@@ -15,6 +15,8 @@ type
   TDLV250CyclefixReindexLibraryTest = class
   strict private
     /// <summary>The ReindexCmd line for a scratch DB whose external_stores meta is pStores ('' = never set).</summary>
+    /// <param name="pStores">Value of the external_stores meta row; '' writes no row.</param>
+    /// <returns>The re-index command line.</returns>
     function CmdFor(const pStores: string): string;
   public
     /// <summary>A DB built without a library: the re-index line carries no --library-db.</summary>
@@ -28,11 +30,12 @@ implementation
 uses
   System.SysUtils, System.IOUtils,
   FireDAC.Comp.Client, FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.SQLite, FireDAC.DApt,
+  DLT.Temp,
   DRagLint.CLI.CycleFix;
 
 function TDLV250CyclefixReindexLibraryTest.CmdFor(const pStores: string): string;
 begin
-  var Db:= TPath.Combine(TPath.GetTempPath, 'cfri25-' + TGUID.NewGuid.ToString + '.sqlite');
+  var Db:= TPath.Combine(TDLTemp.NewTestDir('v250cyclefixreindex25', 'db'), 'cfri25.sqlite');
   try
     var Conn:= TFDConnection.Create(nil);
     try

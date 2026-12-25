@@ -1,7 +1,7 @@
 unit DLT.T4e6.Common;
 
 /// <summary>DTEST4E slice t4e6: helpers of the twins of the FIXDCC / ENGDCC runners (a runner that compiles a fixture or a harness
-/// itself, or an engine verb that compiles). Ports tests\autotest\lib\CliBuildPaths.ps1 (Get-CliDcc64Args, Copy-TreeSitterDlls)
+/// itself, or an engine verb that compiles). Holds the compiler command line of the engine (Get-CliDcc64Args, Copy-TreeSitterDlls)
 /// and adds gated compile shapes DLT.T4e.Dcc does not have (a runner's own wrapper bat, dcc32).</summary>
 /// <remarks>Every compiler start here holds one TT4eDcc.Slot (machine-wide gate, max 3 dcc). Callers compile in a TC4Fx scratch
 /// folder, never inside the repo tree: the repo is only read (-U search paths, fixtures copied out).</remarks>

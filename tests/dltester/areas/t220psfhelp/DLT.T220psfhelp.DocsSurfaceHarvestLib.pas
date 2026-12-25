@@ -1,14 +1,9 @@
 unit DLT.T220psfhelp.DocsSurfaceHarvestLib;
 
-/// <summary>Twin of run_docs_surface_harvest_lib.ps1: the still-live shared harvest lib tests\autotest\lib\DocsSurfaceHarvest.ps1
-/// (help-verb parser, caption normaliser, Test-CaptionKeyMatch, live menu captions, dialog buttons harvested apart from menu items)
-/// and its equality with featuregen's dump-live port.</summary>
-/// <remarks>24 runner checks -> 24 tests, 1:1. The helper stays PowerShell: the twin spawns pwsh through DLT.T220psfhelp.Common
-/// (owner ruling 2026-12-21, PWSH-SPAWN-ALLOWED.txt), has the child print the RAW results of the lib functions (KEY TAB value) and
-/// makes every assertion here in Delphi. The six featuregen checks need src\tools\featuregen\featuregen.exe (FEATUREGEN_EXE
-/// overrides); when it is not built they are booked as SKIP (the runner rebuilt it through featuregen-ensure.ps1; the featuregen gate
-/// builds it in the battery). The plugin index of THIS checkout is refreshed incrementally as the runner did. Read-only on the tree
-/// except that gitignored index. Category t220psfhelp.</remarks>
+/// <summary>What the docs guards read from the tree: the verb list of --help, caption keys, the live menu captions, dialog buttons harvested apart from menu items; and featuregen's dump-live reads the same.</summary>
+/// <remarks>From run_docs_surface_harvest_lib.ps1. The harvest is TT4gDocsHarvest (DLT.T4gs3.DocsHarvest); featuregen has its own (FeatureGen.Live), and the last checks
+/// compare the two. They need src\tools\featuregen\featuregen.exe (FEATUREGEN_EXE overrides) and are a SKIP when it is not built. The plugin index of this checkout
+/// (gitignored) is refreshed first. Read-only on the tree except that index. Category t220psfhelp.</remarks>
 
 interface
 
@@ -17,15 +12,15 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_docs_surface_harvest_lib.ps1 twin.</summary>
+  /// <summary>The harvest behind the docs guards.</summary>
   [TestFixture]
   [Category('t220psfhelp')]
   TDLT220psfhelpDocsSurfaceHarvestLibTest = class
   strict private
     FRec: TC4Rec;
-    procedure FeatureGenChecks(const pRepo, pLib: string);
+    procedure FeatureGenChecks(const pRepo: string);
   public
-    /// <summary>Runs the lib in pwsh children once and records every check.</summary>
+    /// <summary>Harvests this tree and a planted one, and records every check.</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the recorder.</summary>
     [TearDownFixture] procedure TearDownFixture;
@@ -48,10 +43,10 @@ uses
   DLT.Process,
   DLT.Paths,
   DLT.Temp,
-  DLT.T220psfhelp.Common;
+  DLT.T4gs3.FlagVerbMap,
+  DLT.T4gs3.DocsHarvest;
 
 const
-  ID_LIB = 'harvest lib present';
   ID_PV = 'Get-HelpVerbList sees a planted verb line and not a continuation';
   ID_CK = 'Get-CaptionKey folds && and ...';
   ID_TM1 = 'Test-CaptionKeyMatch accepts a doc prefix of a live caption';
@@ -69,13 +64,13 @@ const
   ID_S3 = 'synthetic: and none of them is a menu caption';
   ID_S4 = 'without -ExcludeDialogButtons the docs-sync harvest is unchanged (buttons included)';
   ID_DS1 = 'docs-sync no longer defines its own Get-CaptionKey';
-  ID_DS2 = 'docs-sync dot-sources the lib';
+  ID_DS2 = 'docs-sync uses the shared harvest';
   ID_EXT = 'docs-sync exemptions TSV carries verb rows (control: fails when a verb row is missing)';
   ID_POS = 'POSITIVE CONTROL: the set comparison is equal for equal sets and names a seeded difference';
   ID_DUMP = 'featuregen dump-live succeeds';
   ID_NONTRIV = 'both harvests are non-trivial (verbs >= 20, captions >= 40)';
-  ID_VERBS = 'help verbs: PowerShell lib == featuregen port';
-  ID_CAPEQ = 'menu captions: PowerShell lib == featuregen port';
+  ID_VERBS = 'help verbs: the guards'' harvest == featuregen''s';
+  ID_CAPEQ = 'menu captions: the guards'' harvest == featuregen''s';
   SKIP_FG = 'SKIP: src\tools\featuregen\featuregen.exe is not built (FEATUREGEN_EXE overrides)';
   SEP = #9;
   DLG_WANT: array[0..3] of string = ('Go To', 'Fix', 'Cancel', 'Copy to clipboard');
@@ -86,32 +81,6 @@ const
     + '  BtnZz2.Caption:= ''Zz Second Button'';'#13#10'  var BitZz: TBitBtn:= TBitBtn.Create(nil);'#13#10
     + '  BitZz.Caption := ''Zz Bit Probe'';'#13#10'  FSpeedZz:= TSpeedButton.Create(nil);'#13#10
     + '  FSpeedZz.Caption := ''Zz Speed Probe'';'#13#10'end;'#13#10;
-
-function ParseKv(const pText: string): TDictionary<string, string>;
-begin
-  Result:= TDictionary<string, string>.Create;
-  var Lines: TStringList:= TStringList.Create;
-  try
-    Lines.Text:= pText;
-    for var L: string in Lines do
-    begin
-      var P: Integer:= L.IndexOf(SEP);
-      if P > 0 then Result.AddOrSetValue(L.Substring(0, P), L.Substring(P + 1).TrimRight);
-    end;
-  finally
-    Lines.Free;
-  end;
-end;
-
-function Kv(pMap: TDictionary<string, string>; const pKey: string): string;
-begin
-  if not pMap.TryGetValue(pKey, Result) then Result:= '<missing>';
-end;
-
-function IsTrue(pMap: TDictionary<string, string>; const pKey: string): Boolean;
-begin
-  Result:= Kv(pMap, pKey) = 'True';
-end;
 
 /// <summary>Set difference: the items of pA that pB lacks (ordinal).</summary>
 function OnlyIn(const pA, pB: TArray<string>): TArray<string>;
@@ -126,48 +95,6 @@ begin
   Result:= '';
   for var X: string in pItems do
     Result:= Result + (if Result = '' then '' else pSep) + X;  // dl:ok concat-in-loop@79db -- REVIEWED 2026-12-23 LINTSWEEP24: test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
-end;
-
-/// <summary>The PowerShell prelude of every child: stop on error, dot-source the lib, define O (print KEY TAB value).</summary>
-function Prelude(const pLib: string): string;
-begin
-  Result:= '$ErrorActionPreference=''Stop''; . ' + PsfQ(pLib) + '; function O($k,$v){ $k + [char]9 + $v }; ';
-end;
-
-function LiveCommand(const pLib, pRepo: string): string;
-begin
-  var R: string:= PsfQ(pRepo);
-  Result:= Prelude(pLib)
-    + '$nl=[string][char]13+[string][char]10; '
-    + '$p=''Usage:''+$nl+''  drag-lint query [--name X]''+$nl+''  drag-lint zz-planted-verb --x''+$nl+''     continuation line''+$nl; '
-    + '$pv=@(Get-HelpVerbList -HelpText $p); O ''pv'' ($pv -join '' ''); '
-    + 'O ''ck1'' (Get-CaptionKey -S ''Uses && Dependencies''); O ''ck2'' (Get-CaptionKey -S ''Who calls this routine...''); '
-    + 'O ''ck3'' (Get-CaptionKey -S ''Call Graph (Butterfly)...''); '
-    + 'O ''tm1'' ([string](Test-CaptionKeyMatch -Key ''call graph'' -LiveKeys @(''call graph (butterfly)'', ''about''))); '
-    + 'O ''tm2'' ([string](Test-CaptionKeyMatch -Key ''zz not a real menu item'' -LiveKeys @(''call graph (butterfly)'', ''about''))); '
-    + '$caps=Get-LiveMenuCaptions -Repo ' + R + '; O ''capcount'' $caps.Count; '
-    + 'foreach($c in @(''About'',''Zz Not A Real Menu Item'',''Who calls this routine...'',''Fix with drag-lint (finding at cursor)'')){ O (''cap:''+$c) ([string]$caps.Contains($c)) }; '
-    + '$dlg=@(Get-LiveDialogButtonCaptions -Repo ' + R + '); O ''dlg'' ($dlg -join ''|''); '
-    + '$mcx=Get-LiveMenuCaptions -Repo ' + R + ' -ExcludeDialogButtons; '
-    + 'foreach($c in @(''Go To'',''Fix'',''Cancel'',''Copy to clipboard'',''Reports'',''drag-lint (!)'')){ O (''mcx:''+$c) ([string]$mcx.Contains($c)) }';
-end;
-
-function SyntheticCommand(const pLib, pScratch: string): string;
-begin
-  var S: string:= PsfQ(pScratch);
-  Result:= Prelude(pLib)
-    + '$mc=Get-LiveMenuCaptions -Repo ' + S + ' -ExcludeDialogButtons; $db=@(Get-LiveDialogButtonCaptions -Repo ' + S + '); '
-    + 'O ''mc:menu'' ([string]$mc.Contains(''Zz Menu Probe'')); O ''db'' (($db | Sort-Object) -join ''|''); '
-    + 'O ''dbinmc'' @($db | Where-Object { $mc.Contains($_) }).Count; '
-    + 'O ''all:button'' ([string](Get-LiveMenuCaptions -Repo ' + S + ').Contains(''Zz Button Probe''))';
-end;
-
-function ListCommand(const pLib, pRepo, pHelpFile: string): string;
-begin
-  Result:= Prelude(pLib)
-    + '$h=[IO.File]::ReadAllText(' + PsfQ(pHelpFile) + '); '
-    + 'foreach($v in @(Get-HelpVerbList -HelpText $h)){ O ''V'' $v }; '
-    + '$set=Get-LiveMenuCaptions -Repo ' + PsfQ(pRepo) + ' -ExcludeDialogButtons; foreach($c in @($set)){ O ''C'' $c }';
 end;
 
 /// <summary>The values of every line of one KEY TAB value output with that key.</summary>
@@ -195,49 +122,52 @@ procedure TDLT220psfhelpDocsSurfaceHarvestLibTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Repo: string:= TDLPaths.RepoRoot;
-  var Lib: string:= TDLPaths.Repo('tests\autotest\lib\DocsSurfaceHarvest.ps1');
-  FRec.Add(ID_LIB, TFile.Exists(Lib), Lib);
-  var Live: TDLProcResult:= PsfRunCommand(LiveCommand(Lib, Repo));
-  var M: TDictionary<string, string>:= ParseKv(Live.Both);
+  const PLANTED_HELP: string = 'Usage:'#13#10'  drag-lint query [--name X]'#13#10'  drag-lint zz-planted-verb --x'#13#10'     continuation line'#13#10;
+  FRec.Add(ID_PV, string.Join(' ', TT4gDocsHarvest.HelpVerbList(PLANTED_HELP)) = 'query zz-planted-verb');
+  FRec.Add(ID_CK, (TT4gDocsHarvest.CaptionKey('Uses && Dependencies') = 'uses & dependencies') and (TT4gDocsHarvest.CaptionKey('Who calls this routine...') = 'who calls this routine')
+    and (TT4gDocsHarvest.CaptionKey('Call Graph (Butterfly)...') = 'call graph (butterfly'), TT4gDocsHarvest.CaptionKey('Call Graph (Butterfly)...'));
+  FRec.Add(ID_TM1, TT4gDocsHarvest.CaptionKeyMatch('call graph', ['call graph (butterfly)', 'about']));
+  FRec.Add(ID_TM2, not TT4gDocsHarvest.CaptionKeyMatch('zz not a real menu item', ['call graph (butterfly)', 'about']));
+  var Caps: TT4gStrSet:= TT4gDocsHarvest.LiveMenuCaptions(Repo);
+  var Menu: TT4gStrSet:= TT4gDocsHarvest.LiveMenuCaptions(Repo, True);
   try
-    var Why: string:= Format('child exit %d: %s', [Live.ExitCode, Copy(Live.Both, 1, 300)]);  // dl:ok large-magic-number@63e0 -- REVIEWED 2026-12-23 LINTSWEEP24: test code: size/timeout literal used once in this check, a named constant adds nothing
-    FRec.Add(ID_PV, (Kv(M, 'pv') = 'query zz-planted-verb') or (Kv(M, 'pv') = 'zz-planted-verb query'), Kv(M, 'pv') + ' ' + Why);
-    FRec.Add(ID_CK, (Kv(M, 'ck1') = 'uses & dependencies') and (Kv(M, 'ck2') = 'who calls this routine')
-      and (Kv(M, 'ck3') = 'call graph (butterfly'), Kv(M, 'ck1') + ' | ' + Kv(M, 'ck2') + ' | ' + Kv(M, 'ck3'));
-    FRec.Add(ID_TM1, IsTrue(M, 'tm1'), Why);
-    FRec.Add(ID_TM2, Kv(M, 'tm2') = 'False', Why);
-    var Count: Integer:= StrToIntDef(Kv(M, 'capcount'), 0);
-    FRec.Add(ID_CAPS, Count >= MIN_CAPS, '(' + IntToStr(Count) + ')');
-    FRec.Add(ID_ABOUT, IsTrue(M, 'cap:About'), '''About''');
-    FRec.Add(ID_INV, Kv(M, 'cap:Zz Not A Real Menu Item') = 'False');
-    FRec.Add(ID_REP, IsTrue(M, 'cap:Who calls this routine...'));
-    FRec.Add(ID_CMD, IsTrue(M, 'cap:Fix with drag-lint (finding at cursor)'));
-    var Dlg: TArray<string>:= Kv(M, 'dlg').Split(['|']);
+    FRec.Add(ID_CAPS, Caps.Count >= MIN_CAPS, '(' + IntToStr(Caps.Count) + ')');
+    FRec.Add(ID_ABOUT, Caps.Contains('About'), '''About''');
+    FRec.Add(ID_INV, not Caps.Contains('Zz Not A Real Menu Item'));
+    FRec.Add(ID_REP, Caps.Contains('Who calls this routine...'));
+    FRec.Add(ID_CMD, Caps.Contains('Fix with drag-lint (finding at cursor)'));
+    var Dlg: TArray<string>:= TT4gDocsHarvest.LiveDialogButtonCaptions(Repo);
     var Missing: Boolean:= False;
     var NotMain: Boolean:= True;
     for var W: string in DLG_WANT do
     begin
       if not TArray.Contains<string>(Dlg, W, TStringComparer.Ordinal) then Missing:= True;
-      if IsTrue(M, 'mcx:' + W) then NotMain:= False;
+      if Menu.Contains(W) then NotMain:= False;
     end;
-    FRec.Add(ID_DLG, not Missing, Kv(M, 'dlg'));
+    FRec.Add(ID_DLG, not Missing, string.Join('|', Dlg));
     FRec.Add(ID_NOTMAIN, NotMain);
-    FRec.Add(ID_CTL, IsTrue(M, 'mcx:Reports') and IsTrue(M, 'mcx:drag-lint (!)'));
+    FRec.Add(ID_CTL, Menu.Contains('Reports') and Menu.Contains('drag-lint (!)'));
   finally
-    M.Free;
+    Menu.Free;
+    Caps.Free;
   end;
   var Scr: string:= TDLTemp.NewTestDir('DocsSurfaceHarvestLib', 'synthetic');
   TDirectory.CreateDirectory(TPath.Combine(Scr, 'src\delphi-plugin'));
   TFile.WriteAllText(TPath.Combine(Scr, 'src\delphi-plugin\DragLint.Plugin.Editor.pas'), PROBE_PAS, TEncoding.ASCII);
-  var Syn: TDLProcResult:= PsfRunCommand(SyntheticCommand(Lib, Scr));
-  var S: TDictionary<string, string>:= ParseKv(Syn.Both);
+  Caps:= TT4gDocsHarvest.LiveMenuCaptions(Scr);
+  Menu:= TT4gDocsHarvest.LiveMenuCaptions(Scr, True);
   try
-    FRec.Add(ID_S1, IsTrue(S, 'mc:menu'), Kv(S, 'mc:menu'));
-    FRec.Add(ID_S2, Kv(S, 'db') = 'Zz Bit Probe|Zz Button Probe|Zz Second Button|Zz Speed Probe', Kv(S, 'db'));
-    FRec.Add(ID_S3, Kv(S, 'dbinmc') = '0');
-    FRec.Add(ID_S4, IsTrue(S, 'all:button'));
+    var Buttons: TArray<string>:= TT4gDocsHarvest.LiveDialogButtonCaptions(Scr);
+    var Mixed: Integer:= 0;
+    for var B: string in Buttons do
+      if Menu.Contains(B) then Inc(Mixed);
+    FRec.Add(ID_S1, Menu.Contains('Zz Menu Probe'));
+    FRec.Add(ID_S2, string.Join('|', Buttons) = 'Zz Bit Probe|Zz Button Probe|Zz Second Button|Zz Speed Probe', string.Join('|', Buttons));
+    FRec.Add(ID_S3, Mixed = 0);
+    FRec.Add(ID_S4, Caps.Contains('Zz Button Probe'));
   finally
-    S.Free;
+    Menu.Free;
+    Caps.Free;
   end;
   var DsText: string:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t4gs3\DLT.T4gs3.DocsSyncGuard.pas'));
   FRec.Add(ID_DS1, not TRegEx.IsMatch(DsText, '(?mi)^function Get-?CaptionKey'));
@@ -247,10 +177,10 @@ begin
   // The set comparison control: equal sets name nothing, a seeded difference is named on both sides.
   FRec.Add(ID_POS, (Length(OnlyIn(['a', 'b'], ['a', 'b'])) = 0) and (Length(OnlyIn(['a', 'b'], ['a', 'c'])) = 1)
     and (OnlyIn(['a', 'b'], ['a', 'c'])[0] = 'b') and (OnlyIn(['a', 'c'], ['a', 'b'])[0] = 'c'));
-  FeatureGenChecks(Repo, Lib);
+  FeatureGenChecks(Repo);
 end;
 
-procedure TDLT220psfhelpDocsSurfaceHarvestLibTest.FeatureGenChecks(const pRepo, pLib: string);
+procedure TDLT220psfhelpDocsSurfaceHarvestLibTest.FeatureGenChecks(const pRepo: string);
 begin
   var Fg: string:= FeatureGenExe;
   if Fg = '' then
@@ -269,21 +199,25 @@ begin
   FRec.Add(ID_DUMP, Dump.ExitCode = 0, First3);
   var PortVerbs: TArray<string>:= LinesOf(Dump.Both, 'verb');
   var PortCaps: TArray<string>:= LinesOf(Dump.Both, 'caption');
-  var HelpFile: string:= TPath.Combine(TDLTemp.NewTestDir('DocsSurfaceHarvestLib', 'help'), 'help.txt');
-  TFile.WriteAllText(HelpFile, TDLProcess.Run(Engine, ['--help']).Both, TEncoding.UTF8);
-  var Lst: TDLProcResult:= PsfRunCommand(ListCommand(pLib, pRepo, HelpFile));
-  var PsVerbs: TArray<string>:= LinesOf(Lst.Both, 'V');
-  var PsCaps: TArray<string>:= LinesOf(Lst.Both, 'C');
-  FRec.Add(ID_NONTRIV, (Length(PsVerbs) >= FG_MIN_VERBS) and (Length(PortVerbs) >= FG_MIN_VERBS) and (Length(PsCaps) >= MIN_CAPS)
-    and (Length(PortCaps) >= MIN_CAPS), Format('(verbs ps=%d port=%d; captions ps=%d port=%d)',
-    [Length(PsVerbs), Length(PortVerbs), Length(PsCaps), Length(PortCaps)]));
-  var OnlyPs: TArray<string>:= OnlyIn(PsVerbs, PortVerbs);
-  var OnlyPort: TArray<string>:= OnlyIn(PortVerbs, PsVerbs);
-  FRec.Add(ID_VERBS, Length(OnlyPs) + Length(OnlyPort) = 0, 'only-ps: ' + Join(OnlyPs, ', ') + ' | only-port: ' + Join(OnlyPort, ', '));
-  OnlyPs:= OnlyIn(PsCaps, PortCaps);
-  OnlyPort:= OnlyIn(PortCaps, PsCaps);
-  FRec.Add(ID_CAPEQ, Length(OnlyPs) + Length(OnlyPort) = 0, 'only-ps: ' + Join(OnlyPs, ' | ') + ' | only-port: ' + Join(OnlyPort, ' | '));
+  var Verbs: TArray<string>:= TT4gDocsHarvest.HelpVerbList(TDLProcess.Run(Engine, ['--help']).Both);
+  var CapSet: TT4gStrSet:= TT4gDocsHarvest.LiveMenuCaptions(pRepo, True);
+  var Caps: TArray<string>;
+  try
+    Caps:= CapSet.Sorted;
+  finally
+    CapSet.Free;
+  end;
+  FRec.Add(ID_NONTRIV, (Length(Verbs) >= FG_MIN_VERBS) and (Length(PortVerbs) >= FG_MIN_VERBS) and (Length(Caps) >= MIN_CAPS)
+    and (Length(PortCaps) >= MIN_CAPS), Format('(verbs guards=%d featuregen=%d; captions guards=%d featuregen=%d)',
+    [Length(Verbs), Length(PortVerbs), Length(Caps), Length(PortCaps)]));
+  var OnlyGuard: TArray<string>:= OnlyIn(Verbs, PortVerbs);
+  var OnlyGen: TArray<string>:= OnlyIn(PortVerbs, Verbs);
+  FRec.Add(ID_VERBS, Length(OnlyGuard) + Length(OnlyGen) = 0, 'only-guards: ' + Join(OnlyGuard, ', ') + ' | only-featuregen: ' + Join(OnlyGen, ', '));
+  OnlyGuard:= OnlyIn(Caps, PortCaps);
+  OnlyGen:= OnlyIn(PortCaps, Caps);
+  FRec.Add(ID_CAPEQ, Length(OnlyGuard) + Length(OnlyGen) = 0, 'only-guards: ' + Join(OnlyGuard, ' | ') + ' | only-featuregen: ' + Join(OnlyGen, ' | '));
 end;
+
 procedure TDLT220psfhelpDocsSurfaceHarvestLibTest.TearDownFixture;
 begin
   FRec.Free;
@@ -295,7 +229,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('HarvestLibCheck', [ID_LIB, ID_PV, ID_CK, ID_TM1, ID_TM2, ID_CAPS, ID_ABOUT, ID_INV, ID_REP, ID_CMD, ID_DLG, ID_NOTMAIN,
+  TC4Registry.Add('HarvestLibCheck', [ID_PV, ID_CK, ID_TM1, ID_TM2, ID_CAPS, ID_ABOUT, ID_INV, ID_REP, ID_CMD, ID_DLG, ID_NOTMAIN,
     ID_CTL, ID_S1, ID_S2, ID_S3, ID_S4, ID_DS1, ID_DS2, ID_EXT, ID_POS, ID_DUMP, ID_NONTRIV, ID_VERBS, ID_CAPEQ]);
   TDUnitX.RegisterTestFixture(TDLT220psfhelpDocsSurfaceHarvestLibTest);
 

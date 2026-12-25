@@ -66,14 +66,28 @@ a release step, a script that copies over `third_party\dll-win64\drag-lint.exe`
 
 ```
 drag-lint ide-release --seconds 900      # the IDE plugin stops respawning for 15 min
-drag-lint stop-now --all --wait 30       # running lsp engines close every store and exit 0
+drag-lint stop-now --exe-dir <engine folder> --wait 30   # the engines running from that folder close every store and exit
 ```
 
 `stop-now` (1.52; formerly `shutdown`, still accepted as a hidden alias) asks running `lsp` engines (over their per-user maintenance pipe) to
-stand down: close every store, exit 0. Its flags (`--db`, `--wait`, `--dry-run`,
-`--all`, `--force`) are on its `drag-lint --help` line. `ide-release --resume`
+stand down: close every store, exit 0. Its flags (`--db`, `--exe-dir`, `--wait`,
+`--dry-run`, `--force`) are on its `drag-lint --help` line. Always give
+`--exe-dir` (2.6) when the goal is to replace files in one folder: without it
+every engine of this user is asked, also a copy elsewhere in the middle of a
+long index run. `ide-release --resume`
 lifts the hold early. Measured 2026-10-16: without this, a release pack lost the
 copy race twice to short-lived engines started by other sessions.
+
+## The hold has no folder scope
+
+`stop-now --exe-dir` limits the stand-down to one folder; the hold deliberately
+has no such option:
+
+* A hold stops nothing. It pauses the start of new engines by the IDE plugin,
+  defers the plugin's queued jobs, and ends by itself. No index run is cut short.
+* Its readers -- plugins and VS Code extensions already installed -- read one
+  number from one file. They could not see a folder, so a "scoped" hold would
+  still hold all of them, or, stored elsewhere, none of them.
 
 ## Flags
 
@@ -166,15 +180,22 @@ Replacing a running engine -- the installer swapping an old install, or
 a kill only as the last resort:
 
 1. `drag-lint ide-release --seconds N` -- the IDE plugin stops respawning.
-2. The maintenance verb with `--all --wait 30` (see the stop-now feature page) --
-   every engine of this user that listens on the control channel is asked to
-   stand down: `lsp`, `lsp --proxy` (1.65), `cycles --fix`, and (since DEC-13) the long one-shot runs
+2. The maintenance verb (see the stop-now feature page). `stage-engine.ps1` calls
+   `stop-now --exe-dir <target folder>` (2.6): only the engines running FROM the
+   folder it writes to are asked, because only they can hold the file. An engine
+   copy in another folder is not contacted at all, so its index run goes on. (Up
+   to 2.5 every engine of the user was asked.) The installer does the same for its
+   own `bin` folder (2.6), with the new engine run from its temporary folder, so an
+   installed engine that does not know `--exe-dir` is asked too. Every engine asked that listens on
+   the control channel stands down: `lsp`, `lsp --proxy` (1.65), `cycles --fix`, and (since DEC-13) the long one-shot runs
    `index` (single root, `--project`, `--all` with its `--jobs` pool) and `lint-all`.
    * `index` stops BETWEEN FILES, at the storage layer's file-transaction gate:
      no file row is half written, the WAL is checkpointed and the connection
      closed (no `-wal`/`-shm` sidecar), the resolver stamp is cleared so the
      resume re-derives every edge, and the process exits **4** (stood down, did
-     not finish). The same command resumes.
+     not finish). The same command resumes. Since 2.6 the database stays
+     marked while the run is unfinished: `info`, `query`, `lint`, `lint-all`, the MCP server and the
+     language server say that it is incomplete (see [info](info)).
      Since 1.69 (L-CTRLPIPE) it also stops INSIDE a long file (per routine of the
      facts analysis and inside the data-flow fixpoint: that file's savepoint is
      rolled back, it leaves no row) and inside the post-walk calls stage (per

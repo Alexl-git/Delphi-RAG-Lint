@@ -49,7 +49,7 @@
 [CmdletBinding()]
 param([string]$Root = '', [string]$Exe = '')
 if (-not $Root) { $Root = "$PSScriptRoot\..\.." }
-if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
+if (-not $Exe) { $Exe = @($env:DRAGLINT_EXE, "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe", "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe") | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1 }
 $ErrorActionPreference = 'Stop'
 $script:fail = $false
 function Check($n, $ok, $d) {

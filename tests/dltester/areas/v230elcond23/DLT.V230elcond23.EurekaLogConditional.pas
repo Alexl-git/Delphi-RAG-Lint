@@ -23,7 +23,8 @@ type
     /// dl-console.dpr and drag-lint-view.dpr do name them (positive control).</summary>
     [Test] procedure EurekaLogUnits_OnlyUnderDlEurekaLog;
     /// <summary>A .dproj PropertyGroup whose DCC_Define names EUREKALOG or DL_EUREKALOG has a Condition on
-    /// <c>$(DL_EUREKALOG)</c>; dl-console.dproj and drag-lint-view.dproj have such a group (positive control).</summary>
+    /// <c>$(DL_EUREKALOG)</c>; dl-console.dproj and drag-lint-view.dproj have such a group (positive control).
+    /// drag-lint.dproj has the switch <c>$(DL_ENGINE_EL)</c> instead, not <c>$(DL_EUREKALOG)</c>, and its group excludes Release.</summary>
     [Test] procedure EurekaLogDefines_OnlyBehindSwitch;
   end;
 
@@ -39,6 +40,11 @@ uses
 
 const
   SWITCH = 'DL_EUREKALOG';
+  { the engine has a switch of its own: the packer sets DL_EUREKALOG for the viewer and the console, never for the engine }
+  ENGINE_SWITCH = 'DL_ENGINE_EL';
+  { msbuild takes the switch from the environment too; a Release exe is not post-processed and would not start }
+  NOT_RELEASE = '''$(Config)''!=''Release''';
+  ENGINE_DPROJ = 'drag-lint.dproj';
   { the EurekaLog 7 units a DL program or unit may name; matched as a whole uses-clause entry }
   EL_UNITS: array[0..17] of string = ('EMemLeaks', 'EResLeaks', 'EDebugExports', 'EDebugJCL', 'EFixSafeCallException',
     'EMapWin32', 'EAppVCL', 'EAppNonVisual', 'EDialogWinAPIEurekaLogDetailed', 'EDialogWinAPIMSClassic',
@@ -159,7 +165,15 @@ begin
       begin
         if not TRegEx.IsMatch(M.Groups[3].Value, '<DCC_Define>[^<]*EUREKALOG', [roIgnoreCase]) then
           Continue;
-        if (M.Groups.Count > 2) and M.Groups[2].Value.Contains('$(' + SWITCH + ')') then
+        if SameText(ExtractFileName(F), ENGINE_DPROJ) then
+        begin
+          if M.Groups[2].Value.Contains('$(' + ENGINE_SWITCH + ')') and M.Groups[2].Value.Contains(NOT_RELEASE)
+            and not M.Groups[2].Value.Contains('$(' + SWITCH + ')') then
+            Switched.Add(ENGINE_DPROJ)
+          else
+            Bad.Add(F + ': EUREKALOG must hang on $(' + ENGINE_SWITCH + ') alone and exclude Release: ' + M.Groups[2].Value);
+        end
+        else if (M.Groups.Count > 2) and M.Groups[2].Value.Contains('$(' + SWITCH + ')') then
           Switched.Add(ExtractFileName(F))
         else
           Bad.Add(F + ': EUREKALOG defined in a PropertyGroup without a $(' + SWITCH + ') condition');
@@ -167,6 +181,7 @@ begin
     end;
     Assert.IsTrue(Switched.IndexOf(CONSOLE_DPROJ) >= 0, 'positive control: ' + CONSOLE_DPROJ + ' has no switched group');
     Assert.IsTrue(Switched.IndexOf(VIEW_DPROJ) >= 0, 'positive control: ' + VIEW_DPROJ + ' has no switched group');
+    Assert.IsTrue(Switched.IndexOf(ENGINE_DPROJ) >= 0, 'positive control: ' + ENGINE_DPROJ + ' has no switched group');
     Assert.AreEqual(0, Bad.Count, Bad.Text);
   finally
     Switched.Free;

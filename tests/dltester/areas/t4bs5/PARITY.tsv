@@ -2,7 +2,6 @@ autotest__run_v152_BK-TOOLING	B13 clean pair (B fixes b + both fixtures) passes	
 autotest__run_v152_BK-TOOLING	B13 CONTROL a regression in B is rejected	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B13 CONTROL a fixture that still fails in B is rejected	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B13 CONTROL a short run (different file set) is rejected	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
-autotest__run_v152_BK-TOOLING	B27 run_hermetic_engine_guard passes	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B37 default run from this tree passes	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B37 default run finishes in under 90 s	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B37 CONTROL a lone-LF .pas is reported	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
@@ -105,10 +104,10 @@ autotest__run_v1523_cycles_fixhint	b: json carries dry_run / apply commands	TDLT
 autotest__run_v1523_cycles_fixhint	b: every json command names --no-hub-surface	TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck	exe	check-for-check
 autotest__run_v1523_cycles_fixhint	c: control: the default json carries commands	TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck	exe	check-for-check
 autotest__run_v1523_cycles_fixhint	c: control: and none names --no-hub-surface	TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck	exe	check-for-check
-autotest__run_v1523_hermetic_selfheal	H1 fresh entry is complete	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	exe	check-for-check
-autotest__run_v1523_hermetic_selfheal	H2 planted incomplete entry is healed	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	exe	check-for-check
-autotest__run_v1523_hermetic_selfheal	H3 healed call returns the same exe path	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	exe	check-for-check
-autotest__run_v1523_hermetic_selfheal	H4 complete entry untouched	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	exe	check-for-check
+autotest__run_v1523_hermetic_selfheal	H1 fresh entry is complete	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	none	check-for-check
+autotest__run_v1523_hermetic_selfheal	H2 planted incomplete entry is healed	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	none	check-for-check
+autotest__run_v1523_hermetic_selfheal	H3 healed call returns the same exe path	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	none	check-for-check
+autotest__run_v1523_hermetic_selfheal	H4 complete entry untouched	TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck	none	check-for-check
 autotest__run_v154_frame_guard	all 21 v154 scaffold units exist and are in their project files ()	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
 autotest__run_v154_frame_guard	every v154 lane is a BuildLanes row of V151.Dispatch with its five hooks ()	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check
 autotest__run_v154_frame_guard	CLI.Repo: IsRepoDfmWriteSub(pSub) -> RunRepoDfmWriteVerb( on exactly one line (got 1)	TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck	exe	check-for-check

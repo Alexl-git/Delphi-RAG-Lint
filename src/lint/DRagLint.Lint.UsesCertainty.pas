@@ -317,7 +317,7 @@ procedure TUsesCertainty.TLinkGraph.EnsureRoots;
 begin
   if FRoots <> nil then Exit;
   FRoots:= TList<string>.Create;
-  for var Fid: Int64 in FStore.GetAllFileIds do
+  for var Fid: Int64 in FStore.GetUnitFileIds do
   begin
     var Path: string:= FStore.GetFilePath(Fid);
     var Ext: string:= LowerCase(ExtractFileExt(Path));

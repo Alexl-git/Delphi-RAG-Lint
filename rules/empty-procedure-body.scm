@@ -4,4 +4,8 @@
 ; between begin and end but does NOT skip comments inside the block.
 ((defProc
    body: (_) @body) @warn
-  (#match? @body "^\\s*begin\\s*end\\s*$"))
+  (#match? @body "^\\s*begin\\s*end\\s*$")
+  ; 2.6 FPFIX26-2: silent when the body holds a conditional directive ({$IFDEF X}Trace;{$ENDIF}: the branch is off in this
+  ; configuration, not missing), and in test code for a method an interface or an abstract class forces to exist.
+  (#not-conditional-body? @body)
+  (#not-test-double? @warn))

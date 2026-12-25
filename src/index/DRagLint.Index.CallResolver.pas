@@ -107,6 +107,12 @@ type
   /// </remarks>
   TWithHeadKind = (whUnknown, whName, whSelf, whTypeCast, whCreate, whSelector);
 
+  /// <summary>2.6 ADDREDGE26: how an overload set decides whether a routine named as a whole argument is a procedure
+  /// value there. pvaAny: one procedural parameter is enough (the routine needs arguments, so it cannot be a call).
+  /// pvaValueWins: as pvaAny, unless an overload takes exactly the routine's result -- a bare function, as dcc64 13.2
+  /// binds it. pvaEvery: every overload with that parameter must be procedural (2.5 PROCVALUEEDGE25, a member function).</summary>
+  TProcValueArgument = (pvaAny, pvaValueWins, pvaEvery);
+
   /// <summary>One entity of a `with` statement: its source span and the parsed
   /// shape its type is derived from, plus the lazily computed type.</summary>
   /// <remarks>
@@ -2316,11 +2322,31 @@ type
     /// <param name="AFileId">The unit that wrote the text.</param>
     /// <param name="AScopeId">The symbol whose declaration wrote the text (a routine, a type, an alias); 0 = unit
     /// level.</param>
+    /// <param name="ADepth">The number of alias and owner hops already followed; callers leave it 0.</param>
     /// <returns>The type symbol id, or ResolveTypeNameToSymbol's answer when no enclosing class declares the name.
     /// A nested alias of a plain name (`TRec = TBase.TRec`) answers its target, read in the alias's own scope.</returns>
     /// <remarks>Delphi resolves a name inside a class through the class's members and its ancestors' before the
     /// unit's types; a type moved to an ancestor (and re-aliased in the descendant) is then the same type.</remarks>
     function ResolveTypeNameInScope(const ATypeText: string; AFileId, AScopeId: Int64; ADepth: Integer = 0): Int64;
+    /// <summary>AName as a nested type of ATypeId or of one of its resolved ancestors, nearest first.</summary>
+    /// <param name="ATypeId">A class, interface or record of this index.</param>
+    /// <param name="AName">The bare name of the nested type.</param>
+    /// <returns>The nested type's row; an empty row (Id 0) when none declares it.</returns>
+    function NestedOnChain(ATypeId: Int64; const AName: string): TSymbol;
+    /// <summary>2.5 LIBBIND25-B: the one top-level type AName names in AFileId, once no class around the text declares
+    /// the name: a type nested in some OTHER class is not visible by its bare name there.</summary>
+    /// <param name="AName">A plain identifier, no qualifier and no type arguments.</param>
+    /// <param name="AFileId">The unit that wrote the name.</param>
+    /// <returns>The type symbol id; 0 when no visible unit, or more than one type, declares it at unit level.</returns>
+    /// <remarks>Declines (0) on an implementation-section type of AFileId itself: its position decides, OwnImplTypeAt's
+    /// question. Two unit-level candidates stay undecided here, as ResolveTypeNameToSymbol left them.</remarks>
+    function TopLevelTypeInScope(const AName: string; AFileId: Int64): Int64;
+    /// <summary>2.5 LIBBIND25-B: the type a routine declares as its result, read where the routine is declared --
+    /// inside a class, the class's (and its ancestors') nested types answer before the unit's.</summary>
+    /// <param name="ARoutine">The function or method; its Signature carries the declared result.</param>
+    /// <returns>The type symbol id, or 0 when no type is declared or the name does not resolve.</returns>
+    /// <remarks>An argument and a parameter are compared by type id, so both must be read by the same scope rule.</remarks>
+    function DeclaredResultTypeId(const ARoutine: TSymbol): Int64;
     /// <summary>1.70 K2: True when the symbol is a top-level declaration of the unit System, which every unit uses
     /// without naming it.</summary>
     /// <param name="AId">A symbol id of this index.</param>
@@ -4475,7 +4501,7 @@ type
     /// </remarks>
     function AssignedTypeText(const ARef: TReference; const ALine, ALhs: string): string;
     /// <summary>True when the routine called at AOpenCol's `(` declares a
-    /// procedural parameter at AArgIndex, in ANY of its visible candidates.</summary>
+    /// procedural parameter at AArgIndex and APolicy reads the site as a procedure value.</summary>
     /// <param name="ARef">The read ref standing as that whole argument.</param>
     /// <param name="ALine">The site's text up to the ref (several lines joined since
     /// 1.8.0, D16c); AOpenCol is a column in it.</param>
@@ -4483,9 +4509,13 @@ type
     /// <param name="AArgIndex">0-based argument position of the ref.</param>
     /// <param name="AResultType">The parenless target's return type; a
     /// parameter of exactly that type takes the CALL's result.</param>
-    /// <param name="AEveryCandidate">2.5 PROCVALUEEDGE25: True = EVERY candidate that has a parameter at AArgIndex
-    /// must declare it procedural (and at least one must), so one value overload (`WriteOutputFile(P, G.Render)`:
-    /// a string overload beside a TTextSource one) keeps the site a call. False (default) = ANY candidate.</param>
+    /// <param name="AAfter">The source text after the ref; a leading `)` means it is the last argument. Only an overload
+    /// that accepts that many arguments can take its result (pvaValueWins).</param>
+    /// <param name="APolicy">How the overloads decide. pvaEvery (2.5 PROCVALUEEDGE25): one value overload
+    /// (`WriteOutputFile(P, G.Render)`, string beside TTextSource) keeps the site a call. pvaValueWins (2.6
+    /// ADDREDGE26): an overload whose parameter is the result type itself, or a class it descends from, keeps it a call; one
+    /// that needs a conversion (Integer to Int64, Double, Variant) loses to the procedural overload, as in dcc64 13.2.</param>
+    /// <param name="ARoutineId">The function AResultType belongs to, for TakesResultAsIs; 0 = not in this index.</param>
     /// <returns>True when the argument may be a procedure value.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -4501,7 +4531,21 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CalleeTakesProcedural(const ARef: TReference; const ALine: string;
-      AOpenCol, AArgIndex: Integer; const AResultType: string; AEveryCandidate: Boolean = False): Boolean;
+      AOpenCol, AArgIndex: Integer; const AResultType, AAfter: string; APolicy: TProcValueArgument;
+      ARoutineId: Int64): Boolean;
+    /// <summary>2.6 ADDREDGE26: True when the overload ACand takes a value of type AResultType at AArgIndex without a
+    /// conversion: the parameter is that type, or a class the result type descends from. The types are compared, each read
+    /// where it is declared (INTRES26): `TInner` in its class is `TOwner.TInner` outside, and not `TOther.TInner`. The
+    /// texts decide only when one of them is no type of this index.</summary>
+    /// <param name="ACand">The overload.</param>
+    /// <param name="AArgIndex">0-based argument position.</param>
+    /// <param name="AAfter">The source text after the argument: a leading `)` = AArgIndex + 1 arguments, else more.</param>
+    /// <param name="AResultType">The function's return type text.</param>
+    /// <param name="AFileId">The file AResultType is read in when ARoutineId is 0.</param>
+    /// <param name="ARoutineId">The function that declares AResultType; 0 = not in this index.</param>
+    /// <returns>False when the overload cannot accept the site's number of arguments.</returns>
+    function TakesResultAsIs(const ACand: TSymbol; AArgIndex: Integer; const AResultType, AAfter: string;
+      AFileId, ARoutineId: Int64): Boolean;
     /// <summary>True when the site hands the routine over as a VALUE rather than
     /// calling it: `@Name`, or Name as the whole right side of an assignment /
     /// a whole argument whose declared type is procedural.</summary>
@@ -4512,8 +4556,8 @@ type
     /// `RegisterGen(` + newline + `NextId)` look like no argument at all.</param>
     /// <param name="AReceiver">'' or 'Self'.</param>
     /// <param name="AResultType">The target's return type text.</param>
-    /// <param name="AStrictArgument">Passed to CalleeTakesProcedural as AEveryCandidate (2.5 PROCVALUEEDGE25: True
-    /// for a member-access FUNCTION, whose call is the reading unless every overload takes a procedure).</param>
+    /// <param name="AArgument">The overload policy of a whole argument, passed to CalleeTakesProcedural.</param>
+    /// <param name="ARoutineId">The target, whose class scope AResultType is read in; 0 = not in this index.</param>
     /// <returns>True when the read is (or may be) a procedure value.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -4529,7 +4573,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ParenlessIsProcValue(const ARef: TReference; ALines: TStringList; const AReceiver,
-      AResultType: string; AStrictArgument: Boolean = False): Boolean;
+      AResultType: string; AArgument: TProcValueArgument = pvaAny; ARoutineId: Int64 = 0): Boolean;
     /// <summary>The shared first step of the two `read` passes that read the
     /// site's text: the ref's source lines and the receiver written before it.</summary>
     /// <param name="ARef">The candidate read ref.</param>
@@ -5953,6 +5997,7 @@ function TreeSitterDelphi13: PTSLanguage; cdecl; external 'tree-sitter-delphi13'
 const
   // The set of type-defining kinds a receiver can be typed to.
   TYPE_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord];
+  NESTED_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skEnum, skTypeAlias]; // a type nested in a class
   // Method-shaped children we accept as a call target on a resolved type.
   METHOD_KINDS: TSymbolKindSet = [skMethod, skProcedure, skFunction, skConstructor, skDestructor];
   // The `overload` token inside a space-padded symbols.directives value.
@@ -7247,7 +7292,7 @@ begin
     Result:= 0;
 end;
 
-function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf, cyclomatic-complexity@a725 -- REVIEWED 2026-12-21 v230 XRES23K: (39) + one rung after the pick, the uses-order hide (LibraryTypeLaterInUses holds the logic); REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (36): 1.71 added the unit-scope and last-used-unit steps of the uses order to the one resolution ladder; a split would pass the candidate list and scope state between halves
+function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf, cyclomatic-complexity@6a9f -- REVIEWED 2026-12-21 v230 XRES23K: (39) + one rung after the pick, the uses-order hide (LibraryTypeLaterInUses holds the logic); REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (36): 1.71 added the unit-scope and last-used-unit steps of the uses order to the one resolution ladder; a split would pass the candidate list and scope state between halves
 var
   N    : string        ;
   Cands: TList<TSymbol>;
@@ -7257,7 +7302,7 @@ var
   { E-RENAME-RESIDUE: Delphi's own tie-break among two or more in-scope types of a name, or 0. A candidate counts
     only as a TOP-LEVEL type (its qualified name is its unit's name, a dot, its name): a nested one is visible by
     its bare name only inside its class, and where the text sits is not known here. }
-  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@0600, cyclomatic-complexity@9ab2 -- REVIEWED 2026-11-07 (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered.; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (31): one branch per Delphi tie-break rule and decline, as the exit review says
+  function PickShadowingType(ACands: TList<TSymbol>; AFile: Int64; const AQual: string): Int64; // dl:ok too-many-exit-points@ba7c, cyclomatic-complexity@9ab2 -- REVIEWED 2026-11-07 (lane 147-B5): each Exit is one of the three Delphi tie-break rules deciding, or one of its declines (nested candidate, duplicate qualifier match, implementation-section own type, unit missing from or split across the uses sections); a flag-and-fall-through rewrite would hide which rule answered.; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (31): one branch per Delphi tie-break rule and decline, as the exit review says; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
   var
     Picked  : TList<TSymbol>;
     BestLine, BestCol: Integer;
@@ -7394,6 +7439,13 @@ var
   end;
 
 begin
+  { 2.5 LIBBIND25-B: `TDictionary<string,TForm>.TKeyCollection` names the nested type, not TDictionary }
+  var TailPos: Integer:= Pos('>.', ATypeText);
+  if (TailPos > 0) and IsValidIdent(Copy(ATypeText, TailPos + 2, MaxInt)) then
+  begin
+    var Owner: Int64:= ResolveTypeNameToSymbol(Copy(ATypeText, 1, TailPos), ADeclFileId);
+    Exit(if Owner > 0 then NestedOnChain(Owner, Copy(ATypeText, TailPos + 2, MaxInt)).Id else 0);
+  end;
   var PfMark: Int64:= ProfBegin(cpsResolveTypeNameToSymbol); { 151 PF: DRAGLINT_PROFILE_CALLS }
   try
   Result:= 0;
@@ -7504,11 +7556,22 @@ begin
   end;
 end;
 
+function TCallResolver.NestedOnChain(ATypeId: Int64; const AName: string): TSymbol;
+begin
+  Result:= FindChildOfKind(ATypeId, AName, NESTED_KINDS);
+  if Result.Id > 0 then Exit;
+  for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+    if A.Resolved and (A.SymbolId > 0) then
+    begin
+      Result:= FindChildOfKind(A.SymbolId, AName, NESTED_KINDS);
+      if Result.Id > 0 then Exit;
+    end;
+end;
+
 function TCallResolver.ResolveTypeNameInScope(const ATypeText: string; AFileId, AScopeId: Int64; ADepth: Integer): Int64;
 const
   MAX_SCOPE_HOPS = 16; // routine -> nested routines -> class -> outer classes
   MAX_ALIAS_HOPS = 4;
-  NESTED_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skEnum, skTypeAlias];
 
   { A plain (dotted) name: no generic arguments, no "type X" / "array of" text. }
   function IsPlainName(const AText: string): Boolean;
@@ -7516,18 +7579,6 @@ const
     Result:= (AText <> '') and IsIdentStart(AText[1]) and not AText.Contains('<') and not AText.Contains(' ');
   end;
 
-  { AName as a nested type of ATypeId or of one of its resolved ancestors, nearest first. }
-  function NestedOnChain(ATypeId: Int64; const AName: string): TSymbol;
-  begin
-    Result:= FindChildOfKind(ATypeId, AName, NESTED_KINDS);
-    if Result.Id > 0 then Exit;
-    for var A: TTypeAncestor in AncestorsOf(ATypeId) do
-      if A.Resolved and (A.SymbolId > 0) then
-      begin
-        Result:= FindChildOfKind(A.SymbolId, AName, NESTED_KINDS);
-        if Result.Id > 0 then Exit;
-      end;
-  end;
 
 begin
   var Text: string:= Trim(ATypeText);
@@ -7570,6 +7621,30 @@ begin
     end;
   end;
   Result:= ResolveTypeNameToSymbol(ATypeText, AFileId);
+  { 2.5 LIBBIND25-B: undecided only because other classes nest a type of the name -- those are not visible here }
+  if (Result = 0) and (AScopeId > 0) and IsValidIdent(Text) then Result:= TopLevelTypeInScope(Text, AFileId);
+end;
+
+function TCallResolver.TopLevelTypeInScope(const AName: string; AFileId: Int64): Int64;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= 0;
+  var Lc: string:= LowerCase(AName);
+  if IsSystemBuiltinTypeName(Lc) or not FNameToCands.TryGetValue(Lc, Cands) then Exit;
+  for var C: TSymbol in Cands do
+    if CandInScope(AFileId, C.FileId) then
+    begin
+      var S  : TSymbol:= SymbolById(C.Id);
+      var Own: Boolean:= DeclInRefUnit(S.FileId, AFileId);
+      var Hidden: Boolean:= SameText(S.Section, 'implementation');
+      if not IsUnitLevelDecl(S) or (Trim(S.GenericParams) <> '') or (Hidden and not Own) then Continue;
+      if IsOneLineForward(S) then Continue;
+      if Hidden or (Result > 0) then Exit(0);
+      Result:= S.Id;
+    end;
+  if Result <= 0 then Exit;
+  if LibraryTypeLaterInUses(Result, AFileId, '') then Result:= 0;
 end;
 
 function TCallResolver.ChildrenOf(AParentId: Int64): TList<TSymbol>;
@@ -8397,10 +8472,11 @@ begin
     Params[C]:= ParamTypeKey(AFit[C].Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
     if not SignatureArityRange(AFit[C].Signature, Lo, Hi) or (Length(Params[C]) <> Hi) or (AArgCount > Hi) then Exit;
     { X9: each parameter type resolved where the candidate is declared -- `TFoo` there may be another unit's TFoo
-      than the argument's }
+      than the argument's; 2.5 LIBBIND25-B: a type nested in the candidate's class (TLabelKind of TContactPhone,
+      one of eight in FMX.AddressBook.Types) by the scope rule the argument is typed with }
     SetLength(Ids[C], AArgCount);
     for var I:= 0 to AArgCount - 1 do
-      Ids[C][I]:= ResolveTypeNameToSymbol(ParamTypeOfKey(Params[C][I]), AFit[C].FileId);
+      Ids[C][I]:= ResolveTypeNameInScope(ParamTypeOfKey(Params[C][I]), AFit[C].FileId, AFit[C].ParentId);
   end;
   Decided:= False;
   Keep   := TList<TSymbol>.Create;
@@ -8938,7 +9014,7 @@ var
   // declares no `Implicit` operator -- never takes a number (NUM_NEVER_KEY); TDateTime / TDate / TTime are
   // Doubles; anything else (an alias, a subrange, a record with operators, a type the index does not hold) stays
   // as it is, which NumParamOf reads as doubt.
-  function MappedKey(const AParamKey: string; AFile: Int64): string;
+  function MappedKey(const AParamKey: string; const ACand: TSymbol): string;
   begin
     Result:= AParamKey;
     var Colon  : Integer:= Pos(':', AParamKey);
@@ -8948,7 +9024,7 @@ var
     if (Colon = 0) or (TypeKey = '') or (ParamFamily(TypeKey) <> pfOther) or NumIsKnownArray(TypeKey) then Exit;
     if MatchStr(Leaf, ['tdatetime', 'tdate', 'ttime']) then Exit(Prefix + 'double');
     if Leaf = 'tobject' then Exit(Prefix + NUM_NEVER_KEY); { System.pas is often not indexed }
-    var Id: Int64:= ResolveTypeNameToSymbol(TypeKey, AFile);
+    var Id: Int64:= ResolveTypeNameInScope(TypeKey, ACand.FileId, ACand.ParentId);
     if Id <= 0 then Exit;
     var Kind : TSymbolKind:= SymbolById(Id).Kind;
     var Never: Boolean    := Kind in [skClass, skInterface, skEnum, skRecord];
@@ -8999,7 +9075,7 @@ var
       for var I:= 0 to AArgCount - 1 do
         if Diff[I] then
         begin
-          Cls[C][I]:= NumParamOf(MappedKey(Params[C][I], AFit[C].FileId), Args[I]);
+          Cls[C][I]:= NumParamOf(MappedKey(Params[C][I], AFit[C]), Args[I]);
           Result   := Result and (Cls[C][I].Cls <> npDoubt);
           Live[C]  := Live[C] and (Cls[C][I].Cls <> npNever);
         end;
@@ -9461,7 +9537,7 @@ begin
   if FUnitFiles = nil then
   begin
     FUnitFiles:= TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
-    for var Id: Int64 in FStore.GetAllFileIds do
+    for var Id: Int64 in FStore.GetUnitFileIds do { 2.5 LIBBIND25: a non-unit proves no absence }
     begin
       var Path: string:= FStore.GetFilePath(Id);
       if not SameText(ExtractFileExt(Path), '.pas') then Continue;
@@ -9786,7 +9862,7 @@ begin
   end;
 end;
 
-function TCallResolver.EnclosingClassChainDeclares(AEnclosingSymbolId: Int64;  // dl:ok too-many-exit-points@8c65 -- REVIEWED 2026-09-23: all seven exits ARE the guard clauses the rule's own remedy asks for. Three end the climb (no symbol, no parent, no owning type) and four are independent shadow hits -- member, own const/var/method, ancestor const/var/method. Routing them through one exit needs a result variable plus a found flag, which is precisely what makes a decline path unreadable in a routine whose whole job is to decline.
+function TCallResolver.EnclosingClassChainDeclares(AEnclosingSymbolId: Int64;  // dl:ok too-many-exit-points@90a3 -- REVIEWED 2026-12-23 SELFLZ25: all seven exits ARE the guard clauses the rule's own remedy asks for. Three end the climb (no symbol, no parent, no owning type) and four are independent shadow hits -- member, own const/var/method, ancestor const/var/method. Routing them through one exit needs a result variable plus a found flag, which is precisely what makes a decline path unreadable in a routine whose whole job is to decline.
   const AName: string; out AClassId: Int64): Boolean;
 var
   Kinds  : TSymbolKindSet;
@@ -11072,6 +11148,12 @@ begin
   FWith.Statements.Add(AFileId, Result);
 end;
 
+function TCallResolver.DeclaredResultTypeId(const ARoutine: TSymbol): Int64;
+begin
+  var RetType: string:= SignatureReturnType(ARoutine.Signature);
+  Result:= if RetType = '' then 0 else ResolveTypeNameInScope(RetType, ARoutine.FileId, ARoutine.ParentId);
+end;
+
 function TCallResolver.TypeOfMember(ATypeId: Int64; const AName: string): Int64;
 var
   M     : TSymbol;
@@ -11087,7 +11169,7 @@ begin
   Target:= LookupMethodOnType(ATypeId, AName, 0, True, Conf);
   if (Target <= 0) or (Conf <> 'certain') then Exit;
   R:= SymbolById(Target);
-  if IsParenlessCallable(R) then Result:= ResolveTypeNameToSymbol(SignatureReturnType(R.Signature), R.FileId);
+  if IsParenlessCallable(R) then Result:= DeclaredResultTypeId(R);
 end;
 
 function TCallResolver.ChainSegmentValue(ATypeId: Int64; const AName: string; var AResolveFile: Int64): TSymbol;
@@ -11392,8 +11474,7 @@ begin
       written. }
     for S in Matches do
     begin
-      RetType:= SignatureReturnType(S.Signature);
-      TypeId := if RetType = '' then 0 else ResolveTypeNameToSymbol(RetType, S.FileId);
+      TypeId:= DeclaredResultTypeId(S);
       if (TypeId = 0) or ((Result > 0) and (TypeId <> Result)) then Exit(0);
       Result:= TypeId;
     end;
@@ -11859,7 +11940,7 @@ begin
       var Conf: string;
       var FnId: Int64:= LookupMethodOnType(LT, Segs[0], CallArgs, True, Conf);
       if (FnId > 0) and (Conf = 'certain') then
-        Result:= ResolveTypeNameToSymbol(SignatureReturnType(SymbolById(FnId).Signature), SymbolById(FnId).FileId);
+        Result:= DeclaredResultTypeId(SymbolById(FnId));
     end;
     if (Result = 0) and not CallHead then Txt:= WithMemberTypeText(LT, Segs[0], TxtFile, TxtLine);
     for J:= 1 to High(Segs) do
@@ -11957,8 +12038,29 @@ begin
   end;
 end;
 
+function TCallResolver.TakesResultAsIs(const ACand: TSymbol; AArgIndex: Integer; const AResultType, AAfter: string;
+  AFileId, ARoutineId: Int64): Boolean;
+var
+  MinArgs: Integer;
+  MaxArgs: Integer;
+begin
+  Result:= False;
+  if not SignatureArityRange(ACand.Signature, MinArgs, MaxArgs) then Exit;
+  var Passed: Integer:= AArgIndex + 1;
+  if (if StartsStr(')', AAfter) then MinArgs > Passed else MaxArgs <= Passed) then Exit;
+  var PType: string:= ParamTypeAt(ACand.Signature, AArgIndex);
+  var Routine : TSymbol:= if ARoutineId > 0 then SymbolById(ARoutineId) else Default(TSymbol);
+  var ResultId: Int64:= ResolveTypeNameInScope(AResultType, if Routine.Id > 0 then Routine.FileId else AFileId, Routine.ParentId);
+  var ParamId : Int64:= ResolveTypeNameInScope(PType, ACand.FileId, ACand.ParentId);
+  Result:= if (ResultId <= 0) or (ParamId <= 0) then SameText(PType, AResultType) else ResultId = ParamId;
+  if Result or (ResultId <= 0) then Exit;
+  for var Anc: TTypeAncestor in AncestorsOf(ResultId) do
+    if if (ParamId > 0) and (Anc.SymbolId > 0) then Anc.SymbolId = ParamId else Anc.MatchesName(PType) then Exit(True);
+end;
+
 function TCallResolver.CalleeTakesProcedural(const ARef: TReference; const ALine: string;
-  AOpenCol, AArgIndex: Integer; const AResultType: string; AEveryCandidate: Boolean): Boolean;  // dl:ok boolean-flag-parameter@7dea -- REVIEWED 2026-12-23 PROCVALUEEDGE25: one policy bit (any vs every overload) over a shared candidate lookup; two routines would duplicate the lookup
+  AOpenCol, AArgIndex: Integer; const AResultType, AAfter: string; APolicy: TProcValueArgument;
+  ARoutineId: Int64): Boolean;
 var
   NameEnd  : Integer;
   NameStart: Integer;
@@ -11999,7 +12101,9 @@ begin
       PType:= ParamTypeAt(C.Signature, AArgIndex);
       if PType = '' then Continue;
       if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId) then Result:= True  // dl:ok side-effect-in-short-circuit@fc79 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
-      else if AEveryCandidate then Exit(False);
+      else if APolicy = pvaEvery then Exit(False)
+      else if APolicy = pvaAny then Continue
+      else if TakesResultAsIs(C, AArgIndex, AResultType, AAfter, ARef.FileId, ARoutineId) then Exit(False);
     end;
   finally
     Cands.Free;
@@ -12007,7 +12111,7 @@ begin
 end;
 
 function TCallResolver.ParenlessIsProcValue(const ARef: TReference; ALines: TStringList; const AReceiver,
-  AResultType: string; AStrictArgument: Boolean): Boolean;
+  AResultType: string; AArgument: TProcValueArgument; ARoutineId: Int64): Boolean;
 var
   Line    : string ;
   Prev    : string ;
@@ -12069,7 +12173,7 @@ begin
     WholeArg:= (EndsStr('(', Before) or EndsStr(',', Before))
                and (StartsStr(')', After) or StartsStr(',', After));
     Result  := WholeArg and FindArgumentListOpen(Before, OpenCol, ArgIndex)
-               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, AStrictArgument);  // dl:ok side-effect-in-short-circuit@3c30 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, After, AArgument, ARoutineId);  // dl:ok side-effect-in-short-circuit@cba6 -- REVIEWED 2026-12-24 ADDREDGE26: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
   end;
 end;
 
@@ -12205,7 +12309,7 @@ begin
       for S in Matches do
         if S.Id = Target then RetType:= SignatureReturnType(S.Signature);
       if ByWith and (Conf <> 'certain') then AReason:= 'with-scope'
-      else if ParenlessIsProcValue(ARef, Lines, Rcv, RetType) then
+      else if ParenlessIsProcValue(ARef, Lines, Rcv, RetType, pvaValueWins, Target) then
       begin
         AReason:= 'proc-value';
         if Conf = 'certain' then
@@ -13363,14 +13467,13 @@ var
       var Shared: string:= ChainMemberText(AOwner, Name, True, SharedFile, SharedScope);
       if Shared = '' then Exit;
       AStepText:= NormalizeTypeLeaf(Shared);
-      Exit(DerefPointerAlias(ResolveTypeNameToSymbol(Shared, SharedFile)));
+      Exit(DerefPointerAlias(ResolveTypeNameInScope(Shared, SharedFile, SharedScope)));
     end;
     if Target <= 0 then Exit;
     var Method: TSymbol:= SymbolById(Target);
     var RetType: string:= SignatureReturnType(Method.Signature);
     AStepText:= NormalizeTypeLeaf(RetType);
-    if RetType <> '' then
-      Result:= DerefPointerAlias(ResolveTypeNameToSymbol(RetType, Method.FileId));
+    Result:= DerefPointerAlias(DeclaredResultTypeId(Method));
   end;
 
   { Item 4: the last segment's plain name -- `Mk` of `Mk('a')` -- or '' for a
@@ -14460,7 +14563,7 @@ begin
   var Lines: TStringList:= LinesOf(ARef.FileId);
   if not Assigned(Lines) or (ARef.StartLine < 1) or (ARef.StartLine > Lines.Count) then Exit;
   var RetType: string:= SignatureReturnType(Sym.Signature);
-  Result:= ParenlessIsProcValue(ARef, Lines, ARef.ReceiverText, RetType, RetType <> '');
+  Result:= ParenlessIsProcValue(ARef, Lines, ARef.ReceiverText, RetType, if RetType <> '' then pvaEvery else pvaAny);
 end;
 
 function TCallResolver.BindProceduralSlot(const ACallRef: TReference; const AReceiver: string;
@@ -15807,7 +15910,7 @@ begin
   end;
 end;
 
-function TCallResolver.ValueDeclaredText(const ASite: TReference; const AName: string; AIterating: Boolean;  // dl:ok too-many-exit-points@7b27 -- REVIEWED 2026-11-05: each exit is one independent decline (with member, uncovered local, local const, non-value member, outer class, library ancestor); a found flag would only hide them.
+function TCallResolver.ValueDeclaredText(const ASite: TReference; const AName: string; AIterating: Boolean;  // dl:ok too-many-exit-points@098c -- REVIEWED 2026-12-23 SELFLZ25: each exit is one independent decline (with member, uncovered local, local const, non-value member, outer class, library ancestor); a found flag would only hide them.
   out ADecl: TSymbol): string;
 var
   Handled : Boolean       ;
@@ -18108,7 +18211,7 @@ begin
   var Conf: string;
   var Target:= LookupMethodOnType(Parent, Rest, 0, False, Conf);
   if (Target > 0) and (Conf = 'certain') then
-    Result:= ResolveTypeNameToSymbol(SignatureReturnType(SymbolById(Target).Signature), SymbolById(Target).FileId);
+    Result:= DeclaredResultTypeId(SymbolById(Target));
 end;
 
 { 1.71: a type text that is an inline `record ..` (packed or not), not a name. }
@@ -19776,7 +19879,7 @@ begin
     end;
     var RetType: string:= SignatureReturnType(Forms[0]);
     if AllBare then
-      AExternalKind:= if ParenlessIsProcValue(ARef, Lines, '', RetType) then EXTERNAL_KIND_PROC_VALUE
+      AExternalKind:= if ParenlessIsProcValue(ARef, Lines, '', RetType, pvaValueWins) then EXTERNAL_KIND_PROC_VALUE
                       else EXTERNAL_KIND_PARENLESS_CALL
     else if (Length(Forms) = 1) and ((RetType = '') or ParenlessIsProcValue(ARef, Lines, '', RetType)) then
       AExternalKind:= EXTERNAL_KIND_PROC_VALUE;

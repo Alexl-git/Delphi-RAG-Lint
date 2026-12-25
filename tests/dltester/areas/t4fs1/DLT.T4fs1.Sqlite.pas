@@ -1,6 +1,6 @@
 unit DLT.T4fs1.Sqlite;
 
-/// <summary>A minimal raw SQLite binding for the t4fs1 twins: they build or edit a SCRATCH index DB the way the runners' SqliteHelper.ps1 / C# P/Invoke do (a hand-made v12 stale-schema DB, a DELETE of one table), through the sqlite3.dll staged beside DLTester1.exe (build_dltester.ps1).</summary>
+/// <summary>A minimal raw SQLite binding for the t4fs1 twins: they build or edit a SCRATCH index DB the way the runners' SqliteHelper.ps1 / C# P/Invoke do (a hand-made v12 stale-schema DB, a DELETE of one table), through the sqlite3.dll staged beside DLTester1.exe (DLBattery.exe build).</summary>
 /// <remarks>Only ever opened on a DB the calling twin made inside its TC4Fx scratch folder: Open refuses a real index DB path (TT4fDb.Guard). Dynamic binding (LoadLibrary + GetProcAddress), no FireDAC. Not thread-safe. Category t4fs1.</remarks>
 
 interface
@@ -32,6 +32,21 @@ type
     class function Available: Boolean;
   end;
 
+  /// <summary>One held write transaction on a scratch DB (the second writer of the lock tests): BEGIN IMMEDIATE from Create to Destroy.</summary>
+  /// <remarks>The write lock belongs to this process while the object lives. Create, use and free it on one thread.</remarks>
+  TT4fSqliteHold = class
+  strict private
+    FDb: Pointer;
+  public
+    /// <summary>Opens pDb, takes the write lock and runs one harmless write in the open transaction: a scratch symbols row goes in and out again, so the DB is unchanged after the commit.</summary>
+    /// <param name="pDb">A scratch index DB with at least one files row.</param>
+    /// <exception cref="ET4fSqlite">sqlite3.dll is missing, the lock was not free within 5 s, or the write failed.</exception>
+    /// <exception cref="EArgumentException">pDb is a real index DB.</exception>
+    constructor Create(const pDb: string);
+    /// <summary>Commits and closes, which frees the lock.</summary>
+    destructor Destroy; override;
+  end;
+
 implementation
 
 uses
@@ -50,6 +65,7 @@ type
 
 const
   SQLITE_ROW = 100;
+  SQL_SHOWN = 80;  // characters of a failed statement in the message
   OPEN_RW_CREATE = 6;  // SQLITE_OPEN_READWRITE (2) or SQLITE_OPEN_CREATE (4)
 
 var
@@ -83,6 +99,35 @@ begin
     raise ET4fSqlite.CreateFmt('sqlite3_open_v2 %s: %d', [pDb, Rc]);
 end;
 
+/// <summary>Runs statements on an open connection.</summary>
+procedure ExecOn(pDb: Pointer; const pSql: string);
+begin
+  var Err: PAnsiChar:= nil;
+  var Rc: Integer:= TExec(Proc('sqlite3_exec'))(pDb, PAnsiChar(UTF8String(pSql)), nil, nil, Err);
+  if Rc <> 0 then
+    raise ET4fSqlite.CreateFmt('sqlite3_exec: %d in %s', [Rc, Copy(pSql, 1, SQL_SHOWN)]);
+end;
+
+constructor TT4fSqliteHold.Create(const pDb: string);
+begin
+  inherited Create;
+  FDb:= OpenDb(pDb);
+  ExecOn(FDb, 'PRAGMA busy_timeout = 5000; BEGIN IMMEDIATE');
+  ExecOn(FDb, 'INSERT INTO symbols(file_id, kind, name, qualified_name, start_line, start_col, end_line, end_col) ' +
+    'SELECT MIN(id), ''local_var'', ''zz_bump'', ''zz_bump'', 1, 1, 1, 1 FROM files; DELETE FROM symbols WHERE name = ''zz_bump''');
+end;
+
+destructor TT4fSqliteHold.Destroy;
+begin
+  if Assigned(FDb) then
+  begin
+    var Err: PAnsiChar:= nil;
+    TExec(Proc('sqlite3_exec'))(FDb, 'COMMIT', nil, nil, Err);  // no raise in a destructor: closing drops the lock in any case
+    TClose(Proc('sqlite3_close'))(FDb);
+  end;
+  inherited;
+end;
+
 class function TT4fSqlite.Available: Boolean;
 begin
   Result:= Lib <> 0;
@@ -92,10 +137,7 @@ class procedure TT4fSqlite.Exec(const pDb, pSql: string);  // dl:ok method-order
 begin
   var Db: Pointer:= OpenDb(pDb);
   try
-    var Err: PAnsiChar:= nil;
-    var Rc: Integer:= TExec(Proc('sqlite3_exec'))(Db, PAnsiChar(UTF8String(pSql)), nil, nil, Err);
-    if Rc <> 0 then
-      raise ET4fSqlite.CreateFmt('sqlite3_exec: %d in %s', [Rc, Copy(pSql, 1, 80)]);  // dl:ok large-magic-number@ba04, magic-literal@ba04 -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
+    ExecOn(Db, pSql);
   finally
     TClose(Proc('sqlite3_close'))(Db);
   end;

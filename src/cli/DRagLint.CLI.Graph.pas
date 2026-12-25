@@ -95,6 +95,7 @@ function DoTodos(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
   System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils,
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
@@ -579,7 +580,7 @@ begin
             if Communities.TryGetValue(Unit_.ToLowerInvariant, Community) then Dot.AddNode(Unit_, 'community ' + IntToStr(Community), Unit_)
             else Dot.AddNode(Unit_);
           end;
-      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)  // dl:ok string-if-chain@5812 -- REVIEWED 2026-12-21 v210 INTLINT: a four-way output-format dispatch (dot / graphml / mermaid / json) whose branches have different bodies and side effects; a lookup table would need closures for no gain
+      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)
       else if Format = 'graphml' then
       begin
         var Inferred: Boolean;
@@ -615,7 +616,7 @@ begin
       end;
       if CapNote <> '' then Writeln(ErrOutput, CapNote);
     end;
-    if Format = 'dot' then  // dl:ok string-if-chain@11b1 -- REVIEWED 2026-12-21 v210 INT21h: re-stamped after the G15B merge put the rationale note blocks into the dot / mermaid branches; still a format dispatch with different bodies
+    if Format = 'dot' then
     begin
       for var Note: TRationaleNote in Notes do
         if Units.ContainsKey(Note.UnitName) then Dot.AddNote(Note.UnitName + ':' + IntToStr(Note.Line), Note.Marker + ': ' + Note.Text, Note.UnitName);
@@ -809,7 +810,7 @@ begin
             JArr.AddElement(JObj);
             Inc(Removed);
           end;
-        Writeln(JArr.Format(2));
+        Writeln(JsonDocText(JArr));
       finally
         JArr.Free;
       end; // try
@@ -949,7 +950,7 @@ begin
           JObj.AddPair('body'   , T.Body   );
           JArr.AddElement(JObj);
         end;
-        Writeln(JArr.Format(2));
+        Writeln(JsonDocText(JArr));
       finally
         JArr.Free;
       end; // try

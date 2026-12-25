@@ -486,10 +486,11 @@ begin
   if FBuilt then Exit;
   FBuilt:= True;
   for var St: ISymbolStore in FStores do
-    for var FS: TFileStamp in St.GetAllFileStamps do
+    for var Id: Int64 in St.GetUnitFileIds do
     begin
-      if not SameText(ExtractFileExt(FS.Path), '.pas') then Continue;
-      Stem:= TPath.GetFileNameWithoutExtension(FS.Path);
+      var Path: string:= St.GetFilePath(Id);
+      if not SameText(ExtractFileExt(Path), '.pas') then Continue;
+      Stem:= TPath.GetFileNameWithoutExtension(Path);
       if FStems.ContainsKey(LowerCase(Stem)) then Continue;
       FStems.Add(LowerCase(Stem), Stem);
       Tail:= LowerCase(Stem);

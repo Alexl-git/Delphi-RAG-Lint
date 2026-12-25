@@ -15,7 +15,7 @@ unit DLT.V250ormbindts25.EnumByte;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DLT.T2c4.Common, DLT.TwinKit;
+  System.SysUtils, DUnitX.TestFramework, DLT.T2c4.Common;
 
 type
   /// <summary>Raised by the fixture setup when an engine step fails.</summary>
@@ -159,7 +159,7 @@ begin
   FLegacyAfter:= FFx.Text(SRV);
 end;
 
-{ the Error / Fatal lines of a dcc64 run (its hints and warnings come first and push them out of a tail) }
+{ the Error / Fatal lines of a dcc64 run (its hints and warnings come first and push them out of a tail); the tail when there are none }
 function ErrorLines(const pOutput: string): string;
 var
   Lines: TArray<string>;
@@ -168,6 +168,7 @@ begin
   for var M: TMatch in TRegEx.Matches(pOutput, '(?m)^.*\b(Error|Fatal)\b.*$') do
     Lines:= Lines + [M.Value.Trim];
   Result:= string.Join(' | ', Lines);
+  if Result = '' then Result:= 'no error line, the output ends: ' + Copy(pOutput, Length(pOutput) - MSG_LEN, MSG_LEN + 1).Trim;
 end;
 
 function LibraryPath: string;

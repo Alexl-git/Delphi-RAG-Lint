@@ -1256,6 +1256,7 @@ uses
   , DRagLint.Diagnostics.ParseCache { v(ADP2 T3): TAstParseCache.Clear -- bound the per-file tree cache }
   , DRagLint.Index.IncludeUses     { N-06: uses clauses written inside a depth-0 include }
   , DRagLint.Index.NonUnit         { 2.5 LIBNONUNIT25: script samples, templates, include fragments }
+  , DRagLint.Index.IndexFacts      { 2.6: symbol_facts.index_facts, what a routine promises about array indexes and sizes }
   , DRagLint.Index.DataFlowFacts   { taint T1: the per-routine data_flows rows, written beside symbol_facts }
   , DRagLint.Parser.DFMProps       { 151 ST: dfm_properties producer (lane Y2) }
   , DRagLint.Parser.Delphi13       { 1.69 INC-QNAME: TDelphi13Parser.ParseAsInclude }
@@ -1500,7 +1501,7 @@ begin
   Result:= False;
   if not MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then Exit;
   var FileId:= AStore.FindFileIdByPath(AFilePath);
-  if FileId <= 0 then Exit;
+  if (FileId <= 0) or AStore.IsNonUnitFile(FileId) then Exit; { a non-unit stores no settings, so nothing here is out of date }
   var Dproj:= ChangeFileExt(AFilePath, '.dproj');
   Result:= not Same(ReadDprojMembers(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_REFERENCE, FileId))
     or not Same(ReadDprojUnitScopes(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_NAMESPACE, FileId))
@@ -3762,6 +3763,7 @@ var
   Scope        : TSymbolFactsScope                   ;
   FieldsByClass: TDictionary<Integer, TArray<string>>; { taint T1: field names per in-array parent index, built once per file }
   Globals      : TArray<string>                      ; { taint T1: this file's unit-level variables }
+  ArrayNames   : THashSet<string>                    ; { 2.6: the file's array fields and unit variables, lower-cased }
   Callees      : TDataFlowCallees                    ; { lane ARGOUT: this file's routine var/out masks, built lazily }
 
   { The doc region above ALine, as a link of symbol AIdx; nothing when there is none. }
@@ -3858,6 +3860,9 @@ var
   begin
     if FieldsByClass <> nil then Exit;
     FieldsByClass:= TDictionary<Integer, TArray<string>>.Create;
+    ArrayNames:= THashSet<string>.Create;
+    for var K: Integer:= 0 to High(Syms) do
+      if (Syms[K].Kind in [skField, skVarDecl]) and TIndexFacts.IsArrayType(Syms[K].Signature) then ArrayNames.Add(LowerCase(Syms[K].Name));
     for var K: Integer:= 0 to High(Syms) do
       if Syms[K].Kind = skField then
       begin
@@ -3909,6 +3914,19 @@ var
       if Callees = nil then Callees:= TDataFlowFacts.BuildCallees(Syms);
       R.Flows:= TDataFlowFacts.Collect(Sym, Ast.Proc, Ast.Body, Ast.Src, OwnFields, Globals, Callees);
       RaiseIfBatchStandDownTaken; { after the routine's data-flow walk }
+      R.Facts.IndexFacts:= TIndexFacts.Collect(Ast.Proc, Ast.Src,
+        function(const pCallee: string; pPos: Integer): TIndexFactPass
+        var
+          Mask: TArray<Boolean>;
+        begin
+          if not Callees.TryGetValue(pCallee, Mask) then Exit(ifpUnknown);
+          if (pPos > 0) and (pPos > High(Mask)) then Exit(ifpUnknown);
+          Result:= if (pPos <= High(Mask)) and Mask[pPos] then ifpRef else ifpValue;
+        end,
+        function(const pName: string): Boolean
+        begin
+          Result:= ArrayNames.Contains(pName);
+        end);
       { 1.56 EXT-S: the registered extraction hooks (B4, B14 ...) see the same routine and append }
       Ctx:= Default(TRoutineFactsCtx);
       Ctx.Sym        := Sym;
@@ -3971,6 +3989,7 @@ begin
   Callees      := nil;
   Scope        := nil;
   FieldsByClass:= nil;
+  ArrayNames   := nil;
   Routines     := nil;
   LocalIds     := nil;
   Docs         := TList<TDocLink>.Create;
@@ -4037,6 +4056,7 @@ begin
     Scope.Free;
     Callees.Free; { lane ARGOUT }
     FieldsByClass.Free;
+    ArrayNames.Free;
     Routines.Free;
     Docs.Free;
     LocalIds.Free;
@@ -4355,6 +4375,7 @@ begin
       Inc(GProfOpenTx, ProfNow - TProf);
       if NonUnit <> nukNone then
       begin
+        FStore.MarkNonUnit(Token, NonUnitKindText(NonUnit));
         FStore.CommitFileTx(Token);
         Inc(FSkippedNonUnit);
         ReportProgress(AJob.Path, 0, 0, 0);
@@ -4588,7 +4609,7 @@ begin
   while AtomicCmpExchange(P.Done, 0, 0) = 0 do
   begin
     if not AWait then Exit(False);
-    FWake.WaitFor(WAKE_POLL_MS);  // dl:ok waitfor-result-ignored@9777 -- REVIEWED 2026-12-20 INT21: a poll tick; the loop re-reads P.Done whatever the wait returned
+    FWake.WaitFor(WAKE_POLL_MS);
     try
       RaiseIfBatchStandDownTaken; { 1.69 L-CTRLPIPE: stop-now lands while the writer waits }
     except

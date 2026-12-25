@@ -14,7 +14,7 @@
     either fail on a clean machine or -- far worse -- skip and report green.
     A test that can silently skip is the failure mode this repo keeps getting
     bitten by, so it stays a hand-run tool and the BATTERY guard
-    (run_pascal_grammar_and_theme.ps1) checks the structural properties instead:
+    (DLT.Ps2601a.PascalGrammarTheme) checks the structural properties instead:
     rule order, the negative lookahead, scope suffixes, theme/grammar agreement.
 
   WHAT IT PROVED when the grammar was written (2026-09-01), 24/24:

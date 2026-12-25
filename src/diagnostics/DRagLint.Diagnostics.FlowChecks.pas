@@ -235,6 +235,19 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function OracleCount: Integer; static;
+    /// <summary>Starts a run over many files (lint-all): "which types does a helper of this name extend" is then
+    /// read once per name for the whole run (2.6 LINTPERF26). Without a run each Check keeps its own answers.</summary>
+    /// <remarks>Pair with EndRunMemo in a finally. Only while the indexes do not change; for the thread that
+    /// opened it. A second call drops what the first kept. The findings are the same with and without it.</remarks>
+    class procedure BeginRunMemo; static;
+    /// <summary>Ends the run BeginRunMemo opened and drops what it kept; does nothing without one.</summary>
+    class procedure EndRunMemo; static;
+    /// <summary>Helper-name questions that went to a store since ResetHelperNameReads (a test seam).</summary>
+    /// <returns>The number of names read, not answered from a kept result.</returns>
+    /// <remarks>Counts every thread; not thread-safe.</remarks>
+    class function HelperNameReads: Integer; static;
+    /// <summary>Sets HelperNameReads back to zero.</summary>
+    class procedure ResetHelperNameReads; static;
   end;
 
 /// <summary>True when a constructor call builds an object that something else frees: a component given an owner, or a thread
@@ -277,6 +290,7 @@ uses
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
   System.Math,
+  System.Classes, { TThread: the run memo belongs to the thread that opened it }
   DRagLint.V156.FACTA.Support,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
 
@@ -2357,7 +2371,7 @@ end;
   every path. Refused besides: a captured flag (the lattice counts it as assigned
   on entry, so clause 2 would say nothing), and an inline-declared or re-declared
   local (a new, nil variable on each pass of a loop the flag may outlive). }
-function DerefProvenByWitnessFlag(const ANode, ARoutine: TTSNode; const ASrc: TBytes;
+function DerefProvenByWitnessFlag(const ANode, ARoutine: TTSNode; const ASrc: TBytes;  // dl:ok data-clump@299e -- REVIEWED 2026-12-24 SELFLZ26: source bytes + variable table + slot is how every flow helper of this unit is called; a record would touch them all
   AVars: TRoutineVarTable; AIdx: Integer; const AMust: TArray<Boolean>): Boolean;
 var
   V     : TRoutineVar;
@@ -2386,7 +2400,7 @@ type
 
 { What ACond evaluating to AValue says about Result: known False, known True, or
   nothing. Through parentheses, `not`, a true `and` and a false `or`. }
-function ResultKnownFrom(const ACond: TTSNode; const ASrc: TBytes; AValue: Boolean): TResultKnown;
+function ResultKnownFrom(const ACond: TTSNode; const ASrc: TBytes; AValue: Boolean): TResultKnown;  // dl:ok boolean-flag-parameter@86d2 -- REVIEWED 2026-12-24 SELFLZ26: the truth value the condition is taken to have: it is the question, not a mode
 var
   Op: string;
 begin
@@ -2399,7 +2413,7 @@ begin
   end
   else if (ACond.NodeType = 'exprParens') and (ACond.NamedChildCount = 1) then
     Result := ResultKnownFrom(ACond.NamedChild(0), ASrc, AValue)
-  else if (ACond.NodeType = 'exprUnary') and (Op = 'kNot') then
+  else if (ACond.NodeType = 'exprUnary') and (Op = 'kNot') then  // dl:ok used-as-enum@1a22 -- REVIEWED 2026-12-24 SELFLZ26: operator node kinds of the grammar, texts of the parser
     Result := ResultKnownFrom(ACond.ChildByField('operand'), ASrc, not AValue)
   else if (ACond.NodeType = 'exprBinary') and (((Op = 'kAnd') and AValue) or ((Op = 'kOr') and not AValue)) then
   begin
@@ -2414,8 +2428,8 @@ function IsBranchCondition(const ANode: TTSNode): Boolean;
 var
   Par  : TTSNode;
   Cond : TTSNode;
-  ThenA: TTSNode;
-  ElseA: TTSNode;
+  ThenA: TTSNode;  // dl:ok local-only-out-arg@65eb -- REVIEWED 2026-12-24 SELFLZ26: out argument this caller does not need
+  ElseA: TTSNode;  // dl:ok local-only-out-arg@78b3 -- REVIEWED 2026-12-24 SELFLZ26: out argument this caller does not need
 begin
   Par := ANode.Parent;
   if Par.IsNull then Exit(False);
@@ -2474,7 +2488,7 @@ var
   CallDefs: TList<Integer>;
 
   { The state after `Result := AValue` when ASt holds before it. }
-  function AfterResult(ASt: Integer; const AValue: TTSNode; AOpaque: Boolean): Integer;
+  function AfterResult(ASt: Integer; const AValue: TTSNode; AOpaque: Boolean): Integer;  // dl:ok boolean-flag-parameter@801b -- REVIEWED 2026-12-24 SELFLZ26: an opaque item hides its value: one more fact about the item, tested once
   begin
     if ASt = 0 then Result := 0
     else if (not AOpaque) and SameText(Trim(NodeStr(AValue, ASrc)), 'False') then Result := OUT_UNSET_FALSE
@@ -3663,6 +3677,86 @@ begin
 end;
 
 type
+  { TMethodArgModes.HelperTargets' kept answers, shared by the files of a run. }
+  IHelperTargets = interface
+    ['{BDD02A7E-C609-4A2A-9258-5BE8714657F2}']
+    function Map: TDictionary<string, TArray<string>>;
+  end;
+
+  THelperTargets = class(TInterfacedObject, IHelperTargets)
+    strict private
+      FMap: TDictionary<string, TArray<string>>;
+    public
+      constructor Create;
+      destructor Destroy; override;
+      function Map: TDictionary<string, TArray<string>>;
+  end;
+
+  { The open run (TFlowChecker.BeginRunMemo). It keeps its stores alive, so a store freed and another made at the
+    same address are never taken for one. }
+  THelperRun = record
+    Thread    : TThreadID     ; { 0 = no run open }
+    Store     : ISymbolStore  ;
+    Lib       : ISymbolStore  ;
+    Targets   : IHelperTargets;
+  end;
+
+var
+  GHelperRun      : THelperRun;
+  GHelperNameReads: Integer   ; { TFlowChecker.HelperNameReads }
+
+constructor THelperTargets.Create;
+begin
+  inherited Create;
+  FMap:= TDictionary<string, TArray<string>>.Create;
+end;
+
+destructor THelperTargets.Destroy;
+begin
+  FMap.Free;
+  inherited Destroy;
+end;
+
+function THelperTargets.Map: TDictionary<string, TArray<string>>;
+begin
+  Result:= FMap;
+end;
+
+class procedure TFlowChecker.BeginRunMemo;
+begin
+  EndRunMemo;
+  GHelperRun.Thread:= TThread.CurrentThread.ThreadID;
+end;
+
+class procedure TFlowChecker.EndRunMemo;
+begin
+  GHelperRun:= Default(THelperRun);
+end;
+
+class function TFlowChecker.HelperNameReads: Integer;
+begin
+  Result:= GHelperNameReads;
+end;
+
+class procedure TFlowChecker.ResetHelperNameReads;
+begin
+  GHelperNameReads:= 0;
+end;
+
+{ The kept answers for these two stores: the open run's on its own thread, else a new empty set. }
+function HelperTargetsFor(const AStore, ALib: ISymbolStore): IHelperTargets;
+begin
+  if (GHelperRun.Thread = 0) or (GHelperRun.Thread <> TThread.CurrentThread.ThreadID) then Exit(THelperTargets.Create);
+  if (not Assigned(GHelperRun.Targets)) or (GHelperRun.Store <> AStore) or (GHelperRun.Lib <> ALib) then
+  begin
+    GHelperRun.Store  := AStore;
+    GHelperRun.Lib    := ALib;
+    GHelperRun.Targets:= THelperTargets.Create;
+  end;
+  Result:= GHelperRun.Targets;
+end;
+
+type
   /// <summary>What a METHOD does with an argument, from the receiver's static type (index fact F1,
   /// ref_types): receiver type -> the method's overload set over that type's ancestry -> var/out.</summary>
   /// <remarks>Answers pmVar, pmOut or pmConst only when the proof is whole, and pmUnknown otherwise,
@@ -3683,9 +3777,13 @@ type
       FReader: TExprTypeReader;
       FMemo  : TDictionary<string, TParamMode>;
       FFileId: Int64;
+      FTargets: IHelperTargets; { HelperTargets answers: the run's (TFlowChecker.BeginRunMemo) or this file's own }
       { Lower-case used-unit name -> its place in the unit's uses (later = higher); nil until UnitRank first runs. }
       FRank  : TDictionary<string, Integer>;
       function SymbolsOf(const AName: string): TArray<TSymbol>;
+      { The type each helper named AName extends (leaf, lower case; '' = the index did not record it), in store order;
+        nil when no helper has the name. Kept: the owner of every same-named method is asked about, for each method. }
+      function HelperTargets(const AName: string): TArray<string>;
       { True when a helper named AHelperLeaf extends the receiver's type or one of its ancestors (ATypeLeaf /
         AClosure), or names a target the index did not record; a helper of an unrelated type hides nothing. }
       function HelperHides(const AHelperLeaf, ATypeLeaf: string; AIsRecord, AScoped: Boolean;
@@ -3768,6 +3866,7 @@ begin
   FFileId:= AFileId;
   FReader:= TExprTypeReader.Create(AStore, ALib, AFileId, ASrc);
   FMemo  := TDictionary<string, TParamMode>.Create;
+  FTargets:= HelperTargetsFor(AStore, ALib);
 end;
 
 destructor TMethodArgModes.Destroy;
@@ -3784,14 +3883,23 @@ begin
   if FLib <> nil then Result:= Result + FLib.FindSymbolsByExactName(AName);
 end;
 
+function TMethodArgModes.HelperTargets(const AName: string): TArray<string>;
+begin
+  { The key is the name as written: a lookup spelled in another case may answer other rows. }
+  if FTargets.Map.TryGetValue(AName, Result) then Exit;
+  Inc(GHelperNameReads);
+  Result:= nil;
+  for var H: TSymbol in SymbolsOf(AName) do
+    if H.IsHelper then Result:= Result + [LeafName(H.Heritage).ToLower];
+  FTargets.Map.Add(AName, Result);
+end;
+
 function TMethodArgModes.HelperHides(const AHelperLeaf, ATypeLeaf: string; AIsRecord, AScoped: Boolean;
   const AClosure: TArray<string>): Boolean;
 begin
   Result:= False;
-  for var H: TSymbol in SymbolsOf(AHelperLeaf) do
+  for var Target: string in HelperTargets(AHelperLeaf) do
   begin
-    if not H.IsHelper then Continue;
-    var Target: string:= LeafName(H.Heritage).ToLower;
     if (Target = '') or SameText(Target, ATypeLeaf) then Exit(True);
     if AScoped then
     begin
@@ -4870,7 +4978,7 @@ var
   end;
 
   { conjunct 3 climb: True when ANode is an entry of a statement list (`statements`, or a begin..end `block`) }
-  function IsListEntry(const ANode: TTSNode): Boolean;  // dl:ok query-name-with-effect@c05b -- REVIEWED 2026-12-23 FPFIX25-3: TTSNode.Parent is a pure tree read (ts_node_parent); the effect summary is a FP of the effect analysis (FP-CANDIDATES)
+  function IsListEntry(const ANode: TTSNode): Boolean;
   var
     P: TTSNode;
   begin
@@ -4967,7 +5075,7 @@ begin
     end;
     { climb to the nearest ancestor statement that is itself an entry of a statement list }
     Anc := Anc.Parent;
-    while (not IsRoutineEdge(Anc)) and (not IsListEntry(Anc)) do  // dl:ok side-effect-in-short-circuit@dc90 -- REVIEWED 2026-12-23 FPFIX25-3: IsListEntry only reads the tree (TTSNode.Parent is pure); FP of the effect analysis (FP-CANDIDATES)
+    while (not IsRoutineEdge(Anc)) and (not IsListEntry(Anc)) do
       Anc := Anc.Parent;
     if IsRoutineEdge(Anc) then Exit;
     Inc(Level);
@@ -5209,7 +5317,7 @@ end;
   a local or in Result is none of these: nobody else holds the object afterwards. }
 function ItemDisposesOf(const AItem: TCfgItem; AVars: TRoutineVarTable; AIdx: Integer; const ASrc: TBytes): Boolean;
 var
-  Kind: TFreeKind;
+  Kind: TFreeKind;  // dl:ok local-only-out-arg@e3e3 -- REVIEWED 2026-12-24 SELFLZ26: out argument this caller does not need
   Lhs : TTSNode;
   Rhs : TTSNode;
 begin
@@ -5877,14 +5985,14 @@ begin
           PTRS: array[0..12] of string = (
             'pointer', 'pchar', 'pansichar', 'pwidechar', 'pbyte', 'pword',
             'lpstr', 'lpcstr', 'lpwstr', 'lpcwstr', 'lptstr', 'lpctstr', 'lpvoid');
-        var T: string; I: Integer;
+        var T: string;
         begin
           Result := False;
           T := LowerCase(Trim(AType));
           if T = '' then Exit;
           if T[1] = '^' then Exit(True);   { ^T -- an explicit pointer type }
-          for I := 0 to High(PTRS) do
-            if T = PTRS[I] then Exit(True);
+          for var P: string in PTRS do
+            if T = P then Exit(True);
         end;
 
         function ModeOf(const ASig: string; out AMode: TParamMode): Boolean;
@@ -5997,7 +6105,7 @@ begin
           Seen := pmUnknown;
           MethodAny := False;
           MethodSeen := pmUnknown;
-          for I := 0 to High(Syms) do
+          for I := 0 to High(Syms) do  // dl:ok index-loop-to-for-in@4bc8 -- REVIEWED 2026-12-23 SELFLZ25: TSymbol is a large record of strings; for-in would copy one per overload, the subscript does not
           begin
             { ONLY A FREE ROUTINE MAY ANSWER A BARE-NAME CALL. A bare `Foo(...)`
               resolves to a free routine or to a method of the ENCLOSING class;
@@ -6125,7 +6233,27 @@ begin
     end;
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@daf9, cyclomatic-complexity@2019, routine-nesting-depth@efa5, cognitive-complexity@7750 -- REVIEWED 2026-11-21 SLZ-S04: measured 122 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-23 USEAFTERFREE25: the callee-mode lookup moved out to MakeParamModeLookup (method-too-long no longer fires; exits and complexity re-measured, hashes re-stamped); deferral stands; REVIEWED 2026-12-23 INT25-B: sum of two merged 2.5 lanes
+{ 2.6 FPFIX26-2: AInner, except that a call to a routine NOBODY declares -- not the project index, not the library index, not
+  this unit -- counts as re-pointing its second and later arguments. `P.Free; LoadPlan(Id, P); P.Free;` with an unindexed
+  LoadPlan is the reload idiom: a routine that only reads P would read a freed object. The first argument is left alone,
+  because TFoo(P) of an unindexed type parses as such a call. Without a project index nothing is known to be undeclared. }
+function WithUndeclaredAsVar(const AInner: TParamModeLookup; const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;
+begin
+  Result := AInner;
+  if AStore = nil then Exit;
+  Result :=
+    function(const ACalleeName: string; AIndex: Integer): TParamMode
+    begin
+      Result := AInner(ACalleeName, AIndex);
+      if (Result <> pmUnknown) or (AIndex < 1) or (ACalleeName = '') then Exit;
+      if (IntrinsicSignature(ACalleeName) <> '') or (Length(AStore.FindSymbolsByExactName(ACalleeName)) > 0) then Exit;
+      if (ALibStore <> nil) and (Length(ALibStore.FindSymbolsByExactName(ACalleeName)) > 0) then Exit;
+      if not TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc), '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACalleeName) + '\b') then
+        Result := pmVar;
+    end;
+end;
+
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@daf9, cyclomatic-complexity@47b9, routine-nesting-depth@efa5, cognitive-complexity@0aa9, method-too-long@0dae, deep-nesting@a3f9 -- REVIEWED 2026-12-23 SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
@@ -6138,6 +6266,7 @@ var
   OwnsOracle: TCallArgOwns;
   RecMethodDef: TRecordMethodDefPredicate;
   ParamMode   : TParamModeLookup;
+  FreedMode   : TParamModeLookup; { ParamMode as double-free asks it, see WithUndeclaredAsVar }
   SameUnitClassKinds: TDictionary<string, Boolean>; { when the store answers tcUnknown }
   SameUnitRecMethods: TDictionary<string, string>; { QRULES24: record methods, when the store answers tcUnknown }
   StoreRecDef : TRecordMethodDefPredicate; { the store half of RecMethodDef }
@@ -6788,7 +6917,7 @@ var
           if the var may already be dangling here, this free is itself a
           double-free (freeing an already-dangling pointer, whichever kind of
           free it is). Then advance the state per the free's own kind. }
-        FreedAna := TFreedState.Create(Vars, PF.Src, ParamMode);
+        FreedAna := TFreedState.Create(Vars, PF.Src, FreedMode);
         { Everything since the definite-assignment SOLVE tick is the per-item
           REPLAY, not the solve -- charged separately as of session 47. }
         FlowTick(7, TickAt, TickEx);  // dl:ok magic-literal@b792 -- REVIEWED 2026-11-21 SLZ-S04: literal 7; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
@@ -6833,7 +6962,7 @@ var
                 Continue;
               end;
               { 2.5 FPFIX25-3: a var / out argument re-points the local (mirror TFreedState.Transfer) }
-              ApplyCallArgRebinds(It.Node, PF.Src, Vars, ParamMode, CurFMust, CurFMay);
+              ApplyCallArgRebinds(It.Node, PF.Src, Vars, FreedMode, CurFMust, CurFMay);
               if It.Node.NodeType = 'assignment' then
               begin
                 Tgt := AssignmentTargetIndex(It.Node, PF.Src, Vars);
@@ -7223,7 +7352,7 @@ var
                     N := i` (AttrInsp, VARINSP) re-binds the counter. }
                   if It.Opaque then
                   begin
-                    if (It.Node.NodeType = 'assignment') and (AssignmentTargetIndex(It.Node, PF.Src, Vars) = Idx) then  // dl:ok side-effect-in-short-circuit@3a65 -- REVIEWED 2026-12-23 FPFIX26-A: AssignmentTargetIndex only reads the node and the var table; effect-analysis FP (FP-CANDIDATES.md); the nested-if form trips collapsible-if
+                    if (It.Node.NodeType = 'assignment') and (AssignmentTargetIndex(It.Node, PF.Src, Vars) = Idx) then
                       begin
                         StopPath := True;
                         Break;
@@ -7580,6 +7709,7 @@ begin
   { 2.5 USEAFTERFREE25: the callee-mode lookup (store, then same-unit signatures) lives in MakeParamModeLookup,
     shared with use-after-free. Built after PF is parsed: the same-unit half reads PF.Src. }
   ParamMode := MakeParamModeLookup(AStore, ALibStore, PF.Src);
+  FreedMode := WithUndeclaredAsVar(ParamMode, AStore, ALibStore, PF.Src);
 
   SameUnitClassKinds := nil; { built on first need, see CheckRoutine }
   SameUnitRecMethods := nil; { built on first need, see RecMethodDef }
@@ -7647,6 +7777,7 @@ begin
       hosts) that left the index open: lint-all --db could not be renamed or re-indexed. }
     ArgMode := nil;
     ParamMode := nil;
+    FreedMode := nil;
     RecMethodDef := nil;
     StoreRecDef := nil;
     OwnsOracle := nil;

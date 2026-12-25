@@ -1,0 +1,77 @@
+autotest__run_verify_index_guard	LspStubServer.exe built	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	fixture index built	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	dry run exits 0	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	dry run prints one JSON document	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	at least 4 sampled rows	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	every dry row is outcome sampled	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	no DelphiLSP started (no stub log)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	same seed -> same refIds in the same order (AC2)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	seed 2 -> a different order (AC2 control)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	--sample 3 -> 3 rows (AC1)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	run A exits 1 (a mismatch)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	counts.mismatch = 1	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	counts.match = n - 1	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	rate = 1/n	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	rows holds exactly the planted row	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	the mismatch row carries the LSP location	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	stub saw initialize	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	stub saw didOpen once per file (2 files)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	stub saw n definition requests	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	stub saw shutdown	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	the child is gone when the verb exits (AC19)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	first line is the summary	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	exactly one mismatch row	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	text mode exits 1	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	run B exits 0 (no mismatch)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	counts: empty 1, error 1, mismatch 0	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	counts.match = n - 2 (LocationLink row matched)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	rate 0, empty kept out of the rate	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	the empty row was asked twice (n + 1 definition requests)	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	rows lists the empty and the error row only	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	missing config -> exit 2	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	missing config -> ERROR: verify-index: on stderr, stdout empty	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	missing DelphiLSP exe -> exit 2, stdout empty	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	config without settings -> exit 2	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	no --db and no --project -> exit 2	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_verify_index_guard	DB bytes unchanged across all runs	TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	build\PipeModLayout.ps1 exists	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	PipeModLayout.ps1 defines Test-PipeModLayout, Test-PipeModForbiddenDirs, Copy-PipeModules, Get-PipeModShipped	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	x64 / x86 sample images present	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	negative control: the good layout has no problem	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: a 32-bit image in modules\ fires	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: a 64-bit image in modules\x86\ fires	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: the test-only fake in modules\ fires	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: the test-only fake in modules\x86\ fires	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: -RequireAll names a missing shipped module	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: -RequireAll names a missing excel module	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	negative control: without -RequireAll a partial layout is not a problem	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: an exe outside modules\ and modules\x86\ fires	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: a module in third_party\dll-win32\ fires	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: a 32-bit drag-lint.exe in third_party\dll\ fires	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: a 32-bit drag-lint*.exe deeper in third_party\dll\ fires	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	negative control: a BPL, a DLL and a 64-bit image do not fire	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	Copy-PipeModules packs the 4 shipped modules byte-identical	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: Copy-PipeModules refuses a layout with the fake	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: the refused pack wrote nothing	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	controls ran	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	the shipped set is firebird Win64, csv Win64, excel Win64, paradox Win32	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	build_pipemod_all.bat builds exactly the shipped set	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	build_pipemod_all.bat never builds or stages the fake	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	build_pipemod_all.bat stages through stage-pipemod.ps1	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	stage-pipemod.ps1 copies through stage-engine.ps1 and refuses the 32-bit folders	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	build_draglint_win64.bat calls build_pipemod_all.bat	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	pack-lint-release.ps1 builds the modules	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	pack-lint-release.ps1 packs them with Copy-PipeModules	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	pack-lint-release.ps1 verifies them in the zip	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	drag-lint.iss has one Source line for {#EngineDir}\modules\*	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	drag-lint.iss: modules go to {app}\bin\modules, core, recursesubdirs	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	drag-lint.iss: the fake is excluded	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	Build-Installer.ps1 checks the module layout before ISCC	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	dl-data-firebird.dproj targets Win64 only	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	dl-data-csv.dproj targets Win64 only	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	dl-data-excel.dproj targets Win64 only	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	dl-data-paradox.dproj targets Win32 only	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	positive control: the module-copy detector fires	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	no build / installer / tools script copies a module into a 32-bit engine folder	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	the real 32-bit engine folders hold no module and no 32-bit drag-lint*.exe	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check
+autotest__run_pipemod_layout_guard	the staged engine layout is complete and at the right bitness	TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck	none	check-for-check

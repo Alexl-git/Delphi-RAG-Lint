@@ -29,11 +29,11 @@ unit DRagLint.Core.JsonFile;
   Two reasons, both learned the hard way in one battery run:
 
     * src\index is inside the extraction surface that
-      run_extractor_version_guard.ps1 hashes, so a helper living there makes
+      DLT.T4fs1.ExtractorVersionGuard hashes, so a helper living there makes
       every future edit to it argue about DRAGLINT_EXTRACTOR_VERSION -- for code
       that cannot affect a parse.
     * the IDE plugin's design-time package compiles against src\delphi-plugin,
-      src\lint and src\core only (tests\fixtures\T64_lint_options_compile.bat).
+      src\lint and src\core only (DLTester DLT.V260ps2610a.LegacyCompiled, fixture T64).
       A plugin unit that reached into src\index simply did not build.
 
   So the shared helper belongs where both halves already look. }
@@ -68,6 +68,16 @@ uses
 /// </remarks>
 procedure WriteJsonFileAtomic(const APath: string; ARoot: TJSONObject);
 
+/// <summary>A pretty-printed JSON document that every JSON parser reads (2.6 KNOWN26).</summary>
+/// <param name="AValue">The object or array; the caller keeps ownership.</param>
+/// <param name="AIndent">Spaces per level.</param>
+/// <returns>TJSONAncestor.Format's text, except that a control character inside a string is written as a \uXXXX escape.</returns>
+/// <remarks>Use it instead of Format for every document that leaves the program. RFC 8259 forbids a raw character below
+/// U+0020 in a string; the RTL's Format and ToString escape only backspace, tab, line feed, form feed and carriage
+/// return and write the others raw, so one literal such as #31 in the indexed source made the whole answer unreadable
+/// for a strict parser. ToJSON is safe, but it is one line.</remarks>
+function JsonDocText(const AValue: TJSONAncestor; AIndent: Integer = 2): string;  // dl:ok default-parameter@c527 -- REVIEWED 2026-12-24 SELFLZ26: two spaces is what every writer uses; the parameter exists for the rare other indent, an overload would be the same call
+
 implementation
 
 uses
@@ -75,6 +85,27 @@ uses
   , System.IOUtils
   , Winapi.Windows   { MoveFileEx / MOVEFILE_REPLACE_EXISTING -- the atomic swap }
   ;
+
+function JsonDocText(const AValue: TJSONAncestor; AIndent: Integer): string;
+const
+  HEX_DIGITS = 4;
+begin
+  Result:= AValue.Format(AIndent);
+  { The document's own line breaks are the only control characters Format writes outside a string. }
+  var Raw: Integer:= 0;
+  for var C: Char in Result do
+    if (C < #32) and (C <> #13) and (C <> #10) then Inc(Raw);
+  if Raw = 0 then Exit;
+  var Text: TStringBuilder:= TStringBuilder.Create(Length(Result) + Raw * HEX_DIGITS);
+  try
+    for var C: Char in Result do
+      if (C < #32) and (C <> #13) and (C <> #10) then Text.Append('\u').Append(IntToHex(Ord(C), HEX_DIGITS).ToLower)
+      else Text.Append(C);
+    Result:= Text.ToString;
+  finally
+    Text.Free;
+  end;
+end;
 
 procedure WriteJsonFileAtomic(const APath: string; ARoot: TJSONObject);
 var
@@ -85,7 +116,7 @@ begin
 
   { Format(2), NOT ToJSON -- see this unit's header for why the shape of the
     file is part of the contract rather than decoration. }
-  JsonText:= ARoot.Format(2);
+  JsonText:= JsonDocText(ARoot);
 
   { Atomic write. migrate-dbs calls this once per section moved -- up to 27
     times in one unattended run -- against the user's real, hand-maintained

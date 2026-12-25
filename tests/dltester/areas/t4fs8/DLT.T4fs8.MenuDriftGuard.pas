@@ -1,7 +1,7 @@
 unit DLT.T4fs8.MenuDriftGuard;
 
 /// <summary>Twin of run_menu_drift_guard.ps1: `menu-drift` compares the menu a project builds with its registry: an unseeded registry is clean, a deleted entry is exactly one UNREGISTERED, a changed caption one MISSING with "renamed? -&gt; ...", a changed parent one MOVED ("now at ..."), a renamed builder helper changes nothing, a dynamic caption only adds one note, a unit touched after indexing gives exit 3 "stale index", and the real plugin menu (dclDragLintWizard) matches the repo's feature registry.</summary>
-/// <remarks>All 9 checks of the runner. Fixture copies of tests\fixtures\menutree are indexed into scratch DBs (the runner does the same). The runner's "real" step reads src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite (kept fresh by prepare_battery); the twin indexes the worktree's own dclDragLintWizard.dproj into a scratch DB first (an index can never be stale against the tree it was just built from), so the real DB is never opened. Every call is a spawned engine process. Category t4fs8.</remarks>
+/// <remarks>All 9 checks of the runner. Fixture copies of tests\fixtures\menutree are indexed into scratch DBs (the runner does the same). The runner's "real" step reads src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite (kept fresh by tests\battery.bat prepare); the twin indexes the worktree's own dclDragLintWizard.dproj into a scratch DB first (an index can never be stale against the tree it was just built from), so the real DB is never opened. Every call is a spawned engine process. Category t4fs8.</remarks>
 
 interface
 

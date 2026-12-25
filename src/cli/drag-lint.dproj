@@ -78,7 +78,7 @@
         <VerInfo_Locale>1033</VerInfo_Locale>
     </PropertyGroup>
     <!-- ENGINEEL26: EurekaLog + a detailed .map only when DL_ENGINE_EL=1 (build_draglint_win64.bat -NoStage sets it; deliberately NOT the DL_EUREKALOG env that pack-lint-release.ps1 sets for the viewer/console, so the release engine never gets it). -->
-    <PropertyGroup Condition="'$(Base)'!='' and '$(DL_ENGINE_EL)'=='1'">
+    <PropertyGroup Condition="'$(Base)'!='' and '$(DL_ENGINE_EL)'=='1' and '$(Config)'!='Release'">
         <DCC_Define>DL_EUREKALOG;EUREKALOG;EUREKALOG_VER7;$(DCC_Define)</DCC_Define>
         <DCC_MapFile>3</DCC_MapFile>
         <DCC_DcuOutput>.\$(Platform)\$(Config)\el</DCC_DcuOutput>
@@ -112,6 +112,7 @@
         <DCCReference Include="..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Model.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Versions.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.IndexRunState.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DeclText.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ForwardStub.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
@@ -136,6 +137,7 @@
         <DCCReference Include="..\parser\DRagLint.Parser.Delphi13.pas"/>
         <DCCReference Include="..\parser\DRagLint.Parser.SpringDI.pas"/>
         <DCCReference Include="..\parser\DRagLint.Parser.DFM.pas"/>
+        <DCCReference Include="..\parser\DRagLint.Parser.TreeErrors.pas"/>
         <DCCReference Include="..\parser\DRagLint.Parser.DfmNav.pas"/>
         <DCCReference Include="..\parser\DRagLint.Parser.DFMProps.pas"/>
         <DCCReference Include="..\parser\DRagLint.Parser.Sql.pas"/>
@@ -175,6 +177,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.TargetCompiler.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Baseline.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.QueryRules.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.QueryShapes.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Linter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionNaming.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionUnitWriter.pas"/>
@@ -223,6 +226,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.ClassMetrics.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DocRules.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Resolver.pas"/>
+        <DCCReference Include="..\project\DRagLint.Project.RequiredPackages.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.TargetStudio.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.OwnRoots.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Settings.pas"/>
@@ -318,9 +322,11 @@
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.LifetimeShapeChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.CloneChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ParseCache.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.TextOrigin.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Cfg.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.DataFlow.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Purity.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.PointerReach.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.PurityStage.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Flow.Lattices.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Liveness.pas"/>
@@ -498,6 +504,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.NestedComment.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DanglingElse.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.LockOnSelf.pas"/>
+        <DCCReference Include="..\lint\v260\DRagLint.V260.IdAlias.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.CreateProcQuote.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>
@@ -610,6 +617,7 @@
         <DCCReference Include="..\lint\v156\DRagLint.V156.TAINTEXC.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.DataFlowExc.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.FieldLineage.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.IndexFacts.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.AliasFacts.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IndirectCalls.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.RepoCopy.pas"/>
@@ -769,6 +777,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ConstDataModule.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaSeed.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ModuleImport.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.ImportTextSize.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmRead.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadSql.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadCalc.pas"/>
@@ -789,7 +798,10 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CsvMemTable.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ParamArray.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ParamArray.Prepare.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.DomainBind.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmGen.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.NoneRecord.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUnitSet.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUses.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmHeaders.pas"/>
@@ -902,6 +914,7 @@
         <DCCReference Include="DRagLint.CLI.Sql.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Shutdown.pas"/>
+        <DCCReference Include="DRagLint.CLI.IndexRunMark.pas"/>
         <DCCReference Include="DRagLint.CLI.Schema.pas"/>
         <DCCReference Include="DRagLint.CLI.Export.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesReport.pas"/>

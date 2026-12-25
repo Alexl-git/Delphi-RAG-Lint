@@ -1,0 +1,129 @@
+flowengine__run_flowengine_tests	FlowEngineTests.dpr builds (dcc64 Win64)	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	FlowEngineTests.exe exits 0 and prints only listed checks	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	ifElse: cfg built	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	ifElse: not skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	ifElse: >= 5 blocks	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	ifElse: entry has a successor	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	while: built + not skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	while: has a back-edge	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	goto: routine marked Skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	for: built + not skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	for: records 1 loop var	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	for: loop var is "i"	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	try: built + not skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	try: Exit reachable from Entry	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	bare exit: built + not skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	bare exit: the exit statement is in a block	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	bare exit: exactly one successor	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	bare exit: successor is the CFG Exit block	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	bare exit: does not fall through to the code after the guard	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	exit(v): built + not skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	exit(v): the exit statement is in a block	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	exit(v): successor is the CFG Exit block	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	exit(v): does not fall through to the code after the guard	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	break: built + not skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	break: the break statement is in a block	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	break: exactly one successor	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	break: rest of the loop body is unreachable from it	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	break: the loop header is unreachable from it	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	continue: built + not skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	continue: the continue statement is in a block	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	continue: exactly one successor	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	continue: its successor is the loop header	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	solver: cfg built	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	solver: solved	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	solver: reaches true at Exit	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	def-assign: built	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	def-assign: x must-assigned at Exit	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	def-assign: Result must-assigned at Exit	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	def-assign-may: x may at Exit	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	def-assign-may: x NOT must at Exit	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	liveness: value param "a" live at entry	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	liveness: local "x" not live at entry	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	escape: created+unfreed is open at exit	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	escape: freed is not open at exit	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	freedstate: linear raw-free -> must-dangling at exit	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	freedstate: linear raw-free -> may-dangling at exit	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	freedstate: reassign-between -> still ends dangling (final Free)	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	freedstate: reassign-after-free clears dangling (must)	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	freedstate: reassign-after-free clears dangling (may)	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	freedstate: FreeAndNil -> not dangling (must)	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	freedstate: FreeAndNil -> not dangling (may)	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	freedstate: branch-merge -> may-dangling	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	freedstate: branch-merge -> NOT must-dangling	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: cfg built + not skipped	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: var table has x and y	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: found "x := a"	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: after "x := a", x is live	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: after "x := a", y is not live	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: found "writeln(y)"	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: after "Writeln(y)", x is not live	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: after "Writeln(y)", y is not live	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: before "Writeln(y)", y is live	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+flowengine__run_flowengine_tests	boundary-liveness: before "Writeln(y)", x is not live	TDLPs2601aFlowEngineTest.T1FlowEngineCheck	none	check-for-check
+vscode__run_vscode_engine_copy	at least 10 assertions ran (the harness executed)	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	engine-copy-harness.js exits 0 and prints only listed checks	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	first mirror reports refreshed	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	the copy exists and is NOT the source path	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	the copied exe has the source content	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	the DB manifest came along (it is read from beside the exe)	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	the tree-sitter runtimes came along	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	the rules tree came along	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	the data modules came along (64-bit and modules\x86)	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	the BPL and graph exe were NOT copied	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	an unchanged source is not re-copied	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	a changed source is copied	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	and the copy now has the new content	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	a rule deleted upstream disappears from the copy	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	and the surviving rule is still there	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	a module removed upstream disappears from the copy	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	force re-copies even when current	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	a build directory missing its exe is repaired, not believed	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	two different builds live in DIFFERENT directories	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	and the new directory has the new content	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	the superseded directory is pruned once nothing holds it	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	a NEW build publishes even while the previous copy is held	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	and it did NOT land on the held path	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	and the new copy really has the new content	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	pruning a HELD directory is survived, not thrown	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	the held directory is pruned on the NEXT activation, after the holder exits	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	a missing engine source yields no exe and says why	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	resolveExe returns the COPY by default -- this is the whole point	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	engineUpdate=off runs the deployed engine directly	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_vscode_engine_copy	an explicit serverPath overrides everything and makes no copy	TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	BGR: $00FFAA7F -> #7FAAFF (NOT #FFAA7F)	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	named TColor: clRed -> #FF0000	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	named TColor: clLime -> #00FF00	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	system colour $FF000005 has no RGB	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	empty value has no RGB	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	Default Foreground=True overrides the stored colour	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	Default Background=False keeps the stored colour	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	Italic=True survives as a fontStyle	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	the LEGACY "Foreground Color" name is not read	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	grammar declares scope-shaped names	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	every grammar scope ends in .pascal	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	every SCOPE_MAP scope ends in .pascal	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	theme carries tokenColors	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	no theme scope is unreachable from the grammar	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	no SCOPE_MAP scope is unreachable from the grammar	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	theme sets an editor background (the point of the theme path)	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	grammar includes #directives and #comments	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	#directives is tried BEFORE #comments	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	directives use a directive scope, not a comment scope	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	the brace-comment rule exists	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	brace comment will not start at "{$" (negative lookahead)	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	package.json contributes a grammar	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	grammar is bound to language "pascal"	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	grammar scopeName matches the grammar file	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	grammar path exists	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	package.json contributes a theme	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	theme path exists	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	lib/ is not excluded from the .vsix	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	pascal.tmLanguage.json is CRLF (no lone LF)	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	pascal.tmLanguage.json is 7-bit ASCII	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	delphi-ide.color-theme.json is CRLF (no lone LF)	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	delphi-ide.color-theme.json is 7-bit ASCII	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	radcolors.js is CRLF (no lone LF)	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	radcolors.js is 7-bit ASCII	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	gen-theme.js is CRLF (no lone LF)	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check
+vscode__run_pascal_grammar_and_theme	gen-theme.js is 7-bit ASCII	TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck	none	check-for-check

@@ -609,7 +609,7 @@ end;
 
 function RemoteTargetHost(const pTarget: TFbTarget): string;
 const
-  LOCAL_HOSTS: array[0..4] of string = ('', 'localhost', '127.0.0.1', '::1', '[::1]');  // dl:ok hardcoded-ip-address@2bf6 -- REVIEWED 2026-11-23 ALTERBK: the loopback names are what "this machine" means; nothing to configure
+  LOCAL_HOSTS: array[0..4] of string = ('', 'localhost', '127.0.0.1', '::1', '[::1]');
 begin
   Result := '';
   if (pTarget.Kind = ftkOther) or ((pTarget.Kind = ftkTcp) and not MatchText(pTarget.Host, LOCAL_HOSTS) and

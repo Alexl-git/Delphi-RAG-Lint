@@ -407,7 +407,13 @@ begin
     // v0.86 (Task 3): transcode ANSI/UTF-16 sources to valid UTF-8 up front.
     // PF.Src is fed to tree-sitter below AND sliced by every AST rule
     // downstream (all assume UTF-8), so transcoding here fixes them all.
-    PF.RawSrc:= EnsureUtf8Bytes(TFile.ReadAllBytes(AFile));
+    var LBytes: TBytes;
+    if not TryReadSourceBytes(AFile, LBytes) then { 2.6 LOCKENABLE26: a lint run sees an unreadable file as it sees a missing one (nil Tree) }
+    begin
+      GMap.Add(Key, PF);
+      Exit(PF);
+    end;
+    PF.RawSrc:= EnsureUtf8Bytes(LBytes);
     PF.Src   := PF.RawSrc;
     PF.LineStarts:= LineStartsIfNonAscii(PF.RawSrc);
     { THE LINT WALK NOW PREPROCESSES, and before this it never did -- not "with
@@ -473,7 +479,7 @@ begin
     why the transform belongs in this function and not in either caller.
 
     NO EXTRACTOR BUMP. src\diagnostics is outside the hash surface
-    (run_extractor_version_guard: src\parser, src\preprocess, src\index), so this
+    (DLT.T4fs1.ExtractorVersionGuard: src\parser, src\preprocess, src\index), so this
     half ships without a reindex. The indexer's own copy lives in
     DRagLint.Parser.Delphi13.Parse and DOES bill the bump.
 

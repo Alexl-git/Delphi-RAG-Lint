@@ -370,3 +370,17 @@ autotest__run_hover_callsite	resolves TZzzGroup.Create	TDLT4fs1HoverCallsiteTest
 autotest__run_hover_callsite	shows the AValue param	TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck	exe	check-for-check
 autotest__run_hover_callsite	does NOT show the wrong Create	TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck	exe	check-for-check
 autotest__run_hover_callsite	does NOT resolve TAaaThing	TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck	exe	check-for-check
+autotest__run_extractor_version_guard	DRAGLINT_EXTRACTOR_VERSION is declared	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	no hashed unit uses a unit excluded as not-extraction	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	every storage emit routine resolves to real source	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	no storage writer is outside the emit list	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	the extraction surface is non-empty	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	the surface holds Storage.FileMembership.pas (StrsTrim decides stored TEXT)	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	the surface holds Storage.Schema.pas (the DDL of every stored table)	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	the column-list constants are hashed (*_COLS / *_PARAMS by declaration span)	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	baseline carries exactly ONE active line	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	baseline carries at most ONE DEFER-UNTIL line	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	extraction surface unchanged	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check: baseline verdict
+autotest__run_extractor_version_guard	the fingerprint uses the EXTRACTOR version	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	the fingerprint block was found	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check
+autotest__run_extractor_version_guard	the fingerprint does NOT use the product version	TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck	none	check-for-check

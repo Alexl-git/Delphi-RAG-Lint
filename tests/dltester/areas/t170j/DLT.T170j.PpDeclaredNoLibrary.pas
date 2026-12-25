@@ -1,7 +1,7 @@
 unit DLT.T170j.PpDeclaredNoLibrary;
 
 /// <summary>Twin of run_pp_declared_no_library.ps1 (YADF6-DECLARED-BRANCH, 1.43): {$IF DECLARED(X)} when the run has NO library to ask. With no library DB and
-/// the newest target DECLARED(X) reads True (shape A takes THEN, shape B takes ELSE, shape C keeps its only branch); with a library DB, or target 12, a miss is
+/// the newest target DECLARED(X) reads True (shape A takes THEN, shape B takes ELSE, shape C keeps its only branch); with a library DB that holds the used units and System, or target 12, a miss is
 /// a real False; a BARE unknown name in an IF stays False; the assumption is reported by pp-unresolved-if, and only where it was made.</summary>
 /// <remarks>All 21 checks of the runner, one test case each (the ids are the runner's messages). The engine copy is the hermetic one (no drag-lint.json);
 /// only a scratch folder is written. Category t170j.</remarks>
@@ -222,6 +222,8 @@ begin
     try
       TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Run.LibDir, 'LibU.pas'),
         string.Join(#10, ['unit LibU;', '', 'interface', '', 'type', '  TLibThing = class', '  end;', '', 'implementation', '', 'end.']) + #10);
+      { every unit uses System; a library without it could not know a name of System, so nothing would be proven absent (2.6 DECLAREDIF26) }
+      TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Run.LibDir, 'System.pas'), string.Join(#10, ['unit System;', '', 'interface', '', 'implementation', '', 'end.']) + #10);
       var UnitLines: TArray<string>:= ['unit UShapes;', '', 'interface', '', 'uses', '  LibU;', '', 'const', '  LOCAL_K = 1;', '',
         '{$IF DECLARED(DragLintNoSuchName)}', 'const A_THEN = 1;', '{$ELSE}', 'const A_ELSE = 1;', '{$IFEND}', '',
         '{$IF NOT DECLARED(DragLintNoSuchName)}', 'const B_THEN = 1;', '{$ELSE}', 'const B_ELSE = 1;', '{$IFEND}', '',

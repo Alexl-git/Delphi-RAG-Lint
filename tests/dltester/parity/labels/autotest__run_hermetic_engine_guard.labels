@@ -1,0 +1,9 @@
+H1 no unreviewed guard relies on an absent manifest without Get-HermeticEngine	static+runtime	1	
+H2 every reported guard is still flagged (list stays honest)	static+runtime	1	
+P1 POSITIVE CONTROL fixture without the call is flagged	static+runtime	1	
+P2 CONTROL fixture with the call / without the phrase is not flagged	static+runtime	1	
+N1 every runner named in the Reported list exists	static+runtime	1	
+N2 every runner named in a skipped.lst exists	static+runtime	1	
+N3 POSITIVE CONTROL a planted missing runner name is reported, a present one and a DLTester entry are not	static+runtime	1	
+N4 no fixture comment names a retired runner as if it were live	static+runtime	1	
+N5 POSITIVE CONTROL a planted bare dead runner name in a fixture comment is reported; a live one and a "retired runner" one are not	static+runtime	1	

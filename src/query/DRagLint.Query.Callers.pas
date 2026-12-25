@@ -378,6 +378,24 @@ function DropRefsThatCannotBeCallers(const AStore: ISymbolStore;
 /// </remarks>
 function CollapseRefsAtSameSite(const ARefs: TArray<TReference>): TArray<TReference>;
 
+/// <summary>2.6 CALLSONLY26: the name-matched refs `query find-callers --calls-only` lists -- without the sites
+/// that only take a routine's address: an ADDRESS edge (TReference.EdgeKind set) and a .dfm event binding.</summary>
+/// <param name="ARefs">Name-matched refs, in display order.</param>
+/// <param name="AApply">The verb's --calls-only switch; False returns ARefs unchanged.</param>
+/// <returns>The other rows, in their original order.</returns>
+/// <remarks>Pure. An unmarked read or write (a field, a property) is not an address site and stays. Pinned by
+/// DLTester DLT.V260callsonly26.CallsOnly.</remarks>
+function CallRefsOnly(const ARefs: TArray<TReference>; AApply: Boolean): TArray<TReference>;
+
+/// <summary>2.6 CALLSONLY26: the resolved rows `query find-callers --resolved --calls-only` lists -- without the
+/// [callback] reaches, which hand the routine on instead of calling it (the address edges among them).</summary>
+/// <param name="ARows">Rows of ResolvedCallersForName.</param>
+/// <param name="AApply">The verb's --calls-only switch; False returns ARows unchanged.</param>
+/// <returns>The other rows, in their original order; a [callback] row never carries a group header, so the
+/// headers of the rows kept are right.</returns>
+/// <remarks>Pure. Pinned by DLTester DLT.V260callsonly26.CallsOnly.</remarks>
+function CallRowsOnly(const ARows: TQueryCallerRows; AApply: Boolean): TQueryCallerRows;
+
 type
   /// <summary>1.65 ORMQ165 (T14): one resolved call site of `find-callers --receiver-type`.</summary>
   /// <remarks>
@@ -1083,6 +1101,27 @@ begin
     CallSites.Free;
   end; // try
 end; // function
+
+const
+  { 2.6 CALLSONLY26: what --calls-only leaves out -- a .dfm event binding (refs.kind) and a [callback] row }
+  KIND_EVENT_BINDING = 'event-binding';
+  CONF_CALLBACK_ROW  = 'callback';
+
+function CallRefsOnly(const ARefs: TArray<TReference>; AApply: Boolean): TArray<TReference>;  // dl:ok boolean-flag-parameter@5810 -- REVIEWED 2026-12-24 CALLSONLY26: the verb's --calls-only switch passed through, as CallEdgesOnly / ResolvedCallsOnly
+begin
+  if not AApply then Exit(ARefs);
+  Result:= nil;
+  for var R: TReference in ARefs do
+    if (R.EdgeKind = '') and not SameText(R.Kind, KIND_EVENT_BINDING) then Result:= Result + [R];
+end;
+
+function CallRowsOnly(const ARows: TQueryCallerRows; AApply: Boolean): TQueryCallerRows;  // dl:ok boolean-flag-parameter@2716 -- REVIEWED 2026-12-24 CALLSONLY26: the verb's --calls-only switch passed through, as CallRefsOnly
+begin
+  if not AApply then Exit(ARows);
+  Result:= nil;
+  for var Row: TQueryCallerRow in ARows do
+    if Row.Confidence <> CONF_CALLBACK_ROW then Result:= Result + [Row];
+end;
 
 function NameCallersForName(const AStore: ISymbolStore; const AName: string; AContextLines: Integer): TQueryCallerRows;
 var

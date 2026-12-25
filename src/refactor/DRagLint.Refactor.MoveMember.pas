@@ -516,7 +516,7 @@ end;
 
 procedure TMovePlanner.FindTargetUnit;
 begin
-  var Q:= Query('SELECT id, path FROM files WHERE path LIKE :a ORDER BY id', ['%' + FReq.TargetUnit + '.pas']);
+  var Q:= Query('SELECT id, path FROM files WHERE path LIKE :a AND ' + SQL_FILE_MAY_BE_UNIT + ' ORDER BY id', ['%' + FReq.TargetUnit + '.pas']);
   try
     var Found:= 0;
     while not Q.Eof do

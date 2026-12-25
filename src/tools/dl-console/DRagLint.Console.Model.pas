@@ -420,7 +420,7 @@ begin
   while Peek <> #0 do
   begin
     C := Peek;
-    if C = '"' then  // dl:ok string-if-chain@957b -- REVIEWED 2026-12-18 CONSOLE: each branch tests a different shape of the argument text, first match wins
+    if C = '"' then
       Quoted := not Quoted
     else if C = '<' then
       Inc(Angle)

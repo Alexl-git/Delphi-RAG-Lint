@@ -90,7 +90,7 @@ type
   /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Types.pas), DRagLint.Query.HappensBefore.Types.TargetKindCode (DRagLint.Query.HappensBefore.Types.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  THbTargetKind = (htkUnresolved, htkUnitVar, htkClassVar, htkInstanceField);  // dl:ok unused-enum-value@99d3 -- REVIEWED 2026-11-17 v152 HBSKEL: frozen check-init contract; the engine lanes (EVENTS, SOLVER, FIELDS, RECV, EVORD) name these values
+  THbTargetKind = (htkUnresolved, htkUnitVar, htkClassVar, htkInstanceField);
 
   /// <summary>Proof scope: program order (unit / class vars, spec 5.4) or per instance (fields, 5.5).
   /// Literals: ScopeCode.</summary>

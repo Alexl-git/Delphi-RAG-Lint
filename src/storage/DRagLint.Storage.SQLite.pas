@@ -322,6 +322,8 @@ type
       FHasDfmPasSymbol       : Integer      ;
       FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
       FQExtFacts             : array[0..69] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@d355 -- REVIEWED 2026-12-20 FACTSPEED: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 2.1 resize (plain inserts, probe, statements without FK columns)
+      FHasIndexFacts         : Integer      ; { 2.6: -1 unprobed, 0 absent, 1 present -- see HasIndexFacts }
+      FQPutIndexFacts        : TFDQuery     ; { 2.6: symbol_facts.index_facts UPDATE, prepared on first use }
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
       FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }
@@ -3967,6 +3969,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetAllFileIds: TArray<Int64>                                                  ;
+      /// <summary>Implements ISymbolStore.GetUnitFileIds.</summary>
+      /// <returns>files.id without the .pas files marked as non-units, in GetAllFileIds order.</returns>
+      function GetUnitFileIds: TArray<Int64>;
       /// <summary>Implements ISymbolStore.GetAllFileStamps.</summary>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TFileStamp&gt; -- Observed: L.ToArray.</returns>
       /// <remarks>
@@ -4671,6 +4676,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasMustWrites: Boolean;
+      /// <summary>2.6: True when symbol_facts has the index_facts column; probed once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 2.6 writer has opened: facts then read IndexFacts ''.</returns>
+      function HasIndexFacts: Boolean;
       /// <summary>1.63 F8: True when symbol_extras has the variant_path column; probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.63 writer has opened: rows then read VariantPath ''.</returns>
       /// <remarks>
@@ -5059,6 +5067,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
+      /// <summary>Implements ISymbolStore.IsNonUnitFile.</summary>
+      /// <param name="AFileId">files.id.</param>
+      /// <returns>True for a marked file.</returns>
+      function IsNonUnitFile(AFileId: Int64): Boolean;
+      /// <summary>Implements ISymbolStore.MarkNonUnit (a schema_meta row, FILE_NON_UNIT_META_KEY).</summary>
+      /// <param name="AToken">The file's open tx.</param>
+      /// <param name="AKind">The kind text.</param>
+      procedure MarkNonUnit(const AToken: TFileTxToken; const AKind: string);
       /// <summary>1.67 COND-EXT: implements ISymbolStore.HasCondFacts (file_conditionals and
       /// file_build, V167_COND_FACT_TABLES); probed once, forgotten by Migrate.</summary>
       /// <returns>True when both tables exist.</returns>
@@ -7444,6 +7460,15 @@ const
   /// path, the value the include paths joined by '|'. Public for lint-all (lane INC2).</summary>
   FILE_INCLUDES_META_KEY = 'file_includes:';
 
+  /// <summary>2.5 LIBBIND25: the schema_meta key prefix of the mark MarkNonUnit writes; the full key is this plus the
+  /// stored files.path, the value the kind text (DRagLint.Index.NonUnit.NonUnitKindText).</summary>
+  FILE_NON_UNIT_META_KEY = 'file_non_unit:';
+  /// <summary>SQL condition on a row of files (used without an alias): the file may be looked up by its unit name.
+  /// False for a .pas the walk stored as a non-unit. The mark decides, not the symbol count: a real unit whose parse
+  /// failed stores no symbols either and is still the unit of its name.</summary>
+  SQL_FILE_MAY_BE_UNIT = '(LOWER(files.path) NOT LIKE ''%.pas'' OR NOT EXISTS (SELECT 1 FROM schema_meta nu WHERE nu.key = ''' +
+    FILE_NON_UNIT_META_KEY + ''' || files.path))';
+
 implementation
 
 uses
@@ -7663,6 +7688,7 @@ begin
   FHasConceptTables   := -1;
   FHasDataFlowValClass:= -1;
   FHasMustWrites      := -1;
+  FHasIndexFacts      := -1;
   FHasVariantPath     := -1;
   FLateAncCache  := TDictionary<string, TSymbol>.Create;
   FAnchorCache   := TDictionary<Int64, string>.Create; // Task 3c; see FrameworkAnchorForFile
@@ -7782,7 +7808,7 @@ begin
 end;
 
 { 1.68 STORE2: one array-DML execution per DF_PUT_CHUNK rows instead of one ExecSQL per row (the
-  rows, their order and so their ids are unchanged -- golden_store_diff proves it). The params are
+  rows, their order and so their ids are unchanged -- DLTester area ps2613 proves it). The params are
   fetched once per call, not by name per row. }
 procedure TSQLiteSymbolStore.PutDataFlows(const AToken: TFileTxToken; const ARows: TArray<TDataFlowRow>);
 const
@@ -8311,6 +8337,12 @@ function TSQLiteSymbolStore.HasDataFlowValClass: Boolean;
 begin
   if FHasDataFlowValClass < 0 then FHasDataFlowValClass:= if ColumnExists('data_flows', 'val_class') then 1 else 0;
   Result:= FHasDataFlowValClass = 1;
+end;
+
+function TSQLiteSymbolStore.HasIndexFacts: Boolean;
+begin
+  if FHasIndexFacts < 0 then FHasIndexFacts:= if ColumnExists('symbol_facts', 'index_facts') then 1 else 0;
+  Result:= FHasIndexFacts = 1;
 end;
 
 function TSQLiteSymbolStore.HasMustWrites: Boolean;
@@ -9883,6 +9915,39 @@ begin
   Result:= FHasIncVariants = 1;
 end;
 
+function TSQLiteSymbolStore.IsNonUnitFile(AFileId: Int64): Boolean;
+begin
+  Result:= Integer(FConn.ExecSQLScalar('SELECT COUNT(*) FROM schema_meta m JOIN files f ON m.key = ''' + FILE_NON_UNIT_META_KEY +
+    ''' || f.path WHERE f.id = ?', [AFileId])) > 0;
+end;
+
+{ The per-file tables are read from the schema, so a table added later is cleared too. Left out: symbols and refs (OpenFileTx
+  and the symbol claims own them) and project_copies (says which copy a files row is, not what its text holds). }
+procedure TSQLiteSymbolStore.MarkNonUnit(const AToken: TFileTxToken; const AKind: string);
+const
+  SQL_FILE_TABLES = 'SELECT m.name FROM sqlite_master m WHERE m.type = ''table'' AND m.sql NOT LIKE ''CREATE VIRTUAL%'' ' +
+    'AND m.name NOT IN (''symbols'', ''refs'', ''project_copies'') ' +
+    'AND EXISTS (SELECT 1 FROM pragma_table_info(m.name) p WHERE p.name = ''file_id'')';
+begin
+  DeleteStringLiteralsForFile(AToken.FileId); { with its text index }
+  var Tables: TArray<string>:= [];
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open(SQL_FILE_TABLES);
+    while not Q.Eof do
+    begin
+      Tables:= Tables + [Q.Fields[0].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  for var T: string in Tables do FConn.ExecSQL('DELETE FROM ' + T + ' WHERE file_id = ?', [AToken.FileId]);
+  FConn.ExecSQL('INSERT OR REPLACE INTO schema_meta(key, value) SELECT ''' + FILE_NON_UNIT_META_KEY + ''' || path, ? FROM files WHERE id = ?',
+    [AKind, AToken.FileId]);
+end;
+
 procedure TSQLiteSymbolStore.PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
 var
   Ins: TFDQuery;
@@ -11257,6 +11322,7 @@ begin
   Result:= SYMBOL_FACTS_BASE_COLS;
   if HasEffectCols then Result:= Result + SYMBOL_FACTS_EFFECT_COLS;
   if HasMustWrites then Result:= Result + ', must_writes'; { 1.56 B5 }
+  if HasIndexFacts then Result:= Result + ', index_facts'; { 2.6 }
 end;
 
 function TSQLiteSymbolStore.Fts5TableExists: Boolean;
@@ -11417,6 +11483,7 @@ begin
   for var FFQ: TFDQuery in FQFileFacts do FFQ.Free; { 149 EX2 }
   for var EXQ: TFDQuery in FQExtFacts do EXQ.Free; { 1.56 EXT-S }
   FQPutMustWrites.Free;
+  FQPutIndexFacts.Free;
   FQInsSymbolFacts.Free;
   FQInsSymbolDoc.Free;
   FQSymFileBlock.Free;
@@ -11980,6 +12047,9 @@ begin
   { 1.56 EXT-S (B5): symbol_facts.must_writes, here so the re-point below sees it. }
   TryExec(SCHEMA_DDL_V156_ALTER[V156_ALTER_MUST_WRITES]);
   FHasMustWrites:= -1;
+  { 2.6: symbol_facts.index_facts, for the same reason here }
+  TryExec(SCHEMA_DDL_V260_INDEX_FACTS);
+  FHasIndexFacts:= -1;
   { The columns may have just appeared: forget the HasEffectCols memo, and if
     the constructor already built FQGetSymbolFacts (it prepares BEFORE Migrate
     on a schema-current DB, and the PrepareStatements call below is then a
@@ -13184,7 +13254,7 @@ begin
   // v0.20: completion helpers
   // LIKE pattern: escape _ and % in user input, then append %.
   // SQLite LIKE is case-insensitive for ASCII by default.
-  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');  // dl:ok sql-injection-concat@4188 -- SQL_BY_FILE_PATH is a compile-time const, no input reaches it
+  FQFindByPrefix:= NewQuery( 'SELECT * FROM symbols WHERE name LIKE :prefixLike ORDER BY name, qualified_name, ' + SQL_BY_FILE_PATH + ', start_line LIMIT :lim');
 
   FQFindAllChildren:= NewQuery(SQL_ALL_CHILDREN);
 
@@ -13248,7 +13318,8 @@ begin
   FStatementsPrepared:= True;
 end; // begin
 
-function TSQLiteSymbolStore.GetAllFileIds: TArray<Int64>;
+{ The ids of the files rows pWhere ('' = all) keeps. }
+function FileIdsWhere(pConn: TFDConnection; const pWhere: string): TArray<Int64>;
 var
   Q: TFDQuery    ;
   L: TList<Int64>;
@@ -13256,9 +13327,9 @@ begin
   L:= TList<Int64>.Create;
   Q:= TFDQuery.Create(nil);
   try
-    Q.Connection:= FConn;
+    Q.Connection:= pConn;
     { 1.71 IDORDER: by path, so a run over the files reports (and stops at a cap) alike whatever order they were stored in }
-    Q.SQL.Text:= 'SELECT id FROM files ORDER BY path COLLATE NOCASE, path';
+    Q.SQL.Text:= 'SELECT id FROM files' + pWhere + ' ORDER BY path COLLATE NOCASE, path';
     Q.Open;
     var LIdField := Q.FieldByName('id');
     while not Q.Eof do
@@ -13271,6 +13342,16 @@ begin
     Q.Free;
     L.Free;
   end;
+end;
+
+function TSQLiteSymbolStore.GetAllFileIds: TArray<Int64>;
+begin
+  Result:= FileIdsWhere(FConn, '');
+end;
+
+function TSQLiteSymbolStore.GetUnitFileIds: TArray<Int64>;
+begin
+  Result:= FileIdsWhere(FConn, ' WHERE ' + SQL_FILE_MAY_BE_UNIT);
 end;
 
 function TSQLiteSymbolStore.GetAllFileStamps: TArray<TFileStamp>;
@@ -14943,7 +15024,7 @@ begin
   if AIds.Count = 0 then Exit;
   FillSymIdSet(AIds);
   { A procedure, a destructor and a method without a result have no type to hand on. }
-  FConn.ExecSQL('DELETE FROM temp.dl_symid_ids WHERE id IN (SELECT id FROM symbols WHERE ' + SQL_SYMBOL_TYPELESS + ')');  // dl:ok sql-injection-concat@fbf6 -- REVIEWED 2026-11-23 GH18-FIN: SQL_SYMBOL_TYPELESS is a constant of this unit
+  FConn.ExecSQL('DELETE FROM temp.dl_symid_ids WHERE id IN (SELECT id FROM symbols WHERE ' + SQL_SYMBOL_TYPELESS + ')');
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -15418,6 +15499,7 @@ begin
     finally
       Q.Free;
     end;
+    FConn.ExecSQL('DELETE FROM schema_meta WHERE key = ?', [FILE_NON_UNIT_META_KEY + NP]); { LIBBIND25: this parse decides again }
 
     { RESOLVE SCOPE: read the outgoing names while they still exist. Must precede
       the deletes below -- once FQDeleteFileSymbols has run, the names this file
@@ -19613,6 +19695,7 @@ begin
   Result.Touches      := AQ.FieldByName('touches'       ).AsString;
   Result.Wiring       := AQ.FieldByName('wiring'        ).AsString;
   if AQ.FindField('must_writes') <> nil then Result.MustWrites:= AQ.FieldByName('must_writes').AsString; { 1.56 B5; absent before 1.56 }
+  if Assigned(AQ.FindField('index_facts')) then Result.IndexFacts:= AQ.FieldByName('index_facts').AsString; { absent before 2.6 }
   if AQ.FindField('effect_free') <> nil then { tolerate a pre-purity (un-migrated) DB }
   begin
     if not AQ.FieldByName('effect_free').IsNull then
@@ -19907,11 +19990,11 @@ end;
 function TRawStatement.FactRows(ARows: TList<TSymbolFacts>): Boolean;
 type
   TFactCol = (fcSymbol, fcReads, fcWrites, fcOwner, fcCyclomatic, fcBodyLoc, fcDfm, fcSqlReads, fcSqlWrites, fcCovered,
-    fcMutates, fcUi, fcTouches, fcWiring, fcMust, fcFree, fcSummary, fcWitness);
+    fcMutates, fcUi, fcTouches, fcWiring, fcMust, fcIndex, fcFree, fcSummary, fcWitness);
 const
   FACT_COLS: array[TFactCol] of string = ('symbol_id', 'reads_fields', 'writes_fields', 'returns_owner', 'cyclomatic',
     'body_loc', 'dfm_event', 'sql_reads', 'sql_writes', 'covered_by', 'mutates_params', 'ui_affinity', 'touches', 'wiring',
-    'must_writes', 'effect_free', 'effect_summary', 'effect_witness');
+    'must_writes', 'index_facts', 'effect_free', 'effect_summary', 'effect_witness');
 var
   Col: array[TFactCol] of Integer;
   F  : TSymbolFacts;
@@ -19947,6 +20030,7 @@ begin
       F.Touches      := Text(Col[fcTouches]);
       F.Wiring       := Text(Col[fcWiring]);
       F.MustWrites   := Text(Col[fcMust]);
+      F.IndexFacts   := Text(Col[fcIndex]);
       F.EffectFree   := if (Col[fcFree] < 0) or (FLib.Fsqlite3_column_type(FStmt, Col[fcFree]) = SQLITE_NULL) then -1
                         else Int32Of(Col[fcFree]);
       F.EffectSummary:= Text(Col[fcSummary]);
@@ -20774,7 +20858,8 @@ begin
       else '';
     var NoBareInh: string:= UnboundBareInheritedFilter('refs');
     { 2.2 LSPS7P: the provenance of the site's edge, only when an lsp edge was ever written (the column is lazy). }
-    var EdgeByCol: string:= if HasCallEdgeResolvedBy then ', ce.resolved_by AS edge_by' else '';
+    var EdgeByCol: string:= (if HasCallEdgeResolvedBy then ', ce.resolved_by AS edge_by' else '') +
+      (if HasCallEdgeKind then ', ce.edge_kind AS edge_is' else ''); { 2.6 ADDREDGE26: 'address' or NULL }
     Q.SQL.Text:=
       if HasMemberAccesses then
         'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + EdgeByCol + HostCols + ' FROM refs ' +
@@ -20842,6 +20927,8 @@ begin
       var ExtF : TField:= Q.FindField('external_target');
       var ByF  : TField:= Q.FindField('edge_by');
       if (ByF <> nil) and not ByF.IsNull then R.ResolvedBy:= ByF.AsString;
+      var IsF  : TField:= Q.FindField('edge_is');
+      if Assigned(IsF) and not IsF.IsNull then R.EdgeKind:= IsF.AsString;
       if (EdgeF <> nil) and not EdgeF.IsNull then
         R.Resolution:= (if SameText(EdgeF.AsString, 'ambiguous') then RESOLUTION_AMBIGUOUS else RESOLUTION_EXACT)
       else if (ExtF <> nil) and not ExtF.IsNull and (ExtF.AsString <> '') then
@@ -21259,6 +21346,22 @@ begin
     FQPutMustWrites.ParamByName('mw' ).Value     := AFacts.MustWrites;
     FQPutMustWrites.ParamByName('sid').AsLargeInt:= AFacts.SymbolId;
     FQPutMustWrites.ExecSQL;
+  end;
+  { 2.6: index_facts, apart for the same reason }
+  if (AFacts.IndexFacts <> '') and HasIndexFacts then
+  begin
+    if not Assigned(FQPutIndexFacts) then
+    begin
+      FQPutIndexFacts:= TFDQuery.Create(nil);
+      FQPutIndexFacts.Connection:= FConn;
+      FQPutIndexFacts.SQL.Text  := 'UPDATE symbol_facts SET index_facts = :xf WHERE symbol_id = :sid';
+      FQPutIndexFacts.ParamByName('xf' ).DataType:= ftWideMemo;
+      FQPutIndexFacts.ParamByName('sid').DataType:= ftLargeint;
+      FQPutIndexFacts.Prepare;
+    end;
+    FQPutIndexFacts.ParamByName('xf' ).Value     := AFacts.IndexFacts;
+    FQPutIndexFacts.ParamByName('sid').AsLargeInt:= AFacts.SymbolId;
+    FQPutIndexFacts.ExecSQL;
   end;
 end; // procedure
 
@@ -21734,7 +21837,7 @@ begin
   try
     if not (TableExists('symbol_search_fts') and TableExists('symbol_search')) then Exit;
     Result:= ProbeExists('SELECT 1 FROM symbol_search LIMIT 1') or
-             not ProbeExists('SELECT 1 FROM symbols WHERE kind IN (' + CONCEPT_SEARCH_KINDS + ') LIMIT 1');  // dl:ok sql-injection-concat@1b60 -- CONCEPT_SEARCH_KINDS is a compile-time const, no input reaches it
+             not ProbeExists('SELECT 1 FROM symbols WHERE kind IN (' + CONCEPT_SEARCH_KINDS + ') LIMIT 1');
   except  // dl:ok bare-except@79dc -- contract: any failure (locked DB, missing fts5 module) means "not ready", never a crash
     Result:= False;
   end;
@@ -25199,6 +25302,12 @@ procedure TSQLiteSymbolStore.ResolveUnitUseTargets;
   I-N, which name the file they expect rather than the extension set this code
   happens to allow.
 
+  NOR IS A .pas MARKED AS A NON-UNIT (2.5 LIBBIND25, MarkNonUnit). A folder / library walk keeps the files row of a
+  macro template or a script sample (DRagLint.Index.NonUnit) and stores no symbols from it. JVCL's
+  devtools\JvExVCL\src\JvExControls.pas sorts before run\JvExControls.pas, so 821 library uses rows were bound to a file
+  without symbols and every binding through them was lost. Such a file is no candidate for rules A, B and B2; alone it
+  leaves the row NULL. A real unit without symbols (a failed parse) has no mark and stays a candidate.
+
   NOT GUARANTEED: that a resolved target is the unit the Delphi compiler would
   have picked. Two indexed .pas copies of the same unit (two source trees)
   collide on one stem and the LAST one read wins arbitrarily -- unchanged from
@@ -25258,7 +25367,7 @@ begin
     { 1.71 IDORDER: the LAST row of a stem wins (AddOrSetValue), so a descending walk binds two files of one unit
       name to the first path -- the row FindSymbolsByQualifiedName answers first too. In rowid order the target
       changed with the order the files were stored in. }
-    QFiles.SQL.Text:= 'SELECT id, path, language FROM files ORDER BY path COLLATE NOCASE DESC, path DESC';
+    QFiles.SQL.Text:= 'SELECT id, path, language FROM files WHERE ' + SQL_FILE_MAY_BE_UNIT + ' ORDER BY path COLLATE NOCASE DESC, path DESC';
     QFiles.Open;
     var LPathField := QFiles.FieldByName('path');
     var LLanguageField := QFiles.FieldByName('language');
@@ -28218,7 +28327,7 @@ begin
       '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
     { The scoped pass narrows the SAME universe rather than defining its own:
       widen the kind test above and the scoped path follows automatically. }
-    if Scoped then Q.SQL.Text:= Q.SQL.Text + ' AND (' + ScopeWhere + ')';  // dl:ok taint-sql-injection@847b -- REVIEWED 2026-11-22 INT-FINAL: ScopeWhere is MaterializeResolveScope's constant subquery on temp.dl_scope_refs; no text reaches it
+    if Scoped then Q.SQL.Text:= Q.SQL.Text + ' AND (' + ScopeWhere + ')';
 
     { ---- STALE-FILE PRESCAN (INBOX-whole-db-resolve-degrades-a-stale-index) ----
 
@@ -28244,7 +28353,7 @@ begin
       QStale.Connection:= FConn;
       QStale.SQL.Text  := 'SELECT DISTINCT file_id FROM refs WHERE ' +
         '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
-      if Scoped then QStale.SQL.Text:= QStale.SQL.Text + ' AND (' + ScopeWhere + ')';  // dl:ok taint-sql-injection@9e79 -- REVIEWED 2026-11-22 INT-FINAL: ScopeWhere is MaterializeResolveScope's constant subquery on temp.dl_scope_refs; no text reaches it
+      if Scoped then QStale.SQL.Text:= QStale.SQL.Text + ' AND (' + ScopeWhere + ')';
       QStale.Open;
       var LFile_idField := QStale.FieldByName('file_id');
       while not QStale.Eof do
@@ -28275,7 +28384,7 @@ begin
         finally
           SB.Free;
         end;
-        Q.SQL.Text:= Q.SQL.Text + ' AND (' + StaleWhere + ')';  // dl:ok taint-sql-injection@6163 -- REVIEWED 2026-11-22 INT-FINAL: StaleWhere is built here from Int64 file ids only (SB.Append(StaleIds[I])); no text reaches it
+        Q.SQL.Text:= Q.SQL.Text + ' AND (' + StaleWhere + ')';
       end;
       StaleFileCount:= StaleIds.Count;
     finally

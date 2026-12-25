@@ -15,7 +15,7 @@ unit DLT.V250ormbindsetting25.Setting;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DLT.T2c4.Common, DLT.TwinKit;
+  System.SysUtils, DUnitX.TestFramework, DLT.T2c4.Common;
 
 type
   /// <summary>Raised by the fixture setup when an engine step fails.</summary>
@@ -48,6 +48,9 @@ type
     FControlUnit: string;
     FControlBefore: string;
     FDryUnit: string;
+    FLegacyLog: string;
+    FLegacyBefore: string;
+    FLegacyAfter: string;
     procedure RunScenarios;
   public
     /// <summary>Runs the engine scenarios once; an error is kept in FSetupError and each test asserts it is empty first.</summary>
@@ -70,7 +73,7 @@ type
     /// <summary>No setting, no option, a hashed region 9 calling the routine: the dry run lists REFUSED naming the routine
     /// and the option (exit 0).</summary>
     [Test] procedure GuardDryRunListsRefusal;
-    /// <summary>The same with --apply: exit 1 and the unit is byte-identical (never a silent revert).</summary>
+    /// <summary>The same with --apply: exit 5 (a unit not written) and the unit is byte-identical (never a silent revert).</summary>
     [Test] procedure GuardApplyRefusesAndKeepsUnit;
     /// <summary>`--timestamp-bind none` on the same unit regenerates it on purpose: exit 0, AsSQLTimeStamp.</summary>
     [Test] procedure NoneAcceptsTheRevert;
@@ -78,6 +81,9 @@ type
     [Test] procedure ControlDefaultUnitNotRefused;
     /// <summary>A dry run with --save stores nothing (the next run without the option writes AsSQLTimeStamp).</summary>
     [Test] procedure DryRunSaveStoresNothing;
+    /// <summary>The same unit with no hash in its region 9 marker (a legacy unit), no setting and no option: the REFUSED line of
+    /// region 9 names the routine and --timestamp-bind, and the unit is unchanged.</summary>
+    [Test] procedure LegacyRegionRefusalNamesTheOption;
   end;
 
 implementation
@@ -98,6 +104,8 @@ const
   PAT_BIND_CALL = '(?m)^\s*BindTimeStamp\(\w+\.Params\[\d+\],\s*\w+\.CTIME\);';
   PAT_AS_STAMP_SET = '\.Params\[\s*\d+\s*\]\.AsSQLTimeStamp\s*:=';
   PAT_REFUSED = 'REFUSED';
+  PAT_HASH_9 = '(DB-RAD 9) hash=[0-9a-f]+';
+  PAT_LEGACY_HINT = 'REFUSED region 9, hand code in a region without a hash[^\r\n]*--timestamp-bind <Unit>\.BindTimeStamp';
 
 procedure Check(const pR: TDLProcResult; const pWhat: string);
 begin
@@ -190,6 +198,13 @@ begin
   GenServer(FB, 'e', ['--timestamp-bind', BIND, '--save']);
   GenServer(FB, 'f', ['--apply']);
   FDryUnit:= SrvText(FB, 'f');
+
+  { D: a legacy unit: the bind call in a region 9 without a hash }
+  GenServer(FB, 'h', ['--timestamp-bind', BIND, '--apply']);
+  FLegacyBefore:= TRegEx.Replace(SrvText(FB, 'h'), PAT_HASH_9, '$1');
+  FB.Put('h\srv\' + SRV_UNIT, FLegacyBefore);
+  FLegacyLog:= UpdateOrm(FB, 'h', ['--apply']).Both;
+  FLegacyAfter:= SrvText(FB, 'h');
 end;
 
 procedure TDLV250OrmBindSetting25.SetupFixture;
@@ -259,7 +274,7 @@ end;
 procedure TDLV250OrmBindSetting25.GuardApplyRefusesAndKeepsUnit;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
-  Assert.AreEqual(1, FGuardApplyExit, 'apply exit: ' + Copy(FGuardApplyLog, 1, MSG_LEN));
+  Assert.AreEqual(5, FGuardApplyExit, 'apply exit: ' + Copy(FGuardApplyLog, 1, MSG_LEN));
   var Parts: TArray<string>:= FGuardUnit.Split([#0]);
   Assert.AreEqual(Parts[0], Parts[1], 'the refused unit changed');
   Assert.IsTrue(TRegEx.IsMatch(Parts[1], PAT_BIND_CALL), 'bind form gone');
@@ -286,6 +301,13 @@ begin
   Assert.AreEqual('', FSetupError, 'setup');
   Assert.IsTrue(TRegEx.IsMatch(FDryUnit, PAT_AS_STAMP_SET), 'a dry run stored the setting: ' + Copy(FDryUnit, 1, MSG_LEN));
   Assert.IsFalse(FDryUnit.Contains('BindTimeStamp'), 'BindTimeStamp after a dry run --save');
+end;
+
+procedure TDLV250OrmBindSetting25.LegacyRegionRefusalNamesTheOption;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.IsTrue(TRegEx.IsMatch(FLegacyLog, PAT_LEGACY_HINT), 'the refusal does not name the option: ' + Copy(FLegacyLog, 1, MSG_LEN));
+  Assert.AreEqual(FLegacyBefore, FLegacyAfter, 'the refused unit changed');
 end;
 
 initialization

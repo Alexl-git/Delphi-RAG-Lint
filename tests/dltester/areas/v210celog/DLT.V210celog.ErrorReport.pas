@@ -42,10 +42,10 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
-  DLT.GuiDriver;
+  DLT.GuiDriver,
+  DLT.T4e.BuiltExes;
 
 const
-  BUILD_MS = 300000;
   REPORT_WAIT_MS = 30000;
   POLL_MS = 100;
   CLOSE_MS = 15000;
@@ -77,10 +77,7 @@ procedure TDLTV210CelogErrorReportTest.SetupFixture;
 var
   R: TDLProcResult;
 begin
-  FExe := TDLPaths.Repo('src\tools\dl-console\Win64\Debug\dl-console.exe');
-  R := TDLProcess.Run(GetEnvironmentVariable('ComSpec'), ['/c', TDLPaths.Repo('build\build_dl_console.bat')], '', BUILD_MS);
-  Assert.AreEqual(0, R.ExitCode, R.Both);
-  Assert.IsTrue(R.Both.Contains('OK: EurekaLog options injected'), 'build did not run the EurekaLog post-process: ' + R.Both);
+  FExe := DlConsoleExe;
   { never launch an exe without its EurekaLog options: it shows a modal 'no options on board' box }
   Assert.IsTrue(HasEurekaLogData(FExe), 'no ' + EL_DATA_RES + ' resource (EurekaLog options) in ' + FExe + ': not launched');
 end;
@@ -121,31 +118,35 @@ var
   App: TDLGuiApp;
   Waited: Cardinal;
 begin
-  Line := RaiseLine;
-  Assert.IsTrue(Line > 0, 'no ' + RAISE_MARK + ' line in ' + RAISE_UNIT);
-  Dir := NewLogDir('raise');
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--test-raise', '--error-log-dir', Dir, '--engine', TDLPaths.EngineExe]);
-  try
-    Waited := 0;
-    while (Report(Dir) = '') and (Waited < REPORT_WAIT_MS) do
+  TDLGuiApp.OnOwnDesktop(
+    procedure
     begin
-      Sleep(POLL_MS);
-      Inc(Waited, POLL_MS);
-    end;
-    Code := App.Close(CLOSE_MS);
-  finally
-    App.Free;
-  end;
-  Log := Report(Dir);
-  Assert.IsTrue(Log <> '', 'no ' + REPORT_MASK + ' in ' + Dir);
-  Assert.AreEqual(EXIT_ERROR_LOGGED, Code, 'a test run must end after writing the report (no dialog)');
-  Assert.AreEqual('dl-console-' + FormatDateTime('yyyymmdd', Date) + '.el', TPath.GetFileName(Log));
-  Text := TFile.ReadAllText(Log);
-  Assert.IsTrue(Text.Contains(RAISE_CLASS), 'no ' + RAISE_CLASS + ' in the report');
-  { the call stack row of the raise: |<unit file>|<unit>|<class>|<routine>|<line>[<offset>]| }
-  Assert.IsTrue(Text.Contains('|' + RAISE_UNIT + '|'), 'no ' + RAISE_UNIT + ' in the call stack');
-  Assert.IsTrue(Text.Contains('|TimerFired'), 'no TimerFired in the call stack');
-  Assert.IsTrue(Text.Contains('|' + IntToStr(Line) + '['), Format('no line %d in the call stack', [Line]));
+      Line := RaiseLine;
+      Assert.IsTrue(Line > 0, 'no ' + RAISE_MARK + ' line in ' + RAISE_UNIT);
+      Dir := NewLogDir('raise');
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--test-raise', '--error-log-dir', Dir, '--engine', TDLPaths.EngineExe]);
+      try
+        Waited := 0;
+        while (Report(Dir) = '') and (Waited < REPORT_WAIT_MS) do
+        begin
+          Sleep(POLL_MS);
+          Inc(Waited, POLL_MS);
+        end;
+        Code := App.Close(CLOSE_MS);
+      finally
+        App.Free;
+      end;
+      Log := Report(Dir);
+      Assert.IsTrue(Log <> '', 'no ' + REPORT_MASK + ' in ' + Dir);
+      Assert.AreEqual(EXIT_ERROR_LOGGED, Code, 'a test run must end after writing the report (no dialog)');
+      Assert.AreEqual('dl-console-' + FormatDateTime('yyyymmdd', Date) + '.el', TPath.GetFileName(Log));
+      Text := TFile.ReadAllText(Log);
+      Assert.IsTrue(Text.Contains(RAISE_CLASS), 'no ' + RAISE_CLASS + ' in the report');
+      { the call stack row of the raise: |<unit file>|<unit>|<class>|<routine>|<line>[<offset>]| }
+      Assert.IsTrue(Text.Contains('|' + RAISE_UNIT + '|'), 'no ' + RAISE_UNIT + ' in the call stack');
+      Assert.IsTrue(Text.Contains('|TimerFired'), 'no TimerFired in the call stack');
+      Assert.IsTrue(Text.Contains('|' + IntToStr(Line) + '['), Format('no line %d in the call stack', [Line]));
+    end);
 end;
 
 procedure TDLTV210CelogErrorReportTest.NoRaise_WritesNoReport;
@@ -154,16 +155,20 @@ var
   Code: Integer;
   App: TDLGuiApp;
 begin
-  Dir := NewLogDir('noraise');
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--error-log-dir', Dir, '--engine', TDLPaths.EngineExe]);
-  try
-    Sleep(QUIET_MS);
-    Code := App.Close(CLOSE_MS);
-  finally
-    App.Free;
-  end;
-  Assert.AreEqual(0, Code);
-  Assert.AreEqual('', Report(Dir), 'a run without an exception wrote a report');
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      Dir := NewLogDir('noraise');
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--error-log-dir', Dir, '--engine', TDLPaths.EngineExe]);
+      try
+        Sleep(QUIET_MS);
+        Code := App.Close(CLOSE_MS);
+      finally
+        App.Free;
+      end;
+      Assert.AreEqual(0, Code);
+      Assert.AreEqual('', Report(Dir), 'a run without an exception wrote a report');
+    end);
 end;
 
 initialization

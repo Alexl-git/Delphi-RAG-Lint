@@ -2,9 +2,8 @@ unit FeatureGen.Live;
 
 { Live reads from the drag-lint engine and the product sources: the --help text,
   the usage line of one verb, and the whole live surface the registry checks
-  compare against (port of Get-LiveSurface in tools\FeatureRegistry.psm1 and the
-  harvest helpers in tests\autotest\lib\DocsSurfaceHarvest.ps1 and
-  CliFlagVerbMap.ps1). Every regex, threshold and error text follows the
+  compare against (port of Get-LiveSurface in tools\FeatureRegistry.psm1 and its
+  harvest helpers, both retired). Every regex, threshold and error text follows the
   PowerShell original; PowerShell's case-insensitive operators (-eq, -contains,
   -match, hashtable keys, Sort-Object -Unique) are mirrored with SameText /
   roIgnoreCase / case-insensitive dictionaries. }
@@ -93,7 +92,7 @@ type
     HelpVerbs: TArray<string>;  // dl:ok public-field@881d -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
     /// <summary>Verbs dispatched by DRagLint.CLI.pas (Args.Command = '..'), sorted unique.</summary>
     DispatchVerbs: TArray<string>;  // dl:ok public-field@0a5a -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
-    /// <summary>verb -> sorted subcommands (CliFlagVerbMap.ps1 Get-CliVerbSubcommandMap); verbs with none are absent. Keys are case-insensitive.
+    /// <summary>verb -> sorted subcommands (the tests' twin is TT4gFlagVerbMap); verbs with none are absent. Keys are case-insensitive.
     /// Harvest raises when it is empty (unlike Get-LiveSurface), so check B cannot pass vacuously.</summary>
     SubMap: TDictionary<string, TArray<string>>;  // dl:ok public-field@16bc -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
     /// <summary>Main-menu captions (menu items, section headers, About buttons, report rows and group headers), dialog buttons excluded; first-seen order, unique (ordinal).</summary>
@@ -172,7 +171,7 @@ const
   MENU_KIND_SEPARATOR = 'separator';
   /// <summary>The IDE plugin project the menu tree is read from, repo-relative.</summary>
   PLUGIN_DPROJ = 'src\delphi-plugin\dclDragLintWizard.dproj';
-  /// <summary>The plugin's project index, repo-relative (prepare_battery.ps1 keeps it current).</summary>
+  /// <summary>The plugin's project index, repo-relative (tests\battery.bat prepare keeps it current).</summary>
   PLUGIN_DB = 'src\delphi-plugin\_D-RAG\dclDragLintWizard.sqlite';
 
 /// <summary>Runs a console program and returns its stdout, decoded as UTF-8.</summary>
@@ -263,7 +262,7 @@ var
   lSi: TStartupInfo;
   lPi: TProcessInformation;
   lCmd: string;
-  lBuf: array[0..4095] of Byte;  // dl:ok large-magic-number@f9bb -- REVIEWED 2026-10-19: a width, index or ASCII bound that is its own meaning at this spot; a named constant would only rename it
+  lBuf: array[0..4095] of Byte;
   lGot: DWORD;
   lMem: TMemoryStream;
   lBytes: TBytes;
@@ -545,7 +544,7 @@ begin
       Exit(TRegEx.Replace(Trim(lLine), ' {2,}', ' '));
 end;
 
-{ ---- the CLI subcommand map (CliFlagVerbMap.ps1) ---- }
+{ ---- the CLI subcommand map ---- }
 
 type
   TPascalProjections = record
@@ -555,8 +554,8 @@ type
 
   TCondFrame = class
   public
-    IsActive: Boolean;  // dl:ok public-field@0096 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
-    Decided: Boolean;  // dl:ok public-field@2073 -- REVIEWED 2026-10-19: plain data-holder class read directly by the generator units (the PowerShell original was a hashtable); a property adds no encapsulation here
+    IsActive: Boolean;
+    Decided: Boolean;
   end;
 
 function IsLineBreak(pCh: Char): Boolean;
@@ -1158,7 +1157,7 @@ begin
   GroupCaptions.Free;
   ContextCaptions.Free;
   SubMap.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 function TLiveSurface.SubVerbs: TArray<string>;
@@ -1258,7 +1257,7 @@ end;
 
 { Get-MenuSourceText: Editor.pas + AboutForm.pas + ReportText.pas, then every
   DragLint.Plugin.Cmd.*.pas (the 1.52 Cmd152 command units) in ordinal file-name order, concatenated.
-  Parity: DocsSurfaceHarvest.ps1 Get-MenuSourceText reads the same files in the same order. }
+  Parity: TT4gDocsHarvest.MenuSourceText of the tests reads the same files in the same order. }
 function MenuSourceText(const pRepo: string): string;
 var
   lF: string;

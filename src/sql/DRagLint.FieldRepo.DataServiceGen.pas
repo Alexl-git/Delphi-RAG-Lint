@@ -17,6 +17,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.OrmUses,
   DRagLint.FieldRepo.OrmHeaders,
+  DRagLint.FieldRepo.DomainBind,
   DRagLint.FieldRepo.OrmGen;  // dl:unit DRagLint.FieldRepo.OrmGen accepted -- the data-service generator emits files named by the ORM generator's ORM_FILE_EXT / ORM_PAS_PREFIX; the two generators travel together
 
 /// <summary>Plans repo gen-dataservice: u&lt;T&gt;_SERVER.PAS in pServerDir and
@@ -32,6 +33,7 @@ uses
 /// <param name="pTimeStampBind">TOrmGenerator.TimeStampBind of the _SERVER units (2.5, --timestamp-bind); '' = the pSaveForm line.</param>
 /// <param name="pSkipped">Receives one '&lt;unit&gt;.PAS: base unit already present (&lt;where&gt;), not planned' line per base unit
 /// left out; nil = not reported.</param>
+/// <param name="pDomainBinds">2.6 ORMBIND26: domain bindings of this run; each replaces the saved one of its domain; nil = the saved ones.</param>
 /// <returns>Two entries per table (server, client) in table order, then the two DI units, then the base
 /// units uMicServerDataService (server folder) and uMicClientDataService (client folder) (v159 ORMGEN2 S4) -- each
 /// only when it is absent from its target folder, from every pSearchDirs folder and from the index (pResolver does
@@ -53,7 +55,8 @@ uses
 /// </remarks>
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil;
-  const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil; const pTimeStampBind: string = ''): TArray<TOrmFileChange>;  // dl:ok default-parameter@f09d -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
+  const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil; const pTimeStampBind: string = '';  // dl:ok default-parameter@4487 -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
+  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 type
   /// <summary>Options of the generator verbs (repo gen-orm / update-orm / gen-dataservice /
@@ -93,6 +96,10 @@ type
     /// <summary>2.5 ORMBINDSETTING25: True (--save) stores TimeStampBind as the repository setting timestamp_bind
     /// (ORM_TS_BIND_NONE clears it); only together with Apply, for update-orm and gen-dataservice.</summary>
     SaveSetting: Boolean;
+    /// <summary>2.6 ORMBIND26: the --domain-bind values, '&lt;DOMAIN&gt;:&lt;key&gt;=&lt;Unit&gt;.&lt;Name&gt;;...' or
+    /// '&lt;DOMAIN&gt;:none' (ParseDomainBinds); gen-orm, update-orm, gen-dataservice and gen-orm-tests. nil = the saved
+    /// bindings. SaveSetting saves them (gen-orm, update-orm, gen-dataservice).</summary>
+    DomainBinds: TArray<string>;
     /// <summary>update-orm: comma-separated ids of hand-edited regions to overwrite (--overwrite-edited), ALL = every
     /// one; '' = keep them all (1.55 UPDORM Q2).</summary>
     OverwriteEdited: string;
@@ -115,7 +122,16 @@ type
     CallersUntyped: Integer;
     /// <summary>1.66 ORMT2-C: folder of the DUnitX round-trip test units (--tests-dir); gen-orm-tests.</summary>
     TestsDir: string;
+    /// <summary>2.6 ORMWHOLE26: update-orm --legacy-exit-codes: an --apply run that kept a region or left a unit unchanged ends with 1, as
+    /// it did before 2.6, in place of EXIT_ORM_REGIONS_KEPT / EXIT_ORM_SET_NOT_WRITTEN.</summary>
+    LegacyExitCodes: Boolean;
   end;
+
+const
+  /// <summary>update-orm --apply: done, but at least one hand-edited region was kept as it is.</summary>
+  EXIT_ORM_REGIONS_KEPT = 4;
+  /// <summary>update-orm --apply: at least one unit, or the whole unit set of a table, was not written; the rest is done.</summary>
+  EXIT_ORM_SET_NOT_WRITTEN = 5;
 
 /// <summary>Runs one generator verb: plans, then prints the dry-run diff (default) or writes
 /// the files (Apply). Output lines: one 'new|changed|unchanged &lt;file&gt;' per planned file (update-orm dry run:
@@ -130,7 +146,9 @@ type
 /// unknown table or a repository / generator error (the message is in pOut), or (Apply only) a unit or a region
 /// update-orm REFUSED, or a table gen-orm REFUSED because an existing unit declares a type the generated code names
 /// outside the DB-RAD regions (its 'skipped &lt;file&gt;: REFUSED ...' line is in pOut; the other units are still
-/// written). A dry run lists the same REFUSED lines and returns 0. adopt-regions (1.65 ORMT-B) plans with
+/// written). A dry run lists the same REFUSED lines and returns 0. update-orm (2.6) tells the two cases apart unless
+/// pOptions.LegacyExitCodes: EXIT_ORM_SET_NOT_WRITTEN when a unit or a unit set was left unchanged, else EXIT_ORM_REGIONS_KEPT when a
+/// region was kept; its 'hand code &lt;file&gt;(&lt;line&gt;): ...' lines are no refusal and change no code. adopt-regions (1.65 ORMT-B) plans with
 /// PlanAdoptRegions and reports with ReportAdoptPlan; it needs at least one of --code-dir / --server-dir / --client-dir.
 /// With pOptions.Json the plan is one JSON document (OrmPlanJson) in place of the text lines and diffs.</returns>
 /// <remarks>
@@ -162,6 +180,7 @@ uses
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun,
   DRagLint.FieldRepo.OrmTestGen,
+  DRagLint.FieldRepo.OrmUnitSet,  // dl:ok uses-global-census@0232 -- REVIEWED 2026-12-24 SELFLZ26: the hand-code line prefix belongs to the unit that writes those lines; the pair travels together
   DRagLint.FieldRepo.Schema;
 
 const
@@ -301,9 +320,10 @@ begin
   Result:= if Assigned(pResolver) and (pResolver(pClass) <> '') then 'the index' else '';
 end;
 
-function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@7dba -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind, 9 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one
+function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@71cd, data-clump@0574 -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind; 2.6 + pDomainBinds, 10 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one; REVIEWED 2026-12-24 SELFLZ26: the entry points of the generator verbs share the trailing optional arguments of the command line
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver;
-  const pSearchDirs: TArray<string>; pSkipped: TStrings; const pTimeStampBind: string): TArray<TOrmFileChange>;
+  const pSearchDirs: TArray<string>; pSkipped: TStrings; const pTimeStampBind: string;
+  const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
@@ -324,6 +344,7 @@ begin
   DITextClient:= TStringList.Create;
   DIText2Client:= TStringList.Create;
   try
+    Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     Tables:= if Length(pTables) = 0 then Gen.TableNames else pTables;
     GenerateDIServerObjectStart(DIText);
     GenerateDIClientObjectStart(DITextClient);
@@ -384,7 +405,7 @@ begin
     pOut.Add(Format('repo %s: give %s <existing folder>', [pSub, pFlag]));
 end;
 
-function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const pTables: TArray<string>;
+function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const pTables: TArray<string>; const pBinds: TArray<TOrmDomainBind>;  // dl:ok too-many-exit-points@324c -- REVIEWED 2026-12-24 SELFLZ26: one refusal exit per sub-verb
   pSkipped: TStrings; out pPlan: TArray<TOrmFileChange>; pOut: TStrings): Boolean;
 begin
   Result:= False;
@@ -394,7 +415,7 @@ begin
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
           Exit;
-        pPlan:= PlanGenOrm(pConn, pOptions.CodeDir, pTables, nil, pOptions.Resolver, pSkipped);
+        pPlan:= PlanGenOrm(pConn, pOptions.CodeDir, pTables, nil, pOptions.Resolver, pSkipped, pBinds);
       end;
     SUB_UPDATE_ORM:
       begin
@@ -402,7 +423,7 @@ begin
           Exit;
         pPlan:= PlanUpdateOrm(pConn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, pTables, pSkipped, pOptions.SaveForm,
           pOptions.OverwriteEdited.ToUpper.Replace(' ', '').Split([','], TStringSplitOptions.ExcludeEmpty), pOptions.Ask,
-          pOptions.Resolver, pOptions.TimeStampBind);
+          pOptions.Resolver, pOptions.TimeStampBind, pBinds);
         { v240 ORMGEN24: without an index the run only adds the units its regions call; say once that nothing was removed }
         if not Assigned(pOptions.Resolver) and not pOptions.Json then
         begin
@@ -416,7 +437,7 @@ begin
           RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut)) then
           Exit;
         pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
-          [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind);
+          [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind, pBinds);
       end;
     SUB_UPGRADE_HEADERS:
       begin
@@ -432,7 +453,7 @@ begin
         { 1.66 ORMT2-C (ORM redo T11): one DUnitX round-trip test unit per table }
         if not RequireDir(pOptions.TestsDir, '--tests-dir', pOptions.Sub, pOut) then
           Exit;
-        pPlan:= PlanGenOrmTests(pConn, pOptions.TestsDir, pTables, pSkipped);
+        pPlan:= PlanGenOrmTests(pConn, pOptions.TestsDir, pTables, pSkipped, pBinds);
       end;
   else
     pOut.Add(Format('repo %s: unknown generator sub-verb', [pOptions.Sub]));
@@ -449,7 +470,8 @@ var
   C: TOrmFileChange;
   Counts: array [TOrmChangeKind] of Integer;
   S, Tail, WarnTail: string;
-  Warned: Integer;
+  Warned   : Integer;
+  HandLines: Integer;
   Run: TOrmRunInfo;
 begin
   if pOptions.Json then
@@ -481,6 +503,7 @@ begin
       end;
   end;
   Warned:= 0;
+  HandLines:= 0;
   for S in pSkipped do
   begin
     { v169 ORM168: a WARNING line (gen-orm, hand-written type outside the regions) is not a skipped unit }
@@ -488,6 +511,11 @@ begin
     begin
       Inc(Warned);
       pOut.Add('warning ' + S);
+    end
+    else if S.StartsWith(ORM_HAND_CODE_PREFIX) then
+    begin
+      Inc(HandLines);
+      pOut.Add(S);
     end
     else
       pOut.Add('skipped ' + S);
@@ -504,8 +532,10 @@ begin
   Run:= Default(TOrmRunInfo);
   Tail:= if pOptions.Apply then Format('%d written', [ApplyOrmChangesRun(pPlan, pOptions.Backup, pOptions.RunDir, pOptions.Sub, Run)]) else 'dry run';
   WarnTail:= if Warned > 0 then Format(', %d warned', [Warned]) else '';
+  if HandLines > 0 then
+    WarnTail:= WarnTail + Format(', %d line(s) of hand code to change', [HandLines]);
   pOut.Add(Format('repo %s: %d new, %d changed, %d unchanged, %d skipped%s; %s',
-    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count - Warned, WarnTail, Tail]));
+    [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count - Warned - HandLines, WarnTail, Tail]));
   AddOrmRunLine(Run, pOut);
 end;
 
@@ -520,27 +550,65 @@ begin
       Exit(True);
 end;
 
-{ 2.5 ORMBINDSETTING25: --save writes the option as DL_META timestamp_bind through its own read-write connection (the run's
-  connection is read-only); ORM_TS_BIND_NONE clears it }
-procedure SaveTimeStampSetting(const pOptions: TOrmVerbOptions; pOut: TStrings);
+{ the exit code of a run that got as far as its report. 1.55 UPDORM Q9 (owner 2026-11-26): a refused unit or region fails an --apply
+  run; the other units are written. A dry run lists the REFUSED lines and exits 0, so a dry-run-then-apply caller (the IDE menu command)
+  can still offer to write the units that are not refused. 2.6 ORMWHOLE26: update-orm says which of the two it was. }
+function ExitCodeOf(const pOptions: TOrmVerbOptions; pSkipped: TStrings): Integer;
+begin
+  if not (pOptions.Apply and AnyRefused(pSkipped)) then
+    Exit(0);
+  if pOptions.LegacyExitCodes or not SameText(pOptions.Sub, 'update-orm') then
+    Exit(1);
+  Result:= EXIT_ORM_REGIONS_KEPT;
+  for var S: string in pSkipped do
+    if IsOrmUnitRefusal(S) then
+      Exit(EXIT_ORM_SET_NOT_WRITTEN);
+end;
+
+{ 2.5 ORMBINDSETTING25: --save writes the option as DL_META timestamp_bind; ORM_TS_BIND_NONE clears it }
+procedure SaveTimeStampSetting(pRw: TFDConnection; const pOptions: TOrmVerbOptions; pOut: TStrings);
 var
-  Rw: TFDConnection;
   Value: string;
 begin
   Value:= if SameText(pOptions.TimeStampBind, ORM_TS_BIND_NONE) then '' else pOptions.TimeStampBind;
+  SetRepoMeta(pRw, ORM_TS_BIND_META_KEY, Value);
+  if not pOptions.Json then
+    pOut.Add(if Value = '' then 'repository setting timestamp_bind cleared' else 'repository setting timestamp_bind = ' + Value);
+end;
+
+{ 2.6 ORMBIND26: the timestamp routine a domain save routine would clash with: the one of this run, else the setting (gen-orm
+  and gen-orm-tests do not take the option); '' = none active }
+function ActiveTimeStampBind(pConn: TFDConnection; const pOptions: TOrmVerbOptions): string;
+begin
+  Result:= if MatchText(pOptions.Sub, ['update-orm', 'gen-dataservice']) then pOptions.TimeStampBind
+    else GetRepoMeta(pConn, ORM_TS_BIND_META_KEY);
+  if SameText(Result, ORM_TS_BIND_NONE) then
+    Result:= '';
+end;
+
+{ 2.6 ORMBIND26: --save stores what the run was given -- the timestamp routine (update-orm, gen-dataservice) and the domain
+  bindings -- through its own read-write connection (the run's connection is read-only) }
+procedure SaveSettings(const pOptions: TOrmVerbOptions; const pBinds: TArray<TOrmDomainBind>; pOut: TStrings);
+var
+  Rw: TFDConnection;
+begin
   Rw:= OpenRepository(pOptions.RepoPath, False);
   try
-    SetRepoMeta(Rw, ORM_TS_BIND_META_KEY, Value);
+    if (pOptions.TimeStampBind <> '') and MatchText(pOptions.Sub, ['update-orm', 'gen-dataservice']) then
+      SaveTimeStampSetting(Rw, pOptions, pOut);
+    SaveDomainBinds(Rw, pBinds);
   finally
     Rw.Free;
   end;
   if not pOptions.Json then
-    pOut.Add(if Value = '' then 'repository setting timestamp_bind cleared' else 'repository setting timestamp_bind = ' + Value);
+    for var Bind: TOrmDomainBind in pBinds do
+      pOut.Add(Format('domain binding %s = %s', [Bind.Domain, Bind.Text]));
 end;
 
 function RunOrmGenVerb(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer;
 var
   Opts: TOrmVerbOptions;
+  Binds: TArray<TOrmDomainBind>;
   SaveAfter: Boolean;
   Conn: TFDConnection;
   Plan: TArray<TOrmFileChange>;
@@ -578,21 +646,28 @@ begin
           { 2.5 ORMBINDSETTING25: no --timestamp-bind = the stored repository setting (when there is one) }
           if MatchText(Opts.Sub, ['update-orm', 'gen-dataservice']) and (Opts.TimeStampBind = '') then
             Opts.TimeStampBind:= GetRepoMeta(Conn, ORM_TS_BIND_META_KEY);
-          if not PlanVerb(Conn, Opts, Tables, Skipped, Plan, pOut) then
+          { 2.6 ORMBIND26: the domain bindings of the run on top of the saved ones, checked before anything is planned }
+          if MatchText(Opts.Sub, ['gen-orm', 'update-orm', 'gen-dataservice', 'gen-orm-tests']) then
+          begin
+            Binds:= ParseDomainBinds(Opts.DomainBinds);
+            var InForce: TArray<TOrmDomainBind>:= CheckDomainBinds(Conn, Binds, ActiveTimeStampBind(Conn, Opts));
+            if not Opts.Json then
+              for var Note: string in DomainBindNotes(Conn, InForce) do
+                pOut.Add(Note);
+          end;
+          if not PlanVerb(Conn, Opts, Tables, Binds, Skipped, Plan, pOut) then
             Exit;
           SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
           ReportPlan(pOptions, Plan, Skipped, pOut);
         end;
-        { 1.55 UPDORM Q9 (owner 2026-11-26): a refused unit or region fails an --apply run; the other units are written.
-          A dry run lists the REFUSED lines and exits 0, so a dry-run-then-apply caller (the IDE menu command) can still
-          offer to write the units that are not refused. }
-        Result:= if pOptions.Apply and AnyRefused(Skipped) then 1 else 0;
+        Result:= ExitCodeOf(pOptions, Skipped);
+
       finally
         Conn.Free;
       end;
       { the setting is written once the read-only connection is closed (SQLite refuses a second writer while it is open) }
       if SaveAfter then
-        SaveTimeStampSetting(pOptions, pOut);
+        SaveSettings(pOptions, Binds, pOut);
     except
       on E: ERepoError do
         pOut.Add(Format('repo %s: %s', [pOptions.Sub, E.Message]));

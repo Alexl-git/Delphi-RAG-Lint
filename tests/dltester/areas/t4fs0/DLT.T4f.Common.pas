@@ -2,7 +2,7 @@ unit DLT.T4f.Common;
 
 /// <summary>Shared helpers of the DTEST4F twins (1.68/1.69, lane DTEST4F): the runners blocked by a real DB, the lsp / serve (MCP)
 /// stdio protocol, python, node or a VS Code profile. TT4fRpc runs one SPAWNED engine with its stdin read from a file and parses what it
-/// wrote (LSP Content-Length frames or MCP JSON lines) -- the shape of lsp_stdio_helpers.ps1 LspSession and of every runner that uses
+/// wrote (LSP Content-Length frames or MCP JSON lines) -- the shape of retired lsp_stdio_helpers.ps1 LspSession and of every runner that uses
 /// Start-Process -RedirectStandardInput. TT4fPipe is a live stdin/stdout session for the few runners that interleave writes and reads
 /// (System.Diagnostics.Process with redirected streams). TT4fDb hands out scratch COPIES of a DB, one copy at a time per Windows session,
 /// and refuses to give an engine a real index DB.</summary>
@@ -79,7 +79,7 @@ type
     /// <param name="pId">The request id.</param>
     /// <returns>The error object, or nil.</returns>
     function ErrorOf(pId: Integer): TJSONObject;
-    /// <summary>True when request pId was answered with a JSON null result (lsp_stdio_helpers IsNull).</summary>
+    /// <summary>True when request pId was answered with a JSON null result (retired lsp_stdio_helpers IsNull).</summary>
     /// <param name="pId">The request id.</param>
     /// <returns>True for a null result.</returns>
     function IsNullResult(pId: Integer): Boolean;
@@ -135,7 +135,7 @@ type
     /// <returns>A new result; the caller frees it.</returns>
     class function Script(const pExe: string; const pArgs: array of string; const pStdIn, pWorkDir: string; pFramed: Boolean;
       pTimeoutMs: Cardinal = T4F_RPC_TIMEOUT_MS): TT4fRpcResult;  // dl:ok default-parameter@7a46 -- REVIEWED 2026-12-06 DTEST4F: the default mirrors TDLProcess.Run (a test helper: every twin passes the same timeout; no shipped caller to recompile)
-    /// <summary>lsp_stdio_helpers.ps1 LspSession: initialize (id 1), initialized, pReqs (ids 11.. for requests), shutdown (id 2);
+    /// <summary>retired lsp_stdio_helpers.ps1 LspSession: initialize (id 1), initialized, pReqs (ids 11.. for requests), shutdown (id 2);
     /// `lsp --db pDb` plus pExtra; stdin EOF ends the server.</summary>
     /// <param name="pExe">The engine (spawned).</param>
     /// <param name="pWorkDir">Child cwd.</param>
@@ -158,7 +158,7 @@ type
     /// <exception cref="EArgumentException">pDb is a real index DB.</exception>
     class function McpSession(const pExe, pWorkDir, pDb: string; const pLines: array of string; const pExtra: array of string;
       pTimeoutMs: Cardinal = T4F_RPC_TIMEOUT_MS): TT4fRpcResult;  // dl:ok default-parameter@7a46 -- REVIEWED 2026-12-06 DTEST4F: the default mirrors TDLProcess.Run (a test helper: every twin passes the same timeout; no shipped caller to recompile)
-    /// <summary>lsp_stdio_helpers.ps1 PosParams: {"textDocument":{"uri":..},"position":{"line":..,"character":..}}.</summary>
+    /// <summary>retired lsp_stdio_helpers.ps1 PosParams: {"textDocument":{"uri":..},"position":{"line":..,"character":..}}.</summary>
     /// <param name="pUri">Document URI.</param>
     /// <param name="pLine">0-based line.</param>
     /// <param name="pCol">0-based character.</param>

@@ -14,7 +14,7 @@ unit DLT.V250ormbindts25.Bind;
 interface
 
 uses
-  System.SysUtils, DUnitX.TestFramework, DLT.T2c4.Common, DLT.TwinKit;
+  System.SysUtils, DUnitX.TestFramework, DLT.T2c4.Common;
 
 type
   /// <summary>Raised by the fixture setup when an engine step fails.</summary>

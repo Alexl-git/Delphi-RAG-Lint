@@ -75,6 +75,8 @@ const
   ID_ONE = 'baseline carries exactly ONE active line';
   ID_SURFACE = 'resolve surface matches the baseline (unchanged, or changed AND the version bumped)';
   Q3 = #39#39#39;
+  /// <summary>Prefix of a stderr line DLBattery.exe repeats to the reader although the test passed.</summary>
+  NotePrefix = 'DLT.Note: ';
 
 function CodeOnlyPattern: string;
 begin
@@ -143,9 +145,10 @@ begin
   Result:= NormPath(pA) = NormPath(pB);
 end;
 
-/// <summary>The seven checks of the runner against the tree under pRepo; pVersion / pHash receive the declared version and the surface hash (empty when the surface could not be read).</summary>
-procedure RunChecks(const pRepo: string; pRec: TC4Rec; out pVersion, pHash: string);
+/// <summary>The seven checks of the runner against the tree under pRepo; pVersion / pHash receive the declared version and the surface hash (empty when the surface could not be read), pNote the re-pin line when the surface changed with a bump (else empty).</summary>
+procedure RunChecks(const pRepo: string; pRec: TC4Rec; out pVersion, pHash, pNote: string);
 begin
+  pNote:= '';
   pVersion:= '';
   pHash:= '';
   var Repo: string:= pRepo;
@@ -261,6 +264,7 @@ begin
     begin
       Ok:= True;
       Detail:= 'changed AND bumped ' + Sv + ' -> ' + Version + ': update the baseline to ' + Version + '|' + Hash;
+      pNote:= Detail; // a green test shows no detail, and tools\release\freeze-2.0.ps1 re-pins from this line
     end
     else
       Detail:= 'resolve changed but DRAGLINT_RESOLVER_VERSION did NOT: still ''' + Version + '''; baseline hash ' + Sh + ' now ' + Hash;
@@ -270,9 +274,10 @@ end;
 
 function ResolverGuardRun(const pRepo: string; out pVersion, pHash: string; out pFailed: string): Integer;
 begin
+  var Note: string;
   var Rec: TC4Rec:= TC4Rec.Create;
   try
-    RunChecks(pRepo, Rec, pVersion, pHash);
+    RunChecks(pRepo, Rec, pVersion, pHash, Note);
     Result:= Rec.Failures(pFailed);
   finally
     Rec.Free;
@@ -287,8 +292,9 @@ end;
 procedure TDLT4cs5ResolverVersionGuardTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var V, H: string;
-  RunChecks(TDLPaths.RepoRoot, FRec, V, H);
+  var V, H, Note: string;
+  RunChecks(TDLPaths.RepoRoot, FRec, V, H, Note);
+  if Note <> '' then System.Writeln(ErrOutput, NotePrefix + Note);
 end;
 
 procedure TDLT4cs5ResolverVersionGuardTest.TearDownFixture;

@@ -1373,7 +1373,7 @@ begin
   { Q21 (1.54.1): the DI registrations of the other projects that compile this
     unit are put back BEFORE the render, so a block whose only fact is another
     project's registration renders at all. TDocDrift.Analyze does the same. }
-  Facts.Wiring:= ReconcileWiring(Facts.Wiring, TSharedFacts.StoredBlockBody(Existing.Remarks), AStore, Path);
+  ReconcileStoredFacts(Facts, ASym, TSharedFacts.StoredBlockBody(Existing.Remarks), AStore);
   // C14: say which unverified caller edges were refused, and why -- on stderr,
   // so stdout (the proposed block, or --json) keeps its shape; one summary line
   // per run, see ReportSkippedCallers.
@@ -1531,7 +1531,7 @@ begin
     begin
       Facts:= TDocFactsBuilder.Build(AStore, ASym, AHandles, AIncludeSeeAlso, AIncludeSince, ABaseDir, AExtraStores,
                                      AMaxReturnCases, AMaxCallers, {AIncludeCalleeRaises=}True, {AWholeInboundLists=}True);
-      Facts.Wiring:= ReconcileWiring(Facts.Wiring, TSharedFacts.StoredBlockBody(Existing.Remarks), AStore, Path);
+      ReconcileStoredFacts(Facts, ASym, TSharedFacts.StoredBlockBody(Existing.Remarks), AStore);
       Merged:= TDocRegions.MergeComment(Existing, SigParams, Facts, HasRet, Prefix, AComplexityMin, ExistingHasAnyTag);
       Merged:= TSharedFacts.MergeInboundFacts(Merged, Rendered, AStore, Path);
     end;

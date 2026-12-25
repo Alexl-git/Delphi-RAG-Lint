@@ -14,11 +14,12 @@ interface
 function IsRepoImportFieldsSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo import-fields --kind &lt;k&gt; (--conn-file &lt;f&gt; | --conn-env &lt;VAR&gt;) [--password-stdin]
-/// [--table &lt;T&gt;[,...]]... [--table-prefix &lt;P&gt;] [--zone &lt;Z&gt;] [--apply | --select &lt;file&gt;] [--json]`.</summary>
+/// [--table &lt;T&gt;[,...]]... [--table-prefix &lt;P&gt;] [--zone &lt;Z&gt;]
+/// [--text-size &lt;TABLE.FIELD or DOMAIN&gt;=&lt;n, text or none&gt;[,...]]... [--apply | --select &lt;file&gt;] [--json]`.</summary>
 /// <param name="pPath">The repository file (already resolved from --repo / --project).</param>
 /// <param name="pJson">--json: the change set as one JSON document on stdout, every other line on stderr.</param>
 /// <returns>0 done (a dry run included); 1 failure (no connection, module error, missing repository); 2 refused
-/// (E_CAP_MISSING, E_NO_TABLE, E_TABLE_OWNED, E_NAME_COLLISION, E_NAME_TOO_LONG, a --select id not in the set).</returns>
+/// (E_CAP_MISSING, E_NO_TABLE, E_TABLE_OWNED, E_NAME_COLLISION, E_NAME_TOO_LONG, E_TEXT_SIZE, E_NO_COLUMN, E_NO_DOMAIN, a --select id not in the set).</returns>
 /// <remarks>The capability field-meta is checked BEFORE open and before the repository is touched: a kind without it
 /// (firebird, any 2.3 module) is refused with E_CAP_MISSING and nothing is created. A refusal prints ONE line on
 /// stderr: `repo import-fields: REFUSED &lt;code&gt; &lt;kind&gt; &lt;table&gt;: &lt;message&gt;`. A password of the connection
@@ -42,7 +43,8 @@ uses
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.SchemaSeed,
-  DRagLint.FieldRepo.ModuleImport;
+  DRagLint.FieldRepo.ModuleImport,
+  DRagLint.FieldRepo.ImportTextSize;
 
 const
   SUB_IMPORT_FIELDS = 'import-fields';
@@ -77,7 +79,7 @@ begin
   Result := '';
 end;
 
-{ every --table value, comma lists split }
+{ every value of a repeatable flag (--table, --text-size), comma lists split }
 function FlagValues(const pFlag: string): TArray<string>;
 begin
   Result := nil;
@@ -238,7 +240,7 @@ begin
 end;
 
 function PlanOnRepo(const pPath: string; const pOptions: TModuleImportOptions; var pPlan: TModuleImportPlan;
-  pWrite, pJson: Boolean; const pSelectFile: string): Integer;
+  const pSizes: TArray<TImportTextSize>; pWrite, pJson: Boolean; const pSelectFile: string): Integer;  // dl:ok boolean-flag-parameter@34b8 -- REVIEWED 2026-12-24 SELFLZ26: --apply and --json of the verb, passed through; both only guard output or the write at the end of one run
 var
   VRepo: TFDConnection;
   VMode: TSchemaSeedMode;
@@ -246,6 +248,7 @@ var
   VWarn: TArray<string>;
   VChosen: TArray<TFrChange>;
   VRes: TSchemaApplyResult;
+  VMerged: TArray<TImportTextSize>;
 begin
   if not TFile.Exists(pPath) then
   begin
@@ -254,12 +257,19 @@ begin
       Writeln(ErrOutput, VERB_TEXT, ': the repository does not exist (run repo init first, or add --apply): ', pPath);
       Exit(EXIT_FAIL);
     end;
+    { a new repository has no domain: refuse before the file is made }
+    for var VSize: TImportTextSize in pSizes do
+      if VSize.Table = '' then
+        Exit(Refused(E_NO_DOMAIN, pOptions.Kind, PmAscii(VSize.Name), 'the repository is new and has no domains'));
     CreateRepository(pPath);
   end;
   VRepo := OpenRepository(pPath, not pWrite);
   try
     if not CheckImportScope(VRepo, pOptions, pPlan, FlagValues('--table') = nil) then
       Exit(Refused(pPlan.RefusalCode, pOptions.Kind, pPlan.RefusalTable, pPlan.RefusalMessage));
+    if not ApplyTextSizes(VRepo, pPlan, pSizes, VMerged) then
+      Exit(Refused(pPlan.RefusalCode, pOptions.Kind, pPlan.RefusalTable, pPlan.RefusalMessage));
+    ReportForeignGenerators(VRepo, pPlan);
     VMode := if RepoIsEmpty(VRepo) then ssmSeed else ssmRefresh;
     VSet := PlanSchemaChanges(VRepo, pPlan.Model, VMode, pPlan.Hints, VWarn);
     BlockUnsupportedTables(pPlan, VSet);
@@ -270,6 +280,10 @@ begin
         Writeln(VLine);
     for var VLine in pPlan.Warnings + VWarn do
       Say(pJson, 'warning: ' + VLine);
+    for var VSize: TImportTextSize in VMerged do
+      if VSize.Chars <> TEXT_SIZE_NONE then
+        Say(pJson, Format('text size: %s = %s (%s)', [VSize.Target, VSize.Value, if VSize.FromFlag then '--text-size'
+          else 'saved']));
     if not pWrite then
     begin
       Say(pJson, 'dry run: nothing written (add --apply, or --select <file>, to write)');
@@ -278,6 +292,7 @@ begin
     VChosen := ChosenChanges(VSet, pSelectFile);
     VRes := ApplySchemaChanges(VRepo, pPlan.Model, VMode, pPlan.Hints, VChosen, TTimeZone.Local.ToUniversalTime(Now));
     WriteImportProvenance(VRepo, pOptions, pPlan, VChosen);
+    SaveTextSizes(VRepo, pPlan, VMerged);
     for var VLine in VRes.Log do
       Say(pJson, VLine);
     Say(pJson, Format('applied: %d changes%s', [VRes.Applied, IfThen(VMode = ssmSeed, ' (seed)', '')]));
@@ -293,13 +308,17 @@ end;
 
 function RunRepoImportFieldsVerb(const pPath: string; pJson: Boolean): Integer;
 var
-  VKind, VError, VSelect: string;
+  VKind   : string;
+  VError  : string;
+  VSelect : string;
+  VBadSize: string;
   VConn: TJSONObject;
   VInfo: TPmModuleInfo;
   VSources: TArray<TModuleImportSource>;
   VOptions: TModuleImportOptions;
   VPlan: TModuleImportPlan;
   VSecrets: TArray<string>;
+  VSizes: TArray<TImportTextSize>;
 begin
   VKind := FlagValue('--kind');
   if VKind = '' then
@@ -313,6 +332,9 @@ begin
     Writeln(ErrOutput, VERB_TEXT, ': the --select file does not exist: ', VSelect);
     Exit(EXIT_FAIL);
   end;
+  if not ParseTextSizes(FlagValues('--text-size'), VSizes, VBadSize) then
+    Exit(Refused(E_TEXT_SIZE, VKind, '-', Format('--text-size %s: write <TABLE>.<FIELD>=<n> or <DOMAIN>=<n>, n = 1..%d ' +
+      'characters, text (a BLOB) or none (remove the saved size)', [PmAscii(VBadSize), IMPORT_MAX_TEXT_CHARS])));
   if not PmResolveModule(VKind, ExtractFilePath(ParamStr(0)), PmEngineManifestPath(ExtractFilePath(ParamStr(0))),
     TPmTimeouts.Defaults, VInfo) then
     Exit(Refused(VInfo.Code, VKind, '-', VInfo.Reason));
@@ -344,7 +366,9 @@ begin
       VPlan := BuildModuleImport(VSources, VOptions);
       if VPlan.RefusalCode <> '' then
         Exit(Refused(VPlan.RefusalCode, VKind, VPlan.RefusalTable, VPlan.RefusalMessage));
-      Result := PlanOnRepo(pPath, VOptions, VPlan, (HasFlag('--apply') or (VSelect <> '')) and not HasFlag('--dry-run'),
+      if not CheckTextSizes(VPlan, VSizes) then
+        Exit(Refused(VPlan.RefusalCode, VKind, VPlan.RefusalTable, VPlan.RefusalMessage));
+      Result := PlanOnRepo(pPath, VOptions, VPlan, VSizes, (HasFlag('--apply') or (VSelect <> '')) and not HasFlag('--dry-run'),
         pJson, VSelect);
     except
       on E: EFrChangeSetError do

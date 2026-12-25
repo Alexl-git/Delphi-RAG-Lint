@@ -2,38 +2,44 @@
 
 ## What "the battery" is
 
-**Every file named `run_*.ps1` anywhere under `tests/`, found recursively.**
+The Delphi tester `tests\dltester\DLTester1.exe` (one process per test area) and every file named `run_*.ps1`
+under `tests/`, found recursively. There is no list to keep in sync: `DLBattery.exe` finds both.
 
-That is the whole definition. It is enumerated dynamically by
-[`tests/run_battery.ps1`](run_battery.ps1); there is no list to keep in sync.
-
-**Guards run under pwsh 7** (pwsh -File ...), not Windows PowerShell 5: the engine prints a stderr banner that PS5 turns into a terminating error under $ErrorActionPreference = Stop. `run_battery.ps1` refuses to start under PS5 (exit 2).
+The driver is a compiled program (`tests\dltester\battery`). `tests\battery.bat` builds it (a few seconds, only
+RAD Studio needed) and passes its arguments on.
 
 ```
-pwsh -File tests\run_battery.ps1                    # the RELEASE tier (default since 1.68, serial)
-pwsh -File tests\run_battery.ps1 -Tier weekly       # the slow / environment-bound tier (scheduled weekly)
-pwsh -File tests\run_battery.ps1 -Tier all          # everything
-pwsh -File tests\run_battery.ps1 -List              # enumerate only, run nothing
-pwsh -File tests\run_battery.ps1 -Include autodoc   # a subset, for a fast inner loop
-pwsh -File tests\run_battery.ps1 -TimeoutSec 300    # per-runner budget (default 300s)
-pwsh -File tests\run_battery.ps1 -Jobs 8            # run concurrently (default 1 = serial)
+tests\battery.bat                          # the RELEASE tier (serial)
+tests\battery.bat --tier weekly            # the slow / environment-bound tier (scheduled weekly)
+tests\battery.bat --tier all               # everything
+tests\battery.bat --list                   # enumerate only, run nothing
+tests\battery.bat --timeout-sec 300        # per-runner budget (default 300s)
+tests\battery.bat --jobs 8                 # run concurrently (default 1 = serial)
+tests\battery.bat run --include autodoc    # one test area, for a fast inner loop
+tests\battery.bat run --run DLT.SelfTest   # tests by name
+tests\battery.bat --help                   # every verb and option
 ```
+
+From a fresh clone: `build\build_draglint_win64.bat -NoStage` (the engine), then `tests\battery.bat build` (the tester).
+
+**Guards run under pwsh 7** (pwsh -File ...), not Windows PowerShell 5: the engine prints a stderr banner that PS5 turns into a terminating error under $ErrorActionPreference = Stop. The battery refuses to start (exit 2) when it has a script runner to run and finds no pwsh.exe.
 
 The driver prints the denominator it enumerated **before** it runs anything, plus a
 per-suite breakdown, so a shrinking battery is visible instead of silent. It exits 0
-only when every enumerated runner passed.
+only when every enumerated runner passed; 1 = something failed, 2 = refused to start, 77 = everything was skipped,
+so nothing was checked.
 
-### `-Jobs N` and the serial quarantine
+### `--jobs N` and the serial quarantine
 
 **The default is 1, and the serial path is byte-for-byte the loop the driver has
 always used.** It stays the reference every green claim in this repo is measured
-against; `-Jobs` is opt-in until it has earned more.
+against; `--jobs` is opt-in until it has earned more.
 
 A runner that cannot share a machine opts out by carrying `# dl:serial: <reason>`
 in its first 60 lines. The marker lives in the RUNNER, not in a list in the
 driver, because "I cannot run concurrently" is a property of the runner -- a
 driver-side list would drift the first time someone added one.
-`tests\autotest\run_battery_jobs_guard.ps1` fails if an `lsp_proxy` runner loses
+The test `DLT.Ps2604a.BatteryJobsGuard` (area ps2604a) fails if an `lsp_proxy` runner loses
 its marker, or if the quarantine empties because the regex stopped matching.
 
 Today the quarantine is exactly the three LSP proxy guards, which are documented
@@ -54,7 +60,7 @@ runner failed is not equivalence.
 
 ### The count is not written down here, on purpose
 
-**Run `pwsh -File tests\run_battery.ps1 -List` when you want the number.** The driver's
+**Run `tests\battery.bat --list` when you want the number.** The driver's
 printed denominator is the only statement of the count that cannot go stale, and this
 file deliberately does not compete with it. The constraint this document replaced failed
 *because* it hardcoded "31 tests"; a different hardcoded number is the same defect
@@ -87,18 +93,16 @@ simply had no written definition, so an unstated one quietly became the definiti
 
 Two rules follow, and they are the point of this document:
 
-1. **The default is everything.** `-Include` and `-Exclude` exist for a fast inner loop
+1. **The default is the whole release tier.** `--include` and `--exclude` exist for a fast inner loop
    while you are iterating; a task does not get to *report* on a narrowed run. Both raise
    a banner -- `SUBSET RUN` / `EXCLUSIONS APPLIED` in the header, and
    `*** NARROWED RUN -- this is NOT the full battery ***` in the summary, because a
    report usually quotes the summary. If you see either, say so.
-   `-Exclude` is the more dangerous of the two: `-Include` collapses the denominator to
-   something obviously small, while `-Exclude` drops a handful from an otherwise-full run
+   `--exclude` is the more dangerous of the two: `--include` collapses the denominator to
+   something obviously small, while `--exclude` drops a handful from an otherwise-full run
    and leaves a count that still *looks* right.
-2. **Exclusions are documented or they do not exist.** The only default exclusion is
-   `tests/run_battery.ps1` itself (it matches `run_*.ps1` and would recurse forever).
-   Anything else added to `$DefaultExclusions` needs a one-line reason next to it, and a
-   caller-supplied `-Exclude` needs its reason in whatever report quotes the run.
+2. **Exclusions are documented or they do not exist.** Nothing is excluded by default; a
+   caller-supplied `--exclude` needs its reason in whatever report quotes the run.
 3. **Never quote a runner count as a contract.** Read the driver's printed denominator.
    See "The count is not written down here, on purpose" above.
 
@@ -109,16 +113,10 @@ are never executed by the driver:
 
 | File | What it is |
 | --- | --- |
-| `tests/autotest/_manifest_common.ps1` | dot-sourced prologue (`Check`, exe path) for the manifest runners |
-| `tests/lint-store/enclosing-attribution/verify.ps1` | standalone probe for `refs.enclosing_symbol_id` attribution (v0.82 T1) |
-| `tests/preprocess/lib/oracle.ps1` | helper that shells out to the Node preprocessor oracle; dot-sourced by the preprocess runners (Node is a **test-only** dependency -- the shipped exe never calls it) |
 | `tests/textindex/` | the string / caption fixtures of the text index (`messages.pas`, `captions.dfm`, `MSexceptions.sql`); the two design-spike scripts (`--selftest-fts5`, `--selftest-schema`) are retired into the DLTester twin DLT.Ps2514.TextIndex |
 
-Miscounting `_manifest_common.ps1` as a runner is what produced three separate
-runner-count disagreements during Phase 3. It is a helper.
-
-`tests/*.bat` (`run_v0*_doctests.bat`, `run_phase1_e2e.bat`) and `tests/fixtures/T*.bat`
-are older batch harnesses, not part of the PowerShell battery.
+`tests/fixtures/T*.bat` are older batch fixtures, run one by one by the DLTester twin
+`DLT.T5cs2.LegacyCliFixtures`; the compiled `T*.dpr` fixtures and the doctest sections are area `v260ps2610a`.
 
 ## Gotchas a new runner should respect
 

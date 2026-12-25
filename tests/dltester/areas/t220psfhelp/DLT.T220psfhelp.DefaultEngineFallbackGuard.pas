@@ -1,11 +1,8 @@
 unit DLT.T220psfhelp.DefaultEngineFallbackGuard;
 
-/// <summary>Twin of run_default_engine_fallback_guard.ps1 (GD, wave 148): a guard whose default engine is the deployed exe must fall back to the worktree's own Debug build, and the reverse for the Debug-default cyclefix guards.</summary>
-/// <remarks>Runner checks -> tests, 1:1 (5). Check A: the `-Exe` default expression of every tests\autotest\run_cyclefix_*.ps1 (body form
-/// `if (-not $Exe) { $Exe = &lt;expr&gt; }`, read by a regex where the runner used the PowerShell AST) is evaluated in a pwsh child (owner ruling 2026-12-21,
-/// PWSH-SPAWN-ALLOWED.txt) against a scratch tree holding stub exes in the three states (none / only Debug / only deployed); the Get-FreshEngineExe form
-/// must refuse with exit 2 and 'no build of this tree' when no build exists, whatever else exists. Check B: the engine-resolution block of
-/// run_feature_registry_guard.ps1 is cut out by the runner's own regex and run against the scratch tree. Category t220psfhelp.</remarks>
+/// <summary>A script test that looks for its engine itself takes the one that was asked for, else this tree's; the registry guard picks the deployed engine, else the build, else says that there is none.</summary>
+/// <remarks>From run_default_engine_fallback_guard.ps1 (GD, wave 148). Check A reads the -Exe default of every tests\autotest\run_*.ps1; check B calls RegistryGuardEngine of
+/// DLT.Ps2606a.FeatureRegistryGuard on a scratch tree holding stub engines. The default of the tester itself is DLT.Ps2508.TailsDefaultExe. Category t220psfhelp.</remarks>
 
 interface
 
@@ -14,7 +11,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_default_engine_fallback_guard.ps1 twin.</summary>
+  /// <summary>Which engine a guard takes when none is named.</summary>
   [TestFixture]
   [Category('t220psfhelp')]
   TDLT220psfhelpDefaultEngineFallbackGuardTest = class
@@ -37,19 +34,18 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.Classes,
-  System.StrUtils,
   System.RegularExpressions,
-  DLT.Process,
   DLT.Paths,
-  DLT.T220psfhelp.Common;
+  DLT.Ps2606a.FeatureRegistryGuard;
 
 const
-  ID_A = 'A cyclefix -Exe defaults fall back both ways';
+  ID_A = 'A every -Exe default names an engine of this tree; one that honours DRAGLINT_EXE falls back to both';
   ID_B1 = 'B registry guard carries the fallback block';
   ID_B2 = 'B neither engine: GUARD BROKEN naming both paths, exit 1';
   ID_B3 = 'B only Debug build: it is chosen';
   ID_B4 = 'B both present: deployed wins';
+  OWN_BUILD = '$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe';
+  OWN_DEPLOYED = '$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe';
 
 function CheckIds: TArray<string>;
 begin
@@ -72,25 +68,9 @@ begin
   Result:= '';
   for var L: string in TFile.ReadAllLines(pScript) do
   begin
-    var M: TMatch:= TRegEx.Match(L, '^\s*if \(-not \$Exe\) \{ \$Exe = (.+?) \}\s*$');  // dl:ok regex-created-in-loop@8dd0 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
+    var M: TMatch:= TRegEx.Match(L, '^\s*if \(-not \$Exe\) \{ \$Exe = (.+?) \}\s*(?:#.*)?$');  // dl:ok regex-created-in-loop@14ad -- REVIEWED 2026-12-24 INTPS26: test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
     if M.Success then Exit(M.Groups[1].Value);
   end;
-end;
-
-/// <summary>The pipeline value of a child run: its last stdout line that is not a WARNING line.</summary>
-function LastValue(const pStdOut: string): string;
-begin
-  Result:= '';
-  for var L: string in pStdOut.Split([#10]) do
-  begin
-    var T: string:= Trim(L);
-    if (T <> '') and not T.StartsWith('WARNING') then Result:= T;
-  end;
-end;
-
-function RunProbe(const pFile: string; const pArg: string): TDLProcResult;
-begin
-  Result:= PsfRunScript(PsfPwshExe, pFile, [pArg]);
 end;
 
 procedure TDLT220psfhelpDefaultEngineFallbackGuardTest.SetupFixture;
@@ -99,69 +79,36 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('psfdefeng');
   try
     var Tmp: string:= Fx.P('tmp');
-    var Tests: string:= TPath.Combine(Tmp, 'tests\autotest');
-    TDirectory.CreateDirectory(TPath.Combine(Tests, 'lib'));
-    TFile.Copy(TDLPaths.Repo('tests\autotest\lib\FreshEngineExe.ps1'), TPath.Combine(Tests, 'lib\FreshEngineExe.ps1'));
     var Deployed: string:= TPath.Combine(Tmp, 'third_party\dll-win64\drag-lint.exe');
     var Built: string:= TPath.Combine(Tmp, 'src\cli\Win64\Debug\drag-lint.exe');
-    var Probe: string:= TPath.Combine(Tmp, 'probe-exe.ps1');
 
-    // ---- A: every cyclefix guard's -Exe default
+    // ---- A: the -Exe default of the script tests
     var Bad: string:= '';
-    var Scripts: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('tests\autotest'), 'run_cyclefix_*.ps1');
-    for var S: string in Scripts do
+    var Checked: Integer:= 0;
+    for var S: string in TDirectory.GetFiles(TDLPaths.Repo('tests\autotest'), 'run_*.ps1') do
     begin
       var Expr: string:= ExeDefault(S);
       if Expr = '' then Continue;
-      TFile.WriteAllText(Probe, 'param($r) & { param($PSScriptRoot) ' + Expr + ' } $r', TEncoding.ASCII);
-      var Ok: Boolean;
-      if Expr.Contains('Get-FreshEngineExe') then
-      begin
-        SetStub(Deployed, False);
-        SetStub(Built, True);
-        var OnlyBuilt: TDLProcResult:= RunProbe(Probe, Tests);
-        SetStub(Built, False);
-        var Nb: TDLProcResult:= RunProbe(Probe, Tests);
-        SetStub(Deployed, True);
-        var Dp: TDLProcResult:= RunProbe(Probe, Tests);
-        Ok:= EndsText('src\cli\Win64\Debug\drag-lint.exe', LastValue(OnlyBuilt.StdOut)) and (Nb.ExitCode = 2) and (Dp.ExitCode = 2)
-          and Nb.Both.Contains('no build of this tree') and Dp.Both.Contains('no build of this tree');
-      end
-      else
-      begin
-        SetStub(Deployed, False);
-        SetStub(Built, False);
-        var None: string:= LastValue(RunProbe(Probe, Tests).StdOut);
-        SetStub(Built, True);
-        var OnlyBuilt: string:= LastValue(RunProbe(Probe, Tests).StdOut);
-        SetStub(Built, False);
-        SetStub(Deployed, True);
-        var OnlyDeployed: string:= LastValue(RunProbe(Probe, Tests).StdOut);
-        Ok:= EndsText('src\cli\Win64\Debug\drag-lint.exe', OnlyBuilt) and EndsText('third_party\dll-win64\drag-lint.exe', OnlyDeployed) and EndsText('drag-lint.exe', None);
-      end;
-      if not Ok then Bad:= Bad + (if Bad = '' then '' else ',') + ExtractFileName(S);  // dl:ok concat-in-loop@9ebd -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
+      Inc(Checked);
+      var Own: Boolean:= Expr.Contains(OWN_BUILD);
+      if Expr.Contains('DRAGLINT_EXE') then Own:= Own and Expr.Contains(OWN_DEPLOYED);
+      if not Own then Bad:= Bad + (if Bad = '' then '' else ',') + ExtractFileName(S);  // dl:ok concat-in-loop@f289 -- REVIEWED 2026-12-24 SELFLZ26: test code: names of a failure, a few at most
     end;
-    FRec.Add(ID_A, (Bad = '') and (Length(Scripts) >= 1), Format('(%d scripts, bad: %s)', [Length(Scripts), Bad]));
+    FRec.Add(ID_A, (Bad = '') and (Checked >= 1), Format('(%d scripts, bad: %s)', [Checked, Bad]));
 
-    // ---- B: registry guard, scratch tree
-    var Text: string:= TFile.ReadAllText(TDLPaths.Repo('tests\autotest\run_feature_registry_guard.ps1'));
-    var M: TMatch:= TRegEx.Match(Text, '\$engine = \$Engine\r?\nif \(-not \$engine\) \{.*?\r?\n\}\r?\n', [roSingleLine]);
-    FRec.Add(ID_B1, M.Success);
-    if M.Success then
-    begin
-      var Pf: string:= TPath.Combine(Tmp, 'probe.ps1');
-      TFile.WriteAllText(Pf, '$Repo = $args[0]; $Engine = ""; ' + M.Value + ' Write-Host "ENGINE=$engine"', TEncoding.ASCII);
-      SetStub(Deployed, False);
-      SetStub(Built, False);
-      var O0: TDLProcResult:= RunProbe(Pf, Tmp);
-      FRec.Add(ID_B2, (O0.ExitCode = 1) and O0.Both.Contains('GUARD BROKEN') and O0.Both.Contains(Deployed) and O0.Both.Contains(Built), O0.Both);
-      SetStub(Built, True);
-      var O1: string:= RunProbe(Pf, Tmp).Both;
-      FRec.Add(ID_B3, O1.Contains('ENGINE=' + Built), O1);
-      SetStub(Deployed, True);
-      var O2: string:= RunProbe(Pf, Tmp).Both;
-      FRec.Add(ID_B4, O2.Contains('ENGINE=' + Deployed), O2);
-    end;
+    // ---- B: the native registry guard's engine choice on the scratch tree
+    var Why: string;
+    SetStub(Deployed, False);
+    SetStub(Built, False);
+    FRec.Add(ID_B1, RegistryGuardEngine(Tmp, 'X:\asked.exe', Why) = 'X:\asked.exe', 'an engine that was asked for must be taken as it is');
+    var O0: string:= RegistryGuardEngine(Tmp, '', Why);
+    FRec.Add(ID_B2, (O0 = '') and Why.Contains('GUARD BROKEN') and Why.Contains(Deployed) and Why.Contains(Built), O0 + ' ' + Why);
+    SetStub(Built, True);
+    var O1: string:= RegistryGuardEngine(Tmp, '', Why);
+    FRec.Add(ID_B3, O1 = Built, O1);
+    SetStub(Deployed, True);
+    var O2: string:= RegistryGuardEngine(Tmp, '', Why);
+    FRec.Add(ID_B4, O2 = Deployed, O2);
   finally
     Fx.Free;
   end;

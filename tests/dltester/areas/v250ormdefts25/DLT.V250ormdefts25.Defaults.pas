@@ -47,7 +47,7 @@ type
     [Test] procedure IsoDefaultIsAConstant;
     /// <summary>Control: CURRENT_TIMESTAMP, 'NOW' and no default start as NullSQLTimeStamp / 0, as before.</summary>
     [Test] procedure ServerSideAndMissingDefaultsAreUnchanged;
-    /// <summary>Control: a literal that is not ISO ('01/02/2026') keeps the StrToDateTime line.</summary>
+    /// <summary>Control: a literal with a two-digit year ('01/02/26', its century depends on the server's date) keeps the StrToDateTime line.</summary>
     [Test] procedure NonIsoLiteralIsUnchanged;
     /// <summary>update-orm without an index adds System.SysUtils to a unit that lacks it when the new default of region 3 calls EncodeDate.</summary>
     [Test] procedure UpdateWithoutIndexAddsSysUtils;
@@ -106,7 +106,7 @@ const
     (Table: 'NOTS'; Column: 'TIMESTAMP'; Expression: 'NullSQLTimeStamp'),
     (Table: 'NODATE'; Column: 'DATE'; Expression: '0'),
     (Table: 'NOTIME'; Column: 'TIME'; Expression: '0'),
-    (Table: 'USDATE'; Column: 'DATE DEFAULT ''01/02/2026'''; Expression: 'StrToDateTime(''01/02/2026'', FormatSettings)'));
+    (Table: 'USDATE'; Column: 'DATE DEFAULT ''01/02/26'''; Expression: 'StrToDateTime(''01/02/26'', FormatSettings)'));
   SAVE_TABLES: array [0 .. 3] of string = ('DOMTS', 'COLTS', 'REALTS', 'REALMS');
   PROBE_HEAD = 'program P25;' + #13#10 + '{$APPTYPE CONSOLE}' + #13#10 + 'uses' + #13#10 + '  System.SysUtils, Data.SqlTimSt, IuMicObject, uOrmTestDb%s;' + #13#10 +
     'function S(const V: TSQLTimeStamp): string; overload;' + #13#10 +
@@ -171,7 +171,7 @@ end;
 
 function TDLV250OrmDefTs25.DefaultOf(const pTable: string): string;
 begin
-  var M: TMatch:= TRegEx.Match(RegionThree(FGen.Text('orm\u' + pTable + '.PAS')), 'fC\s*:=\s*([^\r\n]*);');
+  var M: TMatch:= TRegEx.Match(RegionThree(FGen.Text('orm\u' + pTable + '.PAS')), '(?:fC\s*:=\s*(?!C_DEFAULT)|const C_DEFAULT: \w+ = )([^\r\n]*);');
   Result:= if M.Success then M.Groups[1].Value else '(no line)';
 end;
 

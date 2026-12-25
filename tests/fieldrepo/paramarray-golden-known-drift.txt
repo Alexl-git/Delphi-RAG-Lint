@@ -1,6 +1,6 @@
 # gen-param-array golden (tests\autotest\run_fieldrepo_paramarray_golden.ps1): Loader2019 units whose live loop differs from the generated block.
 # Key = <unit>:<class> (hand-edited = same parameters, a triple differs; diverged = a parameter is assigned on one side only). Format shared with
-# ormgen-golden-known-drift.txt (tests\autotest\lib\GoldenDrift.ps1). A unit not listed that is not "same" fails; a listed line that no longer happens fails (STALE).
+# ormgen-golden-known-drift.txt (DLT.T4e3.GoldenDrift). A unit not listed that is not "same" fails; a listed line that no longer happens fails (STALE).
 uCOMPFTR:diverged  no existing loop in the unit
 uCOMPHIST:diverged  DFM or loop edited after generation
 uCUSTOMER:diverged  DFM or loop edited after generation

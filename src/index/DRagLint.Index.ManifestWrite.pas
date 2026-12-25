@@ -456,7 +456,7 @@ begin
   end;
 end;
 
-function MigrateExeManifest(const AEngineDir: string; AApply: Boolean;  // dl:ok too-many-exit-points@e030 -- REVIEWED 2026-11-08 (X5P): each exit is a DISTINCT TMigrateOutcome (explicit, no APPDATA, nothing, target exists, unparsable, dry run, layout off, write failed, rename failed); the guard asserts them apart, one exit would thread a state flag through I/O steps whose order is the contract
+function MigrateExeManifest(const AEngineDir: string; AApply: Boolean;  // dl:ok too-many-exit-points@f05d -- REVIEWED 2026-12-23 SELFLZ25: each exit is a DISTINCT TMigrateOutcome (explicit, no APPDATA, nothing, target exists, unparsable, dry run, layout off, write failed, rename failed); the guard asserts them apart, one exit would thread a state flag through I/O steps whose order is the contract
   ADate: TDateTime): TMigrateResult;
 begin
   Result:= Default(TMigrateResult);

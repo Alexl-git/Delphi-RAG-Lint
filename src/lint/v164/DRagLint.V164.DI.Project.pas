@@ -900,7 +900,7 @@ var
 begin
   if FIdsNamed.TryGetValue(ANorm + #1 + AKindsSql, Result) then Exit;  { the index is read-only for the run }
   Result := nil;
-  Q := Query('SELECT id FROM symbols WHERE lower(name) = ' + QuotedStr(ANorm) + ' AND kind IN ' + AKindsSql);
+  Q := Query('SELECT id FROM symbols WHERE lower(name) = ' + QuotedStr(ANorm) + ' AND kind IN ' + AKindsSql);  // dl:ok sql-injection-concat@1ced -- REVIEWED 2026-12-24 SQLINJNEG25: AKindsSql is a literal kind list of this unit at all six callers, never user text; an IN-list cannot be a parameter
   try
     while not Q.Eof do
     begin

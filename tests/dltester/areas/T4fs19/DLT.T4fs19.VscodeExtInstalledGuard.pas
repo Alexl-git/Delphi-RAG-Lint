@@ -1,7 +1,7 @@
 unit DLT.T4fs19.VscodeExtInstalledGuard;
 
 /// <summary>Twin of run_vscode_extension_installed_guard.ps1: the drag-lint VS Code extension must actually be INSTALLED, at the current version, in every VS Code profile, and every private engine copy of the extension must run the deployed engine's version.</summary>
-/// <remarks>Twin of run_vscode_extension_installed_guard.ps1. Same 10 self-test checks on a fake VS Code tree (RED entry at a deleted 1.6.0 folder, GREEN, old-version folder, missing vsix, no-vsix SKIP, skip-not-vacuous, O15 engine copies with fake .cmd engines run through cmd.exe), then the same "Real machine" arm against the real VS Code user dir (read only, never edited) with the same SKIP conditions (no user dir; no built vsix in dist). The runner's -EngineExe is DLTESTER_ENGINE_EXE (the private engine); -UserDir / -ExtRoot / -DistDir keep the runner's defaults. The vsix / extensions.json / storage.json / package.json logic is ported natively (System.JSON, System.IOUtils); node is never run. Category T4fs19.</remarks>
+/// <remarks>Twin of run_vscode_extension_installed_guard.ps1. Same 10 self-test checks on a fake VS Code tree (RED entry at a deleted 1.6.0 folder, GREEN, old-version folder, missing vsix, no-vsix SKIP, skip-not-vacuous, O15 engine copies with fake .cmd engines run through cmd.exe), then the same "Real machine" arm against the real VS Code user dir (read only, never edited) with the same SKIP conditions (no user dir; no built vsix in dist). The runner's -EngineExe is DLTESTER_ENGINE_EXE (the private engine); -UserDir / -ExtRoot / -DistDir are the optional env vars DLTESTER_VSCODE_USERDIR / DLTESTER_VSCODE_EXTROOT / DLTESTER_VSCODE_DISTDIR (same defaults as the runner), so a planted tree can be judged by runner and twin alike. The vsix / extensions.json / storage.json / package.json logic is ported natively (System.JSON, System.IOUtils); node is never run. Category T4fs19.</remarks>
 
 interface
 
@@ -337,9 +337,16 @@ begin
   end;
 
   // Real machine (read only)
-  var RealUser: string:= TPath.Combine(GetEnvironmentVariable('APPDATA'), 'Code\User');
-  var RealExt: string:= TPath.Combine(GetEnvironmentVariable('USERPROFILE'), '.vscode\extensions');
-  var RealDist: string:= TDLPaths.Repo('dist');
+  // The runner's -UserDir / -ExtRoot / -DistDir: DLTESTER_VSCODE_USERDIR / _EXTROOT / _DISTDIR, so the arm can be driven over a planted scratch tree.
+  var RealUser: string:= GetEnvironmentVariable('DLTESTER_VSCODE_USERDIR');
+  if RealUser = '' then
+    RealUser:= TPath.Combine(GetEnvironmentVariable('APPDATA'), 'Code\User');
+  var RealExt: string:= GetEnvironmentVariable('DLTESTER_VSCODE_EXTROOT');
+  if RealExt = '' then
+    RealExt:= TPath.Combine(GetEnvironmentVariable('USERPROFILE'), '.vscode\extensions');
+  var RealDist: string:= GetEnvironmentVariable('DLTESTER_VSCODE_DISTDIR');
+  if RealDist = '' then
+    RealDist:= TDLPaths.Repo('dist');
   if not TDirectory.Exists(RealUser) then  // dl:ok negated-condition-with-else@6f88 -- REVIEWED 2026-12-09 DTEST4F: the no-user-dir SKIP arm first mirrors the runner's if (-not (Test-Path)) order
   begin
     FRec.Add(IdRealNoUser, True, 'SKIP: ' + RealUser);

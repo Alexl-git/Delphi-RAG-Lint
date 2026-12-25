@@ -3,7 +3,7 @@ unit DRagLint.Analysis.SurfaceFingerprint;
 { The canonical form of a unit's INTERFACE, and a hash of it.
 
   WHY THIS LIVES IN src\analysis AND NOT src\index. It is about symbols, so the
-  obvious home looks like the indexer. It is not. `run_extractor_version_guard`
+  obvious home looks like the indexer. It is not. `DLT.T4fs1.ExtractorVersionGuard`
   hashes `src\parser`, `src\preprocess`, `src\index` and `Core.Indexer.pas`, and
   a change under any of those demands a DRAGLINT_EXTRACTOR_VERSION bump, which
   re-parses EVERY database -- measured at ~5 h. This unit only READS symbols that

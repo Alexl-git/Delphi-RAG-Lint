@@ -297,6 +297,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function EnclosingRoutine(const N: TTSNode): TTSNode; static;
+    /// <summary>Whether the unqualified call N means a routine this file declares and N can see: a nested routine of an
+    /// enclosing routine, a routine of the unit, or a method of the calling class.</summary>
+    /// <param name="N">The call.</param>
+    /// <param name="ALowerName">The called name, lower-cased.</param>
+    /// <returns>True when such a routine hides the RTL / Win32 one of the same name.</returns>
+    /// <remarks>A method inherited from a class of another file is not seen (2.6 FPFIX26-2).</remarks>
+    function CallsOwnRoutine(const N: TTSNode; const ALowerName: string): Boolean;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="ALowerName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
@@ -1013,6 +1020,44 @@ begin
     Result:= Result.Parent;
 end;
 
+function TMemRun.CallsOwnRoutine(const N: TTSNode; const ALowerName: string): Boolean;
+
+  { a routine among the direct children of AScope whose header name, lower-cased, is AName }
+  function Declares(const AScope: TTSNode; const AName: string): Boolean;
+  var
+    I: Integer;
+    K: TTSNode;
+  begin
+    Result:= False;
+    for I:= 0 to AScope.NamedChildCount - 1 do
+    begin
+      K:= AScope.NamedChild(I);
+      if K.NodeType = 'defProc' then K:= K.ChildByField('header');
+      if (K.NodeType = 'declProc') and (LowerText(K.ChildByField('name')) = AName) then Exit(True);
+      if (K.NodeType = 'interface') and Declares(K, AName) then Exit(True);
+    end;
+  end;
+
+var
+  Scope : TTSNode;
+  Header: string;
+  Method: string;
+begin
+  Result:= False;
+  Method:= '';
+  Scope:= N.Parent;
+  while not Scope.IsNull do
+  begin
+    if Scope.NodeType = 'defProc' then
+    begin
+      Header:= LowerText(Scope.ChildByField('header').ChildByField('name'));
+      if LastDelimiter('.', Header) > 0 then Method:= Copy(Header, 1, LastDelimiter('.', Header)) + ALowerName;
+    end;
+    if Declares(Scope, ALowerName) or ((Method <> '') and Declares(Scope, Method)) then Exit(True);
+    Scope:= Scope.Parent;
+  end;
+end;
+
 function TMemRun.ContainsIdent(const N: TTSNode; const ALowerName: string): Boolean;
 var
   I: Integer;
@@ -1299,6 +1344,7 @@ begin
   else Exit;
   { TFile.Move, Stream.FillChar ...: a method of the same name is not the RTL routine }
   if N.ChildByField('entity').NodeType <> 'identifier' then Exit;
+  if CallsOwnRoutine(N, AName) then Exit;
   Args:= CallArgs(N);
   R:= EnclosingRoutine(N);
   for I in Targets do
@@ -1380,6 +1426,7 @@ begin
   else Exit;
   Args:= CallArgs(N);
   if Length(Args) <= CountIdx then Exit;
+  if (not IsMethod) and CallsOwnRoutine(N, AName) then Exit;
   C:= Args[CountIdx];
   Inner:= C;
   Exact:= True;

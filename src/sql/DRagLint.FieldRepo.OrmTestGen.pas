@@ -19,6 +19,7 @@ interface
 uses
   System.Classes,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.DomainBind,
   DRagLint.FieldRepo.OrmGen;  // dl:ok uses-global-census@d22d -- REVIEWED 2026-12-04 INT-166: ORMT2-C -- the test generator names the same u<T> units, so it reads OrmGen's own file-prefix constant instead of a copy
 
 /// <summary>Plans repo gen-orm-tests: per table, one DUnitX unit Test.BinRoundTrip.&lt;T&gt;.pas and, for a table
@@ -65,7 +66,7 @@ uses
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings): TArray<TOrmFileChange>;
+  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@b07e -- REVIEWED 2026-12-24 SELFLZ26: trailing default keeps the callers without domain bindings unchanged
 
 implementation
 
@@ -167,6 +168,23 @@ begin
     Result:= '-' + Result;
 end;
 
+{ 2.6 ORMBIND26: True when the column's domain gives the property a type of its own (StoredName holds the stored value) }
+function IsConverted(const pField: TOrmBinField): Boolean;
+begin
+  Result:= pField.StoredName <> pField.Name;
+end;
+
+{ 2.6 ORMBIND26: the comparison of a column: by its kind; a converted column by its stored value AND the compare routine of its
+  domain, a plain one with a routine by that routine alone }
+function SameExpr(const pField: TOrmBinField): string;
+begin
+  Result:= Format(SAME_EXPR[pField.Kind], [pField.StoredName]);
+  if pField.SameRef = '' then
+    Exit;
+  var Bound: string:= Format('%s(pA.%s, pB.%1:s)', [BindRefName(pField.SameRef), pField.Name]);
+  Result:= if IsConverted(pField) then Result + ' and ' + Bound else Bound;
+end;
+
 { the ISO 8601 text of the value of a date / time column (TDate, TTime, TDateTime, a timestamp) }
 function DateText(const pField: TOrmBinField; pIndex: Integer): string;
 begin
@@ -217,7 +235,7 @@ procedure AddFill(pLines: TStrings; const pField: TOrmBinField);
 var
   P, F: string;
 begin
-  P:= '  pObj.' + pField.Name;
+  P:= '  pObj.' + pField.StoredName;
   F:= 'FIX_' + pField.Name;
   case pField.Kind of
     obkInt32, obkInt64, obkSmallInt, obkByte, obkDouble, obkBytes: pLines.Add(Format('%s:= %s;', [P, F]));
@@ -236,7 +254,7 @@ begin
       'FIX_ZONE_MINUTE);', [P, F]));
     obkBcd: pLines.Add(Format('%s:= StrToBcd(%s, TFormatSettings.Invariant);', [P, F]));
     obkStream: AddLines(pLines, [P + '.Clear;', Format('%s.WriteBuffer(%s, Length(%s));', [P, F, F])]);
-    obkPicture: pLines.Add(Format('  FillPicture(pObj.%s, %s);', [pField.Name, F]));
+    obkPicture: pLines.Add(Format('  FillPicture(pObj.%s, %s);', [pField.StoredName, F]));
     obkEnumByte: pLines.Add(Format('%s:= High(%s);', [P, pField.EnumType]));
   end;
 end;
@@ -261,6 +279,10 @@ begin
     pLines.Add('  ' + TEST_ENUM_UNIT + ',');
   if pFields <> nil then
     AddLines(pLines, ['  ' + TEST_MSTREAMS_UNIT + ',', '  ' + ORM_INTF_PREFIX + pIdent + ',']);
+  { 2.6 ORMBIND26: the units of the compare routines }
+  for var Field: TOrmBinField in pFields do
+    if (Field.SameRef <> '') and (pLines.IndexOf('  ' + BindRefUnit(Field.SameRef) + ',') < 0) then
+      pLines.Add('  ' + BindRefUnit(Field.SameRef) + ',');
   if pExport then
     AddLines(pLines, ['  ' + TEST_BIN_UNIT + ';', ''])
   else
@@ -268,21 +290,26 @@ begin
 end;
 
 { the comparison helpers the kinds of pFields need }
-procedure AddHelpers(pLines: TStrings; const pFields: TArray<TOrmBinField>);
+procedure AddHelpers(pLines: TStrings; const pAllFields: TArray<TOrmBinField>);
 begin
-  if HasKind(pFields, obkDouble) or HasKind(pFields, obkDateTime) then
+  { 2.6 ORMBIND26: a plain column compared by the routine of its domain needs no helper }
+  var Compared: TArray<TOrmBinField>:= nil;
+  for var Field: TOrmBinField in pAllFields do
+    if (Field.SameRef = '') or IsConverted(Field) then
+      Compared:= Compared + [Field];
+  if HasKind(Compared, obkDouble) or HasKind(Compared, obkDateTime) then
     AddLines(pLines, ['{ bit for bit: a round trip gives back the very value }',
       'function SameDouble(const pA, pB: Double): Boolean;', 'begin',
       '  Result:= CompareMem(@pA, @pB, SizeOf(Double));', 'end;', '']);
-  if HasKind(pFields, obkBytes) then
+  if HasKind(Compared, obkBytes) then
     AddLines(pLines, ['function SameBytes(const pA, pB: TBytes): Boolean;', 'begin',
       '  Result:= (Length(pA) = Length(pB)) and ((Length(pA) = 0) or CompareMem(@pA[0], @pB[0], Length(pA)));', 'end;', '']);
-  if HasKind(pFields, obkStream) or HasKind(pFields, obkPicture) then
+  if HasKind(Compared, obkStream) or HasKind(Compared, obkPicture) then
     AddLines(pLines, ['function SameStream(pA, pB: TMemoryStream): Boolean;', 'begin',
       '  Result:= (pA.Size = pB.Size) and CompareMem(pA.Memory, pB.Memory, pA.Size);', 'end;', '']);
   { a picture is compared by the bytes TPicture.SaveToStream gives, the form the binary writer sends; an empty graphic
     gives none, as the writer sends none }
-  if HasKind(pFields, obkPicture) then
+  if HasKind(Compared, obkPicture) then
     AddLines(pLines, ['{ a pWidth x PICTURE_HEIGHT bitmap with one red pixel }',
       'procedure FillPicture(pPicture: TPicture; pWidth: Integer);', 'const', '  PICTURE_HEIGHT = 2;', 'var',
       '  Bmp: TBitmap;', 'begin', '  Bmp:= TBitmap.Create;', '  try', '    Bmp.SetSize(pWidth, PICTURE_HEIGHT);',
@@ -292,19 +319,38 @@ begin
       '    if (pA.Graphic <> nil) and not pA.Graphic.Empty then', '      pA.SaveToStream(BytesA);',
       '    if (pB.Graphic <> nil) and not pB.Graphic.Empty then', '      pB.SaveToStream(BytesB);',
       '    Result:= SameStream(BytesA, BytesB);', '  finally', '    BytesB.Free;', '    BytesA.Free;', '  end;', 'end;', '']);
-  { the two timestamp records have no padding: their bytes are their fields }
-  if HasKind(pFields, obkTimeStamp) then
+  { a timestamp record has no padding: its bytes are its fields }
+  if HasKind(Compared, obkTimeStamp) then
     AddLines(pLines, ['function SameStamp(const pA, pB: TSQLTimeStamp): Boolean;', 'begin',
       '  Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStamp));', 'end;', '']);
-  if HasKind(pFields, obkTimeStampOffset) then
-    AddLines(pLines, ['function SameStampOffset(const pA, pB: TSQLTimeStampOffset): Boolean;', 'begin',
-      '  Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStampOffset));', 'end;', '']);
+  if HasKind(Compared, obkTimeStampOffset) then
+    AddLines(pLines, ['{ the same moment, whatever the offsets; the minutes of an offset carry the sign of its hours }',
+      'function SameStampOffset(const pA, pB: TSQLTimeStampOffset): Boolean;', '',
+      '  function UtcMSecs(const pValue: TSQLTimeStampOffset): Int64;', '  begin', '    if pValue.Year = 0 then', '      Exit(Low(Int64));',
+      '    var Zone: Integer:= Abs(pValue.TimeZoneHour) * MinsPerHour + pValue.TimeZoneMinute;', '    if pValue.TimeZoneHour < 0 then',
+      '      Zone:= -Zone;', '    Result:= Int64(Trunc(EncodeDate(pValue.Year, pValue.Month, pValue.Day))) * MinsPerDay +',
+      '      pValue.Hour * MinsPerHour + pValue.Minute - Zone;',
+      '    Result:= (Result * SecsPerMin + pValue.Second) * MSecsPerSec + pValue.Fractions;', '  end;', '', 'begin',
+      '  Result:= UtcMSecs(pA) = UtcMSecs(pB);', 'end;', '']);
+  if HasKind(pAllFields, obkTimeStampOffset) then
+    AddLines(pLines, ['{ the same offset: a round trip keeps it, and the comparison of moments does not see it }',
+      'function SameZone(const pA, pB: TSQLTimeStampOffset): Boolean;', 'begin',
+      '  Result:= (pA.TimeZoneHour = pB.TimeZoneHour) and (pA.TimeZoneMinute = pB.TimeZoneMinute);', 'end;', '']);
+end;
+
+{ 2.6 ORMINST26: the asserts that A and B hold the same offset, one per TIMESTAMP WITH TIME ZONE column }
+function ZoneChecks(const pFields: TArray<TOrmBinField>): TArray<string>;
+begin
+  Result:= nil;
+  for var Field: TOrmBinField in pFields do
+    if Field.Kind = obkTimeStampOffset then
+      Result:= Result + [Format('    Assert.IsTrue(SameZone(A.%0:s, B.%0:s), ''the offset of %0:s differs'');', [Field.StoredName])];
 end;
 
 { the change statement of column pField on object pObj ('B', 'pObj', ...) }
 function ChangeLine(const pField: TOrmBinField; const pObj: string): string;
 begin
-  Result:= Format(CHANGE_STMT[pField.Kind], [pField.Name, pField.EnumType, pObj]);
+  Result:= Format(CHANGE_STMT[pField.Kind], [pField.StoredName, pField.EnumType, pObj]);
 end;
 
 { marks the routine that starts at line pHeader and ends with the last line but one of pLines (its end; -- a blank line
@@ -398,7 +444,7 @@ begin
   AddLines(pLines, [Format('class function TOrmFixture%s.FirstDiff(pA, pB: %s): string;', [pIdent, pClass]), 'var',
     '  Same: TArray<Boolean>;', '  I: Integer;', 'begin']);
   for I:= 0 to High(pFields) do
-    pLines.Add(Format('%s%s%s', [if I = 0 then '  Same:= [' else '    ', Format(SAME_EXPR[pFields[I].Kind], [pFields[I].Name]),
+    pLines.Add(Format('%s%s%s', [if I = 0 then '  Same:= [' else '    ', SameExpr(pFields[I]),
       if I < High(pFields) then ',' else '];']));
   AddLines(pLines, ['  Result:= '''';', '  I:= 0;', '  while (Result = '''') and (I <= High(Same)) and (I <= High(COLUMN_NAMES)) do', '  begin',
     '    if not Same[I] then', '      Result:= COLUMN_NAMES[I];', '    Inc(I);', '  end;', 'end;', '']);
@@ -453,7 +499,7 @@ var
 begin
   Fix:= 'TOrmFixture' + pIdent;
   CheckEqual:= [Format('    Diff:= %s.FirstDiff(A, B);', [Fix]), CHECK_EQUAL_MSG,
-    '    Assert.AreEqual(S.Size, S.Position, ''BinRead leaves bytes of the stream unread'');'];
+    '    Assert.AreEqual(S.Size, S.Position, ''BinRead leaves bytes of the stream unread'');'] + ZoneChecks(pFields);
   AddTestHead(pLines, pTest, pClass, 'FilledRoundTrip', 'TMemoryStream', True, False);
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    WriteObj(A, S);', '    S.Position:= 0;', '    ReadObj(B, S);']);
   AddLines(pLines, CheckEqual);
@@ -482,7 +528,7 @@ begin
 end;
 
 { 1.67 ORM167: the six object tests of a table with stored columns (fixture TOrmObject<T>Tests) }
-procedure AddObjectTests(pLines: TStrings; const pTest, pClass, pIdent: string);
+procedure AddObjectTests(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pTest, pClass, pIdent: string);
 var
   Diff, Fix: string;
 begin
@@ -493,16 +539,19 @@ begin
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), Format('    Assert.IsTrue(%sAccess(A).Writer(S), ''Writer reported a failure'');',
     [pClass]), '    S.Position:= 0;', Format('    Assert.IsTrue(%sAccess(B).Reader(S), ''Reader reported a failure'');', [pClass]),
     Diff, CHECK_EQUAL_MSG, '    Assert.AreEqual(S.Size, S.Position, ''Reader leaves bytes of the stream unread'');']);
+  AddLines(pLines, ZoneChecks(pFields));
   AddTestTail(pLines, True, False);
   { the TComponent stream: the published properties and DefineProperties (regions 2, 16 / 17) }
   AddTestHead(pLines, pTest, pClass, 'ComponentRoundTrip', 'TMemoryStream', True, False);
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    S.WriteComponent(A);', '    S.Position:= 0;',
     '    S.ReadComponent(B);', Diff, CHECK_EQUAL_MSG]);
+  AddLines(pLines, ZoneChecks(pFields));
   AddTestTail(pLines, True, False);
   { Assign (region 4) }
   AddTestHead(pLines, pTest, pClass, 'AssignCopiesEveryColumn', '', True, False);
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    B.Assign(TPersistent(A));', Diff,
     '    Assert.AreEqual('''', Diff, ''first column Assign did not copy: '' + Diff);']);
+  AddLines(pLines, ZoneChecks(pFields));
   AddTestTail(pLines, False, False);
   AddTestHead(pLines, pTest, pClass, 'AssignSharesNoObject', '', True, True);
   AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), Format('    %s.Fill(C);', [Fix]), '    B.Assign(TPersistent(A));',
@@ -650,7 +699,7 @@ begin
   else
   begin
     AddColumnTests(pLines, pFields, TestClass, ClassName0, Ident);
-    AddObjectTests(pLines, 'TOrmObject' + Ident + 'Tests', ClassName0, Ident);
+    AddObjectTests(pLines, pFields, 'TOrmObject' + Ident + 'Tests', ClassName0, Ident);
   end;
   pLines.Add('initialization');
   pLines.Add(Format('  TDUnitX.RegisterTestFixture(%s);', [TestClass]));
@@ -804,7 +853,7 @@ begin
 end;
 
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings): TArray<TOrmFileChange>;
+  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   Lines: TStringList;
@@ -816,6 +865,7 @@ begin
   Gen:= TOrmGenerator.Create(pRepo);
   Lines:= TStringList.Create;
   try
+    Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     for T in CheckedTables(Gen, pTables) do
     begin
       FileName:= TPath.Combine(pTestsDir, TEST_UNIT_PREFIX + T.Replace('$', '_') + TEST_FILE_EXT);

@@ -627,7 +627,7 @@ begin
   finally
     Info.Free;
   end;
-  if not MatchStr(Verdict, ['current', 'files-changed', 'resolve-owed', 'library-resolve-owed']) then
+  if not MatchStr(Verdict, ['current', 'files-changed', 'resolve-owed', 'library-resolve-owed', 'incomplete']) then
     raise ECliToolError.CreateFmt(REBUILD, ['the index needs more than an incremental run (' + Verdict + ')', pProject, pDb]);
   var Store: ISymbolStore:= TSQLiteSymbolStore.Create(pDb, {AReadOnly=}True);
   if not SameText(Store.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_PROJECT) then

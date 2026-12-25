@@ -40,6 +40,7 @@ uses
   System.RegularExpressions,
   System.Win.Registry,
   Winapi.Windows,
+  DLT.Temp,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.Ps2512.UriHandler;
@@ -237,7 +238,7 @@ begin
   FTestRoot:= SCRATCH_PARENT + '\protocol-' + Stamp;
   FTestKey:= FTestRoot + '\Classes\draglint';
   FCmdKey:= FTestKey + '\shell\open\command';
-  FWork:= TPath.Combine(TPath.GetTempPath, 'drag-lint-protocol-guard-' + Stamp);
+  FWork:= TDLTemp.NewTestDir('ps2512', 'protocol');
   if FWork.Contains('-wt\') then
   begin
     raise EInvalidOpException.Create('SETUP: temp path ' + FWork + ' contains -wt\');

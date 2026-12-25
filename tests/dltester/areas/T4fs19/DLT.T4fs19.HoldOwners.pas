@@ -45,6 +45,10 @@ uses
   DLT.T3s1.Common,
   DLT.T4f.Common;
 
+const
+  /// <summary>RunWhileReaderHolds: the reader lets go only after the engine has ended (a fixed time ran out before a slow start).</summary>
+  UNTIL_ENDED = 0;
+
 type
   /// <summary>The parts of `ide-release --status --json` the runner reads.</summary>
   THoldState = record
@@ -103,7 +107,7 @@ type
     function NowEpoch: Int64;
     /// <summary>Runs the engine on a thread while this thread holds the bare file open (read, deny write) for a time.</summary>
     /// <param name="pArgs">The engine arguments.</param>
-    /// <param name="pHoldMs">How long the reader holds the file.</param>
+    /// <param name="pHoldMs">How long the reader holds the file; UNTIL_ENDED = until the engine has ended.</param>
     /// <returns>The run's result.</returns>
     function RunWhileReaderHolds(const pArgs: array of string; pHoldMs: Integer): TDLProcResult;
     /// <summary>The runner's New-EngineDir: the four DLLs (and the exe) of the engine under test as hard links.</summary>
@@ -208,7 +212,7 @@ begin
       Res:= Run(Args);
     end);
   try
-    Sleep(pHoldMs);
+    if pHoldMs = UNTIL_ENDED then T.Wait else Sleep(pHoldMs);
   finally
     Stream.Free;
   end;
@@ -338,7 +342,7 @@ begin
     FRec.Add('A7 a resume while a reader holds the bare file briefly retries and lands', (R.ExitCode = 0) and S.Ok and not S.Held and (Length(S.Owners) = 0), 'rc=' + IntToStr(R.ExitCode) + ' ' + S.Det);
     Env.ClearHolds;
     Env.Run(['ide-release', '--seconds', '300', '--owner', 'hold-7']);
-    R:= Env.RunWhileReaderHolds(['ide-release', '--resume', '--owner', 'hold-7'], 4000);  // dl:ok large-magic-number@97d0, magic-literal@97d0 -- REVIEWED 2026-12-09 DTEST4F: expected value or timeout copied from the runner check
+    R:= Env.RunWhileReaderHolds(['ide-release', '--resume', '--owner', 'hold-7'], UNTIL_ENDED);
     FRec.Add('A7 a resume blocked past its retries reports failure', R.ExitCode <> 0, 'rc=' + IntToStr(R.ExitCode));
     S:= Env.Status;
     FRec.Add('A7 after the failed resume the owner still holds (nothing half-applied)', S.Ok and S.Has('hold-7') and not S.Has('unowned'), string.Join(',', S.Owners));
@@ -349,7 +353,7 @@ begin
     // A8 an owner SHORTENING its own longest hold while a reader blocks the bare file past the retries
     Env.ClearHolds;
     Env.Run(['ide-release', '--seconds', '300', '--owner', 'hold-8']);
-    R:= Env.RunWhileReaderHolds(['ide-release', '--seconds', '60', '--owner', 'hold-8'], 4000);  // dl:ok large-magic-number@62c6, magic-literal@62c6 -- REVIEWED 2026-12-09 DTEST4F: expected value or timeout copied from the runner check
+    R:= Env.RunWhileReaderHolds(['ide-release', '--seconds', '60', '--owner', 'hold-8'], UNTIL_ENDED);
     FRec.Add('A8 a shortening hold blocked past its retries reports failure', R.ExitCode <> 0, 'rc=' + IntToStr(R.ExitCode));
     S:= Env.Status;
     FRec.Add('A8 after the failed shortening the owner holds its OLD deadline, nothing unowned', S.Ok and S.Has('hold-8') and not S.Has('unowned') and (S.Left >= 250), S.Det);  // dl:ok large-magic-number@38bc, magic-literal@38bc -- REVIEWED 2026-12-09 DTEST4F: expected value or timeout copied from the runner check
@@ -359,7 +363,7 @@ begin
     // A8b a LENGTHENING hold blocked the same way also fails, and leaves no unowned hold either
     Env.Run(['ide-release', '--resume', '--all']);
     Env.Run(['ide-release', '--seconds', '60', '--owner', 'hold-8']);
-    R:= Env.RunWhileReaderHolds(['ide-release', '--seconds', '300', '--owner', 'hold-8'], 4000);  // dl:ok large-magic-number@03dc, magic-literal@03dc -- REVIEWED 2026-12-09 DTEST4F: expected value or timeout copied from the runner check
+    R:= Env.RunWhileReaderHolds(['ide-release', '--seconds', '300', '--owner', 'hold-8'], UNTIL_ENDED);
     S:= Env.Status;
     FRec.Add('A8b a blocked lengthening fails and adopts nothing', (R.ExitCode <> 0) and S.Ok and S.Has('hold-8') and not S.Has('unowned'), 'rc=' + IntToStr(R.ExitCode) + ' ' + S.Det);
 

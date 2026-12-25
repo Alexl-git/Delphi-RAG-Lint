@@ -55,6 +55,7 @@ function DoSql(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
   System.NetEncoding, System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Stan.Option, FireDAC.DApt, TreeSitter,
@@ -347,7 +348,7 @@ begin
             replace it with its empty value) and `:name` as a parameter; a LIKE '%a&b%' came back as '%ab%'. }
           Q.ResourceOptions.MacroCreate:= False;
           Q.ResourceOptions.MacroExpand:= False;
-          Q.SQL.Text:= SqlText;  // dl:ok taint-sql-injection@a6d0 -- REVIEWED 2026-12-23 FPFIX25-5B: genuine by design -- the sql verb runs the operator's own SQL on a read-only index copy behind TSqlGuard (authorizer blocks ATTACH/writes, timeout, row cap); the rule's sink is the verb itself, so no rule exemption
+          Q.SQL.Text:= SqlText;
           try
             Q.Open;
 
@@ -368,7 +369,7 @@ begin
                 try
                   for c:= 0 to Q.FieldCount - 1 do JRow.AddElement(CellJson(Q.Fields[c]));
                   { a line break INSIDE a value is escaped, so every sLineBreak here is the formatter's own }
-                  RowTexts.Add(JRow.Format(JSON_INDENT).Replace(sLineBreak, sLineBreak + JSON_ROW_INDENT));
+                  RowTexts.Add(JsonDocText(JRow, JSON_INDENT).Replace(sLineBreak, sLineBreak + JSON_ROW_INDENT));
                 finally
                   JRow.Free;
                 end; // try
@@ -489,7 +490,7 @@ begin
         JRoot.AddPair('row_cap'   , TJSONNumber.Create(RowCap)       );
         JRoot.AddPair('timeout_ms', TJSONNumber.Create(TimeoutMs)    );
         JRoot.AddPair('elapsed_ms', TJSONNumber.Create(ElapsedMs)    );
-        Source:= JsonSource(JRoot.Format(JSON_INDENT), RowsMark, RowTexts);
+        Source:= JsonSource(JsonDocText(JRoot, JSON_INDENT), RowsMark, RowTexts);
       finally
         JRoot.Free;
       end; // try

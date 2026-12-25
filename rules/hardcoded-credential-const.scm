@@ -19,7 +19,7 @@
 ;
 ; 2.5 FPFIX25-5 -- A CONST THAT NAMES A KEY IS NOT A SECRET. KEY_SECRET = 'password' (a JSON key NAME), FIELD_PASSWORD,
 ; COL_PWD, HEADER_AUTH_TOKEN hold the NAME of a field, column or header, never its value. Names that start with KEY_ / FIELD_ /
-; JSON_ / PROP_ / COL_ / ATTR_ / PARAM_ / HEADER_ are skipped; ROLE_SYNC_ADMIN_PASSWORD = 'masterkey' still fires.
+; JSON_ / PROP_ / COL_ / ATTR_ / PARAM_ / HEADER_ are skipped; a const named APP_ADMIN_PASSWORD still fires.
 ;
 ; What still fires is unchanged in spirit: a real secret-named const holding a
 ; real literal -- pinned by tests\lint\hardcoded-credential-const.pas.

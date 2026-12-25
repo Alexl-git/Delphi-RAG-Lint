@@ -1,0 +1,6 @@
+# pipemod__firebird__run_fb_regen_profile	labels written by hand from the runner's exit conditions (it prints no per-check lines); the twin's case ids are the labels
+dl-data-firebird.exe builds	static+runtime	1	
+PipeModFirebirdTests.exe builds	static+runtime	1	
+both exes exist	static+runtime	1	
+at least 8 PROFILE lines	static+runtime	1	
+no PROFILE line says FAILED	static+runtime	1	

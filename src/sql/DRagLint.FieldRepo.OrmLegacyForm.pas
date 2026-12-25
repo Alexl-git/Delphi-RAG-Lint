@@ -72,7 +72,7 @@ const
   /// <summary>The TableTools line forms update-orm accepts as generator output in a region without a hash.</summary>
   /// <remarks>Measured on a copy of the ORM3 units, 2026-12-03 (ORMT2-E): each is a line every old unit of its kind
   /// carries. Never a similarity score: a line matches one of these exactly or it is not covered.</remarks>
-  ORM_LEGACY_LINE_FORMS: array [0 .. 25] of TOrmLegacyLineForm = (
+  ORM_LEGACY_LINE_FORMS: array [0 .. 27] of TOrmLegacyLineForm = (
     (Name: 'property-not-stored'; Ids: '2'; Pattern: '^PROPERTY(?<c>{C}):[A-Z0-9_.]+READGET\k<c>WRITESET\k<c>;$'),
     (Name: 'getter-z'; Ids: '1A,2'; Pattern: '^FUNCTIONGETZ{C}:[A-Z0-9_.]+;$'),
     (Name: 'getter-z'; Ids: '2'; Pattern: '^PROPERTY(?<c>{C}):[A-Z0-9_.]+READGETZ\k<c>WRITESETZ?\k<c>;$'),
@@ -99,7 +99,10 @@ const
     (Name: 'client-nextid'; Ids: 'CL-NEXTID'; Pattern: '^IF\(TCOMMANDID\(RSPHDR\.COMMANDID\)=RSPDATA\)AND\(LENGTH\(RSPPAYLOAD\)=8\)THENMOVE\(RSPPAYLOAD\[0\],RESULT,SIZEOF\(RESULT\)\)$'),
     { 2.5 ORMBINDTS25: the pre-2.5 save of a one-byte enumeration (it raises FireDAC [Stan]-19 on BINARY(1)); Set1Byte now }
     (Name: 'enum-asbyte'; Ids: '9'; Pattern: '^F?QRYSAVE\.PARAMS\[\d+\]\.ASBYTE:=P?OBJ\.{C}\.TOBYTE;$'),
-    (Name: 'enum-asbyte'; Ids: '8,8K'; Pattern: '^F?QRYLOAD\.PARAMBYNAME\(''(?<c>{C})''\)\.ASBYTE:=P?OBJ\.\k<c>\.TOBYTE;$'));
+    (Name: 'enum-asbyte'; Ids: '8,8K'; Pattern: '^F?QRYLOAD\.PARAMBYNAME\(''(?<c>{C})''\)\.ASBYTE:=P?OBJ\.\k<c>\.TOBYTE;$'),
+    { 2.5 ORMDATESAVE25: the pre-2.5 binding of a DATE / TIME column (FireDAC -338 on the prepared parameter); .Value now }
+    (Name: 'date-asdatetime'; Ids: '9'; Pattern: '^F?QRYSAVE\.PARAMS\[\d+\]\.ASDATETIME:=P?OBJ\.{C};$'),
+    (Name: 'date-asdatetime'; Ids: '8,8K'; Pattern: '^F?QRYLOAD\.PARAMBYNAME\(''(?<c>{C})''\)\.ASDATETIME:=P?OBJ\.\k<c>;$'));
 
 /// <summary>True when an existing member equals a generated one under the legacy forms.</summary>
 /// <param name="pExisting">The member in the unit (same preparation as for OrmLegacyCompareForm).</param>
@@ -124,6 +127,8 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// <param name="pGenerated">The body (or bodies) the generator writes for that region.</param>
 /// <param name="pTable">The table id (the table name with '$' as '_') the unit belongs to.</param>
 /// <param name="pColumns">The column names of the table.</param>
+/// <param name="pValueRetyped">True when a .Value line of pGenerated stands for a setter 2.5 replaced because it retyped the parameter;
+/// False when the region writes .Value for every column (save form current).</param>
 /// <returns>Each such line of pOld, trimmed, in order; empty when every line is generator output.</returns>
 /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
 /// <remarks>
@@ -133,7 +138,12 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// autodoc doc lines, the legacy data-service field names and the Inject spellings are no difference; or
 /// (2) it is one of the TableTools line forms of region pId (ORM_LEGACY_LINE_FORMS: a fixed line pattern over the
 /// columns and the table, compared without whitespace and case), e.g. 'fX:= X;' in region 4.
-/// A hand statement, argument, string or comment line is neither. Blank lines and lines that hold only dropped tokens
+/// (3) 2.5, with pValueRetyped: it sets a query parameter with .AsInteger, .AsString or .AsFMTBCD and the generated line sets the
+/// same parameter to the same value with .Value (ORM_RETYPED_LINE): the older binding of a SMALLINT / BLOB / NUMERIC / OCTETS column.
+/// (4) 2.6, with or without pValueRetyped: SetBytes(parameter, column) where the generated line sets the same parameter to the
+/// same column with .Value (a VARBINARY column), or .AsString of the field that the generated line reads with .AsAnsiString
+/// into the same column (text in OCTETS).
+/// A hand statement, argument, string or comment line is none of these. Blank lines and lines that hold only dropped tokens
 /// are never returned. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions.KeepsForeign (DRagLint.FieldRepo.OrmGen.pas)</para>
@@ -146,7 +156,7 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;
-  const pColumns: TArray<string>): TArray<string>;
+  const pColumns: TArray<string>; pValueRetyped: Boolean): TArray<string>;
 
 /// <summary>The report names of a set of legacy forms.</summary>
 /// <param name="pForms">The forms.</param>
@@ -669,8 +679,40 @@ begin
   end;
 end;
 
+{ The LineKey of a row read of text in OCTETS and of the .AsString line it had before 2.6, one text for both; '' for any other line. }
+function OctetsReadKey(const pLine: string): string;
+const
+  PAT_READ = '^P?(OBJ\.\w+):=F?(QRYLOAD\.FIELDS\[\d+\])\.ASSTRING;$';
+  PAT_READ_OCTETS = '^P?(OBJ\.\w+):=STRING\(F?(QRYLOAD\.FIELDS\[\d+\])\.ASANSISTRING\)(?:\.TRIMRIGHT\(\[#0\]\))?;$';
+begin
+  Result := '';
+  for var VPattern: string in [PAT_READ, PAT_READ_OCTETS] do
+  begin
+    var VMatch: TMatch := TRegEx.Match(LineKey(pLine), VPattern);
+    if VMatch.Success then
+      Result := VMatch.Groups[1].Value + ':=' + VMatch.Groups[2].Value;
+  end;
+end;
+
+{ SetBytes(parameter, value); as the .Value line of the same parameter and value; any other line as it is. }
+function SetBytesAsValue(const pLine: string): string;
+begin
+  Result := TRegEx.Replace(LineKey(pLine), '^SETBYTES\((F?QRY(?:SAVE|LOAD)\.PARAM(?:S\[\d+\]|BYNAME\(''\w+''\))),(P?OBJ\.\w+)\);$', '$1.VALUE:=$2;');
+end;
+
+{ The LineKey of a parameter setter without its accessor, the F of the query field and the p of the parameter Obj. }
+function ParamLineKey(const pLine: string): string;
+begin
+  Result := TRegEx.Replace(TRegEx.Replace(LineKey(pLine), 'VARFMTBCDCREATE\((P?OBJ\.\w+)\)', '$1'), '^F?(QRY(?:SAVE|LOAD)\.PARAM(?:S\[\d+\]|BYNAME\(''\w+''\)))\.\w+:=P?(OBJ\.)', '$1:=$2');
+end;
+
 function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;
-  const pColumns: TArray<string>): TArray<string>;
+  const pColumns: TArray<string>; pValueRetyped: Boolean): TArray<string>;
+const
+  { LineKey patterns: a parameter set with .Value, and one set with an accessor .Value replaced in 2.5 }
+  ORM_VALUE_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.VALUE:=';
+  ORM_RETYPED_LINE = '^F?QRY(SAVE|LOAD)\.PARAM[^:]*\.AS(INTEGER|STRING|FMTBCD):=';
+  READ_OCTETS = '.AsAnsiString)';
 var
   VForms: TArray<TRegEx>;
   VLineText: string;
@@ -679,12 +721,26 @@ var
   VWritten: TArray<string>;
   VLines: TDictionary<Integer, string>;
   VOrder: TList<Integer>;
+  VValueLines: TArray<string>;
+  VOctetsReads: TArray<string>;
+  VValueForm, VRetypedForm: TRegEx;
 begin
   Result := nil;
   VWritten := nil;
+  VValueLines := nil;
+  VOctetsReads := nil;
+  VValueForm := TRegEx.Create(ORM_VALUE_LINE);
+  VRetypedForm := TRegEx.Create(ORM_RETYPED_LINE);
   VForms := LineFormsOf(pId, pTable, pColumns);
   for VText in pGenerated do
+  begin
     VWritten := VWritten + [' ' + OrmLegacyCompareForm(VText, ORM_LEGACY_ALL)];
+    for var VGenLine in VText.Split([#10]) do
+      if VValueForm.IsMatch(LineKey(VGenLine)) then
+        VValueLines := VValueLines + [ParamLineKey(VGenLine)]
+      else if ContainsText(VGenLine, READ_OCTETS) then
+        VOctetsReads := VOctetsReads + [OctetsReadKey(VGenLine)];
+  end;
   VText := WithoutAutoDoc(pOld);
   VSource := VText.Split([#10]);
   VLines := TDictionary<Integer, string>.Create;
@@ -711,6 +767,9 @@ begin
         VFound := VFound or VGen.Contains(VPiece);
       for var VForm in VForms do
         VFound := VFound or VForm.IsMatch(LineKey(VLineText));
+      VFound := VFound or (pValueRetyped and VRetypedForm.IsMatch(LineKey(VLineText)) and MatchStr(ParamLineKey(VLineText), VValueLines));
+      VFound := VFound or ((SetBytesAsValue(VLineText) <> LineKey(VLineText)) and MatchStr(ParamLineKey(SetBytesAsValue(VLineText)), VValueLines));
+      VFound := VFound or ((OctetsReadKey(VLineText) <> '') and MatchStr(OctetsReadKey(VLineText), VOctetsReads));
       if not VFound then
         Result := Result + [VLineText];
     end;

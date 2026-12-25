@@ -62,7 +62,7 @@ That writes `dist\drag-lint-<version>.vsix`. Install it with
 code --install-extension dist\drag-lint-1.5.0.vsix
 ```
 
-VS Code keeps one extension set per profile. The release script `build\pack-lint-release.ps1` installs the new vsix into EVERY profile (default + each `userDataProfiles` entry of `%APPDATA%\Code\User\globalStorage\storage.json`) through `build\install-vsix-all-profiles.ps1` (`-WhatIf` prints the plan; `-NoProfileInstall` on the release script skips the step). `tests\autotest\run_vscode_extension_installed_guard.ps1` fails when a profile still points at an older or deleted drag-lint folder.
+VS Code keeps one extension set per profile. The release script `build\pack-lint-release.ps1` installs the new vsix into EVERY profile (default + each `userDataProfiles` entry of `%APPDATA%\Code\User\globalStorage\storage.json`) through `build\install-vsix-all-profiles.ps1` (`-WhatIf` prints the plan; `-NoProfileInstall` on the release script skips the step). the DLTester fixture `DLT.T4fs19.VscodeExtInstalledGuard` (area T4fs19; `build\install-vsix-all-profiles.ps1 -Verify` runs it) fails when a profile still points at an older or deleted drag-lint folder.
 
 `node_modules` is not tracked; `npm install` restores exactly what
 `package-lock.json` pins. `@vscode/vsce` is a devDependency, so it is not
@@ -271,7 +271,7 @@ here never looks like a mistake. Three further traps live in the same data:
 the value name is `Foreground Color New` (the old name reads back **empty**);
 `Default Foreground`/`Default Background` are booleans that **override** the
 stored colour; and a value may be a VCL colour *name* (`clWhite`, `clRed`)
-rather than hex. `tests\vscode\run_pascal_grammar_and_theme.ps1` pins all four.
+rather than hex. `tests\dltester\areas\ps2601a\DLT.Ps2601a.PascalGrammarTheme.pas` pins all four.
 
 #### Known limits
 
@@ -371,10 +371,10 @@ missing"*.
 
 ## Zed
 
-Zed can already **highlight** Delphi: the tree-sitter grammars
-(`tree-sitter-delphi13`, `tree-sitter-dfm`) ship `queries/highlights.scm` and
-`queries/outline.scm`, and the Zed extension lives in
-`tree-sitter-delphi13/editors/zed/`.
+The Zed extension (syntax highlighting and registration of the drag-lint language server) is not part of the drag-lint
+release; it lives in the grammar repository https://github.com/Alexl-git/tree-sitter-delphi13 under `editors/zed`.
+To get it, clone that repository and run `zed: install dev extension` in Zed on its `editors/zed` folder (Zed compiles
+it, so install Rust with rustup first).
 
 **The language-server registration is built.** Zed has no settings path that points at
 an arbitrary LSP binary, so a custom server has to be registered by a compiled Rust

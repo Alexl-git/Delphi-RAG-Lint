@@ -9,103 +9,103 @@ autotest__run_encoding_guard_barecr_control	D: tracked offender, -Repo without a
 autotest__run_encoding_guard_barecr_control	E: the same tree given WITH a trailing backslash -> FAILS too	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
 autotest__run_encoding_guard_ps51_parity	P1 same verdict	TDLT220psfhelpEncodingGuardPs51ParityTest.Ps51ParityCheck	exe	auto 1.00
 autotest__run_encoding_guard_ps51_parity	P2 same number of files scanned	TDLT220psfhelpEncodingGuardPs51ParityTest.Ps51ParityCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	B control: stale copy differs from source before the call	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	C decoy exe (not the build output) -> $false	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	C decoy neighbours untouched	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	A build-output exe -> $true	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	A tree-sitter dll staged	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	A casts.castlib staged	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	A sqlite3.dll staged	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	A changed rule refreshed	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	A orphan rule removed	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	A rules mirror equals source set	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_engine_companions_guard	D second call is idempotent	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
-autotest__run_deployed_engine_stage_guard	A staged exe + dll + castlib + rules	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
-autotest__run_deployed_engine_stage_guard	B CONTROL: an existing deployed exe is left alone	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
-autotest__run_deployed_engine_stage_guard	C CONTROL: no build, nothing staged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
-autotest__run_deployed_engine_stage_guard	E worktree: a staged exe that differs from the build is replaced by the build, even when it is NEWER	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
-autotest__run_deployed_engine_stage_guard	F CONTROL: worktree with the build already staged -> nothing restaged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
-autotest__run_deployed_engine_stage_guard	G1 the build folder's drag-lint.json is NOT staged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
-autotest__run_deployed_engine_stage_guard	G2 worktree restage: exe replaced, dll-win64 manifest bytes unchanged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
-autotest__run_deployed_engine_stage_guard	D prepare_battery.ps1 calls the stage	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	harvest lib present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	Get-HelpVerbList sees a planted verb line and not a continuation	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	Get-CaptionKey folds && and ...	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	Test-CaptionKeyMatch accepts a doc prefix of a live caption	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	Test-CaptionKeyMatch rejects an unrelated key	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	live captions harvested (>= 40)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	a real caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	an invented caption is absent	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	a Reports catalog caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	a Cmd152 command-unit caption is present (Cmd.FixMarker)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	and they are not main-menu captions (-ExcludeDialogButtons)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	menu items assigned with .Caption := still are (control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	synthetic: a TMenuItem caption stays a menu caption (positive control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	synthetic: TButton (multi-var decl), TBitBtn (inline var) and TSpeedButton (.Create) captions are dialog buttons	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	synthetic: and none of them is a menu caption	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	without -ExcludeDialogButtons the docs-sync harvest is unchanged (buttons included)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	docs-sync no longer defines its own Get-CaptionKey	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	docs-sync dot-sources the lib	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	POSITIVE CONTROL: the set comparison is equal for equal sets and names a seeded difference	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	featuregen dump-live succeeds	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	both harvests are non-trivial (verbs >= 20, captions >= 40)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	help verbs: PowerShell lib == featuregen port	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_docs_surface_harvest_lib	menu captions: PowerShell lib == featuregen port	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_find_callers_callback_reach is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_generate_test_stub_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_hover_bundle_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lint_project_scope_active_config_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_query_callers_shared_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_text_query_adhoc_db is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_resolution_kind is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lsp_full_rules_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_schema is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lsp_remove_unused_imports_code_action_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lintall_json_stdout_clean is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_json_stdout_parses_on_stale_index is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lsp_missing_uses_code_action_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_busy_beat_guard names the load failure (0xC000007B or 0xC0000135) when the exe cannot start	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_config_defaults_source_named is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_config_rule_key_scope is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_context_type_surface is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_convert_apply_backup_set is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_dpr_uses_ignores_comments is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_enum_bare_read_scoped is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_enum_read_inside_with is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_enum_scoped_decline is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_exception_class_naming is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_exception_unit_writer is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_implicit_self_inherited_cross_unit is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_index_halfread_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lint_duplicate_global_decl is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lint_global_only_uses_edge is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lint_rule_narrows_checkers is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lint_uses_global_census is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lint_walk_scope_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lintall_infers_project_for_unit_not_in_dpr is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lintall_rule_enables is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lsp_c15_server_fixes_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lsp_c9_preprocess_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lsp_loose_open_scaling_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lsp_semantic_tokens_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_lsp_semantic_tokens_lone_cr_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_menu_drift_app is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_menu_tree_dxbar is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_menu_tree_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_menu_tree_tests is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_ownroots_default_note is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_repo_ownroots_tracked is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_serve_multidb_warning_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_unit_missing_from_uses is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_unit_usage_degrades is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_unused_unit_enum_values is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_unused_unit_helpers is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_usages_field_access is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_wiki_blocks is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	run_with_hiding_rule is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	at least one listed guard still runs (all retired: delete this runner)	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
-autotest__run_exe_start_hint_guard	helper: ordinary exit code gives no hint (negative control)	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	B control: stale copy differs from source before the call	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	C decoy exe (not the build output) -> $false	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	C decoy neighbours untouched	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	A build-output exe -> $true	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	A tree-sitter dll staged	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	A casts.castlib staged	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	A sqlite3.dll staged	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	A changed rule refreshed	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	A orphan rule removed	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	A rules mirror equals source set	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_engine_companions_guard	D second call is idempotent	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
+autotest__run_deployed_engine_stage_guard	A staged exe + dll + castlib + rules	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
+autotest__run_deployed_engine_stage_guard	B CONTROL: an existing deployed exe is left alone	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
+autotest__run_deployed_engine_stage_guard	C CONTROL: no build, nothing staged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
+autotest__run_deployed_engine_stage_guard	E worktree: a staged exe that differs from the build is replaced by the build, even when it is NEWER	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
+autotest__run_deployed_engine_stage_guard	F CONTROL: worktree with the build already staged -> nothing restaged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
+autotest__run_deployed_engine_stage_guard	G1 the build folder's drag-lint.json is NOT staged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
+autotest__run_deployed_engine_stage_guard	G2 worktree restage: exe replaced, dll-win64 manifest bytes unchanged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
+autotest__run_deployed_engine_stage_guard	D prepare_battery.ps1 calls the stage	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	harvest lib present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	Get-HelpVerbList sees a planted verb line and not a continuation	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	Get-CaptionKey folds && and ...	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	Test-CaptionKeyMatch accepts a doc prefix of a live caption	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	Test-CaptionKeyMatch rejects an unrelated key	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	live captions harvested (>= 40)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	a real caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	an invented caption is absent	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	a Reports catalog caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	a Cmd152 command-unit caption is present (Cmd.FixMarker)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	and they are not main-menu captions (-ExcludeDialogButtons)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	menu items assigned with .Caption := still are (control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	synthetic: a TMenuItem caption stays a menu caption (positive control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	synthetic: TButton (multi-var decl), TBitBtn (inline var) and TSpeedButton (.Create) captions are dialog buttons	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	synthetic: and none of them is a menu caption	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	without -ExcludeDialogButtons the docs-sync harvest is unchanged (buttons included)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	docs-sync no longer defines its own Get-CaptionKey	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	docs-sync dot-sources the lib	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	POSITIVE CONTROL: the set comparison is equal for equal sets and names a seeded difference	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	featuregen dump-live succeeds	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	both harvests are non-trivial (verbs >= 20, captions >= 40)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	help verbs: PowerShell lib == featuregen port	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	menu captions: PowerShell lib == featuregen port	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_exe_start_hint_guard	run_find_callers_callback_reach is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_generate_test_stub_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_hover_bundle_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lint_project_scope_active_config_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_query_callers_shared_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_text_query_adhoc_db is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_resolution_kind is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lsp_full_rules_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_schema is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lsp_remove_unused_imports_code_action_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lintall_json_stdout_clean is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_json_stdout_parses_on_stale_index is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lsp_missing_uses_code_action_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_busy_beat_guard names the load failure (0xC000007B or 0xC0000135) when the exe cannot start	THygSkipVisibleTests.ChildThatNeverStartedSaysWhy	exe	moved (PS26-04B): the last live PowerShell guard is retired, the Delphi start hint is the counterpart
+autotest__run_exe_start_hint_guard	run_config_defaults_source_named is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_config_rule_key_scope is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_context_type_surface is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_convert_apply_backup_set is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_dpr_uses_ignores_comments is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_enum_bare_read_scoped is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_enum_read_inside_with is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_enum_scoped_decline is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_exception_class_naming is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_exception_unit_writer is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_implicit_self_inherited_cross_unit is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_index_halfread_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lint_duplicate_global_decl is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lint_global_only_uses_edge is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lint_rule_narrows_checkers is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lint_uses_global_census is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lint_walk_scope_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lintall_infers_project_for_unit_not_in_dpr is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lintall_rule_enables is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lsp_c15_server_fixes_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lsp_c9_preprocess_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lsp_loose_open_scaling_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lsp_semantic_tokens_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_lsp_semantic_tokens_lone_cr_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_menu_drift_app is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_menu_tree_dxbar is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_menu_tree_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_menu_tree_tests is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_ownroots_default_note is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_repo_ownroots_tracked is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_serve_multidb_warning_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_unit_missing_from_uses is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_unit_usage_degrades is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_unused_unit_enum_values is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_unused_unit_helpers is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_usages_field_access is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_wiki_blocks is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	run_with_hiding_rule is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
+autotest__run_exe_start_hint_guard	at least one listed guard still runs (all retired: delete this runner)	THygSkipVisibleTests.ChildThatNeverStartedSaysWhy	exe	moved (PS26-04B): the last live PowerShell guard is retired, the Delphi start hint is the counterpart
+autotest__run_exe_start_hint_guard	helper: ordinary exit code gives no hint (negative control)	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	none	auto 1.00; white-box, starts no child
 autotest__run_engine_hold	with nothing set, --status reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
 autotest__run_engine_hold	ide-release exits 0	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
 autotest__run_engine_hold	the hold is then observable	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00

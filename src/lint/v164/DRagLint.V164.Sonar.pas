@@ -11,8 +11,8 @@ unit DRagLint.V164.Sonar;
     statement (a leading verb AND a clause keyword, as sql-injection-concat requires) and must hold a `%s`
     specifier. NOT reported: only numeric specifiers (%d %f ... cannot carry text); every `%s` sitting right
     after an identifier quote (" [ `) -- an identifier position has no parameterized form; every value
-    argument a literal or wrapped in QuotedStr / AnsiQuotedStr / IntToStr / FloatToStr (a quoted or numeric
-    value). A statement held in a variable first (S := Format(..); Q.SQL.Text := S) is not followed.
+    argument, in every operand of its + chain, a literal, an ALL_CAPS named constant or wrapped in QuotedStr /
+    AnsiQuotedStr / IntToStr / FloatToStr (a quoted or numeric value). A statement held in a variable first (S := Format(..); Q.SQL.Text := S) is not followed.
 
   weak-tls-version (CWE-327): a protocol version older than TLS 1.2 enabled on a TLS client:
     `<c>.SSLOptions.Method :=`, `<c>.SSLOptions.SSLVersions :=` (Indy), `<c>.SecureProtocols :=`
@@ -203,6 +203,7 @@ implementation
 
 uses
   System.StrUtils
+  , System.RegularExpressions
   , System.Math
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
@@ -222,6 +223,7 @@ const
   SQL_CALL_SINKS: array[0..7] of string = ('.sql.add', '.sql.append', '.open', '.execsql', '.execute',
     '.executesql', '.exec', '.opensql');
   SAFE_VALUE_WRAPPERS: array[0..4] of string = ('quotedstr(', 'ansiquotedstr(', 'inttostr(', 'floattostr(', 'int64tostr(');
+  CONST_NAME_RX = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$';  // the name of a declared constant by convention, as in sql-injection-concat
   IDENT_QUOTES = '"[`';
   TLS_ASSIGN_SINKS: array[0..2] of string = ('.ssloptions.method', '.ssloptions.sslversions', '.secureprotocols');
   TLS_CALL_SINKS: array[0..1] of string = ('.sslversions.add', '.ssloptions.sslversions.add');
@@ -352,15 +354,43 @@ begin
   end;
 end;
 
-{ True when AArg is a value that cannot carry injected text: a literal or a quoting / numeric wrapper. }
+{ The operands of the + chain AArg: its text cut at every + outside quotes and brackets. }
+function PlusParts(const AArg: string): TArray<string>;
+begin
+  Result:= nil;
+  var LDepth: Integer:= 0;  // dl:ok duplicate-code@43c0 -- REVIEWED 2026-12-24 v250 INT25: a small bracket-aware splitter; the twin is a nested routine of the resolver with another separator, and a shared one would add a resolver to rule edge
+  var LInStr: Boolean:= False;
+  var LStart: Integer:= 1;
+  for var I: Integer:= 1 to Length(AArg) do
+    if AArg[I] = '''' then LInStr:= not LInStr
+    else if LInStr then Continue
+    else if CharInSet(AArg[I], ['(', '[']) then Inc(LDepth)
+    else if CharInSet(AArg[I], [')', ']']) then Dec(LDepth)
+    else if (AArg[I] = '+') and (LDepth = 0) then
+    begin
+      Result:= Result + [Trim(Copy(AArg, LStart, I - LStart))];
+      LStart:= I + 1;
+    end;
+  Result:= Result + [Trim(Copy(AArg, LStart, MaxInt))];
+end;
+
+{ True when APart, one operand, cannot carry injected text: a literal, a number, a named constant or a quoting / numeric wrapper. }
+function IsSafePart(const APart: string): Boolean;
+begin
+  if APart = '' then Exit(False);
+  if CharInSet(APart[1], ['''', '0'..'9']) or TRegEx.IsMatch(APart, CONST_NAME_RX) then Exit(True);
+  for var W: string in SAFE_VALUE_WRAPPERS do
+    if StartsText(W, APart) then Exit(True);
+  Result:= False;
+end;
+
+{ True when AArg is a value that cannot carry injected text: EVERY operand of its + chain is safe (2.5 SQLINJNEG25:
+  `QuotedStr(A) + B` was judged by its first operand alone). }
 function IsSafeValue(const AArg: string): Boolean;
 begin
-  var A: string:= LowerCase(Trim(AArg));
-  if A = '' then Exit(False);
-  if (A[1] = '''') or CharInSet(A[1], ['0'..'9']) then Exit(True);
-  for var W: string in SAFE_VALUE_WRAPPERS do
-    if StartsText(W, A) then Exit(True);
-  Result:= False;
+  Result:= True;
+  for var LPart: string in PlusParts(AArg) do
+    if not IsSafePart(LPart) then Exit(False);
 end;
 
 class function TSonarChecks.FormatIsInjectable(const AFormat: string; const AValueArgs: TArray<string>): Boolean;

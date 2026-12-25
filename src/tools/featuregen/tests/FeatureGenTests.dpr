@@ -631,7 +631,7 @@ begin
   Check('Site.UndocumentedEmptyBlockFails', Pos('no verb rows', lMsg) > 0, lMsg);
 end;
 
-procedure TestSite;  // dl:ok too-many-locals@c367, cyclomatic-complexity@c5b1 -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
+procedure TestSite;  // dl:ok too-many-locals@3b96, cyclomatic-complexity@4b2a -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-24 SELFLZ26: one routine per ported check or command, kept 1:1 with the PowerShell original; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-24 SELFLZ26: one routine per ported check or command, kept 1:1 with the PowerShell original; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
 var
   lHelp: TLiveHelp;
   lOutA, lOutB, lFile, lIndex, lJson, lCli, lIde, lNew, lMap, lAll, lRel, lLeaf, lSentI, lSentN: string;
@@ -1448,7 +1448,7 @@ begin
   lCases[0] := TArray<string>.Create('"pitfalls": ["Run <ask> now"]', 'pitfalls', 'raw HTML');
   lCases[1] := TArray<string>.Create('"questions": [ { "ask": "What <is> it?", "command": "x" } ]', 'questions', 'raw HTML');
   lCases[2] := TArray<string>.Create('"surfaces": [ { "type": "cli", "verb": "ask", "usage": "drag-lint ask \u00e9" } ]', 'usage', 'non-ASCII');
-  lCases[3] := TArray<string>.Create('"surfaces": [ { "type": "cli", "verb": "ask", "flags": [ { "name": "--a", "summary": "Takes <b> raw" } ] } ]', 'flags', 'raw HTML');  // dl:ok magic-literal@2e91 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+  lCases[3] := TArray<string>.Create('"surfaces": [ { "type": "cli", "verb": "ask", "flags": [ { "name": "--a", "summary": "Takes <b> raw" } ] } ]', 'flags', 'raw HTML');
   for i := 0 to High(lCases) do
   begin
     lRepo := CopySiteRepo('v2guard-repo' + IntToStr(i));
@@ -2063,7 +2063,7 @@ begin
     lLive := TLiveSurface.Create;
     try
       lLive.Harvest(pRepo, pEngine);
-    except  // dl:ok bare-except@ec5d -- REVIEWED 2026-10-19: cleanup-and-re-raise: frees the half-built result, then raises the original exception
+    except
       lLive.Free;
       raise;
     end;
@@ -2307,7 +2307,7 @@ begin
 end;
 
 { Why the real repo's live surface cannot be harvested HERE, or '' when it can. Only the ABSENT
-  plugin index qualifies: a fresh worktree has none (it is gitignored, prepare_battery.ps1 builds
+  plugin index qualifies: a fresh worktree has none (it is gitignored, tests\battery.bat prepare builds
   it). A stale index, a dead engine or an empty kind are not skips: they still fail. }
 function PluginIndexSkipReason(const pRepo: string): string;
 begin
@@ -2568,7 +2568,7 @@ end;
   many failures (a seeded repo). pMcpExpected / pNestedExpected: the exact size of each
   Delphi-only class; pNewDExpected: the exact number of check D findings on the outputs the
   PowerShell generator did not own (-1: any number above zero, a seeded tree). }
-procedure TestCheckParity(const pRepo, pCheckRepo, pLevelName: string; pLevel: TCheckLevel; const pName: string;  // dl:ok too-many-parameters@cc7e -- REVIEWED 2026-10-26 (re-stamped: pProseExpected added): test helper: each parameter is one expected count of the parity comparison
+procedure TestCheckParity(const pRepo, pCheckRepo, pLevelName: string; pLevel: TCheckLevel; const pName: string;  // dl:ok too-many-parameters@6722 -- REVIEWED 2026-10-26 (re-stamped: pProseExpected added): test helper: each parameter is one expected count of the parity comparison
   pMinFindings, pMcpExpected, pNestedExpected, pNewDExpected, pProseExpected, pDocsExpected: Integer);
 var
   lFile, lMsg, lLine, lName: string;
@@ -2679,6 +2679,57 @@ begin
       Result := Result + FindingText(lF).Split([#10])[0] + ' | ';
 end;
 
+{ 2.6: check --all lists every docs-stale entry; without --all the note says how many it leaves out. }
+procedure TestDocsStaleNotes;
+const
+  ROWS = 13;
+var
+  lRows: TArray<string>;
+  lI: Integer;
+  lNote: string;
+begin
+  Check('Check.DocsStaleNoneIsNoNote', Length(DocsStaleNotes(nil, True)) = 0, 'a note for no rows');
+  lRows := nil;
+  for lI := 1 to ROWS do
+    lRows := lRows + [Format('entry%.2d (x)', [lI])];
+  lNote := string.Join('|', DocsStaleNotes(lRows, False));
+  Check('Check.DocsStaleShortNoteSaysAll', (lNote.Contains('entry12')) and (not lNote.Contains('entry13')) and (lNote.Contains('check --all')), lNote);
+  lNote := string.Join('|', DocsStaleNotes(lRows, True));
+  Check('Check.DocsStaleAllListsEveryRow', (lNote.Contains('entry01')) and (lNote.Contains('entry13')), lNote);
+  lNote := string.Join('|', DocsStaleNotes(Copy(lRows, 0, ROWS - 1), False));
+  Check('Check.DocsStaleTwelveNeedNoAll', (lNote.Contains('entry12')) and (not lNote.Contains('check --all')), lNote);
+end;
+
+{ 2.6: a harvest failure (here the missing plugin index) is a B finding, and the checks that need no live surface go on. }
+procedure TestHarvestErrorGoesOn(const pRepo: string);
+const
+  INDEX_MISSING = 'menu-tree needs the plugin index';
+var
+  lReg: TRegistry;
+  lLive: TLiveSurface;
+  lF: TArray<TFinding>;
+  lNotes: TArray<string>;
+  lAll: string;
+  lOld: TJSONObject;
+begin
+  lReg := TRegistry.Create;
+  lLive := TLiveSurface.Create;
+  lOld := TJSONObject.ParseJSONValue('{"id":"zz-old","verified":{"date":"2020-01-01"}}') as TJSONObject;
+  try
+    lReg.Load(GoldenRepo(pRepo));
+    lLive.HarvestError := INDEX_MISSING;
+    lF := RunChecks(lReg, lLive, clFull, [lOld], False, lNotes);
+    lAll := string.Join('|', lNotes);
+    Check('Check.HarvestErrorIsAFinding', HasFinding(lF, 'B', INDEX_MISSING), IntToStr(Length(lF)) + ' finding(s)');
+    Check('Check.HarvestErrorNamesWhatDidNotRun', lAll.Contains('did NOT run'), lAll);
+    Check('Check.HarvestErrorKeepsTheStalenessNote', lAll.Contains('oldest zz-old'), lAll);
+  finally
+    lOld.Free;
+    lLive.Free;
+    lReg.Free;
+  end;
+end;
+
 { Task 11: check D covers EVERY generated output, and its hints name featuregen commands. }
 procedure TestCheckDCoversAllOutputs(const pRepo: string);
 var
@@ -2698,8 +2749,8 @@ begin
   Check('Check.DCleanOnRefreshedCopy', lClean = GOLDEN_CONSOLE, IntToStr(lClean) + ' D finding(s) on a freshly rendered copy');
   for lJ := 0 to 2 do
     case lJ of
-      0: TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\cli-reference.md'), 'x', TEncoding.ASCII);  // dl:ok case-magic-numbers@f15e -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
-      1: TFile.AppendAllText(TPath.Combine(lDst, 'WWW\help\dl\cli.md'), 'x', TEncoding.ASCII);  // dl:ok case-magic-numbers@89a8 -- REVIEWED 2026-10-19: test expectation: the literal is the asserted value
+      0: TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\cli-reference.md'), 'x', TEncoding.ASCII);
+      1: TFile.AppendAllText(TPath.Combine(lDst, 'WWW\help\dl\cli.md'), 'x', TEncoding.ASCII);
     else
       TFile.AppendAllText(TPath.Combine(lDst, 'features\generated\site-pages.json'), ' ', TEncoding.ASCII);
     end;
@@ -3014,6 +3065,56 @@ begin
 end;
 { The real registry: every help line is a command, nothing is hidden or unclassified, and the committed JSON is current
   and says the same as the records. }
+{ 2.6 DOCFIX26: the DL Console title and help of a command come from the entry that owns it. A help block carries lines
+  of other verbs and a feature entry repeats a verb's usage line; neither makes that entry the owner of the command. }
+procedure TestConsoleOwners(const pRepo: string);
+var
+  lReg: TRegistry;
+  lIndex: Integer;
+  lDocOwned, lWrong: string;
+
+  procedure Expect(const pCmd: TConsoleCommand; const pWords, pMark, pEntry: string);
+  begin
+    if (pCmd.Form.Words = pWords) and pCmd.Form.Usage.Contains(pMark) and (lReg.Entries[pCmd.EntryIndex].Id <> pEntry) then
+      lWrong := lWrong + pCmd.Form.Usage + ' -> ' + lReg.Entries[pCmd.EntryIndex].Id + '; ';
+  end;
+
+begin
+  lIndex := 0;
+  lDocOwned := '';
+  lWrong := '';
+  lReg := TRegistry.Create;
+  try
+    lReg.Load(pRepo);
+    for var lCmd: TConsoleCommand in ConsoleCommands(lReg) do
+    begin
+      var lId: string := lReg.Entries[lCmd.EntryIndex].Id;
+      if lCmd.Form.Words = 'index' then
+      begin
+        Inc(lIndex);
+        if lId.Contains('document') or SameText(lReg.Entries[lCmd.EntryIndex].Group, 'documentation') then
+          lDocOwned := lDocOwned + lCmd.Form.Usage + ' -> ' + lId + '; ';
+        if not lCmd.Form.Usage.Contains('--fresh') then
+          Expect(lCmd, 'index', '', 'index');
+      end;
+      Expect(lCmd, 'lint', '', 'lint');
+      Expect(lCmd, 'lint-all', '', 'lint-all');
+      Expect(lCmd, 'document', '--qname <Foo.TBar.Baz> [--profile', 'document');
+      Expect(lCmd, 'document', '--strip', 'document');
+      Expect(lCmd, 'query', '--qname', 'query');
+      Expect(lCmd, 'query', '--kind <k> --all', 'query-kind-all');
+      Expect(lCmd, 'query', '--name-like', 'query-name-like');
+      Expect(lCmd, 'query regions', '', 'query-regions');
+      Expect(lCmd, 'hover', '', 'hover-at-cursor');
+    end;
+  finally
+    lReg.Free;
+  end;
+  Check('Console.IndexCommandsSeen', lIndex > 0, 'positive control: no index command at all');
+  Check('Console.IndexNotOwnedByDocumentation', lDocOwned = '', lDocOwned);
+  Check('Console.VerbOwners', lWrong = '', lWrong);
+end;
+
 procedure TestConsoleCommands(const pRepo: string);
 const
   MIN_COMMANDS = 250;  // 1.69.0 has 261 usage lines
@@ -4712,10 +4813,12 @@ begin
       TestCheckParity(lRepo, lGold, 'Full', clFull, 'Full', 0, ExpectedMcpExclusions(lGold, GoldenLive(lRepo).McpTools), 0, GOLDEN_CONSOLE, GOLDEN_PROSE_FULL, -1);
       lSeeded := SeededRepo(lGold);
       // the seeded copy carries the same MCP server source, so the live tool list is the same
-      TestCheckParity(lRepo, lSeeded, 'WellFormed', clWellFormed, 'SeededWellFormed', 5, 0, 1, 0, GOLDEN_PROSE_A, 0);  // dl:ok magic-literal@d0f0 -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_A argument added): test expectation: the literal is the asserted value
+      TestCheckParity(lRepo, lSeeded, 'WellFormed', clWellFormed, 'SeededWellFormed', 5, 0, 1, 0, GOLDEN_PROSE_A, 0);
       Check('Check.HelpRequiredStillFiresOnFrozenEntries', GHelpRequiredFindings > 0, 'no frozen entry was refused for missing help');
-  TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);  // dl:ok magic-literal@468e -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_FULL argument added): test expectation: the literal is the asserted value
+  TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);
       TestCheckDCoversAllOutputs(lRepo);
+      TestDocsStaleNotes;
+      TestHarvestErrorGoesOn(lRepo);
       TestWikiCwdIndependent(lRepo);
       TestQuickStartRuleCount(lRepo);
       TestMarkedBlockNoMarkers;
@@ -4732,6 +4835,7 @@ begin
       TestConsoleHidden;
       TestConsoleParamHelp;
       TestConsoleCommands(lRepo);
+      TestConsoleOwners(lRepo);
       TestConsoleGuardInCheck(lRepo);
       RunLiveTest('TestPlannedSkipsLive', lRepo, TestPlannedSkipsLive);
       TestWellFormedCatchesBadEntry(lRepo);

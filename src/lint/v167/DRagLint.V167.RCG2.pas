@@ -13,7 +13,9 @@ unit DRagLint.V167.RCG2;
     not under a positive DEBUG guard. The guard is read from the RAW source with a small lexer (strings, // comments and
     brace and paren-star comments are skipped) that keeps a stack of the open conditional directives.
   case-without-else (G2.3, structure, hint): a `case` statement with no direct kElse child and at least one literal label
-    (number, string, char or range). A case whose labels are all identifiers is exhaustive-enum-case's domain.
+    (number, string, char or range). A case whose labels are all identifiers is exhaustive-enum-case's domain. Silent for a
+    character scanner and when every arm assigns one variable that already has its default (FPFIX26-6).
+  type-alias-not-distinct (structure, hint) is declared and called here; its check is DRagLint.V260.IdAlias.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism; INT adds the RuleCatalog row and HelpText). }
 
@@ -88,8 +90,11 @@ type
     class function ReportLeaksInRelease(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>G2.3: case statements over literal labels that have no else branch.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
+    /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
-    /// <returns>One finding per such case, on the `case` keyword; nil when none.</returns>
+    /// <returns>One finding per such case, on the `case` keyword; nil when none. Silent for a character scanner (character
+    /// labels over an element at a running position, `S[I]`, or with a punctuation mark) and when every arm only assigns one variable that a
+    /// statement running before the case has already set.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile (DRagLint.V167.RCG2.pas)</para>
@@ -104,7 +109,7 @@ type
     /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function CaseWithoutElse(const AFile: string; const ARoot: TTSNode): TArray<TLintFinding>; static;
+    class function CaseWithoutElse(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>Guard test of G2.2 on a prefix of the raw source: is the position under a positive DEBUG conditional.</summary>
     /// <param name="APrefix">Source text from offset 0 up to (not including) the assignment.</param>
     /// <returns>True when an open conditional entry is (DEBUG, +), (RELEASE or NDEBUG, -) or an IF holding DEFINED(DEBUG).</returns>
@@ -227,6 +232,7 @@ uses
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
+  , DRagLint.V260.IdAlias // dl:unit DRagLint.V260.IdAlias accepted -- the rule id travels with CheckTypeAlias, the check that reports it
   ;
 
 const
@@ -625,7 +631,92 @@ begin
   end;
 end;
 
-class function TRcg2Checks.CaseWithoutElse(const AFile: string; const ARoot: TTSNode): TArray<TLintFinding>;
+{ A case that reads text character by character: the labels are characters and the selector is an element at a running
+  position (`case S[I] of`) or a label is a punctuation mark. Every other character is meant to do nothing. A case over a
+  stored one-letter code (`case Row.Kind of 'A': .. 'B': ..`, `case S[1] of`) is no scanner. }
+function IsCharScanner(const ASrc: TBytes; const ACase: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LSelector: string:= '';
+  var LRunning: Boolean:= False;
+  for var I: Integer:= 0 to ACase.NamedChildCount - 1 do
+  begin
+    var LChild: TTSNode:= ACase.NamedChild(I);
+    if LChild.NodeType = N_CASE_CASE then
+    begin
+      for var J: Integer:= 0 to LChild.NamedChildCount - 1 do
+        if LChild.NamedChild(J).NodeType = N_CASE_LABEL then
+        begin
+          var LLabel: string:= CmpText(ASrc, LChild.NamedChild(J)).Trim;
+          if not (LLabel.StartsWith('''') or LLabel.StartsWith('#')) then Exit(False);
+          Result:= Result or LRunning or LLabel.StartsWith('#') or not CharInSet((LLabel + '  ').Chars[1], ['A'..'Z', 'a'..'z', '0'..'9']);
+        end;
+    end
+    else if (LSelector = '') and not MatchStr(LChild.NodeType, ['kCase', 'comment']) then
+    begin
+      LSelector:= CmpText(ASrc, LChild);
+      var LIndex: string:= LSelector.Substring(LSelector.LastIndexOf('[') + 1).Trim;
+      LRunning:= LSelector.Contains('[') and (LIndex <> '') and not CharInSet(LIndex.Chars[0], ['0'..'9']);
+    end;
+  end;
+end;
+
+{ The one target every statement of the case assigns, lowercase; '' when an arm does anything else. }
+function OnlyTarget(const ASrc: TBytes; const ACase: TTSNode): string;
+var
+  LTarget: string;
+
+  function Accept(const ANode: TTSNode): Boolean;
+  begin
+    if ANode.NodeType = N_ASSIGNMENT then
+    begin
+      var LName: string:= CmpLow(ASrc, ANode.ChildByField(F_LHS));
+      if LTarget = '' then LTarget:= LName;
+      Exit(LTarget = LName);
+    end;
+    Result:= ANode.NodeType = 'block';
+    if Result then
+      for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+        if not MatchStr(ANode.NamedChild(I).NodeType, ['kBegin', 'kEnd', 'comment']) and not Accept(ANode.NamedChild(I)) then Exit(False);
+  end;
+
+begin
+  LTarget:= '';
+  for var I: Integer:= 0 to ACase.NamedChildCount - 1 do
+  begin
+    var LArm: TTSNode:= ACase.NamedChild(I);
+    if LArm.NodeType <> N_CASE_CASE then Continue;
+    if LArm.ChildByField('body').IsNull or not Accept(LArm.ChildByField('body')) then Exit('');
+  end;
+  Result:= LTarget;
+end;
+
+{ True when every arm assigns one variable that already got a value in a statement that always runs before the case: the
+  missing else is written above the case. }
+function HasDefaultBefore(const ASrc: TBytes; const ACase: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LTarget: string:= OnlyTarget(ASrc, ACase);
+  if LTarget = '' then Exit;
+  var LUp: TTSNode:= ACase.Parent;
+  while (not LUp.IsNull) and (LUp.NodeType <> 'defProc') do
+  begin
+    { only a statement list runs its earlier statements first; the then part of an if beside the case does not }
+    if MatchStr(LUp.NodeType, ['block', 'statements', 'try']) then
+    for var I: Integer:= 0 to LUp.NamedChildCount - 1 do
+    begin
+      var LBefore: TTSNode:= LUp.NamedChild(I);
+      if LBefore.StartByte >= ACase.StartByte then Break;
+      if LBefore.NodeType <> N_ASSIGNMENT then Continue;
+      { an inline variable is declared by its default: var X: T:= V }
+      var LName: string:= CmpLow(ASrc, LBefore.ChildByField(F_LHS));
+      if (LName = LTarget) or (LName = 'var' + LTarget) or StartsStr('var' + LTarget + ':', LName) then Exit(True);
+    end;
+    LUp:= LUp.Parent;
+  end;
+end;
+
+class function TRcg2Checks.CaseWithoutElse(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;
 var
   LCases: TList<TTSNode>;
   LOut: TList<TLintFinding>;
@@ -648,7 +739,7 @@ begin
         for var J: Integer:= 0 to LArm.NamedChildCount - 1 do
           if (LArm.NamedChild(J).NodeType = N_CASE_LABEL) and HasLiteralLabel(LArm.NamedChild(J)) then LLiteral:= True;
       end;
-      if not LLiteral then Continue;
+      if not LLiteral or IsCharScanner(ASrc, LCase) or HasDefaultBefore(ASrc, LCase) then Continue;
       var LKeyword: TTSNode:= LCase.Child(0);
       LOut.Add(CmpFinding(AFile, RULE_CASE_WITHOUT_ELSE, SEV_HINT,
         'case over literal labels has no else branch: add one (even an assertion) so an unexpected value is not silently ignored',
@@ -673,6 +764,8 @@ begin
   ADecls.Add(V151Rule(RULE_CASE_WITHOUT_ELSE, CATEGORY_STRUCTURE, SEV_HINT, 'A case statement over literal labels (numbers, ' +
     'strings, chars, ranges) with no else branch: an unexpected value is silently ignored. Case statements over enum ' +
     'identifiers are exhaustive-enum-case''s domain. Policy rule, expect false positives', False));
+  ADecls.Add(V151Rule(RULE_TYPE_ALIAS_NOT_DISTINCT, CATEGORY_STRUCTURE, SEV_HINT, 'A plain alias of a named integer or string ' +
+    'type (TPlanID = TSystID): the two are interchangeable, so ids of two kinds mix. Write = type X for a distinct type', False));
 end;
 
 class function TV167RCG2Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -687,7 +780,8 @@ begin
   var LDirective: Boolean:= Enabled(RULE_DIRECTIVE_NOT_RESTORED);
   var LLeaks: Boolean:= Enabled(RULE_REPORT_LEAKS_IN_RELEASE);
   var LCase: Boolean:= Enabled(RULE_CASE_WITHOUT_ELSE);
-  if not (LDirective or LLeaks or LCase) then Exit;
+  var LAlias: Boolean:= Enabled(RULE_TYPE_ALIAS_NOT_DISTINCT);
+  if not (LDirective or LLeaks or LCase or LAlias) then Exit;
   var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
   if LDirective then
@@ -695,7 +789,8 @@ begin
   if LLeaks then
     Result:= Result + TRcg2Checks.ReportLeaksInRelease(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode);
   if LCase then
-    Result:= Result + TRcg2Checks.CaseWithoutElse(ACtx.Path, LParsed.Tree.RootNode);
+    Result:= Result + TRcg2Checks.CaseWithoutElse(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode);
+  if LAlias then Result:= Result + CheckTypeAlias(ACtx, LParsed.Src, LParsed.Tree.RootNode);
 end;
 
 class function TV167RCG2Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@3eef -- REVIEWED 2026-12-04 v167 RC-G2: fixed TV151 frame hook signature; the lane has no check here

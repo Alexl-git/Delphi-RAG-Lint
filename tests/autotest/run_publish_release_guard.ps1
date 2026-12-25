@@ -49,7 +49,7 @@ Check 'POSITIVE CONTROL: a sabotaged restore is reported, never silent' ($threw 
 $ver = [regex]::Match((Get-Content -LiteralPath (Join-Path $Repo 'src\core\DRagLint.Core.Model.pas') -Raw), "DRAGLINT_VERSION\s*=\s*'([^']+)'").Groups[1].Value
 $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $orch -Version $ver -DryRun 2>&1 | ForEach-Object { "$_" } } | Out-String
 Check 'dry run exits 0 on the live version' ($LASTEXITCODE -eq 0) (($out -split "`n" | Select-Object -Last 2) -join ' ')
-$idx = @('build the engine', 'featuregen-gate.ps1', 'build-manual.ps1', 'run_battery.ps1', 'publish-wiki.ps1', 'Build-Installer.ps1', 'git tag') | ForEach-Object { $out.IndexOf($_) }
+$idx = @('build the engine', 'featuregen-gate.ps1', 'build-manual.ps1', 'battery.bat', 'publish-wiki.ps1', 'Build-Installer.ps1', 'git tag') | ForEach-Object { $out.IndexOf($_) }
 Check 'dry run lists all seven steps' (@($idx | Where-Object { $_ -lt 0 }).Count -eq 0) ($idx -join ',')
 Check 'steps are in order: build, generate -Check, manual, battery, wiki, installer, tag' ((($idx | ForEach-Object { $_ }) -join ',') -eq (($idx | Sort-Object) -join ','))
 Check 'dry run says it is a dry run and ran the -Check gate' (($out -match 'DRY RUN') -and ($out -match 'feature pages: current'))
@@ -76,7 +76,7 @@ function New-StubTree([string]$Root) {
   Write-Ascii (Join-Path $Root 'build\build_draglint_win64.bat') "@echo off`necho build>>`"$log`"`nif exist `"$(Join-Path $Root 'fail-build')`" exit /b 1`nexit /b 0`n"
   Write-Ascii (Join-Path $Root 'tools\featuregen-gate.ps1') (& $ps 'gate' "Write-Host 'feature pages: current'")
   Write-Ascii (Join-Path $Root 'tools\build-manual.ps1') (& $ps 'manual' '')
-  Write-Ascii (Join-Path $Root 'tests\run_battery.ps1') (& $ps 'battery' '')
+  Write-Ascii (Join-Path $Root 'tests\battery.bat') "@echo off`necho battery>>`"$log`"`nif exist `"$(Join-Path $Root 'fail-battery')`" exit /b 1`nexit /b 0`n"
   Write-Ascii (Join-Path $Root 'tools\publish-wiki.ps1') (& $ps 'wiki' '')
   Write-Ascii (Join-Path $Root 'installer\Build-Installer.ps1') ("param([string]`$EngineDir, [string]`$Plugin32Dir)`n" +(& $ps 'installer' ''))
   New-Item -ItemType Directory -Path (Join-Path $Root 'tools\lib') -Force | Out-Null
@@ -124,6 +124,9 @@ Copy-Item -LiteralPath (Join-Path $Repo 'build\pack-lint-release.ps1') -Destinat
 foreach ($lib in 'VcRuntime.ps1', 'PeImports.ps1', 'PipeModLayout.ps1') { Copy-Item -LiteralPath (Join-Path $Repo "build\$lib") -Destination (Join-Path $g "build\$lib") }
 Write-Ascii (Join-Path $g 'docs\wiki\Home.md') "# stub`n"
 Write-Ascii (Join-Path $g 'WWW\help\dl\index.json') "[]`n"   # 1.52.2 fac6e68ee: pack refuses up front without it (WWW is its own repo)
+# The pack script checks its inputs by name before it stages (engine for the gate, every payload exe): give it stub files, one per row of its own list.
+foreach ($m in [regex]::Matches((Get-Content -LiteralPath (Join-Path $g 'build\pack-lint-release.ps1') -Raw), "Rel = '([^']+\.exe)'")) { Write-Ascii (Join-Path $g $m.Groups[1].Value) "stub`n" }
+Write-Ascii (Join-Path $g 'src\cli\Win64\Debug\drag-lint.exe') "stub`n"
 $wikiWork = Join-Path $WorkDir 'wiki-work'
 $noRemote = Join-Path $WorkDir 'no-such-wiki-repo.git'   # LOCAL and absent: a clone can only fail, never reach a network
 $packVer = "zz-guard-$PID"
@@ -143,7 +146,8 @@ Check 'POSITIVE CONTROL: pack-lint-release.ps1 passes a current gate through to 
 $pw = Get-Content -LiteralPath (Join-Path $Repo 'tools\publish-wiki.ps1') -Raw
 Check 'publish-wiki.ps1 runs featuregen-gate.ps1 before cloning' (($pw -match 'featuregen-gate\.ps1') -and ($pw.IndexOf('featuregen-gate.ps1') -lt $pw.IndexOf('git clone')))
 $pk = Get-Content -LiteralPath (Join-Path $Repo 'build\pack-lint-release.ps1') -Raw
-Check 'pack-lint-release.ps1 runs featuregen-gate.ps1 before msbuild' (($pk -match 'featuregen-gate\.ps1') -and ($pk.IndexOf('featuregen-gate.ps1') -lt $pk.IndexOf('msbuild')))
+$pkCode = ($pk -replace '(?s)<#.*?#>', '') -replace '(?m)^\s*#.*$', ''   # the calls, not the comments that name them
+Check 'pack-lint-release.ps1 runs featuregen-gate.ps1 before msbuild' (($pk -match 'featuregen-gate\.ps1') -and ($pkCode.IndexOf('featuregen-gate.ps1"') -ge 0) -and ($pkCode.IndexOf('featuregen-gate.ps1"') -lt $pkCode.IndexOf('msbuild /t:Build')))
 $or = Get-Content -LiteralPath $orch -Raw
 Check 'step 6 invokes installer\Build-Installer.ps1 and builds no zip' (($or -match 'installer\\Build-Installer\.ps1') -and ($or -notmatch 'Invoke-WithEngineBackup') -and ($or -notmatch '(?m)^\s*Invoke-Step[^\r\n]*pack-lint-release'))
 Check 'the plugin build is opt-in (it deploys into the live IDE)' ($or -match '\[switch\]\$BuildPlugin')

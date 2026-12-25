@@ -104,6 +104,8 @@ type
     Resume          : Boolean       ; // --resume: `ide-release` clears the hold instead of setting it
     StatusOnly      : Boolean       ; // --status: `ide-release` reports the hold without changing it
     HoldOwner       : string        ; // --owner <name>: `ide-release` sets / resumes only this owner's hold (v159 HOLD)
+    ExeDir          : string        ; // --exe-dir <folder>: `stop-now` asks only engines whose exe is in this folder (2.6)
+    ExeDirSet       : Boolean       ; // --exe-dir was given, whatever its value: an empty one is refused, never read as "every engine"
     GainSince       : string        ; // --since <yyyy-mm-dd>: `gain` skips usage-log lines older than this
     WaitSeconds     : Integer       ; // --wait N: `stop-now` graceful deadline per engine (default 5)
     ForceKill       : Boolean       ; // --force: `stop-now` escalates to TerminateProcess -- only after a refusal
@@ -207,7 +209,7 @@ type
     ContextLines  : Integer; // v0.17: find-callers --context N
     Resolved      : Boolean; // v14 (D5 T8): find-callers --resolved (precise callers via call_edges)
     DlOnly        : Boolean; // 2.2 LSPS7P: --dl-only -- read verbs answer from DL edges alone (lsp edges hidden)
-    CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges
+    CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges; 2.6 find-callers lists calls only
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
     ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>
     RegionFilter  : string ; // 1.65 ORMQ165 (T13): query regions --region <id or mask>
@@ -1412,7 +1414,9 @@ function FirstProjectDb(const AArgs: TArgs; const ADbs: TArray<string>): string;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding,
+  DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   System.StrUtils, System.DateUtils, System.Diagnostics, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Lint.RuleCache, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.Storage.IndexAge,
   DRagLint.Core.ControlChannel, DRagLint.Project.Resolver, DRagLint.Index.Freshness;
@@ -1439,13 +1443,13 @@ begin
     Mark:= TGUID.NewGuid.ToString;
     AArray.Add(Mark);
     Mark:= '"' + Mark + '"';
-    Before:= AEnvelope.Format(JSON_INDENT);
+    Before:= JsonDocText(AEnvelope, JSON_INDENT);
     At:= Pos(Mark, Before);
     Assert(At > 0, 'the rows mark is missing from the JSON envelope');
     After:= Copy(Before, At + Length(Mark), MaxInt);
     SetLength(Before, At - 1);
   end
-  else Before:= AEnvelope.Format(JSON_INDENT);
+  else Before:= JsonDocText(AEnvelope, JSON_INDENT);
   Result:= procedure(const pEmit: TTextEmit)
     begin
       pEmit(Before);
@@ -1455,7 +1459,7 @@ begin
         var Row: TJSONValue:= MakeRow(i);
         try
           { a line break INSIDE a value is escaped, so every sLineBreak here is the formatter's own }
-          pEmit(Row.Format(JSON_INDENT).Replace(sLineBreak, Indent));
+          pEmit(JsonDocText(Row, JSON_INDENT).Replace(sLineBreak, Indent));
         finally
           Row.Free;
         end;
@@ -1883,7 +1887,16 @@ procedure NoteIndexIncompleteOnce(const AStore: ISymbolStore; const ADbPath: str
 begin
   var Key: string:= LowerCase(ExpandFileName(ADbPath));
   if (';' + GIncompleteNoted).Contains(';' + Key + ';') then Exit;
-  if TFile.Exists(ADbPath + '.indexing.lock') then Exit;
+  if IndexRunIsLive(ADbPath) then Exit;
+  { 2.6: a run that marked its start and never its end says how far it came; an older database has no mark }
+  var RunNote: string:= IndexRunNote(ADbPath, AStore.GetMetaValue(INDEX_RUN_STATE_META_KEY));
+  if RunNote <> '' then
+  begin
+    GIncompleteNoted:= GIncompleteNoted + Key + ';';
+    Writeln(ErrOutput, 'NOTE: ' + RunNote);
+    Flush(ErrOutput);
+    Exit;
+  end;
   var Why: string:=
     if AStore.GetMetaValue(REBUILD_IN_PROGRESS_META_KEY) = '1' then 'a --rebuild of it did not finish'
     else if AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY) = '' then 'no index run ever completed it (no indexer fingerprint)'

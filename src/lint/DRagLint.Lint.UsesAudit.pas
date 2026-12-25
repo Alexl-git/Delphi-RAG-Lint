@@ -254,7 +254,8 @@ type
 implementation
 
 uses
-  System.StrUtils;
+  System.StrUtils,
+  DRagLint.Core.Encoding;
 
 const
   SYM_CACHE_MAX = 200000;  { rows SymbolById keeps before it starts over (the store's pass memo uses the same cap) }
@@ -276,7 +277,7 @@ begin
   FCredited    := TDictionary<Int64, TArray<string>>.Create;
   FSyms        := TDictionary<Int64, TSymbol>.Create;
   FSymFiles    := TDictionary<Int64, Boolean>.Create;
-  for Fid in FStore.GetAllFileIds do
+  for Fid in FStore.GetUnitFileIds do
   begin
     U:= StemOf(FStore.GetFilePath(Fid));
     if U <> '' then FIndexedUnits.AddOrSetValue(U, Fid);
@@ -431,7 +432,7 @@ begin
     ImplLine:= MaxInt;
     SrcPath:= FStore.GetFilePath(AFileId);
     if not FileExists(SrcPath) then SrcPath:= AFallbackPath;
-    if FileExists(SrcPath) then
+    if FileExists(SrcPath) and CanReadSource(SrcPath) then
     begin
       Lines:= TStringList.Create;
       try

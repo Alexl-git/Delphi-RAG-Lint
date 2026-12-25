@@ -1,8 +1,7 @@
 unit DLT.T4fs19.DltesterShards;
 
-/// <summary>Twin of run_v167_dltester_shards.ps1 (1.67 TAILS167 R7): run_dltester.ps1 run with no -Include / -Run shards by DUnitX category (one tester process per [Category('x')], plus one catch-all --exclude shard), the plan lists an --include shard for every category found in tests\dltester\areas\**\*.pas, the battery carries a runner budget floor of at least 1800 s for run_dltester.ps1, and a real sharded run reports the same tests as one filtered process.</summary>
-/// <remarks>Twin of run_v167_dltester_shards.ps1, check for check, 19 checks: setup (own category scan), (a) -PlanOnly x6 plus the two controls, (b) the battery floor, (c) setup x2, positive control, both exits, the DLTESTER line count, the equal totals, the sum, the [PASS] set. The subject is the PowerShell script tests\dltester\run_dltester.ps1 (under tests\), so it is SPAWNED (pwsh -NoProfile -File), exactly as the runner does; the (c) arm starts one real DLTester1.exe run of the categories selftest and ported, as one filtered process and as two shards, on the private engine (DLTESTER_ENGINE_EXE passed as -Exe). Category T4fs19.</remarks>
-
+/// <summary>`DLBattery.exe run` with no --include / --run shards by DUnitX category (one tester process per [Category('x')], plus one catch-all --exclude shard); the plan lists an --include shard for every category found in tests\dltester\areas\**\*.pas, gives every area that opens windows its own window station, and a real sharded run reports the same tests as one filtered process.</summary>
+/// <remarks>From run_v167_dltester_shards.ps1 (1.67 TAILS167 R7). Its check (b), a time budget for the runner script of at least 1800 s, went with that script: the battery has a cap per shard, and (b) is now that no planned cap is under 60 minutes. The subject is a program, so it is SPAWNED; the (c) arm starts one real DLTester1.exe run of the categories selftest and ported, as one filtered process and as two shards, on the private engine (DLTESTER_ENGINE_EXE passed as --exe). Category T4fs19.</remarks>
 interface
 
 uses
@@ -10,7 +9,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_v167_dltester_shards.ps1 twin.</summary>
+  /// <summary>The shard plan and the sharded run.</summary>
   [TestFixture]
   [Category('T4fs19')]
   TDLT4fs19DltesterShardsTest = class
@@ -39,10 +38,11 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T3s1.Common;
+  DLT.T3s1.Common,
+  DLT.T4e.BuiltExes;
 
 type
-  /// <summary>One run of run_dltester.ps1: exit code and its output lines (stdout and stderr merged).</summary>
+  /// <summary>One run of DLBattery.exe: exit code and its output lines (stdout and stderr merged).</summary>
   TRunnerOut = record
     /// <summary>Exit code.</summary>
     Code: Integer;
@@ -50,43 +50,54 @@ type
     Lines: TArray<string>;
   end;
 
-  /// <summary>One PLAN line of -PlanOnly.</summary>
+  /// <summary>One PLAN line of --plan-only.</summary>
   TShard = record
     /// <summary>Shard name.</summary>
     Name: string;
+    /// <summary>Time cap in minutes.</summary>
+    Cap: Integer;
+    /// <summary>The shard gets a window station of its own.</summary>
+    OwnStation: Boolean;
     /// <summary>The DUnitX filter argument.</summary>
     Argv: string;
   end;
 
 const
   RunLimitMs = 2_700_000;
-  FloorMin = 1800;
+  CapFloorMin = 60;
+  OwnStationArg = ' --own-station';
+  { an area known to open windows, and one known not to }
+  GuiArea = 'v170console';
+  PlainArea = 'selftest';
   PassPrefix = '[PASS]';
-  FloorId = '(b) run_battery.ps1 has a RunnerBudgetSec floor for run_dltester.ps1 >= 1800 (found *)';
+  FloorId = '(b) no shard is planned with a cap under 60 minutes';
+  GuiId = '(d) an area that drives windows gets --own-station, one that does not gets none';
 
-/// <summary>The runner's Invoke-Runner: one run_dltester.ps1 invocation.</summary>
+/// <summary>One `DLBattery.exe run` invocation.</summary>
 function InvokeRunner(const pArgs: array of string): TRunnerOut;
 begin
-  var A: TArray<string>:= ['-NoProfile', '-File', TDLPaths.Repo('tests\dltester\run_dltester.ps1')];
+  var A: TArray<string>:= ['run', '--repo', TDLPaths.RepoRoot];
   for var S: string in pArgs do
     A:= A + [S];
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', A, TDLPaths.RepoRoot, RunLimitMs);
+  var R: TDLProcResult:= RunDLBattery(A, TDLPaths.RepoRoot, RunLimitMs);
   Result.Code:= R.ExitCode;
   Result.Lines:= R.Both.Replace(#13, '').Split([#10]);
 end;
-
-/// <summary>The runner's Get-PlanShards.</summary>
+/// <summary>The PLAN lines; Argv is the DUnitX filter without the window station switch.</summary>
 function PlanShards(const pLines: TArray<string>): TArray<TShard>;
 begin
   Result:= nil;
+  var Rx: TRegEx:= TRegEx.Create('^PLAN shard=(\S+) cap=(\d+) argv=(.*)$');
   for var L: string in pLines do
   begin
-    var M: TMatch:= TRegEx.Match(L, '^PLAN shard=(\S+) cap=\d+ argv=(.*)$');
+    var M: TMatch:= Rx.Match(L);
     if M.Success then
     begin
       var S: TShard;
       S.Name:= M.Groups[1].Value;
-      S.Argv:= M.Groups[2].Value.Trim;
+      S.Cap:= M.Groups[2].Value.ToInteger;
+      S.OwnStation:= M.Groups[3].Value.Contains(OwnStationArg);
+      S.Argv:= M.Groups[3].Value.Replace(OwnStationArg, '').Trim;
       Result:= Result + [S];
     end;
   end;
@@ -156,9 +167,9 @@ begin
     FRec.Add('setup: the area sources declare categories', Cats.Count >= 2, 'found ' + IntToStr(Cats.Count));
 
     // (a) the plan
-    var Plan: TRunnerOut:= InvokeRunner(['-PlanOnly']);
+    var Plan: TRunnerOut:= InvokeRunner(['--plan-only']);
     var Shards: TArray<TShard>:= PlanShards(Plan.Lines);
-    FRec.Add('(a) -PlanOnly exits 0', Plan.Code = 0, 'exit=' + IntToStr(Plan.Code));
+    FRec.Add('(a) --plan-only exits 0', Plan.Code = 0, 'exit=' + IntToStr(Plan.Code));
     FRec.Add('(a) unfiltered plan lists >= 2 shards', Length(Shards) >= 2, 'shards=' + IntToStr(Length(Shards)));
     var Missing: string:= '';
     for var C: string in Cats do
@@ -192,38 +203,41 @@ begin
       FRec.Add('(a) the catch-all excludes every category', NotExcl = '', 'not excluded: ' + NotExcl);
     end;
     FRec.Add('(a) shard count = categories + 1 catch-all', Length(Shards) = Cats.Count + 1, 'shards=' + IntToStr(Length(Shards)) + ' categories=' + IntToStr(Cats.Count));
-    var One: TRunnerOut:= InvokeRunner(['-PlanOnly', '-Categories', 'selftest']);
+    var One: TRunnerOut:= InvokeRunner(['--plan-only', '--categories', 'selftest']);
     var OneShards: TArray<TShard>:= PlanShards(One.Lines);
-    FRec.Add('control: -Categories selftest plans exactly one shard and no catch-all', (One.Code = 0) and (Length(OneShards) = 1) and (OneShards[0].Argv = '--include:selftest'),
+    FRec.Add('control: --categories selftest plans exactly one shard and no catch-all', (One.Code = 0) and (Length(OneShards) = 1) and (OneShards[0].Argv = '--include:selftest'),
       'exit=' + IntToStr(One.Code) + ' shards=' + IntToStr(Length(OneShards)));
-    var Filt: TRunnerOut:= InvokeRunner(['-PlanOnly', '-Include', 'selftest']);
+    var Filt: TRunnerOut:= InvokeRunner(['--plan-only', '--include', 'selftest']);
     var FiltShards: TArray<TShard>:= PlanShards(Filt.Lines);
-    FRec.Add('control: -Include selftest stays ONE filtered shard (the original single-process path)', (Filt.Code = 0) and (Length(FiltShards) = 1) and (FiltShards[0].Argv = '--include:selftest'),
+    FRec.Add('control: --include selftest stays ONE filtered shard (the original single-process path)', (Filt.Code = 0) and (Length(FiltShards) = 1) and (FiltShards[0].Argv = '--include:selftest'),
       'exit=' + IntToStr(Filt.Code) + ' shards=' + IntToStr(Length(FiltShards)));
 
-    // (b) the battery floor
-    var FloorSec: Integer:= 0;
-    for var L: string in TFile.ReadAllLines(TDLPaths.Repo('tests\run_battery.ps1')) do
+    // (b) the caps, (d) the window stations
+    var UnderFloor: TArray<string>:= [];
+    var GuiOwn: Boolean:= False;
+    var PlainOwn: Boolean:= True;
+    for var S: TShard in Shards do
     begin
-      if L.TrimLeft.StartsWith('#') then
-        Continue;
-      var M: TMatch:= TRegEx.Match(L, '''run_dltester\.ps1''\s*=\s*(\d+)');
-      if M.Success then
-        FloorSec:= StrToInt(M.Groups[1].Value);
+      if S.Cap < CapFloorMin then
+        UnderFloor:= UnderFloor + [Format('%s=%d', [S.Name, S.Cap])];
+      if S.Name = GuiArea then
+        GuiOwn:= S.OwnStation;
+      if S.Name = PlainArea then
+        PlainOwn:= S.OwnStation;
     end;
-    FRec.Add(FloorId, FloorSec >= FloorMin, 'floor=' + IntToStr(FloorSec) + ' (found ' + IntToStr(FloorSec) + ')');
-
+    FRec.Add(FloorId, (Length(Shards) > 0) and (UnderFloor = nil), 'under the floor: ' + string.Join(' ', UnderFloor));
+    FRec.Add(GuiId, GuiOwn and not PlainOwn, Format('%s=%s %s=%s', [GuiArea, BoolToStr(GuiOwn, True), PlainArea, BoolToStr(PlainOwn, True)]));
     // (c) a real run: one process vs the sharded plan, same tests
     var TesterExe: string:= TDLPaths.Repo('tests\dltester\Win64\Debug\DLTester1.exe');
     if not TFile.Exists(TesterExe) then
-      TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\dltester\build_dltester.ps1')], TDLPaths.RepoRoot, RunLimitMs);
+      RunDLBattery(['build', '--repo', TDLPaths.RepoRoot], TDLPaths.RepoRoot, RunLimitMs);
     FRec.Add('(c) setup: DLTester1.exe exists', TFile.Exists(TesterExe), TesterExe);
     var Exe: string:= TT3.Exe;
-    FRec.Add('(c) setup: an engine exe is available for the ported shard (pass -Exe)', (Exe <> '') and TFile.Exists(Exe), 'Exe=''' + Exe + '''');
+    FRec.Add('(c) setup: an engine exe is available for the ported shard (pass --exe)', (Exe <> '') and TFile.Exists(Exe), 'Exe=''' + Exe + '''');
     if TFile.Exists(TesterExe) and (Exe <> '') and TFile.Exists(Exe) then
     begin
-      var SingleRun: TRunnerOut:= InvokeRunner(['-NoBuild', '-Exe', Exe, '-Include', 'selftest,ported']);
-      var ShardRun: TRunnerOut:= InvokeRunner(['-NoBuild', '-Exe', Exe, '-ShardJobs', '2', '-Categories', 'selftest,ported']);
+      var SingleRun: TRunnerOut:= InvokeRunner(['--no-build', '--exe', Exe, '--include', 'selftest,ported']);
+      var ShardRun: TRunnerOut:= InvokeRunner(['--no-build', '--exe', Exe, '--shard-jobs', '2', '--categories', 'selftest,ported']);
       var SLine: TArray<string>:= Matching(SingleRun.Lines, '^DLTESTER \S+ shard=selftest,ported tests=\d+');
       var SN: Integer:= (if (Length(SLine) = 1) and TRegEx.IsMatch(SLine[0], 'tests=(\d+) pass=(\d+) fail=(\d+)', [roIgnoreCase]) then TestsOf(SLine[0]) else -1);
       var ShLines: TArray<string>:= Matching(ShardRun.Lines, '^DLTESTER \S+ shard=(selftest|ported) tests=\d+');
@@ -262,11 +276,11 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1S19ShardsCheck', ['setup: the area sources declare categories', '(a) -PlanOnly exits 0', '(a) unfiltered plan lists >= 2 shards',
+  TC4Registry.Add('T1S19ShardsCheck', ['setup: the area sources declare categories', '(a) --plan-only exits 0', '(a) unfiltered plan lists >= 2 shards',
     '(a) an --include shard exists for every category found in the sources', '(a) exactly one catch-all --exclude shard', '(a) the catch-all excludes every category',
-    '(a) shard count = categories + 1 catch-all', 'control: -Categories selftest plans exactly one shard and no catch-all',
-    'control: -Include selftest stays ONE filtered shard (the original single-process path)', FloorId, '(c) setup: DLTester1.exe exists',
-    '(c) setup: an engine exe is available for the ported shard (pass -Exe)', '(c) positive control: the single-process run selected tests (N > 0)',
+    '(a) shard count = categories + 1 catch-all', 'control: --categories selftest plans exactly one shard and no catch-all',
+    'control: --include selftest stays ONE filtered shard (the original single-process path)', FloorId, GuiId, '(c) setup: DLTester1.exe exists',
+    '(c) setup: an engine exe is available for the ported shard (pass --exe)', '(c) positive control: the single-process run selected tests (N > 0)',
     '(c) the single-process run exits 0', '(c) the sharded run exits 0', '(c) the sharded run printed one DLTESTER line per shard (2) and one shard=all total',
     '(c) both report the same total test count', '(c) the shard=all total equals the sum of the shard lines', '(c) both print the same set of [PASS] lines']);
   TDUnitX.RegisterTestFixture(TDLT4fs19DltesterShardsTest);

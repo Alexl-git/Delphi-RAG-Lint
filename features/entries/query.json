@@ -1,0 +1,64 @@
+{
+  "id": "query",
+  "title": "query",
+  "group": "search-navigation",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "0.1.0-alpha",
+  "summary": "Finds symbols by name or qualified name, and searches text, captions and SQL in the index",
+  "intro": "Read this to find where a symbol is declared or where a message or caption lives.",
+  "help": {
+    "what": "`drag-lint query` answers from the index: `--name` and `--qname` find declarations, `--text` searches string literals, form and SQL text and comment prose.",
+    "when": "Use it instead of a text search over the sources. For callers use `query find-callers`.",
+    "example": "```text\ndrag-lint query --name <symbol-name> --db <db>\ndrag-lint query --text \"<phrase>\" --db <db>\n```",
+    "flags": "--name and --qname select the symbol; --text searches text; --exact and --case-sensitive narrow the match; --db names the index; --json prints JSON."
+  },
+  "wikiPage": "query",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "query",
+      "example": "drag-lint query --kind <k> --all",
+      "usage": "drag-lint query --name <symbol-name> [--db ...] [--json] [--case-sensitive] [--exact]",
+      "flags": [
+        {
+          "name": "--name",
+          "arg": "<symbol-name>"
+        },
+        {
+          "name": "--db"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--case-sensitive",
+          "summary": "match case exactly; default: case-insensitive."
+        },
+        {
+          "name": "--exact",
+          "summary": "match the name exactly (no prefix or substring match)."
+        },
+        {
+          "name": "--substring",
+          "summary": "match the name as a substring."
+        },
+        {
+          "name": "--any-order",
+          "summary": "match the words in any order."
+        }
+      ],
+      "helpOrder": 2,
+      "help": ["  drag-lint query              --name  <symbol-name>  [--db ...] [--json] [--case-sensitive] [--exact] [--place library,project,repository]", "  drag-lint query              --qname <qualified>    [--db ...] [--json] [--case-sensitive]", "                               --name/--qname match CASE-INSENSITIVELY (Delphi identifiers are);", "                               --case-sensitive restores byte-exact matching.", "                               --name also accepts a QUALIFIED name (falls back to --qname on a dotted value).", "                               --exact suppresses the fuzzy fallback, so 0 rows means \"no such symbol\".", "                               JSON rows carry \"match_kind\": \"exact\" | \"fuzzy\" | \"substring\" (--name-like) -- reject \"fuzzy\" unless", "                               you want suggestions; a fuzzy row does NOT carry the name you asked for.", "                               --quiet suppresses the \"(loaded defaults from ...)\" stderr banner.", "  drag-lint query              --text \"<phrase>\" [--any-order|--substring] [--source pas|dfm|sql|md] [--kind <k>] [--limit N] [--db ...] [--json] [--place library,project,repository]", "       ^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).", "       ^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.", "       ^ a phrase must sit inside ONE string literal / comment: a message built as 'a ' + 'b' over several literals (or lines) is not one phrase -- search one piece, or --any-order.", "         Except SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).", "         A param / field named through a constant (ParamByName(FLD_X), FieldByName, FindParam, FindField) answers the constant's VALUE: each const hit is followed by its call sites (--kind name-ref, text FLD_X = value).", "         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).", "         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined|name-ref", "           (2.5) --kind literal leaves out the text of string constants and resourcestrings: ask --kind const or --kind resourcestring for those, or give no --kind", "         narrows it; --kind literal reproduces the pre-comment behaviour exactly.", "                               searches STRING LITERALS ONLY -- string constants, resourcestrings,", "                               DFM captions, SQL exception messages. NOT source text: identifiers,", "                               property assignments and type names are not in this corpus, so 0", "                               matches for those is correct, not a missing index. COMMENTS: doc", "                               comments ARE searchable -- `query find --doc-contains \"<phrase>\"`.", "                               Only BODY-INLINE comments need grep. (INBOX 2.7; the old line here", "                               sent people to grep for prose the index already had.)"]
+    }
+  ],
+  "audience": "both",
+  "requires": ["index"],
+  "pitfalls": ["A stale index answers short: reindex after editing."],
+  "verified": {
+    "date": "2026-12-24",
+    "by": "ENGINE",
+    "build": "2.5.0",
+    "surfaceHash": "ef06d78126be56013239bdbba33765c900e89f362fb86b6c341ef8b0a9bda1c6"
+  }
+}

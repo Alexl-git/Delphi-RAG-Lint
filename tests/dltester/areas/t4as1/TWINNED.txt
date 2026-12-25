@@ -19,6 +19,6 @@ run_impact_all_projects.ps1 -> DLT.T4as1.ImpactAllProjects   (41 tests; private 
 
 RUNNER-RED: none (run_library_drift_excluded_root exits 1 on a tree without src\cli\Win64\Debug because it drops -Exe; with an engine there it passes 8/8 -- runner defect, twin agrees with the passing run).
 SKIP-ONLY: none.
-SKIPPED: run_backlog_index_guard (gitignored docs, SKIP on a clean tree), run_default_engine_fallback_guard (PowerShell AST meta-guard) -- skipped.lst / REDESIGN.txt in the lane folder.
+SKIPPED: run_default_engine_fallback_guard (PowerShell AST meta-guard) -- skipped.lst / REDESIGN.txt in the lane folder.
 run_q2rules.ps1 -> DLT.T4as1.Q2rules   (22 tests; from lane v168-dtest4a-h2 40c2023e2, RUN 2 data-clump ships OFF since 1.68) DELETED 2.1 N08 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 22 of 22)
 UNTWINNED: none.

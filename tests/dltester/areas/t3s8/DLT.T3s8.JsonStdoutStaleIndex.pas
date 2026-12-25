@@ -32,14 +32,13 @@ implementation
 
 uses
   System.SysUtils,
+  System.DateUtils,
   System.IOUtils,
   System.JSON,
   DLT.Process,
   DLT.T3s1.Common;
 
 const
-  /// <summary>Wait that makes the edit move the modification time of the indexed file.</summary>
-  MTIME_WAIT_MS = 1100;
   CTL_FRESH_NO_NOTE = 'CONTROL: a fresh index prints no staleness note';
   CTL_STALE_ON_STDERR = 'CONTROL: the edited index IS stale -- the note is on STDERR';
   CTL_NOT_ON_STDOUT = 'CONTROL: and NOT on stdout';
@@ -205,8 +204,8 @@ begin
     RunAll(FRec, Fx, 'FRESH', Db, U1, False);
 
     // ---- make it stale: a real CONTENT change to an indexed member
-    Sleep(MTIME_WAIT_MS);
     TFile.AppendAllText(U1, '{ edited after indexing }'#13#10, TEncoding.ASCII);
+    TFile.SetLastWriteTime(U1, IncMinute(Now)); { set, not slept for }
     var Stale: TDLProcResult:= TT3.Go(Fx, ['reverse-calltree', '--qname', 'U1.Bar', '--format', 'json', '--db', Db]);
     FRec.Add(CTL_STALE_ON_STDERR, C4Rx(Stale.StdErr, STALE_NOTE), 'if this fails the fixture never went stale and every stale assertion proves nothing');
     FRec.Add(CTL_NOT_ON_STDOUT, not C4Rx(Stale.StdOut, 'drag-lint: note'), Stale.StdOut);

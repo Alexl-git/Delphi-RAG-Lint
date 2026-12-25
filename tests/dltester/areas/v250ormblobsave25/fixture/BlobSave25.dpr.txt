@@ -1,0 +1,156 @@
+program BlobSave25;
+{ One line per step: <table>|<step>|<what the database holds>|<what Load gives>. A failed step prints the exception instead. }
+{$APPTYPE CONSOLE}
+uses
+  System.SysUtils, FireDAC.Comp.Client, IuMicObject, uOrmTestDb,
+  iBTX25, uBTX25, uBTX25_SERVER, iSML25, uSML25, uSML25_SERVER, iSKY25, uSKY25, uSKY25_SERVER;
+
+const
+  LONG_LINES = 5000;
+  { Cyrillic, the euro sign, CJK and a surrogate pair }
+  WIDE_TEXT = #$0416#$0438#$20AC#$4E2D#$D83D#$DE00;
+
+function Db(const pSql: string): string;
+var
+  Q: TFDQuery;
+begin
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= OrmTestThreadStorage.DataBase;
+    Q.Open(pSql);
+    Result:= if Q.IsEmpty then '(no row)' else if Q.Fields[0].IsNull then 'NULL' else Q.Fields[0].AsString;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure Report(const pTable, pStep: string; const pRun: TFunc<string>);
+begin
+  try
+    Writeln(pTable, '|', pStep, '|', pRun());
+  except
+    on E: Exception do
+      Writeln(pTable, '|', pStep, '|', E.ClassName, ' ', E.Message);
+  end;
+end;
+
+procedure Need(pOk: Boolean; const pWhat: string);
+begin
+  if not pOk then
+    raise Exception.Create(pWhat + ' = False');
+end;
+
+function LongText: string;
+begin
+  var B: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var I: Integer:= 1 to LONG_LINES do
+      B.Append('line ').Append(I).Append(' ').Append(WIDE_TEXT).Append(#13#10);
+    Result:= B.ToString;
+  finally
+    B.Free;
+  end;
+end;
+
+{ the characters the database counts, then whether Load gives the saved text back }
+function Text(const pValue: string): string;
+begin
+  var D: IDataService<ImcBTX25>:= TDataService_BTX25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var O: ImcBTX25:= TmcBTX25.Create(nil);
+  O.ID:= 1;
+  O.C.Text:= pValue;
+  Need(D.Save(O), 'Save');
+  var L: ImcBTX25:= TmcBTX25.Create(nil);
+  L.ID:= 1;
+  L.C.Text:= 'before Load';
+  Need(D.Load(L), 'Load');
+  Result:= Db('SELECT CHAR_LENGTH(C) FROM BTX25 WHERE ID = 1') + '|' + (if L.C.Text = O.C.Text then 'same' else 'DIFFERS');
+end;
+
+function TextNull: string;
+begin
+  OrmTestThreadStorage.DataBase.ExecSQL('INSERT INTO BTX25 (ID, C) VALUES (2, NULL)');
+  var D: IDataService<ImcBTX25>:= TDataService_BTX25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var L: ImcBTX25:= TmcBTX25.Create(nil);
+  L.ID:= 2;
+  L.C.Text:= 'before Load';
+  Need(D.Load(L), 'Load');
+  Result:= Length(L.C.Text).ToString;
+  Need(D.Save(L), 'Save');
+  Result:= Db('SELECT COALESCE(CHAR_LENGTH(C), 0) FROM BTX25 WHERE ID = 2') + '|' + Result;
+end;
+
+function Small(pValue: Integer): string;
+begin
+  var D: IDataService<ImcSML25>:= TDataService_SML25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var O: ImcSML25:= TmcSML25.Create(nil);
+  O.ID:= 1;
+  O.C:= pValue;
+  Need(D.Save(O), 'Save');
+  var L: ImcSML25:= TmcSML25.Create(nil);
+  L.ID:= 1;
+  L.C:= 99;
+  Need(D.Load(L), 'Load');
+  Result:= Db('SELECT C FROM SML25 WHERE ID = 1') + '|' + IntToStr(L.C);
+end;
+
+{ a value SMALLINT cannot hold: refused, the stored value stays }
+function SmallTooBig: string;
+begin
+  var D: IDataService<ImcSML25>:= TDataService_SML25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var O: ImcSML25:= TmcSML25.Create(nil);
+  O.ID:= 1;
+  O.C:= 70000;
+  var Saved: Boolean:= False;
+  try
+    Saved:= D.Save(O);
+  except
+    on E: Exception do
+      Saved:= False;
+  end;
+  Result:= Db('SELECT C FROM SML25 WHERE ID = 1') + '|' + (if Saved then 'SAVED' else 'refused');
+end;
+
+function Key(pNumber: Integer): string;
+begin
+  var D: IDataService<ImcSKY25>:= TDataService_SKY25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var O: ImcSKY25:= TmcSKY25.Create(nil);
+  O.C:= 12;
+  O.N:= pNumber;
+  Need(D.Save(O), 'Save');
+  var L: ImcSKY25:= TmcSKY25.Create(nil);
+  L.C:= 12;
+  Need(D.Load(L), 'Load');
+  Result:= Db('SELECT COUNT(*) FROM SKY25') + '|' + L.N.ToString;
+end;
+
+{ key 65548 cut to 16 bits is 12, the row Key saved }
+function KeyTooBig: string;
+begin
+  var D: IDataService<ImcSKY25>:= TDataService_SKY25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var L: ImcSKY25:= TmcSKY25.Create(nil);
+  L.C:= 65548;
+  var Loaded: Boolean:= False;
+  try
+    Loaded:= D.Load(L);
+  except
+    on E: Exception do
+      Loaded:= False;
+  end;
+  Result:= Db('SELECT COUNT(*) FROM SKY25') + '|' + (if Loaded then 'LOADED' else 'refused');
+end;
+
+begin
+  Report('BTX25', 'insert', function: string begin Result:= Text('two'#13#10'lines') end);
+  Report('BTX25', 'wide', function: string begin Result:= Text(WIDE_TEXT) end);
+  Report('BTX25', 'long', function: string begin Result:= Text(LongText) end);
+  Report('BTX25', 'empty', function: string begin Result:= Text('') end);
+  Report('BTX25', 'null', TextNull);
+  Report('SML25', 'insert', function: string begin Result:= Small(123) end);
+  Report('SML25', 'low', function: string begin Result:= Small(-32768) end);
+  Report('SML25', 'high', function: string begin Result:= Small(32767) end);
+  Report('SML25', 'toobig', SmallTooBig);
+  Report('SKY25', 'insert', function: string begin Result:= Key(7) end);
+  Report('SKY25', 'update', function: string begin Result:= Key(8) end);
+  Report('SKY25', 'toobig', KeyTooBig);
+end.

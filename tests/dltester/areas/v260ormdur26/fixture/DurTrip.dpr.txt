@@ -1,0 +1,209 @@
+program DurTrip;
+
+{ ORMDUR26: load -> object -> stream -> object -> save -> load of a duration, bit for bit, against the generated uDUR26 and
+  a private embedded Firebird. Load and save run regions 8A, 9A, 8K, 8, 9K and 9 of the generated uDUR26_SERVER.
+  Prints ROUNDTRIP OK; exit 1 with FAIL <what> otherwise. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.TimeSpan, Data.DB, Data.SqlTimSt, FireDAC.Comp.Client, FireDAC.Stan.Def,
+  FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait,
+  uMicBinaryStream, uBindFx, uDUR26, uDUR26_SERVER;
+
+type
+  TCrack = class(TmcDUR26);
+  TServer = class(TDataService_DUR26_SERVER);
+
+procedure Need(pOk: Boolean; const pWhat: string);
+begin
+  if pOk then
+    Exit;
+  Writeln('FAIL ', pWhat);
+  Halt(1);
+end;
+
+{ BinWrite of pFrom, BinRead into pTo }
+procedure ThroughStream(pFrom, pTo: TCrack);
+begin
+  var M: TMemoryStream:= TMemoryStream.Create;
+  try
+    var W: TMicBinaryWriter:= TMicBinaryWriter.Create(M);
+    try
+      pFrom.BinWrite(W);
+    finally
+      W.Free;
+    end;
+    M.Position:= 0;
+    var R: TMicBinaryReader:= TMicBinaryReader.Create(M);
+    try
+      pTo.BinRead(R);
+    finally
+      R.Free;
+    end;
+    Need(M.Position = M.Size, 'the stream was not read to its end');
+  finally
+    M.Free;
+  end;
+end;
+
+{ a new database beside the exe, on the private engine in the folder fb }
+function OpenScratch(pLink: TFDPhysFBDriverLink): TFDConnection;
+begin
+  var Home: string:= ExtractFilePath(ParamStr(0));
+  pLink.VendorLib:= Home + 'fb\fbclient.dll';
+  pLink.Embedded:= True;
+  Result:= TFDConnection.Create(nil);
+  Result.DriverName:= 'FB';
+  Result.Params.Values['Database']:= Home + 'scratch.fdb';
+  Result.Params.Values['User_Name']:= 'SYSDBA';
+  Result.Params.Values['CreateDatabase']:= 'Yes';
+  Result.LoginPrompt:= False;
+  Result.Open;
+end;
+
+function Bits(const pValue: Double): Int64;
+begin
+  Result:= PInt64(@pValue)^;
+end;
+
+const
+  { days as stored: 0, 30 h, 3062 d, 1.5 ms, 1 s, 1 min, 1/3 d, -2.5 h, 100 ns, and two results of a subtraction of
+    timestamps (last bits that no tick count reproduces) }
+  VALUE_BITS: array [0 .. 10] of Int64 = (0, $3FF4000000000000, $40A7EC0000000000, $3E52A42F961F79B9, $3EE845C8A0CE5129,
+    $3F46C16C16C16C17, $3FD5555555555555, Int64($BFBAAAAAAAAAAAAB), $3D745C7FE3BC40B0, $3FD5555540000000, $3FF3C0CA45880000);
+  VALUE_TICKS: array [0 .. 8] of Int64 = (0, 1080000000000, 2645568000000000, 15000, 10000000, 600000000, 288000000000,
+    -90000000000, 1);
+
+{ a service of the generated server unit on pConnection, its two statements prepared; the service frees both queries }
+function NewServer(pConnection: TFDConnection): TServer;
+begin
+  Result:= TServer.Create(nil, nil);
+  Result.FQryLoad:= TFDQuery.Create(nil);
+  Result.FQryLoad.Connection:= pConnection;
+  Result.PrepareLoadSql;
+  Result.FQrySave:= TFDCommand.Create(nil);
+  Result.FQrySave.Connection:= pConnection;
+  Result.PrepareSaveSql;
+end;
+
+{ regions 8K and 8, then Modified off, as TMicServerDataService.Load does it }
+procedure LoadRow(pServer: TServer; pObj: TCrack; pId: Integer);
+begin
+  pObj.ID:= pId;
+  pServer.LoadKeys(pObj);
+  pServer.FQryLoad.Open;
+  Need(not pServer.FQryLoad.IsEmpty, Format('row %d not found', [pId]));
+  Need(pServer.FQryLoad.FieldByName('RUN_TIME').DataType = ftFloat, 'the dataset field is no ftFloat');
+  pServer.ReadRow(pObj);
+  pServer.FQryLoad.Close;
+  pObj.Modified:= False;
+end;
+
+{ regions 9K and 9 }
+procedure SaveRow(pServer: TServer; pObj: TCrack);
+begin
+  pServer.SaveKeys(pObj);
+  pServer.WriteParams(pObj);
+  Need(pServer.FQrySave.Params.ParamByName('RUN_TIME').DataType = ftFloat, 'the save parameter is no ftFloat');
+  pServer.FQrySave.Execute;
+end;
+
+function DbBits(pConnection: TFDConnection; const pColumn: string; pId: Integer): Int64;
+begin
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pConnection;
+    Q.Open('SELECT ' + pColumn + ' FROM DUR26 WHERE ID = ' + IntToStr(pId));
+    Result:= Bits(Q.Fields[0].AsFloat);
+  finally
+    Q.Free;
+  end;
+end;
+
+{ rows 1..11 hold VALUE_BITS[0..10] }
+procedure Trip(pConnection: TFDConnection; pServer: TServer; pIndex: Integer);
+var
+  A, B, C: TCrack;
+begin
+  var Id: Integer:= pIndex + 1;
+  var Stored: Double:= PDouble(@VALUE_BITS[pIndex])^;
+  { an owner switches the reference counting of a row object off }
+  var Keeper: TComponent:= TComponent.Create(nil);
+  try
+    A:= TCrack.Create(Keeper);
+    B:= TCrack.Create(Keeper);
+    C:= TCrack.Create(Keeper);
+    pConnection.ExecSQL('INSERT INTO DUR26 (ID, RUN_TIME, SETUP_TIME) VALUES (:I, :D, :E)', [Id, Stored, Stored],
+      [ftInteger, ftFloat, ftFloat]);
+    LoadRow(pServer, A, Id);
+    if pIndex <= High(VALUE_TICKS) then
+      Need(A.RUN_TIME.Ticks = VALUE_TICKS[pIndex], Format('value %d: ticks %d', [pIndex, A.RUN_TIME.Ticks]));
+    A.RUN_TIME:= A.RUN_TIME;
+    Need(not A.Modified, Format('value %d: setting the same duration marked the object modified', [pIndex]));
+    ThroughStream(A, B);
+    C.Assign(B);
+    { other bits first, so that a save that writes nothing is seen }
+    pConnection.ExecSQL('UPDATE DUR26 SET RUN_TIME = 77, SETUP_TIME = 77 WHERE ID = ' + IntToStr(Id));
+    SaveRow(pServer, C);
+    for var Column: string in ['RUN_TIME', 'SETUP_TIME'] do
+      Need(DbBits(pConnection, Column, Id) = VALUE_BITS[pIndex], Format(
+        'value %d: load and save without an edit changed the bits of %s to %x', [pIndex, Column, DbBits(pConnection, Column, Id)]));
+
+    var Edited: TTimeSpan:= TTimeSpan.FromTicks(A.RUN_TIME.Ticks + 1);
+    A.RUN_TIME:= Edited;
+    Need(A.Modified, Format('value %d: an edit of one tick did not mark the object modified', [pIndex]));
+    SaveRow(pServer, A);
+    LoadRow(pServer, B, Id);
+    Need(B.RUN_TIME.Ticks = Edited.Ticks, Format('value %d: the edit is lost', [pIndex]));
+    B.RUN_TIME:= TTimeSpan.Zero;
+    SaveRow(pServer, B);
+    Need(DbBits(pConnection, 'RUN_TIME', Id) = 0, Format('value %d: no duration is not stored as 0', [pIndex]));
+    Need(DbBits(pConnection, 'SETUP_TIME', Id) = VALUE_BITS[pIndex], Format('value %d: an edit of RUN_TIME changed SETUP_TIME', [pIndex]));
+  finally
+    Keeper.Free;
+  end;
+end;
+
+{ 0 = none: what a new object holds and saves }
+procedure NewObjectHoldsNone(pConnection: TFDConnection; pServer: TServer);
+const
+  NEW_ID = 100;
+begin
+  var Keeper: TComponent:= TComponent.Create(nil);
+  try
+    var A: TCrack:= TCrack.Create(Keeper);
+    A.Initialize;
+    Need((A.RUN_TIME.Ticks = 0) and (Bits(A.RUN_TIME_Stored) = 0), 'a new object has a duration');
+    A.ID:= NEW_ID;
+    SaveRow(pServer, A);
+    Need(DbBits(pConnection, 'RUN_TIME', NEW_ID) = 0, 'a new object does not save 0');
+  finally
+    Keeper.Free;
+  end;
+end;
+begin
+  try
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    var Connection: TFDConnection:= OpenScratch(Link);
+    Connection.ExecSQL('CREATE DOMAIN D_DURATION AS DOUBLE PRECISION DEFAULT 0 NOT NULL');
+    Connection.ExecSQL('CREATE TABLE DUR26 (ID INTEGER NOT NULL PRIMARY KEY, RUN_TIME D_DURATION, SETUP_TIME D_DURATION, ' +
+      'PLAIN DOUBLE PRECISION)');
+    var Server: TServer:= NewServer(Connection);
+    for var I: Integer:= Low(VALUE_BITS) to High(VALUE_BITS) do
+      Trip(Connection, Server, I);
+    NewObjectHoldsNone(Connection, Server);
+    Server.Free;
+    { control: what a read function on TTimeSpan.FromDays would do to 1.5 ms }
+    Need(TTimeSpan.FromDays(1.5 / MSecsPerDay).Ticks <> 15000, 'TTimeSpan.FromDays no longer rounds to milliseconds');
+    Connection.Free;
+    Link.Free;
+    Writeln('ROUNDTRIP OK');
+  except
+    on E: Exception do
+    begin
+      Writeln('FAIL ', E.ClassName, ': ', E.Message);
+      Halt(1);
+    end;
+  end;
+end.

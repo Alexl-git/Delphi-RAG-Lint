@@ -122,9 +122,10 @@ DelphiLSP, which does not implement them.
 * **VS Code** -- extension included at `editors\vscode\drag-lint\`.
 * **Neovim / Helix / anything else** -- point the client at `drag-lint lsp` over
   stdio.
-* **Zed** -- syntax highlighting works today via the tree-sitter grammars;
-  registering the language server needs a small Rust/WASM extension that is
-  specified but **not built**.
+* **Zed** -- The Zed extension (syntax highlighting and registration of the drag-lint language server) is not part of the drag-lint
+  release; it lives in the grammar repository https://github.com/Alexl-git/tree-sitter-delphi13 under `editors/zed`.
+  To get it, clone that repository and run `zed: install dev extension` in Zed on its `editors/zed` folder (Zed compiles
+  it, so install Rust with rustup first).
 
 Full settings and the Rust extension spec: `docs/EDITORS.md` in the repository.
 

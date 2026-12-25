@@ -80,6 +80,28 @@ function TryFbFieldAccessor(pType, pSubType: Integer; out pAccessor: string): Bo
 /// </remarks>
 function TryFbFieldVarType(pType, pSubType, pLength: Integer; out pVarType: string): Boolean;
 
+/// <summary>Whether a TFDParam setter gives the prepared parameter of a column another data type, which FireDAC refuses when the
+/// statement is executed (-338 "Param type changed").</summary>
+/// <param name="pType">RDB$FIELD_TYPE; 0 when the repository does not know it.</param>
+/// <param name="pAccessor">The TFDParam property, e.g. AsInteger.</param>
+/// <returns>True for AsDateTime on DATE (12), TIME (13) and TIME WITH TIME ZONE (28), AsInteger on SMALLINT (7), AsString on a
+/// BLOB (261) and AsFMTBCD on a NUMERIC / DECIMAL of up to 9 digits (7, 8); False for every other pair.</returns>
+/// <remarks>Not the whole list of pairs FireDAC refuses: tests\dltester\KNOWN-ISSUES-2.5.md names the others.</remarks>
+function FbAccessorRetypes(pType: Integer; const pAccessor: string): Boolean;
+
+/// <summary>2.6 ORMSAVE26: whether a column is a CHAR / VARCHAR in character set OCTETS. FireDAC types its parameter ftBytes / ftVarBytes
+/// and its field TBytesField / TVarBytesField, whatever the Delphi type of the property is.</summary>
+/// <param name="pType">RDB$FIELD_TYPE.</param>
+/// <param name="pSubType">RDB$FIELD_SUB_TYPE: 1 for BINARY / VARBINARY; Firebird 4 stores 0 for CHARACTER SET OCTETS.</param>
+/// <param name="pCharset">The character set name; empty when the repository does not know it.</param>
+/// <returns>True for type 14 or 37 with sub type 1 or character set OCTETS.</returns>
+function FbIsOctets(pType, pSubType: Integer; const pCharset: string): Boolean;
+
+/// <summary>2.6 ORMSAVE26: whether the column is a VARCHAR / VARBINARY (type 37), whose OCTETS parameter FireDAC types ftVarBytes.</summary>
+/// <param name="pType">RDB$FIELD_TYPE; 0 when the repository does not know it.</param>
+/// <returns>True for 37; False for a CHAR / BINARY and for every other type.</returns>
+function FbIsVarying(pType: Integer): Boolean;
+
 implementation
 
 uses
@@ -177,6 +199,31 @@ begin
   pVarType := Item.VarType;
   if Result and (pType = FB_TYPE_CHAR) and (pSubType = 1) and (pLength = 1) then
     pVarType := 'Byte';
+end;
+
+function FbAccessorRetypes(pType: Integer; const pAccessor: string): Boolean;
+begin
+  case pType of
+    FB_TYPE_DATE, FB_TYPE_TIME, FB_TYPE_TIME_TZ: Result := SameText(pAccessor, 'AsDateTime');
+    FB_TYPE_SHORT: Result := SameText(pAccessor, 'AsInteger') or SameText(pAccessor, 'AsFMTBCD');
+    FB_TYPE_LONG: Result := SameText(pAccessor, 'AsFMTBCD');
+    FB_TYPE_BLOB: Result := SameText(pAccessor, 'AsString');
+  else
+    Result := False;
+  end;
+end;
+
+function FbIsOctets(pType, pSubType: Integer; const pCharset: string): Boolean;
+const
+  SUB_TYPE_BINARY = 1;
+  CHARSET_OCTETS = 'OCTETS';
+begin
+  Result := (pType in [FB_TYPE_CHAR, FB_TYPE_VARCHAR]) and ((pSubType = SUB_TYPE_BINARY) or SameText(pCharset, CHARSET_OCTETS));
+end;
+
+function FbIsVarying(pType: Integer): Boolean;
+begin
+  Result := pType = FB_TYPE_VARCHAR;
 end;
 
 end.

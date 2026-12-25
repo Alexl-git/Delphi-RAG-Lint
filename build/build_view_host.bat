@@ -8,10 +8,6 @@ REM
 REM v230 ELCOND23: EurekaLog error reports are optional, as in build_dl_console.bat. DL_EUREKALOG=1 builds WITH
 REM EurekaLog (ecc32 required: fails without), 0 WITHOUT, unset = auto: on when ecc32 is installed, off elsewhere.
 setlocal
-set RSVARS="C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
-call %RSVARS%
-if errorlevel 1 exit /b 1
-
 set HERE=%~dp0
 set ROOT=%HERE%..
 
@@ -23,6 +19,22 @@ if exist "%ECC%" goto :elchecked
 echo ERROR: DL_EUREKALOG=1 but EurekaLog's ecc32.exe is not installed (set DL_EUREKALOG=0 to build without EurekaLog)
 exit /b 1
 :elchecked
+
+REM DL_VIEW_HOST_PREBUILT=1: as DL_CONSOLE_PREBUILT in build_dl_console.bat -- the exe that DLBattery.exe prepare built is kept.
+if not "%DL_VIEW_HOST_PREBUILT%"=="1" goto :build
+set OUTEXE=%ROOT%\src\tools\view-host\Win64\Debug\drag-lint-view.exe
+if not exist "%OUTEXE%" goto :build
+if not "%DL_EUREKALOG%"=="1" goto :keep
+pwsh -NoProfile -File "%HERE%check_eurekalog_exe.ps1" -Exe "%OUTEXE%"
+if errorlevel 1 goto :build
+:keep
+echo OK: kept the prebuilt Win64 drag-lint-view.exe
+exit /b 0
+
+:build
+set RSVARS="C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call %RSVARS%
+if errorlevel 1 exit /b 1
 
 cd /D "%ROOT%\src\tools\view-host"
 msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /p:DL_EUREKALOG=%DL_EUREKALOG% /v:minimal drag-lint-view.dproj

@@ -493,7 +493,7 @@ var
   var
     Locals: TList<string>;
     All   : TList<TTSNode>;
-    N, Rhs, Scope: TTSNode;
+    N, Lhs, Rhs, Scope: TTSNode;
     Target, Ctor : string;
   begin
     Locals:= LocalNames(ADefProc);
@@ -507,12 +507,16 @@ var
         Ctor:= Canon(NodeStr(if Rhs.NodeType = 'exprCall' then Rhs.ChildByField('entity') else Rhs));
         if not EndsText('.create', Ctor) then Continue;
         if not IsNetClient(Copy(Ctor, 1, Length(Ctor) - Length('.create'))) then Continue;
-        Target:= Canon(NodeStr(N.ChildByField('lhs')));
-        Scope:= if Locals.IndexOf(Target) >= 0 then ADefProc else ARoot;
+        { 2.6 FPFIX26-2: `var Client:= THTTPClient.Create` -- the name, not the text `var Client`, is what the timeouts are set on }
+        Lhs:= N.ChildByField('lhs');
+        var IsInline: Boolean:= Lhs.NodeType = 'varAssignDef';
+        if IsInline then Lhs:= Lhs.NamedChild(1); // child 0 is the word var
+        Target:= Canon(NodeStr(Lhs));
+        Scope:= if IsInline or (Locals.IndexOf(Target) >= 0) then ADefProc else ARoot;
         if not (SetsTimeout(Scope, Target) or PassedAsArgument(Scope, Target)) then
           Emit(N, RULE_NET, Format('%s is created without any timeout being set on it -- a stalled peer blocks ' +
             'the call forever; assign ReadTimeout / ConnectTimeout (or the client''s equivalent)',
-            [NodeStr(N.ChildByField('lhs'))]));
+            [NodeStr(Lhs)]));
       end;
     finally
       All.Free;

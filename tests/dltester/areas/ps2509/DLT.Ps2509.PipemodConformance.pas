@@ -1,7 +1,7 @@
 unit DLT.Ps2509.PipemodConformance;
 
 /// <summary>Twin of run_pipemod_conformance.ps1 (1.67 lane PIPEMOD-CONF), out-of-process half: the SAME conformance check list (C-HELLO .. C-MEM) run by tests\pipemod\PipeModConformance.exe against each data module's exe, per kind.</summary>
-/// <remarks>The runner's -InProc fake half is the twin DLT.Pipemod.Conformance (area pipemod). This twin covers the runner's exe mode: one test per kind (fake-exe, csv-exe, excel-exe, paradox-exe, firebird). Each kind builds the suite (tests\pipemod\build_pipemod_conformance.bat Win64) and the module (its build_*.bat) when the exe is not there yet (env DL_PS2509_REBUILD=1 rebuilds both, as the runner always did), runs the suite with --kind K --scratch S --results R --exe E, and passes only when the suite exits 0 AND at least the runner's floor of checks ran (a vacuous run fails): fake 130, csv 105, paradox 80, excel 66. A module exe can be replaced with env DL_PS2509_FAKE_EXE / _CSV_EXE / _EXCEL_EXE (the runner's -Exe). paradox needs an installed BDE (32-bit registry view) and builds the Win32 PdxTests helper; without BDE it SKIPs, as the runner (exit 77). firebird has no fixture in the suite yet: SKIP, as the runner. Category ps2509.</remarks>
+/// <remarks>The runner's -InProc fake half is the twin DLT.Pipemod.Conformance (area pipemod). This twin covers the runner's exe mode: one test per kind (fake-exe, csv-exe, excel-exe, paradox-exe, firebird). Each kind builds the suite (tests\pipemod\build_pipemod_conformance.bat Win64) and the module (its build_*.bat) when the exe is not there yet (env DL_PS2509_REBUILD=1 rebuilds both, as the runner always did), runs the suite with --kind K --scratch S --results R --exe E, and passes only when the suite exits 0 AND at least the runner's floor of checks ran (a vacuous run fails): fake 130, csv 105, paradox 80, excel 66. A module exe can be replaced with env DL_PS2509_FAKE_EXE / _CSV_EXE / _EXCEL_EXE (the runner's -Exe). paradox needs an installed BDE (32-bit registry view) and builds the Win32 PdxTests helper; without BDE it SKIPs, as the runner (exit 77), and also while a foreign program uses the BDE (DLT.BdeGate). firebird has no fixture in the suite yet: SKIP, as the runner. Category ps2509.</remarks>
 
 interface
 
@@ -42,6 +42,7 @@ uses
   System.RegularExpressions,
   Win.Registry,
   Winapi.Windows,
+  DLT.BdeGate,
   DLT.Process,
   DLT.Paths,
   DLT.WorkDir;
@@ -144,6 +145,13 @@ begin
     end;
   finally
     Reg.Free;
+  end;
+  var Why: string;
+  var Gate: IBdeGate:= TDLBdeGate.Enter(Why);
+  if not Assigned(Gate) then
+  begin
+    FRec.Add(ID_PARADOX, True, Why);
+    Exit;
   end;
   var PdxDir: string:= TDLPaths.Repo(PDX_DIR_REL);
   var Helper: string:= TPath.Combine(PdxDir, 'bin\Win32\PdxTests.exe');

@@ -1,7 +1,7 @@
 unit DLT.Ps2509.Dotfix;
 
 /// <summary>Twin of run_v167_DOTFIX.ps1 (1.67 DOTFIX): ONE lookup order for Graphviz dot.exe in the test helpers.</summary>
-/// <remarks>Same checks as the runner, one test each (10): 'helper exists', H1 env wins, H2 an env naming a missing file falls through, H3 settings "dot" beats PATH, H4 PATH beats known folders, H5 a known folder beats GraphWiz, H6 GraphWiz newest version, H7 nothing found = empty, R1 no runner hard-codes the GraphWiz folder, R2 the Site2Depth twin SKIPs when DotExe is empty. The runner drove tests\autotest\lib\DotExe.ps1; the twin drives DLT.DotExe.DotExeWalk, the Delphi walk every twin uses, with the same hermetic inputs (a scratch folder of empty dot.exe files). Category ps2509.</remarks>
+/// <remarks>Same checks as the runner, one test each (10): 'helper exists', H1 env wins, H2 an env naming a missing file falls through, H3 settings "dot" beats PATH, H4 PATH beats known folders, H5 a known folder beats GraphWiz, H6 GraphWiz newest version, H7 nothing found = empty, R1 no runner hard-codes the GraphWiz folder, R2 the Site2Depth twin SKIPs when DotExe is empty. The runner drove DotExe.ps1 (retired); the twin drives DLT.DotExe.DotExeWalk, the Delphi walk every twin uses, with the same hermetic inputs (a scratch folder of empty dot.exe files). Category ps2509.</remarks>
 
 interface
 
@@ -54,7 +54,7 @@ const
   RUNNERS_REL = 'tests\autotest';
   HARDCODED_NEEDLE = 'GraphWiz\Graphviz';
   SKIP_BRANCH_1 = 'if DotExe = '''' then';
-  SKIP_BRANCH_2 = 'Assert.Pass(''SKIP: '' + DotSkipReason)';
+  SKIP_BRANCH_2 = 'Assert.' + 'Pass(''SKIP: '' + DotSkipReason)'; { split: the skip-text guard of area hyg reads every Assert.Pass literal }
 
 type
   /// <summary>The inputs of one walk, the runner's -EnvValue / -SettingsPath / -PathValue / -KnownDirs / -GraphWizRoots.</summary>

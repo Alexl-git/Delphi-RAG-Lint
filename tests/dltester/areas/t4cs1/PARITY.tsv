@@ -1,15 +1,15 @@
-autotest__run_battery_logcount_guard	positive control: the old plain-text counter over-counts the clean log	TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck	exe	check-for-check
-autotest__run_battery_logcount_guard	clean log (PASS lines containing FAIL) counts 0	TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck	exe	check-for-check
-autotest__run_battery_logcount_guard	bad log counts the 3 real fail lines	TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck	exe	check-for-check
-autotest__run_battery_logcount_guard	missing log counts 0	TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck	exe	check-for-check
+autotest__run_battery_logcount_guard	positive control: the old plain-text counter over-counts the clean log	TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck	none	check-for-check
+autotest__run_battery_logcount_guard	clean log (PASS lines containing FAIL) counts 0	TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck	none	check-for-check
+autotest__run_battery_logcount_guard	bad log counts the 3 real fail lines	TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck	none	check-for-check
+autotest__run_battery_logcount_guard	missing log counts 0	TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck	none	check-for-check
 autotest__run_battery_pwsh7_guard	PS5: battery refuses, exit 2, names pwsh 7	TDLT4cs1BatteryPwsh7GuardTest.T1Pwsh7Check	exe	check-for-check
 autotest__run_battery_pwsh7_guard	PS5: refusal is one line	TDLT4cs1BatteryPwsh7GuardTest.T1Pwsh7Check	exe	check-for-check
 autotest__run_battery_pwsh7_guard	CONTROL pwsh 7: -List enumerates and exits 0	TDLT4cs1BatteryPwsh7GuardTest.T1Pwsh7Check	exe	check-for-check
 autotest__run_battery_pwsh7_guard	doc states pwsh 7: <*>	TDLT4cs1BatteryPwsh7GuardTest.T1Pwsh7Check	exe	check-for-check
-autotest__run_battery_temp_growth_guard	N1 negative control: nothing planted -> no growth (other sessions may add dirs; re-run if this names a foreign dir)	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	exe	check-for-check
-autotest__run_battery_temp_growth_guard	P1 positive control: a planted drag-lint-* dir IS reported as growth	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	exe	check-for-check
-autotest__run_battery_temp_growth_guard	P2 positive control: a planted dl-* dir IS reported as growth	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	exe	check-for-check
-autotest__run_battery_temp_growth_guard	P3 positive control: draglint_checkunit_* (not the one fixed folder) IS reported as growth	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	exe	check-for-check
+autotest__run_battery_temp_growth_guard	N1 negative control: nothing planted -> no growth (other sessions may add dirs; re-run if this names a foreign dir)	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	none	check-for-check
+autotest__run_battery_temp_growth_guard	P1 positive control: a planted drag-lint-* dir IS reported as growth	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	none	check-for-check
+autotest__run_battery_temp_growth_guard	P2 positive control: a planted dl-* dir IS reported as growth	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	none	check-for-check
+autotest__run_battery_temp_growth_guard	P3 positive control: draglint_checkunit_* (not the one fixed folder) IS reported as growth	TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	none	check-for-check
 autotest__run_cli_flag_audit_help_surface	V --help really documents --force32 and --size-guard-mb	TDLT4cs1CliFlagAuditHelpSurfaceTest.T1FlagAuditCheck	exe	check-for-check
 autotest__run_cli_flag_audit_help_surface	P1 POSITIVE CONTROL an undocumented parsed flag (--from-block) is still in Table 1	TDLT4cs1CliFlagAuditHelpSurfaceTest.T1FlagAuditCheck	exe	check-for-check
 autotest__run_cli_flag_audit_help_surface	T1 --force32 is NOT reported accepted-undocumented	TDLT4cs1CliFlagAuditHelpSurfaceTest.T1FlagAuditCheck	exe	check-for-check
@@ -135,6 +135,6 @@ autotest__run_battery_timeout_budget_guard	parallel run timed out the sleeper	TD
 autotest__run_battery_timeout_budget_guard	parallel TIMEOUT report names the effective budget 4s	TDLT4cs1BatteryTimeoutBudgetGuardTest.T1TimeoutBudgetCheck	exe	check-for-check
 autotest__run_battery_timeout_budget_guard	parallel TIMEOUT report does NOT print the base 2s	TDLT4cs1BatteryTimeoutBudgetGuardTest.T1TimeoutBudgetCheck	exe	check-for-check
 autotest__run_battery_timeout_budget_guard	POSITIVE CONTROL: serial run reports the base 2s	TDLT4cs1BatteryTimeoutBudgetGuardTest.T1TimeoutBudgetCheck	exe	check-for-check
-autotest__run_copy_treesitter_dlls_locked	A1 no throw	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	exe	check-for-check
-autotest__run_copy_treesitter_dlls_locked	B1 throws (a stale DLL is not kept silently)	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	exe	check-for-check
-autotest__run_copy_treesitter_dlls_locked	C1 copied	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	exe	check-for-check
+autotest__run_copy_treesitter_dlls_locked	A1 no throw	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	none	check-for-check
+autotest__run_copy_treesitter_dlls_locked	B1 throws (a stale DLL is not kept silently)	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	none	check-for-check
+autotest__run_copy_treesitter_dlls_locked	C1 copied	TDLT4cs1CopyTreesitterDllsLockedTest.T1CopyLockedCheck	none	check-for-check

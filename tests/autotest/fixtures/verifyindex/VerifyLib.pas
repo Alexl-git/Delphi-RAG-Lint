@@ -1,6 +1,6 @@
 unit VerifyLib;
 
-{ Fixture for run_verify_index_guard.ps1: the declarations VerifyMain resolves to. }
+{ Fixture for DLT.Ps2608a.VerifyIndex: the declarations VerifyMain resolves to. }
 
 interface
 

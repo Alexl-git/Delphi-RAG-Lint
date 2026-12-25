@@ -3,7 +3,7 @@ unit DLT.V220lsps8.OnSave;
 /// <summary>2.2 LSPS8: `lsp --proxy --typefacts-on-save` end to end against the scripted stub language server.</summary>
 /// <remarks>The project: Fx.dpr uses FxUnit and Clean (members) and Other. FxUnit and Other each call TPath.GetFullPath, which the
 /// index cannot type without a library DB: one doubtful site each. Clean has none. The stub (LspStubServer.exe, built by
-/// prepare_battery.ps1 -Only stub) answers from a script and logs every frame it receives. The client is a byte script: initialize,
+/// tests\battery.bat prepare --only stub) answers from a script and logs every frame it receives. The client is a byte script: initialize,
 /// then (after its reply) one or more didSave frames; closing stdin ends the session. No DelphiLSP, no IDE. Category v220lsps8.</remarks>
 
 interface
@@ -58,6 +58,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.DateUtils,
   System.IOUtils,
   Winapi.Windows,
   DLT.Paths,
@@ -96,7 +97,7 @@ end;
 
 procedure TDLV220Lsps8OnSaveTest.Setup;
 begin
-  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: pwsh -File tests\autotest\prepare_battery.ps1 -Only stub');
+  Assert.IsTrue(FileExists(Stub), 'LspStubServer.exe not built: tests\battery.bat prepare --only stub');
   FFx:= TC4Fx.Create('v220-lsps8');
   FFx.Put('FxUnit.pas', SRC_UNIT);
   FFx.Put('Other.pas', SRC_OTHER);
@@ -262,8 +263,8 @@ end;
 
 procedure TDLV220Lsps8OnSaveTest.T9_IndexBehindTheFileAsksNothing;
 begin
-  Sleep(2100);   { more than the slack between the index's file time and the disk's }  // dl:ok large-magic-number@b749, magic-literal@b749 -- REVIEWED 2026-12-21 LZ22-8: fixture value
   FFx.Put('FxUnit.pas', SRC_UNIT + '{ edited after the index }' + LF);
+  TFile.SetLastWriteTime(FFx.P('FxUnit.pas'), IncMinute(Now)); { set, not slept for: a loaded box made the old Sleep(2100) flaky }
   var R: TDLProxyRun:= Session(['FxUnit.pas'], []);
   Assert.AreEqual(0, HoversAsked, 'the index positions are behind the buffer: ' + Log);
   Assert.IsTrue(R.ErrText.Contains('nosites=1'), R.ErrText);

@@ -351,6 +351,7 @@ function HealthToDot(const pReport: THealthReport): string;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils,
   System.Math,
   System.JSON,
@@ -1092,7 +1093,7 @@ begin
         Arr.Add(Names[I]);
       AddNextJson(Root, pReport, Cap);
     end;
-    Result:= Root.Format(2) + sLineBreak;
+    Result:= JsonDocText(Root) + sLineBreak;
   finally
     Root.Free;
   end;

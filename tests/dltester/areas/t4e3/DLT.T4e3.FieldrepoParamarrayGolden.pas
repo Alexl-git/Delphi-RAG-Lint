@@ -1,7 +1,7 @@
 unit DLT.T4e3.FieldrepoParamarrayGolden;
 
 /// <summary>Twin of run_fieldrepo_paramarray_golden.ps1 : `repo gen-param-array --all --plan --json` on a COPY of the Loader2019 sources, each unit's generated assignment triples compared with its live loop (same / hand-edited / diverged / not-generated), the drift gate against tests\fieldrepo\paramarray-golden-known-drift.txt; 7 checks -> 7 tests.</summary>
-/// <remarks>Port of the runner (PS24-04): no compiler (--plan). The corpus (C:\Projects\Loader2019) is only copied; a missing corpus or engine is a red check, never a skip (as in the runner). The known-drift positive control runs lib\GoldenDrift.ps1 in a child pwsh, as the ormgen golden twin does. The report file and -ReportOnly are not twinned (the battery runs the runner with neither). Category t4e3.</remarks>
+/// <remarks>Port of the runner (PS24-04): no compiler (--plan). The corpus (C:\Projects\Loader2019) is only copied; a missing corpus or engine is a red check, never a skip (as in the runner). The report file and -ReportOnly are not twinned (the battery runs the runner with neither). Category t4e3.</remarks>
 
 interface
 
@@ -39,7 +39,8 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e3.Common;
+  DLT.T4e3.Common,
+  DLT.T4e3.GoldenDrift;
 
 const
   CHECKS: array[0..6] of string = (
@@ -105,44 +106,6 @@ begin
   Result:= pText.Replace(#13#10, #10).Split([#10]);
 end;
 
-/// <summary>Reads the known-drift keys (kind '') upper-cased; pErrors counts malformed lines (no reason, unreadable, duplicate).</summary>
-function ReadDriftKeys(const pFile: string; out pErrors: Integer): TArray<string>;
-begin
-  pErrors:= 0;
-  Result:= [];
-  var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
-  try
-    for var Line: string in TFile.ReadAllLines(pFile) do
-    begin
-      if TRegEx.IsMatch(Line, '^\s*(#|$)') then  // dl:ok regex-created-in-loop@f6f9 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
-        Continue;
-      var M: TMatch:= TRegEx.Match(Line, '^(?:@(?<kind>\w+)\s+)?(?<key>\S+)(?:\s+(?<reason>\S.*?))?\s*$');  // dl:ok regex-created-in-loop@a7a3 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
-      if not M.Success then
-      begin
-        Inc(pErrors);
-        Continue;
-      end;
-      var Kind: string:= M.Groups['kind'].Value.ToLower;
-      var Key: string:= M.Groups['key'].Value.ToUpper;
-      if M.Groups['reason'].Value = '' then
-      begin
-        Inc(pErrors);
-        Continue;
-      end;
-      if Seen.ContainsKey(Kind + '|' + Key) then
-      begin
-        Inc(pErrors);
-        Continue;
-      end;
-      Seen.Add(Kind + '|' + Key, True);
-      if Kind = '' then
-        Result:= Result + [Key];
-    end;
-  finally
-    Seen.Free;
-  end;
-end;
-
 /// <summary>Classifies every unit of the verb's JSON; returns the "unit:class" keys of hand-edited and diverged ones.</summary>
 function DriftKeys(pUnits: TJSONArray; const pCopy: string; out pSame, pNotGen: Integer): TArray<string>;
 begin
@@ -172,30 +135,6 @@ begin
       Gen.Free;
     end;
   end;
-end;
-
-function Gate(const pListed, pActual: TArray<string>; out pNew, pStale: string): Boolean;
-begin
-  pNew:= '';
-  pStale:= '';
-  var L: TList<string>:= TList<string>.Create;
-  var A: TList<string>:= TList<string>.Create;
-  try
-    for var S: string in pListed do
-      L.Add(S.ToUpper);
-    for var S: string in pActual do
-      A.Add(S.ToUpper);
-    for var S: string in A do
-      if not L.Contains(S) then
-        pNew:= pNew + ' ' + S;  // dl:ok concat-in-loop@c98b -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
-    for var S: string in L do
-      if not A.Contains(S) then
-        pStale:= pStale + ' ' + S;  // dl:ok concat-in-loop@3d38 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
-  finally
-    A.Free;
-    L.Free;
-  end;
-  Result:= (pNew = '') and (pStale = '');
 end;
 
 procedure Run(pSeq: TT4e3Seq; const pWork: string);  // dl:ok too-many-exit-points@9270 -- REVIEWED 2026-12-23 LINTSWEEP24: test runner routine: each Exit is a fatal prerequisite bail-out, as the runner returned after a failed check
@@ -228,18 +167,16 @@ begin
     var DriftFile: string:= TDLPaths.Repo('tests\fieldrepo\paramarray-golden-known-drift.txt');
     if not pSeq.Add(TFile.Exists(DriftFile), 'known-drift file missing: ' + DriftFile, True) then
       Exit;
-    var Lib: string:= TDLPaths.Repo('tests\autotest\lib\GoldenDrift.ps1');
-    var Ctl: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-Command', '. ''' + Lib + '''; exit ([int](-not (Test-GoldenDriftControl)))'], pWork);
-    if not pSeq.Add(Ctl.ExitCode = 0, 'the known-drift comparison cannot fail: ' + Ctl.Both, True) then
+    if not pSeq.Add(TT4e3GoldenDrift.ControlOk(pWork), 'the known-drift comparison cannot fail', True) then
       Exit;
     var Errs: Integer;
-    var Listed: TArray<string>:= ReadDriftKeys(DriftFile, Errs);
+    var Listed: TArray<string>:= TT4e3GoldenDrift.Keys(DriftFile, '', Errs);
     if not pSeq.Add(Errs = 0, 'the known-drift file is malformed (' + IntToStr(Errs) + ' bad lines)', True) then
       Exit;
     var Same, NotGen: Integer;
     var Actual: TArray<string>:= DriftKeys(Units, CorpusCopy, Same, NotGen);
     var NewD, Stale: string;
-    var Ok: Boolean:= Gate(Listed, Actual, NewD, Stale);
+    var Ok: Boolean:= TT4e3GoldenDrift.Same(Listed, Actual, NewD, Stale);
     pSeq.Add(Ok, Format('unlisted drift:%s; stale known-drift entries:%s (%d same, %d known drift, %d not generated)', [NewD, Stale, Same, Length(Actual), NotGen]));
   finally
     J.Free;

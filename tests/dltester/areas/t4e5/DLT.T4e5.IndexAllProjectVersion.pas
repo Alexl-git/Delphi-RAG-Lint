@@ -36,6 +36,8 @@ uses
   System.StrUtils,
   System.IOUtils,
   Winapi.Windows,
+  DLT.Process,
+  DLT.T3s1.Common,
   DLT.T4e5.Common;
 
 const
@@ -113,6 +115,7 @@ end;
 type
   TAllRes = record
     Ok: Boolean;
+    Said: string; { exit code and output }
     RioR, RioF, FloR, FloF, BareR, BareF: Boolean;
   end;
 
@@ -124,7 +127,9 @@ begin
   var A: TArray<string>:= ['index', '--all', '--config', pCfg, '--rebuild'];
   for var X: string in pExtra do
     A:= A + [X];
-  Result.Ok:= TT5.Code(pFx, A) = 0;
+  var R: TDLProcResult:= TT3.Go(pFx, A, False);
+  Result.Ok:= R.ExitCode = 0;
+  Result.Said:= Format('exit %d: %s', [R.ExitCode, R.Both]);
   Result.RioR:= Has(pFx, Out + '\rio.sqlite', 'RioOnly');
   Result.RioF:= Has(pFx, Out + '\rio.sqlite', 'FlorenceOnly');
   Result.FloR:= Has(pFx, Out + '\flo.sqlite', 'RioOnly');
@@ -164,14 +169,14 @@ begin
       begin
         var P: string:= 'J' + Jobs;
         var R: TAllRes:= RunAll(Fx, Cfg, ['--jobs', Jobs]);
-        Chk(P + 'A', R.Ok);
-        Chk(P + 'B', R.RioR and not R.RioF);
-        Chk(P + 'C', R.FloF and not R.FloR);
-        Chk(P + 'D', R.BareF and not R.BareR);
+        Chk(P + 'A', R.Ok, R.Said);
+        Chk(P + 'B', R.RioR and not R.RioF, R.Said);
+        Chk(P + 'C', R.FloF and not R.FloR, R.Said);
+        Chk(P + 'D', R.BareF and not R.BareR, R.Said);
         var T: TAllRes:= RunAll(Fx, Cfg, ['--jobs', Jobs, '--target-compiler', '10.3']);
-        Chk(P + 'E', T.Ok);
-        Chk(P + 'F', T.FloR and not T.FloF);
-        Chk(P + 'G', T.BareR and not T.BareF);
+        Chk(P + 'E', T.Ok, T.Said);
+        Chk(P + 'F', T.FloR and not T.FloF, T.Said);
+        Chk(P + 'G', T.BareR and not T.BareF, T.Said);
       end;
       SetEnvironmentVariable('BDS', 'C:\FakeEmbarcadero\Studio\23.0');  // dl:ok hardcoded-absolute-path@1a0c -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
       var Db6: string:= Fx.P('p6.sqlite');

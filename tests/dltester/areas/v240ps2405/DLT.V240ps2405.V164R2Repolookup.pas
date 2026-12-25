@@ -8,7 +8,7 @@ unit DLT.V240ps2405.V164R2Repolookup;
 /// the DL_EXCEPTIONS row EXC fires (P1); a declared dsGone silences the missing dataset (P2); --rule narrows to one rule (P3, P4); with the default config
 /// both OFF rules stay uncomputed unless enabled or named by --rule (G1-G3); no repository configured is silent (P5).</summary>
 /// <remarks>All 10 checks of the runner, one test case each (the ids are the runner's messages). The rules run through tests\V164RepoLookupTests.exe and the
-/// repository is built by tests\V164RepoFactsTests.exe (both built by build\_build_v164_*_tests_local.bat / prepare_battery); a missing exe fails the test,
+/// repository is built by tests\V164RepoFactsTests.exe (both built by build\_build_v164_*_tests_local.bat / tests\battery.bat prepare); a missing exe fails the test,
 /// as the runner's exit 2. PATH carries the engine folder so the test exes find sqlite3.dll. Only a scratch folder is written. Category v240ps2405.
 /// The two positive-control markers above make this unit the own positive-control runner of both rules (t4ds4 fpc_ownrunner.txt).</remarks>
 

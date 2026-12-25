@@ -1478,9 +1478,9 @@ begin
   begin
     FUnitNames:= TDictionary<string, Boolean>.Create;
     for var Store: ISymbolStore in FStores do
-      for var F: TFileStamp in Store.GetAllFileStamps do
+      for var Id: Int64 in Store.GetUnitFileIds do
       begin
-        var Stem: string:= LowerCase(ChangeFileExt(ExtractFileName(F.Path), ''));
+        var Stem: string:= LowerCase(ChangeFileExt(ExtractFileName(Store.GetFilePath(Id)), ''));
         FUnitNames.AddOrSetValue(Stem, True);
         for var I: Integer:= 1 to Length(Stem) do
           if Stem[I] = '.' then FUnitNames.AddOrSetValue(Copy(Stem, I + 1, MaxInt), True);

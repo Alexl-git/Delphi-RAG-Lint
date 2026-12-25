@@ -9,7 +9,7 @@ unit DRagLint.Project.CondSelect;
 // the same built-ins the project starts from, so they cancel out of the delta, and
 // IsEnvironmentSymbol drops them anyway.
 //
-// OUTSIDE the extractor hash surface on purpose (run_extractor_version_guard.ps1):
+// OUTSIDE the extractor hash surface on purpose (DLT.T4fs1.ExtractorVersionGuard):
 // what a copy CONTAINS is decided by the hashed indexer like for any project file;
 // this unit only decides WHICH library units join the project's scope.
 //
@@ -80,7 +80,9 @@ type
   /// across sections; a missing file is skipped; none = n/a); Build = the project's
   /// active build; SearchPaths = the closure's search path (a copy's includes);
   /// Scope = the project's in-scope files (never empty: it bounds the eviction);
-  /// DryEvict = --no-prune (report the evictions, delete nothing); LibraryResolve
+  /// DryEvict = --no-prune (report the evictions, delete nothing); KeepOthers = another
+  /// project section shares this database, so a stored copy this run did not select stays
+  /// (project_copies does not say whose it is; --rebuild drops it); LibraryResolve
   /// = the run resolves against a library (the section's libraryResolve key, or an
   /// explicit --library-db) -- 'auto' copies only when it is True (OD-4).
   /// <!-- drag-lint:auto BEGIN -->
@@ -96,6 +98,7 @@ type
     SearchPaths: TArray<string>;
     Scope      : TArray<string>;
     DryEvict   : Boolean       ;
+    KeepOthers : Boolean       ;
     SeedKeyBase: string        ; // 1.70 LIBSPEED: CondSeedPath's AKeyBase; '' = the run neither reads nor writes a seed
     SeedLibraries: TArray<string>; // the library indexes the calls pass binds against (they join the seed's key)
   end;
@@ -987,11 +990,11 @@ function ProjectNamesClear(const AStore: ISymbolStore; ALibs: TObjectList<TLibDb
 const
   TYPE_NAME_KINDS: TSymbolKindFilter = [skClass, skInterface, skRecord, skEnum, skTypeAlias, skForm, skClassRef];
   IN_COPIES = '(SELECT file_id FROM temp.dl_seed_copies)';
-  OWN_TYPES = 'SELECT DISTINCT lower(t.name) FROM symbols t WHERE t.file_id NOT IN ' + IN_COPIES +  // dl:ok sql-injection-concat@affa -- REVIEWED 2026-12-16 LIBSPEED: a constant made of constants
+  OWN_TYPES = 'SELECT DISTINCT lower(t.name) FROM symbols t WHERE t.file_id NOT IN ' + IN_COPIES +
               ' AND t.kind IN (''class'', ''interface'', ''record'', ''enum'', ''type'', ''form'', ''classref'')';
-  NAMED_IN_COPIES = 'SELECT 1 FROM refs WHERE name_text = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES +  // dl:ok sql-injection-concat@72cd -- REVIEWED 2026-12-16 LIBSPEED: a constant made of constants
+  NAMED_IN_COPIES = 'SELECT 1 FROM refs WHERE name_text = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES +
                     ' UNION ALL SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND file_id IN ' + IN_COPIES + ' LIMIT 1';
-  OWN_UNITS = 'SELECT path FROM files WHERE id NOT IN ' + IN_COPIES + ' AND lower(path) LIKE ''%.pas''';  // dl:ok sql-injection-concat@a73b -- REVIEWED 2026-12-16 LIBSPEED: a constant made of constants
+  OWN_UNITS = 'SELECT path FROM files WHERE id NOT IN ' + IN_COPIES + ' AND lower(path) LIKE ''%.pas''';
 var
   Q       : TFDQuery;
   Types   : TList<string>;
@@ -1222,7 +1225,13 @@ begin
     // Explicit eviction (step 5): a library path lies outside the project's eviction roots.
     var Gone: TArray<string>:= nil;
     for var R: TProjectCopyRow in Prev do
-      if not Keep.ContainsKey(LowerCase(R.Path)) then Gone:= Gone + [R.Path];
+      if not Keep.ContainsKey(LowerCase(R.Path)) then
+        if AInputs.KeepOthers then // 2.6 INDEXTAIL26-2: it may be the copy of another project on this database
+        begin
+          Rows:= Rows + [R];
+          Result.CopyPaths:= Result.CopyPaths + [R.Path];
+        end
+        else Gone:= Gone + [R.Path];
     if Length(Gone) > 0 then
       Result.Evicted:= AStore.EvictOutOfScopeFiles(Gone, AInputs.Scope + Result.CopyPaths, AInputs.DryEvict);
     if AInputs.DryEvict then // nothing was deleted: the rows the dry sweep spared stay marked as copies

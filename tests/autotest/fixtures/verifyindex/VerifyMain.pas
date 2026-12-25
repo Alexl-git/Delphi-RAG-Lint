@@ -1,6 +1,6 @@
 unit VerifyMain;
 
-{ Fixture for run_verify_index_guard.ps1: cross-unit references into VerifyLib. }
+{ Fixture for DLT.Ps2608a.VerifyIndex: cross-unit references into VerifyLib. }
 
 interface
 

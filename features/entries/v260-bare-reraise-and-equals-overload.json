@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "2.4.0",
+  "since": "2.6.0",
   "summary": "Two opt-in rules: a raise; outside every except handler, and a typed Equals(T) that never overrides Equals(TObject)",
   "intro": "Read this to see when bare-reraise-outside-handler and equals-overload-not-override report, which shapes stay silent, and why both ship OFF.",
   "help": {

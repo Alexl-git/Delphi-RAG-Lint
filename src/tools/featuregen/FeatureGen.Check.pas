@@ -117,7 +117,8 @@ function CheckEntry(const pEntry: TJSONObject; const pCtx: TCheckContext; const 
 /// <summary>Runs checks A-E on the registry under pReg.Root.</summary>
 /// <param name="pReg">A registry whose Load was called (only its Root is used: the checks read the raw files).</param>
 /// <param name="pLive">The live surface; ignored at clWellFormed (nil allowed). At clFull a nil surface or one
-/// with HarvestError set yields one B finding and stops, as the PowerShell guard does.</param>
+/// yields one B finding and stops; one with HarvestError set yields that B finding, a note of what was skipped, and the
+/// checks that need no live surface (prose, stale, shots, docs-stale).</param>
 /// <param name="pLevel">clWellFormed or clFull.</param>
 /// <returns>Every failure, in check order; empty when the registry passes.</returns>
 function RunChecks(const pReg: TRegistry; const pLive: TLiveSurface; pLevel: TCheckLevel): TArray<TFinding>; overload;
@@ -130,17 +131,26 @@ function RunChecks(const pReg: TRegistry; const pLive: TLiveSurface; pLevel: TCh
 /// At clWellFormed each is validated with its own id as stem; at clFull they join the hand entries.</param>
 /// <param name="pSkipGenerated">True: skip check D (the render).</param>
 /// <param name="pNotes">Receives the notes: exemptions, planned / removed entries, backlog per team, staleness.</param>
+/// <param name="pAllNotes">True: the docs-stale note lists every entry, one note each, not the first 12.</param>
 /// <returns>Every failure, in check order.</returns>
 function RunChecks(const pReg: TRegistry; const pLive: TLiveSurface; pLevel: TCheckLevel; const pExtraEntries: TArray<TJSONObject>;
-  pSkipGenerated: Boolean; out pNotes: TArray<string>): TArray<TFinding>; overload;
+  pSkipGenerated: Boolean; out pNotes: TArray<string>; pAllNotes: Boolean = False): TArray<TFinding>; overload;  // dl:ok default-parameter@8359 -- REVIEWED 2026-12-24 KNOWN26: an internal tool, always built whole; a third overload of the same list would say less
+
+/// <summary>The docs-stale notes (C4) for the entries whose verb's source changed after they were verified.</summary>
+/// <param name="pRows">One text per entry: "id (verified date, source changed date)".</param>
+/// <param name="pAll">False: one note with the first 12 rows and the count of the rest; True: a headline and one note per row.</param>
+/// <returns>The notes; empty for no rows.</returns>
+function DocsStaleNotes(const pRows: TArray<string>; pAll: Boolean): TArray<string>;
 
 /// <summary>The "check" command: loads the registry, harvests the live surface (clFull) and runs every check.</summary>
 /// <param name="pRepo">Repository root.</param>
 /// <param name="pEngine">Full path of drag-lint.exe (clFull only).</param>
 /// <param name="pLevel">clWellFormed or clFull.</param>
 /// <param name="pNotes">Receives the notes.</param>
-/// <returns>Every failure; a harvest failure is one B finding.</returns>
-function RunCheckCommand(const pRepo, pEngine: string; pLevel: TCheckLevel; out pNotes: TArray<string>): TArray<TFinding>;
+/// <param name="pAllNotes">True: list every docs-stale entry (check --all).</param>
+/// <returns>Every failure; a harvest failure is one B finding beside those of the checks that need no live surface.</returns>
+function RunCheckCommand(const pRepo, pEngine: string; pLevel: TCheckLevel; out pNotes: TArray<string>;
+  pAllNotes: Boolean = False): TArray<TFinding>;  // dl:ok default-parameter@5e02 -- REVIEWED 2026-12-24 KNOWN26: as RunChecks above
 
 /// <summary>A finding as the PowerShell guard prints it.</summary>
 /// <param name="pFinding">The finding.</param>
@@ -584,7 +594,7 @@ begin
   Result := (if lDepth >= NESTED_DEPTH then NESTED_SCHEMA_MARK else '') + SCHEMA_PREFIX + pMsg + ' at ''' + pPtr + '''';
 end;
 
-procedure ValidateNode(const pV: TJSONValue; const pS: TJSONObject; const pRoot: TJSONObject; const pPtr: string;  // dl:ok cyclomatic-complexity@edb2 -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
+procedure ValidateNode(const pV: TJSONValue; const pS: TJSONObject; const pRoot: TJSONObject; const pPtr: string;  // dl:ok cyclomatic-complexity@b139 -- REVIEWED 2026-12-23 SELFLZ25: one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
   const pOut: TList<string>);
 var
   lRef, lType, lActual, lName: string;
@@ -600,7 +610,7 @@ var
     pOut.Add(SchemaMessage(pMsg, pPtr));
   end;
 
-  function IntOf(const pKey: string; out pN: Integer): Boolean;  // dl:ok out-param-not-set@01a7 -- REVIEWED 2026-10-19: set on the success path; every caller reads it only after a True result
+  function IntOf(const pKey: string; out pN: Integer): Boolean;
   var
     lX: TJSONValue;
   begin
@@ -707,7 +717,7 @@ end;
 destructor TRawEntry.Destroy;
 begin
   Entry.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 function ReadEntryFile(const pPath: string): TRawEntry;
@@ -732,7 +742,7 @@ begin
       raise EFeatureJson.CreateFmt('%s: not a JSON object', [pPath]);
     end;
     Result.Entry := TJSONObject(lV);
-  except  // dl:ok bare-except@041e -- REVIEWED 2026-10-19: cleanup-and-re-raise: frees the half-built result, then raises the original exception
+  except
     Result.Free;
     raise;
   end;
@@ -863,7 +873,7 @@ begin
   EntrySchema.Free;
   KnownIds.Free;
   Entries.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 { ---- Test-FeatureEntry ---- }
@@ -1004,7 +1014,7 @@ begin
   Result := Result + ShotProblems(pEntry, lTexts, pTag);
 end;
 
-function CheckEntry(const pEntry: TJSONObject; const pCtx: TCheckContext; const pStem: string; pChild: Boolean;  // dl:ok cyclomatic-complexity@b82e, cognitive-complexity@dc6e -- REVIEWED 2026-10-26 (re-stamped: the shipped-entry stamp now reads verified OR lastVerified): one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-15 v169 INT-ROLL7: code unchanged since the review, only the measure changed
+function CheckEntry(const pEntry: TJSONObject; const pCtx: TCheckContext; const pStem: string; pChild: Boolean;  // dl:ok cyclomatic-complexity@e2ab, cognitive-complexity@7bfb -- REVIEWED 2026-12-23 SELFLZ25: one block per entry check of group A, in the order the parity tests pin; the help checks added 2026-12-22 are further blocks of the same kind
   pSinceOverride: Boolean): TArray<string>;
 var
   lP: TList<string>;
@@ -1215,6 +1225,7 @@ type
     FLevel: TCheckLevel;
     FExtra: TArray<TJSONObject>;
     FSkipGenerated: Boolean;
+    FAllNotes: Boolean; // check --all: every docs-stale row
     FFail: TList<TFinding>;
     FNotes: TList<string>;
     FFamilies: TList<TFamilyDef>;
@@ -1228,6 +1239,7 @@ type
     function Waived(const pCheck, pScope, pToken: string): Boolean;
     procedure ReportDocs(const pCheck, pScope: string; const pFound: TArray<TDocFinding>);
     procedure CheckDocsStale(const pHand: TArray<TJSONObject>);
+    procedure CheckNotes(const pHand: TArray<TJSONObject>);
     procedure Fail(pCheck: Char; const pText: string);
     function ReadFamilyDefinition(const pPath: string; const pCtx: TCheckContext): TJSONObject;
     function GroupsAndTeams(const pCtx: TCheckContext): TArray<string>;
@@ -1246,6 +1258,8 @@ type
     procedure CheckShots(const pHand: TArray<TJSONObject>);
     procedure CheckProse(const pEntries: TArray<TJSONObject>);
   public
+    /// <summary>check --all: list every docs-stale entry. False unless set before Run.</summary>
+    property AllNotes: Boolean read FAllNotes write FAllNotes;
     constructor Create(const pRepo: string; const pLive: TLiveSurface; pLevel: TCheckLevel; const pExtra: TArray<TJSONObject>;
       pSkipGenerated: Boolean);
     destructor Destroy; override;
@@ -1281,7 +1295,7 @@ begin
   FSourceMap.Free;
   FNotes.Free;
   FFail.Free;
-  inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-10-19: the direct ancestor method is the intended one
+  inherited;
 end;
 
 procedure TChecker.Fail(pCheck: Char; const pText: string);
@@ -1331,7 +1345,7 @@ begin
     lProblems := LastVerifiedProblems(lLv, pCtx, pPath);
     if Length(lProblems) > 0 then
       raise EFeatureGen.Create(JoinS(lProblems, #10));
-  except  // dl:ok bare-except@041e -- REVIEWED 2026-10-19: cleanup-and-re-raise: frees the half-built result, then raises the original exception
+  except
     Result.Free;
     raise;
   end;
@@ -1474,7 +1488,7 @@ end;
 
 { Get-RegistryChildren's own validation, in its order; '' when the import may run.
   pParents receives family -> parent since. }
-function TChecker.FamilyPrecheck(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext; out pParents: TDictionary<string, string>): string;  // dl:ok too-many-exit-points@57d7 -- REVIEWED 2026-10-19: guard-clause exits of a long ported routine; consolidating them would change the finding order the parity tests pin
+function TChecker.FamilyPrecheck(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext; out pParents: TDictionary<string, string>): string;  // dl:ok too-many-exit-points@62d2 -- REVIEWED 2026-12-23 SELFLZ25: guard-clause exits of a long ported routine; consolidating them would change the finding order the parity tests pin
 var
   lDefs, lIds, lMenuIds, lNoMenu, lNoScript, lUnnamed, lGhost, lNamed, lNamedSorted: TArray<string>;
   lF, lFam, lOv, lEmitter, lLeaf, lSub: string;
@@ -1944,7 +1958,7 @@ begin
   end;
 end;
 
-procedure TChecker.CheckLive(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext);  // dl:ok too-many-locals@b464, cyclomatic-complexity@03e9, cognitive-complexity@8229 -- REVIEWED 2026-10-23 (FG-M: caption loop moved out to CheckCaptions, C dispatches ide-menu paths to CheckMenuPath; re-stamped): one routine per ported check, kept 1:1 with the retired PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-15 v169 INT-ROLL7: code unchanged since the review, only the measure changed
+procedure TChecker.CheckLive(const pHand: TArray<TJSONObject>; const pCtx: TCheckContext);  // dl:ok too-many-locals@4fc9, cyclomatic-complexity@03e9, cognitive-complexity@8229 -- REVIEWED 2026-10-23 (FG-M: caption loop moved out to CheckCaptions, C dispatches ide-menu paths to CheckMenuPath; re-stamped): one routine per ported check, kept 1:1 with the retired PowerShell original so the golden parity tests compare like with like; REVIEWED 2026-12-15 v169 INT-ROLL7: code unchanged since the review, only the measure changed; REVIEWED 2026-12-23 SELFLZ25: caption loop moved out to CheckCaptions, C dispatches ide-menu paths to CheckMenuPath; re-stamped): one routine per ported check, kept 1:1 with the retired PowerShell original so the golden parity tests compare like with like
 var
   lAll: TArray<TJSONObject>;
   lE: TJSONObject;
@@ -2843,16 +2857,50 @@ begin
       Fail('C', pCheck + ' ' + lF.Text);
 end;
 
+function DocsStaleNotes(const pRows: TArray<string>; pAll: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@48e6 -- REVIEWED 2026-12-24 KNOWN26: the --all switch itself
+const
+  HEAD = 'docs-stale: %d shipped entries were verified before their verb''s source last changed (%s) -- re-read the entry, then featuregen verify (a note, not a failure)';
+var
+  lRow: string;
+begin
+  Result := nil;
+  if Length(pRows) = 0 then
+    Exit;
+  if pAll then
+  begin
+    Result := [Format(HEAD, [Length(pRows), 'all listed below'])];
+    for lRow in pRows do
+      Result := Result + ['docs-stale: ' + lRow];
+  end
+  else if Length(pRows) > STALE_LISTED then
+    Result := [Format(HEAD, [Length(pRows), Format('first %d listed, check --all lists every one', [STALE_LISTED])]) + ': '
+      + string.Join(', ', Copy(pRows, 0, STALE_LISTED))]
+  else
+    Result := [Format(HEAD, [Length(pRows), 'all listed']) + ': ' + string.Join(', ', pRows)];
+end;
+
+{ E and C4: the notes that need the registry and the repo only, never the live surface. }
+procedure TChecker.CheckNotes(const pHand: TArray<TJSONObject>);
+begin
+  CheckStale(pHand);
+  CheckShots(pHand);
+  CheckDocsStale(pHand);
+end;
+
 { C4: a note, never a failure -- an entry verified before its verb's source last changed. }
 procedure TChecker.CheckDocsStale(const pHand: TArray<TJSONObject>);
 var
-  lGit, lLog, lVerified, lNewer, lId, lFirst: string;
+  lGit     : string;
+  lLog     : string;
+  lVerified: string;
+  lNewer   : string;
+  lId      : string;
   lDates: TDictionary<string, string>;
   lFiles: TList<string>;
   lPaths: TList<string>;
   lE: TJSONObject;
   lS, lSrc: TJSONValue;
-  lCount: Integer;
+  lRows: TArray<string>;
   lAll: TArray<string>;
 begin
   lGit := FileSearch('git.exe', GetEnvironmentVariable('PATH'));
@@ -2865,8 +2913,7 @@ begin
   try
     lFiles.AddRange(lDates.Keys);
     lAll := lFiles.ToArray;
-    lCount := 0;
-    lFirst := '';
+    lRows := nil;
     for lE in pHand do
     begin
       lVerified := JS(VerificationOf(lE), 'date');
@@ -2885,15 +2932,9 @@ begin
             lPaths.AddRange(ConventionSources(JS(lS, 'verb'), lAll));
       lNewer := SourceChangedAfter(lVerified, lPaths.ToArray, lDates);
       if lNewer <> '' then
-      begin
-        Inc(lCount);
-        if lCount <= STALE_LISTED then
-          lFirst := lFirst + (if lFirst = '' then '' else ', ') + Format('%s (verified %s, source changed %s)', [lId, lVerified, lNewer]);
-      end;
+        lRows := lRows + [Format('%s (verified %s, source changed %s)', [lId, lVerified, lNewer])];
     end;
-    if lCount > 0 then
-      FNotes.Add(Format('docs-stale: %d shipped entries were verified before their verb''s source last changed (first %d listed): %s -- re-read the entry, then featuregen verify (a note, not a failure)',
-        [lCount, Min(lCount, STALE_LISTED), lFirst]));
+    FNotes.AddRange(DocsStaleNotes(lRows, FAllNotes));
   finally
     lPaths.Free;
     lFiles.Free;
@@ -3140,15 +3181,18 @@ begin
       Fail('B', 'live surface: no live surface was harvested');
       Exit;
     end;
-    if FLive.HarvestError <> '' then
-    begin
-      Fail('B', 'live surface: ' + FLive.HarvestError);
-      Exit;
-    end;
     lHand := nil;
     for lE in lCtx.Entries do
       lHand := lHand + [lE.Entry];
     lHand := lHand + FExtra;
+    if FLive.HarvestError <> '' then
+    begin
+      Fail('B', 'live surface: ' + FLive.HarvestError);
+      FNotes.Add('no live surface: the live-surface, family, generated-output and backlog checks did NOT run; the prose and staleness checks below did');
+      CheckProse(lHand);
+      CheckNotes(lHand);
+      Exit;
+    end;
     ImportChildren(lHand);
     lIds := nil;
     for lX in lHand do
@@ -3169,9 +3213,7 @@ begin
     if not FSkipGenerated then
       CheckGenerated;
     CheckConsole;
-    CheckStale(lHand);
-    CheckShots(lHand);
-    CheckDocsStale(lHand);
+    CheckNotes(lHand);
   finally
     lCtx.Free;
   end;
@@ -3255,7 +3297,7 @@ begin
 end;
 
 function RunChecks(const pReg: TRegistry; const pLive: TLiveSurface; pLevel: TCheckLevel; const pExtraEntries: TArray<TJSONObject>;
-  pSkipGenerated: Boolean; out pNotes: TArray<string>): TArray<TFinding>;
+  pSkipGenerated: Boolean; out pNotes: TArray<string>; pAllNotes: Boolean): TArray<TFinding>;
 var
   lC: TChecker;
 begin
@@ -3263,6 +3305,7 @@ begin
     raise EFeatureGen.Create('RunChecks: the registry has no root (call Load first)');
   lC := TChecker.Create(pReg.Root, pLive, pLevel, pExtraEntries, pSkipGenerated);
   try
+    lC.AllNotes := pAllNotes;
     lC.Run;
     Result := lC.Findings;
     pNotes := lC.Notes;
@@ -3278,7 +3321,7 @@ begin
   Result := RunChecks(pReg, pLive, pLevel, nil, False, lNotes);
 end;
 
-function RunCheckCommand(const pRepo, pEngine: string; pLevel: TCheckLevel; out pNotes: TArray<string>): TArray<TFinding>;
+function RunCheckCommand(const pRepo, pEngine: string; pLevel: TCheckLevel; out pNotes: TArray<string>; pAllNotes: Boolean): TArray<TFinding>;
 var
   lReg: TRegistry;
   lLive: TLiveSurface;
@@ -3301,7 +3344,7 @@ begin
           lLive.HarvestError := E.Message;
       end;
     end;
-    Result := RunChecks(lReg, lLive, pLevel, nil, False, pNotes);
+    Result := RunChecks(lReg, lLive, pLevel, nil, False, pNotes, pAllNotes);
   finally
     lLive.Free;
     lReg.Free;

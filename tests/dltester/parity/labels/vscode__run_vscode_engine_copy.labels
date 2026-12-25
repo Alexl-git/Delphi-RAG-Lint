@@ -1,0 +1,30 @@
+at least 10 assertions ran (the harness executed)	static	1	
+engine-copy-harness.js exits 0 and prints only listed checks	static	1	
+first mirror reports refreshed	static+runtime	1	
+the copy exists and is NOT the source path	static+runtime	1	
+the copied exe has the source content	static+runtime	1	
+the DB manifest came along (it is read from beside the exe)	static+runtime	1	
+the tree-sitter runtimes came along	static+runtime	1	
+the rules tree came along	static+runtime	1	
+the data modules came along (64-bit and modules\x86)	static+runtime	1	
+the BPL and graph exe were NOT copied	static+runtime	1	
+an unchanged source is not re-copied	static+runtime	1	
+a changed source is copied	static+runtime	1	
+and the copy now has the new content	static+runtime	1	
+a rule deleted upstream disappears from the copy	static+runtime	1	
+and the surviving rule is still there	static+runtime	1	
+a module removed upstream disappears from the copy	static+runtime	1	
+force re-copies even when current	static+runtime	1	
+a build directory missing its exe is repaired, not believed	static+runtime	1	
+two different builds live in DIFFERENT directories	static+runtime	1	
+and the new directory has the new content	static+runtime	1	
+the superseded directory is pruned once nothing holds it	static+runtime	1	
+a NEW build publishes even while the previous copy is held	static+runtime	1	
+and it did NOT land on the held path	static+runtime	1	
+and the new copy really has the new content	static+runtime	1	
+pruning a HELD directory is survived, not thrown	static+runtime	1	
+the held directory is pruned on the NEXT activation, after the holder exits	static+runtime	1	
+a missing engine source yields no exe and says why	static+runtime	1	
+resolveExe returns the COPY by default -- this is the whole point	static+runtime	1	
+engineUpdate=off runs the deployed engine directly	static+runtime	1	
+an explicit serverPath overrides everything and makes no copy	static+runtime	1	

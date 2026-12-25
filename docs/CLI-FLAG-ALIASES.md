@@ -61,7 +61,7 @@ Each alias group has exactly one **canonical** spelling. Today's table:
   undocumented NON-alias flag is still counted after the fold).
 * `featuregen check` (A) -- the table is well-formed (no spelling twice, no alias that
   is also a canonical) and no registry cli surface or question names an alias.
-* `run_feature_registry_guard.ps1` / `featuregen check` (D) -- the generated listings
+* DLTester `DLT.Ps2606a.FeatureRegistryGuard` / `featuregen check` (D) -- the generated listings
   are current; `run_docs_sync_guard.ps1` F5 needs README to name every banner flag,
   aliases included, which its `flag-aliases` block does.
 

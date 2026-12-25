@@ -1,0 +1,16 @@
+CallerFilterHarness.dpr builds (Win64 Debug)	static+runtime	1	
+harness ran to completion	static+runtime	1	
+class qualifier is TEurekaExceptionInfo.Create	static+runtime	1	
+NEW returns no callers	static+runtime	1	
+NEW reports it as "name resolves elsewhere"	static+runtime	1	
+OLD policy DID list the unrelated Creates (guard discriminates)	static+runtime	1	
+NEW returns exactly the one real caller	static+runtime	1	
+NEW reports source=resolved	static+runtime	1	
+NEW keeps the FULL path, not the resolved bare name	static+runtime	1	
+NEW finds it by class qualifier	static+runtime	1	
+NEW reports source=classqual	static+runtime	1	
+NEW keeps both instance-var call sites	static+runtime	1	
+NEW reports source=unresolvedall	static+runtime	1	
+duplicate (file,line) collapsed	static+runtime	1	
+DRagLint.LSP.Server.TLSPServer.HandleHover -> TLSPServer.HandleHover	static+runtime	1	
+a free routine keeps its Unit.Routine form	static+runtime	1	

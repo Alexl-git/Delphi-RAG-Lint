@@ -607,6 +607,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
   DRagLint.Core.Notices,
@@ -618,6 +619,7 @@ uses
   , System.Generics.Defaults
   , DRagLint.Storage.IndexAge { EIndexTooOld, the note on an index of an older version }
   , DRagLint.Core.Versions { INDEXER_FINGERPRINT_META_KEY }
+  , DRagLint.Core.IndexRunState  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   , DRagLint.Storage.Schema { 150 SC: IsSchemaReadable, the read gate of OpenStore }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   , DRagLint.Doc.Regions
   , DRagLint.Query.Implementors { get_implementors (interface report, 1.40) }
@@ -1023,7 +1025,7 @@ begin
       'find_callers', 'USE FOR "who calls Y" -- pass the BARE member name (Bar, not TFoo.Bar). '
         + 'Find the callers of a method/event-handler (bare or qualified name), resolved through the '
         + 'call graph like `query find-callers --resolved`: one row per caller with file:line and confidence; a '
-        + 'routine passed as a value is marked [callback]. Only when nothing resolves does it fall back to '
+        + 'routine passed as a value is marked [callback] [address]. Only when nothing resolves does it fall back to '
         + 'references by name (said so; may include homonyms). When context > 0 each result includes surrounding '
         + 'source lines.',
       '{"type":"object","properties":{' + '"name":{"type":"string","description":"Callee/handler name"},'
@@ -1292,7 +1294,8 @@ begin
     for R in ARefs do
     begin
       Path:= FStore.GetFilePath(R.FileId);
-      Sb.AppendLine(Format('%s:%d:%d  %s  [%s]%s', [Path, R.StartLine, R.StartCol, R.NameText, R.Kind, (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
+      Sb.AppendLine(Format('%s:%d:%d  %s  [%s]%s', [Path, R.StartLine, R.StartCol, R.NameText, R.Kind,
+        (if R.EdgeKind <> '' then '  [' + R.EdgeKind + ']' else '') + (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));  { 2.6 ADDREDGE26: + address }
     end;
     if Length(ARefs) = 0 then Sb.AppendLine('No references.')
     else Sb.AppendLine(Format('%d reference(s).', [Length(ARefs)]));
@@ -1443,6 +1446,9 @@ begin
   var Built: string:= AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
   if IsOlderIndex(StoredSchema, Built) then Result:= 'drag-lint: note: ' + OlderIndexSentence(ADbPath, StoredSchema, Built, AStore.GetMetaValue('scan_type'), OLDER_INDEX_ANSWERS)
   else if Rep.Verdict = fvStale then Result:= FreshnessNote(Rep, ADbPath);
+  { 2.6: first, because it is the stronger statement: files or edges are missing, not just old }
+  var RunNote: string:= IndexRunNote(ADbPath, AStore.GetMetaValue(INDEX_RUN_STATE_META_KEY));
+  if RunNote <> '' then Result:= 'drag-lint: note: ' + RunNote + (if Result = '' then '' else sLineBreak + Result);
   FProbeDb  := ADbPath;
   FProbeTick:= NowTick;
   FProbeNote:= Result;
@@ -1542,7 +1548,7 @@ begin
         var Where: string:= if Row.FullPath <> '' then Row.FullPath else Row.FilePath;
         if Row.CallSiteLine > 0 then Where:= Format('%s:%d', [Where, Row.CallSiteLine]);
         if Row.Confidence = 'callback' then
-          Sb.AppendLine(Format('  %s  (%s)  [callback]', [Row.CallerQName, Where]))
+          Sb.AppendLine(Format('  %s  (%s)  [callback]%s', [Row.CallerQName, Where, (if Row.EdgeKind <> '' then '  [' + Row.EdgeKind + ']' else '')]))
         else
         begin
           if Row.FirstOfTarget then Sb.AppendLine(Row.TargetQName + ':');
@@ -1637,6 +1643,7 @@ begin
     FilePath:= if Store <> nil then Store.GetFilePath(ARefs[I].FileId) else '';
     Parts[I]:= '{"file":"' + JsonEscape(FilePath) + '"' + ',"line":' + IntToStr(ARefs[I].StartLine) + ',"col":' + IntToStr(ARefs[I].StartCol) +
     ',"context":"' + JsonEscape(ARefs[I].ContextText) + '"' +
+    (if ARefs[I].EdgeKind <> '' then ',"edge":"' + JsonEscape(ARefs[I].EdgeKind) + '"' else '') +
     (if ARefs[I].ResolvedBy <> '' then ',"resolved_by":"' + JsonEscape(ARefs[I].ResolvedBy) + '"' else '') + '}';  { 2.2 LSPS7P }
   end;
   Result:= '{"callers":[' + string.Join(',', Parts) + ']}';
@@ -2202,7 +2209,7 @@ begin
       end;
       var WJson:= BuildWiringJson(WQName, WStore);
       try
-        ResultText:= WJson.Format(2);
+        ResultText:= JsonDocText(WJson);
       finally
         WJson.Free;
       end;

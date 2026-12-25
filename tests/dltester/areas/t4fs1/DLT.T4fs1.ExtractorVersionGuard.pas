@@ -1,7 +1,7 @@
 unit DLT.T4fs1.ExtractorVersionGuard;
 
 /// <summary>Twin of run_extractor_version_guard.ps1: if you change what the indexer EXTRACTS you must bump DRAGLINT_EXTRACTOR_VERSION. The guard hashes the extraction surface (src\parser, src\preprocess, src\index minus the reviewed not-extraction units, Core.Indexer, Doc.SymbolFacts, three analysis units, two storage units, the storage EMIT routines sliced by name and the *_COLS / *_PARAMS constants by declaration span; every span reduced to its code first) and compares it to tests\extractor-version.baseline: unchanged = pass, changed + version bumped = pass, changed + a dated hash-pinned DEFER-UNTIL = pass, else FAIL. Also the baseline shape (exactly one active line), the drift checks (no storage writer outside the emit list), and the fingerprint (uses the extractor version, not the product version).</summary>
-/// <remarks>14 checks (the runner's Checks, 1:1; its verdict line, whose name varies by branch, is one test: "baseline verdict"). A PORT of the runner's hash in Delphi (System.Hash SHA-256, TRegEx for the code-only reduction). ORDER CAVEAT (PARTIAL in one respect): the runner sorts its relative paths, emit routine names and constant spans with PowerShell's Sort-Object (culture-aware, case-insensitive); the twin cannot see which culture the runner ran under, so it computes the digest under four orderings (ordinal, ordinal ignoring case, invariant culture, user culture, both ignoring case) and the baseline verdict passes when ANY of them reproduces the pinned hash. The order is a property of the file NAMES, not their content, so a real code change still changes every candidate and fails the check; the cost is that a pure re-ordering bug would not be seen. Runs from the worktree tree (reads src\ and tests\), writes nothing. Category t4fs1.</remarks>
+/// <remarks>The ONLY extractor version guard since 2.6 PS26-06A (the PowerShell runner is retired). 14 checks (the runner's Checks, 1:1; its verdict line, whose name varies by branch, is one test: "baseline verdict"). A native port of the hash (System.Hash SHA-256, TRegEx for the code-only reduction). ORDER: paths, emit routine names and constant spans are sorted by ONE fixed order, ordinal on the lower-cased text, which is locale-independent and gives the same sequence as the runner's culture-aware Sort-Object did, so the pinned hash did not move. Checked on scratch trees by DLT.Ps2606a.ExtractorGuardControls, DLT.T3s5.X16CommentEditGuard, DLT.T3s2.P1GuardDrift and DLT.T4ds7.Fixra, all through ExtractorGuardRun. A surface change with a bump passes and prints "DLT.Note: update the baseline to: &lt;version&gt;|&lt;hash&gt;". Runs from the worktree tree (reads src\ and tests\), writes nothing. Category t4fs1.</remarks>
 
 interface
 
@@ -28,6 +28,27 @@ type
     procedure T1ExtractorGuardCheck(const pId: string);
   end;
 
+const
+  /// <summary>Id of the drift check: every storage writer (Upsert* / Put* / Insert* / Write*) is in the emit list or in the not-emit list.</summary>
+  EXTRACTOR_GUARD_DRIFT = 'no storage writer is outside the emit list';
+
+/// <summary>Runs the extractor version guard on the tree under pRepo; the scratch-tree tests of other units call this.</summary>
+/// <param name="pRepo">Root holding src\ and tests\extractor-version.baseline.</param>
+/// <param name="pVersion">Receives DRAGLINT_EXTRACTOR_VERSION as declared there (empty when not found).</param>
+/// <param name="pHash">Receives the SHA-256 of the extraction surface; pVersion + '|' + pHash is the line the baseline must hold.</param>
+/// <param name="pFailed">Receives the red check ids with their detail.</param>
+/// <returns>The number of red checks; 0 = the guard passes.</returns>
+function ExtractorGuardRun(const pRepo: string; out pVersion, pHash, pFailed: string): Integer;  // dl:ok primitive-obsession@dedc -- REVIEWED 2026-12-24 SELFLZ26: parts of one call of a test helper, named at the parameter
+
+/// <summary>Copies what the guard reads (src\**\*.pas and the baseline) from this checkout into a scratch root.</summary>
+/// <param name="pDest">Scratch root; created when missing, files in it are overwritten.</param>
+procedure ExtractorGuardStage(const pDest: string);
+
+/// <summary>The guard's code-only reducer: comments dropped, directives and strings kept, whitespace and comment runs collapsed to one space.</summary>
+/// <param name="pText">Pascal source text.</param>
+/// <returns>The reduced, trimmed text.</returns>
+function ExtractorCodeOnly(const pText: string): string;
+
 implementation
 
 uses
@@ -39,7 +60,6 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.RegularExpressions,
-  Winapi.Windows,
   DLT.Paths;
 
 const
@@ -56,8 +76,9 @@ const
   { 1.69 EXT169-PIN: + WriteClassRefArgs (classref_args, written only by ResolveDispatch: resolver surface) }
   NotEmit: array[0..4] of string = ('UpsertCallEdge', 'WriteExternalStores', 'WriteRefHostBindings', 'PutProjectCopies', 'WriteClassRefArgs');
   ReconcileRel = 'src\index\DRagLint.Index.Reconcile.pas';
-  ModeCount = 5;
-
+  BaselineRel = 'tests\extractor-version.baseline';
+  /// <summary>stderr prefix of a line DLBattery.exe shows even when the test passes.</summary>
+  NotePrefix = 'DLT.Note: ';
 type
   /// <summary>One routine of the storage unit: its header line and name, and its text to the next header.</summary>
   TRoutine = record
@@ -78,9 +99,6 @@ type
     function Eval(const pM: TMatch): string;
   end;
 
-var
-  GMode: Integer;
-
 /// <summary>The replacement of one match: whitespace / comments become one space, strings and directives are kept.</summary>
 function TEvalHolder.Eval(const pM: TMatch): string;
 begin
@@ -100,25 +118,11 @@ begin
   end;
 end;
 
-/// <summary>String order of the current candidate mode: 0 ordinal, 1 ordinal ignoring case, 2 invariant culture ignoring case, 3 user culture ignoring case, 4 user culture.</summary>
-function Cmp(const pA, pB: string): Integer;
+/// <summary>Sorts by the guard's one fixed order: ordinal on the lower-cased text ('_' and '.' before letters, no locale).</summary>
+procedure SortSurface(pL: TList<string>);
 begin
-  case GMode of
-    0: Result:= CompareStr(pA, pB);  // dl:ok case-magic-numbers@5faa -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
-    1: Result:= CompareStr(UpperCase(pA), UpperCase(pB));  // dl:ok case-magic-numbers@ac59 -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
-    2: Result:= CompareString(LOCALE_INVARIANT, NORM_IGNORECASE, PChar(pA), -1, PChar(pB), -1) - 2;  // dl:ok case-magic-numbers@e109 -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
-    3: Result:= CompareString(LOCALE_USER_DEFAULT, NORM_IGNORECASE, PChar(pA), -1, PChar(pB), -1) - 2;  // dl:ok case-magic-numbers@5dbd -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
-  else
-    Result:= CompareString(LOCALE_USER_DEFAULT, 0, PChar(pA), -1, PChar(pB), -1) - 2;
-  end;
+  pL.Sort(TComparer<string>.Construct(function(const pA, pB: string): Integer begin Result:= CompareStr(LowerCase(pA), LowerCase(pB)); end));
 end;
-
-/// <summary>Sorts a list with the current mode.</summary>
-procedure SortMode(pL: TList<string>);
-begin
-  pL.Sort(TComparer<string>.Construct(function(const pA, pB: string): Integer begin Result:= Cmp(pA, pB); end));
-end;
-
 /// <summary>The lines of a file (CRLF, LF or CR terminated), as [IO.File]::ReadAllLines.</summary>
 function ReadLines(const pPath: string): TArray<string>;
 begin
@@ -210,17 +214,50 @@ begin
       Exit(True);
 end;
 
-procedure TDLT4fs1ExtractorVersionGuardTest.SetupFixture;  // dl:ok cyclomatic-complexity@9624 -- REVIEWED 2026-12-06 DTEST4F: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state
+/// <summary>The DEFER-UNTIL|yyyy-MM-dd|hash|reason arm: a dated postponement pinned to one hash.</summary>
+/// <param name="pLine">The baseline line.</param>
+/// <param name="pHash">The current surface hash.</param>
+/// <param name="pDetail">Receives why it applies or not.</param>
+/// <returns>True while the date is valid and not past and the hash is the current one.</returns>
+function DeferHolds(const pLine, pHash: string; out pDetail: string): Boolean;
 begin
-  FRec:= TC4Rec.Create;
-  var Repo: string:= ExcludeTrailingPathDelimiter(TDLPaths.RepoRoot);
-  var Baseline: string:= TPath.Combine(Repo, 'tests\extractor-version.baseline');
+  var M: TMatch:= TRegEx.Match(pLine.Trim, '^DEFER-UNTIL\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*(?:\|(.*))?$', [roIgnoreCase]);
+  if not M.Success then
+  begin
+    pDetail:= 'the DEFER-UNTIL line is not DEFER-UNTIL|yyyy-MM-dd|hash|reason';
+    Exit(False);
+  end;
+  var DueText: string:= M.Groups[1].Value;
+  var Due: TDateTime:= 0;
+  var D: TMatch:= TRegEx.Match(DueText, '^(\d{4})-(\d{2})-(\d{2})$');
+  if not D.Success or not TryEncodeDate(StrToInt(D.Groups[1].Value), StrToInt(D.Groups[2].Value), StrToInt(D.Groups[3].Value), Due) then
+  begin
+    pDetail:= 'the DEFER-UNTIL date is not a valid yyyy-MM-dd: ' + DueText;
+    Exit(False);
+  end;
+  if M.Groups[2].Value <> pHash then
+  begin
+    pDetail:= 'the DEFER-UNTIL line does not cover the CURRENT extraction surface: it changed again since the deferral was recorded -- bump, or re-record it deliberately';
+    Exit(False);
+  end;
+  Result:= Date <= Due;
+  pDetail:= (if Result then 'extraction changed; bump DEFERRED until ' + DueText else 'DEFER-UNTIL ' + DueText + ' has EXPIRED: the bump is now overdue');
+end;
+
+/// <summary>The checks of the guard on the tree under pRepo; pVersion / pHash receive the declared version and the surface hash, pNote the re-pin line when the surface changed with a bump (else empty).</summary>
+procedure RunChecks(const pRepo: string; pRec: TC4Rec; out pVersion, pHash, pNote: string);
+begin
+  pHash:= '';
+  pNote:= '';
+  var Repo: string:= ExcludeTrailingPathDelimiter(pRepo);
+  var Baseline: string:= TPath.Combine(Repo, BaselineRel);
   var ModelPas: string:= TPath.Combine(Repo, 'src\core\DRagLint.Core.Model.pas');
   var Version: string:= '';
   var VM: TMatch:= TRegEx.Match(TFile.ReadAllText(ModelPas), 'DRAGLINT_EXTRACTOR_VERSION\s*=\s*''([^'']+)''', [roIgnoreCase]);
-  FRec.Add('DRAGLINT_EXTRACTOR_VERSION is declared', VM.Success, ModelPas);
+  pRec.Add('DRAGLINT_EXTRACTOR_VERSION is declared', VM.Success, ModelPas);
   if VM.Success then
     Version:= VM.Groups[1].Value;
+  pVersion:= Version;
   var Files: TList<string>:= TList<string>.Create;
   var CodeCache: TDictionary<string, string>:= TDictionary<string, string>.Create;
   var Rel: TList<string>:= TList<string>.Create;
@@ -247,7 +284,7 @@ begin
       if TRegEx.IsMatch(CodeCache[F], UnitRx, [roIgnoreCase]) then
         ExclUsers:= ExclUsers + (if ExclUsers = '' then '' else '; ') + ExtractFileName(F) + ' -> ' + ReconcileRel;
     end;
-    FRec.Add('no hashed unit uses a unit excluded as not-extraction', ExclUsers = '', ExclUsers + '  -- remove it from the not-extraction list');
+    pRec.Add('no hashed unit uses a unit excluded as not-extraction', ExclUsers = '', ExclUsers + '  -- remove it from the not-extraction list');
     for var F: string in Files do
       Rel.Add(F.Substring(Repo.Length + 1));
     var StorageRoutines: TArray<TRoutine>:= TopLevelRoutines(TPath.Combine(Repo, StoragePas));
@@ -261,58 +298,44 @@ begin
       if not Hit then
         EmitMissing:= EmitMissing + (if EmitMissing = '' then '' else ', ') + N;
     end;
-    FRec.Add('every storage emit routine resolves to real source', EmitMissing = '', EmitMissing);
+    pRec.Add('every storage emit routine resolves to real source', EmitMissing = '', EmitMissing);
     var Unlisted: string:= '';
     for var R: TRoutine in StorageRoutines do
       if TRegEx.IsMatch(R.Name, '^(Upsert|Put|Insert|Write)', [roIgnoreCase]) and not InArr(EmitRoutines, R.Name) and not InArr(NotEmit, R.Name) then
         Unlisted:= Unlisted + (if Unlisted = '' then '' else ', ') + R.Name;
-    FRec.Add('no storage writer is outside the emit list', Unlisted = '', Unlisted + '  -- add to the emit list, or to not-emit with a reason');
-    FRec.Add('the extraction surface is non-empty', Rel.Count > 5, IntToStr(Rel.Count) + ' file(s)');  // dl:ok magic-literal@36fa -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
-    FRec.Add('the surface holds Storage.FileMembership.pas (StrsTrim decides stored TEXT)', Rel.Contains('src\storage\DRagLint.Storage.FileMembership.pas'));
-    FRec.Add('the surface holds Storage.Schema.pas (the DDL of every stored table)', Rel.Contains('src\storage\DRagLint.Storage.Schema.pas'));
+    pRec.Add(EXTRACTOR_GUARD_DRIFT, Unlisted = '', Unlisted + '  -- add to the emit list, or to not-emit with a reason');
+    pRec.Add('the extraction surface is non-empty', Rel.Count > 5, IntToStr(Rel.Count) + ' file(s)');
+    pRec.Add('the surface holds Storage.FileMembership.pas (StrsTrim decides stored TEXT)', Rel.Contains('src\storage\DRagLint.Storage.FileMembership.pas'));
+    pRec.Add('the surface holds Storage.Schema.pas (the DDL of every stored table)', Rel.Contains('src\storage\DRagLint.Storage.Schema.pas'));
     var Consts: TList<string>:= ConstSpans(TPath.Combine(Repo, StoragePas));
     try
       var ConstNames: string:= '';
       for var C: string in Consts do
         ConstNames:= ConstNames + C.Substring(0, C.IndexOf(#10)) + ',';
-      FRec.Add('the column-list constants are hashed (*_COLS / *_PARAMS by declaration span)', ConstNames.Contains('EXT_SE_COLS,') and ConstNames.Contains('SYMBOL_FACTS_BASE_COLS,'),
+      pRec.Add('the column-list constants are hashed (*_COLS / *_PARAMS by declaration span)', ConstNames.Contains('EXT_SE_COLS,') and ConstNames.Contains('SYMBOL_FACTS_BASE_COLS,'),
         IntToStr(Consts.Count) + ' constant(s)');
-      // ---- the digest under every candidate order
-      var Digests: TArray<string>:= nil;
-      for var Mode: Integer:= 0 to ModeCount - 1 do
-      begin
-        GMode:= Mode;
-        var SortedRel: TList<string>:= TList<string>.Create;
-        var SortedEmit: TList<string>:= TList<string>.Create;
-        var SortedConst: TList<string>:= TList<string>.Create;
-        try
-          SortedRel.AddRange(Rel);
-          SortMode(SortedRel);
-          for var N: string in EmitRoutines do
-            SortedEmit.Add(N);
-          SortMode(SortedEmit);
-          SortedConst.AddRange(Consts);
-          SortMode(SortedConst);
-          var Sha: THashSHA2:= THashSHA2.Create;
-          for var Rp: string in SortedRel do
-          begin
-            var Full: string:= TPath.Combine(Repo, Rp);
-            var Code: string:= (if CodeCache.ContainsKey(Full) then CodeCache[Full] else CodeOnly(TFile.ReadAllText(Full, TEncoding.UTF8)));
-            Sha.Update(TEncoding.ASCII.GetBytes(Rp));
-            Sha.Update(TEncoding.ASCII.GetBytes(Code));
-          end;
-          for var N: string in SortedEmit do
-            for var R: TRoutine in StorageRoutines do
-              if SameText(R.Name, N) then
-                Sha.Update(TEncoding.ASCII.GetBytes(StoragePas + '::' + N + #10 + CodeOnly(R.Text)));
-          for var C: string in SortedConst do
-            Sha.Update(TEncoding.ASCII.GetBytes(StoragePas + '::const::' + C));
-          Digests:= Digests + [Sha.HashAsString.ToLower];
-        finally
-          SortedConst.Free;
-          SortedEmit.Free;
-          SortedRel.Free;
+      // ---- the digest
+      SortSurface(Rel);
+      SortSurface(Consts);
+      var SortedEmit: TList<string>:= TList<string>.Create;
+      try
+        SortedEmit.AddRange(EmitRoutines);
+        SortSurface(SortedEmit);
+        var Sha: THashSHA2:= THashSHA2.Create;
+        for var Rp: string in Rel do
+        begin
+          Sha.Update(TEncoding.ASCII.GetBytes(Rp));
+          Sha.Update(TEncoding.ASCII.GetBytes(CodeCache[TPath.Combine(Repo, Rp)]));
         end;
+        for var N: string in SortedEmit do
+          for var R: TRoutine in StorageRoutines do
+            if SameText(R.Name, N) then
+              Sha.Update(TEncoding.ASCII.GetBytes(StoragePas + '::' + N + #10 + CodeOnly(R.Text)));
+        for var C: string in Consts do
+          Sha.Update(TEncoding.ASCII.GetBytes(StoragePas + '::const::' + C));
+        pHash:= Sha.HashAsString.ToLower;
+      finally
+        SortedEmit.Free;
       end;
       // ---- the baseline
       var Active: TList<string>:= TList<string>.Create;
@@ -325,8 +348,8 @@ begin
                 Defer.Add(L)
               else
                 Active.Add(L);
-        FRec.Add('baseline carries exactly ONE active line', Active.Count = 1, IntToStr(Active.Count) + ' found -- an appended line silently disarms this guard');
-        FRec.Add('baseline carries at most ONE DEFER-UNTIL line', Defer.Count <= 1, IntToStr(Defer.Count) + ' found -- only the first is read, so a second is a silent no-op');
+        pRec.Add('baseline carries exactly ONE active line', Active.Count = 1, IntToStr(Active.Count) + ' found -- an appended line silently disarms this guard');
+        pRec.Add('baseline carries at most ONE DEFER-UNTIL line', Defer.Count <= 1, IntToStr(Defer.Count) + ' found -- only the first is read, so a second is a silent no-op');
         var Verdict: Boolean:= False;
         var Detail: string:= '';
         if Active.Count = 1 then
@@ -335,43 +358,24 @@ begin
           var Bar: Integer:= Stored.IndexOf('|');
           var Sv: string:= (if Bar >= 0 then Stored.Substring(0, Bar) else Stored);
           var Sh: string:= (if Bar >= 0 then Stored.Substring(Bar + 1) else '');
-          var Match: Boolean:= False;
-          for var D: string in Digests do
-            if D = Sh then
-              Match:= True;
-          if Match then
-          begin
-            Verdict:= True;
-            Detail:= 'extraction surface unchanged, version=' + Version;
-          end
+          Verdict:= True;
+          if Sh = pHash then
+            Detail:= 'extraction surface unchanged, version=' + Version
           else if Sv <> Version then
           begin
-            Verdict:= True;
             Detail:= 'extraction changed AND the version was bumped: ' + Sv + ' -> ' + Version;
+            pNote:= Detail + '; update the baseline to: ' + Version + '|' + pHash;
           end
           else
           begin
-            Detail:= 'extraction changed but DRAGLINT_EXTRACTOR_VERSION did NOT: still ''' + Version + ''' -- bump it, or every existing index keeps STALE parses silently; baseline hash ' + Sh +
-              ' candidates ' + string.Join(' ', Digests);
-            if Defer.Count >= 1 then
-            begin
-              var Parts: TArray<string>:= Defer[0].Trim.Split(['|'], 4);  // dl:ok magic-literal@c743 -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
-              var DDate: TDateTime;
-              var Parsed: Boolean:= (Length(Parts) >= 3) and TryStrToDate(Parts[1].Trim, DDate, TFormatSettings.Invariant);  // dl:ok magic-literal@c011 -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
-              var DHash: string:= (if Length(Parts) >= 3 then Parts[2].Trim else '');  // dl:ok magic-literal@019e -- REVIEWED 2026-12-06 DTEST4F: expected fixture literal, line number or LSP request id copied from the runner check
-              var DMatch: Boolean:= False;
-              for var D: string in Digests do
-                if D = DHash then
-                  DMatch:= True;
-              if Parsed and DMatch and (Trunc(Now) <= Trunc(DDate)) then
-              begin
-                Verdict:= True;
-                Detail:= 'extraction changed; bump DEFERRED until ' + Parts[1].Trim;
-              end;
-            end;
+            Detail:= 'no DEFER-UNTIL line';
+            Verdict:= (Defer.Count > 0) and DeferHolds(Defer[0], pHash, Detail);
+            if not Verdict then
+              Detail:= 'extraction changed but DRAGLINT_EXTRACTOR_VERSION did NOT: still ''' + Version + ''' -- bump it in src\core\DRagLint.Core.Model.pas and set the baseline line to <new version>|' + pHash
+                + ', or every existing index keeps STALE parses silently (' + Detail + ')';
           end;
         end;
-        FRec.Add('baseline verdict: extraction surface unchanged, or changed AND bumped, or DEFERRED', Verdict, Detail);
+        pRec.Add('baseline verdict: extraction surface unchanged, or changed AND bumped, or DEFERRED', Verdict, Detail);
       finally
         Defer.Free;
         Active.Free;
@@ -384,10 +388,10 @@ begin
     // The BODY, not the `forward;` declaration 1.70 added near the top of the unit (as the PS runner's pattern):
     // matching the forward line made the block a stretch of unrelated code and the check below read it as a regression.
     var FpBlock: string:= TRegEx.Match(Cli, 'function IndexerFingerprint\([^)]*\)\s*:\s*string;(?!\s*forward;).*?end;', [roSingleLine]).Value;
-    FRec.Add('the fingerprint uses the EXTRACTOR version', TRegEx.IsMatch(FpBlock, 'DRAGLINT_EXTRACTOR_VERSION', [roIgnoreCase]), 'if this regresses to VERSION, every release re-parses everything again');
+    pRec.Add('the fingerprint uses the EXTRACTOR version', TRegEx.IsMatch(FpBlock, 'DRAGLINT_EXTRACTOR_VERSION', [roIgnoreCase]), 'if this regresses to VERSION, every release re-parses everything again');
     var FpCode: string:= TRegEx.Replace(FpBlock, '(?s)\{.*?\}|//[^\n]*', '');
-    FRec.Add('the fingerprint block was found', Length(FpBlock) > 0, 'IndexerFingerprint not located in DRagLint.CLI.pas');  // dl:ok length-zero-compare@5a55 -- REVIEWED 2026-12-06 DTEST4F: test twin transcribed from the runner; the shape is the runner own and kept 1:1
-    FRec.Add('the fingerprint does NOT use the product version', (Length(FpBlock) > 0) and not TRegEx.IsMatch(FpCode, '\bDRAGLINT_VERSION\b', [roIgnoreCase]),  // dl:ok length-zero-compare@348b -- REVIEWED 2026-12-06 DTEST4F: test twin transcribed from the runner; the shape is the runner own and kept 1:1
+    pRec.Add('the fingerprint block was found', FpBlock <> '', 'IndexerFingerprint not located in DRagLint.CLI.pas');
+    pRec.Add('the fingerprint does NOT use the product version', (FpBlock <> '') and not TRegEx.IsMatch(FpCode, '\bDRAGLINT_VERSION\b', [roIgnoreCase]),
       'a fingerprint carrying DRAGLINT_VERSION re-parses every index on every release');
   finally
     Rel.Free;
@@ -396,6 +400,44 @@ begin
   end;
 end;
 
+function ExtractorGuardRun(const pRepo: string; out pVersion, pHash, pFailed: string): Integer;
+begin
+  var Note: string;
+  var Rec: TC4Rec:= TC4Rec.Create;
+  try
+    RunChecks(pRepo, Rec, pVersion, pHash, Note);
+    Result:= Rec.Failures(pFailed);
+  finally
+    Rec.Free;
+  end;
+end;
+
+procedure ExtractorGuardStage(const pDest: string);
+begin
+  var Src: string:= TDLPaths.Repo('src');
+  for var F: string in TDirectory.GetFiles(Src, '*.pas', TSearchOption.soAllDirectories) do
+  begin
+    var Dst: string:= TPath.Combine(TPath.Combine(pDest, 'src'), F.Substring(Src.Length + 1));
+    TDirectory.CreateDirectory(ExtractFileDir(Dst));
+    TFile.Copy(F, Dst, True);
+  end;
+  TDirectory.CreateDirectory(TPath.Combine(pDest, 'tests'));
+  TFile.Copy(TDLPaths.Repo(BaselineRel), TPath.Combine(pDest, BaselineRel), True);
+end;
+
+function ExtractorCodeOnly(const pText: string): string;
+begin
+  Result:= CodeOnly(pText);
+end;
+
+procedure TDLT4fs1ExtractorVersionGuardTest.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  var V, H, Note: string;
+  RunChecks(TDLPaths.RepoRoot, FRec, V, H, Note);
+  if Note <> '' then
+    System.Writeln(ErrOutput, NotePrefix + Note);
+end;
 procedure TDLT4fs1ExtractorVersionGuardTest.TearDownFixture;
 begin
   FRec.Free;

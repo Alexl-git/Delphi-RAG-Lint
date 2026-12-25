@@ -101,7 +101,7 @@ unit DRagLint.Lint.TaintRules;
 /// symbol_id = symbols.id of the routine (by qualified_name), file_id = files.id (by path),
 /// owner_id = the routine's parent class symbols.id or 0, every position = the
 /// refs.start_line/start_col of the ref at that site; kinds = the DF_* text values;
-/// via_local/cond 0|1. The INSERT script is tests\lint-project\taint\fixture_rows.ps1
+/// via_local/cond 0|1. The INSERT code is DLT.T2h1.FlowRows (tests\dltester\areas\t2h1)
 /// (python sqlite3, the run_purity_emit technique); a real T1 index of the same fixture
 /// must give a superset of those rows.
 /// All .pas source: strict 7-bit ASCII, CRLF line endings, no BOM.
@@ -583,6 +583,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.V156.TAINTEXC  // dl:ok circular-uses@d430 -- REVIEWED LINTFIX-B 2026-11-27 (re-stamped): implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
   , System.Generics.Defaults
   , System.Math
@@ -1793,7 +1794,7 @@ begin
   if FLines.TryGetValue(K, Result) then Exit;
   Result:= nil;
   Path  := PathOf(AStore, AFileId);
-  if (Path <> '') and TFile.Exists(Path) then Result:= TFile.ReadAllLines(Path);
+  if (Path <> '') and TFile.Exists(Path) and CanReadSource(Path) then Result:= TFile.ReadAllLines(Path);
   FLines.Add(K, Result);
 end;
 
@@ -2196,13 +2197,34 @@ begin
     NumIds.Free;
   end;
 end;
+{ 2.5 SQLINJNEG25: True when ABody (one routine as one line, its quote-doubling calls already blanked) also splices a text
+  parameter as it is: an operand of a + (`.. + pTail`), or the whole result (`Result:= pTail`, `Exit(pTail)`). A parameter only
+  tested, measured or copied to a local is not a splice. }
+function SplicesRawParam(const ABody: string): Boolean;
+const
+  HEAD_RX  = '^[^(;]*\(([^)]*)\)';
+  GROUP_RX = '(\w+(?:\s*,\s*\w+)*)\s*:\s*\w*(?:string|char|variant)\w*';
+  RAW_RX   = '\+\s*%0:s\b|(?<![\w.])%0:s\b(?:\.\w+)*(?:\(\s*\))?\s*\+|\bResult\s*:=\s*%0:s\s*;|\bExit\s*\(\s*%0:s\s*\)';
+begin
+  Result:= False;
+  var Code: string:= TRegEx.Replace(ABody, '''[^'']*''', '''''');
+  var Head: TMatch:= TRegEx.Match(Code, HEAD_RX);
+  if not Head.Success then Exit;
+  for var Group: TMatch in TRegEx.Matches(Head.Groups[1].Value, GROUP_RX, [roIgnoreCase]) do
+    for var Name: string in Group.Groups[1].Value.Split([',']) do
+      if TRegEx.IsMatch(Code, Format(RAW_RX, [Trim(Name)]), [roIgnoreCase]) then Exit(True);
+end;
+
 { 2.5 FPFIX25-5: True when the project function X quotes an identifier or a value: its body doubles the quote character
   (`Replace('"', '""')`, `Replace('''', '''''')`), so the text it hands back cannot end the quoted piece early -- the same
-  protection QuotedStr gives. Text-level on the routine's own lines, cached per routine; a routine the lines of which are
+  protection QuotedStr gives. Not when it also hands back a text parameter unquoted (SplicesRawParam): one quoted part does
+  not clean another. Text-level on the routine's own lines, cached per routine; a routine the lines of which are
   unreadable is not a quoter. }
 function TTaintWalker.QuoteDoubler(AStore: Integer; const X: TSymbol): Boolean;
 const
-  DOUBLES_RX = 'Replace\b[^\r\n]*(''"''\s*,\s*''""''|''''''''\s*,\s*''''''''''''(?!''))';
+  PAIR_RX    = '(?:''"''\s*,\s*''""''|''''''''\s*,\s*''''''''''''(?!''))';
+  DOUBLES_RX = 'Replace\b[^\r\n]*' + PAIR_RX;
+  CALL_RX    = '(?:\w+\s*\.\s*)*\w*Replace\w*\s*\([^()]*' + PAIR_RX + '[^()]*\)';
 begin
   var Key: string:= Format('%d|%d', [AStore, X.Id]);
   if FQuoteFns.TryGetValue(Key, Result) then Exit;
@@ -2210,12 +2232,12 @@ begin
   var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
   var Doubles: TRegEx:= TRegEx.Create(DOUBLES_RX, [roIgnoreCase]);
   if (X.ImplStartLine > 0) and (X.ImplEndLine <= Length(Lines)) then
+  begin
     for var I: Integer:= X.ImplStartLine - 1 to X.ImplEndLine - 1 do
-      if Doubles.IsMatch(Lines[I]) then
-      begin
-        Result:= True;
-        Break;
-      end;
+      if Doubles.IsMatch(Lines[I]) then Result:= True;
+    var Body: string:= string.Join(' ', Copy(Lines, X.ImplStartLine - 1, X.ImplEndLine - X.ImplStartLine + 1));
+    Result:= Result and not SplicesRawParam(TRegEx.Replace(Body, CALL_RX, '''''', [roIgnoreCase]));
+  end;
   FQuoteFns.Add(Key, Result);
 end;
 
@@ -3973,7 +3995,7 @@ begin
 end;
 
 { A src 'ref' row: the value of the call / read at (SrcLine, SrcCol) inside X. }
-function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@4151, too-many-exit-points@1594 -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@4151, too-many-exit-points@1594, cognitive-complexity@16a1 -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: re-measured, the reason above still holds
 var
   R   : TResolved;
   Src : TTaintSourceEntry;
@@ -4082,7 +4104,7 @@ begin
   if SameText(FCat, TAINT_CAT_MAIL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
      and BreaksHandled(R.Store, R.Sym, R.Sym.ImplEndLine) then Exit;
   { c2b. 2.5 FPFIX25-5: a project function that doubles the quote character (QuoteRepoIdent) hands back a quoted piece of SQL }
-  if SameText(FCat, TAINT_CAT_SQL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)  // dl:ok string-equality-comparison@d982 -- REVIEWED 2026-12-23 FPFIX25-5: R.Store and STORE_PROJECT are Integers; the rule reads the record-field compare as a string compare (FP-CANDIDATES)
+  if SameText(FCat, TAINT_CAT_SQL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
      and QuoteDoubler(R.Store, R.Sym) then Exit;
   { c3. 2.2 CRYPTOSINK: a cast to a number, a flag, an enumeration or a set (Byte(N), TIdSSLVerifyModeSet(B)) keeps
     the attacker's choice under taint-weak-crypto }

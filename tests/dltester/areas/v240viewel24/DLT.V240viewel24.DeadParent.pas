@@ -2,7 +2,7 @@ unit DLT.V240viewel24.DeadParent;
 
 /// <summary>drag-lint-view.exe started with a --parent-hwnd that names no window (the parent frame closed, or was
 /// recreated, before the host started) exits 0, "parent gone", at once (lane v240 VIEWEL24).</summary>
-/// <remarks>Black-box on the built host src\tools\view-host\Win64\Debug\drag-lint-view.exe (build\build_view_host.bat),
+/// <remarks>Black-box on the built host src\tools\view-host\Win64\Debug\drag-lint-view.exe (DLT.T4e.BuiltExes),
 /// copied with the x64 WebView2Loader.dll (env DRAGLINT_WEBVIEW2_LOADER or third_party\webview2\x64) into a temp folder,
 /// so the run reaches the window code. Before the fix the host docked into the dead handle: VCL's CreateWnd raised
 /// EOSError 1400 "Invalid window handle" at TViewHostForm.CreateHost (Visible := True) and the error dialog waited for
@@ -22,7 +22,7 @@ type
     FDir: string;
     FExe: string;
   public
-    /// <summary>Copies the built host and its WebView2 loader into a fresh temp folder; fails when either is missing.</summary>
+    /// <summary>Copies the built host and its WebView2 loader into a fresh temp folder; fails when the host does not build or the loader is missing.</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Deletes the temp folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
@@ -37,12 +37,13 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.GuiDriver,
   DLT.Paths,
   DLT.Process,
+  DLT.T4e.BuiltExes,
   DLT.Temp;
 
 const
-  HOST_REL = 'src\tools\view-host\Win64\Debug\drag-lint-view.exe';
   LOADER_REL = 'third_party\webview2\x64\WebView2Loader.dll';
   HOST_EXE = 'drag-lint-view.exe';
   LOADER_DLL = 'WebView2Loader.dll';
@@ -54,19 +55,13 @@ const
 
 procedure TDLTV240Viewel24Test.SetupFixture;
 begin
-  var Host: string := TDLPaths.Repo(HOST_REL);
+  var Host: string := ViewHostExe;
   var Loader: string := GetEnvironmentVariable('DRAGLINT_WEBVIEW2_LOADER');
   if Loader = '' then
   begin
     Loader := TDLPaths.Repo(LOADER_REL);
   end;
-  for var Need: string in [Host, Loader] do
-  begin
-    if not TFile.Exists(Need) then
-    begin
-      Assert.Fail('not found: ' + Need + ' (build build\build_view_host.bat first)');
-    end;
-  end;
+  Assert.IsTrue(TFile.Exists(Loader), 'not found: ' + Loader);
   FDir := TDLTemp.NewTestDir('V240viewel24', 'dead-parent');
   TDirectory.CreateDirectory(FDir);
   FExe := TPath.Combine(FDir, HOST_EXE);
@@ -85,19 +80,27 @@ end;
 
 procedure TDLTV240Viewel24Test.DeadParentHwnd_ExitsZero;
 begin
-  var R: TDLProcResult := TDLProcess.Run(FExe, ['--parent-hwnd', DEAD_HWND, '--bundle',
-    TPath.Combine(FDir, 'page.html')], FDir, RUN_TIMEOUT_MS);
-  Assert.IsFalse(R.TimedOut, 'host did not exit within ' + IntToStr(RUN_TIMEOUT_MS) +
-    ' ms (an error dialog is waiting: the dead parent handle was docked into)');
-  Assert.AreEqual(EXIT_OK, R.ExitCode, 'exit code for a parent window that is gone');
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var R: TDLProcResult := TDLProcess.Run(FExe, ['--parent-hwnd', DEAD_HWND, '--bundle',
+        TPath.Combine(FDir, 'page.html')], FDir, RUN_TIMEOUT_MS);
+      Assert.IsFalse(R.TimedOut, 'host did not exit within ' + IntToStr(RUN_TIMEOUT_MS) +
+        ' ms (an error dialog is waiting: the dead parent handle was docked into)');
+      Assert.AreEqual(EXIT_OK, R.ExitCode, 'exit code for a parent window that is gone');
+    end);
 end;
 
 procedure TDLTV240Viewel24Test.MalformedParentHwnd_ExitsUsage;
 begin
-  var R: TDLProcResult := TDLProcess.Run(FExe, ['--parent-hwnd', '12ab', '--bundle',
-    TPath.Combine(FDir, 'page.html')], FDir, RUN_TIMEOUT_MS);
-  Assert.IsFalse(R.TimedOut, 'host did not exit within the timeout');
-  Assert.AreEqual(EXIT_USAGE, R.ExitCode, 'exit code for a malformed --parent-hwnd');
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var R: TDLProcResult := TDLProcess.Run(FExe, ['--parent-hwnd', '12ab', '--bundle',
+        TPath.Combine(FDir, 'page.html')], FDir, RUN_TIMEOUT_MS);
+      Assert.IsFalse(R.TimedOut, 'host did not exit within the timeout');
+      Assert.AreEqual(EXIT_USAGE, R.ExitCode, 'exit code for a malformed --parent-hwnd');
+    end);
 end;
 
 initialization

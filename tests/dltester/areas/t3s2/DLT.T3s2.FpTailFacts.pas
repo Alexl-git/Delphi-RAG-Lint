@@ -1,7 +1,7 @@
 unit DLT.T3s2.FpTailFacts;
 
 /// <summary>Twin of run_v163_fp_tail_facts.ps1 (1.63 FP-TAIL163, the fact-based part, X6-1 refs.access_mode): global-formatsettings-modified also reports `Inc(FormatSettings.X)` (readwrite) and `TakeVar(FormatSettings.X)` (var argument) when the index carries access_mode, stays silent on reads, on `@FormatSettings.X` and on a LOCAL named FormatSettings; find-callers tags a member-access site [readwrite] / [var]; a pre-1.63 DB (built by an older engine) keeps the new arm silent.</summary>
-/// <remarks>Same checks as the runner (G SANITY, G1-G5, G5 CONTROL, C1-C3 = 10, plus P0 = 11 tests). P0 needs an engine OLDER than 1.63 and, since 2.0 (UPGRADE20), expects lint-all to refuse that DB with the older-index sentence; it (DRAGLINT_OLD_EXE resolved by tests\autotest\lib\OldEngineBelow.ps1, as the runner); without one the runner prints [SKIP] and so does the twin (Assert.Pass('SKIP...'), listed SKIP-ONLY in TWINNED.txt). The engine is the HERMETIC engine copy (the runner's Get-HermeticEngine), SPAWNED, with --library-db none as the runner; the 57-line unit fsw.pas is the runner's array of lines. Category t3s2.</remarks>
+/// <remarks>Same checks as the runner (G SANITY, G1-G5, G5 CONTROL, C1-C3 = 10, plus P0 = 11 tests). P0 needs an engine OLDER than 1.63 and, since 2.0 (UPGRADE20), expects lint-all to refuse that DB with the older-index sentence; it comes from DRAGLINT_OLD_EXE, or from an older release folder beside that one; without one the runner prints [SKIP] and so does the twin (Assert.Pass('SKIP...'), listed SKIP-ONLY in TWINNED.txt). The engine is the HERMETIC engine copy (the runner's Get-HermeticEngine), SPAWNED, with --library-db none as the runner; the 57-line unit fsw.pas is the runner's array of lines. Category t3s2.</remarks>
 
 interface
 
@@ -43,6 +43,7 @@ uses
 
 const
   Rule = 'global-formatsettings-modified';
+  FIRST_WITH_FACTS = '1.63.0';
   P0Id = 'P0: pre-1.63 DB (built by -OldExe): lint-all stops with the older-index sentence, exit 2 (2.0 UPGRADE20)';
   /// <summary>The runner's $pas array, line by line (lines 1-57).</summary>
   FswLines: array[0..56] of string = (
@@ -66,16 +67,45 @@ begin
   Result:= string.Join(#10, FswLines) + #10;
 end;
 
-/// <summary>An engine older than 1.63 for the P0 check; empty when there is none (the runner's `-OldExe` / OldEngineBelow).</summary>
+/// <summary>The three numbers of the first version in pText; [0, 0, 0] when it holds none.</summary>
+function VersionIn(const pText: string): TArray<Integer>;
+begin
+  var M: TMatch:= TRegEx.Match(pText, '(\d+)\.(\d+)\.(\d+)');
+  if not M.Success then Exit(TArray<Integer>.Create(0, 0, 0));
+  Result:= TArray<Integer>.Create(StrToInt(M.Groups[1].Value), StrToInt(M.Groups[2].Value), StrToInt(M.Groups[3].Value));
+end;
+
+/// <summary>True when version pA is below version pB.</summary>
+function Below(const pA, pB: TArray<Integer>): Boolean;
+begin
+  for var I: Integer:= 0 to High(pA) do  // dl:ok index-possibly-out-of-range@c993 -- REVIEWED 2026-12-24 SELFLZ26: both are versions of three numbers, made by VersionIn
+    if pA[I] <> pB[I] then Exit(pA[I] < pB[I]);
+  Result:= False;
+end;
+
+/// <summary>An engine older than 1.63 for the P0 check: DRAGLINT_OLD_EXE when it is one, else the newest release below 1.63 beside it
+/// (rel-<ver>\drag-lint-v<ver>-win64\drag-lint.exe); '' when there is none.</summary>
 function OldExe: string;
 begin
+  Result:= GetEnvironmentVariable('DRAGLINT_OLD_EXE');
+  if (Result = '') or not TFile.Exists(Result) then Exit('');
+  var Limit: TArray<Integer>:= VersionIn(FIRST_WITH_FACTS);
+  var Own: TArray<Integer>:= VersionIn(TDLProcess.Run(Result, ['--version'], '').StdOut);  // dl:ok argument-equals-default@663b -- REVIEWED 2026-12-24 SELFLZ26: an empty work folder is meant: only the version line is read
+  if Below(VersionIn(''), Own) and Below(Own, Limit) then Exit;
+  var Root: string:= ExtractFileDir(ExtractFileDir(ExtractFileDir(TPath.GetFullPath(Result))));
   Result:= '';
-  if GetEnvironmentVariable('DRAGLINT_OLD_EXE') = '' then
-    Exit;
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\lib\OldEngineBelow.ps1'), '-Below', '1.63.0'], '', 120000);  // dl:ok large-magic-number@852c -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
-  Result:= R.StdOut.Trim;
-  if (Result <> '') and not TFile.Exists(Result) then
-    Result:= '';
+  var Best: TArray<Integer>:= VersionIn('');
+  for var D: string in TDirectory.GetDirectories(Root, 'rel-*') do
+  begin
+    var Name: string:= ExtractFileName(D).Substring(Length('rel-'));
+    var V: TArray<Integer>:= VersionIn(Name);
+    var Exe: string:= TPath.Combine(D, 'drag-lint-v' + Name + '-win64\drag-lint.exe');
+    if Below(V, Limit) and Below(Best, V) and TFile.Exists(Exe) then
+    begin
+      Result:= Exe;
+      Best:= V;
+    end;
+  end;
 end;
 
 procedure TDLT3s2FpTailFactsTest.SetupFixture;

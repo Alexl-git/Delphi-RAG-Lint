@@ -1,10 +1,9 @@
 unit DLT.T220psfhelp.EngineCompanionsGuard;
 
-/// <summary>Twin of run_engine_companions_guard.ps1: pins tests\autotest\lib\EngineCompanions.ps1 (Initialize-EngineCompanions).</summary>
-/// <remarks>11 runner checks -> 11 tests, 1:1. A fake repo (rules\, third_party\dll-win64\, docs\examples\convrules\,
-/// src\cli\Win64\Debug\ with a STALE rules\ copy, plus a decoy exe elsewhere) is built in a scratch folder; the helper runs in
-/// pwsh children (owner ruling 2026-12-21, PWSH-SPAWN-ALLOWED.txt) and the twin checks the return value and the folders after
-/// each call. Category t220psfhelp.</remarks>
+/// <summary>Preparing a build output: the companions (tree-sitter DLLs, sqlite3.dll, casts.castlib, a mirror of rules\) are staged beside the engine this tree built, and beside no other engine.</summary>
+/// <remarks>From run_engine_companions_guard.ps1. A fake repo (rules\, third_party\dll-win64\, docs\examples\convrules\, src\cli\Win64\Debug\ with a stale
+/// rules\ copy, plus a decoy engine elsewhere) in a scratch folder; TDLBEngine.InitBuildOutput runs in this process. sqlite3.dll comes from RAD Studio.
+/// Category t220psfhelp.</remarks>
 
 interface
 
@@ -13,7 +12,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_engine_companions_guard.ps1 twin.</summary>
+  /// <summary>The files an engine needs beside it.</summary>
   [TestFixture]
   [Category('t220psfhelp')]
   TDLT220psfhelpEngineCompanionsGuardTest = class
@@ -38,15 +37,13 @@ uses
   System.IOUtils,
   System.Types,
   System.Generics.Collections,
-  DLT.Process,
-  DLT.Paths,
-  DLT.T220psfhelp.Common;
+  DLB.Engine;
 
 const
   ID_B = 'B control: stale copy differs from source before the call';
-  ID_C1 = 'C decoy exe (not the build output) -> $false';
+  ID_C1 = 'C decoy exe (not the build output) -> False';
   ID_C2 = 'C decoy neighbours untouched';
-  ID_A1 = 'A build-output exe -> $true';
+  ID_A1 = 'A build-output exe -> True';
   ID_A2 = 'A tree-sitter dll staged';
   ID_A3 = 'A casts.castlib staged';
   ID_A4 = 'A sqlite3.dll staged';
@@ -71,27 +68,17 @@ begin
   Result:= string.Join(',', Names);
 end;
 
-function CallInit(const pLib, pExe, pRepo, pSqlite: string): string;
-begin
-  var R: TDLProcResult:= PsfRunCommand('. ' + PsfQ(pLib) + '; $rc = Initialize-EngineCompanions -Exe ' + PsfQ(pExe)
-    + ' -Repo ' + PsfQ(pRepo) + ' -SqliteSrc ' + PsfQ(pSqlite) + '; "RC=$rc"');
-  Result:= R.Both;
-end;
-
 procedure TDLT220psfhelpEngineCompanionsGuardTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('psfengcomp');
   try
-    var Lib: string:= TDLPaths.Repo('tests\autotest\lib\EngineCompanions.ps1');
     var Repo: string:= Fx.P('repo');
     var Ed: string:= TPath.Combine(Repo, 'src\cli\Win64\Debug');
     Put(TPath.Combine(Repo, 'rules\a.scm'), 'new-a');
     Put(TPath.Combine(Repo, 'rules\b.json'), '{}');
     Put(TPath.Combine(Repo, 'third_party\dll-win64\tree-sitter-x.dll'), 'dll');
     Put(TPath.Combine(Repo, 'docs\examples\convrules\casts.castlib'), 'cast');
-    var Sq: string:= Fx.P('sqlite3.dll');
-    Put(Sq, 'sq');
     var BuildExe: string:= TPath.Combine(Ed, 'drag-lint.exe');
     Put(BuildExe, 'exe');
     Put(TPath.Combine(Ed, 'rules\a.scm'), 'stale-a-longer');
@@ -100,13 +87,11 @@ begin
     Put(Decoy, 'exe');
 
     FRec.Add(ID_B, TFile.ReadAllText(TPath.Combine(Ed, 'rules\a.scm')).Trim <> 'new-a', 'stale copy equals source');
-    var O1: string:= CallInit(Lib, Decoy, Repo, Sq);
-    FRec.Add(ID_C1, O1.Contains('RC=False'), O1);
+    FRec.Add(ID_C1, not TDLBEngine.InitBuildOutput(Decoy, Repo));
     FRec.Add(ID_C2, not TFile.Exists(TPath.Combine(Repo, 'third_party\dll-win64\sqlite3.dll'))
       and not TDirectory.Exists(TPath.Combine(Repo, 'third_party\dll-win64\rules')), 'decoy neighbours touched');
 
-    var O2: string:= CallInit(Lib, BuildExe, Repo, Sq);
-    FRec.Add(ID_A1, O2.Contains('RC=True'), O2);
+    FRec.Add(ID_A1, TDLBEngine.InitBuildOutput(BuildExe, Repo));
     FRec.Add(ID_A2, TFile.Exists(TPath.Combine(Ed, 'tree-sitter-x.dll')));
     FRec.Add(ID_A3, TFile.Exists(TPath.Combine(Ed, 'casts.castlib')));
     FRec.Add(ID_A4, TFile.Exists(TPath.Combine(Ed, 'sqlite3.dll')));
@@ -114,8 +99,7 @@ begin
     FRec.Add(ID_A6, not TFile.Exists(TPath.Combine(Ed, 'rules\orphan.scm')));
     var Got: string:= RulesSet(TPath.Combine(Ed, 'rules'));
     FRec.Add(ID_A7, Got = 'a.scm,b.json', Got);
-    var O3: string:= CallInit(Lib, BuildExe, Repo, Sq);
-    FRec.Add(ID_D, O3.Contains('RC=True') and (RulesSet(TPath.Combine(Ed, 'rules')) = 'a.scm,b.json'), O3);
+    FRec.Add(ID_D, TDLBEngine.InitBuildOutput(BuildExe, Repo) and (RulesSet(TPath.Combine(Ed, 'rules')) = 'a.scm,b.json'));
   finally
     Fx.Free;
   end;

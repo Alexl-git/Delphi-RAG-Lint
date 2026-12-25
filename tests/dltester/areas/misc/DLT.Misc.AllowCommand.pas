@@ -20,7 +20,6 @@ type
   strict private
     FWork: string;
     FSrc: string;
-    FStaleDone: Boolean;
     FStaleReported: Boolean;
     FStaleBefore: string;
     FStaleAfter: string;
@@ -28,7 +27,6 @@ type
     FNeighbourOld: string;
     FNeighbourNew: string;
     FTwoMergedCount: Integer;
-    FL3Done: Boolean;
     FL3Rc: Integer;
     FL3Line: string;
     FL3Out: string;
@@ -39,8 +37,8 @@ type
     function MarkerOn(pLine: Integer): string;
     function ReasonOn(pLine: Integer): string;
     function SrcLine(pLine: Integer): string;
-    procedure EnsureStale;
-    procedure EnsureL3;
+    procedure RunStale;
+    procedure RunL3;
   public
     /// <summary>Makes the scratch folder.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -184,11 +182,9 @@ begin
   Result:= (if M.Success then M.Groups[1].Value else '<no reason>');
 end;
 
-procedure TDLMiscAllowCommandTest.EnsureStale;
+{ This and RunL3 run for every test that asks: parity P4 wants every exe row to start the engine itself. }
+procedure TDLMiscAllowCommandTest.RunStale;
 begin
-  if FStaleDone then
-    Exit;
-  FStaleDone:= True;
   WriteFixture('  except');
   Allow(['--fix-line', '13', '--fix-rule', RULE, '--apply']);
   Allow(['--fix-line', '13', '--fix-rule', 'empty-except', '--apply']);
@@ -209,11 +205,8 @@ begin
       FNeighbourNew:= P.Trim;
 end;
 
-procedure TDLMiscAllowCommandTest.EnsureL3;
+procedure TDLMiscAllowCommandTest.RunL3;
 begin
-  if FL3Done then
-    Exit;
-  FL3Done:= True;
   WriteFixture('  except  // dl:ok try-except-swallowed@0bad -- REVIEWED 2026-01-05 logged upstream');
   FL3Out:= AllowOut(['--fix-line', '13', '--fix-rule', RULE, '--apply'], FL3Rc);
   FL3Line:= SrcLine(EXCEPT_ROW);
@@ -366,63 +359,63 @@ end;
 
 procedure TDLMiscAllowCommandTest.TwoRulesMergeIntoOne;
 begin
-  EnsureStale;
+  RunStale;
   Assert.AreEqual(1, FTwoMergedCount, 'dl:ok comments on the line');
 end;
 
 procedure TDLMiscAllowCommandTest.EditedLineRereports;
 begin
-  EnsureStale;
+  RunStale;
   Assert.IsTrue(FStaleReported, 'edited line re-reports the finding');
 end;
 
 procedure TDLMiscAllowCommandTest.StaleReallowRewrites;
 begin
-  EnsureStale;
+  RunStale;
   Assert.AreNotEqual(FStaleBefore, FStaleAfter, 'marker rewritten');
 end;
 
 procedure TDLMiscAllowCommandTest.StaleReallowClears;
 begin
-  EnsureStale;
+  RunStale;
   Assert.IsTrue(FStaleCleared, 'stale re-allow clears the finding');
 end;
 
 procedure TDLMiscAllowCommandTest.StaleReallowKeepsBoth;
 begin
-  EnsureStale;
+  RunStale;
   var Kept: Integer:= Length(FStaleAfter.Split([',']));
   Assert.AreEqual(2, Kept, 'rules kept: ' + FStaleAfter);
 end;
 
 procedure TDLMiscAllowCommandTest.NeighbourKeepsHash;
 begin
-  EnsureStale;
+  RunStale;
   Assert.AreEqual(FNeighbourOld, FNeighbourNew, 'neighbour hash (positive control: not empty)');
   Assert.AreNotEqual('', FNeighbourOld, 'neighbour found');
 end;
 
 procedure TDLMiscAllowCommandTest.L3ExitsZero;
 begin
-  EnsureL3;
+  RunL3;
   Assert.AreEqual(0, FL3Rc, 'exit code');
 end;
 
 procedure TDLMiscAllowCommandTest.L3DropsStamp;
 begin
-  EnsureL3;
+  RunL3;
   Assert.IsFalse(FL3Line.Contains('REVIEWED'), FL3Line);
 end;
 
 procedure TDLMiscAllowCommandTest.L3KeepsReason;
 begin
-  EnsureL3;
+  RunL3;
   Assert.IsTrue(FL3Line.EndsWith('-- logged upstream'), FL3Line);
 end;
 
 procedure TDLMiscAllowCommandTest.L3SaysDropped;
 begin
-  EnsureL3;
+  RunL3;
   Assert.IsTrue(FL3Out.Contains('REVIEWED stamp'), FL3Out);
 end;
 

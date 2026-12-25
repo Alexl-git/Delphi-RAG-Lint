@@ -1,7 +1,7 @@
 unit DLT.T4ds1b.ConvertGlyphStrip;
 
 /// <summary>Twin of run_convert_glyph_strip.ps1: `convert-apply --glyph-stitch` realises a #link's G[I/N] expression on the .dfm surface (slices a TBitmap strip, stitches the chosen slots, writes the G[count] leaf after the image leaf); the switch is OFF by default, the ruled 3.4 table holds per instance, the bytes are PIXEL-COMPARED against the source columns at 1/4/8/16/24/32 bpp, the three TODO outcomes write nothing, and a G-link on a class with no N reader is a validate error only under the switch.</summary>
-/// <remarks>67 checks, 1:1 with the runner's Check lines: the four R checks read the 20 real TabcToggleBtn payloads of the ORM3 project VARINSP.DFM (a COPY of its bytes is built into a scratch form; the original is never written) and record SKIP when that file is absent, as the runner does (R3 / R4 also SKIP without the cached decode checker). The runner's W1 (.dfm load guard) is done in-process through the RTL's ObjectTextToBinary round trip, which is what its compiled DfmLoadCheck.exe does. The D checks (TdxSmartGlyph really decodes the result) need the compiled DevExpress checker the runner builds with dcc64 into C:\TEMP\draglint_glyphdecode\&lt;hash&gt;: the twin uses that cached exe when it exists and records `SKIP` when it does not (it never builds). BMP / DFM byte builders: DLT.T4ds1b.GlyphKit. Category t4ds1b.</remarks>
+/// <remarks>67 checks, 1:1 with the runner's Check lines: the four R checks read the 20 real TabcToggleBtn payloads of the ORM3 project VARINSP.DFM (a COPY of its bytes is built into a scratch form; the original is never written) and record SKIP when that file is absent, as the runner does (R3 / R4 also SKIP without the decode checker). The runner's W1 (.dfm load guard) is done in-process through the RTL's ObjectTextToBinary round trip, which is what its compiled DfmLoadCheck.exe does. The D checks (TdxSmartGlyph really decodes the result) need the compiled DevExpress checker that `DLBattery.exe prepare` builds (tests\tools\checkers\Win64\Debug\GlyphDecodeCheck.exe) and record `SKIP` without it. BMP / DFM byte builders: DLT.T4ds1b.GlyphKit. Category t4ds1b.</remarks>
 
 interface
 
@@ -37,7 +37,6 @@ uses
   System.SysUtils,
   System.Classes,
   System.IOUtils,
-  System.Hash,
   System.JSON,
   System.Generics.Collections,
   System.RegularExpressions,
@@ -365,19 +364,13 @@ begin
   Result:= TFile.ReadAllText(TDLPaths.Repo(FIX_DIR + pName), TEncoding.ASCII);
 end;
 
-/// <summary>The cached DevExpress glyph decode checker the runner compiles with dcc64, or '' when it was never built here.</summary>
+/// <summary>The glyph decode checker that DLBattery.exe prepare compiles, or '' when it is not there or older than its source.</summary>
 function DecodeChecker: string;
 begin
-  Result:= '';
-  var Dpr: string:= TDLPaths.Repo('tests\autotest\lib\GlyphDecodeCheck.dpr');
-  if not TFile.Exists(Dpr) then
-    Exit;
-  var Hash: string:= THashSHA2.GetHashStringFromFile(Dpr).Substring(0, 12).ToUpper;  // dl:ok magic-literal@a0d5 -- REVIEWED 2026-12-06 DTEST4D: literal copied from the runner check (BMP field offset, strip size, expected count or rule line)
-  var Exe: string:= GetEnvironmentVariable('SystemDrive') + '\TEMP\draglint_glyphdecode\' + Hash + '\GlyphDecodeCheck.exe';
-  if TFile.Exists(Exe) then
-    Result:= Exe;
+  Result:= TDLPaths.Repo('tests\tools\checkers\Win64\Debug\GlyphDecodeCheck.exe');
+  if not TFile.Exists(Result) or (TFile.GetLastWriteTimeUtc(Result) < TFile.GetLastWriteTimeUtc(TDLPaths.Repo('tests\tools\checkers\GlyphDecodeCheck.dpr'))) then
+    Result:= '';
 end;
-
 function Lines(const pText: string): TArray<string>;
 begin
   Result:= TRegEx.Split(pText, '\r?\n');
@@ -450,8 +443,8 @@ begin
   pRec.Add(ID_R2, Bad = '', Bad);
   if pChecker = '' then
   begin
-    pRec.Add(ID_R3, True, 'SKIP: GlyphDecodeCheck.exe is not built on this machine');
-    pRec.Add(ID_R4, True, 'SKIP: GlyphDecodeCheck.exe is not built on this machine');
+    pRec.Add(ID_R3, True, 'SKIP: GlyphDecodeCheck.exe is not built (tests\battery.bat prepare --only glyph; needs DevExpress)');
+    pRec.Add(ID_R4, True, 'SKIP: GlyphDecodeCheck.exe is not built (tests\battery.bat prepare --only glyph; needs DevExpress)');
     Exit;
   end;
   var Dec: TArray<string>:= Lines(TDLProcess.Run(pChecker, [DfmR], pFx.Work).Both);
@@ -679,11 +672,11 @@ begin
     pRec.Add('S2 the site is reported, never silent', TRegEx.IsMatch(StringsJoined(Sr.J, ['warnings', 'todos'], ' '), 'glyph[^|]*(GlyphForm\.pas|access|site)'), Sr.Raw);
     pRec.Add('S3 a no-cast G-link across different leaf types writes nothing (no identity to keep the framing by)', GStr(GlyphOf(Sr.J, 'btn4'), 'kind') = 'glyph-format-unsupported', Sr.Raw);
 
-    // ---- D: the real reader (the cached DevExpress checker; never built here) ----
+    // ---- D: the real reader (the DevExpress checker that prepare builds) ----
     var Checker: string:= DecodeChecker;
     if Checker = '' then
     begin
-      var Skip: string:= 'SKIP: GlyphDecodeCheck.exe is not built on this machine (the runner builds it with dcc64 + the DevExpress dcus; handed to 4E/4F: dcc)';
+      var Skip: string:= 'SKIP: GlyphDecodeCheck.exe is not built (tests\battery.bat prepare --only glyph; needs DevExpress)';
       pRec.Add('D0 the decode checker builds (RAD Studio + DevExpress dcus)', True, Skip);
       pRec.Add('D1 POSITIVE CONTROL the hand-built source payloads decode in the VCL', True, Skip);
       for var I: Integer:= 0 to High(DEC_WANT) do

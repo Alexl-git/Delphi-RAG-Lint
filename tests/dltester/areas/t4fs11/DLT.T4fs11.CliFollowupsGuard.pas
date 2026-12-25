@@ -1,7 +1,7 @@
 unit DLT.T4fs11.CliFollowupsGuard;
 
 /// <summary>Twin of run_cli_followups_guard.ps1: the 1.20.4 / 1.20.5 CLI follow-ups, each with positive controls beside the negative assertion: Q the never-built NOTE quotes a section name holding a literal double quote, L the library is found by section KIND (not by a library-* project DB name), M a project registered only in a local .drag-lint.json resolves for a read from another cwd, C compile-check caches into an unregistered project's own _D-RAG DB when it exists, R lint-all --rule takes a comma list and validates every id, N the no-owner NOTE appears once for a folder lint, H the shared guard helper names exit 0xC000007B.</summary>
-/// <remarks>Twin of run_cli_followups_guard.ps1, check for check: 16 labels. Fixture only: every case builds its own engine copy (exe, DLLs, rules, plus a drag-lint.json where the runner writes one) under the scratch folder and indexes scratch fixtures; no real DB is read. Case C makes the engine run the Delphi compiler on a tiny console program (as the runner does; its verdict only reads the cache warning). H1/H2 assert the PowerShell helper Get-ExeStartFailureHint of tests\autotest\g8-common.ps1 / exe-hint.ps1: that function is the SUBJECT, so the twin spawns pwsh.exe -NoProfile on it (the PWSH-ALLOW case of the parity gate: unit DLT.T4fs11.CliFollowupsGuard, subject tests\autotest\g8-common.ps1, spawn of pwsh.exe). Category t4fs11.</remarks>
+/// <remarks>Twin of run_cli_followups_guard.ps1, check for check: 16 labels. Fixture only: every case builds its own engine copy (exe, DLLs, rules, plus a drag-lint.json where the runner writes one) under the scratch folder and indexes scratch fixtures; no real DB is read. Case C makes the engine run the Delphi compiler on a tiny console program (as the runner does; its verdict only reads the cache warning). H1/H2 assert DLT.Process.StartFailureHint (the Delphi form of the PowerShell helper Get-ExeStartFailureHint of g8-common.ps1 / exe-hint.ps1, deleted 2.6 PS26-10B); no pwsh is spawned. Category t4fs11.</remarks>
 
 interface
 
@@ -54,11 +54,11 @@ const
   LabR2 = 'R2 ... and names the unknown id';
   LabR3 = 'R3 control: a list of known ids is not refused as unknown';
   LabN1 = 'N1 lint <folder> --project over 3 units prints the note exactly once';
+  LOADER_REFUSED_EXIT = -1073741701;  // 0xC000007B, the exit code of a process whose companion DLLs are missing or of the wrong bitness
   LabH1 = 'H1 0xC000007B is reported as an exe that failed to start';
   LabH2 = 'H2 control: an ordinary exit code gives no hint';
   EmptyUnit = 'unit %s;'#13#10#13#10'interface'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10;
   TinyDpr = 'program Tiny;'#13#10#13#10'{$APPTYPE CONSOLE}'#13#10#13#10'begin'#13#10'  Writeln(''hi'');'#13#10'end.'#13#10;
-  PwshTimeoutMs = 60000;
 
 type
   TRunRes = record
@@ -154,14 +154,11 @@ begin
     var Cnt: Integer:= TH2.CountLines(R.Out, 'no index owns');
     FRec.Add(LabN1, Cnt = 1, 'count=' + IntToStr(Cnt) + ' (the pre-fix engine printed one per file)');
 
-    // ---- H: the shared guard helper names a loader failure (PowerShell function = the subject)
-    var Helper: string:= TDLPaths.Repo('tests\autotest\g8-common.ps1');
-    var Cmd: string:= '. ''' + Helper + '''; ''H1='' + (Get-ExeStartFailureHint -1073741701); ''H2=['' + (Get-ExeStartFailureHint 1) + '']''';
-    var P: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-NonInteractive', '-Command', Cmd], Fx.Work, PwshTimeoutMs);
-    var H1: string:= TH2.PickLines(P.StdOut, '^H1=', '');
-    var H2: string:= TH2.PickLines(P.StdOut, '^H2=', '');
-    FRec.Add(LabH1, TH2.Match(H1, 'failed to start'), H1 + ' ' + P.Both);
-    FRec.Add(LabH2, H2.Trim = 'H2=[]', H2 + ' ' + P.Both);
+    // ---- H: the loader failure is named (DLT.Process.StartFailureHint, the Delphi form of the retired PowerShell Get-ExeStartFailureHint)
+    var H1: string:= TDLProcess.StartFailureHint('drag-lint.exe', LOADER_REFUSED_EXIT);
+    var H2: string:= TDLProcess.StartFailureHint('drag-lint.exe', 1);
+    FRec.Add(LabH1, TH2.Match(H1, 'failed to start'), H1);
+    FRec.Add(LabH2, H2 = '', 'H2=[' + H2 + ']');
   finally
     Fx.Free;
   end;

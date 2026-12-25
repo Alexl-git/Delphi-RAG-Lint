@@ -32,10 +32,12 @@ const
   NOTICE_PROGRAM_FILE_RULES_NOT_RUN = 'program-file-rules-not-run';
   /// <summary>Indexed files that are gone from disk were not linted (2.5 STALEDBNOTICE25).</summary>
   NOTICE_MISSING_INDEXED_FILES = 'missing-indexed-files';
+  /// <summary>Files that exist but could not be opened (locked, no access) were not linted (2.6 LOCKENABLE26).</summary>
+  NOTICE_UNREADABLE_FILES = 'unreadable-files';
 
 /// <summary>Is this rule id a run notice rather than a finding rule?</summary>
 /// <param name="pRuleId">The "rule" member of a finding or note row; matched case-insensitively.</param>
-/// <returns>True for the eight notice ids above; False for every other id, including ''.</returns>
+/// <returns>True for the nine notice ids above; False for every other id, including ''.</returns>
 function IsNoticeRule(const pRuleId: string): Boolean;
 
 /// <summary>Splits notice findings (made by the rule frame, today only rule-skipped-budget) off a findings array.</summary>
@@ -67,13 +69,14 @@ function SarifWithNotifications(const pSarif: string; const pRows: TObjectList<T
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils, System.StrUtils;
 
 function IsNoticeRule(const pRuleId: string): Boolean;
 begin
   Result:= IndexText(pRuleId, [NOTICE_RULE_SKIPPED_BUDGET, NOTICE_THIRD_PARTY_SKIPPED, NOTICE_OWN_ROOTS_MALFORMED, NOTICE_LINT_EDGES,
     NOTICE_LIBRARY_RULES_NOT_RUN, NOTICE_SHARED_WITHHELD, NOTICE_STALE_INDEX, NOTICE_PROGRAM_FILE_RULES_NOT_RUN,
-    NOTICE_MISSING_INDEXED_FILES]) >= 0;
+    NOTICE_MISSING_INDEXED_FILES, NOTICE_UNREADABLE_FILES]) >= 0;
 end;
 
 function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;
@@ -167,7 +170,7 @@ begin
     var Old: TJSONPair:= Run.RemovePair('invocations');
     Old.Free;
     Run.AddPair('invocations', Invs);
-    Result:= TJSONObject(Doc).Format(2);
+    Result:= JsonDocText(TJSONObject(Doc));
   finally
     Doc.Free;
   end;

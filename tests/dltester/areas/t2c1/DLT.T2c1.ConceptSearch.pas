@@ -8,7 +8,7 @@ unit DLT.T2c1.ConceptSearch;
 /// scenario is stateful (edit, reindex, drop tables, backfill), so SetupFixture runs it once in order and records
 /// one named outcome per Check; each test asserts one outcome. Two Checks of the runner were precedence-broken
 /// (`Check name (a) -and (b)` passes only (a)); the twin asserts the intended full condition. The tables are
-/// dropped by the runner's own concept_search_drop_tables.ps1 through a spawned pwsh (TDLProcess). The fixture is
+/// dropped in Delphi through the staged sqlite3.dll (DropConceptTables, the port of the runner's concept_search_drop_tables.ps1: the same statements, the same two guards). The fixture is
 /// tests\fixtures\concept-search copied to scratch; no real project DB is opened. Category t2c1.</remarks>
 
 interface
@@ -98,13 +98,30 @@ uses
   System.RegularExpressions,
   DLT.Engine,
   DLT.Paths,
-  DLT.Process,
+  DLT.T4fs1.Sqlite,
   DLT.WorkDir;
 
 const
-  PWSH_TIMEOUT_MS = 120000;
   EXIT_NO_CONCEPT_TABLES = 3;
 
+{ Port of concept_search_drop_tables.ps1: drops the concept-search triggers and tables of a SCRATCH index DB through the staged sqlite3.dll.
+  False (the runner's exit 2) when symbol_search_fts was absent before the drop, so that a drop of nothing cannot make the degrade check vacuous;
+  False (exit 1) when anything named symbol_search% is left. }
+function DropConceptTables(const pDb: string; out pDetail: string): Boolean;
+begin
+  if TT4fSqlite.Scalar(pDb, 'SELECT count(*) FROM sqlite_master WHERE name = ''symbol_search_fts''') = '0' then
+  begin
+    pDetail:= 'NOTHING-TO-DROP: symbol_search_fts absent before the drop';
+    Exit(False);
+  end;
+  var Names: TArray<string>:= TT4fSqlite.Scalar(pDb, 'SELECT group_concat(name, ''|'') FROM sqlite_master WHERE type = ''trigger'' AND name LIKE ''symbol_search%''').Split(['|'], TStringSplitOptions.ExcludeEmpty);
+  for var N: string in Names do
+    TT4fSqlite.Exec(pDb, 'DROP TRIGGER IF EXISTS "' + N + '"');
+  TT4fSqlite.Exec(pDb, 'DROP TABLE IF EXISTS symbol_search_fts; DROP TABLE IF EXISTS symbol_search');
+  var Left: string:= TT4fSqlite.Scalar(pDb, 'SELECT group_concat(name, '','') FROM sqlite_master WHERE name LIKE ''symbol_search%''');
+  pDetail:= Format('DROPPED triggers=%d left=%s', [Length(Names), Left]);
+  Result:= Left = '';
+end;
 type
   TConceptRes = record
     ExitCode: Integer;
@@ -161,7 +178,7 @@ begin
   Assert.IsTrue(Ok, pName + ' -- ' + Why);
 end;
 
-procedure TDLT2cConceptSearchTest.SetupFixture;  // dl:ok cyclomatic-complexity@a7dd -- REVIEWED 2026-12-03 DTEST2c: one ordered stateful scenario (edit, reindex, drop tables, backfill) recording a named outcome per Check; splitting it would scatter the state it threads
+procedure TDLT2cConceptSearchTest.SetupFixture;  // dl:ok cyclomatic-complexity@dce8 -- REVIEWED 2026-12-03 DTEST2c, re-reviewed 2026-12-24 PS26-10B (the table drop is now one call, same scenario): one ordered stateful scenario (edit, reindex, drop tables, backfill) recording a named outcome per Check; splitting it would scatter the state it threads
 var
   Roots: TObjectList<TJSONObject>;
 
@@ -313,9 +330,9 @@ begin
     var BeforeTop: string:= Before.Qn(0);
     Rec('beforedrop', (Before.ExitCode = 0) and BeforeTop.EndsWith('TDeltaPipe.ApplyRowDelta'), Before.Brief);
 
-    var Pw: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\concept_search_drop_tables.ps1'),
-      '-DbFile', FDb, '-SqliteDll', TPath.Combine(TPath.GetDirectoryName(TDLPaths.EngineExe), 'sqlite3.dll')], FWork, PWSH_TIMEOUT_MS);
-    Rec('drop', (Pw.ExitCode = 0) and Pw.Both.Contains('DROPPED'), Format('exit=%d %s', [Pw.ExitCode, Pw.Both]));
+    var DropDetail: string;
+    var Dropped: Boolean:= DropConceptTables(FDb, DropDetail);
+    Rec('drop', Dropped, DropDetail);
 
     var Q: TDLRunResult:= TDLEngine.Run(['query', '--concept', 'apply row changes', '--db', FDb], FWork);
     Rec('exit3', (Q.ExitCode = EXIT_NO_CONCEPT_TABLES)

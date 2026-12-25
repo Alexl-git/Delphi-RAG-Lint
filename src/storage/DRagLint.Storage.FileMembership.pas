@@ -260,7 +260,7 @@ procedure ConnectWriter(AConn: TFDConnection; const ADbPath: string;
 /// every statement keeps UpdateOptions.LockWait = True (ArmBusyTimeout): FireDAC re-arms
 /// sqlite3_busy_timeout only when the per-statement value changes, which would put the fixed
 /// timeout back. Spec docs\superpowers\specs\2026-11-03-store-busybeat-halfread-design.md;
-/// guard tests\autotest\run_busy_beat_guard.ps1.
+/// guard DLTester area ps2604b (DLT.Ps2604b.BusyBeat).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect (DRagLint.Storage.SQLite.pas)</para>
 /// <para>Calls: Dispose, DRagLint.Core.ControlChannel.BeatWriterOpened, DRagLint.Storage.FileMembership.WriterBusyTimeoutMs, Fn, GetProcAddress, New, System.SysUtils.ExpandFileName, TObject, TSQLiteDatabase</para>

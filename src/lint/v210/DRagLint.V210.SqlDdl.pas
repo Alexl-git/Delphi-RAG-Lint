@@ -336,7 +336,7 @@ begin
   var Query: TFDQuery:= TFDQuery.Create(nil);
   try
     Query.Connection:= ARepo;
-    Query.Open('SELECT C."TABLE_NAME", C."KIND", S."COLUMN_NAME" FROM "DL_CONSTRAINTS" C JOIN "DL_CONSTRAINT_COLUMNS" S ' +  // dl:ok path-traversal@bbdb -- RULESCHEMA: a SQL text, no path
+    Query.Open('SELECT C."TABLE_NAME", C."KIND", S."COLUMN_NAME" FROM "DL_CONSTRAINTS" C JOIN "DL_CONSTRAINT_COLUMNS" S ' +
       'ON S."CONSTRAINT_NAME" = C."CONSTRAINT_NAME"');
     var TableField: TField:= Query.FieldByName('TABLE_NAME');
     var KindField: TField:= Query.FieldByName('KIND');

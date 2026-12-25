@@ -121,12 +121,16 @@
     {
       "ask": "How do I add a shorter or differently typed form of a routine without breaking its callers?",
       "command": "drag-lint create-overload --name <Unit.TClass.Method> --signature \"<new parameter list>\" --body-args \"<values>\" --plan --db <db>"
+    },
+    {
+      "ask": "Why is the refusal ambiguous, with \"hint: re-index with the platform library\"?",
+      "command": "drag-lint index --project <X.dproj> --db <db> --library-db <library db>"
     }
   ],
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.5.0",
     "surfaceHash": "5db9341e425dea1f0a8e1b77a5b58d491b7e0cea2bf866fcfe13f637e1e64de6"
   }
 }

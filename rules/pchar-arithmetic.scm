@@ -7,5 +7,9 @@
 ; var) stays SILENT -- no guess.
 ((exprBinary
   lhs: (identifier) @ptr
-  operator: [(kAdd) (kSub)]) @warn
+  operator: [(kAdd) (kSub)]
+  rhs: (_) @other) @warn
+ ; 2.6 FPFIX26-2: pointer minus pointer in one buffer is a length, correct on every platform. (P + Q does not compile.)
+ (#not-declared-type? @other "^(System\\.)?(PChar|PAnsiChar|PWideChar|PUTF8Char|\\^(Char|AnsiChar|WideChar|UTF8Char|Byte))$")
+ (#not-match? @other "(?i)^(PChar|PAnsiChar|PWideChar|PUTF8Char)\\s*\\([^()]*\\)$")
  (#declared-type? @ptr "^(System\\.)?(PChar|PAnsiChar|PWideChar|PUTF8Char|\\^(Char|AnsiChar|WideChar|UTF8Char|Byte))$"))

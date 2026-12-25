@@ -52,6 +52,27 @@ A section's **type is declared by its target**: an `include` entry ending in
 folder section. The **mode is chosen per run**: `--rebuild` (from scratch) or
 `--recompile` (incremental, the default).
 
+Two sections may name the same `db`. From 2.6 `index --all --rebuild` clears that
+database once, before the first of them, and the sections on it run one after
+another even with `--jobs N`, so the files of every section are present at the end.
+
+* They never evict each other's files, also when one lists the other in
+  `dedupAgainst`. A file that no section on the database covers any more still
+  leaves the index. (With `dedupAgainst` a section in *another* database, the
+  covered files leave this one, as before.)
+* `--only <Section> --rebuild` is refused (exit 2, nothing written) when it leaves
+  out a section on that database: the clear would lose its files. The message names
+  the missing sections and the command that rebuilds all of them; `--force-reparse`
+  re-parses only the sections you name.
+* The database is marked as an unfinished rebuild until every section on it has
+  succeeded. If one fails, fix it and run the `index --all --only ...` command the
+  note prints.
+* `index --project <X.dproj> --db <that database>` follows the same rules, when the
+  manifest (`.drag-lint.json`) is found from the project's folder or beside the engine:
+  it keeps the other sections' files, refuses `--rebuild` (exit 2, nothing written) and
+  leaves the mark of an unfinished rebuild. To re-parse only that project, use
+  `--force-reparse`.
+
 A **project index is exactly the compile closure** -- the `.dproj` members, the
 units they transitively use, each unit's sibling `.dfm`, `{$I}` includes, and the
 project file. Units on the Delphi Library/Browsing path are excluded (they belong
@@ -89,7 +110,9 @@ the tree after every build.
 
 An index records TWO fingerprints, and they owe different remedies.
 `drag-lint info --json --db <index>` prints both and a verdict (`current`,
-`resolve-owed`, `reparse-owed`, `index-newer`) with the command to run.
+`resolve-owed`, `reparse-owed`, `index-newer`, `incomplete`) with the command to run.
+`incomplete` (2.6) means the last index run was stopped, crashed or was killed:
+run the same command again. See [info](info).
 `index-newer` means the index was built or resolved by a NEWER engine than the
 one answering: reads work, but `index` with this engine is refused (a writer
 never downgrades an index), so the remedy is a newer engine, not a re-resolve.

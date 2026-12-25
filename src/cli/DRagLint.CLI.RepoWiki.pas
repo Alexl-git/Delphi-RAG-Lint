@@ -60,6 +60,7 @@ uses
   System.DateUtils,
   System.Generics.Collections,
   FireDAC.Comp.Client,
+  DRagLint.Core.Model, { JsonEscape }
   DRagLint.Storage.SQLite,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.WikiGen; // dl:unit DRagLint.FieldRepo.WikiGen accepted -- wiki_page_mark is the marker line of a generated page; the verb must recognise exactly what the generator writes
@@ -219,7 +220,7 @@ end;
 
 function JsonStr(const pText: string): string;
 begin
-  Result := '"' + pText.Replace('\', '\\').Replace('"', '\"') + '"';
+  Result := '"' + JsonEscape(pText) + '"';
 end;
 
 function JsonList(const pItems: TArray<string>): string;

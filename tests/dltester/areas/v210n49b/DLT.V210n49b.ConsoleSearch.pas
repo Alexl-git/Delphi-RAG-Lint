@@ -50,10 +50,10 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
-  DLT.GuiDriver;
+  DLT.GuiDriver,
+  DLT.T4e.BuiltExes;
 
 const
-  BUILD_MS = 300000;
   MIN_GROUP_NODES = 4;
   CATALOGUE =
     '{"groups":[{"id":"query","title":"Query and navigation","order":1},'
@@ -71,9 +71,7 @@ procedure TDLTV210n49bConsoleSearchTest.SetupFixture;
 var
   lRun: TDLProcResult;
 begin
-  FExe := TDLPaths.Repo('src\tools\dl-console\Win64\Debug\dl-console.exe');
-  lRun := TDLProcess.Run(GetEnvironmentVariable('ComSpec'), ['/c', TDLPaths.Repo('build\build_dl_console.bat')], '', BUILD_MS);
-  Assert.AreEqual(0, lRun.ExitCode, lRun.Both);
+  FExe := DlConsoleExe;
   FCommands := TPath.Combine(TDLTemp.NewTestDir('V210n49bConsoleSearch', 'fixture'), 'console-commands.json');
   TFile.WriteAllText(FCommands, CATALOGUE, TEncoding.UTF8);
 end;
@@ -82,136 +80,168 @@ procedure TDLTV210n49bConsoleSearchTest.Gui_TypeAheadFillsAndClears;
 var
   lApp: TDLGuiApp;
 begin
-  lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
-  try
-    Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
-    Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'empty box, no results');
-    lApp.SetText('edtSearch', 'rename');
-    Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', 1), 'results while typing');
-    lApp.SetText('edtSearch', '');
-    Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'cleared box, no results');
-  finally
-    lApp.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
+      try
+        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
+        Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'empty box, no results');
+        lApp.SetText('edtSearch', 'rename');
+        Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', 1), 'results while typing');
+        lApp.SetText('edtSearch', '');
+        Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'cleared box, no results');
+      finally
+        lApp.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210n49bConsoleSearchTest.Gui_InitialsWildcardNone;
 var
   lApp: TDLGuiApp;
 begin
-  lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
-  try
-    Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
-    lApp.SetText('edtSearch', 'fc');
-    lApp.SelectTreeItem('trvSearchResults', 'query find-callers');
-    lApp.SetText('edtSearch', '*qu*ca*');
-    lApp.SelectTreeItem('trvSearchResults', 'query find-callers');
-    lApp.SetText('edtSearch', 'zzzzqq');
-    Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'nothing matches');
-  finally
-    lApp.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
+      try
+        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
+        lApp.SetText('edtSearch', 'fc');
+        lApp.SelectTreeItem('trvSearchResults', 'query find-callers');
+        lApp.SetText('edtSearch', '*qu*ca*');
+        lApp.SelectTreeItem('trvSearchResults', 'query find-callers');
+        lApp.SetText('edtSearch', 'zzzzqq');
+        Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'nothing matches');
+      finally
+        lApp.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210n49bConsoleSearchTest.Gui_GroupHitIsATree;
 var
   lApp: TDLGuiApp;
 begin
-  lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
-  try
-    Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
-    lApp.SetText('edtSearch', 'refactoring');
-    { the group node + its 3 rows (2 verbs and the menu item) }
-    Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', MIN_GROUP_NODES), 'group with all its rows');
-    lApp.SelectTreeItem('trvSearchResults', 'Rename Symbol');
-    lApp.SelectTreeItem('trvSearchResults', 'refactor extract-method');
-  finally
-    lApp.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
+      try
+        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
+        lApp.SetText('edtSearch', 'refactoring');
+        { the group node + its 3 rows (2 verbs and the menu item) }
+        Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', MIN_GROUP_NODES), 'group with all its rows');
+        lApp.SelectTreeItem('trvSearchResults', 'Rename Symbol');
+        lApp.SelectTreeItem('trvSearchResults', 'refactor extract-method');
+      finally
+        lApp.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210n49bConsoleSearchTest.Gui_EnterPicksVerb;
 var
   lApp: TDLGuiApp;
 begin
-  lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
-  try
-    Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
-    lApp.SetText('edtSearch', 'qfc');
-    lApp.PressKey('edtSearch', VK_RETURN);
-    Assert.IsTrue(lApp.WaitText('edtCommand', 'query find-callers'), 'picked: ' + lApp.Text('edtCommand'));
-    Assert.AreEqual('', lApp.Text('edtSearch'), 'the box empties');
-    Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'the results go away');
-  finally
-    lApp.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
+      try
+        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
+        lApp.SetText('edtSearch', 'qfc');
+        lApp.PressKey('edtSearch', VK_RETURN);
+        Assert.IsTrue(lApp.WaitText('edtCommand', 'query find-callers'), 'picked: ' + lApp.Text('edtCommand'));
+        Assert.AreEqual('', lApp.Text('edtSearch'), 'the box empties');
+        Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'the results go away');
+      finally
+        lApp.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210n49bConsoleSearchTest.Gui_EnterInTreePicksLeaf;
 var
   lApp: TDLGuiApp;
 begin
-  lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
-  try
-    Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
-    lApp.SetText('edtSearch', 'refactoring');
-    Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', MIN_GROUP_NODES), 'group');
-    lApp.SelectTreeItem('trvSearchResults', 'refactor extract-method');
-    lApp.PressKey('trvSearchResults', VK_RETURN);
-    Assert.IsTrue(lApp.WaitText('edtCommand', 'refactor extract-method'), 'picked: ' + lApp.Text('edtCommand'));
-    Assert.AreEqual('', lApp.Text('edtSearch'), 'the box empties');
-  finally
-    lApp.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
+      try
+        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
+        lApp.SetText('edtSearch', 'refactoring');
+        Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', MIN_GROUP_NODES), 'group');
+        lApp.SelectTreeItem('trvSearchResults', 'refactor extract-method');
+        lApp.PressKey('trvSearchResults', VK_RETURN);
+        Assert.IsTrue(lApp.WaitText('edtCommand', 'refactor extract-method'), 'picked: ' + lApp.Text('edtCommand'));
+        Assert.AreEqual('', lApp.Text('edtSearch'), 'the box empties');
+      finally
+        lApp.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210n49bConsoleSearchTest.Gui_MenuRowIsIdeOnly;
 var
   lApp: TDLGuiApp;
 begin
-  lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
-  try
-    Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
-    lApp.SetText('edtSearch', 'rename symbol');
-    lApp.SelectTreeItem('trvSearchResults', 'Rename Symbol');
-    lApp.PressKey('trvSearchResults', VK_RETURN);
-    Assert.IsTrue(lApp.WaitText('lblStatus', 'IDE only'), lApp.Text('lblStatus'));
-    Assert.AreEqual('', lApp.Text('edtCommand'), 'no command is picked');
-  finally
-    lApp.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
+      try
+        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
+        lApp.SetText('edtSearch', 'rename symbol');
+        lApp.SelectTreeItem('trvSearchResults', 'Rename Symbol');
+        lApp.PressKey('trvSearchResults', VK_RETURN);
+        Assert.IsTrue(lApp.WaitText('lblStatus', 'IDE only'), lApp.Text('lblStatus'));
+        Assert.AreEqual('', lApp.Text('edtCommand'), 'no command is picked');
+      finally
+        lApp.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210n49bConsoleSearchTest.Gui_EscClears;
 var
   lApp: TDLGuiApp;
 begin
-  lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
-  try
-    Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
-    lApp.SetText('edtSearch', 'rename');
-    Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', 1), 'results');
-    lApp.PressKey('edtSearch', VK_ESCAPE);
-    Assert.AreEqual('', lApp.Text('edtSearch'), 'Esc empties the box');
-    Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'and its results');
-  finally
-    lApp.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--commands', FCommands]);
+      try
+        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 2), 'list');
+        lApp.SetText('edtSearch', 'rename');
+        Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', 1), 'results');
+        lApp.PressKey('edtSearch', VK_ESCAPE);
+        Assert.AreEqual('', lApp.Text('edtSearch'), 'Esc empties the box');
+        Assert.AreEqual(0, lApp.TreeCount('trvSearchResults'), 'and its results');
+      finally
+        lApp.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210n49bConsoleSearchTest.Gui_RealCatalogueFindsVerb;
 var
   lApp: TDLGuiApp;
 begin
-  lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
-  try
-    Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 200), 'list');
-    lApp.SetText('edtSearch', 'qfc');
-    Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', 1), 'initials hit on the real catalogue');
-    lApp.SelectTreeItem('trvSearchResults', 'query find-callers');
-  finally
-    lApp.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      lApp := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe]);
+      try
+        Assert.IsTrue(lApp.WaitTreeCount('trvCommands', 200), 'list');  // dl:ok large-magic-number@7883 -- REVIEWED 2026-12-24 SELFLZ26: least number of commands the console must list
+        lApp.SetText('edtSearch', 'qfc');
+        Assert.IsTrue(lApp.WaitTreeCount('trvSearchResults', 1), 'initials hit on the real catalogue');
+        lApp.SelectTreeItem('trvSearchResults', 'query find-callers');
+      finally
+        lApp.Free;
+      end;
+    end);
 end;
 
 initialization

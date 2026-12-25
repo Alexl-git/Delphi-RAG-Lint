@@ -3,7 +3,7 @@ unit uOrmTestDb;
 { drag-lint 1.67 lane ORM167 (ORM redo T11): the unit a test project writes ONCE for the Test.ServerLoad.<T> units
   `repo gen-orm-tests` generates -- it hands out the thread storage and the log the generated SERVER tests give
   TDataService_<T>_SERVER. This one is the drag-lint test stand-in: a PRIVATE embedded Firebird database
-  (tests\autotest\lib\FirebirdEmbed.ps1) named by the environment:
+  (DLT.FbScratch) named by the environment:
     DL_ORMTEST_FBLIB  fbclient.dll of the private embed (Providers = Engine13: local files only)
     DL_ORMTEST_FDB    the database file; created on first use when it does not exist
     DL_ORMTEST_DDL    a file of DDL statements, one per line, run when the file is created
@@ -23,6 +23,10 @@ function OrmTestThreadStorage: IThreadStorage;
 /// <summary>The log the generated SERVER tests hand the data services.</summary>
 /// <returns>A log that writes warnings and errors to the console and drops the rest.</returns>
 function OrmTestLog: IABZLoggingSys;
+
+/// <summary>The text of the last exception a data service logged; the call clears it.</summary>
+/// <returns>'' when none was logged since the last call.</returns>
+function OrmTestLastError: string;
 
 implementation
 
@@ -74,6 +78,7 @@ type
 var
   GStorage: IThreadStorage;
   GLog: IABZLoggingSys;
+  GLastError: string;
 
 function EnvOrRaise(const pName: string): string;
 begin
@@ -102,7 +107,7 @@ begin
   FConn.ResourceOptions.EscapeExpand:= False;
   { the statements a test runs on the connection itself see what Save committed (the FB default is a snapshot) }
   FConn.TxOptions.Isolation:= xiReadCommitted;
-  FConn.Open;  // dl:ok dataset-open-without-close@e055 -- v167 ORM167: the one connection of the test process lives as long as GStorage; Destroy closes and frees it
+  FConn.Open;
   if IsNew then
     for Ddl in TFile.ReadAllLines(EnvOrRaise('DL_ORMTEST_DDL')) do
       if Ddl.Trim <> '' then
@@ -156,11 +161,13 @@ end;
 
 procedure TTestLog.LogFireDACError(E: Exception; const AContext: TLogContext);
 begin
+  GLastError:= E.Message;
   Writeln('LOG FireDAC error: ', E.Message);
 end;
 
 procedure TTestLog.LogException(E: Exception; const AMsg: string; const AContext: TLogContext);
 begin
+  GLastError:= E.Message;
   Writeln('LOG exception: ', AMsg, ': ', E.Message);
 end;
 
@@ -192,6 +199,12 @@ begin
   if GLog = nil then
     GLog:= TTestLog.Create;
   Result:= GLog;
+end;
+
+function OrmTestLastError: string;
+begin
+  Result:= GLastError;
+  GLastError:= '';
 end;
 
 end.

@@ -71,19 +71,19 @@ const
   // 1.70 INT-170: --max-dependants and --stdin are parsed by verify-edit itself (DRagLint.CLI.VerifyEdit), not into TArgs.
   KNOWN_NO_FIELD: TArray<string> = ['--sites', '--sites-file', '--budget-s', '--in-flight', '--facts', '--max-dependants', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
     '--stdio', '--ctor-wide', '--prepare-queries', '--dfm', '--project-dfms', '--table', '--step-size', '--progress-form',
-    '--code-dir', '--server-dir', '--client-dir', '--save-form', '--timestamp-bind', '--datamodule', '--backup-name', '--event', '--from-column',
+    '--code-dir', '--server-dir', '--client-dir', '--save-form', '--timestamp-bind', '--domain-bind', '--datamodule', '--backup-name', '--event', '--from-column',
     '--to-column', '--fields', '--per-field', '--property', '--only-status', '--include-agree', '--absent-votes', '--links', '--overwrite-edited', '--stats', '--unit-file', '--dataset',
     '--workers', '--hook', '--safe-path', '--backup-dir', '--verify', '--keep', '--ddl', '--select', '--local', '--sample',
     '--seed', '--warmup-ms', '--delphi-lsp-config', '--columns', '--field', '--form', '--impl', '--kinds', '--tables',
     '--view', '--server-unit', '--mode', '--plan-dir', '--seed-dir', '--backup-manifest', '--for-swap', '--legacy',
-    '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest',
+    '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest', '--legacy-exit-codes',
     '--fix-callers', '--tests-dir', '--via-modules', '--no-user-defaults',
     // 2.4 FIELDIMP24: repo import-fields parses these itself (DRagLint.CLI.RepoImportFields.FlagValue), not into TArgs.
-    '--conn-env', '--conn-file', '--password-stdin', '--table-prefix', '--zone',
+    '--conn-env', '--conn-file', '--password-stdin', '--table-prefix', '--text-size', '--zone',
     // 2.2 LSPSTATS: lsp-stats parses --dl-version and --examples itself (DRagLint.CLI.LspStats), not into TArgs.
     '--dl-version', '--examples',
     // 2.5 ORMDDL25: repo ddl parses these itself (DRagLint.CLI.RepoRegen.ParseRegenArgs), not into TArgs.
-    '--phase', '--constraints-late'];
+    '--phase', '--constraints-late', '--none-record'];
 
 type
   TGap = record

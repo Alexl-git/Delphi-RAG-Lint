@@ -54,6 +54,7 @@ function DoDepsReport(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
   System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, System.Math, FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
@@ -203,7 +204,7 @@ var
         QFiles.Connection:= SQLiteStore.GetConnection;
         { Filter out DFM rows ? uses clauses only exist in pascal sources.
           Language tag is 'delphi13' for .pas/.dpr/.dpk in v0.40.x indexes. }
-        QFiles.Sql.Text:= 'SELECT id, path FROM files ' + 'WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'') ' +
+        QFiles.Sql.Text:= 'SELECT id, path, ' + SQL_FILE_MAY_BE_UNIT + ' AS may_be_unit FROM files ' + 'WHERE language NOT IN (''dfm'', ''json'', ''text'', ''markdown'') ' +
           'ORDER BY path COLLATE NOCASE, path'; { 1.71 IDORDER: the first file of a stem wins below }
         QFiles.Open;
         while not QFiles.Eof do
@@ -215,7 +216,7 @@ var
           Meta.FileId:= QFiles.FieldByName('id').AsLargeInt;
           AllFiles.Add(Meta);
           { First-write-wins: project DB (first --db) takes priority. }
-          if not StemToGlobal.ContainsKey(Meta.Stem) then StemToGlobal.Add(Meta.Stem, AllFiles.Count - 1);
+          if (QFiles.Fields[2].AsInteger <> 0) and not StemToGlobal.ContainsKey(Meta.Stem) then StemToGlobal.Add(Meta.Stem, AllFiles.Count - 1);
           QFiles.Next;
         end;
       finally
@@ -226,7 +227,7 @@ var
     { Step 2: gather every unit_uses edge, group by global source file index. }
     FileIdToGlobal:= TDictionary<Int64, Integer>.Create;
     try
-      for GlobalIdx:= 0 to AllFiles.Count - 1 do FileIdToGlobal.AddOrSetValue( (Int64(AllFiles[GlobalIdx].StoreIndex) shl 40) or Int64(AllFiles[GlobalIdx].FileId), GlobalIdx);  // dl:ok large-magic-number@64e7, magic-literal@64e7 -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
+      for GlobalIdx:= 0 to AllFiles.Count - 1 do FileIdToGlobal.AddOrSetValue( (Int64(AllFiles[GlobalIdx].StoreIndex) shl 40) or Int64(AllFiles[GlobalIdx].FileId), GlobalIdx);  // dl:ok large-magic-number@64e7 -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
 
       for StoreIdx:= 0 to High(Stores) do
       begin
@@ -239,7 +240,7 @@ var
           while not QUses.Eof do
           begin
             LocalFileId:= QUses.FieldByName('file_id').AsLargeInt;  // dl:ok field-by-name-in-loop@5a31 -- REVIEWED 2026-11-22 SLZ-S02: field-by-name-in-loop per-row FieldByName over a small CLI report result set; caching the TFields is a refactor with no measurable gain here
-            if not FileIdToGlobal.TryGetValue( (Int64(StoreIdx) shl 40) or LocalFileId, GlobalIdx) then  // dl:ok large-magic-number@6e9e, magic-literal@6e9e -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
+            if not FileIdToGlobal.TryGetValue( (Int64(StoreIdx) shl 40) or LocalFileId, GlobalIdx) then  // dl:ok large-magic-number@6e9e -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
             begin
               QUses.Next;
               Continue;
@@ -254,7 +255,7 @@ var
             if not QUses.FieldByName('target_file_id').IsNull then
             begin
               TargetFid:= QUses.FieldByName('target_file_id').AsLargeInt;
-              if FileIdToGlobal.TryGetValue( (Int64(StoreIdx) shl 40) or TargetFid, TargetGlobal) then Edge.TargetFileId:= TargetGlobal;  // dl:ok large-magic-number@190e, magic-literal@190e -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
+              if FileIdToGlobal.TryGetValue( (Int64(StoreIdx) shl 40) or TargetFid, TargetGlobal) then Edge.TargetFileId:= TargetGlobal;  // dl:ok large-magic-number@190e -- REVIEWED 2026-11-22 SLZ-S02: large-magic-number 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a); magic-literal 40 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
             end;
             { v(ADP3 T4f, register K39): TWO passes, most specific first, the same
               order ResolveUnitUseTargets uses. StemToGlobal is keyed on the FULL
@@ -647,7 +648,7 @@ var
         JRoot.AddPair('edges', JEdges);
       end;
 
-      Result:= JRoot.Format(2);
+      Result:= JsonDocText(JRoot);
     finally
       JRoot.Free;
     end;

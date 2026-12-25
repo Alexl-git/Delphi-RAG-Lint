@@ -1,0 +1,8 @@
+I1 DL_FIELDS_INFO verb line n = m = info	runtime	1	
+I1 DL_DATASETS_INFO verb line n = m = info	runtime	1	
+I1 DL_ENUMVALUES verb line n = m = info	runtime	1	
+I1 DL_ERROR_MESSAGES verb line n = m = info	runtime	1	
+I1 import exit 0 and DL_FIELDS_INFO > 0	static+runtime	1	
+I2 re-run without --replace -> exit 1	static+runtime	1	
+I3 --replace -> exit 0 and a before-import backup exists	static+runtime	1	
+I3 the backup restores into a third repo with the same counts	static+runtime	1	

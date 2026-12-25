@@ -113,7 +113,7 @@ Name: "full";   Description: "Full installation"
 Name: "custom"; Description: "Custom installation"; Flags: iscustom
 
 [Components]
-Name: "core";      Description: "drag-lint engine, rules and chart scripts"; Types: full custom; Flags: fixed
+Name: "core";      Description: "drag-lint engine, rules and tools"; Types: full custom; Flags: fixed
 Name: "convrules"; Description: "ConvRulesEditor (conversion rules editor)"; Types: full
 Name: "console";   Description: "DL Console (a window for every drag-lint command; Start menu entry)"; Types: full
 Name: "graph";     Description: "drag-lint-graph (call-graph tool)";          Types: full
@@ -126,7 +126,14 @@ Name: "yadfot64";  Description: "YADF IDE plugin (64-bit IDE)";               Ty
 
 [Tasks]
 Name: "protocol"; Description: "Register draglint:// links (click a chart node to open the source in the IDE)"; Components: core
-Name: "mcp";      Description: "Register drag-lint as an MCP server for Claude Code and VS Code"; Components: core; Flags: unchecked
+Name: "mcp";      Description: "Register drag-lint as an MCP server for Claude Code, VS Code and Cursor"; Components: core; Flags: unchecked
+
+[InstallDelete]
+; Rule files an older setup installed and this version no longer ships (the rule is compiled in since 2.6). The engine
+; loads every file in bin\rules, so an old copy would bring the old rule back. One line per file, never a wildcard: the
+; folder may hold the user's own rules. DLT.T4e4.ReleasePackPayloadGuard names a missing line.
+Type: files; Name: "{app}\bin\rules\type-alias-not-distinct.json"
+Type: files; Name: "{app}\bin\rules\type-alias-not-distinct.scm"
 
 [Files]
 ; ---- core: the engine and what it loads at start-up -------------------------
@@ -435,11 +442,15 @@ begin
   end;
 end;
 { DEC-13 (owner 2026-10-28): replacing an engine is a CHANNEL stop first, never a kill.
-  The previous install's engine is asked to hold off its respawn (ide-release) and every
-  running engine (lsp, cycles --fix, index, lint-all) to stand down cleanly (shutdown --all
-  --wait). An index run stops between files with its database consistent; the same command
-  resumes. Whatever does not comply is left to CloseApplications (Restart Manager), the
-  last resort. A missing old engine, or one older than the channel, is simply a no-op. }
+  The previous install's engine is asked to hold off its respawn (ide-release). Then the
+  engines that run FROM the install's bin folder (lsp, cycles --fix, index, lint-all) -- only they lock the
+  files this setup replaces -- are asked to stand down cleanly (2.6: stop-now --exe-dir); an
+  engine copy elsewhere is not contacted. An index run stops between files with its database
+  consistent; the same command resumes. The NEW engine asks, from the temporary folder: an
+  installed engine older than 2.6 knows no --exe-dir, and the request on the channel is the
+  one it already answers. It needs only the files extracted below. Whatever does not comply
+  is left to CloseApplications (Restart Manager), the last resort. A missing old engine, or
+  one older than the channel, is simply a no-op. NEVER an unscoped stop here. }
 procedure StopRunningEngines;
 var
   Old: String;
@@ -448,7 +459,20 @@ begin
   Old:= ExpandConstant('{app}\bin\drag-lint.exe');
   if not FileExists(Old) then Exit;
   Exec(Old, 'ide-release --seconds 900', '', SW_HIDE, ewWaitUntilTerminated, Rc);
-  Exec(Old, 'shutdown --all --wait 30', '', SW_HIDE, ewWaitUntilTerminated, Rc);
+  try
+    ExtractTemporaryFile('drag-lint.exe');
+    ExtractTemporaryFile('tree-sitter.dll');
+    ExtractTemporaryFile('tree-sitter-delphi13.dll');
+    ExtractTemporaryFile('tree-sitter-dfm.dll');
+    ExtractTemporaryFile('vcruntime140.dll');
+    if not Exec(ExpandConstant('{tmp}\drag-lint.exe'), 'stop-now --exe-dir "' + ExpandConstant('{app}\bin') + '" --wait 30',
+      '', SW_HIDE, ewWaitUntilTerminated, Rc) then
+      Log('stop-now could not be started: ' + SysErrorMessage(Rc))
+    else
+      Log('stop-now ended with exit code ' + IntToStr(Rc));
+  except
+    Log('stop-now was not run: ' + GetExceptionMessage);
+  end;
 end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin

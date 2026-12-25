@@ -948,6 +948,9 @@ begin
     Result:= Line('  freshness', 'UNKNOWN -- the engine did not answer', dsWarn)
   else if SameText(AVerdict, 'current') then
     Result:= Line('  freshness', 'current', dsOk)
+  { 2.6: the last index run was stopped, crashed or was killed }
+  else if SameText(AVerdict, 'incomplete') then
+    Result:= Line('  freshness', AVerdict + ' -- the last index run did not finish; answers are SHORT -- index the project again', dsBad)
   else if SameText(AVerdict, 'resolve-owed') then
     Result:= Line('  freshness', AVerdict + ' -- re-resolve needed (minutes)', dsWarn)
   else if SameText(AVerdict, 'reparse-owed') then

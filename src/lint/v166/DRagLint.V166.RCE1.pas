@@ -2,7 +2,7 @@ unit DRagLint.V166.RCE1;
 
 { Wave v166 (1.66.0-alpha) lane RC-E, first unit -- three research rules of PLAN-RULES-166 section 6. Every rule ships OFF.
   (RC-E.1 createprocess-unquoted-path / #19 was DROPPED: unsafe-shellexecute already reports both BAD lines of the
-  plan's own fixture, so it would be a variant id -- see the lane report.) The rules read ONE unit's parse tree and
+  plan's own fixture, so it would be a variant id. 2.6 brought the id back for CreateProcess / WinExec: DRagLint.V260.CreateProcQuote.) The rules read ONE unit's parse tree and
   the masked text of each routine: no index, no library, no extractor fact.
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism; INT adds the RuleCatalog row and HelpText).
 

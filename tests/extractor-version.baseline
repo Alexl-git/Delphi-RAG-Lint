@@ -1,4 +1,4 @@
-# Baseline for tests\autotest\run_extractor_version_guard.ps1
+# Baseline for the DLTester unit DLT.T4fs1.ExtractorVersionGuard (tests\battery.bat run --run DLT.T4fs1.ExtractorVersionGuard)
 #
 # <DRAGLINT_EXTRACTOR_VERSION>|<sha256 of the extraction surface>
 #
@@ -7,7 +7,7 @@
 # byte sequence -- PLUS the row-writing units outside those roots, listed in the
 # guard itself: Doc.SymbolFacts, Analysis.Cfg / DataFlow / Flow.Lattices,
 # Storage.FileMembership and the emit routines of Storage.SQLite (REV-1 #4:
-# the guard's own test is run_v156_FIXRA.ps1 F4). Change any of it and the guard fails until
+# the guard's own tests are DLT.T4ds7.Fixra F4 and DLT.Ps2606a.ExtractorGuardControls). Change any of it and the guard fails until
 # DRAGLINT_EXTRACTOR_VERSION is bumped, because every existing index would
 # otherwise keep its old parses silently.
 #
@@ -1440,7 +1440,11 @@
 # superseded: 2.3.0|4b826bc8941d1b66a2d6f2a8c82479abcf4d3ec7b1644d3cfcec5704fb844006
 #   2026-12-23 INT24 (same unreleased 2.4.0, re-pinned without a bump): the merges after INTRES24 change no emitted row -- IDXFLAGS24 (Core.Indexer: --deep/--shallow re-parse a unit stored at the other depth, --exclude-under prunes a walk: WHICH units parse, not what a parse emits), IDXSUBREBUILD24 (Storage.SQLite: a narrower --rebuild is refused before any write), STOREEDGE24 (Storage.SQLite reader fills TCallEdge.ReceiverText), DLAUTOFIX24 / UNUSEDUNIT24 (Core.Model TFinding.NoFixReason / Certainty: lint output only), Index.Manifest (manifest, not parse), DRAGLINT_VERSION 2.4.0, FileMembership.DlOnlyActive (reader), dl:ok comment edits.
 # superseded: 2.4.0|df4126b4911ee9cb53ee1603e354b9afaf06a300b4eae7dd1d10157477bd1dd6
-2.5.0|f97654c86cf5325a954985733b94afeaf408a70dc1beecc814b29db8a47902d9
+#   2026-12-24 INT25 (same unreleased 2.5.0, re-pinned without a bump): LIBBIND25 + LIBBIND25-B -- a skipped non-unit file is marked (schema_meta file_non_unit:<path>) and is no target of a uses row; overload narrowing reads parameter types by the scope rule of the arguments. LIBBIND25 measured the same result in a fresh and in an upgraded index.
+# superseded: 2.5.0|f97654c86cf5325a954985733b94afeaf408a70dc1beecc814b29db8a47902d9
+# superseded: 2.5.0|70e8170354b467b99069b7dcd1fa598cf3abfb9f46324ee1dca4c81b2da44bfb
+#   2026-12-24 2.5.0 -> 2.6.0 (INT26, ONE bump for the 2.6 lanes): IDXFACTS26, ATTRCOL26, DECLAREDIF26, LINESHIFT26, KNOWN26 (parse errors at any depth, file writers); the 2.6 resolver group rides the same re-parse.
+2.6.0|3ec47f8b3a5832147ece84b015a2ca7488577812ddc5105e4d5aa595b1761329
 # superseded: 2.4.0|ffcd6f9056ec46037b2a33c31b9fa1afe335abfd4bb85edbf6f8c4d05bede80d
 #   2026-12-23 2.4.0 -> 2.5.0 (INT25, ONE bump for the 2.5 lanes): MISSINGDOCALIAS25, CLASSCONSTVIS25, THREADVARFLAG25, LIBNONUNIT25, DOFDEFINES26, DOFFINGERPRINT25; the 2.5 resolver group rides the same re-parse.
 # superseded: 2.3.0|7b3d5ce4bbed46762f76ebea6d4e8143101c565321ea841fe2ad6b5069654d63

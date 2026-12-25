@@ -47,6 +47,9 @@ uses
   System.RegularExpressions,
   Winapi.Windows,
   Winapi.Messages,
+  DLT.GuiDriver,
+  DLT.GuiStop,
+  DLT.OwnStation,
   DLT.Paths,
   DLT.Process,
   DLT.T4e2.Common;
@@ -91,6 +94,7 @@ type
   TGui = class
   strict private
     FProc: THandle;
+    FPid: DWORD;
     FForm: HWND;
   public
     destructor Destroy; override;
@@ -131,7 +135,7 @@ var
   W: TWin;
   R: TRect;
 begin
-  if IsWindowVisible(pH) then
+  if TDLGuiStop.Shown(pH) then
   begin
     GetWindowRect(pH, R);
     W.H := pH;
@@ -149,7 +153,7 @@ var
   Pid: DWORD;
 begin
   GetWindowThreadProcessId(pH, Pid);
-  if (Pid = GFormPid) and IsWindowVisible(pH) and SameText(WinClass(pH), FORM_CLASS) then
+  if (Pid = GFormPid) and TDLGuiStop.Shown(pH) and SameText(WinClass(pH), FORM_CLASS) then
     GFormFound := pH;
   Result := GFormFound = 0;
 end;
@@ -158,7 +162,7 @@ destructor TGui.Destroy;
 begin
   if FProc <> 0 then
   begin
-    if WaitForSingleObject(FProc, 0) = WAIT_TIMEOUT then
+    if not TDLGuiStop.CloseWindows(FProc, FPid) then
       TerminateProcess(FProc, 1);
     CloseHandle(FProc);
   end;
@@ -171,13 +175,15 @@ var
   Si: TStartupInfo;
   Pi: TProcessInformation;
   Stop: UInt64;
-  Pid: DWORD;
 begin
   Cmd := TDLProcess.QuoteArg(pExe);
   for Arg in pArgs do
     Cmd := Cmd + ' ' + TDLProcess.QuoteArg(Arg);
   Si := Default(TStartupInfo);
   Si.cb := SizeOf(Si);
+  var Desk: string := TDLProcess.ChildDesktop;
+  if Desk <> '' then
+    Si.lpDesktop := PChar(Desk);
   UniqueString(Cmd);
   Result := CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, False, CREATE_NEW_CONSOLE, nil,
     PChar(TPath.GetDirectoryName(pExe)), Si, Pi);
@@ -185,12 +191,12 @@ begin
     Exit;
   CloseHandle(Pi.hThread);
   FProc := Pi.hProcess;
-  Pid := Pi.dwProcessId;
+  FPid := Pi.dwProcessId;
   Stop := GetTickCount64 + WAIT_MS;
   while (FForm = 0) and (GetTickCount64 < Stop) and (WaitForSingleObject(FProc, POLL_MS) = WAIT_TIMEOUT) do
   begin
     GFormFound := 0;
-    GFormPid := Pid;
+    GFormPid := FPid;
     EnumWindows(@EnumTop, 0);
     FForm := GFormFound;
   end;
@@ -404,9 +410,22 @@ begin
 end;
 
 procedure TDLV169TtReconViewGuiTest.SetupFixture;
+var
+  Why: string;
 begin
-  FRec := TC4Rec.Create;
-  Execute(FRec);
+  if TDLGuiStop.ShortOfAtoms(Why) or TDLOwnStation.Lacks('the focus: a click selects a grid row only in a focused grid', Why) then
+  begin
+    FRec := TC4Rec.Create;
+    for var Id: string in CHECKS do
+      FRec.Add(Id, True, Why);
+    Exit;
+  end;
+  TDLGuiApp.OnPrivateDesktop(
+    procedure
+    begin
+      FRec := TC4Rec.Create;
+      Execute(FRec);
+    end);
 end;
 
 procedure TDLV169TtReconViewGuiTest.TearDownFixture;

@@ -106,9 +106,24 @@ type
     /// P4: the results logger writes the per-test delta as results.tsv column engine_spawns).</summary>
     /// <returns>The running count; monotonic, thread-safe. A CreateProcess that failed is not counted.</returns>
     class function SpawnCount: Int64;
+    /// <summary>The rule ids the per-area rule-disable hook switches off (ABSCTRL26), read from DLTESTER_RULES_OFF on every call.</summary>
+    /// <returns>The comma-separated ids, '' when the hook is off.</returns>
+    /// <remarks>Test seam for "an absence check needs a positive control": run an area with the rule(s) it tests listed here; every
+    /// lint / lint-all call (in-process, TDLEngine exe mode, or a drag-lint child of RunStdIn) then gets `--disable ids`, so an area whose
+    /// absence assertions are paired with a control must go RED, and one that stays green is vacuous. Unset in every normal run.
+    /// Map: tests\dltester\parity\absence-controls.tsv.</remarks>
+    class function RulesOff: string;
+    /// <summary>pArgs as the engine will get them: for lint / lint-all with RulesOff set, `--disable ids` appended (merged into an existing --disable value).</summary>
+    /// <param name="pArgs">The verb and its arguments, without the exe.</param>
+    /// <returns>pArgs unchanged when the hook is off, the verb is not lint / lint-all, or pArgs is empty.</returns>
+    class function WithRulesOff(const pArgs: array of string): TArray<string>;
     /// <summary>Counts a child that a test started with its own CreateProcess (a reader that closes the pipe early, a kill job):
     /// without it the P4 evidence says the test ran no engine.</summary>
     class procedure NoteSpawn;
+    /// <summary>The desktop a child must start on, for STARTUPINFO.lpDesktop.</summary>
+    /// <returns>Window station and desktop this thread works on when it is not Default (a body inside TDLGuiApp.OnPrivateDesktop); else an empty string, and the child inherits as before.</returns>
+    /// <remarks>A new process does not follow the thread desktop on its own. Run and TDLAsyncProcess set it; a test that calls CreateProcess for a window sets it too.</remarks>
+    class function ChildDesktop: string; static;
   end;
 
   /// <summary>One child process started WITHOUT waiting (the asynchronous twin of TDLProcess.Run): the caller polls or waits with a
@@ -200,6 +215,7 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   DUnitX.TestFramework,
+  DLT.GuiStop,
   DLT.WorkDir;
 
 var
@@ -207,6 +223,8 @@ var
 
 const
   JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG = $00002000;
+  { Only a child that asks for it leaves the job: the exit cleaner of a nested tester (DLT.Temp), which must outlive that tester. }
+  JOB_OBJECT_LIMIT_BREAKAWAY_OK_FLAG      = $00000800;
   JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS = 9;
   STATUS_INVALID_IMAGE = Cardinal($C000007B);  // the loader refused the exe: a companion DLL is missing or has the wrong bitness
   STATUS_DLL_MISSING = Cardinal($C0000135);
@@ -284,6 +302,25 @@ end;
 
 { TDLProcess }
 
+class function TDLProcess.RulesOff: string;
+begin
+  Result:= Trim(GetEnvironmentVariable('DLTESTER_RULES_OFF'));
+end;
+
+class function TDLProcess.WithRulesOff(const pArgs: array of string): TArray<string>;
+begin
+  SetLength(Result, Length(pArgs));
+  for var I: Integer:= 0 to High(pArgs) do Result[I]:= pArgs[I];
+  var Off: string:= RulesOff;
+  if (Off = '') or (Length(pArgs) = 0) or ((pArgs[0] <> 'lint') and (pArgs[0] <> 'lint-all')) then Exit;
+  for var I: Integer:= 1 to High(Result) - 1 do
+    if Result[I] = '--disable' then
+    begin
+      Result[I + 1]:= Result[I + 1] + ',' + Off;
+      Exit;
+    end;
+  Result:= Result + ['--disable', Off];
+end;
 class function TDLProcess.Run(const pExe: string; const pArgs: array of string; const pWorkDir: string;
   pTimeoutMs: Cardinal; pAllowCrash: Boolean): TDLProcResult;
 begin
@@ -303,7 +340,13 @@ var
 begin
   Result:= Default(TDLProcResult);
   var CmdLine: string:= QuoteArg(pExe);
-  for var A: string in pArgs do CmdLine:= CmdLine + ' ' + QuoteArg(A);
+  var EngineArgs: TArray<string>:= WithRulesOff(pArgs);
+  if not LowerCase(ExtractFileName(pExe)).StartsWith('drag-lint') then { the hook is for the engine only }
+  begin
+    SetLength(EngineArgs, Length(pArgs));
+    for var I: Integer:= 0 to High(pArgs) do EngineArgs[I]:= pArgs[I];
+  end;
+  for var A: string in EngineArgs do CmdLine:= CmdLine + ' ' + QuoteArg(A);
   var Tag: string:= Format('dltester-p%d-%s', [GetCurrentProcessId, TDLWorkDir.UniqueTag]);
   var OutPath: string:= TPath.Combine(TDLWorkDir.Root, Tag + '.out');
   var ErrPath: string:= TPath.Combine(TDLWorkDir.Root, Tag + '.err');
@@ -311,7 +354,7 @@ begin
   if Job = 0 then RaiseLastOSError;
   try
     Limit:= Default(TJobExtendedLimit);
-    Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG;
+    Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG or JOB_OBJECT_LIMIT_BREAKAWAY_OK_FLAG;
     if not SetInformationJobObject(Job, JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS, @Limit, SizeOf(Limit)) then RaiseLastOSError;
     HOut:= OpenInheritable(OutPath, GENERIC_WRITE, CREATE_ALWAYS);
     HErr:= INVALID_HANDLE_VALUE;
@@ -321,6 +364,9 @@ begin
       HIn:= OpenInheritable(if pStdInPath = '' then 'NUL' else pStdInPath, GENERIC_READ, OPEN_EXISTING);
       Si:= Default(TStartupInfo);
       Si.cb:= SizeOf(Si);
+      var Desk: string:= TDLProcess.ChildDesktop;
+      if Desk <> '' then
+        Si.lpDesktop:= PChar(Desk);
       Si.dwFlags:= STARTF_USESTDHANDLES;
       Si.hStdInput:= HIn;
       Si.hStdOutput:= HOut;
@@ -335,6 +381,7 @@ begin
         ResumeThread(Pi.hThread);
         if WaitForSingleObject(Pi.hProcess, pTimeoutMs) = WAIT_TIMEOUT then
         begin
+          TDLGuiStop.CloseWindows(Pi.hProcess, Pi.dwProcessId); { a killed VCL program leaks its global atoms }
           TerminateJobObject(Job, Cardinal(-1));
           WaitForSingleObject(Pi.hProcess, KILL_WAIT_MS);
           Result.TimedOut:= True;
@@ -379,14 +426,17 @@ begin
     if L.TrimLeft.StartsWith('FATAL:') and not TRegEx.IsMatch(L, USAGE_ERROR) then
       Exit('engine printed ' + Copy(L.Trim, 1, 160) + ' (exit ' + IntToStr(pExitCode) + ')');
   var Json: Boolean:= False;
+  var Fix: Boolean:= False; { a --fix run prints its JSON to stdout, --output names no JSON file there }
   var OutFile: string:= '';
   for var I: Integer:= 0 to High(pArgs) do
   begin
     if pArgs[I] = '--json' then Json:= True;
+    if pArgs[I] = '--fix' then Fix:= True;
+    if pArgs[I] = '--help' then Exit; { help wins over --json: its text is the right answer. A FATAL was already judged above }
     if (I < High(pArgs)) and MatchStr(pArgs[I], ['--output', '--out', '--report']) then OutFile:= pArgs[I + 1];
   end;
   var Out: string:= pStdOut.Trim;
-  if Json and (OutFile <> '') then
+  if Json and not Fix and (OutFile <> '') then
   begin
     if pWorkDir <> '' then OutFile:= TPath.Combine(pWorkDir, OutFile);
     Out:= if TFile.Exists(OutFile) then TFile.ReadAllText(OutFile).Trim else '';
@@ -422,7 +472,7 @@ begin
   FJob:= CreateJobObjectW(nil, nil);
   if FJob = 0 then RaiseLastOSError;
   Limit:= Default(TJobExtendedLimit);
-  Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG;
+  Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG or JOB_OBJECT_LIMIT_BREAKAWAY_OK_FLAG;
   if not SetInformationJobObject(FJob, JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS, @Limit, SizeOf(Limit)) then RaiseLastOSError;
   HOut:= OpenInheritable(FOutPath, GENERIC_WRITE, CREATE_ALWAYS);
   HErr:= INVALID_HANDLE_VALUE;
@@ -432,6 +482,9 @@ begin
     HIn:= OpenInheritable('NUL', GENERIC_READ, OPEN_EXISTING);
     Si:= Default(TStartupInfo);
     Si.cb:= SizeOf(Si);
+    var Desk: string:= TDLProcess.ChildDesktop;
+    if Desk <> '' then
+      Si.lpDesktop:= PChar(Desk);
     Si.dwFlags:= STARTF_USESTDHANDLES;
     Si.hStdInput:= HIn;
     Si.hStdOutput:= HOut;
@@ -514,6 +567,7 @@ procedure TDLAsyncProcess.Kill;
 begin
   Reap;
   if FExited then Exit;
+  TDLGuiStop.CloseWindows(FProc, FPid); { a killed VCL program leaks its global atoms; a console child has no window and is killed at once }
   TerminateTree;
   FKilled:= True;
   FExited:= True;
@@ -615,6 +669,13 @@ begin
     end;
   end;
   Result:= Result + StringOfChar('\', Slashes * 2) + '"';
+end;
+
+class function TDLProcess.ChildDesktop: string;
+begin
+  Result:= TDLGuiStop.ThreadDesktop;
+  if Result.EndsWith('\Default', True) then
+    Result:= '';
 end;
 
 class procedure TDLProcess.NoteSpawn;

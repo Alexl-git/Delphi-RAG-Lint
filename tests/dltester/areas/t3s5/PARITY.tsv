@@ -77,33 +77,33 @@ autotest__run_cyclefix_clause_edits	<*>: follower applies every step (exit 0)	TD
 autotest__run_cyclefix_clause_edits	<*>: applied clause is exactly the expected text	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
 autotest__run_cyclefix_clause_edits	<*>: the comment line survives right after the clause	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
 autotest__run_cyclefix_clause_edits	<*>: after the plan, no cycle	TDLT3s5CyclefixClauseEditsTest.T1CyclefixClauseEditsCheck	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A0 the extractor guard carries the PascalCodeOnly block	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A0 the resolver guard carries the IDENTICAL block (no drift between the two guards)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A1 // line comment dropped	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A2 { } comment separates tokens (a{x}b = a b)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A3 (* *) comment over lines dropped	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A4 /// doc line dropped	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A5 {$..} directive kept (IFDEF X <> IFDEF Y)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A6 (*$..*) directive kept	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A7 // inside a string kept	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A8 { } inside a string kept	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A9 '' escape inside a string	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A10 whitespace runs collapse	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A11 positive control: a code change differs	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A12 // inside a triple-quote multi-line string is code (REVFIX-EXT 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A13 { } inside a triple-quote multi-line string is code (REVFIX-EXT 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	A14 the four-quote char literal does not open a multi-line string	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B0 extractor guard pinned on the copy (exit 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B0 resolver guard pinned on the copy (exit 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B1 extractor: // line appended -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B2 extractor: { } (* *) /// after implementation -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B3 extractor: // line inside the PutSymbolFacts emit slice -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B4 resolver: // line appended to CallResolver -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B5 resolver: dl:ok marker re-worded in PersistGlobalArgWrites -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B6 positive control: extractor: a code token -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B7 positive control: extractor: a {$DEFINE} directive -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B8 positive control: resolver: a code token -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
-autotest__run_v165_X16_comment_edit_guard	B9 positive control: resolver: code token in PersistGlobalArgWrites -> FAIL (it is resolver surface) (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	exe	check-for-check
+autotest__run_v165_X16_comment_edit_guard	A0 the extractor guard carries the PascalCodeOnly block	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A0 the resolver guard carries the IDENTICAL block (no drift between the two guards)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A1 // line comment dropped	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A2 { } comment separates tokens (a{x}b = a b)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A3 (* *) comment over lines dropped	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A4 /// doc line dropped	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A5 {$..} directive kept (IFDEF X <> IFDEF Y)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A6 (*$..*) directive kept	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A7 // inside a string kept	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A8 { } inside a string kept	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A9 '' escape inside a string	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A10 whitespace runs collapse	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A11 positive control: a code change differs	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A12 // inside a triple-quote multi-line string is code (REVFIX-EXT 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A13 { } inside a triple-quote multi-line string is code (REVFIX-EXT 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	A14 the four-quote char literal does not open a multi-line string	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B0 extractor guard pinned on the copy (exit 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B0 resolver guard pinned on the copy (exit 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B1 extractor: // line appended -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B2 extractor: { } (* *) /// after implementation -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B3 extractor: // line inside the PutSymbolFacts emit slice -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B4 resolver: // line appended to CallResolver -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B5 resolver: dl:ok marker re-worded in PersistGlobalArgWrites -> unchanged (exit 0, want 0)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B6 positive control: extractor: a code token -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B7 positive control: extractor: a {$DEFINE} directive -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B8 positive control: resolver: a code token -> FAIL (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
+autotest__run_v165_X16_comment_edit_guard	B9 positive control: resolver: code token in PersistGlobalArgWrites -> FAIL (it is resolver surface) (exit 1, want 1)	TDLT3s5X16CommentEditGuardTest.T1X16Check	none	check-for-check; reads source text, starts no child
 autotest__run_v166_AUTOFIX_A	<*> A rules --json fixable=true	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
 autotest__run_v166_AUTOFIX_A	<*> B fires on before.pas	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check
 autotest__run_v166_AUTOFIX_A	<*> C exit 0	TDLT3s5AutofixATest.T1AutofixACheck	exe	check-for-check

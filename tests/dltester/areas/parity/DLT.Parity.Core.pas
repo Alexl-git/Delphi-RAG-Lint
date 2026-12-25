@@ -25,6 +25,8 @@ const
   DLP_AGREE_FILE = 'tests\dltester\parity\AGREE.tsv';
   /// <summary>The PowerShell file-count ratchet, relative to the repo root.</summary>
   DLP_PSCOUNT_FILE = 'tests\dltester\parity\PS-COUNT.txt';
+  /// <summary>The scripts below tests\ that stay, one per line: path TAB reason TAB owner TAB references.</summary>
+  DLP_PSKEEP_FILE = 'tests\PS-KEEP.txt';
 
 type
   /// <summary>One line of a .labels file: one assertion label of a PowerShell runner.</summary>
@@ -186,6 +188,9 @@ type
     /// <summary>P9 AGREE uniqueness: no two AGREE.tsv rows share the same runner key and mode (a merge union can append a second row for a key; the P6 lookup then silently accepts either).</summary>
     /// <returns>Violations, one per duplicated key.</returns>
     function CheckP9: TArray<string>;
+    /// <summary>P10 keep list: the .ps1 files below tests\ are exactly those of PS-KEEP.txt, and each has a reason.</summary>
+    /// <returns>Violations: a script that is not listed, a listed one that is gone, a row without a reason, a path given twice, a missing list.</returns>
+    function CheckP10: TArray<string>;
     /// <summary>The runner keys in scope (those with a .labels file).</summary>
     property Keys: TArray<string> read FKeys;
   end;
@@ -537,6 +542,32 @@ begin
   var N: Integer:= TDLParity.CountPs1(FRoot);
   if N > Limit then
     Result:= [Format('tests\ holds %d .ps1 file(s), the ratchet %s allows %d: new tests are DLTester tests', [N, DLP_PSCOUNT_FILE, Limit])];
+end;
+
+function TDLParityChecker.CheckP10: TArray<string>;
+begin
+  Result:= nil;
+  var F: string:= TPath.Combine(FRoot, DLP_PSKEEP_FILE);
+  if not TFile.Exists(F) then Exit(TArray<string>.Create(DLP_PSKEEP_FILE + ' is missing'));
+  var Keep: TStringList:= TStringList.Create;
+  try
+    Keep.CaseSensitive:= False;
+    for var Fs: TArray<string> in TDLParity.ReadTsv(F) do
+    begin
+      var P: string:= Field(Fs, 0).Trim.Replace('/', '\');
+      if Keep.IndexOf(P) >= 0 then Result:= Result + [DLP_PSKEEP_FILE + ': given twice: ' + P];
+      Keep.Add(P);
+      if Field(Fs, 1).Trim = '' then Result:= Result + [DLP_PSKEEP_FILE + ': no reason for ' + P];
+      if not TFile.Exists(TPath.Combine(FRoot, P)) then Result:= Result + [DLP_PSKEEP_FILE + ': the file is gone, delete the row: ' + P];
+    end;
+    for var S: string in TDirectory.GetFiles(TPath.Combine(FRoot, 'tests'), '*.ps1', TSearchOption.soAllDirectories) do
+    begin
+      var Rel: string:= S.Substring(Length(IncludeTrailingPathDelimiter(FRoot)));
+      if Keep.IndexOf(Rel) < 0 then Result:= Result + [Rel + ' is not in ' + DLP_PSKEEP_FILE + ': write the test in Delphi (tests\dltester\README.md)'];
+    end;
+  finally
+    Keep.Free;
+  end;
 end;
 
 function PartialWord(const pText: string): string;

@@ -585,7 +585,7 @@ begin
   if Config = nil then Exit;
   var Edited: TEditText;
   Edited.FileName:= pReport.FileName;
-  Edited.Text:= TFile.ReadAllText(Source);  // dl:ok taint-path-traversal@7fdb -- REVIEWED 2026-12-16 LSPV4: a local command line tool reads the files its own user or the project settings name; nothing is written and no privilege is crossed
+  Edited.Text:= TFile.ReadAllText(Source);
   var T0: UInt64:= GetTickCount64;
   var Answer: TEditResult:= FSession.Check([Edited], FOpts.TimeoutMs)[0];
   pReport.UnitMs:= Int64(GetTickCount64 - T0);

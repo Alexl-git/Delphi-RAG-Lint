@@ -3,7 +3,7 @@ unit DLT.Area.V220d02;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-21 v22
 /// <summary>Area manifest "v220d02": the Excel reader core (SPEC-PIPEMOD 8.4) on the generated .xlsx fixtures.
 /// </summary>
 /// <remarks>Owner: lane D02 (2.2). Needs tests\pipemod and src\tools\data-modules\excel on the tester's search path
-/// (build_dltester.ps1) and one line in DLTester1.dpr.</remarks>
+/// (DLBattery.exe build) and one line in DLTester1.dpr.</remarks>
 
 interface
 

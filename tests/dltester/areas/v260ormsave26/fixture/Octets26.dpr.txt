@@ -1,0 +1,166 @@
+program Octets26;
+{ One line per check. DLT.V260ormsave26.Octets compiles it against the generated units, runs it, and runs it again with the argument
+  load: that run only loads, because an SQL statement or a Save before a Load can hide a parameter that changes its type. }
+{$APPTYPE CONSOLE}
+uses
+  System.SysUtils, System.Classes, FireDAC.Comp.Client, IuMicObject, uOrmTestDb,
+  iOCT26, uOCT26, uOCT26_SERVER, iKEY26, uKEY26, uKEY26_SERVER;
+
+const
+  { all kinds of byte: zero, high, a trailing zero }
+  MIXED: TBytes = [0, 255, 128, 13, 0];
+  { e acute, the euro sign and a character cp1252 has no name for }
+  HIGH_TEXT = #$00E9#$20AC#$0081;
+
+function Scalar(const pSql: string): string;
+var
+  Q: TFDQuery;
+begin
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= OrmTestThreadStorage.DataBase;
+    Q.Open(pSql);
+    Result:= if Q.IsEmpty then 'no row' else if Q.Fields[0].IsNull then 'NULL' else string(Q.Fields[0].AsAnsiString);
+  finally
+    Q.Free;
+  end;
+end;
+
+function Stored(pId: Integer; const pColumn: string): string;
+begin
+  Result:= Scalar(Format('SELECT CAST(HEX_ENCODE(%s) AS VARCHAR(80) CHARACTER SET ASCII) FROM OCT26 WHERE ID = %d', [pColumn, pId]));
+end;
+
+function Hex(const pBytes: TBytes): string;
+begin
+  Result:= '';
+  for var B: Byte in pBytes do
+    Result:= Result + IntToHex(B, 2);
+end;
+
+function CodesOf(const pText: string): string;
+begin
+  Result:= '';
+  for var C: Char in pText do
+    Result:= Result + IntToHex(Ord(C), 4);
+end;
+
+function SaveOf(const pObject: ImcOCT26): string;
+begin
+  var D: IDataService<ImcOCT26>:= TDataService_OCT26_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  OrmTestLastError;
+  try
+    Result:= if D.Save(pObject) then 'saved' else 'refused ' + OrmTestLastError;
+  except
+    on E: Exception do
+      Result:= 'refused ' + E.Message;
+  end;
+end;
+
+function Row(pId: Integer; const pText: string; const pBytes: TBytes): ImcOCT26;
+begin
+  Result:= TmcOCT26.Create(nil);
+  Result.ID:= pId;
+  Result.NAME:= 'n';
+  Result.C10:= pText;
+  Result.C8:= pText;
+  Result.D12:= pText;
+  Result.V20:= pText;
+  Result.VB:= pBytes;
+  Result.VBN:= pBytes;
+  { all eight bytes: a project's SetBytes need not clear the rest of a shorter array }
+  Result.B8:= Copy(pBytes + [0, 0, 0, 0, 0, 0, 0, 0], 0, 8);
+end;
+
+procedure Show(pId: Integer; const pCase: string);
+begin
+  var L: ImcOCT26:= TmcOCT26.Create(nil);
+  L.ID:= pId;
+  var D: IDataService<ImcOCT26>:= TDataService_OCT26_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  OrmTestLastError;
+  if not D.Load(L) then
+    Writeln(pCase, '|not loaded ', OrmTestLastError)
+  else
+    Writeln(pCase, '|', CodesOf(L.C10), '|', CodesOf(L.C8), '|', CodesOf(L.D12), '|', CodesOf(L.V20), '|', Hex(L.VB), '|', Hex(L.VBN), '|', Hex(L.B8), '|', L.NAME);
+end;
+
+procedure SaveStep(pId: Integer; const pCase, pText: string; const pBytes: TBytes);
+begin
+  var Said: string:= SaveOf(Row(pId, pText, pBytes));
+  Writeln('SAVE ', pCase, '|', Said, '|', Stored(pId, 'C10'), '|', Stored(pId, 'C8'), '|', Stored(pId, 'D12'), '|', Stored(pId, 'V20'), '|', Stored(pId, 'VB'), '|',
+    Stored(pId, 'VBN'), '|', Stored(pId, 'B8'));
+end;
+
+function KeyRow(const pV: string; const pB: TBytes; const pC: string; pN: Integer): ImcKEY26;
+begin
+  Result:= TmcKEY26.Create(nil);
+  Result.V:= pV;
+  Result.B:= pB;
+  Result.C:= pC;
+  Result.N:= pN;
+end;
+
+procedure SaveKey(const pV: string; const pB: TBytes; const pC: string; pN: Integer);
+begin
+  var D: IDataService<ImcKEY26>:= TDataService_KEY26_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  if not D.Save(KeyRow(pV, pB, pC, pN)) then
+    Writeln('KEY not saved ', OrmTestLastError);
+end;
+
+procedure LoadKey(const pCase, pV: string; const pB: TBytes; const pC: string);
+begin
+  var L: ImcKEY26:= KeyRow(pV, pB, pC, 0);
+  var D: IDataService<ImcKEY26>:= TDataService_KEY26_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  OrmTestLastError;
+  var Found: Boolean:= D.Load(L);
+  Writeln('KEY ', pCase, '|', if Found then IntToStr(L.N) else 'no row ' + OrmTestLastError);
+end;
+
+procedure SaveAll;
+begin
+  SaveStep(1, 'insert', 'AB', [65, 66]);
+  SaveStep(2, 'high', HIGH_TEXT, MIXED);
+  SaveStep(3, 'full', 'ABCDEFGH', [1, 2, 3, 4, 5, 6, 7, 8]);
+  SaveStep(4, 'empty', '', nil);
+  SaveStep(5, 'update', 'OLD', [9]);
+  SaveStep(5, 'update', 'NEW', [8, 7]);
+  { refused, the row before stays }
+  SaveStep(5, 'lossy', #$0416, [1]);
+  SaveStep(5, 'lossy2', #$0100, [1]);
+  var Long: ImcOCT26:= Row(5, 'NEW', [8, 7]);
+  Long.VB:= [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+  var Said: string:= SaveOf(Long).Substring(0, 7);
+  Writeln('LONGBYTES|', Said, '|', Stored(5, 'VB'));
+  Long:= Row(5, 'NEW', [8, 7]);
+  Long.C8:= 'ABCDEFGHI';
+  Said:= SaveOf(Long).Substring(0, 7);
+  Writeln('LONGTEXT|', Said, '|', Stored(5, 'C8'));
+  { Firebird compares OCTETS as if the shorter value had zero bytes at its end: x'01' and x'0100' are one key }
+  SaveKey('K1', [0, 1], 'AB', 11);
+  SaveKey('K1', [1], 'AB', 12);
+  SaveKey('K1', [0, 1], 'ABCDEFGH', 13);
+  SaveKey(HIGH_TEXT, [255], 'x', 14);
+  SaveKey('K1', [1], 'AB', 22);
+  Writeln('KEYS|', Scalar('SELECT CAST(COUNT(*) AS VARCHAR(9)) FROM KEY26'));
+end;
+
+procedure LoadAll;
+begin
+  Show(1, 'insert');
+  Show(2, 'high');
+  Show(3, 'full');
+  Show(4, 'empty');
+  Show(5, 'update');
+  LoadKey('zero', 'K1', [0, 1], 'AB');
+  LoadKey('updated', 'K1', [1], 'AB');
+  LoadKey('full', 'K1', [0, 1], 'ABCDEFGH');
+  LoadKey('high', HIGH_TEXT, [255], 'x');
+  LoadKey('missing', 'K2', [1], 'AB');
+end;
+
+begin
+  if ParamCount = 0 then
+    SaveAll
+  else
+    LoadAll;
+end.

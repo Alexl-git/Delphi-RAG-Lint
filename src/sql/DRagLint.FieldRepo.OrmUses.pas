@@ -19,6 +19,11 @@ const
   /// <remarks>OrmRefreshUses removes only a unit the index or the generator's table knows: one nobody indexed may
   /// declare what the unit needs, so it is kept, silently, as before.</remarks>
   ORM_UNIT_QUERY = '@unit:';
+  /// <summary>2.6 ORMRESID26: the prefix of the question 'which units declare this name?' a TOrmUnitResolver answers
+  /// ('@units:ENotImplemented' -> 'DUnitX.Exceptions,System.SysUtils'; '' = none, or the resolver does not know the question).</summary>
+  /// <remarks>OrmRefreshUses asks it for a name more than one unit declares: the unit compiles with the units it lists, so the
+  /// name is one of the listed ones among them.</remarks>
+  ORM_UNITS_QUERY = '@units:';
 
 type
   /// <summary>Answers the unit that declares a symbol, from the drag-lint index.</summary>
@@ -179,8 +184,9 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// Never removed although no identifier names it: a unit linked for its initialization (FireDAC.Phys*, the FireDAC
 /// UI / Stan.Def / Async / Pool units, Vcl.Imaging.*), and System.SysUtils while the unit has statements.
 /// Removal needs POSITIVE evidence (REV-159 S1): a unit is removed only when every identifier
-/// the unit names resolved to a unit (index or table) -- one unknown or ambiguous name (more than one
-/// unit declares it, or no index has it) and nothing is removed, only added. A unit named as a
+/// the unit names resolved to a unit (index or table) -- one unknown name (no index has it, or several units declare
+/// it and the clauses list none of them) and nothing is removed, only added. An ambiguous name whose declaring units
+/// are partly listed (2.6) keeps every listed one of them and blocks no other removal. A unit named as a
 /// qualifier (`Data.DB.TField`) is kept, and so is the unit of a name the code may declare itself
 /// (`Name:` is a field, a parameter -- or a case label such as `mtError:`).
 /// Existing code compiles with the units it lists (1.71): a symbol the table places in a listed unit stays there
@@ -215,7 +221,7 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 86] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 87] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
     { 2.3 ORMN15: region 5 refuses a nil interface }
     ('EConvertError', 'System.SysUtils'),
@@ -250,7 +256,7 @@ const
     ('Set1Byte', 'MStreams'), ('GetBytes', 'MStreams'), ('SetBytes', 'MStreams'),
     ('LoadImageField', 'MStreams'), ('SaveImageField', 'MStreams'), ('TMicObjectBase', 'uMicObjectBase'),
     ('TMicServerDataService', 'uMicServerDataService'), ('TMicClientDataService', 'uMicClientDataService'),
-    ('IntegerToBcd', 'Data.FmtBcd'), ('DateTimeToSQLTimeStamp', 'Data.SqlTimSt'),
+    ('IntegerToBcd', 'Data.FmtBcd'), ('VarFMTBcdCreate', 'Data.FmtBcd'), ('DateTimeToSQLTimeStamp', 'Data.SqlTimSt'),
     { v166 ORMGEN6: the region 10 / 11 stream helpers (generated once, beside the units) }
     ('StreamOut', 'uMicStreamFields'), ('StreamIn', 'uMicStreamFields'),
     { 1.66 ORMT2-A: the Binary object format of regions 18 / 19 }
@@ -277,7 +283,7 @@ const
   SIDE_EFFECT_PREFIXES: array [0 .. 8] of string = ('FireDAC.Phys', 'FireDAC.VCLUI.', 'FireDAC.ConsoleUI.', 'FireDAC.FMXUI.',
     'FireDAC.Comp.UI', 'FireDAC.Stan.Def', 'FireDAC.Stan.Async', 'FireDAC.Stan.Pool', 'Vcl.Imaging.');
 
-  PASCAL_WORDS: array [0 .. 93] of string = ('and', 'array', 'as', 'asm', 'begin', 'case', 'class', 'const',
+  PASCAL_WORDS: array [0 .. 96] of string = ('and', 'array', 'as', 'asm', 'begin', 'case', 'class', 'const',
     'constructor', 'destructor', 'dispinterface', 'div', 'do', 'downto', 'else', 'end', 'except', 'exports',
     'file', 'finalization', 'finally', 'for', 'function', 'goto', 'if', 'implementation', 'in', 'inherited',
     'initialization', 'inline', 'interface', 'is', 'label', 'library', 'mod', 'nil', 'not', 'object', 'of', 'on', 'or',
@@ -285,7 +291,9 @@ const
     'shl', 'shr', 'string', 'then', 'threadvar', 'to', 'try', 'type', 'unit', 'until', 'uses', 'var', 'while',
     'with', 'xor', 'abstract', 'override', 'overload', 'reintroduce', 'virtual', 'dynamic', 'private',
     'protected', 'public', 'published', 'strict', 'static', 'read', 'write', 'default', 'stored', 'result',
-    'self', 'true', 'false', 'exit', 'length', 'low', 'high', 'ord', 'inc', 'dec', 'move');
+    'self', 'true', 'false', 'exit', 'length', 'low', 'high', 'ord', 'inc', 'dec', 'move',
+    { 2.6 ORMRESID26: a class / record helper, a hint directive, reference to procedure }
+    'helper', 'deprecated', 'reference');
 
   { members of the base classes the generated units derive from (TMicObjectBase, TMicServerDataService,
     TMicClientDataService): a generated unit names them unqualified, they are never a unit's symbol -- without this
@@ -303,7 +311,7 @@ const
   NEVER_REMOVED = 'System.SysUtils';
 
   { v160 ORMGEN3 item 9: names the compiler knows without a unit (OrmIsCompilerIntrinsic) }
-  COMPILER_INTRINSICS: array [0 .. 92] of string = ('Integer', 'Cardinal', 'ShortInt', 'SmallInt', 'LongInt',
+  COMPILER_INTRINSICS: array [0 .. 93] of string = ('Integer', 'Cardinal', 'ShortInt', 'SmallInt', 'LongInt',
     'Int64', 'Byte', 'Word', 'LongWord', 'UInt64', 'NativeInt', 'NativeUInt', 'FixedInt', 'FixedUInt', 'Int8', 'Int16',
     'Int32', 'UInt8', 'UInt16', 'UInt32', 'Boolean', 'ByteBool', 'WordBool', 'LongBool', 'Char', 'AnsiChar', 'WideChar',
     'string', 'AnsiString', 'WideString', 'UnicodeString', 'ShortString', 'RawByteString', 'Pointer', 'PChar',
@@ -311,7 +319,7 @@ const
     'OleVariant', 'Abs', 'Addr', 'Assert', 'Assigned', 'Break', 'Chr', 'Concat', 'Continue', 'Copy', 'Dec', 'Default',
     'Delete', 'Dispose', 'Exclude', 'Exit', 'FillChar', 'Finalize', 'GetTypeKind', 'Halt', 'HasWeakRef', 'Hi', 'High',
     'Inc', 'Include', 'Initialize', 'Insert', 'IsManagedType', 'Length', 'Lo', 'Low', 'New', 'Odd', 'Ord', 'Pred', 'Ptr',
-    'Round', 'SetLength', 'SetString', 'SizeOf', 'Sqr', 'Str', 'Succ', 'Swap', 'Trunc', 'TypeInfo', 'TypeOf', 'Val');
+    'Round', 'SetLength', 'SetString', 'SizeOf', 'Slice', 'Sqr', 'Str', 'Succ', 'Swap', 'Trunc', 'TypeInfo', 'TypeOf', 'Val');
 
 constructor TOrmUnitMap.Create;
 begin
@@ -440,12 +448,18 @@ begin
   { the name may follow `type` on its own line (`type T = class`): REV-159 S1 counts an undeclared name as unsure }
   for M in TRegEx.Matches(pCode, '(?im)^\s*(?:type\s+)?([A-Za-z_]\w*)\s*(?:<[^>]*>)?\s*=\s*(?:class|interface|record|type|\()') do
     Result.AddOrSetValue(M.Groups[1].Value, True);
+  { 2.6 ORMRESID26: the other type forms; an alias (TX = TY;) only under a type-like name, as the last line of a condition
+    (`or Foo = Bar;`) looks the same }
+  for M in TRegEx.Matches(pCode, '(?im)^\s*(?:type\s+)?([A-Za-z_]\w*)\s*(?:<[^>]*>)?\s*=\s*(?:packed\b|array\b|set\s+of\b|\^|reference\s+to\b|procedure\b|function\b)') do
+    Result.AddOrSetValue(M.Groups[1].Value, True);
+  for M in TRegEx.Matches(pCode, '(?m)^\s*(?:[Tt][Yy][Pp][Ee]\s+)?([TIEP][A-Z]\w*)\s*(?:<[^>]*>)?\s*=\s*[A-Za-z_][\w.]*\s*(?:<[^;()]*>)?\s*;') do
+    Result.AddOrSetValue(M.Groups[1].Value, True);
   for M in TRegEx.Matches(pCode, '(?i)\bvar\s+([A-Za-z_]\w*)') do
     Result.AddOrSetValue(M.Groups[1].Value, True);
 end;
 
-{ 1.71 UPDATEORM: adds what DeclaredNames does not see: the constants of a const section, and (pWithLists) every name of
-  an A, B: T list but the last. Only ScanSection asks: a wrong name here keeps a unit, it never removes one it knows. }
+{ 1.71 UPDATEORM: adds what DeclaredNames does not see: the constants of a const section, the values of an enumeration
+  (2.6), and (pWithLists) every name of an A, B: T list but the last. Only ScanSection asks: a wrong name here keeps a unit, it never removes one it knows. }
 procedure AddConstAndListNames(const pCode: string; pWithLists: Boolean; pNames: TDictionary<string, Boolean>);
 const
   CONST_DECL = '([A-Za-z_]\w*)\s*(?::[^=;()]+)?=[^;]*;';
@@ -455,6 +469,10 @@ begin
   for M in TRegEx.Matches(pCode, '(?i)\bconst\s+(?:' + CONST_DECL + '\s*)+') do
     for N in TRegEx.Matches(M.Value.Substring('const'.Length), '(?i)\s*' + CONST_DECL) do
       pNames.AddOrSetValue(N.Groups[1].Value, True);
+  { T = (vA, vB = 2, vC); }
+  for M in TRegEx.Matches(pCode, '(?m)^\s*(?:[Tt][Yy][Pp][Ee]\s+)?[A-Za-z_]\w*\s*=\s*\(([\w\s=$]+(?:,[\w\s=$]+)+)\)\s*;') do
+    for var Value: string in M.Groups[1].Value.Split([',']) do
+      pNames.AddOrSetValue(Value.Split(['='])[0].Trim, True);
   if not pWithLists then
     Exit;
   for M in TRegEx.Matches(pCode, '([A-Za-z_]\w*)(?=(?:\s*,\s*[A-Za-z_]\w*)+\s*:(?!=))') do
@@ -573,6 +591,15 @@ var
         Exit(True);
   end;
 
+  { 2.6 ORMRESID26: the listed units among those that declare a name; nil = none }
+  function ListedDeclarers(const pName: string): TArray<string>;
+  begin
+    Result:= nil;
+    for var U1: string in pResolver(ORM_UNITS_QUERY + pName).Split([',']) do
+      if MatchText(U1, pListed) then
+        Result:= Result + [U1];
+  end;
+
 begin
   Result:= Default(TNeedScan);
   Code:= WithoutUses(CodeOnly(pCode));
@@ -596,9 +623,23 @@ begin
         if (U <> '') and not MatchText(U, Result.Keep) then
           Result.Keep:= Result.Keep + [U];
       end
+      else if MatchText(U, pListed) then
+      begin
+        { another listed unit may be the one the name is bound to; with one declarer the unit may still move to the
+          implementation clause }
+        var Several: TArray<string>:= ListedDeclarers(Ident);
+        if Length(Several) > 1 then
+          Result.Keep:= Result.Keep + Several;
+      end
       else if (U = '') and not ((pMap <> nil) and pMap.TryGetValue(Ident, Mapped) and (Mapped = '')) then
       begin
-        Result.Unsure:= True; { no unit answers: unknown, ambiguous or not indexed }
+        var Declarers: TArray<string>:= ListedDeclarers(Ident);
+        if Declarers <> nil then
+        begin
+          Result.Keep:= Result.Keep + Declarers;
+          Continue;
+        end;
+        Result.Unsure:= True; { no unit answers: unknown, ambiguous among units not listed, or not indexed }
         if Length(Result.Unknown) < UNKNOWN_SHOWN then
           Result.Unknown:= Result.Unknown + [Ident];
       end;
@@ -1117,8 +1158,15 @@ begin
   Listed:= Intf.Units + Impl.Units;
   Resolver:= function(const pSymbol: string): string
     begin
-      if not (pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed)) then
-        Result:= pResolver(pSymbol);
+      if pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed) then
+        Exit;
+      Result:= pResolver(pSymbol);
+      if (Result = '') or pSymbol.StartsWith('@') or SameText(Result, 'System') or SameText(Result, Own) or MatchText(Result, Listed) then
+        Exit;
+      { 2.6 ORMRESID26: a listed unit declares the name too: the code compiles with that one, a unit added after it would win }
+      for var Declarer: string in pResolver(ORM_UNITS_QUERY + pSymbol).Split([',']) do
+        if MatchText(Declarer, Listed) then
+          Result:= Declarer;
     end;
   ScanIntf:= ScanSection(Copy(pText, Intf.Keyword, Impl.Keyword - Intf.Keyword), AllCode, Own, Listed, Resolver, pMap);
   ScanImpl:= ScanSection(Copy(pText, Impl.Keyword, MaxInt), AllCode, Own, Listed, Resolver, pMap);

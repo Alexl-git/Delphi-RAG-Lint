@@ -55,6 +55,7 @@ function RunSplitPart(const pOpts: TSplitPartOptions; const pPlan: TDmSplitPlan)
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils, System.JSON,
   DRagLint.Refactor.CompileGate, DRagLint.Refactor.DmSplitApply, DRagLint.Refactor.Preview, DRagLint.Refactor.VerbShape;
 
@@ -121,7 +122,7 @@ begin
       G.AddPair('rolled_back', TJSONBool.Create(pOutcome.RolledBack));
       O.AddPair('gate', G);
     end;
-    Writeln(O.Format(2));
+    Writeln(JsonDocText(O));
   finally
     O.Free;
   end;

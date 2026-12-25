@@ -19,7 +19,7 @@
       "verb": "ghost-recover",
       "usage": "drag-lint ghost-recover <dproj> (restore any file left overlaid by an INTERRUPTED ghost-check)",
       "helpOrder": 75,
-      "help": ["  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)", "                               Safe to run any time: prints \"nothing pending.\" when there is nothing to do."]
+      "help": ["  drag-lint ghost-recover <dproj>   (restore any file left overlaid by an INTERRUPTED ghost-check)", "                               Safe to run any time: prints \"nothing pending.\" when there is nothing to do.", "                               Exit 1 when a file could not be restored (its journal stays, run it again)."]
     },
     {
       "type": "ide-about",
@@ -41,9 +41,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "ce217d8cb4fe040453398b524f62d7c5009f82a4079e263383b6a58f4f046db3"
+    "build": "2.5.0",
+    "surfaceHash": "a5fea702e2c540f8111522c760f59cf243cd5d842bdeed0c8160c8ec960db76c"
   }
 }

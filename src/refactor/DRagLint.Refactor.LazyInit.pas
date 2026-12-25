@@ -88,6 +88,7 @@ function RunLazyInit(const pStore: ISymbolStore; const pOpts: TLazyInitOptions):
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions,
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
@@ -672,7 +673,7 @@ begin
         G.AddPair('rollback_failed', TJSONBool.Create(Gate.RollbackFailed));
         J.AddPair('gate', G);
       end;
-      Writeln(J.Format(2));
+      Writeln(JsonDocText(J));
     finally
       J.Free;
     end;

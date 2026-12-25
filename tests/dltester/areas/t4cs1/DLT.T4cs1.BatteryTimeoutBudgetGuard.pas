@@ -1,7 +1,7 @@
 unit DLT.T4cs1.BatteryTimeoutBudgetGuard;
 
-/// <summary>Twin of run_battery_timeout_budget_guard.ps1 (ENGINE wave 4, H1): the battery's TIMEOUT report names the EFFECTIVE budget the runner was given, not the base -TimeoutSec. Hermetic arena: a copy of tests\run_battery.ps1 plus one sleeping runner; -TimeoutSec 2 -Jobs 2 gives an effective 4 s, the sleeper outlives it. Positive control: the same run serial (-Jobs 1) reports the base 2 s.</summary>
-/// <remarks>4 runner checks -> 4 tests, 1:1 (ids = the runner's Check names). The two driver runs are pwsh children (DLT.T4cs1.Common Arena / Battery); stdout only is read, as in the runner. Category t4cs1.</remarks>
+/// <summary>the battery's TIMEOUT report names the EFFECTIVE budget the runner was given, not the base --timeout-sec. A scratch tree with one sleeping runner; --timeout-sec 2 --jobs 2 gives an effective 4 s, the sleeper outlives it. Positive control: the same run serial (--jobs 1) reports the base 2 s.</summary>
+/// <remarks>From run_battery_timeout_budget_guard.ps1 (ENGINE wave 4, H1). Two runs of DLBattery.exe (DLT.T4cs1.Common Arena / Battery); stdout is read. Category t4cs1.</remarks>
 
 interface
 
@@ -10,7 +10,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_battery_timeout_budget_guard.ps1 twin.</summary>
+  /// <summary>The budget a TIMEOUT report names.</summary>
   [TestFixture]
   [Category('t4cs1')]
   TDLT4cs1BatteryTimeoutBudgetGuardTest = class
@@ -47,8 +47,8 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1tobudget');
   try
     var Arena: string:= TT4cs1.Arena(Fx, 'run_sleeper', 'arena');
-    var Par: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'par', ['-Tier', 'all', '-TimeoutSec', '2', '-Jobs', '2', '-HeartbeatMin', '0']);
-    var Ser: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'ser', ['-Tier', 'all', '-TimeoutSec', '2', '-Jobs', '1', '-HeartbeatMin', '0']);
+    var Par: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'par', ['--tier', 'all', '--timeout-sec', '2', '--jobs', '2', '--heartbeat-min', '0']);
+    var Ser: TDLProcResult:= TT4cs1.Battery(Fx, Arena, 'ser', ['--tier', 'all', '--timeout-sec', '2', '--jobs', '1', '--heartbeat-min', '0']);
     FRec.Add(ID_TIMED_OUT, TT4cs1.Rx(Par.StdOut, 'TIMEOUT') and (Par.ExitCode = 1), 'exit=' + IntToStr(Par.ExitCode));
     FRec.Add(ID_EFFECTIVE, TT4cs1.Rx(Par.StdOut, 'TIMEOUT \(> 4s\)|budget 4s'));
     FRec.Add(ID_NOT_BASE, not TT4cs1.Rx(Par.StdOut, 'TIMEOUT \(> 2s\)'));

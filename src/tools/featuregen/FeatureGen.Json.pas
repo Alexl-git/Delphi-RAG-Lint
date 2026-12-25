@@ -101,7 +101,7 @@ begin
     Result := lV.ToString;
 end;
 
-function SurfaceOrder(const pType: string): TArray<string>;  // dl:ok cognitive-complexity@b9fa -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
+function SurfaceOrder(const pType: string): TArray<string>;
 begin
   if pType = 'cli' then
     Result := ['type', 'verb', 'sub', 'example', 'usage', 'flags', 'helpOrder', 'help']
@@ -252,7 +252,7 @@ begin
   end;
 end;
 
-procedure AppendObject(pSb: TStringBuilder; pObj: TJSONObject; pLevel: Integer; pCtx: TCtx;  // dl:ok cyclomatic-complexity@ea70 -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
+procedure AppendObject(pSb: TStringBuilder; pObj: TJSONObject; pLevel: Integer; pCtx: TCtx;  // dl:ok cyclomatic-complexity@35ba -- REVIEWED 2026-12-23 SELFLZ25: one case arm per JSON object shape (its key order) plus the four phases of the canonical writer; the parity tests pin the output bytes
   const pKeyOrder: TArray<string>);
 var
   lPad, lName, lType: string;

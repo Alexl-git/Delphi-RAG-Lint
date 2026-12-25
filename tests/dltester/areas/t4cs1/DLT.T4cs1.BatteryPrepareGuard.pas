@@ -1,8 +1,7 @@
 unit DLT.T4cs1.BatteryPrepareGuard;
 
-/// <summary>Twin of run_battery_prepare_guard.ps1 (1.20.5 #3): the battery driver tests\run_battery.ps1 must call autotest\prepare_battery.ps1 by default (skipped only by -SkipPrepare / a nested run), and every gitignored prerequisite (tests\calls.sqlite for run_mcp_protocol_guard, LspStubServer.exe for run_lsp_proxy_lifecycle_guard, now named by its twin DLT.T4fs4.LspProxyLifecycleGuard) must have a prepare_battery row whose guard still names the artifact. Positive control: a prepare_battery text without the calls.sqlite row is reported.</summary>
-/// <remarks>4 runner checks -> 4 tests, 1:1 (ids = the runner's Check names). Pure static text checks over the tree's scripts, no engine, no child process. Category t4cs1.</remarks>
-
+/// <summary>DLBattery.exe makes the gitignored prerequisites by default (skipped only by --skip-prepare), and every one of them (tests\calls.sqlite for the MCP protocol test, LspStubServer.exe for the LSP proxy test, dl-data-fake.exe for the import-fields tests, GlyphDecodeCheck.exe for the glyph strip test) has a line in DLB.Prepare whose test still names the artifact. Positive control: a text without the calls.sqlite line is reported.</summary>
+/// <remarks>From run_battery_prepare_guard.ps1 (1.20.5 #3). The default is read from TDLBOptions; the artifact rows from the source of DLB.Prepare, because running it would build them. No child process. Category t4cs1.</remarks>
 interface
 
 uses
@@ -10,7 +9,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_battery_prepare_guard.ps1 twin.</summary>
+  /// <summary>What the battery prepares.</summary>
   [TestFixture]
   [Category('t4cs1')]
   TDLT4cs1BatteryPrepareGuardTest = class
@@ -33,26 +32,30 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLB.Battery,
   DLT.Paths,
   DLT.T4cs1.Common;
 
 const
-  ID_CALL = 'run_battery.ps1 invokes autotest\prepare_battery.ps1';
-  ID_GATE = 'the call is skipped only by -SkipPrepare / a nested run, never by default';
+  ID_CALL = 'the battery prepares by default';
+  ID_GATE = '--skip-prepare turns it off';
   ID_ROWS = 'calls.sqlite + LspStubServer.exe rows present and named by their guards';
   ID_CTL = 'the missing row is detected';
-  GATE_RX = '(?s)-not\s+\$List\s+-and\s+-not\s+\$SkipPrepare\s+-and\s+-not\s+\$env:DRAGLINT_BATTERY_PREPARED';
-  CALLS_TOKEN = '''tests\calls.sqlite''';
-  LSP_TOKEN = '''LspStubServer.exe''';
+  PREPARE_SRC = 'tests\dltester\battery\DLB.Prepare.pas';
+  CALLS_TOKEN = 'tests\calls.sqlite';
+  LSP_TOKEN = 'LspStubServer.exe';
+  FAKE_TOKEN = 'dl-data-fake.exe';
+  GLYPH_TOKEN = 'GlyphDecodeCheck';
 
-/// <summary>Missing-Rows of the runner: what the prepare text lacks for the two guards.</summary>
+/// <summary>What the prepare text lacks for the tests that need a prepared file.</summary>
 function MissingRows(const pPrepText: string): TArray<string>;
 begin
   Result:= nil;
   // the lifecycle and mcp_protocol runners were retired into their twins (1.70): the twins now name LspStubServer.exe / calls.sqlite
-  var Guards: TArray<string>:= ['tests\dltester\areas\t4fs5\DLT.T4fs5.McpProtocolGuard.pas', 'tests\dltester\areas\t4fs4\DLT.T4fs4.LspProxyLifecycleGuard.pas'];
-  var Leafs: TArray<string>:= ['calls.sqlite', 'LspStubServer.exe'];
-  var Tokens: TArray<string>:= [CALLS_TOKEN, LSP_TOKEN];
+  var Guards: TArray<string>:= ['tests\dltester\areas\t4fs5\DLT.T4fs5.McpProtocolGuard.pas', 'tests\dltester\areas\t4fs4\DLT.T4fs4.LspProxyLifecycleGuard.pas',
+    'tests\dltester\areas\v260fieldimp26\DLT.V260fieldimp26.TextSize.pas', 'tests\dltester\areas\t4ds1b\DLT.T4ds1b.ConvertGlyphStrip.pas'];
+  var Leafs: TArray<string>:= ['calls.sqlite', 'LspStubServer.exe', 'dl-data-fake.exe', 'GlyphDecodeCheck.exe'];
+  var Tokens: TArray<string>:= [CALLS_TOKEN, LSP_TOKEN, FAKE_TOKEN, GLYPH_TOKEN];
   for var R: Integer:= 0 to High(Guards) do
   begin
     var GText: string:= '';
@@ -61,20 +64,21 @@ begin
     if not GText.ToLower.Contains(Leafs[R].ToLower) then
       Result:= Result + [Guards[R] + ' no longer names ' + Leafs[R]];
     if not pPrepText.Contains(Tokens[R]) then
-      Result:= Result + ['prepare_battery has no row for ' + Leafs[R]];
+      Result:= Result + ['DLB.Prepare has no line for ' + Leafs[R]];
   end;
 end;
 
 procedure TDLT4cs1BatteryPrepareGuardTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Driver: string:= TT4cs1.RepoText('tests\run_battery.ps1');
-  var Prep: string:= TT4cs1.RepoText('tests\autotest\prepare_battery.ps1');
-  FRec.Add(ID_CALL, TT4cs1.Rx(Driver, 'prepare_battery\.ps1'));
-  FRec.Add(ID_GATE, TT4cs1.Rx(Driver, GATE_RX), 'a default-false gate would leave a fresh worktree red');
+  var Prep: string:= TT4cs1.RepoText(PREPARE_SRC);
+  var Off: TDLBOptions;
+  var Err: string:= TDLBOptions.Parse(['--skip-prepare'], Off);
+  FRec.Add(ID_CALL, not TDLBOptions.Defaults.SkipPrepare, 'a default of true would leave a fresh worktree red');
+  FRec.Add(ID_GATE, (Err = '') and Off.SkipPrepare, Err);
   var Miss: TArray<string>:= MissingRows(Prep);
   FRec.Add(ID_ROWS, Length(Miss) = 0, string.Join('; ', Miss));
-  var Ctl: TArray<string>:= MissingRows(Prep.Replace(CALLS_TOKEN, '''removed'''));
+  var Ctl: TArray<string>:= MissingRows(Prep.Replace(CALLS_TOKEN, 'removed'));
   FRec.Add(ID_CTL, (Length(Ctl) = 1) and TT4cs1.Rx(Ctl[0], 'calls\.sqlite'), string.Join('; ', Ctl));
 end;
 

@@ -1,0 +1,17 @@
+# autotest__run_completion_text_guard	static+runtime labels written by PS26-05 from the runner's Check calls (the harness is built with dcc64; no engine verb)
+CompletionTextHarness.dpr builds (Win64 Debug)	static+runtime	1	
+harness ran to completion	static+runtime	1	
+FUNC: the kind is a WORD, not a letter	static+runtime	1	
+FUNC: the OLD row used the letter (guard discriminates)	static+runtime	1	
+FUNC: parameters stay attached to the name -- Split(...)	static+runtime	1	
+FUNC: the return type is rendered after a colon	static+runtime	1	
+PROC: a procedure shows parameters and NO return type	static+runtime	1	
+PROP: a property shows its declared type	static+runtime	1	
+CONTROL: a nested parenthesis does not split the parameter list	static+runtime	1	
+CONTROL: the nested parameter list survives whole	static+runtime	1	
+CONTROL: no signature -> nothing appended	static+runtime	1	
+CONTROL: an unbalanced signature is shown verbatim	static+runtime	1	
+CONST: a typed const keeps its colon	static+runtime	1	
+CONST: a const with no inferable type drops the colon	static+runtime	1	
+CONST: no stray colon before an "=" value	static+runtime	1	
+CONST: a declared array type keeps its colon	static+runtime	1	

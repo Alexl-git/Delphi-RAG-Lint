@@ -1,6 +1,6 @@
 #Requires -Version 7.3
 <#
-  featuregen-ensure.ps1 -- dot-sourced by featuregen-gate.ps1 and run_feature_registry_guard.ps1.
+  featuregen-ensure.ps1 -- dot-sourced by featuregen-gate.ps1 (the DLTester unit DLT.Ps2606a.FeatureRegistryGuard ports the rule).
   Defines Get-FeatureGenExe: returns the path of an up-to-date featuregen.exe or THROWS.
 
   Rules (never a silent stale run):

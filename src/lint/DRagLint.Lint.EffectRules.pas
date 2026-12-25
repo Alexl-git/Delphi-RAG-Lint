@@ -725,7 +725,7 @@ type
     function EnclosingIf(const N: TTSNode): TTSNode;
     function OnAbsentSide(const N, AIf: TTSNode; const ARoot, AKey: string): Boolean;
     procedure CollectInserts;
-    function FindGuard(var AInsert: TCacheInsert): Boolean;
+    function FindGuard(var AInsert: TCacheInsert): Boolean;  // dl:ok query-name-with-effect@2d25 -- REVIEWED 2026-12-24 SELFLZ26: fills the var record it is asked about
     function InBatchFill(const AInsert: TCacheInsert): Boolean;
     function AnswerReads(const AInsert: TCacheInsert): Boolean;
     function BuiltinWritesState: Boolean;

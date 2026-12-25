@@ -1,1 +1,1 @@
-run_legacy_cli_fixtures	drives the legacy .bat fixtures (T31 and others build helper exes with dcc64 through rsvars; every fixture is a .bat) -- skipped: needs dcc + compiled helper exes + .bat drivers (runner not run)
+

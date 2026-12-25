@@ -2538,7 +2538,7 @@ procedure TCyclePlanner.IndexAllFiles;
 var
   Users: TList<Int64>;
 begin
-  for var Fid in FStore.GetAllFileIds do
+  for var Fid in FStore.GetUnitFileIds do
   begin
     var Path:= PathOf(Fid);
     var Ext := LowerCase(ExtractFileExt(Path));
@@ -8919,7 +8919,7 @@ begin
       begin
         Result:= Units.ContainsKey(pUnitLower);
       end;
-    for Fid in pStore.GetAllFileIds do
+    for Fid in pStore.GetUnitFileIds do
     begin
       Path:= pStore.GetFilePath(Fid);
       if not SameText(ExtractFileExt(Path), '.pas') then Continue;
@@ -8929,7 +8929,7 @@ begin
       Result.UnitFile.AddOrSetValue(UFrom, Path);
       Result.UnitFid .AddOrSetValue(UFrom, Fid );
     end;
-    for Fid in pStore.GetAllFileIds do
+    for Fid in pStore.GetUnitFileIds do
     begin
       Path:= pStore.GetFilePath(Fid);
       if not SameText(ExtractFileExt(Path), '.pas') then Continue;

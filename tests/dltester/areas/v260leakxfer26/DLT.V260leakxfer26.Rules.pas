@@ -13,8 +13,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.Engine,
-  DLT.Paths,
   DLT.T2c4.Common,
   DLT.TwinKit;
 
@@ -64,7 +62,9 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils;
+  System.StrUtils,
+  DLT.Engine,
+  DLT.Paths;
 
 const
   CR = #13#10;

@@ -81,6 +81,7 @@ function FindConfigAbove(const pDir: string): string;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils,
   System.Classes,
   System.Generics.Collections,
@@ -217,7 +218,7 @@ end;
 { 7-bit ASCII + CRLF + a final CRLF; a non-ASCII character becomes a \uXXXX escape (same JSON value). }
 procedure SaveConfigJson(const pPath: string; pRoot: TJSONObject);
 begin
-  var Text: string:= pRoot.Format(JSON_INDENT).Replace(#13#10, #10).Replace(#10, #13#10) + #13#10;
+  var Text: string:= JsonDocText(pRoot, JSON_INDENT).Replace(#13#10, #10).Replace(#10, #13#10) + #13#10;
   var SB: TStringBuilder:= TStringBuilder.Create(Length(Text));
   try
     for var Ch: Char in Text do

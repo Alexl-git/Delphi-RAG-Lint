@@ -65,8 +65,8 @@ const
   UNRESOLVED_FORMAT = '$IF %s: cannot resolve %s -- the directive was taken as False; '
     + 'if it is a true constant, its unit is not indexed or its value is not computable';
   // YADF6: DECLARED answered without evidence (see LibraryMissKind).
-  ASSUMED_FORMAT = '$IF %s: DECLARED(%s) was assumed True because this run has no library DB to ask; '
-    + 'the other branch is not indexed. Name a library (--library-db, or drag-lint.json) to decide it';
+  ASSUMED_FORMAT = '$IF %s: DECLARED(%s) was assumed True because no library DB of this run holds every unit that could declare it; '
+    + 'the other branch is not indexed. Name a library that holds them (--library-db, or drag-lint.json) to decide it';
 
 class function TPpChecker.Check(const AFile: string; const ACfg: TLintConfig; // dl:ok unused-parameter@8242 -- fixed signature shared by every built-in checker; this rule reads only the preprocessor report
   const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>; // dl:ok unused-parameter@255c -- fixed checker signature

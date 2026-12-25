@@ -30,7 +30,7 @@ falls back to the old output-or-CPU rule.
 
 A status-only listener on `\\.\pipe\drag-lint-beat-<sid>-s<session>-p<pid>`
 (same user and session rules as the control pipe). It answers `status` and
-refuses `stop-now`. The prefix differs on purpose: `stop-now --all` and the
+refuses `stop-now`. The prefix differs on purpose: `stop-now` and the
 engine stager enumerate `drag-lint-ctl-*`, so their behaviour is unchanged.
 
 ## What the plugin does with it
@@ -45,7 +45,7 @@ engine stager enumerate `drag-lint-ctl-*`, so their behaviour is unchanged.
 
 ## Reading it from outside (1.42)
 
-`drag-lint stop-now --all --dry-run` lists every engine of this user and session and adds, per engine, the
+`drag-lint stop-now --dry-run` lists every engine of this user and session (with `--exe-dir <folder>` only those that run from that folder) and adds, per engine, the
 beat line: `pid 1234 beat: index: resolve calls 512000/1100203 (seq 8048, last report 3 s ago)`. It asks
 nothing and changes nothing. Compare two readings: the seq and N are the progress test.
 
@@ -66,7 +66,7 @@ so set the limit above the longest of them: 60 on a library index.
 
 The open transaction rolls back, as after a kill. **Re-run a library killed after its walk with `--resolve-only`:**
 a plain re-run re-parses every file, because the indexer fingerprint is stamped only at the end of a run.
-To stop a run from outside, use the existing `stop-now --force`; there is no separate nudge.
+To stop a run from outside, use the existing `stop-now --db <its database> --force` (without a scope every engine of this user is asked); there is no separate nudge.
 
 ## A second writer waits on it (1.41)
 
@@ -82,7 +82,7 @@ locked") once no holder's seq has moved for the writer timeout (120 s, or
 verb without a beat pipe, a non-drag-lint writer) therefore keeps the fixed
 120 s. After 5 s of a wait that saw progress, the waiter prints one NOTE to stderr.
 The waiter does not advance its own beat while it waits. Guard:
-`tests\autotest\run_busy_beat_guard.ps1`.
+DLTester area `ps2604b` (`DLT.Ps2604b.BusyBeat`).
 
 ## Verified by
 

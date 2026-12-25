@@ -1,0 +1,15 @@
+# tests\PS-KEEP.txt -- the .ps1 scripts under tests\ that stay (PLAN-260 PS26-12; owners and references checked by INTPS26, 2026-12-23).
+# Format: path<TAB>reason<TAB>owner<TAB>references (a bare number = line of C:\TEMP\claude\lanes\v171\LEDGER.md; the plans and PS-LANES-240.tsv are in the same folder).
+# Owner = the team that maintains the script under test, by the owner field of its feature entries (features\entries) or the folder it tests; no person is named in the ledger.
+tests\autotest\run_encoding_guard.ps1	encoding guard: owner ruling, stays PowerShell (PLAN-240 D5)	ENGINE	754, 825, 854; PLAN-240 DOCSYNCNAT24 row; PS-LANES-240.tsv KEEP row
+tests\autotest\run_pack_vcruntime_guard.ps1	tests PowerShell helper scripts (build\VcRuntime.ps1, PeImports.ps1, pack-lint-release.ps1); also the sample runner of DLT.T4fs13 W4	ENGINE	PLAN-240 O3; ledger 1201; PS-LANES-240.tsv KEEP row
+tests\autotest\run_publish_release_guard.ps1	tests a PowerShell helper script (tools\publish-release.ps1)	ENGINE	PLAN-240 O3; ledger 1201; PS-LANES-240.tsv KEEP row
+tests\autotest\run_reparse_libraries_guard.ps1	tests a PowerShell helper script (reparse-libraries.ps1)	ENGINE	PLAN-240 O3; ledger 1201; PS-LANES-240.tsv KEEP row
+tests\autotest\run_stage_engine_scope_guard.ps1	tests a PowerShell helper script (build\stage-engine.ps1)	ENGINE	PLAN-240 O3; ledger 1201; PS-LANES-240.tsv KEEP row
+tests\autotest\run_usage_log_contract_guard.ps1	kept by order beside its twin DLT.T4fs17.UsageLogContractGuard	ENGINE	PLAN-260 PS26-12 row; PS-LANES-240.tsv KEEP row (no ledger line of its own)
+tests\autotest\run_v154_DFM.ps1	kept by order (fpc_ownrunner) beside its twin DLT.T2i1.Dfm	ENGINE	752; PS-LANES-240.tsv KEEP row
+tests\autotest\run_v154_EXPR.ps1	kept by order (fpc_ownrunner) beside its twin DLT.T2i1.Expr	ENGINE	752; PS-LANES-240.tsv KEEP row
+tests\autotest\run_charts_cycles_fixit.ps1	tests the PowerShell chart emitter, no engine unit to twin	CHARTS	1300, 1301, 1376
+tests\autotest\run_charts_interface_loop.ps1	tests the PowerShell chart emitter (Emit-Common.ps1), no engine unit to twin	CHARTS	1300, 1301, 1376
+tests\autotest\run_v152_PS5STDERR.ps1	tests how the remaining .ps1 behave under PowerShell 5.1; goes with the last script outside this list	ENGINE	1584
+tests\pipemod\fixtures\paradox\run_pipemod_paradox.ps1	tests the Paradox data modules through the BDE; goes after its last runs, which wait until BDE tests are allowed again	CONVERTER	LEDGER "BDE HOLD"

@@ -1268,7 +1268,7 @@ begin
   Result:= IsDottedIdentChain(N.ChildByField('lhs'));
 end;
 
-function IsIndexedReceiver(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@0ebd -- shape-dispatch guard clauses mirroring the parser's IsIndexedMemberReceiver
+function IsIndexedReceiver(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@bfed -- REVIEWED 2026-12-23 SELFLZ25: shape-dispatch guard clauses mirroring the parser's IsIndexedMemberReceiver
 var
   Op, Operand, R: TTSNode;
 begin
@@ -1798,7 +1798,7 @@ begin
   if Result = 0 then Result:= CompareStr(A.ValClass, B.ValClass);
 end;
 
-procedure TCollector.AddRow(const AKind: string; ALine, ACol, AIndex: Integer; const AName, ARecv: string;  // dl:ok too-many-parameters@254c -- one argument per data_flows column; a record would only restate TDataFlowRow
+procedure TCollector.AddRow(const AKind: string; ALine, ACol, AIndex: Integer; const AName, ARecv: string;  // dl:ok too-many-parameters@4794 -- REVIEWED 2026-12-23 SELFLZ25: one argument per data_flows column; a record would only restate TDataFlowRow
                             ATok: Integer; AVia, ACond: Boolean);
 var
   Key  : string;

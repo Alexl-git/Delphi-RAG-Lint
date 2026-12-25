@@ -23,7 +23,7 @@
     6. rebuilds the engine, re-pins tests\extractor-version.baseline and tests\resolver-version.baseline from what the
        guards print (a bump 1.70.1-alpha -> 2.0.0, no re-parse beyond the one the bump already means);
     7. featuregen normalise, build --all, check --level full;
-    8. runs the docs-sync guard (DLTester t4gs3), run_extractor_version_guard, the t4cs5 ResolverVersionGuard twin (run_dltester.ps1), and the DLTester twin t5as4 (DocrulesCatalog).
+    8. runs the docs-sync guard (DLTester t4gs3), the t4fs1 ExtractorVersionGuard and t4cs5 ResolverVersionGuard tests (tests\battery.bat run), and the DLTester twin t5as4 (DocrulesCatalog).
 
   Exit 0 = every step passed and all four guards are green; 1 = something failed (named above the last line).
   Not automated: the commit (do it with a pathspec), and the owner steps of the release notes.
@@ -102,7 +102,7 @@ function Invoke-Build {
 function Invoke-Guard([string]$Name, [string[]]$GuardArgs) {
   $script = Join-Path $Wt $Name
   Push-Location 'C:\TEMP'
-  try { $out = (& pwsh -NoProfile -File $script @GuardArgs 2>&1 | Out-String) } finally { Pop-Location }
+  try { $out = (& $script run @GuardArgs 2>&1 | Out-String) } finally { Pop-Location }
   [pscustomobject]@{ Exit = $LASTEXITCODE; Out = $out }
 }
 
@@ -208,7 +208,7 @@ Say "engine says: $ver"
 if ($ver -notmatch [regex]::Escape($Version)) { Problem "engine reports '$ver', expected $Version" }
 
 function Update-Baseline([string]$GuardRel, [string]$BaselineRel, [string]$What, [string[]]$GuardExtra = @()) {
-  $r = Invoke-Guard $GuardRel (@('-Exe', $exe) + $GuardExtra)
+  $r = Invoke-Guard $GuardRel (@('--exe', $exe) + $GuardExtra)
   $m = [regex]::Match($r.Out, 'update the baseline to:?\s*(\S+\|[0-9a-f]{64})')
   if (-not $m.Success) {
     if ($r.Exit -eq 0) { Say "$What baseline: already pinned"; return }
@@ -229,8 +229,8 @@ function Update-Baseline([string]$GuardRel, [string]$BaselineRel, [string]$What,
   $script:Dirty.Add($BaselineRel)
   Say "$What baseline: re-pinned -> $newLine"
 }
-Update-Baseline 'tests\autotest\run_extractor_version_guard.ps1' 'tests\extractor-version.baseline' 'extractor'
-Update-Baseline 'tests\dltester\run_dltester.ps1' 'tests\resolver-version.baseline' 'resolver' @('-Include','t4cs5','-Run','DLT.T4cs5.ResolverVersionGuard')
+Update-Baseline 'tests\battery.bat' 'tests\extractor-version.baseline' 'extractor' @('--include','t4fs1','--run','DLT.T4fs1.ExtractorVersionGuard')
+Update-Baseline 'tests\battery.bat' 'tests\resolver-version.baseline' 'resolver' @('--include','t4cs5','--run','DLT.T4cs5.ResolverVersionGuard')
 
 # ---- 7. featuregen ----------------------------------------------------------------------------------------------
 . (Join-Path $Wt 'tools\featuregen-ensure.ps1')
@@ -249,10 +249,10 @@ foreach ($a in @(@('normalise', '--repo', $Wt), @('build', '--all', '--repo', $W
 
 # ---- 8. the guards ----------------------------------------------------------------------------------------------
 $guards = @(
-  @{ n = 'docs-sync';          s = 'tests\dltester\run_dltester.ps1';                 a = @('-Exe', $exe, '-Include', 't4gs3') },  # DOCSYNCNAT24: the PS runner is retired; t4gs3 is the docs-sync twin
-  @{ n = 'extractor-version';  s = 'tests\autotest\run_extractor_version_guard.ps1'; a = @('-Exe', $exe) },
-  @{ n = 'resolver-version';   s = 'tests\dltester\run_dltester.ps1';  a = @('-Exe', $exe, '-Include', 't4cs5', '-Run', 'DLT.T4cs5.ResolverVersionGuard') },
-  @{ n = 'docrules-catalog';   s = 'tests\dltester\run_dltester.ps1';                 a = @('-Include', 't5as4', '-Exe', $exe) })
+  @{ n = 'docs-sync';          s = 'tests\battery.bat';                 a = @('--exe', $exe, '--include', 't4gs3') },  # DOCSYNCNAT24: the PS runner is retired; t4gs3 is the docs-sync twin
+  @{ n = 'extractor-version';  s = 'tests\battery.bat';  a = @('--exe', $exe, '--include', 't4fs1', '--run', 'DLT.T4fs1.ExtractorVersionGuard') },
+  @{ n = 'resolver-version';   s = 'tests\battery.bat';  a = @('--exe', $exe, '--include', 't4cs5', '--run', 'DLT.T4cs5.ResolverVersionGuard') },
+  @{ n = 'docrules-catalog';   s = 'tests\battery.bat';                 a = @('--include', 't5as4', '--exe', $exe) })
 foreach ($g in $guards) {
   $r = Invoke-Guard $g.s $g.a
   $stillPrints = $r.Out -match 'update the baseline to'

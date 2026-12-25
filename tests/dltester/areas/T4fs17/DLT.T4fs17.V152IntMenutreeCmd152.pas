@@ -39,7 +39,8 @@ uses
   System.RegularExpressions,
   DLT.Paths,
   DLT.Process,
-  DLT.T3s1.Common;
+  DLT.T3s1.Common,
+  DLT.T4e.FeatureGen;
 
 type
   /// <summary>One expected table row: its path and the handler name its location must end in ('' = not checked).</summary>
@@ -128,43 +129,6 @@ begin
   for var K: string in pRows.Keys do
     if K.EndsWith(' > ' + pCaption, False) then
       Result:= Result + [K];
-end;
-
-/// <summary>The runner's Get-FeatureGenExe: FEATUREGEN_EXE, else the checkout's featuregen.exe when it is not older than its newest .pas / .dpr, else a rebuild with build\_build_featuregen_local.bat.</summary>
-/// <exception cref="EFileNotFoundException">No exe and the rebuild failed (the runner throws).</exception>
-function FeatureGenExe: string;
-begin
-  var Env: string:= GetEnvironmentVariable('FEATUREGEN_EXE');
-  if Env <> '' then
-  begin
-    if not TFile.Exists(Env) then
-      raise EFileNotFoundException.Create('featuregen.exe not found: ' + Env);
-    Exit(Env);
-  end;
-  var Dir: string:= TDLPaths.Repo('src\tools\featuregen');
-  var Exe: string:= TPath.Combine(Dir, 'featuregen.exe');
-  var Reason: string:= '';
-  var Newest: TDateTime:= 0;
-  if TDirectory.Exists(Dir) then
-    for var F: string in TDirectory.GetFiles(Dir) do
-      if SameText(ExtractFileExt(F), '.pas') or SameText(ExtractFileExt(F), '.dpr') then
-        Newest:= Max(Newest, TFile.GetLastWriteTimeUtc(F));
-  if not TFile.Exists(Exe) then
-    Reason:= 'featuregen.exe is missing: ' + Exe
-  else if TFile.GetLastWriteTimeUtc(Exe) < Newest then
-    Reason:= 'featuregen.exe is older than its sources: ' + Exe;
-  if Reason = '' then
-    Exit(Exe);
-  var Bat: string:= TDLPaths.Repo('build\_build_featuregen_local.bat');
-  if not TFile.Exists(Bat) then
-    raise EFileNotFoundException.Create(Reason + '; build script missing: ' + Bat);
-  var B: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], TDLPaths.RepoRoot, 600000);  // dl:ok large-magic-number@ff65 -- REVIEWED 2026-12-09 DTEST4F: twin of a PowerShell runner kept 1:1 with it (test scaffolding, not product code; shape mirrors the runner arms)
-  var BL: string:= B.Both;
-  if (not BL.Contains('BUILD_EXITCODE=0')) or TRegEx.IsMatch(BL, '\[dcc\w*\] Error|: error ') then
-    raise EFileNotFoundException.Create(Reason + '; the rebuild FAILED');
-  if not TFile.Exists(Exe) then
-    raise EFileNotFoundException.Create(Reason + '; the rebuild produced no exe');
-  Result:= Exe;
 end;
 
 procedure TDLT4fs17V152IntMenutreeCmd152Test.SetupFixture;

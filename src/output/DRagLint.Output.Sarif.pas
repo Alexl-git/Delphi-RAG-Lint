@@ -182,6 +182,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.Math, System.Generics.Collections;
 
 const
@@ -428,7 +429,7 @@ begin
       SeenRules.Free;
     end;
 
-    Result:= Root.Format(2);
+    Result:= JsonDocText(Root);
   finally
     Root.Free;
   end;

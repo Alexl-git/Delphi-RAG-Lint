@@ -151,9 +151,29 @@ begin
   Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStamp));
 end;
 
+{ the same moment, whatever the offsets; the minutes of an offset carry the sign of its hours }
 function SameStampOffset(const pA, pB: TSQLTimeStampOffset): Boolean;
+
+  function UtcMSecs(const pValue: TSQLTimeStampOffset): Int64;
+  begin
+    if pValue.Year = 0 then
+      Exit(Low(Int64));
+    var Zone: Integer:= Abs(pValue.TimeZoneHour) * MinsPerHour + pValue.TimeZoneMinute;
+    if pValue.TimeZoneHour < 0 then
+      Zone:= -Zone;
+    Result:= Int64(Trunc(EncodeDate(pValue.Year, pValue.Month, pValue.Day))) * MinsPerDay +
+      pValue.Hour * MinsPerHour + pValue.Minute - Zone;
+    Result:= (Result * SecsPerMin + pValue.Second) * MSecsPerSec + pValue.Fractions;
+  end;
+
 begin
-  Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStampOffset));
+  Result:= UtcMSecs(pA) = UtcMSecs(pB);
+end;
+
+{ the same offset: a round trip keeps it, and the comparison of moments does not see it }
+function SameZone(const pA, pB: TSQLTimeStampOffset): Boolean;
+begin
+  Result:= (pA.TimeZoneHour = pB.TimeZoneHour) and (pA.TimeZoneMinute = pB.TimeZoneMinute);
 end;
 
 const
@@ -289,6 +309,7 @@ begin
     Diff:= TOrmFixtureBINALL.FirstDiff(A, B);
     Assert.AreEqual('', Diff, 'first column that differs: ' + Diff);
     Assert.AreEqual(S.Size, S.Position, 'BinRead leaves bytes of the stream unread');
+    Assert.IsTrue(SameZone(A.STAMPZ, B.STAMPZ), 'the offset of STAMPZ differs');
   finally
     S.Free;
     B.Free;
@@ -313,6 +334,7 @@ begin
     Diff:= TOrmFixtureBINALL.FirstDiff(A, B);
     Assert.AreEqual('', Diff, 'first column that differs: ' + Diff);
     Assert.AreEqual(S.Size, S.Position, 'BinRead leaves bytes of the stream unread');
+    Assert.IsTrue(SameZone(A.STAMPZ, B.STAMPZ), 'the offset of STAMPZ differs');
   finally
     S.Free;
     B.Free;
@@ -419,6 +441,7 @@ begin
     Diff:= TOrmFixtureBINALL.FirstDiff(A, B);
     Assert.AreEqual('', Diff, 'first column that differs: ' + Diff);
     Assert.AreEqual(S.Size, S.Position, 'Reader leaves bytes of the stream unread');
+    Assert.IsTrue(SameZone(A.STAMPZ, B.STAMPZ), 'the offset of STAMPZ differs');
   finally
     S.Free;
     B.Free;
@@ -442,6 +465,7 @@ begin
     S.ReadComponent(B);
     Diff:= TOrmFixtureBINALL.FirstDiff(A, B);
     Assert.AreEqual('', Diff, 'first column that differs: ' + Diff);
+    Assert.IsTrue(SameZone(A.STAMPZ, B.STAMPZ), 'the offset of STAMPZ differs');
   finally
     S.Free;
     B.Free;
@@ -461,6 +485,7 @@ begin
     B.Assign(TPersistent(A));
     Diff:= TOrmFixtureBINALL.FirstDiff(A, B);
     Assert.AreEqual('', Diff, 'first column Assign did not copy: ' + Diff);
+    Assert.IsTrue(SameZone(A.STAMPZ, B.STAMPZ), 'the offset of STAMPZ differs');
   finally
     B.Free;
     A.Free;

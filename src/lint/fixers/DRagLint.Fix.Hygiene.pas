@@ -576,7 +576,7 @@ end;
 { review-marker-unused: deletes the dead marker -- the whole line when the `// dl:ok ...` comment stands alone,
   else just the trailing comment. Declines unless the comment starts with dl:ok and names exactly the one rule the
   message reports (a list `dl:ok a, b` would lose a live review with it). }
-function FixUnusedMarker(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@2ddc -- REVIEWED 2026-10-27: a fixer declines (Exit) on every source shape it was not written for; guard clauses by design
+function FixUnusedMarker(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@755a -- REVIEWED 2026-12-23 SELFLZ25: a fixer declines (Exit) on every source shape it was not written for; guard clauses by design
 var
   Match: TMatch;
   Line : string;

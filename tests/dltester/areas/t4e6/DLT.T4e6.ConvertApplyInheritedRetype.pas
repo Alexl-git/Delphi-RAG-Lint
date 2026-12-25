@@ -1070,7 +1070,7 @@ procedure PartLoad(pRec: TC4Rec; pFx: TT4e6Fx);  // dl:ok parameter-type-too-wid
 begin
   var Dir: string:= pFx.P('dfmloadcheck');
   TDirectory.CreateDirectory(Dir);
-  TFile.Copy(TDLPaths.Repo('tests\autotest\lib\DfmLoadCheck.dpr'), TPath.Combine(Dir, 'DfmLoadCheck.dpr'), True);
+  TFile.Copy(TDLPaths.Repo('tests\tools\checkers\DfmLoadCheck.dpr'), TPath.Combine(Dir, 'DfmLoadCheck.dpr'), True);
   var Exe: string:= '';
   if TT4eDcc.Available then
   begin

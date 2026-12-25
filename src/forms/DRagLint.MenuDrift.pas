@@ -336,6 +336,7 @@ function ComputeMenuDrift(pTree: TMenuTree; pRegistry: TMenuRegistry): TMenuDrif
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   System.IOUtils
   , System.JSON
   ;
@@ -591,7 +592,7 @@ begin
     Sum.AddPair('moved', TJSONNumber.Create(FMoved.Count));
     Sum.AddPair('notes', TJSONNumber.Create(FNotes.Count));
     O.AddPair('summary', Sum);
-    Result:= O.Format(2);
+    Result:= JsonDocText(O);
   finally
     O.Free;
   end;

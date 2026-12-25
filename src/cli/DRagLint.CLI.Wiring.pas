@@ -144,6 +144,7 @@ function DoSurface(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Query.Implementors, DRagLint.CLI.GraphRender,
   DRagLint.Query.CrossImpact, DRagLint.Core.OutputEncoding, System.SysUtils, System.IOUtils,
   System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
@@ -210,7 +211,7 @@ begin
           JO.AddPair('file', Store      .GetFilePath(R.FileId   ));
           JO.AddPair('line', TJSONNumber.Create     (R.StartLine));
         end;
-        Writeln(JRoot.Format(2));
+        Writeln(JsonDocText(JRoot));
       finally
         JRoot.Free;
       end; // try
@@ -236,7 +237,7 @@ begin
     // Shared builder so CLI json and MCP get_wiring return identical data.
     JRoot:= BuildWiringJson(AArgs.QName, Store);
     try
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     finally
       JRoot.Free;
     end;
@@ -398,7 +399,7 @@ begin
   begin
     var J:= CrossImpactToJson(Report);
     try
-      Writeln(J.Format(2));
+      Writeln(JsonDocText(J));
     finally
       J.Free;
     end; // try
@@ -520,7 +521,7 @@ begin
         JRoot.AddPair('dfm_bindings', JDfm);
         JRoot.AddPair('dfm_files', TJSONNumber.Create(Length(DfmBindingFiles(DfmRows))));
       end;
-      Writeln(JRoot.Format(2));
+      Writeln(JsonDocText(JRoot));
     finally
       JRoot.Free;
     end;
@@ -639,7 +640,7 @@ begin
           JMembers.AddElement(JM);
         end;
         JEnum.AddPair('members', JMembers);
-        Writeln(JEnum.Format(2));
+        Writeln(JsonDocText(JEnum));
       finally
         JEnum.Free;
       end;
@@ -678,7 +679,7 @@ begin
         JObj.AddPair('line', TJSONNumber.Create(L.StartLine));
         JArr.AddElement(JObj);
       end;
-      Writeln(JArr.Format(2));
+      Writeln(JsonDocText(JArr));
     finally
       JArr.Free;
     end;

@@ -1007,6 +1007,7 @@ end;
 //     up to 8 hops and stops dead at the first exprDot, while this one admits
 //     exactly one leading exprDot over an exprSubscript and at most two
 //     subscript hops. Same claim, two shapes; see the D4 helper's comment.
+//     `@F := X` (a store into a procedural field) is the bare `F := X`.
 //   - 'exprCall' whose entity is 'Inc'/'Dec': the first argument, if a bare
 //     identifier, is a WRITE (the mutating-intrinsic rule); any further
 //     argument (Inc/Dec's optional step N) and the callee identifier itself
@@ -1154,6 +1155,9 @@ begin
   begin
     Lhs:= N.ChildByField('lhs');
     Rhs:= N.ChildByField('rhs');
+    { 2.6 ATASSIGN26: `@FMethod := @X` stores into FMethod, as `FMethod := X` does }
+    if (not Lhs.IsNull) and (Lhs.NodeType = 'exprUnary') and (Lhs.ChildByField('operator').NodeType = 'kAt')
+       and (Lhs.ChildByField('operand').NodeType = 'identifier') then Lhs:= Lhs.ChildByField('operand');
     if (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') then
       MarkWrite(Lhs)
     else
@@ -2159,6 +2163,12 @@ const
   // opened through a helper this list does not name is invisible.
   TOUCH_TYPE_FILE    : array[0..3] of string = ('TFile', 'TDirectory', 'TPath', 'TStreamWriter');
   TOUCH_BARE_FILE    : array[0..3] of string = ('AssignFile', 'Rewrite', 'Reset', 'CloseFile');
+  // 2.6 KNOWN26: the SysUtils / Windows routines that change the file system. Matched like the intrinsics (a call
+  // WITH arguments), bare or qualified by the unit that declares them; Obj.DeleteFile(..) is the object's own business.
+  TOUCH_FILE_WRITER  : array[0..23] of string = ('DeleteFile', 'DeleteFileA', 'DeleteFileW', 'RenameFile', 'CreateDir', 'ForceDirectories',
+    'RemoveDir', 'MkDir', 'RmDir', 'FileCreate', 'FileSetDate', 'FileSetAttr', 'FileSetReadOnly', 'CopyFile', 'CopyFileEx', 'CopyFileW', 'MoveFile',
+    'MoveFileEx', 'MoveFileW', 'CreateDirectory', 'CreateDirectoryW', 'RemoveDirectory', 'RemoveDirectoryW', 'CreateDirectoryEx');
+  TOUCH_WRITER_UNIT  : array[0..5] of string = ('SysUtils', 'System.SysUtils', 'Windows', 'Winapi.Windows', 'FileCtrl', 'Vcl.FileCtrl');
   // 2.5 FPFIX25-6: TPath members that only work on path TEXT (no file, no directory, no environment read): a
   // routine that merely joins or splits a path does not touch the file system. GetTempPath, GetTempFileName,
   // GetHomePath and the like are NOT here -- they read the environment or create a file.
@@ -2206,6 +2216,14 @@ procedure WalkTouches(const N: TTSNode; const ASrc: TBytes; var AFlags: TTouchFl
     if MatchText(AName, TOUCH_TYPE_NETWORK ) then AFlags.Network := True;
   end;
 
+  // DeleteFile / SysUtils.DeleteFile, not SomeObject.DeleteFile.
+  function IsFileWriter(const AEntity: TTSNode): Boolean;
+  begin
+    if AEntity.IsNull or (AEntity.NodeType <> 'exprDot') then Exit(MatchText(IdentText(AEntity), TOUCH_FILE_WRITER));
+    Result:= MatchText(IdentText(AEntity.ChildByField('rhs')), TOUCH_FILE_WRITER) and
+      MatchText(Trim(FieldNodeStr(AEntity.ChildByField('lhs'), ASrc)), TOUCH_WRITER_UNIT);
+  end;
+
   // A dot MEMBER name -- the only shape a transaction verb is accepted in.
   procedure MarkMember(const AName: string);
   begin
@@ -2242,7 +2260,7 @@ begin
     Args:= N.ChildByField('args');
     // The bare intrinsics, and ONLY with an argument list -- see the const
     // block for why the argument requirement is what keeps `Reset;` out.
-    if ((not Args.IsNull) and (Args.NamedChildCount > 0)) and (MatchText(IdentText(Ent), TOUCH_BARE_FILE)) then AFlags.FileSys:= True;
+    if ((not Args.IsNull) and (Args.NamedChildCount > 0)) and (MatchText(IdentText(Ent), TOUCH_BARE_FILE) or IsFileWriter(Ent)) then AFlags.FileSys:= True;
     WalkTouches(Ent, ASrc, AFlags);
     if not Args.IsNull then
       for I:= 0 to Args.NamedChildCount - 1 do
@@ -4808,7 +4826,7 @@ end;
   a method. Profiled on the microniteTests copy (100 hovers): 7.4 ms per hover in
   ComputeCoveredBy, all of it in those store calls (~1 ms each). The memo holds
   exactly what the store returned, so a hit returns the identical answer (identity:
-  hover-cost.ps1 -RequireIdentical).
+  the retired hover-cost.ps1 -RequireIdentical).
   KEYED BY THE STORE POINTER, like Doc.Facts' run-level memos and for the same
   reason (ids are per-DB); cleared by ClearCoveredByMemos, which
   Doc.Facts.ClearDocFactsMemos calls wherever a store is reopened. }

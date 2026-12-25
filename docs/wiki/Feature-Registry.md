@@ -34,7 +34,7 @@ scripts `feature-registry.ps1` and `build-feature-pages.ps1`). It is not on PATH
 3. `featuregen normalise`, then `featuregen build --all`, and commit the regenerated pages,
    blocks, manifest, `cli-reference.md` and website set WITH the feature.
 4. `featuregen verify --id <id> --by <TEAM>` once the entry matches what you shipped -- your own entries only.
-5. `pwsh -File tests\autotest\run_feature_registry_guard.ps1` -- it names exactly
+5. `tests\battery.bat run --run DLT.Ps2606a.FeatureRegistryGuard` -- it names exactly
    what is missing and prints a JSON skeleton for it.
 6. Moving or renaming a menu item? `featuregen blast-radius --menu-path "drag-lint > Uses & Dependencies"`
    first, then `featuregen move-menu --from "<old prefix>" --to "<new prefix>"`, in the same commit
@@ -75,7 +75,7 @@ Surface specs: `cli:<verb>[/<sub>][|<example>]`,
 1. build the engine (`build\build_draglint_win64.bat`)
 2. `tools\featuregen-gate.ps1` (`featuregen build --all --check`) -- the generated pages are committed
 3. `tools\build-manual.ps1` -- exactly once, after the last doc change
-4. `tests\run_battery.ps1`
+4. `tests\battery.bat`
 5. `tools\publish-wiki.ps1` (re-runs the featuregen gate itself)
 6. `installer\Build-Installer.ps1` -- the Inno Setup installer is the release package;
    no zip archives are built (the deployed engine is not touched)

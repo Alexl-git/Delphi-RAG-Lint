@@ -6,7 +6,7 @@ unit DRagLint.Lint.IfdefUndefined;
 // every build -- usually a typo such as EUREKALGO for EUREKALOG.
 //
 // WHY THIS UNIT IS NOT UNDER src\preprocess. The extractor-version guard
-// (tests\autotest\run_extractor_version_guard.ps1) hashes every unit under
+// (DLT.T4fs1.ExtractorVersionGuard) hashes every unit under
 // src\preprocess, and a hash change forces an extractor bump -- a full re-parse
 // of every index. This rule changes no extraction, so it lives in the lint
 // layer and only CALLS the preprocess lexer and PlatformBuiltins, read-only.

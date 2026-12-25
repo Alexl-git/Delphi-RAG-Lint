@@ -21,7 +21,7 @@ type
     Name: string;
     /// <summary>Env var the twin reads ('' = none); input rows only.</summary>
     Env: string;
-    /// <summary>prereq: relative to the repo. input: absolute, %INPUTS% = the battery-inputs root.</summary>
+    /// <summary>prereq: relative to the repo. input: the same, or absolute; %INPUTS% = the battery-inputs root.</summary>
     Path: string;
     /// <summary>How it comes to exist (shown in the missing list).</summary>
     Provider: string;
@@ -44,7 +44,7 @@ type
     /// <summary>Where the row's artifact is looked for.</summary>
     /// <param name="pRow">The row.</param>
     /// <param name="pRepo">Repo root.</param>
-    /// <returns>An input whose env var is set resolves to that value; else its path (%INPUTS% expanded); a prereq to repo\path.</returns>
+    /// <returns>An input whose env var is set resolves to that value; else its path (%INPUTS% expanded). A path that is not absolute is below the repo.</returns>
     class function Resolve(const pRow: TDLBInputRow; const pRepo: string): string; static;
     /// <summary>True when a selected runner matches a scope pattern of the row.</summary>
     /// <param name="pRow">The row.</param>
@@ -133,7 +133,7 @@ begin
     Result:= GetEnvironmentVariable(pRow.Env);
     if Result <> '' then Exit;
   end;
-  Result:= pRow.Path.Replace(INPUTS_TOKEN, InputsRoot, [rfIgnoreCase]);
+  Result:= TPath.Combine(pRepo, pRow.Path.Replace(INPUTS_TOKEN, InputsRoot, [rfIgnoreCase])); { an absolute path stays what it is }
 end;
 
 class function TDLBInputs.Applies(const pRow: TDLBInputRow; const pRunners: array of string): Boolean;

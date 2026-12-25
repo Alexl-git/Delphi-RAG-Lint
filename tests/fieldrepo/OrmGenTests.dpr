@@ -55,6 +55,7 @@ uses
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.FbImport in '..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
   DRagLint.FieldRepo.FbTypes in '..\\..\\src\\sql\\DRagLint.FieldRepo.FbTypes.pas',
+  DRagLint.FieldRepo.DomainBind in '..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.FieldRepo.OrmGen in '..\..\src\sql\DRagLint.FieldRepo.OrmGen.pas',
   DRagLint.Lint.GeneratedCode in '..\..\src\lint\DRagLint.Lint.GeneratedCode.pas',
   DRagLint.Lint.ReviewMarker in '..\..\src\lint\DRagLint.Lint.ReviewMarker.pas',
@@ -2045,9 +2046,10 @@ begin
   for vFile in TDirectory.GetFiles(vNew, '*.pas') do
   begin
     { named = the unit with the pre-v2 parameter names: what upgrade-orm-headers must give back. An existing unit gets
-      no Assign summaries (1.71), so named has none }
+      no Assign summaries (1.71), so named has none; the converted i unit reads 'const pValue' (2.3) }
     vText := WithLegacyNames(TFile.ReadAllText(vFile));
-    TFile.WriteAllText(TPath.Combine(pDir, 'named\' + ExtractFileName(vFile)), WithoutAssignDocs(vText), TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(pDir, 'named\' + ExtractFileName(vFile)),
+      WithoutAssignDocs(vText).Replace('procedure Assign(const IValue: Imc', 'procedure Assign(const pValue: Imc'), TEncoding.ASCII);
     vText := WithOldHeaders(vText, TPath.GetFileNameWithoutExtension(vFile).Substring(1));
     TFile.WriteAllText(TPath.Combine(vOld, ExtractFileName(vFile)), vText, TEncoding.ASCII);
     { legacy = old headers + AssignI, then update-orm over it: regions regenerate under the old headers }
@@ -2410,11 +2412,12 @@ begin
     Check('X2b LegacyForm 8: no try, the read dedented', LegacyForm('8', Body).Contains('      QRYLoad.Open;'#13#10'      result:= qryLoad.RecordCount > 0;') and
       not LegacyForm('8', Body).Contains('finally'), LegacyForm('8', Body));
     AddRow(pRepo, 'DTDEF', 'ID', 'Int64', 'AsLargeInt', True, '');
-    AddRow(pRepo, 'DTDEF', 'WHENAT', 'TDateTime', 'AsDateTime', False, '', False, '', False, 1, '', '''01/01/2020''');
+    { a two-digit year: every other numeric date is an EncodeDate constant since 2.6 }
+    AddRow(pRepo, 'DTDEF', 'WHENAT', 'TDateTime', 'AsDateTime', False, '', False, '', False, 1, '', '''01/01/20''');
     try
       Body := RegionOf('3', 'DTDEF');
-      Check('X3 region 3: StrToDateTime with FormatSettings', Body.Contains('StrToDateTime(''01/01/2020'', FormatSettings);'), Body);
-      Check('X3b LegacyForm 3 drops it', LegacyForm('3', Body).Contains('StrToDateTime(''01/01/2020'');'), LegacyForm('3', Body));
+      Check('X3 region 3: StrToDateTime with FormatSettings', Body.Contains('StrToDateTime(''01/01/20'', FormatSettings);'), Body);
+      Check('X3b LegacyForm 3 drops it', LegacyForm('3', Body).Contains('StrToDateTime(''01/01/20'');'), LegacyForm('3', Body));
     finally
       pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''DTDEF''');
     end;

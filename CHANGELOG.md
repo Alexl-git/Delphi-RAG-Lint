@@ -3,9 +3,27 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.6.0 -- unreleased
+## v2.6.0 -- 2026-12-24
+
+Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
+
+### Index and call resolution
+- `@G:= @X` on a unit-level variable is stored as a write of `G`; the routine is no longer recorded as free of side effects.
+- A function passed without parentheses to an overloaded routine follows the compiler: result types are compared as types, also when they are nested in a class. `find-callers` marks the places that only take an address.
+- A field or property with an attribute starts at its name (or the `property` keyword), not at the bracket.
+- Effect facts: `FileAge` no longer counts as a global write, and three more shapes of a cache fill are recognised. The file writers of `System.SysUtils` and `Winapi.Windows` (`DeleteFile`, `RenameFile`, `ForceDirectories`, ..) count as a file system touch.
+- Effect facts: a write through a pointer, an array element or a cast, and an `asm` block, count as effects. A routine that writes this way was recorded as free of side effects.
+- Line numbers after a conditional directive that is written over several lines were too low by the number of its extra lines. They are right now.
+- The index keeps bounds facts per routine, so `index-possibly-out-of-range` can use what a routine in another unit guarantees.
+- A project index answers `{$IF Declared(X)}` with False only when the library index holds the unit that could declare `X`. Names the compiler declares itself and enum values are recognised too, so the branch the compiler takes is the one that is parsed.
+- `parse-errors=` counts a file with a syntax error at any depth; errors nested deeper than 30 nodes were missed.
+- `index --all` with several sections that share one database: `--rebuild` clears it once and indexes those sections one after another, sections no longer evict each other's files, and `--only <Section> --rebuild` is refused there. `index --project` keeps the other sections too.
 
 ### Lint
+- With all rules on, ten sample projects went from 178,420 to 169,200 findings. Some `dl:ok` markers are now reported as unused because their finding is gone.
+- `lint` and `lint-all` skip a source file that another program holds locked and name it, instead of ending with `FATAL`. Such a run never exits 0 (1 with findings, 2 without).
+- `doc-drift` asks for missing param / returns tags only on a comment that documents parameters, and `doc-engine-refresh` accepts a block that states the same facts in an older spelling. A stale `<returns>` or `<exception>` the engine wrote is still reported.
+- `empty-db-password`: `OSAuthent` excuses only the connection it is set on.
 - **Four new rules, all OFF by default** (745 rules, 544 on by default): `bare-reraise-outside-handler` (a `raise;` outside every `except` handler), `equals-overload-not-override` (a typed `Equals(T)` that the RTL never calls), `lock-on-shared-object` (`TMonitor.Enter(Self)` in a class other units can see) and `createprocess-unquoted-path` (a `CreateProcess` / `WinExec` command line whose program path is not in double quotes, CWE-428). Enable one with `--rule <id>` or `--enable <id>`.
 - `unit-missing-from-uses` looks a name up in every letter case: a unit that spells a type `DWord` no longer hides `Winapi.Windows.DWORD`, so files that already use the right unit are not reported (160 -> 24 findings on the sample projects, none added).
 - `side-effect-in-short-circuit` skips a callee whose only write is the match state `TRegEx.IsMatch` keeps, and more cache-fill shapes (inline variables, an exit guard with a statement before `Exit`, a batch fill, a recursive pair). It now reports a Boolean callee that stores something in an object it was given (`if Ok and FirstTime(Seen, Key)`); up to 2.5 such a write counted as a fetched value and was silent.
@@ -16,14 +34,69 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `unused-enum-value`: a `set of TEnum` alone no longer silences the rule; ranges and a `for .. in` over several lines count as uses.
 - `index-possibly-out-of-range` (OFF by default) reports an upper bound copied before the array was shortened, and takes a length proven by an enclosing condition or an array literal into account.
 - The per-rule limit of 200 findings in a unit counts each type-aware rule by itself, so a frequent rule no longer cuts off a rare one.
-## v2.5.0 -- unreleased
+- Fewer false findings in flow and expression rules. `global-formatsettings-modified` reports an argument only when the parameter is `var` or `out`; `ignored-must-use-result` skips a `Locate` / `FindKey` that only puts the cursor back; `empty-procedure-body` skips interface and virtual methods of test code and bodies with a conditional directive; `case-magic-numbers` skips month and weekday cases and tables from a number to a project constant; `float-equality-comparison` skips equality helpers written as `C_Equal:= (A.X = B.X) and (A.Y = B.Y)`; `writeln-in-source` skips a write to a text file; `inherited-bare` skips message methods, form event handlers and parameterless constructors; `sleep-in-vcl` skips `Sleep(0)`; `double-free` treats an object passed to a routine no index declares as re-created; `pchar-arithmetic` skips pointer minus pointer.
+- Four defects: `contradictory-condition` read a bound like `1E-300` as 0; `managed-type-raw-memory` took an own routine named `Move` for the RTL one; `network-client-without-timeout` did not see the timeout set on an inline variable; `container-items-leak` did not see items freed in `for L in D.Values do`.
+- `lint-all` on a large project is faster (20 % less processor time on a 4,704-unit test program, same findings): the class-helper test of the flow rules and the unique-name test of doc-drift read the index once per name, not once per routine of that name.
+
+### Other
+- **Upgrade from a zip:** delete `rules\type-alias-not-distinct.json` and `rules\type-alias-not-distinct.scm` when you unpack 2.6 over an older folder. The rule is built into the engine now, and the engine still loads old copies of the two files. The installer removes them.
+- VS Code extension 1.6.19: comments only, no change in behaviour.
+- DL Console shows the right help for `index`, `lint`, `lint-all`, `document` and `query`.
+- An index run that was stopped, crashed or was killed marks its database: `info`, `query`, `lint`, `lint-all`, the MCP server and the language server say that the index is incomplete, and `info` names the command that finishes it.
+- `stop-now --exe-dir <folder>` stands down only the engines that run from that folder. The installer uses it, so an update no longer stops engines of another installation.
+- `document --apply` run twice changes nothing the second time, also when a comment holds an empty `<returns>` tag.
+- Every `--json` answer escapes control characters; `sql --json` could print a document that does not parse.
+- `query find-callers --calls-only` works: it lists calls only, without address sites, .dfm bindings and callback rows. The flag was accepted and ignored.
+- `--save` on a verb that does not take it is refused (exit 3), and the message names the verbs that do.
+- `ghost-recover` ends with exit 1 when a file was not restored.
+- `lint --disable <rule>` skips the work of the built-in checkers, as `lint-all` does.
+- **ORM bindings per domain (2.6)**: `--domain-bind "<DOMAIN>:type=..;read=..;write=..;same=..;reset=..;save=.."` (kept with `--save`) gives every column of a Firebird domain your own Delphi type, for example days in a `DOUBLE PRECISION` domain as `TTimeSpan`. Without a binding the output is unchanged.
+- **None records in `repo ddl` (2.6)**: `--none-record "COUNTRY:ID=0;NAME='N/A'"` (kept in the repository with `--save`) writes the row that child rows without a parent point to as an INSERT before the foreign keys; a NOT NULL column without value and default is refused by name. `seed-fb --ddl` reads such an INSERT back.
+- **`TIMESTAMP WITH TIME ZONE` (2.6)**: read from a DDL script and written by `repo ddl` with its zone; the generated units load and save it as `TSQLTimeStampOffset`, and `Save` leaves a stored value alone that differs only in what FireDAC cannot carry.
+- **`repo update-orm` writes a table's units together (2.6)**: when hand code is kept in a region that needs the same column change as the other regions, none of the table's units is written and the report names the region, the reason and the way out; before, the rest was written and the unit did not compile. Hand code that uses a member no longer generated (`AssignI`) is listed with file and line. **Exit codes changed:** 4 = done, regions of hand code kept; 5 = a unit or a table's units not written; both were 1, which `--legacy-exit-codes` keeps.
+- **ORM NUMERIC / DECIMAL up to 9 digits (2.6)**: the generated `Save` failed with FireDAC `-338`; key columns of type `NUMERIC`, `DECIMAL`, `DECFLOAT`, `INT128`, `BINARY(n)` and `VARBINARY(n)` gave a unit that did not compile.
+- **ORM text in `CHARACTER SET OCTETS` and `VARBINARY(n)` (2.6)**: the generated units save, load and load by key such columns. Before, `Save` failed with FireDAC `-338`, or the text read back was wrong. A character the ANSI code page does not have raises `ERangeError` instead of being stored as `?`. Run `repo update-orm` over existing units.
+- **`repo import-fields` (2.6)**: `--text-size <TABLE.FIELD|DOMAIN>=<n|text|none>` sets text sizes; a column keeps its domain when the type still fits, and `W_DOMAIN_CHANGED` names each column that loses one.
+- **ORM date defaults (2.6)**: a default in one of Firebird's other numeric notations (`'01/02/2026'`, `'01.02.2026'`, `'2026/01/02'`) is an `EncodeDate` constant (`const <column>_DEFAULT`) with the meaning the server gives it; the generated `StrToDateTime` raised or swapped day and month depending on the Windows date format.
+- **ORM Save, `--save-form current` (2.6)**: a `TIMESTAMP WITH TIME ZONE` column is set with `.AsSQLTimeStampOffset`; the generated `.Value:=` did not compile (E2010).
+- **`update-orm` uses clauses (2.6)**: unused units are also removed when the unit declares local array, pointer, set, procedural or alias types or uses `Slice`, a class helper or a name several units declare. A program is no longer listed as a unit, and a name a listed unit declares no longer adds a second unit that declares it (both broke the compile). Each name is looked up in the index once per run, so a run with `--db` is much faster.
+- **`update-orm`, region 3 without a hash (2.6)**: the date default line as written up to 2.5 is regenerated instead of refused as hand code.
+- **Generated `Load` of a one-column table (2.6)**: no `begin..end` around the single statement.
+
+## v2.5.0 -- 2026-12-24
+
+Extraction (extractor 2.5.0) and resolution (resolver 2.5.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
+
+### Index and call resolution
+- A routine named as a value (`OnClick:= Obj.Handler`, `Take(Obj.Method)`) is stored as an `address` edge, no longer as a call.
+- Nested types resolve through the enclosing classes and their ancestors, and an attribute binds through type aliases to its real class (`[TestFixture]` with `DUnitX.TestFramework`).
+- A read of an overloaded function without parentheses considers the used units in `uses` order, as the compiler does. One unresolved unit in `uses` no longer drops the edge of an ambiguous overload call.
+- Nested types, class constants and class vars carry the visibility of their section, and a `threadvar` is marked as one.
+- A folder or library walk counts files that are no compilation units (script samples, templates, include fragments) in the new last summary field `skipped-non-unit=`, not in `parse-errors=`, and stores no symbols from them. A script that reads the summary line by position must expect the extra field.
+- A `.dpr` / `.dpk` without a `.dproj` is parsed with the defines of its `.cfg` / `.dof`; an edit of only those files re-parses it.
+- Effect facts ("free of side effects") follow calls without parentheses and nested routines, and no longer report a lazily created field, a memo or a raise path as a global write.
+- `workspace index` puts each project into its own index and each scan folder into the shared folder index.
 
 ### Lint
+- Many false positives are gone, among them in `string-equality-comparison`, `index-possibly-out-of-range`, `unsafe-typecast-without-is`, `unused-unit-in-uses`, `uses-movable-to-implementation`, `hardcoded-string`, `taint-sql-injection`, `interface-reference-cycle`, `ui-call-in-console-or-service`, `missing-doc`, `doc-drift`, `use-after-free`, `god-class`, `rtti-unavailable` and `unused-enum-value`.
+- `index-possibly-out-of-range` also reports an array shrunk on the way round a loop, which it missed, and is much faster on routines with many subscripts.
+- `lint-all` output no longer depends on how busy the machine is: the time budget per rule applies only when the lint configuration sets `rule_time_budget_ms`.
+- `sql-injection-concat` and `sql-injection-format` judge every part of a `+` chain: a named constant, a literal or `QuotedStr(..)` no longer answers for a variable beside it (`'.. A = ' + QuotedStr(V) + Suffix` is reported), and a statement built only from literals, ALL_CAPS constants and quoted or numeric values is not.
+- `lint-all` names the program-file rules it cannot run on an index without a `.dpr`, and `rules --json` names the opposite-style rule that stands down (`yields_to`).
+- `lint-all --fix` no longer stops with `ERegularExpressionError` on an unused review marker that is not the first comment of its line.
+- `case-magic-numbers` no longer reports the case labels 0, 1 and 2, on purpose: naming them rarely helps the reader. Every other literal label is still reported, so expect fewer findings.
 - `property-accessor-name` and `method-could-be-static` are OFF by default (style opinions; 544 rules on by default). Enable with `--enable property-accessor-name,method-could-be-static`, `--rule <id>`, a config `enabled` list, or a house profile.
 
 ### Other
+- **RAD Studio plugin**: "Fix with drag-lint" works on the finding at the cursor and shows its preview; saving the options never replaces your own engine path with an empty one; notes the engine writes to its error stream go to the plugin log instead of disturbing the language server connection.
+- **Field repository**: `repo ddl` writes the script of a new, empty Firebird 4 database; `--timestamp-bind <Unit>.<Routine>` (with `--save` to keep it) lets the generated save use your own timestamp routine; enumerations with explicit values get typed properties; `seed-fb --ddl` reads `BINARY(n)` / `VARBINARY(n)`.
+- `change-signature`, `create-overload` and `move-member` say how to index again when they refuse an ambiguous call because the index was built without the platform library.
+- `typefacts` lists the sites it did not ask in time as unasked, not as errors.
 - `--notices-in-findings` was announced in 2.4 as removed in 2.5. It still works in 2.5 and will be removed in a later release; move consumers to `--notices-file`.
+- **ORM units with your own timestamp binding (2.5)**: when region 9 of a `_SERVER` unit binds timestamps through your routine (`MyBind(QRYSave.Params[0], Obj.CREATEDON);`), `update-orm` leaves the whole unit as it is and lists `REFUSED region 9 ... pass --timestamp-bind <Unit>.MyBind (add --save to keep it)`. Such a unit does not get the `DATE` / `TIME` fix below until you run `update-orm` with that option. A `TIMESTAMP` column whose default is `'NOW'` also needs a routine: a new object holds a null timestamp, and the plain `.AsSQLTimeStamp` save of it fails with `value exceeds the range for valid timestamps`.
+- **ORM DATE / TIME / SMALLINT / text BLOB columns (2.5)**: the generated `Save` of a table with such a column, and `Load` by such a key, failed with FireDAC `-338 Param type changed` (also in 2.4; `Save` of `SMALLINT` and text BLOB in the default legacy save form only): the parameter was set with `.AsDateTime:=`, `.AsInteger:=` or `.AsString:=`. It is `.Value:=` now, and a number outside the `SMALLINT` range raises `ERangeError`; run `update-orm` over units generated before. Other columns are unchanged.
 - **ORM date defaults (2.5)**: `repo gen-orm` / `update-orm` write an ISO date, time or timestamp default (`'1899-12-30 00:00:00'`, also `TIMESTAMP '...'`) as a constant (`DateTimeToSQLTimeStamp(0)`, `EncodeDate(...)`). Up to 2.4 the generated `StrToSQLTimeStamp` / `StrToDateTime` raised `EConvertError` in `Create` unless the Windows short date was `yyyy-mm-dd`; run `update-orm` over units generated before.
+- **`update-orm --db` uses clauses (2.5)**: a program (`.dpr` / `.dpk`) is no longer listed as a unit (F2613), and a name that a listed unit already declares no longer adds a second unit that declares it (the added unit won the name, for example a one-parameter `BoolToStr`: E2034). 2.4.0 has both faults. Each name is looked up in the index once per run, so a run over many units is much faster.
 - **Missing indexed files (2.5)**: `lint-all` over an index whose files no longer exist on disk (a moved tree, a DB copy) used to scan 0 of them in silence. It now counts them: one stderr line `drag-lint: notice: missing-indexed-files -- N of M indexed file(s) are missing on disk (e.g. <path>); they were not linted -- reindex or point --db at the right tree`, a `missing-indexed-files` row in `--notices-file`, and when ALL are gone exit 2 with `nothing to lint`.
 - **RAD Studio plugin**: the language server's messages you can act on (no library index, no project known, project not indexed, failed re-index, invalid target compiler) appear in the Messages pane and the plugin log, once per session per project; never a dialog box.
 - **Report pairs**: the engine and `Ask-Report.ps1` now pick the same `report-pairs.json`; the user's `%APPDATA%` file still comes before the charts-home copy, and `DRAGLINT_CHARTS_DIR` overrides both.

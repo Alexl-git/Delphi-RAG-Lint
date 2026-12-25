@@ -37,7 +37,7 @@ begin
   TryStrToCurr(K, C);
   TryStrToUInt(K, U);
   TryEncodeDate(2026, 1, 1, D);
-  Qry.Locate('ID', 5, []);
+  Qry.Locate('ID', 5, []); Qry.Edit;
   Dict.TryGetValue(K, V);
 end;
 
@@ -50,6 +50,11 @@ begin
   Ok := Dict.TryGetValue(K, V);
   My.Locate('x');
   Qry.Seek('x');
+end;
+
+procedure CursorBack(Qry: TFDQuery);
+begin
+  Qry.Locate('ID', 5, []);
 end;
 
 end.

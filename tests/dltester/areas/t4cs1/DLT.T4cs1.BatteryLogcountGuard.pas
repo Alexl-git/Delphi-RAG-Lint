@@ -1,7 +1,7 @@
 unit DLT.T4cs1.BatteryLogcountGuard;
 
-/// <summary>Twin of run_battery_logcount_guard.ps1 (1.62 TESTINFRA3): lib\BatteryLogCount.ps1 Get-RunnerFailCount must not count a PASS line that merely contains the word FAIL, must count the real FAIL lines, and 0 for a missing log. Two planted logs (a clean one with three PASS/SKIP lines containing FAIL, a bad one with three real fail lines); the old plain-text counter (every line containing FAIL) is applied in this unit as the positive control that the clean log can tell the two counters apart.</summary>
-/// <remarks>4 runner checks -> 4 tests, 1:1 (ids = the runner's Check names). The counter under test runs in a pwsh child that dot-sources the tree's lib\BatteryLogCount.ps1. Category t4cs1.</remarks>
+/// <summary>The battery's count of failed tests must not count a pass whose name or text merely contains the word FAIL, must count the real failures, and 0 for an empty file. Two planted result files (a clean one with three such passes, a bad one with three failures); the old plain-text counter (every line containing FAIL) is applied to the clean file as the positive control that it can tell the two counters apart.</summary>
+/// <remarks>From run_battery_logcount_guard.ps1 (1.62 TESTINFRA3), which tested a counter over log lines. The driver counts the test cases of the result file instead (DLB.TestXml). No child process. Category t4cs1.</remarks>
 
 interface
 
@@ -10,7 +10,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_battery_logcount_guard.ps1 twin.</summary>
+  /// <summary>Counting failed tests.</summary>
   [TestFixture]
   [Category('t4cs1')]
   TDLT4cs1BatteryLogcountGuardTest = class
@@ -32,30 +32,41 @@ implementation
 
 uses
   System.SysUtils,
-  System.IOUtils,
-  DLT.Paths,
-  DLT.T4cs1.Common;
+  DLB.TestXml;
 
 const
-  ID_OLD = 'positive control: the old plain-text counter over-counts the clean log';
-  ID_CLEAN = 'clean log (PASS lines containing FAIL) counts 0';
-  ID_BAD = 'bad log counts the 3 real fail lines';
-  ID_MISSING = 'missing log counts 0';
+  ID_OLD = 'positive control: the old plain-text counter over-counts the clean file';
+  ID_CLEAN = 'clean file (passes whose names contain FAIL) counts 0';
+  ID_BAD = 'bad file counts the 3 real failures';
+  ID_MISSING = 'empty file counts 0';
   EXPECT_OLD = 3;
   EXPECT_BAD = 3;
 
-/// <summary>Get-RunnerFailCount of one log in a pwsh child.</summary>
-function RunnerFailCount(pFx: TC4Fx; const pLog: string): string;
+/// <summary>A result file with one test case per name; the names in pBad failed.</summary>
+function ResultFile(const pGood, pBad: array of string): string;
 begin
-  var Cmd: string:= '. ''' + TDLPaths.Repo('tests\autotest\lib\BatteryLogCount.ps1') + '''; Get-RunnerFailCount -Path ''' + pLog + '''';
-  Result:= Trim(TT4cs1.Pwsh(pFx, ['-Command', Cmd]).StdOut);
+  Result:= '<test-results><test-suite name="T"><results>'#13#10;
+  for var N: string in pGood do
+    Result:= Result + '<test-case name="' + N + '" result="Success" success="True" />'#13#10;  // dl:ok concat-in-loop@2708 -- REVIEWED 2026-12-24 PSINFRA26: a few hundred short entries at most, once per run
+  for var N: string in pBad do
+    Result:= Result + '<test-case name="' + N + '" result="Failure" success="False"><failure><message>no</message></failure></test-case>'#13#10;  // dl:ok concat-in-loop@915f -- REVIEWED 2026-12-24 PSINFRA26: a few hundred short entries at most, once per run
+  Result:= Result + '</results></test-suite></test-results>';
+end;
+
+/// <summary>The failed cases of a result file.</summary>
+function FailCount(const pXml: string): Integer;
+begin
+  Result:= 0;
+  for var C: TDLBTestCase in TDLBTestXml.Cases(pXml, '') do
+    if C.Verdict = tvFail then
+      Inc(Result);
 end;
 
 /// <summary>The old counter: lines containing FAIL (case-insensitive simple match).</summary>
-function OldCount(const pLog: string): Integer;
+function OldCount(const pText: string): Integer;
 begin
   Result:= 0;
-  for var L: string in TFile.ReadAllLines(pLog) do
+  for var L: string in pText.Split([#10]) do
     if L.ToUpper.Contains('FAIL') then
       Inc(Result);
 end;
@@ -63,23 +74,15 @@ end;
 procedure TDLT4cs1BatteryLogcountGuardTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Fx: TC4Fx:= TC4Fx.Create('t4cs1logcount');
-  try
-    var Clean: string:= Fx.P('clean.log');
-    TFile.WriteAllText(Clean, '  PASS  exe alone FAILS (positive control)'#13#10'[PASS] x FAILED as planned'#13#10'  SKIP  FAIL words'#13#10, TEncoding.ASCII);
-    var Bad: string:= Fx.P('bad.log');
-    TFile.WriteAllText(Bad, '  PASS  ok'#13#10'  FAIL  real one'#13#10'[FAIL] another'#13#10'FAILED sections (1 of 3)'#13#10, TEncoding.ASCII);
-    var Old: Integer:= OldCount(Clean);
-    FRec.Add(ID_OLD, Old >= EXPECT_OLD, 'old=' + IntToStr(Old));
-    var C: string:= RunnerFailCount(Fx, Clean);
-    FRec.Add(ID_CLEAN, C = '0', 'got ' + C);
-    var B: string:= RunnerFailCount(Fx, Bad);
-    FRec.Add(ID_BAD, B = IntToStr(EXPECT_BAD), 'got ' + B);
-    var M: string:= RunnerFailCount(Fx, Fx.P('nope.log'));
-    FRec.Add(ID_MISSING, M = '0', 'got ' + M);
-  finally
-    Fx.Free;
-  end;
+  var Clean: string:= ResultFile(['ExeAloneFAILS', 'X_FAILED_AsPlanned', 'FAIL_Words'], []);
+  var Old: Integer:= OldCount(Clean);
+  FRec.Add(ID_OLD, Old >= EXPECT_OLD, 'old=' + IntToStr(Old));
+  var N: Integer:= FailCount(Clean);
+  FRec.Add(ID_CLEAN, N = 0, 'got ' + IntToStr(N));
+  N:= FailCount(ResultFile(['Ok'], ['One', 'Two', 'Three']));
+  FRec.Add(ID_BAD, N = EXPECT_BAD, 'got ' + IntToStr(N));
+  N:= FailCount('');
+  FRec.Add(ID_MISSING, N = 0, 'got ' + IntToStr(N));
 end;
 
 procedure TDLT4cs1BatteryLogcountGuardTest.TearDownFixture;

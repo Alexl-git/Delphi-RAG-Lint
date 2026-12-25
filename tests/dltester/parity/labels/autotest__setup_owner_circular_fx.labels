@@ -1,0 +1,7 @@
+index exit 0, Fx.sqlite exists	static+runtime	1	
+dproj references CUnit + DUnit	static+runtime	1	
+cycles --fix dry run exit 0	static+runtime	1	
+one circular group	static+runtime	1	
+verdict mechanical	static+runtime	1	
+edge cunit -> dunit	static+runtime	1	
+the dry run wrote nothing	static+runtime	1	

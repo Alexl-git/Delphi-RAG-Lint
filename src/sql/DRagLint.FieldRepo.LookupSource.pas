@@ -1115,7 +1115,7 @@ begin
   Result := Default(TLookupFallback);
   Result.Tier := pSettings.Tier;
   case pSettings.Tier of
-    1, 2:  // dl:ok case-magic-numbers@93b1 -- REVIEWED 2026-12-01 INT-2A: 1, 2 and 3 are the documented values of the fieldrepo.lookup.tier setting (spec 2.1), not arbitrary numbers
+    1, 2:
       Result.Kind := pSettings.LocalComponent;
     3:  // dl:ok case-magic-numbers@d94a -- REVIEWED 2026-12-01 INT-2A: 3 is the documented tier-3 value of the fieldrepo.lookup.tier setting (spec 2.1)
       Result.Kind := 'layer';

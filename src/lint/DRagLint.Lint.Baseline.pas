@@ -289,6 +289,9 @@ type
 
 implementation
 
+uses
+  DRagLint.Core.JsonFile;
+
 const
   INDEX_FOLDER = '_D-RAG';
   KEY_VERSION = 'version';
@@ -456,7 +459,7 @@ begin
     Root.AddPair(KEY_FINGERPRINTS, Arr);
     for var Fp: string in PortableFingerprintsOf(AFindings, RunRoot) do
       Arr.Add(Fp);
-    TFile.WriteAllText(APath, Root.Format(2), TEncoding.UTF8);
+    TFile.WriteAllText(APath, JsonDocText(Root), TEncoding.UTF8);
   finally
     Root.Free;
   end;

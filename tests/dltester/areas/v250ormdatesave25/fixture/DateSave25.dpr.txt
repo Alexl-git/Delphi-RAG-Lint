@@ -1,0 +1,156 @@
+program DateSave25;
+{ One line per step: <table>|<step>|<database text>|<value Load gives>. A failed step prints the exception instead. }
+{$APPTYPE CONSOLE}
+uses
+  System.SysUtils, FireDAC.Comp.Client, IuMicObject, uOrmTestDb,
+  iDAT25, uDAT25, uDAT25_SERVER, iTIM25, uTIM25, uTIM25_SERVER, iNON25, uNON25, uNON25_SERVER,
+  iDKY25, uDKY25, uDKY25_SERVER, iTKY25, uTKY25, uTKY25_SERVER;
+
+const
+  FAR_OFF = 12345.678; { what C holds before Load: a Load that reads nothing is seen }
+
+function S(const V: TDateTime): string;
+begin
+  Result:= FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz', V, TFormatSettings.Invariant);
+end;
+
+function Db(const pSql: string): string;
+var
+  Q: TFDQuery;
+begin
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= OrmTestThreadStorage.DataBase;
+    Q.Open(pSql);
+    Result:= if Q.IsEmpty then '(no row)' else if Q.Fields[0].IsNull then 'NULL' else Q.Fields[0].AsString;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure Report(const pTable, pStep: string; const pRun: TFunc<string>);
+begin
+  try
+    Writeln(pTable, '|', pStep, '|', pRun());
+  except
+    on E: Exception do
+      Writeln(pTable, '|', pStep, '|', E.ClassName, ' ', E.Message);
+  end;
+end;
+
+procedure Need(pOk: Boolean; const pWhat: string);
+begin
+  if not pOk then
+    raise Exception.Create(pWhat + ' = False');
+end;
+
+function DatStep(const pValue: TDateTime): string;
+begin
+  var D: IDataService<ImcDAT25>:= TDataService_DAT25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var O: ImcDAT25:= TmcDAT25.Create(nil);
+  O.ID:= 1;
+  O.C:= pValue;
+  Need(D.Save(O), 'Save');
+  var L: ImcDAT25:= TmcDAT25.Create(nil);
+  L.ID:= 1;
+  L.C:= FAR_OFF;
+  Need(D.Load(L), 'Load');
+  Result:= Db('SELECT CAST(C AS VARCHAR(30)) FROM DAT25 WHERE ID = 1') + '|' + S(L.C);
+end;
+
+function DatNull: string;
+begin
+  OrmTestThreadStorage.DataBase.ExecSQL('INSERT INTO DAT25 (ID, C) VALUES (2, NULL)');
+  var D: IDataService<ImcDAT25>:= TDataService_DAT25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var L: ImcDAT25:= TmcDAT25.Create(nil);
+  L.ID:= 2;
+  L.C:= FAR_OFF;
+  Need(D.Load(L), 'Load');
+  Result:= S(L.C);
+  Need(D.Save(L), 'Save');
+  Result:= Db('SELECT CAST(C AS VARCHAR(30)) FROM DAT25 WHERE ID = 2') + '|' + Result;
+end;
+
+function TimStep(const pValue: TDateTime): string;
+begin
+  var D: IDataService<ImcTIM25>:= TDataService_TIM25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var O: ImcTIM25:= TmcTIM25.Create(nil);
+  O.ID:= 1;
+  O.C:= pValue;
+  Need(D.Save(O), 'Save');
+  var L: ImcTIM25:= TmcTIM25.Create(nil);
+  L.ID:= 1;
+  L.C:= FAR_OFF;
+  Need(D.Load(L), 'Load');
+  Result:= Db('SELECT CAST(C AS VARCHAR(30)) FROM TIM25 WHERE ID = 1') + '|' + S(L.C);
+end;
+
+function TimNull: string;
+begin
+  OrmTestThreadStorage.DataBase.ExecSQL('INSERT INTO TIM25 (ID, C) VALUES (2, NULL)');
+  var D: IDataService<ImcTIM25>:= TDataService_TIM25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var L: ImcTIM25:= TmcTIM25.Create(nil);
+  L.ID:= 2;
+  L.C:= FAR_OFF;
+  Need(D.Load(L), 'Load');
+  Result:= S(L.C);
+  Need(D.Save(L), 'Save');
+  Result:= Db('SELECT CAST(C AS VARCHAR(30)) FROM TIM25 WHERE ID = 2') + '|' + Result;
+end;
+
+{ the none-date default of the domain: a new object saved as it is }
+function NonDefault: string;
+begin
+  var D: IDataService<ImcNON25>:= TDataService_NON25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var O: ImcNON25:= TmcNON25.Create(nil);
+  O.ID:= 1;
+  Need(D.Save(O), 'Save');
+  var L: ImcNON25:= TmcNON25.Create(nil);
+  L.ID:= 1;
+  L.C:= FAR_OFF;
+  Need(D.Load(L), 'Load');
+  Result:= Db('SELECT CAST(C AS VARCHAR(30)) FROM NON25 WHERE ID = 1') + '|' + S(L.C);
+end;
+
+function DkyStep(pNumber: Integer): string;
+begin
+  var D: IDataService<ImcDKY25>:= TDataService_DKY25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var O: ImcDKY25:= TmcDKY25.Create(nil);
+  O.C:= EncodeDate(2026, 1, 2);
+  O.N:= pNumber;
+  Need(D.Save(O), 'Save');
+  var L: ImcDKY25:= TmcDKY25.Create(nil);
+  L.C:= O.C;
+  Need(D.Load(L), 'Load');
+  Result:= Db('SELECT COUNT(*) FROM DKY25') + '|' + L.N.ToString;
+end;
+
+function TkyStep(pNumber: Integer): string;
+begin
+  var D: IDataService<ImcTKY25>:= TDataService_TKY25_SERVER.Create(OrmTestThreadStorage, OrmTestLog);
+  var O: ImcTKY25:= TmcTKY25.Create(nil);
+  O.C:= EncodeTime(8, 30, 15, 0);
+  O.N:= pNumber;
+  Need(D.Save(O), 'Save');
+  var L: ImcTKY25:= TmcTKY25.Create(nil);
+  L.C:= O.C;
+  Need(D.Load(L), 'Load');
+  Result:= Db('SELECT COUNT(*) FROM TKY25') + '|' + L.N.ToString;
+end;
+
+begin
+  Report('DAT25', 'insert', function: string begin Result:= DatStep(EncodeDate(2026, 1, 2)) end);
+  Report('DAT25', 'update', function: string begin Result:= DatStep(EncodeDate(2024, 2, 29) + EncodeTime(18, 0, 0, 0)) end);
+  Report('DAT25', 'old', function: string begin Result:= DatStep(EncodeDate(1850, 6, 1)) end);
+  Report('DAT25', 'none', function: string begin Result:= DatStep(0) end);
+  Report('DAT25', 'null', DatNull);
+  Report('TIM25', 'insert', function: string begin Result:= TimStep(EncodeTime(8, 30, 15, 123)) end);
+  Report('TIM25', 'update', function: string begin Result:= TimStep(EncodeTime(23, 59, 59, 0)) end);
+  Report('TIM25', 'none', function: string begin Result:= TimStep(0) end);
+  Report('TIM25', 'null', TimNull);
+  Report('NON25', 'default', NonDefault);
+  Report('DKY25', 'insert', function: string begin Result:= DkyStep(7) end);
+  Report('DKY25', 'update', function: string begin Result:= DkyStep(8) end);
+  Report('TKY25', 'insert', function: string begin Result:= TkyStep(7) end);
+  Report('TKY25', 'update', function: string begin Result:= TkyStep(8) end);
+end.

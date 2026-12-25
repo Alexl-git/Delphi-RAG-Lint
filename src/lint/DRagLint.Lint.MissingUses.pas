@@ -403,7 +403,7 @@ end;
   literal nor a brace / paren-star comment holds -- a copy of CallResolver's
   CodeOfLine (REV-159 S4: `// Load the rows.` above a bare call read as "after a
   dot" and silenced the rule). Pinned by DLTester DLT.T4ds5.UnitMissingLongReceiver PC. }
-function CodeOfLine(const ALine: string): string;  // dl:ok duplicate-code@e6eb -- REVIEWED 2026-11-29 REVFIX: deliberate copy of CallResolver.CodeOfLine -- CallResolver is in the hashed extraction surface (run_extractor_version_guard), so sharing it would tie this lint rule to the extractor fingerprint; both copies are pinned by their own positive controls (run_chain_continued_bind PC2/PC5, run_unit_missing_long_receiver PC)
+function CodeOfLine(const ALine: string): string;  // dl:ok duplicate-code@e6eb -- REVIEWED 2026-11-29 REVFIX: deliberate copy of CallResolver.CodeOfLine -- CallResolver is in the hashed extraction surface (DLT.T4fs1.ExtractorVersionGuard), so sharing it would tie this lint rule to the extractor fingerprint; both copies are pinned by their own positive controls (run_chain_continued_bind PC2/PC5, run_unit_missing_long_receiver PC)
 var
   I      : Integer;
   InStr  : Boolean;

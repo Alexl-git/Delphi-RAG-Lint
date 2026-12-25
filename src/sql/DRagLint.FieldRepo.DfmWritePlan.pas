@@ -1004,7 +1004,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open('SELECT * FROM ' + QuoteRepoIdent(pTable) + ' ORDER BY 1, 2');  // dl:ok path-traversal@1c5d -- REVIEWED 2026-11-23 DFMWFIX: SQL text, not a path: a constant table name through QuoteRepoIdent
+    VQuery.Open('SELECT * FROM ' + QuoteRepoIdent(pTable) + ' ORDER BY 1, 2');
     while not VQuery.Eof do
     begin
       VText.AppendLine;

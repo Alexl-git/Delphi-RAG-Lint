@@ -36,6 +36,10 @@ uses
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.RegenDdl;
 
+type
+  /// <summary>The schema model lacks an object the test asks for by name.</summary>
+  EFbObjectMissing = class(Exception);
+
 const
   T_CHAR = 14;
   T_INTEGER = 8;
@@ -99,7 +103,7 @@ begin
   for VDomain in pModel.Domains do
     if VDomain.Name = pName then
       Exit(VDomain);
-  raise Exception.Create('no domain ' + pName);
+  raise EFbObjectMissing.Create('no domain ' + pName);
 end;
 
 function ColumnOf(const pModel: TFbSchemaModel; const pName: string): TFbColumn;
@@ -109,7 +113,7 @@ begin
   for VColumn in pModel.Columns do
     if VColumn.ColumnName = pName then
       Exit(VColumn);
-  raise Exception.Create('no column ' + pName);
+  raise EFbObjectMissing.Create('no column ' + pName);
 end;
 
 function CheckOf(const pModel: TFbSchemaModel; const pName: string): string;
@@ -119,7 +123,7 @@ begin
   for VCon in pModel.Constraints do
     if VCon.Name = pName then
       Exit(VCon.CheckSource);
-  raise Exception.Create('no check ' + pName);
+  raise EFbObjectMissing.Create('no check ' + pName);
 end;
 
 procedure TDLV250OrmDdl25ByteTest.NumberDefaultsBecomeBytes;

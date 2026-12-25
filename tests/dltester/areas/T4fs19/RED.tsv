@@ -16,3 +16,4 @@ TDLT4fs19RcpTest.T1S19RcpCheck	first FRec.Add condition negated	4 case(s) failed
 TDLT4fs19ReviewmarkerYadfMirrorTest.T1S19MirrorCheck	first FRec.Add condition negated	2 case(s) failed; first: 
 TDLT4fs19SbomvexTest.T1S19SbomvexCheck	first FRec.Add condition negated	1 case(s) failed; first: 
 TDLT4fs19V1511ScmRulesTest.T1S19ScmRulesCheck	first FRec.Add condition negated	7 case(s) failed; first: PASS  division-by-zero-literal.pas failed: fixtures run 1, passed 1
+TDLT4fs19VscodeInstalledTest.T1S19VscodeInstalledCheck	tree planted: a profile at an outdated 1.6.0 folder, a profile entry at a missing folder, or the current vsix missing from dist (runner and twin judge the same tree)	red: dist vsix ... every profile holds drag-lint ... fails on both sides (runner 11 PASS + 1 FAIL, twin 13 PASS + 1 FAIL); stub engine as the deployed engine: both fail only 'every private engine copy runs the deployed engine's version'

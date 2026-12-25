@@ -59,9 +59,10 @@ const
 function FactsText(const pF: TSymbolFacts): string;
 begin
   Result:= Format('id=%d reads=%s writes=%s owner=%s cyc=%d loc=%d dfm=%s sqlr=%s sqlw=%s cov=%s mut=%s ui=%s touch=%s ' +
-    'wiring=%s must=%s present=%s free=%d sum=%s wit=%s', [pF.SymbolId, pF.ReadsFields, pF.WritesFields, pF.ReturnsOwner,
+    'wiring=%s must=%s present=%s free=%d sum=%s wit=%s idx=%s', [pF.SymbolId, pF.ReadsFields, pF.WritesFields, pF.ReturnsOwner,
     pF.Cyclomatic, pF.BodyLoc, pF.DfmEvent, pF.SqlReads, pF.SqlWrites, pF.CoveredBy, pF.MutatesParams, pF.UiAffinity,
-    pF.Touches, pF.Wiring, pF.MustWrites, BoolToStr(pF.Present, True), pF.EffectFree, pF.EffectSummary, pF.EffectWitness]);
+    pF.Touches, pF.Wiring, pF.MustWrites, BoolToStr(pF.Present, True), pF.EffectFree, pF.EffectSummary, pF.EffectWitness,
+    pF.IndexFacts]);
 end;
 
 procedure TDLV220Perf22bTest.Setup;
@@ -74,14 +75,14 @@ begin
   TDLWorkDir.Drop(FDir);
 end;
 
-{ Indexes PU_UNIT into a fresh DB; returns the engine's stdout. }
+{ Indexes PU_UNIT into a fresh DB in this process (B1 reads a counter of the store); returns the engine's stdout. }
 function TDLV220Perf22bTest.IndexFixture(out pDb: string): string;
 begin
   var Src: string:= TPath.Combine(FDir, 'pb');
   TDirectory.CreateDirectory(Src);
   TFile.WriteAllText(TPath.Combine(Src, 'uPb.pas'), PU_UNIT, TEncoding.ANSI);
   pDb:= TPath.Combine(FDir, 'pb.sqlite');
-  var Res: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', pDb, '--library-db', 'none'], FDir);
+  var Res: TDLRunResult:= TDLEngine.RunInProc(['index', Src, '--db', pDb, '--library-db', 'none'], FDir);
   Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
   Result:= Res.StdOut;
 end;

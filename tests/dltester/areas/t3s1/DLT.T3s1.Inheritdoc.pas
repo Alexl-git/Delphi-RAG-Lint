@@ -1,6 +1,6 @@
 unit DLT.T3s1.Inheritdoc;
 
-/// <summary>Twin of run_v162_INHERITDOC.ps1 (v162 INT 3b): doc-drift honours &lt;inheritdoc/&gt;: a class method documented only with it gets no "has no &lt;param&gt; tag" and no "has no &lt;returns&gt; tag"; the same signature with a hand-written summary and no tags still fires both.</summary>
+/// <summary>Twin of run_v162_INHERITDOC.ps1 (v162 INT 3b): doc-drift honours &lt;inheritdoc/&gt;: a class method documented only with it gets no "has no &lt;param&gt; tag" and no "has no &lt;returns&gt; tag"; a method whose hand-written comment documents one param still fires both.</summary>
 /// <remarks>Same two checks as the runner (I1, I2 -> 2 tests). The unit is the runner's array, kept as tests\dltester\areas\t3s1\fixtures\inhdoc_1.txt; the project is indexed through a .dpr as the runner does. The engine is the HERMETIC engine copy (the runner's Get-HermeticEngine), SPAWNED. Category t3s1.</remarks>
 
 interface
@@ -62,7 +62,7 @@ begin
           AtTrg:= AtTrg + X.Msg + #10;
       end;
     FRec.Add('I1 <inheritdoc/> method: no doc-drift finding', AtCtl = 0, All);
-    FRec.Add('I2 CONTROL: summary-only method still reports both params and the missing <returns>',
+    FRec.Add('I2 CONTROL: a method that documents one param still reports the other two and the missing <returns>',
       AtTrg.Contains('pKey') and AtTrg.Contains('pDefault') and AtTrg.Contains('no <returns> tag'), All);
   finally
     Fx.Free;
@@ -80,7 +80,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1InheritdocCheck', ['I1 <inheritdoc/> method: no doc-drift finding', 'I2 CONTROL: summary-only method still reports both params and the missing <returns>']);
+  TC4Registry.Add('T1InheritdocCheck', ['I1 <inheritdoc/> method: no doc-drift finding', 'I2 CONTROL: a method that documents one param still reports the other two and the missing <returns>']);
   TDUnitX.RegisterTestFixture(TDLT3s1InheritdocTest);
 
 end.

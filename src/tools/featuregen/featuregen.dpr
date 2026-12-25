@@ -47,9 +47,11 @@ begin
   Writeln('      never overwrites a present field and never writes verified.');
   Writeln('  dedupe-shared-verb --verb <verb> [--dry-run] [--repo <dir>]');
   Writeln('      strips the usage line and flags byte-identical to the entry named <verb> from every other entry''s cli surface of that verb;');
-  Writeln('  check [--level wellformed|full] [--repo <dir>] [--engine <exe>]');
+  Writeln('  check [--level wellformed|full] [--all] [--repo <dir>] [--engine <exe>]');
   Writeln('      the registry guard''s checks A-E; wellformed = check A only (no engine);');
-  Writeln('      full (default) adds the live surface (B, C), generated outputs (D) and staleness notes (E).');
+  Writeln('      full (default) adds the live surface (B, C), generated outputs (D) and staleness notes (E);');
+  Writeln('      --all lists every docs-stale entry, not the first 12. Without the plugin index the check fails,');
+  Writeln('      says so, and still runs the prose and staleness checks.');
   Writeln('      B/C compare FULL ide-menu paths read by the engine''s menu-tree verb (a moved item fails);');
   Writeln('      an engine without menu-tree falls back to the flat caption harvest (leaf-only, noted).');
   Writeln('      exits 1 when any check fails.');
@@ -311,7 +313,7 @@ begin
   end;
 end;
 
-function DedupeCommand(pArgs: TArray<string>): Integer;
+function DedupeCommand(const pArgs: TArray<string>): Integer;  // dl:ok dpr-declares-routine@0392 -- REVIEWED 2026-12-23 SELFLZ25: one command routine of this program, beside BuildSiteCommand and ImportHelpCommand
 var
   lDry: Boolean;
   lRepo, lVerb, lArg: string;
@@ -368,10 +370,12 @@ begin
   end;
 end;
 
-function CheckCommand(pArgs: TArray<string>): Integer;var
+function CheckCommand(const pArgs: TArray<string>): Integer;  // dl:ok dpr-declares-routine@5296 -- REVIEWED 2026-12-23 SELFLZ25: one command routine of this program, beside BuildSiteCommand and ImportHelpCommand
+var
   lRepo, lEngine, lArg, lLevelText, lNote: string;
   lI: Integer;
   lLevel: TCheckLevel;
+  lAllNotes: Boolean;
   lFindings: TArray<TFinding>;
   lF: TFinding;
   lNotes: TArray<string>;
@@ -379,11 +383,14 @@ begin
   lRepo := '';
   lEngine := '';
   lLevelText := 'full';
+  lAllNotes := False;
   lI := 0;
   while lI < Length(pArgs) do
   begin
     lArg := pArgs[lI];
-    if (lArg = '--repo') or (lArg = '--engine') or (lArg = '--level') then
+    if lArg = '--all' then  // dl:ok string-equality-comparison@0d24 -- REVIEWED 2026-12-24 KNOWN26: switches are case-sensitive in this tool, like the ones below
+      lAllNotes := True
+    else if (lArg = '--repo') or (lArg = '--engine') or (lArg = '--level') then
     begin
       Inc(lI);
       if lI >= Length(pArgs) then
@@ -425,7 +432,7 @@ begin
     lRepo := TPath.GetFullPath(lRepo);
     if lLevel = clFull then
       lEngine := ResolveEngine(lRepo, lEngine);
-    lFindings := RunCheckCommand(lRepo, lEngine, lLevel, lNotes);
+    lFindings := RunCheckCommand(lRepo, lEngine, lLevel, lNotes, lAllNotes);
     for lNote in lNotes do
       Writeln('  [NOTE] ', lNote);
     for lF in lFindings do
@@ -447,8 +454,8 @@ begin
 end;
 
 { Test aid (not in PrintUsage): prints the live help verbs and the main-menu captions this tool
-  harvests, one "verb<TAB>x" / "caption<TAB>x" line each, so run_docs_surface_harvest_lib.ps1 can
-  compare them with the PowerShell harvest (tests\autotest\lib\DocsSurfaceHarvest.ps1). }
+  harvests, one "verb<TAB>x" / "caption<TAB>x" line each, so the test
+  DLT.T220psfhelp.DocsSurfaceHarvestLib can compare them with the harvest of the docs guards. }
 function DumpLiveCommand(pArgs: TArray<string>): Integer;
 var
   lRepo, lEngine, lS: string;
@@ -543,7 +550,8 @@ begin
       lArgs[lI - 2] := Arg(lI);
     ExitCode := DedupeCommand(lArgs);
   end
-  else if (ArgCount >= 1) and (Arg(1) = 'check') then  begin
+  else if (ArgCount >= 1) and (Arg(1) = 'check') then
+  begin
     SetLength(lArgs, ArgCount - 1);
     for lI := 2 to ArgCount do
       lArgs[lI - 2] := Arg(lI);

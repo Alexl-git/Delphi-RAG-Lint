@@ -130,7 +130,7 @@ begin
   try
     if (LogDir <> '') and not DirectoryExists(LogDir) and not ForceDirectories(LogDir) then
       Exit;
-    Stream:= TFileStream.Create(LogPath, (if FileExists(LogPath) then fmOpenWrite else fmCreate) or fmShareDenyWrite);  // dl:ok taint-path-traversal@ae07 -- REVIEWED 2026-11-18: the path is the test override DRAGLINT_URI_TEST_LOG or %LOCALAPPDATA%, both set by the same user as the process (same trust level)
+    Stream:= TFileStream.Create(LogPath, (if FileExists(LogPath) then fmOpenWrite else fmCreate) or fmShareDenyWrite);
     try
       Stream.Seek(0, soEnd);
       Stream.WriteBuffer(Bytes, Length(Bytes));
@@ -141,7 +141,7 @@ begin
     { logging never stops a click (the script's catch): a locked log, a missing
       DRAGLINT_URI_TEST_LOG folder or a denied LOCALAPPDATA goes to the debugger only }
     on E: Exception do
-      OutputDebugString(PChar('drag-lint-open: log not written: ' + E.Message));  // dl:ok outputdebugstring@c532 -- REVIEWED 2026-10-14: deliberate; the log itself failed and a GUI handler has no other channel
+      OutputDebugString(PChar('drag-lint-open: log not written: ' + E.Message));
   end;
 end;
 

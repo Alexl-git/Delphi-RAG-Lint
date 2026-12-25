@@ -15,13 +15,16 @@ unit DRagLint.FieldRepo.FbDdl;
   line, never fatal. A malformed CREATE TABLE is an error naming file and line; so is a line holding only ^ while ;
   ends statements (no SET TERM ^ ; before it: read as one statement up to the next ;, the first domain swallowed the
   rest and corrupt facts were stored -- 1.67 TAILS167-LINT). A malformed CREATE INDEX, a COMMENT ON another object kind
-  and a COMMENT ON / ALTER INDEX / ALTER SEQUENCE naming nothing declared are listed as unknown. }
+  and a COMMENT ON / ALTER INDEX / ALTER SEQUENCE naming nothing declared are listed as unknown.
+  2.6 ORMNONE26: a one-row INSERT .. VALUES whose key columns are all 0 or 'N/A' is the none record of its table; any other
+  INSERT stays unknown. }
 
 interface
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.FbSchemaRead;
+  DRagLint.FieldRepo.FbSchemaRead,
+  DRagLint.FieldRepo.NoneRecord;
 
 type
   /// <summary>A statement the subset parser does not know.</summary>
@@ -53,6 +56,9 @@ type
     /// <summary>PSQL module statements (procedure / trigger / function / package, EXECUTE BLOCK) inside SET TERM
     /// blocks that were skipped silently; any other statement of a block is read.</summary>
     SkippedBlockStatements: Integer;
+    /// <summary>2.6: the none records (a one-row INSERT whose primary key columns are all 0 or 'N/A'), one per table; a
+    /// column that only repeats its default is left out.</summary>
+    NoneRecords: TArray<TNoneRecord>;
   end;
 
   /// <summary>A malformed statement; the message starts with 'file(line): '.</summary>
@@ -112,6 +118,7 @@ implementation
 uses
   System.Classes,
   System.IOUtils,
+  System.Math,
   System.StrUtils,
   System.Generics.Collections,
   DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- the REPO_* schema-8 vocabulary consts of FieldRepo.Schema are the one source of the values the DDL reader stores
@@ -129,8 +136,12 @@ const
   FB_DEC34 = 25;
   FB_INT128 = 26;
   FB_DOUBLE = 27;
+  FB_TIME_TZ = 28;
+  FB_TIMESTAMP_TZ = 29;
   FB_TIMESTAMP = 35;
   FB_VARCHAR = 37;
+  SIZE_TIMESTAMP_TZ = 12;
+  TIME_ZONE_WORDS = 3;            { WITH TIME ZONE }
   FB_BLOB = 261;
   SIZE_SHORT = 2;
   SIZE_LONG = 4;
@@ -193,7 +204,17 @@ type
     Line: Integer;
   end;
 
-  TDdlParser = class  // dl:ok high-response@d1aa -- REVIEWED 2026-11-22 FR-SCHEMA: one parser object holds the token list and the model being built; the clause routines share both
+  { an INSERT judged after the last file: only then its table's key is known }
+  TInsert = record
+    Table: string;
+    Columns: TArray<string>;
+    Values: TArray<string>;
+    FileName: string;
+    Statement: string;
+    Line: Integer;
+  end;
+
+  TDdlParser = class  // dl:ok god-class@d1aa, high-response@d1aa -- REVIEWED 2026-12-24 ORMNONE26: the INSERT list is one more thing read from the same tokens; REVIEWED 2026-11-22 FR-SCHEMA: one parser object holds the token list and the model being built; the clause routines share both
   strict private
     FFile: string;
     FChunk: string;
@@ -211,6 +232,11 @@ type
     FIndices: TList<TFbIndex>;
     FPending: TList<TPending>;
     FNextPos: TDictionary<string, Integer>;
+    { 2.6 ORMNONE26 }
+    FInserts: TList<TInsert>;
+    function ValueList(pOpen, pClose: Integer): TArray<string>;
+    function ParseInsert: Boolean;
+    procedure KeepInsertOrUnknown;
     procedure Fail(pLine: Integer; const pMsg: string);
     procedure AddUnknown(const pFile: string; pLine: Integer; const pText: string);
     function IntAt(var pIdx: Integer): Int64;
@@ -233,6 +259,7 @@ type
     function AfterClose(pOpen, pLine: Integer): Integer;
     function SpanText(pFrom, pTo: Integer): string;
     procedure ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
+  procedure ReadZoneClause(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
     procedure ParseAttrs(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec; const pTable, pColumn: string;
       pLine: Integer);
     procedure ParseCreateDomain(pLine: Integer);
@@ -284,10 +311,12 @@ begin
   FIndices := TList<TFbIndex>.Create;
   FPending := TList<TPending>.Create;
   FNextPos := TDictionary<string, Integer>.Create;
+  FInserts := TList<TInsert>.Create;
 end;
 
 destructor TDdlParser.Destroy;
 begin
+  FInserts.Free;
   FNextPos.Free;
   FPending.Free;
   FIndices.Free;
@@ -556,7 +585,23 @@ begin
   Result := if SameText(pSpec.Collation, pSpec.Charset) then '' else pSpec.Collation;
 end;
 
-procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@62d1, cognitive-complexity@0cb1 -- REVIEWED 2026-11-22 FR-SCHEMA; REVIEWED 2026-12-23 SEEDFBBINARY25: two more keyword branches (BINARY / VARBINARY): grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order
+{ [WITH | WITHOUT] TIME ZONE after TIME / TIMESTAMP: WITH gives type 28 / 29, WITHOUT keeps 13 / 35; any other WITH / WITHOUT clause is
+  listed in Unknown, never dropped silently }
+procedure TDdlParser.ReadZoneClause(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);
+begin
+  if not (IsWord(pIdx, 'WITH') or IsWord(pIdx, 'WITHOUT')) then
+    Exit;
+  if ((pSpec.FieldType = FB_TIME) or (pSpec.FieldType = FB_TIMESTAMP)) and IsWord(pIdx + 1, 'TIME') and IsWord(pIdx + 2, 'ZONE') then
+  begin
+    if IsWord(pIdx, 'WITH') then
+      pSpec.FieldType := if pSpec.FieldType = FB_TIME then FB_TIME_TZ else FB_TIMESTAMP_TZ;
+  end
+  else
+    AddUnknown(FFile, pLine, 'type clause not understood: ' + SpanText(pIdx, Min(pIdx + TIME_ZONE_WORDS, Length(FToks))));
+  Inc(pIdx, TIME_ZONE_WORDS);
+end;
+
+procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@f7bb, cognitive-complexity@9a9b -- REVIEWED 2026-11-22 FR-SCHEMA; REVIEWED 2026-12-23 SEEDFBBINARY25: two more keyword branches (BINARY / VARBINARY): grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order ; REVIEWED 2026-12-24 ORMTZDDL26: the WITH [OUT] TIME ZONE clause moved to ReadZoneClause (3 more branches there, not here); rehashed after the call replaced the inline skip
 var
   VWord: string;
   VClose, VPrec, VScale: Integer;
@@ -708,12 +753,12 @@ begin
     pSpec.Domain := VWord;
     Exit;
   end;
-  if IsWord(pIdx, 'WITH') or IsWord(pIdx, 'WITHOUT') then
-    Inc(pIdx, 3);  // dl:ok magic-literal@98ac -- REVIEWED 2026-11-22 FR-SCHEMA: column width / type code of a schema table definition, named by the column beside it
+  ReadZoneClause(pIdx, pSpec, pLine);
   case pSpec.FieldType of
     FB_SHORT: pSpec.FieldLength := SIZE_SHORT;
     FB_LONG, FB_FLOAT, FB_DATE, FB_TIME: pSpec.FieldLength := SIZE_LONG;
-    FB_INT64, FB_DOUBLE, FB_TIMESTAMP, FB_DEC16: pSpec.FieldLength := SIZE_INT64;
+    FB_INT64, FB_DOUBLE, FB_TIMESTAMP, FB_DEC16, FB_TIME_TZ: pSpec.FieldLength := SIZE_INT64;
+    FB_TIMESTAMP_TZ: pSpec.FieldLength := SIZE_TIMESTAMP_TZ;
     FB_INT128, FB_DEC34: pSpec.FieldLength := SIZE_INT128;
     FB_BOOLEAN: pSpec.FieldLength := SIZE_BOOLEAN;
     FB_BLOB: pSpec.FieldLength := SIZE_BLOB;
@@ -1386,6 +1431,108 @@ end;
 
 { A PSQL module statement (its body holds ;, which is why a script wraps it in SET TERM): [CREATE [OR ALTER] |
   RECREATE | ALTER] PROCEDURE / TRIGGER / FUNCTION / PACKAGE [BODY], or EXECUTE BLOCK. Reads FToks. }
+{ the texts between the commas of the parenthesis pOpen .. pClose, as written }
+function TDdlParser.ValueList(pOpen, pClose: Integer): TArray<string>;
+begin
+  Result := nil;
+  var VDepth: Integer := 0;
+  var VFrom: Integer := pOpen + 1;
+  for var VIdx: Integer := pOpen + 1 to pClose do
+  begin
+    if (VDepth = 0) and (IsSym(VIdx, ',') or (VIdx = pClose)) then
+    begin
+      Result := Result + [SpanText(VFrom, VIdx)];
+      VFrom := VIdx + 1;
+    end;
+    if IsSym(VIdx, '(') then
+      Inc(VDepth)
+    else if IsSym(VIdx, ')') then
+      Dec(VDepth);
+  end;
+end;
+
+{ INSERT INTO table (columns) [OVERRIDING SYSTEM VALUE] VALUES (values): kept for ApplyInserts; False for any other shape }
+function TDdlParser.ParseInsert: Boolean;
+const
+  COLUMNS_TOKEN = 3;     { INSERT INTO table <(> }
+  OVERRIDING_WORDS = 3;  { OVERRIDING SYSTEM VALUE }
+begin
+  if not (IsWord(0, 'INSERT') and IsWord(1, 'INTO') and IsSym(COLUMNS_TOKEN, '(')) then
+    Exit(False);
+  var VClose: Integer := MatchClose(COLUMNS_TOKEN);
+  if VClose < 0 then
+    Exit(False);
+  var VIdx: Integer := VClose + 1;
+  if IsWord(VIdx, 'OVERRIDING') then
+    Inc(VIdx, OVERRIDING_WORDS);
+  if not (IsWord(VIdx, 'VALUES') and IsSym(VIdx + 1, '(') and (MatchClose(VIdx + 1) = High(FToks))) then
+    Exit(False);
+  var VInsert: TInsert := Default(TInsert);
+  VInsert.Table := NameAt(2);
+  VInsert.Columns := ColumnList(COLUMNS_TOKEN, VClose, FToks[0].Line);
+  VInsert.Values := ValueList(VIdx + 1, High(FToks));
+  VInsert.FileName := FFile;
+  VInsert.Statement := FChunk;
+  VInsert.Line := FToks[0].Line;
+  Result := Length(VInsert.Columns) = Length(VInsert.Values);
+  if Result then
+    FInserts.Add(VInsert);
+end;
+
+{ the end of the statement dispatcher: an INSERT is judged after the last file, anything else is unknown }
+procedure TDdlParser.KeepInsertOrUnknown;
+begin
+  if not ParseInsert then
+    AddUnknown(FFile, FToks[0].Line, FChunk);
+end;
+
+function KeyOf(const pModel: TFbSchemaModel; const pTable: string): TArray<string>;
+begin
+  Result := nil;
+  for var VConstraint: TFbConstraint in pModel.Constraints do
+    if SameText(VConstraint.Kind, 'PK') and SameText(VConstraint.TableName, pTable) then
+      Exit(VConstraint.Columns);
+end;
+
+{ the effective default of a column without the word DEFAULT; '' without one }
+function DefaultOf(const pModel: TFbSchemaModel; const pTable, pColumn: string): string;
+begin
+  Result := '';
+  for var VColumn: TFbColumn in pModel.Columns do
+    if SameText(VColumn.TableName, pTable) and SameText(VColumn.ColumnName, pColumn) then
+      Result := VColumn.DefaultSource.Trim;
+  if StartsText(DEFAULT_PREFIX, Result) then
+    Result := Trim(Copy(Result, Length(DEFAULT_PREFIX) + 1, MaxInt));
+end;
+
+{ the none record the INSERT is, as one element; nil when it is none, or pKept has one of its table already }
+function NoneRecordOf(const pModel: TFbSchemaModel; const pInsert: TInsert; const pKept: TArray<TNoneRecord>): TArray<TNoneRecord>;
+begin
+  Result := nil;
+  var VKey: TArray<string> := KeyOf(pModel, pInsert.Table);
+  if (VKey = nil) or (NoneRecordIndex(pKept, pInsert.Table) >= 0) then
+    Exit;
+  var VKeys: Integer := 0;
+  var VPairs: TArray<string> := nil;
+  for var VIdx: Integer := 0 to High(pInsert.Columns) do
+  begin
+    var VIsKey: Boolean := MatchText(pInsert.Columns[VIdx], VKey);
+    if VIsKey and not IsNoneKey(pInsert.Values[VIdx]) then
+      Exit;
+    if VIsKey then
+      Inc(VKeys);
+    if VIsKey or (pInsert.Values[VIdx] <> DefaultOf(pModel, pInsert.Table, pInsert.Columns[VIdx])) then
+      VPairs := VPairs + [pInsert.Columns[VIdx] + '=' + pInsert.Values[VIdx]];
+  end;
+  if VKeys = Length(VKey) then
+    try
+      Result := ParseNoneRecords([pInsert.Table + ':' + string.Join(';', VPairs)]);
+    except
+      on ENoneRecordError do
+        Result := nil; { a value that is no literal, or too long to keep: the statement is listed as unknown }
+    end;
+end;
+
 function TDdlParser.IsPsqlModule: Boolean;
 var
   VIdx: Integer;
@@ -1408,9 +1555,8 @@ begin
     Inc(FSkipped);
 end;
 
-procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@b636 -- REVIEWED 2026-12-01 RG-MODEL.2: statement dispatcher, one guard Exit per statement kind (schema 8 added ALTER SEQUENCE / ALTER INDEX / COMMENT ON / CREATE INDEX)
+procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@b63f -- REVIEWED 2026-12-01 RG-MODEL.2: statement dispatcher, one guard Exit per statement kind (schema 8 added ALTER SEQUENCE / ALTER INDEX / COMMENT ON / CREATE INDEX)
 var
-  VUnknown: TFbDdlUnknown;
   VIdx: Integer;
   VTemporary, VUnique, VDescending: Boolean;
 begin
@@ -1479,12 +1625,7 @@ begin
     ParseComment;
     Exit;
   end;
-  VUnknown := Default(TFbDdlUnknown);
-  VUnknown.FileName := FFile;
-  VUnknown.Line := FToks[0].Line;
-  VUnknown.Text := LeftStr(string.Join(' ', Trim(pChunk).Split([#13, #10, #9, ' '], TStringSplitOptions.ExcludeEmpty)),
-    UNKNOWN_TEXT_MAX);
-  FUnknown.Add(VUnknown);
+  KeepInsertOrUnknown;
 end;
 
 procedure TDdlParser.Feed(const pText, pFileName: string);
@@ -1710,6 +1851,13 @@ begin
   Result.Model.Indices := FIndices.ToArray;
   Result.Model.FactsVersion := REPO_SCHEMA_VERSION_REGEN;
   SortSchemaModel(Result.Model);
+  for var VInsert: TInsert in FInserts do
+  begin
+    var VRecord: TArray<TNoneRecord> := NoneRecordOf(Result.Model, VInsert, Result.NoneRecords);
+    if VRecord = nil then
+      AddUnknown(VInsert.FileName, VInsert.Line, VInsert.Statement);
+    Result.NoneRecords := Result.NoneRecords + VRecord;
+  end;
   Result.Unknown := FUnknown.ToArray;
   Result.SkippedBlockStatements := FSkipped;
 end;

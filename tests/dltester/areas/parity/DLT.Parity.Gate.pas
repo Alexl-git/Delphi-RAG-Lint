@@ -47,6 +47,8 @@ type
     [Test] procedure RepoP9AgreeUnique;
     /// <summary>P7: tests\ holds no more .ps1 files than PS-COUNT.txt.</summary>
     [Test] procedure RepoP7Ratchet;
+    /// <summary>P10: the .ps1 files below tests\ are exactly those of PS-KEEP.txt, each with a reason.</summary>
+    [Test] procedure RepoP10KeepList;
     /// <summary>P8: no partial word on a DELETED runner's rows.</summary>
     [Test] procedure RepoP8NoPartialWords;
   end;
@@ -103,6 +105,14 @@ type
     [Test] procedure P7OneMorePs1;
     /// <summary>P7 RED: PS-COUNT.txt missing.</summary>
     [Test] procedure P7CountFileMissing;
+    /// <summary>P10 RED: a stray script, one with another name than run_* too.</summary>
+    [Test] procedure P10StrayScript;
+    /// <summary>P10 RED: a listed script that is gone.</summary>
+    [Test] procedure P10ListedScriptGone;
+    /// <summary>P10 RED: a row without a reason.</summary>
+    [Test] procedure P10NoReason;
+    /// <summary>P10 RED: PS-KEEP.txt missing.</summary>
+    [Test] procedure P10ListMissing;
     /// <summary>P8 RED: PARTIAL on a DELETED runner's TWINNED row.</summary>
     [Test] procedure P8PartialOnTwinnedRow;
     /// <summary>P8 RED: EDITOR-ONLY in a PARITY note of a DELETED runner.</summary>
@@ -272,6 +282,12 @@ begin
   Assert.AreEqual('', Joined(V), 'P7:'#13#10 + Joined(V));
 end;
 
+procedure TDLParityRepoTest.RepoP10KeepList;
+begin
+  var V: TArray<string>:= FChecker.CheckP10;
+  Assert.AreEqual('', Joined(V), 'P10:'#13#10 + Joined(V));
+end;
+
 procedure TDLParityRepoTest.RepoP8NoPartialWords;
 begin
   var V: TArray<string>:= FChecker.CheckP8;
@@ -308,6 +324,7 @@ begin
   Put('tests\dltester\parity\AGREE.tsv', AGREE_PASS + #13#10);
   Put(RUNNER_X, 'Check ''label one'' $true'#13#10);
   Put('tests\dltester\parity\PS-COUNT.txt', '1'#13#10);
+  Put(DLP_PSKEEP_FILE, '# path, reason'#13#10 + RUNNER_X + #9'tests a script'#9'ENGINE'#13#10);
 end;
 
 procedure TDLParitySelfTest.TearDown;
@@ -327,6 +344,7 @@ begin
     Assert.AreEqual('', Joined(C.CheckP7), 'P7');
     Assert.AreEqual('', Joined(C.CheckP8), 'P8');
     Assert.AreEqual('', Joined(C.CheckP9), 'P9');
+    Assert.AreEqual('', Joined(C.CheckP10), 'P10');
   finally
     C.Free;
   end;
@@ -510,6 +528,50 @@ begin
   end;
 end;
 
+procedure TDLParitySelfTest.P10StrayScript;
+begin
+  Put('tests\autotest\helper.ps1', 'Write-Host hi'#13#10);
+  var C: TDLParityChecker:= Checker;
+  try
+    ExpectRed(C.CheckP10, 'tests\autotest\helper.ps1 is not in', 'P10');
+  finally
+    C.Free;
+  end;
+end;
+
+procedure TDLParitySelfTest.P10ListedScriptGone;
+begin
+  Kill(RUNNER_X);
+  var C: TDLParityChecker:= Checker;
+  try
+    ExpectRed(C.CheckP10, 'the file is gone', 'P10');
+  finally
+    C.Free;
+  end;
+end;
+
+procedure TDLParitySelfTest.P10NoReason;
+begin
+  Put(DLP_PSKEEP_FILE, RUNNER_X + #9#9'ENGINE'#13#10);
+  var C: TDLParityChecker:= Checker;
+  try
+    ExpectRed(C.CheckP10, 'no reason for', 'P10');
+  finally
+    C.Free;
+  end;
+end;
+
+procedure TDLParitySelfTest.P10ListMissing;
+begin
+  Kill(DLP_PSKEEP_FILE);
+  var C: TDLParityChecker:= Checker;
+  try
+    ExpectRed(C.CheckP10, 'is missing', 'P10');
+  finally
+    C.Free;
+  end;
+end;
+
 procedure TDLParitySelfTest.P9DuplicateAgreeKey;
 begin
   Put('tests\dltester\parity\AGREE.tsv', KEY_GONE + #9'abc123'#9'PASS'#9'PASS'#9'exe' + #13#10 + KEY_GONE + #9'def456'#9'PASS'#9'PASS'#9'exe' + #13#10);
@@ -527,6 +589,7 @@ begin
   var C: TDLParityChecker:= Checker;
   try
     Assert.AreEqual('', Joined(C.CheckP9), 'P9');
+    Assert.AreEqual('', Joined(C.CheckP10), 'P10');
   finally
     C.Free;
   end;

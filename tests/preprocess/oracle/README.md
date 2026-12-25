@@ -15,7 +15,7 @@ grammar that built `third_party\dll-win64\tree-sitter-delphi13.dll`.
 
 Until it is here, or when `node` is not on PATH, every `ORACLE-DIFF` check prints
 `[SKIP] ... -- <reason>` and its runner exits **77** (SKIP), which
-`tests\run_battery.ps1` reports separately from PASS. The other checks of those
-runners still run and can still fail. See `tests\preprocess\lib\OracleRequire.ps1`.
+the battery reports separately from PASS. The other checks of those
+runners still run and can still fail. See `RequireOracle` in the Delphi twins (tests\dltester\areas\misc).
 
 Node is a TEST-ONLY dependency: the shipped drag-lint exe never calls it.

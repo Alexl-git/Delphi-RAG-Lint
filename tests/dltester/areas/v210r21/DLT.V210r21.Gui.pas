@@ -50,10 +50,10 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
-  DLT.GuiDriver;
+  DLT.GuiDriver,
+  DLT.T4e.BuiltExes;
 
 const
-  BUILD_MS = 300000;
   TEST_MS = 120000;  // hard timeout of the double-click test: the console is killed after it
   DB_FILE = 'Small.sqlite';
 
@@ -94,9 +94,7 @@ procedure TDLTV210R21GuiTest.SetupFixture;
 var
   R: TDLProcResult;
 begin
-  FExe := TDLPaths.Repo('src\tools\dl-console\Win64\Debug\dl-console.exe');
-  R := TDLProcess.Run(GetEnvironmentVariable('ComSpec'), ['/c', TDLPaths.Repo('build\build_dl_console.bat')], '', BUILD_MS);
-  Assert.AreEqual(0, R.ExitCode, R.Both);
+  FExe := DlConsoleExe;
   FWork := TPath.Combine(TDLTemp.NewTestDir('V210R21Gui', 'fixture'), 'a b');
   TDirectory.CreateDirectory(FWork);
   FProject := Scratch('Small.dpr');
@@ -111,49 +109,61 @@ procedure TDLTV210R21GuiTest.Gui_QueryJsonIsOneRow;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s1.json')]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
-    Assert.IsTrue(RunLine(App, 'query --name SmallHello ' + DbArg), App.Text('lblStatus'));
-    Assert.IsTrue(App.WaitViewCount('lvResults', 1), 'a row: ' + App.Text('memOutput'));
-    Assert.AreEqual(1, App.ViewCount('lvResults'), 'rows');
-    Assert.IsTrue(App.Shown('lvResults'), 'the list is shown');
-    Assert.IsFalse(App.Shown('memOutput'), 'the memo is hidden');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s1.json')]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
+        Assert.IsTrue(RunLine(App, 'query --name SmallHello ' + DbArg), App.Text('lblStatus'));
+        Assert.IsTrue(App.WaitViewCount('lvResults', 1), 'a row: ' + App.Text('memOutput'));
+        Assert.AreEqual(1, App.ViewCount('lvResults'), 'rows');
+        Assert.IsTrue(App.Shown('lvResults'), 'the list is shown');
+        Assert.IsFalse(App.Shown('memOutput'), 'the memo is hidden');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210R21GuiTest.Gui_QueryTextKeepsMemo;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s2.json')]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
-    Assert.IsTrue(RunLine(App, 'query --name SmallHello --db "' + Scratch('_D-RAG\' + DB_FILE) + '"'), App.Text('lblStatus'));
-    Assert.Contains(App.Text('memOutput'), 'uSmall');
-    Assert.AreEqual(0, App.ViewCount('lvResults'), 'no rows without --json');
-    Assert.IsTrue(App.Shown('memOutput'), 'the memo is shown');
-    Assert.IsFalse(App.Shown('lvResults'), 'the list is hidden');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s2.json')]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
+        Assert.IsTrue(RunLine(App, 'query --name SmallHello --db "' + Scratch('_D-RAG\' + DB_FILE) + '"'), App.Text('lblStatus'));
+        Assert.Contains(App.Text('memOutput'), 'uSmall');
+        Assert.AreEqual(0, App.ViewCount('lvResults'), 'no rows without --json');
+        Assert.IsTrue(App.Shown('memOutput'), 'the memo is shown');
+        Assert.IsFalse(App.Shown('lvResults'), 'the list is hidden');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210R21GuiTest.Gui_FindCallersJsonIsOneRow;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s3.json')]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
-    Assert.IsTrue(RunLine(App, 'query find-callers --name SmallHello ' + DbArg), App.Text('lblStatus'));
-    Assert.IsTrue(App.WaitViewCount('lvResults', 1), 'a row: ' + App.Text('memOutput'));
-    Assert.AreEqual(1, App.ViewCount('lvResults'), 'rows');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s3.json')]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
+        Assert.IsTrue(RunLine(App, 'query find-callers --name SmallHello ' + DbArg), App.Text('lblStatus'));
+        Assert.IsTrue(App.WaitViewCount('lvResults', 1), 'a row: ' + App.Text('memOutput'));
+        Assert.AreEqual(1, App.ViewCount('lvResults'), 'rows');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210R21GuiTest.Gui_LintAllJsonRowCountMatchesEngine;
@@ -164,25 +174,29 @@ var
   Doc: TJSONValue;
   Text: string;
 begin
-  R := TDLProcess.Run(TDLPaths.EngineExe, ['lint-all', '--db', Scratch('_D-RAG\' + DB_FILE), '--json'], FWork);
-  Text := R.Stdout;
-  Doc := TJSONObject.ParseJSONValue(Copy(Text, Pos('[', Text)));
-  try
-    Assert.IsTrue(Doc is TJSONArray, 'the engine answers a JSON array');
-    Expected := TJSONArray(Doc).Count;
-  finally
-    Doc.Free;
-  end;
-  Assert.IsTrue(Expected >= 1, 'positive control: the engine reports findings');
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s4.json')]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
-    Assert.IsTrue(RunLine(App, 'lint-all ' + DbArg), App.Text('lblStatus'));
-    Assert.IsTrue(App.WaitViewCount('lvResults', Expected), 'rows');
-    Assert.AreEqual(Expected, App.ViewCount('lvResults'), 'rows = engine findings');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      R := TDLProcess.Run(TDLPaths.EngineExe, ['lint-all', '--db', Scratch('_D-RAG\' + DB_FILE), '--json'], FWork);
+      Text := R.Stdout;
+      Doc := TJSONObject.ParseJSONValue(Copy(Text, Pos('[', Text)));
+      try
+        Assert.IsTrue(Doc is TJSONArray, 'the engine answers a JSON array');
+        Expected := TJSONArray(Doc).Count;
+      finally
+        Doc.Free;
+      end;
+      Assert.IsTrue(Expected >= 1, 'positive control: the engine reports findings');
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s4.json')]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
+        Assert.IsTrue(RunLine(App, 'lint-all ' + DbArg), App.Text('lblStatus'));
+        Assert.IsTrue(App.WaitViewCount('lvResults', Expected), 'rows');
+        Assert.AreEqual(Expected, App.ViewCount('lvResults'), 'rows = engine findings');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV210R21GuiTest.Gui_DoubleClickOpensFileAndLine;
@@ -193,58 +207,66 @@ var
   Dog: TThread;
   Killed: Boolean;
 begin
-  Log := Scratch('open.txt');
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s5.json'), '--open-log', Log]);
-  Done := TEvent.Create;
-  Killed := False;
-  { Hard timeout: a hung console (it hung 26 min once) is killed with its process tree, which also releases a
-    SendMessage blocked on it; the test then fails instead of holding the shard. }
-  Dog := TThread.CreateAnonymousThread(
+  TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      if Done.WaitFor(TEST_MS) = wrTimeout then
-      begin
-        Killed := True;
-        App.KillTree;
+      Log := Scratch('open.txt');
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s5.json'), '--open-log', Log]);
+      Done := TEvent.Create;
+      Killed := False;
+      { Hard timeout: a hung console (it hung 26 min once) is killed with its process tree, which also releases a
+        SendMessage blocked on it; the test then fails instead of holding the shard. }
+      Dog := TThread.CreateAnonymousThread(
+        procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-24 SELFLZ26: TThread keeps it in FatalException; the flag the test asserts stays False
+        begin
+          if Done.WaitFor(TEST_MS) = wrTimeout then
+          begin
+            Killed := True;
+            App.KillTree;
+          end;
+        end);
+      Dog.FreeOnTerminate := False;
+      Dog.Start;
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
+        Assert.IsTrue(RunLine(App, 'query find-callers --name SmallHello ' + DbArg), App.Text('lblStatus'));
+        Assert.IsTrue(App.WaitViewCount('lvResults', 1), 'a row');
+        Assert.IsFalse(TFile.Exists(Log), 'positive control: nothing opened before the double click');
+        App.DoubleClickRow('lvResults', 0);
+        Assert.IsTrue(WaitFileText(Log, 'Small.dpr:4'), 'file:line opened');
+        Assert.IsFalse(Killed, 'the console hung and was killed after the hard timeout');
+      finally
+        Done.SetEvent;
+        Dog.WaitFor;
+        Dog.Free;
+        Done.Free;
+        App.Free;
       end;
     end);
-  Dog.FreeOnTerminate := False;
-  Dog.Start;
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
-    Assert.IsTrue(RunLine(App, 'query find-callers --name SmallHello ' + DbArg), App.Text('lblStatus'));
-    Assert.IsTrue(App.WaitViewCount('lvResults', 1), 'a row');
-    Assert.IsFalse(TFile.Exists(Log), 'positive control: nothing opened before the double click');
-    App.DoubleClickRow('lvResults', 0);
-    Assert.IsTrue(WaitFileText(Log, 'Small.dpr:4'), 'file:line opened');
-    Assert.IsFalse(Killed, 'the console hung and was killed after the hard timeout');
-  finally
-    Done.SetEvent;
-    Dog.WaitFor;
-    Dog.Free;
-    Done.Free;
-    App.Free;
-  end;
 end;
 
 procedure TDLTV210R21GuiTest.Gui_ViewButtonShowsText;
 var
   App: TDLGuiApp;
 begin
-  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s6.json')]);
-  try
-    Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
-    Assert.IsTrue(RunLine(App, 'query --name SmallHello ' + DbArg), App.Text('lblStatus'));
-    Assert.IsTrue(App.WaitViewCount('lvResults', 1), 'a row');
-    App.Click('btnView');
-    Assert.IsTrue(App.Shown('memOutput'), 'the memo is shown');
-    Assert.IsFalse(App.Shown('lvResults'), 'the list is hidden');
-    Assert.Contains(App.Text('memOutput'), '"qualified_name"');
-    App.Click('btnView');
-    Assert.IsTrue(App.Shown('lvResults'), 'the list is back');
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch('s6.json')]);
+      try
+        Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
+        Assert.IsTrue(RunLine(App, 'query --name SmallHello ' + DbArg), App.Text('lblStatus'));
+        Assert.IsTrue(App.WaitViewCount('lvResults', 1), 'a row');
+        App.Click('btnView');
+        Assert.IsTrue(App.Shown('memOutput'), 'the memo is shown');
+        Assert.IsFalse(App.Shown('lvResults'), 'the list is hidden');
+        Assert.Contains(App.Text('memOutput'), '"qualified_name"');
+        App.Click('btnView');
+        Assert.IsTrue(App.Shown('lvResults'), 'the list is back');
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 initialization

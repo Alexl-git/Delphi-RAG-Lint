@@ -1,0 +1,244 @@
+program InstTrip;
+
+{ ORMINST26: an instant with its offset through the generated uINST26, the binary stream and a private embedded Firebird.
+  The load and save lines are those of regions 8 and 9 (AsSQLTimeStampOffset).
+  Prints ROUNDTRIP OK; exit 1 with FAIL <what> otherwise. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.TimeSpan, Data.DB, Data.SqlTimSt, FireDAC.Comp.Client, FireDAC.Stan.Def,
+  FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait,
+  uMicBinaryStream, uBindFx, uINST26;
+
+type
+  TCrack = class(TmcINST26);
+
+procedure Need(pOk: Boolean; const pWhat: string);
+begin
+  if pOk then
+    Exit;
+  Writeln('FAIL ', pWhat);
+  Halt(1);
+end;
+
+{ BinWrite of pFrom, BinRead into pTo }
+procedure ThroughStream(pFrom, pTo: TCrack);
+begin
+  var M: TMemoryStream:= TMemoryStream.Create;
+  try
+    var W: TMicBinaryWriter:= TMicBinaryWriter.Create(M);
+    try
+      pFrom.BinWrite(W);
+    finally
+      W.Free;
+    end;
+    M.Position:= 0;
+    var R: TMicBinaryReader:= TMicBinaryReader.Create(M);
+    try
+      pTo.BinRead(R);
+    finally
+      R.Free;
+    end;
+    Need(M.Position = M.Size, 'the stream was not read to its end');
+  finally
+    M.Free;
+  end;
+end;
+
+{ a new database beside the exe, on the private engine in the folder fb }
+function OpenScratch(pLink: TFDPhysFBDriverLink): TFDConnection;
+begin
+  var Home: string:= ExtractFilePath(ParamStr(0));
+  pLink.VendorLib:= Home + 'fb\fbclient.dll';
+  pLink.Embedded:= True;
+  Result:= TFDConnection.Create(nil);
+  Result.DriverName:= 'FB';
+  Result.Params.Values['Database']:= Home + 'scratch.fdb';
+  Result.Params.Values['User_Name']:= 'SYSDBA';
+  Result.Params.Values['CreateDatabase']:= 'Yes';
+  Result.LoginPrompt:= False;
+  Result.Open;
+end;
+
+type
+  { local time, offset, the text Firebird gives for it, its position in time }
+  TSample = record
+    Year, Month, Day, Hour, Minute, Ms, ZoneHour, ZoneMinute: Integer;
+    Text: string;
+    Order: Integer;
+  end;
+
+const
+  AUTUMN_FIRST = 0;
+  AUTUMN_SECOND = 1;
+  AUTUMN_FIRST_UTC = 2;
+  { 0 and 1: the hour 01:10 that Chicago lives twice on 2027-11-07; 2 is the same moment as 0 }
+  SAMPLES: array [0 .. 5] of TSample = (
+    (Year: 2027; Month: 11; Day: 7; Hour: 1; Minute: 10; Ms: 0; ZoneHour: -5; ZoneMinute: 0; Text: '2027-11-07 01:10:00.0000 -05:00'; Order: 3),
+    (Year: 2027; Month: 11; Day: 7; Hour: 1; Minute: 10; Ms: 0; ZoneHour: -6; ZoneMinute: 0; Text: '2027-11-07 01:10:00.0000 -06:00'; Order: 5),
+    (Year: 2027; Month: 11; Day: 7; Hour: 6; Minute: 10; Ms: 0; ZoneHour: 0; ZoneMinute: 0; Text: '2027-11-07 06:10:00.0000 +00:00'; Order: 4),
+    (Year: 2027; Month: 11; Day: 7; Hour: 1; Minute: 10; Ms: 0; ZoneHour: -3; ZoneMinute: 30; Text: '2027-11-07 01:10:00.0000 -03:30'; Order: 2),
+    (Year: 2027; Month: 11; Day: 7; Hour: 1; Minute: 10; Ms: 0; ZoneHour: 5; ZoneMinute: 30; Text: '2027-11-07 01:10:00.0000 +05:30'; Order: 1),
+    (Year: 2027; Month: 7; Day: 1; Hour: 12; Minute: 0; Ms: 123; ZoneHour: -5; ZoneMinute: 0; Text: '2027-07-01 12:00:00.1230 -05:00'; Order: 0));
+
+function Stamp(const pSample: TSample): TSQLTimeStampOffset;
+begin
+  Result:= NullSQLTimeStampOffset;
+  Result.Year:= pSample.Year;
+  Result.Month:= pSample.Month;
+  Result.Day:= pSample.Day;
+  Result.Hour:= pSample.Hour;
+  Result.Minute:= pSample.Minute;
+  Result.Fractions:= pSample.Ms;
+  Result.TimeZoneHour:= pSample.ZoneHour;
+  Result.TimeZoneMinute:= pSample.ZoneMinute;
+end;
+
+function SameFields(const pA, pB: TSQLTimeStampOffset): Boolean;
+begin
+  Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStampOffset));
+end;
+
+procedure Save(pConnection: TFDConnection; pId: Integer; pObj: TCrack);
+begin
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pConnection;
+    Q.SQL.Text:= 'UPDATE OR INSERT INTO INST26 (ID, ON_AT) VALUES (:ID, :ON_AT)';
+    Q.Params[0].AsInteger:= pId;
+    Q.Params[1].AsSQLTimeStampOffset:= pObj.ON_AT;
+    Q.ExecSQL;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ the row pId into pObj; returns the text Firebird has for the value }
+function Load(pConnection: TFDConnection; pId: Integer; pObj: TCrack): string;
+begin
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pConnection;
+    Q.Open('SELECT ON_AT, CAST(ON_AT AS VARCHAR(80)) FROM INST26 WHERE ID = ' + IntToStr(pId));
+    pObj.ON_AT:= Q.Fields[0].AsSQLTimeStampOffset;
+    Result:= Q.Fields[1].AsString;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure Trip(pConnection: TFDConnection; pId: Integer);
+begin
+  var A: TCrack:= TCrack.Create(nil);
+  var B: TCrack:= TCrack.Create(nil);
+  try
+    var V: TSQLTimeStampOffset:= Stamp(SAMPLES[pId]);
+    A.ON_AT:= V;
+    ThroughStream(A, B);
+    Need(SameFields(B.ON_AT, V), SAMPLES[pId].Text + ': changed by the stream');
+    Save(pConnection, pId, B);
+    var Text: string:= Load(pConnection, pId, A);
+    Need(Text = SAMPLES[pId].Text, SAMPLES[pId].Text + ': stored as ' + Text);
+    Need(SameFields(A.ON_AT, V), SAMPLES[pId].Text + ': changed by the database');
+  finally
+    B.Free;
+    A.Free;
+  end;
+end;
+
+procedure CheckOrder(pConnection: TFDConnection);
+begin
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pConnection;
+    Q.Open('SELECT ID FROM INST26 ORDER BY ON_AT, ID');
+    var Previous: Integer:= -1;
+    while not Q.Eof do
+    begin
+      { samples 0 and 2 are the same moment: ID decides, so Order stays ascending }
+      Need(SAMPLES[Q.Fields[0].AsInteger].Order > Previous, 'sort order at ID ' + Q.Fields[0].AsString);
+      Previous:= SAMPLES[Q.Fields[0].AsInteger].Order;
+      Q.Next;
+    end;
+    Q.Close;
+    Q.Open('SELECT DATEDIFF(MINUTE FROM A.ON_AT TO B.ON_AT) FROM INST26 A, INST26 B WHERE A.ID = 0 AND B.ID = 1');
+    Need(Q.Fields[0].AsInteger = MinsPerHour, 'the two autumn values are not one hour apart');
+  finally
+    Q.Free;
+  end;
+end;
+
+{ control: a save through AsDateTime (the zone is gone) must be visible as another stored text }
+procedure ControlAsDateTime(pConnection: TFDConnection);
+begin
+  var Obj: TCrack:= TCrack.Create(nil);
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pConnection;
+    Q.Open('SELECT ON_AT FROM INST26 WHERE ID = 1');
+    var Lossy: TDateTime:= Q.Fields[0].AsDateTime;
+    Q.Close;
+    Q.SQL.Text:= 'UPDATE OR INSERT INTO INST26 (ID, ON_AT) VALUES (100, :ON_AT)';
+    Q.Params[0].AsDateTime:= Lossy;
+    Q.ExecSQL;
+    Need(Load(pConnection, 100, Obj) <> SAMPLES[AUTUMN_SECOND].Text, 'control: AsDateTime kept the zone');
+    pConnection.ExecSQL('DELETE FROM INST26 WHERE ID = 100');
+  finally
+    Q.Free;
+    Obj.Free;
+  end;
+end;
+
+{ a new object holds the domain default, not a zero record, and can be saved }
+procedure EmptyValue(pConnection: TFDConnection);
+begin
+  var Obj: TCrack:= TCrack.Create(nil);
+  try
+    Obj.Initialize;
+    Need(SameFields(Obj.ON_AT, NoInstant), 'a new object does not hold the empty instant of the binding');
+    Save(pConnection, 101, Obj);
+    Need(Load(pConnection, 101, Obj) = '0001-01-01 00:00:00.0000 +00:00', 'empty instant');
+  finally
+    Obj.Free;
+  end;
+end;
+
+{ a value stored with a region name: the object holds the offset that is valid at that moment }
+procedure RegionName(pConnection: TFDConnection);
+begin
+  var Obj: TCrack:= TCrack.Create(nil);
+  try
+    pConnection.ExecSQL('INSERT INTO INST26 (ID, ON_AT) VALUES (102, TIMESTAMP ''2027-11-07 07:10 UTC'' AT TIME ZONE ''America/Chicago'')');
+    Load(pConnection, 102, Obj);
+    Need(SameFields(Obj.ON_AT, Stamp(SAMPLES[AUTUMN_SECOND])), 'region name: not 01:10 -06:00');
+  finally
+    Obj.Free;
+  end;
+end;
+
+begin
+  try
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    var Connection: TFDConnection:= OpenScratch(Link);
+    Connection.ExecSQL('CREATE DOMAIN D_INSTANT AS TIMESTAMP WITH TIME ZONE DEFAULT TIMESTAMP ''0001-01-01 00:00:00 UTC'' NOT NULL');
+    Connection.ExecSQL('CREATE TABLE INST26 (ID INTEGER NOT NULL PRIMARY KEY, ON_AT D_INSTANT)');
+    for var I: Integer:= Low(SAMPLES) to High(SAMPLES) do
+      Trip(Connection, I);
+    CheckOrder(Connection);
+    ControlAsDateTime(Connection);
+    EmptyValue(Connection);
+    RegionName(Connection);
+    Need(SameInstant(Stamp(SAMPLES[AUTUMN_FIRST]), Stamp(SAMPLES[AUTUMN_FIRST_UTC])), '01:10 -05:00 is not 06:10 +00:00');
+    Need(not SameInstant(Stamp(SAMPLES[AUTUMN_FIRST]), Stamp(SAMPLES[AUTUMN_SECOND])), 'the two autumn values are the same');
+    Connection.Free;
+    Link.Free;
+    Writeln('ROUNDTRIP OK');
+  except
+    on E: Exception do
+    begin
+      Writeln('FAIL ', E.ClassName, ': ', E.Message);
+      Halt(1);
+    end;
+  end;
+end.
