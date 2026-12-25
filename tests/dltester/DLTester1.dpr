@@ -1276,6 +1276,8 @@ uses
   FeatureGen.RuleExamples in '..\..\src\tools\featuregen\FeatureGen.RuleExamples.pas',
   DLT.Area.V280examples28 in 'areas\v280examples28\DLT.Area.V280examples28.pas',
   DLT.V280examples28.Pairs in 'areas\v280examples28\DLT.V280examples28.Pairs.pas',
+  DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
+  DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
   DLT.Area.V270Fonts27 in 'areas\v270fonts27\DLT.Area.V270Fonts27.pas',
   DLT.V270Fonts27.Report in 'areas\v270fonts27\DLT.V270Fonts27.Report.pas',
   DLT.Area.V270docsite27 in 'areas\v270docsite27\DLT.Area.V270docsite27.pas',

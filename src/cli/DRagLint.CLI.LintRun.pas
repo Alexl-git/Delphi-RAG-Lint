@@ -6667,6 +6667,19 @@ begin
   Result:= LowerCase(StringReplace(Result, '/', '\', [rfReplaceAll]));
 end;
 
+/// <summary>True: a program that has no unit of its own, only its program file.</summary>
+/// <param name="AProject">A .dpr, or a .dproj with the .dpr of the same name beside it.</param>
+/// <returns>False when the program file is not there, or when it or the .dproj names a unit file: that file was not found, and
+/// the project cannot be judged.</returns>
+function IsProgramWithoutUnits(const AProject: string): Boolean;
+const
+  NAMES_A_UNIT = '(?i)\bin\s*''[^'']+\.pas''|Include="[^"]+\.pas"';
+begin
+  var Main: string:= TPath.ChangeExtension(AProject, '.dpr');
+  if not (TFile.Exists(AProject) and TFile.Exists(Main)) then Exit(False);
+  Result:= not TRegEx.IsMatch(TFile.ReadAllText(Main) + TFile.ReadAllText(AProject), NAMES_A_UNIT);
+end;
+
 /// <summary>The set of source files a `--project &lt;file&gt;` lint run is scoped
 /// to: the project's compile closure, plus each closure unit's sibling .dfm.</summary>
 /// <param name="AArgs">Parsed args; ProjectPath, ExcludeGlobs, NoPreprocess and
@@ -6717,7 +6730,7 @@ begin
   finally
     Resolver.Free;
   end;
-  if Length(CR.Files) = 0 then Exit;
+  if (Length(CR.Files) = 0) and not IsProgramWithoutUnits(AArgs.ProjectPath) then Exit;
 
   Result:= TDictionary<string, Boolean>.Create;
   for F in CR.Files do
