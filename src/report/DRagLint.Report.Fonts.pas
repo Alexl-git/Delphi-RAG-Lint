@@ -13,7 +13,7 @@ unit DRagLint.Report.Fonts;
 interface
 
 uses
-  DRagLint.Report.FontCode; // dl:unit DRagLint.Report.FontCode accepted -- a place in code carries the spans that unit found
+  DRagLint.Report.FontCode; // a place in code carries the spans that unit found
 
 type
   /// <summary>What a place says about its font.</summary>

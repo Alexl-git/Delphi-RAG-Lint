@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V280ctorcall28.CallSites;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V280ctorcall28.CallSites,
+  DLT.V280ctorcall28.Readers;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

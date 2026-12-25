@@ -1317,11 +1317,13 @@ var
   Wrap   : TTextEdit;
 begin
   Result:= nil;
-  if not TryStrToInt(AFinding.SymbolName, E) then Exit;
+  if not TryStrToInt(AFinding.SymbolName, E) then Exit(RefuseFix(AFinding, 'the closing call is missing or not in the same block'));
   B:= AFinding.StartLine;
-  if (B < 1) or (E < B + 2) or (E > ALines.Count) then Exit;
-  if not (IsSingleStatementLine(ALines[B - 1]) and IsSingleStatementLine(ALines[E - 1])) then Exit;
-  if not WrapInTryFinally(AFinding.FilePath, ALines, B + 1, E - 1, Trim(ALines[E - 1]), LeadingBlanks(ALines[B - 1]), Wrap) then Exit;
+  if (B < 1) or (E < B + 2) or (E > ALines.Count) then Exit(RefuseFix(AFinding, 'no line stands between the two calls'));
+  if not (IsSingleStatementLine(ALines[B - 1]) and IsSingleStatementLine(ALines[E - 1])) then
+    Exit(RefuseFix(AFinding, 'one of the two calls shares its line with other code or a comment'));
+  if not WrapInTryFinally(AFinding.FilePath, ALines, B + 1, E - 1, Trim(ALines[E - 1]), LeadingBlanks(ALines[B - 1]), Wrap) then
+    Exit(RefuseFix(AFinding, 'a directive, a non-ASCII character or part of another statement stands between the two calls'));
   { The wrap replaces B+1..E-1; the End call it moved into the finally goes too. }
   Wrap.EndLine:= E;
   Result:= [Wrap];

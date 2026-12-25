@@ -224,8 +224,8 @@ end;
 procedure TDLV250ShowMsg25Test.HandlerUsesTheRouter;
 begin
   var LEditor: string:= Source('src\delphi-plugin\DragLint.Plugin.Editor.pas');
-  var LFrom: Integer:= LEditor.IndexOf('procedure ShowServerMessage(');
-  Assert.IsTrue(LFrom >= 0, 'Editor: ShowServerMessage is missing');
+  var LFrom: Integer:= LEditor.IndexOf('procedure ShowServerText(');
+  Assert.IsTrue(LFrom >= 0, 'Editor: ShowServerText is missing');
   var LBody: string:= LEditor.Substring(LFrom, LEditor.IndexOf('procedure HandleNotification(') - LFrom);
   Assert.IsTrue(LBody.Contains('GServerNotices.Route('), 'the router decides');
   Assert.IsTrue(LBody.Contains('AddTitleMessage(LspPaneText('), 'the Messages pane, in IDE wording');

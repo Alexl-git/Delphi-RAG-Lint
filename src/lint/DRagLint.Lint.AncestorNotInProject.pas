@@ -37,7 +37,7 @@ const
 /// <remarks>
 /// A class counts as a form / frame / data module when it is the ROOT
 /// class of the text .dfm / .fmx beside its unit (first line
-/// <c>object|inherited|inline Name: TClass</c>); a binary .dfm is skipped. The
+/// <c>object|inherited|inline Name: TClass</c>); a binary .dfm is read as its text. The
 /// ancestor is the first heritage entry, generic arguments stripped. Exempt:
 /// an ancestor name declared as a type in either index, or a dotted ancestor
 /// whose unit is a unit of either index. Never raises.
@@ -60,7 +60,7 @@ function CollectAncestorNotInProject(const AStore, ALibStore: ISymbolStore): TAr
 /// form, frame or data module.</summary>
 /// <param name="APasPath">Path of the unit that declares the class.</param>
 /// <param name="AClassName">Class name to test (case-insensitive).</param>
-/// <returns>False when no form file exists, it is binary or unreadable, or its root is another class.</returns>
+/// <returns>False when no form file exists, it is unreadable or a damaged binary one, or its root is another class.</returns>
 /// <remarks>
 /// Never raises. NOISEFIX-167: god-class / high-response skip designer forms, whose
 /// component fields and handler methods the IDE writes.

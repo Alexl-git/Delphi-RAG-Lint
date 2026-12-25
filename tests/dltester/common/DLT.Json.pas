@@ -104,6 +104,12 @@ type
     class function RequireObject(const pText, pWhat: string): TJSONObject;
   end;
 
+/// <summary>The findings of one `doc-drift --json` run, one JSON object text per finding.</summary>
+/// <param name="pOut">The stdout of the run.</param>
+/// <returns>Empty for a document without findings. Anything that is no drag-lint/doc-drift/1 document gives one line
+/// that says so, so that "no finding" and "no document" differ.</returns>
+function DriftFindingLines(const pOut: string): TArray<string>;
+
 implementation
 
 uses
@@ -243,6 +249,23 @@ end;
 class function TDLJson.RequireObject(const pText, pWhat: string): TJSONObject;
 begin
   Result:= TJSONObject(ParseOrFail(pText, pWhat, 'object', TJSONObject));
+end;
+
+
+function DriftFindingLines(const pOut: string): TArray<string>;
+begin
+  Result:= nil;
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pOut.Trim);
+  try
+    var List: TJSONArray:= nil;
+    if (Doc is TJSONObject) and (TJSONObject(Doc).GetValue<string>('schema', '') = 'drag-lint/doc-drift/1') then
+      List:= TJSONObject(Doc).GetValue('findings') as TJSONArray;
+    if List = nil then Result:= ['(no doc-drift document) ' + pOut.Trim]
+    else
+      for var Item: TJSONValue in List do Result:= Result + [Item.ToJSON];
+  finally
+    Doc.Free;
+  end;
 end;
 
 end.

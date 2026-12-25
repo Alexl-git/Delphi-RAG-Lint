@@ -2513,8 +2513,8 @@ end;
 { dfm-password-edit-unmasked (G8, CWE-549). A text-edit object of the TEdit family whose NAME
   reads like a password field and which sets no PasswordChar / Properties.EchoMode /
   Properties.PasswordChar shows the typed secret on screen. A value that leaves the field
-  readable (PasswordChar = #0, EchoMode = eemNormal) does not count as a mask. A binary .dfm
-  carries no rows and is silently skipped. }
+  readable (PasswordChar = #0, EchoMode = eemNormal) does not count as a mask. A damaged
+  binary .dfm carries no rows; the index run names it. }
 function CollectDfmPasswordEditUnmasked(const AStore: ISymbolStore): TArray<TLintFinding>;
 const
   EDIT_CLASSES: array[0..5] of string = ('TEdit', 'TMaskEdit', 'TcxTextEdit', 'TcxMaskEdit', 'TButtonedEdit', 'TLabeledEdit');

@@ -1,6 +1,6 @@
 unit DLT.T4fs8.LintallJsonStdoutClean;
 
-/// <summary>Twin of run_lintall_json_stdout_clean.ps1: `lint-all --json` / `--format json` / `lint-project --json` print ONE clean JSON array on stdout (non-empty, [ ... ], parses, no "lint-all:" progress text, with findings), the progress stays on stderr (empty on the success path of lint-all, so even the merged streams parse), text mode still reports progress with a percentage and does not parse as JSON, and `lint <file> --json` parses.</summary>
+/// <summary>Twin of run_lintall_json_stdout_clean.ps1: `lint-all --json` / `--format json` / `lint-project --json` print ONE clean JSON array on stdout (non-empty, [ ... ], parses, no "lint-all:" progress text, with findings), the progress stays on stderr (and no JSON goes there), text mode still reports progress with a percentage and does not parse as JSON, and `lint <file> --json` parses.</summary>
 /// <remarks>All 28 label occurrences of the runner (4 runs x their checks expanded, then 3 controls and the file check). A private two-unit project is indexed into a scratch DB with the engine's own `index --project`; every verb is a spawned process (library DB switched off as the runner does). No real database. Category t4fs8.</remarks>
 
 interface
@@ -116,8 +116,9 @@ begin
       FRec.Add(Rs.N + ': no ''lint-all:'' text on stdout', not X.StdOut.Contains('lint-all:'));
       if Rs.Progress then
       begin
-        FRec.Add(Rs.N + ': stderr is empty on the success path', X.StdErr.Trim.Length = 0, 'stderr=[' + X.StdErr.Trim + ']');
-        FRec.Add(Rs.N + ': merged streams parse as JSON', Parses(X.StdErr + X.StdOut));
+        { 2.8: the progress lines of the text form go to stderr under --json too }
+        FRec.Add(Rs.N + ': stderr reports the progress', S8Match(X.StdErr, 'lint-(all|project): '), 'stderr=[' + X.StdErr.Trim + ']');
+        FRec.Add(Rs.N + ': no JSON on stderr', not S8Match(X.StdErr, '(^|\n)\s*(\{|\[\s*[\{\]\r\n])'), 'stderr=[' + X.StdErr.Trim + ']');
       end;
     end;
 
@@ -149,7 +150,7 @@ begin
     Result:= Result + [Rs.N + ': stdout non-empty', Rs.N + ': stdout starts with [ and ends with ]', Rs.N + ': stdout parses as JSON'];
     if Rs.Progress then Result:= Result + [Rs.N + ': stdout has findings (control)'];
     Result:= Result + [Rs.N + ': no ''lint-all:'' text on stdout'];
-    if Rs.Progress then Result:= Result + [Rs.N + ': stderr is empty on the success path', Rs.N + ': merged streams parse as JSON'];
+    if Rs.Progress then Result:= Result + [Rs.N + ': stderr reports the progress', Rs.N + ': no JSON on stderr'];
   end;
   Result:= Result + ['control: text mode still reports progress on stderr', 'control: text mode does not parse as JSON (the parse check can fail)',
     'lint <file> --json: stdout parses'];

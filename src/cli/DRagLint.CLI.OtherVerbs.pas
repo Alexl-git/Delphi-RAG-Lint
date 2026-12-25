@@ -433,6 +433,7 @@ implementation
 
 uses
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
+  DRagLint.Core.ReparseEstimate,
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir, draglint_description, draglint_extractor_version, draglint_resolver_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
   , Winapi.Windows
@@ -2388,7 +2389,7 @@ begin
   else if Result.IndexerStale then
   begin
     Result.Verdict:= 'reparse-owed';
-    Result.Remedy := IndexRemedyFor(St, ADbPath, {AResolveOnly=}False) + '   (a re-parse: hours across the box)';
+    Result.Remedy := IndexRemedyFor(St, ADbPath, {AResolveOnly=}False) + '   (a re-parse: ' + ReparseEstimate(Result.Files, SameText(St.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_LIBRARY)) + ')';
   end
   { 2.6: before resolve-owed -- an interrupted walk also leaves the resolver stamp empty, and --resolve-only does not finish it }
   else if Result.IndexRun <> '' then
@@ -4893,6 +4894,13 @@ begin
         begin
           Writeln(ErrOutput, Format('ERROR: no manifest section includes %s -- there is no index that owns this project.',
                                     [AArgs.ProjectPath]));
+          { 2.8: the index may still lie at the place of the layout; it is named, not taken }
+          var LayoutDb: string:= ConventionDbOf(AArgs.ProjectPath);
+          if TFile.Exists(LayoutDb) then
+            Writeln(ErrOutput, Format('NOTE: there is an index at the usual place beside the project: %s -- pass it with --db.', [LayoutDb]))
+          else
+            Writeln(ErrOutput, Format('NOTE: no index at the usual place beside the project either; build it with: drag-lint index --project "%s" --db "%s"',
+              [AArgs.ProjectPath, LayoutDb]));
           WriteResolveRefusal(AArgs, 'project-not-in-manifest', nil, RepoLine); { 2.8 JSON28 }
           Exit(2);
         end;

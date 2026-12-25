@@ -14,10 +14,11 @@ key to it.
 | `g` | Touches state beyond the routine: writes a global or unit-level variable or an element of one, uses an external resource (file system, registry, network, a transaction verb), or runs SQL -- a SQL READ counts too. |
 | `h` | Frees heap storage it did not allocate -- `Dispose` / `FreeMem`, directly or through a callee that does. |
 | `s` | Writes fields of its own instance (`Self`), directly or through a method of its own that does; a write through a pointer or array held in a field counts. |
+| `o` | Writes a variable of the routine it is nested in: a local or a parameter of the enclosing routine, an element or field of one, or its `Result`. The enclosing routine itself can still be effect-free, because the variable is its own. (Since 2.8; an older build reads `o` as `?`.) |
 | `p<k>` | Writes through parameter `k`: a `var`/`out` parameter, a field of an object passed in, or the memory a pointer, dynamic array or untyped parameter gives access to (`P^:=`, `P[i]:=`, `(P + n)^:=`, `TRec(Buf).X:=`), also when the write goes through a local that was assigned from the parameter. Stepping a by-value pointer (`Inc(P)`) is no write. `k` is **0-based**, counted over the routine's declared parameters (`p0` is the first). One token per parameter. |
-| `?` | Something could not be bound or classified -- an unresolved callee, a receiver the analysis could not place, a capped parameter list, a write whose target could not be followed, an `asm` block (assembler is not analysed), or a stored token this build does not recognise. `?` is an ADMISSION, not an effect: it means "not proven", never "has an effect". |
+| `?` | Something could not be bound or classified -- an unresolved callee, a receiver the analysis could not place, a capped parameter list, a write whose target could not be followed, an `asm` block (assembler is not analysed), a `raise` in the routine itself (without the call the exception does not come), an array subscript on an object whose default property is not in the index, a name nobody resolved that may be a call, or a stored token this build does not recognise. `?` is an ADMISSION, not an effect: it means "not proven", never "has an effect". |
 
-Tokens are comma-joined in a fixed order -- `g`, `h`, `s`, then each `p<k>`
+Tokens are comma-joined in a fixed order -- `g`, `h`, `s`, `o`, then each `p<k>`
 in ascending `k`, then `?` -- so `g,p0,p3,?` is a routine that writes global
 state, writes through its first and fourth parameters, and also calls
 something the analysis could not see into. Readers ignore blanks around a
@@ -33,6 +34,16 @@ token and its case.
 
 A symbol that is not a routine with a body (a type, a field, a declaration
 without an implementation) has no `symbol_facts` row at all.
+
+## What is judged by name, and what is not
+
+`Insert`, `Delete`, `Copy`, `Round` and the other compiler intrinsics are known by
+name only in a bare call or behind `System.`. `FItems.Insert(0, S)` is a method: it is
+followed through the project index or the library index, and is `?` when neither has it.
+The same holds for a bare `Delete(0)` in a class whose ancestor is outside the index.
+A class operator (`A + B` on a record), the getter behind `X[I]` and every overload the
+resolver could not tell apart count as called. Class operators of library records are
+not followed.
 
 ## Where each reader sees it
 

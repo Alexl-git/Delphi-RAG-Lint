@@ -11928,7 +11928,9 @@ var
         try
           WalkBody(Body, False);
           { 2.8: Lock / BeginRead / TryEnter of a wrapper class only acquires; its partner method releases }
-          if TRegEx.IsMatch(NodeStr(N.ChildByField('header')), '^[^(:;]*\b\w*(lock|enter|acquire|begin(read|write|update)?)\w*\s*[(:;]', [roIgnoreCase])
+          { the verb is a word of the name: neither the noun of ReleaseLocks nor the end of UpdateBlock }
+          if TRegEx.IsMatch(NodeStr(N.ChildByField('header')),
+               '^[^(:;]*\b(?:\w*(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update)?)(?![a-z])\w*|(?i:lock|enter|acquire|beginread|beginwrite))\s*[(:;]')
              and not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]) then Acquired.Clear;
           for Pair in Acquired do
             if not ReleasedInFinally.ContainsKey(Pair.Key) then

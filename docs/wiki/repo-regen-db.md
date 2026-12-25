@@ -121,7 +121,8 @@ INSERT INTO "MEASURE" ("CODE", "LABEL") VALUES ('N/A', '-');
 - `regen-verify` wants the record in the new database. When the source has no such row, the row is left out of the row
   count and of the digest, so it is no difference; every other row is compared.
 - A none record is a child row too: a foreign key column that defaults to 0 or 'N/A' needs the none record of that parent,
-  or a row your loader adds, else phase 3 stops naming the key.
+  or a row your loader adds, else phase 3 stops naming the key. Since 2.8 `repo ddl` says so beforehand: one `WARNING:`
+  line per such key on stderr, with child, parent and key; `--json` counts them in `none_record_gaps`. The exit code stays 0.
 - A loader must not load the same key again: the primary key exists since phase 1.
 
 Proof (2.6, on copies only): a production script (121 tables) gave 36 none records through `seed-fb --ddl`; with 23 more by

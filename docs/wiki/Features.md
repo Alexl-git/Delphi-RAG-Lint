@@ -92,6 +92,7 @@ Build and maintain the per-project and library indexes.
 | [pp-profile](pp-profile) | `pp-profile` |  |
 | [purge-locals](purge-locals) | `purge-locals`; drag-lint > Index & Maintenance > Shrink Index (purge locals)... |  |
 | [Rebuild Index for This Project](Rebuild-Index-for-This-Project) | drag-lint > Index & Maintenance > Rebuild Index for This Project; `index` |  |
+| [Rebuild Library Index](Rebuild-Library-Index) | drag-lint > Index & Maintenance > Rebuild Library Index |  |
 | [Rebuild platform libraries from scratch (index --all --fresh)](Maintenance) | `index` |  |
 | [References for declaration positions](index-declaration-refs) | `index`; `usages` |  |
 | [register-project](Features) | `register-project` |  |

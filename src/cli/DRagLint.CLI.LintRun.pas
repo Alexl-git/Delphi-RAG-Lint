@@ -2761,7 +2761,7 @@ function FixPossibleCommand(const AStore: ISymbolStore; const ANaming: TNamingCo
   const ARow: TFixTierRow; const ADb: string): string;
 begin
   Result:= '';
-  if SameText(ARow.Reason, REASON_ARM_EVALUATION) or SameText(ARow.Reason, REASON_RESULT_MAY_DIFFER) then
+  if SameText(ARow.Reason, REASON_ARM_EVALUATION) or MatchText(ARow.Reason, [REASON_RESULT_MAY_DIFFER, REASON_TEXT_MAY_BE_WANTED]) then
     Exit(Format('drag-lint lint "%s" --db "%s" --fix --fix-line %d --fix-rule %s', [AFinding.FilePath, ADb, AFinding.StartLine, AFinding.RuleId]));
   if (AStore = nil) or not IsNamingFixRule(AFinding.RuleId) then Exit;
   for var T: TNamingTarget in DRagLint.Refactor.NamingFix.BuildNamingTargets(AStore, [AFinding], ANaming) do
@@ -3375,10 +3375,10 @@ begin
               TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, PreWhy);
               if (SingleAsk and SameText(PreWhy, REASON_ARM_EVALUATION))
                 { 2.7: --fix-rule naming the rule is the request; without it a batch only lists the row }
-                or (SameText(PreWhy, REASON_RESULT_MAY_DIFFER) and SameText(AArgs.FixRule, F.RuleId)) then
+                or (MatchText(PreWhy, [REASON_RESULT_MAY_DIFFER, REASON_TEXT_MAY_BE_WANTED]) and SameText(AArgs.FixRule, F.RuleId)) then
               begin
                 FixSet:= FixSet + [F];
-                PossibleNote:= POSSIBLE_FIX_NOTE;
+                if not SameText(PreWhy, REASON_TEXT_MAY_BE_WANTED) then PossibleNote:= POSSIBLE_FIX_NOTE;
               end;
             end;
           end;
@@ -3758,6 +3758,7 @@ begin
     finally
       TierEdited.Free;
     end;
+    for var Unsaid: string in UnexplainedLines(TierBook, Targeted) do Writeln(ErrOutput, Unsaid);
     if Length(DeferredOwners) - Superseded > 0 then
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) deferred -- their edits overlap an earlier fix in this pass; ' +
         'run --fix again to apply them.', [Length(DeferredOwners) - Superseded]));
@@ -3898,7 +3899,7 @@ begin
             MarkNoticeRow(UnreadRow);
             JArr.AddElement(UnreadRow);
           end;
-          Writeln(JsonDocText(JArr));
+          EmitFindingsDoc(AArgs, JsonDocText(JArr)); { 2.8: --output holds for the fix report too }
         finally
           JArr.Free;
         end; // try
@@ -8939,6 +8940,8 @@ begin
       var InScope: Boolean:= (ScopeSet = nil) or ScopeSet.ContainsKey(ScopeKey(AFile));
       Result:= Ours and InScope and not Cfg.IsPathExcluded(AFile);
     end);
+  var OtherIndexes: TArray<string>:= OtherIndexNotes;  { 2.8 SIBLING28: which other project indexes took part, on stderr and in the report }
+  for var OtherIndex: string in OtherIndexes do Writeln(ErrOutput, OtherIndex);
   LintPhase('--project scope filter');
   if ScopeSet <> nil then
   begin
@@ -9143,6 +9146,7 @@ begin
         if not LibNotRun.IsEmpty then OL.AppendLine(LibNotRun.NoteLine); { 1.70 LIBWARN: the rules, by name }
         if Length(ProgNotRun.Ids) > 0 then OL.AppendLine(ProgNotRun.NoteLine); { 2.5 DPRLESSRULES25 }
         if Withheld.Total > 0 then OL.AppendLine(Withheld.NoteLine); { 1.71 DOCFIX: rules and projects, by name }
+        for var OtherIndex: string in OtherIndexes do OL.AppendLine(OtherIndex);
         { Fix 1 (2026-08-11 review): the skip-block ("N file(s) outside the
           project's own roots skipped" + per-root breakdown) used to reach only
           the console. The report is the archived artifact -- it gets diffed
@@ -9480,11 +9484,12 @@ begin
       ANameToDb[Key]:= Cand;
     end;
   end;
-  { B16 (1.52 BK-XPROJ): the peers no manifest section names -- the copies beside a --db
-    copy, or the .groupproj peers of a DB in its own _D-RAG folder (AddDiscoveredPeers). }
+  { B16 (1.52 BK-XPROJ): the declared peers no manifest section names -- --shared-db and the .groupproj peers. 2.8
+    SIBLING28: a database that only lies beside a --db copy is none. }
   var Before: TDictionary<string, string>:= TDictionary<string, string>.Create(ANameToDb);
   try
-    AddDiscoveredPeers(AArgs.DbPath, AArgs.ProjectPath, IsCopy, ANameToDb);
+    for var Given: string in AArgs.SharedDbs do AddNamedPeer(ANameToDb, Given);
+    AddDiscoveredPeers(AArgs.DbPath, AArgs.ProjectPath, (if IsCopy then IndexedProjectFile(AArgs.DbPath) else ''), IsCopy, ANameToDb);
     { 1.68 LINTPERF3: a --library-db of this run is the platform library, never a sibling project --
       a copy set that keeps the library beside its project copies (a lane's db\ folder) had every
       cross-project pass open and scan the multi-GB library as a peer. }
@@ -9630,11 +9635,15 @@ begin
         LoadSiblingNameToDb(AArgs, NameToDb);
       end;
       if Opened.TryGetValue(LowerCase(AProjectName), St) then Exit(St);
-      if not NameToDb.TryGetValue(LowerCase(AProjectName), DbPath) then Exit;
+      if not NameToDb.TryGetValue(LowerCase(AProjectName), DbPath) then DbPath:= '';
+      { 2.8 SIBLING28: a name no declaration resolves comes from a dl:shared header; for a copy its copy counts }
+      if (DbPath = '') and not PrimaryDbRegistered(AArgs, NameToDb) then DbPath:= HeaderNamedCopy(AArgs.DbPath, AProjectName);
       if not TFile.Exists(DbPath) then Exit;
       PeerTrace('sibling-open ' + DbPath);
+      NoteOtherIndex(AProjectName, DbPath, {AOpened=}False);  { stays so when the open raises }
       St:= OpenReadOnlyStore(DbPath, RoOk);
       if not RoOk then St:= nil;
+      NoteOtherIndex(AProjectName, DbPath, RoOk);
       Opened.AddOrSetValue(LowerCase(AProjectName), St);
       if St <> nil then AKeepAlive.Add(St);
       Result:= St;

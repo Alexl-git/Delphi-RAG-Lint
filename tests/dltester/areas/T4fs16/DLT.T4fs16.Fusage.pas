@@ -1,6 +1,6 @@
 unit DLT.T4fs16.Fusage;
 
-/// <summary>Twin of run_v156_FUSAGE.ps1 (1.56 FUSAGE): the engine sub-verb `repo field-usage --fields "A,B,C" --json`. Two fixture projects (a .pas and a .dfm each; B = A minus the code use and the grid column of ID) are indexed with the private engine; the one-line JSON {"usage":[{"field":..,"kinds":[..]}]} the IDE plugin parses is checked: kinds per field, omitted unused field, upper-case names, case-insensitive folded request, the empty shape, the plain-text form, exit 2 without --fields, exit 1 without stdout for a missing index, and the sub-verb list of the unknown-sub-verb message.</summary>
+/// <summary>Twin of run_v156_FUSAGE.ps1 (1.56 FUSAGE): the engine sub-verb `repo field-usage --fields "A,B,C" --json`. Two fixture projects (a .pas and a .dfm each; B = A minus the code use and the grid column of ID) are indexed with the private engine; the one-line JSON {"usage":[{"field":..,"kinds":[..]}]} the IDE plugin parses is checked: kinds per field, omitted unused field, upper-case names, case-insensitive folded request, the empty shape, the plain-text form, exit 2 without --fields, exit 2 without stdout (the reason on stderr) for a missing index, and the sub-verb list of the unknown-sub-verb message.</summary>
 /// <remarks>Twin of run_v156_FUSAGE.ps1, check for check (17 checks, one id per runner label; a check inside the runner's "if parsed" arm only runs when the line parses, as in the runner). The ds_field_accesses seed arm of the runner is kept: when the engine emitted no code rows the rows are inserted into the scratch DB with FireDAC (the runner's DlSqlite) and a failed insert stops the fixture. The runner's missing-exe FAIL has no twin arm: the engine is the DLTESTER_ENGINE_EXE (TT3.Exe raises without it). Category T4fs16.</remarks>
 
 interface
@@ -54,7 +54,7 @@ const
   IdEmpty = 'no use -> {"usage":[]}';
   IdPlain = 'plain text: ID: dfm, grid, code';
   IdNoFields = 'no --fields -> exit 2';
-  IdMissing = 'missing index -> exit 1, no stdout';
+  IdMissing = 'missing index -> exit 2, no stdout';
   IdList = 'sub-verb list names field-usage';
   ExitUsage = 2;
 
@@ -242,7 +242,9 @@ begin
     var F: TUsageRun:= RunUsage(Work, ['--json', '--db', TT4fDb.Guard(DbA)]);
     FRec.Add(IdNoFields, F.Exit = ExitUsage, 'exit=' + IntToStr(F.Exit));
     var G: TUsageRun:= RunUsage(Work, ['--fields', 'ID', '--json', '--db', TT4fDb.Guard(Fx.P('missing.sqlite'))]);
-    FRec.Add(IdMissing, (G.Exit = 1) and (Length(G.Lines) = 0), 'exit=' + IntToStr(G.Exit));
+    var GErr: string:= TH2.Eng(Work, ['repo', 'field-usage', '--fields', 'ID', '--json', '--db', TT4fDb.Guard(Fx.P('missing.sqlite'))]).StdErr;
+    FRec.Add(IdMissing, (G.Exit = ExitUsage) and (Length(G.Lines) = 0) and GErr.Contains('no project index'),
+      'exit=' + IntToStr(G.Exit) + ' stderr=' + GErr);
 
     // the sub-verb is listed in the unknown-sub-verb message
     var H: TDLProcResult:= TH2.Eng(Work, ['repo', 'no-such-verb']);

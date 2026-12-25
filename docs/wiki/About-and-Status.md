@@ -28,7 +28,7 @@ is now the first thing in the Indexes group.
 
 | Group | What it tells you |
 |---|---|
-| **Versions** | Plugin version and BPL build time, engine version and build date, tree-sitter grammar versions, path and date of the graph viewer that the plugin starts (a warning when the one beside the engine is newer). |
+| **Versions** | Plugin version and BPL build time, engine version and build date, tree-sitter grammar versions, path and date of the graph viewer that the plugin starts (the one beside the engine in use, else the one beside the plugin). |
 | **Connections** | LSP state (connected / starting / DOWN, with the reason), whether the engine exe was found, and whether every resolved index exists on disk. |
 | **Indexes in use** | The active project and platform, then **the library index path actually in use, its size and write date, and the rule that chose it**. Then every other resolved index. An index that owes something says what (`INCOMPLETE` = the last run did not finish), how long the repair takes for its number of files, the menu item and the command line. |
 | **Configuration** | Settings that misconfigure the plugin without any visible symptom -- a bare-name `ExePath`, a `DbPathTemplate` predating the `_D-RAG` layout, a disabled library index, a missing manifest. |
