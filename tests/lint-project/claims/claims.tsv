@@ -65,7 +65,7 @@ unit-name-differs	caught	the unit name is not the file name
 var-never-set	caught	a var parameter that the routine never writes
 virtual-not-overridden	caught	a virtual method that no class overrides
 width-32-64	caught	a 64-bit value goes into a 32-bit place
-with-name-also-outside	missed	a name inside with exists outside as well
+with-name-also-outside	caught	a name inside with exists outside as well
 with-several	caught	a with statement
 accelerator-twice	caught	two captions on one form with the same accelerator key
 shortcut-twice	caught	two menu items with the same shortcut
