@@ -77,7 +77,7 @@ begin
           var Txt: string:= HelpOf(Fx, [Verb, Tok], Code);
           var N: string:= Verb + ' ' + Tok;
           FRec.Add(N + ' exit 0', Code = 0, 'code=' + IntToStr(Code));
-          FRec.Add(N + ' has no global banner', (not C4Rx(Txt, 'COMMON QUESTIONS')) and (not C4Rx(Txt, 'Delphi-RAG-Lint: symbol-aware')));
+          FRec.Add(N + ' has no global banner', (not C4Rx(Txt, 'COMMON QUESTIONS')) and (not C4Rx(Txt, 'Code intelligence for Delphi')));
           for var H: TJSONValue in S.GetValue<TJSONArray>('help') do
             FRec.Add(N + ' prints entry help line', Txt.Contains(H.Value.TrimRight));
           for var F: TJSONValue in S.GetValue<TJSONArray>('flags') do

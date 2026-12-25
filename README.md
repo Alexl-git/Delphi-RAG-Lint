@@ -15,7 +15,8 @@
 > [Issue](https://github.com/Alexl-git/Delphi-RAG-Lint/issues) with ideas, bugs,
 > or "I wish it could...".
 
-A Delphi code index + linter + refactorer (745 lint rules, 544 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
+**Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
+It keeps an index of your code (745 lint rules, 544 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -29,6 +30,51 @@ Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 > release** and an **upcoming roadmap** of everything currently planned.
 > [Features](docs/wiki/Features.md) (generated from the feature registry), and Word, [`docs/drag-lint-features-2026-09-16.docx`](docs/drag-lint-features-2026-09-16.docx).
 > Every count in it is read from the shipping build, not from the previous edition.
+
+## What it does
+
+### Explains
+
+- Ask a question about a symbol, a form or the whole project and get an answer or a chart: [ask](docs/wiki/ask.md), [diagrams and charts](docs/wiki/Diagrams-and-Charts.md).
+- See who calls what and what a change can break: [impact](docs/wiki/Impact-Blast-Radius-symbol.md), [call graph](docs/wiki/Call-Graph-Butterfly.md).
+- Get a project overview in one call, or a static HTML site of the project: [overview](docs/wiki/Overview-first-turn.md), [site](docs/wiki/site.md).
+
+### Checks
+
+- Lint rules for Pascal code, including data flow (taint) rules: [rules and features](docs/wiki/Features.md), [taint analysis](docs/wiki/taint-analysis.md).
+- SQL text checks and form (DFM) checks: [SQL rules](docs/wiki/sql-text-rules.md), [form and unit rules](docs/wiki/form-unit-consistency-rules.md).
+- Fixes for many findings, shown first and written only when you ask: [fix all](docs/wiki/Fix-all-in-project.md).
+
+### Documents
+
+- Writes DocInsight comments from facts in the index: [document](docs/wiki/document.md).
+- Finds comments that no longer match the code: [doc drift](docs/wiki/doc-drift.md).
+- Builds a static documentation site: [site](docs/wiki/site.md).
+
+### Refactors
+
+- Rename, extract method, extract interface: [rename](docs/wiki/Rename-Symbol.md), [extract method](docs/wiki/extract-method.md), [extract interface](docs/wiki/extract-interface.md).
+- Clean up `uses` clauses, checked by the compiler: [uses clean-up](docs/wiki/Uses-Cleanup-Preview-compiler-verified-this-unit.md).
+- Convert components to other components with a rules file: [component conversion](docs/wiki/Convert-Components.md).
+
+### Field repository (2-way)
+
+drag-lint is also a 2-way field repository, on top of the four groups above. One file per database keeps what your project knows about each field: caption, format, width, lookup, calculation and event code. See [field repository](docs/wiki/field-repository.md).
+
+- **Database to repository:** from a Firebird database or a DDL script. CSV, Excel and Paradox work too (experimental).
+- **Repository to database:** the DDL of a new Firebird 4 database, or changes to one table ([alter table](docs/wiki/repo-alter-table.md)).
+- **Forms to repository and back:** field and grid column properties of forms and data modules ([forms](docs/wiki/field-repository-forms.md)).
+- **Repository to Delphi units:** ORM units, data services and a constants unit.
+- **Event code travels with the field:** `OnCalcFields`, `OnGetText`, `OnSetText`, `OnValidate` and `OnChange`, and grid column and view events. Read it from a client form and write it into another form or a server data module that has persistent fields ([handlers](docs/wiki/field-repository-handlers.md)). The generated ORM and data service units do not hold this code.
+- **Checks:** `repo check`, and lint rules that compare code and forms with the repository (some are off by default): [repository rules](docs/wiki/repo-lint-rules.md), [schema rules](docs/wiki/schema-lint.md).
+- **One way only today:** a new column that exists only in code or in a form does not go into the DDL, and Delphi units are not read back into the repository.
+
+## Who it is for
+
+- **RAD Studio 13 users:** the IDE plugin.
+- **Older Delphi versions:** [DL Console](docs/wiki/dl-console.md) runs every command without the IDE.
+- **VS Code and other editors:** the [language server](docs/wiki/lsp.md) and the [VS Code extension](docs/wiki/vscode-extension.md).
+- **AI assistants:** the MCP server and the command line, see [AI-USAGE](docs/AI-USAGE.md).
 
 ## Stability
 
