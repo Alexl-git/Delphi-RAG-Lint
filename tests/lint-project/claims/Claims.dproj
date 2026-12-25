@@ -1,0 +1,20 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup><MainSource>Claims.dpr</MainSource><Platform>Win32</Platform><Config>Debug</Config><DCC_Namespace>System;Vcl;Winapi;$(DCC_Namespace)</DCC_Namespace></PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="UClaimEmpty.pas"/>
+    <DCCReference Include="UClaimFlow.pas"/>
+    <DCCReference Include="UClaimOop.pas"/>
+    <DCCReference Include="UClaimIntf.pas"/>
+    <DCCReference Include="UClaimTypes.pas"/>
+    <DCCReference Include="UClaimNames.pas"/>
+    <DCCReference Include="UClaimBool.pas"/>
+    <DCCReference Include="UClaimSharedOne.pas"/>
+    <DCCReference Include="UClaimSharedTwo.pas"/>
+    <DCCReference Include="UClaimAmbiguous.pas"/>
+    <DCCReference Include="UClaimFileName.pas"/>
+    <DCCReference Include="UClaimFileCase.pas"/>
+    <DCCReference Include="UClaimGates.pas"/>
+    <DCCReference Include="UClaimForm.pas"><Form>ClaimForm</Form><FormType>dfm</FormType></DCCReference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV171g46Test.T1V156G46Check
+	.PC-1 git one more AB commit: co 4, supports 6/4, w 0.80 (was 0.75)
+	.PC-1 hg one more AB commit: co 4, supports 6/4, w 0.80 (was 0.75)
+	.PC-2 the pair comparer rejects one weight changed
+	.PC-2 the pair comparer rejects one weight changed (hg)
+	.git --min-support 0 is refused
+	.git cap 2 lists the two heaviest
+	.git index
+	.git meta: Commits 6, Excluded 1, Gone 2, Unindexed 0, Units 4, Vcs
+	.git min-support 1: four pairs in weight order
+	.git since date 2026-01-15 equals since rev
+	.git since rev, min-support 2: one pair AB w 0.75
+	.git unknown revision is refused with a reason
+	.git whole history: AB 0.80, BC 0.57, AC 0.44, 7 commits
+	.hg --min-support 0 is refused
+	.hg cap 2 lists the two heaviest
+	.hg index
+	.hg meta: Commits 6, Excluded 1, Gone 2, Unindexed 0, Units 4, Vcs
+	.hg min-support 1: four pairs in weight order
+	.hg since date 2026-01-15 equals since rev
+	.hg since rev, min-support 2: one pair AB w 0.75
+	.hg unknown revision is refused with a reason
+	.hg whole history: AB 0.80, BC 0.57, AC 0.44, 7 commits

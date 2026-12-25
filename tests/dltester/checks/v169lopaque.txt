@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169LOpaqueDataFlowTest.DF_I1_Indexed
+TDLV169LOpaqueDataFlowTest.DF_P1_PropertyUnchanged
+TDLV169LOpaqueDataFlowTest.DF_X1_ParamReceiver
+TDLV169LOpaqueDataFlowTest.DF_X2_LocalReceiver
+TDLV169LOpaqueRestTest.LO_I1_Indexed
+TDLV169LOpaqueRestTest.LO_P3_ParenCallInit
+TDLV169LOpaqueRestTest.LO_P6_DeclaredForIn
+TDLV169LOpaqueRestTest.LO_P7_MethodBareCall
+TDLV169LOpaqueRestTest.LO_P8_NestedField
+TDLV169LOpaqueRestTest.LO_X10_NestedNestedBareCall
+TDLV169LOpaqueRestTest.LO_X11_NestedSelfCall
+TDLV169LOpaqueRestTest.LO_X1_ParenlessInit
+TDLV169LOpaqueRestTest.LO_X7_ParenlessForInElement
+TDLV169LOpaqueRestTest.LO_X8_ParenlessForInCollection
+TDLV169LOpaqueRestTest.LO_X9_NestedBareCall

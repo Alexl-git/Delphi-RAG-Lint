@@ -43,7 +43,7 @@ function DLBatteryExe: string;
 /// <param name="pWorkDir">Working folder; '' = this process's.</param>
 /// <param name="pTimeoutMs">Hard limit.</param>
 /// <returns>Exit code and output.</returns>
-/// <remarks>A nested full run deletes the evidence file it is told to write; in an exe-mode battery that would be the outer run's.</remarks>
+/// <remarks>A nested full run adds its lines to the evidence file it is told to write; in an exe-mode battery that would be the outer run's.</remarks>
 function RunDLBattery(const pArgs: array of string; const pWorkDir: string; pTimeoutMs: Cardinal): TDLProcResult;
 
 implementation

@@ -17,6 +17,17 @@ line are the supported ways to read it.
 | `change_signature` | What must change to add, remove or reorder a parameter? (plan only) | **`name`**, `add` or `remove` or `order`, `position`, `keep_default` | `change-signature --plan` |
 | `datamodule_split_plan` | How would this data module split into smaller ones? (plan only, 2.1) | **`name`**, `threshold` (a string, 0 to 1) | `datamodule split --plan` |
 
+## Read-only analysis tools (2.7)
+
+| Tool | Question | Arguments (required in bold) | Command line |
+|---|---|---|---|
+| `uses_audit` | Which `uses` entries of this file can move or go? (candidates) | **`in`** | `uses-audit --format json` |
+| `unit_cycles` | Which units use each other in a circle? | none | `cycles --format json` |
+| `call_tree` | Who calls X, and who calls those? Or what does X call? | **`qname`**, `direction` (default `callees`), `depth`, `calls_only` | `callgraph --json` |
+| `type_ancestors` | What does type T descend from or implement? | **`name`** | `query ancestors --json` |
+| `helpers_of` | Which helpers extend type T? | **`name`** | `helpers-of --json` |
+| `happens_before` | Has A happened before B on every execution? | `a` and `b`, or `preset` | `happens-before --json` |
+
 ## Plan-only refactoring tools
 
 Eight more tools show what a refactoring would change and never change it. Each runs its verb with `--preview-json` and returns one `refactor-preview/1` document: the files and unified hunks, `apply_cmd` (the command line that applies it, to be run by the user), or `refused` with a named code. They take no `apply`, `plan` or `project` argument: passing one is refused with `-32602`, and no source file is written.

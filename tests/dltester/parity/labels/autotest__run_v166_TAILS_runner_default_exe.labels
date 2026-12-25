@@ -1,5 +1,4 @@
 # autotest__run_v166_TAILS_runner_default_exe	runtime labels; the retired runner's check labels (2.5 PS25-08 AGREE run; the runner's ': detail' suffix after a PASS/FAIL label is not part of the label)
-helper exists	runtime	1	
 A1 nothing built: stderr names the fix (build / DRAGLINT_EXE / -Exe)	runtime	1	
 A1 nothing built: prints the dll-win64 path	runtime	1	
 A2 lane worktree (own Debug build only) -> the Debug build	runtime	1	

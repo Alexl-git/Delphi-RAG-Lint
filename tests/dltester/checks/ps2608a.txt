@@ -1,0 +1,81 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2608aPipemodLayoutTest.T1PipemodLayoutCheck
+	.Build-Installer.ps1 checks the module layout before ISCC
+	.Copy-PipeModules packs the 4 shipped modules byte-identical
+	.PipeModLayout.ps1 defines Test-PipeModLayout, Test-PipeModForbiddenDirs, Copy-PipeModules, Get-PipeModShipped
+	.build\PipeModLayout.ps1 exists
+	.build_draglint_win64.bat calls build_pipemod_all.bat
+	.build_pipemod_all.bat builds exactly the shipped set
+	.build_pipemod_all.bat never builds or stages the fake
+	.build_pipemod_all.bat stages through stage-pipemod.ps1
+	.controls ran
+	.dl-data-csv.dproj targets Win64 only
+	.dl-data-excel.dproj targets Win64 only
+	.dl-data-firebird.dproj targets Win64 only
+	.dl-data-paradox.dproj targets Win32 only
+	.drag-lint.iss has one Source line for {#EngineDir}\modules\*
+	.drag-lint.iss: modules go to {app}\bin\modules, core, recursesubdirs
+	.drag-lint.iss: the fake is excluded
+	.negative control: a BPL, a DLL and a 64-bit image do not fire
+	.negative control: the good layout has no problem
+	.negative control: without -RequireAll a partial layout is not a problem
+	.no build / installer / tools script copies a module into a 32-bit engine folder
+	.pack-lint-release.ps1 builds the modules
+	.pack-lint-release.ps1 packs them with Copy-PipeModules
+	.pack-lint-release.ps1 verifies them in the zip
+	.positive control: -RequireAll names a missing excel module
+	.positive control: -RequireAll names a missing shipped module
+	.positive control: Copy-PipeModules refuses a layout with the fake
+	.positive control: a 32-bit drag-lint*.exe deeper in third_party\dll\ fires
+	.positive control: a 32-bit drag-lint.exe in third_party\dll\ fires
+	.positive control: a 32-bit image in modules\ fires
+	.positive control: a 64-bit image in modules\x86\ fires
+	.positive control: a module in third_party\dll-win32\ fires
+	.positive control: an exe outside modules\ and modules\x86\ fires
+	.positive control: the module-copy detector fires
+	.positive control: the refused pack wrote nothing
+	.positive control: the test-only fake in modules\ fires
+	.positive control: the test-only fake in modules\x86\ fires
+	.stage-pipemod.ps1 copies through stage-engine.ps1 and refuses the 32-bit folders
+	.the real 32-bit engine folders hold no module and no 32-bit drag-lint*.exe
+	.the shipped set is firebird Win64, csv Win64, excel Win64, paradox Win32
+	.the staged engine layout is complete and at the right bitness
+	.x64 / x86 sample images present
+@TDLPs2608aVerifyIndexTest.T1VerifyIndexCheck
+	.--sample 3 -> 3 rows (AC1)
+	.DB bytes unchanged across all runs
+	.LspStubServer.exe built
+	.at least 4 sampled rows
+	.config without settings -> exit 2
+	.counts.match = n - 1
+	.counts.match = n - 2 (LocationLink row matched)
+	.counts.mismatch = 1
+	.counts: empty 1, error 1, mismatch 0
+	.dry run exits 0
+	.dry run prints one JSON document
+	.every dry row is outcome sampled
+	.exactly one mismatch row
+	.first line is the summary
+	.fixture index built
+	.missing DelphiLSP exe -> exit 2, stdout empty
+	.missing config -> ERROR: verify-index: on stderr, stdout empty
+	.missing config -> exit 2
+	.no --db and no --project -> exit 2
+	.no DelphiLSP started (no stub log)
+	.rate 0, empty kept out of the rate
+	.rate = 1/n
+	.rows holds exactly the planted row
+	.rows lists the empty and the error row only
+	.run A exits 1 (a mismatch)
+	.run B exits 0 (no mismatch)
+	.same seed -> same refIds in the same order (AC2)
+	.seed 2 -> a different order (AC2 control)
+	.stub saw didOpen once per file (2 files)
+	.stub saw initialize
+	.stub saw n definition requests
+	.stub saw shutdown
+	.text mode exits 1
+	.the child is gone when the verb exits (AC19)
+	.the empty row was asked twice (n + 1 definition requests)
+	.the mismatch row carries the LSP location

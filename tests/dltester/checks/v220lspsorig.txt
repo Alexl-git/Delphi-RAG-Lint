@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220MemberOriginTest.DryRunWritesNothing
+TDLV220MemberOriginTest.LintFileFires
+TDLV220MemberOriginTest.NoOriginRowSilent
+TDLV220MemberOriginTest.OriginRowFires
+TDLV220MemberOriginTest.ReportLinksOneTable
+TDLV220MemberOriginTest.RowsInRepository

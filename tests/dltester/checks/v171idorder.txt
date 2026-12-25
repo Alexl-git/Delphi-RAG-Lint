@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171StoreOrderTest.P1_IdsDiffer
+TDLV171StoreOrderTest.X10_DeclContains
+TDLV171StoreOrderTest.X11_Top
+TDLV171StoreOrderTest.X12_Graph
+TDLV171StoreOrderTest.X13_DeadCode
+TDLV171StoreOrderTest.X14_LintAll
+TDLV171StoreOrderTest.X15_UsesReport
+TDLV171StoreOrderTest.X16_Diff
+TDLV171StoreOrderTest.X17_AmbiguousCall
+TDLV171StoreOrderTest.X18_ResolvedCallers
+TDLV171StoreOrderTest.X19_DuplicateGuid
+TDLV171StoreOrderTest.X1_UsesTarget
+TDLV171StoreOrderTest.X20_FixtureOrder
+TDLV171StoreOrderTest.X2_CallTarget
+TDLV171StoreOrderTest.X3_DfmLink
+TDLV171StoreOrderTest.X4_ClassRefArg
+TDLV171StoreOrderTest.X5_QueryName
+TDLV171StoreOrderTest.X6_QueryQName
+TDLV171StoreOrderTest.X7_FindCallers
+TDLV171StoreOrderTest.X8_Undocumented
+TDLV171StoreOrderTest.X9_KindList

@@ -48,7 +48,7 @@ begin
   var AllHere: Boolean:= True;
   for var K: Integer:= 0 to 1 do
   begin
-    P[K]:= TDLPaths.Repo(Rel[K]);
+    P[K]:= if K = 1 then TDLPaths.CommittedManifest else TDLPaths.Repo(Rel[K]);
     var Ok: Boolean:= TFile.Exists(P[K]);
     FRec.Add(Nm[K] + ' manifest present', Ok, Rel[K]);
     if not Ok then

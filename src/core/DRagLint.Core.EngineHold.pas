@@ -245,6 +245,7 @@ function IsEngineHoldNote(const AText: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows
   , System.SysUtils
   , System.IOUtils
@@ -261,7 +262,7 @@ const
   HOLD_LOCK_FILE  = 'engine-hold.lock'; // beside, not inside, the owners dir: it is not an owner
   HOLD_OWNER_MAX  = 64;
   LOCK_TRIES      = 40;
-  LOCK_RETRY_MS   = 50;                 // 40 x 50 ms: two seconds, then go ahead unlocked
+  LOCK_RETRY_MS   = 50;                 // 40 tries with a pause of 50 ms: measured about 3 s (Release) to 6 s (Debug) for a blocked command; then go ahead unlocked
 
 function EngineHoldDir: string;
 var
@@ -350,7 +351,7 @@ end;
 
 procedure WriteDeadline(const APath: string; ADeadline: Int64);
 begin
-  if not ForceDirectories(ExtractFileDir(APath)) then RaiseLastOSError;
+  if not TryCreateFolder(ExtractFileDir(APath)) then RaiseLastOSError;
   TFile.WriteAllText(APath, IntToStr(ADeadline), TEncoding.ASCII);
 end;
 
@@ -430,7 +431,7 @@ var
   Attempt: Integer;
 begin
   Result:= nil;
-  if not ForceDirectories(EngineHoldDir) then Exit; { no directory: the write that follows reports why }
+  if not TryCreateFolder(EngineHoldDir) then Exit; { no directory: the write that follows reports why }
   for Attempt:= 1 to LOCK_TRIES do
   begin
     try

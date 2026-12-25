@@ -3,7 +3,9 @@ program LintConfigTests;
 {$APPTYPE CONSOLE}
 
 uses
+  DRagLint.Core.JsonFile in '..\..\src\core\DRagLint.Core.JsonFile.pas',
   System.SysUtils, System.IOUtils,
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
   DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Project.OwnRoots in '..\..\src\project\DRagLint.Project.OwnRoots.pas',

@@ -1,0 +1,301 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4bs1CyclefixA1ReindexTest.T1CyclefixA1ReindexCheck
+	.control 1 dry run: exit 1, stale-file, no reindex_before
+	.control 2 --no-reindex: exit 1, stale-file
+	.control 3 second pass: exit 1, stale-file "still stale after a re-index"
+	.control 4 untouched copy: no reindex_before
+	.main exit 0
+	.main no stale-file refusal
+	.main reindex_before.status = ok, files >= 1
+	.main the plan was applied (a new unit exists in the copy)
+	.scratch: the A1 re-index scratch (reindex-before.log, rerun.out) is deleted when the run ends
+@TDLT4bs1CyclefixAtomicTest.T1CyclefixAtomicCheck
+	.a: backups[] has 4 entries
+	.a: compile.status = ok
+	.a: cycles on the re-indexed DB prints 2 groups
+	.a: exit 0
+	.a: mode = apply
+	.a: ok = true, exit_code 0
+	.a: one .BCK<n> backup per edited file (4)
+	.a: recovery.txt written
+	.a: reindex.status = done
+	.a: the new leaf DemoGagePort.Untangle.pas is written
+	.a: the new leaf exists
+	.a: verified = true
+	.a: written[] = 5 files (4 edited + 1 new)
+	.b: DB copy unchanged
+	.b: exit 2
+	.b: no .BCK left
+	.b: no .Untangle.pas left
+	.b: no recovery.txt left
+	.b: refusal write-failed in the cycle
+	.b: says rolled back, project not changed
+	.b: text run: exit 2 and the rollback line
+	.b: text run: tree still byte-identical
+	.b: tree byte-identical
+	.c: DB copy unchanged
+	.c: exit 0
+	.c: reindex.status = skipped
+	.c: the files are written
+	.c: verified = false, reason not re-indexed
+	.d: compile.status = ok, two builds
+	.d: exit 0
+	.d: repairs[0].code = E2015
+	.d: stderr announces TEST BREAK active
+	.e: compile.status = ok, two builds
+	.e: exit 0
+	.e: repairs[0].code = E2010
+	.e: stderr announces TEST BREAK active
+	.f: DB copy unchanged
+	.f: compile.status = error with the dcc lines
+	.f: exit 1
+	.f: no new leaf, no .BCK, no recovery.txt
+	.f: no repair was made
+	.f: refusal compile-error
+	.f: rolled_back = true
+	.f: tree byte-identical
+	.g: reindex.status = skipped, reason names the project index rule
+	.g: the directory DB is unchanged
+	.g: the plan was applied (compile ok)
+	.g: verified = false
+	.h: exit 1
+	.h: nothing written
+	.h: refusals[0].kind = build-timeout
+	.h: stderr announces the timeout seam
+	.i: DemoGagePort.pas still starts with the UTF-8 BOM
+	.i: bytes AND mtimes of every file (BOM unit, recovery.txt) restored
+	.i: compile-error rollback, exit 1
+	.j: DB copy unchanged
+	.j: bytes AND mtimes of every file restored
+	.j: error says rolled back, project not changed
+	.j: exit 2
+	.j: refusal build-error carrying the exception message
+	.j: rolled_back = true
+	.k: outside TEMP the seam is ignored: exit 0, 5 files written
+	.setup: demo indexed
+@TDLT4bs1CyclefixB3Test.T1CyclefixB3Check
+	.a0 indexed
+	.a1 mechanical (plan dump)
+	.a2 the edge r1form -> r1title is cut by routine-call inversion
+	.a3 Step 3 creates R1Title.Untangle with both pointer types and both variables
+	.a4 the line that calls both routines is rewritten once, with both pointers
+	.a5 R1Title gets ONE initialization section with both assignments
+	.a6 the follower applies it (exit 0)
+	.a7 re-indexed
+	.a8 no cycle remains
+	.b0 indexed
+	.b1 mechanical (plan dump)
+	.b2 the edge r1form -> r1title is cut by routine-call inversion
+	.b3 the new leaf holds the const AND the pointer
+	.b4 R1Title loses the const and assigns the pointer
+	.b5 the follower applies it (exit 0)
+	.b6 re-indexed
+	.b7 no cycle remains
+	.c0 indexed
+	.c1 mechanical (plan dump)
+	.c2 the leaf declares the enum, then the pointer type that names it
+	.c3 the follower applies it (exit 0)
+	.c4 re-indexed
+	.c5 no cycle remains
+	.d0 indexed
+	.d1 still refused: signature-in-cycle
+	.e0 the declaration was found
+	.e1 indexed
+	.e2 refused: unsupported-directive naming R1TitleLen
+@TDLT4bs1CyclefixCancelTest.T1CyclefixCancelCheck
+	.c1 the edits are on disk when the cancel is sent (mid-apply)
+	.c10 no line says Verdict: mechanical
+	.c2 every backup holds the pre-run bytes of its source
+	.c3 the engine exits 1 within 60 s of the stand-down request
+	.c4 its document says "cancelled -- rolled back"
+	.c5 every source is byte-identical to its backup (as captured mid-run)
+	.c6 the tree is byte-identical to before (no new leaf, no .BCK, no recovery.txt)
+	.c7 the parked build is gone (the engine killed its own build tree)
+	.c8 positive: the text says cancelled -- rolled back
+	.c9 its verdict line is refused
+	.setup: demo indexed
+	.setup: the after-build parked (the run reached it)
+	.setup: the text run reached the after-build
+	.t1 exit 1 with refusal build-timeout within 60 s
+	.t2 nothing written
+	.v1 exit 2 and the message names --build-timeout
+@TDLT4bs1CyclefixPlanWordingTest.T1CyclefixPlanWordingCheck
+	.Part A changed the demo sources
+	.Part A of cycle 1 applied (exit 0)
+	.a0 Part B item for TDemoSettings found
+	.a1 item says "Used by: only the moved var `GDemoSettings`"
+	.b1 edge line names the routine and the interface unit
+	.c1 stdout has no "(loaded defaults" note
+	.c2 stdout ends with plan text, not a note
+	.c3 control: the note is on stderr (defaults file written by this runner)
+	.demo indexed
+	.demo re-indexed
+	.plan exit 0
+@TDLT4bs1CyclefixTimeoutsTest.T1CyclefixTimeoutsCheck
+	.T1 the engine and plugin constants parse
+	.T2 the engine's default build limit is 0 (none)
+	.T3 the plugin CYCLE_FIX_TIMEOUT_MS is 0 (none)
+	.T4 ProcRun reads a limit <= 0 as no deadline
+	.T5 the plugin cancel grace is above the engine's CChildStandDownMs
+	.T5b positive control: an equal grace is NOT above
+	.T6 every IDE cycle-fix job takes a graceful Cancel (3 of 3)
+	.T7 ChildApplyLimitMs: INFINITE when unbounded, else 3 builds + CReindexSteps + CKillMarginMs
+@TDLT4bs1DriftTest.T1DriftCheck
+	.drift count 1
+	.index rootA exits 0
+	.rootA clean
+	.rootA not missing
+	.rootB (has .pas) flagged
+	.rootB missing
+	.rootC (no source) NOT flagged
+@TDLT4bs1EncodingIngestTest.T1EncodingIngestCheck
+	.HighByte.pas NOT skipped
+	.HighByte.pas has 0xA9 byte
+	.HighByte.pas has 0xAE byte
+	.HighByte.pas indexed (-> line present)
+	.HighByte.pas produced symbols (> 0)
+	.Utf16.pas NOT skipped
+	.Utf16.pas indexed (-> line present)
+	.Utf16.pas produced symbols (> 0)
+	.Utf16.pas starts FF FE (UTF-16LE BOM)
+	.index exits 0
+	.query --text Micronite exits 0
+	.query --text finds the transcoded literal
+@TDLT4bs1FileFactsV25ReadCompatTest.T1FileFactsV25ReadCompatCheck
+	.FRESH the engine creates dfm_properties and comment_facts
+	.VACUITY schema --format json lists tables
+	.VACUITY the fixture was indexed
+	.W index into the v24 copy: exit 0, both tables created
+	.v23 F forms-csv falls back to the text, no AV
+	.v23 L lint-tree reads it, no AV
+	.v23 Q query answers
+	.v23 S schema reads it and the dropped tables stay absent
+	.v24 F forms-csv falls back to the text, no AV
+	.v24 L lint-tree reads it, no AV
+	.v24 Q query answers
+	.v24 S schema reads it and the dropped tables stay absent
+@TDLT4bs1FlowcheckerProfileBreakdownTest.T1FlowcheckerProfileBreakdownCheck
+	.A1 phase line present: CFG build
+	.A1 phase line present: definite-assignment replay
+	.A1 phase line present: definite-assignment solve
+	.A1 phase line present: escape rest
+	.A1 phase line present: escape solve
+	.A1 phase line present: interface derefs
+	.A1 phase line present: liveness
+	.A1 phase line present: var table
+	.A1 the breakdown header is printed under DRAGLINT_PROFILE
+	.A2 both the slot and the breakdown total were parsed
+	.A2 the breakdown SUMS to the slot it decomposes (0.75..1.05)
+	.A2 the slot printed enough precision to be divisible (vacuity guard)
+	.A3 CONTROL findings are IDENTICAL with and without the profiler
+	.A3 CONTROL the plain run prints NO breakdown
+	.VACUITY the fixture produced findings at all
+@TDLT4bs1FormsmapCommentScrubTest.T1FormsmapCommentScrubCheck
+	.notrail: REAL-CAPTION control -- edge captioned 'Real'
+	.notrail: brace-comment caller ignored
+	.notrail: caption did not fall back to '(via OpenReal)'
+	.notrail: csv exists
+	.notrail: fixture copy really has no trailing EOL
+	.notrail: forms-csv exits 0
+	.notrail: index exits 0
+	.notrail: line/star-paren comment caller ignored
+	.notrail: no form reported unresolved
+	.notrail: root form present as the main form
+	.trail: REAL-CAPTION control -- edge captioned 'Real'
+	.trail: brace-comment caller ignored
+	.trail: caption did not fall back to '(via OpenReal)'
+	.trail: csv exists
+	.trail: forms-csv exits 0
+	.trail: index exits 0
+	.trail: line/star-paren comment caller ignored
+	.trail: no form reported unresolved
+	.trail: root form present as the main form
+@TDLT4bs1FunctionResultNoreturnPathsTest.T1FunctionResultNoreturnPathsCheck
+	.G1 guard raise CreateFmt
+	.G2 guard raise Exception.Create
+	.G3 raise in nested begin/end
+	.G4 except handler re-raises
+	.G5 Halt(1) arm
+	.G6 Abort arm
+	.G7 Exit(0) guard
+	.G8 out param guard raise
+	.L1 Halt(1) with a live object -> no object-leak
+	.L2 raise with a live object -> object-leak (positive control)
+	.P1 plain Exit before assignment -> fires
+	.P2 raise arm + fall-through arm unassigned -> fires
+	.P3 guard raise then partial assignment -> fires
+	.P4 out param, plain Exit before assignment -> fires
+	.S1 empty except handler
+	.S2 on E do Writeln handler
+	.U1 class declares its own Abort
+	.U2 user Abort: no object-leak on L
+	.U2 user Abort: no write-only-local on L
+	.U3 qualified System.SysUtils.Abort
+	.U4 qualified System.Halt(1)
+	.U5 local routine named Halt
+	.U6 ancestor outside the unit (cannot tell)
+	.U7 in-unit ancestor chain without Abort
+	.U8 Abort inside with (cannot tell)
+	.all twelve edge-case routine headers located
+	.all twelve routine headers located
+	.every finding carries a start_line (shape check)
+@TDLT4bs1IfelseWalkerAuditTest.T1IfelseWalkerAuditCheck
+	.C if-expr counts the real inline if only
+	.D else-arm arg flow row
+	.L condition-defined V is not read-before-assign (62)
+	.L else-arm read (69) fires
+	.L exactly 3 findings
+	.L positive control PlainRead (83) fires
+	.L then-arm read (76) fires
+	.P branch calls, one call row each
+	.S else-arm out arg does not kill the store (89)
+	.S positive control PlainOut (99) fires
+	.index
+@TDLT4bs1LargeMagicNumberFloatTest.T1LargeMagicNumberFloatCheck
+	.CONTROL: integer GInt := 12345 STILL fires (line 18)
+	.a large float 12345.5 does NOT fire (line 20)
+	.float statement literals 0.01 / 1.5e3 / 3.14159 do NOT fire (lines 15-17)
+	.initialised float var 0.1 / 0.01 do NOT fire (lines 8, 9)
+@TDLT4bs1LocalFieldPrefixAutofixTest.T1LocalFieldPrefixAutofixCheck
+	.a local named exactly the prefix is left alone
+	.a local stripping to a digit-leading name is left alone
+	.and it SAYS why (autofix_off)
+	.assignment site renamed
+	.declaration renamed (FHandle -> Handle)
+	.declaration renamed (FLastError -> LastError)
+	.expression/use site renamed
+	.no F-prefixed local survives
+	.with autofix_off the file is untouched
+@TDLT4bs1V153AutodocTest.T1V153AutodocCheck
+	.BANNER TArr got its facts block
+	.BANNER a genuine summary between banners is kept once, with facts
+	.BANNER a genuine summary is still carried (positive control)
+	.BANNER control: the apply wrote docs
+	.BANNER every four-slash line survives, in order
+	.BANNER no slashes harvested into a summary
+	.BANNER/NOTE pass 2 is a no-op
+	.COMMENT CAfterUrl (code, directive or string) stays silent
+	.COMMENT CBound (code, directive or string) stays silent
+	.COMMENT CBraceOnly (comments only) is reported
+	.COMMENT CDirective (code, directive or string) stays silent
+	.COMMENT CDocOnly (comments only) is reported
+	.COMMENT CInString (code, directive or string) stays silent
+	.DI no entry is repeated
+	.DI one entry for a type registered twice alike
+	.DI two DIFFERENT registrations both stay (control)
+	.FIXER control: the member and its doc were deleted
+	.FIXER the banner above it stays
+	.NOTE a multi-line note keeps its lines
+	.NOTE a one-line note stays one line
+	.RESCAN a dry run leaves the fingerprint of the project index alone
+	.RESCAN a genuine tamper still WARNs (control)
+	.RESCAN an attribute line above a heading is not tampering (no WARN)
+	.RESCAN control: --unit on a genuine tamper WARNs
+	.RESCAN control: the dry run still proposes docs
+	.RESCAN control: the project index carries its own build (win64, cfg)
+	.RESCAN document --project re-parses the tampered file only
+	.RESCAN pass 2 of uSvcA is a no-op after a reindex
+	.RESCAN pass 2 of uSvcB is a no-op after a reindex
+	.RESCAN the rescan keeps the build fingerprint (--project)
+	.RESCAN the rescan keeps the build fingerprint (--unit)

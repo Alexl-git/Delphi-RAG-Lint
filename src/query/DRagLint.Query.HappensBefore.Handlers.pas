@@ -780,6 +780,7 @@ function HbPrefixMissText(const pOrder: THbHandlerOrder; const pTarget: string):
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
 , System.Classes
 , System.Math
@@ -969,7 +970,7 @@ begin
   begin
     L:= nil;
     try
-      if FileExists(pPath) then L:= TFile.ReadAllLines(pPath);
+      if FileExists(pPath) then L:= TSourceFile.ReadAllLines(pPath);
     except
       on EInOutError do L:= nil;
       on EFileStreamError do L:= nil;

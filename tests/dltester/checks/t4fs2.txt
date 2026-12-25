@@ -1,0 +1,349 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs2HoverCrossdbUsesGuardTest.T1HoverCrossdbUsesGuardCheck
+	.H1 CLI hover Value (A,B): Used in: names GoA
+	.H1 CLI hover Value (A,B): Used in: names GoB (the B-only use)
+	.H2 CLI hover GetValue (A,B): Used in (via property Value): names GoB
+	.H3 CLI hover --format json (A,B): facts name GoB
+	.L1 LSP hover Value (A,B): names GoA
+	.L1 LSP hover Value (A,B): names GoB
+	.L2 LSP hoverBundle facts (A,B): name GoB
+	.P1 CLI hover GetValue (A only): GoA, never GoB
+	.P1 CLI hover Value (A only): GoA, never GoB
+	.P1 LSP (A only): hover names GoA, never GoB
+	.P1 LSP (A only): hoverBundle never names GoB
+	.fixture: both DBs indexed
+@TDLT4fs2HoverDocDirectivesTest.T1HoverDocDirectivesCheck
+	.MVirtual: hover and doc block render the SAME directives
+	.doc block for MCombo   HAS a Directives line
+	.doc block for MPlain has NO Directives line
+	.doc block for MVirtual HAS a Directives line
+	.hover MCombo   HAS a Directives fact
+	.hover MCombo reads 'Directives: virtual; overload; stdcall'
+	.hover MPlain has NO Directives fact
+	.hover MVirtual HAS a Directives fact
+	.hover MVirtual reads 'Directives: virtual'
+	.index exits 0
+@TDLT4fs2HoverImplementorsTest.T1HoverImplementorsCheck
+	.C22 [json] interface method hover has an 'Implemented by' line
+	.C22 [json] it names TWorkerAlpha.Work
+	.C22 [json] it names TWorkerBeta.Work
+	.C22 [json] uFixM.TWorkerAlpha.Plain is a class method: no 'Implemented by' member line
+	.C22 [json] uFixM.TWorkerAlpha.Work is a class method: no 'Implemented by' member line
+	.C22 [md] interface method hover has an 'Implemented by' line
+	.C22 [md] it names TWorkerAlpha.Work
+	.C22 [md] it names TWorkerBeta.Work
+	.C22 [md] uFixM.TWorkerAlpha.Plain is a class method: no 'Implemented by' member line
+	.C22 [md] uFixM.TWorkerAlpha.Work is a class method: no 'Implemented by' member line
+	.C22 [plain] interface method hover has an 'Implemented by' line
+	.C22 [plain] it names TWorkerAlpha.Work
+	.C22 [plain] it names TWorkerBeta.Work
+	.C22 [plain] uFixM.TWorkerAlpha.Plain is a class method: no 'Implemented by' member line
+	.C22 [plain] uFixM.TWorkerAlpha.Work is a class method: no 'Implemented by' member line
+	.V the fixture index was built
+	.V2 POSITIVE CONTROL implementors answers TWorkerAlpha.Work for IWorker.Work
+@TDLT4fs2HoverInheritedPropTypeTest.T1HoverInheritedPropTypeCheck
+	.--rebuild re-fills the row
+	.CONTROL: LSP hover on TBase.Text shows its own type
+	.CONTROL: TBase.Text names no ancestor
+	.LSP hover at a same-class use site shows Text: string
+	.LSP hover names the declaring ancestor
+	.LSP hover on a local var shows L: Integer
+	.LSP hover on the re-publication shows property Text: string
+	.LSP left the stored type alone
+	.LSP use-site hover chose the re-publication (premise)
+	.NEGATIVE: a method has no type field value
+	.TBase.Text has NO declared_in
+	.TBase.Text json type = string
+	.TBase.Text signature is string in the index
+	.TDerived.Text signature is the filled : string
+	.hover --write-back is gone (rejected)
+	.hoverBundle model declared_in = uPropBase.TBase
+	.hoverBundle model type = string
+	.index exits 0
+	.json declared_in = uPropBase.TBase
+	.json parses
+	.json signature = string (the plugin renders signature)
+	.json type = string
+	.md names the declaring ancestor
+	.md shows Text: string
+	.own-accessor generic: signature keeps the full type
+	.own-accessor generic: type = TDictionary<string, Integer>
+	.plain shows Text: string + the ancestor
+	.re-published generic: declared in uPropBase.TBase
+	.re-published generic: signature = the full type
+	.re-published generic: type = TDictionary<string, Integer>
+	.second hover md: no doubled colon
+	.second hover: signature normalised (no leading colon)
+	.second hover: still declared in uPropBase.TBase
+	.second hover: type = string
+	.uPropBase.CMax json type = Integer
+	.uPropBase.GVal json type = Double
+	.uPropBase.TDerived.FCount json type = Integer
+	.uPropBase.TDerived.Run.AName json type = string
+	.uPropBase.TDerived.Run.L json type = Integer
+@TDLT4fs2HoverInterfaceImplementorsTest.T1HoverInterfaceImplementorsCheck
+	.P1 POSITIVE CONTROL hover resolves the interface symbol
+	.T1 hover on an interface names its IMPLEMENTING CLASSES
+	.T2 the implementors appear under an Implemented-by label
+	.T3 a DERIVED INTERFACE is reported separately, not as an implementation
+	.T3b the derived interface is NOT listed as an implementing class
+	.T4 ABSENCE CONTROL an interface with NO implementor does not fabricate one
+	.T5 CAP CONTROL more implementors than the cap reports the truncation
+	.T5b CAP CONTROL the shown list really is capped
+	.T6 hover --format json carries the same fact as --format md
+	.V the fixture index was built
+	.V2 POSITIVE CONTROL the index knows TWorkerAlpha descends from IWorker
+@TDLT4fs2HoverMemberGuardTest.T1HoverMemberGuardCheck
+	.built both split indexes
+	.built the combined index
+	.cross-store did NOT resolve to a decoy
+	.cross-store hover returned something
+	.cross-store names THolderBase
+	.did NOT resolve to a decoy Assign
+	.did not report a decoy parameter
+	.hover at the first char resolves THolderBase
+	.hover at the last char resolves THolderBase
+	.hover returned something at all
+	.hovering the trailing semicolon yields no symbol
+	.located the "Holder.Assign(Src);" probe
+	.located the "Holder.UniqueMemberNameZZ;" probe
+	.names the OWNING type THolderBase
+	.shows the real parameter ASource
+	.unique member hover returns content
+	.unique member names UniqueMemberNameZZ
+@TDLT4fs2HoverMemberOverloadGuardTest.T1HoverMemberOverloadGuardCheck
+	.1 L.Format(2): the ancestor's 0..1-parameter Format
+	.2 L.Format(Sb, 'a', 'b'): the leaf's own 3-parameter Format
+	.3 L.Format(): the default parameter fits the ancestor's
+	.4 L.Format(Sb, / 'a', 'b'): 3 args over 2 lines: the leaf's
+	.5 L.Done(1, 2): nothing fits: nearest, as before
+	.6 L.Format( / 2 / ): 1 arg over 3 lines: the ancestor's (HOVER-OVL)
+	.fixture index built
+@TDLT4fs2ImplementorsGuardTest.T1ImplementorsGuardCheck
+	.A1 ask implementors: exit 0, 7 implementors, rows anchored (RunJob, TOverJob.Execute)
+	.A1 control: an unknown target is refused (exit 1)
+	.E1 unknown target: exit 1
+	.E2 ambiguous bare name: exit 2, candidates listed
+	.E3 bad --format: exit 2
+	.F1 text: heading and clause label
+	.F2 dot chart
+	.F3 mermaid chart
+	.L1 codeLens: "5 implementors" above IJob.Execute (distinct answering methods)
+	.L1 codeLens: "7 implementors" above IJob
+	.L1 control: no implementors lens on a class line
+	.L2 draglint/callerCounts carries implementors (plugin lens)
+	.M1 get_wiring no longer claims "who implements IFoo"; points at get_implementors
+	.M1 tools/list carries get_implementors
+	.M2 control: unknown target is an error, not an empty answer
+	.M2 get_implementors IJob.Execute: implementors/1 naming RunJob
+	.T1 TDelegatingJob how=delegated by Inner
+	.T1 TInheritedJob how=via IJobEx
+	.T1 TSubJob how=inherited from TPlainJob
+	.T1 control: TBaseJob / TNotAJob absent
+	.T1 exactly the seven implementors
+	.T1 exit 0
+	.T2 TDelegatingJob answered by delegation (property Inner), nothing unanswered
+	.T2 TInheritedJob answered by TBaseJob.Execute
+	.T2 TOverJob answered by its own override
+	.T2 TSubJob answered by TPlainJob.Execute
+	.T2 control: TBaseJob not an implementor
+	.T2 control: TVirtJob answered by TVirtJob.Execute
+	.T2 exit 0
+	.T2 seven answered
+	.T3 clause edge certain, labelled Execute = RunJob
+	.T3 control: phantom TRenamedJob.Execute never printed
+	.T3 resolution clause names RunJob
+	.T4 --uses: the interface site, via IJob.Execute
+	.T4 IJob.Execute: 1 call site in UseIt
+	.T4 IJob.Name: 1 read
+	.T4 control: no sites without --uses
+	.T4 implementor answers IJob.Execute
+	.T5 IJob.Execute -> TBaseJob.Execute (inherited)
+	.T5 IJobEx.Cancel -> TInheritedJob.Cancel
+	.T5 TDelegatingJob: both members delegated to Inner
+	.T5 three members, none unanswered
+	.T6 LSP implementation of IJob.Execute = the five answering bodies
+	.T6 control: not the phantom clause line, not TNotAJob
+	.T7 empty answer: exit 0, schema, every array present
+	.T8 src\cli: IParser.Parse -> the five parsers (TMarkdownParser since 1.47, TTextDocParser since 1.69)
+	.fixture indexed
+@TDLT4fs2IndexFillPropTypesTest.T1IndexFillPropTypesCheck
+	.CONTROL: TBase.Text keeps its own extracted string
+	.TDerived.Text = : Integer
+	.TDerived.Text = : string
+	.TDerived.Text re-filled = : Integer
+	.TMid.Text = : Integer
+	.TMid.Text = : string
+	.TMid.Text re-filled = : Integer
+	.TOrphan.Caption stays empty
+	.generic: TDerived.Map keeps the WHOLE type
+	.hover --write-back is rejected (non-zero exit)
+	.hover json declared_in = uBase.TBase
+	.hover json type = string
+	.incremental index exits 0
+	.incremental re-checks only the affected rows (4 of 5)
+	.index announces the prop-types stage
+	.index exits 0
+	.indexed: TDerived.Items = : TObject
+	.no-change re-index keeps : Integer
+	.no-change re-index skips the pass (marker)
+	.premise: TBase.Text is Integer now
+	.premise: rows blanked like a pass-less index
+	.prop-types stage ran on a run that parsed nothing
+	.query --name Text --json carries : string for TDerived.Text
+@TDLT4fs2IndexIncValueDefinesTest.T1IndexIncValueDefinesCheck
+	.DEBUG2=3 -> DEBUG2=4: indexer fingerprint changed
+	.DEBUG2=4: B.INC indexed, A.INC gone
+	.DEBUG2=4: C.INC still indexed (4 > 1)
+	.delphilsp -$R+: ROn.inc indexed
+	.delphilsp -DDEBUG2=3: A.INC indexed, B.INC not
+	.pp-profile: $r+ (DCC_RangeChecking of the Debug config)
+	.pp-profile: compilerversion=35 is a value line (VDef.dproj ProjectVersion 19.5, as index)
+	.pp-profile: debug2 is a define
+	.pp-profile: debug2=3 is a value line
+	.{$IF CompilerVersion >= 37} under ProjectVersion 19.5 (CompilerVersion 35): CV.inc NOT indexed
+	.{$IF CompilerVersion >= 37} with --target-compiler 37: CV.inc indexed (positive control)
+	.{$IF DEBUG2 = 3}: A.INC indexed, B.INC not
+	.{$IF Defined(FEATX) and (DEBUG2 > 1)}: C.INC indexed
+	.{$IFDEF DEBUG2} (a value define is defined): D.INC indexed
+	.{$IFOPT R+} under DCC_RangeChecking=true: ROn.inc indexed, ROff.inc not
+	.{$R-} then {$IFOPT R-}: RLocal.inc indexed (in-source switch)
+@TDLT4fs2IndexPathCasingTest.T1IndexPathCasingCheck
+	.and it is rewritten to the canonical spelling
+	.exactly one row survives the newer-duplicate case
+	.first index writes exactly one files row
+	.lower-first still ends up canonically spelled
+	.lower-then-upper also yields one row
+	.no orphaned symbol rows survive the merge
+	.precondition: the DB is split across two rows
+	.precondition: the injected row carries its own symbol
+	.precondition: the newer-duplicate DB is split
+	.re-indexing under the other drive casing does NOT add a row
+	.the FRESHER row is the survivor, not the canonically-spelled one
+	.the STALE row is the one deleted
+	.the split is repaired to one row
+	.the stale row's dependent symbols went with it
+	.the stored path carries an UPPER-CASE drive letter
+	.the survivor is canonically spelled
+	.the symbol was not duplicated
+@TDLT4fs2IndexRebuildRecompileTest.R1IndexRebuildRecompileCheck
+	.3a. the pollution landed
+	.3b. CONTROL: --recompile KEEPS the out-of-root file
+	.3c. --rebuild REMOVED the out-of-scope file
+	.3c. --rebuild converged on the clean project content
+	.3c. --rebuild over a polluted DB exits 0
+	.3d. --rebuild left NO stranded fts5 entries
+	.3d. the marker WAS in the fts index before the rebuild
+	.3e. --rebuild deletes ROWS, not the DB file
+	.4. a second --rebuild produces identical content
+	.5. --rebuild --dry-run leaves the index untouched
+	.6. --rebuild --recompile together exits 2
+	.6. the error names both flags
+	.7a. NO warning when the mode was merely defaulted
+	.7a. a plain index --all exits 0
+	.7a. it built a correct index
+	.7b. --recompile did NOT recreate the section DB
+	.7b. NO warning -- the flag now does what it says
+	.7b. and the content is unchanged
+	.7b. index --all --recompile exits 0
+	.7c. --rebuild converged on the clean section content
+	.7c. --rebuild deletes ROWS, not the DB file
+	.7c. --rebuild removed the out-of-scope file
+	.7c. index --all --rebuild exits 0
+	.7c. the pollution landed
+	.LIBRARY scan: rebuild and recompile converge
+	.LIBRARY scan: the converged content is real
+	.PROJECT scan: --recompile == the default (no mode flag)
+	.PROJECT scan: rebuild and recompile converge
+	.PROJECT scan: the converged content is real
+	.index --project --rebuild exits 0
+	.index --project --recompile exits 0
+	.index <folder> --rebuild exits 0
+	.index <folder> --recompile exits 0
+@TDLT4fs2IndexScalingGuardTest.T1IndexScalingGuardCheck
+	.TOTAL near-linear: ratio <= 3
+	.both runs exit 0, write a DB and print a profile (instrument control)
+	.doc-scan near-linear: ratio <= 4 or 40k under 0.5 s
+@TDLT4fs2IndexWalCheckpointedTest.T1IndexWalCheckpointedCheck
+	.CONTROL A: and the live scope was not widened
+	.CONTROL A: the LIVE database (sidecars present) still refuses a folder
+	.CONTROL B: a ONE-SHOT run's .sqlite-only copy also still refuses
+	.a FOLDER into the copied project DB is still refused
+	.and it did NOT report the database as unstamped
+	.the .sqlite-only copy carries scan_type=project
+	.the .sqlite-only copy carries the indexed rows
+	.the copy really is sidecar-free (fixture integrity)
+	.the resident run completed and stamped (read WITH sidecars)
+@TDLT4fs2LintLibraryUnitProjectRulesGuardTest.T1LintLibraryUnitProjectRulesGuardCheck
+	.A1  library-named store: the project-rules phase does not run
+	.A1b library-named store: no circular-uses finding for a library unit
+	.A2  CONTROL: a project-named store runs the phase
+	.A2b CONTROL: a project-named store reports circular-uses
+	.A3  real library unit finishes within 30 CPU-s
+	.SANITY: fixture indexed into Fixture.sqlite
+	.SANITY: fixture indexed into library-Fixture.sqlite
+	.SANITY: the library-named store still serves the per-file checkers (store=True, fid>0)
+@TDLT4fs2LspActiveStoresGuardTest.T1LspActiveStoresGuardCheck
+	.CALL: uCallA (project A) is NOT a caller
+	.LINT: uOnlyA (only in project A) is unresolvable under project B
+	.PC: the full-rules child ran (empty-procedure-body published)
+	.PC: uCallB (active project B) is a caller
+	.SETUP: three fixture indexes built
+@TDLT4fs2LspC9PreprocessGuardTest.T1LspC9PreprocessGuardCheck
+	.documentSymbol: CurDir listed once, range line 5 col 0-24
+	.inlay hints: exactly lines 19 and 31 (active + after the block), not 24
+	.raw: a semantic token on the inactive body (23-25)
+	.raw: an inlay hint on the inactive call (24)
+	.re-casing Twice: edits 7, 11, 19, 31 (POSITIVE CONTROL: it renames)
+	.re-casing Twice: never edits the inactive branch (24)
+	.rename Twice -> Double: refused, the token in the inactive branch (24) is undecided
+	.semantic tokens: active begin (18) kept -- POSITIVE CONTROL
+	.semantic tokens: begin after the block keeps line 29
+	.semantic tokens: none on the inactive body (23-25)
+@TDLT4fs2LspCallHierarchyGuardTest.T1LspCallHierarchyGuardCheck
+	.a stale item (unknown id) answers [] not an error
+	.fixture indexed
+	.incoming(A): the method Run
+	.incoming(B): exactly one caller, A
+	.incoming(B): two fromRanges, on the two call lines in A
+	.incoming(Run): [] (nobody calls it)
+	.initialize advertises callHierarchyProvider
+	.outgoing(B): exactly one callee, C, with one fromRange on the call line
+	.outgoing(C): [] (calls nothing)
+	.prepare answered (not -32601)
+	.prepare in an unindexed file -> null (not an error)
+	.prepare item selectionRange is on the name (line of the declaration, width 1)
+	.prepare on B: one item named B
+	.prepare on a type name -> null (not a routine)
+	.prepare on whitespace -> null
+@TDLT4fs2LspCallerCountsGuardTest.T1LspCallerCountsGuardCheck
+	.CONTROL: a file in no index answers an EMPTY list, not an error
+	.CONTROL: lines are 0-BASED (interface decl of Thrice is reported)
+	.CONTROL: not every routine got the same count
+	.CONTROL: the PROPERTY is not reported
+	.CONTROL: the private FIELD is not reported
+	.Never is reported with 0 callers
+	.Once is reported with 1 caller
+	.S1: Thrice across two stores holding the same callers is 3, not 6
+	.S2: 16 routines reported
+	.S2: reply lines ascend (source order)
+	.Thrice is reported with 3 callers
+	.fixture indexed
+	.the method answered
+@TDLT4fs2LspCallerCountsPerfGuardTest.T1LspCallerCountsPerfGuardCheck
+	.CONTROL: every distinct routine is reported (more than one batch)
+	.CONTROL: initialize first and shutdown last (non-hover requests keep their order)
+	.R1 (called once) reports 1
+	.R2 (never called) reports 0
+	.Run reports at least its 800 call sites
+	.callerCounts + hover cost under 3000 ms over the control session
+	.callerCounts answered
+	.fixture indexed
+	.hover (sent after callerCounts) is answered BEFORE it
+	.hover answered
+@TDLT4fs2LspClearDiagsGuardTest.T1LspClearDiagsGuardCheck
+	.A: didClose publishes an empty array for the same uri
+	.B: type 3 publishes an empty array for the same uri
+	.NEG: type 2 publishes no empty array
+	.PC: didOpen publishes a non-empty diagnostics array

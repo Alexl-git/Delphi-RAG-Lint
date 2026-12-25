@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250OrmDefTs25.CreateGivesTheDefaultUnderEveryDateFormat
+TDLV250OrmDefTs25.IsoDefaultIsAConstant
+TDLV250OrmDefTs25.NonIsoLiteralIsUnchanged
+TDLV250OrmDefTs25.ServerSideAndMissingDefaultsAreUnchanged
+TDLV250OrmDefTs25.TimestampDefaultSurvivesSaveAndLoad
+TDLV250OrmDefTs25.UpdateWithoutIndexAddsSysUtils

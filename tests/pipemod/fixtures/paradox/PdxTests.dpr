@@ -14,6 +14,7 @@ program PdxTests;
   Output: one PASS / FAIL line per check, then "SUMMARY pass=N fail=M"; exit 0 only when fail = 0 and pass > 0. }
 
 uses
+  DRagLint.Core.DirWalk in '..\..\..\..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,

@@ -4375,7 +4375,7 @@
       "summary": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
       "intro": "Read this to see who calls a routine. Give it the bare member name; with --resolved it keeps only precise, resolved callers and also shows who reads or writes a property or field. With `--receiver-type <mask>` (1.65) it keeps only the call sites whose receiver's static type matches, library-bound sites included; the MCP find_callers tool takes receiver_type.",
       "help": {
-        "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. A site that takes the routine's address (`P := Handler`, `@Handler`) and does not call it is marked `[address]`; `--calls-only` leaves those sites out. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers`.",
+        "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. A site that takes the routine's address (`P := Handler`, `@Handler`) and does not call it is marked `[address]`; `--calls-only` leaves those sites out. A `.dfm` event or component binding is not a call: an event row is marked `[event-binding]`, and `--resolved` lists bindings under `dfm bindings:`. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers` (with `calls_only`), which lists the same bindings.",
         "when": "Use it before you change a routine's signature or behaviour, to see every place that would feel it. Give the bare name (`Post`), not `TOrder.Post`; use `--qname Unit.TClass.Method` for one exact routine.",
         "example": "```text\ndrag-lint query find-callers --name NoDbResolved --resolved --db src\\cli\\_D-RAG\\drag-lint.sqlite --context 2\n  DRagLint.CLI.Common.NoDbResolved:\n    DRagLint.CLI.DoCheckAst  (...\\src\\cli\\DRagLint.CLI.pas, in DoCheckAst)  [certain]\n    DRagLint.CLI.DoContext  (...\\src\\cli\\DRagLint.CLI.pas, in DoContext)  [certain]\n```\n\nprints each caller with file, line and how certain the link is, followed by the source lines around the call (shortened here).",
         "flags": "`--name <callee>` or `--qname <Unit.TClass.Method>` (the same as `--resolved`); `--resolved` precise callers only; `--calls-only` calls only (no address site, `.dfm` binding or `[callback]` row); `--receiver-type <type|qname|mask>`; `--context N` lines of source; `--dl-only` answers from the reproducible DL edges alone; `--db` and `--json`."
@@ -4437,7 +4437,7 @@
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under \"dfm bindings:\" (--json \"mode\": \"event-binding\", \"confidence\": \"dfm\")", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -4461,8 +4461,8 @@
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.5.0",
-        "surfaceHash": "f3497c3e76215fe46fcf1eb1530a50fe197953fd072ff1e7f93de0faabc74383"
+        "build": "2.6.0",
+        "surfaceHash": "c955930ba1870a2dfcdc3f0a1970c02795fc40f9573f04f0a2ed364ff386d2d7"
       }
     },
     {
@@ -5885,6 +5885,36 @@
       }
     },
     {
+      "id": "v270-ui-handler-reaches-blocking-wait",
+      "title": "Blocking wait behind a form event lint rule (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "An opt-in rule: a form event reaches Sleep, WaitFor or a similar wait through other routines, so the window stands still",
+      "intro": "Read this to see which events and waits count, what stays silent, how the rule differs from blocking-call-in-main-thread and sleep-in-vcl, and why it ships OFF.",
+      "help": {
+        "what": "The lint rule `ui-handler-reaches-blocking-wait` (OFF, warning) reports an event of a form or frame that reaches `Sleep`, `WaitFor` or a similar wait through other routines, up to 6 calls deep. Waits under 50 ms, code given to a thread and locks are silent. The message shows the way from the event to the wait.",
+        "when": "Use it when users report that a window freezes and the event handler itself shows no wait.",
+        "example": "drag-lint lint-all --db App.sqlite --rule ui-handler-reaches-blocking-wait",
+        "flags": "--db names the project index and is required. --rule `<id>` limits the run to one rule and turns an OFF rule on. --disable `<id>` mutes it. --json prints the findings as JSON."
+      },
+      "wikiPage": "ui-handler-reaches-blocking-wait",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+      }
+    },
+    {
       "id": "bug-shape-rules",
       "title": "Bug-shape rules: comparisons and calculations that cannot mean what they say",
       "group": "linting",
@@ -7299,7 +7329,7 @@
       "summary": "Seven lint rules: record keys compared as bytes, records written raw or copied with a resource, guards under $B+",
       "intro": "Read this when a dictionary does not find a key that is there, a record written to a stream reads back wrong, a copied record is freed twice, a nil test does not protect the test beside it under {$B+}, a loop steers itself with exceptions, or a declaration named Pos or Copy hides the System routine.",
       "help": {
-        "what": "Seven lint rules in `drag-lint lint` and `drag-lint lint-all` report data-shape bugs: record keys compared as bytes (`record-key-compared-as-bytes`), records written raw to a stream (`raw-record-write`), copied records that own a resource (`owning-record-copied`), a nil test that does not protect the test beside it under {$B+} (`full-evaluation-defeats-guard`), a loop steered by exceptions (`exception-as-loop-control`), and a declaration named Pos or Copy that hides the System routine (`hides-rtl-name`). Each finding names the line and the shape.",
+        "what": "Seven lint rules in `drag-lint lint` and `drag-lint lint-all` report data-shape bugs: record keys compared as bytes (`record-key-compared-as-bytes`), records written raw to a stream (`raw-record-write`), copied records that own a resource (`owning-record-copied`), a nil test that does not protect the test beside it under {$B+} (`full-evaluation-defeats-guard`), a loop steered by exceptions (`exception-as-loop-control`), and a declaration named Pos or Copy that hides the System routine (`hides-rtl-name`). The page also describes what `use-after-free`, `overwrite-before-read`, `code-after-exit`, `comparison-same-operands` and `with-hides-outer-symbol` follow since 2.7. Each finding names the line and the shape.",
         "when": "Use it when a dictionary cannot find a key that is there, a record read back from a stream is wrong, a copied record is freed twice, or a guard such as `if (P <> nil) and (P.X > 0)` fails under {$B+}.",
         "example": "```text\ndrag-lint rules --rule record-key-compared-as-bytes\ndrag-lint lint src\\Cache.pas --rule record-key-compared-as-bytes\n```\n\nThe rule is a warning, on by default: a dictionary with a record key and no comparer compares strings and alignment holes as bytes, so equal keys can differ. Give the key type a comparer or an Equals, then lint again.",
         "flags": "`--rule <id>` runs one rule and `--rule help` lists the ids; `--disable id1,id2` leaves some out; `--profile <name>` selects a profile. `--json` prints findings for scripts, `--labels` adds CWE/CERT/MISRA ids. `lint-all` adds `--db` and `--project` for a whole project."
@@ -7391,9 +7421,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.6.0",
         "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
       }
     },
@@ -9507,6 +9537,48 @@
       }
     },
     {
+      "id": "v270-field-written-never-read",
+      "title": "Field written but never read (lint rule)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Project-wide lint rule: a private class field that is assigned but that nothing reads",
+      "intro": "Read this to see which fields field-written-never-read judges, what it leaves out, and how equal fields of generated classes become one finding.",
+      "help": {
+        "what": "The lint rule `field-written-never-read` (ON, hint) reports a private field, or a field of an implementation-section class, that the code assigns but never reads. Five or more classes with an equal field are one finding with a count. It has no automatic fix.",
+        "when": "Run it to find leftovers of deleted code and reads that were forgotten.",
+        "example": "drag-lint lint-all --db demo.sqlite --rule field-written-never-read",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "field-written-never-read",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule field-written-never-read"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which fields are set but never used?",
+          "command": "drag-lint lint-all --db <db> --rule field-written-never-read"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-24",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+      }
+    },
+    {
       "id": "finalization-after-dependency",
       "title": "Finalization reaching a unit already finalized (lint rule)",
       "group": "linting",
@@ -10083,6 +10155,36 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+      }
+    },
+    {
+      "id": "v270-dfm-load-rules",
+      "title": "Form files that fail to load (lint rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.4.0",
+      "summary": "Three rules report a .dfm line that stops the form from loading: an unpublished property, an invalid value, a class that is no component",
+      "intro": "Read this to see which .dfm lines raise EReadError or EClassNotFound at run time, how the three rules find them, and which odd-looking lines stay silent because they load.",
+      "help": {
+        "what": "The lint rules `dfm-property-not-declared` (ON), `dfm-invalid-property-value` (OFF) and `dfm-class-not-component` (OFF) report the lines of a form file that TReader cannot read.",
+        "when": "Use them before a release: the compiler does not check a .dfm, so a wrong line is found only when the form is created.",
+        "example": "drag-lint lint-all --db demo.sqlite --enable dfm-invalid-property-value,dfm-class-not-component",
+        "flags": "--enable `<ids>` turns the two OFF rules on. --rule `<id>` limits the run to one rule. --db names the project index and --library-db the platform library."
+      },
+      "wikiPage": "dfm-load-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-24",
+        "by": "DFMVALUE27",
+        "build": "2.6.0",
+        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
       }
     },
     {
@@ -10853,13 +10955,13 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.42.0-alpha",
-      "summary": "Lint rule, OFF by default: a name spelled in a different case from its declaration",
+      "summary": "Lint rule, ON by default (info): a name spelled in a different case from its declaration",
       "intro": "Read this to see what identifier-case-mismatch covers: locals and parameters from the syntax tree, bound refs from an index, reported once per spelling.",
       "help": {
-        "what": "`drag-lint lint-all` reports identifier-case-mismatch, an OFF-by-default rule, when a name is spelled in a different case from its declaration. Locals and parameters are judged from the syntax tree, bound references from the index, and each spelling is reported once.",
+        "what": "`drag-lint lint-all` reports identifier-case-mismatch (info, ON by default) when a name is spelled in a different case from its declaration. Locals and parameters are judged from the syntax tree, bound references from the index, and each spelling is reported once.",
         "when": "Use it when you want one consistent spelling of identifiers (a house rule, or a clean-up before a refactor) and want the places where `OrderId` is written `orderid` or `ORDERID`.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule identifier-case-mismatch\n...\\src\\charts\\DRagLint.Charts.Q.Architecture.pas  [info] identifier-case-mismatch: PA is declared as pA -- use the declared spelling.\n```\n\nRun on the DL source (2.3.0), path shortened. The rule is on by default (info), so --rule only narrows the run to it. Each finding names the spelling used and the declared spelling.",
-        "flags": "--rule `<id>` limits the run to this rule (naming an OFF-by-default rule opts it in) and --disable `<id>` turns one off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
+        "flags": "--rule `<id>` limits the run to this rule and --disable `<id>` turns one off; --db names the project index (or --project `<x.dproj>` resolves it); --json gives machine-readable findings and --output `<file>` writes the report; --changed-since `<rev>` reports only changed code; --quiet prints findings without progress."
       },
       "wikiPage": "identifier-case-mismatch",
       "surfaces": [
@@ -10886,9 +10988,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.6.0",
         "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
       }
     },
@@ -12746,7 +12848,7 @@
       "intro": "Read this to see what each of the six expression and source-text rules reports, what it leaves alone and how often it was wrong on real code.",
       "help": {
         "what": "Six `drag-lint lint` rules for repeated, impossible and misleading expressions: `duplicate-logical-operand`, `contradictory-condition`, `boolean-comparison-precedence`, `function-name-reads-itself`, `warnings-off-not-restored` and `homoglyph-identifier` (look-alike letters in identifiers).",
-        "when": "Use them in review of conditions that read correctly but are not: `A and A`, `(x > 5) and (x < 3)`, `a = b and c` where precedence changes the meaning, a function that reads its own name by mistake.",
+        "when": "Use them in review of conditions that read correctly but are not: `A and A`, `(x > 5) and (x < 3)`, `(x <> 1) or (x <> 2)` (always true), an `else if` that an earlier test already decided, `a = b and c` where precedence changes the meaning, a function that reads its own name by mistake.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule contradictory-condition,duplicate-logical-operand\nsrc\\diagnostics\\DRagLint.Diagnostics.ExprChecks.pas:<line>:54  [warning] contradictory-condition: 'v<=1e-300' contradicts an earlier condition on 'v' in the same and chain: the chain is always False\n```\n\nreports a condition that can never be true, for example two comparisons of the same variable that exclude each other.",
         "flags": "--rule picks rules; --disable mutes one; --db for lint-all; --json for tools."
       },
@@ -12832,10 +12934,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.6.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
       }
     },
     {
@@ -16538,7 +16640,7 @@
       "summary": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
       "intro": "Read this when you want the complete lint of a project: `lint <file>` is a strict subset, because project-wide rules such as unused-public-symbol, unused-unit-in-uses and the uses-edge rules fire only here. It reads the project's index, so reindex first.",
       "help": {
-        "what": "`drag-lint lint-all` lints every unit of a project index with the full rule set, including the project-wide rules (unused public symbols, unused units in uses, uses edges, duplicate globals, taint) that `drag-lint lint <file>` cannot run. A source file that cannot be opened (locked, no access) is skipped and named on stderr (notice `unreadable-files`), the other files are linted, and such a run exits 2 instead of 0.",
+        "what": "`drag-lint lint-all` lints every unit of a project index with the full rule set, including the project-wide rules (unused public symbols, unused units in uses, uses edges, duplicate globals, taint) that `drag-lint lint <file>` cannot run. A source file that cannot be opened (locked, no access) is skipped and named on stderr (notice `unreadable-files`), the other files are linted, and such a run exits 2 instead of 0. The `--json` array holds a row for that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2.",
         "when": "Use it before you call a change lint-clean, in a CI gate, and for the first look at a project. Reindex first: it lints what the index holds.",
         "example": "```text\ndrag-lint lint-all --db <db> --rule god-class,unused-public-symbol --json\ndrag-lint lint-all --db <db> --changed-since <rev>\ndrag-lint lint-all --db <db> --fix\n```\n\nThe first runs two rules and prints JSON, the second keeps only findings on lines changed since a revision, the third previews every automatic fix (add `--apply` to write).",
         "flags": "--rule runs only the named rules (an off-by-default rule is opted in); --disable switches rules off; --profile picks a rule profile; --project reports only the units that project compiles; --changed-since keeps findings on changed lines; --json, --output, --labels and --quiet shape the report; --fix previews the fixes and --apply writes them."
@@ -16659,7 +16761,7 @@
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.5.0",
+        "build": "2.6.0",
         "surfaceHash": "657a4489a89c4abc0c20f72334f5638410b077ddd850d9613f1ed41f9a5cdd6a"
       }
     },
@@ -17657,6 +17759,36 @@
       }
     },
     {
+      "id": "v270-nil-use-and-hiding-rules",
+      "title": "Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Four opt-in rules: a use of a nil variable, a property that reads one field and writes another, a bare Free in finally, and a member that hides an inherited one",
+      "intro": "Read this to see when nil-then-used, property-reads-other-field, bare-free-in-finally and member-hides-ancestor-member report, which shapes stay silent, and why all four ship OFF.",
+      "help": {
+        "what": "Four lint rules, all OFF, warning, no automatic fix. `nil-then-used`: a variable used where it is nil on every path. `property-reads-other-field`: a property that reads one field and writes another that belongs to a different property. `bare-free-in-finally`: Free without a receiver in a finally section while a local object is not freed. `member-hides-ancestor-member`: a field, method or property with the name of a visible member of an ancestor or of the class a helper extends.",
+        "when": "Use the first three to find slips that compile and fail or leak at run time; they report seldom. Use member-hides-ancestor-member to review a class hierarchy: most findings are correct but many hidings are deliberate.",
+        "example": "drag-lint lint Demo.pas --db demo.sqlite --rule nil-then-used",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --enable `<id>` adds it to the default set. --db names the index; member-hides-ancestor-member and most nil-then-used findings need one. --json prints the findings as JSON. All four rules are OFF by default."
+      },
+      "wikiPage": "nil-use-and-hiding-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+      }
+    },
+    {
       "id": "v151-oo-rules",
       "title": "Object-model lint rules (Equals/hash, events, GUIDs, exports)",
       "group": "linting",
@@ -17848,6 +17980,48 @@
         "by": "ENGINE",
         "build": "2.3.0",
         "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+      }
+    },
+    {
+      "id": "v270-override-changes-default-param",
+      "title": "Override with another default value (lint rule, OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "An opt-in project-wide rule: an override or interface implementation with another default parameter value",
+      "intro": "Read this to see how override-changes-default-param compares default values, and why it ships OFF.",
+      "help": {
+        "what": "The lint rule `override-changes-default-param` (OFF, warning) reports an override, or the implementation of an interface method, whose default parameter value differs from the one of the method it replaces. It compares values, not text. It has no automatic fix.",
+        "when": "Run it when a call without the last argument acts differently through a base class variable.",
+        "example": "drag-lint lint-all --db demo.sqlite --rule override-changes-default-param",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "override-changes-default-param",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule override-changes-default-param"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Does an override change a default parameter value?",
+          "command": "drag-lint lint-all --db <db> --rule override-changes-default-param"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-24",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
       }
     },
     {
@@ -18488,6 +18662,48 @@
       }
     },
     {
+      "id": "v270-reset-misses-field",
+      "title": "Reset that leaves a field out (lint rule, OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "An opt-in project-wide rule: a Clear, Reset or Initialize that sets most fields of its class but not all",
+      "intro": "Read this to see when reset-misses-field reports, what counts as set, and why it ships OFF.",
+      "help": {
+        "what": "The lint rule `reset-misses-field` (OFF, warning) reports a parameterless Clear, Reset or Initialize that sets at least 70 % of the fields of its class to fixed values and leaves out one that other code changes. It has no automatic fix.",
+        "when": "Run it when an object that is used again shows a value from its last use.",
+        "example": "drag-lint lint-all --db demo.sqlite --rule reset-misses-field",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "reset-misses-field",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule reset-misses-field"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Does my Clear method reset every field?",
+          "command": "drag-lint lint-all --db <db> --rule reset-misses-field"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-24",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+      }
+    },
+    {
       "id": "review-marker-remeasured",
       "title": "review-marker-remeasured hint",
       "group": "linting",
@@ -19075,7 +19291,7 @@
       "summary": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
       "intro": "Read this when a --json array or SARIF result list held rows that are not findings, when a script counts findings, or when you need the run's own remarks (skipped rules, call-edge census, stale index) in one file.",
       "help": {
-        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2.",
+        "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2. This row is in the `--json` array too, because the findings are incomplete without that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2; nothing is linted with other settings.",
         "when": "Use it when a script or CI job counts findings and must not count notes, or when you want the run's remarks in one file. `drag-lint rules --json` marks each notice rule with `\"notice\": true`. `--notices-in-findings` brings back the old shape, with the notices mixed into the findings; it will be removed in a later release.",
         "example": "```text\ndrag-lint lint-all --db demo.sqlite --json --notices-file notices.json --quiet\n```\n\nprints the findings as JSON and writes notices.json, a JSON array whose first row here is `{\"rule\": \"library-rules-not-run\", \"severity\": \"info\", ...}` with the full message.",
         "flags": "`--notices-file <path>` writes the notice rows. --notices-in-findings puts them back into the --json findings (will be removed in a later release). --json and --format sarif print findings only."
@@ -19125,7 +19341,7 @@
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.5.0",
+        "build": "2.6.0",
         "surfaceHash": "cbc2a2abd3c73560b165a2b7acf61b852a2e168229fcd320de5691aecce0fdb4"
       }
     },
@@ -20048,7 +20264,7 @@
       "help": {
         "what": "`speculative-generality` is a project rule, off by default, run by `drag-lint lint-all` and lint-project: it reports an interface with one implementor, or a class with one direct descendant, in the index. A heir that lives outside the index is not seen, so review a finding before you merge the types.",
         "when": "Use it to find abstraction that was added in case it was needed and has only one user; it is a hint for a design review, not an error.",
-        "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule speculative-generality\n...\\src\\ai\\DRagLint.Ai.Describe.pas line 90  [hint] speculative-generality: Speculative generality: interface DRagLint.Ai.Describ...\n...\\src\\cli\\DRagLint.CLI.pas line 13368  [hint] speculative-generality: Speculative generality: interface DRagLint.CLI.ISarifMeta...\n```\n\nprints each single-implementor interface and single-descendant class with the unit and line (about 45 for this project); mark a deliberate one with a `dl:ok` review comment.",
+        "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule speculative-generality\n...\\src\\core\\DRagLint.Core.Interfaces.pas line 354  [hint] speculative-generality: Speculative generality: interface DRagLint.Core.Interf...\n...\\src\\sql\\DRagLint.FieldRepo.DbProvider.pas line 236  [hint] speculative-generality: Speculative generality: interface DRagLint.FieldRep...\n```\n\nprints each single-implementor interface and single-descendant class with the unit and line (15 for this project); mark a deliberate one with a `dl:ok` review comment.",
         "flags": "`--rule speculative-generality` runs the rule although it is off by default; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report."
       },
       "wikiPage": "smell-rules-and-repair-time",
@@ -20076,9 +20292,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.6.0",
         "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
       }
     },
@@ -20621,7 +20837,7 @@
       "help": {
         "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row.",
         "when": "Use it when an all-rules run reported the same field twice, when a `dl:ok` marker did not silence the second row, or when a tool needs to know which rule wins.",
-        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (745 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
+        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (756 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
         "flags": "--json prints the rule table as JSON; each row has superseded_by when the rule is superseded, and notice: true for a run notice rather than a finding rule."
       },
       "wikiPage": "superseded-rules",
@@ -20651,9 +20867,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.6.0",
         "surfaceHash": "069c27b8db05dbacc99114beaeca2a3a6fd5d0c023b4accf37938567d71e33ba"
       }
     },
@@ -20778,7 +20994,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n745 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, 740 of them, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n756 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -20971,10 +21187,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "d500f36beacd7e8e20256f6b7d548626c03c4fb43721d02fc757068fe14d18bf"
+        "build": "2.6.0",
+        "surfaceHash": "3bb22b1e235759b416178eeef1ea0d6e57c5b4dfdcc44d56ac931480e2e24de8"
       }
     },
     {
@@ -22172,9 +22388,9 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.6.0",
         "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
       }
     },
@@ -22207,6 +22423,36 @@
         "by": "ENGINE",
         "build": "2.3.0",
         "surfaceHash": "95cb7ef37e0666e690a31c6414d1419d8f28eb96d0d0ad213a5b8b14abe80378"
+      }
+    },
+    {
+      "id": "v270-user-input-inside-transaction",
+      "title": "User input inside a transaction lint rule",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Application.ProcessMessages or a dialog lets the user click while a database transaction is open, directly or through calls",
+      "intro": "Read this to see what counts as an open transaction, how far the rule follows calls, and what it cannot see. OFF by default, lint-all only.",
+      "help": {
+        "what": "The lint rule `user-input-inside-transaction` (OFF, warning) reports `Application.ProcessMessages`, a message box or a modal form that lets the user click while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. It follows the control flow: a call after `Rollback` or `Commit` is silent, and so is code that never runs or that runs on a worker thread only. The message shows the calls and where the transaction started.",
+        "when": "Use it when a second click during a long save or load does damage, when users report locked records, or before you move progress updates around in saving code.",
+        "example": "drag-lint lint-all --db App.sqlite --rule user-input-inside-transaction",
+        "flags": "--db names the project index and is required. --rule `<id>` limits the run to one rule and turns an OFF rule on. --disable `<id>` mutes it. --json prints the findings as JSON."
+      },
+      "wikiPage": "user-input-inside-transaction",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
       }
     },
     {
@@ -30338,6 +30584,83 @@
       }
     },
     {
+      "id": "font-report",
+      "title": "font-report",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through",
+      "intro": "Read this when you want fewer fonts in an application, one style for all forms, or the list of fonts your customers need. font-report reads text and binary .dfm files and the code, needs no index and works for a project that has only a .dpr. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only.",
+      "help": {
+        "what": "`drag-lint font-report --project <x.dproj>` lists every font the forms and the code of a project set: the number of units and places, the sizes and styles, and for each unit its fonts. A font that the source does not tell (computed, copied from another font, or left to the ancestor form) is listed too.",
+        "when": "Use it before you reduce the number of fonts, unify the look of the forms, or tell a customer which fonts the application needs.",
+        "example": "```text\ndrag-lint font-report --project App.dpr --html --output fonts.html\n```\n\nwrites one page. Select a font to see its units, and a unit to see its places; a place opens the source in the IDE.",
+        "flags": "Give `--project` (a .dproj, .dpr or .dpk) or `--root <folder>`. `--places` adds every place to the text; `--json` or `--html` choose another format; `--output <file>` writes to a file."
+      },
+      "wikiPage": "font-report",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "font-report",
+          "usage": "drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr|x.dpk>",
+              "summary": "the project whose own units and forms are read; a .dpr needs no .dproj."
+            },
+            {
+              "name": "--root",
+              "arg": "<folder>",
+              "summary": "read every Delphi file below a folder instead of a project."
+            },
+            {
+              "name": "--places",
+              "summary": "text output: one line per place with path, line, component, size and style."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+            },
+            {
+              "name": "--html",
+              "summary": "write one page: fonts, their units and their places, with links to the source."
+            },
+            {
+              "name": "--output",
+              "arg": "<file>",
+              "summary": "write to a file instead of stdout."
+            }
+          ],
+          "helpOrder": 142,
+          "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which fonts does my application use, and in which units?",
+          "command": "drag-lint font-report --project <App.dproj>"
+        },
+        {
+          "ask": "Which fonts can I remove with the least work?",
+          "command": "drag-lint font-report --project <App.dproj> --places   (look for \"one place only\" and \"same as ... but for case or spaces\")"
+        },
+        {
+          "ask": "Which fonts must be installed at the customer?",
+          "command": "drag-lint sbom --project <App.dproj> --fonts --output <App.cdx.json>   (each font is an external component: needed, not delivered)"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "fe3b0ae9d65a8b747dfb94c10ed6af63deff045d2cc4d21e8c6b1e540f53de6a"
+      }
+    },
+    {
       "id": "generate-test-helper-csv",
       "title": "Forms for testers (CSV)",
       "group": "graphs-reports",
@@ -31534,14 +31857,14 @@
         "what": "`drag-lint sbom --project <x.dproj>` writes a CycloneDX 1.6 JSON software bill of materials from the index: the application, its library components and their dependencies. It groups every unit of the compile closure into components named from an editable library catalogue (supplier, version, licence, purl); libraries it does not know are listed as unknown supplier.",
         "when": "Use it when a customer, an auditor or the EU Cyber Resilience Act asks which third-party code your application contains.",
         "example": "```text\ndrag-lint sbom --project src\\cli\\drag-lint.dproj --output App.cdx.json --app-version 4.2.0\nsbom: CycloneDX 1.6 written to App.cdx.json -- 974 unit(s), 3 without a catalogue row\n```\n\nwrites the SBOM. Add `--map App.map` to mark which units the linker really linked and `--bsi --creator \"Build team\" --creator-email build@example.com` to fill the BSI TR-03183-2 fields; each field it could not fill is named (the map and BSI options were not run here).",
-        "flags": "`--output <file.cdx.json>`; `--exe <delivered.exe>` and `--app-version <v>` describe the application; `--db` and `--library-db` name the indexes; `--catalogue <file.json>` the library catalogue; `--map <file.map>` marks linked units; `--bsi` with `--creator` and `--creator-email` writes the BSI fields; `--vex <file.json>` adds vulnerability statements."
+        "flags": "`--output <file.cdx.json>`; `--exe <delivered.exe>` and `--app-version <v>` describe the application; `--db` and `--library-db` name the indexes; `--catalogue <file.json>` the library catalogue; `--map <file.map>` marks linked units; `--bsi` with `--creator` and `--creator-email` writes the BSI fields; `--vex <file.json>` adds vulnerability statements; `--fonts` lists the fonts the application needs."
       },
       "wikiPage": "sbom",
       "surfaces": [
         {
           "type": "cli",
           "verb": "sbom",
-          "usage": "drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>] [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>] [--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>] [--vex <vulnerabilities.json>]",
+          "usage": "drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>] [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>] [--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>] [--vex <vulnerabilities.json>] [--fonts]",
           "flags": [
             {
               "name": "--project",
@@ -31593,10 +31916,14 @@
             {
               "name": "--vex",
               "arg": "<vulnerabilities.json>"
+            },
+            {
+              "name": "--fonts",
+              "summary": "list the fonts the forms and the code set as external components: needed, not delivered (CycloneDX 1.7)."
             }
           ],
           "helpOrder": 125,
-          "help": ["  drag-lint sbom               --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]", "                               [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]", "                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>]", "                               CycloneDX 1.6 JSON software bill of materials from the project index (source closure).", "                               One component per unit group: every unit of the project index, each unit its uses rows reach in a", "                               library index (transitively), and each used unit with no source. The catalogue", "                               rules\\sbom-libraries.json (edit it, or --catalogue) gives supplier, name, version, licence, purl;", "                               a group with no row is listed with the supplier \"unknown supplier\", never dropped (NOTE on stderr).", "                               metadata.component = the application; --app-version states its version, --exe adds the SHA-512 of", "                               the delivered file. dependencies = uses edges between the groups. Read-only.", "                               --map reads a DETAILED linker map (DCC_MapFile=3, \"Detailed map of segments\") and marks every", "                               component drag-lint:linked = yes|partial|no with one linkedUnit / notLinkedUnit per unit; a unit", "                               the map does not name is reported as not linked, never dropped; units only the map names are", "                               listed in the metadata. --bsi adds the BSI TR-03183-2 fields (--creator / --creator-email = the", "                               SBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be", "                               filled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).", "                               Limits, stated in the document (compositions \"incomplete\", drag-lint:sbom:scope): runtime packages", "                               and DLLs are not listed. --library-db none = direct uses only.", "                               --vex reads {\"vulnerabilities\": [{\"id\", \"source\": {\"name\", \"url\"}, \"description\", \"routines\": [\"Unit.Routine\"]}]}", "                               and writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the", "                               routine by name in the closure (own body excluded), or every reference sits in a library routine the", "                               caller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not", "                               link its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.", "                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;", "                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag."]
+          "help": ["  drag-lint sbom               --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]", "                               [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]", "                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>] [--fonts]", "                               CycloneDX 1.6 JSON software bill of materials from the project index (source closure).", "                               One component per unit group: every unit of the project index, each unit its uses rows reach in a", "                               library index (transitively), and each used unit with no source. The catalogue", "                               rules\\sbom-libraries.json (edit it, or --catalogue) gives supplier, name, version, licence, purl;", "                               a group with no row is listed with the supplier \"unknown supplier\", never dropped (NOTE on stderr).", "                               metadata.component = the application; --app-version states its version, --exe adds the SHA-512 of", "                               the delivered file. dependencies = uses edges between the groups. Read-only.", "                               --map reads a DETAILED linker map (DCC_MapFile=3, \"Detailed map of segments\") and marks every", "                               component drag-lint:linked = yes|partial|no with one linkedUnit / notLinkedUnit per unit; a unit", "                               the map does not name is reported as not linked, never dropped; units only the map names are", "                               listed in the metadata. --bsi adds the BSI TR-03183-2 fields (--creator / --creator-email = the", "                               SBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be", "                               filled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).", "                               Limits, stated in the document (compositions \"incomplete\", drag-lint:sbom:scope): runtime packages", "                               and DLLs are not listed. --library-db none = direct uses only.", "                               --vex reads {\"vulnerabilities\": [{\"id\", \"source\": {\"name\", \"url\"}, \"description\", \"routines\": [\"Unit.Routine\"]}]}", "                               and writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the", "                               routine by name in the closure (own body excluded), or every reference sits in a library routine the", "                               caller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not", "                               link its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.", "                               --fonts lists each font the forms and the code set (font-report) as a component of type file with isExternal = true:", "                               the application needs it and does not deliver it. isExternal exists from CycloneDX 1.7 on, so the document is then 1.7.", "                               drag-lint does not know the licence of a font.", "                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;", "                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -31632,10 +31959,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "b3a571fdb6728b0037c87c49701bf3971057b39ca0dcb758fd836b3edb7cd357"
+        "build": "2.6.0",
+        "surfaceHash": "2badcbcdf3f078c41a63d69700701c4b7ffb9f045d36ea93e82b2ae0ad8a8d91"
       }
     },
     {
@@ -36035,10 +36362,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.4.0-alpha",
-      "summary": "Exposes the index to MCP clients as 28 tools",
-      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 28 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
+      "summary": "Exposes the index to MCP clients as 51 tools",
+      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 51 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
       "help": {
-        "what": "`drag-lint serve --db <file.sqlite>` runs the MCP stdio server that lets an AI client query the index through 28 tools: find_symbol, find_usages, find_callers, find_callees, get_impact, get_neighbors, shortest_path, get_context_bundle, get_surface, get_slice, lint, run_ast_checks, rename_symbol (dry run), run_compile_check and the rest of the list. It opens every index read-only; an old schema is refused, never migrated, and a tool that fails answers with isError.",
+        "what": "`drag-lint serve --db <file.sqlite>` runs the MCP stdio server that lets an AI client query the index through 51 tools: find_symbol, find_usages, find_callers, find_callees, get_impact, get_neighbors, shortest_path, get_context_bundle, get_surface, get_slice, lint, run_ast_checks, rename_symbol (dry run), run_compile_check and the rest of the list. It opens every index read-only; an old schema is refused, never migrated, and a tool that fails answers with isError.",
         "when": "Use it when an AI assistant should answer questions about your Delphi code from the index instead of grepping and reading whole files. Register it in the clients with `drag-lint mcp-config --all`.",
         "example": "```text\ndrag-lint serve --db _D-RAG\\drag-lint.sqlite\n{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"drag-lint\",\"version\":\"2.3.0\"},\"instructions\":\"drag-lint first: ...\n```\n\nThe client starts this process (initialize reply shown, run on 2.3.0 over stdio, cut). It then calls tools such as `find_callers` with `{\"name\": \"ApplyEditsGated\"}`; run through the connected server it answered `DRagLint.CLI.DoMoveMember (src\\cli\\DRagLint.CLI.pas) [certain]` and four more callers, each with file:line and confidence.",
         "flags": "--db names an index and may be repeated, every one is opened (with none, the project index and every library section are used); --json prints JSON."
@@ -36139,9 +36466,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.6.0",
         "surfaceHash": "a4781e8a835097bd16e4bb803f55c27775780a360dd0951e50bff309aa4973fa"
       }
     },
@@ -36188,10 +36515,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.1.0",
-      "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status, reindex and plan-only refactoring previews",
+      "summary": "MCP tools: find unit, text search, outline, callees, call tree, uses audit, cycles, index status, reindex and refactoring previews",
       "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Seven more tools (safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) show what a refactoring would change as a refactor-preview/1 document and never apply it. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
       "help": {
-        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload.",
+        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload; since 2.7 also the read-only uses_audit, unit_cycles, call_tree, type_ancestors, helpers_of and happens_before.",
         "when": "Use it from an AI client when it should answer these questions from the index instead of grepping, or should bring a stale index up to date. The refactoring tools only plan: they never write a source file.",
         "example": "```text\ndrag-lint serve --db _D-RAG\\drag-lint.sqlite\n```\n\nStart the server, then call `find_callers` with `{\"name\": \"ApplyEditsGated\"}`: the reply lists `DRagLint.CLI.ApplyCreateOverloadEdits`, `DoCreateEnumHelper`, `DoExtractMethod`, `DoMoveMember`, `WriteFixerEdits`, each with file:line and `[certain]` (run on 2.3.0). `find_unit` needs a library index: in the connected server used here none was configured and `find_unit` with `TStringList` answered `[]`. If a tool answers short or stale, call `index_status`, then `reindex` with the .dproj."
       },
@@ -36256,6 +36583,30 @@
         {
           "type": "mcp",
           "tool": "create_overload"
+        },
+        {
+          "type": "mcp",
+          "tool": "uses_audit"
+        },
+        {
+          "type": "mcp",
+          "tool": "unit_cycles"
+        },
+        {
+          "type": "mcp",
+          "tool": "call_tree"
+        },
+        {
+          "type": "mcp",
+          "tool": "type_ancestors"
+        },
+        {
+          "type": "mcp",
+          "tool": "helpers_of"
+        },
+        {
+          "type": "mcp",
+          "tool": "happens_before"
         }
       ],
       "audience": "both",
@@ -36271,10 +36622,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "642e9a4d4f05d8b35caaaa38e323ead8f1d9c304729352c006aaf972cd3ee884"
+        "build": "2.6.0",
+        "surfaceHash": "31727206f7072e61edd645eccdddb4f6585da633dc8492c6e419a2e3782373ba"
       }
     },
     {
@@ -36515,7 +36866,7 @@
             }
           ],
           "helpOrder": 26,
-          "help": ["  drag-lint mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [--dry-run] [--name <n>] [--db <index>] [--engine <exe>] [--config-path <file>] [--json]", "                               writes {\"type\":\"stdio\",\"command\":\"<engine>\",\"args\":[\"serve\"[,\"--db\",\"<index>\"]]} (+ \"env\":{} for Claude Code) into", "                               ~\\.claude.json \"mcpServers\" / %APPDATA%\\Code\\User\\mcp.json \"servers\" / ~\\.cursor\\mcp.json \"mcpServers\": merged, backed up (<file>.bak-<stamp>), idempotent;", "                               --remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;", "                               --home-dir / --appdata-dir move where the default files are looked for (tests)"]
+          "help": ["  drag-lint mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [--dry-run] [--name <n>] [--db <index>] [--engine <exe>] [--config-path <file>] [--json]", "                               writes {\"type\":\"stdio\",\"command\":\"<engine>\",\"args\":[\"serve\"[,\"--db\",\"<index>\"]]} (+ \"env\":{} for Claude Code) into", "                               ~\\.claude.json \"mcpServers\" / %APPDATA%\\Code\\User\\mcp.json \"servers\" / ~\\.cursor\\mcp.json \"mcpServers\": merged, backed up (<file>.bak-<stamp>), idempotent;", "                               --remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;", "                               --home-dir / --appdata-dir move where the default files are looked for (tests); a given --home-dir also wins over CLAUDE_CONFIG_DIR"]
         }
       ],
       "audience": "both",
@@ -36541,10 +36892,10 @@
         "by": "CHARTS"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "8fc795601094490f2be12ab119ff5452bcac32b1953a773553e2fb79f458b602"
+        "build": "2.6.0",
+        "surfaceHash": "53ec7f51a0ba4e1cc5bef6620da6dd97750640c6b9310bc8eeed418a70ac0885"
       }
     },
     {
@@ -41025,8 +41376,8 @@
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.5.0",
-        "surfaceHash": "5b6c98aa98a9c394677dcd5e29ba843bde85ea2dd717d8b37122f9f5cb7fda47"
+        "build": "2.6.0",
+        "surfaceHash": "5c0fdfcf222d677bb11e33ac4d43f46b21d2729d1ca796c4ebda896975cbd84d"
       }
     },
     {
@@ -43933,6 +44284,26 @@
         "wikiAnchor": "bare-except"
       },
       {
+        "id": "rule.bare-free-in-finally",
+        "title": "bare-free-in-finally",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Free without a receiver in a finally section frees Self, the local object of the method is left (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule bare-free-in-finally"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "bare-free-in-finally"
+      },
+      {
         "id": "rule.bare-reraise-outside-handler",
         "title": "bare-reraise-outside-handler",
         "group": "linting",
@@ -44519,7 +44890,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Unreachable code after Exit/raise/Break/Continue/Halt (bug-patterns, warning, fixable)",
+        "summary": "Unreachable code after a statement that always leaves (Exit/raise/Break/Continue/Halt) (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -44699,7 +45070,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Both operands of this comparison are identical -- the result is constant; likely a typo (bug-patterns, warning)",
+        "summary": "Both operands are identical -- the result is constant or the operand itself; likely a typo (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -45119,7 +45490,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Comparisons of one variable with literals that cannot all hold in an and chain (bug-patterns, warning)",
+        "summary": "A condition that is always True or always False: comparisons that exclude each other, or a test decided earlier (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -46073,6 +46444,26 @@
         "wikiAnchor": "dfm-circular-datasource"
       },
       {
+        "id": "rule.dfm-class-not-component",
+        "title": "dfm-class-not-component",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A .dfm object names a class that is no component or that does not exist -- the form fails to load (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-class-not-component"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-class-not-component"
+      },
+      {
         "id": "rule.dfm-component-unused",
         "title": "dfm-component-unused",
         "group": "linting",
@@ -46333,6 +46724,26 @@
         "wikiAnchor": "dfm-input-control-on-form-root"
       },
       {
+        "id": "rule.dfm-invalid-property-value",
+        "title": "dfm-invalid-property-value",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A .dfm gives an enumeration, Boolean or set property a value that the property's type does not have -- the form fails to load (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-invalid-property-value"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-invalid-property-value"
+      },
+      {
         "id": "rule.dfm-master-without-fields",
         "title": "dfm-master-without-fields",
         "group": "linting",
@@ -46379,7 +46790,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A .dfm sets a property that the component's class and its ancestors do not declare -- the form fails to load or silently drops the se... (project-wide, warning)",
+        "summary": "A .dfm sets a property that the component's class and its ancestors do not declare, or declare without publishing it -- the form fail... (project-wide, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -48393,6 +48804,26 @@
         "wikiAnchor": "field-ownership-unclear"
       },
       {
+        "id": "rule.field-written-never-read",
+        "title": "field-written-never-read",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A private field (or any field of an implementation-section class) is assigned but nothing reads it -- the value is stored for nobody; eq... (project-wide, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule field-written-never-read"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "field-written-never-read"
+      },
+      {
         "id": "rule.field-written-under-read-lock",
         "title": "field-written-under-read-lock",
         "group": "linting",
@@ -49779,7 +50210,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A name is spelled in a different case from its declaration -- locals and parameters from the AST, bound refs from the index (naming, info, fixable)",
+        "summary": "A name is spelled in a different case from its declaration -- locals and parameters; with an index and the rule named (--rule, --enab... (naming, info, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -51453,6 +51884,26 @@
         "wikiAnchor": "member-could-be-private"
       },
       {
+        "id": "rule.member-hides-ancestor-member",
+        "title": "member-hides-ancestor-member",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Field, method or property hides a member of the same name of an ancestor or of the class a helper extends (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule member-hides-ancestor-member"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "member-hides-ancestor-member"
+      },
+      {
         "id": "rule.memory-op-count-exceeds-buffer",
         "title": "memory-op-count-exceeds-buffer",
         "group": "linting",
@@ -52273,6 +52724,26 @@
         "wikiAnchor": "nil-test-does-not-leave"
       },
       {
+        "id": "rule.nil-then-used",
+        "title": "nil-then-used",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Reference used where it is nil on every path: after X:= nil, in the then branch of X = nil (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nil-then-used"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nil-then-used"
+      },
+      {
         "id": "rule.nonminimal-bool",
         "title": "nonminimal-bool",
         "group": "linting",
@@ -52671,6 +53142,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "overflow-test-after-arithmetic"
+      },
+      {
+        "id": "rule.override-changes-default-param",
+        "title": "override-changes-default-param",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An override, or the implementation of an interface method, declares another default value for a parameter -- the value a call passes... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule override-changes-default-param"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "override-changes-default-param"
       },
       {
         "id": "rule.override-only-inherited",
@@ -53251,6 +53742,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "property-getter-with-effect"
+      },
+      {
+        "id": "rule.property-reads-other-field",
+        "title": "property-reads-other-field",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Property reads one field and writes another one that belongs to a different property (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule property-reads-other-field"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "property-reads-other-field"
       },
       {
         "id": "rule.property-references-itself",
@@ -54451,6 +54962,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "reserved-word-identifier"
+      },
+      {
+        "id": "rule.reset-misses-field",
+        "title": "reset-misses-field",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A parameterless Clear / Reset / Initialize sets most fields of its class to fixed values but leaves one out that other code changes -... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule reset-misses-field"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "reset-misses-field"
       },
       {
         "id": "rule.review-marker-malformed",
@@ -56933,6 +57464,26 @@
         "wikiAnchor": "ui-call-reachable-in-console-or-service"
       },
       {
+        "id": "rule.ui-handler-reaches-blocking-wait",
+        "title": "ui-handler-reaches-blocking-wait",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An event of a form reaches Sleep, WaitFor or a similar wait through other routines -- the window stands still (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule ui-handler-reaches-blocking-wait"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "ui-handler-reaches-blocking-wait"
+      },
+      {
         "id": "rule.unbalanced-begin-end",
         "title": "unbalanced-begin-end",
         "group": "linting",
@@ -57599,7 +58150,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Object used after X.Free (resource-lifetime, warning)",
+        "summary": "Object used after it was freed (Free, Destroy, DisposeOf, FreeAndNil) (resource-lifetime, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -57711,6 +58262,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "useless-format"
+      },
+      {
+        "id": "rule.user-input-inside-transaction",
+        "title": "user-input-inside-transaction",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Application.ProcessMessages or a dialog lets the user click while a database transaction is open, directly or through calls (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule user-input-inside-transaction"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "user-input-inside-transaction"
       },
       {
         "id": "rule.uses-global-census",

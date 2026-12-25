@@ -1,0 +1,333 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s9V152FixLibTest.T1FixLibCheck
+	(a) library DB: the class with (line 48) has an edit
+	(b) POSITIVE CONTROL: no library, the record with (line 70) is still planned
+	(b) no library: the class with (line 48) is declined
+	(c) --apply exits 0
+	(c) it is not a no-op: the file changed
+	(c) the result compiles and prints what the untouched program printed
+	(c) the with at line 48 is gone
+	(c) the write went through the compile gate
+	(d) no --library-db: the manifest library resolves the class with (line 48) -- it has an edit
+	(d) the dry run (no --apply) writes nothing
+	(d) the platform library is opened once per fix run (one NOTE line)
+	.baseline program runs
+	.fixture: line 48 is the class with, line 70 the record with
+@TDLT3s9V164S1SonarTest.T1SonarCheck
+	.fires SonarPos.pas:13 sql-injection-format
+	.fires SonarPos.pas:14 sql-injection-format
+	.fires SonarPos.pas:15 sql-injection-format
+	.fires SonarPos.pas:16 sql-injection-format
+	.fires SonarPos.pas:17 sql-injection-format
+	.fires SonarPos.pas:18 sql-injection-format
+	.fires SonarPos.pas:19 sql-injection-format
+	.fires SonarPos.pas:20 sql-injection-format
+	.fires SonarPos.pas:21 sql-injection-format
+	.fires SonarPos.pas:22 weak-tls-version
+	.fires SonarPos.pas:23 weak-tls-version
+	.fires SonarPos.pas:24 weak-tls-version
+	.fires SonarPos.pas:25 weak-tls-version
+	.fires SonarPos.pas:26 weak-tls-version
+	.fires SonarPos.pas:27 weak-tls-version
+	.rules lists sql-injection-format as a security warning, ON by default
+	.rules lists weak-tls-version as a security warning, ON by default
+	.sql-injection-format fires in a plain lint-all (ON by default)
+	.sql-injection-format has firing controls
+	.sql-injection-format is silent elsewhere (SonarNeg control cases included)
+	.weak-tls-version fires in a plain lint-all (ON by default)
+	.weak-tls-version has firing controls
+	.weak-tls-version is silent elsewhere (SonarNeg control cases included)
+@TDLT3s9V165Ch1aContainerMapTest.T1ContainerMapCheck
+	.PC-1 variant registering ISvcC: ISvcC ok, Unregistered=0
+	.PC-2 variant TSvcB2 transient: ISvcB ok, MixedLifetimes=0
+	.PC-3 the state comparer rejects the table with ISvcC changed
+	.PC-4 --cap 2 draws ISvcA and ISvcB only, Hidden=3, csv keeps 5
+	.PC-5 an index without container code is refused (NO DI registrations)
+	.container-map exits 0
+	.csv: ISvcB 2 registrations in CMConfig;CMConfig2, lifetimes singleton;transient, 1 resolve in CMUse
+	.dot: 4 registration edges, 5 resolve edges
+	.dot: ISvcC node is red (#F4B6BC), ISvcB orange (#FBD9B5), ISvcD grey (#EEF0F3), ISvcE yellow (#FFF4CC), ISvcA green (#E2F1EF)
+	.dot: registration rows carry the lifetime, resolve rows the routine
+	.dot: the not-drawn notes name the unbound call and the generic resolve
+	.every drawn row and linked interface is clickable
+	.interface states equal the pinned table
+	.meta counts pinned (5 interfaces, 4 regs, 5 sites, 2+1 units, one of each state, 1 unbound call, 1 generic)
+@TDLT3s9V165Ch1bFieldJourneyTest.T1FieldJourneyCheck
+	.PC-1 variant edtCustStatus via dsOrders: Controls=3, OtherBindings=0
+	.PC-2 variant tblCust on ORDERS: Datasets=2, Writers=3, OtherAccesses=0, SaveSteps=3, SaveAll row names tblCust.Post
+	.PC-3 the stage comparer rejects the table with ShowStatus moved to writer
+	.PC-4 --cap 1: Hidden=4, the csv keeps all 13 rows
+	.PC-5 a column nothing reaches is refused
+	.PC-6 a target without a table is refused
+	.dot: 2 write edges (orange), 1 read edge (blue)
+	.dot: CUSTOMERS rows stay off the page (edtCustStatus, tblCust, TouchCustomer)
+	.dot: control rows name the round-trip question for that control
+	.dot: the column node says no schema snapshot
+	.dot: the unresolved binding is drawn dashed from the column
+	.every drawn row is clickable
+	.field-journey exits 0
+	.meta counts pinned
+	.stage table equals the pinned journey
+@TDLT3s9V165D3bDiExtTest.T1DiExtCheck
+	.build di-build-missing silent elsewhere (0 FIRE line(s))
+	.build di-register-after-build silent elsewhere (4 FIRE line(s))
+	.build di-resolve-in-hot-handler silent elsewhere (0 FIRE line(s))
+	.build fires BuildCfg.pas:22 di-register-after-build
+	.build fires BuildCfg.pas:65 di-register-after-build
+	.build fires BuildCfg.pas:66 di-register-after-build
+	.build fires BuildCfg.pas:75 di-register-after-build
+	.build indexed
+	.build no earlier DI rule reports on a FIRE line (overlap)
+	.build no file FAILED to index
+	.build plain lint-all (ON by default) reports exactly the di-build-missing FIRE lines
+	.build plain lint-all (ON by default) reports exactly the di-register-after-build FIRE lines
+	.build plain lint-all (ON by default) reports exactly the di-resolve-in-hot-handler FIRE lines
+	.buildunit di-build-missing silent elsewhere (0 FIRE line(s))
+	.buildunit di-register-after-build silent elsewhere (0 FIRE line(s))
+	.buildunit di-resolve-in-hot-handler silent elsewhere (0 FIRE line(s))
+	.buildunit indexed
+	.buildunit no earlier DI rule reports on a FIRE line (overlap)
+	.buildunit no file FAILED to index
+	.buildunit plain lint-all (ON by default) reports exactly the di-build-missing FIRE lines
+	.buildunit plain lint-all (ON by default) reports exactly the di-register-after-build FIRE lines
+	.buildunit plain lint-all (ON by default) reports exactly the di-resolve-in-hot-handler FIRE lines
+	.di-build-missing has firing controls (positive control)
+	.di-register-after-build has firing controls (positive control)
+	.di-resolve-in-hot-handler has firing controls (positive control)
+	.hot di-build-missing silent elsewhere (0 FIRE line(s))
+	.hot di-register-after-build silent elsewhere (0 FIRE line(s))
+	.hot di-resolve-in-hot-handler silent elsewhere (8 FIRE line(s))
+	.hot fires HotForm.pas:44 di-resolve-in-hot-handler
+	.hot fires HotForm.pas:51 di-resolve-in-hot-handler
+	.hot fires HotForm.pas:57 di-resolve-in-hot-handler
+	.hot fires HotForm.pas:62 di-resolve-in-hot-handler
+	.hot fires HotForm.pas:67 di-resolve-in-hot-handler
+	.hot fires HotForm.pas:72 di-resolve-in-hot-handler
+	.hot fires HotForm.pas:77 di-resolve-in-hot-handler
+	.hot fires HotForm.pas:83 di-resolve-in-hot-handler
+	.hot indexed
+	.hot no earlier DI rule reports on a FIRE line (overlap)
+	.hot no file FAILED to index
+	.hot plain lint-all (ON by default) reports exactly the di-build-missing FIRE lines
+	.hot plain lint-all (ON by default) reports exactly the di-register-after-build FIRE lines
+	.hot plain lint-all (ON by default) reports exactly the di-resolve-in-hot-handler FIRE lines
+	.nobuild di-build-missing silent elsewhere (1 FIRE line(s))
+	.nobuild di-register-after-build silent elsewhere (0 FIRE line(s))
+	.nobuild di-resolve-in-hot-handler silent elsewhere (0 FIRE line(s))
+	.nobuild fires NoBuildCfg.pas:28 di-build-missing
+	.nobuild indexed
+	.nobuild no earlier DI rule reports on a FIRE line (overlap)
+	.nobuild no file FAILED to index
+	.nobuild plain lint-all (ON by default) reports exactly the di-build-missing FIRE lines
+	.nobuild plain lint-all (ON by default) reports exactly the di-register-after-build FIRE lines
+	.nobuild plain lint-all (ON by default) reports exactly the di-resolve-in-hot-handler FIRE lines
+	.noreg di-build-missing silent elsewhere (0 FIRE line(s))
+	.noreg di-register-after-build silent elsewhere (0 FIRE line(s))
+	.noreg di-resolve-in-hot-handler silent elsewhere (0 FIRE line(s))
+	.noreg indexed
+	.noreg no earlier DI rule reports on a FIRE line (overlap)
+	.noreg no file FAILED to index
+	.noreg plain lint-all (ON by default) reports exactly the di-build-missing FIRE lines
+	.noreg plain lint-all (ON by default) reports exactly the di-register-after-build FIRE lines
+	.noreg plain lint-all (ON by default) reports exactly the di-resolve-in-hot-handler FIRE lines
+	.rules lists di-build-missing (dependency-injection, warning, ON)
+	.rules lists di-register-after-build (dependency-injection, warning, ON)
+	.rules lists di-resolve-in-hot-handler (dependency-injection, hint, ON)
+@TDLT3s9V165DiCaptiveTest.T1DiCaptiveCheck
+	.di-captive-dependency has firing controls (positive control)
+	.main di-captive-dependency silent elsewhere (5 FIRE line(s))
+	.main fires CapConfig.pas:24 di-captive-dependency
+	.main fires CapConfig.pas:25 di-captive-dependency
+	.main fires CapConfig.pas:26 di-captive-dependency
+	.main fires CapConfig.pas:27 di-captive-dependency
+	.main fires CapConfig.pas:28 di-captive-dependency
+	.main indexed
+	.main no 1.64 DI rule reports on a FIRE line (overlap)
+	.main plain lint-all (ON by default) reports exactly the FIRE lines
+	.rules lists di-captive-dependency (dependency-injection, warning, ON)
+@TDLT3s9V165EnumrulesTest.T1EnumrulesCheck
+	.--enable turns a rule on without --rule (enum-explicit-values-no-rtti: 3)
+	.E6 quotes the offending expression
+	.E7 names the type, the first explicit value and RTTI
+	.const-group-enum has 3 firing controls
+	.const-group-enum is silent elsewhere (EnumRulesNeg near misses included)
+	.const-group-enum names the alias, the count and the range
+	.enum-explicit-values-no-rtti has 3 firing controls
+	.enum-explicit-values-no-rtti is silent elsewhere (EnumRulesNeg near misses included)
+	.enum-raw-literal has 7 firing controls
+	.enum-raw-literal is silent elsewhere (EnumRulesNeg near misses included)
+	.fires EnumRulesPos.pas:10 enum-explicit-values-no-rtti
+	.fires EnumRulesPos.pas:11 enum-explicit-values-no-rtti
+	.fires EnumRulesPos.pas:12 enum-explicit-values-no-rtti
+	.fires EnumRulesPos.pas:13 const-group-enum
+	.fires EnumRulesPos.pas:14 const-group-enum
+	.fires EnumRulesPos.pas:15 const-group-enum
+	.fires EnumRulesPos.pas:35 enum-raw-literal
+	.fires EnumRulesPos.pas:36 enum-raw-literal
+	.fires EnumRulesPos.pas:37 enum-raw-literal
+	.fires EnumRulesPos.pas:38 enum-raw-literal
+	.fires EnumRulesPos.pas:42 enum-raw-literal
+	.fires EnumRulesPos.pas:43 enum-raw-literal
+	.fires EnumRulesPos.pas:44 enum-raw-literal
+	.no new rule fires without --rule / --enable (the plain run did report other rules)
+	.positive control: Ord(AVerd) = 2 is enum-ordinal-cast territory and still reports there (E6 stays silent on it)
+	.rules lists const-group-enum as a hint, OFF by default
+	.rules lists enum-explicit-values-no-rtti as a hint, OFF by default
+	.rules lists enum-raw-literal as a hint, OFF by default
+@TDLT3s9V165Ext165ResTest.T1Ext165ResCheck
+	.X12 line 33 Slots: access_mode/mode = ?/write
+	.X12 line 34 Count: access_mode/mode = addr/read
+	.X12 line 35 Cells: access_mode/mode = ?/write
+	.X12 line 36 Count: access_mode/mode = read/read
+	.X12 line 37 Count: access_mode/mode = write/write
+	.X12 line 38 Slots: access_mode/mode = addr/read
+	.X12 modes fixture indexes
+	.X12 usages Cells: '?' and 'addr' fall back to member_accesses.mode (reads= writes=35 calls=)
+	.X12 usages Count: '?' and 'addr' fall back to member_accesses.mode (reads=34,36 writes=37 calls=)
+	.X12 usages Slots: '?' and 'addr' fall back to member_accesses.mode (reads=38,39 writes=33 calls=)
+	.library stub indexes
+	.line 25: CONTROL member on a library-typed parameter -> RxLib.TRxList.Clear
+	.line 26: CONTROL L[0].Run -> RxLib.TRxItem.Run
+	.line 26: X1 L[0] -> default property -> RxLib.TRxList.Items
+	.line 27: X1 member chain then [1] -> RxLib.TRxList.Items
+	.line 28: X1 TWIN own index of an indexed property -> unbound
+	.line 29: X1 TWIN TArray member -> unbound
+	.line 30: X1 overloaded default property: one name -> RxLib.TRxBag.Items
+	.line 30: X4 overloads of different types: no first-overload guess (was TRxOther.Run) -> unbound
+	.line 31: X4 TWIN -> unbound
+	.line 32: CONTROL Grid[0, 1] (2-dim array, one group) -> RxLib.TRxList.Clear
+	.line 32: X1 TWIN static array member -> unbound
+	.line 33: X1 TWIN half-indexed array -> unbound
+	.line 33: X5 Grid[0][1] takes both dimensions -> RxLib.TRxList.Clear
+	.line 34: X5 Grid[0][1].Name unbound (was TRxItem.Name, WRONG) -> unbound
+	.line 35: X1 subscript on an array element of a library type -> RxLib.TRxList.Items
+	.line 35: X5 third group steps TRxList default property -> RxLib.TRxItem.Name
+	.line 36: X5 Nest[0, 1] on array of array -> RxLib.TRxList.Clear
+	.line 37: CONTROL Nest[0][1] -> RxLib.TRxList.Clear
+	.line 38: CONTROL library cast -> RxLib.TRxList.Clear
+	.line 40: X2 pointer cast, implicit dereference -> RxLib.TRxRec.Count
+	.line 41: X2 pointer cast, explicit ^ -> RxLib.TRxRec.Count
+	.line 42: X2 pointer cast, then a member -> RxLib.TRxItem.Run
+	.line 43: TWIN no such member -> unbound
+	.line 44: X1 + X3 TRxList(O)[0] -> RxLib.TRxList.Items
+	.line 44: X3 TRxList(O)[0].Run -> RxLib.TRxItem.Run
+	.line 45: X1 TWIN own index after a cast -> unbound
+	.line 45: X3 TRxList(O).Items[0].Name -> RxLib.TRxItem.Name
+	.line 46: X1 + X3 TRxSrc(O).Lst[0] -> RxLib.TRxList.Items
+	.line 46: X3 TRxSrc(O).Lst[0].Name -> RxLib.TRxItem.Name
+	.line 47: X3 + X5 TRxSrc(O).Grid[0, 1][2].Name -> RxLib.TRxItem.Name
+	.line 49: X2 Q^ (Q: PRxRec) -> RxLib.TRxRec.Count
+	.line 50: X2 Q (Q: PRxRec), implicit dereference -> RxLib.TRxRec.Count
+	.line 51: X1 TWIN string subscript -> unbound
+	.project indexes against the stub library
+	.refs were read
+@TDLT3s9V165Ext165StoreTest.T1Ext165StoreCheck
+	.PP index dlinc exits 0
+	.PP no DLINC placeholder ref (argument after a comma)
+	.PP no DLINC placeholder symbol (enum member after a comma)
+	.PP no call_literal_args row for the 0 fill of Foo({$I two.inc}) (line 22)
+	.PP no call_literal_args row for the placeholder
+	.PP no data_flows row naming the placeholder
+	.PP positive control: Bar(0) keeps its real literal 0
+	.PP positive control: Foo(7, ...) keeps its literal 7
+	.PP positive control: the real enum member clA stays
+	.X10 FImp: the argout pass writes its 'field' row too (same field set)
+	.X10 FImp: the extractor writes its 'field' row (F := P)
+	.X10 FPub: the argout pass writes its 'field' row too (same field set)
+	.X10 FPub: the extractor writes its 'field' row (F := P)
+	.X10 FPubl: the argout pass writes its 'field' row too (same field set)
+	.X10 FPubl: the extractor writes its 'field' row (F := P)
+	.X10 negative twin: Peek(FPriv) (const) adds no row -- exactly 4 argout field rows
+	.X10 positive control: Fill(FPriv) (private) -> argout field row
+	.X15 the log line exists (positive control)
+	.X15 the log line names unit-variable / Self-field reads
+	.index x10 exits 0
+@TDLT3s9V165ExtCtorTest.T1ExtCtorCheck
+	.N1 [Inject] overloaded constructor is a constructor
+	.N10 empty-parens overload ctor Create() binds its own body
+	.N11 string overload next to Create() binds its own body
+	.N2 [Inject] single constructor is a constructor
+	.N3 [Inject] class constructor is a constructor
+	.N4 [Inject] class constructor keeps is_class_method
+	.N5 [Inject] class function keeps is_class_method
+	.N6 parameterless overload ctor binds its own body
+	.N7 parameter overload ctor binds its own body
+	.N8 parameterless overload method binds its own body
+	.N9 parameter overload method binds its own body
+	.P1 plain constructor stays a constructor
+	.P10 reverse-order attributed overloads: Create(A,B) body
+	.P11 doc above the attribute still documents the ctor
+	.P12 attribute row still targets the ctor
+	.P2 plain constructor impl line
+	.P3 non-attributed overload ctor stays a constructor
+	.P4 [Inject] procedure stays a method
+	.P5 [Inject] procedure is not a class method
+	.P6 [Inject] class function stays a method
+	.P7 reverse-order overloads: Run(A) body
+	.P8 reverse-order overloads: Run(B) body
+	.P9 reverse-order attributed overloads: Create(A) body
+	.S1 declaration span: start_line = attribute line
+	.index built
+	.rows read back (instrument: 15 member routines)
+@TDLT3s9V165ExtDfmevTest.T1ExtDfmevCheck
+	.I1 no file FAILED to index (EXTFIX-165)
+	.N1 unrelated class, same method name: no wiring
+	.N2 inherited DFM: hidden ancestor method not bound
+	.N3 inherited DFM: unrelated class not bound
+	.N4 data module: unrelated class (root event)
+	.N5 data module: unrelated class (child event)
+	.N6 frame: second frame class not bound
+	.N7 heritage-less unrelated class not bound
+	.P1 root-class handler keeps its wiring
+	.P2 inherited DFM: same-unit ancestor handler bound
+	.P3 inherited DFM: root redeclaration bound
+	.P4 data module root handler
+	.P5 data module child-component handler
+	.P6 frame root: child-component handler
+	.P7 root class without heritage list: handler bound
+	.facts read back (instrument: >= 10 routine rows)
+	.index built
+@TDLT3s9V165Fp165CreateprocessQuotedTest.T1CreateprocessQuotedCheck
+	.unsafe-shellexecute fires exactly on the TP lines (a quoted program token is pinned)
+@TDLT3s9V165Fp165SqlFormatTest.T1SqlFormatCheck
+	.sql-injection-concat fires exactly on the TP lines (Format array arg binds nothing)
+@TDLT3s9V165GapsC14SealedTest.T1C14SealedCheck
+	.S1 TGenLeaf sealed
+	.S1 TLeaf sealed
+	.S1 TLeafNoParent sealed
+	.S1 TOuter.TNestedLeaf sealed
+	.S2 TAbs not sealed
+	.S2 TBase not sealed
+	.S2 TOuter not sealed
+	.S2 TPlainKid not sealed
+	.V1 TMulti.A part 1 path 1
+	.V1 TMulti.B part 1 path 1
+	.V1 TMulti.C part 2 path 2
+	.V2 TAdv.FId no row
+	.V2 TAdv.I part 1
+	.V2 TAdv.Kind tag, path ""
+	.V2 TAdv.S part 2
+	.V3 GVar GI part 1
+	.V3 GVar GS part 2
+	.V3 TGen.Raw part 2
+	.V3 TGen.V part 1
+	.V3 TOuter.TInner.N part 2
+	.V3 TOuter.TInner.P part 1
+	.V3 TPacked.Head no row
+	.V3 TPacked.Hi part 1
+	.V3 TPacked.Lo part 1
+	.V3 TPacked.Whole part 2
+	.index exit 0
+	.rows read
+@TDLT3s9V165LazyQTest.T1LazyQCheck
+	.L1 --rule writeln-in-gui-app never compiles (or reports) the broken rules it does not run
+	.L1 control: --rule writeln-in-gui-app fires zz-picked twice
+	.L1 profile: exactly one query compiled for --rule writeln-in-gui-app
+	.L2 control: the good rule still fires beside the broken ones
+	.L2 the broken rule is reported once, at first use
+	.L3 a broken rule the literal pre-filter skips for this file is never compiled, never reported
+	.P1 control: the known-predicate rule fires on both ZzMarker identifiers
+	.P2 a misspelt predicate is a RULE-LOAD-FAIL naming it
+	.P3 the misspelt rule reports nothing (it used to match every identifier)
+	.P4 audit: all shipped rules load (at least 100 rules, no RULE-LOAD-FAIL line)

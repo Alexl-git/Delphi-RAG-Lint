@@ -60,6 +60,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.RegularExpressions,
+  DLT.T4fs1.TextMemo,
   DLT.Paths;
 
 const
@@ -106,7 +107,7 @@ begin
 end;
 
 /// <summary>The runner's ConvertTo-PascalCodeOnly.</summary>
-function CodeOnly(const pText: string): string;
+function ReduceToCode(const pText: string): string;
 begin
   if pText = '' then
     Exit('');
@@ -116,6 +117,15 @@ begin
   finally
     H.Free;
   end;
+end;
+
+var
+  GCodeOnly: TDLTextMemo = nil;
+
+function CodeOnly(const pText: string): string;
+begin
+  if not Assigned(GCodeOnly) then GCodeOnly:= TDLTextMemo.Create(ReduceToCode);
+  Result:= GCodeOnly.Get(pText);
 end;
 
 /// <summary>Sorts by the guard's one fixed order: ordinal on the lower-cased text ('_' and '.' before letters, no locale).</summary>
@@ -456,5 +466,8 @@ initialization
     'baseline verdict: extraction surface unchanged, or changed AND bumped, or DEFERRED', 'the fingerprint uses the EXTRACTOR version', 'the fingerprint block was found',
     'the fingerprint does NOT use the product version']);
   TDUnitX.RegisterTestFixture(TDLT4fs1ExtractorVersionGuardTest);
+
+finalization
+  FreeAndNil(GCodeOnly);
 
 end.

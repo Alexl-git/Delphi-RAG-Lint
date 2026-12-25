@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260DfmClassScopeTest.V260DfmClassScopeCheck
+	.NEG: a class of a unit the form does not use is not judged
+	.NEG: a name streamed through another object's DefineProperties
+	.NEG: a property of the visible class, not of the nested class with its name
+	.NEG: the part of a dotted path after a declared property
+	.PC: a misspelt property of the visible class fires
+	.PC: a misspelt property on a plain button fires
+	.PC: a misspelt streamed name fires
+	.PC: exactly the three misspelt properties are reported
+	.library index exit 0
+	.project index exit 0
+@TDLTV260PureResultTest.V260PureResultCheck
+	.NEG: a class name that is also a scoped enum value, constructed or cast to
+	.NEG: a grandchild override that writes
+	.NEG: a pure virtual method with an override that writes
+	.NEG: a stream and a list method whose result is dropped
+	.NEG: the unit head of a qualified call is no enum value
+	.PC: a bare value of a scoped enum fires
+	.PC: a dropped pure function result fires
+	.PC: a dropped pure virtual result without a writing override fires
+	.PC: an inherited call of the pure method fires
+	.both indexes exit 0
+	.is-never-true: silent on a library descendant, fires on an unrelated class

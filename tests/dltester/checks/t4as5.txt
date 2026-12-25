@@ -1,0 +1,343 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4as5V1523AllowreasonTest.T5AllowreasonCheck
+	.A1 rule appended, neighbour reason kept, new reason appended
+	.A2 neighbour reason kept, new reason appended
+	.A2 this rule re-hashed
+	.A3 sole-rule marker reason replaced
+	.A4 same --reason again leaves the file byte-identical
+	.A5 same reason text with a newer stamp replaces the old segment
+@TDLT4as5V1523TaintfieldsTest.T5TaintfieldsCheck
+	.exactly three taint-path-traversal findings
+	.hit kept (line 67)
+	.hit kept (line 80)
+	.hit kept (line 88)
+	.non-hit: field-only taint not read downstream (line 43)
+	.non-hit: field-only taint not read downstream (line 51)
+	.non-hit: field-only taint not read downstream (line 98)
+@TDLT4as5V152HbfixTest.T5HbfixCheck
+	.F5 unit var never read: exit 0
+	.F5 unit var never read: fsRun.GUnread
+	.H1 Self property write in ctor SET: exit 0
+	.H1 Self property write in ctor SET: fpProps.TSelfProp.FNumber
+	.H1 outside property write is a writer: exit 1
+	.H1 outside property write is a writer: fpProps.TItem.FNumber
+	.H1 twin property never written: exit 1
+	.H1 twin property never written: fpProps.TUnwritten.FNever
+	.H1 twin read-only property: exit 1
+	.H1 twin read-only property: fpProps.TReadOnly.FRo
+	.H1 twin setter always SET: exit 0
+	.H1 twin setter always SET: fpProps.TSelfSet.FName
+	.H1 twin setter conditional MAY: exit 1
+	.H1 twin setter conditional MAY: fpProps.TCondSet.FName
+	.H1 twin setter outside MAY: exit 1
+	.H1 twin setter outside MAY: fpProps.TNamed.FName
+	.H1 unresolved receiver property write: exit 1
+	.H1 unresolved receiver property write: fpProps.TSideHolder.FSide
+	.H2 streamed component SET: exit 0
+	.H2 streamed component SET: fdForm.TDfmForm.edtName
+	.H2 streamed, never read: exit 0
+	.H2 streamed, never read: fdForm.TDfmForm.lblIdle
+	.H2 twin not streamed MAY: exit 1
+	.H2 twin not streamed MAY: fdForm.TDfmForm.FCount
+	.H3 --help lists --max-seconds on the check-init line
+	.H3 --max-seconds -1 is a usage error
+	.H3 --max-seconds abc is a usage error
+	.H3 cap ran out -> MAY budget: exit 1
+	.H3 cap ran out -> MAY budget: fpProps.TSelfSet.FName
+	.H3 no cap (0) stays SET: exit 0
+	.H3 no cap (0) stays SET: fpProps.TSelfSet.FName
+	.comparator control: a flipped verdict is reported
+	.index fields-dfm (exit 0)
+	.index fields-property (exit 0)
+	.index fields-samewrite (exit 0)
+	.same-method write; foreign read MAY: exit 1
+	.same-method write; foreign read MAY: fsRun.TRun.FSecs
+@TDLT4as5V152Idxrange3Test.T5Idxrange3Check
+	.default OFF from 2.4: silent without --rule
+	.positive control fires in CalleeLenBad
+	.positive control fires in CalleeLibBad
+	.positive control fires in Cands6Bad
+	.positive control fires in Chain1Bad
+	.positive control fires in ChainResetBad
+	.positive control fires in CompactBad
+	.positive control fires in ForReuseBad
+	.positive control fires in GaussBad
+	.positive control fires in GaussBad2
+	.positive control fires in GrowByOneBad
+	.positive control fires in Handles3Bad
+	.positive control fires in KeepNamesBad
+	.positive control fires in LeadingCommentsBad
+	.positive control fires in OtherBranchBad
+	.positive control fires in OutSizedBad
+	.positive control fires in OuterArrBad
+	.positive control fires in RoundIdxBad
+	.positive control fires in SameSizedBad
+	.positive control fires in SetLenFieldBad
+	.positive control fires in SetLenFieldNilBad
+	.positive control fires in SetLenOnceBad
+	.positive control fires in SetLenOpaqueBad
+	.positive control fires in ShadowChainBad
+	.positive control fires in ShapesMatchBad
+	.positive control fires in SnapDottedBad
+	.positive control fires in Snapshot5Bad
+	.positive control fires in SniffUtf8Bad
+	.positive control fires in WhileTopBad
+	.positive control fires in WhileTopNoContinueBad
+	.rules --json: default_enabled false (2.4)
+	.silent in CalleeLen (FP class fixed)
+	.silent in CalleeLib (FP class fixed)
+	.silent in Cands6 (FP class fixed)
+	.silent in Chain1 (FP class fixed)
+	.silent in ChainReset (FP class fixed)
+	.silent in Compact (FP class fixed)
+	.silent in ForReuse (FP class fixed)
+	.silent in Gauss (FP class fixed)
+	.silent in GrowByOne (FP class fixed)
+	.silent in Handles3 (FP class fixed)
+	.silent in KeepNames (FP class fixed)
+	.silent in LeadingComments (FP class fixed)
+	.silent in MakeLock (FP class fixed)
+	.silent in OtherBranch (FP class fixed)
+	.silent in OutSized (FP class fixed)
+	.silent in OuterArr (FP class fixed)
+	.silent in RoundIdx (FP class fixed)
+	.silent in SameSized (FP class fixed)
+	.silent in SetLenField (FP class fixed)
+	.silent in SetLenOnce (FP class fixed)
+	.silent in SetLenOpaque (FP class fixed)
+	.silent in ShadowChain (FP class fixed)
+	.silent in ShapesMatch (FP class fixed)
+	.silent in SnapDotted (FP class fixed)
+	.silent in Snapshot5 (FP class fixed)
+	.silent in SniffUtf8 (FP class fixed)
+	.silent in WhileTop (FP class fixed)
+@TDLT4as5V152IdxrangeTest.T5IdxrangeCheck
+	.System.Math added to uses
+	.System.SysUtils added to uses
+	.after the fix only the unanchorable finding is left
+	.bad local caller keeps the parameter hint
+	.batch --fix leaves the manual-only guard out
+	.batch --fix names the manual-only rule
+	.default OFF from 2.4 (IDXEVID24): silent without a config
+	.default_enabled false from 2.4 (owner O-FP8)
+	.exactly 18 findings
+	.exported routine keeps the parameter hint (first copy)
+	.exported routine keeps the parameter hint (second copy)
+	.fires at line 161
+	.fires at line 209
+	.fires at line 242
+	.fires at line 26
+	.fires at line 262
+	.fires at line 284
+	.fires at line 324
+	.fires at line 358
+	.fires at line 38
+	.fires at line 382
+	.fires at line 412
+	.fires at line 425
+	.fires at line 468
+	.fires at line 491
+	.fires at line 50
+	.fires at line 517
+	.fires at line 60
+	.fires at line 66
+	.fix fixture: 2 findings before the fix
+	.fix_manual_only true
+	.fixable true
+	.guard line inserted with the configured class
+	.guard line sits right before the access
+	.index from a map lookup is a hint (ORM3 uJobList:997)
+	.invalid exception_class is a config error
+	.message names the access line
+	.parallel message names the other bound
+	.param exception_class default EArgumentOutOfRangeException
+	.parameter case is a hint
+	.positive control: config enables it without --rule
+	.rules --json lists the rule
+	.second --fix has nothing to fix
+	.silent at line 105
+	.silent at line 107
+	.silent at line 115
+	.silent at line 118
+	.silent at line 125
+	.silent at line 128
+	.silent at line 136
+	.silent at line 137
+	.silent at line 146
+	.silent at line 147
+	.silent at line 152
+	.silent at line 154
+	.silent at line 169
+	.silent at line 174
+	.silent at line 183
+	.silent at line 184
+	.silent at line 185
+	.silent at line 193
+	.silent at line 199
+	.silent at line 200
+	.silent at line 218
+	.silent at line 219
+	.silent at line 221
+	.silent at line 222
+	.silent at line 234
+	.silent at line 235
+	.silent at line 252
+	.silent at line 253
+	.silent at line 273
+	.silent at line 274
+	.silent at line 294
+	.silent at line 297
+	.silent at line 306
+	.silent at line 309
+	.silent at line 344
+	.silent at line 368
+	.silent at line 401
+	.silent at line 403
+	.silent at line 424
+	.silent at line 433
+	.silent at line 440
+	.silent at line 461
+	.silent at line 502
+	.silent at line 507
+	.silent at line 74
+	.silent at line 75
+	.silent at line 83
+	.silent at line 84
+	.silent at line 91
+	.silent at line 95
+	.silent at line 96
+	.unanchorable access untouched
+	.unproven parallel array is a warning on the for line
+	.write case is a warning
+@TDLT4as5V152TaintdedupTest.T5TaintdedupCheck
+	.--json paths keeps all 4 paths
+	.SpawnTwo: --json paths keeps both paths (arg 0 and arg 1 via Wrap)
+	.SpawnTwo: message summarises 1 source, 2 paths
+	.SpawnTwo: one listed path crosses Wrap
+	.every listed path runs source first, sink last
+	.exactly one taint-command-injection finding at uDedup.pas:27
+	.exactly one taint-command-injection finding at uDedup.pas:35
+	.lint <file> --db: one finding at :27 too
+	.marker is neither stale nor unused
+	.marker stamped on the sink line
+	.markers suppress both merged findings
+	.message drops the old "+N more paths" tail
+	.message names the shortest path (source ParamStr, sink CreateProcess)
+	.message summarises 4 sources, 4 paths
+	.path = paths[0], the shortest
+	.positive control: without the marker the sink is found
+	.the paths name 4 distinct source sites
+	.two taint findings in the fixture, one per sink
+@TDLT4as5V155BknameTest.T5BknameCheck
+	.B1.1 a bad name 'a\b' is refused by both verbs, nothing written
+	.B1.2 a bad name 'a/b' is refused by both verbs, nothing written
+	.B1.3 a bad name 'C:x' is refused by both verbs, nothing written
+	.B1.4 a bad name '..\x' is refused by both verbs, nothing written
+	.B1.5 a bad name '   ' is refused by both verbs, nothing written
+	.B1.6 a bad name '.fbk' is refused by both verbs, nothing written
+	.B1.7 a bad name 'a*b' is refused by both verbs, nothing written
+	.B1.8 a bad name 'a.' is refused by both verbs, nothing written
+	.B1x list and purge do not take --backup-name
+	.B2a the default name
+	.B2b --backup-name mine -> mine.fbk beside the database, recorded as chosen
+	.B2c the same name again -> exit 1, the file is untouched, nothing more recorded
+	.B2d --backup-dir still picks the folder
+	.B3 purge deletes the old-form, the default-named and the chosen-name backups; the newest stays (purge is per database, whatever the folder)
+	.B4 alter-table --apply --backup-name makes before-alter.fbk
+	.B5a remote + default verify -> exit 1, names --verify quick, no password, nothing recorded
+	.B5b remote + --verify quick is attempted (the host is unreachable: a connection error, not a refusal for the host), no password
+	.B5c alter-table --apply on a remote server without --verify quick -> exit 1 before anything is opened
+	.B5d list works with no remote entries
+	.B5e remote + --backup-name -> exit 1 before connecting, says the automatic name is used, nothing recorded
+	.B6 own name / address '192.168.187.160' counts as local: not refused as another machine
+	.B6 own name / address 'ALEX10' counts as local: not refused as another machine
+@TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck
+	.CONTROL dynamic array no paren: .CharClass bound to REWClassConv.CharClass (receiver typed)
+	.CONTROL dynamic array no paren: IDs[..] has a subscript type
+	.CONTROL no paren: .SampCorr bound to REWClassConv.SampCorr (receiver typed)
+	.CONTROL no paren: EWclassconv[..] has a subscript type
+	.CONTROL project hard cast ^ (call-head rung): .SampCorr bound to REWClassConv.SampCorr (receiver typed)
+	.CONTROL project hard cast implicit ^: .CharClass bound to REWClassConv.CharClass (receiver typed)
+	.fixture indexes
+	.intrinsic call in the index: .SampCorr bound to REWClassConv.SampCorr (receiver typed)
+	.intrinsic call in the index: IDs[..] has a subscript type
+	.paren index with a field: .CharClass bound to REWClassConv.CharClass (receiver typed)
+	.paren index with a field: EWclassconv[..] has a subscript type
+	.paren literal index: .SampCorr bound to REWClassConv.SampCorr (receiver typed)
+	.paren literal index: EWclassconv[..] has a subscript type
+	.paren sub-expression inside a longer index: .SampCorr bound to REWClassConv.SampCorr (receiver typed)
+	.paren sub-expression inside a longer index: EWclassconv[..] has a subscript type
+	.refs were read
+@TDLT4as5V166DtestHygNoBareTempTest.T5NoBareTempCheck
+	.control RED: all 4 planted shapes found, the comment and the exemption ignored
+	.tree clean: no bare TEMP write
+@TDLT4as5V166Gh23Test.T5Gh23Check
+	.UTarget.TTarget.Pwd depth 1 = 1 caller in 1 unit
+	.UTarget.TTarget.Pwd json depth-1 callers = 1
+	.UTarget.TTarget.UserPassword depth 1 = 1 caller in 1 unit
+	.UTarget.TTarget.UserPassword json depth-1 callers = 1
+	.control: a type keeps its by-name answer
+	.control: callgraph agrees (SetKnown only)
+	.control: depth 2 walks on to UCaller.Outer
+	.fixture indexed
+@TDLT4as5V166Gh25Test.T5Gh25Check
+	.changed file: info exit 0
+	.changed file: remedy names index
+	.changed file: stale_files 1
+	.changed file: verdict files-changed
+	.control: after reindex stale_files 0
+	.control: after reindex verdict current
+	.control: fresh index stale_files 0
+	.control: fresh index verdict current
+	.index exits 0
+	.reindex exits 0
+	.text form: remedy line
+	.text form: verdict files-changed
+@TDLT4as5V166Gh26Test.T5Gh26Check
+	.Done line counts the size skip
+	.control: --max-file-kb 0 indexes it, no warning
+	.control: find-callers finds SmallU.Go, no size note
+	.control: outline answers after the full index
+	.control: stdout SKIP line kept
+	.find-callers: no usages --rw hint
+	.find-callers: notes the size skip
+	.index exits 0
+	.outline: names --max-file-kb
+	.outline: says skipped for size
+	.query --name: notes the size skip
+	.stderr warning names --max-file-kb
+	.stderr warns, naming the file
+@TDLT4as5V166Gh27Test.T5Gh27Check
+	.--line 10 (implementation line) picks the second overload
+	.--line 4 picks the second overload
+	.--line 4 prints no overload note
+	.--line 99 exits 1 and names the lines
+	.Put names its 2 overloads on stderr
+	.Put stderr lists both declaration lines
+	.control: Put json without --line = first overload (def_line 3)
+	.control: Twice prints no overload note
+	.control: md Twice lists the parameters
+	.control: plain Twice keeps the qname header
+	.fixture indexed
+	.plain Twice prints its signature
+@TDLT4as5V166Gh28Test.T5Gh28Check
+	.P.dpr is labelled PROJECT FILE
+	.P.dpr is not DEAD IMPORT
+	.control json: C.pas row has no project_file
+	.control: C.pas stays DEAD IMPORT
+	.control: unit A referenced from the .dpr keeps 1 of 1
+	.fixture indexed
+	.json: P.dpr row project_file = true
+	.summary counts 0 of 1 importing file(s) + 1 project file
+@TDLT4as5V166Gh29Test.T5Gh29Check
+	.--qname --json: one row, target Ov2.TFoo.Bar
+	.--qname Ov2.TFoo.Bar --resolved answers 1
+	.--qname alone implies --resolved (1 caller, not TBaz.Bar)
+	.banner: --resolved --name TClass.Method
+	.banner: no "silently returns 0"
+	.context usage: --max-callers default 5
+	.context usage: --no-docs once
+	.control: --name TFoo.Bar --resolved answers 1
+	.index exits 0
+	.usage: find-callers lists --qname

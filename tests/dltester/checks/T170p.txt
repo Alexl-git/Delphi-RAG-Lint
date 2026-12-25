@@ -1,0 +1,74 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170pChb1Test.P4Chb1Check
+	.PC-1 variant with a third field-type class: FieldEdges=3, Classes=4
+	.PC-2 the order comparer rejects the reversed refs order
+	.PC-3 unknown class is refused
+	.class-diagram TBase: 1 descendant edge, 0 field edges
+	.class-diagram exits 0
+	.class-diagram: 0 descendant edges
+	.class-diagram: 1 ancestor edge
+	.class-diagram: 2 field-type edges
+	.class-diagram: 3 classes
+	.sequence exits 0
+	.sequence: Calls matches refs count
+	.sequence: call order equals the refs order
+	.sequence: unknown routine refused
+@TDLT170pDecide167Test.P2Decide167Check
+	.D1 --rule public-writable-field still runs
+	.D1 Writable field: writable wording
+	.D1 control: facaded field keeps the non-writable wording
+	.D1 default run: exactly 2 findings (one per field, public-field only)
+	.D1 no public-writable-field in the default run
+	.D1 public-writable-field default OFF
+	.D2 control: IDE published field qryItemsNAME draws nothing
+	.D2 hand-written local FText: TField fires local-field-prefix
+@TDLT170pEncBomInvalidByteTest.P5EncBomCheck
+	.control: the fatal shape is detected, the NOTE shape is not
+	.exit code 0 or 1
+	.no FATAL / EEncodingError (fatal shape)
+@TDLT170pIgnoreUtf8Test.P1IgnoreUtf8Check
+	.P1 control: no ignore file -> the unit under the non-ASCII folder IS indexed
+	.U1 UTF-8 .gitignore without BOM ignores the non-ASCII folder
+	.U2 UTF-8 .gitignore with BOM ignores the non-ASCII folder
+	.U3 Windows-1252 .gitignore (invalid UTF-8) falls back to ANSI and ignores it
+@TDLT170pOverviewTest.P3OverviewCheck
+	.P1 CONTROL --max-rows 500: no omitted line, every omitted is 0
+	.P2 CONTROL empty project prints all six headers, forms/fanin/entrypoints = 0
+	.T1 six section headers in the fixed order
+	.T2 --json has exactly the six section keys, in order
+	.T3 layers: uLeaf < uMid < uTop
+	.T3b the cycle is in the cyclic row, after the layered units
+	.T4 forms lists TForm1 / Form1
+	.T4b entrypoints list the dfm click handler and an initialization
+	.T5 --max-rows 2 text says "omitted by cap 2; rerun with --max-rows", exit unchanged
+	.T5b --max-rows 2 JSON: counts.cap=2, omitted>0, rows<=2
+	.T6 default output under 4000 tokens
+	.V both fixture indexes were built
+@TDLT170pReconcileOwnLibTest.P6ReconcileCheck
+	.1a --json parses
+	.1b uOwn is MISSING, owner=project, suggestedFix=project
+	.1c VendorUnit is MISSING, owner=third-party, suggestedFix=library
+	.1d VendorUnit carries the folder the library fix would add
+	.1e LibUnit is NOT reported (its folder is a manifest library include)
+	.1f control: WITHOUT the include, LibUnit IS reported as third-party
+	.2a the VendorUnit line is marked third-party -> library
+	.2b the uOwn line is marked project unit
+	.2c the report prints the library fix command for the third-party units
+	.2d the report prints the default fix command for the project units
+	.3 --to <bogus> exits 2
+	.4a exit 0 and applied=true
+	.4b the vendor folder is now in the Library section include
+	.4c the existing include and the unmodelled _comment survived
+	.4d a .bak of the manifest was taken and is named in backups
+	.4e edited names the manifest
+	.4f the project files were NOT touched
+	.4g rescan: VendorUnit is no longer reported, uOwn still is
+	.5a --apply (no --to) adds uOwn to the .dpr
+	.5b and to the .dproj
+	.6a lint --project reports VendorUnit
+	.6b and LibUnit (no include in this manifest)
+	.6c and NOT uOwn (ours: that is unit-not-in-dpr's job)
+	.6d lint-all reports the same third-party units
+	.6e the finding names the library fix command
+	.7 a library include adds exactly one library root to the plan

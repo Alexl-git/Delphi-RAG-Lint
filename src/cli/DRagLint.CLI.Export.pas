@@ -86,6 +86,8 @@ function DoExport(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime, Winapi.Windows, DRagLint.Core.OutputEncoding, Winapi.ShellAPI, System.SysUtils,
   System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
@@ -345,7 +347,7 @@ begin
   // (1) Mark the folder as an Obsidian vault by creating an empty
   //     .obsidian subdirectory if Obsidian hasn't done so yet.
   ObsDir:= TPath.Combine(AbsPath, '.obsidian');
-  if not DirectoryExists(ObsDir) then ForceDirectories(ObsDir);
+  if not DirectoryExists(ObsDir) then TryCreateFolder(ObsDir);
 
   // (2) Add to Obsidian's vault registry.
   ObsCfg:= TPath.Combine( GetEnvironmentVariable('APPDATA'), 'obsidian\obsidian.json');
@@ -353,7 +355,7 @@ begin
   Cfg:= nil;
   try
     try
-      Body:= TFile.ReadAllText(ObsCfg, TEncoding.UTF8);
+      Body:= TSourceFile.ReadAllText(ObsCfg, TEncoding.UTF8);
       Cfg:= TJSONObject.ParseJSONValue(Body) as TJSONObject;
     except  // dl:ok bare-except@daad -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
       Cfg:= nil;
@@ -440,7 +442,7 @@ begin
   if AArgs.DbPath = '' then begin Writeln('ERROR: export obsidian requires --db'); Exit (2 ); end;
   if AArgs.OutputDir = '' then begin Writeln('ERROR: export obsidian requires --output-dir <dir>'); Exit (2 ); end;
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
-  if not TDirectory.Exists(AArgs.OutputDir) then TDirectory.CreateDirectory(AArgs.OutputDir);
+  if not TDirectory.Exists(AArgs.OutputDir) then CreateFolderIfMissing(AArgs.OutputDir);
 
   Conn:= TFDConnection.Create(nil);
   ConnectReadOnly(Conn, AArgs.DbPath); { a reader: never FireDAC's Exclusive/Delete defaults }
@@ -748,7 +750,7 @@ begin
     FileQ.Params.ParamByName('p2').DataType:= ftString;
 
     ImportedAt:= NowUnixUtc;
-    Lines:= TFile.ReadAllLines(LogPath);
+    Lines:= TSourceFile.ReadAllLines(LogPath);
     Count      := 0;
     Skipped    := 0;
     MatchedFile:= 0;

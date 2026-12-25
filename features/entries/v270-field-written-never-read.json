@@ -1,0 +1,42 @@
+{
+  "id": "v270-field-written-never-read",
+  "title": "Field written but never read (lint rule)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.7.0",
+  "summary": "Project-wide lint rule: a private class field that is assigned but that nothing reads",
+  "intro": "Read this to see which fields field-written-never-read judges, what it leaves out, and how equal fields of generated classes become one finding.",
+  "help": {
+    "what": "The lint rule `field-written-never-read` (ON, hint) reports a private field, or a field of an implementation-section class, that the code assigns but never reads. Five or more classes with an equal field are one finding with a count. It has no automatic fix.",
+    "when": "Run it to find leftovers of deleted code and reads that were forgotten.",
+    "example": "drag-lint lint-all --db demo.sqlite --rule field-written-never-read",
+    "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+  },
+  "wikiPage": "field-written-never-read",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --rule field-written-never-read"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which fields are set but never used?",
+      "command": "drag-lint lint-all --db <db> --rule field-written-never-read"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-24",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-24",
+    "by": "ENGINE",
+    "build": "2.6.0",
+    "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+  }
+}

@@ -110,6 +110,9 @@ const
     DIE_AFTER with 3221225477 is the crash-mid-run case. }
   AV_ENV_VAR       = 'DRAGLINT_STUB_AV_ON';
   DIE_CODE_ENV_VAR = 'DRAGLINT_STUB_DIE_CODE';
+  { DRAGLINT_STUB_DIE_SLOW=<ms>: a DIE_AFTER death first closes the pipes and ends <ms> milliseconds later, as a crashing server
+    does while Windows tears it down: its client sees a broken pipe and a process that still counts as running. }
+  DIE_SLOW_ENV_VAR = 'DRAGLINT_STUB_DIE_SLOW';
   AV_EXIT_CODE     = $C0000005;
 
   { ERROR REPLIES (scripted mode, LSPINCOMPLETE24). A script result "!error <code> <message>" is answered as a JSON-RPC
@@ -133,6 +136,7 @@ type
 var
   GAnswered: Integer = 0;
   GDieAfter: Integer = 0;
+  GDieSlow: Integer = 0;
   GDieCode : Cardinal = DIE_EXIT_CODE;
   GAvOn    : string = '';
   GFailFirst: string = '';
@@ -335,7 +339,16 @@ begin
       if Len < HdrEnd + Length(CRLF2) + BodyLen then Break;
       Body:= TEncoding.UTF8.GetString(Acc, HdrEnd + Length(CRLF2), BodyLen);
       AnswerFrame(AOut, Body, Script, ALogPath);
-      if (GDieAfter > 0) and (GAnswered >= GDieAfter) then ExitProcess(GDieCode);
+      if (GDieAfter > 0) and (GAnswered >= GDieAfter) then
+      begin
+        if GDieSlow > 0 then
+        begin
+          CloseHandle(AIn);
+          CloseHandle(AOut);
+          Sleep(GDieSlow);
+        end;
+        ExitProcess(GDieCode);
+      end;
       Dec(Len, HdrEnd + Length(CRLF2) + BodyLen);
       if Len > 0 then Move(Acc[HdrEnd + Length(CRLF2) + BodyLen], Acc[0], Len);
     end;
@@ -360,6 +373,7 @@ begin
     WriteRaw(HErr, ERRLINE + #13#10);
     GDieAfter:= StrToIntDef(GetEnvironmentVariable(DIE_ENV_VAR), 0);
     GDieCode:= Cardinal(StrToInt64Def(GetEnvironmentVariable(DIE_CODE_ENV_VAR), DIE_EXIT_CODE));
+    GDieSlow:= StrToIntDef(GetEnvironmentVariable(DIE_SLOW_ENV_VAR), 0);
     GAvOn:= GetEnvironmentVariable(AV_ENV_VAR);
     GFailFirst:= GetEnvironmentVariable(FAIL_FIRST_ENV_VAR);
     RunScripted(HIn, HOut, GetEnvironmentVariable(SCRIPT_ENV_VAR), GetEnvironmentVariable(LOG_ENV_VAR));

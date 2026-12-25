@@ -128,6 +128,40 @@ function IdeInputBox(const pCaption, pPrompt, pDefault: string): string;
 /// <returns>The 0-based index of the choice pressed, or -1 on Cancel / Esc.</returns>
 function IdeChoiceDlg(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string): Integer;
 
+/// <summary>An empty dialog window for the resolution of its screen, with the IDE font, centred, not themed yet.</summary>
+/// <param name="pOwner">The owner; nil = the caller frees it.</param>
+/// <param name="pCaption">Window caption.</param>
+/// <param name="pStyle">bsDialog or bsSizeable; set here because a later change alters the client size.</param>
+/// <param name="pWidth">Client width in pixels at 96 dpi.</param>
+/// <param name="pHeight">Client height in pixels at 96 dpi; 0 = the caller sets ClientHeight after the layout.</param>
+/// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+/// <returns>The form. Every measure put on it goes through its ScaleValue; call ThemeForm once the controls exist.</returns>
+/// <remarks>Uses CreateScaledNew: a form built with CreateNew stays at 96 dpi for good, where ScaleValue changes nothing, while
+/// ThemeForm gives it the IDE font at the resolution of the screen. Main thread only.</remarks>
+function NewScaledDialog(pOwner: TComponent; const pCaption: string; pStyle: TFormBorderStyle; pWidth, pHeight: Integer;
+  pPPI: Integer = 0): TForm;
+
+/// <summary>Builds the window of IdeInputQuery, themed, without showing it.</summary>
+/// <param name="pCaption">Window caption.</param>
+/// <param name="pPrompt">Label text; a leading #31 masks the edit.</param>
+/// <param name="pValue">The initial text.</param>
+/// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+/// <returns>The dialog; its ActiveControl is the TEdit. The caller frees it.</returns>
+/// <remarks>Every control lies inside the client area and the edit fills its width, whatever the length of the prompt. Public
+/// so that a test can lay it out at several resolutions. Main thread only.</remarks>
+function BuildInputDialog(const pCaption, pPrompt, pValue: string; pPPI: Integer = 0): TForm;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-24 IDEFIX27: public for the layout tests (area v270idefix27)
+
+/// <summary>Builds the window of IdeChoiceDlg, themed, without showing it.</summary>
+/// <param name="pCaption">Window caption.</param>
+/// <param name="pTitle">Bold first line.</param>
+/// <param name="pText">Explanation under the title.</param>
+/// <param name="pChoices">Button captions, in order.</param>
+/// <param name="pHints">One hint per choice; missing entries show none.</param>
+/// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+/// <returns>The dialog. The caller frees it.</returns>
+/// <remarks>Every control lies inside the client area; the texts use its full width. Main thread only.</remarks>
+function BuildChoiceDialog(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string; pPPI: Integer = 0): TForm;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-24 IDEFIX27: public for the layout tests (area v270idefix27)
+
 /// <summary>The command-line switches that hand the IDE theme, UI font and editor font to a GUI exe the plugin starts.</summary>
 /// <returns>' --theme light|dark --ui-font "NAME,SIZE" --code-font "NAME,SIZE"' (each part only when known), or ''
 /// outside the IDE (no hooks installed).</returns>
@@ -140,6 +174,7 @@ implementation
 
 uses
   System.SysUtils
+  , System.Math
   , Winapi.Windows
   , Vcl.Controls
   , Vcl.StdCtrls
@@ -148,6 +183,7 @@ uses
 
 const
   INPUT_WIDTH  = 420;
+  BUTTON_HEIGHT = 25;
   INPUT_MARGIN = 12;
   BUTTON_WIDTH = 80;
   BUTTON_GAP   = 8;
@@ -261,36 +297,66 @@ begin
   IdeMessageDlg(pMsg, mtCustom, [mbOK], 0);  // dl:ok function-result-ignored@924a -- REVIEWED 2026-12-23 IDETHEME25: an OK-only box has no answer to read
 end;
 
-function IdeInputQuery(const pCaption, pPrompt: string; var pValue: string): Boolean;
+function InnerWidth(pDlg: TForm): Integer;
+begin
+  Result:= pDlg.ClientWidth - (2 * pDlg.ScaleValue(INPUT_MARGIN));
+end;
+
+{ A wrapped text over the full inner width of the dialog at pTop; pTop moves below it. An auto-sizing TLabel that wraps while its
+  caption is empty shrinks to one blank, and the caption set later then wraps after every word (2.6.0: a target prompt 55 px
+  wide, with the edit and the buttons placed from that width). So: caption first, measure once, then stop auto-sizing. A word
+  longer than the line (a qualified name) widens the dialog, up to the screen. }
+function AddWrapLabel(pDlg: TForm; const pText: string; var pTop: Integer; pStyle: TFontStyles): TLabel;
+begin
+  Result:= TLabel.Create(pDlg);
+  Result.Parent:= pDlg;
+  Result.AutoSize:= False;
+  Result.WordWrap:= True;
+  Result.Font.Style:= pStyle;
+  Result.Caption:= pText;
+  Result.Left:= pDlg.ScaleValue(INPUT_MARGIN);
+  Result.Top:= pTop;
+  Result.Width:= InnerWidth(pDlg);
+  Result.AutoSize:= True;
+  Result.AutoSize:= False;
+  if Result.Width > InnerWidth(pDlg) then
+    pDlg.ClientWidth:= Min(Result.Width + (2 * pDlg.ScaleValue(INPUT_MARGIN)), Max(pDlg.ClientWidth, Screen.WorkAreaWidth));
+  Result.Width:= InnerWidth(pDlg);
+  pTop:= Result.Top + Result.Height + pDlg.ScaleValue(BUTTON_GAP);
+end;
+
+{ The font goes in first: every control sizes from it. }
+function NewScaledDialog(pOwner: TComponent; const pCaption: string; pStyle: TFormBorderStyle; pWidth, pHeight: Integer;
+  pPPI: Integer): TForm;
+begin
+  Result:= TForm.CreateScaledNew(pOwner, pPPI); // theme-ok: the callers theme the form once its controls exist
+  Result.Caption:= pCaption;
+  Result.BorderStyle:= pStyle;
+  Result.Position:= poScreenCenter;
+  ThemeUiFont(Result.Font, if pPPI > 0 then pPPI else Result.CurrentPPI);
+  Result.ClientWidth:= Result.ScaleValue(pWidth);
+  if pHeight > 0 then Result.ClientHeight:= Result.ScaleValue(pHeight);
+end;
+
+function BuildInputDialog(const pCaption, pPrompt, pValue: string; pPPI: Integer): TForm;
 var
   Dlg   : TForm;
-  Prompt: TLabel;
   Edit  : TEdit;
   Ok    : TButton;
   Cancel: TButton;
   Masked: Boolean;
+  Top   : Integer;
 begin
   Masked:= pPrompt.StartsWith(MASK_PREFIX);
-  Dlg:= TForm.CreateNew(nil);
+  Dlg:= NewScaledDialog(nil, pCaption, bsDialog, INPUT_WIDTH, 0, pPPI);
   try
-    Dlg.Caption:= pCaption;
-    Dlg.BorderStyle:= bsDialog;
-    Dlg.Position:= poScreenCenter;
-    Dlg.ClientWidth:= Dlg.ScaleValue(INPUT_WIDTH);
-    ThemeUiFont(Dlg.Font, Dlg.CurrentPPI); { before the layout: the label and edit size from it }
-    Prompt:= TLabel.Create(Dlg);
-    Prompt.Parent:= Dlg;
-    Prompt.Left:= Dlg.ScaleValue(INPUT_MARGIN);
-    Prompt.Top:= Dlg.ScaleValue(INPUT_MARGIN);
-    Prompt.Width:= Dlg.ClientWidth - (2 * Dlg.ScaleValue(INPUT_MARGIN));
-    Prompt.WordWrap:= True;
-    Prompt.AutoSize:= True;
-    Prompt.Caption:= if Masked then pPrompt.Substring(1) else pPrompt;
+    Top:= Dlg.ScaleValue(INPUT_MARGIN);
+    AddWrapLabel(Dlg, if Masked then pPrompt.Substring(1) else pPrompt, Top, []);
     Edit:= TEdit.Create(Dlg);
     Edit.Parent:= Dlg;
-    Edit.Left:= Prompt.Left;
-    Edit.Top:= Prompt.Top + Prompt.Height + Dlg.ScaleValue(BUTTON_GAP);
-    Edit.Width:= Prompt.Width;
+    Edit.Left:= Dlg.ScaleValue(INPUT_MARGIN);
+    Edit.Top:= Top;
+    Edit.Width:= InnerWidth(Dlg);
     Edit.Text:= pValue;
     if Masked then Edit.PasswordChar:= MASK_CHAR;
     Cancel:= TButton.Create(Dlg);
@@ -299,6 +365,7 @@ begin
     Cancel.ModalResult:= mrCancel;
     Cancel.Cancel:= True;
     Cancel.Width:= Dlg.ScaleValue(BUTTON_WIDTH);
+    Cancel.Height:= Dlg.ScaleValue(BUTTON_HEIGHT);
     Cancel.Left:= Edit.Left + Edit.Width - Cancel.Width;
     Cancel.Top:= Edit.Top + Edit.Height + Dlg.ScaleValue(INPUT_MARGIN);
     Ok:= TButton.Create(Dlg);
@@ -307,45 +374,44 @@ begin
     Ok.ModalResult:= mrOk;
     Ok.Default:= True;
     Ok.Width:= Cancel.Width;
+    Ok.Height:= Cancel.Height;
     Ok.Left:= Cancel.Left - Ok.Width - Dlg.ScaleValue(BUTTON_GAP);
     Ok.Top:= Cancel.Top;
     Dlg.ClientHeight:= Cancel.Top + Cancel.Height + Dlg.ScaleValue(INPUT_MARGIN);
     Dlg.ActiveControl:= Edit;
     ThemeForm(Dlg, TForm);
+  except
+    Dlg.Free;
+    raise;
+  end;
+  Result:= Dlg;
+end;
+
+function IdeInputQuery(const pCaption, pPrompt: string; var pValue: string): Boolean;
+var
+  Dlg : TForm;
+  Edit: TEdit;
+begin
+  Dlg:= BuildInputDialog(pCaption, pPrompt, pValue);
+  try
+    Edit:= Dlg.ActiveControl as TEdit;
     Result:= Dlg.ShowModal = mrOk;
     if Result then pValue:= Edit.Text;
+    if Edit.PasswordChar <> #0 then Edit.Text:= ''; { a secret does not stay in the freed window }
   finally
     Dlg.Free;
   end;
 end;
 
-function AddWrapLabel(pDlg: TForm; const pText: string; var pTop: Integer; pStyle: TFontStyles): TLabel;
-begin
-  Result:= TLabel.Create(pDlg);
-  Result.Parent:= pDlg;
-  Result.Left:= pDlg.ScaleValue(INPUT_MARGIN);
-  Result.Top:= pTop;
-  Result.Width:= pDlg.ClientWidth - (2 * pDlg.ScaleValue(INPUT_MARGIN));
-  Result.WordWrap:= True;
-  Result.AutoSize:= True;
-  Result.Font.Style:= pStyle;
-  Result.Caption:= pText;
-  pTop:= Result.Top + Result.Height + pDlg.ScaleValue(BUTTON_GAP);
-end;
 
-function IdeChoiceDlg(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string): Integer;
+function BuildChoiceDialog(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string; pPPI: Integer): TForm;
 var
   Dlg   : TForm;
   Top   : Integer;
   Button: TButton;
 begin
-  Dlg:= TForm.CreateNew(nil);
+  Dlg:= NewScaledDialog(nil, pCaption, bsDialog, INPUT_WIDTH, 0, pPPI);
   try
-    Dlg.Caption:= pCaption;
-    Dlg.BorderStyle:= bsDialog;
-    Dlg.Position:= poScreenCenter;
-    Dlg.ClientWidth:= Dlg.ScaleValue(INPUT_WIDTH);
-    ThemeUiFont(Dlg.Font, Dlg.CurrentPPI); { before the layout: every label sizes from it }
     Top:= Dlg.ScaleValue(INPUT_MARGIN);
     AddWrapLabel(Dlg, pTitle, Top, [fsBold]);
     AddWrapLabel(Dlg, pText, Top, []);
@@ -357,7 +423,8 @@ begin
       Button.ModalResult:= CHOICE_RESULT_BASE + I;
       Button.Left:= Dlg.ScaleValue(INPUT_MARGIN);
       Button.Top:= Top;
-      Button.Width:= Dlg.ClientWidth - (2 * Dlg.ScaleValue(INPUT_MARGIN));
+      Button.Width:= InnerWidth(Dlg);
+      Button.Height:= Dlg.ScaleValue(BUTTON_HEIGHT);
       Top:= Button.Top + Button.Height + Dlg.ScaleValue(BUTTON_GAP) div 2;
       if I <= High(pHints) then AddWrapLabel(Dlg, pHints[I], Top, []);
     end;
@@ -367,10 +434,24 @@ begin
     Button.ModalResult:= mrCancel;
     Button.Cancel:= True;
     Button.Width:= Dlg.ScaleValue(BUTTON_WIDTH);
+    Button.Height:= Dlg.ScaleValue(BUTTON_HEIGHT);
     Button.Left:= Dlg.ClientWidth - Dlg.ScaleValue(INPUT_MARGIN) - Button.Width;
     Button.Top:= Top;
     Dlg.ClientHeight:= Button.Top + Button.Height + Dlg.ScaleValue(INPUT_MARGIN);
     ThemeForm(Dlg, TForm);
+  except
+    Dlg.Free;
+    raise;
+  end;
+  Result:= Dlg;
+end;
+
+function IdeChoiceDlg(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string): Integer;
+var
+  Dlg: TForm;
+begin
+  Dlg:= BuildChoiceDialog(pCaption, pTitle, pText, pChoices, pHints);
+  try
     Result:= Dlg.ShowModal - CHOICE_RESULT_BASE;
     if (Result < 0) or (Result > High(pChoices)) then Result:= -1;
   finally

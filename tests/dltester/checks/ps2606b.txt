@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2606bGeneratedOutputCurrentTest.T1GeneratedOutputCurrentCheck
+	.control baseline: the unedited scratch copy exits 0
+	.control: hand-edited HelpText.pas exits 1
+	.control: unedited scratch repo exits 0
+	.featuregen would rewrite nothing (HelpText.pas, wiki pages, README/AI-USAGE blocks, features\generated)
+@TDLPs2606bGuardCwdHygieneTest.T1GuardCwdHygieneCheck
+	.control: a script writing stray.txt to cwd is detected

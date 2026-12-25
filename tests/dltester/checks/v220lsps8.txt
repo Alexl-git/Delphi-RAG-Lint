@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220Lsps8OnSaveTest.T10_UnlinkedHoverAsksOneDefinition
+TDLV220Lsps8OnSaveTest.T1_SaveAsksTheUnitsDoubtfulSiteAndStoresTheFact
+TDLV220Lsps8OnSaveTest.T2_OnlyTheSavedUnit
+TDLV220Lsps8OnSaveTest.T3_NoDoubtfulSiteNoRequest
+TDLV220Lsps8OnSaveTest.T4_NoSaveNoRequest
+TDLV220Lsps8OnSaveTest.T5_OffWithoutTheFlag
+TDLV220Lsps8OnSaveTest.T6_OverBudgetIsIncomplete
+TDLV220Lsps8OnSaveTest.T7_SecondSaveIsCached
+TDLV220Lsps8OnSaveTest.T8_TheClientSeesNoCollectorReply
+TDLV220Lsps8OnSaveTest.T9_IndexBehindTheFileAsksNothing

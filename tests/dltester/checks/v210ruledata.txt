@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210BooleanEvalTest.HitsAndNegatives
+TDLV210BooleanEvalTest.SilentWithoutTheSwitch
+TDLV210ExceptionFlowTest.HitsAndNegatives
+TDLV210HidesRtlTest.HitsAndNegatives
+TDLV210KeyRulesTest.MutableKeys
+TDLV210KeyRulesTest.RecordKeys
+TDLV210OverwriteTest.ResultAndParameters
+TDLV210OwningCopyTest.OwningCopies
+TDLV210RecordBytesTest.RawWrites

@@ -1,0 +1,664 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4e6CheckInitEventsTest.TT4e6CheckInitEventsCheck
+	.--at file:line with one variable on the line resolves without a column
+	.--at line with three variables: exit 2, add the column, candidates
+	.--at on a file the index does not hold: exit 2
+	.--at on a use: target GCache, the ONE use judged
+	.--at on the declaration: every use is judged
+	.FCount (published control): private field, not streamed -> NEVER-SET, not published
+	.GAbs: GAlias := 4 (GAlias absolute GAbs) is a soft writer; the absolute clause is no use
+	.GAlias: an absolute overlay itself (limits absolute-overlay)
+	.GCache: target is a unit-variable with zero value nil
+	.GCache: uses = Assigned(GCache) guarded-test, GCache.Free judged (FreeAndNil arg is no use)
+	.GCache: writers = create-into (callers CallA, CallB) + := nil + FreeAndNil (assign-nil, do not count)
+	.GConst (control): const and value arguments write nothing -> NEVER-SET, two uses
+	.GCount (assign-nil twin): verdict not NEVER-SET, no blocker
+	.GCount: assign counts; DFM-bound handler names BOTH bindings in fired_by, callers 0
+	.GDpr: one counting argument writer
+	.GDpr: the argument is no use
+	.GFill: one counting argument writer
+	.GFill: the argument is no use
+	.GFillTwice: two var-arg rows, one per call
+	.GInc: one counting argument writer
+	.GInc: the argument is no use
+	.GIntf (interface): := nil in Reset and in FormCreate (fired_by MainForm.OnCreate), neither counts
+	.GNever: no writer -> NEVER-SET, no blocker, its read is a use
+	.GOut: one counting argument writer
+	.GOut: the argument is no use
+	.GPlain: NEVER-SET, no blocker
+	.GPlainTwin (+ Poke(@GPlainTwin)): address-of soft writer, MAY-BE-UNSET, blocker soft-writer
+	.GProc :=<newline> nil (procedural, right side on the next line): assign-nil
+	.GProc = nil is a guarded-test use
+	.GPtr := nil: assign-nil, does not count
+	.GPtr <> nil is a guarded-test use
+	.GPtr: only nil writes -> not NEVER-SET, blocker nil-write-only
+	.GWith: the unresolved write inside `with` is with-opaque, soft
+	.MainForm: Application.CreateForm(.., MainForm) in the program block is a var-arg writer
+	.NoSuchVar: exit 2, 'unknown target "NoSuchVar"'
+	.QName and a --at naming another variable: exit 2
+	.TEvgCfg.CInstances is a class-var, written in Init
+	.TEvgCfg.FName is an instance-field with zero value '', written in Init
+	.TEvgCfg.Name: exit 2, 'is a property'
+	.TEvgRec.RVal: exit 2, 'is a record field'
+	.bare GAmb: exit 2, ambiguous, both candidates printed
+	.cEvgTyped: exit 2, 'is a constant'
+	.cross-check positive control: both lists have at least 5 variables
+	.cross-check: read-never-assigned <=> NEVER-SET for every fixture unit variable
+	.edtName: DFM component -> dfm-stream writer (counts), published, zero nil
+	.evgData.UseIt.L: exit 2, 'is a local variable'
+	.qualified evgOther.GAmb resolves (control): initialization writer
+@TDLT4e6CoherenceTest.TT4e6CoherenceCheck
+	.3 results returned
+	.CoherenceHarness.dpr builds (Win64 Debug)
+	.absent member IS incoherent
+	.absent member NOT Indexed
+	.fresh member CompiledFresh
+	.fresh member IndexFresh
+	.fresh member Indexed
+	.fresh member NOT incoherent
+	.harness overall exit code 0
+	.stale-compile member CompiledFresh=False
+	.stale-compile member IS incoherent
+	.stale-compile member IndexFresh
+	.stale-compile member Indexed
+@TDLT4e6CommentFactsParityTest.TT4e6CommentFactsParityCheck
+	.P1 CommentFactsParity.dpr builds (dcc64)
+	.P2 parity: no tuple on one side only
+	.P3 non-vacuous (doc >= 1000, ok >= 50, bk >= 1 on both sides)
+	.PC1 dropping '//' rows makes OK parity FAIL
+	.PC2 dropping '///' rows makes DOC parity FAIL
+@TDLT4e6CompletionTextGuardTest.TT4e6CompletionTextGuardCheck
+	.CONST: a const with no inferable type drops the colon
+	.CONST: a declared array type keeps its colon
+	.CONST: a typed const keeps its colon
+	.CONST: no stray colon before an "=" value
+	.CONTROL: a nested parenthesis does not split the parameter list
+	.CONTROL: an unbalanced signature is shown verbatim
+	.CONTROL: no signature -> nothing appended
+	.CONTROL: the nested parameter list survives whole
+	.CompletionTextHarness.dpr builds (Win64 Debug)
+	.FUNC: parameters stay attached to the name -- Split(...)
+	.FUNC: the OLD row used the letter (guard discriminates)
+	.FUNC: the kind is a WORD, not a letter
+	.FUNC: the return type is rendered after a colon
+	.PROC: a procedure shows parameters and NO return type
+	.PROP: a property shows its declared type
+	.harness ran to completion
+@TDLT4e6ConfigBuildTest.TT4e6ConfigBuildCheck
+	.--version names drag-lint-config
+	.build
+	.no exe
+@TDLT4e6ConfigSaveGuardTest.TT4e6ConfigSaveGuardCheck
+	.A: LOADERR names sqlOnlyMS
+	.A: REASON starts "Not saved:"
+	.A: SAVED=0
+	.A: file bytes unchanged
+	.B: LOADERR non-empty
+	.B: SAVED=0
+	.B: file bytes unchanged
+	.C: LOADERR empty
+	.C: SAVED=1
+	.C: SECTIONS=2
+	.C: saved file re-loads cleanly with 2 sections
+	.ConfigSaveHarness.dpr builds (Win64)
+	.D control: a direct TManifestIO.Save in btnReloadClick is caught
+	.D control: injection applied to the copy
+	.D: src\config writes only through Config.ManifestSession
+	.E: LOADERR empty
+	.E: SAVED=1
+	.E: setup -- the file does not exist
+	.E: the created file re-loads with LOADERR empty
+	.E: the file now exists
+	.F: LOADERR names the folder condition
+	.F: LOADERR starts with the file path
+	.F: REASON starts "Not saved:"
+	.F: SAVED=0
+	.F: setup -- the folder does not exist
+	.F: the file still does not exist
+	.F: the folder still does not exist
+	.G: Build (autosave) leaves the file unchanged
+	.G: Build All button found
+	.G: Build on an unloaded file SAYS it did not save
+	.G: Indexes frame page control (3 tabs) found
+	.G: Reload button found
+	.G: Reload of the fixed file raises no dialog
+	.G: Save button found
+	.G: Save is DISABLED while the file did not load
+	.G: after the fix + Reload, Save is ENABLED
+	.G: clicking Save anyway leaves the file unchanged
+	.G: load-error dialog closes
+	.G: load-error dialog shown
+	.G: main form (TMainForm) found
+	.G: no engine resolvable beside the work-dir GUI (Build cannot run one)
+	.GUI: drag-lint-config.dproj builds into the work dir
+	.H: Save button found
+	.H: Save is ENABLED on a file that loaded
+	.H: main form (TMainForm) found
+	.H: no dialog within 3 s on a good file
+	.I control: the engine merge DOES see the local section from that start dir
+	.I: SAVED=1
+	.I: loads EMPTY (no merge)
+	.I: nothing was edited, so the new file holds no key at all (no zeroed docs block)
+	.I: target is <exeDir>\drag-lint.json
+	.I: the local file is unchanged
+	.I: the new global file holds none of the local sections
+	.J: "_comment" survives
+	.J: "scan" survives
+	.J: SAVED=1
+	.J: an unchanged Save is JSON-equal to the file it loaded
+	.J: section "_note" survives
+	.J: settings.futureKnob survives
+	.K: SAVED=1
+	.K: no defaulted key is added (no "docs", no settings.defaultPlatform, no section sqlOnlyMS)
+	.K: the edit is written (settings.maxJobs=5)
+	.K: unmodelled keys survive the edit
+	.L: SAVED=1
+	.L: the added section is written
+	.L: the untouched sections keep their "_note"
+	.L: unmodelled top-level keys survive
+	.M: SAVED=1
+	.M: the deleted section is gone
+	.M: the other section keeps its "_note"
+	.N: SAVED=1
+	.N: a local-style file keeps exactly its own top-level keys
+	.fixture: good.json differs from bad-leaf.json
+@TDLT4e6ConvertApplyInheritedRetypeTest.TT4e6ConvertApplyInheritedRetypeCheck
+	.A1
+	.A10
+	.A11
+	.A2
+	.A3
+	.A4
+	.A5
+	.A6
+	.A7
+	.A8
+	.A9
+	.B1
+	.B10
+	.B2
+	.B3
+	.B4
+	.B5
+	.B6
+	.B7
+	.B8
+	.B9
+	.C1
+	.C2
+	.C3
+	.C4
+	.D1
+	.D2
+	.D3
+	.E1
+	.F1
+	.G1
+	.H1
+	.H2
+	.H3
+	.I1
+	.I2
+	.J1
+	.K1
+	.K2
+	.K3
+	.K4
+	.LOAD1
+	.S1
+	.S2
+	.S3
+	.S4
+	.S5
+	.S6
+	.T1
+	.U1
+	.U2
+	.U3
+	.U4
+	.V
+@TDLT4e6ConvertApplyUsesReconcileTest.TT4e6ConvertApplyUsesReconcileCheck
+	.A1 ... AmbForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 ... AmbUForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 ... CastEForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 ... CastForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 ... NfForm: so no reconcile add and no uses_unresolved row (the template never reaches the .pas)
+	.A1 AmbForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastAmb
+	.A1 AmbUForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastAmb
+	.A1 CastEForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastE
+	.A1 CastForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastA
+	.A1 NfForm: the cast link's access site pic1.Picture (line 20) is REFUSED, one cast-not-applied naming CastNf
+	.A3 (owner ruling 2026-10-11) the To type TTie is declared in two units and nothing settles it: the unit is REFUSED with both candidates, nothing written
+	.A7-10 ... and the warning says how to fix it: pass the platform library --db (resolve-dbs --platform Win32|Win64)
+	.A7-6 --only Old0 with 5 own left-out TOld instances + X2: TOld2 (6th keeper): KEPT, not skipped
+	.A7-7 TSolo (unit level in LibSolo, nested in LibNest): not ambiguous, nothing unresolved
+	.A7-8 S.OldUpper also provided by LibHelp2 (kept): LibOld removed with NO needed_by, no unit-rule-dangling
+	.A7-9 TShared (interface field) declared by LibOldS (removed) and LibDupI (implementation uses only): dangling, section interface
+	.A7-9 control: TShared referenced only in the implementation, LibDupI in the implementation uses: NOT dangling
+	.A8-1 #use LibTieA resolves the TTie tie: no ambiguity warning, no uses_unresolved row
+	.A8-1 ... LibTieA is added ONCE, to the INTERFACE uses (the retyped field is declared there), rule #use LibTieA
+	.A8-2 (owner ruling 2026-10-11) ... the fix names the #convert line (1) and its text, and each suggestion is that line qualified
+	.A8-3 implementation{ glued }: the dangling ELibOld is in the IMPLEMENTATION section (line 31)
+	.A8-4 LibTieA used only in the implementation: MOVED to the interface (moved row), no ambiguity, no add
+	.B1 batch W2+W3: each units[] uses[] equals its single run
+	.B2 ... Desc2Form's batch entry equals its single run made after BaseForm was applied
+	.B2 ... and the written Desc2Form.pas / .dfm are byte-identical
+	.B2 batch --apply Base2Form+Desc2Form: both units refreshed their project DB (uses_reindex done), single runs too
+	.B2 positive control: the same batch with --no-reindex gives a DIFFERENT Desc2Form entry (the comparison can fail)
+	.C1 the reconciled units compile (dcc64)
+	.C2 (ruling 1) W2Form does NOT compile, and the error names ELibOld
+	.C2 (ruling 1) W3Form does NOT compile, and the error names TOld
+	.C2 (ruling 1) W5Form does NOT compile, and the error names OldUpper
+	.C3 (cast refusal) CastEForm parses; its only error is the refused site: E2003 Picture at CastEForm.pas(20)
+	.C3 (cast refusal) CastForm parses; its only error is the refused site: E2003 Picture at CastForm.pas(20)
+	.D1 `#use DB` on a unit using Fx.DB: no add (alias-aware presence)
+	.D2 the C13 move is now a uses[] row: moved LibNew to the interface
+	.DESC inherited Old1 (ancestor unconverted) still streams TOld: LibOld KEPT -- no R26 refusal
+	.ENC a CP1252 byte in the unit: re-index stays on (not degraded), LibOld removed
+	.ENC2 eight CP1252 bytes before a reference: byte columns read as characters, not past the line end (on, LibOld removed)
+	.F-minor #useswap LibAmbA -> LibTieA on a unit without LibAmbA settles nothing: the unit is REFUSED on the tie, LibTieA not added
+	.F-minor &implementation (an escaped identifier) is not the keyword: E1: ELibOld dangles in the INTERFACE
+	.F1 a tie settled only by the #convert block unit (LibTieA): no ambiguity, nothing unresolved (the write is checked in X F1 / C1 -- the #convert surface's own add has no uses[] row)
+	.F2 #unuse LibTieB on a unit using LibTieB: LibTieB does not settle the tie (ambiguity reported) and its #unuse is not cancelled (a remove or kept row for it)
+	.F2 ... + #use LibTieA: the tie goes to LibTieA (interface), LibTieB REMOVED, no ambiguity
+	.F3 swapped names / order (LibANest2 nested, LibZSolo2 unit level): no ambiguity, the unit added is LibZSolo2
+	.F4 #convert TOld -> TNew, LibNew (no unit rules): ONE add row -- LibNew, interface, line 6, rule #convert, source rule -- and uses_added 1
+	.F4 ... with #unuse LibOld (the capture shape): remove LibOld AND add LibNew (interface, #convert, rule), uses_added 1, uses_removed 1
+	.F4 control: LibNew already in the uses -- no add row, uses_added 0
+	.I1 second run on the converted W1 (index refreshed by R2): no uses add/remove/moved/kept row, no refusal
+	.I2 second run on the converted CastEForm: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted CastForm: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted D2Form: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted TieMForm: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted TieUForm: no uses add/remove/moved row, no ambiguity warning
+	.I2 second run on the converted W6Form: no uses add/remove/moved row, no ambiguity warning
+	.K info --json: capabilities.uses_reconcile is true
+	.L every written .dfm loads (DfmLoadCheck)
+	.N06 LibNew used through {$I CvIForm.Uses.inc}: no add row, uses_added 0 (already used via include)
+	.N06 the dry run leaves CvIForm.pas and its include byte-identical
+	.N1 --no-reconcile-uses: uses_reconcile off, plain remove row, no needed_by, no dangling warning
+	.N1 ... D2 move has no uses[] row (1.26.6)
+	.N1 ... DESC refused by R26 exactly as 1.26.6
+	.N1 ... W4: 1.26.6 REMOVES LibOld although Old2: TOld2 still streams (R26 only counts #convert types) -- the defect W4 pins
+	.O1 --only Old1: the C13 N4 skipped row, byte-identical to 1.26.6
+	.O1 ... and its unit-rule-skipped warning text unchanged
+	.R1 dry run: uses_reindex dry-run naming the project DB it would refresh
+	.R2 --apply W1: exit 0, uses_reindex done on fx.sqlite
+	.R2 ... a DB not passed to the run is untouched
+	.R3 --no-reindex: uses_reindex off
+	.U1 (Q3) a watched unit no --db knows: KEPT with unit-rule-unverified
+	.V the fixture PROJECT index was built
+	.W1 ... apply/1 carries uses_kept / uses_moved / uses_unresolved, always
+	.W1 every TOld converts: LibOld REMOVED (remove row, source rule)
+	.W2 (ruling 1/2) only .pas code (on E: ELibOld) needs LibOld: REMOVED anyway
+	.W2 ... and warns unit-rule-dangling
+	.W2 ... the remove row names the dangling reference: needed_by ELibOld with its line
+	.W3 a `var T: TOld` local alone: REMOVED, needed_by TOld
+	.W4 ... `kept` is a WARNING (Q5): items[] unit-rule-kept + a line N: warning
+	.W4 ... needed_by names the component, with its .dfm line
+	.W4 a second component type of LibOld (Old2: TOld2) still streams: LibOld KEPT
+	.W5 only a type-helper member (S.OldUpper) needs LibOld: REMOVED, needed_by OldUpper
+	.W6 alias: `#unuse LibAl` removes the entry Scope.LibAl
+	.W6b alias: entry LibAl, keeper TAl2 declared in Scope.LibAl: KEPT
+	.W7 a KEPT unit inside {$IFNDEF}: no refusal (R12), kept row
+	.W8 a REMOVED unit inside {$IFNDEF}: refused, message unchanged
+	.X CastEForm --apply exits 0
+	.X CastForm --apply exits 0
+	.X CvForm --apply exits 0
+	.X D1 no second DB unit
+	.X D1Form --apply exits 0
+	.X D2Form --apply exits 0
+	.X DescForm --apply exits 0
+	.X F1 TieCForm LibTieA written into the INTERFACE uses
+	.X F2 TieR2Form LibTieB gone, LibTieA in the interface
+	.X F3 Solo2Form LibZSolo2 added, LibANest2 not
+	.X O1Form --apply --only Old1 exits 0
+	.X SecIForm --apply exits 0
+	.X Solo2Form --apply exits 0
+	.X SoloForm --apply exits 0
+	.X SoloForm LibSolo added, LibNest not
+	.X TieCForm --apply exits 0
+	.X TieMForm --apply exits 0
+	.X TieMForm LibTieA moved: in the interface uses, no longer in the implementation
+	.X TieR2Form --apply exits 0
+	.X TieUForm --apply exits 0
+	.X TieUForm LibTieA written into the INTERFACE uses
+	.X W2Form --apply exits 0
+	.X W3Form --apply exits 0
+	.X W5Form --apply exits 0
+	.X W5bForm --apply exits 0
+	.X W6 Scope.LibAl gone, LibNew in
+	.X W6Form --apply exits 0
+	.X W6bForm --apply exits 0
+	.X W7 uses bytes unchanged around the kept conditional entry
+	.X W7Form --apply exits 0
+@TDLT4e6CyclefixB4DccTest.TT4e6CyclefixB4DccCheck
+	.accessor 0 the untouched copy builds
+	.accessor 1 planned (exit 0), no base-class refusal
+	.accessor 2 the follower applies cycle 1 (exit 0)
+	.accessor 3 Customers.pas no longer names TOrder as a type
+	.accessor 4 the cycle is gone after a re-index
+	.accessor 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.accessor 6 its stdout is byte-identical to the untouched build's
+	.list 0 the untouched copy builds
+	.list 1 planned (exit 0), no base-class refusal
+	.list 2 the follower applies cycle 1 (exit 0)
+	.list 3 Customers.pas no longer names TOrder as a type
+	.list 4 the cycle is gone after a re-index
+	.list 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.list 6 its stdout is byte-identical to the untouched build's
+	.local 0 the untouched copy builds
+	.local 1 planned (exit 0), no base-class refusal
+	.local 2 the follower applies cycle 1 (exit 0)
+	.local 3 Customers.pas no longer names TOrder as a type
+	.local 4 the cycle is gone after a re-index
+	.local 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.local 6 its stdout is byte-identical to the untouched build's
+	.localfor 0 the untouched copy builds
+	.localfor 1 planned (exit 0), no base-class refusal
+	.localfor 2 the follower applies cycle 1 (exit 0)
+	.localfor 3 Customers.pas no longer names TOrder as a type
+	.localfor 4 the cycle is gone after a re-index
+	.localfor 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.localfor 6 its stdout is byte-identical to the untouched build's
+	.pc0 the field line was changed back
+	.pc1 it does NOT compile (the build check has teeth)
+	.plainfield 0 the untouched copy builds
+	.plainfield 1 planned (exit 0), no base-class refusal
+	.plainfield 2 the follower applies cycle 1 (exit 0)
+	.plainfield 3 Customers.pas no longer names TOrder as a type
+	.plainfield 4 the cycle is gone after a re-index
+	.plainfield 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.plainfield 6 its stdout is byte-identical to the untouched build's
+	.plainfieldfree 0 the untouched copy builds
+	.plainfieldfree 1 planned (exit 0), no base-class refusal
+	.plainfieldfree 2 the follower applies cycle 1 (exit 0)
+	.plainfieldfree 3 Customers.pas no longer names TOrder as a type
+	.plainfieldfree 4 the cycle is gone after a re-index
+	.plainfieldfree 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.plainfieldfree 6 its stdout is byte-identical to the untouched build's
+@TDLT4e6CyclefixCyc4DccTest.TT4e6CyclefixCyc4DccCheck
+	.c5.1 --apply: exit 0, no refusal
+	.c5.1 stdout is byte-identical to the untouched build
+	.c5.1 the applied copy builds (independent msbuild)
+	.c5.1 untouched copy builds
+	.c5.2 the pointer is passed, to the procedural type and to the method reference
+	.c5.3 `@F` as an argument: still refused
+	.c5.4 the argument on a line of its own: still refused
+	.c5.5 a parameterless function as an argument (its result): still refused
+	.d1.1 both old interface entries are removed, none kept
+	.d1.10 a const in the mutual set refuses coupling-remains (exit 1)
+	.d1.11 --apply refused too, no source written
+	.d1.12 a plan whose prediction keeps the interface coupling refuses coupling-remains
+	.d1.2 one new unit, holding a forward declaration
+	.d1.3 --apply: exit 0, no refusal (F2047 baseline accepted, the build after the edit proves it)
+	.d1.4 no cycle after a re-index
+	.d1.5 builds (independent msbuild): the F2047 is gone
+	.d1.6 --apply: exit 0, no refusal
+	.d1.7 no cycle after a re-index
+	.d1.8 builds
+	.d1.9 the program runs as written
+	.d2.1 --apply: exit 0, no refusal
+	.d2.1 stdout is byte-identical to the untouched build
+	.d2.1 the applied copy builds (independent msbuild)
+	.d2.1 untouched copy builds
+	.d2.2 the routine goes through its pointer
+	.d2.3 (empty finalization in the declaring unit) --apply: exit 0, no refusal
+	.d2.3 (empty finalization in the declaring unit) stdout is byte-identical to the untouched build
+	.d2.3 (empty finalization in the declaring unit) the applied copy builds (independent msbuild)
+	.d2.3 (empty finalization in the declaring unit) untouched copy builds
+	.d2.4 (a direct call in the finalization section) --apply: exit 0, no refusal
+	.d2.4 (a direct call in the finalization section) stdout is byte-identical to the untouched build
+	.d2.4 (a direct call in the finalization section) the applied copy builds (independent msbuild)
+	.d2.4 (a direct call in the finalization section) untouched copy builds
+	.d2.5 the declaring unit's finalization has code: finalization-order
+	.d2.6 the declaring unit has a managed global: finalization-order
+	.d2.7 named in the real initialization section: still init-order
+	.d3.1 --apply: exit 0, no refusal
+	.d3.1 stdout is byte-identical to the untouched build
+	.d3.1 the applied copy builds (independent msbuild)
+	.d3.1 untouched copy builds
+	.d3.2 the code is rewritten to the leaf
+	.d3.3 the string, the line comment and the block comment are untouched
+	.d3.4 no cycle after a re-index
+	.d3.5 a qualified ROUTINE does not move: still qualified-ref, naming it
+	.d3.6 --apply: exit 0, no refusal
+	.d3.6 stdout is byte-identical to the untouched build
+	.d3.6 the applied copy builds (independent msbuild)
+	.d3.6 untouched copy builds
+	.d3.7 both units name the leaf
+	.pc1 without the forward declaration it does NOT build (the build check has teeth)
+@TDLT4e6CyclefixCycqDccTest.TT4e6CyclefixCycqDccCheck
+	.pc1 the wrong binding builds and its stdout differs: the proof can fail
+	.pc2 R.DUnit.Foo is a member chain, no qualifier --apply exit 0 no refusal; builds; stdout byte-identical
+	.pc3 array[0 .. BUnit.cMax], spelled with spaces, the same refusal is legal Delphi, refused coupling-remains up front, writes nothing
+	.q1 bare + qualified --apply exit 0 no refusal; builds; stdout byte-identical
+	.q1 the qualified call reads FooPtr(2)
+	.q10a another unit declares Foo, listed first --apply exit 0 no refusal; builds; stdout byte-identical
+	.q10b another unit declares Foo, listed last: the gate refuses, nothing written
+	.q10c the dry run already refuses coupling-remains naming DUnit.Foo
+	.q11 a second routine qualified is legal Delphi, refused qualified-ref up front, writes nothing
+	.q13 a parameter named Foo is legal Delphi, refused name-shadowed up front, writes nothing
+	.q1b a lower-case qualifier --apply exit 0 no refusal; builds; stdout byte-identical
+	.q1c qualified, as an assignment value --apply exit 0 no refusal; builds; stdout byte-identical
+	.q2a Sender as IFoo, IFoo names a class with bodies is legal Delphi, refused coupling-remains up front, writes nothing
+	.q2a the edge says other-ref, naming the interface and its line
+	.q2b Sender is TAlias, TAlias names a class of its unit is legal Delphi, refused coupling-remains up front, writes nothing
+	.q2b the edge says other-ref, naming the alias and its line
+	.q2c Sender as IFoo, IFoo names nothing of its unit: it moves --apply exit 0 no refusal; builds; stdout byte-identical
+	.q2d Sender is IFoo with Sender: IInterface does not compile (E2015)
+	.q2d Sender is IFoo with Sender: TComponent does not compile (E2015)
+	.q2d Sender is IFoo with Sender: TInterfacedObject does not compile (E2015)
+	.q2d Sender is IFoo with Sender: TObject does not compile (E2015)
+	.q3a array[0..BUnit.cMax], only cOther moves: the entry stays is legal Delphi, refused coupling-remains up front, writes nothing
+	.q3a overloads: the qualified call has the bound overload's count --apply exit 0 no refusal; builds; stdout byte-identical
+	.q3a the plan keeps the entry, naming cMax
+	.q3b cMax moves anyway (bare too): the text follows it --apply exit 0 no refusal; builds; stdout byte-identical
+	.q3b overloads: the qualified call is the OTHER overload is legal Delphi, refused overloaded-routine up front, writes nothing
+	.q3b reads array[0..BUnit.Untangle.cMax]
+	.q3c R1: a case label 0..DUnit.cMax moves with the edge --apply exit 0 no refusal; builds; stdout byte-identical
+	.q3c reads 0..DUnit.Untangle.cMax
+	.q3d nothing but the qualified name is legal Delphi, refused coupling-remains up front, writes nothing
+	.q4a a nested routine Foo --apply exit 0 no refusal; builds; stdout byte-identical
+	.q4a the local call still reads Foo(1)
+	.q4b a nested routine Foo on the qualified call's line is legal Delphi, refused name-shadowed up front, writes nothing
+	.q5a a method Foo --apply exit 0 no refusal; builds; stdout byte-identical
+	.q5b an inherited method Foo, bare, in another unit --apply exit 0 no refusal; builds; stdout byte-identical
+	.q5c a with body whose receiver has Foo --apply exit 0 no refusal; builds; stdout byte-identical
+	.q5d a method Foo on the qualified call's line is legal Delphi, refused name-shadowed up front, writes nothing
+	.q6 the consumer's own Foo: only the qualified call needs the unit is legal Delphi, refused edge-still-used up front, writes nothing
+	.q8a the consumer declares FooPtr: it would win over the pointer is legal Delphi, refused duplicate-identifier up front, writes nothing
+	.q8b the class has a method FooPtr is legal Delphi, refused duplicate-identifier up front, writes nothing
+	.q9 a local variable named like the unit is legal Delphi, refused name-shadowed up front, writes nothing
+@TDLT4e6CyclefixDprojMultilineDccTest.TT4e6CyclefixDprojMultilineDccCheck
+	.lf0 the untouched copy builds
+	.lf1 the plan wrote something (not refused before the gate)
+	.lf2 --fix --apply passes the dcc gate (exit 0)
+	.lf3 the applied .dproj parses as XML
+	.lf4 the new unit is self-closing, after the element
+	.lf5 the applied copy builds
+	.lf6 stdout byte-identical to the untouched build's
+	.pc0 the multi-line fixture .dproj parses
+	.pc1 the opening line copied inside the element does NOT parse
+	.rd0 the untouched copy builds
+	.rd1 the plan wrote something (not refused before the gate)
+	.rd2 --fix --apply passes the dcc gate (exit 0)
+	.rd3 the applied .dproj parses as XML
+	.rd4 the new unit is self-closing, after the element
+	.rd5 the applied copy builds
+	.rd6 stdout byte-identical to the untouched build's
+@TDLT4e6CyclefixF2047BaselineTest.TT4e6CyclefixF2047BaselineCheck
+	.a: baseline.status = f2047-in-group
+	.a: exit 0
+	.a: text run says the after-build is the only proof
+	.a: verdict mechanical
+	.b: exit 0
+	.b: no F2047 group left after the edit
+	.b: no refusal
+	.b: the leaf was created and the sources changed
+	.c: --apply refused too, no source written
+	.c: F2047 in another group -> exit 1
+	.c: a dirty-baseline refusal
+	.d: compile-error naming the E2003 line and the F2047 note
+	.d: masked E2003 -> exit 1
+	.d: rolled back, sources byte-identical
+	.e: a non-F2047 baseline error -> run-level dirty-baseline (exit 1)
+	.setup: fixture indexed
+@TDLT4e6CyclefixF5FieldDccTest.TT4e6CyclefixF5FieldDccCheck
+	.demo 0 the untouched copy builds
+	.demo 1 planned (exit 0), no base-class refusal
+	.demo 2 the follower applies cycle 1 (exit 0)
+	.demo 3 Customers.pas now holds TArray<TOrderBase>
+	.demo 4 the cycle is gone after a re-index
+	.demo 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.demo 6 its stdout is byte-identical to the untouched build's
+	.memberread 0 the untouched copy builds
+	.memberread 1 planned (exit 0), no base-class refusal
+	.memberread 2 the follower applies cycle 1 (exit 0)
+	.memberread 3 Customers.pas now holds TArray<TOrderBase>
+	.memberread 4 the cycle is gone after a re-index
+	.memberread 5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.memberread 6 its stdout is byte-identical to the untouched build's
+	.pc0 the field line was changed back
+	.pc1 it does NOT compile (the build check has teeth)
+@TDLT4e6CyclefixFinalOrderProofDccTest.TT4e6CyclefixFinalOrderProofDccCheck
+	.a.1 the plan cuts fp3a -> fp3b by routine-call inversion
+	.a.2 the step carries the finalization proof line with the run's positions
+	.a.3 the plan is mechanical (Fix it block, no finalization-order refusal)
+	.a.4 JSON: the chosen edge carries final_order with the proof line, and no init_order
+	.a.5 the untouched copy builds
+	.a.6 --fix --apply: exit 0, no refusal (compile gate passed)
+	.a.7 the applied copy builds (independent msbuild)
+	.a.8 stdout byte-identical to the untouched build (FP3B alive at FP3A's finalization)
+	.b.FP3B first: planned (lane FINCUT), the step says the order is unchanged and names .dpr + positions
+	.b.FP3C first: planned (lane FINCUT), the step says the order is unchanged and names .dpr + positions
+	.c.1 fp3a -> fp3b refused: "after the cut `FP3B` is finalized first"
+	.d.1 refused: the order depends on a conditional uses entry (FP3C.pas:<line>)
+	.d.2 no .dpr in the index: refused "no program"
+	.e.1 predicted Part B: finalization-order kept, "re-checked against the program order once Part A is applied"
+	.f.1 FP3A first: metaclass hand-over planned with the finalization proof line
+	.f.2 applied through the compile gate, builds, stdout byte-identical
+	.f.3 FP3B first: FP3A already initializes first, planned with the unchanged-order line (1.52 B9a)
+	.g.1 the swapped program runs FP3A's finalization after FP3B's: the name is gone
+	.h.1 FP3A first: constructor inversion planned with the finalization proof line
+	.h.2 applied through the compile gate, builds, stdout byte-identical
+	.h.3 FP3B first: FP3A already initializes first, planned with the unchanged-order line (1.52 B9a)
+	.m.build FP3A first, cut=False
+	.m.build FP3A first, cut=True
+	.m.build FP3B first, cut=False
+	.m.build FP3B first, cut=True
+	.m.build FP3C first, cut=False
+	.m.build FP3C first, cut=True
+	.m.fin FP3A first, cut=False: finalization is the exact reverse
+	.m.fin FP3A first, cut=True: finalization is the exact reverse
+	.m.fin FP3B first, cut=False: finalization is the exact reverse
+	.m.fin FP3B first, cut=True: finalization is the exact reverse
+	.m.fin FP3C first, cut=False: finalization is the exact reverse
+	.m.fin FP3C first, cut=True: finalization is the exact reverse
+	.m.init FP3A first, cut=False: run = model
+	.m.init FP3A first, cut=True: run = model
+	.m.init FP3B first, cut=False: run = model
+	.m.init FP3B first, cut=True: run = model
+	.m.init FP3C first, cut=False: run = model
+	.m.init FP3C first, cut=True: run = model
+	.m.state FP3A first, cut=False: FP3B alive at FP3A's finalization iff FP3B initializes first
+	.m.state FP3A first, cut=True: FP3B alive at FP3A's finalization iff FP3B initializes first
+	.m.state FP3B first, cut=False: FP3B alive at FP3A's finalization iff FP3B initializes first
+	.m.state FP3B first, cut=True: FP3B alive at FP3A's finalization iff FP3B initializes first
+	.m.state FP3C first, cut=False: FP3B alive at FP3A's finalization iff FP3B initializes first
+	.m.state FP3C first, cut=True: FP3B alive at FP3A's finalization iff FP3B initializes first
+@TDLT4e6CyclefixGuardedUsesDccTest.TT4e6CyclefixGuardedUsesDccCheck
+	.g1.1 the plan does not refuse directive
+	.g1.2 the plan removes GuB from GuA's interface
+	.g2 --apply: exit 0, no refusal
+	.g2 stdout is byte-identical to the untouched build
+	.g2 the applied copy builds (independent msbuild)
+	.g2 untouched copy builds
+	.g2.4 GuA.pas: the guard and the entry are gone, System.SysUtils stays
+	.g3 no cycle after a re-index
+	.n1 an ELSE branch: refused directive
+	.n2 an entry of the region stays: refused directive
+	.n3 the region inactive in the build: no edge, no cycle
+	.n4 lane 149 CYB: a guarded entry that MOVES to the implementation refuses directive, naming the move   (RED on 1.48.0: moved unguarded)
+	.n4b lane 150 CY2: the guarded n4 plan never MOVES GuB unguarded (no **move**, no implementation `uses GuB;` insert)   (RED on 1.48.0)
+	.n4c --apply: exit 0, no refusal
+	.n4c positive control: the unguarded entry MOVES to the implementation (no directive refusal)
+	.n4c stdout is byte-identical to the untouched build
+	.n4c the applied copy builds (independent msbuild)
+	.n4c untouched copy builds
+@TDLT4e6CyclefixIncludeAwareTest.TT4e6CyclefixIncludeAwareCheck
+	.incdecl.0 the plan is not empty
+	.incdecl.1 no 'could not resolve' / 'no specific symbol resolved' / 'resolved no symbol'
+	.incdecl.2 no remove / delete edit for the uses entry
+	.incdecl.3 'Why it cycles' names the include and its {$I} site
+	.incdecl.4 Fix it: not available -- declaration-in-include
+	.incdecl.5 the refusal names the include, its line, the {$I} site, the remedy and the rule
+	.incdecl.6 json fix.available = false, reason starts with declaration-in-include
+	.incdecl.p1 inlined: the plan is mechanical
+	.incdecl.p2 inlined: no include refusal
+	.incdecl.p3 inlined: --fix --apply exits 0 with no refusal (compile gate passed)
+	.incref.0 the plan is not empty
+	.incref.1 no 'could not resolve' / 'no specific symbol resolved' / 'resolved no symbol'
+	.incref.2 no remove / delete edit for the uses entry
+	.incref.3 'Why it cycles' names the include and its {$I} site
+	.incref.4 Fix it: not available -- reference-in-include
+	.incref.5 the refusal names the include, its line, the {$I} site, the remedy and the rule
+	.incref.6 json fix.available = false, reason starts with reference-in-include
+	.incref.p1 inlined: the plan is mechanical
+	.incref.p2 inlined: no include refusal
+	.incref.p3 inlined: --fix --apply exits 0 with no refusal (compile gate passed)
+@TDLT4e6CyclefixInitorderProofDccTest.TT4e6CyclefixInitorderProofDccCheck
+	.a.1 the plan cuts ip3a -> ip3b by routine-call inversion
+	.a.2 the step carries the proof line with the run's positions
+	.a.3 the plan is mechanical (Fix it block, no init-order refusal)
+	.a.4 JSON: the chosen edge carries init_order with the proof line
+	.a.5 the untouched copy builds
+	.a.6 --fix --apply: exit 0, no refusal (compile gate passed)
+	.a.7 the applied copy builds (independent msbuild)
+	.a.8 stdout byte-identical to the untouched build (the pointer was assigned in time)
+	.b.IP3B first: init-order refused, text names .dpr + positions + the entry to reorder
+	.b.IP3C first: init-order refused, text names .dpr + positions + the entry to reorder
+	.c.1 ip3a -> ip3b refused: "whatever the .dpr order"
+	.d.1 refused: the order depends on a conditional uses entry (IP3C.pas:<line>)
+	.d.2 no .dpr in the index: refused "no program"
+	.e.1 predicted Part B: init-order kept, "re-checked against the program order once Part A is applied"
+	.e.2 Part A applied (exit 0)
+	.e.3 after Part A + reindex the same edge is planned with the proof line
+	.g.1 init-order-hazard is silent on the applied program as ordered (B first)
+	.g.2 after the swap (IP3C first) init-order-hazard reports the pointer read in IP3A's initialization
+	.g.3 (the run agrees) the swapped program calls the nil pointer: its output differs
+	.m.build IP3A first, cut=False
+	.m.build IP3A first, cut=True
+	.m.build IP3B first, cut=False
+	.m.build IP3B first, cut=True
+	.m.build IP3C first, cut=False
+	.m.build IP3C first, cut=True
+	.m.order IP3A first, cut=False: run = model
+	.m.order IP3A first, cut=True: run = model
+	.m.order IP3B first, cut=False: run = model
+	.m.order IP3B first, cut=True: run = model
+	.m.order IP3C first, cut=False: run = model
+	.m.order IP3C first, cut=True: run = model
+	.m.pc without the assignment the run prints "pointer nil" (the run tells nil from assigned)
+	.m.ptr IP3A first: pointer assigned iff IP3B is before IP3A in the model
+	.m.ptr IP3B first: pointer assigned iff IP3B is before IP3A in the model
+	.m.ptr IP3C first: pointer assigned iff IP3B is before IP3A in the model
+@TDLT4e6CyclefixProgressTest.TT4e6CyclefixProgressCheck
+	.P1 stderr repeats a progress line naming the baseline build, seconds growing
+	.P2 the heartbeat says cycles --fix / baseline build and its seq advances
+	.P3 shutdown cancels: exit 1, cancelled, the parked build tree is gone
+	.P4 stdout is one cycle-fix/1 document (no progress on stdout)
+	.setup: demo indexed
+	.setup: the baseline build parked
+@TDLT4e6CyclefixR1DccWin32Test.TT4e6CyclefixR1DccWin32Check
+	.1a the untouched copy builds for Win32
+	.1b its exe is a 32-bit PE (machine 0x014C)
+	.2 dry run --platform win32 echoes platform=win32
+	.3 cycles --fix --apply --platform win32 exits 0
+	.3b the apply really edited source (>= 1 .pas differs from the untouched copy; else step 5 is vacuous)
+	.4 the followed copy builds for Win32 (BUILD_EXITCODE=0, no error E / fatal F)
+	.4b it is a 32-bit PE
+	.5 its stdout is byte-identical to the untouched Win32 build's
+	.pc1 dry run --platform win64 echoes platform=win64
+	.pc2 a Win64 build is NOT machine 0x014C

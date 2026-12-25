@@ -336,6 +336,7 @@ function ComputeMenuDrift(pTree: TMenuTree; pRegistry: TMenuRegistry): TMenuDrif
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   System.IOUtils
   , System.JSON
@@ -427,7 +428,7 @@ begin
     raise EMenuDriftSetup.CreateFmt('registry has no entries folder: %s', [TPath.Combine(pDir, 'entries')]);
   for F in TDirectory.GetFiles(TPath.Combine(pDir, 'entries'), '*.json') do
   begin
-    V:= TJSONObject.ParseJSONValue(TFile.ReadAllText(F, TEncoding.UTF8));
+    V:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(F, TEncoding.UTF8));
     if (V is not TJSONObject) then
     begin
       V.Free;
@@ -443,7 +444,7 @@ begin
   LoadFamilies(TPath.Combine(TPath.Combine(pDir, 'generated'), 'manifest.json'));
   F:= TPath.Combine(pDir, 'exemptions.json');
   if not TFile.Exists(F) then Exit;
-  V:= TJSONObject.ParseJSONValue(TFile.ReadAllText(F, TEncoding.UTF8));
+  V:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(F, TEncoding.UTF8));
   try
     if (V is TJSONObject) and TJSONObject(V).TryGetValue<TJSONObject>('captions', Caps) then
       for Pair in Caps do FExempt.Add(Pair.JsonString.Value);
@@ -462,7 +463,7 @@ var
   Id      : string;
 begin
   if not TFile.Exists(pManifest) then Exit;
-  V:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pManifest, TEncoding.UTF8));
+  V:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pManifest, TEncoding.UTF8));
   try
     if not ((V is TJSONObject) and TJSONObject(V).TryGetValue<TJSONObject>('families', Fams)) then Exit;
     for Fam in Fams do

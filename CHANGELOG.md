@@ -3,6 +3,86 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.7.0 -- unreleased
+
+### Fixed
+**`--fix` could delete code that had nothing to do with the finding.** Three fixes removed whole lines: `self-assignment` (since 0.71.0), `unused-local` (since 1.2.2) and `unused-private-member` (since 1.38.0) also deleted other code on the same line, and after `then`, `else` or `do` that changes what the program does, also when it still compiles. `empty-finally` (since 1.51) lost comments. **If you applied these fixes, compare the changed units with their `.bak` files or with your version history.**
+
+- **The fix of `self-assignment` deleted the whole line, with every other statement on it.** `X:= X; Save;` lost `Save`, and `if A then X:= X;` lost the `if`, so the next statement could move into its place. Present since 0.71.0. The build check of `--fix --apply` refuses only what does not compile, and what was left often did compile. Now the statement alone goes, a comment on the line stays, and the finding is left alone, with the reason on the error output, where it is the only statement after `then`, `else`, `do` or a `case` label, where its line carries a `dl:ok` review, or where it spans lines it shares with other code.
+- `unused-local` (since 1.2.2): `U: Integer; { note } K: Integer;` lost `K`, and `procedure B; var` lost the procedure header when all its locals were unused.
+- `unused-private-member` (since 1.38.0): with two declarations on a line (`procedure Dead; procedure Alive;`) both were deleted, and a routine that starts on the line of the deleted method's `end;` went with it. Both are left alone now; `unused-public-symbol` shares the check.
+- `empty-finally` (since 1.51): a comment on the `try` or `end` line was lost. Such a block is left alone now.
+- Every other fix that deletes lines was checked for the same fault: two statements on a line, a single-line `if`, a `case` branch, a trailing comment (`tests\autofix\v270-linedel`, 24 rules, each compiled and run before and after).
+
+### Command line and MCP server
+- `query find-callers` lists the .dfm events bound to a handler (`OnClick = Button1Click`), marked `[event-binding]`; in the plain form the total says how many of its rows they are. They are not calls: `--calls-only` leaves them out. `find_callers` of the MCP server lists them too and takes `calls_only`.
+- Six more read-only MCP tools: `uses_audit`, `unit_cycles`, `call_tree`, `type_ancestors`, `helpers_of` and `happens_before`.
+- `mcp-config --home-dir <folder>` wins over the environment variable `CLAUDE_CONFIG_DIR`; it was ignored for Claude Code when the variable was set.
+- `ask` takes a bare routine or form name for `who-calls`, `what-it-calls`, `path`, `touches-tables` and `event-wiring`; a name that one symbol has read "is not in this index". A name of several symbols is refused with the candidates and their places. The case of a name no longer matters in any question that resolves a symbol.
+- **A file that another program holds open no longer ends a command or shortens an answer in silence.** Reading waits a moment and tries again. A source file that stays locked is named on stderr and in `--json`, and the rest is done; a locked settings file stops the run with `error[unreadable-settings]`, exit code 2, before anything is linted. In a sweep of 105 command lines with 7 kinds of locked files, 91 runs ended with an internal error before and 6 answered short without a word. **`index` gives exit code 2 (it was 3) when a file was locked.**
+- `register-project` works on a manifest that is empty or has no `indexes` part.
+
+### Lint
+- **New rule `user-input-inside-transaction`, OFF by default**: `Application.ProcessMessages`, a message box or a modal form lets the user click while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. The open range follows the control flow, so a call after `Rollback` or `Commit` is no finding; code that never runs (`if False then`) and routines that run on a worker thread only are silent. The message shows the calls and where the transaction started. Runs in `lint-all`. Opt-in: nearly all findings on real code came from one program, so it is not measured widely enough to be on.
+- **New rule `ui-handler-reaches-blocking-wait`, OFF by default**: an event of a form reaches `Sleep`, `WaitFor` or a similar wait through other routines, up to 6 calls deep. The message shows the way from the event to the wait. 34 of 38 findings on real code were right, so it is opt-in.
+- **Four new rules, all OFF by default**: `nil-then-used` (a variable used where it is nil on every path, such as `if X = nil then X.Run`), `property-reads-other-field` (`read FWidth write FHeight`), `bare-free-in-finally` (a `Free` without a receiver while a local object is left) and `member-hides-ancestor-member` (a field, method or property with the name of an inherited one).
+- **Three new project-wide rules** (756 rules, 545 on by default). `field-written-never-read` (ON, hint): a private field that is assigned but that nothing reads; five or more classes with an equal field are one finding with a count. `reset-misses-field` (OFF, warning): a `Clear` / `Reset` / `Initialize` that sets most fields of its class but leaves one out that other code changes. `override-changes-default-param` (OFF, warning): an override, or the implementation of an interface method, with another default parameter value. All three need a project index and say so when there is none.
+- **Two new rules for form files, OFF by default**: `dfm-invalid-property-value` (a value that the type of the property does not have) and `dfm-class-not-component` (a class name that is no component). Such a `.dfm` compiles and fails when the form is created. `dfm-property-not-declared` (ON) now also reports a property that is declared, but not published.
+- **`contradictory-condition` finds far more: expect new findings.** It saw only number tests in `and` chains, and reported nothing in eight sample projects (125 findings now). It also reports `or` chains that are always True, tests of enumeration, Boolean and string values, and a test that an earlier one has decided.
+- `use-after-free` follows a free out of `finally`, nested blocks and branches, and knows `Destroy`, `DisposeOf` and `FreeAndNil`. A variable that has a new object is no longer reported.
+- `overwrite-before-read` reports an object that is created twice before a `try`.
+- `with-hides-outer-symbol` knows record targets, unit variables and the locals of an enclosing routine.
+- `comparison-same-operands` covers arithmetic and logical operators and dotted names; it is silent for functions, properties and NaN tests.
+- `code-after-exit` sees `begin Exit; end;`, `try Exit; finally .. end;` and an `if` with both branches leaving.
+- Fewer false findings: `concat-in-loop` skips a loop whose length the source fixes (up to 64 rounds) and the list of failed rows in test code; `feature-envy` skips test classes and a routine that creates the object it fills; `assignment-narrows` skips the count or index of a Generics container read into an `Integer`; `dpr-declares-routine` skips console test programs; `doc-drift` knows an exception raised by a routine that is passed as an argument; `duplicate-code` skips the header of a generated ORM routine.
+- **Three rules that were listed as ON never ran unless you named them.** Since 1.67 the catalogue showed `var-param-never-written`, `redundant-field-init` and `variant-in-loop` as ON, but a second default inside the check kept them off; the same was true for the inline field types of `rtti-unavailable`. They are reported now: 8, 45 and 24 new hints on three large projects. `var-param-never-written` skips a text file, which the compiler accepts as a `var` parameter only. `identifier-case-mismatch` still reads names from the index only when you name it; its title now says so.
+- More everyday spellings of the same defect are found: an empty `begin end` as the body of a loop, a `case` branch, an `on` handler, an `else` or a `finally` block; `True = X`; `A[I]:= A[I]` and `P.FCount:= P.FCount`; `if..else` with `begin..end` around a single `True` / `False` assignment; an empty parameter list in a declaration (`empty-argument-list`, OFF by default); two branches that differ only in the case of names (`identical-then-else`).
+- Rules written as queries compare names without case, as the compiler does: `format(..)` and `assert(..)` are treated like `Format(..)` and `Assert(..)`. `locale-sensitive-conversion` and `assert-call` report more on code in lower case. String literals are still compared with case.
+- `loop-var-after-loop`: a loop counter passed to a value or `const` parameter after the loop is a read and is reported. Needs the index.
+- `win64-pointer-cast` reports `Integer(AnObject)` as well.
+- `unsafe-typecast-without-is` (OFF by default): an `is` test counts for its own routine only. One `Sender is TButton` no longer silences the casts of every other handler in the unit.
+- Each claim about what the rules find is now proven by a test project of 76 claims with correct and incorrect code (`tests\lint-project\claims`), including the known misses.
+- `field-name-prefix` works again: a flag that was never set kept it silent on classes, so expect findings. `nil-comparison` skips a dynamic array and knows inline variables of every block; `middle-man` skips test classes; `local-var-casing` accepts `lName` in a unit that uses that prefix throughout.
+- `createprocess-unquoted-path`, `sql-injection-concat`, `speculative-generality` and `object-leak` report fewer correct lines; `object-leak` finds a base class again when an object is created in a `with`.
+- A second claims project (`tests\lint-claims\b`, 121 cases in 500 marked lines) proves the rules of other everyday checks the same way.
+- `redundant-assigned-free`: also `if X <> nil then X.Free` and a `begin..end` around the free. `type-name-prefix`: also enumerations (`Color = (..)`; an all-capitals name from a C header is left alone). `nested-with`: also an inner `with` that is not the only statement of the outer one. `loop-executes-at-most-once`: also a body that ends with `Exit` / `Break` / `raise`.
+- `win64-pointer-cast`: also `Integer(@X)` and `Integer(PChar(S))`. `char-to-pchar`: also `PChar(S[1])`. `cast-before-free` (OFF by default): also `FreeAndNil(TFoo(X))`.
+- `exception-constructed-but-not-raised`: also `EFoo.CreateFmt(..)`. `format-specifier-invalid`: also `CreateFmt`. `raise-bare-exception`, `locale-sensitive-conversion`, `ifthen-both-branches`: also with the unit name in front (`System.SysUtils.Exception`).
+- `destructor-without-override`: also `destructor Destroy; virtual;`. `override-only-inherited`: also `Result:= inherited F(..)`. `identical-then-else`: a `begin..end` around one statement does not hide the match. `assert-call`: a comma inside the condition is not a message.
+- `warnings-off-not-restored`: also `{$HINTS OFF}`. `form-resource-missing`: also FireMonkey forms. `disallowed-name`: also `Self.Name`. `empty-except` and `empty-finally`: also a lone `;`.
+
+### Reports
+- **New: `font-report` lists the fonts a project sets**, with the units, places, sizes and styles, and per unit its fonts. It reads text and binary `.dfm` files and the code, needs no index, and works for a project that has only a `.dpr`. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only. `--html` writes one page: select a font, then a unit, then a place to open the source. A font the source does not tell is listed as computed, copied or without a name. Not read: `CreateFont` calls and `.fmx` forms.
+- `sbom --fonts` lists the same fonts as external components: needed, not delivered. The document is then CycloneDX 1.7, because 1.6 has no field for it. drag-lint does not know the licence of a font.
+- `uses-report`: a path with more than one trailing slash gave an empty unit name (found by our own `loop-executes-at-most-once`).
+
+### ORM generator
+- `repo update-orm` names every field that an `Initialize` it leaves as it is does not set: an object that is used again keeps the old value there. The written units and the exit codes are unchanged.
+
+### Setup and rule files
+- The engine names rule files that an older drag-lint shipped and this one does not, when they are still in `rules\` (a zip unpacked over an older folder). One line on stderr per folder and run; nothing is skipped or deleted.
+- The setup can install the VS Code extension and the Microsoft Edge WebView2 Runtime (only when it is missing; downloaded from Microsoft), and has a selection type for computers without RAD Studio 13. It names the optional parts it did not find (Firebird client, Borland Database Engine, Git) with the place to get them.
+- The VS Code extension finds the engine that the setup installed by itself when `dragLint.engineSource` names no file.
+- The setup ends its engine hold when it finishes, is cancelled or fails. The uninstaller stops the engines that run from its folder first, and removes nothing when one of them stays.
+
+### Charts and IDE plugin
+- Several charts can be open at once in several programs: every running viewer has a WebView2 folder of its own. Before, a second RAD Studio or the DL Console often got no chart. **Close RAD Studio and DL Console while you update**: a viewer of 2.6.0 or earlier that starts beside a new one can still be refused.
+- When WebView2 is installed but does not start, the chart window shows the reason the viewer gives, and the chart opens in the browser.
+- The question for a target in the Reports menu, and three other dialogs, showed their text squeezed into a narrow column.
+- Reports on a unit that no index covers offer to register the active project and to build its index.
+- Dialogs of the plugin follow the resolution of the screen (150 % and more).
+- When several indexes cover the unit in the editor, the one of the active project is used.
+- **DL Console shows charts in its own window** (tab Charts), and the tab Current file gathers what the index knows of one unit. `dl-console --show "<command>"` lets another program show an answer there; only commands and flags that read are accepted.
+
+### Parallel runs and saved files
+- `index --all --jobs N` into an output folder that does not exist yet no longer loses a section when two processes make the folder at the same moment.
+- Settings and other JSON files are written to a temporary file first and then replaced, also when several processes save at once.
+- `typefacts` starts the type server again when it ends in the middle of a run.
+- The Paradox module works when the temp folder has a long path (the Borland Database Engine allows 126 characters for its net folder).
+
+### Other
+- `--help`, `--version`, `info` and the about box describe the program as code intelligence for Delphi; the README says what it does and for whom.
+
 ## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.

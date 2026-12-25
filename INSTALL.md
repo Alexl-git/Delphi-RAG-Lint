@@ -1,5 +1,7 @@
 # drag-lint -- Installation & Linter Quick Start
 
+Code intelligence for Delphi: explains, checks, documents and refactors your projects.
+
 `drag-lint` is a self-contained command-line tool (plus an optional RAD Studio
 IDE plugin). This guide covers the **CLI** from the release archive: what you
 need, how to unpack and check it, how to describe your projects in the
@@ -28,9 +30,8 @@ Contents:
 | everything | Windows x64 | `drag-lint.exe` is a native Win64 program. |
 | the CLI, the indexer and the linter | nothing else | No RAD Studio, no .NET, Python or Node. The three tree-sitter DLLs and the Microsoft C runtime they need (`vcruntime140.dll`) ship beside the exe; no VC++ redistributable is needed. Windows 10 or later (Universal CRT). |
 | the platform library index (RTL/VCL/third-party) | RAD Studio installed | The `Library` manifest section reads the Library/Browsing paths RAD Studio registers (section 2a). |
-| the IDE plugin | RAD Studio 37.0 (Delphi 13) | The plugin is a design-time package and is not in the release archive (section 5). |
-| the charts, and the test scripts in a source checkout | PowerShell 7 (`pwsh`) | |
-| the charts | Graphviz 16.1 (`dot.exe`) | Where the chart scripts look for it: section 7. |
+| the IDE plugin | RAD Studio 37.0 (Delphi 13) | Not in the zip: it comes with the setup installer (section 5). |
+| chart pictures | Graphviz (`dot.exe`) | Not in the zip: it comes with the setup installer, or install your own (section 7). |
 
 ## 1. Install (CLI)
 
@@ -61,8 +62,8 @@ Contents:
    ```
 
    **Not in the archive:** the manifest `drag-lint.json` (you write it --
-   section 2a), the IDE plugin (section 5), the VS Code extension (section 6)
-   and the chart scripts (section 7).
+   section 2a), the IDE plugin (section 5), Graphviz (section 7) and the
+   VS Code extension (section 6).
 
    `ConvRulesEditor.exe` is **Win64 only** -- it is built by `dcc64` from a `.dpr`
    with no Win32 configuration. The win32 archive still has `convrules\`,
@@ -342,7 +343,7 @@ or more rule ids it silences only those. Applies to both `.scm` and built-in rul
 
 ## 4. What it checks
 
-This release ships **745 rules** (544 enabled by default, 166 with an auto-fix)
+This release ships **756 rules** (545 enabled by default, 166 with an auto-fix)
 across 22 categories: exceptions, control-flow
 / dead code, expression bugs, resource/lifetime, naming, and security (SQL
 injection, hardcoded credentials). Run `drag-lint rules` for the full,
@@ -359,10 +360,12 @@ The RAD Studio plugin (`dclDragLintWizard.bpl`) surfaces these diagnostics live
 in the editor. It spawns `drag-lint.exe`; make sure that exe has its `rules\`
 folder beside it (or is launched with `--rules-dir`).
 
-The plugin is not in the release archive. It is built from the source
-repository (`src\delphi-plugin\README.md`) and installed through
-**Component > Install Packages... > Add**. Its settings pages are described in
-[`docs\INSTALL.md`](docs/INSTALL.md).
+**The plugin is not in the zip.** Run the setup installer
+`drag-lint-setup-<version>.exe` from the same release: it installs the plugin for
+the 32-bit and the 64-bit IDE of RAD Studio 13, registers it, and installs the
+engine it calls. Status: experimental until it has passed a clean-machine test.
+Its settings pages are described in
+[`docs\INSTALL.md`](https://github.com/Alexl-git/Delphi-RAG-Lint/blob/main/docs/INSTALL.md).
 
 ## 6. VS Code, Zed and other editors (optional)
 
@@ -373,63 +376,30 @@ signature help from the index, across every project in your manifest at once.
 two are not duplicated features.)
 
 * **VS Code** -- an extension is included in the source repository (not in the
-  release archive); install it from `editors\vscode\drag-lint\`.
+  release archive); each release also carries it as a `.vsix` file.
 * **Zed** -- highlighting and the language server both come from the Rust extension at
-  `tree-sitter-delphi13/editors/zed/`; install it as a dev extension (`docs/EDITORS.md`).
+  `tree-sitter-delphi13/editors/zed/`; install it as a dev extension (see below).
 * **Neovim / Helix / anything else** -- point it at `drag-lint lsp` over stdio.
 
 Full instructions, settings and the Rust extension specification:
-[docs/EDITORS.md](docs/EDITORS.md).
+[docs/EDITORS.md](https://github.com/Alexl-git/Delphi-RAG-Lint/blob/main/docs/EDITORS.md).
 
 ## 7. Charts (optional)
 
-Charts answer PATH and SET questions (who calls, who writes, where a grid
-field lands) as a picture plus a text trace. They are PowerShell scripts in the
-source repository's `charts\src\`, **not in the release archive**: you need a
-clone of the repository, PowerShell 7, Graphviz, and an index for the project
-(section 2b) that is listed in the manifest.
-
-**Graphviz.** Graphviz is not bundled. Install Graphviz 16.1.0 so that this
-file exists, then check it:
+Charts answer PATH and SET questions (who calls, who writes, where a grid field
+lands) as a picture plus a text trace. The engine answers them itself; you need an
+index of the project (section 2b) that is listed in the manifest.
 
 ```
-& 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe' -V
-# dot - graphviz version 16.1.0 (20260904.0139)
+drag-lint ask --help                   # the questions
+drag-lint ask who-calls --target MyUnit.TMyClass.DoStuff --project C:\Code\MyApp\MyApp.dproj --open
 ```
 
-(The parent folder is `GraphWiz`, the product folder `Graphviz-...`.)
-
-**Where the scripts look.** Every `charts\src\Emit-*.ps1` has two parameters
-with built-in defaults:
-
-* `-Dot` -- `C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe`
-* `-Engine` -- `C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe`
-
-`Ask-Report.ps1` and `New-DiagramArtifact.ps1` do not pass either one on
-(`Ask-Report.ps1 -Engine` is used only for its own index-resolution and
-freshness calls). So either keep Graphviz and the engine at those two paths,
-or run an `Emit-*.ps1` directly with `-Dot <path> -Engine <path>`.
-
-A clone at `C:\Projects\Delphi-RAG-lint` gives the right folder but not the
-engine: `*.exe` is gitignored. Build it (`build\build_draglint_win64.bat`
-deploys to `third_party\dll-win64\`), or copy the release's `drag-lint.exe`
-and `rules\` there (the three DLLs are already in the clone). That folder also
-holds the repository's own `drag-lint.json`, which names the maintainer's
-projects; replace it with your manifest (section 2a), or `Ask-Report.ps1`
-cannot resolve your project.
-
-**One question, as text:**
-
-```
-pwsh -NoProfile -File C:\Projects\Delphi-RAG-lint\charts\src\Ask-Report.ps1 -Question who-calls -Target MyUnit.TMyClass.DoStuff -Project C:\Code\MyApp\MyApp.dproj
-```
-
-It finds the index with `resolve-dbs`, refuses a stale one (exit 3, with the
-reindex command on stderr), writes the bundle under
-`%TEMP%\drag-lint-reports`, and prints `BUNDLE <folder>`, one `INDEX <db>` line
-per index read, then the answer. Exit codes: 0 answered, 1 the question
-refused (reason on stderr), 2 setup (what to pass or edit), 3 stale. The
-question ids are listed in `charts\question-catalogue.md`.
+**Graphviz draws the pictures and is not in the zip.** The setup installer
+`drag-lint-setup-<version>.exe` installs it beside the engine. Zip users install
+Graphviz themselves and put `dot.exe` on `PATH`, or name it in the variable
+`DRAGLINT_DOT`; the whole search order is on
+[Where the charts find Graphviz](https://github.com/Alexl-git/Delphi-RAG-Lint/blob/main/docs/wiki/Chart-Graphviz-Lookup.md).
 
 **Clickable `draglint://` links** (a chart row opening the line in RAD Studio)
 need a one-time, per-user registration -- one key under
@@ -441,7 +411,7 @@ drag-lint protocol register             # registers
 drag-lint protocol status               # ours | legacy-powershell | foreign | none
 ```
 
-It registers `drag-lint-open.exe`, the handler installed beside `drag-lint.exe`,
+It registers `drag-lint-open.exe`, the handler beside `drag-lint.exe` (win64 zip only),
 in place. It refuses a handler that sits in a `*-wt\` worktree, or a
 registration that belongs to another program, unless you add `--force`; the
 installer's optional task runs the same command. A click reaches the IDE only when RAD Studio is
@@ -449,7 +419,7 @@ running with the plugin loaded; otherwise the file opens in Notepad.
 
 Everything else -- the questions, reading a trace, the bundle files, what the
 link handler will and will not open -- is in
-[docs\wiki\Charts-and-the-IDE.md](docs/wiki/Charts-and-the-IDE.md).
+[Charts and the IDE](https://github.com/Alexl-git/Delphi-RAG-Lint/blob/main/docs/wiki/Charts-and-the-IDE.md).
 
 ## 8. Troubleshooting
 
@@ -539,7 +509,7 @@ The Delphi test battery (DLTester) compares drag-lint's preprocessor with the re
 grammar repository (tree-sitter-delphi13). It is not vendored into this repository: point the environment
 variable `DRAGLINT_PP_ORACLE` at the `preprocessor` folder of a sibling checkout, e.g.
 `set DRAGLINT_PP_ORACLE=C:\Projects\tree-sitter-delphi13\preprocessor`. Without the grammar repository the
-oracle is absent: the checks that need it report "oracle absent" instead of a verdict, and every other test runs
+oracle is absent: the checks that need it are skipped ("preprocessor oracle not here") instead of giving a verdict, and every other test runs
 as usual. Users of the engine never need it.
 ## 9. Uninstall
 

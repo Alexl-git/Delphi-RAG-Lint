@@ -1,0 +1,47 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV270Idefix27DialogsTest.ChoiceDialogFits
+	.144 dark
+	.144 light
+	.192 dark
+	.192 light
+	.96 dark
+	.96 light
+@TDLV270Idefix27DialogsTest.CodeBuiltDialogsFit
+	.144 dark
+	.144 light
+	.192 dark
+	.192 light
+	.96 dark
+	.96 light
+TDLV270Idefix27DialogsTest.ControlCheckSeesAFault
+TDLV270Idefix27DialogsTest.DialogsStartAtTheScreenResolution
+@TDLV270Idefix27DialogsTest.InputDialogFits
+	.144 dark
+	.144 light
+	.192 dark
+	.192 light
+	.96 dark
+	.96 light
+TDLV270Idefix27DialogsTest.MaskedPromptHidesTheText
+TDLV270Idefix27DialogsTest.NoWrapLabelSizedBeforeItsCaption
+TDLV270Idefix27MessagesTest.ActiveProjectDecides
+TDLV270Idefix27MessagesTest.CoveringIndexesAreReadFromTheEngineText
+TDLV270Idefix27MessagesTest.EndedAfterShowing
+TDLV270Idefix27MessagesTest.EngineAnswersOnTheChosenIndex
+TDLV270Idefix27MessagesTest.EngineTextNamesRegisterProject
+TDLV270Idefix27MessagesTest.ExitFourIsWebViewFailed
+TDLV270Idefix27MessagesTest.FailedStartSaysCauseAndRemedy
+TDLV270Idefix27MessagesTest.IdeQuestionsNeedNoCommandLine
+TDLV270Idefix27MessagesTest.ReasonOnlyWhereItBelongs
+TDLV270Idefix27MessagesTest.UnindexedFileIsReadFromTheEngineText
+TDLV270Idefix27RegisterTest.BrokenFileIsRefusedUntouched
+TDLV270Idefix27RegisterTest.DryRunWritesNothingAndTwiceIsOnce
+@TDLV270Idefix27RegisterTest.MissingListIsCreated
+	.blank file
+	.empty file
+	.empty object
+	.no sections
+	.settings only
+TDLV270Idefix27RegisterTest.NoManifestAtAll
+TDLV270Idefix27RegisterTest.OneBadCopyKeepsBoth

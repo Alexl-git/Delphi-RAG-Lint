@@ -41,6 +41,10 @@ type
     /// <param name="pRepo">Root of the tree.</param>
     /// <returns>Full path; '' when the tree has neither. Never the engine of another checkout.</returns>
     class function DefaultEngine(const pRepo: string): string;
+    /// <summary>The committed third_party\dll-win64\drag-lint.json, for a test about its text.</summary>
+    /// <returns>Full path: the copy that DLBattery prepare keeps in a worktree (it puts a manifest without projects beside the engine), else the file itself.</returns>
+    /// <remarks>Never start an engine with it that writes: it names the projects of the main checkout.</remarks>
+    class function CommittedManifest: string;
   end;
 
   /// <summary>Raised when the harness cannot locate a path it needs.</summary>
@@ -105,6 +109,12 @@ begin
     raise EDLPathError.Create('DLTESTER_ENGINE_EXE names an engine that is not there: ' + Result);
   end;
   Result:= DefaultEngine(RepoRoot);
+end;
+
+class function TDLPaths.CommittedManifest: string;
+begin
+  Result:= Repo('third_party\dll-win64\drag-lint.json.tracked');
+  if not TFile.Exists(Result) then Result:= Repo('third_party\dll-win64\drag-lint.json');
 end;
 
 class function TDLPaths.DefaultEngine(const pRepo: string): string;

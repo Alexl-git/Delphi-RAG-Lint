@@ -286,6 +286,7 @@ function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; const ASrc: 
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
@@ -1152,7 +1153,7 @@ begin
       if (Path = '') or not TFile.Exists(Path) then Continue;
       { ANSI never raises; the search is pure ASCII, so the code page of any
         non-ASCII byte cannot change the answer. }
-      var Bytes: TBytes:= TFile.ReadAllBytes(Path);
+      var Bytes: TBytes:= TSourceFile.ReadAllBytes(Path);
       if ConstructorSetsFreeOnTerminate(TEncoding.ANSI.GetString(Bytes), A.Name) then Exit(True);
     end;
   end;
@@ -4671,6 +4672,41 @@ begin
   end;
 end;
 
+{ 2.7 RULEFIX27: True when ANext, a statement between the store AAsg and the try the caller looks for, assigns AName as a
+  whole. The handler of that try then sees ANext's value, never AAsg's, so it cannot be what keeps AAsg alive.
+
+  WHY: both guards below skipped EVERY assignment on the way to the try, one to the very same name included, so
+  `L := TBox.Create; L := TBox.Create; try .. finally L.Free; end;` -- the textbook leak -- was silent.
+
+  A plain value (nil, a constant) stays protected when a try AROUND the store names the variable in its handler: between
+  `L := nil; L := TBox.Create;` the constructor can raise, and that handler then reads the nil. An object made by the first
+  store is lost on the normal way whatever the handler does. }
+function EndsStoreRun(const AAsg, ANext: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+var
+  Lhs  : TTSNode;
+  Outer: TTSNode;
+begin
+  if ANext.NodeType <> 'assignment' then Exit(False);
+  Lhs := ANext.ChildByField('lhs');
+  if Lhs.IsNull or (Lhs.NodeType <> 'identifier') or not SameText(Trim(NodeStr(Lhs, ASrc)), Trim(AName)) then Exit(False);
+  Result := True;
+  if AAsg.ChildByField('rhs').NodeType.StartsWith('exprDot') or AAsg.ChildByField('rhs').NodeType.StartsWith('exprCall') then Exit;
+  Outer := AAsg.Parent;
+  while (not Outer.IsNull) and (Outer.NodeType <> 'defProc') and (Outer.NodeType <> 'lambda') do
+  begin
+    if Outer.NodeType = 'try' then
+    begin
+      var InHandler: Boolean := False;
+      for var I: Integer := 0 to Outer.NamedChildCount - 1 do
+      begin
+        if (Outer.NamedChild(I).NodeType = 'kExcept') or (Outer.NamedChild(I).NodeType = 'kFinally') then InHandler := True
+        else if InHandler and ContainsWholeIdent(LowerCase(NodeStr(Outer.NamedChild(I), ASrc)), LowerCase(Trim(AName))) then Exit(False);
+      end;
+    end;
+    Outer := Outer.Parent;
+  end;
+end;
+
 { True when the store AAsg is the (possibly not last) member of a run of
   assignments immediately preceding a `try` whose except/finally MENTIONS AName.
 
@@ -4810,6 +4846,7 @@ begin
   while (not Cur.IsNull) and (Guard < MAX_SIBLINGS_TO_TRY) and ((Cur.NodeType = 'assignment')
     or ((Cur.NodeType <> 'try') and not ContainsWholeIdent(LowerCase(NodeStr(Cur, ASrc)), Nm))) do
   begin
+    if EndsStoreRun(AAsg, Cur, Nm, ASrc) then Exit;
     Cur := Unwrap(Cur.NextNamedSibling);
     Inc(Guard);
   end;
@@ -4877,7 +4914,7 @@ end;
      DRagLint.Lint.RuleCatalog.pas:459 --
 
          Raw := '';
-         try Raw := TFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;
+         try Raw := TSourceFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;
          Root := TJSONObject.ParseJSONValue(Raw);
 
      -- where `Continue` means ParseJSONValue is never reached on the exception
@@ -5018,6 +5055,7 @@ begin
   Guard := 0;
   while (not Cur.IsNull) and ((Cur.NodeType = 'assignment') or (Cur.NodeType = 'comment')) and (Guard < 64) do  // dl:ok magic-literal@cfc8 -- REVIEWED 2026-11-21 SLZ-S04: literal 64; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
   begin
+    if EndsStoreRun(AAsg, Cur, Nm, ASrc) then Exit;
     Cur := Unwrap(Cur.NextNamedSibling);
     Inc(Guard);
   end;
@@ -5678,14 +5716,24 @@ begin
 end;
 
 procedure TSlUnitFacts.NoteClass(const N: TTSNode; const ASrc: TBytes);
-var Nm, Cls, Par: TTSNode; S: string;
+var
+  Nm: TTSNode;
+  Cls: TTSNode;
+  S: string;
+  I: Integer;
 begin
   Nm := N.ChildByField('name');
   Cls := SlClassBody(N.ChildByField('type'));
   if Nm.IsNull or Cls.IsNull then Exit;
-  Par := Cls.ChildByField('parent');
+  { the first typeref is the ancestor, later ones are interfaces; the `parent` field starts at the parenthesis,
+    so ChildByField('parent') gives '(' and never the name (2.7 RULETAILS27) }
   S := '';
-  if not Par.IsNull then S := LowerCase(Trim(NodeStr(Par, ASrc)));
+  for I := 0 to Cls.NamedChildCount - 1 do
+    if Cls.NamedChild(I).NodeType = 'typeref' then
+    begin
+      S := LowerCase(Trim(NodeStr(Cls.NamedChild(I), ASrc)));
+      Break;
+    end;
   { `TObjectList<TFoo>` -> tobjectlist, `System.Classes.TThread` -> tthread }
   if S.Contains('<') then S := Trim(Copy(S, 1, Pos('<', S) - 1));
   if S.Contains('.') then S := Copy(S, LastDelimiter('.', S) + 1, MaxInt);
@@ -5797,13 +5845,15 @@ end;
   or `TFoo.Create(<literals>)` -- the constructed type name (last segment,
   original case); '' otherwise. Arguments other than literals decline: a
   constructor handed an object may link the new instance into it
-  (`TNode.Create(Parent)`), which is ownership this check cannot see. }
+  (`TNode.Create(Parent)`), which is ownership this check cannot see. The object of `with TFoo.Create do` is not lost:
+  the body reaches it, a bare Free there frees it. }
 function SlDiscardedCreateType(const AItem: TTSNode; const ASrc: TBytes): string;
 var Inner, Ent, Args, A: TTSNode; I: Integer; T: string;
 begin
   Result := '';
   Inner := AItem;
   if (Inner.NodeType = 'statement') and (Inner.NamedChildCount > 0) then Inner := Inner.NamedChild(0);
+  if (not Inner.Parent.IsNull) and (Inner.Parent.NodeType = 'with') then Exit;
   Ent := Inner;
   if Inner.NodeType = 'exprCall' then
   begin
@@ -6459,7 +6509,7 @@ var
       end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@9ced, deep-nesting@dbd0, cyclomatic-complexity@065a, cognitive-complexity@5fea -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24 + SELFLZ24: re-read after 2.4 growth (867 lines); still one dispatch over statement kinds, deferral stands; REVIEWED 2026-12-24 INTFP26: three one-line silence guards added (witness flag, unset only when False, hand-over in try); deferral stands
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@5a05, deep-nesting@dbd0, cyclomatic-complexity@065a, cognitive-complexity@5fea -- REVIEWED 2026-12-24 CLAIMS27-A (first 2026-11-21 SLZ-S04): design-level finding, restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24 + SELFLZ24: re-read after 2.4 growth (867 lines); still one dispatch over statement kinds, deferral stands; REVIEWED 2026-12-24 INTFP26: three one-line silence guards added (witness flag, unset only when False, hand-over in try); deferral stands
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -7361,10 +7411,12 @@ var
                   end;
                   Reads.Clear;
                   CallDefs.Clear;
+                  { 2.7 CLAIMS27-A: ParamMode knows a by-value / const parameter, so Show(I) after the loop is a read
+                    too; a callee it cannot resolve stays a possible assignment (the CallDefs test below). }
                   if It.Node.NodeType = 'assignment' then
-                    CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs)
+                    CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs, nil, ParamMode)
                   else
-                    CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs);
+                    CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs, nil, ParamMode);
                   if Reads.IndexOf(Idx) >= 0 then { a genuine value read of the stale counter }
                   begin
                     ROW := Integer(It.Node.StartPoint.Row) + 1;

@@ -1,0 +1,355 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4cs3DataflowFactsTest.T1DataflowFactsCheck
+	.ArgRtlValue: POSITIVE CONTROL -- the ParamStr ref reaches Sink(N)
+	.ArgTryGet: POSITIVE CONTROL -- the ParamStr ref reaches Sink(K)
+	.ArgValueOnly: POSITIVE CONTROL -- the ParamStr ref reaches Sink(N)
+	.ConstRepeat: POSITIVE CONTROL -- A reaches the sink inside repeat..until False
+	.ConstWhile: POSITIVE CONTROL -- A reaches the sink inside while True
+	.Exit(A) -> result at the Exit site, cond 1 (one path only)
+	.G5 hard-cast read X := TEditStub(O).Text gives a src ref row
+	.G5 hard-cast read keeps the receiver (cast-call) ref: Sink(X) still gets the TEditStub ref (no recall loss vs. before G5)
+	.G5 hard-cast write TEditStub(O).Text := A gives a write row
+	.NEGATIVE: RTL value-only Trim(N) -> no argout at Sink(N)
+	.NEGATIVE: S := 'x' kills the earlier source (flow-sensitive)
+	.NEGATIVE: TryGetValue(K, V): no argout at position 0 for Sink(K)
+	.NEGATIVE: a with body emits nothing
+	.NEGATIVE: literal-only call emits nothing
+	.NEGATIVE: numeric-only routine emits nothing
+	.NEGATIVE: same-unit value param TrimParam(N) -> no argout at Sink(N)
+	.NEGATIVE: until False with no Break -- the code after the loop is unreachable, no row
+	.NEGATIVE: while True has no test exit -- A does not reach the sink after the loop (only the Break, after the kill)
+	.QuotedStr(A) result IS a row (sanitising is the linter's job)
+	.S := Edit1.Text; Q.SQL.Text := S -> write row via local
+	.Trim result -> Result (src ref at the Trim call)
+	.TrimParam has exactly those 2 rows
+	.TryGetValue(K, V): argout at position 1 reaches Sink(V)
+	.`schema` lists data_flows
+	.a DB stamped 1.25.0 (rows emptied) re-parses and gets its rows back
+	.argout: GetName(N); Sink(N)
+	.branch: both A and B reach Sink, cond 1
+	.branch: the Boolean C reaches nothing
+	.container: L.Add(A); Sink(L.Text)
+	.data_flows exists
+	.every arg/write row lands on a refs row
+	.every src ref row lands on a refs row
+	.fallback rows exist and are all cond 1
+	.field read Sink(FSql)
+	.field write FSql := A
+	.lambda body sees the captured local (cond 1)
+	.loop accumulation S := S + Lines[I] -> Sink, cond 1
+	.method parameter indices exclude Self (B is 1)
+	.no orphan rows
+	.out param S := ParamStr(1) -> outparam 0
+	.over-cap routine takes the flow-insensitive fallback (note printed)
+	.param -> Trim argument (direct)
+	.param 1 (Q is 0) -> Q.SQL.Add argument
+	.record member write row Info.lpFile
+	.record member: Info.lpFile := PChar(A); ShellExecuteEx(@Info)
+	.reindex of a touched file: count unchanged (cascade, no duplicates)
+	.row cap: CapRoutine stops at 4000 rows (note printed)
+	.the current extractor version is read from DRagLint.Core.Model.pas (fixture input)
+	.the index wrote rows at all (POSITIVE CONTROL for every no-row negative below)
+	.unit global read Sink(GConn)
+	.unit global write GConn := A
+	.unresolved ExternalFill(N) KEEPS its argout row
+@TDLT4cs3HardcodedPathSinkTest.T1HardcodedPathSinkCheck
+	.1  'C:\out\report.csv' is warning
+	.1  local literal -> TFile.WriteAllText
+	.10 bare filename, allowed by spec
+	.11 dead store fires at the info tier
+	.11 dead store is info, not warning
+	.12 drive-rooted fallback is warning
+	.12 env, then hardcoded fallback
+	.13 hardcoded default, cond. overwrite
+	.14 DirectoryExists is a sink
+	.15 '//' comment marker
+	.16 '//\s*(TODO...)' regex fragment
+	.17 '// ---' doc rule
+	.18 '//1' doc-comment prefix
+	.19 IP-addressed UNC share fires
+	.2  relative path -> AssignFile, now SILENT
+	.20 'h:nn' time format
+	.21 'hh:mm:ss' time format
+	.22 '\\.\pipe\...' device namespace, SILENT
+	.23 '\\?\C:\...' extended length, FIRES
+	.3  UNC path -> TFileStream.Create
+	.3  UNC share is warning
+	.4  portion on one side of a concat
+	.5  non-sink domain call is info
+	.5  non-sink domain call now fires
+	.6  search needle is info
+	.6  search needle now fires
+	.7  IniFile default is info
+	.7  IniFile default now fires
+	.8  parameter leaf (form field idiom)
+	.fixture lines located
+@TDLT4cs3HardcodedPathStage2Test.T1HardcodedPathStage2Check
+	(a) function result fires -- BARE call
+	(a) function result fires -- PARENS
+	(b) var/out parameter fires
+	.SILENT: argument passed BY VALUE
+	.SILENT: callee computes from the environment
+	.SILENT: callee has no body in the index
+	.SILENT: two same-named callees in different files
+	.control: Stage 2 reported something at all
+	.control: the fixture units parsed
+@TDLT4cs3IndexResolveOnlyScopeErrorGuardTest.T1IndexResolveOnlyScopeErrorGuardCheck
+	.A: exit 2
+	.A: names --resolve-only and the scope it needs
+	.A: names the no-scope form index --all --resolve-only
+	.B control: plain index keeps "index requires a <path>", exit 2
+	.no DB file was created
+@TDLT4cs3IndexResolveOnlyTest.T1IndexResolveOnlyCheck
+	.and does NOT print the ordinary Indexing banner
+	.and nothing was walked, so nothing was skipped as up-to-date
+	.call edges exist after the resolve-only run
+	.it says so plainly
+	.it was a WHOLE-DB pass, not a scoped one
+	.the calls pass ran
+	.the first index produced call edges
+	.the fixture indexed
+@TDLT4cs3IndexScopeEvictionTest.T1IndexScopeEvictionCheck
+	.1a. Member1 has symbols
+	.1a. Member2 has symbols
+	.1a. both members are indexed
+	.1a. initial index of project A exits 0
+	.1b. Member2.pas is still on disk
+	.1c. recompile after the scope change exits 0
+	.1c. the run REPORTS what it evicted
+	.1d. Member2 has NO files row
+	.1d. Member2 has NO symbols
+	.1d. no orphaned symbols were left behind
+	.1e. Member1 is untouched
+	.1e. the .dpr survived (it is the closure root)
+	.1f. eviction left NO stranded fts5 entries
+	.1f. the marker WAS in the fts index before eviction
+	.2a. project B indexed
+	.2a. recompiling A leaves B's DB byte-for-byte unchanged
+	.2b. and it still holds A
+	.2b. recompiling A did NOT evict project B from the shared DB
+	.2b. the shared DB holds both projects
+	.3a. all three units are indexed
+	.3a. initial library index exits 0
+	.3b. recompile with a new exclude exits 0
+	.3c. LibOne survived untouched
+	.3c. LibThree survived untouched
+	.3c. its symbols went with it
+	.3c. no orphaned symbols
+	.3c. the newly excluded unit is GONE
+	.3d. library eviction left NO stranded fts5 entries
+	.3d. the library marker WAS in the fts index
+	.4a. PROJECT: recompile-after-eviction == a fresh rebuild
+	.4a. and the converged content is real
+	.4b. LIBRARY: recompile-after-eviction == a fresh rebuild
+	.4b. and the converged content is real
+	.5a. the section indexed both members
+	.5b. and kept the one still in the project
+	.5b. index --all --recompile exits 0
+	.5b. no orphaned symbols in the section DB
+	.5b. the section DB was NOT recreated -- this run was incremental
+	.5b. the section evicted the dropped member
+@TDLT4cs3IndexScopeListingCapTest.T1IndexScopeListingCapCheck
+	.ASSERT: --dry-run lists EVERY scope entry
+	.ASSERT: a real run prints at most 20 scope paths
+	.ASSERT: the tail names --dry-run as the way to see all of them
+	.ASSERT: the tail says how many were left out
+	.CONTROL: the run really indexed the whole closure
+	.dry run exits 0
+	.precondition: the closure is larger than the cap
+	.real run exits 0
+	.the headline still carries the full count
+@TDLT4cs3IndexStageMarkersTest.T1IndexStageMarkersCheck
+	.A: C1 the pre-existing Done summary still appears
+	.A: N1 stage 'ancestry' reports a duration
+	.A: N1 stage 'calls' reports a duration
+	.A: N1 stage 'helpers' reports a duration
+	.A: N1 stage 'uses-targets' reports a duration
+	.A: N2 stages are announced BEFORE the summary
+	.A: N3 stage 'ancestry' is named
+	.A: N3 stage 'calls' is named
+	.A: N3 stage 'helpers' is named
+	.A: N3 stage 'uses-targets' is named
+	.A: exit 0
+	.B: C1 the pre-existing section summary still appears
+	.B: N1 stage 'ancestry' reports a duration
+	.B: N1 stage 'calls' reports a duration
+	.B: N1 stage 'helpers' reports a duration
+	.B: N1 stage 'uses-targets' reports a duration
+	.B: N2 stages are announced BEFORE the section summary
+	.B: N3 stage 'ancestry' is named
+	.B: N3 stage 'calls' is named
+	.B: N3 stage 'helpers' is named
+	.B: N3 stage 'uses-targets' is named
+	.B: exit 0
+	.B: the BEGIN line carries a wall-clock start time
+	.B: the section announces BEGIN before its summary
+	.H1 a "still running" beat is emitted when the interval is tiny
+	.H2 the beat names WHICH stage is running
+	.H3 NEGATIVE: no beat at the default interval on a sub-second run
+	.H: exit 0
+@TDLT4cs3IndexTargetCompilerBadTokenTest.T1IndexTargetCompilerBadTokenCheck
+	.1. --target-compiler 99: exit 2, refused, no database made
+	.2. CONTROL: --target-compiler 12: exit 0
+	.3. CONTROL: --target-compiler auto on a .dpr: exit 0
+@TDLT4cs3IndexTwoWritersFkTest.T1IndexTwoWritersFkCheck
+	.C0 positive control: a perpetrator commit re-issues UnitX symbol ids
+	.C1 no FOREIGN KEY failure
+	.C1 perpetrator committed
+	.C1 victim exit 0 beside a writer re-issuing ids
+	.C2 8 of 8 victims exit 0 beside a 10 ms writer
+	.C2 perpetrator really committed during the run
+	.C2 zero FOREIGN KEY failures
+	.C2 zero database-is-locked failures
+	.C3 foreign_key_check returns 0 rows
+	.C3 integrity_check ok
+	.C3 zero orphan call_edges
+	.C4 call_edges rebuilt onto the new ids (same count as first index)
+	.C4 undisturbed final run exit 0
+	.C6 no database-is-locked failure
+	.C6 perpetrator committed after its 20 s hold
+	.C6 victim really waited (>= 15 s)
+	.C6 victim waited out a 20 s writer hold (exit 0)
+	.setup: first index exit 0 and call_edges present
+@TDLT4cs3IndexUtcStampsTest.T1IndexUtcStampsCheck
+	.1 parsed_at of uA is the real UTC clock (+-120 s)
+	.1 parsed_at of uB is the real UTC clock (+-120 s)
+	.1 parsed_at of uC is the real UTC clock (+-120 s)
+	.2-4 mtime_unix of uA is its exact UTC instant
+	.2-4 mtime_unix of uB is its exact UTC instant
+	.2-4 mtime_unix of uC is its exact UTC instant
+	.fixture index built
+	.three files stored
+@TDLT4cs3IndexWalkProgressTest.T1IndexWalkProgressCheck
+	.a total is announced on stderr
+	.an ETA accompanies progress
+	.first counter is [1/3]
+	.last counter is [3/3]
+	.stdout still carries the old per-file shape
+	.the .txt was never indexed
+	.the __history unit was never indexed
+	.the counter did NOT leak into stdout
+	.three counters emitted
+	.total is 3, not 5 -- excluded files are NOT counted
+	.uAlpha indexed
+	.uBeta indexed
+	.uGamma indexed
+@TDLT4cs3LoneCrLineAccountingTest.T1LoneCrLineAccountingCheck
+	.and they differ from clean by exactly one line each
+	.clean.pas contains NO lone CR
+	.clean.pas reports 13 and 17 (regression control -- no lone CR, nothing must shift)
+	.clean.pas yields two empty-procedure-body findings
+	.lonecr and withlf are the same LENGTH (one byte differs, 13 vs 10)
+	.lonecr and withlf report the SAME lines
+	.lonecr is exactly one byte longer than clean
+	.lonecr.pas contains EXACTLY one
+	.lonecr.pas reports 14 and 18 -- THE FIX
+	.lonecr.pas yields two
+	.withlf.pas contains NO lone CR
+	.withlf.pas reports 14 and 18 (the ORACLE -- an ordinary LF, always numbered correctly)
+	.withlf.pas yields two
+@TDLT4cs3MarkerMalformedAdvisesEveryFormTest.T1MarkerMalformedAdvisesEveryFormCheck
+	.a hash-less marker reports the hash to re-mark with
+	.all five fixture lines located
+	.and is VERIFIED -- no review-marker-stale on the bare line
+	.every accepted form is advertised
+	.every advertised form is proved here
+	.exactly two findings survive
+	.fixture indexed
+	.review-marker-malformed fired on that line ONLY
+	.review-marker-malformed fired on the bogus line
+	.the -- reason form is suppressed
+	.the @hash form is suppressed
+	.the COLON reason form is suppressed
+	.the bare form is suppressed
+	.the malformed marker suppresses NOTHING (the bogus line still fires)
+	.the two controls still fire after the re-mark
+	.unmarked statement STILL fires
+@TDLT4cs3MarkerMetricScopeTest.T1MarkerMetricScopeCheck
+	.AND the marker is reported stale
+	.CONTROL: nothing was written -- still one marker
+	.a non-header body line was located
+	.allow --apply succeeds
+	.allow works on a line-scope rule
+	.and it anchors on the header line
+	.and it is suppressed, exactly as before this change
+	.and no stale hint was emitted
+	.and prints the exact re-record command
+	.and says why
+	.and the finding is now suppressed
+	.and the message quotes the metric
+	.and the re-lint is clean
+	.exactly one dl:ok marker was written
+	.it exits 2 rather than writing an unverifiable marker
+	.self-assignment fires before its marker
+	.still suppressed -- a metric-bound hash ignores body churn
+	.the finding is reported again
+	.the grown routine is stale again
+	.the hint names a line to re-record on
+	.the marker was REFRESHED, not duplicated
+	.the printed remedy succeeds verbatim
+	.the routine can be allowed again
+	.the rule fires on the 6-exit routine
+	.the self-assignment line was located
+	.the stale message names the LIVE metric (7)
+@TDLT4cs3MarkerRulesDirTest.T1MarkerRulesDirCheck
+	.C1 control: the rule fires with --rules-dir (marker absent)
+	.C2 control: a bogus id is still malformed
+	.C3 control: without --rules-dir the copy knows no rule (setup is real)
+	.M1 a dl:ok for a --rules-dir rule is not malformed
+@TDLT4cs3MarkerUnusedOptinGatedRulesTest.T1MarkerUnusedOptinGatedRulesCheck
+	.LINT_FILE_OPTIN_ON found in CLI.pas
+	.OptedIn-gated ids found in ProjectRules.pas
+	.fixture indexed
+	.lint-all reports the uses-global-census marker unused
+	.no review-marker-unused for any OptedIn-gated rule
+	.review-marker-unused fires on uMark.pas:2
+	.the ON opt-in rule argument-narrows IS judged per file (its marker reported unused)
+	.the ON opt-in rule discarded-effect-free-result IS judged per file (its marker reported unused)
+	.the ON opt-in rule interface-holder-of-non-refcounted IS judged per file (its marker reported unused)
+	.the ON opt-in rule is-always-true IS judged per file (its marker reported unused)
+	.the ON opt-in rule redundant-cast IS judged per file (its marker reported unused)
+	.the ON opt-in rule upcast-then-downcast IS judged per file (its marker reported unused)
+	.the ON opt-in rule with-on-temporary IS judged per file (its marker reported unused)
+@TDLT4cs3MarkerUnusedProjectScopeTest.T1MarkerUnusedProjectScopeCheck
+	.[ABSOLUTE] NO review-marker-unused for the file-scope marker
+	.[ABSOLUTE] NO review-marker-unused for the store-backed marker
+	.[ABSOLUTE] deep-inheritance suppressed
+	.[ABSOLUTE] self-assignment suppressed
+	.[FORWARD-SLASH] NO review-marker-unused for the file-scope marker
+	.[FORWARD-SLASH] NO review-marker-unused for the store-backed marker
+	.[FORWARD-SLASH] deep-inheritance suppressed
+	.[FORWARD-SLASH] self-assignment suppressed
+	.[RELATIVE] NO review-marker-unused for the file-scope marker
+	.[RELATIVE] NO review-marker-unused for the store-backed marker
+	.[RELATIVE] deep-inheritance suppressed
+	.[RELATIVE] self-assignment suppressed
+	.allow deep-inheritance --apply exits 0
+	.allow self-assignment --apply exits 0
+	.and still NOT on the two real markers
+	.deep-inheritance fires on line 13 (store-backed)
+	.fixture indexed
+	.review-marker-unused fires on the planted line 6
+	.self-assignment fires on line 21 (file-scope)
+	.the store-backed finding is printed with an ABSOLUTE path (the two spellings this pins)
+	.two markers written
+@TDLT4cs3NoManifestWarningTest.T1NoManifestWarningCheck
+	.A1 warns once without any config
+	.A2 names the exe-side manifest path
+	.A3 names where the .drag-lint.json walk started
+	.B1 --quiet: no warning
+	.C1 control: a manifest beside the engine silences it
+@TDLT4cs3OverwriteBeforeReadInterfaceReleaseTest.T1OverwriteBeforeReadInterfaceReleaseCheck
+	.GenuineDead: an ordinary dead store STILL fires
+	.IntfNonNilDead: a non-nil interface dead store STILL fires
+	.ObjectNilDead: := nil on a CLASS local STILL fires
+	.ReleaseRoundTrip: LCfg := nil between two uses is NOT reported
+	.ReleaseThenExit: an early release is NOT reported
+@TDLT4cs3OverwriteBeforeReadPretryTest.T1OverwriteBeforeReadPretryCheck
+	.GenuineDead: an ordinary dead store STILL fires
+	.LoopThenUnrelatedTry: an intervening statement does not excuse a handler that ignores the name (D15 control)
+	.OverwrittenInBodyNowSilent: shape F, silent since the 2026-08-29 reversal
+	.ProtectedAcrossLoop: inits separated from their try by an unrelated statement are NOT reported (D15)
+	.ProtectedMulti: NONE of the five inits before one shared try is reported
+	.ProtectedSingle: the nil-init before try..except is NOT reported
+	.UnrelatedTry: a store before a try that ignores it STILL fires

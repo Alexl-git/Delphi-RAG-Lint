@@ -334,6 +334,7 @@ function DocFilesDisagreeingWithSource(const AStore: ISymbolStore;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   { System.SysUtils is in the INTERFACE uses now -- TDocBatchOptions.IsExcluded
     needs TFunc there -- so repeating it here is E2004. }
   System.StrUtils, System.Math, System.Generics.Collections, System.Generics.Defaults,
@@ -617,7 +618,7 @@ begin
       // 2.2 DOCREFRESH: --only-stale keeps only the interior of an existing fence (FenceOnlyEdits).
       if AOptions.OnlyStale then
       begin
-        if not Assigned(FileLines) then FileLines:= SplitDocLines(TEncoding.ANSI.GetString(TFile.ReadAllBytes(AUnitFile)));
+        if not Assigned(FileLines) then FileLines:= SplitDocLines(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(AUnitFile)));
         var Withheld: Boolean;
         Res.Edits:= FenceOnlyEdits(Res.Edits, FileLines, Withheld);
         if Withheld then Inc(Result.OnlyStaleWithheld);
@@ -940,7 +941,7 @@ begin
     var Syms: TArray<TSymbol>:= AStore.FindSymbolsByFile(F);
     if Length(Syms) = 0 then Continue; { not indexed, or nothing public: no facts to disagree }
     if not TFile.Exists(F) then Continue; { gone from disk: no source text to compare }
-    var Lines: TArray<string>:= TFile.ReadAllLines(F);
+    var Lines: TArray<string>:= TSourceFile.ReadAllLines(F);
     for var S: TSymbol in Syms do
     begin
       if not SameText(S.Section, 'interface') then Continue;

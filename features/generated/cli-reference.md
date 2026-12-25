@@ -1137,6 +1137,25 @@ drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --d
 
 Described in [find-unit](../../docs/wiki/find-unit.md).
 
+### font-report
+
+Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through.
+
+```text
+drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr\|x.dpk>` | the project whose own units and forms are read; a .dpr needs no .dproj. |  |
+| `--root` | `<folder>` | read every Delphi file below a folder instead of a project. |  |
+| `--places` |  | text output: one line per place with path, line, component, size and style. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--html` |  | write one page: fonts, their units and their places, with links to the source. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [font-report](../../docs/wiki/font-report.md).
+
 ### format
 
 Runs YADF formatting across a project's files, with indexing involved as part of the same action.
@@ -1765,6 +1784,7 @@ Described in:
 * [Bare re-raise and Equals overload lint rules (both OFF)](../../docs/wiki/reraise-and-equals-rules.md)
 * [Unquoted program path lint rule (OFF)](../../docs/wiki/createprocess-unquoted-path.md)
 * [Monitor on Self lint rule (OFF)](../../docs/wiki/lock-on-shared-object.md)
+* [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](../../docs/wiki/nil-use-and-hiding-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1897,6 +1917,12 @@ Described in:
 * [Run notices stay out of the findings (--notices-file)](../../docs/wiki/run-notices.md)
 * [lint / lint-all refresh a stale project index first (--no-reindex)](../../docs/wiki/stale-index-reindex.md)
 * [Desktop taint source profile](../../docs/wiki/v240-taint-desktop-profile.md)
+* [Form files that fail to load (lint rules)](../../docs/wiki/dfm-load-rules.md)
+* [Field written but never read (lint rule)](../../docs/wiki/field-written-never-read.md)
+* [Override with another default value (lint rule, OFF)](../../docs/wiki/override-changes-default-param.md)
+* [Reset that leaves a field out (lint rule, OFF)](../../docs/wiki/reset-misses-field.md)
+* [Blocking wait behind a form event lint rule (OFF)](../../docs/wiki/ui-handler-reaches-blocking-wait.md)
+* [User input inside a transaction lint rule](../../docs/wiki/user-input-inside-transaction.md)
 
 ### lint-project
 
@@ -2901,7 +2927,7 @@ Described in [safe-delete](../../docs/wiki/safe-delete.md).
 Writes a CycloneDX 1.6 JSON software bill of materials for a project from its index: the application, its library components and their dependencies.
 
 ```text
-drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>] [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>] [--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>] [--vex <vulnerabilities.json>]
+drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>] [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>] [--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>] [--vex <vulnerabilities.json>] [--fonts]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2918,6 +2944,7 @@ drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.
 | `--creator` | `<name>` |  |  |
 | `--creator-email` | `<address>` |  |  |
 | `--vex` | `<vulnerabilities.json>` |  |  |
+| `--fonts` |  | list the fonts the forms and the code set as external components: needed, not delivered (CycloneDX 1.7). |  |
 
 Described in [sbom](../../docs/wiki/sbom.md).
 

@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260OrmInst26.ControlPlainTimestamp
+TDLV260OrmInst26.LoadAndSaveThroughOffset
+TDLV260OrmInst26.ResetUsesBinding
+TDLV260OrmInst26.RoundTripKeepsOffset
+TDLV260OrmInst26.TestsCompareMomentAndOffset
+TDLV260OrmInst26Service.AutumnHourStaysTwoValues
+TDLV260OrmInst26Service.CompositeKey
+TDLV260OrmInst26Service.ControlPlainTableUnchanged
+TDLV260OrmInst26Service.CurrentSaveForm
+TDLV260OrmInst26Service.DefaultIsAConstant
+TDLV260OrmInst26Service.EditIsWritten
+TDLV260OrmInst26Service.OtherColumnsSurvive
+TDLV260OrmInst26Service.ParametersKeepColumnOrder
+TDLV260OrmInst26Service.UneditedInstantIsNotCut
+TDLV260OrmInst26Service.UnsetIsTheDefault

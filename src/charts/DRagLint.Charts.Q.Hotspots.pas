@@ -31,6 +31,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   System.Math, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Query.Metrics;
 
@@ -192,7 +193,7 @@ begin
           T.Row.CyclomaticMax, CsvText(T.Hottest), T.HottestCc]));
       end;
       Sb.AppendLine('}');
-      TDirectory.CreateDirectory(pOutDir);
+      CreateFolderIfMissing(pOutDir);
       TFile.WriteAllText(TPath.Combine(pOutDir, 'hotspots_metrics.csv'), Csv.ToString, TEncoding.UTF8);
       var Msgs: TArray<string>;
       Result.Layout:= DotLayout(pArgs.Dot, Sb.ToString, pOutDir, 'hotspots', Msgs);

@@ -73,6 +73,8 @@ const
   { 1.69 SHOW-GRAPH: the 6 Show as Graph menu lines (featuregen show-graph), added after the base commit. }
   { CLIIDE-3 (owner 2026-12-15): seven items moved to the Refactor submenu; their lines leave both sides of the compare. Where they are now: area v169renamefix. }
   MOVED_LINE = '\bInvoke(Rename|ConvertFieldToProperty|ExtractMethodMenu|SafeDelete|CreateEnumHelper|HelpersOf|AllowFinding)\b|\bSubRefactor\b';
+  { 2.7: the pick list of Go to Definition moved to DragLint.Plugin.Dialogs; its lines are no menu lines and leave both sides. Area v270idefix27 lays it out. }
+  PICK_LIST_LINE = '\b(Frm|Lbl|BtnOK|BtnNo)\.Caption\s*:=';
   SHOW_GRAPH_LINE = '\bSubShowGraph\b|\bInvokeExportGraphAsGraph\b';
   { 2.0: the Project Explorer item and the caption of its progress window, added after the base commit. Area v200explide pins the item. }
   EXPLORER_LINE = '\bInvokeProjectExplorer\b|^if ACaption <> '''' then Form\.Caption:= ACaption;$';
@@ -102,7 +104,7 @@ function MenuLines(const pText: string; pDropHookLines: Boolean): TArray<string>
 begin
   Result:= [];
   for var L: string in pText.Split([#13#10, #10]) do
-    if C4Rx(L, MENU_LINE) and not C4Rx(L, MOVED_LINE) then
+    if C4Rx(L, MENU_LINE) and not C4Rx(L, MOVED_LINE) and not C4Rx(L, PICK_LIST_LINE) then
     begin
       var T: string:= L.Trim;
       if pDropHookLines and ((T = HOOK_FACTORY_LINE) or (T = PROGRESS_FORM_LINE) or C4Rx(T, SHOW_GRAPH_LINE) or C4Rx(T, EXPLORER_LINE) or C4Rx(T, FIND_COMMAND_LINE) or C4Rx(T, COMMUNITIES_LINE)) then

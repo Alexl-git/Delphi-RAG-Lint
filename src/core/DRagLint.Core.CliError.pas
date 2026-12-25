@@ -22,6 +22,11 @@ const
   CLI_ERR_UNKNOWN_FLAG = 'unknown-flag';
   /// <summary>Reason: an index a file of which changed since it was built (exit 3).</summary>
   CLI_ERR_STALE_INDEX = 'stale-index';
+  /// <summary>Reason: a file the command needs is there and could not be read, e.g. another program holds it (exit 2);
+  /// also the note of a read-only command that left such a file out of its answer. Key: file.</summary>
+  CLI_ERR_UNREADABLE_FILE = 'unreadable-file';
+  /// <summary>Reason: a settings file of the run could not be read; nothing was done (exit 2). Key: file.</summary>
+  CLI_ERR_UNREADABLE_SETTINGS = 'unreadable-settings';
 
 /// <summary>Formats the reason line: one JSON object when pAsJson, else a line starting error[reason]:.</summary>
 /// <param name="pReason">One of the CLI_ERR_ constants.</param>

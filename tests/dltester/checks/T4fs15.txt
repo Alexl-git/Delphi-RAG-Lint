@@ -1,0 +1,517 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck
+	.ASSERT: --target-compiler 10.3 defines VER330 on a 13 box (RioOnly)
+	.ASSERT: ... and not VER370 (FlorenceOnly absent)
+	.ASSERT: ... and not the ELSE branch (AncientApi absent)
+	.ASSERT: CompilerVersion 33 >= 30 -> ModernApi
+	.ASSERT: CompilerVersion is 37 -> ModernApi
+	.ASSERT: VER330 is defined for a 10.3 root (RioOnly)
+	.ASSERT: VER370 is NOT defined for a 10.3 root (FlorenceOnly absent)
+	.ASSERT: VER370, not VER330, for a 13 root
+	.ASSERT: a --target-compiler 10.3 index is stamped cv=33
+	.ASSERT: a 10.3 index is stamped cv=33
+	.ASSERT: {$IF CompilerVersion >= 30} takes the THEN branch (ModernApi)
+	.CONTROL: a Delphi 13 index keeps the stamp it always had (no cv= limb)
+	.index exits 0#1
+	.index exits 0#2
+	.index exits 0#3
+@TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck
+	.TAccBase proptree exits 0
+	.TAccBase proptree parses as JSON
+	.TAccBase.RO is_writable == false (read-only)
+	.TAccBase.RO prop_access == 'ro'
+	.TAccBase.RW is_writable == true (read-write)
+	.TAccBase.RW prop_access == 'rw'
+	.TAccBase.WO is_writable == true (write-only)
+	.TAccBase.WO prop_access == 'wo'
+	.TAccSub proptree exits 0
+	.TAccSub.RO (bare) prop_access IS NULL
+	.TAccSub.RO is_writable == false (INHERITED read-only)
+	.TAccSubW proptree exits 0
+	.TAccSubW.RO is_writable == true (own rw)
+	.TAccSubW.RO prop_access == 'rw'
+	.index exits 0
+@TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck
+	.existing row prop_access IS NULL
+	.index onto pre-prop_access db exits 0
+	.pre-prop_access fixture DB created
+	.prop_access column appears exactly once
+	.prop_access still appears exactly once after re-migrate
+	.schema_version bumped past 16
+	.second index (idempotent re-migrate) exits 0
+	.symbols.prop_access column added
+@TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck
+	.Mid9A.TMid9's 'TAmb9' edge is UNRESOLVED (the fallback is what must fix it)
+	.TRoot9 climb reached Vcl.Cand9.TAmb9, not FMX.Cand9.TAmb9
+	.TRoot9 reaches 'Marker' at all (the climb crossed the unresolved TAmb9 edge)
+	.TRoot9.Marker is NOT the FMX decoy 'TMarkFmx9' (criterion 5)
+	.TRoot9.Marker resolves to the Vcl candidate 'TMarkVcl9'
+	.TRootF9 climb reached FMX.Cand9.TAmb9, not Vcl.Cand9.TAmb9
+	.TRootF9 reaches 'Marker' at all
+	.TRootF9.Marker is NOT the Vcl decoy 'TMarkVcl9' (criterion 5, reverse)
+	.TRootF9.Marker resolves to the FMX candidate 'TMarkFmx9'
+	.Vcl.Sole9.TVclSole9 does NOT inherit the FMX-only ancestor's 'SoleMark' (criterion 5)
+	.Zed.Root9.TRoot9's 'TMid9' edge IS resolved (so the climb reaches a 2nd unit)
+	.branching cycle: 'SelfMark' emitted exactly once
+	.branching cycle: exits 0 (no stack overflow)
+	.branching cycle: root_type='TCycHub'
+	.branching cycle: terminates within 60 s (RED without the visited set: 2^64 branching)
+	.control: the SAME shape with a same-namespace target still bridges (guard is not a blanket refusal)
+	.depth cap: marker at hop 40 (INSIDE the cap) IS reached
+	.depth cap: marker at hop 80 (BEYOND the cap) is NOT reached
+	.fixture sanity: TDeep9_000 resolves as a class
+	.fixture sanity: TRoot9 resolves as a class
+	.fixture sanity: TRootF9 resolves as a class
+	.fixture sanity: TVclSole9 resolves as a class
+	.fixture sanity: TVclSole9's alias edge is UNRESOLVED (so the fallback runs)
+	.index exits 0
+@TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck
+	.--no-write-back leaves the DB byte-identical (SHA-256 unchanged)
+	.--no-write-back still resolves Align=TAlign
+	.Align is NOT 'unknown'
+	.Align is NOT the FMX decoy 'TAlignLayout' (scope disambiguation)
+	.Align type resolves to 'TAlign' (bridged across the alias break)
+	.CxKit.TcxButton has property 'Align'
+	.FMX.Layouts.TLayout's ambiguous 'TCustomControl' NEVER resolves into the Vcl decoy (criterion 5, reverse direction)
+	.FMX.Layouts.TLayout's ambiguous 'TCustomControl' resolves into FMX.WinControls, not Vcl.WinControls (criterion 5, reverse direction)
+	.FMX.Layouts.TLayout.Kind is NOT the Vcl decoy type 'TWinKind' (criterion 5, reverse direction)
+	.FMX.Layouts.TLayout.Kind resolves to FMX's 'TFmxKind' (criterion 3, reverse direction)
+	.POSITIVE CONTROL: the same query WITHOUT the flag DOES change the DB (probe is not blind)
+	.SAFETY: TcxTypedButton.Align NOT overwritten
+	.Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' NEVER resolves into the FMX decoy (criterion 5)
+	.Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' resolves into Vcl.WinControls, not FMX.WinControls (criteria 3+5)
+	.Vcl.ExtCtrls.TPanel.Kind is NOT the FMX decoy type 'TFmxKind' (criterion 5)
+	.Vcl.ExtCtrls.TPanel.Kind resolves to VCL's 'TWinKind' (criterion 3: framework-prefix scope rule)
+	.descendant TcxSpeedButton.Align propagated
+	.fixture sanity: FMX.Layouts.TLayout resolves as a class (root_type='TLayout')
+	.fixture sanity: TLayout's ancestor row exists in type_ancestors
+	.fixture sanity: TPanel's ancestor row exists in type_ancestors
+	.fixture sanity: Vcl.ExtCtrls.TPanel resolves as a class (root_type='TPanel')
+	.idempotent: TcxSpeedButton.Align unchanged on re-query
+	.index exits 0
+	.intermediate TcxCustomButton.Align propagated
+	.pristine copy: the prop-types memos were cleared (the probe has rows to write)
+	.queried TcxButton.Align memoized ': TAlign'
+@TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck
+	.0. index exits 0
+	.12a. hover JSON exposes effect_free / effect_summary / effect_witness
+	.12b. proven: effect_free 1, empty summary, empty witness
+	.26a. proven routine hover carries "Effect-free (proven)" exactly once
+	.26b. "Pure" is never emitted on any of the three
+	.26c. CONTROL a global write is NOT proven, so it has NO effect line
+	.26d. CONTROL its CALLER is not proven either (the verdict is interprocedural)
+	.27a. the verdict was cleared on every facts row
+	.27b. a NULL verdict prints no effect line (and no Pure)
+	.27c. JSON effect_free is -1 ("not computed"), never 0 ("not proven")
+	.29a. the managed block carries the new line in the fixed slot (last Phase 3 line)
+	.29b. no <para>Pure</para> survives anywhere in the regenerated file
+	.29c. CONTROL all three routines got a managed block
+@TDLT4fs15PurityStageTest.T1S15PurityStageCheck
+	.0. fixture indexed
+	.1. WriteGlobal = g, witness names GCounter
+	.1. caller of a g routine is 0
+	.10. one stage: purity -- done in line
+	.10. self-loop terminates and is proven
+	.11. unbound Trim: 0, witness calls Trim (unbound)
+	.11. unbound value-receiver call names the receiver
+	.12. Exit/Length/Ord alone: proven
+	.13. Dispose: h
+	.14. New(LocalP) alone: proven
+	.15. the resolve: purity line carries unbound count and top names
+	.15. the top list names Trim, Free and SubString (the three unbound callees)
+	.16. virtual callee: 0
+	.17. AOther.FCount := 1 (bound member write on a parameter): p0, witness names FCount
+	.18. unbound member: 0
+	.19. with statement (the only blocker): 0, witness ^with
+	.2. FillOut = p0
+	.20-control. inherited with a PROVEN ancestor in this DB: proven
+	.20-control. inherited with the ancestor IN this DB is judged by the callee: ancestor writes a global -> g
+	.20. inherited with the ancestor outside this DB: 0
+	.21. --resolve-only runs the stage
+	.21. gate control precondition: exactly one local_var row was dropped
+	.21. gate: var block + no local_var row -> unknown, witness says the local table is incomplete
+	.21. the resolve: purity line counts the gated routine
+	.21/23. nested routine with an extracted local is judged (GCounter write -> g), NOT gated
+	.21b. the OUTER routine is not gated by the nested routine's var block: judged through Inner -> g
+	.22. ancestor field write is s, witness names TBase
+	.28. after an incremental run every routine has a verdict again
+	.28. the re-parse restored the local_var row, so the gate no longer fires
+	.28. the stage ran on that run
+	.3. p0 through a local: proven
+	.4. p0 through a global: not proven, witness names FillOut, #0 and GCounter
+	.5. SetLength(FBuffer): s
+	.5. SetLength(LocalArr): proven
+	.6. locals+Result only: empty summary, proven
+	.7-control. an ordinary SetLength argument list still lexes (the routine stays proven)
+	.7. a directive inside a p0 callee argument list is UNLEXABLE: the caller is ? with the not-lexed witness
+	.7. the resolve: purity line carries the unlexable, stale, gated and pass counts (unlexable EXACTLY 1 -- see uEffects.UnlexableArgs)
+	.8. mutually recursive pair with no effect: both proven
+	.9. cycle reaching a global write: all three 0
+	.9. the witness is translated through the call chain
+	.D12-control. own-name write plus a global write: g, witness names GLast
+	.D12. free function assigning its own name: proven
+	.D12. method assigning its own name: proven
+	.D12. nested routine assigning the OUTER function's name: proven
+	.D12. the outer function, judged through Fill: proven
+	.R7. a real reindex of the edited file restores its verdict
+	.R7. a routine in a file edited since indexing is ? with the stale witness
+	.R7. a routine in an UNCHANGED file keeps its verdict
+	.R7. and reports no stale file
+	.R7. the resolve: purity line counts one stale file
+	.T2-ii. a local passed through Addr() escapes: FillOut(L) is not a local write
+	.a no-change run SKIPS the stage and says so
+	.a no-change run prints no resolve: purity line
+	.field setter = s
+@TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck
+	.1. fixture indexed
+	.2. effect_free / effect_summary / effect_witness columns exist
+	.2b. after an index run every routine row carries a verdict (the stage filled what the walk left NULL)
+	.3. a second index run keeps the columns AND every verdict (Migrate is idempotent, PutSymbolFacts does not reset them)
+	.4. FQPutSymbolFacts does NOT write the three columns
+	.5a. legacy fixture lacks the three columns (precondition for 5b)
+	.5b. read-only verb on the column-less DB: exit 0, no "no such column"
+	.5c. a writable index run on the legacy DB adds the columns (Migrate ALTER)
+@TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck
+	.--selftest-schema --db keeps the WAL header
+	.--selftest-schema --db leaves the -wal unchanged
+	.--selftest-schema --db leaves the DB bytes unchanged
+	.diff --db keeps the WAL header
+	.diff --db leaves the -wal unchanged
+	.diff --db leaves the DB bytes unchanged
+	.graph --db keeps the WAL header
+	.graph --db leaves the -wal unchanged
+	.graph --db leaves the DB bytes unchanged
+	.graph did not report 'database is locked'
+	.graph printed its result
+	.graph waits out a 1500 ms lock and exits 0
+	.index fixture exits 0
+	.positive control: sql answers with a row
+	.positive control: the DB under test is WAL (header 2,2)
+	.query --name keeps the WAL header
+	.query --name leaves the -wal unchanged
+	.query --name leaves the DB bytes unchanged
+	.query did not report 'database is locked'
+	.query hints keeps the WAL header
+	.query hints leaves the -wal unchanged
+	.query hints leaves the DB bytes unchanged
+	.query on a pre-migration DB does NOT migrate it
+	.query on a pre-migration DB exits nonzero
+	.query on a pre-migration DB names the schema gap
+	.query printed its result
+	.query waits out a 1500 ms lock and exits 0
+	.sql --db keeps the WAL header
+	.sql --db leaves the -wal unchanged
+	.sql --db leaves the DB bytes unchanged
+	.sql did not report 'database is locked'
+	.sql on a pre-migration DB does NOT migrate it
+	.sql on a pre-migration DB keeps its header
+	.sql printed its result
+	.sql waits out a 1500 ms lock and exits 0
+	.stress leaves the DB bytes unchanged
+	.stress: 0 failed calls
+	.stress: 300 of 300 calls completed
+	.top --db keeps the WAL header
+	.top --db leaves the -wal unchanged
+	.top --db leaves the DB bytes unchanged
+	.top did not report 'database is locked'
+	.top printed its result
+	.top waits out a 1500 ms lock and exits 0
+	.v12 fixture DB created
+@TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck
+	.M-ARRAY ref RiC1
+	.M-ARRAY ref RiC2
+	.M-ARRBOUND ref RiHi2
+	.M-ARRBOUND ref RiLo2
+	.M-ARROF type_use TRtArrP
+	.M-ARRRES type_use TArray
+	.M-ARRRES type_use TRtArrI
+	.M-ATTR ref RiAttr
+	.M-ATTR ref RiG
+	.M-CLASSOF type_use TRtClsR
+	.M-CONST type_use TRtConstM
+	.M-DEFAULT type_use TRtDefH
+	.M-DEFVAL ref RiF
+	.M-ENUMVAL ref RiH
+	.M-EXPR ref RiE
+	.M-FIELD type_use TRtFieldJ
+	.M-FREEDEF ref RiF
+	.M-GENPARAM type_use TProc
+	.M-GENPARAM type_use TRtGenF
+	.M-GENRES type_use TFunc
+	.M-GENRES type_use TRtGenE
+	.M-IDXARR type_use TRtElemQ
+	.M-IDXARR type_use TRtIdxQ
+	.M-METHDEF type_use TRtDefL
+	.M-METHDEF type_use TRtResL
+	.M-METHFUNC type_use TRtParamC
+	.M-METHFUNC type_use TRtResC
+	.M-METHOPEN type_use TRtOpenK
+	.M-NESTGEN type_use TRtArgS
+	.M-NESTGEN type_use TRtGenS
+	.M-OPENARR type_use TRtOpenG
+	.M-PLAINPROC type_use TRtParamD
+	.M-RECORD ref RiD
+	.M-REFFUNC type_use TRtParamA
+	.M-REFFUNC type_use TRtResA
+	.M-REFPROC type_use TRtParamB
+	.M-RESSTR ref RiS
+	.M-SET ref riK1
+	.M-SET ref riK2
+	.M-SETOF type_use TRtSetO
+	.M-SIZEOF ref TRiSz
+	.M-SUBRANGE ref RiHi
+	.M-SUBRANGE ref RiLo
+	.M-TYPED ref RiB
+	.M-UNTYPED ref RiA
+	.M-VAR type_use TRtVarN
+	.M-VAR type_use TRtVarResN
+	.M-VARINIT ref RiJ
+	.init probe indexed (rows present)
+	.no declared name in an initializer line is a ref
+	.no parameter NAME is a type_use
+	.probe indexed (type_use rows present)
+	.uses-audit (init) returned a JSON array
+	.uses-audit keeps uRefInitOnlyDefs (initializer-only use)
+	.uses-audit keeps uRefTypeOnlyDefs (signature-only use)
+	.uses-audit returned a JSON array
+@TDLT4fs15ReftypeRefsTest.T1S15ReftypeMarkerCheck
+	.M-ARRAY marker found
+	.M-ARRBOUND marker found
+	.M-ARROF marker found
+	.M-ARRRES marker found
+	.M-ATTR marker found
+	.M-CLASSOF marker found
+	.M-CONST marker found
+	.M-DEFAULT marker found
+	.M-DEFVAL marker found
+	.M-ENUMVAL marker found
+	.M-EXPR marker found
+	.M-FIELD marker found
+	.M-FREEDEF marker found
+	.M-GENPARAM marker found
+	.M-GENRES marker found
+	.M-IDXARR marker found
+	.M-METHDEF marker found
+	.M-METHFUNC marker found
+	.M-METHOPEN marker found
+	.M-NESTGEN marker found
+	.M-OPENARR marker found
+	.M-PLAINPROC marker found
+	.M-RECORD marker found
+	.M-REFFUNC marker found
+	.M-REFPROC marker found
+	.M-RESSTR marker found
+	.M-SET marker found
+	.M-SETOF marker found
+	.M-SIZEOF marker found
+	.M-SUBRANGE marker found
+	.M-TYPED marker found
+	.M-UNTYPED marker found
+	.M-VAR marker found
+	.M-VARINIT marker found
+@TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck
+	.--version names a product version
+	.CASE NEWER stamp: CONTROL: and the stored one
+	.CASE NEWER stamp: CONTROL: it carries the engine's resolver fingerprint
+	.CASE NEWER stamp: a resolver note is printed
+	.CASE NEWER stamp: it names the product version --version prints
+	.CASE NEWER stamp: it never calls the resolver fingerprint "this build"
+	.CASE NO stamp: CONTROL: it carries the engine's resolver fingerprint
+	.CASE NO stamp: a resolver note is printed
+	.CASE NO stamp: it names the product version --version prints
+	.CASE NO stamp: it never calls the resolver fingerprint "this build"
+	.CASE OLDER stamp: CONTROL: and the stored one
+	.CASE OLDER stamp: CONTROL: it carries the engine's resolver fingerprint
+	.CASE OLDER stamp: a resolver note is printed
+	.CASE OLDER stamp: it names the product version --version prints
+	.CASE OLDER stamp: it never calls the resolver fingerprint "this build"
+	.the fixture indexed
+@TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck
+	.R0
+	.R1
+	.R2
+	.R3
+	.R4
+	.R5
+	.R6
+	.R7
+	.U1
+	.U2
+	.U3
+	.U4
+	.U5
+@TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck
+	.C1 butterfly (Charts.Q.Butterfly) on the current index: no refusal, no AV (exit *)
+	.C2 menu-tree (MenuTree) on the current index: no refusal, no AV (exit *)
+	.C3 forms-csv (FormsMap) on the current index: no refusal, no AV (exit *)
+	.C4 unwith --plan (Refactor.Unwith) on the current index: no refusal, no AV (exit *)
+	.E1 lint-tree (OpenReadable) on an EMPTY unstamped index (empty-0byte.sqlite): opens, answers empty ('does not cover'), no AV (exit *)
+	.E2 lint-tree (OpenReadable) on an EMPTY unstamped index (empty-meta.sqlite): opens, answers empty ('does not cover'), no AV (exit *)
+	.E3 schema --json (JSON probes) on the 0-byte index: parses, stale=false, no AV (exit *)
+	.E4 sql --json (JSON probes) on the schema_meta-only index: parses, stale=false, no AV (exit *)
+	.E5 the 0-byte index is not written (still 0 bytes, no -wal/-shm)
+	.O1 butterfly (Charts.Q.Butterfly) on a v* index: named reason, no AV (exit *)
+	.O2 menu-tree (MenuTree) on a v* index: named reason, no AV (exit *)
+	.O3 forms-csv (FormsMap) on a v* index: named reason, no AV (exit *)
+	.O4 unwith --plan (Refactor.Unwith) on a v* index: named reason, no AV (exit *)
+	.U1 lint-tree (OpenReadable) on an UNSTAMPED index: refused as UNSTAMPED (not 'older'), no AV (exit *)
+	.U3 lint-tree (OpenReadable) on a STAMPED v* index still refused with the reason (exit *)
+	.U4 menu-tree (CreateReadable) on an UNSTAMPED populated index: no AV (exit *)
+@TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck
+	.CONTROL: permissive run took the SCOPED path too
+	.CONTROL: the whole-DB run really does bind X.Ping to the untouched TBase.Ping
+	.CONTROL: whole-DB run took the WHOLE DB path
+	.DEFAULT addition-scoped resolve equals the whole-DB resolve
+	.OFF SWITCH: =0 sends the same addition run to the WHOLE DB
+	.OFF SWITCH: and it declines on the TYPE-NAME gate, not something else
+	.OFF SWITCH: its declined pass is byte-identical to the whole-DB pass
+	.POSITIVE CONTROL: permissive (widening off) DROPS the inherited edge
+	.THE FLIP: with NOTHING set, an addition run takes the SCOPED path
+@TDLT4fs15ScopedResolveEquivalenceTest.T1S15ScopedEquivCheck
+	.POSITIVE CONTROL: run A took the SCOPED path
+	.POSITIVE CONTROL: run B took the WHOLE DB path
+	.SANITY: there are call edges to compare (an empty A/B proves nothing)
+	.SANITY: there are refs to compare
+	.SCOPED and WHOLE-DB resolve produce IDENTICAL refs + call edges
+@TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck
+	.C1 VACUITY: that same run still produced edges
+	.C1 the stale X.Ping edge is gone
+	.C2 and NOT on the 1-in-3 size limit (the fixture would be too small)
+	.C2 and NOT on the old blunt eviction latch
+	.C2 and it is NOT declining on the type gate any more
+	.C2 it now takes the SCOPED pass
+	.C2h VACUITY: the hatch run still produced edges
+	.C2h hatch alone (widening on): the stale edge is still gone, same edges as C1
+	.C2h permissive + hatch still takes the SCOPED pass
+	.C2h with both closures off the stale X.Ping edge SURVIVES (the guard can fail)
+	.C2o ORACLE: widened and off produce IDENTICAL edge sets
+	.C2o and declines on the TYPE gate specifically
+	.C2o and the whole-DB answer is still correct
+	.C2o off goes WHOLE-DB
+	.C2p VACUITY: the permissive run still produced edges
+	.C2p and WITHOUT the widening the stale X.Ping edge is STILL gone (150-RS2 (6) receiver-side scope)
+	.C2p permissive still takes the SCOPED pass
+	.C3 the scoped pass is taken
+	.C4 ORACLE: the whole-DB control really took the whole-DB path
+	.C4 scoped and whole-database edge sets are IDENTICAL
+	.C5 and the scoped run agrees it is gone
+	.C5 the delta really removed the call to the evicted routine
+	.VACUITY: the runs produced edges at all
+@TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck
+	.both Self.client use sites captured (2 sites, read + write)
+	.client read row(s) are NOT on the field-declaration line
+	.index exits 0
+	.refs has >=1 read row for client
+	.refs has ZERO read rows for Method (non-Self access: other.Method)
+	.refs has ZERO read rows for Prop (non-Self access: obj.Prop)
+	.the read-side Self.client (rhs) is captured as exactly ONE read
+	.the write-side Self.client (lhs) is captured as exactly ONE write
+@TDLT4fs15StageStallGuardTest.T1S15StageStallCheck
+	.S1 a standing counter, not armed: reason line, exit 0, same rows
+	.S2 a standing counter, armed: STALLED, exit 8, and --resolve-only restores the rows
+	.S3 NO FALSE KILL: a moving counter over the limit runs to exit 0
+	.S4 a standing counter, armed, RAM critical: LOW MEMORY, exit 9, at a quarter of the limit
+	.S5 NO FALSE KILL: a moving counter short of RAM says so and runs to exit 0
+	.S6 the flag is accepted and a short hold is not stopped
+@TDLT4fs15TypeDeclShapesTest.T1S15TypeDeclShapesCheck
+	.9 declarations carry kind=type
+	.BOTH `= string` and `= type string` index
+	.TAliasBool carries its target text
+	.TAliasBool is indexed
+	.TAliasIdent carries its target text
+	.TAliasIdent is indexed
+	.TAliasPointer carries its target text
+	.TAliasPointer is indexed
+	.TAliasStr carries its target text
+	.TAliasStr is indexed
+	.TArr carries its target text
+	.TArr is indexed
+	.TEnum is indexed
+	.TEnum keeps its own kind=enum
+	.TRange carries its target text
+	.TRange is indexed
+	.TSetOf carries its target text
+	.TSetOf is indexed
+	.TStrongInt carries its target text
+	.TStrongInt is indexed
+	.TStrongStr carries its target text
+	.TStrongStr is indexed
+	.both resolve to the same target text
+	.index exits 0
+	.the fixture indexes exactly 13 symbols
+@TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck
+	.C calso1 is reported with no table
+	.C calso1 is reported with the table
+	.C cbare1 is reported with no table
+	.C cbare1 is reported with the table
+	.C cbyval1 is reported with no table
+	.C cbyval1 is reported with the table
+	.C cclsfield1 is reported with no table
+	.C cclsfield1 is reported with the table
+	.C cconst1 is reported with no table
+	.C cconst1 is reported with the table
+	.C cderef1 is reported with no table
+	.C cderef1 is reported with the table
+	.C cdflt1 is reported with no table
+	.C cdflt1 is reported with the table
+	.C cdiffer1 is reported with no table
+	.C cdiffer1 is reported with the table
+	.C cfieldcall1 is reported with no table
+	.C cfieldcall1 is reported with the table
+	.C chelper1 is reported with no table
+	.C chelper1 is reported with the table
+	.C chidden1 is reported with no table
+	.C chidden1 is reported with the table
+	.C cnested1 is reported with no table
+	.C cnested1 is reported with the table
+	.C cnosuch1 is reported with no table
+	.C cnosuch1 is reported with the table
+	.C cother1 is reported with no table
+	.C cother1 is reported with the table
+	.C cptridx1 is reported with no table
+	.C cptridx1 is reported with the table
+	.C cselfidx1 is reported with no table
+	.C cselfidx1 is reported with the table
+	.C cunknown1 is reported with no table
+	.C cunknown1 is reported with the table
+	.LIVENESS byte-equal with and without the table
+	.LIVENESS overwrite-before-read and write-only-local fired
+	.NOINDEX a trigger stays reported
+	.NOINDEX the rule is on (cbare1 reported)
+	.SETUP the DB has ref_types rows
+	.SETUP the control DB really has no ref_types
+	.T chomonym1 IS reported with no ref_types table (today's logic)
+	.T chomonym1 is NOT reported with the table (the fill line)
+	.T tagree1 IS reported with no ref_types table (today's logic)
+	.T tagree1 is NOT reported with the table (the fill line)
+	.T tarity1 IS reported with no ref_types table (today's logic)
+	.T tarity1 is NOT reported with the table (the fill line)
+	.T tarity3 IS reported with no ref_types table (today's logic)
+	.T tarity3 is NOT reported with the table (the fill line)
+	.T tcallrecv1 IS reported with no ref_types table (today's logic)
+	.T tcallrecv1 is NOT reported with the table (the fill line)
+	.T tcasefold1 IS reported with no ref_types table (today's logic)
+	.T tcasefold1 is NOT reported with the table (the fill line)
+	.T tdirect1 IS reported with no ref_types table (today's logic)
+	.T tdirect1 is NOT reported with the table (the fill line)
+	.T tdotted1 IS reported with no ref_types table (today's logic)
+	.T tdotted1 is NOT reported with the table (the fill line)
+	.T tforward1 IS reported with no ref_types table (today's logic)
+	.T tforward1 is NOT reported with the table (the fill line)
+	.T tinherited1 IS reported with no ref_types table (today's logic)
+	.T tinherited1 is NOT reported with the table (the fill line)
+	.T tinif1 IS reported with no ref_types table (today's logic)
+	.T tinif1 is NOT reported with the table (the fill line)
+	.T tintf1 IS reported with no ref_types table (today's logic)
+	.T tintf1 is NOT reported with the table (the fill line)
+	.T tnamedarr1 IS reported with no ref_types table (today's logic)
+	.T tnamedarr1 is NOT reported with the table (the fill line)
+	.T toutparam1 IS reported with no ref_types table (today's logic)
+	.T toutparam1 is NOT reported with the table (the fill line)
+	.T trecfield1 IS reported with no ref_types table (today's logic)
+	.T trecfield1 is NOT reported with the table (the fill line)
+	.T trecrecv1 IS reported with no ref_types table (today's logic)
+	.T trecrecv1 is NOT reported with the table (the fill line)
+	.T ttwovar1 IS reported with no ref_types table (today's logic)
+	.T ttwovar1 is NOT reported with the table (the fill line)

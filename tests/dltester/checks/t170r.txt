@@ -1,0 +1,76 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170rDataMod1Test.T1DataModCheck
+	.E1 unknown module: exit 1
+	.E2 no sub-verb: exit 2
+	.E3 unknown flag: exit 3
+	.I1 impact qryCust --json: dfm_bindings 2 in 2 files
+	.I2 impact dsCust: exit 0 with "dfm bindings: 1 in 1 .dfm file(s)"
+	.I3 impact qryUnused: exit 1, (no callers)
+	.R1 DmMain: module, data_module, role counts
+	.R10 text report: unused 1 + the qryUnused line
+	.R2 groups: conn -> 5 members, trn -> qryCust
+	.R3 qryCust: tables, fields, update object, event, code ops, dfm local + inbound
+	.R4 qryOrders: Close, Open in DmMain.pas; inbound dsOrd
+	.R5 unused = qryUnused only
+	.R6 consumers: code DataModFx.dpr=1,FrmCust.pas=4; dfm DmOther.dfm=2,FrmCust.dfm=2
+	.R7 links out: DmOther 2 (dmMain.conn, dmMain.dsCust), DmMain 0
+	.R8 class and unit name find the same module
+	.R9 FrmOther: a form; its qryCust bound locally only
+	.U1 usages qryCust (project): 3 dfm bindings in DmMain/FrmCust/FrmOther
+	.U2 positive control: the FrmOther binding exists at project scope
+	.U2 usages DmMain.TdmMain.qryCust (symbol): 2, the FrmOther homonym left out
+	.U3 usages dmMain: 4 cross-file dfm bindings
+	.U4 usages conn: 6 dfm bindings
+	.U5 usages qryUnused: 0 dfm bindings (key present)
+	.U6 a string Hint = 'qryCust' is not a binding
+	.U7 usages text: "dfm bindings: 3" on its own line, counts line unchanged
+	.setup: fixture indexed
+@TDLT170rMcpCheckInitTest.T1McpCheckInitCheck
+	.C1 schema names target, at, explain, max_routines
+	.C1 tools/list carries check_init
+	.C2 second target == its CLI text
+	.C2 {target} == check-init <target> --json
+	.C3 {at} == check-init --at --json
+	.C4 answer parses and verdict is one of the three literals
+	.C5 control: GCount text differs from GOther text, so the compare can fail
+	.C5 malformed at is an error (not unknown-tool -32601)
+	.C5 no target and no at is an error (not unknown-tool -32601)
+	.C6 control: plain {target} is not timed out
+	.C6 negative max_seconds is an error (not unknown-tool -32601)
+	.C6 schema names max_seconds
+	.C6 {max_seconds: 0.000001} -> budget.timed_out
+	.control: the CLI answers (non-empty JSON)
+	.index exits 0
+@TDLT170rSqlJoinTest.T1SqlJoinCheck
+	.--kind literal never returns a joined row
+	.--source sql returns the joined row
+	.Clear ends the run (no text across it)
+	.Memo.Lines.Add is not a SQL receiver
+	.Open ends the run (next routine not appended)
+	.SQL.Add chain: --substring across Adds
+	.SQL.Add chain: owner is the routine
+	.SQL.Add chain: phrase across Adds
+	.SQL.Add chain: row starts at the first Add
+	.SQL.Add chain: text is the whole statement, one space
+	.SQL.Text concatenation joined
+	.index exits 0
+	.interleaved receiver A joined
+	.interleaved receiver B joined
+	.interleaved receivers never mix (A then B)
+	.interleaved receivers never mix (B into A)
+	.nothing glued across a dynamic operand
+	.one Add with a literal concatenation joined
+	.run after Clear joined
+	.single concat operand still matches (--kind literal)
+	.single literal still matches (--kind literal)
+	.static segment after a dynamic operand joined
+@TDLT170rStrayLibraryRefusalsTest.T1StrayCheck
+	.A1 exit 2
+	.A2 names the project, the library root and the fix
+	.A3 no database created
+	.B1 exit 2
+	.B2 says library database, names the path and the resolve-dbs fix
+	.B3 library file untouched
+	.C1 a normal project index exits 0 and writes its DB
+	.C2 a FOLDER index into library-Win64.sqlite still works

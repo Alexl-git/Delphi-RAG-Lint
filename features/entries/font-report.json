@@ -1,0 +1,77 @@
+{
+  "id": "font-report",
+  "title": "font-report",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.7.0",
+  "summary": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through",
+  "intro": "Read this when you want fewer fonts in an application, one style for all forms, or the list of fonts your customers need. font-report reads text and binary .dfm files and the code, needs no index and works for a project that has only a .dpr. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only.",
+  "help": {
+    "what": "`drag-lint font-report --project <x.dproj>` lists every font the forms and the code of a project set: the number of units and places, the sizes and styles, and for each unit its fonts. A font that the source does not tell (computed, copied from another font, or left to the ancestor form) is listed too.",
+    "when": "Use it before you reduce the number of fonts, unify the look of the forms, or tell a customer which fonts the application needs.",
+    "example": "```text\ndrag-lint font-report --project App.dpr --html --output fonts.html\n```\n\nwrites one page. Select a font to see its units, and a unit to see its places; a place opens the source in the IDE.",
+    "flags": "Give `--project` (a .dproj, .dpr or .dpk) or `--root <folder>`. `--places` adds every place to the text; `--json` or `--html` choose another format; `--output <file>` writes to a file."
+  },
+  "wikiPage": "font-report",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "font-report",
+      "usage": "drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]",
+      "flags": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "summary": "the project whose own units and forms are read; a .dpr needs no .dproj."
+        },
+        {
+          "name": "--root",
+          "arg": "<folder>",
+          "summary": "read every Delphi file below a folder instead of a project."
+        },
+        {
+          "name": "--places",
+          "summary": "text output: one line per place with path, line, component, size and style."
+        },
+        {
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--html",
+          "summary": "write one page: fonts, their units and their places, with links to the source."
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "summary": "write to a file instead of stdout."
+        }
+      ],
+      "helpOrder": 142,
+      "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which fonts does my application use, and in which units?",
+      "command": "drag-lint font-report --project <App.dproj>"
+    },
+    {
+      "ask": "Which fonts can I remove with the least work?",
+      "command": "drag-lint font-report --project <App.dproj> --places   (look for \"one place only\" and \"same as ... but for case or spaces\")"
+    },
+    {
+      "ask": "Which fonts must be installed at the customer?",
+      "command": "drag-lint sbom --project <App.dproj> --fonts --output <App.cdx.json>   (each font is an external component: needed, not delivered)"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-24",
+    "by": "ENGINE",
+    "build": "2.6.0",
+    "surfaceHash": "fe3b0ae9d65a8b747dfb94c10ed6af63deff045d2cc4d21e8c6b1e540f53de6a"
+  }
+}

@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220g13UnitTest.AlgorithmNames
+TDLV220g13UnitTest.CleanGroupsAreStable
+TDLV220g13UnitTest.LeidenIgnoresTheInputOrder
+TDLV220g13UnitTest.LeidenSplitsTheDisconnectedCommunity
+TDLV220g13VerbTest.DefaultIsUnchanged
+TDLV220g13VerbTest.LeidenHasNoDisconnectedCommunity
+TDLV220g13VerbTest.LeidenSameBytesAnyInsertOrder
+TDLV220g13VerbTest.TextShowsQuality
+TDLV220g13VerbTest.WrongAlgorithmIsRefused

@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260LineShiftTest.P1_MultiLineDirective
+TDLV260LineShiftTest.P2_MultiLineDirectiveInInactiveBranch
+TDLV260LineShiftTest.P3_LoneCrInBlankedText
+TDLV260LineShiftTest.P4_ControlOneLineDirectives
+TDLV260LineShiftTest.P5_BytesKeepLengthAndLineEnds
+TDLV260LineShiftTest.P6_CrOfCrLfIsBlanked

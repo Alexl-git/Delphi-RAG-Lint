@@ -1,0 +1,21 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV250exetheme25Test.AppModeMapping
+TDLTV250exetheme25Test.FontSpecParses
+TDLTV250exetheme25Test.GuardDprsLinkTheme
+TDLTV250exetheme25Test.GuardFormUnitsCallTheme
+TDLTV250exetheme25Test.GuardGraphViewer
+TDLTV250exetheme25Test.GuardNoFixedFontOrColor
+TDLTV250exetheme25Test.GuardScannerControl
+TDLTV250exetheme25Test.ImmersiveColorSetArea
+TDLTV250exetheme25Test.InvalidSwitchValuesIgnored
+TDLTV250exetheme25Test.LogFontPoints
+TDLTV250exetheme25Test.SemanticColorsReadable
+TDLTV250exetheme25Test.StripLeavesForeignArgs
+TDLTV250exetheme25Test.StylePairLinked
+TDLTV250exetheme25Test.SwitchesParse
+TDLTV250exetheme25bTest.DxGuardSkinNotNative
+TDLTV250exetheme25bTest.DxSkinFollowsMode
+TDLTV250exetheme25bTest.LayoutCheckerControl
+TDLTV250exetheme25bTest.SetupFormFitsDefaultFont
+TDLTV250exetheme25bTest.SetupFormFitsLargeFont

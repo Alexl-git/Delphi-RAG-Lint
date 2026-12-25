@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV170HoverdocModelDocTest.V170HoverdocCheck
+	.b1 hoverBundle model at the call carries doc_lines
+	.b2 doc_lines hold summary, param, returns, raises and remarks
+	.b3 every doc line is a line CLI hover prints
+	.b4 the declaration answers the same doc_lines as the call
+	.built the fixture index
+	.c1 control: an undocumented routine has empty doc_lines
+	.c2 textDocument/hover markdown still carries the remarks
+	.j1 CLI hover --format json carries the same doc_lines
+	.p1 positive control: CLI hover prints the remarks

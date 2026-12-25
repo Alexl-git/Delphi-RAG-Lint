@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV170orm3srvRowsTest.RowsCheck
+	.I1 13-line body under 12 lines of local types is silent
+	.IC1 control: a 23-line body still fires
+	.IC2 control: a short body with try still fires
+	.K1 case X.ItemIndex label 0 is silent
+	.K2 case X.ItemIndex label 1 is silent
+	.K3 case X.TabIndex label is silent
+	.KC1 control: case over an integer still fires
+	.KC2 control: case over Items.Count still fires

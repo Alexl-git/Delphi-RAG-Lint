@@ -1,0 +1,20 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250purityrecv25ReceiverCallTest.V250purityrecv25Check
+	.index
+	.qne_parenless_receiver_fires
+	.qne_pure_receiver_silent
+	.sesc_args_receiver_fires_control
+	.sesc_parenless_global_fires
+	.sesc_parenless_receiver_fires
+	.sesc_pure_receiver_arg_silent
+	.sesc_pure_receiver_silent
+	.sesc_self_qualified_fires
+	.sum_args_receiver_g_control
+	.sum_callee_self_s_control
+	.sum_chained_receiver_s
+	.sum_parenless_receiver_field_s
+	.sum_parenless_receiver_global_g
+	.sum_pure_receiver_free
+	.sum_pure_receiver_plus_arg_free
+	.sum_self_qualified_receiver_s

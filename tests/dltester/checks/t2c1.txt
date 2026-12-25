@@ -1,0 +1,279 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLT2cCommentCorpusTest.BraceCommentFound
+TDLT2cCommentCorpusTest.DirectiveNotIndexed
+TDLT2cCommentCorpusTest.DocCommentFoundAsDoc
+TDLT2cCommentCorpusTest.DocCommentKindDoc
+TDLT2cCommentCorpusTest.FixtureIndexed
+TDLT2cCommentCorpusTest.KindCommentExcludesLiteral
+TDLT2cCommentCorpusTest.KindCommentReturnsComment
+TDLT2cCommentCorpusTest.KindLiteralExcludesComment
+TDLT2cCommentCorpusTest.KindLiteralReturnsLiteral
+TDLT2cCommentCorpusTest.LiteralKindLiteral
+TDLT2cCommentCorpusTest.LiteralStillFound
+TDLT2cCommentCorpusTest.ParenStarCommentFound
+TDLT2cCommentCorpusTest.SlashCommentInBodyFound
+TDLT2cCommentCorpusTest.SlashCommentKindComment
+TDLT2cCommentCorpusTest.SubstringReachesComment
+TDLT2cCommentCorpusTest.TrailingCommentFound
+TDLT2cCommentFactsFixtureTest.F1RowsEqualExpected
+TDLT2cCommentFactsFixtureTest.F2RowsMapBackToText
+TDLT2cCommentFactsFixtureTest.F3LineAndColumnMatchOffset
+TDLT2cCommentFactsFixtureTest.F4DocAnchorsHaveDocRows
+TDLT2cCommentFactsFixtureTest.F5NoDirectiveOrStringRows
+@TDLT2cCompareRealTest.CompareRealCheck
+	.after-exit
+	.after-index
+	.after-rebuild
+	.after-refresh
+	.after-toggle
+	.after-totals
+	.ask-script
+	.cb-compare
+	.cb-old
+	.ff-ask-refuses
+	.ff-compare-exit
+	.ff-old
+	.ff-old-binding
+	.ff-verbatim
+	.fixture
+	.index
+	.old
+	.old-readers
+	.pwsh
+	.same-exit
+	.same-result
+	.sql-index
+	.stale-exit
+TDLT2cCompareRunFolderTest.ControlAskWritesBundleUnderOutRoot
+TDLT2cCompareRunFolderTest.ControlCompareSameExitsZero
+TDLT2cCompareRunFolderTest.ExactlyOnePerRunFolder
+TDLT2cCompareRunFolderTest.NoLooseBundleInSharedFolder
+TDLT2cCompareRunFolderTest.NothingWrittenToSharedFolder
+TDLT2cCompareRunFolderTest.OutRootAcceptedExitsZero
+TDLT2cCompareRunFolderTest.PerRunFolderHoldsBundle
+TDLT2cCompareRunFolderTest.PerRunFolderUnderOutRoot
+TDLT2cCompareRunFolderTest.SetupIndexExitsZero
+@TDLT2cCompareVerbTest.CompareVerbCheck
+	.auto-change
+	.auto-edit
+	.auto-index
+	.auto-same
+	.byp-colon-entity-compare
+	.byp-colon-entity-show
+	.byp-colon-entity-text
+	.byp-meta-refresh-compare
+	.byp-meta-refresh-show
+	.byp-meta-refresh-text
+	.byp-quote-onclick-compare
+	.byp-quote-onclick-show
+	.byp-quote-onclick-text
+	.byp-split-script-compare
+	.byp-split-script-show
+	.byp-split-script-text
+	.csv-exit
+	.diff-edit
+	.diff-exit
+	.diff-index
+	.diff-reset-row
+	.diff-totals
+	.empty
+	.entity-html
+	.entity-json
+	.env-nocmd
+	.env-show
+	.env-usage-json
+	.env-usage-target
+	.env-usage-updatedoc
+	.flag-in
+	.flag-new
+	.flag-olddb
+	.graph-counts
+	.graph-exit
+	.help
+	.hostile-compare-csp
+	.hostile-compare-nopayload
+	.hostile-compare-withheld
+	.hostile-compare-written
+	.hostile-show-csp
+	.hostile-show-nopayload
+	.hostile-show-withheld
+	.hostile-show-written
+	.html-css
+	.html-exit
+	.html-file
+	.html-path
+	.json-counts
+	.json-exit
+	.json-parses
+	.json-schema
+	.nocmd-exit
+	.nocmd-usage
+	.nocmd2-exit
+	.nocmd2-names
+	.quoted
+	.remarks-block1
+	.remarks-block2
+	.remarks-exit
+	.remarks-setup
+	.remarks-usage
+	.safe
+	.same-exit
+	.same-fresh
+	.same-text
+	.save-exit
+	.save-real
+	.save-written
+	.setup-index
+	.setup-old
+	.show-exit
+	.show-page
+	.show-refuses
+	.stale-edit
+	.stale-error
+	.stale-exit
+	.stale-index
+	.stale-json
+	.stale-reindexed
+	.throw
+	.warn-answer
+	.warn-first
+TDLT2cComplianceLabelsTest.BogusIdMakesRulesJsonFail
+TDLT2cComplianceLabelsTest.ComplianceFileExists
+TDLT2cComplianceLabelsTest.EveryEntryNamesARule
+TDLT2cComplianceLabelsTest.EveryRuleHasAnEntry
+TDLT2cComplianceLabelsTest.EveryRuleHasComplianceObject
+TDLT2cComplianceLabelsTest.HardcodedCredentialCarriesCwe798
+TDLT2cComplianceLabelsTest.IdsMatchFormat
+TDLT2cComplianceLabelsTest.KeysSortedOrdinal
+TDLT2cComplianceLabelsTest.LintJsonFindingCarriesCwe
+TDLT2cComplianceLabelsTest.LintJsonFindingExists
+TDLT2cComplianceLabelsTest.LintJsonUnlabelledFindingExists
+TDLT2cComplianceLabelsTest.LintJsonUnlabelledHasNoComplianceKey
+TDLT2cComplianceLabelsTest.NegativeControlMutationChangedFile
+TDLT2cComplianceLabelsTest.NoDuplicateIds
+TDLT2cComplianceLabelsTest.ProfileCweDropsUnlabelledRule
+TDLT2cComplianceLabelsTest.ProfileCweKeepsLabelledRule
+TDLT2cComplianceLabelsTest.RealLabelsExitZeroControl
+TDLT2cComplianceLabelsTest.RulesJsonExitsZero
+TDLT2cComplianceLabelsTest.SarifCarriesCweRelationship
+TDLT2cComplianceLabelsTest.SarifCarriesCweTag
+TDLT2cComplianceLabelsTest.SarifCarriesCweTaxonomy
+TDLT2cComplianceLabelsTest.SarifParses
+TDLT2cComplianceLabelsTest.TypeNamePrefixCarriesNothing
+TDLT2cComplianceLabelsTest.UsedBeforeAssignmentCarriesExp33
+TDLT2cComplianceLabelsTest.WeakIsSubset
+TDLT2cComplianceProfileTest.ControlUnlabelledFileHasFindings
+TDLT2cComplianceProfileTest.CweDropsUnlabelledRule
+TDLT2cComplianceProfileTest.CweKeepsLabelledRuleAtWarning
+TDLT2cComplianceProfileTest.MisraDropsHardcodedCredential
+TDLT2cComplianceProfileTest.Top25DropsCwe798
+TDLT2cComplianceProfileTest.Top25KeepsSqlInjection
+TDLT2cComplianceProfileTest.UserProfileOverridesBuiltInDisable
+TDLT2cComplianceProfileTest.UserProfileReplacesBuiltInSet
+TDLT2cConcatForInTest.FixtureStatementsLocated
+TDLT2cConcatForInTest.ForInFires
+TDLT2cConcatForInTest.ForToFires
+TDLT2cConcatForInTest.JsonShape
+TDLT2cConcatForInTest.OutsideLoopSilent
+TDLT2cConcatForInTest.ResetInForInSilent
+TDLT2cConcatNumericTest.CharBuiltStringFires
+TDLT2cConcatNumericTest.DoubleInt64CurrencySilent
+TDLT2cConcatNumericTest.InlineIntegerSilent
+TDLT2cConcatNumericTest.IntegerResultSumSilent
+TDLT2cConcatNumericTest.StringAccumulationsFire
+TDLT2cConcatNumericTest.UndeclaredFieldFires
+TDLT2cConcatPrecisionTest.ArrayAppendSilent
+TDLT2cConcatPrecisionTest.ConditionalResetFires
+TDLT2cConcatPrecisionTest.DeclaredNumericVariableSilent
+TDLT2cConcatPrecisionTest.FixtureStatementsLocated
+TDLT2cConcatPrecisionTest.InnerLoopFires
+TDLT2cConcatPrecisionTest.L6StatementsLocated
+TDLT2cConcatPrecisionTest.NeverResetFires
+TDLT2cConcatPrecisionTest.NumericLiteralOperandSilent
+TDLT2cConcatPrecisionTest.NumericLiteralTwoSilent
+TDLT2cConcatPrecisionTest.ResetAfterSilent
+TDLT2cConcatPrecisionTest.ResetBeforeSilent
+TDLT2cConcatPrecisionTest.SelfReadingResetFires
+TDLT2cConcatPrecisionTest.StringPlusCharFires
+TDLT2cConcatPrecisionTest.StringPlusLiteralFires
+TDLT2cConcatPrecisionTest.SubtractionSilent
+TDLT2cConcatTypeAwareTest.AliasArraySilent
+TDLT2cConcatTypeAwareTest.AmbiguousNameFires
+TDLT2cConcatTypeAwareTest.ArrayLiteralAppendSilent
+TDLT2cConcatTypeAwareTest.ArrayTargetSilent
+TDLT2cConcatTypeAwareTest.DoubleTargetSilent
+TDLT2cConcatTypeAwareTest.FixtureIndexed
+TDLT2cConcatTypeAwareTest.FixtureStatementsLocated
+TDLT2cConcatTypeAwareTest.FndArrayLocalVarOutSilent
+TDLT2cConcatTypeAwareTest.FndStringFires
+TDLT2cConcatTypeAwareTest.InlineArrayAppendSilent
+TDLT2cConcatTypeAwareTest.InlineDoubleSilent
+TDLT2cConcatTypeAwareTest.InlineStringFires
+TDLT2cConcatTypeAwareTest.IntegerResultSilent
+TDLT2cConcatTypeAwareTest.IntegerTargetSilent
+TDLT2cConcatTypeAwareTest.NestedFunctionAppendSilent
+TDLT2cConcatTypeAwareTest.NestedFunctionConcatSilent
+TDLT2cConcatTypeAwareTest.NoStoreIntegerSilent
+TDLT2cConcatTypeAwareTest.ParityFixtureIndexed
+TDLT2cConcatTypeAwareTest.ParityOnlyStringFires
+TDLT2cConcatTypeAwareTest.ParitySameLines
+TDLT2cConcatTypeAwareTest.ParityStringFiresWithDb
+TDLT2cConcatTypeAwareTest.ParityStringFiresWithoutDb
+TDLT2cConcatTypeAwareTest.StringArrayAppendSilent
+TDLT2cConcatTypeAwareTest.StringArrayConcatSilent
+TDLT2cConcatTypeAwareTest.StringArrayLocalSilent
+TDLT2cConcatTypeAwareTest.StringResultFires
+TDLT2cConcatTypeAwareTest.StringTargetFires
+TDLT2cConcatTypeAwareTest.UnknownTypeFires
+TDLT2cConceptSearchTest.ApplyRowChangesRankOne
+TDLT2cConceptSearchTest.BackfillIndexExitsZero
+TDLT2cConceptSearchTest.BackfillReparsedNothing
+TDLT2cConceptSearchTest.BackfillSameAnswer
+TDLT2cConceptSearchTest.ControlBeforeAddNoHit
+TDLT2cConceptSearchTest.ControlLanternBeforeDocEdit
+TDLT2cConceptSearchTest.ControlNoHitHasPositive
+TDLT2cConceptSearchTest.ControlUnfilteredHasNonClassKind
+TDLT2cConceptSearchTest.ControlWorksBeforeDrop
+TDLT2cConceptSearchTest.DeltaPipeTopThree
+TDLT2cConceptSearchTest.DocEditNewWordFound
+TDLT2cConceptSearchTest.DocEditOldWordGone
+TDLT2cConceptSearchTest.DropTablesHelper
+TDLT2cConceptSearchTest.DroppedTablesExitThree
+TDLT2cConceptSearchTest.ExactIdentifierRankOne
+TDLT2cConceptSearchTest.FixtureIndexed
+TDLT2cConceptSearchTest.IncrementalAddByDocWords
+TDLT2cConceptSearchTest.IncrementalAddByIdentifier
+TDLT2cConceptSearchTest.IncrementalRemoveLeavesNoGhost
+TDLT2cConceptSearchTest.JsonShape
+TDLT2cConceptSearchTest.KindClassFilters
+TDLT2cConceptSearchTest.LanternHitsRemarksOnlyWord
+TDLT2cConceptSearchTest.LanternMatchedNamesRemarks
+TDLT2cConceptSearchTest.NoHitIsExitOne
+TDLT2cConceptSearchTest.SelftestIdentWords
+TDLT2cConceptSearchTest.TextOutputHeader
+TDLT2cConfigRuleKeyTest.ControlBaseReportsBareExcept
+TDLT2cConfigRuleKeyTest.ControlBaseReportsUnusedLocal
+TDLT2cConfigRuleKeyTest.ExplicitRuleDropsOthers
+TDLT2cConfigRuleKeyTest.ExplicitRuleIsSilentAboutKey
+TDLT2cConfigRuleKeyTest.ExplicitRuleWins
+TDLT2cConfigRuleKeyTest.LintAllNamesIgnoredKey
+TDLT2cConfigRuleKeyTest.LintAllNotNarrowedBareExcept
+TDLT2cConfigRuleKeyTest.LintAllStillReportsUnusedLocal
+TDLT2cConfigRuleKeyTest.LintAnnouncesNarrowing
+TDLT2cConfigRuleKeyTest.LintNarrowedToConfiguredRule
+TDLT2cConfigSourceNamedTest.A1ExitTwo
+TDLT2cConfigSourceNamedTest.A2ErrorNamesConfigFile
+TDLT2cConfigSourceNamedTest.A3ErrorNamesDbKey
+TDLT2cConfigSourceNamedTest.B1ExitTwo
+TDLT2cConfigSourceNamedTest.B2NamesNoDefaultsFile
+TDLT2cConfigSourceNamedTest.B3KeepsExplicitWording
+TDLT2cConfigSourceNamedTest.C1IndexUsesConfigDb
+TDLT2cConfigSourceNamedTest.C2SourceLineNamesConfig
+TDLT2cConfigSourceNamedTest.D1ControlNoSourceLine
+TDLT2cConfigSourceNamedTest.E1DocumentApplyExitTwo
+TDLT2cConfigSourceNamedTest.E2DocumentApplyRefuses
+TDLT2cConfigSourceNamedTest.E3UnitUnchanged
+TDLT2cConfigSourceNamedTest.F1LintFixApplyExitTwo
+TDLT2cConfigSourceNamedTest.F2LintFixApplyRefuses
+TDLT2cConfigSourceNamedTest.G1DryRunNotRefused

@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV170orm3fpHalvingTest.HalvingCheck
+	.C1 control: x / 2.5 still fires
+	.C2 control: an additive 2.0 still fires
+	.C3 control: a 3.0 factor still fires
+	.H1 v / 2.0 and x * 2.0 are silent
+	.H2 x / 2.00 and 2.0 * x are silent

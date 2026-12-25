@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV250querytextdir25DirLiteralTest.C1BraceDirectiveLiteralFound
+TDLTV250querytextdir25DirLiteralTest.C2ParenDirectiveLiteralFound
+TDLTV250querytextdir25DirLiteralTest.C3ConstDirectiveLiteralFound
+TDLTV250querytextdir25DirLiteralTest.C4ConstLiteralIsNotKindLiteral
+TDLTV250querytextdir25DirLiteralTest.C5PlainLiteralFound
+TDLTV250querytextdir25DirLiteralTest.C6RealDirectiveNotALiteral

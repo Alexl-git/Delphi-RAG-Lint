@@ -1,0 +1,67 @@
+# Every program, plugin or library drag-lint uses or names that is not a plain [Files] line of drag-lint.iss.
+# name<TAB>status<TAB>proof
+# status setup: the setup ships or installs it; proof = text of drag-lint.iss that does it.
+# status else:  not in the setup; proof = the reason.
+# Guard: DLTester DLT.V270instdoc27.ForeignParts.
+WebView2 Runtime	setup	MicrosoftEdgeWebview2Setup.exe
+VS Code extension	setup	--install-extension
+drag-lint.vsix	setup	DestName: "drag-lint.vsix"
+dl-data-firebird.exe	setup	{#EngineDir}\modules\*
+dl-data-csv.exe	setup	{#EngineDir}\modules\*
+dl-data-excel.exe	setup	{#EngineDir}\modules\*
+dl-data-paradox.exe	setup	{#EngineDir}\modules\*
+fontconfig-1.dll	setup	{#GraphvizBin}\*.dll
+pangoft2-1.0-0.dll	setup	{#GraphvizBin}\*.dll
+tree-sitter*.dll	setup	tree-sitter-delphi13.dll
+Visual Studio Code	user	the user's editor; the setup adds the extension to it and names the download page
+code.exe	user	Visual Studio Code, see above
+Firebird client	user	redistributable (IDPL), not added yet: the client should match the user's server and a bundled copy would shadow it; the setup names the download page
+fbclient.dll	user	Firebird client, see above
+gbak.exe	user	Firebird's backup tool, part of the user's Firebird
+Borland Database Engine	user	Embarcadero's; no right to redistribute it on its own found; only for Paradox tables, the setup says so
+idapi32.dll	user	Borland Database Engine, see above
+Git	user	GPL tool of its own; only for change history; the setup names the download page
+Mercurial	user	as Git, only for a Mercurial project
+PowerShell 7	user	only the chart scripts of a source checkout; drag-lint ask draws charts without it
+pwsh.exe	user	PowerShell 7, see above
+RAD Studio	user	the user's licensed IDE
+bds.exe	user	part of RAD Studio
+dcc.exe	user	part of RAD Studio
+msbuild.exe	user	part of RAD Studio / .NET
+delphilsp.exe	user	part of RAD Studio
+delphilspmcpserver.exe	user	not ours and not used to run drag-lint; named for comparison
+rtl370.bpl	user	RAD Studio runtime package, loaded by the IDE
+370.dll	user	part of RAD Studio
+Zed extension	user	built by Zed itself as a dev extension from the grammar repository (docs\EDITORS.md)
+Neovim and Helix	user	configuration text only: point them at drag-lint lsp
+cmd.exe	windows	part of Windows
+powershell.exe	windows	part of Windows
+notepad.exe	windows	part of Windows
+rundll32.exe	windows	part of Windows
+reg.exe	windows	part of Windows
+where.exe	windows	part of Windows
+kernel32.dll	windows	part of Windows
+psapi.dll	windows	part of Windows
+ucrtbase.dll	windows	part of Windows 10 and later
+mpcmdrun.exe	windows	Microsoft Defender, named in troubleshooting
+msmpeng.exe	windows	Microsoft Defender, named in troubleshooting
+featuregen.exe	dev	builds this repository's generated pages
+featuregentests.exe	dev	tests of featuregen
+codecoverage.exe	dev	coverage tool used on the source tree
+dltjsoncov.exe	dev	test helper
+draglintgraphviewer.exe	dev	earlier name of the graph viewer, not built
+a.exe	example	example or test text, no real program
+app.exe	example	example or test text, no real program
+convert.exe	example	example or test text, no real program
+delivered.exe	example	example or test text, no real program
+engine.choice.never.dll	example	example or test text, no real program
+missing.exe	example	example or test text, no real program
+mytests.exe	example	example or test text, no real program
+name.exe	example	example or test text, no real program
+named.exe	example	example or test text, no real program
+o.exe	example	example or test text, no real program
+program.exe	example	example or test text, no real program
+res.exe	example	example or test text, no real program
+s.exe	example	example or test text, no real program
+t.exe	example	example or test text, no real program
+x.dll	example	example or test text, no real program

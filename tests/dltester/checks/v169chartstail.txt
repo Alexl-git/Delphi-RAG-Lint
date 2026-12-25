@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV169ChartsTailDataFlowTest.F1_DiagramEqualsReport
+	.Calculated
+	.Column
+	.Grid
+	.GridNum
+	.GridText
+	.OneStep
+TDLTV169ChartsTailDataFlowTest.F2_ComparisonSeesADifference
+TDLTV169ChartsTailDataFlowTest.F3_OneBoxPerProcessBoundary
+TDLTV169ChartsTailDataFlowTest.F4_TrailingControlRowsAreDrawn
+TDLTV169ChartsTailDataFlowTest.F5_AlsoRouteEntersAtItsTarget
+TDLTV169ChartsTailModeTest.M1_DataFlowIsDrawn
+TDLTV169ChartsTailModeTest.M2_DefaultIsTheFullChart
+TDLTV169ChartsTailModeTest.M3_TheTraceDoesNotChange
+TDLTV169ChartsTailModeTest.M4_CommandCarriesTheMode
+TDLTV169ChartsTailModeTest.M5_WrongModeIsRefused
+TDLTV169ChartsTailSentParityTest.S1_RuleNamesTheTwoUnhandled
+TDLTV169ChartsTailSentParityTest.S2_ChartNeverHandledEqualsRule
+TDLTV169ChartsTailSentParityTest.S3_ChartHandled
+TDLTV169ChartsTailSentParityTest.S4_SenderCount
+TDLTV169ChartsTailSentParityTest.S5_OneCommandTarget

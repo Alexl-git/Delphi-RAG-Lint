@@ -203,6 +203,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Generics.Collections
   , System.Generics.Defaults
   , System.Diagnostics
@@ -292,6 +293,7 @@ uses
   , DRagLint.V210.LockRules
   , DRagLint.V210.SecretFiles
   , DRagLint.V230.LabelFocus
+  , DRagLint.V270.PathRules
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
   , DRagLint.V210.Modern
@@ -493,6 +495,8 @@ begin
     Lane('SECFILES', TV210SecretFilesRules.Catalog, TV210SecretFilesRules.CheckFile, NoFileCheck, NoBytesCheck, TV210SecretFilesRules.CheckProject),
     // 2.3 LABELFOCUS23: label-accelerator-without-focuscontrol (form file only).
     Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
+    // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait (project-wide, over resolved calls).
+    Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),
     // v171 lane RULERES: field-object-overwritten, guarded-variable-reassigned, local-time-as-instant (all need --db).
@@ -695,7 +699,7 @@ begin
   Result:= nil;
   if (Length(GIds) = 0) or (AFilePath = '') then Exit;
   try
-    Bytes:= TFile.ReadAllBytes(AFilePath);
+    Bytes:= TSourceFile.ReadAllBytes(AFilePath);
   except
     on X: Exception do
     begin

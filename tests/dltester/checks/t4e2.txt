@@ -1,0 +1,215 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2406V165R3bTest.Ps2406V165R3bCheck
+	.P1 without DL_EXCEPTIONS qryExc and UQ_ORD3 fire
+	.P2 --rule repo-constraint-without-message narrows
+	.P2 --rule repo-displayformat-drift narrows
+	.P2 --rule repo-enum-drift narrows
+	.P2 --rule repo-field-unused narrows
+	.P2 --rule repo-generator-drift narrows
+	.P2 --rule repo-key-field-drift narrows
+	.P2 --rule repo-visible-drift narrows
+	.P4 no repository configured: silent
+	.T0 fixture indexed
+	.T1 exactly the 14 triggers (every CONTROL silent)
+	.the engine exists
+	.the ext2 test exe builds (gated dcc)
+	.the facts test exe builds (gated dcc)
+@TDLPs2406V166R5Test.Ps2406V166R5Check
+	.A1 lint-all = per-file total
+	.D1 plain lint reports nothing
+	.D2 rules --json: OFF, bug-patterns
+	.N1 uVrpNeg.pas silent
+	.P line 111 fires once
+	.P line 119 fires once
+	.P line 121 fires once
+	.P line 129 fires once
+	.P line 148 fires once
+	.P line 154 fires once
+	.P line 69 fires once
+	.P line 77 fires once
+	.P line 99 fires once
+	.P-extra no unmarked line
+	.P-msg names read field, receiver and written field
+	.index exit 0
+	.markers read (>= 9)
+@TDLT4e2FeaturegenTestsTest.T4e2FeaturegenTestsCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e2FieldrepoEditorTest.T4e2FieldrepoEditorCheck
+	.DevEx: DevExpress library present
+	.DevEx: PASS tabs=4
+	.DevEx: a SUMMARY line
+	.DevEx: exit 0 and fail=0
+	.DevEx: no SKIP line
+	.DevEx: the build succeeds (gated dcc)
+	.DevEx: the exe exists
+	.DevEx: the exe reports GRID DevExpress cxGrid
+	.Std: PASS tabs=4
+	.Std: a SUMMARY line
+	.Std: exit 0 and fail=0
+	.Std: no SKIP line
+	.Std: the build succeeds (gated dcc)
+	.Std: the exe exists
+	.Std: the exe reports GRID TDBGrid
+@TDLT4e2FieldrepoFbconnTest.T4e2FieldrepoFbconnCheck
+	.a SUMMARY line (the runner did not crash)
+	.exit 0 and fail=0
+	.the live part is not skipped although Firebird 4 is here
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e2FieldrepoLookupLayerTest.T4e2FieldrepoLookupLayerCheck
+	.V1 dry run exit 0
+	.V1 dry run lists the new unit, the project line, the owner step, the summary
+	.V1 dry run writes nothing
+	.V2 --apply exit 0, 1 written
+	.V2 the written unit is byte-equal to the golden fixture
+	.V3 second run: unchanged
+	.V4 --json: one object with summary.unchanged = 1 and the owner step
+	.V5 --impl orm3 in COMMON\OBJECTS: exit 1 naming the folder
+	.V6 no --client-dir: exit 1
+	.V7 the sub-verb list names gen-lookup-layer
+	.a SUMMARY line (the runner crashed)
+	.exit 0 and fail=0
+	.no SKIP line
+	.the engine exists
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e2FieldrepoLookupLocalTest.T4e2FieldrepoLookupLocalCheck
+	.C1 tier-not-set compiles
+	.C1 tier2-module-setting compiles
+	.C1 tier2-query compiles
+	.C1 tier2-reuse compiles
+	.C1 tier2-table compiles
+	.C2 tier-not-set loads
+	.C2 tier2-module-setting loads
+	.C2 tier2-query loads
+	.C2 tier2-reuse loads
+	.C2 tier2-table loads
+	.U0 the unit tests build
+	.U1 unit tests
+@TDLT4e2FieldrepoLookupSourceTest.T4e2FieldrepoLookupSourceCheck
+	.CLI --table UNITS: 2 holders
+	.CLI form + index: PROVED dmMain.qryUnits, exit 0
+	.CLI form + index: qryLocal filtered
+	.CLI json: schema lookup-source/1, status proved, checked
+	.CLI no --table/--form/--tables: exit 1
+	.CLI no index: BLOCKED and --fail-on ranked -> exit 2
+	.a SUMMARY line (the runner crashed)
+	.exit 0 and fail=0
+	.no SKIP line
+	.the engine exists
+	.the fixture index was built
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e2FieldrepoModelTest.T4e2FieldrepoModelCheck
+	.A0 ModelTests build
+	.A1 ModelTests SUMMARY fail=0
+	.B0 engine exe exists
+	.B1 repo init creates a schema-10 file
+	.B10 the migrated golden checks clean
+	.B11 restore of a #DLREPO 2 backup into a missing file creates schema 2
+	.B12 the unknown-sub-verb message lists migrate and check
+	.B13 a schema-2 file still backs up as #DLREPO 2, byte for byte
+	.B14 v2 -> v12 dry run: plan, no byte changed
+	.B15 v2 -> v12 apply: schema 12, the backup is the schema-2 text
+	.B16 restore of a #DLREPO 3 backup into a missing file creates schema 3
+	.B2 restore model_kinds.txt
+	.B3 repo check exits 1 with the planted lines
+	.B3b repo check --json is valid, 6 findings
+	.B4 repo backup carries the layout-event rows and the exception
+	.B5 restore of a #DLREPO 1 backup into a missing file creates a schema-1 file
+	.B6 migrate dry run prints the plan and changes no byte
+	.B7 a #DLREPO 2 backup into a schema-1 file is refused (exit 2)
+	.B8 migrate --apply writes the before-migrate backup and reaches schema 12
+	.B9 a second migrate says already at schema 12
+@TDLT4e2V156AncdfmTest.T4e2V156AncdfmCheck
+	.C0 the read runs
+	.C1 a memory table copied from an inherited dataset gets the ancestor table
+	.C1b a field the descendant adds to the inherited dataset is a column of it
+	.C2 a dataset the descendant DFM does not mention
+	.C3 two levels up
+	.C4 the SQL the descendant states wins
+	.C5 AttachTable(X.Table, nil) links to dataset X
+	.C6 a lookup dataset that is only in the ancestor gives its table
+	.C7a two DFMs with the ancestor class: not picked, warned
+	.C7b no unit beside the inherited DFM
+	.C7c the ancestor class has no DFM in the folder
+	.C7d a name no DFM of the chain has
+	.C8a what was followed is a warning
+	.C8b links summary
+	.C8c a dry run writes no byte
+	.U0 the unit tests build
+	.U1 unit tests (pass>0, fail=0)
+@TDLT4e2V156GcpmTest.T4e2V156GcpmCheck
+	.F1 control: the fixture form loads
+	.F2 table view -> banded table view is written: DFM and unit, a backup of each
+	.F3 the written form compiles and loads; the view has its band and the view events
+	.F4 the new columns, and the copied handler RUNS on them
+	.F5 the column that was there has the source handler now
+	.F6 the source view is as before
+	.F7 a second copy has nothing to do and writes nothing
+	.F8 table view -> card view: written, compiles, loads
+	.a SUMMARY line (the runner crashed)
+	.exit 0 and fail=0
+	.no SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e2V156Lin1Test.T4e2V156Lin1Check
+	.a SUMMARY line (the test exe did not crash)
+	.exit 0 and fail=0
+	.no SKIP line
+	.the engine exists
+	.the fixture index succeeds
+	.the summary reports passes (pass>0)
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e2V156UimTest.T4e2V156UimCheck
+	.a SUMMARY line
+	.a SUMMARY line from the indexed case
+	.exit 0 and fail=0
+	.indexed case: exit 0 and fail=0
+	.the UIM fixture indexes
+	.the UIP fixture indexes (a DB is written)
+	.the engine exists
+	.the real-index cases ran (PASS R1)
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e2V164FdgpeventsTest.T4e2V164FdgpeventsCheck
+	.C0 the repository of the FDGP rows is made
+	.C1 dry run, no --table: 5 changes / 2 blocked, QTY handler, PRICE remark, nothing written
+	.C2 --json: class TFDGPGridTableView, layout DBTable, table ORDERS, 3 handlers
+	.C3 --apply: 3 applied, the DFM and the unit written, a backup of each
+	.C4 a second run adds nothing: 2 changes, both blocked, no file changed
+	.C5 a TcxGrid is still refused: exit 1
+	.F1 control: the fixture form loads with 2 records
+	.F2 the form the CLI wrote compiles and loads
+	.F3 QTY: the generated OnGetDisplayText RUNS
+	.F4 NOTE: the generated OnGetDataText RUNS through the record index
+	.F5 PRICE keeps its hand-written handler; ID has none
+	.FDGridProvider sources are present
+	.U1 the unit tests: no FAIL / SKIP, fail=0, the 13 FG cases passed
+	.the engine exists
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e2V165RgBTest.T4e2V165RgBCheck
+	.a SUMMARY line (the runner crashed)
+	.at least 60 PASS lines
+	.exit 0 and fail=0
+	.positive controls and refusal lines present
+	.the live section is not skipped although Firebird 4 is here
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e2V165RgBViaModulesTest.T4e2V165RgBViaModulesCheck
+	.a SUMMARY line (the runner crashed)
+	.at least 60 PASS lines
+	.dl-data-firebird.exe builds
+	.exit 0 and fail=0
+	.positive controls, refusal lines and LVM1 / LVM2 present
+	.the live section is not skipped although Firebird 4 is here
+	.the module exe exists
+	.the test exe exists
+	.the test runner builds (gated dcc)

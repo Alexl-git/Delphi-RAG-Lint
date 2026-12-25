@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220docrefuseCalleeUnitTest.CallerBlockReaped
+TDLV220docrefuseCalleeUnitTest.CallerNotRefused
+TDLV220docrefuseCalleeUnitTest.CheckerOffersCallerAsFixable
+TDLV220docrefuseCalleeUnitTest.GuardedStillRefused
+TDLV220docrefuseCalleeUnitTest.OrphanStillRefused

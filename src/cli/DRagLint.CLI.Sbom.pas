@@ -63,6 +63,7 @@ function RunSbomVerb: Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, System.StrUtils, FireDAC.Comp.Client, FireDAC.Stan.Param,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
@@ -71,7 +72,7 @@ uses
   DRagLint.Storage.Schema, DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText,
   DRagLint.CLI.LibraryReady,
   DRagLint.Report.CycloneDx, // dl:unit DRagLint.Report.CycloneDx accepted -- sbom_spec_version / sbom_unknown_supplier are the document-format values the renderer owns; the verb checks and prints the same values
-  DRagLint.Report.MapFile;
+  DRagLint.Report.MapFile, DRagLint.CLI.FontReport, DRagLint.Report.Fonts;
 
 const
   CVerb = 'sbom';
@@ -91,7 +92,7 @@ const
   CPeMagic: array[0..1] of Byte = (Ord('M'), Ord('Z'));
   CUsage = 'usage: drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] ' +
     '[--app-version <v>] [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>] ' +
-    '[--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>] [--vex <vulnerabilities.json>]';
+    '[--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>] [--vex <vulnerabilities.json>] [--fonts]';
   SQL_FILES = 'select id, path from files';
   SQL_USES = 'select file_id, unit_name, target_file_id from unit_uses order by file_id, start_line, start_col';
   SQL_NAMESPACES = 'select distinct value from project_settings where setting = ''DCC_Namespace'' order by ordinal';
@@ -155,13 +156,13 @@ const
 type
   /// <summary>The flags sbom accepts.</summary>
   TSbomFlag = (sfProject, sfOut, sfExe, sfAppVersion, sfDb, sfLibraryDb, sfCatalogue, sfMap, sfBsi, sfCreator,
-    sfCreatorEmail, sfHelp, sfOutputEncoding, sfOutput, sfVex);
+    sfCreatorEmail, sfHelp, sfOutputEncoding, sfOutput, sfVex, sfFonts);
 
 const
   /// <summary>The spelling of each flag: the verb's whole accepted-flag set (docs-sync check 9 reads this table).</summary>
   SBOM_FLAG_NAMES: array[TSbomFlag] of string = ('--project', '--out', '--exe', '--app-version', '--db',
     '--library-db', '--catalogue', '--map', '--bsi', '--creator', '--creator-email', '--help', '--output-encoding', '--output',
-    '--vex');
+    '--vex', '--fonts');
   /// <summary>The flags that take the next token as their value.</summary>
   SBOM_VALUE_FLAGS = [sfProject, sfOut, sfExe, sfAppVersion, sfDb, sfLibraryDb, sfCatalogue, sfMap, sfCreator,
     sfCreatorEmail, sfOutputEncoding, sfOutput, sfVex];
@@ -183,6 +184,7 @@ type
     CreatorEmail: string;
     ShowHelp  : Boolean;
     VexPath   : string;
+    Fonts     : Boolean;
   end;
 
   /// <summary>One row of the --vex input: a known vulnerability and its vulnerable routines.</summary>
@@ -456,7 +458,7 @@ procedure TSbomRun.ReadMembers;
 var
   LMatch: TMatch;
 begin
-  for LMatch in TRegEx.Matches(TFile.ReadAllText(FOpts.Project), CDprojMemberPattern, [roIgnoreCase]) do
+  for LMatch in TRegEx.Matches(TSourceFile.ReadAllText(FOpts.Project), CDprojMemberPattern, [roIgnoreCase]) do
     FMembers.AddOrSetValue(LowerCase(ExpandFileName(FProjectDir + LMatch.Groups[1].Value)), True);
 end;
 
@@ -1021,6 +1023,7 @@ begin
       sfBsi       : pOpts.Bsi:= True;
       sfCreator   : pOpts.Creator:= LValue;
       sfCreatorEmail: pOpts.CreatorEmail:= LValue;
+      sfFonts     : pOpts.Fonts:= True;
       sfHelp      : pOpts.ShowHelp:= True;
       sfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
     end;
@@ -1242,7 +1245,7 @@ begin
     pError:= '--vex file not found: ' + pPath;
     Exit(False);
   end;
-  LRoot:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
+  LRoot:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pPath, TEncoding.UTF8));
   try
     LList:= if LRoot is TJSONObject then TJSONObject(LRoot).GetValue(CVexRoot) else nil;
     if LList is not TJSONArray then
@@ -1415,6 +1418,37 @@ begin
     Result:= '';
 end;
 
+{ Reads the fonts of the project into the model; spellings that differ in case or spaces only are one font. }
+procedure LoadFonts(const pProject: string; const pModel: TSbomModel);
+begin
+  var Report:= ReadProjectFonts(pProject);
+  var Index:= TDictionary<string, Integer>.Create;
+  var Fonts: TArray<TSbomFont>:= nil;
+  try
+    for var Row in Report.Fonts do
+    begin
+      var At: Integer;
+      if not Index.TryGetValue(FontKey(Row.Name), At) then
+      begin
+        At:= Length(Fonts);
+        Index.Add(FontKey(Row.Name), At);
+        var Font: TSbomFont;
+        Font.Name:= Row.Name; { the most used spelling: the rows are sorted by places }
+        Font.Places:= 0;
+        Fonts:= Fonts + [Font];
+      end;
+      Inc(Fonts[At].Places, Length(Row.PlaceNos));
+    end;
+  finally
+    Index.Free;
+  end;
+  pModel.WithFonts:= True;
+  pModel.Fonts:= Fonts;
+  pModel.UnknownFonts:= Report.CountOf(fpkComputed) + Report.CountOf(fpkCopied);
+  for var Problem in Report.Problems do
+    Writeln(ErrOutput, 'NOTE: ' + CVerb + ': --fonts: could not be read: ' + Problem);
+end;
+
 function Execute(var pOpts: TSbomOptions): Integer;
 var
   LRun: TSbomRun;
@@ -1453,6 +1487,8 @@ begin
       LRun.Model.VexFile:= ExtractFileName(pOpts.VexPath);
       LRun.AnalyseVex(LVexRows);
     end;
+    if pOpts.Fonts then
+      LoadFonts(pOpts.Project, LRun.Model);
     LDoc:= BuildCycloneDx(LRun.Model, LCatalogue, LUnknown, LUnfilled);
     try
       Result:= WriteDocument(LDoc.Format(CJsonIndent), pOpts.OutPath);
@@ -1470,7 +1506,7 @@ begin
         LLine.Replace(#9, '  '));
     if (Result = CExitOk) and (pOpts.OutPath <> '') then
       Writeln(Format('%s: CycloneDX %s written to %s -- %d unit(s), %d without a catalogue row', [CVerb,
-        SBOM_SPEC_VERSION, pOpts.OutPath, LRun.Model.Units.Count, Length(LUnknown)]));
+        if pOpts.Fonts then SBOM_SPEC_VERSION_FONTS else SBOM_SPEC_VERSION, pOpts.OutPath, LRun.Model.Units.Count, Length(LUnknown)]));
   finally
     LRun.Free;
     LCatalogue.Free;

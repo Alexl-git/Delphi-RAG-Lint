@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220Facts2Test.AskFactsCapReadsTheSetting
+TDLV220Facts2Test.FactsByteCapReachesTheAskCommand
+TDLV220Facts2Test.FactsByteCapSettingOverridesTheDefault
+TDLV220Facts2Test.MalformedSettingsGiveOneWarningAndTheDefaultCap
+TDLV220Facts2Test.PrivacyGuardHoldsOnSites
+TDLV220Facts2Test.SettingsAreParsedOncePerProcess
+TDLV220Facts2Test.SiteLinesComeFromTheLookup
+TDLV220Facts2Test.ValidatorChecksTheSchemaId
+TDLV220Facts2Test.ZonesAndCertaintyFromTheChart

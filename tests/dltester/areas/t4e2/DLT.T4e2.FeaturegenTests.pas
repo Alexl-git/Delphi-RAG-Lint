@@ -43,6 +43,8 @@ const
   CHECKS: array[0..4] of string = (
     'the test runner builds (gated dcc)', 'the test exe exists', 'no unexpected SKIP line',
     'a summary line (the runner did not crash)', 'exit 0 and fail=0');
+  { this one program takes 150 s alone and up to 500 s beside other work: the tester's usual 600 s ended it on a loaded machine and read as a crash }
+  RUN_LIMIT_MS = 1800000;
 
 procedure Run(pSeq: TT4e2Seq; const pWork: string);
 begin
@@ -55,7 +57,7 @@ begin
   var R: TDLProcResult;
   try
     TT4e2.Env('FEATUREGEN_TEST_ENGINE', TDLPaths.EngineExe);
-    R:= TT4e2.RunExe(Exe, [], pWork);
+    R:= TT4e2.RunExe(Exe, [], pWork, RUN_LIMIT_MS);
   finally
     TT4e2.Env('FEATUREGEN_TEST_ENGINE', SavedEng);
   end;

@@ -2437,7 +2437,7 @@ var
   Items : TArray<TSqlDfmDataset>;
   I     : Integer;
 begin
-  Bytes:= TFile.ReadAllBytes(ADfm);
+  Bytes:= TSourceFile.ReadAllBytes(ADfm);
   if (Length(Bytes) > 0) and ((Bytes[0] = BINARY_DFM_BYTE) or (Bytes[0] = Ord('T'))) then
   begin
     AEntry.Note:= REASON_BINARY;

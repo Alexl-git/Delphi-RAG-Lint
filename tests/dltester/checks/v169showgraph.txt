@@ -1,0 +1,50 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169CyclesR3Test.DefaultMarksEveryR3Edge
+@TDLV169CyclesR3Test.MarksAgreeWithTheFixObject
+	.default
+	.planner
+TDLV169CyclesR3Test.MissingLibraryIsRefused
+TDLV169CyclesR3Test.NoHubSurfaceMarksThePlannersEdges
+TDLV169CyclesR3Test.PlanApplyRemovesTheMarkedEdges
+TDLV169LibraryDbArgTest.IndexRefusesABadSecondLibrary
+TDLV169LibraryDbArgTest.IndexRefusesAFolder
+TDLV169LibraryDbArgTest.IndexRefusesAMissingFile
+TDLV169LibraryDbArgTest.IndexTakesALibraryFile
+TDLV169LibraryDbArgTest.IndexTakesNone
+@TDLV169LibraryDbArgTest.OtherVerbsRefuseAFolder
+	.context
+	.cycles
+	.find-callees
+	.implementors
+	.lint
+	.lint-all
+@TDLV169LibraryDbArgTest.ReadersNameAMissingFile
+	.context
+	.cycles
+	.find-callees
+	.implementors
+	.lint
+	.warm-rule-cache
+TDLV169ShowGraphDotWriterTest.CallTreeCalleesOrientation
+TDLV169ShowGraphDotWriterTest.CallTreeCallersOrientationAndMerge
+TDLV169ShowGraphDotWriterTest.EscapesQuotesAndBackslashes
+TDLV169ShowGraphDotWriterTest.LabelIsShortNameThenUnit
+TDLV169ShowGraphDotWriterTest.LegendEscapesHtml
+TDLV169ShowGraphDotWriterTest.NoSiteEdgeHasNoLabel
+TDLV169ShowGraphDotWriterTest.OneUnitNoLegend
+TDLV169ShowGraphDotWriterTest.RingAndHighlightedEdge
+TDLV169ShowGraphDotWriterTest.RootIsHighlighted
+TDLV169ShowGraphDotWriterTest.SameSiteTwiceCountsOnce
+TDLV169ShowGraphDotWriterTest.ShortLabelStripsOnlyAPrefix
+TDLV169ShowGraphDotWriterTest.TwoSitesMergeIntoOneEdgeX2
+TDLV169ShowGraphDotWriterTest.TwoUnitsTwoColoursAndLegend
+TDLV169ShowGraphDotWriterTest.UnitOfResolverIsAsked
+TDLV169ShowGraphDotWriterTest.WeightedEdgeShowsCount
+TDLV169ShowGraphVerbsTest.ButterflyLabelsColoursRoot
+TDLV169ShowGraphVerbsTest.ButterflyMergesTwoSites
+TDLV169ShowGraphVerbsTest.CyclesDotRingAndHighlight
+TDLV169ShowGraphVerbsTest.GraphDotLabelsCounts
+TDLV169ShowGraphVerbsTest.ImplementorsDotUsesSharedWriter
+TDLV169ShowGraphVerbsTest.RenderWritesBundle
+TDLV169ShowGraphVerbsTest.ReverseCallTreeMergesAndLabels

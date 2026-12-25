@@ -41,7 +41,7 @@ uses
 function NewFixture(pFx: TC4Fx; const pName, pL1: string): string;
 begin
   pFx.Put(pName + '.pas', TT45.Ln(['unit ' + pName + ';', '', 'interface', '', 'procedure P;', '', 'implementation', '', 'uses', '  System.SysUtils;', '', 'procedure P;',
-    'var', '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 3 do', '  begin', pL1, '', '  end;', 'end;', '', 'end.']));
+    'var', '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 999 do', '  begin', pL1, '', '  end;', 'end;', '', 'end.']));
   Result:= pFx.P(pName + '.pas');
 end;
 

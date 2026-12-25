@@ -248,6 +248,7 @@ function RunRepoDdlVerb(const pRepoPath: string): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
@@ -690,7 +691,7 @@ begin
   if pArgs.Save then
     KeepNoneRecords(pRepoPath, VNoneRun);
   VDir := ExpandFileName(pArgs.Output);
-  TDirectory.CreateDirectory(VDir);
+  CreateFolderIfMissing(VDir);
   VWritten := 0;
   for VFile in VFiles do
     if (pArgs.Phase = 0) or (pArgs.Phase = VFile.Phase) then

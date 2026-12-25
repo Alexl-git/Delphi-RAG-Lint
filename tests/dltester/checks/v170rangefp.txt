@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV170rangefpLenGuardTest.LenGuardCheck
+	.C1 control: no length guard still fires
+	.C2 control: the guard the wrong way round still fires
+	.C3 control: B rewritten after the guard still fires
+	.G1 Length(A) < Length(B) then Exit guards A[I] up to High(B)
+	.G2 mirrored Length(B) > Length(A) then Exit is a guard too

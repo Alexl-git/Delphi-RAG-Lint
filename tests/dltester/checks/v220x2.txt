@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220x2ReceiversTest.C1UnitQualifiedRoutineStillBinds
+TDLV220x2ReceiversTest.C2CharVariablePicksCharOverload
+TDLV220x2ReceiversTest.N2aStringVsAnsiStringStaysAmbiguous
+TDLV220x2ReceiversTest.N2bVariantOverloadStaysAmbiguous
+TDLV220x2ReceiversTest.N3RecordFieldIsNoNamespace
+TDLV220x2ReceiversTest.N4UnknownSystemNameStaysUnbound
+TDLV220x2ReceiversTest.X2aConcatPicksStringOverload
+TDLV220x2ReceiversTest.X2bLiteralPicksStringOverload
+TDLV220x2ReceiversTest.X3aNamespacePrefixSegment
+TDLV220x2ReceiversTest.X3bWholeUnitSegment
+TDLV220x2ReceiversTest.X4aSystemLengthIntrinsic
+TDLV220x2ReceiversTest.X4bSystemFillCharIntrinsic

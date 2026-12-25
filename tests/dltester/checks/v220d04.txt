@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220d04DmSplitTest.CrossPartCodeIsRefused
+TDLV220d04DmSplitTest.FatSplitsInTwoPartsAndCore
+TDLV220d04DmSplitTest.FormIsNotADataModule
+TDLV220d04DmSplitTest.HighThresholdGivesMoreParts
+TDLV220d04DmSplitTest.InheritedModuleIsRefused
+TDLV220d04DmSplitTest.JaccardOfSets
+TDLV220d04DmSplitTest.MasterDetailNeverSplits
+TDLV220d04DmSplitTest.PlanIsDeterministic
+TDLV220d04DmSplitTest.RealIndexesKeepTheInvariants
+TDLV220d04DmSplitTest.RoutineCallersMakeTheSignature
+TDLV220d04DmSplitTest.SharedHandlerIsRefused
+TDLV220d04DmSplitTest.ZeroThresholdIsSinglePart

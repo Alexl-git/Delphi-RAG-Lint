@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250IdxmidfpTest.V250IdxmidfpCheck
+	.control, Hi := Length(A) without - 1 fires
+	.control, Lo from a parameter fires
+	.control, Mid used on another array fires
+	.exact findings: the F lines and nothing else
+	.silent: S1 binary search midpoint is silent
+	.silent: S2 binary search midpoint is silent
+	.silent: S3 binary search midpoint is silent

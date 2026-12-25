@@ -129,6 +129,7 @@ procedure TxtCheckHeader(const ASource, AFilePath, AHeaderOption, AConfigDir: st
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Character
   , System.IOUtils
   , DRagLint.Core.DirWalk
@@ -1054,7 +1055,7 @@ begin
   begin
     TplPath:= FindTemplate(AFilePath);
     if TplPath = '' then Exit;
-    Tpl:= TFile.ReadAllText(TplPath, TEncoding.UTF8);
+    Tpl:= TSourceFile.ReadAllText(TplPath, TEncoding.UTF8);
     From:= TXT_HEADER_FILE;
   end
   else if HeaderOptionIsText(AHeaderOption) then
@@ -1072,7 +1073,7 @@ begin
         Format('Header template file not found: %s (%s)', [TplPath, FROM_KEY])));
       Exit;
     end;
-    Tpl:= TFile.ReadAllText(TplPath, TEncoding.UTF8);
+    Tpl:= TSourceFile.ReadAllText(TplPath, TEncoding.UTF8);
     From:= ExtractFileName(TplPath);
   end;
   T:= SplitTrimmedLines(Tpl);

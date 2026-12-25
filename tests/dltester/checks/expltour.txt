@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLExplorerTourTest.BareModels
+TDLExplorerTourTest.ConsoleProgram
+TDLExplorerTourTest.HtmlOfTheSteps
+TDLExplorerTourTest.LargeProjectStaysShort
+TDLExplorerTourTest.MainWindowHasMostEvents
+TDLExplorerTourTest.NoMainWindowIsNoError
+TDLExplorerTourTest.NothingIsInvented
+TDLExplorerTourTest.ProjectFileOnlyHelpsOut
+TDLExplorerTourTest.ProjectWithoutComments
+TDLExplorerTourTest.SampleTour
+TDLExplorerTourTest.TablesLeadToTheirUnits
+TDLExplorerTourTest.TourOnThePage
+TDLExplorerTourTest.WalkFollowsTheUses

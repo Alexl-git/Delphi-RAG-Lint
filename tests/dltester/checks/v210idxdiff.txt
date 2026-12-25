@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210RebuildEqualsFreshTest.C1_FreshIndexHoldsTheCopy
+TDLV210RebuildEqualsFreshTest.O1_ResolveOnlyEqualsFresh
+TDLV210RebuildEqualsFreshTest.O2_ResolveOnlyDoesNotCallCopiesOutsideTheClosure
+TDLV210RebuildEqualsFreshTest.R1_RebuildOverExistingKeepsTheCopy
+TDLV210RebuildEqualsFreshTest.R2_SecondRebuildIsEqual
+TDLV210RebuildEqualsFreshTest.W1_WithheldLineNamesTheFile

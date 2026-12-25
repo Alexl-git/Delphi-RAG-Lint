@@ -48,6 +48,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.RegularExpressions,
   DRagLint.Charts.Question,
   DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot;
@@ -654,7 +655,7 @@ begin
     for var R in FRows do
       Csv.Add(string.Join(',', [R.Stage, CsvField(R.Name), CsvField(R.Kind), CsvField(R.Detail), CsvField(R.Path),
         IntToStr(R.Line)]));
-    TDirectory.CreateDirectory(FOutDir);
+    CreateFolderIfMissing(FOutDir);
     Csv.WriteBOM:= False;
     Csv.SaveToFile(TPath.Combine(FOutDir, CSV_NAME), TEncoding.UTF8);
   finally

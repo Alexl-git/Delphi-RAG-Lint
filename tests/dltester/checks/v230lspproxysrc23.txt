@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV230lspproxysrc23ProxyUnitSourceTest.T1ProxyUnitSourceCheck
+	.LspStubServer.exe built
+	.lint --db B reports no parser-error on B
+	.one-DB proxy: B unchanged (CONTROL)
+	.two-DB proxy: A linted with A's unit source (CONTROL)
+	.two-DB proxy: B linted with B's unit source (no parser-error)
+	.two-DB proxy: B parity with lint --json

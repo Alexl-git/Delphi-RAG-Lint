@@ -17,6 +17,7 @@ uses
   DLB.Inputs,
   DLB.Load,  // dl:ok uses-global-census@b5f5 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Tester,  // dl:ok uses-global-census@fa7e -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
+  DLB.TestXml,
   DLB.Tree;
 
 type
@@ -126,6 +127,7 @@ type
     FInputRows: TArray<TDLBInputRow>;
     FMissingInputs: TArray<TDLBInputRow>;
     FInputSkips: TArray<string>;
+    FSkips: TArray<TDLBTestCase>;
     function SetUpEnvironment: Integer;
     procedure Prepare;
     function Enumerate: Integer;
@@ -136,6 +138,7 @@ type
     procedure PrintPreconditions;
     function CheckInputs: Boolean;
     procedure PrintInputCategory;
+    procedure PrintSkipReasons;
     procedure BuildJobs;
     procedure RunJobs;
     function Count: TDLBCounts;
@@ -180,7 +183,6 @@ uses
   DLB.Prepare,
   DLB.Report,
   DLB.Spawn,
-  DLB.TestXml,
   DLB.Tiers;  // dl:ok uses-global-census@eddf -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
 
 const
@@ -367,6 +369,7 @@ begin
   J.TestSkip:= pShard.Skip;
   for var C: TDLBTestCase in pShard.Cases do
   begin
+    if C.Verdict = tvSkip then FSkips:= FSkips + [C];
     var Inp: string:= if C.Verdict = tvSkip then TDLBInputs.SkipInput(FInputRows, C.Name + '  ' + C.Text) else '';
     if Inp <> '' then FInputSkips:= FInputSkips + [Format('%s :: %s  %s', [Inp, C.Name, C.Text])];
   end;
@@ -827,6 +830,14 @@ begin
   Say('  A green run with this block is INCOMPLETE; --strict-inputs makes it red.');
 end;
 
+procedure TDLBattery.PrintSkipReasons;
+begin
+  if Length(FSkips) = 0 then Exit;
+  Say('');
+  Say(Format('=== SKIPPED TESTS BY REASON: %d (not a pass) ===', [Length(FSkips)]));
+  for var L: string in TDLBTestXml.SkipReasons(FSkips) do Say('  ' + L);
+end;
+
 procedure TDLBattery.BuildJobs;
 begin
   FEffective:= if FOpt.Jobs > 1 then FOpt.TimeoutSec * JOBS_BUDGET_FACTOR else FOpt.TimeoutSec;
@@ -974,6 +985,7 @@ begin
     if Length(FOpt.Include) > 0 then Say('      --include: ' + string.Join(', ', FOpt.Include));
   end;
   PrintLists(N);
+  PrintSkipReasons;
   PrintInputCategory;
   var Csv: string:= TPath.Combine(FLogDir, 'results.csv');
   TDLBReport.WriteCsv(Csv, FJobs);

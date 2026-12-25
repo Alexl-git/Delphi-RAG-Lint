@@ -21,6 +21,9 @@ type
     [Test] procedure Ask_IsAChart;
     /// <summary>A verb that writes, a verb nobody knows, and no command at all are refused.</summary>
     [Test] procedure Verbs_NotOnTheListAreRefused;
+    /// <summary>Over every verb the engine has (its --help plus the unadvertised ones of docs-sync-exemptions.tsv): only the reviewed reading verbs run.</summary>
+    /// <remarks>A new verb is refused until somebody adds it to the list of the console AND to the one of this test.</remarks>
+    [Test] procedure RealVerbs_OnlyReviewedReadersRun;
     /// <summary>A reading verb with a flag that writes, opens a program or calls a model is refused, in every spelling.</summary>
     [Test] procedure Flags_NotOnTheListAreRefused;
     /// <summary>A quoted value with a quote or an escaped quote inside cannot smuggle a flag in.</summary>
@@ -35,6 +38,11 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
+  System.IOUtils,
+  DLT.Paths,
+  DLT.Process,
+  DLT.T4gs3.DocsHarvest,
   DRagLint.Console.Show;
 
 const
@@ -83,6 +91,41 @@ begin
     Assert.AreNotEqual('', PlanShow(Command, PROJECT, DB).Refusal, 'refused: ' + Command);
     Assert.AreEqual('', PlanShow(Command, PROJECT, DB).Args, 'nothing to run: ' + Command);
   end;
+end;
+
+procedure TDLTV270Console27ShowTest.RealVerbs_OnlyReviewedReadersRun;
+const
+  { reviewed 2026-12-24: without a flag off the console's list none of them writes a source, a report or a setting; lint and lint-all may
+    refresh a stale index first }
+  REVIEWED: array[0..42] of string = ('ambiguous-calls', 'ask', 'butterfly', 'call-path', 'callgraph', 'check-init', 'communities',
+    'context', 'coverage', 'cycles', 'deps-report', 'doc-drift', 'exception-facts', 'explain', 'find-callees', 'find-deadcode', 'find-unit',
+    'happens-before', 'helpers-of', 'hover', 'impact', 'implementors', 'info', 'lint', 'lint-all', 'lint-project', 'metrics', 'outline',
+    'overview', 'query', 'report', 'resolve-dbs', 'reverse-calltree', 'schema', 'slice', 'sql', 'surface', 'todos', 'top', 'typeat',
+    'usages', 'uses-audit', 'wiring');
+  MIN_VERBS = 100;  { a harvest that finds fewer read the help wrongly }
+  EXEMPT_VERB = 'verb'#9;
+var
+  Verbs: TArray<string>;
+  Verb: string;
+  Line: string;
+  Runs: string;
+  Gone: string;
+begin
+  Verbs := TT4gDocsHarvest.HelpVerbList(TDLProcess.Run(TDLPaths.EngineExe, ['--help'], TDLPaths.Repo('')).StdOut);
+  Assert.IsTrue(Length(Verbs) >= MIN_VERBS, 'verbs in the help: ' + IntToStr(Length(Verbs)));
+  for Line in TFile.ReadAllLines(TDLPaths.Repo('tests\dltester\parity\docs-sync-exemptions.tsv')) do
+    if Line.StartsWith(EXEMPT_VERB) then
+      Verbs := Verbs + [Line.Split([#9])[1]];
+  Runs := '';
+  for Verb in Verbs do
+    if (PlanShow(Verb, PROJECT, DB).Refusal = '') and not MatchText(Verb, REVIEWED) then
+      Runs := Runs + ' ' + Verb;
+  Assert.AreEqual('', Runs, 'run by --show without a review');
+  Gone := '';
+  for Verb in REVIEWED do
+    if (PlanShow(Verb, PROJECT, DB).Refusal <> '') or not MatchText(Verb, Verbs) then
+      Gone := Gone + ' ' + Verb;
+  Assert.AreEqual('', Gone, 'reviewed, but refused or no verb of the engine');
 end;
 
 procedure TDLTV270Console27ShowTest.Flags_NotOnTheListAreRefused;

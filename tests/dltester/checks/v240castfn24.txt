@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240Castfn24HomonymCast.LintAllIsNotEmpty
+@TDLV240Castfn24HomonymCast.MarkerVerdict
+	.C1 TButton(Sender), homonym, file
+	.C1 TButton(Sender), homonym, lint-all
+	.C2 Vcl.StdCtrls.TButton(Sender), file
+	.C2 Vcl.StdCtrls.TButton(Sender), lint-all
+	.C3 guarded by Sender is TButton, file
+	.C3 guarded by Sender is TButton, lint-all
+	.C4 TCheckListBox(Sender), one library class, file
+	.C4 TCheckListBox(Sender), one library class, lint-all
+	.C5 own-unit *Access cracker, lint-all
+	.C6 plain local class, lint-all
+	.C7 B: TButton; B is TButton, is-always-true (option A: sibling rule), lint-all

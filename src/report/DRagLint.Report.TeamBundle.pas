@@ -171,6 +171,7 @@ function LoadTeamBundle(const pPath: string; pHeaderOnly: Boolean; out pBundle: 
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows, System.Classes, System.JSON, System.IOUtils, System.Zip, System.Hash, System.StrUtils, System.RegularExpressions,
   System.Generics.Collections, System.Generics.Defaults;
 
@@ -361,7 +362,7 @@ begin
   Result:= TeamBundlePath(pStore, pBundle);
   var Temp:= Result + '.' + TGUID.NewGuid.ToString.Trim(['{', '}']) + '.tmp';
   try
-    TDirectory.CreateDirectory(ExtractFileDir(Result));
+    CreateFolderIfMissing(ExtractFileDir(Result));
     WriteZip(Temp, pBundle);
   except
     on E: Exception do

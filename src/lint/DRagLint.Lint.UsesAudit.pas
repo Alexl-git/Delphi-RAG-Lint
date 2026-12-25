@@ -436,7 +436,7 @@ begin
     begin
       Lines:= TStringList.Create;
       try
-        Lines.LoadFromFile(SrcPath);
+        TSourceFile.LoadLines(Lines, SrcPath);
         for i:= 0 to Lines.Count - 1 do
           if SameText(Trim(Lines[i]), 'implementation') then
           begin

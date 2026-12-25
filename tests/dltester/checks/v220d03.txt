@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220d03ExcelModule.BentFixtureFailsConformance
+TDLV220d03ExcelModule.CapsAreReadAndCountExact
+TDLV220d03ExcelModule.ConformanceHasNoFailure
+TDLV220d03ExcelModule.ConformanceIsNotVacuous
+TDLV220d03ExcelModule.ExportEqualsGolden
+TDLV220d03ExcelModule.ImportIsRefused
+TDLV220d03ExcelModule.MissingWorkbookIsEOpen
+TDLV220d03ExcelModule.MixedColumnWarnsOnce

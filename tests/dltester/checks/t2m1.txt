@@ -1,0 +1,429 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT2m1MembTest.M1MembCheck
+	.class catalogue
+	.class controls
+	.class default
+	.class enable
+	.class fires 1
+	.class fires 2
+	.class fires 3
+	.class fires 4
+	.class no index
+	.class once
+	.class silent
+	.fresh catalogue
+	.fresh controls
+	.fresh default
+	.fresh enable
+	.fresh fires 1
+	.fresh fires 2
+	.fresh fires 3
+	.fresh fires 4
+	.fresh fires 5
+	.fresh fires 6
+	.fresh no index
+	.fresh once
+	.fresh silent
+	.indexof catalogue
+	.indexof controls
+	.indexof default
+	.indexof fires 1
+	.indexof fires 2
+	.indexof fires 3
+	.indexof no index
+	.indexof once
+	.indexof silent
+	.json removed
+	.scm removed
+@TDLT2m1Met1Test.M1Met1Check
+	.T0 metrics --json answers with schema metrics/1
+	.T1 POSITIVE CONTROL Clamp has cyclomatic > 1 and body_loc > 1
+	.T1 a routine row covers itself
+	.T1 every symbol_facts routine has one row with its cyclomatic and body_loc
+	.T10 IShape and TMulti are not listed
+	.T10 POSITIVE CONTROL IOnly <- TOnlyImpl and TBase <- TLeaf are listed
+	.T11 --level unit,folder writes those arrays only
+	.T11 a missing index is exit 2, named, nothing on stdout
+	.T11 an unknown --level is refused (exit 2, nothing on stdout)
+	.T11 an unknown flag is exit 3
+	.T11 no --db is exit 2
+	.T12 --in <folder> keeps that folder (fan still counted over the index)
+	.T13 --save appends one snapshot line beside the index and still prints the rows
+	.T13 --save does not write the index
+	.T13 --save with --in is refused, nothing is written
+	.T13 --trend as text names both numbers
+	.T13 --trend with ONE save says it needs two
+	.T13 --trend with no snapshot is refused and says it needs two
+	.T13 POSITIVE CONTROL the total gained one routine and its cyclomatic value
+	.T13 a damaged history file is exit 1 and names the line
+	.T13 only the changed unit is listed; the other two are counted as unchanged
+	.T13 second --save, then --trend answers (metrics-trend/1, 2 snapshots)
+	.T14 --top 0 lists every routine
+	.T14 text: total line, cut tables, both sections
+	.T15 two runs give the same bytes
+	.T2 three unit rows, by name
+	.T2 uMetCalc = sum of its 7 routines
+	.T2 unit body_loc leaves the nested routine out
+	.T2 unit lines = the file length
+	.T3 TCircle covers its two routines and has two declared ancestors
+	.T3 class fan_in = heirs in the index
+	.T3 ten class rows, two of them interfaces
+	.T4 folder fan: lib is used by two outside units, app uses one
+	.T4 total row: 3 units, 16 routines, fan not measured (null)
+	.T4 two folder rows: app (2 units), lib (1 unit)
+	.T5 unit fan from the uses clauses
+	.T6 a method names its class as parent
+	.T6 routine fan = distinct callers / callees
+	.T6 the nested routine is marked and names its enclosing routine
+	.T7 comment lines inside a body, and in the whole unit
+	.T8 params: routine count, unit maximum
+	.T9 POSITIVE CONTROL the group of three parameters in four routines is listed first
+	.T9 PairOnly and Clamp are in no group
+	.T9 the wider group of four parameters is one row with three routines
+	.VACUITY the fixture was indexed and has 16 routine facts
+@TDLT2m1NitspTest.M1NitspCheck
+	.N11 control an unindexed predicate plans as SCAN
+	.N11 control the OLD form plans as SCAN
+	.N11 plan ds both uses an index
+	.N11 plan ds file uses an index
+	.N11 plan ds routine uses an index
+	.N11 plan edges both uses an index
+	.N11 plan edges caller uses an index
+	.N11 plan edges target uses an index
+	.N11 plan loop both uses an index
+	.N11 plan loop file uses an index
+	.N11 plan loop routine uses an index
+	.N11b store self-check exits 0, nothing reads back differently
+	.N14 b14 indexed
+	.N14 v156-extb1 indexed
+	.N14 v156-extb2 indexed
+	.N14 v156-fa1 indexed
+	.VACUITY N14 fixtures hold data_flows rows of src_kind except
+	.VACUITY N14 fixtures hold ds_field_accesses rows
+	.VACUITY N14 fixtures hold loop_facts rows
+@TDLT2m1NitsxTest.M1NitsxCheck
+	.N8 Take rows total = 8
+	.N8 Take(Application)
+	.N8 Take(LOCAL_CONST)
+	.N8 Take(OTHER_UNIT_CONST)
+	.N8 Take(Screen.ActiveForm)
+	.N8 Take(TMode.mB)
+	.N8 Take(TOther.oX)
+	.N8 Take(TYPED_CONST)
+	.N8 Take(cGreen)
+	.N8 lit_kind is one of string / number / const / ident
+	.N9 Say rows total = 6, all string
+	.N9 concat 'A'#13'B'
+	.N9 control only #13#10
+	.N9 doubled quote 'it''s'
+	.N9 hex code 'x'#$41
+	.N9 plain
+	.N9 triple-quoted
+	.control Say(plain) is a string row
+	.control Take(LOCAL_CONST) is a const row
+	.index exit 0
+@TDLT2m1Ooa1Test.M1Ooa1Check
+	.A1 bare call reported once
+	.A10 declaring units are silent
+	.A2 bare type name reported
+	.A3 message names the winning unit uB
+	.A4 qualified reference is silent
+	.A5 own declaration is silent
+	.A6 differing overloads are silent
+	.A7 identical aliases are silent
+	.A8 only one unit used is silent
+	.A9 local variable is silent
+	.B1 the four narrowing assignments are reported
+	.B2 cast, constant, masked, widening, same-width are silent
+	.B3 nothing in the declaring unit
+@TDLT2m1Ooa2Test.M1Ooa2Check
+	.abstract-method-not-overridden controls
+	.abstract-method-not-overridden default
+	.abstract-method-not-overridden fires 1
+	.abstract-method-not-overridden fires 2
+	.abstract-method-not-overridden no index
+	.abstract-method-not-overridden once
+	.abstract-method-not-overridden silent
+	.handler-type-never-raised controls
+	.handler-type-never-raised default
+	.handler-type-never-raised fires 1
+	.handler-type-never-raised fires 2
+	.handler-type-never-raised fires 3
+	.handler-type-never-raised no index
+	.handler-type-never-raised once
+	.handler-type-never-raised silent
+@TDLT2m1Oob1Test.M1Oob1Check
+	.catalogue field-could-be-local
+	.catalogue repeated-string-literal
+	.field-could-be-local controls
+	.field-could-be-local fires 1
+	.field-could-be-local fires 2
+	.field-could-be-local fires without --rule
+	.field-could-be-local silent
+	.repeated-string-literal controls
+	.repeated-string-literal fires 1
+	.repeated-string-literal silent
+	.repeated-string-literal silent without --rule
+@TDLT2m1Oob2Test.M1Oob2Check
+	.dunitx-attribute-hygiene controls
+	.dunitx-attribute-hygiene default
+	.dunitx-attribute-hygiene fires 1
+	.dunitx-attribute-hygiene fires 2
+	.dunitx-attribute-hygiene fires 3
+	.dunitx-attribute-hygiene fires 4
+	.dunitx-attribute-hygiene fires 5
+	.dunitx-attribute-hygiene fires 6
+	.dunitx-attribute-hygiene no index
+	.dunitx-attribute-hygiene once
+	.dunitx-attribute-hygiene silent
+	.variant-in-loop controls
+	.variant-in-loop default
+	.variant-in-loop enable
+	.variant-in-loop fires 1
+	.variant-in-loop fires 2
+	.variant-in-loop fires 3
+	.variant-in-loop fires 4
+	.variant-in-loop no index
+	.variant-in-loop once
+	.variant-in-loop silent
+@TDLT2m1Qe2Test.M1Qe2Check
+	.Q2-CSV-DIFF a.csv -> b.csv is exit 1
+	.Q2-CSV-DIFF exactly the known rows
+	.Q2-CSV-SAME an old CSV against the same rows under a newer footer is exit 0
+	.Q2-GRAPH-DIFF .dot file, 1.55-style: exit 1, exactly the Reset node added, none removed
+	.Q2-GRAPH-DIFF bundle, 1.55-style: exit 1, exactly the Reset node added, none removed
+	.Q2-GRAPH-DIFF bundle, 1.56-style: exit 1, exactly the Reset node added, none removed
+	.Q2-GRAPH-DIFF the same nodes and edges whichever style and form
+	.Q2-GRAPH-SAME old bundle, 1.55-style --command, exit 0
+	.Q2-GRAPH-SAME old bundle, 1.56-style --command, exit 0
+	.Q2-TXT-CMD a 1.55-style --command is the same question
+	.Q2-TXT-CMD a real cap change is named as the flag
+	.Q2-TXT-DIFF exit 1 for the 1.55-style report
+	.Q2-TXT-DIFF the deleted line is shown in the spelling the old file holds
+	.Q2-TXT-DIFF the same +/- lines as the 1.56-style old side, nothing more
+	.Q2-TXT-SAME exit 0 for a 1.55-style report
+	.Q2-TXT-SAME says no differences, no WARNING
+	.Q2-TXT-TWO 1.55 file against 1.56 file is exit 0
+	.all 25 checks ran
+	.control: the 1.56-style old side sees the change
+	.setup: 1.56 answer has a CLI-style COMMAND and the cap note
+	.setup: Unit1.pas holds the empty Reset
+	.setup: index the fixture into the temp DB
+	.setup: re-index after the edit
+	.setup: the 1.55 spelling differs in the COMMAND and the note
+	.setup: the answer's bundle holds graph.dot
+	.setup: the re-footed CSV is another file
+@TDLT2m1Rf1Test.M1Rf1Check
+	.POSITIVE TPlain still fires and says identical
+	.THoldDiff fires and says DECLARATIONS DIFFER
+	.THoldGone is identical since v161 NITS
+	.THoldSame says identical
+	.TLeafDiff says DECLARATIONS DIFFER
+	.TRecHold (record bodies equal) is identical since 1.69 EXT-FP
+	.scratch index built
+@TDLT2m1Rf2SwallowServiceHintTest.M1Rf2SwallowServiceHintCheck
+	.VCL fixture still fires
+	.VCL message has no hint
+	.service fixture still fires
+	.service message carries the hint
+@TDLT2m1RulessTest.M1RulessCheck
+	.G61a positive control: UDeadUnit fires
+	.G61b UConfig (DI registrar) is silent
+	.G61c UUsed / UFoo / UChain are silent
+	.G61d positive control: --disable silences the rule
+	.G64a RS-TRIGGER-1 (free function or-accumulator) fires
+	.G64b RS-TRIGGER-2 (method writing a field) fires
+	.G64c RS-CONTROL-3 (and-accumulator, FP-ORM3C) is silent
+	.G64e positive control: --disable silences the rule
+	.G70a catalogue: implicit-package-import exists, default ON
+	.G70b wiki row exists
+	.G70c wiki does not call a catalogue rule refused
+	.index exit 0
+@TDLT2m1Sbom1Test.M1Sbom1Check
+	.1 Acme -> Spring4D + RTL
+	.1 RTL depends on nothing
+	.1 RTL: System.FixRtl and the implicit System, SysInit
+	.1 RTL: licence by name
+	.1 RTL: mixed evidence, path+unit-name attribution
+	.1 RTL: supplier from the catalogue
+	.1 RTL: version 37.0 read from the path
+	.1 Spring4D -> RTL
+	.1 Spring4D: SPDX id + purl + path attribution
+	.1 Spring4D: no version claimed
+	.1 Spring4D: present though the project never names it
+	.1 application depends on what it names, not on Spring4D
+	.1 application units = AppMain, SbomApp, SharedUnit
+	.1 bomFormat CycloneDX
+	.1 compositions: incomplete
+	.1 dependencies: one entry per component + the application (7)
+	.1 every dependency ref is a bom-ref of the document
+	.1 exit 0
+	.1 library root with no catalogue row: listed, unknown supplier
+	.1 lifecycle pre-build
+	.1 metadata says the library index was read
+	.1 metadata says v1 / no MAP input
+	.1 metadata.component is the application
+	.1 metadata.timestamp is ISO 8601 UTC
+	.1 metadata.tools names drag-lint with a version
+	.1 no version and no hash invented for the application
+	.1 one component per unit group (6)
+	.1 project-index unit outside the project, no row: unknown directory
+	.1 required keys on every component (type, name, bom-ref, supplier.name)
+	.1 serialNumber is urn:uuid
+	.1 sourceless cxFixSourceless attributed by NAME, said so
+	.1 specVersion 1.6
+	.1 stderr names every component without a catalogue row
+	.1 stdout parses as JSON
+	.1 unit with no source and no row: its own unknown component
+	.1 unknown root: both units, no version, no licence
+	.1 unknown root: unitCount = 2
+	.1 version 1
+	.P1 AcmeGrid is a unit without source now
+	.P1 Spring4D is gone (nothing walked the library)
+	.P1 bare FixRtl stays unresolved, listed as unknown
+	.P1 exit 0, parses
+	.P1 stderr NOTE: no library index
+	.P1 the document says no library index was read
+	.P2 Acme row: supplier, fixed version, licence name
+	.P2 exit 0, parses
+	.P2 firstParty row folds proj\vendor into the application
+	.P2 without its row the RTL directory is unknown, not dropped
+	.P3 SHA-512 of the delivered file
+	.P3 a missing --exe is a failure with no document
+	.P3 application version as given
+	.P3 exit 0, parses
+	.P3 the hashed file is named
+	.P4 UTF-8 without BOM
+	.P4 exit 0, file written
+	.P4 stdout is one summary line, not the document
+	.P4 the canonical --output spelling works as --out does
+	.P4 the file parses and carries the same components
+	.P5 --bsi writes a document, exit 0
+	.P5 --map of a file that does not exist: exit 1, no document
+	.P5 a --library-db that does not exist: exit 1, no document
+	.P5 a catalogue row with an unknown member: exit 1, named, no document
+	.P5 a missing catalogue: exit 1, no document
+	.P5 no --project: usage, exit 2
+	.P5 no index: exit 2, names the index command
+	.P6 the project index is byte-identical after every run
+	.P7 github/bitbucket purls are lowercase
+	.setup: library fixture indexed
+	.setup: project fixture indexed
+@TDLT2m1Taint1Test.M1Taint1Check
+	.default run keeps the two ON rules
+	.exactly the five positives
+	.negative line 36
+	.negative line 41
+	.negative line 51
+	.negative line 61
+	.negative line 71
+	.negative line 76
+	.positive control no sources
+	.positive taint-deserialization 21
+	.positive taint-deserialization 26
+	.positive taint-html-output 46
+	.positive taint-html-output 56
+	.positive taint-log 66
+	.rule listed taint-deserialization
+	.rule listed taint-html-output
+	.rule listed taint-log
+	.severity taint-deserialization 21
+	.severity taint-deserialization 26
+	.severity taint-html-output 46
+	.severity taint-html-output 56
+	.severity taint-log 66
+	.taint-log is OFF by default
+@TDLT2m1Taint2Test.M1Taint2Check
+	.default run keeps the six ON findings
+	.exactly the seven positives
+	.negative 0
+	.negative 1
+	.negative 2
+	.negative 3
+	.negative 4
+	.negative 5
+	.negative 6
+	.positive ADSI ADsOpenObject
+	.positive LDAP ldap_search_s
+	.positive TJson.JsonToObject
+	.positive TLogLogger.Info
+	.positive TWebResponse.Content
+	.positive XPath selectNode
+	.positive XPath selectNodes
+	.taint-log is OFF by default
+@TDLT2m1ThrRTest.M1ThrRCheck
+	.c0 the rule is in the catalog and ON by default
+	.c1 lint-all reports the rule
+	.c2 the findings are exactly the HIT lines
+	.c3 the AB message names both locks and the other routine
+	.c4 the CALL message names the called routine
+	.c5 --rule gives the same lines
+	.hit AB fires once
+	.hit BA fires once
+	.hit CALL fires once
+	.hit CALL-REV fires once
+	.hit CALL2 fires once
+	.hit CALL2-REV fires once
+	.hit GLOBAL-XY fires once
+	.hit GLOBAL-YX fires once
+	.hit RW-READ fires once
+	.hit RW-WRITE fires once
+	.quiet CALL-AFTER is silent
+	.quiet CALL-NOLOCK is silent
+	.quiet GATE1 is silent
+	.quiet GATE2 is silent
+	.quiet LOCAL1 is silent
+	.quiet LOCAL2 is silent
+	.quiet PARAM1 is silent
+	.quiet PARAM2 is silent
+	.quiet RE1 is silent
+	.quiet RE2 is silent
+	.quiet REENTER is silent
+	.quiet RW1 is silent
+	.quiet RW2 is silent
+	.quiet SAME1 is silent
+	.quiet SAME2 is silent
+	.quiet SEQ is silent
+	.quiet TRY1 is silent
+	.quiet TRY2 is silent
+@TDLT2m1TsnTest.M1TsnCheck
+	.F-A1 find-unit --json edit carries place project
+	.F-A2 Dry run line plus place=project
+	.F-A3 no repository note
+	.F-A4 --place repository resolves nothing, exit 1
+	.F-A5 --place bogus is exit 2
+	.N-A1 two repo-field rows
+	.N-A2 every symbol row has place project
+	.N-A3 project rows before repository rows
+	.N-A4 CUSTOMERS is one repo-table row
+	.N-A5 a dotted --name is TABLE.FIELD, case-insensitive
+	.N-B1 header and rule line as before
+	.N-B2 symbol lines end in place=project, repository lines start with repo-field
+	.N-B3 count line as before and counts repository rows
+	.N-B4 project lines are pre-1.56 lines plus the token
+	.N-C1 --place project drops repository rows
+	.N-C2 --place repository keeps only repository rows
+	.N-C3 --place bogus is exit 2 with the usage line
+	.N-C4 --place library with no library index is exit 1, no row
+	.N-D1 repository copy note
+	.N-D2 library: not configured, stdout stays one JSON document
+	.N-D3 --place project prints no repository or library note
+	.N-D4 repository: not configured, no repository row
+	.N-D5 library rows carry place library, after the project rows
+	.N-D6 --place project with a library index has no library row
+	.N-D7 a touched repository file gives the stale note with the refresh command
+	.T-A1 a repository text row
+	.T-A2 a .pas literal row has place project
+	.T-A3 --place project drops the repository text rows
+	.T-A4 --place bogus is exit 2
+	.T-A5 text line has [repo/caption] and place=repository
+	.T-A6 the count line is as before
+	.W1-4a query --name --quiet has no notes
+	.W1-4b query --text --quiet has no notes
+	.W1-4c no repository: no not-configured note under --quiet
+	.W1-4d find-unit --quiet has no library note
+	.W1-4e control: without --quiet the notes are printed
+	.setup index --project
+	.setup index with no repository
+	.setup repo restore

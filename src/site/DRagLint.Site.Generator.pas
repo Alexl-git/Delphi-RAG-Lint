@@ -129,6 +129,7 @@ function GenerateSite(const pOptions: TSiteOptions): TSiteResult;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows, System.Classes, System.IOUtils, System.RegularExpressions, System.Generics.Collections, System.Hash,
   DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Chart;  // dl:ok uses-global-census@68db -- REVIEWED v160 INT: the generator takes two consts of the model and of the viewer; the units own them
 
@@ -288,7 +289,7 @@ begin
     if (Length(Old) = Length(Bytes)) and ((Length(Bytes) = 0) or CompareMem(@Old[0], @Bytes[0], Length(Bytes))) then
       Exit(False);
   end;
-  ForceDirectories(ExtractFileDir(pPath));  // dl:ok ignored-must-use-result@55ec -- REVIEWED 2026-11-29 SITE: a failed ForceDirectories surfaces at the write below, with the path
+  TryCreateFolder(ExtractFileDir(pPath));
   TFile.WriteAllBytes(pPath, Bytes);
   Result:= True;
 end;
@@ -385,7 +386,7 @@ begin
   var Dir:= FOpts.OutDir;
   if not TDirectory.Exists(Dir) then
   begin
-    ForceDirectories(Dir);  // dl:ok ignored-must-use-result@d24c -- REVIEWED 2026-11-29 SITE: a failed ForceDirectories surfaces at the first write, with the path
+    TryCreateFolder(Dir);
     Exit;
   end;
   if Length(TDirectory.GetFileSystemEntries(Dir)) = 0 then
@@ -614,7 +615,7 @@ begin
   if Length(Dots) = 0 then
     Exit;
   var Work:= TPath.Combine(TPath.GetTempPath, 'drag-lint-site-' + TGUID.NewGuid.ToString.Trim(['{', '}']));
-  TDirectory.CreateDirectory(Work);
+  CreateFolderIfMissing(Work);
   try
     var Svgs: TArray<string>;
     try

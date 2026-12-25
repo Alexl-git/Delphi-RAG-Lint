@@ -42,6 +42,7 @@ function WritePrReport(const pRun: TTeamExportRun; const pOptions: TPrReportOpti
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils,
   DRagLint.Report.TeamBundle,
   DRagLint.Site.PrReport, // dl:unit DRagLint.Site.PrReport accepted
@@ -145,7 +146,7 @@ begin
   try
     var Folder:= ExtractFilePath(ExpandFileName(pFile));
     if Folder <> '' then
-      TDirectory.CreateDirectory(Folder);
+      CreateFolderIfMissing(Folder);
     TFile.WriteAllText(pFile, pText, TUTF8Encoding.Create(False));
   except
     on E: EInOutError do

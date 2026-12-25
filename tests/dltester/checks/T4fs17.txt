@@ -1,0 +1,402 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs17GrammarShapeAudit149Test.T1S17Gsa149Check
+	.N1 RG_149.pas (named arguments) parses
+	.N2 used-before-assignment ignores named-argument labels
+	.N3 used-before-assignment still fires on a real read (positive control)
+	.N4 named-argument LABEL Format/FileName is no ref
+	.N4 named-argument VALUE lTmp is a read ref
+@TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck
+	.A1 constant-condition on `if False then .. else ..`
+	.A1 constant-condition on `if True then .. else ..`
+	.A2 else-after-exit on `if .. then Exit else DoB`
+	.A2 identical-then-else on `if .. then DoA else DoA`
+	.B1 is-always-true on `is TBase` (positive control)
+	.B2 is-always-true on `is GA_IsDotted.TBase` (typerefDot)
+	.B3 is-always-true on `is TBase and pFlag` (grouping)
+	.B4 no is-always-true on `is TOther` (negative control)
+	.C1 no unsigned-compare-always-true on `pA + pW < 0`
+	.C1 not-comparison-precedence on `not pA < pB`
+	.C1 unsigned-compare-always-true on `pW < 0` (positive control)
+	.D1 GA_NewSyntax.pas parses (no syntax-error / parser-error)
+	.D1 positive control: the unit is linted (unprotected-object-free fires)
+@TDLT4fs17IsTypeUseGuardTest.T1S17IsTypeUseCheck
+	.P1 GA_IsType.pas has type_use refs at all (positive control)
+	.T1 L59 is TList<Integer> emits Integer
+	.T2 L98 is TList<Integer> emits Integer
+	.T3 L53 is System.Classes.TComponent emits exactly one type_use (dotted form in, 150 EX3)
+	.T4 L59 emits TList exactly once
+@TDLT4fs17LargeMagicDateArgsTest.T1S17LargeMagicDateArgsCheck
+	.CONTROL: a bare X := 2026 in the same file STILL fires
+	.CONTROL: a literal in a NESTED call inside EncodeDate STILL fires
+	.EncodeDate(2026, 8, 11) arguments do NOT fire
+	.EncodeDateTime arguments do NOT fire
+@TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck
+	.0 control: the project unit is indexed
+	.1 README.md beside the project is a file row, language markdown
+	.2 heading node (line 4)
+	.3 paragraph node joins its lines, owned by its heading
+	.4 fenced code and front matter are not text nodes
+	.5 no directive preprocessing: text after {$IFDEF NEVER} survives
+	.5b list items are their own nodes
+	.6 a .md in a subfolder is not admitted
+	.7a query --text --source md finds the node
+	.7b graph json has the README text nodes
+	.7c text_edges link `TWidget` and `uMdA` to unit uMdA
+	.7d an unknown backticked name makes no edge
+	.7e the unit edges are still there
+	.7f graph html lists the text nodes
+	.7g html draws a note box per text node (ids in the svg)
+	.7h html draws a dashed edge README.md:6 -> uMdA
+	.7i html has the text-node toggle, checked
+	.7j html has the legend (note, dashed link, unit)
+	.7k control: no text nodes -> no toggle, no text layer
+	.8 control: a directory walk still admits no .md
+	.9 control: lint-all anchors no finding in a .md
+@TDLT4fs17ObjectLeakSelfLinkedTest.T1S17ObjectLeakSelfLinkedCheck
+	.a genuine leak IS still reported
+	.a var passed as a constructor ARG is treated as transferred
+	.self-linked tree cursor is NOT reported
+@TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck
+	.TBridgeInterfaceDerived: Props.type == 'TCheckProps' (via the bridge, NOT the interface's 'TWeirdProps')
+	.TBridgeInterfaceDerived: excludes 'Props.WeirdOnly' (wrong-class leaf from the interface must NEVER appear)
+	.TBridgeInterfaceDerived: exits 0
+	.TBridgeInterfaceDerived: has 'Props.CheckOnly'
+	.TBtnEdit: Props.type == 'TBtnProps'
+	.TBtnEdit: excludes 'Props.CheckOnly'
+	.TBtnEdit: exits 0
+	.TBtnEdit: has 'Props.BtnOnly'
+	.TCheckBox: --format json parses
+	.TCheckBox: Props.type == 'TCheckProps'
+	.TCheckBox: excludes 'Props.BtnOnly' (wrong-sibling leaf must NEVER appear)
+	.TCheckBox: exits 0
+	.TCheckBox: has 'Props.CheckOnly'
+	.TCheckBoxEx: Props.type == 'TCheckProps' (NOT collapsed to base)
+	.TCheckBoxEx: exits 0
+	.TCheckBoxEx: has 'Props.CheckOnly'
+	.TInterfaceDerived: Props.type == 'TBaseProps' (NOT the interface's 'TWeirdProps')
+	.TInterfaceDerived: excludes 'Props.WeirdOnly' (wrong-class leaf from the interface must NEVER appear)
+	.TInterfaceDerived: exits 0
+	.TInterfaceDerived: has 'Props.Common'
+	.index exits 0
+@TDLT4fs17ProptreeTest.T1S17ProptreeCheck
+	.'Inner' node is class-typed
+	.'Inner' node present
+	.'Inner.Shade' node present
+	.'Inner.Shade' type matches Integer
+	.'Tag' node present
+	.'Tag' type matches Integer
+	.--refs-as-leaves: NO Ref.* children (reference not expanded)
+	.--refs-as-leaves: Ref node is_class_typed == false (a reference)
+	.--refs-as-leaves: Ref present as a leaf
+	.--refs-as-leaves: owned TPersistent still expands (Owned.Shade present)
+	.TFwd resolves to the BODY (has property 'Tag'), not the forward stub
+	.TFwdChild has property 'Tag'
+	.TFwdChild.Tag inherited type resolves to Integer (ancestry edge resolved)
+	.default-clause: CONTROL -- `stored True` keeps its default (Keep)
+	.default-clause: CONTROL -- a plain default beside them is unaffected (Plain=3)
+	.default-clause: POSITIVE CONTROL -- at least one property DOES resolve a default
+	.default-clause: `stored <fn>` vetoes the default entirely (Color)
+	.default-clause: a SET default is captured whole, not truncated at the space
+	.default-clause: a property with no clause has no default (Cap)
+	.default-clause: an ordinal with no clause has no default (None)
+	.default-clause: bare redeclaration INHERITS the ancestor default (Flag=True)
+	.default-clause: base proptree parses
+	.default-clause: edge-case proptree parses
+	.default-clause: enum default is captured verbatim (Mode=omA)
+	.default-clause: nodefault cancels the inherited default (Mode)
+	.default-clause: proptree parses
+	.default-clause: reindex exits 0
+	.default: referenced TComp EXPANDS (Ref.Caption present)
+	.has >=1 property
+	.index exits 0
+	.property paths contain 'Inner' (class)
+	.property paths contain 'Inner.Shade' (DEEP RECURSED)
+	.property paths contain 'Name' (scalar)
+	.proptree --format json parses as JSON
+	.proptree TFwd --format json parses as JSON
+	.proptree TFwd exits 0
+	.proptree TFwdChild --format json parses as JSON
+	.proptree TRefHost (both modes) parse as JSON
+	.proptree exits 0
+	.root_type matches TOuter
+	.schema is proptree/2
+@TDLT4fs17ProptreeVisibilityTest.T1S17ProptreeVisibilityCheck
+	.--min-visibility public: contains ProtValue
+	.--min-visibility public: contains PubFlag
+	.--min-visibility public: contains PubName
+	.--min-visibility public: every leaf visibility is published or public
+	.--min-visibility public: exactly 3 leaves
+	.--min-visibility public: excludes PrivName
+	.--min-visibility public: exits 0
+	.--min-visibility published: contains ProtValue
+	.--min-visibility published: contains PubName
+	.--min-visibility published: every leaf visibility == published
+	.--min-visibility published: exactly 2 leaves
+	.--min-visibility published: excludes PrivName
+	.--min-visibility published: excludes PubFlag
+	.--min-visibility published: exits 0
+	.ProtValue.type == 'Integer' (ancestor-walk type resolution still works)
+	.ProtValue.visibility == 'published' (RAISED from TBase's protected)
+	.PubFlag.visibility == 'public'
+	.PubName.visibility == 'published'
+	.StrictProtVal.visibility == 'protected' (NOT 'strict protected')
+	.every PROPERTY leaf has member_kind == 'property'
+	.every leaf has is_writable == true
+	.has 'ProtValue'
+	.has 'PubFlag'
+	.has 'PubName'
+	.index exits 0
+	.no 'PrivName' (private)
+	.no flag: no field leaf -- TBase's 4 fields are private, pruned
+	.no flag: the 3 non-private PROPERTY leaves present (private PrivName pruned)
+	.no leaf carries visibility private
+	.proptree --format json parses as JSON
+	.proptree exits 0
+	.schema is 'proptree/2'
+	.strict-fix: exits 0
+	.strict-fix: has 'StrictProtVal'
+	.strict-fix: no 'StrictPrivVal' (strict private, pruned)
+@TDLT4fs17ReverseCalltreeTest.T1S17ReverseCalltreeCheck
+	.B site matches <unit>:<line> with numeric line
+	.B.callers contains A (B is called by A) -- UPWARD direction
+	.chaina.TA.A 'line' matches the :N suffix of its site
+	.chaina.TA.A has an existing absolute 'file'
+	.chainb.TB.B 'line' matches the :N suffix of its site
+	.chainb.TB.B has an existing absolute 'file'
+	.cycle: some node has cycle==true
+	.depth 1: A is ABSENT under B (truncated before B's own callers)
+	.depth 1: root.callers still contains B
+	.depth 1: summary.truncated == true
+	.dot output contains digraph
+	.index exits 0
+	.mermaid output contains graph
+	.reverse-calltree --depth 1 --json parses as JSON
+	.reverse-calltree --json parses as JSON
+	.reverse-calltree --qname C exits 0
+	.reverse-calltree --qname P --json parses as JSON
+	.reverse-calltree --qname P exits 0 (no hang/crash on cycle)
+	.root qname ends with C
+	.root.callers contains B (C is called by B)
+	.text output contains B after C (upward order)
+	.text output contains C
+	.text output is indented (contains a leading-space line)
+	.two --json runs are byte-identical
+@TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck
+	.append: good row = 7 fields, one line, tabs/newlines sanitised
+	.append: numeric tool refused (exit 2)
+	.append: refused calls wrote nothing
+	.append: ~N number refused (exit 2)
+	.fixture: shifted report row repaired in memory
+	.live log: all skipped rows classified
+	.live log: no numeric tool key (shifted rows repaired)
+@TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck
+	.7-bit ASCII page script and style (the shipped source)
+	.END TRACE unresolved count jumps
+	.POSITIVE CONTROL: page embeds the chart svg and its draglint links
+	.a drag does not fire a click (capture-phase swallow)
+	.ask who-writes exits 0
+	.drag pans
+	.fixture indexed
+	.key 0 = fit
+	.opens Fit width with a 9 pt label floor and a Fit whole toggle (G-77 S2, owner Q158-G77-2)
+	.page script parses (node --check)
+	.page written
+	.stays offline (no http(s) src/href/import in the page script)
+	.the wheel scrolls; Ctrl+wheel zooms (G-77 S2)
+	.unresolved legend text
+	.unresolved node/edge/line styling
+	.wheel zoom at the cursor
+	.zoom toolbar: Fit / 100% / + / - buttons
+@TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check
+	.[A] C1 code-page type #1 (1252) refers to its base AnsiString
+	.[A] C1 code-page type #2 (named constant) refers to its base AnsiString
+	.[A] C1 code-page type #3 (alternative) refers to its base AnsiString
+	.[A] C2 code page given by a constant is a read of it
+	.[A] C3 code-page type signature is the base type
+	.[A] I1 all three include-root headers are routines
+	.[A] L1 Gr11Jump extracted once as GR11Labels.Gr11Jump
+	.[A] L1 parameter reads around the numeric labels are bound
+	.[A] L2 no stray 'end' ref
+	.[A] L3 POSITIVE CONTROL: --disable goto-statement silences it
+	.[A] L3 goto-statement fires on every active goto (numeric target included)
+	.[A] O2 TGr11Dock is an ordinary class of TGr11Base with its members
+	.[A] O2 inherited call after the orphan is bound
+	.[A] O2 the class after the orphan is intact
+	.[A] P1 no parse error in any fixture file
+	.[B] C1 code-page type #1 (1252) refers to its base AnsiString
+	.[B] C1 code-page type #2 (named constant) refers to its base AnsiString
+	.[B] C1 code-page type #3 (alternative) refers to its base AnsiString
+	.[B] C2 code page given by a constant is a read of it
+	.[B] C3 code-page type signature is the base type
+	.[B] I1 all three include-root headers are routines
+	.[B] L1 Gr11Jump extracted once as GR11Labels.Gr11Jump
+	.[B] L1 parameter reads around the numeric labels are bound
+	.[B] L2 no stray 'end' ref
+	.[B] L3 POSITIVE CONTROL: --disable goto-statement silences it
+	.[B] L3 goto-statement fires on every active goto (numeric target included)
+	.[B] O1 TGr11Dock keeps the THEN-branch heritage
+	.[B] O1 orphan field belongs to TGr11Dock
+	.[B] O1 orphan method belongs to TGr11Dock
+	.[B] O1 orphan method is a method
+	.[B] O2 inherited call after the orphan is bound
+	.[B] O2 the class after the orphan is intact
+	.[B] P1 no parse error in any fixture file
+@TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck
+	.EX --rule used-before-assignment runs the by-value pass
+	.EX catalogue: old id removed
+	.EX catalogue: used-before-assignment listed
+	.EX control: bare Use(cbvBare) reports under used-before-assignment
+	.EX control: lint-all default reports the bare site
+	.EX default run: G.Take(tbvDefinite) reports under used-before-assignment, error
+	.EX default run: G.TakeC(tbvConst) reports (const counts as by value)
+	.EX default run: possible path is a warning
+	.EX index built
+	.EX lint-all default reports the by-value site
+	.EX negative: cbvAssigned silent
+	.EX negative: cbvOut silent
+	.EX reports once, on the call line
+	.EX the old id never appears in a finding
+	.GA cognitive: else-if expression arm is hybrid (+1) = 2
+	.GA cognitive: if-expression nested in an if pays nesting = 3
+	.GA cognitive: two flat if-expressions = 2
+	.GA control: no branch is cyclomatic 1
+	.GA control: statement if is cognitive 1
+	.GA control: statement if is cyclomatic 2
+	.GA cyclomatic counts an else-if expression chain (3)
+	.GA cyclomatic counts each if-expression (2 -> 3)
+	.GA cyclomatic counts if-expression under an if (3)
+@TDLT4fs17V152DfmdupSingleDeclTest.T1S17DfmdupCheck
+	.TDfmNode declared once
+	.TDfmProp declared once in DRagLint.V151.Dfm.Common (positive control)
+	.TReemitDfmNode declared once in Convert.DfmReemit
+	.index: query --name TDfmNode --exact = 1 declaration
+	.no converter unit uses the old TDfmNode name
+@TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck
+	.control: featuregen check full ran and read the menu tree
+	.control: static path present: drag-lint > Code Quality > Run Lint All (Full Report)...
+	.control: static path present: drag-lint > Find Usages...
+	.featuregen: a TaskDialog caption is not an Editor context item
+	.featuregen: no C line for 'drag-lint > Find Usages > Everywhere' (menu or Editor context)
+	.featuregen: no C line for 'drag-lint > Find Usages > Group' (menu or Editor context)
+	.featuregen: no C line for 'drag-lint > Find Usages > Project' (menu or Editor context)
+	.featuregen: no C line for 'drag-lint > Find Usages > This symbol' (menu or Editor context)
+	.handler of it ends in .InvokeCheckInit
+	.handler of it ends in .InvokeMemTableFromCsv
+	.handler of it ends in .InvokeOpenEditor
+	.handler of it ends in .InvokeRefreshSchema
+	.handler of it ends in .InvokeScopeEverywhere
+	.handler of it ends in .InvokeScopeGroup
+	.handler of it ends in .InvokeScopeProject
+	.handler of it ends in .InvokeScopeSymbol
+	.hidden row absent: Verify All Callers Pass an In-Range Index...
+	.index the plugin project
+	.json: 'Code Quality' keeps its static items AND gains the table rows
+	.json: drag-lint root parsed
+	.json: exactly one 'Analyze' submenu under drag-lint
+	.json: exactly one 'Code Quality' submenu under drag-lint
+	.json: exactly one 'Field Repository' submenu under drag-lint
+	.json: exactly one 'Find Usages' submenu under drag-lint
+	.menu-tree --format paths ran
+	.no <dynamic: Cmd.* / LevelName> row is left
+	.row: drag-lint > Analyze > Check Initialization of Identifier at Cursor...
+	.row: drag-lint > Code Quality > Disable Rule...
+	.row: drag-lint > Code Quality > Fix with drag-lint (finding at cursor)
+	.row: drag-lint > Field Repository > FDMemTable from CSV...
+	.row: drag-lint > Field Repository > Open Field Repository Editor...
+	.row: drag-lint > Field Repository > Refresh Schema from Database...
+	.row: drag-lint > Find Usages > Everywhere
+	.row: drag-lint > Find Usages > Group
+	.row: drag-lint > Find Usages > Project
+	.row: drag-lint > Find Usages > This symbol
+	.row: drag-lint > Refactor > Extract Constant (literal at cursor)...
+	.visible row present: Generate / Update ORM Source...
+	.visible row present: Param Array Assistant...
+@TDLT4fs17V152UnconnTest.T1S17UnconnCheck
+	.catalog has hanging-handler
+	.catalog has unconnected-control
+	.control: btnXuRemote fires without the index
+	.control: xuChildBound fires without the index
+	.control: xuRemoteAssigned fires without the index
+	.cross-unit index built
+	.hanging-handler default ON
+	.hanging-handler severity warning
+	.hh exactly 2 findings
+	.hh hit hhOrphanKeyPress
+	.hh hit hhUnboundClick
+	.hh twin DoHhWork silent
+	.hh twin FormCreate silent
+	.hh twin btnHhBoundClick silent
+	.hh twin edtHhExitExit silent
+	.hh twin hhAssignedClick silent
+	.hh twin hhCalledClick silent
+	.uc exactly 8 findings (1.68 G-69: + TListView, TDBEdit, TcxImageComboBox)
+	.uc hit bbUcDead
+	.uc hit btnUcDead
+	.uc hit chkUcDead
+	.uc hit dbeUcDead
+	.uc hit edtUcDead
+	.uc hit icbUcDead
+	.uc hit lvUcDead
+	.uc hit mnuUcDead
+	.uc twin bbUcClose silent
+	.uc twin btnUcAction silent
+	.uc twin btnUcBound silent
+	.uc twin btnUcCode silent
+	.uc twin btnUcModal silent
+	.uc twin chkUcRead silent
+	.uc twin dbeUcWired silent
+	.uc twin edtUcFind silent
+	.uc twin edtUcLinked silent
+	.uc twin lblUcText silent
+	.uc twin lvUcUsed silent
+	.uc twin mnuUcFile silent
+	.uc twin mnuUcOpen silent
+	.uc twin mnuUcSep silent
+	.unconnected-control default ON
+	.unconnected-control severity warning
+	.xu XuOther btnXuHomonym silent: its own code uses it (index)
+	.xu btnXuRemote silent: referenced from XuUser (index)
+	.xu child: inherited btnXuDead not reported again, btnXuChild bound
+	.xu hit btnXuDead (index)
+	.xu hit btnXuHomonym (index, 1.68 G-69): XuOther uses ITS OWN btnXuHomonym, which no longer hides this one
+	.xu hit xuDeadHandler (index)
+	.xu twin btnXuBound silent (index)
+	.xu twin btnXuBoundClick silent (index)
+	.xu xuChildBound silent: bound in XuChild.dfm (index)
+	.xu xuRemoteAssigned silent: assigned in XuUser (index)
+@TDLT4fs17V152VstoastTest.T1S17V152VstoastCheck
+	.node available
+	.plannedstop.test.js passes
+	.restartguard.test.js passes
+@TDLT4fs17V156Chb2Test.T1S17V156Chb2Check
+	.2 commands sent, 1 handled -> 1 never handled
+	.PC-1 variant with one more if: 10 nodes, 12 edges
+	.PC-2 --cap 4: 4 nodes drawn, the rest counted as hidden
+	.PC-2 --cap 4: the dot label names the cut
+	.PC-3 unknown routine is refused
+	.PC-4 far side handles both: NeverHandled=0
+	.PC-5 the red node is cmdTwo, the green one cmdOne
+	.control-flow exits 0
+	.control-flow: 8 nodes
+	.control-flow: 9 edges
+	.control-flow: nothing hidden, no cap label
+	.no counterpart db: refused, says what is missing
+	.sent-not-handled exits 0
+@TDLT4fs17V156Fix2bTest.T1S17V156Fix2bCheck
+	.F3a schema 4: restore ok, read-dfm exits 0, no "no such column", and no change reads the missing column (SQLite answers a double-quoted unknown column with its own name: old value "DERIVED_KIND")
+	.F3b schema 4: one stated skip line naming the schema and the way out, no derived row
+	.F3c control: schema 5, same index and DFM: the derived row is still proposed, no skip line
+	.F4a first run writes pages, refuses none
+	.F4b control: a second run over its own pages rewrites nothing and refuses nothing
+	.F4c a hand-written page of a generated name survives byte for byte
+	.F4d the run names it as refused
+	.F4e text output says "refused page: <name>" and why
+	.F5a no coverage: the meta says "no coverage imported -- complexity only"
+	.F5b no coverage: the chart carries the note and no node claims "coverage 0.0%"
+	.F5c control: with coverage imported there is no note and real percentages are drawn
+	.F7a every github/bitbucket purl is lowercase
+	.F7b control: the predicate flags an upper-case purl
+	.N1 README line 1 names DLT.T2m1.Sbom1 and has no control character
+	.S0 the fixture copy indexes
+	.S1 the schema-5 repository seeds

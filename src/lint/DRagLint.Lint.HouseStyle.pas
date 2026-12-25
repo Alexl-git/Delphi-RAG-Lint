@@ -40,6 +40,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.Math,
@@ -70,8 +71,9 @@ begin
     FPath:= pPath;
     FLines:= nil;
     try
-      if TFile.Exists(pPath) then FLines:= TFile.ReadAllLines(pPath);
+      if TFile.Exists(pPath) then FLines:= TSourceFile.ReadAllLines(pPath);
     except
+      on EInOutError do FLines:= nil;
       on EFOpenError do FLines:= nil;  { locked or vanished since the lint: the finding is kept }
       on EEncodingError do FLines:= nil;
     end;

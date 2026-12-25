@@ -1,0 +1,42 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260fpfix261NamesTest.V260fpfix261Check
+	.acc_exact
+	.acc_gap_get
+	.acc_gap_getter_only
+	.acc_gap_indirect
+	.acc_gap_interface_only
+	.acc_gap_other_verb
+	.acc_gap_read_only
+	.acc_gap_set
+	.acc_gap_two_letters
+	.acc_gap_word_infix
+	.acc_known
+	.acc_no_ancestor
+	.acc_virtual
+	.const_plain
+	.hdr_const
+	.hdr_quoted
+	.hdr_type
+	.loc_acronym
+	.loc_name
+	.loc_param
+	.loc_two_digits
+	.loc_two_letters
+	.par_a_under
+	.par_bare
+	.par_field_under
+	.par_p_under
+	.par_p_under_lower
+	.par_under_only
+	.par_upper_p
+	.tlb_const
+	.tlb_param
+	.tlb_type
+	.typ_bare_gap
+	.typ_e_known
+	.typ_plain
+	.typ_t_exception_gap
+	.typ_t_gap
+	.typ_t_generic_gap
+	.typ_words

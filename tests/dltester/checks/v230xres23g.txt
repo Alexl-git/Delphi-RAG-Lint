@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230xres23gTest.C1LocalBehindLibraryParamBinds
+TDLV230xres23gTest.C2ReceiverStepBinds
+TDLV230xres23gTest.C3ChainStepBinds
+TDLV230xres23gTest.G1WriteUnderChainTarget
+TDLV230xres23gTest.G2WriteUnderOneStepChain
+TDLV230xres23gTest.G3CallUnderLibraryTypedField
+TDLV230xres23gTest.G4ReadUnderLibraryTypedParam
+TDLV230xres23gTest.G5WriteUnderNestedChainTarget
+TDLV230xres23gTest.G6LibraryFunctionTarget
+TDLV230xres23gTest.G7LocalBehindLibraryFunctionChain
+TDLV230xres23gTest.N1UnknownChainStaysDeclined
+TDLV230xres23gTest.N2MemberTheTypeLacksStaysUnbound
+TDLV230xres23gTest.N3UnreadTargetShapeStaysDeclined

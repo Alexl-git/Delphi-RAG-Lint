@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV260GuiDeskTest.Areas_EveryWindowOpenerRunsOnAPrivateDesktop
+TDLTV260GuiDeskTest.Child_FollowsTheThreadDesktop
+TDLTV260GuiDeskTest.Control_PlantedUnwrappedAreaIsFlagged
+TDLTV260GuiDeskTest.Control_PlantedViewerRunIsFlagged
+TDLTV260GuiDeskTest.Control_PlantedWrappedAreaIsClean
+TDLTV260GuiDeskTest.Probe_NamesItsDesktop
+TDLTV260GuiDeskTest.Scan_ListsTheKnownOpeners
+TDLTV260PoliteStopTest.DeafProgram_IsKilledAndCounted
+TDLTV260PoliteStopTest.EndFromAnotherDesktop_StillCloses
+TDLTV260PoliteStopTest.FullAtomTable_SkipsWithTheRemedy
+TDLTV260PoliteStopTest.KilledVclProgram_LeavesAtoms
+TDLTV260PoliteStopTest.OwnStation_HoldsTheProgramsOfTheDriver
+TDLTV260PoliteStopTest.VclProgram_ClosesAndLeavesNoAtom

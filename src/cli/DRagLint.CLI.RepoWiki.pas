@@ -53,6 +53,8 @@ function RunRepoWikiVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -185,7 +187,7 @@ var
   VBytes: TBytes;
 begin
   VBytes := TEncoding.ASCII.GetBytes(pText);
-  Result := not (TFile.Exists(pFile) and SameBytes(TFile.ReadAllBytes(pFile), VBytes));
+  Result := not (TFile.Exists(pFile) and SameBytes(TSourceFile.ReadAllBytes(pFile), VBytes));
   if Result and not pDry then TFile.WriteAllBytes(pFile, VBytes);
 end;
 
@@ -273,7 +275,7 @@ begin
   AttachProject(pRepoPath, VTables);
   VPages := BuildWikiPages(VTables, FlagGiven('--per-field'));
   VRun := Default(TWikiRun);
-  if not VDry then TDirectory.CreateDirectory(pOut);
+  if not VDry then CreateFolderIfMissing(pOut);
   for VPage in VPages do
   begin
     VRun.Pages := VRun.Pages + [VPage.FileName];

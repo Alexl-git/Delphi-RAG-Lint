@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV250TaintGuard26Test.V250TaintGuard26Check
+	.fix g1 if not PlainIdent(pTable) then Exit before the sink: 0
+	.fix g2 if not PlainIdent(pTable) then raise: 0
+	.fix g3 if not (PlainIdent(pOther) and PlainIdent(pTable)) then begin .. Exit; end: 0
+	.fix g4 anchored TRegEx identifier predicate IsIdentRx: 0
+	.fix g5 guarded value through Format('"%s"', [pTable]): 0
+	.tp t1 POSITIVE CONTROL: guard on ANOTHER variable (pOther) still fires: 1
+	.tp t2 POSITIVE CONTROL: guard without exit still fires: 1
+	.tp t3 POSITIVE CONTROL: guard without not (if PlainIdent(X) then Exit) still fires: 1
+	.tp t4 POSITIVE CONTROL: predicate that restricts no character (LooksFine) still fires: 1
+	.tp t5 POSITIVE CONTROL: predicate whose set admits a quote (AllowsQuote) still fires: 1
+	.tp t6 POSITIVE CONTROL: pTable re-assigned from pOther after the guard still fires: 1
+	.tp t7 POSITIVE CONTROL: guard joined by or still fires: 1

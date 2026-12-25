@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV250hardcodedstr25ShapesTest.C1_ControlsFire
+TDLTV250hardcodedstr25ShapesTest.S1_AllCapsDataFieldSilent
+TDLTV250hardcodedstr25ShapesTest.S2_TraceVariableSilent
+TDLTV250hardcodedstr25ShapesTest.S3_DltTraceCallSilent
+TDLTV250hardcodedstr25ShapesTest.S4_CommandLineTextSilent

@@ -1,0 +1,372 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s7DocP3IdempotencySweepTest.T1IdempotencyCheck
+	.SWEEP A: EVERY symbol block is a fixed point from cycle 2
+	.SWEEP A: cycle-3 apply reports no edits
+	.SWEEP A: every emitted /// line is 7-bit ASCII
+	.SWEEP A: symbols enumerated from the index
+	.SWEEP A: the set of symbols that settle at cycle 2 is EXACTLY the pinned set
+	.SWEEP A: whole-file md5 is a FIXED POINT from cycle 2 (c2 == c3)
+	.SWEEP A: whole-file md5 is a fixed point from cycle ONE (c1 == c2)
+	.SWEEP B: EVERY symbol block is a fixed point from cycle 1 (nothing settles late)
+	.SWEEP B: EVERY symbol block is a fixed point from cycle 2
+	.SWEEP B: cycle-2 apply reports no edits (the binding criterion: a 2nd apply is a zero-byte diff)
+	.SWEEP B: cycle-3 apply reports no edits
+	.SWEEP B: every emitted /// line is 7-bit ASCII
+	.SWEEP B: symbols enumerated from the index
+	.SWEEP B: whole-file md5 is a FIXED POINT from cycle 2 (c2 == c3)
+	.SWEEP C BRANCH: EmptyRemarksOnly cycle-1 action is pinned (extended)
+	.SWEEP C BRANCH: ExamplePlusEmptyRemarks cycle-1 action is pinned (extended)
+	.SWEEP C BRANCH: ExceptionPlusEmptyRemarks cycle-1 action is pinned (extended)
+	.SWEEP C BRANCH: SeeAlsoPlusEmptyRemarks cycle-1 action is pinned (extended)
+	.SWEEP C BRANCH: SincePlusEmptyRemarks cycle-1 action is pinned (extended)
+	.SWEEP C BRANCH: SummaryPlusEmptyRemarks cycle-1 action is pinned (extended)
+	.SWEEP C BRANCH: TwoLineRemarksOnly cycle-1 action is pinned (extended)
+	.SWEEP C BRANCH: WhitespaceRemarksOnly cycle-1 action is pinned (extended)
+	.SWEEP C CONTROL: ExceptionPlusEmptyRemarks still converges at cycle 1 (repair branch, unperturbed)
+	.SWEEP C CONTROL: SummaryPlusEmptyRemarks still converges at cycle 1 (repair branch, unperturbed)
+	.SWEEP C CRITICAL: EmptyRemarksOnly cycle-2 apply makes NO edit
+	.SWEEP C CRITICAL: EmptyRemarksOnly reaches a fixed point (c2 == c3, no unbounded growth)
+	.SWEEP C CRITICAL: ExamplePlusEmptyRemarks cycle-2 apply makes NO edit
+	.SWEEP C CRITICAL: ExamplePlusEmptyRemarks reaches a fixed point (c2 == c3, no unbounded growth)
+	.SWEEP C CRITICAL: SeeAlsoPlusEmptyRemarks cycle-2 apply makes NO edit
+	.SWEEP C CRITICAL: SeeAlsoPlusEmptyRemarks reaches a fixed point (c2 == c3, no unbounded growth)
+	.SWEEP C CRITICAL: SincePlusEmptyRemarks cycle-2 apply makes NO edit
+	.SWEEP C CRITICAL: SincePlusEmptyRemarks reaches a fixed point (c2 == c3, no unbounded growth)
+	.SWEEP C CRITICAL: TwoLineRemarksOnly cycle-2 apply makes NO edit
+	.SWEEP C CRITICAL: TwoLineRemarksOnly reaches a fixed point (c2 == c3, no unbounded growth)
+	.SWEEP C CRITICAL: WhitespaceRemarksOnly cycle-2 apply makes NO edit
+	.SWEEP C CRITICAL: WhitespaceRemarksOnly reaches a fixed point (c2 == c3, no unbounded growth)
+	.SWEEP C GAPPED: GappedEmptyRemarks reaches a fixed point
+	.SWEEP C GUARD NOT OVER-BROAD: ...and is then a fixed point from cycle 2
+	.SWEEP C GUARD NOT OVER-BROAD: NoCommentAtAll GAINS a comment on cycle 1
+	.SWEEP C GUARD NOT OVER-BROAD: a real facts block was written for NoCommentAtAll
+	.SWEEP C GUARD NOT OVER-BROAD: exactly ONE facts fence for NoCommentAtAll
+	.SWEEP C NON-DESTRUCTIVE: ValuePlusEmptyRemarks reaches a fixed point
+	.SWEEP C NON-DESTRUCTIVE: the <value> tag appears exactly once (not duplicated either)
+	.SWEEP C NON-DESTRUCTIVE: the unmodeled hand-written <value> tag SURVIVES all 3 cycles
+	.SWEEP C: EVERY symbol reaches a fixed point from cycle 2 under --qname-scoped apply
+	.SWEEP C: symbols enumerated from the index
+	.SWEEP D FIXED (T3h): DeprecatedWithNestedReturns --strip RESTORES the pristine bytes -- the round-trip holds
+	.SWEEP D FIXED (T3h): DeprecatedWithNestedReturns cycle 2 is IDENTICAL to cycle 1 -- the disclosed residue is gone
+	.SWEEP D FIXED (T3h): DeprecatedWithNestedReturns cycle-2 apply makes NO edit
+	.SWEEP D FIXED (T3h): ExampleWithNestedRemarks --strip RESTORES the pristine bytes -- the round-trip holds
+	.SWEEP D FIXED (T3h): ExampleWithNestedRemarks cycle 2 is IDENTICAL to cycle 1 -- the disclosed residue is gone
+	.SWEEP D FIXED (T3h): ExampleWithNestedRemarks cycle-2 apply makes NO edit
+	.SWEEP D: DeprecatedWithNestedReturns CONVERGES (md5 c2 == c3)
+	.SWEEP D: ExampleWithNestedRemarks CONVERGES (md5 c2 == c3)
+@TDLT3s7DocP3PreserveTagsTest.T1PreserveTagsCheck
+	.AllTags apply #1 exits 0
+	.AllTags apply #1: action=extended (a real facts block was added)
+	.AllTags apply #2: action=unchanged (stable fixed point)
+	.AllTags decl + doc-comment found
+	.AllTags: <deprecated/> survives
+	.AllTags: <example> survives
+	.AllTags: <exception> survives
+	.AllTags: <param> survives
+	.AllTags: <returns> survives
+	.AllTags: <seealso> survives
+	.AllTags: <since> survives
+	.AllTags: <summary> survives
+	.AllTags: a real facts block was added (Called from: CallsAllTags)
+	.AllTags: all five tags still present after a SECOND apply cycle
+	.BareDeprecatedOnly apply #1 exits 0
+	.BareDeprecatedOnly apply #1: action=extended (dispatch-sniff isolation case, genuinely merged)
+	.BareDeprecatedOnly apply #2: action=unchanged (stable fixed point)
+	.BareDeprecatedOnly decl + doc-comment found
+	.BareDeprecatedOnly: NOT nonsensically wrapped in a fabricated <summary> (dispatch sniff genuinely fixed)
+	.BareDeprecatedOnly: a real facts block was added (Called from: CallsBareDeprecatedOnly)
+	.BareDeprecatedOnly: clean <deprecated/> still present, still unwrapped, after a SECOND apply cycle
+	.BareDeprecatedOnly: clean, standalone <deprecated/> survives
+	.BareSeeOnly apply #1 exits 0
+	.BareSeeOnly apply #2: action=unchanged (stable fixed point -- WOULD be "extended" if <see> had been rewritten to <seealso>)
+	.BareSeeOnly byte-identical after a 2nd apply cycle
+	.BareSeeOnly decl + doc-comment found (cycle 2, repair path)
+	.CRITICAL 1 (2nd symptom): <see> is NOT silently rewritten to <seealso> (cycle 2)
+	.CRITICAL 1 (2nd symptom): bare <see cref> round-trips as <see>, verbatim, once the repair path actually runs (cycle 2)
+	.CRITICAL 1 (round 2): <exception> nested inside <example> apply #1 exits 0
+	.CRITICAL 1 (round 2): <exception> nested inside <example>: byte-identical after a 2nd apply cycle
+	.CRITICAL 1 (round 2): <exception> nested inside <example>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.CRITICAL 1 (round 2): <exception> nested inside <example>: full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.CRITICAL 1 (round 2): <exception> nested inside <example>: full nested content survives verbatim, unmangled (cycle 1)
+	.CRITICAL 1 (round 2): <see> nested inside <deprecated> apply #1 exits 0
+	.CRITICAL 1 (round 2): <see> nested inside <deprecated>: byte-identical after a 2nd apply cycle
+	.CRITICAL 1 (round 2): <see> nested inside <deprecated>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.CRITICAL 1 (round 2): <see> nested inside <deprecated>: full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.CRITICAL 1 (round 2): <see> nested inside <deprecated>: full nested content survives verbatim, unmangled (cycle 1)
+	.CRITICAL 1 (round 2): <since> nested inside <exception> apply #1 exits 0
+	.CRITICAL 1 (round 2): <since> nested inside <exception>: byte-identical after a 2nd apply cycle
+	.CRITICAL 1 (round 2): <since> nested inside <exception>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.CRITICAL 1 (round 2): <since> nested inside <exception>: full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.CRITICAL 1 (round 2): <since> nested inside <exception>: full nested content survives verbatim, unmangled (cycle 1)
+	.CRITICAL 1: <exception cref="ENested"> STILL appears exactly once after 3 cycles (did not grow to 2 or 3)
+	.CRITICAL 1: <exception cref="ENested"> appears exactly once -- inside the summary only, no standalone duplicate (cycle 1)
+	.CRITICAL 1: NestedTagsInSummary byte-identical after a 2nd apply cycle
+	.CRITICAL 1: NestedTagsInSummary byte-identical after a 3rd apply cycle (growth -- not disappearance -- was the failure mode here, so idempotency across 3 cycles IS the regression test)
+	.CRITICAL 1: the inline <see> cref is NOT promoted to a standalone <seealso> (cycle 1)
+	.CRITICAL 1: the inline <see> cref is STILL not promoted after 3 cycles
+	.DoA apply #1 (--seealso --since) exits 0
+	.DoA apply #2 (--seealso --since) exits 0
+	.DoA decl + doc-comment found (cycle 1)
+	.DoA: auto <seealso cref=...DoB"/> present inside the fence (cycle 1)
+	.DoA: auto <seealso cref=...DoC"/> present inside the fence (cycle 1)
+	.DoA: auto <since> (git-derived, DIFFERENT from the hand value) present inside the fence (cycle 1)
+	.DoA: hand-written <seealso cref="Unrelated.HandWritten"/> survives (cycle 1)
+	.DoA: hand-written <seealso> appears exactly once (cycle 1)
+	.DoA: hand-written <since> appears exactly once (cycle 1)
+	.DoA: hand-written <since>1.0-hand</since> survives (cycle 1)
+	.EmptyExampleSurvives apply #1 exits 0
+	.EmptyExampleSurvives apply #2: action=unchanged (stable fixed point)
+	.EmptyExampleSurvives byte-identical after a 2nd apply cycle
+	.EmptyExampleSurvives decl + doc-comment found
+	.ExceptionOnlyHasCaller apply #1 exits 0
+	.ExceptionOnlyHasCaller apply #1: action=extended (the UNGUARDED repair branch ran, not a guard-protected no-op)
+	.ExceptionOnlyHasCaller apply #2: action=unchanged (stable fixed point -- tags survive a SECOND cycle, not just the first)
+	.ExceptionOnlyHasCaller decl + doc-comment found
+	.ExceptionOnlyHasCaller: <exception> still present after a SECOND apply cycle
+	.ExceptionOnlyHasCaller: <exception> survives
+	.ExceptionOnlyHasCaller: a real facts block was added (Called from: CallsExceptionOnly)
+	.GappedDeprecatedMessage apply #1 exits 0
+	.GappedDeprecatedMessage apply #2: action=unchanged (stable fixed point)
+	.GappedDeprecatedMessage byte-identical after a 2nd apply cycle
+	.GappedDeprecatedMessage decl + gapped doc-comment found
+	.IMPORTANT 2: <deprecated>message</deprecated> survives with its MESSAGE intact (not collapsed to a bare tag)
+	.IMPORTANT 3: "...mentions <seealso> without any cref..." survives UNTRUNCATED
+	.IMPORTANT 3: "Grows the <seed> lookup table..." survives UNTRUNCATED
+	.IMPORTANT 3: "Marks the routine <deprecatedSoon>..." survives UNTRUNCATED
+	.MINOR 1: deliberately empty <example></example> survives (not dropped)
+	.N2 (T3h) ROUND-TRIP: preserve_tags.DeprecatedWithNestedReturns --strip exits 0
+	.N2 (T3h) ROUND-TRIP: preserve_tags.DeprecatedWithNestedReturns returns to EXACTLY the author's own block
+	.N2 (T3h) ROUND-TRIP: preserve_tags.ExampleWithNestedRemarks --strip exits 0
+	.N2 (T3h) ROUND-TRIP: preserve_tags.ExampleWithNestedRemarks returns to EXACTLY the author's own block
+	.N2 (T3h): "nested remarks" appears exactly ONCE after 3 cycles -- never duplicated into the engine's own remarks prose
+	.N2 (T3h): "nested returns text" appears exactly ONCE after 3 cycles -- never lifted out as a standalone sibling
+	.N2 (T3h): the engine's <remarks> opens straight onto the fence (no author prose adopted)
+	.N2 (T3h): the standalone <returns> is the ENGINE's, marked and refilled from the mined case
+	.NEW IMPORTANT (round 3): <deprecated> nested inside <since> (previously deleted the WHOLE comment) apply #1 exits 0
+	.NEW IMPORTANT (round 3): <deprecated> nested inside <since> (previously deleted the WHOLE comment): byte-identical after a 2nd apply cycle
+	.NEW IMPORTANT (round 3): <deprecated> nested inside <since> (previously deleted the WHOLE comment): byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.NEW IMPORTANT (round 3): <deprecated> nested inside <since> (previously deleted the WHOLE comment): full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.NEW IMPORTANT (round 3): <deprecated> nested inside <since> (previously deleted the WHOLE comment): full nested content survives verbatim, unmangled (cycle 1)
+	.NEW IMPORTANT (round 3): <example> nested inside <since> apply #1 exits 0
+	.NEW IMPORTANT (round 3): <example> nested inside <since>: byte-identical after a 2nd apply cycle
+	.NEW IMPORTANT (round 3): <example> nested inside <since>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.NEW IMPORTANT (round 3): <example> nested inside <since>: full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.NEW IMPORTANT (round 3): <example> nested inside <since>: full nested content survives verbatim, unmangled (cycle 1)
+	.NEW IMPORTANT (round 3): <exception> nested inside <since> apply #1 exits 0
+	.NEW IMPORTANT (round 3): <exception> nested inside <since>: byte-identical after a 2nd apply cycle
+	.NEW IMPORTANT (round 3): <exception> nested inside <since>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.NEW IMPORTANT (round 3): <exception> nested inside <since>: full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.NEW IMPORTANT (round 3): <exception> nested inside <since>: full nested content survives verbatim, unmangled (cycle 1)
+	.NEW IMPORTANT: <DEPRECATED> all-caps (case-insensitive sniff) apply #1 exits 0
+	.NEW IMPORTANT: <DEPRECATED> all-caps (case-insensitive sniff) apply #2 exits 0
+	.NEW IMPORTANT: <DEPRECATED> all-caps (case-insensitive sniff): byte-identical after a 3rd apply cycle (stable fixed point)
+	.NEW IMPORTANT: <DEPRECATED> all-caps (case-insensitive sniff): decl + doc-comment found (cycle 1, not fully deleted)
+	.NEW IMPORTANT: <DEPRECATED> all-caps (case-insensitive sniff): decl + doc-comment found (cycle 2 -- the additive-then-merge mechanism the defect itself relied on)
+	.NEW IMPORTANT: <DEPRECATED> all-caps (case-insensitive sniff): expected content survives (cycle 1)
+	.NEW IMPORTANT: <DEPRECATED> all-caps (case-insensitive sniff): final/canonical content STILL present after 3 cycles
+	.NEW IMPORTANT: <DEPRECATED> all-caps (case-insensitive sniff): final/canonical content present (cycle 2)
+	.NEW IMPORTANT: <DEPRECATED> genuinely recognized, NOT wrapped in a fabricated <summary>
+	.NEW IMPORTANT: <exception> with no cref attribute apply #1 exits 0
+	.NEW IMPORTANT: <exception> with no cref attribute apply #2 exits 0
+	.NEW IMPORTANT: <exception> with no cref attribute: byte-identical after a 3rd apply cycle (stable fixed point)
+	.NEW IMPORTANT: <exception> with no cref attribute: decl + doc-comment found (cycle 1, not fully deleted)
+	.NEW IMPORTANT: <exception> with no cref attribute: decl + doc-comment found (cycle 2 -- the additive-then-merge mechanism the defect itself relied on)
+	.NEW IMPORTANT: <exception> with no cref attribute: expected content survives (cycle 1)
+	.NEW IMPORTANT: <exception> with no cref attribute: final/canonical content STILL present after 3 cycles
+	.NEW IMPORTANT: <exception> with no cref attribute: final/canonical content present (cycle 2)
+	.NEW IMPORTANT: <seealso> with no cref, alongside a real <summary> apply #1 exits 0
+	.NEW IMPORTANT: <seealso> with no cref, alongside a real <summary> apply #2 exits 0
+	.NEW IMPORTANT: <seealso> with no cref, alongside a real <summary>: byte-identical after a 3rd apply cycle (stable fixed point)
+	.NEW IMPORTANT: <seealso> with no cref, alongside a real <summary>: decl + doc-comment found (cycle 1, not fully deleted)
+	.NEW IMPORTANT: <seealso> with no cref, alongside a real <summary>: decl + doc-comment found (cycle 2 -- the additive-then-merge mechanism the defect itself relied on)
+	.NEW IMPORTANT: <seealso> with no cref, alongside a real <summary>: expected content survives (cycle 1)
+	.NEW IMPORTANT: <seealso> with no cref, alongside a real <summary>: final/canonical content STILL present after 3 cycles
+	.NEW IMPORTANT: <seealso> with no cref, alongside a real <summary>: final/canonical content present (cycle 2)
+	.NEW IMPORTANT: TAB before <seealso>'s cref (case-insensitive/whitespace-tolerant sniff) apply #1 exits 0
+	.NEW IMPORTANT: TAB before <seealso>'s cref (case-insensitive/whitespace-tolerant sniff) apply #2 exits 0
+	.NEW IMPORTANT: TAB before <seealso>'s cref (case-insensitive/whitespace-tolerant sniff): byte-identical after a 3rd apply cycle (stable fixed point)
+	.NEW IMPORTANT: TAB before <seealso>'s cref (case-insensitive/whitespace-tolerant sniff): decl + doc-comment found (cycle 1, not fully deleted)
+	.NEW IMPORTANT: TAB before <seealso>'s cref (case-insensitive/whitespace-tolerant sniff): decl + doc-comment found (cycle 2 -- the additive-then-merge mechanism the defect itself relied on)
+	.NEW IMPORTANT: TAB before <seealso>'s cref (case-insensitive/whitespace-tolerant sniff): expected content survives (cycle 1)
+	.NEW IMPORTANT: TAB before <seealso>'s cref (case-insensitive/whitespace-tolerant sniff): final/canonical content STILL present after 3 cycles
+	.NEW IMPORTANT: TAB before <seealso>'s cref (case-insensitive/whitespace-tolerant sniff): final/canonical content present (cycle 2)
+	.NEW IMPORTANT: space before deprecated's closing > apply #1 exits 0
+	.NEW IMPORTANT: space before deprecated's closing > apply #2 exits 0
+	.NEW IMPORTANT: space before deprecated's closing >: byte-identical after a 3rd apply cycle (stable fixed point)
+	.NEW IMPORTANT: space before deprecated's closing >: decl + doc-comment found (cycle 1, not fully deleted)
+	.NEW IMPORTANT: space before deprecated's closing >: decl + doc-comment found (cycle 2 -- the additive-then-merge mechanism the defect itself relied on)
+	.NEW IMPORTANT: space before deprecated's closing >: expected content survives (cycle 1)
+	.NEW IMPORTANT: space before deprecated's closing >: final/canonical content STILL present after 3 cycles
+	.NEW IMPORTANT: space before deprecated's closing >: final/canonical content present (cycle 2)
+	.NEW IMPORTANT: tab-separated <seealso> genuinely recognized, NOT wrapped in a fabricated <summary>
+	.NEW IMPORTANT: unclosed <deprecated> apply #1 exits 0
+	.NEW IMPORTANT: unclosed <deprecated> apply #2 exits 0
+	.NEW IMPORTANT: unclosed <deprecated>: byte-identical after a 3rd apply cycle (stable fixed point)
+	.NEW IMPORTANT: unclosed <deprecated>: decl + doc-comment found (cycle 1, not fully deleted)
+	.NEW IMPORTANT: unclosed <deprecated>: decl + doc-comment found (cycle 2 -- the additive-then-merge mechanism the defect itself relied on)
+	.NEW IMPORTANT: unclosed <deprecated>: expected content survives (cycle 1)
+	.NEW IMPORTANT: unclosed <deprecated>: final/canonical content STILL present after 3 cycles
+	.NEW IMPORTANT: unclosed <deprecated>: final/canonical content present (cycle 2)
+	.NEW IMPORTANT: unclosed <example> apply #1 exits 0
+	.NEW IMPORTANT: unclosed <example> apply #2 exits 0
+	.NEW IMPORTANT: unclosed <example>: byte-identical after a 3rd apply cycle (stable fixed point)
+	.NEW IMPORTANT: unclosed <example>: decl + doc-comment found (cycle 1, not fully deleted)
+	.NEW IMPORTANT: unclosed <example>: decl + doc-comment found (cycle 2 -- the additive-then-merge mechanism the defect itself relied on)
+	.NEW IMPORTANT: unclosed <example>: expected content survives (cycle 1)
+	.NEW IMPORTANT: unclosed <example>: final/canonical content STILL present after 3 cycles
+	.NEW IMPORTANT: unclosed <example>: final/canonical content present (cycle 2)
+	.NEW IMPORTANT: whole comment NOT reduced to just a facts block (the real <summary> is genuinely there)
+	.NestedTagsInSummary apply #1 exits 0
+	.NestedTagsInSummary apply #2 exits 0
+	.NestedTagsInSummary apply #3 exits 0
+	.NestedTagsInSummary decl + doc-comment found (cycle 1)
+	.NestedTagsInSummary: <summary> line 1 (with its inline <see>) survives verbatim (cycle 1)
+	.NestedTagsInSummary: <summary> line 2 (with its inline <exception>) survives verbatim (cycle 1)
+	.NoExoticTags apply #1 exits 0
+	.NoExoticTags apply #1: action=unchanged (nothing hand-written to change, nothing fabricated)
+	.NoExoticTags apply #2: action=unchanged
+	.NoExoticTags decl + doc-comment found
+	.NoExoticTags: <summary> survives
+	.NoExoticTags: no <deprecated/> fabricated
+	.NoExoticTags: no <example> fabricated
+	.NoExoticTags: no <exception> fabricated
+	.NoExoticTags: no <seealso> fabricated
+	.NoExoticTags: no <since> fabricated
+	.PART 3: re-index exits 0
+	.ProseMentionsDeprecatedSoon apply #1 exits 0
+	.ProseMentionsSeeAlso apply #1 exits 0
+	.ProseMentionsSeed apply #1 exits 0
+	.ROUND-TRIP: whole file byte-identical to the pre-apply fixture
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <remarks> nested inside <example> apply #1 exits 0
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <remarks> nested inside <example>: byte-identical after a 2nd apply cycle
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <remarks> nested inside <example>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <remarks> nested inside <example>: full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <remarks> nested inside <example>: full nested content survives verbatim, unmangled (cycle 1)
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <returns> nested inside <deprecated> apply #1 exits 0
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <returns> nested inside <deprecated>: byte-identical after a 2nd apply cycle
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <returns> nested inside <deprecated>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <returns> nested inside <deprecated>: full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.STRUCTURAL 1 (round 3) / N2 (T3h): <returns> nested inside <deprecated>: full nested content survives verbatim, unmangled (cycle 1)
+	.STRUCTURAL 1 (round 3): <param> nested inside <example> apply #1 exits 0
+	.STRUCTURAL 1 (round 3): <param> nested inside <example>: byte-identical after a 2nd apply cycle
+	.STRUCTURAL 1 (round 3): <param> nested inside <example>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.STRUCTURAL 1 (round 3): <param> nested inside <example>: full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.STRUCTURAL 1 (round 3): <param> nested inside <example>: full nested content survives verbatim, unmangled (cycle 1)
+	.STRUCTURAL 1 (round 3): <summary> nested inside <exception> apply #1 exits 0
+	.STRUCTURAL 1 (round 3): <summary> nested inside <exception>: byte-identical after a 2nd apply cycle
+	.STRUCTURAL 1 (round 3): <summary> nested inside <exception>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)
+	.STRUCTURAL 1 (round 3): <summary> nested inside <exception>: full nested content STILL survives verbatim, unmangled, after 3 cycles
+	.STRUCTURAL 1 (round 3): <summary> nested inside <exception>: full nested content survives verbatim, unmangled (cycle 1)
+	.STRUCTURAL 1: no standalone <summary> fabricated from the nested one (exactly one <summary> substring, inside the exception)
+	.STRUCTURAL 1: the nested <param> description is NOT copied into a standalone sibling
+	.TRAP 1: auto <seealso cref=...DoB"/> still appears exactly once (cycle 2, did not double)
+	.TRAP 1: auto <since> still appears exactly once (cycle 2, did not double)
+	.TRAP 1: hand-written <seealso> still appears exactly once (cycle 2, did not double)
+	.TRAP 1: hand-written <since> still appears exactly once (cycle 2, did not double)
+	.TRAP 1: whole file byte-identical after a SECOND --seealso --since apply (no growth/duplication)
+	.every /// line is 7-bit ASCII (PART 3)
+	.every /// line is 7-bit ASCII (PART 4)
+	.every /// line is 7-bit ASCII (PART 5)
+	.every /// line is 7-bit ASCII (cycle 1)
+	.idempotent: whole file byte-identical after the 2nd apply cycle
+	.index exits 0
+	.post-strip: AllTags' hand-written tags all survive
+	.post-strip: BareDeprecatedOnly's clean, standalone <deprecated/> survives
+	.post-strip: ExceptionOnlyHasCaller's <exception> survives
+	.post-strip: NoExoticTags' <summary> survives
+	.post-strip: no drag-lint:auto marker survives anywhere
+	.re-index exits 0
+	.scratch2: index exits 0
+	.scratch2: re-index exits 0
+	.second strip --apply exits 0
+	.second strip --apply is a no-op (byte-identical)
+	.strip --apply exits 0
+	.v(ADP3 T3f): ...and exactly once (carried through, never duplicated)
+	.v(ADP3 T3f): the malformed seealso fragment now round-trips VERBATIM (was a pinned "unmodeled tag" gap before Task 3f)
+@TDLT3s7FieldrepoLookupFilteredRuleTest.T1LookupFilteredCheck
+	.DFM deleted after indexing: no exception, a JSON array comes back
+	.DFM locked by another process: no exception, a JSON array comes back
+	.OFF by default (no --rule, no --enable): no finding
+	.anchored at the field declaration line (start_line)
+	.current filtered holder: exactly one finding
+	.deleted-DFM control: the finding is there while the DFM exists
+	.holder no longer filtered: the marker is reported unused or stale
+	.marker on the declaration: finding suppressed
+	.message names dataset.field, holder and table
+	.no marker: exactly one finding (control for the suppression check)
+	.repo lookup-source prints the marker text with a hash
+	.severity warning
+@TDLT3s7SharedUnitStalenessTest.T1StalenessCheck
+	.--fix converges under A too
+	.--fix converges under B
+	.--fix gains this project's caller
+	.--fix keeps the other project's caller
+	.--fix: A's adoption does not provoke B
+	.A sees its one-time ADOPTION as drift
+	.A sees no drift on the merged block
+	.A still sees no drift on the same block
+	.A wrote a caller list naming its own unit
+	.B sees no drift on the merged block
+	.B still sees no drift after A's adoption
+	.Used in units: is not truncated on a marked unit
+	.a ? entry is still drift
+	.a genuinely new caller is still drift
+	.a marked unit's inbound list is not truncated
+	.a truncated STORED line is still not forgiven
+	.all 7 callers are shown, not the cap's 5
+	.an UNMARKED shared unit keeps old behaviour
+	.an in-closure deletion is still drift
+	.and B reports no drift on it
+	.exactly one END marker in the block
+	.fixture indexed
+	.idempotent under A: no second edit
+	.idempotent under B: no second edit
+	.intrinsic drift is unaffected
+	.no entry is duplicated in the merged list
+	.no marker text leaked into a fact line
+	.no second edit under A on the uncapped block
+	.the --fix path starts from real drift
+	.the Used-in-units fixture clears the cap
+	.the adoption only TAGS: both callers kept, each under its own project
+	.the empty-render block is not deleted under B
+	.the merged block gains this project's caller
+	.the merged block keeps the other project's caller
+	.the uncapped block is stable under A
+@TDLT3s7V152XconstFixTest.T1XconstCheck
+	.a1 exit 0
+	.a10 Word occurrence listed
+	.a11 placed in the implementation
+	.a12 no gate refusal
+	.a13 written project builds
+	.a2 one const declared
+	.a3 target line uses the const
+	.a4 second occurrence replaced
+	.a5 Double context left
+	.a6 Word case label left
+	.a7 const decl left
+	.a8 N replaced reported
+	.a9 Double occurrence listed
+	.b1 exit 0
+	.b2 one const declared
+	.b3 every occurrence replaced
+	.b4 3 replaced reported
+	.b5 written project builds
+	.c1 proposal shown
+	.c2 plan shows the const line
+	.c3 preview wrote nothing
+	.d1 clash REFUSED
+	.d2 bytes identical
+	.e1 exit 0
+	.e2 placed in the interface
+	.e3 default parameter replaced
+	.e4 written project builds
+	.f1 batch withholds the manual fix
+	.f2 batch wrote no constant
+	.g1 extract-constant declared
+	.g2 extract-constant OFF by default
+	.g3 case-magic-numbers fixable + manual only
+	.g3 extract-constant fixable + manual only
+	.g3 large-magic-number fixable + manual only
+	.g3 magic-literal fixable + manual only
+	.g4 control: unrelated rule not manual only

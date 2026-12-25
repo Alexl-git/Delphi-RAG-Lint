@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV240stalereidx24ReindexTest.S1_LintAllReindexesStaleIndex
+TDLTV240stalereidx24ReindexTest.S2_LintReindexesStaleIndex
+TDLTV240stalereidx24ReindexTest.S3_NoReindexKeepsOldBehaviour
+TDLTV240stalereidx24ReindexTest.S4_FreshIndexNotReindexed
+TDLTV240stalereidx24ReindexTest.S5_ReadOnlyIndexOnlyReported

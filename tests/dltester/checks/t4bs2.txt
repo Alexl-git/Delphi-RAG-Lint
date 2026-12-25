@@ -1,0 +1,285 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4bs2ManifestParityTest.T1ManifestParityCheck
+	.win32 and win64 manifests are byte-identical (SHA256)
+	.win32 manifest exposes indexes.sections as an array
+	.win32 manifest parses as valid JSON
+	.win32 manifest present
+	.win64 manifest exposes indexes.sections as an array
+	.win64 manifest parses as valid JSON
+	.win64 manifest present
+@TDLT4bs2MenuTreeGuardTest.T1MenuTreeGuardCheck
+	.golden has rows
+	.json schema = menu-tree/1
+	.json: two roots, five external roots
+	.menu-tree --format json exits 0 and parses
+	.menu-tree --format paths exits 0
+	.no --db -> "menu-tree: need --db"
+	.no --db -> exit 2
+	.paths equal expected-paths.txt cell by cell
+	.positive control: a one-cell golden edit is reported
+	.touched unit -> exit 3 (stale index refused)
+@TDLT4bs2MenuVerbHelpTest.T1MenuVerbHelpCheck
+	.X-26: PrintMenuVerbHelp calls the generated WriteVerbHelp
+	.X-26: PrintMenuVerbHelp has no hard-coded verb text
+	.control: bare --help prints the banner
+	.control: index --help still prints the banner
+	.control: the byte check rejects one extra byte
+	.control: the check detects a hard-coded Writeln
+	.menu-drift --help exit 0
+	.menu-drift --help has no global banner
+	.menu-drift --help mentions --db
+	.menu-drift --help mentions --format
+	.menu-drift --help mentions --output
+	.menu-drift --help mentions --project
+	.menu-drift --help mentions --registry
+	.menu-drift --help mentions --with-dfm
+	.menu-drift --help prints entry help line
+	.menu-drift --help stdout is byte-identical to the registry help lines
+	.menu-drift -h exit 0
+	.menu-drift -h has no global banner
+	.menu-drift -h mentions --db
+	.menu-drift -h mentions --format
+	.menu-drift -h mentions --output
+	.menu-drift -h mentions --project
+	.menu-drift -h mentions --registry
+	.menu-drift -h mentions --with-dfm
+	.menu-drift -h prints entry help line
+	.menu-tree --help exit 0
+	.menu-tree --help has no global banner
+	.menu-tree --help mentions --db
+	.menu-tree --help mentions --format
+	.menu-tree --help mentions --output
+	.menu-tree --help mentions --project
+	.menu-tree --help mentions --root
+	.menu-tree --help mentions --with-dfm
+	.menu-tree --help prints entry help line
+	.menu-tree --help stdout is byte-identical to the registry help lines
+	.menu-tree -h exit 0
+	.menu-tree -h has no global banner
+	.menu-tree -h mentions --db
+	.menu-tree -h mentions --format
+	.menu-tree -h mentions --output
+	.menu-tree -h mentions --project
+	.menu-tree -h mentions --root
+	.menu-tree -h mentions --with-dfm
+	.menu-tree -h prints entry help line
+@TDLT4bs2NestedRoutineSymbolsTest.T1NestedRoutineSymbolsCheck
+	.D1 TwoLoops has TWO local_var Item rows with distinct signatures (TAlpha, TBeta)
+	.D1 control: OneLoop Item.Ping still resolves to duploc.TAlpha.Ping (the rung is alive)
+	.D1 each TwoLoops Item.Ping binds to its OWN declaration (1st -> TAlpha.Ping, 2nd -> TBeta.Ping, distinct lines)
+	.D1 negative control: Late.Item.Ping with no preceding declaration declines; the later one binds
+	.N1 NestedHelper has local_var NestedLocal, NestedOther
+	.N1/N2 qualified_name is Unit.Outer.Nested.X
+	.N2 NestedHelper has for-var local LoopVar
+	.N2 NestedHelper has inline local InlineOne
+	.N3 OuterOne did NOT gain NestedLocal/InlineOne/LoopVar
+	.N3 OuterOne keeps exactly its own two locals
+	.N4 TwinGuest.SharedName has GuestOnly only
+	.N4 TwinHost.SharedName has HostOnly only
+	.N5 ResolvedYadf (space before ;) is a local of OuterOne
+	.NestedHelper is a routine kind
+	.NestedHelper is indexed as a symbol
+	.NestedHelper is qualified by its enclosing routine (nestsyms.OuterOne.NestedHelper)
+	.OuterOne is still indexed exactly once
+	.both SharedName routines are indexed, not collapsed into one
+	.control: NestedHelper has exactly 4 locals (delete one from the fixture -> red)
+	.document --unit public surface is still exactly the 3 interface decls
+	.index exits 0
+	.their qualified names name their DIFFERENT enclosing routines
+@TDLT4bs2ObjectLeakDynarrayCreateTest.T1ObjectLeakDynarrayCreateCheck
+	.B-08: inline `var Labels:= TArray<string>.Create(..)` is not a leak
+	.B-08: qualified `System.TArray<string>.Create(..)` is not a leak
+	.B-08: typed `L:= TArray<Integer>.Create(..)` is not a leak
+	.POSITIVE CONTROL: GenericLeak (TList<Integer>.Create, never freed) still fires
+	.POSITIVE CONTROL: TrueLeak (TStringList.Create, never freed) still fires
+	.SANITY: the linter ran and produced output
+	.exactly the 2 true leaks are reported
+@TDLT4bs2ObjectLeakOwnedTest.T1ObjectLeakOwnedCheck
+	.db built
+	.genuine leak: TLabel.Create(nil) (explicit nil owner) IS flagged
+	.genuine leak: TStringList.Create (no owner) IS flagged
+	.index exits 0
+	.owner-parented lbl (TLabel.Create(Self)) NOT flagged
+@TDLT4bs2ObjectLeakOwnerArgNoStoreTest.T1ObjectLeakOwnerArgNoStoreCheck
+	.TButton.Create(<other variable>) IS still reported store-free (not the idiom)
+	.TButton.Create(AOwner) is NOT reported
+	.TButton.Create(Self), parented to Self is NOT reported
+	.TButton.Create(Self), parented to a PANEL (the converter shape) is NOT reported
+	.TButton.Create(nil) IS reported (explicit nil owner: nobody frees it)
+	.TTimer.Create(Application) is NOT reported
+	.an unowned TStringList.Create IS reported (the rule still works)
+	.the run is store-free (the lint says no index covers the file)
+@TDLT4bs2ObjectLeakPaddedFreeTest.T1ObjectLeakPaddedFreeCheck
+	.POSITIVE CONTROL: TrueLeak IS reported at its own Create line
+	.POSITIVE CONTROL: TrueLeak still fires (the rule is not switched off)
+	.POSITIVE CONTROL: WrongFree -- freeing a DIFFERENT padded var does not launder A
+	.SANITY: fixture has the 5 expected Create sites
+	.SANITY: the linter ran and produced output
+	.padded `Obj  .Free;` is recognised as a free (no leak for PaddedFree)
+	.unpadded `Obj.Free;` still recognised (no regression)
+@TDLT4bs2ObjectLeakSplitChainTest.T1ObjectLeakSplitChainCheck
+	.both dbs built
+	.control: TMyForm.Create(nil) IS still flagged (line 44)
+	.control: TPlainThing.Create IS still flagged (line 52)
+	.fixture lines located
+	.library index exits 0
+	.precondition: fixture indexed TMyForm in the project db
+	.project index exits 0
+	.split-chain owner-parented TMyForm.Create(AOwner) NOT flagged (line 36)
+@TDLT4bs2ParamPrefixIntfBoundTest.T1ParamPrefixIntfBoundCheck
+	.BOUND: TStoreImpl.Save Obj (uImpl.pas:11) silent
+	.CONTROL: TStoreImpl.Extra Count (uImpl.pas:13) fires
+	.INTF: IStore.Save Obj (uIntf.pas:8) fires
+	.LIBRARY control: TRunner.Other Num (uUseLib.pas:12) fires
+	.LIBRARY: TRunner.Run Ctx (uUseLib.pas:11, ILibSvc in the library only) silent under lint --rule
+	.PLAIN: TPlain.Save Obj (uImpl.pas:18) fires
+	.exactly three findings
+@TDLT4bs2ParamPrefixListAutofixTest.T1ParamPrefixListAutofixCheck
+	.CHECK1: AValue accepted (A in default list)
+	.CHECK1: Count reported (no allowed prefix)
+	.CHECK1: FName reported (field prefix F)
+	.CHECK1: Sender exempt (event signature)
+	.CHECK1: both header sites reported for Count
+	.CHECK1: pName accepted (p in default list)
+	.CHECK1: single-letter N exempt (owner card C)
+	.CHECK1: strName accepted (Hungarian allowed)
+	.CHECK2: AValue still accepted
+	.CHECK2: strName reported when Hungarian is off
+	.CHECK3: AValue reported (A not in user list)
+	.CHECK3: pName accepted
+	.CHECK4: FName reported even when F is listed
+	.CHECK5: nothing reported
+	.FIX: FName param renamed to pName (decl)
+	.FIX: FName param renamed to pName (impl+body)
+	.FIX: Hook impls + bodies unchanged
+	.FIX: Plain body renamed
+	.FIX: Plain decl renamed to pCount
+	.FIX: Plain impl renamed to pCount
+	.FIX: interface method declined
+	.FIX: interface-implementing method declined
+	.FIX: output names the declined override rename
+	.FIX: override Hook declined (decl)
+	.FIX: single-letter N not renamed (owner card C)
+	.FIX: virtual Hook declined (decl)
+@TDLT4bs2ParamPrefixOptinTest.T1ParamPrefixOptinCheck
+	.BLANKET: Count NOT renamed
+	.DETECT: param-name-prefix reports Count
+	.ENABLE: Count renamed to pCount
+	.FIXRULE: Count renamed to pCount
+	.RULE: Count renamed to pCount
+@TDLT4bs2PluginSavenotifierQueuedTest.T1PluginSavenotifierQueuedCheck
+	.AfterSave exists (guard anchored to something real)
+	.POSITIVE CONTROL: a planted CreateProcessW fails its check
+	.POSITIVE CONTROL: a planted SpawnIndexerFile call fails its check
+	.POSITIVE CONTROL: a planted StrPCopy fails its check
+	.POSITIVE CONTROL: a planted fixed WideChar buffer fails its check
+	.POSITIVE CONTROL: removing the enqueue fails the queue check
+	.POSITIVE CONTROL: the plant actually changed the copy
+	.QueueFileReindexJob exists
+	.no CreateProcessW anywhere in the unit
+	.no DETACHED_PROCESS anywhere in the unit
+	.no StrPCopy anywhere in the unit
+	.no fixed WideChar command buffer
+	.the AfterSave fallback calls QueueFileReindexJob
+	.the fallback builds the shared file job
+	.the fallback enqueues onto the job queue
+	.the fallback reads the exit code in OnDone
+	.the old name SpawnIndexerFile is gone
+@TDLT4bs2PublicFieldRecordsTest.T1PublicFieldRecordsCheck
+	.R1 a public field on a RECORD is not flagged
+	.R2 a public field on a PACKED RECORD is not flagged
+	.R3 CONTROL: a public field on a CLASS is flagged
+	.R4 CONTROL: a public field on an OBJECT is flagged
+	.R5 exactly two findings
+@TDLT4bs2PurityByvalueParamTest.T1PurityByvalueParamCheck
+	.C1 CONTROL IncVar: stays reported as p0
+	.C2 CONTROL IncOut: stays reported as p0
+	.C3 CONTROL IncSecondVar: stays reported as p1
+	.C4 CONTROL MultiVar: stays reported as p2
+	.C5 CONTROL IncAlias: stays reported as p0
+	.C6 CONTROL CallsIncVarV: stays reported as p0
+	.T1 IncValue: a by-value write is no effect
+	.T2 IncSecond: a by-value write is no effect
+	.T3 MultiName: a by-value write is no effect
+	.T4 IncDefault: a by-value write is no effect
+	.T5 CallsIncVar: a by-value write is no effect
+	.T6 M: a by-value write is no effect
+	.V the fixture index was built
+	.V the routines carry a verdict (12)
+@TDLT4bs2PurityProcTypeCallTest.T1PurityProcTypeCallCheck
+	.C1 CONTROL a direct call of a writing routine is not effect-free
+	.C2 CONTROL pure arithmetic stays effect-free
+	.C3 CONTROL assigning a routine to a proc var (no call) stays effect-free
+	.C4 CONTROL Assigned(P) (no call) stays effect-free
+	.T1 CallTProc is NOT effect-free
+	.T2 CallTFunc is NOT effect-free
+	.T3 CallMethodPtr is NOT effect-free
+	.T4 CallParam is NOT effect-free
+	.T5 BareProc is NOT effect-free
+	.T6 BareFunc is NOT effect-free
+	.T7 BareMethod is NOT effect-free
+	.T8 BareGlobal is NOT effect-free
+	.T9 BareMember is NOT effect-free
+	.V all thirteen routines carry a purity verdict
+	.V the fixture index was built
+	.W BareFunc witness names the procedural read
+	.W BareMember witness names the procedural read
+@TDLT4bs2PuritySymbolLookupCostTest.T1PuritySymbolLookupCostCheck
+	.C1 mean symbol-load cost per lookup is below 0.15 ms
+	.C2 single-row fetches are at most 5% of lookups (the per-file preload serves the rest)
+	.E1 POSITIVE CONTROL both databases hold the fixture's routines
+	.E1 incremental purity verdicts equal a --rebuild
+	.P1 POSITIVE CONTROL the stage looked up >= 1000 symbols
+	.V the fixture index was built
+	.V the profiled re-index printed the symbol-lookup line
+@TDLT4bs2PurityUnitQualifiedWriteTest.T1PurityUnitQualifiedWriteCheck
+	.C1 CONTROL the bare spelling scores the same 'g'
+	.C2 CONTROL a unit-qualified READ is no effect
+	.C3 CONTROL a member write on a LOCAL object is not scored global
+	.T1 uVars.GFlag := True scores a GLOBAL write
+	.T1b and names the unit-level write in its witness
+	.V all four routines carry a purity verdict
+	.V the fixture index was built
+@TDLT4bs2Qcli142GuardTest.T1Qcli142GuardCheck
+	.1 CONTROL a bare-name hit prints no hint
+	.1 CONTROL bare name finds the calls
+	.1 qualified plain find-callers still answers 0 (exit 1)
+	.1 the hint does not recommend usages with the dotted name
+	.1 the hint says the plain form wants the BARE name and names it
+	.2 CONTROL --resolved finds the getter caller
+	.2 plain does not follow the property readers (owner default)
+	.2 plain find-callers on a getter answers only the property's read specifier
+	.3 CONTROL find-callers with the same manifest answers without --db
+	.3 the message says usages does not read the manifest and asks for --db
+	.3 usages with a manifest beside the exe and no --db exits 2
+	.4 CONTROL the store still holds BOTH refs at the qualified site (read-time fix, no store change)
+	.4 POSITIVE CONTROL a plain property read still counts
+	.4 POSITIVE CONTROL two calls on one line (line 43) stay two usages
+	.4 four H.Feed(..) call sites are four usages, not eight
+	.4 no position is listed twice
+	.fixture index built
+@TDLT4bs2RaiseHandleRefsTest.T1RaiseHandleRefsCheck
+	.A. rows equal RaiseHandle.expected.tsv
+	.B. control: the compare FAILS against the expected set minus one line
+	.B. kind 'handle' has a non-zero row count
+	.B. kind 'handle-all' has a non-zero row count
+	.B. kind 'raise' has a non-zero row count
+	.B. kind 'raise-expr' has a non-zero row count
+	.B. kind 'reraise' has a non-zero row count
+	.C. no raise/handle row in the try..finally-only routine (incl. Exception.Create not raised)
+	.C. the handler variable E is never a handle row
+	.C. try..finally emits no handle-all
+	.E. control: the co-located read rows stay in reads (44, 83)
+	.E. text usages prints raises/handles counts
+	.E. the raise row is not counted as a call
+	.E. usages --json parses
+	.E. usages EFoo: handles = 3 (lines 73, 109, 134)
+	.E. usages EFoo: raises = 1 (line 44)
+	.F. HandlerShapes: Handles=4 at 65,67,68,73, Dropped=0 (handle rows are not dropped candidates)
+	.F. ReraiseAt: Dropped=2 (E: EFoo, EFoo.Create not raised)
+	.F. SimpleRaise: Raises=3 at 44,46,47, Dropped=0
+	.F. index stats: Candidates=19 Raise=4 Handle=6 Dropped=9
+	.F. qualified raise is a raise site (Raises=1, EArgumentException, Dropped=0)
+	.F. the chart answered for all four targets
+	.index exits 0

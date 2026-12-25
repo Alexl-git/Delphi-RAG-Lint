@@ -285,6 +285,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.IOUtils;
 
@@ -357,7 +358,7 @@ var
 begin
   Result:= False;
   if not TFile.Exists(APath) then Exit;
-  Lines:= TFile.ReadAllLines(APath, TEncoding.UTF8);
+  Lines:= TSourceFile.ReadAllLines(APath, TEncoding.UTF8);
   if (Length(Lines) = 0) or (Lines[High(Lines)] <> END_LINE) then Exit;
   for var L: string in Lines do
   begin

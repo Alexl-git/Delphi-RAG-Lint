@@ -144,6 +144,7 @@ function AnchorDirForDb(const ADbPath: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
@@ -226,7 +227,7 @@ begin
       live but never reachable to free, so it leaked on every malformed file.
       This unit serves the LSP, a long-running process that reloads this file
       repeatedly, so that leak was not academic. }
-    JVal:= TJSONObject.ParseJSONValue(TFile.ReadAllText(CfgPath));
+    JVal:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(CfgPath));
     try
       if JVal is TJSONObject then
       begin

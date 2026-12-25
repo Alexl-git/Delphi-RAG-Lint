@@ -1,0 +1,25 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210McpToolsTest.FindCallees_Bounded
+TDLV210McpToolsTest.FindCallees_SameAsCli
+TDLV210McpToolsTest.FindCallees_WrongArgument
+TDLV210McpToolsTest.FindUnit_AlreadyUsed
+TDLV210McpToolsTest.FindUnit_QuoteCannotAddASwitch
+TDLV210McpToolsTest.FindUnit_SameAsCli
+TDLV210McpToolsTest.FindUnit_WrongArgument
+TDLV210McpToolsTest.IndexStatus_Current
+TDLV210McpToolsTest.IndexStatus_WrongArgument
+TDLV210McpToolsTest.Instructions_NameTheTools
+TDLV210McpToolsTest.Outline_Bounded
+TDLV210McpToolsTest.Outline_SameAsCli
+TDLV210McpToolsTest.Outline_WrongArgument
+TDLV210McpToolsTest.ReadTools_LeaveTheIndexUnchanged
+TDLV210McpToolsTest.Reindex_BringsTheIndexUpToDate
+TDLV210McpToolsTest.Reindex_RefusesAForeignIndex
+TDLV210McpToolsTest.Reindex_WrongArgument
+TDLV210McpToolsTest.SearchText_Bounded
+TDLV210McpToolsTest.SearchText_SameAsCli
+TDLV210McpToolsTest.SearchText_WrongArgument
+TDLV210McpToolsTest.ToolsList_HasTheTools
+TDLV210McpToolsTest.UnitUsage_SameAsCli
+TDLV210McpToolsTest.UnitUsage_WrongArgument

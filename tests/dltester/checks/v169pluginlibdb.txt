@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169PluginLibDbTest.A1_AncestorsSeesTheLibrary
+TDLV169PluginLibDbTest.D1_DbArgsShape
+TDLV169PluginLibDbTest.E1_DescendantsSeesTheLibrary
+TDLV169PluginLibDbTest.E2_DescendantsOfProjectTypeUnchanged
+TDLV169PluginLibDbTest.F1_FindUnitSeesTheLibrary
+TDLV169PluginLibDbTest.J1_QuoteInSignatureIsEscaped
+TDLV169PluginLibDbTest.S1_PluginUsesTheBuilders
+TDLV169PluginLibDbTest.T1_TypeAtSeesTheLibrary

@@ -13,6 +13,7 @@ program PipeModTests;
   Output: PASS / FAIL lines, then "SUMMARY pass=N fail=M"; exit 0 only when fail=0. }
 
 uses
+  DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.JSON,

@@ -96,6 +96,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.RegularExpressions
   , System.StrUtils
@@ -235,7 +236,7 @@ begin
     Exit;
   if TFile.GetSize(AFile) > MAX_CONFIG_BYTES then
     Exit;
-  var LBytes: TBytes:= TFile.ReadAllBytes(AFile);
+  var LBytes: TBytes:= TSourceFile.ReadAllBytes(AFile);
   var LEnc: TEncoding:= nil;
   var LSkip: Integer:= TEncoding.GetBufferEncoding(LBytes, LEnc, TEncoding.Default);
   Result:= ScanConfigText(AFile, LEnc.GetString(LBytes, LSkip, Length(LBytes) - LSkip));

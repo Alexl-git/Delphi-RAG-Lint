@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230xres23aWithIntrinsicTest.C1NameTargetControl
+TDLV230xres23aWithIntrinsicTest.I1IntegerResults
+TDLV230xres23aWithIntrinsicTest.I2Int64Results
+TDLV230xres23aWithIntrinsicTest.I3CharResult
+TDLV230xres23aWithIntrinsicTest.I4DefaultOfType
+TDLV230xres23aWithIntrinsicTest.I5ConcatOfStrings
+TDLV230xres23aWithIntrinsicTest.N1UndeclaredStaysUnbound
+TDLV230xres23aWithIntrinsicTest.N2UnknownFunctionStaysUnbound
+TDLV230xres23aWithIntrinsicTest.W1ArrayElement
+TDLV230xres23aWithIntrinsicTest.W2DefaultPropertyElement
+TDLV230xres23aWithIntrinsicTest.W3MemberPathElement
+TDLV230xres23aWithIntrinsicTest.W4ReadWriteAndChain
+TDLV230xres23aWithIntrinsicTest.W5TwoSubscriptEntities
+TDLV230xres23aWithIntrinsicTest.W6NonMemberFallsThrough

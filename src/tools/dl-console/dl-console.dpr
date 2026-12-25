@@ -23,6 +23,7 @@ program dl_console;
   It is NOT called dl-console.res: msbuild writes a file of that name itself on every build. }
 
 uses
+  DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
   {$IFDEF DL_EUREKALOG}
   EMemLeaks,
   EResLeaks,

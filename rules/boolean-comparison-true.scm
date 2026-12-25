@@ -4,3 +4,8 @@
   operator: [(kEq) (kNeq)]
   rhs: [(kTrue) (kFalse)])
   @warn)
+; 2.7 CLAIMS27-A: the literal on the left, 'True = X' (reported, no fix).
+((exprBinary
+  lhs: [(kTrue) (kFalse)]
+  operator: [(kEq) (kNeq)])
+  @warn)

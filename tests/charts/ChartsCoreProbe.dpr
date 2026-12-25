@@ -44,6 +44,7 @@ program ChartsCoreProbe;
 {$APPTYPE CONSOLE}
 
 uses
+  DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils
   , System.Classes
   , System.JSON

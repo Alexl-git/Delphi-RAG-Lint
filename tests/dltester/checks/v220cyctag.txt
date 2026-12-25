@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220CycTagListingTest.N1_ProjectGroupNotTagged
+TDLV220CycTagListingTest.N2_NoCopiesOutputUnchanged
+TDLV220CycTagListingTest.P1_CopyGroupUnderHeadingAfterProjectGroup
+TDLV220CycTagListingTest.P2_SummaryCountsSeparately
+TDLV220CycTagListingTest.P3_JsonTagsCopyGroup
+TDLV220CycTagListingTest.PL1_PlanTagsCopyGroup
+TDLV220CycTagListingTest.PL2_PlanProjectAndNoCopiesUnchanged
+TDLV220CycTagListingTest.U1_Helpers
+TDLV220CycTagListingTest.V1_VerifyBesideTaggedListing

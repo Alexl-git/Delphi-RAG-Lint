@@ -1,0 +1,29 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2610bCircularFxTest.T1CircularFxCheck
+	.cycles --fix dry run exit 0
+	.dproj references CUnit + DUnit
+	.edge cunit -> dunit
+	.index exit 0, Fx.sqlite exists
+	.one circular group
+	.the dry run wrote nothing
+	.verdict mechanical
+@TDLPs2610bConverterSandboxTest.T2ConverterSandboxCheck
+	.FixUnit.dfm line 12 = Label2: TLabel
+	.FixUnit.dfm line 7 = Label1: TLabel
+	.FixUnit.pas line 10 = Label1: TLabel;
+	.FixUnit.pas line 11 = Label2: TLabel;
+	.index exit 0, Fix.sqlite exists
+	.index knows TFixForm
+	.three start-*.cmd files
+@TDLPs2610bStaleLibStoreTest.T3StaleLibStoreCheck
+	.CASE A: NO access violation
+	.CASE A: findings are still reported
+	.CASE B: the run WARNS, naming the schema mismatch
+	.CASE D: project-local findings are unchanged by the degradation
+	.current library: NO stale-schema warning (so the warning cannot be unconditional)
+	.current library: findings are reported
+	.current library: no access violation
+	.library index exits 0
+	.project index exits 0
+	.the library index really is stale now (precondition)

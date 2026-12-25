@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV210R19SettingsGuiTest.Revoke_FromTheSettingsTab
+TDLTV210R19SettingsGuiTest.Tab_HoldsPluginPagesAndAskSwitch
+TDLTV210R19SettingsGuiTest.Tab_TwoConsolesAndRestart
+TDLTV210R19SettingsGuiTest.Untick_IsThePermanentYes
+TDLTV210R19SharedStoreTest.PageSave_IsWhatThePluginReads
+TDLTV210R19SharedStoreTest.PluginSave_ShowsOnThePage

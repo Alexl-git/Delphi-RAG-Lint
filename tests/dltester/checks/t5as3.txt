@@ -1,0 +1,530 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT5as3ProjectTagsTest.ProjectTagCheck
+	.A: ProjB caller SURVIVES (the ENG-4 loss)
+	.A: a PRIVATE unit carries no tag
+	.A: an entry in a unit no index holds survives, untagged
+	.A: document --apply ran
+	.A: exactly eight entries
+	.A: the checker agrees -- no drift after A write
+	.A: the list is WHOLE -- no (+N more) window
+	.A: uA.A1 is present and tagged [ProjA]
+	.A: uA.A2 is present and tagged [ProjA]
+	.A: uA.A3 is present and tagged [ProjA]
+	.A: uA.A4 is present and tagged [ProjA]
+	.A: uA.A5 is present and tagged [ProjA]
+	.A: uA.A6 is present and tagged [ProjA]
+	.B: [ProjA]uA.A1 is left as it stands
+	.B: [ProjA]uA.A2 is left as it stands
+	.B: [ProjA]uA.A3 is left as it stands
+	.B: [ProjA]uA.A4 is left as it stands
+	.B: [ProjA]uA.A5 is left as it stands
+	.B: [ProjA]uA.A6 is left as it stands
+	.B: its own legacy entry is now tagged [ProjB]
+	.B: the unclaimed legacy entry survives
+	.CONVERGED: a second ProjA run is byte-identical
+	.CONVERGED: a second ProjB run is byte-identical
+	.CONVERGED: no drift under ProjA
+	.CONVERGED: no drift under ProjB
+	.COVERED 1: B renders its test tagged [ProjB]
+	.COVERED 1: the untagged legacy test entry survives B render
+	.COVERED 2: A (which cannot see the test) keeps B entry
+	.COVERED 2: A keeps the legacy entry
+	.COVERED 3 CONTROL: the untagged legacy entry is still preserved
+	.COVERED 3: B reaps its own entry for the deleted test
+	.COVERED CONVERGED: a second ProjA run is byte-identical
+	.COVERED CONVERGED: a second ProjB run is byte-identical
+	.COVERED CONVERGED: no drift under ProjA
+	.COVERED CONVERGED: no drift under ProjB
+	.COVERED setup: the legacy Covered-by line is in place
+	.FALLBACK setup: the copy has no project_tag row
+	.FALLBACK: with no stored tag the DB base name tags the entries
+	.FORGET --list-tags counts ProjA x6
+	.FORGET --list-tags counts ProjB x1
+	.FORGET --list-tags counts the untagged leftover
+	.FORGET --project removes the tag case-insensitively; emptied entries go
+	.FORGET --rename renames in place
+	.FORGET --untagged drops the unclaimed leftover
+	.FORGET dry run reports six removals
+	.FORGET dry run writes nothing
+	.FORGET the fence is the scope -- prose is untouched
+	.FORGET with no operation is a usage error
+	.NAME setup: A six callers carry [ProjA] again
+	.NAME setup: ProjA indexed into a DB NOT named after it
+	.NAME: doc-drift through that DB sees no drift on [ProjA] entries
+	.NAME: document --apply through that DB leaves the block byte-identical
+	.NAME: lint --rule doc-drift through that DB reports 0 drift
+	.NAME: no entry is ever tagged with the DB file name
+	.REAP CONTROL: the UNTAGGED unseen entry is still preserved
+	.REAP: A entries untouched
+	.REAP: A next run does not touch B entries
+	.REAP: B new caller is recorded
+	.REAP: B tagged entry for a unit it no longer holds is gone
+	.setup: ProjA index does NOT hold uB
+	.setup: ProjB index does NOT hold uA
+	.setup: the legacy block is in place
+	.setup: the unit is NOT marked dl:shared (participation is derived)
+	.setup: uB has left ProjB index
+@TDLT5as3ResidualLinesTest.ResidualCheck
+	.ASCII AttributedExample : every emitted /// line is 7-bit ASCII
+	.ASCII AttributedRemarks : every emitted /// line is 7-bit ASCII
+	.ASCII ExceptionNoCrefBesideSummary : every emitted /// line is 7-bit ASCII
+	.ASCII FencedRemarksTailValue : every emitted /// line is 7-bit ASCII
+	.ASCII FullyModeledControl : every emitted /// line is 7-bit ASCII
+	.ASCII MarkedReturnsTail : every emitted /// line is 7-bit ASCII
+	.ASCII MultiLineExample : every emitted /// line is 7-bit ASCII
+	.ASCII ParaWithInlineSee : every emitted /// line is 7-bit ASCII
+	.ASCII ParamNoNameBesideSummary : every emitted /// line is 7-bit ASCII
+	.ASCII TrailingProseBesideSince : every emitted /// line is 7-bit ASCII
+	.ASCII ValueBesideSummary : every emitted /// line is 7-bit ASCII
+	.AttributedExample a real facts block with Called from: was written
+	.AttributedExample cycle-1 action is pinned (extended)
+	.AttributedExample cycle-2 apply makes NO edit
+	.AttributedExample cycle-3 apply makes NO edit
+	.AttributedExample reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.AttributedRemarks a real facts block with Called from: was written
+	.AttributedRemarks cycle-1 action is pinned (extended)
+	.AttributedRemarks cycle-2 apply makes NO edit
+	.AttributedRemarks cycle-3 apply makes NO edit
+	.AttributedRemarks reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.CONTROL FullyModeledControl: <param> preserved verbatim
+	.CONTROL FullyModeledControl: <returns> preserved verbatim
+	.CONTROL FullyModeledControl: <summary> preserved verbatim
+	.CONTROL FullyModeledControl: each modeled tag appears EXACTLY once (nothing carried through twice)
+	.CONTROL FullyModeledControl: exactly the pristine tag lines plus ONE facts <remarks> block
+	.ExceptionNoCrefBesideSummary a real facts block with Called from: was written
+	.ExceptionNoCrefBesideSummary cycle-1 action is pinned (extended)
+	.ExceptionNoCrefBesideSummary cycle-2 apply makes NO edit
+	.ExceptionNoCrefBesideSummary cycle-3 apply makes NO edit
+	.ExceptionNoCrefBesideSummary reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.FENCE FencedRemarksTailValue: EXACTLY ONE <remarks> element (no duplicate beside a frozen copy)
+	.FENCE FencedRemarksTailValue: PINNED FALLBACK -- the unmodeled tail is NOT preserved (pre-T3f behaviour; see the task report)
+	.FENCE FencedRemarksTailValue: exactly ONE facts fence
+	.FENCE FencedRemarksTailValue: the hand-written <summary> is untouched
+	.FENCE FencedRemarksTailValue: the regenerated fence names the REAL caller
+	.FENCE FencedRemarksTailValue: the stale ghost fact is GONE (facts are still maintained, not frozen)
+	.FencedRemarksTailValue a real facts block with Called from: was written
+	.FencedRemarksTailValue cycle-1 action is pinned (extended)
+	.FencedRemarksTailValue cycle-2 apply makes NO edit
+	.FencedRemarksTailValue cycle-3 apply makes NO edit
+	.FencedRemarksTailValue reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.FullyModeledControl a real facts block with Called from: was written
+	.FullyModeledControl cycle-1 action is pinned (extended)
+	.FullyModeledControl cycle-2 apply makes NO edit
+	.FullyModeledControl cycle-3 apply makes NO edit
+	.FullyModeledControl reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.L1a ValueBesideSummary: it appears EXACTLY once (preserved, not duplicated)
+	.L1a ValueBesideSummary: the real <summary> is still there too
+	.L1a ValueBesideSummary: the unmodeled <value> line survives VERBATIM
+	.L1b ParaWithInlineSee: the author prose around the inline tag is NOT mangled
+	.L1b ParaWithInlineSee: the inline <see cref> is NOT hoisted into a fabricated standalone entry
+	.L1b ParaWithInlineSee: the real <summary> is still there too
+	.L1b ParaWithInlineSee: the whole <para> line survives VERBATIM, inline <see cref> included
+	.L2 MultiLineExample: the four example lines survive as a contiguous run with EXACT indentation
+	.L2 MultiLineExample: the open tag is NOT folded onto the first content line
+	.L3 TrailingProseBesideSince: no FABRICATED empty <summary></summary> appears
+	.L3 TrailingProseBesideSince: the <since> is not ALSO re-emitted as a separate tag
+	.L3 TrailingProseBesideSince: the whole line survives VERBATIM, trailing prose included
+	.MARKED MarkedReturnsTail: EXACTLY ONE <returns> element (no duplicate beside a frozen copy)
+	.MARKED MarkedReturnsTail: PINNED FALLBACK -- the hand tail is NOT preserved (pre-T3f behaviour; see the task report)
+	.MARKED MarkedReturnsTail: the hand-written <summary> is untouched
+	.MARKED MarkedReturnsTail: the regenerated <returns> carries the freshly mined case
+	.MARKED MarkedReturnsTail: the stale marked text is GONE (the engine still regenerates it)
+	.MASK AttributedExample : ...and EXACTLY once
+	.MASK AttributedExample : the real <summary> beside it survives too
+	.MASK AttributedExample : the unrepresentable-by-the-parser tag survives VERBATIM
+	.MASK AttributedRemarks : ...and EXACTLY once
+	.MASK AttributedRemarks : the real <summary> beside it survives too
+	.MASK AttributedRemarks : the unrepresentable-by-the-parser tag survives VERBATIM
+	.MASK AttributedRemarks: the engine still writes its OWN facts <remarks> beside the attributed one (pinned consequence)
+	.MASK ExceptionNoCrefBesideSummary : ...and EXACTLY once
+	.MASK ExceptionNoCrefBesideSummary : the real <summary> beside it survives too
+	.MASK ExceptionNoCrefBesideSummary : the unrepresentable-by-the-parser tag survives VERBATIM
+	.MASK ParamNoNameBesideSummary : ...and EXACTLY once
+	.MASK ParamNoNameBesideSummary : the real <summary> beside it survives too
+	.MASK ParamNoNameBesideSummary : the unrepresentable-by-the-parser tag survives VERBATIM
+	.MarkedReturnsTail a real facts block with Called from: was written
+	.MarkedReturnsTail cycle-1 action is pinned (extended)
+	.MarkedReturnsTail cycle-2 apply makes NO edit
+	.MarkedReturnsTail cycle-3 apply makes NO edit
+	.MarkedReturnsTail reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.MultiLineExample a real facts block with Called from: was written
+	.MultiLineExample cycle-1 action is pinned (extended)
+	.MultiLineExample cycle-2 apply makes NO edit
+	.MultiLineExample cycle-3 apply makes NO edit
+	.MultiLineExample reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.ParaWithInlineSee a real facts block with Called from: was written
+	.ParaWithInlineSee cycle-1 action is pinned (extended)
+	.ParaWithInlineSee cycle-2 apply makes NO edit
+	.ParaWithInlineSee cycle-3 apply makes NO edit
+	.ParaWithInlineSee reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.ParamNoNameBesideSummary a real facts block with Called from: was written
+	.ParamNoNameBesideSummary cycle-1 action is pinned (extended)
+	.ParamNoNameBesideSummary cycle-2 apply makes NO edit
+	.ParamNoNameBesideSummary cycle-3 apply makes NO edit
+	.ParamNoNameBesideSummary reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.STRIP AttributedExample : every pristine /// line is back, verbatim
+	.STRIP AttributedExample : no engine residue survives the strip
+	.STRIP AttributedExample : no leftover empty <remarks> wrapper
+	.STRIP AttributedRemarks : every pristine /// line is back, verbatim
+	.STRIP AttributedRemarks : no engine residue survives the strip
+	.STRIP AttributedRemarks : no leftover empty <remarks> wrapper
+	.STRIP ExceptionNoCrefBesideSummary : every pristine /// line is back, verbatim
+	.STRIP ExceptionNoCrefBesideSummary : no engine residue survives the strip
+	.STRIP ExceptionNoCrefBesideSummary : no leftover empty <remarks> wrapper
+	.STRIP FullyModeledControl : every pristine /// line is back, verbatim
+	.STRIP FullyModeledControl : no engine residue survives the strip
+	.STRIP FullyModeledControl : no leftover empty <remarks> wrapper
+	.STRIP FullyModeledControl : the stripped block is BYTE-IDENTICAL to pristine
+	.STRIP MultiLineExample : every pristine /// line is back, verbatim
+	.STRIP MultiLineExample : no engine residue survives the strip
+	.STRIP MultiLineExample : no leftover empty <remarks> wrapper
+	.STRIP MultiLineExample : the stripped block is BYTE-IDENTICAL to pristine
+	.STRIP ParaWithInlineSee : every pristine /// line is back, verbatim
+	.STRIP ParaWithInlineSee : no engine residue survives the strip
+	.STRIP ParaWithInlineSee : no leftover empty <remarks> wrapper
+	.STRIP ParamNoNameBesideSummary : every pristine /// line is back, verbatim
+	.STRIP ParamNoNameBesideSummary : no engine residue survives the strip
+	.STRIP ParamNoNameBesideSummary : no leftover empty <remarks> wrapper
+	.STRIP TrailingProseBesideSince : every pristine /// line is back, verbatim
+	.STRIP TrailingProseBesideSince : no engine residue survives the strip
+	.STRIP TrailingProseBesideSince : no leftover empty <remarks> wrapper
+	.STRIP TrailingProseBesideSince : the stripped block is BYTE-IDENTICAL to pristine
+	.STRIP ValueBesideSummary : every pristine /// line is back, verbatim
+	.STRIP ValueBesideSummary : no engine residue survives the strip
+	.STRIP ValueBesideSummary : no leftover empty <remarks> wrapper
+	.TrailingProseBesideSince a real facts block with Called from: was written
+	.TrailingProseBesideSince cycle-1 action is pinned (extended)
+	.TrailingProseBesideSince cycle-2 apply makes NO edit
+	.TrailingProseBesideSince cycle-3 apply makes NO edit
+	.TrailingProseBesideSince reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+	.ValueBesideSummary a real facts block with Called from: was written
+	.ValueBesideSummary cycle-1 action is pinned (extended)
+	.ValueBesideSummary cycle-2 apply makes NO edit
+	.ValueBesideSummary cycle-3 apply makes NO edit
+	.ValueBesideSummary reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)
+@TDLT5as3ReturnsMergeTest.Check
+	.Doubler gains a managed Returns: fact line
+	.Doubler keeps its hand-written <returns>
+	.Flag has NO separate Returns: fact line
+	.Flag has Observed cases in the <returns> tag
+	.IDEMPOTENT: file bytes identical after run 2 vs run 1
+	.Pick(Integer) has an Overload line
+	.Pick(string) has an Overload line
+	.apply #1: exit 0
+	.no spurious self Calls: Pick
+@TDLT5as3StaleAnchorTest.Check
+	.ATTRIBUTION: Create block carries Create facts, not Ping facts
+	.ATTRIBUTION: Ping block carries Ping facts, not Create facts
+	.CONTROL: ... and neither block is nested
+	.CONTROL: one --unit pass documents BOTH members
+	.ENCODING: the applied file has no bare LF (CRLF throughout)
+	.ENCODING: the applied file is strict 7-bit ASCII
+	.NESTING: Create doc block does not contain a nested <remarks>
+	.NESTING: the file holds as many </remarks> as <remarks> in each block
+	.RECOVERY: Ping ends up documented above its OWN declaration
+	.RECOVERY: the second command reported success
+	.the --qname pair mined the same facts as the single --unit pass (Create)
+	.the --qname pair mined the same facts as the single --unit pass (Ping)
+	.the first apply succeeded (de-vacuator: the pair must actually run)
+@TDLT5as3StripCollisionTest.Check
+	.A CRITICAL: both implementation bodies SURVIVE
+	.A CRITICAL: reports the NON-DOUBLED counts (tagsRemoved:2, blocksRemoved:1, edits:1)
+	.A CRITICAL: the FIRST overload declaration SURVIVES intact
+	.A CRITICAL: the SECOND overload declaration SURVIVES intact
+	.A CRITICAL: the implementation keyword SURVIVES
+	.A FIXTURE: an engine-owned comment sits directly above the FIRST overload
+	.A FIXTURE: both overload declarations are present after --apply
+	.A FIXTURE: strip_collision.Combine resolves to exactly TWO rows
+	.A FIXTURE: the SECOND overload has NO comment line directly above it
+	.A FIXTURE: the two declarations are on CONSECUTIVE lines
+	.A IDEMPOTENT: a second strip --apply is byte-identical (no further change)
+	.A IDEMPOTENT: re-index before the second strip exits 0
+	.A IDEMPOTENT: the second strip --apply itself exits 0
+	.A ROUND-TRIP: file is BYTE-IDENTICAL to the pre-apply pristine fixture
+	.A: document --qname --apply exits 0
+	.A: document --qname --strip --apply exits 0
+	.A: index exits 0
+	.A: query --name Combine exits 0
+	.A: re-index before strip exits 0
+	.A: skippedCount/skippedFiles are ALWAYS present in --json, even when 0/empty
+	.B FIXTURE: BOTH files independently gained an engine marker
+	.B FIXTURE: dup.Widget resolves across exactly TWO files
+	.B FIXTURE: the ordering probe returned at least one row with a non-empty file property
+	.B IMPORTANT 2: the NAMED file was stripped back to pristine
+	.B IMPORTANT 2: the OTHER file was NOT touched
+	.B IMPORTANT: --json also reports skippedCount:1
+	.B IMPORTANT: --json skippedFiles names the OTHER file
+	.B IMPORTANT: a note names how many OTHER matches in how many OTHER files were skipped
+	.B: document --qname --strip --apply exits 0
+	.B: document --unit (X) --apply exits 0
+	.B: document --unit (Y) --apply exits 0
+	.B: index exits 0
+	.B: query --name Widget (pre-strip ordering probe) exits 0
+	.B: re-index before strip exits 0
+	.B: the JSON-mode re-check of the same strip exits 0
+	.B: the summary line names exactly ONE file path
+@TDLT5as3StripParamkeepTest.Check
+	.1. marked <summary> SURVIVES with the typed text (D-4; apply and strip agree)
+	.2. marked <returns> is REMOVED
+	.3. marked <param> SURVIVES completely untouched (marker AND typed text intact)
+	.4. dry-run reports the exact counts (1 tag, 0 blocks)
+	.5. second strip --apply is a no-op (byte-identical)
+	.dry-run --strip exits 0
+	.index exits 0
+	.strip --apply exits 0
+@TDLT5as3StripStaticTest.Check
+	.Scenario A: dry-run exits 0
+	.Scenario A: dry-run reports the exact counts (4 tags, 2 blocks)
+	.Scenario A: index exits 0
+	.Scenario A: strip --apply exits 0
+	.Scenario A: whole-file strip result is byte-identical to the hand-computed expected text
+	.Scenario B: --qname --strip --apply exits 0
+	.Scenario B: GapDoc decl survives (scope did not delete the declaration itself)
+	.Scenario B: GapDoc marked <param> line is gone
+	.Scenario B: GapDoc marked <summary> line is gone
+	.Scenario B: LegacyParam legacy AUTO_PARAM line is completely untouched
+	.Scenario B: MultiLineReturns two-line marked tag is completely untouched
+	.Scenario B: an UNRELATED region (FenceOnly fence) is completely untouched
+	.Scenario B: index exits 0
+	.Scenario B: reports the exact counts (2 tags, 0 blocks - GapDoc only)
+	.Scenario C: --strip + --stubs exits 2
+@TDLT5as3StripWrongsymbolTest.WrongSymbolCheck
+	.A CONTROL: --qname Alpha --strip reports 1 tag, 1 block, 1 edit
+	.A CONTROL: --qname Alpha --strip reports applied:true
+	.A CONTROL: Alpha block is now GONE
+	.A CONTROL: both declarations still survive after the real strip
+	.A CONTROL: document --qname Alpha --strip --apply exits 0
+	.A CONTROL: rule 5 leaves no stray blank -- exactly one blank line between interface and Alpha declaration
+	.A CRITICAL: --qname Beta --strip reports ZERO removals (Beta has no doc block of its own)
+	.A CRITICAL: --qname Beta --strip reports applied:false (nothing was written)
+	.A CRITICAL: Alpha AUTO_BEGIN..AUTO_END facts fence survives
+	.A CRITICAL: Alpha marked <summary> survives
+	.A CRITICAL: both declarations survive intact
+	.A CRITICAL: the file is BYTE-IDENTICAL to the pristine fixture -- Alpha block was NOT deleted
+	.A PREMISE: strip_wrongsymbol.Beta resolves to exactly ONE row
+	.A: document --qname Beta --strip --apply exits 0
+	.A: query --name Beta exits 0
+	.B (pinned, pre-existing): a gapped block between two blanks leaves the two blanks adjacent
+	.B CRITICAL: Gamma marked <summary> is GONE
+	.B CRITICAL: applied:true -- the gapped block was actually written away
+	.B CRITICAL: the one-blank-line gap is STILL stripped (1 tag, 0 blocks, 1 edit)
+	.B IDEMPOTENT: a second --qname Gamma --strip --apply is byte-identical
+	.B IDEMPOTENT: re-index before the second strip exits 0
+	.B IDEMPOTENT: the second strip --apply itself exits 0
+	.B: Alpha block is UNTOUCHED (scoped strip does not leak backwards)
+	.B: Epsilon block is UNTOUCHED (scoped strip does not leak forwards)
+	.B: Gamma declaration survives
+	.B: document --qname Gamma --strip --apply exits 0
+	.B: the blank line that formed the gap still sits directly above Gamma declaration
+	.C: Epsilon block is still present
+	.C: a TWO-blank-line gap is rejected -- zero removals
+	.C: document --qname Epsilon --strip --apply exits 0
+	.C: the file is BYTE-IDENTICAL to pristine
+	.D PREMISE: all five declarations survive the whole-file strip
+	.D PREMISE: all four blocks ARE engine-owned -- the windowless path removes 4 tags and 1 block
+	.D PREMISE: no drag-lint:auto marker survives anywhere in the file
+	.D: document --unit --strip --apply exits 0
+	.E CRITICAL: Zeta marked <summary> is GONE
+	.E CRITICAL: an ordinary-comment gap IS stripped (1 tag, 0 blocks, 1 edit)
+	.E CRITICAL: applied:true
+	.E CRITICAL: the ordinary // comment in the gap SURVIVES untouched
+	.E: Alpha block is UNTOUCHED
+	.E: Gamma and Epsilon blocks are UNTOUCHED
+	.E: Zeta declaration survives
+	.E: document --qname Zeta --strip --apply exits 0
+	.ENCODING: case a stays 7-bit ASCII, CRLF, no BOM
+	.ENCODING: case b stays 7-bit ASCII, CRLF, no BOM
+	.ENCODING: case c stays 7-bit ASCII, CRLF, no BOM
+	.ENCODING: case d stays 7-bit ASCII, CRLF, no BOM
+	.ENCODING: case e stays 7-bit ASCII, CRLF, no BOM
+	.ENCODING: case f stays 7-bit ASCII, CRLF, no BOM
+	.F AGREEMENT [Alpha, no gap (block ends directly above the decl)]: apply and strip reach the SAME verdict
+	.F AGREEMENT [Beta, another DECLARATION in the gap]: apply and strip reach the SAME verdict
+	.F AGREEMENT [Epsilon, TWO blank lines (outside the window)]: apply and strip reach the SAME verdict
+	.F AGREEMENT [Gamma, ONE BLANK line in the gap]: apply and strip reach the SAME verdict
+	.F AGREEMENT [Zeta, an ordinary // COMMENT in the gap]: apply and strip reach the SAME verdict
+	.F DIRECTION [Alpha, no gap (block ends directly above the decl)]: that shared verdict is 'attributed'
+	.F DIRECTION [Beta, another DECLARATION in the gap]: that shared verdict is 'NOT attributed'
+	.F DIRECTION [Epsilon, TWO blank lines (outside the window)]: that shared verdict is 'NOT attributed'
+	.F DIRECTION [Gamma, ONE BLANK line in the gap]: that shared verdict is 'attributed'
+	.F DIRECTION [Zeta, an ordinary // COMMENT in the gap]: that shared verdict is 'attributed'
+	.F: Alpha -- apply reports either extended or created (not a third state)
+	.F: Alpha -- both dry runs exit 0
+	.F: Alpha -- strip output actually CARRIES a tagsRemoved field
+	.F: Beta -- apply reports either extended or created (not a third state)
+	.F: Beta -- both dry runs exit 0
+	.F: Beta -- strip output actually CARRIES a tagsRemoved field
+	.F: Epsilon -- apply reports either extended or created (not a third state)
+	.F: Epsilon -- both dry runs exit 0
+	.F: Epsilon -- strip output actually CARRIES a tagsRemoved field
+	.F: Gamma -- apply reports either extended or created (not a third state)
+	.F: Gamma -- both dry runs exit 0
+	.F: Gamma -- strip output actually CARRIES a tagsRemoved field
+	.F: Zeta -- apply reports either extended or created (not a third state)
+	.F: Zeta -- both dry runs exit 0
+	.F: Zeta -- strip output actually CARRIES a tagsRemoved field
+	.F: all ten probes were dry runs -- the fixture copy is byte-identical to the original
+	.PREMISE SHAPE 1: Alpha block ENDS on line BetaLine-2, i.e. inside Beta tolerated window
+	.PREMISE SHAPE 1: Alpha carries a /// block; Beta carries NONE
+	.PREMISE SHAPE 1: Beta is declared on the line DIRECTLY after Alpha
+	.PREMISE SHAPE 1: the intervening line (BetaLine-1) is NOT blank -- it is Alpha declaration
+	.PREMISE SHAPE 2: exactly ONE blank line sits between Gamma /// block and its declaration
+	.PREMISE SHAPE 3: TWO blank lines sit between Epsilon /// block and its declaration
+	.PREMISE SHAPE 4: exactly ONE intervening line sits between Zeta /// block and its declaration
+	.PREMISE SHAPE 4: that intervening line is NOT a declaration -- it is an ordinary // comment
+	.PREMISE SHAPE 4: that intervening line is NOT blank
+	.PREMISE: all five interface declarations are found
+	.a: index exits 0
+	.b: index exits 0
+	.c: index exits 0
+	.d: index exits 0
+	.e: index exits 0
+	.f: index exits 0
+@TDLT5as3SummaryOnlyTest.Check
+	.1. action = extended (repair path, NOT a fresh second insert)
+	.1. exactly one <returns> tag in Echo3 block (no duplicate block)
+	.1. no duplicate <summary> tag in Echo3 block
+	.2. the empty hand-written <summary> is removed
+	.3. facts block present with Called from:
+	.3. managed <returns> present with the mined Observed case
+	.4. idempotent: file byte-identical after reindex + 2nd apply
+	.4. second apply reports applied=false
+	.4. second apply reports edits=0
+	.Echo3 decl found
+	.document --qname --apply exits 0
+	.index exits 0
+@TDLT5as3TagOccurrenceTest.TagOccurrenceCheck
+	.A1: the nested <returns> survives verbatim inside <deprecated>
+	.A2: nested returns text appears EXACTLY ONCE -- never lifted out as a standalone sibling
+	.A3: the standalone <returns> is the ENGINE, marked, refilled from the mined case
+	.A4: no Returns: fact line beside the marked tag (IncludeReturns is False for an engine-owned returns)
+	.B1: the nested <remarks> survives verbatim inside <example>
+	.B2: nested remarks appears EXACTLY ONCE -- never duplicated into the engine own remarks prose
+	.B3: the engine <remarks> opens straight onto the fence (no author prose line adopted)
+	.C1: BOTH <since> tags survive (register D11)
+	.C2: each <since> appears exactly once -- carried through, not duplicated
+	.D1: BOTH <summary> tags survive (same class as D11, different tag)
+	.D2: each <summary> appears exactly once
+	.E-1 (TwoRemarksNoFacts): the FIRST <remarks> survives
+	.E-1 (TwoRemarksWithFacts): the FIRST <remarks> survives
+	.E-2 (TwoRemarksNoFacts): the SURPLUS <remarks> survives (v210 DOCAPPLY: the block is left alone)
+	.E-2 (TwoRemarksWithFacts): the SURPLUS <remarks> survives (v210 DOCAPPLY: the block is left alone)
+	.E-2-1: all FOUR tags survive when TWO different tags each have a surplus
+	.E-2-2: each of the four appears exactly once
+	.E-2-3: all four tags stay in the order the AUTHOR wrote them
+	.E-3 (TwoRemarksNoFacts): the block is byte-identical to what the author wrote (nothing duplicated, nothing dropped)
+	.E-3 (TwoRemarksWithFacts): the block is byte-identical to what the author wrote (nothing duplicated, nothing dropped)
+	.E1: BOTH <returns> tags survive
+	.E2: each <returns> appears exactly once
+	.E3: the mined case still goes to the managed Returns: fact line (the first tag is hand-written)
+	.F1: the tag nested inside a GENUINELY STANDALONE <summary> survives verbatim, unmangled
+	.F2: no standalone <exception> was fabricated from the nested one (exactly one <exception)
+	.FIXTURE (a): the <remarks> really is NESTED inside <example>
+	.FIXTURE (a): the <returns> really is NESTED inside <deprecated> (one line, one span)
+	.FIXTURE (b): TwoReturnsTags really carries TWO standalone <returns> tags
+	.FIXTURE (b): TwoSinceAndTwoSummary really carries a surplus of TWO DIFFERENT tags
+	.FIXTURE (b): TwoSinceTags really carries TWO standalone <since> tags
+	.FIXTURE (b): TwoSummaryTags really carries TWO standalone <summary> tags
+	.FIXTURE (b): both TwoRemarks shapes really carry TWO standalone <remarks> tags
+	.FIXTURE F: the control summary really has a tag nested INSIDE its own prose
+	.FIXTURE G: the control really has prose on its own line and an EMPTY <summary>
+	.FIXTURE: all 12 doc blocks were located
+	.G1: the leading prose is still adopted into the <summary> (the parser fallback still fires)
+	.G2: prose is adopted even on the FILTERED-VIEW path, with a whitespace <summary> body
+	.G3: ...and the exotic tag that put it on that path is still there
+	.H1: the plain, fully-documented shape is emitted EXACTLY as expected (no churn)
+	.IDEMPOTENT: NestedRemarksInExample block is byte-identical across all 3 cycles
+	.IDEMPOTENT: NestedReturnsInDeprecated block is byte-identical across all 3 cycles
+	.IDEMPOTENT: NestedTagsInSummary block is byte-identical across all 3 cycles
+	.IDEMPOTENT: PlainDocumented block is byte-identical across all 3 cycles
+	.IDEMPOTENT: PrefixProseBlankSummaryExotic block is byte-identical across all 3 cycles
+	.IDEMPOTENT: PrefixProseEmptySummary block is byte-identical across all 3 cycles
+	.IDEMPOTENT: TwoRemarksNoFacts block is byte-identical across all 3 cycles
+	.IDEMPOTENT: TwoRemarksWithFacts block is byte-identical across all 3 cycles
+	.IDEMPOTENT: TwoReturnsTags block is byte-identical across all 3 cycles
+	.IDEMPOTENT: TwoSinceAndTwoSummary block is byte-identical across all 3 cycles
+	.IDEMPOTENT: TwoSinceTags block is byte-identical across all 3 cycles
+	.IDEMPOTENT: TwoSummaryTags block is byte-identical across all 3 cycles
+	.IDEMPOTENT: cycle 2 reports ZERO edits (not merely identical bytes)
+	.IDEMPOTENT: cycle 3 reports ZERO edits
+	.IDEMPOTENT: whole-file md5 is a fixed point from cycle 1 (c1 == c2 == c3)
+	.ROUND-TRIP (pinned pre-existing): ...and what PrefixProseBlankSummaryExotic leaves is the ADOPTED summary, nothing lost
+	.ROUND-TRIP (pinned pre-existing): ...and what PrefixProseEmptySummary leaves is the ADOPTED summary, nothing lost
+	.ROUND-TRIP (pinned pre-existing): PrefixProseBlankSummaryExotic does NOT round-trip
+	.ROUND-TRIP (pinned pre-existing): PrefixProseEmptySummary does NOT round-trip
+	.ROUND-TRIP: NestedRemarksInExample returns to EXACTLY what the author wrote
+	.ROUND-TRIP: NestedReturnsInDeprecated returns to EXACTLY what the author wrote
+	.ROUND-TRIP: NestedTagsInSummary returns to EXACTLY what the author wrote
+	.ROUND-TRIP: PlainDocumented returns to EXACTLY what the author wrote
+	.ROUND-TRIP: TwoRemarksNoFacts returns to EXACTLY what the author wrote
+	.ROUND-TRIP: TwoRemarksWithFacts returns to EXACTLY what the author wrote
+	.ROUND-TRIP: TwoReturnsTags returns to EXACTLY what the author wrote
+	.ROUND-TRIP: TwoSinceAndTwoSummary returns to EXACTLY what the author wrote
+	.ROUND-TRIP: TwoSinceTags returns to EXACTLY what the author wrote
+	.ROUND-TRIP: TwoSummaryTags returns to EXACTLY what the author wrote
+	.ROUND-TRIP: not one drag-lint marker survives the strip
+	.cycle 1 : --json payload is non-empty and carries an edits count
+	.cycle 1 : document --unit --apply exits 0
+	.cycle 1 : index exits 0
+	.cycle 2 : --json payload is non-empty and carries an edits count
+	.cycle 2 : document --unit --apply exits 0
+	.cycle 2 : index exits 0
+	.cycle 3 : --json payload is non-empty and carries an edits count
+	.cycle 3 : document --unit --apply exits 0
+	.cycle 3 : index exits 0
+	.every byte written back is 7-bit ASCII
+	.pre-strip index exits 0
+	.strip --apply exits 0
+@TDLT5as3UnhandledTagsTest.Check
+	.1. apply reports edits=4 for the whole unit (TWO decls repaired x delete+insert)
+	.2. HasException doc-comment span is byte-identical to before the apply
+	.3. FIXTURE: exactly one <value> line before the apply
+	.3. HasValueTag FIXED (T7): the decl now carries a harvested <summary>
+	.3. HasValueTag: exactly ONE <value> tag (preserved, not duplicated)
+	.3. HasValueTag: the hand-written <value> line is BYTE-IDENTICAL after the repair
+	.4. <deprecated/> survives verbatim
+	.4. <example> survives verbatim
+	.4. <seealso> survives verbatim
+	.4. <since> survives verbatim
+	.4. HasSinceSeeAlsoExampleDeprecated decl + doc-comment found
+	.4. fixed emission order: deprecated -> example -> seealso -> since
+	.4. the now-empty, now-redundant <remarks></remarks> is correctly gone (omit-when-empty)
+	.5. hand-written <exception> survives verbatim
+	.5. hand-written <value> survives verbatim (unmodeled tag type)
+	.5. the paired marked-empty <returns> is correctly GONE (T3 omit-when-empty)
+	.6. idempotent: file byte-identical on a 2nd --stubs --apply cycle
+	.document --unit --stubs --apply exits 0
+	.index exits 0
+@TDLT5as3ValuetagCallerTest.Check
+	.1. action = extended (repair branch on the FIRST apply)
+	.1. edits = 2 (delete+insert pair)
+	.2. ...and EXACTLY once (carried through, never duplicated)
+	.2. hand-written <value> survives VERBATIM on its own line
+	.3. hand-written <example> still survives verbatim
+	.4. a NEW facts block with Called from: is present
+	.5. second apply cycle: action = unchanged (a stable fixed point)
+	.5. second apply cycle: file byte-identical
+	.apply exits 0
+	.index exits 0
+@TDLT5as3WiringTest.Check
+	.1. PRECONDITION: the DI extractor produced a di_bindings row for the fixture shape
+	.2. TFolderService renders Registered as: IFolderService (singleton)
+	.2. de-vacuator: TFolderService got a doc block
+	.3. TUnregistered has NO Registered as: line
+	.4. a second apply after a reindex is byte-identical
+	.5. TFolderService renders a Dataset: line from the seeded orm_links row
+	.5. it names the relation and its leading columns, in position order
+	.5. the DI half is still rendered alongside it
+	.ENCODING: the applied file has no bare LF (CRLF throughout)
+	.ENCODING: the applied file is strict 7-bit ASCII
+	.apply exits 0
+	.index exits 0
+@TDLT5as3WrapTest.Check
+	.document --apply #1 exits 0
+	.every harvested word survives the wrap
+	.idempotent: byte-identical after reindex + 2nd apply
+	.index exits 0
+	.no breakable /// line exceeds 100 chars
+	.the hand-written <summary> is still exactly ONE line
+	.the hand-written <summary> still exceeds the wrap width (untouched)

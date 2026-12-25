@@ -1,0 +1,1226 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLCrAmbiguousCallsTest.AtLeastOneSite
+TDLCrAmbiguousCallsTest.CallsUnknownCarriesFile
+TDLCrAmbiguousCallsTest.CallsUnknownUnverified
+TDLCrAmbiguousCallsTest.ExcludesCallsAlpha
+TDLCrAmbiguousCallsTest.ExcludesCallsBeta
+TDLCrAmbiguousCallsTest.IncludesCallsUnknown
+TDLCrAmbiguousCallsTest.JsonIsArray
+TDLCrAmbiguousCallsTest.ResolvedScopeEmpty
+TDLCrAmbiguousCallsTest.ResolvedScopeExitZero
+TDLCrAmbiguousCallsTest.TextMentionsCallsUnknown
+TDLCrAmbiguousCallsTest.TextOmitsCallsAlpha
+TDLCrB1ResidualTypingTest.EnumValuesReconciliationAgrees
+TDLCrB1ResidualTypingTest.IndexBuilt
+TDLCrB1ResidualTypingTest.InheritedInHelperBindsHelpedMethod
+TDLCrB1ResidualTypingTest.ProgramConstBindsRecordField
+TDLCrB1ResidualTypingTest.ProgramVarBindsMethod
+TDLCrB1ResidualTypingTest.UnknownReceiverStaysUnbound
+TDLCrB1ResidualTypingTest.UsedUnitVarBindsRecordField
+@TDLCrBindNearestDccTest.CaseCompiles
+	.A no hiding: both base overloads reachable
+	.B kid without overload hides the base
+	.C kid with overload lets the lookup go on
+	.D override without overload does NOT hide the sibling overload
+	.E override with overload keeps the sibling visible
+	.F reintroduce without overload hides
+	.G override that renames its parameter (names take no part in override matching)
+	.H control: override that changes the parameter TYPE is refused
+	.P control: no such overload anywhere (wrong argument type is refused)
+TDLCrBindNearestDccTest.RenamedParamOverrideDispatches
+TDLCrBindNearestWinsTest.ControlArityBound
+TDLCrBindNearestWinsTest.ControlArityEdge
+TDLCrBindNearestWinsTest.ControlBaseBound
+TDLCrBindNearestWinsTest.ControlBaseEdge
+TDLCrBindNearestWinsTest.ControlSiblingInterfacesAmbiguous
+TDLCrBindNearestWinsTest.ControlSiblingOverloadBound
+TDLCrBindNearestWinsTest.ControlSiblingOverloadEdge
+TDLCrBindNearestWinsTest.ControlTieEdge
+TDLCrBindNearestWinsTest.ControlTieNoBound
+TDLCrBindNearestWinsTest.EdgeMapPopulated
+TDLCrBindNearestWinsTest.InterfaceChainBound
+TDLCrBindNearestWinsTest.InterfaceChainEdge
+TDLCrBindNearestWinsTest.NoOverloadIntBound
+TDLCrBindNearestWinsTest.NoOverloadIntEdge
+TDLCrBindNearestWinsTest.NoOverloadSiblingBound
+TDLCrBindNearestWinsTest.NoOverloadSiblingEdge
+TDLCrBindNearestWinsTest.OverloadOverrideBound
+TDLCrBindNearestWinsTest.OverloadOverrideEdge
+TDLCrBindNearestWinsTest.OverrideInheritedBound
+TDLCrBindNearestWinsTest.OverrideInheritedEdge
+TDLCrBindNearestWinsTest.OverrideOwnBound
+TDLCrBindNearestWinsTest.OverrideOwnEdge
+TDLCrBindNearestWinsTest.ParenlessBareBound
+TDLCrBindNearestWinsTest.ParenlessBareEdge
+TDLCrBindNearestWinsTest.ParenlessDottedBound
+TDLCrBindNearestWinsTest.ParenlessDottedEdge
+TDLCrBindNearestWinsTest.ReintroduceBound
+TDLCrBindNearestWinsTest.ReintroduceEdge
+TDLCrBindNearestWinsTest.RenamedParamBound
+TDLCrBindNearestWinsTest.RenamedParamEdge
+TDLCrCallPathTest.ExactOrderedChain
+TDLCrCallPathTest.JsonFirstNode
+TDLCrCallPathTest.JsonFound
+TDLCrCallPathTest.JsonFourNodes
+TDLCrCallPathTest.JsonLastNode
+TDLCrCallPathTest.NoPathExitOne
+TDLCrCallPathTest.NoPathJsonFoundFalse
+TDLCrCallPathTest.NoPathMessage
+TDLCrCallPathTest.PathExitZero
+TDLCrCallPathTest.TextMentionsStepA
+TDLCrCallPathTest.TextMentionsStepB
+TDLCrCallPathTest.TextMentionsStepC
+TDLCrCallPathTest.TextMentionsStepD
+TDLCrCalledFromResolvedTest.BackupWritten
+TDLCrCalledFromResolvedTest.CalledFromLinePresent
+TDLCrCalledFromResolvedTest.CallsAlphaIsPlain
+TDLCrCalledFromResolvedTest.ExcludesCallsBeta
+TDLCrCalledFromResolvedTest.IncludesCallsAlpha
+TDLCrCalledFromResolvedTest.IncludesCallsUnknownMarked
+TDLCrCalledfromUsesScopeTest.CreateExcludesFarunit
+TDLCrCalledfromUsesScopeTest.CreateHasCalledFromLine
+TDLCrCalledfromUsesScopeTest.CreateIncludesNearBuild
+TDLCrCalledfromUsesScopeTest.PingExcludesFarFake
+TDLCrCalledfromUsesScopeTest.PingIncludesNearPoke
+TDLCrCalledfromUsesScopeTest.TypeExcludesFarunit
+TDLCrCalledfromUsesScopeTest.TypeIncludesNearunit
+TDLCrCallgraphTest.CallersDirection
+TDLCrCallgraphTest.CycleMarksBackEdge
+TDLCrCallgraphTest.CycleMentionsPing
+TDLCrCallgraphTest.CycleMentionsPong
+TDLCrCallgraphTest.CycleOutputBounded
+TDLCrCallgraphTest.CycleTerminates
+TDLCrCallgraphTest.Depth1Present
+TDLCrCallgraphTest.Depth2Present
+TDLCrCallgraphTest.Depth3AbsentUnderCap
+TDLCrCallgraphTest.Depth3ReachesStepD
+TDLCrCallgraphTest.ExitsZero
+TDLCrCallgraphTest.JsonChildQname
+TDLCrCallgraphTest.JsonRootHasOneChild
+TDLCrCallgraphTest.JsonRootQname
+TDLCrCallgraphTest.RootPresent
+TDLCrCallsResolvedTest.BackupWritten
+TDLCrCallsResolvedTest.CallsLinePresent
+TDLCrCallsResolvedTest.ExcludesBareRun
+TDLCrCallsResolvedTest.ExcludesBareRunWithTwoTargets
+TDLCrCallsResolvedTest.ExcludesIntrinsicSetLength
+TDLCrCallsResolvedTest.IncludesExternalHelperFallback
+TDLCrCallsResolvedTest.IncludesResolvedOtherRun
+TDLCrCallsResolvedTest.IncludesResolvedWorkerRun
+TDLCrCallsResolvedTest.SecondApplyByteIdentical
+TDLCrCallsiteKindUniverseTest.AgreementCallsFireOnce
+TDLCrCallsiteKindUniverseTest.AgreementCallsUnknownOnce
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsCountedOnce
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsExactlyOneRow
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsExcludesParenlessExpr
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsExcludesPropertyRead
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsExcludesResolved
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsExitsZero
+TDLCrCallsiteKindUniverseTest.AmbiguousCallsRowIsCallsUnknown
+TDLCrCallsiteKindUniverseTest.BoundaryClassKeepsUnitsFact
+@TDLCrCallsiteKindUniverseTest.BoundaryDoesNotSayCalledFrom
+	.ALIAS
+	.CLASS
+	.ENUM
+TDLCrCallsiteKindUniverseTest.BoundaryEnumHasNoUnitsFact
+@TDLCrCallsiteKindUniverseTest.BoundaryListsReferences
+	.ALIAS
+	.CLASS
+	.ENUM
+TDLCrCallsiteKindUniverseTest.ControlAmbiguousCallsPositiveRow
+@TDLCrCallsiteKindUniverseTest.ControlDocumentResolved
+	.Count
+	.TProbe class boundary
+	.TProbe units fact
+	.TProbe.Fire
+	.TProbe.Make
+	.TProbeAlias alias boundary
+	.TProbeKind enum boundary
+	.TProbeKind units fact
+TDLCrCallsiteKindUniverseTest.ControlParenlessSiteLocated
+TDLCrCallsiteKindUniverseTest.CountHasNoCalledFromLine
+TDLCrCallsiteKindUniverseTest.FindCallersExitsZero
+TDLCrCallsiteKindUniverseTest.FindCallersFindsParenlessExpr
+TDLCrCallsiteKindUniverseTest.FireCallsFirePlain
+TDLCrCallsiteKindUniverseTest.FireCallsUnknownWithQuestionMark
+TDLCrCallsiteKindUniverseTest.FireLinePresent
+TDLCrCallsiteKindUniverseTest.IndexExitsZero
+TDLCrCallsiteKindUniverseTest.IndexReportedNoParseErrors
+TDLCrCallsiteKindUniverseTest.MakeIncludesParenlessExpr
+TDLCrChainContinuedBindTest.C1ContinuedChainUnbound
+TDLCrChainContinuedBindTest.C2ParenlessChainUnbound
+TDLCrChainContinuedBindTest.C3DotAboveUnbound
+TDLCrChainContinuedBindTest.IndexExitsZero
+TDLCrChainContinuedBindTest.Pc1BareBinds
+TDLCrChainContinuedBindTest.Pc2AfterCommentBinds
+TDLCrChainContinuedBindTest.Pc3WithBinds
+TDLCrChainContinuedBindTest.Pc4ShortChainHasReceiverText
+TDLCrChainContinuedBindTest.Pc4ShortChainNotGlobal
+TDLCrChainContinuedBindTest.Pc5AfterBraceCommentBinds
+TDLCrChainContinuedBindTest.StatementsLocated
+TDLCrChainSteppedNoTypeFallbackTest.A1LostChainNotBoundToType
+TDLCrChainSteppedNoTypeFallbackTest.A2UnitQualifiedCertain
+TDLCrChainSteppedNoTypeFallbackTest.A3TypedMemberCertain
+TDLCrChainSteppedNoTypeFallbackTest.IndexBuiltThreeSites
+TDLCrChainedReceiverBindTest.C1RecordFieldChain
+TDLCrChainedReceiverBindTest.C2PropertySegment
+TDLCrChainedReceiverBindTest.C3aLeafSegment
+TDLCrChainedReceiverBindTest.C3bThreeSegments
+TDLCrChainedReceiverBindTest.C4CallEdge
+TDLCrChainedReceiverBindTest.FixtureStatementsLocated
+TDLCrChainedReceiverBindTest.IndexExitsZero
+TDLCrChainedReceiverBindTest.Neg1UntypableMiddleUnbound
+TDLCrChainedReceiverBindTest.Neg2aUntypableHeadInnerUnbound
+TDLCrChainedReceiverBindTest.Neg2bUntypableHeadLeafUnbound
+TDLCrChainedReceiverBindTest.PositiveControlSingleSegment
+TDLCrDerefCallReceiverBindTest.C1ImplicitDerefBinds
+TDLCrDerefCallReceiverBindTest.D1CallDerefBinds
+TDLCrDerefCallReceiverBindTest.D2CallWithArgsDerefBinds
+TDLCrDerefCallReceiverBindTest.D3HardCastDerefBinds
+TDLCrDerefCallReceiverBindTest.IndexBuilt
+TDLCrDerefCallReceiverBindTest.N1UntypedPointerStaysUnbound
+TDLCrDispatchEdgesTest.ClassRefArgAndParam
+TDLCrDispatchEdgesTest.ClassRefArgsOneRow
+TDLCrDispatchEdgesTest.ClassRefClassCertain
+TDLCrDispatchEdgesTest.ClassRefSite
+TDLCrDispatchEdgesTest.DispatchEdgesExactSet
+TDLCrDispatchEdgesTest.DispatchLogCounts
+TDLCrDispatchEdgesTest.DispatchLogIndirect
+TDLCrDispatchEdgesTest.DispatchLogLineOnce
+TDLCrDispatchEdgesTest.MainIndexExitsZero
+TDLCrDispatchEdgesTest.NoEdgeNamesReintroduce
+TDLCrDispatchEdgesTest.NoOverrideIndexExitsZero
+TDLCrDispatchEdgesTest.PcTPlanAEdgeGone
+TDLCrDispatchEdgesTest.PcTPlanBEdgeStays
+TDLCrDispatchEdgesTest.ResolveOnlyExitsZero
+TDLCrDispatchEdgesTest.ResolveOnlyRebuildsIdenticalSet
+TDLCrEmitLocalsTest.GroupedShareType
+TDLCrEmitLocalsTest.GroupedX
+TDLCrEmitLocalsTest.GroupedY
+TDLCrEmitLocalsTest.IntegerOverloadTmp
+TDLCrEmitLocalsTest.OverloadsEmitTwoTmp
+TDLCrEmitLocalsTest.PlainClassLocal
+TDLCrEmitLocalsTest.ScalarLocal
+TDLCrEmitLocalsTest.WorkerOverloadTmp
+TDLCrEmitParamsTest.CombineATyped
+TDLCrEmitParamsTest.CombineBTyped
+TDLCrEmitParamsTest.FillACountOutStripped
+TDLCrEmitParamsTest.FillAListVarStripped
+TDLCrEmitParamsTest.GroupedShareType
+TDLCrEmitParamsTest.HandleACountInteger
+TDLCrEmitParamsTest.HandleAItemTyped
+TDLCrEmitParamsTest.RawEEmitted
+TDLCrEmitParamsTest.RawEEmptySignature
+TDLCrEnumCastBindTest.EnumCastsLinePresent
+TDLCrEnumCastBindTest.FullClashBinds
+TDLCrEnumCastBindTest.FullClashNoEdge
+TDLCrEnumCastBindTest.FullClassCastBindsType
+TDLCrEnumCastBindTest.FullOwnBinds
+TDLCrEnumCastBindTest.FullOwnNoEdge
+TDLCrEnumCastBindTest.FullQualifiedBinds
+TDLCrEnumCastBindTest.FullQualifiedNoEdge
+TDLCrEnumCastBindTest.FullUsedBinds
+TDLCrEnumCastBindTest.FullUsedNoEdge
+TDLCrEnumCastBindTest.IncClashBinds
+TDLCrEnumCastBindTest.IncClashNoEdge
+TDLCrEnumCastBindTest.IncClassCastBindsType
+TDLCrEnumCastBindTest.IncOwnBinds
+TDLCrEnumCastBindTest.IncOwnNoEdge
+TDLCrEnumCastBindTest.IncQualifiedBinds
+TDLCrEnumCastBindTest.IncQualifiedNoEdge
+TDLCrEnumCastBindTest.IncUsedBinds
+TDLCrEnumCastBindTest.IncUsedNoEdge
+TDLCrEnumCastBindTest.IncrementalIndexExitsZero
+TDLCrEnumCastBindTest.IndexExitsZero
+TDLCrFindCalleesTest.CalleeCertain
+TDLCrFindCalleesTest.ExactlyOneCallee
+TDLCrFindCalleesTest.ExcludesBetaRun
+TDLCrFindCalleesTest.IncludesAlphaRun
+TDLCrFindCalleesTest.JsonIsArray
+TDLCrFindCalleesTest.NoCalleesJsonEmpty
+TDLCrFindCalleesTest.NoCalleesText
+TDLCrFindCalleesTest.TextMentionsCallee
+TDLCrFindCallersResolvedTest.AlphaHasTwoCallers
+TDLCrFindCallersResolvedTest.AtLeastFourResolved
+TDLCrFindCallersResolvedTest.BetaHasCaller
+TDLCrFindCallersResolvedTest.CallerRunHasCaller
+TDLCrFindCallersResolvedTest.ConfidenceTagged
+TDLCrFindCallersResolvedTest.JsonIsArray
+TDLCrFindCallersResolvedTest.PlainHasNoConfidence
+TDLCrFindCallersResolvedTest.PlainHasNoTargetMarker
+TDLCrFindCallersResolvedTest.PlainStillReturnsCallers
+TDLCrFindCallersResolvedTest.RowsHaveRequiredFields
+TDLCrFindCallersResolvedTest.ViaFieldUnderAlpha
+TDLCrFindCallersResolvedTest.ViaLocalUnderBeta
+TDLCrFindCallersResolvedTest.ViaParamUnderAlpha
+@TDLCrFindCallersSiteLineTest.FixtureControl
+	.call
+	.callback
+	.enum
+	.parenless
+	.property
+@TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl
+	.call
+	.callback
+	.enum
+	.parenless
+	.property
+@TDLCrFindCallersSiteLineTest.JsonLineIsSite
+	.call
+	.callback
+	.enum
+	.parenless
+	.property
+@TDLCrFindCallersSiteLineTest.JsonOneRow
+	.call
+	.callback
+	.enum
+	.parenless
+	.property
+@TDLCrFindCallersSiteLineTest.TextPrintsSiteLine
+	.call
+	.callback
+	.enum
+	.parenless
+	.property
+TDLCrForinAnonArrayFieldTest.BagBindsProjectMethods
+TDLCrForinAnonArrayFieldTest.FifteenImpliedRefs
+TDLCrForinAnonArrayFieldTest.InheritedIntrinsic
+TDLCrForinAnonArrayFieldTest.OwnDynIntrinsic
+TDLCrForinAnonArrayFieldTest.OwnStaticIntrinsic
+TDLCrForinAnonArrayFieldTest.PlainStaysUnbound
+@TDLCrForinElementBindTest.Binds
+	.A1 an identifier
+	.A2 a call with a comma in its arguments
+	.A3 a parenthesised value, a unit-qualified type
+	.A4 a subscripted value
+	.C1 the written-type control
+	.F1 local TArray<T>
+	.F12 a chain through the element type
+	.F13 an outer routine's local
+	.F14 own non-indexed property
+	.F15 sibling loops, each its own X
+	.F15B
+	.F2 open array parameter
+	.F3 parameter, begin..end body
+	.F4 alias of TArray<T>
+	.F4B alias of an alias
+	.F4C alias of array of T
+	.F5 static array
+	.F5B alias of a static array
+	.F6 own field
+	.F7 inherited field
+	.F8 the one visible unit var
+	.F8B the NF12 var from a plain routine: NF12 is not a dead var
+	.F9 TArray<TArray<T>>: the inner loop reads the outer's type
+	.I1 a local
+	.I1B a subscript holding a call and a comma inside its parens
+	.I2 a field
+	.I3 an open array parameter
+	.I4 an alias, then a chain
+	.I5 a static array
+	.I6 the one visible unit var
+	.I7 X is itself an array: a for-in over it reads on
+	.L1 TList<T>
+	.L2 TObjectList<T>
+	.L3 Spring's IList<T>
+	.L4 TList<TList<T>>: the inner loop reads the outer's type
+	.L5 an alias of TList<T>
+	.L6 L[i] over TList<T>
+	.L7 OL[i] over TObjectList<T>
+	.L8 IL[i] over IList<T>
+	.L9 a field
+	.NA5
+	.NF10
+	.NF16B an array constructor of same-typed elements types X (2.3 XRES23J)
+	.NI5 two subscripts in one group (2.0: one subscript per dimension)
+	.NI9 two subscript groups (1.70: the chain is typed)
+	.NL4 D['a'] over TDictionary<K,TFoo> gives the VALUE type (1.52 9de010441, ValueElementTypeText)
+	.R1 var U := F(x), then for-in over U
+	.R10 var U := A.Field
+	.R11 for-in over A.ListField
+	.R2 var U := OwnMethod(x)
+	.R2B for-in over OwnMethod(x)
+	.R3 var U := A.B(x)
+	.R4 for-in over F(x)
+	.R5 for-in over A.B(x)
+	.R6 a TList<T> result
+	.R6B and its subscript
+	.R7 a result of an alias type
+	.R8 for-in over A.Field
+	.R9 for-in over A.Property
+@TDLCrForinElementBindTest.Declines
+	.NA1 an operator before the cast: `as` binds to its right operand only
+	.NA2 two casts
+	.NA3 a member after the parenthesised cast
+	.NA4 a cast to the class's generic T (uGen.T exists)
+	.NA6 `is` is no cast
+	.NA7 a `not` before the cast
+	.NF1 TArray<T> of the class's generic T (uUse.T exists)
+	.NF11 the element name means another type at the loop than at the alias
+	.NF12 a library ancestor may declare the name
+	.NF13 a local const shadows the unit var
+	.NF15 a used unit declares a routine of the name
+	.NF16 for var I := 0 to n is no for-in
+	.NF16C a selector is not a bare identifier
+	.NF17 an untyped collection local
+	.NF19 a string is no array
+	.NF2 TArray<K> of the method's generic K (uUse.K exists)
+	.NF3 FItems: TArray<T> inherited from TBox<TFoo>, substitution not modelled
+	.NF4 a generic class, not an array
+	.NF5 array of array: the element is no plain type name
+	.NF6 a multi-dimensional array
+	.NF7 array of const
+	.NF8 a with target declares the collection's name
+	.NF9 a self reference, which must also terminate
+	.NI10 a self reference
+	.NI2 a string subscript
+	.NI3 a default property of a generic class
+	.NI6 the element is itself array of T
+	.NI7 a dereference after the subscript
+	.NI8 an operator after the subscript
+	.NL1 a project type of a library list's name
+	.NL2 a dictionary enumerates pairs
+	.NL3 a queue is not modelled
+	.NL5 TList<T> in a unit that does not use the library unit
+	.NL6 TList<T> of the class's generic T (uGen.T exists)
+	.NL7 TList<T> inherited from TGenBox<TFoo>, substitution not modelled
+	.NR1 an overloaded routine: the other overload is another element
+	.NR2 TArray<T> of a generic class, substitution not modelled
+	.NR2B a bare call to the same, inside the generic class (uGen.T exists)
+	.NR3 inherited from TGenBox<TFoo>, bare
+	.NR3B inherited from TGenBox<TFoo>, through a receiver
+	.NR3C a field inherited from TGenBox<TFoo>, through a receiver
+	.NR4 two visible routines of the name
+	.NR5 the element name means another type at the local than at the routine
+	.NR5B the same, read directly
+	.NR6 a parameter of the name called as a value
+	.NR7 a with target declares the routine's name
+	.NR8 a library ancestor may declare the routine's name
+TDLCrForinElementBindTest.IndexBuilt
+@TDLCrForinElementBindTest.TextOnly
+	.F10 an element type outside the project
+	.F11 an element type outside the project
+	.I8 an element type outside the project
+	.I9 an element type outside the project
+	.NF14 a method of the class shadows the unit var: its own element type, which has no Bar
+	.NI1 an indexed property: its signature IS the element, an array without a Bar (1.70)
+	.NI4 a member after the subscript: TInner, which has no Bar (1.70)
+	.R12 an element type outside the project
+TDLCrForinEnumeratorRefsTest.ControlIndexExitsZero
+TDLCrForinEnumeratorRefsTest.F1CurrentBinds
+TDLCrForinEnumeratorRefsTest.F1GetEnumeratorBinds
+TDLCrForinEnumeratorRefsTest.F1MoveNextBinds
+TDLCrForinEnumeratorRefsTest.F1ThreeRefs
+TDLCrForinEnumeratorRefsTest.F2CurrentNotDead
+TDLCrForinEnumeratorRefsTest.F2GetEnumeratorNotDead
+TDLCrForinEnumeratorRefsTest.F2MoveNextNotDead
+TDLCrForinEnumeratorRefsTest.F3IntrinsicRefs
+TDLCrForinEnumeratorRefsTest.F3NoAmbiguous
+TDLCrForinEnumeratorRefsTest.F3NoUnbound
+TDLCrForinEnumeratorRefsTest.F4PlainUnresolved
+TDLCrForinEnumeratorRefsTest.F5NothingWritten
+TDLCrForinEnumeratorRefsTest.F5RenameRefusedForInSite
+TDLCrForinEnumeratorRefsTest.IndexExitsZero
+TDLCrForinEnumeratorRefsTest.PC2PlainUnusedListed
+TDLCrForinEnumeratorRefsTest.PC3OffAmbiguous
+TDLCrForinEnumeratorRefsTest.PC3OffUnbound
+TDLCrForinEnumeratorRefsTest.PC5PlainRenameNoForInRefusal
+TDLCrForinNamedIterableTest.E1ArraysBindIntrinsic
+TDLCrForinNamedIterableTest.E2ClassEnumeratorBinds
+TDLCrForinNamedIterableTest.E3RenameRefusedForInSite
+TDLCrForinNamedIterableTest.F1LoopTokenIsFieldEdit
+TDLCrForinNamedIterableTest.IndexExitsZero
+TDLCrForinNamedIterableTest.Nc1FieldRenameNoRefusal
+TDLCrForinNamedIterableTest.Nc2ExplicitCurrentStillEdited
+TDLCrForwardGenericTwinTypeTest.IndexWasBuilt
+TDLCrForwardGenericTwinTypeTest.N1DuplicateStaysUnbound
+TDLCrForwardGenericTwinTypeTest.T1FullNonGeneric
+TDLCrForwardGenericTwinTypeTest.T2CallBindsGo
+TDLCrForwardGenericTwinTypeTest.T3FullGeneric
+TDLCrForwardGenericTwinTypeTest.T4FullOverForward
+TDLCrGenericConstraintTypeuseTest.C1ParameterStaysUnbound
+TDLCrGenericConstraintTypeuseTest.C2HeaderParameterStaysUnbound
+TDLCrGenericConstraintTypeuseTest.G1GenericHeritageBound
+TDLCrGenericConstraintTypeuseTest.G2PlainHeritageBound
+TDLCrGenericConstraintTypeuseTest.G3TwoRefsOnLine20
+TDLCrGlobalReceiverForwardBindTest.C1ControlBinds
+TDLCrGlobalReceiverForwardBindTest.IndexWasBuilt
+TDLCrGlobalReceiverForwardBindTest.N1UnindexedTypeUnbound
+TDLCrGlobalReceiverForwardBindTest.N2TwoFullDeclsUnbound
+TDLCrGlobalReceiverForwardBindTest.R1SpokeReadBinds
+TDLCrGlobalReceiverForwardBindTest.R2SpokeCallBinds
+TDLCrGlobalReceiverForwardBindTest.R3HubWriteBinds
+TDLCrImplementsDelegationTest.DelegatesEdgeCertain
+TDLCrImplementsDelegationTest.ImplementorsReport
+TDLCrImplementsDelegationTest.IndexExitsZero
+TDLCrImplementsDelegationTest.NoEdgeToTrapMethod
+TDLCrImplementsDelegationTest.PositiveControlImplementsEdge
+TDLCrImplementsDelegationTest.PropertyDirectiveRecorded
+TDLCrImplementsDelegationTest.TwoInterfacesTwoDelegatesEdges
+TDLCrInClassFieldBindTest.AmbiguousAncestorDeclines
+@TDLCrInClassFieldBindTest.BareFieldReadBinds
+	.F-ANC-CALL grand-parent component, receiver of tblFtrs.Post
+	.F-ANC-RCV grand-parent component, receiver of tblFtrs.State
+	.F-ANC-WITH grand-parent component, a with target
+	.F-ANC1 parent, another unit
+	.F-ANC2 grand-parent
+	.F-GETTER own class, inside a getter
+	.F-NESTED read from a nested routine
+	.F-OWN own class
+TDLCrInClassFieldBindTest.ClassVarNoFieldBind
+TDLCrInClassFieldBindTest.ControlPropertyBinds
+TDLCrInClassFieldBindTest.ControlSelfBinds
+TDLCrInClassFieldBindTest.ControlWriteBinds
+@TDLCrInClassFieldBindTest.EdgeShapeBinds
+	.H-GENERIC
+	.H-GENERIC-DESC
+	.H-HELPER
+	.H-NESTED
+	.H-RECORD
+TDLCrInClassFieldBindTest.FixtureIndexed
+TDLCrInClassFieldBindTest.HideByClassConst
+TDLCrInClassFieldBindTest.HideByMethod
+TDLCrInClassFieldBindTest.HideByOwnField
+TDLCrInClassFieldBindTest.HideByProperty
+TDLCrInClassFieldBindTest.InterfacePropertyNotInClassScope
+TDLCrInClassFieldBindTest.LogHasMemberReadsLine
+TDLCrInClassFieldBindTest.LogHasNoFieldDeclineReason
+TDLCrInClassFieldBindTest.OwnFieldBeatsUnitVar
+@TDLCrInClassFieldBindTest.ShadowBindsNoField
+	.F-NESTED the OUTER routine local
+	.F-SHADOW-LOCAL a local
+	.F-SHADOW-PARAM a parameter
+	.F-UNRELATED an UNRELATED class field (a unit var is meant)
+TDLCrInClassFieldBindTest.ShadowWithBindsWithMember
+TDLCrIncludeDeclBindTest.AHostTypeUseBinds
+TDLCrIncludeDeclBindTest.BCallBinds
+TDLCrIncludeDeclBindTest.BCallHasEdge
+TDLCrIncludeDeclBindTest.BConstBinds
+TDLCrIncludeDeclBindTest.BReadBinds
+TDLCrIncludeDeclBindTest.BTypeUseBinds
+TDLCrIncludeDeclBindTest.CandidateRefCount
+TDLCrIncludeDeclBindTest.ControlCConstUnbound
+TDLCrIncludeDeclBindTest.ControlCPUnbound
+TDLCrIncludeDeclBindTest.ControlCTFooUnbound
+TDLCrIncludeDeclBindTest.ControlImplOnlyUnbound
+TDLCrIncludeDeclBindTest.ControlQCall
+TDLCrIncludeDeclBindTest.ControlTBarRead
+TDLCrIncludeDeclBindTest.ControlTBarTypeUse
+TDLCrIncludeDeclBindTest.DImplCallBinds
+TDLCrIncludeDeclBindTest.DImplConstBinds
+TDLCrIncludeDeclBindTest.DImplTypeBinds
+TDLCrIncludeDeclBindTest.EDoesNotSeeImplCall
+TDLCrIncludeDeclBindTest.EDoesNotSeeImplConst
+TDLCrIncludeDeclBindTest.EDoesNotSeeImplType
+TDLCrIncludeDeclBindTest.ERCallBinds
+TDLCrIncludeDeclBindTest.ETBazBinds
+TDLCrIncludeDeclBindTest.FRUnbound
+TDLCrIncludeDeclBindTest.RoutineAfterTypeSectionDeclared
+TDLCrIncludeHostRefsTest.HiddenLocalType
+TDLCrIncludeHostRefsTest.HostConstRead
+TDLCrIncludeHostRefsTest.HostCreateReceiver
+TDLCrIncludeHostRefsTest.HostFnParenless
+TDLCrIncludeHostRefsTest.HostGlobalWrite
+TDLCrIncludeHostRefsTest.HostProcHasCallEdge
+TDLCrIncludeHostRefsTest.HostRoutineCall
+TDLCrIncludeHostRefsTest.HostTypeInFreeRoutine
+TDLCrIncludeHostRefsTest.HostTypeQualifier
+TDLCrIncludeHostRefsTest.IncludeLocalRead
+TDLCrIncludeHostRefsTest.IncludeMethodBodyIsSymbol
+TDLCrIncludeHostRefsTest.IncludesProducedRefs
+TDLCrIncludeHostRefsTest.NoHostHostProc
+TDLCrIncludeHostRefsTest.NoHostUProc
+TDLCrIncludeHostRefsTest.SelfMethodCall
+TDLCrIncludeHostRefsTest.TwoHostsAgree
+TDLCrIncludeHostRefsTest.TwoHostsDisagreeClash
+TDLCrIncludeHostRefsTest.TwoHostsDisagreeEmit
+TDLCrIncludeHostRefsTest.UsedUnitConst
+TDLCrIncludeHostRefsTest.UsedUnitRoutine
+TDLCrInterfaceDispatchAttributionTest.A1DerivedInterfaceField
+TDLCrInterfaceDispatchAttributionTest.A1Field
+TDLCrInterfaceDispatchAttributionTest.A1FunctionResult
+TDLCrInterfaceDispatchAttributionTest.A1Local
+TDLCrInterfaceDispatchAttributionTest.A1NoEdgeToImplementors
+TDLCrInterfaceDispatchAttributionTest.A1Param
+TDLCrInterfaceDispatchAttributionTest.A1WithStatement
+TDLCrInterfaceDispatchAttributionTest.A2DerivedInterfaceField
+TDLCrInterfaceDispatchAttributionTest.A2Field
+TDLCrInterfaceDispatchAttributionTest.A2FunctionResult
+TDLCrInterfaceDispatchAttributionTest.A2Local
+TDLCrInterfaceDispatchAttributionTest.A2Param
+TDLCrInterfaceDispatchAttributionTest.A2WithStatement
+TDLCrInterfaceDispatchAttributionTest.A3ImplementorsAreAQuery
+TDLCrInterfaceDispatchAttributionTest.A4ClassSiteControl
+TDLCrInterfaceDispatchAttributionTest.IndexBuilt
+TDLCrInterfaceDispatchAttributionTest.SevenSitesRead
+TDLCrInterfaceDispatchAttributionTest.SixInterfaceSites
+TDLCrInterfaceDispatchBindTest.Cls1ClassLocal
+TDLCrInterfaceDispatchBindTest.Cls2Descendant
+TDLCrInterfaceDispatchBindTest.Cls3ClassResult
+TDLCrInterfaceDispatchBindTest.Cls4ClassMethodResult
+TDLCrInterfaceDispatchBindTest.FindCallersListsAllSites
+TDLCrInterfaceDispatchBindTest.If1Local
+TDLCrInterfaceDispatchBindTest.If2Param
+TDLCrInterfaceDispatchBindTest.If3Field
+TDLCrInterfaceDispatchBindTest.If4Property
+TDLCrInterfaceDispatchBindTest.If5Derived
+TDLCrInterfaceDispatchBindTest.If6MethodResult
+TDLCrInterfaceDispatchBindTest.If7FreeResult
+TDLCrInterfaceDispatchBindTest.If8FreeResultParens
+TDLCrInterfaceDispatchBindTest.IndexExitsZero
+TDLCrInterfaceDispatchBindTest.NoFanOut
+TDLCrInterfaceDispatchBindTest.ShadowLocalWins
+TDLCrInterfaceDispatchConsumersTest.Cp1CallPathReachesImplementor
+TDLCrInterfaceDispatchConsumersTest.Cp2ClassTypedDoesNotReach
+TDLCrInterfaceDispatchConsumersTest.Cx1ContextHasViaSection
+TDLCrInterfaceDispatchConsumersTest.Cx1NoClassTypedLineInViaSection
+TDLCrInterfaceDispatchConsumersTest.Cx1ViaSectionIsInterfaceLines
+TDLCrInterfaceDispatchConsumersTest.Cx2DefaultCapHeaderTrueCount
+@TDLCrInterfaceDispatchConsumersTest.Fc1ViaHeader
+	.TImplCopy
+	.TOtherCopy
+@TDLCrInterfaceDispatchConsumersTest.Fc1ViaSites
+	.TImplCopy
+	.TOtherCopy
+TDLCrInterfaceDispatchConsumersTest.Fc2DirectRowsAreClassTyped
+TDLCrInterfaceDispatchConsumersTest.Fc2NoClassTypedLineInVia
+TDLCrInterfaceDispatchConsumersTest.Fc2OtherDirectIsShadowSiteOnly
+TDLCrInterfaceDispatchConsumersTest.Fc3JsonInterfaceRowHasNoVia
+TDLCrInterfaceDispatchConsumersTest.Fc3JsonSixteenViaRows
+TDLCrInterfaceDispatchConsumersTest.Fc3JsonViaNamesInterface
+TDLCrInterfaceDispatchConsumersTest.Im1ImpactListsImplementors
+TDLCrInterfaceDispatchConsumersTest.Im1JsonHasImplementors
+TDLCrInterfaceDispatchConsumersTest.Im2ImpactImplementorVia
+TDLCrInterfaceDispatchConsumersTest.IndexExitsZero
+TDLCrInterfaceDispatchGenericTest.Bind1Local
+TDLCrInterfaceDispatchGenericTest.Bind2Param
+TDLCrInterfaceDispatchGenericTest.Bind3Field
+TDLCrInterfaceDispatchGenericTest.Bind4ParamPut
+TDLCrInterfaceDispatchGenericTest.Bind5Control
+TDLCrInterfaceDispatchGenericTest.ControlOtherStoreOnly
+TDLCrInterfaceDispatchGenericTest.FourReaderOverloads
+TDLCrInterfaceDispatchGenericTest.ImplGetIntStore
+TDLCrInterfaceDispatchGenericTest.ImplGetListStore
+TDLCrInterfaceDispatchGenericTest.ImplPutIntStore
+TDLCrInterfaceDispatchGenericTest.ImplPutListStore
+TDLCrInterfaceDispatchGenericTest.IndexExitsZero
+TDLCrInterfaceDispatchGenericTest.NoLeakGet
+TDLCrInterfaceDispatchGenericTest.NoLeakPut
+TDLCrInterfaceDispatchGenericTest.Overload1
+TDLCrInterfaceDispatchGenericTest.Overload2
+TDLCrInterfaceDispatchGenericTest.Overload3
+TDLCrInterfaceDispatchGenericTest.Overload4
+@TDLCrLibraryTypeUsesOrderBindTest.ExternalTargetFollowsUsesOrder
+	.B1 uA (Windows, Graphics) BBitmap.Free: System.TObject.Free
+	.B2 uB (Graphics, Windows) B.bmWidth: Winapi.Windows.tagBITMAP.bmWidth
+	.B3 uC interface field FBmp (impl uses not visible): System.TObject.Free
+	.B4 uC implementation local L: Winapi.Windows.tagBITMAP.bmWidth
+	.B5 uA BBitmap.Canvas: Vcl.Graphics.TBitmap.Canvas
+	.B6 uA BBitmap.Canvas.Lock (chain head, pending step): Vcl.Graphics.TCustomCanvas.Lock
+	.G3 uA FPlain: TList (no generic args): System.Classes.TList.Add
+TDLCrLibraryTypeUsesOrderBindTest.FixtureIndexWasBuilt
+TDLCrLocalReadChainBindTest.C10aBase
+TDLCrLocalReadChainBindTest.C10bInner
+TDLCrLocalReadChainBindTest.C10cLeaf
+TDLCrLocalReadChainBindTest.C1aBase
+TDLCrLocalReadChainBindTest.C1bArrayLocal
+TDLCrLocalReadChainBindTest.C2aInner
+TDLCrLocalReadChainBindTest.C2bInnerK
+TDLCrLocalReadChainBindTest.C3ArrayField
+TDLCrLocalReadChainBindTest.C4TArrayAliasParam
+TDLCrLocalReadChainBindTest.C5ArrayAlias
+TDLCrLocalReadChainBindTest.C6aDerefBase
+TDLCrLocalReadChainBindTest.C6bExplicitDeref
+TDLCrLocalReadChainBindTest.C7ImplicitDeref
+TDLCrLocalReadChainBindTest.C8DerefCall
+TDLCrLocalReadChainBindTest.C9BlankBeforeSubscript
+TDLCrLocalReadChainBindTest.FixtureStatementsLocated
+TDLCrLocalReadChainBindTest.IndexExitsZero
+TDLCrLocalReadChainBindTest.Neg1UndeclaredSubscript
+TDLCrLocalReadChainBindTest.Neg2UndeclaredRead
+TDLCrLocalReadChainBindTest.PC1ParameterRead
+TDLCrLocalReadChainBindTest.PC2LocalRead
+TDLCrLocalReadChainBindTest.PC3aBaseRead
+TDLCrLocalReadChainBindTest.PC3bMemberK
+TDLCrLocalReadChainBindTest.PC3cRhsRead
+TDLCrMethodResolutionDispatchTest.IndexExitsZero
+TDLCrMethodResolutionDispatchTest.MR1ExecuteToRunJob
+TDLCrMethodResolutionDispatchTest.MR2NameToJobName
+TDLCrMethodResolutionDispatchTest.MR3NoEdgeToSameNamed
+TDLCrMethodResolutionDispatchTest.MR5InheritedExecute
+TDLCrMethodResolutionDispatchTest.MR5InheritedName
+TDLCrMethodResolutionDispatchTest.NoPhantomExecute
+TDLCrMethodResolutionDispatchTest.PCNoClauseMatchesByName
+TDLCrMethodResolutionDispatchTest.RB5InterfaceCallBinds
+TDLCrMethodResolutionDispatchTest.ResolutionRowStored
+TDLCrMigrateV13ToV14Test.AfterCallEdgesExists
+TDLCrMigrateV13ToV14Test.AfterCallEdgesPopulated
+TDLCrMigrateV13ToV14Test.AfterExpectedColumns
+TDLCrMigrateV13ToV14Test.AfterRefIndexCreated
+TDLCrMigrateV13ToV14Test.AfterSchemaVersionAtLeast14
+TDLCrMigrateV13ToV14Test.AfterTargetIndexCreated
+TDLCrMigrateV13ToV14Test.BeforeCallEdgesAbsent
+TDLCrMigrateV13ToV14Test.BeforeSchemaVersion13
+TDLCrMigrateV13ToV14Test.FindCallersResolvedOnMigratedDb
+TDLCrMigrateV13ToV14Test.MigrateReindexExitsZero
+TDLCrMigrateV13ToV14Test.MutationScriptRan
+TDLCrMigrateV13ToV14Test.SeedDbCreated
+TDLCrMigrateV13ToV14Test.SeedIndexExitsZero
+@TDLCrNestedOuterLocalBindTest.Binds
+	.C1
+	.R1
+	.R2
+	.R3
+	.R4
+	.R5
+	.R6
+TDLCrNestedOuterLocalBindTest.IndexBuilt
+@TDLCrNestedOuterLocalBindTest.StaysUnbound
+	.N1 an outer inline var is declared after the nested routine
+	.N2 a sibling routine local is not in scope
+	.N3 an outer var section after the nested routine is not in scope
+@TDLCrOverloadArgshapeTest.CertainTo
+	.DriveFloat Put(Double) for 1.5
+	.DriveFloatVar Put(Double) for a Double variable
+	.DriveHex Put(Integer) for $FF (smallest range, not Double)
+	.DriveInt Put(Integer) for an integer literal (smallest range, not Double)
+	.DriveIntVar Put(Integer) for an Integer variable
+	.DriveLogInt the 3-parameter Log for an integer literal
+	.DriveLogMultiline the array-of-const Log for a [..] on its own line
+	.DriveLogSet the array-of-const Log for [GetLevel]
+	.DriveNamedInt Tag(TMyInt) for 5
+	.DriveNegFloat Put(Double) for -2.5e3
+	.DriveSet Put(array of Integer) for [1, 2]
+	.DriveStr Put(string) for a string literal
+	.DriveStrVar Put(string) for a string variable
+TDLCrOverloadArgshapeTest.DriveIntTargetsNumericOverload
+TDLCrOverloadArgshapeTest.NoCallSiteLostItsEdge
+@TDLCrOverloadArgshapeTest.StaysAmbiguous
+	.DriveLogUnknown GetLevel + 1 is an expression of unknown shape
+	.DriveNamedStr a string literal may suit TMyInt as far as the resolver knows
+	.DriveUnknown Ord(N) is an expression of unknown shape
+TDLCrOverloadArityTest.DefaultParameterAcceptsShorter
+TDLCrOverloadArityTest.DriveBindsOneArg
+TDLCrOverloadArityTest.MultilineCountsThree
+TDLCrOverloadArityTest.NoCallSiteLostItsEdge
+TDLCrOverloadArityTest.Pick1BindsTwoArg
+TDLCrOverloadArityTest.Pick1Certain
+TDLCrOverloadArityTest.Pick1NotSelf
+TDLCrOverloadArityTest.Pick2BindsThreeArg
+TDLCrOverloadArityTest.Pick2Certain
+TDLCrOverloadArityTest.Pick2NotSelf
+TDLCrOverloadArityTest.SameArityStaysUncertain
+TDLCrOverloadExactVarTypeTest.AliasStaysAmbiguous
+TDLCrOverloadExactVarTypeTest.BooleanField
+TDLCrOverloadExactVarTypeTest.ByteField
+TDLCrOverloadExactVarTypeTest.DateTimeField
+TDLCrOverloadExactVarTypeTest.DoubleField
+TDLCrOverloadExactVarTypeTest.ExpressionStaysAmbiguous
+TDLCrOverloadExactVarTypeTest.FixtureProducedCallRows
+TDLCrOverloadExactVarTypeTest.Int64Field
+TDLCrOverloadExactVarTypeTest.IntegerField
+TDLCrOverloadExactVarTypeTest.IntegerParam
+TDLCrOverloadExactVarTypeTest.ReadInt64
+TDLCrOverloadExactVarTypeTest.ReadString
+TDLCrOverloadExactVarTypeTest.ShortStringStaysAmbiguous
+TDLCrOverloadExactVarTypeTest.StringField
+TDLCrOverloadExactVarTypeTest.StringLocal
+TDLCrParenlessCallBindTest.Check1StatementCallIsBound
+@TDLCrParenlessCallBindTest.Check2PositiveReadOwnsCertainEdge
+	.POS-ARG
+	.POS-ARG-SPLIT
+	.POS-ASSERT
+	.POS-ASSIGN
+	.POS-METHOD
+	.POS-NESTED
+	.POS-SELF
+TDLCrParenlessCallBindTest.Check3NoTwinOnStatementCall
+@TDLCrParenlessCallBindTest.Check4NotBoundAsCall
+	.NEG-ADDR
+	.NEG-FIELD
+	.NEG-LOCAL
+	.NEG-OVERLOAD
+	.NEG-PARAMS
+	.NEG-PROCARG
+	.NEG-PROCARG-FUNC
+	.NEG-PROCARG-QUAL
+	.NEG-PROCARG-SPLIT
+	.NEG-PROCTYPED-VAR
+	.NEG-PROCVAR
+	.NEG-PROPERTY
+	.NEG-PROPGETTER
+	.NEG-WITH
+@TDLCrParenlessCallBindTest.Check4bReadBindsMember
+	.NEG-FIELD
+	.NEG-PROPERTY
+	.NEG-PROPGETTER
+	.NEG-WITH
+TDLCrParenlessCallBindTest.Check4cOverloadStaysUnbound
+@TDLCrParenlessCallBindTest.Check4cProcedureValueBindsIdentity
+	.NEG-ADDR
+	.NEG-PARAMS
+	.NEG-PROCARG
+	.NEG-PROCARG-FUNC
+	.NEG-PROCARG-QUAL
+	.NEG-PROCARG-SPLIT
+	.NEG-PROCVAR
+TDLCrParenlessCallBindTest.Check5IndexLogCounters
+TDLCrParenlessCallBindTest.Check6ScopedReindexUnbinds
+TDLCrParenlessCallBindTest.Check7ConsumerReach
+TDLCrPersistArgModeTest.C1ByValueIsNull
+TDLCrPersistArgModeTest.I1IncIsNull
+TDLCrPersistArgModeTest.IndexBuilt
+TDLCrPersistArgModeTest.O1OutArgStored
+TDLCrPersistArgModeTest.O2QualifiedOutArgStored
+TDLCrPersistArgModeTest.U1ReadersListed
+TDLCrPersistArgModeTest.U1WritersListed
+TDLCrPersistArgModeTest.U2StoredModeSurvivesEdit
+TDLCrPersistArgModeTest.V1VarArgStored
+TDLCrPersistArgModeTest.V2UnitVarVarArgStored
+TDLCrProcValueBindTest.IndexExitsZero
+TDLCrProcValueBindTest.Pc1ParenlessCallKeepsEdge
+TDLCrProcValueBindTest.Pc2StatementCallKeepsEdge
+@TDLCrProcValueBindTest.ValueReadBinds
+	.PV1
+	.PV2
+	.PV3
+	.PV4
+	.PV5
+@TDLCrProcValueBindTest.ValueReadHasNoEdge
+	.PV1
+	.PV2
+	.PV3
+	.PV4
+	.PV5
+TDLCrPropertyRedeclareAccessorTest.AccessMapPopulated
+@TDLCrPropertyRedeclareAccessorTest.Accessor
+	.CONTROL a full redeclaration shadows
+	.CONTROL no ancestor declares it, no accessor
+	.CONTROL the write clause is its own
+	.DOTTED a read echoes the leftmost field
+	.DOTTED a write echoes the leftmost field
+	.PARTIAL the read clause is inherited
+	.REDECLARED a default clause, field accessor
+	.REDECLARED an indexed property keeps its arity
+	.REDECLARED read echoes the ancestor getter
+	.REDECLARED two levels up
+	.REDECLARED write echoes the ancestor setter
+TDLCrPropertyRedeclareAccessorTest.FindCallersListsRedeclaredReads
+TDLCrPropertyRefsResolveTest.CountOneWriteTwoReads
+TDLCrPropertyRefsResolveTest.CountThreeAccesses
+TDLCrPropertyRefsResolveTest.DoWorkBothCertain
+TDLCrPropertyRefsResolveTest.DoWorkTwoCallers
+TDLCrPropertyRefsResolveTest.E5BaselineWritten
+TDLCrPropertyRefsResolveTest.E5LintTreeReturnedJson
+TDLCrPropertyRefsResolveTest.E5PropertyReportable
+TDLCrPropertyRefsResolveTest.E5RemovedFlagTwoStale
+TDLCrPropertyRefsResolveTest.FCountNothingElse
+TDLCrPropertyRefsResolveTest.FCountReads
+TDLCrPropertyRefsResolveTest.FCountWrites
+TDLCrPropertyRefsResolveTest.FFlagNothingElse
+TDLCrPropertyRefsResolveTest.FFlagReadByGetFlag
+TDLCrPropertyRefsResolveTest.FFlagWrittenByWriteIt
+TDLCrPropertyRefsResolveTest.FlagBothCertain
+TDLCrPropertyRefsResolveTest.FlagReadItIsRead
+TDLCrPropertyRefsResolveTest.FlagTwoAccesses
+TDLCrPropertyRefsResolveTest.FlagWriteItIsWrite
+TDLCrPropertyRefsResolveTest.GetFlagCalledByReadIt
+TDLCrPropertyRefsResolveTest.GetItemNotCalled
+TDLCrPropertyRefsResolveTest.IndexExitsZero
+TDLCrPropertyRefsResolveTest.IndexNoParseErrors
+TDLCrPropertyRefsResolveTest.ItemsOneWrite
+TDLCrPropertyRefsResolveTest.R1BothReadsRecorded
+TDLCrPropertyRefsResolveTest.R1GetItemEdgeTargetsOverload
+TDLCrPropertyRefsResolveTest.R1GetItemOneCaller
+TDLCrPropertyRefsResolveTest.R1GetPairNoCaller
+TDLCrPropertyRefsResolveTest.R1ItemsNarrowedByArity
+TDLCrPropertyRefsResolveTest.R1PairsNoAccessor
+TDLCrPropertyRefsResolveTest.SetCountCalledByCountIt
+TDLCrPropertyRefsResolveTest.SetItemCalledByIndexIt
+TDLCrPurgeLocalsTest.AfterLocalGone
+TDLCrPurgeLocalsTest.AfterParamGone
+TDLCrPurgeLocalsTest.BeforeEdgesPopulated
+TDLCrPurgeLocalsTest.BeforeLocalPresent
+TDLCrPurgeLocalsTest.BeforeParamPresent
+TDLCrPurgeLocalsTest.CallEdgesIdentical
+TDLCrPurgeLocalsTest.CalleesIdentical
+TDLCrPurgeLocalsTest.JsonHasSizeFields
+TDLCrPurgeLocalsTest.JsonIsAnObject
+TDLCrPurgeLocalsTest.JsonRemovedAtLeastTwo
+TDLCrPurgeLocalsTest.MutationFailsSlackCheck
+TDLCrPurgeLocalsTest.PurgeExitsZero
+TDLCrPurgeLocalsTest.PurgeReportedRemoved
+TDLCrPurgeLocalsTest.ResolvedCallersIdentical
+TDLCrPurgeLocalsTest.SecondPurgeExitsZero
+TDLCrPurgeLocalsTest.SecondPurgeRemovedNothing
+TDLCrPurgeLocalsTest.SizeWithinOnePage
+TDLCrRbbClassArgOverloadTest.ClassParamBindsTClassOverload
+TDLCrRbbClassArgOverloadTest.ComponentStaysAmbiguous
+TDLCrRbbClassArgOverloadTest.DerivedStaysAmbiguous
+TDLCrRbbClassArgOverloadTest.ExactWinsOverBaseOverload
+TDLCrRbbClassArgOverloadTest.ExpressionStaysAmbiguous
+TDLCrRbbClassArgOverloadTest.InstanceParamBindsTObjectOverload
+TDLCrRbbClassArgOverloadTest.ProbeReturnedEdges
+TDLCrReceiverBucketTest.CalledFromLineGenerated
+@TDLCrReceiverBucketTest.FabricatedNotListed
+	.NoiseA
+	.NoiseB
+	.NoiseC
+	.NoiseGeneric
+TDLCrReceiverBucketTest.FixtureIsQueryable
+TDLCrReceiverBucketTest.ListIsExactlyTheTwoReal
+TDLCrReceiverBucketTest.MakeOneListed
+TDLCrReceiverBucketTest.MakeQualifiedSurvives
+TDLCrReceiverBucketTest.NoUncertaintyMarker
+TDLCrReceiverCstCaptureTest.FixtureStatementsLocated
+TDLCrReceiverCstCaptureTest.H1Bound
+TDLCrReceiverCstCaptureTest.H1Receiver
+TDLCrReceiverCstCaptureTest.H2Bound
+TDLCrReceiverCstCaptureTest.H2Receiver
+TDLCrReceiverCstCaptureTest.H3NoBinding
+TDLCrReceiverCstCaptureTest.H3RefExists
+TDLCrReceiverCstCaptureTest.IndexExitsZero
+TDLCrReceiverCstCaptureTest.N1KNoBinding
+TDLCrReceiverCstCaptureTest.N1MkNoBinding
+TDLCrReceiverCstCaptureTest.N1Receiver
+TDLCrReceiverCstCaptureTest.N2NoBinding
+TDLCrReceiverCstCaptureTest.N3NoBinding
+TDLCrReceiverCstCaptureTest.N3Receiver
+TDLCrReceiverCstCaptureTest.NoMalformedReceivers
+TDLCrReceiverCstCaptureTest.P1aBound
+TDLCrReceiverCstCaptureTest.P1aReceiver
+TDLCrReceiverCstCaptureTest.P1bBound
+TDLCrReceiverCstCaptureTest.P1bReceiver
+TDLCrReceiverCstCaptureTest.P2Bound
+TDLCrReceiverCstCaptureTest.P2Receiver
+TDLCrReceiverCstCaptureTest.P3Bound
+TDLCrReceiverCstCaptureTest.P3Receiver
+TDLCrReceiverCstCaptureTest.P4Bound
+TDLCrReceiverCstCaptureTest.P4Receiver
+TDLCrReceiverCstCaptureTest.P5Bound
+TDLCrReceiverCstCaptureTest.P5Receiver
+TDLCrReceiverCstCaptureTest.P6Bound
+TDLCrReceiverCstCaptureTest.P6Receiver
+TDLCrReceiverCstCaptureTest.PcBound
+TDLCrReceiverCstCaptureTest.PcReceiver
+TDLCrReceiverCstCaptureTest.R5Bound
+TDLCrReceiverCstCaptureTest.R5Receiver
+TDLCrReceiverCstCaptureTest.SecondResolveIdempotent
+TDLCrReceiverCstCaptureTest.StaleSourceKeepsReceiverText
+TDLCrReceiverQualifiedCrossUnitTest.BothUnitsIndexedClean
+TDLCrReceiverQualifiedCrossUnitTest.ConstructorIsResolvedTarget
+TDLCrReceiverQualifiedCrossUnitTest.NoiseUnknownAbsent
+TDLCrReceiverQualifiedCrossUnitTest.PlainCallerCertain
+TDLCrReceiverQualifiedCrossUnitTest.QualifiedCallerCertain
+TDLCrReceiverTextLongTest.Chain12ExceedsOldCap
+TDLCrReceiverTextLongTest.IndexExitsZero
+TDLCrReceiverTextLongTest.Pc1BareReadBinds
+TDLCrReceiverTextLongTest.Pc2ChainHeadCheck
+TDLCrReceiverTextLongTest.Pc2ShortChainReceiverText
+TDLCrReceiverTextLongTest.R1NotBoundToGlobal
+TDLCrReceiverTextLongTest.R1ReceiverTextWholeChain
+TDLCrReceiverTextLongTest.R2NotBoundToGlobal
+TDLCrReceiverTextLongTest.R2ReceiverTextRecorded
+TDLCrReceiverTextLongTest.R3IndexAccessCarriesChain
+TDLCrReceiverTextLongTest.R4NotBoundToGlobal
+TDLCrReceiverTextLongTest.R4PastCapIsSentinel
+TDLCrReceiverTextLongTest.R5ReceiverTextWholeChain
+TDLCrReceiverTextLongTest.R6TypedChainBinds
+TDLCrReceiverTextLongTest.R6TypedChainReceiverText
+TDLCrReceiverTextLongTest.R7IterableFitsCapEnumeratorDoesNot
+TDLCrReceiverTextLongTest.R7OneCapSentinel
+TDLCrReceiverTextLongTest.R7ThreeImpliedRefs
+TDLCrReceiverTextLongTest.StatementsLocated
+@TDLCrRefReceiversCallChainTest.HasReceiverRef
+	.B1 CONTROL MakeB().Count -> receiver ref MakeB (bare head)
+	.C1 A.GetB(1).Count -> receiver ref GetB
+	.C2 MakeA().GetB(2).Count -> receiver ref GetB
+	.C3 A.GetB(Twice(3)).Count -> receiver ref GetB (nested parens)
+	.N1 CONTROL A.GetB(4) -> receiver ref A (plain dotted)
+TDLCrRefReceiversCallChainTest.IndexBuilt
+TDLCrResolveCallsProfileTest.A1AccessorKindsOff
+TDLCrResolveCallsProfileTest.A1AccessorKindsOn
+TDLCrResolveCallsProfileTest.I1TablesIdentical
+TDLCrResolveCallsProfileTest.P1ProfileLinesPresent
+TDLCrResolveCallsProfileTest.P2NoProfileLinesWhenOff
+TDLCrResolveTargetsTest.EdgesPopulated
+TDLCrResolveTargetsTest.FieldReceiverCertain
+TDLCrResolveTargetsTest.LocalReceiverCertain
+TDLCrResolveTargetsTest.NoCreateFreeEdges
+TDLCrResolveTargetsTest.ParamReceiverCertain
+TDLCrResolveTargetsTest.SelfReceiverCertain
+TDLCrResolveTargetsTest.TwoCertainEdgesToAlphaRun
+TDLCrResultReceiverBindTest.IndexExitsZero
+TDLCrResultReceiverBindTest.NegAnon
+TDLCrResultReceiverBindTest.NegLocal
+TDLCrResultReceiverBindTest.PosAfterAnon
+TDLCrResultReceiverBindTest.PosAnonSame
+TDLCrResultReceiverBindTest.PosCall
+TDLCrResultReceiverBindTest.PosRead
+TDLCrResultReceiverBindTest.PosWrite
+TDLCrResultReceiverBindTest.PvAnonCall
+TDLCrResultReceiverBindTest.PvAnonSameAddr
+TDLCrResultReceiverBindTest.PvOuterAddr
+TDLCrResultReceiverBindTest.QualNegAnon
+TDLCrResultReceiverBindTest.QualPosAnon
+TDLCrResultReceiverBindTest.QualPvAnonAddr
+TDLCrResultReceiverBindTest.RcvDupFirst
+TDLCrResultReceiverBindTest.RcvDupSecond
+TDLCrResultReceiverBindTest.RcvInnerLate
+TDLCrResultReceiverBindTest.RcvLate
+@TDLCrSelectorChainTypingTest.Binds
+	.C5 IDictionary control
+	.S1 class-level var head (D12)
+	.S2 parameterless method hop in a selector chain
+	.S3 inherited TObject.Create hop in a chain
+	.S3b declared argument-less constructor hop
+	.S4 call head then a subscript
+	.S5 IReadOnlyDictionary element
+	.S6 inline var := Default(T)
+TDLCrSelectorChainTypingTest.IndexBuilt
+@TDLCrSelectorChainTypingTest.StaysUnbound
+	.N1 GetP needs an argument
+	.N2 Q has an unindexed type
+TDLCrSelfQualifiedWriteTest.BareWriteStillWrite
+TDLCrSelfQualifiedWriteTest.FindCallersReadNotWrite
+TDLCrSelfQualifiedWriteTest.FindCallersReportsSelfWrite
+TDLCrSelfQualifiedWriteTest.FixtureIndexed
+TDLCrSelfQualifiedWriteTest.FixtureStatementsLocated
+TDLCrSelfQualifiedWriteTest.IndexedSelfMatchesBare
+TDLCrSelfQualifiedWriteTest.RefsQueryNotVacuous
+TDLCrSelfQualifiedWriteTest.SelfReadStillRead
+TDLCrSelfQualifiedWriteTest.SelfWriteBindsField
+TDLCrSelfQualifiedWriteTest.SelfWriteKindIsWrite
+TDLCrSelfQualifiedWriteTest.SelfWriteOneRef
+TDLCrSelfQualifiedWriteTest.ShadowLhsBindsField
+TDLCrSelfQualifiedWriteTest.ShadowRhsIsLocal
+@TDLCrT3DottedTypeLocalConstTest.Expect
+	.C1
+	.C2
+	.C3
+	.D1
+	.D2
+	.L1
+	.L2
+	.L3
+	.N1
+	.N2
+TDLCrTypeReadBindTest.CreateCallKeepsEdge
+TDLCrTypeReadBindTest.IndexExitsZero
+TDLCrTypeReadBindTest.NoEdgeTargetsTheType
+TDLCrTypeReadBindTest.TR1CreateReceiver
+TDLCrTypeReadBindTest.TR2KindReceiver
+TDLCrTypeReadBindTest.TR3ClassReferenceValue
+TDLCrTypeReadBindTest.UsagesReportsThreeReads
+TDLCrTypeReadBindTest.ValueReadStillBindsLocal
+TDLCrTypeUseBindTest.IndexExitsZero
+@TDLCrTypeUseBindTest.TypeUseBinds
+	.NEG-AMBIGUOUS
+	.NEG-QUALIFIED
+	.TU-GENERIC-ARG TBase
+	.TU-GENERIC-ARG TGen
+	.TU-HERITAGE
+	.TU-INHERITED-NESTED
+	.TU-NESTED
+	.TU-PARAM
+	.TU-UNIT-VAR
+	.TU-USED-UNIT
+@TDLCrTypeUseBindTest.TypeUseStaysUnbound
+	.NEG-GENERIC
+	.NEG-IMPL-SECTION
+	.NEG-LOCAL-TYPE
+TDLCrTypeUseBindTest.TypeUsesLogLinePresent
+TDLCrTypeUseUsesOrderTest.A1LastUsedWins
+TDLCrTypeUseUsesOrderTest.A2OrderFlipped
+TDLCrTypeUseUsesOrderTest.A3ImplementationUsesShadows
+TDLCrTypeUseUsesOrderTest.A3InterfaceMentionSeesInterfaceUses
+TDLCrTypeUseUsesOrderTest.A4SoloControl
+TDLCrTypeUseUsesOrderTest.A5OwnDeclarationShadows
+TDLCrTypeUseUsesOrderTest.IndexBuilt
+TDLCrTypeUseUsesOrderTest.MentionsRead
+@TDLCrUnitQualifiedCallBindTest.BindsNothing
+	.NEG-MISSING
+	.NEG-SHADOW-UNTYPED
+	.NEG-WITH-UNDECIDED
+@TDLCrUnitQualifiedCallBindTest.CertainEdge
+	.POS-CALL
+	.POS-FUNC
+	.POS-OVERLOAD
+	.POS-OWN-UNIT
+	.POS-PARENLESS
+	.POS-SIMPLE-UNIT
+TDLCrUnitQualifiedCallBindTest.OverloadArityPicksAB
+TDLCrUnitQualifiedCallBindTest.TypedShadowWins
+TDLCrUnitQualifiedValueBindTest.BareWriteShadowedBindsLocal
+TDLCrUnitQualifiedValueBindTest.BareWriteUnshadowedBindsUnitVar
+TDLCrUnitQualifiedValueBindTest.EnumReconciliationLinePresent
+TDLCrUnitQualifiedValueBindTest.EnumValuesQualifiedZero
+@TDLCrUnitQualifiedValueBindTest.FindCallersRow
+	.CMax MARK-CONST
+	.GLimit MARK-READ
+	.GLimit MARK-SIMPLE-UNIT
+	.GLimit MARK-WRITE
+@TDLCrUnitQualifiedValueBindTest.MemberAccessBinds
+	.MARK-CONST
+	.MARK-READ
+	.MARK-SIMPLE-UNIT
+	.MARK-WRITE
+@TDLCrUnitQualifiedValueBindTest.MemberAccessRow
+	.MARK-CONST
+	.MARK-READ
+	.MARK-SIMPLE-UNIT
+	.MARK-WRITE
+TDLCrUnitQualifiedValueBindTest.NoResolverStoreWarning
+@TDLCrUnitQualifiedValueBindTest.ShadowBindsNoUnitVar
+	.NEG-VALUE-TYPED
+	.NEG-VALUE-UNTYPED
+	.NEG-VALUE-WITH
+TDLCrUnitQualifiedValueBindTest.UnitValuesCountAgrees
+TDLCrUnitVarArrayHeadBindTest.ArrayElementBinds
+TDLCrUnitVarArrayHeadBindTest.IndexBuilt
+TDLCrUnitVarArrayHeadBindTest.NothingBindsToOther
+TDLCrUnitVarArrayHeadBindTest.PlainVarControlBinds
+TDLCrUnitVarArrayHeadBindTest.WholeArrayDeclines
+@TDLCrUnitVarReceiverBindTest.Binds
+	.C3
+	.R1
+	.R2
+	.R3
+	.R4
+TDLCrUnitVarReceiverBindTest.IndexBuilt
+@TDLCrUnitVarReceiverBindTest.StaysUnbound
+	.N1 a LOCAL GDef of an unindexed type shadows the unit var
+	.N2 two used units export GAmb: absence beats a guess
+	.N3 a unit-level var uLib shadows unit uLib
+@TDLCrValueReadBindTest.BindsNearestDeclaration
+	.DUP-FIRST-DECL
+	.DUP-SECOND-READ
+	.DUPW-FIRST-READ
+	.DUPW-FIRST-WRITE
+	.DUPW-SECOND-READ
+	.DUPW-SECOND-WRITE
+	.R-ANON-SECTION-VAR
+	.R-BEFORE-ANON-VAR
+	.R-INSCOPE-Q
+TDLCrValueReadBindTest.FieldReadBelongsToMemberStream
+TDLCrValueReadBindTest.IndexExitsZero
+TDLCrValueReadBindTest.NoCallEdgeNoLocalMemberRow
+TDLCrValueReadBindTest.OutscopeQStaysUnbound
+@TDLCrValueReadBindTest.ReadBinds
+	.NEG-MIDLINE-CONST
+	.R-LOCAL
+	.R-OUTER-LOCAL
+	.R-PARAM
+	.R-SHADOW-LOCAL
+	.R-UNIT-CONST
+	.R-USED-UNIT
+@TDLCrValueReadBindTest.ReadStaysUnbound
+	.NEG-AMBIGUOUS
+	.NEG-NOT-FOUND
+	.NEG-RESULT
+	.NEG-WITH
+@TDLCrValueReadBindTest.ReadUnboundOrOwnConst
+	.NEG-INNER-CONST
+	.NEG-LOCAL-CONST
+TDLCrValueReadBindTest.RoutineReadNeverValue
+TDLCrValueReadBindTest.UnitLevelReadsOwnMemberRow
+TDLCrValueReadBindTest.ValueReadsBoundAtLeastSix
+TDLCrValueReadBindTest.ValueReadsLogLinePresent
+TDLCrValueUseEdgesTest.A10EnumValuesAgree
+TDLCrValueUseEdgesTest.A1GCountRead
+TDLCrValueUseEdgesTest.A2GCountWrite
+TDLCrValueUseEdgesTest.A3ConstRead
+TDLCrValueUseEdgesTest.A4EnumRead
+TDLCrValueUseEdgesTest.A5ClassVarWrite
+TDLCrValueUseEdgesTest.A6LocalConstNoRow
+TDLCrValueUseEdgesTest.A7LocalVarNoRow
+TDLCrValueUseEdgesTest.A8PinnedSitesBound
+TDLCrValueUseEdgesTest.A9QualifiedEnumRead
+TDLCrValueUseEdgesTest.IndexWasBuilt
+TDLCrValueUseEdgesTest.RefsWereRead
+TDLCrWithCallHeadBindTest.C1WithoutWithControlBinds
+TDLCrWithCallHeadBindTest.IndexBuilt
+TDLCrWithCallHeadBindTest.N1UnindexedWithTargetStaysUnbound
+TDLCrWithCallHeadBindTest.W1WithCallHeadFieldBinds
+TDLCrWithCallHeadBindTest.W2WithCallHeadMethodBinds
+TDLCrWithCastRungTest.C1CastOutsideWith
+TDLCrWithCastRungTest.C2CastInsideTypedWith
+TDLCrWithCastRungTest.IndexWasBuilt
+TDLCrWithCastRungTest.W1UntypableWithNoCastRow
+@TDLCrWithScopeBindTest.BareCallBindsWithMember
+	.W-CALL-OBJ
+	.W-CALL-REC
+	.W-CREATE
+	.W-INCOMPLETE-OWN
+	.W-NESTED
+TDLCrWithScopeBindTest.CtrlEnumBindsEnumValue
+TDLCrWithScopeBindTest.CtrlOutsideBindsHost
+TDLCrWithScopeBindTest.LogHasMemberReadsLine
+TDLCrWithScopeBindTest.LogHasWithScopeLine
+TDLCrWithScopeBindTest.OwnFieldRead
+TDLCrWithScopeBindTest.OwnLocalShadowsProperty
+TDLCrWithScopeBindTest.OwnPropertyRead
+@TDLCrWithScopeBindTest.SelfQualifiedMember
+	.SELF-FIELD
+	.SELF-FIELD-LOCAL
+	.SELF-PROP
+@TDLCrWithScopeBindTest.UndecidableStaysUnbound
+	.W-FREE
+	.W-INCOMPLETE
+	.W-UNKNOWN
+TDLCrWithScopeBindTest.WEnumShadowedByMember
+TDLCrWithScopeBindTest.WEnumUndecidedKeepsEnumValue
+TDLCrWithScopeBindTest.WOrderLastListedFirst
+TDLCrWithScopeBindTest.WOrderReversed
+TDLCrWithScopeBindTest.WParenlessCall
+TDLCrWithScopeBindTest.WProperty
+TDLCrWithScopeBindTest.WRcvReceiverTypedThroughWith
+TDLCrWithScopeBindTest.WReadField
+@TDLCrWriteRefsBindTest.Check1WriteBinds
+	.W-AFTER-WITH
+	.W-ANCESTOR-FIELD
+	.W-CLASS-VAR
+	.W-FIELD-SETTER
+	.W-LOCAL
+	.W-OUTER-LOCAL
+	.W-OWN-FIELD
+	.W-OWN-UNIT-IFACE
+	.W-OWN-UNIT-IMPL
+	.W-PARAM
+	.W-PROPERTY
+	.W-SHADOW-LOCAL
+	.W-USED-UNIT
+	.W-WITH-FALLTHROUGH
+	.W-WITH-MEMBER
+@TDLCrWriteRefsBindTest.Check2WriteStaysUnbound
+	.NEG-AMBIGUOUS
+	.NEG-NOT-FOUND
+	.NEG-OWN-NAME
+	.NEG-RESULT
+	.NEG-WITH-UNDECIDED
+TDLCrWriteRefsBindTest.Check3aNoNonMemberRows
+TDLCrWriteRefsBindTest.Check3bMemberWritesOwnRow
+TDLCrWriteRefsBindTest.Check4LogLinePinsCounters
+TDLCrWriteRefsBindTest.Check5ReindexWasScoped
+TDLCrWriteRefsBindTest.Check5UsedUnitNowAmbiguous
+@TDLCrWriteRefsBindTest.Check5WriteStillBinds
+	.W-AFTER-WITH
+	.W-ANCESTOR-FIELD
+	.W-CLASS-VAR
+	.W-FIELD-SETTER
+	.W-LOCAL
+	.W-OUTER-LOCAL
+	.W-OWN-FIELD
+	.W-OWN-UNIT-IFACE
+	.W-OWN-UNIT-IMPL
+	.W-PARAM
+	.W-PROPERTY
+	.W-SHADOW-LOCAL
+	.W-WITH-FALLTHROUGH
+	.W-WITH-MEMBER
+TDLCrX4rDprReceiverTest.C1MethodKeepsClassReceiver
+TDLCrX4rDprReceiverTest.C2QualifiedKeepsClassReceiver
+TDLCrX4rDprReceiverTest.R1DprRoutineNoReceiver
+TDLCrX4rDprReceiverTest.R2UnitRoutineNoReceiver

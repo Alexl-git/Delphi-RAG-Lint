@@ -307,6 +307,7 @@ type
     /// the window is hidden; never after a cancel.</param>
     /// <param name="pOnCancelled">Called once when the user cancels or closes the
     /// window mid-run; may be nil.</param>
+    /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.Editor.RunGraphStage (DragLint.Plugin.Editor.pas), DragLint.Plugin.Reports.StartReport (DragLint.Plugin.Reports.pas)</para>
@@ -321,7 +322,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor CreateRun(AOwner: TComponent; const pTitle, pCmdLine: string; pStallMs: Integer;
-      const pOnDone: TCliRunDone; const pOnCancelled: TProc);
+      const pOnDone: TCliRunDone; const pOnCancelled: TProc; pPPI: Integer = 0);
     /// <summary>Cancels a run in flight (without calling pOnCancelled) and
     /// forgets the window.</summary>
     /// <remarks>
@@ -384,6 +385,7 @@ uses
 
 const
   MS_PER_SEC   = 1000;
+  { pixels at 96 dpi }
   WIN_WIDTH    = 460;
   WIN_HEIGHT   = 150;
   BAR_HEIGHT   = 18;
@@ -460,29 +462,30 @@ end;
 { ---- TDragLintReportProgressForm ---- }
 
 constructor TDragLintReportProgressForm.CreateRun(AOwner: TComponent; const pTitle, pCmdLine: string;
-  pStallMs: Integer; const pOnDone: TCliRunDone; const pOnCancelled: TProc);
+  pStallMs: Integer; const pOnDone: TCliRunDone; const pOnCancelled: TProc; pPPI: Integer);
 var
   Btn: TButton;
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, pPPI); { CreateNew would stay at 96 dpi, see ThemeHook.NewScaledDialog }
+  ThemeUiFont(Font, if pPPI > 0 then pPPI else CurrentPPI);
   FTitle      := pTitle;
   FOnDone     := pOnDone;
   FOnCancelled:= pOnCancelled;
   Caption     := 'drag-lint Reports';
   BorderStyle := bsDialog;
   Position    := poScreenCenter;
-  ClientWidth := WIN_WIDTH;
-  ClientHeight:= WIN_HEIGHT;
+  ClientWidth := ScaleValue(WIN_WIDTH);
+  ClientHeight:= ScaleValue(WIN_HEIGHT);
 
   FStateLbl:= TLabel.Create(Self);
   FStateLbl.Parent:= Self;
-  FStateLbl.SetBounds(GAP, GAP, INNER_WIDTH, LABEL_HEIGHT);
   FStateLbl.AutoSize:= False;
+  FStateLbl.SetBounds(ScaleValue(GAP), ScaleValue(GAP), ScaleValue(INNER_WIDTH), ScaleValue(LABEL_HEIGHT));
   FStateLbl.WordWrap:= True;
 
   FBar:= TProgressBar.Create(Self);
   FBar.Parent:= Self;
-  FBar.SetBounds(GAP, BAR_TOP, INNER_WIDTH, BAR_HEIGHT);
+  FBar.SetBounds(ScaleValue(GAP), ScaleValue(BAR_TOP), ScaleValue(INNER_WIDTH), ScaleValue(BAR_HEIGHT));
   FBar.Style:= pbstMarquee;
   FBar.MarqueeInterval:= MARQUEE_MS;
 
@@ -490,7 +493,7 @@ begin
   Btn.Parent:= Self;
   Btn.Caption:= 'Cancel';
   Btn.Cancel:= True;
-  Btn.SetBounds(WIN_WIDTH - BTN_WIDTH - GAP, BTN_TOP, BTN_WIDTH, BTN_HEIGHT);
+  Btn.SetBounds(ScaleValue(WIN_WIDTH - BTN_WIDTH - GAP), ScaleValue(BTN_TOP), ScaleValue(BTN_WIDTH), ScaleValue(BTN_HEIGHT));
   Btn.OnClick:= HandleCancel;
 
   FTimer:= TTimer.Create(Self);

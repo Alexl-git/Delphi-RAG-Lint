@@ -234,6 +234,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.IOUtils,
   System.JSON,
@@ -267,7 +268,7 @@ function ReadTextSafe(const APath: string): string;
 begin
   Result := '';
   try
-    if (APath <> '') and TFile.Exists(APath) then Result := TFile.ReadAllText(APath);
+    if (APath <> '') and TFile.Exists(APath) then Result := TSourceFile.ReadAllText(APath);
   except // dl:ok bare-except@86a2 -- REVIEWED 2026-10-26 fail-open by contract: a resolver fault falls back to the pre-C10 profile, never raises
     Result := '';
   end;

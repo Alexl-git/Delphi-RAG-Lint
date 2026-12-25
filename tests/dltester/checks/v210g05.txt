@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210G05Test.GetCommunity_MissingQname_IsRefused
+TDLV210G05Test.GetCommunity_RoutineName_UsesItsUnit
+TDLV210G05Test.GetCommunity_SameMembersAsVerb
+TDLV210G05Test.GetCommunity_Unknown_IsEmptyNotError
+TDLV210G05Test.GodNodes_EqualsReport
+TDLV210G05Test.GodNodes_IsBounded
+TDLV210G05Test.GodNodes_UnitLevel
+TDLV210G05Test.GraphStats_AgreesWithTheVerbs
+TDLV210G05Test.ToolsList_NamesTheThreeTools

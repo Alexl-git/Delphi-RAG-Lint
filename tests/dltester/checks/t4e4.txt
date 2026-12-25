@@ -1,0 +1,483 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4e4CyclefixF5FieldTest.T1CyclefixF5FieldCheck
+	.bare ctl the {BAD} marker is in Customers.pas
+	.bare r0 planned (exit 0)
+	.bare r1 TOrder is refused with base-class
+	.bare r2 the refusal names Customers.pas at the {BAD} line
+	.crossunit ctl the {BAD} marker is in Vip.pas
+	.crossunit r0 planned (exit 0)
+	.crossunit r1 TOrder is refused with base-class
+	.crossunit r2 the refusal names Vip.pas at the {BAD} line
+	.crossunit r3 the refusal says 'outside'
+	.demo a0 planned (exit 0)
+	.demo a1 no base-class refusal
+	.demo a2 TOrder gets the base class TOrderBase
+	.demo a3 the field switches to TArray<TOrderBase>
+	.demo a4 the stored parameter switches to TOrderBase
+	.elemvalue ctl the {BAD} marker is in Customers.pas
+	.elemvalue r0 planned (exit 0)
+	.elemvalue r1 TOrder is refused with base-class
+	.elemvalue r2 the refusal names Customers.pas at the {BAD} line
+	.memberread a0 planned (exit 0)
+	.memberread a1 no base-class refusal
+	.memberread a2 TOrder gets the base class TOrderBase
+	.memberread a3 the field switches to TArray<TOrderBase>
+	.memberread a4 the stored parameter switches to TOrderBase
+	.passed ctl the {BAD} marker is in Customers.pas
+	.passed r0 planned (exit 0)
+	.passed r1 TOrder is refused with base-class
+	.passed r2 the refusal names Customers.pas at the {BAD} line
+	.published ctl the {BAD} marker is in Customers.pas
+	.published r0 planned (exit 0)
+	.published r1 TOrder is refused with base-class
+	.published r2 the refusal names Customers.pas at the {BAD} line
+	.published r3 the refusal says 'published'
+	.returned ctl the {BAD} marker is in Customers.pas
+	.returned r0 planned (exit 0)
+	.returned r1 TOrder is refused with base-class
+	.returned r2 the refusal names Customers.pas at the {BAD} line
+@TDLT4e4CyclefixRefusalLineTest.T1CyclefixRefusalLineCheck
+	.a0 text output has the TOrder base-class refusal line
+	.a1 refusal line names Orders.pas:<declaration line> (the declaration)
+	.a2 refusal line does not name the doc-comment line
+	.b0 json has one TOrder refusal
+	.b1 json refusal line = declaration line
+	.ctl0 the copy can be edited to keep the refusal
+	.ctl1 TOrder header found in Orders.pas
+	.ctl2 TOrder has a doc-comment that starts on another line
+	.ctl3 cycles --plan names TOrder at Orders.pas at the declaration line
+	.demo indexed
+@TDLT4e4CyclesPlanFollowableTest.T1CyclesPlanFollowableCheck
+	..dpr registration line for a new unit
+	..dproj DCCReference line for a new unit
+	.DONE is defined
+	.DemoConfig: DemoLogger moves from interface to implementation uses
+	.DemoSession: DemoAudit moves from interface to implementation uses
+	.POSITIVE CONTROL: plain report finds the 4-unit group with interface coupling
+	.Part B is present and marked optional
+	.Part B names the global that keeps the implementation cycle alive
+	.SANITY: the ten demo units indexed with no errors
+	.TDemoAuditKind: kind enum + exact declaration lines
+	.TDemoLogLevel: kind enum + exact declaration lines (doc comment included)
+	.TDemoSession: base-class extraction chosen, class kept in place
+	.TDemoSession: kind class-with-methods + declaration lines
+	.TDemoSession: the choice is justified by what the bodies use
+	.TDemoSession: the method-body line ranges are listed
+	.checklist gives the re-index command for this project
+	.checklist has a compile step
+	.checklist is present
+	.checklist predicts the implementation-only result: three groups, the 4-unit one implementation-only
+	.checklist says to save new units as ASCII + CRLF
+	.consumers of TDemoLogLevel: DemoConfig interface, first use line 23
+	.consumers of TDemoLogLevel: the .dpr, first use line 56
+	.consumers of TDemoSessionBase: DemoLogger lines 40 and 53 switch to the base
+	.edits: bottom-up ordering is stated
+	.edits: the class header replacement is spelled out
+	.new unit DemoAudit.Untangle: full content given
+	.new unit DemoLogger.Untangle: full content given
+	.new unit DemoSession.Untangle: full content given
+	.new units: the uses rule names the cycle units it must never use
+	.the old "cycle N should be gone" promise is gone
+@TDLT4e4CyclesSuffixMappingTest.T1CyclesSuffixMappingCheck
+	.a indexed
+	.a1 control: lint-all reports circular-uses
+	.a2 cycles reports the group proj.app + proj.storage.sqlite
+	.b indexed
+	.b1 lint-all reports no circular-uses
+	.b2 cycles reports no group
+	.c1 control: Other.Lib.SQLite is indexed
+	.n indexed
+	.n1 lint-all reports no circular-uses
+	.n2 cycles reports no group
+	.o indexed
+	.o1 lint-all reports circular-uses
+	.o2 cycles reports the group proj.app + proj.storage.sqlite
+@TDLT4e4IndexProjectExcludeUnderTest.T1IndexProjectExcludeUnderCheck
+	.--rebuild with the flag still indexes LibU.pas
+	.OQ4: closure unit under the excluded root is STILL indexed
+	.OQ4: the run names the kept unit in a NOTE
+	.POSITIVE CONTROL: without the flag both lib units are indexed
+	.project file still indexed
+	.sibling prefix libx (not under lib\) is not counted as kept
+	.sibling prefix libx still indexed
+@TDLT4e4LintProjectScopeActiveConfigGuardTest.T1LintProjectScopeActiveConfigGuardCheck
+	.a Debug: uDebugOnly in scope
+	.a Debug: uReleaseOnly out of scope
+	.b Debug: uCommon in scope (control)
+	.c Release: uCommon in scope
+	.c Release: uDebugOnly out of scope
+	.c Release: uReleaseOnly in scope
+	.d marker Release + --build-config Debug: uDebugOnly in scope
+	.d marker Release + --build-config Debug: uReleaseOnly out of scope
+	.e marker Debug + --build-config Release: uDebugOnly out of scope
+	.e marker Debug + --build-config Release: uReleaseOnly in scope
+@TDLT4e4LintTreeCompileProbeTest.T1LintTreeCompileProbeCheck
+	.CONTROL the re-run happened -- ProbeD is reported too
+	.NEG unchanged buffer -> tier 3 does not run
+	.T5: ProbeD fails on its CODE, not on a missing .dfm
+	.baseline captured
+	.every compile finding names a file (never an empty file field)
+	.fixture indexed
+	.lint-tree returned JSON
+	.no finding points into the shadow directory
+	.the BROKEN dependent is reported
+	.the generated probe unit never appears as a finding
+	.the program file is never compiled as a unit of the probe (no F2613 on ProbeProj)
+	.tier 3 ran
+TDLT4e4LintTreeCompileProbeTest.T2CompileFindingAnchor
+@TDLT4e4PeerScanBadRefTest.T1PeerScanBadRefCheck
+	.POSITIVE CONTROL: the rule ran (it reports the fixture's unused public symbol)
+	.lint-all --rule unused-public-symbol on a repository tree does not die on a non-path reference
+	.the tracked fixture indexes into a scratch DB
+@TDLT4e4PlatformDefaultRulingGuardTest.T1PlatformDefaultRulingGuardCheck
+	.d2007 fingerprint plat = win32
+	.d2007 index Preprocess platform = win32
+	.d7 fingerprint plat = win32
+	.d7 index Preprocess platform = win32
+	.w32 fingerprint plat = win32
+	.w32 index --all section fingerprint plat = win32
+	.w32 index Preprocess platform = win32
+	.w64 cycles --fix JSON platform = win64
+	.w64 fingerprint plat = win64
+	.w64 index --all section fingerprint plat = win64
+	.w64 index Preprocess platform = win64
+	.w64arg fingerprint plat = win32
+	.w64arg index Preprocess platform = win32
+	.xe cycles --fix JSON platform = win32
+	.xe fingerprint plat = win32
+	.xe index --all section fingerprint plat = win32
+	.xe index Preprocess platform = win32
+@TDLT4e4PpPlatformBuiltinsGuardTest.T1PpPlatformBuiltinsGuardCheck
+	.Android has android
+	.Android has android32
+	.Android has conditionalexpressions
+	.Android has cpu32bits
+	.Android has cpuarm
+	.Android has cpuarm32
+	.Android has dcc
+	.Android has nativecode
+	.Android has posix
+	.Android has posix32
+	.Android has unicode
+	.Android has ver370
+	.Android has weakref
+	.Android lacks android64
+	.Android lacks cpu64bits
+	.Android lacks linux
+	.Android lacks mswindows
+	.Android64 has android
+	.Android64 has android64
+	.Android64 has conditionalexpressions
+	.Android64 has cpu64bits
+	.Android64 has cpuarm
+	.Android64 has cpuarm64
+	.Android64 has dcc
+	.Android64 has nativecode
+	.Android64 has posix
+	.Android64 has posix64
+	.Android64 has unicode
+	.Android64 has ver370
+	.Android64 has weakref
+	.Android64 lacks android32
+	.Android64 lacks cpu32bits
+	.Android64 lacks linux
+	.Android64 lacks mswindows
+	.Linux64 has conditionalexpressions
+	.Linux64 has cpu64bits
+	.Linux64 has cpux64
+	.Linux64 has dcc
+	.Linux64 has externallinker
+	.Linux64 has linux
+	.Linux64 has linux64
+	.Linux64 has nativecode
+	.Linux64 has posix
+	.Linux64 has posix64
+	.Linux64 has unicode
+	.Linux64 has ver370
+	.Linux64 has weakref
+	.Linux64 lacks android
+	.Linux64 lacks macos
+	.Linux64 lacks mswindows
+	.Linux64 lacks win64
+	.OSX64 has conditionalexpressions
+	.OSX64 has cpu64bits
+	.OSX64 has cpux64
+	.OSX64 has dcc
+	.OSX64 has macos
+	.OSX64 has macos64
+	.OSX64 has nativecode
+	.OSX64 has osx
+	.OSX64 has osx64
+	.OSX64 has posix
+	.OSX64 has posix64
+	.OSX64 has unicode
+	.OSX64 has ver370
+	.OSX64 has weakref
+	.OSX64 lacks cpuarm64
+	.OSX64 lacks ios
+	.OSX64 lacks linux
+	.OSX64 lacks mswindows
+	.OSXARM64 has conditionalexpressions
+	.OSXARM64 has cpu64bits
+	.OSXARM64 has cpuarm
+	.OSXARM64 has cpuarm64
+	.OSXARM64 has dcc
+	.OSXARM64 has macos
+	.OSXARM64 has macos64
+	.OSXARM64 has nativecode
+	.OSXARM64 has osx
+	.OSXARM64 has osx64
+	.OSXARM64 has posix
+	.OSXARM64 has posix64
+	.OSXARM64 has unicode
+	.OSXARM64 has ver370
+	.OSXARM64 has weakref
+	.OSXARM64 lacks cpux64
+	.OSXARM64 lacks ios
+	.OSXARM64 lacks linux
+	.OSXARM64 lacks mswindows
+	.Win32 EXACT = compiler output
+	.Win32 has assembler
+	.Win32 has conditionalexpressions
+	.Win32 has cpu32bits
+	.Win32 has cpu386
+	.Win32 has cpux86
+	.Win32 has dcc
+	.Win32 has mswindows
+	.Win32 has nativecode
+	.Win32 has underscoreimportname
+	.Win32 has unicode
+	.Win32 has ver370
+	.Win32 has weakref
+	.Win32 has win32
+	.Win32 lacks compiler_version_37
+	.Win32 lacks cpu64bits
+	.Win32 lacks cpux64
+	.Win32 lacks posix
+	.Win32 lacks win64
+	.Win64 EXACT = compiler output
+	.Win64 has assembler
+	.Win64 has conditionalexpressions
+	.Win64 has cpu64bits
+	.Win64 has cpux64
+	.Win64 has dcc
+	.Win64 has mswindows
+	.Win64 has nativecode
+	.Win64 has unicode
+	.Win64 has ver370
+	.Win64 has weakref
+	.Win64 has win64
+	.Win64 lacks compiler_version_37
+	.Win64 lacks cpux86_64
+	.Win64 lacks linux
+	.Win64 lacks posix
+	.Win64 lacks win32
+	.Win64x has conditionalexpressions
+	.Win64x has cpu64bits
+	.Win64x has cpux64
+	.Win64x has dcc
+	.Win64x has mswindows
+	.Win64x has nativecode
+	.Win64x has unicode
+	.Win64x has ver370
+	.Win64x has weakref
+	.Win64x has win64
+	.Win64x lacks linux
+	.Win64x lacks posix
+	.Win64x lacks win32
+	.iOSDevice64 has conditionalexpressions
+	.iOSDevice64 has cpu64bits
+	.iOSDevice64 has cpuarm
+	.iOSDevice64 has cpuarm64
+	.iOSDevice64 has dcc
+	.iOSDevice64 has ios
+	.iOSDevice64 has ios64
+	.iOSDevice64 has iosdevice
+	.iOSDevice64 has iosdevice64
+	.iOSDevice64 has macos
+	.iOSDevice64 has nativecode
+	.iOSDevice64 has posix
+	.iOSDevice64 has posix64
+	.iOSDevice64 has unicode
+	.iOSDevice64 has ver370
+	.iOSDevice64 has weakref
+	.iOSDevice64 lacks android
+	.iOSDevice64 lacks iossimulator
+	.iOSDevice64 lacks mswindows
+	.iOSSimARM64 has conditionalexpressions
+	.iOSSimARM64 has cpu64bits
+	.iOSSimARM64 has cpuarm
+	.iOSSimARM64 has cpuarm64
+	.iOSSimARM64 has dcc
+	.iOSSimARM64 has ios
+	.iOSSimARM64 has ios64
+	.iOSSimARM64 has iossimulator
+	.iOSSimARM64 has macos
+	.iOSSimARM64 has nativecode
+	.iOSSimARM64 has posix
+	.iOSSimARM64 has posix64
+	.iOSSimARM64 has unicode
+	.iOSSimARM64 has ver370
+	.iOSSimARM64 has weakref
+	.iOSSimARM64 lacks android
+	.iOSSimARM64 lacks iosdevice
+	.iOSSimARM64 lacks mswindows
+	.unknown platform = Win64 default set
+@TDLT4e4PpTraceEnvTest.T1PpTraceEnvCheck
+	.[1] TEMP log has an IF line (index) and a pp-directives line (lint-all)
+	.[1] a stderr NOTE names the log
+	.[1] no file named '1' in cwd
+	.[TRUE] TEMP log has an IF line (index) and a pp-directives line (lint-all)
+	.[TRUE] a stderr NOTE names the log
+	.[TRUE] no file named 'TRUE' in cwd
+	.off: no TEMP log, no trace file in cwd
+	.path: no TEMP log, no NOTE
+	.path: trace file has an IF line and a pp-directives line
+@TDLT4e4ReconcileBackupNameTest.T1ReconcileBackupNameCheck
+	.a backup-shaped name stays STALE (positive control)
+	.a live unit whose name merely contains Backup is NOT stale
+	.both units reach the report as MISSING (scenario fires)
+@TDLT4e4ReconcileDpkTest.T1ReconcileDpkCheck
+	.K1 .dpk accepted, JSON with 'missing' (exit 0)
+	.K2 PkgB (in contains, not in the .dproj) is missing
+	.K3 --apply on a .dpk writes nothing
+@TDLT4e4ReconcileDprSearchPathsTest.T1ReconcileDprSearchPathsCheck
+	.a listed-but-unreachable unit IS still reported EXTRA
+	.a unit reachable only via the .dproj search path is NOT called EXTRA
+	.reconcile exits cleanly
+@TDLT4e4ReleasePackPayloadGuardTest.T1ReleasePackPayloadGuardCheck
+	.... into <stage>\help\dl\index.json
+	.Build-Installer checks dl-console.exe imports
+	.Build-Installer needs dl-console.exe + the json
+	.WWW\help\dl\index.json exists
+	.WWW\help\dl\index.json is copied
+	.build\_build_convrules_editor_local.bat exists
+	.build\pack-lint-release.ps1 does not copy src\tools\featuregen
+	.build\pack-lint-release.ps1 does not name featuregen.exe
+	.build\stage-engine.ps1 exists
+	.casts.castlib is copied
+	.control: the parity check fails when the zip need-list drops one program
+	.control: without its line the Start menu check fails
+	.control: without its line the castlib check fails
+	.control: without its line the retired rule file is named
+	.convrules-catalog.index is NOT shipped
+	.convrules\BDE-to-FireDAC.rules exists
+	.convrules\sample.rules exists
+	.convrules\vendor\* matches at least one file
+	.docs\AI-USAGE.md exists
+	.docs\CONVERSION-RULES.md exists
+	.docs\converter\convrules-dsl.md exists
+	.docs\converter\convrules-editor-manual.md exists
+	.docs\examples\convrules\casts.castlib exists
+	.docs\lint\REPORT-1-delphi-lint-landscape.md exists
+	.docs\lint\REPORT-2-draglint-implementation-plan.md exists
+	.docs\wiki\Wiki-Blocks-Authoring.md exists
+	.editors\vscode\drag-lint\scripts\package.js exists
+	.every book has KeepEditedBook (upgrade keeps an edited copy)
+	.every book has a ReleaseBook (uninstall keeps an edited copy)
+	.features\generated\console-commands.json exists
+	.installer\licenses\WebView2-LICENSE.txt exists
+	.normal build stages dl-console.exe + the json
+	.pack REQUIRES console-commands.json in the zip
+	.pack REQUIRES dl-console.exe in the finished zip
+	.pack builds the console Release
+	.pack copies console-commands.json into the zip
+	.pack copies dl-console.exe into the zip
+	.pack stages dl-console.exe beside the engine
+	.program set: ConvRulesEditor.exe is in the zip, the setup and the installer inputs
+	.program set: console-commands.json is in the zip, the setup and the installer inputs
+	.program set: dl-console.exe is in the zip, the setup and the installer inputs
+	.program set: dl-field-repo-std.exe is in the zip, the setup and the installer inputs
+	.program set: dl-field-repo.exe is in the zip, the setup and the installer inputs
+	.program set: dl-project-setup.exe is in the zip, the setup and the installer inputs
+	.program set: drag-lint-config.exe is in the zip, the setup and the installer inputs
+	.program set: drag-lint-open.exe is in the zip, the setup and the installer inputs
+	.program set: drag-lint-switch.exe is in the zip, the setup and the installer inputs
+	.program set: drag-lint-view.exe is in the zip, the setup and the installer inputs
+	.program set: drag-lint.exe is in the zip, the setup and the installer inputs
+	.program set: drag_lint_graph.exe is in the zip, the setup and the installer inputs
+	.rules\*.json matches at least one file
+	.rules\*.scm matches at least one file
+	.rules\README.md exists
+	.rules\builtin-symbols.txt exists
+	.rules\enum-persist-sinks.txt exists
+	.rules\form-object-without-field.exempt.txt exists
+	.setup deletes every rule file 2.5.0 shipped and this version does not
+	.setup deletes no wildcard and no rule file that still ships
+	.setup has a Start menu entry
+	.setup has console-commands.json
+	.setup has dl-console.exe
+	.setup has the console component
+	.setup names convrules\vendor\FireDAC_Migrate_BDE.rules
+	.setup names convrules\vendor\FireDAC_Rename_Units.rules
+	.setup names convrules\vendor\README.md
+	.setup ships BDE-to-FireDAC.rules
+	.setup ships casts.castlib beside the engine
+	.setup ships help\dl\index.json beside the engine
+	.setup ships sample.rules
+	.setup ships vendor\FireDAC_Migrate_BDE.rules
+	.setup ships vendor\FireDAC_Rename_Units.rules
+	.setup ships vendor\README.md
+	.src\cli\drag-lint.dproj exists
+	.src\config\drag-lint-config.dproj exists
+	.src\tools\lsp-switch\drag-lint-switch.dproj exists
+	.src\tools\uri-handler\drag-lint-open.dproj exists
+	.stage-installer-engine copies both
+	.the DSL reference is copied
+	.the Start menu line sits in an [Icons] section
+	.the editor build is gated
+	.the editor exe is copied
+	.the editor is built by the pack
+	.the editor manual is copied
+	.the frozen list of 2.5.0 rule files is complete
+	.the module layout pins paradox to modules\x86 as x86 and the others as x64
+	.the pack reads the engine (64-bit) and the Paradox module (32-bit) bitness from the finished zip
+	.the pack script runs the gate, which is where featuregen is called
+	.the setup folder is checked with the layout and ships modules\* with its subfolders
+	.the staging script lists the console files
+	.the starter rule books are copied
+	.third_party\webview2\x64\WebView2Loader.dll exists
+	.tools\featuregen-ensure.ps1 exists
+	.tools\featuregen-gate.ps1 exists
+	.uninstall calls ReleaseBooks before the files go
+@TDLT4e4ReleaseShipsSwitchGuardTest.T1ReleaseShipsSwitchGuardCheck
+	.bat builds the switch dproj
+	.bat stages it via stage-engine
+	.control: bat builds the switch dproj fails when the line is removed
+	.control: bat stages it via stage-engine fails when the line is removed
+	.control: pack builds the switch dproj fails when the line is removed
+	.control: pack copies it into the zip fails when the line is removed
+	.control: pack stages it via stage-engine fails when the line is removed
+	.control: pack verifies it in the win64 zip fails when the line is removed
+	.pack builds the switch dproj
+	.pack copies it into the zip
+	.pack stages it via stage-engine
+	.pack verifies it in the win64 zip
+@TDLT4e4UnusedPublicSharedUnitTest.T1UnusedPublicSharedUnitCheck
+	.index exits 0
+	.shared, sibling index unknown: the orphan is NOT reported (undecided)
+	.solo: KEEPS the original "possible dead public API" wording
+	.solo: carries no shared-unit caveat
+	.solo: severity stays info
+	.the SOLO unit orphan is reported (the rule ran; arms below are not vacuous)
+@TDLT4e4UsesClauseAlignedDotsTest.T1UsesClauseAlignedDotsCheck
+	.App.Aligned.Used is NOT reported as EXTRA
+	.App.Truly.Orphan IS reported as EXTRA
+	.closure contains App.Aligned.Used
+@TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck
+	.D1 PkgB (in contains, not in the .dproj) is missing
+	.D1 package .dproj reconciles (exit 0, no 'not found')
+	.D2 --apply on the package .dproj exits 0
+	.D2 --apply wrote nothing (all files byte-identical)
+	.D3 <MainSource> App.dpr wins over sibling Q.dpr
+	.D4 control: program .dproj with only a sibling .dpr reports uDep (used by uMain, unlisted) missing
+@TDLT4e4V166TailsReconcileStaleReasonTest.T1V166TailsReconcileStaleReasonCheck
+	.control: without the manifest Conv.Backup is not stale, uCache_BACKUP still is
+	.json parses
+	.json: Conv.Backup reason names *BACKUP* and indexes.exclude
+	.json: uCache_BACKUP reason says built-in
+	.scenario fires: the manifest glob *BACKUP* makes Conv.Backup STALE
+	.text: Conv.Backup names the manifest glob "*BACKUP*" and indexes.exclude
+	.text: uCache_BACKUP names a built-in pattern
+	.text: uData_20240101 names the date stamp

@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV169TtReconViewGuiTest.V169TtReconViewCheck
+	.build: dl-field-repo.exe (DevExpress) builds
+	.bulk: Accept all preselected -> 8 picked, 2 to decide
+	.click: a click on the second alternative focuses it
+	.close: the editor exits 0 on WM_CLOSE
+	.control: before Save picks the repository has no T|B caption
+	.fixture: repository restored and migrated to schema 12
+	.keyboard: Down moves to the tie row T|B, no winner
+	.launch: the editor window shows the Reconcile banner
+	.pick: a double-click picks Beta for T|B (pick 2)
+	.preselect: T|A|DISPLAY_LABEL winner Alpha (preselect)
+	.report: 12 rows, 10 to decide, 0 picked
+	.repository: T|A DISPLAY_LABEL = Alpha, decided by preselect
+	.repository: T|B DISPLAY_LABEL = Beta, decided by owner
+	.repository: the unpicked tie T|J has no value
+	.save: Save picks applies 8 and lists 4 rows

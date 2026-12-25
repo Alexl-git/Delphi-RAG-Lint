@@ -2026,6 +2026,7 @@ function MigrateRuleRefusal(const ARule: TConversionRule): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
   DRagLint.Core.FileTime,
   System.StrUtils,
@@ -2566,7 +2567,7 @@ function ProjectFramework(const AStore: ISymbolStore; const AUnitPath: string; o
   function FromDproj(const ADproj: string): string;
   begin
     Result:= '';
-    var Text: string:= TFile.ReadAllText(ADproj);
+    var Text: string:= TSourceFile.ReadAllText(ADproj);
     var M: TMatch:= TRegEx.Match(Text, '<FrameworkType>\s*(VCL|FMX)\s*</FrameworkType>', [roIgnoreCase]);
     if M.Success then Exit(UpperCase(M.Groups[1].Value));
     var HasVcl: Boolean:= False;
@@ -3271,7 +3272,7 @@ var
       Exit(False);
     end;
     try
-      Bytes:= TFile.ReadAllBytes(APath);
+      Bytes:= TSourceFile.ReadAllBytes(APath);
     except
       on E: Exception do
       begin
@@ -3566,7 +3567,7 @@ var
     Result:= '';
     if TFile.Exists(APath) then
     try
-      Bytes:= TFile.ReadAllBytes(APath);
+      Bytes:= TSourceFile.ReadAllBytes(APath);
       if not IsBinaryDfmBytes(Bytes) then Result:= DecodeUnitBytes(Bytes);
     except
       on EInOutError do Result:= '';
@@ -3944,7 +3945,7 @@ var
     Result:= nil;
     if TFile.Exists(ADfm) then
     try
-      Bytes:= TFile.ReadAllBytes(ADfm);
+      Bytes:= TSourceFile.ReadAllBytes(ADfm);
       if not IsBinaryDfmBytes(Bytes) then
         Result:= ScanInheritedConvertInstances(DecodeUnitBytes(Bytes), ARules);
     except
@@ -4439,7 +4440,7 @@ var
   Sha      : string;
   MtimeUnix: Int64;
 begin
-  RawBytes := TFile.ReadAllBytes(APath);
+  RawBytes := TSourceFile.ReadAllBytes(APath);
   Sha      := THashSHA2.GetHashString(TEncoding.ANSI.GetString(RawBytes));
   MtimeUnix:= FileMTimeUnix(APath);
   Result   := AStore.FileIsUpToDate(APath, MtimeUnix, Sha);

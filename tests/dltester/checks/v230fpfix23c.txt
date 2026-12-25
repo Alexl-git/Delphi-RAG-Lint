@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV230Fpfix23cLibraryCalls.BlockVerdict
+	.W1 library call the body makes, file
+	.W1 library call the body makes, lint-all
+	.W2 library routine the body never names, file
+	.W2 library routine the body never names, lint-all
+	.W3 real stale block (new call), file
+	.W3 real stale block (new call), lint-all
+	.W4 unit neither DB holds, file
+	.W4 unit neither DB holds, lint-all
+	.W5 library callee in a capped seealso list, file
+	.W5 library callee in a capped seealso list, lint-all
+	.W6 unresolved call the fresh render lists bare, file
+	.W6 unresolved call the fresh render lists bare, lint-all
+	.W7 property getter of a library class, file
+	.W7 property getter of a library class, lint-all

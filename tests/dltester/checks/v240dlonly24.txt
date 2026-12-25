@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240DlOnlyRulesTest.T1_TypedRulesSilentUnderDlOnly
+TDLV240DlOnlyRulesTest.T2_DlOnlyEqualsNoSidecar
+TDLV240DlOnlyRulesTest.T3_FactFindingsTaggedLsp
+TDLV240DlOnlyRulesTest.T4_CensusSaysFactsNotRead
+TDLV240DlOnlyRulesTest.T5_BaselineModeCountsFacts
+TDLV240DlOnlyRulesTest.T6_ChokePointsInProcess
+TDLV240DlOnlyRulesTest.T7_FindingsMapDlOnly
+TDLV240DlOnlyRulesTest.T8_FindingsMapSkipsEdgesRow

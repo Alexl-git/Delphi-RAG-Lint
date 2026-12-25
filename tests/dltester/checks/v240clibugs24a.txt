@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240clibugs24aCliTest.Find_Controls_UnfilteredListsAll_UnknownUnitNone
+TDLV240clibugs24aCliTest.Find_DocContains_Unit_KeepsOnlyThatUnit
+TDLV240clibugs24aCliTest.Find_NoDocs_Unit_KeepsOnlyThatUnit
+TDLV240clibugs24aCliTest.Regions_Controls_ExplicitDbAndInUnchanged
+TDLV240clibugs24aCliTest.Regions_NoDb_ReadsOnlyTheCwdProject

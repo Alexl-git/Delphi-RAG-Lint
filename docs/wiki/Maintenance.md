@@ -271,9 +271,9 @@ drag-lint index --all --only Library --platform win32
 drag-lint index --all --only Library --platform win64
 ```
 
-Heavy CPU work, one time. On our machine: about 2.5 hours per platform when run
-one after the other. The run can be stopped and started again with the same
-command; it resumes per file.
+Heavy CPU work, one time. On our machine with 2.6.0 the two platform libraries
+(about 15,700 files each) took about 46 minutes each, side by side. The run can
+be stopped and started again with the same command; it resumes per file.
 
 ### b. Update it after new or changed units
 
@@ -313,17 +313,18 @@ drag-lint index --all --only Library --platform win64 --resolve-only    # resolv
 ```
 
 `--force-reparse` re-parses every file even when it did not change. On our
-machine an in-place re-parse took about 2.5 hours per platform. The release
-notes say when an upgrade needs this. `--resolve-only` re-derives call edges
-from the stored parses and is much shorter (about an hour per platform).
+machine with 2.6.0 the two platform libraries, parsed again side by side, took
+about 46 minutes each, and 41 project indexes after them about 23 minutes in
+all. The release notes say when an upgrade needs this. `--resolve-only`
+re-derives call edges from the stored parses, without parsing.
 Instead of an in-place re-parse, consider d.
 
-### d. Rebuild from scratch (faster than an in-place re-parse)
+### d. Rebuild from scratch
 
-Building into an empty file is faster than re-parsing the old database in
-place. On our machine, for the 1.67 upgrade, a fresh build of Win32 (6966
-files) and Win64 (7162 files) took about 1 h 50 min to 1 h 55 min each, against
-about 2.5 hours each for an update or in-place re-parse.
+Building into an empty file was faster than re-parsing the old database in
+place when we last compared the two (the 1.67 upgrade). With 2.6.0 the two
+platform libraries took about 46 minutes each, side by side, when they were
+parsed again.
 
 **From 1.68: `index --all --fresh`.** One command rebuilds every platform
 library of the manifest from scratch, all platforms in parallel:

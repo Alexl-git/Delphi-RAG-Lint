@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210F16CreateOverloadTest.FieldsBecomeVerbFlags
+TDLV210F16CreateOverloadTest.FormApplyRunsApplyCmd
+TDLV210F16CreateOverloadTest.FormEmptySignatureRunsNothing
+TDLV210F16CreateOverloadTest.FormPreviewThenEditThenPreview
+TDLV210F16CreateOverloadTest.FormRefusalKeepsApplyDisabled
+TDLV210F16CreateOverloadTest.ProjectIsAFixedArgOnlyWhenOpen
+TDLV210F16CreateOverloadTest.RoutineAndSignatureAreRequired

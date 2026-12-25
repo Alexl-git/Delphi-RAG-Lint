@@ -30,6 +30,16 @@ not yours -- install *Just for me* from your own account instead.
 | IDE plugin (32-bit IDE / 64-bit IDE) | the `drag-lint` menu in RAD Studio 13 |
 | YADF formatter | `YADF.exe` and `YADFSetup.exe` (its settings editor) |
 | YADF IDE plugin (32-bit IDE / 64-bit IDE) | YADF's RAD Studio menu and Options page |
+| VS Code extension | installed through `code` when VS Code is there; else the file `vscode\drag-lint.vsix` stays in the install folder, and in VS Code **Extensions: Install from VSIX...** installs it |
+| WebView2 Runtime | offered only when it is missing: Microsoft's bootstrapper, shipped in the setup, downloads and installs it from Microsoft. Windows 11 has it already |
+
+**Selection types:** *Full installation*, *No RAD Studio 13 (Delphi 5 to 12, VS Code, AI tools)* -- everything but the
+IDE plugins, preselected on a first install when no RAD Studio 13 is found -- and *Custom*.
+
+**Not in the setup** (the last page before installing names those not found, with the download page): the Firebird
+client (only for reading a live Firebird database), the Borland Database Engine (only for Paradox tables) and Git (only
+for change history). VS Code, RAD Studio and other editors are yours; see `licenses\THIRD-PARTY-NOTICES.txt` in the
+install folder.
 
 An IDE plugin is offered only for an IDE that is actually installed: on a
 machine without RAD Studio 13 those lines are greyed out and say why. A BPL
@@ -81,7 +91,14 @@ engine for a while, then asks the engines running **from this install's own
 `bin` folder** (language server, index, `lint-all`) to stop cleanly. Engines
 running from any other folder are not contacted. A stopped index run leaves its
 database consistent; run the same command again to resume. An engine that does not
-comply is left to Windows' "close applications" step.
+comply is left to Windows' "close applications" step. Setup holds the IDE plugin's
+restarts while it works and ends that hold itself when it finishes, is cancelled or
+fails ([ide-release](ide-release.md), owner `drag-lint-setup`).
+
+**Uninstall** asks the engines of this install's `bin` folder to stop the same way,
+also in a silent run, before it removes anything. If a program still runs from that
+folder (an MCP server, the DL Console, the rules editor), uninstall names it and
+removes nothing; close it and run uninstall again.
 
 ## What it changes, and what uninstall undoes
 
@@ -108,7 +125,7 @@ says so in the setup log.
 
 ## First library index (heavy CPU, one-time)
 
-After the first install, DL builds the platform library index in the background: it parses every RTL, VCL, FireDAC and component unit on your library and browsing paths. This is heavy, CPU-bound work. On our development machine it took about 2.5 hours for Win32 and about 2.6 hours for Win64; yours may be faster or slower. Windows stays usable meanwhile, just busy. It is a one-time cost. Afterwards DL indexes incrementally and only re-reads the units that changed. An update that changes how DL reads source code rebuilds the library index once more; the release notes say when that applies.
+After the first install, DL builds the platform library index in the background: it parses every RTL, VCL, FireDAC and component unit on your library and browsing paths. This is heavy, CPU-bound work. Measured with 2.6.0 on a fast development machine that was busy with other work: about 46 minutes per library, Win32 and Win64 side by side. Yours may be faster or slower. Windows stays usable meanwhile, just busy. It is a one-time cost. Afterwards DL indexes incrementally and only re-reads the units that changed. An update that changes how DL reads source code rebuilds the library index once more; the release notes say when that applies.
 
 ## Updating
 

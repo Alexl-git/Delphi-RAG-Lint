@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV230RepoAnchorTest.RepoAnchorCheck
+	.A0 fixture indexed
+	.A1 ORDERS.UNUSED anchors on the UpdateTableName line of qryOrd
+	.A2 the three ORDERS constraints anchor on the UpdateTableName line of qryOrd
+	.A3 the dfm-anchored finding names the repository file in its message
+	.A4 CONTROL CTRL.CUNUSED (no dataset names CTRL) still fires, on its bound grid column colCtrl
+	.A5 CONTROL UQ_CTRL still fires, on the grid column colCtrl

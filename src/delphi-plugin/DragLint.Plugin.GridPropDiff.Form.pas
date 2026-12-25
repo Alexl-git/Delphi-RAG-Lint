@@ -87,6 +87,12 @@ function ConfirmGridPropDiff(const pPlanJson: string; var pPlan: TFsPlan): Boole
 /// --columns, the 1.61 write (insert the missing columns only).</returns>
 function PickGridColumns(const pColumns: TArray<string>; out pChosen: TArray<string>): Boolean;
 
+/// <summary>Builds the window of PickGridColumns, themed, without showing it.</summary>
+/// <param name="pColumns">The columns, none ticked.</param>
+/// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+/// <returns>The dialog; until it is shown its ActiveControl is the TListView. The caller frees it.</returns>
+function BuildGridColumnPicker(const pColumns: TArray<string>; pPPI: Integer = 0): TForm;  // dl:ok unused-public-symbol@1d11 -- REVIEWED 2026-12-24 IDEFIX27: public for the layout tests (area v270idefix27)
+
 implementation
 
 uses
@@ -97,16 +103,13 @@ uses
 const
   NEW_COLUMNS_PAGE = 'New columns';
   WRITE_CAPTION = 'Write %d';
+  { pixels at 96 dpi }
   PICK_WIDTH = 320;
   PICK_HEIGHT = 360;
   PICK_BUTTON_WIDTH = 75;
   PICK_MARGIN = 8;
-  PICK_LIST_HEIGHT = PICK_HEIGHT - 48;
-  PICK_BUTTON_TOP = PICK_HEIGHT - 30;
   PICK_BUTTON_HEIGHT = 24;
-  PICK_OK_LEFT = PICK_WIDTH - 2 * (PICK_BUTTON_WIDTH + PICK_MARGIN);
-  PICK_CANCEL_LEFT = PICK_WIDTH - PICK_BUTTON_WIDTH - PICK_MARGIN;
-  PICK_LIST_WIDTH = PICK_WIDTH - 2 * PICK_MARGIN;
+
 
 constructor TGridPropDiffForm.CreateFor(AOwner: TComponent; pModel: TGridPropDiffModel);
 var
@@ -313,24 +316,28 @@ begin
   end;
 end;
 
-function PickGridColumns(const pColumns: TArray<string>; out pChosen: TArray<string>): Boolean;
+function BuildGridColumnPicker(const pColumns: TArray<string>; pPPI: Integer): TForm;
 var
   VForm: TForm;
   VList: TListView;
-  VOk, VCancel: TButton;
+  VOk: TButton;
+  VCancel: TButton;
   VColumn: string;
-  VI: Integer;
+  VMargin: Integer;
+  VWidth: Integer;
+  VHeight: Integer;
+  VTop: Integer;
 begin
-  pChosen := nil;
-  VForm := TForm.CreateNew(nil);
+  VForm := NewScaledDialog(nil, 'Compare columns with the repository (none ticked: only insert the missing columns)', bsDialog,
+    PICK_WIDTH, PICK_HEIGHT, pPPI);
   try
-    VForm.Caption := 'Compare columns with the repository (none ticked: only insert the missing columns)';
-    VForm.Position := poScreenCenter;
-    VForm.ClientWidth := PICK_WIDTH;
-    VForm.ClientHeight := PICK_HEIGHT;
+    VMargin := VForm.ScaleValue(PICK_MARGIN);
+    VWidth := VForm.ScaleValue(PICK_BUTTON_WIDTH);
+    VHeight := VForm.ScaleValue(PICK_BUTTON_HEIGHT);
+    VTop := VForm.ClientHeight - VMargin - VHeight;
     VList := TListView.Create(VForm);
     VList.Parent := VForm;
-    VList.SetBounds(PICK_MARGIN, PICK_MARGIN, PICK_LIST_WIDTH, PICK_LIST_HEIGHT);
+    VList.SetBounds(VMargin, VMargin, VForm.ClientWidth - 2 * VMargin, VTop - 2 * VMargin);
     VList.ViewStyle := vsList;
     VList.Checkboxes := True;
     VList.ReadOnly := True;
@@ -341,19 +348,37 @@ begin
     finally
       VList.Items.EndUpdate;
     end;
-    VOk := TButton.Create(VForm);
-    VOk.Parent := VForm;
-    VOk.Caption := 'OK';
-    VOk.ModalResult := mrOk;
-    VOk.Default := True;
-    VOk.SetBounds(PICK_OK_LEFT, PICK_BUTTON_TOP, PICK_BUTTON_WIDTH, PICK_BUTTON_HEIGHT);
     VCancel := TButton.Create(VForm);
     VCancel.Parent := VForm;
     VCancel.Caption := 'Cancel';
     VCancel.ModalResult := mrCancel;
     VCancel.Cancel := True;
-    VCancel.SetBounds(PICK_CANCEL_LEFT, PICK_BUTTON_TOP, PICK_BUTTON_WIDTH, PICK_BUTTON_HEIGHT);
+    VCancel.SetBounds(VForm.ClientWidth - VMargin - VWidth, VTop, VWidth, VHeight);
+    VOk := TButton.Create(VForm);  // dl:ok object-leak@afb3 -- REVIEWED 2026-12-24 IDEFIX27: owned by the dialog, which the caller frees
+    VOk.Parent := VForm;
+    VOk.Caption := 'OK';
+    VOk.ModalResult := mrOk;
+    VOk.Default := True;
+    VOk.SetBounds(VCancel.Left - VMargin - VWidth, VTop, VWidth, VHeight);
+    VForm.ActiveControl := VList;
     ThemeForm(VForm, TForm);
+  except
+    VForm.Free;
+    raise;
+  end;
+  Result := VForm;
+end;
+
+function PickGridColumns(const pColumns: TArray<string>; out pChosen: TArray<string>): Boolean;
+var
+  VForm: TForm;
+  VList: TListView;
+  VI: Integer;
+begin
+  pChosen := nil;
+  VForm := BuildGridColumnPicker(pColumns);
+  try
+    VList := VForm.ActiveControl as TListView; { read now: a click on OK makes the button the active control }
     Result := VForm.ShowModal = mrOk;
     if Result then
       for VI := 0 to VList.Items.Count - 1 do

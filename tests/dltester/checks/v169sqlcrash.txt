@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV169SqlCrashLargeAnswerTest.T1GridPastTheStringLimitExitsZero
+TDLTV169SqlCrashLargeAnswerTest.T2SmallGridIsComplete
+TDLTV169SqlCrashLargeAnswerTest.T3JsonIsTheFormattedDocument
+TDLTV169SqlCrashLargeAnswerTest.T4BlocksAreBoundedAndComplete
+TDLTV169SqlCrashLargeAnswerTest.T5SurrogatePairIsNotSplit
+TDLTV169SqlCrashLargeAnswerTest.T6FileOfSeveralBlocksIsWhole
+TDLTV169SqlCrashLargeAnswerTest.T7FailureLeavesNoPartialFile

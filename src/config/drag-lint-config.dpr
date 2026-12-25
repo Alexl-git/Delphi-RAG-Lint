@@ -3,8 +3,10 @@ program drag_lint_config;
 {$APPTYPE GUI}
 
 uses
+  DRagLint.Core.DirWalk in '..\core\DRagLint.Core.DirWalk.pas',
   Winapi.Windows,
   Vcl.Forms,
+  DRagLint.Core.Encoding in '..\core\DRagLint.Core.Encoding.pas',
   DRagLint.UI.Theme in '..\common\DRagLint.UI.Theme.pas',
   System.SysUtils,
   System.Classes,

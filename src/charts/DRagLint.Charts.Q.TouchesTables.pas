@@ -92,6 +92,7 @@ begin
         'connection (for ORM3 that is the SERVER index).', [NReads, NWrites, NFacts]);
 
     { ---- 2. the symbol, then its facts ---- }
+    Qname:= Index.QualifiedTarget(Qname, ROUTINE_TARGET_KINDS);
     var Loc:= Index.SymbolLocation(Qname);
     var UnitName:= UnitNameOf(Loc.Path);
     var Reads, Writes: TArray<string>;

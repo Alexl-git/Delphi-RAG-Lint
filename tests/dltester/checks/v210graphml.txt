@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210GraphMlTest.EdgeFacts
+TDLV210GraphMlTest.HelpListsTheFormat
+TDLV210GraphMlTest.NamesAreEscaped
+TDLV210GraphMlTest.SameSourcesSameBytes
+TDLV210GraphMlTest.ShapeAndKeys
+TDLV210GraphMlTest.WrongUsageIsRefused

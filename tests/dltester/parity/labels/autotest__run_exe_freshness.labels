@@ -3,8 +3,6 @@ CLI .dproj present	static+runtime	1
 search-path parse reads EVERY build configuration, not just the first (K5)	static+runtime	1	
 source dirs read from the .dproj search path	static+runtime	1	
 newest source file located	static+runtime	1	
-a RunnerDefaultExe.ps1 call is an exe site naming this tree's dll-win64 exe (1.66 TAILS166)	static+runtime	1	
-CONTROL: a RunnerDefaultExe.ps1 call inside a comment is not a site	static+runtime	1	
 a # inside a STRING LITERAL does not hide a following exe literal (K11)	static+runtime	1	
 a # that really does start a comment still hides the rest of the line (K11)	static+runtime	1	
 code before a trailing comment counts, the comment after it does not (K11)	static+runtime	1	

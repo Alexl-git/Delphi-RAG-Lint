@@ -294,6 +294,13 @@ function DfmFieldKind(const pFieldClass, pFieldKind, pLookup, pCalculated: strin
 /// </remarks>
 function FieldClassAccessor(const pFieldClass: string): string;
 
+/// <summary>The bytes of a .dfm as UTF-8 text; a binary .dfm is converted in memory.</summary>
+/// <param name="pFile">The .dfm file.</param>
+/// <param name="pBinary">Receives True for a binary .dfm.</param>
+/// <returns>The text form, without a byte order mark.</returns>
+/// <exception cref="EDfmReadError">Raised when the file is missing or its binary form cannot be read.</exception>
+function DfmTextBytes(const pFile: string; out pBinary: Boolean): TBytes;
+
 implementation
 
 uses
@@ -453,7 +460,6 @@ begin
   end;
 end;
 
-{ The bytes of a text DFM in UTF-8; a binary DFM is converted in memory. }
 function DfmTextBytes(const pFile: string; out pBinary: Boolean): TBytes;
 var
   VRaw: TBytes;
@@ -462,7 +468,7 @@ var
 begin
   if not TFile.Exists(pFile) then
     raise EDfmReadError.CreateFmt('the DFM does not exist: %s', [pFile]);
-  VRaw := TFile.ReadAllBytes(pFile);
+  VRaw := TSourceFile.ReadAllBytes(pFile);
   pBinary := (Length(VRaw) > 0) and ((VRaw[0] = RESOURCE_BYTE) or (VRaw[0] = Ord(SIGNATURE[1])));
   if not pBinary then
     Exit(EnsureUtf8Bytes(VRaw));

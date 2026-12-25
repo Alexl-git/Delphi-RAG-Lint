@@ -146,6 +146,14 @@ listed for `AssignI` only, and only when no scanned file declares an `AssignI`; 
 refusals: they do not change the exit code, and nothing edits these files. `--json` has them in `hand_code`, and the number of sets left
 unchanged in `summary.unit_sets_not_written`.
 
+**Fields Initialize does not set (2.7).** Units of the old template set only the columns with a default in `Initialize`; an object that is
+used again then keeps the old value of the others. `update-orm` writes a line for every column when it generates region 3. When it leaves
+the method as it is (region 3 holds hand code, or the unit set of the table is left unchanged), it names each field that has no value there:
+
+`hand code <u unit>(<line>): Initialize of TmcORDERS does not set fNOTE, fMEMO: an object that is used again keeps the old value there; ...`
+
+Hand code before or behind region 3 counts, so a field set there is not listed. A `u<T>.PAS` whose table is not in the repository is not read.
+
 ### Exit codes of update-orm (2.6)
 
 | code | meaning |

@@ -34,7 +34,8 @@ function HasGeneratorMarker(const pText: string): Boolean;
 /// <returns>True = drop. god-class / unit-too-large / high-response: the file is marked. cyclomatic-complexity,
 /// cognitive-complexity, method-too-long, duplicate-code: pLine lies inside a DB-RAD region. A file of the older
 /// generator (a DB-RAD region start with no hash): god-class, unit-too-large, high-response and duplicate-code drop
-/// unit-wide, every other rule is kept. Any other rule: False.</returns>
+/// unit-wide, every other rule is kept. duplicate-code also drops on the header line of a routine that encloses a DB-RAD
+/// region: the generator writes that routine around the region, so every unit has it. Any other rule: False.</returns>
 /// <remarks>
 /// Thread-safe: the per-file cache (marker + region lines) is locked and keyed on the file age, so an edited file is re-read.
 /// <!-- drag-lint:auto BEGIN -->
@@ -52,7 +53,8 @@ function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer):
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.Generics.Collections;
+  DRagLint.Core.Encoding, { TSourceFile }
+  System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.RegularExpressions, System.Generics.Collections;
 
 const
   SIZE_RULES: array[0..8] of string = ('too-many-bool-fields', 'cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
@@ -74,6 +76,7 @@ type
     Marked: Boolean;
     Legacy: Boolean; // NOISEFIX-167: a hash-less DB-RAD region start (older generator), only when not Marked
     Rows: TArray<Boolean>;
+    Shells: TArray<Boolean>; // FPHARV27-A: per line, a routine header whose routine encloses a DB-RAD region
   end;
 
 var
@@ -128,6 +131,26 @@ begin
   end;
 end;
 
+{ FPHARV27-A (2.7): per 1-based line of pText, True on the header of a routine whose lines, up to its `end;` at
+  the left margin, touch a row of pRows. A clone that starts there is the generator's method, not the reader's: ORM3's 785
+  duplicate-code findings after update-orm all started at such a header. A routine without a region stays reported. }
+function RoutineShells(const pText: string; const pRows: TArray<Boolean>): TArray<Boolean>;
+const
+  HEADER_PATTERN = '^(class\s+)?(function|procedure|constructor|destructor|operator)\s';
+begin
+  var Lines: TArray<string>:= pText.Split([#10]);
+  SetLength(Result, Length(Lines) + 1);
+  var Opens: TRegEx:= TRegEx.Create(HEADER_PATTERN, [roIgnoreCase]);
+  var Closes: TRegEx:= TRegEx.Create('^(implementation|initialization|finalization|type|end[;.])', [roIgnoreCase]);
+  var Header: Integer:= 0;
+  for var I: Integer:= 1 to Min(Length(Lines), High(pRows)) do
+  begin
+    if Opens.IsMatch(Lines[I - 1]) then Header:= I
+    else if Closes.IsMatch(Lines[I - 1]) then Header:= 0;
+    if pRows[I] and (Header > 0) and (Header < I) then Result[Header]:= True;
+  end;
+end;
+
 { The cache entry for pFileName, read again when the file age moved. Caller holds GLock. }
 function EntryOf(const pFileName: string): TGenEntry;
 begin
@@ -140,10 +163,13 @@ begin
   Result.Exists:= Exists;
   if Exists then
   try
-    var Text: string:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(pFileName));
+    var Text: string:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pFileName));
     Result.Marked:= HasGeneratorMarker(Text);
     if Result.Marked then
-      Result.Rows:= GeneratedRegionLines(Text)
+    begin
+      Result.Rows:= GeneratedRegionLines(Text);
+      Result.Shells:= RoutineShells(Text, Result.Rows);
+    end
     else
       Result.Legacy:= ContainsText(Text, REGION_MARK);
   except
@@ -167,7 +193,7 @@ begin
       Exit(False);
     if MatchText(pRuleId, UNIT_RULES) then
       Exit(True);
-    Result:= InRange(pLine, 1, High(E.Rows)) and E.Rows[pLine];
+    Result:= InRange(pLine, 1, High(E.Rows)) and (E.Rows[pLine] or (SameText(pRuleId, 'duplicate-code') and E.Shells[pLine]));
   finally
     GLock.Leave;
   end;

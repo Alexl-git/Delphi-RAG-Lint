@@ -77,7 +77,7 @@
         }
       ],
       "helpOrder": 26,
-      "help": ["  drag-lint mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [--dry-run] [--name <n>] [--db <index>] [--engine <exe>] [--config-path <file>] [--json]", "                               writes {\"type\":\"stdio\",\"command\":\"<engine>\",\"args\":[\"serve\"[,\"--db\",\"<index>\"]]} (+ \"env\":{} for Claude Code) into", "                               ~\\.claude.json \"mcpServers\" / %APPDATA%\\Code\\User\\mcp.json \"servers\" / ~\\.cursor\\mcp.json \"mcpServers\": merged, backed up (<file>.bak-<stamp>), idempotent;", "                               --remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;", "                               --home-dir / --appdata-dir move where the default files are looked for (tests)"]
+      "help": ["  drag-lint mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [--dry-run] [--name <n>] [--db <index>] [--engine <exe>] [--config-path <file>] [--json]", "                               writes {\"type\":\"stdio\",\"command\":\"<engine>\",\"args\":[\"serve\"[,\"--db\",\"<index>\"]]} (+ \"env\":{} for Claude Code) into", "                               ~\\.claude.json \"mcpServers\" / %APPDATA%\\Code\\User\\mcp.json \"servers\" / ~\\.cursor\\mcp.json \"mcpServers\": merged, backed up (<file>.bak-<stamp>), idempotent;", "                               --remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;", "                               --home-dir / --appdata-dir move where the default files are looked for (tests); a given --home-dir also wins over CLAUDE_CONFIG_DIR"]
     }
   ],
   "audience": "both",
@@ -108,9 +108,9 @@
     "build": "1.31.1-alpha"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "8fc795601094490f2be12ab119ff5452bcac32b1953a773553e2fb79f458b602"
+    "build": "2.6.0",
+    "surfaceHash": "53ec7f51a0ba4e1cc5bef6620da6dd97750640c6b9310bc8eeed418a70ac0885"
   }
 }

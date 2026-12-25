@@ -99,6 +99,7 @@ function SaveCondSeed(const AStore: ISymbolStore; const APlan: TCondSeedPlan): s
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
@@ -423,7 +424,7 @@ begin
       if ScalarOf(Conn, 'SELECT COUNT(*) FROM main.refs') > 2 * CopyRefs then Exit; { the project outweighs its copies }
       var Tables: TArray<TSeedTable>:= SeedTables(Conn);
       for var T: TSeedTable in Tables do RequireSelfContained(Conn, T, Ranges);
-      TDirectory.CreateDirectory(ExtractFilePath(APlan.Path));
+      CreateFolderIfMissing(ExtractFilePath(APlan.Path));
       WriteSeedFile(Conn, Tmp, APlan, Ranges, Tables);
       System.SysUtils.DeleteFile(APlan.Path); { the one just refused, if any }
       TFile.Move(Tmp, APlan.Path);

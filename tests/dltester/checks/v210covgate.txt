@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210CovGateTest.BadArgumentsAreRefused
+TDLV210CovGateTest.ChangedLinesThatCannotRunAreNothingToCover
+TDLV210CovGateTest.ChangedSinceCountsOnlyChangedLines
+TDLV210CovGateTest.FreshReportIsNotStaleWestOfUtc
+TDLV210CovGateTest.GateAtTheLimitPasses
+TDLV210CovGateTest.GateJustUnderFails
+TDLV210CovGateTest.NoChangedLinesIsNothingToCover
+TDLV210CovGateTest.NoImportedCoverageIsRefused
+TDLV210CovGateTest.NoLineDataIsRefused
+TDLV210CovGateTest.PlainAnswerPerUnit
+TDLV210CovGateTest.StaleChangedFileIsRefused
+TDLV210CovGateTest.UnknownRevisionIsRefused

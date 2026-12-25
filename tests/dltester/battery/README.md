@@ -35,6 +35,13 @@ rebuilt; start the exe itself while another battery of the same tree is running.
 * Two processes never build the same helper program at the same time (`DLT.T4e.BuiltExes`, one lock per program).
 * A category with a window test runs in a window station of its own.
 * The machine's load is an average over the interval, not a snapshot.
+* A check that disappears is red. `tests\dltester\checks\<category>.txt` names every check of a category; a listed check without a
+  result is a `[FAIL] .. Lost` of its shard, a check in no list is named in a NOTE, and `dlbattery` compares all lists with the
+  tester without running a check. After you add, rename or remove a test: `DLBattery.exe run --update-checks` (it runs nothing,
+  about half a minute, `--categories a,b` for some), read the diff, commit it with the test. The number ` (07)` of a case is not in the list.
+* Skipped tests are counted by reason at the end of `run` and of the battery.
+* Evidence you name is not touched: when the file in `DLTESTER_P4_RESULTS` exists, it is read as evidence beside that of the run,
+  never written or deleted. A name that does not exist yet is where the run writes.
 * `build` compiles everything again when a source file is OLDER than at the last good build (a copied-back file):
   the compiler itself would keep the newer unit.
 
@@ -42,7 +49,7 @@ Tests: category `dlbattery` (`tests\dltester\areas\dlbattery`).
 
 ## Data files
 
-`battery-inputs.tsv` (prerequisites and optional inputs, checked before the first runner) and `shard-caps.tsv` (caps of named
+`..\checks\*.txt` (the check names, see above), `battery-inputs.tsv` (prerequisites and optional inputs, checked before the first runner) and `shard-caps.tsv` (caps of named
 slow shards) are described in `tests\dltester\README.md`, section "Battery prerequisites, inputs, shard caps and `--include`".
 ## Parity gate tooling (lane GATE-A, DTEST-PARITY plan section 2)
 

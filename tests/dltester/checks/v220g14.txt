@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220G14GuiTest.Gui_CommunitiesJsonIsRows
+TDLV220G14GuiTest.Gui_InteractiveGraphRunOpensThePage
+TDLV220G14Test.CommandLines
+TDLV220G14Test.CommandLinesWorkOnTheEngine
+TDLV220G14Test.CommunitiesPageIsEscapedAscii
+TDLV220G14Test.ConsoleListAndPage
+TDLV220G14Test.FailureMessages
+TDLV220G14Test.MenuItemsAreWired
+TDLV220G14Test.VsCodeFlow

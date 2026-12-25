@@ -15133,9 +15133,10 @@ begin
     Lines:= TStringList.Create;
     ACache.Add(APath, Lines);
     try
-      Lines.LoadFromFile(APath);
+      TSourceFile.LoadLines(Lines, APath);
     except
       on EStreamError do Exit(True); { unreadable: assume it does }
+      on ESourceUnreadable do Exit(True);
     end;
   end;
   for I:= Max(AFromLine, 1) to Min(AToLine, Lines.Count) do
@@ -27654,7 +27655,7 @@ begin
   if ALines.TryGetValue(APath, Result) then Exit;
   Result:= nil;
   try
-    if TFile.Exists(APath) then Result:= TFile.ReadAllLines(APath);
+    if TFile.Exists(APath) then Result:= TSourceFile.ReadAllLines(APath);
   except
     on E: EInOutError do Result:= nil;
     on E: EEncodingError do Result:= nil;

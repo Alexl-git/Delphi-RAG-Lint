@@ -1,0 +1,24 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169sonar3DuplicationTest.D1_CloneFixtureMeasured
+TDLV169sonar3DuplicationTest.D2_OptIn
+TDLV169sonar3DuplicationTest.D3_UniqueIsZero
+TDLV169sonar3DuplicationTest.D4_BlocksMatchFindings
+TDLV169sonar3DuplicationTest.D5_TextLine
+@TDLV169sonar3SsrfTest.S1_Positive
+	.ClientGet
+	.ClientHead
+	.Helper
+	.IdGet
+	.IdPost
+	.NetGet
+	.NetUrl
+@TDLV169sonar3SsrfTest.S2_Negative
+	.ClientConst
+	.IdBody
+	.IdConst
+	.IdDelete
+	.IdLocal
+	.NetConst
+TDLV169sonar3SsrfTest.S3_ExactCount
+TDLV169sonar3SsrfTest.S4_OffByDefault

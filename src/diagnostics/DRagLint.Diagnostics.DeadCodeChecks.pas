@@ -232,6 +232,7 @@ implementation
 
 uses
   System.RegularExpressions
+  , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
   , TreeSitter;
@@ -1954,6 +1955,16 @@ var
       if SubtreeHasNodeType(N.Child(I), AKind) then Exit(True);
   end;
 
+  { 2.7: True for `destructor Destroy; virtual;` (dynamic, abstract) of a CLASS: TObject.Destroy is virtual already, so a
+    second virtual one hides it and Free never reaches it. An old `object` type has no inherited Destroy. }
+  function HidesInheritedDestroy(const N: TTSNode): Boolean;
+  begin
+    if SubtreeHasNodeType(N, 'kOverride') then Exit(False);
+    var Up: TTSNode:= N.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'declClass') do Up:= Up.Parent;
+    Result:= (not Up.IsNull) and StartsText('class', Trim(NodeStr(Up)));
+  end;
+
   { True if AName looks like an exception class -- 'E'+Uppercase (EFoo) or ends
     with 'Exception'. Backs exception-constructed-but-not-raised. }
   function LooksLikeExceptionClass(const AName: string): Boolean;
@@ -2564,6 +2575,30 @@ var
       Result:= Result.NamedChild(0);
   end;
 
+  { 2.7: the constructors every exception class has; EMSAPI.CreateGroup(..) is an ordinary method. }
+  const
+    EXCEPTION_CTORS: array[0..7] of string = ('Create', 'CreateFmt', 'CreateRes', 'CreateResFmt', 'CreateHelp', 'CreateFmtHelp', 'CreateResHelp', 'CreateResFmtHelp');
+
+  { 2.7: the text identical-then-else compares for one branch: a begin..end around a single statement and the
+    closing ';' say nothing about what the branch does. A comment in the block is a second child and keeps the
+    begin..end, so `begin Work; end` with a remark stays different from a bare `Work`. }
+  function BranchText(const N: TTSNode): string;
+  begin
+    var Inner: TTSNode:= N;
+    if N.NodeType = 'block' then
+    begin
+      var Parts: Integer:= 0;
+      for var I: Integer:= 0 to N.NamedChildCount - 1 do
+        if not N.NamedChild(I).NodeType.StartsWith('k') then
+        begin
+          Inc(Parts);
+          Inner:= N.NamedChild(I);
+        end;
+      if Parts <> 1 then Inner:= N;
+    end;
+    Result:= NormaliseText(NodeStr(Inner)).TrimRight([';', ' ']);
+  end;
+
   { v0.75 #5: True if N is an assignment whose rhs is a constructor call --
     'TFoo.Create(...)' (exprCall whose entity is an exprDot '.Create') OR the
     paren-less 'TFoo.Create' (a bare exprDot '.Create'). }
@@ -2761,9 +2796,9 @@ var
       ElseNode:= N.ChildByField('else');
       if (not ThenNode.IsNull) and (not ElseNode.IsNull) then
       begin
-        ThenTxt:= NormaliseText(NodeStr(ThenNode));
-        ElseTxt:= NormaliseText(NodeStr(ElseNode));
-        if (ThenTxt <> '') and (ElseTxt <> '') and (ThenTxt = ElseTxt) then
+        ThenTxt:= BranchText(ThenNode);
+        ElseTxt:= BranchText(ElseNode);
+        if (ThenTxt <> '') and (ElseTxt <> '') and SamePascalText(ThenTxt, ElseTxt) then
           EmitAt(N, 'identical-then-else',
             'Both branches of this if-statement are identical');
       end;
@@ -3067,11 +3102,11 @@ var
         begin
           var Rhs: TTSNode:= Ent.ChildByField('rhs');
           var Lhs: TTSNode:= Ent.ChildByField('lhs');
-          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and SameText(Trim(NodeStr(Rhs)), 'Create')  // dl:ok boolean-expression-complexity@af99 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and MatchText(Trim(NodeStr(Rhs)), EXCEPTION_CTORS)  // dl:ok boolean-expression-complexity@af99 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
              and (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and IsExceptionClassName(NodeStr(Lhs)) then
             EmitAt(N, 'exception-constructed-but-not-raised',
-              Format('%s.Create(...) is constructed as a statement but never raised -- did you mean ''raise %s.Create(...)''?',
-                [Trim(NodeStr(Lhs)), Trim(NodeStr(Lhs))]), 'warning');
+              Format('%s(...) is constructed as a statement but never raised -- did you mean ''raise %s(...)''?',
+                [Trim(NodeStr(Ent)), Trim(NodeStr(Ent))]), 'warning');
         end;
       end;
     end;
@@ -3093,7 +3128,7 @@ var
       var NamedDestroy: Boolean:= (not NameN.IsNull) and (NameN.NodeType = 'identifier')
         and SameText(Trim(NodeStr(NameN)), 'Destroy');
       if NamedDestroy and SubtreeHasNodeType(N, 'kDestructor') and not SubtreeHasNodeType(N, 'kClass')
-         and not HasVirtOverrideAttr(N) then
+         and (not HasVirtOverrideAttr(N) or HidesInheritedDestroy(N)) then
         EmitAt(N, 'destructor-without-override',
           'Destructor is not declared ''override'' -- it hides the inherited destructor (objects leak). Add ''override''.');
     end;

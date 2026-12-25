@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169InhFixNoopTest.I1_Indexed
+TDLV169InhFixNoopTest.P1_BoundBindsAncestor
+TDLV169InhFixNoopTest.P2_BoundIsACaller
+TDLV169InhFixNoopTest.P3_RuleFiresOnDeadHandler
+TDLV169InhFixNoopTest.X1_NoopUnbound
+TDLV169InhFixNoopTest.X2_NoopIsNoCaller
+TDLV169InhFixNoopTest.X3_NoopIsNoUsage
+TDLV169InhFixNoopTest.X4_HangingHandlerFires

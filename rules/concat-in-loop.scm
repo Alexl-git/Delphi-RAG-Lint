@@ -83,6 +83,13 @@
 ;                         statement on the path up to the NEAREST loop -- i.e.
 ;                         unconditionally, before or after, in the same pass. A
 ;                         reset inside an `if` is conditional and does not count.
+; SIXTH AND SEVENTH CONSTRAINT, 2.7 FPHARV27-A (19 false positives on our own changes):
+;
+;   #not-fixed-length-loop? -- every loop around the append runs over an array constant of the unit, a bracket list
+;                         or a short number range: the source fixes the length, nothing grows with the data.
+;   #not-test-tally?   -- in test code, an append under an `if` of its loop collects the failed items for the
+;                         message. The text that grows with EVERY pass is still reported there, and in
+;                         production code both are.
 ((assignment
   lhs: (identifier) @id
   rhs: (exprBinary
@@ -93,7 +100,9 @@
  (#not-match? @rhs_operand "^[0-9$]")
  (#not-match? @rhs_operand "^\\[")
  (#not-reset-in-loop? @warn)
- (#not-declared-numeric? @id))
+ (#not-declared-numeric? @id)
+ (#not-fixed-length-loop? @warn)
+ (#not-test-tally? @warn))
 
 ; CHAINS (2.1 TAILS21H): `S := S + A + B` parses LEFT-associative, ((S + A) + B), so the
 ; outer exprBinary's lhs is `S + A`, not the identifier S, and the pattern above never
@@ -121,7 +130,9 @@
  (#not-match? @rhs_operand2 "^[0-9$]")
  (#not-match? @rhs_operand2 "^\\[")
  (#not-reset-in-loop? @warn)
- (#not-declared-numeric? @id))
+ (#not-declared-numeric? @id)
+ (#not-fixed-length-loop? @warn)
+ (#not-test-tally? @warn))
 
 ((assignment
   lhs: (identifier) @id
@@ -143,4 +154,6 @@
  (#not-match? @rhs_operand3 "^[0-9$]")
  (#not-match? @rhs_operand3 "^\\[")
  (#not-reset-in-loop? @warn)
- (#not-declared-numeric? @id))
+ (#not-declared-numeric? @id)
+ (#not-fixed-length-loop? @warn)
+ (#not-test-tally? @warn))

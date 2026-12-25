@@ -1,0 +1,52 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2607bHoverCallersScopeTest.T1HoverCallersScopeCheck
+	.CallerFilterHarness.dpr builds (Win64 Debug)
+	.DRagLint.LSP.Server.TLSPServer.HandleHover -> TLSPServer.HandleHover
+	.NEW finds it by class qualifier
+	.NEW keeps both instance-var call sites
+	.NEW keeps the FULL path, not the resolved bare name
+	.NEW reports it as "name resolves elsewhere"
+	.NEW reports source=classqual
+	.NEW reports source=resolved
+	.NEW reports source=unresolvedall
+	.NEW returns exactly the one real caller
+	.NEW returns no callers
+	.OLD policy DID list the unrelated Creates (guard discriminates)
+	.a free routine keeps its Unit.Routine form
+	.class qualifier is TEurekaExceptionInfo.Create
+	.duplicate (file,line) collapsed
+	.harness ran to completion
+@TDLPs2607bPpProfileInTest.T1PpProfileInCheck
+	.a config=Debug
+	.a digest is 8 hex
+	.a myfeature present
+	.a platform=Win32
+	.a source=dproj
+	.a win32 present
+	.a win64 absent
+	.b has builtins
+	.b no myfeature
+	.b source=builtins
+	.c myfeature present
+	.c otherflag ABSENT
+	.c platform=Win32
+	.c source=dproj
+	.c2 framework_vcl present
+	.c2 myfeature ABSENT
+	.c2 otherflag present
+	.c2 platform=Win64
+	.c2 source=delphilsp
+	.c2 win64 present
+	.c3 otherflag present
+	.c3 source=delphilsp
+	.d config=Release
+	.d myfeature absent
+	.d source=dproj
+	.e no myfeature
+	.e source=builtins
+	.f config=Release
+	.f myfeature absent
+	.f source=dproj
+	.g myfeature present
+	.g no header lines

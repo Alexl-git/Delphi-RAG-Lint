@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210G10Test.CommunityScopesThePage
+TDLV210G10Test.NameScopesThePage
+TDLV210G10Test.OverTheNodeLimitShowsCommunities
+TDLV210G10Test.PageHoldsEveryUnitAndTheCommunities
+TDLV210G10Test.PageNeedsNoNetwork
+TDLV210G10Test.RerunsAreByteEqual
+TDLV210G10Test.UsageErrorsAndHelp

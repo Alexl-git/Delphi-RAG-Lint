@@ -4,10 +4,6 @@ exe alone FAILS (positive control)	static+runtime	1
 message names tree-sitter and sqlite3	static+runtime	1	
 full copy minus tree-sitter DLLs FAILS (positive control)	static+runtime	1	
 missing exe FAILS	static+runtime	1	
-no -RequireConfig: folder without drag-lint.json still passes (old behaviour kept)	static+runtime	1	
--RequireConfig: folder without drag-lint.json FAILS (positive control)	static+runtime	1	
--RequireConfig: folder with drag-lint.json passes	static+runtime	1	
-Assert-EngineCompanions -RequireConfig: exits non-zero without the config	static+runtime	1	
 exe alone: exit non-zero, loud, does not continue	static+runtime	1	
 no tree-sitter: exit non-zero, loud, does not continue	static+runtime	1	
 full copy: exit 0 and continues	static+runtime	1	
@@ -19,9 +15,6 @@ copy passes the companion check	static+runtime	1
 M5 default copy runs	static+runtime	1	
 M5 default copy has NO drag-lint.json (the planted manifest stays behind)	static+runtime	1	
 M5 ... and still has the exe + companions	static+runtime	1	
-M5 positive control: -IncludeManifest <a manifest the caller wrote> puts THAT file beside the copy	static+runtime	1	
-M5 -IncludeManifest naming the SOURCE folder's own drag-lint.json is refused	static+runtime	1	
-M5 -IncludeManifest naming a third_party\dll-win*\drag-lint.json is refused	static+runtime	1	
 SEM_FAILCRITICALERRORS set	static+runtime	1	
 SEM_NOOPENFILEERRORBOX set	static+runtime	1	
 stage-engine exit 0	static+runtime	1	

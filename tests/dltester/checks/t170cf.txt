@@ -1,0 +1,199 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170cfV166R4RulesTest.T170cfR4_Check
+	.cookie-without-secure has firing controls (positive control)
+	.di-per-thread-in-task has firing controls (positive control)
+	.di-registered-never-resolved has firing controls (positive control)
+	.file cookie-without-secure silent elsewhere (3 FIRE line(s))
+	.file di-per-thread-in-task silent elsewhere (0 FIRE line(s))
+	.file di-registered-never-resolved silent elsewhere (0 FIRE line(s))
+	.file fixed-cipher-iv silent elsewhere (5 FIRE line(s))
+	.file indexed
+	.file negated-condition-with-else silent elsewhere (3 FIRE line(s))
+	.file nested-try-depth silent elsewhere (2 FIRE line(s))
+	.file plain lint-all (ON by default) reports exactly the cookie-without-secure FIRE lines
+	.file plain lint-all (ON by default) reports exactly the di-per-thread-in-task FIRE lines
+	.file plain lint-all (ON by default) reports exactly the fixed-cipher-iv FIRE lines
+	.file plain lint-all (ON by default) reports exactly the negated-condition-with-else FIRE lines
+	.file plain lint-all (ON by default) reports exactly the nested-try-depth FIRE lines
+	.file plain lint-all (ON by default) reports exactly the rsa-key-too-short FIRE lines
+	.file plain lint-all (ON by default) reports exactly the unused-label FIRE lines
+	.file plain lint-all keeps the OFF rule di-registered-never-resolved silent
+	.file rsa-key-too-short silent elsewhere (5 FIRE line(s))
+	.file unused-label silent elsewhere (3 FIRE line(s))
+	.fires CipherIv.pas:21 fixed-cipher-iv
+	.fires CipherIv.pas:22 fixed-cipher-iv
+	.fires CipherIv.pas:23 fixed-cipher-iv
+	.fires CipherIv.pas:24 fixed-cipher-iv
+	.fires CipherIv.pas:25 fixed-cipher-iv
+	.fires Cookies.pas:20 cookie-without-secure
+	.fires Cookies.pas:29 cookie-without-secure
+	.fires Cookies.pas:48 cookie-without-secure
+	.fires Labels.pas:14 unused-label
+	.fires Labels.pas:28 unused-label
+	.fires Labels.pas:34 unused-label
+	.fires Negated.pas:15 negated-condition-with-else
+	.fires Negated.pas:20 negated-condition-with-else
+	.fires Negated.pas:29 negated-condition-with-else
+	.fires NestedTry.pas:19 nested-try-depth
+	.fires NestedTry.pas:40 nested-try-depth
+	.fires NvConfig.pas:54 di-registered-never-resolved
+	.fires RsaKeys.pas:17 rsa-key-too-short
+	.fires RsaKeys.pas:18 rsa-key-too-short
+	.fires RsaKeys.pas:19 rsa-key-too-short
+	.fires RsaKeys.pas:20 rsa-key-too-short
+	.fires RsaKeys.pas:21 rsa-key-too-short
+	.fires ThrWork.pas:20 di-per-thread-in-task
+	.fires ThrWork.pas:31 di-per-thread-in-task
+	.fires ThrWork.pas:43 di-per-thread-in-task
+	.fires ThrWork.pas:53 di-per-thread-in-task
+	.fixed-cipher-iv has firing controls (positive control)
+	.negated-condition-with-else has firing controls (positive control)
+	.nested-try-depth has firing controls (positive control)
+	.never cookie-without-secure silent elsewhere (0 FIRE line(s))
+	.never di-per-thread-in-task silent elsewhere (0 FIRE line(s))
+	.never di-registered-never-resolved silent elsewhere (1 FIRE line(s))
+	.never fixed-cipher-iv silent elsewhere (0 FIRE line(s))
+	.never indexed
+	.never negated-condition-with-else silent elsewhere (0 FIRE line(s))
+	.never nested-try-depth silent elsewhere (0 FIRE line(s))
+	.never plain lint-all (ON by default) reports exactly the cookie-without-secure FIRE lines
+	.never plain lint-all (ON by default) reports exactly the di-per-thread-in-task FIRE lines
+	.never plain lint-all (ON by default) reports exactly the fixed-cipher-iv FIRE lines
+	.never plain lint-all (ON by default) reports exactly the negated-condition-with-else FIRE lines
+	.never plain lint-all (ON by default) reports exactly the nested-try-depth FIRE lines
+	.never plain lint-all (ON by default) reports exactly the rsa-key-too-short FIRE lines
+	.never plain lint-all (ON by default) reports exactly the unused-label FIRE lines
+	.never plain lint-all keeps the OFF rule di-registered-never-resolved silent
+	.never rsa-key-too-short silent elsewhere (0 FIRE line(s))
+	.never unused-label silent elsewhere (0 FIRE line(s))
+	.neverwild cookie-without-secure silent elsewhere (0 FIRE line(s))
+	.neverwild di-per-thread-in-task silent elsewhere (0 FIRE line(s))
+	.neverwild di-registered-never-resolved silent elsewhere (0 FIRE line(s))
+	.neverwild fixed-cipher-iv silent elsewhere (0 FIRE line(s))
+	.neverwild indexed
+	.neverwild negated-condition-with-else silent elsewhere (0 FIRE line(s))
+	.neverwild nested-try-depth silent elsewhere (0 FIRE line(s))
+	.neverwild plain lint-all (ON by default) reports exactly the cookie-without-secure FIRE lines
+	.neverwild plain lint-all (ON by default) reports exactly the di-per-thread-in-task FIRE lines
+	.neverwild plain lint-all (ON by default) reports exactly the fixed-cipher-iv FIRE lines
+	.neverwild plain lint-all (ON by default) reports exactly the negated-condition-with-else FIRE lines
+	.neverwild plain lint-all (ON by default) reports exactly the nested-try-depth FIRE lines
+	.neverwild plain lint-all (ON by default) reports exactly the rsa-key-too-short FIRE lines
+	.neverwild plain lint-all (ON by default) reports exactly the unused-label FIRE lines
+	.neverwild plain lint-all keeps the OFF rule di-registered-never-resolved silent
+	.neverwild rsa-key-too-short silent elsewhere (0 FIRE line(s))
+	.neverwild unused-label silent elsewhere (0 FIRE line(s))
+	.rsa-key-too-short has firing controls (positive control)
+	.rules lists cookie-without-secure (security, warning, enabled=True)
+	.rules lists di-per-thread-in-task (dependency-injection, warning, enabled=True)
+	.rules lists di-registered-never-resolved (dependency-injection, hint, enabled=False)
+	.rules lists fixed-cipher-iv (security, warning, enabled=True)
+	.rules lists negated-condition-with-else (refactoring, hint, enabled=True)
+	.rules lists nested-try-depth (complexity, hint, enabled=True)
+	.rules lists rsa-key-too-short (security, warning, enabled=True)
+	.rules lists unused-label (dead-code, hint, enabled=True)
+	.thread cookie-without-secure silent elsewhere (0 FIRE line(s))
+	.thread di-per-thread-in-task silent elsewhere (4 FIRE line(s))
+	.thread di-registered-never-resolved silent elsewhere (0 FIRE line(s))
+	.thread fixed-cipher-iv silent elsewhere (0 FIRE line(s))
+	.thread indexed
+	.thread negated-condition-with-else silent elsewhere (0 FIRE line(s))
+	.thread nested-try-depth silent elsewhere (0 FIRE line(s))
+	.thread plain lint-all (ON by default) reports exactly the cookie-without-secure FIRE lines
+	.thread plain lint-all (ON by default) reports exactly the di-per-thread-in-task FIRE lines
+	.thread plain lint-all (ON by default) reports exactly the fixed-cipher-iv FIRE lines
+	.thread plain lint-all (ON by default) reports exactly the negated-condition-with-else FIRE lines
+	.thread plain lint-all (ON by default) reports exactly the nested-try-depth FIRE lines
+	.thread plain lint-all (ON by default) reports exactly the rsa-key-too-short FIRE lines
+	.thread plain lint-all (ON by default) reports exactly the unused-label FIRE lines
+	.thread plain lint-all keeps the OFF rule di-registered-never-resolved silent
+	.thread rsa-key-too-short silent elsewhere (0 FIRE line(s))
+	.thread unused-label silent elsewhere (0 FIRE line(s))
+	.unused-label has firing controls (positive control)
+@TDLT170cfV166TailsFLspTest.T170cfTailsF_Check
+	.N14 missing .pas file: no lint run (nothing published for it, no 'skipped a lint')
+	.N14 non-Pascal file: no lint run (nothing published for it, no 'skipped a lint')
+	.N14 untitled: buffer: no lint run (nothing published for it, no 'skipped a lint')
+	.control: a real .pas file IS linted (a publishDiagnostics for it, with a drag-lint finding)
+@TDLT170cfV167Datamod2Test.T170cfDm2_Check
+	.C1 report VmOrders (no .dfm): kind code, 3 components (2 datasets, 1 data source)
+	.C2 FMemOrders: code op Open in VmOrders.pas; DataSet assigned in code: FDsOrders := FMemOrders
+	.C3 unused = FMemSpare only
+	.C4 consumers: FrmA.pas (uses VmOrders)
+	.C5 the class TOrdersViewModel names the same holder
+	.C6 a name that is neither a .dfm nor a data holder still exits 1
+	.C7 VmTwin: two classes each with FMem, both counted as used (no unused); 2 components
+	.F1 datamodule-form-global on DmUi names the .dfm binding qryUi.Connection = FrmA.conMain
+	.L1 list: the five data modules, biggest first, ties by name (dmBig, dmSmall, dmClean, dmRes, dmUi)
+	.L2 dmSmall sizes: components 11, datasets 8, sources 1, connections 1, updates 1, consumers 3 units + 6 dfm, unused 2
+	.L3 --all adds the six forms (kind form) and the code holders VmOrders, VmTwin (kind code)
+	.L4 text: one line per module, dmBig with components 26 and datasets 26
+	.M1 ask datamodule-map dmSmall exits 0 and writes datamodule_map.csv
+	.M2 nodes: 11 components, 3 code consumers, 6 .dfm consumers
+	.M3 edges: FrmB.dfm binds qryShared, qryUsed uses conn, FrmC.pas calls qryCode
+	.M4 meta: Components 11, Datasets 8, ConsumerUnits 3, ConsumerDfms 6, Unused 2
+	.M5 the unused components are marked: dsUnused, qryUnused
+	.M6 unknown module: refused with a reason
+	.M7 dmUi: link to another module FrmA.conMain drawn as an external node
+	.R datamodule-component-unused --disable: 0 (positive control: the --rule run above)
+	.R datamodule-component-unused --rule: exactly the 2 FIRE line(s)
+	.R datamodule-component-unused ON by default: a plain lint-all reports the same lines
+	.R datamodule-component-unused catalog: default_enabled, default_severity hint
+	.R datamodule-component-unused findings carry severity hint
+	.R datamodule-too-large --disable: 0 (positive control: the --rule run above)
+	.R datamodule-too-large --rule: exactly the 1 FIRE line(s)
+	.R datamodule-too-large ON by default: a plain lint-all reports the same lines
+	.R datamodule-too-large catalog: default_enabled, default_severity info
+	.R datamodule-too-large findings carry severity info
+	.R datamodule-ui-unit-in-uses --disable: 0 (positive control: the --rule run above)
+	.R datamodule-ui-unit-in-uses --rule: exactly the 1 FIRE line(s)
+	.R datamodule-ui-unit-in-uses ON by default: a plain lint-all reports the same lines
+	.R datamodule-ui-unit-in-uses catalog: default_enabled, default_severity warning
+	.R datamodule-ui-unit-in-uses findings carry severity warning
+	.R dataset-shared-by-unrelated-forms --disable: 0 (positive control: the --rule run above)
+	.R dataset-shared-by-unrelated-forms --rule: exactly the 2 FIRE line(s)
+	.R dataset-shared-by-unrelated-forms ON by default: a plain lint-all reports the same lines
+	.R dataset-shared-by-unrelated-forms catalog: default_enabled, default_severity hint
+	.R dataset-shared-by-unrelated-forms findings carry severity hint
+	.R positive control: with datamodule-form-global disabled, ui-unit-in-uses reports DmUi "uses FrmA"
+	.R thresholds: datasets 30 silences dmBig; shared 2 adds qryPair (FrmA + FrmB)
+	.R ui-unit-in-uses stays silent on DmUi "uses FrmA" while datamodule-form-global reports DmUi
+	.W1 usages --rw qryShared: dfm_bindings 3 (FrmA/B/C .dfm), totals.dfm_bindings 3
+	.W2 usages --rw text: "dfm bindings (3):"
+	.W3 find-callers qryShared --json: 3 rows of kind dfm_binding
+	.W4 find-callers text: exit 0 and "dfm bindings: 3 in 3 .dfm file(s)" (no code caller: exit 1 before)
+	.W5 find-callers --resolved: 3 rows with confidence dfm
+	.W6 find-callers qryUnused: exit 1, no dfm row (the reader invents nothing)
+	.W7 find-callers of a routine (Go) carries no dfm row
+	.setup: fixture indexed
+@TDLT170cfV167L5LintfixTest.T170cfL5_Check
+	.A1. TDirect(TLibComp): Name read GetZName / write SetZName silent (SetName is a library virtual)
+	.A2. TViaMid(TMid(TLibComp)): same property silent through the project parent
+	.A3. positive control: GetCapX of Caption still fires
+	.A4. no library: the exemption cannot be proven, the finding stays (refusal pinned)
+	.A5. lint-all agrees: only GetCapX
+	.B1. else at end of line: the else-value of `Result:= if .. else` is not "discarded"
+	.B2. else at line start: silent
+	.B3. positive control: Twice(6) after an if-STATEMENT `then` fires
+	.B4. positive control: plain Twice(7); fires
+	.C0. sanity: three markers written
+	.C1. lint-all --rule list: live markers of unlisted rules are not called unused
+	.C2. lint-all --rule review-marker-unused alone: same
+	.C3. lint <file> --rule list: same
+	.C4. positive control: the stale unused-parameter marker in U2 IS reported by the narrowed run
+@TDLT170cfV167MarkerFixTest.T170cfMarker_Check
+	.0. sanity: both DBs exist
+	.0b. control: in A the marker is accounted locally (finding live there): no hint
+	.G3a. dry run lists both projects
+	.G3b. dry run wrote nothing
+	.G3c. --apply writes `dl:shared P1, P2`
+	.G3d. repeat is a no-op (was_added false)
+	.G3e. single --add-project still works (appends P3)
+	.R1. --db B --shared-db A (narrowed): marker is NOT stale (live in A)
+	.R1b. run says it judged the marker
+	.R2. full run (no --rule): marker is NOT stale
+	.R3. positive control: finding gone everywhere -> hint IS reported
+	.R4. no --shared-db: no stale hint (left unjudged, not called stale)
+	.R5. header listing ONE project is not shared: peer not consulted, plain stale hint stays (refusal pinned)
+	.R6. reverse direction (--db A --shared-db B): no stale hint

@@ -93,7 +93,7 @@ var
   W: string;
 begin
   Acc := ''; W := 'x';
-  for K := 1 to 3 do
+  for K := 1 to 999 do
     Acc := Acc + W;
   Writeln(Acc);
 end;
@@ -104,7 +104,7 @@ var
   K: Integer;
 begin
   Acc := 0;
-  for K := 1 to 3 do
+  for K := 1 to 999 do
     Writeln(Acc);
 end;
 
@@ -119,7 +119,7 @@ var
   K: Integer;
 begin
   Fnd := nil;
-  for K := 1 to 3 do
+  for K := 1 to 999 do
     Fnd := Fnd + MakeRows(Count);
   Writeln(Length(Fnd), Length(AOther));
 end;
@@ -128,7 +128,7 @@ procedure FndVarParam(var Fnd: TArray<Integer>; Count: Integer);
 var
   K: Integer;
 begin
-  for K := 1 to 3 do
+  for K := 1 to 999 do
     Fnd := Fnd + MakeRows(Count);
 end;
 
@@ -137,7 +137,7 @@ var
   K: Integer;
 begin
   Fnd := nil;
-  for K := 1 to 3 do
+  for K := 1 to 999 do
     Fnd := Fnd + MakeRows(Count);
 end;
 

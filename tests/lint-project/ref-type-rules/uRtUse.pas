@@ -137,7 +137,7 @@ begin
   Sink:= TRtLeaf(TRtBase(ALeaf)).Tag;  // TRIGGER-UPDOWN-CALL
   Sink:= ((ALeaf as TRtBase) as TRtMid).Tag;  // TRIGGER-UPDOWN-AS
   Sink:= TRtMid(TObject(ALeaf)).Tag;  // TRIGGER-UPDOWN-OBJECT
-  Sink:= TRtLeaf(ABase).Tag;  // CONTROL-UPDOWN-ONECAST
+  Sink:= TRtLeaf(ABase).Tag;  // CONTROL-UPDOWN-ONECAST // TRIGGER-UNSAFE-ONECAST
   Sink:= TRtLeaf(TRtMid(ABase)).Tag;  // CONTROL-UPDOWN-INNERNARROWS // TRIGGER-UNSAFE-INNER
   Sink:= TRtBase(TRtMid(ALeaf)).Tag + Sink;  // CONTROL-UPDOWN-BOTHUP
 end;

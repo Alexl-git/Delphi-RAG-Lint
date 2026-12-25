@@ -368,6 +368,7 @@ procedure PmSetCancelProbe(const pProbe: TFunc<Boolean>);
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.IOUtils,
   System.Math,
@@ -1135,8 +1136,8 @@ begin
   FJobDir := JobDirOf(FOpt.OutDir);
   if pCreate then
   begin
-    TDirectory.CreateDirectory(FJobDir);
-    TDirectory.CreateDirectory(TPath.Combine(FJobDir, PM_JOB_TMP));
+    CreateFolderIfMissing(FJobDir);
+    CreateFolderIfMissing(TPath.Combine(FJobDir, PM_JOB_TMP));
   end;
   FLock := TPmJobLock.Create(FJobDir);
   VLogPath := TPath.Combine(FJobDir, PM_JOB_LOG);
@@ -1446,7 +1447,7 @@ begin
       Exit(Finish);
     { the plan session had no job: the run's source session gets the job id and its tmp_dir (S10) }
     FJobId := NewJobId;
-    TDirectory.CreateDirectory(FOpt.OutDir);
+    CreateFolderIfMissing(FOpt.OutDir);
     OpenJobFiles(True);
     Journal(PM_J_CREATED, Format('job=%s out=%s kind=%s engine=%s', [JV(FJobId), JV(FOpt.OutDir), JV(FOpt.Kind),
       JV(DRAGLINT_VERSION)]));

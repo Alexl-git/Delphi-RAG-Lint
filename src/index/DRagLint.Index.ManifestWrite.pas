@@ -101,7 +101,10 @@ type
 /// Refuses when a section already claims the project -- registering a
 /// second owner would create the ambiguity the reindex command exists to
 /// refuse. Refuses (roManifestUnparsed, nothing written, dry run or not) when
-/// TManifestIO.Load could not parse a manifest it found. Not thread-safe; call
+/// TManifestIO.Load could not parse a manifest it found. A manifest without an
+/// "indexes" object or a "sections" array, or an empty file, gets them; a copy
+/// that cannot take the section is named in Message (roFailed) and no copy is
+/// written, dry run alike. Not thread-safe; call
 /// from one thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoRegisterProject (DRagLint.CLI.pas)</para>
@@ -206,6 +209,8 @@ function MigrateExeManifest(const AEngineDir: string; AApply: Boolean;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.IOUtils,
   System.JSON   ;   { SysUtils comes from the interface uses }
@@ -265,20 +270,29 @@ begin
   Result.AddPair('sqlOnlyMS'     , TJSONBool.Create(True));
 end;
 
-{ Appends ASectionObj to indexes.sections in the JSON text of AManifestPath and
-  returns the new text. Raises on anything unexpected rather than writing a file
-  it does not understand. }
+{ Appends ASectionObj to indexes.sections in a manifest's JSON text and returns
+  the new text. A manifest that only holds settings, or an empty file, is a valid
+  manifest with no section yet (TManifestIO.Load reads it so): the missing
+  "indexes" / "sections" are added. Raises on broken JSON or on a value of
+  another type at one of these keys, rather than writing a file it does not
+  understand. }
 function AppendSectionToText(const AText: string; const ASectionObj: TJSONObject): string;
-var
-  Root: TJSONObject;
 begin
-  Root:= TJSONObject.ParseJSONValue(AText) as TJSONObject;
-  if Root = nil then raise EManifestWriteError.Create('manifest is not a JSON object');
+  var Root: TJSONValue:= TJSONObject.ParseJSONValue(if Trim(AText) = '' then NEW_MANIFEST_TEXT else AText);
   try
-    var Indexes: TJSONObject:= Root.GetValue('indexes') as TJSONObject;
-    if Indexes = nil then raise EManifestWriteError.Create('manifest has no "indexes" object');
-    var Sections: TJSONArray:= Indexes.GetValue('sections') as TJSONArray;
-    if Sections = nil then raise EManifestWriteError.Create('manifest has no "indexes.sections" array');
+    if Root is not TJSONObject then raise EManifestWriteError.Create('not a JSON object');
+    var Indexes: TJSONObject:= GetManifestObject(TJSONObject(Root), 'indexes', '');
+    if not Assigned(Indexes) then
+    begin
+      Indexes:= TJSONObject.Create;
+      TJSONObject(Root).AddPair('indexes', Indexes);
+    end;
+    var Sections: TJSONArray:= GetManifestArray(Indexes, 'sections', 'indexes');
+    if not Assigned(Sections) then
+    begin
+      Sections:= TJSONArray.Create;
+      Indexes.AddPair('sections', Sections);
+    end;
     Sections.Add(ASectionObj.Clone as TJSONObject);
     Result:= Root.Format(2);
   finally
@@ -367,6 +381,28 @@ begin
     Result.Json   := SectionOb.Format(2);
     Result.Written:= Copies;
 
+    { ALL copies or none: build every new text first, and only then write. A
+      half-applied registration leaves the IDE and the CLI disagreeing about
+      which projects exist, which is harder to notice than an outright failure.
+      The dry run builds them too, so it never promises what --apply refuses. }
+    var NewTexts: TArray<string>;
+    SetLength(NewTexts, Length(Copies));
+    var Current: string:= '';
+    try
+      for var i:= 0 to High(Copies) do
+      begin
+        Current:= Copies[i];
+        NewTexts[i]:= AppendSectionToText(if Current = Created then '' else TSourceFile.ReadAllText(Current), SectionOb);
+      end;
+    except
+      on E: Exception do
+      begin
+        Result.Outcome:= roFailed;
+        Result.Message:= 'nothing written: ' + Current + ': ' + E.Message;
+        Exit;
+      end;
+    end;
+
     if not AApply then
     begin
       Result.Outcome:= roAdded;   { reported as WOULD add; the caller prints the mode }
@@ -375,25 +411,7 @@ begin
       Exit;
     end;
 
-    { ALL copies or none: build every new text first, and only then write. A
-      half-applied registration leaves the IDE and the CLI disagreeing about
-      which projects exist, which is harder to notice than an outright failure. }
-    var NewTexts: TArray<string>;
-    SetLength(NewTexts, Length(Copies));
-    try
-      for var i:= 0 to High(Copies) do
-        NewTexts[i]:= AppendSectionToText(
-          if Copies[i] = Created then NEW_MANIFEST_TEXT else TFile.ReadAllText(Copies[i]), SectionOb);
-      if Created <> '' then TDirectory.CreateDirectory(ExtractFileDir(Created));
-    except
-      on E: Exception do
-      begin
-        Result.Outcome:= roFailed;
-        Result.Message:= 'manifest not updated: ' + E.Message;
-        Exit;
-      end;
-    end;
-
+    if Created <> '' then TDirectory.CreateDirectory(ExtractFileDir(Created));
     for var i:= 0 to High(Copies) do
       TFile.WriteAllText(Copies[i], NewTexts[i], TEncoding.UTF8);
 
@@ -495,7 +513,7 @@ begin
     Result.RenamedTo:= Stem + '-' + IntToStr(N);
   end;
   try
-    Result.Json:= RebasedManifestText(TFile.ReadAllText(Result.Source), AEngineDir);
+    Result.Json:= RebasedManifestText(TSourceFile.ReadAllText(Result.Source), AEngineDir);
   except
     on E: Exception do
     begin
@@ -517,7 +535,7 @@ begin
     Exit;
   end;
   try
-    TDirectory.CreateDirectory(ExtractFileDir(Result.Target));
+    CreateFolderIfMissing(ExtractFileDir(Result.Target));
     TFile.WriteAllText(Result.Target, Result.Json, TEncoding.UTF8);
   except
     on E: Exception do

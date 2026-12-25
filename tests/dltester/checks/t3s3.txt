@@ -1,0 +1,286 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s3BudgetScaleTest.T1BudgetScaleCheck
+	.S0 control: the padded fixture is about 800 KB
+	.S1 small file: the overrunning rule is skipped (one note)
+	.S2 large file: the same overrun is within the scaled budget
+	.S3 large file: an overrun past the 8x ceiling is still skipped
+@TDLT3s3D2DiAstTest.T1D2DiAstCheck
+	.--enable di-service-locator reports exactly its FIRE lines
+	.di-registration-error-swallowed has firing controls
+	.di-registration-error-swallowed is silent elsewhere (controls included)
+	.di-registration-error-swallowed reports its FIRE lines in a plain lint-all (ON by default)
+	.di-resolve-in-loop has firing controls
+	.di-resolve-in-loop is silent elsewhere (controls included)
+	.di-resolve-in-loop reports its FIRE lines in a plain lint-all (ON by default)
+	.di-service-locator has firing controls
+	.di-service-locator is silent elsewhere (controls included)
+	.di-service-locator is silent without --rule / --enable (the plain run did report other rules)
+	.fires DiLocator.pas:19 di-service-locator
+	.fires DiLocator.pas:25 di-service-locator
+	.fires DiLocatorExempt.pas:76 di-service-locator
+	.fires DiLocatorExempt.pas:82 di-service-locator
+	.fires DiLocatorExempt.pas:89 di-service-locator
+	.fires DiLocatorExempt.pas:91 di-service-locator
+	.fires DiLoop.pas:26 di-resolve-in-loop
+	.fires DiLoop.pas:30 di-resolve-in-loop
+	.fires DiLoop.pas:34 di-resolve-in-loop
+	.fires DiLoop.pas:37 di-resolve-in-loop
+	.fires DiLoop.pas:38 di-resolve-in-loop
+	.fires DiSwallow.pas:13 di-registration-error-swallowed
+	.fires DiSwallow.pas:37 di-registration-error-swallowed
+	.fires DiSwallow.pas:42 di-registration-error-swallowed
+	.fires DiSwallow.pas:46 di-registration-error-swallowed
+	.rules lists di-registration-error-swallowed in dependency-injection, warning, default enabled = True
+	.rules lists di-resolve-in-loop in dependency-injection, hint, default enabled = True
+	.rules lists di-service-locator in dependency-injection, hint, default enabled = False
+@TDLT3s3DiProjectTest.T1DiProjectCheck
+	.di-duplicate-registration has firing controls (positive control)
+	.di-impl-not-implementing has firing controls (positive control)
+	.di-registration-unreachable has firing controls (positive control)
+	.di-resolve-unregistered has firing controls (positive control)
+	.fires DIConfig.pas:44 di-duplicate-registration
+	.fires DIConfig.pas:53 di-duplicate-registration
+	.fires DIConfig.pas:58 di-impl-not-implementing
+	.fires DIConfig.pas:59 di-impl-not-implementing
+	.fires DIConfigDead.pas:17 di-registration-unreachable
+	.fires DIConfigDead.pas:28 di-registration-unreachable
+	.fires DIUse.pas:34 di-resolve-unregistered
+	.fires DIUse.pas:35 di-resolve-unregistered
+	.fires NoDprCfg.pas:30 di-duplicate-registration
+	.main di-duplicate-registration silent elsewhere (2 FIRE line(s))
+	.main di-impl-not-implementing silent elsewhere (2 FIRE line(s))
+	.main di-registration-unreachable silent elsewhere (2 FIRE line(s))
+	.main di-resolve-unregistered silent elsewhere (2 FIRE line(s))
+	.main indexed
+	.main plain lint-all (ON by default) reports exactly the FIRE lines
+	.nodpr di-duplicate-registration silent elsewhere (1 FIRE line(s))
+	.nodpr di-impl-not-implementing silent elsewhere (0 FIRE line(s))
+	.nodpr di-registration-unreachable silent elsewhere (0 FIRE line(s))
+	.nodpr di-resolve-unregistered silent elsewhere (0 FIRE line(s))
+	.nodpr indexed
+	.nodpr plain lint-all (ON by default) reports exactly the FIRE lines
+	.noreg di-duplicate-registration silent elsewhere (0 FIRE line(s))
+	.noreg di-impl-not-implementing silent elsewhere (0 FIRE line(s))
+	.noreg di-registration-unreachable silent elsewhere (0 FIRE line(s))
+	.noreg di-resolve-unregistered silent elsewhere (0 FIRE line(s))
+	.noreg indexed
+	.noreg plain lint-all (ON by default) reports exactly the FIRE lines
+	.rules lists di-duplicate-registration (dependency-injection, warning, ON)
+	.rules lists di-impl-not-implementing (dependency-injection, error, ON)
+	.rules lists di-registration-unreachable (dependency-injection, warning, ON)
+	.rules lists di-resolve-unregistered (dependency-injection, warning, ON)
+@TDLT3s3EnumcandTest.T1EnumcandCheck
+	.E1-0 --json answers, format enum-candidates/1, 2 units scanned
+	.E1-1 FIELD:STATUS is HIGH with values A, R, X (code + dfm + name)
+	.E1-10 --repo <x.dlrepo> reads the boolean ISENUM column: exit 0, valid JSON
+	.E1-11 the repository column type reaches the candidate: ORDERS CHAR(1), not ISENUM yet
+	.E1-2 its DFM list: rgStatus TDBRadioGroup, values A,R,X, captions Active,Retired,Expired
+	.E1-3 FIELD:KIND (persistent QKIND through its DFM FieldName): integer 1,2,3,4
+	.E1-4 the field FMode (resolved symbol) with OP, CL
+	.E1-5 no near miss of EnumNeg is a candidate
+	.E1-6 --fields kind keeps exactly FIELD:KIND
+	.E1-7 text: HIGH line for FIELD:STATUS and the dfm line
+	.E1-8 a missing index is exit 1
+	.E1-9 a one-value candidate (FIELD:ONLY_CODE, one DFM value Y) is dropped: an enum needs 2 distinct values
+	.E1-9c control: the two-value candidates are still there (STATUS, KIND)
+	.E1-D0 the test database was created
+	.E1-D1 STATUS column ORDERS CHAR(1) from the database
+	.E1-D2 distinct values most rows first: A=3 R=2 X=1 Z=1, NULL=1
+	.E1-D3 the value outside the code / DFM set is reported: Z=1
+	.E1-D4 type + db evidence raise the score above the code-only run
+	.E1-D5 KIND column SMALLINT, values 1..4, nothing out of set
+	.E1-D6 text names the out-of-set value
+	.E1-D7 a refused connection key (CreateDatabase) is exit 1 and opens nothing
+	.E1-D8 the database still holds its 8 rows (read-only run)
+	.E5-C a #67'L' char-code literal counts as 'CL'
+	.E5-L lint <file> --rule reports the same three
+	.E5-M the STATUS finding names the closed set 'A', 'R', 'X' and the column
+	.fires EnumPos.pas:33 used-as-enum
+	.fires EnumPos.pas:52 used-as-enum
+	.fires EnumPos.pas:61 used-as-enum
+	.rules lists used-as-enum as a refactoring hint, OFF by default
+	.used-as-enum does not fire without --rule / --enable (the plain run did report other rules)
+	.used-as-enum has firing controls (3)
+	.used-as-enum is silent elsewhere (EnumNeg near misses included)
+@TDLT3s3EnumgenTest.T1EnumgenCheck
+	.H-0 the generator harness compiles
+	.H-1 the harness passed (no FAIL line, PASS summary)
+	.R-0 the harness wrote GenEnums.pas and GenEnumsTests.pas
+	.R-1 the generated unit and tests compile (dcc64, no error)
+	.R-1b the generated unit compiles with 0 W1023 (signed/unsigned compare, FIX165b)
+	.R-2 the generated DUnitX tests ran and all passed (4 fixtures x 5 tests = 20)
+	.T-0 the harness wrote GenEnumsA.pas and GenEnumsB.pas
+	.T-1 both units compile in one program (dcc64, no error)
+	.T-2 each unit raises its OWN range exception class (two distinct classes)
+	.V-1 exit 0, the unit and its Tests unit are written
+	.V-2 the report names TTktVerd as skipped and the out-of-set Z=1
+	.V-3 the verb writes the same code as the library
+	.V-4 an input that is not enum-candidates/1 is exit 1
+@TDLT3s3NouiTest.T1NouiCheck
+	.--disable silences it
+	.ON by default: a plain lint-all reports the same lines
+	.a library .dpr is silent (programs only)
+	.fires uOrphan2N.pas:9 form-no-ui-path
+	.fires uOrphanN.pas:9 form-no-ui-path
+	.fires uTypeOnlyN.pas:9 form-no-ui-path
+	.fixture has three FIRE lines
+	.form-no-ui-path is project-wide, warning, ON
+	.lint-all leaves the DB byte-identical (MD5)
+	.lint-all leaves the DB mtime unchanged
+	.read-only control: the rule still fires on the copy
+	.rules --json lists form-no-ui-path
+	.silent on every CONTROL form
+	.without popupForms frmPopupN fires (the exclusion keeps it quiet)
+	.without popupForms the other results are unchanged
+@TDLT3s3V164R0RepofactsTest.T1V164R0Check
+	.F1 facts read
+	.F10 recorded caption and width
+	.F11 KnowsTable case-insensitive
+	.F12 KnowsTable of an unknown table
+	.F13 DL_EXCEPTIONS silences its finding
+	.F14 control: another rule is kept
+	.F15 a missing repository gives nil
+	.F16 a repository without DL_FIELDS_INFO rows gives nil
+	.F2 field row with label, NOT NULL, char length, kind
+	.F3 VISIBLE=0 and ENUMTYPE
+	.F4 lookup row keeps LOOKUP_DATASET
+	.F5 FieldsOf is case-insensitive
+	.F6 DL_DATASETS_INFO by UPDATE_TABLE_NAME
+	.F7 DL_ENUMVALUES of the type
+	.F8 LookupFieldsOf (lower-case ask)
+	.F9 GridColumnsOf the form: 3 rows, each found again by FindGridColumn
+	.K0 fixture indexed
+	.K1 located through the project config
+	.K10 recorded column without TABLE_NAME: the table of its view dataset
+	.K11 recorded column on a conflicting dataset keeps its row table
+	.K12 column bound to another module: unresolved
+	.K13 DFM table and grid rows disagree: conflict, silent
+	.K14 lookup dataset with no own facts: none
+	.K15 dataset key for DL_EXCEPTIONS
+	.K2 cached: the same instance on the next call
+	.K3 the form: root object name, unit, RepoFormOf = the cached form
+	.K4 field of a dataset whose lookup field matches a lookup row (and the DFM table agrees)
+	.K5 field of a SQL-only dataset keyed by the grid rows of its view
+	.K6 field of a SQL-only dataset keyed by its lookup rows
+	.K7 field of a dataset nothing names: unresolved
+	.K8 recorded column: its row table and recorded field
+	.K9 column the repository never read: the table of its view dataset
+	.P1 without the DFM table the conflict resolves to the grid rows
+	.P2 no repository configured: silent (nil)
+@TDLT3s3X2IncludeBodyTest.T1X2IncludeBodyCheck
+	.B1 symbols after the comma includes survive
+	.B1 uArgHost.pas: comma-ending include is no parse error
+	.B1 uArrHost.pas: comma-ending include is no parse error
+	.B1 uEnumHost.pas: comma-ending include is no parse error
+	.X2 host symbols equal the inline twin (no loss, no line shift)
+	.X2 uBodyHost.pas no parse error with the include
+	.X2 uExprHost.W survives the expression include
+	.X2 uExprHost.pas no parse error with the include
+	.X8 Foo({$I two.inc}) arg_count is 2
+	.X8/X9 uListHost.pas: no parse error
+	.X8/X9 uMultiHost.pas: no parse error
+	.X9 enum members are exactly clA,clBlue,clRed
+	.X9 no DLINC placeholder symbol
+	.negative: declaration-position include stays parse-errors=0
+	.negative: uDeclHost.AfterDecl stays at line 7
+	.positive control: inline hosts parse-errors=0
+@TDLT3s3X3ExprArgsTest.T1X3ExprArgsCheck
+	.EXPRTYPE 60 WriteB(a + b) -> Integer certain
+	.X3 57 WriteB(fX.ToByte) -> Byte certain
+	.X3 59 WriteB(S.Trim) -> string certain
+	.positive control 58 WriteB(GetB) -> Byte certain
+	.positive control 61 WriteB(bVar) -> Byte certain
+@TDLT3s3X4CastLibTest.T1X4CastLibCheck
+	.D1 17 TLibList(L) is a fix with the library
+	.I1 the stand-in library indexes
+	.I2 the project indexes
+	.L1 control: --library-db none does not fix 17
+	.N1 15/16 TLibList(O) (O: TObject) are no fix
+@TDLT3s3X5ElementRecvTest.T1X5ElementRecvCheck
+	.X5 48 L[i].X (TGList<TFoo> default property) binds
+	.negative 51 V[i].X (Variant) stays unbound
+	.pin 46 element receiver binds
+	.pin 47 element receiver binds
+	.pin 49 element receiver binds
+	.pin 50 element receiver binds
+	.positive control 53 F.X
+@TDLT3s3X61MemberModeTest.T1X61MemberModeCheck
+	.X6-1 library member line 28 = read
+	.X6-1 library member line 30 = write
+	.X6-1 library member line 33 = readwrite
+	.X6-1 library member line 34 = var
+	.X6-1 refs.access_mode answers
+	.negative: non-member refs carry NULL
+	.pin 32 with-target is a write ref
+	.positive control project member line 35 access_mode = member_accesses.mode
+	.positive control project member line 37 access_mode = member_accesses.mode
+@TDLT3s3X62ConcatTest.T1X62ConcatCheck
+	.X6-2 line 18 concat parts in order
+	.X6-2 line 23 Format parts
+	.X6-2 string_exprs answers
+	.negative: line 28 A + B has no row
+@TDLT3s3X63SqlTextTest.T1X63SqlTextCheck
+	.B2 fmt: a routine-local Format constant emits the same string_exprs parts (line 83)
+	.B2 fmt: the unit-level Format constant emits string_exprs (positive control, line 88)
+	.B2 forward-declared routine folds its own const (line 148)
+	.B2 nested routine folds its own const (line 118)
+	.B2 nested routine sees the outer routine const (line 123)
+	.B2 order: a non-foldable FIRST declaration still blocks a later fold (line 74)
+	.B2 outer routine not overwritten by the nested const (line 127)
+	.B2 parameter hides the unit const (line 153)
+	.B2 scoped const line 26
+	.B2 scoped const line 33
+	.B2 scoped const line 41
+	.B2 scoped const line 46
+	.B2 typed const folds (line 134)
+	.X6 lambda folds its own const (control) (line 49)
+	.X6 lambda parameter hides the unit const (line 73)
+	.X6 lambda var does not hide the unit const outside it (line 57)
+	.X6 lambda var hides the unit const inside it (line 63)
+	.X6 outer const not overwritten by the lambda const (line 44)
+	.X6 unit const outside the lambda (control) (line 75)
+	.X6-3 line 22
+	.X6-3 line 23
+	.X6-3 line 24
+	.X6-3 line 25
+	.X6-3 line 26
+	.X6-3 line 27
+	.X6-3 member_string_writes answers
+	.X7 class field hides the unit const (line 86)
+	.X7 class method hides the unit const (line 91)
+	.X7 class property hides the unit const (line 96)
+	.X7 free routine folds the unit const (control) (line 106)
+	.X7 same-file ancestor field hides the unit const (line 101)
+	.x65 fixture parses clean
+@TDLT3s3X67aConnectionTest.T1X67aConnectionCheck
+	.X6-7a Connection: 19 write, 20 write, 21 read
+	.X6-7a line 19 value = dmMain.FDConn (refs right of the write)
+	.X6-7a line 20 value is the ref GetConn (a parenless call or a variable: the reader resolves it)
+	.X6-7a refs.access_mode answers
+@TDLT3s3X6T0Test.T1X6T0Check
+	.X6-4 index exit 0
+	.X6-4 three CreateForm calls, class + variable, in .dpr order
+	.X6-5 call_arg_counts table answers
+	.X6-5 counts per call
+	.X6-5 every call ref has its call_arg_counts row (call ref emitted last)
+	.X6-5 negative: every row joins a call ref
+	.X6-5 positive control: agrees with call_literal_args.arg_count
+	.X6-6 Locate('') + Open('') + Open('nonempty')
+@TDLT3s3X71UsagesModesTest.T1X71UsagesModesCheck
+	.A pre-1.63 DB: usages Count equals 1.61
+	.A pre-1.63 DB: usages Filtered equals 1.61
+	.A pre-1.63 DB: usages Tag equals 1.61
+	.B 1.63 DB: usages Count
+	.B 1.63 DB: usages Filtered
+	.B 1.63 DB: usages Tag
+	.C mode/access_mode/accessor_kind line 35 = read/read/ (control if P.Filtered)
+	.C mode/access_mode/accessor_kind line 37 = write/write/ (control P.Filtered :=)
+	.C mode/access_mode/accessor_kind line 38 = read/readwrite/ (X7-1 Inc(P.Count): readwrite in refs, read in member_accesses)
+	.C mode/access_mode/accessor_kind line 39 = read/var/var-arg (X7-1 TakeVar(P.Filtered): the var-arg write persisted)
+@TDLT3s3X9TwoTfooTest.T1X9TwoTfooCheck
+	.X3-cast uE9:34 DoOne(TBar(P)) -> TBar overload
+	.X9 uD9:18 DoIt(uB9.TFoo var) -> uB9 overload
+	.X9 uD9:26 DoIt(uA9.TFoo var) -> uA9 overload
+	.negative uD9:31 DoIt(nil) stays ambiguous
+	.positive control uE9:29 DoOne(B) certain

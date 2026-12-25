@@ -46,8 +46,11 @@ only when your Graphviz ships fontconfig (Graphviz 16 for Windows does) and you 
   did before 1.60.
 * The WebView2 Runtime or the loader DLL is missing (the viewer exits with code 3): the window says what to
   install, and the chart opens in the browser.
-* (2.7) The runtime is installed, but WebView2 refuses to start (the viewer exits with code 4). Before it ends it
-  tells its parent why, in one line: `WebView2 <version> is installed but did not start: 0x<code> <Windows text>`.
+* The WebView2 Runtime is installed but does not start (the viewer exits with code 4): the window shows the viewer's
+  reason (`WebView2 <version> is installed but did not start: 0x<code> <Windows text>`), and the chart opens in the
+  browser. Ask the question again; if it fails again, close other programs that show drag-lint charts and retry. Since 2.7
+  every running viewer has a WebView2 folder of its own, so new viewers do not get in each other's way; a viewer of 2.6.0
+  or earlier that starts beside a new one can still refuse.
 * The viewer does not dock within 15 seconds, or refuses its command line: the window says so, and the chart
   opens in the browser.
 

@@ -1,0 +1,242 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT2o1DocdriftSplitTest.O1DocdriftSplitCheck
+	.C0 fresh block: no doc-engine-refresh
+	.C0 fresh block: no facts-block doc-drift
+	.C1 file-name case flip: no doc-engine-refresh
+	.C1 file-name case flip: no facts-block doc-drift
+	.C2/S1 stale facts block is doc-engine-refresh
+	.M1 an old dl:ok doc-drift marker does NOT cover doc-engine-refresh (finding stays)
+	.M2 re-marked dl:ok doc-engine-refresh covers it (no finding on the line)
+	.S1 doc-engine-refresh severity is info
+	.S1 stale facts block is NOT doc-drift (facts message)
+	.S2 <returns> on a procedure is NOT doc-engine-refresh
+	.S2 <returns> on a procedure is doc-drift
+	.S3 category documentation, default severity info, ON, fixable
+	.S3 rules --json lists doc-engine-refresh
+	.S4 --fix-rule doc-engine-refresh rewrote the block
+	.S5 after the fix: no doc-engine-refresh
+	.S5 after the fix: the human doc-drift on Plain is untouched
+	.SETUP: document --apply wrote a Called from entry for Work
+	.SETUP: the Called from list is a window (+N more)
+	.SETUP: the human <returns> on Plain is in place
+@TDLT2o1EmitInplaceTest.O1EmitInplaceCheck
+	.S1 call_literal_args in place = fresh
+	.S1 ds_field_accesses in place = fresh
+	.S1 in-place index exits 0
+	.S1 loop_facts in place = fresh
+	.S1 no ext-fact row written, some unchanged
+	.S1 no symbol row rewritten, some unchanged
+	.S1 prints the in-place emit line
+	.S1 symbol_extras in place = fresh
+	.S1 symbols in place = fresh
+	.S2 call_literal_args in place = fresh
+	.S2 ds_field_accesses in place = fresh
+	.S2 in-place index exits 0
+	.S2 loop_facts in place = fresh
+	.S2 moved fact rows are written
+	.S2 moved symbols are rewritten
+	.S2 prints the in-place emit line
+	.S2 symbol_extras in place = fresh
+	.S2 symbols in place = fresh
+	.S3 call_literal_args in place = fresh
+	.S3 ds_field_accesses in place = fresh
+	.S3 in-place index exits 0
+	.S3 loop_facts in place = fresh
+	.S3 prints the in-place emit line
+	.S3 symbol_extras in place = fresh
+	.S3 symbols in place = fresh
+	.base index exits 0
+	.fixture emits call_literal_args rows
+	.fixture emits ds_field_accesses rows
+	.fixture emits loop_facts rows
+	.fixture emits symbol_extras rows
+@TDLT2o1FibinvTest.O1FibinvCheck
+	.K unit tests
+	.R1a exit 0 + JSON
+	.R1b FailNoRow is message
+	.R1b GeneratorSql is name
+	.R1b PipeSpec is pipe
+	.R1b TReaderA.LoadSql is read
+	.R1b TReaderA.SaveSql is write
+	.R1c DFM TableName is a name reader
+	.R1d nothing from uFbClean / uFbMention
+	.R1e exactly 6 readers, not capped
+	.R1f tables of the write reader
+	.R2 --all adds the mention
+	.R3 text summary
+	.R4 --output writes the file
+	.R5 index unchanged (size + mtime)
+	.R6 no --db / --project -> exit 2
+	.R7 missing --db file -> exit 1
+	.the fixture indexes
+@TDLT2o1FpOrm3bAnsiTest.O1FpOrm3bAnsiCheck
+	.POSITIVE CONTROL: handler-type-never-raised fires on the ANSI file
+	.the ANSI source is not skipped by the OOA2 lane
+@TDLT2o1FpScopeTest.O1FpScopeCheck
+	.a1 A32Bit (digit after prefix A) is silent
+	.a2 p1Value and A2 are silent
+	.a3 control: Count (no prefix) still fires
+	.a4 control: P1 (capital P is not the prefix p) still fires
+	.a5 control: Z1 still fires
+	.b1 cxGraphics in uForm (sibling dfm instantiates TcxGrid) is silent
+	.b2 control: UtilsX in uForm still fires
+	.b3 control: cxGraphics in a DFM unit with no Tcx/Tdx component still fires
+	.b4 control: cxGraphics in a unit with no DFM still fires
+	.c1 interface consts of Foo_TLB.pas (Type Library import) are silent
+	.c2 control: interface consts of an ordinary unit still fire (2)
+	.d1 SetBounds(8, AY + 3, 210, 17): 210 silent
+	.d2 Rect(10, 20, 310, 417): 310 / 417 silent
+	.d3 table cells GTab[3, 4] := 37814080 silent
+	.d4 control: X := 43200 still fires
+	.d5 control: Compute(5000) nested in SetBounds still fires
+	.e1 0.0 / 1.0 silent
+	.e2 $0 / $01 / 00 silent
+	.e3 control: 1.5 and $7E still fire
+	.e4 Initialize field defaults (200, 1.5, $10) silent
+	.e5 control: part of an rhs (200 + 3) and a local (300) in Initialize still fire
+	.e6 control: the same default outside Initialize still fires
+@TDLT2o1FpWithTest.O1FpWithCheck
+	.d1 generated unit: ONE doc-placeholder finding
+	.d1b and it carries the count
+	.d2 control: hand-written unit keeps both placeholder findings
+	.d3 control: the real summary is silent
+	.w1 Assign with block: ONE finding (fID, ID, fName, Name all hide)
+	.w2 the one finding is on the first hiding line
+	.w3 control: a real hide in another routine fires once
+	.w4 control: the nested with is its own finding
+@TDLT2o1Fr2fieldsTest.O1Fr2fieldsCheck
+	.F1 lookup: LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS
+	.F2 calc: FIELD_PROPS without DisplayLabel and OnGetText
+	.F3 aggregate: FIELD_PROPS lines, Expression stays in CALC_BODY
+	.F4 a data field: FIELD_PROPS = its other stated lines (1.67 TT-1 part B), LOOKUP_* only on the lookup
+	.F5 apply; a second read has no change; the backup holds the cells
+	.F6 LookupCache False: update LOOKUP_CACHE 1 -> 0, checked
+	.F7a the fixture repository is schema 6
+	.F7b schema 6: read-dfm applies, one warning, no schema-7 cell
+	.W1 the lookup is wired to the stored dataset (two datasets read UNITS)
+	.W2 lookup block: LookupDataSet, LookupCache, ReadOnly, Tag
+	.W3 calc block: ProviderFlags and Tag
+	.W4 aggregate block: GroupingLevel, IndexName, Active; Visible once
+	.W5 round trip: no change of a non-data row of ITEMS
+	.W6a the edited repository holds the unknown line
+	.W6b negative: an unknown FIELD_PROPS line is not written, warned; the field and its other lines are
+	.W7 positive control: a stored dataset not in the form leaves the 1.60 rule, named
+@TDLT2o1GateTest.O1GateCheck
+	.S1 ControlChannelEnabledFor names 'lint --fix'
+@TDLT2o1LintscopeTest.O1LintscopeCheck
+	.T1 a copy of an index whose project is here: no "no ownership scoping" note
+	.T1 a copy of the index keeps ownRoots / excludeRoots (reports M only)
+	.T1 control: the original index reports M only (V excluded, L outside the root)
+	.T2 control: a config at or above the file still wins (defaults -> fires)
+	.T2 control: lint-all on the index applies the project config (0)
+	.T2 control: without an index the defaults apply (the rule is live)
+	.T2 lint <sibling unit> --db agrees with lint-all (0)
+	.T2 the same on a copy of the index (0)
+	.T3 lint <file> reports the same review-marker-unused set
+	.T3 lint-all reports the marker that suppresses nothing
+	.T4 --enable: a dl:ok is-never-true that suppresses nothing is judged unused
+	.T4 control: --rule reports is-never-true
+	.T4 control: a plain lint <file> keeps is-never-true OFF (Q161-6 B)
+	.T4 control: without --enable the OFF rule is not evaluated, so its marker is not judged
+	.T4 lint <file> --enable agrees with lint-all --enable
+	.T4 lint <file> --enable reports what --rule reports
+@TDLT2o1NitsTest.O1NitsCheck
+	.3.1 too-many-parameters fires on the unmarked 40-parameter probe (positive control)
+	.3.2 legacy @44, measures 40 (small recount drop): suppressed
+	.3.3 legacy @60, measures 40 (far higher): stale, finding stays
+	.3.4 legacy @48 = 40 + 8 (span floor edge): suppressed
+	.3.5 legacy @49 = one past the floor span: stale
+	.3.6 legacy @108 = 96 + 96 div 8 (proportional edge): suppressed
+	.3.7 legacy @109 = one past the proportional span: stale
+	.TLibColors (array of the library type TColor) is reported and says identical
+	.TLibNames (array of the library type TStrings) says identical
+	.TProjArr (names the project record TProjRec, same body) says identical since 1.69 EXT-FP
+	.hardcoded-connection-string fires exactly on the TP lines
+	.no dl-viewstage-* work dir is left behind after the runner dies
+	.shape 2 scratch index built
+@TDLT2o1NoreturnTest.O1NoreturnCheck
+	.fires FIRE line 1
+	.fires FIRE line 2
+	.fires FIRE line 3
+	.index exit 0
+	.lint <file> reports the same lines as lint-all
+	.noreturn-contract is silent elsewhere
+	.the falls-off-the-end finding is a warning
+	.the fixture has three firing controls
+@TDLT2o1PerfEnumOrdinalTest.O1PerfEnumOrdinalCheck
+	.findings unchanged: one per TRIGGER marker, all in the fixture
+	.index exits 0
+	.only the sink file is read in full
+	.profile line printed
+@TDLT2o1RaceReaddfmTest.O1RaceReaddfmCheck
+	.R1a a dangling junction in the project tree: the read runs
+	.R1b ... and still follows the ancestor
+	.R2 20 reads while sub-folders come and go: every one runs and follows the ancestor
+	.R3a the same tree with that folder as the system temp folder: the walk stays in the form folder (module not found)
+	.R3b ... and the read still runs
+	.R3c control: stray .dproj two levels up in an ordinary folder: the module beside it IS found
+	.R4a a junction loop in the project tree: the read completes within 60 s, exit 0
+	.R4b ... and the module DFM (one real copy, the loop is not walked) is found: ancestor followed
+@TDLT2o1SiteSiteTest.O1SiteSiteCheck
+	.--max-pages 0: exit 2
+	.--max-pages 3: three pages, a note, 0 dead links
+	.--project without its index: exit 2 naming the index command
+	.7-bit ASCII output
+	.A1 0 dead internal links (pages, hub, search index)
+	.A1 POSITIVE CONTROL: the fixture has 8 page symbols (3 units + 5 classes / interfaces)
+	.A1 POSITIVE CONTROL: the link checker finds 2 planted dead links
+	.A1 POSITIVE CONTROL: the offline check sees a planted remote script
+	.A1 every page opens offline: no remote script, style, image or fetch
+	.A1 page count = indexed units + classes / interfaces (sql)
+	.A1 the summary line names the count
+	.A2 Load renders its <exception cref> (EFixError, linked)
+	.A2 Load renders its <remarks> (para, see cref linked)
+	.A2 POSITIVE CONTROL: Save (summary only) renders neither
+	.A3 POSITIVE CONTROL: the tree comparer sees a one-byte change
+	.A3 a re-run over its own site (marker) replaces it, byte-identical
+	.A3 second run exits 0
+	.A3 two runs on an unchanged index: byte-identical trees
+	.BIG A1 0 dead internal links
+	.BIG A1 offline
+	.BIG A1 page count = indexed units + classes / interfaces (sql)
+	.BIG A3 byte-identical second run
+	.BIG site exits 0
+	.DocInsight: summary <c> -> code, params, returns
+	.DocInsight: type remarks on the type page
+	.R1 control: a second run into the same folder lays out nothing and reuses every chart
+	.R2 pages another engine wrote: every chart is laid out again, none reused
+	.a short cref resolves (TFixBase on SiteB.TFixLeaf)
+	.an implementation-section class still gets its page
+	.fixture indexed
+	.hub script, viewer.js and search-index.js parse (node --check)
+	.hub tree nests the classes under their unit
+	.hub written
+	.missing index: exit 2
+	.no --db / --project: exit 2
+	.no --output: exit 2
+	.non-empty folder without the site marker: exit 2, nothing written or removed
+	.one chart (svg) per unit page, two per type page
+	.page loads the shared viewer v1 and the site css
+	.paramref and an entity render (CountShapes)
+	.private members not listed, but counted
+	.search index: every page and listed member
+	.site exits 0
+	.type chart: ancestor and descendant link to their pages
+	.unit chart: the focus opens its declaration (draglint://)
+	.unit chart: uses -> sibling page link (recentre = link)
+	.unit page lists interface declarations only (CountShapes, FIX_MAX; not THidden)
+	.unknown flag: exit 3
+@TDLT2o1ViewhostStageTest.O1ViewhostStageCheck
+	.S1 WebView2Loader.dll staged beside drag-lint.exe
+	.S1 drag-lint-view.exe staged beside drag-lint.exe
+	.S1 stage-engine exit 0
+	.S2 a newer deployed drag-lint-view.exe is not downgraded
+	.S3 drag-lint.iss ships WebView2Loader.dll to {app}\bin (core)
+	.S3 drag-lint.iss ships drag-lint-view.exe to {app}\bin (core)
+	.S4 Build-Installer checks the C runtime of drag-lint-view.exe
+	.S4 Build-Installer requires drag-lint-view.exe and WebView2Loader.dll
+	.S5 the repo loader is x64 and matches README.txt (size + SHA-256)
+	.S6 installer\licenses\WebView2-LICENSE.txt exists
+	.S7 build\build_view_host.bat builds drag-lint-view.dproj Win64
+	.X1 control: a drag-lint-view.exe process the test did not start for staging survives both stage runs

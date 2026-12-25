@@ -153,6 +153,7 @@
         <DCCReference Include="..\core\DRagLint.Core.ControlChannel.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UsageLog.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.OutputEncoding.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.PascalText.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.FileTime.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DirWalk.pas"/>
         <DCCReference Include="..\parser\DRagLint.Parser.DocComments.pas"/>
@@ -177,6 +178,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.TargetCompiler.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Baseline.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.QueryRules.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.RetiredRules.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.QueryShapes.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Linter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionNaming.pas"/>
@@ -192,6 +194,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.EnumOrdinalPersisted.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.SchemaRules.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UsesInsert.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.DfmLoad.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.MissingUses.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedEnumValue.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedGlobal.pas"/>
@@ -328,6 +331,9 @@
         <DCCReference Include="..\analysis\DRagLint.Analysis.PointerReach.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.PurityStage.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Flow.Lattices.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.StructWalk.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.UnitNames.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.FreedUse.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Liveness.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractMethod.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ChangeSignature.pas"/>
@@ -435,6 +441,7 @@
         <DCCReference Include="..\lint\v154\DRagLint.V154.DFM.Support.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.DFM.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.EXPR.Support.pas"/>
+        <DCCReference Include="..\lint\v154\DRagLint.V154.EXPR.Decided.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.EXPR.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.FLOW.Support.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.FLOW.pas"/>
@@ -503,8 +510,25 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.NestedComment.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DanglingElse.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.LockOnSelf.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.Support.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.ConstValue.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.FieldNeverRead.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.ResetMisses.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.OverrideDefault.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.OptIn.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.IdAlias.pas"/>
         <DCCReference Include="..\lint\v260\DRagLint.V260.CreateProcQuote.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.LiveCode.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.CallPaths.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.WorkerCode.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.TxDialog.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.UiWait.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.PathRules.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.ClassChain.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.NilUse.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.PropertyFields.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.BareFree.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.MemberHides.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.DocDeprecated.pas"/>
@@ -752,6 +776,11 @@
         <DCCReference Include="DRagLint.CLI.Sbom.pas"/>
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
+        <DCCReference Include="DRagLint.CLI.FontReport.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.Fonts.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontsInstalled.pas"/>
         <DCCReference Include="DRagLint.CLI.ChangedSince.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.XCONST.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.PTW.pas"/>
@@ -906,6 +935,7 @@
         <DCCReference Include="DRagLint.CLI.Common.pas"/>
         <DCCReference Include="DRagLint.CLI.ConsumerDbs.pas"/>
         <DCCReference Include="DRagLint.CLI.StaleReindex.pas"/>
+        <DCCReference Include="DRagLint.CLI.Unreadable.pas"/>
         <DCCReference Include="DRagLint.CLI.Convert.pas"/>
         <DCCReference Include="DRagLint.CLI.Compare.pas"/>
         <DCCReference Include="DRagLint.CLI.MigrateDbs.pas"/>

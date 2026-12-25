@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV170HovercardDocLinesTest.V170HovercardCheck
+	.m1 ParseHoverModelJson reads the doc_lines array into AModel.DocLines
+	.m2 the read is guarded: a missing doc_lines key leaves DocLines empty (model starts Default)
+	.m3 each doc line is read as its string value
+	.r1 RenderModel draws the doc section after the signature title and before PARAMETERS
+	.r2 RenderModel draws no doc section for empty DocLines (guarded by Length > 0)
+	.r3 TDragLintHoverModel declares DocLines as TArray<string>
+	.r4 the doc section has a DocInsight comment on the field
+	.r5 control: the existing Facts read is still there

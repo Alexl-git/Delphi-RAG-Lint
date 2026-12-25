@@ -1,0 +1,48 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171InlineConstSymbolTest.QueryFindsIt
+TDLV171InlineConstSymbolTest.ReadBeforeIsNotBound
+@TDLV171InlineConstSymbolTest.ReadBinds
+	.after that block the routine const
+	.after the inline const the inline one
+	.control routine const at the top
+	.control routine const in a nested routine
+	.first block
+	.second block
+	.the initialiser of its own name
+	.the inline const over the routine const
+@TDLV171InlineConstSymbolTest.ReceiverIsTyped
+	.first block
+	.second block
+TDLV171InlineConstSymbolTest.RenameDecidesIt
+TDLV171InlineConstSymbolTest.RulesAreSilent
+TDLV171InlineConstSymbolTest.RunTimeValueIsNoConstantPart
+@TDLV171InlineConstSymbolTest.SymbolRow
+	.anonymous method
+	.control inline var
+	.control section constant
+	.generic type
+	.nested routine
+	.typed
+	.untyped expression
+	.untyped literal
+TDLV171InlineConstSymbolTest.UsagesCountsItsRead
+TDLV171InlineConstTest.FindCallersSeesIt
+@TDLV171InlineConstTest.InitialiserRows
+	.a comment before the value
+	.control array elements
+	.control expression
+	.control inline var
+	.control inline var function
+	.control parentheses
+	.control qualified name
+	.control section constant
+	.in a nested block
+	.no row for the declared name
+	.no second row for the type
+	.typed constant
+	.typed function
+	.untyped constant
+	.untyped function
+TDLV171InlineConstTest.RenameDecidesIt
+TDLV171InlineConstTest.UsagesSeesIt

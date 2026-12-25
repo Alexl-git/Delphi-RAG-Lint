@@ -1,0 +1,238 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLMiscAllowCodelessTest.BlankLineFileUnchanged
+TDLMiscAllowCodelessTest.BlankLineRefused
+TDLMiscAllowCodelessTest.CodeLineAccepted
+TDLMiscAllowCodelessTest.CodeLineHashNotEmpty
+TDLMiscAllowCodelessTest.CodeLineMarkerWritten
+TDLMiscAllowCodelessTest.DeclarationHashNotEmpty
+TDLMiscAllowCodelessTest.DocLineExitsZero
+TDLMiscAllowCodelessTest.DocLineUnchanged
+TDLMiscAllowCodelessTest.FixtureLinesLocated
+TDLMiscAllowCodelessTest.LineCountUnchanged
+TDLMiscAllowCodelessTest.MarkerOnDeclaration
+TDLMiscAllowCodelessTest.NoMarkerInDocComment
+TDLMiscAllowCodelessTest.TrailingDocExplains
+TDLMiscAllowCodelessTest.TrailingDocFileUnchanged
+TDLMiscAllowCodelessTest.TrailingDocNoMarker
+TDLMiscAllowCodelessTest.TrailingDocRefused
+TDLMiscAllowCommandTest.ApplyClearsFinding
+TDLMiscAllowCommandTest.ApplyExitsZero
+TDLMiscAllowCommandTest.ApplyNoTrailingSpace
+TDLMiscAllowCommandTest.ApplyRecordsRule
+TDLMiscAllowCommandTest.BaselineReports
+TDLMiscAllowCommandTest.DryRunExitsZero
+TDLMiscAllowCommandTest.DryRunPreviews
+TDLMiscAllowCommandTest.DryRunWritesNothing
+TDLMiscAllowCommandTest.EditedLineRereports
+TDLMiscAllowCommandTest.FileKeepsCrlf
+TDLMiscAllowCommandTest.FileKeepsFinalNewline
+TDLMiscAllowCommandTest.FileStaysAscii
+TDLMiscAllowCommandTest.L3DropsStamp
+TDLMiscAllowCommandTest.L3ExitsZero
+TDLMiscAllowCommandTest.L3KeepsReason
+TDLMiscAllowCommandTest.L3SaysDropped
+TDLMiscAllowCommandTest.LinePastEofExitsTwo
+@TDLMiscAllowCommandTest.MetaRuleRefused
+	.malformed
+	.parser-error
+	.placeholder
+	.reason
+	.unused
+TDLMiscAllowCommandTest.MissingFixLineExitsTwo
+TDLMiscAllowCommandTest.NeighbourKeepsHash
+TDLMiscAllowCommandTest.NoRefusalTouchedFile
+TDLMiscAllowCommandTest.ReallowIsNoop
+TDLMiscAllowCommandTest.StaleReallowClears
+TDLMiscAllowCommandTest.StaleReallowKeepsBoth
+TDLMiscAllowCommandTest.StaleReallowRewrites
+TDLMiscAllowCommandTest.StaleRuleRefused
+@TDLMiscAllowCommandTest.StampSeparatorDropped
+	.stamp, colon, text
+	.stamp, dash, text
+	.stamp, dashes, text
+	.stamp;text, no space
+	.text, comma, stamp
+	.text, semicolon, stamp
+TDLMiscAllowCommandTest.StampThenTextControl
+TDLMiscAllowCommandTest.TwoRulesMergeIntoOne
+TDLMiscAllowCommandTest.UnknownRuleExitsTwo
+TDLMiscAllowCommandTest.UnstampedMarkerRehashed
+TDLMiscAllowCommandTest.UnstampedReasonUntouched
+TDLMiscAsmQuotesTest.AsmQuotesEndifSurvives
+TDLMiscAsmQuotesTest.AsmQuotesLength
+TDLMiscAsmQuotesTest.AsmQuotesOracle
+TDLMiscAsmQuotesTest.DirInStringBadAbsent
+TDLMiscAsmQuotesTest.DirInStringLength
+TDLMiscAsmQuotesTest.DirInStringOkPresent
+TDLMiscAsmQuotesTest.DirInStringOracle
+TDLMiscAsmQuotesTest.StrayQuoteLength
+TDLMiscAsmQuotesTest.StrayQuoteLineBounded
+TDLMiscAsmQuotesTest.StrayQuoteOracle
+TDLMiscBomTest.ContentConstIntact
+TDLMiscBomTest.ContentUnitIntact
+TDLMiscBomTest.FixtureSanity
+TDLMiscBomTest.LeadingBytesBlanked
+TDLMiscBomTest.NoBomByteSurvives
+TDLMiscBomTest.OffsetIdentity
+@TDLMiscExprExtTest.Eval
+	.1+2*3=7
+	.CompilerVersion ge
+	.Declared CompilerVersion
+	.Declared Integer
+	.Declared NoSuchThing
+	.High Byte
+	.High Integer
+	.Low ShortInt
+	.Ord True
+	.Ord char
+	.SizeOf Int64
+	.SizeOf Integer
+	.SizeOf NativeInt x64
+	.SizeOf Pointer x64
+	.SizeOf Pointer x86
+	.True
+	.bool xor tf
+	.bool xor tt
+	.defined and CompilerVersion
+	.div
+	.int xor
+	.mod
+	.neg paren
+	.not False
+	.numeric mul false
+	.numeric mul true
+	.paren mul
+	.str concat
+	.str eq
+	.str lt
+	.str ne
+	.sub lt
+	.unary minus
+TDLMiscExprTest.AndBothDefined
+TDLMiscExprTest.AndOneUndefined
+TDLMiscExprTest.BareDefined
+TDLMiscExprTest.BareUndefined
+TDLMiscExprTest.DefinedFalse
+TDLMiscExprTest.DefinedTrue
+TDLMiscExprTest.GarbageIsFalse
+TDLMiscExprTest.NotDefined
+TDLMiscExprTest.NumericGreaterEqualFalse
+TDLMiscExprTest.NumericGreaterEqualTrue
+TDLMiscExprTest.ParenthesisedOr
+TDLMiscIncludeModesTest.DefinesOnlyFalseLineBlanked
+TDLMiscIncludeModesTest.DefinesOnlyOffsetIdentity
+TDLMiscIncludeModesTest.DefinesOnlyOracle
+TDLMiscIncludeModesTest.DefinesOnlyTrueLinePresent
+TDLMiscIncludeModesTest.ModesDiffer
+TDLMiscIncludeModesTest.NestedFalseBlanked
+TDLMiscIncludeModesTest.NestedOffsetIdentity
+TDLMiscIncludeModesTest.NestedOracle
+TDLMiscIncludeModesTest.NestedTruePresent
+TDLMiscIncludeModesTest.OffFalseLinePresent
+TDLMiscIncludeModesTest.OffOffsetIdentity
+TDLMiscIncludeModesTest.OffOracle
+TDLMiscIncludeModesTest.OffTrueLineBlanked
+TDLMiscIncludeResolveTest.DefsLength
+TDLMiscIncludeResolveTest.DefsOracle
+TDLMiscIncludeResolveTest.EldefsLength
+TDLMiscIncludeResolveTest.EldefsOracle
+TDLMiscIncludeResolveTest.NearestPicksNear
+TDLMiscIncludeResolveTest.NearestSkipsFar
+TDLMiscIncludeResolveTest.NoNearSearchLength
+TDLMiscIncludeResolveTest.NoNearSearchStrict
+TDLMiscIncludeResolveTest.ParentSubdirFound
+TDLMiscIncludeResolveTest.ShadowLength
+TDLMiscIncludeResolveTest.ShadowOracle
+TDLMiscIncludeResolveTest.TwoLevelsUpFound
+TDLMiscIncludeResolveTest.UnresolvableBlankedOneToOne
+TDLMiscIncludeResolveTest.UnresolvableOracle
+TDLMiscIndexIncludeDefinesTest.InlineDefControl
+TDLMiscIndexIncludeDefinesTest.NoIncStillFails
+TDLMiscIndexIncludeDefinesTest.SanityAllIndexed
+TDLMiscIndexIncludeDefinesTest.ViaincHasSymbols
+TDLMiscIndexIncludeDefinesTest.ViaincParses
+TDLMiscLexerTest.ElseLine
+TDLMiscLexerTest.ElsePresent
+TDLMiscLexerTest.ElseSpan
+TDLMiscLexerTest.EmitsChunks
+TDLMiscLexerTest.EndifLine
+TDLMiscLexerTest.EndifPresent
+TDLMiscLexerTest.EndifSpan
+TDLMiscLexerTest.FullReconstruction
+TDLMiscLexerTest.IfdefArgs
+TDLMiscLexerTest.IfdefLine
+TDLMiscLexerTest.IfdefPresent
+TDLMiscLexerTest.IfdefSpan
+TDLMiscLexerTest.TextChunkOther
+TDLMiscLexerTest.TextChunkWin64
+TDLMiscMarkerMisplacedTest.AnchorMarkerNoStale
+TDLMiscMarkerMisplacedTest.AnchorMarkerSuppresses
+TDLMiscMarkerMisplacedTest.DoesNotAssertChange
+TDLMiscMarkerMisplacedTest.EditedLineStillStale
+TDLMiscMarkerMisplacedTest.EditedMessageNotMisplaced
+TDLMiscMarkerMisplacedTest.MarkerLandedOnTail
+TDLMiscMarkerMisplacedTest.NamesBothLines
+TDLMiscMarkerMisplacedTest.NamesRemediation
+TDLMiscMarkerMisplacedTest.SaysWrongAnchor
+TDLMiscMarkerMisplacedTest.SetupAnchorReported
+TDLMiscMarkerMisplacedTest.StaleHintProduced
+TDLMiscMspSplitArglistTest.AssignmentPackingFires
+TDLMiscMspSplitArglistTest.CallPackingFires
+TDLMiscMspSplitArglistTest.NoFindingInSplitArgList
+TDLMiscOracleControlTest.AbsentOracleGivesReason
+TDLMiscOracleControlTest.WrongOracleMakesCompareFail
+TDLMiscOracleCorpusTest.AbsentOracleSkipsWithReason
+TDLMiscOracleCorpusTest.NamedOracleThatIsNotThereFails
+@TDLMiscOracleCorpusTest.OffsetIdentity
+	.comment_dollar
+	.elseif_chain
+	.ifopt
+	.passthrough_dir
+	.strings_with_braces
+	.undef
+@TDLMiscOracleCorpusTest.OracleDiff
+	.comment_dollar
+	.elseif_chain
+	.ifopt
+	.passthrough_dir
+	.strings_with_braces
+	.undef
+TDLMiscOracleCorpusTest.PresentOracleDoesNotFail
+TDLMiscQueryDescendantsTest.FixtureHasDescendants
+TDLMiscQueryDescendantsTest.FoundExitsZero
+TDLMiscQueryDescendantsTest.NoneExitsOne
+TDLMiscQueryImplementorsAliasTest.AliasExitsZero
+TDLMiscQueryImplementorsAliasTest.AliasOutputIdentical
+TDLMiscQueryImplementorsAliasTest.MisspeltSubcommandExitsTwo
+TDLMiscQueryImplementorsAliasTest.NameEqualsTarget
+TDLMiscQueryImplementorsAliasTest.TopLevelNamesImplementor
+TDLMiscReviewMarkerE2eTest.BaselineReports
+TDLMiscReviewMarkerE2eTest.CommentSensitiveNotUnused
+TDLMiscReviewMarkerE2eTest.CorrectHashSilent
+TDLMiscReviewMarkerE2eTest.CorrectHashSuppresses
+TDLMiscReviewMarkerE2eTest.HashlessReportsStale
+TDLMiscReviewMarkerE2eTest.HashlessSuppresses
+TDLMiscReviewMarkerE2eTest.HintSuppliesHash
+TDLMiscReviewMarkerE2eTest.NoFalseStaleAfterReformat
+TDLMiscReviewMarkerE2eTest.RealEditBreaksSuppression
+TDLMiscReviewMarkerE2eTest.RealEditReportsStale
+TDLMiscReviewMarkerE2eTest.SurvivesReformat
+TDLMiscReviewMarkerE2eTest.WrongHashRereports
+TDLMiscReviewMarkerE2eTest.WrongHashStale
+TDLMiscReviewMarkerProseTest.NoUnusedInBracedBlock
+TDLMiscReviewMarkerProseTest.NoUnusedInDocTag
+TDLMiscReviewMarkerProseTest.RealMarkerReadAsUnverifiable
+TDLMiscReviewMarkerProseTest.RealMarkerSuppresses
+TDLMiscReviewMarkerProseTest.StrandedStillReported
+TDLMiscSyntaxCountTest.DbSameTotals
+TDLMiscSyntaxCountTest.FeatureFilter
+TDLMiscSyntaxCountTest.FilesScannedNoErrors
+TDLMiscSyntaxCountTest.HitsLine
+TDLMiscSyntaxCountTest.InJsonExitsZero
+TDLMiscSyntaxCountTest.NoSourceExitsTwo
+TDLMiscSyntaxCountTest.TextIsNotRow
+TDLMiscSyntaxCountTest.TextPerFile
+TDLMiscSyntaxCountTest.TotalsPerFeature
+TDLMiscSyntaxCountTest.UnknownFeatureExitsTwo
+TDLMiscSyntaxCountTest.UnknownFlagExitsThree

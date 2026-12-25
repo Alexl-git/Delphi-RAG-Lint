@@ -1,0 +1,360 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs14FlowOutArgRulesTest.T1FlowOutArgCheck
+	.C dead-store-before-out-arg leaves a never-read local to local-only-out-arg
+	.C dead-store-before-out-arg reports no control
+	.C local-only-out-arg reports no control
+	.C no line carries both overwrite-before-read and dead-store-before-out-arg
+	.C the parent overwrite-before-read still fires
+	.C the parent used-before-assignment still fires
+	.C the parent write-only-local still fires
+	.C used-before-assignment reports no control
+	.LINT-ALL reports all three
+	.NOINDEX tbvDefinite silent
+	.NOINDEX the bare dead store still reports
+	.NOINDEX the bare out still reports
+	.NOINDEX tloKid silent
+	.NOINDEX tloMethod silent
+	.NOTABLE tbvDefinite silent
+	.NOTABLE tdsMethod silent
+	.NOTABLE the bare out still reports
+	.NOTABLE tloKid silent
+	.NOTABLE tloMethod silent
+	.OFF dead-store-before-out-arg silent without --enable
+	.OFF every other rule answers the same with the new ones enabled
+	.OFF local-only-out-arg silent without --enable
+	.ON used-before-assignment tbvConst in a default run
+	.ON used-before-assignment tbvDefinite in a default run
+	.ON used-before-assignment tbvKid in a default run
+	.ON used-before-assignment tbvMay in a default run
+	.ON used-before-assignment tbvOuter in a default run
+	.RULE --rule dead-store-before-out-arg answers
+	.RULE --rule local-only-out-arg answers
+	.RULE --rule used-before-assignment answers
+	.RULE --rule used-before-assignment runs the by-value arm
+	.T dead-store-before-out-arg reports the store's line
+	.T dead-store-before-out-arg tdsBare
+	.T dead-store-before-out-arg tdsInline
+	.T dead-store-before-out-arg tdsMethod
+	.T local-only-out-arg tloAgain
+	.T local-only-out-arg tloBare
+	.T local-only-out-arg tloKid
+	.T local-only-out-arg tloMethod
+	.T local-only-out-arg tloNever
+	.T tloAgain is one finding, at the declaration
+	.T used-before-assignment definite is error
+	.T used-before-assignment possible is warning
+	.T used-before-assignment reports the call's line
+	.T used-before-assignment tbvConst
+	.T used-before-assignment tbvDefinite
+	.T used-before-assignment tbvKid
+	.T used-before-assignment tbvMay
+	.T used-before-assignment tbvOuter
+@TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck
+	.A1 no "no resolver stamp" note
+	.A2 no "records no scan_type" note
+	.A3 no one-in-three reason / "limit 0"
+	.A4 no "expensive shape" line on a 3-file DB
+	.A5 the whole-DB reason names the new database
+	.A6 and gives the real file count (3 new)
+	.A7 the edges were still derived (calls pass ran)
+	.B1 "no resolver stamp" note appears
+	.B2 "records no scan_type" note appears
+	.C1 the one-in-three reason appears
+	.C2 with real counts (3 written: 0 new, 3 changed)
+	.C3 and not the new-database reason
+	.C4 no "expensive shape" line at default threshold
+	.D1 slow-pass line returns when the threshold is lowered
+	.the DB does not exist before the run
+	.the fixture indexed
+@TDLT4fs14FtsTargetedPatchTest.T1FtsPatchCheck
+	.FTS5 integrity-check passes on both patched indexes
+	.bulk load from an empty table REBUILDS the text indexes
+	.queries see the new text, not the old, and untouched files stay
+	.the incremental run PATCHES the text indexes instead of rebuilding
+	.the patched indexes equal a rebuild of the same table (fts5vocab instance rows)
+@TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck
+	.TBox<T> = class emits ZERO read rows for T
+	.TBox<T> = class emits ZERO type_use rows for T
+	.TDictionary<string, Boolean> emits type_use Boolean ON THE DECLARATION LINE (11)
+	.TList<Integer> emits type_use Integer ON THE DECLARATION LINE (26)
+	.construction TList<Integer>.Create emits read TList
+	.construction emits member-access Create whose receiver_text names TList
+	.control: member-access Create with receiver_text=TStringList
+	.control: read TStringList at the construction site
+	.control: type_use TStringList at its declaration
+	.field decl FMap: TDictionary<string, Boolean> emits type_use TDictionary
+	.fixture line lookup resolved
+	.index exits 0
+	.local decl L: TList<Integer> emits type_use TList
+	.query type-usage --json parses
+	.query type-usage exits 0
+	.query type-usage reports TDictionary as referenced=true
+	.query type-usage reports TList as referenced=true
+	.query type-usage reports TStringList as referenced=true
+	.that receiver_text keeps its type arguments verbatim
+	.the TBox declaration name is not itself a type_use
+@TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck
+	.0 type_helpers edges for TPlain
+	.ToByte (helper method) is indexed as a member
+	.edge helper symbol is TColorHelper
+	.edge helper_kind = record
+	.exactly 1 type_helpers edge for TColor
+	.index onto v14 db exits 0 (no "no such table/column" error)
+	.index probe fixture exits 0
+	.schema_version stamped >= 15
+	.symbols.is_helper column added
+	.type_helpers populated post-migrate
+	.type_helpers table created
+	.v14 fixture DB created
+@TDLT4fs14HelperMethodEdgesTest.T1HelperEdgeCheck
+	.CONTROL: type_helpers is populated
+	.HAZARD: M.Describe on an enum-typed receiver resolves
+	.HAZARD: W.Poke resolves to the helper method
+	.HAZARD: X.Poke on an alias-typed receiver resolves
+	.HAZARD: and with confidence certain
+	.a non-helper method call still resolves
+	.and still with confidence certain
+	.the alias-typed call does NOT bind the impostor Poke
+	.the plain-record call does NOT bind the impostor Poke
+@TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck
+	.index exits 0
+	.line 11, free routine declaration: 1 ref (unchanged)
+	.line 15, free routine implementation header: 1 ref
+	.line 19, implementation-only function: param + return
+	.line 21, nested routine param: 1 ref
+	.line 29, method implementation header: 1 ref (unchanged)
+	.line 8, method declaration: 1 ref (unchanged)
+@TDLT4fs14IndexHalfreadGuardTest.T1IndexHalfreadGuardCheck
+	.HR1 a reader during the calls pass never sees fewer resolved refs than before
+	.HR2 --resolve-only ends 0 with the same resolved-ref count
+	.HR3 a reader while the index lock is held says an index run is writing
+	.HR4 positive control: no lock, no in-progress NOTE
+@TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck
+	.a freshly-indexed tree reports NO stale files to the reader
+	.absolute index writes exactly one files row
+	.and it is rewritten to the absolute spelling
+	.control: the reader found the symbol
+	.control: the reader ran and exited 0
+	.exactly one row survives the newer-duplicate case
+	.no orphaned symbol rows survive the merge
+	.precondition: the DB is split across two rows
+	.precondition: the injected row carries its own symbol
+	.precondition: the newer-duplicate DB is split
+	.re-indexing under a RELATIVE root does NOT add a row
+	.relative-first still ends up stored ABSOLUTE
+	.relative-then-absolute also yields one row
+	.the FRESHER row is the survivor, not the absolutely-spelled one
+	.the STALE row is the one deleted
+	.the split is repaired to one row
+	.the stale row's dependent symbols went with it
+	.the stored path is ABSOLUTE
+	.the survivor is stored ABSOLUTE
+	.the symbol was not duplicated
+@TDLT4fs14IndexPruneTest.T1IndexPruneCheck
+	.--no-prune leaves the vanished file row alone
+	.a MISSING file OUTSIDE the walked root is NOT pruned
+	.baseline has Gone.pas symbols
+	.baseline indexed all 4 units
+	.default-prune index exits 0
+	.dependent symbols went with it
+	.it reports what it removed
+	.second run changed nothing
+	.second run reports nothing to remove
+	.surviving files are untouched
+	.surviving symbols are untouched
+	.vanished file is GONE from the index
+@TDLT4fs14IndexResumePerFileTest.T1IndexResumeCheck
+	.ASSERT: --force-reparse re-parsed BOTH files
+	.ASSERT: --force-reparse skips NOTHING
+	.ASSERT: exactly ONE file was skipped as up-to-date
+	.ASSERT: the already-current file was NOT re-parsed
+	.ASSERT: the file NOT stamped with the current engine was re-parsed
+	.POSITIVE CONTROL: step 4 still announces the indexer change
+	.precondition: both files carry a per-file fingerprint stamp
+	.precondition: the DB-level fingerprint now reads stale
+	.precondition: the two files now carry DIFFERENT stamps
+	.step 1 exits 0
+	.step 2 exits 0
+	.step 4 exits 0
+@TDLT4fs14IndexStaleLibraryGuardTest.T1StaleLibraryCheck
+	.P1 current-schema library is attached (exit 0)
+	.S1 stale-schema library: index exits 0 (got 0)
+	.S2 the skip names the library and its schema
+	.S3 no access violation
+@TDLT4fs14IndexStampFastPathTest.T1IndexStampFastPathCheck
+	.1: every files row carries the size of its file
+	.2: a run with nothing changed parses nothing
+	.3: a changed file is re-parsed
+	.3: and its new declaration is in the index
+	.4: a row with no recorded size is still up to date (full test)
+	.4: and the full test records the size
+@TDLT4fs14InfoVerbTest.T1InfoVerbCheck
+	.CONTROL: without --db the text form prints no index line
+	.FIXTURE: JSON verdicts are current/missing (got 'current'/'missing')
+	.FIXTURE: older resolver stamp planted (sqlite rc=0)
+	.FIXTURE: planted older resolver stamp reads resolve-owed with a remedy (got 'resolve-owed')
+	.FIXTURE: scratch index built with explicit --db
+	.FIXTURE: sqlite3.dll beside the engine (*)
+	.build_date looks like a date
+	.capabilities block present
+	.exe_path resolves to a real file
+	.info (text) exits 0
+	.info --db (text) exits 0
+	.license is MIT
+	.name is drag-lint
+	.platform is Win32|Win64
+	.schema is info/1
+	.text carries the resolve-owed verdict
+	.text form labels the tree-sitter number as an ABI version
+	.text form mentions MIT
+	.text form prints the delphi13 DLL stamp
+	.text names the absent index with the JSON verdict 'missing'
+	.text names the built index with the JSON verdict 'current'
+	.text prints no remedy line when no verdict owes one
+	.text prints the SAME remedy the JSON form reports
+	.tree_sitter block present
+	.tree_sitter.abi_note says these numbers are ABI versions
+	.tree_sitter.dll_delphi13 carries a byte size
+	.tree_sitter.dll_delphi13 carries an mtime
+	.tree_sitter.dll_delphi13 names a loaded module
+	.tree_sitter.dll_delphi13 path resolves to a real file (*)
+	.tree_sitter.dll_dfm carries a byte size
+	.tree_sitter.dll_dfm carries an mtime
+	.tree_sitter.dll_dfm names a loaded module
+	.tree_sitter.dll_dfm path resolves to a real file (*)
+	.version present
+@TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck
+	.A1 stamp init_deps_format = 1
+	.A1 uOrphanReg > uLonely
+	.A2 uReg > uRegistry (through RegisterAll)
+	.A3 control: uReg has no ? row (own routine is followed, not unknown)
+	.A3 uIncomplete carries the ? row
+	.A4 uReg: registry reached by uConsumer -> no finding
+	.A5 POSITIVE CONTROL facts win over the allow-list: dxSkinFakeReg -> WARNING
+	.A5 POSITIVE CONTROL uOrphanReg -> WARNING naming uLonely
+	.A6 uIncomplete: incomplete facts -> fallback (old INFO, not the facts message)
+	.A7 POSITIVE CONTROL unstamped: uReg back to the old INFO finding
+	.A7 unstamped: dxSkinFakeReg skipped by the allow-list again
+@TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck
+	.at least 3 member-access rows for Prop (Edit1.Prop write, obj.Prop write, Edit1.Prop read)
+	.flood-check index exits 0
+	.flood-check: call count > 0 (existing kind intact)
+	.flood-check: member-access count > 0 (new kind emitted on a real unit)
+	.flood-check: member-access is LESS than the sum of all other kinds (does not dominate)
+	.flood-check: member-access sample rows carry a non-empty member name_text
+	.flood-check: read count > 0 (existing kind intact)
+	.flood-check: total refs > 0
+	.flood-check: type_use count > 0 (existing kind intact)
+	.flood-check: write count > 0 (existing kind intact)
+	.index exits 0
+	.refs has >=1 member-access row for Prop
+	.refs has ZERO member-access rows for Edit1 (bare identifier, no member)
+	.refs has ZERO member-access rows for client (Self.-qualified access)
+@TDLT4fs14NestedRoutineRefsTest.T1NestedRefsCheck
+	.a call made INSIDE a nested routine is recorded
+	.a call to the nested routine itself is still recorded
+	.a genuinely uncalled export IS still reported
+	.an export nobody calls has no refs
+	.find-callers resolves the nested call site
+	.the nested-called export is NOT called dead
+@TDLT4fs14OverloadImplShapeTest.T1OverloadImplCheck
+	.Calc(A, B: Integer; Scale = 1) gets its own body 17-20
+	.Calc(const S; Trim = True) gets its own wrapped body 22-26
+	.Save(aCfg: TA; ...) gets its own body 28-31
+	.Save(aList: TObject; ...) gets its own wrapped body 33-37
+	.index exits 0
+	.its enclosing routine is the TObject overload (decl 13)
+	.the call at line 36 has an edge
+@TDLT4fs14V156ConqTest.T1ConqCheck
+	.Q1 "customer name": rank 1 is the repository field CUSTOMERS.NAME
+	.Q1 control: --place project,library has no repo-field hit and still has CustomerNameChanged
+	.Q1 it carries place = repository, tier = 2, matched has caption
+	.Q1 the symbol hit CustomerNameChanged follows with place = project, tier 3
+	.Q10 a place narrowed out prints no note and reads state skipped
+	.Q10 changed file: stderr "repository: copy from ... is stale ...; refresh: drag-lint index --project C:\P\App.dproj --db <db>"
+	.Q10 control: fresh copy -- note "repository: copy from <when> of <path>", stale false, no "is stale"
+	.Q10 exactly one repository note line
+	.Q10 file gone: "repository: copy from <when>; <path> no longer exists"
+	.Q10 the JSON on stdout carries no note line
+	.Q10 the stale copy still answers
+	.Q11 control: the same query on app has no "not configured" repository line
+	.Q11 no repository: stderr "repository: not configured", exit 0
+	.Q11 the caption is a dfm-caption hit with place = project, tier 2, and its DFM file
+	.Q12 and matches the 1.55 line once that token is removed
+	.Q12 every 1.55 key of a hit is present with its type
+	.Q12 the header line is the 1.55 one
+	.Q12 the text line of a symbol hit ends with " place=project"
+	.Q13 --place bogus: exit 2 and the usage error
+	.Q13 control: --place repository exits 0 with only place = repository hits
+	.Q14 tie-break: the project hit stands before the library hit of the same name
+	.Q14 with a library DB a symbol hit from it has place = library; places[] reads ok
+	.Q14 with none: stderr "library: not configured", state not-configured, no library hit
+	.Q15 --kind repo-field: only repo-field hits
+	.Q15 control: --kind method has CustomerNameChanged and no repository hit
+	.Q16 text: link rows (persistent-field, grid-column, code, by name only)
+	.Q16 text: the counts line
+	.Q16 text: the repo-field line and its caption line
+	.Q17 no hit anywhere: exit 1, count 0
+	.Q17 no repo_copy row in a directory-scan index: "repository: not copied (this index was made by a directory scan ...", state not-copied-yet, symbol hits still answer
+	.Q17 state missing: "repository: not found at index time: <path>"
+	.Q18 a caption whose table is not resolved is ?.PHONE, dfm-caption, place project, with its by-name link
+	.Q18 words no text holds give no repository hit
+	.Q2 "client name" finds CUSTOMERS.NAME through display-label; field.caption is the repository caption
+	.Q2 control: "supplier name" ranks SUPPLIERS.NAME first; CUSTOMERS.NAME is not a caption-tier hit
+	.Q3 "cust name" finds CUSTOMERS.NAME in tier 2 through grid-caption
+	.Q4 "legal name buyer" finds CUSTOMERS.NAME in tier 3 through description; allTerms true
+	.Q5 "limit": the symbol named Limit is tier 1, the caption hit tier 2, CreditLimitChanged tier 3
+	.Q5 "name": tier 1 = the symbol Name (project), then the fields NAMED name (repository), by qname
+	.Q5 a hit appears once (the tier-1 symbol is not repeated in tier 3)
+	.Q5 control: the same check with the expected order inverted is RED
+	.Q5 count / allTermsCount agree with the hits; tier 1 and 2 have score 0
+	.Q5 tier-2 sub-order: the caption that IS the query stands before one holding the words in any order
+	.Q5 tiers never go down; exact identifier < caption hit < fuzzy identifier
+	.Q5 words spread over prose only: "legal name" is tier 3 (description + hint hold both words), never tier 2
+	.Q6 "credit_limit" (a FIELD_NAME): tier 1 repo-field, matched has name
+	.Q6 "customers" (a TABLE_NAME): tier 1 repo-table, no links key
+	.Q7 code holds the FieldByName row and the persistent-field row, both in TfrmMain.Save
+	.Q7 control: SUPPLIERS.NAME has code.count 0 and 1 persistent field via origin
+	.Q7 links of CUSTOMERS.NAME: 1 persistent field, 1 grid column, 1 edit control, 1 form
+	.Q7 the persistent-field row names form, component, dataset, caption, via
+	.Q8 and it is in neither code list
+	.Q8 pDs.FieldByName(NAME) is by name only under BOTH NAME fields, candidateTables 2
+	.Q8 texts[] lists the repository caption first, then the project texts with uses
+	.Q9 --links 0 = counts only
+	.Q9 --links x is a usage error (exit 2)
+	.Q9 ID is in 8 tables: by name only shows the count 4 and rows []
+	.Q9 control: --links 3 prints 3 of the 4 rows
+	.setup: the fixture indexes
+	.setup: variant app filled
+	.setup: variant manyid filled
+	.setup: variant missing filled
+	.setup: variant norepo filled
+@TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check
+	.G4.1 fires on the five root input controls, nothing else (panel children, button, label, TcxLabel silent)
+	.G4.1 near-miss: an edit on a frame root is silent
+	.G4.1 overlap: every other id silent on the FIRE lines
+	.G4.1 positive control: rule OFF -> 0
+	.G4.1 without an index -> 0
+	.G4.2 ON by default (1.67 DEFAULTS167): a plain lint without --enable reports exactly the FIRE lines
+	.G4.2 fires on L.Items[..], SL.Strings[..], B.Item[..], L.Items [..] only (TCollection.Items, Self, cast, with silent)
+	.G4.2 overlap: every other id silent on the FIRE lines
+	.G4.2 without an index -> 0
+	.G4.3 fires on AcquireLock(..); FLocker.Lock; BeginBatch; only (kept result, IFoo, Integer, constructor silent)
+	.G4.3 overlap run reported the rule itself on the FIRE lines
+	.G4.3 overlap: function-result-ignored / ignored-must-use-result / discarded-effect-free-result silent on the FIRE lines (lint-all, all ids)
+	.G4.3 positive control: rule OFF -> 0
+	.G4.3 without an index -> 0
+	.G4.4 fires on qryOld, tmrIdle, alUnused, actDead, qryLonely only (links, events, code refs, FindComponent, cross-form link, used nested action, controls, grid parts, fields silent)
+	.G4.4 fixture names five FIRE objects
+	.G4.4 is lint-all only: per-file lint reports 0
+	.G4.4 overlap / step-0: unused-public-symbol, unused-private-member, unconnected-control, form-object-without-field silent on the FIRE objects
+	.G4.4 positive control: rule OFF -> 0
+	.index DefaultProp
+	.index DfmUnused
+	.index Guard
+	.index RootInput
+	.rules --json: dfm-component-unused
+	.rules --json: dfm-input-control-on-form-root
+	.rules --json: explicit-default-property-reference
+	.rules --json: unused-guard-interface

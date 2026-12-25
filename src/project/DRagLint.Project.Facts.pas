@@ -161,6 +161,7 @@ function ActivePostProcessors(const AFacts: TProjectFacts): TArray<TPostProcesso
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
@@ -350,7 +351,7 @@ begin
   Result.CfgAlias := '';
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
   try
-    Content:= TFile.ReadAllText(ADprojPath);
+    Content:= TSourceFile.ReadAllText(ADprojPath);
   except
     on E: EInOutError do
     begin
@@ -404,7 +405,7 @@ begin
         OptPath:= TPath.Combine(ExtractFilePath(ADprojPath), Imp.Project);
         if TFile.Exists(OptPath) then
           try
-            AddDefines(PropertyIn(TFile.ReadAllText(OptPath), 'DCC_Define'),
+            AddDefines(PropertyIn(TSourceFile.ReadAllText(OptPath), 'DCC_Define'),
                        'optset:' + ExtractFileName(Imp.Project), Order, Idx);
           except
             on E: EInOutError do

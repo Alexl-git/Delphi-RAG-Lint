@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250ShowMsg25Test.ActionableMessagesReachThePane
+TDLV250ShowMsg25Test.ControlLogMessageNeverReachesThePane
+TDLV250ShowMsg25Test.ControlSettingsIgnoredUnchanged
+TDLV250ShowMsg25Test.FragmentsAreTheServersWording
+TDLV250ShowMsg25Test.HandlerUsesTheRouter
+TDLV250ShowMsg25Test.InvalidTargetShowsOncePerProject
+TDLV250ShowMsg25Test.NothingToDoIsLoggedOnly
+TDLV250ShowMsg25Test.PaneTextHasIdeWording
+TDLV250ShowMsg25Test.RealServerSessionGivesTwoPaneLines
+TDLV250ShowMsg25Test.RepeatIsSilentWithinOneProject

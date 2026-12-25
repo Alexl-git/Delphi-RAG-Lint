@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210f20PlanTest.CycleControlPlansWithoutBackReference
+TDLV210f20PlanTest.MoveConstDropsEmptySection
+TDLV210f20PlanTest.MoveRoutineUsedByTwoUnits
+TDLV210f20PlanTest.RefuseBadRequests
+TDLV210f20PlanTest.RefuseNameClash
+TDLV210f20PlanTest.RefuseNotVisible
+TDLV210f20PlanTest.RefuseUsesCycle

@@ -1,0 +1,85 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV170bbLspPerFileDefinesTest.T1LspPerFileDefinesCheck
+	.SETUP project index built
+	.a parity with lint --json --db
+	.a uUnit.pas: 0 parser-error
+	.b parity with lint --json --db
+	.b uLoose.pas: >= 1 parser-error (POSITIVE CONTROL)
+	.c with-statement on line 26
+	.d1 marker -> Release, didSave: >= 1 parser-error
+	.d2 marker-less .dproj + delphilsp.json -DMYFEATURE, didSave: 0
+	.e control: lint without --project: 0
+	.e lint --project Other.dproj: uUnit.pas >= 1 parser-error
+	.e lsp --project Other.dproj: uUnit.pas >= 1 parser-error
+	.f full-rules uLoose.pas: >= 1 parser-error
+	.f full-rules uUnit.pas: 0 parser-error
+	.g lint uLoose.pas --project App.dproj (not a DB member): 0 parser-error
+@TDLV170bbLspProxyMergeDiagnosticsTest.T1LspProxyMergeDiagnosticsCheck
+	.Content-Length = UTF-8 byte length of the body
+	.LspStubServer.exe built
+	.OFF (budget flag only) = the plain relay, byte for byte
+	.ON differs from the plain relay (positive control)
+	.a LATE publish for the URI carries both sources
+	.a NESTED "method":"didChange" in a non-didChange frame: the head scan declined it (no seam line)
+	.a NESTED "method":"didChange" in a non-didChange frame: the publish after it is MERGED (URI not dirty)
+	.a publish for Dirty.pas carries drag-lint findings (the lint was not dropped)
+	.after a disk change: the publish is merged (drag-lint present)
+	.after didChange + didClose: the publish is merged
+	.after didChange + didOpen: the publish is merged
+	.after didChange: the publish is the original bytes
+	.after didSave: the publish is merged (drag-lint present)
+	.after the fix on disk: a later publish carries no drag-lint finding
+	.an escaped \"uri\" inside the text comes first: the publish after it is the original bytes (URI dirty)
+	.budget 0, dirty fixture: the first publish is the original bytes
+	.clean fixture: ON = plain relay
+	.completion reply: ON = plain relay
+	.contentChanges first, uri beyond the 4 KB head: the head scan declined it (no seam line)
+	.contentChanges first, uri beyond the 4 KB head: the publish after it is the original bytes (URI dirty)
+	.control: after a Deleted event the publish is still the original bytes
+	.control: no progress without the client capability (run a)
+	.control: the Dirty.pas publish was forwarded
+	.control: the clean fixture trips none
+	.control: the first publish carries drag-lint findings
+	.control: the publish came while the first lint ran (forwarded unmerged)
+	.exactly one publishDiagnostics frame
+	.exactly one stderr line names the merge
+	.invalid JSON: ON = plain relay
+	.it carries a drag-lint diagnostic
+	.it carries the stub diagnostic
+	.its Content-Length is exact
+	.l: its Content-Length is exact
+	.no "over its ... budget" line during the warm-up
+	.no "over its ... budget" line while the first (cold) didOpen lint runs
+	.plain layout (positive control: fast path taken): the head scan took it (seam line on stderr)
+	.plain layout (positive control: fast path taken): the publish after it is the original bytes (URI dirty)
+	.plain relay = the pushed bytes verbatim
+	.positive control: no warm-up, 1 ms budget -> the line IS written
+	.positive control: the dirty fixture trips >= 1 lint finding
+	.progress: a begin naming the unit
+	.progress: an end
+	.progress: the client's reply to create is consumed (never echoed back by DelphiLSP)
+	.progress: window/workDoneProgress/create was sent
+	.run 1: the first publish is merged (drag-lint present)
+	.run 2: the first publish is merged (drag-lint present)
+	.the LAST publish for the URI carries both sources
+	.the first publish went out at once, unmerged (no drag-lint set known yet)
+	.the frame was merged (drag-lint present)
+	.the next (over-budget) forward carries the last known drag-lint set
+	.the publish arrived during the warm-up (forwarded unmerged)
+	.the scripted item came back
+	.the stub message survives intact
+	.the worker's merged publish went out INSIDE the window, before the pump's frame (the race happened)
+	.uri written with escaped slashes: the head scan declined it (no seam line)
+	.uri written with escaped slashes: the publish after it is the original bytes (URI dirty)
+@TDLV170bbLspProxyMergeFullrulesTest.T1LspProxyMergeFullrulesCheck
+	.CONTROL: `lint --json` reports missing-inherited-ctor
+	.CONTROL: without --full-rules the merged set lacks missing-inherited-ctor (subset)
+	.CONTROL: without --full-rules the publish arrives (the subset finds nothing here: forwarded as is)
+	.LspStubServer.exe built
+	.case (a) merged drag-lint count = `lint --json` count
+	.case (a) merged rule ids = `lint --json` rule ids
+	.case (a) the last publish carries missing-inherited-ctor
+	.case (a) the last publish carries the stub diagnostic
+	.case (b) its count = `lint --json` count
+	.case (b) stderr carries the full-rules cost line

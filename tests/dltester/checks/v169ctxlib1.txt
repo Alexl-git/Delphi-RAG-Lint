@@ -1,0 +1,6 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169Ctxlib1McpLibraryDefaultTest.C1_Control_CliCountsLibraryCalls
+TDLV169Ctxlib1McpLibraryDefaultTest.D1_DefaultBindsServedLibrary
+TDLV169Ctxlib1McpLibraryDefaultTest.N1_NoLibraryServedNoKey
+TDLV169Ctxlib1McpLibraryDefaultTest.O1_NoneOptsOut

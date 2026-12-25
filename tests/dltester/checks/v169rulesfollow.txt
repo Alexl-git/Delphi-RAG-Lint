@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV169RulesfollowDiRootTest.V169RulesfollowCheck
+	.d0 fixture indexed
+	.d1 positive control: the dead root holding registrations fires
+	.d2 a helper reached only from the dead root is silent
+	.d3 positive control: a dead root with no registration of its own fires
+	.d4 the registration leaf reached only from that root is silent
+	.d5 a helper also reached from the live root is silent
+	.d6 a dead cycle with no caller-free root keeps both owners
+	.d7 exactly the FIRE lines fire (4)
+	.r1 positive control: an assigned Resolve of an unregistered interface fires
+	.r2 a Resolve in an if-condition fires
+	.r3 a Resolve passed as an argument fires
+	.r4 negative: a registered interface resolved in an expression is silent
+	.r5 a TryResolve in an expression is silent
+	.r6 exactly the FIRE lines fire (3)

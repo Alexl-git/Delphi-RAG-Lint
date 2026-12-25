@@ -235,6 +235,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.Math,
   System.StrUtils,
   System.IOUtils,
@@ -791,7 +792,7 @@ var
 begin
   if pSpool then
   begin
-    if not ForceDirectories(FOptions.TmpDir) then
+    if not TryCreateFolder(FOptions.TmpDir) then
       raise EPipeModError.CreateCode(E_INTERNAL, 'cannot create the temp folder for the shared-string spool');
     FSpoolFileName := TPath.Combine(FOptions.TmpDir, 'xlsx-sst-' + TGUID.NewGuid.ToString.Trim(['{', '}']) + '.tmp');
     FSpool := TFileStream.Create(FSpoolFileName, fmCreate or fmShareExclusive);

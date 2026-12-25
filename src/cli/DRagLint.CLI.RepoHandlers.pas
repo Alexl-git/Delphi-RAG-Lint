@@ -48,6 +48,7 @@ function RunRepoHandlersVerb(const pSub, pPath: string; pJson: Boolean): Integer
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.StrUtils,
   System.Classes,
@@ -288,7 +289,7 @@ begin
   for VFile in UniqueFiles(if pOptions.CodeDir = '' then pOptions.Files else TDirectory.GetFiles(pOptions.CodeDir, PAS_MASK)) do
   begin
     try
-      VPlan := if ContainsText(TEncoding.ANSI.GetString(TFile.ReadAllBytes(VFile)), DB_RAD) then PlanRenumber(VFile) else Default(TFrhPlan);
+      VPlan := if ContainsText(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(VFile)), DB_RAD) then PlanRenumber(VFile) else Default(TFrhPlan);
     except
       on E: Exception do
         VPlan := RefusedPlan(VFile, E.Message);

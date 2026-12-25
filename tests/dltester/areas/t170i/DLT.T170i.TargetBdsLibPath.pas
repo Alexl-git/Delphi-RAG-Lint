@@ -44,6 +44,7 @@ uses
   System.RegularExpressions,
   System.Math,
   System.DateUtils,
+  System.Classes,
   Winapi.Windows,
   DLT.Process,
   DLT.WorkDir,
@@ -69,6 +70,21 @@ type
     function ClosureOf(const pProject, pRegistry: string; const pMore: array of string): TArray<string>;
     property Scratch: string read FScratch;
   end;
+
+/// <summary>The kinds of entries in a folder tree, each once and sorted: file extensions, and 'folder'.</summary>
+function KindsIn(const pDir: string): string;
+begin
+  var Kinds: TStringList:= TStringList.Create(dupIgnore, True, False);
+  try
+    for var F: string in TDirectory.GetFiles(pDir, '*', TSearchOption.soAllDirectories) do
+      Kinds.Add(ExtractFileExt(F));
+    if Length(TDirectory.GetDirectories(pDir)) > 0 then
+      Kinds.Add('folder');
+    Result:= Kinds.CommaText;
+  finally
+    Kinds.Free;
+  end;
+end;
 
 constructor TLp.Create(const pExe, pScratch: string);
 begin
@@ -472,20 +488,28 @@ begin
     var QuietTemp: string:= TPath.Combine(Scratch, 'QuietTemp');
     TDirectory.CreateDirectory(QuietTemp);
     var LongAgo: TDateTime:= ISO8601ToDate('2000-01-01T00:00:00Z', True);
-    TDirectory.SetLastWriteTimeUtc(QuietTemp, LongAgo);
     var SavedTmp: string:= GetEnvironmentVariable('TMP');  // dl-hyg:ok saved to restore it, nothing is written there
     var SavedTemp: string:= GetEnvironmentVariable('TEMP');  // dl-hyg:ok saved to restore it, nothing is written there
     SetEnvironmentVariable('TMP', PChar(QuietTemp));
     SetEnvironmentVariable('TEMP', PChar(QuietTemp));
     var CTemp: TArray<string>;
+    var StartLeaves: string:= '';
+    var StartTouches: Boolean;
     try
+      { a Debug engine leaves files of its exception handler at every start: only what the closure adds counts }
+      TDirectory.SetLastWriteTimeUtc(QuietTemp, LongAgo);
+      L.Dl(['--version'], Reg);
+      StartTouches:= CompareDateTime(TDirectory.GetLastWriteTimeUtc(QuietTemp), LongAgo) <> 0;
+      StartLeaves:= KindsIn(QuietTemp);
+      TDirectory.SetLastWriteTimeUtc(QuietTemp, LongAgo);
       CTemp:= L.ClosureOf(P103Proj, Reg, []);
     finally
       SetEnvironmentVariable('TMP', PChar(SavedTmp));
       SetEnvironmentVariable('TEMP', PChar(SavedTemp));
     end;
-    FRec.Add('a foreign-target closure writes nothing under the temp folder', CompareDateTime(TDirectory.GetLastWriteTimeUtc(QuietTemp), LongAgo) = 0,
-      FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz', TDirectory.GetLastWriteTimeUtc(QuietTemp)));
+    var Untouched: Boolean:= CompareDateTime(TDirectory.GetLastWriteTimeUtc(QuietTemp), LongAgo) = 0;
+    FRec.Add('a foreign-target closure writes nothing under the temp folder', Untouched or (StartTouches and SameStr(KindsIn(QuietTemp), StartLeaves)),
+      Format('a start leaves [%s], now [%s]', [StartLeaves, KindsIn(QuietTemp)]));
     FRec.Add('control: that closure did reach the library-only unit', Named(CTemp, 'uLibOnly.pas'), Joined(CTemp));
     // The using unit's own folder beats the tail, and the tail copy is not added beside it.
     var PTwin: string:= TPath.Combine(Scratch, 'PTwin');

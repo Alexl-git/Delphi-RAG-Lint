@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV169AliasRuleTest.T1AliasRuleCheck
+	.index of the fixture exits 0
+	.interface-object-mixing-across-routines: OFF by default (lint --db, no config, reports 0)
+	.interface-object-mixing-across-routines: a Self escape alone does not fire
+	.interface-object-mixing-across-routines: every FIRE line reports
+	.interface-object-mixing-across-routines: fixture has FIRE and NEAR-MISS lines
+	.interface-object-mixing-across-routines: nothing else reports (NEAR-MISS lines silent)
+	.interface-object-mixing-across-routines: without --db reports 0 (the alias facts come from the index)
+	.rules lists interface-object-mixing-across-routines (bug-patterns, warning, enabled=false)
+TDLV169ObjSensTaintTest.O1_OnlySameInstanceSitesReport
+TDLV169ObjSensTaintTest.O2_FreshSiteKeepsOnlyItsOwnSource

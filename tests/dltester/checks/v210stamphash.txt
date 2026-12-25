@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV210StampHashTest.StampHashCheck
+	.C1
+	.C2
+	.C3
+	.C4
+	.C5

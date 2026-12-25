@@ -1,0 +1,401 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs1AutocreateProjectDbTest.T1AutocreateCheck
+	.A: deployed engine -- the project index was built at _D-RAG\App.sqlite
+	.A: exactly one NOTE says so
+	.A: the query then finds the symbol
+	.B: --no-create -- nothing built
+	.C: private engine copy -- nothing built
+	.D: no --project -- nothing built
+	.E: explicit --db -- the _D-RAG index was not built
+	.F: ... and the run did not hang
+	.F: another creator holds the lock -- nothing built
+	.G: resolve-dbs --project never builds
+	.H: exactly one NOTE says so
+	.H: the answer comes from that index, exit 0
+	.H: usages --in on a deployed engine -- the owner project index was built
+	.I: usages --in --no-create -- nothing built, says how
+	.J: usages --in on a private engine copy -- nothing built
+	.K: lsp --project on a deployed engine -- nothing built
+	.L: serve --project on a deployed engine -- nothing built
+	.M0: precondition -- the timed-out child left a DB file
+	.M1: a timed-out build says the index is INCOMPLETE and how to finish it
+	.M2: the timeout line names the elapsed wait (~6 s), not the 600 s constant
+	.N0: control -- a completed index draws no INCOMPLETE note
+	.N1: a later reader of the half-built index is told it is INCOMPLETE
+	.O: the timed-out auto-create names its own verb, not rename:
+@TDLT4fs1CompletionDetailTypeGuardTest.T1DetailCheck
+	.CONTROL: Caption (read-only property) reports its type
+	.CONTROL: Count (read/write property) reports its type
+	.CONTROL: FCount (private field) reports its type
+	.CONTROL: FName (public field) reports its type
+	.CONTROL: Total (function return) reports its type
+	.CONTROL: the [private] qualifier survives
+	.CONTROL: the [read-only] qualifier survives
+	.a parameterless procedure does not report its own qualified name
+	.built the fixture index
+	.located the member-access probe
+	.the member completion answered
+@TDLT4fs1CompletionMemberGuardTest.T1MemberCheck
+	.built both split indexes
+	.built the combined index
+	.completion returned items at all
+	.cross-store completion returned items
+	.does NOT leak protected/private on a prefix match
+	.does NOT leak the unrelated ThievingDecoy
+	.does not offer a member that exists nowhere
+	.located the "Local." line in the fixture
+	.located the "Local.Th" probe
+	.located the "S := Local.;" probe
+	.located the descendant "Kin." probe
+	.located the same-unit "Mine." probe
+	.narrowed to the typed prefix
+	.offers BaseOnlyMethod
+	.offers BaseOnlyMethod across stores
+	.offers ThingField
+	.offers ThingField across stores
+	.offers ThingFunc
+	.offers ThingFunc across stores
+	.offers ThingMethod
+	.offers ThingMethod / ThingFunc / ThingField
+	.offers ThingMethod across stores
+	.offers ThingMethod mid-line
+	.own privates ARE offered inside the declaring unit
+	.private field marked [private]
+	.private field not offered from another unit
+	.private still hidden even in a descendant
+	.protected IS offered inside a descendant
+	.protected NOT offered in a non-descendant context
+	.protected field marked [protected]
+	.public field carries no qualifier at all
+	.public members still offered (filter is not swallowing everything)
+	.read-only property marked
+	.read/write property carries NO accessor marker
+	.returns members despite the trailing semicolon
+	.still returns members
+	.still visibility-filtered mid-line
+	.write-only property marked
+@TDLT4fs1ConcatInLoopTypeAwareLspTest.T1ConcatLspCheck
+	.lsp --db: ALIAS-of-TArray Al := Al + AOther must NOT fire
+	.lsp --db: AMBIGUOUS name Acc (string here, Integer elsewhere) MUST fire
+	.lsp --db: Double Sum := Sum + D must NOT fire
+	.lsp --db: INLINE Double var Inl := Inl + D must NOT fire
+	.lsp --db: INLINE TArray InlA := InlA + [Count] must NOT fire
+	.lsp --db: INLINE string var InlS := InlS + Item MUST fire (positive control)
+	.lsp --db: Integer Total := Total + Count must NOT fire
+	.lsp --db: Integer function Result := Result + N must NOT fire
+	.lsp --db: TArray literal append Lit := Lit + [Count] must NOT fire
+	.lsp --db: TArray local/var/out Fnd := Fnd + MakeRows(..) (name reused as string elsewhere) must NOT fire
+	.lsp --db: TArray<Integer> Arr := Arr + AOther must NOT fire
+	.lsp --db: TArray<string> function Result := Result + AItems must NOT fire
+	.lsp --db: TArray<string> function Result := Result + [Item] must NOT fire
+	.lsp --db: TArray<string> function with a nested function: Result := Result + VHunk.Lines must NOT fire
+	.lsp --db: TArray<string> function with a nested function: Result := Result + [pBefore[VAt]] must NOT fire
+	.lsp --db: TArray<string> local Rows := Rows + AItems must NOT fire
+	.lsp --db: UNKNOWN type M := M + Y MUST fire (recall kept)
+	.lsp --db: string Fnd := Fnd + Item in the OTHER routine MUST fire (positive control)
+	.lsp --db: string Result := Result + Piece MUST fire (positive control, Result path)
+	.lsp --db: string target S := S + Item MUST fire (positive control)
+@TDLT4fs1CondDocTest.T1CondDocCheck
+	.H1 json: conditional_divergence names ProjA (proj_x) and ProjB on the library build
+	.H2 json: project_notes = ProjA (copy, current) then ProjB (library), each with its facts
+	.H3 json facts: the divergence line first, then [ProjA] / [ProjB] labelled lines
+	.H4 md: divergence line first; [ProjA] callers are the copy's (XOnly, ProjA.dpr), [ProjB] the library build's (LibRun, ProjB.dpr)
+	.H5 md from ProjB: own build first (ProjB = library), ProjA's copy listed with its define
+	.H6 md common unit: "ProjB | ProjA (proj_x)", each project's callers under its own label only
+	.H7 json common unit: project_notes ProjB (project, current) + ProjA (project, symbols proj_x)
+	.I1 library + ProjA (copies=1: LibUnit) + ProjB (copies=0) indexed
+	.I2 the fixture builds differ: SharedUnit + LibUnit fingerprints differ, SharedPlain equal
+	.L1 LSP hover (md) from ProjB on S.Work: divergence line and both projects' labelled callers
+	.M1 get_symbol_doc: the doc plus conditional_divergence and project_notes (ProjA copy, ProjB library) with facts
+	.M2 control get_symbol_doc on a unit both builds agree on: no project_notes, no divergence key
+	.N1 identical builds: no conditional_divergence, no project_notes, no labelled line
+	.N2 one index only: no divergence line (nothing to compare)
+	.N3 --format plain carries no notes (plain never builds facts)
+	.N4 A/B: 5 no-divergence hovers byte-identical to the pre-COND-DOC engine (and not empty)
+	.P1 hover --project ProjB: answers from ProjB, and still lists ProjA's notes (manifest project DB, notes only)
+	.P2 control: the --project ANSWER stays narrowed (ProjB has no XWork)
+	.R1 the real platform libraries are untouched (size + mtime)
+	.W1 document --apply --document-third-party ProjA: lib\LibUnit.pas (a copy of a library unit) is byte-identical
+	.W2 positive control: the same run DID write the common unit (managed block with ProjA's callers)
+@TDLT4fs1CondReadTest.T1CondReadCheck
+	.A1 ProjA-norow: 8 reader answers byte-identical to the pre-COND-READ engine
+	.A1 ProjA-off: 8 reader answers byte-identical to the pre-COND-READ engine
+	.A1 ProjB: 8 reader answers byte-identical to the pre-COND-READ engine
+	.B1 ProjB: query --name TLibThing = one row, place library
+	.B2 ProjB: XOnly does not exist in the library build
+	.B3 ProjB: find-callers Foo keeps the library call sites (LibRun, UseThing) and the project one: 3
+	.B4 ProjB: MCP find_symbol TLibThing = one row
+	.B5 ProjB: LSP definition on T.Foo = one location, in the library unit
+	.C1 control (row deleted): query --name TLibThing answers twice again (project + library)
+	.C2 control: find-callers Foo lists the LibRun site twice again (5)
+	.C3 control: MCP find_symbol TLibThing = 2 rows
+	.C4 control: LSP definition = 2 locations
+	.I1 private library index over lib\ built
+	.I2 ProjA holds LibUnit as a copy (copies=1), ProjB none (copies=0)
+	.I3 real platform libraries untouched (size + mtime)
+	.P1 conditionalCopies off: no copy (copies=off), query --name TLibThing = the library row
+	.P2 conditionalCopies off: XOnly is not found (the library build answers)
+	.R1 query --name TLibThing (ProjA + library): ONE row, place project
+	.R10 MCP find_symbol TLibThing: one row
+	.R11 LSP definition on T.Foo: one location (the copy), not one per database
+	.R12 LSP workspace/symbol TLibThing: one entry (both library names shadowed)
+	.R13 outline --file LibUnit.pas (first-hit, membership order): the project build (XOnly listed)
+	.R2 query --name XOnly: the PROJ_X-only member is answered (from the copy)
+	.R3 query --name Foo: one declaration, not one per database
+	.R4 find-callers Foo (plain): the call inside the copied unit once; the library-only caller (LibUser) kept; 4 in all
+	.R5 find-callers Foo --resolved: 4 rows, LibRun once, LibUser.UseThing kept
+	.R6 usages Foo --scope everywhere: one declaration, 4 call sites
+	.R7 hover LibUnit.TLibThing.XOnly (first-hit): answered from the project copy
+	.R8 typeat ProjA.dpr:18:7 (first-hit) resolves the copy-only XOnly
+	.R9 context modify LibUnit.TLibThing: the class surface is the project build (XOnly)
+@TDLT4fs1ConstAndTypeDetailGuardTest.T1ConstTypeCheck
+	.AppName (untyped string literal)
+	.CONTROL: HOVER invents no ancestor for a bare class
+	.CONTROL: TBase invents no ancestor
+	.CONTROL: TBase was offered at all
+	.CONTROL: TRec invents no ancestor
+	.CONTROL: TRec was offered at all
+	.CONTROL: a parameterless procedure still reports no qualified name
+	.Derived (non-inferable expression) carries its value
+	.Derived does not invent a type
+	.Enabled (untyped boolean)
+	.HOVER: IFoo (interface parent)
+	.HOVER: TState (enum members)
+	.HOVER: TThing (class ancestor)
+	.HexMask (hex literal)
+	.IFoo (interface parent)
+	.MaxItems (untyped integer literal)
+	.Names (declared array type)
+	.NoThing (untyped nil)
+	.Ratio (untyped real literal)
+	.SGreeting (resourcestring)
+	.Scaled (DECLARED type wins)
+	.TState (enum members)
+	.TThing (class with an ancestor)
+	.Version (class const)
+	.a class const reaches the popup with type and value
+	.built the fixture index
+	.located the I-prefix probe
+	.located the T-prefix probe
+	.located the member probe
+	.the I-prefix completion answered
+	.the T-prefix completion answered
+	.the member completion answered
+@TDLT4fs1DbselectAllLibrarySectionsTest.T1DbselectCheck
+	.C1 ... and resolve-dbs does not list libextra
+	.C1 without the LibExtra section the symbol is absent
+	.C2 ... and resolve-dbs Win64 does not list it
+	.C2 a Win32-only library section does not leak into Win64
+	.L0 LSP hover answers from the first library (control)
+	.L1 LSP hover answers from the second library
+	.P1 query finds the FIRST library section's symbol (control)
+	.R1 resolve-dbs lists libextra-Win64 after library-Win64
+	.R1 resolve-dbs lists the project DB first
+	.R2 query finds the SECOND library section's symbol
+	.built fixture indexes
+@TDLT4fs1ExceptionUnitWriterTest.T1ExcWriterCheck
+	.APPEND: the earlier-sorting message became a THIRD class
+	.APPEND: the two existing names are untouched
+	.APPLY: the first run actually changed the tree
+	.COLLAPSE: %s and %d variants share ONE class
+	.CREATION: and the unit name matches the configured default
+	.CREATION: the console SAYS it created a file
+	.CREATION: the new unit carries a delimited managed block
+	.CREATION: the unit was created
+	.CREATION: with the derived class and its message
+	.DRY RUN: changes NOTHING on disk
+	.DRY RUN: names itself a dry run AND says how to make it real
+	.DRY RUN: still REPORTS the class it would add
+	.DRY RUN: the verb ran at all
+	.GENERATED: and it is lint-clean
+	.GENERATED: the unit parses -- no parser-error, no syntax-error
+	.HOSTILE: doubled quotes are unescaped exactly once
+	.HOSTILE: its declaration is still one legal line
+	.HOSTILE: the } in the message did not end anything
+	.IDEMPOTENCE: a second --apply changes NO file at all
+	.IDEMPOTENCE: and it says it added nothing
+	.JSON: UNCONFIGURED still emits a DOCUMENT, not prose
+	.JSON: a dry run reports applied=false
+	.JSON: covered + duplicate + skipped + added == sites
+	.JSON: it names the unit it would write
+	.JSON: no prose leaked onto stdout
+	.JSON: stdout parses as one document
+	.JSON: the prose went to stderr instead
+	.RENAME: no duplicate class was appended for the same message
+	.RENAME: the hand-chosen name is still there
+	.RENAME: the message appears exactly ONCE in the block
+	.REWRITE: lint --fix --apply was not refused by the compile gate
+	.REWRITE: no bare Exception.Create with a literal survives
+	.REWRITE: the message argument is untouched
+	.REWRITE: the renamed class is what the raise site now names
+	.REWRITE: uses gained the exceptions unit
+	.ROOT: a second run does not add uBase twice
+	.ROOT: the exceptions unit now USES the unit declaring the root
+	.ROOT: the generated classes descend from the configured root
+	.SKIP: it still produces a raise-bare-exception finding
+	.SKIP: the no-literal raise is NOT rewritten
+	.SKIP: the unit holds exactly 7 classes -- one per distinct literal
+	.UNCONFIGURED: --apply with no exceptions block writes nothing
+	.UNCONFIGURED: it says why it did nothing
+	.UNCONFIGURED: no unit is created
+	.WHITESPACE: the padded message is stored trimmed
+	.a class was declared for the Data Channel message
+	.and it is no longer empty
+	.exceptions-sync exited 0
+	.exceptions-sync is a real verb
+	.the block emits its own `type` keyword
+	.the declaration carries the message in a SAME-LINE // comment
+	.the managed block is still delimited after the write
+	.two different messages sharing a base got a numeric suffix
+@TDLT4fs1ExplicitDbStrictTest.T1ExplicitDbCheck
+	.P1 POSITIVE CONTROL every verb answers with two GOOD --db
+	.P2 POSITIVE CONTROL a run with NO --db is not hit by the new error
+	.P3 POSITIVE CONTROL two good --db produce NO "does not exist" line
+	.P5 POSITIVE CONTROL the stale matrix verbs still answer on CURRENT --db
+	.P8 POSITIVE CONTROL the same manifest shape over a CURRENT db still answers
+	.T1 a missing explicit --db exits 2 on every verb
+	.T2 the message names the ghost path AND its ordinal (#2 of 2)
+	.T3 stdout carries NO partial answer when a --db is missing
+	.T4 a single missing --db exits 2 and says "#1 of 1"
+	.T5 a stale-schema explicit --db exits 2 on every verb
+	.T5b the schema line is on STDERR, never stdout
+	.T5c stdout carries NO partial answer when a --db is stale
+	.T5d a refused run does NOT migrate the stale database
+	.T6 the ordinal tracks the position in the argument list
+	.T7 two missing --db name BOTH (one run, not two)
+	.T8 a manifest list whose every store is stale exits 2, not an empty-answer 1
+	.V no verb CREATED the database it was told did not exist
+	.V the stale fixture CONTAINS the source files (membership probe must say yes)
+	.V the stale matrix covers all 15 rows of the 2026-09-16 read-verb audit
+	.V the stale matrix covers all four convert-* verbs
+	.V the stale matrix covers the four migrate-on-read verbs (usages, typeat, deps-report, uses-report)
+	.V the stale-schema fixture is really at v12 (sqlite3.dll available)
+	.V the verb matrix is populated
+	.V8 CONTROL the T8 engine resolves the local manifest's list ONLY (v12.sqlite)
+@TDLT4fs1ExtractorVersionGuardTest.T1ExtractorGuardCheck
+	.DRAGLINT_EXTRACTOR_VERSION is declared
+	.baseline carries at most ONE DEFER-UNTIL line
+	.baseline carries exactly ONE active line
+	.baseline verdict: extraction surface unchanged, or changed AND bumped, or DEFERRED
+	.every storage emit routine resolves to real source
+	.no hashed unit uses a unit excluded as not-extraction
+	.no storage writer is outside the emit list
+	.the column-list constants are hashed (*_COLS / *_PARAMS by declaration span)
+	.the extraction surface is non-empty
+	.the fingerprint block was found
+	.the fingerprint does NOT use the product version
+	.the fingerprint uses the EXTRACTOR version
+	.the surface holds Storage.FileMembership.pas (StrsTrim decides stored TEXT)
+	.the surface holds Storage.Schema.pas (the DDL of every stored table)
+@TDLT4fs1FindCallersKindBlindTest.T1KindBlindCheck
+	.CONTROL: `usages` still sees the write (the shared query stayed kind-blind)
+	.CONTROL: the paren-less call is still listed
+	.CONTROL: the real call is still listed
+	.NOT FIXED HERE (asserted as such): the procedural VALUE is still listed
+	.all five fixture lines located
+	.the READ of that same-named local is NOT listed
+	.the WRITE to a same-named local is NOT listed
+@TDLT4fs1FlowTyperefNotAReadTest.T1TyperefCheck
+	.K1 unassigned read
+	.K2 real read
+	.K4 read inside an initialiser
+	.and exactly the three genuine ones
+	.located the probe lines
+	.no finding on the type annotation (K2)
+	.no finding on the type annotation (K3)
+	.the rule produced findings on this file
+@TDLT4fs1ForwardStubIsNotAClassTest.T1ForwardStubCheck
+	.S1 completion: exactly ONE TFoo item for prefix TFo (stub folded)
+	.S1 via --qname: one row, the real one, forward_line set
+	.S1: exactly ONE fwstub.TFoo row
+	.S1: forward_line = the stub's line
+	.S1: heritage survives (it is the real row)
+	.S1: the row is the REAL declaration
+	.S2 POSITIVE CONTROL: lone TOnlyStub returned once, as a class
+	.S2 control: exactly ONE TOnlyStub item for prefix TOnly
+	.S2 control: lone TOnlyStub hovers as a class on its own line, no lead line
+	.S2 control: lone stub listed once, untagged
+	.S2: no forward_line on a lone stub
+	.S3 POSITIVE CONTROL: TEmpty returned once, as a class
+	.S3 control: empty class listed once, untagged
+	.S3: no forward_line on an empty class
+	.S4 control: hover on the real declaration has NO forward lead line
+	.S4: a use of TFoo before its real declaration hovers the real one
+	.S4: def_line is the REAL declaration, not the stub
+	.S4: hover --qname fwstub.TFoo answered JSON
+	.S4: it describes the real TFoo (its line appears)
+	.S4: kind class
+	.S4: lead line 'forward declaration -> line N'
+	.S4: positional hover on the stub line answers
+	.S5 POSITIVE CONTROL: too-many-children fires (11 kids > threshold 10)
+	.S5: anchored on the REAL TFoo, not the stub
+	.S5: it fires exactly ONCE (the target measured once)
+	.S6 text: the real row is untagged
+	.S6 text: the stub row ends with '[forward -> line N]'
+	.S6 text: two TFoo rows
+	.S6/S7: interface stub row tagged too
+	.S6: outline keeps BOTH fwstub.TFoo rows
+	.S6: real row has NO forward_target_line
+	.S6: stub row carries forward_target_line = the real line
+	.S7: exactly ONE fwstub.IFoo row
+	.S7: forward_line = the interface stub's line
+	.S7: hover --qname fwstub.IFoo def_line is the real interface
+	.S7: kind interface, the real row
+	.both indexes built
+	.completion answered
+	.fixture anchors located
+	.probe anchors located
+	.probe index built (owns the probe)
+	.red: forward_line ABSENT (nothing to fold into)
+	.red: it is the stub line
+	.red: one fwstub.TFoo row (the stub itself)
+	.text: no forward marker on TEmpty
+	.text: one fwstub.TFoo row
+	.text: row ends with 'forward at line N place=project'
+@TDLT4fs1HoverBundleGuardTest.T1HoverBundleCheck
+	.CLI hover --format json parsed
+	.CONTROL: hovering a parameter produces a bundle
+	.CONTROL: hovering an intrinsic produces a bundle
+	.CONTROL: the callback reach survives into the bundle
+	.CONTROL: the callback-reached routine produces a bundle
+	.CONTROL: the orphan has ZERO resolved callers
+	.CONTROL: the orphan still produces a bundle
+	.CONTROL: the orphan still resolved a qname
+	.CONTROL: there WERE resolved rows to check
+	.INTRINSIC: kind is reported
+	.INTRINSIC: markdown is still returned
+	.INTRINSIC: qname names the System unit
+	.INTRINSIC: the model is NOT null
+	.INTRINSIC: the parameter list is carried
+	.INTRINSIC: the return type is carried
+	.PARAM: no usage row comes from the OTHER routine
+	.PARAM: the parameter itself resolved
+	.a nameCallers row carries its own source line
+	.a resolved row names a full, openable path
+	.a resolved row points at the CALL, not the caller routine header
+	.built the fixture index
+	.bundle.markdown is byte-identical to textDocument/hover
+	.bundle.qname resolved to the method
+	.draglint/hoverBundle answers at all
+	.every resolvedCallers row carries the text at its OWN file:line
+	.located the "W.ApplyDelta(" probe
+	.located the parameter probe
+	.model.def_line matches the CLI
+	.model.kind matches the CLI
+	.model.params count matches the CLI
+	.model.qname matches the CLI
+	.model.return_type matches the CLI
+	.model.signature matches the CLI
+	.model.unit matches the CLI
+	.nameCallers is non-empty for a called method
+	.resolvedCallers count matches find-callers --resolved
+	.resolvedCallers rows match the CLI row-for-row
+	.textDocument/hover still answers
+@TDLT4fs1HoverCallsiteTest.T1HoverCallsiteCheck
+	.does NOT resolve TAaaThing
+	.does NOT show the wrong Create
+	.fixture db built
+	.lsp frames generated
+	.resolves TZzzGroup.Create
+	.shows the AValue param

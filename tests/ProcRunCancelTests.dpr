@@ -43,6 +43,7 @@ program ProcRunCancelTests;
   parked for the full 30 s after a successful kill and test 4 would fail for a
   reason that has nothing to do with the code under test. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,

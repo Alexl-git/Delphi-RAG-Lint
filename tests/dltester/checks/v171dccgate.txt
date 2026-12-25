@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171DccGateTest.G1_NonCompilingRunsAreUngated
+TDLV171DccGateTest.R1_CountDropPassesEvenIfItRisesAgain
+TDLV171DccGateTest.R2_SaturatedFailsAtTheBudget
+TDLV171DccGateTest.R3_OwnHoldersAreNotForeignLoad
+TDLV171DccGateTest.S1_SlotsFromEnvOrMachine
+TDLV171DccGateTest.S2_WaitMsFromEnv
+TDLV171DccGateTest.S3_SlotHonoursMaxSlots
+TDLV171DccGateTest.W1_WaitIsAnnouncedAndNamed
+TDLV171DccGateTest.W2_FreeSlotWritesNoNote

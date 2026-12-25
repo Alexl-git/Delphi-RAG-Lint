@@ -142,6 +142,8 @@ uses
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ChartHost
   , DragLint.Plugin.ChartFrame
+  , DRagLint.Index.Manifest { TProjectDbMatch }
+  , DragLint.Plugin.DbResolver
   , DragLint.Plugin.LiveMetrics { the routine around the caret, for a routine question's target box }
   , DragLint.Plugin.ThemeHook
   ;
@@ -424,6 +426,8 @@ var
   { The caret's typeat in flight; a newer report question supersedes it. Main thread
     only; freed at unit finalization, which abandons the run. }
   GCaretRun: TCliRunSlot = nil;
+  { The index the user picked last when several cover a unit (ChooseCoveringIndex). }
+  GPickedIndex: string = '';
   { The metrics run that finds the routine around the caret (1.70); same lifetime as GCaretRun. }
   GRoutineRun: TCliRunSlot = nil;
 
@@ -610,6 +614,27 @@ begin
     else JobQueue.Enqueue(SectionReindexJob(Exe, Cmd.Section));
 end;
 
+{ No index covers pFile, the unit the question was asked from. An IDE user has no command line for the engine's advice, so the
+  active project is named and the Rebuild Index action is offered; that one asks before it registers a project. }
+procedure OfferIndexForFile(const pFile: string);
+var
+  Db       : string;
+  Claimants: TArray<string>;
+begin
+  var Project: string:= GetActiveProjectFilePath;
+  DebugLog(Format('Reports: no index covers %s (active project "%s")', [pFile, Project]));
+  if Project = '' then
+  begin
+    IdeShowMessage(MSG_PREFIX + NoIndexSentence(pFile) + sLineBreak + sLineBreak +
+      'Open the project that uses this unit, then ask the question again.');
+    Exit;
+  end;
+  if ManifestDbForProject(Project, Db, Claimants) <> pdmUnique then
+    RebuildActiveProjectIndex(NoIndexSentence(pFile))
+  else if IdeMessageDlg(MSG_PREFIX + NotInProjectIndexQuestion(pFile, Project), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    RebuildActiveProjectIndex;
+end;
+
 { 1.60 CHARTFRAME: the answer's bundle into the drag-lint Chart panel -- a menu click as a new tab, a recentre as a
   navigation of the active tab (so back returns to the chart before). }
 procedure ShowAnswerInPanel(const pQuestionId, pTarget, pOutput, pInFile: string; pRecentre: Boolean);
@@ -623,10 +648,39 @@ begin
   ShowChartBundle(Bundle, pQuestionId + ' ' + pTarget, if pRecentre then ctmCurrent else ctmNew, pInFile);
 end;
 
+{ Several indexes cover the unit. The active project decides; when its index is not one of them, pKept (an earlier pick,
+  '' = none) does, else the user picks. The question then runs again on the chosen index. '' = cancelled. }
+function ChooseCoveringIndex(const pIndexes: TArray<string>; const pKept: string): string;
+const
+  { every button has a hint line under it: more would not fit a small screen }
+  MAX_CHOICES = 8;
+var
+  Db       : string;
+  Claimants: TArray<string>;
+  Names    : TArray<string>;
+begin
+  if ManifestDbForProject(GetActiveProjectFilePath, Db, Claimants) <> pdmUnique then Db:= '';
+  Result:= ActiveIndexAmong(pIndexes, Db);
+  if Result = '' then Result:= ActiveIndexAmong(pIndexes, pKept);
+  if Result <> '' then Exit;
+  Names:= nil;
+  var Shown: TArray<string>:= Copy(pIndexes, 0, MAX_CHOICES);
+  for var Index: string in Shown do Names:= Names + [ChangeFileExt(ExtractFileName(Index), '')];
+  var Text: string:= 'The question reads one project index. The active project is not one of the projects that use this unit; ' +
+    'make one of them the active project and you are not asked again.';
+  if Length(pIndexes) > MAX_CHOICES then
+    Text:= Text + Format(' The first %d of %d are shown.', [MAX_CHOICES, Length(pIndexes)]);
+  var Picked: Integer:= IdeChoiceDlg('drag-lint Reports', 'Several projects use this unit. Answer for which one?', Text, Names, Shown);
+  if Picked < 0 then Exit;
+  Result:= Shown[Picked];
+  GPickedIndex:= Result;
+end;
+
 { pPanelInFile <> '' = the run was asked without --open for the chart panel (its --in file); pRecentre = asked from
-  the panel itself: the answer only navigates the panel (no text window, clipboard untouched). }
+  the panel itself: the answer only navigates the panel (no text window, clipboard untouched). pAskOn runs the same question
+  again on the index chosen here. }
 procedure HandleReportDone(const pQuestionId, pTarget: string; pExit: Integer; const pOutput, pPanelInFile: string;
-  pRecentre: Boolean);
+  pRecentre: Boolean; const pAskOn: TProc<string>);
 var
   Text: string;
 begin
@@ -645,8 +699,19 @@ begin
     ASK_EXIT_SETUP:
       begin
         var TooOld:= AskEngineTooOldMessage(pExit, pOutput);
+        var Unindexed:= UnindexedFileOf(pOutput);
+        var Covering: TArray<string>:= CoveringIndexesOf(pOutput);
         if TooOld <> '' then
           IdeShowMessage(MSG_PREFIX + TooOld)
+        else if Unindexed <> '' then
+          OfferIndexForFile(Unindexed)
+        else if Length(Covering) > 0 then
+        begin
+          { a click in the chart panel stays on the index picked for the chart }
+          var Db: string:= ChooseCoveringIndex(Covering, if pRecentre then GPickedIndex else '');
+          DebugLog(Format('Reports: %d indexes cover the unit -> "%s"', [Length(Covering), Db]));
+          if Db <> '' then pAskOn(Db);
+        end
         else
           IdeShowMessage(MSG_PREFIX + 'setup problem -- the question could not be run, for this reason:' + sLineBreak + sLineBreak +
                       AskReportReason(pOutput));
@@ -677,7 +742,11 @@ begin
     procedure(AExit: Integer; const AOut: string)
     begin
       if Db <> '' then JobQueue.ReleaseDb(Db);
-      HandleReportDone(pQuestionId, pTarget, AExit, AOut, pPanelInFile, pRecentre);
+      HandleReportDone(pQuestionId, pTarget, AExit, AOut, pPanelInFile, pRecentre,
+        procedure(ADb: string)
+        begin
+          StartReport(pQuestionId, pTarget, AskCmdLineOnIndex(pCmdLine, ADb), pPanelInFile, pRecentre);
+        end);
     end,
     procedure
     begin

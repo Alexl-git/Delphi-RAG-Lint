@@ -1,5 +1,7 @@
 # drag-lint (Delphi) for VS Code
 
+Code intelligence for Delphi: explains, checks, documents and refactors your projects.
+
 Delphi / Object Pascal language features in VS Code, backed by the
 [drag-lint](https://github.com/) AST index rather than by text search: hover,
 go-to-definition, find-references, workspace symbols, completion and signature

@@ -34,6 +34,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client, FireDAC.Stan.Param,
   DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot,
@@ -383,7 +384,7 @@ begin
       if Selected(E) then
         Csv.Add(string.Join(',', [ROW_EDGE, E.Kind, CsvField(E.Child), CsvField(E.Parent),
           CsvField(Trim(E.Name + ' ' + E.Detail))]));
-    TDirectory.CreateDirectory(FOutDir);
+    CreateFolderIfMissing(FOutDir);
     Csv.WriteBOM:= False;
     Csv.SaveToFile(TPath.Combine(FOutDir, CSV_NAME), TEncoding.UTF8);
   finally

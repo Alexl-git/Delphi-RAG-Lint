@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220X7WithLibrary.LibraryMemberShadowsOuterName
+@TDLV220X7WithLibrary.LibraryReceiverBinds
+	.P1 name the library target lacks falls through
+	.P2 member of the library target
+	.P3 innermost lacks it, the outer target has it
+	.P4 library-typed member of a project target
+TDLV220X7WithLibrary.ProjectMemberStillBinds
+TDLV220X7WithLibrary.UnknownTargetStaysUndecided

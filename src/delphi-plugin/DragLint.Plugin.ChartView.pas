@@ -280,16 +280,17 @@ var
   Kind: TViewHostExit;
 begin
   Kind:= ClassifyViewHostExit(pExitCode);
-  Log(Format('viewer ended, exit %d', [pExitCode]));
+  Log(Format('viewer ended, exit %d %s', [pExitCode, FHost.LastHostError]));
+  { WebView2 fails after the viewer docked: it showed nothing, so its chart goes to the browser too }
+  if (FUnshown.Count = 0) and ViewHostShowedNoPage(Kind) and (ActiveBundle <> '') then FUnshown.Add(BundleIndexHtml(ActiveBundle));
   if FUnshown.Count > 0 then
   begin
     { it never showed a page: everything it was given goes to the browser }
-    SetStatus(ViewHostExitMessage(pExitCode));
+    SetStatus(ViewHostExitMessage(pExitCode, FHost.LastHostError));
     if ViewHostExitFallsBack(Kind) then FallBackToBrowser else FUnshown.Clear;
   end
   else
-    SetStatus(if Kind = vheClosed then 'The chart viewer was closed; the next chart starts it again.'
-      else Format('The chart viewer ended (exit code %d); the next chart starts it again.', [pExitCode]));
+    SetStatus(ViewHostEndedMessage(pExitCode));
 end;
 
 procedure TChartView.HandleWindowRecreated(Sender: TObject);

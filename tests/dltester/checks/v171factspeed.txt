@@ -1,0 +1,24 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171FactSpeedTest.A1_AncestorBulkSameAnswer
+TDLV171FactSpeedTest.A2_LinkStagesWalkInBulk
+TDLV171FactSpeedTest.C1_ClassRefNamesReadOnce
+TDLV171FactSpeedTest.D1_FormFileReadOnce
+TDLV171FactSpeedTest.D2_MissingFormFileRemembered
+TDLV171FactSpeedTest.E1_FirstWrite
+TDLV171FactSpeedTest.E2_RepeatedSymbolLaterWins
+TDLV171FactSpeedTest.E3_RewriteUpdatesAndTrims
+TDLV171FactSpeedTest.E4_StringPartsRepeatLaterWins
+TDLV171FactSpeedTest.H1_HelpersReadTargetNamesOnly
+TDLV171FactSpeedTest.N1_NamesFilledAfterFreshWalk
+TDLV171FactSpeedTest.N2_InterruptedWalkHealed
+TDLV171FactSpeedTest.N3_LaterFilesKeepItExact
+TDLV171FactSpeedTest.N4_RolledBackFileChangesNothing
+TDLV171FactSpeedTest.N5_MigrateDropsTriggersAndHeals
+TDLV171FactSpeedTest.N6_EvictPurgeAndClear
+TDLV171FactSpeedTest.N7_NoTriggerOnSymbols
+TDLV171FactSpeedTest.P1_PurityContextsSlimRead
+TDLV171FactSpeedTest.R1_RefsCrossBatches
+TDLV171FactSpeedTest.R2_RollbackDropsBoundRefs
+TDLV171FactSpeedTest.R3_VariantTagsLastRef
+TDLV171FactSpeedTest.U1_RewriteMovesRowsBetweenRoutines

@@ -371,6 +371,7 @@ uses
   DLT.Area.V171genrows in 'areas\v171genrows\DLT.Area.V171genrows.pas',
   DLT.Detached in 'common\DLT.Detached.pas',
   DLT.HoldHelper in 'common\DLT.HoldHelper.pas',
+  DLT.CheckList in 'common\DLT.CheckList.pas',
   DLT.Area.T170at in 'areas\t170at\DLT.Area.T170at.pas',
   DLT.Area.AsyncProc in 'areas\asyncproc\DLT.Area.AsyncProc.pas',
   DLT.Area.V171g41g46 in 'areas\v171g41g46\DLT.Area.V171g41g46.pas',
@@ -407,6 +408,7 @@ uses
   DragLint.Plugin.ExplorerPage in '..\..\src\delphi-plugin\DragLint.Plugin.ExplorerPage.pas',
   DLT.Area.V200explide in 'areas\v200explide\DLT.Area.V200explide.pas',
   DLT.Area.V200ruleres in 'areas\v200ruleres\DLT.Area.V200ruleres.pas',
+  DLT.Area.V270instdoc27 in 'areas\v270instdoc27\DLT.Area.V270instdoc27.pas',
   DLT.Area.V210mcptools in 'areas\v210mcptools\DLT.Area.V210mcptools.pas',
   DLT.Area.V200genowned in 'areas\v200genowned\DLT.Area.V200genowned.pas',
   DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas',
@@ -635,6 +637,8 @@ uses
   DLT.V250boundperf25.Bounds in 'areas\v250boundperf25\DLT.V250boundperf25.Bounds.pas',
   DLT.Area.V260lockenable26 in 'areas\v260lockenable26\DLT.Area.V260lockenable26.pas',
   DLT.V260lockenable26.LockedFile in 'areas\v260lockenable26\DLT.V260lockenable26.LockedFile.pas',
+  DLT.Area.V270lock27 in 'areas\v270lock27\DLT.Area.V270lock27.pas',
+  DLT.V270lock27.LockedReads in 'areas\v270lock27\DLT.V270lock27.LockedReads.pas',
   DLT.Area.V240lintjson24 in 'areas\v240lintjson24\DLT.Area.V240lintjson24.pas',
   DLT.V240lintjson24.EnableEmpty in 'areas\v240lintjson24\DLT.V240lintjson24.EnableEmpty.pas',
   DLT.Area.V240clibugs24a in 'areas\v240clibugs24a\DLT.Area.V240clibugs24a.pas',
@@ -914,6 +918,11 @@ uses
   DLT.Area.V240pluginfix24 in 'areas\v240pluginfix24\DLT.Area.V240pluginfix24.pas',
   DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
   DLT.Area.V250idetheme25 in 'areas\v250idetheme25\DLT.Area.V250idetheme25.pas',
+  DragLint.Plugin.ThemeHook in '..\..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DragLint.Plugin.Dialogs in '..\..\src\delphi-plugin\DragLint.Plugin.Dialogs.pas',
+  DragLint.Plugin.ReportProgress in '..\..\src\delphi-plugin\DragLint.Plugin.ReportProgress.pas',
+  DragLint.Plugin.GridPropDiff.Form in '..\..\src\delphi-plugin\DragLint.Plugin.GridPropDiff.Form.pas' {GridPropDiffForm},
+  DLT.Area.V270idefix27 in 'areas\v270idefix27\DLT.Area.V270idefix27.pas',
   DLT.Area.V250markerunusedfp25 in 'areas\v250markerunusedfp25\DLT.Area.V250markerunusedfp25.pas',
   DLT.V250markerunusedfp25.MagicMarker in 'areas\v250markerunusedfp25\DLT.V250markerunusedfp25.MagicMarker.pas',
   DLT.Area.V250dofdefines26 in 'areas\v250dofdefines26\DLT.Area.V250dofdefines26.pas',
@@ -1025,8 +1034,14 @@ uses
   DLT.V260addredge26.AddressSites in 'areas\v260addredge26\DLT.V260addredge26.AddressSites.pas',
   DLT.Area.V260callsonly26 in 'areas\v260callsonly26\DLT.Area.V260callsonly26.pas',
   DLT.V260callsonly26.CallsOnly in 'areas\v260callsonly26\DLT.V260callsonly26.CallsOnly.pas',
+  DLT.Area.V270mcpcli27 in 'areas\v270mcpcli27\DLT.Area.V270mcpcli27.pas',
+  DLT.V270mcpcli27.McpCli in 'areas\v270mcpcli27\DLT.V270mcpcli27.McpCli.pas',
   DLT.Area.V260idxfacts26 in 'areas\v260idxfacts26\DLT.Area.V260idxfacts26.pas',
   DLT.V260idxfacts26.Facts in 'areas\v260idxfacts26\DLT.V260idxfacts26.Facts.pas',
+  DLT.Area.V270flowsmall27 in 'areas\v270flowsmall27\DLT.Area.V270flowsmall27.pas',
+  DLT.V270flowsmall27.Rules in 'areas\v270flowsmall27\DLT.V270flowsmall27.Rules.pas',
+  DLT.Area.V270ruletails27 in 'areas\v270ruletails27\DLT.Area.V270ruletails27.pas',
+  DLT.V270ruletails27.Rules in 'areas\v270ruletails27\DLT.V270ruletails27.Rules.pas',
   DLT.Area.V260atassign26 in 'areas\v260atassign26\DLT.Area.V260atassign26.pas',
   DLT.V260atassign26.StoreThroughAt in 'areas\v260atassign26\DLT.V260atassign26.StoreThroughAt.pas',
   DLT.Area.V250lspstderr25 in 'areas\v250lspstderr25\DLT.Area.V250lspstderr25.pas',
@@ -1082,6 +1097,8 @@ uses
   DLT.V260orminst26.Service in 'areas\v260orminst26\DLT.V260orminst26.Service.pas',
   DLT.Area.V260ormnone26 in 'areas\v260ormnone26\DLT.Area.V260ormnone26.pas',
   DLT.V260ormnone26.NoneRecord in 'areas\v260ormnone26\DLT.V260ormnone26.NoneRecord.pas',
+  DLT.Area.V270orminit27 in 'areas\v270orminit27\DLT.Area.V270orminit27.pas',
+  DLT.V270orminit27.Gaps in 'areas\v270orminit27\DLT.V270orminit27.Gaps.pas',
   DLT.Area.V260ormwhole26 in 'areas\v260ormwhole26\DLT.Area.V260ormwhole26.pas',
   DLT.V260ormwhole26.UnitSet in 'areas\v260ormwhole26\DLT.V260ormwhole26.UnitSet.pas',
   DLT.V260ormwhole26.HandCode in 'areas\v260ormwhole26\DLT.V260ormwhole26.HandCode.pas',
@@ -1093,7 +1110,13 @@ uses
   DLT.Area.V260regexgrp26 in 'areas\v260regexgrp26\DLT.Area.V260regexgrp26.pas',
   DLT.V260regexgrp26.Groups in 'areas\v260regexgrp26\DLT.V260regexgrp26.Groups.pas',
   DLT.Area.V260newrule263 in 'areas\v260newrule263\DLT.Area.V260newrule263.pas',
+  DLT.Area.V270fpharv27a in 'areas\v270fpharv27a\DLT.Area.V270fpharv27a.pas',
+  DLT.V270fpharv27a.Rules in 'areas\v270fpharv27a\DLT.V270fpharv27a.Rules.pas',
   DLT.V260newrule263.Rules in 'areas\v260newrule263\DLT.V260newrule263.Rules.pas',
+  DLT.Area.V270claims27b in 'areas\v270claims27b\DLT.Area.V270claims27b.pas',
+  DLT.V270claims27b.Claims in 'areas\v270claims27b\DLT.V270claims27b.Claims.pas',
+  DLT.V270claims27b.LineDelete in 'areas\v270claims27b\DLT.V270claims27b.LineDelete.pas',
+  DLT.V270claims27b.UsesReportStem in 'areas\v270claims27b\DLT.V270claims27b.UsesReportStem.pas',
   DLT.Area.V260ifacecycleqname26 in 'areas\v260ifacecycleqname26\DLT.Area.V260ifacecycleqname26.pas',
   DLT.V260ifacecycleqname26.Cycle in 'areas\v260ifacecycleqname26\DLT.V260ifacecycleqname26.Cycle.pas',
   DLT.Area.V260typeawarecap26 in 'areas\v260typeawarecap26\DLT.Area.V260typeawarecap26.pas',
@@ -1102,14 +1125,20 @@ uses
   DLT.V260flagflow26.Rules in 'areas\v260flagflow26\DLT.V260flagflow26.Rules.pas',
   DLT.Area.V260leakxfer26 in 'areas\v260leakxfer26\DLT.Area.V260leakxfer26.pas',
   DLT.V260leakxfer26.Rules in 'areas\v260leakxfer26\DLT.V260leakxfer26.Rules.pas',
+  DLT.Area.V270dfmvalue27 in 'areas\v270dfmvalue27\DLT.Area.V270dfmvalue27.pas',
+  DLT.V270dfmvalue27.DfmLoad in 'areas\v270dfmvalue27\DLT.V270dfmvalue27.DfmLoad.pas',
   DLT.Area.V260xfp262 in 'areas\v260xfp262\DLT.Area.V260xfp262.pas',
   DLT.V260xfp262.AnyCaseScope in 'areas\v260xfp262\DLT.V260xfp262.AnyCaseScope.pas',
   DLT.Area.V260effrule26 in 'areas\v260effrule26\DLT.Area.V260effrule26.pas',
   DLT.V260effrule26.CacheFill in 'areas\v260effrule26\DLT.V260effrule26.CacheFill.pas',
   DLT.Area.V260newrule261 in 'areas\v260newrule261\DLT.Area.V260newrule261.pas',
   DLT.V260newrule261.Rules in 'areas\v260newrule261\DLT.V260newrule261.Rules.pas',
+  DLT.Area.V270newrule27c in 'areas\v270newrule27c\DLT.Area.V270newrule27c.pas',
+  DLT.V270newrule27c.Rules in 'areas\v270newrule27c\DLT.V270newrule27c.Rules.pas',
   DLT.Area.V260newrule264 in 'areas\v260newrule264\DLT.Area.V260newrule264.pas',
   DLT.V260newrule264.Rules in 'areas\v260newrule264\DLT.V260newrule264.Rules.pas',
+  DLT.Area.V270newrule27b in 'areas\v270newrule27b\DLT.Area.V270newrule27b.pas',
+  DLT.V270newrule27b.Rules in 'areas\v270newrule27b\DLT.V270newrule27b.Rules.pas',
   DLT.Area.V260guidesk26 in 'areas\v260guidesk26\DLT.Area.V260guidesk26.pas',
   DLT.V260guidesk26.PoliteStop in 'areas\v260guidesk26\DLT.V260guidesk26.PoliteStop.pas',
   DLT.V260guidesk26.PrivateDesktop in 'areas\v260guidesk26\DLT.V260guidesk26.PrivateDesktop.pas',
@@ -1165,6 +1194,7 @@ uses
   DLT.Area.Ps2602b in 'areas\ps2602b\DLT.Area.Ps2602b.pas',
   DLT.Ps2602b.Common in 'areas\ps2602b\DLT.Ps2602b.Common.pas',
   DLT.Ps2602b.BdeGate in 'areas\ps2602b\DLT.Ps2602b.BdeGate.pas',
+  DLT.Ps2602b.DeepTemp in 'areas\ps2602b\DLT.Ps2602b.DeepTemp.pas',
   DLT.Ps2602b.Pdx in 'areas\ps2602b\DLT.Ps2602b.Pdx.pas',
   DLT.Ps2602b.FbRegenProfile in 'areas\ps2602b\DLT.Ps2602b.FbRegenProfile.pas',
   DLT.Ps2602b.PipemodParadox in 'areas\ps2602b\DLT.Ps2602b.PipemodParadox.pas',
@@ -1202,6 +1232,8 @@ uses
   DLT.V260fpfix265.DriftAndMarkers in 'areas\v260fpfix265\DLT.V260fpfix265.DriftAndMarkers.pas',
   DLT.Area.V260fpfix261 in 'areas\v260fpfix261\DLT.Area.V260fpfix261.pas',
   DLT.V260fpfix261.Names in 'areas\v260fpfix261\DLT.V260fpfix261.Names.pas',
+  DLT.Area.V270rulefix27 in 'areas\v270rulefix27\DLT.Area.V270rulefix27.pas',
+  DLT.V270rulefix27.Textbook in 'areas\v270rulefix27\DLT.V270rulefix27.Textbook.pas',
   DLT.Area.V260fpfix262 in 'areas\v260fpfix262\DLT.Area.V260fpfix262.pas',
   DLT.V260fpfix262.FlowExprFp in 'areas\v260fpfix262\DLT.V260fpfix262.FlowExprFp.pas',
   DLT.Area.V260lintperf26 in 'areas\v260lintperf26\DLT.Area.V260lintperf26.pas',
@@ -1210,7 +1242,15 @@ uses
   DLT.V260doctwice26.ApplyTwice in 'areas\v260doctwice26\DLT.V260doctwice26.ApplyTwice.pas',
   DLT.V260doctwice26.StaleTags in 'areas\v260doctwice26\DLT.V260doctwice26.StaleTags.pas',
   DLT.Area.V260lineshift26 in 'areas\v260lineshift26\DLT.Area.V260lineshift26.pas',
-  DLT.V260lineshift26.LineNumbers in 'areas\v260lineshift26\DLT.V260lineshift26.LineNumbers.pas';
+  DLT.V260lineshift26.LineNumbers in 'areas\v260lineshift26\DLT.V260lineshift26.LineNumbers.pas',
+  DLT.Area.V270fpharvb27 in 'areas\v270fpharvb27\DLT.Area.V270fpharvb27.pas',
+  DLT.V270fpharvb27.Rules in 'areas\v270fpharvb27\DLT.V270fpharvb27.Rules.pas',
+  DLT.Area.V270newrulea in 'areas\v270newrulea\DLT.Area.V270newrulea.pas',
+  DLT.V270newrulea.Rules in 'areas\v270newrulea\DLT.V270newrulea.Rules.pas',
+  DLT.Area.V270claims27a in 'areas\v270claims27a\DLT.Area.V270claims27a.pas',
+  DLT.V270claims27a.Claims in 'areas\v270claims27a\DLT.V270claims27a.Claims.pas',
+  DLT.Area.V270Fonts27 in 'areas\v270fonts27\DLT.Area.V270Fonts27.pas',
+  DLT.V270Fonts27.Report in 'areas\v270fonts27\DLT.V270Fonts27.Report.pas';
 
 const
   EXIT_FAILED = 1;
@@ -1247,6 +1287,11 @@ begin
     Exit;
   end;
   if TDLTemp.HandleCleanupCommandLine(StatusExit) then
+  begin
+    System.ExitCode:= StatusExit;
+    Exit;
+  end;
+  if TDLCheckLister.HandleCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;
     Exit;
