@@ -20,7 +20,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `mcp-config --home-dir <folder>` wins over the environment variable `CLAUDE_CONFIG_DIR`; it was ignored for Claude Code when the variable was set.
 - `ask` takes a bare routine or form name for `who-calls`, `what-it-calls`, `path`, `touches-tables` and `event-wiring`; a name that one symbol has read "is not in this index". A name of several symbols is refused with the candidates and their places. The case of a name no longer matters in any question that resolves a symbol.
 - **A file that another program holds open no longer ends a command or shortens an answer in silence.** Reading waits a moment and tries again. A source file that stays locked is named on stderr and in `--json`, and the rest is done; a locked settings file stops the run with `error[unreadable-settings]`, exit code 2, before anything is linted. In a sweep of 105 command lines with 7 kinds of locked files, 91 runs ended with an internal error before and 6 answered short without a word. **`index` gives exit code 2 (it was 3) when a file was locked.**
-- `register-project` works on a manifest that is empty or has no `indexes` part.
+- `register-project` works on a manifest that is empty or has no `indexes` part. It writes to the manifest that the engine reads, adds no second section for a project that has one, and its exit code is the same with `--json`.
 
 ### Lint
 - **New rule `user-input-inside-transaction`, OFF by default**: `Application.ProcessMessages`, a message box or a modal form lets the user click while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. The open range follows the control flow, so a call after `Rollback` or `Commit` is no finding; code that never runs (`if False then`) and routines that run on a worker thread only are silent. The message shows the calls and where the transaction started. Runs in `lint-all`. Opt-in: nearly all findings on real code came from one program, so it is not measured widely enough to be on.
@@ -31,6 +31,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`contradictory-condition` finds far more: expect new findings.** It saw only number tests in `and` chains, and reported nothing in eight sample projects (125 findings now). It also reports `or` chains that are always True, tests of enumeration, Boolean and string values, and a test that an earlier one has decided.
 - `use-after-free` follows a free out of `finally`, nested blocks and branches, and knows `Destroy`, `DisposeOf` and `FreeAndNil`. A variable that has a new object is no longer reported.
 - `overwrite-before-read` reports an object that is created twice before a `try`.
+- `dfm-property-not-declared` reports far fewer correct properties: on one large component library 46 of its 47 findings were false and are gone.
 - `with-hides-outer-symbol` knows record targets, unit variables and the locals of an enclosing routine.
 - `comparison-same-operands` covers arithmetic and logical operators and dotted names; it is silent for functions, properties and NaN tests.
 - `code-after-exit` sees `begin Exit; end;`, `try Exit; finally .. end;` and an `if` with both branches leaving.
@@ -70,7 +71,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - When WebView2 is installed but does not start, the chart window shows the reason the viewer gives, and the chart opens in the browser.
 - The question for a target in the Reports menu, and three other dialogs, showed their text squeezed into a narrow column.
 - Reports on a unit that no index covers offer to register the active project and to build its index.
-- Dialogs of the plugin follow the resolution of the screen (150 % and more).
+- Dialogs of the plugin follow the resolution of the screen (150 % and more), also the refactoring, Find Command, report, class and column windows.
 - When several indexes cover the unit in the editor, the one of the active project is used.
 - **DL Console works beside any editor.** `dl-console --file <unit> --line <n> --column <n> --word <name>` opens it at the cursor of the editor that starts it, and a second start uses the open window; Settings has ready choices to open a finding in VS Code, RAD Studio or Notepad++. The wiki page "Using drag-lint without the Delphi IDE" shows the set-up, also for old Delphi versions; Delphi 5 itself was not tried.
 - DL Console, tab Charts: every question of the Reports menu and the project pages, inside the window. Tab Current file: structure, usages, callers, callees, uses, uses audit and findings of one unit.
