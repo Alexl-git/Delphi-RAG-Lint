@@ -12,7 +12,7 @@ A connection string in the source holds the server name and often the password. 
 ```pascal
 procedure Connect(AConnection: TFDConnection);
 begin
-  AConnection.ConnectionString := 'DriverID=MSSQL;Server=db01;User_Name=app;Password=s3cret';
+  AConnection.ConnectionString := 'DriverID=MSSQL;Server=db01;User_Name=app;Password=hunter2';
   AConnection.Connected := True;
 end;
 ```
