@@ -64,6 +64,12 @@ function LoadAiPageSettings(const pPath: string): TAiPageSettings;
 /// <remarks>The RTL raises EInOutError when the file cannot be written.</remarks>
 procedure SaveAiPageSettings(const pPath: string; const pSettings: TAiPageSettings);
 
+/// <summary>Do two records hold the same values?</summary>
+/// <param name="pLeft">One record.</param>
+/// <param name="pRight">The other.</param>
+/// <returns>True when every field is equal; texts are compared with case.</returns>
+function SameAiPageSettings(const pLeft, pRight: TAiPageSettings): Boolean;
+
 /// <summary>True when settings JSON text carries a field that looks like a secret (apiKey, secret, token, password,
 /// bearer) at any depth; apiKeyEnv (an env var NAME) is allowed.</summary>
 /// <param name="pJson">The text of settings.json.</param>
@@ -193,6 +199,14 @@ begin
   finally
     Root.Free;
   end;
+end;
+
+function SameAiPageSettings(const pLeft, pRight: TAiPageSettings): Boolean;
+begin
+  Result:= (pLeft.Enabled = pRight.Enabled)  // dl:ok boolean-expression-complexity@cbd4 -- REVIEWED 2026-12-25 OPTSAVE27: one comparison per field of the record
+    and (pLeft.Endpoint = pRight.Endpoint) and (pLeft.Model = pRight.Model)
+    and (pLeft.AllowRemote = pRight.AllowRemote) and (pLeft.SendPaths = pRight.SendPaths)
+    and (pLeft.MaxTokens = pRight.MaxTokens) and (pLeft.TimeoutSec = pRight.TimeoutSec);
 end;
 
 procedure SetPair(pObj: TJSONObject; const pName: string; pValue: TJSONValue);
