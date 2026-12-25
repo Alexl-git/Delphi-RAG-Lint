@@ -5,6 +5,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.7.0 -- unreleased
 
+Extraction and resolution both change in 2.7: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
+
 ### Fixed
 **`--fix` could delete code that had nothing to do with the finding.** Three fixes removed whole lines: `self-assignment` (since 0.71.0), `unused-local` (since 1.2.2) and `unused-private-member` (since 1.38.0) also deleted other code on the same line, and after `then`, `else` or `do` that changes what the program does, also when it still compiles. `empty-finally` (since 1.51) lost comments. **If you applied these fixes, compare the changed units with their `.bak` files or with your version history.**
 
@@ -13,6 +15,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `unused-private-member` (since 1.38.0): with two declarations on a line (`procedure Dead; procedure Alive;`) both were deleted, and a routine that starts on the line of the deleted method's `end;` went with it. Both are left alone now; `unused-public-symbol` shares the check.
 - `empty-finally` (since 1.51): a comment on the `try` or `end` line was lost. Such a block is left alone now.
 - Every other fix that deletes lines was checked for the same fault: two statements on a line, a single-line `if`, a `case` branch, a trailing comment (`tests\autofix\v270-linedel`, 24 rules, each compiled and run before and after).
+
+### Index and call resolution
+- More routines are known to change nothing outside themselves ("effect-free"), so rules that ask for it are surer: memory a routine allocates for itself, `Inc` / `SetLength` of a local, code in inactive `{$IF}` branches and the text of multi-line strings no longer count as an effect.
+- A field of a generic record or class has its real type at the place where it is used: `Pair.Value` of a `TPair<string, TFoo>` is a `TFoo`.
+- `with` over a type that is another name of a record finds the members of that record.
+- A name that stands for a function variable (`FOnDone;`) is stored as a read of that variable.
 
 ### Command line and MCP server
 - A verb typed one level wrong is named: `query find-callees` answers `did you mean: drag-lint find-callees ...`, and `find-callers` points to `query find-callers`. The exit code stays 2.
