@@ -159,8 +159,10 @@ end;
 
 function ReadLimited(const pFileName, pWhat: string): string;
 begin
+  {$WARN SYMBOL_PLATFORM OFF} { the engine is Windows-only }
   if TFileAttribute.faReparsePoint in TFile.GetAttributes(pFileName, {FollowLink=}False) then
     raise EIndexRuleFile.CreateFmt('%s is a link to another file', [pWhat]);
+  {$WARN SYMBOL_PLATFORM ON}
   if TFile.GetSize(pFileName) > MAX_FILE_BYTES then
     raise EIndexRuleFile.CreateFmt('%s is larger than %d bytes', [pWhat, MAX_FILE_BYTES]);
   Result:= TSourceFile.ReadAllText(pFileName, TEncoding.UTF8);
