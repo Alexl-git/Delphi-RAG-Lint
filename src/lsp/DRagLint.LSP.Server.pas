@@ -2653,6 +2653,7 @@ uses
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
+  DRagLint.Lint.FixTier, { POSSIBLE_FIX_NOTE: a possible fix is in no "fix all" }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }
   DRagLint.Storage.Schema, { 150 SC: IsSchemaReadable, the read gate of the store opener }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   System.RegularExpressions, { 1.44 lspctx: a project file's units and declared platform }
@@ -7332,6 +7333,7 @@ end;
   AOnlyFixAll (the client asked for the source kind):
     "drag-lint: fix all <rule> in file" (quickfix) for each hit rule the file holds 2+ times;
     "drag-lint: fix all fixable in file" (source.fixAll.drag-lint).
+  A possible fix (its title ends with POSSIBLE_FIX_NOTE) is in none of them, as in a --fix --apply batch.
   Overlapping edits are dropped, first wins. Caller owns the returned array. }
 function BuildFixAllActions(const AFileFix, AHitFix: TJSONArray; AOnlyFixAll: Boolean): TJSONArray;
 
@@ -7346,6 +7348,7 @@ function BuildFixAllActions(const AFileFix, AHitFix: TJSONArray; AOnlyFixAll: Bo
       for var A: TJSONValue in AFileFix do
       begin
         var Title: string;
+        if A.TryGetValue<string>('title', Title) and EndsStr(POSSIBLE_FIX_NOTE, Title) then Continue;
         if (ARuleTitle <> '') and not (A.TryGetValue<string>('title', Title) and (Title = ARuleTitle)) then Continue;
         var ActUri: string;
         var Edits: TJSONArray:= FixActionEdits(A, ActUri);

@@ -486,6 +486,7 @@ uses
   , DRagLint.Lint.MissingUses  { unit-missing-from-uses: findings + their uses edits } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
   , DRagLint.LSP.UsesOnSave    { TUsesOnSave: the source.addMissingImports twin of the quickfix }
   , DRagLint.Lint.Autofix      { BuildBufferFixEdits: the "Fix: <rule>" quickfixes }
+  , DRagLint.Lint.FixTier      { RuleFixTier: a possible fix says so in its title }
   , DRagLint.Refactor.TextEdit { TTextEdit: what a fixer returns }
   , System.NetEncoding         { TNetEncoding.URL.EncodePath: the file:/// URI builder }
   ;
@@ -1833,7 +1834,8 @@ begin
       var WEdit: TJSONObject:= TJSONObject.Create;
       WEdit.AddPair('changes', Changes);
       var Action: TJSONObject:= TJSONObject.Create;
-      Action.AddPair('title', 'Fix: ' + F.RuleId);
+      { the tier of the RULE: a proof of the place reads the file on disk, and the buffer may differ from it }
+      Action.AddPair('title', 'Fix: ' + F.RuleId + (if SameText(RuleFixTier(F.RuleId, True), RULE_TIER_AUTO) then '' else POSSIBLE_FIX_NOTE));
       Action.AddPair('kind' , 'quickfix');
       Action.AddPair('edit' , WEdit);
       Result.AddElement(Action);
@@ -1941,7 +1943,7 @@ begin
       var DiagList: TJSONArray:= TJSONArray.Create;
       DiagList.AddElement(Diag.Clone as TJSONObject);
       var Action: TJSONObject:= TJSONObject.Create;
-      Action.AddPair('title'      , Fx.GetValue<string>('title', 'Add unit to uses'));
+      Action.AddPair('title'      , Fx.GetValue<string>('title', 'Add unit to uses') + POSSIBLE_FIX_NOTE);
       Action.AddPair('kind'       , 'quickfix');
       Action.AddPair('isPreferred', TJSONBool.Create(Fx.GetValue<Boolean>('isPreferred', False)));
       Action.AddPair('diagnostics', DiagList);

@@ -54,13 +54,13 @@ begin
   TDLWorkDir.WriteAsciiCrlf(Result, string.Join(sLineBreak, pLines) + sLineBreak);
 end;
 
-/// <summary>One `lint --fix --apply` pass over a unit.</summary>
+/// <summary>One `lint --fix --apply` pass over a unit, for index-loop-to-for-in (possible: written on request only).</summary>
 /// <param name="pPath">The unit.</param>
 /// <param name="pWork">The work folder (the engine's cwd).</param>
 /// <returns>The unit text after the pass.</returns>
 function FixPass(const pPath, pWork: string): string;
 begin
-  TDLEngine.Run(['lint', '--in', pPath, '--fix', '--apply', '--no-backup'], pWork);
+  TDLEngine.Run(['lint', '--in', pPath, '--fix', '--fix-rule', 'index-loop-to-for-in', '--apply', '--no-backup'], pWork);
   Result:= TFile.ReadAllText(pPath);
 end;
 

@@ -16143,6 +16143,7 @@ begin
     var TierBook: IFixTierBook:= NewFixTierBook;
     var SingleAsk: Boolean:= (AArgs.FixLine > 0) and (AArgs.FixRule <> '');
     var FixSet: TArray<TLintFinding>:= nil;
+    var PossibleNote: string:= ''; { 2.7: a fix written on request says that it is no certain one }
     begin
       var CpStores: TArray<ISymbolStore>:= nil;
       var CpOk: Boolean;
@@ -16171,7 +16172,11 @@ begin
               TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, PreWhy);
               if (SingleAsk and SameText(PreWhy, REASON_ARM_EVALUATION))
                 { 2.7: --fix-rule naming the rule is the request; without it a batch only lists the row }
-                or (SameText(PreWhy, REASON_RESULT_MAY_DIFFER) and SameText(AArgs.FixRule, F.RuleId)) then FixSet:= FixSet + [F];
+                or (SameText(PreWhy, REASON_RESULT_MAY_DIFFER) and SameText(AArgs.FixRule, F.RuleId)) then
+              begin
+                FixSet:= FixSet + [F];
+                PossibleNote:= POSSIBLE_FIX_NOTE;
+              end;
             end;
           end;
       finally
@@ -16781,7 +16786,7 @@ begin
         DropSuffix:= DropSuffix + Format(', %d edit(s) in %d file(s) left out (compile error)', [LeftOutEdits, Length(GateLeftOut)]);
       if ApplySkipped > 0 then
         SkipSuffix:= Format(', %d %sskipped (stale index)', [NFSkippedTotal + ApplySkipped, IfThen(NFStaleTotal > 0, 'edit(s) ', '')]);
-      Writeln(Format('autofix: applied %d edit(s) across %d file(s)%s%s%s%s%s', [Written, Touched, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix, (if AArgs.NoBackup then '' else if GateWrite then ' (built; no backup kept)' else ' (.bak written)')]));
+      Writeln(Format('autofix: applied %d edit(s) across %d file(s)%s%s%s%s%s', [Written, Touched, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix, (if AArgs.NoBackup then '' else if GateWrite then ' (built; no backup kept)' else ' (.bak written)')]) + PossibleNote);
     end
     else
     begin
@@ -16790,7 +16795,7 @@ begin
       for F in Targeted do
         if IsRiskyFixRule(F.RuleId) then begin HasRisky:= True; Break; end;
       if HasRisky then Writeln('[risky] one or more fixes are behaviour-changing -- review before --apply.');
-      Writeln(Format('autofix: %d fixable finding(s)%s%s%s%s -- pass --apply to write', [FixCount, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix]));
+      Writeln(Format('autofix: %d fixable finding(s)%s%s%s%s -- pass --apply to write', [FixCount, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix]) + PossibleNote);
     end;
     { Other fixes on the line went ahead; the refused rename still has to be
       the last autofix: line the plugin reads. }
@@ -18414,6 +18419,7 @@ begin
   OpenGateStandDown('redundant-cast', AArgs.DbPath);
   try
     Result:= RunRedundantCastFix(Store, RefactorLibraries(AArgs), Opts);
+    if not Opts.Json then Writeln('redundant-cast:' + POSSIBLE_FIX_NOTE);
   finally
     CloseGateStandDown;
   end;

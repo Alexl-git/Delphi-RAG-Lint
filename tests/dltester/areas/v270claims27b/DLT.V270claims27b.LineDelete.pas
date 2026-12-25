@@ -37,7 +37,8 @@ type
     procedure WithoutAnIndexOnlyLocalsAreProved;
     /// <summary>What a batch (no --fix-rule) writes unasked gives the same output for the edge inputs of the fixture: nil, an empty
     /// string or list, a missing key, an exception, a getter that counts, NaN, the ends of a type, a Variant.</summary>
-    /// <param name="pCase">Base name of the fixture in tests\autofix\v270-edge: the rule id, `~shape` behind it.</param>
+    /// <param name="pCase">Base name of the fixture in tests\autofix\v270-edge: the rule id, `~shape` behind it; `~asked`: a rule that is off by
+    /// default, run with --enable and --fix-rule.</param>
     [Test]
     [TestCaseProvider('DLTFixEdges')]
     procedure BatchFixKeepsTheResult(const pCase: string);
@@ -281,7 +282,12 @@ begin
     Prepare(Work, pCase, EDGES);
     var Before: string:= OutputOf(Work, 'NONE');
     Assert.DoesNotContain(Before, 'BUILD FAILED', 'the fixture itself');
-    var Log: string:= ApplyBatch(Work, pCase.Split(['~'])[0], ['--apply']);
+    var Rule: string:= pCase.Split(['~'])[0];
+    var Asked: Boolean:= pCase.EndsWith('~asked');
+    var More: TArray<string>:= ['--apply'];
+    if Asked then More:= More + ['--enable', Rule, '--fix-rule', Rule];
+    var Log: string:= ApplyBatch(Work, Rule, More);
+    if Asked then Assert.Contains(Log, 'autofix: applied', 'a certain fix the rule writes on request only');
     Assert.AreEqual(Before, OutputOf(Work, 'NONE'), 'the program after the fix; the engine said: ' + Log);
   finally
     TDLWorkDir.Drop(Work);
@@ -304,6 +310,7 @@ begin
     Assert.Contains(ApplyBatch(Work, RULE, ['--diff']), '--fix-rule ' + RULE, 'the row names the command');
     var Log: string:= ApplyBatch(Work, RULE, ['--fix-rule', RULE, '--apply']);
     Assert.Contains(TFile.ReadAllText(Pas), 'FreeAndNil(Box);', 'asked for; the engine said: ' + Log);
+    Assert.Contains(Log, '(possible fix: the result can change for some input)', 'and says that it is no certain fix');
   finally
     TDLWorkDir.Drop(Work);
   end;

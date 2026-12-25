@@ -126,10 +126,12 @@ const
   INTEGER_RTL: array[0..5] of string = ('length', 'high', 'low', 'ord', 'pos', 'sizeof');
   STRING_RTL: array[0..5] of string = ('trim', 'uppercase', 'lowercase', 'inttostr', 'copy', 'format');
   { the rules whose rewrite keeps the result for some operand types only }
-  PROVED_PER_SITE: array[0..20] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
+  PROVED_PER_SITE: array[0..21] of string = ('nil-comparison', 'redundant-assigned-free', 'ifthen-to-if-expression', 'write-only-local',
     'nonminimal-bool', 'collapsible-if', 'boolean-assign-if', 'boolean-result-returned-directly', 'manual-inrange', 'boolean-comparison-true',
     'empty-conditional', 'identical-then-else', 'overwrite-before-read', 'dead-store-before-out-arg', 'self-assignment', 'use-last-element',
-    'identity-op', 'contains-before-remove', 'deprecated-rtl-function', 'uppercase-compare', 'unused-local');
+    'identity-op', 'contains-before-remove', 'deprecated-rtl-function', 'uppercase-compare', 'unused-local',
+    'ifthen-both-branches');
+  IFTHEN_ARGS = 3;
   { a record in a record in an alias ..: deeper than this is not proved }
   MAX_TYPE_DEPTH = 8;
 
@@ -1198,6 +1200,14 @@ begin
   begin
     N:= NodeOfFinding(AProof, AFinding, 'assignment');
     Exit((not N.IsNull) and not CanRaise(AProof, N.ChildByField('lhs')) and not CanRaise(AProof, N.ChildByField('rhs')));
+  end;
+  if Id = 'ifthen-both-branches' then
+  begin
+    { two equal arms become one: the condition and the second arm are gone, and an arm with an operator would need parentheses }
+    N:= SpanNode(AProof, AFinding, 'exprCall');
+    if N.IsNull or (N.ChildByField('args').NamedChildCount < IFTHEN_ARGS) then Exit(False);
+    N:= N.ChildByField('args');
+    Exit(AProof.Expr(N.NamedChild(0)) and (not CanRaise(AProof, N.NamedChild(0))) and AProof.Storage(N.NamedChild(1), Ty));
   end;
   if Id = 'use-last-element' then
   begin

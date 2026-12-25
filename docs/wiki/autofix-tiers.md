@@ -2,6 +2,8 @@
 
 Since 2.4 every fix `drag-lint lint --fix` / `lint-all --fix` plans carries a **tier**. A batch `--fix --apply` writes the `certain` ones only, so a whole-project fix never makes a change drag-lint could not prove safe.
 
+**The rule for `certain` (2.7):** a fix is `certain` only if a fixture with the edge inputs was compiled and run before and after it with the same result, or if it touches only comments, layout or text that the compiler proves equal; every other fix is `possible`.
+
 | tier | meaning | batch `--apply` | one finding (`--fix-line L --fix-rule R --apply`) |
 |---|---|---|---|
 | `certain` | the fixer produced edits and every safety net of the rule passed | written | written |
@@ -27,7 +29,7 @@ Every text run ends with one line: `fix: N certain (applied|dry run), M possible
 - `dfm-referenced`, `dfm-unindexed`, `with-block` -- the rename could not be proved complete (form files, a bare read inside `with`).
 - `not-proved`, `no-library` -- the rename proof could not decide every occurrence (without `--library-db` field renames are refused).
 - `arm-evaluation` -- `IfThen()` evaluates both arms, an if-expression one: the rewrite changes what runs. Where an arm dereferences what the condition guards (`IfThen(X <> nil, X.Name, '')`) the `ifthen-both-branches` warning says so: a possible access violation. The rewrite to `if X <> nil then X.Name else ''` is made only on request: `drag-lint lint <file> --db <db> --fix --fix-line <L> --fix-rule ifthen-both-branches --apply`.
-- `result-may-differ` (2.7) -- the program could give another result for some input after the fix. Either the fix is a repair that changes the result on purpose (a loop bound, a missing `inherited`, an epsilon compare, `FreeAndNil`, `const` on a parameter; these rules have `fix_tier` `possible` in `rules --json`), or it is a rewrite that keeps the result only for some operand types, and this place is not proved (see below). It is written when the run names the rule: `--fix --fix-rule <rule> --apply`, with `--fix-line <L>` for one place.
+- `result-may-differ` (2.7) -- the program could give another result for some input after the fix. Either the fix is a repair that changes the result on purpose (a loop bound, a missing `inherited`, an epsilon compare, `FreeAndNil`, `const` on a parameter; these rules have `fix_tier` `possible` in `rules --json`), or it is a rewrite that keeps the result only for some operand types, and this place is not proved (see below), or nobody has shown yet that the result stays the same (`redundant-cast`, `interface-without-guid`, `enum-bare-read-scoped`, `unit-missing-from-uses`, `param-name-mismatch`, `inherited-bare`). It is written when the run names the rule: `--fix --fix-rule <rule> --apply`, with `--fix-line <L>` for one place; the summary then ends with `(possible fix: the result can change for some input)`.
 - `resolver-uncertain` -- `unwith` could not prove the `with` target.
 - `nan-semantics`, `unordered-bounds`, `operand-type` -- `manual-min-max` over floating operands, unproven `EnsureRange` bounds, or operands not proven Integer / Int64.
 - `dcc-shape` -- an `ifthen-to-if-expression` statement shape the compiler cannot take.
@@ -36,12 +38,18 @@ Every text run ends with one line: `fix: N certain (applied|dry run), M possible
 `--diff` names, for each possible rename, the command that carries its own proof, for example
 `drag-lint rename --kind symbol --name uA.TBox.Tag --to FTag --plan --db <db>`.
 
+## The other doors
+- RAD Studio: *Fix all in unit* and *Fix all in project* are a batch, *Fix it* is one finding on request; its summary says when the fix was `possible`.
+- Editors over LSP: every *fix all* action takes `certain` rules only; the title of a single possible fix ends with `(possible fix: the result can change for some input)`. `source.addMissingImports` runs on save only if you switch that kind on in the editor.
+- DL Console runs the command line shown, with the same tiers. No MCP tool writes a lint fix.
+
 ## Same result for every input (2.7)
 A batch writes a rewrite only where the old and the new code give the same result for every input, also for nil, an empty string or list, a missing key, an exception, NaN, the ends of a type, and for the number and order of calls. The rules that need a proof at each place:
 
 | rule | certain when | otherwise the result could differ because |
 |---|---|---|
 | `boolean-comparison-true`, `empty-conditional`, `collapsible-if`, `boolean-assign-if`, `boolean-result-returned-directly` | the conditions are Boolean | a Variant holding 5 is not `= True` but `if V` runs; `and` over Variants reads both sides, as it does under `{$B+}` |
+| `ifthen-both-branches` (two equal arms) | the condition runs no code and cannot raise, the arm is a variable | the condition and the second arm are no longer read |
 | `nil-comparison` | the operand is a variable, field or property of a class, interface, pointer or array type | `F = nil` on a function variable calls the function, `Assigned(F)` does not |
 | `redundant-assigned-free` | a variable of a class that inherits `Free` from TObject | an own `Free` need not test nil |
 | `nonminimal-bool` | no operand can be a Variant | `NullEqualityRule` can make `=` and `<>` both False |

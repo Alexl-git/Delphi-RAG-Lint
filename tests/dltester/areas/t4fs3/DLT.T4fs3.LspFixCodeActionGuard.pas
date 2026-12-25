@@ -137,7 +137,8 @@ begin
   var Line: Integer:= LineOf(GBody, pNeedle);
   var R: TT4fRpcResult:= Session(pFx, [OpenReq(GBody), ActionReq(Line, pDiags)], ['--full-rules']);
   try
-    var Act: TJSONValue:= ActionOf(R, 'Fix: ' + pRule);
+    { 2.7: the fix of deprecated-rtl-function is certain place by place only, and the title says so }
+  var Act: TJSONValue:= ActionOf(R, 'Fix: ' + pRule + (if pRule = 'deprecated-rtl-function' then ' (possible fix: the result can change for some input)' else ''));
     FRec.Add(pRule + ': a Fix action is offered', Act <> nil, 'titles=' + Titles(R));
     FRec.Add(pRule + ': Mark as reviewed still there', HasTitle(R, 'Mark as reviewed: ' + pRule));
     if Act = nil then
