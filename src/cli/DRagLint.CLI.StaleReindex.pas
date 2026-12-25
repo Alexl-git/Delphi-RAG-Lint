@@ -131,7 +131,7 @@ begin
   Result:= NoticeHead(pOutcome);
   if pOutcome.Reindexed then
     Result:= Result + (if pOutcome.OldEngine = '' then 'reindexed incrementally' else 'reindexed completely') + Format(' before linting (index --project "%s" --db "%s", %d ms). ' +
-      '--no-reindex lints the index as it is.', [pOutcome.Project, pOutcome.Db, pOutcome.Ms]);
+      '--no-reindex lints the index as it is.', [pOutcome.Project, pOutcome.Db, pOutcome.Ms])
   else
     Result:= Result + Format('NOT reindexed (%s): findings may describe the code as it was.', [pOutcome.Reason]);
 end;
