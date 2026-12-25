@@ -7,6 +7,6 @@
   "warn_capture": "warn",
   "exclude_if_preceded_by": [
     "(//[^\\r\\n]*|\\*\\)|\\{[^$}][^}]*\\})[ \\t]*\\r?\\n([ \\t]*\\{\\$[A-Za-z][^}]*\\}[ \\t]*\\r?\\n)*[ \\t]*$",
-    "\\{\\$(R|Q)-[^}]*\\}\\s*$"
+    "\\{\\$((R|Q)-|(RANGECHECKS|OVERFLOWCHECKS)\\s+OFF)[^}]*\\}\\s*$"
   ]
 }
