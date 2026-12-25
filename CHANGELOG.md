@@ -3,6 +3,17 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.8.0 -- unreleased
+
+### Lint
+- **Form rules see the fields that Delphi writes inside their dataset**: `dfm-control-field-type-mismatch` and `dfm-required-field-without-control` knew only a field that names its `DataSet`. `dfm-required-field-without-control` is silent for a field that the unit's code sets, and on a form that only shows the records in a grid; a picture combo box suits a number, and a memo suits a `TBlobField`.
+- **`dfm-hardcoded-credential` runs in `lint-all`, for a folder and for `lint X.pas`**, not only for `lint X.dfm`. It also reads `'Password=..'` in `Params.Strings` and in a connection string, and `EncryptedPassword`.
+- `closure-captures-loop-local` knows every name of `I, Number: Integer`; `deep-nesting` counts `for .. in`. Expect some new findings.
+- Fewer false findings, measured on 24 code bases: `concat-in-loop` on a numeric field without an index; `cleartext-protocol` when the unit sets `UseTLS`; `collection-modified-in-loop` when the loop is left after the change; `hardcoded-ip-address` (object identifiers, multicast, 0.x); `hardcoded-credential` (captions, messages, GUIDs, names of keys); `empty-procedure-body` (virtual and interface methods, a body with a reason); `empty-finally`, `empty-on-handler` and `empty-conditional` with a reason or a directive; `empty-loop-body` when the condition does the work; `checks-disabled-directive` when the check is switched on again; `identity-op` in aligned rows; `first-char-address` after a length test; `is-prefix-not-boolean` (BOOL, HRESULT); `bare-except` that hands the exception to the application; `classname-string-compare`, `filename-compare-case`, `loop-var-too-narrow`, `indexof-result-unchecked`, `global-formatsettings-modified`, `constructor-call-on-instance`, `division-by-zero-literal`, `integer-division-to-float`, `empty-db-password`, `compiler-magic-comments`.
+- `ifthen-both-branches` reports only a branch that calls a routine named for an action (`LoadText(..)`) or an access that the condition should guard (`IfThen(X <> nil, X.Name, '')`).
+- `deprecated-rtl-function` no longer names `GetWindowLong` and its relatives: Delphi binds them to the pointer-sized functions on Win64.
+- Rule files can use `#not-harmless?`, see `rules\README.md`.
+
 ## v2.7.0 -- unreleased
 
 ### Command line and MCP server

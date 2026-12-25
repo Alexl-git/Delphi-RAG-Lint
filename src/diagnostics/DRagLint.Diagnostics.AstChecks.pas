@@ -3111,7 +3111,7 @@ var
       requires it for every resource) and is not a level; try..except still is,
       as in Sonar's cognitive complexity (catch counts, finally does not). }
     Inc1:= 0;
-    if MatchStr(N.NodeType, ['if', 'ifElse', 'while', 'for', 'repeat', 'case', 'with']) then
+    if MatchStr(N.NodeType, ['if', 'ifElse', 'while', 'for', 'foreach', 'repeat', 'case', 'with']) then { 2.8: foreach = for..in }
       Inc1:= 1
     else if (N.NodeType = 'exprIf') and not AInExpr then
       Inc1:= 1

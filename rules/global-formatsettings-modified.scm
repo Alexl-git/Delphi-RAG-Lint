@@ -9,7 +9,8 @@
    lhs: (exprDot
           lhs: (identifier) @obj
           rhs: (identifier) @field)) @warn
-  (#match? @obj "(?i)^FormatSettings$"))
+  (#match? @obj "(?i)^FormatSettings$")
+  (#not-declared-var? @obj)) ; 2.8: a local or a parameter called FormatSettings
 ((assignment
    lhs: (identifier) @glob) @warn
   (#match? @glob "(?i)^(DecimalSeparator|ThousandSeparator|ListSeparator|DateSeparator|TimeSeparator|ShortDateFormat|LongDateFormat|ShortTimeFormat|LongTimeFormat|TimeAMString|TimePMString|CurrencyString|CurrencyFormat|NegCurrFormat|CurrencyDecimals|TwoDigitYearCenturyWindow)$")

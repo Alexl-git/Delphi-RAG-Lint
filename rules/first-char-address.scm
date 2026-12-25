@@ -1,3 +1,4 @@
+; 2.8: silent when the routine set or tested the length of the string before.
 ; @S[1] / @S[Low(S)] on a variable DECLARED as a long string (string, UnicodeString, AnsiString,
 ; WideString, RawByteString, UTF8String). For an empty string the index is out of range: a range
 ; check error under {$R+}, nil or garbage without it. PChar(S) / Pointer(S) are the safe forms.
@@ -9,7 +10,8 @@
      entity: (identifier) @s
      args: (exprArgs . (literalNumber) @one .))) @warn
  (#eq? @one "1")
- (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String)$"))
+ (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String)$")
+  (#not-harmless? @warn "proven-length" @s))
 
 ((exprUnary
    operator: (kAt)
@@ -18,4 +20,5 @@
      args: (exprArgs . (exprCall entity: (identifier) @low args: (exprArgs . (identifier) @s2 .)) .))) @warn
  (#match? @low "^(?i)Low$")
  (#eq? @s @s2)
- (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String)$"))
+ (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String)$")
+  (#not-harmless? @warn "proven-length" @s))

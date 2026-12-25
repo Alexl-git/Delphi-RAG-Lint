@@ -1,0 +1,38 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280Prec28ATest.CredentialInEveryScope
+@TDLTV280Prec28ATest.FormLines
+	.credential: lint-all reads the form of a unit
+	.required: field nested in its dataset
+	.type: field nested in its dataset
+@TDLTV280Prec28ATest.HitLinesOnly
+	.bare-except
+	.checks-disabled-directive
+	.classname-string-compare
+	.cleartext: UseTLS is silent
+	.cleartext: no TLS
+	.closure: several names in one declaration
+	.collection-modified-in-loop
+	.compiler-magic-comments
+	.concat: numeric field is silent
+	.constructor-call-on-instance
+	.deprecated-rtl-function
+	.division-by-zero-literal
+	.empty-conditional
+	.empty-db-password
+	.empty-finally
+	.empty-loop-body
+	.empty-on-handler
+	.empty-procedure-body
+	.filename-compare-case
+	.first-char-address
+	.global-formatsettings-modified
+	.hardcoded-credential
+	.hardcoded-ip-address
+	.identity-op
+	.ifthen-both-branches
+	.indexof-result-unchecked
+	.integer-division-to-float
+	.is-prefix-not-boolean
+	.loop-var-too-narrow
+	.nesting: for..in is a level

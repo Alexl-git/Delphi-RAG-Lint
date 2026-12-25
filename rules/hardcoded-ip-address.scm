@@ -23,9 +23,11 @@
 ; (`FileVersion := '1.0.21.0'`) and an ARGUMENT of a call whose name carries it (`CheckVersion(x, '1.0.21.0')`). A non-loopback
 ; address in a host-like place (`Host := '10.1.2.3'`) still fires, and so does Server / Driver / Receiver / Resolver, which only
 ; end in the letters "ver" (2.5 SQLINJNEG25). Fixture: tests\dltester\areas\v250fpfix255.
+; 2.8: an address is the whole literal, with an optional port or mask: an object identifier has more parts. 0.x, 255.255.x and
+; the multicast range name no host of this network either.
 ((literalString) @warn
-  (#match? @warn "^'([0-9]{1,3}\\.){3}[0-9]{1,3}")
-  (#not-match? @warn "^'127\\.")
+  (#match? @warn "^'((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])([:/][^']*)?'$")
+  (#not-match? @warn "^'(0\\.|127\\.|255\\.255\\.|22[4-9]\\.|23[0-9]\\.)")
   (#not-in? @warn "declConst" "(?i)(version|(^|_)ver(_|$)|ver$)")
   (#not-in? @warn "assignment" "(?i)(version|(^|_)ver(_|$)|(?<!ser)(?<!dri)(?<!cei)(?<!sol)ver$)")
   (#not-in? @warn "exprCall" "(?i)(version|(^|_)ver(_|$)|(?<!ser)(?<!dri)(?<!cei)(?<!sol)ver$)"))

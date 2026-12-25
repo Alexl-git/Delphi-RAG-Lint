@@ -1,7 +1,7 @@
-# v151: GetWindowLong/SetWindowLong/GetClassLong and thread Resume/Suspend fire; GetWindowLongPtr (27) does not
-deprecated-rtl-function 15
-deprecated-rtl-function 16
-deprecated-rtl-function 17
+# v151: thread Resume/Suspend fire. 2.8: GetWindowLong/SetWindowLong/GetClassLong (15-17) do not: the RTL binds them to the *Ptr functions on Win64
+!deprecated-rtl-function 15
+!deprecated-rtl-function 16
+!deprecated-rtl-function 17
 deprecated-rtl-function 18
 deprecated-rtl-function 19
 deprecated-rtl-function 20

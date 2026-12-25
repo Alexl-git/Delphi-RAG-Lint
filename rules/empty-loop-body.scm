@@ -2,12 +2,15 @@
 ; intended body ('while C do ;' then the real code runs once, unguarded), or it
 ; is a busy-wait that should sleep/yield instead of spinning the CPU.
 ; while/for: 'do' is the loop's last child (no body follows).
-((while (kDo) @warn .))
+((while (kDo) @warn .)
+ (#not-harmless? @warn "drains"))
 ((for (kDo) @warn .))
 ; 2.7 CLAIMS27-A: 'do begin end;' is the same empty body. A comment inside the block is a named child,
 ; so a block that says why it is empty stays silent.
-((while (kDo) @warn . (block (kBegin) . (kEnd))))
+((while (kDo) @warn . (block (kBegin) . (kEnd)))
+ (#not-harmless? @warn "drains"))
 ((for (kDo) @warn . (block (kBegin) . (kEnd))))
+; 2.8: while Step(X) do ; does its work in the condition and is silent, unless the next line is indented under it (the stray ';').
 ; repeat: 'repeat' is immediately followed by 'until' (no statements between).
 ; 2.1 TAILS21A: ONLY when the condition calls nothing. `repeat until X` with no
 ; statements between cannot come from a stray ';' -- it is always written on

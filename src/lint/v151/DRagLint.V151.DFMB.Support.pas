@@ -248,6 +248,7 @@ const
   RULE_TYPEMISM  = 'dfm-control-field-type-mismatch';
   RULE_REQUIRED  = 'dfm-required-field-without-control';  // dl:ok duplicate-global-decl@ca32 -- v167 LOOPZERO-DL: RULE_REQUIRED is a per-rule-family constant: each lane support unit names its own rule id
   RULE_DISALLOW  = 'disallowed-dfm-property';
+  RULE_CREDENTIAL = 'dfm-hardcoded-credential';
   /// <summary>First bytes of a binary form file; such a file is not read.</summary>
   BINARY_FORM_MAGIC = 'TPF0';
 
@@ -260,6 +261,7 @@ uses
   , TreeSitter
   , DRagLint.Core.Encoding
   , DRagLint.LSP.SyntaxTree
+  , DRagLint.Lint.Linter
   ;
 
 { ---------------------------------------------------------------- model }
@@ -538,7 +540,7 @@ begin
   if not HasPart(AClass, ['DB'])
     or HasPart(AClass, ['Navigator', 'Grid', 'Lookup', 'Chart', 'Radio', 'Column', 'StaticText'])
     or EndsText('DBText', AClass) or EndsText('DBLabel', AClass) then Result:= ckNone
-  else if HasPart(AClass, ['Image']) then Result:= ckImage
+  else if HasPart(AClass, ['Image']) then Result:= if HasPart(AClass, ['ImageCombo', 'ImageEdit']) then ckCombo else ckImage { a list with pictures, bound to a number }
   else if HasPart(AClass, ['CheckBox']) then Result:= ckCheck
   else if HasPart(AClass, ['Memo', 'RichEdit']) then Result:= ckMemo
   else if HasPart(AClass, ['ComboBox']) then Result:= ckCombo
@@ -565,7 +567,8 @@ end;
 function KindMismatch(AField: TFldKind; ACtl: TCtlKind): Boolean;
 begin
   case AField of
-    fkBlob, fkGraphic: Result:= ACtl <> ckImage;
+    fkBlob:            Result:= not (ACtl in [ckImage, ckMemo]); { a TBlobField holds text as well }
+    fkGraphic:         Result:= ACtl <> ckImage;
     fkBool:            Result:= ACtl in [ckEdit, ckNumeric, ckDate, ckImage, ckMemo];
     fkNum:             Result:= ACtl in [ckImage, ckDate];
     fkDate:            Result:= ACtl in [ckImage, ckNumeric];
@@ -591,9 +594,13 @@ begin
   end;
 end;
 
-function IsPersistentField(const AObj: TDfmObj): Boolean;
+{ The dataset a persistent field belongs to, '' when AObj is no field. Delphi writes the field INSIDE its dataset and stores no
+  DataSet property; a field of another module's dataset stands on the form itself and names it (2.8: before, only that form counted). }
+function DataSetOfField(const AObj: TDfmObj): string;
 begin
-  Result:= AObj.Has('FieldName') and AObj.Has('DataSet') and ContainsText(AObj.ClsName, 'Field');
+  if not AObj.Has('FieldName') or not ContainsText(AObj.ClsName, 'Field') then Exit('');
+  Result:= Unq(AObj.Val('DataSet'));
+  if (Result = '') and (AObj.Parent <> nil) and (AObj.Parent.Parent <> nil) then Result:= AObj.Parent.ObjName;
 end;
 
 { ------------------------------------------------------------ the rules }
@@ -803,8 +810,8 @@ begin
   Fields:= TDictionary<string, TDfmObj>.Create;
   try
     for O in AModel.All do
-      if IsPersistentField(O) then
-        Fields.AddOrSetValue(FieldKey(Unq(O.Val('DataSet')), Unq(O.Val('FieldName'))), O);
+      if DataSetOfField(O) <> '' then
+        Fields.AddOrSetValue(FieldKey(DataSetOfField(O), Unq(O.Val('FieldName'))), O);
     if Fields.Count = 0 then Exit;
     for O in AModel.All do
     begin
@@ -884,6 +891,14 @@ begin
   inherited Destroy;
 end;
 
+{ The code of the form's unit gives the field a value: tblAName.Value := .., tblA.FieldByName('Name').AsString := .., tblA['Name'] := .. }
+function IsSetInCode(const ASource: string; const AField: TDfmObj): Boolean;
+begin
+  var Name: string:= TRegEx.Escape(Unq(AField.Val('FieldName')));
+  Result:= (ASource <> '') and TRegEx.IsMatch(ASource, '\b' + TRegEx.Escape(AField.ObjName) + '\s*\.\s*(Value|Text|As\w+)\s*:='
+    + '|\bFieldByName\s*\(\s*''' + Name + '''\s*\)\s*\.\s*\w+\s*:=|\[\s*''([^'']*;)?' + Name + '(;[^'']*)?''\s*\]\s*:=', [roIgnoreCase]);
+end;
+
 procedure CheckRequired(const AModel: TDfmModel; const ACfg: TLintConfig; const AFile: string; AOut: TFindingList);
 var
   Cover: TObjectDictionary<string, TCover>;
@@ -902,7 +917,11 @@ var
     end;
   end;
 
+var
+  Code: string;
 begin
+  Code:= '';
+  if TFile.Exists(ChangeFileExt(AFile, '.pas')) then Code:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(ChangeFileExt(AFile, '.pas')));
   Cover:= TObjectDictionary<string, TCover>.Create([doOwnsValues]);
   try
     for O in AModel.All do
@@ -912,20 +931,22 @@ begin
       Src:= AModel.Find(DsName);
       if (Src = nil) or (Unq(Src.Val('DataSet')) = '') then Continue;
       C:= CoverOf(Unq(Src.Val('DataSet')));
-      C.Used:= True;
+      { 2.8: records are entered here when an edit control is bound to the dataset; a grid alone shows them, a navigator shows no field }
+      var IsGrid: Boolean:= HasPart(O.ClsName, ['Grid', 'TableView', 'CardView']) and not HasPart(O.ClsName, ['CtrlGrid']);
+      if (CtlKindOf(O.ClsName) <> ckNone) and (BindField(O) <> '') then C.Used:= True;
       if not VisibleChain(O) then Continue;
-      if HasPart(O.ClsName, ['Grid', 'TableView', 'CardView']) and not HasPart(O.ClsName, ['CtrlGrid']) then
+      if IsGrid then
       begin
         if O.Has('Columns') then
           CollectColumnFields(O.Val('Columns'), C.Names)
         else
         begin
-          { cx-style views keep their columns as child objects }
+          { cx-style views keep their columns as child objects, FieldName is the older spelling }
           Names:= TStringList.Create;
           try
             for DS in O.Kids do
               if HasPart(DS.ClsName, ['Column']) and not IsFalse(DS.Val('Visible')) then
-                Names.Add(LowerCase(Unq(DS.Val('DataBinding.FieldName'))));
+                Names.Add(LowerCase(Unq(DS.Val(if DS.Has('FieldName') then 'FieldName' else 'DataBinding.FieldName'))));
             if Names.Count = 0 then C.All:= True else C.Names.AddStrings(Names);
           finally
             Names.Free;
@@ -937,19 +958,20 @@ begin
     end;
     for O in AModel.All do
     begin
-      if not IsPersistentField(O) or not IsTrue(O.Val('Required')) then Continue;
+      var Owner: string:= DataSetOfField(O);
+      if (Owner = '') or not IsTrue(O.Val('Required')) then Continue;
       if IsTrue(O.Val('ReadOnly')) or O.Has('DefaultExpression') or O.Has('AutoGenerateValue')
         or HasPart(O.ClsName, ['AutoInc']) then Continue;
       if O.Has('FieldKind') and not SameText(Trim(O.Val('FieldKind')), 'fkData') then Continue;
-      if not Cover.TryGetValue(LowerCase(Unq(O.Val('DataSet'))), C) then Continue;
+      if not Cover.TryGetValue(LowerCase(Owner), C) then Continue;
       if not C.Used or C.All then Continue;
       FldName:= LowerCase(Unq(O.Val('FieldName')));
       K:= FldName;
       I:= C.Names.IndexOf(K);
-      if I >= 0 then Continue;
+      if (I >= 0) or IsSetInCode(Code, O) then Continue;
       AOut.Add(NewFinding(ACfg, RULE_REQUIRED, AFile, 'warning',
-        'Field ' + Unq(O.Val('FieldName')) + ' of ' + Unq(O.Val('DataSet')) + ' is Required but no visible data-aware control edits it; '
-        + 'the user cannot satisfy the requirement',
+        'Field ' + Unq(O.Val('FieldName')) + ' of ' + Owner + ' is Required but no visible data-aware control edits it; '
+        + 'neither the user nor the code of this unit gives it a value',
         O.Props[O.IndexOfProp('Required')].Line, 1));
     end;
   finally
@@ -1028,6 +1050,13 @@ begin
     if AWants(RULE_TYPEMISM) then CheckTypeMismatch(Model, ACfg, ADfmPath, Found);
     if AWants(RULE_REQUIRED) then CheckRequired(Model, ACfg, ADfmPath, Found);
     if AWants(RULE_DISALLOW) then CheckDisallowed(Model, ACfg, ADfmPath, Found);
+    if AWants(RULE_CREDENTIAL) then
+      for var Leak: TLintFinding in DfmCredentialFindings(ADfmPath) do
+      begin
+        var Item: TLintFinding:= Leak;
+        Item.Severity:= ACfg.ApplySeverity(RULE_CREDENTIAL, Leak.Severity);
+        Found.Add(Item);
+      end;
     Result:= Found.ToArray;
   finally
     Found.Free;

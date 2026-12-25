@@ -1,3 +1,4 @@
+; 2.8: silent when a comment gives the reason or a conditional directive holds the code; a dl:ok marker is no such comment.
 ; 'on E: SomeException do ;' -- an exception handler with an empty body silently
 ; swallows that specific exception. Log it or re-raise. The '.' anchor asserts
 ; 'do' is the handler's last child, so there is no handler-body statement.
@@ -7,10 +8,16 @@
 ; review-marker-unused-on-handler, v151 RMU). The other patterns let one to four
 ; comments follow 'do'. Spelled out because '(comment)+' between two anchors
 ; matched only a single comment in this engine (measured, v151 RMU).
-((exceptionHandler (kDo) @warn .))
+((exceptionHandler (kDo) @warn .)
+  (#not-harmless? @warn "explained-empty"))
 ; 2.7 CLAIMS27-A: 'on E: X do begin end;'. A comment inside the block keeps it silent.
-((exceptionHandler (kDo) @warn . (block (kBegin) . (kEnd))))
-((exceptionHandler (kDo) @warn . (comment) .))
-((exceptionHandler (kDo) @warn . (comment) . (comment) .))
-((exceptionHandler (kDo) @warn . (comment) . (comment) . (comment) .))
-((exceptionHandler (kDo) @warn . (comment) . (comment) . (comment) . (comment) .))
+((exceptionHandler (kDo) @warn . (block (kBegin) . (kEnd)))
+  (#not-harmless? @warn "explained-empty"))
+((exceptionHandler (kDo) @warn . (comment) .)
+  (#not-harmless? @warn "explained-empty"))
+((exceptionHandler (kDo) @warn . (comment) . (comment) .)
+  (#not-harmless? @warn "explained-empty"))
+((exceptionHandler (kDo) @warn . (comment) . (comment) . (comment) .)
+  (#not-harmless? @warn "explained-empty"))
+((exceptionHandler (kDo) @warn . (comment) . (comment) . (comment) . (comment) .)
+  (#not-harmless? @warn "explained-empty"))
