@@ -2,7 +2,8 @@ unit DRagLint.CLI.StaleReindex;
 
 /// <summary>2.4 STALEREIDX24 (owner ruling, RAWBYTESAV24 Q1): before lint / lint-all reads a PROJECT index whose
 /// indexed files changed on disk, an incremental `index --project` refreshes it, so the run lints the code as it is
-/// and not as it was. `--no-reindex` opts out (frozen copies, measurements) and keeps the 2.3 behaviour. Either way one
+/// and not as it was. `--no-reindex` opts out (frozen copies, measurements) and keeps the 2.3 behaviour. A refresh is
+/// announced on stderr before it starts (2.8), because it takes minutes when another engine version built the index. Either way one
 /// stderr line `drag-lint: notice: stale-index -- ...` says what happened, and a --json run carries the same fact as a
 /// note row (rule "stale-index"; a notice, never a finding: no --fail-on, no baseline, no exit code).</summary>
 /// <remarks>Only a project index (scan_type project) whose project file is known (--project, or the one project
@@ -64,6 +65,8 @@ uses
   System.Generics.Collections,
   System.IOUtils,
   DRagLint.Core.Interfaces,
+  DRagLint.Core.Model,
+  DRagLint.Core.Versions, // dl:unit DRagLint.Core.Versions accepted -- the key of the stamp travels with the version compare
   DRagLint.Storage.SQLite,
   DRagLint.Index.Freshness,
   DRagLint.CLI.ConfigAnchor,
@@ -86,9 +89,14 @@ type
     Checked  : Integer;
     /// <summary>Why the index was NOT refreshed ('--no-reindex', 'the index file is read-only', ...); '' when it was.</summary>
     Reason   : string;
+    /// <summary>The older extractor version that built the index: the refresh reads every file again then. '' = the changed files only.</summary>
+    OldEngine: string;
     /// <summary>Wall time of the child index, ms.</summary>
     Ms       : Int64;
   end;
+
+const
+  EXTRACTOR_LIMB = 'v='; { the first limb of the indexer stamp }
 
 var
   { The outcome of the lint run in progress; Default = nothing to say. }
@@ -99,17 +107,31 @@ var
   GMissingExample: string;
   GMissingDb: string;
 
+{ What every stderr line of an outcome starts with. }
+function NoticeHead(const pOutcome: TStaleReindexOutcome): string;
+begin
+  Result:= Format('drag-lint: notice: %s -- %d of %d indexed file(s) had changed since the index was built; ',
+    [STALE_INDEX_NOTICE, pOutcome.Changed, pOutcome.Checked]);
+end;
+
+{ The line before the refresh: what starts now, why it may take long and how to skip it. }
+function RefreshStartsLine(const pOutcome: TStaleReindexOutcome): string;
+begin
+  Result:= NoticeHead(pOutcome) + Format('reindexing now, before linting (index --project "%s" --db "%s"). ', [pOutcome.Project, pOutcome.Db]);
+  if pOutcome.OldEngine <> '' then
+    Result:= Result + Format('Extractor %s built this index and this engine has %s, so every file is read again: this can take minutes. ',
+      [pOutcome.OldEngine, DRAGLINT_EXTRACTOR_VERSION]);
+  Result:= Result + '--no-reindex lints the index as it is.';
+end;
+
 { The stderr notice of an outcome: '' when it is not stale. }
 function StaleIndexNoticeLine(const pOutcome: TStaleReindexOutcome): string;
 begin
   if not pOutcome.Stale then Exit('');
-  Result:= Format('drag-lint: notice: %s -- %d of %d indexed file(s) had changed since the index was built; ',
-    [STALE_INDEX_NOTICE, pOutcome.Changed, pOutcome.Checked]);
+  Result:= NoticeHead(pOutcome);
   if pOutcome.Reindexed then
-  begin
-    Result:= Result + Format('reindexed incrementally before linting (index --project "%s" --db "%s", %d ms). ' +
+    Result:= Result + (if pOutcome.OldEngine = '' then 'reindexed incrementally' else 'reindexed completely') + Format(' before linting (index --project "%s" --db "%s", %d ms). ' +
       '--no-reindex lints the index as it is.', [pOutcome.Project, pOutcome.Db, pOutcome.Ms]);
-  end
   else
     Result:= Result + Format('NOT reindexed (%s): findings may describe the code as it was.', [pOutcome.Reason]);
 end;
@@ -163,6 +185,8 @@ begin
   Result.Stale  := Rep.Verdict = fvStale;
   Result.Changed:= Rep.Changed;
   Result.Checked:= Rep.Checked;
+  var BuiltBy: string:= FingerprintVersionLimb(Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY), EXTRACTOR_LIMB);
+  if (BuiltBy <> '') and (CompareDottedVersions(BuiltBy, DRAGLINT_EXTRACTOR_VERSION) < 0) then Result.OldEngine:= BuiltBy;
   if Result.Stale then
     Result.Project:= if TFile.Exists(pProject) then pProject else ProjectFileOfStore(Store);
 end;
@@ -179,6 +203,8 @@ begin
     Result.Reason:= 'no project file is known for this index; pass --project <file.dproj>'
   else if IndexWritable(Result.Db, Why) then
   begin
+    Writeln(ErrOutput, RefreshStartsLine(Result));
+    Flush(ErrOutput); { a redirected stderr is written at the end of the run otherwise }
     var Started: UInt64:= TThread.GetTickCount64;
     Result.Reindexed:= ReindexOwnerProject(Result.Project, Result.Db, pVerb, pArgs.LibraryDbs);
     Result.Ms:= TThread.GetTickCount64 - Started;
