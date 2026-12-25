@@ -159,7 +159,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.LintFile (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.LintFolder (DRagLint.Lint.Linter.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.CheckDfmCredentials, DRagLint.Lint.Linter.CollectDfmParseErrors, DRagLint.Lint.Linter.EmptyBranchIsCommented, DRagLint.Lint.Linter.IsBinaryFormBytes, DRagLint.Lint.Linter.SqlConcatIsDigitsOnly, DRagLint.Lint.Linter.TLinter.HarvestExceptions, DRagLint.Lint.Linter.TLinter.QueryRulesFor (+16 more)</para>
+      /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.CheckDfmCredentials, DRagLint.Lint.Linter.CollectDfmParseErrors, DRagLint.Lint.Linter.EmptyBranchIsCommented, DRagLint.Core.FormText.IsBinaryForm, DRagLint.Lint.Linter.SqlConcatIsDigitsOnly, DRagLint.Lint.Linter.TLinter.HarvestExceptions, DRagLint.Lint.Linter.TLinter.QueryRulesFor (+16 more)</para>
       /// <para>Complexity: 24 (cyclomatic, outer body), 139 lines (full implementation)</para>
       /// <para>Reads: FOnlyRuleId, FDisabledRuleIds, FExcUnit, FQueryRules, FLanguage</para>
       /// <para>Touches: file system</para>
@@ -441,6 +441,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.FormText,
   DRagLint.Parser.Delphi13,
   DRagLint.Lint.ExceptionNaming,
   DRagLint.Diagnostics.ParseCache,
@@ -1055,18 +1056,6 @@ begin
   Visit(ARoot);
 end; // procedure
 
-// B30: True for a binary form file -- the FF 0A 00 resource header, or a bare 'TPF0' stream (same test as
-// DRagLint.Parser.DFM.IsBinaryDfmBytes, which is implementation-private there).
-function IsBinaryFormBytes(const ABytes: TBytes): Boolean;
-const
-  RES_HEADER_FIRST = $FF;
-  TPF0_SIGNATURE: array[0..3] of Byte = ($54, $50, $46, $30); // 'TPF0'
-begin
-  if Length(ABytes) = 0 then Exit(False);
-  if ABytes[0] = RES_HEADER_FIRST then Exit(True);
-  Result:= (Length(ABytes) >= Length(TPF0_SIGNATURE)) and CompareMem(@ABytes[0], @TPF0_SIGNATURE[0], Length(TPF0_SIGNATURE));
-end; // function
-
 // v0.76 (#10 security): scan a parsed DFM tree for a credential-named property
 // (Password/Pwd/Secret/ApiKey/...) assigned a non-empty string LITERAL. A secret
 // checked into a form resource is an anti-pattern (it ships in the exe and lands
@@ -1316,17 +1305,17 @@ begin
     // v0.86 (Task 3): transcode ANSI/UTF-16 sources to valid UTF-8 before the
     // parse/slice pipeline (both assume UTF-8). This is the direct lint/lint-all
     // path; without it a valid CP1252 file (SOFTWID class) errored here.
-    var RawBytes: TBytes:= TFile.ReadAllBytes(AFilePath);
-    { B30: a binary .dfm (resource header FF 0A 00, or a bare TPF0 stream) holds no text for the DFM grammar;
-      say so instead of a bogus 1:1 parse error (same signature test as DRagLint.Parser.DFM.IsBinaryDfmBytes). }
-    if SameText(ExtractFileExt(AFilePath), '.dfm') and IsBinaryFormBytes(RawBytes) then
+    { 2.8 SIBLING28: a binary .dfm is linted as the text the IDE shows for it; the places are those of that text }
+    var RawBytes: TBytes:= if SameText(ExtractFileExt(AFilePath), '.dfm') then ReadFormBytes(AFilePath) else TFile.ReadAllBytes(AFilePath);
+    { B30: one that is still binary here is damaged; say so instead of a bogus 1:1 parse error. }
+    if SameText(ExtractFileExt(AFilePath), '.dfm') and IsBinaryForm(RawBytes) then
     begin
       if Wants('parser-error') then
       begin
         var BinF: TLintFinding:= Default(TLintFinding);
         BinF.RuleId  := 'parser-error';
         BinF.Severity:= 'warning';
-        BinF.Message := 'Binary DFM (TPF0) -- not linted; save as Text DFM in the IDE to lint this file';
+        BinF.Message := 'Binary DFM (TPF0) that cannot be read as a form: damaged or cut short -- not linted';
         BinF.FilePath:= AFilePath;
         BinF.StartLine:= 1;
         BinF.StartCol := 1;

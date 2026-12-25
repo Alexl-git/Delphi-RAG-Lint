@@ -62,7 +62,7 @@ type
     /// dfm-master-without-fields, dfm-control-field-type-mismatch, dfm-required-field-without-control (persistent fields,
     /// i.e. field objects in the form file; runtime fields are not seen) and disallowed-dfm-property (policy entries of
     /// the config block disallowed.names whose name starts with dfm: -- dfm:TClass.Prop, dfm:*.Prop, dfm:TClass.Prop=Value).
-    /// Binary form files are skipped. Query-like datasets (SQL, CommandText, Params, ProviderName) never get
+    /// A binary form file is read as its text. Query-like datasets (SQL, CommandText, Params, ProviderName) never get
     /// dfm-master-without-fields because their parameters link by name.</summary>
     /// <param name="ACtx">The file being linted; ACtx.DfmPath is not empty when this is called.</param>
     /// <returns>Findings (FilePath may be the .dfm); nil when none.</returns>
