@@ -1244,7 +1244,7 @@ end
 
 ## dfm-property-not-declared
 
-A .dfm sets a property that the component's class and its ancestors do not declare -- the form fails to load or silently drops the setting
+A .dfm sets a property that the component's class and its ancestors do not declare, or declare without publishing it -- the form fails to load or silently drops the setting
 
 Somebody made a label of the edit field, in the code and in the form file, and left one line of the edit field behind. The program compiles, and the window fails with "Property MaxLength does not exist" when it is opened.
 

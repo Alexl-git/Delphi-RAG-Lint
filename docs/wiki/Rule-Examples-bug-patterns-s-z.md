@@ -406,7 +406,7 @@ end;
 
 ## source-utf8-without-bom
 
-UTF-8 text in a unit without a byte order mark or {$CODEPAGE UTF8}: dcc reads it in the ANSI code page and string literals compile garbled
+UTF-8 text in a unit without a byte order mark: dcc reads it in the ANSI code page and string literals compile garbled
 
 The editor saved the unit as UTF-8 without the mark at the start of the file. The compiler reads it in the code page of Windows, and the user sees two wrong characters. Save the file as "UTF-8 with BOM", or write the character with its number.
 
@@ -2108,7 +2108,8 @@ procedure PrintAll(ACount: Integer);
 begin
   for var I: Integer := 1 to ACount do
   begin
-    Writeln(I);
+    Write(I);
+    Writeln(' of ', ACount);
 end;
 ```
 
@@ -2119,7 +2120,8 @@ procedure PrintAll(ACount: Integer);
 begin
   for var I: Integer := 1 to ACount do
   begin
-    Writeln(I);
+    Write(I);
+    Writeln(' of ', ACount);
   end;
 end;
 ```

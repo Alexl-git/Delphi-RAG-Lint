@@ -352,7 +352,7 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "b1c524461bfdfe06a2b1528550e631f7140f8e21d918641aa6fd80e7428aa573",
+    "hash": "329e7cdd2808306fff4052e89d03dcd93fcad81b47ed3025c587bd2a7fa2ce3d",
     "version": "2.6.0"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -400,7 +400,7 @@
     "version": "2.6.0"
   },
   "features/drag-lint-chart-panel.md": {
-    "hash": "6ce0b8a1c6bc803679342a04a66d2810dc702b74bb59c313e3ede65a3ed351a3",
+    "hash": "72f72cb2c61391abd1f8d643611ae975d8fb1c5e5f907862d7bc3e6787f7802c",
     "version": "2.6.0"
   },
   "features/drag-lint-graph-dockable.md": {
@@ -740,7 +740,7 @@
     "version": "2.6.0"
   },
   "features/installed-layout-v2.md": {
-    "hash": "5408331891b1797cbaf2aa61d1b9176f35347d27650c016e17080090bb2d49c9",
+    "hash": "1525fe8d1f69c9c0ec3e127dc7e02130316a80675e19b758b2425e9253f578c6",
     "version": "2.6.0"
   },
   "features/interface-implementors.md": {
@@ -812,7 +812,7 @@
     "version": "2.6.0"
   },
   "features/lint-rules.md": {
-    "hash": "c127bf6211a54c4d4b5efd32ff988dbd83e4298f7f30aa941e52725b5ea9b4eb",
+    "hash": "3a9673a77972b6d773acd8809a03e7a64251dabe3573ebe789593620ae076620",
     "version": "2.6.0"
   },
   "features/lint-tree.md": {
@@ -1396,8 +1396,8 @@
     "version": "2.6.0"
   },
   "features/typed-rules.md": {
-    "hash": "8e23a7ba6cd2795f7fc641b939de4a01514e2f7285e80225495a00d0006e432d",
-    "version": "2.5.0"
+    "hash": "f36aa6b9c4b25312e3f3efb0b1467bb82dfc07f238db0474a7b7de0d5b150775",
+    "version": "2.6.0"
   },
   "features/ui-theme-and-fonts.md": {
     "hash": "3678b0aff99af5832c15491320e05b58d6fe63d0847b53591dc24380659594f9",

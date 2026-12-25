@@ -1,7 +1,7 @@
 ---
 rule: unbalanced-begin-end
 wrong-no-compile: one "end" is missing
-no-proof: a missing "end" is reported as a syntax error so far, not by this rule
+also: parser-error, syntax-error
 ---
 
 # unbalanced-begin-end
@@ -15,7 +15,8 @@ procedure PrintAll(ACount: Integer);
 begin
   for var I: Integer := 1 to ACount do
   begin
-    Writeln(I);
+    Write(I);
+    Writeln(' of ', ACount);
 end;
 ```
 
@@ -26,7 +27,8 @@ procedure PrintAll(ACount: Integer);
 begin
   for var I: Integer := 1 to ACount do
   begin
-    Writeln(I);
+    Write(I);
+    Writeln(' of ', ACount);
   end;
 end;
 ```
