@@ -284,6 +284,7 @@ begin
     TDirectory.CreateDirectory(Proj);
     TDirectory.CreateDirectory(LibDir);
     TDirectory.CreateDirectory(Cache);
+    var OldCacheDir: string:= GetEnvironmentVariable('DRAGLINT_RULE_CACHE_DIR');
     SetEnvironmentVariable('DRAGLINT_RULE_CACHE_DIR', PChar(Cache));
     SetEnvironmentVariable('DRAGLINT_RULE_CACHE', nil);
     try
@@ -481,7 +482,7 @@ begin
     finally
       SetEnvironmentVariable('DRAGLINT_PROFILE', nil);
       SetEnvironmentVariable('DRAGLINT_RULE_CACHE', nil);
-      SetEnvironmentVariable('DRAGLINT_RULE_CACHE_DIR', nil);
+      SetEnvironmentVariable('DRAGLINT_RULE_CACHE_DIR', if OldCacheDir = '' then nil else PChar(OldCacheDir));
     end;
   finally
     Fx.Free;

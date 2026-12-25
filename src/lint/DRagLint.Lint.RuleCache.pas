@@ -166,8 +166,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.RuleCache.TRuleCache.Save (DRagLint.Lint.RuleCache.pas), DRagLint.Lint.RuleCache.TRuleCache.SweepStaleTmp (DRagLint.Lint.RuleCache.pas), DRagLint.Lint.RuleCache.TRuleCache.TryLoad (DRagLint.Lint.RuleCache.pas)</para>
     /// <para>Calls: Copy, System.SysUtils.ExpandFileName, System.SysUtils.GetEnvironmentVariable, System.SysUtils.LowerCase/1</para>
-    /// <para>Returns: TPath.Combine(Dir, 'rules-' + Copy(H, 1, HASH_HEX_CHARS) + '.json')</para>
-    /// <para>Touches: file system</para>
+    /// <para>Returns: TPath.Combine(Dir, ENTRY_PREFIX + Copy(H, 1, HASH_HEX_CHARS) + ENTRY_EXT)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.ExpandFileName"/>
     /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
@@ -183,24 +182,26 @@ type
     /// <param name="AWhy">Why there is no entry, when the result is False.</param>
     /// <returns>True when a well-formed entry was read. The caller still compares keys.</returns>
     /// <remarks>
-    /// Never raises: a missing, truncated or malformed file is a miss.
+    /// Never raises: a missing, truncated or malformed file is a miss. An entry read counts as new again (2.8): its
+    /// last-write time is moved to now when it is more than a day old.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Lint.RuleCache.FindingFromJson, DRagLint.Lint.RuleCache.TRuleCache.PathFor, System.JSON.TJSONAncestor.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.TEncoding.GetUTF8</para>
+    /// <para>Calls: Default, DRagLint.Lint.RuleCache.FindingFromJson, DRagLint.Lint.RuleCache.MarkUsed, DRagLint.Lint.RuleCache.TRuleCache.PathFor, System.JSON.TJSONAncestor.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Returns: False; True</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Mutates: AEntry (out), AWhy (out)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.RuleCache.FindingFromJson"/>
+    /// <seealso cref="DRagLint.Lint.RuleCache.MarkUsed"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.PathFor"/>
     /// <seealso cref="System.JSON.TJSONAncestor.Value"/>
     /// <seealso cref="System.JSON.TJSONValue.GetValue"/>
-    /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function TryLoad(const AProjectDb: string; out AEntry: TRuleCacheEntry; out AWhy: string): Boolean; static;
-    /// <summary>Writes AEntry for AProjectDb atomically (temp file, then rename over).</summary>
+    /// <summary>Writes AEntry for AProjectDb atomically (temp file, then rename over). A new entry also keeps the folder
+    /// within its limits: the 500 newest entries, none older than 30 days (2.8).</summary>
     /// <param name="AProjectDb">The project index path.</param>
     /// <param name="AEntry">The entry to store.</param>
     /// <param name="AWhy">Why nothing was written, when the result is False.</param>
@@ -208,17 +209,17 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.RuleCache.FindingToJson, DRagLint.Lint.RuleCache.TRuleCache.PathFor, MoveFileEx, PChar, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2 (+6 more)</para>
+    /// <para>Calls: DeleteFile, DRagLint.Lint.RuleCache.FindingToJson, DRagLint.Lint.RuleCache.SweepOldEntries, DRagLint.Lint.RuleCache.TRuleCache.PathFor, MoveFileEx, PChar, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0 (+7 more)</para>
     /// <para>Returns: False; True</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Mutates: AWhy (out)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.RuleCache.FindingToJson"/>
+    /// <seealso cref="DRagLint.Lint.RuleCache.SweepOldEntries"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.PathFor"/>
     /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
     /// <seealso cref="System.JSON.TJSONArray.Add"/>
-    /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Save(const AProjectDb: string; const AEntry: TRuleCacheEntry; out AWhy: string): Boolean; static;
@@ -231,15 +232,15 @@ type
     /// is left alone (a running writer owns it); so is this process's own. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Common.AcquireIndexLock (DRagLint.CLI.Common.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Cardinal, CloseHandle, Copy, DRagLint.Lint.RuleCache.TRuleCache.PathFor, OpenProcess, PChar, System.SysUtils.DeleteFile, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.StrToIntDef, WaitForSingleObject</para>
+    /// <para>Calls: Cardinal, CloseHandle, Copy, DeleteFile, DRagLint.Lint.RuleCache.TRuleCache.PathFor, OpenProcess, PChar, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.StrToIntDef, WaitForSingleObject</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.PathFor"/>
-    /// <seealso cref="System.SysUtils.DeleteFile"/>
     /// <seealso cref="System.SysUtils.ExtractFileDir"/>
     /// <seealso cref="System.SysUtils.ExtractFileName"/>
     /// <seealso cref="System.SysUtils.StrToIntDef"/>
+    /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.Enabled"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SweepStaleTmp(const AProjectDb: string): Integer; static;
@@ -253,13 +254,30 @@ uses
   , System.JSON
   , System.Hash
   , System.StrUtils
+  , System.DateUtils
+  , System.Math
+  , System.Diagnostics
+  , System.Generics.Collections
+  , System.Generics.Defaults
+  , System.RegularExpressions
   ;
 
 const
   CACHE_FORMAT = 1;
   DWORD_BITS   = 32; { a FILETIME / file size arrives as two DWORD halves }
   HASH_HEX_CHARS = 16; { enough to keep index paths apart; the key still names the full path }
-
+  ENTRY_PREFIX = 'rules-';
+  ENTRY_EXT    = '.json';
+  { 2.8 SIBLING28: the limits of the folder. One entry per index PATH was kept for ever, so every index built at a temporary
+    path left one: 345,706 files, 592 MB on a machine that builds test indexes all day. }
+  ENTRY_FILE_RX = '^rules-[0-9a-f]{16}\.json(\.tmp-[0-9]+)?$'; { what Save writes, and nothing else }
+  KEEP_ENTRIES  = 500;
+  KEEP_DAYS     = 30;
+  TMP_KEEP_DAYS = 1;           { a writer that was stopped }
+  TICKS_PER_DAY: Int64 = Int64(24) * 60 * 60 * 10 * 1000 * 1000; { a FILETIME counts 100 ns }
+  LOCK_FILE     = 'rules-sweep.lock';
+  SWEEP_EVERY_MINUTES = 10;
+  SWEEP_BUDGET_MS     = 2000;  { a large backlog goes in several sweeps }
 { size:lastwrite-FILETIME of one file, or '-' when it does not exist or cannot be read.
 
   READ THROUGH A HANDLE, not GetFileAttributesEx: for a file another process holds
@@ -342,7 +360,7 @@ begin
     Dir:= TPath.Combine(Local, 'drag-lint\cache');
   end;
   var H: string:= THashSHA2.GetHashString(LowerCase(ExpandFileName(AProjectDb)));
-  Result:= TPath.Combine(Dir, 'rules-' + Copy(H, 1, HASH_HEX_CHARS) + '.json');
+  Result:= TPath.Combine(Dir, ENTRY_PREFIX + Copy(H, 1, HASH_HEX_CHARS) + ENTRY_EXT);
 end;
 
 function FindingToJson(const F: TLintFinding): TJSONObject;
@@ -389,6 +407,17 @@ begin
   Result.ScopeLine  := O.GetValue<Integer>('scope_line'  );
 end;
 
+{ An entry that serves a hit counts as new again, so the sweep drops what nobody reads. Once a day is enough. }
+procedure MarkUsed(const APath: string);
+begin
+  try
+    var NowUtc: TDateTime:= TTimeZone.Local.ToUniversalTime(Now);
+    if TFile.GetLastWriteTimeUtc(APath) < IncDay(NowUtc, -1) then TFile.SetLastWriteTimeUtc(APath, NowUtc);
+  except  // dl:ok try-except-swallowed@2bb3 -- REVIEWED 2026-12-25 (SIBLING28): the entry was read; only its age stays
+    on E: Exception do Exit; { read-only or just replaced: the entry was read, nothing else matters }
+  end;
+end;
+
 class function TRuleCache.TryLoad(const AProjectDb: string; out AEntry: TRuleCacheEntry; out AWhy: string): Boolean;
 begin
   Result:= False;
@@ -419,6 +448,7 @@ begin
       for var V: TJSONValue in O.GetValue<TJSONArray>('findings') do
         AEntry.Findings:= AEntry.Findings + [FindingFromJson(V as TJSONObject)];
       Result:= True;
+      MarkUsed(Path);
     except
       { A cache that cannot be read is a MISS by contract (AC8), never an error:
         the run computes live and the next write replaces the file. The reason
@@ -463,6 +493,87 @@ begin
   end;
 end;
 
+type
+  TCacheFile = record
+    Path   : string;
+    Written: Int64; { last write, as a FILETIME (UTC) }
+  end;
+
+function TicksOf(const ATime: TFileTime): Int64;
+begin
+  Result:= (Int64(ATime.dwHighDateTime) shl DWORD_BITS) or ATime.dwLowDateTime;
+end;
+
+{ The entries that go: a temp file older than TMP_KEEP_DAYS, an entry older than KEEP_DAYS, and all but the KEEP_ENTRIES
+  newest; oldest first. Files with any other name are never listed. }
+function EntriesToDrop(const ADir: string; ANow: Int64): TArray<TCacheFile>;
+var
+  Found: TSearchRec;
+begin
+  Result:= nil;
+  var Drop: TList<TCacheFile>:= TList<TCacheFile>.Create;
+  var Kept: TList<TCacheFile>:= TList<TCacheFile>.Create;
+  try
+    var Name: TRegEx:= TRegEx.Create(ENTRY_FILE_RX);
+    if System.SysUtils.FindFirst(TPath.Combine(ADir, ENTRY_PREFIX + '*'), faNormal, Found) = 0 then
+    try
+      repeat
+        if not Name.IsMatch(Found.Name) then Continue;
+        var Item: TCacheFile;
+        Item.Path   := TPath.Combine(ADir, Found.Name);
+        Item.Written:= TicksOf(Found.FindData.ftLastWriteTime);
+        var IsEntry: Boolean:= EndsStr(ENTRY_EXT, Found.Name);
+        var Days: Integer:= if IsEntry then KEEP_DAYS else TMP_KEEP_DAYS;
+        if Item.Written < ANow - Days * TICKS_PER_DAY then Drop.Add(Item)
+        else if IsEntry then Kept.Add(Item);
+      until System.SysUtils.FindNext(Found) <> 0;
+    finally
+      System.SysUtils.FindClose(Found);
+    end;
+    var ByAge: IComparer<TCacheFile>:= TComparer<TCacheFile>.Construct(
+      function(const L, R: TCacheFile): Integer
+      begin
+        Result:= CompareValue(L.Written, R.Written);
+      end);
+    Drop.Sort(ByAge);
+    Kept.Sort(ByAge);
+    for var I: Integer:= 0 to Kept.Count - KEEP_ENTRIES - 1 do Drop.Add(Kept[I]);
+    Result:= Drop.ToArray;
+  finally
+    Kept.Free;
+    Drop.Free;
+  end;
+end;
+
+{ Keeps the folder within its limits. Safe beside other runs: the lock file lets one sweep run at a time and at most one per
+  SWEEP_EVERY_MINUTES; a file somebody reads stays; an entry dropped just after another run wrote it is a miss, never a
+  wrong answer. Says nothing and never raises: a sweep is housekeeping. }
+procedure SweepOldEntries(const ADir: string);
+begin
+  var LockPath: string:= TPath.Combine(ADir, LOCK_FILE);
+  var NowUtc: TDateTime:= TTimeZone.Local.ToUniversalTime(Now);
+  var Stamp: TFileTime;
+  GetSystemTimeAsFileTime(Stamp);
+  try
+    if TFile.Exists(LockPath) and (TFile.GetLastWriteTimeUtc(LockPath) > IncMinute(NowUtc, -SWEEP_EVERY_MINUTES)) then Exit;
+    var Lock: THandle:= CreateFile(PChar(LockPath), GENERIC_WRITE, 0, nil, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
+    if Lock = INVALID_HANDLE_VALUE then Exit; { another run sweeps }
+    try
+      SetFileTime(Lock, nil, nil, @Stamp);
+      var Watch: TStopwatch:= TStopwatch.StartNew;
+      for var Item: TCacheFile in EntriesToDrop(ADir, TicksOf(Stamp)) do
+      begin
+        if Watch.ElapsedMilliseconds > SWEEP_BUDGET_MS then Break;
+        Winapi.Windows.DeleteFile(PChar(Item.Path));
+      end;
+    finally
+      CloseHandle(Lock);
+    end;
+  except  // dl:ok try-except-swallowed@2bb3 -- REVIEWED 2026-12-25 (SIBLING28): cleaning is optional, the next sweep tries again
+    on E: Exception do Exit; { a folder that cannot be listed: the next sweep tries again }
+  end;
+end;
+
 class function TRuleCache.Save(const AProjectDb: string; const AEntry: TRuleCacheEntry; out AWhy: string): Boolean;
 begin
   Result:= False;
@@ -493,6 +604,7 @@ begin
     var Tmp: string:= Path + '.tmp-' + IntToStr(GetCurrentProcessId);
     try
       TDirectory.CreateDirectory(ExtractFileDir(Path));
+      var IsNew: Boolean:= not TFile.Exists(Path);
       TFile.WriteAllText(Tmp, O.ToJSON, TEncoding.UTF8);
       if not MoveFileEx(PChar(Tmp), PChar(Path), MOVEFILE_REPLACE_EXISTING) then
       begin
@@ -501,6 +613,7 @@ begin
         Exit;
       end;
       Result:= True;
+      if IsNew then SweepOldEntries(ExtractFileDir(Path)); { only a new entry makes the folder grow }
     except
       { Not writing a cache costs one slow lint later and nothing else; the
         caller prints AWhy as `rule-cache: skipped (<why>)`. }
