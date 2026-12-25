@@ -9,6 +9,8 @@ uses
 
 procedure StartOnce(AThread: TThread);
 procedure ReadLater(AThread: TThread);
+procedure StopOne(AThread: TThread; AIsOwn: Boolean);
+procedure StopLate(AThread: TThread; AIsOwn: Boolean);
 
 implementation
 
@@ -27,6 +29,25 @@ begin
   AThread.FreeOnTerminate:= True;
   AThread.Start;
   AThread.Priority:= tpLower; // HIT
+end;
+
+procedure StopOne(AThread: TThread; AIsOwn: Boolean);
+begin
+  if AIsOwn then begin
+    AThread.FreeOnTerminate:= True;
+  end else begin
+    AThread.Start;
+    AThread.WaitFor;
+  end;
+end;
+
+procedure StopLate(AThread: TThread; AIsOwn: Boolean);
+begin
+  if AIsOwn then begin
+    AThread.FreeOnTerminate:= True;
+  end;
+  AThread.Start;
+  AThread.WaitFor; // HIT
 end;
 
 end.

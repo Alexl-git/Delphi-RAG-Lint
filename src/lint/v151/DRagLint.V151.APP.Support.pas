@@ -1434,11 +1434,23 @@ const
     'BCRYPT_CHAIN_MODE_ECB|EVP_(?:des|rc2|rc4)\w*|EVP_\w+_ecb|DES_ecb_encrypt|TIdBlockCipherIntercept)\b(?!\s*=\s*(?:class|\$|\d))';
   { PREC28-B: the name stands in the value list of an enumeration being declared: 'TMode = (cmCBC, cmECB' uses nothing }
   OWN_ENUM_RE = '(?:;|\btype)\s*\w+\s*=\s*\([^()]*$';
+  { PREC28-B: a translated C header declares every cipher of the library and loads it by name: no line of that uses one }
+  IMPORT_BEFORE_RE = '(?:\b(?:function|procedure)\s+|@\s*|\bLoad\w*\s*\([^;()]*)$';
+  IMPORT_AFTER_RE  = '^\s*(?:,\s*\w+)*\s*:\s*(?:function|procedure|T\w+)\b';
 var
   M: TMatch;
+
+  function IsImport: Boolean;
+  begin
+    { the masked text is long: a window around the name is enough }
+    var From: Integer:= if M.Index > 200 then M.Index - 200 else 1;
+    Result:= TRegEx.IsMatch(Copy(ASrc.Masked, From, M.Index - From), IMPORT_BEFORE_RE, [roIgnoreCase])
+      or TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, 200), IMPORT_AFTER_RE, [roIgnoreCase]);
+  end;
+
 begin
   for M in TRegEx.Matches(ASrc.Masked, CIPHER_RE, [roIgnoreCase]) do
-    if not TRegEx.IsMatch(Copy(ASrc.Masked, 1, M.Index - 1), OWN_ENUM_RE, [roIgnoreCase]) then
+    if not IsImport and not TRegEx.IsMatch(Copy(ASrc.Masked, 1, M.Index - 1), OWN_ENUM_RE, [roIgnoreCase]) then
     AOut.Add(MakeFinding(ASrc, APath, RULE_WEAK_CIPHER, 'warning',
       'The cipher or mode ' + M.Value + ' is broken or leaks plaintext structure (DES, 3DES, RC2, RC4, ECB) -- use AES in GCM or CBC mode with a random IV.',
       M.Index + 1, M.Index + 1 + M.Length));

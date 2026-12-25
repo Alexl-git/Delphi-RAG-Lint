@@ -23,6 +23,8 @@ function CollectOwn(ACount: Integer): Integer;
 function CollectCounted(ACount: Integer): Integer;
 function Parsed(const AText: string): Extended;
 function Compared(const AText: string): Boolean;
+function Hashed(const ASource: TArray<Byte>): Byte;
+function HashedLate(const ASource: TArray<Byte>): Byte;
 
 implementation
 
@@ -69,6 +71,24 @@ var
   Number: Extended;
 begin
   Result:= Number > 0; // HIT
+end;
+
+function Hashed(const ASource: TArray<Byte>): Byte;
+var
+  Key: array [0 .. 20] of Byte;
+begin
+  Move(ASource[0], Key[1], 16);
+  FillChar(Key[17], 4, 0);
+  Result:= Key[2];
+end;
+
+function HashedLate(const ASource: TArray<Byte>): Byte;
+var
+  Key: array [0 .. 20] of Byte;
+  Copied: array [0 .. 20] of Byte;
+begin
+  Move(Key[0], Copied[1], 16); // HIT
+  Result:= Copied[2];
 end;
 
 end.

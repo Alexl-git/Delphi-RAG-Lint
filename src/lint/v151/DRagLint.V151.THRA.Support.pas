@@ -1733,6 +1733,21 @@ var
   R: TThrRoutine;
   Name: string;
   Fired: Boolean;
+
+  { 2.8 PREC28-B: 'if IsOwn then T.FreeOnTerminate := True else begin T.Resume; T.WaitFor; end': two ways, never both }
+  function InOtherBranch(AFrom, ATo: Integer): Boolean;
+  begin
+    var Depth: Integer:= 0;
+    for var I: Integer:= AFrom to ATo do
+    begin
+      var T: string:= AScan.L(I);
+      if (T = 'begin') or (T = 'try') or (T = 'case') then Inc(Depth)
+      else if T = 'end' then Dec(Depth)
+      else if (T = 'else') and ((Depth < 0) or ((Depth = 0) and (AScan.L(I - 1) = 'true'))) then Exit(True);
+    end;
+    Result:= False;
+  end;
+
 begin
   for Idx:= 0 to AScan.Routines.Count - 1 do
   begin
@@ -1747,6 +1762,7 @@ begin
       begin
         if not ((AScan.L(M) = Name) and (AScan.L(M - 1) <> '.') and (AScan.L(M + 1) = '.')
           and ((AScan.L(M + 2) = 'start') or (AScan.L(M + 2) = 'resume'))) then Continue;
+        if InOtherBranch(K + 3, M) then Break;
         Fired:= False;
         Q:= M + 3;  // dl:ok magic-literal@419d -- REVIEWED 2026-11-13 v151 THR-A: token lookahead offset in a fixed pattern, or a documented bound
         while (Q < R.BodyEnd) and not Fired do

@@ -4218,7 +4218,14 @@ var
     ProcessDefProcs. A qualified target is credited to every class of the unit with that field: which one is meant
     needs types, and a missed report is better than a wrong one. }
   procedure CreditForeignWrites(const ANode: TTSNode; AClassMap: TDictionary<string, Integer>;
-    AWriteMaps: TArray<TDictionary<string, Integer>>; AFieldMaps: TArray<TDictionary<string, Boolean>>; AOwner: Integer);
+    AWriteMaps: TArray<TDictionary<string, Integer>>; AFieldMaps: TArray<TDictionary<string, Boolean>>; AOwner, AResult: Integer);
+
+    { `Result.FKind := x` with the field in the class the function returns: CreditResultFieldWrites knows whose it is. }
+    function IsOwnResultField(const ADot: TTSNode): Boolean;
+    begin
+      Result:= (AResult >= 0) and SameText(Trim(NodeStr(ADot.ChildByField('lhs'))), 'result')
+        and AFieldMaps[AResult].ContainsKey(LhsMemberIdent(ADot));
+    end;
 
     procedure CreditAll(const AField: string);
     begin
@@ -4245,7 +4252,7 @@ var
         end;
         if Cur.NodeType = 'exprDot' then
         begin
-          CreditAll(LhsMemberIdent(Cur));
+          if not IsOwnResultField(Cur) then CreditAll(LhsMemberIdent(Cur));
           Cur:= Cur.ChildByField('lhs');
         end
         else if Cur.NamedChildCount > 0 then
@@ -4258,11 +4265,13 @@ var
   begin
     if ANode.IsNull then Exit;
     var Owner: Integer:= AOwner;
+    var ResIdx: Integer:= AResult;
     if ANode.NodeType = 'defProc' then
     begin
       var HdrN: TTSNode:= ANode.ChildByField('header');
       if not HdrN.IsNull then
       begin
+        if HdrN.ChildByField('type').IsNull or not AClassMap.TryGetValue(LowerCase(Trim(NodeStr(HdrN.ChildByField('type')))), ResIdx) then ResIdx:= -1;
         var Full: string:= LowerCase(Trim(NodeStr(HdrN.ChildByField('name'))));
         var Dot: Integer:= LastDelimiter('.', Full);
         if (Dot > 0) and not AClassMap.TryGetValue(Copy(Full, 1, Dot - 1), Owner) then Owner:= -1;
@@ -4278,7 +4287,7 @@ var
           CreditTarget(ArgsN.NamedChild(A));
     end;
     for var I:= 0 to ANode.NamedChildCount - 1 do
-      CreditForeignWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps, Owner);
+      CreditForeignWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps, Owner, ResIdx);
   end;
 
   { Main referenced-never-set check. }
@@ -4323,7 +4332,7 @@ var
         CreditPropertyFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps, -1);
         CreditCastFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps);
         CreditResultFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps);
-        CreditForeignWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps, -1);
+        CreditForeignWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps, -1, -1);
 
         { Emit findings for fields with >= 1 read and 0 writes. }
         for I:= 0 to Classes.Count - 1 do

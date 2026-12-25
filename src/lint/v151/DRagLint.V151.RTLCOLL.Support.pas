@@ -912,7 +912,7 @@ begin
   if not (ContainsText(AMasked, 'StringList') and (ContainsText(AMasked, '.Find') or ContainsText(AMasked, 'Duplicates'))) then Exit;
   Scan:= TScan.Create(AMasked, SL_TYPES);
   try
-    var Re: TRegEx:= TRegEx.Create('(?<![\w.])(?:Self\s*\.\s*)?(' + IDENT + ')\s*\.\s*(Find\s*\(|Duplicates\s*:=)', [roIgnoreCase]);
+    var Re: TRegEx:= TRegEx.Create('(?<![\w.])(?:Self\s*\.\s*)?(' + IDENT + ')\s*\.\s*(Find\s*\(|Duplicates\s*:=(?!\s*dupAccept\b))', [roIgnoreCase]);
     for var M: TMatch in Re.Matches(AMasked) do
     begin
       var Nm: string:= M.Groups[1].Value;
@@ -920,7 +920,7 @@ begin
       if not (Scan.Qualifies(Idx, Nm) and Scan.CreatedIn(Idx, Nm)) then Continue;
       var Sc: string:= Scan.ScopeText(Idx, Nm);
       var N: string:= '(?<![\w.])(?:Self\s*\.\s*)?' + Esc(Nm);
-      if TRegEx.IsMatch(Sc, N + '\s*\.\s*Sorted\s*:=\s*True\b', [roIgnoreCase]) then Continue;
+      if TRegEx.IsMatch(Sc, N + '\s*\.\s*Sorted\s*:=(?!\s*False\s*;)', [roIgnoreCase]) then Continue;
       if TRegEx.IsMatch(Sc, N + '\s*\.\s*(Sort|CustomSort|Assign)\b', [roIgnoreCase]) then Continue;
       if TRegEx.IsMatch(Sc, '\bwith\s+[^;]*\b' + Esc(Nm) + '\b[^;]*\bdo\b', [roIgnoreCase]) then Continue;
       var IsFind: Boolean:= StartsText('Find', M.Groups[2].Value);

@@ -678,6 +678,7 @@ implementation
 uses
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , System.StrUtils
+  , System.RegularExpressions
   , DRagLint.Lint.QueryRules { DeclaredTypeAt }
   ;
 
@@ -806,7 +807,9 @@ begin
   E:= ACall.ChildByField('entity');
   if E.IsNull then Exit;
   if E.NodeType = 'exprDot' then
-    E:= E.ChildByField('rhs');
+    E:= E.ChildByField('rhs')
+  else if (E.NodeType = 'inherited') and (E.NamedChildCount > 0) then
+    E:= E.NamedChild(E.NamedChildCount - 1);  { inherited Add(P) }
   if IsIdent(E) then
     Result:= LowerCase(NodeStr(E));
 end;
@@ -1812,6 +1815,17 @@ var
     Result:= False;
   end;
 
+  { 2.8 PREC28-B: 'Result := Wrap(Kind, P)' with a function of the project that returns no plain value: the caller gets
+    the block inside of what Wrap builds. }
+  function WrapsIntoResult(const ACall: TTSNode; const ACallName: string): Boolean;
+  begin
+    Result:= False;
+    if (FStore = nil) or (ACall.Parent.NodeType <> 'assignment') or (LowerText(ACall.Parent.ChildByField('lhs')) <> 'result') then Exit;
+    for var S: TSymbol in FStore.FindSymbolsByExactName(ACallName) do
+      if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
+        and not TRegEx.IsMatch(S.Signature, ':\s*(\w*Int\w*|Integer|Cardinal|Boolean|Byte|Word|(\w*)string|Double|Extended|Single|Char)\s*;?\s*$', [roIgnoreCase]) then Exit(True);
+  end;
+
   { True when the occurrence O of the variable releases it or hands it on. }
   function ReleasedOrEscapes(const O: TTSNode; const AAlloc: TAlloc): Boolean;  // dl:ok too-many-exit-points@e3f3 -- REVIEWED 2026-11-14 v151 MEM: escape walker; each exit is one way the allocation is released or escapes, guard clauses read better than a flag
   var
@@ -1843,7 +1857,7 @@ var
             if StartsStr(Pre, Nm) then Exit(True);
           { a cast passes the value on to its own parent; any other call only reads it }
           if not IsCastCall(P) then
-            Exit(False);
+            Exit(WrapsIntoResult(P, Nm));
         end;
       end;
       if P.NodeType = 'assignment' then

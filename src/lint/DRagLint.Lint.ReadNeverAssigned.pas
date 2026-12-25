@@ -180,6 +180,7 @@ type
     function RecordOf(const ATypeText: string; out ARec: TSymbol; out AIn: ISymbolStore): Boolean;
     function HandsOverCharArray(const ARef: TReference; const ASym: TSymbol): Boolean;
     function ReadsOverlay(const ARef: TReference; const ASym: TSymbol): Boolean;
+    function OpensWith(const ARef: TReference; const ASym: TSymbol): Boolean;
   public
     constructor Create(const AStore, ALibStore: ISymbolStore);
     destructor Destroy; override;
@@ -836,9 +837,24 @@ begin
   Result:= True;
 end;
 
+{ 2.8 PREC28-B: `with FInfo[Id] do Calls := 0` writes a member of the record without naming the variable again. With
+  an object the member belongs to the object, the variable itself stays unset. }
+function TCollector.OpensWith(const ARef: TReference; const ASym: TSymbol): Boolean;
+begin
+  Result:= False;
+  var Src: TSrcText:= TextOf(ARef.FileId);
+  if Src = nil then Exit;
+  var S: string:= Src.Text;
+  var P: Integer:= Src.OffsetOf(ARef.StartLine, ARef.StartCol);
+  if P = 0 then Exit;
+  var B: Integer:= BeforeReceiver(S, P);
+  if (B < Length('with')) or not SameText(Copy(S, B - Length('with') + 1, Length('with')), 'with') then Exit;
+  Result:= not (FStore.ResolveTypeCategory(Trim(ASym.Signature), ASym.FileId) in [tcClass, tcInterface]);
+end;
+
 function TCollector.MayFill(const ARef: TReference; const ASym: TSymbol): Boolean;
 begin
-  Result:= CallsRecordMethod(ARef, ASym) or HandsOverCharArray(ARef, ASym) or ReadsOverlay(ARef, ASym);
+  Result:= CallsRecordMethod(ARef, ASym) or HandsOverCharArray(ARef, ASym) or ReadsOverlay(ARef, ASym) or OpensWith(ARef, ASym);
 end;
 
 function TCollector.DeclTail(const ASym: TSymbol): string;

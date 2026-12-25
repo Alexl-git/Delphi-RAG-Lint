@@ -1893,6 +1893,29 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
     Result := StartsText('Read', Name) or StartsText('Recv', Name);
   end;
 
+  { 2.8 PREC28-B: `Move(Src[0], Key[1], 16)` / `FillChar(Rec.Tail, 5, 0)` write into the storage of the local. A dynamic
+    array has none before SetLength, an object field reads the reference: those stay reads. }
+  function FillsOwnStorage(const ACallee: string; AArgIndex, AIdx: Integer; const AArg: TTSNode): Boolean;
+  begin
+    if not Assigned(AIsRecordMethodDef) or NodeStr(AArg, ASrc).Contains('^') then Exit(False);
+    if not ((SameText(ACallee, 'Move') and (AArgIndex = 1)) or (SameText(ACallee, 'FillChar') and (AArgIndex = 0))) then Exit(False);
+    var TypeText: string := Trim(AVars.Get(AIdx).TypeText);
+    if AIsRecordMethodDef(TypeText, '') then Exit(True);
+    Result := (AArg.NodeType = 'exprSubscript') and not NodeStr(AArg.ChildByField('entity'), ASrc).Contains('.')
+      and not IsPointerTypeText(TypeText) and not StartsText('array of', TypeText) and not StartsText('TArray<', TypeText)
+      and not SameText(TypeText, 'TBytes') and not EndsText('string', TypeText);
+  end;
+
+  { 2.8 PREC28-B: the bare name of a call, also for `Windows.LookupPrivilegeValue(..)`: the unit in front changes nothing }
+  function CalleeName(const AEntity: TTSNode): string;
+  begin
+    Result := '';
+    if AEntity.IsNull then Exit;
+    if AEntity.NodeType = 'identifier' then Exit(Trim(NodeStr(AEntity, ASrc)));
+    if (AEntity.NodeType = 'exprDot') and MatchText(NodeStr(AEntity.ChildByField('lhs'), ASrc),
+      ['System', 'Windows', 'Winapi.Windows', 'SysUtils', 'System.SysUtils']) then
+      Result := Trim(NodeStr(AEntity.ChildByField('rhs'), ASrc));
+  end;
   procedure Walk(const N: TTSNode; AAfterDot: Boolean);  // dl:ok deep-nesting@c288, too-many-exit-points@47d0, cyclomatic-complexity@a908, cognitive-complexity@d358 -- deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 6 Exits (max 5), cyclomatic-complexity: measured 45 (max 30), cognitive-complexity: measured 88 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   var I, Idx: Integer; K: string; ArgsN, Arg, Lhs, Ent: TTSNode;
       CalleeNm: string; Mode: TParamMode; IsNamedArg: Boolean;
@@ -2000,7 +2023,7 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
         a method call (exprDot entity) yields '' and every argument then keeps
         the pmUnknown/conservative path. }
       Ent := N.ChildByField('entity');
-      CalleeNm := if (not Ent.IsNull) and (Ent.NodeType = 'identifier') then Trim(NodeStr(Ent, ASrc)) else '';
+      CalleeNm := CalleeName(Ent);
       { 2.8 PREC28-B: the operand of SizeOf is never evaluated: `Fill(@R.Year, SizeOf(R.Year))` neither reads nor sets R. }
       if Assigned(AIsRecordMethodDef) and SameText(CalleeNm, 'SizeOf') then Exit;
       if not ArgsN.IsNull then
@@ -2097,7 +2120,7 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
               is withdrawn, so an earlier genuine read of X in the same item
               survives. }
             if (Idx >= 0) and (not BaseWasRead)
-               and (IsAddrOfExpr(Arg) or (Mode = pmVar) or (Mode = pmOut) or ((Mode = pmUnknown) and IsReadBuffer(Ent, Arg))) then
+               and (IsAddrOfExpr(Arg) or (Mode = pmVar) or (Mode = pmOut) or ((Mode = pmUnknown) and (IsReadBuffer(Ent, Arg) or FillsOwnStorage(CalleeNm, I, Idx, Arg)))) then
             begin
               var RP: Integer := AReads.IndexOf(Idx);
               if RP >= 0 then AReads.Delete(RP);
