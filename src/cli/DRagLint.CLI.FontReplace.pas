@@ -34,9 +34,9 @@ uses
 , DRagLint.Core.JsonFile { JsonDocText }
 , DRagLint.CLI.FontReport
 , DRagLint.CLI.HelpText
-, DRagLint.Refactor.FontReplace
+, DRagLint.Refactor.FontReplace // dl:unit DRagLint.Refactor.FontReplace accepted -- the plan and the limit that belongs to it
 , DRagLint.Refactor.FontReplaceHtml
-, DRagLint.Refactor.Preview // dl:unit DRagLint.Refactor.Preview accepted -- refactor-preview/1
+, DRagLint.Refactor.Preview { refactor-preview/1 }
   ;
 
 const

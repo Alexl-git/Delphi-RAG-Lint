@@ -13,7 +13,7 @@ uses
 
 type
   /// <summary>What a .dfm says about ParentFont of one object.</summary>
-  TParentFont = (pfNotSet, pfTrue, pfFalse);
+  TParentFont = (pfNotSet, pfTrue, pfFalse);  // dl:ok unused-enum-value@78db -- REVIEWED 2026-12-25 FONTREPL28: the zero every object starts with
 
   /// <summary>One .dfm.</summary>
   /// <remarks>Not thread-safe.</remarks>
