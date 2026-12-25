@@ -19877,7 +19877,7 @@ begin
       TraceLintChecker('lifetimeshape');
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_LIFETIME_SHAPE) then
         for F in TLifetimeShapeChecker.Check(EffPath, FlowStore, FlowFid,
-            (NarrowRule = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do
+            (NarrowRule = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}False)) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v151 lane FRAME: the v151 rule lanes (DRagLint.V151.Dispatch) -- .pas, its raw
         bytes and its sibling .dfm. Wants is False while no lane declares a rule. }
@@ -25816,7 +25816,7 @@ begin
           for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_LIFETIME_SHAPE) then
           for F in TLifetimeShapeChecker.Check(PasPath, Store, ScanFid,
-              (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do ScanList.Add(F);
+              (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}False)) do ScanList.Add(F);
         ScanMark(36);  // dl:ok large-magic-number@e974 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { v151 lane FRAME: the v151 rule lanes, per file (same hook as DoLint). }
         if V151Wanted then

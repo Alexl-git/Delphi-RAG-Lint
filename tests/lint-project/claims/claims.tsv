@@ -1,0 +1,77 @@
+claim	state	meaning
+absolute-variable	caught	a variable laid over another one with absolute
+abstract-class-created	caught	an object is created from a class that still has abstract methods
+abstract-left-open	partly	a class leaves an inherited abstract method without a body
+assembler	caught	a routine contains assembler
+assigned-to-itself	caught	a variable, an element or a field is assigned to itself
+bad-thread-variable	partly	a threadvar of a type the compiler does not clean up per thread
+bigger-into-smaller	partly	a value is assigned to a variable of a smaller or differently signed type
+boolean-can-be-shorter	caught	an if that only chooses between True and False
+calls-itself-always	partly	a routine that calls itself on every path
+cast-to-own-type	partly	a cast to the type the value already has
+compared-with-true	caught	a comparison with True or False
+created-inside-try	partly	the object is created inside the try whose finally frees it
+ctor-dtor-no-inherited	caught	a constructor or destructor without inherited
+destructor-no-override	caught	a destructor without override
+empty-case-label	caught	a case label without a statement
+empty-except	caught	an except block that hides the error
+empty-finally	caught	a finally block that does nothing
+empty-for	caught	a for loop without a body
+empty-if-or-case	caught	an if or an else branch without a statement
+empty-on-handler	caught	an on-handler without a statement
+empty-parameter-list	caught	empty parentheses at a routine without parameters
+empty-repeat	caught	a repeat loop without a body
+empty-statement	caught	a stray semicolon that is the whole statement
+empty-while	caught	a while loop without a body
+exception-prefix	caught	an exception class whose name does not begin with E
+field-is-public	partly	a public field of a class
+field-not-private	partly	a field of a class that is visible outside the class
+field-prefix	caught	a field whose name does not begin with F
+field-set-to-zero	caught	a constructor sets a field to the value it already has
+float-equals	caught	floating-point values compared for equality
+forward-in-interface	missed	a needless forward at a routine in the interface section
+function-as-procedure	partly	a function is called and its result is dropped
+generic-interface-with-guid	caught	a generic interface with one GUID for all its instances
+handler-not-wired	caught	an event handler that no component uses
+index-out-of-range	partly	an index outside the bounds of the array
+interface-and-object	partly	one object is held by an interface variable and by an object variable
+interface-no-guid	caught	an interface without a GUID
+interface-prefix	caught	an interface whose name does not begin with I
+local-hides-member	partly	a local name hides a member of the class
+local-never-used	caught	a local variable that is never used
+loop-variable-after-loop	caught	the counter of a for loop is read after the loop
+loop-variable-maybe-after-loop	caught	the counter of a for loop is read after a loop that may have ended early
+mixed-precedence	partly	and, or, not and comparisons mixed without parentheses
+name-as-result	caught	a local variable is called like the function or Result
+name-in-several-units	caught	a name is declared by more than one used unit
+name-like-keyword	missed	a name that is also a directive of the language
+needless-brackets	partly	parentheses that change nothing
+nested-routines	partly	routines declared inside routines
+nil-then-used	partly	a variable is used although it is nil
+pointer-prefix	caught	a pointer type whose name does not begin with P
+property-field-prefix	caught	the field behind a property has no F
+property-in-own-accessor	caught	a getter or setter uses its own property
+redeclares-ancestor-member	partly	a class declares a member its ancestor already has
+result-not-always-set	caught	a function can return without a result
+risky-cast	partly	a cast that can lose data or reach a wrong object
+same-exception-twice	caught	two on-handlers for the same exception class
+same-guid-twice	caught	two interfaces with the same GUID
+set-never-read	partly	a variable is written and never read
+spelled-in-other-case	caught	a name is written in another case than its declaration
+suspicious-for-bound	caught	a for loop with a bound that is one off or reversed
+then-equals-else	caught	both branches of an if are the same
+type-prefix	partly	a type whose name does not begin with T
+unit-name-differs	caught	the unit name is not the file name
+var-never-set	caught	a var parameter that the routine never writes
+virtual-not-overridden	caught	a virtual method that no class overrides
+width-32-64	caught	a 64-bit value goes into a 32-bit place
+with-name-also-outside	missed	a name inside with exists outside as well
+with-several	caught	a with statement
+accelerator-twice	caught	two captions on one form with the same accelerator key
+shortcut-twice	caught	two menu items with the same shortcut
+hint-never-shown	caught	a control has a hint that cannot appear
+controls-overlap	caught	two controls of one parent lie over each other
+label-without-target	caught	a label has an accelerator key and no control to go to
+control-without-use	caught	a component that no code and no handler uses
+type-without-rtti	caught	a field whose type is written in place and so has no run-time type information
+variant-arithmetic-in-loop	caught	arithmetic on a Variant inside a loop

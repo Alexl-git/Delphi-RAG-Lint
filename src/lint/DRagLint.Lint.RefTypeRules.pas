@@ -665,6 +665,8 @@ type
       function CastParts(const ANode: TTSNode; out ATarget: TTypeFacts; out AOperand: TTSNode): Boolean;
       procedure CheckUpcastThenDowncast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
       procedure CheckRedundantCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
+      function GuardScope(const ANode: TTSNode): string;
+      function HasGuard(const ANode: TTSNode; const AKey: string): Boolean;
       procedure CollectGuards(const ANode: TTSNode);
       function IsOwnCracker(const AOuter: TTypeFacts): Boolean;
       procedure CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
@@ -1558,6 +1560,25 @@ begin
   Result:= GuardLeaf(R.Substring(0, Dot));
 end;
 
+{ 2.7 CLAIMS27-A: the outermost routine around ANode, as a key prefix. An `is` test guards the casts of its own routine
+  only: `Sender is TButton` in one handler says nothing about TButton(Sender) in the next one. }
+function TRefTypeScan.GuardScope(const ANode: TTSNode): string;
+begin
+  Result:= '';
+  var N: TTSNode:= ANode;
+  while not N.IsNull do
+  begin
+    if N.NodeType = NODE_DEFPROC then Result:= IntToStr(N.StartByte) + '|';
+    N:= N.Parent;
+  end;
+end;
+
+{ An `is` test in the routine of ANode, or a construction (kept for the whole file: a field is built in the constructor). }
+function TRefTypeScan.HasGuard(const ANode: TTSNode; const AKey: string): Boolean;
+begin
+  Result:= FGuards.ContainsKey(AKey) or FGuards.ContainsKey(GuardScope(ANode) + AKey);
+end;
+
 procedure TRefTypeScan.CollectGuards(const ANode: TTSNode);
 begin
   if ANode.IsNull then Exit;
@@ -1567,7 +1588,7 @@ begin
     { `X is T`, and `X is not T` -- whose operator text carries the `not` -- both name the class the
       routine tested X against; the negated form guards the code after its Exit / raise. }
     if (not Op.IsNull) and SameText(Text(Op).Replace(' ', '').Replace(#9, '').Trim.Replace(NEGATION_WORD, '', [rfIgnoreCase]), OP_IS) then
-      FGuards.AddOrSetValue(Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + GuardLeaf(Text(ANode.ChildByField(FIELD_RHS))), True);
+      FGuards.AddOrSetValue(GuardScope(ANode) + Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + GuardLeaf(Text(ANode.ChildByField(FIELD_RHS))), True);
   end
   else if ANode.NodeType = NODE_ASSIGN then
   begin
@@ -1638,7 +1659,7 @@ begin
   Walk(Proc, 1);
   if (not Ok) or (not Seen) then Exit;
   Walk(Proc, 2);
-  Result:= Ok and FGuards.ContainsKey(SrcX.ToLower + '|' + AClass.ToLower);
+  Result:= Ok and HasGuard(ANode, SrcX.ToLower + '|' + AClass.ToLower);
 end;
 
 procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@5ed1 -- REVIEWED 2026-12-23 FPFIX25-7B (first 2026-11-05): guard clauses, each declining a shape the rule cannot prove; the paired-variable guard is one more
@@ -1661,8 +1682,8 @@ begin
   if Source.Facts.HasAncestor(AOuter.Name.ToLower) then Exit; { an upcast cannot fail }
   if IsOwnCracker(AOuter) then Exit;
   var OperandText: string:= Text(AOperand).Trim;
-  if FGuards.ContainsKey(OperandText.ToLower + '|' + AOuter.Name.ToLower)
-    or FGuards.ContainsKey(OperandText.ToLower + '|' + ANY_CLASS) then Exit;
+  if HasGuard(ANode, OperandText.ToLower + '|' + AOuter.Name.ToLower)
+    or HasGuard(ANode, OperandText.ToLower + '|' + ANY_CLASS) then Exit;
   if IsPairedGuarded(ANode, OperandText, AOuter.Name) then Exit; { 2.5 FPFIX25-7B: Y:= X; if X is T then T(Y) }
   Emit(UNSAFE_TYPECAST_RULE, ANode,
     Format('Unchecked hard cast %s(%s): its static type is %s, with no ''is %s'' guard; a wrong run-time type crashes or corrupts. Guard with ''is'' or use the ''as'' operator.',

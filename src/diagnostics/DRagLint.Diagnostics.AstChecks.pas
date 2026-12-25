@@ -4273,13 +4273,14 @@ var
           if (not Args.IsNull) and (Args.NamedChildCount >= 1) then
           begin
             A0:= Args.NamedChild(0);
-            if OperandType(A0, T) and TypeTextIsPointer(T) then
+            if OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject')) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
               F.RuleId  := 'win64-pointer-cast';
               F.Severity:= 'warning';
-              F.Message := Format('32-bit cast (%s) of pointer-typed %s -- truncates on Win64; use NativeInt/NativeUInt', [NodeStr(Entity), NodeStr(A0)]);
+              F.Message := Format('32-bit cast (%s) of %s %s -- truncates on Win64; use NativeInt/NativeUInt',
+                [NodeStr(Entity), if TypeTextIsPointer(T) then 'pointer-typed' else 'object reference', NodeStr(A0)]);
               F.FilePath:= AFile;
               F.StartLine:= Integer(P.Row   ) + 1;
               F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }

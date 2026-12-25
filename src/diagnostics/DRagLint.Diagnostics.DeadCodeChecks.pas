@@ -232,6 +232,7 @@ implementation
 
 uses
   System.RegularExpressions
+  , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
   , TreeSitter;
@@ -2763,7 +2764,7 @@ var
       begin
         ThenTxt:= NormaliseText(NodeStr(ThenNode));
         ElseTxt:= NormaliseText(NodeStr(ElseNode));
-        if (ThenTxt <> '') and (ElseTxt <> '') and (ThenTxt = ElseTxt) then
+        if (ThenTxt <> '') and (ElseTxt <> '') and SamePascalText(ThenTxt, ElseTxt) then
           EmitAt(N, 'identical-then-else',
             'Both branches of this if-statement are identical');
       end;

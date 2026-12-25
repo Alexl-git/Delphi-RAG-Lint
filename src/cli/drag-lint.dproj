@@ -153,6 +153,7 @@
         <DCCReference Include="..\core\DRagLint.Core.ControlChannel.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UsageLog.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.OutputEncoding.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.PascalText.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.FileTime.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DirWalk.pas"/>
         <DCCReference Include="..\parser\DRagLint.Parser.DocComments.pas"/>
