@@ -432,7 +432,7 @@ end;
 
 procedure TDLV280RepairOrderTest.Findings_CertainFixWeighsLess;
 begin
-  FFx.Put('fix.json', Format('[{"rule":"self-assignment","severity":"warning","file_path":"%s","start_line":8,"message":"m"}]',
+  FFx.Put('fix.json', Format('[{"rule":"empty-finally","severity":"warning","file_path":"%s","start_line":8,"message":"m"}]',
     [FFx.P('g\UHot.pas').Replace('\', '\\')]));
   var Doc:= Report(GIT_DB, ['--findings', FFx.P('fix.json')]);
   try
@@ -467,10 +467,11 @@ begin
   FFx.Put('l\drag-lint-lint.json', '{"exclude_paths":["*\\gen\\*"]}');
   var Db:= FFx.P('l\l.sqlite');
   FFx.Index(FFx.P('l'), Db);
-  var R:= FFx.Run(['metrics', '--repair-order', '--db', Db, '--json']);
-  Assert.AreEqual(0, R.Code, R.Out);
-  Assert.Contains(R.Out, '"UBad"');
-  Assert.IsFalse(R.Out.Contains('UGen'), 'exclude_paths holds for the report too');
+  { the engine starts itself for lint-all, so this needs the program, not the tester that holds the engine }
+  var R:= TDLProcess.Run(TS2.Exe, ['metrics', '--repair-order', '--db', Db, '--json'], FFx.Work, TOOL_MS);
+  Assert.AreEqual(0, R.ExitCode, R.Both);
+  Assert.Contains(R.Both, '"UBad"');
+  Assert.IsFalse(R.Both.Contains('UGen'), 'exclude_paths holds for the report too');
 end;
 
 procedure TDLV280RepairOrderTest.Usage_Refusals;
