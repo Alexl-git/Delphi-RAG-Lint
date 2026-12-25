@@ -98,6 +98,7 @@ type
     FAbsolute: TDictionary<string, string>;
     FWrites  : TList<TSpan>;
     FResized : TObjectDictionary<string, TList<TSpan>>;   // array name -> where a SetLength made it the routine's own
+    FAllotted: TObjectDictionary<string, TList<TSpan>>;   // pointer name -> where a New / GetMem gave it new memory
     FReach   : TDictionary<string, TReach>;
     FBusy    : TDictionary<string, Boolean>;
     FSeeds   : TDictionary<string, TReach>;
@@ -108,8 +109,8 @@ type
     function OpensAt(AIndex: Integer): Boolean;
     function ClosesAt(AIndex: Integer): Boolean;
     function BlockEnd(AFrom: Integer): Integer;
-    procedure CollectSetLength(AIndex: Integer);
-    function IsOwnCopy(const AKey: string; AWrite: Integer): Boolean;
+    procedure CollectOwned(AIndex: Integer; AInto: TObjectDictionary<string, TList<TSpan>>);
+    function IsOwned(AFrom: TObjectDictionary<string, TList<TSpan>>; const AKey: string; AWrite: Integer): Boolean;
     function FillsCache(AWrite: Integer): Boolean;
     function CloseOf(AOpen: Integer): Integer;
     function OpenOf(AClose: Integer): Integer;
@@ -266,6 +267,7 @@ begin
   FAbsolute:= TDictionary<string, string>.Create;
   FWrites  := TList<TSpan>.Create;
   FResized := TObjectDictionary<string, TList<TSpan>>.Create([doOwnsValues]);
+  FAllotted:= TObjectDictionary<string, TList<TSpan>>.Create([doOwnsValues]);
   FReach   := TDictionary<string, TReach>.Create;
   FBusy    := TDictionary<string, Boolean>.Create;
   FSeeds   := TDictionary<string, TReach>.Create;
@@ -278,6 +280,7 @@ begin
   FSeeds.Free;
   FBusy.Free;
   FReach.Free;
+  FAllotted.Free;
   FResized.Free;
   FWrites.Free;
   FAbsolute.Free;
@@ -504,17 +507,18 @@ begin
   Result:= High(FToks);
 end;
 
-{ `SetLength(X, N);` as a statement of its block that always runs: from there to the end of the block X is a
-  reference of its own (SetLength copies a shared array), as long as nothing else is assigned to it. }
-procedure TPointerBody.CollectSetLength(AIndex: Integer);
+{ `SetLength(X, N);`, `New(X);`, `GetMem(X, N);` as a statement of its block that always runs: from there to the end of
+  the block X is a reference to memory of its own (SetLength copies a shared array), as long as nothing else is
+  assigned to it. }
+procedure TPointerBody.CollectOwned(AIndex: Integer; AInto: TObjectDictionary<string, TList<TSpan>>);
 begin
-  if (Tok(AIndex + 1) <> TOK_OPEN) or not IsWordAt(AIndex + 2) or (Tok(AIndex + 3) <> TOK_COMMA) or
+  if (Tok(AIndex + 1) <> TOK_OPEN) or not IsWordAt(AIndex + 2) or not MatchStr(Tok(AIndex + 3), [TOK_COMMA, TOK_CLOSE]) or
      not MatchStr(Tok(AIndex - 1), [';', 'begin', 'try', 'repeat']) then Exit;
   var List: TList<TSpan>;
-  if not FResized.TryGetValue(Tok(AIndex + 2), List) then
+  if not AInto.TryGetValue(Tok(AIndex + 2), List) then
   begin
     List:= TList<TSpan>.Create;
-    FResized.Add(Tok(AIndex + 2), List);
+    AInto.Add(Tok(AIndex + 2), List);
   end;
   var S: TSpan;
   S.First  := AIndex;
@@ -523,12 +527,13 @@ begin
   List.Add(S);
 end;
 
-{ The write at token AWrite lies in a block part where SetLength made the array AKey the routine's own. }
-function TPointerBody.IsOwnCopy(const AKey: string; AWrite: Integer): Boolean;
+{ The write at token AWrite lies in a block part where a statement of AFrom gave AKey memory of the routine's own. An
+  assignment in a nested routine can run anywhere. }
+function TPointerBody.IsOwned(AFrom: TObjectDictionary<string, TList<TSpan>>; const AKey: string; AWrite: Integer): Boolean;
 begin
   Result:= False;
   var List: TList<TSpan>;
-  if FSeeds.ContainsKey(AKey) or not FResized.TryGetValue(AKey, List) then Exit;
+  if FSeeds.ContainsKey(AKey) or not AFrom.TryGetValue(AKey, List) then Exit;
   var Sources: TList<TSpan>;
   var HasSources: Boolean:= FSources.TryGetValue(AKey, Sources);
   for var S: TSpan in List do
@@ -536,17 +541,18 @@ begin
     if not InRange(AWrite, S.First, S.Last) then Continue;
     var Reassigned: Boolean:= False;
     if HasSources then
-      for var A: TSpan in Sources do Reassigned:= Reassigned or InRange(A.First, S.First, S.Last);
+      for var A: TSpan in Sources do
+        Reassigned:= Reassigned or InRange(A.First, S.First, S.Last) or InSkippedLines(FToks[A.First].Line);
     if not Reassigned then Exit(True);
   end;
 end;
-
 procedure TPointerBody.CollectAssignments;
 begin
   for var I: Integer:= 0 to High(FToks) do
   begin
     if FToks[I].Text = WORD_FOR then CollectForIn(I)
-    else if FToks[I].Text = 'setlength' then CollectSetLength(I)
+    else if FToks[I].Text = 'setlength' then CollectOwned(I, FResized)
+    else if MatchStr(FToks[I].Text, ['new', 'getmem']) then CollectOwned(I, FAllotted)
     else if (FToks[I].Text = 'absolute') and (Tok(I + 1) <> '') then
     begin
       { `B: array[0..3] of Byte absolute D`: B is D }
@@ -570,7 +576,12 @@ begin
       else if S.First < S.Last then
       begin
         if (Tok(S.First) = TOK_AT) and (S.First + 1 = S.Last) then AddSource(Tok(S.Last), I + 1, Rhs, False)
-        else if not InSkippedLines(FToks[I].Line) then FWrites.Add(S);
+        else
+        begin
+          { `P^:= A`: what an element of P^ belongs to }
+          if (Tok(S.Last) = TOK_DEREF) and (S.First + 1 = S.Last) then AddSource(Tok(S.First) + TOK_DEREF, I + 1, Rhs, False);
+          if not InSkippedLines(FToks[I].Line) then FWrites.Add(S);
+        end;
       end;
     end;
   end;
@@ -920,8 +931,13 @@ begin
     nkAlias :
       begin
         { `X[i]:=` after SetLength(X, ..) writes the routine's own copy }
-        if (Tok(AFirst + 1) = TOK_SUB) and (CloseOf(AFirst + 1) = ALast) and IsOwnCopy(Root, AFirst) then Exit;
+        var IsSub: Boolean:= (Tok(AFirst + 1) = TOK_SUB) and (CloseOf(AFirst + 1) = ALast);
+        if IsSub and IsOwned(FResized, Root, AFirst) then Exit;
+        { `P^:=`, `P[i]:=` after New(P) / GetMem(P, ..) writes the new memory }
+        if (IsSub or (AFirst + 1 = ALast)) and IsOwned(FAllotted, Root, AFirst) then Exit;
         Result:= if Derefs then Inside(ReachOfName(Root)) else ReachOfName(Root);
+        { `P^[i]:=`: P^ may be an array assigned from somewhere else }
+        if (Tok(AFirst + 1) = TOK_DEREF) and (AFirst + 1 < ALast) then Result.Join(ReachOfName(Root + TOK_DEREF));
       end;
     nkParam : Result.Params:= [N.Ordinal];
     nkSelf  : Result.OwnFields:= True;

@@ -164,8 +164,12 @@ type
     FBudget  : Integer;
     FDies    : TDictionary<Cardinal, Boolean>;  { per for loop: DiesInLoop }
     FGather  : TGather;
+    FJumps   : TDictionary<string, TTSNode>;    { the jumps FirstUse met while the value it follows was alive; see NoteJump }
     procedure FileWrite(const AName: string; AKind: TLeastWriteKind; const ANode: TTSNode; APos: Integer = 0);
+    procedure NoteJump(const N: TTSNode);
     function FirstUse(const N: TTSNode; const AName: string): TFirstUse;
+    function ReadAfter(const AFrom: TTSNode; const AName: string): Boolean;
+    function ReadAfterJump(const AJump: TTSNode; const AName: string): Boolean;
     function DiesInLoop(const AFor: TTSNode; const AName: string): Boolean;
     function TargetOf(const N: TTSNode): string;
     function IsOwnName(const AProc: TTSNode; const APath: string): Boolean;  // dl:ok query-name-with-effect@47fe -- REVIEWED 2026-12-24 SELFLZ26: the effect is the filled scope cache
@@ -272,6 +276,11 @@ const
   WORD_RESULT  = 'result';
   NEGATIVE     = -1;
   LOOP_NODES: array[0..3] of string = ('while', 'repeat', 'for', 'foreach');
+  ROUTINE_NODES: array[0..1] of string = ('defProc', 'lambda');
+  JUMP_CONTINUE = 'continue';
+  JUMP_EXIT     = 'exit';
+  JUMP_BLOCKS: array[0..4] of string = ('while', 'repeat', 'for', 'foreach', 'try');
+  JUMP_WORDS: array[0..2] of string = (JUMP_CONTINUE, 'break', JUMP_EXIT);
   BRANCH_NODES: array[0..7] of string = ('if', 'ifElse', 'case', 'caseCase', 'while', 'for', 'foreach', 'try');
   PAIR_ARGS    = 2;     { Min(a, b), SetLength(a, n) }
   INT_TYPES: array[0..7] of string = ('integer', 'longint', 'int64', 'nativeint', 'smallint', 'shortint', 'int32', 'fixedint');
@@ -432,11 +441,13 @@ begin
   FScopes  := TObjectDictionary<Cardinal, TLeastScope>.Create([doOwnsValues]);
   FVisiting:= TDictionary<string, Integer>.Create;
   FDies:= TDictionary<Cardinal, Boolean>.Create;
+  FJumps:= TDictionary<string, TTSNode>.Create;
   FBudget  := PROOF_BUDGET;
 end;
 
 destructor TLeastProver.Destroy;
 begin
+  FJumps.Free;
   FDies.Free;
   FVisiting.Free;
   FScopes.Free;
@@ -697,14 +708,42 @@ begin
   FGather.Owner:= Outer;
 end;
 
+{ The nearest node around N whose type is one of ATypes, in N's own routine; null when there is none. }
+function EnclosingOf(const N: TTSNode; const ATypes: array of string): TTSNode;
+begin
+  Result:= N.Parent;
+  while (not Result.IsNull) and not MatchStr(Result.NodeType, ATypes) do
+  begin
+    if MatchStr(Result.NodeType, ROUTINE_NODES) then Exit(Default(TTSNode));
+    Result:= Result.Parent;
+  end;
+end;
+
+{ Keeps the identifier N in FJumps when it is a Continue, Break or Exit. Two jumps with the same word from the same
+  block of a loop or try go the same way: one is enough. }
+procedure TLeastProver.NoteJump(const N: TTSNode);
+var
+  Word : string;
+  Block: TTSNode;
+begin
+  Word:= LowerCase(Txt(N));
+  if not MatchStr(Word, JUMP_WORDS) then Exit;
+  Block:= EnclosingOf(N, JUMP_BLOCKS);
+  if not Block.IsNull then FJumps.TryAdd(Format('%s:%d', [Word, Block.StartByte]), N);
+end;
+
 { What running N does first with the variable AName, on the way that reads it when there is one. A write in a branch or
-  a loop body kills the value on that way only. }
+  a loop body kills the value on that way only. A jump passed before that use goes to FJumps. }
 function TLeastProver.FirstUse(const N: TTSNode; const AName: string): TFirstUse;
 var
   Own: Boolean;
 begin
   if N.IsNull then Exit(fuNone);
-  if N.NodeType = 'identifier' then Exit(if LowerCase(Txt(N)) = AName then fuRead else fuNone);
+  if N.NodeType = 'identifier' then
+  begin
+    NoteJump(N);
+    Exit(if LowerCase(Txt(N)) = AName then fuRead else fuNone);
+  end;
   Own:= ((N.NodeType = 'assignment') and (TargetOf(N.ChildByField('lhs')) = AName))
     or ((N.NodeType = 'for') and (TargetOf(N.ChildByField('start').ChildByField('lhs')) = AName));
   if Own then
@@ -721,15 +760,14 @@ begin
   end;
 end;
 
-{ No read outside the loop AFor sees the value its variable AName is left with: that value is undefined. }
-function TLeastProver.DiesInLoop(const AFor: TTSNode; const AName: string): Boolean;
+{ The value AName has when the statement AFrom ends is read before it is written, jumps not followed. }
+function TLeastProver.ReadAfter(const AFrom: TTSNode; const AName: string): Boolean;
 var
   C: TTSNode;
   P: TTSNode;
   Use: TFirstUse;
 begin
-  if FDies.TryGetValue(AFor.StartByte, Result) then Exit;
-  C:= AFor;
+  C:= AFrom;
   P:= C.Parent;
   Use:= fuNone;
   while (Use = fuNone) and (not P.IsNull) and (P.NodeType <> 'defProc') do
@@ -749,10 +787,77 @@ begin
     C:= P;
     P:= P.Parent;
   end;
-  Result:= Use <> fuRead;
-  FDies.Add(AFor.StartByte, Result);
+  Result:= Use = fuRead;
 end;
 
+{ The value AName has at the Continue, Break or Exit AJump is read before it is written: in a finally block on the way
+  out, by the next pass of the loop, or after the loop. }
+function TLeastProver.ReadAfterJump(const AJump: TTSNode; const AName: string): Boolean;
+var
+  C: TTSNode;
+  P: TTSNode;
+  Word: string;
+begin
+  Word:= LowerCase(Txt(AJump));
+  C:= AJump;
+  P:= C.Parent;
+  while (not P.IsNull) and not MatchStr(P.NodeType, ROUTINE_NODES) do
+  begin
+    if P.NodeType = 'try' then
+    begin
+      var Use: TFirstUse:= fuNone;
+      var Passed: Boolean:= False;
+      var InFinally: Boolean:= False;
+      for var I: Integer:= 0 to P.ChildCount - 1 do
+      begin
+        if InFinally and (Use = fuNone) then Use:= FirstUse(P.Child(I), AName);
+        if P.Child(I) = C then Passed:= True
+        else if Passed and (P.Child(I).NodeType = 'kFinally') then InFinally:= True;
+      end;
+      if Use <> fuNone then Exit(Use = fuRead);
+    end
+    else if (Word <> JUMP_EXIT) and MatchStr(P.NodeType, LOOP_NODES) then
+    begin
+      if Word = JUMP_CONTINUE then
+      begin
+        { `until` is tested first, then the body runs again }
+        var Test: TFirstUse:= if P.NodeType = 'repeat' then FirstUse(P.ChildByField('condition'), AName) else fuNone;
+        if (Test = fuRead) or (FirstUse(P, AName) = fuRead) then Exit(True);
+      end;
+      Exit(ReadAfter(P, AName));
+    end;
+    C:= P;
+    P:= P.Parent;
+  end;
+  Result:= False;
+end;
+
+{ No read outside the loop AFor sees the value its variable AName is left with: that value is undefined. An exception
+  raised between the loop and the next write is not followed. }
+function TLeastProver.DiesInLoop(const AFor: TTSNode; const AName: string): Boolean;
+begin
+  if FDies.TryGetValue(AFor.StartByte, Result) then Exit;
+  FJumps.Clear;
+  Result:= not ReadAfter(AFor, AName);
+  { following a jump may meet further ones }
+  var Followed: THashSet<string>:= THashSet<string>.Create;
+  try
+    var Found: Boolean:= True;
+    while Result and Found do
+    begin
+      Found:= False;
+      for var J: TPair<string, TTSNode> in FJumps.ToArray do
+        if Result and Followed.Add(J.Key) then
+        begin
+          Found:= True;
+          Result:= not ReadAfterJump(J.Value, AName);
+        end;
+    end;
+  finally
+    Followed.Free;
+  end;
+  FDies.Add(AFor.StartByte, Result);
+end;
 function TLeastProver.WriteAtLeast(const W: TLeastWrite; ALeast: Integer): Boolean;
 var
   Fn: string;

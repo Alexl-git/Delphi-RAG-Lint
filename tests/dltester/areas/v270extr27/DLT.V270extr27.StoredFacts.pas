@@ -1,0 +1,745 @@
+unit DLT.V270extr27.StoredFacts;
+
+/// <summary>2.7 EXTR27: four stored facts. (1) A write through a pointer that New / GetMem has just set is a write of
+/// the routine's own memory. (2) Text of an inactive conditional branch, an asm block above all, says nothing about a
+/// routine. (3) A for variable left undefined by its loop is still read when Continue, Break or Exit jumps over the
+/// write that follows. (4) A `with` target whose declared type is an alias opens the scope of the aliased type, one of an inline record type its fields.</summary>
+/// <remarks>Category v270extr27. Every positive check has a control of the other direction.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  DLT.T2c4.Common;
+
+type
+  /// <summary>Stored effect summaries, index facts and with-scope bindings of one small project.</summary>
+  [TestFixture]
+  [Category('v270extr27')]
+  TDLTV270extr27StoredFactsTest = class
+  strict private
+    FRec: TC4Rec;
+  public
+    /// <summary>Indexes the fixture and reads the facts once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Frees the recorder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>One test per check.</summary>
+    /// <param name="pId">Check id.</param>
+    [Test]
+    [TestCaseProvider('DLTC4Checks')]
+    procedure V270extr27Check(const pId: string);
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.StrUtils,
+  DLT.T2f1.Common;
+
+const
+  { routine, wanted effect summary: '' = effect-free, 'p0' = holds p0, '-' = anything but effect-free }
+  CT_EFFECTS: array[0..14] of array[0..1] of string = (
+    ('LNew', ''),
+    ('LNewElse', ''),
+    ('LNewSub', ''),
+    ('WNewNested', '-'),
+    ('LGetMem', ''),
+    ('WNewReassigned', 'p0'),
+    ('WNewBranch', 'p0'),
+    ('WNewBefore', 'p0'),
+    ('WNewInner', '-'),
+    ('WNewArray', '-'),
+    ('LAsmInactive', ''),
+    ('LWithInactive', ''),
+    ('WAsmActive', '-'),
+    ('WAfterLongDirective', 'p0'),
+    ('WElseBranch', 'p0'));
+  { routine, whether its result is promised to be at least 0 }
+  CT_LEAST: array[0..11] of array[0..1] of string = (
+    ('OkPlain', '1'),
+    ('BadContinue', ''),
+    ('BadContinueRepeat', ''),
+    ('BadBreak', ''),
+    ('BadExit', ''),
+    ('BadNestedBlock', ''),
+    ('OkContinueAfter', '1'),
+    ('OkContinueInner', '1'),
+    ('OkBreakInner', '1'),
+    ('OkBreakUnread', '1'),
+    ('OkExit', '1'),
+    ('OkWriteThenJump', '1'));
+  { check id, routine the reference stands in, name, wanted target ('' = unbound) }
+  CT_BINDS: array[0..17] of array[0..3] of string = (
+    ('with_alias_outer_method', 'THost.ViaAlias', 'Circle', 'FxUse.THost.Circle'),
+    ('with_alias_field', 'THost.ViaAlias', 'R', 'FxTypes.TBox.R'),
+    ('with_alias_shadow', 'THost.Shadowed', 'Grow', 'FxTypes.TBox.Grow'),
+    ('with_alias_chain', 'THost.ViaChain', 'Circle', 'FxUse.THost.Circle'),
+    ('with_alias_chain_field', 'THost.ViaChain', 'R', 'FxTypes.TBox.R'),
+    ('with_alias_distinct', 'THost.ViaDistinct', 'Circle', 'FxUse.THost.Circle'),
+    ('with_alias_class', 'THost.ViaClass', 'Ping', 'FxTypes.TThing.Ping'),
+    ('with_alias_class_outer', 'THost.ViaClass', 'Circle', 'FxUse.THost.Circle'),
+    ('with_alias_cast', 'THost.ViaCast', 'Ping', 'FxTypes.TThing.Ping'),
+    ('with_alias_step', 'THost.ViaStep', 'R', 'FxTypes.TBox.R'),
+    ('with_alias_step_outer', 'THost.ViaStep', 'Circle', 'FxUse.THost.Circle'),
+    ('with_alias_generic', 'THost.ViaGeneric', 'Put', 'FxTypes.TBag.Put'),
+    ('with_direct_control', 'THost.Direct', 'Circle', 'FxUse.THost.Circle'),
+    ('with_inline_record', 'THost.InlineRecord', 'Circle', 'FxUse.THost.Circle'),
+    ('with_inline_record_field', 'THost.InlineRecord', 'R', 'FxUse.THost.FInline.R'),
+    ('with_alias_unknown', 'THost.Unknown', 'Circle', ''),
+    ('with_alias_loop', 'THost.Looped', 'Circle', ''),
+    ('with_alias_unknown_base', 'THost.OpenClass', 'Circle', ''));
+  CT_EFFECT_UNIT = '''
+    unit FxEffect;
+
+    interface
+
+    type
+      PInt = ^Integer;
+      PText = ^string;
+      PNode = ^TNode;
+      TNode = record
+        V: Integer;
+        Next: PNode;
+      end;
+      TInts = array of Integer;
+      PInts = ^TInts;
+
+    implementation
+
+    var
+      GText: string;
+      GEmpty: PText = @GText;
+
+    function LNew(N: Integer): PInt;
+    begin
+      New(Result);
+      Result^:= N;
+    end;
+
+    function LNewElse(const S: string): PText;
+    begin
+      if S = '' then Result:= GEmpty else
+      begin
+        New(Result);
+        Result^:= S;
+      end;
+    end;
+
+    function LNewSub(N: Integer): PInt;
+    var
+      P: PInt;
+    begin
+      New(P);
+      P^:= N;
+      Result:= P;
+    end;
+
+    function LGetMem(N: Integer): PByte;
+    begin
+      GetMem(Result, N);
+      Result[0]:= 1;
+      Result^:= 2;
+    end;
+
+    function WNewReassigned(P: PInt): PInt;
+    begin
+      New(Result);
+      Result:= P;
+      Result^:= 1;
+    end;
+
+    function WNewBranch(P: PInt; N: Integer): PInt;
+    begin
+      Result:= P;
+      if N > 1 then
+      begin
+        New(Result);
+        Result^:= 2;
+      end;
+      Result^:= 1;
+    end;
+
+    function WNewBefore(P: PInt): PInt;
+    begin
+      Result:= P;
+      Result^:= 1;
+      New(Result);
+    end;
+
+    function WNewInner(P: PNode): PNode;
+    begin
+      New(Result);
+      Result^.Next:= P;
+      PInt(Result^.Next)^:= 1;
+    end;
+
+    function WNewArray(const A: TInts): PInts;
+    begin
+      New(Result);
+      Result^:= A;
+      Result^[0]:= 1;
+    end;
+
+    function WNewNested(P: PInt): Integer;
+    var
+      L: PInt;
+
+      procedure Swing;
+      begin
+        L:= P;
+      end;
+
+    begin
+      New(L);
+      Swing;
+      L^:= 1;
+      Result:= 0;
+    end;
+
+    function LAsmInactive(N: Integer): Integer;
+    {$IFDEF DRAGLINT_NEVER_DEFINED}
+    asm
+      mov eax, 1
+    end;
+    {$ELSE}
+    begin
+      Result:= N + 1;
+    end;
+    {$ENDIF}
+
+    function LWithInactive(N: Integer): Integer;
+    var
+      R: TNode;
+    begin
+      R.V:= N;
+      {$IFDEF DRAGLINT_NEVER_DEFINED}
+      with R do V:= 2;
+      {$ENDIF}
+      Result:= R.V;
+    end;
+
+    function WAsmActive(N: Integer): Integer;
+    {$IFNDEF DRAGLINT_NEVER_DEFINED}
+    asm
+      mov eax, 1
+    end;
+    {$ELSE}
+    begin
+      Result:= N + 1;
+    end;
+    {$ENDIF}
+
+    function WAfterLongDirective(P: PInt): Integer;
+    begin
+      Result:= 0;
+      {$IFDEF DRAGLINT_NEVER_DEFINED the directive
+        ends on its second line }
+      Result:= 1;
+      {$ENDIF}
+      P^:= 1;
+    end;
+
+    function WElseBranch(P: PInt): Integer;
+    begin
+      Result:= 0;
+      {$IFDEF DRAGLINT_NEVER_DEFINED}
+      Result:= 1;
+      {$ELSE}
+      P^:= 1;
+      {$ENDIF}
+    end;
+
+    end.
+    ''';
+  CT_LOOP_UNIT = '''
+    unit FxLoop;
+
+    interface
+
+    implementation
+
+    var
+      GCount: Integer;
+
+    procedure Touch;
+    begin
+      GCount:= GCount + 1;
+    end;
+
+    function OkPlain(N: Integer): Integer;
+    var
+      i, K: Integer;
+    begin
+      Result:= 0;
+      i:= 0;
+      for K:= 0 to N do
+      begin
+        Result:= i;
+        for i:= 0 to 5 do Touch;
+        i:= 0;
+      end;
+    end;
+
+    function BadContinue(N: Integer): Integer;
+    var
+      i, K: Integer;
+    begin
+      Result:= 0;
+      i:= 0;
+      for K:= 0 to N do
+      begin
+        Result:= i;
+        for i:= 0 to 5 do Touch;
+        if K = 3 then Continue;
+        i:= 0;
+      end;
+    end;
+
+    function BadContinueRepeat(N: Integer): Integer;
+    var
+      i: Integer;
+    begin
+      Result:= 0;
+      repeat
+        for i:= 0 to 5 do Touch;
+        if GCount = 3 then Continue;
+        i:= 0;
+      until Pred(i) < N;
+      i:= 1;
+      Result:= i;
+    end;
+
+    function BadBreak(N: Integer): Integer;
+    var
+      i, K: Integer;
+    begin
+      i:= 0;
+      for K:= 0 to N do
+      begin
+        for i:= 0 to 5 do Touch;
+        if K = 3 then Break;
+        i:= 0;
+      end;
+      Result:= i;
+    end;
+
+    function BadExit(N: Integer): Integer;
+    var
+      i: Integer;
+    begin
+      Result:= 0;
+      i:= 0;
+      try
+        for i:= 0 to 5 do Touch;
+        if N = 3 then Exit;
+        i:= 0;
+      finally
+        Result:= i;
+      end;
+    end;
+
+    function BadNestedBlock(N: Integer): Integer;
+    var
+      i, K: Integer;
+    begin
+      Result:= 0;
+      i:= 0;
+      for K:= 0 to N do
+      begin
+        Result:= i;
+        if K > 1 then
+        begin
+          for i:= 0 to 5 do Touch;
+          if K = 3 then
+          begin
+            Touch;
+            Continue;
+          end;
+        end;
+        i:= 0;
+      end;
+    end;
+
+    function OkContinueAfter(N: Integer): Integer;
+    var
+      i, K: Integer;
+    begin
+      Result:= 0;
+      i:= 0;
+      for K:= 0 to N do
+      begin
+        Result:= i;
+        for i:= 0 to 5 do Touch;
+        i:= 0;
+        if K = 3 then Continue;
+        Touch;
+      end;
+    end;
+
+    function OkContinueInner(N: Integer): Integer;
+    var
+      i, K, M: Integer;
+    begin
+      Result:= 0;
+      i:= 0;
+      for K:= 0 to N do
+      begin
+        Result:= i;
+        for i:= 0 to 5 do Touch;
+        for M:= 0 to 5 do
+        begin
+          if M = 3 then Continue;
+          Touch;
+        end;
+        i:= 0;
+      end;
+    end;
+
+    function OkBreakInner(N: Integer): Integer;
+    var
+      i, K, M: Integer;
+    begin
+      Result:= 0;
+      i:= 0;
+      for K:= 0 to N do
+      begin
+        Result:= i;
+        for i:= 0 to 5 do Touch;
+        for M:= 0 to 5 do
+          if M = 3 then Break;
+        i:= 0;
+      end;
+    end;
+
+    function OkBreakUnread(N: Integer): Integer;
+    var
+      i, K: Integer;
+    begin
+      Result:= 0;
+      for K:= 0 to N do
+      begin
+        for i:= 0 to 5 do Touch;
+        if K = 3 then Break;
+        i:= 0;
+        Result:= i;
+      end;
+    end;
+
+    function OkExit(N: Integer): Integer;
+    var
+      i: Integer;
+    begin
+      Result:= 0;
+      i:= 0;
+      try
+        for i:= 0 to 5 do Touch;
+        if N = 3 then Exit;
+        i:= 0;
+        Result:= i;
+      finally
+        Touch;
+      end;
+    end;
+
+    function OkWriteThenJump(N: Integer): Integer;
+    var
+      i, K: Integer;
+    begin
+      Result:= 0;
+      i:= 0;
+      for K:= 0 to N do
+      begin
+        Result:= i;
+        for i:= 0 to 5 do Touch;
+        if K = 3 then
+        begin
+          i:= 0;
+          Continue;
+        end;
+        i:= 0;
+      end;
+    end;
+
+    end.
+    ''';
+  CT_TYPES_UNIT = '''
+    unit FxTypes;
+
+    interface
+
+    type
+      TBox = record
+        L, R: Integer;
+        function Width: Integer;
+        procedure Grow(A: Integer);
+      end;
+      TThing = class
+      public
+        procedure Ping;
+      end;
+      TBag<T> = class
+      public
+        procedure Put(const AItem: T);
+      end;
+
+    implementation
+
+    function TBox.Width: Integer;
+    begin
+      Result:= R - L;
+    end;
+
+    procedure TBox.Grow(A: Integer);
+    begin
+      R:= R + A;
+    end;
+
+    procedure TThing.Ping;
+    begin
+    end;
+
+    procedure TBag<T>.Put(const AItem: T);
+    begin
+    end;
+
+    end.
+    ''';
+  CT_ALIAS_UNIT = '''
+    unit FxAlias;
+
+    interface
+
+    uses
+      FxTypes, NoSuchUnit;
+
+    type
+      TBox = FxTypes.TBox;
+      TBoxTwo = TBox;
+      TBoxOwn = type FxTypes.TBox;
+      TThingRef = FxTypes.TThing;
+      TIntBag = FxTypes.TBag<Integer>;
+      TLost = NoSuchUnit.TLostThing;
+      TLoopA = TLoopB;
+      TLoopB = TLoopA;
+      TOpenThing = class(TLostThing)
+      end;
+      TOpenRef = TOpenThing;
+      THolder = record
+        Box: TBox;
+      end;
+      THolderRef = THolder;
+
+    implementation
+
+    end.
+    ''';
+  CT_USE_UNIT = '''
+    unit FxUse;
+
+    interface
+
+    uses
+      FxTypes, FxAlias;
+
+    type
+      THost = class
+      private
+        FBox: TBox;
+        FTwo: TBoxTwo;
+        FOwn: TBoxOwn;
+        FThing: TThingRef;
+        FBag: TIntBag;
+        FLost: TLost;
+        FLoop: TLoopA;
+        FOpen: TOpenRef;
+        FHolder: THolderRef;
+        FInline: record L, R: Integer; end;
+        FPlain: FxTypes.TBox;
+      public
+        procedure Circle(A, B: Integer);
+        procedure Grow(A: Integer);
+        procedure ViaAlias;
+        procedure Shadowed;
+        procedure ViaChain;
+        procedure ViaDistinct;
+        procedure ViaClass;
+        procedure ViaCast(O: TObject);
+        procedure ViaStep;
+        procedure ViaGeneric;
+        procedure Direct;
+        procedure InlineRecord;
+        procedure Unknown;
+        procedure Looped;
+        procedure OpenClass;
+      end;
+
+    implementation
+
+    procedure THost.Circle(A, B: Integer);
+    begin
+    end;
+
+    procedure THost.Grow(A: Integer);
+    begin
+    end;
+
+    procedure THost.ViaAlias;
+    begin
+      with FBox do Circle(R, 1);
+    end;
+
+    procedure THost.Shadowed;
+    begin
+      with FBox do Grow(1);
+    end;
+
+    procedure THost.ViaChain;
+    begin
+      with FTwo do Circle(R, 1);
+    end;
+
+    procedure THost.ViaDistinct;
+    begin
+      with FOwn do Circle(1, 1);
+    end;
+
+    procedure THost.ViaClass;
+    begin
+      with FThing do
+      begin
+        Ping;
+        Circle(1, 1);
+      end;
+    end;
+
+    procedure THost.ViaCast(O: TObject);
+    begin
+      with TThingRef(O) do Ping;
+    end;
+
+    procedure THost.ViaStep;
+    begin
+      with FHolder.Box do Circle(R, 1);
+    end;
+
+    procedure THost.ViaGeneric;
+    begin
+      with FBag do Put(1);
+    end;
+
+    procedure THost.Direct;
+    begin
+      with FPlain do Circle(R, 1);
+    end;
+
+    procedure THost.InlineRecord;
+    begin
+      with FInline do Circle(R, 1);
+    end;
+
+    procedure THost.Unknown;
+    begin
+      with FLost do Circle(1, 1);
+    end;
+
+    procedure THost.Looped;
+    begin
+      with FLoop do Circle(1, 1);
+    end;
+
+    procedure THost.OpenClass;
+    begin
+      with FOpen do Circle(1, 1);
+    end;
+
+    end.
+    ''';
+
+procedure ReadEffects(ARec: TC4Rec; AFx: TC4Fx; const ADb: string);
+begin
+  for var I: Integer:= Low(CT_EFFECTS) to High(CT_EFFECTS) do
+  begin
+    var Rows: TArray<string>:= TT2f.Col0(AFx, ADb,
+      'select f.effect_free || ''|'' || ifnull(f.effect_summary, '''') || ''|'' || ifnull(f.effect_witness, '''') from symbol_facts f ' +
+      'join symbols s on s.id = f.symbol_id where s.qualified_name = ''FxEffect.' + CT_EFFECTS[I][0] + '''');
+    var Got: string:= if Length(Rows) = 1 then Rows[0] else IntToStr(Length(Rows)) + ' rows';
+    var Parts: TArray<string>:= Got.Split(['|']);
+    var Good: Boolean:= Length(Parts) = 3;
+    if Good and (CT_EFFECTS[I][1] = '') then Good:= Parts[0] = '1'
+    else if Good and (CT_EFFECTS[I][1] = '-') then Good:= Parts[0] = '0'
+    else if Good then Good:= (Parts[0] = '0') and MatchStr(CT_EFFECTS[I][1], Parts[1].Split([',', ' ', ';']));
+    ARec.Add('effect_' + CT_EFFECTS[I][0], Good, Got);
+  end;
+end;
+
+procedure ReadLeast(ARec: TC4Rec; AFx: TC4Fx; const ADb: string);
+begin
+  for var I: Integer:= Low(CT_LEAST) to High(CT_LEAST) do
+  begin
+    var Rows: TArray<string>:= TT2f.Col0(AFx, ADb,
+      'select ''='' || ifnull(f.index_facts, '''') from symbols s left join symbol_facts f on f.symbol_id = s.id ' +
+      'where s.qualified_name = ''FxLoop.' + CT_LEAST[I][0] + '''');
+    var Got: string:= if Length(Rows) = 1 then Rows[0] else IntToStr(Length(Rows)) + ' rows';
+    ARec.Add('least_' + CT_LEAST[I][0], StartsStr('=', Got) and (ContainsStr(Got, 'least:r=0') = (CT_LEAST[I][1] = '1')), Got);
+  end;
+end;
+
+procedure ReadBinds(ARec: TC4Rec; AFx: TC4Fx; const ADb: string);
+begin
+  for var I: Integer:= Low(CT_BINDS) to High(CT_BINDS) do
+  begin
+    var Rows: TArray<string>:= TT2f.Col0(AFx, ADb,
+      'select distinct ''='' || ifnull(t.qualified_name, '''') from refs r join symbols e on e.id = r.enclosing_symbol_id ' +
+      'left join symbols t on t.id = r.symbol_id where e.qualified_name = ''FxUse.' + CT_BINDS[I][1] +
+      ''' and r.name_text = ''' + CT_BINDS[I][2] + '''');
+    var Got: string:= string.Join(' ', Rows);
+    ARec.Add(CT_BINDS[I][0], Got = '=' + CT_BINDS[I][3], Got);
+  end;
+end;
+
+function CheckIds: TArray<string>;
+begin
+  Result:= ['indexed'];
+  for var I: Integer:= Low(CT_EFFECTS) to High(CT_EFFECTS) do Result:= Result + ['effect_' + CT_EFFECTS[I][0]];
+  for var I: Integer:= Low(CT_LEAST) to High(CT_LEAST) do Result:= Result + ['least_' + CT_LEAST[I][0]];
+  for var I: Integer:= Low(CT_BINDS) to High(CT_BINDS) do Result:= Result + [CT_BINDS[I][0]];
+end;
+
+procedure TDLTV270extr27StoredFactsTest.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  var Fx: TC4Fx:= TC4Fx.Create('v270extr27');
+  try
+    Fx.Put('src\FxEffect.pas', CT_EFFECT_UNIT);
+    Fx.Put('src\FxLoop.pas', CT_LOOP_UNIT);
+    Fx.Put('src\FxTypes.pas', CT_TYPES_UNIT);
+    Fx.Put('src\FxAlias.pas', CT_ALIAS_UNIT);
+    Fx.Put('src\FxUse.pas', CT_USE_UNIT);
+    var Db: string:= Fx.P('fx.sqlite');
+    var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep', '--library-db', 'none']);
+    FRec.Add('indexed', R.Code = 0, 'exit=' + IntToStr(R.Code));
+    ReadEffects(FRec, Fx, Db);
+    ReadLeast(FRec, Fx, Db);
+    ReadBinds(FRec, Fx, Db);
+  finally
+    Fx.Free;
+  end;
+end;
+
+procedure TDLTV270extr27StoredFactsTest.TearDownFixture;
+begin
+  FRec.Free;
+end;
+
+procedure TDLTV270extr27StoredFactsTest.V270extr27Check(const pId: string);
+begin
+  FRec.AssertCheck(pId);
+end;
+
+initialization
+  TC4Registry.Add('V270extr27Check', CheckIds);
+  TDUnitX.RegisterTestFixture(TDLTV270extr27StoredFactsTest);
+
+end.

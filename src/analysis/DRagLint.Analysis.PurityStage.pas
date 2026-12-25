@@ -683,11 +683,36 @@ end;
 
 { Reads one indexed file's lines. False when it cannot be read -- the caller
   decides what that means (the scan treats it as stale; the lexer as unlexable). }
+{ Empties the lines between the directives of each inactive branch: the index holds no reference from there, so an asm
+  block, a `with` or a write read there would belong to no build of this index. The lines keep their numbers. A
+  directive that ends on a later line keeps those lines, or its comment would never close. }
+procedure BlankInactiveLines(const ARegions: TArray<TPpRegionRow>; var ALines: TArray<string>);
+begin
+  for var R: TPpRegionRow in ARegions do
+  begin
+    if R.Active or (R.StartLine < 1) or (R.EndLine > Length(ALines)) then Continue;
+    var First: Integer:= R.StartLine;   { 1-based line of the directive, then of its end }
+    var Open: Integer:= Max(ALines[First - 1].LastIndexOf('{$'), ALines[First - 1].LastIndexOf('(*$'));
+    if Open < 0 then Continue;
+    var IsBrace: Boolean:= ALines[First - 1].Chars[Open] = '{';
+    var Closer: string:= if IsBrace then '}' else '*)';
+    if ALines[First - 1].IndexOf(Closer, Open) < 0 then
+    begin
+      Inc(First);
+      while (First < R.EndLine) and not ALines[First - 1].Contains(Closer) do Inc(First);
+    end;
+    for var L: Integer:= First + 1 to R.EndLine - 1 do ALines[L - 1]:= '';
+  end;
+end;
+
 function TPurityRun.ReadFileLines(AFileId: Int64; out ALines: TArray<string>): Boolean;
 begin
   ALines:= nil;
   try
-    ALines:= TFile.ReadAllLines(FStore.GetFilePath(AFileId), TEncoding.ANSI);
+    var Path: string:= FStore.GetFilePath(AFileId);
+    ALines:= TFile.ReadAllLines(Path, TEncoding.ANSI);
+    { an include file has one answer per host: read whole }
+    if not SameText(ExtractFileExt(Path), '.inc') then BlankInactiveLines(FStore.GetPpRegions(AFileId), ALines);
     Result:= True;
   except
     { Both callers have a defined answer for "could not read" -- the scan treats
@@ -801,7 +826,9 @@ end;
 function TPurityRun.ClassifyVariable(AIndex: Integer; const AText: string): TArgInfo;
 begin
   Result:= ClassifyName(AIndex, AText);
-  if (Result.Cls = acParam) and FCopiedRefs.ContainsKey(NameKey(FRoutines[AIndex].Id, Result.Text)) then Result.Cls:= acLocal;
+  if (Result.Cls = acParam) and FCopiedRefs.ContainsKey(NameKey(FRoutines[AIndex].Id, Result.Text)) then Result.Cls:= acLocal
+  { `New(P)` sets the local P itself, whoever else holds what P pointed to }
+  else if (Result.Cls = acUnknown) and FCtx[AIndex].Locals.ContainsKey(LowerKey(Trim(AText))) then Result.Cls:= acLocal;
 end;
 
 { EFFFREE26: ClassifyName, then a local reference is what it was assigned from (`L:= P; Fill(L)` fills P's buffer), and
