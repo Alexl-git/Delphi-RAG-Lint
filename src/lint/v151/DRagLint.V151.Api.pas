@@ -150,6 +150,8 @@ type
     /// <remarks>2.4 PROFILECERT24: set by the verb after Make. Wants answers False for an id it drops, so a lane never
     /// computes a rule whose findings the filter would remove (cost only; the findings are the same).</remarks>
     Keep: TFunc<string, Boolean>;
+    /// <summary>True when the run was narrowed by --rule, to one rule or to a list (2.9). NarrowRule holds only a single one.</summary>
+    Narrowed: Boolean;
     /// <summary>True when this run reports ARuleId (no --rule, or --rule ARuleId).</summary>
     /// <param name="ARuleId">A rule id the lane is about to compute.</param>
     /// <returns>False when --rule names another rule, when Keep is set and drops ARuleId, or when ARuleId already
@@ -244,6 +246,9 @@ type
     /// <remarks>Set by lint-all after Make; owned (kept alive) by lint-all for the whole run. Make leaves it nil.
     /// Read by sent-not-handled only.</remarks>
     CounterpartStore: ISymbolStore;
+    /// <summary>The run's filter without its --rule (2.9): would a full run report the rule? nil when the host sets none.</summary>
+    /// <remarks>For a rule that leaves out what another rule reports: it must leave that out in a narrowed run too.</remarks>
+    KeptInFullRun: TFunc<string, Boolean>;
     /// <summary>True when this run reports ARuleId.</summary>
     /// <param name="ARuleId">A rule id the lane is about to compute.</param>
     /// <returns>False when --rule names another rule, or when the run does not report ARuleId: --disable / config disabled it, or it is OFF by default and not enabled (FIX165 item 4; RuleKept, else Cfg alone).</returns>

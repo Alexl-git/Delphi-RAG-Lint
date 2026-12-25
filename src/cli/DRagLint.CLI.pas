@@ -1087,6 +1087,7 @@ begin
     else if A = '--no-locals' then Result.NoLocals:= True
     else if A = '--lint-third-party' then Result.LintThirdParty:= True
     else if A = '--no-stand-down' then Result.NoStandDown:= True
+    else if A = '--timings' then Result.Timings:= True
     else if A = '--no-budget' then Result.NoBudget:= True  { 1.52 BUDGET (D9): lint / lint-all without the per-rule time budget }
     else if (A = '--notices-file') and (i < ParamCount) then
     begin

@@ -332,6 +332,7 @@ type
     OnDfm  : TFileCheck;
     OnBytes: TBytesCheck;
     OnProj : TProjCheck;
+    Ids    : TArray<string>; { the rules its catalog declares; BuildDecls fills it }
   end;
 
   { 1.68 LINTPERF3: one lane's accounted wall clock. }
@@ -540,7 +541,12 @@ begin
   L:= TList<TV151RuleDecl>.Create;
   Seen:= TDictionary<string, Boolean>.Create;
   try
-    for var E: TLaneEntry in GLanes do E.Catalog(L);
+    for var I: Integer:= 0 to High(GLanes) do
+    begin
+      var Before: Integer:= L.Count;
+      GLanes[I].Catalog(L);
+      for var K: Integer:= Before to L.Count - 1 do GLanes[I].Ids:= GLanes[I].Ids + [L[K].Id];
+    end;
     // 1.52 BUDGET (D7/D9): the frame's own note, emitted by CheckFile when a rule overran its budget
     L.Add(V151Rule(RULE_SKIPPED_BUDGET_ID, 'other', 'info', RULE_SKIPPED_BUDGET_TITLE));
     GDecls:= L.ToArray;
@@ -557,17 +563,21 @@ begin
   end;
 end;
 
-{ The rules of one lane, as its catalog declares them. }
-function RulesOf(const ALane: TLaneEntry): TArray<string>;
+{ 2.9 LINTSPEED29: does the run report any rule of the lane? A lane that has none is not called. The filter is asked here and not
+  ACtx.Wants, which would open the time slice of a rule that is not computed yet. }
+function LaneWanted(const ALane: TLaneEntry; const ACtx: TV151FileCtx): Boolean;
 begin
-  Result:= nil;
-  var L: TList<TV151RuleDecl>:= TList<TV151RuleDecl>.Create;
-  try
-    ALane.Catalog(L);
-    for var D: TV151RuleDecl in L do Result:= Result + [D.Id];
-  finally
-    L.Free;
-  end;
+  for var Id: string in ALane.Ids do
+    if ((ACtx.NarrowRule = '') or SameText(ACtx.NarrowRule, Id)) and (not Assigned(ACtx.Keep) or ACtx.Keep(Id)) then Exit(True);
+  Result:= False;
+end;
+
+{ The project form of LaneWanted. }
+function ProjectLaneWanted(const ALane: TLaneEntry; const ACtx: TV151ProjectCtx): Boolean;
+begin
+  for var Id: string in ALane.Ids do
+    if ACtx.Wants(Id) then Exit(True);
+  Result:= False;
 end;
 
 { Test hook: DRAGLINT_TEST_FAULT=<lane> makes every per-file check of that lane raise; a rule id in it only the ones that run
@@ -577,7 +587,7 @@ begin
   var Asked: string:= GetEnvironmentVariable('DRAGLINT_TEST_FAULT');
   if Asked = '' then Exit;
   if SameText(Asked, ALane.Name) then raise EInvalidOpException.Create('test fault in ' + Asked);
-  if ARule = '' then TRuleGuard.TestFault(RulesOf(ALane))
+  if ARule = '' then TRuleGuard.TestFault(ALane.Ids)
   else TRuleGuard.TestFault([ARule]);
 end;
 
@@ -588,7 +598,7 @@ end;
 function RetryLane(const ALane: TLaneEntry; const AFile: string; ACause: Exception; const ARun: TFunc<string, TArray<TLintFinding>>): TArray<TLintFinding>;
 begin
   if TRuleGuard.MustPass(ACause, AFile) then raise Exception(AcquireExceptionObject);
-  var Ids: TArray<string>:= RulesOf(ALane);
+  var Ids: TArray<string>:= ALane.Ids;
   var Failed: TArray<string>:= nil;
   var Causes: TObjectList<Exception>:= TObjectList<Exception>.Create(True);
   try
@@ -738,6 +748,7 @@ begin
   try
     for var E: TLaneEntry in GLanes do
     begin
+      if not LaneWanted(E, ACtx) then Continue;
       var T0: Int64:= LaneStamp;
       try
         RaiseTestFault(E, '');
@@ -767,6 +778,7 @@ begin
   if (Length(GIds) = 0) or (ACtx.DfmPath = '') then Exit;
   for var E: TLaneEntry in GLanes do
   begin
+    if not LaneWanted(E, ACtx) then Continue;
     var T0: Int64:= LaneStamp;
     try
       Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnDfm(ACtx); end);
@@ -797,6 +809,7 @@ begin
   end;
   for var E: TLaneEntry in GLanes do
   begin
+    if not LaneWanted(E, ACtx) then Continue;
     var T0: Int64:= LaneStamp;
     try
       Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnBytes(ACtx, AFilePath, Bytes); end);
@@ -815,6 +828,7 @@ begin
   if Length(GIds) = 0 then Exit;
   for var E: TLaneEntry in GLanes do
   begin
+    if not ProjectLaneWanted(E, ACtx) then Continue;
     var T0: Int64:= LaneStamp;
     try
       Result:= Result + E.OnProj(ACtx);

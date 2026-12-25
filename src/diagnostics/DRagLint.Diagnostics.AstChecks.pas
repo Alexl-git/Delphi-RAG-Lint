@@ -4829,6 +4829,9 @@ begin
   Reader:= nil;
   Origin:= nil;
   FillChar(Reported, SizeOf(Reported), 0);
+  if Assigned(AKeep) then { 2.9 LINTSPEED29: a rule the run does not report counts as full, so its branch pays for nothing more }
+    for var R: TTaRule:= Low(TTaRule) to High(TTaRule) do
+      if not AKeep(TA_RULE_IDS[R]) then Reported[R]:= TA_MAX_PER_RULE;
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
   Guards  := TDictionary<string,Integer>.Create;

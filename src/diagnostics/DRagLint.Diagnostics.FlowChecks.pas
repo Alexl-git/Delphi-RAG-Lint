@@ -60,10 +60,9 @@ type
     /// <param name="AFileId">File id within AStore (0 when no store).</param>
     /// <param name="ALibStore">Optional library symbol store for cross-DB lookups; nil disables.</param>
     /// <param name="AKeep">Optional "is this rule id kept by the run" predicate (RuleKeptByRun).
-    /// nil computes every rule, as before. When assigned, the out-arg liveness pass
-    /// (local-only-out-arg, dead-store-before-out-arg) and the method by-value replay check
-    /// (used-before-assignment since 1.52 EX1) run only when one of their ids is kept; every
-    /// other rule is computed regardless. Skipping changes no kept finding.</param>
+    /// nil computes every rule. When assigned, each pass (definite assignment, freed objects, liveness, object
+    /// ownership, loop variables, member checks) runs only when a rule that reads it is kept; a pass that runs may
+    /// still return findings of a rule that is not. Skipping changes no kept finding.</param>
     /// <param name="ACaseElseExhaustive">Rule parameter case-else-assumed-exhaustive: True assumes a case without
     /// else covers every selector value (no path through it that assigns nothing). Default False = unchanged.</param>
     /// <returns>All flow findings for the file.</returns>
@@ -6310,6 +6309,12 @@ var
   PF: TParsedFile;
   WantByValue: Boolean; { by-value-arg-before-assignment is kept by this run }
   WantOutArgs: Boolean; { local-only-out-arg or dead-store-before-out-arg is kept }
+  { 2.9 LINTSPEED29: which passes this run needs; a pass is skipped only when no rule that reads it is kept }
+  WantUba, WantIface, WantDoubleFree, WantResult, WantOutParam: Boolean;
+  WantOverwrite, WantWriteOnly, WantSplit, WantLoopVar, WantLeak: Boolean;
+  NeedAssigned: Boolean; { the definite-assignment solve }
+  NeedLive    : Boolean; { the liveness solve }
+  NeedMembers : Boolean; { the straight-line member checks }
   Findings: TList<TLintFinding>;
   Procs: TArray<TTSNode>;
   PI: Integer;
@@ -6326,6 +6331,12 @@ var
   SlFacts     : TSlUnitFacts;    { v151 WID-FLOW member facts, built on first need }
   SlKinds     : TDictionary<string, Integer>; { memo for SlMemberKind }
   ArgMode     : TArgModeAt;      { the three out-arg / by-value rules; see ScanItemArgs }
+
+  { True when the run reports ARule. }
+  function Kept(const ARule: string): Boolean;
+  begin
+    Result := (not Assigned(AKeep)) or AKeep(ARule);
+  end;
 
   procedure Emit(const ARule, ASev, AMsg: string; ALine, ACol: Integer);
   var F: TLintFinding;
@@ -6742,12 +6753,12 @@ var
         parameterless method storing a field twice has none. }
       if Vars.Count = 0 then
       begin
-        CheckStraightLineMembers(Cfg, Vars);
+        if NeedMembers then CheckStraightLineMembers(Cfg, Vars);
         Exit;
       end;
       Inc(GFlowRoutines);
       Ana := TDefiniteAssignment.Create(Vars, PF.Src, RecMethodDef, ParamMode);
-      if not TDataFlowSolver<TDefAsgnVal>.Solve(Cfg, Ana, AIn, AOut) then Exit;
+      if NeedAssigned and not TDataFlowSolver<TDefAsgnVal>.Solve(Cfg, Ana, AIn, AOut) then Exit;
       FlowTick(2, TickAt, TickEx);
 
       Reads := TList<Integer>.Create;
@@ -6757,6 +6768,7 @@ var
       Scans := TArgScanMemo.Create(Vars, PF.Src, ArgMode);
       try
         { ---- used-before-assignment: per-item replay of must/may within a block ---- }
+        if WantUba or WantIface then
         for B := 0 to Cfg.BlockCount - 1 do
         begin
           CurMust := Copy(AIn[B].Must);
@@ -6815,7 +6827,7 @@ var
               reported as reads before assignment. See CollectAndOrLeftDefs. }
             SeqDefs.Clear;
             if not It.Opaque then CollectAndOrLeftDefs(It.Node, PF.Src, Vars, SeqDefs);
-            if not It.Opaque then
+            if WantUba and not It.Opaque then
               for J := 0 to Reads.Count - 1 do
               begin
                 RIx := Reads[J];
@@ -6976,7 +6988,7 @@ var
               replay state, before it is advanced past this item's own defs. Scans
               the whole item (both the assignment's rhs AND lhs, since a partial
               write `V.Prop := x` still dereferences V's base before the store). }
-            if not It.Opaque then
+            if WantIface and not It.Opaque then
             begin
               Derefs.Clear;
               { EXACT, not a window. This call sits INSIDE the per-item replay
@@ -7040,7 +7052,7 @@ var
         { Everything since the definite-assignment SOLVE tick is the per-item
           REPLAY, not the solve -- charged separately as of session 47. }
         FlowTick(7, TickAt, TickEx);  // dl:ok magic-literal@b792 -- REVIEWED 2026-11-21 SLZ-S04: literal 7; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-        if TDataFlowSolver<TFreedVal>.Solve(Cfg, FreedAna, FIn, FOut) then
+        if WantDoubleFree and TDataFlowSolver<TFreedVal>.Solve(Cfg, FreedAna, FIn, FOut) then
         begin
           for B := 0 to Cfg.BlockCount - 1 do
           begin
@@ -7103,13 +7115,14 @@ var
           When every predecessor is NoReturn the routine never returns and the
           meet stays Bottom (Must = all assigned), which is the right answer. }
         ExitVal := Ana.Bottom;
+        if NeedAssigned then
         for var PIx in Cfg.Blocks[Cfg.ExitIdx].Pred do
           if not Cfg.Blocks[PIx].NoReturn then
             ExitVal := Ana.Join(ExitVal, AOut[PIx]);
 
         { ---- function-result-not-set ---- }
         Idx := Vars.IndexOf('result');
-        if Idx >= 0 then
+        if WantResult and (Idx >= 0) then
         begin
           V := Vars.Get(Idx);
           { 2.8: `with Result do` fills the fields of a record result }
@@ -7133,6 +7146,7 @@ var
           here is what makes it "function", so a Try-named PROCEDURE is still
           checked -- it has no True/False contract to justify the omission. }
         var TryFn: Boolean := (Vars.IndexOf('result') >= 0) and IsTryStyleFunction(AProc, PF.Src);
+        if WantOutParam then
         for I := 0 to Vars.Count - 1 do
         begin
           V := Vars.Get(I);
@@ -7158,7 +7172,7 @@ var
         { ============ liveness checks: overwrite-before-read + write-only-local ============ }
         LiveAna := TLiveness.Create(Vars, PF.Src);
         FlowTick(4, TickAt, TickEx);  // dl:ok magic-literal@8b41 -- REVIEWED 2026-11-21 SLZ-S04: literal 4; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-        if TDataFlowSolver<TArray<Boolean>>.Solve(Cfg, LiveAna, LIn, LOut) then
+        if NeedLive and TDataFlowSolver<TArray<Boolean>>.Solve(Cfg, LiveAna, LIn, LOut) then
         begin
           SetLength(ReadAny, Vars.Count);
           SetLength(AsgnAny, Vars.Count);
@@ -7192,7 +7206,9 @@ var
             end;
 
           { overwrite-before-read: a whole-var store to a local not live afterwards,
-            where the local IS read somewhere (else it is write-only, reported below) }
+            where the local IS read somewhere (else it is write-only, reported below).
+            dead-store-before-out-arg leaves out what this pass reports, so it needs the pass too. }
+          if WantOverwrite or WantOutArgs then
           for B := 0 to Cfg.BlockCount - 1 do
           begin
             Live := Copy(LOut[B]);
@@ -7280,6 +7296,7 @@ var
           end;
 
           { write-only-local: a local assigned at least once but read nowhere }
+          if WantWriteOnly then
           for I := 0 to Vars.Count - 1 do
           begin
             V := Vars.Get(I);
@@ -7310,7 +7327,7 @@ var
             "lifetimes" mutually exclusive alternatives (one variable, one purpose
             per path) rather than a real sequential reuse. On any branching routine
             we bail (emit nothing) -- conservative, never a false positive. }
-          if Cfg.BlockCount > 0 then
+          if WantSplit and (Cfg.BlockCount > 0) then
           begin
             var Linear := True;
             for B := 0 to Cfg.BlockCount - 1 do
@@ -7449,6 +7466,7 @@ var
         end;
 
         { ============ loop-var-after-loop: a `for` control var read after the loop ============ }
+        if WantLoopVar then
         for I := 0 to Cfg.ForVars.Count - 1 do
         begin
           Idx := Vars.IndexOf(Cfg.ForVars[I].VarName);
@@ -7526,7 +7544,7 @@ var
         { ============ object-leak (store-free, conservative) ============ }
         EscAna := TEscape.Create(Vars, PF.Src, OwnsOracle);
         FlowTick(5, TickAt, TickEx);  // dl:ok magic-literal@2673 -- REVIEWED 2026-11-21 SLZ-S04: literal 5; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-        if TDataFlowSolver<TArray<Boolean>>.Solve(Cfg, EscAna, EIn2, EOut2) then
+        if WantLeak and TDataFlowSolver<TArray<Boolean>>.Solve(Cfg, EscAna, EIn2, EOut2) then
         begin
           FlowTick(8, TickAt, TickEx); { the escape SOLVE; phase 6 keeps the rest }  // dl:ok magic-literal@71c4 -- REVIEWED 2026-11-21 SLZ-S04: literal 8,6; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
           SetLength(CreateRow, Vars.Count);
@@ -7633,7 +7651,7 @@ var
                   [Vars.Get(I).Name]), CreateRow[I], CreateCol[I]);
         end;
 
-        CheckStraightLineMembers(Cfg, Vars);
+        if NeedMembers then CheckStraightLineMembers(Cfg, Vars);
 
       finally
         Reads.Free;
@@ -7848,6 +7866,19 @@ begin
     about 60 s (liveness window 1.5 -> 52 s, replay 1.8 -> 13 s); run them only when kept. }
   WantByValue := (not Assigned(AKeep)) or AKeep('used-before-assignment'); { 1.52 EX1 fold }
   WantOutArgs := (not Assigned(AKeep)) or AKeep('local-only-out-arg') or AKeep('dead-store-before-out-arg');
+  WantUba        := Kept('used-before-assignment');
+  WantIface      := Kept('not-assigned-interface');
+  WantDoubleFree := Kept('double-free');
+  WantResult     := Kept('function-result-not-set');
+  WantOutParam   := Kept('out-param-not-set');
+  WantOverwrite  := Kept('overwrite-before-read');
+  WantWriteOnly  := Kept('write-only-local');
+  WantSplit      := Kept('split-variable');
+  WantLoopVar    := Kept('loop-var-after-loop');
+  WantLeak       := Kept('object-leak');
+  NeedAssigned   := WantUba or WantIface or WantResult or WantOutParam;
+  NeedLive       := WantOverwrite or WantWriteOnly or WantSplit or WantOutArgs;
+  NeedMembers    := WantLeak or WantOverwrite or WantDoubleFree;
   ArgMode :=
     function(const ACall: TTSNode; AIndex, ACount: Integer): TParamMode
     begin

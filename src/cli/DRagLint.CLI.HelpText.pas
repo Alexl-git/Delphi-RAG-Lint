@@ -1124,7 +1124,7 @@ begin
   Writeln('       see wiki page: doc-engine-refresh');
   Writeln('  drag-lint lint-all --db <db> --changed-since <rev> (git or hg; only findings on lines changed since <rev>; unknown revision or no working copy: exit 2, nothing answered)');
   Writeln('       see wiki page: lint-changed-since');
-  Writeln('  drag-lint lint-all [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--rule <id>] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--no-stand-down] [--changed-since <rev>]');
+  Writeln('  drag-lint lint-all [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--rule <id>] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--no-stand-down] [--timings] [--changed-since <rev>]');
   Writeln('       ^ A second --db is the library slot, not another project: to judge a dl:ok on a dl:shared unit use --shared-db.');
   Writeln('       ^ `--library-db <lib>` names the library slot too and wins over a second --db and the manifest; a missing file refuses (exit 2), `none` means no library. Without a library, a type whose ancestry lives there stays unknown: rules that need a known type stay silent on it, but a rule that stands down only on a KNOWN non-matching type keeps firing -- dataset-open-without-close reports `X.Open` on such a receiver. lint-all says so in one stderr line (`no platform library for this run`) unless --library-db is given. Since 1.70 it also names the library-dependent rules: the summary suffix counts them (N rule(s) not run, M degraded), the report names them and, under --json, a note row library-rules-not-run whose "rules" object maps each id to "not-run" or "degraded"; --library-db none ' +
     'writes no row; the exit code is unchanged. Since 2.0 checks withheld because another project that lists a shared unit has no current index are said the same way: a summary suffix (N check(s) on shared units withheld), a report line and, under --json, a note row shared-unit-checks-withheld with the rules and the projects (lower case) to reindex; not a finding, the exit code is unchanged.');
@@ -1145,6 +1145,8 @@ begin
   Writeln('       see wiki page: schema-precision-loss');
   Writeln('  drag-lint lint-all --db <file.sqlite> [--notices-file <path>] [--notices-in-findings] (run notices leave the --json / SARIF findings; stderr names them in one line)');
   Writeln('       see wiki page: run-notices');
+  Writeln('  drag-lint lint-all --db <file.sqlite> [--rule <id>[,<id>...]] [--timings] (--timings: seconds and processor seconds per phase on stderr, the skipped phases with the reason; a run narrowed by --rule computes only what its rules need)');
+  Writeln('       see wiki page: lint-all-speed');
   Writeln('  drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (same refresh and notice as lint, once per run)');
   Writeln('       see wiki page: stale-index-reindex');
   Writeln('  drag-lint lsp --db <file.sqlite> [--no-exception-facts]');
