@@ -2329,7 +2329,7 @@ var
 
 begin
   { a typing error is answered before any database is looked for }
-  if not MatchText(AArgs.SubCommand, ['', 'ancestors', 'descendants', 'find', 'find-callers', 'hints', 'implementors', 'regions', 'type-usage', 'typecat', 'unit-usage']) then
+  if not MatchText(AArgs.SubCommand, ['', 'ancestors', 'border-links', 'descendants', 'find', 'find-callers', 'hints', 'implementors', 'regions', 'type-usage', 'typecat', 'unit-usage']) then
   begin
     Writeln('ERROR: unknown query subcommand: ', AArgs.SubCommand);
     var Typed: string:= AArgs.SubCommand; { through a local: featuregen takes a routine handed SubCommand for a sub-verb dispatcher }
@@ -2337,7 +2337,7 @@ begin
     if Hint <> '' then Writeln(Hint);
     Exit(2);
   end;
-  if AArgs.UsagesGroup <> '' then Exit(DoQueryInGroup(AArgs));
+  if (AArgs.UsagesGroup <> '') or (AArgs.SubCommand = 'border-links') then Exit(DoQueryInGroup(AArgs));
   if not ExplicitDbsExist(AArgs, 'query') then Exit(2);
   // v0.57 Task 8: text-content search routes to its own handler.
   if AArgs.TextQuery <> '' then Exit(DoQueryText(AArgs));

@@ -2819,6 +2819,47 @@ type
     HasParens: Integer;
   end;
 
+  /// <summary>What a name is read for: value_uses.use_kind.</summary>
+  /// <remarks>Stored as the ordinal: add at the end, never reorder.</remarks>
+  TValueUse = (
+    /// <summary>Not stored; no row.</summary>
+    vuNone,
+    /// <summary>Argument of a call; the site is the called name.</summary>
+    vuArgument,
+    /// <summary>The same, and an anonymous method is another argument of that call: a handler is registered.</summary>
+    vuHandlerArgument,
+    /// <summary>Right side of an assignment; the site is the name that receives it.</summary>
+    vuAssigned,
+    /// <summary>Label of a case; no site.</summary>
+    vuCaseLabel,
+    /// <summary>First value of a range in a case label or in the set after `in`.</summary>
+    vuRangeFirst,
+    /// <summary>Last value of that range; the next row after its vuRangeFirst.</summary>
+    vuRangeLast,
+    /// <summary>Compared with = or &lt;&gt;, or an element of the set after `in`; the site is the operator.</summary>
+    vuCompared,
+    /// <summary>Index of an array or a default property; the site is the indexed name.</summary>
+    vuIndex,
+    /// <summary>Argument of an attribute; the site is the name of the declaration that carries it.</summary>
+    vuAttribute,
+    /// <summary>Field of a record constant; the site is the start of the record.</summary>
+    vuTable);
+
+  /// <summary>One value_uses row: what the name at (Line, Col) is read for.</summary>
+  /// <remarks>Key (file, Line, Col), the position of the reference of that name. Names are not resolved: locals have rows too.</remarks>
+  TValueUseRow = record
+    /// <summary>1-based line of the name.</summary>
+    Line: Integer;
+    /// <summary>1-based character column.</summary>
+    Col: Integer;
+    /// <summary>What for.</summary>
+    Use: TValueUse;
+    /// <summary>1-based line of the site, see TValueUse; 0 = none.</summary>
+    SiteLine: Integer;
+    /// <summary>1-based character column of the site; 0 = none.</summary>
+    SiteCol: Integer;
+  end;
+
   /// <summary>One indirect_edges row (B5, lane EXT-C2): "the call site / event CAN run TargetId".
   /// A DERIVED whole-table fact: the indirect pass returns every row, ISymbolStore.ReplaceIndirectEdges
   /// replaces the table.</summary>
@@ -2965,6 +3006,8 @@ type
     MemberStringWrites: TArray<TMemberStringWriteRow>;
     /// <summary>1.63 call_arg_counts rows (X6-5).</summary>
     CallArgCounts     : TArray<TCallArgCountRow>     ;
+    /// <summary>2.8 value_uses rows.</summary>
+    ValueUses         : TArray<TValueUseRow>         ;
     /// <summary>1.69 alias_slots rows (G-57); appended by the 'alias-facts' hook.</summary>
     AliasSlots        : TArray<TAliasSlotRow>        ;
     /// <summary>1.69 alias_events rows (G-57).</summary>

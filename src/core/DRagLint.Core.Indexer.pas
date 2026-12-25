@@ -2840,11 +2840,12 @@ end;
   start + shape), a member string write (by its target position) and an argument count (by its call
   position) is taken from the first parse that has it; the string_exprs ordinals are renumbered
   0..n-1 in that order and each member_string_writes.expr_ordinal follows its expression. }
-procedure MergeIncVariantV163Facts(const AParses: TArray<TParseResult>; var AMerged: TParseResult);
+procedure MergeIncVariantV163Facts(const AParses: TArray<TParseResult>; var AMerged: TParseResult);  { 2.8: and the value uses }
 var
   SeOut  : TList<TStringExprPartRow>;
   MswOut : TList<TMemberStringWriteRow>;
   CacOut : TList<TCallArgCountRow>;
+  UseOut : TList<TValueUseRow>;
   SeSeen : TDictionary<string, Integer>;  { line|col|shape -> merged ordinal }
   PosSeen: TDictionary<string, Boolean>;  { 'w'|'c' + line|col }
   OrdMap : TDictionary<Integer, Integer>; { this parse's ordinal -> merged ordinal; -1 = taken from an earlier parse }
@@ -2854,6 +2855,7 @@ begin
   SeOut  := TList<TStringExprPartRow>.Create;
   MswOut := TList<TMemberStringWriteRow>.Create;
   CacOut := TList<TCallArgCountRow>.Create;
+  UseOut := TList<TValueUseRow>.Create;
   SeSeen := TDictionary<string, Integer>.Create;
   PosSeen:= TDictionary<string, Boolean>.Create;
   OrdMap := TDictionary<Integer, Integer>.Create;
@@ -2907,14 +2909,18 @@ begin
         PosSeen.Add(Key, True);
         CacOut.Add(C);
       end;
+      for var U: TValueUseRow in AParses[K].ValueUses do
+        if PosSeen.TryAdd('u' + IntToStr(U.Line) + '|' + IntToStr(U.Col), True) then UseOut.Add(U);
     end;
     AMerged.StringExprs       := SeOut.ToArray;
     AMerged.MemberStringWrites:= MswOut.ToArray;
     AMerged.CallArgCounts     := CacOut.ToArray;
+    AMerged.ValueUses         := UseOut.ToArray;
   finally
     OrdMap.Free;
     PosSeen.Free;
     SeSeen.Free;
+    UseOut.Free;
     CacOut.Free;
     MswOut.Free;
     SeOut.Free;
@@ -4020,6 +4026,7 @@ begin
     AOut.Ext.StringExprs       := AOut.Parse.StringExprs;        { 1.63 X6-2 }
     AOut.Ext.MemberStringWrites:= AOut.Parse.MemberStringWrites; { 1.63 X6-3 }
     AOut.Ext.CallArgCounts     := AOut.Parse.CallArgCounts;      { 1.63 X6-5 }
+    AOut.Ext.ValueUses         := AOut.Parse.ValueUses;          { 2.8 }
     { 150 EX3: a program / package root carries its project's unit scopes (the sibling .dproj's
       DCC_Namespace); 1.69 FWREC-2: and its framework (FrameworkType). }
     if MatchText(ExtractFileExt(AJob.Path), ['.dpr', '.dpk']) then
