@@ -23,6 +23,9 @@ type
     Sums: TArray<TArray<string>>;
     /// <summary>Rows of check id, rule id, text of the source line, <c>1</c> fires / <c>0</c> silent.</summary>
     Cases: TArray<TArray<string>>;
+    /// <summary>Source lines of a library unit; empty = none. It is indexed into its own database, which the index run of
+    /// the fixture then reads as its library.</summary>
+    LibSource: TArray<string>;
   end;
 
 /// <summary>Indexes the fixture (--deep), records one check per summary row and per lint row, and an 'index' check.</summary>
@@ -89,7 +92,14 @@ begin
   try
     Fx.Put('src\' + pFixture.UnitName + '.pas', string.Join(#10, pFixture.Source) + #10);
     var Db: string:= Fx.P('pf.sqlite');
-    var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep']);
+    var Args: TArray<string>:= ['index', Fx.P('src'), '--db', Db, '--deep'];
+    if Length(pFixture.LibSource) > 0 then
+    begin
+      Fx.Put('lib\MiniLib.pas', string.Join(#10, pFixture.LibSource) + #10);
+      Fx.Run(['index', Fx.P('lib'), '--db', Fx.P('lib.sqlite'), '--deep']);
+      Args:= Args + ['--library-db', Fx.P('lib.sqlite')];
+    end;
+    var R: TC4Res:= Fx.Run(Args);
     pRec.Add('index', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
     var Q: TC4Res:= Fx.Run(['sql', '--db', Db, '--query',
       'SELECT s.name || ''='' || COALESCE(f.effect_summary, '''') || '' '' || COALESCE(f.effect_witness, '''') AS row ' +

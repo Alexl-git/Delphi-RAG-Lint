@@ -33,6 +33,8 @@ type
     IsScalar: Boolean;
     IsText  : Boolean;
     IsUntyped: Boolean;
+    { 2.8: the storage belongs to an enclosing routine }
+    IsOuter : Boolean;
   end;
 
   /// <summary>Tells what a lowercased name stands for in the body.</summary>
@@ -42,12 +44,14 @@ type
 
   /// <summary>The memory an expression can point into, or a write can change.</summary>
   /// <remarks>Empty = nothing outside the routine. The flags add up: every one that is set may be the target.
-  /// <c>Fresh</c> says that a followed source is the routine's own or newly created memory; it is no effect.</remarks>
+  /// <c>Fresh</c> says that a followed source is the routine's own or newly created memory; it is no effect.
+  /// <c>OuterFrame</c>: memory held by a variable of an enclosing routine; not foreign for that routine's callers.</remarks>
   TReach = record
     Params     : TArray<Integer>;
     OwnFields  : Boolean;
     GlobalState: Boolean;
     Unknown    : Boolean;
+    OuterFrame : Boolean;
     Fresh      : Boolean;
     /// <summary>Whether memory outside the routine can be reached.</summary>
     /// <returns>True when a parameter, a field, global state or an unknown target is in the set.</returns>
@@ -181,6 +185,9 @@ type
     /// (<c>A.B:=</c>, which has its own ref) left out.</summary>
     /// <returns>Only the writes that reach memory outside the routine.</returns>
     function PointerWrites: TArray<TPointerWrite>;
+    /// <summary>Whether the routine itself holds a <c>raise</c>; one in a nested routine does not count.</summary>
+    /// <returns>True for <c>raise X</c> and for a bare <c>raise;</c>.</returns>
+    function Raises: Boolean;
     /// <summary>What a name stands for; see TNameLookup.</summary>
     property Lookup: TNameLookup read FLookup write FLookup;
     /// <summary>Whether a name is a type; see TCastTest.</summary>
@@ -214,6 +221,7 @@ const
   WORD_SETLENGTH = 'setlength';
   WORD_IF      = 'if';
   WORD_OF      = 'of';
+  WORD_RAISE   = 'raise';
   WORD_SELF    = 'self';
   WORD_THEN    = 'then';
   WORD_VAR     = 'var';
@@ -251,6 +259,7 @@ begin
   OwnFields  := OwnFields or AOther.OwnFields;
   GlobalState:= GlobalState or AOther.GlobalState;
   Unknown    := Unknown or AOther.Unknown;
+  OuterFrame := OuterFrame or AOther.OuterFrame;
   Fresh      := Fresh or AOther.Fresh;
 end;
 
@@ -804,7 +813,11 @@ begin
       end
       else if N.IsScalar and not AHasSuffix then AScalar:= True
       else Result.Unknown:= True;
-    nkAlias: Result:= if AHasSuffix then Inside(ReachOfName(AKey)) else ReachOfName(AKey);
+    nkAlias:
+      begin
+        Result:= if AHasSuffix then Inside(ReachOfName(AKey)) else ReachOfName(AKey);
+        Result.OuterFrame:= Result.OuterFrame or N.IsOuter;
+      end;
     nkParam: Result.Params:= [N.Ordinal];
     nkSelf : Result.OwnFields:= True;
   else
@@ -975,6 +988,7 @@ begin
   else
     Result:= RootReach(T, False, False, Scalar);
   end;
+  Result.OuterFrame:= Result.OuterFrame or N.IsOuter;
 end;
 
 { The memory the pointer expression points into; a number used as an address is anything. }
@@ -1077,6 +1091,13 @@ begin
   Result:= Answered and LookedUp;
 end;
 
+function TPointerBody.Raises: Boolean;
+begin
+  Result:= False;
+  for var T: TBodyToken in FToks do
+    if (T.Text = WORD_RAISE) and not InSkippedLines(T.Line) then Exit(True);
+end;
+
 function TPointerBody.PointerWrites: TArray<TPointerWrite>;
 begin
   Result:= nil;
@@ -1084,7 +1105,10 @@ begin
   begin
     var W: TPointerWrite;
     W.Reach:= WriteReach(S.First, S.Last);
-    if not W.Reach.IsForeign then Continue;
+    { Seen[I]:= True in a nested routine: any variable of the enclosing routine in the designator counts as the target }
+    for var I: Integer:= S.First to S.Last do
+      if IsWordAt(I) and (Tok(I - 1) <> TOK_DOT) and Info(Tok(I)).IsOuter then W.Reach.OuterFrame:= True;
+    if not (W.Reach.IsForeign or W.Reach.OuterFrame) then Continue;
     W.Line:= FToks[S.First].Line;
     W.Text:= TextOf(S.First, S.Last);
     W.IsCacheFill:= FillsCache(S.First);

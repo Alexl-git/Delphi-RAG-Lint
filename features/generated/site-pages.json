@@ -456,8 +456,8 @@
     "version": "2.4.0"
   },
   "features/effect-summary-legend.md": {
-    "hash": "d5ea25801a988c9a44412b9c6c08cb328e88f437ff090dd07eda7cad211ee864",
-    "version": "2.6.0"
+    "hash": "858922e2494ae0c551729e82e2e4ff463a6be6adc4e6ecc368fe3c8efb53f73f",
+    "version": "2.7.0"
   },
   "features/engine-heartbeat.md": {
     "hash": "43e0dae607c2d2227d0f0b810369b45246e1db3706fd5d2b82aa7ac91365efa2",
@@ -688,8 +688,8 @@
     "version": "2.4.0"
   },
   "features/hover-at-cursor.md": {
-    "hash": "06d0e576848f94f86a933d93965637263dabce585ed2a04049e73049c6abb0dc",
-    "version": "2.6.0"
+    "hash": "7339d7c3d86b2bba2e110c5dce0de261857a8a0519b405e8235c1f3f30686286",
+    "version": "2.7.0"
   },
   "features/ide-help-line.md": {
     "hash": "0e16c8afa5a5d588c908e2de33914fb559a045124555e31a26707dab4e668191",

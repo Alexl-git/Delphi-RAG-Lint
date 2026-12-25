@@ -103,6 +103,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `waitfor-synchronize-deadlock` (OFF) no longer reports `TThread.WaitFor` and `Free` on the main thread: the run-time library serves `Synchronize` while it waits there. It now reports `WaitForSingleObject` on the handle of such a thread, and `WaitFor` in a worker that holds a lock the main thread waits for.
 
 ### Fixed
+- "Effect-free" (hover, `ask`, the rules that build on it) is said only when it is proved. A routine that raises, writes a variable of the routine it is nested in, inserts into or deletes from a field (`FItems.Insert`), runs a class operator or default property with an effect, or reads a name nobody resolved is no longer called effect-free. A saved index keeps the old facts until it is read again.
 - **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now. One column further, behind a semicolon at the end of the line, Rename changed the name before it; now it says that there is no identifier.
 - `flow`, `ask sequence` and `check-init` (callers of a writer) follow calls written without parentheses: `X := TFoo.Create`, `N := Obj.Total`, `if Load then`.
 - `find-callees` and the context bundle list library calls written without parentheses, and calls with type arguments such as `TArray.Sort<Integer>(List)`. An older index needs `index --resolve-only`.
