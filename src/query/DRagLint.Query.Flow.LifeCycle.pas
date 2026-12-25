@@ -215,7 +215,7 @@ const
   WHEN_SIZE = 'when its size changes';
   WHEN_CHANGED = 'when the row was changed';
   WHEN_UNCHANGED = 'when nothing was changed';
-  WHEN_EDITING = 'when a row is still being edited';
+  WHEN_EDITING = 'a guess: only when a row is still being edited';
   WHEN_FOUND = 'when the row is found';
 
   NOTE_IS = 'when %s';
@@ -689,7 +689,8 @@ begin
   begin
     var LIsPost: Boolean:= LRow.Cause = C_POST;
     if not (LIsPost or (LRow.Cause = C_CANCEL)) or MatchStr(LRow.Name, SOURCE_EVENTS) then Continue;
-    { closing throws the changes away; an unchanged row is cancelled }
+    { Close never saves: TDataSet.SetActive(False) cancels the row in the RTL this was read from. It stays low, because the
+      routine does not show that the row is still being edited there, and older versions of the RTL were not read. }
     if LCloses and LIsPost or not LIsPost and (AState = rsUnknown) then Continue;
     var LEffect: TEffect:= LRow;
     LEffect.Condition:= if LCloses or (AState = rsUnknown) then WHEN_EDITING else if LIsPost then WHEN_CHANGED else WHEN_UNCHANGED;
