@@ -197,9 +197,10 @@ end;
 
 procedure TDLV250OwnHandlesTest.Sources_UseTheHelper;
 const
-  FILES: array[0..7] of string = ('delphi-plugin\DragLint.Plugin.LspClient', 'delphi-plugin\DragLint.Plugin.ProcRun',
+  FILES: array[0..10] of string = ('delphi-plugin\DragLint.Plugin.LspClient', 'delphi-plugin\DragLint.Plugin.ProcRun',
     'delphi-plugin\DragLint.Plugin.AiDescribeIde', 'tools\dl-console\DRagLint.Console.Rpc', 'lsp\DRagLint.LSP.Proxy',
-    'lsp\DRagLint.LSP.Proxy.Merge', 'lsp\DRagLint.LSP.Server', 'lsp\DRagLint.LSP.VerifyClient');
+    'lsp\DRagLint.LSP.Proxy.Merge', 'lsp\DRagLint.LSP.Server', 'lsp\DRagLint.LSP.VerifyClient',
+    'sql\DRagLint.PipeMod.Client', 'tools\convrules-editor\ConvRules.Engine', 'cli\DRagLint.CLI.LibraryFresh');
 begin
   for var Name in FILES do
   begin

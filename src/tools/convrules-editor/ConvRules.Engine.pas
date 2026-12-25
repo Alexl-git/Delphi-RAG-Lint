@@ -1496,7 +1496,8 @@ uses
   , ConvRules.CapabilityProbe  // TryParseInfoCapabilities: the one info --json reader
   , ConvRules.OutputEncoding   // OUTENC: --output-encoding utf8 and the pipe code page
         {$IFDEF MSWINDOWS}
-  , Winapi.Windows {$ENDIF}
+  , Winapi.Windows
+  , DRagLint.Core.JobObject {$ENDIF}
   ;
 
 // Type-checked scalar reads. System.JSON's GetValue<T> / TryGetValue<T> CONVERT across JSON
@@ -1902,8 +1903,8 @@ const
 
 {$IFDEF MSWINDOWS}
 // Starts ACmdLine hidden with AStdOut / AStdErr as its output handles (pass the same
-// handle twice for one merged pipe). Handles are inherited, so the caller closes its
-// copies of the write ends once this returns True, and API's two handles when done.
+// handle twice for one merged pipe). It inherits these and no other handle, so a call on
+// another thread is not kept waiting by this child. The caller closes its copies of the write ends once this returns True, and API's two handles when done.
 function StartHiddenProcess(const ACmdLine: string; AStdOut, AStdErr: THandle; out API: TProcessInformation): Boolean;
 var
   SI  : TStartupInfoW    ;
@@ -1920,7 +1921,7 @@ begin
   SetLength(CmdW, Length(ACmdLine) + 1);
   Move(PChar(ACmdLine)^, CmdW[0], (Length(ACmdLine) + 1) * SizeOf(WideChar));
   FillChar(API, SizeOf(API), 0);
-  Result:= CreateProcessW(nil, @CmdW[0], nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, API);
+  Result:= CreateProcessOwnHandles(nil, @CmdW[0], CREATE_NO_WINDOW, SI, API);
 end;
 
 function TEngineAdapter.RunCaptureTimed(const AArgs: string; ATimeoutMs: Cardinal; out AOutput: string): Integer;
