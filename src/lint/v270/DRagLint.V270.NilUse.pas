@@ -187,6 +187,7 @@ end;
 { True when ANode holds a break or continue, of this loop or an inner one. }
 function HasJump(AUnit: TBugShapeUnit; const ANode: TTSNode): Boolean;
 begin
+  if ANode.IsNull then Exit(False);  // `repeat until X;` has no body
   if (ANode.NodeType = N_IDENT) and MatchStr(AUnit.Key(ANode), ['break', 'continue']) then Exit(True);
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
     if HasJump(AUnit, ANode.NamedChild(I)) then Exit(True);

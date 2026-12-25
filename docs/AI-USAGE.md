@@ -154,6 +154,9 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > comma separated (`<id>/<exception class>` picks the class). `internal-test-crash` in it turns on an internal project rule
 > that commits one deliberate access violation; that id is no catalogue rule: it is absent from `rules --json`, the rule
 > counts and every `--enable` sweep. Never set the variable outside a test.
+> The rules that run in small groups say it as `drag-lint: note: rule <id>: skipped for <file> (...)`; when the whole group cannot
+> run: `drag-lint: note: not run on <file> because one of them failed: <rule ids> (...)`. These notes are on stderr only: no
+> `--json` row, and the exit code does not change.
 >
 > Engine isolation (1.70): `"isolated": true` at the top of the engine's own `drag-lint.json`
 > (beside the exe) is the FULL switch -- no walked-up `.drag-lint.json` AND no `%APPDATA%`
