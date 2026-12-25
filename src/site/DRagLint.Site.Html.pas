@@ -118,6 +118,12 @@ function SiteSlug(const pQName: string): string;
 /// blank, the four XML entities decoded. It is plain text: escape it (HtmlEscape) before it goes into a page.</returns>
 function PlainSummary(const pXml: string; pMaxChars: Integer): string;
 
+/// <summary>A doc text as one plain line that keeps the names it refers to.</summary>
+/// <param name="pXml">The XMLDoc text as symbol_docs stores it.</param>
+/// <returns>The words a reader sees on the page: tags dropped, the name of a see, seealso or paramref in its place, entities
+/// decoded, white space as one blank. It is plain text: escape it (HtmlEscape) before it goes into a page.</returns>
+function PlainDocText(const pXml: string): string;
+
 /// <summary>Renders the whole DocInsight block of one symbol.</summary>
 /// <param name="pDoc">The doc fields.</param>
 /// <param name="pResolve">Resolves a see / seealso / exception cref to a site-root-relative URL; nil = no links.</param>
@@ -146,7 +152,7 @@ function RenderDocBlock(const pDoc: TSiteDoc; const pResolve: TSiteLinkResolver;
 implementation
 
 uses
-  System.RegularExpressions, System.Generics.Collections;
+  System.RegularExpressions, System.Generics.Collections, System.StrUtils;
 
 const
   LF = #10;
@@ -473,6 +479,52 @@ begin
     W.Free;
   end;
 end;
+{ the words an XMLDoc tag leaves in a plain text (pM matched RE_TOKEN, not a comment) }
+function TagText(const pM: TMatch): string;
+begin
+  var Name:= LowerCase(pM.Groups[G_NAME].Value);
+  var Attrs:= if pM.Groups[G_ATTRS].Success then pM.Groups[G_ATTRS].Value else '';
+  if MatchText(Name, ['c', 'b', 'i', 'em', 'strong']) then
+    Exit('');
+  if MatchText(Name, ['para', 'p', 'code', 'list', 'item', 'description', 'term', 'listheader', 'br']) then
+    Exit(' ');
+  if MatchText(Name, ['paramref', 'typeparamref']) then
+    Exit(AttrValue(Attrs, 'name'));
+  if not MatchText(Name, ['see', 'seealso']) then
+    Exit(DecodeEntities(pM.Value));  { an unknown tag stays visible as text }
+  Result:= '';
+  if pM.Groups[G_SELF].Value = '/' then
+    for var Attr in ['cref', 'langword', 'href'] do
+      if Result = '' then
+        Result:= AttrValue(Attrs, Attr);
+end;
+
+function PlainDocText(const pXml: string): string;
+begin
+  var S:= pXml;
+  if S.Contains('<') then
+  begin
+    var SB:= TStringBuilder.Create;
+    try
+      var Pos:= 0;
+      for var M in TRegEx.Matches(S, RE_TOKEN) do
+      begin
+        SB.Append(DecodeEntities(S.Substring(Pos, M.Index - 1 - Pos)));
+        if not M.Value.StartsWith('<!--') then
+          SB.Append(TagText(M));
+        Pos:= M.Index - 1 + M.Length;
+      end;
+      SB.Append(DecodeEntities(S.Substring(Pos)));
+      S:= SB.ToString;
+    finally
+      SB.Free;
+    end;
+  end
+  else
+    S:= DecodeEntities(S);
+  Result:= TRegEx.Replace(S, '\s+', ' ').Trim;
+end;
+
 function Section(const pClass, pLabel, pBody: string): string;
 begin
   Result:= '<div class="' + pClass + '"><span class="doc-label">' + pLabel + '</span> ' + pBody + '</div>' + LF;

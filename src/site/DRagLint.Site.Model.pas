@@ -23,6 +23,8 @@ const
   SITE_TYPES_DIR = 'types';
   /// <summary>The impact depth a member lists (the `impact` verb's default --depth).</summary>
   SITE_IMPACT_DEPTH = 3;
+  /// <summary>What the anchor of a listed member starts with; its slug and the number of an overload follow.</summary>
+  SITE_ANCHOR_PREFIX = 'm-';
 
 type
   /// <summary>What a page documents.</summary>
@@ -506,7 +508,6 @@ const
   SQL_OVERRIDERS = 'SELECT DISTINCT impl_symbol_id FROM dispatch_edges';
   SQL_DFM_ROOTS = 'SELECT DISTINCT lower(class_name) AS c FROM dfm_objects WHERE depth = 0 ORDER BY 1';
   PRIVATE_WORD = 'private';
-  ANCHOR_PREFIX = 'm-';
   TABLE_SEPARATOR = ', ';
   HAS_SEPARATOR = #9;
   { the member kinds whose callers a page lists, and the routine kinds among them that also list impact }
@@ -1067,7 +1068,7 @@ begin
             Anchors.TryGetValue(LowerCase(Slug), Seen);
             Inc(Seen);
             Anchors.AddOrSetValue(LowerCase(Slug), Seen);
-            M.Anchor:= ANCHOR_PREFIX + Slug + (if Seen > 1 then '-' + IntToStr(Seen) else '');
+            M.Anchor:= SITE_ANCHOR_PREFIX + Slug + (if Seen > 1 then '-' + IntToStr(Seen) else '');
             CurPage.Members:= CurPage.Members + [M];
           end;
         end;

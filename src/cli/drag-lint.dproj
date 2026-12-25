@@ -797,6 +797,8 @@
         <DCCReference Include="..\site\DRagLint.Site.SourcePages.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Chart.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Wiki.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.Search.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.SearchScript.pas"/>
         <DCCReference Include="DRagLint.CLI.Explorer.pas"/>
         <DCCReference Include="DRagLint.CLI.Communities.pas"/>
         <DCCReference Include="DRagLint.CLI.GraphInteractive.pas"/>

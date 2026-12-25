@@ -352,9 +352,9 @@ begin
     var Node: string:= FileSearch('node.exe', GetEnvironmentVariable('PATH'));
     if Node <> '' then
     begin
-      TFile.WriteAllText(Fx.P('hub.js'), TRegEx.Match(Hub, '<script>(.*?)</script>', [roSingleLine]).Groups[1].Value, TEncoding.ASCII);
+      { since 2.8 the script of the hub is search.js, on every page, and search-index.js is the folder search-data }
       var Ok: Boolean:= True;
-      for var F: string in [Fx.P('hub.js'), TPath.Combine(Out1, 'viewer.js'), TPath.Combine(Out1, 'search-index.js')] do
+      for var F: string in [TPath.Combine(Out1, 'search.js'), TPath.Combine(Out1, 'viewer.js')] + TDirectory.GetFiles(TPath.Combine(Out1, 'search-data')) do
         if TDLProcess.Run(Node, ['--check', F], Fx.Work).ExitCode <> 0 then
           Ok:= False;
       FRec.Add('hub script, viewer.js and search-index.js parse (node --check)', Ok, '');

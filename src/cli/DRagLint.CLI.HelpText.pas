@@ -773,7 +773,7 @@ begin
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
   Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]');
   Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
-  Writeln('                               index.html = hub (unit / class tree + search over search-index.js); units\<unit>.html and');
+  Writeln('                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\<unit>.html and');
   Writeln('                               types\<class>.html = one page per unit and per class / interface with its DocInsight text');
   Writeln('                               (summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:');
   Writeln('                               uses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to');
@@ -2423,7 +2423,7 @@ begin
   begin
     Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]');
     Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
-    Writeln('                               index.html = hub (unit / class tree + search over search-index.js); units\<unit>.html and');
+    Writeln('                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\<unit>.html and');
     Writeln('                               types\<class>.html = one page per unit and per class / interface with its DocInsight text');
     Writeln('                               (summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:');
     Writeln('                               uses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to');
