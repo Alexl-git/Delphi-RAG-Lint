@@ -4391,6 +4391,95 @@
       }
     },
     {
+      "id": "query-border-links",
+      "title": "query border-links",
+      "group": "search-navigation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "Shows which program sends a constant over a pipe, socket or message and which one handles it",
+      "intro": "Read this when two programs talk through commands: border-links shows who sends a constant, who acts on it in the other program, and which commands have only one side.",
+      "help": {
+        "what": "`drag-lint query border-links --group <name>` looks at a set of constants in every project of a group. A client that sends `cmdLoad` and a server with `case Command of cmdLoad:` have no call between them; the constant is the link. For each constant it lists the places that send it (passed to a routine, stored in a field) and the places that act on it (case label, range, comparison, set, dictionary or table with a handler, attribute), each with program, file and line. A constant has one of these states: linked; sent, no handler in the group; handled, nobody in the group sends it; sent and handled by the same programs; used by nobody. The MCP tool is `border_links`.",
+        "when": "Use it before you change or remove a command, and to find commands that are dead on one side. The engine cannot see that two programs are connected: you name the constants with `--qname`, or declare them once in the manifest under `indexes.protocols`. A link does not prove that a message arrives.",
+        "example": "```text\ndrag-lint query border-links --group app --qname commands\n```\n\nprints:\n\n```text\ncommands = uProto.TCommand, over named pipe\n  1 linked:\n    cmdLoad  over named pipe\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 10)  [passed to uProto.TChannel.Send]  in Client\n      handled by  uServer.TServer.Handle  (...\\server\\uServer.pas, line 51)  [case]  in Server\n  1 sent, no handler in the group:\n    cmdLost\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 11)  [passed to uProto.TChannel.Send]  in Client\n```\n\n(paths shortened)",
+        "flags": "`--group <name|x.groupproj|all>` is required. `--qname` is a protocol of the manifest, an enum (`Unit.TEnum`) or the constants of a unit whose names begin alike (`Unit.PREFIX*`); without it all declared protocols are answered. `--name <constant>` keeps one constant. `--only <states>` keeps constants with these states: `linked`, `no-handler`, `no-sender`, `same-side`, `unused` (comma list). `--platform`, `--config` and `--json` as for `query find-callers --group`. Exit code 1 means that no constant has such a state."
+      },
+      "wikiPage": "query-border-links",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "query",
+          "sub": "border-links",
+          "usage": "drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
+          "flags": [
+            {
+              "name": "--group",
+              "arg": "<name|x.groupproj|all>",
+              "summary": "the projects to ask: a group of the manifest, a .groupproj, or all project sections."
+            },
+            {
+              "name": "--qname",
+              "arg": "<protocol|Unit.TEnum|Unit.PREFIX*>",
+              "summary": "a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols."
+            },
+            {
+              "name": "--name",
+              "arg": "<constant>",
+              "summary": "only this constant."
+            },
+            {
+              "name": "--only",
+              "arg": "<states>",
+              "summary": "comma list of linked, no-handler, no-sender, same-side, unused; default all but unused."
+            },
+            {
+              "name": "--platform",
+              "arg": "win32|win64",
+              "summary": "the platform of a .groupproj member."
+            },
+            {
+              "name": "--config",
+              "arg": "<manifest>",
+              "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON."
+            }
+          ],
+          "helpOrder": 4,
+          "help": ["  drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]", "                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname", "                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)"]
+        },
+        {
+          "type": "mcp",
+          "tool": "border_links"
+        }
+      ],
+      "audience": "both",
+      "requires": ["index"],
+      "questions": [
+        {
+          "ask": "Which routine of the server handles the command my client sends?",
+          "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --name <command>"
+        },
+        {
+          "ask": "Which commands are handled and never sent?",
+          "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --only no-sender"
+        },
+        {
+          "ask": "Which commands does no program handle?",
+          "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --only no-handler"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "26ddcd7b6f4d58bd103b844c79138a8c6757c08c1e68a0b317ee30baab665934"
+      }
+    },
+    {
       "id": "query-descendants",
       "title": "query descendants",
       "group": "search-navigation",
@@ -4543,10 +4632,6 @@
               "name": "--receiver-type",
               "arg": "<type|qname|mask>",
               "summary": "only calls whose receiver has this type (type name, qualified name or mask)."
-            },
-            {
-              "name": "--all",
-              "summary": "process every project or section of the manifest instead of one."
             },
             {
               "name": "--all",

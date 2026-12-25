@@ -39,9 +39,9 @@ you judge the rest:
   the manifest is not seen, and nothing can count it: add it with `register-project`.
 - A project index is only as complete as its `.dproj`/`.dpr`. Check with
   `reconcile-project`.
-- Caller counts are the same name-based walk as the single-database verb, so a
-  same-named routine in the same project is counted. Check a surprising number with
-  `query find-callers --resolved`.
+- Caller counts match the bare NAME, so a same-named routine of another class is counted.
+  One index (`--db`) and a group (`--group`) walk the resolved callers instead: use
+  `--group all` when the number has to be right.
 
 Exit 0 when the symbol was found somewhere, also when sections did not answer; read
 `complete` before trusting a low number. Exit 1 when it was found nowhere, exit 2

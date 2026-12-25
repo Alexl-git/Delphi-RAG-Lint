@@ -143,6 +143,16 @@ const
   /// <summary>Symbols of one name that are answered; above that a fuller name is asked for.</summary>
   GROUP_TARGETS_MAX = 40;
 
+/// <summary>Opens one index of a group and says in the row what is wrong with it.</summary>
+/// <param name="pRow">Its Member is set; receives Store, or a State and Reason, and what makes the index out of date.</param>
+/// <param name="pOpen">Opens the file; nil = a new read-only store.</param>
+procedure OpenGroupIndex(var pRow: TGroupIndexRow; const pOpen: TGroupStoreOpener);
+
+/// <summary>One line on what an index could not say: not indexed, too old, out of date.</summary>
+/// <param name="pRow">From OpenGroupIndex.</param>
+/// <returns>'' when it answered in full.</returns>
+function GapOf(const pRow: TGroupIndexRow): string;
+
 /// <summary>Asks every index of a group about one symbol.</summary>
 /// <param name="pGroup">A group without Error.</param>
 /// <param name="pQuestion">The name or the place.</param>
@@ -219,7 +229,6 @@ type
     FCallers: TList<TGroupCaller>;
     FCallerByKey: TDictionary<string, Integer>;
     FSignatures: TDictionary<string, string>;
-    procedure OpenIndex(pIndex: Integer; const pOpen: TGroupStoreOpener);
     procedure ReadPlace;
     procedure AddTarget(pIndex: Integer; const pSymbol: TSymbol);
     procedure AddDeclarations(pIsLibrary: Boolean);
@@ -290,45 +299,53 @@ begin
   inherited;
 end;
 
-procedure TGroupAsker.OpenIndex(pIndex: Integer; const pOpen: TGroupStoreOpener);
+procedure OpenGroupIndex(var pRow: TGroupIndexRow; const pOpen: TGroupStoreOpener);
 begin
-  var DbPath:= FReport.Indexes[pIndex].Member.DbPath;
-  if FReport.Indexes[pIndex].Member.Problem <> '' then
+  if pRow.Member.Problem <> '' then
   begin
-    FReport.Indexes[pIndex].State:= gisUnknownSection;
-    FReport.Indexes[pIndex].Reason:= FReport.Indexes[pIndex].Member.Problem;
+    pRow.State:= gisUnknownSection;
+    pRow.Reason:= pRow.Member.Problem;
     Exit;
   end;
-  if not FileExists(DbPath) then
+  if not FileExists(pRow.Member.DbPath) then
   begin
-    FReport.Indexes[pIndex].State:= gisNotIndexed;
+    pRow.State:= gisNotIndexed;
     Exit;
   end;
   try
-    var Store: ISymbolStore:= if Assigned(pOpen) then pOpen(DbPath) else (TSQLiteSymbolStore.Create(DbPath, {AReadOnly=}True) as ISymbolStore);
+    var Store: ISymbolStore:= if Assigned(pOpen) then pOpen(pRow.Member.DbPath) else (TSQLiteSymbolStore.Create(pRow.Member.DbPath, {AReadOnly=}True) as ISymbolStore);
     var Schema, Expected: Integer;
     Store.IsSchemaCurrent(Schema, Expected);
     if not IsSchemaReadable(Schema) then
     begin
-      FReport.Indexes[pIndex].State:= gisOldSchema;
-      FReport.Indexes[pIndex].Reason:= Format('index schema %d, this engine reads %d and later', [Schema, SCHEMA_READ_MIN]);
+      pRow.State:= gisOldSchema;
+      pRow.Reason:= Format('index schema %d, this engine reads %d and later', [Schema, SCHEMA_READ_MIN]);
       Exit;
     end;
-    FReport.Indexes[pIndex].IsOlder:= IsOlderIndex(StrToIntDef(Store.GetMetaValue(SCHEMA_KEY), 0), Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY));
+    pRow.IsOlder:= IsOlderIndex(StrToIntDef(Store.GetMetaValue(SCHEMA_KEY), 0), Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY));
     { the library's files change with an installation, not with an edit }
-    if not FReport.Indexes[pIndex].Member.IsLibrary then
-      FReport.Indexes[pIndex].StaleFiles:= ProbeIndexFreshness(Store, 0).Changed;
-    FStores[pIndex]:= Store;
-    FReport.Indexes[pIndex].Store:= Store;
+    if not pRow.Member.IsLibrary then
+      pRow.StaleFiles:= ProbeIndexFreshness(Store, 0).Changed;
+    pRow.Store:= Store;
   except
     on E: Exception do
     begin
-      FReport.Indexes[pIndex].State:= gisUnreadable;
-      FReport.Indexes[pIndex].Reason:= E.Message;
+      pRow.State:= gisUnreadable;
+      pRow.Reason:= E.Message;
     end;
   end;
 end;
 
+function GapOf(const pRow: TGroupIndexRow): string;
+begin
+  Result:= '';
+  if pRow.State <> gisAnswered then
+    Exit(STATE_TEXTS[pRow.State] + (if pRow.Reason = '' then '' else ' (' + pRow.Reason + ')') + ', no answer from it');
+  if pRow.StaleFiles > 0 then
+    Result:= Format('STALE: %d file(s) changed since it was built', [pRow.StaleFiles]);
+  if pRow.IsOlder then
+    Result:= Result + (if Result = '' then '' else '; ') + 'OLDER: built by an older drag-lint, links can be missing';
+end;
 { What the place means; the name of it becomes the question. }
 procedure TGroupAsker.ReadPlace;
 begin
@@ -580,7 +597,10 @@ end;
 function TGroupAsker.Ask(const pOpen: TGroupStoreOpener): TGroupCallersReport;
 begin
   for var I:= 0 to High(FStores) do
-    OpenIndex(I, pOpen);
+  begin
+    OpenGroupIndex(FReport.Indexes[I], pOpen);
+    FStores[I]:= FReport.Indexes[I].Store;
+  end;
   if FQuestion.FilePath <> '' then
     ReadPlace;
   if FReport.Notice = '' then
@@ -710,6 +730,8 @@ begin
     Index.AddPair('state', STATE_NAMES[Row.State]);
     Index.AddPair('reason', Row.Reason);
     Index.AddPair('repair', Row.Repair);
+    if Row.Member.Remark <> '' then
+      Index.AddPair('remark', Row.Member.Remark);
     Index.AddPair('staleFiles', TJSONNumber.Create(Row.StaleFiles));
     Index.AddPair('olderIndex', TJSONBool.Create(Row.IsOlder));
     Index.AddPair('declares', TJSONBool.Create(Row.IsDeclaring));
@@ -740,9 +762,10 @@ end;
 
 function IndexLine(const pRow: TGroupIndexRow): string;
 begin
-  Result:= Format('  %s [%s]: ', [pRow.Member.Name, IndexKind(pRow.Member)]);
+  Result:= Format('  %s [%s]: %s', [pRow.Member.Name, IndexKind(pRow.Member), if pRow.Member.Remark = '' then '' else pRow.Member.Remark + '; ']);
+  var Gap:= GapOf(pRow);
   if pRow.State <> gisAnswered then
-    Exit(Result + STATE_TEXTS[pRow.State] + (if pRow.Reason = '' then '' else ' (' + pRow.Reason + ')') + ', no answer from it');
+    Exit(Result + Gap);
   if pRow.Member.IsLibrary then
     Result:= Result + (if pRow.IsDeclaring then 'declares it' else 'does not declare it')
   else
@@ -751,10 +774,8 @@ begin
     Result:= Result + Format('; BUILT WITHOUT THE LIBRARY: it cannot say who calls a library, %d place(s) use that name', [pRow.Unbound])
   else if pRow.Unbound > 0 then
     Result:= Result + Format('; %d call(s) of that name are tied to no symbol', [pRow.Unbound]);
-  if pRow.StaleFiles > 0 then
-    Result:= Result + Format('; STALE: %d file(s) changed since it was built', [pRow.StaleFiles]);
-  if pRow.IsOlder then
-    Result:= Result + '; OLDER: built by an older drag-lint, links can be missing';
+  if Gap <> '' then
+    Result:= Result + '; ' + Gap;
 end;
 
 function GroupTargetsToText(const pReport: TGroupCallersReport; pWithCallers: Boolean): string;

@@ -1612,6 +1612,7 @@ CLI-only verbs).
 | `call_tree` | The resolved call tree of a routine over several levels (`qname`, `direction`, `depth`, `calls_only`): the JSON of `callgraph --json` |
 | `type_ancestors` | What a class or interface descends from or implements: the JSON of `query ancestors --json` |
 | `helpers_of` | The class and record helpers of a type: the JSON of `helpers-of --json` |
+| `border_links` | Which program sends a command constant and which one handles it, over a group of projects: the JSON of `query border-links --json` |
 | `happens_before` | Has event A happened before event B on every execution (`a`, `b` or `preset`): the JSON of `happens-before --json` |
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 | `repair_order` | Where to start with many lint findings (optional `findings`, `top`, `in`, `since`, `coverage_db`): the JSON of `metrics --repair-order --json` |

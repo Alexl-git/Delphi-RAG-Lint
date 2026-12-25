@@ -220,6 +220,20 @@ type
     Sections: TArray<string>;
   end;
 
+  /// <summary>A set of constants by which two programs talk: one sends a value, the other acts on it.</summary>
+  /// <remarks>Manifest key "indexes.protocols": [{"name": "commands", "values": "uProtocol.TCommand", "transport": "named pipe", "send": ["TChannel.Send"]}].
+  /// The engine cannot see that two programs are connected: the entry says so.</remarks>
+  TIndexProtocol = record
+    /// <summary>What the answers call it; Values when the entry has no name.</summary>
+    Name: string;
+    /// <summary>An enum (Unit.TType), or the constants of a unit whose names begin alike (Unit.PREFIX*).</summary>
+    Values: string;
+    /// <summary>How the value travels, in the user's words; printed with each link.</summary>
+    Transport: string;
+    /// <summary>Routines that send, as TClass.Method or a full name; empty = every call that takes the value counts.</summary>
+    Send: TArray<string>;
+  end;
+
   /// <summary>Complete parsed and merged manifest for a drag-lint installation.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -254,6 +268,8 @@ type
     Sections: TArray<TIndexSection>;
     /// <summary>The named project groups, in file order. They belong to the "indexes" block and come from the same file as Sections.</summary>
     Groups: TArray<TIndexGroup>;
+    /// <summary>The declared protocols, in file order; from the same file as Groups.</summary>
+    Protocols: TArray<TIndexProtocol>;
     /// <summary>Why TManifestIO.Load could not parse a config file it found, as
     /// '&lt;file&gt;: &lt;message&gt;' (several joined by '; '); '' when every file
     /// it found parsed. Never set by ParseText/ParseTextEx, which raise instead.</summary>
@@ -1633,6 +1649,24 @@ begin
   end;
 end;
 
+function ParseProtocols(const pProtocols: TJSONArray): TArray<TIndexProtocol>;
+begin
+  Result:= nil;
+  if pProtocols = nil then
+    Exit;
+  for var Item in pProtocols do
+    if Item is TJSONObject then
+    begin
+      var Protocol: TIndexProtocol;
+      Protocol.Values:= Item.GetValue<string>('values', '');
+      Protocol.Name:= Item.GetValue<string>('name', Protocol.Values);
+      Protocol.Transport:= Item.GetValue<string>('transport', '');
+      var Send:= GetManifestArray(TJSONObject(Item), 'send', 'indexes.protocols');
+      Protocol.Send:= if Send = nil then nil else JsonStrArr(Send);
+      Result:= Result + [Protocol];
+    end;
+end;
+
 class function TManifestIO.ParseTextEx(const AJson, ARootDir: string; out ASettingsKeys: TSettingsKeySet): TIndexManifest;
 var
   RootVal  : TJSONValue ;
@@ -1816,6 +1850,7 @@ begin
           if JSections.Items[I] is TJSONObject then Result.Sections[I]:= ParseSection(TJSONObject(JSections.Items[I]), Format('indexes.sections[%d]', [I]));
       end;
       Result.Groups:= ParseGroups(GetManifestObject(JIndexes, 'groups', 'indexes'));
+      Result.Protocols:= ParseProtocols(GetManifestArray(JIndexes, 'protocols', 'indexes'));
     end; // if
     if Result.OutDir = '' then Result.OutDir:= TInstalledLayout.DefaultOutDir(ARootDir);
   finally
@@ -2291,6 +2326,7 @@ begin
       Result.GlobalExclude:= LocalManifest.GlobalExclude;
       Result.Sections     := LocalManifest.Sections;
       Result.Groups       := LocalManifest.Groups;
+      Result.Protocols    := LocalManifest.Protocols;
       { Once per process tree: index --all --jobs sets SHADOW_NOTED_ENV before it spawns its
         workers, which reload this same pair of files. }
       if IsConsole and (GetEnvironmentVariable(SHADOW_NOTED_ENV) = '') and FirstLoadWarning('shadow:' + LocalPath) then
@@ -2567,6 +2603,27 @@ begin
       var JNames:= TJSONArray.Create;
       for S in Group.Sections do JNames.Add(S);
       JGroups.AddPair(Group.Name, JNames);
+    end;
+  end;
+  if AManifest.Protocols <> nil then
+  begin
+    var JProtocols:= TJSONArray.Create;
+    JIndexes.AddPair('protocols', JProtocols);
+    for var Protocol in AManifest.Protocols do
+    begin
+      var JProtocol:= TJSONObject.Create;
+      JProtocols.AddElement(JProtocol);
+      JProtocol.AddPair('name', Protocol.Name);
+      JProtocol.AddPair('values', Protocol.Values);
+      if Protocol.Transport <> '' then
+        JProtocol.AddPair('transport', Protocol.Transport);
+      if Protocol.Send <> nil then
+      begin
+        var JSend:= TJSONArray.Create;
+        for S in Protocol.Send do
+          JSend.Add(S);
+        JProtocol.AddPair('send', JSend);
+      end;
     end;
   end;
 end; // function

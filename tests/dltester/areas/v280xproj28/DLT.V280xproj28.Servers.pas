@@ -61,6 +61,14 @@ type
     [Test] procedure Usages_MissingIndexIsSaid;
     /// <summary>The same note in find_usages; a group with every index has none.</summary>
     [Test] procedure Usages_McpSaysIt;
+    /// <summary>--scope everywhere names an index nobody has built, with its repair; so do find_usages and the language server.</summary>
+    [Test] procedure Everywhere_MissingIndexIsSaid;
+    /// <summary>An index that is there and cannot be read is named by find_usages and by the language server.</summary>
+    [Test] procedure Everywhere_UnreadableIndexIsSaid;
+    /// <summary>A platform without a library section: the group says that library symbols have no answer.</summary>
+    [Test] procedure Group_NoLibraryForPlatform;
+    /// <summary>A project that two sections name: the answer says which index was asked.</summary>
+    [Test] procedure Group_TwoSectionsOfOneProject;
     /// <summary>A row no index knows is gone, and so is a database outside the group.</summary>
     [Test] procedure View_Gone;
   end;
@@ -70,6 +78,7 @@ implementation
 uses
   Winapi.Windows,
   System.SysUtils,
+  System.IOUtils,
   DLT.Paths,
   DLT.T4fs1.Common;
 
@@ -265,6 +274,46 @@ begin
   var Ask:= '{"name":"Ping","scope":"group","group":%s}';
   Assert.Contains(Mcp('find_usages', Format(Ask, [TT4fRpc.JStr(FFx.P('part.groupproj'))])), 'Late: NOT INDEXED, no answer from it');
   Assert.DoesNotContain(Mcp('find_usages', Format(Ask, [TT4fRpc.JStr(FFx.P('app.groupproj'))])), 'NOT INDEXED');
+end;
+
+procedure TDLTV280Xproj28ServersTest.Everywhere_MissingIndexIsSaid;
+const
+  NOTE = 'Late: NOT INDEXED, no answer from it (repair: drag-lint index --all --only Late';
+begin
+  var Answer:= FFx.Run(['usages', '--name', 'Ping', '--db', FFx.P('Client.sqlite'), '--scope', 'everywhere', '--format', 'json']).Out;
+  Assert.Contains(Answer, NOTE);
+  Assert.Contains(Answer, '"scope_note"');
+  Assert.Contains(Mcp('find_usages', '{"name":"Ping","scope":"everywhere"}'), NOTE);
+  Assert.Contains(Lsp('Client.sqlite', 'usages', '{"name":"Ping","scope":"everywhere"}').ToJSON, NOTE);
+end;
+
+procedure TDLTV280Xproj28ServersTest.Everywhere_UnreadableIndexIsSaid;
+const
+  NOTE = 'Late: NOT READ, no answer from it';
+begin
+  FFx.Put('Late.sqlite', 'this is no database');
+  try
+    Assert.Contains(Mcp('find_usages', '{"name":"Ping","scope":"everywhere"}'), NOTE);
+    Assert.Contains(Lsp('Client.sqlite', 'usages', '{"name":"Ping","scope":"everywhere"}').ToJSON, NOTE);
+  finally
+    TFile.Delete(FFx.P('Late.sqlite'));
+  end;
+end;
+
+procedure TDLTV280Xproj28ServersTest.Group_NoLibraryForPlatform;
+begin
+  var Text:= FFx.Run(['query', 'find-callers', '--config', FFx.Config, '--qname', 'uShared.Ping', '--group', 'app', '--platform', 'Win32']).Out;
+  Assert.Contains(Text, 'no library section of the manifest has the platform Win32');
+  Assert.Contains(Text, 'uMain.Serve');
+  Assert.DoesNotContain(FFx.Run(['query', 'find-callers', '--config', FFx.Config, '--qname', 'uShared.Ping', '--group', 'app']).Out, 'no library section');
+end;
+
+procedure TDLTV280Xproj28ServersTest.Group_TwoSectionsOfOneProject;
+begin
+  FFx.Put('twice.json', FFx.Text('manifest.json').Replace('"name":"Bare","include":["' + FFx.P('Bare\Bare.dpr').Replace('\', '\\'),
+    '"name":"Bare","include":["' + FFx.P('Client\Client.dpr').Replace('\', '\\')));
+  Assert.Contains(FFx.Run(['query', 'find-callers', '--config', FFx.P('twice.json'), '--qname', 'uShared.Ping', '--group', FFx.P('part.groupproj')]).Out,
+    'several sections of the manifest name this project (');
 end;
 
 procedure TDLTV280Xproj28ServersTest.View_Gone;

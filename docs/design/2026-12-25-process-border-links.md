@@ -1,6 +1,8 @@
 # Links over a process border -- proposal
 
-State: proposal, nothing is built. Question: a client sends a command, another program handles it. No call leads from one to the other,
+State: rule 1 is built for 2.8 as `query border-links` and the MCP tool `border_links` (way B, in a table of its own, `value_uses`; page
+`docs/wiki/query-border-links.md`). The manifest key is `indexes.protocols`. Open: the branches "Sent by" and "Handled by" of the callers view,
+and the check on a second application. The text below is the proposal as it was accepted. Question: a client sends a command, another program handles it. No call leads from one to the other,
 so the callers view ends there. Which of these links can be proved from the source, and what are they worth?
 
 ## What was measured

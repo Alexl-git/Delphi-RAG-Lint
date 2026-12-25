@@ -699,7 +699,11 @@ begin
     begin
       if SameText(D, ExpandFileName(AHomePath)) or not Assigned(AOpen) then Continue;
       var Extra: ISymbolStore:= AOpen(D);
-      if Extra = nil then Continue;
+      if Extra = nil then
+      begin
+        AddUnreadIndex(WideNote, D);
+        Continue;
+      end;
       Stores:= Stores + [Extra];
       Paths := Paths + [D];
     end;
@@ -1289,6 +1293,7 @@ begin
   Tools.AddElement(ToolDescriptor('happens_before'));
   Tools.AddElement(ToolDescriptor('flow'));
   Tools.AddElement(ToolDescriptor('repair_order'));
+  Tools.AddElement(ToolDescriptor('border_links'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);
@@ -1952,7 +1957,11 @@ begin
         var
           OpenError: string;
         begin
-          Result:= OpenStore(pDb, OpenError);
+          try
+            Result:= OpenStore(pDb, OpenError);
+          except
+            on Exception do Result:= nil; { damaged: named in the answer, the others still answer }
+          end;
         end);
     end // if
     else if ToolName = 'lint' then

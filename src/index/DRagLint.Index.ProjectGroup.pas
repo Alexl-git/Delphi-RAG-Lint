@@ -30,6 +30,8 @@ type
     Problem: string;
     /// <summary>The command that builds or renews the index; '' when none is known.</summary>
     Repair: string;
+    /// <summary>What the reader should know of the choice of the index; ''. The index answers all the same.</summary>
+    Remark: string;
   end;
 
   /// <summary>A group with its indexes.</summary>
@@ -46,6 +48,11 @@ type
 /// <param name="pGroupFile">Path of the .groupproj.</param>
 /// <returns>Full paths in file order; empty when the file does not exist.</returns>
 function GroupProjectFiles(const pGroupFile: string): TArray<string>;
+
+/// <summary>Says that the manifest does not decide which index a project has.</summary>
+/// <param name="pSections">The sections that name the project.</param>
+/// <returns>One phrase.</returns>
+function SeveralSectionsText(const pSections: TArray<string>): string;
 
 /// <summary>Finds a group and the index of each member.</summary>
 /// <param name="pManifest">The manifest in force.</param>
@@ -93,6 +100,11 @@ end;
 function Quoted(const pText: string): string;
 begin
   Result:= if pText.Contains(' ') then '"' + pText + '"' else pText;
+end;
+
+function SeveralSectionsText(const pSections: TArray<string>): string;
+begin
+  Result:= Format('several sections of the manifest name this project (%s): the index beside the project is asked', [string.Join(', ', pSections)]);
 end;
 
 function SectionMember(const pItem: TPlanSection; const pConfigPath: string): TGroupMember;
@@ -143,7 +155,8 @@ procedure AddProjectFile(var pGroup: TProjectGroup; const pManifest: TIndexManif
 begin
   var Db: string;
   var Claimants: TArray<string>;
-  if ResolveProjectDb(pManifest, pProject, Db, Claimants) = pdmUnique then
+  var Match:= ResolveProjectDb(pManifest, pProject, Db, Claimants);
+  if Match = pdmUnique then
     for var Item in pPlan.Items do
       if SameText(ExpandFileName(Item.DbPath), ExpandFileName(Db)) then
       begin
@@ -155,6 +168,8 @@ begin
   Member.ProjectFile:= pProject;
   Member.DbPath:= TPath.Combine(ExtractFilePath(pProject), '_D-RAG\' + Member.Name + '.sqlite');
   Member.Repair:= Format('drag-lint index --project %s --db %s', [Quoted(pProject), Quoted(Member.DbPath)]);
+  if Match = pdmAmbiguous then
+    Member.Remark:= SeveralSectionsText(Claimants);
   AddMember(pGroup, Member);
 end;
 
@@ -167,14 +182,36 @@ begin
     '"indexes": {"groups": {"app": ["Client", "Server"]}}', [pGroup, string.Join(', ', Names + [GROUP_OF_ALL])]);
 end;
 
+{ The libraries of the platform; one that no section builds is a gap like a missing project. }
+procedure AddLibraries(var pGroup: TProjectGroup; const pManifest: TIndexManifest; const pPlan: TIndexPlan; const pPlatform, pConfigPath: string);
+begin
+  var Count:= Length(pGroup.Members);
+  for var Item in pPlan.Items do
+    if Item.Mode = smLibrary then
+      AddMember(pGroup, SectionMember(Item, pConfigPath));
+  if Length(pGroup.Members) > Count then
+    Exit;
+  for var Section in pManifest.Sections do
+    if Section.Source <> '' then
+    begin
+      var Missing:= Default(TGroupMember);
+      Missing.Name:= 'library ' + pPlatform;
+      Missing.IsLibrary:= True;
+      Missing.Problem:= Format('no library section of the manifest has the platform %s', [pPlatform]);
+      pGroup.Members:= pGroup.Members + [Missing];
+      Exit;
+    end;
+end;
+
 function ResolveProjectGroup(const pManifest: TIndexManifest; const pGroup, pPlatform, pConfigPath: string): TProjectGroup;
 begin
   Result:= Default(TProjectGroup);
   Result.Name:= pGroup;
+  var Platform:= if pPlatform <> '' then pPlatform else pManifest.Settings.DefaultPlatform;
   var Plan: TIndexPlan;
   var Resolver:= TProjectResolver.Create;
   try
-    Plan:= ResolvePlan(pManifest, [if pPlatform <> '' then pPlatform else pManifest.Settings.DefaultPlatform], Resolver);
+    Plan:= ResolvePlan(pManifest, [Platform], Resolver);
   finally
     Resolver.Free;
   end;
@@ -211,9 +248,7 @@ begin
     Result.Error:= Format('project group "%s" names no project', [pGroup]);
   if Result.Error <> '' then
     Exit;
-  for var Item in Plan.Items do
-    if Item.Mode = smLibrary then
-      AddMember(Result, SectionMember(Item, pConfigPath));
+  AddLibraries(Result, pManifest, Plan, Platform, pConfigPath);
 end;
 
 function LoadGroupManifest(const pConfigPath: string; out pManifest: TIndexManifest): string;

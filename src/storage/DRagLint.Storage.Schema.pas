@@ -737,6 +737,21 @@ const
   /// for all of them; a store without them writes none of their rows).</summary>
   V163_FILE_FACT_TABLES: array[0..2] of string = ('string_exprs', 'member_string_writes', 'call_arg_counts');
 
+  /// <summary>2.8: value_uses -- what each name in a Delphi source is read for (TValueUseRow; use_kind = ordinal of TValueUse).</summary>
+  /// <remarks>Run by Migrate through TryExec, written by ISymbolStore.PutExtFacts. ADDITIVE and probed (VALUE_USES_TABLE), so
+  /// SCHEMA_READ_MIN does not move. Empty for a file of a shallow scan.</remarks>
+  VALUE_USES_TABLE = 'value_uses';
+  /// <summary>The statement that creates it.</summary>
+  /// <remarks>The key is the position of the name, as refs has it; WITHOUT ROWID keeps it at one B-tree.</remarks>
+  SCHEMA_DDL_VALUE_USES = 'CREATE TABLE IF NOT EXISTS value_uses (' +
+    '  file_id   INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,' +
+    '  line      INTEGER NOT NULL,' +
+    '  col       INTEGER NOT NULL,' +
+    '  use_kind  INTEGER NOT NULL,' +
+    '  site_line INTEGER NOT NULL,' +
+    '  site_col  INTEGER NOT NULL,' +
+    '  PRIMARY KEY (file_id, line, col)) WITHOUT ROWID';
+
   /// <summary>1.68 EXT168-STORE (contract row GH24ADDR, GitHub #24): the column the 1.68 bump adds
   /// to an EXISTING table -- call_edges.edge_kind, written by ISymbolStore.UpsertCallEdge from
   /// TCallEdge.EdgeKind.</summary>

@@ -3911,7 +3911,8 @@ begin
       if SameText(ExpandFileName(P), D) then Known:= True;
     if Known then Continue;
     var Extra: ISymbolStore:= OpenReaderStore(D);
-    if Extra <> nil then Result:= Result + [Extra];
+    if Extra <> nil then Result:= Result + [Extra]
+    else AddUnreadIndex(ANote, D);
   end;
 end;
 

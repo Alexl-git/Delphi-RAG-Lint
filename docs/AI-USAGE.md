@@ -1550,6 +1550,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `protocol` | [Click-to-source: the draglint:// handler](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Draglint-Protocol-Handler) | Registers draglint:// so a chart row opens its line in RAD Studio; a GUI helper exe, no PowerShell |  |
 | `purge-locals` | [purge-locals](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/purge-locals) | A size escape hatch for an index database that has grown too large: it drops local-variable and parameter symbols and runs VACUUM to reclaim space | index |
 | `query ancestors` | [query ancestors](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/query-ancestors) | Resolves the transitive class/interface hierarchy of a type |  |
+| `query border-links` | [query border-links](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/query-border-links) | Shows which program sends a constant over a pipe, socket or message and which one handles it | index |
 | `query descendants` | [query descendants](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/query-descendants) | The reverse of query ancestors: lists every class that descends from a given ancestor, across all scanned databases |  |
 | `query find-callers` | [query find-callers](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/query-find-callers) | Lists callers of a routine by name, with an option to restrict results to precise, resolved callers |  |
 | `query find` | [Find Undocumented (public)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Find-Undocumented-public) | Uses query find to list indexed symbols filtered by documentation state, kind, or visibility |  |
@@ -1793,6 +1794,7 @@ of the CLI -- exactly **44 tools**:
 | `call_tree` | The resolved call tree of a routine over several levels (`qname`, `direction`, `depth`, `calls_only`): the JSON of `callgraph --json` |
 | `type_ancestors` | What a class or interface descends from or implements: the JSON of `query ancestors --json` |
 | `helpers_of` | The class and record helpers of a type: the JSON of `helpers-of --json` |
+| `border_links` | Which program sends a command constant and which one handles it, over a group of projects: the JSON of `query border-links --json` |
 | `happens_before` | Has event A happened before event B on every execution (`a`, `b` or `preset`): the JSON of `happens-before --json` |
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 | `repair_order` | Where to start with many lint findings (optional `findings`, `top`, `in`, `since`, `coverage_db`): the JSON of `metrics --repair-order --json` |

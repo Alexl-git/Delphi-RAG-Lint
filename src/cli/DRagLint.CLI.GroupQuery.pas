@@ -7,9 +7,10 @@ interface
 uses
   DRagLint.CLI.Common;
 
-/// <summary>Answers `query find-callers --group <name | x.groupproj | all>` with --name, --qname, or --in, --line and --col.</summary>
+/// <summary>Answers `query find-callers --group <name | x.groupproj | all>` with --name, --qname, or --in, --line and --col, and
+/// `query border-links --group <..>` with --qname, --name and --only.</summary>
 /// <param name="pArgs">The parsed arguments; UsagesGroup is set.</param>
-/// <returns>0 = callers listed, 1 = none, 2 = the question or the group is wrong.</returns>
+/// <returns>0 = callers or values listed, 1 = none, 2 = the question or the group is wrong.</returns>
 function DoQueryInGroup(const pArgs: TArgs): Integer;
 
 /// <summary>Answers `impact --qname <Q> --group <name | x.groupproj | all>`: the levels of callers over all projects of the group.</summary>
@@ -21,11 +22,13 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.JSON,
   DRagLint.Core.JsonFile,
   DRagLint.CLI.Support,
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
+  DRagLint.Query.BorderLinks,
   DRagLint.Query.GroupCallers,
   DRagLint.Query.GroupImpact;
 
@@ -34,6 +37,10 @@ const
   TOKENS_PER_ROW = 15;
   CALLERS_VERB = 'find-callers';
   IMPACT_VERB = 'impact';
+  BORDER_VERB = 'border-links';
+  USAGE_BORDER = 'Usage: drag-lint query border-links --group <name | x.groupproj | all> [--qname <protocol | Unit.TEnum | Unit.PREFIX*>] [--name <constant>] ' +
+    '[--only linked,no-handler,no-sender,same-side,unused] [--platform <p>] [--config <manifest>] [--json]';
+  NO_PROTOCOL = 'no protocol is declared: name the constants with --qname <Unit.TEnum | Unit.PREFIX*>, or declare them in the manifest under indexes.protocols.';
   USAGE_CALLERS = 'Usage: drag-lint query find-callers --name <X> | --qname <Unit.TType.Member> | --in <file> --line <L> [--col <C>] ' +
     '--group <name | x.groupproj | all> [--platform <p>] [--config <manifest>] [--calls-only] [--json]';
   USAGE_IMPACT = 'Usage: drag-lint impact --qname <Unit.TType.Member> --group <name | x.groupproj | all> [--depth N] [--platform <p>] ' +
@@ -74,8 +81,65 @@ begin
   LogReaderUsage(pVerb, pGroup.Members[0].DbPath, Length(pFiles) * TOKENS_PER_ROW, pFiles);
 end;
 
+{ The states --only names; False when a word is none of them. }
+function TryStatesOf(const pArgs: TArgs; out pStates: TBorderStates): Boolean;
+begin
+  pStates:= if pArgs.OnlySections = nil then BORDER_STATES_DEFAULT else [];
+  for var Word in pArgs.OnlySections do
+  begin
+    var At:= IndexText(Word, BORDER_STATE_NAMES);
+    if At < 0 then
+      Exit(False);
+    Include(pStates, TBorderState(At));
+  end;
+  Result:= True;
+end;
+
+function DoBorderLinks(const pArgs: TArgs): Integer;
+begin
+  var States: TBorderStates;
+  var Group:= Default(TProjectGroup);
+  if TryStatesOf(pArgs, States) then
+    Group:= GroupOfArgs(pArgs, BORDER_VERB)
+  else
+    Group.Error:= USAGE_BORDER;
+  var Manifest:= Default(TIndexManifest);
+  if Group.Error = '' then
+    Group.Error:= LoadGroupManifest(pArgs.WorkspaceConfig, Manifest);
+  var Protocols:= BorderProtocolsFor(Manifest, pArgs.QName);
+  if (Group.Error = '') and (Protocols = nil) then
+    Group.Error:= Format('ERROR: %s: %s', [BORDER_VERB, NO_PROTOCOL]);
+  if Group.Error <> '' then
+  begin
+    ReportNotFoundFor(pArgs.AsJson, Group.Error);
+    Exit(2);
+  end;
+  var Report:= BuildBorderReport(Group, Protocols, pArgs.Name, nil);
+  if pArgs.AsJson then
+  begin
+    var Json:= BorderReportToJson(Report, States);
+    try
+      Writeln(JsonDocText(Json));
+    finally
+      Json.Free;
+    end;
+  end
+  else
+    Write(BorderReportToText(Report, States));
+  var Files: TArray<string>:= nil;
+  for var Protocol in Report.Protocols do
+    for var Value in Protocol.Values do
+      if Value.State in States then
+        for var Place in Value.Sent + Value.Handled do
+          Files:= Files + [Place.FilePath];
+  LogAnswer(BORDER_VERB, Group, Files);
+  Result:= if Files = nil then 1 else 0;
+end;
+
 function DoQueryInGroup(const pArgs: TArgs): Integer;
 begin
+  if pArgs.SubCommand = BORDER_VERB then
+    Exit(DoBorderLinks(pArgs));
   var Question:= QuestionOf(pArgs);
   var Group:= Default(TProjectGroup);
   if (pArgs.SubCommand <> CALLERS_VERB) or ((Question.Name = '') and ((Question.FilePath = '') or (Question.Line <= 0))) then

@@ -154,6 +154,7 @@ const
   T_HAPPENS_BEFORE = 'happens_before';
   T_FLOW         = 'flow'          ; { 2.7 FLOW28 }
   T_REPAIR_ORDER = 'repair_order'  ; { 2.8 RISK28 }
+  T_BORDER_LINKS = 'border_links'  ;
 
   { A TArgSpec.Switch: the value is the verb's positional argument, placed right after the verb. }
   POSITIONAL = '<>';
@@ -166,7 +167,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..28] of TToolSpec = (
+  TOOLS: array[0..29] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -284,10 +285,19 @@ const
        + 'findings (severity, automatic fix), how often and how recently the file changed (git or hg), callers, complexity and tests. '
        + 'Each entry says why it stands there and lists its findings, its commits and the commands for the next step; the formula is in the answer. '
        + 'An order to begin with, not a grade. Without findings it runs lint-all first, which can take minutes on a large project: pass the '
-       + 'file of an earlier lint-all --json then. Returns the JSON of drag-lint metrics --repair-order --json (schema repair-order/1).')
+       + 'file of an earlier lint-all --json then. Returns the JSON of drag-lint metrics --repair-order --json (schema repair-order/1).'),
+    (Name: T_BORDER_LINKS; Verb: 'query border-links';
+     Help: 'USE FOR "which program handles the command this one sends", and for commands nobody handles or nobody sends. No call leads over a '
+       + 'process border: the link is the constant both programs share. READ-ONLY, asks the indexes of a group of projects. Each constant has '
+       + 'a state (linked, no-handler, no-sender, same-side), its senders and its handlers with file and line; an index that cannot answer is '
+       + 'named. A link does not prove that a message arrives. Returns the JSON of drag-lint query border-links --json.')
   );
 
-  ARGS: array[0..95] of TArgSpec = (
+  ARGS: array[0..99] of TArgSpec = (
+    (Tool: T_BORDER_LINKS; Name: 'group'; Switch: '--group'; Kind: akText; Required: True; Help: 'A group of the manifest, a .groupproj file, or all'),
+    (Tool: T_BORDER_LINKS; Name: A_QNAME; Switch: '--qname'; Kind: akText; Help: 'A protocol of the manifest, an enum (Unit.TType) or constants (Unit.PREFIX*); optional, default all declared protocols'),
+    (Tool: T_BORDER_LINKS; Name: A_NAME; Switch: '--name'; Kind: akText; Help: 'Only this constant (optional)'),
+    (Tool: T_BORDER_LINKS; Name: 'only'; Switch: '--only'; Kind: akText; Help: 'Comma list of linked, no-handler, no-sender, same-side, unused (optional, default all but unused)'),
     (Tool: T_USES_AUDIT; Name: 'in'; Switch: POSITIONAL; Kind: akText; Required: True; Help: 'The source file whose uses clauses are checked'),
     (Tool: T_CALL_TREE; Name: A_QNAME; Switch: '--qname'; Kind: akText; Required: True; Help: 'Qualified routine name (e.g. Unit.TClass.Method)'),
     (Tool: T_CALL_TREE; Name: 'direction'; Switch: '--direction'; Kind: akText; Choices: 'callers,callees'; Help: 'callers or callees (optional, default callees)'),
@@ -583,7 +593,7 @@ begin
   end;
   if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS,
     T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW, T_REPAIR_ORDER]) then Dbs:= Copy(Dbs, 0, 1);
-  if pTool = T_EXTRACT_METHOD then Dbs:= nil; { the verb takes no --db }
+  if MatchStr(pTool, [T_EXTRACT_METHOD, T_BORDER_LINKS]) then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do
     if not MatchStr(pTool, [T_FIND_CALLEES, T_EXTRACT_INTF, T_LAZY_INIT, T_NARROW_PARAM, T_UNWITH]) then Result:= Result + ' --db ' + Quoted(D)
