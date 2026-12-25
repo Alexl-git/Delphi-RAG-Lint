@@ -35,6 +35,17 @@ type
     /// stay.</summary>
     [Test]
     procedure WithoutAnIndexOnlyLocalsAreProved;
+    /// <summary>What a batch (no --fix-rule) writes unasked gives the same output for the edge inputs of the fixture: nil, an empty
+    /// string or list, a missing key, an exception, a getter that counts, NaN, the ends of a type, a Variant.</summary>
+    /// <param name="pCase">Base name of the fixture in tests\autofix\v270-edge: the rule id, `~shape` behind it; `~asked`: a rule that is off by
+    /// default, run with --enable and --fix-rule.</param>
+    [Test]
+    [TestCaseProvider('DLTFixEdges')]
+    procedure BatchFixKeepsTheResult(const pCase: string);
+    /// <summary>A repair that changes a result on purpose is listed as possible / result-may-differ by a batch, and is written when
+    /// --fix-rule names the rule.</summary>
+    [Test]
+    procedure ResultChangingFixWaitsForTheRequest;
   end;
 
 implementation
@@ -55,6 +66,7 @@ uses
 
 const
   FIXTURES = 'tests\autofix\v270-linedel\';
+  EDGES = 'tests\autofix\v270-edge\';
   RUN_TIMEOUT_MS = 60000;
   MAIN_DPR = 'program Main;'#13#10'{$APPTYPE CONSOLE}'#13#10'uses'#13#10'  Fixture in ''Fixture.pas'';'#13#10'begin'#13#10'  Run;'#13#10'end.'#13#10;
   EXPECTED = '.expected.pas';
@@ -63,6 +75,21 @@ const
   LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';  { opened read-only; the case passes as skipped without it }
 
 type
+  /// <summary>Supplies the fixtures of the edge inputs, one case per unit.</summary>
+  TFixEdgeProvider = class(TTestDataProvider)
+  strict private
+    FNames: TArray<string>;
+  public
+    /// <summary>Scans the fixture folder once.</summary>
+    constructor Create; override;
+    /// <summary>Number of cases.</summary>
+    function GetCaseCount(const pMethodName: string): Integer; override;
+    /// <summary>The case name.</summary>
+    function GetCaseName(const pMethodName: string; const pCaseNumber: Integer): string; override;
+    /// <summary>The single parameter: the case name.</summary>
+    function GetCaseParams(const pMethodName: string; const pCaseNumber: Integer): TValueArray; override;
+  end;
+
   /// <summary>Supplies the fixture names, one case per unit that has an .expected.pas beside it.</summary>
   TLineDeleteProvider = class(TTestDataProvider)
   strict private
@@ -99,12 +126,32 @@ begin
   Result:= [TValue.From<string>(FNames[pCaseNumber])];
 end;
 
+constructor TFixEdgeProvider.Create;  // dl:ok missing-inherited-ctor@9f72 -- REVIEWED 2026-12-25 CLAIMS27-B: TTestDataProvider.Create is abstract
+begin
+  for var F: string in TDirectory.GetFiles(TDLPaths.Repo(EDGES), '*.pas') do FNames:= FNames + [TPath.GetFileNameWithoutExtension(F)];
+end;
+
+function TFixEdgeProvider.GetCaseCount(const pMethodName: string): Integer;
+begin
+  Result:= Length(FNames);
+end;
+
+function TFixEdgeProvider.GetCaseName(const pMethodName: string; const pCaseNumber: Integer): string;
+begin
+  Result:= FNames[pCaseNumber];
+end;
+
+function TFixEdgeProvider.GetCaseParams(const pMethodName: string; const pCaseNumber: Integer): TValueArray;
+begin
+  Result:= [TValue.From<string>(FNames[pCaseNumber])];
+end;
+
 { Copies the case's unit to pWork as Fixture.pas beside a program that calls it, and the units it may use. }
-procedure Prepare(const pWork, pCase: string);
+procedure Prepare(const pWork, pCase: string; const pFolder: string = FIXTURES);
 begin
   for var F: string in TDirectory.GetFiles(TDLPaths.Repo(FIXTURES + 'units'), '*.pas') do
     TFile.Copy(F, TPath.Combine(pWork, TPath.GetFileName(F)));
-  TFile.Copy(TDLPaths.Repo(FIXTURES + pCase + '.pas'), TPath.Combine(pWork, 'Fixture.pas'));
+  TFile.Copy(TDLPaths.Repo(pFolder + pCase + '.pas'), TPath.Combine(pWork, 'Fixture.pas'));
   TFile.WriteAllText(TPath.Combine(pWork, 'Main.dpr'), MAIN_DPR, TEncoding.ASCII);
 end;
 
@@ -219,7 +266,58 @@ begin
   end;
 end;
 
+{ Applies what a batch over the rule writes unasked. }
+function ApplyBatch(const pWork, pRule: string; const pMore: TArray<string>): string;
+begin
+  var Db: string:= TPath.Combine(pWork, 'i.sqlite');
+  TDLEngine.Run(['index', pWork, '--db', Db, '--library-db', 'none'], pWork);
+  var Args: TArray<string>:= ['lint-all', '--db', Db, '--library-db', 'none', '--rule', pRule, '--fix', '--no-backup', '--no-compile-gate'];
+  Result:= TDLEngine.Run(Args + pMore, pWork).Both;
+end;
+
+procedure TLineDeleteTest.BatchFixKeepsTheResult(const pCase: string);
+begin
+  var Work: string:= TDLWorkDir.New('v270edge');
+  try
+    Prepare(Work, pCase, EDGES);
+    var Before: string:= OutputOf(Work, 'NONE');
+    Assert.DoesNotContain(Before, 'BUILD FAILED', 'the fixture itself');
+    var Rule: string:= pCase.Split(['~'])[0];
+    var Asked: Boolean:= pCase.EndsWith('~asked');
+    var More: TArray<string>:= ['--apply'];
+    if Asked then More:= More + ['--enable', Rule, '--fix-rule', Rule];
+    var Log: string:= ApplyBatch(Work, Rule, More);
+    if Asked then Assert.Contains(Log, 'autofix: applied', 'a certain fix the rule writes on request only');
+    Assert.AreEqual(Before, OutputOf(Work, 'NONE'), 'the program after the fix; the engine said: ' + Log);
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TLineDeleteTest.ResultChangingFixWaitsForTheRequest;
+const
+  RULE = 'free-then-nil-to-freeandnil';
+  SOURCE = 'unit Fixture;'#13#10'interface'#13#10'procedure Run;'#13#10'implementation'#13#10'uses System.SysUtils;'#13#10
+    + 'var Box: TObject;'#13#10'procedure Run;'#13#10'begin'#13#10'  Box:= TObject.Create;'#13#10'  Box.Free;'#13#10'  Box:= nil;'#13#10
+    + 'end;'#13#10'end.'#13#10;
+begin
+  var Work: string:= TDLWorkDir.New('v270edge');
+  try
+    var Pas: string:= TPath.Combine(Work, 'Fixture.pas');
+    TFile.WriteAllText(Pas, SOURCE, TEncoding.ASCII);
+    Assert.Contains(ApplyBatch(Work, RULE, ['--apply']), 'result-may-differ=1');
+    Assert.AreEqual(SOURCE, TFile.ReadAllText(Pas), 'a batch writes nothing');
+    Assert.Contains(ApplyBatch(Work, RULE, ['--diff']), '--fix-rule ' + RULE, 'the row names the command');
+    var Log: string:= ApplyBatch(Work, RULE, ['--fix-rule', RULE, '--apply']);
+    Assert.Contains(TFile.ReadAllText(Pas), 'FreeAndNil(Box);', 'asked for; the engine said: ' + Log);
+    Assert.Contains(Log, '(possible fix: the result can change for some input)', 'and says that it is no certain fix');
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
 initialization
+  TestDataProviderManager.RegisterProvider('DLTFixEdges', TFixEdgeProvider);
   TestDataProviderManager.RegisterProvider('DLTLineDelete', TLineDeleteProvider);
   TDUnitX.RegisterTestFixture(TLineDeleteTest);
 

@@ -215,6 +215,7 @@ uses
   , DRagLint.Fix.V151.Legacy { SetFixWithLibrary (152 FIXLIB) }
   , DRagLint.Lint.Autofix { IsFixableRule & co. + BuildAutofixEdits -- the autofix registry (lane A0) }  // dl:unit DRagLint.Lint.Autofix accepted -- decline_stale_reason belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Lint.FixTier { 2.4 DLAUTOFIX24: certain / possible / suggestion per --fix row, the pre-fix nets }  // dl:unit DRagLint.Lint.FixTier accepted -- fix_tier_certain, fix_tier_none, fix_tier_possible, fix_tier_suggestion, reason_arm_evaluation, reason_dfm_referenced, reason_dfm_unindexed, reason_stale_edit, reason_with_block, rule_ifthen_both_branches belong to the interface of that unit; this unit only reads or sets them there
+  , DRagLint.Lint.FixProof { SetFixProofLibraries }
   , DRagLint.Fix.V152.PTW { SetPtwFixLibrary (v152 PTW) }
   , DRagLint.Refactor.RedundantCast { lane 144 item 1: the gated redundant-cast fix }
   , DRagLint.Project.TargetStudio { GH #13: the library path of the project's Delphi }
@@ -2758,7 +2759,7 @@ function FixPossibleCommand(const AStore: ISymbolStore; const ANaming: TNamingCo
   const ARow: TFixTierRow; const ADb: string): string;
 begin
   Result:= '';
-  if SameText(ARow.Reason, REASON_ARM_EVALUATION) then
+  if SameText(ARow.Reason, REASON_ARM_EVALUATION) or SameText(ARow.Reason, REASON_RESULT_MAY_DIFFER) then
     Exit(Format('drag-lint lint "%s" --db "%s" --fix --fix-line %d --fix-rule %s', [AFinding.FilePath, ADb, AFinding.StartLine, AFinding.RuleId]));
   if (AStore = nil) or not IsNamingFixRule(AFinding.RuleId) then Exit;
   for var T: TNamingTarget in DRagLint.Refactor.NamingFix.BuildNamingTargets(AStore, [AFinding], ANaming) do
@@ -3320,6 +3321,16 @@ begin
       Writeln(ErrOutput, Format('drag-lint: note: %d rule(s) here have a manual only fix, applied only with --fix-rule <id> (the IDE''s Fix it): %s.',
         [Length(ManualIds), string.Join(', ', ManualIds)]));
 
+    { lane A5B: the store-backed registered fixers (DRagLint.Fix.Store) read the run's store }
+    SetAutofixStore(AStore);
+    { 152 FIXLIB (B9h): the with fixer resolves a class target through the platform library, as unwith does.
+      1.67 IB-C (INBOX-151 #9): opened ONCE per fix run and shared by every store-backed fixer below (one NOTE). }
+    var FixLibs: TArray<ISymbolStore>:= RefactorLibraries(AArgs);
+    if Length(FixLibs) > 0 then SetFixWithLibrary(FixLibs[0]);
+    { v152 PTW: the parameter-type-too-wide fix re-proves each finding; VCL / RTL ancestors need the platform library }
+    SetPtwFixLibrary(if Length(FixLibs) > 0 then FixLibs[0] else nil);
+    SetFixProofLibraries(FixLibs);
+
     { 2.4 DLAUTOFIX24 (O-FP10): the fix TIER of every targeted finding. Suggestion rules and the findings a
       pre-fix net refuses (TFixNets.PreReason: arm-evaluation, rtti-mapped, name-in-string,
       cross-project-referenced) are kept out of the fixers, so no batch writes them. ONE finding asked for by
@@ -3329,6 +3340,7 @@ begin
     var TierBook: IFixTierBook:= NewFixTierBook;
     var SingleAsk: Boolean:= (AArgs.FixLine > 0) and (AArgs.FixRule <> '');
     var FixSet: TArray<TLintFinding>:= nil;
+    var PossibleNote: string:= ''; { 2.7: a fix written on request says that it is no certain one }
     begin
       var CpStores: TArray<ISymbolStore>:= nil;
       var CpOk: Boolean;
@@ -3355,7 +3367,13 @@ begin
             else
             begin
               TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, PreWhy);
-              if SingleAsk and SameText(PreWhy, REASON_ARM_EVALUATION) then FixSet:= FixSet + [F];
+              if (SingleAsk and SameText(PreWhy, REASON_ARM_EVALUATION))
+                { 2.7: --fix-rule naming the rule is the request; without it a batch only lists the row }
+                or (SameText(PreWhy, REASON_RESULT_MAY_DIFFER) and SameText(AArgs.FixRule, F.RuleId)) then
+              begin
+                FixSet:= FixSet + [F];
+                PossibleNote:= POSSIBLE_FIX_NOTE;
+              end;
             end;
           end;
       finally
@@ -3371,14 +3389,6 @@ begin
       Writeln(ErrOutput, Format('drag-lint: note: %d redundant-cast finding(s) not fixed here: that fix passes the compile gate. ' +
         'Run lint --fix --fix-rule redundant-cast --db <db> --project <X.dproj> [--apply].', [GatedCasts]));
     var FixCount: Integer                                               ;
-    { lane A5B: the store-backed registered fixers (DRagLint.Fix.Store) read the run's store }
-    SetAutofixStore(AStore);
-    { 152 FIXLIB (B9h): the with fixer resolves a class target through the platform library, as unwith does.
-      1.67 IB-C (INBOX-151 #9): opened ONCE per fix run and shared by every store-backed fixer below (one NOTE). }
-    var FixLibs: TArray<ISymbolStore>:= RefactorLibraries(AArgs);
-    if Length(FixLibs) > 0 then SetFixWithLibrary(FixLibs[0]);
-    { v152 PTW: the parameter-type-too-wide fix re-proves each finding; VCL / RTL ancestors need the platform library }
-    SetPtwFixLibrary(if Length(FixLibs) > 0 then FixLibs[0] else nil);
     { 2.4 DLAUTOFIX24 2.1a: a precedence winner (manual-min-max over ifthen-to-if-expression, is-not-operator over
       nonminimal-bool) is met first, so DeferConflictingFixes keeps it whatever the pass order was }
     var Edits: TArray<TTextEdit>:= BuildAutofixEdits(OrderByFixPrecedence(FixSet), FixCount);
@@ -3389,6 +3399,7 @@ begin
     SetAutofixStore(nil);
     SetFixWithLibrary(nil);
     SetPtwFixLibrary(nil);
+    SetFixProofLibraries(nil);
     { Naming edits dropped by BuildNamingFixEdits' stale-position guard (the
       recorded site no longer holds the identifier being renamed). Declared out
       here so the autofix summary below can report it -- an invisible skip is
@@ -3978,7 +3989,7 @@ begin
         DropSuffix:= DropSuffix + Format(', %d edit(s) in %d file(s) left out (compile error)', [LeftOutEdits, Length(GateLeftOut)]);
       if ApplySkipped > 0 then
         SkipSuffix:= Format(', %d %sskipped (stale index)', [NFSkippedTotal + ApplySkipped, IfThen(NFStaleTotal > 0, 'edit(s) ', '')]);
-      Writeln(Format('autofix: applied %d edit(s) across %d file(s)%s%s%s%s%s', [Written, Touched, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix, (if AArgs.NoBackup then '' else if GateWrite then ' (built; no backup kept)' else ' (.bak written)')]));
+      Writeln(Format('autofix: applied %d edit(s) across %d file(s)%s%s%s%s%s', [Written, Touched, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix, (if AArgs.NoBackup then '' else if GateWrite then ' (built; no backup kept)' else ' (.bak written)')]) + PossibleNote);
     end
     else
     begin
@@ -3987,7 +3998,7 @@ begin
       for F in Targeted do
         if IsRiskyFixRule(F.RuleId) then begin HasRisky:= True; Break; end;
       if HasRisky then Writeln('[risky] one or more fixes are behaviour-changing -- review before --apply.');
-      Writeln(Format('autofix: %d fixable finding(s)%s%s%s%s -- pass --apply to write', [FixCount, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix]));
+      Writeln(Format('autofix: %d fixable finding(s)%s%s%s%s -- pass --apply to write', [FixCount, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix]) + PossibleNote);
     end;
     { Other fixes on the line went ahead; the refused rename still has to be
       the last autofix: line the plugin reads. }
@@ -5090,6 +5101,7 @@ begin
   OpenGateStandDown('redundant-cast', AArgs.DbPath);
   try
     Result:= RunRedundantCastFix(Store, RefactorLibraries(AArgs), Opts);
+    if not Opts.Json then Writeln('redundant-cast:' + POSSIBLE_FIX_NOTE);
   finally
     CloseGateStandDown;
   end;

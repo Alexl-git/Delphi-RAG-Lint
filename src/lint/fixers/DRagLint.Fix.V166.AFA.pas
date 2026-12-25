@@ -34,6 +34,7 @@ uses
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.FixProof
   ;
 
 const
@@ -43,8 +44,8 @@ const
   RULE_FIELD_INIT          = 'redundant-field-init';
   { a plain if / else / else-if / for / while / with head line, nothing after the then / do / else }
   RX_HEAD    = '^\s*(?:(?:end\s+)?else(?:\s+if\b.*\bthen)?|(?:if|for|while|with)\b.*\b(?:then|do))\s*$';
-  RX_ELSE    = '^\s*else\b';
-  RX_IF      = '^\s*if\b';
+  RX_IF      = '\bif\b';
+  RX_INLINE_DECL = '^\s*(?:var|const)\b';
   RX_ASSIGN  = '^\s*(?:Self\.)?(\w+)\s*:=\s*(?:0|0\.0|\$0{1,2}|nil|False|'''')\s*;\s*$';
   RX_CTOR    = '^\s*constructor\s+([\w.<>,]+)\.\w+';
   RX_OTHER_ROUTINE = '^\s*(?:procedure|function|destructor|class\s+(?:procedure|function))\s';
@@ -121,8 +122,17 @@ begin
   if not SameText(Trim(ALines[LBegin - 1]), 'begin') or (not SameText(LEndText, 'end') and not SameText(LEndText, 'end;')) then Exit;
   LInner:= ALines[LBegin];
   if (Trim(LInner) = '') or HasComment(LInner) then Exit;
-  LElseNext:= (LEnd < ALines.Count) and TRegEx.IsMatch(ALines[LEnd], RX_ELSE, [roIgnoreCase]);
-  if LElseNext and TRegEx.IsMatch(LInner, RX_IF, [roIgnoreCase]) then Exit;  { dangling else }
+  LElseNext:= ElseFollows(ALines, LEnd, Length(ALines[LEnd - 1]) + 1);
+  if LElseNext and TRegEx.IsMatch(LInner, RX_IF, [roIgnoreCase]) then
+  begin
+    NoteFixRefused(AFinding, 'the else behind the block would belong to the inner if');
+    Exit;
+  end;
+  if TRegEx.IsMatch(LInner, RX_INLINE_DECL, [roIgnoreCase]) then
+  begin
+    NoteFixRefused(AFinding, 'the block limits the life of a variable declared in it');
+    Exit;
+  end;
   LInnerSemi:= TrimRight(LInner).EndsWith(';');
   { the removed `end` / `end;` decided the terminator: a statement before an else carries none, otherwise `;` }
   if SameText(LEndText, 'end;') and not LInnerSemi then LInner:= TrimRight(LInner) + ';'

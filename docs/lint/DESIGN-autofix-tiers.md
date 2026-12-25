@@ -64,6 +64,13 @@ true only for `certain` rows.
 Every other fixable rule: `certain` when its fixer plans edits, `possible / declined` when it declines; no
 behaviour change for them beyond the new fields.
 
+2.7: a fix is `certain` only if a fixture with the edge inputs was compiled and run before and after it with the same result, or if it
+touches only comments, layout or text that the compiler proves equal; every other fix is `possible` (`UNPROVEN_RULES` lists those that nobody
+has run yet: write the fixture, then take the rule off the list). `RESULT_CHANGING_RULES` (`DRagLint.Lint.FixTier.pas`) lists the
+fixes that change one everywhere, `ResultMayDiffer` (`DRagLint.Lint.FixProof.pas`) proves the others per place; both give
+`possible / result-may-differ`, written when `--fix-rule` names the rule. Conditions per rule: `docs\wiki\autofix-tiers.md`;
+fixtures with the edge inputs: `tests\autofix\v270-edge`.
+
 Reasons common to every rename-backed rule (measured on 2.3.0 fixtures, they exist today as stderr notes):
 `no-library` (the naming proof needs the platform library: `refused [no-library]`), `not-proved` (an
 occurrence the index holds no ref for: `refused [no-ref-occurrence]`), `stale-edit` (today's

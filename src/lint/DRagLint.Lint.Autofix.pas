@@ -584,6 +584,15 @@ begin
   Result:= (EditSpanFirst(A) <= EditSpanLast(B)) and (EditSpanFirst(B) <= EditSpanLast(A));
 end;
 
+{ Does an edit from AFrom on overlap an earlier one of the same owner? }
+function MeetsOwnEdits(const AEdits: TArray<TTextEdit>; AFrom: Integer): Boolean;
+begin
+  for var N: Integer:= AFrom to High(AEdits) do
+    for var K: Integer:= AFrom - 1 downto 0 do
+      if (AEdits[K].Owner = AEdits[N].Owner) and EditsConflict(AEdits[K], AEdits[N]) then Exit(True);
+  Result:= False;
+end;
+
 function DeferConflictingFixes(const AEdits: TArray<TTextEdit>; out ADeferredOwners: TArray<string>): TArray<TTextEdit>;
 var
   Kept    : TObjectDictionary<string, TList<TTextEdit>>;  { file -> edits kept so far }
@@ -1167,6 +1176,7 @@ begin
     for F in Findings do
     begin
       var OwnFrom: Integer:= Length(Result);   { this finding's edits start here -- stamped below }
+      var FixesBefore: Integer:= AFixableCount;
       if SameText(F.RuleId, 'self-assignment') then
       begin
         { until 2.6.0 this deleted the whole line(s), with every other statement on them; RowCount:= RowCount on a property
@@ -1543,6 +1553,14 @@ begin
         entry, a FreeAndNil in the destructor, the doc lines above) -- names it. }
       for var OwnI: Integer:= OwnFrom to High(Result) do
         if Result[OwnI].Owner = '' then Result[OwnI].Owner:= FixOwnerKey(F);
+      { two findings of one rule on one line have one owner, so DeferConflictingFixes takes their edits for one fix:
+        `((P)) and` was written twice and became `(P)nd` }
+      if MeetsOwnEdits(Result, OwnFrom) then
+      begin
+        NoteFixRefused(F, 'another fix of the rule rewrites the same code; run --fix again');
+        SetLength(Result, OwnFrom);
+        AFixableCount:= FixesBefore;
+      end;
     end; // for
 
     { unused-local is handled per FILE, not per finding: several dead names can
