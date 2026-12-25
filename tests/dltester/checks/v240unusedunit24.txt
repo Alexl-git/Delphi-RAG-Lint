@@ -1,0 +1,24 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240unusedunit24CertaintyTest.V240unusedunit24Check
+	.c1_ctor_effect_possible
+	.c1_ctor_own_only_certain
+	.c1_fin_own_only_certain
+	.c1_init_effect_possible
+	.c2_anchored_certain
+	.c2_registration_possible
+	.c3_ctl_certain
+	.c3_dfm_possible
+	.c6_ctl_certain
+	.c6_inactive_possible
+	.c7_ctl_certain
+	.c7_resource_possible
+	.c8_init_order_possible
+	.certainty_on_every_row
+	.fix_keeps_possible
+	.fix_removed_some
+	.json_parsed
+	.m4_interposer_possible
+	.m5_shadow_possible
+	.m_ctl_certain
+	.mfix_keeps_possible

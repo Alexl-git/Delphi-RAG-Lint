@@ -25,6 +25,8 @@ param(
   [string] $ToolsDir    = '',  # the folder of dl-field-repo.exe / dl-field-repo-std.exe; '' = src\tools\field-repo
   [string] $HelpIndex   = '',  # the offline feature list; '' = <repo>\WWW\help\dl\index.json
   [string] $VcRedistDir = '',  # folder of vcruntime140.dll (x64); '' = the newest Visual Studio redist folder
+  [string] $Vsix = '',          # the VS Code extension; '' = dist\drag-lint-<package.json version>.vsix
+  [string] $WebView2Setup = '',  # Microsoft's Evergreen Bootstrapper; '' = third_party\webview2
   [string] $EngineSha256 = '', # when given, the engine must have exactly this hash
   [string] $Iscc        = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
   [string] $IsccLog     = '',  # when given, ISCC runs verbosely and its output (one line per packed file) goes there
@@ -47,6 +49,11 @@ if ($EngineSha256 -ne '') {
   $h = (Get-FileHash -LiteralPath $engine -Algorithm SHA256).Hash
   if ($h -ne $EngineSha256) { throw "the engine at $engine has SHA256 $h, expected $EngineSha256" }
 }
+if ($Vsix -eq '') {
+  $vsixVer = (Get-Content -Raw -LiteralPath (Join-Path $repo 'editors\vscode\drag-lint\package.json') | ConvertFrom-Json).version
+  $Vsix = Join-Path $repo "dist\drag-lint-$vsixVer.vsix"  # build\pack-lint-release.ps1 writes it
+}
+if ($WebView2Setup -eq '') { $WebView2Setup = Join-Path $repo 'third_party\webview2\MicrosoftEdgeWebview2Setup.exe' }
 if ($ToolsDir -eq '') { $ToolsDir = Join-Path $repo 'src\tools\field-repo' }
 if ($HelpIndex -eq '') { $HelpIndex = Join-Path $repo 'WWW\help\dl\index.json' }
 . (Join-Path $repo 'build\VcRuntime.ps1')
@@ -72,7 +79,8 @@ $need = @(
   "$VcRedistDir\vcruntime140.dll", $HelpIndex,
   "$repo\docs\examples\convrules\casts.castlib", "$repo\convrules\sample.rules", "$repo\convrules\BDE-to-FireDAC.rules",
   "$repo\convrules\vendor\FireDAC_Migrate_BDE.rules", "$repo\convrules\vendor\FireDAC_Rename_Units.rules", "$repo\convrules\vendor\README.md",
-  "$repo\installer\licenses\drag-lint-LICENSE.txt", "$repo\installer\licenses\graphviz-EPL-2.0.txt"
+  "$repo\installer\licenses\drag-lint-LICENSE.txt", "$repo\installer\licenses\graphviz-EPL-2.0.txt",
+  "$repo\installer\licenses\THIRD-PARTY-NOTICES.txt", $Vsix, $WebView2Setup
 )
 . (Join-Path $repo 'build\PipeModLayout.ps1')
 $need += @(Get-PipeModShipped | ForEach-Object { Join-Path $EngineDir $_.Rel })
@@ -104,6 +112,12 @@ if ($bplAge.TotalDays -gt 7) { Write-Warning ("the Win32 plugin BPL is {0:N0} da
 $bpl64Age = (Get-Item "$EngineDir\drag-lint.exe").LastWriteTime - (Get-Item "$EngineDir\dclDragLintWizard.bpl").LastWriteTime
 if ($bpl64Age.TotalDays -gt 7) { Write-Warning ("the Win64 plugin BPL is {0:N0} days older than the engine" -f $bpl64Age.TotalDays) }
 
+# The one foreign program the setup runs: it must be Microsoft's own, unchanged.
+$sig = Get-AuthenticodeSignature -LiteralPath $WebView2Setup
+if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '^CN=Microsoft Corporation,') {
+  throw "$WebView2Setup is not signed by Microsoft Corporation ($($sig.Status))"
+}
+
 # Numeric x.y.z.0 for the Windows version resource (Inno needs four numeric fields).
 $numMatch = [regex]::Match($version, '^(\d+)\.(\d+)\.(\d+)')
 if (-not $numMatch.Success) { throw "DRAGLINT_VERSION '$version' does not start with x.y.z" }
@@ -114,6 +128,7 @@ $defines = [ordered]@{
   AppVersion = $version; NumericVersion = $numericVersion; EngineDir = $EngineDir; Plugin32Dir = $Plugin32Dir; YadfDir = $YadfDir
   GraphvizBin = $GraphvizBin; RepoRoot = $repo; OutDir = $OutDir
   ToolsDir = $ToolsDir; HelpIndex = $HelpIndex; VcRedistDir = $VcRedistDir
+  Vsix = $Vsix; WebView2Setup = $WebView2Setup
 }
 if ($LayoutV1) { $defines['LayoutV1'] = '1' }   # 2.1: drag-lint.iss defines LayoutV2 unless LayoutV1 is set
 "drag-lint installer $version"

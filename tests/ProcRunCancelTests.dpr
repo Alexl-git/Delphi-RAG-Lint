@@ -43,12 +43,14 @@ program ProcRunCancelTests;
   parked for the full 30 s after a successful kill and test 4 would fail for a
   reason that has nothing to do with the code under test. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,
   System.Diagnostics,
   Winapi.Windows,
   DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas', { v1.62 SHUTDOWN-AV }
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas';

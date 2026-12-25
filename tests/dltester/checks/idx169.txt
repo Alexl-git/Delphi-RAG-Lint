@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLIdx169DprAllProjectAgreeTest.PlainAllAfterProjectNoReparse
+TDLIdx169DprAllProjectAgreeTest.PlainFingerprintsAgree
+TDLIdx169DprAllProjectAgreeTest.PlainProjectAfterAllNoReparse
+TDLIdx169DprAllProjectAgreeTest.PlatformChangeStillDetected
+TDLIdx169DprAllProjectAgreeTest.ProjectOnDprStampsCfgLimb
+TDLIdx169DprAllProjectAgreeTest.SiblingDprojAllNoReparse
+TDLIdx169DprAllProjectAgreeTest.SiblingDprojFingerprintsAgree
+TDLIdx169NoUserDefaultsTest.ControlLoadsLocalDefaults
+TDLIdx169NoUserDefaultsTest.EnvSkipsLocalDefaults
+TDLIdx169NoUserDefaultsTest.EnvZeroIsOff
+TDLIdx169NoUserDefaultsTest.MarkerSkipsLocalDefaults
+TDLIdx169NoUserDefaultsTest.SwitchSkipsLocalDefaults

@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220d07GateTest.CreatesAPairAndPreviewIsApply
+TDLV220d07GateTest.ExistingNewPathRefusesBeforeBuild
+TDLV220d07GateTest.FailedBuildDeletesCreatedOnly
+TDLV220d07GateTest.OwnUnitPreviewListsTheCreatedFile
+TDLV220d07ModelTest.BinaryDfmPreviewsItsText
+TDLV220d07ModelTest.CreatedExistingPathRefuses
+TDLV220d07ModelTest.CreatedFileIsOneAllPlusHunk
+TDLV220d07ModelTest.DialogParserShowsCreatedRow
+TDLV220d07ModelTest.JsonCreatedKeyOnlyWhenCreated
+TDLV220d07ModelTest.ProjectFilesRegisterAPair

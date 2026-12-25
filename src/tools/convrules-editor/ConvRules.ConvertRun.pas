@@ -908,6 +908,7 @@ function ReindexOutcomeText(ACode: Integer; const AOutput, AProjectFile, AProjec
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Generics.Collections
   , System.IOUtils
   , System.JSON
@@ -1093,7 +1094,7 @@ var
   begin
     AText:= '';
     try
-      AText:= TFile.ReadAllText(AFile);
+      AText:= TSourceFile.ReadAllText(AFile);
       Result:= True;
     except
       on E: Exception do

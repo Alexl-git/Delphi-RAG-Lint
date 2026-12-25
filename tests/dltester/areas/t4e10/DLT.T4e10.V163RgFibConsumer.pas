@@ -106,7 +106,7 @@ begin
       var TDir: string:= TPath.Combine(Work, 'tests');
       TDirectory.CreateDirectory(TPath.Combine(TDir, 'dcu'));
       TFile.Copy(TPath.Combine(Src, 'FibTests.dpr'), TPath.Combine(TDir, 'FibTests.dpr'), True);
-      var B: TDLProcResult:= TT4e10.GatedBat(Work, 'bt.bat', ['cd /D "' + TDir + '"', 'dcc64 -B -NUdcu -E. -U"' + Sql + '" ' + NS + ' FibTests.dpr']);
+      var B: TDLProcResult:= TT4e10.GatedBat(Work, 'bt.bat', ['cd /D "' + TDir + '"', 'dcc64 -B -NUdcu -E. -U"' + Sql + ';' + TDLPaths.Repo('src\core') + '" ' + NS + ' FibTests.dpr']);
       var Built: Boolean:= BuildedOk(B);
       FRec.Add(Mine[N], Built, TT4e10.Tail(B.StdOut, 4));  // dl:ok magic-literal@23a0 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Inc(N);

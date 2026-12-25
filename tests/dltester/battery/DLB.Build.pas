@@ -123,7 +123,7 @@ const
   PROP_PATH = 'DCC_UnitSearchPath';
   PROP_NS = 'DCC_Namespace';
   OTHER_PLATFORMS = 'Win32|Linux64|OSX64|OSXARM64|Android|Android64|iOSDevice64|iOSSimARM64';
-  EXTRA_DIRS: array[0..5] of string = ('tests\dltester\battery', 'tests\pipemod', 'src\pipemod', 'src\tools\dl-console', 'src\delphi-plugin', 'src\tools\data-modules\excel');
+  EXTRA_DIRS: array[0..6] of string = ('tests\dltester\battery', 'tests\pipemod', 'src\pipemod', 'src\tools\dl-console', 'src\tools\view-host', 'src\delphi-plugin', 'src\tools\data-modules\excel');
 
 function InQuotes(const pText: string): string;
 begin

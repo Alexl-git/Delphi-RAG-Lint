@@ -222,7 +222,8 @@ begin
     FRec.Add('B1a control: the repository really holds CR in PROPERTIES (the backup escapes it as \r)', (Rc.ExitCode = 0) and TFile.Exists(Bk) and
       TFile.ReadAllText(Bk, TEncoding.ANSI).Contains('MinValue=0\r'), IntToStr(Rc.ExitCode) + ' ' + Rc.StdErr);
     var Jr: TDLProcResult:= TT3.Go(Fx, ['repo', 'describe', '--repo', CrlfRepo, '--table', 'FOLDERS', '--form', 'FoldersForm', '--view', 'gridFolders', '--json']);
-    FRec.Add('B1b describe --json emits LF, never CR, inside PROPERTIES', (Jr.ExitCode = 0) and Jr.StdOut.Contains('MinValue=0\nMaxValue=999') and not Jr.StdOut.Contains('\r'),
+    FRec.Add('B1b describe --json emits LF, never CR, inside PROPERTIES', (Jr.ExitCode = 0) and Jr.StdOut.Contains('MinValue=0\nMaxValue=999') and
+      not Jr.StdOut.Replace('\\', '/').Contains('\r'),  // the path of the repository may hold a folder that starts with r
       Copy(Jr.StdOut, 1, 200));  // dl:ok large-magic-number@a04c, magic-literal@a04c -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   finally
     Docs.Free;

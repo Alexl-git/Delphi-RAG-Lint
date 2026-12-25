@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV270Viewer27ExeTest.Exe_FiveAtOnce
+TDLTV270Viewer27ExeTest.Exe_MissingRuntimeIsThree
+TDLTV270Viewer27ExeTest.Exe_PageIsNotStarved
+TDLTV270Viewer27ExeTest.Exe_RefusedStartSaysWhy
+TDLTV270Viewer27ExeTest.Exe_TwoDesktops
+TDLTV270Viewer27SlotTest.Leftovers_AreRemoved
+TDLTV270Viewer27SlotTest.Reason_IsOneLine
+TDLTV270Viewer27SlotTest.Slot_BusyBrowserIsPassedOver
+TDLTV270Viewer27SlotTest.Slot_FirstStartAtOnce
+TDLTV270Viewer27SlotTest.Slot_OneFolderPerViewer

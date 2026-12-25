@@ -179,6 +179,7 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// 'uses ?-X (kept: why)' for a removal it suggests but did not make.</param>
 /// <param name="pAddOnly">nil = refresh (remove and add). Otherwise (no index): nothing is removed and no 'uses ?-X'
 /// is reported; only a needed unit named here is added (the units the generator's own regions call).</param>
+/// <param name="pDrop">2.7: units that are removed in spite of pAddOnly, on the same evidence as with an index.</param>
 /// <returns>The unit text; byte-identical when nothing changes.</returns>
 /// <remarks>
 /// Never removed although no identifier names it: a unit linked for its initialization (FireDAC.Phys*, the FireDAC
@@ -209,7 +210,7 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
-  out pChanges: TArray<string>; const pAddOnly: TArray<string> = nil): string;  // dl:ok default-parameter@8b47 -- REVIEWED 2026-12-22 v240 ORMGEN24: nil = the 2.3 behaviour every existing caller (and the v171updateorm tests) relies on; only update-orm without an index passes a list
+  out pChanges: TArray<string>; const pAddOnly: TArray<string> = nil; const pDrop: TArray<string> = nil): string;  // dl:ok default-parameter@a56d -- REVIEWED 2026-12-22 v240 ORMGEN24: nil = the 2.3 behaviour every existing caller (and the v171updateorm tests) relies on; only update-orm without an index passes a list
 
 implementation
 
@@ -298,14 +299,14 @@ const
   { members of the base classes the generated units derive from (TMicObjectBase, TMicServerDataService,
     TMicClientDataService): a generated unit names them unqualified, they are never a unit's symbol -- without this
     the index found Log in FMX.Types and listed it (measured on the fixture, v159 ORMGEN2) }
-  BASE_MEMBERS: array [0 .. 59] of string = ('Log', 'DeleteByKey', 'RequestNextID', 'KeyError', 'KeyPayload', 'KeyText',
+  BASE_MEMBERS: array [0 .. 60] of string = ('Log', 'DeleteByKey', 'RequestNextID', 'KeyError', 'KeyPayload', 'KeyText',
     'CheckKeys', 'NextID', 'Load', 'Save', 'Ready', 'Finish', 'Failed', 'Send', 'ReportReply', 'ReadReply', 'ObjectPayload',
     'FQryLoad', 'FQrySave', 'FCmdNextID', 'ThreadStorage', 'GetThreadStorage', 'SetThreadStorage', 'Modified', 'FModified',
     'GetModified', 'SetModified', 'Initialize', 'Reader', 'Writer', 'Assign', 'AssignTo', 'PrepareLoadSql', 'PrepareSaveSql',
     'LoadKeys', 'ReadRow', 'SaveKeys', 'WriteParams',
     { inherited TObject / TComponent members and the System types: never a unit of their own }
     'Create', 'Destroy', 'Free', 'Owner', 'Integer', 'Int64', 'Boolean', 'Byte', 'SmallInt', 'Word', 'Cardinal', 'Double',
-    'Single', 'Char', 'TObject', 'TInterfacedObject', 'TGUID', 'IInterface', 'Default', 'SizeOf', 'Assigned', 'Copy');
+    'Single', 'Char', 'TObject', 'TInterfacedObject', 'TGUID', 'IInterface', 'Default', 'SizeOf', 'Assigned', 'Copy', 'SetLength');
 
   { a unit that hand-written code reaches by member syntax only (string helpers) }
   NEVER_REMOVED = 'System.SysUtils';
@@ -1021,14 +1022,33 @@ begin
         Result:= Result + [E.Name];
 end;
 
+{ 2.7 ORMBIN27: the names the default table places in a unit of pDrop and pMap in another one: they are that one's, also when the
+  old unit is listed and declares them }
+function MovedNames(pMap: TOrmUnitMap; const pDrop: TArray<string>): TArray<string>;
+var
+  Target: string;
+begin
+  Result:= nil;
+  if pDrop = nil then
+    Exit;
+  var Defaults: TOrmUnitMap:= OrmDefaultUnitMap;
+  try
+    for var Pair: TPair<string, string> in Defaults do
+      if MatchText(Pair.Value, pDrop) and pMap.TryGetValue(Pair.Key, Target) and not MatchText(Target, pDrop) then
+        Result:= Result + [Pair.Key];
+  finally
+    Defaults.Free;
+  end;
+end;
+
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
-  out pChanges: TArray<string>; const pAddOnly: TArray<string>): string;
+  out pChanges: TArray<string>; const pAddOnly, pDrop: TArray<string>): string;
 var
   Code, Own, AllCode: string;
   Intf, Impl: TUsesSpan;
   ScanIntf, ScanImpl: TNeedScan;
   NewIntf, NewImpl, Keep, IntfChanges, ImplChanges, IntfReport, ImplReport, Notes: TArray<string>;
-  Listed, IntfSometimes: TArray<string>;
+  Listed, IntfSometimes, Moved: TArray<string>;
   Resolver: TOrmUnitResolver;
   MayRemove: Boolean;
   Why: string;
@@ -1070,7 +1090,7 @@ var
     declare itself, named as a qualifier, or a unit nobody indexed }
   function MustKeep(const pUnit: string; const pNeed: TArray<string>): Boolean;
   begin
-    Result:= (Length(pAddOnly) > 0) or MatchText(pUnit, pNeed) or KeptAnyway(pUnit) or MatchText(pUnit, Keep);
+    Result:= ((Length(pAddOnly) > 0) and not MatchText(pUnit, pDrop)) or MatchText(pUnit, pNeed) or KeptAnyway(pUnit) or MatchText(pUnit, Keep);
     Result:= Result or Qualified(pUnit) or not UnitKnown(pUnit);
   end;
 
@@ -1156,8 +1176,11 @@ begin
     Exit;
   AllCode:= WithoutUses(Code);
   Listed:= Intf.Units + Impl.Units;
+  Moved:= MovedNames(pMap, pDrop);
   Resolver:= function(const pSymbol: string): string
     begin
+      if MatchText(pSymbol.Replace(ORM_UNITS_QUERY, ''), Moved) then
+        Exit(pMap[pSymbol.Replace(ORM_UNITS_QUERY, '')]);
       if pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed) then
         Exit;
       Result:= pResolver(pSymbol);

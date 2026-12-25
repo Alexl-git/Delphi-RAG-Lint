@@ -1,0 +1,81 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV170RelayTest.T1RelayCheck
+	.LspStubServer.dpr builds (Win64)
+	.a diagnostic naming the path went to stderr
+	.after shutdown the proxy exits 0
+	.bin64\DelphiLSP.exe is present on this machine
+	.direct run produced output
+	.exit code is non-zero
+	.nothing was truncated
+	.nothing was written to stdout
+	.proxy  run produced output
+	.stderr names the child's exit code 0x0000002A
+	.stdout is byte-identical to a direct connection
+	.the child stderr line reached the client
+	.the child-to-client direction carried the preamble
+	.the client-to-child direction carried message 1
+	.the client-to-child direction carried message 2 across the split
+	.the large message survived the relay intact
+	.the stream ended with the trailer
+	.the whole 300 KB body came back
+@TDLV170StanddownTest.T1StanddownCheck
+	(a) proxy announces its control channel
+	(b) positive control: the proxy is alive before the request
+	(b) scoped: the proxy without that --db is still running
+	(b) the proxy has its stub child
+	(c) stop-now --db <private> exits 0
+	(c) stop-now reply says exiting
+	(d) exit code 0
+	(d) the proxy exits within 30 s
+	(e) exactly one draglint/standDown notification
+	(e) relay intact: the echo of initialize reached the client
+	(e) the notification comes after the echo
+	(f) the stub child is gone
+	.LspStubServer.exe built
+@TDLV170SwitchTest.T1SwitchCheck
+	.--off on nothing reports already (exit 1)
+	.--off succeeded (exit 0)
+	.--on again reports already (exit 1, not an error)
+	.--on rejected the missing exe (exit 3)
+	.--on succeeded (exit 0)
+	.--status changed nothing
+	.--status exits 0
+	.FileName
+	.InitString is genuinely multi-line
+	.LanguageId
+	.Name
+	.Timeout is a DWORD of 15000
+	.Timeout is still a DWORD
+	.a .reg backup was written
+	.backup is UTF-16LE with BOM
+	.multi-line InitString survived the round trip
+	.no drag-lint entry under the LIVE BDS key
+	.no entry was created
+	.no spurious backup file written
+	.reg import succeeded
+	.same set of values
+	.scratch registry key cleaned up
+	.the backup path was printed
+	.the entry exists
+	.the entry is back
+	.the entry is gone
+	.value restored exactly: FileName
+	.value restored exactly: InitString
+	.value restored exactly: LanguageId
+	.value restored exactly: Name
+	.value restored exactly: Parameters
+	.value restored exactly: Timeout
+@TDLV170TraceTest.T1TraceCheck
+	.C>P comes BEFORE P>C in the trace
+	.LspStubServer.exe built
+	.a trace file is written
+	.it contains the relayed payload verbatim
+	.it is not empty
+	.it records the CLIENT -> SERVER direction
+	.it records the SERVER -> CLIENT direction
+	.its reply is traced as P>C
+	.no trace file appears without --trace
+	.the answered request is traced as C>P
+	.the traced run produced output at all
+	.tracing OFF and ON relay identical bytes

@@ -56,9 +56,9 @@ begin
   try
     var Src: TArray<string>:= ['unit PlaceholderHash;', '', 'interface', '', 'procedure P;', '', 'implementation', '', 'uses', '  System.SysUtils;', '',
       '{ dl:ok deep-nesting@0000 -- six levels, and they stay for now }', '{ Prose about the syntax: write dl:ok bare-except@7f3a -- rethrown }', 'procedure P;', 'var',
-      '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 3 do', '  begin', '    S := S + IntToStr(I); // dl:ok concat-in-loop@0000', '  end;',
-      '  for I := 0 to 3 do', '  begin', '    S := S + Trim(S); // dl:ok concat-in-loop@xxxx -- reviewed, bounded', '  end;', '  for I := 0 to 3 do', '  begin',
-      '    S := S + UpperCase(S); // dl:ok concat-in-loop@abcd -- reviewed, bounded', '  end;', '  for I := 0 to 3 do', '  begin', '    S := S + IntToHex(I, 2);', '  end;',
+      '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 999 do', '  begin', '    S := S + IntToStr(I); // dl:ok concat-in-loop@0000', '  end;',
+      '  for I := 0 to 999 do', '  begin', '    S := S + Trim(S); // dl:ok concat-in-loop@xxxx -- reviewed, bounded', '  end;', '  for I := 0 to 999 do', '  begin',
+      '    S := S + UpperCase(S); // dl:ok concat-in-loop@abcd -- reviewed, bounded', '  end;', '  for I := 0 to 999 do', '  begin', '    S := S + IntToHex(I, 2);', '  end;',
       '  Writeln(S); // dl:ok concat-in-loop@0000', 'end;', '', 'end.'];
     Fx.Put('PlaceholderHash.pas', TT4.Ln(Src));
     var LnBrace: Integer:= LineOfTrim(Src, '{ dl:ok deep-nesting@0000 -- six levels, and they stay for now }');

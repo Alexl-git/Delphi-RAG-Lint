@@ -176,6 +176,14 @@ function ParseAskArgs(const pArgv: TArray<string>; out pArgs: TAskVerbArgs; out 
 /// </remarks>
 function NormaliseAskQuestion(const pTyped: string; out pId: string): Boolean;
 
+/// <summary>The reason `ask --in` gives when no index covers the unit.</summary>
+/// <param name="pFile">The unit's full path.</param>
+/// <param name="pExit">The exit code of resolve-dbs --in.</param>
+/// <returns>'no index covers FILE (resolve-dbs --in, exit N) -- ' and the remedy: register-project --apply, then the index
+/// command it prints; for a registered project --project.</returns>
+/// <remarks>The IDE plugin recognises the text before ' -- ' (ReportText.UnindexedFileOf) and offers the remedy itself.</remarks>
+function UnindexedFileMessage(const pFile: string; pExit: Integer): string;  // dl:ok unused-public-symbol@7240 -- REVIEWED 2026-12-25 INT27: the tests of the plugin compare against this text
+
 /// <summary>The question and its explicit arguments, as the answer's COMMAND line names them.</summary>
 /// <param name="pArgs">The parsed arguments; Question must already be normalised.</param>
 /// <returns>Target, To, Project (full path) or else In (full path), Depth, Cap, SurfaceCap,
@@ -246,6 +254,7 @@ function RunAskVerbFromCommandLine: Integer;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.SysUtils, System.IOUtils, System.JSON, System.StrUtils
   , DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Index.Freshness
   , DRagLint.Core.CliError  // dl:unit DRagLint.Core.CliError accepted -- the stale-index reason constant travels with CliErrorLine, which formats it
@@ -455,6 +464,12 @@ begin
   if (Length(Result) > 0) and (Result[High(Result)] = '') then SetLength(Result, Length(Result) - 1);
 end;
 
+function UnindexedFileMessage(const pFile: string; pExit: Integer): string;
+begin
+  Result:= Format('no index covers %s (resolve-dbs --in, exit %d) -- register its project: drag-lint register-project <x.dproj> --apply, ' +
+    'then build the index with the command it prints. If the project is registered already, pass --project <x.dproj>.', [pFile, pExit]);
+end;
+
 /// <summary>The text `drag-lint ask` prints for an answer.</summary>
 /// <param name="pQuestion">The normalised question id.</param>
 /// <param name="pShownTarget">The target; 'A -> B' for path.</param>
@@ -530,7 +545,7 @@ begin
       J.Free;
     end;
     if Length(Cands) = 0 then
-      Stop(ASK_VERB_EXIT_SETUP, Format('no index covers %s (resolve-dbs --in, exit %d) -- pass --project <x.dproj>', [InFull, Code]));
+      Stop(ASK_VERB_EXIT_SETUP, UnindexedFileMessage(InFull, Code));
     if Length(Cands) = 1 then Args.DbPath:= Cands[0]
     else
     begin
@@ -576,6 +591,9 @@ function TAskRun.ReindexCommand(const pDb: string): string;
 var
   Code: Integer;
 begin
+  { a database a manifest section writes is renewed by that section (the plugin parses this form too) }
+  var Sections: TArray<string>:= SectionsWritingDb(pDb);
+  if Length(Sections) = 1 then Exit(Format('& ''%s'' index --all --only %s', [ParamStr(0), Sections[0]]));
   for var P in PairSet.Pairs do
     if SameIndexPath(P.Sql, pDb) and (P.SqlSection <> '') then
       Exit(Format('& ''%s'' index --all --only %s', [Engine, P.SqlSection]));

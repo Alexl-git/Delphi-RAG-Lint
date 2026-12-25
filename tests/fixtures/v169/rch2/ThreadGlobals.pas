@@ -25,6 +25,20 @@ type
     procedure Execute; override;
   end;
 
+  { takes a lock, but not around everything }
+  TPartWorker = class(TThread)
+  private
+    procedure Before;
+    procedure Inside;
+  protected
+    procedure Execute; override;
+  end;
+
+  TMonitorWorker = class(TThread)
+  protected
+    procedure Execute; override;
+  end;
+
   TNotAThread = class(TObject)
   public
     procedure Execute;
@@ -82,6 +96,46 @@ begin
   finally
     GLock.Leave;
   end;
+end;
+
+procedure TPartWorker.Before;
+begin
+  GLast:= 1;  // FIRE thread-writes-global-unlocked
+end;
+
+procedure TPartWorker.Inside;
+begin
+  GDone:= False;  // NEAR-MISS: called with the lock held
+end;
+
+procedure TPartWorker.Execute;
+begin
+  Before;
+  GStatus:= 'before';  // FIRE thread-writes-global-unlocked
+  GLock.Enter;
+  try
+    if Terminated then
+    begin
+      GLock.Leave;
+      Exit;
+    end;
+    GStatus:= 'inside';  // NEAR-MISS: the release above leaves the routine; the lock is still held here
+    Inside;
+  finally
+    GLock.Leave;
+  end;
+  GStatus:= 'after';  // FIRE thread-writes-global-unlocked
+end;
+
+procedure TMonitorWorker.Execute;
+begin
+  TMonitor.Enter(GLock);
+  try
+    GStatus:= 'monitor';  // NEAR-MISS: under TMonitor
+  finally
+    TMonitor.Exit(GLock);
+  end;
+  GStatus:= 'free';  // FIRE thread-writes-global-unlocked
 end;
 
 procedure TNotAThread.Execute;

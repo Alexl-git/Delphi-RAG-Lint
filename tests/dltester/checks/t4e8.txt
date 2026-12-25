@@ -1,0 +1,602 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4e8PluginCyclefixArgsTest.TT4e8PluginCyclefixArgsCheck
+	.A1 Dry run for cycle 2
+	.A2 Apply = the dry run + --apply
+	.A3 the menu runs a text dry run (engine-picked SCC), never --apply
+	.A4 the list query carries --causes (the fix object lives there)
+	.A5 no platform known: the flag is left out (the engine's win64 default)
+	.A6 the tab's list, Dry run and Apply and the menu pass the active platform
+	.A7 the Apply question names the group, its units, the backups and the rollback
+	.A8 RunFix asks before it saves or queues anything, and only for Apply
+	.CycleFixArgsHarness.dpr builds (Win64)
+	.L1 one row per SCC (3 on circular-demo), banner + note tolerated
+	.L2 rows are numbered 1..n, the --cycle value
+	.L3 units joined in engine order
+	.L4 fix.available + part read
+	.L5 fixable caption
+	.L6 an unfixable SCC carries fix.reason
+	.L7 unfixable caption says why
+	.L8 an empty array -> no rows
+	.L9 no JSON at all -> no rows, no exception
+	.O1 dirty baseline: readable, refused, baseline error
+	.O10 another verb's document is not a cycle-fix/1 outcome
+	.O2 dirty baseline reads "refused: dirty-baseline -- <first dcc line>"
+	.O3 ... and wrote nothing
+	.O4 per-cycle refusals: kind + file, verdict, baseline, repairs
+	.O5 a clean dry run says nothing was written
+	.O6 ... and leaves nothing to reload
+	.O7 an apply: verified, files written
+	.O8 ... and every written[] path is handed to the reload
+	.O9 no document: unreadable, and NOT reported as nothing written
+	.T1 CYCLE_FIX_TIMEOUT_MS is 0 = no limit (owner ruling 2026-10-26; run_cyclefix_timeouts.ps1)
+	.T2 ... and the engine runs IDE jobs without --build-timeout (unbounded builds, Cancel stops them)
+	.T3 the other Uses & Deps sections keep 180 s (ENGINE_TIMEOUT_MS, on all three off-main-thread runs)
+	.T4 the tab's Dry run / Apply job runs under CYCLE_FIX_TIMEOUT_MS
+	.T5 the menu dry run passes CYCLE_FIX_TIMEOUT_MS; other menu reports keep 180 s
+	.T6 Dry run / Apply go through the JobQueue, not the blocking RunEngine
+	.T7 a second start is refused while a run is in flight
+	.T8 both fix buttons follow the in-flight state
+	.T9 OnDone re-enables first, before any outcome branch (completion, failure, timeout)
+	.harness ran to completion
+@TDLT4e8PluginCyclefixSummaryTest.TT4e8PluginCyclefixSummaryCheck
+	.C1 the question names the cycle units
+	.C2 recipe and edge
+	.C3 files edited = distinct edits[].file of the fixture
+	.C4 no new unit -> none
+	.C5 baseline status and time
+	.C6 says what a failed build does
+	.C7 Part A: the new unit names
+	.C8 unreadable -> empty
+	.CycleFixHarness.dpr builds (Win64)
+	.E1 the distinct edits[].file of the dry run
+	.E2 unreadable -> none
+	.G1 mechanical dry run, baseline ok -> TRUE
+	.G2 an apply document -> FALSE
+	.G3 refused dirty-baseline -> FALSE (no dialog)
+	.S1 applied
+	.S2 refused dirty-baseline names the first dcc line
+	.S3 dry run mechanical
+	.S4 a Part A recipe has no single edge: no " cut "
+	.S5 stderr notes around the document are ignored
+	.S6 rolled back
+	.S7 a refusal on the group
+	.S8 no JSON -> unreadable
+	.S9 another schema -> unreadable
+	.SANITY the dry run edits at least one file
+	.T0 SANITY the two cycle-fix job procedures are found
+	.T1 both cycle-fix jobs set Job.TimeoutMs := CYCLE_FIX_TIMEOUT_MS
+	.T2 ... and no other TimeoutMs assignment there
+	.T3 no private cycle-fix timeout constant or literal in StructureForm
+	.W1 applied: every written[] path
+	.W2 ... in the engine order
+	.W3 a dry run wrote nothing
+	.harness ran to completion
+@TDLT4e8PluginDbresolverSharedTest.TT4e8PluginDbresolverSharedCheck
+	.LiveDbChoiceHarness.dpr builds (Win64)
+	.active DB matches case-insensitively
+	.active not a candidate, declared owner is -> owner
+	.all 10 cases ran and passed
+	.harness exit code 0
+	.no candidates, declared owner known -> owner
+	.nothing known -> empty
+	.parse: empty array spliced into a note -> empty
+	.parse: no JSON at all -> empty
+	.parse: stderr note before the array
+	.shared unit, active project among candidates -> active DB
+	.shared unit, no tiebreak -> ALL candidates, not empty
+	.single-owner file -> that DB
+@TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck
+	.F1 a tab caption that is a menu caption resolves through the list
+	.F2 Structure -> show-structure (fallback table)
+	.F3 a VCL && caption -> uses-deps-tab
+	.F4 no list: Call Graph -> call-graph-butterfly
+	.F5 Search (no grep) -> symbol-search
+	.F6 Find Usages -> find-usages
+	.F7 Lint Options -> drag-lint-project-rules
+	.F8 unknown tab -> the drag-lint tool-window entry
+	.HelpLineHarness.dpr builds (Win64)
+	.I1 LoadFromFile succeeds on the fixture
+	.I10 context paths read
+	.I11 malformed JSON: LoadFromFile returns False
+	.I12 ... Loaded False
+	.I13 ... zero rows
+	.I14 ... LastError non-empty
+	.I15 a missing file: False, no exception
+	.I16 unchanged file: no reload
+	.I17 changed size/mtime: reloaded
+	.I18 ... with the new rows
+	.I2 six rows
+	.I3 Loaded is True
+	.I4 a row with two menus keeps both, in order
+	.I5 an absent verb reads as empty
+	.I6 verb + file read
+	.I7 file field read
+	.I8 a row without menus has an empty array
+	.I9 ... and without context too
+	.L0 the locator expectations were printed
+	.L1 engine dir first
+	.L2 then the file: help root
+	.L3 a web root is skipped -> the dev tree
+	.L4 no engine dir -> the dev tree
+	.L5 none exists -> empty
+	.M1 empty query -> no hits
+	.M10 display: no menu -> the context path
+	.M11 display: neither -> the title
+	.M12 display: verb only -> CLI: drag-lint <verb>
+	.M13 a hit carries its display text
+	.M14 caption -> the id whose menu path ends with it
+	.M15 accelerator & ignored
+	.M16 caption of a single-menu row
+	.M17 a context path counts too
+	.M18 unknown caption -> empty
+	.M19 an inner segment is not a caption
+	.M2 blank query -> no hits
+	.M20 resolve: an id in the loaded list -> its page
+	.M21 resolve: an id NOT in the loaded list -> all features
+	.M22 resolve: no list loaded -> the page, unchecked
+	.M23 resolve: nil list -> the page, unchecked
+	.M3 rank: title prefix < title contains < caption < id/verb; ties by title
+	.M4 case-insensitive and trimmed
+	.M5 the summary is never searched
+	.M6 a title-only row matches on its title
+	.M7 at most 12 hits
+	.M8 display: title - menu path
+	.M9 display: several menus -> the shortest
+	.N1 DefaultSettings.ShowInfoInline is True
+	.N2 a saved 0 still wins: the user stays OFF
+	.N3 no stored value (fresh install) -> ON
+	.Q1 depth 0 -> no lines (the strip stays as today)
+	.Q2 depth 1 -> Now (pct + phase) + Next
+	.Q3 depth 3 -> Now + Next + Then + Then
+	.Q4 depth 5 -> ... + "+ 2 more waiting"
+	.Q5 percent -1 -> "Now: <title> ..."
+	.Q6 nothing running yet -> no Now line
+	.Q7 every QueueDepth write is the one in SyncPendingLocked (paired with PendingTitles)
+	.Q8 StatesEqual compares PendingTitles
+	.S1 DefaultSettings.HelpRoot = the default root
+	.S2 a folder is saved normalised and loads back
+	.S3 empty on disk reads as the default
+	.U1 web root: <root>/help/dl/features/<id>/
+	.U10 normalise: backslashes in a file: URL become /
+	.U11 normalise: an http root keeps its path prefix
+	.U12 all features, web
+	.U13 all features, file
+	.U14 menu tree, web
+	.U15 menu tree, file
+	.U18 file: root -> its local folder
+	.U19 web root -> no local folder
+	.U2 a trailing slash on the root gives the same URL
+	.U20 DL_DEFAULT_HELP_ROOT is the website
+	.U3 file: root appends index.html (rendered tree)
+	.U4 a plain folder root is a file: root
+	.U5 no id -> the all-features page
+	.U6 normalise: folder -> file:///C:/dl-help
+	.U7 normalise: empty -> the default root
+	.U8 normalise: blanks -> the default root
+	.U9 normalise: trailing slashes stripped
+	.W1 the GitHub-wiki constant is gone (spec 3.1)
+	.W10 F1: the dock form's OnKeyDown is chained from HandleInitTimer (no application hook)
+	.W11 F1 opens DLHelpIdForDockTab(active tab caption); the frame also answers WM_HELP; the hook is undone in Destroy
+	.W2 both existing Help items open their registry ids
+	.W3 Help > "Help on a feature..." and "All features (web)" exist
+	.W4 the registry-surfaced captions carry no "(wiki)" suffix and match the registry surfaces
+	.W5 the help line is created after the status strip, before the pages
+	.W6 the four new units are in the .dpk contains and the .dproj (HOWTO rule 4)
+	.W7 Options > General: HelpRoot loads and saves through DLNormaliseHelpRoot
+	.W8 the Test button opens the all-features page of the root as typed
+	.W9 the strip renders DLQueueLines and grows by lines * line height (0 lines = one row, as before)
+	.harness ran to completion
+@TDLT4e8ProjectFactsTest.TT4e8ProjectFactsCheck
+	.P1 CONTROL EUREKALOG is ON in the control project too
+	.P1 CONTROL with EurekaLog7.targets imported there is no notice
+	.T1 BASEDEF is ON, set by Base
+	.T1 DBGDEF is NOT on for Win64 Release
+	.T1 EUREKALOG is ON, set by Base_Win64
+	.T1 OPTDBG is NOT on for Win64 Release
+	.T1 OPTREL is ON, set by optset:rel.optset
+	.T1 RELDEF is ON, set by Cfg_2
+	.T1 W32ONLY is NOT on for Win64 Release
+	.T1 X64REL is ON, set by Cfg_2_Win64
+	.T1 a builtin is attributed to builtin (win64)
+	.T2 DBGDEF is ON for Win32 Debug
+	.T2 EUREKALOG is NOT on for Win32 Debug
+	.T2 OPTDBG is ON for Win32 Debug
+	.T2 OPTREL is NOT on for Win32 Debug
+	.T2 RELDEF is NOT on for Win32 Debug
+	.T2 W32ONLY is ON for Win32 Debug
+	.T3 the notice fires and names EurekaLog
+	.T4 no post-processor notice where EurekaLog is not ON
+	.T5 all four imports are listed
+	.T5 dcu output falls back to Base
+	.T5 exe output is the LAST group that sets it (Cfg_2_Win64)
+	.T5 packages come from Base_Win64 (rtl;vcl)
+	.T6 --json carries EUREKALOG with source Base_Win64
+	.T6 --json carries the notice
+	.T6 --json imports have kinds
+	.T7 --db lists uLog.pas as referencing ExceptionLog7
+	.T7b and not uPlain.pas
+	.T7c --json referenced_by.EurekaLog has one entry
+	.T8 a missing --db exits 2
+	.T8 a missing --dproj exits 2
+	.V Win64 Release report exits 0
+@TDLT4e8PropDeclTypeTest.TT4e8PropDeclTypeCheck
+	.CONTROL plain Count = Integer
+	.CONTROL re-published Count = Integer
+	.PREMISE orphan Text unresolved before TPLate is indexed
+	.PropDeclTypeTests.dpr compiled and produced its exe
+	.PropDeclTypeTests.exe exit 0
+	.generic Map = TDictionary<string, Integer>
+	.indexed Items = TFoo
+	.indexed generic Cells = TArray<string>
+	.orphan Text = WideString after the ancestor changed + cache cleared
+	.orphan Text = string once TPLate is indexed
+	.output holds an N passed, 0 failed summary
+	.re-published Map = TDictionary<string, Integer>
+	.re-published Map declared in PdtBase.TPBase
+@TDLT4e8PurityModelTest.TT4e8PurityModelCheck
+	.Assert is NOT an axiom
+	.Delete -> p0
+	.Dispose -> h
+	.Exclude -> p0
+	.Exit is an axiom
+	.FillChar -> p0
+	.Format is NOT an axiom
+	.FreeMem -> h
+	.GetMem -> p0
+	.Halt is NOT an axiom
+	.Inc -> p0
+	.Inc is NOT an axiom
+	.Include -> p0
+	.Insert -> p1
+	.Integer cast is an axiom
+	.LHS of := does not
+	.Move -> p1
+	.New -> p0
+	.PChar cast is an axiom
+	.PurityModelTests.dpr compiled and produced its exe
+	.PurityModelTests.exe exit 0
+	.RHS of := escapes
+	.Self -> self
+	.SetLength -> p0
+	.SetLength is NOT an axiom
+	.Str -> p1
+	.Trim is not built in
+	.Val -> p1,p2
+	.a directive inside the list is UNLEXABLE
+	.a param write is NOT effect-free
+	.address-of and typecast are single arguments
+	.address-of escapes
+	.address-of inside a call escapes (no := present)
+	.address-of is unknown
+	.an @ on ANOTHER argument does not escape this one
+	.argument position is reported, not an escape
+	.bare inherited seen
+	.brace comment skipped
+	.capped list is flagged
+	.capped list still yields the shown names
+	.condition does not escape
+	.decode "" is empty
+	.decode h,s
+	.decode round-trips flags
+	.decode round-trips params
+	.doubled quote inside a literal
+	.empty
+	.empty encodes as ""
+	.empty parentheses = zero args
+	.empty summary is effect-free
+	.encode order g,h,s,p,?
+	.escaping local is unknown
+	.field -> self
+	.first blocker is the witness
+	.for var is an inline var
+	.g propagates through a local argument
+	.g witness
+	.h and ? propagate
+	.inherited inside comment/string NOT seen; explicit inherited Create is not BARE
+	.inline var seen
+	.length is an axiom (case-insensitive)
+	.local with a suffix is unknown
+	.member of a field -> self
+	.member of a parameter is still the parameter
+	.multi-line list
+	.nested call, string comma, set comma
+	.no inline var
+	.no parenthesis = zero args, lexed
+	.no var block
+	.non-escaping local
+	.numeric literal
+	.only the FIRST group after the name
+	.p0 through a field: s
+	.p0 through a local: caller stays effect-free
+	.p0 through param #1: p1
+	.parameter -> its ordinal
+	.params sorted and distinct
+	.paren-star comment skipped
+	.re-adding changes nothing
+	.receiver position does not escape
+	.s with Self receiver: s
+	.s with a non-escaping local receiver: nothing
+	.s with a parameter receiver: p0
+	.s with an unknown receiver: ?
+	.simple two args
+	.string literal
+	.two names, modifiers stripped
+	.unbalanced is UNLEXABLE
+	.unclassified name is unknown
+	.unlexed arguments: unknown
+	.unlexed witness
+	.var block seen
+	.with inside comment/string NOT seen
+	.with seen
+	.witness names callee, ordinal and field
+@TDLT4e8ReceiverMatchTest.TT4e8ReceiverMatchCheck
+	.M1 two too-long receivers do not match
+	.M2 a too-long receiver does not match a short one
+	.M3 a short one does not match a too-long receiver
+	.PC1 equal receivers match
+	.PC2 receivers match ignoring case
+	.PC3 different receivers do not match
+	.PC4 two bare names ('') match, as plain equality had it
+	.ReceiverMatchTests.dpr compiled and produced its exe
+	.ReceiverMatchTests.exe exit 0
+@TDLT4e8ReconcileReportIncTest.TT4e8ReconcileReportIncCheck
+	.0 --json parses
+	.1a the include is still in the report
+	.1b the include has suggestedFix none
+	.1c control: uOwn is missing with suggestedFix project
+	.2a a listed, used library unit is NOT an extra
+	.2b control: the listed project unit listed only in the dproj and unused uStray IS an extra
+@TDLT4e8RefactChannelEiLiTest.TT4e8RefactChannelEiLiCheck
+	.EI-C POSITIVE CONTROL: the same --apply without shutdown writes (exit 0, tree changed)
+	.EI0 setup: the after-build parked
+	.EI1 shutdown stops it: exit 1 (rolled back), not killed
+	.EI2 the tree is byte-identical to before
+	.EI3 the parked build is gone
+	.LI-C POSITIVE CONTROL: the same --apply without shutdown writes (exit 0, tree changed)
+	.LI0 setup: the after-build parked
+	.LI1 shutdown stops it: exit 1 (rolled back), not killed
+	.LI2 the tree is byte-identical to before
+	.LI3 the parked build is gone
+@TDLT4e8RefactExtractInterfaceTest.TT4e8RefactExtractInterfaceCheck
+	.A0 the untouched program builds
+	.A1 --apply exits 0, applied
+	.A10 fixed point: a second run after a re-index is name-taken
+	.A11 --reparent-interfaced applies
+	.A12 the parent is written
+	.A13 the program still prints what it printed
+	.A2 the file holds the planned text, byte for byte
+	.A3 the plan text and the heritage entry are the ONLY change
+	.A4 the interface stands before the class and its doc comment
+	.A5 a backup and recovery.txt
+	.A6 CRLF kept
+	.A7 the program prints what it printed
+	.A8 a NEW program compiles against the interface
+	.A9 a call through the interface reaches the override and the class
+	.C1 control: the markers hold every outcome
+	.D1 the plan exits 0
+	.D10 --members cannot widen visibility
+	.D11 TEiGeneric refuses generic-class
+	.D11 TEiIfdef refuses ifdef-in-class
+	.D11 TEiNothing refuses no-used-members
+	.D11 TEiTaken refuses name-taken
+	.D11 TInner refuses nested-class
+	.D12 no IInterface: refused, the flag named
+	.D13 --reparent-interfaced stops at a direct TObject parent
+	.D14 the plans wrote nothing
+	.D15 norefcount without System.Generics.Defaults in the unit: refused base-unit-missing
+	.D16 norefcount keeps the TObject-parent-only rule (control)
+	.D17 norefcount: the parent is TSingletonImplementation
+	.D18 the bare flag still writes TInterfacedObject (control)
+	.D2 the document is extract-interface/1
+	.D3 every member gets its marked outcome
+	.D4 a directive the interface cannot hold is gone, overload stays
+	.D5 the accessors of a used property join it, private as they are
+	.D6 the own class in a signature gets a forward
+	.D7 the heritage entry is planned
+	.D8 the GUID is the same on a second plan
+	.D9 --members replaces the set, --name names it, an unknown member is named
+	.G1 a rewrite only a build rejects: exit 1, scratch-compile-error
+	.G2 the first dcc line is named
+	.G3 the tree is byte- and time-identical, no backup
+	.G4 the real tree was never built
+	.G5 a project the mirror cannot build: exit 1, scratch-unusable
+	.G6 the tree is identical
+	.G7 the scratch build passed, the real baseline failed by construction
+	.G8 the scratch build linked nothing into an absolute output folder
+	.P1 control: the comparer sees a wrong outcome
+	.P2 control: the comparison sees a changed output
+	.R1 past the scratch, a failed after build rolls back
+	.R2 the tree is byte- and time-identical
+	.S1 no --class exits 2
+	.S2 --apply without --project exits 2
+	.S3 --apply --no-compile exits 2
+	.S4 an unknown class exits 2
+	.S5 --apply on a refusal exits 1
+	.S6 none of them wrote anything
+@TDLT4e8RefactLazyInitTest.TT4e8RefactLazyInitCheck
+	.A0 the untouched program builds
+	.A1 --apply exits 0, applied
+	.A10 a second unit in the same program applies
+	.A11 still the same output
+	.A2 the body moved verbatim
+	.A3 the section only calls the routine
+	.A4 the code above the section is untouched
+	.A5 finalization is untouched
+	.A6 a backup and recovery.txt
+	.A7 CRLF kept
+	.A8 the program prints the same lines in the same order
+	.A9 fixed point: a second run after a re-index is name-taken
+	.C1 control: one statement heavy, four light
+	.C2 control: the program prints sections, main and finalization
+	.C3 control: without --defer LiHeavy and LiCrossReader plan with no refusal
+	.C4 control: untouched, the work runs at unit init, before main
+	.D1 the plan exits 0
+	.D10 --name names the routine
+	.D11 the plans wrote nothing
+	.D2 the document is lazy-init/1
+	.D3 five top-level statements
+	.D4 the heavy statement is the file access
+	.D5 a private global read only in its unit is a candidate
+	.D6 an interface global read elsewhere is not
+	.D7 a light section says so
+	.D8 LiBeginForm refuses no-section
+	.D8 LiEmpty refuses empty-section
+	.D8 LiIfdef refuses ifdef-around-section
+	.D8 LiInc refuses include-in-section
+	.D8 LiNone refuses no-section
+	.D9 --all lists only the sections the rule reports
+	.E0 the untouched program builds
+	.E1 the plan names the entry points: the routines touching what the section writes
+	.E10 it runs exactly once, on first use
+	.E11 the same lines as before, only moved
+	.E12 never used: the work and its finalization never run, exit 0
+	.E13 fixed point: a second --defer after a re-index is empty-section
+	.E2 the plan wrote nothing
+	.E3 --apply --defer exits 0, applied
+	.E4 forward declaration after the implementation uses clause
+	.E5 each entry point calls the routine first
+	.E6 a routine touching nothing the section writes is left alone
+	.E7 the section no longer calls it; finalization runs only after the work ran
+	.E8 CRLF kept, a backup written
+	.E9 the work no longer runs at unit init: main starts first
+	.F1 --defer refuses a section writing a global another unit reads
+	.F2 --defer refuses a section that writes no global
+	.F3 --defer with --all exits 2
+	.G1 a program the mirror cannot build: exit 1, scratch-unusable
+	.G2 the tree is identical, never built
+	.P1 control: the comparison sees a swap
+	.R1 past the scratch, a failed after build rolls back
+	.R2 the tree is byte- and time-identical
+	.S1 no scope exits 2
+	.S2 --unit and --all together exit 2
+	.S3 --all --apply exits 2
+	.S4 --apply without --project exits 2
+	.S5 --apply --no-compile exits 2
+	.S6 an unknown unit exits 2
+	.S7 --apply on a refusal exits 1
+	.S8 none of them wrote anything
+@TDLT4e8RefactNarrowParamTest.TT4e8RefactNarrowParamCheck
+	.A1 --all --apply exits 0, applied
+	.A2 both headers of a method are retyped
+	.A3 hidden: TMid in both headers
+	.A4 a free routine: declaration and body
+	.A5 the unit of TRoot joined the interface uses
+	.A6 refused routines keep their type
+	.A7 a backup and recovery.txt
+	.A8 CRLF kept
+	.A9 fixed point: nothing left to narrow after a re-index
+	.C1 control: the markers hold every outcome
+	.D1 the plan exits 0
+	.D2 the document is narrow-param/1
+	.D3 every routine gets its marked outcome
+	.D4 uses are told: TRoot lives in a unit NpUse does not use
+	.D5 every refusal has a name and a reason
+	.D6 the plan wrote nothing
+	.D7 --routine narrows the scope
+	.D8 the text form names counts and refusals
+	.H1 hidden non-virtual: narrows to the class that hides, never past it
+	.P1 control: the comparer sees a wrong type
+	.R1 a failed after build exits 1, refusal compile-error, rolled back
+	.R2 the tree is byte- and time-identical
+	.S1 no scope exits 2
+	.S2 --apply without --project exits 2
+	.S3 --apply --no-compile exits 2
+	.S4 an unknown routine exits 2
+	.S5 none of them wrote anything
+@TDLT4e8RefactRedundantCastTest.TT4e8RefactRedundantCastCheck
+	.A1 --apply exits 0
+	.A10 the third pass finds nothing left to fix (fixed point)
+	.A2 applied = true, the gate reports no refusal
+	.A3 line count unchanged
+	.A4 the identity forms are gone
+	.A5 a nested cast loses its inner half
+	.A6 every refused line is byte-identical
+	.A7 a backup per changed file, and recovery.txt
+	.A8 CRLF kept
+	.A9 after a re-index the nested outer half is a fix
+	.B1 a project that does not build refuses: exit 1, dirty-baseline
+	.B2 nothing was written
+	.C1 control: the markers hold every outcome
+	.D1 the dry run exits 0
+	.D2 the document is redundant-cast/1
+	.D3 every cast line gets the marked outcome, in column order
+	.D4 the real conversions are counted, not listed
+	.D4b not_identity_by adds up to not_identity, one example each
+	.D4c an upcast and a downcast are named
+	.D5 every refusal has a name and a reason
+	.D6 the dry run wrote nothing
+	.D7 the text form names the counts and each refusal
+	.D8 --fix-line narrows to the line
+	.I1 control: the old command, no --project, exits 2 and writes nothing
+	.I2 with --project it exits 0 and removes that cast
+	.I3 the plugin sends --project for this rule
+	.P1 control: the comparer sees a dropped fix
+	.R1 a failed after build exits 1, refusal compile-error
+	.R2 the tree is byte- and time-identical, no backup, no recovery.txt
+	.S1 --apply without --project exits 2
+	.S2 --apply --no-compile exits 2
+	.S3 neither wrote anything
+	.S4 a batch lint --fix leaves the casts to the gated path, and says so
+@TDLT4e8RenameDelegationTest.TT4e8RenameDelegationCheck
+	.c1 TBare.Bar renamed (declaration and implementation)
+	.c1 apply: through the gate, exit 0
+	.c1 plan: no refusal
+	.c1 plan: the delegate class member is in the group
+	.c1 stdout identical to the untouched build
+	.fixture compiles untouched
+	.fixture prints
+	.p1 plan: TOther.Bar is not in the group
+	.p1 plan: no refusal
+	.p2 plan names [implements-unindexed]
+@TDLT4e8RenameDottedSpecifierTest.TT4e8RenameDottedSpecifierCheck
+	.c1 apply: through the gate, exit 0
+	.c1 both specifier tails renamed
+	.c1 plan: no refusal
+	.c1 stdout identical to the untouched build
+	.fixture compiles untouched
+	.fixture prints
+	.p1 TOtherRec.Count and its specifier stay
+@TDLT4e8RenameRecpathTest.TT4e8RenameRecpathCheck
+	.c1 the library-walk sites (CWrap X x2) are decided, not refused
+	.p1 the project field itself is edited (decl + CMine)
+	.p2 nothing else is refused
+	.p2 the same path off an unknown type stays refused [receiver-untyped]
+	.plan ran (JSON)
+@TDLT4e8ScoreCyclePlaybookSelftestTest.TT4e8ScoreCyclePlaybookSelftestCheck
+	.T0 overall verdict FAIL, exit 1
+	.T1 1-CYCLE FAILS on the untouched tree (interface coupling remains)
+	.T2 2-BUILD PASSES (the demo compiles as shipped)
+	.T3 3-CUT FAILS and names all three missing units
+	.T4 4-SCOPE PASSES (nothing changed)
+	.V the engine printed a plan with a checklist
+	.V the scorer emitted JSON
+@TDLT4e8SharedUnitAddprojectTest.TT4e8SharedUnitAddprojectCheck
+	.SharedUnitAddProjectTests.exe exit 0
+	.compile of SharedUnitAddProjectTests.dpr passed
+@TDLT4e8StaleCompileErrorGuardTest.TT4e8StaleCompileErrorGuardCheck
+	.CONTROL: OLD kept that warning too (so the case is comparable)
+	.CONTROL: another file WARNING survives the drop
+	.CONTROL: live-lint findings are untouched
+	.NEW: the stale F2613 is GONE after a zero-error build
+	.OLD: the stale F2613 SURVIVED (the guard discriminates)
+	.StaleCompileHarness.dpr builds (Win64 Debug)
+	.harness ran to completion
+	.the error was really seeded
+@TDLT4e8TexteditEncodingTest.TT4e8TexteditEncodingCheck
+	.A1 allow --apply line 1 of UTF-8+BOM: exit 0, BOM kept, only line 1 changed, non-ASCII line intact
+	.A2 CONTROL allow --apply on ANSI+CRLF: only the target line changed
+	.B EncodingHarness.dpr builds (Win64)
+	.S1 stamp on UTF-8+BOM: BOM first, header, original text
+	.S2 stamp on LF-only: header lines end in LF
+	.S3 CONTROL stamp on ANSI+CRLF: header + original bytes
+	.S4 stamp on UTF-8 without BOM: header + original bytes, no BOM
+	.T1 edit on UTF-8+BOM keeps the BOM, edits after it, writes UTF-8
+	.T2 edit on an LF-only file stays LF
+	.T3 CONTROL edit on ANSI+CRLF is byte-identical to the historical output
+	.T4 edit on UTF-8 without BOM: no BOM added, U+00EF written as UTF-8, rest intact
+	.T5 CONTROL edit on pure ASCII stays ANSI (U+00EF written as one cp1252 byte)
+	.T6 CONTROL high bytes that are not valid UTF-8 stay ANSI
+@TDLT4e8TexteditSamelineTest.TT4e8TexteditSamelineCheck
+	.Same-line edits apply back-to-front (right edit first)
+	.SameLineHarness.dpr builds (Win64 Debug)

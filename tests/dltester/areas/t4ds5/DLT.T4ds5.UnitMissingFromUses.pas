@@ -61,7 +61,7 @@ end;
 
 function ApplyFix(pFx: TC4Fx; const pUnit: string): string;
 begin
-  TT5.Both(pFx, ['lint', pFx.P('src\' + pUnit), '--db', pFx.P('out\mu.sqlite'), '--rule', RULE, '--fix', '--apply', '--no-compile-gate', '--quiet']);
+  TT5.Both(pFx, ['lint', pFx.P('src\' + pUnit), '--db', pFx.P('out\mu.sqlite'), '--rule', RULE, '--fix', '--fix-rule', RULE, '--apply', '--no-compile-gate', '--quiet']);
   Result:= TFile.ReadAllText(pFx.P('src\' + pUnit), TEncoding.ASCII);
 end;
 

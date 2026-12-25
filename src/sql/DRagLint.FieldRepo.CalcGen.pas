@@ -174,6 +174,7 @@ function CalcGenRefused(const pPlan: TCalcGenPlan): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.StrUtils,
   System.Hash,
   System.IOUtils,
@@ -280,7 +281,7 @@ begin
       VChange.Checked := True;
       Result.Changes := Result.Changes + [VChange];
     end;
-  Result.PlanId := THashSHA2.GetHashString(BytesHash(TFile.ReadAllBytes(Result.DfmFile)) + #10 +
+  Result.PlanId := THashSHA2.GetHashString(BytesHash(TSourceFile.ReadAllBytes(Result.DfmFile)) + #10 +
     THashSHA2.GetHashString(Result.Plan.OldText) + #10 + RenderCalcGenJson(Result)).Substring(0, PLAN_ID_LENGTH);
 end;
 

@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV1683lspLspLooseOpenScalingTest.T1LooseOpenCheck
+	.4x the lines costs under 6 x the CPU (near-linear)
+	.CONTROL (10000): no pchar-arithmetic on the Integer steps
+	.CONTROL (10000): pchar-arithmetic fires on the one PChar step, after the long block
+	.CONTROL (10000): semanticTokens returns tokens
+	.CONTROL (2500): no pchar-arithmetic on the Integer steps
+	.CONTROL (2500): pchar-arithmetic fires on the one PChar step, after the long block
+	.CONTROL (2500): semanticTokens returns tokens
+	.CONTROL: duplicate-code still streams an over-cap family (450 distinct copies -> 449 findings)
+	.the 10000-line open finished (not killed after 180000 ms)
+	.the 10000-line open uses under 60000 ms CPU

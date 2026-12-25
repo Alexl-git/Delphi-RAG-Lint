@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220AiIdeModelTest.BadFileValuesFallBackToDefaults
+TDLV220AiIdeModelTest.CommandLinesCarryNoSecret
+TDLV220AiIdeModelTest.DescribeButtonVisibility
+TDLV220AiIdeModelTest.EndpointMustBeSafeForACommandLine
+TDLV220AiIdeModelTest.EveryFieldRoundTrips
+TDLV220AiIdeModelTest.FreshSettingsAreOffAndLocal
+TDLV220AiIdeModelTest.PolicyAndPrivacyText
+TDLV220AiIdeModelTest.SaveKeepsForeignKeysAndRoundTrips
+TDLV220AiIdeModelTest.SecretGuardCoversEveryWord
+TDLV220AiIdeModelTest.SecretNeverInPluginSettings
+TDLV220AiIdeModelTest.StatusTextAndSettingsPath

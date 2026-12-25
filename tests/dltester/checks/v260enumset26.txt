@@ -1,0 +1,22 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260EnumSet26Test.AliasedSetCastSilences
+TDLV260EnumSet26Test.ExternalSetParamSilences
+TDLV260EnumSet26Test.ForInHeaderOverLinesSilences
+TDLV260EnumSet26Test.ForInOverSetDoesNotSilence
+TDLV260EnumSet26Test.ForInParenthesisedOverLinesSilences
+TDLV260EnumSet26Test.FullRangeSetSilences
+TDLV260EnumSet26Test.InlineSetCastOutSilences
+TDLV260EnumSet26Test.InlineSetVariableDoesNotSilence
+TDLV260EnumSet26Test.ScopedCaseRangeNamesTheMiddle
+TDLV260EnumSet26Test.ScopedValueOnLoopLineDoesNotSilence
+TDLV260EnumSet26Test.SetCastInSilences
+TDLV260EnumSet26Test.SetCastOutSilences
+TDLV260EnumSet26Test.SetDeclarationDoesNotSilence
+TDLV260EnumSet26Test.SetListDoesNotNameTheMiddle
+TDLV260EnumSet26Test.SetPropertySilences
+TDLV260EnumSet26Test.SetRangeNamesTheMiddle
+TDLV260EnumSet26Test.SetTypeInfoSilences
+TDLV260EnumSet26Test.SharedSetTypeNameStaysSilent
+TDLV260EnumSet26Test.UnboundRefDoesNotProveTheType
+TDLV260EnumSet26Test.UnboundRefNamesTheValue

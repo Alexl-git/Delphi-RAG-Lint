@@ -103,7 +103,8 @@ end;
 function DimCount(const ADims: string): Int64;
 var
   D: string;
-  P, Q, Lo, Hi: Integer;
+  P, Lo, Hi: Integer;
+  Q: Int64;  { -1..2147483646 holds more than an Integer counts }
 begin
   Result:= 1;
   for D in SplitString(ADims, ',') do
@@ -112,7 +113,7 @@ begin
     Lo:= StrToIntDef(Copy(D, 1, P - 1), MaxInt);
     Hi:= StrToIntDef(Copy(D, P + 2, MaxInt), MaxInt);
     if (P = 0) or (Lo = MaxInt) or (Hi = MaxInt) or (Hi < Lo) then Exit(-1);
-    Q:= Hi - Lo + 1;
+    Q:= Int64(Hi) - Lo + 1;
     if Result > BYTES_MAX div Q then Exit(BYTES_MAX);
     Result:= Result * Q;
   end;

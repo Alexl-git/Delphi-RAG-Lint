@@ -189,6 +189,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.StrUtils
   , System.Math
@@ -590,7 +591,7 @@ function TRcbDeadlock.LinesOf(const APath: string): TArray<string>;
 begin
   if FLines.TryGetValue(APath, Result) then Exit;
   try
-    Result:= TFile.ReadAllLines(APath);
+    Result:= TSourceFile.ReadAllLines(APath);
   except
     on EFileNotFoundException do Result:= nil;
     on EDirectoryNotFoundException do Result:= nil;

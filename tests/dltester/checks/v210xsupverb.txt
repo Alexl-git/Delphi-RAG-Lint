@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210xsupverbTest.Apply_NoCompileGate_Writes
+TDLV210xsupverbTest.Apply_ThroughTheGate_Builds
+TDLV210xsupverbTest.McpTool_PlanOnly_SameAsCli
+TDLV210xsupverbTest.McpTool_RefusesWriteAndMissing
+TDLV210xsupverbTest.OutsideRoots_IsRefused
+TDLV210xsupverbTest.Plan_PrintsAndWritesNothing
+TDLV210xsupverbTest.PreviewJson_IsADocument
+TDLV210xsupverbTest.Refusal_ReadsStayingMember_Exit2
+TDLV210xsupverbTest.StaleFile_IsRefused
+TDLV210xsupverbTest.UsageErrors_Exit2

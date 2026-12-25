@@ -182,6 +182,9 @@ procedure WriteTextAtLevel(const APath, AText: string; ALevel: TTextLevel);
 
 implementation
 
+uses
+  DRagLint.Core.Encoding;
+
 const
   LEVEL_NAME_ASCII7   = 'ASCII-7';
   LEVEL_NAME_ASCII8   = 'ASCII-8';
@@ -576,7 +579,7 @@ function ReadTextDetect(const APath: string; out ADetected: TDetectedText): stri
 var
   Bytes: TBytes;
 begin
-  Bytes:= TFile.ReadAllBytes(APath);
+  Bytes:= TSourceFile.ReadAllBytes(APath);
   ADetected:= DetectTextLevel(Bytes);
   Result:= DecodeText(Bytes, ADetected.Level);
 end;

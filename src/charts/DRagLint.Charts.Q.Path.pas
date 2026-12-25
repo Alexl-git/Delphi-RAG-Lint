@@ -647,6 +647,8 @@ begin
   var Sb:= TStringBuilder.Create;
   try
     { ---- 0. the selection ---- }
+    if SameText(From, ToQ) then
+      raise EChartsQuestion.CreateFmt('path: name two different routines -- -From and -To are both %s', [From]);
     CheckEnd(Index, From);
     CheckEnd(Index, ToQ);
 

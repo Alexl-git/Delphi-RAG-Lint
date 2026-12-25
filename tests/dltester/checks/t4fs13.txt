@@ -1,0 +1,406 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck
+	.a1 proptree default: exit 0, JSON parsed
+	.a2 proptree --progress-interval 0: exit 0, byte-identical to the default
+	.a3 proptree default carries no progress line
+	.a4 convert-scaffold default: exit 0, a #link emitted
+	.a5 convert-scaffold --progress-interval 0: exit 0, byte-identical to the default
+	.a6 convert-scaffold default carries no progress line
+	.a7 a run shorter than the interval prints nothing extra (stdout+stderr == default)
+	.b1 exit 0 with and without the flag
+	.b2 >= 2 progress lines on STDERR
+	.b3 no progress line on STDOUT
+	.b4 every progress line is one JSON object with exactly the documented keys, in order
+	.b5 every progress line is 7-bit ASCII
+	.b6 elapsed_s, classes_done and nodes are non-decreasing
+	.b7 verb=proptree, class=the qname, max_depth=4, 0 <= depth <= 4
+	.b8 STDOUT is still proptree/2 with the same node count as without the flag
+	.b9 without the flag: no progress line on STDERR
+	.c1 proptree --progress-interval $A -> exit 2 naming the flag
+	.c1 proptree --progress-interval +3 -> exit 2 naming the flag
+	.c1 proptree --progress-interval -1 -> exit 2 naming the flag
+	.c1 proptree --progress-interval 1.5 -> exit 2 naming the flag
+	.c1 proptree --progress-interval x -> exit 2 naming the flag
+	.c2 convert-scaffold --progress-interval $A -> exit 2 naming the flag
+	.c2 convert-scaffold --progress-interval +3 -> exit 2 naming the flag
+	.c2 convert-scaffold --progress-interval -1 -> exit 2 naming the flag
+	.c2 convert-scaffold --progress-interval 1.5 -> exit 2 naming the flag
+	.c2 convert-scaffold --progress-interval x -> exit 2 naming the flag
+	.d1 convert-apply --progress-interval 1 -> exit 3, unknown argument, no progress
+	.d2 convert-validate --progress-interval 1 -> exit 3, unknown argument, no progress
+	.d3 CONTROL convert-validate without the flag -> exit 0
+	.e0 info --json: exit 0, JSON parsed
+	.e1 capabilities.apply_unit_rules is [bool] true
+	.e1 capabilities.book_depth is [bool] true
+	.e1 capabilities.lazy_validate is [bool] true
+	.e1 capabilities.progress_lines is [bool] true
+	.f1 a progress line arrived while the default (write-back) run was live, and it was killed
+	.f2 PRAGMA integrity_check on the killed copy = ok
+	.f3 proptree --no-write-back on the killed copy still answers
+	.fx the fixture index was built
+@TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck
+	.0. both modes indexed
+	.0. the deep index holds usage refs, the shallow one none (the modes differ as assumed)
+	.D1. TGate.Open writes its own field: not proven, summary s
+	.D2. SetFlag writes a global: not proven, summary g
+	.D3. Twice is proven in a deep file (the shallow rule does not fire)
+	.D4. TGate.IsOpen (reads only) is proven in a deep file
+	.S. uShallow.SetFlag in a shallow file is ? with the shallow witness
+	.S. uShallow.TGate.IsOpen in a shallow file is ? with the shallow witness
+	.S. uShallow.Twice in a shallow file is ? with the shallow witness
+	.S0. TGate.Open (field write seen from the facts) keeps s and its witness, and gains ?
+@TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck
+	.ASSERT: hover --qname OrdKit.TFwd reports the BODY's line, not the stub's
+	.ASSERT: hover --qname OrdKit.TOv.Go reports the IMPLEMENTED overload's line
+	.control: a single-row qname still reports its own line
+	.de-vacuator: under (file_id, start_line, id) ALONE the ABSTRACT row would be first
+	.de-vacuator: under (file_id, start_line, id) ALONE the STUB would be first
+	.index exits 0
+	.precondition: OrdKit.TFwd owns exactly 2 symbols rows
+	.precondition: OrdKit.TOther owns exactly 1 row (the control is a control)
+	.precondition: OrdKit.TOv.Go owns exactly 2 symbols rows
+	.precondition: exactly ONE of them carries an implementation span
+	.precondition: exactly ONE of them is a stub by the engine's own predicate
+	.smoke: a second hover of both names repeats the first run exactly
+@TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck
+	.FIXTURE: the comment decoy is present in the source
+	.FIXTURE: the string-literal decoy is present in the source
+	.and it NAMES the flags that would narrow it
+	.and it says so rather than printing nothing
+	.and the answer is not truncated
+	.exit 0 when there are matches
+	.exit 1 when nothing matches
+	.exit 2, not a silent full scan
+	.library-Win32 answers the query that sent two readers to grep
+	.the COMMENT occurrence does not produce TDecoy.Caption
+	.the STRING LITERAL occurrence produces no routine match
+	.the `default` clause finds it too
+	.the `stored` clause finds TReal.Color
+	.the declaration itself is printed as evidence
+@TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck
+	.ASSERT: FMX.Edit.TEdit is LAST -- the rejected framework, not merely not-first
+	.ASSERT: FMX.Edit.TEdit is first
+	.ASSERT: Vcl.StdCtrls.TEdit is LAST
+	.ASSERT: Vcl.StdCtrls.TEdit is first
+	.ASSERT: a tied project leaves the order exactly as the no-context case
+	.ASSERT: shared ground stays in the MIDDLE here too
+	.ASSERT: shared ground stays in the MIDDLE, ahead of the rejected framework
+	.ASSERT: the two project cases disagree, so the project is what decided
+	.ASSERT: two candidate projects leave the order untouched
+	.ASSERT: with NO project context the FMX row is still first (ORDER BY qualified_name)
+	.control: a single-match name is unaffected and still exits 0
+	.control: nothing was FILTERED -- still three rows
+	.control: nothing was FILTERED -- still three rows [2]
+	.control: the bare lookup exits 0
+	.control: zero hits still exits 1
+	.index bothproj.sqlite
+	.index fmxproj.sqlite
+	.index library-Test.sqlite
+	.index vclproj.sqlite
+	.precondition: the library fixture declares TEdit three times
+@TDLT4fs13QueryNameLikeTest.T1NameLikeCheck
+	.--kind narrows the result set
+	.--limit caps the result set
+	.a kind filter that matches nothing still exits 0
+	.a kind-filtered search exits 0
+	.a mid-name substring matches
+	.a term under 3 chars warns that it cannot use the trigram index
+	.and SAYS so -- a silent cap reads as the whole answer
+	.and it carries the match
+	.and it still answers rather than refusing
+	.and narrowing is not emptying
+	.and that count is not zero (the comparison must not be vacuous)
+	.both searches reported a count
+	.it finds our own TSQLiteSymbolStore
+	.names come back shortest-first
+	.no cap notice when the result fits well inside --limit
+	.rows are labelled match_kind=substring, NOT exact
+	.stdout is valid JSON (the banner is on stderr)
+	.the SAME term via --name does NOT match (its contract is intact)
+	.the ordering check parsed some names
+	.upper and lower case give the same result count
+@TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck
+	.M0  no manifest: NOTE says no platform library is named
+	.M0b no manifest: the library cast is NOT fixed
+	.M1  two Win32 library sections, type only in the 2nd: default plan fixes the cast
+	.M2  default plan equals the explicit A+B plan
+	.M3  NOTE names both library DBs
+	.M4  section order does not change the plan
+	.M5  CONTROL: --library-db none does not fix the library cast
+	.M5b CONTROL: string(N) of an Integer is never a fix
+	.SANITY M0: plan parsed
+	.SANITY: explicit A+B fixes the library cast
+	.SANITY: library A indexed
+	.SANITY: library B indexed
+	.SANITY: project indexed
+@TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck
+	.C1 a --config that does not exist exits NON-ZERO
+	.C2 ... and emits no path at all (not a blank line, not an empty JSON entry)
+	.C2b ... and says WHY, naming the path it could not find
+	.C3 positive control: the same call with the REAL --config succeeds
+	.C4 --json does not emit [""] for a missing config
+	.N0 precondition: neither fixture DB exists
+	.N1 ... and advises --only Library (the SECTION name, not the file name)
+	.N1 ... and that command, run with --dry-run, exits 0
+	.N1 ... which starts with the engine name
+	.N1 a never-built NOTE names \library-Win64.sqlite
+	.N2 ... and advises --only P-Foo (the SECTION name, not the file name)
+	.N2 ... and that command, run with --dry-run, exits 0
+	.N2 ... which starts with the engine name
+	.N2 a never-built NOTE names \proj\_D-RAG\Foo.sqlite
+	.N3 the library advice carries --platform (a library section is per-platform)
+	.N4 the project advice carries no --platform (a project section has none)
+	.N5 ... and that command, run with --dry-run, exits 0
+	.N5 with --config, the advice names P-Alt and carries the same --config
+	.Win32 : and does NOT name the Win64 library (the answer tracks --platform)
+	.Win32 : it agrees with <outDir>\library-Win32.sqlite, which is what the plugin re-derives
+	.Win32 : resolve-dbs names exactly ONE library index
+	.Win64 : and does NOT name the Win32 library (the answer tracks --platform)
+	.Win64 : it agrees with <outDir>\library-Win64.sqlite, which is what the plugin re-derives
+	.Win64 : resolve-dbs names exactly ONE library index
+	.the manifest beside the engine exists (precondition, named not assumed)
+@TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck
+	.A: --in, project index unbuilt -- the path is marked (missing) with its section build command
+	.A: exit 0 and stdout still the bare path
+	.A: read-only -- the database was not created
+	.B: bare list -- the library (built) is printed and NOT marked missing
+	.C: positive control -- once the project index exists, nothing is marked missing
+	.D: --project is read-only
+	.D: --project, index unbuilt -- marked with the exact index --project command
+	.V: the project index is not built yet, the library placeholder exists
+@TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck
+	.1a with-body that never names the loop var: no finding (line 8)
+	.1b POSITIVE CONTROL: assignment to the loop var inside a with still fires (line 19)
+	.2a inferred Double sum: no finding (line 12)
+	.2b inferred Integer sum: no finding (line 13)
+	.2c inferred negative Integer sum: no finding (line 14)
+	.2d POSITIVE CONTROL: inferred string accumulation still fires (line 15)
+	.3a FireDAC.Stan.Param (inline AsInteger setter) is NOT reported
+	.3b POSITIVE CONTROL: unused System.IniFiles IS reported
+	.4a POSITIVE CONTROL: raise ENotImplemented (line 6) and TODO comment (line 10) both fire
+	.4b message names the raise form, not only a comment
+	.4c POSITIVE CONTROL: raise ENotImplemented in a NON-virtual method (line 15) still fires
+	.4d raise ENotImplemented in a virtual method (line 19) is exempt
+	.4e raise ENotImplemented in a virtual method with a result (line 23) is exempt
+	.4f raise ENotImplemented in an override method (line 27) is exempt
+	.5a POSITIVE CONTROL: legacy shape (line 4) fires
+	.5b multi-word prose after the tag (line 6) does not fire
+	.5c tag-first marker (line 1, 5) does not fire
+	.5d prose "A, B for details" (line 7) does not fire
+	.6a TcxButton(Sender) fires (line 6)
+	.6b TfrmMain(Sender) fires (line 7)
+	.6c Trim / TryFoo are not casts (lines 8, 9)
+	.6d same-type cast TcxGrid(G) does not fire (line 10)
+	.7a POSITIVE CONTROL: not (A in S) fires (line 6)
+	.7b message says "not in"
+@TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck
+	.A1 own text .dfm binds the handler through a non-On* row: .pas AND .dfm are left unchanged
+	.A1b ... and the skip is counted: "skipped (dfm-unindexed): 1"
+	.A2 binary .dfm referencing the handler: .pas AND .dfm are left unchanged
+	.A3 ... and the skip is counted: "skipped (dfm-referenced): 1"
+	.B1 the field read bare inside `with` is NOT renamed
+	.B2 ... the skip is counted: "skipped (with-block): 1"
+	.B3 CONTROL: the field with no `with` read IS renamed
+	.C1 the bare read in the class's own method is renamed with the declaration
+	.C2 ... and the stale "may leave a bare field read" warning is gone
+	.C3 CONTROL: the matcher sees that warning text when present
+	.D1 batch --fix --apply with a --db recases wrStr (decl AND use), no config, no flag
+	.D2 CONTROL: the old opt-out note is gone
+	.D3 "autofix_off": ["const-casing"] leaves wrStr alone
+	.D3b ... and the file really still says wrStr
+	.D4 legacy "autofix" does not gate: const-casing still applied
+	.D5 ... one stderr note names "autofix_off"
+	.O1 every rule still carries the field
+	.O2 no rule is opt-in
+	.O3 CONTROL: the eight naming rules stay fixable
+	.U1 an unindexed text form names the handler: .pas, own .dfm and the other .dfm are all unchanged
+	.U2 ... and the skip is counted: "skipped (dfm-unindexed): 1"
+	.U3 CONTROL: a neighbouring form that does not name the handler does not block the rename (.pas renamed, own .dfm untouched)
+	.catalog read
+@TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck
+	.control: a source path inside a program is found
+	.control: reported as e-mail address -- write to someone@company.com
+	.control: reported as password -- User=SYSDBA;Password=s3cret
+	.control: reported as private database file -- ORM3-Interfaces.sqlite
+	.control: reported as private database file -- Verified against MICRONITEV6A.FDB
+	.control: reported as private database file -- wrote into Micronite2027.sqlite
+	.control: reported as private project path -- "db": "C:\\Projects\\.drag-lint\\library-Win64.sqlite"
+	.control: reported as private project path -- "default": "C:\\Projects\\Delphi-RAG-lint\\third_party\\dll-win64\\drag-lint.exe"
+	.control: reported as private project path -- file: C:/Projects/SomeTool/uA.pas
+	.control: reported as private project path -- index --project C:\Projects\DB\X\CLIENT\App.dproj
+	.control: reported as user / machine name -- copy to HTRTEST
+	.control: reported as user profile path -- node "C:/Users/somebody/.claude/x.js"
+	.control: silent -- C:\Projects\MyApp\CLIENT\MyApp.dproj
+	.control: silent -- C:\Projects\MyTool\_D-RAG\MyTool.sqlite
+	.control: silent -- C:\Projects\YADF\YADF.dproj
+	.control: silent -- C:\Users\<you>\AppData
+	.control: silent -- C:\drag-lint-index\library-Win32.sqlite
+	.control: silent -- Measured on ORM3 CLIENT: 14 of 117
+	.control: silent -- Micronite, our quality software
+	.control: silent -- Password=...;DriverID=FB
+	.control: silent -- a `.fdb` file
+	.no private path / database / machine name in * shipped text files
+	.the engine holds no source path and no developer path of the machine that built it
+	.the list holds CHANGELOG.md
+	.the list holds INSTALL.md
+	.the list holds README.md
+	.the list holds convrules\sample.rules
+	.the list holds convrules\vendor\README.md
+	.the list holds docs\AI-USAGE.md
+	.the list holds docs\PARSING-LAYERS.html
+	.the list holds docs\converter\convrules-editor-manual.md
+	.the list holds docs\examples\convrules\casts.castlib
+	.the list holds docs\wiki\Wiki-Blocks-Authoring.md
+	.the list holds installer\drag-lint.starter.json
+	.the list holds rules\README.md
+@TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck
+	.AaTool.TTool.Application still indexed
+	.index fixture exits 0
+	.resolver binds the program ref to ZzGlob.Application
+	.typeat does NOT name the class property AaTool.TTool.Application
+	.typeat names ZzGlob.Application
+	.typeat on a library-bound ref does NOT name AaTool.TTool.Application
+	.typeat on a library-bound ref names Vcl.Forms.Application
+	.usages --name Vcl.Forms.Application counts the library-bound read
+@TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck
+	.A: dotted 'uses Ns.Alpha' RESOLVES (criterion 12 -- was NULL for every dotted name)
+	.B: bare 'uses Plain' still resolves to Plain.pas (nothing that worked was lost)
+	.C: bare 'uses Beta' resolves to Ns.Beta.pas via its UNIQUE last segment
+	.D: bare 'uses Gamma' stays NULL -- 'gamma' is carried by TWO stems (declining is the point)
+	.E: dotted 'uses Zed.Alpha' stays NULL -- it must NOT seize Ns.Alpha.pas
+	.F: 'uses NoSuchUnit9' stays NULL (no candidate file exists)
+	.G: bare 'uses Widgets9' stays NULL -- rule B never infers a GUI-namespace target (criterion 5)
+	.H: dotted 'uses Vcl.Delta' RESOLVES -- the GUI refusal binds rule B, never rule A
+	.I/J/K/K2 de-vacuator: the .dfm/.inc/.dpr/.dpk files ARE indexed and did compete
+	.I/L de-vacuator: the two uppercase-extension paths really are stored uppercase
+	.I/N premise: in the resolver's own `files` scan order, DFKIT.dfm comes AFTER DFKIT.PAS
+	.I: 'uses DfKit' binds to DFKIT.PAS, never the DFKIT.dfm that sorts after it
+	.J: 'uses Shared' stays NULL -- only Shared.inc carries that stem, and an .inc declares no unit
+	.K2: 'uses Pkg' stays NULL -- only Pkg.dpk carries that stem, and a package declares no unit
+	.K: 'uses Prog' stays NULL -- only Prog.dpr carries that stem, and a program declares no unit
+	.L: 'uses Upper.Kit' binds to Upper.Kit.PAS -- an UPPERCASE extension is still a unit
+	.M: sweep -- no uses row anywhere targets a non-.pas
+	.N de-vacuator: TDfmRec is declared TWICE, so no global-uniqueness fallback can rescue the edge
+	.N: stored helper edge TKitHelper -> TDfmRec resolves to DFKIT.PAS
+	.fixture sanity: Consumer's 'uses Beta' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses DfKit' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Gamma' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses NoSuchUnit9' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Ns.Alpha' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Pkg' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Plain' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Prog' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Shared' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Upper.Kit' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Vcl.Delta' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Widgets9' produced a unit_uses row
+	.fixture sanity: Consumer's 'uses Zed.Alpha' produced a unit_uses row
+	.fixture sanity: the poison took (Gamma now has a target at all)
+	.fixture sanity: the poison took (Ns.Alpha now points at Plain.pas)
+	.index exits 0
+	.re-indexing leaves every target_file_id unchanged
+	.repair: a WRONG target is corrected by the next pass
+	.repair: a target that should not exist is cleared back to NULL
+@TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck
+	(a) dry run: bytes unchanged
+	(a) dry run: last-write time unchanged
+	(a) dry run: no write event on the source during the run
+	(a) dry run: the proof held (no declined note)
+	(a) dry run: the proposed edit qualifies the members
+	(b) declined apply: bytes unchanged
+	(b) declined apply: last-write time unchanged
+	(b) declined apply: no write event on the source during the run
+	(b) the proof on the copy still catches the rebind
+	(c) apply: the members carry their prefix
+	(c) apply: the source was written
+	(c) apply: the with is gone
+@TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck
+	.A1: the padded clause stored unit_name EXACTLY 'Alpha.Config'
+	.A2: ...and the row RESOLVES to Alpha.Config.pas
+	.A3 control: the UNPADDED 'Beta.Config' in the same clause resolves too
+	.A4 sweep: no unit_uses row anywhere carries embedded whitespace
+	.B1: the skUnit symbol's own name is EXACTLY 'Gamma.Config'
+	.B2: a symbol the unit declares is keyed 'Gamma.Config.TGammaCtl'
+	.B3 sweep: no kind=unit symbol name carries whitespace, #11 and #12 included
+	.C1: no unit-name-matches-file finding on the padded 'unit Gamma<pad>.Config' in Gamma.Config.pas
+	.C2 de-vacuates C1: the rule IS on and DOES fire on a genuine mismatch (Other<pad>.Thing in Mismatch.pas)
+	.C3: the finding's message quotes the AUTHOR'S RAW text, padding intact
+	.P1: PadUser.pas really contains "Alpha  .Config" (interior spaces)
+	.P2: Gamma.Config.pas really contains a #11 and a #12 byte
+	.index exits 0
+	.index reports 0 parse errors (a padded dotted name is legal Delphi and must parse)
+@TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck
+	.C10 positive control: the orphan unit IS listed
+	.C10 uT2LibUnit (in T2Lib uses) is not a dead-code candidate
+	.C2 -- library DB absent: *
+	.C2 -- no YADFOT DB copy (-YadfDb / -Reindex); looked for: '*'
+	.C2 no [receiver-untyped] refusal (hard-cast receivers bound)
+	.C2 positive control: a rename plan was produced
+	.C2 positive control: the plan decides edits
+	.C2 undecided: 0
+	.C3 -- no Micronite2027 DB copy (-MicDb / -Reindex); looked for: '*'
+	.C3 no Application ref left with symbol_id AND external_target NULL (got * unbound; min target '*')
+	.C3 positive control: >= 8 Application read refs in Micronite2027.dpr (the 686 write-through row is the same site as its bound read) (got *)
+@TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck
+	.W3 sweep removes the dead runner pid dir (count 1), not another pid
+	.W4 real runner ran (PASS or SKIP) and left no new library-copy.sqlite
+	.W5 CONTROL a runner that leaves its library-copy folder is red
+	.W5 CONTROL the same runner with its cleanup call is green
+@TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck
+	(a) it prints the unwith summary, equal to `unwith --plan`
+	(a) lint --fix --fix-rule with-statement (no --apply) exits 0
+	(b) --exclude-under drops every gen\ site
+	(b) ... and keeps the UwCases sites
+	(b) forward slashes and case are accepted
+	(c) --in under an excluded folder is still planned
+	(d) a non-matching --exclude-under is a no-op
+	.control: the plain plan holds UwCases sites
+	.control: the plain plan holds gen\ sites
+@TDLT4fs13V156ConqE2eTest.T1S13ConqCheck
+	.E-A1 "customer name" (the repository caption): rank 1 = repo-field CUSTOMERS.NAME, place repository, tier 2, matched caption
+	.E-A1 the field carries the repository facts (caption, type string(40), visible)
+	.E-A1 the method CustomerNameChanged follows it: place project, tier 3
+	.E-A10 control: a placeholder text of the repository ("Summary here") is no hit
+	.E-A11 tiers never go down in five queries
+	.E-A2 "client name" (a DisplayLabel of uMain.dfm): CUSTOMERS.NAME, tier 2, matched display-label; field.caption stays the repository caption
+	.E-A3 "cust name" (grid caption "Cust. &name", the & dropped at index time): tier 2, matched grid-caption
+	.E-A4 "supplier old grid" (TDBGrid Title.Caption): SUPPLIERS.NAME, tier 2, matched grid-caption
+	.E-A5 "legal name buyer" (words of the description only): tier 3, matched description, allTerms
+	.E-A6 "buyers shop" (the table description): repo-table CUSTOMERS, place repository, tier 3, no links key
+	.E-A7 "credit_limit" (a FIELD_NAME): tier 1, matched name
+	.E-A8 "name": tier 1 = the symbol Name (project), then both fields named NAME (repository)
+	.E-A9 control: "supplier name" ranks SUPPLIERS.NAME first in tier 2; CUSTOMERS.NAME is not a caption-tier hit
+	.E-B1 2 grid columns (colName, colName2), 1 edit control (edtName), 1 form (TfrmMain)
+	.E-B1 CUSTOMERS.NAME: 1 persistent field = frmMain.qryCustomersNAME of qryCustomers, via sql, caption "Client name", at its DFM line
+	.E-B2 SUPPLIERS.NAME: persistent fields via origin (frmJoin) and table-name (frmMain); 2 forms
+	.E-B2 control: no link of one field stands under the other
+	.E-B2 its grid columns: colOther through the repository grid row, the TDBGrid column through TableName; no edit control
+	.E-B3 by name only (*): pDs.FieldByName(NAME) of uTools.CopyName stands under BOTH NAME fields, candidateTables 2, in neither code list
+	.E-B3 code (*): qryCustomers.FieldByName(NAME) is under CUSTOMERS.NAME, in TfrmMain.CustomerNameChanged of uMain.pas
+	.E-B3 code (*): tblSuppliers.FindField(NAME) is under SUPPLIERS.NAME and not under CUSTOMERS.NAME
+	.E-B3 setup: call_literal_args has the FieldByName rows (*)
+	.E-B3 setup: the re-index derives the links again and leaves the repository copy alone
+	.E-B3 text: the counts line and the code / by name only rows
+	.E-B4 --links 0: the counts stay, no rows
+	.E-C1 JSON: every hit of five queries has place and tier 1..4
+	.E-C2 text: both places are there
+	.E-C2 text: every hit line ends with " place=<p>"; the lines are as many as the header says
+	.E-C3 places[]: project ok, repository copied with the path of the file index --project read, library not-configured
+	.E-C4 --place project: no repository hit, the method still there
+	.E-C4 --place repository: only repository hits, CUSTOMERS.NAME first
+	.E-C5 with a library DB: the same method is a hit of place library, after the project one
+	.E-D1 right after index --project the copy is NOT stale (size and mtime as the index stored them)
+	.E-D2 no repository: exit 0, stderr "repository: not configured", no repository hit
+	.E-D2 the DisplayLabel still finds the field as a dfm-caption hit: place project, tier 2, its DFM file, its link
+	.E-D3 changed repository file: ONE stderr note "repository: copy from <when> is stale (<path> changed since); refresh: drag-lint index --project <dproj> --db <db>"
+	.E-D3 the stale copy still answers with the OLD caption
+	.E-D4 control: before the re-index the NEW caption "buyer name" is not a caption-tier hit
+	.E-D5 after index --project: copied again, "buyer name" finds CUSTOMERS.NAME in tier 2 by caption, no stale note
+	.E-D5 and "customer name" is no caption-tier hit any more (the old caption is gone from the copy)
+	.E-D6 directory-scan index: note "repository: not copied (this index was made by a directory scan ...)", state not-copied-yet, symbol hits answer
+	.E-D6 it neither says "made before 1.56" nor tells the user to run index --project INTO the directory-scan DB
+	.E-D7 control: a PROJECT index with no repo_copy row keeps the 1.56 note and its index --project --db advice
+	.setup: index --project exits 0 and prints "repository: copied 6 fields"
+	.setup: repo restore builds the repository file
+	.setup: the project with no repository indexes and says "repository: not configured"

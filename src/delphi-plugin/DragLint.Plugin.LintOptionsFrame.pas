@@ -69,6 +69,7 @@ uses
   , Vcl.Buttons
   , DRagLint.Lint.Config
   , DragLint.Plugin.CliAsync
+  , DragLint.Plugin.SettingsStamp
   ;
 
 type
@@ -116,6 +117,7 @@ type
     FHasData   : Boolean;       { True after at least one successful load }
     FProfile   : string;        { active profile name; '' = base config }
     FCfg       : TLintConfig;   { active config (base or profile-merged) }
+    FStamp     : TSettingsStamp; { OPTSAVE27: the file FCfg and the shown rules came from; Save asks it }
     { auto-fix checkboxes (rule-id -> box), one per FIXABLE rule. References
       only; the boxes are owned by Self / their parent GroupBox and freed by
       ClearBody. Persists past RenderCatalog so Save can read the toggles;
@@ -601,6 +603,22 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ReloadProfileList;
+    { OPTSAVE27: reads the settings of the active project into the page, or raises and changes nothing. }
+    procedure ReadConfig(const pProfile: string);
+    { Puts a profile name into the box without picking it. }
+    procedure ShowProfileName(const pProfile: string);
+    { OPTSAVE27: may the settings file be written? Tells the user when not. }
+    function MaySave: Boolean;
+  protected
+    /// <summary>Shows one message to the user.</summary>
+    /// <param name="pText">The message.</param>
+    /// <remarks>Virtual so that a test without a window can keep the text. UI thread only.</remarks>
+    procedure TellUser(const pText: string); virtual;
+    /// <summary>Asks the user one yes / no question; No is the default button.</summary>
+    /// <param name="pText">The question.</param>
+    /// <returns>True for Yes.</returns>
+    /// <remarks>Virtual as TellUser.</remarks>
+    function AskUser(const pText: string): Boolean; virtual;
   public
     /// <summary>Creates the frame and builds all controls dynamically.
     /// No catalog is loaded yet; call ReloadCatalogAndConfig explicitly.</summary>
@@ -759,6 +777,7 @@ procedure CreateEmbeddedLintOptions(AOwner: TComponent; AParent: TWinControl);
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , System.JSON
@@ -772,12 +791,14 @@ uses
 
   , DragLint.Plugin.Settings
   , DragLint.Plugin.UnsavedPolicy
+  , DragLint.Plugin.SettingsLoss
   , DRagLint.Lint.ConfigWriter
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.PlugUiCore  { SEARCH_DEBOUNCE_MS, SearchRefillNeeded }
   
   , DRagLint.Core.JsonFile    { WriteJsonFileAtomic -- pretty, no BOM, atomic }
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.Dialogs
   ;
 
 { ============================================================
@@ -846,6 +867,8 @@ const
   PRESET_LABEL_EMBARCADERO = 'Embarcadero (A...)';
   PRESET_LABEL_HOUSE       = 'House (p...)';
   PRESET_LABEL_CUSTOM      = 'Custom';
+
+  PRESS_RELOAD = 'Your changes stay on this page. Reload shows the present state of the file; it drops them.';
 
   { Parallel to the 8-field bundle: param_prefix, field_prefix,
     class_prefix, exception_prefix, interface_prefix, pointer_prefix,
@@ -1255,15 +1278,6 @@ end;
 { B44: the modal list of the active config's rule_overrides entries (Disable Rule... in
   the editor writes them) with a Revert button. Revert removes the entry from the file,
   reloads the config and redraws the rules list; unsaved toggles are kept. }
-const
-  ODG_GAP     = 8 ;   { overrides dialog: outer margin }
-  ODG_BTN_W   = 80;   { button width }
-  ODG_BTN_H   = 24;   { button height }
-  ODG_BTN_Y   = 32;   { button row: distance of its top from the bottom }
-  ODG_BTN_X2  = 88;   { Close: distance of its left from the right edge }
-  ODG_BTN_X1  = 176;  { Revert: distance of its left from the right edge }
-  ODG_LIST_B  = 48;   { list: height taken by the button row }
-
 type
   TOverridesDialog = class(TComponent)
   private
@@ -1274,39 +1288,20 @@ type
     procedure Fill;
     procedure RevertClick(Sender: TObject);
   public
-    constructor Create(AFrame: TLintOptionsFrame; ADlg: TForm); reintroduce;
+    constructor Create(AFrame: TLintOptionsFrame; ADlg: TForm; AList: TListBox; ARevert: TButton); reintroduce;
     destructor Destroy; override;
   end;
 
-constructor TOverridesDialog.Create(AFrame: TLintOptionsFrame; ADlg: TForm);
-var
-  BtnShut: TButton;
+constructor TOverridesDialog.Create(AFrame: TLintOptionsFrame; ADlg: TForm; AList: TListBox; ARevert: TButton);
 begin
   inherited Create(ADlg);
-  FFrame:= AFrame;
-  FIds  := TList<string>.Create;
-
-  BtnShut:= TButton.Create(ADlg);
-  BtnShut.Parent     := ADlg;
-  BtnShut.Caption    := 'Close';
-  BtnShut.ModalResult:= mrCancel;
-  BtnShut.Cancel     := True;
-  BtnShut.SetBounds(ADlg.ClientWidth - ODG_BTN_X2, ADlg.ClientHeight - ODG_BTN_Y, ODG_BTN_W, ODG_BTN_H);
-  BtnShut.Anchors    := [akRight, akBottom];
-
-  FBtnRev:= TButton.Create(ADlg);
-  FBtnRev.Parent  := ADlg;
-  FBtnRev.Caption := 'Revert';
+  FFrame := AFrame;
+  FIds   := TList<string>.Create;
+  FLst   := AList;
+  FBtnRev:= ARevert;
   FBtnRev.Hint    := 'Remove the selected override from the config: the rule runs again';
   FBtnRev.ShowHint:= True;
-  FBtnRev.SetBounds(ADlg.ClientWidth - ODG_BTN_X1, ADlg.ClientHeight - ODG_BTN_Y, ODG_BTN_W, ODG_BTN_H);
-  FBtnRev.Anchors := [akRight, akBottom];
   FBtnRev.OnClick := RevertClick;
-
-  FLst:= TListBox.Create(ADlg);
-  FLst.Parent := ADlg;
-  FLst.SetBounds(ODG_GAP, ODG_GAP, ADlg.ClientWidth - ODG_GAP * 2, ADlg.ClientHeight - ODG_LIST_B);
-  FLst.Anchors:= [akLeft, akTop, akRight, akBottom];
   Fill;
 end;
 
@@ -1337,9 +1332,9 @@ end;
 procedure TOverridesDialog.RevertClick(Sender: TObject);
 begin
   if (FLst.ItemIndex < 0) or (FLst.ItemIndex >= FIds.Count) then Exit;
-  if TLintConfigWriter.RevertRuleOverride(FFrame.CfgPath, FIds[FLst.ItemIndex]) then
+  if FFrame.MaySave and TLintConfigWriter.RevertRuleOverride(FFrame.CfgPath, FIds[FLst.ItemIndex]) then
   begin
-    FFrame.FCfg:= TLintConfig.Load(FFrame.CfgPath, FFrame.FProfile);
+    FFrame.ReadConfig(FFrame.FProfile);
     FFrame.RenderCatalog(FFrame.FCatalogJSON);
     FFrame.UpdateOverridesButton;
   end;
@@ -1348,21 +1343,18 @@ end;
 
 procedure TLintOptionsFrame.ShowOverridesDialog;
 var
-  Dlg: TForm;
+  Dlg   : TForm;
+  List  : TListBox;
+  Revert: TButton;
 begin
   if CfgPath = '' then
   begin
     IdeShowMessage('drag-lint: no active project, so there is no config to list.');
     Exit;
   end;
-  Dlg:= TForm.CreateNew(Self);
+  Dlg:= BuildListActionDialog(Self, 'drag-lint rule overrides', 'Revert', List, Revert);
   try
-    Dlg.Caption     := 'drag-lint rule overrides';
-    Dlg.Position    := poScreenCenter;
-    Dlg.BorderStyle := bsSizeable;
-    Dlg.ClientWidth := 560;
-    Dlg.ClientHeight:= 280;
-    TOverridesDialog.Create(Self, Dlg);
+    TOverridesDialog.Create(Self, Dlg, List, Revert);
     ThemeForm(Dlg, TForm);
     Dlg.ShowModal;
   finally
@@ -2122,11 +2114,10 @@ end;
 
 procedure TLintOptionsFrame.ReloadCatalogAndConfig;
 begin
-  { IDE-MAINTHREAD-CLI: this ran on the main thread each time the options opened.
-    The config is a file read and loads NOW: Save can run before the catalog arrives
-    (OK pressed at once), and its baseline is FCfg, so a default FCfg there would
-    overwrite the user's config with defaults. }
-  FCfg:= TLintConfig.Load(CfgPath, FProfile);
+  { The file is read NOW, so that a file which cannot be read ends the load here. Until the catalog arrives the page still
+    shows the rules it had, and FCfg / FStamp stay the ones of those rules: a Save in between is about them. }
+  if FHasData then TLintConfig.Load(CfgPath, FProfile)  // dl:ok function-result-ignored -- OPTSAVE27: only whether it can be read; ShowCatalog reads it again
+  else ReadConfig(FProfile);
   FLblCounts.Caption:= 'Loading the rule catalog...';
   FRun.Start('"' + ResolveExe + '" rules --json', RULES_CATALOG_STALL_MS, ShowCatalog);
 end;
@@ -2149,12 +2140,13 @@ begin
       [AExitCode]);
     ErrLbl.AutoSize:= False;
     FLblCounts.Caption:= 'Load failed.';
+    FHasData:= False; { no rules on the page: nothing that Save could write }
     Exit;
   end;
   { Load the active config (base or profile-merged) into the field so
     RenderCatalog can reference it directly: again, as the profile can have changed
     while the catalog was on its way. }
-  FCfg:= TLintConfig.Load(CfgPath, FProfile);
+  ReadConfig(FProfile);
   FPending.Clear;  { B36: a fresh load from disk discards unsaved toggles, as Reload always did }
   RenderCatalog(AOutput);
   UpdateOverridesButton;
@@ -2182,10 +2174,13 @@ var
   Shown : string      ;
   Problems: TArray<string>;
 begin
-  if not FHasData then Exit;
-
+  if not FHasData then
+  begin
+    TellUser(NotSavedText('The rules are not loaded.', PRESS_RELOAD));
+    Exit;
+  end;
+  if not MaySave then Exit;
   CP:= CfgPath;
-  if CP = '' then Exit; { no active project -- silently skip }
 
   { Baseline from the currently-displayed config so a search filter or loaded
     profile does not overwrite unrendered rules with stale on-disk values.
@@ -2275,6 +2270,8 @@ begin
     default (1.37.0), so an UNCHECKED box is what is saved, as "autofix_off". SetAutoFixOff
     REPLACES the whole array. Only fixable rules ever get a box. }
   var AFOffIds: TArray<string>:= nil;
+  for var OffId: string in FCfg.AutoFixOffIds do
+    if not FAutoFixCBs.ContainsKey(OffId) then AFOffIds:= AFOffIds + [OffId]; { OPTSAVE27: a rule the search filter hides has no box }
   if FAutoFixCBs <> nil then
     for var Pair in FAutoFixCBs do
       if not Pair.Value.Checked then
@@ -2283,14 +2280,15 @@ begin
 
   { Branch destination: base config or named profile }
   var Target: string:= Trim(FCboProfile.Text);
-  if (Target = '') or SameText(Target, '(base)') then
+  if SameText(Target, '(base)') then Target:= '';
+  var Lost: TArray<string>:= MembersLostBySave(CP, Target, Cfg);
+  if (Lost <> nil) and not AskUser(LossQuestion(CP, Target, Lost)) then Exit;
+  if Target = '' then
     TLintConfigWriter.SaveToFile(CP, Cfg)
   else
   begin
     TLintConfigWriter.SaveToProfile(CP, Target, Cfg);
     FProfile:= Target;
-    ReloadProfileList;                                  { include a newly-typed name }
-    FCboProfile.ItemIndex:= FCboProfile.Items.IndexOf(Target);
   end;
   { B44: re-enabling a rule that a project override switches off must also drop that
     override, or the rule stays off behind a checked box. }
@@ -2301,10 +2299,13 @@ begin
       TLintConfigWriter.RevertRuleOverride(CP, Pair.Key);
   end;
   FPending.Clear;
-  FCfg:= TLintConfig.Load(CP, FProfile);  { the saved file is the new baseline for the next Save }
-  UpdateOverridesButton;
   FDirty:= False;
   UpdateCountsLabel;
+  FCfg:= Cfg;
+  FStamp:= TSettingsStamp.Take(CP); { if the next line cannot read the file, this stamp says why }
+  ReadConfig(FProfile);  { the saved file is the new baseline for the next Save }
+  UpdateOverridesButton;
+  if FProfile <> '' then ReloadProfileList; { include a newly-typed name }
 end;
 
 { ============================================================
@@ -2363,7 +2364,7 @@ begin
 
   Parsed:= nil;
   try
-    Parsed:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path));
+    Parsed:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
   except
     Exit; { malformed config: no presets rather than raising in Options UI }
   end; // try
@@ -2440,8 +2441,9 @@ begin
     if TFile.Exists(Path) then
     begin
       Parsed:= nil;
+      var Text: string:= TSourceFile.ReadSettings(Path); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
       try
-        Parsed:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path));
+        Parsed:= TJSONObject.ParseJSONValue(Text);
       except
         Parsed:= nil; { malformed config text: fall through to a fresh object }
       end; // try
@@ -2526,7 +2528,7 @@ begin
   try
     Parsed:= nil;
     try
-      Parsed:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path));
+      Parsed:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
     except
       Exit; { malformed config: nothing safe to rewrite }
     end; // try
@@ -2574,12 +2576,41 @@ end;
   named profiles found in the on-disk config file.
   ============================================================ }
 
+procedure TLintOptionsFrame.ReadConfig(const pProfile: string);
+begin
+  var Stamp: TSettingsStamp:= TSettingsStamp.Take(CfgPath); { first: a change between the two reads must count as a change }
+  FCfg:= TLintConfig.Load(CfgPath, pProfile);
+  FStamp:= Stamp;
+end;
+
+procedure TLintOptionsFrame.ShowProfileName(const pProfile: string);
+begin
+  FCboProfile.ItemIndex:= if pProfile = '' then 0 else FCboProfile.Items.IndexOf(pProfile);
+  if FCboProfile.ItemIndex < 0 then FCboProfile.Text:= pProfile; { typed name not yet on disk }
+end;
+
+function TLintOptionsFrame.MaySave: Boolean;
+begin
+  var Why: string:= FStamp.WhyNotToSave(CfgPath);
+  Result:= Why = '';
+  if not Result then TellUser(NotSavedText(Why, PRESS_RELOAD));
+end;
+
+procedure TLintOptionsFrame.TellUser(const pText: string);
+begin
+  IdeMessageDlg(pText, mtWarning, [mbOK], 0);  // dl:ok function-result-ignored -- OPTSAVE27: an OK-only box has no answer to read
+end;
+
+function TLintOptionsFrame.AskUser(const pText: string): Boolean;
+begin
+  Result:= IdeMessageDlg(pText, mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes;
+end;
+
 procedure TLintOptionsFrame.ReloadProfileList;
 var
   CP    : string;
   Names : TArray<string>;
   N     : string;
-  Idx   : Integer;
 begin
   CP:= CfgPath;
   FCboProfile.Items.BeginUpdate;
@@ -2593,16 +2624,7 @@ begin
         FCboProfile.Items.Add(N);
     end;
     { Restore selection to the active profile }
-    if FProfile = '' then
-      FCboProfile.ItemIndex:= 0
-    else
-    begin
-      Idx:= FCboProfile.Items.IndexOf(FProfile);
-      if Idx >= 0 then
-        FCboProfile.ItemIndex:= Idx
-      else
-        FCboProfile.Text:= FProfile; { typed name not yet on disk }
-    end;
+    ShowProfileName(FProfile);
   finally
     FCboProfile.Items.EndUpdate;
   end;
@@ -2618,23 +2640,35 @@ var
   Sel: string;
 begin
   Sel:= Trim(FCboProfile.Text);
-  if SameText(Sel, '(base)') or (Sel = '') then
-    FProfile:= ''
-  else
-    FProfile:= Sel;
+  if SameText(Sel, '(base)') then Sel:= '';
   { Fast path: the rule catalog is static and does not change between profiles --
     only the config overlay does. When the catalog JSON is already cached, just
     reload the config and re-render from that cache; skip the (slow) re-spawn of
     "drag-lint rules --json". The Reload button still forces the full CLI path. }
   if FHasData and (FCatalogJSON <> '') then
   begin
-    FCfg:= TLintConfig.Load(CfgPath, FProfile);
+    { OPTSAVE27: Save writes under the name in the box, so the box names the shown profile until the new one is read }
+    ShowProfileName(FProfile);
+    try
+      ReadConfig(Sel);
+    except
+      on E: ESettingsUnreadable do
+      begin
+        TellUser('The profile "' + Sel + '" cannot be shown now; the page stays as it was.' + sLineBreak + sLineBreak + E.Message);
+        Exit;
+      end;
+    end;
+    FProfile:= Sel;
+    ShowProfileName(Sel);
     FPending.Clear;
     RenderCatalog(FCatalogJSON);
     UpdateOverridesButton;
   end
   else
+  begin
+    FProfile:= Sel;
     ReloadCatalogAndConfig;
+  end;
 end;
 
 { ============================================================
@@ -2860,8 +2894,7 @@ var
   k : Integer;
   Ed: TEdit;
 begin
-  if FCboPreset = nil then Exit;
-  if FNamingEditors = nil then Exit;
+  if (FCboPreset = nil) or (FNamingEditors = nil) or not MaySave then Exit;
 
   Nm:= '';
   if not IdeInputQuery('Save naming preset', 'Preset name:', Nm) then Exit;
@@ -2883,7 +2916,9 @@ begin
     else
       P.Values[k]:= '';
   end;
+  if not MaySave then Exit; { again: the name box can have been open for long }
   WriteNamingPreset(P);
+  FStamp:= TSettingsStamp.Take(CfgPath);
 
   RebuildPresetCombo;
   FCboPreset.ItemIndex:= FCboPreset.Items.IndexOf(Nm);
@@ -2907,7 +2942,9 @@ begin
   if IdeMessageDlg(Format('Delete saved preset "%s"?', [Nm]), mtConfirmation,
     [mbYes, mbNo], 0) <> mrYes then Exit;
 
+  if not MaySave then Exit;
   DeleteNamingPreset(Nm);
+  FStamp:= TSettingsStamp.Take(CfgPath);
   RebuildPresetCombo;
   FCboPreset.ItemIndex:= CustomIndex;
   UpdatePresetButtons;
@@ -2921,7 +2958,6 @@ procedure TLintOptionsFrame.BtnReloadClick(Sender: TObject);
 begin
   if (DecideUnsaved(FDirty, FHasData, upInteractive) = uaAsk) and (IdeMessageDlg('Discard the unsaved changes and reload?',
        mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then Exit;
-  FDirty:= False;
   ReloadCatalogAndConfig;
 end;
 

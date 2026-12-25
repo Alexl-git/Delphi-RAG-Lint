@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250classconstvis25ClassConstsTest.ModifiersStampVisibilityKeepTyped
+TDLV250classconstvis25ClassConstsTest.PrivateConstSkipped
+TDLV250classconstvis25ClassConstsTest.PropTreeHidesPrivateConstAfterPublicField
+TDLV250classconstvis25ClassConstsTest.ProtectedConstSkipped
+TDLV250classconstvis25ClassConstsTest.PublicConstStillReported
+TDLV250classconstvis25ClassConstsTest.PublicTypedConstStillReported
+TDLV250classconstvis25ClassConstsTest.StrictPrivateTypedConstSkipped
+TDLV250classconstvis25ClassConstsTest.UnusedPrivateConstReported
+TDLV250classconstvis25ClassConstsTest.UnusedPublicConstNotReported
+TDLV250classconstvis25ClassConstsTest.VisibilityOfModifiersReadsCompound

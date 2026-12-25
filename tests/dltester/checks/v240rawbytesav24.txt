@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV240RuleByRuleTest.FindingsOfOtherRulesAreLeftOut
+TDLTV240RuleByRuleTest.RaisingRuleCostsOnlyItsOwn
+TDLTV240RuleByRuleTest.WithoutAFaultAllRun
+TDLTV240rawbytesav24GuardsTest.G1_NullNodeChildByField
+TDLTV240rawbytesav24GuardsTest.G2_EmptyUsesPieceKeepsFinding
+TDLTV240rawbytesav24GuardsTest.G3_StaleImplLineNoFatal
+TDLTV240rawbytesav24GuardsTest.G3c_FreshIndexFires
+TDLTV240rawbytesav24GuardsTest.G4_FaultedRuleIsIsolated

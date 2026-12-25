@@ -249,6 +249,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows
   , System.IOUtils
   , System.JSON
@@ -603,7 +604,7 @@ begin
       verified its key before writing, and the last rename wins. }
     var Tmp: string:= Path + '.tmp-' + IntToStr(GetCurrentProcessId);
     try
-      TDirectory.CreateDirectory(ExtractFileDir(Path));
+      CreateFolderIfMissing(ExtractFileDir(Path));
       var IsNew: Boolean:= not TFile.Exists(Path);
       TFile.WriteAllText(Tmp, O.ToJSON, TEncoding.UTF8);
       if not MoveFileEx(PChar(Tmp), PChar(Path), MOVEFILE_REPLACE_EXISTING) then

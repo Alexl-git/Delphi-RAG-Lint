@@ -67,6 +67,7 @@ function PlanMoveClassMember(const pStore: ISymbolStore; const pRequest: TMoveCl
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.StrUtils, System.IOUtils, System.Math, System.RegularExpressions,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -638,9 +639,9 @@ begin
   for var Path in Paths do
     if (Path = '') or not TFile.Exists(Path) then
       Refuse(mmrCallerOutsideIndex, '%s: the index names this file but it is not on disk', [ExtractFileName(Path)]);
-  FLines.Text:= TFile.ReadAllText(FPath);
+  FLines.Text:= TSourceFile.ReadAllText(FPath);
   MaskLines(FLines, FMasked);
-  FTgtLines.Text:= if FCrossUnit then TFile.ReadAllText(FTgtPath) else FLines.Text;
+  FTgtLines.Text:= if FCrossUnit then TSourceFile.ReadAllText(FTgtPath) else FLines.Text;
   MaskLines(FTgtLines, FTgtMasked);
 end;
 

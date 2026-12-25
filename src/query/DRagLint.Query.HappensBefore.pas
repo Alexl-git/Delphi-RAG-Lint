@@ -150,6 +150,7 @@ function HbOrderSolve(const pDbPath: string; const pMarks, pQueries: TArray<THbS
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
 , System.Classes
 , System.Math
@@ -1607,7 +1608,7 @@ begin
       if not Lines.TryGetValue(W.Site.FileName, SL) then
       begin
         SL:= TStringList.Create;
-        if FileExists(W.Site.FileName) then SL.LoadFromFile(W.Site.FileName);
+        if FileExists(W.Site.FileName) then TSourceFile.LoadLines(SL, W.Site.FileName);
         Lines.Add(W.Site.FileName, SL);
       end;
       { v152 HBFIX: an unresolved `X.F := ..` / `F := ..` is an assignment, never an argument }
@@ -1703,7 +1704,7 @@ begin
   var CfgPath:= TPath.Combine(TPath.Combine(Anchor, DRAG_HOME_DIR), CFG_PROJECT_JSON);
   if not TFile.Exists(CfgPath) then Exit;
   try
-    var Val:= TJSONObject.ParseJSONValue(TFile.ReadAllText(CfgPath));
+    var Val:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(CfgPath));
     try
       if Val is not TJSONObject then Exit;
       var CheckInitObj:= TJSONObject(Val).GetValue(CFG_KEY_CHECK_INIT);

@@ -1,0 +1,34 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2604aBacklogIndexGuardTest.T1BacklogIndexCheck
+	.INBOX-INDEX open count matches (<*>)
+	.INBOX-INDEX retired count matches (<*>)
+	.INBOX-INDEX total matches the enumeration (<*>)
+	.INBOX-INDEX.md carries a dl:counts line
+	.POSITIVE CONTROL: a planted unstamped note makes this guard FAIL
+	.UPDATE CONTROL: -Update rewrites drifted counts in a scratch index back to the enumeration
+	.every backlog note carries a dl:backlog status header
+	.every status is one of the known values
+	.the BACKLOG INDEX headline states its counts in a checkable form
+	.the BACKLOG INDEX headline states the real open count (<*>)
+	.the BACKLOG INDEX headline states the real total (<*>)
+	.the INBOX index headline states its counts in a checkable form
+	.the INBOX index headline states the real note count (<*>)
+	.the INBOX index headline states the real open count (<*>)
+	.the editor-integration folder (<*> note(s)) is represented by an INBOX pointer
+	.the status table's per-status counts match (<*> row(s) checked)
+@TDLPs2604aBatteryJobsGuardTest.T1BatteryJobsCheck
+	.--jobs is 1 by default
+	.POSITIVE CONTROL and skips a per-run ($PID) name
+	.POSITIVE CONTROL the rules-writer scan catches a planted writer and skips commented ones
+	.POSITIVE CONTROL the scan finds a planted fixed name shared by two runners
+	.an unmarked lsp_proxy runner is detected
+	.every load-sensitive runner carries dl:serial
+	.every proxy runner carries dl:serial
+	.every rules-writer carries dl:serial
+	.no fixed scratch directory is shared by two parallel-eligible runners
+	.no quarantine entry has a stub reason
+	.the driver reads the dl:serial marker
+	.the planted control was cleaned up
+	.the quarantine is not empty
+	.zero runners stage or overwrite third_party\dll-win64

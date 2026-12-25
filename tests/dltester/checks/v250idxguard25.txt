@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250IdxguardTest.V250IdxguardCheck
+	.t2: exact findings
+	.t2a: appends to Result and out param in one list are silent
+	.t2a: control, conditional append fires
+	.t2a: control, sizer one short fires
+	.t2a: out param sized like Result is silent
+	.t2b: conditional step inside the loop stays silent
+	.t2b: control, size one short after the loop fires
+	.t2b: control, twin loop with another condition fires
+	.t2b: control, two steps per trip fires
+	.t2b: control, write after the loop fires
+	.t2b: count read after its loop is silent
+	.t2b: twin loops with the counting condition are silent
+	.t2c: control, Filtered changed fires
+	.t2c: control, Post in the walk fires
+	.t2c: control, fixed size fires
+	.t2c: control, plain query (on-demand fetch) fires
+	.t2c: query after FetchAll is silent
+	.t2c: walk over RecordCount is silent
+	.t2c: walk through n := RecordCount is silent
+	.t3: exact findings

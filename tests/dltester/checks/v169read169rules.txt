@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV169Read169UbaTest.T1Read169UbaCheck
+	.p1: Spring used last, its Add(out) assigns P
+	.p1: TList<Integer>.Add(P) fires, Generics.Collections used last
+	.p1: no library, TList is unknown and silent
+	.p2: TBag fires with the library
+	.p2: TBag fires without the library
+	.p2: a helper of TBag2 still hides TBag2.Add (library)
+	.p2: a helper of TBag2 still hides TBag2.Add (no library)
+	.p2: own TStringList fires with the library (own unit wins)
+	.p2: own TStringList fires without the library

@@ -150,6 +150,7 @@ function ProjectNotesJson(const ANotes: TProjectNotes; const AOwnLines: TArray<s
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -364,7 +365,7 @@ begin
   Result:= '';
   if not TFile.Exists(APath) then Exit;
   try
-    Result:= THashSHA2.GetHashString(TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath)));
+    Result:= THashSHA2.GetHashString(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath)));
   except
     on EStreamError do Result:= '';
     on EInOutError do Result:= '';

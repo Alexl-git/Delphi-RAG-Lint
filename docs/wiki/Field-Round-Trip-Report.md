@@ -57,8 +57,8 @@ The pictures open in your browser, not in an IDE window. The docked
 | Field | Value |
 |---|---|
 | Title | `drag-lint: field round-trip` |
-| Program | `C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe` |
-| Working dir | `C:\Projects\Delphi-RAG-lint` (users: your clone, see below) |
+| Program | the full path of `drag-lint.exe`: `<install folder>\bin\drag-lint.exe` |
+| Working dir | the folder of your project |
 | Parameters | `ask round-trip --in "$EDNAME" --open --target $PROMPT` |
 
 Add a second entry for the pictures, identical except:
@@ -139,8 +139,7 @@ IDE plugin. To produce this report you need:
 1. **The engine** (`drag-lint.exe` with its `.dll` files and `rules\`).
 2. **Graphviz 16.1** for the pictures. The engine uses the `dot.exe` named by
    the `DRAGLINT_DOT` environment variable, else the one in its settings, else
-   `C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe` -- set the variable
-   or install Graphviz to that folder. The text trace (`round-trip`) needs no
+   `dot.exe` on PATH, else `%ProgramFiles%\Graphviz\bin\dot.exe`. The text trace (`round-trip`) needs no
    Graphviz.
 3. **The three indexes**, built with the engine: the client project, the server
    project and the SQL scripts. Find each with

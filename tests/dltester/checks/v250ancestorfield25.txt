@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250ancestorfield25NestedTypesTest.C1AncestorFieldUnchanged
+TDLV250ancestorfield25NestedTypesTest.C2OwnNestedRecordUnchanged
+TDLV250ancestorfield25NestedTypesTest.C3OwnFieldUnchanged
+TDLV250ancestorfield25NestedTypesTest.C4OwnOutUnchanged
+TDLV250ancestorfield25NestedTypesTest.C5InheritedOutUnchanged
+TDLV250ancestorfield25NestedTypesTest.N1ExactLineSets
+TDLV250ancestorfield25NestedTypesTest.X1AliasOfAncestorNestedType
+TDLV250ancestorfield25NestedTypesTest.X2QualifiedNestedType
+TDLV250ancestorfield25NestedTypesTest.X3AliasTypedParameter
+TDLV250ancestorfield25NestedTypesTest.X4InheritedOverloadOutInOtherUnit
+TDLV250ancestorfield25NestedTypesTest.X5LocalTypedByAncestorRecord

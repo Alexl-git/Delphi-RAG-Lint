@@ -11,10 +11,13 @@ program LookupTierTests;
   Output: one PASS / FAIL line per check, then "SUMMARY pass=N fail=M". Exit code 0 only when fail=0. }
 
 uses
+  DRagLint.Core.JsonFile in '..\..\src\core\DRagLint.Core.JsonFile.pas',
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   DRagLint.Project.Settings,
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.LookupTier in '..\..\src\sql\DRagLint.FieldRepo.LookupTier.pas';
 
 var

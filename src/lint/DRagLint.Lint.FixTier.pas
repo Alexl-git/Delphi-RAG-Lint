@@ -30,6 +30,13 @@ const
 
   /// <summary>possible_reason: an IfThen() arm is not inert -- IfThen evaluates both arms, an if-expression one.</summary>
   REASON_ARM_EVALUATION = 'arm-evaluation';
+  /// <summary>possible_reason: the result can differ from the old code's for some input -- a repair changes it on purpose (a bound,
+  /// an exception, the time of a release), a rewrite is not proved to keep it at this place.</summary>
+  REASON_RESULT_MAY_DIFFER = 'result-may-differ';
+  /// <summary>Said by every door that writes or offers, on request, a fix that is not certain.</summary>
+  POSSIBLE_FIX_NOTE = ' (possible fix: the result can change for some input)';
+  /// <summary>rules --json fix_tier: a batch writes the fix wherever its fixer makes one.</summary>
+  RULE_TIER_AUTO = 'auto';
   /// <summary>possible_reason: the field or its class carries an attribute (RTTI / ORM mapping by name).</summary>
   REASON_RTTI_MAPPED = 'rtti-mapped';
   /// <summary>possible_reason: the old name is a whole string literal in the project ('Title').</summary>
@@ -77,7 +84,8 @@ function SuggestionTextOf(const ARuleId: string): string;
 /// <param name="ARuleId">The rule id.</param>
 /// <param name="AFixable">True when the rule has a fix (IsFixableRule).</param>
 /// <returns>auto (certain whenever the fixer plans edits), auto-guarded (certain only when its nets pass),
-/// resolver-certain (with-statement: unwith proves each site), suggestion, or none.</returns>
+/// possible (the fix changes a result on purpose: written only when --fix-rule names the rule), resolver-certain (with-statement:
+/// unwith proves each site), suggestion, or none.</returns>
 function RuleFixTier(const ARuleId: string; AFixable: Boolean): string;
 
 /// <summary>The rule whose fix wins where both fix the same code (2.1a of the design), for ALoserRule.</summary>
@@ -194,6 +202,7 @@ uses
   , System.IOUtils
   , System.RegularExpressions
   , DRagLint.Core.Encoding
+  , DRagLint.Lint.FixProof
   ;
 
 const
@@ -202,6 +211,25 @@ const
     'raise a class of its own (exceptions-sync generates it); --fix-line --fix-rule raise-bare-exception rewrites this one site',
     'build the text with a TStringBuilder (or collect the parts and string.Join them) instead of concatenating in the loop',
     'move the variable behind a function or a class var with an accessor, so its writers are named');
+  { every fix here gives another result for some input; table with the input per rule: docs\lint\DESIGN-autofix-tiers.md }
+  RESULT_CHANGING_RULES: array[0..56] of string = ('approx-constant', 'bare-except', 'begin-end-pair-not-in-finally', 'classname-string-compare',
+    'collection-modified-in-loop', 'compare-result-equals-literal', 'constructor-call-on-instance', 'copy-paste-assignment',
+    'create-inside-try', 'criticalsection-not-released', 'dataset-open-without-close', 'destructor-not-nil-safe',
+    'destructor-without-override', 'dfm-password-edit-unmasked', 'exception-constructed-but-not-raised', 'field-by-name-in-loop',
+    'field-created-not-freed', 'field-free-without-nil', 'fillchar-args-swapped', 'firedac-open-execsql-mismatch',
+    'float-equality-comparison', 'free-then-nil-to-freeandnil', 'freeandnil-on-interface', 'gettickcount-wraparound', 'index-loop-to-for-in',
+    'index-possibly-out-of-range', 'locale-sensitive-conversion', 'loop-off-by-one', 'loop-var-too-narrow', 'method-could-be-static',
+    'mismatched-alloc-free', 'missing-begin-update', 'missing-const-param', 'missing-inherited-call', 'missing-inherited-ctor',
+    'missing-inherited-dtor', 'not-comparison-precedence', 'not-in-precedence', 'off-by-one-count', 'outputdebugstring',
+    'overflow-before-widening', 'parameter-type-too-wide', 'pos-arguments-swapped', 'public-field', 'redundant-field-init',
+    'reraise-loses-stack', 'setfocus-in-formcreate', 'stream-position-not-reset', 'stream-read-result-ignored', 'suboptimal-math',
+    'swap-without-temp', 'trivial-accessor', 'unprotected-object-free', 'unsafe-typecast-without-is', 'uppercase-compare-always-false',
+    'uses-movable-to-implementation', 'uses-not-alphabetical');
+  RESULT_CHANGING_MORE: array[0..4] of string = ('discarded-effect-free-result', 'virtual-never-overridden', 'win64-pointer-cast',
+    'wrong-size-memory-op', 'xml-external-entities-enabled');
+  { no program was compiled and run before and after the fix: the code did not compile, a new GUID, a cast proved by the types only }
+  UNPROVEN_RULES: array[0..5] of string = ('enum-bare-read-scoped', 'inherited-bare', 'interface-without-guid', 'param-name-mismatch', 'redundant-cast',
+    'unit-missing-from-uses');
   { the nets of the rename-backed rules that rename a symbol other units can see }
   GLOBAL_NAMING_RULES: array[0..3] of string = ('field-name-prefix', 'const-casing', 'method-pascalcase', 'type-name-prefix');
   GUARDED_TIER_RULES: array[0..8] of string = ('field-name-prefix', 'const-casing', 'method-pascalcase', 'type-name-prefix',
@@ -213,7 +241,6 @@ const
   { 2.1a precedence: loser -> winner (more specific first) }
   PRECEDENCE_LOSERS: array[0..1] of string = ('ifthen-to-if-expression', 'nonminimal-bool');
   PRECEDENCE_WINNERS: array[0..1] of string = ('manual-min-max', 'is-not-operator');
-  TIER_AUTO = 'auto';
   TIER_AUTO_GUARDED = 'auto-guarded';
   TIER_RESOLVER_CERTAIN = 'resolver-certain';
   PASCAL_EXTS: array[0..3] of string = ('.pas', '.dpr', '.inc', '.dpk');
@@ -235,12 +262,19 @@ begin
   Result:= if I < 0 then '' else SUGGESTION_TEXTS[I];
 end;
 
+{ Does the fix of the rule change a result for some input at every place, or has nobody shown that it does not? A batch lists these rows, --fix-rule writes them. }
+function IsResultChangingFix(const ARuleId: string): Boolean;
+begin
+  Result:= MatchText(ARuleId, RESULT_CHANGING_RULES) or MatchText(ARuleId, RESULT_CHANGING_MORE) or MatchText(ARuleId, UNPROVEN_RULES);
+end;
+
 function RuleFixTier(const ARuleId: string; AFixable: Boolean): string;
 begin
   if IsSuggestionFixRule(ARuleId) then Exit(FIX_TIER_SUGGESTION);
   if not AFixable then Exit(FIX_TIER_NONE);
   if SameText(ARuleId, RULE_WITH) then Exit(TIER_RESOLVER_CERTAIN);
-  Result:= if MatchText(ARuleId, GUARDED_TIER_RULES) or SameText(ARuleId, RULE_IFTHEN_BOTH) then TIER_AUTO_GUARDED else TIER_AUTO;
+  if IsResultChangingFix(ARuleId) then Exit(FIX_TIER_POSSIBLE);
+  Result:= if MatchText(ARuleId, GUARDED_TIER_RULES) or SameText(ARuleId, RULE_IFTHEN_BOTH) or IsProvedPerSite(ARuleId) then TIER_AUTO_GUARDED else RULE_TIER_AUTO;
 end;
 
 function FixPrecedenceWinners(const ALoserRule: string): TArray<string>;
@@ -510,7 +544,7 @@ function TFixNets.PreReason(const AFinding: TLintFinding): string;
 begin
   Result:= '';
   if SameText(AFinding.RuleId, RULE_IFTHEN_BOTH) then
-    Result:= if AFinding.FixKind = lfkNone then REASON_ARM_EVALUATION else ''
+    Result:= if AFinding.FixKind = lfkNone then REASON_ARM_EVALUATION else if ResultMayDiffer(AFinding) then REASON_RESULT_MAY_DIFFER else ''
   else if MatchText(AFinding.RuleId, GLOBAL_NAMING_RULES) then
   begin
     var Name: string:= NameAt(AFinding);
@@ -518,7 +552,8 @@ begin
     else if Name = '' then Result:= ''
     else if InStringLiteral(Name) then Result:= REASON_NAME_IN_STRING
     else if NamedByCounterpart(Name) then Result:= REASON_CROSS_PROJECT_REFERENCED;
-  end;
+  end
+  else if IsResultChangingFix(AFinding.RuleId) or ResultMayDiffer(AFinding) then Result:= REASON_RESULT_MAY_DIFFER;
 end;
 
 end.

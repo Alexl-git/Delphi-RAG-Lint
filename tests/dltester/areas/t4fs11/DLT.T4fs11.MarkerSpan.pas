@@ -59,9 +59,9 @@ const
   IdRtNoStale = 'and no review-marker-stale appeared';
   FixtureLines: array[0..30] of string = (
     'unit MarkerSpan;', '', 'interface', '', 'procedure P;', '', 'implementation', '', 'uses', '  System.SysUtils;', '',
-    'procedure P;', 'var', '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 3 do', '  begin',
-    '    S := S + Format(', '      '' [%d]'', [I]); // dl:ok concat-in-loop', '  end;', '  for I := 0 to 3 do', '  begin',
-    '    S := S + IntToStr(I); // dl:ok concat-in-loop', '  end;', '  for I := 0 to 3 do', '  begin', '    S := S + Trim(S);',
+    'procedure P;', 'var', '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 999 do', '  begin',
+    '    S := S + Format(', '      '' [%d]'', [I]); // dl:ok concat-in-loop', '  end;', '  for I := 0 to 999 do', '  begin',
+    '    S := S + IntToStr(I); // dl:ok concat-in-loop', '  end;', '  for I := 0 to 999 do', '  begin', '    S := S + Trim(S);',
     '  end;', '  Writeln(S); // dl:ok bare-except');
   FixtureTail: array[0..2] of string = ('end;', '', 'end.');
   RtUnit: array[0..21] of string = (

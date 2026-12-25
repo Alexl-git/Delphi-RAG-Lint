@@ -1,0 +1,215 @@
+drag-lint -- parts made by others
+=================================
+
+In the setup. The zip files hold the parts marked * and no others.
+* tree-sitter, tree-sitter-delphi13, tree-sitter-dfm   MIT            tree-sitter*-LICENSE.txt
+* delphi-tree-sitter (bindings, compiled in)           MIT            delphi-tree-sitter-LICENSE.txt
+* SQLite 3.45.3 (sqlite3.dll)                          public domain  https://www.sqlite.org/copyright.html
+* PCRE (regular expressions, compiled in with Delphi)  BSD            pcre-LICENSE.txt
+* Delphi run-time libraries, FireDAC (compiled in)     Embarcadero, compiled form
+* DevExpress VCL controls (compiled into               Developer Express, compiled form
+    dl-field-repo.exe; not in dl-field-repo-std.exe)
+* EurekaLog (error reports, compiled into              Neos Eureka, compiled form
+    dl-console.exe and drag-lint-view.exe)
+* Microsoft Visual C++ runtime (vcruntime140.dll)      Visual Studio redistributable code
+* Microsoft WebView2 loader 1.0.2903.40                BSD-style      WebView2-LICENSE.txt
+    (WebView2Loader.dll)
+  Microsoft WebView2 Evergreen Bootstrapper 1.3.331.7  Microsoft, unchanged; packaging it is allowed by
+    https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution
+  Graphviz 16.1.0 (dot.exe and its DLLs), unchanged    EPL-2.0        graphviz-EPL-2.0.txt
+    source: https://graphviz.org/download/source/ ; the libraries it brings are listed below
+  YADF formatter and its IDE plugin                    MPL-2.0        YADF-LICENSE.txt
+    source: https://github.com/Alexl-git/YADF
+  Node packages inside the VS Code extension           MIT / ISC      each package's licence file in the .vsix
+
+Libraries inside the Graphviz folder (bin\graphviz\bin), as the Graphviz project ships them for Windows, unchanged.
+The setup holds them; the zip files hold these texts but not the folder.
+
+How the versions are known: each third-party DLL there is byte-identical to the file in
+https://gitlab.com/graphviz/graphviz-windows-dependencies at commit ff985525b23a1a72ddb1a89482ea12233c3cbe85,
+the commit that release 16.1.0 of https://gitlab.com/graphviz/graphviz names. That repository builds with vcpkg
+and may apply vcpkg's patches (https://github.com/microsoft/vcpkg, folder ports) to the source named below.
+
+LGPL libraries (ANN, cairo, FriBidi, getopt-win32, GLib, gettext libintl, GTS, libiconv, Pango): they are the
+separate DLL files named in their blocks, and each can be replaced by a build of your own. "source:" says where
+the publisher offers the source of that version.
+
+Acknowledgements the licences ask for:
+  Portions of this software are copyright (C) 2022 The FreeType Project (www.freetype.org). All rights reserved.
+  This software is based in part on the work of the Independent JPEG Group.
+
+Each block: project, version, licence; then the files, the licence text(s) in this folder, the source of the
+text and of that version.
+
+Graphviz 16.1.0, EPL-2.0
+  files: dot.exe cdt.dll cgraph.dll cgraph++.dll gdtclft.dll gvc.dll gvc++.dll gvplugin_core.dll gvplugin_dot_layout.dll gvplugin_gd.dll gvplugin_gdiplus.dll gvplugin_kitty.dll gvplugin_neato_layout.dll gvplugin_pango.dll gvplugin_vt.dll gvplugin_webp.dll gvpr.dll pathplan.dll tcldot.dll tcldot_builtin.dll tclplan.dll xdot.dll
+  text: graphviz-EPL-2.0.txt
+  source: https://graphviz.org/download/source/
+
+ANN 1.1.2, LGPL-2.1 or later (version: from ANN.h beside the DLL in the dependency repository; the DLL itself states none)
+  files: ANN.dll
+  text: lib-ann.txt lib-ann-Copyright.txt
+  source: https://www.cs.umd.edu/~mount/ANN/Files/1.1.2/ann_1.1.2.tar.gz
+
+Brotli 1.1.0, MIT
+  files: brotlicommon.dll brotlidec.dll
+  text: lib-brotli.txt
+  source: https://github.com/google/brotli/tree/v1.1.0
+
+bzip2 1.0.8, bzip2 licence (BSD style)
+  files: bz2.dll
+  text: lib-bzip2.txt
+  source: https://sourceware.org/git/?p=bzip2.git;a=tree;h=refs/tags/bzip2-1.0.8
+
+cairo 1.18.0, offered as LGPL-2.1 or MPL-1.1; used here under LGPL-2.1
+  files: cairo-2.dll
+  text: lib-cairo.txt lib-cairo-LGPL-2.1.txt
+  source: https://cairographics.org/releases/cairo-1.18.0.tar.xz ; texts: https://gitlab.freedesktop.org/cairo/cairo/-/tree/1.18.0
+
+Expat 2.5.0, MIT
+  files: libexpat.dll
+  text: lib-expat.txt
+  source: https://github.com/libexpat/libexpat/tree/R_2_5_0 (text: expat/COPYING)
+
+Fontconfig 2.14.2, MIT style
+  files: fontconfig-1.dll
+  text: lib-fontconfig.txt
+  source: https://gitlab.freedesktop.org/fontconfig/fontconfig/-/tree/2.14.2
+
+FreeType 2.12.1, offered as FreeType Licence (FTL) or GPL-2.0; used here under the FTL
+  files: freetype.dll
+  text: lib-freetype.txt lib-freetype-FTL.txt
+  source: https://gitlab.freedesktop.org/freetype/freetype/-/tree/VER-2-12-1
+
+FriBidi 1.0.13, LGPL-2.1 or later
+  files: fribidi-0.dll
+  text: lib-fribidi.txt
+  source: https://github.com/fribidi/fribidi/releases/tag/v1.0.13
+
+getopt-win32 1.1.0.20220925 (version: vcpkg record), LGPL-3.0. NOT PROVED AT THE PUBLISHER: the repository the build names (github.com/xiaozhuai/getopt-win32, commit b69a586f) no longer answers; the LGPL text is the one shipped with the binary in the dependency repository, the GPL-3.0 text it refers to is the FSF's (from libiconv 1.17, file COPYING)
+  files: getopt.dll
+  text: lib-getopt-win32.txt lib-getopt-win32-GPL-3.0.txt
+  source: no address for the source of this version is known to answer
+
+gettext libintl 0.22.5, LGPL-2.1 or later
+  files: intl-8.dll
+  text: lib-gettext-libintl.txt
+  source: https://ftp.gnu.org/pub/gnu/gettext/gettext-0.22.5.tar.gz (text: gettext-runtime/intl/COPYING.LIB)
+
+GLib 2.78.4, LGPL-2.1 or later
+  files: gio-2.0-0.dll glib-2.0-0.dll gmodule-2.0-0.dll gobject-2.0-0.dll
+  text: lib-glib.txt
+  source: https://download.gnome.org/sources/glib/2.78/glib-2.78.4.tar.xz ; text: https://gitlab.gnome.org/GNOME/glib/-/blob/2.78.4/LICENSES/LGPL-2.1-or-later.txt
+
+GTS 0.7.6, GNU Library GPL 2 or later
+  files: gts.dll
+  text: lib-gts.txt
+  source: https://sourceforge.net/projects/gts/files/gts/0.7.6/gts-0.7.6.tar.gz
+
+HarfBuzz 9.0.0, Old MIT
+  files: harfbuzz.dll
+  text: lib-harfbuzz.txt
+  source: https://github.com/harfbuzz/harfbuzz/tree/9.0.0
+
+libffi 3.4.6, MIT
+  files: ffi-8.dll
+  text: lib-libffi.txt
+  source: https://github.com/libffi/libffi/tree/v3.4.6
+
+GD 2.3.3, GD licence
+  files: libgd.dll
+  text: lib-libgd.txt
+  source: https://github.com/libgd/libgd/tree/b5319a41286107b53daa0e08e402aa1819764bdc
+
+GNU libiconv 1.17, LGPL-2.1 or later (the library)
+  files: iconv-2.dll
+  text: lib-libiconv.txt
+  source: https://ftp.gnu.org/gnu/libiconv/libiconv-1.17.tar.gz
+
+libjpeg-turbo 3.0.1, IJG licence, modified BSD and zlib
+  files: jpeg62.dll
+  text: lib-libjpeg-turbo.txt lib-libjpeg-turbo-README-ijg.txt
+  source: https://github.com/libjpeg-turbo/libjpeg-turbo/tree/3.0.1
+
+XZ Utils liblzma 5.4.4, public domain
+  files: liblzma.dll
+  text: lib-liblzma.txt
+  source: https://github.com/tukaani-project/xz/tree/v5.4.4
+
+libpng 1.6.39 (built by vcpkg with the APNG patch), PNG Reference Library Licence
+  files: libpng16.dll
+  text: lib-libpng.txt
+  source: https://github.com/pnggroup/libpng/tree/v1.6.39
+
+libwebp 1.4.0, BSD-3-Clause, with patent grant
+  files: libwebp.dll libsharpyuv.dll
+  text: lib-libwebp.txt lib-libwebp-PATENTS.txt
+  source: https://github.com/webmproject/libwebp/tree/v1.4.0
+
+Pango 1.50.14, GNU Library GPL 2 or later
+  files: pango-1.0-0.dll pangocairo-1.0-0.dll pangoft2-1.0-0.dll pangowin32-1.0-0.dll
+  text: lib-pango.txt
+  source: https://download.gnome.org/sources/pango/1.50/pango-1.50.14.tar.xz ; text: https://gitlab.gnome.org/GNOME/pango/-/blob/1.50.14/COPYING
+
+PCRE2 10.43, BSD with exception
+  files: pcre2-8.dll
+  text: lib-pcre2.txt
+  source: https://github.com/PCRE2Project/pcre2/tree/pcre2-10.43
+
+pixman 0.43.4, MIT
+  files: pixman-1-0.dll
+  text: lib-pixman.txt
+  source: https://gitlab.freedesktop.org/pixman/pixman/-/tree/pixman-0.43.4
+
+Tcl 8.6.10, Tcl licence (BSD style)
+  files: tcl86t.dll
+  text: lib-tcl.txt
+  source: https://github.com/tcltk/tcl/tree/core-8-6-10
+
+LibTIFF 4.6.0, libtiff licence
+  files: tiff.dll
+  text: lib-tiff.txt
+  source: https://gitlab.com/libtiff/libtiff/-/tree/v4.6.0
+
+zlib 1.3.1, zlib licence
+  files: zlib1.dll
+  text: lib-zlib.txt
+  source: https://github.com/madler/zlib/tree/v1.3.1
+
+Microsoft Visual C++ runtime 14.44.35211.0, Visual Studio redistributable code
+  files: concrt140.dll msvcp140.dll msvcp140_1.dll msvcp140_2.dll msvcp140_atomic_wait.dll msvcp140_codecvt_ids.dll vcruntime140.dll vcruntime140_1.dll
+  text: none: Microsoft's terms for redistributable files, no text is shipped
+  source: https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files
+
+The other DLLs of the setup, listed again in the same form
+
+tree-sitter, MIT
+  files: tree-sitter.dll
+  text: tree-sitter-LICENSE.txt
+  source: https://github.com/tree-sitter/tree-sitter
+
+tree-sitter-delphi13, MIT
+  files: tree-sitter-delphi13.dll
+  text: tree-sitter-delphi13-LICENSE.txt
+  source: https://github.com/Alexl-git/tree-sitter-delphi13
+
+tree-sitter-dfm, MIT
+  files: tree-sitter-dfm.dll
+  text: tree-sitter-dfm-LICENSE.txt
+  source: https://github.com/Alexl-git/tree-sitter-dfm
+
+SQLite 3.45.3, public domain
+  files: sqlite3.dll
+  text: none: public domain
+  source: https://www.sqlite.org/copyright.html
+
+Microsoft WebView2 loader 1.0.2903.40, BSD style
+  files: WebView2Loader.dll
+  text: WebView2-LICENSE.txt
+  source: https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2903.40
+
+Not in the setup (bring your own; each is used only by the feature named)
+  RAD Studio and its Borland Database Engine           Embarcadero licence
+  Firebird client (fbclient.dll)                       https://firebirdsql.org/en/server-packages/
+  Visual Studio Code                                   https://code.visualstudio.com/download
+  Git, Mercurial                                       https://git-scm.com/download/win , https://www.mercurial-scm.org/downloads

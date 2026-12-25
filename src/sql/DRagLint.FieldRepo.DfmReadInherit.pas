@@ -267,6 +267,7 @@ function NewDfmrAncestry(const pLoad: TDfmrFormLoader): IDfmrAncestry; overload;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   Winapi.Windows, // FileClose is inline: without the unit it is not expanded (H2443)
   System.SysUtils,
   System.IOUtils,
@@ -684,7 +685,7 @@ begin
   Result := nil;
   VPas := ChangeFileExt(pDfm, EXT_PAS);
   if TFile.Exists(VPas) then
-    Result := UsedUnitsOf(TFile.ReadAllText(VPas));
+    Result := UsedUnitsOf(TSourceFile.ReadAllText(VPas));
   FUses.Add(LowerCase(pDfm), Result);
 end;
 
@@ -701,7 +702,7 @@ begin
   if TDirectory.Exists(pRoot) and (Length(TDirectory.GetFiles(pRoot, DPROJ_MASK)) > 0) then
   begin
     VProj := TDirectory.GetFiles(pRoot, DPROJ_MASK)[0];
-    for VMatch in TRegEx.Matches(TFile.ReadAllText(VProj), PAT_SEARCH_PATH) do
+    for VMatch in TRegEx.Matches(TSourceFile.ReadAllText(VProj), PAT_SEARCH_PATH) do
       for VEntry in VMatch.Groups[1].Value.Split([';']) do
         if (Trim(VEntry) <> '') and not VEntry.Contains(MACRO_OPEN) then
         begin
@@ -850,7 +851,7 @@ begin
     Note(Format('%s: inherited from an ancestor form, but no unit beside the DFM names it: ancestor not read', [VName]));
     Exit;
   end;
-  VAncestor := AncestorClassOf(TFile.ReadAllText(VPas), VHead.RootClass);
+  VAncestor := AncestorClassOf(TSourceFile.ReadAllText(VPas), VHead.RootClass);
   if VAncestor = '' then
   begin
     Note(Format('%s: %s declares no ancestor class for %s: ancestor not read', [VName, ExtractFileName(VPas),

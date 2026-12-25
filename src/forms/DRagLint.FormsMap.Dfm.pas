@@ -667,6 +667,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.StrUtils
   , System.IOUtils
   , System.Generics.Defaults

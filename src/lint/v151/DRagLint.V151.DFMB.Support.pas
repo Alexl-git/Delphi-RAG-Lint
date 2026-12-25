@@ -719,7 +719,7 @@ begin
   Result:= TDictionary<string, Boolean>.Create;
   PasPath:= ChangeFileExt(ADfmPath, '.pas');
   if not TFile.Exists(PasPath) then Exit;
-  Src:= EnsureUtf8Bytes(TFile.ReadAllBytes(PasPath));
+  Src:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(PasPath));
   Tree:= ParseDelphiUtf8(Src, PasPath);
   try
     if Tree <> nil then CollectDataFieldTargets(Tree.RootNode, Src, Result);

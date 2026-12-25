@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLInProcStateTest.HoverAfterDocumentOtherDb
+TDLInProcStateTest.IndexReleasesItsLock
+TDLInProcStateTest.LintAllClosesTheDb
+TDLInProcStateTest.MarkerTextInMultilineStringIsNotAMarker
+TDLInProcStateTest.NoOwnerNoteEveryRun
+TDLInProcStateTest.SecondFixOfSamePath
+TDLInProcStateTest.SpawnedIndexAfterInProcessIndex
+TDLInProcStateTest.SweepDeletesExitedWriterTmp

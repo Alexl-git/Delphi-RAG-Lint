@@ -45,6 +45,7 @@ function RunExplain(const pRuleId, pRulesDir: string; pJson: Boolean): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
 , System.IOUtils
 , System.JSON
@@ -180,7 +181,7 @@ begin
   if not TFile.Exists(Path) then Exit;
   Root:= nil;
   try
-    Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path, TEncoding.UTF8));
+    Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(Path, TEncoding.UTF8));
     if Root is TJSONObject then
     begin
       V:= TJSONObject(Root).GetValue(pKey);
@@ -201,7 +202,7 @@ var
 begin
   Result:= '';
   Lead:= '| `' + pId + '` |';
-  for Line in TFile.ReadAllLines(pFile) do
+  for Line in TSourceFile.ReadAllLines(pFile) do
     if Line.StartsWith(Lead) then
     begin
       Cells:= Line.Split(['|']);

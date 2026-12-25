@@ -290,6 +290,7 @@ function LossyOutputWarning(pCount: Integer): string;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.Classes,
   System.SyncObjs
@@ -577,7 +578,8 @@ type
 constructor TTextBlocks.Create(const pSink: TTextEmit; pBlockChars: Integer);
 begin
   inherited Create;
-  Assert(pBlockChars > 1, 'a block must hold a surrogate pair');
+  { no Assert: the compiler would put the path of this file into the program }
+  if pBlockChars <= 1 then raise EAssertionFailed.Create('a block must hold a surrogate pair');
   FSink:= pSink;
   SetLength(FBlock, pBlockChars);
   FMaxPiece:= StrToIntDef(System.SysUtils.GetEnvironmentVariable(TEXT_PIECE_LIMIT_ENV), 0);
@@ -711,7 +713,7 @@ begin
   Folder:= ExtractFilePath(pPath);
   if (Folder <> '') and not TDirectory.Exists(Folder) then
   try
-    TDirectory.CreateDirectory(Folder);
+    CreateFolderIfMissing(Folder);
   except
     if not TDirectory.Exists(Folder) then raise; { a peer made it first: fine }
   end;

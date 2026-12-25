@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint warm-rule-cache --db <project.sqlite>` computes the whole-project lint rules (`circular-uses`, `enum-helper-separate-units`, `duplicate-global-decl`) for a project index and stores them, so the next lint of any unit is a cache hit. Every project index run warms the cache itself; `--detached` runs it in the background. The cache folder keeps the 500 entries used last and none older than 30 days (2.8).",
     "when": "Use it when a one-unit lint is slow only the first time after an index change, or when you want to prepare the cache right after a reindex (for example in a build script) without waiting for it.",
-    "example": "```text\ndrag-lint warm-rule-cache --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite\n```\n\nfills the cache and returns; a later `drag-lint lint Orders.pas --db _D-RAG\\App.sqlite` answers those rules from the cache.",
+    "example": "```text\ndrag-lint warm-rule-cache --db _D-RAG\\App.sqlite --library-db C:\\drag-lint-index\\library-Win32-D13.sqlite\n```\n\nfills the cache and returns; a later `drag-lint lint Orders.pas --db _D-RAG\\App.sqlite` answers those rules from the cache.",
     "flags": "--db names the project index; --library-db adds the platform library the rules need; --detached returns at once and warms in the background. The environment variable DRAGLINT_RULE_CACHE_WARM sets the default for index runs."
   },
   "wikiPage": "warm-rule-cache",
@@ -58,7 +58,7 @@
   "verified": {
     "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.6.0",
+    "build": "2.7.0",
     "surfaceHash": "b1f00d80ab1b4be410e5ec2d0d9fdf011c19aa4e6821470b1eac32d0970bef3d"
   }
 }

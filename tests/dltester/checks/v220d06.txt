@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220d06DfmMoveTest.BinaryHeaderRefused
+TDLV220d06DfmMoveTest.BinaryRoundTrip
+TDLV220d06DfmMoveTest.BinaryRoundTripRefused
+TDLV220d06DfmMoveTest.CrossDocumentReindents
+TDLV220d06DfmMoveTest.EncodingMismatchRefused
+TDLV220d06DfmMoveTest.ExtractAloneRemovesTheBlock
+TDLV220d06DfmMoveTest.InheritedObjectRefused
+TDLV220d06DfmMoveTest.InlineFrameMoves
+TDLV220d06DfmMoveTest.MoveIntoSelfRefused
+TDLV220d06DfmMoveTest.MoveKeepsEveryByte
+TDLV220d06DfmMoveTest.NameTakenRefused
+TDLV220d06DfmMoveTest.RealCorpusRoundTrip
+TDLV220d06DfmMoveTest.RootRefused

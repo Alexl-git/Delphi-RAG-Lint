@@ -1,5 +1,8 @@
 # Features
 
+Code intelligence for Delphi: explains, checks, documents and refactors your projects.
+It explains, checks, documents and refactors, and it is also a 2-way [field repository](field-repository) for database fields, forms and Delphi units.
+
 Everything drag-lint does, grouped. Counts on this page were taken from the
 running build (`drag-lint rules --json`), not written by hand.
 
@@ -115,6 +118,7 @@ Find symbols, callers, callees, text and types in the index.
 | [Find Usages](Find-Usages-context) | Structure form: Find Usages; `usages` |  |
 | [find-callees](find-callees) | `find-callees`; drag-lint > Uses & Dependencies > What This Routine Calls (callees)... |  |
 | [find-unit](find-unit) | `find-unit`; drag-lint > Uses & Dependencies > Find Unit for Symbol (add to uses)... |  |
+| [flow](flow) | `flow` |  |
 | [Gain (counted savings)](Gain-usage-log) | `gain` |  |
 | [Go to Declaration](Go-to-Declaration) | Structure form: Go to Declaration |  |
 | [Go to Definition](Go-to-Definition) | drag-lint > Go to Definition |  |
@@ -151,17 +155,17 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**745 rules. 166 have an auto-fix. 544 are on by default.** 588 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**757 rules. 166 have an auto-fix. 546 are on by default.** 600 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 289 | 48 |
+| bug-patterns | 295 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |
 | dead-code | 26 | 16 |
 | dependency-injection | 13 | - |
-| documentation | 9 | 6 |
+| documentation | 10 | 6 |
 | field-repo | 11 | - |
 | firedac | 7 | 3 |
 | metrics | 8 | - |
@@ -170,14 +174,14 @@ Rules, autofix, suppression markers and project-wide checks.
 | other | 20 | 4 |
 | platform | 16 | 4 |
 | policy | 7 | - |
-| project-wide | 78 | 9 |
+| project-wide | 83 | 9 |
 | refactoring | 42 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
 | security | 76 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **745** | **166** |
+| **Total** | **757** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -186,6 +190,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Array index possibly out of range lint rule (index-possibly-out-of-range)](index-possibly-out-of-range) | `lint` |  |
 | [Autofix for fixable rules](autofix-wave) | `lint` |  |
 | [Bare re-raise and Equals overload lint rules (both OFF)](reraise-and-equals-rules) | `lint` |  |
+| [Blocking wait behind a form event lint rule (OFF)](ui-handler-reaches-blocking-wait) | `lint-all` |  |
 | [Bug-shape rules: comparisons and calculations that cannot mean what they say](bug-shape-rules) | `lint`; `lint-all` |  |
 | [CLI fixes in 1.51.1](v1511-cli-fixes) | `lint-all`; `rules`; `info`; `index`; `find-deadcode` |  |
 | [Complexity counts the if-expression](complexity-if-expression) | `lint-all` |  |
@@ -223,6 +228,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Faster lint-all project phase](lint-all-project-phase-speed) | `lint-all` |  |
 | [Field repository DFM lint rules (repo-size-drift and five more)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Field repository lookup lint rules (keyfields drift, dataset missing)](repo-lint-rules) | `lint-all`; `lint-all` |  |
+| [Field written but never read (lint rule)](field-written-never-read) | `lint-all` |  |
 | [Finalization reaching a unit already finalized (lint rule)](finalization-after-dependency) | `lint-all` |  |
 | [Fix all in project](Fix-all-in-project) | Structure form: Fix all in project |  |
 | [Fix all in unit](Fix-all-in-unit) | Structure form: Fix all in unit; `lint` |  |
@@ -231,6 +237,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fix tiers: certain, possible, suggestion](autofix-tiers) | `lint-all`; `lint-all`; `lint`; `rules` |  |
 | [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](fixed-array-counter-unchecked) | `lint` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
+| [Form files that fail to load (lint rules)](dfm-load-rules) | `lint-all` |  |
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |
 | [Format Whole Project with YADF](Format-Whole-Project-with-YADF) | drag-lint > Format Whole Project with YADF...; `format`; `index` |  |
 | [Format with YADF](Format-with-YADF) | drag-lint > Format with YADF; `format` |  |
@@ -272,7 +279,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 745 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 757 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
@@ -286,9 +293,11 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Misread-code rules: code that does not do what it seems to do](misread-code-rules) | `lint`; `lint-all` |  |
 | [Monitor on Self lint rule (OFF)](lock-on-shared-object) | `lint` |  |
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
+| [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](nil-use-and-hiding-rules) | `lint` |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |
 | [Opaque to analysis (lint rule)](opaque-to-analysis) | `lint-all` |  |
 | [Overflow tests, floating-point counters, NaN and random ranges](v210-number-rules) | `lint` |  |
+| [Override with another default value (lint rule, OFF)](override-changes-default-param) | `lint-all` |  |
 | [Parameter type too wide (lint rule)](parameter-type-too-wide) | `lint-all` |  |
 | [parameter-type-too-wide ON by default, with an autofix](v152-ptw) | `lint-all`; `lint` |  |
 | [Per-rule time budget in the rule frame (rule-skipped-budget)](rule-time-budget) | `lint`; `lint-all`; `index` |  |
@@ -298,6 +307,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Rename across every project that compiles a shared unit](Multi-Project-Rename) | `lint`; Structure form: Fix it; Structure form: Fix all in unit |  |
 | [Rescan this unit](Rescan-this-unit) | Structure form: Rescan this unit; `index` |  |
 | [Reserved words as names, implicit package imports, contract-unit globs](v152-atla-rules) | `lint`; `lint-all` |  |
+| [Reset that leaves a field out (lint rule, OFF)](reset-misses-field) | `lint-all` |  |
 | [review-marker-remeasured hint](Review-Marker-Remeasured) | procedure: `docs\wiki\Review-Marker-Remeasured.md` |  |
 | [RTL collection and environment lint rules](v151-rtl-collection-rules) | `lint`; `lint-all` |  |
 | [RTL string and path lint rules](v151-rtlstr-rules) | `lint` | experimental |
@@ -335,6 +345,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [unit-used-by-no-unit rule; unit-not-in-dpr outside the project roots](v152-proj2) | `lint-all` |  |
 | [Unquoted program path lint rule (OFF)](createprocess-unquoted-path) | `lint` |  |
 | [unused-parameter on stubs, duplicate-global-decl wording](unused-parameter-stub-210) | `lint-all` |  |
+| [User input inside a transaction lint rule](user-input-inside-transaction) | `lint-all` |  |
 | [warm-rule-cache](warm-rule-cache) | `warm-rule-cache` |  |
 | [Weak crypto and certificate-check taint rule](v220-taint-weak-crypto) | `lint-all` |  |
 | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](v169-sonar-4) | `lint`; `lint-all` |  |
@@ -351,6 +362,8 @@ DocInsight comments generated from the index, and drift detection.
 | [bookmarks](bookmarks) | `bookmarks`; `bookmarks-strip`; `bookmarks-restore` |  |
 | [dl:wiki concept blocks](Wiki-Blocks-Authoring) | `wiki`; procedure: `docs\wiki\Wiki-Blocks-Authoring.md` |  |
 | [Doc Comment Stub (symbol)](Doc-Comment-Stub-symbol) | drag-lint > Generate & Export > Doc Comment Stub (symbol)...; `generate-docs` |  |
+| [doc-coverage](doc-coverage) | `doc-coverage` |  |
+| [doc-cref-unresolved: references in doc comments that lead nowhere](doc-cref) | `lint-all` |  |
 | [doc-drift](doc-drift) | `doc-drift` |  |
 | [doc-engine-refresh: engine-written doc text is behind the index](doc-engine-refresh) | `lint-all` |  |
 | [doc-forget](Features) | `doc-forget`; drag-lint > Generate & Export > Forget Documentation Project Tag...; drag-lint > Generate & Export > List Documentation Project Tags |  |
@@ -458,6 +471,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Export Graph (DOT)](Export-Graph-DOT) | drag-lint > Generate & Export > Export Graph (DOT)...; drag-lint > Generate & Export > Interactive Graph...; `graph` |  |
 | [Export to Obsidian](Export-to-Obsidian) | drag-lint > Generate & Export > Export to Obsidian...; `export obsidian` |  |
 | [Find Dead Code](Find-Dead-Code) | drag-lint > Code Quality > Find Dead Code...; `find-deadcode` |  |
+| [font-report](font-report) | `font-report` |  |
 | [Forms for testers (CSV)](Generate-Test-Helper-CSV) | drag-lint > Reports > Forms for testers (CSV)...; `forms-csv` |  |
 | [Graphs in drag-lint](Graphs-in-drag-lint) | procedure: `docs\wiki\Graphs-in-drag-lint.md` |  |
 | [Halstead counts and maintainability index (metrics)](smell-rules-g60-and-halstead) | `metrics` |  |
@@ -567,7 +581,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [MCP get_neighbors](MCP-Get-Neighbors) | `mcp get_neighbors` |  |
 | [MCP server](Register-MCP-Server) | `mcp find_symbol`; `mcp find_usages`; `mcp find_callers`; `mcp lint`; `mcp get_symbol_doc`; `mcp find_by_doc_tag`; `mcp find_undocumented`; `mcp get_impact`; `mcp get_neighbors`; `mcp shortest_path`; `mcp get_implementors`; `mcp get_wiring`; `mcp get_surface`; `mcp get_slice`; `mcp get_context_bundle`; `mcp get_type_at_position`; `mcp rename_symbol`; `mcp run_ast_checks`; `mcp run_compile_check` |  |
 | [MCP shortest_path](MCP-Shortest-Path) | `mcp shortest_path` |  |
-| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload` |  |
+| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload`; `mcp uses_audit`; `mcp unit_cycles`; `mcp call_tree`; `mcp type_ancestors`; `mcp helpers_of`; `mcp happens_before`; `mcp flow` |  |
 | [Output encoding (--output-encoding)](output-encoding) | `sql` |  |
 | [project-context](project-context) | `project-context` |  |
 | [Register the MCP server (Claude Code, VS Code, Cursor)](Register-MCP-Server) | `mcp-config` |  |

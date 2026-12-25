@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240IsoWrite24Test.ControlOwnDbNotRefused
+TDLV240IsoWrite24Test.ControlOwnDbWriteLanded
+TDLV240IsoWrite24Test.FbSnapshotRefusesForeignDb
+TDLV240IsoWrite24Test.ForeignDbLeftUntouched
+TDLV240IsoWrite24Test.IndexDirRefusesForeignDb
+TDLV240IsoWrite24Test.IndexProjectRefusesForeignDb
+TDLV240IsoWrite24Test.LibraryDbOpenedReadOnlyStillUsed
+TDLV240IsoWrite24Test.PurgeLocalsRefusesForeignDb
+TDLV240IsoWrite24Test.ReconcileProjectRefusesForeignDb
+TDLV240IsoWrite24Test.RefreshFindingsRefusesForeignDb
+TDLV240IsoWrite24Test.UsesRecoverRefusesForeignDb

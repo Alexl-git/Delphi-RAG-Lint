@@ -47,6 +47,7 @@ function MetricsSnapshotLine(const pReport: TMetricsReport; const pSavedAt: stri
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Math, // dl:unit System.Classes accepted -- fmCreate and dupIgnore are the stream-mode and list-duplicate consts that travel with the TFileStream / TStringList types this unit uses
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
@@ -400,7 +401,7 @@ begin
     finally
       LStream.Free;
     end;
-    for var LLine in TFile.ReadAllLines(LPath, TEncoding.UTF8) do
+    for var LLine in TSourceFile.ReadAllLines(LPath, TEncoding.UTF8) do
       if Trim(LLine) <> '' then
         Inc(pCount);
     Result:= True;
@@ -424,7 +425,7 @@ begin
   if not FileExists(pPath) then
     Exit(True);
   try
-    LLines:= TFile.ReadAllLines(pPath, TEncoding.UTF8);
+    LLines:= TSourceFile.ReadAllLines(pPath, TEncoding.UTF8);
   except
     on E: Exception do
     begin

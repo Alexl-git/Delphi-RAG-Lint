@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169PpIncLspTest.L1_L4_LspSession
+TDLV169PpIncLspTest.U1_InactiveLineRanges
+TDLV169PpIncLspTest.U2_IntersectHosts
+TDLV169PpIncLspTest.U3_PinnedHost
+TDLV169PpIncStoreTest.P1_FileIncludesControl
+TDLV169PpIncStoreTest.X1_TwoAnswersWithHosts
+TDLV169PpIncStoreTest.X2_BoundedRows
+TDLV169PpIncStoreTest.X3_IncrementalFoldAndSweep

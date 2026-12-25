@@ -8,7 +8,7 @@
   "summary": "Starts the MCP (Model Context Protocol) stdio server, for AI clients such as Claude or Cursor to query a drag-lint index",
   "intro": "Read this when you want an AI assistant such as Claude or Cursor to query a drag-lint index: serve starts an MCP stdio server over the database you give it. The IDE does not use it; the IDE uses lsp.",
   "help": {
-    "what": "`drag-lint serve --db <file.sqlite>` starts the MCP (Model Context Protocol) stdio server over the index you give it, so an AI client such as Claude or Cursor can call the drag-lint tools (find_symbol, find_callers, get_context_bundle and the others). The IDE does not use it; the IDE uses `drag-lint lsp`.",
+    "what": "`drag-lint serve --db <file.sqlite>` starts the MCP (Model Context Protocol) stdio server over the index you give it, so an AI client such as Claude or Cursor can call the drag-lint tools (find_symbol, find_callers, get_context_bundle and the others). The IDE does not use it; the IDE uses `drag-lint lsp`. A file that another program holds is named in the answer of the tool (2.7).",
     "when": "Use it when you wire an AI assistant to a project: register `drag-lint serve --db <index>` as an MCP server in the client's configuration.",
     "example": "```text\ndrag-lint serve --db _D-RAG\\App.sqlite\n```\n\nwaits for MCP messages on stdin. In an MCP client configuration give this command and its arguments as the server's command line.",
     "flags": "`--db <file.sqlite>` is repeatable and every index is opened; with none, the project index and every library section are used. `--json` selects JSON output where a tool offers it."
@@ -52,9 +52,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.6.0",
     "surfaceHash": "fa96c66270070b9a25eef4c41eceb5ff347dd0b7d32bba5f00d9fdbb851acda7"
   }
 }

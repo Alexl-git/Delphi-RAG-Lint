@@ -1,0 +1,81 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2509DotfixTest.TPs2509DotfixCheck
+	.H1 env wins
+	.H2 env naming a missing file falls through to settings
+	.H3 settings "dot" beats PATH
+	.H4 PATH beats known folders
+	.H5 known folder beats GraphWiz
+	.H6 GraphWiz newest version
+	.H7 nothing found -> empty
+	.R1 no runner hard-codes the GraphWiz folder
+	.R2 unfindable dot: the Site2Depth twin SKIPs (DotExe empty -> Assert.Pass SKIP: DotSkipReason)
+	.helper exists
+@TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck
+	.H-CTRL.1
+	.H-CTRL.2
+	.H-CTRL.3
+	.H-CTRL.4
+	.H-CTRL.5
+	.H-HUNG.1
+	.H-REF.1
+	.H-STOP.1
+	.H-STOP.2
+	.H-STOP.3
+	.H-STOP.4
+	.H-STOP.5
+	.H-STOP.6
+	.H-STOP.7
+	.H-STOP.8
+@TDLPs2509PipemodConformanceTest.TPs2509PipemodConformanceCheck
+	.csv-exe
+	.excel-exe
+	.fake-exe
+	.firebird
+	.paradox-exe
+@TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck
+	.H-CRED.1
+	.H-CRED.2
+	.H-CRED.3
+	.H-DISC.1
+	.H-DISC.2
+	.H-DISC.3
+	.H-DRY.1
+	.H-DRY.2
+	.H-DRY.3
+	.H-EXP.1
+	.H-EXP.2
+	.H-EXP.3
+	.H-EXP.4
+	.H-EXP.5
+	.H-EXP.6
+	.H-EXP.7
+	.H-HELP.1
+	.H-HELP.2
+	.H-HELP.3
+	.H-HELP.4
+	.H-KILL-HOST.1
+	.H-KILL-HOST.2
+	.H-KILL-HOST.3
+	.H-KILL-HOST.4
+	.H-KILL-HOST.5
+	.H-KILL-MOD.1
+	.H-KILL-MOD.2
+	.H-KILL-MOD.3
+	.H-LIST.1
+	.H-LIST.2
+	.H-LIST.3
+	.H-MOD.1
+	.H-MOD.2
+	.H-MOD.3
+	.H-MOD.4
+	.H-MOD.5
+	.H-MOD.6
+	.H-MOD.7
+	.H-MOD.8
+	.H-MOD.9
+	.H-NEW.1
+	.H-NEW.2
+	.H-NEW.3
+TDLTPs2509PmKitTest.MismatchIsOneFailure
+TDLTPs2509PmKitTest.MismatchNamesBothVersions

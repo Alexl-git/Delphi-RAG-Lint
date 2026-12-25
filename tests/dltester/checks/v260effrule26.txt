@@ -1,0 +1,42 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260QueryMemoTest.V260QueryMemoCheck
+	.NEG: a batch fill of a second cache behind one probe
+	.NEG: a cached answer computed with an object made here
+	.NEG: cached routines that call each other
+	.PC: a cached answer that writes an object looked up in an own list fires
+	.PC: a cached answer that writes an object of an own list fires
+	.PC: the batch fill beside a plain field write fires
+	.PC: the call cycle with a plain field write fires
+	.index exit 0
+@TDLTV260effrule26CacheFillTest.V260effrule26Check
+	.batch_fill
+	.batch_unread
+	.chain
+	.config_refused
+	.else_fill
+	.exit_block
+	.fill_and_clear
+	.fill_and_counter
+	.first_time
+	.first_time_early
+	.inline_var
+	.nested_probe
+	.obj_param_cache
+	.obj_param_collect
+	.obj_param_field
+	.obj_param_memo
+	.obj_param_rx
+	.obj_param_write
+	.other_key
+	.out_to_field
+	.read_ahead
+	.rec_param_copy
+	.recursive_out
+	.rx_const_param
+	.rx_field
+	.rx_param
+	.rx_param_and_global
+	.rx_param_assigned
+	.rx_param_other_lib
+	.unprobed_fill

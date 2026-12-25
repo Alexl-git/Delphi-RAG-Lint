@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210parwalkWorkersTest.AllRunsExitZero
+TDLV210parwalkWorkersTest.EightWorkersRowsIdentical
+TDLV210parwalkWorkersTest.FourWorkersRowsIdentical
+TDLV210parwalkWorkersTest.MemoryManagerOnlyWithWorkers
+TDLV210parwalkWorkersTest.PoolIsCapped
+TDLV210parwalkWorkersTest.PoolRunsAtTheRequestedCount
+TDLV210parwalkWorkersTest.SixWorkersRowsIdentical
+TDLV210parwalkWorkersTest.WorkerFailureIsTheSkipOfThatFile
+TDLV210parwalkWorkersTest.WorkerFailureLosesOnlyThatFile
+TDLV210parwalkWorkersTest.WorkerFailureNamesTheFileWithoutHang
+TDLV210parwalkWorkersTest.WorkerFailureOnTheLastFileIsASkip

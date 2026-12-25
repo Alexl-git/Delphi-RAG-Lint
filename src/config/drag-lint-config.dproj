@@ -83,6 +83,8 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.FormText.pas"/>
         <DCCReference Include="..\common\DRagLint.UI.Theme.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.Manifest.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.Plan.pas"/>

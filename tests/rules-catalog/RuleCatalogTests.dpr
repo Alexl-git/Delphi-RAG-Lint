@@ -2,6 +2,8 @@ program RuleCatalogTests;
 {$APPTYPE CONSOLE}
 uses
   System.SysUtils, System.IOUtils, System.Generics.Collections,
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.Lint.Compliance in '..\..\src\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Lint.RuleCatalog in '..\..\src\lint\DRagLint.Lint.RuleCatalog.pas',
   DRagLint.Lint.TargetCompiler in '..\..\src\lint\DRagLint.Lint.TargetCompiler.pas';

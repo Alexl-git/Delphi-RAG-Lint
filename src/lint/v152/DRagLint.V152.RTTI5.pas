@@ -117,6 +117,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Lint.RttiRules
   , DRagLint.V152.RTTI5.Support
   ;
@@ -129,12 +130,12 @@ end;
 class function TV152RTTI5Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
-  { rtti-unavailable is OFF by default: an explicit --rule or a config that enables it opts in. }
-  if not (SameText(ACtx.NarrowRule, RTTI_UNAVAILABLE_RULE) or ACtx.Cfg.ShouldKeep(RTTI_UNAVAILABLE_RULE, True)) then Exit;
+  { rtti-unavailable is ON by default since 1.67: only a config that disables it stops this part. }
+  if not (SameText(ACtx.NarrowRule, RTTI_UNAVAILABLE_RULE) or ACtx.Cfg.ShouldKeep(RTTI_UNAVAILABLE_RULE, False)) then Exit;
   if not SameText(ExtractFileExt(ACtx.Path), '.pas') or not TFile.Exists(ACtx.Path) then Exit;
   var Text: string;
   try
-    Text:= TFile.ReadAllText(ACtx.Path);
+    Text:= TSourceFile.ReadAllText(ACtx.Path);
   except  // dl:ok try-except-swallowed@0290 -- REVIEWED 2026-11-17 v152 RTTI5: an unreadable file is skipped, as in CollectRttiUnavailable
     on EInOutError do Exit;
     on EEncodingError do Exit;

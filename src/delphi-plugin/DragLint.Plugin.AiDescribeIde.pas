@@ -49,6 +49,8 @@ uses
   , Vcl.Controls
   , Vcl.StdCtrls
   , Vcl.ExtCtrls
+  , DRagLint.Core.JobObject
+  , DragLint.Plugin.Dialogs
   , DragLint.Plugin.ThemeHook
   ;
 
@@ -57,19 +59,6 @@ const
   KILL_EXIT = 1;
   KILL_WAIT_POLLS = 40;
   TIMEOUT_EXIT = -2;
-  FORM_WIDTH = 640;
-  FORM_HEIGHT = 420;
-  PROMPT_WIDTH = 380;
-  PROMPT_HEIGHT = 130;
-  GAP = 8;
-  PROMPT_LABEL_H = 16;
-  PROMPT_EDIT_Y = 32;
-  PROMPT_EDIT_H = 24;
-  BAR_HEIGHT = 38;
-  CLOSE_WIDTH = 90;
-  BUTTON_W = 80;
-  BUTTON_Y = 80;
-  BUTTON_H = 26;
 
 var
   GLastBundle: string = '';
@@ -132,7 +121,7 @@ begin
     Cmd:= pCmdLine;
     UniqueString(Cmd);
     { lpApplicationName is the resolved engine exe; the page validates the one free-text argument (IsSafeEndpoint) and quotes it }
-    if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then Exit;
+    if not CreateProcessOwnHandles(PChar(pExe), PChar(Cmd), CREATE_NO_WINDOW, SI, PI) then Exit;
     try
       CloseHandle(InRead);
       InRead:= 0;
@@ -178,95 +167,21 @@ begin
   end;
 end;
 
-/// <summary>The one place the code-built dialogs of this unit get a pixel box (fixed-size modal prompt).</summary>
-procedure Place(pCtrl: TControl; pX, pY, pW, pH: Integer);
-begin
-  pCtrl.SetBounds(pX, pY, pW, pH);
-end;
-
 function PromptSecret(const pTitle, pPrompt: string; out pSecret: string): Boolean;
+const
+  MASK = #31; { IdeInputQuery hides the typed text }
 begin
   pSecret:= '';
-  var F:= TForm.CreateNew(nil);
-  try
-    F.Caption:= pTitle;
-    F.BorderStyle:= bsDialog;
-    F.Position:= poScreenCenter;
-    F.ClientWidth:= PROMPT_WIDTH;
-    F.ClientHeight:= PROMPT_HEIGHT;
-    var Holder:= TPanel.Create(F);
-    Holder.Parent:= F;
-    Holder.Align:= alClient;
-    Holder.BevelOuter:= bvNone;
-    var L:= TLabel.Create(F);
-    L.Parent:= Holder;
-    Place(L, GAP, GAP, PROMPT_WIDTH - 2 * GAP, PROMPT_LABEL_H);
-    L.Caption:= pPrompt;
-    var E:= TEdit.Create(F);
-    E.Parent:= Holder;
-    Place(E, GAP, PROMPT_EDIT_Y, PROMPT_WIDTH - 2 * GAP, PROMPT_EDIT_H);
-    E.PasswordChar:= '*';
-    var Ok:= TButton.Create(F);
-    Ok.Parent:= Holder;
-    Place(Ok, PROMPT_WIDTH - 2 * BUTTON_W - 2 * GAP, BUTTON_Y, BUTTON_W, BUTTON_H);
-    Ok.Caption:= 'OK';
-    Ok.ModalResult:= mrOk;
-    Ok.Default:= True;
-    var Cancel:= TButton.Create(F);
-    Cancel.Parent:= Holder;
-    Place(Cancel, PROMPT_WIDTH - BUTTON_W - GAP, BUTTON_Y, BUTTON_W, BUTTON_H);
-    Cancel.Caption:= 'Cancel';
-    Cancel.ModalResult:= mrCancel;
-    Cancel.Cancel:= True;
-    F.ActiveControl:= E;
-    ThemeForm(F, TForm);
-    Result:= (F.ShowModal = mrOk) and (E.Text <> '');
-    if Result then
-      pSecret:= E.Text;
-    E.Text:= '';
-  finally
-    F.Free;
-  end;
+  Result:= IdeInputQuery(pTitle, MASK + pPrompt, pSecret) and (pSecret <> '');
 end;
 
 procedure ShowTextDialog(const pCaption, pText: string);
 begin
-  var F:= TForm.CreateNew(nil);
+  var Dlg: TForm:= BuildTextDialog(pCaption, pText);
   try
-    F.Caption:= pCaption;
-    F.BorderStyle:= bsSizeToolWin;
-    F.Position:= poScreenCenter;
-    F.ClientWidth:= FORM_WIDTH;
-    F.ClientHeight:= FORM_HEIGHT;
-    var Holder:= TPanel.Create(F);
-    Holder.Parent:= F;
-    Holder.Align:= alClient;
-    Holder.BevelOuter:= bvNone;
-    var Bar:= TPanel.Create(F);
-    Bar.Parent:= Holder;
-    Bar.Align:= alBottom;
-    Bar.Height:= BAR_HEIGHT;  // dl:ok control-fixed-bounds@a3d2 -- REVIEWED 2026-12-21 AIDESC4: button bar of a fixed-size modal text window; the window is not scaled content
-    Bar.BevelOuter:= bvNone;
-    var Close:= TButton.Create(F);
-    Close.Parent:= Bar;
-    Close.Align:= alRight;
-    Close.Width:= CLOSE_WIDTH;  // dl:ok control-fixed-bounds@5a5b -- REVIEWED 2026-12-21 AIDESC4: button of a fixed-size modal text window; caption fixed (\Close\)
-    Close.AlignWithMargins:= True;
-    Close.Caption:= 'Close';
-    Close.ModalResult:= mrOk;
-    Close.Default:= True;
-    Close.Cancel:= True;
-    var M:= TMemo.Create(F);
-    M.Parent:= Holder;
-    M.Align:= alClient;
-    M.ReadOnly:= True;
-    M.ScrollBars:= ssBoth;
-    M.WordWrap:= False;
-    M.Lines.Text:= pText;
-    ThemeForm(F, TForm);
-    F.ShowModal;
+    Dlg.ShowModal;
   finally
-    F.Free;
+    Dlg.Free;
   end;
 end;
 

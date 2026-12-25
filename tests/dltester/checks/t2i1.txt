@@ -1,0 +1,462 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT2i1ConsoleTest.I1ConsoleCheck
+	.c1:a
+	.c1:b
+	.c1:db
+	.c2:a
+	.c2:b
+	.c2:db
+	.c3:a
+	.c3:b
+	.c3:db
+	.c4:a
+	.c4:b
+	.c4:db
+	.c5:a
+	.c5:b
+	.c5:db
+	.c6:a
+	.c6:b
+	.c6:db
+	.e1
+	.g0:a
+	.g0:b
+	.g0:db
+	.g1:a
+	.g1:b
+	.g1:db
+	.g2:a
+	.g2:b
+	.g2:db
+	.g3:a
+	.g3:b
+	.g3:db
+	.g4:a
+	.g4:b
+	.g4:db
+	.g5:a
+	.g5:b
+	.g5:db
+	.g6:a
+	.g6:b
+	.g6:db
+	.g7:a
+	.g7:b
+	.g7:db
+	.j1
+	.j2
+	.l1:a
+	.l1:b
+	.l1:db
+	.n1
+	.n2
+	.r1
+	.u1
+	.u2
+@TDLT2i1DfmTest.I1DfmCheck
+	.db-component-on-form:exact
+	.db-component-on-form:n
+	.dfm-action-and-onclick:exact
+	.dfm-action-and-onclick:n
+	.dfm-conflicting-accelerator:exact
+	.dfm-conflicting-accelerator:n
+	.dfm-conflicting-shortcut:exact
+	.dfm-conflicting-shortcut:n
+	.dfm-default-component-name:exact
+	.dfm-default-component-name:n
+	.dfm-duplicate-tab-order:exact
+	.dfm-duplicate-tab-order:n
+	.dfm-hint-inactive:exact
+	.dfm-hint-inactive:n
+	.disallowed-dfm-property:exact
+	.disallowed-dfm-property:n
+	.name:plain
+	.off:db-component-on-form
+	.off:dfm-hint-inactive
+	.on:dfm-action-and-onclick
+	.on:dfm-conflicting-accelerator
+	.on:dfm-conflicting-shortcut
+	.on:dfm-default-component-name
+	.on:dfm-duplicate-tab-order
+	.on:disallowed-dfm-property
+	.pol1
+	.pol2
+	.pol3
+@TDLT2i1ExprTest.I1ExprCheck
+	.boolean-comparison-precedence:fires
+	.boolean-comparison-precedence:n
+	.boolean-comparison-precedence:silent
+	.cat:boolean-comparison-precedence
+	.cat:contradictory-condition
+	.cat:duplicate-logical-operand
+	.cat:function-name-reads-itself
+	.cat:homoglyph-identifier
+	.cat:warnings-off-not-restored
+	.contradictory-condition:fires
+	.contradictory-condition:n
+	.contradictory-condition:silent
+	.duplicate-logical-operand:fires
+	.duplicate-logical-operand:n
+	.duplicate-logical-operand:silent
+	.function-name-reads-itself:fires
+	.function-name-reads-itself:n
+	.function-name-reads-itself:silent
+	.homoglyph-identifier:fires
+	.homoglyph-identifier:n
+	.homoglyph-identifier:silent
+	.lone
+	.warnings-off-not-restored:fires
+	.warnings-off-not-restored:n
+	.warnings-off-not-restored:silent
+@TDLT2i1FlowTest.I1FlowCheck
+	.D:absolute-overlay
+	.D:address-of-nested-routine
+	.D:constant-return
+	.D:managed-result-read-first
+	.D:redundant-field-init
+	.D:same-variable-two-var-params
+	.D:value-param-assigned
+	.D:var-param-never-written
+	.E:absolute-overlay
+	.E:constant-return
+	.E:redundant-field-init
+	.E:value-param-assigned
+	.E:var-param-never-written
+	.N:absolute-overlay
+	.N:address-of-nested-routine
+	.N:constant-return
+	.N:managed-result-read-first
+	.N:redundant-field-init
+	.N:same-variable-two-var-params
+	.N:value-param-assigned
+	.N:var-param-never-written
+	.W:absolute-overlay:fires
+	.W:absolute-overlay:n
+	.W:absolute-overlay:once
+	.W:absolute-overlay:silent
+	.W:address-of-nested-routine:fires
+	.W:address-of-nested-routine:n
+	.W:address-of-nested-routine:once
+	.W:address-of-nested-routine:silent
+	.W:constant-return:fires
+	.W:constant-return:n
+	.W:constant-return:once
+	.W:constant-return:silent
+	.W:managed-result-read-first:fires
+	.W:managed-result-read-first:n
+	.W:managed-result-read-first:once
+	.W:managed-result-read-first:silent
+	.W:redundant-field-init:fires
+	.W:redundant-field-init:n
+	.W:redundant-field-init:once
+	.W:redundant-field-init:silent
+	.W:same-variable-two-var-params:fires
+	.W:same-variable-two-var-params:n
+	.W:same-variable-two-var-params:once
+	.W:same-variable-two-var-params:silent
+	.W:value-param-assigned:fires
+	.W:value-param-assigned:n
+	.W:value-param-assigned:once
+	.W:value-param-assigned:silent
+	.W:var-param-never-written:fires
+	.W:var-param-never-written:n
+	.W:var-param-never-written:once
+	.W:var-param-never-written:silent
+@TDLT2i1OrmRulesTest.I1OrmRulesCheck
+	.d:AOwner
+	.d:Foo
+	.d:NewValue
+	.d:OWNER
+	.d:Owner
+	.d:Source
+	.d:SourceFile
+	.d:Value
+	.d:value
+	.e:Value
+	.o:Foo
+	.o:Owner
+	.o:Source
+	.o:Value
+@TDLT2i1OwnFilterTest.I1OwnFilterCheck
+	.A1
+	.A10
+	.A11
+	.A12
+	.A13
+	.A2
+	.A3
+	.A4
+	.A5
+	.A6
+	.A7
+	.A8
+	.A9
+	.B1:UApp
+	.B1:UCommon
+	.B1:ULib
+	.B1:URegListed
+	.B1:UTp
+	.B1:UTpIn
+	.B1:UVend
+	.B2
+	.B3
+	.C1
+	.C2
+	.C3
+	.C4
+	.C5
+	.C6
+	.C7
+	.C8
+	.D1
+	.D10
+	.D11
+	.D12
+	.D13
+	.D14
+	.D15
+	.D2
+	.D3
+	.D4
+	.D5
+	.D6
+	.D7
+	.D8
+	.D9
+	.E1
+	.E2
+	.F1:ULib.pas
+	.F1:UTp.pas
+	.G1
+	.G2
+	.G3
+	.G4
+	.G5
+	.G6
+	.G7
+	.G8
+	.G9
+	.H0
+	.H1
+	.H2
+	.H3
+	.H4
+	.H5
+	.I1
+	.I2
+	.I3
+	.I4
+	.I5
+	.I6
+	.I7
+	.I8
+	.I9
+	.J1:bom
+	.J1:nobom
+	.J2:bom
+	.J2:nobom
+	.K1
+	.K2
+	.K3
+	.K4
+	.K5
+	.L1
+	.L2
+	.L3
+	.index
+@TDLT2i1RepoBkMsgTest.I1RepoBkMsgCheck
+	.m1
+	.m2
+	.m3
+	.m4
+	.m5
+	.m6
+	.m7
+@TDLT2i1SchemaTest.I1SchemaCheck
+	.copy-project
+	.defaults:message
+	.defaults:once
+	.defaults:once-named
+	.defaults:required-off
+	.exceptions
+	.gone-removed
+	.lint-file
+	.lint-file-norule
+	.missing-named-once
+	.restored
+	.retry-build
+	.retry-run
+	.schema-length-bound:local-off
+	.schema-length-bound:local-on
+	.schema-maxlen-drift:local-off
+	.schema-maxlen-drift:local-on
+	.schema-required-not-set:controls
+	.schema-required-not-set:fires
+	.schema-required-not-set:silent
+	.schema-required-not-set:silent-nofacts
+	.schema-required-not-set:silent-norepo
+	.schema-type-mismatch:controls
+	.schema-type-mismatch:fires
+	.schema-type-mismatch:silent
+	.schema-type-mismatch:silent-nofacts
+	.schema-type-mismatch:silent-norepo
+	.schema-unknown-column:controls
+	.schema-unknown-column:fires
+	.schema-unknown-column:silent
+	.schema-unknown-column:silent-nofacts
+	.schema-unknown-column:silent-norepo
+	.variants
+@TDLT2i1SlzIdxFpTest.I1SlzIdxFpCheck
+	.control
+	.db
+	.silent
+@TDLT2i1SqlTest.I1SqlCheck
+	.default
+	.field-by-name-in-loop:fires
+	.field-by-name-in-loop:n
+	.field-by-name-in-loop:silent
+	.ix-form
+	.noix-extra
+	.noix-five
+	.noix-form
+	.noix-missed
+	.opt-off
+	.opt-once
+	.query-in-loop:fires
+	.query-in-loop:n
+	.query-in-loop:silent
+	.sql-param-mismatch:fires
+	.sql-param-mismatch:n
+	.sql-param-mismatch:silent
+@TDLT2i1UiCallTest.I1UiCallCheck
+	.c0:a
+	.c0:b
+	.c0:db
+	.d1:a
+	.d1:b
+	.d1:db
+	.g0:a
+	.g0:b
+	.g0:db
+	.m1:a
+	.m1:b
+	.m1:db
+	.m2:a
+	.m2:b
+	.m2:db
+	.m3:a
+	.m3:b
+	.m3:db
+	.u1
+	.u2
+@TDLT2i1UpdOrmTest.I1UpdOrmCheck
+	.U1
+	.U10
+	.U11
+	.U12a
+	.U12b
+	.U13a
+	.U13b
+	.U2
+	.U3
+	.U4
+	.U5
+	.U6
+	.U7
+	.U7b
+	.U8:2
+	.U8:all
+	.U9
+@TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check
+	.B10a TMyQuery2 = class(TMyQuery) = class(TQuery), policy none: the insert is BLOCKED
+	.B10b the plan says the index was asked
+	.B10c control: TMyMem = class(TFDMemTable) in the same index is left alone
+	.B10d no index: the descendant is NOT known, and the plan says the classes are by name only
+	.B10e no index: a well-known third-party BDE descendant (TwwTable) is known by name
+	.B1a BDE full : a field insert is planned as for FireDAC
+	.B1a BDE no setting : a field insert is planned as for FireDAC
+	.B1b BDE full : the new handler and the grid item removal are unchecked, not blocked
+	.B1b BDE no setting : the new handler and the grid item removal are unchecked, not blocked
+	.B1c BDE full : --apply writes the checked field insert (positive control of B2d)
+	.B1c BDE no setting : --apply writes the checked field insert (positive control of B2d)
+	.B2a BDE none: the field insert is BLOCKED
+	.B2a BDE readonly: the field insert is BLOCKED
+	.B2b BDE none: the new handler is BLOCKED
+	.B2b BDE readonly: the new handler is BLOCKED
+	.B2c BDE none: the grid item removal is BLOCKED
+	.B2c BDE readonly: the grid item removal is BLOCKED
+	.B2d BDE none: --apply writes none of them
+	.B2d BDE readonly: --apply writes none of them
+	.B3 positive control: readonly leaves a FireDAC dataset alone
+	.B4 an unknown fieldrepo.bde value is refused (exit 1, names the key)
+	.B5 BDE full: deleting a persistent field is \(unchecked\)
+	.B5 BDE none: deleting a persistent field is BLOCKED: BDE not allowed in this project
+	.B5 BDE readonly: deleting a persistent field is BLOCKED: BDE dataset: read only \(project policy\)
+	.B5c positive control: readonly leaves the field delete of a FireDAC dataset alone
+	.B6a a form outside the project tree: the project of the repository decides (insert BLOCKED)
+	.B6b the plan names the policy and where it is from
+	.B6c control: no project anywhere -> full, and the plan SAYS it is the default for want of a project
+	.B6d --json carries it: bde[].dfm / policy / source
+	.B8 fieldrepo.bde = 0 (not a string) is refused: exit 1, names the key, plans nothing
+	.B8 fieldrepo.bde = ["none"] (not a string) is refused: exit 1, names the key, plans nothing
+	.B8 fieldrepo.bde = null (not a string) is refused: exit 1, names the key, plans nothing
+	.B8 fieldrepo.bde = true (not a string) is refused: exit 1, names the key, plans nothing
+	.B8 fieldrepo.bde = {"x": 1} (not a string) is refused: exit 1, names the key, plans nothing
+	.B9a the first form (full): its new handler is offered
+	.B9b the second form (readonly): its new handler is BLOCKED -- the first file does not decide for it
+	.B9c both policies are named
+	.E0 the repository with two OnGetText bodies
+	.E10 a column another property names: column and field BLOCKED
+	.E11a two fields with one handler name: the second event is BLOCKED naming both
+	.E11b selecting the blocked event is refused, the files stay as they were
+	.E12 an initialization block written begin..end.: the method is written before the block, the block is whole
+	.E12 nested begin / case / try before and inside it: the method is written before the block, the block is whole
+	.E1a a missing handler is an unchecked insert
+	.E1b only for a field with a body
+	.E2 --apply leaves the event out
+	.E3a --select: the DFM assigns the handler
+	.E3b the declaration after the components
+	.E3c the method: DLFR region, the macro is the component
+	.E3d nothing else in the unit and the DFM
+	.E3e a second plan: the handler is there, no event change
+	.E3f the form compiles, loads and the handler runs
+	.E3g repo gen-handlers finds the new region current
+	.E4a the new field and its event, the event unchecked
+	.E4b the event without its field is refused
+	.E4c field and event written
+	.E4d the form loads, the new field has its handler
+	.E5 a name the unit already has: BLOCKED
+	.E7 the tree-list column is a linked unchecked delete, the field is free
+	.E8 the field without its column is refused
+	.E9a column and field go from the DFM and the unit, nothing else
+	.E9b the form loads with one tree column
+@TDLT2i1V155GridcolTest.I1V155GridcolCheck
+	.G0 the repository with three graphical rows and one DL_GRID_COLUMNS place
+	.G1a the column of the only view, unchecked
+	.G1b its two handlers, unchecked
+	.G1c the DL_GRID_COLUMNS place: name and index
+	.G1d a column the form has plans nothing, and no "not written" warning
+	.G2 --apply leaves the columns out
+	.G3 a handler without its column is refused, nothing written
+	.G4a the DL_GRID_COLUMNS place: first column of GridView
+	.G4b the only view: after its last column, with both handlers
+	.G4c the declarations beside their neighbours
+	.G4d the handler declarations
+	.G4e the methods: a DLFR region each, the macro is the field component
+	.G4f nothing else in the unit and the DFM
+	.G5 the form compiles and loads, the columns at their index, the handler runs
+	.G6a a second plan has nothing more to do for the columns
+	.G6b read-dfm: the handlers hold the stored code, no field row changes
+	.G7a a name the unit already has: the column is BLOCKED
+	.G7b a blocked column gets no handlers; the other column is planned
+	.G7c no cxGraphics: OnCustomDrawCell BLOCKED, OnGetDisplayText unchecked
+	.G7d two views and no DL_GRID_COLUMNS row: not written, said why; the named place still is
+	.G8 BDE full: the new grid column is \(unchecked\)
+	.G8 BDE none: the new grid column is BLOCKED: BDE not allowed in this project
+	.G8 BDE readonly: the new grid column is BLOCKED: BDE dataset: read only \(project policy\)
+	.G8b BDE none: its handlers are not offered
+	.G8b BDE readonly: its handlers are not offered
+	.G8b control (full): its handlers are offered
+	.G8c BDE none: selecting it is refused, the DFM stays
+	.G8c BDE readonly: selecting it is refused, the DFM stays

@@ -44,6 +44,7 @@ procedure AddDfmRoots(pTree: TMenuTree; const pDb, pProject: string);
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
@@ -334,7 +335,7 @@ begin
   if not TFile.Exists(pPath) then
     raise EMenuTreeStale.CreateFmt('%s changed since it was indexed; reindex first: drag-lint index --project "%s" --db "%s"',
       [pPath, FProject, FDb]);
-  Bytes:= TFile.ReadAllBytes(pPath);
+  Bytes:= TSourceFile.ReadAllBytes(pPath);
   if (Length(Bytes) >= Length(BINARY_SIGNATURE)) and (TEncoding.ANSI.GetString(Bytes, 0, Length(BINARY_SIGNATURE)) = BINARY_SIGNATURE) then
   begin
     FTree.AddNote(Format('binary .dfm not read: %s', [pPath]));

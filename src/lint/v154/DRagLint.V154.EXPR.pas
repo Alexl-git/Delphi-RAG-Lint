@@ -116,13 +116,14 @@ type
 implementation
 
 uses
-  DRagLint.V154.EXPR.Support  // dl:ok uses-global-census@b1e4 -- REVIEWED 2026-11-24 INT-W2: the Support unit of the lane holds the rule ids; the pair travels together
+  DRagLint.V154.EXPR.Decided
+  , DRagLint.V154.EXPR.Support  // dl:ok uses-global-census@3e9a -- REVIEWED 2026-12-25 INT27: the Support unit of the lane holds the rule ids; the pair travels together
   ;
 
 class procedure TV154EXPRRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_DUP_OPERAND, 'bug-patterns', 'warning', 'The same Boolean operand twice in one and / or chain'));
-  ADecls.Add(V151Rule(RULE_CONTRADICTION, 'bug-patterns', 'warning', 'Comparisons of one variable with literals that cannot all hold in an and chain'));
+  ADecls.Add(V151Rule(RULE_CONTRADICTION, 'bug-patterns', 'warning', 'A condition that is always True or always False: comparisons that exclude each other, or a test decided earlier'));
   ADecls.Add(V151Rule(RULE_WARNINGS_OFF, 'bug-patterns', 'hint', 'Warnings switched off and never switched back on in the file'));
   ADecls.Add(V151Rule(RULE_NAME_READS_ITSELF, 'bug-patterns', 'warning', 'A function that assigns its own name reads it back: this is a recursive call, not the result'));
   ADecls.Add(V151Rule(RULE_BOOL_PRECEDENCE, 'bug-patterns', 'warning', 'Boolean comparison whose and / or binds tighter than the comparison'));
@@ -131,7 +132,16 @@ end;
 
 class function TV154EXPRRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 begin
-  Result:= CheckLogicalChains(ACtx) + CheckBooleanPrecedence(ACtx) + CheckFunctionNameReads(ACtx);
+  Result:= CheckLogicalChains(ACtx);
+  { a condition both checks judge is reported once }
+  for var F: TLintFinding in CheckDecidedConditions(ACtx) do
+  begin
+    var Known: Boolean:= False;
+    for var Old: TLintFinding in Result do
+      Known:= Known or (SameText(Old.RuleId, F.RuleId) and (Old.StartLine = F.StartLine) and (Old.StartCol = F.StartCol));
+    if not Known then Result:= Result + [F];
+  end;
+  Result:= Result + CheckBooleanPrecedence(ACtx) + CheckFunctionNameReads(ACtx);
 end;
 
 class function TV154EXPRRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@9646 -- REVIEWED 2026-11-24 v154 EXPR: fixed TV151 frame hook signature; the lane has no check here

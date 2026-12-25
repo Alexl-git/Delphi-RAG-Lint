@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210F09Test.AllScopeCommandLine
+TDLV210F09Test.CombosOfferEngineFlags
+TDLV210F09Test.DialogPreviewThenApply
+TDLV210F09Test.EditAfterPreviewDisablesApply
+TDLV210F09Test.NoUnitStartsAtAll
+TDLV210F09Test.RoutineAndDeferCommandLine
+TDLV210F09Test.UnitNameFromFile
+TDLV210F09Test.UnitScopeCommandLine

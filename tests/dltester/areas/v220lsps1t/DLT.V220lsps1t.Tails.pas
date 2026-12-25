@@ -32,6 +32,9 @@ type
     [Test] procedure T1_ControlNoDeathCompletes;
     /// <summary>The server dies after its 2nd answer, again after the restart: ONE restart, then INCOMPLETE, exit 3, never complete.</summary>
     [Test] procedure T2_DeathRestartsOnceThenIncomplete;
+    /// <summary>The same death, but the process lives on for a while after its pipes are closed: a broken pipe is a lost server, so
+    /// the counts are those of T2.</summary>
+    [Test] procedure T2b_SlowDeathIsADeathToo;
     /// <summary>A unit that does not compile: hovers answer null, they are counted as null, no crash, the run finishes.</summary>
     [Test] procedure T3_NonCompilingUnitCountsNulls;
     /// <summary>The server access-violates on the shutdown request after all 3 sites were answered: COMPLETE, exit 0, one warning line.</summary>
@@ -40,10 +43,10 @@ type
     [Test] procedure T5_AvMidRunStaysIncomplete;
     /// <summary>LSPINCOMPLETE24: the first hover of the session is answered -32800 "Request removed" (DelphiLSP 13.2 drops it
     /// while it loads the project): the site is asked once more and answered, so the run is COMPLETE, exit 0, error 0, retried 1.</summary>
-    [Test] [Category('v220lsps1t,v240lspincomplete24')] procedure T6_CancelledFirstHoverIsRetried;
+    [Test] [Category('v220lsps1t')] procedure T6_CancelledFirstHoverIsRetried;
     /// <summary>LSPINCOMPLETE24: every hover answers an error ("Server not responding"), the retry too: INCOMPLETE, exit 3,
     /// error 3, retried 3, and stderr names each lost site (file(line,col)) with DelphiLSP's reason.</summary>
-    [Test] [Category('v220lsps1t,v240lspincomplete24')] procedure T7_PersistentErrorNamesTheSites;
+    [Test] [Category('v220lsps1t')] procedure T7_PersistentErrorNamesTheSites;
   end;
 
 implementation
@@ -100,6 +103,7 @@ begin
   SetEnvironmentVariable('DRAGLINT_STUB_LOG', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_DIE_AFTER', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_DIE_CODE', nil);
+  SetEnvironmentVariable('DRAGLINT_STUB_DIE_SLOW', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_AV_ON', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_FAIL_FIRST', nil);
   FreeAndNil(FFx);
@@ -156,6 +160,12 @@ begin
   Assert.AreEqual(2, StubStarts, 'the original and the one restart, no third process');
   Assert.IsTrue(Num(R, 'answered') < 3, 'not all sites answered; ' + R.Out);
   Assert.IsTrue(Num(R, 'answered') >= 1, 'what was answered before the death is kept; ' + R.Out);
+end;
+
+procedure TDLV220Lsps1tTailsTest.T2b_SlowDeathIsADeathToo;
+begin
+  SetEnvironmentVariable('DRAGLINT_STUB_DIE_SLOW', '1500');
+  T2_DeathRestartsOnceThenIncomplete;
 end;
 
 procedure TDLV220Lsps1tTailsTest.T3_NonCompilingUnitCountsNulls;

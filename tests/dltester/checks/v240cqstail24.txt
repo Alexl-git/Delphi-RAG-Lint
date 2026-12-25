@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240cqstail24CacheMemoTest.V240cqstail24Check
+	.cache_bag_cleared_fires
+	.cache_built_once_silent
+	.cache_cleared_fires
+	.cache_exit_probe_silent
+	.cache_fill_every_call_fires
+	.cache_if_probe_silent
+	.cache_other_key_fires
+	.cache_plus_field_fires
+	.cache_probe_into_field_fires
+	.cache_unguarded_fires
+	.cache_wrong_branch_fires
+	.index

@@ -55,6 +55,7 @@ type
     FOnBeforeApply: TRefactorBeforeApply;
     FOnApplied: TRefactorApplied;
     FFieldControls: TArray<TControl>;
+    FLabelWidth: Integer;
     FPreview: TRefactorPreviewDoc;
     FPreviewedValues: TArray<string>;
     FBusy: Boolean;
@@ -102,9 +103,10 @@ type
     /// <param name="pSpec">Fields, verb, exe and fixed arguments.</param>
     /// <param name="pRunner">Runs a command line (DefaultRefactorRunner in the IDE, a stub in tests); must not be nil.</param>
     /// <param name="pIsModified">Whether a file's editor has unsaved changes (nil = never).</param>
+    /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
     /// <exception cref="EArgumentNilException">pRunner is nil.</exception>
     constructor CreateDialog(AOwner: TComponent; const pSpec: TRefactorDialogSpec; const pRunner: TRefactorRunner;
-      const pIsModified: TIsModified);
+      const pIsModified: TIsModified; pPPI: Integer = 0);
     /// <summary>Unregisters the dialog so a late run answer is dropped.</summary>
     destructor Destroy; override;
     /// <summary>The current value of every field, in field order (checklist: checked items, one per line; grid:
@@ -295,10 +297,11 @@ end;
 { ---- TRefactorDialog ---- }
 
 constructor TRefactorDialog.CreateDialog(AOwner: TComponent; const pSpec: TRefactorDialogSpec;
-  const pRunner: TRefactorRunner; const pIsModified: TIsModified);
+  const pRunner: TRefactorRunner; const pIsModified: TIsModified; pPPI: Integer);
 begin
   if not Assigned(pRunner) then raise EArgumentNilException.Create('TRefactorDialog: runner is nil');
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, pPPI);
+  ThemeUiFont(Font, CurrentPPI); { before the layout: the rows follow the height of the edits }
   FSpec:= pSpec;
   FRunner:= pRunner;
   FIsModified:= pIsModified;
@@ -314,6 +317,12 @@ destructor TRefactorDialog.Destroy;
 begin
   if GLiveDialogs <> nil then GLiveDialogs.Remove(Self);
   inherited Destroy;
+end;
+
+{ The caption of a row's label; a required field is starred. }
+function LabelText(const pField: TRefactorField): string;
+begin
+  Result:= pField.Caption + (if pField.Required then ' *' else '');
 end;
 
 procedure TRefactorDialog.BuildControls;
@@ -335,6 +344,11 @@ begin
   Fields.Align:= alTop;
   Fields.BevelOuter:= bvNone;
   Top:= ScaleValue(MARGIN);
+  { the label column takes the longest label in the font of the IDE }
+  Canvas.Font:= Font;
+  FLabelWidth:= ScaleValue(LABEL_WIDTH);
+  for var Field: TRefactorField in FSpec.Fields do
+    if Field.Kind <> rfkCheck then FLabelWidth:= Max(FLabelWidth, Canvas.TextWidth(LabelText(Field)) + ScaleValue(MARGIN));
   SetLength(FFieldControls, Length(FSpec.Fields));
   for var I: Integer:= 0 to High(FSpec.Fields) do
   begin
@@ -418,11 +432,14 @@ var
   H  : Integer;
   Ctl: TControl;
 begin
-  Lbl:= TLabel.Create(Self);
-  Lbl.Parent:= pParent;
-  Lbl.Caption:= pField.Caption + (if pField.Required then ' *' else '');
-  Lbl.Left:= ScaleValue(MARGIN);
-  Lbl.Top:= pTop + ScaleValue(LABEL_NUDGE);
+  if pField.Kind <> rfkCheck then { a check box carries its own caption }
+  begin
+    Lbl:= TLabel.Create(Self);
+    Lbl.Parent:= pParent;
+    Lbl.Caption:= LabelText(pField);
+    Lbl.Left:= ScaleValue(MARGIN);
+    Lbl.Top:= pTop + ScaleValue(LABEL_NUDGE);
+  end;
   case pField.Kind of
     rfkCombo:
       begin
@@ -455,7 +472,6 @@ begin
       end;
     rfkCheck:
       begin
-        Lbl.Caption:= '';
         var K: TCheckBox:= TCheckBox.Create(Self);
         K.Parent:= pParent;
         K.Caption:= pField.Caption;
@@ -508,7 +524,7 @@ begin
     Ctl:= E;
     H:= E.Height;
   end;
-  Ctl.Left:= ScaleValue(MARGIN + LABEL_WIDTH);
+  Ctl.Left:= ScaleValue(MARGIN) + FLabelWidth;
   Ctl.Top:= pTop;
   Ctl.Width:= pParent.ClientWidth - Ctl.Left - ScaleValue(MARGIN)
     - (if (pField.Kind = rfkGrid) and pField.RowButtons then ScaleValue(BUTTON_WIDTH + MARGIN) else 0);

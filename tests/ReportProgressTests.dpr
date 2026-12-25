@@ -15,6 +15,7 @@ program ReportProgressTests;
   The child is this exe in a child mode: it writes its pid, sleeps, and writes
   a marker only if it lives to the end of its sleep. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -22,6 +23,7 @@ uses
   Vcl.Forms,
   Vcl.ComCtrls,
   DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas', { v1.62 SHUTDOWN-AV }
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',

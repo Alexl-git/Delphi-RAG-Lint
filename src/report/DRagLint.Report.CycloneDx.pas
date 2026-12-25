@@ -41,6 +41,8 @@ const
   SBOM_UNKNOWN_SUPPLIER = 'unknown supplier';
   /// <summary>The CycloneDX specification version this unit writes.</summary>
   SBOM_SPEC_VERSION = '1.6';
+  /// <summary>The CycloneDX version written when the document lists fonts: component.isExternal exists from it on.</summary>
+  SBOM_SPEC_VERSION_FONTS = '1.7';
 
 type
   /// <summary>One row of the library catalogue (rules\sbom-libraries.json).</summary>
@@ -212,6 +214,14 @@ type
     Detail: string;
   end;
 
+  /// <summary>One font the application asks Windows for (2.7 --fonts).</summary>
+  TSbomFont = record
+    /// <summary>The font name.</summary>
+    Name: string;
+    /// <summary>Number of places in the project that set it.</summary>
+    Places: Integer;
+  end;
+
   /// <summary>What the `sbom` verb read: the application, its units and their uses edges.</summary>
   /// <remarks>
   /// Owns its lists. Not thread-safe.
@@ -240,7 +250,16 @@ type
     FExeIsPe: Boolean;
     FVexFile: string;
     FVulnerabilities: TList<TSbomVulnerability>;
+    FWithFonts: Boolean;
+    FFonts: TArray<TSbomFont>;
+    FUnknownFonts: Integer;
   public
+    /// <summary>True when the fonts were read: the document is then CycloneDX 1.7.</summary>
+    property WithFonts: Boolean read FWithFonts write FWithFonts;
+    /// <summary>The fonts, one per name; needed by the application and not delivered with it.</summary>
+    property Fonts: TArray<TSbomFont> read FFonts write FFonts;
+    /// <summary>Number of places whose font the source does not tell.</summary>
+    property UnknownFonts: Integer read FUnknownFonts write FUnknownFonts;
     /// <summary>The application name (metadata.component.name).</summary>
     property AppName: string read FAppName write FAppName;
     /// <summary>The application version, or '' = not stated (the member is then left out).</summary>
@@ -361,6 +380,7 @@ function BuildCycloneDx(const pModel: TSbomModel; const pCatalogue: TSbomCatalog
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.IOUtils, System.Masks, System.RegularExpressions,
   System.Generics.Defaults;
 
@@ -399,6 +419,7 @@ const
   CLinkedNo = 'no';
   CMetadataRef = 'metadata';
   CReasonStatic = 'statically linked into the application: the component has no file of its own in the delivery';
+  CReasonFont = 'a font is provided by the machine the application runs on, not by the delivery';
   CReasonNoExe = 'no delivered file given; pass --exe <file>';
   CScopeText = 'source closure of the project index; no MAP input: units linked from DCUs that no ' +
     'indexed source names, runtime packages and DLLs are not listed';
@@ -461,6 +482,7 @@ type
       pHasVersion, pHasLicence: Boolean);
     procedure AppBsiProps(const pProps: TJSONArray; const pRef: string);
     function VulnerabilityJson(const pVuln: TSbomVulnerability; const pApp: TSbomGroup): TJSONObject;
+    function FontJson(const pFont: TSbomFont; const pRef: string): TJSONObject;
   public
     constructor Create(const pModel: TSbomModel; const pCatalogue: TSbomCatalogue);
     destructor Destroy; override;
@@ -609,7 +631,7 @@ begin
   end;
   LRoot:= nil;
   try
-    LRoot:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
+    LRoot:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pPath, TEncoding.UTF8));
   except
     on E: Exception do
       pError:= E.Message;
@@ -1071,6 +1093,8 @@ begin
     LSlice:= LSlice + '+bsi';
   if FModel.VexFile <> '' then
     LSlice:= LSlice + '+vex';
+  if FModel.WithFonts then
+    LSlice:= LSlice + '+fonts';
   LProps.Add(Prop('sbom:slice', LSlice));
   LProps.Add(Prop('sbom:scope', if FModel.MapFile <> '' then CScopeMapText else CScopeText));
   LProps.Add(Prop('sbom:libraryIndex', if FModel.LibraryIndexUsed then CLibIndexYes else CLibIndexNo));
@@ -1091,6 +1115,9 @@ begin
   end;
   if FModel.VexFile <> '' then
     LProps.Add(Prop('sbom:vex', FModel.VexFile));
+  if FModel.WithFonts then
+    LProps.Add(Prop('sbom:fonts', Format('fonts set in forms and code; %d place(s) whose font the source does not tell are not listed',
+      [FModel.UnknownFonts])));
   if FModel.Bsi then
   begin
     LProps.Add(Prop('sbom:profile', CBsiProfile));
@@ -1100,6 +1127,25 @@ begin
     LProps.Add(Prop('sbom:bsiUnfilledCount', IntToStr(FUnfilled.Count)));
   end;
 end;
+
+{ A font is no part of the delivery: Windows or the customer provides it. CycloneDX 1.7 says that with isExternal; it has no type of
+  its own for a font and names fonts among the kinds of `file`. }
+function TSbomBuilder.FontJson(const pFont: TSbomFont; const pRef: string): TJSONObject;
+begin
+  Result:= TJSONObject.Create.AddPair(CJType, 'file').AddPair(CJBomRef, pRef).AddPair(CJName, pFont.Name);
+  Result.AddPair('scope', 'required').AddPair('isExternal', TJSONBool.Create(True));
+  var Props:= TJSONArray.Create;
+  Result.AddPair(CJProperties, Props);
+  Props.Add(Prop('font', 'needed, not delivered; the licence is not known to drag-lint'));
+  Props.Add(Prop('font:places', IntToStr(pFont.Places)));
+  if FModel.Bsi then
+  begin
+    Unfilled(Props, pRef, 'supplier', CReasonFont);
+    Unfilled(Props, pRef, 'version', CReasonFont);
+    Unfilled(Props, pRef, 'licence', CReasonFont);
+  end;
+end;
+
 { One CycloneDX vulnerabilities entry: affects = the distinct components of the affected units, else the application. }
 function TSbomBuilder.VulnerabilityJson(const pVuln: TSbomVulnerability; const pApp: TSbomGroup): TJSONObject;
 var
@@ -1163,7 +1209,7 @@ begin
   LComponents:= TJSONArray.Create;
   LDependencies:= TJSONArray.Create;
   Result:= TJSONObject.Create;
-  Result.AddPair('bomFormat', 'CycloneDX').AddPair('specVersion', SBOM_SPEC_VERSION);
+  Result.AddPair('bomFormat', 'CycloneDX').AddPair('specVersion', if FModel.WithFonts then SBOM_SPEC_VERSION_FONTS else SBOM_SPEC_VERSION);
   Result.AddPair('serialNumber', FModel.SerialNumber).AddPair(CJVersion, TJSONNumber.Create(1));
   Result.AddPair('components', LComponents);
   Result.AddPair('dependencies', LDependencies);
@@ -1181,6 +1227,13 @@ begin
     LDependsOn:= TJSONArray.Create;
     for LDep in LGroup.Deps do
       LDependsOn.Add(LDep);
+    if LGroup.Kind = gkApp then
+      for var Font in FModel.Fonts do
+      begin
+        var FontRef:= UniqueRef('font:' + Font.Name);
+        LComponents.Add(FontJson(Font, FontRef));
+        LDependsOn.Add(FontRef);
+      end;
     LDependencies.Add(TJSONObject.Create.AddPair('ref', LGroup.Ref).AddPair('dependsOn', LDependsOn));
   end;
   if FModel.VexFile <> '' then

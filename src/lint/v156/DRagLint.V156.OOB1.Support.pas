@@ -84,10 +84,12 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.RegularExpressions
   , System.StrUtils
   , System.Math
+  , DRagLint.Diagnostics.TestUnits
   ;
 
 const
@@ -138,7 +140,7 @@ function ReadLinesOf(const APath: string): TArray<string>;
 begin
   Result:= nil;
   try
-    if TFile.Exists(APath) then Result:= TFile.ReadAllLines(APath);
+    if TFile.Exists(APath) then Result:= TSourceFile.ReadAllLines(APath);
   except
     on Exception do
     Result:= nil;
@@ -256,7 +258,7 @@ begin
       begin
         LinesTried:= True;
         try
-          if TFile.Exists(APath) then Lines:= TFile.ReadAllLines(APath);
+          if TFile.Exists(APath) then Lines:= TSourceFile.ReadAllLines(APath);
         except
           on Exception do
           Lines:= nil;
@@ -372,6 +374,7 @@ begin
           Lines:= ReadLinesOf(Path);
           LinesRead:= True;
           if IsGeneratedUnitHeader(Lines) then Break;  { FPFIX25-10B: a generated table counts no site }
+          if IsTestSource(string.Join(#10, Lines)) then Break;  { a test spells the expected text out at the check }
         end;
         if InExternalClause(Lines, L.StartLine, L.StartCol) then Continue;
         var N: Integer;

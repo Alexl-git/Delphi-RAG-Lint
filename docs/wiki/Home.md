@@ -1,12 +1,20 @@
 # drag-lint
 
-An AST-exact index, linter and documentation engine for Delphi / Object Pascal.
+**Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
 
 drag-lint parses your source with tree-sitter, stores symbols, references and
 call edges in SQLite, and answers questions about them: *where is this declared*,
 *who calls it*, *what breaks if I change it*, *what is undocumented*, *what is
 wrong with it*. It ships as a command-line tool, a RAD Studio IDE plugin, and a
 language server.
+
+## What it does
+
+- **Explains:** [ask](ask), [charts](Diagrams-and-Charts), [impact](Impact-Blast-Radius-symbol), [project overview](Overview-first-turn).
+- **Checks:** lint rules, [data flow](taint-analysis), [SQL](sql-text-rules) and [form](form-unit-consistency-rules) checks, [fixes](Fix-all-in-project).
+- **Documents:** [doc comments](document), [doc checks](doc-drift), [static site](site).
+- **Refactors:** [rename](Rename-Symbol), [extract](extract-method), uses clean-up, [component conversion](Convert-Components).
+- **Field repository (2-way):** drag-lint is also a 2-way field repository on top of these groups. Field properties and event code go between the database, forms and data modules; DDL and Delphi units are generated from it. See [field-repository](field-repository).
 
 ## The one-paragraph model
 
@@ -45,7 +53,7 @@ does **not** run the exe in that folder. Always use `.\drag-lint.exe` or a full
 path. This is not hypothetical: it once produced 33,626 findings against the real
 14,764, silently, because an old binary answered.
 
-**Current release: v2.6.0** (extractor 2.6.0, resolver 2.6.0, index schema 30). The command line and the MCP tools are the supported interface, and they only grow: nothing is removed or changes its meaning without notice in the changelog; commands marked experimental can still change. The index file is an internal format that may change between versions: do not read it directly.
+**Current release: v2.7.0** (extractor 2.7.0, resolver 2.7.0, index schema 30). The command line and the MCP tools are the supported interface, and they only grow: nothing is removed or changes its meaning without notice in the changelog; commands marked experimental can still change. The index file is an internal format that may change between versions: do not read it directly.
 
 ## Start here
 

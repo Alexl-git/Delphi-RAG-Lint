@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV230tsfacts23FactsTest.V230tsfacts23Check
+	.index
+	.other_unbound_fires
+	.tmonitor_plus_global_fires
+	.tmonitor_sync_silent
+	.ts_mutating_cursor_fires
+	.ts_node_chain_silent
+	.ts_node_read_silent
+	.ts_parser_parse_fires

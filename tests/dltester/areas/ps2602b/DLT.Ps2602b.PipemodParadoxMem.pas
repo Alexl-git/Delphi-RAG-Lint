@@ -152,7 +152,7 @@ begin
     Rest(FRec, Ids, True, Why);
     Exit;
   end;
-  var Work: string:= TDLWorkDir.New('ps2602bmem');
+  var Work: string:= NewShortWork('ps2602bmem');
   try
     try
       Script(FRec, Work);

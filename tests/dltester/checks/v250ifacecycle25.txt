@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250ifacecycle25CycleTest.V250ifacecycle25Check
+	.index exits 0
+	.order_a: one finding at TAlphaA (line 12), Alpha first in message
+	.order_b: one finding at TAlphaB (line 8), Alpha first in message
+	.stable_3_runs: identical file/line/message over 3 runs
+	.strong_cycle_ctl: one finding in uCtl.pas
+	.two_cycles_two_findings: uOrdC.pas has 2
+	.unsafe_field_silent: no finding in uUnsafe.pas
+	.weak_field_silent: no finding in uWeak.pas
+	.wrapper_chain_fires: one finding in uWrap.pas

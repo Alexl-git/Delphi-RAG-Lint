@@ -207,6 +207,7 @@ function StaleCoverageFiles(const pData: TCoverageData; const pIndexedPaths: TAr
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.IOUtils, System.JSON,
   System.RegularExpressions, System.Generics.Collections, System.DateUtils,
   DRagLint.Core.CliError; // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
@@ -504,7 +505,7 @@ begin
       pError:= pFile + CBinaryReport;
       Exit(False);
     end;
-    Text:= TFile.ReadAllText(pFile);
+    Text:= TSourceFile.ReadAllText(pFile);
     pData.ReportTime:= TFile.GetLastWriteTime(pFile);
   except
     on E: Exception do
@@ -687,7 +688,7 @@ begin
   Result:= False;
   if not FileExists(CoverageSidecarPath(pDbPath)) then
     Exit;
-  var Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(CoverageSidecarPath(pDbPath), TEncoding.UTF8)) as TJSONObject;
+  var Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(CoverageSidecarPath(pDbPath), TEncoding.UTF8)) as TJSONObject;
   try
     if (Root = nil) or ((Root.GetValue<string>('schema', '') <> CSchema) and (Root.GetValue<string>('schema', '') <> CSchemaOld)) then
       Exit;

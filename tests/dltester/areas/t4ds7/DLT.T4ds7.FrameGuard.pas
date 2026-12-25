@@ -120,7 +120,7 @@ begin
   end;
   if not CliRepo.Contains('+ REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS') then
     Result:= Result + ['cli-repo-subs-message'];
-  var Cli: string:= SrcOf(pRoot, 'src\cli\DRagLint.CLI.pas');
+  var Cli: string:= SrcOf(pRoot, 'src\cli\DRagLint.CLI.QueryVerbs.pas');
   if not Cli.Contains('TryRunConceptRepoQuery(RepoQuery, RepoExit)') then
     Result:= Result + ['cli-concept-call'];
   if not Cli.Contains('DRagLint.Query.ConceptRepo') then
@@ -131,7 +131,7 @@ procedure FreshCopy(const pWork: string);
 begin
   if TDirectory.Exists(pWork) then
     TDirectory.Delete(pWork, True);
-  var Rels: TArray<string>:= ['src\cli\drag-lint.dpr', 'src\cli\drag-lint.dproj', 'src\cli\DRagLint.CLI.pas', 'src\cli\DRagLint.CLI.Repo.pas',
+  var Rels: TArray<string>:= ['src\cli\drag-lint.dpr', 'src\cli\drag-lint.dproj', 'src\cli\DRagLint.CLI.QueryVerbs.pas', 'src\cli\DRagLint.CLI.Repo.pas',
     'src\lint\v151\DRagLint.V151.Dispatch.pas', 'src\delphi-plugin\dclDragLintWizard.dpk', 'src\delphi-plugin\dclDragLintWizard.dproj',
     'src\delphi-plugin\DragLint.Plugin.Cmd.GridCopy.pas'];
   for var C: string in GCliUnits do
@@ -189,7 +189,7 @@ begin
         3: TFile.Delete(Work + '\src\sql\DRagLint.FieldRepo.ZipBackup.pas');  // dl:ok case-magic-numbers@1b6d -- REVIEWED 2026-12-06 DTEST4D: case label is the index of the runner break table, copied 1:1
         4: EditCopy(Work, 'src\index\DRagLint.Index.RepoCopy.pas', function(T: string): string begin Result:= TRegEx.Replace(T, '(?m)^unit\s+DRagLint\.Index\.RepoCopy', 'unit DRagLint.Index.RepoCopyX'); end);  // dl:ok case-magic-numbers@7b0a -- REVIEWED 2026-12-06 DTEST4D: case label is the index of the runner break table, copied 1:1
         5: EditCopy(Work, 'src\cli\DRagLint.CLI.Repo.pas', function(T: string): string begin Result:= DropLines(T, 'IsRepoGridCopySub\(pSub\) then Exit'); end);  // dl:ok case-magic-numbers@de2c -- REVIEWED 2026-12-06 DTEST4D: case label is the index of the runner break table, copied 1:1
-        6: EditCopy(Work, 'src\cli\DRagLint.CLI.pas', function(T: string): string begin Result:= T.Replace('TryRunConceptRepoQuery(RepoQuery, RepoExit)', 'False'); end);  // dl:ok case-magic-numbers@4d02 -- REVIEWED 2026-12-06 DTEST4D: case label is the index of the runner break table, copied 1:1
+        6: EditCopy(Work, 'src\cli\DRagLint.CLI.QueryVerbs.pas', function(T: string): string begin Result:= T.Replace('TryRunConceptRepoQuery(RepoQuery, RepoExit)', 'False'); end);  // dl:ok case-magic-numbers@4d02 -- REVIEWED 2026-12-06 DTEST4D: case label is the index of the runner break table, copied 1:1
       end;
       var Pr: TArray<string>:= FrameProblems(Work);
       FRec.Add('control: ''' + Names[K] + ''' makes the guard FAIL', Length(Pr) >= 1, string.Join(', ', Pr));

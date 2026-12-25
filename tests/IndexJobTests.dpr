@@ -25,10 +25,12 @@ program IndexJobTests;
   separate unit precisely so the string can be asserted without an IDE. The
   IDE-bound half is the AfterSave wiring in SaveNotifier, which is O-block work. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.StrUtils,
   DRagLint.Core.EngineHold in '..\src\core\DRagLint.Core.EngineHold.pas',
   DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas', { v1.62 SHUTDOWN-AV }
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',

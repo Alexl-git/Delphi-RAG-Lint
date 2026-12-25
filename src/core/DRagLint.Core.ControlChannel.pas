@@ -898,6 +898,7 @@ function BatchChannelPipeName: string;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.IOUtils
   , System.StrUtils { MatchText: BeatChannelEnabledFor }
   , System.Generics.Collections { TDictionary: GWriterDbs }
@@ -1650,7 +1651,7 @@ begin
   StderrLine('drag-lint LSP: control channel: ' + ALine);
   try
     P:= ControlAuditLogPath;
-    TDirectory.CreateDirectory(ExtractFileDir(P));
+    CreateFolderIfMissing(ExtractFileDir(P));
     { The file is shared by every engine of this user: each line names its writer. }
     TFile.AppendAllText(P, 'engine pid ' + IntToStr(GetCurrentProcessId) + ': ' + ALine + sLineBreak, TEncoding.ASCII);
   except

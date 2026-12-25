@@ -776,7 +776,7 @@ begin
     Exit;
   end;
 
-  RawBytes:= TFile.ReadAllBytes(Res.EnumFilePath);
+  RawBytes:= TSourceFile.ReadAllBytes(Res.EnumFilePath);
   Src     := TEncoding.ANSI.GetString(RawBytes);
 
   Lines:= TStringList.Create;

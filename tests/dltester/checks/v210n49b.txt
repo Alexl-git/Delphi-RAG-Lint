@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV210n49bConsoleSearchTest.Gui_EnterInTreePicksLeaf
+TDLTV210n49bConsoleSearchTest.Gui_EnterPicksVerb
+TDLTV210n49bConsoleSearchTest.Gui_EscClears
+TDLTV210n49bConsoleSearchTest.Gui_GroupHitIsATree
+TDLTV210n49bConsoleSearchTest.Gui_InitialsWildcardNone
+TDLTV210n49bConsoleSearchTest.Gui_MenuRowIsIdeOnly
+TDLTV210n49bConsoleSearchTest.Gui_RealCatalogueFindsVerb
+TDLTV210n49bConsoleSearchTest.Gui_TypeAheadFillsAndClears

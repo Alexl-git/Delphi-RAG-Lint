@@ -38,6 +38,12 @@ function SwapEnv(const pName, pValue: string): string;
 /// <param name="pWhy">Reason.</param>
 procedure Rest(pRec: TC4Rec; const pIds: TArray<string>; pOk: Boolean; const pWhy: string);
 
+/// <summary>A work folder short enough for the BDE (its net folder takes at most 126 characters): TDLWorkDir.New when that is
+/// short, else a folder of its own under %LOCALAPPDATA%, whatever temp folder the run has.</summary>
+/// <param name="pTag">Tag of the folder.</param>
+/// <returns>The new folder; drop it with TDLWorkDir.Drop.</returns>
+function NewShortWork(const pTag: string): string;
+
 implementation
 
 uses
@@ -54,6 +60,7 @@ const
   ENV_EXES = 'DL_PS2602B_EXES';
   BUILD_ERROR = '\[dcc\w*\] Error|: error |Fatal: | Error: ';
   LOG_TAIL = 800;
+  WORK_MAX = 60;  { leaves room for the fixture folders and the module's bde-private below it }
   EXE_SUBDIR = 'pipemod\exe';  { as deep as tests\pipemod\firebird: PipeModFirebirdTests.exe reads ..\..\fieldrepo\ from its own folder }
 
 var
@@ -70,6 +77,15 @@ procedure Rest(pRec: TC4Rec; const pIds: TArray<string>; pOk: Boolean; const pWh
 begin
   for var I: Integer:= pRec.Count to High(pIds) do
     pRec.Add(pIds[I], pOk, pWhy);
+end;
+
+function NewShortWork(const pTag: string): string;
+begin
+  Result:= TDLWorkDir.New(pTag);
+  if Length(Result) <= WORK_MAX then Exit;
+  TDLWorkDir.Drop(Result);
+  Result:= TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), 'dlt-' + pTag + '-' + TDLWorkDir.UniqueTag);
+  TDirectory.CreateDirectory(Result);
 end;
 
 class function TPrivateExe.Build(const pBat, pName: string): TPrivateExe;

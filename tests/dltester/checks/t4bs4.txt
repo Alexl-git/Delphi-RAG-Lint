@@ -1,0 +1,229 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4bs4AttrRulesTest.T1AttrRulesCheck
+	.UPriv: member-could-be-private fires at line 25
+	.UPriv: member-could-be-private fires at line 26
+	.UPriv: member-could-be-private fires at line 28
+	.UPriv: member-could-be-private silent at attributed line 21
+	.UPriv: member-could-be-private silent at attributed line 24
+	.control: --disable debug-display-placeholder silences it
+	.debug-display-placeholder is OFF by default
+	.debug-display-placeholder is a catalog row
+	.default OFF: no debug-display-placeholder finding without --rule
+	.fixture carries (+) and (-) markers
+	.fixture folder indexed
+	.lint-all reports the same lines
+	.lint: debug-display-placeholder fires at line 26
+	.lint: debug-display-placeholder fires at line 36
+	.lint: debug-display-placeholder fires at line 44
+	.lint: debug-display-placeholder fires at line 53
+	.lint: debug-display-placeholder silent at line 19
+	.lint: debug-display-placeholder silent at line 32
+	.lint: debug-display-placeholder silent at line 40
+	.lint: debug-display-placeholder silent at line 49
+	.lint: debug-display-placeholder silent at line 57
+	.message names the placeholder and the type
+@TDLT4bs4BkExtraTest.T1BkExtraCheck
+	.B08 control: Plain has no noreturn
+	.B08 uAttr.Fail directives has noreturn
+	.B08 uAttr.Fail2 directives has noreturn
+	.B08 uAttr.TFoo.Die directives has noreturn
+	.B09 A1 -> Baz (list, bare)
+	.B09 A2('q', 2) -> Baz (list, args)
+	.B09 ComponentPlatforms -> TFoo, arg $FFFF
+	.B09 Deprecated('x') -> Bar
+	.B09 Hidden -> Plain
+	.B09 Ref -> param A of Bar (decl)
+	.B09 S1 + S2(1) stacked -> property V
+	.B09 Weak -> F1 and F2 (multi-name field)
+	.B09 Weak -> FOwner
+	.B09 Weak line/col = 13:6
+	.B09 no interface attribute row without a target
+	.B09 reindex replaces rows (Hidden2 only)
+	.B09 rows total = 12 (11 decl + impl-header Ref)
+	.B09 table attributes exists
+	.B12 F()^.M -> F
+	.B12 F^.N -> F
+	.B12 G(1, 2)^.N -> G
+	.B12 P^.M -> P
+	.B12 control F().L -> F
+	.index built
+@TDLT4bs4BkRulefpSTest.T1BkRulefpSCheck
+	.B02 `on E:` read (line 27) before a later inline var E is silent
+	.B02 positive control: plain unassigned local (line 37) fires
+	.B35 OtherForm.edtB.DataField := (another instance) does NOT silence
+	.B35 Self.edtB.DataField := silences
+	.B35 bare edtB.DataField := silences
+	.B35 comment / string mentions do NOT silence
+	.B35 positive control: no assignment -> duplicate fires
+@TDLT4bs4BkRulefpTest.T1BkRulefpCheck
+	.default OFF from 2.4: silent without a config
+	.positive control fires in MarkAfterBad
+	.positive control fires in NssFromBad
+	.positive control fires in PickSxBad
+	.positive control fires in Rows6Bad
+	.positive control fires in Rows8Bad
+	.positive control fires in TargetsBad
+	.positive control fires in TryParseBad
+	.rules --json: default_enabled false (2.4)
+	.silent in MarkAfter (FP class fixed)
+	.silent in MarkOne (FP class fixed)
+	.silent in NssFrom (FP class fixed)
+	.silent in PickSx (FP class fixed)
+	.silent in PickSxRange (FP class fixed)
+	.silent in Rows6 (FP class fixed)
+	.silent in Rows7 (FP class fixed)
+	.silent in Rows8 (FP class fixed)
+	.silent in Targets (FP class fixed)
+	.silent in TryParse (FP class fixed)
+@TDLT4bs4CliB03DeadcodeUsedUnitTest.T1CliB03DeadcodeUsedUnitCheck
+	.--kind unit: only the orphan unit
+	.library: positive control -- the orphan unit IS listed
+	.library: the library root T2Lib is not listed
+	.library: uT2LibUnit (in T2Lib uses) is not a dead-code candidate
+	.program: T2Twice (never called) is still listed
+	.program: uT2LibUnit (in P2 uses) is not a dead-code candidate
+@TDLT4bs4CliD01D02InfoIndexTest.T1CliD01D02InfoIndexCheck
+	.D01: info text prints the extractor version (= info --json)
+	.D01: info text prints the grammar DLL identity
+	.D01: info text prints the resolver version (= info --json)
+	.D01: the ABI line is still labelled as an ABI
+	.D02: index --project Done line carries parse-errors=0
+	.D02: index <dir> Done line counts the broken file (parse-errors=1)
+@TDLT4bs4CliF3ResolveOnlyNoLibraryWarnsTest.T1CliF3ResolveOnlyNoLibraryWarnsCheck
+	.case: stderr warns "no library store attached ... pass --library-db"
+	.case: the run without a library KEEPS the stored targets (1.52 EXTR; 1.51.1 cleared them)
+	.control: --resolve-only WITH --library-db keeps the external targets
+	.control: --resolve-only WITH --library-db prints no warning
+	.sanity: the project DB has external targets after a run with --library-db
+@TDLT4bs4CliR10FixHintTest.T1CliR10FixHintCheck
+	.control: lint without --fix has no lint-all --fix note
+	.lint --fix --json: stdout is still JSON
+	.lint --fix: stderr names a lint-all-only rule (duplicate-code)
+	.lint --fix: stderr names lint-all --fix
+	.lint --fix: stderr names review-marker-unused
+@TDLT4bs4CliR9RulesFilterTest.T1CliR9RulesFilterCheck
+	.control: rules --json lists more than 100 rules
+	.rules --rule <id> --json: exactly that rule
+	.rules --rule <id> --json: summary.total = 1
+	.rules --rule <id> text: 1 rule, the id is listed
+	.rules --rule <unknown>: exit 2
+	.rules --rule a,b --json: both, nothing else
+@TDLT4bs4ClismallPartialTest.T1ClismallPartialCheck
+	.--no-stand-down lint-all is NOT listed
+	.--no-stand-down lint-all is accepted (still running at probe time)
+	.--substring 'ok' finds the literal
+	.--substring ok (unquoted) finds it too
+	.Bin.dfm has no 'parser failed to recognize'
+	.Bin.dfm says Binary DFM
+	.Res.dfm has no 'parser failed to recognize'
+	.Res.dfm says Binary DFM
+	.positive control: a malformed TEXT dfm still reports parser-error
+	.positive control: an absent 3-char quoted needle finds nothing
+	.positive control: plain lint-all is listed by the dry-run listing
+@TDLT4bs4InitOrderAndHeavyTest.T1InitOrderAndHeavyCheck
+	.c1 FP3B first: one finalization-after-dependency on FP3A.pas naming GName
+	.c2 FP3A first: no finalization-after-dependency
+	.c3 routines passed as values: no heavy-initialization on uB05Value.pas
+	.c4 positive control: TB05Checks.CheckFile; fires on uB05Call.pas
+	.c5 positive control: WorkFile; fires on uB05Bare.pas
+@TDLT4bs4MarkMetricAlgoVersionTest.T1MarkMetricAlgoVersionCheck
+	.1 deep-nesting fires on the unmarked probe
+	.2 a wrong marker is stale and names the expected hash
+	.3 the expected hash verifies
+	.4 metric-neutral body edit stays verified (T3)
+	.5 metric growth under the same algorithm is stale
+	.6 algorithm change + edited body -> stale
+	.7 algorithm change + unchanged body -> re-measured, not stale
+	.8 legacy marker verifies as before
+	.9 legacy marker + growth -> stale
+@TDLT4bs4RmuUnknownRuleIdTest.T1RmuUnknownRuleIdCheck
+	.A: dl:ok typo reported (line 10)
+	.A: suggests empty-except
+	.B: drag-lint:ignore typo reported (line 13)
+	.B: suggests empty-except
+	.C: far-off id reported (line 16)
+	.C: no guess offered
+	.D: known id + reason not reported (line 19)
+	.P: positive control -- rule disabled, A and B gone
+	.lint returned findings (non-empty answer)
+@TDLT4bs4RtlCollRandomWithoutRandomizeTest.T1RtlCollRandomWithoutRandomizeCheck
+	.positive control: disabled rule reports nothing
+	.seeded (Randomize in another unit): silent
+	.unseeded: at uDice.pas:11
+	.unseeded: exactly one finding
+@TDLT4bs4UsesMovableToImplementationTest.T1UsesMovableToImplementationCheck
+	.ON by default: no config, no --rule -> fires
+	.config enabled -> fires without --rule
+	.drift: index exits 0
+	.drift: uB flagged on uJ.pas line 7 (positive control)
+	.fix: last entry -- result is byte-identical to expected\uE.fixed.pas
+	.fix: leading-comma -- result is byte-identical to expected\uF.fixed.pas
+	.fix: leading-comma -- result is byte-identical to expected\uG.fixed.pas
+	.fix: leading-comma -- result is byte-identical to expected\uH.fixed.pas
+	.fix: leading-comma -- result is byte-identical to expected\uI.fixed.pas
+	.fix: leading-comma -- result is byte-identical to expected\uL.fixed.pas
+	.fix: leading-comma -- result is byte-identical to expected\uN.fixed.pas
+	.fix: reindexed fixed file no longer fires
+	.fix: result is byte-identical to expected\uA.fixed.pas
+	.fix: second run leaves the bytes unchanged
+	.index exits 0
+	.message names the unit and points at uses-fix
+	.negative: uC (used in the interface) and uD (unused) not flagged
+	.positive: aligned dotted name + trailing comment, and the next entry, flagged in uL
+	.positive: leading-comma uB flagged in uF/uG/uH/uI (line 10)
+	.positive: uB flagged on uA.pas line 6
+	.positive: uB flagged on uE.pas line 11 (last entry)
+	.severity is hint
+	.utf8: --json row says applied, not declined
+	.utf8: the file is still valid UTF-8 and keeps its non-ASCII comment
+	.utf8: uB left the interface uses AND joined the implementation uses (whole fix, no half)
+@TDLT4bs4UsesRecoverWriteGuardTest.T1UsesRecoverWriteGuardCheck
+	.1 read run exits 0
+	.1 read run: 0 header rows
+	.1 read run: DB bytes unchanged
+	.1 read run: no "applied" member
+	.2 FixLibA.hpp -> FixLibB, FixRtl (no System/SysInit)
+	.2 FixLibA.hpp uses FixLibB -> FixLibB.hpp
+	.2 FixRtl (library) stays unbound in the project DB
+	.2 NoHdrLib (no header) stays unbound
+	.2 Probe.dpr uses FixLibA -> FixLibA.hpp (target_file_id bound)
+	.2 apply exits 0
+	.2 header rows are section interface
+	.2 header rows carry origin_path = the header
+	.2 json reports applied files=2
+	.2 two header file rows (FixLibA.hpp, FixLibB.hpp)
+	.3 read report after apply = before apply
+	.3 rows identical after a second apply
+	.3 second apply exits 0
+	.4 rows back to the step-2 state
+	.4 with --library-db again FixRtl.hpp is removed
+	.4 without --library-db FixRtl.hpp is stored too
+	.5 Probe.dpr uses FixLibA still -> FixLibA.hpp
+	.5 header rows survive the re-index
+	.5 re-index exits 0
+	.6 --project exits 0
+	.6 Delphi-targets default alias WinProcs -> Winapi.Windows
+	.6 alias fixture indexed
+	.6 aliases lists OldName -> FixRtl (library)
+	.6 control: without --project OldName is under no_header
+	.6 control: without --project WinProcs is under no_header
+	.6 missing --project file exits 2
+	.6 with --project OldName is no longer under no_header
+	.setup: control project fixture indexed
+	.setup: library fixture indexed
+	.setup: project fixture indexed
+	.setup: read report recovers FixLibA + FixLibB
+@TDLT4bs4UsesReportNameNoMatchTest.T1UsesReportNameNoMatchCheck
+	.1a --name urA exits 0
+	.1b --name urA writes >= 1 data row (urA -> urB)
+	.1c summary line is "uses-report: 1 source units, N rows written to <csv>"
+	.2a --name NoSuchUnit exits 2
+	.2b stderr carries "ERROR: uses-report: no index passed contains a source unit named NoSuchUnit"
+	.2c no output file is written
+	.2d stdout does NOT carry the "0 source units" summary
+	.2e pre-existing output file is untouched on refusal
+	.3a no --name exits 0
+	.3b no --name reports 2 source units with the normal summary
+	.3c no --name writes the output file
+	.index exits 0

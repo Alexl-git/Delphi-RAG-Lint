@@ -67,6 +67,7 @@ function RunDataVerb: Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.JSON,
   System.Math,
@@ -267,7 +268,7 @@ begin
       pError := 'connection file not found: ' + pArgs.ConnFile;
       Exit(False);
     end;
-    VText := TEncoding.UTF8.GetString(TFile.ReadAllBytes(pArgs.ConnFile));
+    VText := TEncoding.UTF8.GetString(TSourceFile.ReadAllBytes(pArgs.ConnFile));
     if VText.StartsWith(#$FEFF) then
       Delete(VText, 1, 1);
   end

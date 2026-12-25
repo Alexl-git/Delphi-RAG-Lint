@@ -116,8 +116,10 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , DRagLint.V152.DOCPOL.Support
+  , DRagLint.V270.DocCref  { 2.7 DOCSITE27: doc-cref-unresolved }  // dl:unit DRagLint.V270.DocCref accepted -- the rule id and its title
   ;
 
 const
@@ -161,7 +163,7 @@ function IsGeneratedUnit(const pPath: string): Boolean;
 begin
   Result:= False;
   try
-    var Txt: string:= TFile.ReadAllText(pPath);
+    var Txt: string:= TSourceFile.ReadAllText(pPath);
     Result:= Txt.Contains('{$REGION ''DB-RAD') or Txt.Contains('{$REGION ''DLFR');
   except
     on Exception do Result:= False;
@@ -173,6 +175,7 @@ begin
     'Doc summary is a template placeholder (Summary here ...), not a description'));
   ADecls.Add(V151Rule(RULE_MALFORMED, 'documentation', 'hint',
     'Doc summary opens like a declaration (procedure Foo(...)) instead of a description', False));
+  ADecls.Add(V151Rule(RULE_DOC_CREF_UNRESOLVED, 'documentation', 'warning', TITLE_DOC_CREF_UNRESOLVED, True));
 end;
 
 class function TV152DOCPOLRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -185,6 +188,7 @@ var
 begin
   Result:= nil;
   if ACtx.Store = nil then Exit;
+  if ACtx.Wants(RULE_DOC_CREF_UNRESOLVED) then Result:= CheckDocCref(ACtx);
   if not (ACtx.Wants(RULE_PLACEHOLDER) or ACtx.Wants(RULE_MALFORMED)) then Exit;
   Findings:= TList<TLintFinding>.Create;
   Pending := TList<TLintFinding>.Create;
@@ -224,7 +228,7 @@ begin
     end
     else
       Findings.AddRange(Pending);
-    if Findings.Count > 0 then Result:= Findings.ToArray;
+    if Findings.Count > 0 then Result:= Result + Findings.ToArray;
   finally
     Pending.Free;
     Findings.Free;

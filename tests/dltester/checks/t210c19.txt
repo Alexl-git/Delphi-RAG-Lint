@@ -1,0 +1,27 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck
+	.--in-place still restores the bytes afterwards (6036261 is not regressed)
+	.default is quieter on disk than --in-place
+	.its FILETIME is unchanged to the exact 100ns tick
+	.its bytes are unchanged
+	.no _D-RAG ghost journal or backup was written beside the project
+	.the buffer differs from the file on disk
+	.the real .pas saw ZERO file-system change events during the run
+	.the watcher DOES observe writes under --in-place
+@TDLT210c19LibraryPlatformTokensTest.T210c19LibraryPlatformTokensCheck
+	.LibraryPlatformTests.dpr compiled and produced its exe
+	.LibraryPlatformTests.exe exit 0
+@TDLT210c19MigrateDdlRaisesTest.T210c19MigrateDdlRaisesCheck
+	.MigrateDdlTests.dpr compiled and produced its exe
+	.MigrateDdlTests.exe exit 0
+@TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck
+	.t1 B breaks after, A alone would pass: refused [compile-error] naming B.dproj, exit 1
+	.t1 rolled back: sources byte-identical
+	.t2 B's binary, rebuilt after the rename, prints 42
+	.t2 apply: exit 0
+	.t2 the gate built B too (B.dproj named)
+	.t2 uShared, uA AND uB read MyConst
+	.t3 no --project: the DB's project gates it -- refused naming B.dproj, exit 1
+	.t3 nothing written
+	.t4 POSITIVE CONTROL: a unit only A compiles: renamed, exit 0, B not built

@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210F10NarrowParamTest.AllInProjectMode
+TDLV210F10NarrowParamTest.AllParametersOmitsParam
+TDLV210F10NarrowParamTest.CandidatesAreTheFixParams
+TDLV210F10NarrowParamTest.EmptyRoutineIsNamed
+TDLV210F10NarrowParamTest.NoFixesNoCandidates
+TDLV210F10NarrowParamTest.NoProjectRefusesApplyPath
+TDLV210F10NarrowParamTest.PlanLine
+TDLV210F10NarrowParamTest.PreviewLineForOneParameter
+TDLV210F10NarrowParamTest.RoutineModeFields

@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV210RuleLockTest.T1LockCheck
+	.LockCopy.pas: the marked lines report and no other line does
+	.LockEmpty.pas: the marked lines report and no other line does
+	.LockObject.pas: the marked lines report and no other line does
+	.LockRelease.pas: the marked lines report and no other line does
+	.OwnTypes.pas: the marked lines report and no other line does
+	.Spring.pas: the marked lines report and no other line does
+	.SpringUse.pas: the marked lines report and no other line does
+	.index of the fixtures exits 0
+	.lock-empty-region reports nothing until it is enabled
+	.rules lists lock-empty-region (bug-patterns, warning, enabled=false)
+	.rules lists lock-on-unsuitable-object (bug-patterns, warning, enabled=true)
+	.rules lists lock-record-copied (bug-patterns, warning, enabled=true)
+	.rules lists lock-release-kind-mismatch (bug-patterns, error, enabled=true)
+	.the other rules report without a config
+	.without --db nothing reports

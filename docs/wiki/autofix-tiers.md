@@ -2,10 +2,12 @@
 
 Since 2.4 every fix `drag-lint lint --fix` / `lint-all --fix` plans carries a **tier**. A batch `--fix --apply` writes the `certain` ones only, so a whole-project fix never makes a change drag-lint could not prove safe.
 
+**The rule for `certain` (2.7):** a fix is `certain` only if a fixture with the edge inputs was compiled and run before and after it with the same result, or if it touches only comments, layout or text that the compiler proves equal; every other fix is `possible`.
+
 | tier | meaning | batch `--apply` | one finding (`--fix-line L --fix-rule R --apply`) |
 |---|---|---|---|
 | `certain` | the fixer produced edits and every safety net of the rule passed | written | written |
-| `possible` | a fix is imaginable, but one named net could not prove it (`possible_reason`) | never | the IfThen arm rewrite only (on request) |
+| `possible` | a fix is imaginable, but one named net could not prove it (`possible_reason`) | never | the IfThen arm rewrite and every `result-may-differ` row (on request) |
 | `suggestion` | the rule's fix is a design change; drag-lint says what to do | never | `raise-bare-exception` only |
 | `none` | the rule has no fix, or another rule's fix of the same code won (`superseded_by`) | -- | -- |
 
@@ -15,7 +17,7 @@ drag-lint lint-all --db <db> --fix --json          (rows: fix_tier, possible_rea
 drag-lint lint-all --db <db> --fix --diff          (unified diff of the certain edits + possible: + suggestion:, writes nothing)
 drag-lint lint-all --db <db> --fix --preview-json  (the same plan as one refactor-preview/1 document: certain edits as hunks, possible / suggestion rows in notes, writes nothing)
 drag-lint lint-all --db <db> --fix --apply         (writes the certain edits)
-drag-lint rules --json                             (fix_tier per rule: auto, auto-guarded, resolver-certain, suggestion, none)
+drag-lint rules --json                             (fix_tier per rule: auto, auto-guarded, possible, resolver-certain, suggestion, none)
 ```
 Every text run ends with one line: `fix: N certain (applied|dry run), M possible (<reason>=k, ...), K suggestion`.
 
@@ -27,6 +29,7 @@ Every text run ends with one line: `fix: N certain (applied|dry run), M possible
 - `dfm-referenced`, `dfm-unindexed`, `with-block` -- the rename could not be proved complete (form files, a bare read inside `with`).
 - `not-proved`, `no-library` -- the rename proof could not decide every occurrence (without `--library-db` field renames are refused).
 - `arm-evaluation` -- `IfThen()` evaluates both arms, an if-expression one: the rewrite changes what runs. Where an arm dereferences what the condition guards (`IfThen(X <> nil, X.Name, '')`) the `ifthen-both-branches` warning says so: a possible access violation. The rewrite to `if X <> nil then X.Name else ''` is made only on request: `drag-lint lint <file> --db <db> --fix --fix-line <L> --fix-rule ifthen-both-branches --apply`.
+- `result-may-differ` (2.7) -- the program could give another result for some input after the fix. Either the fix is a repair that changes the result on purpose (a loop bound, a missing `inherited`, an epsilon compare, `FreeAndNil`, `const` on a parameter; these rules have `fix_tier` `possible` in `rules --json`), or it is a rewrite that keeps the result only for some operand types, and this place is not proved (see below), or nobody has shown yet that the result stays the same (`redundant-cast`, `interface-without-guid`, `enum-bare-read-scoped`, `unit-missing-from-uses`, `param-name-mismatch`, `inherited-bare`). It is written when the run names the rule: `--fix --fix-rule <rule> --apply`, with `--fix-line <L>` for one place; the summary then ends with `(possible fix: the result can change for some input)`.
 - `resolver-uncertain` -- `unwith` could not prove the `with` target.
 - `nan-semantics`, `unordered-bounds`, `operand-type` -- `manual-min-max` over floating operands, unproven `EnsureRange` bounds, or operands not proven Integer / Int64.
 - `dcc-shape` -- an `ifthen-to-if-expression` statement shape the compiler cannot take.
@@ -35,6 +38,31 @@ Every text run ends with one line: `fix: N certain (applied|dry run), M possible
 `--diff` names, for each possible rename, the command that carries its own proof, for example
 `drag-lint rename --kind symbol --name uA.TBox.Tag --to FTag --plan --db <db>`.
 
+## The other doors
+- RAD Studio: *Fix all in unit* and *Fix all in project* are a batch, *Fix it* is one finding on request; its summary says when the fix was `possible`.
+- Editors over LSP: every *fix all* action takes `certain` rules only; the title of a single possible fix ends with `(possible fix: the result can change for some input)`. `source.addMissingImports` runs on save only if you switch that kind on in the editor.
+- DL Console runs the command line shown, with the same tiers. No MCP tool writes a lint fix.
+
+## Same result for every input (2.7)
+A batch writes a rewrite only where the old and the new code give the same result for every input, also for nil, an empty string or list, a missing key, an exception, NaN, the ends of a type, and for the number and order of calls. The rules that need a proof at each place:
+
+| rule | certain when | otherwise the result could differ because |
+|---|---|---|
+| `boolean-comparison-true`, `empty-conditional`, `collapsible-if`, `boolean-assign-if`, `boolean-result-returned-directly` | the conditions are Boolean, and where the fix writes `not (...)` they compare no floating-point numbers | for NaN the Win64 compiler gives `not (D > 1)` as False; a Variant holding 5 is not `= True` but `if V` runs; `and` over Variants reads both sides, as it does under `{$B+}` |
+| `ifthen-both-branches` (two equal arms) | the condition runs no code and cannot raise, the arm is a variable | the condition and the second arm are no longer read |
+| `nil-comparison` | the operand is a variable, field, parameter or array element of a class, interface, pointer or array type | `Assigned` takes no function result (E2036), and a property may run a getter; `F = nil` on a function variable calls the function, `Assigned(F)` does not |
+| `redundant-assigned-free` | a variable of a class that inherits `Free` from TObject | an own `Free` need not test nil |
+| `nonminimal-bool` | no operand can be a Variant | `NullEqualityRule` can make `=` and `<>` both False |
+| `manual-inrange` | whole-number variables and literals only | InRange rounds a Single to a Double and calls a function bound once |
+| `ifthen-to-if-expression` | the target's type is known and no Variant, interface or record with operators | the two arms are first brought to one type |
+| `identity-op` | a variable of type Integer or Int64 | `B + 0` of a Byte is an Integer, `V + 0` of a Variant makes a number of a text |
+| `use-last-element`, `contains-before-remove` | the list is a variable or a field | a getter or function runs once instead of twice |
+| `overwrite-before-read`, `dead-store-before-out-arg`, `write-only-local`, `self-assignment`, `identical-then-else` | the deleted expression cannot raise | `Q:= A div B` raises when B is 0, `X.Item` when X is nil |
+| `uppercase-compare` | `UpperCase` / `LowerCase` with one argument | `AnsiUpperCase` folds accented letters, `SameText` only A to Z |
+| `deprecated-rtl-function` | the argument is a PChar | of a PAnsiChar it gives an AnsiString |
+
+The types come from the project index and, for RTL and third-party types, from the platform library; without them fewer places are proved.
+
 ## Overlapping fixes
 `if A < B then M:= A else M:= B` is both `manual-min-max` and `ifthen-to-if-expression`. The more specific fix wins whatever the pass order: `manual-min-max` over `ifthen-to-if-expression`, `is-not-operator` over `nonminimal-bool`. The loser's row has `superseded_by` and no edit, and is not reported as deferred.
 
@@ -42,6 +70,10 @@ Every text run ends with one line: `fix: N certain (applied|dry run), M possible
 - `ifthen-to-if-expression` now also fixes `X := IfThen(C, 'a', 'b')` (both arms literals) to `X := if C then 'a' else 'b'`.
 - `local-var-casing` accepts a trailing underscore (`Name_`, `Text_`): the casing is judged on the stem.
 - `manual-min-max` writes `System.Math.Min(A, B)` qualified, so a `Min` of the unit itself can never take the call.
+
+## What changed in the rules for 2.7
+- `nil-comparison` is silent when the operand is a dynamic array: there `= nil` is the test for empty.
+- `local-var-casing` accepts `lName` in a unit where at least three locals and three quarters of all of them wear the `l` prefix.
 
 ## Reaching it in the IDE
 Fix all in project and Fix all in unit run the same batch: possible and suggestion rows are listed, not written. Fix it on one finding is a request.

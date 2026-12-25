@@ -8,7 +8,7 @@
   "summary": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
   "intro": "Read this when you want the complete lint of a project: `lint <file>` is a strict subset, because project-wide rules such as unused-public-symbol, unused-unit-in-uses and the uses-edge rules fire only here. It reads the project's index, so reindex first.",
   "help": {
-    "what": "`drag-lint lint-all` lints every unit of a project index with the full rule set, including the project-wide rules (unused public symbols, unused units in uses, uses edges, duplicate globals, taint) that `drag-lint lint <file>` cannot run. A source file that cannot be opened (locked, no access) is skipped and named on stderr (notice `unreadable-files`), the other files are linted, and such a run exits 2 instead of 0.",
+    "what": "`drag-lint lint-all` lints every unit of a project index with the full rule set, including the project-wide rules (unused public symbols, unused units in uses, uses edges, duplicate globals, taint) that `drag-lint lint <file>` cannot run. A source file that cannot be opened (locked, no access) is skipped and named on stderr (notice `unreadable-files`), the other files are linted, and such a run exits 2 instead of 0. The `--json` array holds a row for that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2. A rule that raises an exception costs only its own findings for that unit: it is named on stderr and in a `rule-skipped-error` row, and a run that would exit 0 exits 2.",
     "when": "Use it before you call a change lint-clean, in a CI gate, and for the first look at a project. Reindex first: it lints what the index holds. A unit that other projects compile too is judged with their indexes (manifest, same .groupproj, dl:shared header, --shared-db); stderr names them (2.8).",
     "example": "```text\ndrag-lint lint-all --db <db> --rule god-class,unused-public-symbol --json\ndrag-lint lint-all --db <db> --changed-since <rev>\ndrag-lint lint-all --db <db> --fix\n```\n\nThe first runs two rules and prints JSON, the second keeps only findings on lines changed since a revision, the third previews every automatic fix (add `--apply` to write).",
     "flags": "--rule runs only the named rules (an off-by-default rule is opted in); --disable switches rules off; --profile picks a rule profile; --project reports only the units that project compiles; --changed-since keeps findings on changed lines; --json, --output, --labels and --quiet shape the report; --fix previews the fixes and --apply writes them."
@@ -125,11 +125,11 @@
   ],
   "audience": "both",
   "requires": ["index"],
-  "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read (notice `unreadable-files`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
+  "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all.", "Exit code 2 after a run means a source file could not be read or a rule failed (notices `unreadable-files` and `rule-skipped-error`, or `lint-all` summary `file(s) not read`): the result is incomplete, not clean."],
   "verified": {
     "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.6.0",
-    "surfaceHash": "f1a613d81ce146bb1696740d1b081c1cc8f499c1a859bc7224131fcc95e00e0f"
+    "build": "2.7.0",
+    "surfaceHash": "3590c838bb4865966a22bc1bc88751833236d1cd3ff88a355cccee1e56d81c4f"
   }
 }

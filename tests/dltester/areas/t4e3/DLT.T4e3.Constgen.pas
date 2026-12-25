@@ -174,7 +174,7 @@ begin
   var ProbeDir: string:= TPath.Combine(pDir, 'probe_' + Dcc);
   TDirectory.CreateDirectory(ProbeDir);
   TFile.Copy(TDLPaths.Repo('tests\fixtures\fieldrepo\constgen\ConstProbe.dpr'), TPath.Combine(ProbeDir, 'ConstProbe.dpr'), True);
-  var Sql: string:= TDLPaths.Repo('src\sql');
+  var Sql: string:= TDLPaths.Repo('src\sql') + ';' + TDLPaths.Repo('src\core');
   var C: TDLProcResult:= TT4e3.Dcc(pBits, ProbeDir, 'ConstProbe.dpr',
     '-U"' + Sql + '";"' + pDir + '" -R"' + pDir + '" -NSSystem;Winapi;System.Win;Data;FireDAC');
   var Exe: string:= TPath.Combine(ProbeDir, 'ConstProbe.exe');

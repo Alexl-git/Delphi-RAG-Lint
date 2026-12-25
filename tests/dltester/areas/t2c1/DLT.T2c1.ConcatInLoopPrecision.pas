@@ -110,7 +110,7 @@ end;
 procedure TDLT2cConcatPrecisionTest.L6StatementsLocated;
 begin
   for var N: string in ['T := T + IntToStr(j);', 'U := U + ''a'';',
-    'W := W + ''c'';', 'Acc := Acc + ''d'';', 'T := T + ''e'';', 'for k2 := 1 to 3 do V := V + ''f'';'] do
+    'W := W + ''c'';', 'Acc := Acc + ''d'';', 'T := T + ''e'';', 'for k2 := 1 to 999 do V := V + ''f'';'] do
     Ln(N);
 end;
 
@@ -171,7 +171,7 @@ end;
 
 procedure TDLT2cConcatPrecisionTest.InnerLoopFires;
 begin
-  MustFire('for k2 := 1 to 3 do V := V + ''f'';', 'the INNER loop append (outer reset does not cover it)');
+  MustFire('for k2 := 1 to 999 do V := V + ''f'';', 'the INNER loop append (outer reset does not cover it)');
 end;
 
 procedure TDLT2cConcatPrecisionTest.DeclaredNumericVariableSilent;

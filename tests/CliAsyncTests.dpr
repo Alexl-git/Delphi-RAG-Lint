@@ -13,11 +13,13 @@ program CliAsyncTests;
   The child is this exe in a child mode, so a kill is observed by a marker file the
   child writes only if it lives to the end of its sleep. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,
   Winapi.Windows,
   DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas', { v1.62 SHUTDOWN-AV }
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',

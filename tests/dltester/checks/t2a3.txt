@@ -1,0 +1,609 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLT2a3ButterflyTest.BareNameOfOneRoutineIsDrawn
+TDLT2a3ButterflyTest.BogusQnameExitsOne
+TDLT2a3ButterflyTest.CalleesRootHasCallee
+TDLT2a3ButterflyTest.CalleesRootPresent
+TDLT2a3ButterflyTest.CallersRootHasCaller
+TDLT2a3ButterflyTest.CallersRootPresent
+TDLT2a3ButterflyTest.DotCalleeEdge
+TDLT2a3ButterflyTest.DotCallerEdge
+TDLT2a3ButterflyTest.DotExitsZero
+TDLT2a3ButterflyTest.DotHasDigraph
+TDLT2a3ButterflyTest.DotHasRoot
+TDLT2a3ButterflyTest.HasCalleesSection
+TDLT2a3ButterflyTest.HasCallersSection
+TDLT2a3ButterflyTest.IndexExitsZero
+TDLT2a3ButterflyTest.JsonExitsZero
+TDLT2a3ButterflyTest.JsonParses
+TDLT2a3ButterflyTest.MermaidCalleeEdge
+TDLT2a3ButterflyTest.MermaidCallerEdge
+TDLT2a3ButterflyTest.MermaidExitsZero
+TDLT2a3ButterflyTest.MermaidGraphLr
+TDLT2a3ButterflyTest.QnameMatchesRoot
+TDLT2a3ButterflyTest.SchemaIsButterfly1
+TDLT2a3ButterflyTest.SharedNameNamesTheCandidates
+TDLT2a3CalleeGraphOutputsTest.AiUsageSaysPerCallSite
+TDLT2a3CalleeGraphOutputsTest.CalleesDotOrientation
+TDLT2a3CalleeGraphOutputsTest.CalleesMermaidOrientation
+TDLT2a3CalleeGraphOutputsTest.CallersDotKeepsOrientation
+TDLT2a3CalleeGraphOutputsTest.CallgraphDefaultEqualsText
+TDLT2a3CalleeGraphOutputsTest.CallgraphDotRefused
+TDLT2a3CalleeGraphOutputsTest.CallgraphJsonPrintsJson
+TDLT2a3CalleeGraphOutputsTest.FindCalleesListsBoth
+TDLT2a3CalleeGraphOutputsTest.HelpSaysPerCallSite
+TDLT2a3CalleeGraphOutputsTest.ReadmeSaysPerCallSite
+TDLT2a3CalleeGraphOutputsTest.SeedIndexExitsZero
+TDLT2a3CallsPassNoSavepointTest.N1IncrementalNestingOne
+TDLT2a3CallsPassNoSavepointTest.N2ResolveOnlyNestingOne
+TDLT2a3CallsPassNoSavepointTest.N3ResolveOnlySameRows
+TDLT2a3CallsPassNoSavepointTest.N4FirstIndexNestingOne
+TDLT2a3CapReportingTest.ContextHeaderThreeOfSeven
+TDLT2a3CapReportingTest.ContextJsonCap
+TDLT2a3CapReportingTest.ContextJsonOmitted
+TDLT2a3CapReportingTest.ContextOmittedNote
+TDLT2a3CapReportingTest.ControlContextCapNotReached
+TDLT2a3CapReportingTest.ControlContextJsonNotReached
+TDLT2a3CapReportingTest.ControlQueryTextNoNote
+TDLT2a3CapReportingTest.ControlTopNoNote
+TDLT2a3CapReportingTest.FixtureIndexBuilt
+TDLT2a3CapReportingTest.PhraseHasManyHits
+TDLT2a3CapReportingTest.QueryTextExitUnchanged
+TDLT2a3CapReportingTest.QueryTextJsonBareArray
+TDLT2a3CapReportingTest.QueryTextJsonNoteOnStderr
+TDLT2a3CapReportingTest.QueryTextOmittedNote
+TDLT2a3CapReportingTest.TopOmittedNote
+TDLT2a3CapReportingTest.TopOneDataRow
+TDLT2a3CaseDataflowTest.Case1ElseAssignsResultSilent
+TDLT2a3CaseDataflowTest.Case1JsonParses
+TDLT2a3CaseDataflowTest.Case2NoElseStillFires
+TDLT2a3CaseDataflowTest.Case3SelectorReadSilent
+TDLT2a3CaseDataflowTest.Case4ElseBodyReadSilent
+TDLT2a3CaseDataflowTest.Case5NeverReadStillFires
+@TDLT2a3CheckInitFieldsTest.CaseCliExitEqualsDriver
+	.Self after write SET
+	.Self escapes MAY
+	.ctor all SET
+	.ctor half MAY
+	.ctor helper SET
+	.declared ctor SET
+	.init in ctor SET uses
+	.init/run MAY
+	.no ctor MAY
+	.no overload SET
+	.no writer NEVER-SET
+	.overload ctor MAY
+	.read before write MAY
+	.receiver Self SET
+	.receiver other MAY
+	.subclass chains SET
+	.subclass skips MAY
+	.virtual in ancestor MAY
+	.virtual not called SET
+	.write first SET
+@TDLT2a3CheckInitFieldsTest.CaseCliJsonEqualsDriver
+	.Self after write SET
+	.Self escapes MAY
+	.ctor all SET
+	.ctor half MAY
+	.ctor helper SET
+	.declared ctor SET
+	.init in ctor SET uses
+	.init/run MAY
+	.no ctor MAY
+	.no overload SET
+	.no writer NEVER-SET
+	.overload ctor MAY
+	.read before write MAY
+	.receiver Self SET
+	.receiver other MAY
+	.subclass chains SET
+	.subclass skips MAY
+	.virtual in ancestor MAY
+	.virtual not called SET
+	.write first SET
+@TDLT2a3CheckInitFieldsTest.CaseExact
+	.Self after write SET
+	.Self escapes MAY
+	.ctor all SET
+	.ctor half MAY
+	.ctor helper SET
+	.declared ctor SET
+	.init in ctor SET uses
+	.init/run MAY
+	.no ctor MAY
+	.no overload SET
+	.no writer NEVER-SET
+	.overload ctor MAY
+	.read before write MAY
+	.receiver Self SET
+	.receiver other MAY
+	.subclass chains SET
+	.subclass skips MAY
+	.virtual in ancestor MAY
+	.virtual not called SET
+	.write first SET
+@TDLT2a3CheckInitFieldsTest.CaseExit
+	.Self after write SET
+	.Self escapes MAY
+	.ctor all SET
+	.ctor half MAY
+	.ctor helper SET
+	.declared ctor SET
+	.init in ctor SET uses
+	.init/run MAY
+	.no ctor MAY
+	.no overload SET
+	.no writer NEVER-SET
+	.overload ctor MAY
+	.read before write MAY
+	.receiver Self SET
+	.receiver other MAY
+	.subclass chains SET
+	.subclass skips MAY
+	.virtual in ancestor MAY
+	.virtual not called SET
+	.write first SET
+@TDLT2a3CheckInitFieldsTest.CaseSecondRun
+	.Self after write SET
+	.Self escapes MAY
+	.ctor all SET
+	.ctor half MAY
+	.ctor helper SET
+	.declared ctor SET
+	.init in ctor SET uses
+	.init/run MAY
+	.no ctor MAY
+	.no overload SET
+	.no writer NEVER-SET
+	.overload ctor MAY
+	.read before write MAY
+	.receiver Self SET
+	.receiver other MAY
+	.subclass chains SET
+	.subclass skips MAY
+	.virtual in ancestor MAY
+	.virtual not called SET
+	.write first SET
+TDLT2a3CheckInitFieldsTest.ControlComparatorReportsFlip
+@TDLT2a3CheckInitFieldsTest.FixtureIndexed
+	.fields-ctor
+	.fields-escape
+	.fields-initrun
+	.fields-noctor
+	.fields-subclass
+	.fields-virtual-in-ctor
+@TDLT2a3CheckInitHandlersTest.ApiCreateRun
+	.btnBaseClick
+	.btnGoClick
+@TDLT2a3CheckInitHandlersTest.ApiFiredBy
+	.btnBaseClick
+	.btnGoClick
+@TDLT2a3CheckInitHandlersTest.ApiOneRow
+	.CallTheHandler
+	.DoShowWork
+	.FormCreate
+	.btnBaseClick
+	.btnCalledClick
+	.btnCondClick
+	.btnGoClick
+	.btnLaterClick
+	.btnPumpClick
+@TDLT2a3CheckInitHandlersTest.ApiOrdered
+	.CallTheHandler
+	.DoShowWork
+	.FormCreate
+	.btnBaseClick
+	.btnCalledClick
+	.btnCondClick
+	.btnGoClick
+	.btnLaterClick
+	.btnPumpClick
+@TDLT2a3CheckInitHandlersTest.ApiRelied
+	.btnBaseClick
+	.btnGoClick
+@TDLT2a3CheckInitHandlersTest.ApiWhyEmpty
+	.btnBaseClick
+	.btnGoClick
+@TDLT2a3CheckInitHandlersTest.ApiWhyLike
+	.CallTheHandler
+	.DoShowWork
+	.FormCreate
+	.btnCalledClick
+	.btnCondClick
+	.btnLaterClick
+	.btnPumpClick
+TDLT2a3CheckInitHandlersTest.ControlApiOrdersSomeRefusesOthers
+TDLT2a3CheckInitHandlersTest.ControlComparatorReportsFlip
+TDLT2a3CheckInitHandlersTest.ControlSomeSetSomeMay
+TDLT2a3CheckInitHandlersTest.DriverRan
+@TDLT2a3CheckInitHandlersTest.EventUnordered
+	.?
+	.AfterOpen
+	.BeforeConnect
+	.OnActivate
+	.OnAfterScroll
+	.OnChange
+	.OnClick
+	.OnCreate
+	.OnDblClick
+	.OnExecute
+	.OnTimer
+	.onshow
+@TDLT2a3CheckInitHandlersTest.FixtureIndexed
+	.handlers-cond
+	.handlers-order
+	.handlers-pump
+TDLT2a3CheckInitHandlersTest.HarnessRan
+@TDLT2a3CheckInitHandlersTest.NameUnordered
+	.DataModuleCreate
+	.FormClose
+	.FormCreate
+	.btnGoClick
+	.formshow
+@TDLT2a3CheckInitHandlersTest.VerdictExact
+	.button handler after prefix write
+	.conditional CreateForm
+	.prefix lacks the write
+	.pump in prefix
+@TDLT2a3CheckInitHandlersTest.VerdictExit
+	.button handler after prefix write
+	.conditional CreateForm
+	.prefix lacks the write
+	.pump in prefix
+@TDLT2a3CheckInitHandlersTest.VerdictReasonsCarry
+	.button handler after prefix write
+	.conditional CreateForm
+	.prefix lacks the write
+TDLT2a3CheckInitIntraTest.ControlComparatorReportsFlip
+TDLT2a3CheckInitIntraTest.ControlEntryDoneMakesQueryTrue
+TDLT2a3CheckInitIntraTest.ControlEveryQueryLocated
+TDLT2a3CheckInitIntraTest.DriverCompletes
+TDLT2a3CheckInitIntraTest.EveryRoutineFound
+TDLT2a3CheckInitIntraTest.FixtureIndexes
+TDLT2a3CheckInitIntraTest.TruthTableExact
+TDLT2a3CheckInitMemberwriteTest.ControlHasUse
+TDLT2a3CheckInitMemberwriteTest.ControlNeverSetAlive
+TDLT2a3CheckInitMemberwriteTest.ControlNoWriters
+TDLT2a3CheckInitMemberwriteTest.FixtureIndexed
+TDLT2a3CheckInitMemberwriteTest.HitsHasWriter
+TDLT2a3CheckInitMemberwriteTest.HitsNotNeverSet
+TDLT2a3CheckInitMemberwriteTest.HitsWriteIsNotUse
+TDLT2a3CheckInitMemberwriteTest.UnitQHasWriter
+TDLT2a3CheckInitMemberwriteTest.UnitQNotNeverSet
+TDLT2a3CheckInitMemberwriteTest.UnitQWriteIsNotUse
+@TDLT2a3CheckInitReceiverTest.CaseCliExit
+	.Run after a closure SET
+	.Run in a closure MAY
+	.Run never called MAY
+	.Self Init; Run SET
+	.Self Run; Init MAY
+	.conditional Init MAY
+	.conditional Run SET
+	.escape between MAY
+	.escape of another var SET
+	.field re-assigned MAY
+	.field receiver ctor SET
+	.field receiver no Init MAY
+	.field used in ctor MAY
+	.local X.Init; X.Run SET
+	.override calls inherited SET
+	.override skips write MAY
+	.re-assigned after Init MAY
+	.re-assigned before Init SET
+	.two objects MAY
+	.two objects twin SET
+	.value parameter SET
+	.var parameter MAY
+@TDLT2a3CheckInitReceiverTest.CaseCliJson
+	.Run after a closure SET
+	.Run in a closure MAY
+	.Run never called MAY
+	.Self Init; Run SET
+	.Self Run; Init MAY
+	.conditional Init MAY
+	.conditional Run SET
+	.escape between MAY
+	.escape of another var SET
+	.field re-assigned MAY
+	.field receiver ctor SET
+	.field receiver no Init MAY
+	.field used in ctor MAY
+	.local X.Init; X.Run SET
+	.override calls inherited SET
+	.override skips write MAY
+	.re-assigned after Init MAY
+	.re-assigned before Init SET
+	.two objects MAY
+	.two objects twin SET
+	.value parameter SET
+	.var parameter MAY
+@TDLT2a3CheckInitReceiverTest.CaseDeterministic
+	.Run after a closure SET
+	.Run in a closure MAY
+	.Run never called MAY
+	.Self Init; Run SET
+	.Self Run; Init MAY
+	.conditional Init MAY
+	.conditional Run SET
+	.escape between MAY
+	.escape of another var SET
+	.field re-assigned MAY
+	.field receiver ctor SET
+	.field receiver no Init MAY
+	.field used in ctor MAY
+	.local X.Init; X.Run SET
+	.override calls inherited SET
+	.override skips write MAY
+	.re-assigned after Init MAY
+	.re-assigned before Init SET
+	.two objects MAY
+	.two objects twin SET
+	.value parameter SET
+	.var parameter MAY
+@TDLT2a3CheckInitReceiverTest.CaseExact
+	.Run after a closure SET
+	.Run in a closure MAY
+	.Run never called MAY
+	.Self Init; Run SET
+	.Self Run; Init MAY
+	.conditional Init MAY
+	.conditional Run SET
+	.escape between MAY
+	.escape of another var SET
+	.field re-assigned MAY
+	.field receiver ctor SET
+	.field receiver no Init MAY
+	.field used in ctor MAY
+	.local X.Init; X.Run SET
+	.override calls inherited SET
+	.override skips write MAY
+	.re-assigned after Init MAY
+	.re-assigned before Init SET
+	.two objects MAY
+	.two objects twin SET
+	.value parameter SET
+	.var parameter MAY
+@TDLT2a3CheckInitReceiverTest.CaseExit
+	.Run after a closure SET
+	.Run in a closure MAY
+	.Run never called MAY
+	.Self Init; Run SET
+	.Self Run; Init MAY
+	.conditional Init MAY
+	.conditional Run SET
+	.escape between MAY
+	.escape of another var SET
+	.field re-assigned MAY
+	.field receiver ctor SET
+	.field receiver no Init MAY
+	.field used in ctor MAY
+	.local X.Init; X.Run SET
+	.override calls inherited SET
+	.override skips write MAY
+	.re-assigned after Init MAY
+	.re-assigned before Init SET
+	.two objects MAY
+	.two objects twin SET
+	.value parameter SET
+	.var parameter MAY
+TDLT2a3CheckInitReceiverTest.ControlComparatorReportsDroppedReason
+TDLT2a3CheckInitReceiverTest.ControlComparatorReportsFlip
+@TDLT2a3CheckInitReceiverTest.FixtureIndexed
+	.recv-field
+	.recv-local
+TDLT2a3CheckInitRootsTest.C1RootsOrderChain
+TDLT2a3CheckInitRootsTest.C2AAfterB
+TDLT2a3CheckInitRootsTest.C2BAfterC
+TDLT2a3CheckInitRootsTest.C2ControlNoRowForOrdD
+TDLT2a3CheckInitRootsTest.C3ConditionalChainUnreliable
+TDLT2a3CheckInitRootsTest.C4ControlNoOrderedRootEscaped
+@TDLT2a3CheckInitRootsTest.EscapeClass
+	.c5 EscForm.TEscMainForm.BtnGoClick
+	.c5 EscUnit.EscAddrProc
+	.c5 EscUnit.EscExported
+	.c5 EscUnit.EscOrphan
+	.c5 EscUnit.TEscCls.CreateCls
+	.c5 EscUnit.TEscHolder.HandlerEvt
+	.c5 EscUnit.TEscJob.Run
+	.c5 EscUnit.TEscMsg.WMNull
+	.c5 EscUnit.TEscPub.PubMethod
+	.c5 EscUnit.TEscThread.Execute
+	.c5 EscUnit.finalization
+	.c6 CONTROL EscUnit.EscDriver
+	.c6 CONTROL EscUnit.EscPlain
+	.c6 CONTROL EscUnit.EscValue
+	.c6 CONTROL EscUnit.TEscBase.DoIt
+	.c6 CONTROL EscUnit.TEscChild.DoIt
+	.c6 CONTROL EscUnit.TEscHolder.GetCount
+	.c7 EscUnit.NoSuchRoutine
+TDLT2a3CheckInitSurfaceTest.AnswerExitIsZeroOrOne
+TDLT2a3CheckInitSurfaceTest.AnswerHasEveryKey
+TDLT2a3CheckInitSurfaceTest.AnswerIsJson
+TDLT2a3CheckInitSurfaceTest.AtAloneNamesTarget
+TDLT2a3CheckInitSurfaceTest.AtAnswersJson
+TDLT2a3CheckInitSurfaceTest.AtJudgedUse
+TDLT2a3CheckInitSurfaceTest.AtLineOnlyAccepted
+TDLT2a3CheckInitSurfaceTest.AtReasonCodesClosed
+TDLT2a3CheckInitSurfaceTest.BudgetShape
+TDLT2a3CheckInitSurfaceTest.ControlAtCheckFailsSwapped
+TDLT2a3CheckInitSurfaceTest.ControlClosedListRejectsInvented
+TDLT2a3CheckInitSurfaceTest.ControlKeyCheckFailsMinusKey
+TDLT2a3CheckInitSurfaceTest.ExitAgreesWithVerdict
+TDLT2a3CheckInitSurfaceTest.FormatJsonEqualsJson
+TDLT2a3CheckInitSurfaceTest.IndexExitsZero
+TDLT2a3CheckInitSurfaceTest.MayBeUnsetNeverProven
+TDLT2a3CheckInitSurfaceTest.ProvenIsBoolean
+TDLT2a3CheckInitSurfaceTest.RootsShape
+TDLT2a3CheckInitSurfaceTest.ScopeIsProgramOrInstance
+TDLT2a3CheckInitSurfaceTest.TargetHasKeys
+TDLT2a3CheckInitSurfaceTest.TargetQnameEchoes
+TDLT2a3CheckInitSurfaceTest.TextExit
+TDLT2a3CheckInitSurfaceTest.TextExplainAddsRoots
+TDLT2a3CheckInitSurfaceTest.TextLimitsLine
+TDLT2a3CheckInitSurfaceTest.TextNoRootsWithoutExplain
+TDLT2a3CheckInitSurfaceTest.TextTargetLine
+TDLT2a3CheckInitSurfaceTest.TextVerdictLine
+@TDLT2a3CheckInitSurfaceTest.UsageErrorExitsTwo
+	.--max-routines negative
+	.--max-routines not a number
+	.explicit --db missing
+	.malformed --at (line 0)
+	.malformed --at (no line)
+	.malformed --at (text line)
+	.no target and no --at
+TDLT2a3CheckInitSurfaceTest.UsageNoDbResolvesExitsTwo
+TDLT2a3CheckInitSurfaceTest.UsesWritersLimitsAreArrays
+TDLT2a3CheckInitSurfaceTest.VerdictIsOneOfFour
+@TDLT2a3CheckInitVerdictsTest.CaseCliExit
+	.RTL exempt
+	.budget 1 MAY
+	.callchain SET
+	.callchain if MAY
+	.callee-reads marker
+	.callee-sets marker
+	.config QName key needs the qualifier
+	.config bad value ignored
+	.config reads
+	.config sets
+	.direct SET
+	.indirect MAY
+	.initorder MAY
+	.initorder swapped SET
+	.line marker beats config
+	.mainblock SET
+	.mainblock late MAY
+	.recursion base MAY
+	.recursion loop SET
+	.recursion must SET
+	.unknown callee
+	.virtual all SET
+	.virtual part MAY
+@TDLT2a3CheckInitVerdictsTest.CaseCliJson
+	.RTL exempt
+	.budget 1 MAY
+	.callchain SET
+	.callchain if MAY
+	.callee-reads marker
+	.callee-sets marker
+	.config QName key needs the qualifier
+	.config bad value ignored
+	.config reads
+	.config sets
+	.direct SET
+	.indirect MAY
+	.initorder MAY
+	.initorder swapped SET
+	.line marker beats config
+	.mainblock SET
+	.mainblock late MAY
+	.recursion base MAY
+	.recursion loop SET
+	.recursion must SET
+	.unknown callee
+	.virtual all SET
+	.virtual part MAY
+@TDLT2a3CheckInitVerdictsTest.CaseDeterministic
+	.RTL exempt
+	.budget 1 MAY
+	.callchain SET
+	.callchain if MAY
+	.callee-reads marker
+	.callee-sets marker
+	.config QName key needs the qualifier
+	.config bad value ignored
+	.config reads
+	.config sets
+	.direct SET
+	.indirect MAY
+	.initorder MAY
+	.initorder swapped SET
+	.line marker beats config
+	.mainblock SET
+	.mainblock late MAY
+	.recursion base MAY
+	.recursion loop SET
+	.recursion must SET
+	.unknown callee
+	.virtual all SET
+	.virtual part MAY
+@TDLT2a3CheckInitVerdictsTest.CaseExact
+	.RTL exempt
+	.budget 1 MAY
+	.callchain SET
+	.callchain if MAY
+	.callee-reads marker
+	.callee-sets marker
+	.config QName key needs the qualifier
+	.config bad value ignored
+	.config reads
+	.config sets
+	.direct SET
+	.indirect MAY
+	.initorder MAY
+	.initorder swapped SET
+	.line marker beats config
+	.mainblock SET
+	.mainblock late MAY
+	.recursion base MAY
+	.recursion loop SET
+	.recursion must SET
+	.unknown callee
+	.virtual all SET
+	.virtual part MAY
+@TDLT2a3CheckInitVerdictsTest.CaseExit
+	.RTL exempt
+	.budget 1 MAY
+	.callchain SET
+	.callchain if MAY
+	.callee-reads marker
+	.callee-sets marker
+	.config QName key needs the qualifier
+	.config bad value ignored
+	.config reads
+	.config sets
+	.direct SET
+	.indirect MAY
+	.initorder MAY
+	.initorder swapped SET
+	.line marker beats config
+	.mainblock SET
+	.mainblock late MAY
+	.recursion base MAY
+	.recursion loop SET
+	.recursion must SET
+	.unknown callee
+	.virtual all SET
+	.virtual part MAY
+TDLT2a3CheckInitVerdictsTest.ControlComparatorReportsFlip
+TDLT2a3CheckInitVerdictsTest.ControlFindingsAreWriterLaterUnit
+TDLT2a3CheckInitVerdictsTest.ControlInitOrderHazardFires
+@TDLT2a3CheckInitVerdictsTest.FixtureIndexed
+	.solve-callchain
+	.solve-config
+	.solve-indirect
+	.solve-initorder
+	.solve-initorder-swapped
+	.solve-mainblock
+	.solve-recursion
+	.solve-unknown
+	.solve-virtual
+TDLT2a3CheckInitVerdictsTest.TwinSwappedIsSilent
+TDLT2a3CircularUsesDetailTest.AdviceShapesNotMixed
+TDLT2a3CircularUsesDetailTest.ControlCycleReported
+TDLT2a3CircularUsesDetailTest.CouplingSymbolsNamed
+TDLT2a3CircularUsesDetailTest.FixtureIndexed
+TDLT2a3CircularUsesDetailTest.ImplOnlyCycleSaysSo
+TDLT2a3CircularUsesDetailTest.InterfaceEdgeBreakHere
+TDLT2a3CircularUsesDetailTest.NoDetailLeakedIntoFindings
+TDLT2a3CircularUsesDetailTest.PerEdgeLinesNameSection
+TDLT2a3CircularUsesDetailTest.ReportWritten
+TDLT2a3CircularUsesDetailTest.StandardOneLineFindings
+TDLT2a3CircularUsesMessageTest.BareUnitResolvesByStem
+TDLT2a3CircularUsesMessageTest.DottedUnitCreatesNoEdge
+TDLT2a3CircularUsesMessageTest.ImplCycleReported
+TDLT2a3CircularUsesMessageTest.ImplDoesNotRepeatAdvice
+TDLT2a3CircularUsesMessageTest.ImplSaysAlreadyRoutes
+TDLT2a3CircularUsesMessageTest.IntfCycleReported
+TDLT2a3CircularUsesMessageTest.IntfDoesNotClaimImplementation
+TDLT2a3CircularUsesMessageTest.IntfKeepsOriginalAdvice

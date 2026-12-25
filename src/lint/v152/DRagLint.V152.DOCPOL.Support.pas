@@ -62,6 +62,7 @@ function SummaryOpensWithDeclaration(const ASummary: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
   , System.RegularExpressions
@@ -161,7 +162,7 @@ begin
   Lines:= TStringList.Create;
   try
     try
-      Lines.LoadFromFile(AFilePath);
+      TSourceFile.LoadLines(Lines, AFilePath);
     except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-17 v152 DOCPOL: tolerant probe by contract; an unreadable file proves no code, the handler stays exempt (never an error)
       Exit;
     end;

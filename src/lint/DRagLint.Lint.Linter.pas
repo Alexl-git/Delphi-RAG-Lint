@@ -444,6 +444,7 @@ uses
   DRagLint.Core.FormText,
   DRagLint.Parser.Delphi13,
   DRagLint.Lint.ExceptionNaming,
+  DRagLint.Lint.RuleGuard,
   DRagLint.Diagnostics.ParseCache,
   System.Diagnostics, { TStopwatch -- the parse-vs-query split below }
   System.RegularExpressions,
@@ -455,10 +456,11 @@ uses
   no text from outside, so there is nothing to parameterise. This post-filter
   drops a candidate only when EVERY operand of the whole + chain it starts is a
   string literal, sLineBreak, a named constant (SqlIsNamedConst), a quoting or
-  number-printing call (SqlIsSanitised), or a LOCAL of the
+  number-printing call (SqlIsSanitised), a parameter every caller of a unit-private
+  routine fills with such text (SqlCallersPassConstants), or a LOCAL of the
   enclosing routine whose EVERY assignment there is IntToStr(..) / IntToHex(..) or
   a string literal (the finding stands for the chain: 'ID=' + F + AUser is
-  reported for AUser). A parameter, a field, a global, a compound assignment
+  reported for AUser). Any other parameter, a field, a global, a compound assignment
   (F:= F + AParam), a for-in variable, any other right-hand side, or no assignment
   at all keeps the finding -- unknown fails towards reporting. }
 function SqlNodeText(const N: TTSNode; const ASrc: TBytes): string;
@@ -674,16 +676,53 @@ begin
     if SqlDeclaresVariable(N.Child(I), AName, ASrc) then Exit(True);
 end;
 
+{ True when the constant declaration N can be meant at AUse: an inline const in its statement list, a const section in the
+  routine around AUse, or one at unit level. A constant of a class, or of another routine, says nothing about the name here. }
+function SqlConstIsVisible(const N, AUse: TTSNode): Boolean;
+begin
+  if N.NodeType = 'constInline' then Exit(SqlInlineCovers(N, AUse));
+  var Up: TTSNode:= N.Parent;
+  while not Up.IsNull do
+  begin
+    if Up.NodeType = 'declType' then Exit(False);
+    if Up.NodeType = 'defProc' then Exit((Up.StartByte <= AUse.StartByte) and (Up.EndByte >= AUse.EndByte));
+    Up:= Up.Parent;
+  end;
+  Result:= True;
+end;
+
+{ True when the file under N declares a constant called AName that is visible at AUse. }
+function SqlDeclaresConst(const N, AUse: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if MatchStr(N.NodeType, ['declConst', 'constInline']) and SqlDeclNames(N, AName, ASrc) and SqlConstIsVisible(N, AUse) then Exit(True);
+  for var I: Integer:= 0 to N.ChildCount - 1 do
+    if SqlDeclaresConst(N.Child(I), AUse, AName, ASrc) then Exit(True);
+end;
+
+{ True when the file under N assigns to AName or takes its address: a typed constant under $J+ is a variable in all but name. }
+function SqlIsWritten(const N: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if (N.NodeType = 'assignment') and SqlTargets(N.ChildByField('lhs'), AName, ASrc) then Exit(True);
+  if (N.NodeType <> 'declArg') and SqlUnseenWrite(N, AName, ASrc) then Exit(True);
+  for var I: Integer:= 0 to N.ChildCount - 1 do
+    if SqlIsWritten(N.Child(I), AName, ASrc) then Exit(True);
+end;
+
 { 2.5 FPFIX25-5 / SQLINJNEG25: True for the name of a declared string constant: ALL CAPS with an underscore (SQL_TAIL,
-  MIC_NONE_DATE_SQL), the Delphi convention, unless the file declares a variable, parameter or field of that name. }
+  MIC_NONE_DATE_SQL), the Delphi convention, or (2.7) any constant this file declares where N can see it (cTail, CIsFts);
+  never when the file writes the name or declares a variable, parameter or field of that name. }
 function SqlIsNamedConst(const ARoot, N: TTSNode; const ASrc: TBytes): Boolean;
 const
   CONST_NAME_RX = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$';
 begin
   var Name: string:= SqlNodeText(N, ASrc);
-  Result:= TRegEx.IsMatch(Name, CONST_NAME_RX) and not SqlDeclaresVariable(ARoot, Name, ASrc);
+  Result:= (TRegEx.IsMatch(Name, CONST_NAME_RX) or SqlDeclaresConst(ARoot, N, Name, ASrc))
+    and not (SqlDeclaresVariable(ARoot, Name, ASrc) or SqlIsWritten(ARoot, Name, ASrc));
 end;
-
 { True for a call that quotes its argument or prints a number: the text it returns cannot end a value early. }
 function SqlIsSanitised(const N: TTSNode; const ASrc: TBytes): Boolean;
 begin
@@ -699,13 +738,140 @@ begin
     else SqlSafeValue(N, ASrc) or SqlIsSanitised(N, ASrc);
 end;
 
+{ The position of AName among the by-value / const parameters of ARoutine, -1 when it is none (or a var / out one). }
+function SqlParamIndex(const ARoutine: TTSNode; const AName: string; const ASrc: TBytes): Integer;
+begin
+  Result:= -1;
+  var Header: TTSNode:= ARoutine.ChildByField('header');
+  if Header.IsNull then Exit;
+  var Args: TTSNode:= Header.ChildByField('args');
+  if Args.IsNull then Exit;
+  var Position: Integer:= 0;
+  for var I: Integer:= 0 to Args.NamedChildCount - 1 do
+  begin
+    var Decl: TTSNode:= Args.NamedChild(I);
+    if Decl.NodeType <> 'declArg' then Continue;
+    var ByReference: Boolean:= False;
+    for var J: Integer:= 0 to Decl.ChildCount - 1 do
+    begin
+      if MatchStr(Decl.Child(J).NodeType, ['kVar', 'kOut']) then ByReference:= True;
+      if Decl.Child(J).NodeType <> 'identifier' then Continue;
+      if SameText(SqlNodeText(Decl.Child(J), ASrc), AName) then Exit(if ByReference then -1 else Position);
+      Inc(Position);
+    end;
+  end;
+end;
+
+{ True when nothing in ARoutine after its header declares AName again or may write it. }
+function SqlParamIsUntouched(const ARoutine: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  var Safe: Integer:= 0;
+  var Unsafe: Integer:= 0;
+  for var I: Integer:= 0 to ARoutine.ChildCount - 1 do
+  begin
+    if ARoutine.Child(I).NodeType = 'declProc' then Continue;
+    if SqlDeclaresVariable(ARoutine.Child(I), AName, ASrc) then Exit(False);
+    SqlScanAssigns(ARoutine.Child(I), AName, ASrc, Safe, Unsafe);
+  end;
+  Result:= Safe + Unsafe = 0;
+end;
+
+{ The argument at APosition of the call ACall; a null node when the call passes fewer. }
+function SqlArgAt(const ACall: TTSNode; APosition: Integer): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var Args: TTSNode:= ACall.ChildByField('args');
+  if Args.IsNull then Exit;
+  var Position: Integer:= 0;
+  for var I: Integer:= 0 to Args.NamedChildCount - 1 do
+  begin
+    if Args.NamedChild(I).NodeType = 'comment' then Continue;
+    if Position = APosition then Exit(Args.NamedChild(I));
+    Inc(Position);
+  end;
+end;
+
+type
+  { One search for the callers of a routine: what is asked, and the counts found so far. }
+  TSqlCallerScan = record
+    Root    : TTSNode;
+    Target  : TTSNode;  { the defProc whose callers are read }
+    Name    : string ;
+    Position: Integer;  { of the argument that must be proven }
+    Calls   : Integer;  { calls whose argument is proven safe where it is written }
+    Other   : Integer;  { everything that ends the proof }
+  end;
+
+{ Counts one mention N of the routine's name in a routine header: its own header and its forward declaration are neutral, a
+  second body and a declaration in the interface section (other units call it) end the proof. }
+procedure SqlCountHeader(const N: TTSNode; var AScan: TSqlCallerScan);
+begin
+  var Up: TTSNode:= N.Parent.Parent;
+  if SqlNodeIs(Up, 'defProc') and (Up.StartByte <> AScan.Target.StartByte) then Inc(AScan.Other);
+  while not Up.IsNull do
+  begin
+    if Up.NodeType = 'interface' then Inc(AScan.Other);
+    Up:= Up.Parent;
+  end;
+end;
+
+{ Counts what the file under N does with the routine of AScan; ARoutine is the routine N stands in. A mention that is not a
+  plain call (@Name, a procedural value, X.Name) ends the proof. }
+procedure SqlCountCallers(const N, ARoutine: TTSNode; const ASrc: TBytes; var AScan: TSqlCallerScan);
+begin
+  if N.IsNull then Exit;
+  if (N.NodeType = 'identifier') and SameText(SqlNodeText(N, ASrc), AScan.Name) then
+  begin
+    var Parent: TTSNode:= N.Parent;
+    if SqlNodeIs(Parent, 'declProc') then
+    begin
+      SqlCountHeader(N, AScan);
+      Exit;
+    end;
+    var Proven: Boolean:= False;
+    if SqlNodeIs(Parent, 'exprCall') and (Parent.ChildByField('entity') = N) then
+    begin
+      var Arg: TTSNode:= SqlArgAt(Parent, AScan.Position);
+      Proven:= not Arg.IsNull;
+      if Proven then
+        for var Part: TTSNode in SqlChainParts(Arg) do
+          if not SqlPartIsSafe(AScan.Root, ARoutine, Part, ASrc) then Proven:= False;
+    end;
+    if Proven then Inc(AScan.Calls) else Inc(AScan.Other);
+    Exit;
+  end;
+  var Routine: TTSNode:= if N.NodeType = 'defProc' then N else ARoutine;
+  for var I: Integer:= 0 to N.ChildCount - 1 do SqlCountCallers(N.Child(I), Routine, ASrc, AScan);
+end;
+{ 2.7 RULETAILS27: True when the identifier N is a parameter of ARoutine that carries no text from outside: the routine is
+  a plain one of the implementation section, never writes the parameter, and every call of it in the file passes a proven
+  constant there. DRagLint.Storage.SQLite FileIdsWhere(pConn, ' WHERE ..') is the case. A method is never proven: an
+  interface or a base class may call it from another unit. }
+function SqlCallersPassConstants(const ARoot, ARoutine, N: TTSNode; const ASrc: TBytes): Boolean;  // dl:ok data-clump@3368 -- REVIEWED 2026-12-24 RULETAILS27: root, node and source bytes are the calling convention of every Sql helper of this unit
+begin
+  Result:= False;
+  if ARoutine.IsNull or not SqlNodeIs(N, 'identifier') then Exit;
+  var Header: TTSNode:= ARoutine.ChildByField('header');
+  if Header.IsNull or not SqlNodeIs(Header.ChildByField('name'), 'identifier') then Exit;
+  var ParamName: string:= SqlNodeText(N, ASrc);
+  var Scan: TSqlCallerScan:= Default(TSqlCallerScan);
+  Scan.Root    := ARoot;
+  Scan.Target  := ARoutine;
+  Scan.Name    := SqlNodeText(Header.ChildByField('name'), ASrc);
+  Scan.Position:= SqlParamIndex(ARoutine, ParamName, ASrc);
+  if (Scan.Position < 0) or not SqlParamIsUntouched(ARoutine, ParamName, ASrc) then Exit;
+  SqlCountCallers(ARoot, Default(TTSNode), ASrc, Scan);
+  Result:= (Scan.Calls > 0) and (Scan.Other = 0);
+end;
+
 { True when EVERY operand of the + chain N is safe: one proven operand never answers for another. A call the rule does not know
   (`Sq(Name)`, a project's own quoting function) is unproven, but with ATrustCalls it is passed over. }
 function SqlChainIsSafe(const ARoot, ARoutine, N: TTSNode; const ASrc: TBytes; ATrustCalls: Boolean): Boolean;  // dl:ok boolean-flag-parameter@a70c -- REVIEWED 2026-12-24 SQLINJNEG25: one walk with one tolerance; two routines would repeat the chain rule
 begin
   Result:= True;
   for var Part: TTSNode in SqlChainParts(N) do
-    if not ((ATrustCalls and SqlNodeIs(Part, 'exprCall')) or SqlPartIsSafe(ARoot, ARoutine, Part, ASrc)) then Exit(False);
+    if not ((ATrustCalls and SqlNodeIs(Part, 'exprCall')) or SqlPartIsSafe(ARoot, ARoutine, Part, ASrc)
+      or SqlCallersPassConstants(ARoot, ARoutine, Part, ASrc)) then Exit(False);
 end;
 
 procedure SqlWalkConcats(const ARoot, N, ARoutine: TTSNode; const ASrc: TBytes; ALine: Integer; var AFound, ABad: Integer);
@@ -1306,7 +1472,7 @@ begin
     // parse/slice pipeline (both assume UTF-8). This is the direct lint/lint-all
     // path; without it a valid CP1252 file (SOFTWID class) errored here.
     { 2.8 SIBLING28: a binary .dfm is linted as the text the IDE shows for it; the places are those of that text }
-    var RawBytes: TBytes:= if SameText(ExtractFileExt(AFilePath), '.dfm') then ReadFormBytes(AFilePath) else TFile.ReadAllBytes(AFilePath);
+    var RawBytes: TBytes:= if SameText(ExtractFileExt(AFilePath), '.dfm') then ReadFormBytes(AFilePath) else TSourceFile.ReadAllBytes(AFilePath);
     { B30: one that is still binary here is damaged; say so instead of a bogus 1:1 parse error. }
     if SameText(ExtractFileExt(AFilePath), '.dfm') and IsBinaryForm(RawBytes) then
     begin
@@ -1393,16 +1559,29 @@ begin
         that don't exist in the DFM grammar (and the queries are compiled against the
         Pascal language), so the only meaningful diagnostic is a genuine grammar error. }
     begin
-      if Wants('parser-error') then CollectDfmParseErrors(Tree.RootNode, Source, AFilePath, Findings);
-      if Wants('dfm-hardcoded-credential') then CheckDfmCredentials(Tree.RootNode, Source, AFilePath, Findings); // v0.76 #10
+      var Guard: TRuleGuard:= TRuleGuard.Start(AFilePath);
+      while Guard.NextPass do
+      try
+        if Guard.Open(['parser-error'], Wants('parser-error')) then CollectDfmParseErrors(Tree.RootNode, Source, AFilePath, Findings);
+        if Guard.Open(['dfm-hardcoded-credential'], Wants('dfm-hardcoded-credential')) then CheckDfmCredentials(Tree.RootNode, Source, AFilePath, Findings); // v0.76 #10
+      except
+        on E: Exception do Guard.Failed(E);
+      end;
     end
     else
     begin
-      if Wants('field-by-name-in-loop') then WalkForFieldByNameInLoop(Tree.RootNode, Source, ColSource, AFilePath, Findings);
+      var Guard: TRuleGuard:= TRuleGuard.Start(AFilePath); { 2.7: a query that raises costs only its own findings }
+      while Guard.NextPass do
+      try
+        if Guard.Open(['field-by-name-in-loop'], Wants('field-by-name-in-loop')) then
+          WalkForFieldByNameInLoop(Tree.RootNode, Source, ColSource, AFilePath, Findings);
       { Rides the parse above rather than adding one. Returns immediately when
         the project has not opted in; its only consumer is the
         raise-bare-exception enrichment. }
-      if (FExcUnit <> '') and Wants('raise-bare-exception') then HarvestExceptions(Tree.RootNode, Source, ColSource, AFilePath);
+        if Guard.Open(['raise-bare-exception'], (FExcUnit <> '') and Wants('raise-bare-exception')) then HarvestExceptions(Tree.RootNode, Source, ColSource, AFilePath);
+      except
+        on E: Exception do Guard.Failed(E);
+      end;
       // External *.scm rules
       var R: TQueryRule;
       var ToRun: TArray<TQueryRule>:= QueryRulesFor(Source); { v165 LAZYQ: pick first, compile once per batch }
@@ -1417,12 +1596,24 @@ begin
         FBatch:= TQueryBatch.Create(FLanguage, Batched);
       end;
       var FromBatch: TArray<TArray<TLintFinding>>:= nil;
-      if FBatch <> nil then FromBatch:= FBatch.Run(Tree.RootNode, Source, AFilePath, ColSource, TextIndex, ToRun);
+      if FBatch <> nil then
+        try
+              FromBatch:= FBatch.Run(Tree.RootNode, Source, AFilePath, ColSource, TextIndex, ToRun);
+        except
+          { the merged run cannot say which query raised: this file's queries run one by one below }
+          on E: Exception do if TRuleGuard.MustPass(E, AFilePath) then raise;
+        end;
       for var RunNo: Integer:= 0 to High(ToRun) do
       begin
         R:= ToRun[RunNo];
-        var QFindings: TArray<TLintFinding>:= if (FBatch <> nil) and FBatch.Holds(R) then FromBatch[RunNo]
-          else R.Run(Tree.RootNode, Source, AFilePath, nil, ColSource, TextIndex);
+        var QFindings: TArray<TLintFinding>:= nil;
+        try
+          TRuleGuard.TestFault([R.Id]);
+          QFindings:= if (FromBatch <> nil) and FBatch.Holds(R) then FromBatch[RunNo]
+              else R.Run(Tree.RootNode, Source, AFilePath, nil, ColSource, TextIndex);
+        except
+          on E: Exception do NoteRuleSkipped([R.Id], AFilePath, E);
+        end;
         var F: TLintFinding;
         for F in QFindings do
         begin
@@ -1487,7 +1678,7 @@ begin
   Parser:= nil;
   try
     try
-      Source:= EnsureUtf8Bytes(TFile.ReadAllBytes(AFilePath));
+      Source:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFilePath));
       var ColSource: TBytes:= Source; { 1.52 BK-TAILS-ENG: columns are counted before blanking }
       Source:= TAstParseCache.ApplyPreprocess(Source, AFilePath);
       Parser:= TTSParser.Create;
@@ -1702,7 +1893,11 @@ begin
           PartArr:= CheckFileImpl(F);
           for P in PartArr do All.Add(P);
         except
-          on E: Exception do Writeln(Format('  SKIP %s: %s: %s', [F, E.ClassName, E.Message]));
+          on ESettingsUnreadable do raise; { an ESourceUnreadable, but it ends the run }
+          on ESourceUnreadable do ; { 2.7 LOCK27: the reader has named it }  // dl:ok empty-on-handler@b304 -- REVIEWED 2026-12-24 LOCK27: the shared reader has already named the file
+          { stdout is the --json document (and the transport of the MCP server) }
+          on E: Exception do
+            if not TSourceFile.Report(F, E.ClassName + ': ' + E.Message) then NoteRuleSkipped(['query rules'], F, E);
         end;
       end;
     end;

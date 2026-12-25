@@ -35,6 +35,6 @@ alias groups read from the parser (else the two-way check below is vacuous)	stat
 alias table == the parser's alias groups (two-way)	static+runtime	1	
 no --help line outside the alias section names an alias (canonical only)	static+runtime	1	
 every alias is listed once in the --help "Flag aliases:" section, under its canonical flag	static+runtime	1	
-cross-verb flag set is exactly the pinned set (--db --dir --in --platform --project --target-compiler)	static+runtime	1	
+cross-verb flag set is exactly the pinned set (--config --db --dir --in --platform --project --target-compiler)	static+runtime	1	
 gap has not grown past the recorded baseline (cells)	static+runtime	1	
 gap has not grown past the recorded baseline (verbs)	static+runtime	1	

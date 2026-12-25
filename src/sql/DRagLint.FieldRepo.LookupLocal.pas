@@ -68,6 +68,7 @@ function LookupLocalPlan(const pSettings: TLookupSettings; const pFacts: ILookup
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -129,7 +130,7 @@ var
 begin
   if not TFile.Exists(pFile) then
     raise EDfmWriteError.CreateFmt('%s does not exist', [pFile]);
-  Result:= TFile.ReadAllBytes(pFile);
+  Result:= TSourceFile.ReadAllBytes(pFile);
   for VByte in Result do
     if VByte > MAX_ASCII_BYTE then
       raise EDfmWriteError.CreateFmt('%s holds a non-ASCII byte: the file is left alone', [ExtractFileName(pFile)]);

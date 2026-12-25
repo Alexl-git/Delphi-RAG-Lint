@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV230g1lspsrc23LspUnitSourceTest.T1LspUnitSourceCheck
+	.lint --db B reports no parser-error on B
+	.one-DB session: B unchanged (CONTROL)
+	.two-DB session: A linted with A's unit source (CONTROL)
+	.two-DB session: B linted with B's unit source (no parser-error)
+	.two-DB session: B parity with lint --json

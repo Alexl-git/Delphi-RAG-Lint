@@ -62,3 +62,6 @@ WWW/tests/**            linguist-detectable=false
 # Field-repository text-backup fixtures: byte-exact CRLF, asserted by run_fieldrepo_textbackup.ps1.
 # Last so it wins over *.txt text above.
 tests/fixtures/fieldrepo/*.txt -text
+
+# Licence texts of the libraries the setup ships: the publisher's own bytes, never normalized.
+installer/licenses/lib-*.txt -text

@@ -71,7 +71,7 @@ begin
     FRec.Add('object-leak IS reported for L (only a LABEL)', MatchText('l', Leak), Msg);
     FRec.Add('field-created-not-freed IS reported for FNever', MatchText('fnever', Field), Msg);
     FRec.Add('field-created-not-freed IS reported for FLabel', MatchText('flabel', Field), Msg);
-    var Fix: string:= TT2g.Eng(Fx, ['lint', '--in', Pas, '--fix']).StdOut;
+    var Fix: string:= TT2g.Eng(Fx, ['lint', '--in', Pas, '--fix', '--fix-rule', 'field-created-not-freed']).StdOut;
     FRec.Add('the fix plan answered', C4Rx(Fix, 'File:'), Fix);
     FRec.Add('NO FreeAndNil(FItem) proposed', not C4Rx(Fix, 'FreeAndNil\(FItem\)'), Fix);
     FRec.Add('FreeAndNil(FNever) IS proposed (positive control)', C4Rx(Fix, 'FreeAndNil\(FNever\)'), Fix);

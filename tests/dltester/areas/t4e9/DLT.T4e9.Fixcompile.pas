@@ -62,7 +62,8 @@ end;
 
 function Fix(pFx: TT4e9Fx; const pPath, pRule: string): string;
 begin
-  Result:= pFx.Run(['lint', '--in', pPath, '--fix', '--apply', '--no-backup', '--no-compile-gate', '--enable', pRule, '--rule', pRule]).Out;
+  Result:= pFx.Run(['lint', '--in', pPath, '--fix', '--apply', '--no-backup', '--no-compile-gate', '--enable', pRule, '--rule', pRule,
+    '--fix-rule', pRule]).Out;
 end;
 
 procedure TDLT4e9FixcompileTest.SetupFixture;

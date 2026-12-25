@@ -82,9 +82,9 @@ autotest__run_query_notes_out_of_closure	2. it names exactly P2's two rows	TDLT4
 autotest__run_query_notes_out_of_closure	3. the note is whole and precedes the first stdout line	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
 autotest__run_query_notes_out_of_closure	4. unit-usage prints the note too	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
 autotest__run_query_notes_out_of_closure	5. CONTROL: stdout has the answer and no note text	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
-autotest__run_query_notes_out_of_closure	6. CONTROL: the stale "of those" sentence is printed	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
-autotest__run_query_notes_out_of_closure	6b. CONTROL: and the current-index sentence is NOT added to it	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
-autotest__run_query_notes_out_of_closure	6c. the stale "of those" note is one whole line before the results (#27)	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	6. a stale index gets the stale note and the out-of-closure note	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	6b. CONTROL: the out-of-closure note comes once	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
+autotest__run_query_notes_out_of_closure	6c. on a stale index the note is one whole line before the results (#27)	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
 autotest__run_query_notes_out_of_closure	7. CONTROL: no out-of-closure note	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
 autotest__run_query_notes_out_of_closure	rebuild: exit 0	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check
 autotest__run_query_notes_out_of_closure	8. CONTROL: after --rebuild the note is gone	TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck	exe	check-for-check

@@ -1,7 +1,8 @@
 unit DRagLint.MCP.CliTools;
 
 { The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
-  find_callees, index_status and reindex, lsp_stats (read-only, runs lsp-stats --no-record), and nine plan-only refactoring tools (safe_delete, extract_method,
+  find_callees, index_status and reindex, lsp_stats (read-only, runs lsp-stats --no-record), uses_audit, unit_cycles, call_tree,
+  type_ancestors, helpers_of, happens_before, flow, and nine plan-only refactoring tools (safe_delete, extract_method,
   extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, create_overload, extract_superclass) that return refactor-preview/1.
 
   Each one runs this same engine as a child process with the verb's own switches and hands back the
@@ -85,6 +86,8 @@ function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArr
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
+  DRagLint.CLI.Unreadable,
   System.Classes
   , System.IOUtils
   , System.StrUtils
@@ -142,6 +145,17 @@ const
   T_SPLIT_PLAN   = 'datamodule_split_plan';
   T_SPLIT_PREVIEW = 'datamodule_split_preview';
   T_LSP_STATS    = 'lsp_stats'    ;
+  { 2.7 MCPCLI27: read-only verbs as tools }
+  T_USES_AUDIT   = 'uses_audit'    ;
+  T_UNIT_CYCLES  = 'unit_cycles'   ;
+  T_CALL_TREE    = 'call_tree'     ;
+  T_TYPE_ANCESTORS = 'type_ancestors';
+  T_HELPERS_OF   = 'helpers_of'    ;
+  T_HAPPENS_BEFORE = 'happens_before';
+  T_FLOW         = 'flow'          ; { 2.7 FLOW28 }
+
+  { A TArgSpec.Switch: the value is the verb's positional argument, placed right after the verb. }
+  POSITIONAL = '<>';
 
   A_DB     = 'db'   ;
   A_LIMIT  = 'limit';
@@ -151,7 +165,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..20] of TToolSpec = (
+  TOOLS: array[0..27] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -238,10 +252,49 @@ const
      Help: 'USE FOR "where does DL bind less than DelphiLSP, and where do the two disagree". READ-ONLY: runs drag-lint lsp-stats with --no-record, so it writes nothing '
        + '(no trend row, no table, no source file). Compares the index with the typefacts sidecar <index base>.typefacts.sqlite (made by the typefacts verb on the command line): '
        + 'GAPS (DL bound nothing, DelphiLSP resolved) by site kind, CONFLICTS (both answers), counts and file:line examples; trend true lists the counts stored per DL version instead. '
-       + 'Exit 2 of the verb (no sidecar, bad flag) comes back as a refused argument. Returns the JSON of drag-lint lsp-stats --no-record --json.')
+       + 'Exit 2 of the verb (no sidecar, bad flag) comes back as a refused argument. Returns the JSON of drag-lint lsp-stats --no-record --json.'),
+    (Name: T_USES_AUDIT; Verb: 'uses-audit --format json';
+     Help: 'USE FOR "which entries of this uses clause can move to the implementation section or go". READ-ONLY. One row per '
+       + 'candidate of one source file (in): unit, verdict (move-to-implementation or unused), section, line. Candidates only: '
+       + 'verify by compiling. Returns the JSON of drag-lint uses-audit --format json.'),
+    (Name: T_UNIT_CYCLES; Verb: 'cycles --format json';
+     Help: 'USE FOR "which units use each other in a circle". READ-ONLY: one row per circular unit group of the index: units, size, '
+       + 'interface_cycle. Returns the JSON of drag-lint cycles --format json.'),
+    (Name: T_CALL_TREE; Verb: 'callgraph';
+     Help: 'USE FOR "who calls X, and who calls those" -- the resolved call tree of one routine (qname) over several levels. '
+       + 'Give direction: callers (who calls it) or callees (what it calls, the default). Returns the JSON of drag-lint callgraph --json.'),
+    (Name: T_TYPE_ANCESTORS; Verb: 'query ancestors';
+     Help: 'USE FOR "what does class or interface T descend from or implement" -- the transitive ancestor list of one type (name). '
+       + 'Returns the JSON of drag-lint query ancestors --json.'),
+    (Name: T_HELPERS_OF; Verb: 'helpers-of';
+     Help: 'USE FOR "which class or record helpers extend type T". The helper declarations of the served indexes that target name. '
+       + 'Returns the JSON of drag-lint helpers-of --json.'),
+    (Name: T_HAPPENS_BEFORE; Verb: 'happens-before';
+     Help: 'USE FOR "has event A happened before event B on every execution". READ-ONLY, computed on demand: YES, NO or MAY with the '
+       + 'sites and reasons. An event is write:Q, read:Q, call:Q, extcall:Name, extwrite:Name, app-run:program, app-modal:program '
+       + 'or site:file:line. Give a and b, or preset. Returns the JSON of drag-lint happens-before --json.'),
+    (Name: T_FLOW; Verb: 'flow';
+     Help: 'USE FOR "what can run after routine X", also when no direct call leads there: calls, PostMessage / SendMessage / Perform to message '
+       + 'methods, timers to their OnTimer handler, event properties. READ-ONLY, computed on demand. Each link has kind, file, line, confidence, '
+       + 'the condition around it and the timer delay; a target only known at run time is listed as unknown. With to: the shortest way there. '
+       + 'Returns the JSON of drag-lint flow --json (schema flow/1).')
   );
 
-  ARGS: array[0..74] of TArgSpec = (
+  ARGS: array[0..88] of TArgSpec = (
+    (Tool: T_USES_AUDIT; Name: 'in'; Switch: POSITIONAL; Kind: akText; Required: True; Help: 'The source file whose uses clauses are checked'),
+    (Tool: T_CALL_TREE; Name: A_QNAME; Switch: '--qname'; Kind: akText; Required: True; Help: 'Qualified routine name (e.g. Unit.TClass.Method)'),
+    (Tool: T_CALL_TREE; Name: 'direction'; Switch: '--direction'; Kind: akText; Choices: 'callers,callees'; Help: 'callers or callees (optional, default callees)'),
+    (Tool: T_CALL_TREE; Name: 'depth'; Switch: '--depth'; Kind: akLine; Help: 'Levels to walk (optional)'),
+    (Tool: T_CALL_TREE; Name: 'calls_only'; Switch: '--calls-only'; Kind: akFlag; Help: 'Leave out address edges: a handler assigned or passed (optional)'),
+    (Tool: T_TYPE_ANCESTORS; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The class or interface, bare name'),
+    (Tool: T_HELPERS_OF; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The type the helpers extend, bare name'),
+    (Tool: T_HAPPENS_BEFORE; Name: 'a'; Switch: '--a'; Kind: akText; Help: 'The first event; a and b, or preset'),
+    (Tool: T_HAPPENS_BEFORE; Name: 'b'; Switch: '--b'; Kind: akText; Help: 'The second event'),
+    (Tool: T_HAPPENS_BEFORE; Name: 'preset'; Switch: '--preset'; Kind: akText; Help: 'A named question instead of a and b (optional)'),
+    (Tool: T_FLOW; Name: 'from'; Switch: '--from'; Kind: akText; Required: True; Help: 'The routine to start at (e.g. Unit.TClass.Method)'),
+    (Tool: T_FLOW; Name: 'to'; Switch: '--to'; Kind: akText; Help: 'Only the shortest way to this routine (optional)'),
+    (Tool: T_FLOW; Name: 'depth'; Switch: '--depth'; Kind: akLine; Help: 'Steps to follow (optional, default 6; with to 20)'),
+    (Tool: T_FLOW; Name: 'only_project'; Switch: '--only-project'; Kind: akFlag; Help: 'Leave out library calls and messages without a handler (optional)'),
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -443,6 +496,8 @@ begin
       if (pValue is not TJSONString) or (pValue is TJSONNumber) then Result:= pArg.Name + ' must be a string'
       else if Trim(pValue.Value) = '' then Result:= pArg.Name + ' must not be empty'
       else if pValue.Value.Contains(QUOTE) then Result:= pArg.Name + ' must not contain a double quote'
+      { a positional value is read as a switch when it starts like one, quoted or not }
+      else if (pArg.Switch = POSITIONAL) and pValue.Value.StartsWith('-') then Result:= pArg.Name + ' must not start with -'
       else if (pArg.Choices <> '') and not MatchStr(pValue.Value, pArg.Choices.Split([','])) then
         Result:= Format('%s must be one of: %s', [pArg.Name, pArg.Choices.Replace(',', ', ')]);
     akFlag:
@@ -511,7 +566,8 @@ begin
       for var S: string in pServed do
         if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
   end;
-  if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS]) then Dbs:= Copy(Dbs, 0, 1);
+  if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS,
+    T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW]) then Dbs:= Copy(Dbs, 0, 1);
   if pTool = T_EXTRACT_METHOD then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do
@@ -538,7 +594,7 @@ begin
     if A.Switch = '' then Continue; { db and the cap this unit applies itself }
     var V: TJSONValue:= pArgs.GetValue(A.Name);
     case A.Kind of
-      akText : if V <> nil then Result:= Result + ' ' + A.Switch + ' ' + Quoted(V.Value);
+      akText : if V <> nil then Result:= Result + (if A.Switch = POSITIONAL then '' else ' ' + A.Switch) + ' ' + Quoted(V.Value);  // dl:ok concat-in-loop@d0a5 -- REVIEWED 2026-12-24 MCPCLI27: a command line of a handful of switches
       akFlag : if V is TJSONTrue then Result:= Result + ' ' + A.Switch;
       akCount: Result:= Result + ' ' + A.Switch + ' ' + IntToStr(LimitOf(pArgs));
       akLine : if V <> nil then Result:= Result + ' ' + A.Switch + ' ' + V.Value;
@@ -614,11 +670,11 @@ end;
   Another PROJECT's index is refused by the index verb itself, before it writes. }
 procedure CheckReindexTarget(const pDb, pProject: string);
 const
-  REBUILD = '%s. Run it from a command line: drag-lint index --project "%s" --db "%s"';
+  REBUILD = '%s. Run it from a command line: drag-lint %s';
 var
   Info: TJSONValue;
 begin
-  if not TFile.Exists(pDb) then raise ECliToolError.CreateFmt(REBUILD, ['there is no index ' + pDb + ' yet', pProject, pDb]);
+  if not TFile.Exists(pDb) then raise ECliToolError.CreateFmt(REBUILD, ['there is no index ' + pDb + ' yet', RenewIndexArgs(pDb, nil, '', pProject)]);
   var Status: TProcessResult:= RunVerb('info --json --db ' + Quoted(pDb), READ_TIMEOUT_MS);
   var Verdict: string:= '';
   Info:= TJSONObject.ParseJSONValue(Status.StdOut);
@@ -628,7 +684,7 @@ begin
     Info.Free;
   end;
   if not MatchStr(Verdict, ['current', 'files-changed', 'resolve-owed', 'library-resolve-owed', 'incomplete']) then
-    raise ECliToolError.CreateFmt(REBUILD, ['the index needs more than an incremental run (' + Verdict + ')', pProject, pDb]);
+    raise ECliToolError.CreateFmt(REBUILD, ['the index needs more than an incremental run (' + Verdict + ')', RenewIndexArgs(pDb, nil, '', pProject)]);
   var Store: ISymbolStore:= TSQLiteSymbolStore.Create(pDb, {AReadOnly=}True);
   if not SameText(Store.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_PROJECT) then
     raise ECliToolError.Create(pDb + ' is not a project index; indexing a project into it would replace what it holds');
@@ -672,6 +728,17 @@ begin
   Result.Note:= Copy(Trim(Run.StdErr), 1, NOTE_MAX_CHARS);
 end;
 
+{ Is pText a JSON array or object? }
+function IsDocument(const pText: string): Boolean;
+begin
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pText);
+  try
+    Result:= (Doc is TJSONArray) or (Doc is TJSONObject);
+  finally
+    Doc.Free;
+  end;
+end;
+
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
 var
   LeftOut: Integer;
@@ -683,7 +750,9 @@ begin
   if SpecOf(pTool).Preview then Exit(RunPreview(pTool, pArgs, pServed));
   var Run: TProcessResult:= RunVerb(VerbLine(pTool, pArgs, pServed) + ' --json', READ_TIMEOUT_MS);
   var Said: string:= Trim(Run.StdErr);
-  if Run.ExitCode = EXIT_USAGE then
+  { 2.7 LOCK27: exit 2 with a document and a named unread file = answered without a file that another program holds.
+    A refused plan is a document with exit 2 too, but no answer. }
+  if (Run.ExitCode = EXIT_USAGE) and not (Said.Contains(NOT_READ_LINE_END) and IsDocument(Run.StdOut)) then
   begin
     Result.ArgError:= Trim(Said + sLineBreak + Trim(Run.StdOut));
     Exit;

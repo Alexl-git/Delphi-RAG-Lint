@@ -170,6 +170,7 @@ procedure PrependConvertComment(const APasPath, ATimestamp, ARulesFile: string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils,
   DRagLint.Refactor.TextEdit;
 
@@ -255,7 +256,7 @@ begin
   end;
 
   { F8: the header goes AFTER any BOM, in the file's encoding and line-break style }
-  Fmt:= TTextFileFormat.Decode(TFile.ReadAllBytes(APasPath), ExistingText);
+  Fmt:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(APasPath), ExistingText);
   Header:= Format('// drag-lint convert-apply %s', [ATimestamp]) + Fmt.LineBreak +
     Format('//   backup: %s / %s ; rules: %s', [BackupPas, BackupDfm, ARulesFile]) + Fmt.LineBreak;
   TFile.WriteAllBytes(APasPath, Fmt.Encode(Header + ExistingText));

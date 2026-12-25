@@ -230,6 +230,7 @@ procedure BeginSchemaReport;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.Math,
@@ -679,7 +680,7 @@ begin
   VPath := FStore.GetFilePath(pFileId);
   if (VPath <> '') and TFile.Exists(VPath) then
     try
-      Result := TFile.ReadAllLines(VPath);
+      Result := TSourceFile.ReadAllLines(VPath);
     except
       { An unreadable file costs that file's sites only. }
       on EInOutError do

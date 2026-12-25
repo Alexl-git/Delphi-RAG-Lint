@@ -66,6 +66,7 @@ uses
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.LspClient
+  , DRagLint.Core.Model
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
@@ -100,7 +101,7 @@ begin
   else EngineLine:= ALiveOrErrorBlock;
 
   Result:=
-    'drag-lint -- symbol-aware index + RAG + lint for Delphi/Pascal' + sLineBreak +
+    'drag-lint -- ' + DRAGLINT_DESCRIPTION + sLineBreak +
     'License: MIT' + sLineBreak +
     'Plugin: ' + PLUGIN_VERSION + ' (BPL built ' + BuiltAt + ')' + sLineBreak +
     EngineLine;

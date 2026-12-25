@@ -1,0 +1,186 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT2f1IndexCallsResolveAnnounceTest.F1CallsAnnounceCheck
+	.1a
+	.1b
+	.1c
+	.1d
+	.2a
+	.2b
+	.3
+@TDLT2f1IndexConcurrentLockTest.F1ConcurrentLockCheck
+	.1
+	.2
+	.3
+	.4
+	.5
+	.seed
+@TDLT2f1IndexContentHashSkipTest.F1ContentHashCheck
+	.C1
+	.C2
+	.C3
+	.C4
+@TDLT2f1IndexCwdConfigDbAnchorTest.F1CwdAnchorCheck
+	.A1a
+	.A1b
+	.A2a
+	.A2b
+	.A3
+	.setup
+TDLT2f1IndexDbDiffCoverageGuardTest.ControlTableIsStillPresent
+TDLT2f1IndexDbDiffCoverageGuardTest.EverySchemaTableIsCovered
+TDLT2f1IndexDbDiffCoverageGuardTest.GuardInputsAreIntact
+TDLT2f1IndexDbDiffCoverageGuardTest.NewTableWithoutEntryIsReported
+TDLT2f1IndexDbDiffCoverageGuardTest.RemovedEntryIsReported
+@TDLT2f1IndexExcludeUnderSlashFormsTest.F1ExcludeUnderCheck
+	.S1a
+	.S1b
+	.S2
+	.S3
+	.S4
+	.S5
+@TDLT2f1IndexFactsUsePreprocessedParseTest.F1FactsPpCheck
+	.ASSERT
+	.pre1
+	.pre2
+@TDLT2f1IndexFileFailureExitTest.F1FileFailureCheck
+	.A0a
+	.A0b
+	.A1a
+	.A1b
+	.A1c
+	.A1d
+	.A1e
+	.F1a
+	.F1b
+	.F1c
+	.F1d
+	.F2a
+	.F2b
+	.P1a
+	.P1b
+	.P1c
+@TDLT2f1IndexFillPropTypesTest.F1FillPropCheck
+	.1a
+	.1b
+	.1c
+	.1d
+	.1e
+	.1f
+	.1g
+	.2
+	.3a
+	.3b
+	.3c
+	.4a
+	.4b
+	.4c
+	.4d
+	.4e
+	.4f
+	.4g
+	.6
+@TDLT2f1IndexFingerprintCommitTest.F1FingerprintCommitCheck
+	.2a
+	.2b
+	.3
+	.4
+	.SANITY
+@TDLT2f1IndexFingerprintEntryPointsTest.F1FingerprintEntryCheck
+	.2a
+	.2b
+	.2c
+	.3a
+	.3b
+	.4
+	.SANITY1
+	.SANITY2
+@TDLT2f1IndexFolderIntoProjectDbTest.F1FolderIntoProjectCheck
+	.1a
+	.1b
+	.1c
+	.2a
+	.2b
+	.2c
+	.3a
+	.3b
+	.4a
+	.4b
+	.4c
+	.5
+@TDLT2f1IndexFolderRefusalBeforeWriteTest.F1FolderRefusalCheck
+	.1
+	.2
+	.3
+	.4
+	.5
+	.seed
+@TDLT2f1IndexFollowupsW5cTest.F1FollowupsCheck
+	.A1a
+	.A1b
+	.A1c
+	.A2
+	.Aplus
+	.B2
+	.Ba
+	.Bb
+	.Bplus
+@TDLT2f1IndexFreshnessDstTest.F1FreshnessDstCheck
+	.D1
+	.D2
+	.FIXTURE1
+	.FIXTURE2
+	.VACUITY
+@TDLT2f1IndexFreshnessTest.F1FreshnessCheck
+	.F1
+	.F2a
+	.F2b
+	.F3
+	.F5a
+	.F5b
+	.F6
+	.VACUITY
+@TDLT2f1IndexHalfreadGuardTest.F1HalfreadCheck
+	.HR1
+	.HR2
+	.HR3
+	.HR4
+@TDLT2f1IndexHonoursGitignoreTest.F1GitignoreCheck
+	.D1
+	.D2
+	.D3
+	.D4
+	.D5
+	.O1
+	.O2
+	.U1
+@TDLT2f1IndexIncBranchTest.F1IncBranchCheck
+	.CL1
+	.CL2
+	.CL3
+	.CL4
+	.CL5
+	.D1
+	.D2
+	.E1
+	.E2
+	.N1
+	.P1
+	.P2
+	.R1
+	.U1
+	.W1
+	.W10
+	.W11
+	.W12
+	.W13
+	.W2
+	.W3
+	.W4
+	.W5
+	.W6
+	.W7
+	.W8
+	.W9
+	.X1
+	.X2

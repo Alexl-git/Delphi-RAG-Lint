@@ -128,6 +128,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , DRagLint.Lint.RuleCatalog
   , DRagLint.V151.DFMB.Support

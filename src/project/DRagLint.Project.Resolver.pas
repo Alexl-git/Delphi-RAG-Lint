@@ -539,6 +539,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.JSON;
 
 const
@@ -718,7 +719,7 @@ end;
 constructor TFixtureBdsRegistry.Create(const AFixtureFile: string);
 begin
   inherited Create;
-  FRoot:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AFixtureFile)) as TJSONObject;
+  FRoot:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(AFixtureFile)) as TJSONObject;
   if FRoot = nil then raise EBdsRegistryFixture.CreateFmt('%s: not a JSON object: %s', [FIXTURE_ENV_VAR, AFixtureFile]);
 end;
 
@@ -1138,7 +1139,7 @@ begin
 
   // Skip XML DOM (MSXML COM init is not present in many Delphi installs).
   // We only need a few specific tags - plain regex over the file text.
-  Content:= TFile.ReadAllText(ADprojPath, TEncoding.UTF8);
+  Content:= TSourceFile.ReadAllText(ADprojPath, TEncoding.UTF8);
   for Tag in PATH_TAGS do
   begin
     Pattern:= Format('<%s>(.*?)</%s>', [Tag, Tag]);
@@ -1165,7 +1166,7 @@ var
 begin
   if not TFile.Exists(ADprPath) then Exit;
   BaseDir:= TPath.GetDirectoryName(ADprPath);
-  Content:= TFile.ReadAllText     (ADprPath);
+  Content:= TSourceFile.ReadAllText(ADprPath);
   P:= 1;
   while True do
   begin

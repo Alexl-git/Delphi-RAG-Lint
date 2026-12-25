@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260OrmResid26.AmbiguousLiteralsAreUnchanged
+TDLV260OrmResid26.CreateAgreesWithFirebird
+TDLV260OrmResid26.CurrentSaveFormBindsTheOffset
+TDLV260OrmResid26.NumericNotationsAreConstants
+TDLV260OrmResid26.OffsetSurvivesSaveAndLoad
+TDLV260OrmResid26.OtherSaveLinesAreUnchanged
+TDLV260OrmResidIndex.OldDefaultLineIsNoHandCode
+TDLV260OrmResidIndex.OneColumnLoadHasNoBlock
+TDLV260OrmResidIndex.ProgramIsNoUnit
+TDLV260OrmResidUses.AmbiguousNameKeepsEveryListedUnit
+TDLV260OrmResidUses.AmbiguousNameKeepsTheListedUnit
+TDLV260OrmResidUses.ControlAmbiguousNameOfNoListedUnitBlocks
+TDLV260OrmResidUses.ControlInitializationUnitStays
+TDLV260OrmResidUses.ListedDeclarerAddsNoOtherUnit
+TDLV260OrmResidUses.LocalTypesOfEveryFormAreDeclared
+TDLV260OrmResidUses.SecondListedDeclarerStays
+TDLV260OrmResidUses.WordsAndIntrinsicsAreKnown

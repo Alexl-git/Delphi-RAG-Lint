@@ -1,0 +1,339 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4bs5BkTooling2Test.T1BkTooling2Check
+	.B25 FeatureGenTests runs the sub-parameter harvest test
+	.B25 control: IsImplementedSub lists the repo sub-verbs
+	.B25 every repo sub-verb has a cli surface with sub
+	.B25 rules disable + enable have cli surfaces with sub
+	.B26 'document --qname' no longer in DuplicateHelpOnPurpose
+	.B26 'extract-method --in' no longer in DuplicateHelpOnPurpose
+	.B26 'format <file>' no longer in DuplicateHelpOnPurpose
+	.B26 'reverse-calltree --qname' no longer in DuplicateHelpOnPurpose
+	.B26 'rules [--json]' no longer in DuplicateHelpOnPurpose
+	.B26 WriteVerbReference found in the generated unit
+	.B26 control: the exemptions TSV is read (fails when its verb rows are missing)
+	.B26 one verb-reference line for 'document --qname'
+	.B26 one verb-reference line for 'extract-method --in'
+	.B26 one verb-reference line for 'format <file>'
+	.B26 one verb-reference line for 'reverse-calltree --qname'
+	.B26 one verb-reference line for 'rules [--json]'
+@TDLT4bs5BkToolingTest.T1BkToolingCheck
+	.B13 CONTROL a fixture that still fails in B is rejected
+	.B13 CONTROL a regression in B is rejected
+	.B13 CONTROL a short run (different file set) is rejected
+	.B13 clean pair (B fixes b + both fixtures) passes
+	.B28 CONTROL engine without the key loads the local defaults file
+	.B28 engine with settings.ignoreLocalConfig loads NO local defaults file
+	.B37 CONTROL a lone-LF .pas is reported
+	.B37 default run finishes in under 90 s
+	.B37 default run from this tree passes
+	.B46 a tree with an engine has a default engine
+@TDLT4bs5BkTtfinishTest.T1BkTtfinishCheck
+	.--save-form bogus -> exit 1
+	.--save-form bogus names the values
+	.CHANGELOG no longer calls the generators internal
+	.README.md names update-orm
+	.README.md no longer says not available
+	.docs\AI-USAGE.md names update-orm
+	.docs\AI-USAGE.md no longer says not available
+	.docs\wiki\field-repository.md names update-orm
+	.docs\wiki\field-repository.md no longer says not available
+	.help lists repo gen-dataservice
+	.help lists repo gen-orm
+	.help lists repo update-orm
+	.help: gen-param-array carries --prepare-queries
+	.help: update-orm carries --save-form
+	.repo --help lists update-orm
+@TDLT4bs5BkUseedgesTest.T1BkUseedgesCheck
+	.1 ReadIt [r] rendered; Inc site stored as a read of uP.TAlpha.Cnt
+	.2 Inc(FA.Cnt): IncIt [w]
+	.3 Bump(FA.Cnt) var: VarIt [rw]
+	.4 Take(FA.Cnt) out: OutIt [w]
+	.5 NEGATIVE Show(FA.Cnt) const: ConstIt [r]
+	.6 usages --rw writers == Used in w entries
+	.7 T2 Items[0] := 1 write via SetItem; Items[1] read via GetItem
+	.8 T6 RO write / WO read: moded, no accessor
+	.9 T4 A.Flag binds TAlpha only; TBeta.Flag unused; FU.Flag unbound but name-listed
+@TDLT4bs5BkVerifyTest.T1BkVerifyCheck
+	.A0 premise: fixture outside C:\TEMP and %TEMP%
+	.A1 with the seam under %TMP%: StationTypeOperator written at declaration and use
+	.A2 control: without the seam the naming fix is refused [no-library], nothing written
+	.B1 seam ON -> written (Take(P);), exit 0
+	.B2 control: seam OFF -> REFUSED (no-project), line 27 untouched
+@TDLT4bs5Ch2bFindingsMapTest.T1Ch2bFindingsMapCheck
+	.PC-1 the table comparer rejects FMBig changed
+	.PC-2 --cap 1 draws FMBusy only, Hidden=2, csv keeps 3
+	.PC-3 a missing findings file is refused (cannot read)
+	.PC-4 --mode bogus is refused
+	.PC-5 a document that is not a findings array is refused
+	.PC-6 the delta comparer rejects FMClean fixed=0
+	.delta meta: Mode=delta NewFindings=2 FixedFindings=1 UnitsWithNew=1
+	.delta mode: FMBusy +2 red, FMClean fixed 1 green, FMBig unchanged grey
+	.density meta: Units=3 WithFindings=2 Findings=7 OutsideIndex=1 Mode=density Hidden=0
+	.density table pinned (count/errors/warnings/infos/hints/band)
+	.dot: FMBusy tile red (#F4B6BC), FMBig orange (#FBD9B5), FMClean green (#E2F1EF)
+	.dot: the note names the finding outside the index
+	.dot: tooltip names the top rule of FMBusy (empty-except x2)
+	.every tile is clickable
+	.findings-map (density) exits 0
+	.project mode: per-unit counts equal a direct lint-all --json run (and FMBusy has findings)
+	.severity mode: FMBusy error red, FMBig info yellow, FMClean green
+@TDLT4bs5Cols1523TailsTest.T1Cols1523TailsCheck
+	.A1 unconnected-control at the character column
+	.D1 parser-error at the character column
+	.D2 index DIAG for the .dfm parse error prints the character column
+	.L1 field-by-name-in-loop at the character column
+	.L2 raise-bare-exception at the character column
+	.Q2 deprecated-rtl-function at the character column
+	.Q3 deprecated-rtl-function at the character column
+	.Q4 deprecated-rtl-function at the character column
+	.Q5 deprecated-rtl-function at the character column
+	.T1 hardcoded-string at the character column
+@TDLT4bs5Cycles1523FixhintTest.T1Cycles1523FixhintCheck
+	.a: every dry run / apply line names --no-hub-surface
+	.a: text plan prints dry run / apply lines
+	.b: every json command names --no-hub-surface
+	.b: json carries dry_run / apply commands
+	.c: control: and none names --no-hub-surface
+	.c: control: the default json carries commands
+@TDLT4bs5ExtpRefsTest.T1ExtpRefsCheck
+	.A1 anonymous-method parameters are param symbols and their reads bind
+	.A1+ control: a named parameter and its read
+	.A2 unused-parameter ignores an unused anonymous-method parameter
+	.A2+ control: unused-parameter reports the unused named parameter
+	.C1 a class constructor / destructor body goes to the class routine, not the instance one
+	.C1+ control: an ordinary method body is matched
+	.C2 locals of each body are parented to their own routine
+	.E1 the handler variable token is a write bound to the handler variable
+	.E1+ control: E of E.Message is a read bound to the same symbol
+	.E2 write-only-local ignores an unread handler variable
+	.E2+ control: write-only-local reports a local assigned and never read
+	.I1 held: a member of a subscripted receiver binds through the element type
+	.P1 no parse error in any fixture
+	.W1 root and intermediate of a written member chain carry one write-through each
+	.W1+ control: the read of the root and the member-access of the leaf are kept
+	.W1b write-through of the root is bound to the field
+	.W2 a Self-rooted chain marks its members, not Self
+	.W3 a read chain carries no write-through (twin: W1)
+	.W4 held: a bare assignment is a write
+	.W5 usages --name edtF1 reports the write through the chain
+@TDLT4bs5FpsTest.T1FpsCheck
+	.D1 not anchored on the closing end; (35)
+	.D2 control: the clone is still reported, on its first statement (36)
+	.D3 control: a clone that starts on a header keeps its anchor (20)
+	.R1 class(TFrame) with a homonym TFrame is not proven a non-frame: fires (39)
+	.R2 control: unique base that descends TCustomFrame fires (44)
+	.R3 control: unique base proven not a form/frame stays quiet (49)
+	.R4 control: without an index the spelling decides (all three fire)
+	.T1 inline var T := TTask.Run; T.Wait is quiet
+	.T2 inline typed var passed to TTask.WaitForAll is quiet
+	.T3 control: un-waited inline var fires
+	.T4 control: un-waited inline typed var fires
+@TDLT4bs5Int14AllowMovedReasonTest.T1Int14AllowMovedReasonCheck
+	.C1 stale re-hash drops the stamp with a note
+	.C1 stale re-hash keeps the reason
+	.C2 other rule stamp kept, new rule appended
+	.M1 REVIEWED stamp dropped (re-hash is not a re-review)
+	.M1 continuation line no longer carries the marker
+	.M1 lint: finding suppressed, marker not stale
+	.M1 marker moved to the anchor line
+	.M1 note names the dropped stamp
+	.M1 reason text survives the move
+	.M2 no stamp note when there was no stamp
+	.M2 reason carried verbatim
+	.R1 --reason re-hashes and writes the new reason with its stamp
+	.R1 no stamp-dropped note when --reason re-stamps
+	.R2 after the re-stamp: no unreviewed, stale or concat finding
+	.R2 control: the 400-day stamp is reported before the re-stamp
+	.R2 current marker re-stamped (hash kept, reason replaced)
+	.R3 re-running the same --reason leaves the file byte-identical
+@TDLT4bs5Noise2Test.T1Noise2Check
+	(a) Q.Interval := 3000 is silent
+	(a) Q.Length := 50000 is silent
+	(a) Self.Q.Size := 5000000 is silent
+	(a) twin: Q.Interval := X * 3000 still fires
+	(a) twin: X := 50000 still fires
+	(a) twin: X := Q.Count * 3000 still fires
+	(b) ReadInt64 default is silent
+	(b) ReadInteger default is silent
+	(b) twin: literal after the Read* call fires
+	(b) twin: same shape on Lookup still fires
+	.rule is live on the fixture (positive control: any finding)
+@TDLT4bs5TtfinishPrepareQueriesTest.T1TtfinishPrepareQueriesCheck
+	.apply: backups exist
+	.apply: dfm 7-bit ASCII, CRLF only
+	.apply: dfm prepared
+	.apply: exit 0
+	.apply: pas edited + block inserted
+	.control: no --prepare-queries -> no-block, exit 1
+	.control: nothing written
+	.plan --json: prepare object
+	.plan: dfm diff
+	.plan: exit 0
+	.plan: nothing written
+	.plan: pas diff
+	.print: block uses the INSERT params
+	.print: exit 0
+	.print: nothing written
+	.print: preparation reported
+	.rollback: both files byte-identical
+	.rollback: refused, exit 1
+@TDLT4bs5V1523HermeticSelfhealTest.T1V1523HermeticSelfhealCheck
+	.H1
+	.H2
+	.H3
+	.H4
+@TDLT4bs5V1541OriginTest.T1V1541OriginCheck
+	.O10a JOIN dataset line
+	.O10b a join is not unresolved
+	.O10c joins summary line
+	.O10d --json: join tables, noTable reasons, totals
+	.O11 uOrders qryJoin is a JOIN; its calc field without code is reported
+	.O12 dry run: exit 0
+	.O1a alias and table qualifier
+	.O1b quoted table name as qualifier ("Tools.DB".Price)
+	.O1c Origin "X.DB".COL, ALIAS."X.DB".COL, X.DB.COL under a star: only Code, ID, Part lack a table
+	.O1d unquoted Origin X.DB.COL
+	.O1e a computed item has no table
+	.O1f a repeated column name gets the suffix _1 in list order
+	.O2a join: select list vs Origin = conflict
+	.O2b single table: the conflict is reported too
+	.O3a calc of one table, column macro
+	.O3b calc of the other table
+	.O4 calc over two tables unresolved
+	.O5 calc over another calc field: fixpoint
+	.O6a calc reading a computed column
+	.O6b calc nobody assigns
+	.O6c calc reading no field
+	.O6d a cycle of calc fields that reads no table field
+	.O6e nothing unresolved is written
+	.O6f a cycle of calc fields over ONE table: that table (survey: cycle guard)
+	.O6g the condition of an if whose branches assign another field is not read
+	.O7a lookup in the table of its key field
+	.O7b key fields in two tables
+	.O8a unqualified column, no schema facts
+	.O8b star column without Origin, no schema facts
+	.O8c bare Origin, no schema facts
+	.O8d unqualified column: the one FROM table that has it
+	.O8e bare Origin and a star column: the one table that has it
+	.O8f a star column in two tables without Origin: ambiguous, not picked
+	.O8g with schema keys the two-table calc Mixed is placed through an offered FORM relation, all unchecked
+	.O9a event code of the same table stored with macros
+	.O9b event code reading another table BLOCKED
+@TDLT4bs5V154FrameGuardTest.T1V154FrameGuardCheck
+	.CLI.Repo: IsRepoDfmWriteSub(pSub) -> RunRepoDfmWriteVerb( on exactly one line
+	.CLI.Repo: IsRepoFibSub(pSub) -> RunRepoFibVerb( on exactly one line
+	.CLI.Repo: IsRepoHandlersSub(pSub) -> RunRepoHandlersVerb( on exactly one line
+	.CLI.Repo: the unknown-sub-verb message takes the lanes' names
+	.DRAGLINT_VERSION is 1.54 or later
+	.all v154 scaffold units exist and are in their project files
+	.config: schema_rules = [] is refused by name
+	.config: schema_rules.local_naming_match = 1 is refused by name
+	.config: schema_rules.local_naming_match = true loads
+	.every v154 lane is a BuildLanes row of V151.Dispatch with its five hooks
+@TDLT4bs5V156B14Test.T1V156B14Check
+	.Assign: write, shape accessor, rhs range = the argument
+	.Clear on a by-name field: write, accessor Clear, no rhs range
+	.FieldValues read and default-property read
+	.Plain (no dataset code): no access row, no dsfield flow (positive control: Direct has both)
+	.T1 PRICE: byname, literal, AsFloat
+	.T1 QTY: byname, literal, AsFloat, dataset qryO, root other
+	.T1 two read rows at the product line
+	.T10 accessor read inside with: row emitted (private field)
+	.T10 the read row keeps dataset_text qryO and carries the with context
+	.T10 two with entities: innermost first
+	.T10 write row: root_kind with, with_ctx tblM, TOTAL, dataset_text empty
+	.T11 6b: dsfield row with source QTY, cond 1
+	.T11 6b: the parameter in the right side is a param source
+	.T11 every flow row whose destination lies in a with body is a dsfield row with cond 1
+	.T12 Fill: write row root_kind param, root_index 0
+	.T12 caller: argument 1 has a dsfield source RATE; argument 0 has a row too
+	.T12 flow: dst dsfield, dst_index 0 <- src param 1
+	.T16 counts equal a fresh index
+	.T16 one more access row than before, ordinals still 0..n-1
+	.T16 reindex exits 0, the new write is there
+	.T2 dsfield source PRICE, via local
+	.T2 dsfield source QTY, via local, class float
+	.T2 flow rows at the SAME position are of kind write (the walk's own row), never dsfield
+	.T2 the dsfield source sits at the read row's position
+	.T2 write row: shape accessor, field_text tblMTOTAL, name_kind component
+	.T3 flow: dst dsfield NOTE / tblM <- src dsfield NAME, direct
+	.T3 no write-kind row at that site (never both kinds)
+	.T3 rhs range starts at the right side
+	.T3 write row: byname NOTE on tblM, AsString
+	.T4 no flow row at that position (positive control: T3 has one)
+	.T4 write row: values FLAG, no accessor, rhs range 4 wide (True)
+	.T5 flow row: dsfield with an empty dst_name
+	.T5 write row: field_name empty, name_text vName, name_kind expr (a local variable)
+	.T6 FTbl.FieldByName('X') write: root_kind field
+	.T6 exactly one destination kind, with a dsfield source A from parameter 0
+	.T7 exactly one destination kind (dsfield), with a dsfield source X
+	.T7 vT['Y'] write: shape default, root_kind local
+	.T8 pSrc.FieldByName('A') read: root_kind param, root_index 0
+	.T9 Sum: one while loop, whole statement range, no parent
+	.T9 condition range lies on the while line, after the keyword
+	.T9 for loop (positive control for the kind column)
+	.T9 for-in + nested repeat: parent = the for-in's ordinal; until condition range
+	.T9 ordinals are 0..n-1 in file order
+	.T9 the write after the loop has a dsfield source AMOUNT inside the loop range, via local
+	.a string local carries the dsfield sources NAME and CITY to a by-name write
+	.access ordinals are 0..n-1 in file order
+	.accessor READ rows: the private field and the parameter, NOT the form component
+	.accessor read on a local (vF.AsFloat): row with root_kind local
+	.accessor read on a parameter gives a dsfield source (index 0); on the private field the walk's own ref at the same position
+	.data_flows has rows at all (POSITIVE CONTROL for every negative below)
+	.ds_field_accesses has rows
+	.exactly one row for the Clear site (the core is not reported a second time)
+	.find: bare qryO.FindField('QTY') is a read row, shape find, no accessor
+	.fixture markers found (fixture input)
+	.index exits 0
+	.index: tblM.Fields[0] write and qryC.Fields[1] read, name_kind index
+	.loop_facts has rows
+	.never a write row and a dsfield row at one position (there are rows of both kinds)
+	.no two access rows share a position and mode
+	.the field object read by name reaches the write through the local (dsfield QTY, via local)
+@TDLT4bs5V156Fb1Test.T1V156Fb1Check
+	.A1 answered, exit 0
+	.A2 step 1 = the two fields of the product
+	.A3 four rows, all four VALUE rows, no pre-1.56 row
+	.A4 classes follow the declarations: 2 float (FPrice, pPrice), 2 int (FQty, pQty)
+	.A5 the index tracks values; every row clickable
+	.A6 the two parameters are reported as not followed
+	.A7 rows name the far end and its class
+	.A8 one edge per row, pointing at the selection
+	.A9 no not-tracked note on a tracking index
+	.B1 six rows
+	.B2 the caller's argument is the result of Twice, then its parameter
+	.B3 all six are ValueRows: the pre-1.56 row of Twice has a classed twin and is drawn once
+	.B4 POSITIVE CONTROL of FlowRows: a string field has one row, without a class
+	.C1 answered, exit 0
+	.C2 step 1 = FTotal, FLabel, the IntToStr argument
+	.C3 six rows, all value rows (IntToStr argument and GLastTotal have classed twins)
+	.C4 step 2: three CURRENCY values (FTotal is Currency) reach a Boolean field, a unit variable and a result; the tag says VALUE, never the Boolean field's type
+	.C5 a callee outside the index is drawn by name and not followed
+	.C6 edges point away from the selection
+	.C7 a string compared: one BOOL value row beside the int result and two class-less rows
+	.D1 answered with zero rows
+	.D2 the focus says why: a write site and no row
+	.E1 the callee's parameter, then the callee's result
+	.F1 a procedure has no value: exit 1, and the answer says so
+	.F2 no chart was answered
+	.G1 step 1 still counts three, one is hidden and said
+	.P0 the fixture index holds value rows AND pre-1.56 rows
+	.run_v156_FB1
+@TDLT4bs5V156FixtaintTest.T1V156FixtaintCheck
+	.POSITIVE CONTROL: a string path (GetEnvironmentVariable -> DeleteFile) still fires taint-path-traversal
+	.V1 value row gives no finding (INTVAL)
+	.V1 value row gives no finding (LENCMD)
+	.V1 value row gives no finding (LENPATH)
+	.V2 LDAP row prints CWE-90
+	.V2 XPath row prints CWE-643
+	.V3 control: a project METHOD named WinExec is project code, no finding
+	.V3 project `external` WinExec import is the catalogued sink
+	.V4 "disable": ["paramstr"] silences exception paths too
+	.V4 control: the exception fixture has taint findings without a config
+	.V5 a site reached directly AND through an exception = ONE finding
+	.V5 an exception object at a handler sink is no source of its own
+	.V5 the merged finding keeps both paths
+	.V6 TFDQuery.Open(concatenated SQL) = the SQL rule only
+	.V6 constant SQL: no finding

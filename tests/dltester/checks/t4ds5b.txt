@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4ds5bUnusedPublicSharedSiblingsTest.T1UnusedPublicSharedSiblingsCheck
+	.ASSERT: DeadRoutine is still REPORTED
+	.ASSERT: LiveRoutine is SUPPRESSED (it is referenced in the named sibling)
+	.ASSERT: the message says the siblings were CHECKED, not that the reader should check
+	.index AppOne.sqlite
+	.index AppTwo.sqlite
+	.precondition: AppTwo does NOT reference DeadRoutine
+	.precondition: AppTwo really does reference LiveRoutine
+	.precondition: the rule fired at all on this fixture

@@ -65,6 +65,7 @@ function NewCacheOriginTracer(const pIndexFile: string; const pIsTable: TFrTable
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.IOUtils,
   System.StrUtils,
@@ -250,7 +251,7 @@ begin
   Result := False;
   if not TFile.Exists(pPath) then
     Exit;
-  VLines := TFile.ReadAllLines(pPath, TEncoding.ANSI);
+  VLines := TSourceFile.ReadAllLines(pPath, TEncoding.ANSI);
   if (pLine < 1) or (pToLine > Length(VLines)) or (pToLine < pLine) then
     Exit;
   Result := True;

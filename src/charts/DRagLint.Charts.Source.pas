@@ -385,6 +385,7 @@ function PsTrim(const pS: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes
   , System.IOUtils
   , System.Hash
@@ -414,7 +415,7 @@ end;
 
 function ReadLatin1(const pPath: string): string;
 begin
-  var Bytes:= TFile.ReadAllBytes(pPath);
+  var Bytes:= TSourceFile.ReadAllBytes(pPath);
   var N:= Length(Bytes);
   if (N >= Length(BOM_UTF8)) and (Bytes[0] = BOM_UTF8[0]) and (Bytes[1] = BOM_UTF8[1]) and (Bytes[2] = BOM_UTF8[2]) then
     Exit(TEncoding.UTF8.GetString(Bytes, Length(BOM_UTF8), N - Length(BOM_UTF8)));

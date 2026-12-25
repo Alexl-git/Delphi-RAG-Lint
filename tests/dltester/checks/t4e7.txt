@@ -1,0 +1,737 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4e7CyclefixR1DccTest.TT4e7CyclefixR1DccCheck
+	.demo 0 the untouched copy builds
+	.demo 1 planned (exit 0)
+	.demo 2 the follower applies cycle 3 (exit 0)
+	.demo 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.demo 4 its stdout is byte-identical to the untouched build's
+	.pc0 the assignment line was removed
+	.pc1 it still compiles
+	.pc2 its stdout DIFFERS from the untouched build (the compare has teeth)
+	.r1create 0 the untouched copy builds
+	.r1create 1 planned (exit 0)
+	.r1create 2 the follower applies cycle 1 (exit 0)
+	.r1create 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r1create 4 its stdout is byte-identical to the untouched build's
+	.r1extend 0 the untouched copy builds
+	.r1extend 1 planned (exit 0)
+	.r1extend 2 the follower applies cycle 1 (exit 0)
+	.r1extend 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r1extend 4 its stdout is byte-identical to the untouched build's
+	.r1mixed 0 the untouched copy builds
+	.r1mixed 1 planned (exit 0)
+	.r1mixed 2 the follower applies cycle 1 (exit 0)
+	.r1mixed 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r1mixed 4 its stdout is byte-identical to the untouched build's
+	.r1stdcall 0 the untouched copy builds
+	.r1stdcall 1 planned (exit 0)
+	.r1stdcall 2 the follower applies cycle 1 (exit 0)
+	.r1stdcall 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r1stdcall 4 its stdout is byte-identical to the untouched build's
+	.r1two 0 the untouched copy builds
+	.r1two 1 planned (exit 0)
+	.r1two 2 the follower applies cycle 1 (exit 0)
+	.r1two 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r1two 4 its stdout is byte-identical to the untouched build's
+	.sigincycleenum 0 the untouched copy builds
+	.sigincycleenum 1 planned (exit 0)
+	.sigincycleenum 2 the follower applies cycle 1 (exit 0)
+	.sigincycleenum 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.sigincycleenum 4 its stdout is byte-identical to the untouched build's
+@TDLT4e7CyclefixR1r2ComposeDccTest.TT4e7CyclefixR1r2ComposeDccCheck
+	.c0.1 the patched fixture builds
+	.c0.2 it prints the beep line
+	.c1.1 the plan cuts demouiconnect -> demogageport by member hand-over
+	.c1.2 ... and routine-call inversion of GageBeep on the same edge, no edge-still-used
+	.c2.1 --fix --apply: exit 0 (the dcc gate passed)
+	.c2.2 DemoUIConnect calls GageBeepPtr and no longer uses DemoGagePort
+	.c2.3 the applied copy builds (independent msbuild)
+	.c2.4 stdout byte-identical to the untouched build
+	.c2.5 no cycle after a re-index
+	.k1 refused manual-edit naming TStrings, no composed cut
+	.pc1a it still compiles
+	.pc1b its stdout DIFFERS (the compare has teeth)
+@TDLT4e7CyclefixR2DccTest.TT4e7CyclefixR2DccCheck
+	.demo 0 the untouched copy builds
+	.demo 1 planned (exit 0), cut by member hand-over
+	.demo 2 the follower applies cycle 2 (exit 0)
+	.demo 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.demo 4 its stdout is byte-identical to the untouched build's
+	.pc0 the getter body was changed
+	.pc1 it still compiles
+	.pc2 its stdout DIFFERS from the untouched build (the compare has teeth)
+	.r2at0 0 the untouched copy builds
+	.r2at0 1 planned (exit 0), cut by member hand-over
+	.r2at0 2 the follower applies cycle 1 (exit 0)
+	.r2at0 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r2at0 4 its stdout is byte-identical to the untouched build's
+	.r2create 0 the untouched copy builds
+	.r2create 1 planned (exit 0), cut by member hand-over
+	.r2create 2 the follower applies cycle 1 (exit 0)
+	.r2create 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r2create 4 its stdout is byte-identical to the untouched build's
+	.r2dotted 0 the untouched copy builds
+	.r2dotted 1 planned (exit 0), cut by member hand-over
+	.r2dotted 2 the follower applies cycle 1 (exit 0)
+	.r2dotted 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r2dotted 4 its stdout is byte-identical to the untouched build's
+	.r2extend 0 the untouched copy builds
+	.r2extend 1 planned (exit 0), cut by member hand-over
+	.r2extend 2 the follower applies cycle 1 (exit 0)
+	.r2extend 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r2extend 4 its stdout is byte-identical to the untouched build's
+	.r2nested 0 the untouched copy builds
+	.r2nested 1 planned (exit 0), cut by member hand-over
+	.r2nested 2 the follower applies cycle 1 (exit 0)
+	.r2nested 3 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.r2nested 4 its stdout is byte-identical to the untouched build's
+	.s0 the platform library was copied into the scratch dir
+	.z1 the real library DBs are unchanged (size + mtime)
+@TDLT4e7CyclefixR2InheritedDccTest.TT4e7CyclefixR2InheritedDccCheck
+	.a0 the untouched copy builds
+	.a1 planned (exit 0), cut by member hand-over
+	.a2 the interface carries the inherited Log
+	.a3 the follower applies cycle 1 (exit 0)
+	.a4 the followed consumer code (comments aside) no longer names TDemoGagePort
+	.a5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.a6 its stdout is byte-identical to the untouched build's
+	.f0 the fixture edit applies
+	.pc0 the getter body was changed
+	.pc1 it still compiles
+	.pc2 its stdout DIFFERS from the untouched build (the compare has teeth)
+	.r10 the refusal variant was prepared
+	.r11 not cut by member hand-over
+	.r12 the plan refuses duplicate-identifier
+	.r20 the refusal variant was prepared
+	.r21 not cut by member hand-over
+	.r22 the plan refuses with-member
+	.r30 the refusal variant was prepared
+	.r31 not cut by member hand-over
+	.r32 the plan refuses (member-unsupported|with-member)
+	.s0 the platform library was copied into the scratch dir
+	.z1 the library DB given is unchanged (size + mtime)
+@TDLT4e7CyclefixR2MulticlassDccTest.TT4e7CyclefixR2MulticlassDccCheck
+	.c1 the edge refuses other-ref, naming the interface and its line
+	.c2 the old wording is gone
+	.castlib-a0 the untouched copy builds
+	.castlib-a1 planned (exit 0), cut by member hand-over
+	.castlib-a2 the plan declares IDemoGagePortSurface
+	.castlib-a3 a re-plan from the same DB is byte-identical
+	.castlib-a4 a plan from a fresh index is byte-identical (DB name aside)
+	.castlib-a5 the follower applies cycle 1 (exit 0)
+	.castlib-a6 the followed consumer code names no class of the edge
+	.castlib-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.castlib-a8 its stdout is byte-identical to the untouched build's
+	.comma-a0 the untouched copy builds
+	.comma-a1 planned (exit 0), cut by member hand-over
+	.comma-a2 the plan declares IDemoGageAuxSurface
+	.comma-a2 the plan declares IDemoGagePortSurface
+	.comma-a3 a re-plan from the same DB is byte-identical
+	.comma-a4 a plan from a fresh index is byte-identical (DB name aside)
+	.comma-a5 the follower applies cycle 1 (exit 0)
+	.comma-a6 the followed consumer code names no class of the edge
+	.comma-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.comma-a8 its stdout is byte-identical to the untouched build's
+	.f1 --fix --apply exits 0
+	.f2 compile ok and verified
+	.f3 DemoGagePort.Untangle.pas equals the follower's bytes
+	.f3 DemoGagePort.pas equals the follower's bytes
+	.f3 DemoUIConnect.pas equals the follower's bytes
+	.f4 the fixed copy runs byte-identically
+	.g1 the seam is active and the run exits 0
+	.g2 one E2015 repair, compile ok
+	.g3 the repaired line casts through the ancestor to the second interface
+	.h0 the golden exists
+	.h1 the single-class plan is byte-identical to the f70071d8 golden
+	.h2 the golden really is a member hand-over plan
+	.l1 planned; IDemoGagePortSurface2 and IDemoGageAuxSurface
+	.l2 the follower applies it
+	.l3 it builds
+	.l4 its stdout is byte-identical
+	.libwrite-a0 the untouched copy builds
+	.libwrite-a1 planned (exit 0), cut by member hand-over
+	.libwrite-a2 the plan declares IDemoGagePortSurface
+	.libwrite-a3 a re-plan from the same DB is byte-identical
+	.libwrite-a4 a plan from a fresh index is byte-identical (DB name aside)
+	.libwrite-a5 the follower applies cycle 1 (exit 0)
+	.libwrite-a6 the followed consumer code names no class of the edge
+	.libwrite-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.libwrite-a8 its stdout is byte-identical to the untouched build's
+	.lines-a0 the untouched copy builds
+	.lines-a1 planned (exit 0), cut by member hand-over
+	.lines-a2 the plan declares IDemoGageAuxSurface
+	.lines-a2 the plan declares IDemoGagePortSurface
+	.lines-a3 a re-plan from the same DB is byte-identical
+	.lines-a4 a plan from a fresh index is byte-identical (DB name aside)
+	.lines-a5 the follower applies cycle 1 (exit 0)
+	.lines-a6 the followed consumer code names no class of the edge
+	.lines-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.lines-a8 its stdout is byte-identical to the untouched build's
+	.n1 Owner is carried under the free getter name: TPersistent declares GetOwner
+	.n2 the nested stdout really holds the inner class's name (the outer one's is auxname)
+	.nested-a0 the untouched copy builds
+	.nested-a1 planned (exit 0), cut by member hand-over
+	.nested-a2 the plan declares IDemoGageAuxSurface
+	.nested-a2 the plan declares IDemoGagePortSurface
+	.nested-a3 a re-plan from the same DB is byte-identical
+	.nested-a4 a plan from a fresh index is byte-identical (DB name aside)
+	.nested-a5 the follower applies cycle 1 (exit 0)
+	.nested-a6 the followed consumer code names no class of the edge
+	.nested-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.nested-a8 its stdout is byte-identical to the untouched build's
+	.pc1 it still compiles
+	.pc2 its stdout DIFFERS from the untouched build (the compare has teeth)
+	.pc3 it still compiles
+	.pc4 its stdout DIFFERS from the untouched build (the libwrite compare has teeth)
+	.redecl-a0 the untouched copy builds
+	.redecl-a1 planned (exit 0), cut by member hand-over
+	.redecl-a2 the plan declares IDemoGageLabSurface
+	.redecl-a2 the plan declares IDemoGagePortSurface
+	.redecl-a3 a re-plan from the same DB is byte-identical
+	.redecl-a4 a plan from a fresh index is byte-identical (DB name aside)
+	.redecl-a5 the follower applies cycle 1 (exit 0)
+	.redecl-a6 the followed consumer code names no class of the edge
+	.redecl-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.redecl-a8 its stdout is byte-identical to the untouched build's
+	.s0 the platform library was copied into the scratch dir
+	.three-a0 the untouched copy builds
+	.three-a1 planned (exit 0), cut by member hand-over
+	.three-a2 the plan declares IDemoGageAuxSurface
+	.three-a2 the plan declares IDemoGageChildSurface
+	.three-a2 the plan declares IDemoGagePortSurface
+	.three-a3 a re-plan from the same DB is byte-identical
+	.three-a4 a plan from a fresh index is byte-identical (DB name aside)
+	.three-a5 the follower applies cycle 1 (exit 0)
+	.three-a6 the followed consumer code names no class of the edge
+	.three-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.three-a8 its stdout is byte-identical to the untouched build's
+	.two-a0 the untouched copy builds
+	.two-a1 planned (exit 0), cut by member hand-over
+	.two-a2 the plan declares IDemoGageAuxSurface
+	.two-a2 the plan declares IDemoGagePortSurface
+	.two-a3 a re-plan from the same DB is byte-identical
+	.two-a4 a plan from a fresh index is byte-identical (DB name aside)
+	.two-a5 the follower applies cycle 1 (exit 0)
+	.two-a6 the followed consumer code names no class of the edge
+	.two-a7 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.two-a8 its stdout is byte-identical to the untouched build's
+	.v1 planned by member hand-over (TComponent.FOwner does not refuse it)
+	.v2 FOwner is not on the interface
+	.z11 not cut by member hand-over
+	.z12 the plan refuses ref-counted
+	.z13 the refusal names TDemoGageZed
+	.z14 no partial plan: no interface of the edge in it
+	.z15 the follower writes nothing (exit 2)
+	.z21 not cut by member hand-over
+	.z22 the plan refuses no-iinterface
+	.z23 the refusal names TDemoGageZed
+	.z24 no partial plan: no interface of the edge in it
+	.z25 the follower writes nothing (exit 2)
+	.z31 not cut by member hand-over
+	.z32 the plan refuses receiver-unknown
+	.z33 the refusal names TDemoGageZed
+	.z34 no partial plan: no interface of the edge in it
+	.z35 the follower writes nothing (exit 2)
+	.z41 not cut by member hand-over
+	.z42 the plan refuses with-member
+	.z43 the refusal names Free
+	.z44 no partial plan: no interface of the edge in it
+	.z45 the follower writes nothing (exit 2)
+	.z51 not cut by member hand-over
+	.z52 the plan refuses with-member
+	.z53 the refusal names TDemoGageZed.*Free
+	.z54 no partial plan: no interface of the edge in it
+	.z55 the follower writes nothing (exit 2)
+	.z61 not cut by member hand-over
+	.z62 the plan refuses with-member
+	.z63 the refusal names TDemoGageZed.*Free
+	.z64 no partial plan: no interface of the edge in it
+	.z65 the follower writes nothing (exit 2)
+	.z71 not cut by member hand-over
+	.z72 the plan refuses with-member
+	.z73 the refusal names protected
+	.z74 no partial plan: no interface of the edge in it
+	.z75 the follower writes nothing (exit 2)
+	.z81 not cut by member hand-over
+	.z82 the plan refuses with-member
+	.z83 the refusal names indexed
+	.z84 no partial plan: no interface of the edge in it
+	.z85 the follower writes nothing (exit 2)
+	.z9 the library DB given is unchanged (size + mtime)
+	.z91 not cut by member hand-over
+	.z92 the plan refuses class-method
+	.z93 the refusal names Free
+	.z94 no partial plan: no interface of the edge in it
+	.z95 the follower writes nothing (exit 2)
+@TDLT4e7CyclefixR2TypedeclDccTest.TT4e7CyclefixR2TypedeclDccCheck
+	.a0 the untouched copy builds
+	.a1 planned (exit 0), cut by member hand-over
+	.a2 the plan retypes the local to the interface
+	.a3 the follower applies cycle 1 (exit 0)
+	.a4 the followed consumer code (comments aside) no longer names TDemoGagePort
+	.a5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.a6 its stdout is byte-identical to the untouched build's
+	.f0 the fixture edit applies
+	.pc0 the getter body was changed
+	.pc1 it still compiles
+	.pc2 its stdout DIFFERS from the untouched build (the compare has teeth)
+	.r10 the refusal variant was prepared
+	.r11 not cut by member hand-over
+	.r12 the plan refuses type-decl
+	.r20 the refusal variant was prepared
+	.r21 not cut by member hand-over
+	.r22 the plan refuses type-decl
+	.r30 the refusal variant was prepared
+	.r31 not cut by member hand-over
+	.r32 the plan refuses type-decl
+	.s0 the platform library was copied into the scratch dir
+	.z1 the library DB given is unchanged (size + mtime)
+@TDLT4e7CyclefixRaisecastDccTest.TT4e7CyclefixRaisecastDccCheck
+	.h1 a hard cast under the EInvalidCast handler: the plan states the behaviour change   (RED on 1.48.0: no such line)
+	.pc1a the EIntfCastError variant compiles
+	.pc1b its output DIFFERS (EInvalidCast handler bypassed)
+	.r0.1 the untouched copy builds
+	.r0.2 its stdout shows the EInvalidCast path ran
+	.r1.1 the plan is mechanical, no exception-semantics refusal
+	.r1.2 the cast goes through AsDemoGagePortSurface(Owner)
+	.r1.3 the Exceptions line names the helper and EInvalidCast
+	.r2.1 --apply: exit 0, no refusal
+	.r2.2 the applied copy builds (independent msbuild)
+	.r2.3 stdout (and stderr) byte-identical to the untouched build
+	.r2.4 the consumer holds the helper, before Attach
+	.r2.5 no cycle after a re-index
+	.u1.1 planned through AsDemoGagePortSurface(GetOwner), no receiver-unknown; the Exceptions line says why   (RED on 1.48.0: receiver-unknown)
+	.u1.2 --apply: exit 0, both copies build, stdout identical
+	.u2.1 planned through AsDemoGagePortSurface(GetOwner), no receiver-unknown; the Exceptions line says why   (RED on 1.48.0: receiver-unknown)
+	.u2.2 --apply: exit 0, both copies build, stdout identical
+	.u3 control: a known, guarded receiver and no handler keep `as IDemoGagePortSurface`, no helper
+@TDLT4e7CyclefixReindexFailScratchTest.TT4e7CyclefixReindexFailScratchCheck
+	.A the failed re-index exits 1 and says so, quoting the log
+	.A the failed re-index leaves no draglint_cyclefix_* scratch
+	.B CONTROL: KEEP_SCRATCH=1 keeps the scratch (the detector sees what the engine writes)
+	.C CONTROL: a successful re-index exits 0 and leaves no scratch
+@TDLT4e7CyclefixShopTest.TT4e7CyclefixShopCheck
+	.c0 cycle found: 1 group, 4 units, implementation-only
+	.c0 reading and planning wrote no source
+	.c0 six implementation edges
+	.c1 hub is appmain, AppMainForm surface 7 refs / 4 members
+	.c2 dry run wrote no source
+	.c2 dry run: exit 0, Verdict mechanical
+	.c3 apply: exit 0, 5 files written (1 new), compile ok
+	.c3 four .BCK1 backups and AppMain.Hub.pas
+	.c3 prediction verified by the re-indexed cycles
+	.c4 no cycle left after the fix
+	.c4 spokes use AppMain.Hub, not AppMain
+	.c5 written sources byte-identical on two fresh copies
+	.n1 sources byte-identical, no AppMain.Hub.pas
+	.n1 with-block: refused, exit 1
+	.n2 dirty baseline: refused, exit 1
+	.n2 sources byte-identical
+	.n3 sources byte-identical, no AppMain.Hub.pas
+	.n3 var parameter: refused member-write (E2197), group stays, exit 1
+@TDLT4e7CyclefixUntangleCatalogTest.TT4e7CyclefixUntangleCatalogCheck
+	.a0 demo indexed
+	.a1 Step 3 creates DemoSession/DemoLogger/DemoAudit.Untangle
+	.a2 no `.Contracts` anywhere in the plan
+	.b0 the fixture compiles as shipped
+	.b1 fixture indexed
+	.b10 re-indexed
+	.b11 `cycles` prints the predicted implementation-only result
+	.b2 Step 3 creates only DemoSession.Untangle and DemoLogger.Untangle
+	.b3 Step 4 inserts into DemoAudit.Untangle.pas after line 15 (its last interface declaration)
+	.b4 the insert carries TDemoAuditKind
+	.b5 the uses clause of DemoAudit.Untangle gains System.Classes (lexer add)
+	.b6 the .dproj registers the two new units, not the existing one
+	.b7 the follower applies cycle 1 (exit 0)
+	.b8 DemoAudit.Untangle.pas holds both enums, no DemoAudit.Untangle2.pas
+	.b8b the .dpr names DemoAudit.Untangle once, as before
+	.b9 the followed tree compiles
+	.c0 control fixture indexed
+	.c1 Step 3 creates DemoAudit.Untangle2 (and the other two)
+	.c2 the plan says why
+	.c3 nothing is inserted into the colliding unit
+	.d0 DemoAudit now uses DemoAudit.Untangle in its interface
+	.d1 fixture indexed
+	.d2 the existing leaf is still extended (positive control: the edits are there)
+	.d3 no edit of DemoAudit.Untangle.pas adds DemoAudit.Untangle to its own uses
+	.d4 the follower applies cycle 1 (exit 0)
+	.d5 the followed tree compiles (no F2092 self-use)
+	.e1 fixture indexed
+	.e2 the cycle is implementation-only (Part B)
+	.e3 the existing leaf receives CSuMaxVia (positive control: the edits are there)
+	.e4 no edit of SuFacts.Untangle.pas adds SuFacts.Untangle to its own uses
+	.e5 the follower applies cycle 1 (exit 0)
+	.e6 the followed tree compiles (no F2092 self-use)
+@TDLT4e7CyclefixWithselfTest.TT4e7CyclefixWithselfCheck
+	.a0 indexed
+	.a1 plan exit 0
+	.a2 no with-member refusal
+	.a3 cut by member hand-over
+	.a4 Self.Name (an uncarried ancestor member, qualified) proceeds too
+	.b0 indexed
+	.b1 refused: with-member naming Ping
+	.b2 not cut by member hand-over
+	.c0 indexed
+	.c1 --fix --apply exit 0 (compile gate passed)
+	.c2 re-indexed: No circular unit dependencies found.
+	.c3 the program still prints the consumer's InBuf
+	.s0 the stub library was indexed
+@TDLT4e7DbresolverProbeTest.TT4e7DbresolverProbeCheck
+	.CASE A: only <projname>.sqlite -> chosen
+	.CASE B: both present -> template wins
+	.CASE C: neither present -> empty
+	.DbProbeHarness.dpr builds (Win64 Debug)
+@TDLT4e7DiaglistHarnessTest.TT4e7DiaglistHarnessCheck
+	.A1 applied line extracted
+	.A2 nothing-fixable line extracted
+	.A3 no summary -> empty
+	.A4 applied N>0 -> True
+	.A5 applied 0 -> False
+	.A6 nothing fixable -> False
+	.A7 a summary split INTO a stderr note is still found (the IDE reported nothing, 2026-10-13)
+	.A8 the not-opted-in naming rules are read from the engine note
+	.A9 ... and no note means none
+	.C1 one row format
+	.C2 header + 5 rows
+	.C3 first row after header is line 10
+	.C4 last row is the last line
+	.C5 ends in CRLF
+	.C6 a selection copies only its rows, no header when none given
+	.C7 nothing emitted -> empty text (no lone header)
+	.DiagListHarness.dpr builds (Win64 Debug)
+	.F1 two fixable findings counted (rule-id compared case-insensitively)
+	.F2 no fixable rule -> 0 (item disabled)
+	.F3 no findings -> 0
+	.N1 exact line -> first row on it
+	.N2 exact line 11 -> its row
+	.N3 caret above every finding -> first
+	.N4 caret below every finding -> first row of the last line
+	.N5 caret in a gap -> nearer row (11 beats 227 from 100)
+	.N6 equal distance -> the row ABOVE
+	.N7 no rows -> -1
+	.N8 non-positive line -> -1
+	.O1 order is by (line, col, index), not the rule-grouped input order
+	.O2 lines read top-to-bottom
+	.R1 owners read from rename-owners
+	.R10 dropped target with its reason
+	.R11 rename-unknown kept as text
+	.R12 4 owners -> confirm first (criterion 16)
+	.R13 confirmation says only indexed projects were checked (criterion 19)
+	.R14 confirmation names every owning project
+	.R15 confirmation names the rename and the unit
+	.R16 confirmation lists the dropped target
+	.R17 confirmation lists the unknown index
+	.R18 confirmation gives owners and indexes checked
+	.R19 refusal text after "rename refused -- "
+	.R2 probed read from "of N indexes"
+	.R20 a refusal -> refuse, nothing applied (criterion 18)
+	.R21 single-project output -> owners=0
+	.R22 ... no project lines
+	.R23 ... apply at once, as before
+	.R24 a tag split into a stderr note is still read
+	.R25 references summed over every applied target
+	.R26 a rename-project reason suffix is kept
+	.R27 a library owner line
+	.R28 every applied rename listed
+	.R29 ... and the confirmation lists both
+	.R3 four project lines (2 rename-project + 2 named only in the apply counts)
+	.R30 3 owners -> confirm
+	.R31 "0 of 0" (manifest did not load) read
+	.R32 free-text rename-unknown kept whole
+	.R33 0 owners + refusal -> refuse, NOT apply
+	.R34 0 owners + unknown, no refusal (batch) -> confirm, NOT apply
+	.R35 apply run: the refusal is the Diagnostics summary (last autofix: line)
+	.R36 ... which by itself reads as not applied
+	.R37 ... but the earlier applied line is seen, so the buffer is reloaded
+	.R38 rename-dropped-at-write is parsed
+	.R39 applied 0 -> nothing to reload
+	.R4 project line shape
+	.R40 80 applied renames parsed
+	.R41 the confirmation lists the first 10 renames
+	.R42 ... then "... and 70 more"
+	.R43 dropped list capped the same way (10 + "... and 5 more")
+	.R44 project lines stay complete
+	.R45 rename-local: N read
+	.R46 single-project renames -> confirm (local) before applying
+	.R47 local confirmation text
+	.R48 rename-local: 0 -> apply as before
+	.R49 2 owners with rename-local: 0 -> the multi-project confirm
+	.R5 reindexed state carried
+	.R50 index=stale owners counted once per project (Ruling 12)
+	.R51 rename-unindexed read, one entry per section (Ruling 14)
+	.R52 a stale project line keeps its changed-file count
+	.R53 confirmation warns that stale indexes are reindexed before writing
+	.R54 confirmation names the configured project that has no index
+	.R55 no stale owner -> no reindex warning
+	.R56 rename-unindexed turns a single-project fix into a confirm (owner 2026-10-14)
+	.R57 single-owner confirm names every unindexed section
+	.R58 single-owner confirm does not claim 0 owners / 0 renames
+	.R59 no rename-unindexed -> single-owner fix applies as before
+	.R6 a project only in the counts says its index state was not reported
+	.R60 refusal + rename-unindexed -> refuse
+	.R61 Fix all (rename-local) + rename-unindexed -> the unindexed confirm
+	.R62 unindexed section list capped at 10
+	.R63 a tag-mismatch owner keeps its unverified reason verbatim
+	.R64 a missing-member owner keeps its stale reason verbatim
+	.R65 ... and counts as stale (unverified does not)
+	.R66 ... and the refusal wins -> refuse
+	.R67 one stale owner adds one reindex budget to the apply timeout
+	.R68 no deadline stays no deadline
+	.R69 no stale owner -> the fix's own timeout
+	.R7 no refusal in a plain preview
+	.R8 old/new from the first applied target
+	.R9 one applied rename
+	.S1 equal sets -> equal signature
+	.S2 same COUNT, changed message -> differs
+	.S3 same COUNT, changed line -> differs
+	.S4 empty vs non-empty -> differs
+	.U1 the unit name is read from the finding
+	.U2 another rule's message yields no unit
+	.U3 a verified remove is reported as applied (unit compared case-insensitively)
+	.U4 a verified move says where it went
+	.U5 a skipped unit says why, and is not applied
+	.U6 a unit not in the document is a no-change
+	.U7 no JSON at all -> empty (caller reports the failure)
+	.U8 the shared completion path sees a move as applied
+	.U9 ... and a skip as not applied
+	.harness ran to completion
+@TDLT4e7FreshFindingsTest.TT4e7FreshFindingsCheck
+	.0 stale after incremental -> noop mode
+	.1 stale -> incremental mode
+	.H2219 stored for the unused private method
+	.compile ran and produced a finding (dcc64 reachable)
+	.files.last_compiled_unix column exists
+	.refresh-findings JSON has a mode field
+	.refresh-findings exits 0/1 (ran)
+	.refresh-findings second run is a noop (nothing stale)
+	.store-freshness self-test OK
+@TDLT4e7GateAdoptionTest.TT4e7GateAdoptionCheck
+	.E1 control: the enum is found and a helper is planned
+	.E2 gated, project does not build: exit 1, REFUSED (dirty-baseline), nothing written
+	.E3 control: --no-compile-gate writes the helper unbuilt (1.52 GATE2)
+	.G1 gated, clean project: exit 0, the method was extracted, a .BCK backup was made
+	.G2 gated, project does not build: exit 1, REFUSED (dirty-baseline)
+	.G3 nothing was written
+	.G4 control: --no-compile-gate writes unbuilt (1.52 GATE2: the gate is the default)
+	.N0 setup: the after-build parked
+	.N1 shutdown stops it: exit 1 (rolled back), not killed
+	.N2 the tree is byte-identical to before
+	.N3 the parked build is gone
+	.R0 setup: the after-build parked
+	.R1 shutdown stops it: exit 1 (rolled back)
+	.R2 the tree is byte-identical to before
+	.U0 control: the unwith plan is a real plan (not an error)
+	.U1 lint --fix --fix-rule with-statement prints the same plan, same exit
+	.U2 --apply without --project exits 2 (the gate needs a project), like unwith
+	.U3 nothing was written
+@TDLT4e7GenerateTestStubGuardTest.TT4e7GenerateTestStubGuardCheck
+	.A B1.1 a free routine gets no Subject at all
+	.A B1.1 no variable is declared of the unit segment "Api"
+	.A B1.1 nothing is constructed from a unit segment
+	.A B1.1 the fixture class is not named after a unit segment
+	.A B1.2 the generated unit compiles (dcc64, real DUnitX)
+	.A B1.2 the output is a whole UNIT, not a fragment
+	.A B1.3 no fabricated expected value is asserted
+	.A B1.3 the stub fails until a human writes it
+	.A a stub was generated
+	.A the parameters come from the stored signature
+	.A the routine is called, qualified by its unit
+	.B B1.2 the generated unit compiles (dcc64, real DUnitX)
+	.B B1.2 the output is a whole UNIT, not a fragment
+	.B a stub was generated
+	.B both parameters are declared from the signature
+	.B the method is called on the instance
+	.B the method stub DOES declare a Subject of the real class
+	.B the method stub constructs and frees it
+	.B the string return type is captured
+	.C B1.2 the generated unit compiles (dcc64, real DUnitX)
+	.C no Actual variable for a procedure (a stub was generated)
+	.C the call is a bare statement
+	.fixture indexed into a scratch DB
+@TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck
+	.A B3.1 the port is not reachable
+	.A the server reports it did not start
+	.B B3.2 it carries a `response` member (Ollama shape)
+	.B B3.2 it is marked done
+	.B B3.2 the body is valid JSON
+	.B HTTP 200
+	.B positive control: a recognised context produces a completion
+	.C B3.3 it carries choices[0].text (OpenAI shape)
+	.C B3.3 the body is valid JSON
+	.C HTTP 200
+	.C the same completion is served on both shapes
+	.D B3.4 empty completion for: this is not json
+	.D B3.4 empty completion for: {"not-even-a-prompt":123}
+	.D B3.4 empty completion for: {"prompt":""}
+	.D B3.4 empty completion for: {"prompt":"qqq zzz not a delphi th...
+	.E B3.5 the port is NOT reachable on any non-loopback address
+	.F an unserved path returns 404
+	.G Stop() returned in under 2000 ms
+	.G positive control: that harness had actually been LISTENING
+	.G the harness process exits (Stop did not hang)
+	.G the harness reported a teardown time
+	.G the port is released after Stop
+	.GhostTextHarness.dpr builds (Win64)
+	.H Stop() with a client mid-request returns in under 500 ms
+	.H positive control: that harness really was serving
+	.H the harness exits with a client mid-request
+	.the server came up
+@TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck
+	.BARE: a symbol with nothing to add is unchanged
+	.ENUMVAL: byte-identical to before
+	.ENUMVAL: still renders " = 0", not ": 0"
+	.FIELD: a field shows its type too
+	.FIELD: the OLD composer did NOT
+	.FUNC: a routine is byte-identical to before
+	.FUNC: the parameter list is NOT pasted where the return type goes
+	.HoverSignatureHarness.dpr builds (Win64 Debug)
+	.PROP: the OLD composer did NOT (the guard discriminates)
+	.PROP: the new composer shows ": Boolean"
+	.PROPEV: a non-trivial property type survives verbatim
+	.harness ran to completion
+@TDLT4e7IndexjobTestsTest.TT4e7IndexjobTestsCheck
+	.IndexJobTests.dpr builds
+	.pc the static check can fail (positive control)
+	.run exit 0 and last line "N passed, 0 failed" with N >= MinTests
+	.static QueueReindexJob does not re-lint in its own OnDone
+@TDLT4e7LintLineTooLongTest.TT4e7LintLineTooLongCheck
+	.A: anchored on line 6
+	.A: exactly one line-too-long finding
+	.A: message quotes 1021 and the 1020 limit
+	.B: no finding at the limit
+	.C: 1021-char comment line reported
+	.D: --rule line-too-long still reports
+	.E: default_enabled = true
+	.E: rules --json lists line-too-long
+	.SANITY fixture lengths 1021/1020
+@TDLT4e7LintTreeCompileShadowTest.TT4e7LintTreeCompileShadowCheck
+	.NEG unchanged buffer -> tier 3 does not even run
+	.NEG unchanged buffer -> tier 3 reports nothing
+	.a STALE TreeB.dcu exists before tier 3 runs
+	.a compile finding comes from the DEPENDENT (makes the remap check real)
+	.baseline captured
+	.compile findings are errors, not warnings
+	.engine present
+	.no finding points into the shadow directory
+	.no shadow directory is left behind
+	.the compile error names the removed routine
+	.the generated probe unit never appears as a finding
+	.the shadow buffer BEAT the stale .dcu
+	.tier 3 ran
+@TDLT4e7LintfixCompilegateTest.TT4e7LintfixCompilegateCheck
+	.a1 exit 1
+	.a2 REFUSED named
+	.a3 bytes identical
+	.b1 exit 0
+	.b2 line 27 rewritten
+	.b3 line 35 untouched
+	.b4 written project builds
+	.c1 control exit 0
+	.c2 control wrote the breaking fix
+	.d1 json exit 1
+	.d2 json bytes identical
+	.e1 no --project exit 2
+	.e2 no --fix exit 2
+	.e3 nothing written
+	.f check-ast --compile-gate without --fix exit 2
+	.f control: lint-all without the flag is not exit 2
+	.f lint-all --compile-gate without --fix exit 2
+	.f lint-project --compile-gate without --fix exit 2
+@TDLT4e7MembersTest.TT4e7MembersCheck
+	.MembersHarness.dpr builds (Win64 Debug)
+	.harness returns 2 lines
+	.member 1 DfmPath correct
+	.member 1 HasDfm true
+	.member 1 UnitPath correct
+	.member 2 DfmPath empty
+	.member 2 HasDfm false
+	.member 2 UnitPath correct
+@TDLT4e7MenuTreeTestsTest.TT4e7MenuTreeTestsCheck
+	.MenuTreeTests.dpr builds
+	.fixture index (exit 0)
+	.rename control changed MT.Builder.pas
+	.renamed-copy index (exit 0)
+	.run exit 0 and last line "menutree-tests: N passed, 0 failed" with N >= MinTests
+	.v9 fixture index (exit 0)
+	.v9 rename control changed something
+	.v9 renamed index (exit 0)
+@TDLT4e7NamingFixGateTest.TT4e7NamingFixGateCheck
+	.c1 POSITIVE CONTROL: no --project writes the rename (exit 0)
+	.c2 CONTROL: a non-naming fix with --project --no-compile-gate is ungated (writes)
+	.g1 REFUSED named
+	.g1 broken baseline + --project: exit 1
+	.g1 bytes identical
+	.g2 clean baseline: exit 0
+	.g2 local renamed
+	.g2 written project builds
+	.g3 bytes identical
+	.g3 naming fix + --no-compile-gate stays gated: exit 1
+	.g3 note names the rename gate
+@TDLT4e7NamingSynthTest.TT4e7NamingSynthCheck
+	.DoThing PascalCase -> DoThing (idempotent)
+	.MyValue camelCase -> myValue
+	.NameSynthHarness.dpr builds (Win64 Debug)
+	.X PascalCase -> X (single-char)
+	.doThing PascalCase -> DoThing
+	.maxCount UPPER_CASE -> MAXCOUNT (pure recase)
+@TDLT4e7ParserNorefsTest.TT4e7ParserNorefsCheck
+	.f1 iterator X
+	.f2 iterator Y, never read
+	.f3 for var Z: a declaration, no row
+	.i1 inherited Twice in an expression
+	.i10 a bare inherited: one call row named after its method
+	.i11 a library parent: external, not a project symbol
+	.i2 inherited Val: a property
+	.i4 inherited Run; a statement call
+	.i5 inherited Take(4): args
+	.i6 under a nested Run: the ancestor, not the nested one
+	.i7 inherited in a condition
+	.i8 inherited Make(N)
+	.i9 inherited Make(N).Count
+	.inc bound rows unchanged
+	.p1 COne and the nested sites follow
+	.p1 apply exit 0
+	.p1 stdout unchanged
+	.p1 the other record stays
+	.p2 apply exit 0
+	.p2 stdout unchanged
+	.p2 the iterator and its read follow
+	.p3 apply exit 0
+	.p3 own site follows, TPoint's does not
+	.p4 apply exit 0
+	.p4 inherited follows
+	.p5 apply exit 0
+	.p5 the read specifier follows
+	.pin MakeA().Count read
+	.pin MakeA().Count write
+	.plan NrTypes.IDoer: the implements token holds a ref
+	.plan NrTypes.TBase.Count -> Tally: every occurrence decided
+	.plan NrTypes.TBase.GetVal -> Fetch: every occurrence decided
+	.plan NrTypes.TBase.Run -> Exec: every occurrence decided
+	.plan NrTypes.TOtherPt.X -> Xx: every occurrence decided
+	.plan NrTypes.TPoint2.Alpha -> Aleph: every occurrence decided
+	.plan NrTypes.Use.Y -> Why: every occurrence decided
+	.r1 typed const
+	.r10 var initializer
+	.r11 routine-local const
+	.r12 a library record: external, not TOtherPt.X
+	.r2 second field
+	.r3 outer field
+	.r4 nested record
+	.r5 field of an inline array
+	.r6 field of a named array
+	.r7 const of an inline array
+	.r8 const of a named array
+	.r9 same name, other record: only its own type answers
+	.s1 read a method
+	.s2 write a method
+	.s3 stored
+	.s4 default const
+	.s5 read + write a field: two rows
+	.s6 index const
+	.s7 read under index
+	.s8 read a field
+	.s9 implements: a second type_use of IDoer
+	.the fixture runs and prints
+	.the raw shape holds rows

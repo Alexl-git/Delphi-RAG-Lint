@@ -53,6 +53,7 @@ type
     FLastResponseId: Integer;
     FExitCode: Cardinal;
     FCrashedAtShutdown: Boolean;
+    FPipeLost: Boolean;   { a pipe of the server broke: it is gone, also while Windows still ends its process }
     /// <param name="pTag"><!-- drag-lint:auto type -->const string</param>
     /// <param name="pBody"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
@@ -304,8 +305,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Handshake(const pSettings, pRoot: string; pTimeoutMs: Integer): string;
-    /// <summary>True while the child process runs.</summary>
-    /// <returns>False before Start and after the child ended.</returns>
+    /// <summary>True while the child process runs and its pipes are whole.</summary>
+    /// <returns>False before Start, after the child ended, and once a pipe to it broke (its process can outlive the pipes for a moment).</returns>
     function Alive: Boolean;
     /// <summary>shutdown (2 s) + exit, close stdin, wait 5 s, TerminateProcess when still alive.</summary>
     /// <remarks>
@@ -470,7 +471,7 @@ begin
   Cmd:= '"' + FExe + '"';
   UniqueString(Cmd);
   var OldMode: UINT:= SetErrorMode(CHILD_ERROR_MODE); { the child inherits it; this process gets its own mode back right below }
-  Created:= CreateProcess(PChar(FExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI);  // dl:ok taint-command-injection@2436 -- REVIEWED 2026-11-23 LSP1-VERB: the executable is the DelphiLSP path from the Studio registry or --delphi-lsp, checked with FileExists by RunVerifyIndex, and passed as lpApplicationName; no user text reaches the command line
+  Created:= CreateProcessOwnHandles(PChar(FExe), PChar(Cmd), CREATE_NO_WINDOW, SI, PI);  // dl:ok taint-command-injection@2436 -- REVIEWED 2026-11-23 LSP1-VERB: the executable is the DelphiLSP path from the Studio registry or --delphi-lsp, checked with FileExists by RunVerifyIndex, and passed as lpApplicationName; no user text reaches the command line
   var LCode: Cardinal:= GetLastError; { before CloseHandle, which can replace it }
   SetErrorMode(OldMode);
   CloseHandle(InRd);
@@ -486,6 +487,7 @@ begin
   FProc:= PI.hProcess;
   FIn:= InWr;
   FOut:= OutRd;
+  FPipeLost:= False;
 end;
 
 procedure TLspVerifyClient.Send(const pBody: string);
@@ -502,7 +504,10 @@ var
     begin
       Sent:= 0;
       if (not WriteFile(FIn, pBytes[Offset], DWORD(Length(pBytes) - Offset), Sent, nil)) or (Sent = 0) then
+      begin
+        FPipeLost:= True;
         raise ELspClientError.Create('write to server failed');
+      end;
       Inc(Offset, Integer(Sent));
     end;
   end;
@@ -567,6 +572,7 @@ begin
     if not PeekNamedPipe(FOut, nil, 0, nil, @Avail, nil) then
     begin
       pError:= 'server exited';
+      FPipeLost:= True;
       Exit;
     end;
     if Avail > 0 then
@@ -578,6 +584,7 @@ begin
       if (not ReadFile(FOut, FAcc[FAccLen], Want, Got, nil)) or (Got = 0) then
       begin
         pError:= 'server exited';
+        FPipeLost:= True;
         Exit;
       end;
       Inc(FAccLen, Integer(Got));
@@ -842,7 +849,7 @@ end;
 
 function TLspVerifyClient.Alive: Boolean;
 begin
-  Result:= (FProc <> 0) and (WaitForSingleObject(FProc, 0) = WAIT_TIMEOUT);
+  Result:= (FProc <> 0) and (not FPipeLost) and (WaitForSingleObject(FProc, 0) = WAIT_TIMEOUT);
 end;
 
 function TLspVerifyClient.ProcessId: Cardinal;

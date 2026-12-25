@@ -643,7 +643,7 @@ begin
       H:= HitOf(R, 'CUSTOMERS.NAME');
       FRec.Add(C30, (H <> nil) and (SectionCount(H, 'persistentFields') = 1) and (PsCount(SectionRows(H, 'persistentFields')) = 0) and (PsCount(SectionRows(H, 'code')) = 0) and (SectionCount(H, 'code') = 2), 'counts only');
       R:= Ctx.Run(A, 'customer name', ['--links', 'x']);
-      FRec.Add(C31, (R.Rc = 2) and Rx(LinesJoin(R.Lines, ' '), 'ERROR: --links'), '(rc ' + IntToStr(R.Rc) + ')');
+      FRec.Add(C31, (R.Rc = 2) and Rx(R.Err, 'ERROR: --links') and (Trim(LinesJoin(R.Lines, '')) = ''), '(rc ' + IntToStr(R.Rc) + ')');
 
       // ---- Q10 (control; the stale-copy checks come last: they change the stand-in repository file)
       R:= Ctx.Run(A, 'customer name', []);
@@ -689,7 +689,7 @@ begin
 
       // ---- Q13
       R:= Ctx.Run(A, 'customer name', ['--place', 'bogus']);
-      FRec.Add(C42, (R.Rc = 2) and Rx(LinesJoin(R.Lines, ' '), 'ERROR: --place accepts library, project, repository'), '(rc ' + IntToStr(R.Rc) + ')');
+      FRec.Add(C42, (R.Rc = 2) and Rx(R.Err, 'ERROR: --place accepts library, project, repository') and (Trim(LinesJoin(R.Lines, '')) = ''), '(rc ' + IntToStr(R.Rc) + ')');
       R:= Ctx.Run(A, 'name', ['--place', 'repository']);
       FRec.Add(C43, (R.Rc = 0) and (Length(R.Hits) >= 2) and (CountHits(R, function(pH: TJSONObject): Boolean begin Result:= not Eq(Js(pH, 'place'), 'repository'); end) = 0), '(hits ' + IntToStr(Length(R.Hits)) + ')');
 

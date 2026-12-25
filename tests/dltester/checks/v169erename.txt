@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169ERenameGeneric2Test.G2_C1_ConcreteLibraryParent
+TDLV169ERenameGeneric2Test.G2_M1_GenericMethods
+TDLV169ERenameGeneric2Test.G2_N1_OverloadPicksOtherResult
+TDLV169ERenameGeneric2Test.G2_O1_OverloadsPicked
+TDLV169ERenameGeneric2Test.G2_P_Controls
+TDLV169ERenameGeneric2Test.G2_W1_WrappedArray
+TDLV169ERenameGeneric2Test.G2_W3_DictionaryPairs
+TDLV169ERenameResidueTest.RR_P_Controls
+TDLV169ERenameResidueTest.RR_X1_ItemsByName
+TDLV169ERenameResidueTest.RR_X3_ProjectGenericAncestor
+TDLV169ERenameResidueTest.RR_X4_LibraryGenericOffList
+TDLV169ERenameResidueTest.RR_X5_LibraryGenericAncestor
+TDLV169ERenameResidueTest.RR_X6_GenericMethodResult

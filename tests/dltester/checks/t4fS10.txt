@@ -1,0 +1,484 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fS10CompileCheckResolvesDbTest.T1S10CompileCheckDbCheck
+	.1. does NOT exit 2 (the old "no --db" bail)
+	.2. the "no --db was given" refusal is gone
+	.3. a JSON array is still emitted
+	.4. it SAYS caching was skipped, rather than skipping it silently
+	.5. positive control: a real compile ERROR comes back as JSON
+	.6. positive control: an error run exits 1, so exit codes still mean something
+	.7. an explicit --db is honoured (no skip warning)
+@TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck
+	.C1 no manifest beside the engine (none resolved): nothing to refuse
+	.C2 a manifest whose every path lies inside the run folder: nothing to refuse
+	.C3 DRAGLINT_MANIFEST naming the planted manifest (none beside the exe): the guard follows the engine and refuses
+	.C4 the same engine folder with no manifest: run_cond_select.ps1 is NOT refused and runs to its summary line
+	.G1 the guard names the planted outDir, the section db and the include
+	.G2 run_cond_select.ps1 REFUSES the planted engine: exit 2, says REFUSED and names the planted db
+	.G3 it refused before anything ran: no run folder, no planted DB, no outDir
+	.I1 planted engine folder built without the source manifest
+@TDLT4fS10CondSelectTest.T1CondSelectCheck
+	.A1 auto, no libraryResolve, no --library-db (manifest library only): copies=off naming libraryResolve, no copy, LibUnit not indexed
+	.A2 auto on an index that held a copy (made by on), no libraryResolve: the copy is evicted
+	.A3 auto with an explicit --library-db (the CLI form of libraryResolve): the copy is made
+	.A4 index --all, ProjA section without libraryResolve, auto: cond-select copies=off, no copy
+	.I1 private library index over lib\ built, with file_build rows
+	.P1 conditionalCopies=off: copies=off, the existing copy evicted, LibUnit gone
+	.P2 conditionalCopies=off on a fresh index: no copy at all
+	.P3 a library indexed before 1.67: copies=n/a (no conditional header), no copy
+	.S1 ProjA: exactly one copy, LibUnit, attributed to proj_x (PROJ_Q is undefined by the unit before its test)
+	.S10 PROJ_X removed from ProjA: the copy is evicted (row gone, LibUnit gone, files= one less)
+	.S11 PROJ_X restored: the copy is back
+	.S12 lint-all on ProjA reports no finding in the copy and says it skipped it as library code
+	.S13 document --project (preview) would write no file under lib\
+	.S14 document-all (preview) skips the copy, says so, and would write no file under lib\
+	.S15 LibUnit edited after the library index: library-stale NOTE, no copy
+	.S16 after the library reindex the copy is made again, and the copy set change re-derives the WHOLE index (no project file changed)
+	.S17 libcfg.inc (an include of LibUnit) edited after the library index: library-stale, no copy
+	.S18 the library reindex re-parses the HOST of the edited include (LibUnit), not only the include
+	.S19 ... and ProjC copies LibUnit again
+	.S2 ProjA: the stage line and the Done line both say copies=1
+	.S20 index --all: the ProjA section (libraryResolve) prints cond-select and copies LibUnit
+	.S21 real-DB guard: the real platform libraries are untouched (size + mtime)
+	.S22 find-deadcode: LibUnit members are dead code in the library index (control), never in ProjA (the copy is library code)
+	.S23 the copy set changed (setting back to auto, the copy added): the resolve pass re-derives the WHOLE project index
+	.S24 ProjS: the copy appears with no project file changed, and the resolve pass runs WHOLE-DB (not scoped to the one new file)
+	.S3 ProjA: LibUser (only uses LibUnit) and LibPlain (no user conditional) are not copied
+	.S4 the copy is indexed with the project defines (XOnly present, QOnly absent, a project profile digest)
+	.S5 the copy row names the library it was compared with
+	.S6 a second run with nothing changed reuses the selection (stamp) and keeps the copy
+	.S7 ProjB (no project define): copies=0, LibUnit not in the project index
+	.S8 ProjC (PROJ_Y, tested only inside libcfg.inc): one copy, LibUnit, attributed to proj_y
+	.S9 ProjB on Win64 (environment symbols only): no copy
+@TDLT4fS10DocregionsEquivalenceTest.T1S10DocregionsCheck
+	.CONTROL determinism: old twice is byte-equal
+	.CONTROL positive: --no-seealso output differs (the comparison can fail)
+	.DataCopy merge BYTE-EQUAL old vs new
+	.DataCopy merge non-empty
+	.DataCopy merge-text BYTE-EQUAL old vs new
+	.DataCopy merge-text non-empty
+	.DataCopy strip BYTE-EQUAL old vs new
+	.DataCopy strip non-empty
+	.DataCopy strip-text BYTE-EQUAL old vs new
+	.DataCopy strip-text non-empty
+	.DataCopy stubs BYTE-EQUAL old vs new
+	.DataCopy stubs non-empty
+	.DataCopy stubs-text BYTE-EQUAL old vs new
+	.DataCopy stubs-text non-empty
+	.TableTools370P merge BYTE-EQUAL old vs new
+	.TableTools370P merge non-empty
+	.TableTools370P merge-text BYTE-EQUAL old vs new
+	.TableTools370P merge-text non-empty
+	.TableTools370P strip BYTE-EQUAL old vs new
+	.TableTools370P strip non-empty
+	.TableTools370P strip-text BYTE-EQUAL old vs new
+	.TableTools370P strip-text non-empty
+	.TableTools370P stubs BYTE-EQUAL old vs new
+	.TableTools370P stubs non-empty
+	.TableTools370P stubs-text BYTE-EQUAL old vs new
+	.TableTools370P stubs-text non-empty
+	.YADF merge BYTE-EQUAL old vs new
+	.YADF merge non-empty
+	.YADF merge-text BYTE-EQUAL old vs new
+	.YADF merge-text non-empty
+	.YADF strip BYTE-EQUAL old vs new
+	.YADF strip non-empty
+	.YADF strip-text BYTE-EQUAL old vs new
+	.YADF strip-text non-empty
+	.YADF stubs BYTE-EQUAL old vs new
+	.YADF stubs non-empty
+	.YADF stubs-text BYTE-EQUAL old vs new
+	.YADF stubs-text non-empty
+@TDLT4fS10ExtResTailsTest.T1ExtResTailsCheck
+	.A0 sanity: six Side receivers read back
+	.A1 TBranchObjs = class(TObjectList<TBranch>): var X:= L[0] -> X.Side binds
+	.A2 TOwn<T> = class(TObjectList<T>), TOwn<TBranch>: var Y:= O[0] -> Y.Side binds
+	.A3 TDerived<T> = class(TBase<T>) (own generic base default): Z.Side binds
+	.A4 TSub -> TMid -> TBranchList (own default two levels up): U.Side binds
+	.A5 negative: TSwap<TBranch, string> = class(TBase<B>) answers string -- K.Side unbound
+	.A6 negative: TNames = class(TList<string>) answers string -- N.Side unbound
+	.S1 App2 reaches UShared via $(DLPEERSHARED) on DCC_UnitSearchPath -> UsedOnlyByApp2 withheld
+	.S2 stderr names the unindexed peer App2
+	.S3 $(DLPEERSHARED) from the process environment -> UsedOnlyByApp2 withheld
+	.S4 control: $(DLPEERSHARED) undefined, no library path -> UsedOnlyByApp2 fires, no peer line
+@TDLT4fS10FindocTest.T1FindocCheck
+	.JSON-CTRL the tamper rescan fired (WARN on stderr)
+	.JSON-PURE stdout parses as ONE JSON document
+	.OWN-ALL document-all leaves the vendored unit byte-identical
+	.OWN-ALL document-all names the skipped root
+	.OWN-CTRL document --project skips the vendored unit
+	.OWN-CTRL document-all still documents the own unit
+	.OWN-HATCH --unit --document-third-party writes the vendored unit
+	.OWN-HATCH document-all --document-third-party writes the vendored unit
+	.OWN-UNIT document --unit leaves the vendored unit byte-identical
+	.OWN-UNIT names why
+	.QNAME facts after the in-process retry match a plain index
+	.QNAME-CTRL the D-2 retry reindexed in-process
+	.QNAME-CTRL the apply wrote the unit
+	.setup: plain index computes the complexity
+	.setup: uVendor is indexed (excluding it is a real decision)
+@TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck
+	.A1 lint-all reports magic-literal from a FOREIGN cwd (config anchored to --db)
+	.A1 the finding SET is identical from both directories
+	.A2 an explicit --config still overrides the --db anchor
+	.CONTROL the project config is actually in effect somewhere
+	.VACUITY the fixture produces findings from the project directory
+@TDLT4fS10LintDirSkipsBeforeParseTest.T1LintDirSkipsBeforeParseCheck
+	.CONTROL: the members are still linted (bare-except fires on uMemberA)
+	.CONTROL: with no --db the walk is unscoped and still lints the loose file
+	.PRECONDITION: an ordinary run reports no FINDING for the non-member
+	.PRECONDITION: and it does not SKIP-error on anything
+	.a LOCKED non-member produces no SKIP error -- it was never opened
+	.the non-member is genuinely locked (fixture integrity)
+@TDLT4fS10LintVerbReportsUnusedMarkerTest.T1S10LintVerbMarkerCheck
+	.CONTROL: and the finding it covers stays suppressed
+	.CONTROL: lint <dir> does NOT report the NON-MEMBER's marker
+	.CONTROL: the LIVE marker is not reported unused
+	.PRECONDITION: lint-all sees a malformed marker in the member
+	.PRECONDITION: lint-all sees an unused marker in the member
+	.lint <dir> reports the MEMBER's unused marker
+	.lint <file> reports review-marker-malformed
+	.lint <file> reports review-marker-unused
+@TDLT4fS10Tails167LintTest.T1Tails167LintCheck
+	.T1.0 control: the fixture project indexes into a DB outside its folder
+	.T1.1 control: with --project, ifdef-undefined-symbol reports the undefined define
+	.T1.10 a directory index holding exactly one program file (its .dproj beside it) resolves to that project
+	.T1.2 without --project, the project the DB recorded is used: ifdef-undefined-symbol reports it
+	.T1.3 control: with --project, schema-maxlen-drift reads the repository and fires
+	.T1.4 without --project, schema-maxlen-drift finds the same repository through the recorded project
+	.T1.5 no project resolves (--json): stderr names both asked rules as not run
+	.T1.5b control: stdout is still one JSON document
+	.T1.6 text mode: the summary line counts the 2 rules not run
+	.T1.7 default run, no project: the note names the default-ON platform-divergent-define
+	.T1.8 project resolves but names no field repository: an asked repo rule is noted
+	.T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty
+	.T1.9b control: and its ifdef / schema rules are not claimed as not run
+	.T2.1 a list with review-marker-reason-unreviewed narrows: no .scm rule is compiled
+	.T2.2 ... and the flow checker (not asked) does not run
+	.T2.3 control: the narrowed run still reports both asked rules
+	.T2.4 control: a list with review-marker-unused still runs every checker (the .scm rules compile)
+	.T2.5 control: so the live empty-procedure-body marker is not reported unused
+	.T3.1 with --project: no report in the project folder
+	.T3.2 without --project: no report beside the DB (the project's _D-RAG)
+	.T3.3 the summary names the report, under the temp folder, and it exists
+	.T3.4 nothing named lint-report-* anywhere under the project copy
+	.T3.5 control: --output still writes exactly there
+	.T4.1 a lone ^ line without SET TERM is refused: exit 1
+	.T4.2 ... the message names the file, the line and the terminator
+	.T4.3 ... and nothing was written (no repository file)
+	.T4.4 SET TERM ^ over the whole script: the ordinary DDL is read (domain, table, sequence applied)
+	.T4.5 ... the trigger body inside the block is still skipped, not listed as unknown
+	.T4.6 control: the same DDL with ; is read
+	.T4.7 control: the ; script stores D_CODE with its CHECK text
+	.T4.8 the SET TERM script stores the very same D_CODE row
+	.T4.9 the DDL run_regen_verify_exit_codes.ps1 feeds to seed-fb is accepted
+@TDLT4fS10V1521Incr18Test.T1Incr18Check
+	.CC create a MISSING include: cached = full index (0 diff rows)
+	.CC create a MISSING include: cached = uncached (0 diff rows)
+	.CC create a MISSING include: run C reused stored scans
+	.CC create a MISSING include: run U walked cold
+	.CC create a MISSING include: the closure changed (uopt.pas rows: full index 1, cached 1)
+	.CC delete an include: cached = full index (0 diff rows)
+	.CC delete an include: cached = uncached (0 diff rows)
+	.CC delete an include: run C reused stored scans
+	.CC delete an include: run U walked cold
+	.CC delete an include: the closure changed (udx.pas rows: full index 0, cached 0)
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key (test seam) reused stored scans
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key leaves a STALE closure (uextra.pas missing)
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key shows diff rows
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): cached = full index (0 diff rows)
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): cached = uncached (0 diff rows)
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): run C reused stored scans
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): run U walked cold
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): the closure changed (uextra.pas rows: full index 1, cached 1)
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): the re-stored cache still equals the full index (0 diff rows)
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): the settled edit is scanned once more and stored
+	.CC edit a NESTED include (a define two includes down switches a uses entry on): then every stored scan answers again
+	.CC edit a constant another unit's IF reads (no include): cached = full index (0 diff rows)
+	.CC edit a constant another unit's IF reads (no include): cached = uncached (0 diff rows)
+	.CC edit a constant another unit's IF reads (no include): run C reused stored scans
+	.CC edit a constant another unit's IF reads (no include): run U walked cold
+	.CC edit a constant another unit's IF reads (no include): the closure changed (uifx.pas rows: full index 1, cached 1)
+	.CC nothing changed: stored scans are reused and no cacheable unit is computed again
+	.CC nothing changed: the cached run leaves the database as it was (0 diff rows)
+	.CC: the base closure holds uDx (include cc18on.inc defines D_ON) and not uExtra / uOpt / uIfX
+	.CC: the base index ran the closure walk with the cache on and computed scans it can store
+	.CC: the unit whose IF asks another unit for a constant is not cacheable
+	.PART 2 (drag-lint CLI index: timing gate + diff on real edits) -- opt-in, pass -Dl
+	.PUR SANITY: Far is effect-free and UsesGone is not, before any edit
+	.PUR SANITY: the full index of the fixture ran purity over the whole database (no scope line)
+	.PUR a base class gains a field a descendant writes: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)
+	.PUR a base class gains a field a descendant writes: run S re-derived a purity scope
+	.PUR a base class gains a field a descendant writes: run S resolved SCOPED
+	.PUR a base class gains a field a descendant writes: scoped purity = full reindex (0 diff rows)
+	.PUR a base class gains a field a descendant writes: scoped purity = whole purity (0 diff rows)
+	.PUR a base class gains a field a descendant writes: the scope is smaller than the database (* of *)
+	.PUR a body edit that moves no verdict: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)
+	.PUR a body edit that moves no verdict: run S re-derived a purity scope
+	.PUR a body edit that moves no verdict: run S resolved SCOPED
+	.PUR a body edit that moves no verdict: scoped purity = full reindex (0 diff rows)
+	.PUR a body edit that moves no verdict: scoped purity = whole purity (0 diff rows)
+	.PUR a body edit that moves no verdict: the scope is smaller than the database (* of *)
+	.PUR a called routine is withdrawn: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)
+	.PUR a called routine is withdrawn: run S re-derived a purity scope
+	.PUR a called routine is withdrawn: run S resolved SCOPED
+	.PUR a called routine is withdrawn: scoped purity = full reindex (0 diff rows)
+	.PUR a called routine is withdrawn: scoped purity = whole purity (0 diff rows)
+	.PUR a called routine is withdrawn: the scope is smaller than the database (* of *)
+	.PUR a callee gains a global write: POSITIVE CONTROL -- Far kept its stale effect-free verdict
+	.PUR a callee gains a global write: POSITIVE CONTROL -- a scope that does not follow callers shows diff rows
+	.PUR a callee gains a global write: POSITIVE CONTROL -- the seeds-only seam ran scoped
+	.PUR a callee gains a global write: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)
+	.PUR a callee gains a global write: run S re-derived a purity scope
+	.PUR a callee gains a global write: run S resolved SCOPED
+	.PUR a callee gains a global write: scoped purity = full reindex (0 diff rows)
+	.PUR a callee gains a global write: scoped purity = whole purity (0 diff rows)
+	.PUR a callee gains a global write: the scope is smaller than the database (* of *)
+	.PUR a callee gains a global write: the verdict of Far, two files away, moved to not-effect-free
+	.PUR a procedural type appears: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)
+	.PUR a procedural type appears: run S fell back to the whole database and said why
+	.PUR a procedural type appears: run S resolved SCOPED
+	.PUR a procedural type appears: scoped purity = full reindex (0 diff rows)
+	.PUR a procedural type appears: scoped purity = whole purity (0 diff rows)
+	.SANITY: the fixture base index holds call edges (an empty A/B proves nothing)
+	.add a parameter: POSITIVE CONTROL -- a files-only scope (test seam) took the SCOPED path
+	.add a parameter: POSITIVE CONTROL -- a files-only scope shows diff rows
+	.add a parameter: narrowing line 'local / parameter name(s) left out of the name scope'
+	.add a parameter: run S re-derived a purity scope, run W every routine
+	.add a parameter: run S took the SCOPED path
+	.add a parameter: run W took the WHOLE-DB path
+	.add a parameter: scoped = whole-database resolve (0 diff rows)
+	.add a parameter: scoped incremental = full reindex (0 diff rows)
+	.edit a DFM-bound handler: run S re-derived a purity scope, run W every routine
+	.edit a DFM-bound handler: run S took the SCOPED path
+	.edit a DFM-bound handler: run W took the WHOLE-DB path
+	.edit a DFM-bound handler: scoped = whole-database resolve (0 diff rows)
+	.edit a DFM-bound handler: scoped incremental = full reindex (0 diff rows)
+	.edit an enum: run S re-derived a purity scope, run W every routine
+	.edit an enum: run S took the SCOPED path
+	.edit an enum: run W took the WHOLE-DB path
+	.edit an enum: scoped = whole-database resolve (0 diff rows)
+	.edit an enum: scoped incremental = full reindex (0 diff rows)
+	.edit an include host: narrowing line 'local / parameter name(s) kept in the name scope'
+	.edit an include host: run S re-derived a purity scope, run W every routine
+	.edit an include host: run S took the SCOPED path
+	.edit an include host: run W took the WHOLE-DB path
+	.edit an include host: scoped = whole-database resolve (0 diff rows)
+	.edit an include host: scoped incremental = full reindex (0 diff rows)
+	.edit the include: run S re-derived a purity scope, run W every routine
+	.edit the include: run S took the SCOPED path
+	.edit the include: run W took the WHOLE-DB path
+	.edit the include: scoped = whole-database resolve (0 diff rows)
+	.edit the include: scoped incremental = full reindex (0 diff rows)
+	.rename a local: narrowing line 'local / parameter name(s) left out of the name scope'
+	.rename a local: run S re-derived a purity scope, run W every routine
+	.rename a local: run S took the SCOPED path
+	.rename a local: run W took the WHOLE-DB path
+	.rename a local: scoped = whole-database resolve (0 diff rows)
+	.rename a local: scoped incremental = full reindex (0 diff rows)
+	.rename a routine others call: run S re-derived a purity scope, run W every routine
+	.rename a routine others call: run S took the SCOPED path
+	.rename a routine others call: run W took the WHOLE-DB path
+	.rename a routine others call: scoped = whole-database resolve (0 diff rows)
+	.rename a routine others call: scoped incremental = full reindex (0 diff rows)
+@TDLT4fS10V152Findoc2Test.T1S10Findoc2Check
+	.D2-JSON --qname control: the D-2 retry fired (stderr)
+	.D2-JSON --qname control: the unit was written
+	.D2-JSON --qname stdout parses as ONE JSON document
+	.D2-JSON --unit control: the D-2 retry fired (stderr)
+	.D2-JSON --unit control: the unit was written
+	.D2-JSON --unit stdout parses as ONE JSON document
+	.REIDX-JSON control: the run applied
+	.REIDX-JSON stdout parses as ONE JSON document
+	.STALE-ALL document-all --apply refused, exit 1
+	.STALE-ALL every file byte-identical
+	.STALE-APPLY every file byte-identical
+	.STALE-APPLY refused, exit 1
+	.STALE-DRY control: fresh preview cites ECoreFail
+	.STALE-DRY exit 0 (report, not refuse)
+	.STALE-DRY names the stale fact source in a WARN
+	.STALE-DRY the preview is still rendered
+	.STALE-DRY wrote nothing
+	.STALE-FIX --apply --reindex: exit 0
+	.STALE-FIX the written block cites ECoreFail
+	.STALE-JSON control: fresh index -> staleFactSources is 0
+	.STALE-JSON staleFactSources >= 1
+	.STALE-JSON stdout is ONE JSON document
+	.TEXT-CTRL text mode still prints the D-2 line on stdout
+	.TEXT-CTRL text mode still prints the Reindexing notes on stdout
+@TDLT4fS10V153BugsConfigIndexedProjectTest.T1S10BugsConfigCheck
+	.C1 control: the original index applies the repo config
+	.C10 control: project exists without a config: no note
+	.C11 control: the project setting lint.config applies to the original index
+	.C11 the project setting lint.config follows the copy
+	.C12 a copy of a package index applies the config
+	.C12 control: the package index applies the config
+	.C2 a copy of the index applies the same config
+	.C3 a copy + --project finds the config above the project
+	.C4 control: --config wins
+	.C5 control: a config beside the copy wins
+	.C6 --json on the copy: parseable, the rule is there, no note
+	.C7 project folder gone: one stderr note, naming --config and the DB folder
+	.C8 the same under --json: no note
+	.C9 control: folder-scan index: no note
+@TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck
+	.L1 POSITIVE CONTROL: --config wins over lint.config (magic-literal fires)
+	.L1 lint.config alt-lint.json: no magic-literal despite drag-lint-lint.json beside the .dproj
+	.L2 POSITIVE CONTROL: --profile loud wins over lint.profile
+	.L2 lint.profile quiet: no magic-literal
+	.L2 prof-lint.json without a profile: magic-literal fires
+	.L3 POSITIVE CONTROL: unset -> the finding is back
+	.L3 ParamStr -> CreateProcess still fires
+	.L3 taint.envSource false: the GetEnvironmentVariable finding is gone
+	.L4 no settings file: uEnv findings equal the baseline
+	.L4 no settings file: uMagic findings equal the baseline
+	.L5 malformed file: exactly one stderr line names it
+	.L5 malformed file: findings equal the baseline
+	.baseline POSITIVE CONTROL: magic-literal fires in uMagic (drag-lint-lint.json beside the .dproj)
+	.baseline POSITIVE CONTROL: taint-command-injection fires in uEnv
+	.baseline POSITIVE CONTROL: taint-path-traversal fires in uEnv
+@TDLT4fS10V153SettingsTest.T1S10SettingsCheck
+	.S1 get backupDir (1.54) default is empty, exit 0
+	.S1 get lint.profile default is empty, exit 0
+	.S1 get taint.envSource default true
+	.S10 mtime unchanged
+	.S10 second identical set -> 1
+	.S11 unset exit 0 and .lint gone
+	.S11 unset of an absent key -> 1
+	.S12 --db anchor
+	.S12 --in anchor
+	.S13 no anchor -> 2 "no project"
+	.S14 first local set prints the ignore note
+	.S14 second local set does not
+	.S2 project file created with lint.profile
+	.S2 set exit 0
+	.S3 get returns the local value
+	.S3 list --json source local
+	.S4 file is 7-bit ASCII with CRLF
+	.S4 list --json unknown[0] is zzUnknown
+	.S4 set exit 0
+	.S4 slash is not escaped
+	.S4 the three keys survive in order
+	.S5 files byte-identical
+	.S5 set and unset unknown key -> 2
+	.S6 bool maybe / non-ASCII / empty ownRoots -> 2
+	.S6 nothing written
+	.S7 list/get/set/unset on a non-object file -> 2
+	.S7 local file bytes unchanged
+	.S7 output names the file
+	.S8 set ownRoots --local -> 2
+	.S9 file unchanged
+	.S9 get popupForms prints the stored JSON
+	.S9 set/unset popupForms -> 2
+	.usage: settings / settings bogus -> 2
+@TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck
+	.C1 command declared in package.json and registered in extension.js
+	.E1 set lint.profile strict (project scope) -> exit 0, get = strict
+	.E2 set --local -> exit 0, local file exists, source = local
+	.E3 unset --local: exit 0, again exit 1 and describeResult ok
+	.E4 bad bool -> exit 2, describeResult ok=false with a message
+	.E5 parseList on real list --json: 12 rows in spec order
+	.E6 popupForms is read-only and offers no editor
+	.N1 every node test passes
+@TDLT4fS10V156ConiTest.T1ConiCheck
+	.I10a a changed repository is copied again; the old caption is gone
+	.I10b control: no source file was parsed for it; the derived part followed
+	.I11 an edited DisplayLabel: repository unchanged, new label stored, old one gone
+	.I12a FieldByName on the unit's own dataset is resolved to its table
+	.I12b FindField through a qualified receiver
+	.I12c control: a parameter receiver is by name only, with no table
+	.I12d only the name accessors make a link (no Locate row)
+	.I13a repository removed from the config: its rows are gone
+	.I13b control: the links survive
+	.I14a unreadable: exit code of a clean run, the note, previous copy kept
+	.I14b state unreadable, last_error set
+	.I15 missing: the note names the path, repository rows gone
+	.I16 symbols / refs / call_edges are the same with and without a repository (control: I1 ran the step)
+	.I1a index prints the copy line
+	.I1b repo_copy.state = copied, hash and format recorded
+	.I1c 6 field rows + 2 table rows
+	.I1d control: no repository = not configured, 0 rows, state recorded
+	.I1e the concepts line counts texts and links
+	.I2a caption of CUSTOMERS.NAME
+	.I2b descriptions, white space collapsed
+	.I2c table description on the table row
+	.I2d placeholders are not copied (control: NOTES itself is a field row)
+	.I3a visible / is_calculated / type_text
+	.I3b the table row has no caption; the field row has one
+	.I4a a differing DisplayLabel is a project text
+	.I4b a DisplayLabel equal to the repository caption is stored once, as the caption
+	.I4c control: the link of that field still carries the label
+	.I5a `&` stripped and two columns with one caption collapse (uses = 2)
+	.I5b no stored text holds an accelerator (control: the fixture DFM has one)
+	.I5c TDBGrid Title.Caption is a grid caption
+	.I5d hints of a grid column (line break collapsed) and of an edit control
+	.I6a persistent field of a one-table SELECT
+	.I6b TableName and Origin resolve
+	.I6c an aliased join column resolves to its table column
+	.I6d grid column through its data source
+	.I6e grid column the dataset cannot resolve: the repository binding wins (repo-grid)
+	.I6f edit control and TDBGrid column
+	.I6g control: without the repository colOther is by name only
+	.I7 every grid column has the table repo read-dfm reports (3+ columns compared)
+	.I8 the FTS index answers (control: an absent word finds nothing)
+	.I9a second run: repository unchanged, concepts unchanged
+	.I9b copied_at and derived_at kept (control: checked_at moved)
+@TDLT4fS10V166Ch2aRelationsAndFormMapTest.T1S10Ch2aCheck
+	.F1 dot: exactly 4 edges drawn red (the cycle)
+	.F1 edge set pinned
+	.F1 every drawn row is clickable
+	.F1 form-data-map FDMData exits 0
+	.F1 meta Datasets=5 DataSources=4 MasterDetail=3 Lookups=1 Cycles=1 CycleEdges=4 Controls=0
+	.F1 node set pinned
+	.F2 TFDMForm edge set pinned
+	.F2 TFDMForm node set pinned
+	.F2 external FDMData.dsOrders resolved to qryOrders in its data module
+	.F2 meta Controls=4 External=2 Lookups=1 Cycles=0
+	.F2 the grid view row counts its 2 bound columns
+	.PC-F1 the edge comparer rejects the set with the lookup edge moved
+	.PC-F2 variant without qryCycleB.MasterSource: Cycles=0 CycleEdges=0 MasterDetail=2
+	.PC-F3 --cap 1: Hidden=3, the csv keeps all 4 controls
+	.PC-F4 an unknown form is refused
+	.PC-T1 the edge comparer rejects the set with one edge turned round
+	.PC-T2 --cap 2: Hidden=4, the csv keeps all 5 edges
+	.PC-T3 without a configured repository the question is refused
+	.PC-T4 an unknown target is refused
+	.PC-T5 schema without FK_ORD_CUST: ForeignKeys=3
+	.RED form-data-map refused as unknown question
+	.RED table-relations refused as unknown question
+	.T1 dot: AUDITLOG (no relation) is not on the page
+	.T1 dot: an FK edge names its constraint
+	.T1 dot: the lookup edge is dotted and labelled with its field
+	.T1 edge set equals the pinned schema relations
+	.T1 meta Tables=6 ForeignKeys=4 Lookups=1 Hidden=0
+	.T1 table-relations project exits 0
+	.T2 ORDERS depth 1: seed ORDERS, neighbours CUSTOMERS ORDER_LINES STATUSES
+	.T3 orders (any case) --depth 2 adds PRODUCTS, not PRODGROUPS
+	.T4 dot: qryPick is linked to its table node
+	.T4 form TFDMForm: seed CUSTOMERS (qryPick), neighbour ORDERS
+	.T4 meta FormDatasets=1 DatasetsWithoutTable=1, every row clickable
+@TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck
+	.F1 ... and both workers indexed their section
+	.F1 index --all --jobs 2: the shadow note prints ONCE (parent only, not per worker)
+	.F2 selftest manifest-merge runs TManifestIO.Load (local indexes -> its sections only)
+	.F3 ... a local file WITHOUT indexes is shown as settings-only
+	.F3 ... and the text form has a local: line naming it
+	.F3 ... no local file: local.path is empty
+	.F3 manifest where --json names the local file that replaces the indexes block
+	.P1 no local file: the exe-side sections are used
+	.P2 ... and prints no shadow notice
+	.P2 local file WITHOUT "indexes" (CLI defaults only) shadows nothing
+	.P3 explicit manifest beats the exe-side one
+	.R1 index --all exits 0
+	.R2 the exe-side section was NOT indexed (no GlobalA DB anywhere)
+	.R3 nothing was written under the exe-side outDir
+	.R4 the local section WAS indexed
+	.S1 index --all --dry-run: the local sections ONLY
+	.S2 a local section without db does not inherit the exe-side outDir
+	.S3 ... and the local settings.maxJobs wins
+	.S3 designed key inheritance kept: settings.sizeGuardMB from the exe-side file
+	.S4 one stderr notice names the local file and the file it replaces
+	.S5 local beats an explicit manifest too (sections never merged)
+	.W1 impact --all-projects asks the local sections only
+	.W2 resolve-dbs --platform never names an exe-side section
+	.setup: manifest where names the work-folder drag-lint.json

@@ -6,9 +6,9 @@ seed: P1 again stamps out_of_closure_count	static+runtime	1
 3. the note is whole and precedes the first stdout line	static+runtime	1	
 4. unit-usage prints the note too	static+runtime	1	
 5. CONTROL: stdout has the answer and no note text	static+runtime	1	
-6. CONTROL: the stale "of those" sentence is printed	static+runtime	1	
-6b. CONTROL: and the current-index sentence is NOT added to it	static+runtime	1	
-6c. the stale "of those" note is one whole line before the results (#27)	static+runtime	1	
+6. a stale index gets the stale note and the out-of-closure note	static+runtime	1	
+6b. CONTROL: the out-of-closure note comes once	static+runtime	1	
+6c. on a stale index the note is one whole line before the results (#27)	static+runtime	1	
 7. CONTROL: no out-of-closure note	static+runtime	1	
 rebuild: exit 0	static+runtime	1	
 8. CONTROL: after --rebuild the note is gone	static+runtime	1	

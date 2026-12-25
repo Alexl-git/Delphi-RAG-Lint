@@ -55,7 +55,7 @@ function NewFixture(pFx: TC4Fx; const pName, pL1, pL2: string): string;
 begin
   var T: string:= 'unit ' + pName + ';'#13#10#13#10'interface'#13#10#13#10'procedure P;'#13#10#13#10'implementation'#13#10#13#10'uses'#13#10 +
     '  System.SysUtils;'#13#10#13#10'procedure P;'#13#10'var'#13#10'  I: Integer;'#13#10'  S: string;'#13#10'begin'#13#10 +
-    '  S := '''';'#13#10'  for I := 0 to 3 do'#13#10'  begin'#13#10 + pL1 + #13#10 + pL2 + #13#10'  end;'#13#10'end;'#13#10#13#10'end.'#13#10;
+    '  S := '''';'#13#10'  for I := 0 to 999 do'#13#10'  begin'#13#10 + pL1 + #13#10 + pL2 + #13#10'  end;'#13#10'end;'#13#10#13#10'end.'#13#10;
   Result:= pFx.P(pName + '.pas');
   TFile.WriteAllText(Result, T, TEncoding.ASCII);
 end;

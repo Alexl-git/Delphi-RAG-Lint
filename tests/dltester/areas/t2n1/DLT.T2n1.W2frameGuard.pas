@@ -44,6 +44,7 @@ type
 
 const
   CliRel = 'src\cli\DRagLint.CLI.pas';
+  LintRunRel = 'src\cli\DRagLint.CLI.LintRun.pas'; // DoLintAll, since the 2.7 split of DRagLint.CLI
   CommonRel = 'src\cli\DRagLint.CLI.Common.pas';
   QuestionRel = 'src\charts\DRagLint.Charts.Question.pas';
   DprRel = 'src\cli\drag-lint.dpr';
@@ -76,7 +77,7 @@ end;
 /// <summary>Every repo-relative path the checks read.</summary>
 function AllRels: TArray<string>;
 begin
-  Result:= [DprRel, DprojRel, CliRel, CommonRel, QuestionRel];
+  Result:= [DprRel, DprojRel, CliRel, LintRunRel, CommonRel, QuestionRel];
   for var N: string in CliNames do
     Result:= Result + ['src\cli\DRagLint.CLI.' + N + '.pas'];
   for var U: string in SrcUnits do
@@ -158,9 +159,9 @@ begin
       Result:= Result + ['targs-field:' + FlagFields[I]];
   end;
   // 4. lint-all --changed-since
-  if not TRegEx.IsMatch(Cli, '^\s*,\s*DRagLint\.CLI\.ChangedSince\b', [roMultiLine, roIgnoreCase]) then
+  if not TRegEx.IsMatch(Src(pFiles, LintRunRel), '^\s*,\s*DRagLint\.CLI\.ChangedSince\b', [roMultiLine, roIgnoreCase]) then
     Result:= Result + ['cli-uses:ChangedSince'];
-  var LintAll: TMatch:= TRegEx.Match(Cli, '^function DoLintAll\(const AArgs: TArgs\): Integer;.*?^end; // function', [roMultiLine, roSingleLine]);
+  var LintAll: TMatch:= TRegEx.Match(Src(pFiles, LintRunRel), '^function DoLintAll\(const AArgs: TArgs\): Integer;\s+(?:var|const|type|begin)\b.*?^end; // function', [roMultiLine, roSingleLine]);
   if not LintAll.Success then
     Result:= Result + ['cli-dolintall-span']
   else
@@ -288,8 +289,8 @@ begin
     Brk('the --changed-since arm removed', CliRel, 'text', '(A = ''--changed-since'')', '(A = ''--changed-sinceX'')', 'cli-flag-arm:--changed-since'),
     Brk('the --place arm fills nothing', CliRel, 'text', 'Result.Place:= ParamStr(i);', '', 'cli-flag-arm:--place'),
     Brk('one TArgs field removed', CommonRel, 'drop', '^\s+ChangedSince\s*:\s*string', '', 'targs-field:ChangedSince'),
-    Brk('the lint-all pre-check call removed', CliRel, 'text', 'if not CheckChangedSince(SinceRequest, SinceRefusal) then', 'if False then', 'lintall-call:CheckChangedSince'),
-    Brk('the lint-all filter call removed', CliRel, 'text', 'if not KeepFindingsChangedSince(SinceRequest, Findings, SinceMessage) then', 'if False then', 'lintall-call:KeepFindingsChangedSince'),
+    Brk('the lint-all pre-check call removed', LintRunRel, 'text', 'if not CheckChangedSince(SinceRequest, SinceRefusal) then', 'if False then', 'lintall-call:CheckChangedSince'),
+    Brk('the lint-all filter call removed', LintRunRel, 'text', 'if not KeepFindingsChangedSince(SinceRequest, Findings, SinceMessage) then', 'if False then', 'lintall-call:KeepFindingsChangedSince'),
     Brk('one chart question row removed', QuestionRel, 'drop', '^\s+\(''control-flow'',', '', 'question-row:control-flow'),
     Brk('QuestionIds no longer reads the rows', QuestionRel, 'text', 'if LiveV156Row(V156_QUESTIONS[K, V156_ID]) <> NO_ROW then', 'if False then', 'question-reader:QuestionIds')];
 end;

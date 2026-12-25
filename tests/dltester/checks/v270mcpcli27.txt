@@ -1,0 +1,30 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV270mcpcli27Test.V270mcpcli27Check
+	.ev_only_binding
+	.ev_plain_mark
+	.ev_qname
+	.ev_resolved_json
+	.ev_resolved_row
+	.home_ccd_untouched
+	.home_not_installed
+	.home_target
+	.keep_calls_only
+	.keep_component
+	.keep_index
+	.keep_mcp_address
+	.keep_plain_no_address
+	.keep_real_profiles
+	.mcp_calls_only
+	.mcp_component
+	.mcp_ev
+	.mcp_ev_calls_only
+	.mcp_only_binding
+	.tool_call_tree
+	.tool_happens_before
+	.tool_helpers_of
+	.tool_listed
+	.tool_positional_no_switch
+	.tool_type_ancestors
+	.tool_unit_cycles
+	.tool_uses_audit

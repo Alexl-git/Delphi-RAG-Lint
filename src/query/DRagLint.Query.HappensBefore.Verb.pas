@@ -361,6 +361,7 @@ function HbvExitCode(const pAnswer: THbvAnswer): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
 , System.Classes
 , System.IOUtils
@@ -683,7 +684,7 @@ begin
   if not FSource.TryGetValue(pFile, Lines) then
   begin
     try
-      Lines:= TFile.ReadAllLines(pFile);
+      Lines:= TSourceFile.ReadAllLines(pFile);
     except
       on E: Exception do Lines:= nil; { the source moved since the index was written: no excerpt }
     end;

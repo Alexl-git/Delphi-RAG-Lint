@@ -83,6 +83,7 @@ function NewFindingsCaption(pKept, pTotal: Integer; pState: TNewFindingsState): 
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils, System.IOUtils, System.DateUtils, System.Math, System.Generics.Collections, DRagLint.Core.Model, DRagLint.Lint.Baseline;
 
 function NewFindingsBaselinePath(const pSetting, pProjectFile: string): string;
@@ -150,7 +151,7 @@ function FilterNewFindings(const pBaselinePath, pFilePath: string;
   const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
 begin
   if not TFile.Exists(pBaselinePath) then Exit(NoBaseline(Length(pDiags)));
-  var LLines: TArray<string>:= if TFile.Exists(pFilePath) then TFile.ReadAllLines(pFilePath, TEncoding.UTF8) else nil;
+  var LLines: TArray<string>:= if TFile.Exists(pFilePath) then TSourceFile.ReadAllLines(pFilePath, TEncoding.UTF8) else nil;
   Result:= FilterByLines(pBaselinePath, pFilePath, LLines, pDiags);
 end;
 

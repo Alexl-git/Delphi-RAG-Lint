@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230xres23fTest.A1LaterLibraryUnitHidesDeleteFile
+TDLV230xres23fTest.A2LaterLibraryUnitHidesSleep
+TDLV230xres23fTest.AC1UndeclaredNameKeepsProjectEdge
+TDLV230xres23fTest.AC2LaterProjectUnitWins
+TDLV230xres23fTest.AC3ImplementationUsesComeLater
+TDLV230xres23fTest.B1CharConstantPicksCharOverload
+TDLV230xres23fTest.B2CharLiteralPicksCharOverload
+TDLV230xres23fTest.BC1TypedConstantIsString
+TDLV230xres23fTest.BC2LongConstantIsString
+TDLV230xres23fTest.BC3StringVariableIsString
+TDLV230xres23fTest.C1DynArrayPicksOpenArrayOfElement
+TDLV230xres23fTest.C2DynArrayVarPicksOpenArrayOfElement

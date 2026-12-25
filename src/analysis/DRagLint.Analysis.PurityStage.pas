@@ -126,6 +126,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.Model,
   DRagLint.Analysis.Purity,
   DRagLint.Analysis.PointerReach,
@@ -716,7 +717,7 @@ begin
   ALines:= nil;
   try
     var Path: string:= FStore.GetFilePath(AFileId);
-    ALines:= TFile.ReadAllLines(Path, TEncoding.ANSI);
+    ALines:= TSourceFile.ReadAllLines(Path, TEncoding.ANSI);
     ALines:= HideTextBlockLines(ALines); { the text of a multi-line string is no code }
     { an include file has one answer per host: read whole }
     if not SameText(ExtractFileExt(Path), '.inc') then BlankInactiveLines(FStore.GetPpRegions(AFileId), ALines);

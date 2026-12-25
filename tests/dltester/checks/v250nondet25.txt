@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250Nondet25BudgetTest.C1_ExplicitBudgetStillSkips
+TDLV250Nondet25BudgetTest.C2_LintKeepsDefaultBudget
+TDLV250Nondet25BudgetTest.N1_SlowRuleKeepsFindings
+TDLV250Nondet25BudgetTest.N2_FastAndSlowRunIdentical
+TDLV250Nondet25BudgetTest.W1_LintAllRestoresDefaultInProcess
+TDLV250Nondet25BudgetTest.W2_LintAllCeilingWithoutConfig

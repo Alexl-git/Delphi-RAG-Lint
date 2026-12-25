@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV171idxrangeIndexListsTest.IndexListCheck
+	.C0 control: without an index the other unit is unknown and G1 fires
+	.C1 control: an index one too far fires
+	.C2 control: a second list from elsewhere fires
+	.C3 control: a list handed to another routine fires
+	.C4 control: groups of another array fire
+	.C5 control: the array shortened in the loop fires
+	.C6 control: the group overwritten fires
+	.C7 control: groups from a parameter fire
+	.G1 a list another unit built from the array is silent
+	.G2 a list a routine of this unit built from the array is silent

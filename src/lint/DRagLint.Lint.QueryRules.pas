@@ -74,6 +74,11 @@ type
     /// <returns>True when the project index knows the name and every symbol of that name is an enum value or a constant.</returns>
     /// <remarks>The library index is not asked: a VCL colour is a constant too, but not one that names a project number.</remarks>
     function IsProjectConstant(const AName: string): Boolean;
+    /// <summary>Whether a type name is a dynamic array: TArray, TBytes, or a name that stands for one.</summary>
+    /// <param name="ALeaf">The type's leaf name, generic arguments allowed (TArray&lt;string&gt;); case-insensitive.</param>
+    /// <returns>True only when every type of that name in the project and the library index is an alias that ends in a dynamic
+    /// array; False for an unknown name and for a name that is a class, a record or an interface anywhere.</returns>
+    function IsDynamicArray(const ALeaf: string): Boolean;
   end;
 
   /// <summary>One entry of a rule sidecar's "fix" key (autofix wave A0,
@@ -941,6 +946,19 @@ function ReceiverProvenOtherClass(const AOracle: ITypeOracle; const ARecv: TTSNo
 function DeclaredTypeAt(const ARoot: TTSNode; const ASource: TBytes; AByte: UInt32;
   const AName: string; out AType: string): Boolean;
 
+/// <summary>2.7 CLAIMS27-B: does the routine around AByte declare AName itself -- an inline var above the use, a local variable or a
+/// parameter, also of the routine it is nested in?</summary>
+/// <param name="ARoot">The file's root node.</param>
+/// <param name="ASource">The parsed bytes.</param>
+/// <param name="AByte">The use site's byte offset.</param>
+/// <param name="AName">The name, any case.</param>
+/// <param name="AType">The declared type's text without blanks; '' when it has none (an untyped inline var) or on False.</param>
+/// <returns>False for a unit variable, a field and every other name the routine does not declare; unlike DeclaredTypeAt, True for an
+/// untyped inline var.</returns>
+/// <remarks>Does not look at with statements: a member of the with object may hide the local.</remarks>
+function DeclaredInRoutine(const ARoot: TTSNode; const ASource: TBytes; AByte: UInt32;
+  const AName: string; out AType: string): Boolean;
+
 implementation
 
 uses
@@ -949,11 +967,14 @@ uses
   , DRagLint.Storage.SQLite { TSQLiteSymbolStore -- the connection behind ISymbolStore }
   , DRagLint.Lint.RefTypeRules { TExprTypeReader -- ancestry for the class oracle }
   , DRagLint.Lint.QueryShapes { the structural questions behind EvalShape }
+  , DRagLint.Analysis.UnitNames { reads-storage? }
+  , DRagLint.Core.PascalText { SamePascalText -- #eq? / #any-of? compare names as the compiler does, without case }
   , System.Diagnostics       { TStopwatch -- the per-rule .scm timing below }
   , System.Threading        { TParallel.For -- the loader compiles the .scm queries in parallel }
   , System.StrUtils        { IndexText -- capture-name lookup for sidecar fixes }
   , DRagLint.Lint.RuleCatalog { RegisterSidecarFixRule -- a rule with a "fix" key is fixable }
   , DRagLint.Lint.TargetCompiler { per-entry needs_compiler gate in AttachFix }
+  , DRagLint.Lint.RetiredRules { NoteRetiredRuleFiles: shipped rule files an older zip left behind }
   , System.Generics.Defaults { TComparer -- sorting that table by cost }
   , System.Math            { Min }
   , System.RegularExpressionsCore { ERegularExpressionError -- a bad rule regex }
@@ -1689,14 +1710,15 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..34] of string = (
+  KNOWN_PREDICATES: array[0..39] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
-    'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
+    'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
-    'not-conditional-body?', 'not-normal-inherited?');
+    'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
+    'not-dynamic-array?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -1718,7 +1740,7 @@ begin
         if AtOp and (Step.&type = TSQueryPredicateStepTypeString) then
         begin
           Op:= AQuery.StringValueForID(Step.value_id);
-          if IndexStr(Op, KNOWN_PREDICATES) < 0 then Exit(Op);
+          if (IndexStr(Op, KNOWN_PREDICATES) < 0) and (Op <> PREDICATE_READS_STORAGE) then Exit(Op);
         end;
         AtOp:= False;
       end;
@@ -1891,7 +1913,7 @@ begin
 
   if (AJsonPath <> '') and TFile.Exists(AJsonPath) then
   begin
-    RawJson:= TFile.ReadAllText(AJsonPath, TEncoding.UTF8);
+    RawJson:= TSourceFile.ReadSettings(AJsonPath);
     JSON:= TJSONObject.ParseJSONValue(RawJson) as TJSONObject;
     if Assigned(JSON) then
     try
@@ -2588,6 +2610,7 @@ type
       FOpener: TFunc<ISymbolStore>;
       FReader: TExprTypeReader;
       procedure Load;
+      procedure OpenLib;
     public
       constructor Create(const AStore: ISymbolStore; AFileId: Int64; const ALib: ISymbolStore; const AOpener: TFunc<ISymbolStore>);
       destructor Destroy; override;
@@ -2595,6 +2618,7 @@ type
       function ClassDescends(const AClassLeaf, AAncestorLeaf: string): Boolean;
       function IsMetaclass(const ALeaf: string): Boolean;
       function IsProjectConstant(const AName: string): Boolean;
+      function IsDynamicArray(const ALeaf: string): Boolean;  // dl:ok query-name-with-effect@572e -- REVIEWED 2026-12-24 FPHARV27-B: the only effect is opening the library index on the first question, like IsMetaclass and ClassDescends
   end;
 
 constructor TStoreTypeOracle.Create(const AStore: ISymbolStore; AFileId: Int64; const ALib: ISymbolStore; const AOpener: TFunc<ISymbolStore>);
@@ -2706,11 +2730,7 @@ begin
   if FStore = nil then Exit(False);
   if FReader = nil then
   begin
-    if (FLib = nil) and Assigned(FOpener) then
-    begin
-      FLib   := FOpener();
-      FOpener:= nil;
-    end;
+    OpenLib;
     FReader:= TExprTypeReader.Create(FStore, FLib, 0, nil);
   end;
   Result:= FReader.Descends(AClassLeaf, AAncestorLeaf) = tdYes;
@@ -2725,6 +2745,43 @@ begin
     Result:= S.Kind in [skEnumValue, skConstDecl];
     if not Result then Exit;
   end;
+end;
+
+{ Opens the library index when it was handed over as an opener. }
+procedure TStoreTypeOracle.OpenLib;
+begin
+  if Assigned(FLib) or not Assigned(FOpener) then Exit;
+  FLib   := FOpener();
+  FOpener:= nil;
+end;
+
+const
+  { a type that IS a dynamic array as written, white space removed; a static array[0..3] of is none }
+  DYN_ARRAY_TYPE_RX = '^(packed)?arrayof|^(System\.)?TArray(<|$)|^(System\.)?(SysUtils\.)?TBytes$';
+  MAX_ARRAY_ALIAS_HOPS = 4;
+
+function TStoreTypeOracle.IsDynamicArray(const ALeaf: string): Boolean;
+
+  { Every type named AName leads to a dynamic array, and there is one. }
+  function Leads(const AName: string; AHops: Integer): Boolean;
+  begin
+    if TRegEx.IsMatch(TRegEx.Replace(AName, '\s', ''), DYN_ARRAY_TYPE_RX, [roIgnoreCase]) then Exit(True);
+    Result:= False;
+    if (AName = '') or (AHops = 0) then Exit;
+    for var Store: ISymbolStore in [FStore, FLib] do
+      if Assigned(Store) then
+        for var S: TSymbol in Store.FindSymbolsByExactName(LeafOfTypeName(AName)) do
+        begin
+          if S.Kind in [skClass, skInterface, skRecord, skClassRef] then Exit(False);
+          if S.Kind <> skTypeAlias then Continue;
+          if not Leads(S.Signature, AHops - 1) then Exit(False);
+          Result:= True;
+        end;
+  end;
+
+begin
+  OpenLib;
+  Result:= Leads(ALeaf, MAX_ARRAY_ALIAS_HOPS);
 end;
 
 function TStoreTypeOracle.IsMetaclass(const ALeaf: string): Boolean;
@@ -2754,11 +2811,7 @@ var
 begin
   Result:= Answer(FStore, Known);
   if Known then Exit;
-  if (FLib = nil) and Assigned(FOpener) then
-  begin
-    FLib   := FOpener();
-    FOpener:= nil;
-  end;
+  OpenLib;
   Result:= Answer(FLib, Known);
 end;
 
@@ -2848,7 +2901,9 @@ end;
 { The declarations among the direct children of AScope, in child order.
   Var sections (`declVars` > `declVar`) count wherever they sit; a routine's
   header contributes its `declArgs`; inline vars (`varDef`, and the
-  `varAssignDef` lhs of an `assignment`) count only inside a `block`, tagged
+  `varAssignDef` lhs of an `assignment`) count only inside a `block` or a
+  `statements` list (try, finally, except, repeat), or straight under a `case`
+  or `exceptionElse` (their else arm has no node of its own), tagged
   IsInline with the END of the statement that declares them. A nested
   routine is a child of its parent's `defProc`, but its own locals are never
   visited here: they are not in scope for the parent. }
@@ -2861,7 +2916,7 @@ var
   Kind   : string ;
 begin
   Result:= TDictionary<string, TArray<TScopeDecl>>.Create;
-  IsBlock:= AScope.NodeType = 'block';
+  IsBlock:= MatchStr(AScope.NodeType, ['block', 'statements', 'case', 'exceptionElse']);
   for Child in NamedChildrenOf(AScope) do
   begin
     Kind:= Child.NodeType;
@@ -2917,6 +2972,43 @@ begin
   Result:= False;
 end;
 
+{ The leaf of the type the oracle knows for the identifier ANode, by its position; False with no oracle or no row. }
+function OracleTypeOf(const ANode: TTSNode; const ASource: TBytes; ACache: TDeclScopeCache; out AType: string): Boolean;
+var
+  Via: string;
+begin
+  AType:= '';
+  Result:= Assigned(ACache.Oracle) and not ANode.IsNull and (ANode.NodeType = 'identifier')
+    and ACache.Oracle.TypeAt(Integer(ANode.StartPoint.Row) + 1, Utf8ByteColToCharCol(ASource, ANode.StartByte, ANode.StartPoint.Column) + 1,
+      NodeText(ANode, ASource), AType, Via);
+end;
+
+{ The type of the identifier ANode: as written in the innermost scope that declares it (white space removed), else the leaf
+  the oracle knows for its position. False when neither says one. }
+function TypeOfIdentifier(const ANode: TTSNode; const ASource: TBytes; ACache: TDeclScopeCache; out AType: string): Boolean;
+var
+  Name: string ;
+  Cur : TTSNode;
+begin
+  AType:= '';
+  Result:= False;
+  if ANode.IsNull or (ANode.NodeType <> 'identifier') then Exit;
+  Name:= NodeText(ANode, ASource);
+  Cur:= ANode.Parent;
+  while not Cur.IsNull do
+  begin
+    if ACache.Find(Cur, ASource, Name, ANode.StartByte, AType) then
+    begin
+      if AType <> '' then Exit(True);
+      Break; { an untyped inline var: the oracle may know what the source does not show }
+    end;
+    Cur:= Cur.Parent;
+  end;
+  { O2: nothing typed in the declared scopes (a field, a global of another unit, an inline var):
+    ask the oracle by the identifier's position. No oracle = False, as before. }
+  Result:= OracleTypeOf(ANode, ASource, ACache, AType);
+end;
+
 { (#declared-type? @ident "regex") -- 2026-10-14, pchar-arithmetic.
 
   True when the identifier captured by @ident is declared, in a scope the
@@ -2940,39 +3032,41 @@ end;
 function DeclaredTypeMatches(const ANode: TTSNode; const ASource: TBytes; const ATypeRx: string;
   ACache: TDeclScopeCache): Boolean;
 var
-  Name : string ;
-  Cur  : TTSNode;
-  Ty   : string ;
-  Via  : string ;
+  Ty: string;
 begin
   Result:= False;
-  if ANode.IsNull or (ANode.NodeType <> 'identifier') then Exit;
-  Name:= NodeText(ANode, ASource);
-  Cur:= ANode.Parent;
-  while not Cur.IsNull do
-  begin
-    if ACache.Find(Cur, ASource, Name, ANode.StartByte, Ty) then
-    begin
-      if Ty = '' then Break; { an untyped inline var: the oracle may know what the source does not show }
-      try
-        Exit(TRegEx.IsMatch(Ty, ATypeRx, [roIgnoreCase]));
-      except  // dl:ok try-except-swallowed@c2a3 -- REVIEWED 2026-10-14: a malformed rule regex answers "no match", never aborts the scan
-        on ERegularExpressionError do Exit; { a bad regex in a rule file must not take the scan down }
-      end;
-    end;
-    Cur:= Cur.Parent;
-  end;
-  { O2: nothing typed in the declared scopes (a field, a global of another unit, an inline var):
-    ask the oracle by the capture's position. No oracle = False, as before. }
-  if ACache.Oracle = nil then Exit;
-  if not ACache.Oracle.TypeAt(Integer(ANode.StartPoint.Row) + 1, Utf8ByteColToCharCol(ASource, ANode.StartByte, ANode.StartPoint.Column) + 1, Name, Ty, Via) then Exit;
+  if not TypeOfIdentifier(ANode, ASource, ACache, Ty) then Exit;
   try
     Result:= TRegEx.IsMatch(Ty, ATypeRx, [roIgnoreCase]);
-  except  { same as above: a malformed rule regex answers no match }
+  except  { a malformed rule regex answers "no match", never aborts the scan }
     on ERegularExpressionError do Result:= False;
   end;
 end;
 
+{ (#not-dynamic-array? @expr) -- 2.7 FPHARV27-B, nil-comparison. Passes unless the value of @expr is PROVEN a dynamic array:
+  a name, a member (A.B: the type of B) or the call of either, whose type is written in scope or known to the oracle.
+  Anything else -- a subscript, a cast, a name of unknown type, no index -- passes, so the rule reports as before.
+  Malformed arguments pass, like every predicate here. }
+function EvalNotDynamicArray(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
+  ACache: TDeclScopeCache): Boolean;
+const
+  OP_CAPTURE = 2; // the operator + one capture
+var
+  Ty   : string ;
+  Known: Boolean;
+begin
+  Result:= True;
+  if (Length(AArgs) <> OP_CAPTURE) or not AArgs[1].IsCapture then Exit;
+  var Node: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
+  var IsCall: Boolean:= not Node.IsNull and (Node.NodeType = 'exprCall');
+  if IsCall then Node:= Node.ChildByField('entity');
+  { a member and a routine are not names of the scope: a local that happens to be called the same says nothing about them }
+  if not Node.IsNull and (Node.NodeType = 'exprDot') then Known:= OracleTypeOf(Node.ChildByField('rhs'), ASource, ACache, Ty)
+  else if IsCall then Known:= OracleTypeOf(Node, ASource, ACache, Ty)
+  else Known:= TypeOfIdentifier(Node, ASource, ACache, Ty);
+  if not Known then Exit;
+  Result:= not (TRegEx.IsMatch(Ty, DYN_ARRAY_TYPE_RX, [roIgnoreCase]) or (Assigned(ACache.Oracle) and ACache.Oracle.IsDynamicArray(Ty)));
+end;
 function DeclaredTypeAt(const ARoot: TTSNode; const ASource: TBytes; AByte: UInt32;
   const AName: string; out AType: string): Boolean;
 var
@@ -3010,6 +3104,40 @@ begin
   end;
 end;
 
+function DeclaredInRoutine(const ARoot: TTSNode; const ASource: TBytes; AByte: UInt32;
+  const AName: string; out AType: string): Boolean;
+var
+  Cur  : TTSNode        ;
+  Kid  : TTSNode        ;
+  Path : TArray<TTSNode>;
+  Found: Boolean        ;
+  Cache: TDeclScopeCache;
+begin
+  AType:= '';
+  Result:= False;
+  if ARoot.IsNull or (AName = '') then Exit;
+  Cur:= ARoot;
+  Path:= nil;
+  repeat
+    Found:= False;
+    for Kid in NamedChildrenOf(Cur) do
+      if (Kid.StartByte <= AByte) and (AByte < Kid.EndByte) then
+      begin
+        Cur:= Kid;
+        Found:= True;
+        { from the outermost routine on: what lies outside of it is the unit's }
+        if (Length(Path) > 0) or (Cur.NodeType = 'defProc') then Path:= Path + [Cur];
+        Break;
+      end;
+  until not Found;
+  Cache:= TDeclScopeCache.Create;
+  try
+    for var I: Integer:= High(Path) downto 0 do
+      if Cache.Find(Path[I], ASource, AName, AByte, AType) then Exit(True);
+  finally
+    Cache.Free;
+  end;
+end;
 function EvalDeclaredType(const AMatch: TTSQueryMatch; const ASource: TBytes;
   const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache; ANegate: Boolean = False): Boolean;
 const
@@ -3036,8 +3164,10 @@ end;
   another unit, a with member) passes, so the rule keeps reporting what it reported before; the
   index oracle is not asked (it knows types, not whether a name is a constant). Malformed arguments
   pass, like every predicate here. }
+{ AInterface: a variable of the unit's own interface section counts as declared too. Only #declared-var? asks for it: the rules on
+  #not-declared-var? keep what they reported. }
 function EvalNotDeclaredVar(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
-  ACache: TDeclScopeCache): Boolean;
+  ACache: TDeclScopeCache; AInterface: Boolean = False): Boolean;
 const
   OP_CAPTURE = 2; // the operator + one capture
   CAP_ARG    = 1;
@@ -3056,6 +3186,9 @@ begin
   while not Cur.IsNull do
   begin
     if ACache.Find(Cur, ASource, Name, Node.StartByte, Ty) then Exit(False);
+    if AInterface and (Cur.NodeType = 'implementation') then
+      for var Kid: TTSNode in NamedChildrenOf(Cur.Parent) do
+        if (Kid.NodeType = 'interface') and ACache.Find(Kid, ASource, Name, Node.StartByte, Ty) then Exit(False);
     Cur:= Cur.Parent;
   end;
 end;
@@ -3391,16 +3524,19 @@ end;
 
 const
   { EvalShape picks by position }
-  SHAPE_PREDICATES: array[0..4] of string = ('not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
-    'not-conditional-body?', 'not-normal-inherited?');
+  SHAPE_PREDICATES: array[0..7] of string = ('not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
+    'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?');
 
-{ 2.6 FPFIX26-2: the five predicates whose question DRagLint.Lint.QueryShapes answers. Each one is the negative form: it
+{ 2.6 FPFIX26-2, 2.7 FPHARV27-A: the eight predicates whose question DRagLint.Lint.QueryShapes answers. Each one is the negative form: it
   passes, and the rule fires, unless the shape is proven harmless. Malformed arguments pass, like every predicate here.
     (#not-self-named-case? @case)       the case is a calendar table or gives each number its project constant
     (#not-cursor-reset? @call @dataset) nothing after the Locate needs the found record
     (#not-test-double? @defProc)        test code, and the method is a virtual one or its class implements an interface
     (#not-conditional-body? @node)      the raw text of the node holds a conditional directive
-    (#not-normal-inherited? @inherited) message method, form event handler or parameterless constructor }
+    (#not-normal-inherited? @inherited) message method, form event handler or parameterless constructor
+    (#not-fixed-length-loop? @assign)   the source fixes how often every loop around the append runs
+    (#not-test-tally? @assign)          test code, and the append stands under an if of its loop
+    (#not-test-program? @decl)          a console program named as a test program }
 function EvalShape(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache;
   const AOp: string): Boolean;
 const
@@ -3424,13 +3560,27 @@ begin
          and (InInterfaceClass(Node, ASource) or InVirtualMethod(Node.ChildByField('body'), ASource));
     3: Harmless:= HoldsConditionalDirective(Node, ACache.RawSource); // dl:ok case-magic-numbers@61bf -- REVIEWED 2026-12-24 FPMERGE26: index into SHAPE_PREDICATES, named there
     4: Harmless:= BareInheritedIsNormal(Node, ASource);              // dl:ok case-magic-numbers@41b2 -- REVIEWED 2026-12-24 FPMERGE26: index into SHAPE_PREDICATES, named there
+    5: Harmless:= RunsFixedTimes(Node, ASource);                                       // dl:ok case-magic-numbers@312d -- REVIEWED 2026-12-24 FPHARV27-A: index into SHAPE_PREDICATES, named there
+    6: Harmless:= CollectsOnlyMatches(Node) and IsTestCode(ASource, ACache.FilePath); // dl:ok case-magic-numbers@9552 -- REVIEWED 2026-12-24 FPHARV27-A: index into SHAPE_PREDICATES, named there
+    7: Harmless:= IsConsoleTestProgram(ASource);                                       // dl:ok case-magic-numbers@c5e7 -- REVIEWED 2026-12-24 FPHARV27-A: index into SHAPE_PREDICATES, named there
     else Harmless:= False;
   end;
   Result:= not Harmless;
 end;
 
+{ (#reads-storage? @cap) / (#reads-storage? @cap "no-float") -- 2.7 RULEFIX27, see DRagLint.Analysis.UnitNames.ReadsStorage.
+  Malformed arguments pass, like every predicate here. }
+function EvalReadsStorage(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>): Boolean;
+const
+  CAP_ARG = 1;
+  OPT_ARG = 2;
+begin
+  if (Length(AArgs) <= CAP_ARG) or not AArgs[CAP_ARG].IsCapture then Exit(True);
+  Result:= ReadsStorage(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource, Length(AArgs) > OPT_ARG);
+end;
+
 // Evaluate one predicate. Returns True if it passes.
-function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@cb39, cyclomatic-complexity@03d6, cognitive-complexity@80f6 -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch; REVIEWED 2026-12-24 FPFIX26-2: +1 dispatch line for the five shape predicates, the work is in EvalShape; REVIEWED 2026-12-24 INT26: with not-in-receiver-text? beside them, measured 31 / 66 / 93
+function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@0b6c, cyclomatic-complexity@075b, cognitive-complexity@e2bb -- REVIEWED 2026-12-25: +1 dispatch line (declared-var?), measured 34 / 69 / 96; REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch; REVIEWED 2026-12-24 FPFIX26-2: +1 dispatch line for the five shape predicates, the work is in EvalShape; REVIEWED 2026-12-24 INT26: with not-in-receiver-text? beside them, measured 31 / 66 / 93
   ACache: TDeclScopeCache): Boolean;
 const
   { #in? / #not-in? argument positions: (#in? @cap "nodeType" ["nameRegex"]) }
@@ -3459,7 +3609,7 @@ begin
     for i:= 2 to Length(AArgs) - 1 do
     begin
       Other:= if AArgs[i].IsCapture then ResolveCaptureText(AMatch, AArgs[i].CaptureIndex, ASource) else AArgs[i].StringValue;
-      if FirstText <> Other then
+      if not SamePascalText(FirstText, Other) then
       begin
         Result:= False;
         Break;
@@ -3492,7 +3642,7 @@ begin
     FirstText:= ResolveCaptureText(AMatch, AArgs[1].CaptureIndex, ASource);
     Result:= False;
     for i:= 2 to Length(AArgs) - 1 do
-      if (not AArgs[i].IsCapture) and (AArgs[i].StringValue = FirstText) then
+      if (not AArgs[i].IsCapture) and SamePascalText(AArgs[i].StringValue, FirstText) then
       begin
         Result:= True;
         Break;
@@ -3544,8 +3694,15 @@ begin
     Exit(EvalOracleVia(AMatch, ASource, AArgs, ACache, Op = 'not-oracle-via?'));
   if Op = 'not-metaclass-receiver?' then
     Exit(EvalNotMetaclassReceiver(AMatch, ASource, AArgs, ACache));
+  if Op = PREDICATE_READS_STORAGE then Exit(EvalReadsStorage(AMatch, ASource, AArgs));
   if Op = 'not-declared-var?' then
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
+  if Op = 'not-dynamic-array?' then
+    Exit(EvalNotDynamicArray(AMatch, ASource, AArgs, ACache));
+  { (#declared-var? @cap) -- 2.7, the opposite: passes only for a variable the source declares around the use. A name nobody
+    declares here (a property, a global of another unit) fails, so a rule stays silent where a write can run code. }
+  if Op = 'declared-var?' then
+    Exit(not EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache, True));
   if Op = 'value-match?' then
     Exit(EvalValueMatch(AMatch, ASource, AArgs));
   if SameText(Op, 'in-scope-text?') or SameText(Op, 'not-in-scope-text?') then
@@ -4049,6 +4206,7 @@ var
 begin
   SetLength(Result, 0);
   if not TDirectory.Exists(ARulesDir) then Exit;
+  NoteRetiredRuleFiles(ARulesDir);
   Wall:= TStopwatch.StartNew;
   Files:= TDirectory.GetFiles(ARulesDir, '*.scm', TSearchOption.soAllDirectories);
   // Key = rule id + file name: one id may legitimately span several forms (hardcoded-credential
@@ -4062,7 +4220,7 @@ begin
       // A nested directory named `rules` is an xcopy accident, never a rule folder.
       if IsUnderNestedRulesDir(ARulesDir, ScmPath) then Continue;
       try
-        Rule:= TQueryRule.CreateDeferred(ALanguage, TFile.ReadAllText(ScmPath, TEncoding.UTF8), ScmPath, ChangeFileExt(ScmPath, '.json'));
+        Rule:= TQueryRule.CreateDeferred(ALanguage, TSourceFile.ReadSettings(ScmPath), ScmPath, ChangeFileExt(ScmPath, '.json'));
         if Seen.TryGetValue(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), FirstAt) then
         begin
           Writeln(ErrOutput, Format('  RULE-DUPLICATE-ID %s: %s ignored (already loaded from %s)', [Rule.Id, ScmPath, FirstAt]));
@@ -4072,6 +4230,7 @@ begin
         Seen.Add(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), ScmPath);
         List.Add(Rule);
       except
+        on E: ESettingsUnreadable do raise; { 2.7 LOCK27: never lint without a rule the user has }
         on E: Exception do Writeln(ErrOutput, Format('  RULE-LOAD-FAIL %s: %s', [ScmPath, E.Message]));
       end;
     end;

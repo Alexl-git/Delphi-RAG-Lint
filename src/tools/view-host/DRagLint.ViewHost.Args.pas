@@ -26,6 +26,9 @@ const
   VIEW_EXIT_USAGE = 2;
   /// <summary>Exit code: the WebView2 runtime or WebView2Loader.dll is missing; the host showed nothing.</summary>
   VIEW_EXIT_NO_RUNTIME = 3;
+  /// <summary>Exit code: the WebView2 runtime is installed, but the WebView could not be created. The reason, with the HRESULT, went to
+  /// the parent as an 'error' event before.</summary>
+  VIEW_EXIT_WEBVIEW_FAILED = 4;
 
 /// <summary>Parses the drag-lint-view.exe arguments (ParamStr(1)..ParamStr(ParamCount), quotes already
 /// removed): --parent-hwnd, --parent-pid and --bundle, in any order, each at most once, each followed by

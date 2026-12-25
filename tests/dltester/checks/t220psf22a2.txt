@@ -1,0 +1,33 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck
+	(a) unheld: moved
+	(a) unheld: no hold was written
+	(b) a hold was written
+	(b) and cleared after the move
+	(b) held, honoured: moved
+	(b) positive control: the holder blocks a plain move
+	(c) held, ignored: refused
+	(c) nothing half-moved
+	(c) the hold was cleared
+	(d) reparse-libraries -Fresh calls Move-LibraryAside
+@TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck
+	.CONTROL: a throwing test file fails
+	.CONTROL: an empty directory fails
+	.communities.test.js
+	.context.test.js
+	.deferredhover.test.js
+	.disablerule.test.js
+	.engineautoupdate.test.js
+	.enginehold.test.js
+	.enginestale.test.js
+	.every test file is covered by this twin
+	.exceptionfacts.test.js
+	.explorer.test.js
+	.graphpage.test.js
+	.installedengine.test.js
+	.plannedstop.test.js
+	.projectsettings.test.js
+	.restartguard.test.js
+	.serverargs.test.js
+	.test files exist (an empty directory is not a pass)

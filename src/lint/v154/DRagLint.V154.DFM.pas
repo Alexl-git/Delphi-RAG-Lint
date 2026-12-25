@@ -139,6 +139,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
   , System.IOUtils
   , System.StrUtils

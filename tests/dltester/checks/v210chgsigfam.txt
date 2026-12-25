@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210chgsigfamPlanTest.AnyMemberPlansTheSameFamily
+TDLV210chgsigfamPlanTest.FamilyWithLibraryRefusesUnknownUnit
+TDLV210chgsigfamPlanTest.InterfaceFamilyAddIsOneAtomicPlan
+TDLV210chgsigfamPlanTest.RefuseAddedNameInUse
+TDLV210chgsigfamPlanTest.RefuseMemberOutsideRoots
+TDLV210chgsigfamPlanTest.RefuseMessageMethod
+TDLV210chgsigfamPlanTest.RefuseOverrideOfBaseOutsideIndex
+TDLV210chgsigfamPlanTest.RefuseRemovedImplementor
+TDLV210chgsigfamPlanTest.RefuseResolutionClause
+TDLV210chgsigfamPlanTest.RefuseUnansweredImplementor
+TDLV210chgsigfamPlanTest.RemoveChecksEveryBody
+TDLV210chgsigfamPlanTest.ReorderAppliesByPosition
+TDLV210chgsigfamPlanTest.UnresolvedNarrowedByUsesClosure

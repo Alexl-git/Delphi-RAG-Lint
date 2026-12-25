@@ -55,6 +55,7 @@ function DoSql(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
   System.NetEncoding, System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
@@ -139,7 +140,8 @@ begin
   begin
     Mark:= '"' + ARowsMark + '"';
     At:= Pos(Mark, AEnvelope);
-    Assert(At > 0, 'sql: the rows mark is missing from the JSON envelope');
+    { no Assert: the compiler would put the path of this file into the program }
+    if At <= 0 then raise EAssertionFailed.Create('sql: the rows mark is missing from the JSON envelope');
     Before:= Copy(AEnvelope, 1, At - 1);
     After:= Copy(AEnvelope, At + Length(Mark), MaxInt);
   end;
@@ -244,7 +246,7 @@ begin
       Writeln(ErrOutput, 'ERROR: query file not found: ', AArgs.InFile);
       Exit(2);
     end;
-    SqlText:= TFile.ReadAllText(AArgs.InFile);
+    SqlText:= TSourceFile.ReadAllText(AArgs.InFile);
   end;
   if Trim(SqlText) = '' then
   begin

@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2511UsesFixForcedLibraryUnitTest.TPs2511UsesFixForcedLibraryUnitCheck
+	.C1 an UNUSED unit with an initialization section is still not removed (moved instead)
+	.I1 a unit WITH an initialization section is moved, never removed
+	.P1 premise: with no --only, no library unit is a candidate
+	.R1 an unused no-init library unit is a candidate (not unmatched)
+	.R2 ... it is REMOVED, and the removal verified
+	.S1 a no-init unit used only in the implementation is MOVED (its removal does not compile)
+	.U1 CONTROL: a unit the interface needs is skipped -- neither edit compiles
+	.W1 --apply reports applied=true
+	.W2 ... the entry is commented out in the file
+	.W3 ... no other entry was touched
+	.W4 ... a .bak holds the original
+	.W5 ... and the backup is named in the document
+	.X1 CONTROL: a name that is not in the uses clause stays unmatched
+	.fixture indexed

@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV210r20FormTest.Schema_HiddenAndForcedFields
+TDLTV210r20FormTest.Schema_ToModel_RequiredAndEnum
+TDLTV210r20FormTest.Values_ToTypedArguments
+TDLTV210r20RpcTest.Mcp_CallCliTool_RoundTrips
+TDLTV210r20RpcTest.Mcp_CallFindSymbol_RoundTrips
+TDLTV210r20RpcTest.Mcp_ListTools_EveryToolIsAForm
+TDLTV210r20RpcTest.Mcp_RenameSymbolForcedDryRun
+TDLTV210r20RpcTest.Mcp_RunCompileCheckHidden
+TDLTV210r20RpcTest.Mcp_StopKillsServer

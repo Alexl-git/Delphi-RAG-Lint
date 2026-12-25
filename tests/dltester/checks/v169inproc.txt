@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169EngineHostTest.AllowlistAcceptsReadVerbs
+TDLV169EngineHostTest.AllowlistRefusesProcessVerbs
+TDLV169EngineHostTest.RouteOverrideSpawns
+TDLV169EngineHostTest.RoutesAgreeOnEngineHome
+TDLV169EngineHostTest.RoutesAgreeOnLint
+TDLV169EngineHostTest.SafeVerbRunsInProcess
+TDLV169EngineHostTest.UnsafeVerbSpawns

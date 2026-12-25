@@ -1,6 +1,6 @@
 unit DLT.T2i1.Flow;
 
-/// <summary>The eight FLOW rules of 1.54 (managed-result-read-first, same-variable-two-var-params, address-of-nested-routine, var-param-never-written, value-param-assigned, constant-return, redundant-field-init, absolute-overlay) fire on exactly the "// FIRE rule" lines of tests\fixtures\v154\FLOW, once per line; three of them need the index; five are OFF by default and --enable turns them on.</summary>
+/// <summary>The eight FLOW rules of 1.54 (managed-result-read-first, same-variable-two-var-params, address-of-nested-routine, var-param-never-written, value-param-assigned, constant-return, redundant-field-init, absolute-overlay) fire on exactly the "// FIRE rule" lines of tests\fixtures\v154\FLOW, once per line; three of them need the index; three are OFF by default (five before 2.7) and --enable turns them on.</summary>
 /// <remarks>Twin of tests\autotest\run_v154_FLOW.ps1. The per-line "fires" checks of the runner are folded into one check per rule ("fires every FIRE line"), so 8 x 4 + 8 + 8 + 5 = 53 tests stand for the runner's Check lines. The runs happen once, in the fixture set-up; category t2i1.</remarks>
 
 interface
@@ -39,7 +39,9 @@ const
   AllRules: array[0..7] of string = ('managed-result-read-first', 'same-variable-two-var-params', 'address-of-nested-routine', 'var-param-never-written',
     'value-param-assigned', 'constant-return', 'redundant-field-init', 'absolute-overlay');
   NeedIndex: array[0..2] of string = ('same-variable-two-var-params', 'var-param-never-written', 'constant-return');
-  OffRules: array[0..4] of string = ('var-param-never-written', 'value-param-assigned', 'constant-return', 'redundant-field-init', 'absolute-overlay');
+  { named with --enable; the first two are ON in the catalogue since 1.67 and run unasked since 2.7 (CLAIMS27-A) }
+  OffRules: array[0..4] of string = ('var-param-never-written', 'redundant-field-init', 'value-param-assigned', 'constant-return', 'absolute-overlay');
+  DefaultOff: array[0..2] of string = ('value-param-assigned', 'constant-return', 'absolute-overlay');
   MinControls = 3;
 
 function InList(const pList: array of string; const pItem: string): Boolean;
@@ -89,7 +91,7 @@ begin
     for var Rule: string in AllRules do
     begin
       var N: Integer:= Length(TT2i.OfRule(Default, Rule));
-      if InList(OffRules, Rule) then
+      if InList(DefaultOff, Rule) then
         FRec.Add('D:' + Rule, N = 0, Rule + ' is not OFF by default: ' + IntToStr(N) + ' findings')
       else
         FRec.Add('D:' + Rule, N = Length(TT2i.Wanted(Src, Rule)), Rule + ' is not ON by default: ' + IntToStr(N) + ' findings');

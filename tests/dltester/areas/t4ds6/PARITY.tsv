@@ -179,12 +179,12 @@ autotest__run_v152_RTTI5	CONTROL the fixture names expectations	TDLT4ds6V152Rtti
 autotest__run_v152_RTTI5	RUN 1 exactly the EXPECT lines fire, with sub-kind and severity	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
 autotest__run_v152_RTTI5	RUN 1 the message names the field and the named-type fix	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
 autotest__run_v152_RTTI5	RUN 1 a public field and a section-less lead field say public (1.68 G-68)	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
-autotest__run_v152_RTTI5	RUN 2 no config: the rule ships OFF	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 2 no config: the rule ships ON	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
 autotest__run_v152_RTTI5	RUN 3 --rule: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
 autotest__run_v152_RTTI5	RUN 4 index exits 0	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
 autotest__run_v152_RTTI5	RUN 4 lint-all --rule: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
 autotest__run_v152_RTTI5	RUN 4 lint-all --enable: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
-autotest__run_v152_RTTI5	RUN 4 plain lint-all: OFF	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
+autotest__run_v152_RTTI5	RUN 4 plain lint-all: the same lines	TDLT4ds6V152Rtti5Test.T1V152Rtti5Check	exe	check-for-check
 autotest__run_v1523_IDXRANGE-TP	TInsp.DisplayFire: NssDistConvert[i] reported	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
 autotest__run_v1523_IDXRANGE-TP	ConvFire: NssConv[i] reported	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check
 autotest__run_v1523_IDXRANGE-TP	silent in ConvSilent	TDLT4ds6V1523IdxrangeTpTest.T1V1523IdxrangeTpCheck	exe	check-for-check

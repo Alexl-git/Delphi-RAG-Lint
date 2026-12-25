@@ -133,6 +133,7 @@ function ParseLookupSettings(const pJson: string): TLookupSettings;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.IOUtils,
   System.JSON;
@@ -355,7 +356,7 @@ begin
   if (pSettings = nil) or (pSettings.ProjectFile = '') or not TFile.Exists(pSettings.ProjectFile) then
     Exit(DefaultLookupSettings);
   try
-    Text:= TFile.ReadAllText(pSettings.ProjectFile, TEncoding.UTF8);
+    Text:= TSourceFile.ReadAllText(pSettings.ProjectFile, TEncoding.UTF8);
   except
     on E: Exception do
     begin

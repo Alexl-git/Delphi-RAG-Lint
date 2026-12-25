@@ -582,6 +582,7 @@ function WorktreeMirrorPath(const ADb, ARegRoot, ACopyRoot: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions,
@@ -800,7 +801,7 @@ begin
   try
     Refs:= ReadDCCReferences(ADproj);
     var ProgFile: string:= FindSiblingProgramFile(ADproj);
-    if ProgFile <> '' then Prog:= StripPasCommentsKeepLayout(TFile.ReadAllText(ProgFile));
+    if ProgFile <> '' then Prog:= StripPasCommentsKeepLayout(TSourceFile.ReadAllText(ProgFile));
   except  // dl:ok try-except-swallowed@2bb3 -- an unreadable peer project lists nothing; the run judges as before
     on E: Exception do Exit;
   end;
@@ -945,7 +946,7 @@ begin
       AProgram:= FindSiblingProgramFile(AProjFile);
     end;
     if AProgram <> '' then
-      for var M: TMatch in TRegEx.Matches(StripPasCommentsKeepLayout(TFile.ReadAllText(AProgram)), '\bin\s+''([^'']+)''', [roIgnoreCase]) do
+      for var M: TMatch in TRegEx.Matches(StripPasCommentsKeepLayout(TSourceFile.ReadAllText(AProgram)), '\bin\s+''([^'']+)''', [roIgnoreCase]) do
         Refs:= Refs + [M.Groups[1].Value];
   except  // dl:ok try-except-swallowed@2bb3 -- an unreadable scanned project lists nothing; the run judges as before
     on E: Exception do Exit;
@@ -1165,7 +1166,7 @@ var
   Text: string;
 begin
   try
-    Text:= TFile.ReadAllText(AGroupProj);
+    Text:= TSourceFile.ReadAllText(AGroupProj);
   except  // dl:ok try-except-swallowed@2bb3 -- an unreadable .groupproj names no peer; the run judges as before
     on E: Exception do Exit;
   end;
@@ -1640,7 +1641,7 @@ begin
   end;
   if ByFile.TryGetValue(AFileId, Result) then Exit;
   try
-    Result:= TFile.ReadAllLines(ASibling.GetFilePath(AFileId));
+    Result:= TSourceFile.ReadAllLines(ASibling.GetFilePath(AFileId));
   except
     on Exception do Result:= nil;  { unreadable: no evidence from this file }
   end;

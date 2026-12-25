@@ -493,6 +493,13 @@ function DefaultReasonFor(const AId: string): string;
 /// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
 function SupersedingRuleOf(const ARuleId: string): string;
 
+/// <summary>The rules only `lint-all` evaluates: their provider answers for the whole project, never for one file.</summary>
+/// <returns>Rule ids, lower case. A `lint FILE` run cannot tell whether a dl:ok marker for one of them is still needed, so it
+/// must not call such a marker unused; `lint-all` judges it.</returns>
+/// <remarks>Rules the command line gates itself (documentation, taint, opt-in project rules) are not listed: see
+/// LintUnjudgedMarkerRules. Pure; thread-safe.</remarks>
+function LintAllOnlyRules: TArray<string>;
+
 /// <summary>Adds rule rows that TRuleCatalog.BuiltinRegistry appends after its own.</summary>
 /// <param name="ARows">Catalog rows; Source should be 'builtin'. A row whose
 /// DefaultEnabled is False joins BUILTIN_RULES_OFF_BY_DEFAULT.</param>
@@ -510,6 +517,7 @@ procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Lint.MarkerHash; { ExpectedHash: MarkerExpectedHash delegates (v1511 Y4); it never calls back }
 
 var
@@ -546,35 +554,35 @@ const
      Why: 'OFF since 2.4 (IDXEVID24, owner O-FP8): 562 findings on the four FPMEAS corpora, 5 of 61 judged true; ' +
        'the ON rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence'),
     (Id: 'sql-select-star';
-     Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on ORM3 CLIENT / SERVER / YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
+     Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on a client, its server and YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
     (Id: 'processmessages-in-handler';
-     Why: 'ON since 1.68 (DEFAULTS168): 6 findings in 5 files on ORM3 CLIENT, 0 on DL / SERVER / YADF; 6 of 6 sampled true (ProcessMessages directly in an event handler)'),
+     Why: 'ON since 1.68 (DEFAULTS168): 6 findings in 5 files on a client application, 0 on DL, its server and YADF; 6 of 6 sampled true (ProcessMessages directly in an event handler)'),
     (Id: 'boolean-flag-parameter';
-     Why: 'OFF since 1.68 (DEFAULTS168): 566 findings in 251 files on DL, 49 / 27 on ORM3 CLIENT, 30 / 9 on SERVER, 14 / 4 on YADF; ' +
+     Why: 'OFF since 1.68 (DEFAULTS168): 566 findings in 251 files on DL, 49 / 27 on a client application, 30 / 9 on its server, 14 / 4 on YADF; ' +
        'sample: every hit matches, but 1 of 4 is a routine worth splitting (the rest are mode / endianness switches)'),
     (Id: 'data-clump';
-     Why: 'OFF since 1.68 (DEFAULTS168): 382 findings in 163 files on DL, 29 / 12 on ORM3 CLIENT, 34 / 12 on SERVER, 3 / 2 on YADF; ' +
+     Why: 'OFF since 1.68 (DEFAULTS168): 382 findings in 163 files on DL, 29 / 12 on a client application, 34 / 12 on its server, 3 / 2 on YADF; ' +
        'sample: 1 of 4 a real clump, 2 context parameters (connection + transaction, session context), 1 vendored code'),
     (Id: 'default-parameter';
-     Why: 'OFF since 1.68 (DEFAULTS168): 331 findings in 118 files on DL, 285 / 159 on ORM3 CLIENT, 147 / 18 on SERVER, 1 on YADF; ' +
+     Why: 'OFF since 1.68 (DEFAULTS168): 331 findings in 118 files on DL, 285 / 159 on a client application, 147 / 18 on its server, 1 on YADF; ' +
        '25 of 25 sampled true, but a default only costs across a package / DLL boundary, and an .exe recompiles every caller'),
     (Id: 'method-order';
-     Why: 'OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, 273 / 243 on ORM3 CLIENT, 192 / 161 on SERVER; ' +
+     Why: 'OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, 273 / 243 on a client application, 192 / 161 on its server; ' +
        '25 of 25 sampled true, but pure layout: reaching zero moves method bodies in hundreds of files'),
     (Id: 'routine-nesting-depth';
-     Why: 'limits 2 / 6 since 1.68 (DEFAULTS168; were 1 / 3): DL 216 -> 49 findings, ORM3 CLIENT 6 -> 1, SERVER 9 -> 3; ' +
+     Why: 'limits 2 / 6 since 1.68 (DEFAULTS168; were 1 / 3): DL 216 -> 49 findings, a client application 6 -> 1, its server 9 -> 3; ' +
        'sample at 1 / 3: 4 of 4 were depth-2 helpers or 6-routine helper sets; the survivors nest 7 to 20 routines'),
     (Id: 'duplicate-code';
-     Why: 'threshold 150 tokens since 1.68 (DEFAULTS168; was 90): DL 180 -> 25 findings, ORM3 CLIENT 270 -> 99, SERVER 59 -> 16, YADF 1; ' +
+     Why: 'threshold 150 tokens since 1.68 (DEFAULTS168; was 90): DL 180 -> 25 findings, a client application 270 -> 99, its server 59 -> 16, YADF 1; ' +
        'sample at 150: 5 of 5 real copies (190-338 tokens); at 90, 1 of 4 a declaration window 40 lines from its twin'),
     (Id: 'hardcoded-string';
-     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 5127 findings on DL, 61 on YADF, 940 on ORM3 CLIENT, 453 on SERVER (5.5 / kloc); ' +
+     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 5127 findings on DL, 61 on YADF, 940 on a client application, 453 on its server (5.5 / kloc); ' +
        '48 sampled: 14 true, 3 false, 31 intentional diagnostic / CLI / log text'),
     (Id: 'todo-comment';
-     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 0 findings on DL, 5 on YADF, 83 on ORM3 CLIENT, 43 on SERVER; 29 sampled: 10 true, ' +
+     Why: 'OFF (INBOX-151 #19, MEASURE-ON 1.67): 0 findings on DL, 5 on YADF, 83 on a client application, 43 on its server; 29 sampled: 10 true, ' +
        '5 false, 14 generated stubs; kept OFF after the FP fixes because compiler-magic-comments (ON) reports the same markers'),
     (Id: 'unchecked-conversion';
-     Why: 'OFF (INBOX-151 #16, MEASURE-ON 1.67): 0 findings on DL, YADF, ORM3 CLIENT and SERVER (1.19 M lines), so its precision ' +
+     Why: 'OFF (INBOX-151 #16, MEASURE-ON 1.67): 0 findings on DL, YADF, a client application and its server (1.19 M lines), so its precision ' +
        'cannot be measured and the hint keeps its default'));
 
 function DefaultReasonFor(const AId: string): string;
@@ -601,6 +609,17 @@ begin
   Result:= '';
   for var S: TRuleSupersession in RULE_SUPERSEDED_BY do
     if SameText(S.OldId, ARuleId) then Exit(S.NewId);
+end;
+
+function LintAllOnlyRules: TArray<string>;
+begin
+  Result:= ['ambiguous-unit-reference', 'datamodule-component-unused', 'datamodule-too-large', 'datamodule-ui-unit-in-uses',
+    'dataset-shared-by-unrelated-forms', 'dfm-component-unused', 'di-build-missing', 'di-captive-dependency',
+    'di-duplicate-registration', 'di-impl-not-implementing', 'di-per-thread-in-task', 'di-registered-never-resolved',
+    'di-registration-unreachable', 'di-resolve-in-hot-handler', 'di-resolve-unregistered', 'duplicate-interface-guid',
+    'form-no-ui-path', 'implicit-package-import', 'lock-order-inversion', 'member-could-be-private',
+    'privileged-action-without-check', 'random-without-randomize', 'repeated-string-literal', 'sent-not-handled',
+    'ui-call-in-console-or-service', 'ui-call-reachable-in-console-or-service', 'waitfor-synchronize-deadlock'];
 end;
 
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
@@ -724,7 +743,7 @@ begin
     B('syntax-error',                  'bug-patterns', 'error',   'Source has a syntax error');
     B('unbalanced-begin-end',          'bug-patterns', 'warning', 'Unbalanced begin/end');
     B('raise-in-finally',              'bug-patterns', 'warning', 'raise inside a finally block masks the in-flight exception');
-    B('code-after-exit',               'bug-patterns', 'warning', 'Unreachable code after Exit/raise/Break/Continue/Halt');
+    B('code-after-exit',               'bug-patterns', 'warning', 'Unreachable code after a statement that always leaves (Exit/raise/Break/Continue/Halt)');
     B('control-flow-in-finally',       'bug-patterns', 'warning', 'Exit/Break/Continue/Halt inside a finally block');
     B('missing-inherited-ctor',        'bug-patterns', 'warning', 'Constructor without an inherited call');
     B('missing-inherited-dtor',        'bug-patterns', 'warning', 'Destructor without an inherited call');
@@ -752,7 +771,7 @@ begin
     B('freeandnil-on-interface',       'resource-lifetime', 'warning', 'FreeAndNil on an interface reference');
     B('interface-object-mixing',       'resource-lifetime', 'info',    'Object aliased into an interface AND manually freed in the same routine -- dual-handle double-free risk', False); { OFF by default -- first-cut same-routine heuristic; opt in via "enabled" }
     B('unprotected-object-free',       'resource-lifetime', 'warning', 'Object created + freed without try-finally');
-    B('use-after-free',                'resource-lifetime', 'warning', 'Object used after X.Free');
+    B('use-after-free',                'resource-lifetime', 'warning', 'Object used after it was freed (Free, Destroy, DisposeOf, FreeAndNil)');
     B('destructor-without-override',   'resource-lifetime', 'warning', 'Destructor not declared ''override'' -- hides the inherited destructor (leak)');
     B('create-inside-try',             'resource-lifetime', 'warning', 'Object constructed as the first statement inside its try..finally -- construct before the try');
     B('abstract-method-instantiation', 'resource-lifetime', 'warning', 'TFoo.Create on a class with an unimplemented abstract method -- raises EAbstractError (store-backed)');
@@ -994,7 +1013,9 @@ begin
          -- silent on an index parsed before that fact existed. Emitted by
          TAstChecker.CheckEnumBareReadScoped. }
     B('dependent-project-not-recompiled', 'project-wide', 'warning', 'A dl:shared unit was changed after another project that also compiles it last built -- that project still holds object code for the older text', True); { OFF by default until R3 audits the volume. TWO DELIBERATE DIVERGENCES FROM docs\INDEX-SCHEMA.md:174, both to be KEPT and neither to be "fixed" to match the doc: (1) staleness compares against the CURRENT DISK mtime, not the stored mtime_unix, because the stored one is only as fresh as the last index and would call a just-edited file current; (2) a NULL last_compiled_unix is SILENT, not stale -- NULL means never compiled through refresh-findings, which is every file in a fresh checkout, and reporting them all would flood a new clone with findings about work nobody has done yet }
-    B('dfm-property-not-declared', 'project-wide', 'warning', 'A .dfm sets a property that the component''s class and its ancestors do not declare -- the form fails to load or silently drops the setting', True); { OFF by default until R3 audits the volume on ORM3 CLIENT. THREE gates keep it off correct code and each one matters more than the positive case: a full ancestor walk (most .dfm properties are inherited), SILENCE when any ancestor is unresolvable (an unknown chain is where the property probably is -- treating it as absent reports the whole VCL), and SILENCE on an ambiguous class name. Collection item rows need no gate: the extractor emits the whole <item ... end> value as ONE dfm-prop row, so the inner names never arrive as property names }
+    B('dfm-property-not-declared', 'project-wide', 'warning', 'A .dfm sets a property that the component''s class and its ancestors do not declare, or declare without publishing it -- the form fails to load or silently drops the setting', True); { OFF by default until R3 audits the volume on ORM3 CLIENT. THREE gates keep it off correct code and each one matters more than the positive case: a full ancestor walk (most .dfm properties are inherited), SILENCE when any ancestor is unresolvable (an unknown chain is where the property probably is -- treating it as absent reports the whole VCL), and SILENCE on an ambiguous class name. Collection item rows need no gate: the extractor emits the whole <item ... end> value as ONE dfm-prop row, so the inner names never arrive as property names }
+    B('dfm-invalid-property-value', 'project-wide', 'warning', 'A .dfm gives an enumeration, Boolean or set property a value that the property''s type does not have -- the form fails to load', False);
+    B('dfm-class-not-component', 'project-wide', 'warning', 'A .dfm object names a class that is no component or that does not exist -- the form fails to load', False);
     B('duplicate-global-decl', 'project-wide', 'warning', 'The same name is declared at interface unit level in two or more units -- const, var, type, record, class, interface, enum or routine -- so which one compiles depends on uses order; or a project global that ALSO exists in a library unit the declaring file uses (masking an RTL name -- almost always a naming error; no autofix, a refactoring tool knows which one you meant)'); { ON by default and NOT OptedIn-gated, unlike its sibling above: symbols-only, no refs join, measured 0.05 s on a 144 MB index, 11 findings on ORM3 and 0 on this repo. Owner's own named mistake class }
     B('uses-global-census', 'project-wide', 'info', 'How many of a used unit''s globals and consts this unit actually draws, against how many that unit declares -- acknowledge a travels-together pair with // dl:unit <unit> accepted', True); { ON by default since 2026-08-30 on the owner's ruling (see global-only-uses-edge above). A census rather than a defect report, but a small one -- and `// dl:census-ok <unit>` is the acknowledgement path for a pair that legitimately travels together. Still gated on OptedIn in TProjectLintRules.Run for its cost (1.26 s full refs scan); the gate now defaults to KEEPING it. }
     B('enum-helper-separate-units', 'project-wide', 'warning', 'Enum helper (record/class helper) is declared in a different unit than its target enum -- consider co-locating'); { ON by default (explicit user decision, enum-helper-generator milestone 2026-07-07) -- diverges from the recent OFF-by-default convention for advisory rules; whole-DB helper edge (type_helpers, v15) via ISymbolStore.FindHelpersOfTypeSymbol (symbol-identity match, Task 9b), no heritage string-parsing }
@@ -1006,6 +1027,10 @@ begin
     B('unused-enum-value', 'project-wide', 'hint', 'An enum value nothing in the project names, in an enum type with no implicit use (Low/High, Succ/Pred, casts, Ord, RTTI, a streamed property) -- one finding per value, the decision per type. A filler value named for its own ordinal (Dummy0 at 0) is exempt; one dl:ok on the TYPE line reviews every value'); { ON by default (ENUMRULES 2026-10-28, owner): B-ENUM measured 0 on ORM3 CLIENT and the engine tree (every candidate type has a real implicit use); filler padding and type-level dl:ok keep the owner's DB-ordinal enums silent }
     { --- owner request #5b (1.40 lane flow) --- }
     B('read-never-assigned', 'project-wide', 'warning', 'A field or global variable is read but nothing in the project assigns or creates it -- every read sees 0 / nil / empty. Writes through a hard cast T(X).F, an out / var argument, SetLength / Inc, a property write accessor, with, @, an initialiser, absolute or an initialization section count; published, default-section (DFM-streamed) and record fields and typed constants are never reported'); { ON by default (1.40 lane flow, 2026-11-01): 0 findings on the engine src\cli, DataCopy, Loader2025, YADF, MigrationAssistant and TableTools indexes -- the raw candidates are all DFM-streamed, initialised or written through TInterlocked / an indexer }
+    { --- 2.7 lane NEWRULE27-A: project rules over reads, writes and declarations of the whole index --- }
+    B('field-written-never-read', 'project-wide', 'hint', 'A private field (or any field of an implementation-section class) is assigned but nothing reads it -- the value is stored for nobody; equal fields of 5 or more classes are one finding with a count', True);
+    B('reset-misses-field', 'project-wide', 'warning', 'A parameterless Clear / Reset / Initialize sets most fields of its class to fixed values but leaves one out that other code changes -- the old value survives the reset', False);
+    B('override-changes-default-param', 'project-wide', 'warning', 'An override, or the implementation of an interface method, declares another default value for a parameter -- the value a call passes then depends on the type of the variable', False);
     { --- lane FR-LINT (1.53, spec 2026-11-22-field-repository-v2-design.md section 6) --- ON by default
       (owner Q23 D). Schema facts come from the FIELD REPOSITORY (FR-3), never the index; without a
       repository, or with one that holds no schema facts, both are silent. Emitted by
@@ -1147,7 +1172,7 @@ begin
     { 1.42 lane ruleset: the old ROADMAP candidates. All OFF. }
     B('stream-buffer-after-free', 'resource-lifetime', 'warning', 'Pointer into a memory stream buffer (S.Memory, @S.Bytes[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent', False);
     B('interfaced-object-nil-leak', 'resource-lifetime', 'warning', 'Object reference of a TInterfacedObject descendant is set to nil while it holds a fresh instance -- an object reference holds no count, so nil releases nothing and the instance leaks', False);
-    B('identifier-case-mismatch', 'naming', 'info', 'A name is spelled in a different case from its declaration -- locals and parameters from the AST, bound refs from the index', True);
+    B('identifier-case-mismatch', 'naming', 'info', 'A name is spelled in a different case from its declaration -- locals and parameters; with an index and the rule named (--rule, --enable) also every other name', True);
     B('datamodule-form-global', 'project-wide', 'hint', 'A unit declaring a TDataModule descendant reaches another unit''s global form variable -- the data layer now needs that form to exist', True);
     B('parameter-type-too-wide', 'project-wide', 'warning', 'A class-typed parameter whose routine uses only members an ancestor of the declared type already declares, proved by the narrow-param plan (not virtual, overloaded, published or an interface method; every use is a member read or call or a nil test): it could be declared as that ancestor, so callers are not tied to the wider type. Reports exactly the fixes of narrow-param --all --plan; the refusals are not findings. Skips library code, overrides, interface methods, published / form-bound handlers and routines taken as a method pointer. ON since 1.52, with an autofix through the compile gate; one dl:ok on the routine line reviews it');
     B('global-set-in-initialization-never-freed', 'project-wide', 'hint', 'A unit''s initialization sets its own global to a new object and no source that names the variable frees it -- it lives to process exit and shows in every leak report');
@@ -1257,7 +1282,7 @@ begin
       begin
         if SameText(TPath.GetFileName(F), 'compliance.json') then Continue; { label data, not a rule sidecar }
         Raw:= '';  // dl:ok overwrite-before-read@e9fe -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-        try Raw:= TFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;  // dl:ok try-except-swallowed@264e, bare-except@264e -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
+        try Raw:= TSourceFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;  // dl:ok try-except-swallowed@6341, bare-except@6341 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently; LOCK27: best-effort listing; the reader names the file
         Root:= TJSONObject.ParseJSONValue(Raw);
         if (Root is not TJSONObject) then begin Root.Free;
         Continue; end;

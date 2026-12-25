@@ -1,0 +1,35 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV1691ApplyReloadTest.ARollbackReloadsNothing
+TDLV1691ApplyReloadTest.ChangedFilesAreReloaded
+TDLV1691ApplyReloadTest.CreatedAndDeletedFilesCount
+TDLV1691ApplyReloadTest.FirstUnsavedBlocks
+TDLV1691ApplyReloadTest.TheNoteSaysWrittenButNotVerified
+TDLV1691ApplyReloadTest.UnsavedEditorsAreKept
+TDLV1691ApplyWiringTest.CycleFixBlocksOnUnsavedFiles
+TDLV1691ApplyWiringTest.PackageHoldsTheUnits
+@TDLV1691ApplyWiringTest.ReloadsWhateverTheExitCode
+	.Circular uses tab
+	.Uses and Deps tab
+	.allow / document / enum helper
+	.auto-document
+	.cycle fix, Structure tree
+	.disable rule
+	.extract constant
+	.extract method
+	.field repository
+	.fix at cursor
+	.format project
+	.format unit
+	.lint / uses fixes, Structure tree
+	.rename symbol
+	.reports with --apply
+	.restore bookmarks
+	.strip bookmarks
+TDLV1691CycApplyEngineTest.ApplyIsVerifiedWhileTheLibraryIsPending
+TDLV1691CycApplyEngineTest.DryRunListsEveryFileOfR3
+TDLV1691CycApplyEngineTest.DryRunListsEveryFileOfThePlanner
+TDLV1691CycApplyEngineTest.OnlyThePendingNoteIsIgnored
+TDLV1691CycApplyEngineTest.TheIdeQuestionCountsTheFiles
+TDLV1691CycApplyEngineTest.TheLibraryIsPending
+TDLV1691CycApplyEngineTest.TheNoteIsStillReported

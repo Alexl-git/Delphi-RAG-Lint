@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210f26ExtractInterfaceTest.ApplyOwnUnit
+TDLV210f26ExtractInterfaceTest.ApplyOwnUnitRollsBack
+TDLV210f26ExtractInterfaceTest.ApplyTwoClassesSameUnit
+TDLV210f26ExtractInterfaceTest.ExitTwoSurface
+TDLV210f26ExtractInterfaceTest.GoldenOwnUnit
+TDLV210f26ExtractInterfaceTest.GoldenTwoClassesSameUnit
+TDLV210f26ExtractInterfaceTest.OwnUnitOneClass
+TDLV210f26ExtractInterfaceTest.PlanIsDeterministic
+TDLV210f26ExtractInterfaceTest.RefuseDifferentUnitsUnlessOwnUnit
+TDLV210f26ExtractInterfaceTest.RefuseGenericClassNamed
+TDLV210f26ExtractInterfaceTest.RefuseNoCommonMembers
+TDLV210f26ExtractInterfaceTest.RefuseOwnUnitExists
+TDLV210f26ExtractInterfaceTest.RefuseOwnUnitPackage
+TDLV210f26ExtractInterfaceTest.RefuseSignatureMismatchOnly

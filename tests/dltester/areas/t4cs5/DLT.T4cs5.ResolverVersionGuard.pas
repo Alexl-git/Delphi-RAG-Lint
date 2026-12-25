@@ -51,6 +51,7 @@ uses
   System.RegularExpressions,
   System.Generics.Collections,
   System.Generics.Defaults,
+  DLT.T4fs1.TextMemo,
   DLT.Paths;
 
 type
@@ -86,7 +87,7 @@ begin
 end;
 
 /// <summary>The runner's ConvertTo-PascalCodeOnly: comments dropped, directives and strings kept, whitespace and comment runs collapsed to one space.</summary>
-function CodeOnly(const pText: string): string;
+function ReduceToCode(const pText: string): string;
 begin
   if pText = '' then
     Exit('');
@@ -98,6 +99,15 @@ begin
     Pos:= M.Index - 1 + M.Length;
   end;
   Result:= (Result + pText.Substring(Pos)).Trim;
+end;
+
+var
+  GCodeOnly: TDLTextMemo = nil;
+
+function CodeOnly(const pText: string): string;
+begin
+  if not Assigned(GCodeOnly) then GCodeOnly:= TDLTextMemo.Create(ReduceToCode);
+  Result:= GCodeOnly.Get(pText);
 end;
 
 /// <summary>The runner's Get-TopLevelRoutines: routine headers in column 1 AFTER the `implementation` line, each with its text up to the next header.</summary>
@@ -310,5 +320,8 @@ end;
 initialization
   TC4Registry.Add('T1ResolverGuardCheck', [ID_DECLARED, ID_MANIFEST, ID_NONEMPTY, ID_RESOLVE, ID_VOCAB, ID_ONE, ID_SURFACE]);
   TDUnitX.RegisterTestFixture(TDLT4cs5ResolverVersionGuardTest);
+
+finalization
+  FreeAndNil(GCodeOnly);
 
 end.

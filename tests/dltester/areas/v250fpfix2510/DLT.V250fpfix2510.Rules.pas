@@ -223,9 +223,9 @@ begin
   begin
     var Name: string:= if Kind = 0 then 'fetest' else 'feplain';
     var Lines: TArray<string>:= ['unit ' + Name + ';', 'interface', 'type', '  TTarget = class', '  public', '    procedure A;', '    procedure B;',
-      '    procedure C;', '  end;', '  TUser = class', '  public', (if Kind = 0 then '    [Test]' else ''), '    procedure Run;', '  end;', 'implementation',
+      '    procedure C;', '  end;', '  TUser = class', '  public', (if Kind = 0 then '    [Test]' else ''), '    procedure Run(T: TTarget);', '  end;', 'implementation',
       'procedure TTarget.A; begin end;', 'procedure TTarget.B; begin end;', 'procedure TTarget.C; begin end;',
-      'procedure TUser.Run;', 'var T: TTarget;', 'begin', '  T:= TTarget.Create;', '  T.A;', '  T.B;', '  T.C;', 'end;', 'end.'];
+      'procedure TUser.Run(T: TTarget);', 'begin', '  T.A;', '  T.B;', '  T.C;', 'end;', 'end.'];
     Assert.AreEqual(Kind, LintAll(Name, 'feature-envy', TT45.Ln(Lines)),
       if Kind = 0 then 'a [Test] method is silent' else 'control: the same method without the attribute fires');
   end;

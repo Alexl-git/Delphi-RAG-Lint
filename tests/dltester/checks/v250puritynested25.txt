@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250puritynested25NestedTest.V250puritynested25Check
+	.index
+	.sesc_outer_global_fires
+	.sesc_outer_local_silent
+	.sesc_outer_param_silent
+	.sesc_runtime_error_silent
+	.sesc_system_other_fires
+	.sum_calls_runtime_error_not_global
+	.sum_nested_outer_local_not_global
+	.sum_nested_outer_param_not_global
+	.sum_nested_outer_var_param_kept
+	.sum_nested_unit_var_global
+	.sum_outer_global_global
+	.sum_outer_local_not_global
+	.sum_outer_param_not_global
+	.sum_runtime_error_itself_global
+	.sum_system_other_global

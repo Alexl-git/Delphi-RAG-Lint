@@ -64,6 +64,7 @@ function RunBookmarksRestore(const pFrom: string; pApply, pJson: Boolean): Integ
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash,
   System.Generics.Collections,
   DRagLint.Lint.Bookmarks;
@@ -83,7 +84,7 @@ const
 
 function ReadRaw(const pPath: string; pEnc: TEncoding): string;
 begin
-  Result:= pEnc.GetString(TFile.ReadAllBytes(pPath));
+  Result:= pEnc.GetString(TSourceFile.ReadAllBytes(pPath));
 end;
 
 procedure WriteRaw(const pPath, pText: string; pEnc: TEncoding);
@@ -286,7 +287,7 @@ begin
     Fail(pJson, 'not-found', 'error: sidecar not found: ' + pFrom);
     Exit(EXIT_NOT_FOUND);
   end;
-  Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pFrom, TEncoding.UTF8));
+  Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pFrom, TEncoding.UTF8));
   if (Root is not TJSONObject) or (TJSONObject(Root).GetValue<string>('format', '') <> SIDECAR_FORMAT) then
   begin
     Root.Free;

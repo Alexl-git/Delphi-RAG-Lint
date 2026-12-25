@@ -13,6 +13,8 @@ interface
 
 uses
   System.SysUtils
+  , System.Generics.Collections
+  , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
@@ -127,16 +129,63 @@ function CheckWarningsRestored(const AFilePath: string; const ABytes: TBytes): T
 /// </remarks>
 function CheckHomoglyphs(const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
 
+/// <summary>Text without line breaks and repeated blanks, for a message or a comparison of two spellings.</summary>
+/// <param name="AText">Source text.</param>
+/// <returns>The squashed text.</returns>
+function Squash(const AText: string): string;
+
+/// <summary>Node type of an expression's operator.</summary>
+/// <param name="ANode">A binary or unary expression.</param>
+/// <returns>'kAnd', 'kEq', ..; '' when it has none.</returns>
+function OpOf(const ANode: TTSNode): string;
+
+/// <summary>True when both nodes are the same piece of source.</summary>
+/// <param name="A">First node.</param>
+/// <param name="B">Second node.</param>
+/// <returns>False when one is null.</returns>
+function SameNode(const A, B: TTSNode): Boolean;
+
+/// <summary>A finding that covers one node.</summary>
+/// <param name="AFile">The unit.</param>
+/// <param name="ARule">Rule id.</param>
+/// <param name="ASeverity">'warning', 'hint', ..</param>
+/// <param name="AMessage">The message.</param>
+/// <param name="ANode">The node to mark.</param>
+/// <returns>The finding with character columns.</returns>
+function NodeFinding(const AFile, ARule, ASeverity, AMessage: string; const ANode: TTSNode): TLintFinding;
+
+/// <summary>Adds the operands of a chain of one operator to a list, left to right.</summary>
+/// <param name="ANode">Root of the chain.</param>
+/// <param name="AOp">'kAnd' or 'kOr'.</param>
+/// <param name="AList">Receives the operands; brackets are not opened.</param>
+procedure Flatten(const ANode: TTSNode; const AOp: string; AList: TList<TTSNode>);
+
+/// <summary>True when the parent of a chain node is not part of the same chain.</summary>
+/// <param name="ANode">An and / or expression.</param>
+/// <returns>True for the outermost node.</returns>
+function IsChainRoot(const ANode: TTSNode): Boolean;
+
+/// <summary>Value of a number literal, with its sign.</summary>
+/// <param name="ANode">Any expression.</param>
+/// <param name="ASrc">Source bytes.</param>
+/// <param name="AValue">Out: the value.</param>
+/// <returns>False when ANode is not a plain number.</returns>
+function LiteralValue(const ANode: TTSNode; const ASrc: TBytes; out AValue: Double): Boolean;
+
+/// <summary>The comparison operator seen from the other side: kLt becomes kGt.</summary>
+/// <param name="AOp">Operator node type.</param>
+/// <returns>AOp itself for = and &lt;&gt;.</returns>
+function Flip(const AOp: string): string;
+
 implementation
 
 uses
-  System.Classes
+  DRagLint.Core.TextBlocks
+  , System.Classes
   , System.Types
   , System.Character
   , System.StrUtils
-  , System.Generics.Collections
   , System.RegularExpressions
-  , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   ;
 
@@ -700,7 +749,7 @@ end;
 type
   TDirective = record
     Line, Col, EndCol: Integer;
-    Switch: string;     { 'warnings-on' | 'warnings-off' | '' }
+    Switch: string;     { 'warnings-on' | 'warnings-off' | 'hints-on' | 'hints-off' | '' }
     CodeMark: Integer;  { length of the code-only text when the directive was met }
   end;
 
@@ -734,20 +783,20 @@ begin
   end;
 end;
 
-{ A WARNINGS ON / OFF switch in the comment text ABody (starting with the brace or paren-star): remembers it. }
+{ A WARNINGS or HINTS (2.7) ON / OFF switch in the comment text ABody (starting with the brace or paren-star): remembers it. }
 procedure NoteDirective(const ABody: string; ALine, ACol, ACodeMark: Integer; ADirs: TList<TDirective>);
 var
   Match: TMatch;
   Dir: TDirective;
 begin
   if not (ABody.StartsWith('{$') or ABody.StartsWith('(*$')) then Exit;
-  Match:= TRegEx.Match(ABody, '^(?:\{|\(\*)\$WARNINGS\s+(ON|OFF)\b', [roIgnoreCase]);
+  Match:= TRegEx.Match(ABody, '^(?:\{|\(\*)\$(WARNINGS|HINTS)\s+(ON|OFF)\b', [roIgnoreCase]);
   if not Match.Success then Exit;
   Dir:= Default(TDirective);
   Dir.Line    := ALine;
   Dir.Col     := ACol;
   Dir.EndCol  := ACol + 1;
-  Dir.Switch  := if SameText(Match.Groups[1].Value, 'ON') then 'warnings-on' else 'warnings-off';
+  Dir.Switch  := (Match.Groups[1].Value + '-' + Match.Groups[2].Value).ToLower;
   Dir.CodeMark:= ACodeMark;
   ADirs.Add(Dir);
 end;
@@ -839,42 +888,50 @@ begin
   end;
 end;
 
+{ The finding for the switch ASwitch (WARNINGS or HINTS) when its last OFF has code after it and no ON; nil otherwise. }
+function SwitchLeftOff(const AFilePath, ASwitch: string; ADirs: TList<TDirective>; ACode: TStringBuilder): TArray<TLintFinding>;
+var
+  Dir, Pending: TDirective;
+  HasPending: Boolean;
+  Tail: string;
+begin
+  Result:= nil;
+  HasPending:= False;
+  Pending   := Default(TDirective);
+  for Dir in ADirs do
+    if SameText(Dir.Switch, ASwitch + '-off') then
+    begin
+      if not HasPending then
+      begin
+        Pending   := Dir;
+        HasPending:= True;
+      end;
+    end
+    else if SameText(Dir.Switch, ASwitch + '-on') then HasPending:= False;
+  if not HasPending then Exit;
+  Tail:= ACode.ToString(Pending.CodeMark, ACode.Length - Pending.CodeMark);
+  if (Tail = 'i.') or (Tail = '') then Exit;   { nothing after the switch but the final "end." }
+  Result:= [NewFinding(AFilePath, RULE_WARNINGS_OFF, SEVERITY_HINT,
+    Format('{$%0:s OFF} is never switched back on in this file: every %1:s after it is hidden. Put {$%0:s ON} after the code that needs it',
+      [ASwitch, ASwitch.ToLower.TrimRight(['s'])]), Pending.Line, Pending.Col, Pending.EndCol)];
+end;
+
 function CheckWarningsRestored(const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
 var
   IsUtf8: Boolean;
   Text: string;
   Dirs: TList<TDirective>;
   Code: TStringBuilder;
-  Dir, Pending: TDirective;
-  HasPending: Boolean;
-  Tail: string;
 begin
   Result:= nil;
   if (Length(ABytes) = 0) or (not MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk'])) then Exit;
   Text:= DecodeSource(ABytes, IsUtf8);
-  if not ContainsText(Text, 'WARNINGS') then Exit;
+  if not (ContainsText(Text, 'WARNINGS') or ContainsText(Text, 'HINTS')) then Exit;
   Dirs:= TList<TDirective>.Create;
   Code:= TStringBuilder.Create;
   try
-    LexSource(Text, Dirs, nil, Code);
-    HasPending:= False;
-    Pending   := Default(TDirective);
-    for Dir in Dirs do
-      if Dir.Switch = 'warnings-off' then
-      begin
-        if not HasPending then
-        begin
-          Pending   := Dir;
-          HasPending:= True;
-        end;
-      end
-      else HasPending:= False;
-    if not HasPending then Exit;
-    Tail:= Code.ToString(Pending.CodeMark, Code.Length - Pending.CodeMark);
-    if (Tail = 'i.') or (Tail = '') then Exit;   { nothing after the switch but the final "end." }
-    Result:= [NewFinding(AFilePath, RULE_WARNINGS_OFF, SEVERITY_HINT,
-      '{$WARNINGS OFF} is never switched back on in this file: every warning after it is hidden. Put {$WARNINGS ON} after the code that needs it',
-      Pending.Line, Pending.Col, Pending.EndCol)];
+    LexSource(HideTextBlocks(Text), Dirs, nil, Code);
+    Result:= SwitchLeftOff(AFilePath, 'WARNINGS', Dirs, Code) + SwitchLeftOff(AFilePath, 'HINTS', Dirs, Code);
   finally
     Code.Free;
     Dirs.Free;
@@ -941,7 +998,7 @@ begin
   Code  := TStringBuilder.Create;
   Found := TList<TLintFinding>.Create;
   try
-    LexSource(Text, Dirs, Idents, Code);
+    LexSource(HideTextBlocks(Text), Dirs, Idents, Code);
     for Ident in Idents do
       if MixesScripts(Ident.Text) then
         Found.Add(NewFinding(AFilePath, RULE_HOMOGLYPH, SEVERITY_WARNING,

@@ -45,6 +45,7 @@ interface
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
   , System.StrUtils
@@ -54,6 +55,7 @@ uses
   , DRagLint.Core.Interfaces
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.FixProof
   , DRagLint.Fix.Templates
   ;
 
@@ -72,7 +74,6 @@ const
   IF_EXPR_COMPILER  = 37;
   IFTHEN_ARG_COUNT  = 3;   // IfThen(Condition, ThenValue, ElseValue)  // 2.4 DLAUTOFIX24: the first dcc (Delphi 13) with the if-expression
   NEQ_TOKEN         = '<>';
-  SPACES_RE         = '\s+';
   SEARCH_LINE_GROUP = 3;
   LEGACY_TAIL_GROUP = 3;   // shared-marker-legacy-shape: the optional trailing `// note` group
   PAST_CR_COL       = 2;   // EndCol of a comment node that carries the CR: Length(line) + 2
@@ -694,7 +695,7 @@ begin
   AFixed:= 0;
   Lines:= TStringList.Create;
   try
-    Lines.LoadFromFile(APath);
+    TSourceFile.LoadLines(Lines, APath);
     { a unit declaring its own SameValue hides System.Math's: the rewrite would call the wrong overload set }
     if TRegEx.IsMatch(Lines.Text, '^\s*(?:function|procedure)\s+SameValue\b', [roIgnoreCase, roMultiLine]) then Exit;
     for F in AFindings do
@@ -816,7 +817,8 @@ end;
 
 { double-dictionary-lookup: `if D.ContainsKey(K) then V := D[K];` -> `D.TryGetValue(K, V);`, and for a
   begin..end body whose FIRST statement is `V := D[K];` the header becomes `if D.TryGetValue(K, V) then`
-  and that statement is deleted. Any other shape stays. }
+  and that statement is deleted. Any other shape stays, and so does every site where the old value of V counts
+  when the key is missing (TryGetValueKeepsMeaning). }
 function FixDoubleDictionary(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 const
   HEADER = '^if\s+(' + IDENT_RE + '(?:\.' + IDENT_RE + ')*)\.ContainsKey\s*\(\s*(' + IDENT_RE + '(?:\.' + IDENT_RE +
@@ -847,6 +849,13 @@ begin
   Rest:= Copy(Line, AFinding.StartCol, MaxInt);
   Head:= TRegEx.Match(Rest, HEADER, [roIgnoreCase]);
   if not Head.Success then Exit;
+  { TryGetValue sets V to the default of its type when the key is missing; the original kept the old value }
+  var Why: string;
+  if not TryGetValueKeepsMeaning(AFinding, Why) then
+  begin
+    NoteFixRefused(AFinding, Why);
+    Exit;
+  end;
   Recv:= Head.Groups[1].Value;
   Key := Head.Groups[2].Value;
   Stmt:= Trim(Head.Groups[SEARCH_LINE_GROUP].Value);
@@ -919,7 +928,8 @@ begin
   B:= TRegEx.Match(Line, ARM);
   if (not A.Success) or (not B.Success) then Exit;
   if (A.Groups[1].Value <> B.Groups[1].Value) or (AFinding.StartCol <> Length(B.Groups[1].Value) + 1) then Exit;
-  if TRegEx.Replace(A.Groups[SEARCH_LINE_GROUP].Value, SPACES_RE, ' ') <> TRegEx.Replace(B.Groups[SEARCH_LINE_GROUP].Value, SPACES_RE, ' ') then Exit;
+  { blanks count: 'a  b' and 'a b' are two texts }
+  if A.Groups[SEARCH_LINE_GROUP].Value <> B.Groups[SEARCH_LINE_GROUP].Value then Exit;
   Insrt:= Default(TTextEdit);
   Insrt.FilePath:= AFinding.FilePath;
   Insrt.Kind    := tekInsertInLine;
@@ -983,7 +993,8 @@ end;
   is unwrapped -- the `try`, `finally` and `end;` lines are deleted and the body stays. The nearest
   `try` line with the finding's indent must be reached through strictly deeper lines only; the line
   before `try` must end a statement (`;`) or open a block (`begin`), so a `try` that is the body of
-  `if .. then` / `else` / `do` is left alone; the last body line must end in `;`. }
+  `if .. then` / `else` / `do` is left alone; the last body line must end in `;`; a comment on one of the three
+  lines keeps them. }
 function FixEmptyFinally(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@9f67 -- REVIEWED 2026-12-23 SELFLZ25: a fixer declines (Exit) on every source shape it was not written for; guard clauses by design
 var
   Line  : string;
@@ -1011,6 +1022,11 @@ begin
     end;
   end;
   if (TryAt < 2) or (TryAt >= AFinding.StartLine - 1) then Exit;
+  if (ALines[TryAt - 1] + Line + ALines[AFinding.StartLine]).Contains('//') then
+  begin
+    NoteFixRefused(AFinding, 'a comment on the try, finally or end line would be lost');
+    Exit;
+  end;
   Prev:= Trim(ALines[TryAt - 2]);
   if not (Prev.EndsWith(';') or SameText(Prev, 'begin')) then Exit;
   Body:= Trim(ALines[AFinding.StartLine - 2]);

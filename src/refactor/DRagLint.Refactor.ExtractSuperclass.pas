@@ -134,6 +134,7 @@ function RenderExtractSuperclassPlan(const pPlan: TExtractSuperclassPlan): strin
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Variants,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -653,7 +654,8 @@ begin
           var Rcv:= Q.Fields[3].AsString;
           { an unresolved bare name that a member on the other side carries counts as a use: the planner never guesses }
           if (T = 0) and ((Rcv = '') or SameText(Rcv, 'Self')) then
-            Names.TryGetValue(LowerCase(Q.Fields[0].AsString), Idx);
+            if not Names.TryGetValue(LowerCase(Q.Fields[0].AsString), Idx) then
+              Idx:= -1;
           if (Idx >= 0) and (FMembers[Idx].Pulled <> pFromPulled) then
           begin
             var Other:= FMembers[Idx];
@@ -1165,7 +1167,7 @@ function MainSourceOf(const pProject: string): string;
 begin
   Result:= pProject;
   if not SameText(ExtractFileExt(pProject), '.dproj') then Exit;
-  var M:= TRegEx.Match(TFile.ReadAllText(pProject), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
+  var M:= TRegEx.Match(TSourceFile.ReadAllText(pProject), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
   Result:= if M.Success then TPath.Combine(ExtractFilePath(pProject), M.Groups[1].Value) else ChangeFileExt(pProject, '.dpr');
 end;
 
@@ -1174,14 +1176,14 @@ begin
   var Proj:= ExpandFileName(FReq.Project);
   var Main:= MainSourceOf(Proj);
   if not TFile.Exists(Main) then Refuse(xsrUnparsedShape, 'the project''s main source %s is not on disk', [Main]);
-  var Dpr:= TFile.ReadAllText(Main);
+  var Dpr:= TSourceFile.ReadAllText(Main);
   var DprEol:= if Dpr.Contains(CCrLf) then CCrLf else #10;
   var NewDpr: string;
   if not AddToDprUses(Dpr, FReq.BaseUnit, ExtractRelativePath(ExtractFilePath(Main), pUnitPath), DprEol, NewDpr) then
     Refuse(xsrUnparsedShape, '%s has no uses clause to register %s in', [ExtractFileName(Main), FReq.BaseUnit]);
   AddLineChange(Main, Dpr, NewDpr);
   if not SameText(ExtractFileExt(Proj), '.dproj') then Exit;
-  var Dproj:= TFile.ReadAllText(Proj);
+  var Dproj:= TSourceFile.ReadAllText(Proj);
   var NewDproj: string;
   if not AddDprojReference(Dproj, ExtractRelativePath(ExtractFilePath(Proj), pUnitPath), if Dproj.Contains(CCrLf) then CCrLf else #10,
     NewDproj) then

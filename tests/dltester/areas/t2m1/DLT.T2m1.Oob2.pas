@@ -1,6 +1,6 @@
 unit DLT.T2m1.Oob2;
 
-/// <summary>Twin of run_v156_OOB2.ps1: dunitx-attribute-hygiene (needs the index, ON) and variant-in-loop (OFF by default) against FIRE markers of tests\fixtures\v156\OOB2.</summary>
+/// <summary>Twin of run_v156_OOB2.ps1: dunitx-attribute-hygiene (needs the index, ON) and variant-in-loop (ON, no index) against FIRE markers of tests\fixtures\v156\OOB2.</summary>
 /// <remarks>Same expectations as the runner. The engine runs in-process (TDLEngine), stdout only. Scratch folders come from TC4Fx. Category t2m1.</remarks>
 
 interface

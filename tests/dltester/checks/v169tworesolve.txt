@@ -1,0 +1,27 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV169TworesolveChainTest.V169TworesolveCheck
+	.fires: inner unregistered
+	.fires: unregistered condition
+	.fires: unregistered statement
+	.fixture indexed
+	.inner unregistered
+	.mixed in a condition
+	.mixed in a statement
+	.nested in a Resolve argument
+	.nested in the argument of a Resolve chain
+	.no di-resolve ref on an untagged line
+	.no di-resolve-unregistered finding on an untagged line
+	.single assigned
+	.single condition
+	.single named
+	.single statement
+	.three in a condition
+	.three in a statement
+	.two assigned
+	.two in a condition
+	.two in a statement
+	.two in an argument
+	.two named
+	.unregistered condition
+	.unregistered statement

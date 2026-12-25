@@ -36,7 +36,7 @@ type
     Client    : TMcpClient;
     /// <summary>The file to edit; '' = the client's default file.</summary>
     ConfigPath: string;
-    /// <summary>Where the Claude Code and Cursor default files are looked for; '' = %USERPROFILE%. CLAUDE_CONFIG_DIR still wins for Claude Code.</summary>
+    /// <summary>Where the Claude Code and Cursor default files are looked for; '' = %USERPROFILE%. A given folder also wins over CLAUDE_CONFIG_DIR for Claude Code.</summary>
     HomeDir   : string;
     /// <summary>Where the VS Code default file is looked for; '' = %APPDATA%.</summary>
     AppDataDir: string;
@@ -173,6 +173,8 @@ function RunInitVerbFromCommandLine: Integer;
 
 implementation
 uses
+  DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding,
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
@@ -434,7 +436,7 @@ begin
     Exit;
   end;
   Result.Stamp:= FileStamp(pPath);
-  Result.Bytes:= TFile.ReadAllBytes(pPath);
+  Result.Bytes:= TSourceFile.ReadAllBytes(pPath);
   var Text:= DecodeText(Result.Bytes);
   if Text.Contains(LF) and not Text.Contains(CRLF) then Result.NewLine:= LF;
   if Text.Trim = '' then
@@ -515,8 +517,8 @@ function DefaultPath(const pRequest: TMcpConfigRequest): string;
 begin
   if pRequest.Client = mcClaudeCode then
   begin
-    var Dir:= GetEnvironmentVariable(CLAUDE_DIR_ENV);
-    if Dir = '' then Dir:= if pRequest.HomeDir <> '' then pRequest.HomeDir else GetEnvironmentVariable('USERPROFILE');
+    var Dir:= if pRequest.HomeDir <> '' then pRequest.HomeDir else GetEnvironmentVariable(CLAUDE_DIR_ENV);
+    if Dir = '' then Dir:= GetEnvironmentVariable('USERPROFILE');
     Result:= TPath.Combine(Dir, CLAUDE_FILE);
   end
   else if pRequest.Client = mcCursor then
@@ -532,7 +534,8 @@ begin
 end;
 
 { Claude Code's file sits in the HOME folder, which always exists, so the folder proves nothing: it counts as
-  installed only when the file exists, CLAUDE_CONFIG_DIR names an existing folder, or <home>\.claude exists.
+  installed only when the file exists, CLAUDE_CONFIG_DIR (not read when --home-dir is given) names an existing folder,
+  or <home>\.claude exists.
   The script's `claude`-on-PATH probe is dropped with the CLI mode (owner decision 4). }
 function ClientInstalled(const pRequest: TMcpConfigRequest; const pPath: string; out pWhy: string): Boolean;
 begin
@@ -540,7 +543,7 @@ begin
   begin
     var Home:= if pRequest.HomeDir <> '' then pRequest.HomeDir else GetEnvironmentVariable('USERPROFILE');
     var Dot:= TPath.Combine(Home, CLAUDE_DIR);
-    var EnvDir:= GetEnvironmentVariable(CLAUDE_DIR_ENV);
+    var EnvDir:= if pRequest.HomeDir <> '' then '' else GetEnvironmentVariable(CLAUDE_DIR_ENV); { an explicit --home-dir wins }
     Result:= TFile.Exists(pPath) or ((EnvDir <> '') and TDirectory.Exists(EnvDir)) or TDirectory.Exists(Dot);
     pWhy:= 'no ' + Dot + ' folder, no ' + CLAUDE_DIR_ENV + ' and no ' + pPath;
   end
@@ -560,14 +563,14 @@ begin
   if pCfg.Exists then
   begin
     if not TFile.Exists(pPath) then Stop(EXIT_REFUSED, pPath + ' was deleted while this ran -- nothing was written; run again');
-    if (FileStamp(pPath) <> pCfg.Stamp) or not SameBytes(TFile.ReadAllBytes(pPath), pCfg.Bytes) then
+    if (FileStamp(pPath) <> pCfg.Stamp) or not SameBytes(TSourceFile.ReadAllBytes(pPath), pCfg.Bytes) then
       Stop(EXIT_REFUSED, pPath + ' changed while this ran (a running client rewrote it?) -- nothing was written; run again');
     Backup:= BackupPath(pPath);
     TFile.Copy(pPath, Backup, False);
     pResult.Backup:= Backup;  { it exists from here on, whatever happens next }
   end
   else
-    ForceDirectories(ExtractFileDir(pPath));
+    TryCreateFolder(ExtractFileDir(pPath));
   var Tmp:= pPath + '.tmp-' + IntToStr(GetCurrentProcessId);
   try
     TFile.WriteAllBytes(Tmp, TEncoding.UTF8.GetBytes(pText));

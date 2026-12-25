@@ -86,6 +86,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.FixProof
   , DRagLint.Lint.TargetCompiler { INLINE_VAR_SINCE -- the 10.3 gate on the inline-var fixers }
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Diagnostics.AstChecks
@@ -736,10 +737,21 @@ begin
   end;
 end;
 
+{ Does a comment that starts on the rows AFirstRow..ALastRow stand in the subtree of N? }
+function HasComment(const AFx: TFx; const N: TTSNode; AFirstRow, ALastRow: Integer): Boolean;
+var
+  I: Integer;
+begin
+  Result:= (N.NodeType = 'comment') and (Row(N) >= AFirstRow) and (Row(N) <= ALastRow);
+  for I:= 0 to N.NamedChildCount - 1 do
+    if not Result then Result:= HasComment(AFx, N.NamedChild(I), AFirstRow, ALastRow);
+end;
+
 { code-after-exit: delete everything after the terminator to the end of the
   list. Only the FIRST finding of a list acts (it covers the later ones); a
-  list whose dead part holds a goto label is reachable and left alone. }
-function FixCodeAfterExit(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@fd59 -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
+  list whose dead part holds a goto label is reachable and left alone, and so
+  is one with a comment in it: the note is somebody's text, not dead code. }
+function FixCodeAfterExit(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@9b60 -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
 var
   Fx  : TFx            ;
   N   : TTSNode        ;
@@ -760,7 +772,18 @@ begin
   for I:= Idx to High(Kids) do
     if (Kids[I].NodeType = 'label') or HasDescendant(Kids[I], 'label') then Exit;
   Last:= Kids[High(Kids)];
-  if (Trim(Fx.Before(N)) <> '') or (Fx.Tail(Last) = tkOther) or (not Fx.Clean(Row(N), ERow(Last))) then Exit;
+  if (Trim(Fx.Before(N)) <> '') or (Fx.Tail(Last) = tkOther) then Exit;
+  { from the terminator on: a directive there means that another build runs past it }
+  if not Fx.Clean(Row(Kids[Idx - 1]), ERow(Last)) then
+  begin
+    NoteFixRefused(AFinding, 'a conditional directive or a non-ASCII character stands in or before it');
+    Exit;
+  end;
+  if (Fx.Tail(Last) in [tkComment, tkSemiComment]) or HasComment(Fx, N.Parent, Row(N), ERow(Last)) then
+  begin
+    NoteFixRefused(AFinding, 'the dead code holds a comment, which would vanish with it');
+    Exit;
+  end;
   Result:= [ReplaceRows(Fx, Row(N), ERow(Last), nil)];
 end;
 
@@ -863,7 +886,7 @@ end;
   inline variable or constant (v167): unwrapped, a managed one would outlive
   its block (the block-keeping fixer in ParityExtChecks handles the usual
   layout first). }
-function FixIdenticalAssignmentBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@b942 -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the inline-declaration decline)
+function FixIdenticalAssignmentBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@a1a9 -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the inline-declaration decline)
 var
   Fx          : TFx           ;
   N           : TTSNode       ;
@@ -873,7 +896,13 @@ begin
   Result:= nil;
   if not OpenFx(AFinding.FilePath, ALines, Fx) then Exit;
   N:= AncestorAt(Fx.NodeAt(AFinding.StartLine, AFinding.StartCol), 'ifElse', AFinding.StartLine, AFinding.StartCol);
-  if N.IsNull or (not IsSideEffectFree(N.ChildByField('condition'))) then Exit;
+  if N.IsNull then Exit;
+  var Why: string;
+  if not RunsNoCode(Fx.Path, Fx.Src, N.ChildByField('condition'), Why) then
+  begin
+    NoteFixRefused(AFinding, Why);
+    Exit;
+  end;
   ThenN:= N.ChildByField('then');
   ElseN:= N.ChildByField('else');
   if ThenN.IsNull or ElseN.IsNull or (not Fx.Clean(Row(N), ERow(N))) then Exit;
@@ -939,6 +968,11 @@ begin
           or ((V.NodeType = 'exprUnary') and IsSideEffectFree(V))) then Exit;
   if (Length(Els) > 0) and ((Body.NodeType = 'if') or HasDescendant(Body, 'if')) then Exit;
   if StripSemi(Fx.Txt(Body)) = '' then Exit;
+  if (Length(Els) = 0) and ElseFollows(ALines, ERow(N) + 1, TAstParseCache.CharCol(Fx.Path, N.EndPoint)) then
+  begin
+    NoteFixRefused(AFinding, 'the else behind the case would belong to the new if');
+    Exit;
+  end;
   SelTxt:= Fx.Txt(Sel);
   if not MatchStr(Sel.NodeType, ['identifier', 'exprDot', 'exprCall', 'exprSubscript']) then SelTxt:= '(' + SelTxt + ')';
   Cond:= SelTxt + ' = ' + Fx.Txt(V);
@@ -977,19 +1011,26 @@ begin
   Result:= [ReplaceRows(Fx, Row(N), ERow(N), Outp)];
 end;
 
-{ the assignment whose lhs starts at the finding, when it is a plain `:=`
-  whose rhs has no call and which is a member of a statement list }
-function DeadAssignment(const AFx: TFx; ALine, ACol: Integer; out AStmt: TTSNode): Boolean;
+{ the assignment whose lhs starts at (ALine, ACol), when it is a plain `:=`
+  which runs no code and which is a member of a statement list. A store that
+  may run code is refused with the reason, noted for AFinding. }
+function DeadAssignment(const AFx: TFx; const AFinding: TLintFinding; ALine, ACol: Integer; out AStmt: TTSNode): Boolean;
 var
-  A: TTSNode;
+  A  : TTSNode;
+  Why: string ;
 begin
   AStmt:= Default(TTSNode);
   A:= Ancestor(AFx.NodeAt(ALine, ACol), 'assignment');
   { `var X: T := V` is an assignment whose lhs is the declaration: dropping it drops X itself }
   Result:= (not A.IsNull) and StartsAt(A.ChildByField('lhs'), ALine, ACol)
     and (A.ChildByField('lhs').NodeType <> 'varAssignDef')
-    and (A.ChildByField('operator').NodeType = 'kAssign') and IsSideEffectFree(A.ChildByField('rhs'));
+    and (A.ChildByField('operator').NodeType = 'kAssign');
   if not Result then Exit;
+  if not StoreRunsNoCode(AFx.Path, AFx.Src, A, Why) then
+  begin
+    NoteFixRefused(AFinding, Why);
+    Exit(False);
+  end;
   AStmt:= ListMember(A);
   Result:= IsList(AStmt.Parent);
 end;
@@ -1003,7 +1044,7 @@ var
 begin
   Result:= nil;
   if not OpenFx(AFinding.FilePath, ALines, Fx) then Exit;
-  if DeadAssignment(Fx, AFinding.StartLine, AFinding.StartCol, S) and DropStmt(Fx, S, E) then Result:= [E];
+  if DeadAssignment(Fx, AFinding, AFinding.StartLine, AFinding.StartCol, S) and DropStmt(Fx, S, E) then Result:= [E];
 end;
 
 { write-only-local, one finding: the deletions of every store to the local;
@@ -1031,7 +1072,7 @@ begin
   begin
     if SameNode(O, NameN) then Continue;
     if not Ancestor(O, 'declVars').IsNull then Exit;         { a nested routine re-declares the name }
-    if not DeadAssignment(AFx, Row(O) + 1, Col(O) + 1, S) then Exit;
+    if not DeadAssignment(AFx, AFinding, Row(O) + 1, Col(O) + 1, S) then Exit;
     if not DropStmt(AFx, S, E) then Exit;
     AEdits:= AEdits + [E];
   end;
@@ -1056,7 +1097,7 @@ begin
   if not TFile.Exists(APath) then Exit;
   SL:= TStringList.Create;
   try
-    SL.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APath))); { 1.52 BK-COLS2: character columns need the parser's decoding }
+    SL.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath))); { 1.52 BK-COLS2: character columns need the parser's decoding }
     if not OpenFx(APath, SL, Fx) then Exit;
     Edits:= nil;
     Synth:= nil;

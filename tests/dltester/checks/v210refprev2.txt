@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210RefPrev2VerbsTest.ChangeSignaturePreviewIsApplyBytes
+TDLV210RefPrev2VerbsTest.ChangeSignatureRefusal
+TDLV210RefPrev2VerbsTest.ExtractConstantPreviewIsApplyBytes
+TDLV210RefPrev2VerbsTest.ExtractConstantRefusal
+TDLV210RefPrev2VerbsTest.ExtractMethodKeepsVariableCase
+TDLV210RefPrev2VerbsTest.ExtractMethodRefusalKeepsVariableCase
+TDLV210RefPrev2VerbsTest.LintPreviewOnlyForExtractConstant
+TDLV210RefPrev2VerbsTest.NothingWrittenIsNotSuccess
+TDLV210RefPrev2VerbsTest.PreviewWithoutProjectRefuses
+TDLV210RefPrev2VerbsTest.RenameBinaryDfmRefusal
+TDLV210RefPrev2VerbsTest.RenameIncludeUseRefusal
+TDLV210RefPrev2VerbsTest.RenameReservedWordRefusal
+TDLV210RefPrev2VerbsTest.SafeDeleteWithoutInterfaceDeclaration

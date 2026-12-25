@@ -17,7 +17,10 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.6.0';
+  DRAGLINT_VERSION = '2.7.0';
+  /// <summary>The one-line product description shown by --help, --version, info
+  /// and the IDE about box (owner decision 2026-12-24).</summary>
+  DRAGLINT_DESCRIPTION = 'Code intelligence for Delphi: explains, checks, documents and refactors your projects.';
 
   /// <summary>The identity of what this build EXTRACTS from a byte sequence.
   /// Part of the indexer fingerprint; <see cref="DRAGLINT_VERSION"/> is not.
@@ -387,7 +390,11 @@ const
     field or property starts at its name or keyword), DECLAREDIF26 (what a project index answers to $IF Declared(X)),
     LINESHIFT26 (a directive over several lines keeps its line ends, so the lines after it count right) and KNOWN26 (parse
     errors at any depth; file writers are file effects). EFFFREE26 and the resolver group below ride the same re-parse. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.6.0';
+    { 2.6.0 -> 2.7.0 (2026-12-25, INT27: ONE bump for the 2.7 lanes, with DRAGLINT_RESOLVER_VERSION 2.7.0; no schema version
+      change): EXTR27 (a form saved in binary form, and a form over the size limit only by its pictures, have the rows of their
+      text form; a routine value that is a bare statement is a read) and LOCK27 (a file held open by another program is tried
+      again, then named). The resolver group below rides the same re-parse. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.7.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -717,7 +724,10 @@ const
     (@G := @X writes G), ADDREDGE26 (address sites; a bare function passed to an overload set follows the compiler), the overload
     pick compares result types instead of texts, PURITYFILEAGE26 and PURITYCACHE26 (FileAge and probe caches), EFFFREE26
     (a write through a pointer, array or cast and asm are effects). }
-  DRAGLINT_RESOLVER_VERSION = '2.6.0';
+    { 2.6.0 -> 2.7.0 (2026-12-25, INT27, ONE bump for the 2.7 resolver group, riding the 2.7.0 extractor bump): EXTR27 (fields of
+      a generic record or class have the type of the place that uses them; WITH over an alias of a record; what counts as an
+      effect: own memory, Inc and SetLength of a local, calls through array elements, absolute locals). }
+  DRAGLINT_RESOLVER_VERSION = '2.7.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -4057,18 +4067,14 @@ function UnitUseSectionToStr(ASection: TUnitUseSection): string;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StrToUnitUseSection(const AStr: string): TUnitUseSection          ;
-/// <param name="S"><!-- drag-lint:auto type -->const string</param>
-/// <returns><!-- drag-lint:auto type -->string</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: [drag-lint]DRagLint.CLI.DoCheckUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoGhostCheck (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), [drag-lint]DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.Model.ExceptionsToJson (DRagLint.Core.Model.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.Model.ParamsToJson (DRagLint.Core.Model.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.Model.SeeAlsoToJson (DRagLint.Core.Model.pas), [drag-lint]DRagLint.Hover.Renderer.RenderHoverJson/2 (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatDocAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatImpactAsJson (DRagLint.MCP.Server.pas),
-/// [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatReferencesWithContext (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatRenameEditsAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatSliceAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatSurfaceAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatSymbolsAsJsonArray (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.HoverModel.AttachHoverSetBy (DRagLint.Query.HoverModel.pas), [drag-lint]DRagLint.Query.ProjectNotes.JsonStringArray (DRagLint.Query.ProjectNotes.pas), [drag-lint]DRagLint.Query.ProjectNotes.ProjectNotesJson (DRagLint.Query.ProjectNotes.pas), [drag-lint]DRagLint.Query.TextNodes.GraphTextNodesJson (DRagLint.Query.TextNodes.pas), [drag-lint]DRagLint.Report.Graphify.Quoted (DRagLint.Report.Graphify.pas)</para>
-/// <para>Calls: System.SysUtils.Format/2</para>
-/// <para>Pure</para>
-/// <seealso cref="System.SysUtils.Format"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function JsonEscape(const S: string): string                               ;
+/// <summary>The one JSON string escaper: the text between the quotes of a JSON string for S.</summary>
+/// <param name="S">The raw text.</param>
+/// <param name="AAsciiOnly">False: quote, backslash and control characters are escaped (\b \t \n \r short forms,
+/// \uXXXX else), other characters pass through. True: quote and backslash, and every character outside #32..#126
+/// as \uXXXX, so the text is plain 7-bit ASCII (the settings file).</param>
+/// <returns>The escaped text, without surrounding quotes.</returns>
+/// <remarks>Pure.</remarks>
+function JsonEscape(const S: string; AAsciiOnly: Boolean = False): string;  // dl:ok default-parameter@4605 -- REVIEWED 2026-12-24 MCPCLI27: the default keeps every caller's output
 /// <param name="AParams"><!-- drag-lint:auto type -->const TArray&lt;TDocParam &gt;</param>
 /// <returns><!-- drag-lint:auto -->string -- Observed: '[' + string.Join(',', Parts) +
 /// ']'.</returns>
@@ -5377,7 +5383,9 @@ begin
   Result:= Format('-- %s%d omitted by cap %d; rerun with %s %d', [if AAtLeast then 'at least ' else '', AOmitted, ACap, AFlag, ARerun]);
 end;
 
-function JsonEscape(const S: string): string;
+function JsonEscape(const S: string; AAsciiOnly: Boolean): string;  // dl:ok boolean-flag-parameter@3e37 -- REVIEWED 2026-12-24 MCPCLI27: two spellings of the one escaper, not two behaviours to split
+const
+  LAST_PRINTABLE_ASCII = #126;
 var
   I: Integer;
   C: Char   ;
@@ -5386,6 +5394,11 @@ begin
   for I:= 1 to Length(S) do
   begin
     C:= S[I];
+    if AAsciiOnly and ((C < #32) or (C > LAST_PRINTABLE_ASCII)) then
+    begin
+      Result:= Result + Format('\u%.4x', [Ord(C)]);  // dl:ok concat-in-loop@07dd -- REVIEWED 2026-12-24 MCPCLI27: the escaper shape the outputs were pinned on; only the ASCII branch is new
+      Continue;
+    end;
     case C of
       '"': Result:= Result + '\"';
       '\': Result:= Result + '\\';

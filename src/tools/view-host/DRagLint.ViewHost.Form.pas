@@ -5,12 +5,14 @@ unit DRagLint.ViewHost.Form;
   the page bridge (DRagLint.ViewHost.Bridge) to the parent. Built in code (CreateNew): no .dfm.
   Host rules of spec 3.3 (docs\superpowers\specs\2026-11-28-g77-g78-shared-chart-viewer-design.md) apply:
   no ExecuteScript callback overload, every reaction to a WebView2 event deferred with TThread.ForceQueue,
-  a cancelled navigation's NavigationCompleted ignored, UserDataFolder under %LOCALAPPDATA%\drag-lint\. }
+  a cancelled navigation's NavigationCompleted ignored, UserDataFolder under %LOCALAPPDATA%\drag-lint\, one per running
+  viewer (DRagLint.ViewHost.UserData). }
 
 interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.Classes, Vcl.Forms, Vcl.ExtCtrls, Vcl.Edge, Winapi.WebView2,
+  DRagLint.ViewHost.UserData,
   DRagLint.ViewHost.Args; // dl:unit DRagLint.ViewHost.Args accepted
 
 type
@@ -24,9 +26,11 @@ type
     FParent: HWND;
     FParentProcess: THandle;
     FWeb: TEdgeBrowser;
+    FUserData: TUserDataSlot;
     FWatch: TTimer;
     FWinEventHook: THandle;
     FHostExitCode: Integer;
+    FReloaded: Boolean;
     procedure Quit(pCode: Integer);
     procedure FitToParent;
     procedure SendToParent(const pJson: string);
@@ -37,6 +41,7 @@ type
     procedure WebNavDone(Sender: TCustomEdgeBrowser; pIsSuccess: Boolean;
       pWebErrorStatus: COREWEBVIEW2_WEB_ERROR_STATUS);
     procedure WebMessage(Sender: TCustomEdgeBrowser; pArgs: TWebMessageReceivedEventArgs);
+    procedure WebProcessFailed(Sender: TCustomEdgeBrowser; pKind: COREWEBVIEW2_PROCESS_FAILED_KIND);
     procedure FormClosed(Sender: TObject; var pAction: TCloseAction);
     procedure WMCopyData(var pMsg: TWMCopyData); message WM_COPYDATA;
   public
@@ -49,7 +54,7 @@ type
     /// <summary>Called by the out-of-context WinEvent hook when the parent window moved or was resized.</summary>
     /// <param name="pHwnd">The window that changed.</param>
     procedure ParentLocationChanged(pHwnd: HWND);
-    /// <summary>The process exit code once the message loop ended: VIEW_EXIT_OK, or VIEW_EXIT_NO_RUNTIME when
+    /// <summary>The process exit code once the message loop ended: VIEW_EXIT_OK, or VIEW_EXIT_WEBVIEW_FAILED when
     /// the WebView could not be created.</summary>
     property HostExitCode: Integer read FHostExitCode;
   end;
@@ -57,16 +62,20 @@ type
 implementation
 
 uses
-  Winapi.ActiveX, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge, DRagLint.UI.Theme;
+  Winapi.ActiveX, Winapi.EdgeUtils, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge, DRagLint.ViewHost.Trace, DRagLint.UI.Theme;  // dl:ok uses-global-census@a840 -- REVIEWED 2026-12-25 CONSOLE27: Trace and the name of the test variable are used; the census counts globals only
 
 const
+  LEFTOVER_PASSES = 3;
+  LEFTOVER_PAUSE_MS = 5000;
   WATCH_INTERVAL_MS = 1000;
   TOP_LEVEL_LEFT = 60;
   TOP_LEVEL_TOP = 60;
   TOP_LEVEL_WIDTH = 1200;
   TOP_LEVEL_HEIGHT = 850;
-  USER_DATA_SUBDIR = 'drag-lint\view-host.WebView2';
   DRAGLINT_SCHEME = 'draglint:';
+  { a browser runs the page of a window that is not visible (a tab behind another one, a desktop nobody looks at) at idle priority; on a
+    busy machine such a page took up to a minute or never came }
+  BROWSER_ARGS = '--disable-renderer-backgrounding';
   TOP_LEVEL_CAPTION = 'drag-lint view';
 
 var
@@ -76,6 +85,37 @@ var
 procedure Later(const pProc: TThreadProcedure);
 begin
   TThread.ForceQueue(nil, pProc);
+end;
+
+{ The folders of killed viewers; a file task, so it does not hold up the page. More than one pass: helper processes of a browser that
+  was just killed hold files for some seconds. }
+procedure StartRemovingLeftovers;
+begin
+  TThread.CreateAnonymousThread(
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-25 CONSOLE27: TUserDataSlot handles the file errors itself
+    var
+      Pass: Integer;
+    begin
+      for Pass := 1 to LEFTOVER_PASSES do  // dl:ok unused-loop-variable@feb7 -- REVIEWED 2026-12-25 CONSOLE27: repeats the pass, the number is not needed
+      begin
+        TUserDataSlot.RemoveLeftovers(UserDataBase);
+        TThread.Sleep(LEFTOVER_PAUSE_MS);
+      end;
+    end).Start;
+end;
+
+{ '' never comes here: RunViewHost has asked for the version before it made this window }
+function WebView2Version: string;
+var
+  Version: PWideChar;
+begin
+  Result := '';
+  Version := nil;
+  if Succeeded(GetAvailableCoreWebView2BrowserVersionString(nil, Version)) and (Version <> nil) then
+  begin
+    Result := Version;
+    CoTaskMemFree(Version);
+  end;
 end;
 
 procedure ParentWinEvent(pHook: THandle; pEvent: DWORD; pHwnd: HWND; pObject, pChild: Longint;
@@ -99,11 +139,14 @@ begin
   FWeb := TEdgeBrowser.Create(Self);
   FWeb.Parent := Self;
   FWeb.Align := alClient;
-  FWeb.UserDataFolder := IncludeTrailingPathDelimiter(GetEnvironmentVariable('LOCALAPPDATA')) + USER_DATA_SUBDIR;
+  FUserData := TUserDataSlot.Create(UserDataBase);
+  FWeb.UserDataFolder := FUserData.Folder;
+  FWeb.AdditionalBrowserArguments := BROWSER_ARGS;
   FWeb.OnCreateWebViewCompleted := WebCreated;
   FWeb.OnNavigationStarting := WebNavStart;
   FWeb.OnNavigationCompleted := WebNavDone;
   FWeb.OnWebMessageReceived := WebMessage;
+  FWeb.OnProcessFailed := WebProcessFailed;
   OnClose := FormClosed;
   if FParent <> 0 then
   begin
@@ -127,7 +170,9 @@ begin
   Visible := True;
   SendToParent(HostEventJson('attached', ['hwnd', UIntToStr(NativeUInt(Handle)),
     'pid', UIntToStr(GetCurrentProcessId)]));
+  Trace('create, folder ' + FUserData.Folder);
   FWeb.CreateWebView;
+  Trace('create called');
 end;
 
 destructor TViewHostForm.Destroy;
@@ -138,6 +183,7 @@ begin
   if FParentProcess <> 0 then
     CloseHandle(FParentProcess);
   inherited Destroy;
+  FUserData.Free; { after the WebView, which the inherited part closes }
 end;
 
 procedure TViewHostForm.Quit(pCode: Integer);
@@ -168,11 +214,12 @@ end;
 procedure TViewHostForm.SendToParent(const pJson: string);
 begin
   if FParent <> 0 then
-    SendBridgeJson(FParent, Handle, pJson);
+    Trace('send ' + BoolToStr(SendBridgeJson(FParent, Handle, pJson), True) + ' ' + pJson);
 end;
 
 procedure TViewHostForm.WatchTick(Sender: TObject);
 begin
+  Trace('state ' + Ord(FWeb.BrowserControlState).ToString + ' last ' + IntToHex(FWeb.LastErrorCode) + ' browser ' + FWeb.BrowserProcessID.ToString);
   if (FParentProcess <> 0) and (WaitForSingleObject(FParentProcess, 0) = WAIT_OBJECT_0) then
     Quit(VIEW_EXIT_OK)
   else if (FParent <> 0) and not IsWindow(FParent) then
@@ -189,10 +236,11 @@ end;
 
 procedure TViewHostForm.WebCreated(Sender: TCustomEdgeBrowser; AResult: HResult);
 begin
+  Trace('created ' + IntToHex(AResult) + ' browser ' + FWeb.BrowserProcessID.ToString);
   if Failed(AResult) then
   begin
-    SendToParent(HostEventJson('error', ['text', Format('WebView2 creation failed hr=0x%.8x', [AResult])]));
-    Later(procedure begin Quit(VIEW_EXIT_NO_RUNTIME); end);
+    SendToParent(HostEventJson('error', ['text', WebViewFailureText(WebView2Version, AResult)]));
+    Later(procedure begin Quit(VIEW_EXIT_WEBVIEW_FAILED); end);
     Exit;
   end;
   { EXETHEME25: the page's prefers-color-scheme follows the host mode (--theme or the Windows app mode) }
@@ -202,7 +250,9 @@ begin
     Profile.Set_PreferredColorScheme(if TDLTheme.Mode = dtmDark then COREWEBVIEW2_PREFERRED_COLOR_SCHEME_DARK
       else COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT);
   var Url := BundleFileUrl(FArgs.BundleFile);
-  Later(procedure begin FWeb.Navigate(Url); end);
+  if not FileExists(GetEnvironmentVariable(ENV_VIEW_NO_PAGE)) then
+    Later(procedure begin Trace('navigate ' + BoolToStr(FWeb.Navigate(Url), True)); end);
+  StartRemovingLeftovers;
 end;
 
 { spec 3.2 safety net: a draglint: navigation (an old bundle, or a page with no bridge) is cancelled and
@@ -215,6 +265,7 @@ begin
   pArgs.ArgsInterface.Get_uri(P);
   var Uri: string := P;
   CoTaskMemFree(P);
+  Trace('starting ' + Uri);
   if not Uri.StartsWith(DRAGLINT_SCHEME, True) then
     Exit;
   pArgs.ArgsInterface.Set_Cancel(1);
@@ -224,6 +275,7 @@ end;
 procedure TViewHostForm.WebNavDone(Sender: TCustomEdgeBrowser; pIsSuccess: Boolean;
   pWebErrorStatus: COREWEBVIEW2_WEB_ERROR_STATUS);
 begin
+  Trace('completed ' + BoolToStr(pIsSuccess, True) + ' ' + Ord(pWebErrorStatus).ToString);
   { spec 3.3 rule 2: a cancelled navigation completes unsuccessfully with status 14 -- not a failure }
   if not pIsSuccess and (pWebErrorStatus = COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED) then
     Exit;
@@ -242,6 +294,22 @@ begin
   var Json: string := P;
   CoTaskMemFree(P);
   Later(procedure begin SendToParent(Json); end);
+end;
+
+procedure TViewHostForm.WebProcessFailed(Sender: TCustomEdgeBrowser; pKind: COREWEBVIEW2_PROCESS_FAILED_KIND);
+begin
+  Trace('process failed, kind ' + Ord(pKind).ToString);
+  if pKind = COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED then
+    Later(procedure
+      begin
+        SendToParent(HostEventJson('error', ['text', 'the WebView2 browser process ended']));
+        Quit(VIEW_EXIT_WEBVIEW_FAILED);
+      end)
+  else if (pKind = COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED) and not FReloaded then
+  begin
+    FReloaded := True; { once: a page that ends its process every time must not go round for ever }
+    Later(procedure begin FWeb.Refresh; end);
+  end;
 end;
 
 procedure TViewHostForm.WMCopyData(var pMsg: TWMCopyData);

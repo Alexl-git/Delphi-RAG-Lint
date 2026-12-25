@@ -614,6 +614,7 @@ function IndexHoldsUnit(const AStore: ISymbolStore; const AUnitName: string): Bo
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
   , System.StrUtils
@@ -2318,7 +2319,7 @@ begin
     Result.Unreadable:= True;
     Path:= AStore.GetFilePath(AFileId);
     try
-      Src:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(Path));
+      Src:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(Path));
       if AStore.FileShaMatches(Path, THashSHA2.GetHashString(Src)) then
       begin
         Lines:= Src.Split([#13#10, #10, #13]);

@@ -16,6 +16,7 @@ program JobQueueDbHoldTests;
   RED, measured 2026-11-08 on lane/147-P1 base b036f2cb: compile error E2003 undeclared
   identifier 'JobDbArg' (and HoldDb / ReleaseDb) -- the hold did not exist. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -23,6 +24,7 @@ uses
   Winapi.Windows,
   DRagLint.Core.EngineHold in '..\src\core\DRagLint.Core.EngineHold.pas',
   DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas', { v1.62 SHUTDOWN-AV }
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',

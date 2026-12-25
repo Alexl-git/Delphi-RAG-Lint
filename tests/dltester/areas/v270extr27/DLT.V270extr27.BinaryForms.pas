@@ -31,6 +31,9 @@ type
     [Test]
     [TestCaseProvider('DLTC4Checks')]
     procedure V270extr27FormCheck(const pId: string);
+    /// <summary>The reason for a damaged form is one readable line: the RTL puts the bytes at the damage into its message.</summary>
+    [Test]
+    procedure DamageIsNamedInOneReadableLine;
   end;
 
 implementation
@@ -40,7 +43,8 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.SysUtils,
-  DLT.T2f1.Common;
+  DLT.T2f1.Common,
+  DRagLint.Core.FormText;
 
 const
   CT_MAIN_UNIT = '''
@@ -391,6 +395,23 @@ end;
 procedure TDLTV270extr27BinaryFormsTest.V270extr27FormCheck(const pId: string);
 begin
   FRec.AssertCheck(pId);
+end;
+
+procedure TDLTV270extr27BinaryFormsTest.DamageIsNamedInOneReadableLine;
+const
+  { TForm F with a property whose name is a line break and two bytes, and no such kind of value }
+  DAMAGED: array[0..16] of Byte = (Ord('T'), Ord('P'), Ord('F'), Ord('0'), 5, Ord('T'), Ord('F'), Ord('o'), Ord('r'), Ord('m'), 1, Ord('F'),
+    4, 13, 10, 0, 200);
+var
+  Bytes, Text: TBytes;
+  Error: string;
+begin
+  SetLength(Bytes, Length(DAMAGED));
+  Move(DAMAGED[0], Bytes[0], Length(DAMAGED));
+  Assert.IsFalse(BinaryFormToText(Bytes + [255, 0], Text, Error));
+  Assert.IsTrue(Error.Length > 5, 'control: there is a reason');
+  for var C in Error do
+    Assert.IsFalse(CharInSet(C, [#0..#31, #127..#159]) or (C = #$FFFD), Format('character %d in: %s', [Ord(C), Error]));
 end;
 
 initialization

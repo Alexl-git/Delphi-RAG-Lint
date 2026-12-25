@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220FactsTest.BigChartIsCappedAndSaysSo
+TDLV220FactsTest.CompareIgnoresFacts
+TDLV220FactsTest.EveryQuestionWritesFacts
+TDLV220FactsTest.HashIsSha256
+TDLV220FactsTest.NoAbsolutePath
+TDLV220FactsTest.TwoRunsSameBytes
+TDLV220FactsTest.WhoCallsPacketIsTheHandWrittenOne

@@ -1,0 +1,232 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4ds1CalleesExternalTest.T1CalleesExternalCheck
+	.app index built (no library)
+	.appx CONTROL: TOtherLib.Add never listed
+	.appx index built (--library-db)
+	.appx: P4 xt_app.TAppStream.Own is a normal resolved callee
+	.appx: text marks the library callee "(library"
+	.appx: xt_lib.TLibBase.Base listed via edge
+	.appx: xt_lib.TLibDefs.Add listed via edge
+	.appx: xt_lib.TLibStream.Read listed via edge
+	.library index built
+	.no library: P4 still a normal resolved callee
+	.no library: no external rows
+	.no library: text has no "(library," marker
+	.no library: text says "M external (library not open)" with M > 0
+	.oracle [--db] CONTROL: TOtherLib.Add never listed
+	.oracle [--db]: P4 still a normal resolved callee
+	.oracle [--db]: xt_lib.TLibBase.Base via oracle
+	.oracle [--db]: xt_lib.TLibDefs.Add via oracle
+	.oracle [--db]: xt_lib.TLibStream.Read via oracle
+	.oracle [--library-db] CONTROL: TOtherLib.Add never listed
+	.oracle [--library-db]: P4 still a normal resolved callee
+	.oracle [--library-db]: xt_lib.TLibBase.Base via oracle
+	.oracle [--library-db]: xt_lib.TLibDefs.Add via oracle
+	.oracle [--library-db]: xt_lib.TLibStream.Read via oracle
+	.oracle: text marks "(library, resolved now)"
+@TDLT4ds1CallersCallbackReachTest.T1CallersCallbackReachCheck
+	.A_Predicate has a resolved-path result
+	.B_Plain has a resolved caller
+	.B_Plain is NOT marked [callback]
+	.B_Plain names C_Driver
+	.D_Orphan exits 1
+	.D_Orphan reports 0 caller(s)
+	.it is NOT reported as a plain call
+	.it is marked [callback]
+	.it names the enclosing routine
+@TDLT4ds1CondExtTest.T1CondExtCheck
+	.I1 folder index of lib\ (built-ins) built
+	.I2 ProjA (PROJ_X;PROJ_Q) index built
+	.I3 ProjB (no extra define) index built
+	.I4 ProjC (PROJ_Y) index built
+	.I5 ProjA index holds the lib units (LibUnit, LibPlain, LibUser)
+	.P2 the fixture edit applies (both PROJ_Q tests removed)
+	.X0 file_build, file_conditionals, project_copies exist (folder + project DB)
+	.X1 LibUnit header (built-ins) = every symbol with its roles (include, inactive include, Defined(), numeric)
+	.X10 project_copies exists and the indexer writes no row of it (COND-SEL does)
+	.X11 incremental reindex after the edit: proj_q is undefined-only (4), the rest unchanged
+	.X12 an index without the preprocessor writes neither header nor fingerprint rows (tables present)
+	.X2 LibUnit header is the same under every profile (ProjA, ProjB, ProjC)
+	.X3 a Declared() argument is never stored (tlibmarker absent; extra_sym from the same inactive branch present)
+	.X4 LibPlain = mswindows=1, LibUser has no row, no .inc carries a header (host files only)
+	.X5 every lib unit has one file_build row with a 16-hex active_fp in all four DBs
+	.X6 LibUnit active_fp: ProjA (PROJ_X) differs from the library; ProjC (PROJ_Y, via the include) differs; ProjB equals it
+	.X7 LibPlain and LibUser active_fp are the same under every profile
+	.X8 profile_digest: '' for the built-ins folder run, the project's 8-hex define digest for ProjA / ProjB (and they differ)
+@TDLT4ds1CondOracleTest.T1CondOracleCheck
+	.I1 private library (cond_index\lib + cond_oracle\lib2) built
+	.I2 ProjO (PROJ_X;PROJ_Q) indexed against the private library
+	.I3 LibUnit.pas is in BOTH DBs under one path; LibDerived / LibMaker only in the library
+	.I4 the eleven markers O1..O11 are found in ProjMain.pas
+	.I5 project_copies row for LibUnit.pas written by hand
+	.I6 --resolve-only with the row ran
+	.P1 --resolve-only without a row reproduces the first resolve (the row is the only variable)
+	.P2 control: the oracle path is live -- D.Foo answers the LIBRARY name, D.Bar (LibDerived, not shadowed) too
+	.P3 control: D.XOnly declines (the library build of LibUnit has no XOnly); T.Foo (typed in the project) is local
+	.P4 control: a bare Foo in TMine.Run answers the library name, a bare XOnly declines
+	.X1 D.Foo (library class, copied parent) binds to the PROJECT copy symbol: one call edge, no external name
+	.X10 bare XOnly / Foo inside TMine.Run (inherited from the copy through the library parent) bind to the copy
+	.X2 D.XOnly -- declared only by the project build of LibUnit -- binds to the copy (was no-member)
+	.X3 GThing.Foo (library global typed by the copied class) binds to the copy
+	.X3b MakeThing.Foo / MakeThing.XOnly (a library ROUTINE typed by the copied class) bind to the copy (COPYBIND-167: was none -- the copy type stopped the oracle)
+	.X4 M.Foo / M.XOnly (project class, library parent, copied grand-parent) bind to the copy
+	.X5 D.Bar (member of the NON-copied library class) still answers the library name
+	.X6 T.Foo (typed in the project) unchanged: one local edge
+	.X7 no ref of the project DB names the shadowed library file (external_target LibUnit.*)
+	.X8 LibUnit.TLibThing.Foo (the copy) has 6 call edges: O1, O3, O5, O6, O11 through the library + O9 local
+	.X9 row removed -> the control again, marker for marker (the row is the switch, not luck)
+@TDLT4ds1CyclesF2047Test.T1CyclesF2047Check
+	.--causes text still names the forcing symbol
+	.--f2047 json exits 0
+	.--f2047 with --plan is refused (exit 2)
+	.--unit FB (dcc spelling) text lists the group and its fix
+	.--unit of an implementation-broken cycle: exit 0 + note
+	.both interface edges listed
+	.exactly the interface-only group
+	.fa->fb carries symbol TB
+	.fixture indexed
+	.plain cycles reports both groups (FA/FB and IC/ID)
+	.plan and fix commands present
+	.text names the edge symbol
+@TDLT4ds1CyclesHubTest.T1CyclesHubCheck
+	.--hub exits 0
+	.--hub json exits 0
+	.fixture indexed
+	.json knot: no hubs
+	.json knot: zero_ref_edges 0 (every edge carries a call)
+	.json star: exactly one hub, h
+	.json star: hub_to_spoke construction 3, var_write 3, units 3
+	.json star: in/out edges 3/3, both sides break alone
+	.json star: lighter_side spoke->hub
+	.json star: spoke_to_hub = var GH with members F1 and M
+	.json star: zero_ref_edges 1
+	.json: both groups present
+	.knot: hubs: none
+	.plain cycles reports both groups (star and knot)
+	.star: hub h with 3 in / 3 out implementation edges
+	.star: hub->spoke surface counts the constructions and var writes
+	.star: lighter side is spoke->hub
+	.star: spoke->hub surface is the one global with its member names
+	.star: the dead S3 -> S1 edge is the one zero-ref edge of 7
+	.without --hub no hub line is printed
+@TDLT4ds1CyclesLocalVarScopeTest.T1CyclesLocalVarScopeCheck
+	.POSITIVE CONTROL: RealThing IS still reported as real coupling
+	.SANITY: both fixture units indexed with no errors
+	.SANITY: the "Why it cycles" section was produced
+	.SANITY: the cycle is detected and is implementation-only
+	.SharedName (a routine LOCAL) is NOT reported as coupling to ucycb
+@TDLT4ds1EnumBareReadScopedTest.T1EnumBareReadScopedCheck
+	.A_ANCFIELD csThree binds to the ANCESTOR field
+	.A_ANCFIELD fires exactly once, as a warning naming the enum value
+	.A_ANCPROP csProp binds to the ANCESTOR property
+	.A_ANCPROP fires exactly once, as a warning naming the enum value
+	.A_CONST csOne binds to the unit const
+	.A_CONST fires exactly once, as a warning naming the enum value
+	.A_CONST message names what it binds to and the meant value
+	.A_ENUMCMP fires exactly once, as a warning naming the enum value
+	.A_ENUMTARGET Top binds to the Integer property
+	.A_ENUMTARGET fires exactly once, as a warning naming the enum value
+	.A_FIELD csFour binds to the own field
+	.A_FIELD fires exactly once, as a warning naming the enum value
+	.A_LOCAL csFive binds to the local
+	.A_LOCAL fires exactly once, as a warning naming the enum value
+	.A_SAMETYPE_PROP Client binds to the TSeAlign-typed property
+	.A_SAMETYPE_PROP fires exactly once, as a warning naming the enum value
+	.A_SAMETYPE_VAR fires exactly once, as a warning naming the enum value
+	.A_VAR csTwo binds to the unit var
+	.A_VAR fires exactly once, as a warning naming the enum value
+	.B_SSALPHA fires exactly once, as a hint
+	.B_SXALPHA fires exactly once, as a hint
+	.B_UNBOUND csSix is NOT bound (E14 decline)
+	.B_UNBOUND fires exactly once, as a hint
+	.B_UNBOUND message says write TSeColor.csSix and E2003
+	.NEG: TSeAfter (after $SCOPEDENUMS OFF) carries nothing
+	.NEG: TSeComment (ON only inside comments) carries nothing
+	.NEG: TSeIfdef (ON only in an inactive IFDEF branch) carries nothing
+	.NEG: TSePlain (before any switch) carries nothing
+	.N_AFTEROFF is SILENT
+	.N_ALIAS csAlias binds to the aliasing const
+	.N_ALIAS is SILENT
+	.N_ALIAS_HERE is SILENT
+	.N_ALIAS_IN is SILENT
+	.N_ARG_UNTYPED is SILENT
+	.N_COMMENTSWITCH is SILENT
+	.N_HIDDEN is SILENT
+	.N_IFDEFSWITCH is SILENT
+	.N_INACTIVE is SILENT
+	.N_INACTIVE: the index has no ref in the inactive branch
+	.N_INTTARGET is SILENT
+	.N_PLAIN is SILENT
+	.N_QUAL is SILENT
+	.N_QUAL2 is SILENT
+	.N_QUAL3 is SILENT
+	.N_QUAL4 is SILENT
+	.N_UNBOUND_OTHER csWith (under an untypable with) is NOT bound
+	.N_UNBOUND_OTHER is SILENT
+	.N_UNPREFIXED_BOUND Left binds to the ancestor property
+	.N_UNPREFIXED_BOUND is SILENT
+	.POSITIVE CONTROL: the off run still produced other findings
+	.TSeParen (the (*$ *) spelling, lower case) carries scopedenums
+	.TSeScoped (after $SCOPEDENUMS ON) carries scopedenums
+	.a disabling config reports nothing
+	.rules --json lists enum-bare-read-scoped
+	.single-file lint --rule agrees on an (a) and a (b) site
+	.total = the 13 positives, nothing else
+@TDLT4ds1FindUnitMultidbTest.T1FindUnitMultidbCheck
+	.ASSERT: ProjBare (no uses clause, and INDEXED) still gets a fresh block
+	.ASSERT: THelper reports its unit is ALREADY in the uses clause
+	.ASSERT: appends INSIDE the existing clause, not as a fresh block
+	.ASSERT: library-only proposes NO edit rather than a second uses clause
+	.ASSERT: resolves LibWidget (used to say "Could not resolve")
+	.ASSERT: the two orders agree, so the answer is no longer order-dependent
+	.control: a genuinely absent symbol still reports "Could not resolve" / exit 1
+	.index library-Test.sqlite
+	.index proj.sqlite
+@TDLT4ds1FlowCorrelatedElseArmsTest.T1FlowCorrelatedElseArmsCheck
+	.CONTROL: THEN/THEN stays suppressed
+	.ELSE/ELSE correlation is suppressed (the defect)
+	.POSITIVE CONTROL: a rewritten predicate IS still reported
+	.POSITIVE CONTROL: then-assign / else-read IS still reported
+	.control: the fixture parsed with no errors
+	.control: the rule ran and still reports something
+@TDLT4ds1FlowLoopAndCaseFpTest.T1FlowLoopAndCaseFpCheck
+	.a NON-literal bound still warns (loop really can run zero times)
+	.a commented empty case branch is not reported
+	.a genuinely write-only local is still reported
+	.an UNcommented empty case branch is still reported
+	.indexed store in a literal-bound loop counts as assigned
+	.loop BOUND is not write-only (the loop reads it)
+	.loop COUNTER is not write-only (the loop reads it every test)
+	.plain store in a literal-bound loop counts as assigned
+@TDLT4ds1FlowNilGuardPredicateTest.T1FlowNilGuardPredicateCheck
+	.CONTROL: GuardRewritten STILL fires (P reassigned between the guards)
+	.CONTROL: OppositeNilGuard STILL fires (`= nil` is not `<> nil`)
+	.CONTROL: OtherVarNilGuard STILL fires (Q <> nil is not P <> nil)
+	.CONTROL: TrueUnassigned STILL fires (rule not switched off)
+	.SANITY: all six anchor lines were located
+	.SANITY: the fixture produces used-before-assignment findings at all
+	.SameIsNilGuard: read under the SAME `P = nil` guard is SILENT
+	.SameNilGuard: read under the SAME `P <> nil` guard is SILENT
+@TDLT4ds1FlowOracleMemoTest.T1FlowOracleMemoCheck
+	.V1 oracle 'managed-type' reported with calls > 0
+	.V1 oracle 'owns' reported with calls > 0
+	.V1 oracle 'param-mode' reported with calls > 0
+	.V1 oracle 'record-def' reported with calls > 0
+	.V1 oracle 'record-type' reported with calls > 0
+	.V2 'owns' is nowhere near the per-file 3x
+	.V2 'owns' misses do NOT grow with the number of caller units
+	.V2 'param-mode' is nowhere near the per-file 3x
+	.V2 'param-mode' misses do NOT grow with the number of caller units
+	.V3 no mismatch under DRAGLINT_VERIFY_ORACLE=1
+	.V3 the verified run still exits cleanly
+	.V4 CONTROL an injected fault IS caught (DRAGLINT_VERIFY_ORACLE=break)
+	.V4 CONTROL the fault mode is not the default (plain run is clean)
+	.V5 [plain] non-owning callee lets the leak surface (object-leak PRESENT)
+	.V5 [plain] record method call DEFINES the record (no used-before-assignment on S)
+	.V5 [plain] var parameter DEFINES the argument (no used-before-assignment on N)
+	.V5 [verify=1] non-owning callee lets the leak surface (object-leak PRESENT)
+	.V5 [verify=1] record method call DEFINES the record (no used-before-assignment on S)
+	.V5 [verify=1] var parameter DEFINES the argument (no used-before-assignment on N)
+	.V5 findings are IDENTICAL with and without the self-check
+	.both fixture indexes built

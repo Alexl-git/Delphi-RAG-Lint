@@ -5,6 +5,7 @@ program StubViewHost;
 
   * Flags --parent-hwnd, --parent-pid, --bundle (each once, any order); anything else exit 2; a missing bundle exit 2.
   * A bundle whose name contains "exit3" exits 3 at once (the "no WebView2 runtime" path).
+  * A bundle whose name contains "exit4" docks, sends an "error" event and exits 4 (WebView2 installed, did not start).
   * Its window is created as a CHILD of --parent-hwnd.
   * Once its window exists it sends the host "attached" event to the parent. Every message is logged as
     "<kind> <json>"; each "navigate" is answered with one "open" event (file = that bundle, line = the navigate
@@ -35,6 +36,7 @@ const
   SEND_TIMEOUT_MS = 2000;
   EXIT_USAGE = 2;
   EXIT_NO_WEBVIEW2 = 3;
+  EXIT_WEBVIEW_FAILED = 4;
   LOG_TRIES = 40;
   STUB_W = 200;
   STUB_H = 100;
@@ -226,6 +228,11 @@ begin
     Att.Hwnd:= NativeUInt(Wnd);
     Att.Pid:= GetCurrentProcessId;
     SendEvent(Wnd, EncodeChartEvent(Att));
+  end;
+  if LowerCase(ExtractFileName(ExcludeTrailingPathDelimiter(Bundle))).Contains('exit4') then
+  begin
+    SendEvent(Wnd, '{"v":1,"kind":"host","event":"error","text":"stub: WebView2 did not start"}');
+    Halt(EXIT_WEBVIEW_FAILED);
   end;
   while GetMessage(Msg, 0, 0, 0) do
   begin

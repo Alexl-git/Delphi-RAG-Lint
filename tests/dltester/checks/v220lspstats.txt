@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220LspStatsReportTest.T10_IntrinsicAndNamespaceTargetsAgree
+TDLV220LspStatsReportTest.T11_ValueKindExternalTargetStaysGap
+TDLV220LspStatsReportTest.T12_LibraryDbAnswersExternalTarget
+TDLV220LspStatsReportTest.T13_SecondLibraryDbIsConsulted
+TDLV220LspStatsReportTest.T14_TrendInRecordedOrder
+TDLV220LspStatsReportTest.T1_GapsGroupedByKind
+TDLV220LspStatsReportTest.T2_ConflictListsBothAnswers
+TDLV220LspStatsReportTest.T3_JsonShape
+TDLV220LspStatsReportTest.T4_NoDisagreementsEmptyReport
+TDLV220LspStatsReportTest.T5_StaleFactIgnored
+TDLV220LspStatsReportTest.T6_TrendPerVersion
+TDLV220LspStatsReportTest.T7_NoSidecarAndEmptyTrend
+TDLV220LspStatsReportTest.T8_ClassifySiteKinds
+TDLV220LspStatsReportTest.T9_ImplementationLineIsTheSameRoutine

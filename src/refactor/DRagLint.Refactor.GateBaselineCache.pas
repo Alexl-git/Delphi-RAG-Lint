@@ -83,6 +83,7 @@ procedure StoreGateBaseline(const pCacheFile, pFingerprint: string; const pOutco
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.StrUtils, System.RegularExpressions, System.Win.Registry,
   DRagLint.Core.StudioEnv, DRagLint.Core.Model, DRagLint.Core.DirWalk;
@@ -231,7 +232,7 @@ begin
   var Sha:= THashSHA1.Create;
   try
     var Platform:= if pPlatform = '' then CDefaultPlatform else LowerCase(pPlatform);
-    var Proj:= if SameText(ExtractFileExt(Project), '.dproj') and TFile.Exists(Project) then TFile.ReadAllText(Project) else '';
+    var Proj:= if SameText(ExtractFileExt(Project), '.dproj') and TFile.Exists(Project) then TSourceFile.ReadAllText(Project) else '';
     for var Tag: string in CProjectPathTags do
       for var V: string in TagValues(Proj, Tag) do AddFolders(V, Platform, ProjectDir, Root, Dirs);
     { the compiler configuration: rsvars.bat, EnvOptions.proj, the registry search path }
@@ -240,7 +241,7 @@ begin
     var Env:= TPath.Combine(GetEnvironmentVariable('APPDATA'), 'Embarcadero\BDS\' + ExtractFileName(Studio) + '\EnvOptions.proj');
     Sha.Update('envoptions|' + StatOf(Env) + #10);
     if TFile.Exists(Env) then
-      for var V: string in TagValues(TFile.ReadAllText(Env), 'DelphiLibraryPath') do AddFolders(V, Platform, ProjectDir, Root, Dirs);
+      for var V: string in TagValues(TSourceFile.ReadAllText(Env), 'DelphiLibraryPath') do AddFolders(V, Platform, ProjectDir, Root, Dirs);
     var Reg:= TRegistry.Create(KEY_READ);
     try
       Reg.RootKey:= HKEY_CURRENT_USER;
@@ -325,7 +326,7 @@ begin
       Items.AddElement(O);
     end;
     try
-      if not ForceDirectories(ExtractFilePath(pCacheFile)) then Exit;
+      if not TryCreateFolder(ExtractFilePath(pCacheFile)) then Exit;
       var Tmp:= pCacheFile + '.' + IntToStr(GetCurrentProcessId) + '.tmp';
       TFile.WriteAllText(Tmp, Root.ToJSON, TEncoding.UTF8);
       System.SysUtils.DeleteFile(pCacheFile);  // an absent entry is the normal case; the move below reports a real failure

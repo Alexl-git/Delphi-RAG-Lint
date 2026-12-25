@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV250LooksLikeClass25Test.V250LooksLikeClassCheck
+	.fix1 routine call ThenAlwaysLeaves(G) is not a class cast: no finding
+	.fix2 guard in ANOTHER routine no longer hides the unguarded cast: 1 finding
+	.tp1 POSITIVE CONTROL: unguarded TButton(Sender) still fires
+	.tp2 POSITIVE CONTROL: lower-prefixed class declared in the file (TfrmMain) still fires
+	.tp3 POSITIVE CONTROL: an is-guard in the SAME routine still suppresses (0)

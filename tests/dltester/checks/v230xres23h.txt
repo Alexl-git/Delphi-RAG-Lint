@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230xres23hTest.H1LibraryHelperOfScopedLibraryType
+TDLV230xres23hTest.H2LibraryHelperHidesTypeMember
+TDLV230xres23hTest.H3ScopedLibraryTypeOwnMember
+TDLV230xres23hTest.HC1ProjectTypeInScopeBindsProject
+TDLV230xres23hTest.HN1ProjectTypeInScopeIgnoresLibraryHelper
+TDLV230xres23hTest.HN2UndeclaredStaysUnbound
+TDLV230xres23hTest.T1LibraryTieUsedLastWins
+TDLV230xres23hTest.T2LibraryTieHelperHidesMember
+TDLV230xres23hTest.T3SpringUsedLastBindsSpring
+TDLV230xres23hTest.TN1SpringUsedLastIgnoresRtlHelper

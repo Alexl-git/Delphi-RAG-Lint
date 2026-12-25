@@ -390,6 +390,7 @@ procedure PublishLibraryDefaults;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DragLint.Plugin.IndexJob
   , DRagLint.Core.ContextDefaults
   , DragLint.Plugin.ManifestPaths { layout v2 phase 3: every manifest lookup }
@@ -434,7 +435,7 @@ begin
     Exit;
   end;
   try
-    Content  := TFile.ReadAllText(MPath);
+    Content  := TSourceFile.ReadAllText(MPath);
     AManifest:= TManifestIO.ParseText(Content, Located.RootDir);
     Result   := True;
   except
@@ -716,7 +717,7 @@ begin
         Continue;
       end;
 
-      Content:= TFile.ReadAllText(MPath);
+      Content:= TSourceFile.ReadAllText(MPath);
       OutDir := '';
       RootVal:= TJSONObject.ParseJSONValue(Content);
       if RootVal is TJSONObject then

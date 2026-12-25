@@ -1,0 +1,244 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT5as4BareCallOwnUsesTest.Check
+	.A1 uOwn FreeAndNil -> System.SysUtils.FreeAndNil
+	.A1 uOwn IntToStr -> System.SysUtils.IntToStr although the .dpr uses ELeaks
+	.A1 uOwn UpperCase -> System.SysUtils.UpperCase
+	.A2 uBoth IntToStr -> ELeaks.IntToStr (two visible units, the last listed wins)
+	.A3 CONTROL uFall LeakOnly still binds ELeaks.LeakOnly (fallback)
+	.A4 CONTROL uOwn Format -> System.SysUtils.Format
+	.A5 uTyped B.Go -> Lib.Box.TBox.Go (library type tie, own uses)
+	.A6 CONTROL uOwn NoSuchRoutine169 (declared nowhere) stays unbound
+	.V app index built
+	.V library index built
+	.V the sites were read (>= 6)
+@TDLT5as4CrossdbExternalTargetTest.Check
+	.CONTROL: without --library-db, external_target is EMPTY
+	.FP-CONSERVATIVE: a type no index declares gets NO external_target
+	.RESOLVED BY NAME: external_target = xdb_lib.TJsonThing.Create
+	.app index built (control run)
+	.app index built (cross-DB run)
+	.library index built
+	.no ref carries BOTH a local edge and an external_target
+	.the library db is reported as opened
+@TDLT5as4DocReturnsNestedScopeTest.Check
+	.NestedAccum does not appear
+	.NestedBool does not appear
+	.NestedCase does not appear
+	.NestedDeep does not appear
+	.NestedFwd does not appear
+	.NestedInt does not appear
+	.NestedPtr does not appear
+	.OuterValue IS reported (control)
+@TDLT5as4DocStaleParamTest.Check
+	.apply: reports extended
+	.facts block inserted (Called from: doc_stale_param.UseHandle)
+	.hand-typed "Gone" param KEPT with "param no longer exists" flag
+	.managed "Old" param DROPPED (not in signature)
+	.no "TODO" text anywhere in the output
+	.real param "X" preserved (hand desc "The kept param.")
+@TDLT5as4DocUnmarkedBlockTest.Check
+	.BASICSF shape: line 1 survives EXACTLY
+	.BASICSF shape: line 2 survives EXACTLY
+	.BASICSF shape: line 3 survives EXACTLY
+	.BASICSF shape: line 4 survives EXACTLY
+	.BASICSF shape: line 5 survives EXACTLY
+	.BASICSF shape: line 6 survives EXACTLY
+	.BASICSF shape: line 7 survives EXACTLY
+	.BASICSF shape: line 8 survives EXACTLY
+	.BASICSF shape: line 9 survives EXACTLY
+	.BASICSF shape: the re-raise is documented as cref="Exception", not "E"
+	.CONTROL: the engine ADDED a facts fence
+	.CONTROL: the engine ADDED its mined exception cref EOther (repair path ran)
+	.CONTROL: the file changed at all
+	.IDEMPOTENT: reindex + a second --apply is byte-identical
+	.INVERSE: strip(apply(original)) holds exactly the original lines (order aside)
+	.INVERSE: the canonical-order block is restored byte-identical AND in order
+	.document --apply exits 0
+	.document --strip --apply exits 0
+	.hand-written line 1 survives EXACTLY
+	.hand-written line 10 survives EXACTLY
+	.hand-written line 2 survives EXACTLY
+	.hand-written line 3 survives EXACTLY
+	.hand-written line 4 survives EXACTLY
+	.hand-written line 5 survives EXACTLY
+	.hand-written line 6 survives EXACTLY
+	.hand-written line 7 survives EXACTLY
+	.hand-written line 8 survives EXACTLY
+	.hand-written line 9 survives EXACTLY
+	.hand-written lines keep their original relative order
+	.index exits 0
+	.no hand-written tag gained an engine marker
+	.the authors spelling param name Count is NOT re-spelled to COunt
+@TDLT5as4DocXmlEscapeTest.Check
+	.IDEMPOTENT: file bytes identical after run 2 vs run 1
+	.apply #1: exit 0
+	.generated doc comments are well-formed XML
+	.hand-written remarks prose preserved
+	.hand-written summary preserved
+	.has managed facts block (AUTO_BEGIN)
+	.message is XML-escaped in managed block
+	.raw unescaped message NOT in generated doc lines
+@TDLT5as4DocrulesCatalogTest.Check
+	.built-in rule count = 494
+	.doc-drift category=documentation
+	.doc-drift default_enabled=true (ON)
+	.doc-drift fixable=true
+	.doc-drift present
+	.doc-drift source=builtin
+	.doc-param-no-description category=documentation
+	.doc-param-no-description default_enabled=true
+	.doc-param-no-description default_severity=warning
+	.doc-param-no-description fixable=false
+	.doc-param-no-description present
+	.doc-param-no-description source=builtin
+	.doc-param-not-in-signature category=documentation
+	.doc-param-not-in-signature default_enabled=true
+	.doc-param-not-in-signature default_severity=error
+	.doc-param-not-in-signature present
+	.doc-param-not-in-signature source=builtin
+	.exactly 8 documentation-category built-ins
+	.missing-doc category=documentation
+	.missing-doc default_enabled=false (OFF)
+	.missing-doc fixable=true (single-fix)
+	.missing-doc present
+	.missing-doc source=builtin
+	.rules --json has a rules array
+@TDLT5as4FindCallersBoundWritesTest.Check
+	.E1: kTwo bare enum read lists with mode = read
+	.E2: kOne qualified enum read lists with mode = read
+	.FFlag: every (file, line) appears once
+	.FFlag: no mode=write row outside the fixture write sites
+	.GCount: every (file, line) appears once
+	.GCount: no mode=write row outside the fixture write sites
+	.R1: FFlag lists the dotted read with mode = read
+	.R2: FFlag lists the property read with mode = read
+	.W1 is one write ref of FFlag, BOUND to uFlag.TThing.FFlag
+	.W1: FFlag lists the site (caller uFlag.TThing.SetIt)
+	.W1: mode = write
+	.W2 is listed exactly ONCE
+	.W2 is one member-access ref of FFlag, BOUND to uFlag.TThing.FFlag
+	.W2: FFlag lists the site (caller uFlag.Reset)
+	.W2: mode = write
+	.W3 is one write ref of GCount, BOUND to uFlag.GCount
+	.W3: GCount lists the site (caller uFlag.Bump)
+	.W3: mode = write
+	.W4 is one write ref of GCount, BOUND to uFlag.GCount
+	.W4: GCount lists the site (caller uUser.UseAll)
+	.W4: mode = write
+	.all rows carry mode read|write
+	.fixture health: W2 owns a member_accesses row
+	.index exits 0
+	.index reported no parse errors
+	.kOne: every (file, line) appears once
+	.kTwo: every (file, line) appears once
+@TDLT5as4FixNewrulesTest.Check
+	.[as-tobject]: applied=true
+	.[as-tobject]: line 14 is the fixed text
+	.[as-tobject]: targeted finding present
+	.[assigned-free] line 18 (Authenticated) untouched
+	.[assigned-free]: applied=true
+	.[assigned-free]: line 16 is the fixed text
+	.[assigned-free]: targeted finding present
+	.[bc:<>False]: applied=true
+	.[bc:<>False]: line 13 is the fixed text
+	.[bc:<>False]: targeted finding present
+	.[bc:<>True]: applied=true
+	.[bc:<>True]: line 15 is the fixed text
+	.[bc:<>True]: targeted finding present
+	.[bc:=False]: applied=true
+	.[bc:=False]: line 14 is the fixed text
+	.[bc:=False]: targeted finding present
+	.[bc:=True]: applied=true
+	.[bc:=True]: line 12 is the fixed text
+	.[bc:=True]: targeted finding present
+	.[bc:compound]: applied=true
+	.[bc:compound]: line 16 is the fixed text
+	.[bc:compound]: targeted finding present
+	.[kw-casing]: applied=true
+	.[kw-casing]: line 12 is the fixed text
+	.[kw-casing]: targeted finding present
+	.[not-not]: applied=true
+	.[not-not]: line 12 is the fixed text
+	.[not-not]: targeted finding present
+	.[off-by-one]: applied=true
+	.[off-by-one]: line 14 is the fixed text
+	.[off-by-one]: targeted finding present
+@TDLT5as4FixStaleIndexGuardTest.Check
+	.stale-guard: bare else line still intact
+	.stale-guard: db built
+	.stale-guard: end. still intact
+	.stale-guard: exit code 0
+	.stale-guard: file differs from the original only in letter case (no corruption)
+	.stale-guard: glyActive still present at both sites (any casing)
+	.stale-guard: if not Err then still intact
+	.stale-guard: index exits 0
+	.stale-guard: no identifier glued onto the begin keyword
+	.stale-guard: no identifier glued onto the do keyword
+	.stale-guard: no identifier glued onto the else keyword
+	.stale-guard: no identifier glued onto the end keyword
+	.stale-guard: no identifier glued onto the then keyword
+	.stale-guard: shifted file has else at the stale reference line 25
+	.stale-guard: the stale-position skip is reported
+@TDLT5as4FixableCatalogTest.Check
+	.boolean-comparison-true fixable=true
+	.const-casing fixable=true
+	.cyclomatic-complexity fixable=false
+	.doc-drift fixable=true
+	.every id in fixable-ids.txt is fixable
+	.field-name-prefix fixable=true
+	.fixable-ids.txt has no duplicate ids
+	.local-field-prefix fixable=true
+	.local-var-casing fixable=true
+	.method-pascalcase fixable=true
+	.missing-doc fixable=true
+	.nil-comparison fixable=true
+	.no fixable rule is absent from fixable-ids.txt
+	.off-by-one-count fixable=true
+	.param-name-prefix fixable=true
+	.raise-bare-exception fixable=true
+	.redundant-as-tobject fixable=true
+	.redundant-assigned-free fixable=true
+	.redundant-cast fixable=true
+	.redundant-not-not fixable=true
+	.redundant-parentheses fixable=true
+	.reserved-word-casing fixable=true
+	.self-assignment fixable=true
+	.type-name-prefix fixable=true
+	.unused-local fixable=true
+	.uppercase-compare fixable=true
+	.uppercase-compare-always-false fixable=true
+	.uppercase-compare-always-false severity=error
+@TDLT5as4InlineVarCtorBindTest.Check
+	.C1  Bar binds uDefs.TFoo.Bar
+	.N1 two used units declare TAmb: the last-used unit wins -> uAmb2.TAmb.Bar
+	.N10  Mk stays unbound: a self reference, which must also terminate
+	.N11  Bar stays unbound: a generic parameter is not a type name
+	.N12  Bar stays unbound: a procedure yields nothing
+	.N13  Bar stays unbound: the return type is ambiguous where the local reads it
+	.N14  Bar stays unbound: a local value shadows the routine of the name
+	.N2 a cast after the chain types X as the cast: no edge, type text IThing
+	.N3  Bar stays unbound: a call around the constructor types X as F's TObject result
+	.N4  Bar stays unbound: a for-in var is the element type
+	.N5  Bar stays unbound: a self reference is not a type
+	.N6  Bar stays unbound: a local value shadows the type of the name
+	.N7  Bar stays unbound: a member the chain does not declare
+	.N8  Add stays unbound: an unknown head that does not read as a type name
+	.N9  Bar stays unbound: overloads that disagree on the return type
+	.R1  Bar binds uDefs.TFoo.Bar
+	.R10  Base binds uDefs.TBase.Base
+	.R11 a type the project does not declare: no edge, its NAME is recorded
+	.R2  Bar binds uDefs.TFoo.Bar
+	.R3  Bar binds uDefs.TKid.Bar
+	.R4  Bar binds uDefs.TFoo.Bar
+	.R5  Ping binds uDefs.TInner.Ping
+	.R6  Bar binds uDefs.TFoo.Bar
+	.R7  Put binds uDefs.TBox.Put
+	.R8  Ping binds uDefs.TInner.Ping
+	.R8N TFac.Create is a class FUNCTION: X is a TInner, never a TFac
+	.R9  Bar binds uDefs.TFoo.Bar
+	.S1  Bar binds uDefs.TFoo.Bar
+	.S2  Ping binds uDefs.TInner.Ping
+	.S3  Bar binds uDefs.TFoo.Bar
+	.S4  Ping binds uDefs.TInner.Ping
+	.V the fixture index was built

@@ -3,8 +3,8 @@ unit DLT.Misc.OracleCorpus;
 /// <summary>Preprocessor corpus under a fixed profile (--define win64 --define unicode): output length
 /// equals input length for six tricky fixtures, plus a byte diff against the JS oracle.</summary>
 /// <remarks>Twin of tests\preprocess\run_oracle_corpus.ps1 (12 checks -> 12 tests via TestCase: 6 length,
-/// 6 oracle diff; an oracle test FAILS, never passes, when node or the JS oracle is absent (ORACLE23); two
-/// positive controls prove the failure fires.
+/// 6 oracle diff; without node or the JS oracle an oracle test is a SKIP that names what is missing, and it FAILS when
+/// DRAGLINT_PP_ORACLE names an oracle that is not there; three controls hold both).
 /// Category misc.</remarks>
 
 interface
@@ -46,8 +46,10 @@ type
     [TestCase('strings_with_braces', 'strings_with_braces')]
     [TestCase('comment_dollar', 'comment_dollar')]
     procedure OracleDiff(const pName: string);
-    /// <summary>Positive control: with the oracle absent, RequireOracleAt FAILS the test (ETestFailure naming the reason).</summary>
-    [Test] procedure AbsentOracleFails;
+    /// <summary>An oracle the caller named (DRAGLINT_PP_ORACLE) that is not there FAILS the test: a wrong path is no skip.</summary>
+    [Test] procedure NamedOracleThatIsNotThereFails;
+    /// <summary>With no oracle named and none in the repo the comparison is a SKIP that says what is missing, never a pass and never red.</summary>
+    [Test] procedure AbsentOracleSkipsWithReason;
     /// <summary>Positive control: with node and preprocess.js present, RequireOracleAt does not raise.</summary>
     [Test] procedure PresentOracleDoesNotFail;
   end;
@@ -96,25 +98,33 @@ begin
   Assert.AreEqual(TMisc.Oracle(Fixture(pName), PROFILE, FWork), Run(pName), pName + ': Pascal bytes === JS bytes');
 end;
 
-procedure TDLMiscOracleCorpusTest.AbsentOracleFails;
+procedure TDLMiscOracleCorpusTest.NamedOracleThatIsNotThereFails;
 begin
-  Assert.WillRaise(
-    procedure
-    begin
-      TMisc.RequireOracleAt(True, FWork + '\no-such-oracle\preprocess.js');
-    end, ETestFailure);
-  Assert.WillRaise(
-    procedure
-    begin
-      TMisc.RequireOracleAt(False, FWork + '\no-such-oracle\preprocess.js');
-    end, ETestFailure);
+  for var Node: Boolean in [True, False] do
+    Assert.WillRaise(
+      procedure
+      begin
+        TMisc.RequireOracleAt(Node, FWork + '\no-such-oracle\preprocess.js', FWork + '\no-such-oracle');
+      end, ETestFailure);
+end;
+
+procedure TDLMiscOracleCorpusTest.AbsentOracleSkipsWithReason;
+begin
+  var Text: string:= '';
+  try
+    TMisc.RequireOracleAt(True, FWork + '\no-such-oracle\preprocess.js', '');
+  except
+    on E: ETestPass do Text:= E.Message; { how DUnitX ends a test early; DLT.RunLogger books it as a skip }
+  end;
+  Assert.StartsWith('SKIP: preprocessor oracle not here', Text);
+  Assert.Contains(Text, 'no-such-oracle\preprocess.js', 'the reason names what is missing');
 end;
 
 procedure TDLMiscOracleCorpusTest.PresentOracleDoesNotFail;
 begin
   var Js: string:= TPath.Combine(FWork, 'fake-preprocess.js');
   TMisc.Put(Js, '// stand-in');
-  TMisc.RequireOracleAt(True, Js);
+  TMisc.RequireOracleAt(True, Js, FWork);
   Assert.AreEqual('', TMisc.OracleWhy(True, Js), 'no reason when node and preprocess.js exist');
 end;
 

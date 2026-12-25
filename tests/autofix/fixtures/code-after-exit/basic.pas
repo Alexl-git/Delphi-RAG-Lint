@@ -13,7 +13,6 @@ begin
     Writeln('a');
     Exit;
     Writeln('dead1');
-    { dead note }
     Writeln('dead2');
   end;
   Writeln('live');

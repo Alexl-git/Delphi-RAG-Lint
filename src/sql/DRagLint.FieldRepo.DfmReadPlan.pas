@@ -677,6 +677,7 @@ function FrFieldPropGroups(const pProps: string): TArray<string>;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -1460,7 +1461,7 @@ begin
   VPas := LowerCase(ChangeFileExt(pFile, '.pas'));
   if FUnitTexts.TryGetValue(VPas, Result) then
     Exit;
-  Result := if TFile.Exists(VPas) then TFile.ReadAllText(VPas) else '';
+  Result := if TFile.Exists(VPas) then TSourceFile.ReadAllText(VPas) else '';
   FUnitTexts.Add(VPas, Result);
 end;
 
@@ -3320,7 +3321,7 @@ var
   VLine: string;
 begin
   try
-    VGrid := ReadGridForm(TFile.ReadAllBytes(pForm.FileName), pForm.FileName, '');
+    VGrid := ReadGridForm(TSourceFile.ReadAllBytes(pForm.FileName), pForm.FileName, '');
   except
     on E: EDfmWriteError do
     begin

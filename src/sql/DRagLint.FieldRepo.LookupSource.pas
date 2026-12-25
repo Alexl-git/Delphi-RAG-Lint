@@ -392,6 +392,7 @@ function LookupRouteProof(const pServerUnit, pTable: string): TLookupRoute;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -590,7 +591,7 @@ begin
         pEvidence := pEvidence + [Ev('dfm', 'an ancestor DFM is not readable: ' + string.Join('; ', VAncestry.Notes), False)];
       Break;
     end;
-    VDoc := TDfmDocument.Create(TFile.ReadAllBytes(VNext), ExtractFileName(VNext));
+    VDoc := TDfmDocument.Create(TSourceFile.ReadAllBytes(VNext), ExtractFileName(VNext));
     try
       VBlock := FindBlock(VDoc, pDataset.Name);
       if VBlock > 0 then
@@ -622,7 +623,7 @@ begin
   try
     try
       VForm := LoadDfmForm(pFile);
-      VDoc := TDfmDocument.Create(TFile.ReadAllBytes(pFile), ExtractFileName(pFile));
+      VDoc := TDfmDocument.Create(TSourceFile.ReadAllBytes(pFile), ExtractFileName(pFile));
       VNext := 1;
       for VDataset in VForm.Datasets do
       begin
@@ -889,7 +890,7 @@ end;
 
 function ReadText(const pFile: string): string;
 begin
-  Result := if FileExists(pFile) then TFile.ReadAllText(pFile) else '';
+  Result := if FileExists(pFile) then TSourceFile.ReadAllText(pFile) else '';
 end;
 
 { The DFMs of the ancestor chain of a form (they are the form itself at run time, never a module of it). }
@@ -1086,7 +1087,7 @@ begin
     Result.Line := 0;
     if FileExists(Result.UnitFile) then
     begin
-      VLines := TFile.ReadAllLines(Result.UnitFile);
+      VLines := TSourceFile.ReadAllLines(Result.UnitFile);
       for VI := 0 to High(VLines) do
         if TRegEx.IsMatch(VLines[VI], '^\s*' + TRegEx.Escape(VComponent) + '\s*:', [roIgnoreCase]) then
         begin
@@ -1100,7 +1101,7 @@ begin
       Exit;
     end;
   end;
-  VLines := if FileExists(Result.UnitFile) then TFile.ReadAllLines(Result.UnitFile) else nil;
+  VLines := if FileExists(Result.UnitFile) then TSourceFile.ReadAllLines(Result.UnitFile) else nil;
   Result.Accepted := pOptions.Facts.HasReviewMarker(Result.UnitFile, Result.Line, RULE_ID)
     or ((Result.Line <= Length(VLines)) and TRegEx.IsMatch(VLines[Result.Line - 1], '\bdl:ok\b[^\r\n]*\b' + RULE_ID + '\b'));
   if (not Result.Accepted) and (Result.Line <= Length(VLines)) then
@@ -1431,7 +1432,7 @@ begin
     Result.Reason := 'the server unit is not found: ' + pServerUnit
   else
     try
-      VText := TFile.ReadAllText(pServerUnit);
+      VText := TSourceFile.ReadAllText(pServerUnit);
     except
       on E: Exception do
         Result.Reason := 'the server unit is not readable: ' + E.Message;

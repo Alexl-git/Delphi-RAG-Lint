@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260PrivateAndForms.ActingControllersSilent
+TDLV260PrivateAndForms.ImplementationClassMemberSilent
+TDLV260PrivateAndForms.ImplementationClassOwnUseFires
+TDLV260PrivateAndForms.InterfaceClassMemberFires
+TDLV260PrivateAndForms.PartsOfParentSilent
+TDLV260PrivateAndForms.SharedFormUnusedEverywhereFires
+TDLV260PrivateAndForms.SharedFormUsedByOtherProjectSilent
+TDLV260PrivateAndForms.UnlinkedComponentsFire
+TDLV260RequiredPackages.EntityPairsSilent
+TDLV260RequiredPackages.LookupFindsTypes
+TDLV260RequiredPackages.PlainPairFires
+TDLV260RequiredPackages.RequiredPackageUnitsSilent
+TDLV260RequiredPackages.UnitOfUnrequiredPackageFires
+TDLV260RequiredPackages.UnknownAncestorFires
+TDLV260RequiredPackages.UnknownUnitFires

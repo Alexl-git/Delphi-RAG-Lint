@@ -1,0 +1,27 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260Doctwice26ApplyTwiceTest.EmptyReturnsIsFilledOnce
+TDLV260Doctwice26ApplyTwiceTest.HandReturnsKeepsFactLine
+TDLV260Doctwice26ApplyTwiceTest.HandTextSurvives
+@TDLV260Doctwice26ApplyTwiceTest.SecondRunChangesNothing
+	.all four
+	.control: hand text only
+	.control: no comment
+	.param
+	.param + returns
+	.remarks
+	.returns
+	.returns + remarks
+	.returns beside an example
+	.returns over two lines
+	.returns with a space
+	.summary
+	.summary + returns
+TDLV260Doctwice26StaleTagsTest.AbsentReturnsIsSilent
+TDLV260Doctwice26StaleTagsTest.HandReturnsIsSilent
+TDLV260Doctwice26StaleTagsTest.MissingExceptionFires
+TDLV260Doctwice26StaleTagsTest.MissingProofAloneIsSilent
+TDLV260Doctwice26StaleTagsTest.ShortObservedListFires
+TDLV260Doctwice26StaleTagsTest.SiblingAloneIsSilent
+TDLV260Doctwice26StaleTagsTest.StaleExceptionFires
+TDLV260Doctwice26StaleTagsTest.UnqualifiedCalleeAloneIsSilent

@@ -5,5 +5,6 @@
 ((raise
   exception: (exprCall
     entity: (exprDot
-      lhs: (identifier) @cls))) @warn
-  (#eq? @cls "Exception"))
+      lhs: (_) @cls))) @warn
+  ; 2.7: the unit-qualified name (SysUtils.Exception, System.SysUtils.Exception) is the same class.
+  (#match? @cls "^(?i)((System\\.)?SysUtils\\.)?Exception$"))

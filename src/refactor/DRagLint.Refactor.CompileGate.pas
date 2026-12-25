@@ -765,6 +765,8 @@ procedure CloseGateStandDown;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding,
   System.IOUtils, System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math,
   System.Generics.Collections,
   DRagLint.Convert.Backup, DRagLint.Core.StudioEnv, DRagLint.Refactor.GateBaselineCache, DRagLint.Refactor.TextEdit, DRagLint.Diagnostics.CompileCheck;  // dl:ok circular-uses@271d -- REVIEWED 2026-12-21 implementation-section back-reference between the gate and its baseline cache; no interface cycle
@@ -1003,7 +1005,7 @@ begin
     SA.nLength:= SizeOf(SA);
     SA.lpSecurityDescriptor:= nil;
     SA.bInheritHandle:= True;
-    ForceDirectories(ExtractFilePath(pOutFile));  // dl:ok ignored-must-use-result@93bb -- moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
+    TryCreateFolder(ExtractFilePath(pOutFile));
     Output:= CreateFile(PChar(pOutFile), GENERIC_WRITE, FILE_SHARE_READ, @SA, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if Output = INVALID_HANDLE_VALUE then RaiseLastOSError;
     SI.dwFlags   := SI.dwFlags or STARTF_USESTDHANDLES;
@@ -1090,7 +1092,7 @@ begin
     Project:= ChangeFileExt(Project, '.dproj');
   var Log:= ExpandFileName(pLogPath);
   var Bat:= ChangeFileExt(Log, '.bat');
-  ForceDirectories(ExtractFilePath(Log));  // dl:ok ignored-must-use-result@50ff -- REVIEWED 2026-12-23 SELFLZ24: moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
+  TryCreateFolder(ExtractFilePath(Log));
   System.SysUtils.DeleteFile(Log); // a stale log of an earlier run must not be read as this one's; absent = fine
   TFile.WriteAllText(Bat, string.Join(#13#10, [
     '@echo off',
@@ -1366,7 +1368,7 @@ begin
   end;
   if Length(Missing) = 0 then Exit;
   pTx.CreatedDirs:= pTx.CreatedDirs + Missing;
-  ForceDirectories(pDir);  // dl:ok ignored-must-use-result@9e30 -- moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
+  TryCreateFolder(pDir);
 end;
 
 // The backups of pChanged (NextBackupName siblings) and the recovery.txt block, before any write. 2.2 D07: the block
@@ -1512,7 +1514,7 @@ begin
       { everything is read before anything is written: a missing staged file fails here }
       for var P in DistinctPaths(pTouched) do
       begin
-        var Orig:= TFile.ReadAllBytes(P);
+        var Orig:= TSourceFile.ReadAllBytes(P);
         pTx.Held     := pTx.Held + [P];
         pTx.Originals:= pTx.Originals + [Orig];
         pTx.Stamps   := pTx.Stamps + [TFile.GetLastWriteTimeUtc(P)];
@@ -1683,7 +1685,7 @@ var
       for var Pair in Marks do
       begin
         var Clean: TBytes;
-        if WithoutProof(TFile.ReadAllBytes(Pair.Key), ProofDirective(ProofToken(Tag, Pair.Value)), Clean) then
+        if WithoutProof(TSourceFile.ReadAllBytes(Pair.Key), ProofDirective(ProofToken(Tag, Pair.Value)), Clean) then
           TFile.WriteAllBytes(Pair.Key, Clean);
       end;
     except
@@ -1785,7 +1787,7 @@ begin
         if not Wanted.TryGetValue(LowerCase(ExpandFileName(pPath)), Result) then raise EInOutError.CreateFmt('nothing staged for %s', [pPath]);
         { the build proof: a source file the rewrite changes or creates carries a hint directive through build 2; a read
           failure raises into WriteStaged, which rolls back and names it }
-        if IsProvable(pPath, Result) and (not TFile.Exists(pPath) or not SameBytes(Result, TFile.ReadAllBytes(pPath))) then
+        if IsProvable(pPath, Result) and (not TFile.Exists(pPath) or not SameBytes(Result, TSourceFile.ReadAllBytes(pPath))) then
         begin
           var Index:= Marks.Count + 1;
           Marks.AddOrSetValue(LowerCase(pPath), Index);

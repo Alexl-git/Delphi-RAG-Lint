@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLT4fs0CommonSelfTest.FrameCountsUtf8Bytes
+TDLT4fs0CommonSelfTest.GuardKnowsRealDbs
+TDLT4fs0CommonSelfTest.LspSessionAnswers
+TDLT4fs0CommonSelfTest.McpSessionAnswers
+TDLT4fs0CommonSelfTest.ParseFramedTwoFrames
+TDLT4fs0CommonSelfTest.ParseLinesObjectsOnly
+TDLT4fs0CommonSelfTest.PipeLspLive
+TDLT4fs0CommonSelfTest.PipeServeLive
+TDLT4fs0CommonSelfTest.ScratchCopyCopies

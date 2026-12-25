@@ -258,6 +258,7 @@ function LockSitesJson(const pRoutines: TArray<TRoutineLockSites>): string;  // 
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.IOUtils
   , System.Math
@@ -715,7 +716,7 @@ var
 begin
   if not FLines.TryGetValue(pFileId, Lines) then
   begin
-    Lines:= if TFile.Exists(pPath) then TFile.ReadAllLines(pPath) else nil;
+    Lines:= if TFile.Exists(pPath) then TSourceFile.ReadAllLines(pPath) else nil;
     FLines.Add(pFileId, Lines);
   end;
   Result:= if InRange(pLine, 1, Length(Lines)) then Lines[pLine - 1] else '';

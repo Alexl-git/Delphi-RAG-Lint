@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV270FpHarv27ATest.GeneratedRoutineShell
+@TDLTV270FpHarv27ATest.HitLinesOnly
+	.concat: a loop the source bounds is silent
+	.concat: failed rows of a test are silent
+	.concat: the same code in production
+	.dpr: Contest is no test
+	.dpr: console test program is silent
+	.dpr: console tool
+	.dpr: test name without console
+	.drift: a callback argument raises
+	.envy: fixture class and set-up are silent
+	.envy: the creator is silent
+	.narrow: count and index of a container

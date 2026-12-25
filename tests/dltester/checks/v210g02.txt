@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210G02Test.DotColoursByCommunity
+TDLV210G02Test.GraphifyNodesCarryTheCommunity
+TDLV210G02Test.GraphmlAndCypherCarryTheCommunity
+TDLV210G02Test.JsonAndHtmlCarryTheCommunity
+TDLV210G02Test.MermaidIsRefusedAndHelpListsIt
+TDLV210G02Test.WithoutTheFlagNothingChanges

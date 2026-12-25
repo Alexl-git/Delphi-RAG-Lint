@@ -34,6 +34,10 @@ type
     /// <param name="pXml">XML text.</param>
     /// <returns>False for a file cut off by a crash.</returns>
     class function Complete(const pXml: string): Boolean; static;
+    /// <summary>How many tests were skipped for which reason.</summary>
+    /// <param name="pCases">Test cases of one or many shards.</param>
+    /// <returns>Lines 'count x reason', the most frequent first; empty when nothing was skipped.</returns>
+    class function SkipReasons(const pCases: TArray<TDLBTestCase>): TArray<string>; static;
   end;
 
 const
@@ -49,7 +53,8 @@ uses
   System.StrUtils,
   System.Character,
   System.RegularExpressions,
-  System.Generics.Collections;
+  System.Generics.Collections,
+  System.Generics.Defaults;
 
 const
   TAG_SUITE = '<test-suite';
@@ -151,6 +156,32 @@ end;
 class function TDLBTestXml.Complete(const pXml: string): Boolean;
 begin
   Result:= pXml.TrimRight.EndsWith('</test-results>');
+end;
+
+class function TDLBTestXml.SkipReasons(const pCases: TArray<TDLBTestCase>): TArray<string>;
+begin
+  var Counts: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  try
+    for var C: TDLBTestCase in pCases do
+    begin
+      if C.Verdict <> tvSkip then Continue;
+      var Why: string:= if C.Text.Trim = '' then '(no reason given)' else C.Text.Trim;
+      var N: Integer:= 0;
+      Counts.TryGetValue(Why, N);
+      Counts.AddOrSetValue(Why, N + 1);
+    end;
+    var Rows: TArray<TPair<string, Integer>>:= Counts.ToArray;
+    TArray.Sort<TPair<string, Integer>>(Rows, TComparer<TPair<string, Integer>>.Construct(
+      function(const pA, pB: TPair<string, Integer>): Integer
+      begin
+        Result:= pB.Value - pA.Value;
+        if Result = 0 then Result:= CompareStr(pA.Key, pB.Key);
+      end));
+    Result:= nil;
+    for var R: TPair<string, Integer> in Rows do Result:= Result + [Format('%5d x %s', [R.Value, R.Key])];
+  finally
+    Counts.Free;
+  end;
 end;
 
 class function TDLBTestXml.Cases(const pXml, pErr: string): TArray<TDLBTestCase>;  // dl:ok method-order@8a56 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller

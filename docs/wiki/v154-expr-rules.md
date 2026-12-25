@@ -25,7 +25,18 @@ different operands.
 `(X > 5) and (X < 3)`, `(X = 1) and (X = 2)`, `(X = 1) and (X <> 1)`: comparisons of one variable with literals in one
 `and` chain that cannot all hold, so the whole chain is always False. The variable is a name or a dotted name, the literal a
 number (also `$FF`, negative, left of the operator). Intervals are judged over the reals, so `(X > 5) and (X < 6)` stays
-silent although no integer fits. Silent for `or`, for two variables, and for a call on either side.
+silent although no integer fits. Silent for two variables and for a call on either side.
+
+Since 2.7 the rule also reports:
+
+* an `or` chain that is always True: `(X <> 1) or (X <> 2)`, `(X < 5) or (X > 3)`, `(K <> kRed) or (K <> kBlue)`;
+* an `and` chain over enumeration values, Booleans and strings: `(K = kRed) and (K = kBlue)`, `B and not B`;
+* a test an earlier one has already decided: the second test in `if X > 5 then .. else if X > 10 then ..` is always False,
+  the inner one in `if X = 1 then if X = 2 then ..` too, and so is a repeated `if B then .. if not B` inside its own branch.
+
+The earlier test counts only while nothing can have changed the variable: an assignment, a `var` / `out` argument, a loop
+around it, a label, or, for a field or a unit variable, any call in between ends it. A last `else if` that is always True and
+has no `else` behind it, or one that only raises, is silent: it documents the remaining case.
 
 ## boolean-comparison-precedence (warning, bug-patterns)
 
@@ -43,6 +54,7 @@ and for reads inside a nested routine or an anonymous method.
 ## warnings-off-not-restored (hint, bug-patterns)
 
 A `{$WARNINGS OFF}` (or `(*$WARNINGS OFF*)`) with no `{$WARNINGS ON}` after it in the file hides every warning after it.
+Since 2.7 `{$HINTS OFF}` without `{$HINTS ON}` is reported the same way.
 Reported at the directive. Silent when the switch is restored later in the same file (also in another conditional
 branch), when only the final `end.` follows it, for directives in strings and comments, and for include files (they are
 not linted on their own). Library units are not told apart: add them to the lint exclusions.

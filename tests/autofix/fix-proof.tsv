@@ -1,0 +1,34 @@
+# Fixable rules whose fix is proven by a test instead of a fixture folder: rule id, TAB, DLTester unit (under tests\dltester\areas).
+# Read by DLT.V270claims27b.FixCoverage. A new fixable rule gets a fixture (tests\autofix\fixtures, or tests\autofix\v270-linedel when
+# its fix deletes lines); a row here is for a fix that a fixture folder cannot show (project-wide renames, doc comments, forms).
+argument-equals-default	v210rulemod\DLT.V210rulemod.DefaultArgument.pas
+case-magic-numbers	t3s7\DLT.T3s7.V152XconstFix.pas
+comparison-plus-one	v210rulemod\DLT.V210rulemod.PlusOneCompare.pas
+const-casing	t2c2\DLT.T2c2.ConstCasingWordFix.pas
+dfm-password-edit-unmasked	d2b1\DLT.D2b1.DfmPasswordEditUnmasked.pas
+doc-drift	d2b3\DLT.D2b3.DriftStaleCalleeSkipped.pas
+doc-engine-refresh	d2b3\DLT.D2b3.FactLineLengthGuard.pas
+exception-create-format	v210rulemod\DLT.V210rulemod.ExceptionFormat.pas
+extract-constant	t3s7\DLT.T3s7.V152XconstFix.pas
+field-name-prefix	t2g1\DLT.T2g1.NamingPrefixAutofix.pas
+format-string-not-formatted	fix\DLT.Fix.V151WidScmFixers.pas
+hand-written-rtl-loop	v210rulemod\DLT.V210rulemod.RtlLoop.pas
+index-possibly-out-of-range	t4as5\DLT.T4as5.V152Idxrange.pas
+large-magic-number	t3s7\DLT.T3s7.V152XconstFix.pas
+local-field-prefix	t4bs1\DLT.T4bs1.LocalFieldPrefixAutofix.pas
+local-var-casing	t4e10\DLT.T4e10.V166GateBRenameProof.pas
+loop-var-too-narrow	t3s10\DLT.T3s10.V165RcaLoopfix.pas
+magic-literal	t3s7\DLT.T3s7.V152XconstFix.pas
+manual-min-max	v210rulemod\DLT.V210rulemod.ManualMinMax.pas
+method-pascalcase	t3s4\DLT.T3s4.RenameOtherPaths.pas
+missing-doc	fix\DLT.Fix.MissingDocFix.pas
+param-name-prefix	t2g1\DLT.T2g1.NamingPrefixAutofix.pas
+parameter-type-too-wide	t210c18\DLT.T210c18.V152Ptw.pas
+raise-bare-exception	t4fs1\DLT.T4fs1.ExceptionUnitWriter.pas
+redundant-cast	t4e8\DLT.T4e8.RefactRedundantCast.pas
+setfocus-in-formcreate	t3s10\DLT.T3s10.V165Rcd.pas
+shared-marker-legacy-shape	fix\DLT.Fix.V151WidScmFixers.pas
+type-name-prefix	t2g1\DLT.T2g1.NamingPrefixAutofix.pas
+unit-missing-from-uses	t4ds5\DLT.T4ds5.UnitMissingFromUses.pas
+uses-movable-to-implementation	t4bs4\DLT.T4bs4.UsesMovableToImplementation.pas
+virtual-never-overridden	t3s11\DLT.T3s11.VirtualNeverOverridden.pas

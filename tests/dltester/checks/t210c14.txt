@@ -1,0 +1,50 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT210c14ForinSiteTest.TT210c14ForinSiteCheck
+	.N1 member-access Current over an iterable named Current is implicit
+	.N2 call MoveNext over an iterable named MoveNext is implicit
+	.N3 call GetEnumerator over an iterable named GetEnumerator is implicit
+	.N4 member-access Current over Current.Items is implicit
+	.NC1 the iterable's own read of Current (receiver '') is not implicit
+	.NC10 an iterable that merely starts with the word (Currently) does not count
+	.NC2 explicit E.Current (receiver E) is not implicit
+	.NC3 explicit E.MoveNext (receiver E) is not implicit
+	.NC4 explicit L.GetEnumerator().Current (after a dot) is not implicit
+	.NC5 explicit Current.GetEnumerator().Current (after a dot) is not implicit
+	.NC6 explicit GetEnumerator.GetEnumerator, second word (after a dot) is not implicit
+	.NC7 a bare GetEnumerator call (receiver '') is not implicit
+	.NC8 a too-long receiver answers as the text-only test (False here)
+	.NC9 MoveNext whose receiver lacks the enumerator suffix is not implicit
+	.PC1 Current over FItems is implicit
+	.PC2 Current over CurrentList is implicit
+	.PC3 another name is never implicit
+	.PC4 text-only overload unchanged: Current over FItems
+	.harness builds (dcc64 -B, engine source folders on -U)
+	.harness exit code 0 (PASS)
+@TDLT210c14ForwardStubPairingTest.TT210c14ForwardStubPairingCheck
+	.S1: class stub (id 2) pairs with the real TFoo (id 5)
+	.S1: real TFoo carries ForwardLine = 4
+	.S2: lone TOnlyStub is not a stub
+	.S2: lone stub survives with ForwardLine 0
+	.S3: empty TEmpty is not a stub
+	.S3: empty class survives with ForwardLine 0
+	.S7: interface stub (id 3) pairs with the real IFoo (id 7)
+	.S7: real IFoo carries ForwardLine = 5
+	.a row the callback calls parented is never folded
+	.a twin in another file is not a target
+	.harness builds (dcc64 -B, engine source folders on -U)
+	.harness exit code 0 (PASS)
+	.input array untouched (fold returns a copy)
+	.members are never stubs
+	.nearest later twin in the SAME file wins (line 9, id 3)
+	.nil callback = no children known = fold happens
+	.nil in, nil out
+	.one index per row
+	.real TFoo survives
+	.single row returned as is
+	.stub id 2 is gone
+	.stub id 3 is gone
+	.tfoo completes TFoo
+	.the real IFoo (heritage-less but WITH a member) is not a stub
+	.the real TFoo is not itself a stub
+	.two rows fewer

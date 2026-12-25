@@ -1287,6 +1287,11 @@ type
       /// (after the ENGINE_TIMEOUT_MS backstop) / -1 when the engine did not start.</returns>
       /// <remarks>Same threading rule as VersionOutput.</remarks>
       function InfoOutput(const ACancel: TCancelToken; out AOutput: string): Integer;
+      /// <summary>One <c>resolve-dbs --platform</c> call: the platform library the engine would read.</summary>
+      /// <param name="APlatform">Win32 or Win64.</param>
+      /// <param name="AOutput">One database path per line; empty when the engine knows none.</param>
+      /// <returns>The exit code, or a negative outcome when the engine did not start or did not answer in time.</returns>
+      function PlatformLibraryOutput(const APlatform: string; out AOutput: string): Integer;
       /// <summary>Runs `exe AArgs` with stdout and stderr on SEPARATE pipes, both drained
       /// while it runs. Progress lines on stderr go to AOnProgress; everything else on
       /// stderr is appended to AOutput after stdout.</summary>
@@ -1491,6 +1496,7 @@ function ScratchDbPath(const APasFile: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils
   , System.StrUtils
   , ConvRules.CapabilityProbe  // TryParseInfoCapabilities: the one info --json reader
@@ -1886,6 +1892,11 @@ end;
 function TEngineAdapter.VersionOutput(const ACancel: TCancelToken; out AOutput: string): Integer;
 begin
   Result:= RunCaptureStreaming('--version', FInfoTimeoutMs, nil, ACancel, AOutput);
+end;
+
+function TEngineAdapter.PlatformLibraryOutput(const APlatform: string; out AOutput: string): Integer;
+begin
+  Result:= RunCaptureTimed('resolve-dbs --platform ' + APlatform, FInfoTimeoutMs, AOutput);
 end;
 
 function TEngineAdapter.InfoOutput(const ACancel: TCancelToken; out AOutput: string): Integer;
@@ -2876,7 +2887,7 @@ begin
   try
     Seen.Sorted:= True; Seen.Duplicates:= dupIgnore; Seen.CaseSensitive:= False;
     try
-      SL.LoadFromFile(DfmFile);
+      TSourceFile.LoadLines(SL, DfmFile);
     except
       on E: Exception do
       begin
@@ -3479,7 +3490,7 @@ begin
   SL:= TStringList.Create;
   try
     try
-      SL.LoadFromFile(Sym.FilePath);
+      TSourceFile.LoadLines(SL, Sym.FilePath);
     except
       on E: Exception do
       begin

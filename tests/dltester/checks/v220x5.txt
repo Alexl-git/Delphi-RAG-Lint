@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV220X5InlineChain.HelperChainVarIsTyped
+	.Copy of a string
+	.a step with arguments
+	.a sum led by a string
+	.control: one helper step
+	.head is a typed inline var
+	.two helper steps
+@TDLV220X5InlineChain.ListElementMemberBinds
+	.Items[0] on an alias of TList
+	.bare Items[I] in a list method
+	.control: L.Items[0] on a list class
+	.control: Self[1]
+	.inline var from alias Items[0]
+TDLV220X5InlineChain.SumLedByIntegerIsNoString
+TDLV220X5InlineChain.UnknownHelperStepStaysUntyped
