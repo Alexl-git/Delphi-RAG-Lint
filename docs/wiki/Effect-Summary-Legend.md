@@ -45,6 +45,15 @@ A class operator (`A + B` on a record), the getter behind `X[I]` and every overl
 resolver could not tell apart count as called. Class operators of library records are
 not followed.
 
+A function that keeps its answers in a dictionary of its own object (it looks the key up,
+returns what it finds, and on a miss stores the answer it returns under the same key) is
+`?` with the witness `fills FMap (possibly a cache)` or that of the lookup, not `s`, and so
+are its callers. It is never called effect-free: the comparer of a dictionary is virtual. A
+counter, a `seen before` set and a fill under another key keep `s`. (Since 2.9.)
+
+Opening a file stream with `fmOpenRead` written at the call is a read (`?`), not `g`; so is
+`TFile.ReadAllText`. A mode that stands in a variable, and `fmCreate`, keep `g`. (Since 2.9.)
+
 ## Where each reader sees it
 
 * **Hover** -- the text card prints only **Effect-free (proven)**, and only for a

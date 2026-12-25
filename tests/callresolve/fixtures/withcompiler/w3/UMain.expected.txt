@@ -1,0 +1,17 @@
+nested-class-sees-sp|UMain.TBig.SP|bind
+same-class-sp|UMain.TBig.SP|bind
+nested-in-kid-prot|ULib.TY.YProt|bind
+helper-sees-prot|ULib.TY.YProt|bind
+b-own|ULib.TB.InB|bind
+b-both|ULib.TB.Both|bind
+b-inherited-a|ULib.TA.InA|bind
+b-anc-helper|UMain.THost.OnlyAH|bind
+b-own-helper|ULib.TBHelper.OnlyBH|bind
+c-both|ULib.TC.Both|bind
+c-inherited-a|ULib.TA.InA|bind
+c-anc-helper|UMain.THost.OnlyAH|bind
+a-hidden-helper|ULib.TAHelper.OnlyAH|open
+x-same|UMain.THost.Same|open
+x-q|ULib.TX.Q|open
+x-only-one|UMain.THost.OnlyOne|open
+x-from-base|ULib.TXHelperBase.FromBase|open

@@ -356,6 +356,7 @@
         <DCCReference Include="..\analysis\DRagLint.Analysis.DataFlow.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Purity.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.PointerReach.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.MemoLookup.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.PurityStage.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Flow.Lattices.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.StructWalk.pas"/>
