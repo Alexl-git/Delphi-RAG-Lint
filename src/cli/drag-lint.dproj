@@ -161,6 +161,14 @@
         <DCCReference Include="..\query\DRagLint.Query.IdentWords.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Callers.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallPath.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Types.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Scope.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Messages.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Forms.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Events.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Walk.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Text.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.UsesPath.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.UsageScope.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.ExceptionFacts.pas"/>
@@ -966,10 +974,18 @@
         <DCCReference Include="DRagLint.CLI.Graph.pas"/>
         <DCCReference Include="DRagLint.CLI.Hover.pas"/>
         <DCCReference Include="DRagLint.CLI.CallGraph.pas"/>
+        <DCCReference Include="DRagLint.CLI.Flow.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiring.pas"/>
         <DCCReference Include="DRagLint.CLI.Format.pas"/>
         <DCCReference Include="DRagLint.CLI.ConvertApplyJson.pas"/>
         <DCCReference Include="DRagLint.CLI.ConvertApply.pas"/>
+        <DCCReference Include="DRagLint.CLI.Support.pas"/>
+        <DCCReference Include="DRagLint.CLI.QueryVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
+        <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
+        <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.DocVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.OtherVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>

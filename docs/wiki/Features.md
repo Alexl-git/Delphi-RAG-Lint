@@ -118,6 +118,7 @@ Find symbols, callers, callees, text and types in the index.
 | [Find Usages](Find-Usages-context) | Structure form: Find Usages; `usages` |  |
 | [find-callees](find-callees) | `find-callees`; drag-lint > Uses & Dependencies > What This Routine Calls (callees)... |  |
 | [find-unit](find-unit) | `find-unit`; drag-lint > Uses & Dependencies > Find Unit for Symbol (add to uses)... |  |
+| [flow](flow) | `flow` |  |
 | [Gain (counted savings)](Gain-usage-log) | `gain` |  |
 | [Go to Declaration](Go-to-Declaration) | Structure form: Go to Declaration |  |
 | [Go to Definition](Go-to-Definition) | drag-lint > Go to Definition |  |
@@ -580,7 +581,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [MCP get_neighbors](MCP-Get-Neighbors) | `mcp get_neighbors` |  |
 | [MCP server](Register-MCP-Server) | `mcp find_symbol`; `mcp find_usages`; `mcp find_callers`; `mcp lint`; `mcp get_symbol_doc`; `mcp find_by_doc_tag`; `mcp find_undocumented`; `mcp get_impact`; `mcp get_neighbors`; `mcp shortest_path`; `mcp get_implementors`; `mcp get_wiring`; `mcp get_surface`; `mcp get_slice`; `mcp get_context_bundle`; `mcp get_type_at_position`; `mcp rename_symbol`; `mcp run_ast_checks`; `mcp run_compile_check` |  |
 | [MCP shortest_path](MCP-Shortest-Path) | `mcp shortest_path` |  |
-| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload`; `mcp uses_audit`; `mcp unit_cycles`; `mcp call_tree`; `mcp type_ancestors`; `mcp helpers_of`; `mcp happens_before` |  |
+| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload`; `mcp uses_audit`; `mcp unit_cycles`; `mcp call_tree`; `mcp type_ancestors`; `mcp helpers_of`; `mcp happens_before`; `mcp flow` |  |
 | [One JSON document on stdout](JSON-Output) | `cycles` |  |
 | [Output encoding (--output-encoding)](output-encoding) | `sql` |  |
 | [project-context](project-context) | `project-context` |  |

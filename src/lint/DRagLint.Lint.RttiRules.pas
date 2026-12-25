@@ -461,14 +461,12 @@ function EnumLacksTypeInfo(const AToks: TArray<TRttiTok>; AIndex: Integer; out A
   out AEnd: Integer): Boolean;
 var
   I         : Integer;
-  Next      : Int64;
   Explicit  : Boolean;
   Unknown   : Boolean;
   Contiguous: Boolean;
   Items     : TArray<string>;
 begin
   I:= AIndex + 1;
-  Next:= 0;
   Items:= nil;
   Explicit:= False;
   Unknown:= False;
@@ -479,7 +477,7 @@ begin
     Inc(I);
     if T.Kind <> rtIdent then Continue;
     var Item: string:= T.Text;
-    var Value: Int64:= Next;
+    var Value: Int64:= Length(Items);  { right while the list is contiguous; after the first gap it no longer matters }
     if (I < Length(AToks)) and (AToks[I].Kind = rtSymbol) and (AToks[I].Text = '=') then
     begin
       Explicit:= True;
@@ -488,7 +486,6 @@ begin
       if ReadOrdinal(AToks, I, Value, Expr) then Item:= Item + ' = ' + Expr else Unknown:= True;
     end;
     if Value <> Length(Items) then Contiguous:= False;
-    Next:= Value + 1;
     Items:= Items + [Item];
   end;
   AValues:= string.Join(', ', Items);

@@ -996,9 +996,9 @@ Or add it to your MCP config by hand (e.g. `~/.claude/claude_desktop_config.json
 }
 ```
 
-42 tools are then available to Claude: `find_symbol`, `find_callers`,
+52 tools are then available to Claude: `find_symbol`, `find_callers`,
 `get_symbol_doc`, `get_context_bundle`, `rename_symbol`, `run_compile_check`,
-and more (see [MCP tools](#mcp-tools-51) below).
+and more (see [MCP tools](#mcp-tools-52) below).
 
 ### Click-to-source links (draglint://)
 
@@ -1052,7 +1052,7 @@ step 3), or build it from source:
 | Group | Features | Wiki |
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 23 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
-| [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 42 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
+| [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 43 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
 | [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 166 (+ 757 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 17 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 31 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
@@ -1256,6 +1256,7 @@ Win64 build.
 | `typeat <file>:<line>:<col>` | Resolve the type of the expression at a cursor position | `--format text\|json` |
 | [`find-unit`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/find-unit) `--name <X> --in <file>` | Find which unit declares `X`, to add to `uses`. place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr (`--quiet` drops them). | `--apply`, `--place library,project,repository` |
 | [`find-callees`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/find-callees) `--qname <X>` or `--name <bare>` | Resolved outgoing calls of a routine (`--name` = every routine of that bare name, each under a `# <qname>` header when several; 1.52.1), one line per call site; exits 1 when the routine calls nothing (1.52, GitHub #17) (a target called N times repeats; for the distinct list use `callgraph --qname <X> --direction callees --depth 1`); library-bound callees follow, marked `(library`, bound from a stored `refs.external_target` or at read time through a second `--db` / `--library-db`; with no library open the text says `M external (library not open)`; a routine only assigned or passed there (`R.OnPage := Handler`, `@Proc`) is marked `[address]` (1.68, GitHub #24) | `--json` (`external`, `via`: `edge`\|`oracle`; `edge`: `address`), `--library-db`, `--calls-only` (leave address edges out) |
+| [`flow`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/flow) `--from <A> [--to <B>]` | What can run after a routine: calls, and the links a call graph does not have -- `PostMessage` / `SendMessage` / `Perform` to `message` methods, timers to `OnTimer`, event properties. Each link with place, condition, delay and confidence; `?` marks a target only known at run time. Not covered yet: form life cycle, threads, dataset events, messages that Windows or a library sends | `--only-project`, `--depth N`, `--json` |
 | [`call-path`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/call-path) `--from <A> --to <B>` | Shortest resolved call path A -> B; walks address edges (a handler assigned or passed, 1.68) | `--max-depth N`, `--calls-only` (calls only), `--uses` (with two UNIT names: the shortest `uses` chain, one hop per line with section and file:line, 2.1) |
 | [`ambiguous-calls`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/ambiguous-calls) | Resolver-coverage diagnostic: unresolved/ambiguous call sites | `--qname`, `--in` |
 | [`helpers-of`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/helpers-of) `<T>` | Record/class helper edges targeting type `T` | `--json` |
@@ -1546,7 +1547,7 @@ A verb's usage line names the canonical flag only. Each alias is accepted wherev
 
 <!-- dl:registry:end flag-aliases -->
 
-### MCP tools (51)
+### MCP tools (52)
 
 Verified against `src\mcp\DRagLint.MCP.Server.pas` (`HandleToolsList`) -- this
 is the complete set the server registers; it does not expose `import_log`,
@@ -1606,6 +1607,7 @@ CLI-only verbs).
 | `type_ancestors` | What a class or interface descends from or implements: the JSON of `query ancestors --json` |
 | `helpers_of` | The class and record helpers of a type: the JSON of `helpers-of --json` |
 | `happens_before` | Has event A happened before event B on every execution (`a`, `b` or `preset`): the JSON of `happens-before --json` |
+| `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 
 ### Lint rule pack (757 rules)
 

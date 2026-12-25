@@ -6677,6 +6677,55 @@
       ]
     },
     {
+      "verb": "flow",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "flow",
+      "title": "flow",
+      "about": "Shows what can run after a routine, through calls, window messages, timers and event properties",
+      "wikiPage": "flow",
+      "usage": "flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json]",
+      "summary": "(what can run after a routine: calls, window messages, timers, event properties)\n2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above\nlow links are listed, not followed; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it",
+      "params": [
+        {
+          "name": "--from",
+          "arg": "<routine>",
+          "help": "the routine to start at.",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--to",
+          "arg": "<routine>",
+          "help": "print only the shortest way to this routine.",
+          "kind": "value"
+        },
+        {
+          "name": "--depth",
+          "arg": "N",
+          "help": "steps to follow; default 6, with --to 20.",
+          "kind": "int"
+        },
+        {
+          "name": "--only-project",
+          "help": "leave out library calls and messages without a handler in the project.",
+          "kind": "switch"
+        },
+        {
+          "name": "--db",
+          "arg": "PATH",
+          "help": "the index database to read.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON (schema flow/1).",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "callgraph",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",

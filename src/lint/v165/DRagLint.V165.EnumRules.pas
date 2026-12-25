@@ -390,7 +390,7 @@ begin
   while not LParent.IsNull and (LParent.NodeType <> 'declType') do LParent:= LParent.Parent;
   if LParent.IsNull then Exit;
   var LTypeName: string:= Trim(NodeStr(LParent.ChildByField(FIELD_NAME)));
-  var LExpected: Integer:= 0;
+  var LOrdinal: Integer:= 0;  { the place of the value in the list; up to the first value that is off it is also the natural value }
   var LFirstOff: string:= '';
   for var LIdx: Integer:= 0 to AEnum.NamedChildCount - 1 do
   begin
@@ -402,11 +402,10 @@ begin
     begin
       var LNumber: Integer;
       var LParsed: Boolean:= TryIntText(NodeStr(LExplicit), LNumber);
-      if not (LParsed and (LNumber = LExpected)) and (LFirstOff = '') then
+      if not (LParsed and (LNumber = LOrdinal)) and (LFirstOff = '') then
         LFirstOff:= Trim(NodeStr(LVal));
-      if LParsed then LExpected:= LNumber;
     end;
-    Inc(LExpected);
+    Inc(LOrdinal);
   end;
   FEnumTypes.AddOrSetValue(LowerCase(LTypeName), True);
   if FWantExplicit and (LFirstOff <> '') then
@@ -531,7 +530,7 @@ begin
   var LSorted: TArray<Integer>:= AValues.ToArray;
   TArray.Sort<Integer>(LSorted);
   for var LIdx: Integer:= 1 to High(LSorted) do
-    if LSorted[LIdx] <> LSorted[LIdx - 1] + 1 then Exit;
+    if Int64(LSorted[LIdx]) - LSorted[LIdx - 1] <> 1 then Exit;
   Emit(RULE_CONST_GROUP_ENUM, AAlias, Format('%s is an integer alias with %d consts covering %d..%d without a ' +
     'gap: that is an enum in disguise -- declare an enum (contiguous from 0, fillers for the gaps).',
     [Trim(NodeStr(AAlias.ChildByField(FIELD_NAME))), AValues.Count, LSorted[0], LSorted[High(LSorted)]]));

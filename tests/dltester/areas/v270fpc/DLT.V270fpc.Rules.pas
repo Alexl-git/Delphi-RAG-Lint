@@ -12,6 +12,7 @@ interface
 
 uses
   DUnitX.TestFramework,
+  DLT.Process,
   DLT.T2c4.Common;
 
 type
@@ -22,6 +23,7 @@ type
   strict private
     FFx: TC4Fx;
     function Findings(const pUnit, pText, pRule: string): TArray<Integer>;
+    function LintWithFault(const pFault: string): TDLProcResult;
     procedure CheckMarked(const pUnit, pRule: string);
   public
     /// <summary>Creates the scratch folder.</summary>
@@ -73,6 +75,22 @@ type
     [Test] procedure RepeatedLiteralInTestUnit;
     /// <summary>Control: the same text six times in a product unit is reported.</summary>
     [Test] procedure RepeatedLiteralInProductUnit;
+    /// <summary>HugeLiterals.pas, literals at the ends of their type: the marked lines report and no rule fails on the file
+    /// (RED on the base, where the overflow check stops the rule or the whole file).</summary>
+    [Test]
+    [TestCase('enum', 'enum-explicit-values-no-rtti')]
+    [TestCase('consts', 'const-group-enum')]
+    [TestCase('loop', 'query-in-loop')]
+    [TestCase('stack', 'large-stack-local')]
+    [TestCase('counter', 'hand-kept-loop-counter')]
+    procedure LiteralsAtTheEndsOfTheirType(const pRule: string);
+    /// <summary>rtti-unavailable on an enum with the largest Int64 as a value: the run ends normally and reports the enum (RED on
+    /// the base: the project run stopped with an overflow).</summary>
+    [Test] procedure EnumWithLargestValueHasNoTypeInfo;
+    /// <summary>One failing rule group: the note names its rules, the findings of the other rules are there.</summary>
+    [Test] procedure FailingRuleIsNamedAndOthersReport;
+    /// <summary>One failing rule of a group: only it is named and without findings; a rule of the same group reports.</summary>
+    [Test] procedure FailingRuleKeepsItsGroup;
     /// <summary>Marked lines of FetchUse.pas: the callee that frees only its own store is silent (RED on the base); one that
     /// frees its parameter, calls a virtual library routine, prints, or fills a container it did not make is reported.</summary>
     [Test] procedure FetchThroughOutParameter;
@@ -81,12 +99,12 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.Generics.Collections,
   System.IOUtils,
   System.RegularExpressions,
   DLT.Paths,
-  DLT.Process,
   DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T4as5.Common,
@@ -246,6 +264,56 @@ end;
 procedure TDLV270FpcRulesTest.RepeatedLiteralInProductUnit;
 begin
   Assert.AreEqual(1, Integer(Length(Findings('RepProduct', SixTimes('RepProduct', ''), RULE_REPEAT))));
+end;
+
+procedure TDLV270FpcRulesTest.LiteralsAtTheEndsOfTheirType(const pRule: string);
+begin
+  CheckMarked('HugeLiterals', pRule);
+end;
+
+procedure TDLV270FpcRulesTest.EnumWithLargestValueHasNoTypeInfo;
+const
+  CUnit = 'HugeEnum';
+  CDeclLine = 4;  { the rule reports where the enum is declared }
+begin
+  Assert.AreEqual(TT6Rcg.Show([CDeclLine]), TT6Rcg.Show(Findings(CUnit, string.Join(#13#10, ['unit HugeEnum;', 'interface',
+    'type', '  TTop = (tpFirst, tpTop = 9223372036854775807, tpNext);', 'function Info: Pointer;', 'implementation', 'uses',
+    '  System.TypInfo;', 'function Info: Pointer;', 'begin', '  Result:= TypeInfo(TTop);', 'end;', 'end.', '']),
+    'rtti-unavailable')));
+end;
+
+function TDLV270FpcRulesTest.LintWithFault(const pFault: string): TDLProcResult;
+const
+  CFaultEnv = 'DRAGLINT_TEST_FAULT';
+begin
+  FFx.Put('fault\HugeLiterals.pas', TFile.ReadAllText(TDLPaths.Repo(FIX_DIR + 'HugeLiterals.pas')));
+  var Db: string:= FFx.P('fault.sqlite');
+  Assert.AreEqual(0, TT45.Go(FFx, ['index', FFx.P('fault'), '--db', Db]).ExitCode, 'index exits 0');
+  SetEnvironmentVariable(CFaultEnv, PChar(pFault));
+  try
+    Result:= TT45.Go(FFx, ['lint', FFx.P('fault\HugeLiterals.pas'), '--db', Db, '--library-db', 'none', '--json',
+      '--enable', 'enum-explicit-values-no-rtti,const-group-enum']);
+  finally
+    SetEnvironmentVariable(CFaultEnv, nil);
+  end;
+end;
+
+procedure TDLV270FpcRulesTest.FailingRuleIsNamedAndOthersReport;
+begin
+  var Res: TDLProcResult:= LintWithFault('ENUMRULES');
+  Assert.IsTrue(Res.StdErr.Contains('not run on HugeLiterals.pas because one of them failed: enum-raw-literal, ' +
+    'enum-explicit-values-no-rtti, const-group-enum'), 'the note names the rules: ' + Res.StdErr);
+  Assert.IsFalse(Res.StdOut.Contains('const-group-enum'), 'the group has no findings');
+  Assert.IsTrue(Res.StdOut.Contains('large-stack-local'), 'another rule still reports');
+end;
+
+procedure TDLV270FpcRulesTest.FailingRuleKeepsItsGroup;
+begin
+  var Res: TDLProcResult:= LintWithFault('enum-explicit-values-no-rtti');
+  Assert.IsTrue(Res.StdErr.Contains('note: rule enum-explicit-values-no-rtti: skipped for HugeLiterals.pas (EInvalidOpException'),
+    'the note names the rule: ' + Res.StdErr);
+  Assert.IsFalse(Res.StdOut.Contains('enum-explicit-values-no-rtti'), 'it has no findings');
+  Assert.IsTrue(Res.StdOut.Contains('const-group-enum'), 'a rule of the same group reports');
 end;
 
 procedure TDLV270FpcRulesTest.FetchThroughOutParameter;
