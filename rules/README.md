@@ -196,7 +196,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | `self-assignment` | warning | `X := X` is a no-op self-assignment -- likely a copy-paste error |
 | `with-multiple-items` | warning | `with A, B do` -- multiple objects make name resolution highly ambiguous |
 | `empty-loop-body` | warning | `while/for ... do ;` or `repeat until` with no body -- stray `;` or busy-wait |
-| `redundant-assigned-free` | info | `if Assigned(X) then X.Free` -- guard redundant (Free/FreeAndNil handle nil) |
+| `redundant-assigned-free` | info | `if Assigned(X) then X.Free`, `if X <> nil then X.Free` (2.7) -- guard redundant (Free/FreeAndNil handle nil) |
 | `sql-injection-concat` | warning | SQL string literal concatenated with a variable -- injection risk (CWE-89) |
 | `hardcoded-credential` | warning | secret-named variable OR const set to a string literal -- hardcoded credential (CWE-798) |
 | `comparison-same-operands` | warning | `X = X` / `X < X` -- both operands identical, result is constant (likely a typo) |
@@ -243,7 +243,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 |---------|----------|-------------|
 | `unsafe-shellexecute` | error | `WinExec`/`ShellExecute`/`CreateProcess` with a non-literal command (CWE-78) |
 | `path-traversal` | warning | concatenated path to `AssignFile`/`FileOpen`/`CreateFile`/`TFile.Open` (CWE-22) |
-| `loop-executes-at-most-once` | warning | `for`/`while`/`repeat` whose first body statement is `Exit`/`Break`/`raise` |
+| `loop-executes-at-most-once` | warning | `for`/`while`/`repeat` whose first body statement is `Exit`/`Break`/`raise`, or whose `begin..end` body always ends with one (2.7; silent with a `Continue` in the body and on `while True`) |
 | `format-argument-count` | error | `Format` specifier count != argument count |
 | `format-specifier-type-mismatch` | error | literal `Format` argument type incompatible with its specifier |
 | `format-specifier-invalid` | error | `Format`/`WideFormat`/`FmtStr` literal with a malformed conversion (`%q`, trailing `%`, `%-`, `%.d`): EConvertError at run time |
@@ -296,7 +296,8 @@ Pascal (`src/diagnostics/DRagLint.Diagnostics.AstChecks.pas`) and run from `drag
 - **`use-after-free`** (warning): use of an object after a raw `X.Free` (dangling reference) before
   `X` is reassigned (block-scoped; `FreeAndNil` clears tracking).
 - **`win64-pointer-cast`** (warning): a 32-bit cast (`Integer`/`Cardinal`/...) of a pointer-typed
-  value -- truncates on Win64; use `NativeInt`/`NativeUInt`.
+  value, of an address (`Integer(@X)`) or of a pointer cast (`Integer(PChar(S))`, 2.7) -- truncates on Win64;
+  use `NativeInt`/`NativeUInt`.
 - **`ui-access-in-thread`** (warning): VCL/FMX UI access (`.Caption :=`, `.SetFocus`, `.BringToFront`,
   `Application.ProcessMessages`, ...) in thread code the file itself proves: `Execute` of a class whose base chain
   in that file reaches a `*thread*` name, or a lambda passed to `TThread.CreateAnonymousThread`,
@@ -494,7 +495,7 @@ run on the `lint-all --db` / `lint-project --db` path (store-backed). All are `w
 | Rule id | Severity | Path | Description |
 |---------|----------|------|-------------|
 | `unused-parameter` | warning | `lint <file>` | Parameter declared but never read in the routine body. Guards: skips `override`, interface-impl, event-handler-shaped (first param is `Sender`), `message`, `assembler`, and `external` routines; skips `out`/`var` parameters. |
-| `identical-then-else` | warning | `lint <file>` | `if C then S1 else S2` where S1 and S2 are syntactically identical (normalized text). Real copy-paste bug -- result is the same regardless of the condition. |
+| `identical-then-else` | warning | `lint <file>` | `if C then S1 else S2` where S1 and S2 are syntactically identical (normalized text; a `begin..end` around one statement does not count, 2.7). Real copy-paste bug -- result is the same regardless of the condition. |
 | `referenced-never-set` | warning | `lint <file>` | A `private`/`strict private` class field with >= 1 read and 0 writes anywhere in the declaring unit. Field always holds its zero value. Guards: skips `published` fields, form/frame/`TComponent`-streamed classes, and fields with initializers. A write counts anywhere in the unit, including `Result.<field> := x` in a function returning the class (factory writes, 1.67). |
 | `unused-private-member` | warning | `lint-all --db` / `lint-project --db` | A `private`/`strict private` method, field, const, or nested type with zero references in the symbol index. Mirrors `unused-public-symbol` for private scope. Guards: skips published fields, RTTI/`{$M+}`-streamed members, and property accessor methods/fields. See Known limitations above for a residual intra-class FP. |
 | `unused-unit-in-uses` | warning | `lint-all --db` / `lint-project --db` | A unit in a `uses` clause with zero of its exported symbols referenced by the using unit. Conservative: skips plausible operator-overload / helper / side-effect-only units and a known allow-list. A unit used only for operator overloads or side effects without a referenced symbol may still be flagged; see Known limitations above. |

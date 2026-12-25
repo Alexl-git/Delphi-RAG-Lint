@@ -878,6 +878,15 @@ var
     Result:= StartsText('record', S);
   end;
 
+  { 2.7: True when a declType declares an enumeration, `(clRed, clGreen)`. }
+  function TypeNodeIsEnum(const ATypeNode: TTSNode): Boolean;
+  begin
+    if ATypeNode.NodeType = 'declEnum' then Exit(True);
+    for var LIndex: Integer:= 0 to ATypeNode.NamedChildCount - 1 do
+      if ATypeNode.NamedChild(LIndex).NodeType = 'declEnum' then Exit(True);
+    Result:= False;
+  end;
+
   { True for a type name that mirrors an external C/Win32 header --
     ALL-CAPS with underscores (RM_PROCESS_INFO, LOGFONTW). Renaming these
     breaks the correspondence with the API they map, so the T-prefix
@@ -1434,6 +1443,11 @@ var
             if (ANaming.InterfacePrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.InterfacePrefix)) then
               EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Interface', TypeName, ANaming.InterfacePrefix));
+          end
+          else if TypeNodeIsEnum(TypeNode) then
+          begin
+            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) then
+              EmitAt(NameNode, 'type-name-prefix', TypePrefixFindingMessage('Enumeration', TypeName, ANaming.ClassPrefix));
           end
           else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.PointerPrefix)))
             and not IsPointerNamedAfterTarget(TypeName, TypeNode) then EmitAt(NameNode, 'type-name-prefix',

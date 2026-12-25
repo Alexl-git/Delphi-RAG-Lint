@@ -3349,6 +3349,13 @@ var
     Result:= if C <> tcUnknown then (C = tcPointer) else IsPointerType(T);
   end;
 
+  { 2.7: an operand that is an address by its form alone: `@X`, or a value cast to a pointer type, `PChar(S)`. }
+  function IsAddressOperand(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType = 'exprUnary' then Exit(N.ChildByField('operator').NodeType = 'kAt');
+    Result:= (N.NodeType = 'exprCall') and MatchText(NodeStr(N.ChildByField('entity')), ['Pointer', 'PChar', 'PWideChar', 'PAnsiChar', 'PByte']);
+  end;
+
   { Intrinsic string types by name (no store needed). ShortString[n] handled via
     the 'string[' prefix. }
   function IsStringType(const T: string): Boolean;
@@ -4273,7 +4280,7 @@ var
           if (not Args.IsNull) and (Args.NamedChildCount >= 1) then
           begin
             A0:= Args.NamedChild(0);
-            if OperandType(A0, T) and TypeTextIsPointer(T) then
+            if IsAddressOperand(A0) or (OperandType(A0, T) and TypeTextIsPointer(T)) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
@@ -10091,6 +10098,30 @@ var
     Result:= SameText(T, 'Exit') or SameText(T, 'Break');
   end;
 
+  { 2.7: True when a Continue anywhere in N can start another pass (a nested loop's own Continue counts too: the
+    check then stays silent on that loop). }
+  function HasContinue(const N: TTSNode): Boolean;
+  begin
+    if (N.NodeType = 'identifier') and SameText(NodeStr(N), 'Continue') then Exit(True);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if HasContinue(N.NamedChild(I)) then Exit(True);
+    Result:= False;
+  end;
+
+  { 2.7: the Exit / Break / raise that ends the begin..end body of a loop, so that no second pass starts; a null node
+    when there is none. Silent on `while True do begin .. Break; end` (a block with early ways out, written on
+    purpose) and on a body with a Continue. }
+  function LastLeavingStmt(const ALoop, ABody: TTSNode): TTSNode;
+  begin
+    Result:= Default(TTSNode);
+    if ABody.IsNull or (ABody.NodeType <> 'block') or SameText(NodeStr(ALoop.ChildByField('condition')), 'True') then Exit;
+    var Last: TTSNode:= Default(TTSNode);
+    for var I: Integer:= 0 to ABody.NamedChildCount - 1 do
+      if not ABody.NamedChild(I).NodeType.StartsWith('k') and (ABody.NamedChild(I).NodeType <> 'comment') then Last:= ABody.NamedChild(I);
+    if not Last.IsNull and (Last.NodeType = 'statement') and (Last.NamedChildCount >= 1) then Last:= Last.NamedChild(0);
+    if IsAtMostOnceExit(Last) and not HasContinue(ABody) then Result:= Last;
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I        : Integer ;
@@ -10116,6 +10147,24 @@ var
         F.EndLine:= F.StartLine;
         F.EndCol := F.StartCol + 1;
         Findings.Add(F);
+      end
+      else
+      begin
+        Fs:= LastLeavingStmt(N, Body);
+        if not Fs.IsNull then
+        begin
+          P:= Fs.StartPoint;
+          F:= Default(TLintFinding);
+          F.RuleId  := 'loop-executes-at-most-once';
+          F.Severity:= 'warning';
+          F.Message := 'Loop body always ends with Exit/Break/raise -- the loop runs at most once. Use an if, or fix the loop logic.';
+          F.FilePath:= AFile;
+          F.StartLine:= Integer(P.Row) + 1;
+          F.StartCol := TAstParseCache.CharCol(AFile, P);
+          F.EndLine:= F.StartLine;
+          F.EndCol := F.StartCol + 1;
+          Findings.Add(F);
+        end;
       end;
     end;
     for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
@@ -10243,9 +10292,14 @@ var
     P  : TTSPoint;
     F  : TLintFinding;
   begin
-    if AEnt.IsNull or (AEnt.NodeType <> 'identifier') then Exit;
+    if AEnt.IsNull then Exit;
     AI:= -1;
-    if SameText(NodeStr(AEnt), 'Format') or SameText(NodeStr(AEnt), 'WideFormat') then AI:= 0
+    if AEnt.NodeType = 'exprDot' then { 2.7: EFoo.CreateFmt(fmt, [..]) formats with the same routine }
+    begin
+      if SameText(NodeStr(AEnt.ChildByField('rhs')), 'CreateFmt') then AI:= 0;
+    end
+    else if AEnt.NodeType <> 'identifier' then Exit
+    else if SameText(NodeStr(AEnt), 'Format') or SameText(NodeStr(AEnt), 'WideFormat') then AI:= 0
     else if SameText(NodeStr(AEnt), 'FmtStr') then AI:= 1;
     if AI < 0 then Exit;
     if ACall.ChildByField('args').IsNull or (ACall.ChildByField('args').NamedChildCount <= AI) then Exit;

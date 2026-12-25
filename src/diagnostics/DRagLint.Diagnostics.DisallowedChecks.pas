@@ -254,7 +254,8 @@ begin
   if (not RunMatches(ATok, AAt, ASegs)) or InRoutineHeader(ATok, AAt) then Exit;
   case AKind of
     rkType: Result:= not IsOwnDefinition(ATok, AAt, AAt + 2 * High(ASegs));
-    rkName: Result:= (Length(ASegs) = 1) and ((AAt = 0) or (ATok[AAt - 1].Text <> '.'));
+    rkName: Result:= (Length(ASegs) = 1) and ((AAt = 0) or (ATok[AAt - 1].Text <> '.')
+      or ((AAt >= 2) and SameText(ATok[AAt - 2].Text, 'Self'))); { 2.7: Self.Name is the bare name written out }
   else
     Result:= True;
   end;
