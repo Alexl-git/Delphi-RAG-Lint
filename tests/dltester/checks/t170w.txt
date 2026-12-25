@@ -8,7 +8,7 @@
 	.V the fixture index was built
 @TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck
 	.M1 schema names target and name
-	.M1 tool count is 28
+	.M1 tool count is that of the feature registry, name by name
 	.M1 tools/list carries get_exception_facts
 	.M2 {target} == exception-facts --target --json
 	.M3 {name} == exception-facts --name --json

@@ -89,10 +89,16 @@ function PlatformToStr(APlatform: TConvPlatform): string;
 /// </remarks>
 function LibDbsFor(APlatform: TConvPlatform; const ALibDir: string): TArray<string>;
 
+/// <summary>The folder of the platform libraries, read from what the engine's <c>resolve-dbs</c> prints: one database path per line.</summary>
+/// <param name="AOutput">The engine's output.</param>
+/// <returns>The folder of the first <c>library-*.sqlite</c>; '' when no line names one.</returns>
+function LibDirFromEngine(const AOutput: string): string;
+
 implementation
 
 uses
   System.IOUtils
+  , System.StrUtils
   ;
 
 function ParsePlatform(const AText: string; ADefault: TConvPlatform): TConvPlatform;
@@ -135,6 +141,17 @@ begin
     else
       Result:= [LibDbFor(ALibDir, 'Win32'), LibDbFor(ALibDir, 'Win64')];
   end;
+end;
+
+function LibDirFromEngine(const AOutput: string): string;
+begin
+  for var Line in AOutput.Split([#10]) do
+  begin
+    var Db:= Line.Trim;
+    if StartsText('library-', ExtractFileName(Db)) and SameText(ExtractFileExt(Db), '.sqlite') then
+      Exit(ExtractFileDir(Db));
+  end;
+  Result:= '';
 end;
 
 end.

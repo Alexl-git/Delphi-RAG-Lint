@@ -34,7 +34,7 @@ Flags: `--uses` (sites; always on for an interface member), `--max-sites N` (def
 total is always printed), `--library-db` (adds the library's implementor count) with
 `--include-library` (lists them), `--format text|json|dot|mermaid`, `--json`, `--output`.
 Exit 0 answered (zero implementors is an answer), 1 no such target, 2 usage error or an
-ambiguous name (the candidates are listed -- qualify it).
+ambiguous name (the candidates are listed -- qualify it). All query verbs side by side: [exit codes](exit-codes).
 
 `--json` is `implementors/1`: `target {qname,kind,file,line}`, `implementors[]` and
 `unanswered[]` rows `{class,how,via,member,method,declared_in,confidence,note,file,line,body_line}`,

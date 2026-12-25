@@ -227,6 +227,7 @@ function CloneDb(const pPath, pCloneRoot: string; out pNote: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils, System.JSON, System.Character;
 
 const
@@ -345,7 +346,7 @@ begin
   var Text: string;
   var Json: TJSONValue:= nil;
   try
-    var Bytes:= TFile.ReadAllBytes(pSettingsPath);
+    var Bytes:= TSourceFile.ReadAllBytes(pSettingsPath);
     var Enc: TEncoding:= nil;
     var Skip:= TEncoding.GetBufferEncoding(Bytes, Enc, TEncoding.UTF8);
     Text:= Enc.GetString(Bytes, Skip, Length(Bytes) - Skip);

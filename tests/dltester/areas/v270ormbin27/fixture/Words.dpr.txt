@@ -1,0 +1,141 @@
+program Words;
+
+{ saves and loads rows of words.sql, whose tables and columns are named with reserved words of Delphi and of Firebird
+  Words.exe <fbclient.dll> <database file> <words.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, System.TypInfo, System.Variants, Data.SqlTimSt,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, iGROUP, iWORDS, uGROUP, uGROUP_SERVER, uMicStreamTypes, uMicThreadStorage, uWORDS, uWORDS_SERVER;
+
+var
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failed: Boolean;
+
+procedure Report(const pStep, pProblem: string);
+begin
+  Writeln(pStep, ': ', if pProblem = '' then 'ok' else 'FAILED ' + pProblem);
+  Failed:= Failed or (pProblem <> '');
+end;
+
+{ the published columns: with pFill set to values that differ by column, else listed }
+function Columns(pRow: TmcWORDS; pFill: Boolean): string;
+var
+  List: PPropList;
+begin
+  Result:= '';
+  var Count: Integer:= GetPropList(pRow, List);
+  try
+    for var I: Integer:= 0 to Count - 1 do
+    begin
+      var Name: string:= string(List[I].Name);
+      if SameText(Name, 'Tag') or not Assigned(List[I].SetProc) then
+        Continue;
+      if pFill then
+        case List[I].PropType^.Kind of
+          tkInteger: SetOrdProp(pRow, List[I], 100 + I);
+          tkEnumeration: SetOrdProp(pRow, List[I], 1);
+          tkFloat: SetFloatProp(pRow, List[I], 40000 + I);
+          tkUString: SetStrProp(pRow, List[I], 'v' + I.ToString);
+        end;
+      Result:= Result + Name + '=' + VarToStr(GetPropValue(pRow, Name)) + ';';
+    end;
+  finally
+    FreeMem(List);
+  end;
+end;
+
+procedure CheckWords;
+begin
+  var Row: TmcWORDS:= TmcWORDS.Create(nil);
+  var Copied: TmcWORDS:= TmcWORDS.Create(nil);
+  var Loaded: TmcWORDS:= TmcWORDS.Create(nil);
+  var RowRef: ImcWORDS:= Row;
+  var CopyRef: ImcWORDS:= Copied;
+  var LoadRef: ImcWORDS:= Loaded;
+  var Values: string:= Columns(Row, True);
+  Writeln('columns ', Length(Values.Split([';'])) - 1);
+  var Key: Integer:= Row.ORDER;
+  var Stream: TMemoryStream:= TMemoryStream.Create;
+  try
+    Report('words, written', RowRef.WriteTo(Stream).Msg);
+    Stream.Position:= 0;
+    Report('words, read', CopyRef.ReadFrom(Stream).Msg);
+    Report('words, copied', if Columns(Copied, False) = Values then '' else 'differs');
+    Stream.Clear;
+    Stream.WriteComponent(Row);
+    Stream.Position:= 0;
+    Stream.ReadComponent(Loaded);
+    Report('words, component', if Columns(Loaded, False) = Values then '' else 'differs');
+  finally
+    Stream.Free;
+  end;
+  Loaded:= TmcWORDS.Create(nil);
+  LoadRef:= Loaded;
+  Loaded.ORDER:= Key;
+  var Service: IDataService<ImcWORDS>:= TDataService_WORDS_SERVER.Create(Storage, LogRef);
+  Report('words, saved', if Service.Save(RowRef) then '' else Log.TakeLastError);
+  Report('words, saved again', if Service.Save(RowRef) then '' else Log.TakeLastError);
+  Report('words, loaded', if not Service.Load(LoadRef) then Log.TakeLastError else if Columns(Loaded, False) = Values then '' else 'differs');
+end;
+
+procedure CheckGroup;
+begin
+  var Row: ImcGROUP:= TmcGROUP.Create(nil);
+  Report('group, default', if Row.&LABEL = 'none' then '' else Row.&LABEL);
+  Row.ORDER:= 5;
+  Row.&TYPE:= 'x';
+  Row.DATE:= DateTimeToSQLTimeStamp(EncodeDate(2026, 12, 25));
+  Row.TIME:= DateTimeToSQLTimeStampOffset(EncodeDate(2026, 12, 25), 2, 0);
+  Row.VALUE:= [1, 2, 3, 4, 5, 6, 7, 8];
+  Row.&LABEL:= 'text';
+  Row.&STRING.Text:= 'long';
+  Row.&UNIT:= [9, 0, 9];
+  Row.&SET:= 7;
+  Row.PLAIN:= 3;
+  Row.&OR:= 4;
+  var Service: IDataService<ImcGROUP>:= TDataService_GROUP_SERVER.Create(Storage, LogRef);
+  Report('group, saved', if Service.Save(Row) then '' else Log.TakeLastError);
+  var Loaded: ImcGROUP:= TmcGROUP.Create(nil);
+  Loaded.ORDER:= 5;
+  Loaded.&TYPE:= 'x';
+  if not Service.Load(Loaded) then
+    Report('group, loaded', Log.TakeLastError)
+  else
+    Report('group, loaded', if (Loaded.&LABEL = 'text') and (Loaded.&STRING.Text = Row.&STRING.Text) and (Length(Loaded.&UNIT) = 3) and
+      (Loaded.&SET = 7) and (Loaded.PLAIN = 3) and (Loaded.&OR = 4) and (Loaded.VALUE[7] = 8) and (Loaded.DATE.Year = 2026) and (Loaded.TIME.Day = 25) then '' else 'differs');
+end;
+
+begin
+  try
+    FormatSettings:= TFormatSettings.Invariant;
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    Connection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Storage:= TMicThreadStorage.Create(Connection);
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    CheckWords;
+    CheckGroup;
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Report('program', E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failed then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failed);
+end.

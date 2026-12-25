@@ -15,6 +15,8 @@
     <DCCReference Include="UClaimFileName.pas"/>
     <DCCReference Include="UClaimFileCase.pas"/>
     <DCCReference Include="UClaimGates.pas"/>
+    <DCCReference Include="UClaimCalls.pas"/>
     <DCCReference Include="UClaimForm.pas"><Form>ClaimForm</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="UClaimTabs.pas"><Form>ClaimTabs</Form><FormType>dfm</FormType></DCCReference>
   </ItemGroup>
 </Project>

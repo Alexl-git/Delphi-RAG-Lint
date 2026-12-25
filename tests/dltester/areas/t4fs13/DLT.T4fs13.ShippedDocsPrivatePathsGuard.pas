@@ -49,21 +49,28 @@ const
   KindMail = 'e-mail address';
   KindPass = 'password';
   IdScan = 'no private path / database / machine name in * shipped text files';
+  { licence texts of other publishers ship word for word, with the addresses of their authors }
+  PublisherTexts = 'installer\licenses\lib-';
   HitCap = 40;
   MaxText = 70;
-  TextExt: array[0..6] of string = ('.md', '.html', '.rules', '.castlib', '.json', '.scm', '.txt');
+  TextExt: array[0..7] of string = ('.md', '.html', '.rules', '.castlib', '.json', '.scm', '.txt', '.js');
   Musts: array[0..11] of string = ('README.md', 'CHANGELOG.md', 'INSTALL.md', 'docs\AI-USAGE.md', 'docs\converter\convrules-editor-manual.md',
     'docs\PARSING-LAYERS.html', 'convrules\sample.rules', 'convrules\vendor\README.md', 'docs\examples\convrules\casts.castlib', 'rules\README.md',
     'docs\wiki\Wiki-Blocks-Authoring.md', 'installer\drag-lint.starter.json');
-  ExtraSources: array[0..3] of string = ('rules\*', 'docs\wiki\*.md', 'editors\vscode\drag-lint\README.md', 'WWW\help\dl\index.json');
+  ExtraSources: array[0..6] of string = ('rules\*', 'docs\wiki\*.md', 'editors\vscode\drag-lint\README.md', 'editors\vscode\drag-lint\package.json',
+    'editors\vscode\drag-lint\*.js', 'editors\vscode\drag-lint\lib\*.js', 'WWW\help\dl\index.json');
+  IdEngine = 'the engine holds no source path and no developer path of the machine that built it';
+  IdEngineControl = 'control: a source path inside a program is found';
+  ProgramPath = '(?i)[A-Z]:\\(?:[\w .-]+\\)*src\\[\w\\.-]+\.(?:pas|dpr)|[A-Z]:\\Projects\\(?:Delphi-RAG-lint|\.drag-lint)';
   Patterns: array[0..5, 0..1] of string = (
-    (KindPath, '(?i)\b[A-Z]:[\\/]+Projects(?>[\\/]+)(?!(MyApp|MyTool|App|Common|YADF|GraphWiz|DelphiAST|DUnitX|FastMM4)\b|Delphi-RAG-lint|tree-sitter-|\.\.\.|<|\*|["''`\s)|]|$)'),
+    (KindPath, '(?i)\b[A-Z]:[\\/]+Projects(?>[\\/]+)(?!(MyApp|MyTool|App|Common|YADF|GraphWiz|DelphiAST|DUnitX|FastMM4)\b|tree-sitter-|\.\.\.|<|\*|["''`\s)|]|$)'),
     (KindUser, '(?i)\bUsers(?>[\\/]+)(?!<|you\b|me\b|Public\b|user\b|%|\$|\*|\.\.\.)[a-z]\w+[\\/]'),
     (KindMachine, '\balexanderl\b|\bHTRTEST\b|\bALEX9\b|\bMICDATA_D\b'),
     (KindDb, '(?i)(?<![\w-])(' + PrivateNames + ')\.(sqlite|dlrepo|fdb|gdb)\b|(?i)\bMICRONITEV6A\b'),
     (KindMail, '(?i)\b[A-Z0-9._%+-]+@(?!example\.)[A-Z0-9-]+\.(com|net|org|us|io|ru)\b'),
     (KindPass, '(?i)\b(masterkey|password=(?!\.\.\.|<|\*|hunter2\b|%|\$|["''`;\s)])\w{3,})'));  // dl:ok hardcoded-connection-string@ce06 -- REVIEWED 2026-12-09 DTEST4F: scanner control text for the private-path guard, not a connection the twin opens
-  BadControls: array[0..9, 0..1] of string = (
+  BadControls: array[0..10, 0..1] of string = (
+    (KindPath, '"default": "C:\\Projects\\Delphi-RAG-lint\\third_party\\dll-win64\\drag-lint.exe"'),
     (KindPath, 'index --project C:\Projects\DB\X\CLIENT\App.dproj'),
     (KindPath, '"db": "C:\\Projects\\.drag-lint\\library-Win64.sqlite"'),
     (KindPath, 'file: C:/Projects/SomeTool/uA.pas'),
@@ -139,6 +146,15 @@ begin
     if SameText(ExtractFileExt(pFile), E) then Exit(True);
 end;
 
+{ Program strings are ANSI or UTF-16; dropping the zero bytes makes both readable. }
+function ProgramPaths(const pBytes: TBytes): string;
+begin
+  var Found: TArray<string>:= [];
+  for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(pBytes).Replace(#0, ''), ProgramPath) do
+    Found:= Found + [#13#10'  ' + M.Value];
+  Result:= string.Join('', Found);
+end;
+
 function ShippedFiles(const pRepo: string): TArray<string>;
 begin
   var Rel: TList<string>:= TList<string>.Create;
@@ -194,6 +210,10 @@ begin
     FRec.Add('control: silent -- ' + S, Length(Hits) = 0, Names);
   end;
 
+  FRec.Add(IdEngineControl, ProgramPaths(TEncoding.Unicode.GetBytes('at D:\work\wt\src\core\Unit.One.pas')) <> '');
+  var Paths: string:= ProgramPaths(TFile.ReadAllBytes(TDLPaths.EngineExe));
+  FRec.Add(IdEngine, Paths = '', Paths);
+
   // ---- the shipped files
   var Files: TArray<string>:= ShippedFiles(Repo);
   for var Must: string in Musts do
@@ -208,7 +228,8 @@ begin
   try
     for var F: string in Files do
       for var H: THit in FindPrivate(TFile.ReadAllText(F, TEncoding.UTF8)) do
-        Lines.Add(Format('%s:%d %s: %s', [F.Substring(Length(Repo) + 1), H.Line, H.Kind, H.Text]));
+        if (H.Kind <> KindMail) or not F.Substring(Length(Repo) + 1).StartsWith(PublisherTexts, True) then
+          Lines.Add(Format('%s:%d %s: %s', [F.Substring(Length(Repo) + 1), H.Line, H.Kind, H.Text]));
     var Shown: string:= '';
     for var I: Integer:= 0 to Min(Lines.Count, HitCap) - 1 do
       Shown:= Shown + #13#10 + '  ' + Lines[I];
@@ -237,7 +258,7 @@ begin
     Result:= Result + ['control: silent -- ' + S];
   for var Must: string in Musts do
     Result:= Result + ['the list holds ' + Must];
-  Result:= Result + [IdScan];
+  Result:= Result + [IdEngineControl, IdEngine, IdScan];
 end;
 
 initialization

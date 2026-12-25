@@ -53,7 +53,7 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | DRagLint.CLI.pas is at 94 % of the largest file the engine parses (2048 KB): 1,968,612 of 2,097,152 bytes. | DESIGN | Split in 2.7; do not let it grow. |
 | `lint` and `lint-all` end with FATAL when another program holds `drag-lint-lint.json` open without read sharing. | DESIGN | Read the settings file with a retry. |
 | `lint-all --fix --json --output FILE` ignores `--output` without a message. | DESIGN | Open. |
-| Six routines of the run-time library lost the "effect-free" result without need: NewStr (2), GetTlsSize, Max, TMarshal.UnsafeAddrOf, _WStrToPWChar. | DESIGN | The safe direction: nothing is called effect-free that is not. |
+| Three routines of the run-time library lost the "effect-free" result without need: NewStr (2) and GetTlsSize. Corrected 2026-12-25: an earlier version of this row also named Max, TMarshal.UnsafeAddrOf and _WStrToPWChar; 2.6.0 has them right. | DESIGN | The safe direction: nothing is called effect-free that is not. Fixed in 2.7. |
 
 ## Known limits of the 2.6 ORM generator
 

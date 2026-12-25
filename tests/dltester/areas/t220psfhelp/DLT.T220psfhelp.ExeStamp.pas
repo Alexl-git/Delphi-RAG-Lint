@@ -43,6 +43,8 @@ type
     [Test] procedure ChangedContentIsNamed;
     /// <summary>A stamp that belongs to another exe proves nothing: the file times decide.</summary>
     [Test] procedure StampOfAnotherExeIsIgnored;
+    /// <summary>A fresh checkout has no output folder: the script makes it instead of stopping the build.</summary>
+    [Test] procedure MissingOutputFolderIsMade;
     /// <summary>build_draglint_win64.bat takes the stamp before and after the compile and carries it to third_party\dll-win64.</summary>
     [Test] procedure EngineBuildWritesTheStamp;
   end;
@@ -208,6 +210,15 @@ begin
   Assert.AreEqual('', Why, 'control: the exe is the newest file');
   TFile.SetLastWriteTime(FUnit, IncHour(Now, 1));
   Assert.Contains(Why, 'no build stamp of this exe', 'its stamp would call the same tree fresh');
+end;
+
+procedure TDLT220psfhelpExeStampTest.MissingOutputFolderIsMade;
+begin
+  FExe:= TPath.Combine(FRoot, 'src\cli\Win64\Debug\drag-lint.exe');
+  Assert.IsFalse(TDirectory.Exists(TPath.GetDirectoryName(FExe)), 'premise: no output folder');
+  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo(SCRIPT), '-Phase', 'Before', '-Exe', FExe, '-Root', FRoot], FRoot, SCRIPT_LIMIT_MS);
+  Assert.AreEqual(0, R.ExitCode, R.Both);
+  Assert.IsTrue(TDirectory.Exists(TPath.GetDirectoryName(FExe)), 'the compiler finds its output folder');
 end;
 
 procedure TDLT220psfhelpExeStampTest.EngineBuildWritesTheStamp;

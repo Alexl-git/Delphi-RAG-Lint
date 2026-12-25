@@ -36,6 +36,8 @@ uses
   {$ENDIF DL_EUREKALOG}
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
+  DRagLint.Core.Encoding in '..\..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\core\DRagLint.Core.FormText.pas',
   DRagLint.Core.ThreadJoin in '..\..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.OutputEncoding in '..\..\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
@@ -71,6 +73,7 @@ uses
   DRagLint.Charts.DocInsight in '..\..\charts\DRagLint.Charts.DocInsight.pas',
   DragLint.Plugin.CmdQuote in '..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas',
   DragLint.Plugin.ThemeHook in '..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DragLint.Plugin.WindowFit in '..\..\delphi-plugin\DragLint.Plugin.WindowFit.pas',
   DragLint.Plugin.OpenSourcePath in '..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas',
   DragLint.Plugin.ReportText in '..\..\delphi-plugin\DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.ChartHost in '..\..\delphi-plugin\DragLint.Plugin.ChartHost.pas',
@@ -81,12 +84,67 @@ uses
   DRagLint.Console.Question in 'DRagLint.Console.Question.pas',
   DRagLint.Console.FileFacts in 'DRagLint.Console.FileFacts.pas',
   DRagLint.Console.RowView in 'DRagLint.Console.RowView.pas',
+  DragLint.Plugin.LogPaths in '..\..\delphi-plugin\DragLint.Plugin.LogPaths.pas',
+  DragLint.Plugin.LspStderr in '..\..\delphi-plugin\DragLint.Plugin.LspStderr.pas',
+  DragLint.Plugin.LspWriteQueue in '..\..\delphi-plugin\DragLint.Plugin.LspWriteQueue.pas',
+  DragLint.Plugin.LspClient in '..\..\delphi-plugin\DragLint.Plugin.LspClient.pas',
+  DragLint.Plugin.CallView in '..\..\delphi-plugin\DragLint.Plugin.CallView.pas',
+  DragLint.Plugin.CallViewLsp in '..\..\delphi-plugin\DragLint.Plugin.CallViewLsp.pas',
+  DragLint.Plugin.CallViewPanel in '..\..\delphi-plugin\DragLint.Plugin.CallViewPanel.pas',
+  DRagLint.Console.CallView in 'DRagLint.Console.CallView.pas',
   DRagLint.Console.FileTab in 'DRagLint.Console.FileTab.pas',
-  DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm};
+  DRagLint.Console.Handover in 'DRagLint.Console.Handover.pas',
+  DRagLint.Console.IndexWatch in 'DRagLint.Console.IndexWatch.pas',
+  DRagLint.Console.Editors in 'DRagLint.Console.Editors.pas',
+  DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm},
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
+  DRagLint.Core.JsonFile in '..\..\core\DRagLint.Core.JsonFile.pas',
+  DRagLint.Core.StudioEnv in '..\..\core\DRagLint.Core.StudioEnv.pas',
+  DRagLint.Hover.Contrast in '..\..\core\DRagLint.Hover.Contrast.pas',
+  DragLint.Plugin.CliAsync in '..\..\delphi-plugin\DragLint.Plugin.CliAsync.pas',
+  DragLint.Plugin.Dialogs in '..\..\delphi-plugin\DragLint.Plugin.Dialogs.pas',
+  DragLint.Plugin.ExeResolver in '..\..\delphi-plugin\DragLint.Plugin.ExeResolver.pas',
+  DragLint.Plugin.Help in '..\..\delphi-plugin\DragLint.Plugin.Help.pas',
+  DragLint.Plugin.ManifestPaths in '..\..\delphi-plugin\DragLint.Plugin.ManifestPaths.pas',
+  DragLint.Plugin.PlugUiCore in '..\..\delphi-plugin\DragLint.Plugin.PlugUiCore.pas',
+  DragLint.Plugin.Settings in '..\..\delphi-plugin\DragLint.Plugin.Settings.pas',
+  DragLint.Plugin.Telemetry in '..\..\delphi-plugin\DragLint.Plugin.Telemetry.pas',
+  DragLint.Plugin.UnsavedPolicy in '..\..\delphi-plugin\DragLint.Plugin.UnsavedPolicy.pas',
+  DRagLint.Index.Manifest in '..\..\index\DRagLint.Index.Manifest.pas',
+  DRagLint.Lint.Config in '..\..\lint\DRagLint.Lint.Config.pas',
+  DRagLint.Lint.ConfigWriter in '..\..\lint\DRagLint.Lint.ConfigWriter.pas',
+  DRagLint.Project.OwnRoots in '..\..\project\DRagLint.Project.OwnRoots.pas',
+  DRagLint.Project.Resolver in '..\..\project\DRagLint.Project.Resolver.pas',
+  DRagLint.Project.Settings in '..\..\project\DRagLint.Project.Settings.pas';
 
 {$R 'dl-console-app.res'}
 
+const
+  { the second line of ValueSwitches from '--file' on: start at the cursor of another editor }
+  VALUE_SWITCHES: array[0..13] of string = ('--engine', '--project', '--state', '--save-to', '--commands', '--url-log',
+    '--open-log', '--open-with', '--show', '--view-host', '--error-log-dir', '--file', '--line', '--word');
 begin
+  var Spec: TDLCmdSpec;
+  Spec.Tool := 'dl-console';
+  Spec.ValueSwitches := ['--column'];
+  for var S: string in VALUE_SWITCHES do
+    Spec.ValueSwitches := Spec.ValueSwitches + [S];
+  Spec.FlagSwitches := ['--test-names', '--test-raise', '--new-window'];
+  Spec.Help := 'Usage: dl-console [--project <App.dproj>] [--engine <drag-lint.exe>] [--show "<command>"]' + sLineBreak +
+    'A window for every drag-lint command.' + sLineBreak +
+    '  --state <file>    where the window keeps its history' + sLineBreak +
+    '  --save-to <file>  the file "Save" writes without asking' + sLineBreak +
+    '  --open-with <cmd> editor for a double-clicked row, e.g. "code -g {file}:{line}"' + sLineBreak +
+    '  --view-host <exe> the chart viewer';
+  var Code: Integer;
+  if HandleCmdLine(Spec, Code) then
+  begin
+    ExitCode := Code;
+    Exit;
+  end;
+  if HandOverToOpenWindow then
+    Exit; { the open window shows it }
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the first form }

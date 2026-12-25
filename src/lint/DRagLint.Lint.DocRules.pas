@@ -54,6 +54,32 @@ const
   DOC_ENGINE_REFRESH_RULE = 'doc-engine-refresh';
 
 type
+  /// <summary>What part of an index the documentation rules ask a comment for; missing-doc and doc-coverage share it.</summary>
+  /// <remarks>Holds what it read of the forms and attributes, so one instance serves one pass over one index. Not thread-safe.</remarks>
+  TDocSurface = class
+  strict private
+    FStore: ISymbolStore;
+    FHandlers: TDictionary<string, Boolean>;
+    FAttributesRead: TDictionary<Int64, Boolean>;
+    FTestMethods: TDictionary<Int64, Boolean>;
+    function RoutineNeedsDoc(const ASymbol: TSymbol): Boolean;
+  public
+    /// <summary>Starts a pass; reads nothing yet.</summary>
+    /// <param name="AStore">The project index; must not be nil.</param>
+    constructor Create(const AStore: ISymbolStore);
+    /// <summary>Frees what was read.</summary>
+    destructor Destroy; override;
+    /// <summary>Whether a public declaration needs a doc comment.</summary>
+    /// <param name="ASymbol">A declaration of the index that is public by its visibility.</param>
+    /// <returns>False for a kind nobody documents, the implementation section, an accessor of a property, an override, a
+    /// test method and an event handler of a form.</returns>
+    function NeedsDoc(const ASymbol: TSymbol): Boolean;
+    /// <summary>Whether a declaration belongs to the public surface, whether or not it needs a comment.</summary>
+    /// <param name="ASymbol">Any declaration of the index.</param>
+    /// <returns>True for a documentable kind of the interface section that is neither private nor protected.</returns>
+    class function IsPublicDeclaration(const ASymbol: TSymbol): Boolean; static;
+  end;
+
   /// <summary>Doc-comment-aware lint rules (missing-doc + doc-drift).</summary>
   /// <remarks>
   /// Stateless; reads the supplied open store. Never raises.
@@ -618,45 +644,66 @@ begin
   Result:= ATestSyms.ContainsKey(ASym.Id);
 end;
 
+function TDocSurface.RoutineNeedsDoc(const ASymbol: TSymbol): Boolean;
+begin
+  if IsAccessorOfDocumentedProperty(FStore, ASymbol) or IsAccessorOfUndocumentedProperty(FStore, ASymbol) then Exit(False);
+  var LPath: string:= FStore.GetFilePath(ASymbol.FileId);
+  if DeclIsOverride(LPath, ASymbol.StartLine) then Exit(False);
+  if IsFixtureTestMethod(FStore, ASymbol, FAttributesRead, FTestMethods) then Exit(False);
+  if not Assigned(FHandlers) then FHandlers:= DfmBoundHandlers(FStore);
+  var LBound: Boolean:= FHandlers.ContainsKey(LowerCase(ChangeFileExt(LPath, '.dfm')) + '|' + LowerCase(ASymbol.Name));
+  Result:= not IsPublishedEventHandler(FStore, ASymbol, LBound) and
+    not (LBound and not MethodImplHasCode(LPath, ASymbol.Name));
+end;
+
+constructor TDocSurface.Create(const AStore: ISymbolStore);
+begin
+  inherited Create;
+  FStore:= AStore;
+  FAttributesRead:= TDictionary<Int64, Boolean>.Create;
+  FTestMethods:= TDictionary<Int64, Boolean>.Create;
+end;
+
+destructor TDocSurface.Destroy;
+begin
+  FHandlers.Free;
+  FTestMethods.Free;
+  FAttributesRead.Free;
+  inherited Destroy;
+end;
+
+function TDocSurface.NeedsDoc(const ASymbol: TSymbol): Boolean;
+begin
+  if not IsDocumentableKind(ASymbol.Kind) or SameText(Trim(ASymbol.Section), 'implementation') then Exit(False);
+  Result:= if IsRoutineKind(ASymbol.Kind) then RoutineNeedsDoc(ASymbol) else True;
+end;
+
+class function TDocSurface.IsPublicDeclaration(const ASymbol: TSymbol): Boolean;
+begin
+  Result:= IsDocumentableKind(ASymbol.Kind) and not SameText(Trim(ASymbol.Section), 'implementation') and
+    not ContainsText(ASymbol.Modifiers, 'private') and not ContainsText(ASymbol.Modifiers, 'protected');
+end;
+
 class function TDocLintRules.RunMissingDoc(const AStore: ISymbolStore; AFileId: Int64 = 0): TArray<TLintFinding>;
 var
-  Loaded  : TDictionary<Int64, Boolean>;
-  TestSyms: TDictionary<Int64, Boolean>;
+  Surface : TDocSurface        ;
   Findings: TList<TLintFinding>;
-  Syms    : TArray<TSymbol>    ;
   Sym     : TSymbol            ;
   F       : TLintFinding        ;
-  Handlers: TDictionary<string, Boolean>;
-  Bound   : Boolean            ;
 begin
   Result:= nil;
   if AStore = nil then Exit;
-  Handlers:= nil;
   Findings:= TList<TLintFinding>.Create;
-  Loaded  := TDictionary<Int64, Boolean>.Create;
-  TestSyms:= TDictionary<Int64, Boolean>.Create;
+  Surface := TDocSurface.Create(AStore);
   try
-    { kind='' -> every kind; filter down to the documentable subset below so we
+    { kind='' -> every kind; TDocSurface filters down to the documentable subset so we
       don't ask CDD questions of fields/locals/units/SQL-DDL symbols. }
-    Syms:= AStore.FindUndocumented('', True);
-    for Sym in Syms do
+    for Sym in AStore.FindUndocumented('', True) do
     begin
       { AFileId <= 0 means the whole store (lint-all); a positive id narrows to
         the one unit the per-file verb was asked about. }
       if (AFileId > 0) and (Sym.FileId <> AFileId) then Continue;
-      if not IsDocumentableKind(Sym.Kind) then Continue;
-      if SameText(Trim(Sym.Section), 'implementation') then Continue;
-      if IsRoutineKind(Sym.Kind) then
-      begin
-        if IsAccessorOfDocumentedProperty(AStore, Sym) then Continue;
-        if IsAccessorOfUndocumentedProperty(AStore, Sym) then Continue;
-        if DeclIsOverride(AStore.GetFilePath(Sym.FileId), Sym.StartLine) then Continue;
-        if IsFixtureTestMethod(AStore, Sym, Loaded, TestSyms) then Continue;
-        if Handlers = nil then Handlers:= DfmBoundHandlers(AStore);
-        Bound:= Handlers.ContainsKey(LowerCase(ChangeFileExt(AStore.GetFilePath(Sym.FileId), '.dfm')) + '|' + LowerCase(Sym.Name));
-        if IsPublishedEventHandler(AStore, Sym, Bound) then Continue;
-        if Bound and not MethodImplHasCode(AStore.GetFilePath(Sym.FileId), Sym.Name) then Continue;
-      end;
+      if not Surface.NeedsDoc(Sym) then Continue;
       F:= Default(TLintFinding);
       F.RuleId  := 'missing-doc';
       F.Severity:= 'warning';
@@ -673,9 +720,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
-    TestSyms.Free;
-    Loaded.Free;
-    Handlers.Free;
+    Surface.Free;
     Findings.Free;
   end;
 end;

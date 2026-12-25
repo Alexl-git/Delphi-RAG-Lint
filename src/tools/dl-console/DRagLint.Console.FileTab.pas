@@ -1,9 +1,10 @@
 unit DRagLint.Console.FileTab;
 
-/// <summary>The Current file tab of the DL Console: one unit and a place in it, its structure, and for the symbol there the usages,
-/// callers, callees, plus the units the file uses and its lint findings.</summary>
-/// <remarks>The stand-alone counterpart of the plugin's structure, usages and diagnostics panes. Every list is the answer of one
-/// read-only engine command, which the tab shows. Main thread only. Every child has a component name for the GUI tests.</remarks>
+/// <summary>The Current file tab of the DL Console: one unit and a place in it, its structure, for the symbol there the callers view and
+/// the usages, plus the units the file uses and its lint findings.</summary>
+/// <remarks>The stand-alone counterpart of the plugin's structure, usages and diagnostics panes. The Calls page is
+/// the callers view of the plugin (DragLint.Plugin.CallViewPanel); every list is the answer of one read-only engine command, which the
+/// tab shows. Main thread only. Every child has a component name for the GUI tests.</remarks>
 
 interface
 
@@ -14,27 +15,27 @@ uses
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.StdCtrls,
+  DRagLint.Console.CallView,
   DRagLint.Console.Question,
   DRagLint.Console.Results,
-  DRagLint.Console.RowView;
+  DRagLint.Console.RowView,
+  DragLint.Plugin.CallViewPanel;
 
 type
   /// <summary>The lists beside the structure.</summary>
   TDLFileList = (
     /// <summary>Every use of the symbol.</summary>
     flUsages,
-    /// <summary>Who calls it.</summary>
-    flCallers,
-    /// <summary>What it calls.</summary>
-    flCallees,
     /// <summary>The units the file uses.</summary>
     flUses,
+    /// <summary>The used units that are not needed, or could move to the implementation section.</summary>
+    flUsesAudit,
     /// <summary>The lint findings of the file.</summary>
     flFindings);
 
   /// <summary>The panel that fills the Current file tab sheet.</summary>
   /// <remarks>Freeing it ends its open questions.</remarks>
-  TDLFileTab = class(TPanel)
+  TDLFileTab = class(TPanel)  // dl:ok god-class@487e, high-response@487e -- REVIEWED 2026-12-25 CONSOLE27: one tab: a field per control it builds in code, and one handler per button; CONSOLE27: one tab: a handler per button
   strict private
     FEngine: string;
     FDb: string;
@@ -46,6 +47,8 @@ type
     FCommand: TEdit;
     FStructure: TDLRowView;
     FPages: TPageControl;
+    FCallServer: TDLCallViewServer;
+    FCalls: TCallViewPanel;
     FViews: array[TDLFileList] of TDLRowView;
     FQuestions: TDLQuestionList;
     FPoll: TTimer;
@@ -76,6 +79,8 @@ type
     procedure ShowSymbol(const pSymbol: string);
     procedure ShowPosition(const pWord: string);
     procedure OpenRow(const pRow: TDLResultRow);
+    procedure OpenPlace(const pFile: string; pLine: Integer);
+    function PageOf(pList: TDLFileList): TTabSheet;
     function IndexArgs: string;
     function CurrentFile: string;
   public
@@ -92,7 +97,8 @@ type
     /// <param name="pFile">The unit.</param>
     /// <param name="pLine">1-based line; 0 = the unit as a whole.</param>
     /// <param name="pColumn">1-based column; 0 = unknown: the routine or type around the line is the symbol.</param>
-    /// <param name="pWord">The word at the cursor, asked by name when the column binds no symbol; '' = none.</param>
+    /// <param name="pWord">The word at the cursor; without a column it is looked for in the line. It is asked by name when no symbol is bound
+    /// there; '' = none.</param>
     procedure ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord: string);
     /// <summary>Asks everything on screen again, after the index has changed.</summary>
     procedure Reload;
@@ -107,7 +113,8 @@ implementation
 uses
   System.IOUtils,
   Vcl.Dialogs,
-  DRagLint.Console.FileFacts,
+  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Console.FileFacts,  // dl:ok uses-global-census@aae0 -- REVIEWED 2026-12-25 CONSOLE27: routines of FileFacts are used; the census counts globals only
   DRagLint.Console.Model,
   DRagLint.Console.OpenAt;
 
@@ -123,8 +130,8 @@ const
   SYMBOL_W = 320;
   FILTER_W = 200;
   STRUCTURE_W = 380;
-  TITLES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'Findings');
-  NAMES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'Findings');
+  TITLES: array[TDLFileList] of string = ('Usages', 'Uses', 'Uses audit', 'Findings');
+  NAMES: array[TDLFileList] of string = ('Usages', 'Uses', 'UsesAudit', 'Findings');
 
 constructor TDLFileTab.CreateIn(pParent: TWinControl);
 begin
@@ -134,6 +141,7 @@ begin
   BevelOuter := bvNone;
   Caption := '';
   FQuestions := TDLQuestionList.Create(True);
+  FCallServer := TDLCallViewServer.Create;
   BuildControls;
   FPoll := TTimer.Create(Self);
   FPoll.Interval := POLL_MS;
@@ -148,6 +156,8 @@ end;
 destructor TDLFileTab.Destroy;
 begin
   FreeAndNil(FQuestions);
+  FreeAndNil(FCalls); { it still has questions for the server }
+  FreeAndNil(FCallServer);
   inherited;
 end;
 
@@ -220,7 +230,7 @@ begin
   FFile := AddEdit('edtFile', '&File', Bar, FILE_W);
   AddButton('btnFileBrowse', 'Bro&wse...', Bar, BrowseClick);
   FLine := AddEdit('edtFileLine', '&Line', Bar, NUMBER_W);
-  FColumn := AddEdit('edtFileColumn', 'Colum&n', Bar, NUMBER_W);
+  FColumn := AddEdit('edtFileColumn', 'Colu&mn', Bar, NUMBER_W);
   AddButton('btnFileShow', '&Show', Bar, ShowClick);
 
   Bar := AddBar('pnlFileSymbol');
@@ -255,6 +265,12 @@ begin
   FPages.Name := 'pcFile';
   FPages.Parent := Self;
   FPages.Align := alClient;
+  Sheet := TTabSheet.Create(Self);
+  Sheet.Name := 'tsFileCalls';
+  Sheet.Caption := 'Calls';
+  Sheet.PageControl := FPages;
+  FCalls := TCallViewPanel.CreateIn(Sheet, FCallServer.NewEngine);
+  FCalls.OnOpen := OpenPlace;
   for List := Low(TDLFileList) to High(TDLFileList) do
   begin
     Sheet := TTabSheet.Create(Self);
@@ -271,6 +287,7 @@ procedure TDLFileTab.Configure(const pEngine, pDb: string);
 begin
   FEngine := pEngine;
   FDb := Trim(pDb);
+  FCallServer.Configure(FEngine, FDb);
 end;
 
 procedure TDLFileTab.Status(const pText: string);
@@ -316,12 +333,18 @@ begin
   end;
 end;
 
+{ The Calls page stands in front of the lists. }
+function TDLFileTab.PageOf(pList: TDLFileList): TTabSheet;
+begin
+  Result := FPages.Pages[Ord(pList) + 1];
+end;
+
 procedure TDLFileTab.ShowCount(pList: TDLFileList);
 var
   View: TDLRowView;
 begin
   View := FViews[pList];
-  FPages.Pages[Ord(pList)].Caption := if View.ShownCount = View.TotalCount then Format('%s (%d)', [TITLES[pList], View.TotalCount])
+  PageOf(pList).Caption := if View.ShownCount = View.TotalCount then Format('%s (%d)', [TITLES[pList], View.TotalCount])
     else Format('%s (%d of %d)', [TITLES[pList], View.ShownCount, View.TotalCount]);
 end;
 
@@ -333,9 +356,18 @@ begin
 end;
 
 { A list whose command failed or gave no list shows its reason as its only row: an empty list would say "none". }
+{ The rows of uses-audit name a line but not the file: it is the one that was asked about. }
+procedure InFile(var pSet: TDLResultSet; const pFile: string);
+var
+  I: Integer;
+begin
+  for I := 0 to High(pSet.Rows) do
+    pSet.Rows[I].FileName := pFile;
+end;
+
 procedure TDLFileTab.FillList(pList: TDLFileList; const pArgs: string);
 begin
-  FPages.Pages[Ord(pList)].Caption := TITLES[pList] + ' ...';
+  PageOf(pList).Caption := TITLES[pList] + ' ...';
   Ask(pArgs,
     procedure(pExit: Integer; pText: string)
     var
@@ -343,6 +375,8 @@ begin
       Known: Boolean;
     begin
       Known := if pList = flUses then SqlRows(pText, CurrentFile, Rows) else ParseResultRows(pText, Rows);
+      if Known and (pList = flUsesAudit) then
+        InFile(Rows, CurrentFile);
       if Known then
         ShowRows(pList, Rows, pArgs)
       else
@@ -352,27 +386,35 @@ begin
         SetLength(Rows.Rows, 1);
         Rows.Rows[0].Cells := [Format('exit %d: %s', [pExit, pText.Trim])];
         FViews[pList].ShowSet(Rows, 'drag-lint ' + pArgs);
-        FPages.Pages[Ord(pList)].Caption := TITLES[pList] + ' (?)';
+        PageOf(pList).Caption := TITLES[pList] + ' (?)';
         PageChanged(FPages);
       end;
     end);
 end;
 
 procedure TDLFileTab.ShowSymbol(const pSymbol: string);
-var
-  List: TDLFileList;
 begin
   FSymbol.Text := pSymbol;
   if pSymbol = '' then
   begin
-    for List := flUsages to flCallees do
-      ShowRows(List, Default(TDLResultSet), '');
-    Exit;
+    ShowRows(flUsages, Default(TDLResultSet), '')
+  end
+  else
+    FillList(flUsages, 'usages --name ' + QuoteArg(pSymbol) + IndexArgs + ' --json');
+end;
+
+{ An old IDE hands over the line and the word, not the column. }
+function ColumnInFile(const pFile: string; pLine: Integer; const pWord: string): Integer;
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    TSourceFile.LoadLines(Lines, pFile);
+    Result := if (pLine > 0) and (pLine <= Lines.Count) then ColumnOfWord(Lines[pLine - 1], pWord) else 0;
+  finally
+    Lines.Free;
   end;
-  FillList(flUsages, 'usages --name ' + QuoteArg(pSymbol) + IndexArgs + ' --json');
-  { a bare name has no --qname; the name asks for every symbol called so }
-  FillList(flCallers, 'query find-callers ' + (if pSymbol.Contains('.') then '--qname ' else '--name ') + QuoteArg(pSymbol) + IndexArgs + ' --json');
-  FillList(flCallees, 'find-callees --qname ' + QuoteArg(pSymbol) + IndexArgs + ' --json');
 end;
 
 { The symbol under the cursor: what the position binds, else the word by its name. }
@@ -391,11 +433,13 @@ end;
 procedure TDLFileTab.ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord: string);
 var
   Args: string;
+  Column: Integer;
 begin
   FPick.Enabled := False;
   FFile.Text := pFile;
   FLine.Text := if pLine > 0 then pLine.ToString else '';
-  FColumn.Text := if pColumn > 0 then pColumn.ToString else '';
+  Column := if (pColumn > 0) or not TFile.Exists(pFile) then pColumn else ColumnInFile(pFile, pLine, pWord);
+  FColumn.Text := if Column > 0 then Column.ToString else '';
   FSymbol.Text := pWord;
   if (FEngine = '') or not TFile.Exists(pFile) then
   begin
@@ -409,6 +453,10 @@ begin
   end;
   FQuestions.Clear;
   Status('reading ' + pFile);
+  if pLine > 0 then
+    FCalls.Session.MoveTo(pFile, pLine, if Column > 0 then Column else 1)
+  else
+    FCalls.Session.ShowName(pFile, pWord);
   Args := 'outline --in ' + QuoteArg(pFile) + IndexArgs + ' --json';
   Ask(Args,
     procedure(pExit: Integer; pText: string)
@@ -427,17 +475,20 @@ begin
       finally
         FFilling := False;
       end;
-      if (pLine > 0) and (pColumn > 0) then
+      if (pLine > 0) and (Column > 0) then
         ShowPosition(pWord)
       else
         ShowSymbol(if pWord <> '' then pWord else SymbolAtLine(pText, pLine));
     end);
   FillList(flUses, 'sql --query ' + QuoteArg(UsesQuery(pFile)) + IndexArgs + ' --json');
+  FillList(flUsesAudit, 'uses-audit ' + QuoteArg(pFile) + IndexArgs + ' --format json');
   FillList(flFindings, 'lint ' + QuoteArg(pFile) + IndexArgs + ' --json');
 end;
 
 procedure TDLFileTab.Reload;
 begin
+  FCallServer.Restart;
+  FCalls.Session.Refresh;
   if CurrentFile <> '' then
     ShowClick(nil);
 end;
@@ -450,8 +501,10 @@ end;
 procedure TDLFileTab.SymbolClick(pSender: TObject);
 begin
   FPick.Enabled := False;
-  if FEngine <> '' then
-    ShowSymbol(Trim(FSymbol.Text));
+  if FEngine = '' then
+    Exit;
+  FCalls.Session.ShowName(CurrentFile, FSymbol.Text);
+  ShowSymbol(Trim(FSymbol.Text));
 end;
 
 procedure TDLFileTab.ChartClick(pSender: TObject);
@@ -493,10 +546,10 @@ end;
 { The command behind the list in front. }
 procedure TDLFileTab.PageChanged(pSender: TObject);
 begin
-  FCommand.Text := FViews[TDLFileList(FPages.ActivePageIndex)].Command;
+  FCommand.Text := if FPages.ActivePageIndex = 0 then '' else FViews[TDLFileList(FPages.ActivePageIndex - 1)].Command;
 end;
 
-procedure TDLFileTab.StructureSelected(pSender: TObject; pItem: TListItem; pSelected: Boolean);
+procedure TDLFileTab.StructureSelected(pSender: TObject; pItem: TListItem; pSelected: Boolean);  // dl:ok boolean-flag-parameter@8eac -- REVIEWED 2026-12-25 CONSOLE27: the signature of TLVSelectItemEvent
 begin
   if FFilling or not pSelected then
     Exit;
@@ -510,33 +563,25 @@ var
 begin
   FPick.Enabled := False;
   if FStructure.SelectedRow(Row) and (Length(Row.Cells) > OUTLINE_QNAME_CELL) then
+  begin
+    if not FCalls.Session.Pinned then
+      FCalls.Session.ShowName(CurrentFile, Row.Cells[OUTLINE_QNAME_CELL]);
     ShowSymbol(Row.Cells[OUTLINE_QNAME_CELL]);
+  end;
 end;
 
-{ A callee row has a name but no place: the index is asked where it is declared. }
+procedure TDLFileTab.OpenPlace(const pFile: string; pLine: Integer);
+begin
+  OpenAt(pFile, pLine);
+  Status('opened ' + pFile + ':' + pLine.ToString);
+end;
+
 procedure TDLFileTab.OpenRow(const pRow: TDLResultRow);
-var
-  Target: string;
 begin
   if pRow.FileName <> '' then
   begin
-    OpenAt(pRow.FileName, pRow.Line);
-    Status('opened ' + pRow.FileName + ':' + pRow.Line.ToString);
-    Exit;
+    OpenPlace(pRow.FileName, pRow.Line);
   end;
-  Target := if (FPages.ActivePageIndex = Ord(flCallees)) and (pRow.Cells <> nil) then pRow.Cells[0] else '';
-  if Target = '' then
-    Exit;
-  Ask('query --qname ' + QuoteArg(Target) + IndexArgs + ' --json',
-    procedure(pExit: Integer; pText: string)
-    var
-      Rows: TDLResultSet;
-    begin
-      if ParseResultRows(pText, Rows) and (Rows.Rows <> nil) and (Rows.Rows[0].FileName <> '') then
-        OpenRow(Rows.Rows[0])
-      else
-        Status(Target + ' is not in this index');
-    end);
 end;
 
 end.

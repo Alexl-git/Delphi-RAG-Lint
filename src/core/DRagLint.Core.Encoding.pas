@@ -111,7 +111,7 @@ function Utf8CharColToByteCol(const ASource: TBytes; ALineStart, ACharCol: Integ
 /// <remarks>
 /// TFile.ReadAllBytes' own exceptions (file missing / unreadable) propagate unchanged. GitHub #16 (1.52): TFile.ReadAllLines(APath, TEncoding.ANSI) kept a UTF-8 BOM as the
 /// text (three ANSI characters) and decoded every UTF-8 character as two ANSI ones, so context printed
-/// mojibake for a unit saved as UTF-8. Thread-safe. Pinned by tests\autotest\run_v152_GH16.ps1.
+/// mojibake for a unit saved as UTF-8. 2.7: a .dfm / .fmx in binary form gives its text, whose lines the index names. Thread-safe. Pinned by tests\autotest\run_v152_GH16.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.DeclText.TDeclTextReader.LinesOf (DRagLint.Core.DeclText.pas), DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines (DRagLint.Core.LiveDocs.pas), DRagLint.Doc.Drift.FileLinesCached (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.ReadDeclLineRaw (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.SourceLines (DRagLint.Doc.Facts.pas) (+26 more)</para>
 /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
@@ -158,8 +158,9 @@ type
 
   /// <summary>2.7 LOCK27: the shared reader. The methods decode exactly as the TFile method of the same name; what they add
   /// is for a file that exists and cannot be opened: a short retry, the report to OnUnreadableSource, one clear error.</summary>
-  /// <remarks>Thread-safe. A missing file raises what TFile raises, at once and unreported. All retries of a process
-  /// together wait 3 seconds at most, so many locked files cannot stall a run.</remarks>
+  /// <remarks>Thread-safe. A missing file raises what TFile raises, at once and unreported. All retries of one command, or
+  /// of one request of a server (ForgetUnreadable starts it), together wait 3 seconds at most, so many locked files cannot
+  /// stall a run. A process that sets no hook (the IDE plugin, the tools) has them back after 10 seconds without a wait.</remarks>
   TSourceFile = class
   strict private
     class procedure Attempt(const pPath: string; const pRead: TProc; pSettings: Boolean = False); static;
@@ -217,7 +218,7 @@ type
     /// <param name="pReason">Why.</param>
     /// <returns>False when no hook is set; the caller then reports it itself.</returns>
     class function Report(const pPath, pReason: string): Boolean; static;
-    /// <summary>Forgets the reported files: a new run starts.</summary>
+    /// <summary>Forgets the reported files and gives the retries back: a new command, or a new request of a server, starts.</summary>
     class procedure ForgetUnreadable; static;
   end;
 
@@ -256,7 +257,9 @@ implementation
 uses
   System.Math,
   System.SyncObjs,
-  System.IOUtils;
+  System.IOUtils,
+  System.StrUtils,
+  DRagLint.Core.FormText;
 
 const
   CP_ANSI_LATIN = 1252; { Windows-1252, the ANSI fallback for bytes that are not valid UTF-8 }
@@ -425,15 +428,23 @@ begin
   Result:= I - ALineStart + 1 + (ACharCol - 1 - Units);
 end;
 
+{ The bytes of APath as the indexer parses them: UTF-8, and of a binary form file its text, whose lines the index names. }
+function SourceBytesAsParsed(const APath: string): TBytes;
+begin
+  TryReadSourceBytes(APath, Result);
+  var Text: TBytes;
+  var Error: string;
+  if IsBinaryForm(Result) and MatchText(ExtractFileExt(APath), ['.dfm', '.fmx']) and BinaryFormToText(Result, Text, Error) then Result:= Text;
+  Result:= EnsureUtf8Bytes(Result);
+end;
+
 function ReadSourceFileLines(const APath: string): TArray<string>;
 var
   Lines: TStringList;
 begin
   Lines:= TStringList.Create;
   try
-    var LBytes: TBytes;
-    TryReadSourceBytes(APath, LBytes);
-    Lines.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(LBytes));
+    Lines.Text:= TEncoding.UTF8.GetString(SourceBytesAsParsed(APath));
     Result:= Lines.ToStringArray;
   finally
     Lines.Free;
@@ -442,26 +453,37 @@ end; // function
 
 function ReadSourceFileText(const APath: string): string;
 begin
-  var LBytes: TBytes;
-  TryReadSourceBytes(APath, LBytes);
-  Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(LBytes));
+  Result:= TEncoding.UTF8.GetString(SourceBytesAsParsed(APath));
 end; // function
 
 const
   RETRY_TRIES    = 5;    { reads of one locked file, a source file }
   SETTINGS_TRIES = 11;   { and of a settings file: without it there is no run }
   RETRY_WAIT_MS  = 100;
-  RETRY_BUDGET   = 30;   { waits of the whole process: 3 s }
+  RETRY_BUDGET   = 30;   { waits of one command or one request of a server: 3 s }
+  BUDGET_REST_MS = 10_000; { a process without commands has the budget back after so long }
 
 var
   GLock      : TCriticalSection;
   GUnreadable: TArray<string>; // the paths reported since ForgetUnreadable
-  GWaits     : Integer;        // waits spent, of RETRY_BUDGET
+  GWaits     : Integer;        // waits spent, of RETRY_BUDGET; under GLock like the next one
+  GLastWait  : UInt64;         // tick of the last wait
 
-{ One retry wait; False when the process has spent its budget. }
+{ One retry wait; False when the budget is spent. }
 function WaitForRetry: Boolean;
 begin
-  Result:= TInterlocked.Increment(GWaits) <= RETRY_BUDGET;
+  GLock.Enter;
+  try
+    if not Assigned(OnUnreadableSource) and (TThread.GetTickCount64 - GLastWait > BUDGET_REST_MS) then GWaits:= 0;
+    Result:= GWaits < RETRY_BUDGET;
+    if Result then
+    begin
+      Inc(GWaits);
+      GLastWait:= TThread.GetTickCount64;
+    end;
+  finally
+    GLock.Leave;
+  end;
   if Result then Sleep(RETRY_WAIT_MS);
 end;
 

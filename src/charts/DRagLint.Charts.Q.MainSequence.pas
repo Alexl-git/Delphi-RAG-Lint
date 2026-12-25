@@ -33,6 +33,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding,
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   System.RegularExpressions, System.Math, DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text,
   DRagLint.Charts.Dot;
@@ -100,7 +101,7 @@ begin
     Exit;
   Result:= [];
   try
-    Result:= TFile.ReadAllLines(pPath, TEncoding.ANSI);
+    Result:= TSourceFile.ReadAllLines(pPath, TEncoding.ANSI);
   except  // dl:ok try-except-swallowed@90db -- REVIEWED 2026-11-27 CHA-1: an unreadable source file only means its classes read as concrete; the count is reported as SourcesMissing
     on Exception do
       Inc(pMissing);  // an unreadable source: its classes count as concrete, SourcesMissing says how often

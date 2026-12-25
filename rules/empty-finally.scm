@@ -15,3 +15,7 @@
   .
   (kEnd))
   (#not-harmless? @warn "explained-empty"))
+; 2.7 CLAIMS27-B: a section that holds nothing but a lone ';' is empty as well.
+((try (kFinally) @warn . (statements) @b (kEnd))
+ (#match? @b "^[;\\s]+$")
+ (#not-harmless? @warn "explained-empty"))

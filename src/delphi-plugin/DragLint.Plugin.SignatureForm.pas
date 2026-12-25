@@ -84,24 +84,13 @@ type
       /// </remarks>
       procedure Deactivate; override;
     public
-      /// <summary><!-- drag-lint:auto sum -->---- TDragLintSignatureForm ----</summary>
-      /// <param name="AOwner"><!-- drag-lint:auto type -->TComponent</param>
-      /// <remarks>
-      /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.SignatureForm.ShowDragLintSignature (DragLint.Plugin.SignatureForm.pas)</para>
-      /// <para>Calls: CreateNew</para>
-      /// <para>constructor</para>
-      /// <para>Reads: FLabel, FCloseTimer   Writes: FLabel, FCloseTimer</para>
-      /// <para>Directives: override</para>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.Deactivate"/>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.FormKeyDown"/>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.HandleTimerTick"/>
-      /// <seealso cref="DragLint.Plugin.SignatureForm.TDragLintSignatureForm.ShowSignature"/>
-      /// <!-- drag-lint:auto END -->
-      /// </remarks>
-      constructor Create(AOwner: TComponent); override;
-      /// <param name="X"><!-- drag-lint:auto type -->Integer</param>
+      /// <summary>Builds the hint window, themed, without showing it.</summary>
+      /// <param name="AOwner">The owner; may be nil.</param>
+      /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+      constructor CreateHint(AOwner: TComponent; pPPI: Integer = 0);
+      /// <summary>Sets the text and gives the window the size its font needs.</summary>
+      /// <param name="ASigLabel">The signature, one line.</param>
+      procedure SetSignature(const ASigLabel: string);      /// <param name="X"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="Y"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="ASigLabel"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AActiveParam"><!-- drag-lint:auto type -->Integer</param>
@@ -139,13 +128,16 @@ procedure ShowDragLintSignature(const ASigLabel: string; AActiveParam: Integer; 
 implementation
 
 uses
-  DragLint.Plugin.ThemeHook;
+  System.Math,
+  System.Types,
+  DragLint.Plugin.ThemeHook,
+  DragLint.Plugin.WindowFit;
 
 { ---- TDragLintSignatureForm ---- }
 
-constructor TDragLintSignatureForm.Create(AOwner: TComponent);
+constructor TDragLintSignatureForm.CreateHint(AOwner: TComponent; pPPI: Integer);
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, pPPI);
 
   Caption    := '';
   BorderStyle:= bsNone;
@@ -160,11 +152,7 @@ begin
   FLabel.Parent:= Self;
   FLabel.Align := alClient;
   FLabel.Layout:= tlCenter;
-  if not ThemeCodeFont(FLabel.Font, CurrentPPI) then { a signature is code: the IDE editor font }
-  begin
-    FLabel.Font.Name:= 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FLabel.Font.Size:= 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
-  end;
+  SetCodeFont(FLabel.Font, PixelsPerInch); { a signature is code: the IDE editor font }
   FLabel.Color   := Color;
   FLabel.AutoSize:= False;
 
@@ -206,42 +194,30 @@ begin
   Close;
 end;
 
-procedure TDragLintSignatureForm.ShowSignature(X, Y: Integer; const ASigLabel: string; AActiveParam: Integer);
+procedure TDragLintSignatureForm.SetSignature(const ASigLabel: string);
 const
-  MIN_W = 300;
-  H     = 32;
-  PAD_H = 16;
-  PAD_V = 4;
-var
-  DisplayText: string ;
-  W          : Integer;
-  MonR       : TRect  ;
+  { pixels at 96 dpi }
+  MIN_WIDTH  = 300;
+  MIN_HEIGHT = 32;
+  PAD_WIDTH  = 16;
+  PAD_HEIGHT = 8;
 begin
-  { Show full signature; append active-parameter indicator in caption }
-  DisplayText:= '  ' + ASigLabel + '  ';
+  FLabel.Caption:= '  ' + ASigLabel + '  ';
+  Canvas.Font:= FLabel.Font;
+  var TextSize: TSize:= Canvas.TextExtent(FLabel.Caption);
+  ClientWidth := Max(ScaleValue(MIN_WIDTH), TextSize.cx + ScaleValue(PAD_WIDTH));
+  ClientHeight:= Max(ScaleValue(MIN_HEIGHT), TextSize.cy + ScaleValue(PAD_HEIGHT));
+end;
+
+procedure TDragLintSignatureForm.ShowSignature(X, Y: Integer; const ASigLabel: string; AActiveParam: Integer);
+begin
+  { Show full signature; active-parameter indicator in the caption }
   if AActiveParam >= 0 then Caption:= 'arg ' + IntToStr(AActiveParam + 1)
   else Caption:= '';
 
-  FLabel.Caption:= DisplayText;
+  SetSignature(ASigLabel);
 
-  { Heuristic width: ~7px/char (Consolas 9pt) }
-  W:= Length(DisplayText) * 7 + PAD_H;
-  if W < MIN_W then W:= MIN_W;
-
-  Width := W;
-  Height:= H;
-
-  { Clamp to work area }
-  if SystemParametersInfo(SPI_GETWORKAREA, 0, @MonR, 0) then
-  begin
-    if X + W > MonR.Right  then X:= MonR.Right  - W;
-    if Y + H > MonR.Bottom then Y:= MonR.Bottom - H;
-    if X < MonR.Left then X:= MonR.Left;
-    if Y < MonR.Top  then Y:= MonR.Top;
-  end;
-
-  Left:= X;
-  Top := Y;
+  BoundsRect:= PopupBounds(Point(X, Y), Width, Height, WorkAreaAt(Point(X, Y)));
 
   FCloseTimer.Enabled:= True;
   Show;
@@ -253,7 +229,7 @@ procedure ShowDragLintSignature(const ASigLabel: string; AActiveParam: Integer; 
 var
   Form: TDragLintSignatureForm;
 begin
-  Form:= TDragLintSignatureForm.Create(Application);
+  Form:= TDragLintSignatureForm.CreateHint(Application, PPIAt(Point(AScreenX, AScreenY)));
   Form.ShowSignature(AScreenX, AScreenY, ASigLabel, AActiveParam);
 end;
 

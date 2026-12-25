@@ -6,14 +6,15 @@ constant-index-out-of-range 41
 constant-index-out-of-range 42
 constant-index-out-of-range 67
 constant-index-out-of-range 73
-# non-hits: in range (24 25 33 43 68 74), ShortString S[0] (51), dynamic array (59 60)
+# non-hits: in range (24 25 33 43 68 74), ShortString S[0] (51), dynamic array in range of its SetLength (59)
 !constant-index-out-of-range 24
 !constant-index-out-of-range 25
 !constant-index-out-of-range 33
 !constant-index-out-of-range 43
 !constant-index-out-of-range 51
 !constant-index-out-of-range 59
-!constant-index-out-of-range 60
+# 2.8: 60 is D[7] after SetLength(D, 3): a real error; before 2.8 the rule did not read SetLength and the line stood here as silent
+constant-index-out-of-range 60
 !constant-index-out-of-range 68
 !constant-index-out-of-range 74
 # non-hit: inline var shadows the field of the same name

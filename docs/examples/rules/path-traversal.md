@@ -1,0 +1,26 @@
+---
+rule: path-traversal
+units: System.SysUtils, System.IOUtils
+---
+
+# path-traversal
+
+A name such as ..\..\secret.txt leaves the folder that was meant. Whoever chooses the name chooses the file.
+
+## Wrong
+
+```pascal
+function OpenDocument(const AName: string): THandle;
+begin
+  Result := FileOpen('docs\' + AName, fmOpenRead);
+end;
+```
+
+## Right
+
+```pascal
+function OpenDocument(const AName: string): THandle;
+begin
+  Result := FileOpen(TPath.Combine('docs', ExtractFileName(AName)), fmOpenRead);
+end;
+```

@@ -24,6 +24,8 @@ uses
   , ConvRules.Casts in '..\ConvRules.Casts.pas'
   , ConvRules.ConvCatalog in '..\ConvRules.ConvCatalog.pas'
   , DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas'
+  , DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas'
+  , DRagLint.Core.JobObject in '..\..\..\core\DRagLint.Core.JobObject.pas'
   , DRagLint.Convert.CastLib in '..\..\..\report\DRagLint.Convert.CastLib.pas'
   , DRagLint.Convert.GlyphExpr in '..\..\..\report\DRagLint.Convert.GlyphExpr.pas'
   , ConvRules.Glyph in '..\ConvRules.Glyph.pas'  // dl:unit ConvRules.Glyph accepted -- the tests read GLYPH_KIND_STITCHED to pin the stitched/to-do split, so the const travels with the unit under test
@@ -956,6 +958,11 @@ begin
   dboth:= LibDbsFor(cpBoth, LibDir);
   Check('platform.libdbs.both.count', Length(dboth) = 2);
   Check('platform.libdbs.both.order', (dboth[0] = 'C:\Lib\library-Win32.sqlite') and (dboth[1] = 'C:\Lib\library-Win64.sqlite'));
+
+  // 2.7: the library folder comes from the engine's resolve-dbs answer, not from a path of the build machine.
+  Check('platform.libdir.found', LibDirFromEngine('app\App.sqlite'#13#10'idx\library-Win64-D13.sqlite'#13#10) = 'idx');
+  Check('platform.libdir.none' , LibDirFromEngine('app\App.sqlite'#13#10'library-of-forms\Forms.sqlite') = '');
+  Check('platform.libdir.empty', LibDirFromEngine('') = '');
 
   // COND-LIBVER: the -D13 name wins when it exists, the legacy name is the fallback.
   // Temp dir only -- never the real C:\Projects\.drag-lint.

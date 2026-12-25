@@ -169,7 +169,7 @@ uses
   , DRagLint.Core.Model
   , DRagLint.Storage.SQLite
   , DRagLint.Diagnostics.ParseCache
-  , DRagLint.V210.Ast
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   ;
 
 const
@@ -188,7 +188,9 @@ const
     'COALESCE(ce.target_symbol_id, 0), COALESCE(s.qualified_name, r.external_target, '''') FROM refs r ' +
     'LEFT JOIN call_edges ce ON ce.ref_id = r.id AND ce.confidence = ''certain'' AND %s ' +
     'LEFT JOIN symbols s ON s.id = ce.target_symbol_id ' +
-    'WHERE r.kind = ''call'' AND r.enclosing_symbol_id IS NOT NULL ' +
+    'WHERE (r.kind = ''call'' OR r.kind = ''member-access'' AND lower(r.name_text) = ''locklist'' ' +   { L := X.LockList; has no call row }
+    'AND NOT EXISTS (SELECT 1 FROM refs c WHERE c.file_id = r.file_id AND c.start_line = r.start_line AND c.start_col = r.start_col AND c.kind = ''call'')) ' +
+    'AND r.enclosing_symbol_id IS NOT NULL ' +
     'ORDER BY r.enclosing_symbol_id, r.start_line, r.start_col';
   CERTAIN = 'certain';
 

@@ -216,6 +216,7 @@ function DescribeBundle(const pBundleDir: string; const pCtx: TAiDescribeContext
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes, System.IOUtils, System.JSON, System.Math, System.Net.HttpClient, System.Net.URLClient, System.RegularExpressions,
   System.StrUtils, System.Generics.Collections, DRagLint.Charts.Facts;
 
@@ -263,7 +264,7 @@ begin
     Exit;
   var Root: TJSONValue:= nil;
   try
-    Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
+    Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(pPath));
   except
     on E: Exception do
     begin

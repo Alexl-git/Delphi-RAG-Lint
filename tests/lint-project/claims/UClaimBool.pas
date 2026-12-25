@@ -81,7 +81,7 @@ begin
   Keep(pX + pY shl pZ); // SILENT mixed-precedence boolean-comparison-precedence
   if not pX in [1, 2] then // HIT mixed-precedence not-in-precedence
     Keep(7);
-  Flag := pA and pB = pC; // SILENT mixed-precedence boolean-comparison-precedence
+  Flag := pA and pB = pC; // HIT mixed-precedence boolean-comparison-precedence
   Keep(Ord(Flag));
   if (pA and pB) or pC then // OK mixed-precedence
     Keep(8);

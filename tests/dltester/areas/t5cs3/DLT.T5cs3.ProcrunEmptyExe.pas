@@ -46,7 +46,7 @@ const
   RUN_MS = 10000;
   LSP_BODY_MIN = 2000;
   { 2.2 AIDESC4: AiDescribeIde writes the API key to the engine's stdin (ai-credential), a pipe ProcRun does not offer; reviewed (dl:ok at the site) }
-  KNOWN_SPAWNS = 'AiDescribeIde=1 ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LspClient=1 ProcRun=1 ProjectNotifier=2';
+  KNOWN_SPAWNS = 'AiDescribeIde=1 ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LspClient=1 ProcRun=1 ProjectNotifier=1';
 
 var
   GHookCalls: Integer = 0;
@@ -116,9 +116,10 @@ begin
   var Files: TArray<string>:= TDirectory.GetFiles(SrcDir, 'DragLint.Plugin.*.pas');
   TArray.Sort<string>(Files, TIStringComparer.Ordinal);
   var Seen: string:= '';
+  var Site: TRegEx:= TRegEx.Create('(?m)^(?!\s*(///|\{)).*\bCreateProcess(W|OwnHandles)?\(');
   for var F: string in Files do
   begin
-    var N: Integer:= TRegEx.Matches(TFile.ReadAllText(F), '(?m)^(?!\s*(///|\{)).*\bCreateProcess[W]?\(').Count;
+    var N: Integer:= Site.Matches(TFile.ReadAllText(F)).Count;
     if N > 0 then
       Seen:= Seen + ' ' + TRegEx.Replace(TPath.GetFileNameWithoutExtension(F), '^DragLint\.Plugin\.', '') + '=' + IntToStr(N);
   end;

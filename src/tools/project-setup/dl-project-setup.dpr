@@ -5,11 +5,30 @@ program dl_project_setup;
   (/smoke: open the form, then close; the theme switches: DRagLint.UI.Theme) }
 
 uses
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   Vcl.Forms,
   System.SysUtils, System.IOUtils,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
   ProjectSetup.ContextJson in 'ProjectSetup.ContextJson.pas',
-  ProjectSetup.MainForm in 'ProjectSetup.MainForm.pas';
+  ProjectSetup.MainForm in 'ProjectSetup.MainForm.pas',
+  DRagLint.Core.ContextDefaults in '..\..\core\DRagLint.Core.ContextDefaults.pas',
+  DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
+  DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.Encoding in '..\..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FileTime in '..\..\core\DRagLint.Core.FileTime.pas',
+  DRagLint.Core.JsonFile in '..\..\core\DRagLint.Core.JsonFile.pas',
+  DRagLint.Core.OutputEncoding in '..\..\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.Versions in '..\..\core\DRagLint.Core.Versions.pas',
+  DRagLint.Project.ContextFile in '..\..\core\DRagLint.Project.ContextFile.pas',
+  DRagLint.Index.Manifest in '..\..\index\DRagLint.Index.Manifest.pas',
+  DRagLint.Preprocess.Profile in '..\..\preprocess\DRagLint.Preprocess.Profile.pas',
+  DRagLint.Preprocess.Types in '..\..\preprocess\DRagLint.Preprocess.Types.pas',
+  DRagLint.Project.DefineProfile in '..\..\project\DRagLint.Project.DefineProfile.pas',
+  DRagLint.Project.OwnRoots in '..\..\project\DRagLint.Project.OwnRoots.pas',
+  DRagLint.Storage.FileMembership in '..\..\storage\DRagLint.Storage.FileMembership.pas',
+  DRagLint.Storage.IndexAge in '..\..\storage\DRagLint.Storage.IndexAge.pas',
+  DRagLint.Storage.Schema in '..\..\storage\DRagLint.Storage.Schema.pas';
 
 var
   gForm: TSetupForm;
@@ -21,6 +40,19 @@ var
 {$R 'dl-project-setup.res'}
 
 begin
+  var Spec: TDLCmdSpec;
+  Spec.Tool := 'dl-project-setup';
+  Spec.ValueSwitches := nil;
+  Spec.FlagSwitches := ['/smoke'];
+  Spec.Help := 'Usage: dl-project-setup [<context.json>] [/smoke]' + sLineBreak +
+    'The project setup window; the IDE plugin passes the context file.' + sLineBreak +
+    '  /smoke            open the window, note it in a file and close';
+  var Code: Integer;
+  if HandleCmdLine(Spec, Code) then
+  begin
+    ExitCode := Code;
+    Exit;
+  end;
   gFile := '';
   gSmoke := False;
   gSkip := 0;

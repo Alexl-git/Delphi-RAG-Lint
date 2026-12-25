@@ -174,11 +174,8 @@
 	.fires ThrCtor.pas:53 thread-start-in-constructor
 	.fires ThrCtor.pas:60 thread-start-in-constructor
 	.fires ThrCtor.pas:68 thread-start-in-constructor
-	.fires uDlData.pas:23 waitfor-synchronize-deadlock
-	.fires uDlData.pas:25 waitfor-synchronize-deadlock
-	.fires uDlMain.pas:35 waitfor-synchronize-deadlock
-	.fires uDlMain.pas:36 waitfor-synchronize-deadlock
-	.fires uDlMain.pas:44 waitfor-synchronize-deadlock
+	.fires uDlMain.pas:53 waitfor-synchronize-deadlock
+	.fires uDlWorker.pas:101 waitfor-synchronize-deadlock
 	.rules lists thread-configured-after-start as a bug-patterns warning, default_enabled=True
 	.rules lists thread-start-in-constructor as a bug-patterns warning, default_enabled=True
 	.rules lists waitfor-synchronize-deadlock as a bug-patterns warning, default_enabled=False

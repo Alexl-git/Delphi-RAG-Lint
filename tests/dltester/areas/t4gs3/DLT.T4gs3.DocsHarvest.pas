@@ -143,10 +143,14 @@ class function TT4gDocsHarvest.LiveDialogButtonCaptions(const pRepo: string): TA
 begin
   var Src: string:= MenuSourceText(pRepo);
   var Rx: string:= DialogButtonCaptionRegex(Src);
-  if Rx = '' then Exit(nil);
   var L: TList<string>:= TList<string>.Create;
   try
-    for var M: TMatch in TRegEx.Matches(Src, Rx) do L.Add(M.Groups[1].Value.Replace('&&', '&').Trim);
+    if Rx <> '' then
+      for var M: TMatch in TRegEx.Matches(Src, Rx) do L.Add(M.Groups[1].Value.Replace('&&', '&').Trim);
+    { 2.7: the shared dialogs name their buttons in the call }
+    var Dialogs: string:= TPath.Combine(pRepo, 'src\delphi-plugin\DragLint.Plugin.Dialogs.pas');
+    if TFile.Exists(Dialogs) then
+      for var M: TMatch in TRegEx.Matches(ReadRaw(Dialogs), 'AddBottomButton\(\s*\w+\s*,\s*''([^'']+)''') do L.Add(M.Groups[1].Value.Replace('&&', '&').Trim);
     Result:= TT4gFlagVerbMap.SortUniqueCI(L.ToArray);
   finally
     L.Free;

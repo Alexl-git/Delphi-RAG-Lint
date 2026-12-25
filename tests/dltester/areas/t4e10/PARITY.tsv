@@ -9,7 +9,7 @@ autotest__run_v166_ORMT2_C	A8 the generated units are 7-bit ASCII with CRLF	TDLT
 autotest__run_v166_ORMT2_C	F1 regions 10 / 11 of uDT cast TDate / TTime to TDateTime	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
 autotest__run_v166_ORMT2_C	R1a the generated units and test units compile with the stubs and DUnitX	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
 autotest__run_v166_ORMT2_C	R1b no compiler hint or warning in the test units or uDT	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
-autotest__run_v166_ORMT2_C	R2 every generated test passes (31) but the Component round trip of BINALL	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
+autotest__run_v166_ORMT2_C	R2 every generated test passes (31), the Component round trip of BINALL too	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
 autotest__run_v166_ORMT2_C	R3 a BinRead without its last column fails the filled round trip, naming TITLE	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	check-for-check
 autotest__run_v166_ORMT2_C	R2 OrmBinTestsRun built	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	skip-arm
 autotest__run_v166_ORMT2_C	R3 the mutant was built	TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck	exe	skip-arm
@@ -173,7 +173,7 @@ autotest__run_v167_ORM167_T11	T5 WIDE (70 nullable columns): SQL_SET_NULL / SQL_
 autotest__run_v167_ORM167_T11	T4 the generated units are 7-bit ASCII with CRLF	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
 autotest__run_v167_ORM167_T11	R1a the object test units compile with the stubs and DUnitX	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
 autotest__run_v167_ORM167_T11	R1b no compiler hint or warning in the test units	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
-autotest__run_v167_ORM167_T11	R2 every object test passes but the Component round trip of BINALL	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
+autotest__run_v167_ORM167_T11	R2 every object test passes, the Component round trip of BINALL too	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
 autotest__run_v167_ORM167_T11	R3a Assign without QTY fails AssignCopiesEveryColumn, naming QTY	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
 autotest__run_v167_ORM167_T11	R3b the interface Assign without SEEN fails AssignInterfaceIsDeepCopy, naming SEEN	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check
 autotest__run_v167_ORM167_T11	R3c Initialize without NAME fails InitializeResetsEveryColumn, naming NAME	TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check	exe	check-for-check

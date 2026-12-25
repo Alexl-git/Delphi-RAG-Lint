@@ -8,11 +8,7 @@ Answered in-process by the engine (`drag-lint ask`) (see [Charts and the IDE](Ch
 
 From RAD Studio: *drag-lint > Reports > Where this protocol command travels...* -- put the caret on the selection first (see [IDE Menu Reference](IDE-Menu-Reference#reports)).
 
-```
-drag-lint ask --question protocol-trace --at <file.pas>:<line>:<col> --db <project.sqlite>
-```
-
-The selection is the symbol under `--at` (resolved exactly as [Type at Cursor](Type-at-Cursor) resolves a caret). From a terminal, ask it by name:
+From a terminal, ask it by name:
 
 ```
 drag-lint ask protocol-trace --target MyApp.Protocol.cmdDelta --db <project.sqlite>

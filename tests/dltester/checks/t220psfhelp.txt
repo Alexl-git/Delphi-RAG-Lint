@@ -32,7 +32,7 @@
 	.an invented caption is absent
 	.and they are not main-menu captions (-ExcludeDialogButtons)
 	.both harvests are non-trivial (verbs >= 20, captions >= 40)
-	.dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)
+	.dialog buttons harvested apart (OK, Fix, Cancel)
 	.docs-sync exemptions TSV carries verb rows (control: fails when a verb row is missing)
 	.docs-sync no longer defines its own Get-CaptionKey
 	.docs-sync uses the shared harvest
@@ -166,6 +166,7 @@
 	.third_party\dll-win64\drag-lint.exe is not older than the newest source file
 TDLT220psfhelpExeStampTest.ChangedContentIsNamed
 TDLT220psfhelpExeStampTest.EngineBuildWritesTheStamp
+TDLT220psfhelpExeStampTest.MissingOutputFolderIsMade
 TDLT220psfhelpExeStampTest.NewerFileTimeIsNoChange
 TDLT220psfhelpExeStampTest.StampOfAnotherExeIsIgnored
 @TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck

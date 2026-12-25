@@ -52,7 +52,8 @@ uses
   , TreeSitter
   , DRagLint.Storage.SQLite
   , DRagLint.V151.CMP.Support
-  , DRagLint.V210.Ast
+  , DRagLint.V270.UiStarts
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   ;
 
 const
@@ -61,7 +62,6 @@ const
   NO_ROUTE = -1;
   WORD_INFINITE = 'infinite';
   WORD_MAIN_THREAD = 'mainthreadid';
-  EVENT_IN_CODE = 'event';
   LOOPS: array[0..3] of string = ('while', 'repeat', 'for', 'foreach');
   LOCK_ROUTINES: array[0..5] of string = ('lock', 'enter', 'acquire', 'beginread', 'beginwrite', 'busy');
   LOCK_WORDS: array[0..3] of string = ('mutex', 'lock', 'semaphore', 'mtx');
@@ -97,22 +97,6 @@ const
     (Name: 'threading.ttask.waitforall'; TimeArg: 1),
     (Name: 'threading.ttask.waitforany'; TimeArg: 1));
 
-  { events set in code: the class of the sender is not known there, so only names that belong to the window }
-  WINDOW_EVENTS: array[0..28] of string = ('onclick', 'ondblclick', 'onchange', 'onshow', 'onhide', 'oncreate', 'onactivate',
-    'ondeactivate', 'onclosequery', 'onkeydown', 'onkeyup', 'onkeypress', 'onmousedown', 'onmouseup',
-    'onmousemove', 'onmouseenter', 'onmouseleave', 'onenter', 'onexit', 'onresize', 'onpaint', 'ontimer', 'onselect',
-    'onpopup', 'oneditvaluechanged', 'onvalidate', 'onbuttonclick', 'ondragdrop', 'onscroll');
-  CLOSING_EVENTS: array[0..1] of string = ('onclose', 'ondestroy');
-  { classes that call their handlers on their own thread }
-  THREAD_SENDERS: array[0..3] of string = ('server', 'thread', 'worker', 'service');
-  WINDOW_CLASSES: array[0..3] of string = ('TCustomForm', 'TCommonCustomForm', 'TCustomFrame', 'TFrame');
-
-  SQL_HANDLERS =
-    'SELECT e.target_symbol_id, e.kind, e.via_text, COALESCE((SELECT o.class_name FROM dfm_objects o ' +
-    'WHERE o.file_id = e.bind_file_id AND o.name = substr(e.via_text, 1, instr(e.via_text, ''.'') - 1) LIMIT 1), '''') ' +
-    'FROM indirect_edges e WHERE e.kind IN (''event'', ''dfm-event'') AND e.confidence = ''resolved'' ORDER BY e.id';
-  SQL_ANCESTORS =
-    'SELECT symbol_id, ancestor_name, COALESCE(ancestor_symbol_id, 0) FROM type_ancestors WHERE COALESCE(ancestor_kind, '''') <> ''interface''';
   SQL_PARAMS = 'SELECT name FROM symbols WHERE kind = ''param'' AND parent_id = %d ORDER BY start_line, start_col';
 
   MSG = '%s (%s) reaches %s through %s';
@@ -121,11 +105,6 @@ const
     'and report back with TThread.Queue, or use a timer';
 
 type
-  TAncestor = record
-    Name: string;
-    Id: Int64;
-  end;
-
   { One step of the search: how a routine was reached. }
   TRoute = record
     Routine: TPathRoutine;
@@ -144,11 +123,8 @@ type
     FPaths: TCallPaths;
     FNear: TDictionary<Int64, Integer>;
     FEvents: TDictionary<Int64, string>;            // handler -> `btnGo.OnClick`
-    FAncestors: TDictionary<Int64, TArray<TAncestor>>;
     FAware: TDictionary<Int64, Boolean>;
-    procedure LoadAncestors;
     procedure LoadHandlers;
-    function IsWindowClass(AId: Int64): Boolean;
     function KnowsItsThread(ARoutine: TPathRoutine): Boolean;
     function ConstantOf(const AName: string): Int64;
     function TimeOf(ARoutine: TPathRoutine; const AArg: TTSNode; ACaller: TPathRoutine; const AVia: TPathNode): Int64;
@@ -179,8 +155,6 @@ constructor TUiWaitRun.Create(APaths: TCallPaths);
 begin
   inherited Create;
   FPaths:= APaths;
-  FEvents:= TDictionary<Int64, string>.Create;
-  FAncestors:= TDictionary<Int64, TArray<TAncestor>>.Create;
   FAware:= TDictionary<Int64, Boolean>.Create;
   FNear:= APaths.Distances(IsWait, UI_WAIT_DEPTH);
 end;
@@ -189,60 +163,19 @@ destructor TUiWaitRun.Destroy;
 begin
   FNear.Free;
   FAware.Free;
-  FAncestors.Free;
   FEvents.Free;
   inherited Destroy;
 end;
 
-procedure TUiWaitRun.LoadAncestors;
-begin
-  PathQuery(FPaths.Ctx, SQL_ANCESTORS,
-    procedure(ARow: TArray<string>)
-    var
-      LList: TArray<TAncestor>;
-      LAncestor: TAncestor;
-    begin
-      LAncestor.Name:= ARow[1];
-      LAncestor.Id:= StrToInt64(ARow[2]);
-      if not FAncestors.TryGetValue(StrToInt64(ARow[0]), LList) then LList:= nil;
-      FAncestors.AddOrSetValue(StrToInt64(ARow[0]), LList + [LAncestor]);
-    end);
-end;
-
-{ A form or frame class. Where the chain leaves the project, the ancestor's name decides (TForm, TdxRibbonForm). }
-function TUiWaitRun.IsWindowClass(AId: Int64): Boolean;
-var
-  LList: TArray<TAncestor>;
-begin
-  Result:= False;
-  if not FAncestors.TryGetValue(AId, LList) then Exit;
-  for var LAncestor: TAncestor in LList do
-  begin
-    if MatchText(LAncestor.Name, WINDOW_CLASSES) then Exit(True);
-    if (LAncestor.Id = 0) and StartsText('T', LAncestor.Name) and
-      (EndsText('Form', LAncestor.Name) or EndsText('Frame', LAncestor.Name)) then Exit(True);
-    if (LAncestor.Id <> 0) and (LAncestor.Id <> AId) and IsWindowClass(LAncestor.Id) then Exit(True);
-  end;
-end;
-
-{ The event handlers of forms and frames that have a wait within reach. }
+{ The event handlers of forms and frames. }
 procedure TUiWaitRun.LoadHandlers;
 begin
-  PathQuery(FPaths.Ctx, SQL_HANDLERS,
-    procedure(ARow: TArray<string>)
-    var
-      LRoutine: TPathRoutine;
-    begin
-      var LId: Int64:= StrToInt64(ARow[0]);
-      if FEvents.ContainsKey(LId) or not FNear.ContainsKey(LId) or not FPaths.Find(LId, LRoutine) then Exit;
-      if not IsWindowClass(LRoutine.OwnerId) then Exit;
-      var LEvent: string:= LowerCase(Copy(ARow[2], LastDelimiter('.', ARow[2]) + 1, MaxInt));
-      if MatchStr(LEvent, CLOSING_EVENTS) then Exit;
-      if (ARow[1] = EVENT_IN_CODE) and not MatchStr(LEvent, WINDOW_EVENTS) then Exit;
-      for var LWord: string in THREAD_SENDERS do
-        if ContainsText(ARow[3], LWord) then Exit;
-      FEvents.Add(LId, ARow[2]);
-    end);
+  var LStarts: TUiStarts:= TUiStarts.Create(FPaths);
+  try
+    FEvents:= LStarts.Handlers(False);
+  finally
+    LStarts.Free;
+  end;
 end;
 
 function TUiWaitRun.KnowsItsThread(ARoutine: TPathRoutine): Boolean;
@@ -432,14 +365,13 @@ var
 begin
   Result:= nil;
   if not (FPaths.Ctx.Store as TSQLiteSymbolStore).HasIndirectEdges then Exit;
-  LoadAncestors;
   LoadHandlers;
   LFounds:= nil;
   LFound.Events:= 1;
   var LWaits: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
   try
     for var LRoutine: TPathRoutine in FPaths.Routines do
-      if FEvents.ContainsKey(LRoutine.Id) and not KnowsItsThread(LRoutine) and Search(LRoutine, LFound.Finding, LWait) then
+      if FEvents.ContainsKey(LRoutine.Id) and FNear.ContainsKey(LRoutine.Id) and not KnowsItsThread(LRoutine) and Search(LRoutine, LFound.Finding, LWait) then
         if LWaits.TryGetValue(LWait, LAt) then Inc(LFounds[LAt].Events)
         else
         begin

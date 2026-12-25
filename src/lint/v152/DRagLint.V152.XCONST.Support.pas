@@ -214,7 +214,8 @@ function XcCmdLineValue(const AFlag: string): string;
 implementation
 
 uses
-  System.SysUtils
+  DRagLint.Core.TextBlocks
+  , System.SysUtils
   , System.StrUtils
   , System.Math
   , System.Character
@@ -318,9 +319,10 @@ begin
   try
     InBrace:= False;
     InStar := False;
-    for Ln:= 1 to ALines.Count do
+    var Shown: TArray<string>:= HideTextBlockLines(ALines.ToStringArray);
+    for Ln:= 1 to Length(Shown) do
     begin
-      S:= ALines[Ln - 1];
+      S:= Shown[Ln - 1];
       N:= Length(S);
       I:= 1;
       while I <= N do

@@ -7,17 +7,17 @@
 ; The three patterns exclude each other: @b1 acts; @b1 does not act and @b2 does; neither acts but the condition guards.
 (
   (exprCall
-    entity: (identifier) @fn
+    entity: [(identifier) (exprDot)] @fn
     args: (exprArgs . (_) . (_) @b1)) @warn
-  (#eq? @fn "IfThen")
+  (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
   (#match? @b1 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
   (#not-match? @b1 "^'[^']*'$")
 )
 (
   (exprCall
-    entity: (identifier) @fn
+    entity: [(identifier) (exprDot)] @fn
     args: (exprArgs . (_) . (_) @b1 . (_) @b2)) @warn
-  (#eq? @fn "IfThen")
+  (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
   (#not-match? @b1 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
   (#match? @b2 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
   (#not-match? @b2 "^'[^']*'$")
@@ -25,13 +25,13 @@
 )
 (
   (exprCall
-    entity: (identifier) @fn
+    entity: [(identifier) (exprDot)] @fn
     args: (exprArgs . (_) . (_) @b1 (_)? @b2)) @warn
-  (#eq? @fn "IfThen")
+  (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
   (#not-match? @b1 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
   (#not-match? @b2 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
   (#not-eq? @b1 @b2)
-  (#match? @warn "(?is)^IfThen\\s*\\([^,]*(\\bAssigned\\s*\\(\\s*([\\w.]+)\\s*\\)[^,]*,.*(?<![\\w.])\\2\\s*[.^\\[]|(?<![\\w.])([\\w.]+)\\s*<>\\s*nil\\b[^,]*,.*(?<![\\w.])\\3\\s*[.^\\[]|\\bLength\\s*\\(\\s*([\\w.]+)\\s*\\)[^,]*,.*(?<![\\w.])\\4\\s*\\[|(?<![\\w.])([A-Za-z]\\w*)\\s*(>|>=|<|<>)\\s*-?[0-9]+[^,]*,.*(\\[\\s*\\5\\s*\\]|(/|\\bdiv|\\bmod)\\s*\\5\\b))")
+  (#match? @warn "(?is)^(?:(?:System\\.)?(?:Math|StrUtils)\\.)?IfThen\\s*\\([^,]*(\\bAssigned\\s*\\(\\s*([\\w.]+)\\s*\\)[^,]*,.*(?<![\\w.])\\2\\s*[.^\\[]|(?<![\\w.])([\\w.]+)\\s*<>\\s*nil\\b[^,]*,.*(?<![\\w.])\\3\\s*[.^\\[]|\\bLength\\s*\\(\\s*([\\w.]+)\\s*\\)[^,]*,.*(?<![\\w.])\\4\\s*\\[|(?<![\\w.])([A-Za-z]\\w*)\\s*(>|>=|<|<>)\\s*-?[0-9]+[^,]*,.*(\\[\\s*\\5\\s*\\]|(/|\\bdiv|\\bmod)\\s*\\5\\b))")
 )
 ; Pattern D -- identical then/else branches (autofix wave A1, 2026-10-27):
 ; IfThen(C, X, X) is X whatever C is. Disjoint from A/B by (#not-eq? @b1 @b2) there;
@@ -39,12 +39,12 @@
 ; it drops the evaluation of C and of the second X.
 (
   (exprCall
-    entity: (identifier) @fn
+    entity: [(identifier) (exprDot)] @fn
     args: (exprArgs
       (_)
       (_) @same
       (_) @b2)) @warn
-  (#eq? @fn "IfThen")
+  (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
   (#eq? @same @b2)
   (#not-match? @same "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil)$")
 )

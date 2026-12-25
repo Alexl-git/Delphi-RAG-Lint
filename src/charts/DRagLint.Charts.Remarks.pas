@@ -114,6 +114,7 @@ function ReplaceRemarksBlockInFile(const pPath: string; const pBlock: TRemarksBl
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils;
 
 const
@@ -277,7 +278,7 @@ begin
   pWhyNot:= '';
   var Bytes: TBytes;
   try
-    Bytes:= TFile.ReadAllBytes(pPath);
+    Bytes:= TSourceFile.ReadAllBytes(pPath);
   except
     on E: Exception do
     begin

@@ -40,7 +40,8 @@ begin
     TFile.WriteAllText(LFile, string.Join(EOL, pBefore) + EOL, TEncoding.ASCII);
     for var LPass: Integer:= 1 to 2 do
     begin
-      var LRun: TDLRunResult:= TDLEngine.Run(['lint', LFile, '--rule', pRule, '--fix', '--apply', '--no-backup',
+      { --fix-rule: some of the rules here are possible (written on request only) }
+      var LRun: TDLRunResult:= TDLEngine.Run(['lint', LFile, '--rule', pRule, '--fix', '--fix-rule', pRule, '--apply', '--no-backup',
         '--no-compile-gate'], LDir);
       Assert.AreEqual(string.Join(EOL, pAfter) + EOL, TFile.ReadAllText(LFile, TEncoding.ASCII),
         Format('%s pass %d; engine said: %s', [pRule, LPass, LRun.Both]));

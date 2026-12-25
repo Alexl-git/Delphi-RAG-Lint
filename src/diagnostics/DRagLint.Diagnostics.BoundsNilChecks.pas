@@ -19,7 +19,8 @@ unit DRagLint.Diagnostics.BoundsNilChecks;
                            globals are the non-hit. warning.
     constant-index-out-of-range : A[<literal>] where A is a local, field or
                            const of this file declared array[lo..hi] of and the
-                           literal lies outside lo..hi; S[0] where S is a
+                           literal lies outside lo..hi; A[<literal>] behind
+                           SetLength(A, <constant>) of a local dynamic array; S[0] where S is a
                            (1-based) string. A name declared with two different
                            shapes in the file is ambiguous and stays silent. warning.
     copy-paste-assignment : OFF. A run of >= 3 consecutive `A.p := B.q`
@@ -385,6 +386,7 @@ type
     function EvalIndex(const N: TTSNode; out AValue: Integer): Boolean;
     function BuildScope(const AProc: TTSNode): TDictionary<string, TDeclInfo>;
     function Lookup(const AName: string; out AInfo: TDeclInfo): Boolean;
+    function FixedLengthCall(const AAccess: TTSNode; const AArr: string; out ALength: Integer): Boolean;
     procedure CheckSubscript(const N: TTSNode);
     function IsAddrOfLocal(const N: TTSNode; ALocals: TDictionary<string, TDeclInfo>): Boolean;
     function IsPointerCastOfLocal(const N: TTSNode; ALocals: TDictionary<string, TDeclInfo>): Boolean;
@@ -864,6 +866,14 @@ begin
   end;
 end;
 
+{ Can AValue be an index? A larger number (MaxInt, a mask) is no index, and sums with it leave the range of an Integer. }
+function IsIndexSize(AValue: Integer): Boolean;
+const
+  MAX_INDEX_VALUE = 999_999_999;  { also the longest literal EvalIndex reads: nine digits }
+begin
+  Result:= InRange(AValue, -MAX_INDEX_VALUE, MAX_INDEX_VALUE);
+end;
+
 { An array bound token: a decimal literal, or a file-level integer const (a named bound). }
 function TBnRun.BoundValue(const AToken: string; out AValue: Integer): Boolean;
 var
@@ -875,7 +885,11 @@ begin
   if Neg then Delete(Tok, 1, 1);
   Result:= TryStrToInt(Tok, AValue);
   if (not Result) and FConsts.TryGetValue(Tok, AValue) and (not FConstBad.ContainsKey(Tok)) then Result:= True;
-  if Result and Neg then AValue:= -AValue;
+  if Result and Neg then
+  begin
+    Result:= AValue <> Low(Integer);
+    if Result then AValue:= -AValue;
+  end;
 end;
 
 { File-level consts with an integer literal value and type aliases of string / array[lo..hi]: the
@@ -950,7 +964,7 @@ begin
   if N.NodeType = 'literalNumber' then
     Exit(TRegEx.IsMatch(Txt(N), '^-?\d{1,9}$') and TryStrToInt(Txt(N), AValue));
   if N.NodeType = 'identifier' then
-    Exit(ConstValue(LowerCase(Txt(N)), AValue));
+    Exit(ConstValue(LowerCase(Txt(N)), AValue) and IsIndexSize(AValue));
   if (N.NodeType = 'exprParens') and (N.NamedChildCount = 1) then
     Exit(EvalIndex(N.NamedChild(0), AValue));
   if N.NodeType = 'exprUnary' then
@@ -965,7 +979,7 @@ begin
     if ((Op <> 'kAdd') and (Op <> 'kSub')) or (not EvalIndex(N.ChildByField('lhs'), A))
        or (not EvalIndex(N.ChildByField('rhs'), B)) then Exit;
     if Op = 'kAdd' then AValue:= A + B else AValue:= A - B;  // dl:ok ifthen-to-if-expression@191a -- REVIEWED 2026-11-14 v151 INT: classic if/else kept in a lane unit written before the ternary sweep
-    Result:= True;
+    Result:= IsIndexSize(AValue);
   end;
 end;
 
@@ -1197,12 +1211,60 @@ end;
 
 { ---- constant-index-out-of-range ---------------------------------------- }
 
+{ 2.8 PALGAP28: the last `SetLength(A, <constant>)` before the access AAccess of the local dynamic array AArr, with the length it gives,
+  when nothing can change that length on the way: from the call to the access, and to the end of every loop around the access that starts
+  after the call, the name stands only before an index or in Length / High / Low, and no nested routine or anonymous method names it. }
+function TBnRun.FixedLengthCall(const AAccess: TTSNode; const AArr: string; out ALength: Integer): Boolean;
+var
+  Call, Proc, Loop, OldProc, OldAccess: TTSNode;
+  Upto: Cardinal;
+
+  function MayChange(const ANode: TTSNode; AInner: Boolean): Boolean;
+  begin
+    Result:= False;
+    if BareIdent(ANode) = AArr then
+    begin
+      if AInner then Exit(True);
+      if (ANode.StartByte < Call.EndByte) or (ANode.StartByte >= Upto) then Exit;
+      var Up: TTSNode:= ANode.Parent;
+      if Up.NodeType = 'exprSubscript' then Exit(Up.ChildByField('entity').StartByte <> ANode.StartByte);
+      Exit(not ((Up.NodeType = 'exprArgs') and MatchStr(BareIdent(Up.Parent.ChildByField('entity')), ['length', 'high', 'low'])));
+    end;
+    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+      if MayChange(ANode.NamedChild(I), AInner or MatchStr(ANode.NamedChild(I).NodeType, ['defProc', 'lambda'])) then Exit(True);
+  end;
+
+begin
+  ALength:= 0;
+  if (FScopes.Count = 0) or not FScopes[FScopes.Count - 1].ContainsKey(AArr) then Exit(False);
+  Proc:= EnclosingProc(AAccess);
+  if Proc.IsNull then Exit(False);
+  OldProc  := FCurProc;
+  OldAccess:= FAccess;
+  FCurProc:= Proc;
+  FAccess := AAccess;
+  try
+    Call:= DomSetLength(AArr);
+  finally
+    FCurProc:= OldProc;
+    FAccess := OldAccess;
+  end;
+  if Call.IsNull or (Call.ChildByField('args').NamedChildCount <> 2) or not EvalIndex(Call.ChildByField('args').NamedChild(1), ALength) then Exit(False);
+  Upto:= AAccess.StartByte;
+  Loop:= AAccess.Parent;
+  while (not Loop.IsNull) and (Loop.StartByte > Call.StartByte) do
+  begin
+    if MatchStr(Loop.NodeType, ['for', 'foreach', 'while', 'repeat']) then Upto:= Loop.EndByte;
+    Loop:= Loop.Parent;
+  end;
+  Result:= not MayChange(Proc, False);
+end;
 procedure TBnRun.CheckSubscript(const N: TTSNode);
 var
   Ent, Args, Arg: TTSNode;
   Name: string;
   Info: TDeclInfo;
-  Idx: Integer;
+  Idx, Len: Integer;
 begin
   Ent:= N.ChildByField('entity');
   Args:= N.ChildByField('args');
@@ -1218,6 +1280,10 @@ begin
         EmitAt(N, RULE_CONST_INDEX,
           Format('Index %d is outside the declared bounds %d..%d of %s -- range error or memory overrun',
             [Idx, Info.Lo, Info.Hi, Txt(Ent)]), 'warning');
+    dkDynArray:
+      if FixedLengthCall(N, Name, Len) and ((Idx < 0) or (Idx >= Len)) then
+        EmitAt(N, RULE_CONST_INDEX,
+          Format('Index %d is outside %s, which has %d element(s) since the SetLength before it -- range error or memory overrun', [Idx, Txt(Ent), Len]), 'warning');
     dkString:
       { 2.8: a unit that switches ZEROBASEDSTRINGS on indexes from 0 }
       if (Idx = 0) and not TRegEx.IsMatch(TEncoding.ANSI.GetString(FSrc), '\{\$ZEROBASEDSTRINGS\s+ON\b', [roIgnoreCase]) then

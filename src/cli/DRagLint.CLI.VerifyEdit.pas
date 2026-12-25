@@ -452,7 +452,7 @@ begin
     var Db: string:= IndexOf(pOpts, pConfig);
     if Db = '' then
     begin
-      pReport.Reasons.Add('no index of the project' + INDIRECT + ' (drag-lint index --project ' + ChangeFileExt(pConfig.ProjectFile, '.dproj') + ')');
+      pReport.Reasons.Add('no index of the project' + INDIRECT + ' (drag-lint index --project "' + pConfig.ProjectFile + '")');
       Exit(Found);
     end;
     var Index: TChartsIndex:= TChartsIndex.Create(Db);

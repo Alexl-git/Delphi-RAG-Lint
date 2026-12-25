@@ -129,6 +129,8 @@ uses
   , DragLint.Plugin.LiveDiagnostics
   , DragLint.Plugin.AutoComplete
   , DragLint.Plugin.HoverForm
+  , DragLint.Plugin.EditorPopup
+  , DragLint.Plugin.WindowFit
   , { v0.47: dismiss the hover popup when the user types }
     DragLint.Plugin.GraphWindow
   , { v0.48: editor-sync -- graph follows the active unit }
@@ -804,7 +806,7 @@ end;
   the timer fires simply restarts it (and reuses the window). }
 
 var
-  GHintWindow: THintWindow = nil;
+  GHintWindow: TIdeHintWindow = nil;
   GHintTimer : TTimer      = nil     ;
 
 type
@@ -820,6 +822,8 @@ begin
 end;
 
 procedure InvokeInlineInfo;
+const
+  HINT_BELOW_PX = 16; { below the pointer, in pixels at 96 dpi }
 var
   ESS     : IOTAEditorServices         ;
   View    : IOTAEditView               ;
@@ -829,8 +833,6 @@ var
   D       : TDragLintDiagnostic        ;
   Msg     : string                     ;
   SB      : TStringBuilder             ;
-  P       : TPoint                     ;
-  R       : TRect                      ;
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then Exit;
   View:= ESS.TopView;
@@ -874,8 +876,6 @@ begin
     SB.Free;
   end; // try
 
-  GetCursorPos(P);
-
   { Tear down a previous hint if it's still up }
   if GHintWindow <> nil then FreeAndNil(GHintWindow);
 
@@ -887,10 +887,8 @@ begin
     GHintTimer.Enabled:= False;
   end;
 
-  GHintWindow:= THintWindow.Create(nil);
-  R:= GHintWindow.CalcHintRect(400, Msg, nil);
-  OffsetRect(R, P.X + 16, P.Y + 16);
-  GHintWindow.ActivateHint(R, Msg);
+  GHintWindow:= TIdeHintWindow.Create(nil);
+  GHintWindow.ShowHint(Msg, EditorPopupPoint(HINT_BELOW_PX));
 
   { (Re)start the auto-close timer without blocking the IDE thread }
   GHintTimer.Enabled:= False;

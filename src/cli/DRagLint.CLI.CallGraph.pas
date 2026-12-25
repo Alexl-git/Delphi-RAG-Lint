@@ -240,7 +240,7 @@ function DoReverseCallTree(const AArgs: TArgs): Integer;
 /// (default 3, &lt;0 clamped to 0), Format/AsJson=output (default dot),
 /// Output=optional file path (else stdout), DbPath/DbPaths=index(es).</param>
 /// <returns>0 ok (even with zero callers and/or zero callees -- still a valid
-/// 1-node chart); 1 qname unresolved in every DB; 2 usage error / no readable db (an explicit --db that is missing or stale is exit 2).</returns>
+/// 1-node chart); 1 qname unresolved in every DB, or a bare name of routines with different qualified names; 2 usage error / no readable db (an explicit --db that is missing or stale is exit 2).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
@@ -262,6 +262,7 @@ implementation
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.OutputEncoding,
+  System.StrUtils,
   System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Core.Interfaces,
@@ -473,6 +474,8 @@ begin
       JObj.AddPair('external'    , TJSONTrue.Create);
       JObj.AddPair('via'         , Via);
       JObj.AddPair('receiver_type', R.ReceiverTypeText);
+      JObj.AddPair('file', AStore.GetFilePath(R.FileId)); { 2.8 JSON28: where the call is }
+      JObj.AddPair('line', TJSONNumber.Create(R.StartLine));
       { D08 / D10 (owner ruling 2026-11-08): only when the stored target is not a routine. }
       if R.ExternalKind = EXTERNAL_KIND_INDIRECT then JObj.AddPair('mode', CALLER_MODE_EVENT)
       else if R.ExternalKind = EXTERNAL_KIND_INTRINSIC then JObj.AddPair('mode', CALLER_MODE_BUILT_IN);
@@ -569,6 +572,12 @@ begin
       { 1.68 READ168 (GitHub #24): an ADDRESS edge (the routine is assigned / passed, not called) is
         listed marked [address] / "edge": "address"; --calls-only leaves it out. }
       Edges:= CallEdgesOnly(Edges, AArgs.CallsOnly);
+      var SiteLines: TDictionary<Int64, Integer>:= nil; { 2.8 JSON28: ref id -> line of the call, --json only }
+      if AArgs.AsJson and (Length(Edges) > 0) then
+      begin
+        SiteLines:= TDictionary<Int64, Integer>.Create;
+        for var Site: TReference in Store.GetReferencesFromFile(T.FileId) do SiteLines.AddOrSetValue(Site.Id, Site.StartLine);
+      end;
       for E in Edges do
       begin
         QName:= if E.TargetSymbolId > 0 then Store.GetSymbolById(E.TargetSymbolId).QualifiedName else '';
@@ -578,12 +587,19 @@ begin
           JObj.AddPair('target_qname', QName        );
           JObj.AddPair('confidence'  , E.Confidence  );
           if E.EdgeKind <> '' then JObj.AddPair('edge', E.EdgeKind); { 1.68: only on an address edge }
+          var SiteLine: Integer;
+          if SiteLines.TryGetValue(E.RefId, SiteLine) then
+          begin
+            JObj.AddPair('file', Store.GetFilePath(T.FileId));
+            JObj.AddPair('line', TJSONNumber.Create(SiteLine));
+          end;
           JObj.AddPair('resolution'  , ResolutionOfConfidence(E.Confidence)); { XERJ item 3: LAST key }
           JOut.AddElement(JObj);
         end
         else Writeln(Format('  %s  [%s]%s', [QName, E.Confidence, (if E.EdgeKind <> '' then ' [' + E.EdgeKind + ']' else '')]));
         Inc(Total);
       end; // for E
+      SiteLines.Free;
       EmitExternalCallees(Store, Oracle, Length(LibStores) > 0, T.Id, JOut, Ext);
     end; // for T
     if AArgs.AsJson then Writeln(JsonDocText(JOut))
@@ -1250,6 +1266,30 @@ begin
   Result:= RenderCode;
 end; // function
 
+{ AIds without the symbols that are no routine, when one is a routine. ACandidates names them (at most six) when they
+  have different qualified names, else ''. }
+function RoutinesFirst(const AStore: ISymbolStore; const AIds: TArray<Int64>; out ACandidates: string): TArray<Int64>;
+const
+  SHOWN = 6;
+begin
+  Result:= [];
+  for var Id in AIds do
+    if AStore.GetSymbolById(Id).Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor] then
+      Result:= Result + [Id];
+  if Result = nil then
+    Result:= AIds;
+  var Names: TArray<string>:= [];
+  for var Id in Result do
+  begin
+    var QName:= AStore.GetSymbolById(Id).QualifiedName;
+    if IndexText(QName, Names) < 0 then
+      Names:= Names + [QName];
+  end;
+  ACandidates:= '';
+  if Length(Names) > 1 then
+    ACandidates:= string.Join(', ', Copy(Names, 0, SHOWN)) + (if Length(Names) > SHOWN then Format(' and %d more', [Length(Names) - SHOWN]) else '');
+end;
+
 function DoButterfly(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@28d8 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 6 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   Dbs      : TArray<string>;
@@ -1399,10 +1439,15 @@ begin
   Opts.Depth:= Depth;
   Opts.CallsOnly:= AArgs.CallsOnly; { 1.68 READ168: --calls-only skips address edges }
 
-  // Overloads: butterfly composes a SINGLE center node, so use the first
-  // resolved root id (matches the common case; overload fan-out is out of
-  // scope for a v1 chart verb -- reverse-calltree's multi-root loop is not
-  // reused here because the composed chart has exactly one center).
+  // One center node: overloads share a qualified name, the first one is drawn. Different
+  // qualified names under one bare name are refused with the candidates, as the ask verb does.
+  var Shared: string;
+  RootIds:= RoutinesFirst(Store, RootIds, Shared);
+  if Shared <> '' then
+  begin
+    ReportNotFoundFor(AArgs.AsJson or SameText(AArgs.Format, 'json'), Format('%s is ambiguous: %s. Pass a qualified name.', [AArgs.QName, Shared]));
+    Exit(1);
+  end;
   RenderCode:= 0;
   ReverseTree:= BuildReverseCallTree(Store, RootIds[0], Opts);
   ForwardTree:= BuildForwardCallTree(Store, RootIds[0], Opts);

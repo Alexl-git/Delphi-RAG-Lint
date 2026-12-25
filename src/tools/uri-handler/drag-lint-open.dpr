@@ -52,10 +52,29 @@ program drag_lint_open;
 {$APPTYPE GUI}
 
 uses
+  System.SysUtils,
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   DragLint.Plugin.OpenSourcePath in '..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas',
   DRagLint.Core.DragLintUri in '..\..\core\DRagLint.Core.DragLintUri.pas',
   DragLint.Open.Main in 'DragLint.Open.Main.pas';
 
 begin
+  { only a lone switch: the browser passes one draglint:// uri, and every other line stays the handler's to refuse and log }
+  if (ParamCount = 1) and (ParamStr(1).StartsWith('-') or ParamStr(1).StartsWith('/')) then
+  begin
+    var Spec: TDLCmdSpec;
+    Spec.Tool:= 'drag-lint-open';
+    Spec.ValueSwitches:= nil;
+    Spec.FlagSwitches:= nil;
+    Spec.Help:= 'Usage: drag-lint-open <draglint:// uri>' + sLineBreak +
+      'Opens the file of a draglint:// link in RAD Studio; Windows starts it for such a link.';
+    var Code: Integer;
+    if HandleCmdLine(Spec, Code) then
+    begin
+      ExitCode:= Code;
+      Exit;
+    end;
+  end;
   ExitCode:= RunHandler(CommandLineArgs);
 end.

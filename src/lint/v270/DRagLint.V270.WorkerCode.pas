@@ -68,7 +68,7 @@ uses
   System.SysUtils
   , TreeSitter
   , DRagLint.Storage.SQLite
-  , DRagLint.V210.Ast
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   ;
 
 const

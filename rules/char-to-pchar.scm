@@ -8,3 +8,9 @@
    args: (exprArgs . (identifier) @c .)) @warn
  (#match? @fn "^(?i)(System\\.)?(PChar|PWideChar|PAnsiChar)$")
  (#declared-type? @c "^(?i)(System\\.)?(Char|WideChar|AnsiChar)$"))
+; 2.7: one character of a string, PChar(S[1]): the same wild pointer. PChar(@S[1]) is another node and stays silent.
+((exprCall
+   entity: (identifier) @fn
+   args: (exprArgs . (exprSubscript entity: (identifier) @s args: (exprArgs . (_) .)) .)) @warn
+ (#match? @fn "^(?i)(System\\.)?(PChar|PWideChar|PAnsiChar)$")
+ (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String)$"))

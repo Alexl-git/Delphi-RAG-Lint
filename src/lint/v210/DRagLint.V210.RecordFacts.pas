@@ -187,6 +187,7 @@ const
   DEFAULT_ALIGN = 8;
   PTR_SIZES: array[0..1] of Integer = (4, 8);
   MAX_ELEMENTS = 1_000_000;
+  MAX_TYPE_BYTES = 1 shl 28;  { above it a size is not worked out: an Integer holds the sum of several such fields }
   RANGE_ENDS = 2;   { low..high }
   MIN_SWITCH = 2;   { a letter and its value }
   MAX_SHORT_STRING = 255;
@@ -518,7 +519,8 @@ begin
     begin
       Inc(LRanges);
       if (LChild.NamedChildCount <> RANGE_ENDS) or not CmpIntLiteral(CmpLow(AScope.Src, LChild.NamedChild(0)), LLow)
-        or not CmpIntLiteral(CmpLow(AScope.Src, LChild.NamedChild(1)), LHigh) or (LHigh < LLow) then Exit;
+        or not CmpIntLiteral(CmpLow(AScope.Src, LChild.NamedChild(1)), LHigh) or (LHigh < LLow)
+        or (LLow < Low(Integer)) or (LHigh > High(Integer)) then Exit;
       LCount:= LCount * (LHigh - LLow + 1);
       if LCount > MAX_ELEMENTS then Exit;
     end
@@ -534,6 +536,7 @@ begin
     Exit;
   end;
   Result:= SpanOf(AScope, TypeBody(ABody), APtrSize, ADepth);
+  if LCount * Result.Size > MAX_TYPE_BYTES then Exit(Default(TSpan));
   Result.Size:= Result.Size * Integer(LCount);
 end;
 
@@ -556,7 +559,8 @@ begin
   if LKind = N_STRING then
   begin
     if not HasChild(ABody, '[') then Put(APtrSize, APtrSize)
-    else if CmpIntLiteral(CmpLow(AScope.Src, ABody.NamedChild(ABody.NamedChildCount - 1)), LLength) then Put(LLength + 1, 1);
+    else if CmpIntLiteral(CmpLow(AScope.Src, ABody.NamedChild(ABody.NamedChildCount - 1)), LLength)
+      and (LLength >= 0) and (LLength <= MAX_SHORT_STRING) then Put(LLength + 1, 1);
   end
   else if LKind = N_ARRAY then Result:= ArraySpan(AScope, ABody, APtrSize, ADepth + 1)
   else if LKind = N_RECORD then

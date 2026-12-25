@@ -201,6 +201,10 @@ type
     /// <param name="pCount">Minimum.</param>
     /// <returns>False on timeout.</returns>
     function WaitTreeCount(const pName: string; pCount: Integer): Boolean;
+    /// <summary>Brings a page of a page control to the front, as a click on its tab does.</summary>
+    /// <param name="pName">Component name of the page control.</param>
+    /// <param name="pIndex">0 = the first tab.</param>
+    procedure SelectPage(const pName: string; pIndex: Integer);
     /// <summary>Selects the first leaf of a tree view whose text starts with a text; the change event fires.</summary>
     /// <param name="pName">Control name.</param>
     /// <param name="pPrefix">Start of the leaf's text, case ignored.</param>
@@ -779,6 +783,11 @@ end;
 function TDLGuiApp.TreeCount(const pName: string): Integer;
 begin
   Result := SendMessage(Control(pName), TVM_GETCOUNT, 0, 0);
+end;
+
+procedure TDLGuiApp.SelectPage(const pName: string; pIndex: Integer);
+begin
+  SendMessage(Control(pName), TCM_SETCURFOCUS, pIndex, 0); { unlike TCM_SETCURSEL it tells the program }
 end;
 
 function TDLGuiApp.WaitTreeCount(const pName: string; pCount: Integer): Boolean;

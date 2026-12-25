@@ -14,7 +14,19 @@ uses
   System.IOUtils,
   DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadLinks,
-  DRagLint.FieldRepo.DfmReadInherit;
+  DRagLint.FieldRepo.DfmReadInherit,
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.Interfaces in '..\..\src\core\DRagLint.Core.Interfaces.pas',
+  DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.Parser.DFM in '..\..\src\parser\DRagLint.Parser.DFM.pas',
+  DRagLint.Parser.DfmNav in '..\..\src\parser\DRagLint.Parser.DfmNav.pas',
+  DRagLint.Parser.DFMProps in '..\..\src\parser\DRagLint.Parser.DFMProps.pas',
+  DRagLint.Parser.TreeErrors in '..\..\src\parser\DRagLint.Parser.TreeErrors.pas',
+  DRagLint.Preprocess.Types in '..\..\src\preprocess\DRagLint.Preprocess.Types.pas',
+  DRagLint.FieldRepo.HandlersRegions in '..\..\src\sql\DRagLint.FieldRepo.HandlersRegions.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
+  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas';
 
 var
   GPass, GFail, GLoads: Integer;

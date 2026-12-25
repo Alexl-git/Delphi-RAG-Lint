@@ -169,6 +169,7 @@ function StoreBoundWithLibrary(const pStore: ISymbolStore): Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
     System.SysUtils
   , System.DateUtils
   , System.IOUtils
@@ -332,7 +333,7 @@ begin
   if (Path = '') or not TFile.Exists(Path) then Exit;
   var Xml: string:= '';
   try
-    Xml:= TFile.ReadAllText(Path);
+    Xml:= TSourceFile.ReadAllText(Path);
   except
     on E: Exception do Xml:= '';
   end;

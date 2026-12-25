@@ -117,6 +117,7 @@ implementation
 
 uses
   System.IOUtils
+  , DRagLint.Core.TextBlocks
   , DRagLint.V151.RTLCOLL.Support  // dl:ok uses-global-census@2049 -- REVIEWED 2026-11-14 v151 INT: a frame lane unit reads only the rule-id consts of its own Support unit; the census is the intended shape
   ;
 
@@ -157,7 +158,7 @@ begin
   Result:= nil;
   var Text: string:= ReadSourceText(ACtx.Path);
   if Text = '' then Exit;
-  var Masked: string:= MaskSource(Text);
+  var Masked: string:= MaskSource(HideTextBlocks(Text));
   if ACtx.Wants(RULE_DICT_GET) then
     AddHits(Result, ACtx, Masked, FindDictionaryGetWithoutCheck(Masked), RULE_DICT_GET, 'warning');
   if ACtx.Wants(RULE_SL_LEAK) then
@@ -193,7 +194,7 @@ begin
     for var P: string in ACtx.FilePaths do
     begin
       if not SameText(TPath.GetExtension(P), '.pas') and not SameText(TPath.GetExtension(P), '.dpr') then Continue;
-      var Masked: string:= MaskSource(ReadSourceText(P));
+      var Masked: string:= MaskSource(HideTextBlocks(ReadSourceText(P)));
       if SeedsRandom(Masked) then Exit;
       var Off: Integer:= FindFirstRandomCall(Masked);
       if Off >= 0 then

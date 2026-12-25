@@ -254,6 +254,7 @@ uses
   DRagLint.Core.Encoding, System.Classes
   , System.IOUtils
   , System.StrUtils
+  , System.RegularExpressions
   , System.Generics.Defaults
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
@@ -729,6 +730,7 @@ type
     function InBatchFill(const AInsert: TCacheInsert): Boolean;
     function AnswerReads(const AInsert: TCacheInsert): Boolean;
     function BuiltinWritesState: Boolean;
+    function CallsAsStatement(const N: TTSNode): Boolean;
   public
     constructor Create(const AProc: TTSNode; const ASrc: TBytes; const ARoutineName: string);
     destructor Destroy; override;
@@ -736,7 +738,13 @@ type
     function IsState(const ARoot: string): Boolean;
     { Is AReceiver rooted in a local that was not read out of the routine's own or global state? }
     function IsLocalObject(const AReceiver: string): Boolean;  // dl:ok member-could-be-private@a49a -- REVIEWED 2026-12-24 EFFRULE26-2: called by TMemoChainJudge, the other class of this unit
+    { IsLocalObject, and the whole routine was read (no nested routine, closure or with). }
+    function OwnsLocal(const AName: string): Boolean;
     function PassesLocal(const ACallee: string; AOrdinal: Integer): Boolean;
+    { Does the body, as far as its text shows, change nothing but its locals, its parameters and its answer? Strict: an
+      assignment to any other name, a member of another object called as a statement or by a name that stores, console
+      output, a nested routine, a closure or a with answers False. }
+    function LeavesStateAlone: Boolean;
   end;
 
   { 2.3 MEMOEX23: is a routine's every effect a MEMO, directly or through its callees? A routine is a memo chain
@@ -898,17 +906,66 @@ begin
     (BuiltinSummary(ARef.NameText, BSum) and BSum.IsEffectFree);
 end;
 
+{ 2.7: a library call that leaves nothing behind although no purity fact says so: a for-in loop steps an enumerator it
+  made itself, and these routines only ask the command line or the file system. }
+function IsLibraryReadCall(const ARef: TReference): Boolean;
+const
+  CForIn = 'System.@intrinsic.ForIn.';
+  CReads: array[0..4] of string = ('System.ParamStr', 'System.IOUtils.TFile.Exists', 'System.IOUtils.TDirectory.Exists',
+    'System.SysUtils.FileExists', 'System.SysUtils.DirectoryExists');
+begin
+  Result:= StartsText(CForIn, ARef.ExternalTarget) or MatchText(ARef.ExternalTarget, CReads);
+end;
+
+function FindDefProcAt(const ARoot: TTSNode; ARow: Integer): TTSNode; forward;
+
+{ The body of ASym read for its own writes; nil when its source cannot be read. The caller frees it. }
+function FetchBodyOf(const AStore: ISymbolStore; const ASym: TSymbol): TCacheFillBody;
+begin
+  Result:= nil;
+  if ASym.ImplStartLine <= 0 then Exit;
+  var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ASym.FileId));
+  if not Assigned(PF.Tree) then Exit;
+  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
+  if not (Proc.IsNull or Proc.ChildByField('body').IsNull) then Result:= TCacheFillBody.Create(Proc, PF.Src, ASym.Name);
+end;
+
+{ 2.7: `L.Free` in the routine that made L. False for a parameter, a field, a global and a local that holds an object read
+  out of one of those. }
+function FreesOwnLocal(ABody: TCacheFillBody; const ASym: TSymbol; const ARef: TReference): Boolean;
+begin
+  var Name: string:= Trim(ARef.ReceiverText);
+  Result:= SameText(ARef.NameText, 'Free') and IsValidIdent(Name) and not TRegEx.IsMatch(ASym.Signature, '(?i)\b' + Name + '\b')
+    and ABody.OwnsLocal(Name);
+end;
 { 2.4 PURITYG24B: True when ASym calls a routine the index bound to a library (an unresolved call with an
   external_target) that is not a purity axiom, a read-only fact call, a regex match or an effect-free built-in. Such a callee was
   SEEN and not proven free -- a shallow library verdict or a virtual library routine (RTLFACTS23 c5 / c6) -- so a
   `?` beside it is a possible effect, not the gap an unbound callee (no index saw it) leaves. The library verdict
   itself is not read (this rule has no library store), so a library callee a deep library proved free blocks the
-  exemption too: the conservative direction (the finding stays). }
-function CallsUnprovenLibraryRoutine(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+  exemption too: the conservative direction (the finding stays). 2.7: when every parameter ASym writes (AWritten) is an out
+  parameter and its body changes nothing else (LeavesStateAlone), it is a pure fetch: a library call that leaves nothing
+  behind does not count. A var parameter may carry state, so there it does. }
+function CallsUnprovenLibraryRoutine(const AStore: ISymbolStore; const ASym: TSymbol; const AWritten: TArray<Integer>): Boolean;
+var
+  P: TSignatureParam;
 begin
   Result:= False;
+  var Unproven: TArray<TReference>:= nil;
   for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
-    if (not R.ExternalTarget.IsEmpty) and not (IsProvenFreeCall(R) or IsRegexMatchCall(R)) then Exit(True);
+    if not (R.ExternalTarget.IsEmpty or IsProvenFreeCall(R) or IsRegexMatchCall(R)) then Unproven:= Unproven + [R];
+  if Length(Unproven) = 0 then Exit;
+  for var PIdx: Integer in AWritten do
+    if not (SignatureParam(ASym.Signature, PIdx, P) and SameText(P.Mode, 'out')) then Exit(True);
+  var Body: TCacheFillBody:= FetchBodyOf(AStore, ASym);
+  if not Assigned(Body) then Exit(True);
+  try
+    if not Body.LeavesStateAlone then Exit(True);
+    for var R: TReference in Unproven do
+      if not (IsLibraryReadCall(R) or FreesOwnLocal(Body, ASym, R)) then Exit(True);
+  finally
+    Body.Free;
+  end;
 end;
 
 function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
@@ -958,7 +1015,7 @@ begin
       var ParamOnly: Boolean:= BoolRet and (Length(Written) > 0) and (Sum.Flags * [efGlobal, efSelfFields, efHeap] = []);
       { PURITYG24B: with a library in this run, a library-bound callee left unproven keeps the `?` an effect. }
       var SeenUnproven: Boolean:= (efUnknown in Sum.Flags) and Assigned(ALibraryStore) and
-        CallsUnprovenLibraryRoutine(AStore, Sym);
+        CallsUnprovenLibraryRoutine(AStore, Sym, Written);
       if ParamOnly and not SeenUnproven then
         Deliberate:= True;
       { 2.6 INTFP26: neither exemption covers a value stored in an OBJECT the callee was given: nothing is fetched. }
@@ -1359,6 +1416,11 @@ begin
   Result:= True;
 end;
 
+function TCacheFillBody.OwnsLocal(const AName: string): Boolean;
+begin
+  Result:= (not FRefused) and IsLocalObject(AName);
+end;
+
 function TCacheFillBody.IsAnswerName(const AName: string): Boolean;
 begin
   Result:= MatchText(AName, ['result', FOwnName]);
@@ -1507,6 +1569,58 @@ begin
         if IsState(TargetRoot(Squeezed(Arg(C, PIdx)))) then Exit(True);
   end;
   Result:= False;
+end;
+
+{ Does a statement under N consist of a call of a plain routine (`Note(X);`, `Refresh;`)? What such a call answers is thrown
+  away, so it is there for what it does. A built-in (Inc, SetLength) is judged by BuiltinWritesState; Exit, Break and
+  Continue only steer the body. }
+function TCacheFillBody.CallsAsStatement(const N: TTSNode): Boolean;
+const
+  CSteer: array[0..2] of string = ('exit', 'break', 'continue');
+var
+  BSum: TEffectSummary;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if (N.NodeType = 'statement') and (N.NamedChildCount > 0) then
+  begin
+    var Callee: TTSNode:= N.NamedChild(0);
+    if Callee.NodeType = 'exprCall' then Callee:= Callee.ChildByField('entity');
+    if (not Callee.IsNull) and (Callee.NodeType = 'identifier') then
+    begin
+      var Name: string:= Squeezed(Callee);
+      if not (MatchStr(Name, CSteer) or BuiltinSummary(Name, BSum)) then Exit(True);
+    end;
+  end;
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    if CallsAsStatement(N.NamedChild(I)) then Exit(True);
+end;
+
+function TCacheFillBody.LeavesStateAlone: Boolean;
+const
+  CStores: array[0..13] of string = ('add', 'addorsetvalue', 'tryadd', 'insert', 'append', 'delete', 'remove', 'clear', 'push',
+    'pop', 'enqueue', 'dequeue', 'extract', 'extractpair');
+  COutput: array[0..1] of string = ('write', 'writeln');
+begin
+  Result:= False;
+  if FRefused or BuiltinWritesState or CallsAsStatement(FBody) then Exit;
+  for var A: TTSNode in FAssigns do
+  begin
+    var Root: string:= TargetRoot(NodeText(A.ChildByField('lhs'), FSrc));
+    if (Root = '') or IsState(Root) then Exit;
+    { naming another object is no write; writing a member of it is }
+    if FAliases.ContainsKey(Root) and (A.ChildByField('lhs').NodeType <> 'identifier') then Exit;
+  end;
+  for var C: TTSNode in FCalls do
+    if MatchStr(Squeezed(C.ChildByField('entity')), COutput) then Exit;
+  for var D: TTSNode in FDots do
+  begin
+    if IsLocalObject(NodeText(D.ChildByField('lhs'), FSrc)) then Continue;
+    var Call: TTSNode:= CallOfDot(D);
+    var Whole: TTSNode:= if Call.IsNull then D else Call;
+    if SameText(Whole.Parent.NodeType, 'statement') or MatchStr(Squeezed(D.ChildByField('rhs')), CStores) then Exit;
+  end;
+  Result:= True;
 end;
 
 { True when the body writes nothing but locals and keyed caches the answer reads. A cache that only guards a batch

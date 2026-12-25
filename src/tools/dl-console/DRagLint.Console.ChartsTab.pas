@@ -1,7 +1,7 @@
 unit DRagLint.Console.ChartsTab;
 
 /// <summary>The Charts tab of the DL Console: every chart question of the IDE plugin's Reports menu, and the project pages
-/// (unit graph, explorer, site, health report), shown inside the window.</summary>
+/// (unit graph, explorer, site, health report, repair order, fonts, replace a font), shown inside the window.</summary>
 /// <remarks>The questions are the plugin's own list (DragLint.Plugin.ReportText.REPORT_QUESTIONS), the chart is the plugin's own
 /// panel (DragLint.Plugin.ChartView: drag-lint-view.exe, tabs, back / forward, the fall back to the browser). This unit adds the
 /// controls around them. The exact command line is always shown, before it runs. Main thread only. Every child has a component
@@ -16,14 +16,14 @@ uses
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.StdCtrls,
-  DragLint.Plugin.ChartHost,
-  DragLint.Plugin.ChartView,
-  DRagLint.Console.Runner;
+  DRagLint.Console.Runner,
+  DragLint.Plugin.ChartHost,  // dl:ok uses-global-census@a625 -- REVIEWED 2026-12-25 CONSOLE27: types and routines of ChartHost are used; the census counts globals only
+  DragLint.Plugin.ChartView;
 
 type
   /// <summary>The panel that fills the Charts tab sheet.</summary>
   /// <remarks>Owns the engine run in progress and the viewer; freeing the tab ends both.</remarks>
-  TDLChartsTab = class(TPanel)
+  TDLChartsTab = class(TPanel)  // dl:ok god-class@1680, high-response@1680 -- REVIEWED 2026-12-25 CONSOLE27: one tab: a field per control it builds in code, and one handler per button; CONSOLE27: one tab: a handler per button
   strict private
     FEngine: string;
     FProject: string;
@@ -33,6 +33,7 @@ type
     FQuestion: TComboBox;
     FTarget: TEdit;
     FTo: TEdit;
+    FTargetLabel: TLabel;
     FToLabel: TLabel;
     FShow: TButton;
     FCancel: TButton;
@@ -68,6 +69,8 @@ type
     procedure QuestionPicked(pSender: TObject);
     procedure TargetKey(pSender: TObject; var pKey: Char);
     procedure ShowClick(pSender: TObject);
+    { pPage: index in PAGES }
+    procedure ShowProjectPage(pPage: Integer);
     procedure CancelClick(pSender: TObject);
     procedure BackClick(pSender: TObject);
     procedure ForwardClick(pSender: TObject);
@@ -83,6 +86,8 @@ type
     procedure Finished(pExit: Integer; pCancelled: Boolean);
     procedure AnswerArrived;
     procedure Recentre(const pQuestion, pTarget: string);
+    procedure ReplaceFonts(const pPlan: string; const pIds: TArray<string>);
+    function PickedPage: Integer;
     procedure OpenSource(const pFile: string; pLine: Integer);
     function FindViewHost: string;
     function IndexArgs(pWithProject: Boolean): string;
@@ -108,6 +113,8 @@ type
     /// <param name="pPage">The .html file.</param>
     /// <param name="pTitle">The tab title.</param>
     procedure ShowPage(const pPage, pTitle: string);
+    /// <summary>Draws the chart on screen again.</summary>
+    procedure RefreshShown;
     /// <summary>A path of drag-lint-view.exe that wins over the one beside the console or the engine (--view-host).</summary>
     property ViewHostHint: string read FViewHostHint write FViewHostHint;
     /// <summary>The file Save as writes; '' (the default) asks the user with a save dialog.</summary>
@@ -121,7 +128,7 @@ type
 /// <param name="pTarget">The file the user chose.</param>
 /// <returns>For .svg, .png and .pdf the picture beside the page (graph.svg ...); for .html the page itself; '' when there is no
 /// such file: a page that is not a chart (unit graph, explorer) has no picture.</returns>
-function ChartFileFor(const pPage, pTarget: string): string;
+function ChartFileFor(const pPage, pTarget: string): string;  // dl:ok unused-public-symbol@6d30 -- REVIEWED 2026-12-25 CONSOLE27: called by the tests, which this index does not hold
 
 implementation
 
@@ -132,19 +139,25 @@ uses
   Winapi.Windows,
   DragLint.Plugin.OpenSourcePath,
   DragLint.Plugin.ReportText,  // dl:unit DragLint.Plugin.ReportText accepted -- REPORT_QUESTIONS is the one list of questions; the console shows the same
+  DRagLint.Console.Confirm,
   DRagLint.Console.Engine,
   DRagLint.Console.Model,
   DRagLint.Console.OpenAt,
-  DRagLint.Console.Show;
+  DRagLint.Console.Show,
+  DRagLint.Console.Writes;
 
 type
   TPageCommand = record
     Caption: string;
-    { %s = output file or folder, then the database arguments }
+    { %s = output file or folder, then the database arguments, or the project alone for a page read from the files }
     Args: string;
     { the page below the output folder }
     Page: string;
     ToFolder: Boolean;
+    { needs no index: the command takes --project and no --db }
+    FromFiles: Boolean;
+    { asks for the old and the new font }
+    TwoFonts: Boolean;
   end;
 
 const
@@ -163,12 +176,19 @@ const
   PICTURE_BASE = 'graph';
   EXIT_STALE = 3;
   SITE_MARKER = '.drag-lint-site';
+  FONT_REPLACE = 'font-replace';
+  CHOSEN_FILE = 'font-replace-chosen.txt';
+  FLAG_APPLY = '--apply';
   GROUP_NAMES: array[TReportTargetKind] of string = ('Routine', 'Field', 'Type', 'Unit', 'Project', 'Table');
-  PAGES: array[0..3] of TPageCommand = (
-    (Caption: 'Project: Unit graph (interactive)'; Args: 'graph --format html --interactive --output %s'; Page: 'unit-graph.html'; ToFolder: False),
-    (Caption: 'Project: Project explorer'; Args: 'explorer --output %s'; Page: 'explorer.html'; ToFolder: False),
-    (Caption: 'Project: Health report (folder map)'; Args: 'report --render %s'; Page: 'index.html'; ToFolder: True),
-    (Caption: 'Project: Reference site'; Args: 'site --output %s'; Page: 'index.html'; ToFolder: True));
+  PAGES: array[0..7] of TPageCommand = (
+    (Caption: 'Project: Unit graph (interactive)'; Args: 'graph --format html --interactive --output %s'; Page: 'unit-graph.html'; ToFolder: False; FromFiles: False),
+    (Caption: 'Project: Project explorer'; Args: 'explorer --output %s'; Page: 'explorer.html'; ToFolder: False; FromFiles: False),
+    (Caption: 'Project: Health report (folder map)'; Args: 'report --render %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
+    (Caption: 'Project: Repair order (where to start)'; Args: 'metrics --repair-order --html --output %s'; Page: 'repair-order.html'; ToFolder: False; FromFiles: False),
+    (Caption: 'Project: Reference site'; Args: 'site --output %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
+    (Caption: 'Project: Fonts'; Args: 'font-report --html --output %s'; Page: 'fonts.html'; ToFolder: False; FromFiles: True),
+    (Caption: 'Project: Replace a font'; Args: FONT_REPLACE + ' --html --output %s'; Page: 'font-replace.html'; ToFolder: False; FromFiles: True; TwoFonts: True),
+    (Caption: 'Project: Code lists'; Args: 'code-list all --html --output %s'; Page: 'code-lists.html'; ToFolder: False; FromFiles: False));
 
 function ChartFileFor(const pPage, pTarget: string): string;
 var
@@ -205,7 +225,7 @@ end;
 destructor TDLChartsTab.Destroy;
 begin
   FreeAndNil(FRun);
-  inherited; { frees the view, which may still report a page }
+  inherited; { frees the view, which may still report a page }  // dl:ok inherited-order@246d -- REVIEWED 2026-12-25 CONSOLE27: the view that inherited frees may still report a page, so the page list goes after it
   FreeAndNil(FPageArgs);
 end;
 
@@ -261,13 +281,13 @@ begin
   FQuestion.Style := csDropDownList;
   FQuestion.DropDownCount := DROP_ROWS;
   FQuestion.OnChange := QuestionPicked;
-  AddLabel('&Question', Ask, FQuestion);
+  AddLabel('&Question', Ask, FQuestion);  // dl:ok function-result-ignored@810f -- REVIEWED 2026-12-25 CONSOLE27: the form owns the label
   PlaceInBar(FQuestion, Ask, ScaleValue(COMBO_W), ScaleValue(GAP));
   FTarget := TEdit.Create(Self);
   FTarget.Name := 'edtChartTarget';
   FTarget.Text := '';
   FTarget.OnKeyPress := TargetKey;
-  AddLabel('&Target', Ask, FTarget);
+  FTargetLabel := AddLabel('&Target', Ask, FTarget);
   PlaceInBar(FTarget, Ask, ScaleValue(EDIT_W), ScaleValue(GAP));
   FTo := TEdit.Create(Self);
   FTo.Name := 'edtChartTo';
@@ -320,6 +340,7 @@ begin
   FView.OnBrowse := OpenPage;
   FView.OnOpenSource := OpenSource;
   FView.OnRecentre := Recentre;
+  FView.OnReplaceFonts := ReplaceFonts;
   FView.OnPageChange := PageChanged;
   FView.OnLog := LogView;
 end;
@@ -365,16 +386,26 @@ begin
   QuestionPicked(FQuestion);
 end;
 
+{ the index in PAGES of the picked line; -1 = it is a question }
+function TDLChartsTab.PickedPage: Integer;
+begin
+  Result := -1 - Integer(NativeInt(FQuestion.Items.Objects[FQuestion.ItemIndex]));
+  if Result < 0 then
+    Result := -1;
+end;
+
 procedure TDLChartsTab.QuestionPicked(pSender: TObject);
 var
   Index: NativeInt;
-  TwoRoutines: Boolean;
+  TwoFonts, NeedsTo: Boolean;
 begin
   Index := NativeInt(FQuestion.Items.Objects[FQuestion.ItemIndex]);
-  FTarget.Enabled := (Index >= 0) and (REPORT_QUESTIONS[Index].Kind <> rtkProject);
-  TwoRoutines := (Index >= 0) and QuestionTakesSecondRoutine(REPORT_QUESTIONS[Index].Id);
-  FTo.Visible := TwoRoutines;
-  FToLabel.Visible := TwoRoutines;
+  TwoFonts := (PickedPage >= 0) and PAGES[PickedPage].TwoFonts;
+  FTarget.Enabled := TwoFonts or (Index >= 0) and (REPORT_QUESTIONS[Index].Kind <> rtkProject);
+  FTargetLabel.Caption := if TwoFonts then '&Font' else '&Target';
+  NeedsTo := TwoFonts or (Index >= 0) and QuestionTakesSecondRoutine(REPORT_QUESTIONS[Index].Id);
+  FTo.Visible := NeedsTo;
+  FToLabel.Visible := NeedsTo;
 end;
 
 procedure TDLChartsTab.TargetKey(pSender: TObject; var pKey: Char);
@@ -404,7 +435,7 @@ procedure TDLChartsTab.UpdateButtons;
 var
   Idle: Boolean;
 begin
-  Idle := FRun = nil;
+  Idle := FRun = nil;  // dl:ok replace-temp-with-query@495a -- REVIEWED 2026-12-25 CONSOLE27: a named local reads better than four comparisons
   FShow.Enabled := Idle and (FEngine <> '');
   FCancel.Enabled := not Idle;
   FBack.Enabled := FView.ShownPage <> '';
@@ -457,10 +488,47 @@ begin
     Result := Result + ' --project ' + QuoteArg(FProject);
 end;
 
+procedure TDLChartsTab.ShowProjectPage(pPage: Integer);
+var
+  Page: TPageCommand;
+  Folder, Output, Fonts: string;
+begin
+  Page := PAGES[pPage];
+  Fonts := '';
+  if Page.FromFiles and (FProject = '') then
+  begin
+    Status('open a project first: this page is read from its files, not from the index');
+    Exit;
+  end;
+  if (FDb = '') and not Page.FromFiles and Page.Args.StartsWith('metrics ') then
+  begin
+    Status('index the project first: this page is read from its index'); { metrics takes no --project }
+    Exit;
+  end;
+  if Page.TwoFonts then
+  begin
+    if not IsValidReportTarget(Trim(FTarget.Text)) or not IsValidReportTarget(Trim(FTo.Text)) then
+    begin
+      Status('name the font to replace and the new font (no double quote)');
+      Exit;
+    end;
+    Fonts := ' --from ' + QuoteArg(Trim(FTarget.Text)) + ' --to ' + QuoteArg(Trim(FTo.Text));
+  end;
+  { a folder per database: the pages of two projects do not overwrite each other }
+  Folder := TPath.Combine(TPath.Combine(TPath.GetTempPath, OUT_DIR),
+    'console-' + TPath.GetFileNameWithoutExtension(if FDb <> '' then FDb else FProject));
+  if Page.ToFolder then
+    Folder := TPath.Combine(Folder, SplitArgs(Page.Args)[0]);
+  TDirectory.CreateDirectory(if Page.ToFolder then TPath.GetDirectoryName(Folder) else Folder);
+  Output := if Page.ToFolder then Folder else TPath.Combine(Folder, Page.Page);
+  Start(Format(Page.Args, [QuoteArg(Output)]) + Fonts + (if Page.FromFiles then ' --project ' + QuoteArg(FProject) else IndexArgs(False)),
+    TPath.Combine(Folder, Page.Page), ctmNew);
+end;
+
 procedure TDLChartsTab.ShowClick(pSender: TObject);
 var
   Index: NativeInt;
-  Target, Args, Folder, Output: string;
+  Target, Args: string;
   Question: TReportQuestion;
 begin
   if (FRun <> nil) or (FQuestion.ItemIndex < 0) then
@@ -473,14 +541,7 @@ begin
   Index := NativeInt(FQuestion.Items.Objects[FQuestion.ItemIndex]);
   if Index < 0 then
   begin
-    { a folder per database: the pages of two projects do not overwrite each other }
-    Folder := TPath.Combine(TPath.Combine(TPath.GetTempPath, OUT_DIR),
-      'console-' + TPath.GetFileNameWithoutExtension(if FDb <> '' then FDb else FProject));
-    if PAGES[-1 - Index].ToFolder then
-      Folder := TPath.Combine(Folder, SplitArgs(PAGES[-1 - Index].Args)[0]);
-    TDirectory.CreateDirectory(if PAGES[-1 - Index].ToFolder then TPath.GetDirectoryName(Folder) else Folder);
-    Output := if PAGES[-1 - Index].ToFolder then Folder else TPath.Combine(Folder, PAGES[-1 - Index].Page);
-    Start(Format(PAGES[-1 - Index].Args, [QuoteArg(Output)]) + IndexArgs(False), TPath.Combine(Folder, PAGES[-1 - Index].Page), ctmNew);
+    ShowProjectPage(-1 - Index);
     Exit;
   end;
   Question := REPORT_QUESTIONS[Index];
@@ -561,7 +622,12 @@ begin
   UpdateButtons;
 end;
 
-procedure TDLChartsTab.Finished(pExit: Integer; pCancelled: Boolean);
+function HasWriteFlag(const pArgs: string): Boolean;
+begin
+  Result := WriteReason(pArgs) <> '';
+end;
+
+procedure TDLChartsTab.Finished(pExit: Integer; pCancelled: Boolean);  // dl:ok boolean-flag-parameter@c64e -- REVIEWED 2026-12-25 CONSOLE27: how the run ended is data, not a mode
 var
   WasReindex: Boolean;
   Commands: TArray<TReindexCommand>;
@@ -586,10 +652,15 @@ begin
     Exit;
   end;
   FAnswer.Text := FRunText;
-  { a question that failed is what Refresh asks again }
-  FRetryArgs := if pExit = 0 then '' else FRunArgs;
+  { a question that failed is what Refresh asks again; a command that writes is never repeated without asking }
+  FRetryArgs := if (pExit = 0) or HasWriteFlag(FRunArgs) then '' else FRunArgs;
   FRetryPage := FRunPage;
   FRetryMode := FRunMode;
+  if (pExit = 0) and HasWriteFlag(FRunArgs) then
+  begin
+    Status('replaced; the files and their backups are listed below; press Refresh for the places that are left');
+    Exit;
+  end;
   if pExit = 0 then
   begin
     AnswerArrived;
@@ -651,6 +722,41 @@ begin
   Start(WithFlag(Base, '--target', pTarget), '', ctmCurrent);
 end;
 
+{ "Replace selected" in a font-replace page. The page comes from another process, so it only says which places; the project and the
+  fonts are those of the command that drew the page. The engine refuses ids of another plan and a file that changed since. }
+procedure TDLChartsTab.ReplaceFonts(const pPlan: string; const pIds: TArray<string>);
+var
+  Drawn, Args, ChosenFile: string;
+  Always: Boolean;
+begin
+  Drawn := ShownArgs;
+  if (FRun <> nil) or not Drawn.StartsWith(FONT_REPLACE + ' ') then
+  begin
+    Status('these places cannot be replaced now: draw the page with Project: Replace a font');
+    Exit;
+  end;
+  ChosenFile := TPath.Combine(TPath.GetDirectoryName(ShownPage), CHOSEN_FILE);
+  Args := FONT_REPLACE;
+  for var Flag in ['--from', '--to', '--project'] do
+    Args := Args + ' ' + Flag + ' ' + QuoteArg(FlagValue(Drawn, Flag));
+  Args := Args + ' --select ' + QuoteArg(ChosenFile) + ' ' + FLAG_APPLY;
+  if not ConfirmWrite(Self, 'drag-lint ' + Args, Format('replaces the font at %d place(s); each changed file gets a backup beside it', [Length(pIds)]), Always, False) then
+  begin
+    Status('not run: you cancelled the replacement');
+    Exit;
+  end;
+  try
+    TFile.WriteAllBytes(ChosenFile, TEncoding.UTF8.GetBytes('# plan ' + pPlan + sLineBreak + string.Join(sLineBreak, pIds) + sLineBreak));
+  except
+    on E: Exception do  { disk full, no right: nothing ran, the window goes on }
+    begin
+      Status('nothing replaced, the selection could not be written: ' + E.Message);
+      Exit;
+    end;
+  end;
+  Start(Args, '', ctmCurrent);
+end;
+
 procedure TDLChartsTab.OpenSource(const pFile: string; pLine: Integer);
 var
   Why: string;
@@ -688,6 +794,12 @@ begin
     Start(FRetryArgs, FRetryPage, FRetryMode)
   else if ShownArgs <> '' then
     Start(ShownArgs, if AskQuestionOf(ShownArgs) <> '' then '' else ShownPage, ctmCurrent);
+end;
+
+procedure TDLChartsTab.RefreshShown;
+begin
+  if FRefresh.Enabled then
+    RefreshClick(FRefresh);
 end;
 
 procedure TDLChartsTab.ReindexClick(pSender: TObject);

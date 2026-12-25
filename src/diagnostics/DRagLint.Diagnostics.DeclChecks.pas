@@ -6,7 +6,7 @@ unit DRagLint.Diagnostics.DeclChecks;
                             dynamic array, Variant) that the routine never assigns,
                             never hands to a modifying intrinsic / same-unit routine
                             with a var parameter, and never takes the address of.
-    local-shadows-field   : a local (or inline) var, or a parameter, named like a field of the method's
+    local-shadows-field   : a local (or inline) var, or a parameter, named like a field (a local: or a property) of the method's
                             own class or of an ancestor declared in the same file.
     method-could-be-static: a plain method whose body touches nothing of its class.
   Pure AST, same-file class knowledge: a class whose ancestry leaves the file is skipped by
@@ -100,6 +100,8 @@ type
     HasIntf : Boolean;
     Members : TDictionary<string, Boolean>;
     Fields  : TDictionary<string, Boolean>;
+    Props   : TDictionary<string, Boolean>;
+    Shared  : TDictionary<string, Boolean>;  { class vars and class properties: what a class method can reach }
     NoStatic: TDictionary<string, Boolean>;
     NoConst : TDictionary<string, Boolean>;
     IsPlainRecord: Boolean;
@@ -141,6 +143,8 @@ type
     procedure AddVarNames(const N: TTSNode; AInfo: TClassInfo);
     function ClassOf(const AHdr: TTSNode; out AMethod: string): TClassInfo;
     function ChainKnown(AInfo: TClassInfo; ADepth: Integer): Boolean;
+    procedure AddShared(const N: TTSNode; AInfo: TClassInfo);
+    procedure KeepShared(AInfo: TClassInfo; AFields: TDictionary<string, Boolean>);
     procedure ChainCollect(AInfo: TClassInfo; ADepth: Integer;
       AMembers, AFields: TDictionary<string, Boolean>);
     procedure ScanUse(const N: TTSNode; AHdrStart: Cardinal; AMod, AUsed: TDictionary<string, Boolean>);
@@ -172,6 +176,8 @@ begin
   Parents := TList<string>.Create;
   Members := TDictionary<string, Boolean>.Create;
   Fields  := TDictionary<string, Boolean>.Create;
+  Props   := TDictionary<string, Boolean>.Create;
+  Shared  := TDictionary<string, Boolean>.Create;
   NoStatic:= TDictionary<string, Boolean>.Create;
   NoConst := TDictionary<string, Boolean>.Create;
   IntfNames:= TList<string>.Create;
@@ -183,6 +189,8 @@ begin
   Parents.Free;
   Members.Free;
   Fields.Free;
+  Shared.Free;
+  Props.Free;
   NoStatic.Free;
   NoConst.Free;
   inherited Destroy;
@@ -453,6 +461,14 @@ begin
   end;
 end;
 
+procedure TDeclRun.AddShared(const N: TTSNode; AInfo: TClassInfo);
+var
+  I: Integer;
+begin
+  for I:= 0 to N.NamedChildCount - 1 do
+    if N.NamedChild(I).NodeType = 'identifier' then AInfo.Shared.AddOrSetValue(LowerText(N.NamedChild(I)), True);
+end;
+
 procedure TDeclRun.ReadMember(const N: TTSNode; AInfo: TClassInfo; APublished: Boolean);
 var
   I   : Integer;
@@ -471,7 +487,11 @@ begin
   else if N.NodeType = 'declVars' then
   begin
     for I:= 0 to N.NamedChildCount - 1 do
-      if N.NamedChild(I).NodeType = 'declVar' then AddVarNames(N.NamedChild(I), AInfo);
+      if N.NamedChild(I).NodeType = 'declVar' then
+      begin
+        AddVarNames(N.NamedChild(I), AInfo);
+        if HasKeyword(N, ['kClass']) then AddShared(N.NamedChild(I), AInfo);
+      end;
   end
   else if N.NodeType = 'declProc' then
   begin
@@ -487,6 +507,7 @@ begin
       AInfo.NoStatic.AddOrSetValue(Nm, True);
   end
   else if N.NodeType = 'declProp' then
+  begin
     for I:= 0 to N.NamedChildCount - 1 do
       if N.NamedChild(I).NodeType = 'identifier' then
       begin
@@ -494,6 +515,12 @@ begin
         AInfo.Members.AddOrSetValue(Nm, True);
         AInfo.NoStatic.AddOrSetValue(Nm, True);
       end;
+    { only the name itself: the identifiers after read and write are the accessors }
+    Nm:= LowerText(N.ChildByField('name'));
+    if Nm = '' then Exit;
+    AInfo.Props.AddOrSetValue(Nm, True);
+    if HasKeyword(N, ['kClass']) then AInfo.Shared.AddOrSetValue(Nm, True);
+  end;
 end;
 
 procedure TDeclRun.ReadClass(const ACls: TTSNode; AInfo: TClassInfo);
@@ -589,6 +616,7 @@ begin
   end;
 end;
 
+{ AFields: name -> True for a field, False for a property (2.8). }
 procedure TDeclRun.ChainCollect(AInfo: TClassInfo; ADepth: Integer;
   AMembers, AFields: TDictionary<string, Boolean>);
 var
@@ -599,9 +627,32 @@ begin
   if ADepth > MAX_CHAIN then Exit;
   for K in AInfo.Members.Keys do AMembers.AddOrSetValue(K, True);
   for K in AInfo.Fields.Keys do AFields.AddOrSetValue(K, True);
+  for K in AInfo.Props.Keys do
+    if not AFields.ContainsKey(K) then AFields.Add(K, False);
   for P in AInfo.Parents do
     if FClasses.TryGetValue(P, Next) and (Next <> AInfo) then
       ChainCollect(Next, ADepth + 1, AMembers, AFields);
+end;
+
+{ Removes from AFields what a class method of AInfo cannot reach: instance fields and instance properties. }
+procedure TDeclRun.KeepShared(AInfo: TClassInfo; AFields: TDictionary<string, Boolean>);
+var
+  K: string;
+
+  function IsShared(AFrom: TClassInfo; ADepth: Integer): Boolean;
+  var
+    P   : string;
+    Next: TClassInfo;
+  begin
+    Result:= AFrom.Shared.ContainsKey(K);
+    if Result or (ADepth > MAX_CHAIN) then Exit;
+    for P in AFrom.Parents do
+      if FClasses.TryGetValue(P, Next) and (Next <> AFrom) and IsShared(Next, ADepth + 1) then Exit(True);
+  end;
+
+begin
+  for K in AFields.Keys.ToArray do
+    if not IsShared(AInfo, 0) then AFields.Remove(K);
 end;
 
 function TDeclRun.FirstArgIsSender(const AArgs: TTSNode): Boolean;
@@ -810,6 +861,7 @@ end;
 procedure TDeclRun.ScanLocals(const N: TTSNode; AFields: TDictionary<string, Boolean>);
 var
   I, TyStart: Integer;
+  IsField   : Boolean;
   C, Ty     : TTSNode;
 begin
   if N.IsNull then Exit;
@@ -823,20 +875,22 @@ begin
       C:= N.NamedChild(I);
       if C.NodeType <> 'identifier' then Continue;
       if Integer(C.StartByte) >= TyStart then Break;
-      if AFields.ContainsKey(LowerText(C)) then
+      if AFields.TryGetValue(LowerText(C), IsField) then
         EmitAt(C, 'local-shadows-field',
-          Format('Local "%s" shadows a field of the enclosing class', [Trim(NodeStr(C))]), 'info');
+          Format('Local "%s" shadows a %s of the enclosing class', [Trim(NodeStr(C)), if IsField then 'field' else 'property']), 'info');
       if Ty.IsNull and (N.NodeType = 'declVar') then Break; { `X := Y` default: only the first identifier is a name }
     end;
   end;
   for I:= 0 to N.NamedChildCount - 1 do ScanLocals(N.NamedChild(I), AFields);
 end;
 
-{ Parameters of the method header whose name equals a field (gap-rules wave G7, FI W517). }
+{ Parameters of the method header whose name equals a field (gap-rules wave G7, FI W517). A parameter with the name of a property is the
+  usual way to pass its first value, so it is not reported. }
 procedure TDeclRun.ScanParams(const AHdr: TTSNode; AFields: TDictionary<string, Boolean>);
 var
   Args, Arg, Ty, C: TTSNode;
   I, J, TyStart   : Integer;
+  IsField         : Boolean;
 begin
   Args:= AHdr.ChildByField('args');
   if Args.IsNull then Exit;
@@ -850,7 +904,7 @@ begin
     begin
       C:= Arg.NamedChild(J);
       if (C.NodeType = 'identifier') and (Integer(C.StartByte) < TyStart)
-         and AFields.ContainsKey(LowerText(C)) then
+         and AFields.TryGetValue(LowerText(C), IsField) and IsField then
         EmitAt(C, 'local-shadows-field',
           Format('Parameter "%s" hides a field of the enclosing class', [Trim(NodeStr(C))]), 'info');
     end;
@@ -866,9 +920,9 @@ begin
   Members:= TDictionary<string, Boolean>.Create;
   Fields:= TDictionary<string, Boolean>.Create;
   try
-    { 2.8: a class method has no instance, so a name in it hides no field. }
-    if HasKeyword(ADef.ChildByField('header'), ['kClass']) then Exit;
     ChainCollect(AInfo, 0, Members, Fields);
+    { 2.8: a class method has no instance; a name in it hides only what the class itself has. }
+    if HasKeyword(ADef.ChildByField('header'), ['kClass']) then KeepShared(AInfo, Fields);
     if Fields.Count = 0 then Exit;
     ScanParams(ADef.ChildByField('header'), Fields);
     for I:= 0 to ADef.NamedChildCount - 1 do

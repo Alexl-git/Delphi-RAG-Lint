@@ -1,0 +1,82 @@
+{
+  "id": "code-list",
+  "title": "code-list",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.8.0",
+  "summary": "Ten lists of your own code to read before a clean-up: names only their unit uses, var parameters that could be out or const, routines called once and more",
+  "intro": "Read this when you want to shrink interface sections, tidy parameters or get an overview before a refactoring. Nothing in these lists is a defect, so they are no lint findings; you ask for them when you need them, as text, JSON or one page with a filter.",
+  "help": {
+    "what": "`drag-lint code-list <list> --db <file.sqlite>` prints one list from the index, `code-list all` prints all ten: `own-unit`, `var-params`, `used-outside`, `duplicate-names`, `called-once`, `recursive`, `marked`, `conditionals`, `literals` and `help-contexts`.",
+    "when": "Use it before a clean-up: to move names out of the interface section, to make var parameters out or const, to find a routine you can put back into its only caller, or to see which conditional symbols and help contexts a project has.",
+    "example": "```text\ndrag-lint code-list own-unit --project App.dproj\ndrag-lint code-list all --project App.dproj --html --output code-lists.html\n```\n\nthe first prints the interface names that only their own unit uses; the second writes one page with all ten lists.",
+    "flags": "Give `--db` or `--project`. `--unit <name>` lists one unit; `--json` or `--html` choose another format; `--output <file>` writes to a file."
+  },
+  "wikiPage": "code-list",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "code-list",
+      "usage": "drag-lint code-list <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "summary": "the index of the project."
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "summary": "find the index of this project, and read the conditional symbols of the project file too."
+        },
+        {
+          "name": "--unit",
+          "arg": "<name>",
+          "summary": "list one unit only."
+        },
+        {
+          "name": "--json",
+          "summary": "print the lists as JSON (schema code-list/1), for scripts and agents."
+        },
+        {
+          "name": "--html",
+          "summary": "write one page: every list with a filter and links to the source."
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "summary": "write to a file instead of stdout."
+        }
+      ],
+      "helpOrder": 141,
+      "help": ["  drag-lint code-list          <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]", "                               lists of the code to read before a clean-up (read-only); nothing in them is a defect by itself:", "                               own-unit: interface names that only their own unit uses; var-params: var parameters that could be out or const;", "                               used-outside: names other units use; duplicate-names: names that several units declare; called-once: routines with one call;", "                               recursive: routines that call themselves, also through others; marked: deprecated, experimental, library, platform, inline;", "                               conditionals: symbols defined, undefined, tested; literals: constants, resource strings, strings; help-contexts: of the forms and the code.", "                               --project also reads the conditional symbols of the project file. --unit lists one unit. --json: schema code-list/1. --html: one page with a filter.", "                               Own files of the project only. The index knows one project: a unit that other projects share can be used there.", "                               Exit 0 = written; 1 = the output cannot be written; 2 = usage, no such list or unit, no index; 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which names in my interface sections does nobody else use?",
+      "command": "drag-lint code-list own-unit --project <App.dproj>"
+    },
+    {
+      "ask": "Which var parameters could be out or const?",
+      "command": "drag-lint code-list var-params --project <App.dproj>"
+    },
+    {
+      "ask": "Which conditional symbols does my project test, and which are never defined?",
+      "command": "drag-lint code-list conditionals --project <App.dproj>"
+    },
+    {
+      "ask": "Which help contexts do my forms use?",
+      "command": "drag-lint code-list help-contexts --project <App.dproj>"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-25",
+    "by": "ENGINE",
+    "build": "2.6.0",
+    "surfaceHash": "cdd15d334b2aea4c16a8c4faf97a4718428a0400a7e9ce513b4314ba3cb6e734"
+  }
+}

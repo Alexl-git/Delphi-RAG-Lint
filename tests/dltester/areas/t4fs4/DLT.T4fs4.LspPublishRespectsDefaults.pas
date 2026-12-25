@@ -151,7 +151,7 @@ begin
     FRec.Add(ID_OPT2, Opt.Contains('|empty-except|'), 'published=[' + Opt + ']');
     // STATIC: one definition of the default-off set
     var CatTxt: string:= Source('src\lint\DRagLint.Lint.RuleCatalog.pas');
-    var CliTxt: string:= Source('src\cli\DRagLint.CLI.pas');
+    var CliTxt: string:= TDLPaths.CliSource;
     var LspTxt: string:= Source('src\lsp\DRagLint.LSP.Completion.pas');
     FRec.Add(ID_ST1, TS2.Rx(CatTxt, 'BUILTIN_RULES_OFF_BY_DEFAULT_CORE\s*:\s*TArray<string>\s*=') and
       TS2.Rx(CatTxt, 'function BUILTIN_RULES_OFF_BY_DEFAULT\s*:\s*TArray<string>;') and

@@ -236,7 +236,7 @@ begin
     { 1.67 OD-3: BOM first, else UTF-8, else ANSI (Windows-1252) on invalid UTF-8 -- the indexer's
       own rule (EnsureUtf8Bytes). LoadFromFile read a BOM-less UTF-8 file as ANSI, so a rule naming a
       non-ASCII folder never matched (run_v167_IGNORE_UTF8 U1). }
-    Lines.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)));
+    Lines.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath)));
     for Line in Lines do
     begin
       // Trim leading/trailing whitespace.

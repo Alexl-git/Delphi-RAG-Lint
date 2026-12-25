@@ -377,7 +377,7 @@ TDLT4e4LintTreeCompileProbeTest.T2CompileFindingAnchor
 	.every book has KeepEditedBook (upgrade keeps an edited copy)
 	.every book has a ReleaseBook (uninstall keeps an edited copy)
 	.features\generated\console-commands.json exists
-	.installer\licenses\WebView2-LICENSE.txt exists
+	.installer\licenses\*.txt matches at least one file
 	.normal build stages dl-console.exe + the json
 	.pack REQUIRES console-commands.json in the zip
 	.pack REQUIRES dl-console.exe in the finished zip

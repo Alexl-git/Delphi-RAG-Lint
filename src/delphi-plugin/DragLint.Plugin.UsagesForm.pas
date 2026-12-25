@@ -137,6 +137,7 @@ uses
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.UsagesQuery
   , DragLint.Plugin.Theme       { ApplyIdeTheme / ThemedColor: follow the IDE light/dark theme }
+  , DragLint.Plugin.WindowFit
   , DragLint.Plugin.PlugUiCore   { UsageRowColors }
   ;
 
@@ -149,8 +150,8 @@ var
   Age    : TDateTime;
 begin
   ModName:= GetModuleName(HInstance);
-  Result:= if (ModName <> '') and FileAge(ModName, Age) then 'v2.6.0 (BPL built ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) + ')'
-    else 'v2.6.0';
+  Result:= if (ModName <> '') and FileAge(ModName, Age) then 'v2.7.0 (BPL built ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) + ')'
+    else 'v2.7.0';
 end;
 
 { ---- TUsageNodeData: stores file + line in tree node.Data ---- }
@@ -240,9 +241,14 @@ type
       procedure ParseTextOutput(const AOutput: string);
       procedure ScopeComboChange(Sender: TObject);
       procedure UpdateTitle;
+      procedure ApplyColors;
       function AddNodeData(AParent: TTreeNode; const AText, AFile: string; ALine: Integer): TTreeNode;
     public
-      constructor Create(AOwner: TComponent); override;
+      /// <summary>Builds the window, themed, without showing it.</summary>
+      /// <param name="AOwner">The owner; may be nil.</param>
+      /// <param name="pHost">The control it will be embedded in; nil for a window of its own.</param>
+      /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+      constructor CreateUsages(AOwner: TComponent; pHost: TWinControl = nil; pPPI: Integer = 0);
       procedure SetWidth(const AWidth: string); { v0.42: narrow|wide|very-wide }
       procedure SetScope(const AScope: string); { 1.52 FUSCOPE: re-runs when a symbol is loaded }
       procedure SetPositionFromCaret; { 1.52 FUSCOPE: the top editor's caret binds scope symbol }
@@ -255,17 +261,18 @@ var
 
 { ---- TDragLintUsagesForm ---- }
 
-constructor TDragLintUsagesForm.Create(AOwner: TComponent);
+constructor TDragLintUsagesForm.CreateUsages(AOwner: TComponent; pHost: TWinControl; pPPI: Integer);
 var
   Panel: TPanel;
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, pPPI);
+  SetFormFont(Self, pHost); { before the layout: the sizes follow the font }
   { v0.40.5: stamp the form caption with the loaded BPL's modtime so a
     glance at the title bar tells the user which build is live. Mirrors
     the Test Connection dialog's PluginBuildTag pattern. }
   Caption:= 'drag-lint Find Usages  -  ' + LocalBuildTag;
-  Width    := 520;
-  Height   := 420;
+  Width    := ScaleValue(520);
+  Height   := ScaleValue(420);
   Position := poDefaultPosOnly;
   FormStyle:= fsStayOnTop;
   BorderIcons:= [biSystemMenu, biMinimize, biMaximize];
@@ -275,22 +282,23 @@ begin
   Panel:= TPanel.Create(Self);
   Panel.Parent    := Self;
   Panel.Align     := alTop;
-  Panel.Height    := 56;
   Panel.BevelOuter:= bvNone;
 
   FLblTitle:= TLabel.Create(Panel);
   FLblTitle.Parent := Panel;
   FLblTitle.Align  := alTop;
   FLblTitle.Caption:= 'Find usages of: (none)';
-  FLblTitle.Height := 24;
+  FLblTitle.AutoSize:= False;
+  FLblTitle.Height := FitHeight(FLblTitle, 24, 4);
   FLblTitle.Layout := tlCenter;
+  FLblTitle.EllipsisPosition:= epEndEllipsis;
 
   FToolBar:= TToolBar.Create(Panel);
   FToolBar.Parent      := Panel;
   FToolBar.Align       := alClient;
   FToolBar.ShowCaptions:= True;
   FToolBar.Flat        := True;
-  FToolBar.Height      := 28;
+  Panel.Height:= FLblTitle.Height + FitHeight(FToolBar, 32, 14); { the toolbar takes what the title leaves }
 
   FBtnRefresh:= TToolButton.Create(FToolBar);
   FBtnRefresh.Parent := FToolBar;
@@ -307,12 +315,12 @@ begin
   FScopeCombo:= TComboBox.Create(FToolBar);
   FScopeCombo.Parent:= FToolBar;
   FScopeCombo.Style := csDropDownList;
-  FScopeCombo.Width := 110;
   FScopeCombo.Items.Add('This symbol');
   FScopeCombo.Items.Add('Project');
   FScopeCombo.Items.Add('Group');
   FScopeCombo.Items.Add('Everywhere');
   FScopeCombo.ItemIndex:= 0;
+  FScopeCombo.Width := FitWidth(FScopeCombo, FScopeCombo.Items.ToStringArray, 110, COMBO_EXTRA);
   FScopeCombo.OnChange := ScopeComboChange;
 
   FTree:= TTreeView.Create(Self);
@@ -337,11 +345,17 @@ begin
 
   { N3 (1.52): follow the IDE light/dark theme like the other dock panels. }
   ApplyIdeTheme(Self, TDragLintUsagesForm);
+  ApplyColors;
+  OnIdeThemeChanged(Self, ApplyColors); { a live theme switch re-derives the hand-set colours }
+end; // constructor
+
+procedure TDragLintUsagesForm.ApplyColors;
+begin
   Color           := ThemedColor(clBtnFace);
   FTree.Color     := ThemedColor(clWindow);
   FTree.Font.Color:= ThemedColor(clWindowText);
   FLblTitle.Font.Color:= ThemedColor(clWindowText);
-end; // constructor
+end;
 
 procedure TDragLintUsagesForm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
@@ -1096,7 +1110,6 @@ begin
   Pnl:= TPanel.Create(AOwner);
   Pnl.Parent    := AParent;
   Pnl.Align     := alTop;
-  Pnl.Height    := 28;
   Pnl.BevelOuter:= bvNone;
 
   Lbl:= TLabel.Create(AOwner);
@@ -1108,13 +1121,14 @@ begin
   Combo:= TComboBox.Create(AOwner);
   Combo.Parent:= Pnl;
   Combo.Align := alRight;
-  Combo.Width := 110;
   Combo.Style := csDropDownList;
   Combo.Items.Add('This symbol');
   Combo.Items.Add('Project'    );
   Combo.Items.Add('Group'      );
   Combo.Items.Add('Everywhere' );
   Combo.ItemIndex:= 0;
+  Combo.Width := FitWidth(Combo, Combo.Items.ToStringArray, 110, COMBO_EXTRA);
+  Pnl.Height  := FitHeight(Combo, 28, 10);
 
   Edit:= TEdit.Create(AOwner);
   Edit.Parent  := Pnl;
@@ -1122,12 +1136,8 @@ begin
   Edit.TextHint:= 'symbol name, then Enter';
 
   { reparented usages tree fills the rest }
-  Frm:= TDragLintUsagesForm.Create(AOwner);
-  Frm.BorderStyle:= bsNone;
-  Frm.FormStyle  := fsNormal;
-  Frm.Align      := alClient;
-  Frm.Parent     := AParent;
-  Frm.Visible    := True;
+  Frm:= TDragLintUsagesForm.CreateUsages(AOwner, AParent, HostPPI(AParent));
+  EmbedForm(Frm, AParent);
 
   Ctl:= TUsagesEmbedCtl.Create(AOwner);
   Ctl.FUsages:= Frm;
@@ -1141,7 +1151,7 @@ end; // procedure
 
 procedure ShowFindUsages(const ASymbolName, AExePath, ADbPath: string);
 begin
-  if GUsagesForm = nil then GUsagesForm:= TDragLintUsagesForm.Create(nil);
+  if GUsagesForm = nil then GUsagesForm:= TDragLintUsagesForm.CreateUsages(nil);
 
   GUsagesForm.SetPositionFromCaret; { 1.52 FUSCOPE: the caret binds the default scope symbol }
   GUsagesForm.LoadUsages(ASymbolName, AExePath, ADbPath);
@@ -1152,7 +1162,7 @@ end;
 
 procedure ShowFindUsages(const ASymbolName, AExePath: string; const ADbPaths: TArray<string>);
 begin
-  if GUsagesForm = nil then GUsagesForm:= TDragLintUsagesForm.Create(nil);
+  if GUsagesForm = nil then GUsagesForm:= TDragLintUsagesForm.CreateUsages(nil);
 
   GUsagesForm.SetPositionFromCaret; { 1.52 FUSCOPE: the caret binds the default scope symbol }
   GUsagesForm.LoadUsages(ASymbolName, AExePath, ADbPaths);
@@ -1163,7 +1173,7 @@ end;
 
 procedure ShowFindUsagesScoped(const ASymbolName, AExePath: string; const ADbPaths: TArray<string>; const AScope: string);
 begin
-  if GUsagesForm = nil then GUsagesForm:= TDragLintUsagesForm.Create(nil);
+  if GUsagesForm = nil then GUsagesForm:= TDragLintUsagesForm.CreateUsages(nil);
   GUsagesForm.FScope:= ScopeWordAt(ScopeIndexOf(AScope));
   GUsagesForm.FScopeCombo.ItemIndex:= ScopeIndexOf(GUsagesForm.FScope);
   GUsagesForm.SetPositionFromCaret;

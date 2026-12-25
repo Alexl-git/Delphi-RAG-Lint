@@ -21,7 +21,7 @@ About ten minutes from a download to your first answers. This page is the short 
 4. **Open RAD Studio 13.** If you used the installer, the plugin is registered and you have a top-level **drag-lint** menu. After a zip install there is no such menu; use the command line or the DL Console.
    ![The drag-lint menu in the RAD Studio menu bar](https://raw.githubusercontent.com/Alexl-git/Delphi-RAG-Lint/main/docs/Images/quick-start/02-ide-menu.png)
 
-Where files land: program files in the install folder (`bin\` holds `drag-lint.exe`); your settings in the registry under the IDE plugin; the index of each project beside it, in `<project folder>\_D-RAG\<project name>.sqlite`. The installer can keep the manifest in `%APPDATA%\drag-lint` (installed layout v2); that layout is optional and off unless the setup was built with it, see [Installed layout v2](installed-layout-v2.md). Check what your engine uses with `drag-lint manifest where`. Full installer reference: [Setup installer](Setup-Installer.md).
+Where files land: program files in the install folder (`bin\` holds `drag-lint.exe`); your settings in the registry under the IDE plugin; the index of each project beside it, in `<project folder>\_D-RAG\<project name>.sqlite`. The list of your projects (the manifest) is `%APPDATA%\drag-lint\drag-lint.json`; the installer creates it, after a zip install `register-project --apply` does. An existing `drag-lint.json` beside `drag-lint.exe` is used only while there is none in `%APPDATA%`. More: [Installed layout v2](installed-layout-v2.md). Check what your engine uses with `drag-lint manifest where`. Full installer reference: [Setup installer](Setup-Installer.md).
 
 ## 3. Index your project (once)
 

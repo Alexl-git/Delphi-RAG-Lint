@@ -180,12 +180,14 @@ function Flip(const AOp: string): string;
 implementation
 
 uses
-  System.Classes
+  DRagLint.Core.TextBlocks
+  , System.Classes
   , System.Types
   , System.Character
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V210.BugShape.Support
   ;
 
 const
@@ -616,9 +618,22 @@ begin
   Result:= (not ANode.IsNull) and ((ANode.NodeType = 'kTrue') or (ANode.NodeType = 'kFalse'));
 end;
 
+{ 2.8 PALGAP28: True when an operand of the and / or / xor ALogic is proven Boolean. `Flags and MASK = MASK` joins numbers and is the
+  usual bit test, so without that proof the rule stays silent. }
+function JoinsBooleans(ATypes: TBugShapeUnit; const ALogic: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  for var LField: string in ['lhs', 'rhs'] do
+  begin
+    var LOperand: TTSNode:= ALogic.ChildByField(LField);
+    if IsProvenBool(LOperand, ASrc) or SameText(ATypes.TypeOf(LOperand), 'boolean') then Exit(True);
+  end;
+end;
+
 function CheckBooleanPrecedence(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 var
   Parsed: TParsedFile;
+  Types: TBugShapeUnit;
   Nodes: TList<TTSNode>;
   Found: TList<TLintFinding>;
   N, L, R, Logic, Other: TTSNode;
@@ -627,6 +642,7 @@ begin
   if not ACtx.Wants(RULE_BOOL_PRECEDENCE) then Exit;
   Parsed:= TAstParseCache.Get(ACtx.Path);
   if Parsed.Tree = nil then Exit;
+  Types:= nil;
   Nodes:= TList<TTSNode>.Create;
   Found:= TList<TLintFinding>.Create;
   try
@@ -647,7 +663,11 @@ begin
         Other:= L;
       end
       else Continue;
-      if not (IsBoolLiteral(Other) or IsBoolLiteral(Logic.ChildByField('lhs')) or IsBoolLiteral(Logic.ChildByField('rhs'))) then Continue;
+      if not (IsBoolLiteral(Other) or IsBoolLiteral(Logic.ChildByField('lhs')) or IsBoolLiteral(Logic.ChildByField('rhs'))) then
+      begin
+        if Types = nil then Types:= TBugShapeUnit.Create(ACtx, Parsed.Src, Parsed.Tree.RootNode);
+        if not JoinsBooleans(Types, Logic, Parsed.Src) then Continue;
+      end;
       Found.Add(NodeFinding(ACtx.Path, RULE_BOOL_PRECEDENCE, SEVERITY_WARNING,
         Format('Precedence: ''%s'' binds tighter than ''%s'', so this reads (%s) %s ...; put parentheses around the comparison you mean',
           [LowerCase(Copy(OpOf(Logic), 2, MaxInt)), IfThen(OpOf(N) = 'kEq', '=', '<>'),
@@ -655,6 +675,7 @@ begin
     end;
     Result:= Found.ToArray;
   finally
+    Types.Free;
     Found.Free;
     Nodes.Free;
   end;
@@ -751,7 +772,7 @@ end;
 type
   TDirective = record
     Line, Col, EndCol: Integer;
-    Switch: string;     { 'warnings-on' | 'warnings-off' | '' }
+    Switch: string;     { 'warnings-on' | 'warnings-off' | 'hints-on' | 'hints-off' | '' }
     CodeMark: Integer;  { length of the code-only text when the directive was met }
   end;
 
@@ -785,20 +806,20 @@ begin
   end;
 end;
 
-{ A WARNINGS ON / OFF switch in the comment text ABody (starting with the brace or paren-star): remembers it. }
+{ A WARNINGS or HINTS (2.7) ON / OFF switch in the comment text ABody (starting with the brace or paren-star): remembers it. }
 procedure NoteDirective(const ABody: string; ALine, ACol, ACodeMark: Integer; ADirs: TList<TDirective>);
 var
   Match: TMatch;
   Dir: TDirective;
 begin
   if not (ABody.StartsWith('{$') or ABody.StartsWith('(*$')) then Exit;
-  Match:= TRegEx.Match(ABody, '^(?:\{|\(\*)\$WARNINGS\s+(ON|OFF)\b', [roIgnoreCase]);
+  Match:= TRegEx.Match(ABody, '^(?:\{|\(\*)\$(WARNINGS|HINTS)\s+(ON|OFF)\b', [roIgnoreCase]);
   if not Match.Success then Exit;
   Dir:= Default(TDirective);
   Dir.Line    := ALine;
   Dir.Col     := ACol;
   Dir.EndCol  := ACol + 1;
-  Dir.Switch  := if SameText(Match.Groups[1].Value, 'ON') then 'warnings-on' else 'warnings-off';
+  Dir.Switch  := (Match.Groups[1].Value + '-' + Match.Groups[2].Value).ToLower;
   Dir.CodeMark:= ACodeMark;
   ADirs.Add(Dir);
 end;
@@ -890,42 +911,50 @@ begin
   end;
 end;
 
+{ The finding for the switch ASwitch (WARNINGS or HINTS) when its last OFF has code after it and no ON; nil otherwise. }
+function SwitchLeftOff(const AFilePath, ASwitch: string; ADirs: TList<TDirective>; ACode: TStringBuilder): TArray<TLintFinding>;
+var
+  Dir, Pending: TDirective;
+  HasPending: Boolean;
+  Tail: string;
+begin
+  Result:= nil;
+  HasPending:= False;
+  Pending   := Default(TDirective);
+  for Dir in ADirs do
+    if SameText(Dir.Switch, ASwitch + '-off') then
+    begin
+      if not HasPending then
+      begin
+        Pending   := Dir;
+        HasPending:= True;
+      end;
+    end
+    else if SameText(Dir.Switch, ASwitch + '-on') then HasPending:= False;
+  if not HasPending then Exit;
+  Tail:= ACode.ToString(Pending.CodeMark, ACode.Length - Pending.CodeMark);
+  if (Tail = 'i.') or (Tail = '') then Exit;   { nothing after the switch but the final "end." }
+  Result:= [NewFinding(AFilePath, RULE_WARNINGS_OFF, SEVERITY_HINT,
+    Format('{$%0:s OFF} is never switched back on in this file: every %1:s after it is hidden. Put {$%0:s ON} after the code that needs it',
+      [ASwitch, ASwitch.ToLower.TrimRight(['s'])]), Pending.Line, Pending.Col, Pending.EndCol)];
+end;
+
 function CheckWarningsRestored(const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
 var
   IsUtf8: Boolean;
   Text: string;
   Dirs: TList<TDirective>;
   Code: TStringBuilder;
-  Dir, Pending: TDirective;
-  HasPending: Boolean;
-  Tail: string;
 begin
   Result:= nil;
   if (Length(ABytes) = 0) or (not MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk'])) then Exit;
   Text:= DecodeSource(ABytes, IsUtf8);
-  if not ContainsText(Text, 'WARNINGS') then Exit;
+  if not (ContainsText(Text, 'WARNINGS') or ContainsText(Text, 'HINTS')) then Exit;
   Dirs:= TList<TDirective>.Create;
   Code:= TStringBuilder.Create;
   try
-    LexSource(Text, Dirs, nil, Code);
-    HasPending:= False;
-    Pending   := Default(TDirective);
-    for Dir in Dirs do
-      if Dir.Switch = 'warnings-off' then
-      begin
-        if not HasPending then
-        begin
-          Pending   := Dir;
-          HasPending:= True;
-        end;
-      end
-      else HasPending:= False;
-    if not HasPending then Exit;
-    Tail:= Code.ToString(Pending.CodeMark, Code.Length - Pending.CodeMark);
-    if (Tail = 'i.') or (Tail = '') then Exit;   { nothing after the switch but the final "end." }
-    Result:= [NewFinding(AFilePath, RULE_WARNINGS_OFF, SEVERITY_HINT,
-      '{$WARNINGS OFF} is never switched back on in this file: every warning after it is hidden. Put {$WARNINGS ON} after the code that needs it',
-      Pending.Line, Pending.Col, Pending.EndCol)];
+    LexSource(HideTextBlocks(Text), Dirs, nil, Code);
+    Result:= SwitchLeftOff(AFilePath, 'WARNINGS', Dirs, Code) + SwitchLeftOff(AFilePath, 'HINTS', Dirs, Code);
   finally
     Code.Free;
     Dirs.Free;
@@ -992,7 +1021,7 @@ begin
   Code  := TStringBuilder.Create;
   Found := TList<TLintFinding>.Create;
   try
-    LexSource(Text, Dirs, Idents, Code);
+    LexSource(HideTextBlocks(Text), Dirs, Idents, Code);
     for Ident in Idents do
       if MixesScripts(Ident.Text) then
         Found.Add(NewFinding(AFilePath, RULE_HOMOGLYPH, SEVERITY_WARNING,

@@ -1,0 +1,10 @@
+# Rules without an example. Take the line out when you add docs\examples\rules\<rule>.md. A new rule comes with its example.
+rule-skipped-budget
+# new: rules of 2.7 and 2.8 that came after the pages were written
+dfm-class-not-component
+dfm-invalid-property-value
+dfm-tab-order-not-visual
+doc-cref-unresolved
+main-thread-deadlock
+rtl-result-discarded
+start-value-lost-in-trygetvalue

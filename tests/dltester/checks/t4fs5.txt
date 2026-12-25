@@ -333,6 +333,7 @@
 	.bound TDeclEnum, unit gone from uses -> finding names uDecl
 	.bound TDeclKlass, unit gone from uses -> finding names uDecl
 	.bound deOne, unit gone from uses -> finding names uDecl
+	.the plain batch leaves the file alone
 	.the same file fires for the base type
 	.uGone.pas DeclConst is bound
 	.uGone.pas DeclFn is bound
@@ -363,4 +364,5 @@
 	.L1 default (scope symbol): references at A.Run = the A.Run call only
 	.L2 draglint/usages with a position: scope symbol, TAlpha.Run, 1 call
 	.L3 draglint/usages scope project: 2 declarations, 3 calls
+	.L4 draglint/usages scope group without a group: the configured one
 	.P0 usagesScope=project: references = all three Run calls

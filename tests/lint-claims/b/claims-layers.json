@@ -1,0 +1,2 @@
+{ "layers": [ { "name": "UI", "match": ["*LayerUi*"] }, { "name": "Logic", "match": ["*LayerLogic*"] }, { "name": "Data", "match": ["*LayerData*"] } ],
+  "allow": [ { "from": "UI", "to": ["Logic"] }, { "from": "Logic", "to": ["Data"] } ] }

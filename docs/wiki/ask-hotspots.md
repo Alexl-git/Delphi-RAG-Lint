@@ -26,5 +26,5 @@ The frozen metrics rows (`DRagLint.Query.Metrics`, the same numbers as `drag-lin
 
 ## Read it carefully
 
-* Lint findings are not stored in an index (a finding exists only while `lint` runs), so the chart carries no finding count per unit; it says "no findings in this DB". Change frequency (how often a file changed) is not read either: it needs the version-control history, which an index does not hold.
+* Lint findings are not stored in an index (a finding exists only while `lint` runs), so the chart carries no finding count per unit; it says "no findings in this DB". Change frequency (how often a file changed) is not read either: it needs the version-control history, which an index does not hold. Both are in the [repair order](repair-order).
 * Size is the unit's last line, so a unit that is mostly comments or declarations is large but not complex: read the colour, not only the area.

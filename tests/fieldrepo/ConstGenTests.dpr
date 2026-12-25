@@ -36,9 +36,12 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.TextBackup in '..\..\src\sql\DRagLint.FieldRepo.TextBackup.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.ConstMark in '..\..\src\sql\DRagLint.FieldRepo.ConstMark.pas',
   DRagLint.FieldRepo.ConstGen in '..\..\src\sql\DRagLint.FieldRepo.ConstGen.pas',
-  DRagLint.FieldRepo.ConstDataModule in '..\..\src\sql\DRagLint.FieldRepo.ConstDataModule.pas';
+  DRagLint.FieldRepo.ConstDataModule in '..\..\src\sql\DRagLint.FieldRepo.ConstDataModule.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas';
 
 var
   GPass: Integer = 0;

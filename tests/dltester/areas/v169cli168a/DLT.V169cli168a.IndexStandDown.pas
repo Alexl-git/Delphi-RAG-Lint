@@ -50,7 +50,8 @@ uses
   DLT.T4fs1.Sqlite;
 
 const
-  BIG_UNIT = 'src\cli\DRagLint.CLI.pas';
+  BIG_UNIT = 'src\cli\DRagLint.CLI.LintRun.pas';
+  BIG_COPIES = 3;                     { its routines are written that often: 1.7 MB in one file, below the 2 MB limit of the index }
   CONNECT_MS = 200;
   POLL_MS = 100;
   RETRY_MS = 20;
@@ -257,12 +258,25 @@ procedure TTimedStandDownSender.Execute;begin
   end;
 end;
 
+{ The text of BIG_UNIT with its routines BIG_COPIES times. }
+function BigUnit: string;
+begin
+  var Text: string:= TFile.ReadAllText(TDLPaths.Repo(BIG_UNIT));
+  var First: Integer:= Text.IndexOf(#13#10'function ', Text.IndexOf(#13#10'implementation'#13#10));
+  var Last: Integer:= Text.IndexOf(#13#10'initialization'#13#10);
+  if (First < 0) or (Last < First) then raise EInvalidOpException.Create('no routines found in ' + BIG_UNIT);
+  var Routines: string:= Text.Substring(First, Last - First);
+  Result:= Text.Substring(0, First);
+  for var I: Integer:= 1 to BIG_COPIES do Result:= Result + Routines;
+  Result:= Result + Text.Substring(Last);
+end;
+
 /// <summary>Spawns `index` of the big-unit copy, with a sender aimed at pAt; returns the process result.</summary>
 function RunWithSender(const pWork: string; pAt: TSendAt; out pSender: TTimedStandDownSender): TDLProcResult;
 begin
   var Src: string:= TPath.Combine(pWork, 'src');
   TDirectory.CreateDirectory(Src);
-  TFile.Copy(TDLPaths.Repo(BIG_UNIT), TPath.Combine(Src, ExtractFileName(BIG_UNIT)));
+  TFile.WriteAllText(TPath.Combine(Src, ExtractFileName(BIG_UNIT)), BigUnit, TEncoding.ASCII);
   var Db: string:= TPath.Combine(pWork, 'sd.sqlite');
   pSender:= TTimedStandDownSender.Create(Db, pAt);
   Result:= TDLProcess.Run(TDLPaths.EngineExe, ['index', Src, '--db', Db], pWork, SPAWN_TIMEOUT_MS);

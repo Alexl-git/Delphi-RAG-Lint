@@ -14,6 +14,8 @@ const
   AI_PAGE_DEFAULT_ENDPOINT = 'http://localhost:11434/v1';
   /// <summary>The environment variable of the organisation kill switch (value 0 disables the layer).</summary>
   AI_PAGE_KILL_SWITCH_ENV = 'DRAGLINT_AI_DESCRIBE';
+  /// <summary>The member of settings.json that holds the settings of the page.</summary>
+  AI_SETTINGS_KEY = 'aiDescribe';
   /// <summary>The one-line privacy statement the page shows beside the switch.</summary>
   AI_PAGE_PRIVACY_SENTENCE = 'Only qualified names, unit names, relative file paths, line numbers and counts of the chart '
     + 'are sent -- never source text, comments, SQL, DFM values, absolute paths or the index. Off by default; the text '
@@ -64,6 +66,12 @@ function LoadAiPageSettings(const pPath: string): TAiPageSettings;
 /// <remarks>The RTL raises EInOutError when the file cannot be written.</remarks>
 procedure SaveAiPageSettings(const pPath: string; const pSettings: TAiPageSettings);
 
+/// <summary>Do two records hold the same values?</summary>
+/// <param name="pLeft">One record.</param>
+/// <param name="pRight">The other.</param>
+/// <returns>True when every field is equal; texts are compared with case.</returns>
+function SameAiPageSettings(const pLeft, pRight: TAiPageSettings): Boolean;
+
 /// <summary>True when settings JSON text carries a field that looks like a secret (apiKey, secret, token, password,
 /// bearer) at any depth; apiKeyEnv (an env var NAME) is allowed.</summary>
 /// <param name="pJson">The text of settings.json.</param>
@@ -110,10 +118,11 @@ function CredentialStatusText(pExit: Integer): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils, System.IOUtils, System.JSON, System.StrUtils, DragLint.Plugin.CmdQuote;
 
 const
-  SECTION_KEY = 'aiDescribe';
+  SECTION_KEY = AI_SETTINGS_KEY;
   EXIT_KEY_STORED = 0;
   EXIT_NO_KEY = 1;
   DEFAULT_MAX_TOKENS = 400;
@@ -140,14 +149,16 @@ begin
   Result:= TPath.Combine(TPath.Combine(pAppData, SETTINGS_FOLDER), SETTINGS_FILE);
 end;
 
+{ nil without a file or with a malformed one; ESettingsUnreadable when it cannot be read }
 function ReadRoot(const pPath: string): TJSONObject;
 begin
   Result:= nil;
   if not TFile.Exists(pPath) then
     Exit;
+  var Text: string:= TSourceFile.ReadSettings(pPath); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
   var V: TJSONValue:= nil;
   try
-    V:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
+    V:= TJSONObject.ParseJSONValue(Text);
   except
     on Exception do V:= nil;
   end;
@@ -167,7 +178,12 @@ end;
 function LoadAiPageSettings(const pPath: string): TAiPageSettings;
 begin
   Result:= DefaultAiPageSettings;
-  var Root:= ReadRoot(pPath);
+  var Root: TJSONObject:= nil;
+  try
+    Root:= ReadRoot(pPath);
+  except  // dl:ok try-except-swallowed@7571 -- REVIEWED 2026-12-25 LOCK27: the page opens with the defaults; saving reads again and raises
+    on ESettingsUnreadable do Exit; { the page opens with the defaults, as for a malformed file }
+  end;
   try
     var Sec: TJSONObject:= nil;
     if (Root = nil) or not Root.TryGetValue<TJSONObject>(SECTION_KEY, Sec) then
@@ -185,6 +201,14 @@ begin
   finally
     Root.Free;
   end;
+end;
+
+function SameAiPageSettings(const pLeft, pRight: TAiPageSettings): Boolean;
+begin
+  Result:= (pLeft.Enabled = pRight.Enabled)  // dl:ok boolean-expression-complexity@cbd4 -- REVIEWED 2026-12-25 OPTSAVE27: one comparison per field of the record
+    and (pLeft.Endpoint = pRight.Endpoint) and (pLeft.Model = pRight.Model)
+    and (pLeft.AllowRemote = pRight.AllowRemote) and (pLeft.SendPaths = pRight.SendPaths)
+    and (pLeft.MaxTokens = pRight.MaxTokens) and (pLeft.TimeoutSec = pRight.TimeoutSec);
 end;
 
 procedure SetPair(pObj: TJSONObject; const pName: string; pValue: TJSONValue);

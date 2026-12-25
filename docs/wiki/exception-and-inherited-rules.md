@@ -11,7 +11,7 @@ this method?) use the project index plus the platform library index.
 | `inherited-wrong-method` | ON | warning | an override that calls `inherited` of a different method |
 | `message-handler-without-inherited` | ON | warning | a `message` handler with neither `inherited` nor `DefaultHandler` |
 | `inherited-without-ancestor` | ON | warning | a bare `inherited` in a method that no ancestor declares |
-| `override-only-inherited` | ON | hint | an override whose body is only `inherited` |
+| `override-only-inherited` | ON | hint | an override whose body is only `inherited`, or only `Result := inherited Name(same parameters)` (2.7) |
 | `destroy-called-directly` | ON | warning | `X.Destroy` instead of `X.Free` |
 | `missing-inherited-call` | ON | warning | `Loaded`, `CreateParams` and similar component hooks overridden without `inherited` |
 | `inherited-order` | OFF | warning | a destructor that calls `inherited` before freeing its own members |

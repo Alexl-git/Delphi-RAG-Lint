@@ -250,6 +250,14 @@ begin
     Exit;
   end;
   var Ident: string:= ACtx.IdentifierAtPosition(T.Path, T.Line0, T.Col0);
+  { the caret right behind the last letter still means that name }
+  if (Ident = '') and (T.Col0 > 0) then
+    Ident:= ACtx.IdentifierAtPosition(T.Path, T.Line0, T.Col0 - 1);
+  if Ident = '' then
+  begin
+    ACtx.Reply(AId, nil);
+    Exit;
+  end;
   var Start0: Integer:= T.Col0;
   var Cache: TLineCache:= TLineCache.Create([doOwnsValues]);
   try

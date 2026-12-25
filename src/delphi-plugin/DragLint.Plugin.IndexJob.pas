@@ -160,6 +160,24 @@ function BuildFileIndexJob(const AExePath, AFilePath, ADbPath: string): TDragLin
 function ReindexTargetDb(const AProjectFile: string; AMatch: TProjectDbMatch;
                          const AOwnerDb: string; out AWhy: string): string;
 
+/// <summary>Reads the index settings (drag-lint.json).</summary>
+/// <param name="APath">The manifest file.</param>
+/// <param name="ARootDir">The folder its relative paths start at.</param>
+/// <param name="AManifest">The settings; the default value when the result is False.</param>
+/// <param name="AUnread">Why the file could not be read: path and holder, or the typing error. '' when it was read, and when
+/// there is no file.</param>
+/// <returns>True when the file was read.</returns>
+/// <remarks>A caller must not treat a file that could not be read as "no section names the project": it chooses no index then.
+/// Waits about half a second for a held file. Never raises for the content or a held file.</remarks>
+function ReadManifestFile(const APath, ARootDir: string; out AManifest: TIndexManifest; out AUnread: string): Boolean;
+
+/// <summary>The command that indexes the whole workspace a project belongs to.</summary>
+/// <param name="AExePath">The engine.</param>
+/// <param name="AProjectFile">The .dproj; its folder and the ones above are searched for the workspace file.</param>
+/// <param name="AUnread">Why the workspace file could not be read; '' when it was read or there is none.</param>
+/// <returns>The command line; '' when there is no workspace file or it could not be read.</returns>
+function WorkspaceIndexCmdLine(const AExePath, AProjectFile: string; out AUnread: string): string;
+
 type
   /// <summary>What a save-time reindex actually started.</summary>
   /// <remarks>
@@ -186,6 +204,48 @@ type
 function ChooseSaveReindex(AProjectQueued: Boolean; const AFallbackDb: string): TSaveReindexAction;
 
 implementation
+
+uses
+  System.IOUtils,
+  DRagLint.Core.Encoding,
+  DRagLint.Workspace.Config,
+  DragLint.Plugin.SettingsStamp;
+
+{ Why the settings file pPath could not be used. pError is what the reader said; it serves when the file is readable again. }
+function UnreadReason(const pPath, pError: string): string;
+begin
+  Result:= TSettingsStamp.Take(pPath, nil).WhyNotShown;
+  if Result = '' then Result:= pPath + ' could not be read: ' + pError;
+end;
+
+function ReadManifestFile(const APath, ARootDir: string; out AManifest: TIndexManifest; out AUnread: string): Boolean;
+begin
+  Result:= False;
+  AUnread:= '';
+  AManifest:= Default(TIndexManifest);
+  if not TFile.Exists(APath) then Exit;
+  try
+    AManifest:= TManifestIO.ParseText(TSourceFile.ReadAllText(APath), ARootDir);
+    Result:= True;
+  except
+    on E: Exception do AUnread:= UnreadReason(APath, E.Message);
+  end;
+end;
+
+function WorkspaceIndexCmdLine(const AExePath, AProjectFile: string; out AUnread: string): string;
+begin
+  Result:= '';
+  AUnread:= '';
+  var Root: string:= TWorkspaceConfigIO.FindWorkspaceRoot(ExtractFilePath(AProjectFile));
+  if Root = '' then Exit;
+  var Config: string:= TPath.Combine(Root, WORKSPACE_FILENAME);
+  try
+    TWorkspaceConfigIO.LoadFromFile(Config);
+    Result:= Format('"%s" workspace index --config "%s"', [AExePath, Config]);
+  except
+    on E: Exception do AUnread:= UnreadReason(Config, E.Message);
+  end;
+end;
 
 function ChooseSaveReindex(AProjectQueued: Boolean; const AFallbackDb: string): TSaveReindexAction;
 begin

@@ -249,7 +249,7 @@ const
   RULE_REQUIRED  = 'dfm-required-field-without-control';  // dl:ok duplicate-global-decl@ca32 -- v167 LOOPZERO-DL: RULE_REQUIRED is a per-rule-family constant: each lane support unit names its own rule id
   RULE_DISALLOW  = 'disallowed-dfm-property';
   RULE_CREDENTIAL = 'dfm-hardcoded-credential';  // dl:ok hardcoded-credential@65ed -- REVIEWED 2026-12-25: the id of a rule, no secret
-  /// <summary>First bytes of a binary form file; such a file is not read.</summary>
+  /// <summary>First bytes of a binary form file; one that cannot be converted is not read.</summary>
   BINARY_FORM_MAGIC = 'TPF0';
 
 implementation
@@ -261,6 +261,7 @@ uses
   , TreeSitter
   , DRagLint.Core.Encoding
   , DRagLint.LSP.SyntaxTree
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   , DRagLint.Lint.Linter
   ;
 
@@ -1033,7 +1034,7 @@ var
 begin
   Result:= nil;
   if not TFile.Exists(ADfmPath) then Exit;
-  Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(ADfmPath)));
+  Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(ReadFormBytes(ADfmPath)));
   Found:= TFindingList.Create;
   try
     if AWants(RULE_CIRCULAR) then CheckCircular(Model, ACfg, ADfmPath, Found);

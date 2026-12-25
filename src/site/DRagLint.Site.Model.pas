@@ -14,7 +14,7 @@ unit DRagLint.Site.Model;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DRagLint.Site.Html;
+  System.SysUtils, System.Generics.Collections, DRagLint.Site.Html, DRagLint.Site.Source;
 
 const
   /// <summary>The page folder of unit pages, relative to the site root.</summary>
@@ -23,6 +23,8 @@ const
   SITE_TYPES_DIR = 'types';
   /// <summary>The impact depth a member lists (the `impact` verb's default --depth).</summary>
   SITE_IMPACT_DEPTH = 3;
+  /// <summary>What the anchor of a listed member starts with; its slug and the number of an overload follow.</summary>
+  SITE_ANCHOR_PREFIX = 'm-';
 
 type
   /// <summary>What a page documents.</summary>
@@ -37,7 +39,7 @@ type
   /// the member (callback reaches by name are not attributed to one member and are left out).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.CallersOfId (DRagLint.Site.Model.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.CallersOfId (DRagLint.Site.Model.pas), DRagLint.Site.Model.CallSitesOf (DRagLint.Site.Model.pas)</para>
   /// <para>Used in units: DRagLint.Site.Model</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -52,6 +54,8 @@ type
     Mode: string;
     /// <summary>The interface method the site calls when it reaches the member only through dispatch; ''.</summary>
     Via: string;
+    /// <summary>The index names this member as the only target of the site.</summary>
+    IsCertain: Boolean;
   end;
 
   /// <summary>One depth of a member's impact, as `impact --qname` prints it.</summary>
@@ -105,8 +109,8 @@ type
   /// <summary>One declaration listed on a page (a unit's interface declaration or a type's member).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.Decl (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.MemberHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model</para>
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.ExamplesHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.MemberHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Search</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteMember = record
@@ -135,6 +139,8 @@ type
     HasCallers: Boolean;
     /// <summary>The resolved callers, in find-callers order.</summary>
     Callers: TArray<TSiteCaller>;
+    /// <summary>The statements of up to three of the callers, from the source files as they were indexed.</summary>
+    Examples: TArray<TSiteCallSite>;
     /// <summary>The impact levels (routines with a caller only), depth 1 to SITE_IMPACT_DEPTH.</summary>
     Impact: TArray<TSiteImpact>;
     /// <summary>The DFM events the member handles (symbol fact dfm_event, e.g. Button1.OnClick); ''.</summary>
@@ -183,8 +189,8 @@ type
   /// <remarks>
   /// Owned by TSiteModel.Pages.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.ClassPage (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Trail (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.UnitOf (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadPages (DRagLint.Site.Model.pas) (+26 more)</para>
-  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Wiki</para>
+  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.ClassPage (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Trail (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.UnitOf (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadPages (DRagLint.Site.Model.pas) (+29 more)</para>
+  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Search, DRagLint.Site.SourcePages, DRagLint.Site.Wiki</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSitePage = class
@@ -268,8 +274,8 @@ type
   /// Not thread-safe while loading; read-only use (Resolve, Find) is safe from many threads once Load
   /// returned.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Prepare (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Wiki</para>
+  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Prepare (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Search, DRagLint.Site.SourcePages, DRagLint.Site.Wiki</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteModel = class
@@ -279,6 +285,7 @@ type
     FUrls: TDictionary<string, string>;
     FShort: TDictionary<string, string>;
     FShortPage: TDictionary<string, TSitePage>;
+    FSymbolUrls: TDictionary<Int64, string>;
     FTotalPages: Integer;
     /// <param name="pQName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="pUrl"><!-- drag-lint:auto type -->const string</param>
@@ -343,10 +350,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
+    /// <summary>The entry of a declaration in the pages.</summary>
+    /// <param name="pId">The symbol id of the index.</param>
+    /// <returns>Its page, or the page and anchor of a listed member, relative to the site root; '' when it has none.</returns>
+    function UrlOfSymbol(pId: Int64): string;
     /// <summary>Frees the pages.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FShortPage, FShort, FUrls, FByQName, FPages</para>
+    /// <para>Reads: FSymbolUrls, FShortPage, FShort, FUrls, FByQName, FPages</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
@@ -448,6 +459,7 @@ implementation
 uses
   System.JSON, System.StrUtils, System.Generics.Defaults, System.RegularExpressions, System.Diagnostics, Data.DB, FireDAC.Comp.Client,
   FireDAC.Stan.Param, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Query.Callers,
+  DRagLint.Doc.OwnText, DRagLint.Doc.FromBase, DRagLint.Doc.Cref,
   DRagLint.Wiring;
 
 const
@@ -472,7 +484,7 @@ const
     'ORDER BY lower(s.qualified_name), kids DESC, f.path, s.start_line';
   SQL_DOCS =
     'SELECT symbol_id, summary, remarks, returns_text, params_json, exceptions_json, seealso_json, example_text, ' +
-    'since_text, deprecated FROM symbol_docs ORDER BY symbol_id, start_line';
+    'since_text, deprecated, raw_block FROM symbol_docs ORDER BY symbol_id, start_line';
   SQL_TYPE_MEMBERS =
     'SELECT c.parent_id, c.id, c.kind, c.name, c.qualified_name, c.signature, c.modifiers, c.start_line, ' +
     'c.is_class_method FROM symbols c WHERE c.parent_id IN (SELECT id FROM symbols WHERE kind IN (' + TYPE_KINDS +
@@ -492,13 +504,16 @@ const
   SQL_FACTS =
     'SELECT symbol_id, sql_reads, sql_writes, dfm_event FROM symbol_facts WHERE sql_reads IS NOT NULL OR ' +
     'sql_writes IS NOT NULL OR dfm_event IS NOT NULL ORDER BY symbol_id';
+  SQL_HAS_DISPATCH = 'SELECT 1 FROM sqlite_master WHERE name = ''dispatch_edges''';
+  SQL_OVERRIDERS = 'SELECT DISTINCT impl_symbol_id FROM dispatch_edges';
   SQL_DFM_ROOTS = 'SELECT DISTINCT lower(class_name) AS c FROM dfm_objects WHERE depth = 0 ORDER BY 1';
   PRIVATE_WORD = 'private';
-  ANCHOR_PREFIX = 'm-';
   TABLE_SEPARATOR = ', ';
   HAS_SEPARATOR = #9;
   { the member kinds whose callers a page lists, and the routine kinds among them that also list impact }
   CALLER_KINDS: array[0..5] of string = ('method', 'function', 'procedure', 'constructor', 'destructor', 'property');
+  { the confidence of a call edge that names one target }
+  CERTAIN = 'certain';
   ROUTINE_KINDS: array[0..4] of string = ('method', 'function', 'procedure', 'constructor', 'destructor');
   { the member kinds that make a has-a edge }
   HAS_A_KINDS: array[0..2] of string = ('field', 'property', 'class_var');
@@ -562,7 +577,23 @@ begin
   end;
 end;
 
-procedure LoadDocs(pQ: TFDQuery; pDocs: TDocMap);
+function SiteDocOf(const pShown: TShownDoc): TSiteDoc;
+begin
+  Result:= Default(TSiteDoc);
+  Result.InheritedFrom:= pShown.InheritedFrom;
+  Result.Summary:= pShown.Doc.Summary.Trim;
+  Result.Remarks:= pShown.Doc.Remarks.Trim;
+  Result.Returns:= pShown.Doc.ReturnsText.Trim;
+  Result.Example:= pShown.Doc.ExampleText.Trim;
+  Result.Since:= pShown.Doc.SinceText.Trim;
+  Result.Deprecated:= pShown.Doc.Deprecated;
+  Result.Params:= ParseItems(pShown.Doc.ParamsJsonRaw, 'name');
+  Result.Exceptions:= ParseItems(pShown.Doc.ExceptionsJsonRaw, 'type');
+  Result.SeeAlso:= ParseStrings(pShown.Doc.SeeAlsoJsonRaw);
+end;
+
+{ the ids of pOwn have a comment of their own: no base is asked for them }
+procedure LoadDocs(pQ: TFDQuery; pDocs: TDocMap; pOwn: TDictionary<Int64, Boolean>);
 begin
   pQ.SQL.Text:= SQL_DOCS;
   pQ.Open;
@@ -577,6 +608,7 @@ begin
     var FParams:= pQ.FieldByName('params_json');
     var FExceptions:= pQ.FieldByName('exceptions_json');
     var FSeeAlso:= pQ.FieldByName('seealso_json');
+    var FRaw:= pQ.FieldByName('raw_block');
     while not pQ.Eof do
     begin
       var Id:= FId.AsLargeInt;
@@ -593,6 +625,9 @@ begin
         D.Exceptions:= ParseItems(TextOf(FExceptions), 'type');
         D.SeeAlso:= ParseStrings(TextOf(FSeeAlso));
         pDocs.Add(Id, D);
+        var Raw:= TextOf(FRaw);
+        if (DocStateOf(Raw) = dsOwn) and not AsksForInherited(Raw) then
+          pOwn.Add(Id, True);
       end;
       pQ.Next;
     end;
@@ -611,10 +646,12 @@ begin
   FUrls:= TDictionary<string, string>.Create;
   FShort:= TDictionary<string, string>.Create;
   FShortPage:= TDictionary<string, TSitePage>.Create;
+  FSymbolUrls:= TDictionary<Int64, string>.Create;
 end;
 
 destructor TSiteModel.Destroy;
 begin
+  FSymbolUrls.Free;
   FShortPage.Free;
   FShort.Free;
   FUrls.Free;
@@ -679,9 +716,18 @@ begin
     Result:= nil;
 end;
 
+function TSiteModel.UrlOfSymbol(pId: Int64): string;
+begin
+  if not FSymbolUrls.TryGetValue(pId, Result) then
+    Result:= '';
+end;
+
 function TSiteModel.Resolve(const pCref, pUnitQName: string): string;
 begin
+  var UnitName, Name: string;
   var Key:= LowerCase(pCref.Trim);
+  if (ParseCref(pCref, UnitName, Name) = crName) and (Name <> '') then
+    Key:= LowerCase((if UnitName <> '' then UnitName + '.' else '') + Name);
   if Key = '' then
     Exit('');
   if FUrls.TryGetValue(Key, Result) then
@@ -735,7 +781,9 @@ type
     FModel: TSiteModel;
     FQ: TFDQuery;
     FStore: ISymbolStore;
+    FSources: TSiteSources;
     FDocs: TDocMap;
+    FOwnDocs: TDictionary<Int64, Boolean>;
     FFacts: TFactMap;
     FReads: TBackRefs;
     FWrites: TBackRefs;
@@ -749,7 +797,10 @@ type
     procedure ReadPages(const pSql: string; pKind: TSitePageKind; pList: TList<TPageRow>);
     procedure Order(pMaxPages: Integer);
     procedure AssignUrls;
+    procedure ReadSymbolUrls;
     procedure ReadMembers(const pSql: string; pUnitDecls: Boolean);
+    procedure ReadOverriders(pIds: TDictionary<Int64, Boolean>);
+    procedure InheritDocs;
     procedure ReadUses;
     procedure ReadAncestors;
     procedure ReadFacts;
@@ -771,7 +822,9 @@ begin
   FModel:= pModel;
   FQ:= pQ;
   FStore:= pStore;
+  FSources:= TSiteSources.Create(pStore);
   FDocs:= TDocMap.Create;
+  FOwnDocs:= TDictionary<Int64, Boolean>.Create;
   FFacts:= TFactMap.Create;
   FUnits:= TList<TPageRow>.Create;
   FTypes:= TList<TPageRow>.Create;
@@ -803,7 +856,9 @@ begin
   FWrites.Free;
   FReads.Free;
   FFacts.Free;
+  FOwnDocs.Free;
   FDocs.Free;
+  FSources.Free;
   inherited Destroy;
 end;
 
@@ -1013,7 +1068,7 @@ begin
             Anchors.TryGetValue(LowerCase(Slug), Seen);
             Inc(Seen);
             Anchors.AddOrSetValue(LowerCase(Slug), Seen);
-            M.Anchor:= ANCHOR_PREFIX + Slug + (if Seen > 1 then '-' + IntToStr(Seen) else '');
+            M.Anchor:= SITE_ANCHOR_PREFIX + Slug + (if Seen > 1 then '-' + IntToStr(Seen) else '');
             CurPage.Members:= CurPage.Members + [M];
           end;
         end;
@@ -1024,6 +1079,64 @@ begin
     end;
   finally
     FQ.Close;
+  end;
+end;
+
+{ the methods that have a base: only for those one is asked for a text }
+procedure TSiteLoader.ReadOverriders(pIds: TDictionary<Int64, Boolean>);
+begin
+  { an index of an older version has no such table }
+  FQ.SQL.Text:= SQL_HAS_DISPATCH;
+  FQ.Open;
+  var IsOld:= FQ.Eof;
+  FQ.Close;
+  if IsOld then
+    Exit;
+  FQ.SQL.Text:= SQL_OVERRIDERS;
+  FQ.Open;
+  try
+    while not FQ.Eof do
+    begin
+      pIds.AddOrSetValue(FQ.Fields[0].AsLargeInt, True);
+      FQ.Next;
+    end;
+  finally
+    FQ.Close;
+  end;
+end;
+
+{ the text of the base for the methods of the type pages without one of their own; runs before the unit declarations are
+  read: a plain routine has no base }
+procedure TSiteLoader.ReadSymbolUrls;
+begin
+  for var P in FModel.Pages do
+    for var M in P.Members do
+      FModel.FSymbolUrls.AddOrSetValue(M.Id, P.Url + '#' + M.Anchor);
+  { a type is listed by its unit and has a page: the page }
+  for var Pair in FPageOfId do
+    if FKept.ContainsKey(Pair.Value) then
+      FModel.FSymbolUrls.AddOrSetValue(Pair.Key, Pair.Value.Url);
+end;
+
+procedure TSiteLoader.InheritDocs;
+begin
+  var Overriders:= TDictionary<Int64, Boolean>.Create;
+  try
+    ReadOverriders(Overriders);
+    for var P in FModel.Pages do
+    begin
+      var Ms:= P.Members;
+      for var I:= 0 to High(Ms) do
+        if Overriders.ContainsKey(Ms[I].Id) and not FOwnDocs.ContainsKey(Ms[I].Id) then
+        begin
+          var Shown: TShownDoc:= ShownDoc(FStore, Ms[I].Id);
+          if Shown.InheritedFrom <> '' then
+            Ms[I].Doc:= SiteDocOf(Shown);
+        end;
+      P.Members:= Ms;
+    end;
+  finally
+    Overriders.Free;
   end;
 end;
 
@@ -1275,6 +1388,7 @@ begin
     C.Line:= RC.CallSiteLine;
     C.Mode:= RC.Mode;
     C.Via:= '';
+    C.IsCertain:= RC.Confidence = CERTAIN;
     Result:= Result + [C];
   end;
   if not pRoutine then
@@ -1287,7 +1401,24 @@ begin
     C.Line:= Row.CallSiteLine;
     C.Mode:= Row.Mode;
     C.Via:= Row.Via;
+    C.IsCertain:= (Row.Confidence = CERTAIN) and (Row.ViaEdge = CERTAIN);
     Result:= Result + [C];
+  end;
+end;
+
+{ the callers an example may be taken from }
+function CallSitesOf(const pCallers: TArray<TSiteCaller>): TArray<TSiteCallSite>;
+begin
+  Result:= [];
+  for var C in pCallers do
+  begin
+    if not C.IsCertain then
+      Continue;
+    var Site:= Default(TSiteCallSite);
+    Site.CallerQName:= C.CallerQName;
+    Site.Path:= C.FullPath;
+    Site.Line:= C.Line;
+    Result:= Result + [Site];
   end;
 end;
 
@@ -1318,6 +1449,7 @@ begin
         Inc(CallerTicks, Clock.ElapsedTicks);
         Inc(CallerCalls);
         Ms[I].Callers:= Callers;
+        Ms[I].Examples:= SiteExamples(FSources, Ms[I].Name, P.FileName, CallSitesOf(Callers));
         if (Length(Callers) = 0) or not MatchText(Ms[I].Kind, ROUTINE_KINDS) then
           Continue;
         var Impact: TArray<TSiteImpact>;
@@ -1392,13 +1524,14 @@ end;
 
 procedure TSiteLoader.Run(pMaxPages: Integer);
 begin
-  LoadDocs(FQ, FDocs);
+  LoadDocs(FQ, FDocs, FOwnDocs);
   ReadFacts;
   ReadPages(SQL_UNITS, spkUnit, FUnits);
   ReadPages(SQL_TYPES, spkType, FTypes);
   Order(pMaxPages);
   AssignUrls;
   ReadMembers(SQL_TYPE_MEMBERS, False);
+  InheritDocs;
   ReadMembers(SQL_UNIT_DECLS, True);
   SumTables;
   ReadUses;
@@ -1412,6 +1545,7 @@ begin
         U.Types:= U.Types + [P.QName];
     end;
   FModel.BuildLinks;
+  ReadSymbolUrls;
   ResolveHasA;
   ReadCallers;
   ReadWiring;

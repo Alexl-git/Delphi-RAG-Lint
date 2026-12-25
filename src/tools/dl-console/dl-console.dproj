@@ -58,6 +58,8 @@
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
         <DCCReference Include="..\..\common\DRagLint.UI.Theme.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.Encoding.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.FormText.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.ThreadJoin.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.OutputEncoding.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.ControlChannel.pas"/>
@@ -112,6 +114,7 @@
         <DCCReference Include="..\..\charts\DRagLint.Charts.DocInsight.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.WindowFit.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ReportText.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ChartHost.pas"/>
@@ -126,10 +129,43 @@
         <DCCReference Include="DRagLint.Console.Question.pas"/>
         <DCCReference Include="DRagLint.Console.FileFacts.pas"/>
         <DCCReference Include="DRagLint.Console.RowView.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LogPaths.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LspStderr.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LspWriteQueue.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LspClient.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CallView.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CallViewLsp.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CallViewPanel.pas"/>
+        <DCCReference Include="DRagLint.Console.CallView.pas"/>
         <DCCReference Include="DRagLint.Console.FileTab.pas"/>
+        <DCCReference Include="DRagLint.Console.Handover.pas"/>
+        <DCCReference Include="DRagLint.Console.IndexWatch.pas"/>
+        <DCCReference Include="DRagLint.Console.Editors.pas"/>
         <DCCReference Include="DRagLint.Console.MainForm.pas">
+
             <Form>DLConsoleForm</Form>
         </DCCReference>
+        <DCCReference Include="..\..\common\DRagLint.UI.CmdHelp.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.DirWalk.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.JsonFile.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.Model.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.StudioEnv.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Hover.Contrast.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CliAsync.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.Dialogs.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ExeResolver.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.Help.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ManifestPaths.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.PlugUiCore.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.Settings.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.Telemetry.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.UnsavedPolicy.pas"/>
+        <DCCReference Include="..\..\index\DRagLint.Index.Manifest.pas"/>
+        <DCCReference Include="..\..\lint\DRagLint.Lint.Config.pas"/>
+        <DCCReference Include="..\..\lint\DRagLint.Lint.ConfigWriter.pas"/>
+        <DCCReference Include="..\..\project\DRagLint.Project.OwnRoots.pas"/>
+        <DCCReference Include="..\..\project\DRagLint.Project.Resolver.pas"/>
+        <DCCReference Include="..\..\project\DRagLint.Project.Settings.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

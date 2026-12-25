@@ -315,12 +315,12 @@ begin
 end;
 
 { Byte count of an `array[a..b] of Byte` type text, 0 when AText is not one. }
-function ByteArrayLength(const AText: string): Integer;
+function ByteArrayLength(const AText: string): Int64;
 var
   M: TMatch;
 begin
   M:= TRegEx.Match(AText, BYTE_ARRAY, [roIgnoreCase]);
-  Result:= if M.Success then StrToIntDef(M.Groups[2].Value, 0) - StrToIntDef(M.Groups[1].Value, 0) + 1 else 0;
+  Result:= if M.Success then Int64(StrToIntDef(M.Groups[2].Value, 0)) - StrToIntDef(M.Groups[1].Value, 0) + 1 else 0;
 end;
 
 { Storage size of a scalar type text, 0 when it is not a known scalar. }

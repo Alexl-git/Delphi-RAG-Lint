@@ -12,7 +12,7 @@
 | sql-add-without-clear | OFF | `Q.SQL.Add(..)` then Open with no `SQL.Clear` first | |
 | thread-configured-after-start | ON | `T := TWorker.Create(False); T.Data := D;` -- the thread already runs (CWE-362) | |
 | thread-start-in-constructor | ON | `Start` / `Resume` inside a TThread constructor (AfterConstruction starts it) | |
-| waitfor-synchronize-deadlock | OFF | a main-thread WaitFor / Free of a thread whose Execute reaches Synchronize (CWE-833); lint-all only | |
+| waitfor-synchronize-deadlock | OFF | a wait for a thread whose Execute reaches Synchronize, where nothing serves it (CWE-833): `WaitForSingleObject(T.Handle, INFINITE)` on the main thread, or `T.WaitFor` in a worker that holds a lock the main thread waits for; lint-all only. Corrected in 2.8, see below | |
 | assign-override-unsafe-cast | ON | an `Assign(Source: TPersistent)` override with a hard cast and no `is` test or inherited fallback (CWE-704) | |
 | compare-result-equals-literal | ON | `CompareStr(A, B) = 1` -- the result is only guaranteed to be < 0, 0 or > 0 | risky |
 | waitfor-result-ignored | ON | `Event.WaitFor(Timeout)` as a bare statement (CWE-252) | |
@@ -22,6 +22,8 @@
 | sizeof-managed-type | ON | `SizeOf(S)` of a string / dynamic array / interface used as a byte count (CWE-467) | |
 
 `ignored-must-use-result` also covers TryStrToCurr / UInt / UInt64 / Bool / Time, TryEncodeDate / Time, qualified Locate / FindKey / FindField and TDictionary.TryGetValue.
+
+**`waitfor-synchronize-deadlock`, corrected in 2.8.** Until 2.7 the rule reported `T.WaitFor` and `T.Free` on the main thread. That was wrong: in the Delphi 13 run-time library `TThread.WaitFor`, called on the main thread, runs waiting `Synchronize` calls and sent messages while it waits, and `Free` waits the same way. `WaitForSingleObject` on the handle does neither. On any other thread `WaitFor` serves nothing, so it hangs when the thread it waits for needs the main thread and the main thread waits for a lock the caller holds. See [main-thread-deadlock](main-thread-deadlock) for how both sides are proven; when both rules run, a wait for a handle is reported once, by `main-thread-deadlock`.
 
 ## Security and flow (S2a, S2b)
 

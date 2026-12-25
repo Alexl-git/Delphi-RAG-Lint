@@ -176,5 +176,5 @@ module, as it can be in a service.
 Only what one unit shows is judged. A thread body that calls into another unit is followed up to that call. A wait in a
 called routine is recognised only by its name.
 
-See also: [Lock misuse rules](lock-misuse-rules), and `ui-access-in-thread`, `wait-while-holding-lock`,
+See also: [Lock misuse rules](lock-misuse-rules), [main-thread-deadlock](main-thread-deadlock), and `ui-access-in-thread`, `wait-while-holding-lock`,
 `thread-use-after-free-on-terminate`, `waitfor-synchronize-deadlock` in [Features](Features).

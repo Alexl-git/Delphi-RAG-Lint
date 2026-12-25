@@ -31,6 +31,7 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -99,7 +100,8 @@ begin
   try
     Lay.ScratchChecks(FRec, Fx.Work, IDS[0], IDS[1]);
     var SrcDir: string:= ExtractFileDir(TT3.Exe);
-    var RealBefore: string:= Lay.Fingerprint(SrcDir);
+    var BadFlag: string:= BAD_FLAG2 + '-' + GetCurrentProcessId.ToString;
+    var RealBefore: string:= Lay.Fingerprint(SrcDir, BadFlag);
     var EngineDir: string:= Fx.P('engine');
     var FakeRoam: string:= Fx.P('fake-appdata');
     var Other: string:= Fx.P('other');
@@ -119,7 +121,7 @@ begin
     FRec.Add(IDS[2], NamesText(P1.Names) = 'FromExe', P1.Raw);
     P1:= Lay.Plan(Copy, FakeRoam, ['DRAGLINT_LAYOUT=v3']);
     FRec.Add(IDS[3], NamesText(P1.Names) = 'FromExe', P1.Raw);
-    Lay.Run(Copy, FakeRoam, [BAD_FLAG, BAD_FLAG2], [V1]);
+    Lay.Run(Copy, FakeRoam, [BAD_FLAG, BadFlag], [V1]);
     FRec.Add(IDS[4], TFile.Exists(FatalBesideExe) and not TFile.Exists(FatalInLogs), '');
 
     // M1: where creates nothing
@@ -143,7 +145,7 @@ begin
     finally
       W.Free;
     end;
-    Lay.Run(Copy, FakeRoam, [BAD_FLAG, BAD_FLAG2], [V2]);
+    Lay.Run(Copy, FakeRoam, [BAD_FLAG, BadFlag], [V2]);
     FRec.Add(IDS[9], TFile.Exists(FatalInLogs), '');
     var Hidden: string:= RoamManifest + '.guard-hidden';
     TFile.Move(RoamManifest, Hidden);
@@ -183,8 +185,8 @@ begin
     P1:= Lay.Plan(Copy, FakeRoam, [V1]);
     FRec.Add(IDS[19], NamesText(P1.Names) = 'FromExe', P1.Raw);
     Lay.RestoreProfile;
-    var RealAfter: string:= Lay.Fingerprint(SrcDir);
-    FRec.Add(IDS[20], RealBefore = RealAfter, 'before=' + RealBefore + ' after=' + RealAfter);
+    var RealAfter: string:= Lay.Fingerprint(SrcDir, BadFlag);
+    FRec.Add(IDS[20], (RealBefore = RealAfter) and (TLay.MarkedLines(FatalInLogs, BadFlag) = 1) and (TLay.MarkedLines(FatalBesideExe, BadFlag) = 1), 'before=' + RealBefore + ' after=' + RealAfter);
   finally
     Lay.Free;
     Fx.Free;

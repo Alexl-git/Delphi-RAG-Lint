@@ -46,8 +46,8 @@ uses
   DRagLint.Console.Show;
 
 const
-  DB = 'C:\My Work\App.sqlite';  // dl:ok hardcoded-absolute-path -- synthetic test input, reaches no filesystem call
-  PROJECT = 'C:\My Work\App.dproj';  // dl:ok hardcoded-absolute-path -- synthetic test input, reaches no filesystem call
+  DB = 'C:\My Work\App.sqlite';
+  PROJECT = 'C:\My Work\App.dproj';
 
 procedure TDLTV270Console27ShowTest.Reads_GetTheOpenProjectsIndex;
 var

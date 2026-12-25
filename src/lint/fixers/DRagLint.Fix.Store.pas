@@ -34,7 +34,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.RegularExpressions, System.StrUtils,
   System.Generics.Collections, System.Math,
-  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix,
+  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix, DRagLint.Lint.FixProof,
   DRagLint.Lint.SharedUnit, DRagLint.Fix.ProjectWide,
   DRagLint.Doc.Harvest; { IsBannerSlashLine }
 
@@ -69,16 +69,18 @@ end;
 
 { The name of the class or record whose declaration encloses ALine (1-based),
   or '' when the nearest type header above it is not one. }
-function EnclosingTypeName(ALines: TStrings; ALine: Integer): string;
+function EnclosingTypeName(ALines: TStrings; ALine: Integer; out AIsRecord: Boolean): string;
 var
   M: TMatch;
 begin
   Result:= '';
+  AIsRecord:= False;
   for var I:= ALine - 1 downto 1 do
   begin
     M:= TRegEx.Match(ALines[I - 1], '^\s*([A-Za-z_]\w*)\s*=\s*(?:packed\s+)?(class|record)\b(?<tail>.*)$', [roIgnoreCase]);
     if not M.Success then Continue;
     if TRegEx.IsMatch(M.Groups['tail'].Value, '^\s*(of\b|;)', [roIgnoreCase]) then Continue;   { class of / forward }
+    AIsRecord:= SameText(M.Groups[2].Value, 'record');
     Exit(M.Groups[1].Value);
   end;
 end;
@@ -86,7 +88,7 @@ end;
 { The implementation body of AType.AName: header line .. its column-1 `end;`.
   False when the header is missing or ambiguous (overloads), when a column-1
   routine header or a conditional directive sits inside the span, or when no
-  column-1 `end;` closes it. }
+  column-1 `end;` closes it, or when other code follows on the line of that `end;`. }
 function FindBody(ALines: TStrings; const AType, AName: string; out AFirst, ALast: Integer): Boolean;
 var
   HeaderRx: string;
@@ -114,12 +116,19 @@ begin
       AFirst:= I;
     end;
   if Hits <> 1 then Exit;
+  var NextRx: TRegEx:= TRegEx.Create('^(' + CRoutineKw + '|operator|initialization|finalization|end\.)\b', [roIgnoreCase]);
+  var EndRx: TRegEx:= TRegEx.Create('^end\s*;', [roIgnoreCase]);
+  var OnlyEndRx: TRegEx:= TRegEx.Create('^end\s*;\s*(//.*)?$', [roIgnoreCase]);
   for var I:= AFirst + 1 to ALines.Count do
   begin
     var S: string:= ALines[I - 1];
-    if TRegEx.IsMatch(S, '^(' + CRoutineKw + '|operator|initialization|finalization|end\.)\b', [roIgnoreCase]) then Break;
+    if NextRx.IsMatch(S) then Break;
     if Trim(S).StartsWith('{$') then Exit;
-    if TRegEx.IsMatch(S, '^end\s*;', [roIgnoreCase]) then ALast:= I;
+    if EndRx.IsMatch(S) then
+    begin
+      if not OnlyEndRx.IsMatch(S) then Exit(False);   { other code after the `end;` }
+      ALast:= I;
+    end;
   end;
   Result:= ALast > 0;
 end;
@@ -128,7 +137,8 @@ end;
   for a method, its implementation body. Declines on anything but a
   one-name field line or a one-line method declaration without overload. }
 { A one-line method declaration of AName that this fixer may delete: balanced
-  parentheses, ends in ';', no overload / abstract / external / static / inline. }
+  parentheses, ends in ';', no overload / abstract / external / static / inline, and nothing but directives after its
+  own ';' (`procedure Dead; procedure Alive;` is two declarations). }
 function IsDeletableMethodDecl(const ALine, AName: string): Boolean;
 var
   M   : TMatch;
@@ -138,7 +148,7 @@ begin
   if not M.Success or not SameText(M.Groups['name'].Value, AName) then Exit(False);
   Tail:= M.Groups['tail'].Value;
   Result:= (Tail.CountChar('(') = Tail.CountChar(')'))
-    and Trim(TRegEx.Replace(Tail, '//.*$', '')).EndsWith(';')
+    and TRegEx.IsMatch(TRegEx.Replace(Tail, '//.*$', ''), '^\s*(\([^)]*\)\s*)?(:\s*[^;:]+)?;(\s*\w+\s*;)*\s*$')
     and not TRegEx.IsMatch(Tail, '\b(overload|abstract|external|static|inline)\b', [roIgnoreCase]);
 end;
 
@@ -147,6 +157,7 @@ var
   Name, Line, TypeName: string;
   M                   : TMatch;
   First, Last         : Integer;
+  InRecord            : Boolean;
 begin
   Result:= nil;
   Name:= QuotedName(AFinding.Message);
@@ -156,12 +167,15 @@ begin
   M:= TRegEx.Match(Line, '^\s*(?<name>[A-Za-z_]\w*)\s*:\s*[^;,=()]+;\s*(//.*)?$');
   if M.Success then
   begin
-    if SameText(M.Groups['name'].Value, Name) then
+    { the size of a record and the place of its other fields are read by files, API calls and SizeOf }
+    EnclosingTypeName(ALines, AFinding.StartLine, InRecord);
+    if InRecord then NoteFixRefused(AFinding, 'a field less changes the layout of the record')
+    else if SameText(M.Groups['name'].Value, Name) then
       Result:= [DeleteLines(AFinding.FilePath, DocRunStart(ALines, AFinding.StartLine), AFinding.StartLine)];
     Exit;
   end;
   if not IsDeletableMethodDecl(Line, Name) then Exit;
-  TypeName:= EnclosingTypeName(ALines, AFinding.StartLine);
+  TypeName:= EnclosingTypeName(ALines, AFinding.StartLine, InRecord);
   if (TypeName = '') or not FindBody(ALines, TypeName, Name, First, Last) then Exit;
   { one blank line after the body goes with it, so no double gap is left }
   if (Last < ALines.Count) and (Trim(ALines[Last]) = '') then Inc(Last);
@@ -170,9 +184,8 @@ begin
 end;
 
 { discarded-effect-free-result: delete the call line. Declines when the line
-  is not exactly the call, and when the previous code line ends in a word
-  that makes this line a lone dependent statement (then / else / do / a case
-  label) -- deleting it would hand that slot to the NEXT statement. }
+  is not exactly the call, and when the call is the one statement of a
+  branch (StatementCanGo). }
 function FixDiscardedEffectFree(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   M: TMatch;
@@ -181,12 +194,19 @@ begin
   if (AFinding.SymbolName = '') or (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   M:= TRegEx.Match(ALines[AFinding.StartLine - 1], '^\s*((?:[A-Za-z_]\w*\.)*)([A-Za-z_]\w*)\s*(\(.*\))?\s*;?\s*$');
   if not M.Success or not SameText(M.Groups[2].Value, AFinding.SymbolName) then Exit;
-  for var I:= AFinding.StartLine - 1 downto 1 do
+  var Why: string;
+  { the called routine is free of effects; its receiver and its arguments may not be }
+  var Call: TLintFinding:= AFinding;
+  Call.StartCol:= Length(ALines[Call.StartLine - 1]) - Length(TrimLeft(ALines[Call.StartLine - 1])) + 1;
+  if not CallPartsRunNoCode(Call, Why) then
   begin
-    var Prev: string:= Trim(TRegEx.Replace(ALines[I - 1], '//.*$', ''));
-    if Prev = '' then Continue;
-    if TRegEx.IsMatch(Prev, '(\b(then|else|do|of)|:)$', [roIgnoreCase]) then Exit;
-    Break;
+    NoteFixRefused(AFinding, Why);
+    Exit;
+  end;
+  if not StatementCanGo(ALines, AFinding.StartLine, Length(ALines[AFinding.StartLine - 1]) - Length(TrimLeft(ALines[AFinding.StartLine - 1])) + 1, Why) then
+  begin
+    NoteFixRefused(AFinding, Why);
+    Exit;
   end;
   Result:= [DeleteLines(AFinding.FilePath, AFinding.StartLine, AFinding.StartLine)];
 end;
@@ -417,7 +437,7 @@ begin
       Hit:= S;
     end;
   if (Hits <> 1) or (Hit.ImplEndLine < Hit.ImplStartLine) or (Hit.ImplEndLine > ALines.Count) then Exit;
-  if not TRegEx.IsMatch(ALines[Hit.ImplEndLine - 1], '^\s*end\s*;', [roIgnoreCase]) then Exit;
+  if not TRegEx.IsMatch(ALines[Hit.ImplEndLine - 1], '^\s*end\s*;\s*(//.*)?$', [roIgnoreCase]) then Exit;   { code or a directive behind the `end;` would go with it }
   for var I:= Hit.ImplStartLine to Hit.ImplEndLine do
     if Trim(ALines[I - 1]).StartsWith('{$') then Exit;
   if not IsDeletableRoutine(Store, Hit, AFinding.FilePath, ALines) then Exit;

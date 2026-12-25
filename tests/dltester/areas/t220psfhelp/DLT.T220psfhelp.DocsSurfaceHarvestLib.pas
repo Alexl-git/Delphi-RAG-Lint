@@ -73,6 +73,7 @@ const
   ID_CAPEQ = 'menu captions: the guards'' harvest == featuregen''s';
   SKIP_FG = 'SKIP: src\tools\featuregen\featuregen.exe is not built (FEATUREGEN_EXE overrides)';
   SEP = #9;
+  { 2.7: OK and Cancel stand in AddBottomButton calls of DragLint.Plugin.Dialogs.pas, Fix is set in a menu unit }
   DLG_WANT: array[0..2] of string = ('OK', 'Fix', 'Cancel');
   FG_MIN_VERBS = 20;
   MIN_CAPS = 40;

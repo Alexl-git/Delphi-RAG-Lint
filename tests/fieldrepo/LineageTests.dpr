@@ -15,7 +15,17 @@ uses
   System.Classes,
   System.IOUtils,
   System.StrUtils,
-  DRagLint.FieldRepo.Lineage in '..\..\src\sql\DRagLint.FieldRepo.Lineage.pas';
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.FieldRepo.Lineage in '..\..\src\sql\DRagLint.FieldRepo.Lineage.pas',
+  DRagLint.Core.ControlChannel in '..\..\src\core\DRagLint.Core.ControlChannel.pas',
+  DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.OutputEncoding in '..\..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.Versions in '..\..\src\core\DRagLint.Core.Versions.pas',
+  DRagLint.Storage.FileMembership in '..\..\src\storage\DRagLint.Storage.FileMembership.pas',
+  DRagLint.Storage.IndexAge in '..\..\src\storage\DRagLint.Storage.IndexAge.pas',
+  DRagLint.Storage.Schema in '..\..\src\storage\DRagLint.Storage.Schema.pas';
 
 var
   GPass: Integer = 0;

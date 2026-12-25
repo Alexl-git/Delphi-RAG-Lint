@@ -1287,6 +1287,11 @@ type
       /// (after the ENGINE_TIMEOUT_MS backstop) / -1 when the engine did not start.</returns>
       /// <remarks>Same threading rule as VersionOutput.</remarks>
       function InfoOutput(const ACancel: TCancelToken; out AOutput: string): Integer;
+      /// <summary>One <c>resolve-dbs --platform</c> call: the platform library the engine would read.</summary>
+      /// <param name="APlatform">Win32 or Win64.</param>
+      /// <param name="AOutput">One database path per line; empty when the engine knows none.</param>
+      /// <returns>The exit code, or a negative outcome when the engine did not start or did not answer in time.</returns>
+      function PlatformLibraryOutput(const APlatform: string; out AOutput: string): Integer;
       /// <summary>Runs `exe AArgs` with stdout and stderr on SEPARATE pipes, both drained
       /// while it runs. Progress lines on stderr go to AOnProgress; everything else on
       /// stderr is appended to AOutput after stdout.</summary>
@@ -1491,12 +1496,14 @@ function ScratchDbPath(const APasFile: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils
   , System.StrUtils
   , ConvRules.CapabilityProbe  // TryParseInfoCapabilities: the one info --json reader
   , ConvRules.OutputEncoding   // OUTENC: --output-encoding utf8 and the pipe code page
         {$IFDEF MSWINDOWS}
-  , Winapi.Windows {$ENDIF}
+  , Winapi.Windows
+  , DRagLint.Core.JobObject {$ENDIF}
   ;
 
 // Type-checked scalar reads. System.JSON's GetValue<T> / TryGetValue<T> CONVERT across JSON
@@ -1888,6 +1895,11 @@ begin
   Result:= RunCaptureStreaming('--version', FInfoTimeoutMs, nil, ACancel, AOutput);
 end;
 
+function TEngineAdapter.PlatformLibraryOutput(const APlatform: string; out AOutput: string): Integer;
+begin
+  Result:= RunCaptureTimed('resolve-dbs --platform ' + APlatform, FInfoTimeoutMs, AOutput);
+end;
+
 function TEngineAdapter.InfoOutput(const ACancel: TCancelToken; out AOutput: string): Integer;
 begin
   // OUTENC: asked WITHOUT --output-encoding, as in CapabilityProbeTimed.
@@ -1902,8 +1914,8 @@ const
 
 {$IFDEF MSWINDOWS}
 // Starts ACmdLine hidden with AStdOut / AStdErr as its output handles (pass the same
-// handle twice for one merged pipe). Handles are inherited, so the caller closes its
-// copies of the write ends once this returns True, and API's two handles when done.
+// handle twice for one merged pipe). It inherits these and no other handle, so a call on
+// another thread is not kept waiting by this child. The caller closes its copies of the write ends once this returns True, and API's two handles when done.
 function StartHiddenProcess(const ACmdLine: string; AStdOut, AStdErr: THandle; out API: TProcessInformation): Boolean;
 var
   SI  : TStartupInfoW    ;
@@ -1920,7 +1932,7 @@ begin
   SetLength(CmdW, Length(ACmdLine) + 1);
   Move(PChar(ACmdLine)^, CmdW[0], (Length(ACmdLine) + 1) * SizeOf(WideChar));
   FillChar(API, SizeOf(API), 0);
-  Result:= CreateProcessW(nil, @CmdW[0], nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, API);
+  Result:= CreateProcessOwnHandles(nil, @CmdW[0], CREATE_NO_WINDOW, SI, API);
 end;
 
 function TEngineAdapter.RunCaptureTimed(const AArgs: string; ATimeoutMs: Cardinal; out AOutput: string): Integer;
@@ -2876,7 +2888,7 @@ begin
   try
     Seen.Sorted:= True; Seen.Duplicates:= dupIgnore; Seen.CaseSensitive:= False;
     try
-      SL.LoadFromFile(DfmFile);
+      TSourceFile.LoadLines(SL, DfmFile);
     except
       on E: Exception do
       begin
@@ -3479,7 +3491,7 @@ begin
   SL:= TStringList.Create;
   try
     try
-      SL.LoadFromFile(Sym.FilePath);
+      TSourceFile.LoadLines(SL, Sym.FilePath);
     except
       on E: Exception do
       begin

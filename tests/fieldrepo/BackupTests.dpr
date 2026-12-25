@@ -47,7 +47,11 @@ uses
   DRagLint.FieldRepo.ChangeSet in '..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas',
   DRagLint.FieldRepo.AlterReport in '..\..\src\sql\DRagLint.FieldRepo.AlterReport.pas',
   DRagLint.FieldRepo.BackupManifest in '..\..\src\sql\DRagLint.FieldRepo.BackupManifest.pas',
-  DRagLint.FieldRepo.FbBackup in '..\..\src\sql\DRagLint.FieldRepo.FbBackup.pas';
+  DRagLint.FieldRepo.FbBackup in '..\..\src\sql\DRagLint.FieldRepo.FbBackup.pas',
+  DRagLint.FieldRepo.Alter in '..\..\src\sql\DRagLint.FieldRepo.Alter.pas',
+  DRagLint.FieldRepo.AlterApply in '..\..\src\sql\DRagLint.FieldRepo.AlterApply.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas';
 
 var
   GPass: Integer = 0;

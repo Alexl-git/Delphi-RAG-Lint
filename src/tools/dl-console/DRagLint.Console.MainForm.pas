@@ -22,6 +22,8 @@ uses
   DRagLint.Console.McpTab,
   DRagLint.Console.SettingsTab,
   DRagLint.Console.FileTab,
+  DRagLint.Console.Handover,
+  DRagLint.Console.IndexWatch,
   DRagLint.Console.Question,
   DRagLint.Console.ProjectBar,
   DRagLint.Console.CommandList,
@@ -29,6 +31,10 @@ uses
   DragLint.Plugin.CommandSearch,
   DRagLint.Console.ParamForm,
   DRagLint.Console.RunPanel;
+
+const
+  /// <summary>Private message of the main window: show what a later start handed over.</summary>
+  WM_SHOW_REQUEST = WM_APP + 21;
 
 type
   /// <summary>The main window.</summary>
@@ -77,6 +83,9 @@ type
     /// <param name="pMsg">The key message.</param>
     /// <param name="pHandled">Set when the key was taken.</param>
     procedure FormShortCut(var pMsg: TWMKey; var pHandled: Boolean);
+  protected
+    /// <summary>Marks the window, so that a later start of the console finds it.</summary>
+    procedure CreateWnd; override;
   strict private
     FEngineHint: string;
     FEngine: string;
@@ -86,7 +95,14 @@ type
     FMcpTab: TDLMcpTab;
     FChartsTab: TDLChartsTab;
     FFileTab: TDLFileTab;
-    FShow: string;
+    FRequest: TDLRequest;
+    FRequestPlaced: Boolean;  { the project of the file is settled }
+    FWatch: TDLIndexWatch;
+    FWatched: string;
+    FRefresh: TButton;
+    FLastCommand: string;
+    FOpening: Boolean;       { the database of the project is being looked up }
+    FOpenWith: string;       { --open-with wins over the remembered editor, and is not remembered }
     FState: string;
     FCommandsFile: string;
     FSaveTo: string;
@@ -94,11 +110,20 @@ type
     FQuestions: TDLQuestionList;
     procedure ReadSwitches;
     procedure LoadState;
-    procedure SaveState;
+    procedure ChangeState(const pChange: TFunc<string, string>);
     procedure RememberProject(const pProject: string);
     procedure CommandRun(const pText: string);
     procedure LoadEngine;
     procedure ConfigureTabs;
+    procedure WatchIndex;
+    procedure IndexChanged(pSender: TObject);
+    procedure RefreshShown(pSender: TObject);
+    procedure EditorChanged(const pCommand: string);
+    procedure ShowPlace;
+    procedure OpenIndexOf(const pDb: string);
+    procedure WMCopyData(var pMsg: TWMCopyData); message WM_COPYDATA;
+    procedure WMDestroy(var pMsg: TWMDestroy); message WM_DESTROY;
+    procedure WMShowRequest(var pMsg: TMessage); message WM_SHOW_REQUEST;
     procedure ShowPage(const pPage: string);
     procedure ShowRequest(const pCommand: string);
     procedure ShowWaiting;
@@ -128,9 +153,12 @@ implementation
 
 uses
   System.IOUtils,
+  System.StrUtils,
   Winapi.Windows,
   DRagLint.Console.Catalog,
+  DRagLint.Console.Editors,
   DRagLint.Console.Engine,
+  DRagLint.Console.FileFacts,
   DRagLint.Console.Help,
   DRagLint.Console.History,
   DRagLint.Console.HostContext,
@@ -138,6 +166,7 @@ uses
   DRagLint.Console.Show,
   DRagLint.Console.Ui,
   DRagLint.UI.Theme,
+  DragLint.Plugin.ThemeHook,
   DragLint.Plugin.HostContext;
 
 const
@@ -150,14 +179,30 @@ const
   SWITCH_URL_LOG = '--url-log';
   SWITCH_OPEN_LOG = '--open-log';
   SWITCH_OPEN_WITH = '--open-with';
-  SWITCH_SHOW = '--show';
   SWITCH_VIEW_HOST = '--view-host';
   PROP_MAIN = 'MainForm';
 
 { TDLConsoleForm }
 
+function ThemeIsDark: Boolean;
+begin
+  Result := TDLTheme.Mode = dtmDark;
+end;
+
+{ A mode forced with --theme goes on to the chart viewer; without one the viewer follows Windows itself, also while it runs. }
+procedure PassThemeOn;
+var
+  Hooks: TThemeHooks;
+begin
+  Hooks := Default(TThemeHooks);
+  if ParseUiSwitches(StartParams).HasTheme then
+    Hooks.Dark := ThemeIsDark;
+  SetThemeHooks(Hooks);
+end;
+
 procedure TDLConsoleForm.FormCreate(Sender: TObject);
 begin
+  PassThemeOn;
   { EXETHEME25: the system (or --ui-font) UI font on the form, the shared code font on the output pane }
   TDLTheme.ApplyToForm(Self);
   TDLTheme.ApplyCodeFont(RunPanel.memOutput.Font);
@@ -179,6 +224,13 @@ begin
   FSettingsTab.OnAskChanged := SettingsAskChanged;
   FMcpTab := TDLMcpTab.CreateIn(tsMcp);
   FMcpTab.Align := alClient;
+  FRefresh := TButton.Create(Self);
+  FRefresh.Name := 'btnRefreshShown';
+  FRefresh.Caption := 'The index has changed. Refresh what is shown (F5)';
+  FRefresh.Visible := False;
+  FRefresh.Parent := Self;
+  FRefresh.Align := alBottom;
+  FRefresh.OnClick := RefreshShown;
   ProjectBar.OnOpenProject := ProjectOpenRequested;
   ProjectBar.OnDbChange := DbChanged;
   ProjectBar.OnReloadEngine := ReloadEngine;
@@ -202,6 +254,11 @@ begin
     FMcpTab.MarkForTests;
   end;
   LoadEngine;
+  if FOpenWith = '' then
+    FOpenWith := EditorCommand(FState);
+  SetOpenCommand(FOpenWith);
+  FSettingsTab.ShowEditors(InstalledEditors(FEngine), FOpenWith);
+  FSettingsTab.OnEditorChanged := EditorChanged;
   if ProjectBar.Project <> '' then
     OpenProject
   else
@@ -214,6 +271,7 @@ procedure TDLConsoleForm.FormDestroy(Sender: TObject);
 begin
   tmrPoll.Enabled := False;
   DLSetHostContext(nil); { the host's getter reads ProjectBar, which goes with this form }
+  FreeAndNil(FWatch);
   FreeAndNil(FQuestions);
 end;
 
@@ -241,11 +299,10 @@ begin
     else if SameText(Params[I - 1], SWITCH_OPEN_LOG) then
       SetOpenLog(Params[I])
     else if SameText(Params[I - 1], SWITCH_OPEN_WITH) then
-      SetOpenCommand(Params[I])
+      FOpenWith := Params[I]
     else if SameText(Params[I - 1], SWITCH_VIEW_HOST) then
-      FChartsTab.ViewHostHint := Params[I]
-    else if SameText(Params[I - 1], SWITCH_SHOW) then
-      FShow := Params[I];
+      FChartsTab.ViewHostHint := Params[I];
+  FRequest := RequestFrom(Params);
 end;
 
 { What the window remembers: the file of --state, else the user's own; a test run (--test-names) without --state keeps nothing,
@@ -256,21 +313,33 @@ begin
     FStateFile := if FTestNames then '' else HistoryFile;
   if FStateFile = '' then
     Exit;
-  FState := LoadHistory(FStateFile);
+  try
+    FState := LoadHistory(FStateFile);
+  except
+    on E: Exception do  { held or damaged: the window opens without a history, and the file stays as it is }
+      lblStatus.Caption := 'history not read: ' + E.Message;
+  end;
   ProjectBar.Recent := RecentProjects(FState);
   if (ProjectBar.Project = '') and TFile.Exists(LastProject(FState)) then
     ProjectBar.Project := LastProject(FState);
 end;
 
-procedure TDLConsoleForm.SaveState;
+{ One change of what the window remembers. It is made to the file as it is now, so that a second console loses nothing; when the
+  file cannot be read it is not written, and the change lasts until the window closes. }
+procedure TDLConsoleForm.ChangeState(const pChange: TFunc<string, string>);
+var
+  LNow: string;
 begin
-  if FStateFile = '' then
-    Exit;
   try
-    SaveHistory(FStateFile, FState);
+    LNow := pChange(LoadHistory(FStateFile));
+    SaveHistory(FStateFile, LNow);
+    FState := LNow;
   except
     on E: Exception do  { a locked or full disk must not stop the window }
+    begin
+      FState := pChange(FState);
       lblStatus.Caption := 'history not saved: ' + E.Message;
+    end;
   end;
 end;
 
@@ -283,10 +352,11 @@ begin
   mniAskBeforeWrites.Checked := not pOn;
   FSettingsTab.AskBeforeWrites := not pOn;
   if FStateFile <> '' then
-  begin
-    FState := SetAlwaysRunWrites(FState, pOn);
-    SaveState;
-  end;
+    ChangeState(
+      function(pState: string): string
+      begin
+        Result := SetAlwaysRunWrites(pState, pOn);
+      end);
 end;
 
 procedure TDLConsoleForm.RememberAlwaysRunWrites(pSender: TObject);
@@ -320,18 +390,25 @@ procedure TDLConsoleForm.RememberProject(const pProject: string);
 begin
   if FStateFile = '' then
     Exit;
-  FState := SetLastProject(FState, pProject);
-  SaveState;
+  ChangeState(
+    function(pState: string): string
+    begin
+      Result := SetLastProject(pState, pProject);
+    end);
   ProjectBar.Recent := RecentProjects(FState);
   RunPanel.History := CommandsOf(FState, pProject);
 end;
 
 procedure TDLConsoleForm.CommandRun(const pText: string);
 begin
+  FLastCommand := pText;
   if (FStateFile = '') or (Trim(ProjectBar.Project) = '') then
     Exit;
-  FState := AddCommand(FState, ProjectBar.Project, pText);
-  SaveState;
+  ChangeState(
+    function(pState: string): string
+    begin
+      Result := AddCommand(pState, ProjectBar.Project, pText);
+    end);
   RunPanel.History := CommandsOf(FState, ProjectBar.Project);
 end;
 
@@ -406,6 +483,7 @@ begin
   { relative paths in a command, and the engine's .drag-lint.json lookup, start at the project }
   Win32Check(SetCurrentDir(TPath.GetDirectoryName(Project)));
   lblStatus.Caption := 'looking for the database of ' + Project;
+  FOpening := True;
   Ask('resolve-dbs --project ' + QuoteArg(Project) + ' --json',
     procedure(pExit: Integer; pText: string)
     var
@@ -413,6 +491,7 @@ begin
     begin
       if not SameText(ProjectBar.Project, Project) then
         Exit;  // another project was opened meanwhile
+      FOpening := False;
       Db := DbFromResolveJson(pText);
       if Db = '' then
         Db := ConventionDb(Project);  // a project the manifest does not name
@@ -430,6 +509,7 @@ begin
   FMcpTab.Configure(FEngine, ProjectBar.Db);
   FChartsTab.Configure(FEngine, ProjectBar.Project, ProjectBar.Db);
   FFileTab.Configure(FEngine, ProjectBar.Db);
+  WatchIndex;
 end;
 
 procedure TDLConsoleForm.ShowPage(const pPage: string);
@@ -438,15 +518,172 @@ begin
   FChartsTab.ShowPage(pPage, TPath.GetFileNameWithoutExtension(pPage));
 end;
 
-{ The command of --show waits until the project's database is known, then runs once. }
+{ What another program asked for waits until the project's database is known, then runs once. }
 procedure TDLConsoleForm.ShowWaiting;
 var
-  Command: string;
+  Request: TDLRequest;
 begin
-  Command := FShow;
-  FShow := '';
-  if Command <> '' then
-    ShowRequest(Command);
+  if (FRequest.FileName <> '') and not FRequestPlaced then
+  begin
+    ShowPlace;
+    Exit;
+  end;
+  Request := FRequest;
+  FRequest := Default(TDLRequest);
+  FRequestPlaced := False;
+  if Request.FileName <> '' then
+  begin
+    pcMain.ActivePage := tsFile;
+    FFileTab.ShowAt(Request.FileName, Request.Line, Request.Column, Request.Word);
+  end;
+  if Request.Show <> '' then
+    ShowRequest(Request.Show);
+end;
+
+{ An old IDE names the file, not the project: the engine's manifest knows the project, else the nearest index above the file.
+  The open project stays when it holds the file, or when the request names a project itself. }
+procedure TDLConsoleForm.ShowPlace;
+var
+  Place: string;
+begin
+  FRequestPlaced := True;
+  Place := FRequest.FileName;
+  if (FEngine = '') or (FRequest.Project <> '') then
+  begin
+    ShowWaiting;
+    Exit;
+  end;
+  Ask('resolve-dbs --in ' + QuoteArg(Place) + ' --json',
+    procedure(pExit: Integer; pText: string)
+    var
+      Dbs: TArray<string>;
+      Db: string;
+    begin
+      if FRequest.FileName <> Place then
+        Exit;  // a newer request has its own answer coming
+      Dbs := ResolvedDbs(pText);
+      if Dbs = nil then
+      begin
+        Db := DbNear(Place);
+        if Db <> '' then
+          Dbs := [Db];
+      end;
+      if (Dbs = nil) or MatchText(Trim(ProjectBar.Db), Dbs) then
+        ShowWaiting
+      else
+        OpenIndexOf(Dbs[0]);
+    end);
+end;
+
+procedure TDLConsoleForm.OpenIndexOf(const pDb: string);
+begin
+  ProjectBar.Project := ProjectOfDb(pDb);
+  if ProjectBar.Project <> '' then
+    OpenProject
+  else
+  begin
+    ProjectBar.Db := pDb;
+    ConfigureTabs;
+    ShowWaiting;
+  end;
+end;
+
+{ A later start of the console hands its request over (DRagLint.Console.Handover). The sender waits, so the work is posted. }
+procedure TDLConsoleForm.WMCopyData(var pMsg: TWMCopyData);
+var
+  Request: TDLRequest;
+begin
+  if (pMsg.CopyDataStruct <> nil) and UnpackRequest(pMsg.CopyDataStruct^, Request) then
+  begin
+    FRequest := Request;
+    FRequestPlaced := False;
+    PostMessage(Handle, WM_SHOW_REQUEST, 0, 0);
+    pMsg.Result := 1;
+  end
+  else
+    inherited;
+end;
+
+procedure TDLConsoleForm.WMShowRequest(var pMsg: TMessage);  // dl:ok message-handler-without-inherited@393e -- REVIEWED 2026-12-25 CONSOLE27: a WM_APP message of this form; there is no default
+begin
+  if IsIconic(Handle) then
+    ShowWindow(Handle, SW_RESTORE);
+  SetForegroundWindow(Handle);
+  if (FRequest.Project <> '') and not SameText(FRequest.Project, Trim(ProjectBar.Project)) then
+  begin
+    ProjectBar.Project := FRequest.Project;
+    OpenProject;
+  end
+  else if not FOpening then { else the answer about the project's database shows it }
+    ShowWaiting;
+end;
+
+{ A window handle can be made anew; the mark goes with the handle. }
+procedure TDLConsoleForm.CreateWnd;
+begin
+  inherited;
+  MarkConsoleWindow(Handle);
+end;
+
+procedure TDLConsoleForm.WMDestroy(var pMsg: TWMDestroy);
+begin
+  UnmarkConsoleWindow(Handle);
+  inherited;
+end;
+
+procedure TDLConsoleForm.WatchIndex;
+var
+  Db: string;
+begin
+  Db := Trim(ProjectBar.Db);
+  if SameText(Db, FWatched) then
+    Exit;
+  FreeAndNil(FWatch);
+  FWatched := Db;
+  FRefresh.Visible := False;
+  if (Db <> '') and TDirectory.Exists(TPath.GetDirectoryName(Db)) then
+    FWatch := TDLIndexWatch.Create(Db, IndexChanged);
+end;
+
+{ Only offers: what the user is reading does not change under his eyes. }
+procedure TDLConsoleForm.IndexChanged(pSender: TObject);
+begin
+  FRefresh.Visible := True;
+  FRefresh.Top := lblStatus.Top - 1;
+end;
+
+procedure TDLConsoleForm.RefreshShown(pSender: TObject);
+var
+  Plan: TDLShowPlan;
+begin
+  FRefresh.Visible := False;
+  if FWatch <> nil then
+    FWatch.Seen;
+  if pcMain.ActivePage = tsFile then  // dl:ok prefer-case@767c -- REVIEWED 2026-12-25 CONSOLE27: the pages are objects, a case needs ordinals
+    FFileTab.Reload
+  else if pcMain.ActivePage = tsCharts then
+    FChartsTab.RefreshShown
+  else if pcMain.ActivePage = tsCommands then
+  begin
+    { a command that writes is not run again by a refresh }
+    Plan := PlanShow(FLastCommand, Trim(ProjectBar.Project), Trim(ProjectBar.Db));
+    if (FLastCommand = '') or (Plan.Refusal <> '') then
+      lblStatus.Caption := 'nothing to refresh here'
+    else if not RunPanel.RunText('drag-lint ' + Plan.Args) then
+      lblStatus.Caption := 'not run: a command is still running, or there is no engine';
+  end;
+end;
+
+procedure TDLConsoleForm.EditorChanged(const pCommand: string);
+begin
+  SetOpenCommand(pCommand);
+  if FStateFile = '' then
+    Exit;
+  ChangeState(
+    function(pState: string): string
+    begin
+      Result := SetEditorCommand(pState, pCommand);
+    end);
 end;
 
 { "Show this": another program names a command, nobody clicks Run. So only a command that reads is run (PlanShow), and its
@@ -549,6 +786,11 @@ begin
   if ((pMsg.CharCode = Ord('K')) or (pMsg.CharCode = Ord('F'))) and (GetKeyState(VK_CONTROL) < 0) and (GetKeyState(VK_MENU) >= 0) then
   begin
     SearchBox.FocusBox;
+    pHandled := True;
+  end
+  else if pMsg.CharCode = VK_F5 then
+  begin
+    RefreshShown(FRefresh);
     pHandled := True;
   end;
 end;

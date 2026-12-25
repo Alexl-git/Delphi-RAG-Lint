@@ -116,7 +116,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1VscodeNodeCheck', [NO_FILES_ID, 'communities.test.js', 'context.test.js', 'deferredhover.test.js', 'disablerule.test.js', 'engineautoupdate.test.js', 'enginehold.test.js', 'enginestale.test.js', 'exceptionfacts.test.js', 'explorer.test.js', 'graphpage.test.js', 'plannedstop.test.js', 'projectsettings.test.js', 'restartguard.test.js', 'serverargs.test.js', COVERED_ID, BAD_ID, EMPTY_ID]);
+  TC4Registry.Add('T1VscodeNodeCheck', [NO_FILES_ID, 'communities.test.js', 'context.test.js', 'deferredhover.test.js', 'disablerule.test.js', 'engineautoupdate.test.js', 'enginehold.test.js', 'enginestale.test.js', 'exceptionfacts.test.js', 'explorer.test.js', 'graphpage.test.js', 'installedengine.test.js', 'plannedstop.test.js', 'projectsettings.test.js', 'restartguard.test.js', 'serverargs.test.js', COVERED_ID, BAD_ID, EMPTY_ID]);
   TDUnitX.RegisterTestFixture(TDLT220psf22a2VscodeNodeTest);
 
 end.

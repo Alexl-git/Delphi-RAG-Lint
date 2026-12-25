@@ -184,6 +184,7 @@ function RestoreOrmRun(const pManifest: string; pApply, pJson: Boolean; pOut: TS
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils,
   System.Hash,
   System.DateUtils;
@@ -276,7 +277,7 @@ begin
       VEntry.AddPair('existed', TJSONBool.Create(VExisted));
       if VExisted then
       begin
-        var VBytes: TBytes := TFile.ReadAllBytes(C.FileName);
+        var VBytes: TBytes := TSourceFile.ReadAllBytes(C.FileName);
         var VSnap: string := TPath.Combine(FILES_FOLDER, IntToStr(N) + SNAPSHOT_EXT);
         TFile.WriteAllBytes(TPath.Combine(VFolder, VSnap), VBytes);
         VEntry.AddPair('before_sha256', Sha256Hex(VBytes));
@@ -378,7 +379,7 @@ begin
     if VItem.HasBefore then
       VItem.Before := TFile.ReadAllText(VEntry.Snapshot, TEncoding.ANSI);
     if VItem.HasAfter then
-      VItem.After := TFile.ReadAllText(VEntry.FileName, TEncoding.ANSI);
+      VItem.After := TSourceFile.ReadAllText(VEntry.FileName, TEncoding.ANSI);
     Result := Result + [VItem];
   end;
 end;
@@ -389,7 +390,7 @@ var
   VCurrent, VBack: string;
 begin
   pReason := '';
-  VCurrent := if TFile.Exists(pEntry.FileName) then Sha256Hex(TFile.ReadAllBytes(pEntry.FileName)) else '';
+  VCurrent := if TFile.Exists(pEntry.FileName) then Sha256Hex(TSourceFile.ReadAllBytes(pEntry.FileName)) else '';
   { the bytes the file has once restored: the before-bytes, or none for a file the run created }
   VBack := if pEntry.Existed then pEntry.BeforeSha else '';
   if VCurrent = VBack then

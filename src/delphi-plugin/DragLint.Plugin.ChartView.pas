@@ -14,7 +14,7 @@ uses
   , Vcl.Controls
   , Vcl.ExtCtrls
   , Vcl.StdCtrls
-  , DragLint.Plugin.ChartHost  // dl:ok uses-global-census@1206 -- REVIEWED 2026-12-24 CONSOLE27: the unit uses ChartHost's TYPES and routines (TChartHostPanel, TChartTabs, the codec), not its globals; the census counts globals only
+  , DragLint.Plugin.ChartHost  // dl:ok uses-global-census@edf6 -- REVIEWED 2026-12-25 CONSOLE27: types and routines of ChartHost are used; the census counts globals only
   ;
 
 type
@@ -30,15 +30,22 @@ type
   /// <param name="pTarget">The new target.</param>
   TChartAskProc = reference to procedure(const pQuestion, pTarget: string);
 
+  /// <summary>Receives the places ticked in a font-replace page.</summary>
+  /// <param name="pPlan">The plan the page shows.</param>
+  /// <param name="pIds">The ids of the places, at least one.</param>
+  TChartReplaceProc = reference to procedure(const pPlan: string; const pIds: TArray<string>);
+
   /// <summary>A panel that shows chart bundles in drag-lint-view.exe, one tab per chart.</summary>
   /// <remarks>Main thread only. One viewer process per panel, started with the first chart and ended with the panel. When the
   /// viewer cannot be used, every chart it was given opens through OnBrowse and the status line says why; nothing is raised.
   /// </remarks>
-  TChartView = class(TCustomPanel)
+  TChartView = class(TCustomPanel)  // dl:ok high-response@3972 -- REVIEWED 2026-12-25 CONSOLE27: the one owner of the viewer window; its calls are the viewer protocol
   private
     FStatus: TLabel;
     FHost: TChartHostPanel;
     FLaunchTimer: TTimer;
+    FWait: TTimer;  { runs from a launch or a navigation until the page is there }
+    FOffer: TPanel;  { Try again / Open in browser, shown when the page does not come }
     FTabs: TChartTabs;
     FLaunchedBundle: string;  { the bundle on the host's command line }
     FShownPage: string;  { the page the host loaded last; back / forward may land on a chart no tab holds any more }
@@ -47,8 +54,16 @@ type
     FOnBrowse: TChartTextProc;
     FOnOpenSource: TChartSourceProc;
     FOnRecentre: TChartAskProc;
+    FOnReplaceFonts: TChartReplaceProc;
     FOnLog: TChartTextProc;
     FOnPageChange: TNotifyEvent;
+    procedure AddOffer(const pName, pCaption: string; pLeft: Integer; pClick: TNotifyEvent);
+    procedure ExpectPage;
+    procedure StopWaiting;
+    procedure Offer(const pText: string);
+    procedure HandleWait(Sender: TObject);
+    procedure TryAgain(Sender: TObject);
+    procedure OpenOutside(Sender: TObject);
     procedure HandleLaunchTimer(Sender: TObject);
     procedure HandleEmbedded(Sender: TObject);
     procedure HandleHostExit(Sender: TObject; pExitCode: Cardinal);
@@ -76,10 +91,10 @@ type
     procedure ShowBundle(const pBundle, pTitle: string; pMode: TChartTabMode);
     /// <summary>Goes one page back in the viewer's history.</summary>
     /// <returns>False when no viewer runs.</returns>
-    function GoBack: Boolean;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-24 CONSOLE27: called by DRagLint.Console.ChartsTab, which is not in the plugin's index
+    function GoBack: Boolean;
     /// <summary>Goes one page forward in the viewer's history.</summary>
     /// <returns>False when no viewer runs.</returns>
-    function GoForward: Boolean;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-24 CONSOLE27: called by DRagLint.Console.ChartsTab, which is not in the plugin's index
+    function GoForward: Boolean;
     /// <summary>The page on screen: the .html file the viewer loaded last, '' when none was loaded (also after a fall back to
     /// the browser).</summary>
     property ShownPage: string read FShownPage;
@@ -95,6 +110,9 @@ type
     /// ctmCurrent.</summary>
     /// <remarks>Both values come from another process: check them before use.</remarks>
     property OnRecentre: TChartAskProc read FOnRecentre write FOnRecentre;
+    /// <summary>"Replace selected" in a font-replace page. Not set = the click does nothing.</summary>
+    /// <remarks>The values come from another process: check them, and ask the user, before anything is written.</remarks>
+    property OnReplaceFonts: TChartReplaceProc read FOnReplaceFonts write FOnReplaceFonts;
     /// <summary>One line for a log.</summary>
     property OnLog: TChartTextProc read FOnLog write FOnLog;
     /// <summary>ShownPage changed.</summary>
@@ -114,13 +132,17 @@ uses
 
 const
   LAUNCH_DELAY_MS = 50;
+  PAGE_WAIT_MS = 20000;  { more than the time the viewer has to dock; a chart needs 1 to 3 s, also on a busy machine }
+  OFFER_GAP = 6;
+  OFFER_BUTTON_W = 130;
+  OFFER_BUTTON_H = 26;
   CMD_BACK = 'back';
   CMD_FORWARD = 'forward';
 
 procedure OpenPageInBrowser(const pHtml: string);
 begin
   if (pHtml <> '') and FileExists(pHtml) then
-    ShellExecute(0, 'open', PChar(pHtml), nil, nil, SW_SHOWNORMAL);  // dl:ok taint-command-injection -- REVIEWED 2026-12-24 CONSOLE27: an existing page the engine of the user wrote; no arguments are passed
+    ShellExecute(0, 'open', PChar(pHtml), nil, nil, SW_SHOWNORMAL);  // dl:ok taint-command-injection@fafa -- REVIEWED 2026-12-25 CONSOLE27: an existing page the engine of the user wrote; no arguments are passed
 end;
 
 constructor TChartView.Create(AOwner: TComponent);
@@ -137,6 +159,16 @@ begin
   FStatus.Alignment:= taCenter;
   FStatus.WordWrap:= True;
 
+  FOffer:= TPanel.Create(Self);
+  FOffer.Parent:= Self;
+  FOffer.Visible:= False;
+  FOffer.BevelOuter:= bvNone;
+  FOffer.ShowCaption:= False;
+  FOffer.Height:= ScaleValue(OFFER_BUTTON_H + OFFER_GAP * 2);
+  FOffer.Align:= alTop;
+  AddOffer('btnChartRetry', 'Try &again', OFFER_GAP, TryAgain);
+  AddOffer('btnChartOutside', 'Open in b&rowser', OFFER_GAP * 2 + OFFER_BUTTON_W, OpenOutside);
+
   FHost:= TChartHostPanel.Create(Self);
   FHost.Parent:= Self;
   FHost.Align:= alClient;
@@ -150,6 +182,65 @@ begin
   FLaunchTimer.Enabled:= False;
   FLaunchTimer.Interval:= LAUNCH_DELAY_MS;
   FLaunchTimer.OnTimer:= HandleLaunchTimer;
+
+  FWait:= TTimer.Create(Self);
+  FWait.Enabled:= False;
+  FWait.Interval:= PAGE_WAIT_MS;
+  FWait.OnTimer:= HandleWait;
+end;
+
+procedure TChartView.AddOffer(const pName, pCaption: string; pLeft: Integer; pClick: TNotifyEvent);
+var
+  Button: TButton;
+begin
+  Button:= TButton.Create(Self);
+  Button.Name:= pName;
+  Button.Caption:= pCaption;
+  Button.Parent:= FOffer;
+  Button.SetBounds(ScaleValue(pLeft), ScaleValue(OFFER_GAP), ScaleValue(OFFER_BUTTON_W), ScaleValue(OFFER_BUTTON_H));
+  Button.OnClick:= pClick;
+end;
+
+procedure TChartView.ExpectPage;
+begin
+  StopWaiting;
+  FWait.Enabled:= True;
+end;
+
+procedure TChartView.StopWaiting;
+begin
+  FWait.Enabled:= False;
+  if not FOffer.Visible then Exit;
+  FOffer.Visible:= False;
+  SetStatus('');
+end;
+
+procedure TChartView.Offer(const pText: string);
+begin
+  FWait.Enabled:= False;
+  SetStatus(pText);
+  FOffer.Visible:= True;
+  FOffer.Top:= FStatus.Top + FStatus.Height;  { below the text }
+end;
+
+procedure TChartView.HandleWait(Sender: TObject);
+begin
+  Log(Format('no page after %d s', [PAGE_WAIT_MS div MSecsPerSec]));
+  Offer('The chart viewer runs, but the chart has not appeared yet. It may still come; or:');
+end;
+
+procedure TChartView.TryAgain(Sender: TObject);
+begin
+  StopWaiting;
+  Log('try again');
+  FHost.KillHost;
+  SetStatus('Starting the chart viewer...');
+  FLaunchTimer.Enabled:= True;
+end;
+
+procedure TChartView.OpenOutside(Sender: TObject);
+begin
+  Browse(BundleIndexHtml(ActiveBundle));
 end;
 
 destructor TChartView.Destroy;
@@ -204,7 +295,11 @@ end;
 
 procedure TChartView.NavigateTo(const pBundle: string);
 begin
-  if FHost.Send(EncodeNavigate(pBundle)) then Exit;
+  if FHost.Send(EncodeNavigate(pBundle)) then
+  begin
+    ExpectPage;
+    Exit;
+  end;
   Log('the viewer did not take ' + pBundle + '; opened in the browser');
   Browse(BundleIndexHtml(pBundle));
   FUnshown.Clear;
@@ -254,7 +349,9 @@ begin
     SetStatus(Format('%s could not be started (error %d); the chart opened in your browser.',
       [VIEW_HOST_EXE, FHost.LastLaunchError]));
     FallBackToBrowser;
-  end;
+  end
+  else
+    ExpectPage;
 end;
 
 procedure TChartView.HandleEmbedded(Sender: TObject);
@@ -279,6 +376,7 @@ procedure TChartView.HandleHostExit(Sender: TObject; pExitCode: Cardinal);
 var
   Kind: TViewHostExit;
 begin
+  StopWaiting;
   Kind:= ClassifyViewHostExit(pExitCode);
   Log(Format('viewer ended, exit %d %s', [pExitCode, FHost.LastHostError]));
   { WebView2 fails after the viewer docked: it showed nothing, so its chart goes to the browser too }
@@ -318,6 +416,8 @@ begin
         Log(Format('recentre %s on %s', [pEvent.Question, pEvent.Target]));
         if Assigned(FOnRecentre) then FOnRecentre(pEvent.Question, pEvent.Target);
       end;
+    cekReplaceFonts:
+      if Assigned(FOnReplaceFonts) then FOnReplaceFonts(pEvent.Plan, pEvent.Ids);
     cekTab:
       if FTabs.Activate(pEvent.Id, B) then NavigateTo(B);
     cekCloseTab:
@@ -329,6 +429,7 @@ begin
       PostTabs;  { the page's listener is up: draw the strip }
     cekLoaded:
       begin
+        StopWaiting;
         FUnshown.Clear;
         Log('loaded ' + pEvent.Text);
         if FTabs.ActivateByUrl(pEvent.Text) then PostTabs;  { back / forward may land on another tab's chart }
@@ -338,7 +439,7 @@ begin
       begin
         FUnshown.Clear;  { the viewer lives, but this page does not load: say so, a later end of the viewer must not open it }
         Log(Format('navigation failed (status %d): %s', [pEvent.Status, pEvent.Text]));
-        SetStatus(Format('The chart page did not load (status %d); Browser opens it outside this window.', [pEvent.Status]));
+        Offer(Format('The chart page did not load (status %d).', [pEvent.Status]));
       end;
     cekHostError:
       Log('viewer refused a command: ' + pEvent.Text);

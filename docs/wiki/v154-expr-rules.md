@@ -41,7 +41,8 @@ has no `else` behind it, or one that only raises, is silent: it documents the re
 ## boolean-comparison-precedence (warning, bug-patterns)
 
 `Flag and Other = False` is `(Flag and Other) = False`, because `and` binds tighter than `=`. `Flag = True and Other` is
-`Flag = (True and Other)`. Reported only when a literal `True` / `False` proves the operands Boolean. `Flags and 4 = 0`
+`Flag = (True and Other)`. Reported when a literal `True` / `False` proves the operands Boolean and, since 2.8, when both
+sides of the `and` / `or` are declared Boolean (`A = B and C`). `Flags and 4 = 0`
 (a bit test) and any parenthesised form are silent.
 
 ## function-name-reads-itself (warning, bug-patterns)
@@ -54,6 +55,7 @@ and for reads inside a nested routine or an anonymous method.
 ## warnings-off-not-restored (hint, bug-patterns)
 
 A `{$WARNINGS OFF}` (or `(*$WARNINGS OFF*)`) with no `{$WARNINGS ON}` after it in the file hides every warning after it.
+Since 2.7 `{$HINTS OFF}` without `{$HINTS ON}` is reported the same way.
 Reported at the directive. Silent when the switch is restored later in the same file (also in another conditional
 branch), when only the final `end.` follows it, for directives in strings and comments, and for include files (they are
 not linted on their own). Library units are not told apart: add them to the lint exclusions.

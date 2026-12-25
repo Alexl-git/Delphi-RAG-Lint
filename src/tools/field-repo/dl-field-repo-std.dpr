@@ -6,6 +6,8 @@ program dl_field_repo_std;
   needed; DL_DEVEX is not defined). The default shipped build is dl-field-repo.dpr. }
 
 uses
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
   FireDAC.Stan.Intf,
@@ -34,7 +36,8 @@ uses
   DRagLint.FieldRepoEd.Reconcile in 'DRagLint.FieldRepoEd.Reconcile.pas',
   DRagLint.FieldRepoEd.Form in 'DRagLint.FieldRepoEd.Form.pas',
   DRagLint.FieldRepoEd.SelfTest in 'DRagLint.FieldRepoEd.SelfTest.pas',
-  DRagLint.FieldRepoEd.App in 'DRagLint.FieldRepoEd.App.pas';
+  DRagLint.FieldRepoEd.App in 'DRagLint.FieldRepoEd.App.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\sql\DRagLint.FieldRepo.Kinds.pas';
 
 begin
   Halt(RunEditorApp);

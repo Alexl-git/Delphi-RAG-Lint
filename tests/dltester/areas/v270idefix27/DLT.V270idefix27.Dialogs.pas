@@ -47,6 +47,15 @@ type
     [TestCase('192 light', '192,False')]
     [TestCase('192 dark', '192,True')]
     procedure CodeBuiltDialogsFit(pPPI: Integer; pDark: Boolean);
+    /// <summary>Find Command, the refactoring dialog with its fields, and the signature hint around a long signature.</summary>
+    [Test]
+    [TestCase('96 light', '96,False')]
+    [TestCase('96 dark', '96,True')]
+    [TestCase('144 light', '144,False')]
+    [TestCase('144 dark', '144,True')]
+    [TestCase('192 light', '192,False')]
+    [TestCase('192 dark', '192,True')]
+    procedure ToolWindowsFit(pPPI: Integer; pDark: Boolean);
     /// <summary>A leading #31 masks the edit and is not part of the label.</summary>
     [Test] procedure MaskedPromptHidesTheText;
     /// <summary>POSITIVE CONTROL: the layout check reports a control outside the client area and two that overlap.</summary>
@@ -61,7 +70,9 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
+  System.StrUtils,
   System.Classes,
   System.Types,
   System.UITypes,
@@ -71,7 +82,14 @@ uses
   Vcl.Controls,
   Vcl.Forms,
   Vcl.StdCtrls,
+  Vcl.ExtCtrls,
+  Vcl.CheckLst,
   DLT.Paths,
+  DragLint.Plugin.CommandSearchForm,
+  DragLint.Plugin.RefactorDialog,
+  DragLint.Plugin.RefactorDialogModel,
+  DragLint.Plugin.RefactorForm,
+  DragLint.Plugin.SignatureForm,
   DragLint.Plugin.Dialogs,
   DragLint.Plugin.GridPropDiff.Form,
   DragLint.Plugin.ReportProgress,
@@ -82,6 +100,7 @@ const
   MIN_EDIT_WIDTH = 380;  { at 96 dpi: a qualified name of about 60 characters }
   DARK_FONT_SIZE = 11;
   LIGHT_FONT_SIZE = 9;
+  POINTS_PER_INCH = 72;
 
 var
   GThemed: Integer;
@@ -117,7 +136,7 @@ begin
 end;
 
 // '' when every control lies inside the client area and none covers another; else what is wrong.
-function LayoutFault(pForm: TForm): string;
+function LayoutFault(pForm: TWinControl): string;
 begin
   var Faults: TArray<string>:= nil;
   var Client: TRect:= pForm.ClientRect;
@@ -246,7 +265,12 @@ begin
   end;
   Dlg:= BuildGridColumnPicker(['NAME', 'PRICE'], pPPI);
   try
-    Assert.AreEqual('', DialogFault(Dlg, 320, pPPI), 'column picker');
+    Assert.AreEqual('', DialogFault(Dlg, 360, pPPI), 'column picker');
+    Assert.AreEqual(2, (Dlg.ActiveControl as TCheckListBox).Items.Count, 'the columns');
+    { the title bar has the window font of Windows, and its close button takes about 60 pixels }
+    Dlg.Canvas.Font.Name:= 'Segoe UI';
+    Dlg.Canvas.Font.Height:= -MulDiv(LIGHT_FONT_SIZE, pPPI, POINTS_PER_INCH);
+    Assert.IsTrue(Dlg.Canvas.TextWidth(Dlg.Caption) < Dlg.ClientWidth - Dlg.ScaleValue(60), 'the title is cut: ' + Dlg.Caption);
   finally
     Dlg.Free;
   end;
@@ -256,6 +280,51 @@ begin
     Assert.AreEqual('', DialogFault(Dlg, 460, pPPI), 'report progress');
   finally
     Dlg.Free;
+  end;
+end;
+
+procedure TDLV270Idefix27DialogsTest.ToolWindowsFit(pPPI: Integer; pDark: Boolean);
+const
+  SIGNATURE = 'function CalculateDiscount(const pCustomer: TCustomer; pOrders: TOrderList; out pReason: string): Currency';
+  { client widths at 96 dpi }
+  SEARCH_WIDTH = 560;
+  REFACTOR_WIDTH = 920;
+  HINT_MIN_WIDTH = 300;
+
+begin
+  InstallTheme(pDark);
+  var Search: TDLCommandSearchForm:= TDLCommandSearchForm.CreateSearch(nil, nil, pPPI);
+  try
+    Assert.AreEqual('', DialogFault(Search, SEARCH_WIDTH, pPPI), 'Find Command');
+  finally
+    Search.Free;
+  end;
+  var Spec: TRefactorDialogSpec:= BuildRenameSpec('drag-lint.exe', 'Shop.Orders.TOrder', 'TShopOrder', '', '', '');
+  var Runner: TRefactorRunner:= procedure(const pCmdLine: string; pStallMs: Integer; const pDone: TRefactorRunnerDone) begin end;
+  var Dlg: TRefactorDialog:= TRefactorDialog.CreateDialog(nil, Spec, Runner, nil, pPPI);
+  try
+    Assert.AreEqual('', DialogFault(Dlg, REFACTOR_WIDTH, pPPI), 'refactoring dialog');
+    var Panels: Integer:= 0;
+    for var I: Integer:= 0 to Dlg.ControlCount - 1 do
+      if Dlg.Controls[I] is TPanel then
+      begin
+        Inc(Panels);
+        Assert.AreEqual('', LayoutFault(Dlg.Controls[I] as TPanel), 'its fields and buttons');
+      end;
+    Assert.AreEqual(2, Panels, 'CONTROL: the field panel and the button panel');
+  finally
+    Dlg.Free;
+  end;
+  var Hint: TDragLintSignatureForm:= TDragLintSignatureForm.CreateHint(nil, pPPI);
+  try
+    Hint.SetSignature(SIGNATURE);
+    Hint.Canvas.Font:= (Hint.Controls[0] as TLabel).Font;
+    Assert.IsTrue(Hint.ClientWidth > Hint.Canvas.TextWidth(SIGNATURE), 'the signature fits the width');
+    Assert.IsTrue(Hint.ClientHeight > Hint.Canvas.TextHeight(SIGNATURE), 'and the height');
+    Hint.SetSignature('A');
+    Assert.AreEqual(HINT_MIN_WIDTH * pPPI div BASE_PPI, Hint.ClientWidth, 'the smallest width');
+  finally
+    Hint.Free;
   end;
 end;
 
@@ -317,20 +386,20 @@ end;
 
 procedure TDLV270Idefix27DialogsTest.DialogsStartAtTheScreenResolution;
 const
-  DIALOG_UNITS: array[0..7] of string = ('ThemeHook', 'Dialogs', 'Editor', 'GridPropDiff.Form', 'ReportProgress', 'AboutForm', 'LintOptionsFrame',
-    'SymbolSearchForm');
+  DIALOG_UNITS: array[0..13] of string = ('ThemeHook', 'Dialogs', 'Editor', 'GridPropDiff.Form', 'ReportProgress', 'AboutForm', 'LintOptionsFrame',
+    'SymbolSearchForm', 'RefactorDialog', 'CommandSearchForm', 'Reports', 'AiDescribeIde', 'Cmd.ExtractInterface', 'SignatureForm');
 begin
-  var Unscaled: TRegEx:= TRegEx.Create('(?m)^.*(:= TForm\.Create(New)?\(|^constructor TDragLint\w+Form\.\w+\((?s:.{0,400}?)inherited CreateNew\().*$');
+  var Unscaled: TRegEx:= TRegEx.Create('(?m)^.*(:= TForm\.Create(New)?\(|^constructor T(?!\w*Frame\.)\w+\.\w+\((?s:.{0,400}?)inherited CreateNew\().*$');
   var RawPixels: TRegEx:= TRegEx.Create('(?m)^.*\.(Client|Min)?(Width|Height|Left|Top)\s*:=\s*(\d{2,}|[A-Z]+_[A-Z_]+|MARGIN)\b.*$');
   Assert.IsTrue(Unscaled.IsMatch('  F:= TForm.CreateNew(nil);') and RawPixels.IsMatch('  Bar.Height    := 40;'), 'CONTROL');
   var Faults: string:= '';
   for var Name: string in DIALOG_UNITS do
   begin
     var Path: string:= TPath.Combine(TDLPaths.RepoRoot, 'src\delphi-plugin\DragLint.Plugin.' + Name + '.pas');
-    if not TFile.Exists(Path) then Continue;
+    Assert.IsTrue(TFile.Exists(Path), Path);
     var Text: string:= TFile.ReadAllText(Path, TEncoding.ANSI);
     for var M: TMatch in Unscaled.Matches(Text) do Faults:= Faults + Name + ': ' + M.Value.Trim + sLineBreak;
-    if Name.EndsWith('Form') and (Name <> 'GridPropDiff.Form') then
+    if (Name.EndsWith('Form') and (Name <> 'GridPropDiff.Form')) or MatchStr(Name, ['Reports', 'RefactorDialog']) then
       for var M: TMatch in RawPixels.Matches(Text) do Faults:= Faults + Name + ': ' + M.Value.Trim + sLineBreak;
   end;
   Assert.AreEqual('', Faults);

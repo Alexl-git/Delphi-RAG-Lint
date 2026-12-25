@@ -16,7 +16,7 @@ type
     X, Y: Integer;
   end;
 
-  ShapeKind = (skRound, skSquare); // SILENT type-prefix type-name-prefix
+  ShapeKind = (skRound, skSquare); // HIT type-prefix type-name-prefix
 
   TShapeGood = class // OK type-prefix
   private
@@ -79,9 +79,9 @@ type
     ['{0D5B6B0A-3C0F-4E4C-9B0A-9D0A6E1B7B04}']
   end;
 
-procedure DeclaredForward; forward; // SILENT forward-in-interface unneeded-forward-declaration
-function DeclaredForwardFunc(pValue: Integer): Integer; forward; // SILENT forward-in-interface unneeded-forward-declaration
-procedure DeclaredForward2(); forward; // SILENT forward-in-interface unneeded-forward-declaration
+procedure DeclaredForward; forward; // HIT forward-in-interface unneeded-forward-declaration
+function DeclaredForwardFunc(pValue: Integer): Integer; forward; // HIT forward-in-interface unneeded-forward-declaration
+procedure DeclaredForward2(); forward; // HIT forward-in-interface unneeded-forward-declaration
 procedure DeclaredPlain; // OK forward-in-interface
 procedure EmptyBrackets(); // HIT empty-parameter-list empty-argument-list
 function OldStyleResult(pValue: Integer): Integer;
@@ -129,7 +129,7 @@ end;
 procedure TShapeGood.SetAll;
 var
   FEdge: Integer; // HIT local-hides-member local-shadows-field
-  Edge: Integer; // SILENT local-hides-member local-shadows-field
+  Edge: Integer; // HIT local-hides-member local-shadows-field
   width: Integer; // HIT local-hides-member local-shadows-field
   Free1: Integer; // OK local-hides-member
 begin
@@ -196,11 +196,11 @@ begin
   Box.Top := 0;
   Second.Top := 0;
   with Box do
-    Title := 'x'; // HIT with-name-also-outside with-hides-outer-symbol
+    Title := 'x'; // HITX with-name-also-outside with-hides-outer-symbol
   with Box do
-    Left := 2; // HIT with-name-also-outside with-hides-outer-symbol
+    Left := 2; // HITX with-name-also-outside with-hides-outer-symbol
   with Box do
-    Keep(Left); // HIT with-name-also-outside with-hides-outer-symbol
+    Keep(Left); // HITX with-name-also-outside with-hides-outer-symbol
   with Box do
     Top := 3; // OK with-name-also-outside
   with Box, Second do // HIT with-several with-multiple-items
@@ -231,9 +231,9 @@ var
   List: TStringList;
 begin
   Bump(1); // HIT function-as-procedure function-result-ignored
-  Trim(pText); // SILENT function-as-procedure discarded-effect-free-result
-  IntToStr(GSink); // SILENT function-as-procedure discarded-effect-free-result
-  StringReplace(pText, 'a', 'b', []); // SILENT function-as-procedure discarded-effect-free-result
+  Trim(pText); // HIT function-as-procedure rtl-result-discarded
+  IntToStr(GSink); // HIT function-as-procedure rtl-result-discarded
+  StringReplace(pText, 'a', 'b', []); // HIT function-as-procedure rtl-result-discarded
   List := TStringList.Create;
   try
     List.Add(pText); // OK function-as-procedure

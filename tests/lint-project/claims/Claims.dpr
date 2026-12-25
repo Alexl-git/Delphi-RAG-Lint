@@ -16,7 +16,9 @@ uses
   UClaimFileName in 'UClaimFileName.pas',
   UClaimFileCase in 'UClaimFileCase.pas',
   UClaimGates in 'UClaimGates.pas',
-  UClaimForm in 'UClaimForm.pas' {ClaimForm};
+  UClaimCalls in 'UClaimCalls.pas',
+  UClaimForm in 'UClaimForm.pas' {ClaimForm},
+  UClaimTabs in 'UClaimTabs.pas' {ClaimTabs};
 
 begin
 end.

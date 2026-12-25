@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint query typecat --name <type>` resolves a type's category from the index: float, string, class, interface and so on. A type the index does not hold (an RTL or VCL type asked of a project index) answers `unknown`; name the library index with `--db` for those.",
     "when": "Use it before writing code or a rule that depends on what kind of type a name is (is `TFoo` a class or a record, is `TMyFloat` a float alias).",
-    "example": "```text\ndrag-lint query typecat --name TDateTime --db C:\\Projects\\.drag-lint\\library-Win64-D13.sqlite\nTDateTime: float\n```\n\nprints the category of `TDateTime` as resolved through its alias chain. Name a library index for RTL / VCL types: against the project index alone the answer is `TDateTime: unknown`.",
+    "example": "```text\ndrag-lint query typecat --name TDateTime --db C:\\drag-lint-index\\library-Win64-D13.sqlite\nTDateTime: float\n```\n\nprints the category of `TDateTime` as resolved through its alias chain. Name a library index for RTL / VCL types: against the project index alone the answer is `TDateTime: unknown`.",
     "flags": "`--name <type>` the type name; `--db` names the index (repeatable); `--json` prints the answer for tools."
   },
   "wikiPage": "query-typecat",

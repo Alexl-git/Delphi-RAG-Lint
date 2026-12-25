@@ -28,7 +28,7 @@ folder: every missing source file is listed at once, nothing is copied.
 |---|---|
 | drag-lint-config.exe was never built | the pack builds it (msbuild Release Win64 of `src\config\drag-lint-config.dproj`, output `src\config\Win64\Release`) |
 | dl-project-setup.exe had no build step | the pack runs `src\tools\project-setup\build.bat` (dcc32, Win32) and gates on its `BUILD_EXITCODE=0` |
-| drag_lint_graph.exe has no source in this repo | `stage-installer-engine.ps1` takes it from `-SourceDir`, else `-GraphExe`, else the deployed `C:\Projects\Delphi-RAG-lint\third_party\dll-win64`, and prints which |
+| drag_lint_graph.exe has no source in this repo | `stage-installer-engine.ps1` takes it from `-SourceDir`, else `-GraphExe`, else the deployed `<drag-lint>\third_party\dll-win64`, and prints which |
 | `WWW\help\dl\index.json` missing in a fresh worktree | the pack builds the feature-page generator and runs `build --all` itself (engine: `DRAGLINT_EXE`, else `-EngineExe`, else the deployed engine, else `src\cli\Win64\Debug`); with no engine it refuses and names the file |
 | `drag-lint-open.exe` was built only by the engine build bat | the pack builds it (Win64 Release) and stages it with the set |
 | the themed exes were refreshed one by one | after the builds the pack stages the whole set through `stage-engine.ps1` in one loop: drag-lint-view, drag-lint-config, ConvRulesEditor, dl-field-repo, dl-field-repo-std, dl-project-setup, console-commands.json (plus the engine, switch and console staged earlier). Never a bare Copy-Item into `third_party\`. |

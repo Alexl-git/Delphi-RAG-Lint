@@ -135,6 +135,7 @@ uses
   , DRagLint.Core.DirWalk
   , System.RegularExpressions
   , System.StrUtils
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 const
@@ -157,8 +158,7 @@ end;
 
 function TxtIsBinaryDfm(const ABytes: TBytes): Boolean;
 begin
-  Result:= (Length(ABytes) >= 4) and (ABytes[0] = $54) and (ABytes[1] = $50)
-    and (ABytes[2] = $46) and (ABytes[3] = $30);
+  Result:= IsBinaryForm(ABytes);
 end;
 
 function IsBidi(ACp: Integer): Boolean;

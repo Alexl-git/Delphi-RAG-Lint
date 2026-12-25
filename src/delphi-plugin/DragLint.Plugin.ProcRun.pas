@@ -31,7 +31,7 @@ unit DragLint.Plugin.ProcRun;
 interface
 
 uses
-  System.SysUtils, Winapi.Windows;
+  System.SysUtils, System.Generics.Collections, Winapi.Windows;
 
 const
   /// <summary>Exit code TerminateProcess stamps on a child killed by
@@ -77,6 +77,12 @@ var
   /// parsed output. Set by the plugin to write them to the plugin log; nil in a headless run (dropped).</summary>
   /// <remarks>PLUGINFIX24. Called on the thread of the run, usually a worker. A hook that raises is dropped.</remarks>
   GEngineStderrHook: TProc<string> = nil;  // dl:ok mutable-global-variable@91f2 -- REVIEWED 2026-12-23 PLUGINFIX24: the same plugin-set hook shape as GEngineMissingHook above (set once at plugin start, dropped by ReportEngineStderr when it raises); a getter would add nothing
+
+  /// <summary>Told each source file that a JSON run had to leave out because another program holds it: path and reason.
+  /// The rows for such files are taken out of the output, so no reader of findings or callers takes one for a result.</summary>
+  /// <remarks>LOCK28 (2.8). Called on the thread of the run, usually a worker; must not raise. nil = nobody is told, the rows
+  /// go all the same.</remarks>
+  GUnreadFileHook: TProc<string, string> = nil;  // dl:ok mutable-global-variable@6d9a -- REVIEWED 2026-12-25 LOCK28: the same plugin-set hook shape as GEngineStderrHook above
 
 type
   /// <summary>Line callback for RunCaptureStreaming. TProc&lt;string&gt; allows
@@ -287,6 +293,14 @@ function CommandWantsJson(const ACmdLine: string): Boolean;  // dl:ok unused-pub
 /// <remarks>PLUGINFIX24. Thread-safe as far as the hook is.</remarks>
 function JsonRunOutput(const AStdout, AStderr: string): string;  // dl:ok unused-public-symbol@20d9 -- REVIEWED 2026-12-23 PLUGINFIX24: public as the test seam (DLTester area v240pluginfix24, not in the plugin index)
 
+/// <summary>Takes the files that the engine could not read out of a JSON answer.</summary>
+/// <param name="AOutput">The output of a JSON run; text before the document stays.</param>
+/// <param name="AUnread">Receives path and reason of each such file; nil when there is none.</param>
+/// <returns>AOutput without the notice rows (rule unreadable-files) of an array and without the member unreadable_files of an
+/// object; unchanged when there are none or the document cannot be parsed.</returns>
+/// <remarks>LOCK28 (2.8). Thread-safe, pure.</remarks>
+function WithoutUnreadFiles(const AOutput: string; out AUnread: TArray<TPair<string, string>>): string;  // dl:ok unused-public-symbol@170d -- REVIEWED 2026-12-25 LOCK28: public as the test seam (DLTester area v280lock28)
+
 /// <summary>Tells whether a command line was built from an empty exe path.</summary>
 /// <param name="ACmdLine">The full command line, as CreateProcessW would take it.</param>
 /// <returns>True when its first token is the empty quoted string: `"" verb ...`.</returns>
@@ -317,7 +331,8 @@ procedure ReportEngineMissing;
 implementation
 
 uses
-  System.Math, System.Generics.Collections, System.Classes, System.RegularExpressions,
+  System.Math, System.Classes, System.JSON, System.RegularExpressions,
+  DRagLint.Core.JobObject,
   DRagLint.Core.ThreadJoin, { v1.62 SHUTDOWN-AV: JoinOrPin }
   DRagLint.Core.ControlChannel; // dl:unit DRagLint.Core.ControlChannel accepted -- lane X-BT: a graceful cancel sends the channel's own `shutdown` (ControlRequest, ControlPipeNameFor, CONTROL_MSG_SHUTDOWN); the wire stays defined in one unit
 
@@ -457,10 +472,52 @@ begin
   end;
 end;
 
+function WithoutUnreadFiles(const AOutput: string; out AUnread: TArray<TPair<string, string>>): string;
+const
+  { written by DRagLint.CLI.Unreadable }
+  MEMBER_NAME = 'unreadable_files';
+  ROW_RULE    = 'unreadable-files';
+
+  { The rows of pRows that name an unread file; pTake takes them out. }
+  procedure Collect(const pRows: TJSONArray; pTake: Boolean);
+  begin
+    for var I: Integer:= pRows.Count - 1 downto 0 do
+    begin
+      if pRows.Items[I] is not TJSONObject then Continue;
+      var Row: TJSONObject:= TJSONObject(pRows.Items[I]);
+      if not SameText(Row.GetValue<string>('rule', ''), ROW_RULE) then Continue;
+      AUnread:= [TPair<string, string>.Create(Row.GetValue<string>('file_path', ''), Row.GetValue<string>('message', ''))] + AUnread;
+      if pTake then pRows.Remove(I).Free;
+    end;
+  end;
+
+begin
+  AUnread:= nil;
+  Result:= AOutput;
+  if not (AOutput.Contains(MEMBER_NAME) or AOutput.Contains(ROW_RULE)) then Exit;
+  var Start: Integer:= JsonDocStart(AOutput);
+  if Start = 0 then Exit;
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(AOutput.Substring(Start - 1));
+  try
+    if Doc is TJSONArray then Collect(TJSONArray(Doc), True)
+    else if (Doc is TJSONObject) and (TJSONObject(Doc).GetValue(MEMBER_NAME) is TJSONArray) then
+    begin
+      Collect(TJSONArray(TJSONObject(Doc).GetValue(MEMBER_NAME)), False);
+      TJSONObject(Doc).RemovePair(MEMBER_NAME).Free;
+    end;
+    if AUnread <> nil then Result:= AOutput.Substring(0, Start - 1) + Doc.ToJSON;
+  finally
+    Doc.Free;
+  end;
+end;
+
 function JsonRunOutput(const AStdout, AStderr: string): string;
 begin
   ReportEngineStderr(AStderr);
-  Result:= if AStdout.Trim <> '' then AStdout else AStderr;
+  var Unread: TArray<TPair<string, string>>;
+  Result:= WithoutUnreadFiles(if AStdout.Trim <> '' then AStdout else AStderr, Unread);
+  if Assigned(GUnreadFileHook) then
+    for var One: TPair<string, string> in Unread do GUnreadFileHook(One.Key, One.Value);
 end;
 
 function ProcRunBeatText: string;
@@ -882,8 +939,7 @@ begin
     WideCmd:= ACmdLine;
     UniqueString(WideCmd);
     { Suspended, so the child cannot spawn anything before it is in the job. }
-    if not CreateProcessW(nil, PWideChar(WideCmd), nil, nil, True, ACreationFlags or CREATE_SUSPENDED,  // dl:ok taint-command-injection@9e69 -- REVIEWED 2026-12-21 TAINT23: no shell (lpApplicationName nil, argv only); the command line runs the drag-lint engine on text the same user typed into its own process (dl-console -engine switch, IDE search box), no privilege boundary; QuoteArg-quoted arguments are cleared by the argv sanitiser
-                          nil, nil, SI, PI) then
+    if not CreateProcessOwnHandles(nil, PWideChar(WideCmd), ACreationFlags or CREATE_SUSPENDED, SI, PI) then
     begin
       CloseHandle(WritePipe);
       if ErrWrite <> 0 then CloseHandle(ErrWrite);

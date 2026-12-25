@@ -30,7 +30,9 @@ uses
   uPLAINFIX_SERVER,
   uPLAINFIX_CLIENT,
   uMicOrmRegister, { v170 REGSPLIT: compiled and linted with the units it registers; Register is the IDE's to call }
-  uFixtureRegistry;
+  uFixtureRegistry,
+  IuMicObject in 'IuMicObject.pas',
+  uMicBinaryStream in 'uMicBinaryStream.pas';
 
 type
   TFixAccess = class(TmcORMFIX);

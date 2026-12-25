@@ -51,6 +51,11 @@ function DoUsesReport(const AArgs: TArgs): Integer;
 /// </remarks>
 function DoDepsReport(const AArgs: TArgs): Integer;
 
+/// <summary>The name uses-report knows a file by: its base name without the extension, in lower case.</summary>
+/// <param name="APath">The file's path; any number of trailing slashes is ignored.</param>
+/// <returns>'' for an empty path or one that holds slashes only.</returns>
+function UsesReportStem(const APath: string): string;  // dl:ok unused-public-symbol@6d2c -- REVIEWED 2026-12-25 INT27: a test calls it directly
+
 implementation
 
 uses
@@ -59,6 +64,15 @@ uses
   System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, System.Math, FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
   TreeSitter, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Report.Deps;
+
+function UsesReportStem(const APath: string): string;
+var
+  Last: Integer;
+begin
+  Last:= Length(APath);
+  while (Last > 0) and CharInSet(APath[Last], ['\', '/']) do Dec(Last);
+  Result:= LowerCase(ChangeFileExt(ExtractFileName(Copy(APath, 1, Last)), ''));
+end;
 
 // v0.40.4: drag-lint uses-report --output <out.csv> [--db ...] [...]
 //
@@ -152,26 +166,6 @@ var
     end;
   end; // procedure
 
-  function ComputeStem(const APath: string): string;
-  var
-    Base: string ;
-    Dot : Integer;
-  begin
-    Base:= APath;
-    while Base <> '' do
-    begin
-      if CharInSet(Base[Length(Base)], ['\','/']) then
-      begin
-        Delete(Base, Length(Base), 1);
-        Break;
-      end;
-      Break;
-    end;
-    Result:= LowerCase(ExtractFileName(Base));
-    Dot:= LastDelimiter('.', Result);
-    if Dot > 0 then Result:= Copy(Result, 1, Dot - 1);
-  end;
-
   procedure LoadFilesAndEdges;
   var
     StoreIdx      : Integer                               ;
@@ -211,7 +205,7 @@ var
         begin
           PathStr:= QFiles.FieldByName('path').AsString;  // dl:ok field-by-name-in-loop@9324 -- REVIEWED 2026-11-22 SLZ-S02: field-by-name-in-loop per-row FieldByName over a small CLI report result set; caching the TFields is a refactor with no measurable gain here
           Meta.Path:= PathStr;
-          Meta.Stem:= ComputeStem(PathStr);
+          Meta.Stem:= UsesReportStem(PathStr);
           Meta.StoreIndex:= StoreIdx;
           Meta.FileId:= QFiles.FieldByName('id').AsLargeInt;
           AllFiles.Add(Meta);
@@ -454,7 +448,21 @@ begin
     end;
     WriteOutputFile(AArgs.Output, CsvOut.ToString);
 
-    Writeln(Format('uses-report: %d source units, %d rows written to %s', [SourceCount, RowCount, AArgs.Output]));
+    if AArgs.AsJson then { 2.8 JSON28 }
+    begin
+      var Doc: TJSONObject:= TJSONObject.Create;
+      try
+        Doc.AddPair('schema', 'drag-lint/uses-report/1');
+        Doc.AddPair('output', AArgs.Output);
+        Doc.AddPair('source_units', TJSONNumber.Create(SourceCount));
+        Doc.AddPair('rows_written', TJSONNumber.Create(RowCount));
+        Writeln(Doc.ToJSON);
+      finally
+        Doc.Free;
+      end;
+    end
+    else
+      Writeln(Format('uses-report: %d source units, %d rows written to %s', [SourceCount, RowCount, AArgs.Output]));
   finally
     if CsvOut       <> nil then CsvOut      .Free;
     if Edges        <> nil then Edges       .Free;

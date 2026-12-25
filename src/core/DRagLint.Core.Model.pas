@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.6.0';
+  DRAGLINT_VERSION = '2.7.0';
   /// <summary>The one-line product description shown by --help, --version, info
   /// and the IDE about box (owner decision 2026-12-24).</summary>
   DRAGLINT_DESCRIPTION = 'Code intelligence for Delphi: explains, checks, documents and refactors your projects.';
@@ -390,7 +390,11 @@ const
     field or property starts at its name or keyword), DECLAREDIF26 (what a project index answers to $IF Declared(X)),
     LINESHIFT26 (a directive over several lines keeps its line ends, so the lines after it count right) and KNOWN26 (parse
     errors at any depth; file writers are file effects). EFFFREE26 and the resolver group below ride the same re-parse. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.6.0';
+    { 2.6.0 -> 2.7.0 (2026-12-25, INT27: ONE bump for the 2.7 lanes, with DRAGLINT_RESOLVER_VERSION 2.7.0; no schema version
+      change): EXTR27 (a form saved in binary form, and a form over the size limit only by its pictures, have the rows of their
+      text form; a routine value that is a bare statement is a read) and LOCK27 (a file held open by another program is tried
+      again, then named). The resolver group below rides the same re-parse. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.7.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -720,7 +724,10 @@ const
     (@G := @X writes G), ADDREDGE26 (address sites; a bare function passed to an overload set follows the compiler), the overload
     pick compares result types instead of texts, PURITYFILEAGE26 and PURITYCACHE26 (FileAge and probe caches), EFFFREE26
     (a write through a pointer, array or cast and asm are effects). }
-  DRAGLINT_RESOLVER_VERSION = '2.6.0';
+    { 2.6.0 -> 2.7.0 (2026-12-25, INT27, ONE bump for the 2.7 resolver group, riding the 2.7.0 extractor bump): EXTR27 (fields of
+      a generic record or class have the type of the place that uses them; WITH over an alias of a record; what counts as an
+      effect: own memory, Inc and SetLength of a local, calls through array elements, absolute locals). }
+  DRAGLINT_RESOLVER_VERSION = '2.7.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -2819,6 +2826,47 @@ type
     HasParens: Integer;
   end;
 
+  /// <summary>What a name is read for: value_uses.use_kind.</summary>
+  /// <remarks>Stored as the ordinal: add at the end, never reorder.</remarks>
+  TValueUse = (
+    /// <summary>Not stored; no row.</summary>
+    vuNone = 0,
+    /// <summary>Argument of a call; the site is the called name.</summary>
+    vuArgument = 1,
+    /// <summary>The same, and an anonymous method is another argument of that call: a handler is registered.</summary>
+    vuHandlerArgument = 2,
+    /// <summary>Right side of an assignment; the site is the name that receives it.</summary>
+    vuAssigned = 3,
+    /// <summary>Label of a case; no site.</summary>
+    vuCaseLabel = 4,
+    /// <summary>First value of a range in a case label or in the set after `in`.</summary>
+    vuRangeFirst = 5,
+    /// <summary>Last value of that range; the next row after its vuRangeFirst.</summary>
+    vuRangeLast = 6,
+    /// <summary>Compared with = or &lt;&gt;, or an element of the set after `in`; the site is the operator.</summary>
+    vuCompared = 7,
+    /// <summary>Index of an array or a default property; the site is the indexed name.</summary>
+    vuIndex = 8,
+    /// <summary>Argument of an attribute; the site is the name of the declaration that carries it.</summary>
+    vuAttribute = 9,
+    /// <summary>Field of a record constant; the site is the start of the record.</summary>
+    vuTable = 10);
+
+  /// <summary>One value_uses row: what the name at (Line, Col) is read for.</summary>
+  /// <remarks>Key (file, Line, Col), the position of the reference of that name. Names are not resolved: locals have rows too.</remarks>
+  TValueUseRow = record
+    /// <summary>1-based line of the name.</summary>
+    Line: Integer;
+    /// <summary>1-based character column.</summary>
+    Col: Integer;
+    /// <summary>What for.</summary>
+    Use: TValueUse;
+    /// <summary>1-based line of the site, see TValueUse; 0 = none.</summary>
+    SiteLine: Integer;
+    /// <summary>1-based character column of the site; 0 = none.</summary>
+    SiteCol: Integer;
+  end;
+
   /// <summary>One indirect_edges row (B5, lane EXT-C2): "the call site / event CAN run TargetId".
   /// A DERIVED whole-table fact: the indirect pass returns every row, ISymbolStore.ReplaceIndirectEdges
   /// replaces the table.</summary>
@@ -2965,6 +3013,8 @@ type
     MemberStringWrites: TArray<TMemberStringWriteRow>;
     /// <summary>1.63 call_arg_counts rows (X6-5).</summary>
     CallArgCounts     : TArray<TCallArgCountRow>     ;
+    /// <summary>2.8 value_uses rows.</summary>
+    ValueUses         : TArray<TValueUseRow>         ;
     /// <summary>1.69 alias_slots rows (G-57); appended by the 'alias-facts' hook.</summary>
     AliasSlots        : TArray<TAliasSlotRow>        ;
     /// <summary>1.69 alias_events rows (G-57).</summary>

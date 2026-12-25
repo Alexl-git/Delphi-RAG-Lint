@@ -200,7 +200,9 @@ type
       TFileJob = record
         Path          : string                ;
         Parser        : IParser               ;
-        Source        : TBytes                ; { raw on-disk bytes: what Sha / Mtime describe }
+        Source        : TBytes                ; { the bytes to parse: those on disk, or the text of a binary form }
+        ReadSize      : Integer               ; { number of bytes on disk; Sha / Mtime describe them }
+        FormError     : string                ; { why a binary form could not be converted }
         Sha           : string                ;
         Mtime         : Int64                 ;
         StampSettled  : Boolean               ; { 2.1 STAMPHASH: the read started after Mtime's second }
@@ -306,6 +308,8 @@ type
       end;
     strict private
       { True = the file is to be parsed and AJob describes it; False = not in scope, too large or up to date. }
+      procedure ReportOversize(const AFilePath: string; ASize: Int64);
+      function TakeFormText(const AFilePath: string; var ASource: TBytes; out AError: string): Boolean;
       function AdmitFile(const AFilePath: string; out AJob: TFileJob): Boolean;
       { Preprocess, parse, doc scan. An exception is the caller's, as it always was: it ends the run. }
       class procedure ExtractParse(const AJob: TFileJob; var ASrc: TFileText; var AOut: TFileExtract); static;
@@ -1253,6 +1257,7 @@ implementation
 
 uses
   DRagLint.Core.FileTime
+  , DRagLint.Core.FormText         { 2.7 EXTR27: the text of a binary form, a large form without its pictures }
   , DRagLint.Diagnostics.ParseCache { v(ADP2 T3): TAstParseCache.Clear -- bound the per-file tree cache }
   , DRagLint.Index.IncludeUses     { N-06: uses clauses written inside a depth-0 include }
   , DRagLint.Index.NonUnit         { 2.5 LIBNONUNIT25: script samples, templates, include fragments }
@@ -1516,6 +1521,7 @@ const
     ('define', 'undef', 'ifdef', 'ifndef', 'if', 'elseif', 'i', 'include');
   { 150 PP: the source extensions whose directives are recorded. }
   PP_DIRECTIVE_EXTS: array[0..3] of string = ('.pas', '.dpr', '.dpk', '.inc');
+  FORM_EXTS: array[0..1] of string = ('.dfm', '.fmx');
   { The line-feed byte a directive's column is counted back to (lint DirectiveCol). }
   PP_LF_BYTE = 10;
 
@@ -2840,11 +2846,12 @@ end;
   start + shape), a member string write (by its target position) and an argument count (by its call
   position) is taken from the first parse that has it; the string_exprs ordinals are renumbered
   0..n-1 in that order and each member_string_writes.expr_ordinal follows its expression. }
-procedure MergeIncVariantV163Facts(const AParses: TArray<TParseResult>; var AMerged: TParseResult);
+procedure MergeIncVariantV163Facts(const AParses: TArray<TParseResult>; var AMerged: TParseResult);  { 2.8: and the value uses }
 var
   SeOut  : TList<TStringExprPartRow>;
   MswOut : TList<TMemberStringWriteRow>;
   CacOut : TList<TCallArgCountRow>;
+  UseOut : TList<TValueUseRow>;
   SeSeen : TDictionary<string, Integer>;  { line|col|shape -> merged ordinal }
   PosSeen: TDictionary<string, Boolean>;  { 'w'|'c' + line|col }
   OrdMap : TDictionary<Integer, Integer>; { this parse's ordinal -> merged ordinal; -1 = taken from an earlier parse }
@@ -2854,6 +2861,7 @@ begin
   SeOut  := TList<TStringExprPartRow>.Create;
   MswOut := TList<TMemberStringWriteRow>.Create;
   CacOut := TList<TCallArgCountRow>.Create;
+  UseOut := TList<TValueUseRow>.Create;
   SeSeen := TDictionary<string, Integer>.Create;
   PosSeen:= TDictionary<string, Boolean>.Create;
   OrdMap := TDictionary<Integer, Integer>.Create;
@@ -2907,14 +2915,18 @@ begin
         PosSeen.Add(Key, True);
         CacOut.Add(C);
       end;
+      for var U: TValueUseRow in AParses[K].ValueUses do
+        if PosSeen.TryAdd('u' + IntToStr(U.Line) + '|' + IntToStr(U.Col), True) then UseOut.Add(U);
     end;
     AMerged.StringExprs       := SeOut.ToArray;
     AMerged.MemberStringWrites:= MswOut.ToArray;
     AMerged.CallArgCounts     := CacOut.ToArray;
+    AMerged.ValueUses         := UseOut.ToArray;
   finally
     OrdMap.Free;
     PosSeen.Free;
     SeSeen.Free;
+    UseOut.Free;
     CacOut.Free;
     MswOut.Free;
     SeOut.Free;
@@ -3257,19 +3269,6 @@ begin
   for J:= Lo to Hi do Result[J - Lo]:= ALines[J - 1];
 end; // function
 
-const
-  BinaryDfmMagic: array[0..2] of Byte = ($FF, $0A, $00);  { Win resource header of a binary DFM }
-  BinaryDfmTpf0 : array[0..3] of Byte = ($54, $50, $46, $30);  { 'TPF0' stream signature }
-
-{ True iff ABytes starts with the binary-DFM resource header FF 0A 00, or is a bare
-  TPF0 stream (signature 'TPF0', no resource header). }
-function HasBinaryDfmHeader(const ABytes: TBytes): Boolean;
-begin
-  Result:= ((Length(ABytes) >= Length(BinaryDfmMagic))
-    and CompareMem(@ABytes[0], @BinaryDfmMagic[0], Length(BinaryDfmMagic)))
-    or ((Length(ABytes) >= Length(BinaryDfmTpf0))
-    and CompareMem(@ABytes[0], @BinaryDfmTpf0[0], Length(BinaryDfmTpf0)));
-end;
 
 { 1.65 EXT165-STORE (REQUEST EXT165-PP): INCLUDE PATCH SPOTS. IncludeUses patches the parse bytes
   at a depth-0 include directive so the host parses: MarkUsesListIncludes writes the DLINC
@@ -3387,6 +3386,35 @@ begin
   end;
 end;
 
+{ GH #26 (1.66): a file left out for its size is said on stderr and kept for the Done line and the meta. }
+procedure TIndexer.ReportOversize(const AFilePath: string; ASize: Int64);
+begin
+  var SizeKB: Int64:= ASize div BYTES_PER_KB;
+  Writeln(Format('  SKIP %s: %d KB exceeds parse limit (%d KB)', [AFilePath, SizeKB, FWalkFilter.MaxFileKB]));
+  Writeln(ErrOutput, Format('drag-lint: warning: %s NOT indexed: %d KB exceeds the parse limit (%d KB), so its ' +
+    'symbols and calls are missing from every answer. Raise the limit with --max-file-kb <KB> (0 = none).',
+    [AFilePath, SizeKB, FWalkFilter.MaxFileKB]));
+  FOversizeSkipped:= FOversizeSkipped + [Format('%d|%d|%s', [SizeKB, FWalkFilter.MaxFileKB, AFilePath])];
+end;
+
+{ 2.7 EXTR27: the bytes of a form file as the parser takes them. A binary form becomes its text; a damaged one stays as it
+  is and AError says why. A text over the limit is taken without its picture data, which no row holds. False: it is too
+  large even so, and that is reported. }
+function TIndexer.TakeFormText(const AFilePath: string; var ASource: TBytes; out AError: string): Boolean;
+begin
+  AError:= '';
+  if IsBinaryForm(ASource) then
+  begin
+    var Text: TBytes;
+    if not BinaryFormToText(ASource, Text, AError) then Exit(True);
+    ASource:= Text;
+  end;
+  var Limit: Int64:= Int64(FWalkFilter.MaxFileKB) * BYTES_PER_KB;
+  if (Limit > 0) and (Length(ASource) > Limit) then ASource:= WithoutBinaryValues(ASource);
+  Result:= (Limit <= 0) or (Length(ASource) <= Limit);
+  if not Result then ReportOversize(AFilePath, Length(ASource));
+end;
+
 function TIndexer.AdmitFile(const AFilePath: string; out AJob: TFileJob): Boolean;
 var
   Parser: IParser;
@@ -3414,6 +3442,7 @@ begin
     native stack. The segfault is not catchable by Delphi (it is a native
     stack overflow, not an OS exception the RTL wraps). Default: 2048 KB.
     0 = unlimited (caller explicitly opted out). }
+  var IsForm: Boolean:= MatchText(ExtractFileExt(AFilePath), FORM_EXTS);
   if FWalkFilter.MaxFileKB > 0 then
   begin
     var FileSize: Int64;
@@ -3422,18 +3451,13 @@ begin
     except  // dl:ok bare-except@a4e3 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
       FileSize:= 0;
     end;
-    if FileSize > Int64(FWalkFilter.MaxFileKB) * 1024 then
+    { a form may be large only by its pictures: TakeFormText decides once it is read }
+    if not IsForm and (FileSize > Int64(FWalkFilter.MaxFileKB) * BYTES_PER_KB) then
     begin
-      Writeln(Format('  SKIP %s: %d KB exceeds parse limit (%d KB)', [AFilePath, FileSize div 1024, FWalkFilter.MaxFileKB]));
-      { GH #26 (1.66): the stdout line was the only trace. Say it on stderr and keep it for the Done line and the meta. }
-      var SizeKB: Int64:= FileSize div BYTES_PER_KB;
-      Writeln(ErrOutput, Format('drag-lint: warning: %s NOT indexed: %d KB exceeds the parse limit (%d KB), so its ' +
-        'symbols and calls are missing from every answer. Raise the limit with --max-file-kb <KB> (0 = none).',
-        [AFilePath, SizeKB, FWalkFilter.MaxFileKB]));
-      FOversizeSkipped:= FOversizeSkipped + [Format('%d|%d|%s', [SizeKB, FWalkFilter.MaxFileKB, AFilePath])];
+      ReportOversize(AFilePath, FileSize);
       Exit;
     end;
-    if IsNearParseLimit(FileSize, FWalkFilter.MaxFileKB) then Writeln(ParseLimitWarning(AFilePath, FileSize, FWalkFilter.MaxFileKB));  { 1.52 BUDGET: warn within 10% of the limit }
+    if not IsForm and IsNearParseLimit(FileSize, FWalkFilter.MaxFileKB) then Writeln(ParseLimitWarning(AFilePath, FileSize, FWalkFilter.MaxFileKB));  { 1.52 BUDGET: warn within 10% of the limit }
   end;
   { STAMP FAST PATH (2026-10-14). The up-to-date test below needs the file's
     SHA, so every run read and hashed every file of the scope -- 1.3 s of a
@@ -3518,6 +3542,8 @@ begin
     Inc(FSkippedUpToDate);
     Exit;
   end;
+  AJob.ReadSize:= Length(Source);
+  if IsForm and not TakeFormText(AFilePath, Source, AJob.FormError) then Exit;
   { COUNTED HERE, BEFORE THE PARSE, not at the commit. This counter's only job is
     to answer "could the database have changed?", and the caller uses a zero to
     SKIP the four whole-DB resolve passes. Over-counting costs a wasted pass;
@@ -3570,10 +3596,10 @@ begin
   // parse/slice pipeline (which assumes UTF-8). A valid CP1252 file (0xAE/0xA9
   // in a resourcestring -- the SOFTWID.PAS class) was SKIPPED here with
   // EEncodingError; now it parses. Downstream slice helpers see UTF-8.
-  // Binary DFM (FF 0A 00 resource header): hand the RAW bytes to the parser so its own
+  // A binary DFM that could not be converted (AdmitFile, TakeFormText): hand the RAW bytes to the parser so its own
   // binary-DFM diagnostic fires (transcoding would turn $FF into C3 BF and defeat it).
   // Checked here, not in EnsureUtf8Bytes, whose other callers all UTF8.GetString its result.
-  var IsBinaryDfm: Boolean:= HasBinaryDfmHeader(AJob.Source);
+  var IsBinaryDfm: Boolean:= IsBinaryForm(AJob.Source);
   { 1.69 GDK-1: a PDF is binary too; its reader takes the raw bytes. }
   var IsRawDoc: Boolean:= IsBinaryDfm or IsRawBytesDocExt(ExtractFileExt(AJob.Path));
   var Utf8: TBytes:= if IsRawDoc then AJob.Source else EnsureUtf8Bytes(AJob.Source);
@@ -3684,6 +3710,9 @@ begin
   AOut.Ticks.Pre:= ProfNow - TPre;
   var TProf: Int64:= ProfNow;
   AOut.Parse:= ParseInHost(AJob.Parser, ParseBytes, AJob.Path, AJob.IncHostUnit, AJob.IncHostSection);
+  if AJob.FormError <> '' then
+    for var D: Integer:= 0 to High(AOut.Parse.Diagnostics) do
+      AOut.Parse.Diagnostics[D]:= AOut.Parse.Diagnostics[D] + ' (the file cannot be read: ' + AJob.FormError + ')';
   if Length(AJob.IncVars) > 1 then
     ParseIncVariants(AJob.Parser, AJob.Path, AJob.IncHostUnit, AJob.IncHostSection, AJob.IncVars, AOut.Parse); { 1.52 EXTINC }
   // 149 EX2 (F6): the conditional branches the preprocess walked, as pp_regions rows.
@@ -4020,6 +4049,7 @@ begin
     AOut.Ext.StringExprs       := AOut.Parse.StringExprs;        { 1.63 X6-2 }
     AOut.Ext.MemberStringWrites:= AOut.Parse.MemberStringWrites; { 1.63 X6-3 }
     AOut.Ext.CallArgCounts     := AOut.Parse.CallArgCounts;      { 1.63 X6-5 }
+    AOut.Ext.ValueUses         := AOut.Parse.ValueUses;          { 2.8 }
     { 150 EX3: a program / package root carries its project's unit scopes (the sibling .dproj's
       DCC_Namespace); 1.69 FWREC-2: and its framework (FrameworkType). }
     if MatchText(ExtractFileExt(AJob.Path), ['.dpr', '.dpk']) then
@@ -4366,7 +4396,7 @@ begin
       { 1.68 EXT168-STORE: these three write in the file's transaction, so they sit under the
         handler that rolls it back. Above the try, a failure left the file's savepoint OPEN and
         shifted every later nesting level of the batch (a file commit then released the batch). }
-      FStore.RecordFileSize(AJob.Path, Length(AJob.Source), AJob.StampSettled); { in the file's transaction: the bytes just hashed }
+      FStore.RecordFileSize(AJob.Path, AJob.ReadSize, AJob.StampSettled); { in the file's transaction: the bytes just hashed }
       // v0.16: clear stale doc rows for this file before emitting fresh ones
       // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
       // symbol-id reuse rewritten in place -- UpsertSymbol may return an OLD id).

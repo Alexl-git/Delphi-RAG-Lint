@@ -1518,7 +1518,9 @@ begin
   if InRange(ALine, 1, Length(Lines)) then
   begin
     var Text: string:= Lines[ALine - 1];
-    if ACol = Length(Text) + 1 then Dec(ACol);
+    { the caret at the end of the line belongs to a name that ends there, not to one before a semicolon }
+    if (ACol > 1) and (ACol = Length(Text) + 1) and CharInSet(Text[ACol - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then
+      Dec(ACol);
     Result.Token:= ExtractTokenAt(Text, ACol, Dot, Lhs);
     if Result.Token <> '' then ACol:= TokenStartCol(Text, ACol);
   end;

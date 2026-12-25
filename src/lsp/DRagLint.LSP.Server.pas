@@ -291,7 +291,6 @@ type
       FEphemSeq    : Integer             ; { never reuse a name a dead handle may still hold }
       FStdIn       : THandleStream       ;
       FLinter      : TLinter             ;
-      FInitialized : Boolean             ;
       FShuttingDown: Boolean             ;
       FControl     : TControlChannel     ; { nil = no channel (every mode but lsp); not owned }
       FFullRules   : Boolean             ; { C1: --full-rules; OFF by default }
@@ -1126,6 +1125,10 @@ type
       /// </remarks>
       function  BuildEphemeralStore(const APath: string; AStamp: TDateTime): Boolean;
     public { proxy notices }
+      /// <summary>2.7 LOCK27: queues one window/showMessage warning per file that the requests since the last call could not read (another
+      /// program holds it). Such a file is never a diagnostic.</summary>
+      /// <remarks>Called after every request; FlushPending sends what it queued.</remarks>
+      procedure QueueUnreadFiles;
       /// <summary>Proxy mode: lets this server queue draglint/context and window/showMessage notifications and auto re-index a DB marked needs-re-resolve, delivering every notification through ASink instead of stdout.</summary>
       /// <param name="ASink">Receives the notification as one JSON-RPC text (no framing); called under the work lock, from the announcing worker or a re-index watcher thread. Must be thread-safe.</param>
       /// <remarks>
@@ -1414,7 +1417,7 @@ type
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Context.TLspFeature.AddCapabilities, DRagLint.LSP.Server.HasContextKeys, DRagLint.LSP.Server.JsonStrOf, DRagLint.LSP.Server.TLSPServer.ApplyClientContext, DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile, DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.SendMessage, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+17 more)</para>
       /// <para>Complexity: 16 (cyclomatic, outer body), 100 lines (full implementation)</para>
-      /// <para>Reads: FFeatures, FExceptionFacts   Writes: FInitialized</para>
+      /// <para>Reads: FFeatures, FExceptionFacts</para>
       /// <seealso cref="DRagLint.LSP.Context.TLspFeature.AddCapabilities"/>
       /// <seealso cref="DRagLint.LSP.Server.HasContextKeys"/>
       /// <seealso cref="DRagLint.LSP.Server.JsonStrOf"/>
@@ -2651,14 +2654,17 @@ implementation
 
 uses
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
+  DRagLint.Core.JobObject, { CreateProcessOwnHandles }
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
+  DRagLint.Lint.FixTier, { POSSIBLE_FIX_NOTE: a possible fix is in no "fix all" }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }
   DRagLint.Storage.Schema, { 150 SC: IsSchemaReadable, the read gate of the store opener }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   System.RegularExpressions, { 1.44 lspctx: a project file's units and declared platform }
   DRagLint.Query.Implementors, { 1.40 ifrpt: the implementors counts of draglint/callerCounts }
   DRagLint.Query.CopyShadow, { 1.67 COND-READ: merging requests drop a library row of a copied unit }
   DRagLint.Query.ProjectNotes, { 1.67 COND-DOC: other builds' notes + the divergence line in a hover }
+  DRagLint.Doc.FromBase, { HoverDoc: a method without a comment shows the text of its base }
   DRagLint.Query.HandlerNotes, { 1.69 FPORM-B: the handler-notes line of an undocumented form handler }
   DRagLint.Query.ExceptionFacts, { D1 (wave 148): the Raises: hover line and the exception lens }
   DRagLint.Lint.MissingUses, { MISSING_USES_RULE: publish + codeAction } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
@@ -2667,6 +2673,7 @@ uses
   DRagLint.Symbol.Describe,  // DescribeDeclaredType: the type a hover shows for a value kind
   DRagLint.Convert.PropTree, // ClearPropertyDeclaredTypeCache: a reopened DB must not answer from old rows
   DRagLint.Diagnostics.ParseCache, // 151 CF: TAstParseCache.ApplyPreprocess -- the key of IdentTreeFor's parse cache
+  DRagLint.CLI.Unreadable, // 2.7 LOCK27: a file another program holds becomes a message to the client
   DRagLint.CLI.Wiring,  // ResolvedImpactLevels: draglint/usages walks the resolved callers the usages verb walks (GitHub #14 follow-up)
   DRagLint.Query.DfmRefs,  // v167 DATAMOD-1 G1: draglint/usages lists the .dfm bindings the usages verb lists
   DRagLint.LSP.Features,  // linked for its feature units' initialization (RegisterLspFeature); no identifier is referenced
@@ -2704,6 +2711,9 @@ const
   { 150 LX2: the exception-lens command; withdrawn from executeCommandProvider under --no-exception-facts. }
   LSP_CMD_EXCEPTION_FACTS  = 'draglint.exceptionFacts';
   LSP_NOTIFY_CONTEXT      = 'draglint/context';
+  { They plan edits: an unreadable file ends them, it is never taken for an empty one. }
+  LSP_EDIT_METHODS: array[0..4] of string = ('textDocument/rename', 'textDocument/prepareRename', 'textDocument/codeAction',
+    'workspace/executeCommand', 'workspace/willRenameFiles');
   LSP_MSG_TYPE_WARNING     = 2; // window/showMessage MessageType.Warning
   LSP_MSG_TYPE_INFO        = 3; // window/showMessage MessageType.Info
   { 1.44 lspctx: how far FindListingProject climbs when no repository root stops it. }
@@ -3380,7 +3390,6 @@ begin
     ResObj.AddPair('serverInfo', Info           );
     Reply .AddPair('result'    , ResObj         );
     SendMessage(Reply);
-    FInitialized:= True;
   finally
     Reply.Free;
   end; // try
@@ -3514,6 +3523,9 @@ begin
       Node:= ChildIt;
     end; // if
     Result:= Trim(NodeTextLocal(Node, Source));
+    { on a blank, an operator or a bracket the smallest node is the statement or the declaration around it: its text is no name }
+    if not IsValidIdent(Result.TrimLeft(['&']), Node.NodeType = 'moduleName') then
+      Result:= '';
   end;
 end; // function
 
@@ -3740,9 +3752,12 @@ begin
   var Id: TJSONValue:= TJSONNumber.Create(0);   { a feature replies only to a request; the id goes nowhere }
   try
     FWorkLock.Enter;
+    var Skips: Boolean:= SkipUnreadableSource;
     try
+      SkipUnreadableSource:= not MatchText(AMethod, LSP_EDIT_METHODS);
       Feature.Handle(Ctx, AMethod, Id, AParams);
     finally
+      SkipUnreadableSource:= Skips;
       FWorkLock.Leave;
     end;
     Result:= Capture.TakeResult;
@@ -3896,7 +3911,8 @@ begin
       if SameText(ExpandFileName(P), D) then Known:= True;
     if Known then Continue;
     var Extra: ISymbolStore:= OpenReaderStore(D);
-    if Extra <> nil then Result:= Result + [Extra];
+    if Extra <> nil then Result:= Result + [Extra]
+    else AddUnreadIndex(ANote, D);
   end;
 end;
 
@@ -4297,7 +4313,7 @@ begin
   var Cfg: string:= ExeDir + 'drag-lint.json';
   if not TFile.Exists(Cfg) then Exit;
   try
-    var Manifest: TIndexManifest:= TManifestIO.ParseText(TFile.ReadAllText(Cfg), ExeDir);
+    var Manifest: TIndexManifest:= TManifestIO.ParseText(TSourceFile.ReadAllText(Cfg), ExeDir);
     if Manifest.OutDir <> '' then
       Result:= IncludeTrailingPathDelimiter(TPath.GetFullPath(TPath.Combine(ExeDir, Manifest.OutDir)));
   except
@@ -4520,9 +4536,9 @@ begin
     Key:= LowerCase(AProject) + '|' + DprojStamp(AProject);
     if not FProjectUnits.TryGetValue(Key, Units) then
     begin
+      var Text: string:= TSourceFile.ReadAllText(AProject); { before the Add: a failed read must not leave an empty list }
       Units:= TDictionary<string, Byte>.Create;
       FProjectUnits.Add(Key, Units);
-      var Text: string:= TFile.ReadAllText(AProject);
       var Pattern: string:= if SameText(ExtractFileExt(AProject), '.dproj') then '<DCCReference\s+Include="([^"]+)"'
         else '\bin\s+''([^'']+)''';
       for var M: TMatch in TRegEx.Matches(Text, Pattern, [roIgnoreCase]) do
@@ -4961,7 +4977,7 @@ begin
         Exe:= GetEnvironmentVariable('ComSpec');
       end;
       UniqueString(Cmd);
-      if CreateProcess(PChar(Exe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then
+      if CreateProcessOwnHandles(PChar(Exe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then
       begin
         CloseHandle(Pi.hThread);
         Run.Process:= Pi.hProcess;
@@ -5237,6 +5253,17 @@ begin
   Obj.AddPair('method' , AMethod);
   Obj.AddPair('params' , AParams);
   FPending.Add(Obj);
+end;
+
+procedure TLSPServer.QueueUnreadFiles;
+begin
+  for var Line: string in EndRequestWatch do
+  begin
+    var Params: TJSONObject:= TJSONObject.Create;
+    Params.AddPair('type'   , TJSONNumber.Create(LSP_MSG_TYPE_WARNING));
+    Params.AddPair('message', 'drag-lint: ' + Line);
+    QueueNotification('window/showMessage', Params);
+  end;
 end;
 
 procedure TLSPServer.QueueContextNotification(const APath: string);
@@ -5744,7 +5771,7 @@ begin
   // v0.16: try to enrich the hover with doc-comment content.
   // GetSymbolDoc returns a zeroed TParsedDoc with HasContent=False when
   // no row exists; in that case fall back to the legacy signature listing.
-  Doc:= HitStore.GetSymbolDoc(Sel.Id);
+  Doc:= HoverDoc(HitStore, Sel.Id);
   { 1.69 FPORM-B: an undocumented form handler shows its handler-notes line as the summary. }
   if not Doc.HasContent then
   begin
@@ -6491,6 +6518,7 @@ begin
       Method:= if Msg.GetValue('method') <> nil then Msg.GetValue('method').Value else '';
       if (Method = 'textDocument/hover') or (Method = 'draglint/hoverBundle') or
          (Method = 'textDocument/definition') or (Method = '$/cancelRequest') or
+         (Method = 'draglint/callView') or (Method = 'draglint/callViewLevel') or { the callers view follows the cursor }
          (Method = DEFER_HOVER_METHOD) then { v152 ASYNC: an announcement abandons a running deferred hover }
       begin
         try
@@ -6501,6 +6529,7 @@ begin
               the long request it interrupted. stderr only -- stdout is the protocol. }
             on E: Exception do
             begin
+              NoteRequestError(E);
               Writeln(ErrOutput, 'drag-lint LSP: ', Method, ' (served during a yield) raised ', E.ClassName, ': ', E.Message);
               if Msg.GetValue('id') <> nil then
                 SendError(Msg.GetValue('id'), LSP_ERR_INTERNAL, 'internal error in ' + Method + ': ' + E.ClassName + ': ' + E.Message);
@@ -6610,12 +6639,13 @@ begin
   var PosFile: string:= '';
   var PosLine: Integer:= 0;
   var PosCol: Integer:= 0;
-  var GroupFile: string:= FUsagesGroup;
+  var GroupFile: string:= FUsagesGroup; { TryGetValue empties a string it does not find }
   if AParams <> nil then
   begin
     AParams.TryGetValue<string>('scope', ScopeWord);
     AParams.TryGetValue<string>('file', PosFile);
-    AParams.TryGetValue<string>('group', GroupFile);
+    if not AParams.TryGetValue<string>('group', GroupFile) then
+      GroupFile:= FUsagesGroup;
     var LineNum: TJSONNumber:= AParams.GetValue('line') as TJSONNumber;
     if LineNum <> nil then PosLine:= LineNum.AsInt;
     var ColNum: TJSONNumber:= AParams.GetValue('col') as TJSONNumber;
@@ -7332,6 +7362,7 @@ end;
   AOnlyFixAll (the client asked for the source kind):
     "drag-lint: fix all <rule> in file" (quickfix) for each hit rule the file holds 2+ times;
     "drag-lint: fix all fixable in file" (source.fixAll.drag-lint).
+  A possible fix (its title ends with POSSIBLE_FIX_NOTE) is in none of them, as in a --fix --apply batch.
   Overlapping edits are dropped, first wins. Caller owns the returned array. }
 function BuildFixAllActions(const AFileFix, AHitFix: TJSONArray; AOnlyFixAll: Boolean): TJSONArray;
 
@@ -7346,6 +7377,7 @@ function BuildFixAllActions(const AFileFix, AHitFix: TJSONArray; AOnlyFixAll: Bo
       for var A: TJSONValue in AFileFix do
       begin
         var Title: string;
+        if A.TryGetValue<string>('title', Title) and EndsStr(POSSIBLE_FIX_NOTE, Title) then Continue;
         if (ARuleTitle <> '') and not (A.TryGetValue<string>('title', Title) and (Title = ARuleTitle)) then Continue;
         var ActUri: string;
         var Edits: TJSONArray:= FixActionEdits(A, ActUri);
@@ -7864,7 +7896,7 @@ begin
     if FStartProject <> '' then Cmd:= Cmd + ' --project "' + StringReplace(FStartProject, '"', '', [rfReplaceAll]) + '"';
     if FStartPlatform <> '' then Cmd:= Cmd + ' --platform "' + StringReplace(FStartPlatform, '"', '', [rfReplaceAll]) + '"';
     UniqueString(Cmd);
-    if not CreateProcess(PChar(ChildExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then Exit;
+    if not CreateProcessOwnHandles(PChar(ChildExe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then Exit;
     try
       if not WaitFullRulesChild(Pi.hProcess, HOut, Budget, AFile, ARule = '') then
       begin
@@ -7874,9 +7906,9 @@ begin
       end;
       ExitCode:= 1;
       GetExitCodeProcess(Pi.hProcess, ExitCode);
-      { lint exits 1 when it REPORTS findings (stdout is the complete array) and
-        2+ on an error such as a missing path, so exit 0 or 1 with a JSON array is
-        a good run; anything else falls back to the subset. }
+      { lint exits 1 when it REPORTS findings (stdout is the complete array) and 2 when the array is not complete (2.7: a
+        rule failed or a file was locked; a notice row in it says so) or, with no array, on an error such as a missing path.
+        So exit 0..2 with a JSON array is an answer; anything else falls back to the subset. }
       CloseHandle(HOut);
       HOut:= INVALID_HANDLE_VALUE;
       try
@@ -7884,7 +7916,7 @@ begin
       except
         on Exception do AJson:= ''; { never raise out of didSave: the caller falls back to the subset }
       end;
-      Result:= (ExitCode <= 1) and AJson.TrimLeft.StartsWith('[');
+      Result:= (ExitCode <= LINT_EXIT_INCOMPLETE) and AJson.TrimLeft.StartsWith('[');
     finally
       CloseHandle(Pi.hThread);
       CloseHandle(Pi.hProcess);
@@ -8135,6 +8167,7 @@ begin
       on E: Exception do
       begin
         { stderr only -- stdout is the protocol channel. A notification (Id = nil) has no reply, so this is its only trace. }
+        NoteRequestError(E);
         Writeln(ErrOutput, 'drag-lint LSP: feature ', Method, ' raised ', E.ClassName, ': ', E.Message);
         if Id <> nil then SendError(Id, LSP_ERR_INTERNAL, 'internal error in ' + Method + ': ' + E.ClassName + ': ' + E.Message);
       end;
@@ -8169,11 +8202,22 @@ begin
       Method:= if Msg.GetValue('method') <> nil then Msg.GetValue('method').Value else '';
       if FControl <> nil then FControl.BeginWork(Method);
       BeatBegin(Method); { 1.40 heartbeat: every request is an action; the engine code it runs reports its steps }
-      if not DispatchMessage(Msg) then Break;
+      BeginRequestWatch(not MatchText(Method, LSP_EDIT_METHODS)); { 2.7 LOCK27 }
+      try
+        if not DispatchMessage(Msg) then Break;
+      except
+        on E: ESourceUnreadable do { a source an edit needs, or a settings file; the message below names it }
+        begin
+          NoteRequestError(E);
+          var FailedId: TJSONValue:= Msg.GetValue('id');
+          if Assigned(FailedId) then SendError(FailedId, LSP_ERR_INTERNAL, E.Message);
+        end;
+      end;
     finally
       if FControl <> nil then FControl.EndWork;
       BeatBegin(''); { idle }
       try
+        QueueUnreadFiles;
         FlushPending; { LSP-1 CORE: notices + draglint/context queued by this message }
       finally
         FWorkLock.Leave;

@@ -1569,7 +1569,7 @@ var
   VIn, VOut: TBytesStream;
   VParser: TDFMParser;
 begin
-  VRaw := TFile.ReadAllBytes(pFile);
+  VRaw := TSourceFile.ReadAllBytes(pFile);
   if pBinary then
   begin
     VIn := TBytesStream.Create(VRaw);

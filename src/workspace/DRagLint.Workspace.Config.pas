@@ -99,6 +99,9 @@ const
 
 implementation
 
+uses
+  DRagLint.Core.Encoding;
+
 { TWorkspaceConfigIO }
 
 class function TWorkspaceConfigIO.LoadFromFile( const APath: string): TWorkspaceConfig;
@@ -116,7 +119,7 @@ begin
   Result.SharedDb:= DEFAULT_SHARED_DB;
   Result.RootDir:= TPath.GetDirectoryName(TPath.GetFullPath(APath));
 
-  Content:= TFile.ReadAllText(APath, TEncoding.UTF8);
+  Content:= TSourceFile.ReadAllText(APath, TEncoding.UTF8);
   Root:= TJSONObject.ParseJSONValue(Content) as TJSONObject;
   if Root = nil then raise EJSONException.CreateFmt('Invalid JSON in workspace config: %s', [APath]);
   try

@@ -654,7 +654,8 @@ begin
           var Rcv:= Q.Fields[3].AsString;
           { an unresolved bare name that a member on the other side carries counts as a use: the planner never guesses }
           if (T = 0) and ((Rcv = '') or SameText(Rcv, 'Self')) then
-            Names.TryGetValue(LowerCase(Q.Fields[0].AsString), Idx);
+            if not Names.TryGetValue(LowerCase(Q.Fields[0].AsString), Idx) then
+              Idx:= -1;
           if (Idx >= 0) and (FMembers[Idx].Pulled <> pFromPulled) then
           begin
             var Other:= FMembers[Idx];

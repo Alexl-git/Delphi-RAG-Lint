@@ -97,8 +97,9 @@ type
     /// files regardless of name.</summary>
     SqlOnlyMS: Boolean;
     /// <summary>Maximum file size in KB that the indexer will hand to the
-    /// tree-sitter parser. Files exceeding this threshold are silently skipped
-    /// with a SKIP warning to stdout. 0 = no limit (unlimited).
+    /// tree-sitter parser. Files exceeding this threshold are skipped
+    /// with a warning. 0 = no limit (unlimited). 2.7: a form file counts as text
+    /// without the data of its pictures.
     /// Default via Create: 2048 (2 MB). Applies to all parsed extensions
     /// (.pas, .inc, .dfm, .sql).</summary>
     /// <remarks>The guard exists because tree-sitter recurses on large flat
@@ -4406,6 +4407,8 @@ type
     MemberStringWrites: TArray<TMemberStringWriteRow>;
     // 1.63 X6-5: call_arg_counts rows, one per 'call' ref whose argument list the parser saw.
     CallArgCounts: TArray<TCallArgCountRow>;
+    // 2.8: value_uses rows, one per name that is passed on, stored or tested; a deep scan of Delphi source only.
+    ValueUses: TArray<TValueUseRow>;
     // 1.71: the syntax tree the rows were read from, Delphi parser only (query it for ISourceTree,
     // DRagLint.Parser.Delphi13); nil from every other parser. Freed with the last reference, so a
     // holder that is done with it sets this to nil. The merge of an include's contexts keeps the first one.
