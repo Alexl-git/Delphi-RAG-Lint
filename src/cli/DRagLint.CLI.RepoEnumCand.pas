@@ -56,6 +56,7 @@ function RunRepoEnumCandVerb(const pSub, pRepo, pProject, pConnection, pOutFile:
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils
   , System.Classes
   , System.IOUtils
@@ -141,7 +142,11 @@ begin
     end;
   end;
   LText:= if pJson then TEnumCandReport.ToJson(LCands, LStats) + sLineBreak else TEnumCandReport.ToText(LCands, LStats);
-  if pOutFile <> '' then TFile.WriteAllText(pOutFile, LText, TEncoding.UTF8)
+  if pOutFile <> '' then
+  begin
+    CreateFolderOf(pOutFile);
+    TFile.WriteAllText(pOutFile, LText, TEncoding.UTF8);
+  end
   else Write(LText);
   Result:= EXIT_OK;
 end;

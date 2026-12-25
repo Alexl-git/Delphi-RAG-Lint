@@ -40,6 +40,7 @@ function FontSourceFiles(const pProject, pRoot: string): TArray<string>;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils
 , System.IOUtils
 , System.StrUtils
@@ -379,6 +380,7 @@ begin
       Write(Text)
     else
     begin
+      CreateFolderOf(pArgs.OutFile);
       TFile.WriteAllBytes(pArgs.OutFile, TEncoding.UTF8.GetBytes(Text));
       Writeln(Format('%s: %d font(s) in %d place(s), %d not known -> %s', [VERB_NAME, Length(Report.Fonts), Report.CountOf(fpkNamed),
         Length(Report.Places) - Report.CountOf(fpkNamed), pArgs.OutFile]));

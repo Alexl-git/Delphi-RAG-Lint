@@ -681,6 +681,7 @@ var
   Stream: TFileStream;
 begin
   Member:= if GEncoding = oeAscii then LossyMember(pSource) else '';
+  CreateFolderOf(pPath);
   Stream:= TFile.Create(pPath);
   try
     try

@@ -51,6 +51,7 @@ function BuildExplorerModel(const pDbPath: string; pSourceLinks: Boolean; const 
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.CLI.RenewHint,
   System.SysUtils, System.IOUtils, System.Math, DRagLint.Core.CliError, DRagLint.Index.Manifest, DRagLint.CLI.Common,
   DRagLint.CLI.HelpText, DRagLint.Explorer.Store, DRagLint.Explorer.Readme, DRagLint.Explorer.Overlay, DRagLint.Explorer.Share, DRagLint.Explorer.Areas, DRagLint.Explorer.Map,
@@ -250,7 +251,10 @@ begin
     var Model:= BuildExplorerModel(pArgs.DbPath, not pArgs.NoSourceLinks, pArgs.Findings, pArgs.ChangesSince);
     var Text:= if pArgs.Json then ExplorerJson(Model) + #10 else ExplorerPageHtml(Model, TourHtml(Model));
     if pArgs.OutFile <> '' then
-      TFile.WriteAllBytes(pArgs.OutFile, TEncoding.ASCII.GetBytes(Text))
+    begin
+      CreateFolderOf(pArgs.OutFile);
+      TFile.WriteAllBytes(pArgs.OutFile, TEncoding.ASCII.GetBytes(Text));
+    end
     else
       Write(Text);
     Writeln(ErrOutput, Format('%s: %d units, %d areas, %d tour steps, %.1f MB', [CVerb, Length(Model.Units), Length(Model.Areas),

@@ -22,6 +22,11 @@ function ParentDirOrEmpty(const pDir: string): string;
 /// died with 'Cannot create a file when that file already exists'. Thread-safe.</remarks>
 procedure CreateFolderIfMissing(const pDir: string);
 
+/// <summary>Makes the folder a file is about to be written to; every verb with an output file calls it.</summary>
+/// <param name="pFile">The file, absolute or relative to the current folder (`_D-RAG\x.sqlite`, `out.txt`).</param>
+/// <exception cref="EInOutError">The folder cannot be made; the message names it.</exception>
+procedure CreateFolderOf(const pFile: string);
+
 /// <summary>CreateFolderIfMissing that reports instead of raising: the replacement of ForceDirectories.</summary>
 /// <param name="pDir">The folder, with or without a trailing delimiter; '' = nothing to do.</param>
 /// <returns>True when the folder exists now; False when it cannot be made, with GetLastError set to the reason.</returns>
@@ -55,15 +60,17 @@ const
   RETRY_MS  = 10;
 begin
   if pDir = '' then Exit(True);
+  { ForceDirectories walks up to the parent of a relative path, which is an empty name in the end, and raises on it }
+  var Full: string:= ExpandFileName(pDir);
   { a failed try means somebody else made a level meanwhile, so one try per level is enough }
-  var Tries: Integer:= Max(MIN_TRIES, Length(pDir.Split([PathDelim])));
+  var Tries: Integer:= Max(MIN_TRIES, Length(Full.Split([PathDelim])));
   var Err: Cardinal:= 0;
   while Tries > 0 do
   begin
     Dec(Tries);
-    if ForceDirectories(pDir) then Exit(True);
+    if ForceDirectories(Full) then Exit(True);
     Err:= GetLastError;
-    if TDirectory.Exists(pDir) then Exit(True);
+    if TDirectory.Exists(Full) then Exit(True);
     Sleep(RETRY_MS);
   end;
   SetLastError(Err);
@@ -74,6 +81,11 @@ procedure CreateFolderIfMissing(const pDir: string);
 begin
   if not TryCreateFolder(pDir) then
     raise EInOutError.CreateFmt('cannot create the folder %s: %s', [pDir, SysErrorMessage(GetLastError)]);
+end;
+
+procedure CreateFolderOf(const pFile: string);
+begin
+  CreateFolderIfMissing(ExtractFilePath(ExpandFileName(pFile)));
 end;
 
 end.

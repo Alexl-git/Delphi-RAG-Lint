@@ -622,7 +622,8 @@ begin
     if not TFile.Exists(Pf) then Continue;
     var J:= AskEngine(Engine, ['resolve-dbs', '--project', Pf, '--json'], Code);
     try
-      if (J is TJSONObject) and SameIndexPath(TJSONObject(J).GetValue<string>('db', ''), pDb) then
+      { 2.8 D5FIX28: no answer = the project is in no manifest section, and pDb is the index beside it, where the convention puts it }
+      if (J = nil) or ((J is TJSONObject) and SameIndexPath(TJSONObject(J).GetValue<string>('db', ''), pDb)) then
         Exit(Format('& ''%s'' index --project ''%s'' --db ''%s''', [Engine, Pf, pDb]));
     finally
       J.Free;

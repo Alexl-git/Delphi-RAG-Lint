@@ -355,6 +355,7 @@ foreach ($plat in 'win64','win32') {
   Copy-Item (Join-Path $repo "rules\*.scm") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\*.json") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\rule-examples.jsonl") (Join-Path $stg "rules")
+  Copy-Item (Join-Path $repo "rules\compiler-needs.tsv") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\builtin-symbols.txt") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\enum-persist-sinks.txt") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\form-object-without-field.exempt.txt") (Join-Path $stg "rules")

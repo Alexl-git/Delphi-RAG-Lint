@@ -32,3 +32,7 @@ begin
   ANames.SaveToFile(AFileName, TEncoding.UTF8);
 end;
 ```
+
+## Delphi 5
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows. RaiseLastOSError came with Delphi 6. In Delphi 5 the routine is RaiseLastWin32Error.

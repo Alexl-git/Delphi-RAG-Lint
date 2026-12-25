@@ -25,3 +25,7 @@ begin
   ALines.SaveToFile(TPath.GetTempFileName, TEncoding.UTF8);
 end;
 ```
+
+## Delphi 5
+
+TPath and TFile came with Delphi 2010. In older versions call GetTempPath and GetTempFileName of the unit Windows. GetTempFileName creates the file and returns a name that nobody else has.

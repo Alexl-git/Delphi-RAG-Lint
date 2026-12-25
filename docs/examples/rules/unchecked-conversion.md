@@ -25,3 +25,7 @@ begin
     Result := 0;
 end;
 ```
+
+## Delphi 5
+
+The TryStrTo functions came with Delphi 6. In Delphi 5 use StrToIntDef for a whole number. For a date or an amount catch EConvertError and tell the user.

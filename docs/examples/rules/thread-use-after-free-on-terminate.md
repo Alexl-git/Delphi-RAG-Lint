@@ -39,3 +39,7 @@ begin
   end;
 end;
 ```
+
+## Delphi 5
+
+In older versions write a class that descends from TThread and put the work into its Execute. Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.

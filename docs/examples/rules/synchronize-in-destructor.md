@@ -46,3 +46,7 @@ begin
   inherited;
 end;
 ```
+
+## Delphi 5
+
+TThread.Queue and anonymous methods are not there. Post a message to the main window with PostMessage; it does not wait.

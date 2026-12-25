@@ -217,6 +217,7 @@ function UnexplainedLines(const ABook: IFixTierBook; const AFindings: TArray<TLi
 implementation
 
 uses
+  DRagLint.V280.CompilerNeeds,
   System.SysUtils
   , System.StrUtils
   , System.Math
@@ -283,7 +284,7 @@ end;
 function SuggestionTextOf(const ARuleId: string): string;
 begin
   var I: Integer:= IndexText(ARuleId, SUGGESTION_RULES);
-  Result:= if I < 0 then '' else SUGGESTION_TEXTS[I];
+  Result:= if I < 0 then '' else TCompilerNeeds.MessageFor(ARuleId, SUGGESTION_TEXTS[I]);
 end;
 
 { Does the fix of the rule change a result for some input at every place, or has nobody shown that it does not? A batch lists these rows, --fix-rule writes them. }

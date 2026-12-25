@@ -72,6 +72,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The rule cache keeps the 500 entries used last and none older than 30 days.
 
 ### Lint
+- **For code that must build on an older Delphi:** `rules\compiler-needs.tsv` says for every rule which Delphi its advice needs. With `--target-compiler` a rule is silent, gives the advice of the old compiler, or leaves out its repair when the target lacks what it needs. A repair adds `Math`, not `System.Math`, below Delphi XE2. 110 rule examples have a "Delphi 5" part. With a target below 13 some messages differ from 2.7, so a baseline made with such a target may show those findings as new once.
 - `--fix-rule commented-out-code` also deletes a comment of several lines when every line is code. A plain `--fix --apply` leaves it and lists it as possible; prose, a licence, a doc comment, a conditional or another comment inside stay in every case.
 - **`explain` shows a wrong and a right example for every rule**, and a form for Delphi 5 where it differs. The collection is `docs/examples/rules`, the wiki pages *Rule examples* and `rules/rule-examples.jsonl`.
 - `unbalanced-begin-end` finds one missing `end` and points at the block that is not closed; before, the final `end.` hid it.
@@ -109,6 +110,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `waitfor-synchronize-deadlock` (OFF) no longer reports `TThread.WaitFor` and `Free` on the main thread: the run-time library serves `Synchronize` while it waits there. It now reports `WaitForSingleObject` on the handle of such a thread, and `WaitFor` in a worker that holds a lock the main thread waits for.
 
 ### Fixed
+- `--db _D-RAG\X.sqlite` (a relative path without `.\`) creates the missing folder. The same holds for `--output` and for every other file a verb writes.
+- A project with only a `.dpr` or `.dpk`: a stale chart names the reindex command and the Reindex button works; `index` without `--target-compiler` keeps the compiler that the index was built for. `lint-all --project X.dpr` reports no unit that the `.dpr` lists as `unit-not-in-dpr`, and names the `.dpr` as the place to add a unit.
+- `usages`: a field given to a routine (`CurrToStr(Order.Total)`) was listed as a write. Now it is a read, or "maybe by reference" when the routine is not known.
 - `cycles --causes` left out a method of the other unit that is called without parentheses (`N := Obj.Total`).
 - `lint-all --fix --json --output <file>` writes the list of repairs to the file.
 - A `dl:ok commented-out-code` behind the end of a block comment of several lines counts.
