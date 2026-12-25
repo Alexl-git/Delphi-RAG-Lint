@@ -3293,6 +3293,47 @@ begin
   FillChar(GTaEntered, SizeOf(GTaEntered), 0);
 end;
 
+{ PREC28-B: True when the byte offset stands in a conditional branch that only a 32-bit compiler builds: the part under
+  a CPU32 / CPUX86 / WIN32 test, or the ELSE part of a CPU64 / CPUX64 / WIN64 test. A pointer fits an Integer there. }
+function InNarrowBranch(const ASrc: TBytes; AOffset: Cardinal): Boolean;
+const
+  DIRECTIVE  = '\{\$(IFDEF|IFNDEF|IFOPT|IFEND|IF|ELSEIF|ELSE|ENDIF)\b([^}]*)\}';
+  WIDE_NAME  = '^\s*(DEFINED\s*\(\s*)?(CPUX64|CPU64BITS|CPU64|WIN64)\s*\)?\s*$';
+  NARROW_NAME= '^\s*(DEFINED\s*\(\s*)?(CPUX86|CPU32BITS|CPU32|CPU386|WIN32)\s*\)?\s*$';
+type
+  TWidth = (twAny, twNarrow, twWide);
+begin
+  Result:= False;
+  if AOffset > Cardinal(Length(ASrc)) then Exit;
+  var Open: TStack<TWidth>:= TStack<TWidth>.Create;
+  try
+    for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(ASrc, 0, Integer(AOffset)), DIRECTIVE, [roIgnoreCase]) do
+    begin
+      var Word: string:= UpperCase(M.Groups[1].Value);
+      if MatchStr(Word, ['ENDIF', 'IFEND']) then
+      begin
+        if Open.Count > 0 then Open.Pop;
+        Continue;
+      end;
+      if MatchStr(Word, ['ELSE', 'ELSEIF']) then
+      begin
+        if Open.Count = 0 then Continue;
+        var Before: TWidth:= Open.Pop;
+        Open.Push(if Before = twWide then twNarrow else if Before = twNarrow then twWide else twAny);
+        Continue;
+      end;
+      var Width: TWidth:= if TRegEx.IsMatch(M.Groups[2].Value, WIDE_NAME, [roIgnoreCase]) then twWide
+        else if TRegEx.IsMatch(M.Groups[2].Value, NARROW_NAME, [roIgnoreCase]) then twNarrow else twAny;
+      if (Word = 'IFNDEF') and (Width <> twAny) then Width:= if Width = twWide then twNarrow else twWide;
+      Open.Push(Width);
+    end;
+    for var W: TWidth in Open do
+      if W = twNarrow then Exit(True);
+  finally
+    Open.Free;
+  end;
+end;
+
 class function TAstChecker.CheckTypeAware(const AFile: string; const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore; // dl:ok routine-nesting-depth@eba5 -- REVIEWED 2026-12-23 PROFILECERT26: the 31 nested routines predate this lane (it only added the AKeep parameter); hoisting them is a separate refactor
   const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
 var
@@ -4307,7 +4348,8 @@ var
           if (not Args.IsNull) and (Args.NamedChildCount >= 1) then
           begin
             A0:= Args.NamedChild(0);
-            if OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject')) then
+            if OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))
+               and not InNarrowBranch(PF.RawSrc, N.StartByte) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
@@ -4342,8 +4384,8 @@ var
             if OperandType(A0, T) then
             begin
               var Tl: string:= LowerCase(Trim(T));
-              if (Tl = 'nativeint') or (Tl = 'nativeuint') or (Tl = 'intptr') or (Tl = 'uintptr')  // dl:ok boolean-expression-complexity@740b -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-                 or (Tl = 'ptrint') or (Tl = 'ptruint') then
+              if ((Tl = 'nativeint') or (Tl = 'nativeuint') or (Tl = 'intptr') or (Tl = 'uintptr')  // dl:ok boolean-expression-complexity@740b -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+                 or (Tl = 'ptrint') or (Tl = 'ptruint')) and not InNarrowBranch(PF.RawSrc, N.StartByte) then
               begin
                 P:= Entity.StartPoint;
                 F:= Default(TLintFinding);
@@ -8578,6 +8620,22 @@ var
     end;
   end;
 
+  { PREC28-B: True when the command line is a local variable whose ONE assignment is a string literal: nothing of it is
+    built at run time. CreateProcessW wants a writable buffer, so a literal has to go through such a variable. }
+  function IsFixedLine(const A0, AProc: TTSNode): Boolean;
+  var
+    Cnt: Integer;
+    Rhs: TTSNode;
+  begin
+    var A: TTSNode:= UnwrapCast(A0);
+    if A.IsNull or AProc.IsNull or (A.NodeType <> 'identifier') then Exit(False);
+    AsgnCount.Clear;
+    AsgnRhs  .Clear;
+    CollectAssignments(AProc);
+    Result:= AsgnCount.TryGetValue(LowerCase(NodeStr(A)), Cnt) and (Cnt = 1)
+      and AsgnRhs.TryGetValue(LowerCase(NodeStr(A)), Rhs) and (Rhs.NodeType = 'literalString');
+  end;
+
   function CmdArgIndex(const ACallee: string; out AIdx: Integer): Boolean;
   begin
     Result:= True;
@@ -8691,6 +8749,7 @@ var
             Interp:= (not HasApp) and NamesAnInterpreter(A, Cur);
             Flag  := (not HasApp)
                      and (A.NodeType <> 'literalString')
+                     and (not IsFixedLine(A, Cur))
                      and (not ArgIsFixedSchemeUri(A, Cur))
                      and (not PinsQuotedProgram(A, Cur));
           end
@@ -8698,7 +8757,7 @@ var
             { WinExec takes a whole COMMAND LINE and has no application-name
               slot at all, so a non-literal there is injection by construction.
               Unchanged. }
-            Flag:= (A.NodeType <> 'literalString') and (not ArgIsFixedSchemeUri(A, Cur));
+            Flag:= (A.NodeType <> 'literalString') and (not IsFixedLine(A, Cur)) and (not ArgIsFixedSchemeUri(A, Cur));
 
           if Flag then
           begin

@@ -412,6 +412,9 @@ const
   NIL_WORD         = 'nil';
   { A call that ends the object's life, or hands the job to the object. }
   FREE_WORDS_RX    = '\b(free|destroy|release|disposeof|freeandnil|freeonterminate)\b';
+  CLASS_INTERFACED = 'tinterfacedobject';
+  { PREC28-B: a cast to an interface inside the with block hands the new object to a counted reference }
+  INTERFACE_CAST_RX = '\bI[A-Z]\w*\s*\(';
   SEV_WARNING      = 'warning';
   SEV_HINT         = 'hint';
   { Bits of the line in a position key; a column stays far below 2^20. }
@@ -679,6 +682,7 @@ type
       procedure CheckCast(const ANode: TTSNode);
       procedure CheckWith(const ANode: TTSNode);
       function OwnRefCountClasses: TArray<string>;
+    function CountsReferences(const AClass: TTypeFacts): Boolean;
       function SelfType(const AAssignLhs: TTSNode): TExprType;
       procedure CheckAssign(const ANode: TTSNode);
       function SymbolOf(AId: Int64): TSymbol;
@@ -1728,6 +1732,7 @@ begin
     if Cls.HasAncestor(CLASS_COMPONENT) and (not Args.IsNull) and (Args.NamedChildCount > 0)
        and not SameText(Text(Args.NamedChild(0)).Trim, NIL_WORD) then Continue; { an owner takes it }
     if TRegEx.IsMatch(Text(Body), FREE_WORDS_RX, [roIgnoreCase]) then Continue;
+    if CountsReferences(Cls) and TRegEx.IsMatch(Text(Body), INTERFACE_CAST_RX) then Continue;
     Emit(WITH_ON_TEMPORARY_RULE, Ent,
       Format('with on a new %s that nothing frees: the object has no name once the block ends, so it leaks. Hold it in a variable, or free it in the block.', [Cls.Name]));
   end;
@@ -1742,6 +1747,15 @@ begin
       if S.ParentId > 0 then FOwnRefCount:= FOwnRefCount + [FStore.GetSymbolById(S.ParentId).Name.ToLower];
   end;
   Result:= FOwnRefCount;
+end;
+
+{ PREC28-B: a TInterfacedObject, or a descendant of a class with a counter of its own. }
+function TRefTypeScan.CountsReferences(const AClass: TTypeFacts): Boolean;
+begin
+  if AClass.HasAncestor(CLASS_INTERFACED) then Exit(True);
+  for var S: string in OwnRefCountClasses do
+    if AClass.HasAncestor(S) then Exit(True);
+  Result:= False;
 end;
 
 function TRefTypeScan.SelfType(const AAssignLhs: TTSNode): TExprType;

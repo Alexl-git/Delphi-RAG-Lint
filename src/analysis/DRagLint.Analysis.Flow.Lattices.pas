@@ -1884,6 +1884,15 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
     Result := (Base.NodeType = 'exprSubscript') and (Base.ChildByField('entity').NodeType = 'identifier') and not IsPointerTypeText(TypeText);
   end;
 
+  { 2.8 PREC28-B: `Read(Bytes[0], SizeOf(Bytes))` and `S.ReadBuffer(Buf[0], N)` with several overloads: no signature
+    answers, but a routine named Read.. or Recv.. fills the array element it is handed. Definite assignment only. }
+  function IsReadBuffer(const AEntity, AArg: TTSNode): Boolean;
+  begin
+    if AEntity.IsNull or (AArg.NodeType <> 'exprSubscript') or not Assigned(AIsRecordMethodDef) then Exit(False);
+    var Name: string := NodeStr(if AEntity.NodeType = 'exprDot' then AEntity.ChildByField('rhs') else AEntity, ASrc);
+    Result := StartsText('Read', Name) or StartsText('Recv', Name);
+  end;
+
   procedure Walk(const N: TTSNode; AAfterDot: Boolean);  // dl:ok deep-nesting@c288, too-many-exit-points@47d0, cyclomatic-complexity@a908, cognitive-complexity@d358 -- deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 6 Exits (max 5), cyclomatic-complexity: measured 45 (max 30), cognitive-complexity: measured 88 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   var I, Idx: Integer; K: string; ArgsN, Arg, Lhs, Ent: TTSNode;
       CalleeNm: string; Mode: TParamMode; IsNamedArg: Boolean;
@@ -2088,7 +2097,7 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
               is withdrawn, so an earlier genuine read of X in the same item
               survives. }
             if (Idx >= 0) and (not BaseWasRead)
-               and (IsAddrOfExpr(Arg) or (Mode = pmVar) or (Mode = pmOut)) then
+               and (IsAddrOfExpr(Arg) or (Mode = pmVar) or (Mode = pmOut) or ((Mode = pmUnknown) and IsReadBuffer(Ent, Arg))) then
             begin
               var RP: Integer := AReads.IndexOf(Idx);
               if RP >= 0 then AReads.Delete(RP);

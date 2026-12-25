@@ -553,6 +553,13 @@ type
     /// <param name="AVar">Lower-case name of the pointer.</param>
     /// <returns>True only for direct neighbours; anything between them may have filled the record already.</returns>
     function IsFreshBlockPair(const N: TTSNode; const AName, AVar: string): Boolean;
+    /// <summary>True when N clears a local variable or an out parameter with zeros before the routine names it.</summary>
+    /// <param name="N">The call node.</param>
+    /// <param name="ARoutine">The routine that holds the call.</param>
+    /// <param name="AName">Lower-cased name of the called routine.</param>
+    /// <param name="AVar">Lower-cased name of the cleared variable.</param>
+    /// <returns>False inside a loop, for a var parameter and for Result.</returns>
+    function IsFirstTouch(const N, ARoutine: TTSNode; const AName, AVar: string): Boolean;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
@@ -678,6 +685,7 @@ const
   RULE_TEMP    = 'pchar-of-temporary';
   RULE_CPROC   = 'createprocess-readonly-commandline';
   RULE_MANAGED = 'managed-type-raw-memory';
+  FILL_ARG_COUNT = 3; { FillChar(Buffer, Count, Value) }
   RULE_RAWLEAK = 'raw-memory-leak';
   RULE_HLEAK   = 'handle-leak';
   RULE_CHARS   = 'char-count-as-bytes';
@@ -882,7 +890,7 @@ begin
     'tbytes', 'tstringdynarray', 'tintegerdynarray']) then
     Exit(True);
   if StartsStr('tarray<', T) or StartsStr('arrayof', T) then Exit(True);
-  if StartsStr('string[', T) or StartsStr('^', T) then Exit(False);
+  if (T = 'shortstring') or StartsStr('string[', T) or StartsStr('^', T) then Exit(False);
   if StartsStr('array[', T) or StartsStr('packedarray[', T) then
   begin
     P:= Pos(']of', T);
@@ -1355,6 +1363,57 @@ begin
   Result:= StartsStr('getmem(' + AVar + ',', Before) or StartsStr(AVar + ':=allocmem(', Before) or StartsStr(AVar + ':=getmemory(', Before);
 end;
 
+{ PREC28-B: N clears AVar with zeros before any other statement of the routine names it, outside a loop, and AVar is a
+  local variable or an out parameter: its strings are still nil there, so nothing is dropped. }
+function TMemRun.IsFirstTouch(const N, ARoutine: TTSNode; const AName, AVar: string): Boolean;
+
+  function Declares(const ADecl: TTSNode): Boolean;
+  begin
+    for var K: Integer:= 0 to ADecl.NamedChildCount - 1 do
+      if IsIdent(ADecl.NamedChild(K)) and (LowerCase(NodeStr(ADecl.NamedChild(K))) = AVar) then Exit(True);
+    Result:= False;
+  end;
+
+  function StartsNil: Boolean;
+  begin
+    for var I: Integer:= 0 to ARoutine.NamedChildCount - 1 do
+      if ARoutine.NamedChild(I).NodeType = 'declVars' then
+        for var J: Integer:= 0 to ARoutine.NamedChild(I).NamedChildCount - 1 do
+          if Declares(ARoutine.NamedChild(I).NamedChild(J)) then Exit(True);
+    var Params: TTSNode:= ARoutine.ChildByField('header').ChildByField('args');
+    if not Params.IsNull then
+      for var I: Integer:= 0 to Params.NamedChildCount - 1 do
+        if Declares(Params.NamedChild(I)) then Exit(StartsStr('out', LowerText(Params.NamedChild(I))));
+    Result:= False;
+  end;
+
+  function NamedBefore(const X: TTSNode): Boolean;
+  begin
+    if X.IsNull or (X.StartByte >= N.StartByte) then Exit(False);
+    if IsIdent(X) then Exit(LowerCase(NodeStr(X)) = AVar);
+    for var I: Integer:= 0 to X.NamedChildCount - 1 do
+      if NamedBefore(X.NamedChild(I)) then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  Result:= False;
+  if ARoutine.IsNull or (ARoutine.NodeType <> 'defProc') then Exit;
+  var Args: TArray<TTSNode>:= CallArgs(N);
+  if AName = 'fillchar' then
+  begin
+    if (Length(Args) < FILL_ARG_COUNT) or not MatchStr(LowerText(Args[FILL_ARG_COUNT - 1]), ['0', '#0', '$0', '$00']) then Exit;
+  end
+  else if AName <> 'zeromemory' then Exit;
+  var Up: TTSNode:= N.Parent;
+  while (not Up.IsNull) and (Up.StartByte > ARoutine.StartByte) do
+  begin
+    if MatchStr(Up.NodeType, ['while', 'repeat', 'for', 'foreach']) then Exit;
+    Up:= Up.Parent;
+  end;
+  Result:= StartsNil and not NamedBefore(ARoutine.ChildByField('body'));
+end;
+
 procedure TMemRun.CheckManagedRaw(const N: TTSNode; const AName: string);
 var
   Args   : TArray<TTSNode>;
@@ -1411,6 +1470,7 @@ begin
     if (X = '') or not IsManagedType(X, 0) then Continue;
     if RoutineHasCallOn(R, ['initialize', 'finalize'], LowerCase(NodeStr(V))) then Continue;
     if IsFreshBlockPair(N, AName, LowerCase(NodeStr(V))) then Continue;
+    if IsFirstTouch(N, R, AName, LowerCase(NodeStr(V))) then Continue;
     EmitAt(N, RULE_MANAGED, Format('%s on ''%s'' of type %s, which holds strings, interfaces or dynamic arrays: ' +
       'the references are overwritten or dropped without reference counting (leak or double free). Use ' +
       'Default(T), assignment, New/Dispose or Initialize/Finalize instead.', [NodeStr(N.ChildByField('entity')), NodeStr(V), X]),

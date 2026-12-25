@@ -4773,6 +4773,7 @@ end; // function
   and nothing here runs until a unit is otherwise about to be reported. }
 const
   CInlineIndexTrigger      = '#index';       { no identifier can collide with it }
+  DFM_MODULE_KEY           = '#dfm:';        { + the lower-cased name before the dot of a .dfm value }
   CInlineAccessorPrefixLen = 3;              { 'Get' / 'Set' }
   CRefKindIndexAccess      = 'index-access';
   CAttributeSuffix         = 'attribute';
@@ -5726,6 +5727,13 @@ var
     if Lt > 1 then ASet.AddOrSetValue(LowerCase(Copy(AName, 1, Lt - 1)), True);
   end;
 
+  { PREC28-B: the names a text .dfm reads a member of, 'DataSet = OrderModule.Orders'. }
+  procedure AddDfmModules(const APath: string; ASet: TDictionary<string, Boolean>);
+  begin
+    for var M: TMatch in TRegEx.Matches(TFile.ReadAllText(APath, TEncoding.ANSI), '^\s*[\w.]+ = ([A-Za-z_]\w*)\.[A-Za-z_]', [roMultiLine]) do
+      ASet.AddOrSetValue(DFM_MODULE_KEY + LowerCase(M.Groups[1].Value), True);
+  end;
+
   { The whole-graph sites ask AWholeGraph when the caller supplied one (the
     `lint <file>` rule cache); otherwise they compute here, exactly as before. }
   function WholeGraph(const AId: string): TArray<TLintFinding>;
@@ -6178,6 +6186,7 @@ begin
             { v161 FP-SCOPE: the sibling .dfm instantiates a DevExpress (Tcx / Tdx) component -> the IDE re-adds
               cx* / dx* units to uses whatever the .pas names (see IsIdeRequiredUnit). }
             var DfmHasDx: Boolean:= False;
+            var DfmTextRead: Boolean:= False;
             if FileExists(DfmPath) then
               for var DfmSym in AStore.FindSymbolsByFile(DfmPath) do
                 if DfmSym.Kind in [skForm, skComponent] then
@@ -6216,6 +6225,16 @@ begin
                 end;
               if (not UsesAnyExport) and RefdUnitStems.ContainsKey('#inline:' + LowerCase(U.UnitName)) then UsesAnyExport:= True; { UNUSEDUNIT-INLINE }
               if (not UsesAnyExport) and InlineNeeds.Proves(UsesList, RefdUnitStems, U.UnitName) then UsesAnyExport:= True; { v156 FP-PR: needed for inline expansion (H2443) }
+              { PREC28-B: 'DataSet = OrderModule.Orders' in the sibling .dfm is a use of the unit of OrderModule. The text is
+                read once, and only when a finding would follow. }
+              if (not UsesAnyExport) and (not DfmTextRead) and FileExists(DfmPath) then
+              begin
+                DfmTextRead:= True;
+                AddDfmModules(DfmPath, RefdUnitStems);
+              end;
+              if (not UsesAnyExport) and DfmTextRead then
+                for var ExportName: string in UnitExports.Keys do
+                  if RefdUnitStems.ContainsKey(DFM_MODULE_KEY + ExportName) then UsesAnyExport:= True;
               if not UsesAnyExport then
               begin
                 UF:= Default(TLintFinding);

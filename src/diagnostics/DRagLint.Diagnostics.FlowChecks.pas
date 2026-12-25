@@ -6396,16 +6396,23 @@ end;
 { 2.8 PREC28-B: True when the platform library declares ATypeText as a record and nothing else, and -- with a member
   name -- that record has a callable member of that name. Asked only when the project index does not know the type:
   `var M: TMarshaller; .. M.AsAnsi(S)`, `Ctx.GetType(..)` on a TRttiContext. }
-function LibraryRecordMethod(const ALibStore: ISymbolStore; const ATypeText, AMember: string): Boolean;
+function LibraryRecordMethod(const ALibStore: ISymbolStore; const ATypeText, AMember: string; ADepth: Integer = 0): Boolean;
+const
+  MAX_ALIAS_DEPTH = 4;
 begin
   Result := False;
-  if ALibStore = nil then Exit;
+  if (ALibStore = nil) or (ADepth > MAX_ALIAS_DEPTH) then Exit;
   var Leaf: string := Trim(ATypeText);
   Leaf := Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
   if (Leaf = '') or (Leaf.IndexOfAny([' ', '[', '<', '^']) >= 0) then Exit;
+  var Records: Integer := 0;
+  var Target: string := '';
   for var S: TSymbol in ALibStore.FindSymbolsByNameAnyCase(Leaf) do
   begin
-    if S.Kind in [skClass, skInterface, skEnum, skTypeAlias] then Exit(False);
+    if S.Kind in [skClass, skInterface, skEnum] then Exit(False);
+    { TPoint = System.Types.TPoint names the record again, TDeviceMode = TDeviceModeW another one }
+    if (S.Kind = skTypeAlias) and not SameText(Copy(S.Signature, LastDelimiter('.', S.Signature) + 1, MaxInt), Leaf) then Target := S.Signature;
+    if S.Kind = skRecord then Inc(Records);
     if (S.Kind <> skRecord) or Result then Continue;
     Result := AMember = '';
     if not Result then
@@ -6414,6 +6421,22 @@ begin
       Result := (M.Id > 0) and CanBeCallTarget(M.Kind);
     end;
   end;
+  if (Records = 0) and (Target <> '') then Result := LibraryRecordMethod(ALibStore, Target, AMember, ADepth + 1);
+end;
+
+{ 2.8 PREC28-B: True when a helper of the record ATypeText, in the project or in the library, has a routine AMember:
+  R.Init(3) on a TRect starts the record just as a method of its own does. }
+function RecordHelperMethod(const AStores: array of ISymbolStore; const ATypeText, AMember: string): Boolean;
+begin
+  Result := False;
+  var Leaf: string := Copy(Trim(ATypeText), LastDelimiter('.', Trim(ATypeText)) + 1, MaxInt);
+  for var St: ISymbolStore in AStores do
+    if St <> nil then
+      for var Edge: THelperEdge in St.FindHelpersOfType(Leaf) do
+      begin
+        var M: TSymbol := St.FindChildSymbolByName(Edge.HelperSymbolId, AMember);
+        if (M.Id > 0) and CanBeCallTarget(M.Kind) then Exit(True);
+      end;
 end;
 
 function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;  // dl:ok data-clump@50cd -- REVIEWED 2026-12-23 USEAFTERFREE25: (callee name, argument index, store, library store) are the existing oracle lookup's own parameters, moved verbatim out of Check; a record for them is a unit-wide refactor
@@ -7918,7 +7941,9 @@ begin
         if not Verifying then Miss := True;
         if not IsRecordType(ATypeText, AStore, AFileId) then
         begin
-          if AStore.ResolveTypeCategory(ATypeText, AFileId) = tcUnknown then Result := LibraryRecordMethod(ALibStore, ATypeText, AMemberName);
+          if AStore.ResolveTypeCategory(ATypeText, AFileId) = tcUnknown then
+            Result := LibraryRecordMethod(ALibStore, ATypeText, AMemberName) or ((AMemberName <> '')
+              and LibraryRecordMethod(ALibStore, ATypeText, '') and RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
           Exit;
         end;
         { An EMPTY member name asks only "is this a record type" -- the `with Rec
@@ -7930,7 +7955,7 @@ begin
           is the whole answer -- unlike ResolveMemberOnType's class ancestor
           climb, which does not apply here. }
         MemSym := AStore.FindChildSymbolByName(RecSym.Id, AMemberName);
-        if MemSym.Id <= 0 then Exit;
+        if MemSym.Id <= 0 then Exit(RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
         Result := CanBeCallTarget(MemSym.Kind);
         finally
           { Stored in the finally for the same reason as IsManagedType: this

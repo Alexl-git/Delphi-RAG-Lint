@@ -31,7 +31,9 @@ type
     [TestCase('leak: the pointer leaves in an integer', 'raw-memory-leak,prec28b_memop,uLeak.pas,1')]
     [TestCase('dtor: no ancestor has a destructor', 'missing-inherited-dtor,prec28b_ctor,uDtors.pas,2')]
     [TestCase('message: DoExit is the default work of CM_EXIT', 'message-handler-without-inherited,prec28b_msg,uMsg.pas,2')]
-    [TestCase('before assignment: an address, a cast target and a library record are no reads', 'used-before-assignment,prec28b_uba,uUbaStorage.pas,7')]
+    [TestCase('before assignment: an address, a cast target and a library record are no reads', 'used-before-assignment,prec28b_uba,uUbaStorage.pas,8')]
+    [TestCase('before assignment: a record helper routine and an alias of a library record', 'used-before-assignment,prec28b_rechelper,uHelperStart.pas,3')]
+    [TestCase('result not set: a record helper routine and a with block set it', 'function-result-not-set,prec28b_rechelper,uHelperResult.pas,1')]
     [TestCase('swallowed: RaiseOuterException raises', 'try-except-swallowed,prec28b_swallow,uOuterRaise.pas,1')]
     [TestCase('leak: another routine, raise, an interface or an array takes the object', 'object-leak,prec28b_leak,uLeakOwner.pas,2')]
     [TestCase('private member: type arguments are a use, a resolution clause is no member', 'unused-private-member,prec28b_privmem,uPrivMember.pas,2')]
@@ -50,6 +52,22 @@ type
     [TestCase('out param: a bare inherited sets it', 'out-param-not-set,prec28b_mixed,uOutParam.pas,1')]
     [TestCase('local: an interface kept for its reference', 'write-only-local,prec28b_mixed,uKeepAlive.pas,1')]
     [TestCase('debug text: Login is no log routine', 'outputdebugstring,prec28b_mixed,uDebugNames.pas,3')]
+    [TestCase('pointer cast: a 32-bit branch is no Win64 mistake', 'win64-pointer-cast,prec28b_narrow,uNarrowPointer.pas,2')]
+    [TestCase('count cast: a 32-bit branch is no Win64 mistake', 'nativeint-truncation,prec28b_narrow,uNarrowCount.pas,1')]
+    [TestCase('recursion: another overload is not the routine', 'unconditional-recursion,prec28b_recursion,uRecursion.pas,2')]
+    [TestCase('with: a counted object handed to an interface', 'with-on-temporary,prec28b_with,uWithNew.pas,1')]
+    [TestCase('missing uses: values of a nameless enumeration', 'unit-missing-from-uses,prec28b_setvalues,uSetValues.pas,1')]
+    [TestCase('parentheses: a comment after the bracket', 'redundant-parentheses,prec28b_mixed,uParens.pas,2')]
+    [TestCase('result by name: a local spelled like the method', 'pascal-style-result,prec28b_mixed,uOwnName.pas,1')]
+    [TestCase('range test: a character has no InRange', 'manual-inrange,prec28b_mixed,uCharRange.pas,2')]
+    [TestCase('money: a scale amount is a factor', 'money-as-float,prec28b_mixed,uAmounts.pas,2')]
+    [TestCase('raw memory: cleared before the first use', 'managed-type-raw-memory,prec28b_rawmem,uFirstTouch.pas,3')]
+    [TestCase('byte count: a ShortString is no reference', 'wrong-size-memory-op,prec28b_memop,uShortText.pas,1')]
+    [TestCase('bare program: the application name decides', 'process-bare-exe-name,prec28b_mixed,uStartTool.pas,1')]
+    [TestCase('command line: one literal in a variable', 'unsafe-shellexecute,prec28b_mixed,uFixedLine.pas,1')]
+    [TestCase('cipher: declaring a value uses nothing', 'weak-cipher,prec28b_mixed,uCipherMode.pas,2')]
+    [TestCase('money: a parameter prefix is no part of the word', 'money-as-float,prec28b_mixed,uPrices.pas,2')]
+    [TestCase('unused unit: the form file reads its module', 'unused-unit-in-uses,prec28b_dfmunit,uOrderForm.pas,1')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
   end;
 
@@ -96,7 +114,8 @@ end;
 // positive-control: null-compare, managed-type-raw-memory, manual-min-max, message-handler-without-inherited, missing-inherited-ctor, missing-inherited-dtor, not-assigned-interface, object-leak,
 // positive-control: property-references-itself, raw-memory-leak, read-never-assigned, self-assignment, try-except-swallowed, referenced-never-set, unprotected-object-free, unused-private-member, used-before-assignment, wrong-size-memory-op,
 // positive-control: virtual-method-in-constructor, type-name-prefix, property-getter-with-effect, query-in-loop, missing-begin-update, stream-read-result-ignored,
-// positive-control: unsafe-string-api, unreadable-literal, out-param-not-set, write-only-local, outputdebugstring
+// positive-control: unsafe-string-api, unreadable-literal, out-param-not-set, function-result-not-set, redundant-parentheses, pascal-style-result, manual-inrange, write-only-local, outputdebugstring, win64-pointer-cast, nativeint-truncation
+// positive-control: unconditional-recursion, with-on-temporary, unit-missing-from-uses, money-as-float, process-bare-exe-name, unsafe-shellexecute, weak-cipher, unused-unit-in-uses
 procedure TDLTV280Prec28BTest.HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
 begin
   var Work: string:= TDLWorkDir.New('v280prec28b');

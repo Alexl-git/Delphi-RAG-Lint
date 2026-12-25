@@ -107,6 +107,7 @@ type
     procedure CollectLocals(const N: TTSNode);
     procedure CountProcs(const N: TTSNode);
     function ProcKey(const AHeader: TTSNode; out AMethod: string): string;
+    function CanBeSelf(const AHeader, AHit: TTSNode; const AMethod: string): Boolean;
     function IsExitStmt(const S: TTSNode): Boolean;
     function ExprCallsSelf(const N: TTSNode; const AName: string; AIsFunc: Boolean): TTSNode;
     procedure CheckWhile(const N: TTSNode);
@@ -713,6 +714,42 @@ begin
   end;
 end;
 
+{ PREC28-B: False when AHit cannot be the routine itself. A parameter spelled like the routine is that parameter, and a
+  call with too few or too many arguments goes to an overload, also one whose body is not in this file. }
+function TCfRun.CanBeSelf(const AHeader, AHit: TTSNode; const AMethod: string): Boolean;
+var
+  Args, Param, TypeN: TTSNode;
+  I, J, Least, Most, Given: Integer;
+begin
+  if FLocals.ContainsKey(AMethod) then Exit(False);
+  Least:= 0;
+  Most := 0;
+  Args := AHeader.ChildByField('args');
+  if not Args.IsNull then
+    for I:= 0 to Args.NamedChildCount - 1 do
+    begin
+      Param:= Args.NamedChild(I);
+      if Param.NodeType <> 'declArg' then Continue;
+      TypeN:= Param.ChildByField('type');
+      for J:= 0 to Param.NamedChildCount - 1 do
+      begin
+        if (Param.NamedChild(J).NodeType <> 'identifier')
+          or ((not TypeN.IsNull) and (Param.NamedChild(J).StartByte >= TypeN.StartByte)) then Continue;
+        Inc(Most);
+        if not Txt(Param).Contains('=') then Inc(Least);
+      end;
+    end;
+  Given:= 0;
+  if AHit.NodeType = 'exprCall' then
+  begin
+    Args:= AHit.ChildByField('args');
+    if not Args.IsNull then
+      for I:= 0 to Args.NamedChildCount - 1 do
+        if not IsTrivia(Args.NamedChild(I)) then Inc(Given);
+  end;
+  Result:= (Given >= Least) and (Given <= Most);
+end;
+
 { redundant-continue-exit (routine part) and unconditional-recursion. }
 procedure TCfRun.CheckProc(const N: TTSNode);
 var
@@ -758,7 +795,7 @@ begin
         Break;
       if not Hit.IsNull then Break;
     end;
-    if not Hit.IsNull then
+    if (not Hit.IsNull) and CanBeSelf(Header, Hit, Method) then
       EmitAt(Hit, 'unconditional-recursion',
         Format('"%s" calls itself on every path through its body -- the recursion has no base case', [Method]),
         'warning');

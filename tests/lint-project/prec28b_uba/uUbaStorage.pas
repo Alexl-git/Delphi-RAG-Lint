@@ -13,6 +13,14 @@ type
     Year : Word;
     Month: Word;
   end;
+  TSource = class
+    procedure Read(var ABuffer; ACount: Integer); overload;
+    procedure Read(const AText: string; ACount: Integer); overload;
+    procedure Write(const ABuffer; ACount: Integer); overload;
+    procedure Write(const AText: string; ACount: Integer); overload;
+    procedure Skip;
+    procedure Lost;
+  end;
   THolder = class
     Value: Integer;
   end;
@@ -166,6 +174,37 @@ var
   Name: array [0 .. 9] of Char;
 begin
   Result:= Name; // HIT
+end;
+
+procedure TSource.Read(var ABuffer; ACount: Integer);
+begin
+end;
+
+procedure TSource.Read(const AText: string; ACount: Integer);
+begin
+end;
+
+procedure TSource.Write(const ABuffer; ACount: Integer);
+begin
+end;
+
+procedure TSource.Write(const AText: string; ACount: Integer);
+begin
+end;
+
+procedure TSource.Skip;
+var
+  Bytes: array [0 .. 7] of Byte;
+begin
+  Read(Bytes[0], SizeOf(Bytes));
+  Self.Read(Bytes[0], 4);
+end;
+
+procedure TSource.Lost;
+var
+  Bytes: array [0 .. 7] of Byte;
+begin
+  Write(Bytes[0], 4); // HIT
 end;
 
 end.

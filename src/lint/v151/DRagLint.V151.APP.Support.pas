@@ -1432,10 +1432,13 @@ const
   CIPHER_RE =
     '\b(?:TDCP_(?:des|3des|rc2|rc4|rc5)|cmECB|CALG_(?:DES|3DES|3DES_112|RC2|RC4)|BCRYPT_(?:DES|3DES|3DES_112|RC2|RC4)_ALGORITHM|' +
     'BCRYPT_CHAIN_MODE_ECB|EVP_(?:des|rc2|rc4)\w*|EVP_\w+_ecb|DES_ecb_encrypt|TIdBlockCipherIntercept)\b(?!\s*=\s*(?:class|\$|\d))';
+  { PREC28-B: the name stands in the value list of an enumeration being declared: 'TMode = (cmCBC, cmECB' uses nothing }
+  OWN_ENUM_RE = '(?:;|\btype)\s*\w+\s*=\s*\([^()]*$';
 var
   M: TMatch;
 begin
   for M in TRegEx.Matches(ASrc.Masked, CIPHER_RE, [roIgnoreCase]) do
+    if not TRegEx.IsMatch(Copy(ASrc.Masked, 1, M.Index - 1), OWN_ENUM_RE, [roIgnoreCase]) then
     AOut.Add(MakeFinding(ASrc, APath, RULE_WEAK_CIPHER, 'warning',
       'The cipher or mode ' + M.Value + ' is broken or leaks plaintext structure (DES, 3DES, RC2, RC4, ECB) -- use AES in GCM or CBC mode with a random IV.',
       M.Index + 1, M.Index + 1 + M.Length));

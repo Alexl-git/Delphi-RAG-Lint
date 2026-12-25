@@ -57,4 +57,4 @@
  (#any-of? @fn "FillChar" "ZeroMemory")
  (#eq? @sz "SizeOf")
  (#eq? @v @v2)
- (#declared-type? @v "^(System\\.)?([Ss]tring|[A-Za-z]*String|TBytes|TArray<.*>|array of .*|(?-i:I[A-Z][a-z]\\w*))$"))
+ (#declared-type? @v "^(System\\.)?([Ss]tring|(?!Short)[A-Za-z]*String|TBytes|TArray<.*>|array of .*|(?-i:I[A-Z][a-z]\\w*))$"))

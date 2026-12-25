@@ -2799,7 +2799,10 @@ var
          (PT <> 'declConst') and (PT <> 'constInline') and
          (N.NamedChildCount >= 1) and (not FollowsGenericArgs(N)) then
       begin
-        var Inner: TTSNode:= N.NamedChild(0);
+        { 2.8 PREC28-B: a comment right after the bracket is a named child too; it is not the single term }
+        var First: Integer:= 0;
+        while (First < N.NamedChildCount - 1) and (N.NamedChild(First).NodeType = 'comment') do Inc(First);
+        var Inner: TTSNode:= N.NamedChild(First);
         if Inner.NodeType = 'exprParens' then
           EmitAt(N, 'redundant-parentheses', 'Redundant nested parentheses', 'hint')
         else if Inner.NamedChildCount = 0 then
