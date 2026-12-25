@@ -2,7 +2,8 @@ unit DRagLint.CLI.Site;
 
 { drag-lint 1.60 -- lane SITE (G-77 S3, PLAN-160 item 3; owner default Q160-7 A): the `site` verb.
 
-    drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]
+    drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]
+    drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides
 
   Writes a static API reference site of one project index (DRagLint.Site.Generator): a hub page with the unit /
   class tree and a search box, one page per unit and one per class / interface with their DocInsight text, members
@@ -17,7 +18,7 @@ unit DRagLint.CLI.Site;
 interface
 
 /// <summary>Runs `drag-lint site ...` from the process command line (ParamStr(2) onwards).</summary>
-/// <returns>0 = site written; 1 = failure (the index cannot be read, dot.exe is missing or failed, a file cannot be
+/// <returns>0 = site written, or --check-guides found no dead link; 1 = --check-guides found one, or failure (the index cannot be read, dot.exe is missing or failed, a file cannot be
 /// written); 2 = usage error or refusal (no --db / --project, no --output, a bad --max-pages, no index for the project,
 /// an output folder that is not empty and holds no site marker); 3 = unknown flag.</returns>
 /// <remarks>
@@ -43,7 +44,7 @@ uses
   System.SysUtils, DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- DRAGLINT_VERSION is the engine version the hub page names
   DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText, DRagLint.Charts.Tools,  // dl:ok uses-global-census@e3e3 -- REVIEWED v160 INT: the site verb needs one shared const of Charts.Tools; moving it is a refactor of its own
-  DRagLint.Site.Generator;
+  DRagLint.Site.Generator, DRagLint.Site.Guides;
 
 const
   CVerb = 'site';
@@ -52,23 +53,25 @@ const
   CExitUsage = 2;
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
-  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]';
+  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]' +
+    sLineBreak + '       drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides';
 
 type
-  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource);
+  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource, sfGuides, sfCheckGuides);
 
 const
   SITE_FLAG_NAMES: array[TSiteFlag] of string = ('--db', '--project', '--output', '--out', '--max-pages', '--help',
-    '--output-encoding', '--full', '--source');
-  SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding];
+    '--output-encoding', '--full', '--source', '--guides', '--check-guides');
+  SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding, sfGuides];
 
 type
   TSiteArgs = record
-    DbPath, Project, OutDir: string;
+    DbPath, Project, OutDir, GuidesDir: string;
     MaxPages: Integer;
     ShowHelp: Boolean;
     Full: Boolean;
     Source: Boolean;
+    CheckGuides: Boolean;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -136,6 +139,8 @@ begin
       sfHelp: pArgs.ShowHelp:= True;
       sfFull: pArgs.Full:= True;
       sfSource: pArgs.Source:= True;
+      sfGuides: pArgs.GuidesDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
+      sfCheckGuides: pArgs.CheckGuides:= True;
       sfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
     end;
     Inc(I);
@@ -164,11 +169,33 @@ begin
   end;
 end;
 
+{ the links of the guides without a site: one line per dead link, for a build server }
+function RunCheckGuides(const pArgs: TSiteArgs): Integer;
+begin
+  try
+    var Count: Integer;
+    var Problems:= CheckGuides(pArgs.DbPath, pArgs.GuidesDir, Count);
+    for var P in Problems do
+      Writeln(P);
+    Writeln(Format('%s: %d guide(s) checked, %d link(s) without a target', [CVerb, Count, Length(Problems)]));
+    Result:= if Length(Problems) = 0 then CExitOk else CExitFail;
+  except
+    on E: ESiteGuides do
+      Result:= Usage(E.Message);
+    on E: Exception do
+      Result:= Fail(E.Message);
+  end;
+end;
+
 function Execute(var pArgs: TSiteArgs): Integer;
 begin
   if (pArgs.DbPath = '') and (pArgs.Project = '') then
     Exit(Usage('give --db <project.sqlite> or --project <x.dproj>'));
-  if pArgs.OutDir = '' then
+  if pArgs.CheckGuides and (pArgs.GuidesDir = '') then
+    Exit(Usage('--check-guides needs --guides <dir>'));
+  if pArgs.CheckGuides and (pArgs.OutDir <> '') then
+    Exit(Usage('--check-guides writes nothing: leave --output out'));
+  if not pArgs.CheckGuides and (pArgs.OutDir = '') then
     Exit(Usage('give --output <dir>'));
   Result:= ResolveDb(pArgs);
   if Result <> CExitOk then
@@ -176,6 +203,8 @@ begin
   if not FileExists(pArgs.DbPath) then
     Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint ' +
       RenewIndexArgs(pArgs.DbPath, nil, '', pArgs.Project) + ', or pass --db' else '')));
+  if pArgs.CheckGuides then
+    Exit(RunCheckGuides(pArgs));
   var Opts:= Default(TSiteOptions);
   Opts.DbPath:= pArgs.DbPath;
   Opts.OutDir:= pArgs.OutDir;
@@ -183,6 +212,7 @@ begin
   Opts.EngineVersion:= DRAGLINT_VERSION;
   Opts.Full:= pArgs.Full;
   Opts.Source:= pArgs.Source;
+  Opts.GuidesDir:= pArgs.GuidesDir;
   try
     Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
   except
@@ -196,6 +226,12 @@ begin
     if pArgs.Source then
       Writeln(Format('%s: %d source page(s); %d unit(s) without one (the file is gone or changed after it was indexed)', [CVerb,
         R.SourcePages, R.UnitPages - R.SourcePages]));
+    if pArgs.GuidesDir <> '' then
+    begin
+      for var P in R.GuideProblems do
+        Writeln(ErrOutput, P);
+      Writeln(Format('%s: %d guide page(s); %d link(s) without a target', [CVerb, R.GuidePages, Length(R.GuideProblems)]));
+    end;
     if R.TotalPages > R.Pages then
       Writeln(Format('%s: --max-pages %d: %d of %d page(s) written; names without a page are not linked', [CVerb,
         pArgs.MaxPages, R.Pages, R.TotalPages]));
@@ -204,6 +240,8 @@ begin
     Result:= CExitOk;
   except
     on E: ESiteOutDir do
+      Result:= Usage(E.Message);
+    on E: ESiteGuides do
       Result:= Usage(E.Message);
     on E: Exception do
       Result:= Fail(E.Message);

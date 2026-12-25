@@ -32,6 +32,10 @@ type
     SearchName: string;
     /// <summary>Plain text the search shows beside the name.</summary>
     SearchText: string;
+    /// <summary>What the search calls the page; '' = area.</summary>
+    SearchKind: string;
+    /// <summary>Plain text whose words the search finds too; not in search-index.json.</summary>
+    SearchBody: string;
     /// <summary>HTML inside the header element.</summary>
     Header: string;
     /// <summary>HTML before the chart.</summary>

@@ -11745,8 +11745,8 @@
       "title": "site",
       "about": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "wikiPage": "site",
-      "usage": "site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]",
-      "summary": "Static API reference site of one project index (offline HTML files, no server):\nindex.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\\<unit>.html and\ntypes\\<class>.html = one page per unit and per class / interface with its DocInsight text\n(summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:\nuses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to\nits page, the centre opens the declaration via draglint://). Per routine / property: callers\n(= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;\nper form: its .dfm event wiring (= wiring). Same index -> byte-identical files.\n--output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental\n(changed files only, unchanged charts reused, gone pages removed; --full lays out every chart\nagain). --max-pages N caps the pages (unit order); a cut name is not linked.\n--source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their\nentries; a unit whose file changed after it was indexed is left out and counted.\nNeeds Graphviz dot.exe (found as for ask). Read-only for the index.\nExit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,\nno --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.",
+      "usage": "site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]",
+      "summary": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "writes": true,
       "params": [
         {
@@ -11785,8 +11785,65 @@
         },
         {
           "name": "--source",
-          "help": "--source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their entries; a unit whose file changed after it was indexed is left out and counted.",
+          "help": "also write a page with the highlighted source text of each unit.",
           "kind": "switch"
+        },
+        {
+          "name": "--guides",
+          "arg": "<dir>",
+          "help": "also make a page of every Markdown file below this folder, linked both ways with the reference.",
+          "kind": "path-dir"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "site",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "site",
+      "title": "site",
+      "about": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
+      "wikiPage": "site",
+      "usage": "site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides",
+      "summary": "Static API reference site of one project index (offline HTML files, no server):\nindex.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\\<unit>.html and\ntypes\\<class>.html = one page per unit and per class / interface with its DocInsight text\n(summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:\nuses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to\nits page, the centre opens the declaration via draglint://). Per routine / property: callers\n(= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;\nper form: its .dfm event wiring (= wiring). Same index -> byte-identical files.\n--output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental\n(changed files only, unchanged charts reused, gone pages removed; --full lays out every chart\nagain). --max-pages N caps the pages (unit order); a cut name is not linked.\n--source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their\nentries; a unit whose file changed after it was indexed is left out and counted.\n--guides adds guides\\<name>.html for every .md file below <dir>: [[Unit.TClass.Member]] links to its entry,\n[[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages\nof the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.\n--check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.\nNeeds Graphviz dot.exe (found as for ask). Read-only for the index.\nExit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,\nno --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<project.sqlite>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--guides",
+          "arg": "<dir>",
+          "help": "also make a page of every Markdown file below this folder, linked both ways with the reference.",
+          "kind": "path-dir",
+          "required": true
+        },
+        {
+          "name": "--check-guides",
+          "help": "write nothing: list every link of the guides that leads nowhere as file(line), exit 1 when there is one.",
+          "kind": "switch",
+          "required": true
         }
       ],
       "exclusive": [
@@ -13492,8 +13549,8 @@
       "title": "Project Explorer",
       "about": "Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source",
       "wikiPage": "explorer",
-      "usage": "explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]",
-      "summary": "Project Explorer: one offline HTML file with the units, classes and routines of the project by area.\nOwn code only: the units the project file names and those below their folders; the header counts the units left out.\nWithout --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).\n--findings colours the map by the findings of a lint-all --json document, --changes-since by the commits\nsince a revision or day. Coverage that import-coverage stored beside the index is used without a flag.\n--no-source-links leaves out every full path and source link, for a file that leaves the team.\n--wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,\nmap.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder\nmust be new, empty or an earlier wiki or site; a re-run writes only changed files.\nSame index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.\nExit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,\nor an index without own units (nothing is written); 3 = unknown flag.",
+      "usage": "explorer (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir> [--guides <dir>]]",
+      "summary": "Project Explorer: one offline HTML file with the units, classes and routines of the project by area.\nOwn code only: the units the project file names and those below their folders; the header counts the units left out.\nWithout --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).\n--findings colours the map by the findings of a lint-all --json document, --changes-since by the commits\nsince a revision or day. Coverage that import-coverage stored beside the index is used without a flag.\n--no-source-links leaves out every full path and source link, for a file that leaves the team.\n--wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html,\nmap.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder\nmust be new, empty or an earlier wiki or site; a re-run writes only changed files.\n--guides adds the Markdown files below that folder as pages of the wiki, as `site --guides` does.\nSame index and README -> byte-identical output. Read-only for the index; needs Graphviz only for --wiki.\nExit 0 = written; 1 = index unreadable, file not writable or no Graphviz for --wiki; 2 = usage, no index, unreadable findings or history,\nor an index without own units (nothing is written); 3 = unknown flag.",
       "params": [
         {
           "name": "--db",
@@ -13543,6 +13600,12 @@
           "name": "--wiki",
           "arg": "<dir>",
           "help": "--wiki writes a folder of linked pages instead: index.html = project overview, areas\\<area>.html, map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder must be new, empty or an earlier wiki or site; a re-run writes only changed files.",
+          "kind": "path-dir"
+        },
+        {
+          "name": "--guides",
+          "arg": "<dir>",
+          "help": "with --wiki: also make a page of every Markdown file below this folder, linked both ways with the reference.",
           "kind": "path-dir"
         }
       ],
