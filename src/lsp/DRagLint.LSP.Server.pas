@@ -2650,6 +2650,7 @@ implementation
 
 uses
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
+  DRagLint.Core.JobObject, { CreateProcessOwnHandles }
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }
@@ -4960,7 +4961,7 @@ begin
         Exe:= GetEnvironmentVariable('ComSpec');
       end;
       UniqueString(Cmd);
-      if CreateProcess(PChar(Exe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then
+      if CreateProcessOwnHandles(PChar(Exe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then
       begin
         CloseHandle(Pi.hThread);
         Run.Process:= Pi.hProcess;
@@ -7864,7 +7865,7 @@ begin
     if FStartProject <> '' then Cmd:= Cmd + ' --project "' + StringReplace(FStartProject, '"', '', [rfReplaceAll]) + '"';
     if FStartPlatform <> '' then Cmd:= Cmd + ' --platform "' + StringReplace(FStartPlatform, '"', '', [rfReplaceAll]) + '"';
     UniqueString(Cmd);
-    if not CreateProcess(PChar(ChildExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then Exit;
+    if not CreateProcessOwnHandles(PChar(ChildExe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then Exit;
     try
       if not WaitFullRulesChild(Pi.hProcess, HOut, Budget, AFile, ARule = '') then
       begin

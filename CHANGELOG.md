@@ -115,6 +115,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - When WebView2 is installed but does not start, the chart window shows the reason the viewer gives, and the chart opens in the browser.
 - The question for a target in the Reports menu, and three other dialogs, showed their text squeezed into a narrow column.
 - Reports on a unit that no index covers offer to register the active project and to build its index.
+- RAD Studio and DL Console could wait for ever for the end of a command that ran beside the language server: a program started at that moment held the output of the command open. A started program now inherits its own three handles only.
 - Dialogs of the plugin follow the resolution of the screen (150 % and more), also the refactoring, Find Command, report, class and column windows.
 - When several indexes cover the unit in the editor, the one of the active project is used.
 - **DL Console works beside any editor.** `dl-console --file <unit> --line <n> --column <n> --word <name>` opens it at the cursor of the editor that starts it, and a second start uses the open window; Settings has ready choices to open a finding in VS Code, RAD Studio or Notepad++. The wiki page "Using drag-lint without the Delphi IDE" shows the set-up, also for old Delphi versions; Delphi 5 itself was not tried.
