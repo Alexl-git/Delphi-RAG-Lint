@@ -41,3 +41,7 @@ Earlier builds registered `charts\src\Register-DragLintProtocol.ps1`, which copi
 ## Related
 
 [Charts and the IDE](Charts-and-the-IDE), [ask](ask). Guards: `tests\dltester\areas\ps2512\DLT.Ps2512.ProtocolVerb.pas` (DLTester area ps2512).
+
+## Help on the command line
+
+`drag-lint-open.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.

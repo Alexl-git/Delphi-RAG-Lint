@@ -1,0 +1,6 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV270Hints27Test.Command_NamesQuerySubcommand
+TDLTV270Hints27Test.QuerySubcommand_NamesTopVerb
+TDLTV270Hints27Test.StaleNote_DprOnly
+TDLTV270Hints27Test.StaleNote_ManifestSection

@@ -6,6 +6,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.7.0 -- unreleased
 
 ### Command line and MCP server
+- A verb typed one level wrong is named: `query find-callees` answers `did you mean: drag-lint find-callees ...`, and `find-callers` points to `query find-callers`. The exit code stays 2.
+- The "index is stale" note and the other re-index hints (also in MCP answers) name the command that renews that index: `index --all --only <section>` for a manifest section, else `index --project` with the real .dproj, .dpr or .dpk.
+- The GUI programs (field repository, DL console, rule editor, settings, project setup, viewer, link handler) print help for `--help`, `-h`, `/?` and their version for `--version`, then exit; started without a console they show it in a message box. An unknown switch no longer opens a window.
 - `query find-callers` lists the .dfm events bound to a handler (`OnClick = Button1Click`), marked `[event-binding]`; in the plain form the total says how many of its rows they are. They are not calls: `--calls-only` leaves them out. `find_callers` of the MCP server lists them too and takes `calls_only`.
 - Six more read-only MCP tools: `uses_audit`, `unit_cycles`, `call_tree`, `type_ancestors`, `helpers_of` and `happens_before`.
 - `mcp-config --home-dir <folder>` wins over the environment variable `CLAUDE_CONFIG_DIR`; it was ignored for Claude Code when the variable was set.

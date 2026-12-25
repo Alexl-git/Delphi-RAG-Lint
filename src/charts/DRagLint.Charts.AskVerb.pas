@@ -254,6 +254,7 @@ function RunAskVerbFromCommandLine: Integer;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.SysUtils, System.IOUtils, System.JSON, System.StrUtils
   , DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Index.Freshness
   , DRagLint.Core.CliError  // dl:unit DRagLint.Core.CliError accepted -- the stale-index reason constant travels with CliErrorLine, which formats it
@@ -590,6 +591,9 @@ function TAskRun.ReindexCommand(const pDb: string): string;
 var
   Code: Integer;
 begin
+  { a database a manifest section writes is renewed by that section (the plugin parses this form too) }
+  var Sections: TArray<string>:= SectionsWritingDb(pDb);
+  if Length(Sections) = 1 then Exit(Format('& ''%s'' index --all --only %s', [ParamStr(0), Sections[0]]));
   for var P in PairSet.Pairs do
     if SameIndexPath(P.Sql, pDb) and (P.SqlSection <> '') then
       Exit(Format('& ''%s'' index --all --only %s', [Engine, P.SqlSection]));

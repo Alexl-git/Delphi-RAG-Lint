@@ -63,6 +63,7 @@ function RunSbomVerb: Integer;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, System.StrUtils, FireDAC.Comp.Client, FireDAC.Stan.Param,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
@@ -1433,8 +1434,8 @@ begin
   if not ResolveProjectIndex(pOpts, LManifest) then
     Exit(CExitUsage);
   if not FileExists(pOpts.DbPath) then
-    Exit(Usage('no index for this project: ' + pOpts.DbPath + ' -- run: drag-lint index --project ' +
-      pOpts.Project + ', or pass --db'));
+    Exit(Usage('no index for this project: ' + pOpts.DbPath + ' -- run: drag-lint ' +
+      RenewIndexArgs(pOpts.DbPath, nil, '', pOpts.Project) + ', or pass --db'));
   if pOpts.Catalogue = '' then
     pOpts.Catalogue:= ExtractFilePath(ParamStr(0)) + CCatalogueFile;
   LCatalogue:= TSbomCatalogue.Create;

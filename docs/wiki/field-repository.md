@@ -840,3 +840,7 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
   1.52, so the run-time `FIB$` readers of an application still need their Firebird copy.
 * `repo info` of a file that is not a repository, and every other failure, print one line on
   stderr starting with `repo <verb>:` and exit 1.
+
+## Help on the command line
+
+`dl-field-repo.exe` and `dl-field-repo-std.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.

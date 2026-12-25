@@ -89,6 +89,8 @@ function Run: Integer;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
+  DRagLint.CLI.VerbHint,
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime,
   Winapi.Windows
@@ -4638,8 +4640,7 @@ begin
   Writeln(ErrOutput, 'the database''s own scope -- silently, and until the next section rebuild.');
   Writeln(ErrOutput, '');
   Writeln(ErrOutput, 'Use instead:');
-  Writeln(ErrOutput, '  drag-lint index --project <file.dproj> --db ' + ADbPath);
-  Writeln(ErrOutput, '  drag-lint index --all --only <Section>');
+  Writeln(ErrOutput, '  drag-lint ' + RenewIndexArgs(ADbPath));
 end;
 
 { 1.70 FIXR1 test seams of a failed index --all section (ReleaseFailedSection). }
@@ -7223,32 +7224,6 @@ begin
     if not (L.StartsWith('v=') or L.StartsWith('schema=') or (L = FP_LIMB_MIXED)) then Result:= Result + L + ';';
 end;
 
-{ The project files a project index may have been built from, the likeliest first: for the .dpr / .dpk it
-  holds (the one its project_tag names; the .dproj itself is not a row) the .dproj beside it, then the
-  file itself; else a .dproj of that name in the folder of an indexed file (a MainSource not named like
-  its .dproj is no row either); else the .dproj at the database's proper place. Empty = none is on disk. }
-function ProjectFilesOfStore(const AStore: ISymbolStore; const ADbPath: string): TArray<string>;
-begin
-  Result:= nil;
-  var Tag: string:= Trim(AStore.GetMetaValue(PROJECT_TAG_KEY));
-  for var FS: TFileStamp in AStore.GetAllFileStamps do
-    if MatchText(ExtractFileExt(FS.Path), ['.dproj', '.dpr', '.dpk']) and
-       ((Tag = '') or SameText(Tag, SanitizeProjectTag(TPath.GetFileNameWithoutExtension(FS.Path)))) then
-      for var Candidate: string in [ChangeFileExt(FS.Path, '.dproj'), FS.Path] do
-        if TFile.Exists(Candidate) and not MatchText(Candidate, Result) then Result:= Result + [Candidate];
-  if (Length(Result) = 0) and (Tag <> '') then
-  begin
-    var Folders: TArray<string>:= nil;
-    for var FS: TFileStamp in AStore.GetAllFileStamps do
-      if not MatchText(ExtractFileDir(FS.Path), Folders) then Folders:= Folders + [ExtractFileDir(FS.Path)];
-    for var Folder: string in Folders do
-      if TDirectory.Exists(Folder) then
-        for var Candidate: string in TDirectory.GetFiles(Folder, '*.dproj') do
-          if SameText(Tag, SanitizeProjectTag(TPath.GetFileNameWithoutExtension(Candidate))) then Result:= Result + [Candidate];
-  end;
-  if (Length(Result) = 0) and (ProjectOfDb(ADbPath) <> '') then Result:= [ProjectOfDb(ADbPath)];
-end;
-
 { 1.54.1 CONSOLE: does the program this run lints for have a console? AProjectPath (--project) names it, else
   the project index does (its project_tag: a folder or library index names no program). The answer is computed
   at the first call and kept for the run. }
@@ -7860,7 +7835,7 @@ begin
   if (Refusal <> '') and not AArgs.ResolveOnly then
   begin
     Writeln(ErrOutput, 'ERROR: index: refusing to index one file into the project index ', ResolvedDb, ': ', Refusal, '.');
-    Writeln(ErrOutput, '       Nothing was parsed. Run: drag-lint index --project <file.dproj> --db "', ResolvedDb, '"');
+    Writeln(ErrOutput, '       Nothing was parsed. Run: drag-lint ', RenewIndexArgs(ResolvedDb));
     Exit(2);
   end;
   Indexer.SetPreprocess(not NoPp, IdxBuild.Profile, IndexProfileDigest(IdxBuild)); { 1.67 COND-EXT: file_build.profile_digest }
@@ -8272,7 +8247,7 @@ begin
     if (DbScanType = '') and (not DbWasEmpty) then
       Writeln(ErrOutput, 'NOTE: this database records no scan_type (it predates the stamp), so a '
                        + 'folder scan cannot be refused on evidence. If it is a PROJECT index, stop '
-                       + 'and re-run as `index --project <file.dproj> --db <db>` or '
+                       + 'and re-run as `index --project <file.dproj|.dpr|.dpk> --db <db>` or '
                        + '`index --all --only <Section>` -- a folder walk would add every loose .pas '
                        + 'beneath the folder and then adopt that widened set as the scope.');
   end;
@@ -11219,7 +11194,7 @@ begin
   if (Length(AArgs.DbPaths) = 0) and (Length(PathsToScan) > 0) and not AnyDbSchemaCurrent(PathsToScan) then
   begin
     Writeln(ErrOutput, 'ERROR: query: every database the manifest resolved is at an OLD SCHEMA -- nothing was answered.');
-    Writeln(ErrOutput, '       Migrate them: drag-lint index --project <x.dproj> --db <db> (project index)');
+    Writeln(ErrOutput, '       Migrate them: drag-lint index --all (manifest indexes) or index --project <file.dproj|.dpr|.dpk> --db <db>');
     Writeln(ErrOutput, '                 or: drag-lint index <dir> --db <db>              (library index)');
     Exit(2);
   end;
@@ -11728,6 +11703,9 @@ begin
   if AArgs.SubCommand <> '' then
   begin
     Writeln('ERROR: unknown query subcommand: ', AArgs.SubCommand);
+    var Typed: string:= AArgs.SubCommand; { through a local: featuregen takes a routine handed SubCommand for a sub-verb dispatcher }
+    var Hint: string:= TopVerbHint(Typed);
+    if Hint <> '' then Writeln(Hint);
     Exit(2);
   end;
 
@@ -21661,9 +21639,9 @@ begin
   Result:= (Why <> '') and AArgs.Apply;
   if Why <> '' then
     Writeln(ErrOutput, Format('doc: %s -- %s is running or did not finish, so callers, reads and exceptions may be missing from the facts.%s ' +
-      'If no index run is at work on it, finish it: drag-lint index --project <file.dproj> --db "%s" ' +
+      'If no index run is at work on it, finish it: drag-lint %s ' +
       '(a project index), drag-lint index <folder> (a folder index), or drag-lint index <file> --rebuild (a one-file index).',
-      [(if Result then 'REFUSED' else 'WARN'), Why, (if Result then ' NOTHING was written.' else ''), AArgs.DbPath]));
+      [(if Result then 'REFUSED' else 'WARN'), Why, (if Result then ' NOTHING was written.' else ''), RenewIndexArgs(AArgs.DbPath)]));
 end;
 
 // v(PHASE A2 + ruling D-2): the doc verbs' recovery step when the applier's
@@ -21764,8 +21742,8 @@ begin
     Named:= Named + (if Named = '' then '' else ', ') + AStale[I];
   Writeln(ErrOutput, Format('doc: REFUSED -- %d file(s) this run reads facts from changed since it was indexed (%s). ' +
     'Their line numbers no longer match the text, so exception and call facts would cite the wrong routines. ' +
-    'NOTHING was rendered or written. Reindex first: drag-lint index --project <file.dproj> --db %s',
-    [Length(AStale), Named, ADbPath]));
+    'NOTHING was rendered or written. Reindex first: drag-lint %s',
+    [Length(AStale), Named, RenewIndexArgs(ADbPath)]));
   Result:= 1;
 end;
 
@@ -21815,8 +21793,8 @@ begin
     if DoIndexForDoc(AArgs, IndexArgs) = 0 then Continue;
     ARefused:= AArgs.Apply and not AArgs.DocStrip;
     Writeln(ErrOutput, Format('doc: %s -- the rescan of %s FAILED; the facts stored for it do not match the source.%s',
-      [(if ARefused then 'REFUSED' else 'WARN'), F, (if ARefused then ' NOTHING was written. Reindex first: drag-lint index --project ' +
-       '<file.dproj> --db "' + AArgs.DbPath + '"' else '')]));
+      [(if ARefused then 'REFUSED' else 'WARN'), F, (if ARefused then ' NOTHING was written. Reindex first: drag-lint ' +
+       RenewIndexArgs(AArgs.DbPath) else '')]));
   end;
   var Ok: Boolean;
   var Fresh: ISymbolStore:= OpenReadOnlyStore(AArgs.DbPath, Ok);
@@ -22067,8 +22045,8 @@ begin
       Named:= Named + (if Named = '' then '' else ', ') + AStaleSrc[I];
     Writeln(ErrOutput, Format('doc: WARN -- %d file(s) this run reads facts from changed since it was indexed (%s). ' +
       'This PREVIEW may cite the wrong routines; --apply refuses until the index is fresh: ' +
-      'drag-lint index --project <file.dproj> --db %s (or --apply --reindex).',
-      [Length(AStaleSrc), Named, AArgs.DbPath]));
+      'drag-lint %s (or --apply --reindex).',
+      [Length(AStaleSrc), Named, RenewIndexArgs(AArgs.DbPath)]));
   end;
   Applied:= AArgs.Apply and (Length(ARes.Edits) > 0);
   // v(PHASE A2): the batch paths compute every edit from ONE snapshot, so a
@@ -24287,34 +24265,14 @@ begin
   end;
 end;
 
-{ The reindex command the naming autofix prints when the index is stale for
-  the target file. ALWAYS a project-form command, never `index <dir> --db`: a
-  folder target against a project DB adds every loose .pas under the folder and
-  adopts that widened set as the DB's scope, permanently (repo CLAUDE.md).
-
-  The project file: --project; else the manifest section that owns ADbPath;
-  else the _D-RAG convention, <dir>\_D-RAG\<base>.sqlite -> <dir>\<base>.dproj
-  or .dpr (unlike IfdefProjectFile, a bare .dpr is a valid --project target
-  here). The first candidate that exists on disk wins. With none, the manifest
-  form `index --all --only <Section>` is named instead. }
+{ The reindex command the naming autofix prints when the index is stale for the target file: a project form
+  or the manifest section, never `index <dir> --db` against a project DB (RenewIndexArgs). --project first,
+  else the manifest's project file, else the _D-RAG convention. }
 function NamingReindexHint(const AArgs: TArgs; const ADbPath: string): string;
-var
-  AnchorDir: string;
-  Cands    : TArray<string>;
 begin
-  Cands:= [AArgs.ProjectPath];
-  if ADbPath <> '' then
-  begin
-    Cands:= Cands + [ManifestProjectFileForDb(ADbPath)];
-    AnchorDir:= AnchorDirForDb(ADbPath);
-    if AnchorDir <> '' then
-      for var Ext: string in ['.dproj', '.dpr'] do
-        Cands:= Cands + [TPath.Combine(AnchorDir, ChangeFileExt(ExtractFileName(ADbPath), Ext))];
-  end;
-  for var C: string in Cands do
-    if (C <> '') and TFile.Exists(C) then
-      Exit(Format('drag-lint index --project "%s" --db "%s"', [ExpandFileName(C), ExpandFileName(ADbPath)]));
-  Result:= Format('drag-lint index --all --only <Section> (the manifest section that owns "%s")', [ADbPath]);
+  var Project: string:= AArgs.ProjectPath;
+  if (Project = '') and (ADbPath <> '') then Project:= ManifestProjectFileForDb(ADbPath);
+  Result:= 'drag-lint ' + RenewIndexArgs(ADbPath, nil, '', Project);
 end;
 
 { The project folder a lint run is anchored to: --project when given, else the
@@ -35925,11 +35883,12 @@ begin
       end;
     end // if
     else begin
-      WriteCliError(CLI_ERR_UNKNOWN_VERB, 'unknown command: ' + Args.Command, Args.AsJson, 'verb', Args.Command);
+      var Meant: string:= QuerySubHint(Args.Command);
+      WriteCliError(CLI_ERR_UNKNOWN_VERB, 'unknown command: ' + Args.Command + (if Meant <> '' then ' -- ' + Meant else ''), Args.AsJson, 'verb', Args.Command);
       if not Args.AsJson then
       begin
         Writeln(ErrOutput, 'ERROR: unknown command: ', Args.Command);
-        PrintHelp;
+        if Meant <> '' then Writeln(ErrOutput, Meant) else PrintHelp;
       end;
       Result:= 2;
     end;

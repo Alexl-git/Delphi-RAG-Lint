@@ -84,7 +84,7 @@ type
       /// <param name="ADbPath"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''; FProbeNote;
-      /// FreshnessNote(Rep, ADbPath).</returns>
+      /// StaleIndexNote(Rep, AStore, ADbPath).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.ResolveStore (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.StoreForQName (DRagLint.MCP.Server.pas)</para>
@@ -608,6 +608,7 @@ type
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
@@ -1428,8 +1429,8 @@ begin
   if not IsSchemaReadable(Found) then // 150 SC: the schema read gate
   begin
     AError:= Format('index schema v%d < v%d in %s: the index was built by an older drag-lint -- nothing was answered. Update it: ' +
-      '"drag-lint index --project <file.dproj> --db <db>" for a project index, or ' +
-      '"drag-lint index <dir> --db <db>" for a library index', [Found, SCHEMA_READ_MIN, ADbPath]);
+      '"drag-lint %s" for a project index, or ' +
+      '"drag-lint index <dir> --db <db>" for a library index', [Found, SCHEMA_READ_MIN, ADbPath, RenewIndexArgs(ADbPath)]);
     Result:= nil;
   end;
 end;
@@ -1458,7 +1459,7 @@ begin
   AStore.IsSchemaCurrent(StoredSchema, EngineSchema);
   var Built: string:= AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
   if IsOlderIndex(StoredSchema, Built) then Result:= 'drag-lint: note: ' + OlderIndexSentence(ADbPath, StoredSchema, Built, AStore.GetMetaValue('scan_type'), OLDER_INDEX_ANSWERS)
-  else if Rep.Verdict = fvStale then Result:= FreshnessNote(Rep, ADbPath);
+  else if Rep.Verdict = fvStale then Result:= StaleIndexNote(Rep, AStore, ADbPath);
   { 2.6: first, because it is the stronger statement: files or edges are missing, not just old }
   var RunNote: string:= IndexRunNote(ADbPath, AStore.GetMetaValue(INDEX_RUN_STATE_META_KEY));
   if RunNote <> '' then Result:= 'drag-lint: note: ' + RunNote + (if Result = '' then '' else sLineBreak + Result);

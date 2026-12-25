@@ -70,3 +70,7 @@ drag-lint index --project C:\Projects\MyApp\MyApp.dproj --db C:\Projects\MyApp\_
 ```
 This indexes MyApp as its Release build even while the IDE has Debug active,
 and re-parses the database the next time the choice changes.
+
+## Help on the command line
+
+`drag-lint-config.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.

@@ -5,6 +5,8 @@ program ConvRulesEditor;
   file that `drag-lint convert-apply` consumes; it does NOT convert. }
 
 uses
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   System.SysUtils
   , System.Classes
   , System.IOUtils
@@ -267,10 +269,32 @@ begin
   Result:= TFile.Exists(APath);
 end;
 
+{ The command line of --help; the header comment above the constants has the details of each switch. }
+function CmdSpec: TDLCmdSpec; // dl:ok dpr-declares-routine@63b5 -- REVIEWED 2026-12-25 HINTS27: beside the other command line readers of this program file
+begin
+  Result.Tool:= 'ConvRulesEditor';
+  Result.ValueSwitches:= ['--from-platform', '--to-platform', '--form', '--project-db', '--convert-request',
+    '--rules-folder', '--write-capabilities'];
+  Result.FlagSwitches:= nil;
+  Result.Help:= 'Usage: ConvRulesEditor [<rules file>] [switches]' + sLineBreak +
+    'The editor of component conversion rules.' + sLineBreak +
+    '  --from-platform win32|win64|both, --to-platform win32|win64|both' + sLineBreak +
+    '  --form <file.dfm|.pas>      a form to load at start' + sLineBreak +
+    '  --project-db <index.sqlite> the project index' + sLineBreak +
+    '  --convert-request <file>    the request file of the IDE plugin' + sLineBreak +
+    '  --rules-folder <folder>     rules folder of such a request' + sLineBreak +
+    '  --write-capabilities <file> write what this editor can do and exit';
+end;
+
 var
   Form: TConvRulesForm;
+  CmdExit: Integer;
 begin
-  // --write-capabilities <file>: the IDE plugin's probe. Answered before any
+  if HandleCmdLine(CmdSpec, CmdExit) then
+  begin
+    ExitCode:= CmdExit;
+    Exit;
+  end;  // --write-capabilities <file>: the IDE plugin's probe. Answered before any
   // window or engine child exists, so an old build (which opens its window
   // instead) and a new one are told apart by the file appearing within seconds.
   if ArgValue('--write-capabilities') <> '' then

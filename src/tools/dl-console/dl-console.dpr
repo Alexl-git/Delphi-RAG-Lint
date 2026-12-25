@@ -23,6 +23,8 @@ program dl_console;
   It is NOT called dl-console.res: msbuild writes a file of that name itself on every build. }
 
 uses
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
   {$IFDEF DL_EUREKALOG}
   EMemLeaks,
@@ -86,7 +88,29 @@ uses
 
 {$R 'dl-console-app.res'}
 
+const
+  { the second line of ValueSwitches from '--file' on: start at the cursor of another editor }
+  VALUE_SWITCHES: array[0..13] of string = ('--engine', '--project', '--state', '--save-to', '--commands', '--url-log',
+    '--open-log', '--open-with', '--show', '--view-host', '--error-log-dir', '--file', '--line', '--word');
 begin
+  var Spec: TDLCmdSpec;
+  Spec.Tool := 'dl-console';
+  Spec.ValueSwitches := ['--column'];
+  for var S: string in VALUE_SWITCHES do
+    Spec.ValueSwitches := Spec.ValueSwitches + [S];
+  Spec.FlagSwitches := ['--test-names', '--test-raise', '--new-window'];
+  Spec.Help := 'Usage: dl-console [--project <App.dproj>] [--engine <drag-lint.exe>] [--show "<command>"]' + sLineBreak +
+    'A window for every drag-lint command.' + sLineBreak +
+    '  --state <file>    where the window keeps its history' + sLineBreak +
+    '  --save-to <file>  the file "Save" writes without asking' + sLineBreak +
+    '  --open-with <cmd> editor for a double-clicked row, e.g. "code -g {file}:{line}"' + sLineBreak +
+    '  --view-host <exe> the chart viewer';
+  var Code: Integer;
+  if HandleCmdLine(Spec, Code) then
+  begin
+    ExitCode := Code;
+    Exit;
+  end;
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the first form }
