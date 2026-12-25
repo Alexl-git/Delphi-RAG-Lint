@@ -3,142 +3,142 @@ reviewmarker__run_review_marker_prose	no review-marker-unused in the /// doc tag
 reviewmarker__run_review_marker_prose	bare-except on row <*> is SUPPRESSED by its marker	TDLMiscReviewMarkerProseTest.RealMarkerSuppresses	exe	auto 1.00
 reviewmarker__run_review_marker_prose	row <*> is reported as unverifiable (no @hash), proving the marker was READ	TDLMiscReviewMarkerProseTest.RealMarkerReadAsUnverifiable	exe	auto 0.89
 reviewmarker__run_review_marker_prose	review-marker-unused still fires on the own-line marker (row <*>)	TDLMiscReviewMarkerProseTest.StrandedStillReported	exe	auto 0.88
-reviewmarker__run_review_marker_tests	hash is 4 chars	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	hash is lowercase hex	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	1 case+space insensitive	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	2 real edit changes hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	3 comments excluded	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	3b block comment excluded	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	4 literal case is significant	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	4b literal doubled-quote survives	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	directive is code, not comment	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	5 one marker parsed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	5 rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	5 hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	5 reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	6 two markers parsed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	6 second rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	6 second hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	6 reason shared	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	7 hashless marker parsed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	7 rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	7 hash empty	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	8 no marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	8b empty line	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	9 marker inside a literal is not a marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	marker tag is case-insensitive	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10 colon form yields exactly one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10 rule id stops at the colon	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10 hash empty	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10 reason keeps its comma	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10b colon after hash yields one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10b rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10b hash survives	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10b reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10c two rules parsed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10c first rule	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10c second rule	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10c reason shared	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10d dash-first yields one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10d rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10d colon stays in the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10e colon-first yields one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10e rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10e dash stays in the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10f two // dl:ok comments yield two markers	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10f first rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10f first hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10f first reason ends at the second tag	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10f second rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10f second reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10g three entries across two comments	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10g first reason empty	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10g third rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10g third reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10h prose dl:ok is not a second marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10h prose reason kept whole	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10i both dl:ok comments kept	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10i untouched comment byte for byte	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10i merged entries	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10i refreshed hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10i reasons stay with their own rule	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	insert produces one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	inserted hash matches the line	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	inserted rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	inserted reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	insert preserves the code	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	insert leaves indentation	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10 merge gives two markers	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10 still exactly one dl:ok comment	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	10 original reason preserved	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	re-marking same rule is idempotent	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	11 no trailing whitespace	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	11 pure 7-bit ASCII	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	hash stable across insertion	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	12 precondition: marker is stale	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	12 re-allow refreshes the hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	12 re-allow does not duplicate the rule	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	12 re-allow still one dl:ok comment	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	12 re-allow preserves the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	12 re-allow keeps the code	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	12 re-allow keeps indentation	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	12 re-allow stays 7-bit ASCII	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	12 re-allow leaves no trailing space	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	13 matching re-allow is a byte no-op	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	14 precondition: two stale markers	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	14 both markers survive the refresh	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	14 clicked rule is refreshed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	14 neighbour keeps its stale hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	14 neighbour is still reported stale	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	15 hashless marker gains a hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P1 all-zero is a placeholder	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P1b any run of zeros is a placeholder	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P2 a computed-looking hash is not a placeholder	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P3 empty is not a placeholder (that is the hashless case)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P4 4 lowercase hex is well formed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P4b 0000 is well formed (placeholder is a separate test)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P5 xxxx is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P5b three chars is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P5c five chars is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P5d <hash> is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P6 empty is not malformed (hashless is reported elsewhere)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P7 a marker in a brace comment is found	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P7 rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P7 hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P7b Parse still ignores it (not a live marker)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P8 no tag, no markers	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P9 a tag inside a string literal is not embedded	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P9b a doubled quote does not end the literal early	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P9c code, then a brace comment carrying the tag, is embedded	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P10 continuation line of a block comment, apostrophe in prose	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P11 block state at line start	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	P10b the same line read from code state is not a comment	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R1 no stamp -> missing	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R1b lowercase prose is not a stamp	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R2 recent stamp -> current	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R2 stamp date returned	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R2b stamp anywhere in the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R3 exactly at the limit is current	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R3b one day past the limit is expired	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R4 a future stamp is reported	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R5 an impossible date is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R5b keyword with no date is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R6 max age 0 means presence only	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R7 stamp edit leaves HashLine unchanged	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	R7b stamp edit leaves HashWindow unchanged	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	L3a matching re-allow keeps the stamp (byte no-op)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	L3b re-hash refreshes the hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	L3c re-hash DROPS the old REVIEWED stamp	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	L3d re-hash keeps the rest of the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	L3e stamp dropped mid-reason leaves no double space	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	A1 declaration change under an attribute line makes the hash differ	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	A2 no longer the single-line hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	A3 reindent / comment / stamp keep the hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	A4 a run of attribute lines is covered up to the declaration	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	A5 the second attribute line is covered too	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	A6 the window stops after the declaration (+ control)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	A7 control: a statement anchor is still HashLine	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
-reviewmarker__run_review_marker_tests	A8 control: a bracketed line that is not attribute-only ([1]+[2];) stays a line hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	exe	check-for-check
+reviewmarker__run_review_marker_tests	hash is 4 chars	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	hash is lowercase hex	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	1 case+space insensitive	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	2 real edit changes hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	3 comments excluded	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	3b block comment excluded	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	4 literal case is significant	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	4b literal doubled-quote survives	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	directive is code, not comment	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	5 one marker parsed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	5 rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	5 hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	5 reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	6 two markers parsed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	6 second rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	6 second hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	6 reason shared	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	7 hashless marker parsed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	7 rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	7 hash empty	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	8 no marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	8b empty line	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	9 marker inside a literal is not a marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	marker tag is case-insensitive	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10 colon form yields exactly one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10 rule id stops at the colon	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10 hash empty	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10 reason keeps its comma	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10b colon after hash yields one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10b rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10b hash survives	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10b reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10c two rules parsed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10c first rule	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10c second rule	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10c reason shared	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10d dash-first yields one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10d rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10d colon stays in the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10e colon-first yields one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10e rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10e dash stays in the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10f two // dl:ok comments yield two markers	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10f first rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10f first hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10f first reason ends at the second tag	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10f second rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10f second reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10g three entries across two comments	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10g first reason empty	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10g third rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10g third reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10h prose dl:ok is not a second marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10h prose reason kept whole	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10i both dl:ok comments kept	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10i untouched comment byte for byte	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10i merged entries	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10i refreshed hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10i reasons stay with their own rule	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	insert produces one marker	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	inserted hash matches the line	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	inserted rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	inserted reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	insert preserves the code	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	insert leaves indentation	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10 merge gives two markers	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10 still exactly one dl:ok comment	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	10 original reason preserved	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	re-marking same rule is idempotent	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	11 no trailing whitespace	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	11 pure 7-bit ASCII	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	hash stable across insertion	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	12 precondition: marker is stale	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	12 re-allow refreshes the hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	12 re-allow does not duplicate the rule	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	12 re-allow still one dl:ok comment	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	12 re-allow preserves the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	12 re-allow keeps the code	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	12 re-allow keeps indentation	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	12 re-allow stays 7-bit ASCII	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	12 re-allow leaves no trailing space	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	13 matching re-allow is a byte no-op	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	14 precondition: two stale markers	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	14 both markers survive the refresh	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	14 clicked rule is refreshed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	14 neighbour keeps its stale hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	14 neighbour is still reported stale	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	15 hashless marker gains a hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P1 all-zero is a placeholder	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P1b any run of zeros is a placeholder	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P2 a computed-looking hash is not a placeholder	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P3 empty is not a placeholder (that is the hashless case)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P4 4 lowercase hex is well formed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P4b 0000 is well formed (placeholder is a separate test)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P5 xxxx is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P5b three chars is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P5c five chars is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P5d <hash> is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P6 empty is not malformed (hashless is reported elsewhere)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P7 a marker in a brace comment is found	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P7 rule id	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P7 hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P7b Parse still ignores it (not a live marker)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P8 no tag, no markers	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P9 a tag inside a string literal is not embedded	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P9b a doubled quote does not end the literal early	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P9c code, then a brace comment carrying the tag, is embedded	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P10 continuation line of a block comment, apostrophe in prose	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P11 block state at line start	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	P10b the same line read from code state is not a comment	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R1 no stamp -> missing	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R1b lowercase prose is not a stamp	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R2 recent stamp -> current	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R2 stamp date returned	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R2b stamp anywhere in the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R3 exactly at the limit is current	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R3b one day past the limit is expired	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R4 a future stamp is reported	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R5 an impossible date is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R5b keyword with no date is malformed	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R6 max age 0 means presence only	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R7 stamp edit leaves HashLine unchanged	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	R7b stamp edit leaves HashWindow unchanged	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	L3a matching re-allow keeps the stamp (byte no-op)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	L3b re-hash refreshes the hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	L3c re-hash DROPS the old REVIEWED stamp	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	L3d re-hash keeps the rest of the reason	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	L3e stamp dropped mid-reason leaves no double space	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	A1 declaration change under an attribute line makes the hash differ	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	A2 no longer the single-line hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	A3 reindent / comment / stamp keep the hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	A4 a run of attribute lines is covered up to the declaration	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	A5 the second attribute line is covered too	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	A6 the window stops after the declaration (+ control)	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	A7 control: a statement anchor is still HashLine	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
+reviewmarker__run_review_marker_tests	A8 control: a bracketed line that is not attribute-only ([1]+[2];) stays a line hash	TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck	none	check-for-check; white-box, starts no child
 reviewmarker__run_review_marker_yadf	drag-lint supplied a hash	TDLT5cs1ReviewMarkerYadfTest.T1ReviewMarkerYadfCheck	exe	check-for-check
 reviewmarker__run_review_marker_yadf	clean before reformat	TDLT5cs1ReviewMarkerYadfTest.T1ReviewMarkerYadfCheck	exe	check-for-check
 reviewmarker__run_review_marker_yadf	1 marker text survives YADF verbatim	TDLT5cs1ReviewMarkerYadfTest.T1ReviewMarkerYadfCheck	exe	check-for-check
@@ -146,79 +146,79 @@ reviewmarker__run_review_marker_yadf	1b YADF actually reformatted the line	TDLT5
 reviewmarker__run_review_marker_yadf	2 hash still matches after YADF	TDLT5cs1ReviewMarkerYadfTest.T1ReviewMarkerYadfCheck	exe	check-for-check
 reviewmarker__run_review_marker_yadf	2b no stale hint after YADF	TDLT5cs1ReviewMarkerYadfTest.T1ReviewMarkerYadfCheck	exe	check-for-check
 reviewmarker__run_review_marker_yadf	3 still 7-bit ASCII	TDLT5cs1ReviewMarkerYadfTest.T1ReviewMarkerYadfCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	registry has >= 55 built-ins	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	too-many-parameters present	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	too-many-parameters category complexity	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	too-many-parameters severity info	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	too-many-parameters source builtin	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	too-many-parameters has threshold param	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	freeandnil-on-interface present	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	freeandnil-on-interface category resource-lifetime	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	freeandnil-on-interface severity warning	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	reserved-word-casing present	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	reserved-word-casing category naming	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	reserved-word-casing default enabled	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	hungarian-or-short-identifier default DISABLED	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	param-name-prefix default ENABLED (1.52.2, owner Q7)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	used-before-assignment is data-flow	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	unused-parameter is dead-code	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	god-class is project-wide	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	no duplicate built-in ids	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	catalog has >= 100 rules	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	goto-statement present	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	goto-statement source scm	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	goto-statement category structure	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	sql-injection-concat present + scm + security	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	taint-sql-injection builtin + security + error + ON	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	taint-command-injection builtin + security + error + ON	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	taint-path-traversal builtin + security + warning + ON	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	too-many-parameters still builtin after merge	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	summary total matches length	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	summary categories >= 8	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	summary naming count = 16	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	category filter naming -> 16 rules	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	every category is a canonical bucket	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token 13 -> 37	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token 37 -> 37	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token 12.2 -> 36	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token Delphi 11 -> 35	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token athens -> 36	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token 10.4 -> 34	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token XE7 -> 28	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token 2009 -> 20	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token 6 -> 14	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token 14 -> 14 (CompilerVersion)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	token 5 -> 13 (D5-COMPILERVER: Delphi 5 is a target)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	unknown tokens refuse (38, 14.5, XE9, empty)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	a refusal names the accepted set	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	ProjectVersion 20.4 -> 37	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	ProjectVersion 20.1 / 20.3 -> 36	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	ProjectVersion 19.5 -> 35	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	ProjectVersion 19.2 -> 34	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	ProjectVersion 18.8 -> 33	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	ProjectVersion 99.9 / empty refuse	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	resolve: nothing -> 37	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	resolve: context only -> its value	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	resolve: config beats context	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	resolve: command line beats config	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	resolve: bad config token refuses and names its source	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	resolve: auto without a .dproj refuses	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	gated: needs 37 at 36	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	not gated: needs 37 at 37, needs 0 at 14	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	compat on: since 37 at 36; off at 37; off for 0	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	gate at 36: drops a, forces c, leaves b	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	gate active at 36, inactive at 37 and when zero	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	is-not-operator needs_compiler 37 (sidecar)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	unreadable-literal needs_compiler 35	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	nonminimal-bool rule-level needs_compiler 0 (its gate is per entry)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	a built-in defaults to 0 / 0	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	COMPAT_CATEGORY = compat	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	compliance.json is not read as a rule sidecar	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	catalog loaded without a compliance error	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	hardcoded-credential carries CWE-798	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	type-name-prefix carries nothing	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	weak ids are a subset of the rule ids	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
-rules-catalog__run_rulecatalog_tests	malformed id is rejected by the format check	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	exe	check-for-check
+rules-catalog__run_rulecatalog_tests	registry has >= 55 built-ins	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	too-many-parameters present	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	too-many-parameters category complexity	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	too-many-parameters severity info	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	too-many-parameters source builtin	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	too-many-parameters has threshold param	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	freeandnil-on-interface present	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	freeandnil-on-interface category resource-lifetime	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	freeandnil-on-interface severity warning	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	reserved-word-casing present	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	reserved-word-casing category naming	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	reserved-word-casing default enabled	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	hungarian-or-short-identifier default DISABLED	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	param-name-prefix default ENABLED (1.52.2, owner Q7)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	used-before-assignment is data-flow	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	unused-parameter is dead-code	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	god-class is project-wide	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	no duplicate built-in ids	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	catalog has >= 100 rules	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	goto-statement present	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	goto-statement source scm	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	goto-statement category structure	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	sql-injection-concat present + scm + security	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	taint-sql-injection builtin + security + error + ON	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	taint-command-injection builtin + security + error + ON	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	taint-path-traversal builtin + security + warning + ON	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	too-many-parameters still builtin after merge	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	summary total matches length	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	summary categories >= 8	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	summary naming count = 16	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	category filter naming -> 16 rules	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	every category is a canonical bucket	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token 13 -> 37	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token 37 -> 37	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token 12.2 -> 36	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token Delphi 11 -> 35	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token athens -> 36	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token 10.4 -> 34	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token XE7 -> 28	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token 2009 -> 20	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token 6 -> 14	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token 14 -> 14 (CompilerVersion)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	token 5 -> 13 (D5-COMPILERVER: Delphi 5 is a target)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	unknown tokens refuse (38, 14.5, XE9, empty)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	a refusal names the accepted set	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	ProjectVersion 20.4 -> 37	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	ProjectVersion 20.1 / 20.3 -> 36	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	ProjectVersion 19.5 -> 35	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	ProjectVersion 19.2 -> 34	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	ProjectVersion 18.8 -> 33	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	ProjectVersion 99.9 / empty refuse	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	resolve: nothing -> 37	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	resolve: context only -> its value	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	resolve: config beats context	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	resolve: command line beats config	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	resolve: bad config token refuses and names its source	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	resolve: auto without a .dproj refuses	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	gated: needs 37 at 36	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	not gated: needs 37 at 37, needs 0 at 14	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	compat on: since 37 at 36; off at 37; off for 0	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	gate at 36: drops a, forces c, leaves b	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	gate active at 36, inactive at 37 and when zero	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	is-not-operator needs_compiler 37 (sidecar)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	unreadable-literal needs_compiler 35	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	nonminimal-bool rule-level needs_compiler 0 (its gate is per entry)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	a built-in defaults to 0 / 0	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	COMPAT_CATEGORY = compat	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	compliance.json is not read as a rule sidecar	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	catalog loaded without a compliance error	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	hardcoded-credential carries CWE-798	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	type-name-prefix carries nothing	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	weak ids are a subset of the rule ids	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	malformed id is rejected by the format check	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rules_cli_test	json has rules array	TDLT5cs1RulesCliTestTest.T1RulesCliTestCheck	exe	check-for-check
 rules-catalog__run_rules_cli_test	json rule count >= 100	TDLT5cs1RulesCliTestTest.T1RulesCliTestCheck	exe	check-for-check
 rules-catalog__run_rules_cli_test	too-many-parameters present	TDLT5cs1RulesCliTestTest.T1RulesCliTestCheck	exe	check-for-check
@@ -242,76 +242,76 @@ rules-catalog__run_rules_cli_test	policy + modernize categories exist	TDLT5cs1Ru
 rules-catalog__run_rules_cli_test	canonical bucket list parsed from the dpr	TDLT5cs1RulesCliTestTest.T1RulesCliTestCheck	exe	check-for-check
 rules-catalog__run_rules_cli_test	every rules --json category is canonical (off-list: )	TDLT5cs1RulesCliTestTest.T1RulesCliTestCheck	exe	check-for-check
 rules-catalog__run_rules_cli_test	negated-condition-with-else is refactoring (sibling of use-last-element)	TDLT5cs1RulesCliTestTest.T1RulesCliTestCheck	exe	check-for-check
-sarif__run_sarif_tests	SARIF parses as JSON	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	version is 2.1.0	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	has $schema	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	one run	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	driver name	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	driver version	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	rules deduped to 2 distinct ids	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	three results	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	result0 ruleId	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	result0 level warning->warning	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	result1 level info->note	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	result2 level error->error	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	result0 region.startLine = 10	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	clamp: SARIF parses	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	clamp: startLine 0 -> 1	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	clamp: startColumn 0 -> 1	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	taxonomies: SARIF parses	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	taxonomies: run.taxonomies is an array	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	taxonomies: first is CWE by MITRE	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	taxonomies: CWE taxa holds id 798	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	taxonomies: CERT present, MISRA absent (no MISRA id in the run)	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	rule: name = id	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	rule: shortDescription.text = catalog title	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	rule: defaultConfiguration.level = warning	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	rule: security-severity 5.0 for a warning	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	tags: contain external/cwe/cwe-798	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	tags: security category adds "security"	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	tags: contain external/cert/MSC41-C	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	relationships: CWE + CERT entries	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	relationship: target id is "798"	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	relationship: toolComponent CWE index 0	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	relationship: kinds = [relevant]	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	untagged rule: no relationships key	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	untagged rule: no security-severity	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-sarif__run_sarif_tests	no lookup: no taxonomies key (old output shape)	TDLT5cs2SarifTest.SarifCheck	exe	check-for-check
-searchparse__run_searchparse_tests	name: 2 rows	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	name: row0 category	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	name: row0 ColA	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	name: row0 ColB kind	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	name: row0 line	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	name: row0 file	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	text: 1 row	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	text: category	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	text: ColA text	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	text: ColB source	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	text: line	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	usages: 2 rows (1 decl + 1 call)	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	usages: has Decl	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	usages: has Call line 2023	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	kind: function is Method	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	kind: class is NOT Method	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	kind: field is Field/Var	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	kind: Any matches anything	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	kind: empty matches anything	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope: index 0 = symbol	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope: index 1 = project	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope: index 2 = group	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope: index 3 = everywhere	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope: -1 falls back to project	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope: 9 falls back to project	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope args: project	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope args: symbol	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope args: everywhere	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope args: group names the group file	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope args: group without a file has no --group	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	location: full path and line	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	location: not navigable is empty	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope note: read from the answer	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope note: absent is empty	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
-searchparse__run_searchparse_tests	scope note: not JSON is empty	TDLT5cs2SearchParseTest.SearchParseCheck	exe	check-for-check
+sarif__run_sarif_tests	SARIF parses as JSON	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	version is 2.1.0	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	has $schema	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	one run	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	driver name	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	driver version	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	rules deduped to 2 distinct ids	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	three results	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	result0 ruleId	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	result0 level warning->warning	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	result1 level info->note	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	result2 level error->error	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	result0 region.startLine = 10	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	clamp: SARIF parses	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	clamp: startLine 0 -> 1	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	clamp: startColumn 0 -> 1	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	taxonomies: SARIF parses	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	taxonomies: run.taxonomies is an array	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	taxonomies: first is CWE by MITRE	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	taxonomies: CWE taxa holds id 798	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	taxonomies: CERT present, MISRA absent (no MISRA id in the run)	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	rule: name = id	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	rule: shortDescription.text = catalog title	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	rule: defaultConfiguration.level = warning	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	rule: security-severity 5.0 for a warning	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	tags: contain external/cwe/cwe-798	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	tags: security category adds "security"	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	tags: contain external/cert/MSC41-C	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	relationships: CWE + CERT entries	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	relationship: target id is "798"	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	relationship: toolComponent CWE index 0	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	relationship: kinds = [relevant]	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	untagged rule: no relationships key	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	untagged rule: no security-severity	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+sarif__run_sarif_tests	no lookup: no taxonomies key (old output shape)	TDLT5cs2SarifTest.SarifCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	name: 2 rows	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	name: row0 category	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	name: row0 ColA	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	name: row0 ColB kind	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	name: row0 line	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	name: row0 file	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	text: 1 row	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	text: category	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	text: ColA text	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	text: ColB source	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	text: line	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	usages: 2 rows (1 decl + 1 call)	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	usages: has Decl	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	usages: has Call line 2023	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	kind: function is Method	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	kind: class is NOT Method	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	kind: field is Field/Var	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	kind: Any matches anything	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	kind: empty matches anything	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope: index 0 = symbol	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope: index 1 = project	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope: index 2 = group	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope: index 3 = everywhere	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope: -1 falls back to project	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope: 9 falls back to project	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope args: project	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope args: symbol	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope args: everywhere	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope args: group names the group file	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope args: group without a file has no --group	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	location: full path and line	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	location: not navigable is empty	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope note: read from the answer	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope note: absent is empty	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
+searchparse__run_searchparse_tests	scope note: not JSON is empty	TDLT5cs2SearchParseTest.SearchParseCheck	none	check-for-check; white-box, starts no child
 textindex__run_textindex_tests	phrase finds .pas resourcestring	TDLT5cs1TextindexTestsTest.T1TextindexTestsCheck	exe	check-for-check
 textindex__run_textindex_tests	phrase finds .dfm caption	TDLT5cs1TextindexTestsTest.T1TextindexTestsCheck	exe	check-for-check
 textindex__run_textindex_tests	phrase finds .sql exception	TDLT5cs1TextindexTestsTest.T1TextindexTestsCheck	exe	check-for-check

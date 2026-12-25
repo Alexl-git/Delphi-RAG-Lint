@@ -1,13 +1,13 @@
-autotest__run_v167_DOTFIX	helper exists	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
-autotest__run_v167_DOTFIX	H1 env wins	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
-autotest__run_v167_DOTFIX	H2 env naming a missing file falls through to settings	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
-autotest__run_v167_DOTFIX	H3 settings "dot" beats PATH	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
-autotest__run_v167_DOTFIX	H4 PATH beats known folders	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
-autotest__run_v167_DOTFIX	H5 known folder beats GraphWiz	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
-autotest__run_v167_DOTFIX	H6 GraphWiz newest version	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
-autotest__run_v167_DOTFIX	H7 nothing found -> empty	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
-autotest__run_v167_DOTFIX	R1 no runner hard-codes the GraphWiz folder	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
-autotest__run_v167_DOTFIX	R2 unfindable dot: the Site2Depth twin SKIPs (DotExe empty -> Assert.Pass SKIP: DotSkipReason)	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	helper exists	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
+autotest__run_v167_DOTFIX	H1 env wins	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
+autotest__run_v167_DOTFIX	H2 env naming a missing file falls through to settings	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
+autotest__run_v167_DOTFIX	H3 settings "dot" beats PATH	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
+autotest__run_v167_DOTFIX	H4 PATH beats known folders	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
+autotest__run_v167_DOTFIX	H5 known folder beats GraphWiz	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
+autotest__run_v167_DOTFIX	H6 GraphWiz newest version	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
+autotest__run_v167_DOTFIX	H7 nothing found -> empty	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
+autotest__run_v167_DOTFIX	R1 no runner hard-codes the GraphWiz folder	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
+autotest__run_v167_DOTFIX	R2 unfindable dot: the Site2Depth twin SKIPs (DotExe empty -> Assert.Pass SKIP: DotSkipReason)	TDLPs2509DotfixTest.TPs2509DotfixCheck	none	check-for-check; white-box, starts no child
 autotest__run_v167_PIPEMOD_host	H-HELP.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
 autotest__run_v167_PIPEMOD_host	H-HELP.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
 autotest__run_v167_PIPEMOD_host	H-HELP.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check

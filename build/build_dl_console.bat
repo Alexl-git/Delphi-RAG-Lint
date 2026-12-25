@@ -9,11 +9,6 @@ REM looks for drag-lint.exe beside itself, then in the sibling folder dll-win64;
 setlocal
 set CFG=%~1
 if "%CFG%"=="" set CFG=Debug
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
-if errorlevel 1 exit /b 1
-
-pwsh -NoProfile -File "%~dp0make_console_res.ps1" -Root "%~dp0.."
-if errorlevel 1 exit /b 1
 
 REM v230 ELCOND23: EurekaLog is optional. DL_EUREKALOG=1 builds WITH it (ecc32 required: fails without), 0 WITHOUT,
 REM unset = auto: on when ecc32 is installed (the owner's builds), off elsewhere (an open-source checkout without
@@ -26,6 +21,26 @@ if exist "%ECC%" goto :elchecked
 echo ERROR: DL_EUREKALOG=1 but EurekaLog's ecc32.exe is not installed (set DL_EUREKALOG=0 to build without EurekaLog)
 exit /b 1
 :elchecked
+
+REM DL_CONSOLE_PREBUILT=1: DLBattery.exe prepare has built this exe for the test run, so whoever calls this file keeps it and no
+REM two test shards write it at the same time. Only for the default Debug exe, and only when it passes the EurekaLog check.
+if not "%DL_CONSOLE_PREBUILT%"=="1" goto :build
+if not "%~1"=="" goto :build
+set OUTEXE=%~dp0..\src\tools\dl-console\Win64\Debug\dl-console.exe
+if not exist "%OUTEXE%" goto :build
+if not "%DL_EUREKALOG%"=="1" goto :keep
+pwsh -NoProfile -File "%~dp0check_eurekalog_exe.ps1" -Exe "%OUTEXE%"
+if errorlevel 1 goto :build
+:keep
+echo OK: kept the prebuilt Win64 Debug dl-console.exe
+exit /b 0
+
+:build
+call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+if errorlevel 1 exit /b 1
+
+pwsh -NoProfile -File "%~dp0make_console_res.ps1" -Root "%~dp0.."
+if errorlevel 1 exit /b 1
 
 cd /D "%~dp0..\src\tools\dl-console"
 msbuild /t:Build /p:Config=%CFG% /p:Platform=Win64 /p:DL_EUREKALOG=%DL_EUREKALOG% /v:minimal dl-console.dproj

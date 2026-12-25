@@ -22,7 +22,7 @@ not yours -- install *Just for me* from your own account instead.
 
 | Component | What you get |
 |---|---|
-| engine, rules and chart scripts | always installed: `drag-lint.exe`, its rules and parser DLLs, the tools beside it (`drag-lint-config.exe`, `dl-project-setup.exe`, `drag-lint-switch.exe`, the `draglint://` helper `drag-lint-open.exe`, the chart viewer `drag-lint-view.exe`, `dl-field-repo.exe`, `dl-field-repo-std.exe`), the data modules in `bin\modules`, `bin\casts.castlib`, the starter rule books in `bin\convrules` and the IDE help line's `bin\help\dl\index.json`. The charts are answered by the engine; no chart script file is installed |
+| engine, rules and tools | always installed: `drag-lint.exe`, its rules and parser DLLs, the tools beside it (`drag-lint-config.exe`, `dl-project-setup.exe`, `drag-lint-switch.exe`, the `draglint://` helper `drag-lint-open.exe`, the chart viewer `drag-lint-view.exe`, `dl-field-repo.exe`, `dl-field-repo-std.exe`), the data modules in `bin\modules`, `bin\casts.castlib`, the starter rule books in `bin\convrules` and the IDE help line's `bin\help\dl\index.json`. The charts are answered by the engine; no chart script file is installed |
 | ConvRulesEditor | the conversion-rules editor |
 | DL Console | `dl-console.exe`, a window for every drag-lint command, with a **DL Console** entry in the Windows Start menu -- see [DL Console](dl-console.md) |
 | drag-lint-graph | the call-graph tool |
@@ -61,7 +61,7 @@ it to the user profile (the old file is renamed, not deleted). With the variable
   them.
 * *Register drag-lint as an MCP server* (not ticked) -- runs
   `drag-lint mcp-config --all`, which registers it with Claude Code, VS Code and
-  Cursor, whichever are installed (the wizard's own line names only the first two).
+  Cursor, whichever are installed.
   See [Register the MCP Server](Register-MCP-Server.md).
 
 ## What it needs

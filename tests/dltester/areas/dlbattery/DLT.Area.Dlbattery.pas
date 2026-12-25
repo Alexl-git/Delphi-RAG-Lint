@@ -13,6 +13,7 @@ uses
   DLT.Dlbattery.Harvest,
   DLT.Dlbattery.Rules,
   DLT.Dlbattery.Build,
+  DLT.Dlbattery.Prepare,
   DLT.Dlbattery.Run;
 
 end.

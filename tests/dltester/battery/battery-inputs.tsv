@@ -4,7 +4,7 @@
 #  kind     prereq = built artifact a runner cannot start without (missing -> ONE list, refused, exit 2; never ~100 scattered fails)
 #           input  = optional data a check SKIPs without (missing -> reported as its own category: INPUT-MISSING, not a quiet SKIP)
 #  env      input only: the env var the twin reads (DLBattery sets it to path when unset and path exists); - for none
-#  path     prereq: relative to the repo root. input: absolute; %INPUTS% = $env:DL_BATTERY_INPUTS or C:\TEMP\battery-inputs
+#  path     prereq: relative to the repo root. input: absolute, or relative to the repo root; %INPUTS% = $env:DL_BATTERY_INPUTS or C:\TEMP\battery-inputs
 #  provider how it comes to exist (DLBattery.exe prepare or build, a build script, or the owner)
 #  marker   input only: text a twin's [SKIP] reason contains when this input is absent (classifies the SKIP as INPUT-MISSING)
 #  scope    comma list of runner patterns (PowerShell -like, as --include); the row applies when a runner matching it is selected
@@ -18,3 +18,4 @@ prereq	calls.sqlite	-	tests\calls.sqlite	DLBattery.exe prepare --only calls	-	te
 input	Loader2019 copy (CYC loader gate)	DL_PS2507_CYC_LOADER	%INPUTS%\Loader2019	DLBattery.exe prepare copies C:\Projects\Loader2019 (sources) when absent	DL_PS2507_CYC_LOADER	tests/dltester/DLTester1.exe
 input	old tree-sitter-dfm.dll (grammar A/B)	DLTESTER_DFMAB_BASEDLL	%INPUTS%\tree-sitter-dfm.dll	DLBattery.exe prepare copies it from beside DRAGLINT_OLD_EXE (the previous release) when absent	DLTESTER_DFMAB_BASEDLL	tests/dltester/DLTester1.exe
 input	CLIENT-Micronite2027.sqlite (frozen clone)	DL_CLIENT_MICRONITE2027	%INPUTS%\CLIENT-Micronite2027.sqlite	OWNER: frozen index clone, not reproducible; DLBattery.exe prepare only checks it	CLIENT-Micronite2027	tests/dltester/DLTester1.exe
+input	GlyphDecodeCheck.exe (needs DevExpress)	-	tests\tools\checkers\Win64\Debug\GlyphDecodeCheck.exe	DLBattery.exe prepare --only glyph	GlyphDecodeCheck.exe is not built	tests/dltester/DLTester1.exe

@@ -19,6 +19,7 @@ uses
   DLB.TestXml in 'DLB.TestXml.pas',
   DLB.Engine in 'DLB.Engine.pas',
   DLB.Build in 'DLB.Build.pas',
+  DLB.Programs in 'DLB.Programs.pas',
   DLB.Prepare in 'DLB.Prepare.pas',
   DLB.Tester in 'DLB.Tester.pas',
   DLB.Battery in 'DLB.Battery.pas',

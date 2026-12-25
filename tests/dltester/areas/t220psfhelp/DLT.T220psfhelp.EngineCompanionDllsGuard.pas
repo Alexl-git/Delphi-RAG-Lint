@@ -1,7 +1,7 @@
 unit DLT.T220psfhelp.EngineCompanionDllsGuard;
 
 /// <summary>An engine without its DLLs is found out before a test starts it; a private engine copy brings everything but the machine's manifest; no error box can stop a battery; build\stage-engine.ps1 refreshes the tool programs.</summary>
-/// <remarks>From run_engine_companion_dlls_guard.ps1 (LENG v158). Synthetic engine folders, never started. TDLBEngine (MissingCompanions, Hermetic, NoErrorPopup) runs
+/// <remarks>From run_engine_companion_dlls_guard.ps1 (LENG v158). Synthetic engine folders, never started, and one copy of the real engine, started once. TDLBEngine (MissingCompanions, Hermetic, NoErrorPopup) runs
 /// in this process; stage-engine.ps1 is PowerShell and runs in a pwsh child (PWSH-SPAWN-ALLOWED.txt). The scan for scripts that copy an engine without
 /// its DLLs reads every .ps1 below tests, build and tools. Category t220psfhelp.</remarks>
 
@@ -58,6 +58,7 @@ const
   ID_BAK = 'skips *.bak*';
   ID_COPYOK = 'copy passes the companion check';
   ID_NOJSON = 'M5 the copy has NO drag-lint.json (the planted manifest stays behind)';
+  ID_RUNS = 'M5 default copy runs';
   ID_NOCOPY = 'M5 CONTROL: an engine without a manifest beside it is used where it is';
   ID_MODE1 = 'SEM_FAILCRITICALERRORS set';
   ID_MODE2 = 'SEM_NOOPENFILEERRORBOX set';
@@ -128,6 +129,17 @@ begin
     FRec.Add(ID_BAK, not TFile.Exists(TPath.Combine(Cp, 'drag-lint.exe.bak-old')));
     FRec.Add(ID_COPYOK, Length(TDLBEngine.MissingCompanions(Exe2)) = 0);
     FRec.Add(ID_NOJSON, not TFile.Exists(TPath.Combine(Cp, 'drag-lint.json')));
+
+    { the real engine, so that a file it cannot start without is missed here and not in the first shard }
+    var Home: string:= Fx.P('real');
+    TDirectory.CreateDirectory(Home);
+    var RealDir: string:= ExtractFileDir(TDLPaths.EngineExe);
+    for var F: string in TDirectory.GetFiles(RealDir, '*.dll') do TFile.Copy(F, TPath.Combine(Home, ExtractFileName(F)));
+    TFile.Copy(TDLPaths.EngineExe, TPath.Combine(Home, 'drag-lint.exe'));
+    Put(TPath.Combine(Home, 'drag-lint.json'), '{}');
+    var RealCopy: string:= TDLBEngine.Hermetic(TPath.Combine(Home, 'drag-lint.exe'), Fx.P('run2'));
+    var Ran: TDLProcResult:= TDLProcess.Run(RealCopy, ['--version'], Fx.Work);
+    FRec.Add(ID_RUNS, RealCopy.StartsWith(Fx.P('run2'), True) and (Ran.ExitCode = 0) and (Ran.Both.Trim <> ''), Format('%s exit %d: %s', [RealCopy, Ran.ExitCode, Ran.Both]));
 
     // [3] no error box
     var Before: UINT:= SetErrorMode(0);
@@ -202,7 +214,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('CompanionDllsCheck', [ID_FULL, ID_ALONE, ID_NAMES, ID_NOTS, ID_NOEXE, ID_NOCOPY, ID_RETURNS, ID_COPIES, ID_RULES, ID_BAK, ID_COPYOK, ID_NOJSON,
+  TC4Registry.Add('CompanionDllsCheck', [ID_FULL, ID_ALONE, ID_NAMES, ID_NOTS, ID_NOEXE, ID_NOCOPY, ID_RETURNS, ID_COPIES, ID_RULES, ID_BAK, ID_COPYOK, ID_NOJSON, ID_RUNS,
     ID_MODE1, ID_MODE2, ID_STAGE0, ID_STAGECFG, ID_STAGEKEEP, ID_STAGEEXE, ID_STAGEDEF, ID_BAT, ID_SCAN1, ID_SCAN2, ID_SCAN, ID_DOCSYNC, ID_EXEMPT]);
   TDUnitX.RegisterTestFixture(TDLT220psfhelpEngineCompanionDllsGuardTest);
 

@@ -24,7 +24,7 @@ type
     [Test] procedure CurrentProgramIsNotBuilt;
     /// <summary>A build that fails raises with the reason.</summary>
     [Test] procedure FailedBuildRaises;
-    /// <summary>No test unit but DLT.T4e.BuiltExes runs build_dl_console.bat. Control: the scan sees a planted one.</summary>
+    /// <summary>No test unit names build_dl_console.bat or build_view_host.bat in a string, except the one that reads its text: DLT.T4e.BuiltExes takes them from DLB.Programs. Control: the scan sees a planted one.</summary>
     [Test] procedure OnlyTheSharedHelperBuildsTheConsole;
   end;
 
@@ -165,16 +165,18 @@ procedure TDLTDlbatteryBuildTest.OnlyTheSharedHelperBuildsTheConsole;
   { A string literal that names the bat; prose about it is no build. }
   function Builds(const pText: string): Boolean;
   begin
-    Result:= TRegEx.IsMatch(pText, '''[^''\r\n]*\\build_dl_console\.bat''', [roIgnoreCase]);
+    Result:= TRegEx.IsMatch(pText, '''[^''\r\n]*\\build_(dl_console|view_host)\.bat''', [roIgnoreCase]);
   end;
 
 begin
   Assert.IsTrue(Builds('Run(''build\build_dl_' + 'console.bat'')'), 'control: a planted call');
+  Assert.IsTrue(Builds('Run(''build\build_view_' + 'host.bat'')'), 'control: a planted call of the other one');
   Assert.IsFalse(Builds('// built by build\build_dl_' + 'console.bat, once'), 'control: a comment');
   var Found: TArray<string>:= [];
   for var F: string in TDirectory.GetFiles(TDLPaths.Repo('tests\dltester\areas'), '*.pas', TSearchOption.soAllDirectories) do
     if Builds(TFile.ReadAllText(F, TEncoding.ANSI)) then Found:= Found + [ExtractFileName(F)];
-  Assert.AreEqual('DLT.T4e.BuiltExes.pas', string.Join(' ', Found), 'two shards would build dl-console.exe at the same time; use DlConsoleExe');
+  { ViewhostStage only reads the text of the file }
+  Assert.AreEqual('DLT.T2o1.ViewhostStage.pas', string.Join(' ', Found), 'two shards would build the program at the same time; use DlConsoleExe or ViewHostExe');
 end;
 
 initialization

@@ -20,6 +20,7 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 - `index --all` with several sections that share one database: `--rebuild` clears it once and indexes those sections one after another, sections no longer evict each other's files, and `--only <Section> --rebuild` is refused there. `index --project` keeps the other sections too.
 
 ### Lint
+- With all rules on, ten sample projects went from 178,420 to 169,200 findings. Some `dl:ok` markers are now reported as unused because their finding is gone.
 - `lint` and `lint-all` skip a source file that another program holds locked and name it, instead of ending with `FATAL`. Such a run never exits 0 (1 with findings, 2 without).
 - `doc-drift` asks for missing param / returns tags only on a comment that documents parameters, and `doc-engine-refresh` accepts a block that states the same facts in an older spelling. A stale `<returns>` or `<exception>` the engine wrote is still reported.
 - `empty-db-password`: `OSAuthent` excuses only the connection it is set on.
@@ -38,6 +39,9 @@ Extraction and resolution both changed in 2.6: the first `index` run after the u
 - `lint-all` on a large project is faster (20 % less processor time on a 4,704-unit test program, same findings): the class-helper test of the flow rules and the unique-name test of doc-drift read the index once per name, not once per routine of that name.
 
 ### Other
+- **Upgrade from a zip:** delete `rules\type-alias-not-distinct.json` and `rules\type-alias-not-distinct.scm` when you unpack 2.6 over an older folder. The rule is built into the engine now, and the engine still loads old copies of the two files. The installer removes them.
+- VS Code extension 1.6.19: comments only, no change in behaviour.
+- DL Console shows the right help for `index`, `lint`, `lint-all`, `document` and `query`.
 - An index run that was stopped, crashed or was killed marks its database: `info`, `query`, `lint`, `lint-all`, the MCP server and the language server say that the index is incomplete, and `info` names the command that finishes it.
 - `stop-now --exe-dir <folder>` stands down only the engines that run from that folder. The installer uses it, so an update no longer stops engines of another installation.
 - `document --apply` run twice changes nothing the second time, also when a comment holds an empty `<returns>` tag.

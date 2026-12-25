@@ -17,7 +17,6 @@ type
   TDLMiscMspSplitArglistTest = class
   strict private
     FWork: string;
-    FTruePos: TArray<string>;
     function Fire(const pName: string; const pLines: array of string): TArray<string>;
     function TruePos: TArray<string>;
   public
@@ -79,30 +78,31 @@ begin
   Assert.AreEqual(0, Count, TMisc.Join(Hits));
 end;
 
+{ Run by each test that asks: parity P4 wants every exe row to start the engine itself. }
 function TDLMiscMspSplitArglistTest.TruePos: TArray<string>;
 begin
-  if FTruePos = nil then
-    FTruePos:= Fire('TruePos.pas', ['unit TruePos;', '', 'interface', '', 'implementation', '', 'procedure P;', 'var',
-      '  A, B: Integer;', 'begin', '  A := 1; B := 2;', '  Writeln(A); Writeln(B);', 'end;', '', 'end.']);
-  Result:= FTruePos;
+  Result:= Fire('TruePos.pas', ['unit TruePos;', '', 'interface', '', 'implementation', '', 'procedure P;', 'var',
+    '  A, B: Integer;', 'begin', '  A := 1; B := 2;', '  Writeln(A); Writeln(B);', 'end;', '', 'end.']);
 end;
 
 procedure TDLMiscMspSplitArglistTest.AssignmentPackingFires;
 begin
+  var Hits: TArray<string>:= TruePos;
   var Found: Boolean:= False;
-  for var H: string in TruePos do
+  for var H: string in Hits do
     if H.Contains(':11:') then
       Found:= True;
-  Assert.IsTrue(Found, TMisc.Join(TruePos));
+  Assert.IsTrue(Found, TMisc.Join(Hits));
 end;
 
 procedure TDLMiscMspSplitArglistTest.CallPackingFires;
 begin
+  var Hits: TArray<string>:= TruePos;
   var Found: Boolean:= False;
-  for var H: string in TruePos do
+  for var H: string in Hits do
     if H.Contains(':12:') then
       Found:= True;
-  Assert.IsTrue(Found, TMisc.Join(TruePos));
+  Assert.IsTrue(Found, TMisc.Join(Hits));
 end;
 initialization
   TDUnitX.RegisterTestFixture(TDLMiscMspSplitArglistTest);

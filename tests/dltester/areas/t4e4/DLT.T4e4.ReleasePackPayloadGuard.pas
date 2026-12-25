@@ -22,6 +22,9 @@ type
     /// <param name="pText">Text of build\pack-lint-release.ps1.</param>
     /// <param name="pIss">Lines of installer\drag-lint.iss.</param>
     procedure CheckProgramSet(const pText: string; const pIss: TArray<string>);
+    /// <summary>Check 8 (2.6): a rule file 2.5.0 shipped and this version does not ship has its own [InstallDelete] line, else an upgrade leaves the old copy and the engine loads it. Never a wildcard, never a file that still ships: the folder may hold the user's own rules.</summary>
+    /// <param name="pIss">Lines of installer\drag-lint.iss.</param>
+    procedure CheckRetiredRules(const pIss: TArray<string>);
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -119,6 +122,12 @@ const
   ID_P_BITS_LAYOUT = 'the module layout pins paradox to modules\x86 as x86 and the others as x64';
   ID_P_BITS_SETUP = 'the setup folder is checked with the layout and ships modules\* with its subfolders';
   ID_P_CONTROL = 'control: the parity check fails when the zip need-list drops one program';
+  RULES_250_REL = 'tests\dltester\areas\t4e4\rules-shipped-2.5.0.txt';
+  RULES_250_COUNT = 330;
+  ID_R_LIST = 'the frozen list of 2.5.0 rule files is complete';
+  ID_R_RETIRED = 'setup deletes every rule file 2.5.0 shipped and this version does not';
+  ID_R_EXACT = 'setup deletes no wildcard and no rule file that still ships';
+  ID_R_CONTROL = 'control: without its line the retired rule file is named';
 
 function ConsoleSetupId(const pWhat: string): string;
 begin
@@ -236,6 +245,54 @@ begin
   FRec.Add(ID_P_CONTROL, InZipAndSetup('drag-lint-config.exe', Need, pIss) and not InZipAndSetup('drag-lint-config.exe', Cut, pIss) and (Length(Cut) = Length(Need) - 1), 'the parity check cannot fail');
 end;
 
+/// <summary>The Name values of the [InstallDelete] section, lower case; a line of another form comes back as a text that no check accepts.</summary>
+function InstallDeleteNames(const pIss: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  var InSection: Boolean:= False;
+  for var L: string in pIss do
+    if L.StartsWith('[') then
+      InSection:= SameText(L.Trim, '[InstallDelete]')
+    else if InSection and (L.Trim <> '') and not L.StartsWith(';') then
+    begin
+      var M: TMatch:= TRegEx.Match(L, '^Type: files;\s+Name: "([^"]+)"', [roIgnoreCase]);
+      Result:= Result + [if M.Success then M.Groups[1].Value.ToLower else 'not a files line: ' + L];
+    end;
+end;
+
+function RuleTarget(const pName: string): string;
+begin
+  Result:= '{app}\bin\rules\' + pName.ToLower;
+end;
+
+/// <summary>The files of pShipped that rules\ no longer holds and pDeletes does not name, comma separated.</summary>
+function RetiredWithoutDelete(const pShipped, pDeletes: TArray<string>): string;
+begin
+  Result:= '';
+  for var F: string in pShipped do
+    if not TFile.Exists(TDLPaths.Repo('rules\' + F)) and not HasName(pDeletes, RuleTarget(F)) then
+      Result:= Result + (if Result = '' then '' else ', ') + F;
+end;
+
+procedure TDLT4e4ReleasePackPayloadGuardTest.CheckRetiredRules(const pIss: TArray<string>);
+begin
+  var Shipped: TArray<string>:= nil;
+  for var L: string in TFile.ReadAllLines(TDLPaths.Repo(RULES_250_REL)) do
+    if (L.Trim <> '') and not L.StartsWith('#') then
+      Shipped:= Shipped + [L.Trim];
+  FRec.Add(ID_R_LIST, Length(Shipped) = RULES_250_COUNT, 'files=' + IntToStr(Length(Shipped)));
+  var Deletes: TArray<string>:= InstallDeleteNames(pIss);
+  var Missing: string:= RetiredWithoutDelete(Shipped, Deletes);
+  FRec.Add(ID_R_RETIRED, Missing = '', 'no [InstallDelete] line for: ' + Missing);
+  var Wrong: string:= '';
+  for var D: string in Deletes do
+    if not D.StartsWith(RuleTarget('')) or ContainsStr(D, '*') or ContainsStr(D, '?')
+      or TFile.Exists(TDLPaths.Repo('rules\' + D.Substring(Length(RuleTarget(''))))) then
+      Wrong:= Wrong + D + '; ';
+  FRec.Add(ID_R_EXACT, Wrong = '', 'the user may keep rule files there: ' + Wrong);
+  FRec.Add(ID_R_CONTROL, ContainsStr(RetiredWithoutDelete(Shipped, nil), 'type-alias-not-distinct.scm'), 'the check cannot fail');
+end;
+
 procedure TDLT4e4ReleasePackPayloadGuardTest.CheckConsole(const pText: string; const pIss: TArray<string>);
 begin
   // check 6 -- v170 CONSOLE-S2D: dl-console.exe + console-commands.json travel together beside the engine (zip root, {app}\bin).
@@ -317,6 +374,7 @@ begin
     FRec.Add(ID_CONTROL, (IssHits(Cut, SETUP[0].Rx) = 0) and (Length(Cut) = Length(Iss) - 1), 'the check cannot fail');
     CheckConsole(Text, Iss);
     CheckProgramSet(Text, Iss);
+    CheckRetiredRules(Iss);
   finally
     Fx.Free;
   end;
@@ -352,7 +410,8 @@ begin
   Result:= Result + [ID_C_ICONS, ID_C_BI_NEEDS, ID_C_BI_IMPORTS, ID_C_STAGE_BOTH, ID_C_CONTROL, ID_C_LIST];
   for var P: string in PROGRAMS do
     Result:= Result + [ProgramId(P)];
-  Result:= Result + [ID_P_BITS_ZIP, ID_P_BITS_LAYOUT, ID_P_BITS_SETUP, ID_P_CONTROL];
+  Result:= Result + [ID_P_BITS_ZIP, ID_P_BITS_LAYOUT, ID_P_BITS_SETUP, ID_P_CONTROL,
+    ID_R_LIST, ID_R_RETIRED, ID_R_EXACT, ID_R_CONTROL];
 end;
 
 initialization
