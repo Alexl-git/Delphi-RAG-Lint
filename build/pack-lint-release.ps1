@@ -354,6 +354,7 @@ foreach ($plat in 'win64','win32') {
   Write-Host ("  C runtime beside the {0} engine: {1}" -f $plat, ($vcAdded -join ', '))
   Copy-Item (Join-Path $repo "rules\*.scm") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\*.json") (Join-Path $stg "rules")
+  Copy-Item (Join-Path $repo "rules\rule-examples.jsonl") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\builtin-symbols.txt") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\enum-persist-sinks.txt") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\form-object-without-field.exempt.txt") (Join-Path $stg "rules")

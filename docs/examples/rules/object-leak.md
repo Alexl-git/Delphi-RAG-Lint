@@ -1,0 +1,38 @@
+---
+rule: object-leak
+units: System.SysUtils, System.Classes
+---
+
+# object-leak
+
+Nobody frees the list, so every call loses its memory. A program that runs for days grows until it stops.
+
+## Wrong
+
+```pascal
+function CountLines(const AFileName: string): Integer;
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  Lines.LoadFromFile(AFileName, TEncoding.UTF8);
+  Result := Lines.Count;
+end;
+```
+
+## Right
+
+```pascal
+function CountLines(const AFileName: string): Integer;
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.LoadFromFile(AFileName, TEncoding.UTF8);
+    Result := Lines.Count;
+  finally
+    Lines.Free;
+  end;
+end;
+```

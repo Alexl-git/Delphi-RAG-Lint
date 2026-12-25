@@ -1,0 +1,990 @@
+# Rule examples: resource lifetime
+
+All groups: [Rule examples](Rule-Examples).
+
+## abstract-method-instantiation
+
+TFoo.Create on a class with an unimplemented abstract method -- raises EAbstractError (store-backed)
+
+The class inherits an abstract method and does not implement it. The compiler only warns; the program stops with EAbstractError as soon as the method is called.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TExporter = class
+  public
+    procedure Save(ALines: TStrings); virtual; abstract;
+  end;
+
+  TCsvExporter = class(TExporter)
+  end;
+
+function NewExporter: TExporter;
+begin
+  Result := TCsvExporter.Create;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TExporter = class
+  public
+    procedure Save(ALines: TStrings); virtual; abstract;
+  end;
+
+  TCsvExporter = class(TExporter)
+  public
+    procedure Save(ALines: TStrings); override;
+  end;
+
+procedure TCsvExporter.Save(ALines: TStrings);
+begin
+  ALines.SaveToFile('export.csv', TEncoding.UTF8);
+end;
+
+function NewExporter: TExporter;
+begin
+  Result := TCsvExporter.Create;
+end;
+```
+
+## container-items-leak
+
+Objects added to a container that does not own them are never freed
+
+A plain list holds references only. Freeing the list does not free the objects in it, so all of them leak. TObjectList owns its items and frees them.
+
+Default: ON, warning. The code uses `System.Generics.Collections`.
+
+**Wrong**
+
+```pascal
+type
+  TPage = class
+  end;
+
+procedure ShowPages;
+var
+  Pages: TList<TPage>;
+begin
+  Pages := TList<TPage>.Create;
+  try
+    Pages.Add(TPage.Create);
+    Pages.Add(TPage.Create);
+    Writeln(Pages.Count);
+  finally
+    Pages.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TPage = class
+  end;
+
+procedure ShowPages;
+var
+  Pages: TObjectList<TPage>;
+begin
+  Pages := TObjectList<TPage>.Create(True);
+  try
+    Pages.Add(TPage.Create);
+    Pages.Add(TPage.Create);
+    Writeln(Pages.Count);
+  finally
+    Pages.Free;
+  end;
+end;
+```
+
+**Delphi 5**
+
+Use TObjectList of the unit Contnrs; it owns its items too.
+
+## create-inside-try
+
+Object constructed as the first statement inside its try..finally -- construct before the try
+
+When Create raises, Lines was never assigned. The finally block then frees a random address, and the access violation hides the real error.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure PrintFile(const AFileName: string);
+var
+  Lines: TStringList;
+begin
+  try
+    Lines := TStringList.Create;
+    Lines.LoadFromFile(AFileName, TEncoding.UTF8);
+    Writeln(Lines.Text);
+  finally
+    Lines.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrintFile(const AFileName: string);
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.LoadFromFile(AFileName, TEncoding.UTF8);
+    Writeln(Lines.Text);
+  finally
+    Lines.Free;
+  end;
+end;
+```
+
+## destructor-not-nil-safe
+
+Destructor dereferences a field that a raising constructor may have left nil
+
+When a constructor raises, Delphi calls the destructor of the half-built object. If the file cannot be opened, FLog is still nil there. Free may be called on nil, any other method may not.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TImporter = class
+  strict private
+    FSource: TFileStream;
+    FLog: TStringList;
+  public
+    constructor Create(const AFileName: string);
+    destructor Destroy; override;
+  end;
+
+constructor TImporter.Create(const AFileName: string);
+begin
+  inherited Create;
+  FSource := TFileStream.Create(AFileName, fmOpenRead);
+  FLog := TStringList.Create;
+end;
+
+destructor TImporter.Destroy;
+begin
+  FLog.SaveToFile('import.log', TEncoding.UTF8);
+  FLog.Free;
+  FSource.Free;
+  inherited;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TImporter = class
+  strict private
+    FSource: TFileStream;
+    FLog: TStringList;
+  public
+    constructor Create(const AFileName: string);
+    destructor Destroy; override;
+  end;
+
+constructor TImporter.Create(const AFileName: string);
+begin
+  inherited Create;
+  FSource := TFileStream.Create(AFileName, fmOpenRead);
+  FLog := TStringList.Create;
+end;
+
+destructor TImporter.Destroy;
+begin
+  if Assigned(FLog) then
+    FLog.SaveToFile('import.log', TEncoding.UTF8);
+  FLog.Free;
+  FSource.Free;
+  inherited;
+end;
+```
+
+## destructor-without-override
+
+Destructor not declared 'override' -- hides the inherited destructor (leak)
+
+Free calls the virtual destructor of TObject. A Destroy without override is a new method that nobody calls, so the list is never freed.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TCart = class
+  strict private
+    FItems: TStringList;
+  public
+    constructor Create;
+    destructor Destroy;
+  end;
+
+constructor TCart.Create;
+begin
+  inherited Create;
+  FItems := TStringList.Create;
+end;
+
+destructor TCart.Destroy;
+begin
+  FItems.Free;
+  inherited;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCart = class
+  strict private
+    FItems: TStringList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TCart.Create;
+begin
+  inherited Create;
+  FItems := TStringList.Create;
+end;
+
+destructor TCart.Destroy;
+begin
+  FItems.Free;
+  inherited;
+end;
+```
+
+## field-created-not-freed
+
+Field created in a constructor is never freed by any method of the class -- the object leaks when the owner is destroyed
+
+The object that creates a field owns it. Without a destructor that frees the field, every cart leaks its list.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TCart = class
+  strict private
+    FItems: TStringList;
+  public
+    constructor Create;
+  end;
+
+constructor TCart.Create;
+begin
+  inherited Create;
+  FItems := TStringList.Create;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCart = class
+  strict private
+    FItems: TStringList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TCart.Create;
+begin
+  inherited Create;
+  FItems := TStringList.Create;
+end;
+
+destructor TCart.Destroy;
+begin
+  FItems.Free;
+  inherited;
+end;
+```
+
+## field-free-without-nil
+
+Field freed outside the destructor keeps its dangling reference
+
+After Close the object lives on, and its field still points to the freed stream. The destructor frees it a second time.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TRecorder = class
+  strict private
+    FStream: TStream;
+  public
+    destructor Destroy; override;
+    procedure Close;
+  end;
+
+procedure TRecorder.Close;
+begin
+  FStream.Free;
+end;
+
+destructor TRecorder.Destroy;
+begin
+  FStream.Free;
+  inherited;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TRecorder = class
+  strict private
+    FStream: TStream;
+  public
+    destructor Destroy; override;
+    procedure Close;
+  end;
+
+procedure TRecorder.Close;
+begin
+  FreeAndNil(FStream);
+end;
+
+destructor TRecorder.Destroy;
+begin
+  FStream.Free;
+  inherited;
+end;
+```
+
+## field-object-overwritten
+
+A class field that still holds an object the class made is given a new one, so the old object is never freed: created twice on one path, once per loop pass, or created at construction and replaced by a method (CWE-401). Needs --db. Free it first
+
+The constructor made a list already. Reload puts a new one in its place, and the old list can never be freed. Emptying the list is enough.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TCart = class
+  strict private
+    FItems: TStringList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Reload(const AFileName: string);
+  end;
+
+constructor TCart.Create;
+begin
+  inherited Create;
+  FItems := TStringList.Create;
+end;
+
+destructor TCart.Destroy;
+begin
+  FItems.Free;
+  inherited;
+end;
+
+procedure TCart.Reload(const AFileName: string);
+begin
+  FItems := TStringList.Create;
+  FItems.LoadFromFile(AFileName, TEncoding.UTF8);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCart = class
+  strict private
+    FItems: TStringList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Reload(const AFileName: string);
+  end;
+
+constructor TCart.Create;
+begin
+  inherited Create;
+  FItems := TStringList.Create;
+end;
+
+destructor TCart.Destroy;
+begin
+  FItems.Free;
+  inherited;
+end;
+
+procedure TCart.Reload(const AFileName: string);
+begin
+  FItems.Clear;
+  FItems.LoadFromFile(AFileName, TEncoding.UTF8);
+end;
+```
+
+## free-of-owned-item
+
+Item freed by hand although its OwnsObjects container frees it too -- double free
+
+A TObjectList that owns its items frees them itself. Freed by hand as well, the item is destroyed twice. Delete removes the item and frees it.
+
+Default: ON, warning. The code uses `System.Classes, System.Generics.Collections`.
+
+**Wrong**
+
+```pascal
+procedure DropFirst(const ANames: array of string);
+var
+  Pages: TObjectList<TStringList>;
+  Page: TStringList;
+  Name: string;
+begin
+  Pages := TObjectList<TStringList>.Create(True);
+  try
+    for Name in ANames do
+      Pages.Add(TStringList.Create);
+    Page := Pages[0];
+    Page.Free;
+    Writeln(Pages.Count);
+  finally
+    Pages.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure DropFirst(const ANames: array of string);
+var
+  Pages: TObjectList<TStringList>;
+  Name: string;
+begin
+  Pages := TObjectList<TStringList>.Create(True);
+  try
+    for Name in ANames do
+      Pages.Add(TStringList.Create);
+    Pages.Delete(0);
+    Writeln(Pages.Count);
+  finally
+    Pages.Free;
+  end;
+end;
+```
+
+## free-of-parameter
+
+Free of a by-value or const parameter -- the caller's reference now dangles
+
+The caller still holds its reference and does not know that the object is gone. Whoever creates an object frees it.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure SaveReport(ALines: TStrings);
+begin
+  ALines.SaveToFile('report.txt', TEncoding.UTF8);
+  ALines.Free;
+end;
+```
+
+**Right**
+
+```pascal
+// The caller keeps the list and frees it.
+procedure SaveReport(ALines: TStrings);
+begin
+  ALines.SaveToFile('report.txt', TEncoding.UTF8);
+end;
+```
+
+## freeandnil-on-interface
+
+FreeAndNil on an interface reference
+
+An interface is counted, not freed by hand. FreeAndNil treats the reference as an object and destroys memory at the wrong address. Assign nil to let go of it.
+
+Default: ON, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+type
+  TDocument = class
+  strict private
+    FPrinter: IInterface;
+  public
+    procedure Close;
+  end;
+
+procedure TDocument.Close;
+begin
+  FreeAndNil(FPrinter);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TDocument = class
+  strict private
+    FPrinter: IInterface;
+  public
+    procedure Close;
+  end;
+
+procedure TDocument.Close;
+begin
+  FPrinter := nil;
+end;
+```
+
+## freeonterminate-then-wait
+
+WaitFor or Free on a thread that has FreeOnTerminate set -- the thread may already be gone
+
+With FreeOnTerminate the thread object destroys itself as soon as the work is done. WaitFor may then use an object that is already gone.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure RunAndWait(AWorker: TThread);
+begin
+  AWorker.FreeOnTerminate := True;
+  AWorker.Start;
+  AWorker.WaitFor;
+end;
+```
+
+**Right**
+
+```pascal
+// FreeOnTerminate stays False: the caller frees the thread.
+procedure RunAndWait(AWorker: TThread);
+begin
+  AWorker.Start;
+  AWorker.WaitFor;
+end;
+```
+
+## handle-leak
+
+Windows handle is not closed
+
+Windows keeps the file open until the handle is closed or the program ends. Other programs cannot delete it, and a server runs out of handles.
+
+Default: ON, warning. The code uses `System.SysUtils, Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+function FileSizeOf(const AFileName: string): Int64;
+var
+  Handle: THandle;
+begin
+  Handle := CreateFile(PChar(AFileName), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
+  if Handle = INVALID_HANDLE_VALUE then
+    RaiseLastOSError;
+  if not GetFileSizeEx(Handle, Result) then
+    RaiseLastOSError;
+end;
+```
+
+**Right**
+
+```pascal
+function FileSizeOf(const AFileName: string): Int64;
+var
+  Handle: THandle;
+begin
+  Handle := CreateFile(PChar(AFileName), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
+  if Handle = INVALID_HANDLE_VALUE then
+    RaiseLastOSError;
+  try
+      if not GetFileSizeEx(Handle, Result) then
+      RaiseLastOSError;
+  finally
+    CloseHandle(Handle);
+  end;
+end;
+```
+
+## mismatched-alloc-free
+
+Memory released by a call from a different family than the one that allocated it (GetMem/Dispose, New/FreeMem, ...) -- heap corruption
+
+New and Dispose belong together, and so do GetMem and FreeMem. FreeMem works here only by luck: as soon as somebody adds a string to the record, its text is never released.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  PPoint3D = ^TPoint3D;
+  TPoint3D = record
+    X, Y, Z: Double;
+  end;
+
+procedure PrintOrigin;
+var
+  Point: PPoint3D;
+begin
+  New(Point);
+  try
+    Point^ := Default(TPoint3D);
+    Writeln(Point^.X:0:2);
+  finally
+    FreeMem(Point);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  PPoint3D = ^TPoint3D;
+  TPoint3D = record
+    X, Y, Z: Double;
+  end;
+
+procedure PrintOrigin;
+var
+  Point: PPoint3D;
+begin
+  New(Point);
+  try
+    Point^ := Default(TPoint3D);
+    Writeln(Point^.X:0:2);
+  finally
+    Dispose(Point);
+  end;
+end;
+```
+
+## new-object-read-and-dropped
+
+A member of an object that a getter or function has just built for this one expression: Bag.Names.Add(S), where reading Names creates a new list every time. Nobody can free the object (CWE-401) and changes to it are lost. Proven by the ownership facts of the index; needs --db
+
+Every read of Score builds a new object. The points go into an object that nobody keeps: they are lost and the memory leaks. A property that returns an object should return the same one each time.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TScore = class
+  strict private
+    FPoints: Integer;
+  public
+    property Points: Integer read FPoints write FPoints;
+  end;
+
+  TPlayer = class
+  strict private
+    function GetScore: TScore;
+  public
+    property Score: TScore read GetScore;
+  end;
+
+function TPlayer.GetScore: TScore;
+begin
+  Result := TScore.Create;
+end;
+
+procedure Win(APlayer: TPlayer);
+begin
+  APlayer.Score.Points := 3;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TScore = class
+  strict private
+    FPoints: Integer;
+  public
+    property Points: Integer read FPoints write FPoints;
+  end;
+
+  TPlayer = class
+  strict private
+    FScore: TScore;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    property Score: TScore read FScore;
+  end;
+
+constructor TPlayer.Create;
+begin
+  inherited Create;
+  FScore := TScore.Create;
+end;
+
+destructor TPlayer.Destroy;
+begin
+  FScore.Free;
+  inherited;
+end;
+
+procedure Win(APlayer: TPlayer);
+begin
+  APlayer.Score.Points := 3;
+end;
+```
+
+## ota-notifier-not-removed
+
+IDE notifier / wizard / binding registered through the Open Tools API is never removed -- the IDE calls freed code after unload
+
+The IDE keeps the notifier after your package is unloaded and then calls code that is no longer in memory. Keep the index and remove the notifier when your object goes.
+
+Default: ON, warning. The code uses `ToolsAPI`.
+
+**Wrong**
+
+```pascal
+type
+  TIdeWatcher = class
+  public
+    constructor Create(const ANotifier: IOTAIDENotifier);
+  end;
+
+constructor TIdeWatcher.Create(const ANotifier: IOTAIDENotifier);
+begin
+  inherited Create;
+  (BorlandIDEServices as IOTAServices).AddNotifier(ANotifier);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TIdeWatcher = class
+  strict private
+    FIndex: Integer;
+  public
+    constructor Create(const ANotifier: IOTAIDENotifier);
+    destructor Destroy; override;
+  end;
+
+constructor TIdeWatcher.Create(const ANotifier: IOTAIDENotifier);
+begin
+  inherited Create;
+  FIndex := (BorlandIDEServices as IOTAServices).AddNotifier(ANotifier);
+end;
+
+destructor TIdeWatcher.Destroy;
+begin
+  (BorlandIDEServices as IOTAServices).RemoveNotifier(FIndex);
+  inherited;
+end;
+```
+
+## raw-memory-leak
+
+GetMem or New without release
+
+Memory from GetMem belongs to you until FreeMem. Without a finally block it is also lost when the read raises.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure SkipBytes(Source: TStream; ACount: Integer);
+var
+  Buffer: Pointer;
+begin
+  GetMem(Buffer, ACount);
+  Source.ReadBuffer(Buffer^, ACount);
+end;
+```
+
+**Right**
+
+```pascal
+procedure SkipBytes(Source: TStream; ACount: Integer);
+var
+  Buffer: Pointer;
+begin
+  GetMem(Buffer, ACount);
+  try
+    Source.ReadBuffer(Buffer^, ACount);
+  finally
+    FreeMem(Buffer);
+  end;
+end;
+```
+
+## redundant-assigned-free
+
+'if Assigned(X) then X.Free' -- the guard is redundant; Free and FreeAndNil already handle nil.
+
+Free tests for nil itself. The extra test says nothing and makes the reader look for a reason.
+
+Default: ON, info. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TCart = class
+  strict private
+    FItems: TStringList;
+  public
+    destructor Destroy; override;
+  end;
+
+destructor TCart.Destroy;
+begin
+  if Assigned(FItems) then
+    FItems.Free;
+  inherited;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCart = class
+  strict private
+    FItems: TStringList;
+  public
+    destructor Destroy; override;
+  end;
+
+destructor TCart.Destroy;
+begin
+  FItems.Free;
+  inherited;
+end;
+```
+
+## unprotected-object-free
+
+Object created + freed without try-finally
+
+When LoadFromFile raises, for example because the file is missing, the line with Free is never reached and the list leaks.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure PrintFile(const AFileName: string);
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  Lines.LoadFromFile(AFileName, TEncoding.UTF8);
+  Writeln(Lines.Text);
+  Lines.Free;
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrintFile(const AFileName: string);
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.LoadFromFile(AFileName, TEncoding.UTF8);
+    Writeln(Lines.Text);
+  finally
+    Lines.Free;
+  end;
+end;
+```
+
+## use-after-free
+
+Object used after it was freed (Free, Destroy, DisposeOf, FreeAndNil)
+
+After Free the variable still holds the old address. Reading through it often works in a test, because the memory was not used again yet, and fails later.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure CountNames(const AFileName: string);
+var
+  Names: TStringList;
+begin
+  Names := TStringList.Create;
+  try
+    Names.LoadFromFile(AFileName, TEncoding.UTF8);
+  finally
+    Names.Free;
+  end;
+  Writeln(Names.Count);
+end;
+```
+
+**Right**
+
+```pascal
+procedure CountNames(const AFileName: string);
+var
+  Names: TStringList;
+begin
+  Names := TStringList.Create;
+  try
+    Names.LoadFromFile(AFileName, TEncoding.UTF8);
+    Writeln(Names.Count);
+  finally
+    Names.Free;
+  end;
+end;
+```
+
+*Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

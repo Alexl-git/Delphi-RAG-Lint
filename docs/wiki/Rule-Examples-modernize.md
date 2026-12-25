@@ -1,0 +1,249 @@
+# Rule examples: modernize
+
+All groups: [Rule examples](Rule-Examples).
+
+## ifthen-to-if-expression
+
+Both branches assign the same target -- Delphi 13 allows X := if C then A else B in one statement.
+
+Both branches do the same thing, assign one variable; only the value differs. The if expression of Delphi 13 says that in one line, and no branch can forget the assignment.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+function ShippingCost(ATotal: Currency): Currency;
+begin
+  if ATotal >= 50 then
+    Result := 0
+  else
+    Result := 4.90;
+end;
+```
+
+**Right**
+
+```pascal
+function ShippingCost(ATotal: Currency): Currency;
+begin
+  Result := if ATotal >= 50 then 0 else 4.90;
+end;
+```
+
+**Delphi 5**
+
+The if expression needs Delphi 13. In older versions the if statement is the right form.
+
+## index-loop-to-for-in
+
+Index loop only reads Items\[I] -- a for..in loop is shorter and cannot go out of range
+
+The index is only used to fetch the item. A for..in loop names the item itself and has no bounds that can be wrong.
+
+Default: ON, hint. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure PrintAll(ANames: TStrings);
+var
+  I: Integer;
+begin
+  for I := 0 to ANames.Count - 1 do
+    Writeln(ANames[I]);
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrintAll(ANames: TStrings);
+var
+  Name: string;
+begin
+  for Name in ANames do
+    Writeln(Name);
+end;
+```
+
+**Delphi 5**
+
+for..in needs Delphi 2005. In older versions the index loop is the right form.
+
+## is-not-operator
+
+not (X is T) can be written X is not T (Delphi 13) -- the negation then reads as part of the type test.
+
+The word not stands far from the test it turns around, and without the parentheses the line means something else. "is not" of Delphi 13 reads as one test.
+
+Default: ON, hint. The code uses `Vcl.StdCtrls`.
+
+**Wrong**
+
+```pascal
+procedure MarkDone(Sender: TObject);
+begin
+  if not (Sender is TButton) then
+    Exit;
+  TButton(Sender).Caption := 'Done';
+end;
+```
+
+**Right**
+
+```pascal
+procedure MarkDone(Sender: TObject);
+begin
+  if Sender is not TButton then
+    Exit;
+  TButton(Sender).Caption := 'Done';
+end;
+```
+
+**Delphi 5**
+
+"is not" needs Delphi 13. In older versions `not (Sender is TButton)`, with the parentheses, is the right form.
+
+## legacy-initialization-section
+
+A unit ending in begin .. end. uses the legacy form of the initialization section; write initialization instead (the same code runs).
+
+A begin at the end of a unit looks like a main program and hides that the code runs when the program starts. The word initialization says it, and a finalization section can follow.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit StreamedClasses;
+
+interface
+
+implementation
+
+uses
+  System.Classes;
+
+begin
+  RegisterClass(TStringList);
+end.
+```
+
+**Right**
+
+```pascal
+unit StreamedClasses;
+
+interface
+
+implementation
+
+uses
+  System.Classes;
+
+initialization
+  RegisterClass(TStringList);
+end.
+```
+
+## legacy-tlist
+
+Non-generic list read through a cast
+
+A TList takes any pointer, and the cast believes you. With TList<TPerson> the compiler refuses a wrong item, and no cast is needed.
+
+Default: ON, hint. The code uses `System.Classes, System.Generics.Collections`.
+
+**Wrong**
+
+```pascal
+type
+  TPerson = class
+  strict private
+    FAge: Integer;
+  public
+    property Age: Integer read FAge write FAge;
+  end;
+
+function AgeOfFirst(APeople: TList): Integer;
+begin
+  Result := TPerson(APeople[0]).Age;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TPerson = class
+  strict private
+    FAge: Integer;
+  public
+    property Age: Integer read FAge write FAge;
+  end;
+
+function AgeOfFirst(APeople: TList<TPerson>): Integer;
+begin
+  Result := APeople[0].Age;
+end;
+```
+
+**Delphi 5**
+
+Generics need Delphi 2009. In older versions write a small descendant of TList with a typed Items property, so that the cast stands in one place.
+
+## manual-min-max
+
+An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange
+
+The reader has to follow a test and an assignment to see that this is the smaller of two values. Min says it, and nobody can turn the operator around by mistake.
+
+Default: ON, hint. The code uses `System.Math`.
+
+**Wrong**
+
+```pascal
+procedure LimitRows(var ARowCount: Integer; APageSize: Integer);
+begin
+  if ARowCount > APageSize then
+    ARowCount := APageSize;
+end;
+```
+
+**Right**
+
+```pascal
+procedure LimitRows(var ARowCount: Integer; APageSize: Integer);
+begin
+  ARowCount := Min(ARowCount, APageSize);
+end;
+```
+
+## unreadable-literal
+
+Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 13) so the magnitude reads at a glance.
+
+Nobody sees at a glance whether this is 10 or 100 million. Delphi 11 and later allow an underscore between the digits.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+const
+  MaxFileSize = 104857600;
+```
+
+**Right**
+
+```pascal
+const
+  MaxFileSize = 104_857_600;
+```
+
+**Delphi 5**
+
+Digit separators need Delphi 11. In older versions write a product: `100 * 1024 * 1024`.
+
+*Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

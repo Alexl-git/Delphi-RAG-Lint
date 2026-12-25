@@ -1241,7 +1241,11 @@ uses
   DLT.Area.V270newrulea in 'areas\v270newrulea\DLT.Area.V270newrulea.pas',
   DLT.V270newrulea.Rules in 'areas\v270newrulea\DLT.V270newrulea.Rules.pas',
   DLT.Area.V270claims27a in 'areas\v270claims27a\DLT.Area.V270claims27a.pas',
-  DLT.V270claims27a.Claims in 'areas\v270claims27a\DLT.V270claims27a.Claims.pas';
+  DLT.V270claims27a.Claims in 'areas\v270claims27a\DLT.V270claims27a.Claims.pas',
+  FeatureGen.Output in '..\..\src\tools\featuregen\FeatureGen.Output.pas',
+  FeatureGen.RuleExamples in '..\..\src\tools\featuregen\FeatureGen.RuleExamples.pas',
+  DLT.Area.V280examples28 in 'areas\v280examples28\DLT.Area.V280examples28.pas',
+  DLT.V280examples28.Pairs in 'areas\v280examples28\DLT.V280examples28.Pairs.pas';
 
 const
   EXIT_FAILED = 1;

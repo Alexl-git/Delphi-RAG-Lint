@@ -100,8 +100,8 @@
     "version": "2.3.0"
   },
   "features/charts-and-the-ide.md": {
-    "hash": "d583d08b4bf273214789aa9f99879c6f09192d3208b901daa7aeca78a9d63be6",
-    "version": "2.3.0"
+    "hash": "33c2907fe45096e73303345c6c282a22eee542f68011d2eeaa4b64ac64ff47d6",
+    "version": "2.6.0"
   },
   "features/check-init.md": {
     "hash": "bd3579994dfa92e9a60acfb0d5160bb48fdd636d2fa387e7bffa21708ce3a466",
@@ -352,8 +352,8 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "edb147a672f7f10d629f1661a38363e45711db98dd413de54b3bad1c76d033fc",
-    "version": "2.4.0"
+    "hash": "b1c524461bfdfe06a2b1528550e631f7140f8e21d918641aa6fd80e7428aa573",
+    "version": "2.6.0"
   },
   "features/doc-comment-stub-symbol.md": {
     "hash": "3e4b3929da4e7619f2a15c1a729275958dfbb9446a2feb5e476b3ab02c4f8c0a",
@@ -392,7 +392,7 @@
     "version": "2.5.0"
   },
   "features/drag-lint-chart-panel.md": {
-    "hash": "26c605a5fdd455c17f4baf31120e68b3a3134ae0c09f43154515b5342045fc48",
+    "hash": "6ce0b8a1c6bc803679342a04a66d2810dc702b74bb59c313e3ede65a3ed351a3",
     "version": "2.6.0"
   },
   "features/drag-lint-graph-dockable.md": {
@@ -464,8 +464,8 @@
     "version": "2.4.0"
   },
   "features/explain.md": {
-    "hash": "2351ef71397a102e133ec1a119fb1f909d8f24684f38e7892ef40b55e532ac28",
-    "version": "2.4.0"
+    "hash": "fe615c2e74c52954660f7607a2446df84cae5e2792878030957216d9be9effc4",
+    "version": "2.6.0"
   },
   "features/explorer.md": {
     "hash": "3efe5e78397a4c8b88e3c2c4f269d8e613b9845adb8024ad52c9c1315cb27d17",
@@ -724,8 +724,8 @@
     "version": "2.6.0"
   },
   "features/installed-layout-v2.md": {
-    "hash": "f7eb59eec03ca2ffe5f5f1fa9af597c2b55d18fdbc419b737757bed471353546",
-    "version": "2.4.0"
+    "hash": "5408331891b1797cbaf2aa61d1b9176f35347d27650c016e17080090bb2d49c9",
+    "version": "2.6.0"
   },
   "features/interface-implementors.md": {
     "hash": "86f821504a4352c163148369ee5a3116f555072aa6b7de7a0f8557c53a39e51b",
@@ -796,7 +796,7 @@
     "version": "2.5.0"
   },
   "features/lint-rules.md": {
-    "hash": "ac8b19de7441ae2c83b1e8aadfd3d054527efd712cb863715ca4496ce044327a",
+    "hash": "c127bf6211a54c4d4b5efd32ff988dbd83e4298f7f30aa941e52725b5ea9b4eb",
     "version": "2.6.0"
   },
   "features/lint-tree.md": {

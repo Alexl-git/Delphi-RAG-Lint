@@ -1,0 +1,228 @@
+# Rule examples: concurrency
+
+All groups: [Rule examples](Rule-Examples).
+
+## com-in-thread-without-coinitialize
+
+Code that runs on a worker thread (Execute of a TThread descendant, an anonymous thread, a task, or a routine of the same unit it calls) creates a COM object -- CreateOleObject, CreateComObject, CoCreateInstance, CoXxx.Create, an ADO component, the default XML document -- and nothing it reaches calls CoInitialize: COM is initialised per thread (CWE-665). Needs --db
+
+COM must be started once in every thread that uses it. The VCL does that for the main thread only, so in a worker thread the call fails with "CoInitialize has not been called".
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes, System.Win.ComObj, Winapi.ActiveX`.
+
+**Wrong**
+
+```pascal
+type
+  TReportThread = class(TThread)
+  protected
+    procedure Execute; override;
+  end;
+
+procedure PrintReport;
+var
+  Excel: OleVariant;
+begin
+  Excel := CreateOleObject('Excel.Application');
+  Excel.Workbooks.Add;
+  Excel.Quit;
+end;
+
+procedure TReportThread.Execute;
+begin
+  try
+    PrintReport;
+  except
+    on E: Exception do
+      Writeln(E.Message);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TReportThread = class(TThread)
+  protected
+    procedure Execute; override;
+  end;
+
+// Excel is released when this routine ends, before CoUninitialize.
+procedure PrintReport;
+var
+  Excel: OleVariant;
+begin
+  Excel := CreateOleObject('Excel.Application');
+  Excel.Workbooks.Add;
+  Excel.Quit;
+end;
+
+procedure TReportThread.Execute;
+begin
+  try
+    OleCheck(CoInitialize(nil));
+    try
+      PrintReport;
+    finally
+      CoUninitialize;
+    end;
+  except
+    on E: Exception do
+      Writeln(E.Message);
+  end;
+end;
+```
+
+## object-freed-while-task-runs
+
+A local object used by the code of a TTask or an anonymous thread is freed by the routine that started it, with no wait in between: the code can run after the Free (CWE-416). Needs --db
+
+The task runs later, on another thread. By then the routine that started it has already freed the list, so the task works with an object that no longer exists. Wait for the task before you free what it uses.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes, System.Threading`.
+
+**Wrong**
+
+```pascal
+procedure ExportNames;
+var
+  Names: TStringList;
+begin
+  Names := TStringList.Create;
+  try
+    Names.Add('Anna');
+    TTask.Run(
+      procedure
+      begin
+        Names.SaveToFile('names.txt', TEncoding.UTF8);
+      end);
+  finally
+    Names.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure ExportNames;
+var
+  Names: TStringList;
+  Task: ITask;
+begin
+  Names := TStringList.Create;
+  try
+    Names.Add('Anna');
+    Task := TTask.Run(
+      procedure
+      begin
+        Names.SaveToFile('names.txt', TEncoding.UTF8);
+      end);
+    // more work here, at the same time
+    Task.Wait;
+  finally
+    Names.Free;
+  end;
+end;
+```
+
+## thread-execute-called-directly
+
+Execute of a TThread descendant is called like a plain method (T.Execute): the body runs on the calling thread and no thread starts (CWE-572) -- call Start. Not reported: inherited Execute and a call through Self. Needs --db
+
+Execute is an ordinary method: called directly it runs on the calling thread, and the window freezes until it is done. Start creates the thread and lets it call Execute.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TImportThread = class(TThread)
+  protected
+    procedure Execute; override;
+  end;
+
+procedure TImportThread.Execute;
+begin
+  try
+    Sleep(1000);
+  except
+    on E: Exception do
+      Writeln(E.Message);
+  end;
+end;
+
+procedure RunImport(AImport: TImportThread);
+begin
+  AImport.Execute;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TImportThread = class(TThread)
+  protected
+    procedure Execute; override;
+  end;
+
+procedure TImportThread.Execute;
+begin
+  try
+    Sleep(1000);
+  except
+    on E: Exception do
+      Writeln(E.Message);
+  end;
+end;
+
+procedure RunImport(AImport: TImportThread);
+begin
+  AImport.Start;
+end;
+```
+
+**Delphi 5**
+
+TThread has no Start there: create the thread suspended and call `Resume`.
+
+## waitfor-result-ignored
+
+The TWaitResult of WaitFor(\<timeout>) is discarded: a timeout or an abandoned wait goes unnoticed (CWE-252). Test the result (= wrSignaled).
+
+WaitFor also returns when the time is up. Code that does not look at the result goes on as if the data had arrived.
+
+Default: ON, warning. The code uses `System.SysUtils, System.SyncObjs`.
+
+**Wrong**
+
+```pascal
+const
+  TimeoutMs = 5000;
+
+procedure ProcessWhenReady(AReady: TEvent; const AProcess: TProc);
+begin
+  AReady.WaitFor(TimeoutMs);
+  AProcess();
+end;
+```
+
+**Right**
+
+```pascal
+const
+  TimeoutMs = 5000;
+
+// False: the data did not arrive in time and nothing was processed.
+function ProcessWhenReady(AReady: TEvent; const AProcess: TProc): Boolean;
+begin
+  Result := AReady.WaitFor(TimeoutMs) = wrSignaled;
+  if Result then
+    AProcess();
+end;
+```
+
+*Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

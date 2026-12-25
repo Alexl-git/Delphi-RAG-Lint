@@ -1,0 +1,372 @@
+unit DLT.V280examples28.Pairs;
+
+/// <summary>Proves the example collection docs\examples\rules: the wrong version of each rule is reported by that rule and by no
+/// other, the right version by none, and both compile.</summary>
+/// <remarks><para>A snippet becomes a unit (FeatureGen.RuleExamples.ExampleSources) and is linted alone, without an index. An
+/// example with "scope: project" gets a project and an index of its own and is linted with lint-all. The rules of the default
+/// set run, and for an example of an OFF rule that rule as well. A rule that rightly reports the wrong version too stands in
+/// the header line "also", and must report it.</para>
+/// <para>An example calls nothing and nobody calls it, so the two whole-program rules in WHOLE_PROGRAM are not counted in a
+/// project run. No library index is used: an example must not depend on one.</para>
+/// <para>missing.txt holds the rules without an example; a new rule needs an example, or this area turns red. Category
+/// v280examples28.</para></remarks>
+
+interface
+
+uses
+  System.Generics.Collections,
+  DUnitX.TestFramework,
+  FeatureGen.RuleExamples;
+
+type
+  /// <summary>Lints and compiles every pair once and judges the results.</summary>
+  [TestFixture]
+  [Category('v280examples28')]
+  TDLTV280ExamplesTest = class
+  strict private
+    FWork    : string;
+    FExamples: TArray<TRuleExample>;
+    FEnabled : TDictionary<string, Boolean>;         { rule id -> ON by default }
+    FReports : TDictionary<string, TArray<string>>;  { side + rule id -> the rules that report it }
+    FCompiler: string;
+    class function Judge(const pExample: TRuleExample; pWrong: Boolean; const pReports: TArray<string>): string; static;
+    function ReportsOf(const pExample: TRuleExample; pWrong: Boolean): TArray<string>;
+    procedure ReadCatalogue;
+    procedure LintFolder(pWrong: Boolean; const pExtraRules: string);
+    procedure LintProject(const pExample: TRuleExample; pWrong: Boolean);
+    function CompileSide(pWrong: Boolean): string;
+    function Problems(pWrong: Boolean): string;
+  public
+    /// <summary>Writes the sources of all pairs and lints them.</summary>
+    [SetupFixture]
+    procedure SetupFixture;
+    /// <summary>Removes the work folder.</summary>
+    [TearDownFixture]
+    procedure TearDownFixture;
+    /// <summary>The wrong version is reported by its rule, by the rules of "also", and by no other rule.</summary>
+    [Test]
+    procedure WrongIsReportedByItsRuleOnly;
+    /// <summary>No rule reports the right version.</summary>
+    [Test]
+    procedure RightIsNotReported;
+    /// <summary>All pairs compile with dcc64 except the ones whose header says why not; the right versions without a hint.</summary>
+    [Test]
+    procedure PairsCompile;
+    /// <summary>Every rule of the catalogue has an example or stands in missing.txt, never both; missing.txt names real rules.</summary>
+    [Test]
+    procedure EveryRuleHasAPairOrIsListed;
+    /// <summary>The generated pages and rules\rule-examples.jsonl agree with the example files.</summary>
+    [Test]
+    procedure GeneratedFilesAreCurrent;
+    /// <summary>explain prints both versions of a rule that has an example.</summary>
+    [Test]
+    procedure ExplainPrintsThePair;
+    /// <summary>Control: a pair with its versions exchanged is refused on both sides.</summary>
+    [Test]
+    procedure ControlExchangedPairIsRefused;
+    /// <summary>Control: a malformed file is refused, and the message names the rule.</summary>
+    /// <param name="pBefore">Text of a correct file.</param>
+    /// <param name="pAfter">What replaces it.</param>
+    [Test]
+    [TestCase('NoRight', '## Right|## Wright', '|')]
+    [TestCase('OpenBlock', 'Two;~```|Two;', '|')]
+    [TestCase('UnknownHeader', 'rule: a-rule|rule: a-rule~color: red', '|')]
+    [TestCase('OtherRule', 'rule: a-rule|rule: b-rule', '|')]
+    [TestCase('NoReason', 'It matters.|', '|')]
+    [TestCase('TextBetween', '## Wrong~|## Wrong~Look:~', '|')]
+    procedure ControlMalformedFileIsRefused(const pBefore, pAfter: string);
+  end;
+
+implementation
+
+uses
+  System.IOUtils,
+  System.JSON,
+  System.StrUtils,
+  System.SysUtils,
+  FeatureGen.Output,
+  DLT.Engine,
+  DLT.Json,
+  DLT.Paths,
+  DLT.Process,
+  DLT.WorkDir;
+
+const
+  WHOLE_PROGRAM: array[0..1] of string = ('unit-used-by-no-unit', 'unused-public-symbol');
+  STUDIO = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';  { the installed Delphi, as in DLT.Fix.Common }
+  COMPILE_TIMEOUT_MS = 240000;
+  DB_NAME = 'example.sqlite';
+  EXPLAINED = 'double-free';
+  GOOD_FILE = '---~rule: a-rule~---~~# a-rule~~It matters.~~## Wrong~~```pascal~One;~```~~## Right~~```pascal~Two;~```~';
+
+function SideName(pWrong: Boolean): string;
+begin
+  Result:= if pWrong then 'wrong' else 'right';
+end;
+
+function ProjectFolder(const pWork: string; const pExample: TRuleExample; pWrong: Boolean): string;
+begin
+  Result:= TPath.Combine(pWork, 'project\' + pExample.Rule + '\' + SideName(pWrong));
+end;
+
+function FolderOf(const pWork: string; const pExample: TRuleExample; pWrong: Boolean): string;
+begin
+  Result:= if pExample.ProjectScope then ProjectFolder(pWork, pExample, pWrong) else TPath.Combine(pWork, SideName(pWrong));
+end;
+
+procedure TDLTV280ExamplesTest.SetupFixture;
+begin
+  FEnabled:= TDictionary<string, Boolean>.Create;
+  FReports:= TDictionary<string, TArray<string>>.Create;
+  FCompiler:= TPath.Combine(STUDIO, 'bin\dcc64.exe');
+  FWork:= TDLWorkDir.New('v280examples28');
+  TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
+  FExamples:= LoadRuleExamples(TDLPaths.RepoRoot);
+  ReadCatalogue;
+  for var Wrong: Boolean:= False to True do
+  begin
+    var OffRules: string:= '';
+    for var Example: TRuleExample in FExamples do
+    begin
+      TDirectory.CreateDirectory(FolderOf(FWork, Example, Wrong));
+      for var Source: TExampleSource in ExampleSources(Example, Wrong) do
+        TFile.WriteAllText(TPath.Combine(FolderOf(FWork, Example, Wrong), Source.FileName), Source.Text, TEncoding.ASCII);
+      if Example.ProjectScope then
+        LintProject(Example, Wrong)
+      else if FEnabled.ContainsKey(Example.Rule) and not FEnabled[Example.Rule] then
+        OffRules:= OffRules + ',' + Example.Rule;
+    end;
+    LintFolder(Wrong, OffRules.TrimLeft([',']));
+  end;
+end;
+
+procedure TDLTV280ExamplesTest.TearDownFixture;
+begin
+  FEnabled.Free;
+  FReports.Free;
+  TDLWorkDir.Drop(FWork);
+end;
+
+procedure TDLTV280ExamplesTest.ReadCatalogue;
+begin
+  var Root: TJSONValue:= TJSONObject.ParseJSONValue(TDLEngine.Run(['rules', '--json', '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
+  try
+    Assert.IsNotNull(Root, 'rules --json is no JSON');
+    for var Rule: TJSONValue in Root.GetValue<TJSONArray>('rules') do
+      FEnabled.Add(Rule.GetValue<string>('id'), Rule.GetValue<Boolean>('default_enabled'));
+  finally
+    Root.Free;
+  end;
+end;
+
+/// <summary>Lints all file-scope units of one side in one run and sorts the findings by unit.</summary>
+procedure TDLTV280ExamplesTest.LintFolder(pWrong: Boolean; const pExtraRules: string);
+begin
+  var Args: TArray<string>:= ['lint', TPath.Combine(FWork, SideName(pWrong)), '--json', '--library-db', 'none', '--config',
+    TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
+  if pExtraRules <> '' then Args:= Args + ['--enable', pExtraRules];
+  var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args, FWork).StdOut);
+  Assert.IsTrue(Found.Parsed, 'lint ' + SideName(pWrong) + ' gave no JSON');
+  var ByFile: TDictionary<string, TArray<string>>:= TDictionary<string, TArray<string>>.Create;
+  try
+    for var Item: TDLFinding in Found.Items do
+    begin
+      var Name: string:= TPath.GetFileName(Item.FilePath).ToLower;
+      var Rules: TArray<string>;
+      if not ByFile.TryGetValue(Name, Rules) then Rules:= nil;
+      ByFile.AddOrSetValue(Name, Rules + [Item.Rule]);
+    end;
+    for var Example: TRuleExample in FExamples do
+      if not Example.ProjectScope then
+      begin
+        var All: TArray<string>:= nil;
+        for var Source: TExampleSource in ExampleSources(Example, pWrong) do
+        begin
+          var Rules: TArray<string>;
+          if ByFile.TryGetValue(Source.FileName.ToLower, Rules) then All:= All + Rules;
+        end;
+        FReports.Add(SideName(pWrong) + ' ' + Example.Rule, All);
+      end;
+  finally
+    ByFile.Free;
+  end;
+end;
+
+/// <summary>Indexes one side of an example as a project of its own and runs lint-all on it.</summary>
+procedure TDLTV280ExamplesTest.LintProject(const pExample: TRuleExample; pWrong: Boolean);
+begin
+  var Folder: string:= ProjectFolder(FWork, pExample, pWrong);
+  var Units: string:= '';
+  for var Source: TExampleSource in ExampleSources(pExample, pWrong) do
+    if Source.FileName.EndsWith('.pas') then
+      Units:= Units + (if Units = '' then '' else ',') + #13#10'  ' + TPath.GetFileNameWithoutExtension(Source.FileName) + ' in ''' + Source.FileName + '''';
+  TFile.WriteAllText(TPath.Combine(Folder, 'Example.dpr'), 'program Example;'#13#10#13#10'uses' + Units + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
+  TDLEngine.Run(['index', '--project', TPath.Combine(Folder, 'Example.dpr'), '--db', TPath.Combine(Folder, DB_NAME)], FWork);
+  var Args: TArray<string>:= ['lint-all', '--db', TPath.Combine(Folder, DB_NAME), '--json', '--library-db', 'none', '--config',
+    TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
+  if FEnabled.ContainsKey(pExample.Rule) and not FEnabled[pExample.Rule] then Args:= Args + ['--enable', pExample.Rule];
+  var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args, FWork).StdOut);
+  Assert.IsTrue(Found.Parsed, 'lint-all gave no JSON for ' + pExample.Rule);
+  var Rules: TArray<string>:= nil;
+  for var Item: TDLFinding in Found.Items do
+    if (Item.Rule = pExample.Rule) or not MatchStr(Item.Rule, WHOLE_PROGRAM) then Rules:= Rules + [Item.Rule];
+  FReports.Add(SideName(pWrong) + ' ' + pExample.Rule, Rules);
+end;
+
+/// <summary>The reports of one side, without those of OFF rules that ran for another example.</summary>
+function TDLTV280ExamplesTest.ReportsOf(const pExample: TRuleExample; pWrong: Boolean): TArray<string>;
+begin
+  Result:= nil;
+  for var Rule: string in FReports[SideName(pWrong) + ' ' + pExample.Rule] do
+    if (Rule = pExample.Rule) or not FEnabled.ContainsKey(Rule) or FEnabled[Rule] then Result:= Result + [Rule];
+end;
+
+/// <summary>What is wrong with the reports of one side; '' = nothing.</summary>
+class function TDLTV280ExamplesTest.Judge(const pExample: TRuleExample; pWrong: Boolean; const pReports: TArray<string>): string;
+begin
+  Result:= '';
+  var Expected: TArray<string>:= nil;
+  if pWrong then Expected:= [pExample.Rule] + pExample.Also;
+  for var Rule: string in Expected do
+    if not MatchStr(Rule, pReports) then Result:= Result + Format('%s (%s): %s is silent'#13#10, [pExample.Rule, SideName(pWrong), Rule]);
+  for var Rule: string in pReports do
+    if not MatchStr(Rule, Expected) then Result:= Result + Format('%s (%s): reported by %s'#13#10, [pExample.Rule, SideName(pWrong), Rule]);
+end;
+
+function TDLTV280ExamplesTest.Problems(pWrong: Boolean): string;
+begin
+  var Texts: TArray<string>:= nil;
+  for var Example: TRuleExample in FExamples do
+    Texts:= Texts + [Judge(Example, pWrong, ReportsOf(Example, pWrong))];
+  Result:= string.Join('', Texts);
+end;
+
+procedure TDLTV280ExamplesTest.WrongIsReportedByItsRuleOnly;
+begin
+  Assert.IsTrue(Length(FExamples) > 0, 'no example found');
+  Assert.AreEqual('', Problems(True));
+end;
+
+procedure TDLTV280ExamplesTest.RightIsNotReported;
+begin
+  Assert.IsTrue(Length(FExamples) > 0, 'no example found');
+  Assert.AreEqual('', Problems(False));
+end;
+
+/// <summary>Compiles all units of one side with one program; the errors, and for the right side the hints and warnings too.</summary>
+function TDLTV280ExamplesTest.CompileSide(pWrong: Boolean): string;
+begin
+  var Units: string:= '';
+  for var Example: TRuleExample in FExamples do
+    if (Example.NoCompile = '') and not (pWrong and (Example.WrongNoCompile <> '')) then
+      for var Source: TExampleSource in ExampleSources(Example, pWrong) do
+        if Source.FileName.EndsWith('.pas') then
+          Units:= Units + (if Units = '' then '' else ',') + #13#10'  ' + TPath.GetFileNameWithoutExtension(Source.FileName) + ' in '''
+            + TPath.Combine(FolderOf(FWork, Example, pWrong), Source.FileName) + '''';
+  var Folder: string:= TPath.Combine(FWork, 'compile ' + SideName(pWrong));
+  TDirectory.CreateDirectory(Folder);
+  TFile.WriteAllText(TPath.Combine(Folder, 'AllPairs.dpr'), 'program AllPairs;'#13#10'{$APPTYPE CONSOLE}'#13#10'uses' + Units + ';'#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
+  var Run: TDLProcResult:= TDLProcess.Run(FCompiler, ['-Q', '-B', '-NSSystem;Winapi;System.Win;Vcl;Data', '-LUrtl', '-LUdesignide',
+    '-U' + STUDIO + '\lib\win64\release;' + STUDIO + '\source\ToolsAPI', '-NU' + Folder, '-E' + Folder, 'AllPairs.dpr'], Folder, COMPILE_TIMEOUT_MS);
+  Result:= '';
+  for var Line: string in Run.StdOut.Split([#13, #10], TStringSplitOptions.ExcludeEmpty) do
+    if ContainsText(Line, ' Error: ') or ContainsText(Line, ' Fatal: ')
+      or (not pWrong and (ContainsText(Line, ' Hint: ') or ContainsText(Line, ' Warning: '))) then
+      Result:= Result + Line + #13#10;
+  if (Result = '') and (Run.ExitCode <> 0) then Result:= Run.StdOut;
+end;
+
+procedure TDLTV280ExamplesTest.PairsCompile;
+begin
+  if not TFile.Exists(FCompiler) then
+  begin
+    Assert.Pass('SKIPPED: no dcc64');
+    Exit;
+  end;
+  Assert.AreEqual('', CompileSide(True) + CompileSide(False));
+end;
+
+procedure TDLTV280ExamplesTest.EveryRuleHasAPairOrIsListed;
+begin
+  var Bad: string:= '';
+  var HasPair: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var Listed: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var Example: TRuleExample in FExamples do
+    begin
+      HasPair.Add(Example.Rule, True);
+      if not FEnabled.ContainsKey(Example.Rule) then Bad:= Bad + Example.Rule + ': the catalogue has no such rule'#13#10;
+    end;
+    for var Line: string in TFile.ReadAllLines(TDLPaths.Repo(EXAMPLES_MISSING)) do
+    begin
+      if Line.StartsWith('#') or (Line = '') then Continue;
+      Listed.AddOrSetValue(Line, True);
+      if not FEnabled.ContainsKey(Line) then Bad:= Bad + Line + ': in missing.txt, but the catalogue has no such rule'#13#10
+      else if HasPair.ContainsKey(Line) then Bad:= Bad + Line + ': has an example, take it out of missing.txt'#13#10;
+    end;
+    for var Rule: string in FEnabled.Keys do
+      if not HasPair.ContainsKey(Rule) and not Listed.ContainsKey(Rule) then
+        Bad:= Bad + Rule + ': no example; write docs\examples\rules\' + Rule + '.md (see FORMAT.md)'#13#10;
+  finally
+    Listed.Free;
+    HasPair.Free;
+  end;
+  Assert.AreEqual('', Bad);
+end;
+
+procedure TDLTV280ExamplesTest.GeneratedFilesAreCurrent;
+begin
+  var Rules: TJSONValue:= TJSONObject.ParseJSONValue(TDLEngine.Run(['rules', '--json', '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
+  var Writer: TOutputWriter:= TOutputWriter.Create(TDLPaths.RepoRoot, True, False);
+  try
+    BuildRuleExamples(TDLPaths.RepoRoot, Rules, Writer);
+    Assert.IsTrue(Length(Writer.ProducedFiles) > 0, 'nothing was rendered');
+    Assert.AreEqual('', string.Join(#13#10, Writer.Finish.Changed), 'run featuregen build --all');
+  finally
+    Writer.Free;
+    Rules.Free;
+  end;
+end;
+
+procedure TDLTV280ExamplesTest.ExplainPrintsThePair;
+begin
+  var Text: string:= TDLEngine.Run(['explain', EXPLAINED, '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut;
+  Assert.IsFalse(Text.Contains('no example recorded'), Text);
+  for var Example: TRuleExample in FExamples do
+    if Example.Rule = EXPLAINED then
+    begin
+      Assert.Contains(Text, Example.Why);
+      for var Line: string in Example.Wrong[0].Text.Split([#10]) + Example.Right[0].Text.Split([#10]) do
+        Assert.Contains(Text, '    ' + Line);
+      Exit;
+    end;
+  Assert.Fail('no example for ' + EXPLAINED);
+end;
+
+procedure TDLTV280ExamplesTest.ControlExchangedPairIsRefused;
+begin
+  for var Example: TRuleExample in FExamples do
+  begin
+    Assert.Contains(Judge(Example, True, ReportsOf(Example, False)), Example.Rule + ' is silent');
+    Assert.Contains(Judge(Example, False, ReportsOf(Example, True)), 'reported by ' + Example.Rule);
+  end;
+end;
+
+procedure TDLTV280ExamplesTest.ControlMalformedFileIsRefused(const pBefore, pAfter: string);
+begin
+  Assert.AreEqual('One;', ParseRuleExample(GOOD_FILE.Replace('~', #13#10), 'a-rule').Wrong[0].Text, 'the correct file');
+  Assert.Contains(GOOD_FILE, pBefore);
+  var Bad: string:= GOOD_FILE.Replace(pBefore, pAfter).Replace('~', #13#10);
+  var Said: string:= '';
+  try
+    ParseRuleExample(Bad, 'a-rule');
+  except
+    on E: EFeatureGen do Said:= E.Message;
+  end;
+  Assert.IsTrue(Said.StartsWith('a-rule: '), 'accepted, or the message names no rule: ' + Said);
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLTV280ExamplesTest);
+
+end.
