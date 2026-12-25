@@ -156,7 +156,7 @@ var
 begin
   Run := Ask('control-flow', 'firststep');
   Assert.AreEqual(0, Run.ExitCode, Run.Both);
-  Assert.Contains(Run.StdOut, 'MiddleStep');
+  Assert.Contains(Run.StdOut, '3 nodes');
 end;
 
 initialization
