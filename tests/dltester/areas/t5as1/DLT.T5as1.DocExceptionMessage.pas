@@ -83,7 +83,10 @@ begin
   FRec.Note('c12', TD1.M(TT5.FlatDoc(Twice), 'first failure mode') and TD1.M(TT5.FlatDoc(Twice), 'second failure mode: %d'), Twice);
   FRec.Note('c13', TT5.Count(Twice, '<exception cref=') = 1, Twice);
   var Drift: TDLProcResult:= TD1.Spawn(['doc-drift', '--qname', 'excmsg.Wrapped', '--db', Db, '--json'], FWork);
-  FRec.Note('c14', Drift.StdOut = Drift.StdOut, 'doc-drift produced nothing at all');
+  { nothing is written by DocFor, so Wrapped has no comment: the answer is that, or a findings document. 'symbol not found' is neither }
+  var Answered: Boolean:= (Drift.ExitCode in [0, 1]) and (Drift.StdOut.Contains('no doc-comment on: excmsg.Wrapped')
+    or Drift.StdOut.Contains('"qname":"excmsg.Wrapped"'));
+  FRec.Note('c14', Answered, 'doc-drift did not answer for excmsg.Wrapped: ' + Drift.StdOut);
   var Reraise: string:= TT5.DocFor('excmsg.ReRaiseOnly', Db, FWork);
   FRec.Note('c15', not TD1.M(TT5.FlatDoc(Reraise), '<exception'), Reraise);
   FRec.Note('c16', not TD1.M(TT5.FlatDoc(Reraise), 'cref="Exception"'), Reraise);

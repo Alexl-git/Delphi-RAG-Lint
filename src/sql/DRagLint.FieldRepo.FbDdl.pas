@@ -1168,6 +1168,16 @@ begin
   FTables.Add(VInfo);
 end;
 
+{ All that a declaration says of a domain, as one text to compare }
+function DomainFacts(const pDomain: TFbDomain): string;
+begin
+  Result := string.Join(#10, [pDomain.FieldType, pDomain.SubType, pDomain.FieldLength, pDomain.CharLength, pDomain.Scale,
+    pDomain.Precision, pDomain.NullFlag, pDomain.DefaultSource, pDomain.CheckSource, UpperCase(pDomain.Charset),
+    UpperCase(pDomain.Collation)]);
+end;
+
+{ A domain that a second script declares again counts once; another declaration under the same name is refused: the
+  repository holds one row per domain. }
 procedure TDdlParser.ParseCreateDomain(pLine: Integer);
 var
   VName: string;
@@ -1198,6 +1208,13 @@ begin
   VItem.CheckSource := VSpec.CheckSource;
   VItem.Charset := VSpec.Charset;
   VItem.Collation := CollationOf(VSpec);
+  for var VKnown: TFbDomain in FDomains do
+    if VKnown.Name = VItem.Name then
+    begin
+      if DomainFacts(VKnown) <> DomainFacts(VItem) then
+        Fail(pLine, 'domain ' + VName + ' is declared before with another type, default, check or character set');
+      Exit;
+    end;
   FDomains.Add(VItem);
 end;
 

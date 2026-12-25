@@ -335,7 +335,8 @@ uses
   System.Generics.Defaults,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.RegenSql,
-  DRagLint.FieldRepo.RegenDdl;
+  DRagLint.FieldRepo.RegenDdl,
+  DRagLint.Core.DirWalk;
 
 const
   KIND_WORDS: array[TRgChangeKind] of string = ('add-table', 'drop-table', 'add-column', 'drop-column', 'widen-column',
@@ -1524,7 +1525,7 @@ begin
   if TFile.Exists(TPath.Combine(pDir, RG_FILE_JOURNAL)) then
     raise ERgPlanError.CreateFmt('%s holds %s: a build has started from this plan; write the new plan elsewhere',
       [pDir, RG_FILE_JOURNAL]);
-  TDirectory.CreateDirectory(pDir);
+  CreateFolderIfMissing(pDir);
   for VFile in pPlan.Files do
     TFile.WriteAllBytes(TPath.Combine(pDir, VFile.Name), TEncoding.ASCII.GetBytes(VFile.Text));
 end;

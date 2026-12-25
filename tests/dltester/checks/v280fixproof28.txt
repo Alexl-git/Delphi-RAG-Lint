@@ -1,6 +1,8 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TFixPlacesTest.DeclinedFixSaysWhy
 TFixPlacesTest.EveryUseIsRespelledInOneRun
+TFixPlacesTest.HelperOfALibraryUnitCounts
 @TFixPlacesTest.OnlyProvedPlacesAreFixed
 	.bare-except
 	.begin-end-pair-not-in-finally
@@ -14,6 +16,13 @@ TFixPlacesTest.EveryUseIsRespelledInOneRun
 	.method-could-be-static
 	.method-could-be-static~ancestor
 	.missing-const-param
+	.nil-comparison~ownassigned
+	.redundant-assigned-free
+	.redundant-assigned-free~inherited
+	.redundant-assigned-free~ownassigned
+	.redundant-assigned-free~ownfreeandnil
+	.redundant-assigned-free~recordhelper
+	.redundant-assigned-free~tobject
 	.unprotected-object-free
 	.uses-movable-to-implementation
 TFixPlacesTest.ReasonIsTold

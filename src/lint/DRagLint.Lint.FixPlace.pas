@@ -37,6 +37,7 @@ uses
   , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.FixProof
+  , DRagLint.Lint.FixScope
   , DRagLint.Lint.FixUsesOrder
   ;
 
@@ -142,7 +143,6 @@ const
   TYPE_GROUP = 3;
   PLAIN_NAMES: array[0..26] of string = ('format', 'inttostr', 'chr', 'integer', 'cardinal', 'int64', 'uint64', 'byte', 'word', 'boolean', 'char',
     'string', 'double', 'single', 'pointer', 'max', 'min', 'fillchar', 'maxint', 'pchar', 'exception', 'odd', 'now', 'date', 'ansichar', 'pbyte', 'nativeint');
-  RTL_SCOPES: array[0..6] of string = ('', 'System.', 'Winapi.', 'Vcl.', 'Data.', 'System.Win.', 'Xml.');
   { these answer about their argument and change nothing }
   ANSWERS_ONLY: array[0..2] of string = ('assigned', 'inttostr', 'odd');
   SCALAR_BASES: array[0..32] of string = ('integer', 'longint', 'int64', 'uint64', 'cardinal', 'longword', 'dword', 'byte', 'word', 'shortint',
@@ -348,40 +348,10 @@ begin
   Result:= if (not N.IsNull) and (N.NodeType = 'exprDot') then N.ChildByField('rhs') else N;
 end;
 
-{ the unit of a library that AUnit of a uses clause names, '' when no library has it }
-function LibraryUnit(const AUnit: string; out ALibrary: ISymbolStore): string;
-begin
-  ALibrary:= nil;
-  for var Lib: ISymbolStore in FixProofLibraries do
-    for var Scope: string in RTL_SCOPES do
-      if Lib.FindSymbolsByNameOfKinds(Scope + AUnit, [skUnit]) <> nil then
-      begin
-        ALibrary:= Lib;
-        Exit(LowerCase(Scope + AUnit));
-      end;
-  Result:= '';
-end;
-
-{ Does the bare name AName, of one of AKinds, stand for what the RTL declares: no unit of the project has it, and no other library
-  unit this one uses? A used unit no index holds may declare it. }
+{ Does the bare name AName, of one of AKinds, stand for what the RTL declares? }
 function IsRtlName(const P: TProof; const AName: string; const AKinds: TSymbolKindFilter): Boolean;
-var
-  Lib       : ISymbolStore;
-  Name, Full: string      ;
 begin
-  if (P.Store = nil) or (P.FileId = 0) or (P.Store.FindSymbolsByNameOfKinds(AName, AKinds) <> nil) then Exit(False);
-  for var U: TUnitUse in P.Store.GetUnitUsesForFile(P.FileId) do
-  begin
-    Name:= LowerCase(U.UnitName);
-    if StartsText('system.', Name) or StartsText('winapi.', Name) or (Name = 'sysutils') or (Name = 'classes') then Continue;
-    if P.Store.FindSymbolsByNameOfKinds(U.UnitName, [skUnit]) <> nil then Continue;
-    Full:= LibraryUnit(U.UnitName, Lib);
-    if Full = '' then Exit(False);
-    if StartsText('system.', Full) or StartsText('winapi.', Full) then Continue;
-    for var S: TSymbol in Lib.FindSymbolsByNameOfKinds(AName, AKinds) do
-      if StartsText(Full + '.', S.QualifiedName) then Exit(False);
-  end;
-  Result:= True;
+  Result:= DRagLint.Lint.FixScope.IsRtlName(P.Store, P.FileId, FixProofLibraries, AName, AKinds);
 end;
 
 { Is AName a routine of this project, or of a unit that is not the RTL's? A bare name of the RTL would then be that one. }
@@ -860,24 +830,8 @@ begin
   Result:= Hits <> nil;
 end;
 
-{ Does a helper of the project declare a Free? `X.Free` would call that one, FreeAndNil does not. }
-function HelperHasFree(const P: TProof): Boolean;
-var
-  Lines: TArray<string>;
-  Owner: TSymbol       ;
-begin
-  for var S: TSymbol in P.Store.FindSymbolsByNameOfKinds('Free', ROUTINE_KINDS) do
-  begin
-    Owner:= P.Store.GetSymbolById(S.ParentId);
-    if (Owner.Id = 0) or not TFile.Exists(P.Store.GetFilePath(Owner.FileId)) then Exit(True);
-    Lines:= TSourceFile.ReadAllLines(P.Store.GetFilePath(Owner.FileId));
-    if (Owner.StartLine < 1) or (Owner.StartLine > Length(Lines)) or TRegEx.IsMatch(Lines[Owner.StartLine - 1], '\bhelper\b', AF_NAMED) then Exit(True);  // dl:ok regex-created-in-loop@e1df -- REVIEWED 2026-12-25 FIXPROOF28: a handful of passes for one planned fix, and TRegEx keeps the pattern beside its use
-  end;
-  Result:= False;
-end;
-
 { `X.Free; X:= nil` as FreeAndNil(X), which sets X to nil before the destructor runs: }
-function NobodySeesTheGap(var P: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@9c8a -- REVIEWED 2026-12-25 FIXPROOF28: one guard clause per question, most with a reason of their own
+function NobodySeesTheGap(var P: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@c4c4 -- REVIEWED 2026-12-25 FIXPROOF28: one guard clause per question, most with a reason of their own
 var
   N, X, Def, Up: TTSNode   ;
   Ty, Nm       : string    ;
@@ -892,8 +846,7 @@ begin
   if ProjectHasRoutine(P, 'FreeAndNil') then Exit(P.Fail(if P.Store = nil then 'there is no index' else 'a used unit may declare a FreeAndNil of its own'));
   if not P.Storage(X, Ty) then Exit(False);
   if not MatchStr(BaseOf(P, Ty), ['class', 'tobject']) or MayHaveOwnFree(P, Ty) then
-    Exit(P.Fail(Format('the class of %s is not known, or it has a Free of its own', [Nm])));
-  if HelperHasFree(P) then Exit(P.Fail('a class helper of the project has a Free'));
+    Exit(P.Fail(Format('the class of %s is not known, or it or a class helper has a Free of its own', [Nm])));
   if (not Def.IsNull) and (LocalKindOf(P, Def, Nm) in [lkVar, lkValue]) then
   begin
     if not IsUnshared(P, Def, Nm) then Exit(P.Fail(Format(SHARED, [Nm])));
@@ -1133,7 +1086,7 @@ begin
   if not IsUnshared(P, Def, Nm) then Exit(P.Fail(Format(SHARED, [Nm])));
   if not P.Storage(A.ChildByField('lhs'), Ty) then Exit(False);
   if (BaseOf(P, Ty) <> 'class') or MayHaveOwnFree(P, Ty) then
-    Exit(P.Fail(Format('the class of %s is not known, or it has a Free of its own', [Nm])));
+    Exit(P.Fail(Format('the class of %s is not known, or it or a class helper has a Free of its own', [Nm])));
   if Mentions(P, A.ChildByField('rhs'), Nm) then Exit(P.Fail(Format('the constructor call reads %s', [Nm])));
   { a class of the RTL without an argument: its constructor cannot raise }
   Made:= NormType(TRegEx.Replace(P.Txt(A.ChildByField('rhs')), '\(\s*\)$', ''));

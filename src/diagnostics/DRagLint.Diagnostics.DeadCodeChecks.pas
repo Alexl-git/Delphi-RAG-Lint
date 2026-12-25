@@ -2957,8 +2957,15 @@ var
         var Inner: string:= StripComment(Raw);
         if (Inner <> '') and (LooksLikeAssignment(Inner) or LooksLikeCallStatement(Inner))
            and (not IsIndentedDocExample(Integer(N.StartPoint.Row))) and (not InGeneratorRoutine(N)) then
+        begin
           EmitAt(N, 'commented-out-code',
             'Commented-out code -- remove it or restore it', 'hint');
+          { 2.8: the whole comment is the finding: a dl:ok fits only behind the closer of a block comment of several lines }
+          var Whole: TLintFinding:= Findings.Last;
+          Whole.EndLine:= Integer(N.EndPoint.Row) + 1;
+          if Whole.EndLine > Whole.StartLine then Whole.EndCol:= TAstParseCache.CharCol(AFile, N.EndPoint);
+          Findings[Findings.Count - 1]:= Whole;
+        end;
       end;
     end;
 

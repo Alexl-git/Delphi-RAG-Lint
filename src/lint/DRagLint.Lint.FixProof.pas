@@ -171,12 +171,11 @@ function Inner(const N: TTSNode): TTSNode;
 /// <returns>False only when it cannot.</returns>
 function CanRaise(var AProof: TProof; const N: TTSNode): Boolean;
 
-/// <summary>Does a class, or an ancestor of it, declare a method Free of its own?</summary>
+/// <summary>Does a class, an ancestor of it or a class helper declare a method Free of its own?</summary>
 /// <param name="AProof">The open proof.</param>
 /// <param name="AClass">The class name.</param>
-/// <param name="ADepth">Nesting so far; callers leave it out.</param>
-/// <returns>True too when the class is not known.</returns>
-function MayHaveOwnFree(const AProof: TProof; const AClass: string; ADepth: Integer = 0): Boolean;
+/// <returns>True too when the class is not known, or when a used unit is in no index (see HelperMayHaveFree).</returns>
+function MayHaveOwnFree(const AProof: TProof; const AClass: string): Boolean;
 
 /// <summary>The platform library stores of the running --fix, set by SetFixProofLibraries.</summary>
 /// <returns>nil outside of a run and without a library.</returns>
@@ -277,6 +276,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.QueryRules
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.FixScope
   ;
 
 const
@@ -317,6 +317,9 @@ const
     'identity-op', 'contains-before-remove', 'deprecated-rtl-function', 'uppercase-compare', 'unused-local',
     'ifthen-both-branches');
   IFTHEN_ARGS = 3;
+  RTL_ASSIGNED = 'Assigned';
+  RTL_FREE_AND_NIL = 'FreeAndNil';
+  OWN_ASSIGNED = 'a used unit may declare an Assigned of its own';
   { a record in a record in an alias ..: deeper than this is not proved }
   MAX_TYPE_DEPTH = 8;
 
@@ -1183,7 +1186,7 @@ begin
 end;
 
 { Does the class AClass, or an ancestor of it, declare a method Free of its own? True too when the class is not known. }
-function MayHaveOwnFree(const AProof: TProof; const AClass: string; ADepth: Integer = 0): Boolean;  // dl:ok too-many-exit-points@66d8 -- REVIEWED 2026-12-25 CLAIMS27-B: the first answer ends the walk
+function DeclaresFree(const AProof: TProof; const AClass: string; ADepth: Integer = 0): Boolean;  // dl:ok too-many-exit-points@246f -- REVIEWED 2026-12-25 CLAIMS27-B: the first answer ends the walk
 var
   Hits: TArray<TSymbol>;
 begin
@@ -1204,11 +1207,16 @@ begin
         begin
           if (not SameText(A.Name, 'TObject')) and (St.FindChildSymbolByName(A.SymbolId, 'Free').Id <> 0) then Exit(True);
         end
-        else if (not TRegEx.IsMatch(A.Name, '^I[A-Z]')) and MayHaveOwnFree(AProof, A.Name, ADepth + 1) then Exit(True);  // dl:ok regex-created-in-loop@02c3 -- REVIEWED 2026-12-25 CLAIMS27-B: the few ancestors no index holds
+        else if (not TRegEx.IsMatch(A.Name, '^I[A-Z]')) and DeclaresFree(AProof, A.Name, ADepth + 1) then Exit(True);  // dl:ok regex-created-in-loop@986 -- REVIEWED 2026-12-25 CLAIMS27-B: the few ancestors no index holds
     end;
     Exit(False);
   end;
   Result:= True;
+end;
+
+function MayHaveOwnFree(const AProof: TProof; const AClass: string): Boolean;
+begin
+  Result:= DeclaresFree(AProof, AClass) or HelperMayHaveFree(AProof.Store, AProof.FileId, GLibraries);
 end;
 
 { the node of kind AKind over exactly the finding's span, else the innermost one that starts there }
@@ -1237,6 +1245,7 @@ begin
   if X.IsNull then Exit(False);
   Result:= if X.NodeType = 'exprSubscript' then AProof.Storage(X, Ty) else Declared(AProof, X, Ty, Kind) and (Kind in VARIABLE_KINDS);
   Result:= Result and MatchStr(BaseOf(AProof, Ty), NIL_TYPES);
+  if Result and not IsRtlName(AProof.Store, AProof.FileId, GLibraries, RTL_ASSIGNED, ROUTINE_KINDS) then Result:= AProof.Fail(OWN_ASSIGNED);
 end;
 
 { `if Assigned(X) then X.Free` as `X.Free`: X is a variable of a class whose Free is TObject's, which tests nil }
@@ -1252,7 +1261,10 @@ begin
   if X.IsNull then Exit(False);
   X:= if X.NodeType = 'exprCall' then X.ChildByField('args').NamedChild(0) else X.ChildByField('lhs');
   if not (Declared(AProof, X, Ty, Kind) and (Kind in VARIABLE_KINDS) and MatchStr(BaseOf(AProof, Ty), [BASE_CLASS, 'tobject'])) then Exit(False);
-  Result:= ContainsText(AProof.Txt(N.ChildByField('then')), 'FreeAndNil') or not MayHaveOwnFree(AProof, Ty);
+  if not IsRtlName(AProof.Store, AProof.FileId, GLibraries, RTL_ASSIGNED, ROUTINE_KINDS) then Exit(AProof.Fail(OWN_ASSIGNED));
+  if ContainsText(AProof.Txt(N.ChildByField('then')), RTL_FREE_AND_NIL) then
+    Exit(IsRtlName(AProof.Store, AProof.FileId, GLibraries, RTL_FREE_AND_NIL, ROUTINE_KINDS) or AProof.Fail('a used unit may declare a FreeAndNil of its own'));
+  Result:= not MayHaveOwnFree(AProof, Ty) or AProof.Fail('the class or a class helper may have a Free of its own, which also runs for nil');
 end;
 
 { `if C then X:= A else X:= B` as one if-expression: the two arms are first brought to one type, which only a Variant, a record with

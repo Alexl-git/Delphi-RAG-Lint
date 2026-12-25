@@ -1346,8 +1346,13 @@ uses
   FeatureGen.RuleExamples in '..\..\src\tools\featuregen\FeatureGen.RuleExamples.pas',
   DLT.Area.V280examples28 in 'areas\v280examples28\DLT.Area.V280examples28.pas',
   DLT.V280examples28.Pairs in 'areas\v280examples28\DLT.V280examples28.Pairs.pas',
+  PipeMod.Paradox.ShortDir in '..\..\src\tools\data-modules\paradox\PipeMod.Paradox.ShortDir.pas',
   DLT.Area.V280inbox28 in 'areas\v280inbox28\DLT.Area.V280inbox28.pas',
   DLT.V280inbox28.StarDirectives in 'areas\v280inbox28\DLT.V280inbox28.StarDirectives.pas',
+  DLT.V280inbox28.CommentBlock in 'areas\v280inbox28\DLT.V280inbox28.CommentBlock.pas',
+  DLT.V280inbox28.GroupUsages in 'areas\v280inbox28\DLT.V280inbox28.GroupUsages.pas',
+  DLT.V280inbox28.ToolsMenu in 'areas\v280inbox28\DLT.V280inbox28.ToolsMenu.pas',
+  DLT.V280inbox28.Points in 'areas\v280inbox28\DLT.V280inbox28.Points.pas',
   DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
   DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
@@ -1369,7 +1374,10 @@ uses
   DLT.V280FontRepl28.Console in 'areas\v280fontrepl28\DLT.V280FontRepl28.Console.pas',
   DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas',
   DLT.V280FontLic28.Rules in 'areas\v280fontlic28\DLT.V280FontLic28.Rules.pas',
-  DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas';
+  DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas',
+  DLT.V280purity28.Sources in 'areas\v280purity28\DLT.V280purity28.Sources.pas',
+  DLT.V280purity28.Hostile in 'areas\v280purity28\DLT.V280purity28.Hostile.pas',
+  DLT.Area.V280purity28 in 'areas\v280purity28\DLT.Area.V280purity28.pas';
 
 const
   EXIT_FAILED = 1;

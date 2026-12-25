@@ -436,6 +436,14 @@ var
   Clash   : Boolean          ;
   Edit    : TTextEdit        ;
   Body    : string           ;
+
+  { notes why the finding F0 stays; False }
+  function Moves(const AFinding: TLintFinding; const AWhyNot: string): Boolean;
+  begin
+    if AWhyNot <> '' then NoteFixRefused(AFinding, AWhyNot);
+    Result:= AWhyNot = '';
+  end;
+
 begin
   Result:= nil;
   AFixed:= 0;
@@ -486,7 +494,8 @@ begin
     for var F0: TLintFinding in AFindings do
     begin
       if not SameText(F0.RuleId, RULE_ID) or not SameText(F0.FilePath, APath) then Continue;
-      if F0.Certainty <> 'certain' then Continue;   { 2.4 UNUSEDUNIT24: possible (or no category) is never moved }
+      { 2.4 UNUSEDUNIT24: possible (or no category) is never moved }
+      if not Moves(F0, if F0.Certainty = 'certain' then '' else 'the audit is not certain that the interface part does without the unit') then Continue;
       if (F0.StartLine < 1) or (F0.StartLine > ImplAt + 1) then Continue;      { only interface entries are movable }
       F:= WithCharColumns(F0, Lines);                                      { index columns are characters (1.52) }
       { a column-aligned dotted name (`DRagLint.Core    .Model`) is compared and moved compacted }
@@ -494,11 +503,12 @@ begin
       { stale index: the span must still hold the unit the finding names (its message starts with it) }
       if (Name = '') or not StartsText(Name + ' ', F.Message) then Continue;
       One.Clear;
-      if not RemoveUsesEntry(F, Lines, One) then Continue;
+      if not RemoveUsesEntry(F, Lines, One) then One.Clear;
+      if not Moves(F0, if One.Count > 0 then '' else Format('%s shares its line with other units, a comment or a directive in a way the fix cannot take apart', [Name])) then Continue;
       Clash:= False;
       for Edit in One do
         for i:= Edit.Line to Max(Edit.Line, Edit.EndLine) do Clash:= Clash or Taken.ContainsKey(i);
-      if Clash then Continue;
+      if not Moves(F0, if Clash then 'another unit of the same line is moved in this run; run --fix again' else '') then Continue;
       Own:= FixOwnerKey(F0);
       for Edit in One do
       begin
