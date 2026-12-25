@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.9.0",
-  "summary": "repo event-side: says for every stored field event whether it runs in the client, on the server or on both, by a stated rule or as you set it, and warns when code for the server uses the user interface",
+  "summary": "repo event-side: whether a stored field event runs in the client, on the server or on both, by a rule or as you set it; warns about dialogs in server code",
   "intro": "Read this when event code of the field repository has to serve a client form and a server unit: a validation belongs on both sides, a display text in the form. Every event may run on the server. repo event-side lists the side of every stored event with the reason and a warning for code that opens a dialog, lets you set one by hand, and stores the sides for other readers.",
   "help": {
     "what": "`drag-lint repo event-side --list --repo <file>` prints the side of every stored field event: client, server or both. Events that calculate or check (OnValidate, OnChange, calculations) and dataset events run on both sides; display and grid events run in the client. `--set TABLE.FIELD.Event=server` stores your own choice for any event, and the rule never overwrites it. Code marked for the server that uses a user interface name such as ShowMessage gets a warning with that name. `--derive --apply` stores the sides of the rule in the table DL_EVENT_SIDES.",
@@ -70,5 +70,11 @@
       "ask": "Which stored field events may run on the server?",
       "command": "drag-lint repo event-side --list --repo <file>"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-25",
+    "by": "ENGINE",
+    "build": "2.7.0",
+    "surfaceHash": "f1bbad45f2938ca70683a249004c72831a5a88c446f784746bd7ed70275b3b65"
+  }
 }
