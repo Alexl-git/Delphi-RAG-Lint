@@ -19,8 +19,8 @@ implementation
 
 uses
   System.Classes
-  , System.SysUtils
   , System.IniFiles
+  , System.SysUtils
   , Vcl.ActnList
   , Vcl.ComCtrls
   , Vcl.Controls

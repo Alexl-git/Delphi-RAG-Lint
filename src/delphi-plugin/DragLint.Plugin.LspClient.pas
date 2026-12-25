@@ -1320,7 +1320,7 @@ type
     List: PProcThreadAttributeList;
   end;
 var
-  Extended: TStartupInfoWithList;
+  WithList: TStartupInfoWithList;
   Handles: array[0..2] of THandle;
   Size: SIZE_T;
 begin
@@ -1328,22 +1328,22 @@ begin
   Handles[0]:= pInfo.hStdInput;
   Handles[1]:= pInfo.hStdOutput;
   Handles[2]:= pInfo.hStdError;
-  Extended.Info:= pInfo;
-  Extended.Info.cb:= SizeOf(Extended);
+  WithList.Info:= pInfo;
+  WithList.Info.cb:= SizeOf(WithList);
   Size:= 0;
   InitializeProcThreadAttributeList(PProcThreadAttributeList(nil), 1, 0, Size); { answers the size }
-  GetMem(Extended.List, Size);
+  GetMem(WithList.List, Size);
   try
-    if not InitializeProcThreadAttributeList(Extended.List, 1, 0, Size) then
+    if not InitializeProcThreadAttributeList(WithList.List, 1, 0, Size) then
       Exit(False);
     try
-      Result:= UpdateProcThreadAttribute(Extended.List, 0, ATTRIBUTE_HANDLE_LIST, @Handles, SizeOf(Handles), nil, PSIZE_T(nil)^ { reserved: must be nil })
-        and CreateProcessW(nil, pCmdLine, nil, nil, True, CREATE_NO_WINDOW or EXTENDED_STARTUPINFO_PRESENT, nil, nil, Extended.Info, pProcess);
+      Result:= UpdateProcThreadAttribute(WithList.List, 0, ATTRIBUTE_HANDLE_LIST, @Handles, SizeOf(Handles), nil, PSIZE_T(nil)^ { reserved: must be nil })
+        and CreateProcessW(nil, pCmdLine, nil, nil, True, CREATE_NO_WINDOW or EXTENDED_STARTUPINFO_PRESENT, nil, nil, WithList.Info, pProcess);
     finally
-      DeleteProcThreadAttributeList(Extended.List);
+      DeleteProcThreadAttributeList(WithList.List);
     end;
   finally
-    FreeMem(Extended.List);
+    FreeMem(WithList.List);
   end;
 end;
 
