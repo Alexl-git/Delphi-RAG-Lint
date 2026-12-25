@@ -751,7 +751,13 @@ begin
         Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnFile(ACtx); end);
       except
         on X: Exception do Result:= Result + RetryLane(E, 'CheckFile', ACtx.Path, X, function(AId: string): TArray<TLintFinding>
-          begin Result:= Budgeted(E.Name, function: TArray<TLintFinding> begin RaiseTestFault(E, AId); Result:= E.OnFile(OnlyRule(ACtx, AId)); end); end);
+          begin
+            Result:= Budgeted(E.Name, function: TArray<TLintFinding>
+              begin
+                RaiseTestFault(E, AId);
+                Result:= E.OnFile(OnlyRule(ACtx, AId));
+              end);
+          end);
       end;
       ChargeLane(GFileCost, E.Name, T0);
     end;
