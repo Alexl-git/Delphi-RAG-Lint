@@ -251,6 +251,7 @@ uses
   System.IOUtils,
   System.StrUtils,
   DRagLint.Query.Callers,
+  DRagLint.Query.UnfinishedIndex,
   DRagLint.Resolver.TypeAt,
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
@@ -421,6 +422,17 @@ begin
   AddNote(pNote, Format('%s: NOT INDEXED, no answer from it (repair: %s)', [Name, Repair]));
 end;
 
+{ An index no run has completed answers for the files it has; the rest is missing without a sign. }
+procedure AddUnfinishedIndexes(var pNote: string; const pDbs: TArray<string>);
+begin
+  for var Db: string in pDbs do
+  begin
+    var Why: string:= UnfinishedIndexReason(Db);
+    if Why <> '' then
+      AddNote(pNote, Format('%s: UNFINISHED: %s, so files are missing from it', [TPath.GetFileNameWithoutExtension(Db), Why]));
+  end;
+end;
+
 function UsageScopeDbs(AScope: TUsageScope; const AProjectDbs: TArray<string>;
   const AGroupFile, APlatform: string; out ANote: string): TArray<string>;
 begin
@@ -451,6 +463,7 @@ begin
       Exit;
     end;
     for var Proj: string in GroupProjectFiles(AGroupFile) do AddUnique(Result, GroupMemberDb(Manifest, HaveManifest, Proj, ANote));
+    AddUnfinishedIndexes(ANote, Result);
     Exit;
   end;
 
@@ -466,6 +479,7 @@ begin
   finally
     Resolver.Free;
   end;
+  AddUnfinishedIndexes(ANote, Result);
   if Missing = nil then Exit;
   var Projects: TProjectGroup:= ResolveProjectGroup(Manifest, GROUP_OF_ALL, Platform, '');
   for var Db: string in Missing do AddMissingIndex(ANote, Projects, Db);

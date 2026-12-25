@@ -140,6 +140,7 @@ uses
   DRagLint.Query.Flow.Walk in '..\query\DRagLint.Query.Flow.Walk.pas',
   DRagLint.Query.Flow.Text in '..\query\DRagLint.Query.Flow.Text.pas',
   DRagLint.Query.UsesPath in '..\query\DRagLint.Query.UsesPath.pas',
+  DRagLint.Query.UnfinishedIndex in '..\query\DRagLint.Query.UnfinishedIndex.pas',
   DRagLint.Query.UsageScope in '..\query\DRagLint.Query.UsageScope.pas',
   DRagLint.Query.ExceptionFacts in '..\query\DRagLint.Query.ExceptionFacts.pas',
   DRagLint.Query.Implementors in '..\query\DRagLint.Query.Implementors.pas',

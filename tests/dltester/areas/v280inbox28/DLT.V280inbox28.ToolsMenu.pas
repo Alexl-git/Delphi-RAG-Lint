@@ -55,7 +55,8 @@ implementation
 uses
   System.SysUtils,
   Winapi.Windows,
-  DRagLint.Console.Handover;
+  DRagLint.Console.Handover,
+  DRagLint.Console.Show;
 
 const
   PROGRAM_PART = '"C:\drag lint\dl-console.exe" ';
@@ -114,6 +115,7 @@ begin
   CheckLine('--file "' + FUnit + '" --word', '');
   CheckLine('--file "' + FUnit + '" --word "', '');
   CheckLine('--word --file "' + FUnit + '"', '');
+  Assert.AreEqual('--help', string.Join(' ', Copy(ParamsOf(PROGRAM_PART + '--word --help'), 1)), 'a switch is no word');
 end;
 
 procedure TDLTV280ToolsMenuTest.ShortName;
