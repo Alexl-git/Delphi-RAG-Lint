@@ -700,7 +700,7 @@
     "version": "2.7.0"
   },
   "features/ide-theme-and-fonts.md": {
-    "hash": "70ea0c55919f6f1649087f556a88f82e5dbed409b21de432c893a219803b8a50",
+    "hash": "48e3a904baec3ec79f0b01908664cd24bb01efa14ea8288212eefc76253e0b6f",
     "version": "2.7.0"
   },
   "features/identifier-case-mismatch.md": {
@@ -1312,7 +1312,7 @@
     "version": "2.5.0"
   },
   "features/site.md": {
-    "hash": "dc580216c8acd8b5d9e80a3149ab6909802d84aa1d4946dcd04422e85a505181",
+    "hash": "58e4d5a2b97f214d4be1688ff740c9eaecb3dd904fa05a02c9181da7d8237978",
     "version": "2.7.0"
   },
   "features/smell-rules-g60.md": {
