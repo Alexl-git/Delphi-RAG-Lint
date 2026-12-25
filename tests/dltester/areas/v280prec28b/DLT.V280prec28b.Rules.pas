@@ -99,6 +99,7 @@ type
     [TestCase('names for foreign memory', 'unused-private-member,prec28b_small,uOverlay.pas,1')]
     [TestCase('a dynamic array given as a pointer', 'managed-type-raw-memory,prec28b_small,uByPointer.pas,2')]
     [TestCase('a procedure given as an argument', 'virtual-method-in-constructor,prec28b_small,uHandOver.pas,1')]
+    [TestCase('a finally reached two ways', 'used-before-assignment,prec28b_uba,uTwoWays.pas,1')]
     [TestCase('EndPaint of an own BeginPaint', 'used-before-assignment,prec28b_uba,uPaint.pas,1')]
     [TestCase('a field named like the property', 'property-references-itself,prec28b_small,uOwnName.pas,1')]
     [TestCase('an ancestor with an empty Paint', 'missing-inherited-call,prec28b_small,uEmptyHook.pas,1')]

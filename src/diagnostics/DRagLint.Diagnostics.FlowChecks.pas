@@ -6761,6 +6761,16 @@ var
     F.StartCol := if (ALine > 0) and (ACol > 0) then TAstParseCache.CharCol(AFile, Pt) else ACol;
     F.EndLine := ALine;
     F.EndCol := F.StartCol + 1;
+    { 2.8 PREC28-B: a finally part stands in the flow graph once per way that reaches it, so one read was reported once per
+      way. One read, one finding; where the ways differ the variable is assigned on one of them, so 'may be used' is the
+      true text. }
+    if ARule = 'used-before-assignment' then
+      for var K: Integer := Findings.Count - 1 downto 0 do
+        if (Findings[K].RuleId = ARule) and (Findings[K].StartLine = F.StartLine) and (Findings[K].StartCol = F.StartCol) then
+        begin
+          if Findings[K].Message.Contains(' is used before ') then Findings[K] := F;
+          Exit;
+        end;
     Findings.Add(F);
   end;
 
