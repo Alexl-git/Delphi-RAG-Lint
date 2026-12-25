@@ -1825,7 +1825,8 @@ function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: T
   begin
     Result:= False;
     for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
-      if (if AHook = '' then Mem.Kind = AKind else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
+      { a constructor under another name (Attach, Open) is another way to make the object, nobody calls it from Create }
+      if (if AHook = '' then (Mem.Kind = AKind) and ((AKind <> skConstructor) or StartsText('Create', Mem.Name)) else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
          and not ((AHook = '') and HasEmptyBody(UnitText(AIn, Mem.FileId), AIn.GetSymbolById(AClassId).Name, Mem.Name)) then Exit(True);
   end;
 
@@ -1881,7 +1882,7 @@ begin
     if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind, AHook));
     if (AHook <> '') and Cls.Methods.ContainsKey(LowerCase(AHook)) then Exit(1);
     for var MI: TExcMethodInfo in Cls.Methods.Values do
-      if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor else MI.IsDestructor)
+      if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor and MI.Name.StartsWith('create') else MI.IsDestructor)
          and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, MI.Name) then Exit(1);
   end;
   Result:= -1;

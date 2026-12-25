@@ -1734,6 +1734,10 @@ var
             regardless of position -- defensive guard for non-standard handler
             signatures where Sender appears later. }
           if ParamLower = 'sender' then Continue;
+          { 2.8 PREC28-B: the name says that the parameter is there for the signature only (DummyForBCB, AUnused) }
+          if TRegEx.IsMatch(ParamName, '^[Aap]?(Dummy|Unused)', []) or SameText(ParamName, 'dummy') then Continue;
+          { an asm block inside the body yields no identifiers: FLD X uses X }
+          if TRegEx.IsMatch(NodeStr(BodyNode), '\basm\b[\s\S]*?\b' + ParamName + '\b', [roIgnoreCase]) then Continue;
 
           { Count = 1 means the name appears only in the header declaration (no
             uses in the body); count = 0 would be a grammar anomaly -- both are

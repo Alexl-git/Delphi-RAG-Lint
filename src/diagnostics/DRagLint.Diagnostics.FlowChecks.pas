@@ -1604,7 +1604,16 @@ var
   OpText  : string ;
 begin
   Result := '';
-  if ACond.IsNull or (ACond.NodeType <> 'exprBinary') then Exit;
+  if ACond.IsNull then Exit;
+  if ACond.NodeType = 'exprCall' then { 2.8 PREC28-B: Assigned(X) is X <> nil }
+  begin
+    if not SameText(Trim(NodeStr(ACond.ChildByField('entity'), ASrc)), 'Assigned') then Exit;
+    L := ACond.ChildByField('args');
+    if not L.IsNull and (L.NamedChildCount = 1) and (L.NamedChild(0).NodeType = 'identifier') then
+      Result := LowerCase(Trim(NodeStr(L.NamedChild(0), ASrc))) + '#<>nil';
+    Exit;
+  end;
+  if ACond.NodeType <> 'exprBinary' then Exit;
   Op := ACond.ChildByField('operator');
   if Op.IsNull then Exit;
   OpText := Trim(NodeStr(Op, ASrc));
@@ -2921,6 +2930,24 @@ begin
   Nm    := LowerCase(Trim(AName));
   if Nm <> '' then Walk(AProc);
   Result := Found;
+end;
+
+{ 2.8 PREC28-B: a comment on the line of the store, or on the line above it, says that it is there to keep a compiler
+  message away: `LSize := 0; // avoid warning` before a call that always raises. }
+function StoredForTheCompiler(const AStore: TTSNode; const ASrc: TBytes): Boolean;
+const
+  LF = 10;
+begin
+  var First: Integer := Integer(AStore.StartByte);
+  for var Line: Integer := 1 to 2 do
+  begin
+    if Line > 1 then Dec(First);
+    while (First > 0) and (ASrc[First - 1] <> LF) do Dec(First);
+  end;
+  var Last: Integer := Integer(AStore.EndByte);
+  while (Last < Length(ASrc)) and (ASrc[Last] <> LF) do Inc(Last);
+  Result := TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc, First, Last - First),
+    '(//|\{|\(\*).*\b(compiler|(avoid|suppress|remove|prevent|silence)\b.*\b(warning|hint))', [roIgnoreCase]);
 end;
 
 { 2.8 PREC28-B: a constructor of ATypeName, or of a project class above it, puts the new object into its owner:
@@ -7547,7 +7574,7 @@ var
                     "never read afterwards" when none does. On some ways only = a default written first and replaced
                     where the value is needed: silent. }
                   var Fate: TDeadStoreFate:= DeadStoreFate(Cfg, PF.Src, Vars, B, I, Tgt);
-                  if Fate <> dsfStoredOnSomeWays then
+                  if (Fate <> dsfStoredOnSomeWays) and not StoredForTheCompiler(It.Node, PF.Src) then
                     Emit('overwrite-before-read', 'warning',
                       Format('Assignment to %s"%s" is %s (dead store).',
                         [if Vars.Get(Tgt).Kind = vkParamValue then 'value parameter ' else '',

@@ -31,8 +31,28 @@ type
   public
     constructor Create; override;
   end;
+  THandle = class
+  private
+    FValue: Integer;
+  public
+    constructor Attach(AValue: Integer);
+  end;
+  TTimer = class(THandle)
+  public
+    constructor Create(AValue: Integer);
+  end;
 
 implementation
+
+constructor THandle.Attach(AValue: Integer);
+begin
+  FValue := AValue;
+end;
+
+constructor TTimer.Create(AValue: Integer);
+begin
+  FValue := AValue + 1;
+end;
 
 constructor TNameFilter<T>.Create(const AName: string);
 begin
