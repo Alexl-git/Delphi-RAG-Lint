@@ -7,6 +7,6 @@ interface
 implementation
 
 uses
-  DLT.V270viewer27.Viewers;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-24 VIEWER27: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V270viewer27.Viewers;
 
 end.

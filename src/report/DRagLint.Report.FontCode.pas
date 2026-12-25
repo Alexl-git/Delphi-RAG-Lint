@@ -1,0 +1,754 @@
+unit DRagLint.Report.FontCode;
+
+{ drag-lint 2.7 -- lane FONTS27: the font names Pascal code sets. Token level, no index and no types: a chain that ends in
+  `.Font.Name` (the word before Name ends in Font) or in `.<any>FontName` on the left of `:=`, `Name :=` inside `with <any>.Font do`,
+  `<any>.Font := <other>` and `<any>.Font.Assign(<other>)`.
+
+  A value is known when it is made of string literals and string constants. A constant counts only when it is declared once in the
+  file itself or in one unit the file uses, and no variable, parameter or field of the file has its name; anything else is
+  reported as not known. Comments and strings are no code; both branches of a conditional directive are. }
+
+interface
+
+uses
+  System.Generics.Collections;
+
+type
+  /// <summary>What an assignment says about the font.</summary>
+  TFontCodeKind = (fckNamed, fckComputed, fckCopied);
+
+  /// <summary>One statement that sets a font.</summary>
+  TFontCodePlace = record
+    /// <summary>What it says about the font.</summary>
+    Kind: TFontCodeKind;
+    /// <summary>The font name; '' unless fckNamed.</summary>
+    Font: string;
+    /// <summary>The code before the font property, or `Self`.</summary>
+    Component: string;
+    /// <summary>The font property.</summary>
+    Prop: string;
+    /// <summary>The value as written, one line, cut when long; '' for fckNamed.</summary>
+    Text: string;
+    /// <summary>1-based line of the assignment.</summary>
+    Line: Integer;
+  end;
+
+  /// <summary>The kinds of Pascal token this reader tells apart.</summary>
+  TFontTokenKind = (ftkWord, ftkString, ftkOther);
+
+  /// <summary>One token.</summary>
+  TFontToken = record
+    /// <summary>The kind.</summary>
+    Kind: TFontTokenKind;
+    /// <summary>The token as written.</summary>
+    Text: string;
+    /// <summary>1-based line.</summary>
+    Line: Integer;
+  end;
+
+  TFontConstants = class;
+
+  /// <summary>One code file as tokens, with the string constants it declares.</summary>
+  /// <remarks>Not thread-safe.</remarks>
+  TFontCodeUnit = class  // dl:ok high-response@84f7 -- 2026-12-24 FONTS27: the token reader of one file; its methods are short
+  private type
+    TConstant = record
+      Value: string;
+      Typed: Boolean;
+      Known: Boolean; { False: declared twice with different values }
+    end;
+    TWithRegion = record
+      First, Last: Integer;
+      Target: string;
+      Tail: string; { the last word of the target }
+    end;
+  private
+    FPath: string;
+    FTokens: TArray<TFontToken>;
+    FUses: TDictionary<string, Boolean>;
+    FConstants: TDictionary<string, TConstant>;
+    FHidden: TDictionary<string, Boolean>;
+    FAssigned: TDictionary<string, Boolean>;
+    FWiths: TList<TWithRegion>;
+    function Tok(pIndex: Integer): string;
+    function IsWord(pIndex: Integer): Boolean;
+    function Text(pFirst, pLast: Integer): string;
+    function LiteralAt(var pIndex: Integer; out pValue: string): Boolean;
+    function ReadConstants(pIndex: Integer): Integer;
+    function ConstantAt(pIndex: Integer): Integer;
+    procedure ReadDeclarations;
+    procedure HideNames(pColon: Integer);
+    procedure ReadWith(pIndex: Integer);
+    function StatementEnd(pIndex: Integer): Integer;
+    function ChainStart(pLast: Integer): Integer;
+    function SkipBack(pClose: Integer): Integer;
+    function WithAt(pIndex: Integer; out pRegion: TWithRegion): Boolean;
+    function Owner(pFirst, pLast: Integer): string;
+    procedure SetValue(var pPlace: TFontCodePlace; pFirst: Integer; const pConstants: TFontConstants);
+    function PlaceAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontCodePlace): Boolean;
+    function AssignCallAt(pIndex: Integer; out pPlace: TFontCodePlace): Boolean;
+  public
+    /// <summary>Reads the tokens and the declarations.</summary>
+    /// <param name="pPath">The full path of the file.</param>
+    /// <param name="pText">Its text.</param>
+    constructor Create(const pPath, pText: string);
+    /// <summary>Frees the tables.</summary>
+    destructor Destroy; override;
+    /// <summary>The statements that set a font, in file order.</summary>
+    /// <param name="pConstants">The constants of all files that were read; not owned.</param>
+    /// <returns>The places.</returns>
+    function FontPlaces(const pConstants: TFontConstants): TArray<TFontCodePlace>;
+    /// <summary>The full path of the file.</summary>
+    property Path: string read FPath;
+  end;
+
+  /// <summary>Finds string constants over the files of a report.</summary>
+  TFontConstants = class
+  private
+    FUnits: TObjectList<TFontCodeUnit>;
+  public
+    /// <summary>Keeps the list of files.</summary>
+    /// <param name="pUnits">All files; not owned, must outlive this object.</param>
+    constructor Create(const pUnits: TObjectList<TFontCodeUnit>);
+    /// <summary>The value of a constant as one file sees it.</summary>
+    /// <param name="pFrom">The file with the reference.</param>
+    /// <param name="pQualifier">The unit name before the constant in lower case, or ''.</param>
+    /// <param name="pName">The constant.</param>
+    /// <param name="pValue">Receives the value.</param>
+    /// <returns>False when the name is not exactly one string constant for that file.</returns>
+    function Find(const pFrom: TFontCodeUnit; const pQualifier, pName: string; out pValue: string): Boolean;
+  end;
+
+/// <summary>Decodes a Delphi string literal: quoted parts, #nn characters and + between them.</summary>
+/// <param name="pText">The literal as written.</param>
+/// <param name="pValue">Receives the text.</param>
+/// <returns>False when pText holds anything else.</returns>
+function DecodeStringLiteral(const pText: string; out pValue: string): Boolean;
+
+implementation
+
+uses
+  System.SysUtils
+, System.StrUtils
+, System.Math
+  ;
+
+const
+  QUOTE = '''';
+  WORD_FONT = 'Font';
+  WORD_FONT_NAME = 'FontName';
+  WORD_NAME = 'Name';
+  WORD_ASSIGN = 'Assign';
+  SELF_NAME = 'Self';
+  ASSIGN_SIGN = ':=';
+  WORD_HANDLE = 'Handle';
+  DOT_STEP = 2; { a word and the sign beside it }
+  MAX_TEXT = 100;
+  ELLIPSIS = '...';
+  { a word that cannot be the last word of a designator }
+  STOP_WORDS: array[0..19] of string = ('then', 'else', 'do', 'begin', 'if', 'while', 'until', 'and', 'or', 'not', 'repeat', 'try',
+    'finally', 'except', 'of', 'end', 'to', 'downto', 'in', 'with');
+  { what ends a const section }
+  SECTION_WORDS: array[0..27] of string = ('type', 'var', 'threadvar', 'const', 'resourcestring', 'label', 'procedure', 'function',
+    'constructor', 'destructor', 'class', 'operator', 'begin', 'end', 'implementation', 'interface', 'initialization',
+    'finalization', 'exports', 'uses', 'private', 'protected', 'public', 'published', 'strict', 'property', 'asm', 'case');
+  { properties that end in Font and hold a Boolean }
+  SWITCH_WORDS: array[0..3] of string = ('ParentFont', 'DesktopFont', 'UseFont', 'HasFont');
+  BLOCK_WORDS: array[0..4] of string = ('begin', 'case', 'try', 'asm', 'record');
+
+{ ---------- tokens ---------- }
+
+type
+  TFontLexer = record
+  private
+    FText: string;
+    FPos: Integer;
+    FLine: Integer;
+    FTokens: TList<TFontToken>;
+    function Next(pAhead: Integer = 0): Char;
+    procedure Step(pCount: Integer = 1);
+    procedure SkipPast(const pCloser: string);
+    procedure SkipString;
+    procedure Add(pKind: TFontTokenKind; pStart, pLine: Integer);
+    procedure ReadOne;
+  public
+    class function Run(const pText: string): TArray<TFontToken>; static;
+  end;
+
+function IsNameChar(pChar: Char): Boolean;
+begin
+  Result:= CharInSet(pChar, ['A'..'Z', 'a'..'z', '0'..'9', '_']) or (pChar > #127);
+end;
+
+function TFontLexer.Next(pAhead: Integer): Char;
+begin
+  Result:= if FPos + pAhead <= Length(FText) then FText[FPos + pAhead] else #0;
+end;
+
+procedure TFontLexer.Step(pCount: Integer);
+begin
+  for var I:= 1 to pCount do
+  begin
+    if (Next = #10) or ((Next = #13) and (Next(1) <> #10)) then
+      Inc(FLine);
+    Inc(FPos);
+  end;
+end;
+
+procedure TFontLexer.SkipPast(const pCloser: string);
+begin
+  while (FPos <= Length(FText)) and (Copy(FText, FPos, Length(pCloser)) <> pCloser) do
+    Step;
+  Step(Length(pCloser));
+end;
+
+{ One quoted part; a text block ('''  line end ... ''') is one part too. An open literal ends with its line. }
+procedure TFontLexer.SkipString;
+const
+  BLOCK_QUOTE = QUOTE + QUOTE + QUOTE;
+begin
+  if (Copy(FText, FPos, Length(BLOCK_QUOTE)) = BLOCK_QUOTE) and CharInSet(Next(Length(BLOCK_QUOTE)), [#10, #13]) then
+  begin
+    Step(Length(BLOCK_QUOTE));
+    SkipPast(BLOCK_QUOTE);
+    Exit;
+  end;
+  Step;
+  while not CharInSet(Next, [#0, #10, #13, QUOTE]) do
+    Step;
+  if Next = QUOTE then
+    Step;
+end;
+
+procedure TFontLexer.Add(pKind: TFontTokenKind; pStart, pLine: Integer);
+begin
+  var Token: TFontToken;
+  Token.Kind:= pKind;
+  Token.Text:= Copy(FText, pStart, FPos - pStart);
+  Token.Line:= pLine;
+  FTokens.Add(Token);
+end;
+
+procedure TFontLexer.ReadOne;
+begin
+  var Start:= FPos;
+  var Line:= FLine;
+  if Next <= ' ' then
+    Step
+  else if Next = '{' then
+    SkipPast('}')
+  else if (Next = '(') and (Next(1) = '*') then
+  begin
+    Step(Length('(*'));
+    SkipPast('*)');
+  end
+  else if (Next = '/') and (Next(1) = '/') then
+    while not CharInSet(Next, [#0, #10, #13]) do
+      Step
+  else if CharInSet(Next, [QUOTE, '#']) then
+  begin
+    { 'a'#39'b' is one literal }
+    while CharInSet(Next, [QUOTE, '#']) do
+      if Next = QUOTE then
+        SkipString
+      else
+      begin
+        Step;
+        while CharInSet(Next, ['0'..'9', 'A'..'F', 'a'..'f', '$']) do
+          Step;
+      end;
+    Add(ftkString, Start, Line);
+  end
+  else if IsNameChar(Next) then
+  begin
+    while IsNameChar(Next) do
+      Step;
+    Add(ftkWord, Start, Line);
+  end
+  else if Next = '&' then
+    Step { &Name is Name }
+  else
+  begin
+    Step(if (Next = ':') and (Next(1) = '=') then Length(ASSIGN_SIGN) else 1);
+    Add(ftkOther, Start, Line);
+  end;
+end;
+
+class function TFontLexer.Run(const pText: string): TArray<TFontToken>;
+begin
+  var Lexer:= Default(TFontLexer);
+  Lexer.FText:= pText;
+  Lexer.FPos:= 1;
+  Lexer.FLine:= 1;
+  Lexer.FTokens:= TList<TFontToken>.Create;
+  try
+    while Lexer.FPos <= Length(pText) do
+      Lexer.ReadOne;
+    Result:= Lexer.FTokens.ToArray;
+  finally
+    Lexer.FTokens.Free;
+  end;
+end;
+
+function DecodeStringLiteral(const pText: string; out pValue: string): Boolean;
+begin
+  pValue:= '';
+  Result:= pText <> '';
+  var I:= 1;
+  while I <= Length(pText) do
+    if pText[I] = QUOTE then
+    begin
+      Inc(I);
+      while (I <= Length(pText)) and ((pText[I] <> QUOTE) or (Copy(pText, I + 1, 1) = QUOTE)) do
+      begin
+        if pText[I] = QUOTE then
+          Inc(I); { a doubled quote is one }
+        pValue:= pValue + pText[I];  // dl:ok concat-in-loop@d351 -- 2026-12-24 FONTS27: a few short parts of one literal or expression
+        Inc(I);
+      end;
+      if I > Length(pText) then
+        Exit(False);
+      Inc(I);
+    end
+    else if pText[I] = '#' then
+    begin
+      var Start:= I + 1;
+      Inc(I);
+      while (I <= Length(pText)) and CharInSet(pText[I], ['0'..'9', 'A'..'F', 'a'..'f', '$']) do
+        Inc(I);
+      var Code: Integer;
+      if not (TryStrToInt(Copy(pText, Start, I - Start), Code) and InRange(Code, 0, Ord(High(Char)))) then
+        Exit(False);
+      pValue:= pValue + Char(Code);  // dl:ok concat-in-loop@ea59 -- 2026-12-24 FONTS27: a few short parts of one literal or expression
+    end
+    else if CharInSet(pText[I], ['+', ' ']) then
+      Inc(I)
+    else
+      Exit(False);
+end;
+
+{ ---------- one file ---------- }
+
+constructor TFontCodeUnit.Create(const pPath, pText: string);
+begin
+  inherited Create;
+  FPath:= pPath;
+  FUses:= TDictionary<string, Boolean>.Create;
+  FConstants:= TDictionary<string, TConstant>.Create;
+  FHidden:= TDictionary<string, Boolean>.Create;
+  FAssigned:= TDictionary<string, Boolean>.Create;
+  FWiths:= TList<TWithRegion>.Create;
+  FTokens:= TFontLexer.Run(pText);
+  ReadDeclarations;
+end;
+
+destructor TFontCodeUnit.Destroy;
+begin
+  FWiths.Free;
+  FAssigned.Free;
+  FHidden.Free;
+  FConstants.Free;
+  FUses.Free;
+  inherited;
+end;
+
+function TFontCodeUnit.Tok(pIndex: Integer): string;
+begin
+  Result:= if InRange(pIndex, 0, High(FTokens)) then FTokens[pIndex].Text else '';
+end;
+
+function TFontCodeUnit.IsWord(pIndex: Integer): Boolean;
+begin
+  Result:= InRange(pIndex, 0, High(FTokens)) and (FTokens[pIndex].Kind = ftkWord);
+end;
+
+{ The code of a token range on one line, spaced only where two words or signs need it. }
+function TFontCodeUnit.Text(pFirst, pLast: Integer): string;
+begin
+  Result:= '';
+  for var I:= pFirst to Min(pLast, High(FTokens)) do
+  begin
+    var Tight:= (I = pFirst) or MatchStr(Tok(I), ['.', ',', ')', ']', '^', '(', '[']) or MatchStr(Tok(I - 1), ['.', '(', '[', '@']);
+    Result:= Result + (if Tight then '' else ' ') + Tok(I);  // dl:ok concat-in-loop@779d -- 2026-12-24 FONTS27: a few short parts of one literal or expression
+  end;
+  if Length(Result) > MAX_TEXT then
+    Result:= Copy(Result, 1, MAX_TEXT) + ELLIPSIS;
+end;
+
+{ A joined literal from pIndex on; pIndex moves behind it. }
+function TFontCodeUnit.LiteralAt(var pIndex: Integer; out pValue: string): Boolean;
+begin
+  pValue:= '';
+  repeat
+    if not InRange(pIndex, 0, High(FTokens)) or (FTokens[pIndex].Kind <> ftkString) then
+      Exit(False);
+    var Part: string;
+    if not DecodeStringLiteral(Tok(pIndex), Part) then
+      Exit(False);
+    pValue:= pValue + Part;  // dl:ok concat-in-loop@bf60 -- 2026-12-24 FONTS27: a few short parts of one literal or expression
+    Inc(pIndex);
+    Result:= Tok(pIndex) <> '+';
+    if not Result then
+      Inc(pIndex);
+  until Result;
+end;
+
+{ One declaration `Name [: type] = value ;` of a const section. Returns the index behind it. A constant that is no string hides
+  a string constant of the same name in another unit. }
+function TFontCodeUnit.ConstantAt(pIndex: Integer): Integer;
+begin
+  var Name:= LowerCase(Tok(pIndex));
+  var At:= pIndex + 1;
+  var Item:= Default(TConstant);
+  Item.Typed:= Tok(At) = ':';
+  if Item.Typed then
+    while (At <= High(FTokens)) and (Tok(At) <> '=') and (Tok(At) <> ';') do
+      Inc(At);
+  Inc(At);
+  Item.Known:= LiteralAt(At, Item.Value) and (Tok(At) = ';');
+  var Prior: TConstant;
+  if FConstants.TryGetValue(Name, Prior) then
+    Item.Known:= Item.Known and Prior.Known and (Prior.Value = Item.Value);
+  FConstants.AddOrSetValue(Name, Item);
+  var Depth:= 0;
+  while (At <= High(FTokens)) and ((Tok(At) <> ';') or (Depth > 0)) do
+  begin
+    if MatchStr(Tok(At), ['(', '[']) then
+      Inc(Depth)
+    else if MatchStr(Tok(At), [')', ']']) then
+      Dec(Depth);
+    Inc(At);
+  end;
+  Result:= At + 1;
+end;
+
+{ A const or resourcestring section; returns the index of the first token behind it. }
+function TFontCodeUnit.ReadConstants(pIndex: Integer): Integer;
+begin
+  Result:= pIndex;
+  while IsWord(Result) and not MatchText(Tok(Result), SECTION_WORDS) and MatchStr(Tok(Result + 1), ['=', ':']) do
+    Result:= ConstantAt(Result);
+end;
+
+{ The names before the colon of `A, B: Type`: variables, parameters, fields. }
+procedure TFontCodeUnit.HideNames(pColon: Integer);
+begin
+  var At:= pColon - 1;
+  while IsWord(At) and not SameText(Tok(At - 1), 'property') do
+  begin
+    FHidden.AddOrSetValue(LowerCase(Tok(At)), True);
+    if Tok(At - 1) <> ',' then
+      Break;
+    Dec(At, DOT_STEP);
+  end;
+end;
+
+procedure TFontCodeUnit.ReadDeclarations;
+begin
+  var Depth:= 0;
+  var I:= 0;
+  while I <= High(FTokens) do
+  begin
+    var Word:= LowerCase(Tok(I));
+    var Next:= I + 1;
+    if Word = '(' then
+      Inc(Depth)
+    else if Word = ')' then
+      Depth:= Max(0, Depth - 1)
+    else if (Depth = 0) and MatchStr(Word, ['const', 'resourcestring']) then
+      Next:= ReadConstants(I + 1)
+    else if MatchStr(Word, ['uses', 'contains']) and (Tok(I - 1) <> '.') then
+      while (Next <= High(FTokens)) and (Tok(Next) <> ';') do
+      begin
+        var First:= Next;
+        while IsWord(Next) and (Tok(Next + 1) = '.') do
+          Inc(Next, DOT_STEP);
+        if IsWord(Next) and not SameText(Tok(Next), 'in') then
+          FUses.AddOrSetValue(LowerCase(Text(First, Next)), True);
+        Inc(Next);
+      end
+    else if Word = 'with' then
+      ReadWith(I)
+    else if Word = ':' then
+      HideNames(I)
+    else if (Word = ASSIGN_SIGN) and IsWord(I - 1) and (Tok(I - 2) <> '.') then
+      FAssigned.AddOrSetValue(LowerCase(Tok(I - 1)), True);
+    I:= Next;
+  end;
+end;
+
+{ The last token of the statement that starts at pIndex. }
+function TFontCodeUnit.StatementEnd(pIndex: Integer): Integer;
+begin
+  Result:= pIndex;
+  var Depth:= 0;
+  var OpenIfs:= 0;
+  while Result <= High(FTokens) do
+  begin
+    if (Depth = 0) and SameText(Tok(Result), 'if') then
+      Inc(OpenIfs)
+    else if (Depth = 0) and (OpenIfs > 0) and SameText(Tok(Result), 'else') then
+      Dec(OpenIfs)
+    else if MatchText(Tok(Result), BLOCK_WORDS) then
+      Inc(Depth)
+    else if SameText(Tok(Result), 'end') then
+    begin
+      if Depth <= 1 then
+        Exit;
+      Dec(Depth);
+    end
+    else if (Depth = 0) and ((Tok(Result) = ';') or MatchText(Tok(Result), ['else', 'until', 'except', 'finally'])) then
+      Exit;
+    Inc(Result);
+  end;
+end;
+
+procedure TFontCodeUnit.ReadWith(pIndex: Integer);
+begin
+  var At:= pIndex + 1;
+  while (At <= High(FTokens)) and not SameText(Tok(At), 'do') and (Tok(At) <> ';') do
+    Inc(At);
+  if not SameText(Tok(At), 'do') then
+    Exit;
+  var Region: TWithRegion;
+  Region.First:= At + 1;
+  Region.Last:= StatementEnd(At + 1);
+  Region.Target:= Text(pIndex + 1, At - 1);
+  Region.Tail:= if IsWord(At - 1) then Tok(At - 1) else '';
+  FWiths.Add(Region);
+end;
+
+{ The innermost `with` around a token: a later region that holds the token lies inside the earlier one. }
+function TFontCodeUnit.WithAt(pIndex: Integer; out pRegion: TWithRegion): Boolean;
+begin
+  for var I:= FWiths.Count - 1 downto 0 do
+    if InRange(pIndex, FWiths[I].First, FWiths[I].Last) then
+    begin
+      pRegion:= FWiths[I];
+      Exit(True);
+    end;
+  pRegion:= Default(TWithRegion);
+  Result:= False;
+end;
+
+{ The index before the bracket that pClose closes. }
+function TFontCodeUnit.SkipBack(pClose: Integer): Integer;
+begin
+  var Depth:= 0;
+  Result:= pClose;
+  while Result >= 0 do
+  begin
+    if MatchStr(Tok(Result), [')', ']']) then
+      Inc(Depth)
+    else if MatchStr(Tok(Result), ['(', '[']) then
+      Dec(Depth);
+    Dec(Result);
+    if Depth = 0 then
+      Exit;
+  end;
+end;
+
+{ The first token of the designator that ends at pLast: `TLabel(Sender).Font.Name`, `Rows[I].Font`, `P^.Font`. }
+function TFontCodeUnit.ChainStart(pLast: Integer): Integer;
+begin
+  Result:= pLast + 1;
+  var At:= pLast;
+  while At >= 0 do
+  begin
+    while MatchStr(Tok(At), [')', ']', '^']) do
+    begin
+      At:= if Tok(At) = '^' then At - 1 else SkipBack(At);
+      Result:= At + 1;
+    end;
+    if IsWord(At) and not MatchText(Tok(At), STOP_WORDS) then
+    begin
+      Result:= At;
+      Dec(At);
+    end;
+    if Tok(At) <> '.' then
+      Exit;
+    Dec(At);
+  end;
+end;
+
+{ The component a font property belongs to: the code before it, else the target of the `with` around it. }
+function TFontCodeUnit.Owner(pFirst, pLast: Integer): string;
+begin
+  var Region: TWithRegion;
+  if pLast >= pFirst then
+    Result:= Text(pFirst, pLast)
+  else if WithAt(pFirst, Region) then
+    Result:= Region.Target
+  else
+    Result:= SELF_NAME;
+end;
+
+procedure TFontCodeUnit.SetValue(var pPlace: TFontCodePlace; pFirst: Integer; const pConstants: TFontConstants);
+begin
+  var Last:= pFirst;
+  while (Last <= High(FTokens)) and (Tok(Last) <> ';') and not MatchText(Tok(Last), ['end', 'until', 'except', 'finally']) and
+    not (SameText(Tok(Last), 'else') and not SameText(Tok(pFirst), 'if')) do
+    Inc(Last);
+  Dec(Last);
+  pPlace.Text:= Text(pFirst, Last);
+  pPlace.Kind:= fckComputed;
+  if SameText(Tok(Last), WORD_NAME) and (Tok(Last - 1) = '.') and EndsText(WORD_FONT, Tok(Last - 2)) and
+    (ChainStart(Last) = pFirst) then
+  begin
+    pPlace.Kind:= fckCopied;
+    Exit;
+  end;
+  var Value:= '';
+  var At:= pFirst;
+  while At <= Last do
+  begin
+    var Part: string;
+    if FTokens[At].Kind = ftkString then
+    begin
+      if not DecodeStringLiteral(Tok(At), Part) then
+        Exit;
+    end
+    else
+    begin
+      var First:= At;
+      while IsWord(At) and (Tok(At + 1) = '.') do
+        Inc(At, DOT_STEP);
+      if not (IsWord(At) and pConstants.Find(Self, LowerCase(Text(First, At - DOT_STEP)), Tok(At), Part)) then
+        Exit;
+    end;
+    Value:= Value + Part;  // dl:ok concat-in-loop@53e5 -- 2026-12-24 FONTS27: a few short parts of one literal or expression
+    Inc(At);
+    if (At <= Last) and (Tok(At) <> '+') then
+      Exit;
+    Inc(At);
+  end;
+  if Value = '' then
+    Exit;
+  pPlace.Kind:= fckNamed;
+  pPlace.Font:= Value;
+  pPlace.Text:= '';
+end;
+
+{ pIndex is `:=`. }
+function TFontCodeUnit.PlaceAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontCodePlace): Boolean;
+begin
+  pPlace:= Default(TFontCodePlace);
+  Result:= False;
+  var Last:= pIndex - 1;
+  if not IsWord(Last) or not (EndsText(WORD_NAME, Tok(Last)) or EndsText(WORD_FONT, Tok(Last)) or SameText(Tok(Last), WORD_HANDLE)) or
+    MatchText(Tok(Last), SWITCH_WORDS) then
+    Exit;
+  { Font.Handle takes a Windows font: its name is never known here }
+  var IsName:= MatchText(Tok(Last), [WORD_NAME, WORD_HANDLE]);
+  var First:= ChainStart(Last);
+  var Dotted:= First < Last;
+  var Region: TWithRegion;
+  pPlace.Line:= FTokens[Last].Line;
+  if IsName and (Tok(Last - 1) = '.') and EndsText(WORD_FONT, Tok(Last - 2)) then
+  begin
+    pPlace.Prop:= Tok(Last - 2);
+    pPlace.Component:= Owner(First, Last - 4);  // dl:ok magic-literal@59e2 -- 2026-12-24 FONTS27: token distance: name, dot, Font, dot
+  end
+  else if IsName and not Dotted and WithAt(Last, Region) and EndsText(WORD_FONT, Region.Tail) then
+  begin
+    pPlace.Prop:= Region.Tail;
+    pPlace.Component:= if Region.Target.EndsWith('.' + Region.Tail)
+      then Region.Target.Substring(0, Region.Target.Length - Region.Tail.Length - 1) else SELF_NAME;
+  end
+  else if EndsText(WORD_FONT_NAME, Tok(Last)) and Dotted then
+  begin
+    pPlace.Prop:= Tok(Last);
+    pPlace.Component:= Owner(First, Last - DOT_STEP);
+  end
+  else if EndsText(WORD_FONT, Tok(Last)) and (Dotted or SameText(Tok(Last), WORD_FONT) and not FHidden.ContainsKey(LowerCase(WORD_FONT))) then
+  begin
+    pPlace.Prop:= Tok(Last);
+    pPlace.Component:= Owner(First, Last - DOT_STEP);
+    pPlace.Kind:= fckCopied;
+    var Finish:= StatementEnd(pIndex + 1) - 1;
+    pPlace.Text:= Text(pIndex + 1, Finish);
+    { a new or an empty font object names no font }
+    Exit(not MatchText(pPlace.Text, ['nil', 'True', 'False']) and not ContainsText(pPlace.Text, '.Create'));
+  end
+  else
+    Exit;
+  SetValue(pPlace, pIndex + 1, pConstants);
+  Result:= True;
+end;
+
+{ `<any>.Font.Assign(<other>)`; pIndex is Assign. }
+function TFontCodeUnit.AssignCallAt(pIndex: Integer; out pPlace: TFontCodePlace): Boolean;
+begin
+  pPlace:= Default(TFontCodePlace);
+  Result:= SameText(Tok(pIndex), WORD_ASSIGN) and (Tok(pIndex - 1) = '.') and EndsText(WORD_FONT, Tok(pIndex - 2)) and
+    (Tok(pIndex + 1) = '(');
+  if not Result then
+    Exit;
+  var FontAt:= pIndex - DOT_STEP;
+  pPlace.Kind:= fckCopied;
+  pPlace.Line:= FTokens[pIndex].Line;
+  pPlace.Prop:= Tok(FontAt);
+  pPlace.Component:= Owner(ChainStart(FontAt), FontAt - DOT_STEP);
+  var Close:= pIndex + 1;
+  var Depth:= 0;
+  while Close <= High(FTokens) do
+  begin
+    if Tok(Close) = '(' then
+      Inc(Depth)
+    else if Tok(Close) = ')' then
+      Dec(Depth);
+    if Depth = 0 then
+      Break;
+    Inc(Close);
+  end;
+  pPlace.Text:= Text(pIndex + DOT_STEP, Close - 1);
+end;
+
+function TFontCodeUnit.FontPlaces(const pConstants: TFontConstants): TArray<TFontCodePlace>;
+begin
+  Result:= nil;
+  for var I:= 0 to High(FTokens) do
+  begin
+    var Place: TFontCodePlace;
+    if (Tok(I) = ASSIGN_SIGN) and PlaceAt(I, pConstants, Place) or AssignCallAt(I, Place) then
+      Result:= Result + [Place];
+  end;
+end;
+
+{ ---------- constants ---------- }
+
+constructor TFontConstants.Create(const pUnits: TObjectList<TFontCodeUnit>);
+begin
+  inherited Create;
+  FUnits:= pUnits;
+end;
+
+function TFontConstants.Find(const pFrom: TFontCodeUnit; const pQualifier, pName: string; out pValue: string): Boolean;
+begin
+  pValue:= '';
+  Result:= False;
+  var Name:= LowerCase(pName);
+  if (pQualifier = '') and pFrom.FHidden.ContainsKey(Name) then
+    Exit;
+  var Found: TFontCodeUnit.TConstant;
+  if (pQualifier = '') and pFrom.FConstants.TryGetValue(Name, Found) then
+  begin
+    pValue:= Found.Value;
+    Exit(Found.Known and not (Found.Typed and pFrom.FAssigned.ContainsKey(Name)));
+  end;
+  for var Other in FUnits do
+  begin
+    var OtherName:= LowerCase(ChangeFileExt(ExtractFileName(Other.Path), ''));
+    var Reached:= if pQualifier <> '' then OtherName = pQualifier else
+      pFrom.FUses.ContainsKey(OtherName) or SameText(ExtractFileExt(Other.Path), '.inc');
+    if not Reached or not Other.FConstants.TryGetValue(Name, Found) then
+      Continue;
+    if not Found.Known or Result and (Found.Value <> pValue) or  // dl:ok boolean-expression-complexity@c146 -- 2026-12-24 FONTS27: the two reasons why a constant is no answer, side by side
+      Found.Typed and (pFrom.FAssigned.ContainsKey(Name) or Other.FAssigned.ContainsKey(Name)) then
+      Exit(False);
+    pValue:= Found.Value;
+    Result:= True;
+  end;
+end;
+
+end.

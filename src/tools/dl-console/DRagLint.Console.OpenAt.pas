@@ -1,8 +1,8 @@
 unit DRagLint.Console.OpenAt;
 
 /// <summary>Opens a file at a line in the user's editor when a row of the DL Console result list is double-clicked (slice S4-D).</summary>
-/// <remarks>No VCL. The editor is a command line with the placeholders {file} and {line} (set with the switch --open-with, for
-/// example <c>--open-with "code -g {file}:{line}"</c>); without one the shell's open verb opens the file (no line). After
+/// <remarks>No VCL. The editor is a command line with placeholders (EditorCommandLine), chosen on the Settings page or with the switch
+/// --open-with, for example <c>--open-with "code -g {file}:{line}"</c>); without one the shell's open verb opens the file (no line). After
 /// SetOpenLog the pair is appended to that file as <c>file:line</c> instead and nothing starts (the GUI tests use it).</remarks>
 
 interface
@@ -29,10 +29,19 @@ procedure SetOpenLog(const pFile: string);
 /// <param name="pCommand">Command line with {file} and {line}; '' = the shell's open verb.</param>
 procedure SetOpenCommand(const pCommand: string);
 
+/// <summary>Fills the placeholders of an editor command line.</summary>
+/// <param name="pCommand">The command line with <c>{file}</c>, <c>{line}</c> or <c>{fileurl}</c> (the file percent-encoded, for a
+/// draglint:// link), in any case.</param>
+/// <param name="pFile">Full path of the file.</param>
+/// <param name="pLine">1-based line.</param>
+/// <returns>The line to start.</returns>
+function EditorCommandLine(const pCommand, pFile: string; pLine: Integer): string;  // dl:ok unused-public-symbol@35e2 -- REVIEWED 2026-12-25 CONSOLE27: called by the tests, which this index does not hold
+
 implementation
 
 uses
   System.IOUtils,
+  System.NetEncoding,
   System.SysUtils,
   Winapi.ShellAPI,
   Winapi.Windows,
@@ -50,6 +59,15 @@ end;
 procedure SetOpenCommand(const pCommand: string);
 begin
   GOpenCommand := pCommand;
+end;
+
+function EditorCommandLine(const pCommand, pFile: string; pLine: Integer): string;
+var
+  Url: string;
+begin
+  Url := TNetEncoding.URL.Encode(pFile).Replace('+', '%20');  { a real plus is %2B by now }
+  Result := pCommand.Replace('{fileurl}', Url, [rfReplaceAll, rfIgnoreCase]).Replace('{line}', pLine.ToString, [rfReplaceAll, rfIgnoreCase])
+    .Replace('{file}', pFile, [rfReplaceAll, rfIgnoreCase]);
 end;
 
 procedure LogView(const pText: string);
@@ -78,7 +96,7 @@ begin
     ShellExecute(0, 'open', PChar(pFile), nil, nil, SW_SHOWNORMAL)
   else
   begin
-    Cmd := GOpenCommand.Replace('{file}', pFile, [rfReplaceAll, rfIgnoreCase]).Replace('{line}', pLine.ToString, [rfReplaceAll, rfIgnoreCase]);
+    Cmd := EditorCommandLine(GOpenCommand, pFile, pLine);
     UniqueString(Cmd);
     Si := Default(TStartupInfo);
     Si.cb := SizeOf(Si);

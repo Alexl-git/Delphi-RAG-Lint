@@ -178,7 +178,7 @@ begin
   end;
   Assert.AreEqual('', R.Escaped, 'no exception escapes the CLI');
   Assert.AreNotEqual(EXIT_FATAL, R.ExitCode, 'no FATAL exit: ' + R.StdErr);
-  Assert.IsTrue(R.StdErr.Contains('project rule internal-test-crash skipped (EAccessViolation'),
+  Assert.IsTrue(R.StdErr.Contains('rule internal-test-crash: skipped for the project (EAccessViolation'),
     'the faulted rule is reported as skipped: ' + R.StdErr);
   Assert.IsTrue(R.StdOut.Contains('uSCStale.TFoo.Bump'), 'the next rule of the block still reports Bump: ' + R.Both);
 end;

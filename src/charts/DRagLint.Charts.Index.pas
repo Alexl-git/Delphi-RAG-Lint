@@ -21,8 +21,6 @@ uses
 const
   /// <summary>The PS default of Resolve-MemberSelection -Hint.</summary>
   RESOLVE_HINT_DEFAULT = 'ask who-calls instead';
-  /// <summary>The symbol kinds of a routine, for ResolveMemberSelection and QualifiedTarget.</summary>
-  ROUTINE_TARGET_KINDS: TArray<string> = ['method', 'procedure', 'function', 'constructor', 'destructor'];
   /// <summary>The PS default of Get-EdgelessFiles -MinCallRefs.</summary>
   EDGELESS_MIN_CALL_REFS = 50;
 
@@ -199,6 +197,9 @@ type
     FStore: TSQLiteSymbolStore;
     FNotes: TStrings;
     FOwnsStore: Boolean;
+    { Every symbol a typed target may mean, any case: the whole qualified name or the bare name; when neither fits, Class.Member
+      without its unit. By qualified name; the caller frees the list. }
+    function RowsNamed(const pTyped: string): TObjectList<TIndexRow>;
   public
     /// <summary>Wraps a store that is already open, without owning it (1.67 DATAMOD-2: a lint rule reads the
     /// data-module model through the project index lint-all opened).</summary>
@@ -370,14 +371,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SymbolLocation(const pQName: string): TSymbolLocation;
-    /// <summary>The qualified name a target stands for, for a question that looks symbols up by qualified name.</summary>
-    /// <param name="pTarget">A qualified or bare name; a bare or differently cased one is matched without case.</param>
-    /// <param name="pKinds">The symbol kinds the question can answer; empty accepts every kind.</param>
-    /// <returns>pTarget itself when a symbol has exactly that qualified name, or when nothing matches (the
-    /// question's own refusal then names it); else the one qualified name that matches.</returns>
-    /// <exception cref="EChartsIndex">Symbols of different qualified names match: the ambiguity text with up to six
-    /// candidates. Overloads of one qualified name do not raise.</exception>
-    function QualifiedTarget(const pTarget: string; const pKinds: TArray<string>): string;
     /// <summary>Resolves a member selection, REFUSING an ambiguous name.</summary>
     /// <param name="pQName">A qualified or bare name; one that nothing has in this spelling is matched without case.</param>
     /// <param name="pKinds">Acceptable kinds, any case; empty accepts every kind.</param>
@@ -412,6 +405,18 @@ type
     /// </remarks>
     function ResolveMemberSelection(const pQName: string; const pKinds: TArray<string>; pAllowMissing: Boolean;
       const pHint: string; out pFound: Boolean): TMemberSelection;
+    /// <summary>The qualified name a typed target stands for: `Save` or `TShop.Save` for `Shop.TShop.Save`.</summary>
+    /// <param name="pTyped">A name, a Class.Member or a qualified name, in any case.</param>
+    /// <param name="pKinds">The kinds the question reads; other kinds count only when no symbol of these has the name.</param>
+    /// <returns>The qualified name as the index spells it; pTyped itself when no symbol has that name, so that the question
+    /// refuses it in its own words.</returns>
+    /// <exception cref="EChartsIndex">Several qualified names fit; the text lists them with file and line.</exception>
+    /// <remarks>Overloads share one qualified name, so they are one hit here.</remarks>
+    function QualifiedTarget(const pTyped: string; const pKinds: TArray<string>): string;
+    /// <summary>The refusal of a name that several symbols carry.</summary>
+    /// <param name="pQName">The qualified name.</param>
+    /// <returns>AmbiguityText over every symbol of exactly that qualified name; overloads are listed one by one.</returns>
+    function SharedNameText(const pQName: string): string;
     /// <summary>Files that hold at least pMinCallRefs call references and no call edge.</summary>
     /// <param name="pMinCallRefs">Threshold on call references.</param>
     /// <returns>(path, call-ref count) pairs, most references first, then by path.</returns>
@@ -789,69 +794,96 @@ begin
       FileNameOf(R.S('path')) + ':' + R.S('start_line')];
   end;
   var Tail:= if pCand.Count > CANDIDATE_CAP then Format('; +%d more', [pCand.Count - CANDIDATE_CAP]) else '';
-  var Advice:= if DistinctQNames(pCand) = 1 then
-    'They share a qualified name, so qualifying will not separate them -- they differ by generic parameters.'
-  else
-    'Pass a fully qualified name.';
+  var Advice:= 'Pass a fully qualified name.';
+  if DistinctQNames(pCand) = 1 then
+  begin
+    var Generic:= False;
+    for var R in pCand do
+      Generic:= Generic or (R.S('generic_params') <> '');
+    Advice:= if Generic
+      then 'They share a qualified name, so qualifying will not separate them -- they differ by generic parameters.'
+      else 'They are overloads (or a repeated declaration) with one qualified name, so no spelling picks one of them.';
+  end;
   Result:= Format('%s is ambiguous -- %d symbols share that name: %s%s. %s',
     [pQName, pCand.Count, string.Join('; ', Head), Tail, Advice]);
 end;
 
-function TChartsIndex.QualifiedTarget(const pTarget: string; const pKinds: TArray<string>): string;
-begin
-  Result:= pTarget;
-  var Q: string:= SqlText(pTarget);
-  var Exact: TObjectList<TIndexRow>:= Query('SELECT id FROM symbols WHERE qualified_name = ''' + Q + ''' LIMIT 1');  // dl:ok sql-injection-concat -- REVIEWED 2026-12-24 INT27: SqlText doubles the quotes; Query takes no parameters
-  try
-    if Exact.Count > 0 then Exit;
-  finally
-    Exact.Free;
-  end;
-  var Rows: TObjectList<TIndexRow>:= Query(
-    'SELECT s.kind AS kind, s.qualified_name AS qualified_name, s.generic_params AS generic_params,' + sLineBreak +
-    '       s.start_line AS start_line, f.path AS path' + sLineBreak +
-    '  FROM symbols s JOIN files f ON f.id = s.file_id' + sLineBreak +
-    ' WHERE s.qualified_name = ''' + Q + ''' COLLATE NOCASE OR s.name = ''' + Q + ''' COLLATE NOCASE' + sLineBreak +
-    ' ORDER BY s.qualified_name, f.path, s.start_line');
-  try
-    var Cand: TList<TIndexRow>:= TList<TIndexRow>.Create;
-    try
-      for var R: TIndexRow in Rows do
-        if (Length(pKinds) = 0) or HasKind(pKinds, R.S('kind')) then Cand.Add(R);
-      if Cand.Count = 0 then Exit;
-      if DistinctQNames(Cand) > 1 then raise EChartsIndex.Create(AmbiguityText(pTarget, Cand));
-      Result:= Cand[0].S('qualified_name');
-    finally
-      Cand.Free;
-    end;
-  finally
-    Rows.Free;
-  end;
-end;
-
-function TChartsIndex.ResolveMemberSelection(const pQName: string; const pKinds: TArray<string>;
-  pAllowMissing: Boolean; const pHint: string; out pFound: Boolean): TMemberSelection;
+function TChartsIndex.RowsNamed(const pTyped: string): TObjectList<TIndexRow>;
 const
-  MEMBER_SELECT =
-    'SELECT s.id AS id, s.kind AS kind, s.qualified_name AS qualified_name,' + sLineBreak +
+  COLUMNS = 'SELECT s.id AS id, s.kind AS kind, s.qualified_name AS qualified_name,' + sLineBreak +
     '       s.name AS name, s.start_line AS start_line, s.end_line AS end_line,' + sLineBreak +
     '       s.impl_start_line AS impl_start_line, s.impl_end_line AS impl_end_line,' + sLineBreak +
     '       s.prop_access AS prop_access, s.generic_params AS generic_params,' + sLineBreak +
     '       f.path AS path' + sLineBreak +
     '  FROM symbols s JOIN files f ON f.id = s.file_id' + sLineBreak;
+  BY_NAME = ' ORDER BY s.qualified_name';
+begin
+  var Q:= SqlText(pTyped);
+  Result:= Query(COLUMNS + ' WHERE s.qualified_name = ''' + Q + ''' COLLATE NOCASE OR s.name = ''' + Q + ''' COLLATE NOCASE' + BY_NAME);
+  var Dot:= pTyped.LastIndexOf('.');
+  if (Result.Count > 0) or (Dot < 0) then
+    Exit;
+  { Class.Member without its unit: the name index finds the member, the tail of the qualified name decides }
+  FreeAndNil(Result);
+  Result:= Query(COLUMNS + ' WHERE s.name = ''' + SqlText(pTyped.Substring(Dot + 1)) + ''' COLLATE NOCASE' + sLineBreak +
+    '   AND substr(s.qualified_name, -' + IntToStr(Length(pTyped) + 1) + ') = ''.' + Q + ''' COLLATE NOCASE' + BY_NAME);
+end;
+
+{ The rows of pRows whose kind is one of pKinds; every row when that leaves none. The caller frees the list, not the rows. }
+function RowsOfKinds(const pRows: TObjectList<TIndexRow>; const pKinds: TArray<string>): TObjectList<TIndexRow>;
+begin
+  Result:= TObjectList<TIndexRow>.Create(False);
+  for var R in pRows do
+    if HasKind(pKinds, R.S('kind')) then
+      Result.Add(R);
+  if Result.Count = 0 then
+    Result.AddRange(pRows);
+end;
+
+function TChartsIndex.QualifiedTarget(const pTyped: string; const pKinds: TArray<string>): string;
+begin
+  Result:= pTyped;
+  var Rows:= RowsNamed(pTyped);
+  var Kept:= RowsOfKinds(Rows, pKinds);
+  var Decls:= SelectDeclarationRows(Kept);
+  try
+    for var R in Decls do
+      if SameText(R.S('qualified_name'), pTyped) then
+        Exit(R.S('qualified_name'));
+    if Decls.Count = 0 then
+      Exit;
+    if DistinctQNames(Decls) > 1 then
+      raise EChartsIndex.Create(AmbiguityText(pTyped, Decls));
+    Result:= Decls[0].S('qualified_name');
+  finally
+    Decls.Free;
+    Kept.Free;
+    Rows.Free;
+  end;
+end;
+
+function TChartsIndex.SharedNameText(const pQName: string): string;
+begin
+  var Same:= TList<TIndexRow>.Create;
+  var Rows:= RowsNamed(pQName);
+  try
+    for var R in Rows do
+      if SameText(R.S('qualified_name'), pQName) then
+        Same.Add(R);
+    Result:= AmbiguityText(pQName, Same);
+  finally
+    Rows.Free;
+    Same.Free;
+  end;
+end;
+
+function TChartsIndex.ResolveMemberSelection(const pQName: string; const pKinds: TArray<string>;
+  pAllowMissing: Boolean; const pHint: string; out pFound: Boolean): TMemberSelection;
 begin
   pFound:= False;
   Result:= Default(TMemberSelection);
-  var Q:= SqlText(pQName);
-  var Rows: TObjectList<TIndexRow>:= Query(MEMBER_SELECT + ' WHERE s.qualified_name = ''' + Q + ''' OR s.name = ''' + Q + '''' + sLineBreak + ' ORDER BY s.qualified_name');
+  var Rows:= RowsNamed(pQName);
   try
-    if Rows.Count = 0 then
-    begin
-      { Pascal names have no case; asked only when the exact spelling finds nothing, the whole table is read }
-      FreeAndNil(Rows);
-      Rows:= Query(MEMBER_SELECT + ' WHERE s.qualified_name = ''' + Q + ''' COLLATE NOCASE OR s.name = ''' + Q + ''' COLLATE NOCASE' + sLineBreak +
-        ' ORDER BY s.qualified_name');
-    end;
     if Rows.Count = 0 then
     begin
       if pAllowMissing then

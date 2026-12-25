@@ -120,7 +120,7 @@ end;
 
 procedure TDLRowView.SetFilter(const pText: string);
 begin
-  if pText = FFilter then
+  if SameText(pText, FFilter) then
     Exit;
   FFilter := pText;
   ApplyFilter;
@@ -128,7 +128,8 @@ end;
 
 procedure TDLRowView.ApplyFilter;
 var
-  I, Count: Integer;
+  Row: TDLResultRow;
+  Count: Integer;
 begin
   ClearSelection;
   if FFilter = '' then
@@ -138,10 +139,10 @@ begin
     FSet.Rows := nil; { never write into the array FAll shares }
     SetLength(FSet.Rows, Length(FAll.Rows));
     Count := 0;
-    for I := 0 to High(FAll.Rows) do
-      if string.Join(#9, FAll.Rows[I].Cells).ToLower.Contains(FFilter.ToLower) then
+    for Row in FAll.Rows do
+      if string.Join(#9, Row.Cells).ToLower.Contains(FFilter.ToLower) then
       begin
-        FSet.Rows[Count] := FAll.Rows[I];
+        FSet.Rows[Count] := Row;
         Inc(Count);
       end;
     SetLength(FSet.Rows, Count);
@@ -209,7 +210,7 @@ begin
     Text := '';
     for I := 0 to High(FSet.Rows) do
       if (ListView_GetItemState(Handle, I, LVIS_SELECTED) <> 0) then
-        Text := Text + string.Join(#9, FSet.Rows[I].Cells) + sLineBreak;
+        Text := Text + string.Join(#9, FSet.Rows[I].Cells) + sLineBreak;  // dl:ok concat-in-loop@05ae -- REVIEWED 2026-12-25 CONSOLE27: the rows a user selected for the clipboard
     if Text <> '' then
       Clipboard.AsText := Text;
     Key := 0;

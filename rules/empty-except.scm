@@ -6,3 +6,6 @@
   (kExcept) @warn
   .
   (kEnd)))
+; 2.7: a section that holds nothing but a lone ';' is empty as well.
+((try (kExcept) @warn . (statements) @b (kEnd))
+ (#match? @b "^[;\\s]+$"))

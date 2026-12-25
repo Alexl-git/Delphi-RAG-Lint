@@ -141,7 +141,7 @@ begin
     Chk('H3', Ad = 'FBaseField', 'got=' + Ad);
     TT5.Both(Fx, ['index', '--project', Fx.P('D\Q.dproj'), '--db', DDb]);
     Chk('H4', Writes(Fx, DDb, 'ifChild.TChild.WriteInherited') = 'FOwn, FBaseField');
-    var Cli: string:= System.IOUtils.TFile.ReadAllText(TDLPaths.Repo('src\cli\DRagLint.CLI.pas'));
+    var Cli: string:= TDLPaths.CliSource;
     var NFacts: Integer:= TRegEx.Matches(Cli, 'Stage\([^;]*''facts-inherited''').Count;
     var NAnc: Integer:= TRegEx.Matches(Cli, 'Stage\([^;]*''ancestry''').Count;
     Chk('S1', NFacts = 1, 'n=' + IntToStr(NFacts));

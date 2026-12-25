@@ -38,7 +38,8 @@ type
     /// <summary>Builds the popup over a catalogue.</summary>
     /// <param name="pOwner">VCL owner; may be nil.</param>
     /// <param name="pCommands">The catalogue (LoadCatalog); copied.</param>
-    constructor CreateSearch(pOwner: TComponent; const pCommands: TArray<TDLCatalogCommand>);
+    /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+    constructor CreateSearch(pOwner: TComponent; const pCommands: TArray<TDLCatalogCommand>; pPPI: Integer = 0);
     /// <summary>Fills the tree for a pattern; an empty pattern empties it.</summary>
     /// <param name="pText">The typed pattern (SearchCommands rules).</param>
     procedure ApplyFilter(const pText: string);
@@ -86,7 +87,6 @@ const
   FORM_HEIGHT = 420;
   EDIT_MARGIN = 6;
   EDIT_HEIGHT = 24;
-  TREE_MARGIN_COUNT = 3;
   ELLIPSIS = '...';
 
 type
@@ -148,14 +148,14 @@ begin
   Result:= True;
 end;
 
-constructor TDLCommandSearchForm.CreateSearch(pOwner: TComponent; const pCommands: TArray<TDLCatalogCommand>);
+constructor TDLCommandSearchForm.CreateSearch(pOwner: TComponent; const pCommands: TArray<TDLCatalogCommand>; pPPI: Integer);
 var
   LMargin: Integer;
-  LEditHeight: Integer;
+  LTreeTop: Integer;
 begin
-  inherited CreateNew(pOwner);
+  inherited CreateScaledNew(pOwner, pPPI);
+  ThemeUiFont(Font, CurrentPPI);
   LMargin:= ScaleValue(EDIT_MARGIN);
-  LEditHeight:= ScaleValue(EDIT_HEIGHT);
   FCommands:= Copy(pCommands);
   Caption:= 'Find Command';
   BorderStyle:= bsSizeable;
@@ -166,14 +166,14 @@ begin
   OnKeyDown:= FormKey;
   FEdit:= TEdit.Create(Self);
   FEdit.Parent:= Self;
-  FEdit.SetBounds(LMargin, LMargin, ClientWidth - 2 * LMargin, LEditHeight);
+  FEdit.SetBounds(LMargin, LMargin, ClientWidth - 2 * LMargin, ScaleValue(EDIT_HEIGHT));
   FEdit.Anchors:= [akLeft, akTop, akRight];
   FEdit.TextHint:= 'Type a command: name, initials (rs), or *re*sy*';
   FEdit.OnChange:= EditChange;
   FTree:= TTreeView.Create(Self);
   FTree.Parent:= Self;
-  FTree.SetBounds(LMargin, LEditHeight + 2 * LMargin, ClientWidth - 2 * LMargin,
-    ClientHeight - LEditHeight - TREE_MARGIN_COUNT * LMargin);
+  LTreeTop:= FEdit.Top + FEdit.Height + LMargin; { the edit follows the height of its font }
+  FTree.SetBounds(LMargin, LTreeTop, ClientWidth - 2 * LMargin, ClientHeight - LTreeTop - LMargin);
   FTree.Anchors:= [akLeft, akTop, akRight, akBottom];
   FTree.ReadOnly:= True;
   FTree.HideSelection:= False;

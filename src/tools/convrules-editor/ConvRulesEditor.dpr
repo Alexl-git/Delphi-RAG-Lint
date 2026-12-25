@@ -5,6 +5,8 @@ program ConvRulesEditor;
   file that `drag-lint convert-apply` consumes; it does NOT convert. }
 
 uses
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   System.SysUtils
   , System.Classes
   , System.IOUtils
@@ -80,8 +82,8 @@ uses
   (src\common\DRagLint.UI.Styles.res, 2.5 EXETHEME25). This program no longer links
   ConvRulesEditorStyles.res: the same style names twice would collide in TStyleManager. }
 
-{ Resolve the drag-lint exe: next to this editor (both deploy to dll-win64), else
-  a couple of well-known spots. }
+{ Resolve the drag-lint exe: next to this editor (both deploy to dll-win64), else the one
+  of the source checkout this editor was built in, else the one on PATH. }
 function ResolveDragLintExe: string;
 var
   Dir: string;
@@ -90,10 +92,36 @@ begin
   Result:= TPath.Combine(Dir, 'drag-lint.exe');
   if TFile.Exists(Result) then
     Exit;
-  Result:= 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe';
-  if TFile.Exists(Result) then
-    Exit;
+  while (Dir <> '') and not SameText(Dir, ExtractFileDir(Dir)) do
+  begin
+    Dir:= ExtractFileDir(Dir);
+    Result:= TPath.Combine(Dir, 'third_party\dll-win64\drag-lint.exe');
+    if TFile.Exists(Result) then
+      Exit;
+  end;
   Result:= 'drag-lint.exe'; // rely on PATH
+end;
+
+{ The folder of the platform libraries, asked from the engine; '' when it knows none, then the type lists stay empty
+  and the editor says which index it could not open. }
+function ResolveLibDir(const AExe: string): string; // dl:ok dpr-declares-routine@560e -- REVIEWED 2026-12-25 INT27: beside the other start-up lookups of this program file
+begin
+  Result:= '';
+  if not TFile.Exists(AExe) then
+    Exit;
+  var Engine:= TEngineAdapter.Create(AExe, []);
+  try
+    var Answer: string;
+    for var Platform in ['Win64', 'Win32'] do
+    begin
+      Engine.PlatformLibraryOutput(Platform, Answer);
+      Result:= LibDirFromEngine(Answer);
+      if Result <> '' then
+        Exit;
+    end;
+  finally
+    Engine.Free;
+  end;
 end;
 
 { Resolve the shipped .castlib: next to this editor (co-deployed), else the repo
@@ -140,7 +168,6 @@ end; // function
   fragment that adds no names Win64 lacks, so the union only risked shadowing the
   healthy index (proptree resolves from the first --db that answers). }
 const
-  LibDir = 'C:\Projects\.drag-lint\';
   { The project index carrying the app's OWN forms and types. It MOVED on
     2026-08-09: indexes are now one DB per project inside that project's own
     _D-RAG folder, and the old shared project database was
@@ -268,10 +295,32 @@ begin
   Result:= TFile.Exists(APath);
 end;
 
+{ The command line of --help; the header comment above the constants has the details of each switch. }
+function CmdSpec: TDLCmdSpec; // dl:ok dpr-declares-routine@63b5 -- REVIEWED 2026-12-25 HINTS27: beside the other command line readers of this program file
+begin
+  Result.Tool:= 'ConvRulesEditor';
+  Result.ValueSwitches:= ['--from-platform', '--to-platform', '--form', '--project-db', '--convert-request',
+    '--rules-folder', '--write-capabilities'];
+  Result.FlagSwitches:= nil;
+  Result.Help:= 'Usage: ConvRulesEditor [<rules file>] [switches]' + sLineBreak +
+    'The editor of component conversion rules.' + sLineBreak +
+    '  --from-platform win32|win64|both, --to-platform win32|win64|both' + sLineBreak +
+    '  --form <file.dfm|.pas>      a form to load at start' + sLineBreak +
+    '  --project-db <index.sqlite> the project index' + sLineBreak +
+    '  --convert-request <file>    the request file of the IDE plugin' + sLineBreak +
+    '  --rules-folder <folder>     rules folder of such a request' + sLineBreak +
+    '  --write-capabilities <file> write what this editor can do and exit';
+end;
+
 var
   Form: TConvRulesForm;
+  CmdExit: Integer;
 begin
-  // --write-capabilities <file>: the IDE plugin's probe. Answered before any
+  if HandleCmdLine(CmdSpec, CmdExit) then
+  begin
+    ExitCode:= CmdExit;
+    Exit;
+  end;  // --write-capabilities <file>: the IDE plugin's probe. Answered before any
   // window or engine child exists, so an old build (which opens its window
   // instead) and a new one are told apart by the file appearing within seconds.
   if ArgValue('--write-capabilities') <> '' then
@@ -281,7 +330,7 @@ begin
   end;
   // Config the globals BEFORE CreateForm (the form's constructor reads them).
   GEditorExe   := ResolveDragLintExe;
-  GEditorLibDir:= LibDir;
+  GEditorLibDir:= ResolveLibDir(GEditorExe);
   GEditorConvertRequest:= ArgValue('--convert-request');
   GEditorRulesFolderArg:= ArgValue('--rules-folder');
   // An explicit --project-db wins; a request launch without one adopts the

@@ -8,7 +8,8 @@
 ; any other method (`TFoo(X).Run`), and an operand that is not a class reference -- `TFoo(P)` with P: Pointer,
 ; `TObject(List[I])` on a TList, `TFoo(Node.Data)`: there the cast is what makes .Free compile (lane RC-P measured
 ; every such shape in DL's plugin and ORM3 as this kind). A field's type is known only with an index (the type
-; oracle of lint-all); plain lint stays silent on it. FreeAndNil(TFoo(X)) does not compile (const [ref] of a cast).
+; oracle of lint-all); plain lint stays silent on it. 
+;   * 2.7: 'FreeAndNil(TFoo(X))' of such a variable -- the same cast in the other way to free.
 ((statement
    (exprDot
      lhs: (exprCall
@@ -24,3 +25,12 @@
      rhs: (identifier) @f)) @warn
  (#match? @f "^(?i)Free$")
  (#not-declared-type? @a "^(\\w+\\.)*I[A-Z]\\w*$"))
+((statement
+   (exprCall
+     entity: (identifier) @f
+     args: (exprArgs . (exprCall
+            entity: (identifier) @t
+            args: (exprArgs . (identifier) @a .)) .))) @warn
+ (#match? @t "^T[A-Z]\\w*$")
+ (#match? @f "^(?i)FreeAndNil$")
+ (#declared-type? @a "^(\\w+\\.)*T\\w+$"))

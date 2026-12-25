@@ -26,6 +26,10 @@ type
     /// <param name="pRelative">Relative path, backslash-separated (e.g. 'tests\autodoc\fixtures\cap').</param>
     /// <returns>The absolute path; existence is not checked.</returns>
     class function Repo(const pRelative: string): string;
+    /// <summary>The source of the command line, for a check that reads it as text.</summary>
+    /// <returns>DRagLint.CLI.Support, QueryVerbs, IndexRun, LintRun, UsesVerbs, DocVerbs, OtherVerbs and DRagLint.CLI joined in this order: what was one unit up to 2.6.</returns>
+    /// <exception cref="EInOutError">One of the units is not there.</exception>
+    class function CliSource: string;
     /// <summary>The folder of the running tester exe (the engine home).</summary>
     /// <returns>Absolute path without a trailing delimiter.</returns>
     class function ExeDir: string;
@@ -93,6 +97,15 @@ end;
 class function TDLPaths.Repo(const pRelative: string): string;
 begin
   Result:= TPath.Combine(RepoRoot, pRelative);
+end;
+
+class function TDLPaths.CliSource: string;
+const
+  PARTS: array[0..7] of string = ('.Support', '.QueryVerbs', '.IndexRun', '.LintRun', '.UsesVerbs', '.DocVerbs', '.OtherVerbs', '');
+begin
+  Result:= '';
+  for var Part: string in PARTS do
+    Result:= Result + TFile.ReadAllText(Repo('src\cli\DRagLint.CLI' + Part + '.pas')) + sLineBreak;
 end;
 
 class function TDLPaths.ExeDir: string;

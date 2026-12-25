@@ -394,7 +394,7 @@ begin
       Consts.Free;
     end;
     // ---- the product version must NOT be in the fingerprint
-    var Cli: string:= TFile.ReadAllText(TPath.Combine(Repo, 'src\cli\DRagLint.CLI.pas'), TEncoding.UTF8);
+    var Cli: string:= TDLPaths.CliSource;
     // The BODY, not the `forward;` declaration 1.70 added near the top of the unit (as the PS runner's pattern):
     // matching the forward line made the block a stretch of unrelated code and the check below read it as a regression.
     var FpBlock: string:= TRegEx.Match(Cli, 'function IndexerFingerprint\([^)]*\)\s*:\s*string;(?!\s*forward;).*?end;', [roSingleLine]).Value;

@@ -34,10 +34,12 @@ type
     [Test] procedure Gui_GraphPageOpensInTheTab;
     /// <summary>Without the WebView2 runtime the chart opens in the browser.</summary>
     [Test] procedure Gui_NoRuntimeFallsBackToTheBrowser;
-    /// <summary>Two consoles on two desktops both show their chart (one WebView2 folder for all: the second failed, 10 of 10).</summary>
-    [Test] procedure Gui_TwoDesktopsTwoCharts;
+    /// <summary>Two consoles at the same time both show their chart; two desktops are the business of area v270viewer27.</summary>
+    [Test] procedure Gui_TwoConsolesTwoCharts;
     /// <summary>A viewer that ends after it docked, before it showed the page, does not lose the chart: the browser gets it.</summary>
     [Test] procedure Gui_FailedWebViewFallsBackToTheBrowser;
+    /// <summary>A viewer that runs but shows no page: the panel says so and offers Open in browser and Try again, and both work.</summary>
+    [Test] procedure Gui_ChartThatDoesNotCome;
     /// <summary>--show of a command that writes runs nothing; the line and the reason are shown.</summary>
     [Test] procedure Gui_ShowRefusesAWrite;
     /// <summary>--show of a query fills the list.</summary>
@@ -66,6 +68,7 @@ const
   CHART_MS = 60000;
   STEP_MS = 100;
   ENV_NO_RUNTIME = 'DRAGLINT_VIEW_NO_RUNTIME';
+  ENV_NO_PAGE = 'DRAGLINT_VIEW_NO_PAGE';
 
 type
   { a holder, so that a test can hand its body and extra arguments over as one object }
@@ -135,7 +138,7 @@ var
 begin
   try
     Args := ['--test-names', '--engine', TDLPaths.EngineExe, '--state', Scratch(pName + '.json'), '--project', FProject,
-      '--view-host', FView, '--open-log', Scratch(pName + '.log'), '--save-to', Scratch(pName + '.svg')];
+      '--view-host', FView, '--open-log', Scratch(pName + '.log'), '--save-to', Scratch(pName + '.svg'), '--new-window'];
     if pShow <> '' then
       Args := Args + ['--show', pShow];
     TDLGuiApp.OnOwnDesktop(
@@ -149,7 +152,7 @@ begin
         end;
       end);
   finally
-    pBody.Free;
+    pBody.Free;  // dl:ok free-of-parameter@447c -- REVIEWED 2026-12-25 CONSOLE27: the method is given the closure to run and to drop
   end;
 end;
 
@@ -257,16 +260,16 @@ begin
   end;
 end;
 
-procedure TDLTV270Console27ChartsTest.Gui_TwoDesktopsTwoCharts;
+procedure TDLTV270Console27ChartsTest.Gui_TwoConsolesTwoCharts;
 begin
   Drive('desk1', ASK, TBody.Create(
     procedure(First: TDLGuiApp)
     begin
-      Assert.IsTrue(WaitFor(function: Boolean begin Result := First.Enabled('btnChartBack'); end), 'first: ' + ReadShared(Scratch('desk1.log.view')));
+      Assert.IsTrue(WaitFor(function: Boolean begin Result := First.Enabled('btnChartBack'); end), 'first: ' + ReadShared(Scratch('desk1.log.view')) + ' / ' + First.Text('lblStatus') + ' / ' + First.Text('memChartAnswer'));
       Drive('desk2', ASK, TBody.Create(
         procedure(Second: TDLGuiApp)
         begin
-          Assert.IsTrue(WaitFor(function: Boolean begin Result := Second.Enabled('btnChartBack'); end), 'second: ' + ReadShared(Scratch('desk2.log.view')));
+          Assert.IsTrue(WaitFor(function: Boolean begin Result := Second.Enabled('btnChartBack'); end), 'second: ' + ReadShared(Scratch('desk2.log.view')) + ' / ' + Second.Text('lblStatus') + ' / ' + Second.Text('memChartAnswer'));
         end));
       Assert.IsFalse(TFile.Exists(Scratch('desk2.log')), 'nothing went to the browser');
     end));
@@ -288,6 +291,29 @@ begin
       end));
   finally
     SetEnvironmentVariable('LOCALAPPDATA', PChar(Was));
+  end;
+end;
+
+procedure TDLTV270Console27ChartsTest.Gui_ChartThatDoesNotCome;
+begin
+  TFile.WriteAllText(Scratch('nopage'), '');
+  SetEnvironmentVariable(ENV_NO_PAGE, PChar(Scratch('nopage')));
+  try
+    Drive('nopage', ASK, TBody.Create(
+      procedure(App: TDLGuiApp)
+      begin
+        Assert.IsTrue(WaitFor(function: Boolean begin Result := FileHas(Scratch('nopage.log.view'), 'viewer docked'); end), 'docked');
+        Assert.IsFalse(App.Shown('btnChartRetry'), 'nothing is said while the chart may still come');
+        Assert.IsTrue(WaitFor(function: Boolean begin Result := App.Shown('btnChartRetry'); end), 'the panel says that the chart did not come');
+        App.Click('btnChartOutside');
+        Assert.IsTrue(WaitFor(function: Boolean begin Result := FileHas(Scratch('nopage.log'), 'index.html:0'); end), 'the browser got the chart');
+        TFile.Delete(Scratch('nopage'));
+        App.Click('btnChartRetry');
+        Assert.IsTrue(WaitFor(function: Boolean begin Result := App.Enabled('btnChartBack'); end), 'the chart came: ' + ReadShared(Scratch('nopage.log.view')));
+        Assert.IsFalse(App.Shown('btnChartRetry'), 'the offer is gone');
+      end));
+  finally
+    SetEnvironmentVariable(ENV_NO_PAGE, nil);
   end;
 end;
 

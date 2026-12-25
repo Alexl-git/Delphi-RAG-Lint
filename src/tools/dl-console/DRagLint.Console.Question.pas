@@ -54,7 +54,7 @@ begin
   inherited;
 end;
 
-function TDLQuestion.Poll: Boolean;
+function TDLQuestion.Poll: Boolean;  // dl:ok separate-query-from-modifier@5299 -- REVIEWED 2026-12-25 CONSOLE27: a poll: it takes the new output and tells whether the run has ended
 begin
   Result := FRun.Finished;
   FText := FText + FRun.Drain;

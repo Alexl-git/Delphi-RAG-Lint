@@ -7,7 +7,8 @@ unit DRagLint.V270.ConstValue;
 interface
 
 uses
-  DRagLint.Core.Interfaces
+  System.SysUtils
+  , DRagLint.Core.Interfaces
   ;
 
 type
@@ -23,6 +24,7 @@ type
     FEnum  : string;
     FHops  : Integer;
     FFailed: Boolean;
+    FOnMissing: TFunc<string, string>;
     function Take(const AToken: string): Boolean;
     function TakeWord(const AWord: string): Boolean;
     function Fail: string;
@@ -47,13 +49,14 @@ type
     /// <param name="AValue">A text that is equal for equal values: 'i:255', 'f:1.5', 's:abc', 'set:i:1,i:2'.</param>
     /// <returns>False when the value is not known.</returns>
     function TryValue(const AExpr: string; AFileId: Int64; const AEnum: string; out AValue: string): Boolean;
+    /// <summary>Asked for a name neither index declares in this spelling; '' = not known. nil: such a name has no value.</summary>
+    property OnMissing: TFunc<string, string> read FOnMissing write FOnMissing;
   end;
 
 implementation
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   ;
 
@@ -375,7 +378,8 @@ begin
         Exit;
       end;
   end;
-  Result:= Fail;
+  if Assigned(FOnMissing) then Result:= FOnMissing(AName);
+  if Result = '' then Result:= Fail;
 end;
 
 end.

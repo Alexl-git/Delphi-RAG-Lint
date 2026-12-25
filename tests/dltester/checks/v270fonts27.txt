@@ -1,0 +1,22 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV270FontConsoleTest.Gui_ClickOnAPlaceOpensTheLine
+TDLV270FontConsoleTest.Gui_WithoutAProject
+TDLV270FontConsoleTest.Page_OfATypedCommand
+TDLV270FontReportTest.BinaryForm
+TDLV270FontReportTest.ByUnit
+TDLV270FontReportTest.CodeNames
+TDLV270FontReportTest.CodeNotKnown
+TDLV270FontReportTest.ConstantOutOfReach
+TDLV270FontReportTest.DamagedFormIsNamed
+TDLV270FontReportTest.FolderMode
+TDLV270FontReportTest.FormProperties
+TDLV270FontReportTest.HtmlPage
+TDLV270FontReportTest.InheritedStyleWithoutName
+TDLV270FontReportTest.Marks
+TDLV270FontReportTest.ParentFontAndTextAreNoPlaces
+TDLV270FontReportTest.ProgramWithoutDproj
+TDLV270FontReportTest.SbomExternalComponents
+TDLV270FontReportTest.SizeTable
+TDLV270FontReportTest.TextOutput
+TDLV270FontReportTest.UsageErrors

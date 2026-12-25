@@ -54,7 +54,8 @@ const
   STARTS_PROCESS = 'TDLProcess\.Run\(|TT4e10Bg|CreateProcess\(|TDLAsyncProcess';
   ROUTINE_START = '^(class\s+)?(procedure|function|constructor|destructor)\s';
   { units that name a GUI exe but open no window: the reason is the contract }
-  EXEMPT: array[0..3] of string = (
+  EXEMPT: array[0..4] of string = (
+    'DLT.V270idefix27.Messages.pas',  // names the viewer in a comment; the programs it runs are the engine's index and ask
     'DLT.T2o1.ViewhostStage.pas',   // runs stage-engine.ps1 over fake files; the viewer is never started
     'DLT.T5cs4.V160Chartframe.pas',  // a synthetic path string for a parser test; nothing is started
     'DLT.T4e.BuiltExes.pas',  // builds dl-console.exe and returns its path; the only program it runs is the console tool DLBattery.exe

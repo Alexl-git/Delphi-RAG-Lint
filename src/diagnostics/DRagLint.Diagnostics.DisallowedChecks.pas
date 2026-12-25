@@ -64,6 +64,7 @@ uses
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
+  , DRagLint.Core.TextBlocks
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param  // needed to expand the inline TFDParam setters (removing it gives H2443); no identifier names it
   , DRagLint.Storage.SQLite
@@ -255,7 +256,8 @@ begin
   if (not RunMatches(ATok, AAt, ASegs)) or InRoutineHeader(ATok, AAt) then Exit;
   case AKind of
     rkType: Result:= not IsOwnDefinition(ATok, AAt, AAt + 2 * High(ASegs));
-    rkName: Result:= (Length(ASegs) = 1) and ((AAt = 0) or (ATok[AAt - 1].Text <> '.'));
+    rkName: Result:= (Length(ASegs) = 1) and ((AAt = 0) or (ATok[AAt - 1].Text <> '.')
+      or ((AAt >= 2) and SameText(ATok[AAt - 2].Text, 'Self'))); { 2.7: Self.Name is the bare name written out }
   else
     Result:= True;
   end;
@@ -362,7 +364,7 @@ begin
   Result:= nil;
   if (Length(ACfg.DisallowedMethods) + Length(ACfg.DisallowedTypes) + Length(ACfg.DisallowedNames) = 0)
     or (not TFile.Exists(AFile)) then Exit;
-  Tok:= Tokenise(TSourceFile.ReadAllText(AFile));
+  Tok:= Tokenise(HideTextBlocks(TSourceFile.ReadAllText(AFile)));
   Facts.Store := AStore;
   Facts.FileId:= AFileId;
   ScanKind(rkMethod, AFile, ACfg, ACfg.DisallowedMethods, Tok, Facts, Result);

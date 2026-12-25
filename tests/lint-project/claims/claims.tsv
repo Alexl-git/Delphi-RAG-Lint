@@ -60,7 +60,7 @@ set-never-read	caught	a variable is written and never read
 spelled-in-other-case	caught	a name is written in another case than its declaration
 suspicious-for-bound	caught	a for loop with a bound that is one off or reversed
 then-equals-else	caught	both branches of an if are the same
-type-prefix	partly	a type whose name does not begin with T
+type-prefix	caught	a type whose name does not begin with T
 unit-name-differs	caught	the unit name is not the file name
 var-never-set	caught	a var parameter that the routine never writes
 virtual-not-overridden	caught	a virtual method that no class overrides
