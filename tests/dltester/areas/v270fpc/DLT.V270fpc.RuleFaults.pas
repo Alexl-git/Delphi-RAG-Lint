@@ -49,7 +49,11 @@ type
     /// <summary>`lint-project` goes on after a failing rule and does not exit 0.</summary>
     [Test] procedure LintProjectGoesOn;
     /// <summary>A unit without a finding: exit 0 without a fault, 2 with one.</summary>
-    [Test] procedure CleanUnitExitsIncomplete;
+    /// <param name="pRule">The rule that raises: a checker, or a rule that runs in a group.</param>
+    [Test]
+    [TestCase('checker', 'unused-local')]
+    [TestCase('rule of a group', 'enum-raw-literal')]
+    procedure CleanUnitExitsIncomplete(const pRule: string);
     /// <summary>The summary line of lint-all counts the failed rule calls.</summary>
     [Test] procedure SummaryCountsFailures;
     /// <summary>These still end the run: no findings array, an exit code above 1.</summary>
@@ -61,6 +65,8 @@ type
     [TestCase('cancel', 'EAbort,3')]
     [TestCase('settings', 'ESettingsUnreadable,2')]
     procedure FatalStaysFatal(const pClass: string; pExit: Integer);
+    /// <summary>The same for a rule that runs in a group: memory ends the run, it is not one more skipped rule.</summary>
+    [Test] procedure FatalInAGroupStaysFatal;
     /// <summary>The language server publishes the other findings and one diagnostic that names the rule.</summary>
     [Test] procedure LspNamesTheRule;
     /// <summary>MCP `lint` and `run_ast_checks` answer, name the rule and are no error.</summary>
@@ -183,11 +189,11 @@ begin
   Assert.IsTrue((Res.ExitCode = 1) or (Res.ExitCode = 2), 'exit ' + Res.ExitCode.ToString);
 end;
 
-procedure TDLV270RuleFaultsTest.CleanUnitExitsIncomplete;
+procedure TDLV270RuleFaultsTest.CleanUnitExitsIncomplete(const pRule: string);
 begin
-  var Args: TArray<string>:= ['lint', FFx.P('proj\uClean.pas'), '--rule', 'unused-local', '--json'];
+  var Args: TArray<string>:= ['lint', FFx.P('proj\uClean.pas'), '--rule', pRule, '--json'];
   Assert.AreEqual(0, Run('', Args).ExitCode, 'control: clean');
-  var Res: TDLProcResult:= Run('unused-local', Args);
+  var Res: TDLProcResult:= Run(pRule, Args);
   Assert.AreEqual(2, Res.ExitCode, 'incomplete: ' + Res.StdErr);
 end;
 
@@ -207,6 +213,14 @@ begin
     Assert.AreEqual(pExit, Res.ExitCode, Verb + ': ' + Res.StdErr);
     Assert.IsFalse(Res.StdOut.TrimLeft.StartsWith('['), Verb + ' gives no findings array');
   end;
+end;
+
+procedure TDLV270RuleFaultsTest.FatalInAGroupStaysFatal;
+const
+  FATAL_EXIT = 3;
+begin
+  var Res: TDLProcResult:= Run('enum-raw-literal/EOutOfMemory', ['lint', FFx.P('proj\uFault.pas'), '--db', FDb, '--library-db', 'none', '--json'], {pMayEnd=}True);
+  Assert.AreEqual(FATAL_EXIT, Res.ExitCode, Res.StdErr);
 end;
 
 procedure TDLV270RuleFaultsTest.LspNamesTheRule;

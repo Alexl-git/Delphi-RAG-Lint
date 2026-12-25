@@ -110,7 +110,7 @@ type
     /// The per-rule time budget is scaled by the size of the unit PLUS its sibling form file (v169 DFMFLAKY).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Core.LintBudget.RuleBudgetBeginFile, DRagLint.Core.LintBudget.RuleBudgetEffectiveMs, DRagLint.Core.LintBudget.RuleBudgetScaledMs, DRagLint.Lint.Config.TLintConfig.RuleTimeBudgetMs, DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.CloseBudget, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.LaneStamp, DRagLint.V151.Dispatch.SourceSizeOf, DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm, DRagLint.V151.Dispatch.TV151Dispatch.CheckRawBytes</para>
+    /// <para>Calls: DRagLint.Core.LintBudget.RuleBudgetBeginFile, DRagLint.Core.LintBudget.RuleBudgetEffectiveMs, DRagLint.Core.LintBudget.RuleBudgetScaledMs, DRagLint.Lint.Config.TLintConfig.RuleTimeBudgetMs, DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.CloseBudget, DRagLint.V151.Dispatch.LaneStamp, DRagLint.V151.Dispatch.SourceSizeOf, DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm, DRagLint.V151.Dispatch.TV151Dispatch.CheckRawBytes</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.LintBudget.RuleBudgetBeginFile"/>
@@ -127,13 +127,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.TV151Dispatch.CheckFile (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.LaneStamp</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.LaneStamp</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Narrow"/>
     /// <seealso cref="DRagLint.V151.Dispatch.Budgeted"/>
     /// <seealso cref="DRagLint.V151.Dispatch.ChargeLane"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.LaneFailed"/>
     /// <seealso cref="DRagLint.V151.Dispatch.LaneStamp"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -145,14 +144,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.TV151Dispatch.CheckFile (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.LaneStamp</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.LaneStamp</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Narrow"/>
     /// <seealso cref="DRagLint.V151.Dispatch.Budgeted"/>
     /// <seealso cref="DRagLint.V151.Dispatch.ChargeLane"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.LaneFailed"/>
     /// <seealso cref="DRagLint.V151.Dispatch.LaneStamp"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -163,12 +161,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.LaneStamp</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.ChargeLane, DRagLint.V151.Dispatch.LaneStamp</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Narrow"/>
     /// <seealso cref="DRagLint.V151.Dispatch.ChargeLane"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.LaneFailed"/>
     /// <seealso cref="DRagLint.V151.Dispatch.LaneStamp"/>
     /// <seealso cref="DRagLint.V151.Dispatch.TV151Dispatch.CatalogRows"/>
     /// <!-- drag-lint:auto END -->
@@ -218,6 +215,7 @@ uses
   , System.Diagnostics
   , System.IOUtils
   , DRagLint.Storage.IndexAge
+  , DRagLint.Lint.RuleGuard
   , DRagLint.Core.LintBudget  // dl:unit DRagLint.Core.LintBudget accepted -- 1.52 BUDGET: the frame drives the per-rule budget clock and emits its rule-skipped-budget note, so the ids travel with the clock
   , DRagLint.V151.APP
   , DRagLint.V151.CMP
@@ -566,54 +564,42 @@ begin
   end;
 end;
 
-{ The rules of the lane of that name, for a note. }
-function RulesOfLane(const ALane: string): string;
-begin
-  Result:= '';
-  if ALane = '-' then Exit('the rules that read raw bytes');  { the file could not be read, so no lane had a turn }
-  for var E: TLaneEntry in GLanes do
-    if SameText(E.Name, ALane) then Exit(string.Join(', ', RulesOf(E)));
-end;
-
-{ Test hook: DRAGLINT_TEST_FAULT=<lane> makes every per-file check of that lane raise, =<rule id> only the ones that run this
-  rule. ARule is the rule of a second run, '' in the first one, which runs them all. }
+{ Test hook: DRAGLINT_TEST_FAULT=<lane> makes every per-file check of that lane raise; a rule id in it only the ones that run
+  this rule (TRuleGuard.TestFault). ARule is the rule of a second run, '' in the first one, which runs them all. }
 procedure RaiseTestFault(const ALane: TLaneEntry; const ARule: string);
 begin
   var Asked: string:= GetEnvironmentVariable('DRAGLINT_TEST_FAULT');
   if Asked = '' then Exit;
-  if SameText(Asked, ALane.Name) or SameText(Asked, ARule) or ((ARule = '') and MatchText(Asked, RulesOf(ALane))) then
-    raise EInvalidOpException.Create('test fault in ' + Asked);
+  if SameText(Asked, ALane.Name) then raise EInvalidOpException.Create('test fault in ' + Asked);
+  TRuleGuard.TestFault(if ARule = '' then RulesOf(ALane) else [ARule]);
 end;
 
-{ One lane raised: the other rules go on, and the note names every rule whose findings are missing. An index too old for a
-  rule stops the run: without the findings of that rule the report would look clean. }
-procedure LaneFailed(const ALane, AWhere, APath: string; E: Exception);
+{ The rules of a group that raised, one at a time: the rule that raises is recorded as skipped (NoteRuleSkipped: stderr, a row of the
+  JSON answer, exit code 2), the others keep their findings. A group that does not ask which rule is wanted raises every time;
+  it is recorded as a whole. What is no fault of a rule, such as an index that is too old, ends the run. AFile is '' for a
+  project check. Call it from the except block of the first run. }
+function RetryLane(const ALane: TLaneEntry; const AFile: string; ACause: Exception; const ARun: TFunc<string, TArray<TLintFinding>>): TArray<TLintFinding>;
 begin
-  if E is EIndexTooOld then raise EIndexTooOld.Create(E.Message, EIndexTooOld(E).SqlError);
-  Writeln(ErrOutput, Format('drag-lint: note: not run on %s because one of them failed: %s (%s %s, %s: %s). All other rules ran.',
-    [ExtractFileName(APath), RulesOfLane(ALane), ALane, AWhere, E.ClassName, E.Message]));
-end;
-
-{ The rules of a group that raised, one at a time: the rule that raises is named, the others keep their findings. A group that
-  does not ask which rule is wanted raises every time; it is reported as a whole, as before. }
-function RetryLane(const ALane: TLaneEntry; const AWhere, APath: string; ACause: Exception;
-  const ARun: TFunc<string, TArray<TLintFinding>>): TArray<TLintFinding>;
-begin
-  if ACause is EIndexTooOld then LaneFailed(ALane.Name, AWhere, APath, ACause);
+  if TRuleGuard.MustPass(ACause, AFile) then raise Exception(AcquireExceptionObject);
   var Ids: TArray<string>:= RulesOf(ALane);
-  var Notes: TArray<string>:= nil;
-  Result:= TV151Dispatch.RuleByRule(Ids, ARun,
-    procedure(AId: string; AFail: Exception)
-    begin
-      if AFail is EIndexTooOld then LaneFailed(ALane.Name, AWhere, APath, AFail);
-      Notes:= Notes + [Format('drag-lint: note: rule %s: skipped for %s (%s: %s); the other rules of its group ran', [AId, ExtractFileName(APath), AFail.ClassName, AFail.Message])];
-    end);
-  if Length(Notes) = Length(Ids) then
-    LaneFailed(ALane.Name, AWhere, APath, ACause)
-  else
-    for var Note: string in Notes do Writeln(ErrOutput, Note);
+  var Failed: TArray<string>:= nil;
+  var Causes: TObjectList<Exception>:= TObjectList<Exception>.Create(True);
+  try
+    Result:= TV151Dispatch.RuleByRule(Ids, ARun,
+      procedure(AId: string; AFail: Exception)
+      begin
+        if TRuleGuard.MustPass(AFail, AFile) then raise Exception(AcquireExceptionObject);
+        Failed:= Failed + [AId];
+        Causes.Add(Exception(AcquireExceptionObject));
+      end);
+    if Length(Failed) = Length(Ids) then
+      NoteRuleSkipped(Ids, AFile, ACause)
+    else
+      for var I: Integer:= 0 to High(Failed) do NoteRuleSkipped([Failed[I]], AFile, Causes[I]);
+  finally
+    Causes.Free;
+  end;
 end;
-
 { ACtx for one rule: what the run filters out stays out. }
 function OnlyRule(const ACtx: TV151FileCtx; const AId: string): TV151FileCtx;
 begin
@@ -750,7 +736,7 @@ begin
         RaiseTestFault(E, '');
         Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnFile(ACtx); end);
       except
-        on X: Exception do Result:= Result + RetryLane(E, 'CheckFile', ACtx.Path, X, function(AId: string): TArray<TLintFinding>
+        on X: Exception do Result:= Result + RetryLane(E, ACtx.Path, X, function(AId: string): TArray<TLintFinding>
           begin
             Result:= Budgeted(E.Name, function: TArray<TLintFinding>
               begin
@@ -778,7 +764,7 @@ begin
     try
       Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnDfm(ACtx); end);
     except
-      on X: Exception do Result:= Result + RetryLane(E, 'CheckDfm', ACtx.DfmPath, X, function(AId: string): TArray<TLintFinding>
+      on X: Exception do Result:= Result + RetryLane(E, ACtx.DfmPath, X, function(AId: string): TArray<TLintFinding>
         begin Result:= Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnDfm(OnlyRule(ACtx, AId)); end); end);
     end;
     ChargeLane(GFileCost, E.Name, T0);
@@ -797,7 +783,8 @@ begin
   except
     on X: Exception do
     begin
-      LaneFailed('-', 'CheckRawBytes', AFilePath, X);
+      if not TSourceFile.Report(AFilePath, X.ClassName + ': ' + X.Message) then
+        Writeln(ErrOutput, Format('drag-lint: note: %s cannot be read: the rules that read raw bytes did not run (%s: %s)', [ExtractFileName(AFilePath), X.ClassName, X.Message]));
       Exit;
     end;
   end;
@@ -807,7 +794,7 @@ begin
     try
       Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnBytes(ACtx, AFilePath, Bytes); end);
     except
-      on X: Exception do Result:= Result + RetryLane(E, 'CheckRawBytes', AFilePath, X, function(AId: string): TArray<TLintFinding>
+      on X: Exception do Result:= Result + RetryLane(E, AFilePath, X, function(AId: string): TArray<TLintFinding>
         begin Result:= Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnBytes(OnlyRule(ACtx, AId), AFilePath, Bytes); end); end);
     end;
     ChargeLane(GFileCost, E.Name, T0);
@@ -825,7 +812,7 @@ begin
     try
       Result:= Result + E.OnProj(ACtx);
     except
-      on X: Exception do Result:= Result + RetryLane(E, 'CheckProject', ACtx.ProjectPath, X, function(AId: string): TArray<TLintFinding>
+      on X: Exception do Result:= Result + RetryLane(E, '', X, function(AId: string): TArray<TLintFinding>
         begin Result:= E.OnProj(OnlyProjectRule(ACtx, AId)); end);
     end;
     ChargeLane(GProjCost, E.Name, T0);
