@@ -32279,9 +32279,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.6.0",
         "surfaceHash": "e24da055bdba7cf92aee6c7389c1702c9711cda158a134203b6b27816869d6a9"
       }
     },

@@ -22,7 +22,7 @@ function DocStateOf(const ARawBlock: string): TDocState;
 /// <returns>True for an inheritdoc element, whatever stands beside it.</returns>
 function AsksForInherited(const ARawBlock: string): Boolean;
 
-/// <summary>The summary, remarks or example without the facts block and without marks.</summary>
+/// <summary>The summary, remarks or example without the facts block, marks and inheritdoc.</summary>
 /// <param name="AText">The text of the element.</param>
 /// <returns>A person's text, trimmed; '' when there is none.</returns>
 function OwnProse(const AText: string): string;
@@ -51,6 +51,7 @@ const
   RE_TAG = '<[^>]*>';
   RE_TEMPLATE = '^\s*summary here\b';
   RE_INHERIT = '<inheritdoc\b';
+  RE_INHERIT_ELEMENT = '<inheritdoc\b[^>]*>(\s*</inheritdoc>)?';
   AUTO_START = '<!-- drag-lint:auto';
 
 function AsksForInherited(const ARawBlock: string): Boolean;
@@ -72,7 +73,8 @@ end;
 function OwnProse(const AText: string): string;
 begin
   Result:= TRegEx.Replace(AText, RE_FENCE, '', [roIgnoreCase, roSingleLine]);
-  Result:= TRegEx.Replace(Result, RE_COMMENT, '', [roSingleLine]).Trim;
+  Result:= TRegEx.Replace(Result, RE_COMMENT, '', [roSingleLine]);
+  Result:= TRegEx.Replace(Result, RE_INHERIT_ELEMENT, '', [roIgnoreCase]).Trim;
   if TRegEx.IsMatch(Result, RE_TEMPLATE, [roIgnoreCase]) then Result:= '';
 end;
 

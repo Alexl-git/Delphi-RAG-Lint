@@ -524,6 +524,7 @@ uses
   DRagLint.CLI.DocCoverage in 'DRagLint.CLI.DocCoverage.pas',
   DRagLint.Query.DocCoverage in '..\query\DRagLint.Query.DocCoverage.pas',
   DRagLint.Doc.OwnText in '..\doc\DRagLint.Doc.OwnText.pas',
+  DRagLint.Doc.FromBase in '..\doc\DRagLint.Doc.FromBase.pas',
   DRagLint.CLI.DataModule in 'DRagLint.CLI.DataModule.pas', { v167 DATAMOD-1: datamodule verb }
   DRagLint.CLI.DataModuleSplit in 'DRagLint.CLI.DataModuleSplit.pas', { v220 D09: datamodule split --part --preview-json / --apply }
   DRagLint.Charts.DataModule in '..\charts\DRagLint.Charts.DataModule.pas', { v167 DATAMOD-1: datamodule report model }

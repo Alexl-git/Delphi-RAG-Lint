@@ -448,6 +448,7 @@ implementation
 uses
   System.JSON, System.StrUtils, System.Generics.Defaults, System.RegularExpressions, System.Diagnostics, Data.DB, FireDAC.Comp.Client,
   FireDAC.Stan.Param, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Query.Callers,
+  DRagLint.Doc.OwnText, DRagLint.Doc.FromBase,
   DRagLint.Wiring;
 
 const
@@ -472,7 +473,7 @@ const
     'ORDER BY lower(s.qualified_name), kids DESC, f.path, s.start_line';
   SQL_DOCS =
     'SELECT symbol_id, summary, remarks, returns_text, params_json, exceptions_json, seealso_json, example_text, ' +
-    'since_text, deprecated FROM symbol_docs ORDER BY symbol_id, start_line';
+    'since_text, deprecated, raw_block FROM symbol_docs ORDER BY symbol_id, start_line';
   SQL_TYPE_MEMBERS =
     'SELECT c.parent_id, c.id, c.kind, c.name, c.qualified_name, c.signature, c.modifiers, c.start_line, ' +
     'c.is_class_method FROM symbols c WHERE c.parent_id IN (SELECT id FROM symbols WHERE kind IN (' + TYPE_KINDS +
@@ -492,6 +493,8 @@ const
   SQL_FACTS =
     'SELECT symbol_id, sql_reads, sql_writes, dfm_event FROM symbol_facts WHERE sql_reads IS NOT NULL OR ' +
     'sql_writes IS NOT NULL OR dfm_event IS NOT NULL ORDER BY symbol_id';
+  SQL_HAS_DISPATCH = 'SELECT 1 FROM sqlite_master WHERE name = ''dispatch_edges''';
+  SQL_OVERRIDERS = 'SELECT DISTINCT impl_symbol_id FROM dispatch_edges';
   SQL_DFM_ROOTS = 'SELECT DISTINCT lower(class_name) AS c FROM dfm_objects WHERE depth = 0 ORDER BY 1';
   PRIVATE_WORD = 'private';
   ANCHOR_PREFIX = 'm-';
@@ -562,7 +565,23 @@ begin
   end;
 end;
 
-procedure LoadDocs(pQ: TFDQuery; pDocs: TDocMap);
+function SiteDocOf(const pShown: TShownDoc): TSiteDoc;
+begin
+  Result:= Default(TSiteDoc);
+  Result.InheritedFrom:= pShown.InheritedFrom;
+  Result.Summary:= pShown.Doc.Summary.Trim;
+  Result.Remarks:= pShown.Doc.Remarks.Trim;
+  Result.Returns:= pShown.Doc.ReturnsText.Trim;
+  Result.Example:= pShown.Doc.ExampleText.Trim;
+  Result.Since:= pShown.Doc.SinceText.Trim;
+  Result.Deprecated:= pShown.Doc.Deprecated;
+  Result.Params:= ParseItems(pShown.Doc.ParamsJsonRaw, 'name');
+  Result.Exceptions:= ParseItems(pShown.Doc.ExceptionsJsonRaw, 'type');
+  Result.SeeAlso:= ParseStrings(pShown.Doc.SeeAlsoJsonRaw);
+end;
+
+{ the ids of pOwn have a comment of their own: no base is asked for them }
+procedure LoadDocs(pQ: TFDQuery; pDocs: TDocMap; pOwn: TDictionary<Int64, Boolean>);
 begin
   pQ.SQL.Text:= SQL_DOCS;
   pQ.Open;
@@ -577,6 +596,7 @@ begin
     var FParams:= pQ.FieldByName('params_json');
     var FExceptions:= pQ.FieldByName('exceptions_json');
     var FSeeAlso:= pQ.FieldByName('seealso_json');
+    var FRaw:= pQ.FieldByName('raw_block');
     while not pQ.Eof do
     begin
       var Id:= FId.AsLargeInt;
@@ -593,6 +613,9 @@ begin
         D.Exceptions:= ParseItems(TextOf(FExceptions), 'type');
         D.SeeAlso:= ParseStrings(TextOf(FSeeAlso));
         pDocs.Add(Id, D);
+        var Raw:= TextOf(FRaw);
+        if (DocStateOf(Raw) = dsOwn) and not AsksForInherited(Raw) then
+          pOwn.Add(Id, True);
       end;
       pQ.Next;
     end;
@@ -736,6 +759,7 @@ type
     FQ: TFDQuery;
     FStore: ISymbolStore;
     FDocs: TDocMap;
+    FOwnDocs: TDictionary<Int64, Boolean>;
     FFacts: TFactMap;
     FReads: TBackRefs;
     FWrites: TBackRefs;
@@ -750,6 +774,8 @@ type
     procedure Order(pMaxPages: Integer);
     procedure AssignUrls;
     procedure ReadMembers(const pSql: string; pUnitDecls: Boolean);
+    procedure ReadOverriders(pIds: TDictionary<Int64, Boolean>);
+    procedure InheritDocs;
     procedure ReadUses;
     procedure ReadAncestors;
     procedure ReadFacts;
@@ -772,6 +798,7 @@ begin
   FQ:= pQ;
   FStore:= pStore;
   FDocs:= TDocMap.Create;
+  FOwnDocs:= TDictionary<Int64, Boolean>.Create;
   FFacts:= TFactMap.Create;
   FUnits:= TList<TPageRow>.Create;
   FTypes:= TList<TPageRow>.Create;
@@ -803,6 +830,7 @@ begin
   FWrites.Free;
   FReads.Free;
   FFacts.Free;
+  FOwnDocs.Free;
   FDocs.Free;
   inherited Destroy;
 end;
@@ -1024,6 +1052,53 @@ begin
     end;
   finally
     FQ.Close;
+  end;
+end;
+
+{ the methods that have a base: only for those one is asked for a text }
+procedure TSiteLoader.ReadOverriders(pIds: TDictionary<Int64, Boolean>);
+begin
+  { an index of an older version has no such table }
+  FQ.SQL.Text:= SQL_HAS_DISPATCH;
+  FQ.Open;
+  var IsOld:= FQ.Eof;
+  FQ.Close;
+  if IsOld then
+    Exit;
+  FQ.SQL.Text:= SQL_OVERRIDERS;
+  FQ.Open;
+  try
+    while not FQ.Eof do
+    begin
+      pIds.AddOrSetValue(FQ.Fields[0].AsLargeInt, True);
+      FQ.Next;
+    end;
+  finally
+    FQ.Close;
+  end;
+end;
+
+{ the text of the base for the methods of the type pages without one of their own; runs before the unit declarations are
+  read: a plain routine has no base }
+procedure TSiteLoader.InheritDocs;
+begin
+  var Overriders:= TDictionary<Int64, Boolean>.Create;
+  try
+    ReadOverriders(Overriders);
+    for var P in FModel.Pages do
+    begin
+      var Ms:= P.Members;
+      for var I:= 0 to High(Ms) do
+        if Overriders.ContainsKey(Ms[I].Id) and not FOwnDocs.ContainsKey(Ms[I].Id) then
+        begin
+          var Shown: TShownDoc:= ShownDoc(FStore, Ms[I].Id);
+          if Shown.InheritedFrom <> '' then
+            Ms[I].Doc:= SiteDocOf(Shown);
+        end;
+      P.Members:= Ms;
+    end;
+  finally
+    Overriders.Free;
   end;
 end;
 
@@ -1392,13 +1467,14 @@ end;
 
 procedure TSiteLoader.Run(pMaxPages: Integer);
 begin
-  LoadDocs(FQ, FDocs);
+  LoadDocs(FQ, FDocs, FOwnDocs);
   ReadFacts;
   ReadPages(SQL_UNITS, spkUnit, FUnits);
   ReadPages(SQL_TYPES, spkType, FTypes);
   Order(pMaxPages);
   AssignUrls;
   ReadMembers(SQL_TYPE_MEMBERS, False);
+  InheritDocs;
   ReadMembers(SQL_UNIT_DECLS, True);
   SumTables;
   ReadUses;

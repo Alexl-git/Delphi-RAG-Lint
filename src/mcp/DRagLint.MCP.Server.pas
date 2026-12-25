@@ -633,6 +633,7 @@ uses
   , DRagLint.Query.CallPath { shortest_path (1.69 GRAPHIFY-5): the call-path walk, shared with the CLI }
   , DRagLint.MCP.CliTools { 2.1 MCPTOOLS: the tools that are a command-line verb (find_unit, search_text, outline ...) }
   , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }  // dl:ok uses-global-census@3e8b -- REVIEWED 2026-12-21 G05: GRAPH_TOOL_MAX_ROWS, the row cap the tool unit owns and the tool descriptions state
+  , DRagLint.Doc.FromBase { get_symbol_doc: the text of the base }
   , DRagLint.Query.HandlerNotes { get_symbol_doc (1.69 FPORM-B): the note of an undocumented form handler }
   ;
 
@@ -1919,7 +1920,8 @@ begin
       if Length(SymsForDoc) = 0 then ResultText:= '{"error":"symbol not found","qname":"' + JsonEscape(QNameVal) + '"}'
       else
       begin
-        var DocResult:= CallStore.GetSymbolDoc(SymsForDoc[0].Id);
+        var Shown: TShownDoc:= ShownDoc(CallStore, SymsForDoc[0].Id);
+        var DocResult:= Shown.Doc;
         { 1.69 FPORM-B: an undocumented form handler answers with its handler-notes line. }
         var DocFromNote: Boolean:= False;
         if not DocResult.HasContent then
@@ -1942,6 +1944,8 @@ begin
         begin
           ResultText:= FormatDocAsJson(SymsForDoc[0].QualifiedName, DocResult);
           if DocFromNote then ResultText:= Copy(ResultText, 1, Length(ResultText) - 1) + ',"doc_source":"handler-notes"}';
+          if Shown.InheritedFrom <> '' then
+            ResultText:= Copy(ResultText, 1, Length(ResultText) - 1) + ',"doc_source":"inherited","inherited_from":"' + JsonEscape(Shown.InheritedFrom) + '"}';
           if DocNotes.Diverges then
           begin
             FillBuildFacts(DocNotes, 0);

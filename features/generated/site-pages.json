@@ -360,7 +360,7 @@
     "version": "2.4.0"
   },
   "features/doc-coverage.md": {
-    "hash": "11bf63d71df69f028cee5a652de3af44e83150c7413a82abdb4f46dea671c35f",
+    "hash": "c7e8985ff75ad2863e90d00de581922d81410f6cf87d708b71206b929a7b7450",
     "version": "2.6.0"
   },
   "features/doc-cref-unresolved.md": {
@@ -1280,8 +1280,8 @@
     "version": "2.5.0"
   },
   "features/site.md": {
-    "hash": "595d022e24dd92629d6887a290c76b61fceaa467630d9cd72b664637398a664a",
-    "version": "2.4.0"
+    "hash": "acbddb50483c46088544b4d3616bd182b490ee419d837d1792c0eb9448305d12",
+    "version": "2.6.0"
   },
   "features/smell-rules-g60.md": {
     "hash": "4199df8dee126201e948dfbb70bb6ee2b1f37fb403240729a75080256a3029d7",

@@ -1113,6 +1113,8 @@ uses
   DLT.Area.V270docsite27 in 'areas\v270docsite27\DLT.Area.V270docsite27.pas',
   DLT.V270docsite27.Cref in 'areas\v270docsite27\DLT.V270docsite27.Cref.pas',
   DLT.V270docsite27.DocCoverage in 'areas\v270docsite27\DLT.V270docsite27.DocCoverage.pas',
+  DLT.V270docsite27.Fixture in 'areas\v270docsite27\DLT.V270docsite27.Fixture.pas',
+  DLT.V270docsite27.FromBase in 'areas\v270docsite27\DLT.V270docsite27.FromBase.pas',
   DLT.Area.V260guidesk26 in 'areas\v260guidesk26\DLT.Area.V260guidesk26.pas',
   DLT.V260guidesk26.PoliteStop in 'areas\v260guidesk26\DLT.V260guidesk26.PoliteStop.pas',
   DLT.V260guidesk26.PrivateDesktop in 'areas\v260guidesk26\DLT.V260guidesk26.PrivateDesktop.pas',

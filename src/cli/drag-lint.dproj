@@ -715,6 +715,7 @@
         <DCCReference Include="DRagLint.CLI.DocCoverage.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.DocCoverage.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.OwnText.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.FromBase.pas"/>
         <DCCReference Include="DRagLint.CLI.DataModule.pas"/>
         <DCCReference Include="DRagLint.CLI.DataModuleSplit.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.DataModule.pas"/>

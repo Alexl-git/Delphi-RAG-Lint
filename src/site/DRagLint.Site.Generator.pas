@@ -175,6 +175,7 @@ const
     '  .doc dl{margin:6px 0;}' + LF +
     '  .doc dd{margin:2px 0 2px 18px;}' + LF +
     '  .doc-exc .doc-label,.doc-deprecated{color:var(--warn);}' + LF +
+    '  .doc-from{color:var(--muted);font-size:13px;}' + LF +
     '  .rel{font-size:14px;}' + LF +
     '  .tree,.tree ul{list-style:none;padding-left:16px;margin:2px 0;}' + LF +
     '  .tree>li{margin:3px 0;}' + LF +
