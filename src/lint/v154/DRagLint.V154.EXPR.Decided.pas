@@ -420,7 +420,10 @@ begin
   if (N.NodeType = 'exprBinary') and MatchStr(N.ChildByField('operator').NodeType, ['kAnd', 'kOr']) then
   begin
     Decide(N.ChildByField('lhs'), AWhole, AElseIf, AHasElse, AState);
-    Decide(N.ChildByField('rhs'), AWhole, AElseIf, AHasElse, AState);
+    { Read(X) and (X = 1): the first operand may write what the second one reads }
+    var Rest: TFacts:= AState;
+    ForgetWrites(N.ChildByField('lhs'), Rest);
+    Decide(N.ChildByField('rhs'), AWhole, AElseIf, AHasElse, Rest);
     Exit;
   end;
   if not FReader.ReadAtom(N, FLocals, Atom) then
@@ -622,8 +625,22 @@ type
     Path  : string;
     Reader: TReader;
     Found : TList<TLintFinding>;
+    function PassesOn(const ANode: TTSNode; const AFacts: TFacts): Boolean;
     procedure Judge(const ARoot: TTSNode; ALocals: TNameTypes);
   end;
+
+{ A call in ANode gets the variable of one of the facts as an argument, so it may change it. }
+function TChainCheck.PassesOn(const ANode: TTSNode; const AFacts: TFacts): Boolean;
+begin
+  Result:= False;
+  if ANode.IsNull then Exit;
+  if ANode.NodeType = 'exprArgs' then
+    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+      for var Known: TFact in AFacts do
+        if SameText(Reader.Names.TextOf(ANode.NamedChild(I)), Known.Path) then Exit(True);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if PassesOn(ANode.NamedChild(I), AFacts) then Exit(True);
+end;
 
 { One and / or chain: a pair of operands that settles it. }
 procedure TChainCheck.Judge(const ARoot: TTSNode; ALocals: TNameTypes);
@@ -641,7 +658,11 @@ begin
     for var Item: TTSNode in Items do
     begin
       var Part: TTSNode:= InsideParens(Item);
-      if not Reader.ReadAtom(Part, ALocals, Atom) then Continue;
+      if not Reader.ReadAtom(Part, ALocals, Atom) then
+      begin
+        if PassesOn(Part, Atoms) then Atoms:= nil;   { (X = kA) and Next(X) and (X = kB) }
+        Continue;
+      end;
       if IsOr then Atom:= Negated(Atom);
       for var Other: TFact in Atoms do
       begin

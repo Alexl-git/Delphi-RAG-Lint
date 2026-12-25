@@ -23,6 +23,7 @@ type
   strict private
     procedure List(const AParent: TTSNode; AFrom: Integer; const AStopAt: string; var AState: S; var AFalls: Boolean);
     procedure Meet(const AWay: S; var AAfter: S; var AAny: Boolean);
+    function OnlyRaises(const ANode: TTSNode): Boolean;
     function IfStmt(const ANode: TTSNode; var AState: S): Boolean;
     function CaseStmt(const ANode: TTSNode; var AState: S): Boolean;
     function TryStmt(const ANode: TTSNode; var AState: S): Boolean;
@@ -38,7 +39,7 @@ type
     { Any statement or expression without statements of its own: report on it, then apply what it does. }
     procedure Leaf(const ANode: TTSNode; var AState: S); virtual; abstract;
     { The condition of an if / while / until, before a branch is taken. AElseIf: the if is the else part of another one;
-      AHasElse: it has an else part itself. }
+      AHasElse: it has an else part itself, one that does more than raise or Assert. }
     procedure Condition(const ACond: TTSNode; AElseIf, AHasElse: Boolean; var AState: S); virtual;
     { What is known in the branch where ACond is ATruth. }
     procedure Assume(const ACond: TTSNode; ATruth: Boolean; var AState: S); virtual;
@@ -163,6 +164,16 @@ begin
   end;
 end;
 
+{ `else raise ..`, `else Assert(False)`, also in a begin..end: the author states that this way cannot happen. }
+function TStructWalk<S>.OnlyRaises(const ANode: TTSNode): Boolean;
+begin
+  if not MatchStr(ANode.NodeType, ['block', 'statements']) then
+    Exit((ANode.NodeType = 'raise') or TextOf(ANode).Trim.StartsWith('assert', True));
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if not (ANode.NamedChild(I).NodeType.StartsWith('k') or (ANode.NamedChild(I).NodeType = 'comment')) then Exit(OnlyRaises(ANode.NamedChild(I)));
+  Result:= False;
+end;
+
 function TStructWalk<S>.IfStmt(const ANode: TTSNode; var AState: S): Boolean;
 var
   Cond, ThenN, ElseN: TTSNode;
@@ -190,7 +201,7 @@ begin
     var OuterElse: TTSNode:= Outer.ChildByField('else');
     IsElse:= (not OuterElse.IsNull) and (OuterElse.StartByte = ANode.StartByte);
   end;
-  Condition(Cond, IsElse, not ElseN.IsNull, AState);
+  Condition(Cond, IsElse, not (ElseN.IsNull or OnlyRaises(ElseN)), AState);
   ThenState:= AState;
   ElseState:= AState;
   Assume(Cond, True, ThenState);

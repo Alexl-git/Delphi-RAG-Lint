@@ -123,7 +123,7 @@ uses
 class procedure TV154EXPRRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_DUP_OPERAND, 'bug-patterns', 'warning', 'The same Boolean operand twice in one and / or chain'));
-  ADecls.Add(V151Rule(RULE_CONTRADICTION, 'bug-patterns', 'warning', 'Comparisons of one variable with literals that cannot all hold in an and chain'));
+  ADecls.Add(V151Rule(RULE_CONTRADICTION, 'bug-patterns', 'warning', 'A condition that is always True or always False: comparisons that exclude each other, or a test decided earlier'));
   ADecls.Add(V151Rule(RULE_WARNINGS_OFF, 'bug-patterns', 'hint', 'Warnings switched off and never switched back on in the file'));
   ADecls.Add(V151Rule(RULE_NAME_READS_ITSELF, 'bug-patterns', 'warning', 'A function that assigns its own name reads it back: this is a recursive call, not the result'));
   ADecls.Add(V151Rule(RULE_BOOL_PRECEDENCE, 'bug-patterns', 'warning', 'Boolean comparison whose and / or binds tighter than the comparison'));

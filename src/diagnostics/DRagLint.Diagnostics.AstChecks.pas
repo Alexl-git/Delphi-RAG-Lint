@@ -2554,6 +2554,24 @@ var
     Result:= False;
     if Stmt.IsNull then Exit;
     if Stmt.NodeType = 'raise' then Exit(True);
+    { 2.7 RULEFIX27: a statement that holds statements leaves when what always runs in it leaves -- a begin..end, a
+      try..finally, an if with both branches. Only the bare Exit was known, so `begin Exit; end; Next;` was silent. }
+    if (Stmt.NodeType = 'block') or (Stmt.NodeType = 'statements') then
+    begin
+      for var I: Integer:= 0 to Stmt.NamedChildCount - 1 do
+      begin
+        if Stmt.NamedChild(I).NodeType = 'label' then Exit(False);
+        Result:= Result or IsTerminator(Stmt.NamedChild(I));
+      end;
+      Exit;
+    end;
+    if Stmt.NodeType = 'ifElse' then Exit(IsTerminator(Stmt.ChildByField('then')) and IsTerminator(Stmt.ChildByField('else')));
+    if Stmt.NodeType = 'try' then
+    begin
+      for var I: Integer:= 0 to Stmt.NamedChildCount - 1 do
+        if Stmt.NamedChild(I).NodeType = 'kFinally' then Exit(IsTerminator(Stmt.ChildByField('try')));
+      Exit;
+    end;
     if Stmt.NodeType <> 'statement' then Exit;
     if Stmt.NamedChildCount = 0 then Exit;
     Inner:= Stmt.NamedChild(0);
@@ -2594,7 +2612,7 @@ var
         Kids.Add(C);
       end;
       for I:= 0 to Kids.Count - 2 do
-        if IsTerminator(Kids[I]) then
+        if IsTerminator(Kids[I]) and (Kids[I + 1].NodeType <> 'label') then
         begin
           C:= Kids[I + 1];
           P:= C.StartPoint;
@@ -6732,6 +6750,41 @@ var
     SurfaceMemo.AddOrSetValue(Key, Result);
   end;
 
+  { 2.7 RULEFIX27: SurfaceOf holds the members of every library class of that name, so `Width` in `with ACanvas do` was read
+    as a member of the VCL canvas while only the FireMonkey and the WinUI one have it. True when no class of the frameworks
+    this file can mean has AName. Asked only for a use that would be reported. }
+  function OnlyForeignNamesakeHas(const AClassName, AName: string): Boolean;
+
+    function HasMember(const ASym: TSymbol): Boolean;
+    begin
+      for var M: TSymbol in ALibStore.FindAllChildSymbols(ASym.Id) do
+        if SameText(M.Name, AName) then Exit(True);
+      for var Anc: TTypeAncestor in ALibStore.GetTransitiveAncestors(ASym.Id) do
+      begin
+        if Anc.SymbolId <= 0 then Exit(True);   { an unresolved ancestor may have it }
+        for var M: TSymbol in ALibStore.FindAllChildSymbols(Anc.SymbolId) do
+          if SameText(M.Name, AName) then Exit(True);
+      end;
+      Result:= False;
+    end;
+
+  begin
+    Result:= False;
+    if ALibStore = nil then Exit;
+    if AStore <> nil then
+      for var Own: TSymbol in AStore.FindSymbolsByExactName(AClassName) do
+        if Own.Kind = skClass then Exit;
+    for var Sy: TSymbol in ALibStore.FindSymbolsByExactName(AClassName) do
+    begin
+      if Sy.Kind <> skClass then Continue;
+      var Foreign: Boolean:= False;
+      for var Prefix: string in ['FMX.', 'Winapi.Microsoft.UI.'] do
+        Foreign:= Foreign or (Sy.QualifiedName.StartsWith(Prefix, True) and not ContainsText(NodeStr(PF.Tree.RootNode), Prefix));
+      if Foreign then Continue;
+      if HasMember(Sy) then Exit(False);
+      Result:= True;
+    end;
+  end;
   { The members a bare name in the body of ALayer can bind to; nil when its target could not be typed. }
   function HidingSurface(const ALayer: TWithLayer): TStringList;
   begin
@@ -7016,6 +7069,7 @@ var
       end;
       if (Hid = '') and Names.IsUnitVar(Nm, N.StartByte) then Hid:= 'the variable of this unit';   { 2.7 RULEFIX27 }
       if Hid = '' then Exit;                                    { silencer 3 }
+      if (Layers[Win].Surface <> nil) and OnlyForeignNamesakeHas(Layers[Win].TypeName, Nm) then Exit;
 
       { ONE finding per with block, at the first hiding use site (1.61 FP-WITH;
         1.60 reported once per identifier, which on ORM3's generated Assign

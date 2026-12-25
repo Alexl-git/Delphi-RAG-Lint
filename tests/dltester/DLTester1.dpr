@@ -1194,6 +1194,8 @@ uses
   DLT.V260fpfix265.DriftAndMarkers in 'areas\v260fpfix265\DLT.V260fpfix265.DriftAndMarkers.pas',
   DLT.Area.V260fpfix261 in 'areas\v260fpfix261\DLT.Area.V260fpfix261.pas',
   DLT.V260fpfix261.Names in 'areas\v260fpfix261\DLT.V260fpfix261.Names.pas',
+  DLT.Area.V270rulefix27 in 'areas\v270rulefix27\DLT.Area.V270rulefix27.pas',
+  DLT.V270rulefix27.Textbook in 'areas\v270rulefix27\DLT.V270rulefix27.Textbook.pas',
   DLT.Area.V260fpfix262 in 'areas\v260fpfix262\DLT.Area.V260fpfix262.pas',
   DLT.V260fpfix262.FlowExprFp in 'areas\v260fpfix262\DLT.V260fpfix262.FlowExprFp.pas',
   DLT.Area.V260lintperf26 in 'areas\v260lintperf26\DLT.Area.V260lintperf26.pas',

@@ -285,8 +285,48 @@ begin
   end;
 end;
 
+function Fetch(var pX: Integer): Boolean;
+begin
+  Inc(pX);
+  Result := pX < 9;
+end;
+
+function FetchKind(var pK: TKind): Boolean;
+begin
+  pK := kBlue;
+  Result := True;
+end;
+
+procedure WrittenInTheCondition(X: Integer; K: TKind);
+begin
+  if X = 1 then
+    if Fetch(X) and (X = 2) then
+      GOut := 1;
+  if (K = kRed) and FetchKind(K) and (K = kBlue) then
+    GOut := 2;
+end;
+
+procedure Impossible(X: Integer);
+begin
+  if X >= 5 then
+    GOut := 1
+  else if X < 5 then
+    GOut := 2
+  else
+    raise Exception.Create('X');
+  if X >= 5 then
+    GOut := 1
+  else if X < 5 then
+    GOut := 2
+  else
+  begin
+    Assert(False);
+  end;
+end;
+
 procedure Main(X: Integer; K: TKind; B: Boolean; const S: string; D: Double);
 begin
+  WrittenInTheCondition(X, K); Impossible(X);
   OrAlways(X, K, S, 'c'); AndNever(X, K, B, S); ElseIfs(X, K, B); Inner(X, K, B); Later(X, B); InCase(X, K);
   Changed(X, B); Loops(X, 3); Undecided(X, K, S); SpelledOut(X); Aliases(aFirst); Calls; InsideWith(X, Default(TPt));
   NestedWrites(X); AfterTry(X);

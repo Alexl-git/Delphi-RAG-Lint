@@ -724,7 +724,7 @@ begin
     B('syntax-error',                  'bug-patterns', 'error',   'Source has a syntax error');
     B('unbalanced-begin-end',          'bug-patterns', 'warning', 'Unbalanced begin/end');
     B('raise-in-finally',              'bug-patterns', 'warning', 'raise inside a finally block masks the in-flight exception');
-    B('code-after-exit',               'bug-patterns', 'warning', 'Unreachable code after Exit/raise/Break/Continue/Halt');
+    B('code-after-exit',               'bug-patterns', 'warning', 'Unreachable code after a statement that always leaves (Exit/raise/Break/Continue/Halt)');
     B('control-flow-in-finally',       'bug-patterns', 'warning', 'Exit/Break/Continue/Halt inside a finally block');
     B('missing-inherited-ctor',        'bug-patterns', 'warning', 'Constructor without an inherited call');
     B('missing-inherited-dtor',        'bug-patterns', 'warning', 'Destructor without an inherited call');
@@ -752,7 +752,7 @@ begin
     B('freeandnil-on-interface',       'resource-lifetime', 'warning', 'FreeAndNil on an interface reference');
     B('interface-object-mixing',       'resource-lifetime', 'info',    'Object aliased into an interface AND manually freed in the same routine -- dual-handle double-free risk', False); { OFF by default -- first-cut same-routine heuristic; opt in via "enabled" }
     B('unprotected-object-free',       'resource-lifetime', 'warning', 'Object created + freed without try-finally');
-    B('use-after-free',                'resource-lifetime', 'warning', 'Object used after X.Free');
+    B('use-after-free',                'resource-lifetime', 'warning', 'Object used after it was freed (Free, Destroy, DisposeOf, FreeAndNil)');
     B('destructor-without-override',   'resource-lifetime', 'warning', 'Destructor not declared ''override'' -- hides the inherited destructor (leak)');
     B('create-inside-try',             'resource-lifetime', 'warning', 'Object constructed as the first statement inside its try..finally -- construct before the try');
     B('abstract-method-instantiation', 'resource-lifetime', 'warning', 'TFoo.Create on a class with an unimplemented abstract method -- raises EAbstractError (store-backed)');

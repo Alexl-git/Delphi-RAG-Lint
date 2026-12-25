@@ -7299,7 +7299,7 @@
       "summary": "Seven lint rules: record keys compared as bytes, records written raw or copied with a resource, guards under $B+",
       "intro": "Read this when a dictionary does not find a key that is there, a record written to a stream reads back wrong, a copied record is freed twice, a nil test does not protect the test beside it under {$B+}, a loop steers itself with exceptions, or a declaration named Pos or Copy hides the System routine.",
       "help": {
-        "what": "Seven lint rules in `drag-lint lint` and `drag-lint lint-all` report data-shape bugs: record keys compared as bytes (`record-key-compared-as-bytes`), records written raw to a stream (`raw-record-write`), copied records that own a resource (`owning-record-copied`), a nil test that does not protect the test beside it under {$B+} (`full-evaluation-defeats-guard`), a loop steered by exceptions (`exception-as-loop-control`), and a declaration named Pos or Copy that hides the System routine (`hides-rtl-name`). Each finding names the line and the shape.",
+        "what": "Seven lint rules in `drag-lint lint` and `drag-lint lint-all` report data-shape bugs: record keys compared as bytes (`record-key-compared-as-bytes`), records written raw to a stream (`raw-record-write`), copied records that own a resource (`owning-record-copied`), a nil test that does not protect the test beside it under {$B+} (`full-evaluation-defeats-guard`), a loop steered by exceptions (`exception-as-loop-control`), and a declaration named Pos or Copy that hides the System routine (`hides-rtl-name`). The page also describes what `use-after-free`, `overwrite-before-read`, `code-after-exit`, `comparison-same-operands` and `with-hides-outer-symbol` follow since 2.7. Each finding names the line and the shape.",
         "when": "Use it when a dictionary cannot find a key that is there, a record read back from a stream is wrong, a copied record is freed twice, or a guard such as `if (P <> nil) and (P.X > 0)` fails under {$B+}.",
         "example": "```text\ndrag-lint rules --rule record-key-compared-as-bytes\ndrag-lint lint src\\Cache.pas --rule record-key-compared-as-bytes\n```\n\nThe rule is a warning, on by default: a dictionary with a record key and no comparer compares strings and alignment holes as bytes, so equal keys can differ. Give the key type a comparer or an Equals, then lint again.",
         "flags": "`--rule <id>` runs one rule and `--rule help` lists the ids; `--disable id1,id2` leaves some out; `--profile <name>` selects a profile. `--json` prints findings for scripts, `--labels` adds CWE/CERT/MISRA ids. `lint-all` adds `--db` and `--project` for a whole project."
@@ -7391,9 +7391,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.6.0",
         "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
       }
     },
@@ -12746,7 +12746,7 @@
       "intro": "Read this to see what each of the six expression and source-text rules reports, what it leaves alone and how often it was wrong on real code.",
       "help": {
         "what": "Six `drag-lint lint` rules for repeated, impossible and misleading expressions: `duplicate-logical-operand`, `contradictory-condition`, `boolean-comparison-precedence`, `function-name-reads-itself`, `warnings-off-not-restored` and `homoglyph-identifier` (look-alike letters in identifiers).",
-        "when": "Use them in review of conditions that read correctly but are not: `A and A`, `(x > 5) and (x < 3)`, `a = b and c` where precedence changes the meaning, a function that reads its own name by mistake.",
+        "when": "Use them in review of conditions that read correctly but are not: `A and A`, `(x > 5) and (x < 3)`, `(x <> 1) or (x <> 2)` (always true), an `else if` that an earlier test already decided, `a = b and c` where precedence changes the meaning, a function that reads its own name by mistake.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule contradictory-condition,duplicate-logical-operand\nsrc\\diagnostics\\DRagLint.Diagnostics.ExprChecks.pas:<line>:54  [warning] contradictory-condition: 'v<=1e-300' contradicts an earlier condition on 'v' in the same and chain: the chain is always False\n```\n\nreports a condition that can never be true, for example two comparisons of the same variable that exclude each other.",
         "flags": "--rule picks rules; --disable mutes one; --db for lint-all; --json for tools."
       },
@@ -12832,10 +12832,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.6.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
       }
     },
     {
@@ -44510,7 +44510,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Unreachable code after Exit/raise/Break/Continue/Halt (bug-patterns, warning, fixable)",
+        "summary": "Unreachable code after a statement that always leaves (Exit/raise/Break/Continue/Halt) (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -44690,7 +44690,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Both operands of this comparison are identical -- the result is constant; likely a typo (bug-patterns, warning)",
+        "summary": "Both operands are identical -- the result is constant or the operand itself; likely a typo (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -45110,7 +45110,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Comparisons of one variable with literals that cannot all hold in an and chain (bug-patterns, warning)",
+        "summary": "A condition that is always True or always False: comparisons that exclude each other, or a test decided earlier (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -57590,7 +57590,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Object used after X.Free (resource-lifetime, warning)",
+        "summary": "Object used after it was freed (Free, Destroy, DisposeOf, FreeAndNil) (resource-lifetime, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
