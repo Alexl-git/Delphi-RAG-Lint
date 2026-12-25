@@ -11299,6 +11299,90 @@
       ]
     },
     {
+      "verb": "metrics",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "metrics",
+      "title": "metrics",
+      "about": "Size and complexity rows from the index per routine, class, unit and folder, repeated parameter groups, single implementors, and a saved trend",
+      "wikiPage": "metrics",
+      "usage": "metrics --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]",
+      "summary": "where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).\nF = findings by severity, the square root per rule; C = commits of the file, a recent one counts more (git and hg, no merges, no commit over 40 files);\nK = units using it / routines calling it; S = cyclomatic complexity; T = the part without imported coverage; 0 when a DUnitX test reaches it; else not known.\nThe formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.\nWithout --findings it runs lint-all first. --sort <column>: priority (default), count, findings, change, callers, complexity. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).\nNo repository or no tests: said so, and ordered without them. Weights: \"repair_order\" in drag-lint-lint.json (--config <file> for another one).\nExit 0 = written; 1 = the output cannot be written; 2 = refused (flags, index, config, findings document, --since); 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--repair-order",
+          "help": "order the units and routines with findings by where a repair pays most.",
+          "kind": "switch",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--findings",
+          "arg": "<lint-all.json>",
+          "help": "the findings of a saved lint-all --json run; default: run lint-all now.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--in",
+          "arg": "<path prefix>",
+          "help": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index.",
+          "kind": "value"
+        },
+        {
+          "name": "--top",
+          "arg": "<n>",
+          "help": "show only the N highest entries.",
+          "kind": "int"
+        },
+        {
+          "name": "--sort",
+          "arg": "<column>",
+          "help": "order by priority (default), count, findings, change, callers or complexity.",
+          "kind": "value"
+        },
+        {
+          "name": "--since",
+          "arg": "<rev|YYYY-MM-DD>",
+          "help": "read the history from this day or after this revision; default: all of it.",
+          "kind": "value"
+        },
+        {
+          "name": "--coverage-db",
+          "arg": "<idx>",
+          "help": "the index that holds the tests or the imported coverage; default: --db.",
+          "kind": "value"
+        },
+        {
+          "name": "--config",
+          "arg": "<file>",
+          "help": "the drag-lint-lint.json with the weights (repair_order); default: the one of the project.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "write one page: numbers, findings and commits of each entry, with links to the source.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ]
+    },
+    {
       "verb": "repo copy-grid",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",

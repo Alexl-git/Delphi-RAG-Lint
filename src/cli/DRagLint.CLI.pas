@@ -35,6 +35,7 @@ uses
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Query.SyntaxCountVerb { syntax-count verb (GAP-SYNTAXQ, 1.42) }
   , DRagLint.CLI.UsesRecover { uses-recover verb (148 HP): own flags, read-only }
+  , DRagLint.CLI.ConfigAnchor
   , DRagLint.CLI.Metrics { v156 W2FRAME: metrics verb (lane MET-1): own flags }
   , DRagLint.CLI.Coverage { v156 G51: import-coverage verb: own flags }
   , DRagLint.CLI.Tests { v210 N20: import-tests and tests verbs: own flags }
@@ -2696,7 +2697,7 @@ begin
     else if Args.Command = 'init'              then Result:= RunInitVerbFromCommandLine
     else if Args.Command = 'syntax-count'      then Result:= RunSyntaxCountVerb { GAP-SYNTAXQ: own flags, DRagLint.Query.SyntaxCountVerb }
     else if Args.Command = 'uses-recover'      then Result:= RunUsesRecoverVerb { 148 HP: own flags, DRagLint.CLI.UsesRecover }
-    else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
+    else if Args.Command = 'metrics'           then Result:= RunMetricsVerb(ConfigOfIndex) { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
     else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
     else if Args.Command = 'explorer'          then Result:= RunExplorerVerb { v200 EXPLFRAME: own flags, DRagLint.CLI.Explorer }
     else if Args.Command = 'communities'       then Result:= RunCommunitiesVerb { v210 G01: own flags, DRagLint.CLI.Communities }

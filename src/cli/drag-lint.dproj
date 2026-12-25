@@ -817,6 +817,13 @@
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReport.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FindingsSource.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ChangeHistory.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TestReach.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RepairOrder.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RepairOrderText.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RepairOrderHtml.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepairOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Fonts.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>

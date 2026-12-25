@@ -2,7 +2,7 @@ unit DRagLint.MCP.CliTools;
 
 { The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
   find_callees, index_status and reindex, lsp_stats (read-only, runs lsp-stats --no-record), uses_audit, unit_cycles, call_tree,
-  type_ancestors, helpers_of, happens_before, flow, and nine plan-only refactoring tools (safe_delete, extract_method,
+  type_ancestors, helpers_of, happens_before, flow, repair_order, and nine plan-only refactoring tools (safe_delete, extract_method,
   extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, create_overload, extract_superclass) that return refactor-preview/1.
 
   Each one runs this same engine as a child process with the verb's own switches and hands back the
@@ -153,6 +153,7 @@ const
   T_HELPERS_OF   = 'helpers_of'    ;
   T_HAPPENS_BEFORE = 'happens_before';
   T_FLOW         = 'flow'          ; { 2.7 FLOW28 }
+  T_REPAIR_ORDER = 'repair_order'  ; { 2.8 RISK28 }
 
   { A TArgSpec.Switch: the value is the verb's positional argument, placed right after the verb. }
   POSITIONAL = '<>';
@@ -165,7 +166,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..27] of TToolSpec = (
+  TOOLS: array[0..28] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -277,10 +278,16 @@ const
      Help: 'USE FOR "what can run after routine X", also when no direct call leads there: calls, PostMessage / SendMessage / Perform to message '
        + 'methods, timers to their OnTimer handler, event properties, form, thread and dataset events. READ-ONLY, computed on demand. Each link has kind, file, line, confidence, '
        + 'the condition around it and the timer delay; a target only known at run time is listed as unknown. With to: the shortest way there. '
-       + 'Returns the JSON of drag-lint flow --json (schema flow/1).')
+       + 'Returns the JSON of drag-lint flow --json (schema flow/1).'),
+    (Name: T_REPAIR_ORDER; Verb: 'metrics --repair-order';
+     Help: 'USE FOR "there are many lint findings, where do I start". READ-ONLY. Orders the units and routines that have findings by '
+       + 'findings (severity, automatic fix), how often and how recently the file changed (git or hg), callers, complexity and tests. '
+       + 'Each entry says why it stands there and lists its findings, its commits and the commands for the next step; the formula is in the answer. '
+       + 'An order to begin with, not a grade. Without findings it runs lint-all first, which can take minutes on a large project: pass the '
+       + 'file of an earlier lint-all --json then. Returns the JSON of drag-lint metrics --repair-order --json (schema repair-order/1).')
   );
 
-  ARGS: array[0..89] of TArgSpec = (
+  ARGS: array[0..95] of TArgSpec = (
     (Tool: T_USES_AUDIT; Name: 'in'; Switch: POSITIONAL; Kind: akText; Required: True; Help: 'The source file whose uses clauses are checked'),
     (Tool: T_CALL_TREE; Name: A_QNAME; Switch: '--qname'; Kind: akText; Required: True; Help: 'Qualified routine name (e.g. Unit.TClass.Method)'),
     (Tool: T_CALL_TREE; Name: 'direction'; Switch: '--direction'; Kind: akText; Choices: 'callers,callees'; Help: 'callers or callees (optional, default callees)'),
@@ -291,6 +298,12 @@ const
     (Tool: T_HAPPENS_BEFORE; Name: 'a'; Switch: '--a'; Kind: akText; Help: 'The first event; a and b, or preset'),
     (Tool: T_HAPPENS_BEFORE; Name: 'b'; Switch: '--b'; Kind: akText; Help: 'The second event'),
     (Tool: T_HAPPENS_BEFORE; Name: 'preset'; Switch: '--preset'; Kind: akText; Help: 'A named question instead of a and b (optional)'),
+    (Tool: T_REPAIR_ORDER; Name: 'findings'; Switch: '--findings'; Kind: akText; Help: 'A file written by lint-all --json (optional, default: run lint-all now)'),
+    (Tool: T_REPAIR_ORDER; Name: 'top'; Switch: '--top'; Kind: akLine; Help: 'Entries per list (optional, default 10)'),
+    (Tool: T_REPAIR_ORDER; Name: 'sort'; Switch: '--sort'; Kind: akText; Help: 'priority (default), count, findings, change, callers or complexity'),
+    (Tool: T_REPAIR_ORDER; Name: 'in'; Switch: '--in'; Kind: akText; Help: 'Only the files under this path (optional)'),
+    (Tool: T_REPAIR_ORDER; Name: 'since'; Switch: '--since'; Kind: akText; Help: 'Read the history from this day (YYYY-MM-DD) or after this revision (optional)'),
+    (Tool: T_REPAIR_ORDER; Name: 'coverage_db'; Switch: '--coverage-db'; Kind: akText; Help: 'The index of the test project (optional)'),
     (Tool: T_FLOW; Name: 'from'; Switch: '--from'; Kind: akText; Required: True; Help: 'The routine to start at (e.g. Unit.TClass.Method)'),
     (Tool: T_FLOW; Name: 'to'; Switch: '--to'; Kind: akText; Help: 'Only the shortest way to this routine (optional)'),
     (Tool: T_FLOW; Name: 'depth'; Switch: '--depth'; Kind: akLine; Help: 'Steps to follow (optional, default 6; with to 20)'),
@@ -395,6 +408,7 @@ const
   EXIT_EMPTY      = 1; { the verb found nothing }
   EXIT_USAGE      = 2; { the verb refused its arguments or a database }
   READ_TIMEOUT_MS = 120000;
+  LINT_TIMEOUT_MS = 30 * 60 * 1000; { a tool that runs lint-all first }
   NO_TIMEOUT      = 0; { a reindex is never killed half-way; it ends by itself }
   ANSWER_MAX_CHARS = 100000;
   NOTE_MAX_CHARS   = 2000;
@@ -568,7 +582,7 @@ begin
         if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
   end;
   if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS,
-    T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW]) then Dbs:= Copy(Dbs, 0, 1);
+    T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW, T_REPAIR_ORDER]) then Dbs:= Copy(Dbs, 0, 1);
   if pTool = T_EXTRACT_METHOD then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do
@@ -749,7 +763,8 @@ begin
   if Result.ArgError <> '' then Exit;
   if pTool = T_REINDEX then Exit(RunReindex(pArgs, pServed));
   if SpecOf(pTool).Preview then Exit(RunPreview(pTool, pArgs, pServed));
-  var Run: TProcessResult:= RunVerb(VerbLine(pTool, pArgs, pServed) + ' --json', READ_TIMEOUT_MS);
+  var Run: TProcessResult:= RunVerb(VerbLine(pTool, pArgs, pServed) + ' --json',
+    if pTool = T_REPAIR_ORDER then LINT_TIMEOUT_MS else READ_TIMEOUT_MS);
   var Said: string:= Trim(Run.StdErr);
   { 2.7 LOCK27: exit 2 with a document and a named unread file = answered without a file that another program holds.
     A refused plan is a document with exit 2 too, but no answer. }

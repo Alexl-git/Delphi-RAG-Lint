@@ -1103,6 +1103,10 @@
     "hash": "dbe69a44a6d00e4ab5339aabb561ea2fd8dfde93d9de66a977028861bfb905b3",
     "version": "2.6.0"
   },
+  "features/repair-order.md": {
+    "hash": "12c9889cace2e91908195ff6c6105dbf4dc6c9b94472bc14a4fc3968879831ea",
+    "version": "2.6.0"
+  },
   "features/repo-adopt-regions.md": {
     "hash": "77ef2b45b3e6213f66376e8a3ab9c7be245da1aa42b87872725abb5349c7f39d",
     "version": "2.4.0"

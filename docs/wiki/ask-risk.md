@@ -25,6 +25,8 @@ is, and the meta says `CoverageImported = false`. Boxes click through to the rou
 
 `LoadMetrics` (cyclomatic, MET-1) and `<db>.coverage.json`.
 
+For an order that starts from the lint findings: [repair order](repair-order).
+
 ## Read it carefully
 
 * Coverage comes from your test run, not from the index: it is only as current as the report you imported.

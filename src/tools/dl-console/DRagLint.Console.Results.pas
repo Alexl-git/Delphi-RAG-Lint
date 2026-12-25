@@ -42,9 +42,9 @@ function ParseResultRows(const pText: string; out pSet: TDLResultSet): Boolean;
 /// <returns>The text from the first line that starts with '[' to the last ']'; '' when there is none.</returns>
 function JsonArrayIn(const pText: string): string;
 
-/// <summary>The page a graph --interactive, font-report --html or code-list --html run writes, so the console can open it.</summary>
+/// <summary>The page a graph --interactive, font-report --html, code-list --html or metrics --html run writes, so the console can open it.</summary>
 /// <param name="pArgs">The arguments after 'drag-lint', as the command box holds them.</param>
-/// <returns>The --output file of a graph command that has --interactive, or of a font-report or code-list command that has --html; '' for any other
+/// <returns>The --output file of a graph command that has --interactive, or of a font-report, code-list or metrics command that has --html; '' for any other
 /// command or when no file is named.</returns>
 /// <remarks>A path with spaces must be in double quotes, as the command box needs it anyway.</remarks>
 function GraphPageOf(const pArgs: string): string;
@@ -69,6 +69,7 @@ const
   SWITCH_INTERACTIVE = '--interactive';
   VERB_FONTS = 'font-report';
   VERB_CODE_LIST = 'code-list';
+  VERB_METRICS = 'metrics';
   SWITCH_HTML = '--html';
   SWITCH_OUTPUT = '--output';
   FILE_KEYS: array[0..2] of string = ('path', 'file', 'file_path');  // find-callers has both: path is the full one, file the bare name
@@ -235,7 +236,7 @@ begin
     Exit;
   if SameText(Tokens[0], VERB_GRAPH) then
     PageSwitch := SWITCH_INTERACTIVE
-  else if MatchText(Tokens[0], [VERB_FONTS, VERB_CODE_LIST]) then
+  else if MatchText(Tokens[0], [VERB_FONTS, VERB_CODE_LIST, VERB_METRICS]) then
     PageSwitch := SWITCH_HTML
   else
     Exit;

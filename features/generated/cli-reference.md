@@ -2198,11 +2198,20 @@ drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--
 | `--halstead` |  |  |  |
 | `--duplication` |  | also report duplicated code. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--repair-order` |  | order the units and routines with findings by where a repair pays most. |  |
+| `--findings` | `<lint-all.json>` | the findings of a saved lint-all --json run; default: run lint-all now. |  |
+| `--since` | `<rev\|YYYY-MM-DD>` | read the history from this day or after this revision; default: all of it. |  |
+| `--coverage-db` | `<idx>` | the index that holds the tests or the imported coverage; default: --db. |  |
+| `--config` | `<file>` | the drag-lint-lint.json with the weights (repair_order); default: the one of the project. |  |
+| `--html` |  | write one page: numbers, findings and commits of each entry, with links to the source. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+| `--sort` | `<column>` | order by priority (default), count, findings, change, callers or complexity. |  |
 
 Described in:
 
 * [metrics](../../docs/wiki/metrics.md)
 * [Halstead counts and maintainability index (metrics)](../../docs/wiki/smell-rules-g60-and-halstead.md)
+* [Repair order: where to start with many findings](../../docs/wiki/repair-order.md)
 * [Live routine metrics (Structure form)](../../docs/wiki/Structure-Live-Metrics.md)
 * [metrics duplication percentage, taint-ssrf](../../docs/wiki/v169-sonar-3.md)
 

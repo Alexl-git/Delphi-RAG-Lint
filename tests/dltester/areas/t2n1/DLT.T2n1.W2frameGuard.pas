@@ -146,7 +146,7 @@ begin
     if not TRegEx.IsMatch(Cli, '^\s*,\s*DRagLint\.CLI\.' + VerbUnits[I] + '\b', [roMultiLine, roIgnoreCase]) then
       Result:= Result + ['cli-uses:' + VerbUnits[I]];
     var UnitRel: string:= 'src\cli\DRagLint.CLI.' + VerbUnits[I] + '.pas';
-    if pFiles.ContainsKey(UnitRel.ToLower) and not TRegEx.IsMatch(Src(pFiles, UnitRel), '^function\s+' + Fn + '\s*:\s*Integer\s*;', [roMultiLine, roIgnoreCase]) then
+    if pFiles.ContainsKey(UnitRel.ToLower) and not TRegEx.IsMatch(Src(pFiles, UnitRel), '^function\s+' + Fn + '\s*(?:\([^()]*\)\s*)?:\s*Integer\s*;', [roMultiLine, roIgnoreCase]) then
       Result:= Result + ['verb-function:' + Fn];
   end;
   // 3. flags
@@ -285,7 +285,7 @@ begin
     Brk('one verb dispatch line removed', CliRel, 'drop', 'Args\.Command = ''metrics''', '', 'cli-dispatch:metrics x0'),
     Brk('one verb out of the self-parsing list', CliRel, 'text', '''metrics'', ''sbom'', ''map-report''', '''metrics'', ''map-report''', 'cli-selfparsing:sbom'),
     Brk('one verb unit out of the uses clause', CliRel, 'drop', '^\s*,\s*DRagLint\.CLI\.HappensBefore\b', '', 'cli-uses:HappensBefore'),
-    Brk('one verb function renamed', 'src\cli\DRagLint.CLI.Metrics.pas', 'text', 'function RunMetricsVerb: Integer;', 'function RunMetricsVerbX: Integer;', 'verb-function:RunMetricsVerb'),
+    Brk('one verb function renamed', 'src\cli\DRagLint.CLI.Metrics.pas', 'text', 'function RunMetricsVerb(', 'function RunMetricsVerbX(', 'verb-function:RunMetricsVerb'),
     Brk('the --changed-since arm removed', CliRel, 'text', '(A = ''--changed-since'')', '(A = ''--changed-sinceX'')', 'cli-flag-arm:--changed-since'),
     Brk('the --place arm fills nothing', CliRel, 'text', 'Result.Place:= ParamStr(i);', '', 'cli-flag-arm:--place'),
     Brk('one TArgs field removed', CommonRel, 'drop', '^\s+ChangedSince\s*:\s*string', '', 'targs-field:ChangedSince'),

@@ -27,6 +27,7 @@ line are the supported ways to read it.
 | `type_ancestors` | What does type T descend from or implement? | **`name`** | `query ancestors --json` |
 | `helpers_of` | Which helpers extend type T? | **`name`** | `helpers-of --json` |
 | `happens_before` | Has A happened before B on every execution? | `a` and `b`, or `preset` | `happens-before --json` |
+| `repair_order` | There are many lint findings: where do I start? | none; pass `findings` (a saved `lint-all --json` file) on a large project | `metrics --repair-order --json` |
 
 ## Plan-only refactoring tools
 
