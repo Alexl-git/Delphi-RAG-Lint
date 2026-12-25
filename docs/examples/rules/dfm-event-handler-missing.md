@@ -1,7 +1,8 @@
 ---
 rule: dfm-event-handler-missing
 scope: project
-no-proof: the rule needs the index of the Delphi library, to know what TForm and TComponent declare
+library: yes
+also: hanging-handler
 ---
 
 # dfm-event-handler-missing
@@ -16,7 +17,7 @@ unit EditForms;
 interface
 
 uses
-  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+  Vcl.Forms, Vcl.StdCtrls;
 
 type
   TEditForm = class(TForm)
@@ -53,7 +54,7 @@ unit EditForms;
 interface
 
 uses
-  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+  Vcl.Forms, Vcl.StdCtrls;
 
 type
   TEditForm = class(TForm)

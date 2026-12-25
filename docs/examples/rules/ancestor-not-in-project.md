@@ -2,7 +2,7 @@
 rule: ancestor-not-in-project
 scope: project
 wrong-no-compile: the unit with the ancestor is missing, which is the mistake
-no-proof: the rule needs the index of the Delphi library, to know that the ancestor is not there either
+library: yes
 ---
 
 # ancestor-not-in-project
@@ -25,7 +25,15 @@ type
 
 implementation
 
+{$R *.dfm}
+
 end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+end
 ```
 
 ## Right
@@ -61,5 +69,13 @@ type
 
 implementation
 
+{$R *.dfm}
+
 end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+end
 ```

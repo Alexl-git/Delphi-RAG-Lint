@@ -404,6 +404,28 @@ begin
 end;
 ```
 
+## source-utf8-without-bom
+
+UTF-8 text in a unit without a byte order mark or {$CODEPAGE UTF8}: dcc reads it in the ANSI code page and string literals compile garbled
+
+The editor saved the unit as UTF-8 without the mark at the start of the file. The compiler reads it in the code page of Windows, and the user sees two wrong characters. Save the file as "UTF-8 with BOM", or write the character with its number.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+const
+  GreenText = 'gr[ue]n';
+```
+
+**Right**
+
+```pascal
+const
+  GreenText = 'gr'#$00FC'n';
+```
+
 ## sql-add-without-clear
 
 SQL.Add on a query whose SQL is not cleared before the first Add of the routine, followed by Open / ExecSQL / Execute / Prepare: the text is appended to the previous statement. Not reported for a parameter, a freshly created local or inside a with block
@@ -501,6 +523,43 @@ procedure CreateLog(AQuery: TFDQuery);
 begin
   AQuery.ExecSQL('create table LOG (ID bigint primary key, CREATED timestamp, TEXT varchar(80))');
 end;
+```
+
+## sql-foreign-key-missing
+
+SQL column is named after the key of another table and has no foreign key
+
+The column names a customer, but the database does not know it. When the customer is deleted, his orders stay and point to nobody.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```sql
+create table CUSTOMER (
+  CUSTOMER_ID integer not null primary key,
+  NAME varchar(40) not null
+);
+
+create table ORDERS (
+  ID integer not null primary key,
+  CUSTOMER_ID integer not null
+);
+```
+
+**Right**
+
+```sql
+create table CUSTOMER (
+  CUSTOMER_ID integer not null primary key,
+  NAME varchar(40) not null
+);
+
+create table ORDERS (
+  ID integer not null primary key,
+  CUSTOMER_ID integer not null,
+  constraint FK_ORDERS_CUSTOMER foreign key (CUSTOMER_ID) references CUSTOMER (CUSTOMER_ID)
+);
 ```
 
 ## sql-hidden-exception
@@ -1819,6 +1878,252 @@ begin
 end.
 ```
 
+## ui-call-reachable-in-console-or-service
+
+Dialog reachable from a console program or a Windows service through other units (index walk: interface / virtual dispatch, any depth, initialization sections)
+
+The program runs at night from the task scheduler. The unit opens a message box when it starts, nobody is there to click on OK, and the program never ends.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Shop.Import;
+
+interface
+
+procedure ImportAll;
+
+implementation
+
+uses
+  Vcl.Dialogs;
+
+procedure CheckFolder;
+begin
+  if ParamCount = 0 then
+    ShowMessage('No folder given');
+end;
+
+procedure ImportAll;
+begin
+  Writeln('Import finished');
+end;
+
+initialization
+  CheckFolder;
+
+end.
+```
+
+```pascal
+program Import;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Shop.Import in 'Shop.Import.pas';
+
+begin
+  ImportAll;
+end.
+```
+
+**Right**
+
+```pascal
+unit Shop.Import;
+
+interface
+
+procedure ImportAll;
+
+implementation
+
+procedure CheckFolder;
+begin
+  if ParamCount = 0 then
+    Writeln(ErrOutput, 'No folder given');
+end;
+
+procedure ImportAll;
+begin
+  Writeln('Import finished');
+end;
+
+initialization
+  CheckFolder;
+
+end.
+```
+
+```pascal
+program Import;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Shop.Import in 'Shop.Import.pas';
+
+begin
+  ImportAll;
+end.
+```
+
+## ui-handler-reaches-blocking-wait
+
+An event of a form reaches Sleep, WaitFor or a similar wait through other routines -- the window stands still
+
+The window does not paint and does not answer until the wait is over. Windows writes "not responding" into its title. A timer waits without holding up the window.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Shop.Main;
+
+interface
+
+uses
+  System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TMainForm = class(TForm)
+    RetryButton: TButton;
+    procedure RetryButtonClick(Sender: TObject);
+    procedure SendLater;
+  strict private
+    FSent: Integer;
+    procedure Send;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TMainForm.Send;
+begin
+  FSent := FSent + 1;
+  Caption := Format('Sent %d times', [FSent]);
+end;
+
+procedure TMainForm.SendLater;
+begin
+  Sleep(5000);
+  Send;
+end;
+
+procedure TMainForm.RetryButtonClick(Sender: TObject);
+begin
+  SendLater;
+end;
+
+end.
+```
+
+```dfm
+object MainForm: TMainForm
+  ClientHeight = 200
+  ClientWidth = 300
+  object RetryButton: TButton
+    OnClick = RetryButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Shop.Main;
+
+interface
+
+uses
+  System.SysUtils, Vcl.ExtCtrls, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TMainForm = class(TForm)
+    RetryButton: TButton;
+    RetryTimer: TTimer;
+    procedure RetryButtonClick(Sender: TObject);
+    procedure RetryTimerTimer(Sender: TObject);
+  strict private
+    FSent: Integer;
+    procedure Send;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TMainForm.Send;
+begin
+  FSent := FSent + 1;
+  Caption := Format('Sent %d times', [FSent]);
+end;
+
+procedure TMainForm.RetryButtonClick(Sender: TObject);
+begin
+  RetryTimer.Enabled := True;
+end;
+
+procedure TMainForm.RetryTimerTimer(Sender: TObject);
+begin
+  RetryTimer.Enabled := False;
+  Send;
+end;
+
+end.
+```
+
+```dfm
+object MainForm: TMainForm
+  ClientHeight = 200
+  ClientWidth = 300
+  object RetryButton: TButton
+    OnClick = RetryButtonClick
+  end
+  object RetryTimer: TTimer
+    Enabled = False
+    Interval = 5000
+    OnTimer = RetryTimerTimer
+  end
+end
+```
+
+## unbalanced-begin-end
+
+Unbalanced begin/end
+
+The compiler reports the error far below, often in the last line of the unit. The place to look for is the block that was never closed.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+procedure PrintAll(ACount: Integer);
+begin
+  for var I: Integer := 1 to ACount do
+  begin
+    Writeln(I);
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrintAll(ACount: Integer);
+begin
+  for var I: Integer := 1 to ACount do
+  begin
+    Writeln(I);
+  end;
+end;
+```
+
 ## unchecked-conversion
 
 User input (a control's Text, a grid cell, ParamStr) is converted straight away: invalid text raises EConvertError. Use TryStrToInt/StrToIntDef (TryStrToFloat, TryStrToDate ...) or wrap the conversion in a try..except that tells the user what is wrong.
@@ -2035,6 +2340,50 @@ end;
 function IsYes(const AAnswer: string): Boolean;
 begin
   Result := SameText(AAnswer, 'YES');
+end;
+```
+
+## user-input-inside-transaction
+
+Application.ProcessMessages or a dialog lets the user click while a database transaction is open, directly or through calls
+
+ProcessMessages also runs the clicks that wait. The user can start the same work again, or close the program, while the transaction is open.
+
+Default: OFF, warning. The code uses `FireDAC.Comp.Client, Vcl.Forms`.
+
+**Wrong**
+
+```pascal
+procedure CloseOrders(AConnection: TFDConnection);
+begin
+  AConnection.StartTransaction;
+  try
+    AConnection.ExecSQL('update ORDERS set STATE = 2 where STATE = 1');
+    Application.ProcessMessages;
+    AConnection.ExecSQL('delete from CART where STATE = 1');
+    AConnection.Commit;
+  except
+    AConnection.Rollback;
+    raise;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure CloseOrders(AConnection: TFDConnection);
+begin
+  AConnection.StartTransaction;
+  try
+    AConnection.ExecSQL('update ORDERS set STATE = 2 where STATE = 1');
+    AConnection.ExecSQL('delete from CART where STATE = 1');
+    AConnection.Commit;
+  except
+    AConnection.Rollback;
+    raise;
+  end;
+  Application.ProcessMessages;
 end;
 ```
 

@@ -314,30 +314,85 @@ end
 
 An input control (edit, memo, combo box, list box, check box, radio button, date picker, DevExpress editor) sits directly on a form instead of a panel or group box
 
-When the window grows, or a second group of fields is added, every control has to be moved by itself. On a panel they move together.
+When the window grows, or a second group of fields is added, every control has to be moved by itself. On a panel they move together. The rule is a question of style and off by default.
 
 Default: OFF, hint.
 
 **Wrong**
 
+```pascal
+unit CustomerForms;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TCustomerForm = class(TForm)
+    NameEdit: TEdit;
+  public
+    function CustomerName: string;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TCustomerForm.CustomerName: string;
+begin
+  Result := NameEdit.Text;
+end;
+
+end.
+```
+
 ```dfm
 object CustomerForm: TCustomerForm
-  object NameEdit: TDBEdit
-    DataField = 'NAME'
-    DataSource = CustomerSource
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
   end
 end
 ```
 
 **Right**
 
+```pascal
+unit CustomerForms;
+
+interface
+
+uses
+  Vcl.ExtCtrls, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TCustomerForm = class(TForm)
+    InputPanel: TPanel;
+    NameEdit: TEdit;
+  public
+    function CustomerName: string;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TCustomerForm.CustomerName: string;
+begin
+  Result := NameEdit.Text;
+end;
+
+end.
+```
+
 ```dfm
 object CustomerForm: TCustomerForm
   object InputPanel: TPanel
     Align = alTop
-    object NameEdit: TDBEdit
-      DataField = 'NAME'
-      DataSource = CustomerSource
+    object NameEdit: TEdit
+      Left = 8
+      Top = 8
     end
   end
 end
@@ -1370,6 +1425,247 @@ type
 type
   TSystemId = Int64;
   TPlanId = type TSystemId;
+```
+
+## unit-missing-from-uses
+
+An identifier no declaration in scope explains but that a unit the file does not use declares in its interface -- names the unit and the uses clause to add it to (interface when the name is used there, else implementation; cycle-checked)
+
+The compiler only says "Undeclared identifier: 'Total'". The rule also names the unit that declares it.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+uses
+  Shop.Prices;
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
+## uses-not-alphabetical
+
+A unit's uses clause not in alphabetical order inside one group (a comment, a directive or a blank line starts a new group, and so does a change of namespace root: Winapi / System / Vcl / own units are never compared; programs, libraries and packages are not checked; silent when the index shows two units it would swap declare one name or a helper for one type). Reported only in a unit whose same-group pairs are already at least threshold % in order (a slip in a sorted unit); threshold 0 reports every unsorted group. Style policy, OFF by default; the fix is risky (the last unit wins a name clash, and the order is the initialization order) and manual-only
+
+In a sorted list you see at once whether a unit is there, and two people who add a unit rarely change the same line. A question of style: the rule is off by default and speaks only where most of the list is sorted already. Checked with this lint configuration: `{"thresholds": {"uses-not-alphabetical": 50}}`.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Shop.Report;
+
+interface
+
+function ReportText: string;
+
+implementation
+
+uses
+  Shop.Customers,
+  Shop.Prices,
+  Shop.Orders;
+
+function ReportText: string;
+begin
+  Result := CustomerText + OrderText + PriceText;
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Customers;
+
+interface
+
+function CustomerText: string;
+
+implementation
+
+function CustomerText: string;
+begin
+  Result := 'customer ';
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+function OrderText: string;
+
+implementation
+
+function OrderText: string;
+begin
+  Result := 'order ';
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function PriceText: string;
+
+implementation
+
+function PriceText: string;
+begin
+  Result := 'price';
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Shop.Report;
+
+interface
+
+function ReportText: string;
+
+implementation
+
+uses
+  Shop.Customers,
+  Shop.Orders,
+  Shop.Prices;
+
+function ReportText: string;
+begin
+  Result := CustomerText + OrderText + PriceText;
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Customers;
+
+interface
+
+function CustomerText: string;
+
+implementation
+
+function CustomerText: string;
+begin
+  Result := 'customer ';
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+function OrderText: string;
+
+implementation
+
+function OrderText: string;
+begin
+  Result := 'order ';
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function PriceText: string;
+
+implementation
+
+function PriceText: string;
+begin
+  Result := 'price';
+end;
+
+end.
 ```
 
 ## with-multiple-items

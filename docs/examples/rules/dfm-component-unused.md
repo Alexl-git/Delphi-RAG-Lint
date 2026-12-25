@@ -1,6 +1,7 @@
 ---
 rule: dfm-component-unused
-no-proof: the rule needs the index of the Delphi library, to know the kind of each component
+scope: project
+library: yes
 ---
 
 # dfm-component-unused

@@ -26,7 +26,15 @@ type
 
 implementation
 
+{$R *.dfm}
+
 end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+end
 ```
 
 **Right**
@@ -62,7 +70,15 @@ type
 
 implementation
 
+{$R *.dfm}
+
 end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+end
 ```
 
 ## argument-narrows
@@ -1160,7 +1176,7 @@ unit EditForms;
 interface
 
 uses
-  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+  Vcl.Forms, Vcl.StdCtrls;
 
 type
   TEditForm = class(TForm)
@@ -1197,7 +1213,7 @@ unit EditForms;
 interface
 
 uses
-  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+  Vcl.Forms, Vcl.StdCtrls;
 
 type
   TEditForm = class(TForm)
@@ -1230,30 +1246,23 @@ end
 
 A .dfm sets a property that the component's class and its ancestors do not declare -- the form fails to load or silently drops the setting
 
-The property was removed from the component, but the form file still sets it. The program compiles, and the window fails with "Property MaxRows does not exist" when it is opened.
+Somebody made a label of the edit field, in the code and in the form file, and left one line of the edit field behind. The program compiles, and the window fails with "Property MaxLength does not exist" when it is opened.
 
 Default: ON, warning.
 
 **Wrong**
 
 ```pascal
-unit ReportForms;
+unit CustomerForms;
 
 interface
 
 uses
-  System.Classes, Vcl.Forms;
+  Vcl.Forms, Vcl.StdCtrls;
 
 type
-  TReportPager = class(TComponent)
-  strict private
-    FRows: Integer;
-  published
-    property Rows: Integer read FRows write FRows;
-  end;
-
-  TReportForm = class(TForm)
-    Pager: TReportPager;
+  TCustomerForm = class(TForm)
+    NameLabel: TLabel;
   end;
 
 implementation
@@ -1264,9 +1273,10 @@ end.
 ```
 
 ```dfm
-object ReportForm: TReportForm
-  object Pager: TReportPager
-    MaxRows = 50
+object CustomerForm: TCustomerForm
+  object NameLabel: TLabel
+    Caption = 'Name'
+    MaxLength = 30
   end
 end
 ```
@@ -1274,23 +1284,16 @@ end
 **Right**
 
 ```pascal
-unit ReportForms;
+unit CustomerForms;
 
 interface
 
 uses
-  System.Classes, Vcl.Forms;
+  Vcl.Forms, Vcl.StdCtrls;
 
 type
-  TReportPager = class(TComponent)
-  strict private
-    FRows: Integer;
-  published
-    property Rows: Integer read FRows write FRows;
-  end;
-
-  TReportForm = class(TForm)
-    Pager: TReportPager;
+  TCustomerForm = class(TForm)
+    NameLabel: TLabel;
   end;
 
 implementation
@@ -1301,9 +1304,9 @@ end.
 ```
 
 ```dfm
-object ReportForm: TReportForm
-  object Pager: TReportPager
-    Rows = 50
+object CustomerForm: TCustomerForm
+  object NameLabel: TLabel
+    Caption = 'Name'
   end
 end
 ```
@@ -3198,6 +3201,404 @@ begin
 end;
 ```
 
+## repo-caption-drift
+
+A DisplayLabel or grid column Caption that differs from the field repository
+
+The same column has one name in the repository and another one in this form. The user takes them for two different things.
+
+Default: ON, warning.
+
+**Wrong**
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    object OrdersCODE: TStringField
+      FieldName = 'CODE'
+      DisplayLabel = 'Number'
+      Size = 10
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, CHAR_LENGTH=10, DISPLAY_LABEL=Order code
+```
+
+**Right**
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    object OrdersCODE: TStringField
+      FieldName = 'CODE'
+      DisplayLabel = 'Order code'
+      Size = 10
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, CHAR_LENGTH=10, DISPLAY_LABEL=Order code
+```
+
+## repo-grid-column-unknown-field
+
+A live grid column bound to a field the field repository does not have for its table
+
+The column is bound to a field that the table does not have. It stays empty, without any message.
+
+Default: ON, warning.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+  end
+  object OrderSource: TDataSource
+    DataSet = Orders
+  end
+  object Grid: TcxGrid
+    object View: TcxGridDBTableView
+      DataController.DataSource = OrderSource
+      object ViewCODE: TcxGridDBColumn
+        DataBinding.FieldName = 'KODE'
+      end
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+  end
+  object OrderSource: TDataSource
+    DataSet = Orders
+  end
+  object Grid: TcxGrid
+    object View: TcxGridDBTableView
+      DataController.DataSource = OrderSource
+      object ViewCODE: TcxGridDBColumn
+        DataBinding.FieldName = 'CODE'
+      end
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1
+```
+
+## repo-persistent-field-unknown
+
+A persistent data field the field repository does not have for its table
+
+The form has a field that the table does not have. Opening the query fails with "Field not found".
+
+Default: OFF, warning.
+
+**Wrong**
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    object OrdersKODE: TStringField
+      FieldName = 'KODE'
+      Size = 10
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, CHAR_LENGTH=10
+```
+
+**Right**
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    object OrdersCODE: TStringField
+      FieldName = 'CODE'
+      Size = 10
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, CHAR_LENGTH=10
+```
+
+## repo-required-not-honoured
+
+A NOT NULL repository column whose persistent field does not say Required = True
+
+The column must have a value. Without Required the user hears of it only from the database, after he filled in everything.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    object OrdersCODE: TStringField
+      FieldName = 'CODE'
+      Size = 10
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, CHAR_LENGTH=10, NULL_FLAG=1
+```
+
+**Right**
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    object OrdersCODE: TStringField
+      FieldName = 'CODE'
+      Required = True
+      Size = 10
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, CHAR_LENGTH=10, NULL_FLAG=1
+```
+
+## repo-size-drift
+
+A TStringField.Size or grid column MaxLength that differs from the repository CHAR\_LENGTH
+
+The column holds 40 characters, the form still says 20. Opening the query can fail with a size mismatch, or the user cannot enter a text that the column would hold.
+
+Default: ON, warning.
+
+**Wrong**
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    object OrdersNOTE: TStringField
+      FieldName = 'NOTE'
+      Size = 20
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=NOTE, FIELD_KIND=1, CHAR_LENGTH=40
+```
+
+**Right**
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    object OrdersNOTE: TStringField
+      FieldName = 'NOTE'
+      Size = 40
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=NOTE, FIELD_KIND=1, CHAR_LENGTH=40
+```
+
+## repo-update-table-drift
+
+An UpdateTableName that differs from the table the field repository recorded for the dataset
+
+The grid shows orders, but the query writes its changes into another table.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'OFFERS'
+  end
+  object OrderSource: TDataSource
+    DataSet = Orders
+  end
+  object Grid: TcxGrid
+    object View: TcxGridDBTableView
+      DataController.DataSource = OrderSource
+      object ViewCODE: TcxGridDBColumn
+        DataBinding.FieldName = 'CODE'
+      end
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1
+DL_FIELDS_INFO: TABLE_NAME=OFFERS, FIELD_NAME=CODE, FIELD_KIND=1
+DL_GRID_COLUMNS: FORM_NAME=OrderForm, VIEW_NAME=View, COLUMN_NAME=ViewCODE, TABLE_NAME=ORDERS, FIELD_NAME=CODE, COLUMN_INDEX=0
+DL_DATASETS_INFO: DS_ID=1, UPDATE_TABLE_NAME=ORDERS, KEY_FIELD=CODE
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+  end
+  object OrderSource: TDataSource
+    DataSet = Orders
+  end
+  object Grid: TcxGrid
+    object View: TcxGridDBTableView
+      DataController.DataSource = OrderSource
+      object ViewCODE: TcxGridDBColumn
+        DataBinding.FieldName = 'CODE'
+      end
+    end
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1
+DL_FIELDS_INFO: TABLE_NAME=OFFERS, FIELD_NAME=CODE, FIELD_KIND=1
+DL_GRID_COLUMNS: FORM_NAME=OrderForm, VIEW_NAME=View, COLUMN_NAME=ViewCODE, TABLE_NAME=ORDERS, FIELD_NAME=CODE, COLUMN_INDEX=0
+DL_DATASETS_INFO: DS_ID=1, UPDATE_TABLE_NAME=ORDERS, KEY_FIELD=CODE
+```
+
+## reset-misses-field
+
+A parameterless Clear / Reset / Initialize sets most fields of its class to fixed values but leaves one out that other code changes -- the old value survives the reset
+
+The object is used again after Reset. It still holds the error count of the last run.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  TRunStatistics = class
+  strict private
+    FFiles: Integer;
+    FBytes: Int64;
+    FWarnings: Integer;
+    FErrors: Integer;
+  public
+    procedure AddFile(ASize: Int64);
+    procedure AddProblem(AIsError: Boolean);
+    procedure Reset;
+  end;
+
+procedure TRunStatistics.AddFile(ASize: Int64);
+begin
+  FFiles := FFiles + 1;
+  FBytes := FBytes + ASize;
+end;
+
+procedure TRunStatistics.AddProblem(AIsError: Boolean);
+begin
+  if AIsError then
+    FErrors := FErrors + 1
+  else
+    FWarnings := FWarnings + 1;
+  Writeln(FFiles, ' ', FBytes, ' ', FWarnings, ' ', FErrors);
+end;
+
+procedure TRunStatistics.Reset;
+begin
+  FFiles := 0;
+  FBytes := 0;
+  FWarnings := 0;
+end;
+
+procedure StartNextRun(AStatistics: TRunStatistics);
+begin
+  AStatistics.Reset;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TRunStatistics = class
+  strict private
+    FFiles: Integer;
+    FBytes: Int64;
+    FWarnings: Integer;
+    FErrors: Integer;
+  public
+    procedure AddFile(ASize: Int64);
+    procedure AddProblem(AIsError: Boolean);
+    procedure Reset;
+  end;
+
+procedure TRunStatistics.AddFile(ASize: Int64);
+begin
+  FFiles := FFiles + 1;
+  FBytes := FBytes + ASize;
+end;
+
+procedure TRunStatistics.AddProblem(AIsError: Boolean);
+begin
+  if AIsError then
+    FErrors := FErrors + 1
+  else
+    FWarnings := FWarnings + 1;
+  Writeln(FFiles, ' ', FBytes, ' ', FWarnings, ' ', FErrors);
+end;
+
+procedure TRunStatistics.Reset;
+begin
+  FFiles := 0;
+  FBytes := 0;
+  FWarnings := 0;
+  FErrors := 0;
+end;
+
+procedure StartNextRun(AStatistics: TRunStatistics);
+begin
+  AStatistics.Reset;
+end;
+```
+
 ## rtti-unavailable
 
 A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind
@@ -3232,6 +3633,691 @@ type
   published
     property Priority: TPriority read FPriority write FPriority;
   end;
+```
+
+## schema-length-bound
+
+Copy(x, i, N) assigned to a resolved column target, or .Size / .MaxLength := N on a resolved field, where N exceeds the column's char length in the field repository; or a DFM TStringField / TWideStringField whose Size (default 20) differs from it
+
+The code cuts the text at 80 characters, but the column holds 40. A longer text still ends in a database error.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure SetNote(const AText: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.SetNote(const AText: string);
+begin
+  Orders.FieldByName('NOTE').AsString := Copy(AText, 1, 80);
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=NOTE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=40
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure SetNote(const AText: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.SetNote(const AText: string);
+begin
+  Orders.FieldByName('NOTE').AsString := Copy(AText, 1, 40);
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=NOTE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=40
+```
+
+## schema-maxlen-drift
+
+A \<TABLE>\_\<FIELD>\_MAXLEN constant differs from the column's char length in the field repository, or a string literal longer than the char length is assigned to a resolved column target (link-orm field / property, DFM persistent field, FieldByName on a dataset whose table the .dfm names)
+
+Somebody made the column shorter, the constant stayed. Every check with it lets texts through that the database refuses.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+const
+  ORDERS_NOTE_MAXLEN = 80;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure SetNote(const AText: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.SetNote(const AText: string);
+begin
+  Orders.FieldByName('NOTE').AsString := Copy(AText, 1, ORDERS_NOTE_MAXLEN);
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=NOTE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=40
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+const
+  ORDERS_NOTE_MAXLEN = 40;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure SetNote(const AText: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.SetNote(const AText: string);
+begin
+  Orders.FieldByName('NOTE').AsString := Copy(AText, 1, ORDERS_NOTE_MAXLEN);
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=NOTE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=40
+```
+
+## schema-precision-loss
+
+A field read that loses digits of the column: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34) (field repository)
+
+The column is a BIGINT. AsInteger keeps only 32 bits, so a large number comes back as another number.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    function SerialOf: Int64;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderModule.SerialOf: Int64;
+begin
+  Result := Orders.FieldByName('SERIAL').AsInteger;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SERIAL, FIELD_KIND=1, FIELD_TYPE=16
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    function SerialOf: Int64;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderModule.SerialOf: Int64;
+begin
+  Result := Orders.FieldByName('SERIAL').AsLargeInt;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SERIAL, FIELD_KIND=1, FIELD_TYPE=16
+```
+
+## schema-required-not-set
+
+An INSERT that leaves out a NOT NULL column without default, trigger or sequence (field repository)
+
+The column CODE must have a value and has no default. This insert fails every time.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Stan.Param, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure Add(AID: Integer);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.Add(AID: Integer);
+begin
+  Orders.SQL.Text := 'insert into ORDERS (ID) values (:ID)';
+  Orders.ParamByName('ID').AsInteger := AID;
+  Orders.ExecSQL;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=8, NULL_FLAG=1
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=10, NULL_FLAG=1
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Stan.Param, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    procedure Add(AID: Integer; const ACode: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderModule.Add(AID: Integer; const ACode: string);
+begin
+  Orders.SQL.Text := 'insert into ORDERS (ID, CODE) values (:ID, :CODE)';
+  Orders.ParamByName('ID').AsInteger := AID;
+  Orders.ParamByName('CODE').AsString := ACode;
+  Orders.ExecSQL;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=8, NULL_FLAG=1
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=10, NULL_FLAG=1
+```
+
+## schema-type-mismatch
+
+A field accessor or persistent field class that clashes with the column type in the field repository
+
+The column holds text. AsInteger converts it, and raises an exception at the first order code with a letter in it.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    function CodeOf: Integer;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderModule.CodeOf: Integer;
+begin
+  Result := Orders.FieldByName('CODE').AsInteger;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=10
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    function CodeOf: string;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderModule.CodeOf: string;
+begin
+  Result := Orders.FieldByName('CODE').AsString;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=CODE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=10
+```
+
+## schema-unknown-column
+
+A field, select item or INSERT column that the table does not have in the field repository
+
+The table has no column of this name. FieldByName raises an exception, but only when a user gets to this place.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    function NoteOf: string;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderModule.NoteOf: string;
+begin
+  Result := Orders.FieldByName('NOTES').AsString;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=NOTE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=40
+```
+
+**Right**
+
+```pascal
+unit Orders.Data;
+
+interface
+
+uses
+  System.Classes, Data.DB, FireDAC.Comp.Client;
+
+type
+  TOrderModule = class(TDataModule)
+    Orders: TFDQuery;
+  public
+    function NoteOf: string;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TOrderModule.NoteOf: string;
+begin
+  Result := Orders.FieldByName('NOTE').AsString;
+end;
+
+end.
+```
+
+```dfm
+object OrderModule: TOrderModule
+  object Orders: TFDQuery
+    UpdateOptions.UpdateTableName = 'ORDERS'
+    SQL.Strings = (
+      'select * from ORDERS')
+  end
+end
+```
+
+```text
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=NOTE, FIELD_KIND=1, FIELD_TYPE=37, CHAR_LENGTH=40
+```
+
+## sent-not-handled
+
+A protocol command (enum value) the project sends through a transport unit (Pipes.\* / uPipe\* / uBroadcast\*) that the counterpart index never handles; lint-all with --counterpart-db \<index> only
+
+The client sends a command that the server does not know. The server ignores it or closes the connection, and the order is not deleted.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Shop.Client;
+
+interface
+
+uses
+  Pipes.Commands;
+
+procedure DeleteOrder(AID: Integer);
+
+implementation
+
+procedure DeleteOrder(AID: Integer);
+begin
+  SendCommand(scDelete, AID);
+end;
+
+end.
+```
+
+```pascal
+unit Pipes.Commands;
+
+interface
+
+type
+  TShopCommand = (scLoad, scDelete);
+
+procedure SendCommand(ACommand: TShopCommand; AID: Integer);
+procedure HandleCommand(ACommand: TShopCommand; AID: Integer);
+
+implementation
+
+procedure SendCommand(ACommand: TShopCommand; AID: Integer);
+begin
+  Writeln(Ord(ACommand), ' ', AID);
+end;
+
+procedure HandleCommand(ACommand: TShopCommand; AID: Integer);
+begin
+  if ACommand = scLoad then
+    Writeln('load ', AID);
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Shop.Client;
+
+interface
+
+uses
+  Pipes.Commands;
+
+procedure DeleteOrder(AID: Integer);
+
+implementation
+
+procedure DeleteOrder(AID: Integer);
+begin
+  SendCommand(scDelete, AID);
+end;
+
+end.
+```
+
+```pascal
+unit Pipes.Commands;
+
+interface
+
+type
+  TShopCommand = (scLoad, scDelete);
+
+procedure SendCommand(ACommand: TShopCommand; AID: Integer);
+procedure HandleCommand(ACommand: TShopCommand; AID: Integer);
+
+implementation
+
+procedure SendCommand(ACommand: TShopCommand; AID: Integer);
+begin
+  Writeln(Ord(ACommand), ' ', AID);
+end;
+
+procedure HandleCommand(ACommand: TShopCommand; AID: Integer);
+begin
+  case ACommand of
+    scLoad: Writeln('load ', AID);
+    scDelete: Writeln('delete ', AID);
+  end;
+end;
+
+end.
 ```
 
 ## side-effect-in-short-circuit
@@ -3332,6 +4418,501 @@ procedure TPrinter.Print;
 begin
   Writeln('page');
 end;
+```
+
+## ui-access-in-thread-transitive
+
+A TThread.Execute reaches, through resolved calls not marshalled by Synchronize/Queue, a routine that touches the UI -- the call path is printed
+
+Only the main thread may touch a window. Here the thread does it through another method, so it does not show where the thread is written.
+
+Default: ON, warning. The code uses `System.Classes, System.IOUtils, System.SysUtils, Vcl.Forms`.
+
+**Wrong**
+
+```pascal
+type
+  TCountThread = class(TThread)
+  strict private
+    FForm: TForm;
+    procedure ShowDone;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(AForm: TForm);
+  end;
+
+procedure LogError(const AText: string);
+begin
+  TFile.AppendAllText(ChangeFileExt(ParamStr(0), '.log'), AText + sLineBreak, TEncoding.UTF8);
+end;
+
+constructor TCountThread.Create(AForm: TForm);
+begin
+  inherited Create(False);
+  FForm := AForm;
+end;
+
+procedure TCountThread.ShowDone;
+begin
+  FForm.Caption := 'done';
+end;
+
+procedure TCountThread.Execute;
+begin
+  try
+    Sleep(1000);
+    ShowDone;
+  except
+    on E: Exception do
+      LogError(E.Message);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCountThread = class(TThread)
+  strict private
+    FForm: TForm;
+    procedure ShowDone;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create(AForm: TForm);
+  end;
+
+procedure LogError(const AText: string);
+begin
+  TFile.AppendAllText(ChangeFileExt(ParamStr(0), '.log'), AText + sLineBreak, TEncoding.UTF8);
+end;
+
+constructor TCountThread.Create(AForm: TForm);
+begin
+  inherited Create(False);
+  FForm := AForm;
+end;
+
+procedure TCountThread.ShowDone;
+begin
+  FForm.Caption := 'done';
+end;
+
+procedure TCountThread.Execute;
+begin
+  try
+    Sleep(1000);
+    Synchronize(ShowDone);
+  except
+    on E: Exception do
+      LogError(E.Message);
+  end;
+end;
+```
+
+## ui-access-in-thread-typed
+
+Thread code (Execute of any TThread descendant, a lambda or routine passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) reads, writes or calls a member of a receiver whose static type descends from TControl, TCustomForm, TFmxObject, or is TApplication/TScreen, directly or over resolved calls, outside Synchronize/Queue; needs a 1.44 index (ref\_types) and the library index; a thread class nothing constructs is labelled (class never constructed) and reported as a hint
+
+The task runs in another thread, and only the main thread may touch a form. It works most of the time, and then a window hangs or stays half painted.
+
+Default: ON, warning. The code uses `Winapi.Windows, System.Classes, System.SysUtils, Vcl.Forms`.
+
+**Wrong**
+
+```pascal
+type
+  TStatusForm = class(TForm)
+  public
+    procedure ShowState(const AText: string);
+  end;
+
+procedure TStatusForm.ShowState(const AText: string);
+begin
+  Caption := AText;
+end;
+
+procedure Log(const AText: string);
+begin
+  OutputDebugString(PChar(AText));
+end;
+
+procedure StartImport(AForm: TStatusForm);
+begin
+  TThread.CreateAnonymousThread(
+    procedure
+    begin
+      try
+        AForm.ShowState('done');
+      except
+        on E: Exception do
+          Log(E.Message);
+      end;
+    end).Start;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TStatusForm = class(TForm)
+  public
+    procedure ShowState(const AText: string);
+  end;
+
+procedure TStatusForm.ShowState(const AText: string);
+begin
+  Caption := AText;
+end;
+
+procedure Log(const AText: string);
+begin
+  OutputDebugString(PChar(AText));
+end;
+
+procedure StartImport(AForm: TStatusForm);
+begin
+  TThread.CreateAnonymousThread(
+    procedure
+    begin
+      try
+        TThread.Queue(nil,
+          procedure
+          begin
+            AForm.ShowState('done');
+          end);
+      except
+        on E: Exception do
+          Log(E.Message);
+      end;
+    end).Start;
+end;
+```
+
+## unit-not-in-dpr
+
+Unit in the compile closure (library / third-party roots excluded) but not listed in the .dpr / .dproj
+
+The compiler finds the unit through the search path, and the project manager does not show it. On another computer it finds another copy, or none.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+program Shop;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Shop.Orders in 'Shop.Orders.pas';
+
+begin
+  PrintOrder(2);
+end.
+```
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+uses
+  Shop.Prices;
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+program Shop;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Shop.Prices in 'Shop.Prices.pas',
+  Shop.Orders in 'Shop.Orders.pas';
+
+begin
+  PrintOrder(2);
+end.
+```
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+uses
+  Shop.Prices;
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
+## unit-not-in-library
+
+Third-party unit the project compiles via its search path is neither a project member nor in the library
+
+The project compiles only where this search path exists. A unit from another folder belongs to the project, or its folder belongs to the library path of the IDE.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+program Shop;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Tools.Barcode;  { found only through the search path of this one project }
+
+begin
+  Writeln(BarcodeText(12));
+end.
+```
+
+```pascal
+unit Tools.Barcode;
+
+interface
+
+function BarcodeText(ANumber: Integer): string;
+
+implementation
+
+uses
+  System.SysUtils;
+
+function BarcodeText(ANumber: Integer): string;
+begin
+  Result := '*' + ANumber.ToString + '*';
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+program Shop;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Tools.Barcode in 'Tools.Barcode.pas';
+
+begin
+  Writeln(BarcodeText(12));
+end.
+```
+
+```pascal
+unit Tools.Barcode;
+
+interface
+
+function BarcodeText(ANumber: Integer): string;
+
+implementation
+
+uses
+  System.SysUtils;
+
+function BarcodeText(ANumber: Integer): string;
+begin
+  Result := '*' + ANumber.ToString + '*';
+end;
+
+end.
+```
+
+## unit-used-by-no-unit
+
+Unit is listed only by the program file and nothing reaches it (no uses, no reference, no self-registration)
+
+The unit is only in the project file. Nobody calls it, but everybody still reads and repairs it.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+program Shop;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Shop.OldPrices in 'Shop.OldPrices.pas',
+  Shop.Prices in 'Shop.Prices.pas',
+  Shop.Orders in 'Shop.Orders.pas';
+
+begin
+  PrintOrder(2);
+end.
+```
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+uses
+  Shop.Prices;
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
+```pascal
+unit Shop.OldPrices;
+
+interface
+
+function OldTotal(ACount: Integer): Integer;
+
+implementation
+
+function OldTotal(ACount: Integer): Integer;
+begin
+  Result := ACount * 2;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+program Shop;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Shop.Prices in 'Shop.Prices.pas',
+  Shop.Orders in 'Shop.Orders.pas';
+
+begin
+  PrintOrder(2);
+end.
+```
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+uses
+  Shop.Prices;
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
 ```
 
 ## unused-enum-value
@@ -3464,6 +5045,167 @@ begin
 end;
 ```
 
+## unused-public-symbol
+
+Public symbol is never referenced
+
+Nobody calls HalfTotal. A public routine looks as if other units need it, so nobody dares to change it.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+program Shop;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Shop.Prices in 'Shop.Prices.pas';
+
+begin
+  Writeln(Total(2));
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+function HalfTotal(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 4;
+end;
+
+function HalfTotal(ACount: Integer): Integer;
+begin
+  Result := ACount * 2;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+program Shop;
+
+{$APPTYPE CONSOLE}
+
+uses
+  Shop.Prices in 'Shop.Prices.pas';
+
+begin
+  Writeln(Total(2));
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 4;
+end;
+
+end.
+```
+
+## unused-unit-in-uses
+
+Unit in uses is never referenced
+
+Nothing of Shop.Prices is used here. The entry costs compile time, and it tells the reader about a dependency that does not exist.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+uses
+  Shop.Prices;
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(ACount);
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(ACount);
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
 ## upcast-then-downcast
 
 TLeaf(TBase(x)) or (x as TBase) as TLeaf where x already is a TBase: the inner cast adds nothing and the outer one is unchecked narrowing; needs a 1.44 index (ref\_types)
@@ -3504,6 +5246,252 @@ function RadiusOf(ACircle: TCircle): Double;
 begin
   Result := ACircle.Radius;
 end;
+```
+
+## used-unit-not-resolvable
+
+Used unit resolves to no known unit (project/library/alias)
+
+The unit was renamed or its folder is not in the project. The compiler stops here, and until then every search in this unit misses something.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+uses
+  Shop.PriceList;
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+uses
+  Shop.Prices;
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
+## uses-global-census
+
+How many of a used unit's globals and consts this unit actually draws, against how many that unit declares -- acknowledge a travels-together pair with // dl:unit \<unit> accepted
+
+The unit takes in a long list of constants for only one of them. The one value belongs where it is used.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+uses
+  Shop.Rates;
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * RATE_3;
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Rates;
+
+interface
+
+const
+  RATE_1 = 1;
+  RATE_2 = 2;
+  RATE_3 = 3;
+  RATE_4 = 4;
+  RATE_5 = 5;
+  RATE_6 = 6;
+  RATE_7 = 7;
+  RATE_8 = 8;
+  RATE_9 = 9;
+  RATE_10 = 10;
+
+implementation
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+const
+  ORDER_RATE = 3;
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * ORDER_RATE;
+end;
+
+end.
+```
+
+## uses-movable-to-implementation
+
+Interface uses entry is needed only by the implementation section -- move it to cut coupling and compile time
+
+Only the implementation needs Shop.Prices. In the interface it makes every unit that uses Shop.Orders wait for it, and it is one step towards a circular reference.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+uses
+  Shop.Prices;
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Shop.Orders;
+
+interface
+
+procedure PrintOrder(ACount: Integer);
+
+implementation
+
+uses
+  Shop.Prices;
+
+procedure PrintOrder(ACount: Integer);
+begin
+  Writeln(Total(ACount));
+end;
+
+end.
+```
+
+```pascal
+unit Shop.Prices;
+
+interface
+
+function Total(ACount: Integer): Integer;
+
+implementation
+
+function Total(ACount: Integer): Integer;
+begin
+  Result := ACount * 3;
+end;
+
+end.
 ```
 
 ## virtual-never-overridden

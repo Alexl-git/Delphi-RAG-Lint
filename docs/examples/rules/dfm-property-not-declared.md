@@ -1,33 +1,26 @@
 ---
 rule: dfm-property-not-declared
 scope: project
-no-proof: the rule needs the index of the Delphi library, to know what TForm and TComponent declare
+library: yes
 ---
 
 # dfm-property-not-declared
 
-The property was removed from the component, but the form file still sets it. The program compiles, and the window fails with "Property MaxRows does not exist" when it is opened.
+Somebody made a label of the edit field, in the code and in the form file, and left one line of the edit field behind. The program compiles, and the window fails with "Property MaxLength does not exist" when it is opened.
 
 ## Wrong
 
 ```pascal
-unit ReportForms;
+unit CustomerForms;
 
 interface
 
 uses
-  System.Classes, Vcl.Forms;
+  Vcl.Forms, Vcl.StdCtrls;
 
 type
-  TReportPager = class(TComponent)
-  strict private
-    FRows: Integer;
-  published
-    property Rows: Integer read FRows write FRows;
-  end;
-
-  TReportForm = class(TForm)
-    Pager: TReportPager;
+  TCustomerForm = class(TForm)
+    NameLabel: TLabel;
   end;
 
 implementation
@@ -38,9 +31,10 @@ end.
 ```
 
 ```dfm
-object ReportForm: TReportForm
-  object Pager: TReportPager
-    MaxRows = 50
+object CustomerForm: TCustomerForm
+  object NameLabel: TLabel
+    Caption = 'Name'
+    MaxLength = 30
   end
 end
 ```
@@ -48,23 +42,16 @@ end
 ## Right
 
 ```pascal
-unit ReportForms;
+unit CustomerForms;
 
 interface
 
 uses
-  System.Classes, Vcl.Forms;
+  Vcl.Forms, Vcl.StdCtrls;
 
 type
-  TReportPager = class(TComponent)
-  strict private
-    FRows: Integer;
-  published
-    property Rows: Integer read FRows write FRows;
-  end;
-
-  TReportForm = class(TForm)
-    Pager: TReportPager;
+  TCustomerForm = class(TForm)
+    NameLabel: TLabel;
   end;
 
 implementation
@@ -75,9 +62,9 @@ end.
 ```
 
 ```dfm
-object ReportForm: TReportForm
-  object Pager: TReportPager
-    Rows = 50
+object CustomerForm: TCustomerForm
+  object NameLabel: TLabel
+    Caption = 'Name'
   end
 end
 ```

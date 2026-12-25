@@ -80,6 +80,32 @@ begin
 end;
 ```
 
+## review-marker-remeasured
+
+dl:ok marker still valid but stamped under the 1.51.0 hash or an older measure algorithm -- re-measured under the v2 hash; re-stamp with `allow` (OFF: a default run prints one stderr summary line instead)
+
+The review still counts, but its check value was made by an old version. Write it again with `drag-lint allow`, so that the next change of the routine is noticed.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function Total(ACount: Integer): Integer; // dl:ok cyclomatic-complexity@1f3a -- REVIEWED: one branch for each price
+begin
+  Result := if ACount > 10 then ACount * 2 else ACount * 3;
+end;
+```
+
+**Right**
+
+```pascal
+function Total(ACount: Integer): Integer; // dl:ok cyclomatic-complexity@8c41 -- REVIEWED: one branch for each price
+begin
+  Result := if ACount > 10 then ACount * 2 else ACount * 3;
+end;
+```
+
 ## review-marker-stale
 
 dl:ok marker no longer matches the line it reviews -- the finding is reported again; re-review and re-mark

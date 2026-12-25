@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -125,6 +125,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`form-resource-missing`](Rule-Examples-bug-patterns-e-m#form-resource-missing) - The unit declares the class of its form file but includes no form resource ({$R \*.dfm}) -- creating the form raises EResNotFound
 * [`format-argument-count`](Rule-Examples-bug-patterns-e-m#format-argument-count) - Format() argument count does not match the specifiers
 * [`format-specifier-invalid`](Rule-Examples-bug-patterns-e-m#format-specifier-invalid) - Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time
+* [`format-specifier-type-mismatch`](Rule-Examples-bug-patterns-e-m#format-specifier-type-mismatch) - Format() specifier type does not match the literal argument
 * [`format-string-not-formatted`](Rule-Examples-bug-patterns-e-m#format-string-not-formatted) - Format string has no '%' specifier -- nothing is formatted; use the string directly or add the missing specifier.
 * [`full-evaluation-defeats-guard`](Rule-Examples-bug-patterns-e-m#full-evaluation-defeats-guard) - Under $B+ the right side of and / or runs even when the left side was meant to protect it
 * [`function-name-reads-itself`](Rule-Examples-bug-patterns-e-m#function-name-reads-itself) - A function that assigns its own name reads it back: this is a recursive call, not the result
@@ -221,6 +222,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`queue-nil-in-package`](Rule-Examples-bug-patterns-n-r#queue-nil-in-package) - TThread.Queue(nil, ...) in a package unit
 * [`raise-bare-exception`](Rule-Examples-bug-patterns-n-r#raise-bare-exception) - Raising the root Exception class -- raise a specific subclass so callers can handle it selectively.
 * [`raise-in-destructor`](Rule-Examples-bug-patterns-n-r#raise-in-destructor) - raise inside a destructor -- an exception during cleanup aborts the rest of the teardown and leaks
+* [`raise-in-except-without-inner`](Rule-Examples-bug-patterns-n-r#raise-in-except-without-inner) - raise of a new exception built from E.Message / E.ClassName inside an except handler without passing E as the inner exception (use Exception.RaiseOuterException)
 * [`raise-in-finally`](Rule-Examples-bug-patterns-n-r#raise-in-finally) - raise inside a finally block masks the in-flight exception
 * [`raise-in-hash-or-tostring`](Rule-Examples-bug-patterns-n-r#raise-in-hash-or-tostring) - A raise that can escape an overridden Equals, GetHashCode or ToString (not inside the try part of a try..except, not in a nested routine or anonymous method)
 * [`random-constant-range`](Rule-Examples-bug-patterns-n-r#random-constant-range) - Random(0), Random(1) or RandomRange over one value: the result is always the same
@@ -247,9 +249,11 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`shift-count-out-of-range`](Rule-Examples-bug-patterns-s-z#shift-count-out-of-range) - Shift count is not smaller than the operand width: a 32-bit value shifted by 32 or more (64-bit: 64 or more) does not give 0 -- the CPU masks the count, so the result is wrong (CWE-1335). Cast the operand first: Int64(X) shl N.
 * [`sizeof-managed-type`](Rule-Examples-bug-patterns-s-z#sizeof-managed-type) - SizeOf of a string / dynamic array / interface variable is the size of its POINTER (4 or 8), not of the data it refers to: used as a byte count it copies, fills or streams the wrong amount (CWE-467). Use Length(X) \* SizeOf(\<element>).
 * [`sleep-in-vcl`](Rule-Examples-bug-patterns-s-z#sleep-in-vcl) - Sleep() on the main thread freezes the VCL UI. Use TTimer for delays or TThread.Sleep in a background thread.
+* [`source-utf8-without-bom`](Rule-Examples-bug-patterns-s-z#source-utf8-without-bom) - UTF-8 text in a unit without a byte order mark or {$CODEPAGE UTF8}: dcc reads it in the ANSI code page and string literals compile garbled
 * [`sql-add-without-clear`](Rule-Examples-bug-patterns-s-z#sql-add-without-clear) - SQL.Add on a query whose SQL is not cleared before the first Add of the routine, followed by Open / ExecSQL / Execute / Prepare: the text is appended to the previous statement. Not reported for a parameter, a freshly created local or inside a with block
 * [`sql-cursor-not-closed`](Rule-Examples-bug-patterns-s-z#sql-cursor-not-closed) - Firebird cursor that is opened and never closed
 * [`sql-date-primary-key`](Rule-Examples-bug-patterns-s-z#sql-date-primary-key) - SQL primary key is a date or a time
+* [`sql-foreign-key-missing`](Rule-Examples-bug-patterns-s-z#sql-foreign-key-missing) - SQL column is named after the key of another table and has no foreign key
 * [`sql-hidden-exception`](Rule-Examples-bug-patterns-s-z#sql-hidden-exception) - Firebird WHEN ANY DO handler that does nothing hides every error
 * [`sql-insert-without-columns`](Rule-Examples-bug-patterns-s-z#sql-insert-without-columns) - SQL INSERT without a column list depends on the column order of the table
 * [`sql-join-without-condition`](Rule-Examples-bug-patterns-s-z#sql-join-without-condition) - SQL FROM lists two tables and no condition joins them
@@ -284,6 +288,9 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`try-except-swallowed`](Rule-Examples-bug-patterns-s-z#try-except-swallowed) - try..except swallows the exception (no raise/log)
 * [`ui-access-in-thread`](Rule-Examples-bug-patterns-s-z#ui-access-in-thread) - UI access (.Caption :=, .SetFocus, Application.ProcessMessages, ...) in thread code named in the same file: Execute of a class whose ancestry in that file reaches a \*thread\* name, or a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future or TParallel.For; never needs an index
 * [`ui-call-in-console-or-service`](Rule-Examples-bug-patterns-s-z#ui-call-in-console-or-service) - Dialog call proven reachable from a console program's main block or a Windows service method
+* [`ui-call-reachable-in-console-or-service`](Rule-Examples-bug-patterns-s-z#ui-call-reachable-in-console-or-service) - Dialog reachable from a console program or a Windows service through other units (index walk: interface / virtual dispatch, any depth, initialization sections)
+* [`ui-handler-reaches-blocking-wait`](Rule-Examples-bug-patterns-s-z#ui-handler-reaches-blocking-wait) - An event of a form reaches Sleep, WaitFor or a similar wait through other routines -- the window stands still
+* [`unbalanced-begin-end`](Rule-Examples-bug-patterns-s-z#unbalanced-begin-end) - Unbalanced begin/end
 * [`unchecked-conversion`](Rule-Examples-bug-patterns-s-z#unchecked-conversion) - User input (a control's Text, a grid cell, ParamStr) is converted straight away: invalid text raises EConvertError. Use TryStrToInt/StrToIntDef (TryStrToFloat, TryStrToDate ...) or wrap the conversion in a try..except that tells the user what is wrong.
 * [`unconditional-recursion`](Rule-Examples-bug-patterns-s-z#unconditional-recursion) - Routine calls itself on every path -- it recurses until the stack overflows
 * [`unrelated-class-cast`](Rule-Examples-bug-patterns-s-z#unrelated-class-cast) - Hard cast between two classes neither of which descends from the other
@@ -291,6 +298,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`unsigned-compare-always-true`](Rule-Examples-bug-patterns-s-z#unsigned-compare-always-true) - Unsigned value compared with 0 or with its own type maximum (>= 0 / \<= 255 on a Byte are always true, \< 0 / > 255 always false) -- the test can never decide anything; check for a signed/unsigned mix-up.
 * [`uppercase-compare-always-false`](Rule-Examples-bug-patterns-s-z#uppercase-compare-always-false) - UpperCase/LowerCase(...) compared to a literal in the opposite case -- the two can NEVER be equal, so '=' is always False and '\<>' always True. Correct the literal's case to match the conversion (or use SameText if a case-insensitive match was intended).
 * [`uppercase-compare`](Rule-Examples-bug-patterns-s-z#uppercase-compare) - UpperCase/LowerCase(...) compared to a string literal allocates a new string on every evaluation -- SameText compares in place and is clearer. (The literal's case agrees with the conversion here, so the comparison is correct; a literal in the OPPOSITE case is reported separately as uppercase-compare-always-false.)
+* [`user-input-inside-transaction`](Rule-Examples-bug-patterns-s-z#user-input-inside-transaction) - Application.ProcessMessages or a dialog lets the user click while a database transaction is open, directly or through calls
 * [`variant-record-punning`](Rule-Examples-bug-patterns-s-z#variant-record-punning) - A field of a variant record read through the variable, field or Self that last wrote ANOTHER branch of the same variant part (on some path of the routine): the branches share storage, so the read reinterprets the bytes written -- type punning; needs the index (variant\_path, 1.63)
 * [`virtual-method-in-constructor`](Rule-Examples-bug-patterns-s-z#virtual-method-in-constructor) - Virtual/dynamic method called from a constructor
 * [`wait-while-holding-lock`](Rule-Examples-bug-patterns-s-z#wait-while-holding-lock) - Blocking call (Synchronize, WaitFor, Sleep, SendMessage, dialog) while a lock is held -- risk of deadlock
@@ -321,6 +329,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`too-many-exit-points`](Rule-Examples-complexity#too-many-exit-points) - Routine has too many Exit statements
 * [`too-many-locals`](Rule-Examples-complexity#too-many-locals) - Routine has too many local variables
 * [`too-many-parameters`](Rule-Examples-complexity#too-many-parameters) - Routine has too many parameters
+* [`unit-too-large`](Rule-Examples-complexity#unit-too-large) - Unit exceeds N source lines
 
 ## concurrency
 
@@ -406,6 +415,20 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`missing-doc`](Rule-Examples-documentation#missing-doc) - Public declaration has no DocInsight doc-comment
 * [`param-name-mismatch`](Rule-Examples-documentation#param-name-mismatch) - Implementation parameter named differently from the declaration it implements; Help Insight and \<param> doc comments show the declared name
 
+## field repo
+
+* [`repo-constraint-without-message`](Rule-Examples-field-repo#repo-constraint-without-message) - UNIQUE, CHECK or foreign-key constraint without a DL\_ERROR\_MESSAGES row (the user sees the raw database error)
+* [`repo-derived-field-editable`](Rule-Examples-field-repo#repo-derived-field-editable) - Grid column bound to a calculated, lookup or aggregate repository field (FIELD\_KIND 2-5) that the user can edit
+* [`repo-displayformat-drift`](Rule-Examples-field-repo#repo-displayformat-drift) - DisplayFormat / EditFormat of a field or grid column differs from the field repository
+* [`repo-enum-drift`](Rule-Examples-field-repo#repo-enum-drift) - Delphi enum of an ISENUM repository field has other members than its DL\_ENUMVALUES rows
+* [`repo-field-unused`](Rule-Examples-field-repo#repo-field-unused) - Field repository field that no control, grid column, lookup, persistent field or code of the project uses
+* [`repo-generator-drift`](Rule-Examples-field-repo#repo-generator-drift) - UpdateOptions.GeneratorName of a dataset differs from the generator the field repository records
+* [`repo-handler-orphan`](Rule-Examples-field-repo#repo-handler-orphan) - Field repository handler body without its DFM event binding, or a DFM handler on a field whose repository body is empty
+* [`repo-key-field-drift`](Rule-Examples-field-repo#repo-key-field-drift) - UpdateOptions.KeyFields of a dataset differs from DL\_DATASETS\_INFO.KEY\_FIELD
+* [`repo-lookup-dataset-missing`](Rule-Examples-field-repo#repo-lookup-dataset-missing) - Field repository lookup row whose LOOKUP\_DATASET names a component that no form of the project declares
+* [`repo-lookup-keyfields-drift`](Rule-Examples-field-repo#repo-lookup-keyfields-drift) - Lookup field whose KeyFields / LookupKeyFields / LookupResultField differs from the field repository (SOURCEKEY / DESTKEY / DESTVALUE)
+* [`repo-visible-drift`](Rule-Examples-field-repo#repo-visible-drift) - Visible of a field or grid column disagrees with the VISIBLE flag of the field repository
+
 ## firedac
 
 * [`calc-field-read-before-calculated`](Rule-Examples-firedac#calc-field-read-before-calculated) - The OnCalcFields handler of a dataset reads a calculated field (FieldKind = fkCalculated in the .dfm) before it assigns it: the dataset cleared it, so the read sees Null
@@ -461,6 +484,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`reserved-word-casing`](Rule-Examples-naming#reserved-word-casing) - Reserved words must be lowercase
 * [`type-name-prefix`](Rule-Examples-naming#type-name-prefix) - Type name must carry the configured prefix
 * [`type-name-suffix`](Rule-Examples-naming#type-name-suffix) - Naming: an attribute class should end in Attribute (it is then written \[Name] in an attribute list); a class or record helper should end in Helper.
+* [`unit-name-matches-file`](Rule-Examples-naming#unit-name-matches-file) - Unit name must equal the file base name
 
 ## other
 
@@ -501,6 +525,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`sizeof-pointer-assumption`](Rule-Examples-platform#sizeof-pointer-assumption) - SizeOf(Pointer) compared to a literal -- breaks on Win32 vs Win64. Guard with {$IFDEF WIN64} or compare to SizeOf of a platform-aware type.
 * [`unsafe-string-api`](Rule-Examples-platform#unsafe-string-api) - Unsafe PChar string routine -- no length bound. Use System.AnsiStrings or TStringHelper equivalents.
 * [`win64-pointer-cast`](Rule-Examples-platform#win64-pointer-cast) - Pointer cast to a 32-bit integer type -- unsafe on Win64
+* [`writeln-in-gui-app`](Rule-Examples-platform#writeln-in-gui-app) - Write / WriteLn in a program without a console
 
 ## policy
 
@@ -510,6 +535,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`disallowed-name`](Rule-Examples-policy#disallowed-name) - Use of an identifier the project configuration disallows -- see the configured reason
 * [`disallowed-type`](Rule-Examples-policy#disallowed-type) - Use of a type the project configuration disallows -- see the configured reason
 * [`file-header`](Rule-Examples-policy#file-header) - File does not start with the configured header (lint config key header, else drag-lint-header.txt)
+* [`source-non-ascii`](Rule-Examples-policy#source-non-ascii) - Source byte that is not 7-bit ASCII (policy for ASCII-only code bases), one finding per line, and a byte order mark
 
 ## project wide
 
@@ -561,13 +587,37 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`quit-from-thread`](Rule-Examples-project-wide#quit-from-thread) - Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM\_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref\_types) and the library index
 * [`read-never-assigned`](Rule-Examples-project-wide#read-never-assigned) - A field or global variable is read but nothing in the project assigns or creates it -- every read sees 0 / nil / empty. Writes through a hard cast T(X).F, an out / var argument, SetLength / Inc, a property write accessor, with, @, an initialiser, absolute or an initialization section count; published, default-section (DFM-streamed) and record fields and typed constants are never reported
 * [`repeated-string-literal`](Rule-Examples-project-wide#repeated-string-literal) - The same string literal of 9 or more characters is typed at 5 or more sites
+* [`repo-caption-drift`](Rule-Examples-project-wide#repo-caption-drift) - A DisplayLabel or grid column Caption that differs from the field repository
+* [`repo-grid-column-unknown-field`](Rule-Examples-project-wide#repo-grid-column-unknown-field) - A live grid column bound to a field the field repository does not have for its table
+* [`repo-persistent-field-unknown`](Rule-Examples-project-wide#repo-persistent-field-unknown) - A persistent data field the field repository does not have for its table
+* [`repo-required-not-honoured`](Rule-Examples-project-wide#repo-required-not-honoured) - A NOT NULL repository column whose persistent field does not say Required = True
+* [`repo-size-drift`](Rule-Examples-project-wide#repo-size-drift) - A TStringField.Size or grid column MaxLength that differs from the repository CHAR\_LENGTH
+* [`repo-update-table-drift`](Rule-Examples-project-wide#repo-update-table-drift) - An UpdateTableName that differs from the table the field repository recorded for the dataset
+* [`reset-misses-field`](Rule-Examples-project-wide#reset-misses-field) - A parameterless Clear / Reset / Initialize sets most fields of its class to fixed values but leaves one out that other code changes -- the old value survives the reset
 * [`rtti-unavailable`](Rule-Examples-project-wide#rtti-unavailable) - A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind
+* [`schema-length-bound`](Rule-Examples-project-wide#schema-length-bound) - Copy(x, i, N) assigned to a resolved column target, or .Size / .MaxLength := N on a resolved field, where N exceeds the column's char length in the field repository; or a DFM TStringField / TWideStringField whose Size (default 20) differs from it
+* [`schema-maxlen-drift`](Rule-Examples-project-wide#schema-maxlen-drift) - A \<TABLE>\_\<FIELD>\_MAXLEN constant differs from the column's char length in the field repository, or a string literal longer than the char length is assigned to a resolved column target (link-orm field / property, DFM persistent field, FieldByName on a dataset whose table the .dfm names)
+* [`schema-precision-loss`](Rule-Examples-project-wide#schema-precision-loss) - A field read that loses digits of the column: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34) (field repository)
+* [`schema-required-not-set`](Rule-Examples-project-wide#schema-required-not-set) - An INSERT that leaves out a NOT NULL column without default, trigger or sequence (field repository)
+* [`schema-type-mismatch`](Rule-Examples-project-wide#schema-type-mismatch) - A field accessor or persistent field class that clashes with the column type in the field repository
+* [`schema-unknown-column`](Rule-Examples-project-wide#schema-unknown-column) - A field, select item or INSERT column that the table does not have in the field repository
+* [`sent-not-handled`](Rule-Examples-project-wide#sent-not-handled) - A protocol command (enum value) the project sends through a transport unit (Pipes.\* / uPipe\* / uBroadcast\*) that the counterpart index never handles; lint-all with --counterpart-db \<index> only
 * [`side-effect-in-short-circuit`](Rule-Examples-project-wide#side-effect-in-short-circuit) - A routine with a PROVEN effect is called in the right operand of a Boolean and/or -- short-circuit evaluation skips it whenever the left operand decides the result
 * [`speculative-generality`](Rule-Examples-project-wide#speculative-generality) - An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default
+* [`ui-access-in-thread-transitive`](Rule-Examples-project-wide#ui-access-in-thread-transitive) - A TThread.Execute reaches, through resolved calls not marshalled by Synchronize/Queue, a routine that touches the UI -- the call path is printed
+* [`ui-access-in-thread-typed`](Rule-Examples-project-wide#ui-access-in-thread-typed) - Thread code (Execute of any TThread descendant, a lambda or routine passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) reads, writes or calls a member of a receiver whose static type descends from TControl, TCustomForm, TFmxObject, or is TApplication/TScreen, directly or over resolved calls, outside Synchronize/Queue; needs a 1.44 index (ref\_types) and the library index; a thread class nothing constructs is labelled (class never constructed) and reported as a hint
+* [`unit-not-in-dpr`](Rule-Examples-project-wide#unit-not-in-dpr) - Unit in the compile closure (library / third-party roots excluded) but not listed in the .dpr / .dproj
+* [`unit-not-in-library`](Rule-Examples-project-wide#unit-not-in-library) - Third-party unit the project compiles via its search path is neither a project member nor in the library
+* [`unit-used-by-no-unit`](Rule-Examples-project-wide#unit-used-by-no-unit) - Unit is listed only by the program file and nothing reaches it (no uses, no reference, no self-registration)
 * [`unused-enum-value`](Rule-Examples-project-wide#unused-enum-value) - An enum value nothing in the project names, in an enum type with no implicit use (Low/High, Succ/Pred, casts, Ord, RTTI, a streamed property) -- one finding per value, the decision per type. A filler value named for its own ordinal (Dummy0 at 0) is exempt; one dl:ok on the TYPE line reviews every value
 * [`unused-global`](Rule-Examples-project-wide#unused-global) - A unit-level const, var or type (interface or implementation section), or an implementation-only free function / procedure (1.51), that no ref names -- implementation-section ones are unit-private so the check is exact; interface-section const/var/type need no ref in ANY file. Name-keyed and conservative; ON by default; an interface symbol of a unit other projects list (dl:shared header or a manifest project whose index holds the unit) is reported only when none of them names it, and not at all when one of their indexes is missing or stale, or when a project with no index found in the repository lists the unit (1.68 NOISE-2)
 * [`unused-private-member`](Rule-Examples-project-wide#unused-private-member) - Private member is never referenced
+* [`unused-public-symbol`](Rule-Examples-project-wide#unused-public-symbol) - Public symbol is never referenced
+* [`unused-unit-in-uses`](Rule-Examples-project-wide#unused-unit-in-uses) - Unit in uses is never referenced
 * [`upcast-then-downcast`](Rule-Examples-project-wide#upcast-then-downcast) - TLeaf(TBase(x)) or (x as TBase) as TLeaf where x already is a TBase: the inner cast adds nothing and the outer one is unchecked narrowing; needs a 1.44 index (ref\_types)
+* [`used-unit-not-resolvable`](Rule-Examples-project-wide#used-unit-not-resolvable) - Used unit resolves to no known unit (project/library/alias)
+* [`uses-global-census`](Rule-Examples-project-wide#uses-global-census) - How many of a used unit's globals and consts this unit actually draws, against how many that unit declares -- acknowledge a travels-together pair with // dl:unit \<unit> accepted
+* [`uses-movable-to-implementation`](Rule-Examples-project-wide#uses-movable-to-implementation) - Interface uses entry is needed only by the implementation section -- move it to cut coupling and compile time
 * [`virtual-never-overridden`](Rule-Examples-project-wide#virtual-never-overridden) - Virtual method with no override anywhere in the project -- the virtual dispatch buys nothing
 * [`with-on-temporary`](Rule-Examples-project-wide#with-on-temporary) - with TFoo.Create do where the body never frees the object and no owner takes it: the only name it had is gone, so it leaks; needs a 1.44 index (ref\_types)
 
@@ -653,6 +703,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`review-marker-malformed`](Rule-Examples-review-markers#review-marker-malformed) - dl:ok names something that is not a rule id -- the marker suppresses nothing
 * [`review-marker-placeholder-hash`](Rule-Examples-review-markers#review-marker-placeholder-hash) - dl:ok carries a placeholder or malformed @hash (e.g. @0000) -- it suppresses nothing; re-record it with `allow`
 * [`review-marker-reason-unreviewed`](Rule-Examples-review-markers#review-marker-reason-unreviewed) - dl:ok reason has no REVIEWED \<yyyy-mm-dd> stamp, or it is older than max\_age\_days -- re-read the reason and re-stamp it
+* [`review-marker-remeasured`](Rule-Examples-review-markers#review-marker-remeasured) - dl:ok marker still valid but stamped under the 1.51.0 hash or an older measure algorithm -- re-measured under the v2 hash; re-stamp with `allow` (OFF: a default run prints one stderr summary line instead)
 * [`review-marker-stale`](Rule-Examples-review-markers#review-marker-stale) - dl:ok marker no longer matches the line it reviews -- the finding is reported again; re-review and re-mark
 * [`review-marker-unused`](Rule-Examples-review-markers#review-marker-unused) - dl:ok marker records a finding that no longer occurs -- remove the marker
 
@@ -769,6 +820,8 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A 
 * [`tab-character`](Rule-Examples-structure#tab-character) - A source line holds a TAB character: one finding per line, at the first TAB. tab\_width (thresholds."tab-character.tab-width", default 8) sets the stops the fix expands to
 * [`trailing-whitespace`](Rule-Examples-structure#trailing-whitespace) - A source line ends in a space or a TAB. The content lines of a '''multi-line string are data and are not reported
 * [`type-alias-not-distinct`](Rule-Examples-structure#type-alias-not-distinct) - A plain alias of a named integer or string type (TPlanID = TSystID): the two are interchangeable, so ids of two kinds mix. Write = type X for a distinct type
+* [`unit-missing-from-uses`](Rule-Examples-structure#unit-missing-from-uses) - An identifier no declaration in scope explains but that a unit the file does not use declares in its interface -- names the unit and the uses clause to add it to (interface when the name is used there, else implementation; cycle-checked)
+* [`uses-not-alphabetical`](Rule-Examples-structure#uses-not-alphabetical) - A unit's uses clause not in alphabetical order inside one group (a comment, a directive or a blank line starts a new group, and so does a change of namespace root: Winapi / System / Vcl / own units are never compared; programs, libraries and packages are not checked; silent when the index shows two units it would swap declare one name or a helper for one type). Reported only in a unit whose same-group pairs are already at least threshold % in order (a slip in a sorted unit); threshold 0 reports every unsorted group. Style policy, OFF by default; the fix is risky (the last unit wins a name clash, and the order is the initialization order) and manual-only
 * [`with-multiple-items`](Rule-Examples-structure#with-multiple-items) - 'with A, B do' lists multiple objects -- name resolution is highly ambiguous; use explicit qualified access.
 * [`with-statement`](Rule-Examples-structure#with-statement) - 'with' statement makes symbol scope ambiguous
 * [`write-only-property`](Rule-Examples-structure#write-only-property) - Property has a write accessor but no read accessor

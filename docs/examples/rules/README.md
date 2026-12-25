@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 703. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -127,6 +127,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`form-resource-missing`](form-resource-missing.md) - The unit declares the class of its form file but includes no form resource ({$R \*.dfm}) -- creating the form raises EResNotFound
 * [`format-argument-count`](format-argument-count.md) - Format() argument count does not match the specifiers
 * [`format-specifier-invalid`](format-specifier-invalid.md) - Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time
+* [`format-specifier-type-mismatch`](format-specifier-type-mismatch.md) - Format() specifier type does not match the literal argument
 * [`format-string-not-formatted`](format-string-not-formatted.md) - Format string has no '%' specifier -- nothing is formatted; use the string directly or add the missing specifier.
 * [`full-evaluation-defeats-guard`](full-evaluation-defeats-guard.md) - Under $B+ the right side of and / or runs even when the left side was meant to protect it
 * [`function-name-reads-itself`](function-name-reads-itself.md) - A function that assigns its own name reads it back: this is a recursive call, not the result
@@ -223,6 +224,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`queue-nil-in-package`](queue-nil-in-package.md) - TThread.Queue(nil, ...) in a package unit
 * [`raise-bare-exception`](raise-bare-exception.md) - Raising the root Exception class -- raise a specific subclass so callers can handle it selectively.
 * [`raise-in-destructor`](raise-in-destructor.md) - raise inside a destructor -- an exception during cleanup aborts the rest of the teardown and leaks
+* [`raise-in-except-without-inner`](raise-in-except-without-inner.md) - raise of a new exception built from E.Message / E.ClassName inside an except handler without passing E as the inner exception (use Exception.RaiseOuterException)
 * [`raise-in-finally`](raise-in-finally.md) - raise inside a finally block masks the in-flight exception
 * [`raise-in-hash-or-tostring`](raise-in-hash-or-tostring.md) - A raise that can escape an overridden Equals, GetHashCode or ToString (not inside the try part of a try..except, not in a nested routine or anonymous method)
 * [`random-constant-range`](random-constant-range.md) - Random(0), Random(1) or RandomRange over one value: the result is always the same
@@ -249,9 +251,11 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`shift-count-out-of-range`](shift-count-out-of-range.md) - Shift count is not smaller than the operand width: a 32-bit value shifted by 32 or more (64-bit: 64 or more) does not give 0 -- the CPU masks the count, so the result is wrong (CWE-1335). Cast the operand first: Int64(X) shl N.
 * [`sizeof-managed-type`](sizeof-managed-type.md) - SizeOf of a string / dynamic array / interface variable is the size of its POINTER (4 or 8), not of the data it refers to: used as a byte count it copies, fills or streams the wrong amount (CWE-467). Use Length(X) \* SizeOf(\<element>).
 * [`sleep-in-vcl`](sleep-in-vcl.md) - Sleep() on the main thread freezes the VCL UI. Use TTimer for delays or TThread.Sleep in a background thread.
+* [`source-utf8-without-bom`](source-utf8-without-bom.md) - UTF-8 text in a unit without a byte order mark or {$CODEPAGE UTF8}: dcc reads it in the ANSI code page and string literals compile garbled
 * [`sql-add-without-clear`](sql-add-without-clear.md) - SQL.Add on a query whose SQL is not cleared before the first Add of the routine, followed by Open / ExecSQL / Execute / Prepare: the text is appended to the previous statement. Not reported for a parameter, a freshly created local or inside a with block
 * [`sql-cursor-not-closed`](sql-cursor-not-closed.md) - Firebird cursor that is opened and never closed
 * [`sql-date-primary-key`](sql-date-primary-key.md) - SQL primary key is a date or a time
+* [`sql-foreign-key-missing`](sql-foreign-key-missing.md) - SQL column is named after the key of another table and has no foreign key
 * [`sql-hidden-exception`](sql-hidden-exception.md) - Firebird WHEN ANY DO handler that does nothing hides every error
 * [`sql-insert-without-columns`](sql-insert-without-columns.md) - SQL INSERT without a column list depends on the column order of the table
 * [`sql-join-without-condition`](sql-join-without-condition.md) - SQL FROM lists two tables and no condition joins them
@@ -286,6 +290,9 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`try-except-swallowed`](try-except-swallowed.md) - try..except swallows the exception (no raise/log)
 * [`ui-access-in-thread`](ui-access-in-thread.md) - UI access (.Caption :=, .SetFocus, Application.ProcessMessages, ...) in thread code named in the same file: Execute of a class whose ancestry in that file reaches a \*thread\* name, or a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future or TParallel.For; never needs an index
 * [`ui-call-in-console-or-service`](ui-call-in-console-or-service.md) - Dialog call proven reachable from a console program's main block or a Windows service method
+* [`ui-call-reachable-in-console-or-service`](ui-call-reachable-in-console-or-service.md) - Dialog reachable from a console program or a Windows service through other units (index walk: interface / virtual dispatch, any depth, initialization sections)
+* [`ui-handler-reaches-blocking-wait`](ui-handler-reaches-blocking-wait.md) - An event of a form reaches Sleep, WaitFor or a similar wait through other routines -- the window stands still
+* [`unbalanced-begin-end`](unbalanced-begin-end.md) - Unbalanced begin/end
 * [`unchecked-conversion`](unchecked-conversion.md) - User input (a control's Text, a grid cell, ParamStr) is converted straight away: invalid text raises EConvertError. Use TryStrToInt/StrToIntDef (TryStrToFloat, TryStrToDate ...) or wrap the conversion in a try..except that tells the user what is wrong.
 * [`unconditional-recursion`](unconditional-recursion.md) - Routine calls itself on every path -- it recurses until the stack overflows
 * [`unrelated-class-cast`](unrelated-class-cast.md) - Hard cast between two classes neither of which descends from the other
@@ -293,6 +300,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`unsigned-compare-always-true`](unsigned-compare-always-true.md) - Unsigned value compared with 0 or with its own type maximum (>= 0 / \<= 255 on a Byte are always true, \< 0 / > 255 always false) -- the test can never decide anything; check for a signed/unsigned mix-up.
 * [`uppercase-compare-always-false`](uppercase-compare-always-false.md) - UpperCase/LowerCase(...) compared to a literal in the opposite case -- the two can NEVER be equal, so '=' is always False and '\<>' always True. Correct the literal's case to match the conversion (or use SameText if a case-insensitive match was intended).
 * [`uppercase-compare`](uppercase-compare.md) - UpperCase/LowerCase(...) compared to a string literal allocates a new string on every evaluation -- SameText compares in place and is clearer. (The literal's case agrees with the conversion here, so the comparison is correct; a literal in the OPPOSITE case is reported separately as uppercase-compare-always-false.)
+* [`user-input-inside-transaction`](user-input-inside-transaction.md) - Application.ProcessMessages or a dialog lets the user click while a database transaction is open, directly or through calls
 * [`variant-record-punning`](variant-record-punning.md) - A field of a variant record read through the variable, field or Self that last wrote ANOTHER branch of the same variant part (on some path of the routine): the branches share storage, so the read reinterprets the bytes written -- type punning; needs the index (variant\_path, 1.63)
 * [`virtual-method-in-constructor`](virtual-method-in-constructor.md) - Virtual/dynamic method called from a constructor
 * [`wait-while-holding-lock`](wait-while-holding-lock.md) - Blocking call (Synchronize, WaitFor, Sleep, SendMessage, dialog) while a lock is held -- risk of deadlock
@@ -323,6 +331,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`too-many-exit-points`](too-many-exit-points.md) - Routine has too many Exit statements
 * [`too-many-locals`](too-many-locals.md) - Routine has too many local variables
 * [`too-many-parameters`](too-many-parameters.md) - Routine has too many parameters
+* [`unit-too-large`](unit-too-large.md) - Unit exceeds N source lines
 
 ## concurrency
 
@@ -408,6 +417,20 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`missing-doc`](missing-doc.md) - Public declaration has no DocInsight doc-comment
 * [`param-name-mismatch`](param-name-mismatch.md) - Implementation parameter named differently from the declaration it implements; Help Insight and \<param> doc comments show the declared name
 
+## field repo
+
+* [`repo-constraint-without-message`](repo-constraint-without-message.md) - UNIQUE, CHECK or foreign-key constraint without a DL\_ERROR\_MESSAGES row (the user sees the raw database error)
+* [`repo-derived-field-editable`](repo-derived-field-editable.md) - Grid column bound to a calculated, lookup or aggregate repository field (FIELD\_KIND 2-5) that the user can edit
+* [`repo-displayformat-drift`](repo-displayformat-drift.md) - DisplayFormat / EditFormat of a field or grid column differs from the field repository
+* [`repo-enum-drift`](repo-enum-drift.md) - Delphi enum of an ISENUM repository field has other members than its DL\_ENUMVALUES rows
+* [`repo-field-unused`](repo-field-unused.md) - Field repository field that no control, grid column, lookup, persistent field or code of the project uses
+* [`repo-generator-drift`](repo-generator-drift.md) - UpdateOptions.GeneratorName of a dataset differs from the generator the field repository records
+* [`repo-handler-orphan`](repo-handler-orphan.md) - Field repository handler body without its DFM event binding, or a DFM handler on a field whose repository body is empty
+* [`repo-key-field-drift`](repo-key-field-drift.md) - UpdateOptions.KeyFields of a dataset differs from DL\_DATASETS\_INFO.KEY\_FIELD
+* [`repo-lookup-dataset-missing`](repo-lookup-dataset-missing.md) - Field repository lookup row whose LOOKUP\_DATASET names a component that no form of the project declares
+* [`repo-lookup-keyfields-drift`](repo-lookup-keyfields-drift.md) - Lookup field whose KeyFields / LookupKeyFields / LookupResultField differs from the field repository (SOURCEKEY / DESTKEY / DESTVALUE)
+* [`repo-visible-drift`](repo-visible-drift.md) - Visible of a field or grid column disagrees with the VISIBLE flag of the field repository
+
 ## firedac
 
 * [`calc-field-read-before-calculated`](calc-field-read-before-calculated.md) - The OnCalcFields handler of a dataset reads a calculated field (FieldKind = fkCalculated in the .dfm) before it assigns it: the dataset cleared it, so the read sees Null
@@ -463,6 +486,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`reserved-word-casing`](reserved-word-casing.md) - Reserved words must be lowercase
 * [`type-name-prefix`](type-name-prefix.md) - Type name must carry the configured prefix
 * [`type-name-suffix`](type-name-suffix.md) - Naming: an attribute class should end in Attribute (it is then written \[Name] in an attribute list); a class or record helper should end in Helper.
+* [`unit-name-matches-file`](unit-name-matches-file.md) - Unit name must equal the file base name
 
 ## other
 
@@ -503,6 +527,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`sizeof-pointer-assumption`](sizeof-pointer-assumption.md) - SizeOf(Pointer) compared to a literal -- breaks on Win32 vs Win64. Guard with {$IFDEF WIN64} or compare to SizeOf of a platform-aware type.
 * [`unsafe-string-api`](unsafe-string-api.md) - Unsafe PChar string routine -- no length bound. Use System.AnsiStrings or TStringHelper equivalents.
 * [`win64-pointer-cast`](win64-pointer-cast.md) - Pointer cast to a 32-bit integer type -- unsafe on Win64
+* [`writeln-in-gui-app`](writeln-in-gui-app.md) - Write / WriteLn in a program without a console
 
 ## policy
 
@@ -512,6 +537,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`disallowed-name`](disallowed-name.md) - Use of an identifier the project configuration disallows -- see the configured reason
 * [`disallowed-type`](disallowed-type.md) - Use of a type the project configuration disallows -- see the configured reason
 * [`file-header`](file-header.md) - File does not start with the configured header (lint config key header, else drag-lint-header.txt)
+* [`source-non-ascii`](source-non-ascii.md) - Source byte that is not 7-bit ASCII (policy for ASCII-only code bases), one finding per line, and a byte order mark
 
 ## project wide
 
@@ -563,13 +589,37 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`quit-from-thread`](quit-from-thread.md) - Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM\_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref\_types) and the library index
 * [`read-never-assigned`](read-never-assigned.md) - A field or global variable is read but nothing in the project assigns or creates it -- every read sees 0 / nil / empty. Writes through a hard cast T(X).F, an out / var argument, SetLength / Inc, a property write accessor, with, @, an initialiser, absolute or an initialization section count; published, default-section (DFM-streamed) and record fields and typed constants are never reported
 * [`repeated-string-literal`](repeated-string-literal.md) - The same string literal of 9 or more characters is typed at 5 or more sites
+* [`repo-caption-drift`](repo-caption-drift.md) - A DisplayLabel or grid column Caption that differs from the field repository
+* [`repo-grid-column-unknown-field`](repo-grid-column-unknown-field.md) - A live grid column bound to a field the field repository does not have for its table
+* [`repo-persistent-field-unknown`](repo-persistent-field-unknown.md) - A persistent data field the field repository does not have for its table
+* [`repo-required-not-honoured`](repo-required-not-honoured.md) - A NOT NULL repository column whose persistent field does not say Required = True
+* [`repo-size-drift`](repo-size-drift.md) - A TStringField.Size or grid column MaxLength that differs from the repository CHAR\_LENGTH
+* [`repo-update-table-drift`](repo-update-table-drift.md) - An UpdateTableName that differs from the table the field repository recorded for the dataset
+* [`reset-misses-field`](reset-misses-field.md) - A parameterless Clear / Reset / Initialize sets most fields of its class to fixed values but leaves one out that other code changes -- the old value survives the reset
 * [`rtti-unavailable`](rtti-unavailable.md) - A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind
+* [`schema-length-bound`](schema-length-bound.md) - Copy(x, i, N) assigned to a resolved column target, or .Size / .MaxLength := N on a resolved field, where N exceeds the column's char length in the field repository; or a DFM TStringField / TWideStringField whose Size (default 20) differs from it
+* [`schema-maxlen-drift`](schema-maxlen-drift.md) - A \<TABLE>\_\<FIELD>\_MAXLEN constant differs from the column's char length in the field repository, or a string literal longer than the char length is assigned to a resolved column target (link-orm field / property, DFM persistent field, FieldByName on a dataset whose table the .dfm names)
+* [`schema-precision-loss`](schema-precision-loss.md) - A field read that loses digits of the column: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34) (field repository)
+* [`schema-required-not-set`](schema-required-not-set.md) - An INSERT that leaves out a NOT NULL column without default, trigger or sequence (field repository)
+* [`schema-type-mismatch`](schema-type-mismatch.md) - A field accessor or persistent field class that clashes with the column type in the field repository
+* [`schema-unknown-column`](schema-unknown-column.md) - A field, select item or INSERT column that the table does not have in the field repository
+* [`sent-not-handled`](sent-not-handled.md) - A protocol command (enum value) the project sends through a transport unit (Pipes.\* / uPipe\* / uBroadcast\*) that the counterpart index never handles; lint-all with --counterpart-db \<index> only
 * [`side-effect-in-short-circuit`](side-effect-in-short-circuit.md) - A routine with a PROVEN effect is called in the right operand of a Boolean and/or -- short-circuit evaluation skips it whenever the left operand decides the result
 * [`speculative-generality`](speculative-generality.md) - An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default
+* [`ui-access-in-thread-transitive`](ui-access-in-thread-transitive.md) - A TThread.Execute reaches, through resolved calls not marshalled by Synchronize/Queue, a routine that touches the UI -- the call path is printed
+* [`ui-access-in-thread-typed`](ui-access-in-thread-typed.md) - Thread code (Execute of any TThread descendant, a lambda or routine passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) reads, writes or calls a member of a receiver whose static type descends from TControl, TCustomForm, TFmxObject, or is TApplication/TScreen, directly or over resolved calls, outside Synchronize/Queue; needs a 1.44 index (ref\_types) and the library index; a thread class nothing constructs is labelled (class never constructed) and reported as a hint
+* [`unit-not-in-dpr`](unit-not-in-dpr.md) - Unit in the compile closure (library / third-party roots excluded) but not listed in the .dpr / .dproj
+* [`unit-not-in-library`](unit-not-in-library.md) - Third-party unit the project compiles via its search path is neither a project member nor in the library
+* [`unit-used-by-no-unit`](unit-used-by-no-unit.md) - Unit is listed only by the program file and nothing reaches it (no uses, no reference, no self-registration)
 * [`unused-enum-value`](unused-enum-value.md) - An enum value nothing in the project names, in an enum type with no implicit use (Low/High, Succ/Pred, casts, Ord, RTTI, a streamed property) -- one finding per value, the decision per type. A filler value named for its own ordinal (Dummy0 at 0) is exempt; one dl:ok on the TYPE line reviews every value
 * [`unused-global`](unused-global.md) - A unit-level const, var or type (interface or implementation section), or an implementation-only free function / procedure (1.51), that no ref names -- implementation-section ones are unit-private so the check is exact; interface-section const/var/type need no ref in ANY file. Name-keyed and conservative; ON by default; an interface symbol of a unit other projects list (dl:shared header or a manifest project whose index holds the unit) is reported only when none of them names it, and not at all when one of their indexes is missing or stale, or when a project with no index found in the repository lists the unit (1.68 NOISE-2)
 * [`unused-private-member`](unused-private-member.md) - Private member is never referenced
+* [`unused-public-symbol`](unused-public-symbol.md) - Public symbol is never referenced
+* [`unused-unit-in-uses`](unused-unit-in-uses.md) - Unit in uses is never referenced
 * [`upcast-then-downcast`](upcast-then-downcast.md) - TLeaf(TBase(x)) or (x as TBase) as TLeaf where x already is a TBase: the inner cast adds nothing and the outer one is unchecked narrowing; needs a 1.44 index (ref\_types)
+* [`used-unit-not-resolvable`](used-unit-not-resolvable.md) - Used unit resolves to no known unit (project/library/alias)
+* [`uses-global-census`](uses-global-census.md) - How many of a used unit's globals and consts this unit actually draws, against how many that unit declares -- acknowledge a travels-together pair with // dl:unit \<unit> accepted
+* [`uses-movable-to-implementation`](uses-movable-to-implementation.md) - Interface uses entry is needed only by the implementation section -- move it to cut coupling and compile time
 * [`virtual-never-overridden`](virtual-never-overridden.md) - Virtual method with no override anywhere in the project -- the virtual dispatch buys nothing
 * [`with-on-temporary`](with-on-temporary.md) - with TFoo.Create do where the body never frees the object and no owner takes it: the only name it had is gone, so it leaks; needs a 1.44 index (ref\_types)
 
@@ -655,6 +705,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`review-marker-malformed`](review-marker-malformed.md) - dl:ok names something that is not a rule id -- the marker suppresses nothing
 * [`review-marker-placeholder-hash`](review-marker-placeholder-hash.md) - dl:ok carries a placeholder or malformed @hash (e.g. @0000) -- it suppresses nothing; re-record it with `allow`
 * [`review-marker-reason-unreviewed`](review-marker-reason-unreviewed.md) - dl:ok reason has no REVIEWED \<yyyy-mm-dd> stamp, or it is older than max\_age\_days -- re-read the reason and re-stamp it
+* [`review-marker-remeasured`](review-marker-remeasured.md) - dl:ok marker still valid but stamped under the 1.51.0 hash or an older measure algorithm -- re-measured under the v2 hash; re-stamp with `allow` (OFF: a default run prints one stderr summary line instead)
 * [`review-marker-stale`](review-marker-stale.md) - dl:ok marker no longer matches the line it reviews -- the finding is reported again; re-review and re-mark
 * [`review-marker-unused`](review-marker-unused.md) - dl:ok marker records a finding that no longer occurs -- remove the marker
 
@@ -771,6 +822,8 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`tab-character`](tab-character.md) - A source line holds a TAB character: one finding per line, at the first TAB. tab\_width (thresholds."tab-character.tab-width", default 8) sets the stops the fix expands to
 * [`trailing-whitespace`](trailing-whitespace.md) - A source line ends in a space or a TAB. The content lines of a '''multi-line string are data and are not reported
 * [`type-alias-not-distinct`](type-alias-not-distinct.md) - A plain alias of a named integer or string type (TPlanID = TSystID): the two are interchangeable, so ids of two kinds mix. Write = type X for a distinct type
+* [`unit-missing-from-uses`](unit-missing-from-uses.md) - An identifier no declaration in scope explains but that a unit the file does not use declares in its interface -- names the unit and the uses clause to add it to (interface when the name is used there, else implementation; cycle-checked)
+* [`uses-not-alphabetical`](uses-not-alphabetical.md) - A unit's uses clause not in alphabetical order inside one group (a comment, a directive or a blank line starts a new group, and so does a change of namespace root: Winapi / System / Vcl / own units are never compared; programs, libraries and packages are not checked; silent when the index shows two units it would swap declare one name or a helper for one type). Reported only in a unit whose same-group pairs are already at least threshold % in order (a slip in a sorted unit); threshold 0 reports every unsorted group. Style policy, OFF by default; the fix is risky (the last unit wins a name clash, and the order is the initialization order) and manual-only
 * [`with-multiple-items`](with-multiple-items.md) - 'with A, B do' lists multiple objects -- name resolution is highly ambiguous; use explicit qualified access.
 * [`with-statement`](with-statement.md) - 'with' statement makes symbol scope ambiguous
 * [`write-only-property`](write-only-property.md) - Property has a write accessor but no read accessor

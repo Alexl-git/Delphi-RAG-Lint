@@ -36,12 +36,13 @@ type
     procedure ReadCatalogue;
     procedure KeepReports(const pExample: TRuleExample; pWrong: Boolean; const pRules: TArray<string>);
     procedure LintAlone(pExample: TRuleExample);
-    function SharesProject(const pExample: TRuleExample): Boolean;
+    class function SharesProject(const pExample: TRuleExample): Boolean;
     procedure LintTogether(pWrong: Boolean);
     procedure LintFolder(pWrong: Boolean; const pExtraRules: string);
     procedure LintWithConfig(const pExample: TRuleExample; pWrong: Boolean);
     function ExtraRule(const pExample: TRuleExample): TArray<string>;
     function ConfigFile(const pExample: TRuleExample): string;
+    function LibraryIndex: string;
     function CompileOne(const pFolder, pSource: string; pWithHints: Boolean): string;
     procedure LintProject(const pExample: TRuleExample; pWrong: Boolean);
     function CompileSnippets(pWrong: Boolean): string;
@@ -93,6 +94,7 @@ implementation
 uses
   System.IOUtils,
   System.JSON,
+  System.RegularExpressions,
   System.StrUtils,
   System.Threading,
   FeatureGen.Output,
@@ -108,6 +110,8 @@ const
   WHOLE_PROGRAM: array[0..2] of string = ('unit-used-by-no-unit', 'unused-public-symbol', 'used-unit-not-resolvable');
   STUDIO = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';  { the installed Delphi, as in DLT.Fix.Common }
   COMPILE_TIMEOUT_MS = 240000;
+  PROJECT_TEXT = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>%s</MainSource></PropertyGroup><ItemGroup>'
+    + '<DelphiCompile Include="%s"><MainSource>MainSource</MainSource></DelphiCompile>%s</ItemGroup></Project>';
   WORKERS = 2;  { compilers at a time; more would starve the other test shards }
   DB_NAME = 'example.sqlite';
   EXPLAINED = 'double-free';
@@ -129,6 +133,15 @@ begin
   Result:= False;
   for var Source: TExampleSource in ExampleSources(pExample, True) + ExampleSources(pExample, False) do
     Result:= Result or not (Source.FileName.StartsWith('Ex_') and Source.FileName.EndsWith('.pas'));
+end;
+
+{ The member entries of the units that a program names with their file. }
+function MembersOf(const pProgram: string): string;
+begin
+  var Members: TArray<string>:= nil;
+  for var Member: TMatch in TRegEx.Matches(pProgram, ' in ''([^'']+)''') do
+    Members:= Members + ['<DCCReference Include="' + Member.Groups[1].Value + '"/>'];
+  Result:= string.Join('', Members);
 end;
 
 { A folder of its own, outside the two common folders: the example is not linted together with the others. }
@@ -179,15 +192,16 @@ begin
 end;
 
 /// <summary>True: a project-scope example of one snippet unit without a configuration; it is indexed together with the others of its kind.</summary>
-function TDLTV280ExamplesTest.SharesProject(const pExample: TRuleExample): Boolean;
+class function TDLTV280ExamplesTest.SharesProject(const pExample: TRuleExample): Boolean;
 begin
-  Result:= pExample.ProjectScope and (pExample.NoProof = '') and (pExample.Config = '');
+  Result:= pExample.ProjectScope and (pExample.NoProof = '') and (pExample.Config = '') and not pExample.UsesLibrary;
   for var Wrong: Boolean:= False to True do
   begin
     var Sources: TArray<TExampleSource>:= ExampleSources(pExample, Wrong);
     Result:= Result and (Length(Sources) = 1) and Sources[0].FileName.StartsWith('Ex_') and Sources[0].FileName.EndsWith('.pas');
   end;
 end;
+
 /// <summary>Indexes one side of the examples that can share a project as one project, and lints it once.</summary>
 /// <remarks>Saves minutes: the start of an index run costs far more than one small unit. An example that is not clean
 /// in the company of the others is linted again by itself, and only that run counts.</remarks>
@@ -318,6 +332,14 @@ begin
   if FEnabled.ContainsKey(pExample.Rule) and not FEnabled[pExample.Rule] then Result:= ['--enable', pExample.Rule];
 end;
 
+/// <summary>The index of the stand-in library: a few declarations of the RTL, the VCL and FireDAC; built at the first call.</summary>
+function TDLTV280ExamplesTest.LibraryIndex: string;
+begin
+  Result:= TPath.Combine(FWork, 'library.sqlite');
+  if not TFile.Exists(Result) then
+    TDLEngine.Run(['index', TDLPaths.Repo('tests\fixtures\v280examples28\library'), '--db', Result], FWork);
+end;
+
 /// <summary>The configuration file of the example; the empty one when its header names none.</summary>
 function TDLTV280ExamplesTest.ConfigFile(const pExample: TRuleExample): string;
 begin
@@ -331,21 +353,38 @@ procedure TDLTV280ExamplesTest.LintProject(const pExample: TRuleExample; pWrong:
 begin
   var Folder: string:= ProjectFolder(FWork, pExample, pWrong);
   var Units: string:= '';
+  var Members: string:= '';
   var Main: string:= '';
+  var Project: string:= '';
   for var Source: TExampleSource in ExampleSources(pExample, pWrong) do
     if Source.FileName.EndsWith('.dpr') then
       Main:= Source.FileName
+    else if Source.FileName.EndsWith('.dproj') then
+      Project:= Source.FileName
     else if Source.FileName.EndsWith('.pas') then
+    begin
       Units:= Units + (if Units = '' then '' else ',') + #13#10'  ' + TPath.GetFileNameWithoutExtension(Source.FileName) + ' in ''' + Source.FileName + '''';
+      Members:= Members + '<DCCReference Include="' + Source.FileName + '"/>';
+    end;
   if Main = '' then
   begin
     Main:= 'Example.dpr';
     TFile.WriteAllText(TPath.Combine(Folder, Main), 'program Example;'#13#10#13#10'uses' + Units + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
   end;
+  if Project = '' then
+  begin
+    if Main <> 'Example.dpr' then Members:= MembersOf(TFile.ReadAllText(TPath.Combine(Folder, Main), TEncoding.ASCII));
+    Project:= TPath.ChangeExtension(Main, '.dproj');
+    TFile.WriteAllText(TPath.Combine(Folder, Project), Format(PROJECT_TEXT, [Main, Main, Members]), TEncoding.ASCII);
+  end;
   BuildExampleRepository(Folder);
-  TDLEngine.Run(['index', '--project', TPath.Combine(Folder, Main), '--db', TPath.Combine(Folder, DB_NAME)], FWork);
-  var Args: TArray<string>:= ['lint-all', '--db', TPath.Combine(Folder, DB_NAME), '--project', TPath.Combine(Folder, Main), '--json', '--library-db', 'none', '--config',
-    ConfigFile(pExample), '--rules-dir', TDLPaths.Repo('rules')];
+  { the index is where the engine looks for it, so that it finds the settings file of the project next to it }
+  var Db: string:= TPath.Combine(TPath.Combine(Folder, '_D-RAG'), TPath.ChangeExtension(Project, '.sqlite'));
+  TDirectory.CreateDirectory(TPath.GetDirectoryName(Db));
+  var LibDb: string:= if pExample.UsesLibrary then LibraryIndex else 'none';
+  TDLEngine.Run(['index', '--project', TPath.Combine(Folder, Project), '--db', Db, '--library-db', LibDb], FWork);
+  var Args: TArray<string>:= ['lint-all', '--db', Db, '--project', TPath.Combine(Folder, Project), '--json', '--library-db', LibDb, '--config', ConfigFile(pExample),
+    '--rules-dir', TDLPaths.Repo('rules')];
   var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args + ExtraRule(pExample), FWork).StdOut);
   Assert.IsTrue(Found.Parsed, 'lint-all gave no JSON for ' + pExample.Rule);
   var Rules: TArray<string>:= nil;

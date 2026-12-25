@@ -37,11 +37,16 @@ from it the README of this folder, the wiki pages `Rule-Examples*`, the website 
 | `wrong-no-compile: <why>` | only the wrong version does not compile, for example because newer compilers refuse it |
 | `no-proof: <why>` | the test cannot check the pair with the rule: it would need 1500 lines, a binary file or a build. Only then |
 | `config: <JSON>` | the lint configuration for the example: a rule that is silent without a policy, or a lower limit that keeps the example short |
+| `library: yes` | with `scope: project`: the rule needs to know RTL or VCL classes. The test then uses the small stand-in units of `tests\fixtures\v280examples28\library` as the library index; add a class there when one is missing |
 
 ## The code
 
 * A block may carry a file name: ` ```text Shapes.inc `. Several units, a form or an include file make one example together;
   a form gets the name of the unit before it, and a form alone gets an empty unit. Such an example is compiled by itself, so its unit names need not be unique.
+* With `scope: project` the test writes a program and a project file around the units. An example may bring its own `.dpr`; then the
+  units that the `.dpr` names are the members of the project. It may bring its own `.dproj` too.
+* A block ` `	ext Repository.txt ` stands for the database. Each line is one row of the field repository:
+  `TABLE: COLUMN=value, COLUMN=value`, no comma inside a value. The test builds the repository beside the project.
 * About 15 lines. Realistic, with neutral names; no code from other projects.
 * The wrong version is what people really write. The right version is what a good Delphi developer would write, not the
   shortest text that keeps the rule quiet.
@@ -63,7 +68,9 @@ from it the README of this folder, the wiki pages `Rule-Examples*`, the website 
   to write instead.
 * Habits that keep the default rules quiet: parameters start with `A`; text files are read and written with
   `TEncoding.UTF8`; large numbers are named constants; no variables at unit level; a thread body has its own `try..except`.
-* An example with `scope: project` knows no RTL types, because the test uses no library index. Declare a small class of your own.
+* An example with `scope: project` knows no RTL types, because the test uses no library index. Declare a small class of
+  your own, or write `library: yes` when the rule is about the RTL or VCL class itself.
+
 ## What the test checks
 
 * Its rule reports the wrong version. With the default rules switched on, no other rule does, except those in `also`.

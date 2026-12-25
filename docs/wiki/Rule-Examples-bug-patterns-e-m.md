@@ -2320,6 +2320,32 @@ begin
 end;
 ```
 
+## format-specifier-type-mismatch
+
+Format() specifier type does not match the literal argument
+
+%d takes a number, and '3' in quotes is a text. The compiler does not look into the string, so Format raises an exception when the line runs.
+
+Default: ON, error. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function ShopsText(const ACity: string): string;
+begin
+  Result := Format('%s has %d shops', [ACity, '3']);
+end;
+```
+
+**Right**
+
+```pascal
+function ShopsText(const ACity: string): string;
+begin
+  Result := Format('%s has %d shops', [ACity, 3]);
+end;
+```
+
 ## format-string-not-formatted
 
 Format string has no '%' specifier -- nothing is formatted; use the string directly or add the missing specifier.

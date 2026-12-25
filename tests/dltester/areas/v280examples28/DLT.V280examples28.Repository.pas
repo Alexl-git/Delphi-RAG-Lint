@@ -40,7 +40,7 @@ begin
     Columns:= Columns + [Pair.Substring(0, Pair.IndexOf('='))];
     Marks:= Marks + [':P' + Length(Columns).ToString];
   end;
-  pQuery.SQL.Text:= Format('insert into %s (%s) values (%s)', [pLine.Substring(0, Colon), string.Join(', ', Columns), string.Join(', ', Marks)]);
+  pQuery.SQL.Text:= Format('insert into %s (%s) values (%s)', [pLine.Substring(0, Colon), string.Join(', ', Columns), string.Join(', ', Marks)]);  // dl:ok sql-injection-format@efba -- REVIEWED 2026-12-25 EXAMPLES28: table and column names stand in an example page of this repository; the values are parameters
   for var I: Integer:= 0 to High(Pairs) do
     pQuery.ParamByName('P' + (I + 1).ToString).AsString:= Pairs[I].Substring(Pairs[I].IndexOf('=') + 1);
   pQuery.ExecSQL;

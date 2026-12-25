@@ -1124,6 +1124,52 @@ begin
 end;
 ```
 
+## raise-in-except-without-inner
+
+raise of a new exception built from E.Message / E.ClassName inside an except handler without passing E as the inner exception (use Exception.RaiseOuterException)
+
+The new exception keeps only the text of the first one. Its class and the place where it happened are missing in the log.
+
+Default: ON, hint. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  ESettings = class(Exception);
+
+procedure ReadSettings(ALines: TStringList; const AFileName: string);
+begin
+  try
+    ALines.LoadFromFile(AFileName, TEncoding.UTF8);
+  except
+    on E: EStreamError do
+      raise ESettings.Create('The settings cannot be read: ' + E.Message);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  ESettings = class(Exception);
+
+procedure ReadSettings(ALines: TStringList; const AFileName: string);
+begin
+  try
+    ALines.LoadFromFile(AFileName, TEncoding.UTF8);
+  except
+    on EStreamError do
+      Exception.RaiseOuterException(ESettings.Create('The settings cannot be read'));
+  end;
+end;
+```
+
+**Delphi 5**
+
+InnerException came with Delphi 2009. In older versions the first form is the best there is.
+
 ## raise-in-finally
 
 raise inside a finally block masks the in-flight exception

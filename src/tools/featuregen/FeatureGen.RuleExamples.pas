@@ -53,6 +53,8 @@ type
     NoProof: string;
     /// <summary>The lint configuration the example is checked with, JSON; '' = the defaults.</summary>
     Config: string;
+    /// <summary>True: the example is checked with an index of a small stand-in library; needs ProjectScope.</summary>
+    UsesLibrary: Boolean;
     /// <summary>The blocks of the section Wrong.</summary>
     Wrong: TArray<TExampleBlock>;
     /// <summary>The blocks of the section Right.</summary>
@@ -193,6 +195,8 @@ begin
       pExample.ProjectScope := True
     else if lKey = 'no-compile' then
       pExample.NoCompile := lValue
+    else if (lKey = 'library') and (lValue = 'yes') then
+      pExample.UsesLibrary := True
     else if lKey = 'config' then
       pExample.Config := lValue
     else if lKey = 'no-proof' then
