@@ -1,0 +1,43 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290Fev29aTest.D1_Describe
+TDLV290Fev29aTest.D2_Info
+TDLV290Fev29aTest.M1_DryRun
+TDLV290Fev29aTest.M2_Apply
+TDLV290Fev29aTest.M3_FromSchema2
+TDLV290Fev29aTest.M4_Backup
+TDLV290Fev29aTest.S10_OldSchema
+TDLV290Fev29aTest.S11_Usage
+TDLV290Fev29aTest.S12_DatasetEvent
+TDLV290Fev29aTest.S13_AnyEventOnServer
+TDLV290Fev29aTest.S14_Regenerated
+TDLV290Fev29aTest.S1_List
+TDLV290Fev29aTest.S2_UserInterfaceName
+TDLV290Fev29aTest.S3_HandSetSurvives
+TDLV290Fev29aTest.S4_Derive
+TDLV290Fev29aTest.S5_NeverStale
+@TDLV290Fev29aTest.S6_NotUserInterface
+	.comment
+	.declared
+	.declared in a list
+	.inline
+	.longer name
+	.macro
+	.member
+	.memory table
+	.own routine
+	.string
+@TDLV290Fev29aTest.S7_UserInterface
+	.branch
+	.case
+	.member
+	.object
+	.prefix
+	.type
+	.unit
+@TDLV290Fev29aTest.S8_WrongSet
+	.form
+	.no code
+	.no side
+	.side
+TDLV290Fev29aTest.S9_DatasetHome

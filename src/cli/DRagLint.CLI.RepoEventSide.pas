@@ -39,7 +39,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- opens the repository of that schema
   DRagLint.FieldRepo.EventSide;
 
 const

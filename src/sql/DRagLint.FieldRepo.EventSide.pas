@@ -16,7 +16,7 @@ uses
   System.SysUtils,
   System.JSON,
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.Schema;
+  DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- the side rows are a table of that schema
 
 const
   /// <summary>Values of DL_EVENT_SIDES.SIDE.</summary>
@@ -107,12 +107,6 @@ type
 /// <returns>The full path of EVENT_UI_NAMES_FILE beside the program; the file may be missing.</returns>
 function EventUiNamesFile: string;
 
-/// <summary>Rule D1 for one event.</summary>
-/// <param name="pScope">Field, a layout type or View.</param>
-/// <param name="pEvent">The event name.</param>
-/// <param name="pReason">Out: why.</param>
-/// <returns>client or both; server alone is only set by hand.</returns>
-function DeriveEventSide(const pScope, pEvent: string; out pReason: string): string;
 /// <summary>Every event with stored code and the side that runs it: the hand-set side, else the one rule D1 gives now.</summary>
 /// <param name="pRepo">An open repository of any schema.</param>
 /// <param name="pOwner">Only this table (or form, for scope View); '' = all.</param>
@@ -166,7 +160,7 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
-  DRagLint.FieldRepo.Kinds;
+  DRagLint.FieldRepo.Kinds; // dl:unit DRagLint.FieldRepo.Kinds accepted -- its event columns are the events this unit lists
 
 const
   REASON_CLIENT_EVENT = 'display, grid and editor events run in the client';
@@ -377,6 +371,7 @@ begin
   Result := ExtractFilePath(ParamStr(0)) + EVENT_UI_NAMES_FILE;
 end;
 
+{ Rule D1 for one event: client or both; server alone is only set by hand. }
 function DeriveEventSide(const pScope, pEvent: string; out pReason: string): string;
 var
   VEvent: TFrEventColumn;
@@ -595,7 +590,7 @@ begin
   Result := Default(TFrEventSideCounts);
   for VEvent in pEvents do
   begin
-    if VEvent.Side = EVENT_SIDE_CLIENT then  // dl:ok prefer-case@c8c4 -- REVIEWED 2026-12-25 FEV29-A: the compared name and the constants are strings, a case statement does not take them
+    if VEvent.Side = EVENT_SIDE_CLIENT then
       Inc(Result.Client)
     else if VEvent.Side = EVENT_SIDE_SERVER then
       Inc(Result.Server)
