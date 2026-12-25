@@ -10051,7 +10051,7 @@
         "what": "`drag-lint lint-all --db <db> --fix` proposes an automatic repair for every fixable finding in the project, and every proposed fix carries a tier: `certain` (drag-lint proved it safe, a batch `--apply` writes it), `possible` (a safety net refused it, for example the name is also used in a string or through RTTI; the row says which) or `suggestion` (a hint only, never written). `--diff` prints the edits as a diff and `--preview-json` prints them as one refactor-preview/1 JSON document; neither writes a file.",
         "when": "Use it before a whole-project fix, to see exactly what a batch `--apply` would change and why a finding was left alone. It is also the answer to \"why was this finding not fixed\": look at its `fix_tier` and `possible_reason` in `--fix --json`.",
         "example": "```text\ndrag-lint lint-all --db demo.sqlite --fix --diff\n--- Demo.pas\n+++ Demo.pas\n-    procedure Fill(pCount: Integer);\n+    class procedure Fill(pCount: Integer); static;\n```\n\nprints the proposed edit and writes nothing. `lint-all --db demo.sqlite --fix --json` lists each finding with `\"fix_tier\": \"certain\"` (or `none` when the rule has no fix, as for an invalid Format specifier).",
-        "flags": "--fix proposes the repairs (a dry run). --diff prints them as a diff. --preview-json prints one refactor-preview/1 document instead. --json adds fix_tier, possible_reason and suggestion to each row. --apply writes the certain tier only; --apply never writes a possible or suggestion row."
+        "flags": "--fix proposes the repairs (a dry run). --diff prints them as a diff. --preview-json prints one refactor-preview/1 document instead. --json adds fix_tier, possible_reason and suggestion to each row. --apply writes the certain tier only; --apply never writes a possible or suggestion row. `--fix-rule <id>` writes the possible fixes of that rule; without it each one held back is named on stderr with its reason."
       },
       "wikiPage": "autofix-tiers",
       "surfaces": [
@@ -10079,10 +10079,10 @@
       "audience": "both",
       "related": ["autofix-wave", "fix-all-in-project"],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "dc70d279c6ccea27ec2b9246a019ba122536d57587a649df584291ec4b5c5dc2"
+        "build": "2.7.0",
+        "surfaceHash": "3065f0f2313cd08bf99605e2b532d067ad01e04723effe909c064ca81d4bc068"
       }
     },
     {

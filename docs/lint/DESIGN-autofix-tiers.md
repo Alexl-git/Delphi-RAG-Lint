@@ -257,3 +257,19 @@ the platform library once (as DLT.T4fs13 does).
   ansi-misfit guard; no new code.
 * Code: `src\lint\DRagLint.Lint.FixTier.pas` (tables, nets, tier book), the `--fix` step of
   `DRagLint.CLI.FinalizeAndOutput` (pre-fix nets, `ResolveFixTiers`, `FixTierSummaryLine`, `EmitFixDiff`).
+
+## 10. Proofs per place (2.8)
+
+* `DRagLint.Lint.FixPlace.WhyPossible(finding)` answers '' when the fix of a result-changing rule changes nothing at this place, else the
+  reason. `TFixNets.PreReason` asks it for the rules of RESULT_CHANGING_RULES / _MORE / UNPROVEN_RULES. The rules with a proof are in
+  PROVED_AT_PLACE; the others have one sentence in NEVER saying what the fix always changes.
+* `DRagLint.Lint.FixUsesOrder` proves that a moved unit leaves the order of the initialization code alone. Model: depth-first post-order
+  over the uses clauses. If each unit with code that M brings in is already brought in by an earlier unit A of the clause (and neither
+  reaches the host), the units left for M run no code, so their position is not felt. A library unit counts as one with code and is not
+  followed: it has to be named by a project unit on the way of A.
+* An "act" is a node that may run foreign code or store through a reference (`CollectActs`). Pure by the index, plain RTL functions and the
+  members of a container this routine created and keeps are no acts.
+* A bare RTL name (`StrToInt`, `TStringList`, `FreeAndNil`, `Exception`) counts as the RTL's only when no unit of the project declares it
+  and every other used unit is known to a library that does not declare it either (`IsRtlName`).
+* Fixtures: `tests\autofix\v280-edge`, area `v280fixproof28`. A new proof needs a Fix.. routine and at least five Keep.. routines.
+* Not proved: programs in which another thread writes the field or list of a loop; inlined assembler; platforms other than Win32 / Win64.
