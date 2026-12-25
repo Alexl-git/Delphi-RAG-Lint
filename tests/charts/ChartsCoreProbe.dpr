@@ -89,6 +89,7 @@ uses
   , DRagLint.Charts.Q.Hierarchy in '..\..\src\charts\DRagLint.Charts.Q.Hierarchy.pas'
   , DRagLint.Charts.Q.Implementors in '..\..\src\charts\DRagLint.Charts.Q.Implementors.pas'
   , DRagLint.Charts.Q.Wiring in '..\..\src\charts\DRagLint.Charts.Q.Wiring.pas'
+  , DRagLint.Charts.Overload in '..\..\src\charts\DRagLint.Charts.Overload.pas'
   , DRagLint.Charts.Q.Path in '..\..\src\charts\DRagLint.Charts.Q.Path.pas'
   , DRagLint.Charts.Q.Architecture in '..\..\src\charts\DRagLint.Charts.Q.Architecture.pas'
   , DRagLint.Charts.Q.Cycles in '..\..\src\charts\DRagLint.Charts.Q.Cycles.pas'

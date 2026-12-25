@@ -262,6 +262,7 @@ uses
   , DRagLint.Core.CliError  // dl:unit DRagLint.Core.CliError accepted -- the stale-index reason constant travels with CliErrorLine, which formats it
   , DRagLint.Charts.DocInsight, DRagLint.Charts.Render
   , DRagLint.Charts.AskJson { 2.8 ASK28: ask --json }
+  , DRagLint.Charts.Overload { 2.8 ASK28: the note about one overload of several }
   , DRagLint.Charts.Question
   , DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Pairs, DRagLint.Charts.Tools
   , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: --dl-only and the edge census line every chart run prints }
@@ -277,6 +278,7 @@ const
   Q_FEEDS_FROM = 'feeds-from';
   Q_CROSSES = 'crosses-boundary';
   Q_PATH = 'path';
+  NOTE_TAG = 'note -- ';
 
 type
   { Every refusal: the exit code travels with the message, as Ask-Report's Stop-Ask. The pairing
@@ -306,6 +308,7 @@ begin
     '  <question>: ' + string.Join(', ', QuestionIds),
     '  --question <id>: the same as the positional <question>.',
     '  Default output: the DocInsight /// <remarks> block; --plain: the plain answer (header, COMMAND, BUNDLE, INDEX, text).',
+    '  who-calls, what-it-calls, path: name one overload as Unit.Class.Method(Integer) or Unit.Class.Method@<line>.',
     '  --json: one drag-lint/ask/1 document on stdout for exit 0 and 1 (found false + message); nothing for 2 and 3.',
     '  Exit: 0 answered, 1 refused, 2 usage/setup, 3 stale index (stderr names the reindex command).'];
 end;
@@ -771,6 +774,12 @@ begin
   var Prod:= Producer.Produce(AskCommandOf(R.Args), Opts);
   if not Prod.Ok then
     raise EAskStop.CreateCode(if Prod.ExitCode = ASK_VERB_EXIT_ANSWERED then ASK_VERB_EXIT_REFUSED else Prod.ExitCode, Prod.Reason);
+  if MatchStr(Id, ['who-calls', 'what-it-calls', Q_PATH]) then
+    for var Typed: string in TArray<string>.Create(pArgs.Target, if Id = Q_PATH then pArgs.ToRoutine else '') do
+    begin
+      var Note:= OverloadNote(R.Args.DbPath, Typed, Id = 'who-calls');
+      if Note <> '' then pErr(ASK_VERB_ERR_PREFIX + NOTE_TAG + Note);
+    end;
   if pArgs.Open and (Prod.BundlePath <> '') and TFile.Exists(TPath.Combine(Prod.BundlePath, SHELL_HTML)) then
     OpenInBrowser(TPath.Combine(Prod.BundlePath, SHELL_HTML));
   var Shown:= if (Id = Q_PATH) and (pArgs.ToRoutine <> '') then pArgs.Target + ' -> ' + pArgs.ToRoutine else pArgs.Target;
@@ -835,8 +844,9 @@ begin
     procedure(const pLine: string)
     begin
       Writeln(ErrOutput, pLine);
+      if pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then Doc.Notes:= Doc.Notes + [pLine.Substring(Length(ASK_VERB_ERR_PREFIX))];
       { the refusal is the line with the prefix and, when it has more than one, the lines after it }
-      if pLine.StartsWith(ASK_VERB_ERR_PREFIX) and not pLine.StartsWith(ASK_VERB_ERR_PREFIX + 'note -- ') then
+      if pLine.StartsWith(ASK_VERB_ERR_PREFIX) and not pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then
         Refusal:= [pLine.Substring(Length(ASK_VERB_ERR_PREFIX))]
       else if Length(Refusal) > 0 then
         Refusal:= Refusal + [pLine];

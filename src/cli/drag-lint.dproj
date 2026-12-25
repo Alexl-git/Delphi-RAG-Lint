@@ -1071,7 +1071,8 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Hierarchy.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Implementors.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Wiring.pas"/>
-    <DCCReference Include="..\charts\DRagLint.Charts.Q.Path.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Overload.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.Q.Path.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Architecture.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Cycles.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.MemberAccess.pas"/>

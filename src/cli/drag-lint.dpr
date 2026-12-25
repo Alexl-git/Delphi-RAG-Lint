@@ -935,6 +935,7 @@ uses
   DRagLint.Charts.Q.Hierarchy in '..\charts\DRagLint.Charts.Q.Hierarchy.pas',
   DRagLint.Charts.Q.Implementors in '..\charts\DRagLint.Charts.Q.Implementors.pas',
   DRagLint.Charts.Q.Wiring in '..\charts\DRagLint.Charts.Q.Wiring.pas',
+  DRagLint.Charts.Overload in '..\charts\DRagLint.Charts.Overload.pas',
   DRagLint.Charts.Q.Path in '..\charts\DRagLint.Charts.Q.Path.pas',
   DRagLint.Charts.Q.Architecture in '..\charts\DRagLint.Charts.Q.Architecture.pas',
   DRagLint.Charts.Q.Cycles in '..\charts\DRagLint.Charts.Q.Cycles.pas',
