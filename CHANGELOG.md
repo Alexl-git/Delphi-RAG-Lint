@@ -3,6 +3,17 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.8.0 -- unreleased
+
+### IDE plugin and DL Console
+- **New window `drag-lint > drag-lint Callers (dockable)`: it follows the caret** and shows who calls the routine under it (a tree that opens level by level, with calls through an interface and form events), what it calls, where it is used, and which form events and tests reach it. One click opens the line. **Pin** stops following. The view says when the index is older than the source, and "none found" is not "not indexed".
+- DL Console has the same view: page **Calls** of the Current file tab. It replaces the pages Callers and Callees.
+- `lsp` answers four new requests: `draglint/callView`, `draglint/callViewLevel`, `draglint/callViewUses` and `draglint/callViewReach`.
+- Database modules, the engine calls of the converter editor and the jobs of a fresh library build no longer inherit pipes and log files that belong to another command.
+
+### Fixed
+- **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now. One column further, behind a semicolon at the end of the line, Rename changed the name before it; now it says that there is no identifier.
+
 ## v2.7.0 -- 2026-12-25
 
 Extraction and resolution both change in 2.7: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.

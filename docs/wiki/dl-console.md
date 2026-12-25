@@ -96,8 +96,8 @@ The **Current file** tab shows one unit and one place in it, the way the IDE plu
 
 | list | shows |
 |---|---|
+| **Calls** | who calls it (a tree that opens level by level), what it calls, where it is used, and which form events and tests reach it. The same view as in RAD Studio: [drag-lint Callers](drag-lint-Callers-dockable). One click opens the line; **Pin** keeps the symbol |
 | **Usages** | every use of the symbol, with its kind (read, write, call, declaration) |
-| **Callers**, **Callees** | who calls it, and what it calls |
 | **Uses** | the units this file uses, interface and implementation |
 | **Uses audit** | units this file uses but does not need, or could name in the implementation section |
 | **Findings** | the lint findings of this file |

@@ -31,7 +31,8 @@ implementation
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, System.RegularExpressions,
   DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot,
-  DRagLint.Charts.Sql, DRagLint.Charts.PsSort, DRagLint.Charts.TestShow, DRagLint.CLI.Tests;
+  DRagLint.Charts.Sql, DRagLint.Charts.PsSort, DRagLint.Charts.TestShow, DRagLint.CLI.Tests,
+  DRagLint.Query.CallerWalk;
 
 const
   TEST_BORDER = '#0F766E';
@@ -52,7 +53,7 @@ const
   FONT_SANS = 'Segoe UI';
   DASHED_STYLE = 'rounded,filled,dashed';
   { Emit-TestedBy -Depth: tests sit several hops up; the bundler never passes it }
-  WALK_DEPTH = 6;
+  WALK_DEPTH = CALLER_WALK_DEPTH;
   HINT = 'tested-by selects a METHOD or a TYPE';
 
 type
@@ -61,7 +62,7 @@ type
     Line, Hop: Integer;
   end;
 
-function IdList(const pIds: TArray<Integer>): string;
+function IdList(const pIds: TArray<Int64>): string;
 begin
   var Parts: TArray<string>;
   SetLength(Parts, Length(pIds));
@@ -70,42 +71,14 @@ begin
   Result:= string.Join(',', Parts);
 end;
 
-{ steps 1-2: refuses an index with no [Test] attribute; the test methods are the nearest
-  declaration at or after each attribute }
-procedure LoadTestMethods(pIndex: TChartsIndex; pTestIds: TDictionary<Integer, Boolean>);
+{ steps 1-2: refuses an index with no [Test] attribute }
+procedure LoadTestMethods(pIndex: TChartsIndex; pTestIds: TDictionary<Int64, Boolean>);
 begin
-  { ---- 1. is this a TEST index at all? (pre-check, before the symbol) ---- }
-  var Rows:= pIndex.Query('SELECT COUNT(*) AS n FROM refs WHERE kind=''attribute'' AND name_text IN (''Test'',''TestCase'')');
-  var NAttr:= 0;
-  try
-    if Rows.Count > 0 then
-      NAttr:= Rows[0].I('n');
-  finally
-    Rows.Free;
-  end;
-  if NAttr = 0 then
+  if not LoadTestMethodIds(pIndex.Connection, pTestIds) then
     raise EChartsQuestion.Create('tested-by: this index carries no DUnitX [Test] attributes, so it is not a test project ' +
       'index. Point it at a test project DB -- the test closure already contains the code ' +
       'under test, so this is a single-DB question.');
-
-  { ---- 2. the test methods: nearest following declaration ---- }
-  Rows:= pIndex.Query(
-    'SELECT DISTINCT' + sLineBreak +
-    '       (SELECT m.id FROM symbols m' + sLineBreak +
-    '         WHERE m.file_id = r.file_id AND m.kind IN (''method'',''procedure'',''function'')' + sLineBreak +
-    '           AND m.start_line >= r.start_line' + sLineBreak +
-    '         ORDER BY m.start_line LIMIT 1) AS mid' + sLineBreak +
-    '  FROM refs r' + sLineBreak +
-    ' WHERE r.kind = ''attribute'' AND r.name_text IN (''Test'',''TestCase'')');
-  try
-    for var T in Rows do
-      if T.I('mid') <> 0 then
-        pTestIds.AddOrSetValue(T.I('mid'), True);
-  finally
-    Rows.Free;
-  end;
 end;
-
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 var
   Found: Boolean;
@@ -113,9 +86,9 @@ var
   Rows: TObjectList<TIndexRow>;
 begin
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
-  var TestIds:= TDictionary<Integer, Boolean>.Create;
-  var Dist:= TDictionary<Integer, Integer>.Create;
-  var Hits:= TDictionary<Integer, Integer>.Create;
+  var TestIds:= TDictionary<Int64, Boolean>.Create;
+  var Dist:= TDictionary<Int64, Integer>.Create;
+  var Hits:= TDictionary<Int64, Integer>.Create;
   var ImportedAt: string;
   var Outcomes:= LoadTestOutcomes(pArgs.DbPath, ImportedAt); { v210 N21: nil without an import: nothing is marked }
   try
@@ -126,7 +99,7 @@ begin
     var Sel:= Index.ResolveMemberSelection(pArgs.Target,
       ['method', 'function', 'procedure', 'constructor', 'destructor', 'class', 'interface', 'record', 'type'], False, HINT, Found);
     var IsType:= SameText(Sel.Kind, 'class') or SameText(Sel.Kind, 'interface') or SameText(Sel.Kind, 'record') or SameText(Sel.Kind, 'type');
-    var Seeds: TArray<Integer>:= [Sel.Id];
+    var Seeds: TArray<Int64>:= [Sel.Id];
     if IsType then
     begin
       Rows:= Index.AllRows(Format('SELECT id FROM symbols WHERE parent_id = %d', [Sel.Id]), 'id');
@@ -139,38 +112,16 @@ begin
     end;
 
     { ---- 4. BFS over CALLERS, stopping at tests ---- }
-    for var S in Seeds do
-      Dist.AddOrSetValue(S, 0);
-    var Frontier:= Seeds;
-    var D:= 1;
-    while (D <= WALK_DEPTH) and (Length(Frontier) > 0) do
+    WalkCallers(Index.Connection, Seeds, WALK_DEPTH, 0, function(pId: Int64): Boolean
+      begin
+        Result:= TestIds.ContainsKey(pId);
+      end, Dist);
+    for var P: TPair<Int64, Integer> in Dist do
     begin
-      var Next: TArray<Integer>:= [];
-      Rows:= Index.Query(
-        'SELECT DISTINCT r.enclosing_symbol_id AS caller' + sLineBreak +
-        '  FROM call_edges ce JOIN refs r ON r.id = ce.ref_id' + sLineBreak +
-        ' WHERE ce.target_symbol_id IN (' + IdList(Frontier) + ') AND r.enclosing_symbol_id IS NOT NULL' + sLineBreak +
-        ' ORDER BY r.enclosing_symbol_id');
-      try
-        for var P in Rows do
-        begin
-          var Cid:= P.I('caller');
-          if Dist.ContainsKey(Cid) then
-            Continue;
-          Dist.Add(Cid, D);
-          { a test method is a leaf of this walk }
-          if TestIds.ContainsKey(Cid) then
-            Hits.AddOrSetValue(Cid, D)
-          else
-            Next:= Next + [Cid];
-        end;
-      finally
-        Rows.Free;
-      end;
-      Frontier:= Next;
-      Inc(D);
+      if (P.Value > 0) and TestIds.ContainsKey(P.Key) then
+        Hits.Add(P.Key, P.Value);
     end;
-    var Reached:= 0;
+    var Reached: Integer:= 0;
     for var P in Dist do
       if (P.Key <> 0) and (P.Value > 0) then
         Inc(Reached);
@@ -181,7 +132,7 @@ begin
     if Hits.Count > 0 then
     begin
       var Ids:= Hits.Keys.ToArray;
-      TArray.Sort<Integer>(Ids);
+      TArray.Sort<Int64>(Ids);
       Rows:= Index.Query(
         'SELECT s.id AS id, s.name AS nm, s.qualified_name AS q,' + sLineBreak +
         '       s.impl_start_line AS impl, s.start_line AS decl,' + sLineBreak +
