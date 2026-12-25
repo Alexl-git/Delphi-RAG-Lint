@@ -20,7 +20,7 @@ type
   /// <remarks>Built once from the tree; read-only afterwards. The caller owns it.</remarks>
   TUnitNames = class
   strict private
-    FSrc     : TBytes;
+    FSource  : TBytes;
     FUnitVars: TNameTypes;
     FFields  : TNameTypes;
     FProps   : TNameTypes;
@@ -28,9 +28,9 @@ type
     FEnums   : TDictionary<string, Boolean>;
     FWrites  : TObjectDictionary<string, TNameTypes>;
     FVarAt   : TDictionary<string, Cardinal>;
-    procedure Visit(const ANode: TTSNode; AInRoutine: Boolean);
-    procedure NoteWrites(const ANode: TTSNode; AInto: TNameTypes);
     procedure NoteNames(const ADecl: TTSNode; AInto: TNameTypes);
+    procedure NoteWrites(const ANode: TTSNode; AInto: TNameTypes);
+    procedure Visit(const ANode: TTSNode; AInRoutine: Boolean);
   public
     /// <summary>Reads every declaration under the tree root.</summary>
     /// <param name="ARoot">Root of the unit's tree.</param>
@@ -75,7 +75,7 @@ type
     /// <returns>'' when unknown; the last declaration wins when two types have such a field.</returns>
     function FieldType(const AName: string): string;
     /// <summary>The bytes the tree was parsed from.</summary>
-    property Source: TBytes read FSrc;
+    property Source: TBytes read FSource;
     /// <summary>Type text of each variable of the unit.</summary>
     property UnitVars: TNameTypes read FUnitVars;
   end;
@@ -111,16 +111,17 @@ var
   Locals: TNameTypes;
 
   { ATop: ADot is the whole expression, so its type counts }
-  function IsStored(const ADot: TTSNode; ATop: Boolean): Boolean;
+  function IsStored(const ADot: TTSNode; ATop: Boolean): Boolean;  // dl:ok too-many-exit-points@6b95 -- REVIEWED 2026-12-24 RULEFIX27: guard clauses, one per form that is no stored value
   var
-    Name, TypeText: string;
+    Name    : string;
+    TypeText: string;
   begin
     if ADot.IsNull then Exit(False);
     TypeText:= '';
     if ADot.NodeType = 'identifier' then
     begin
       Name:= LowerCase(Names.TextOf(ADot));
-      if not (Locals.TryGetValue(Name, TypeText) or (Name = 'self')) then
+      if not (Locals.TryGetValue(Name, TypeText) or SameText(Name, 'self')) then
       begin
         if Names.RunsCode(Name) then Exit(False);
         if Names.IsPlainField(Name) then TypeText:= Names.FieldType(Name)
@@ -140,7 +141,8 @@ var
   end;
 
 var
-  Root, Routine: TTSNode;
+  Root   : TTSNode;
+  Routine: TTSNode;
 begin
   Result:= False;
   if ANode.IsNull then Exit;
@@ -160,39 +162,6 @@ begin
     Locals.Free;
     Names.Free;
   end;
-end;
-
-constructor TUnitNames.Create(const ARoot: TTSNode; const ASrc: TBytes);
-begin
-  inherited Create;
-  FSrc     := ASrc;
-  FUnitVars:= TNameTypes.Create;
-  FFields  := TNameTypes.Create;
-  FProps   := TNameTypes.Create;
-  FRoutines:= TNameTypes.Create;
-  FEnums   := TDictionary<string, Boolean>.Create;
-  FWrites  := TObjectDictionary<string, TNameTypes>.Create([doOwnsValues]);
-  FVarAt   := TDictionary<string, Cardinal>.Create;
-  Visit(ARoot, False);
-end;
-
-destructor TUnitNames.Destroy;
-begin
-  FVarAt.Free;
-  FWrites.Free;
-  FEnums.Free;
-  FRoutines.Free;
-  FProps.Free;
-  FFields.Free;
-  FUnitVars.Free;
-  inherited;
-end;
-
-function TUnitNames.TextOf(const ANode: TTSNode): string;
-begin
-  Result:= '';
-  if ANode.IsNull or (ANode.EndByte <= ANode.StartByte) or (Integer(ANode.EndByte) > Length(FSrc)) then Exit;
-  Result:= Trim(TEncoding.UTF8.GetString(FSrc, Integer(ANode.StartByte), Integer(ANode.EndByte) - Integer(ANode.StartByte)));
 end;
 
 { `A, B: T` -- the identifiers in front of the type }
@@ -223,7 +192,7 @@ begin
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do NoteWrites(ANode.NamedChild(I), AInto);
 end;
 
-procedure TUnitNames.Visit(const ANode: TTSNode; AInRoutine: Boolean);
+procedure TUnitNames.Visit(const ANode: TTSNode; AInRoutine: Boolean);  // dl:ok boolean-flag-parameter@3a82 -- REVIEWED 2026-12-24 RULEFIX27: where the walk is, not a mode
 
   { last part of a dotted routine name }
   function RoutineKey(const AHeader: TTSNode): string;
@@ -253,7 +222,7 @@ begin
     end;
     Exit;
   end;
-  if Kind = 'declField' then NoteNames(ANode, FFields)
+  if Kind = 'declField' then NoteNames(ANode, FFields)  // dl:ok string-if-chain@ce7b -- REVIEWED 2026-12-24 RULEFIX27: one arm per node type, each with its own work
   else if Kind = 'declProp' then FProps.AddOrSetValue(LowerCase(TextOf(ANode.ChildByField('name'))), '')
   else if Kind = 'declProc' then FRoutines.AddOrSetValue(RoutineKey(ANode), '')
   else if Kind = 'declEnumValue' then
@@ -275,9 +244,41 @@ begin
       end;
       NoteWrites(ANode.ChildByField('body'), Names);
     end;
-    AInRoutine:= True;
   end;
-  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), AInRoutine);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), AInRoutine or (Kind = 'defProc'));
+end;
+
+constructor TUnitNames.Create(const ARoot: TTSNode; const ASrc: TBytes);
+begin
+  inherited Create;
+  FSource  := ASrc;
+  FUnitVars:= TNameTypes.Create;
+  FFields  := TNameTypes.Create;
+  FProps   := TNameTypes.Create;
+  FRoutines:= TNameTypes.Create;
+  FEnums   := TDictionary<string, Boolean>.Create;
+  FWrites  := TObjectDictionary<string, TNameTypes>.Create([doOwnsValues]);
+  FVarAt   := TDictionary<string, Cardinal>.Create;
+  Visit(ARoot, False);
+end;
+
+destructor TUnitNames.Destroy;
+begin
+  FVarAt.Free;
+  FWrites.Free;
+  FEnums.Free;
+  FRoutines.Free;
+  FProps.Free;
+  FFields.Free;
+  FUnitVars.Free;
+  inherited;
+end;
+
+function TUnitNames.TextOf(const ANode: TTSNode): string;
+begin
+  Result:= '';
+  if ANode.IsNull or (ANode.EndByte <= ANode.StartByte) or (Integer(ANode.EndByte) > Length(FSource)) then Exit;
+  Result:= Trim(TEncoding.UTF8.GetString(FSource, Integer(ANode.StartByte), Integer(ANode.EndByte) - Integer(ANode.StartByte)));
 end;
 
 function TUnitNames.IsUnitVar(const AName: string; AAt: Cardinal): Boolean;

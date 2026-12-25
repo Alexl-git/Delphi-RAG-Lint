@@ -138,7 +138,7 @@ begin
   begin
     var Known: Boolean:= False;
     for var Old: TLintFinding in Result do
-      Known:= Known or ((Old.RuleId = F.RuleId) and (Old.StartLine = F.StartLine) and (Old.StartCol = F.StartCol));
+      Known:= Known or (SameText(Old.RuleId, F.RuleId) and (Old.StartLine = F.StartLine) and (Old.StartCol = F.StartCol));
     if not Known then Result:= Result + [F];
   end;
   Result:= Result + CheckBooleanPrecedence(ACtx) + CheckFunctionNameReads(ACtx);

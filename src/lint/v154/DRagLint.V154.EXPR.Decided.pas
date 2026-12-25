@@ -81,7 +81,7 @@ type
   strict private
     FStore: ISymbolStore;
     FLib  : ISymbolStore;
-    function StoreSays(const AStore: ISymbolStore; const AName: string; AKinds: TSymbolKinds; out ASeen: Boolean): Boolean;
+    class function StoreSays(const AStore: ISymbolStore; const AName: string; AKinds: TSymbolKinds; out ASeen: Boolean): Boolean; static;
     function IsEnumName(const ANode: TTSNode; ALocals: TNameTypes; out AName: string): Boolean;
   public
     Names: TUnitNames;
@@ -92,7 +92,7 @@ type
     function MayBeCall(const APath: string; ALocals: TNameTypes): Boolean;
   end;
 
-  TDecidedWalk = class(TStructWalk<TFacts>)
+  TDecidedWalk = class(TStructWalk<TFacts>)  // dl:ok instability@11df, high-response@11df -- REVIEWED 2026-12-24 RULEFIX27: a private walk of this unit; its base does the tree reading
   strict private
     FPath   : string;
     FReader : TReader;
@@ -143,36 +143,37 @@ begin
     0: Result:= A < ABound;
     1: Result:= A <= ABound;
     2: Result:= A > ABound;
-    3: Result:= A >= ABound;
-    4: Result:= (A < ABound) or (A > ABound);
+    3: Result:= A >= ABound;  // dl:ok case-magic-numbers@e0eb -- REVIEWED 2026-12-24 RULEFIX27: index into the list in the case head
+    4: Result:= (A < ABound) or (A > ABound);  // dl:ok case-magic-numbers@9ff3 -- REVIEWED 2026-12-24 RULEFIX27: index into the list in the case head
   else
     Result:= not ((A < ABound) or (A > ABound));
   end;
 end;
 
 { A and B are about one path and cannot both hold }
-function Exclude(const A, B: TFact): Boolean;
+function AreExclusive(const A, B: TFact): Boolean;
 var
-  Low, High: TFact;
+  Lower: TFact;
+  Upper: TFact;
 begin
   Result:= False;
   if (A.Path <> B.Path) or (A.Kind <> B.Kind) then Exit;
   if A.Kind <> vkNumber then
-    Exit((if A.Op = B.Op then (A.Op = 'kEq') and (A.Key <> B.Key) else A.Key = B.Key));
+    Exit((if A.Op = B.Op then (A.Op = 'kEq') and (A.Key <> B.Key) else A.Key = B.Key));  // dl:ok string-equality-comparison@b3a3 -- REVIEWED 2026-12-24 RULEFIX27: node kinds; a text value differs by case
   if A.Op = 'kEq' then Exit(not Satisfies(A.Num, B.Op, B.Num));
   if B.Op = 'kEq' then Exit(not Satisfies(B.Num, A.Op, A.Num));
   if MatchStr(A.Op, ['kGt', 'kGte']) and MatchStr(B.Op, ['kLt', 'kLte']) then
   begin
-    Low:= A;
-    High:= B;
+    Lower:= A;
+    Upper:= B;
   end
   else if MatchStr(B.Op, ['kGt', 'kGte']) and MatchStr(A.Op, ['kLt', 'kLte']) then
   begin
-    Low:= B;
-    High:= A;
+    Lower:= B;
+    Upper:= A;
   end
   else Exit;
-  Result:= if (Low.Op = 'kGte') and (High.Op = 'kLte') then Low.Num > High.Num else Low.Num >= High.Num;
+  Result:= if (Lower.Op = 'kGte') and (Upper.Op = 'kLte') then Lower.Num > Upper.Num else Lower.Num >= Upper.Num;
 end;
 
 function RootOf(const APath: string): string;
@@ -214,28 +215,29 @@ begin
   var R: TTSNode:= N.ChildByField('rhs');
   if R.IsNull or (R.NodeType <> 'identifier') or not PathOf(N.ChildByField('lhs'), Left) then Exit;
   APath:= Left + '.' + LowerCase(Names.TextOf(R));
-  if APath.StartsWith('self.') then APath:= APath.Substring(5);  // dl:ok magic-literal -- REVIEWED 2026-12-24 RULEFIX27: the length of 'self.' beside the literal
+  if APath.StartsWith('self.') then APath:= APath.Substring(5);  // dl:ok magic-literal@b6be -- REVIEWED 2026-12-24 RULEFIX27: the length of 'self.' beside the literal
   Result:= True;
 end;
 
 { AStore declares AName with one of AKinds and with no other kind; ASeen: it declares the name at all }
-function TReader.StoreSays(const AStore: ISymbolStore; const AName: string; AKinds: TSymbolKinds; out ASeen: Boolean): Boolean;
+class function TReader.StoreSays(const AStore: ISymbolStore; const AName: string; AKinds: TSymbolKinds; out ASeen: Boolean): Boolean;
 begin
   Result:= False;
   ASeen := False;
-  if AStore = nil then Exit;
+  if not Assigned(AStore) then Exit;
   for var Sy: TSymbol in AStore.FindSymbolsByExactName(AName) do
   begin
     ASeen:= True;
-    if not (Sy.Kind in AKinds) then Exit(False);
+    if Sy.Kind not in AKinds then Exit(False);
     Result:= True;
   end;
 end;
 
 function TReader.IsEnumName(const ANode: TTSNode; ALocals: TNameTypes; out AName: string): Boolean;
 var
-  Path: string;
-  Distinct, Seen: Boolean;
+  Path    : string;
+  Distinct: Boolean;
+  Seen    : Boolean;
 begin
   Result:= False;
   if not PathOf(ANode, Path) then Exit;
@@ -259,8 +261,8 @@ begin
   begin
     AFact.Kind:= vkText;
     AFact.Key := Names.TextOf(N);
-    { only a plain quoted text: '#13' or 'a'#10 has other spellings }
-    Result:= (Length(AFact.Key) > 2) and AFact.Key.StartsWith('''') and not AFact.Key.Contains('#') and not AFact.Key.Contains('^');  // dl:ok magic-literal -- REVIEWED 2026-12-24 RULEFIX27: more than the two quotes
+    { only a plain quoted text, not the empty one: '#13' or 'a'#10 has other spellings }
+    Result:= (Length(AFact.Key) > 2) and AFact.Key.StartsWith('''') and not AFact.Key.Contains('#') and not AFact.Key.Contains('^');
   end
   else if (N.NodeType = 'kTrue') or (N.NodeType = 'kFalse') then
   begin
@@ -272,9 +274,11 @@ begin
 end;
 
 { `Path op value`, `value op Path`, `Path` and `not Path` }
-function TReader.ReadAtom(const ANode: TTSNode; ALocals: TNameTypes; out AFact: TFact): Boolean;
+function TReader.ReadAtom(const ANode: TTSNode; ALocals: TNameTypes; out AFact: TFact): Boolean;  // dl:ok too-many-exit-points@2888 -- REVIEWED 2026-12-24 RULEFIX27: guard clauses, one per form that is no test
 var
-  N, L, R: TTSNode;
+  N: TTSNode;
+  L: TTSNode;
+  R: TTSNode;
 begin
   Result:= False;
   AFact:= Default(TFact);
@@ -287,7 +291,7 @@ begin
   begin
     { only `not Flag`: the walk handles the rest of a not }
     if not PathOf(N.ChildByField('operand'), AFact.Path) then Exit;
-    AFact.Op  := 'kEq';
+    AFact.Op  := 'kEq';  // dl:ok used-as-enum@0070 -- REVIEWED 2026-12-24 RULEFIX27: a node type of the grammar
     AFact.Kind:= vkBool;
     AFact.Key := KEY_FALSE;
     Exit(True);
@@ -325,12 +329,12 @@ var
   Name: string;
 begin
   Name:= LeafOf(APath);
-  if (Name = APath) and ALocals.ContainsKey(Name) then Exit(False);
+  if (Name = APath) and ALocals.ContainsKey(Name) then Exit(False);  // dl:ok string-equality-comparison@8778 -- REVIEWED 2026-12-24 RULEFIX27: both sides are lower case
   if Names.RunsCode(Name) then Exit(True);
   if Names.IsPlainField(Name) or Names.UnitVars.ContainsKey(Name) then Exit(False);
   Result:= False;
   for var St: ISymbolStore in [FStore, FLib] do
-    if St <> nil then
+    if Assigned(St) then
       for var Sy: TSymbol in St.FindSymbolsByExactName(Name) do
         if Sy.Kind in [skFunction, skMethod] then Exit(True);
 end;
@@ -366,7 +370,7 @@ begin
 end;
 
 { Names written inside an inner routine (AInner: from an outer routine all writes count), var parameters, @X. }
-procedure TDecidedWalk.NoteShared(const ANode: TTSNode; AInner: Boolean);
+procedure TDecidedWalk.NoteShared(const ANode: TTSNode; AInner: Boolean);  // dl:ok boolean-flag-parameter@af58 -- REVIEWED 2026-12-24 RULEFIX27: where the walk is, not a mode
 begin
   if ANode.IsNull then Exit;
   if AInner and (ANode.NodeType = 'assignment') then FShared.AddOrSetValue(LowerCase(TextOf(ANode.ChildByField('lhs'))), '')
@@ -393,9 +397,9 @@ var
   Name: string;
 begin
   Name:= LeafOf(AFact.Path);
-  if Name = AFact.Path then
+  if Name = AFact.Path then  // dl:ok string-equality-comparison@25a1 -- REVIEWED 2026-12-24 RULEFIX27: both sides are lower case
   begin
-    if FLocals.ContainsKey(Name) or (Name = 'result') then
+    if FLocals.ContainsKey(Name) or (Name = 'result') then  // dl:ok string-equality-comparison@98fc -- REVIEWED 2026-12-24 RULEFIX27: both sides are lower case
     begin
       AFact.Local:= not FShared.ContainsKey(Name);
       Exit(True);
@@ -409,10 +413,11 @@ begin
     if FReader.Names.RunsCode(Part) and not FLocals.ContainsKey(Part) then Exit(False);
 end;
 
-procedure TDecidedWalk.Decide(const ANode, AWhole: TTSNode; AElseIf, AHasElse: Boolean; const AState: TFacts);
+procedure TDecidedWalk.Decide(const ANode, AWhole: TTSNode; AElseIf, AHasElse: Boolean; const AState: TFacts);  // dl:ok boolean-flag-parameter@bf37 -- REVIEWED 2026-12-24 RULEFIX27: facts about the if the condition belongs to
 var
-  N: TTSNode;
-  Atom, Known: TFact;
+  N    : TTSNode;
+  Atom : TFact;
+  Known: TFact;
   AlwaysFalse: Boolean;
 begin
   N:= InsideParens(ANode);
@@ -433,18 +438,18 @@ begin
   end;
   for Known in AState do
   begin
-    AlwaysFalse:= Exclude(Known, Atom);
-    if not (AlwaysFalse or Exclude(Known, Negated(Atom))) then Continue;
+    AlwaysFalse:= AreExclusive(Known, Atom);
+    if not (AlwaysFalse or AreExclusive(Known, Negated(Atom))) then Continue;
     var IsWhole: Boolean:= SameNode(N, InsideParens(AWhole));
     { `else if` with the very condition of an earlier one is repeated-else-if-condition's; a last, always True one is documentation }
-    if AElseIf and IsWhole and (SameText(Known.Whole, Squash(TextOf(N))) or not (AlwaysFalse or AHasElse)) then Exit;
+    if AElseIf and IsWhole and (SameText(Known.Whole, Squash(TextOf(N))) or not (AlwaysFalse or AHasElse)) then Exit;  // dl:ok side-effect-in-short-circuit@eeb8 -- REVIEWED 2026-12-24 RULEFIX27: Squash only builds a string
     FFound.Add(NodeFinding(FPath, RULE_CONTRADICTION, 'warning', Format('''%s'' is always %s here: ''%s'' on line %d is already known to be %s',
       [Squash(TextOf(N)), if AlwaysFalse then 'False' else 'True', Squash(Known.Text), Known.Line, BoolToStr(Known.Held, True)]), N));
     Exit;
   end;
 end;
 
-procedure TDecidedWalk.Learn(const ANode, AWhole: TTSNode; ATruth: Boolean; var AState: TFacts);
+procedure TDecidedWalk.Learn(const ANode, AWhole: TTSNode; ATruth: Boolean; var AState: TFacts);  // dl:ok boolean-flag-parameter@6e77 -- REVIEWED 2026-12-24 RULEFIX27: the branch that is entered, True or False
 var
   N: TTSNode;
   Atom: TFact;
@@ -506,7 +511,7 @@ begin
   Result:= nil;
   for var Item: TFact in A do
     for var Other: TFact in B do
-      if (Item.Path = Other.Path) and (Item.Op = Other.Op) and (Item.Kind = Other.Kind) and (Item.Key = Other.Key)  // dl:ok boolean-expression-complexity -- REVIEWED 2026-12-24 RULEFIX27: equality of two facts, one field each
+      if (Item.Path = Other.Path) and (Item.Op = Other.Op) and (Item.Kind = Other.Kind) and (Item.Key = Other.Key)  // dl:ok boolean-expression-complexity@7420, string-equality-comparison@7420 -- REVIEWED 2026-12-24 RULEFIX27: equality of two facts, one field each; REVIEWED 2026-12-24 RULEFIX27: node kinds and lower-cased names; a text value differs by case
         and not ((Item.Num < Other.Num) or (Item.Num > Other.Num)) then
       begin
         Result:= Result + [Item];
@@ -537,7 +542,7 @@ var
 begin
   Args:= ACall.ChildByField('args');
   if Args.IsNull or MatchText(ACallee, QUIET_CALLS) then Exit;
-  for var I: Integer:= 0 to Args.NamedChildCount - 1 do
+  for var I: Integer:= 0 to Args.NamedChildCount - 1 do  // dl:ok multiple-loop-jumps@451a -- REVIEWED 2026-12-24 RULEFIX27: guards at the top of the loop
   begin
     var Arg: TTSNode:= Args.NamedChild(I);
     if Arg.NodeType = 'exprArgNamed' then Arg:= Arg.ChildByField('value');
@@ -667,7 +672,7 @@ begin
       for var Other: TFact in Atoms do
       begin
         { numbers in an and chain are CheckContradictions' }
-        if ((not IsOr) and (Atom.Kind = vkNumber)) or (not Exclude(Atom, Other)) or Reader.MayBeCall(Atom.Path, ALocals) then Continue;
+        if ((not IsOr) and (Atom.Kind = vkNumber)) or (not AreExclusive(Atom, Other)) or Reader.MayBeCall(Atom.Path, ALocals) then Continue;
         Found.Add(NodeFinding(Path, RULE_CONTRADICTION, 'warning', if IsOr
           then Format('''%s'' or ''%s'' holds for every value of ''%s'': the chain is always True (and meant?)', [Squash(Other.Text), Squash(Atom.Text), Atom.Path])
           else Format('''%s'' contradicts an earlier condition on ''%s'' in the same and chain: the chain is always False', [Squash(Atom.Text), Atom.Path]), Part));
@@ -717,7 +722,7 @@ begin
   Result:= nil;
   if not ACtx.Wants(RULE_CONTRADICTION) then Exit;
   Parsed:= TAstParseCache.Get(ACtx.Path);
-  if Parsed.Tree = nil then Exit;
+  if not Assigned(Parsed.Tree) then Exit;
   Mode  := MakeParamModeLookup(ACtx.Store, ACtx.LibStore, Parsed.Src);
   Names := TUnitNames.Create(Parsed.Tree.RootNode, Parsed.Src);
   Reader:= TReader.Create(ACtx, Names);

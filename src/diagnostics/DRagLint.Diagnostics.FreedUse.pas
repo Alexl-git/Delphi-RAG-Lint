@@ -63,7 +63,7 @@ type
 
   TFreedSet = TArray<TFreed>;
 
-  TFreedWalk = class(TStructWalk<TFreedSet>)
+  TFreedWalk = class(TStructWalk<TFreedSet>)  // dl:ok high-response@e08d, instability@e08d -- REVIEWED 2026-12-24 RULEFIX27: a private walk of this unit; its base does the tree reading
   strict private
     FFile   : string;
     FStore  : ISymbolStore;
@@ -99,7 +99,7 @@ type
 function IndexOfName(const ASet: TFreedSet; const AName: string): Integer;
 begin
   for var I: Integer:= 0 to High(ASet) do
-    if ASet[I].Name = AName then Exit(I);
+    if SameText(ASet[I].Name, AName) then Exit(I);
   Result:= -1;
 end;
 
@@ -141,7 +141,7 @@ end;
 procedure TFreedWalk.EnterEntry(const ANode: TTSNode; ADepth: Integer);
 begin
   if ADepth > High(FEntry) then SetLength(FEntry, ADepth + 1);
-  FEntry[ADepth]:= ANode;
+  FEntry[ADepth]:= ANode;  // dl:ok index-possibly-out-of-range@4ce6 -- REVIEWED 2026-12-24 RULEFIX27: the line above grows FEntry to ADepth
 end;
 
 { The walk is still inside the statement list AFreed was freed in. }
@@ -153,7 +153,8 @@ end;
 { X.Free, X.Free(), X.Destroy, X.DisposeOf, FreeAndNil(X) with a plain name X }
 function TFreedWalk.FreeOf(const ANode: TTSNode; out AFreed: TFreed): Boolean;
 var
-  N, Target: TTSNode;
+  N     : TTSNode;
+  Target: TTSNode;
 begin
   Result:= False;
   AFreed:= Default(TFreed);
@@ -216,7 +217,7 @@ begin
   Result:= True;
   if not (FLocals.TryGetValue(AName, T) or FNames.UnitVars.TryGetValue(AName, T)) then Exit;
   if (Length(T) > 1) and (T[1] = 'I') and CharInSet(T[2], ['A'..'Z']) then Exit(False);
-  if (FStore = nil) or (T = '') then Exit;
+  if not Assigned(FStore) or (T = '') then Exit;
   for var Sy: TSymbol in FStore.FindSymbolsByExactName(T) do
     if Sy.Kind in [skRecord, skInterface] then Exit(False);
 end;
@@ -243,7 +244,7 @@ begin
   FFound.Add(F);
 end;
 
-procedure TFreedWalk.ReportUses(const ANode, ALeaf: TTSNode; const AState: TFreedSet; var ATold: Boolean);
+procedure TFreedWalk.ReportUses(const ANode, ALeaf: TTSNode; const AState: TFreedSet; var ATold: Boolean);  // dl:ok boolean-flag-parameter@97c2 -- REVIEWED 2026-12-24 RULEFIX27: a result of the walk, not a mode
 var
   Target: TTSNode;
 begin
@@ -274,7 +275,7 @@ end;
   when the free is not in the same list any more (the call may rebuild it out of sight). }
 procedure TFreedWalk.DropByCall(const ACall: TTSNode; const ACallee: string; var AState: TFreedSet);
 var
-  Ignored: TFreed;
+  Ignored: TFreed;  // dl:ok local-only-out-arg@82e6 -- REVIEWED 2026-12-24 RULEFIX27: only whether ACall is a free matters here
 begin
   if FreeOf(ACall, Ignored) or SameText(ACallee, 'Assigned') then Exit;
   for var I: Integer:= High(AState) downto 0 do
@@ -284,13 +285,13 @@ end;
 
 { An argument that is the whole reference: re-pointed by a var / out parameter; for an unknown parameter only outside the
   list of the free. AWhole: ACall belongs to a statement that may run at any time (a loop), every unknown one counts. }
-procedure TFreedWalk.DropByArgs(const ACall: TTSNode; const ACallee: string; AWhole: Boolean; var AState: TFreedSet);
+procedure TFreedWalk.DropByArgs(const ACall: TTSNode; const ACallee: string; AWhole: Boolean; var AState: TFreedSet);  // dl:ok boolean-flag-parameter@72fb -- REVIEWED 2026-12-24 RULEFIX27: one fact about the call, used in one test
 var
   Args: TTSNode;
 begin
   Args:= ACall.ChildByField('args');
   if Args.IsNull or SameText(ACallee, 'Assigned') then Exit;
-  for var I: Integer:= 0 to Args.NamedChildCount - 1 do
+  for var I: Integer:= 0 to Args.NamedChildCount - 1 do  // dl:ok multiple-loop-jumps@451a -- REVIEWED 2026-12-24 RULEFIX27: two guards at the top
   begin
     var Arg: TTSNode:= Args.NamedChild(I);
     if (Arg.NodeType = 'exprUnary') and StartsStr('@', TextOf(Arg)) then Arg:= Arg.ChildByField('operand');
@@ -411,26 +412,27 @@ var
     end;
   end;
 
-  procedure Visit(const ANode: TTSNode; AInRoutine: Boolean);
+  procedure Visit(const ANode: TTSNode; AInRoutine: Boolean);  // dl:ok boolean-flag-parameter@2796 -- REVIEWED 2026-12-24 RULEFIX27: where the walk is, not a mode
   begin
     if ANode.IsNull or (Found.Count >= MAX_FINDINGS) then Exit;
+    var Inside: Boolean:= AInRoutine;
     if MatchStr(ANode.NodeType, ['defProc', 'lambda']) then
     begin
       Run(ANode.ChildByField('body'), ANode);
-      AInRoutine:= True;
+      Inside:= True;
     end
     else if (not AInRoutine) and MatchStr(ANode.NodeType, ['block', 'initialization', 'finalization']) then
     begin
       Run(ANode, Default(TTSNode));
-      AInRoutine:= True;
+      Inside:= True;
     end;
-    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), AInRoutine);
+    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), Inside);
   end;
 
 begin
   Result:= nil;
   Parsed:= TAstParseCache.Get(AFile);
-  if Parsed.Tree = nil then Exit;
+  if not Assigned(Parsed.Tree) then Exit;
   var Text: string:= TEncoding.ANSI.GetString(Parsed.Src);
   if not (ContainsText(Text, 'Free') or ContainsText(Text, 'Destroy') or ContainsText(Text, 'DisposeOf')) then Exit;
   Mode := MakeParamModeLookup(AStore, ALibStore, Parsed.Src);

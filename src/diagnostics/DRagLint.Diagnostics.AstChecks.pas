@@ -6719,7 +6719,7 @@ var
 
     procedure Take(const S: ISymbolStore);
     begin
-      if (S = nil) or (Result <> nil) then Exit;
+      if not Assigned(S) or Assigned(Result) then Exit;
       var Own: Boolean:= False;
       for var Sy: TSymbol in S.FindSymbolsByExactName(ARecName) do Own:= Own or ((Sy.Kind = skRecord) and (S = AStore) and (Sy.FileId = AFileId));
       for var Sy: TSymbol in S.FindSymbolsByExactName(ARecName) do
@@ -6730,13 +6730,13 @@ var
         for var M: TSymbol in S.FindAllChildSymbols(Sy.Id) do
           if (M.Kind in [skMethod, skProcedure, skFunction, skProperty, skField]) and (M.Name <> '')
             and not (ContainsText(M.Modifiers, 'private') and not ((S = AStore) and (M.FileId = AFileId))) then Mine.Add(M.Name);
-        if Result = nil then Result:= Mine
-        else
+        if Assigned(Result) then
         begin
           for var I: Integer:= Result.Count - 1 downto 0 do
             if Mine.IndexOf(Result[I]) < 0 then Result.Delete(I);
           Mine.Free;
-        end;
+        end
+        else Result:= Mine;
       end;
     end;
 
@@ -6770,8 +6770,8 @@ var
 
   begin
     Result:= False;
-    if ALibStore = nil then Exit;
-    if AStore <> nil then
+    if not Assigned(ALibStore) then Exit;
+    if Assigned(AStore) then
       for var Own: TSymbol in AStore.FindSymbolsByExactName(AClassName) do
         if Own.Kind = skClass then Exit;
     for var Sy: TSymbol in ALibStore.FindSymbolsByExactName(AClassName) do
@@ -6788,7 +6788,7 @@ var
   { The members a bare name in the body of ALayer can bind to; nil when its target could not be typed. }
   function HidingSurface(const ALayer: TWithLayer): TStringList;
   begin
-    Result:= if ALayer.Surface <> nil then ALayer.Surface else ALayer.HideRec;
+    Result:= if Assigned(ALayer.Surface) then ALayer.Surface else ALayer.HideRec;
   end;
 
   { The ref the index recorded at this identifier, keyed by its 1-based
@@ -7032,7 +7032,7 @@ var
 
       Win:= -1;
       for I:= Layers.Count - 1 downto 0 do                      { innermost first }
-        if (HidingSurface(Layers[I]) <> nil) and (HidingSurface(Layers[I]).IndexOf(Nm) >= 0) then
+        if Assigned(HidingSurface(Layers[I])) and (HidingSurface(Layers[I]).IndexOf(Nm) >= 0) then
         begin
           Win:= I;
           Break;
@@ -7041,7 +7041,7 @@ var
 
       Hid:= '';
       for I:= Win - 1 downto 0 do
-        if (HidingSurface(Layers[I]) <> nil) and (HidingSurface(Layers[I]).IndexOf(Nm) >= 0) then
+        if Assigned(HidingSurface(Layers[I])) and (HidingSurface(Layers[I]).IndexOf(Nm) >= 0) then
         begin
           Hid:= Format('the outer with layer ''%s'' (%s)',
                        [Layers[I].EntityText, Layers[I].TypeName]);
@@ -7069,7 +7069,7 @@ var
       end;
       if (Hid = '') and Names.IsUnitVar(Nm, N.StartByte) then Hid:= 'the variable of this unit';   { 2.7 RULEFIX27 }
       if Hid = '' then Exit;                                    { silencer 3 }
-      if (Layers[Win].Surface <> nil) and OnlyForeignNamesakeHas(Layers[Win].TypeName, Nm) then Exit;
+      if Assigned(Layers[Win].Surface) and OnlyForeignNamesakeHas(Layers[Win].TypeName, Nm) then Exit;
 
       { ONE finding per with block, at the first hiding use site (1.61 FP-WITH;
         1.60 reported once per identifier, which on ORM3's generated Assign
@@ -7132,7 +7132,7 @@ var
           if Lay.TypeName = '' then Lay.TypeName:= TypedEntityType(C);
           Lay.Surface:= if Lay.TypeName = '' then nil else SurfaceOf(Lay.TypeName);
           Lay.RecSurface:= nil;
-          Lay.HideRec   := if (Lay.Surface <> nil) or (Lay.TypeName = '') then nil else HidingRecordSurface(Lay.TypeName);
+          Lay.HideRec   := if Assigned(Lay.Surface) or (Lay.TypeName = '') then nil else HidingRecordSurface(Lay.TypeName);
           Lay.WithByte  := Integer(N.StartByte);
           if (Lay.Surface = nil) and (Lay.TypeName <> '') then
             Lay.RecSurface:= RecordSurfaceOf(Lay.TypeName);

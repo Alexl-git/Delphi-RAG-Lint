@@ -4682,7 +4682,8 @@ end;
   store is lost on the normal way whatever the handler does. }
 function EndsStoreRun(const AAsg, ANext: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
 var
-  Lhs, Outer: TTSNode;
+  Lhs  : TTSNode;
+  Outer: TTSNode;
 begin
   if ANext.NodeType <> 'assignment' then Exit(False);
   Lhs := ANext.ChildByField('lhs');
