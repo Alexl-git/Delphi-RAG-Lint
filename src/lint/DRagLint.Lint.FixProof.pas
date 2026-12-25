@@ -112,6 +112,8 @@ const
     'positive', 'logicalnot', 'logicaland', 'logicalor', 'bitwiseand', 'bitwiseor', 'in', 'inc', 'dec', 'trunc', 'round', 'leftshift',
     'rightshift', 'logicalxor', 'bitwisexor');
   TYPE_KINDS = [skClass, skInterface, skRecord, skEnum, skTypeAlias, skClassRef];
+  FLOAT_TYPES: array[0..11] of string = ('double', 'single', 'extended', 'real', 'real48', 'comp', 'currency', 'extended80', 'tdatetime', 'tdate',
+    'ttime', 'float');
   VARIANT_TYPES: array[0..1] of string = ('variant', 'olevariant');
   BASE_CLASS = 'class';
   BASE_ROUTINE = 'routine';
@@ -947,6 +949,36 @@ begin
   Result:= (Ty <> '') and not MatchStr(Ty, VARIANT_TYPES);
 end;
 
+{ Is each comparison in the condition N one of which the opposite can be written? A comparison with NaN is False and its negation True,
+  but dcc64 compiles `not (D > 1)` as `D <= 1`, which is False for NaN too. }
+function Negates(var AProof: TProof; const AExpr: TTSNode): Boolean;  // dl:ok too-many-exit-points@a5d3 -- REVIEWED 2026-12-25 CLAIMS27-B: one guard clause per node kind
+var
+  N, Side: TTSNode;
+  Ty     : string ;
+begin
+  N:= Inner(AExpr);
+  if N.IsNull then Exit(False);
+  if N.NodeType = 'exprUnary' then Exit(Negates(AProof, N.ChildByField('operand')));
+  if (N.NodeType <> 'exprBinary') or MatchStr(N.ChildByField('operator').NodeType, ['kIn', 'kIs']) then Exit(True);
+  if MatchStr(N.ChildByField('operator').NodeType, ['kAnd', 'kOr', 'kXor']) then
+    Exit(Negates(AProof, N.ChildByField('lhs')) and Negates(AProof, N.ChildByField('rhs')));
+  for var F: string in ['lhs', 'rhs'] do
+  begin
+    Side:= Inner(N.ChildByField(F));
+    if Side.IsNull then Exit(False);
+    if MatchStr(Side.NodeType, ['literalNumber', 'literalString', 'literalChar', 'kNil', 'kTrue', 'kFalse', 'exprBrackets']) then Continue;
+    if IsBoolean(AProof, Side) then
+    begin
+      if not Negates(AProof, Side) then Exit(False);
+      Continue;
+    end;
+    if not ValueType(AProof, Side, Ty) then Exit(False);
+    Ty:= BaseOf(AProof, Ty);
+    if (Ty = '') or MatchStr(Ty, FLOAT_TYPES) or MatchStr(Ty, VARIANT_TYPES) or (Ty = 'record') then Exit(False);
+  end;
+  Result:= True;
+end;
+
 { Can evaluating N, which runs no code, still raise: a nil object, a bad index, a division, an overflow? }
 function CanRaise(var AProof: TProof; const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@d822 -- REVIEWED 2026-12-25 CLAIMS27-B: one guard clause per node kind
 var
@@ -1131,6 +1163,8 @@ begin
   N:= NodeOfFinding(AProof, AFinding, 'ifElse');
   if N.IsNull then N:= NodeOfFinding(AProof, AFinding, 'if');
   if N.IsNull or not IsBoolean(AProof, N.ChildByField('condition')) then Exit(False);
+  { a branch that sets False first: the fix writes the opposite of the condition }
+  if TRegEx.IsMatch(AProof.Txt(N.ChildByField('then')), '\bFalse\b', [roIgnoreCase]) and not Negates(AProof, N.ChildByField('condition')) then Exit(False);
   if not SameText(AFinding.RuleId, 'boolean-assign-if') then Exit(True);
   X:= FirstStatement(N.ChildByField('then'));
   if X.IsNull or (X.NodeType <> 'assignment') then Exit(False);
@@ -1155,7 +1189,7 @@ begin
 end;
 
 { The question of one rule; True when its rewrite is proved to give the same result for every input. }
-function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@ade0, cyclomatic-complexity@1d84 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
+function Keeps(var AProof: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@7112, cyclomatic-complexity@c5f5 -- REVIEWED 2026-12-25 CLAIMS27-B: one line per rule
 var
   Id: string ;
   N : TTSNode;
@@ -1182,14 +1216,14 @@ begin
   if Id = 'boolean-comparison-true' then
   begin
     N:= SpanNode(AProof, AFinding, 'exprBinary');
-    Exit((not N.IsNull) and IsBoolean(AProof, N.ChildByField('lhs')));
+    Exit((not N.IsNull) and IsBoolean(AProof, N.ChildByField('lhs')) and Negates(AProof, N.ChildByField('lhs')));
   end;
   if Id = 'empty-conditional' then
   begin
     { the finding stands at the empty branch: on its `then` }
     N:= NodeOfFinding(AProof, AFinding, 'kThen');
     N:= if N.IsNull then NodeOfFinding(AProof, AFinding, 'ifElse') else N.Parent;
-    Exit((not N.IsNull) and IsBoolean(AProof, N.ChildByField('condition')));
+    Exit((not N.IsNull) and IsBoolean(AProof, N.ChildByField('condition')) and Negates(AProof, N.ChildByField('condition')));
   end;
   if Id = 'identical-then-else' then
   begin
