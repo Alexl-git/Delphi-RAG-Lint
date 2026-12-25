@@ -29,6 +29,11 @@ function RenewIndexArgs(const ADbPath: string; const AStore: ISymbolStore = nil;
 /// <returns>'' unless AReport says stale.</returns>
 function StaleIndexNote(const AReport: TFreshnessReport; const AStore: ISymbolStore; const ADbPath: string): string;
 
+/// <summary>Makes the hints read the manifest the run was given with --config, and name it.</summary>
+/// <param name="APath">The --config file; '' = the machine and local manifests.</param>
+/// <remarks>Process-wide; set once, before the verb runs.</remarks>
+procedure UseHintManifest(const APath: string);
+
 /// <summary>The names of the manifest sections that write a database.</summary>
 /// <param name="ADbPath">The database, in any spelling.</param>
 /// <returns>Names in manifest order; nil with no manifest or no such section.</returns>
@@ -58,12 +63,21 @@ const
   RENEW_SCAN_KEY     = 'scan_type';
   RENEW_SCAN_PROJECT = 'project';
 
+var
+  GHintManifest: string = ''; { full path of the --config file, or '' }
+
+procedure UseHintManifest(const APath: string);
+begin
+  GHintManifest:= if (APath <> '') and TFile.Exists(APath) then TPath.GetFullPath(APath) else '';
+end;
+
 function SectionsWritingDb(const ADbPath: string): TArray<string>;
 begin
   Result:= nil;
   if ADbPath = '' then Exit;
   try
-    var Manifest: TIndexManifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
+    var Manifest: TIndexManifest:= if GHintManifest <> '' then TManifestIO.ParseText(TFile.ReadAllText(GHintManifest), ExtractFilePath(GHintManifest))
+      else TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
     for var Sec: TIndexSection in Manifest.Sections do
       if SameFileName(ExpandFileName(ExpandSectionDb(Manifest, Sec)), ExpandFileName(ADbPath)) then Result:= Result + [Sec.Name];
   except
@@ -96,10 +110,11 @@ end;
 function RenewIndexArgs(const ADbPath: string; const AStore: ISymbolStore; const AOptions: string;
   const AProject: string): string;
 begin
+  var Config: string:= if GHintManifest <> '' then ' --config "' + GHintManifest + '"' else '';
   var Sections: TArray<string>:= SectionsWritingDb(ADbPath);
-  if Length(Sections) > 0 then Exit('index --all --only ' + string.Join(',', Sections) + AOptions);
+  if Length(Sections) > 0 then Exit('index --all --only ' + string.Join(',', Sections) + AOptions + Config);
   var ScanType: string:= if AStore <> nil then AStore.GetMetaValue(RENEW_SCAN_KEY) else '';
-  if (ScanType <> '') and not SameText(ScanType, RENEW_SCAN_PROJECT) then Exit(Format('index <dir> --db "%s"%s', [ADbPath, AOptions]));
+  if (ScanType <> '') and not SameText(ScanType, RENEW_SCAN_PROJECT) then Exit(Format('index <dir> --db "%s"%s%s', [ADbPath, AOptions, Config]));
   var Project: string:= '';
   if (AProject <> '') and TFile.Exists(AProject) then Project:= ExpandFileName(AProject)
   else if AStore <> nil then
@@ -109,7 +124,7 @@ begin
   end
   else if ADbPath <> '' then Project:= ProjectOfDb(ADbPath);
   var Target: string:= if Project <> '' then '"' + Project + '"' else '<file.dproj|.dpr|.dpk>';
-  Result:= Format('index --project %s --db "%s"%s', [Target, ADbPath, AOptions]);
+  Result:= Format('index --project %s --db "%s"%s%s', [Target, ADbPath, AOptions, Config]);
 end;
 
 function StaleIndexNote(const AReport: TFreshnessReport; const AStore: ISymbolStore; const ADbPath: string): string;

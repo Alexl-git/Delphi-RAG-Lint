@@ -22,6 +22,10 @@ type
     [TearDown] procedure TearDown;
     /// <summary>A top-level verb typed after query is named; an unknown word gets no hint; exit code 2.</summary>
     [Test] procedure QuerySubcommand_NamesTopVerb;
+    /// <summary>A mistyped subcommand is named before any database is looked for.</summary>
+    [Test] procedure Subcommand_CheckedBeforeDatabase;
+    /// <summary>With --config the note names that manifest's section and carries the --config.</summary>
+    [Test] procedure StaleNote_ConfigManifest;
     /// <summary>A query subcommand typed as a command is named; exit code 2.</summary>
     [Test] procedure Command_NamesQuerySubcommand;
     /// <summary>The stale note of a .dpr-only project index names that .dpr, no placeholder.</summary>
@@ -80,6 +84,28 @@ begin
   Run:= TDLEngine.Run(['query', 'nonsense', '--db', Path('a.sqlite')], FWork);
   Assert.AreEqual(2, Run.ExitCode, Run.Both);
   Assert.DoesNotContain(Run.Both, 'did you mean');
+end;
+
+procedure TDLTV270Hints27Test.Subcommand_CheckedBeforeDatabase;
+begin
+  for var Verb: string in ['query', 'workspace'] do
+  begin
+    var Run: TDLRunResult:= TDLEngine.Run([Verb, 'qzzx'], FWork);
+    Assert.AreEqual(2, Run.ExitCode, Run.Both);
+    Assert.Contains(Run.Both, 'unknown ' + Verb + ' subcommand: qzzx');
+    Assert.DoesNotContain(Run.Both, 'not found');
+  end;
+  var Callees: TDLRunResult:= TDLEngine.Run(['query', 'find-callees', '--name', 'X'], FWork);
+  Assert.Contains(Callees.Both, 'did you mean: drag-lint find-callees');
+end;
+
+procedure TDLTV270Hints27Test.StaleNote_ConfigManifest;
+begin
+  MakeProject;
+  TFile.WriteAllText(Path('other.json'), '{"indexes":{"sections":[{"name":"CfgSec","db":"cfg.sqlite","include":["App.dpr"]}]}}', TEncoding.ASCII);
+  IndexAndTouch(['index', '--all', '--only', 'CfgSec', '--config', Path('other.json')]);
+  var Run: TDLRunResult:= TDLEngine.Run(['query', '--name', 'U1', '--db', Path('cfg.sqlite'), '--config', Path('other.json')], FWork);
+  Assert.Contains(Run.StdErr, 'drag-lint index --all --only CfgSec --config "' + Path('other.json') + '"');
 end;
 
 procedure TDLTV270Hints27Test.Command_NamesQuerySubcommand;
