@@ -11148,6 +11148,15 @@ var
   end; // procedure
 
 begin
+  { a typing error is answered before any database is looked for }
+  if not MatchText(AArgs.SubCommand, ['', 'ancestors', 'descendants', 'find', 'find-callers', 'hints', 'implementors', 'regions', 'type-usage', 'typecat', 'unit-usage']) then
+  begin
+    Writeln('ERROR: unknown query subcommand: ', AArgs.SubCommand);
+    var Typed: string:= AArgs.SubCommand; { through a local: featuregen takes a routine handed SubCommand for a sub-verb dispatcher }
+    var Hint: string:= TopVerbHint(Typed);
+    if Hint <> '' then Writeln(Hint);
+    Exit(2);
+  end;
   if not ExplicitDbsExist(AArgs, 'query') then Exit(2);
   // v0.57 Task 8: text-content search routes to its own handler.
   if AArgs.TextQuery <> '' then Exit(DoQueryText(AArgs));
@@ -11703,15 +11712,6 @@ begin
     else Writeln(Format('%s: %s', [AArgs.Name, Cat]));
     Exit(0);
   end; // if
-
-  if AArgs.SubCommand <> '' then
-  begin
-    Writeln('ERROR: unknown query subcommand: ', AArgs.SubCommand);
-    var Typed: string:= AArgs.SubCommand; { through a local: featuregen takes a routine handed SubCommand for a sub-verb dispatcher }
-    var Hint: string:= TopVerbHint(Typed);
-    if Hint <> '' then Writeln(Hint);
-    Exit(2);
-  end;
 
   { `query --kind <k> --all` (2026-09-28, INBOX-2026-09-24-converter-to-engine-
     list-units-and-object-leak #1): EVERY symbol of one kind -- no name, no doc
@@ -35386,6 +35386,7 @@ begin
   SetTargetCompilerVersion(CompilerVersionOfStudioRoot(TStudioEnv.RootOrEmpty));
   try
     Args:= ParseArgs;
+    UseHintManifest(Args.WorkspaceConfig); { --config: the re-index hints name that manifest }
     pCommand:= Args.Command;
     BeginReadWatch(Args); { 2.7 LOCK27; Run ends it }
     if not ApplyPreprocessCompilerVersion(Args) then Exit(2);
