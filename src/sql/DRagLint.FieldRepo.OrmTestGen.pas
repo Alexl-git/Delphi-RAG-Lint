@@ -67,7 +67,7 @@ uses
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@b07e -- REVIEWED 2026-12-24 SELFLZ26: trailing default keeps the callers without domain bindings unchanged
+  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@114f -- REVIEWED 2026-12-24 SELFLZ26: trailing default keeps the callers without domain bindings unchanged
 
 implementation
 
@@ -638,7 +638,7 @@ end;
 
 { the test unit of table pTable (as stored) over the columns pFields (BinFields, none of kind obkUnknown); pExport =
   the unit exports TOrmFixture<T> (the table gets a SERVER test that uses it) }
-procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBinField>; pExport, pBinaryOnly: Boolean; pLines: TStrings);  // dl:ok boolean-flag-parameter@66ba -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flag picks one of two emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
+procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBinField>; pExport, pBinaryOnly: Boolean; pLines: TStrings);  // dl:ok boolean-flag-parameter@e556 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flag picks one of two emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
 var
   Ident, ClassName0, TestClass: string;
 begin

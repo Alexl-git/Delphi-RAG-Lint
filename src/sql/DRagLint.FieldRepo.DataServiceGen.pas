@@ -57,7 +57,7 @@ uses
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil;
   const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil; const pTimeStampBind: string = '';  // dl:ok default-parameter@4487 -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
-  const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
+  const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@1434 -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 type
   /// <summary>Options of the generator verbs (repo gen-orm / update-orm / gen-dataservice /
@@ -350,7 +350,7 @@ begin
   Gen.EnumSource:= OrmEnumSourceFile(pSearchDirs + [pServerDir]);
   Gen.Form:= pForm;
   { 2.7 ORMBIN27: the public base has no pipe client and no Spring4D registration }
-  var Pipe: Boolean:= not (ofoPublicBase in pForm);
+  var PublicBase: Boolean:= ofoPublicBase in pForm;
   PasText:= TStringList.Create;
   DIText:= TStringList.Create;
   DIText2:= TStringList.Create;
@@ -372,14 +372,14 @@ begin
       Gen.GenerateNewServerObject(T, PasText);
       L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT), PasText));
       AddServerRegistration(DIText, DIText2, TblName);
-      if not Pipe then
+      if PublicBase then
         Continue;
       PasText.Clear;
       Gen.GenerateNewClientObject(T, PasText);
       L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + TblName + '_CLIENT' + ORM_FILE_EXT), PasText));
       DIText2Client.Add(Format('  // %s: TDataService_%s_CLIENT.Create(APipe, ALogger)', [TblName, TblName]));
     end;
-    if not Pipe then
+    if PublicBase then
     begin
       PlanPublicUnits(ORM_PUBLIC_SERVICE_UNITS, [pServerDir] + pSearchDirs, L, pSkipped);
       { those of the row classes: gen-orm has written them as a rule }
@@ -397,7 +397,7 @@ begin
       item 7 (Q160-8 A): only when absent from the target folder and from the search path }
     for var Server: Boolean in [True, False] do
     begin
-      if not (Server or Pipe) then
+      if PublicBase and not Server then
         Continue;
       var BaseUnit: string:= if Server then ORM_SERVER_BASE_UNIT else ORM_CLIENT_BASE_UNIT;
       var Target: string:= if Server then pServerDir else pClientDir;

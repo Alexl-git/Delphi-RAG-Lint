@@ -694,9 +694,10 @@ begin
     none clears it; written by --apply only }
   { 2.6 ORMBIND26: --domain-bind, checked against the repository by RunOrmGenVerb; --save keeps it too, also from gen-orm }
   Opt.DomainBinds:= CommandLineValues('--domain-bind');
-  { 2.7 ORMBIN27: the generator without the MStreams form, and the public base units; RunOrmGenVerb checks the values }
-  Opt.StreamForm:= CommandLineValue('--stream-form', '');
-  Opt.BaseUnits:= CommandLineValue('--base-units', '');
+  { 2.7 ORMBIN27: the generator without the MStreams form, and the public base units; RunOrmGenVerb checks the values.
+    adopt-regions and upgrade-orm-headers have refused both options before this point }
+  Opt.StreamForm:= string.Join(',', CommandLineValues('--stream-form'));
+  Opt.BaseUnits:= string.Join(',', CommandLineValues('--base-units'));
   var Savable: Boolean:= (Opt.DomainBinds <> nil) or (Opt.StreamForm + Opt.BaseUnits <> '');
   Opt.SaveSetting:= CommandLineFlag('--save') and (MatchText(pSub, ['update-orm', 'gen-dataservice']) or Savable);
   if Opt.SaveSetting and SameText(pSub, 'gen-orm-tests') then

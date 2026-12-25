@@ -122,7 +122,8 @@ const
 type
   { a part of a text: the first character and the one behind the last (1-based) }
   TSpan = record
-    First, Behind: Integer;
+    First: Integer;
+    Behind: Integer;
   end;
 
 function LineOf(const pText: string; pAt: Integer): Integer;
@@ -243,8 +244,12 @@ const
   { the part of the frame in front of the first line of hand code }
   PAT_KNOWN = PAT_VARS + '(?:begin\s*(?:Result\s*:=\s*True\s*;\s*)?)?';
 var
-  Head, Start, Finish, Last: TMatch;
-  Frame, Tail: TSpan;
+  Head: TMatch;
+  Start: TMatch;
+  Finish: TMatch;
+  Last: TMatch;
+  Frame: TSpan;
+  Tail: TSpan;
   Name: string;
 begin
   Result:= Default(TSpan);
@@ -343,8 +348,10 @@ const
   PAT_OLD = '(?i)\b(?:TABZMemoryStream\b|\w+\s*\.\s*(?:Reader|Writer)\s*\()';
   GENERATED_OLD = 6; { the PART_COUNTS together: every place PAT_OLD finds is one of the parts }
 var
-  Code, Indent, NewText: string;
-  Odd: Boolean;
+  Code: string;
+  Indent: string;
+  NewText: string;
+  Foreign: Boolean;
   Lines: TArray<string>;
 begin
   pNotes:= Default(TOrmFormNotes);
@@ -352,10 +359,10 @@ begin
   Code:= CodeOnly(pText);
   if not TRegEx.IsMatch(Code, PAT_OLD) then
     Exit;
-  Odd:= (TRegEx.Matches(Code, PAT_OLD).Count <> GENERATED_OLD) or TRegEx.IsMatch(Code, '(?i)\bOutcome\b');
+  Foreign:= (TRegEx.Matches(Code, PAT_OLD).Count <> GENERATED_OLD) or TRegEx.IsMatch(Code, '(?i)\bOutcome\b');
   for var I: Integer:= 0 to High(PARTS) do
-    Odd:= Odd or (TRegEx.Matches(Code, PARTS[I]).Count <> PART_COUNTS[I]);
-  if Odd then
+    Foreign:= Foreign or (TRegEx.Matches(Code, PARTS[I]).Count <> PART_COUNTS[I]);
+  if Foreign then
   begin
     Lines:= nil;
     for var M: TMatch in TRegEx.Matches(Code, PAT_OLD) do
@@ -486,14 +493,16 @@ begin
   Result:= nil;
   if (pDir = '') or not TDirectory.Exists(pDir) then
     Exit;
+  var Generated: TRegEx:= TRegEx.Create('(?i)\b[IT]mc(?:' + string.Join('|', pTables) + ')\b');
+  var Calls: TRegEx:= TRegEx.Create('(?i)(?<!\w)(function\s+)?\w+(?:\([^()]*\))?\s*\.\s*(?:Writer|Reader)\s*\(');
   for var FileName: string in TDirectory.GetFiles(pDir, '*' + PASCAL_EXT) do
   begin
     if MatchText(FileName, pPlanned) then
       Continue;
     Code:= CodeOnly(ReadSourceFileText(FileName));
-    if not TRegEx.IsMatch(Code, '(?i)\b[IT]mc(?:' + string.Join('|', pTables) + ')\b') then
+    if not Generated.IsMatch(Code) then
       Continue;
-    for var M: TMatch in TRegEx.Matches(Code, '(?i)(?<!\w)(function\s+)?\w+(?:\([^()]*\))?\s*\.\s*(?:Writer|Reader)\s*\(') do
+    for var M: TMatch in Calls.Matches(Code) do
       { with "function" it is the header of the method }
       if (M.Groups.Count = 1) or not M.Groups[1].Success or (M.Groups[1].Length = 0) then
         Result:= Result + [Format('%s%s(%d): calls %s(...); a generated class in the binary form has WriteTo / ReadFrom instead',

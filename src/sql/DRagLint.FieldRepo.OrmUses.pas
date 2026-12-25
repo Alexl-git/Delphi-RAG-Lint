@@ -210,7 +210,7 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
-  out pChanges: TArray<string>; const pAddOnly: TArray<string> = nil; const pDrop: TArray<string> = nil): string;  // dl:ok default-parameter@8b47 -- REVIEWED 2026-12-22 v240 ORMGEN24: nil = the 2.3 behaviour every existing caller (and the v171updateorm tests) relies on; only update-orm without an index passes a list
+  out pChanges: TArray<string>; const pAddOnly: TArray<string> = nil; const pDrop: TArray<string> = nil): string;  // dl:ok default-parameter@a56d -- REVIEWED 2026-12-22 v240 ORMGEN24: nil = the 2.3 behaviour every existing caller (and the v171updateorm tests) relies on; only update-orm without an index passes a list
 
 implementation
 

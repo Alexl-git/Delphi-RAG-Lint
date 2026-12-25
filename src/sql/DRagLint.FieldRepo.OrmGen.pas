@@ -1602,7 +1602,7 @@ function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClient
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm = osfLegacy;
   const pOverwrite: TArray<string> = nil; const pAsk: TOrmAskOverwrite = nil;
   const pResolver: TOrmUnitResolver = nil; const pTimeStampBind: string = '';  // dl:ok default-parameter@7779 -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
-  const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
+  const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@1434 -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 /// <summary>The numbered regions update-orm would regenerate in a unit.</summary>
 /// <param name="pText">The unit text.</param>
@@ -1789,7 +1789,7 @@ function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; p
 /// </remarks>
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
   const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver = nil; pSkipped: TStrings = nil;  // dl:ok default-parameter@e48b -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
-  const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
+  const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@1434 -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
 
 /// <summary>2.7 ORMBIN27: plans the public base units (OrmPublicUnit) that are absent.</summary>
 /// <param name="pUnits">The unit names.</param>
@@ -4659,7 +4659,7 @@ begin
     end;
     Exit;
   end;
-  if not (ofoBinaryObjects in FForm) then
+  if ofoBinaryObjects not in FForm then
     Exit;
   pText:= OrmBinaryObjectText(pText, ClassName0, FKeptEdited, Notes);
   FFormChanges:= Notes.Done;
@@ -7908,7 +7908,7 @@ begin
     end;
     { v166 ORMGEN6: the stream helpers regions 10 / 11 call -- once, when a unit was planned and the helper unit is
       in neither the code folder nor the index }
-    if (L.Count > 0) and not (ofoBinaryObjects in pForm) and not TFile.Exists(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT)) and
+    if (L.Count > 0) and (ofoBinaryObjects not in pForm) and not TFile.Exists(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT)) and
       not (Assigned(pResolver) and (pResolver('StreamOut') <> '')) then
     begin
       Pas.Clear;
@@ -7922,7 +7922,7 @@ begin
       PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pCodeDir], L, pSkipped);
     { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the units register nothing; one design-time unit + package do. 2.7: not with the
       public base units, a new project has no Tool Palette page for its rows }
-    if (L.Count > 0) and not (ofoPublicBase in pForm) then
+    if (L.Count > 0) and (ofoPublicBase not in pForm) then
       PlanDesignTimePair(pCodeDir, L);
     Result:= L.ToArray;
   finally

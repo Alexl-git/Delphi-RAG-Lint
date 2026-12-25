@@ -59,7 +59,7 @@ uses
 const
   FIXTURE = 'tests\dltester\areas\v270ormbin27\fixture\';
   STUB_DIR = 'tests\fieldrepo\ormgen';
-  BDS_BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-24 v270 ORMBIN27: the installed Delphi, as in DLT.V260ormbind26.Common; the test names it when absent
+  BDS_BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\';
   SCHEMA = 'sample.sql';
   REPO = 'sample.dlrepo';
   BINARY_DIR = 'orm';
@@ -166,9 +166,9 @@ begin
   Start('bytesold', 'Bytes', [FFx.P('bytesold')]);
   for var Name: string in ROW_NAMES do
   begin
-    var New: TBytes:= TFile.ReadAllBytes(FFx.P('bytesnew\' + Name + '.bin'));
-    Assert.IsTrue(Length(New) > 0, Name + ' is empty');
-    Assert.AreEqual(TEncoding.ANSI.GetString(TFile.ReadAllBytes(FFx.P('bytesold\' + Name + '.bin'))), TEncoding.ANSI.GetString(New), False, Name);
+    var Written: TBytes:= TFile.ReadAllBytes(FFx.P('bytesnew\' + Name + '.bin'));
+    Assert.IsTrue(Length(Written) > 0, Name + ' is empty');
+    Assert.AreEqual(TEncoding.ANSI.GetString(TFile.ReadAllBytes(FFx.P('bytesold\' + Name + '.bin'))), TEncoding.ANSI.GetString(Written), False, Name);
   end;
   Start('bytesnew', 'Bytes', ['-', FFx.P('bytesold')]);
   Start('bytesold', 'Bytes', ['-', FFx.P('bytesnew')]);
