@@ -8907,9 +8907,34 @@ begin
   LintPhase('--project scope filter');
   if ScopeSet <> nil then
   begin
+    { 2.7 CFGSECRET27: no project file names a configuration file or a .sql script, so the scope set cannot know them. The
+      rules read those beside the walked sources; the ones in the project's own folder are kept, the neighbours' are not. }
     var InScope: TArray<TLintFinding>:= nil;
-    for F in Findings do
-      if (F.FilePath = '') or ScopeSet.ContainsKey(ScopeKey(F.FilePath)) then InScope:= InScope + [F];
+    var Beside: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+    try
+      var Elsewhere: Integer:= 0;
+      for F in Findings do
+      begin
+        var Key: string:= ScopeKey(F.FilePath);
+        var Belongs: Boolean:= (F.FilePath = '') or ScopeSet.ContainsKey(Key);
+        if (not Belongs) and TSonar4Checks.IsFileBesideSources(F.FilePath) then
+        begin
+          if not Beside.TryGetValue(Key, Belongs) then
+          begin
+            Belongs:= TSonar4Checks.LiesInProjectFolder(F.FilePath, AArgs.ProjectPath);
+            Beside.Add(Key, Belongs);
+          end;
+          if not Belongs then Inc(Elsewhere);
+        end;
+        if Belongs then InScope:= InScope + [F];
+      end;
+      if Elsewhere > 0 then
+        EmitNoteLine(AArgs, Format('lint-all: --project %s -- %d finding(s) in configuration files or .sql scripts outside the ' +
+          'project folder, or of another project in it, are left out; lint-all without --project shows them',
+          [ExtractFileName(AArgs.ProjectPath), Elsewhere]));
+    finally
+      Beside.Free;
+    end;
     EmitNoteLine(AArgs, Format('lint-all: --project %s -- %d of %d finding(s) belong to the project''s %d source file(s)',
       [ExtractFileName(AArgs.ProjectPath), Length(InScope), Length(Findings), ScopeSet.Count]));
     Findings:= InScope;

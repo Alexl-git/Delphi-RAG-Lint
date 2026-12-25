@@ -29,9 +29,13 @@ type
   strict private
     FFx: TC4Fx;
     FCfgAll: TArray<TTwinFind>;
+    FShopAll: string;      { file names with a finding of RULE_CFG or RULE_SQL, no --project }
+    FShopProject: string;  { the same with --project }
     FG71With: TArray<TTwinFind>;
     FG71Without: TArray<TTwinFind>;
     function LintLines(const pFile: string): string;
+    procedure PutShop;
+    function ShopFiles(const pMore: TArray<string>): string;
   public
     /// <summary>Copies the fixtures, indexes the three fixture projects and runs lint-all once per question.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -51,6 +55,14 @@ type
     /// <summary>SQ-4: lint-all scans the config files beside the project's sources: deploy.ini line 3, nothing in the
     /// placeholder-only appsettings.json.</summary>
     [Test] procedure C3_LintAllScansProjectFolder;
+    /// <summary>2.7: lint-all --project keeps the findings in the configuration and .sql files of the project's own folder.</summary>
+    [Test] procedure C4_ProjectRunKeepsItsOwnConfigFiles;
+    /// <summary>2.7: lint-all --project leaves out the files of another project in the same folder, of a project in a
+    /// subfolder and of a folder outside; without --project all of them are reported (control).</summary>
+    [Test] procedure C5_ProjectRunLeavesOutTheNeighbours;
+    /// <summary>2.7: source-utf8-without-bom advises only what dcc accepts: the byte order mark or the compiler option. dcc 37
+    /// refuses the directive CODEPAGE with E1030.</summary>
+    [Test] procedure C6_Utf8AdviceCompiles;
     /// <summary>G-71: with --counterpart-db exactly one finding, cmdPurge169 at its send site.</summary>
     [Test] procedure G1_SentNeverHandled;
     /// <summary>G-71: without --counterpart-db the rule is silent (it cannot tell "never handled" from "elsewhere").</summary>
@@ -62,6 +74,8 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.StrUtils,
+  System.Generics.Collections,
   DLT.T3s1.Common,
   DLT.T4bs4.Common;
 
@@ -70,6 +84,7 @@ uses
 const
   RULE_CFG = 'secret-in-config-file';
   RULE_G71 = 'sent-not-handled';
+  RULE_SQL = 'sql-null-comparison';
   /// <summary>Line of SendCmd(cmdPurge169) in G71Send\uClient169.pas.</summary>
   PURGE_SEND_LINE = 27;
 
@@ -91,6 +106,10 @@ begin
   TT3.Go(FFx, ['index', FFx.P('send'), '--db', FFx.P('send.sqlite')]);
   TT3.Go(FFx, ['index', FFx.P('recv'), '--db', FFx.P('recv.sqlite')]);
   FCfgAll:= TT3.Finds(FFx, ['lint-all', '--db', FFx.P('cfg.sqlite'), '--quiet']);
+  PutShop;
+  TT3.Go(FFx, ['index', '--project', FFx.P('shop\Cfg169.dpr'), '--db', FFx.P('shop.sqlite')]);
+  FShopAll:= ShopFiles(nil);
+  FShopProject:= ShopFiles(['--project', FFx.P('shop\Cfg169.dpr')]);
   FG71With:= TT3.Finds(FFx, ['lint-all', '--db', FFx.P('send.sqlite'), '--counterpart-db', FFx.P('recv.sqlite'), '--quiet']);
   FG71Without:= TT3.Finds(FFx, ['lint-all', '--db', FFx.P('send.sqlite'), '--quiet']);
 end;
@@ -128,6 +147,63 @@ begin
   Assert.AreEqual(3, H[0].Line, 'line');
 end;
 
+{ A project with a unit of its own folder, one of a subfolder that is a project itself, and one of a folder outside; a
+  configuration file with a secret and a script beside each of them. }
+procedure TDLTV169Sonar4ProjectTest.PutShop;
+const
+  EMPTY_PROJECT = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"></Project>';
+  UNIT_TEXT = 'unit %s;'#13#10#13#10'interface'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10;
+  SCRIPT = 'select NAME from CUSTOMER where CITY = null;'#13#10;  // dl:ok sql-null-comparison@fc60 -- REVIEWED 2026-12-25 CFGSECRET27: the planted mistake of the test script
+begin
+  TT4s.CopyTop(FFx, 'tests\fixtures\v169\sonar4\Cfg169', 'shop');
+  var Leak: string:= FFx.Text('shop\deploy.ini');
+  FFx.Put('shop\Cfg169.dpr', 'program Cfg169;'#13#10#13#10'uses'#13#10'  uCfg169 in ''uCfg169.pas'','#13#10'  uOther in ''Other\uOther.pas'','#13#10
+    + '  uCommon in ''..\common\uCommon.pas'';'#13#10#13#10'begin'#13#10'end.'#13#10);
+  FFx.Put('shop\own.sql', SCRIPT);
+  FFx.Put('shop\Neighbour.dproj', EMPTY_PROJECT);
+  FFx.Put('shop\Neighbour.ini', Leak);
+  FFx.Put('shop\Other\Other.dproj', EMPTY_PROJECT);
+  FFx.Put('shop\Other\uOther.pas', Format(UNIT_TEXT, ['uOther']));
+  FFx.Put('shop\Other\other.ini', Leak);
+  FFx.Put('common\uCommon.pas', Format(UNIT_TEXT, ['uCommon']));
+  FFx.Put('common\common.ini', Leak);
+  FFx.Put('common\common.sql', SCRIPT);
+end;
+
+function TDLTV169Sonar4ProjectTest.ShopFiles(const pMore: TArray<string>): string;
+begin
+  var Args: TArray<string>:= ['lint-all', '--db', FFx.P('shop.sqlite'), '--quiet'] + pMore;
+  var Names: TArray<string>:= nil;
+  for var F: TTwinFind in TT3.Finds(FFx, Args) do
+    if MatchStr(F.Rule, [RULE_CFG, RULE_SQL]) then
+      Names:= Names + [TPath.GetFileName(F.FileName).ToLower];
+  TArray.Sort<string>(Names);
+  Result:= string.Join(' ', Names);
+end;
+
+procedure TDLTV169Sonar4ProjectTest.C4_ProjectRunKeepsItsOwnConfigFiles;
+begin
+  Assert.AreEqual('deploy.ini own.sql', FShopProject);
+end;
+
+procedure TDLTV169Sonar4ProjectTest.C5_ProjectRunLeavesOutTheNeighbours;
+begin
+  Assert.AreEqual('common.ini common.sql deploy.ini neighbour.ini other.ini own.sql', FShopAll, 'control: without --project');
+  for var Name: string in ['neighbour.ini', 'other.ini', 'common.ini', 'common.sql'] do
+    Assert.IsFalse(ContainsStr(FShopProject, Name), Name + ' belongs to another project');
+end;
+procedure TDLTV169Sonar4ProjectTest.C6_Utf8AdviceCompiles;
+const
+  RULE_UTF8 = 'source-utf8-without-bom';
+begin
+  var Source: string:= 'unit uUtf8;'#13#10'interface'#13#10'const'#13#10'  NAME = ''gr@n'';'#13#10'implementation'#13#10'end.'#13#10;
+  var Bytes: TBytes:= TEncoding.UTF8.GetBytes(Source.Replace('@', Char($00FC)));  { u-umlaut, written without a byte order mark }
+  TFile.WriteAllBytes(FFx.P('uUtf8.pas'), Bytes);
+  var H: TArray<TTwinFind>:= OfRule(TT3.Finds(FFx, ['lint', FFx.P('uUtf8.pas')]), RULE_UTF8);
+  Assert.AreEqual(1, Integer(Length(H)), 'one finding');
+  Assert.IsFalse(H[0].Msg.Contains('$CODEPAGE'), 'dcc refuses the directive: ' + H[0].Msg);
+  Assert.IsTrue(H[0].Msg.Contains('UTF-8 with BOM') and H[0].Msg.Contains('--codepage:65001'), H[0].Msg);
+end;
 procedure TDLTV169Sonar4ProjectTest.G1_SentNeverHandled;
 begin
   var H: TArray<TTwinFind>:= OfRule(FG71With, RULE_G71);
