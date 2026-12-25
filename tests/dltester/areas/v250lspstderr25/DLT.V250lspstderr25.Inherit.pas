@@ -73,9 +73,7 @@ end;
 procedure TDLV250OwnHandlesTest.TearDown;
 begin
   if FWriteEnd <> 0 then
-  begin
     CloseHandle(FWriteEnd);
-  end;
   CloseHandle(FReadEnd);
 end;
 
@@ -99,7 +97,7 @@ begin
   Startup.hStdInput:= InRead;
   var Command: string:= WAITING;
   UniqueString(Command);
-  Win32Check(if pPlain then CreateProcess(nil, PChar(Command), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Startup, Process)
+  Win32Check(if pPlain then CreateProcess(nil, PChar(Command), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Startup, Process)  // dl:ok unsafe-shellexecute@a0d3 -- REVIEWED 2026-12-25 CALLVIEW28: the command line is the constant WAITING; the plain start is the positive control
     else CreateProcessOwnHandles(nil, PChar(Command), CREATE_NO_WINDOW, Startup, Process));
   try
     CloseHandle(InRead);
@@ -136,9 +134,7 @@ begin
     CloseHandle(Process.hProcess);
     var Text: string:= '';
     while ReadFile(OutRead, Buffer, SizeOf(Buffer), Got, nil) and (Got > 0) do
-    begin
-      Text:= Text + string(Copy(AnsiString(Buffer), 1, Got));
-    end;
+      Text:= Text + string(Copy(AnsiString(Buffer), 1, Got));  // dl:ok concat-in-loop@264c -- REVIEWED 2026-12-25 CALLVIEW28: two short words of an echo, read in one or two pieces
     Assert.Contains(Text, 'one');
     Assert.Contains(Text, 'two');
   finally
@@ -181,7 +177,7 @@ procedure TDLV250OwnHandlesTest.ProcRun_ForeignPipe;
 begin
   var Output: string:= '';
   var Runner:= TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-25 CALLVIEW28: TThread keeps it in FatalException, which the test checks after WaitFor
     begin
       RunCaptureStdout('ping.exe -n 6 127.0.0.1', Output, END_MS);
     end);
@@ -193,6 +189,7 @@ begin
     Assert.IsTrue(ForeignPipeEnds, 'the command holds no foreign pipe');
     Assert.IsTrue(IsRunning, 'control: the command ran at that moment');
     Runner.WaitFor;
+    Assert.IsNull(Runner.FatalException, 'the thread ended without an exception');
     Assert.Contains(Output, '127.0.0.1', 'control: its own output came');
   finally
     Runner.Free;
@@ -206,11 +203,12 @@ const
     'lsp\DRagLint.LSP.Proxy.Merge', 'lsp\DRagLint.LSP.Server', 'lsp\DRagLint.LSP.VerifyClient',
     'sql\DRagLint.PipeMod.Client', 'tools\convrules-editor\ConvRules.Engine', 'cli\DRagLint.CLI.LibraryFresh');
 begin
+  var PlainStart: TRegEx:= TRegEx.Create('CreateProcessW?\([^;]*?nil, nil, True,');
   for var Name in FILES do
   begin
     var Source:= TFile.ReadAllText(TDLPaths.Repo('src\' + Name + '.pas'));
     Assert.IsTrue(Source.Contains('CreateProcessOwnHandles('), Name);
-    Assert.IsFalse(TRegEx.IsMatch(Source, 'CreateProcessW?\([^;]*?nil, nil, True,'), Name + ' starts a process with every handle');
+    Assert.IsFalse(PlainStart.IsMatch(Source), Name + ' starts a process with every handle');
   end;
 end;
 

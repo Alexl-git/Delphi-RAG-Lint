@@ -119,9 +119,7 @@ begin
     for var P: TPair<Int64, Integer> in Dist do
     begin
       if (P.Value > 0) and TestIds.ContainsKey(P.Key) then
-      begin
         Hits.Add(P.Key, P.Value);
-      end;
     end;
     var Reached: Integer:= 0;
     for var P in Dist do

@@ -252,9 +252,7 @@ begin
   var Ident: string:= ACtx.IdentifierAtPosition(T.Path, T.Line0, T.Col0);
   { the caret right behind the last letter still means that name }
   if (Ident = '') and (T.Col0 > 0) then
-  begin
     Ident:= ACtx.IdentifierAtPosition(T.Path, T.Line0, T.Col0 - 1);
-  end;
   if Ident = '' then
   begin
     ACtx.Reply(AId, nil);

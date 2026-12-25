@@ -61,9 +61,7 @@ begin
   for var Store in ACtx.StoresForFile(AFile) do
   begin
     if not TPath.GetFileName(Store.DbPath).StartsWith(SINGLE_FILE_INDEX, True) then
-    begin
       Result:= Result + [Store];
-    end;
   end;
 end;
 
@@ -82,9 +80,7 @@ function ViewResult(const ACtx: ILspServerContext; const AStores: TArray<ISymbol
 begin
   var Subject: TCallViewSubject;
   if Assigned(AParams.GetValue('db')) then
-  begin
     Subject:= RowSubject(AStores, AParams)
-  end
   else if Assigned(AParams.GetValue('name')) then
   begin
     Subject:= CallViewSubjectNamed(AStores, AParams.GetValue<string>('name', ''))
@@ -109,17 +105,11 @@ begin
     Result.AddPair('gone', TJSONTrue.Create);
   end
   else if AMethod = USES_METHOD then
-  begin
     Result:= CallViewUses(Subject)
-  end
   else if AMethod = REACH_METHOD then
-  begin
     Result:= CallViewReach(Subject)
-  end
   else
-  begin
     Result:= CallViewLevel(AStores, Subject, if AParams.GetValue<string>('direction', '') = 'callees' then cvdCallees else cvdCallers);
-  end;
 end;
 
 class function TLspCallViewFeature.Methods: TArray<string>;
@@ -129,14 +119,13 @@ end;
 
 class procedure TLspCallViewFeature.AddCapabilities(ACaps: TJSONObject);
 begin
+  { not announced: the view asks, and says so when the engine refuses }
 end;
 
 procedure TLspCallViewFeature.Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject);
 begin
   if not Assigned(AId) then
-  begin
     Exit;
-  end;
   var Answer: TJSONObject;
   var FileName:= if not Assigned(AParams) then '' else AParams.GetValue<string>('file', '');
   var Stores:= ProjectStores(ACtx, FileName);
@@ -146,13 +135,9 @@ begin
     Answer.AddPair('state', 'no-index');
   end
   else if AMethod = VIEW_METHOD then
-  begin
     Answer:= ViewResult(ACtx, Stores, FileName, AParams)
-  end
   else
-  begin
     Answer:= RowResult(Stores, AMethod, AParams);
-  end;
   ACtx.Reply(AId, Answer);
 end;
 

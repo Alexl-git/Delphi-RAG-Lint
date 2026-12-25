@@ -113,16 +113,13 @@ const
 { 'name how sites;...' of a list }
 function RowsOf(const pAnswer: TJSONValue; const pList: string): string;
 begin
-  Result:= '';
   var Rows:= pAnswer.FindValue(if pList = '' then 'rows' else pList + '.rows');
   if not Assigned(Rows) then
-  begin
     Exit('<no list>');
-  end;
+  var Texts: TArray<string>:= nil;
   for var Row in TJSONArray(Rows) do
-  begin
-    Result:= Result + Format('%s %s %s;', [Row.GetValue<string>('name'), Row.GetValue<string>('how'), Row.GetValue<string>('sites')]);
-  end;
+    Texts:= Texts + [Format('%s %s %s;', [Row.GetValue<string>('name'), Row.GetValue<string>('how'), Row.GetValue<string>('sites')])];
+  Result:= string.Join('', Texts);
 end;
 
 function TDLTV280CallView28AnswersTest.Ask(const pMethod, pParams: string): TJSONValue;
@@ -328,9 +325,7 @@ begin
       Format('{"file":%s,"name":"Middle"}', [TT4fRpc.JStr(Path)]))], []);
     var A:= FAnswer.ResultOf(ID);
     if not Assigned(A) then
-    begin
       A:= FAnswer.ResultOf(ID + 1);
-    end;
     Assert.IsNotNull(A, 'not answered');
     Assert.AreEqual(Edited, A.GetValue<Boolean>('unsaved'));
   end;

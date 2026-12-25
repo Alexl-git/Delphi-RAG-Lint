@@ -3516,9 +3516,7 @@ begin
     Result:= Trim(NodeTextLocal(Node, Source));
     { on a blank, an operator or a bracket the smallest node is the statement or the declaration around it: its text is no name }
     if not IsValidIdent(Result.TrimLeft(['&']), Node.NodeType = 'moduleName') then
-    begin
       Result:= '';
-    end;
   end;
 end; // function
 

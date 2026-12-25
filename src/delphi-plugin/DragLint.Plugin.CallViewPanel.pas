@@ -25,7 +25,7 @@ type
 
   /// <summary>The panel.</summary>
   /// <remarks>Main thread only.</remarks>
-  TCallViewPanel = class(TPanel)
+  TCallViewPanel = class(TPanel)  // dl:ok high-response@d8f0 -- REVIEWED 2026-12-25 CALLVIEW28: a panel that builds its controls in code; most calls are VCL property setters
   strict private
     FSession: TCallViewSession;
     FHead: TPanel;
@@ -125,9 +125,7 @@ end;
 destructor TCallViewPanel.Destroy;
 begin
   if Assigned(FTimer) then
-  begin
     FTimer.Enabled:= False;
-  end;
   FreeAndNil(FSession);
   inherited;
 end;
@@ -227,25 +225,19 @@ procedure TCallViewPanel.Resize;
 begin
   inherited;
   if Assigned(FNotice) then
-  begin
     FitNotice;
-  end;
 end;
 
 procedure TCallViewPanel.FitNotice;
 begin
   FNotice.Visible:= FNotice.Caption <> '';
   if not FNotice.Visible or not HandleAllocated then
-  begin
     Exit;
-  end;
   var Area:= Rect(0, 0, ClientWidth - 2 * ScaleValue(GAP), 0);
   Canvas.Font.Assign(FNotice.Font);
   DrawText(Canvas.Handle, PChar(FNotice.Caption), -1, Area, DT_CALCRECT or DT_WORDBREAK or DT_NOPREFIX);
   if FNotice.Height <> Area.Height then
-  begin
     FNotice.Height:= Area.Height;
-  end;
 end;
 
 procedure TCallViewPanel.ShowHead;
@@ -273,13 +265,9 @@ begin
   pTreeNode.DeleteChildren;
   pTreeNode.Text:= Node.Text + (if (Node.Kind = cnRow) and (Node.Load = clLoading) then ' ...' else '');
   for var Child in Node.Children do
-  begin
     AddTreeNode(pTreeNode, Child);
-  end;
   if Node.Load = clClosed then
-  begin
     pTreeNode.HasChildren:= True;
-  end;
 end;
 
 procedure TCallViewPanel.ShowTree;
@@ -294,35 +282,27 @@ begin
     begin
       var Shown:= AddTreeNode(nil, Node);
       if (Node.Kind = cnSection) and (Node.Section in [csCallers, csCallees]) then
-      begin
         Shown.Expand(False);
-      end;
     end;
   finally
     FFilling:= False;
     FTree.Items.EndUpdate;
   end;
   if FTree.Items.Count > 0 then
-  begin
     FTree.TopItem:= FTree.Items[0];
-  end;
 end;
 
 function TCallViewPanel.TreeNodeOf(pNode: TCallViewNode): TTreeNode;
 begin
   Result:= FTree.Items.GetFirstNode;
   while Assigned(Result) and (Result.Data <> pNode) do
-  begin
     Result:= Result.GetNext;
-  end;
 end;
 
 procedure TCallViewPanel.SessionChanged(pNode: TCallViewNode);
 begin
   if FShownVersion <> FSession.TreeVersion then
-  begin
     ShowTree;
-  end;
   if not Assigned(pNode) then
   begin
     ShowHead;
@@ -330,18 +310,14 @@ begin
   end;
   var Shown:= TreeNodeOf(pNode);
   if not Assigned(Shown) then
-  begin
     Exit;
-  end;
   FPressed:= nil;
   FTree.Items.BeginUpdate;
   FFilling:= True;
   try
     ShowBranch(Shown);
     if (Shown.Count > 0) and not ((pNode.Kind = cnSection) and (pNode.Section = csUses)) then
-    begin
       Shown.Expand(False);
-    end;
   finally
     FFilling:= False;
     FTree.Items.EndUpdate;
@@ -351,9 +327,7 @@ end;
 procedure TCallViewPanel.TreeExpanding(pSender: TObject; pNode: TTreeNode; var pAllow: Boolean);
 begin
   if FFilling then
-  begin
     Exit;
-  end;
   var Node:= TCallViewNode(pNode.Data);
   if Node.Load <> clClosed then
   begin
@@ -363,23 +337,17 @@ begin
   pAllow:= False; { it opens when the answer is here }
   FSession.Expand(Node);
   if Node.Load = clLoading then
-  begin
     pNode.Text:= Node.Text + ' ...';
-  end;
 end;
 
 { A click opens the place; on a candidate it chooses the symbol. }
 procedure TCallViewPanel.Act(pTreeNode: TTreeNode);
 begin
   if not Assigned(pTreeNode) then
-  begin
     Exit;
-  end;
   var Node:= TCallViewNode(pTreeNode.Data);
   if Node.Kind = cnCandidate then
-  begin
     FSession.ShowNode(Node)
-  end
   else if Node.CanOpen and Assigned(FOnOpen) then
   begin
     FSession.NoteOpened(Node.Row.FileName, Node.Row.Line);
@@ -402,9 +370,7 @@ end;
 procedure TCallViewPanel.TreeKeyDown(pSender: TObject; var pKey: Word; pShift: TShiftState);
 begin
   if pKey <> VK_RETURN then
-  begin
     Exit;
-  end;
   pKey:= 0;
   Act(FTree.Selected);
 end;
@@ -427,17 +393,13 @@ end;
 procedure TCallViewPanel.RootItemClick(pSender: TObject);
 begin
   if Assigned(FTree.Selected) then
-  begin
     FSession.ShowNode(TCallViewNode(FTree.Selected.Data));
-  end;
 end;
 
 procedure TCallViewPanel.CopyItemClick(pSender: TObject);
 begin
   if Assigned(FTree.Selected) then
-  begin
     Clipboard.AsText:= FTree.Selected.Text;
-  end;
 end;
 
 { False when another page is in front or the window is closed. A hidden parent does not change Showing of its children. }
@@ -445,22 +407,16 @@ function TCallViewPanel.IsOnScreen: Boolean;
 begin
   var Control: TWinControl:= Self;
   while Assigned(Control) and Control.Showing do
-  begin
     Control:= Control.Parent;
-  end;
   Result:= not Assigned(Control);
 end;
 
 procedure TCallViewPanel.TimerTick(pSender: TObject);
 begin
   if not IsOnScreen then
-  begin
     Exit;
-  end;
   if Assigned(FOnPoll) then
-  begin
     FOnPoll(Self);
-  end;
   FSession.Tick(GetTickCount64);
 end;
 

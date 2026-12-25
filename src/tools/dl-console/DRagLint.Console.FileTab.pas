@@ -400,9 +400,7 @@ begin
     ShowRows(flUsages, Default(TDLResultSet), '')
   end
   else
-  begin
     FillList(flUsages, 'usages --name ' + QuoteArg(pSymbol) + IndexArgs + ' --json');
-  end;
 end;
 
 { An old IDE hands over the line and the word, not the column. }
@@ -456,13 +454,9 @@ begin
   FQuestions.Clear;
   Status('reading ' + pFile);
   if pLine > 0 then
-  begin
     FCalls.Session.MoveTo(pFile, pLine, if Column > 0 then Column else 1)
-  end
   else
-  begin
     FCalls.Session.ShowName(pFile, pWord);
-  end;
   Args := 'outline --in ' + QuoteArg(pFile) + IndexArgs + ' --json';
   Ask(Args,
     procedure(pExit: Integer; pText: string)
@@ -508,9 +502,7 @@ procedure TDLFileTab.SymbolClick(pSender: TObject);
 begin
   FPick.Enabled := False;
   if FEngine = '' then
-  begin
     Exit;
-  end;
   FCalls.Session.ShowName(CurrentFile, FSymbol.Text);
   ShowSymbol(Trim(FSymbol.Text));
 end;
@@ -573,9 +565,7 @@ begin
   if FStructure.SelectedRow(Row) and (Length(Row.Cells) > OUTLINE_QNAME_CELL) then
   begin
     if not FCalls.Session.Pinned then
-    begin
       FCalls.Session.ShowName(CurrentFile, Row.Cells[OUTLINE_QNAME_CELL]);
-    end;
     ShowSymbol(Row.Cells[OUTLINE_QNAME_CELL]);
   end;
 end;

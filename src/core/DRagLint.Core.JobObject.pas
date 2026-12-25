@@ -116,9 +116,7 @@ var
   begin
     if (pHandle = 0) or (pHandle = INVALID_HANDLE_VALUE) or not GetHandleInformation(pHandle, Flags) or (Flags and HANDLE_FLAG_INHERIT = 0) then Exit;
     for var I: Integer:= 0 to Count - 1 do
-    begin
       if Handles[I] = pHandle then Exit;
-    end;
     Handles[Count]:= pHandle;
     Inc(Count);
   end;
@@ -129,7 +127,7 @@ begin
   Add(pStartup.hStdInput);
   Add(pStartup.hStdOutput);
   Add(pStartup.hStdError);
-  if Count = 0 then Exit(CreateProcessW(pApp, pCmdLine, nil, nil, False, pFlags, nil, nil, pStartup, pProcess));
+  if Count = 0 then Exit(CreateProcessW(pApp, pCmdLine, nil, nil, False, pFlags, nil, nil, pStartup, pProcess));  // dl:ok taint-command-injection@1bb0 -- REVIEWED 2026-12-25 CALLVIEW28: the caller builds and checks the command line; this only limits the inherited handles and starts no shell
   WithList.Info:= pStartup;
   WithList.Info.cb:= SizeOf(WithList);
   Size:= 0;
@@ -140,7 +138,7 @@ begin
     if Result then
     begin
       Result:= UpdateProcThreadAttribute(WithList.List, 0, ATTRIBUTE_HANDLE_LIST, @Handles, Count * SizeOf(THandle), nil, PSIZE_T(nil)^ { reserved: must be nil })
-        and CreateProcessW(pApp, pCmdLine, nil, nil, True, pFlags or EXTENDED_STARTUPINFO_PRESENT, nil, nil, WithList.Info, pProcess);
+        and CreateProcessW(pApp, pCmdLine, nil, nil, True, pFlags or EXTENDED_STARTUPINFO_PRESENT, nil, nil, WithList.Info, pProcess);  // dl:ok taint-command-injection@991d -- REVIEWED 2026-12-25 CALLVIEW28: the caller builds and checks the command line; this only limits the inherited handles and starts no shell
       Error:= GetLastError; { before the clean-up, which can replace it }
       DeleteProcThreadAttributeList(WithList.List);
       SetLastError(Error);

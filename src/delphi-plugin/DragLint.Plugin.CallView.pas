@@ -148,7 +148,7 @@ type
   TCallViewChange = reference to procedure(pNode: TCallViewNode);
 
   /// <summary>One callers view: follows a cursor, asks the engine, keeps the tree.</summary>
-  TCallViewSession = class
+  TCallViewSession = class  // dl:ok high-response@3c6f, god-class@3c6f -- REVIEWED 2026-12-25 CALLVIEW28: one session object owns the place, the questions and the tree; splitting it would share its state
   strict private type
     TQuestionKind = (qkNone, qkPlace, qkName, qkSymbol);
 
@@ -255,13 +255,10 @@ type
     property OnChange: TCallViewChange read FOnChange write FOnChange;
   end;
 
-/// <summary>What a row says in the tree.</summary>
-/// <param name="pRow">The row.</param>
-/// <param name="pSection">The branch it stands in.</param>
-/// <returns>Name, what is particular about it, and the place.</returns>
-function CallViewRowText(const pRow: TCallViewRow; pSection: TCallViewSection): string;
-
 implementation
+
+uses
+  System.StrUtils;
 
 const
   VIEW_METHOD = 'draglint/callView';
@@ -273,6 +270,9 @@ const
   EMPTY_TITLES: array[TCallViewSection] of string = ('Callers: none found in this index', 'Calls: nothing',
     'Used at: nowhere in this index', 'Form events that reach it: none found', 'Tests that reach it: none found');
   GAP = '   ';
+  HOW_ADDRESS = 'address';
+  HOW_NAMES: array[0..4] of string = ('call', HOW_ADDRESS, 'read', 'write', 'event');
+  HOW_TEXTS: array[0..4] of string = ('', 'takes its address', 'reads it', 'writes it', 'form event');
 
 function Counted(pCount: Integer; const pOne, pMany: string): string;
 begin
@@ -296,59 +296,27 @@ begin
     var Hops:= StrToIntDef(pRow.Via, 0);
     Exit(if Hops = 0 then 'directly' else Counted(Hops, 'call away', 'calls away'));
   end;
-  if pRow.How = 'call' then
-  begin
-    Result:= ''
-  end
-  else if pRow.How = 'address' then
-  begin
-    Result:= if pSection = csCallers then 'takes its address' else 'only its address is taken'
-  end
-  else if pRow.How = 'read' then
-  begin
-    Result:= 'reads it'
-  end
-  else if pRow.How = 'write' then
-  begin
-    Result:= 'writes it'
-  end
-  else if pRow.How = 'event' then
-  begin
-    Result:= 'form event'
-  end
-  else
-  begin
-    Result:= pRow.How;
-  end;
+  if (pRow.How = HOW_ADDRESS) and (pSection <> csCallers) then
+    Exit('only its address is taken');
+  var At: Integer:= IndexStr(pRow.How, HOW_NAMES);
+  Result:= if At < 0 then pRow.How else HOW_TEXTS[At];
 end;
+
+{ What a row says in the tree: name, what is particular about it, and the place. }
 
 function CallViewRowText(const pRow: TCallViewRow; pSection: TCallViewSection): string;
 begin
   if pSection = csUses then
-  begin
     Exit(PlaceText(pRow) + GAP + pRow.How);
-  end;
-  var Parts: TArray<string>:= [HowText(pRow, pSection)];
+  var How: string:= HowText(pRow, pSection);
+  var Parts: TArray<string>:= if How = '' then nil else [How];
   if pRow.Sites > 1 then
-  begin
     Parts:= Parts + [Counted(pRow.Sites, 'place', 'places')];
-  end;
   if (pRow.Via <> '') and (pSection not in [csEvents, csTests]) then
-  begin
     Parts:= Parts + ['through ' + pRow.Via];
-  end;
   if not pRow.Sure then
-  begin
     Parts:= Parts + ['possible, one of several targets'];
-  end;
-  var Details:= '';
-  for var Part in Parts do
-  begin
-    if Part <> '' then
-    begin
-      Details:= Details + (if Details = '' then '' else ', ') + Part;
-    end;
-  end;
+  var Details: string:= string.Join(', ', Parts);
   Result:= pRow.Name + (if Details = '' then '' else ' (' + Details + ')') + GAP + PlaceText(pRow);
 end;
 
@@ -420,9 +388,7 @@ begin
   while Assigned(Above) do
   begin
     if (Above.Kind = cnRow) and SameSymbol(Above.Row, FRow) then
-    begin
       Exit(True);
-    end;
     Above:= Above.Parent;
   end;
   Result:= False;
@@ -444,32 +410,22 @@ begin
       if (pNode.Section in [csCallers, csCallees]) and (Child.Row.Id > 0) then
       begin
         if Child.IsRecursive or SameSymbol(Child.Row, pSubject) then
-        begin
           Child.SetText(Child.Text + GAP + '(calls itself in a circle)')
-        end
         else
-        begin
           Child.FLoad:= clClosed;
-        end;
       end;
     end;
   end;
   if pNode.FTotal > pNode.Children.Count then
-  begin
     pNode.AddMessage(Format('%d more are not shown', [pNode.FTotal - pNode.Children.Count]));
-  end;
   var Unbound:= pList.GetValue<Integer>('unbound', 0);
   if Unbound > 0 then
-  begin
     pNode.AddMessage(if pNode.Section = csCallers then Counted(Unbound, 'call of this name', 'calls of this name') + ' could not be tied to a routine'
       else Counted(Unbound, 'call', 'calls') + ' could not be tied to a routine');
-  end;
   if pNode.Kind <> cnSection then
   begin
     if pNode.Children.Count = 0 then
-    begin
       pNode.AddMessage(EMPTY_TITLES[pNode.Section]);
-    end;
     Exit;
   end;
   pNode.SetText(if pNode.FTotal = 0 then EMPTY_TITLES[pNode.Section] else Format('%s (%d)', [SECTION_TITLES[pNode.Section], pNode.FTotal]));
@@ -490,9 +446,7 @@ destructor TCallViewSession.Destroy;
 begin
   FOnChange:= nil;
   if FViewId > 0 then
-  begin
     FEngine.Cancel(FViewId);
-  end;
   DropDetails;
   FLevels.Free;
   FNodes.Free;
@@ -502,9 +456,7 @@ end;
 procedure TCallViewSession.Changed(pNode: TCallViewNode);
 begin
   if Assigned(FOnChange) then
-  begin
     FOnChange(pNode);
-  end;
 end;
 
 function TCallViewSession.IsLoading: Boolean;
@@ -515,20 +467,14 @@ end;
 function TCallViewSession.GetNotice: string;
 begin
   if FEngineNote <> '' then
-  begin
     Exit(FEngineNote);
-  end;
   if FSlow then
-  begin
     Exit('Looking up ' + (if FAsked.Kind = qkPlace then Format('%s:%d', [FileNameOf(FAsked.FileName), FAsked.Line]) else FAsked.Name) + ' ...');
-  end;
   Result:= FMessage;
   for var Part in [FAgeNote, FPlaceNote, FReachNote] do
   begin
     if Part <> '' then
-    begin
       Result:= Result + (if Result = '' then '' else ' ') + Part;
-    end;
   end;
 end;
 
@@ -542,22 +488,16 @@ end;
 procedure TCallViewSession.MoveTo(const pFile: string; pLine, pColumn: Integer);
 begin
   if (pFile = '') or ((FLast.Kind = qkPlace) and (FLast.Line = pLine) and (FLast.Column = pColumn) and SameText(FLast.FileName, pFile)) then
-  begin
     Exit;
-  end;
   FLast:= Default(TQuestion);
   FLast.Kind:= qkPlace;
   FLast.FileName:= pFile;
   FLast.Line:= pLine;
   FLast.Column:= pColumn;
   if FPinned then
-  begin
     Exit;
-  end;
   if SameText(pFile, FOpenedFile) and (pLine = FOpenedLine) then
-  begin
     Exit;
-  end;
   FOpenedFile:= '';
   FFresh:= False;
   Queue(FLast, CALL_VIEW_REST_MS);
@@ -572,9 +512,7 @@ end;
 procedure TCallViewSession.ShowName(const pFile, pName: string);
 begin
   if pName.Trim = '' then
-  begin
     Exit;
-  end;
   var Question:= Default(TQuestion);
   Question.Kind:= qkName;
   Question.FileName:= pFile;
@@ -585,9 +523,7 @@ end;
 procedure TCallViewSession.ShowNode(pNode: TCallViewNode);
 begin
   if (not Assigned(pNode)) or (pNode.Kind not in [cnRow, cnCandidate]) or (pNode.Row.Id <= 0) then
-  begin
     Exit;
-  end;
   var Question:= Default(TQuestion);
   Question.Kind:= qkSymbol;
   Question.FileName:= FSubjectFile;
@@ -603,9 +539,7 @@ begin
   if FSubject.Name = '' then
   begin
     if FAsked.Kind <> qkNone then
-    begin
       Queue(FAsked, 0);
-    end;
     Exit;
   end;
   var Question:= Default(TQuestion);
@@ -620,17 +554,13 @@ end;
 procedure TCallViewSession.SetPinned(pPinned: Boolean);
 begin
   if FPinned = pPinned then
-  begin
     Exit;
-  end;
   FPinned:= pPinned;
   if pPinned and (FAsked.Kind = qkPlace) then
   begin
     FWaiting:= False; { the symbol on screen is the one to stay on }
     if FViewId > 0 then
-    begin
       FEngine.Cancel(FViewId);
-    end;
     FViewId:= 0;
     FSlow:= False;
   end
@@ -647,9 +577,7 @@ begin
   FNow:= pNow;
   var IsAsking:= (FViewId > 0) or (FDetailId > 0) or (FLevels.Count > 0);
   if IsAsking and FEngine.Ready and (FEngine.Serial <> FSerial) then
-  begin
     Resume;
-  end;
   if FWaiting and (pNow >= FDueAt) then
   begin
     if FEngine.Ready then
@@ -687,13 +615,9 @@ begin
   FDetailId:= 0;
   FSerial:= FEngine.Serial;
   for var Node in Open do
-  begin
     AskLevel(Node);
-  end;
   if Detail then
-  begin
     AskUses;
-  end;
 end;
 
 function TCallViewSession.RowParams(const pRow: TCallViewRow): TJSONObject;
@@ -710,9 +634,7 @@ begin
   FWaiting:= False;
   FEngineNote:= '';
   if FViewId > 0 then
-  begin
     FEngine.Cancel(FViewId);
-  end;
   var Params:= TJSONObject.Create;
   try
     Params.AddPair('file', FAsked.FileName);
@@ -741,22 +663,16 @@ begin
     Params.Free;
   end;
   if FViewId = 0 then
-  begin
     Queue(FAsked, RETRY_MS);
-  end;
 end;
 
 procedure TCallViewSession.DropDetails;
 begin
   if FDetailId > 0 then
-  begin
     FEngine.Cancel(FDetailId);
-  end;
   FDetailId:= 0;
   for var Id in FLevels.Keys do
-  begin
     FEngine.Cancel(Id);
-  end;
   FLevels.Clear;
 end;
 
@@ -785,35 +701,21 @@ begin
   end;
   var State:= pAnswer.GetValue<string>('state', '');
   if pAnswer.GetValue<Boolean>('unsaved', False) then
-  begin
     FPlaceNote:= 'The editor holds text that is not saved: the index does not know it.'
-  end
   else if pAnswer.GetValue<Boolean>('fileChanged', False) then
-  begin
     FPlaceNote:= 'This file changed after the index was built: rows and lines can be old.';
-  end;
   if pAnswer.GetValue<Boolean>('olderIndex', False) then
-  begin
     FAgeNote:= 'An older drag-lint built this index: callers and form events can be missing. Index the project again.';
-  end;
   if State = 'found' then
-  begin
     ShowSubject(pAnswer)
-  end
   else if State = 'ambiguous' then
-  begin
     ShowCandidates(pAnswer)
-  end
   else if State = 'none' then
-  begin
     ShowNothing(if FAsked.Kind = qkPlace then 'No symbol here' else FAsked.Name + ' is not in this index', '')
-  end
   else
-  begin
     ShowNothing(FileNameOf(FAsked.FileName) + ' is not indexed', if State = 'no-index'
       then 'No index covers this file, so its callers are not known. Index the project first.'
       else 'The index of the project does not hold this file, so its callers are not known: it is no unit of the project, or it is newer than the index.');
-  end;
   FFresh:= False;
   Changed(nil);
 end;
@@ -877,9 +779,7 @@ begin
   for var Node in FNodes do
   begin
     if (Node.Kind = cnSection) and (Node.Section = pSection) then
-    begin
       Exit(Node);
-    end;
   end;
   Result:= nil;
 end;
@@ -887,9 +787,7 @@ end;
 procedure FillSection(pNode: TCallViewNode; pAnswer, pList: TJSONValue; const pSubject: TCallViewRow);
 begin
   if not Assigned(pNode) then
-  begin
     Exit;
-  end;
   if Assigned(pAnswer) and Assigned(pList) then
   begin
     FillNode(pNode, pList, pSubject);
@@ -924,31 +822,21 @@ begin
       begin
         FDetailId:= 0;
         for var Section in [csEvents, csTests] do
-        begin
           FillSection(SectionNode(Section), pAnswer, if not Assigned(pAnswer) then nil else pAnswer.FindValue(if Section = csEvents then 'events'
             else 'tests'), FSubject);
-        end;
         FReachNote:= '';
         if Assigned(pAnswer) then
         begin
           if not pAnswer.GetValue<Boolean>('testsKnown', True) then
-          begin
             SectionNode(csTests).SetText('Tests that reach it: this index holds no tests');
-          end;
           if not pAnswer.GetValue<Boolean>('complete', True) then
-          begin
             FReachNote:= 'So many routines lead here that the search for events and tests was cut short.';
-          end;
           var Old:= pAnswer.GetValue<Integer>('filesChanged', 0);
           if Old > 0 then
-          begin
             FReachNote:= FReachNote + (if FReachNote = '' then '' else ' ') + Counted(Old, 'file', 'files') + ' changed after the index was built.';
-          end;
         end;
         for var Section in [csEvents, csTests] do
-        begin
           Changed(SectionNode(Section));
-        end;
         Changed(nil);
       end);
   finally
