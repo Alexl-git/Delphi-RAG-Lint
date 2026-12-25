@@ -279,6 +279,8 @@
         <DCCReference Include="..\query\DRagLint.Query.GroupImpact.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.GroupMcp.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.BorderLinks.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.BorderCandidates.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.BorderView.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.ProjectGroup.pas"/>
         <DCCReference Include="DRagLint.CLI.GroupQuery.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallerWalk.pas"/>

@@ -663,6 +663,7 @@ The guard verifies CLI verbs, menu captions, MCP tools, scripts and pages. The s
 * check-init: host 'Editor' (the caption is verified, the host is declared)
 * dl:wiki concept blocks: procedure docs\wiki\Wiki-Blocks-Authoring.md
 * drag-lint Callers (dockable): lsp draglint/callView
+* drag-lint Callers (dockable): lsp draglint/callViewBorder
 * drag-lint Callers (dockable): lsp draglint/callViewGroup
 * drag-lint Callers (dockable): lsp draglint/callViewLevel
 * drag-lint Callers (dockable): lsp draglint/callViewReach

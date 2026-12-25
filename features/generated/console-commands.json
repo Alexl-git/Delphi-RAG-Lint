@@ -1025,9 +1025,14 @@
       "title": "query border-links",
       "about": "Shows which program sends a constant over a pipe, socket or message and which one handles it",
       "wikiPage": "query-border-links",
-      "usage": "query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
-      "summary": "2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname\nstates for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)",
+      "usage": "query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
+      "summary": "2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname\nstates for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)\n--candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none",
       "params": [
+        {
+          "name": "--candidates",
+          "help": "--candidates: constants that one program passes to a call and another one tests, with an example and the manifest line; writes nothing; exit 1 = none",
+          "kind": "switch"
+        },
         {
           "name": "--group",
           "arg": "<name|x.groupproj|all>",

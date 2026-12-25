@@ -171,6 +171,8 @@ type
     /// <summary>Runs any engine verb with merged output and parses its JSON when present.</summary>
     /// <param name="pArgs">The arguments.</param>
     /// <returns>The run result.</returns>
+    /// <remarks>It runs the engine that is compiled into this tester. DLTESTER_ENGINE_EXE alone does not change that; set
+    /// DLTESTER_ENGINE_MODE=exe too, and the engine it names is started instead (DLT.Engine).</remarks>
     function Run(const pArgs: array of string): TC4Res;
     /// <summary>Compiles a generated program that uses the given units with dcc64 (rsvars + bat, Win64).</summary>
     /// <param name="pProg">Program name.</param>

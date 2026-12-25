@@ -2897,12 +2897,14 @@ var
 
   { FPFIX25-8: the rules a `lint-all` over this store CANNOT evaluate, so a dl:ok naming one is not judged unused.
     unit-used-by-no-unit grades the units a program file (.dpr) lists; a folder index with no .dpr never runs it
-    (236 of 559 DLT.Area.* manifests carried a marker for it and read unused). nil elsewhere. }
+    (236 of 559 DLT.Area.* manifests carried a marker for it and read unused). The taint rules find nothing in an engine
+    copy without rules\taint-*.json. nil elsewhere. }
   function RulesNotEvaluableHere: TArray<string>;
   begin
     Result:= nil;
     if (not Assigned(AStore)) or not SameText(AArgs.Command, 'lint-all') then Exit;
-    if not StoreHasProgramFile(AStore) then Result:= TArray<string>.Create(PROGRAM_FILE_RULES[0], PROGRAM_FILE_RULES[1], PROGRAM_FILE_RULES[2]);
+    Result:= TTaintRules.RulesWithoutCatalogue;
+    if not StoreHasProgramFile(AStore) then Result:= Result + [PROGRAM_FILE_RULES[0], PROGRAM_FILE_RULES[1], PROGRAM_FILE_RULES[2]];
   end;
 
   { NOISEFIX-167: True when the rule a review-marker-unused hint is about (its message names

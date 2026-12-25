@@ -9,6 +9,8 @@ interface
 
 uses
   System.JSON,
+  DRagLint.Core.Interfaces,
+  DRagLint.Core.Model,
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
   DRagLint.Query.GroupCallers;
@@ -85,6 +87,8 @@ type
   TBorderStates = set of TBorderState;
 
 const
+  /// <summary>How of a place that passes the value to a call.</summary>
+  BORDER_HOW_ARGUMENT = 'argument';
   /// <summary>Everything but values nobody uses.</summary>
   BORDER_STATES_DEFAULT = [bsLinked, bsNoHandler, bsNoSender, bsSameSide];
   /// <summary>The words of the states, for JSON and --only.</summary>
@@ -99,11 +103,71 @@ function BorderProtocolsFor(const pManifest: TIndexManifest; const pAsked: strin
 /// <summary>Looks for the senders and handlers of each value of the protocols.</summary>
 /// <param name="pGroup">A group without Error.</param>
 /// <param name="pProtocols">What to look for.</param>
-/// <param name="pName">Only the value of this name; '' = all.</param>
+/// <param name="pNames">Only the values of these names; nil = all.</param>
 /// <param name="pOpen">Opens an index; nil = a new read-only store for each.</param>
 /// <returns>One entry for each protocol. A function that only turns a value into a text does not count as a handler.</returns>
-function BuildBorderReport(const pGroup: TProjectGroup; const pProtocols: TArray<TIndexProtocol>; const pName: string;
+function BuildBorderReport(const pGroup: TProjectGroup; const pProtocols: TArray<TIndexProtocol>; const pNames: TArray<string>;
   const pOpen: TGroupStoreOpener): TBorderReport;
+
+/// <summary>Opens the indexes of a group for a question about value uses.</summary>
+/// <param name="pGroup">A group without Error.</param>
+/// <param name="pOpen">Opens an index; nil = a new read-only store for each.</param>
+/// <returns>A report without protocols: Group, Indexes and WithoutUses are filled; the libraries are left out.</returns>
+function OpenBorderIndexes(const pGroup: TProjectGroup; const pOpen: TGroupStoreOpener): TBorderReport;
+
+/// <summary>Fills the protocols of a report whose indexes are open.</summary>
+/// <param name="pReport">From OpenBorderIndexes; its Protocols are replaced.</param>
+/// <param name="pProtocols">What to look for.</param>
+/// <param name="pNames">Only the values of these names; nil = all.</param>
+procedure ReadBorderProtocols(var pReport: TBorderReport; const pProtocols: TArray<TIndexProtocol>; const pNames: TArray<string>);
+
+/// <summary>What a symbol has to do with the protocols, from one index.</summary>
+/// <param name="pStore">The index that declares it.</param>
+/// <param name="pProtocols">The declared protocols.</param>
+/// <param name="pSymbol">A constant, or a routine.</param>
+/// <returns>For each protocol the values concerned: the constant itself, without places; or the values the routine sends or handles, with its
+/// own places. A routine registered as a handler, or with an attribute, handles too. Empty when it has nothing to do with them, and for an
+/// index without value uses.</returns>
+function BorderValuesOf(const pStore: ISymbolStore; const pProtocols: TArray<TIndexProtocol>; const pSymbol: TSymbol): TArray<TBorderProtocol>;
+
+/// <summary>What a place does with the value, in words.</summary>
+/// <param name="pPlace">The place.</param>
+/// <param name="pIsSent">It is one of the senders.</param>
+/// <returns>'passed to X', 'stored in X', 'case', 'registered: X' ...</returns>
+function BorderHowText(const pPlace: TBorderPlace; pIsSent: Boolean): string;
+
+/// <summary>One line about a place: routine, file, line, what it does, indexes.</summary>
+/// <param name="pPlace">The place.</param>
+/// <param name="pIsSent">It is one of the senders.</param>
+/// <returns>One line without a line end.</returns>
+function BorderPlaceText(const pPlace: TBorderPlace; pIsSent: Boolean): string;
+
+/// <summary>True when a program that sends does not compile the handling place: the handler is on the other side.</summary>
+/// <param name="pSent">A sender.</param>
+/// <param name="pHandled">A handler.</param>
+/// <returns>False when every program that sends compiles the handler as well.</returns>
+function IsOtherSide(const pSent, pHandled: TBorderPlace): Boolean;
+
+/// <summary>What the index could not say.</summary>
+/// <param name="pReport">The answer.</param>
+/// <param name="pRow">One of its Indexes.</param>
+/// <returns>'' when it answered in full.</returns>
+function BorderGapText(const pReport: TBorderReport; const pRow: TGroupIndexRow): string;
+
+/// <summary>The indexes of the group, and what each could not say.</summary>
+/// <param name="pReport">The answer.</param>
+/// <returns>Lines ending in CRLF.</returns>
+function BorderIndexesToText(const pReport: TBorderReport): string;
+
+/// <summary>Places as JSON.</summary>
+/// <param name="pPlaces">Senders or handlers.</param>
+/// <returns>[{routine, file, line, how, through, indexes}]; the caller frees it.</returns>
+function BorderPlacesJson(const pPlaces: TArray<TBorderPlace>): TJSONArray;
+
+/// <summary>The indexes of the group as JSON.</summary>
+/// <param name="pReport">The answer.</param>
+/// <returns>[{name, gap, repair}]; the caller frees it.</returns>
+function BorderIndexesJson(const pReport: TBorderReport): TJSONArray;
 
 /// <summary>The answer as text.</summary>
 /// <param name="pReport">The answer.</param>
@@ -128,14 +192,12 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Core.Model,
-  DRagLint.Core.Interfaces,
   DRagLint.Query.CallerSites;
 
 const
   HOW_REGISTERED = 'registered';
   HOW_ATTRIBUTE = 'attribute';
-  HOW_USES: array[TValueUse] of string = ('', 'argument', HOW_REGISTERED, 'assigned', 'case', 'range', 'range', 'compared', 'index', HOW_ATTRIBUTE, 'table');
+  HOW_USES: array[TValueUse] of string = ('', BORDER_HOW_ARGUMENT, HOW_REGISTERED, 'assigned', 'case', 'range', 'range', 'compared', 'index', HOW_ATTRIBUTE, 'table');
   { a handler stands in the same call or record as its value: at most so many lines below the start }
   SITE_LINES = '40';
   STATE_HEADINGS: array[TBorderState] of string = ('used by nobody', 'linked', 'sent, no handler in the group', 'handled, nobody in the group sends it',
@@ -143,7 +205,10 @@ const
   { the statements are run for each place, on one prepared query each }
   SQL_VALUES = 'SELECT v.id, v.name, v.signature, f.path, v.start_line FROM symbols v JOIN files f ON f.id = v.file_id ';
   SQL_ENUM = 'JOIN symbols t ON t.id = v.parent_id WHERE v.kind = ''enum_value'' AND t.qualified_name = :q COLLATE NOCASE ORDER BY v.start_line, v.start_col';
-  SQL_CONSTANTS = 'WHERE v.kind = ''const'' AND v.qualified_name LIKE :q ESCAPE ''\'' ORDER BY v.start_line, v.start_col';
+  { a range over the index of the names; LIKE would read every symbol }
+  SQL_CONSTANTS = 'WHERE v.kind = ''const'' AND v.qualified_name >= :q COLLATE NOCASE AND v.qualified_name < :e COLLATE NOCASE ORDER BY v.start_line, v.start_col';
+  { sorts behind every character of a name }
+  AFTER_NAMES = #$FFFD;
   SQL_PLACES = 'SELECT r.symbol_id, r.file_id, f.path, u.line, u.use_kind, u.site_line, u.site_col, COALESCE(r.enclosing_symbol_id, 0), ' +
     'COALESCE(e.qualified_name, ''''), COALESCE(e.signature, '''') FROM refs r JOIN files f ON f.id = r.file_id ' +
     'JOIN value_uses u ON u.file_id = r.file_id AND u.line = r.start_line AND u.col = r.start_col LEFT JOIN symbols e ON e.id = r.enclosing_symbol_id ' +
@@ -156,6 +221,7 @@ const
     'AND u.site_line = :l AND u.site_col = :c AND c.edge_kind = ''address'' LIMIT 1';
   SQL_CARRIER = 'SELECT qualified_name FROM symbols WHERE file_id = :f AND start_line <= :l AND end_line >= :l AND kind IN (''method'', ''procedure'', ' +
     '''function'', ''constructor'', ''class'', ''record'', ''interface'') ORDER BY start_line DESC, end_line LIMIT 1';
+  SQL_ADDRESSED = 'SELECT DISTINCT r.file_id FROM call_edges c JOIN refs r ON r.id = c.ref_id WHERE c.target_symbol_id = :s AND c.edge_kind = ''address''';
 
 type
   TPlaceRow = record
@@ -180,7 +246,9 @@ type
   TBorderReader = class
   strict private
     FProtocol: TIndexProtocol;
-    FName: string;
+    FNames: TArray<string>;
+    FSubject: TSymbol;
+    FAddressedIn: TDictionary<Int64, Boolean>;
     FValues: TList<TBorderValue>;
     FPositions: TDictionary<string, Integer>;
     FStore: ISymbolStore;
@@ -197,10 +265,15 @@ type
     procedure AddPlace(pPosition: Integer; const pRow: TPlaceRow; pIsSent: Boolean; const pHow, pThrough: string);
     procedure AddRange(const pFirst, pLast: TPlaceRow);
     procedure AddRow(const pRow: TPlaceRow);
+    function IsWanted(pPosition: Integer): Boolean;
+    function IsOfSubject(const pRow: TPlaceRow): Boolean;
+    procedure LoadAddressed;
   public
-    constructor Create(const pProtocol: TIndexProtocol; const pName: string);
+    constructor Create(const pProtocol: TIndexProtocol; const pNames: TArray<string>);
     destructor Destroy; override;
     procedure ReadIndex(const pStore: ISymbolStore; const pIndexName: string);
+    { only what one symbol of the index has to do with the values }
+    procedure ReadSubject(const pStore: ISymbolStore; const pSymbol: TSymbol);
     function Answer: TBorderProtocol;
   end;
 
@@ -211,11 +284,12 @@ begin
   Result.SQL.Text:= pSql;  // dl:ok taint-sql-injection@f7ac -- REVIEWED 2026-12-25 BORDER28: callers pass constants and row ids of the index; names go in as parameters
 end;
 
-constructor TBorderReader.Create(const pProtocol: TIndexProtocol; const pName: string);
+constructor TBorderReader.Create(const pProtocol: TIndexProtocol; const pNames: TArray<string>);
 begin
   inherited Create;
   FProtocol:= pProtocol;
-  FName:= pName;
+  FNames:= pNames;
+  FAddressedIn:= TDictionary<Int64, Boolean>.Create;
   FValues:= TList<TBorderValue>.Create;
   FPositions:= TDictionary<string, Integer>.Create;
   FIds:= TDictionary<Int64, TValueKey>.Create;
@@ -224,6 +298,7 @@ end;
 
 destructor TBorderReader.Destroy;
 begin
+  FAddressedIn.Free;
   FNaming.Free;
   FIds.Free;
   FPositions.Free;
@@ -237,8 +312,9 @@ begin
   var IsMask:= FProtocol.Values.EndsWith('*');
   var Q:= NewQuery(FStore, SQL_VALUES + (if IsMask then SQL_CONSTANTS else SQL_ENUM));
   try
-    Q.ParamByName('q').AsWideString:= if IsMask then FProtocol.Values.TrimRight(['*']).Replace('\', '\\').Replace('_', '\_').Replace('%', '\%') + '%'
-      else FProtocol.Values;
+    Q.ParamByName('q').AsWideString:= FProtocol.Values.TrimRight(['*']);
+    if IsMask then
+      Q.ParamByName('e').AsWideString:= FProtocol.Values.TrimRight(['*']) + AFTER_NAMES;
     Q.Open;
     while not Q.Eof do
     begin
@@ -366,13 +442,49 @@ begin
   var First:= FIds[pFirst.ValueId];
   var Last:= FIds[pLast.ValueId];
   for var Key in FIds.Values do
-    if InRange(Key.Ordinal, First.Ordinal, Last.Ordinal) then
+    if InRange(Key.Ordinal, First.Ordinal, Last.Ordinal) and IsWanted(Key.Position) then
       AddPlace(Key.Position, pFirst, False, HOW_USES[vuRangeFirst], '');
+end;
+
+function TBorderReader.IsWanted(pPosition: Integer): Boolean;
+begin
+  Result:= (FNames = nil) or MatchText(FValues[pPosition].Name, FNames);
+end;
+
+{ The files that take the address of the subject: only a place there can register it. }
+procedure TBorderReader.LoadAddressed;
+begin
+  FAddressedIn.Clear;
+  var Q:= NewQuery(FStore, SQL_ADDRESSED);
+  try
+    Q.ParamByName('s').AsLargeInt:= FSubject.Id;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      FAddressedIn.Add(Q.Fields[0].AsLargeInt, True);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ True without a subject; else when the place lies in it, registers it, or is an attribute on it. }
+function TBorderReader.IsOfSubject(const pRow: TPlaceRow): Boolean;
+begin
+  if (FSubject.Id = 0) or (pRow.EnclosingId = FSubject.Id) then
+    Exit(True);
+  if pRow.Use = vuAttribute then
+    Exit(SameText(TextAt(FCarrier, pRow), FSubject.QualifiedName));
+  Result:= (pRow.Use in [vuArgument, vuAssigned, vuTable, vuIndex]) and FAddressedIn.ContainsKey(pRow.FileId)
+    and SameText(TextAt(FHandler, pRow), FSubject.QualifiedName);
 end;
 
 procedure TBorderReader.AddRow(const pRow: TPlaceRow);
 begin
   var Position:= FIds[pRow.ValueId].Position;
+  if not IsWanted(Position) or not IsOfSubject(pRow) then
+    Exit;
   if pRow.Use in [vuArgument, vuAssigned, vuTable, vuIndex] then
   begin
     var Handler:= TextAt(FHandler, pRow);
@@ -410,7 +522,7 @@ begin
       if Rows[I].Use = vuRangeFirst then
       begin
         { the other end is the next name of the source; an end that is no value of this protocol proves nothing }
-        if (I < High(Rows)) and (Rows[I + 1].Use = vuRangeLast) and (Rows[I + 1].FileId = Rows[I].FileId) then
+        if (I < High(Rows)) and (Rows[I + 1].Use = vuRangeLast) and (Rows[I + 1].FileId = Rows[I].FileId) and IsOfSubject(Rows[I]) then
           AddRange(Rows[I], Rows[I + 1]);
       end
       else
@@ -422,7 +534,21 @@ begin
   end;
 end;
 
-{ True when a program that sends the value does not compile this handling place: the handler is on the other side. }
+procedure TBorderReader.ReadSubject(const pStore: ISymbolStore; const pSymbol: TSymbol);
+begin
+  FStore:= pStore;
+  if pSymbol.Kind not in [skEnumValue, skConstDecl] then
+  begin
+    FSubject:= pSymbol;
+    LoadAddressed;
+    ReadIndex(pStore, '');
+    Exit;
+  end;
+  LoadValues;
+  var Key: TValueKey;
+  FNames:= [if FIds.TryGetValue(pSymbol.Id, Key) then FValues[Key.Position].Name else ''];
+end;
+
 function IsOtherSide(const pSent, pHandled: TBorderPlace): Boolean;
 begin
   for var Name in pSent.Indexes do
@@ -464,9 +590,10 @@ function TBorderReader.Answer: TBorderProtocol;
 begin
   Result.Protocol:= FProtocol;
   Result.Values:= nil;
-  for var Value in FValues do
-    if (FName = '') or SameText(Value.Name, FName) then
+  for var I:= 0 to FValues.Count - 1 do
+    if IsWanted(I) then
     begin
+      var Value:= FValues[I];
       var Row:= Value;
       Row.State:= StateOf(Value);
       Row.Sent:= SortedPlaces(Value.Sent);
@@ -509,8 +636,7 @@ begin
   Result:= [Asked];
 end;
 
-function BuildBorderReport(const pGroup: TProjectGroup; const pProtocols: TArray<TIndexProtocol>; const pName: string;
-  const pOpen: TGroupStoreOpener): TBorderReport;
+function OpenBorderIndexes(const pGroup: TProjectGroup; const pOpen: TGroupStoreOpener): TBorderReport;
 begin
   Result:= Default(TBorderReport);
   Result.Group:= pGroup.Name;
@@ -526,20 +652,56 @@ begin
         Row.Repair:= Member.Repair;
       Result.Indexes:= Result.Indexes + [Row];
     end;
+end;
+
+procedure ReadBorderProtocols(var pReport: TBorderReport; const pProtocols: TArray<TIndexProtocol>; const pNames: TArray<string>);
+begin
+  pReport.Protocols:= nil;
   for var Protocol in pProtocols do
   begin
-    var Reader:= TBorderReader.Create(Protocol, pName);
+    var Reader:= TBorderReader.Create(Protocol, pNames);
     try
-      for var Row in Result.Indexes do
-        if (Row.Store <> nil) and not MatchText(Row.Member.Name, Result.WithoutUses) then
+      for var Row in pReport.Indexes do
+        if (Row.Store <> nil) and not MatchText(Row.Member.Name, pReport.WithoutUses) then
           Reader.ReadIndex(Row.Store, Row.Member.Name);
-      Result.Protocols:= Result.Protocols + [Reader.Answer];
+      pReport.Protocols:= pReport.Protocols + [Reader.Answer];
     finally
       Reader.Free;
     end;
   end;
 end;
 
+function BuildBorderReport(const pGroup: TProjectGroup; const pProtocols: TArray<TIndexProtocol>; const pNames: TArray<string>;
+  const pOpen: TGroupStoreOpener): TBorderReport;
+begin
+  Result:= OpenBorderIndexes(pGroup, pOpen);
+  ReadBorderProtocols(Result, pProtocols, pNames);
+end;
+
+function BorderValuesOf(const pStore: ISymbolStore; const pProtocols: TArray<TIndexProtocol>; const pSymbol: TSymbol): TArray<TBorderProtocol>;
+begin
+  Result:= nil;
+  if (pStore = nil) or (pSymbol.Id <= 0) or (pSymbol.Kind not in ROUTINE_KINDS + [skEnumValue, skConstDecl]) or (ConnectionOf(pStore) = nil)
+    or not HasValueUses(pStore) then
+    Exit;
+  for var Protocol in pProtocols do
+  begin
+    var Reader:= TBorderReader.Create(Protocol, nil);
+    try
+      Reader.ReadSubject(pStore, pSymbol);
+      var Found:= Reader.Answer;
+      var Concerned: TArray<TBorderValue>:= nil;
+      for var Value in Found.Values do
+        if (pSymbol.Kind not in ROUTINE_KINDS) or (Value.State <> bsUnused) then
+          Concerned:= Concerned + [Value];
+      Found.Values:= Concerned;
+      if Concerned <> nil then
+        Result:= Result + [Found];
+    finally
+      Reader.Free;
+    end;
+  end;
+end;
 function TBorderProtocol.CountOf(pState: TBorderState): Integer;
 begin
   Result:= 0;
@@ -558,19 +720,22 @@ begin
   Result:= True;
 end;
 
-{ What the index could not say; ''. }
-function GapText(const pReport: TBorderReport; const pRow: TGroupIndexRow): string;
+function BorderGapText(const pReport: TBorderReport; const pRow: TGroupIndexRow): string;
 begin
   Result:= GapOf(pRow);
   if MatchText(pRow.Member.Name, pReport.WithoutUses) then
     Result:= 'BUILT WITHOUT VALUE USES: it cannot say what a constant is used for, no answer from it' + (if Result = '' then '' else '; ' + Result);
 end;
 
-function PlaceText(const pPlace: TBorderPlace; pIsSent: Boolean): string;
+function BorderHowText(const pPlace: TBorderPlace; pIsSent: Boolean): string;
 begin
-  var How:= if pIsSent then (if pPlace.How = 'assigned' then 'stored in ' else 'passed to ') + pPlace.Through
+  Result:= if pIsSent then (if pPlace.How = 'assigned' then 'stored in ' else 'passed to ') + pPlace.Through
     else if pPlace.Through = '' then pPlace.How else pPlace.How + ': ' + pPlace.Through;
-  Result:= Format('%s  (%s:%d)  [%s]  in %s', [pPlace.Routine, pPlace.FilePath, pPlace.Line, How, string.Join(', ', pPlace.Indexes)]);
+end;
+
+function BorderPlaceText(const pPlace: TBorderPlace; pIsSent: Boolean): string;
+begin
+  Result:= Format('%s  (%s:%d)  [%s]  in %s', [pPlace.Routine, pPlace.FilePath, pPlace.Line, BorderHowText(pPlace, pIsSent), string.Join(', ', pPlace.Indexes)]);
 end;
 
 procedure AddProtocolText(pText: TStringBuilder; const pProtocol: TBorderProtocol; pStates: TBorderStates);
@@ -591,10 +756,30 @@ begin
       begin
         pText.AppendLine('    ' + Value.Name + (if (State = bsLinked) and (Declared.Transport <> '') then '  over ' + Declared.Transport else ''));
         for var Place in Value.Sent do
-          pText.AppendLine('      sent by     ' + PlaceText(Place, True));
+          pText.AppendLine('      sent by     ' + BorderPlaceText(Place, True));
         for var Place in Value.Handled do
-          pText.AppendLine('      handled by  ' + PlaceText(Place, False));
+          pText.AppendLine('      handled by  ' + BorderPlaceText(Place, False));
       end;
+  end;
+end;
+
+function BorderIndexesToText(const pReport: TBorderReport): string;
+begin
+  var Text:= TStringBuilder.Create;
+  try
+    Text.AppendLine(Format('Indexes of group %s:', [pReport.Group]));
+    for var Row in pReport.Indexes do
+    begin
+      var Gap:= BorderGapText(pReport, Row);
+      if Row.Member.Remark <> '' then
+        Text.AppendLine(Format('  %s: %s', [Row.Member.Name, Row.Member.Remark]));
+      Text.AppendLine(Format('  %s: %s', [Row.Member.Name, if Gap = '' then 'answered' else Gap]));
+      if Row.Repair <> '' then
+        Text.AppendLine('    repair: ' + Row.Repair);
+    end;
+    Result:= Text.ToString;
+  finally
+    Text.Free;
   end;
 end;
 
@@ -604,16 +789,7 @@ begin
   try
     for var Protocol in pReport.Protocols do
       AddProtocolText(Text, Protocol, pStates);
-    Text.AppendLine(Format('Indexes of group %s:', [pReport.Group]));
-    for var Row in pReport.Indexes do
-    begin
-      var Gap:= GapText(pReport, Row);
-      if Row.Member.Remark <> '' then
-        Text.AppendLine(Format('  %s: %s', [Row.Member.Name, Row.Member.Remark]));
-      Text.AppendLine(Format('  %s: %s', [Row.Member.Name, if Gap = '' then 'answered' else Gap]));
-      if Row.Repair <> '' then
-        Text.AppendLine('    repair: ' + Row.Repair);
-    end;
+    Text.Append(BorderIndexesToText(pReport));
     Text.AppendLine('A link means: one program passes the constant on and another one acts on it. It does not prove that a message arrives.' +
       (if pReport.IsComplete then '' else ' INCOMPLETE: repair the indexes marked above before you trust a missing side.'));
     Result:= Text.ToString;
@@ -622,7 +798,7 @@ begin
   end;
 end;
 
-function PlacesJson(const pPlaces: TArray<TBorderPlace>): TJSONArray;
+function BorderPlacesJson(const pPlaces: TArray<TBorderPlace>): TJSONArray;
 begin
   Result:= TJSONArray.Create;
   for var Place in pPlaces do
@@ -663,9 +839,22 @@ begin
       Row.AddPair('transport', pProtocol.Protocol.Transport);
       Row.AddPair('file', Value.FilePath);
       Row.AddPair('line', TJSONNumber.Create(Value.Line));
-      Row.AddPair('sent', PlacesJson(Value.Sent));
-      Row.AddPair('handled', PlacesJson(Value.Handled));
+      Row.AddPair('sent', BorderPlacesJson(Value.Sent));
+      Row.AddPair('handled', BorderPlacesJson(Value.Handled));
     end;
+end;
+
+function BorderIndexesJson(const pReport: TBorderReport): TJSONArray;
+begin
+  Result:= TJSONArray.Create;
+  for var Row in pReport.Indexes do
+  begin
+    var Index:= TJSONObject.Create;
+    Result.AddElement(Index);
+    Index.AddPair('name', Row.Member.Name);
+    Index.AddPair('gap', BorderGapText(pReport, Row));
+    Index.AddPair('repair', Row.Repair);
+  end;
 end;
 
 function BorderReportToJson(const pReport: TBorderReport; pStates: TBorderStates): TJSONObject;
@@ -677,16 +866,7 @@ begin
   Result.AddPair('protocols', Protocols);
   for var Protocol in pReport.Protocols do
     Protocols.AddElement(ProtocolJson(Protocol, pStates));
-  var Indexes:= TJSONArray.Create;
-  Result.AddPair('indexes', Indexes);
-  for var Row in pReport.Indexes do
-  begin
-    var Index:= TJSONObject.Create;
-    Indexes.AddElement(Index);
-    Index.AddPair('name', Row.Member.Name);
-    Index.AddPair('gap', GapText(pReport, Row));
-    Index.AddPair('repair', Row.Repair);
-  end;
+  Result.AddPair('indexes', BorderIndexesJson(pReport));
 end;
 
 end.
