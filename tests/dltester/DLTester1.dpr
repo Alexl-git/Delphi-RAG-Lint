@@ -1116,6 +1116,7 @@ uses
   DLT.Area.V270console27 in 'areas\v270console27\DLT.Area.V270console27.pas',
   DLT.V270console27.Show in 'areas\v270console27\DLT.V270console27.Show.pas',
   DLT.V270console27.Rows in 'areas\v270console27\DLT.V270console27.Rows.pas',
+  DLT.V270console27.Files in 'areas\v270console27\DLT.V270console27.Files.pas',
   DLT.V270console27.Charts in 'areas\v270console27\DLT.V270console27.Charts.pas',
   DLT.Area.V270viewer27 in 'areas\v270viewer27\DLT.Area.V270viewer27.pas',
   DLT.V270viewer27.Viewers in 'areas\v270viewer27\DLT.V270viewer27.Viewers.pas',

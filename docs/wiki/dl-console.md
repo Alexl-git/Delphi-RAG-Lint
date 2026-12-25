@@ -84,7 +84,25 @@ same viewer, `drag-lint-view.exe`.
 The pictures need Graphviz, the window needs the Microsoft Edge WebView2 Runtime. Without the runtime, or without `drag-lint-view.exe`, the
 chart opens in the default browser and the tab says why; Save as works all the same.
 
-## Show this, from another program
+## Current file
+
+The **Current file** tab shows one unit and one place in it, the way the IDE plugin's panes do.
+
+1. Type the unit, or **Browse...**, and if you like a line and a column. **Show**, or Enter.
+2. On the left stands the structure of the unit: its types, routines and their lines. Type in **Filter** to see only the rows that contain
+   the text, in the structure and in every list.
+3. The tabs on the right are about the symbol: the one at line and column, else the routine or type around the line. Pick a row of the
+   structure, or type a name into **Symbol** and press **Ask**, to ask about another one.
+
+| list | shows |
+|---|---|
+| **Usages** | every use of the symbol, with its kind (read, write, call, declaration) |
+| **Callers**, **Callees** | who calls it, and what it calls |
+| **Uses** | the units this file uses, interface and implementation |
+| **Findings** | the lint findings of this file |
+
+Enter or a double click opens the line in your editor. Ctrl+C copies the selected row. **Chart** draws who calls the symbol and what it
+calls (*butterfly*) in the Charts tab. Everything comes from the index of the open project: reindex after you have changed the source.
 
 `dl-console --show "<drag-lint command>"` runs one command and shows its answer: a chart for `ask`, a list for `query`, `usages`, `lint`,
 `lint-all`, `impact` and `communities`, text for the rest.

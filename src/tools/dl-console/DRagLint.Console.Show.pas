@@ -17,7 +17,9 @@ type
     /// <summary>The list of the Commands tab: one row per finding or symbol.</summary>
     svList,
     /// <summary>The Charts tab.</summary>
-    svChart);
+    svChart,
+    /// <summary>The Current file tab: the structure of a unit and everything around it.</summary>
+    svFile);
 
   /// <summary>The verdict on one command.</summary>
   TDLShowPlan = record
@@ -62,6 +64,12 @@ function WithFlag(const pArgs, pFlag, pValue: string): string;
 /// <returns>The first plain word after ask, or the value of --question; '' for another command.</returns>
 function AskQuestionOf(const pArgs: string): string;
 
+/// <summary>The command line this program was started with, split by the rules every shell quotes for.</summary>
+/// <returns>Element 0 is the program, as with ParamStr.</returns>
+/// <remarks>ParamStr does not know a quote escaped with a backslash, so a command in --show that quotes a path with a blank was cut
+/// there.</remarks>
+function StartParams: TArray<string>;
+
 implementation
 
 uses
@@ -74,6 +82,7 @@ uses
 
 const
   VERB_ASK = 'ask';
+  VERB_OUTLINE = 'outline';
   FLAG_DB = '--db';
   FLAG_PROJECT = '--project';
   FLAG_IN = '--in';
@@ -129,6 +138,11 @@ begin
   finally
     LocalFree(HLOCAL(List));
   end;
+end;
+
+function StartParams: TArray<string>;
+begin
+  Result := SplitArgs(string(GetCommandLine));
 end;
 
 function JoinArgs(const pParts: TArray<string>): string;
@@ -244,7 +258,8 @@ begin
   begin
     if not HasFlag(Parts, FLAG_JSON) and not HasFlag(Parts, FLAG_FORMAT) and IsListVerb(JoinArgs(Parts + [FLAG_JSON])) then
       Parts := Parts + [FLAG_JSON];
-    Result.View := if IsListVerb(JoinArgs(Parts)) then svList else svText;
+    Result.View := if SameText(Parts[0], VERB_OUTLINE) and HasFlag(Parts, FLAG_IN) then svFile
+      else if IsListVerb(JoinArgs(Parts)) then svList else svText;
   end;
   Result.Args := JoinArgs(Parts);
 end;

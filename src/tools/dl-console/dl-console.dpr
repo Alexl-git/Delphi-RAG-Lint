@@ -77,6 +77,10 @@ uses
   DRagLint.Console.OpenAt in 'DRagLint.Console.OpenAt.pas',
   DRagLint.Console.Show in 'DRagLint.Console.Show.pas',
   DRagLint.Console.ChartsTab in 'DRagLint.Console.ChartsTab.pas',
+  DRagLint.Console.Question in 'DRagLint.Console.Question.pas',
+  DRagLint.Console.FileFacts in 'DRagLint.Console.FileFacts.pas',
+  DRagLint.Console.RowView in 'DRagLint.Console.RowView.pas',
+  DRagLint.Console.FileTab in 'DRagLint.Console.FileTab.pas',
   DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm};
 
 {$R 'dl-console-app.res'}

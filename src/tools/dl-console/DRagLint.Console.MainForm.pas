@@ -11,7 +11,6 @@ uses
   System.Classes,
   System.SysUtils,
   Winapi.Messages,
-  System.Generics.Collections,
   Vcl.ComCtrls,
   Vcl.Controls,
   Vcl.ExtCtrls,
@@ -22,7 +21,8 @@ uses
   DRagLint.Console.ChartsTab,
   DRagLint.Console.McpTab,
   DRagLint.Console.SettingsTab,
-  DRagLint.Console.Runner,
+  DRagLint.Console.FileTab,
+  DRagLint.Console.Question,
   DRagLint.Console.ProjectBar,
   DRagLint.Console.CommandList,
   DRagLint.Console.SearchBox,
@@ -31,26 +31,6 @@ uses
   DRagLint.Console.RunPanel;
 
 type
-  /// <summary>A short engine question whose whole answer goes to one handler.</summary>
-  /// <remarks>Owned by the form's job list; freeing it cancels the question.</remarks>
-  TDLQuestion = class
-  strict private
-    FRun: TDLEngineRun;
-    FText: string;
-    FOnAnswer: TProc<Integer, string>;
-  public
-    /// <summary>Asks the engine.</summary>
-    /// <param name="pExe">The engine.</param>
-    /// <param name="pArgs">The arguments, quoted.</param>
-    /// <param name="pOnAnswer">Receives exit code and output, on the thread that calls Poll.</param>
-    constructor Create(const pExe, pArgs: string; const pOnAnswer: TProc<Integer, string>);
-    /// <summary>Cancels the question when it is still open.</summary>
-    destructor Destroy; override;
-    /// <summary>Collects output and delivers the answer once it is complete.</summary>
-    /// <returns>True when the question is done and may be freed.</returns>
-    function Poll: Boolean;
-  end;
-
   /// <summary>The main window.</summary>
   /// <remarks>The four frames hold the controls and their behaviour; this unit holds what joins them: the engine, the
   /// start-up questions, opening a project.</remarks>
@@ -67,6 +47,7 @@ type
     tmrPoll: TTimer;
     pcMain: TPageControl;
     tsCommands: TTabSheet;
+    tsFile: TTabSheet;
     tsCharts: TTabSheet;
     tsSettings: TTabSheet;
     tsMcp: TTabSheet;
@@ -104,12 +85,13 @@ type
     FSettingsTab: TDLSettingsTab;
     FMcpTab: TDLMcpTab;
     FChartsTab: TDLChartsTab;
+    FFileTab: TDLFileTab;
     FShow: string;
     FState: string;
     FCommandsFile: string;
     FSaveTo: string;
     FForms: TArray<TDLCommandForm>;
-    FQuestions: TObjectList<TDLQuestion>;
+    FQuestions: TDLQuestionList;
     procedure ReadSwitches;
     procedure LoadState;
     procedure SaveState;
@@ -172,29 +154,6 @@ const
   SWITCH_VIEW_HOST = '--view-host';
   PROP_MAIN = 'MainForm';
 
-{ TDLQuestion }
-
-constructor TDLQuestion.Create(const pExe, pArgs: string; const pOnAnswer: TProc<Integer, string>);
-begin
-  inherited Create;
-  FOnAnswer := pOnAnswer;
-  FRun := TDLEngineRun.Create(pExe, pArgs);
-end;
-
-destructor TDLQuestion.Destroy;
-begin
-  FRun.Free;
-  inherited;
-end;
-
-function TDLQuestion.Poll: Boolean;
-begin
-  Result := FRun.Finished;
-  FText := FText + FRun.Drain;
-  if Result then
-    FOnAnswer(FRun.ExitCode, FText);
-end;
-
 { TDLConsoleForm }
 
 procedure TDLConsoleForm.FormCreate(Sender: TObject);
@@ -202,12 +161,16 @@ begin
   { EXETHEME25: the system (or --ui-font) UI font on the form, the shared code font on the output pane }
   TDLTheme.ApplyToForm(Self);
   TDLTheme.ApplyCodeFont(RunPanel.memOutput.Font);
-  FQuestions := TObjectList<TDLQuestion>.Create(True);
+  FQuestions := TDLQuestionList.Create(True);
   { R18: the plugin's option frames see the project in the project bar as the active project }
   DLSetHostContext(TDLConsoleHostContext.Create(function: string begin Result := ProjectBar.Project; end));
   FChartsTab := TDLChartsTab.CreateIn(tsCharts);
   FChartsTab.Align := alClient;
   FChartsTab.OnStatus := RunStatus;
+  FFileTab := TDLFileTab.CreateIn(tsFile);
+  FFileTab.Align := alClient;
+  FFileTab.OnStatus := RunStatus;
+  FFileTab.OnChart := ShowRequest;
   ReadSwitches;
   SetTestNames(FTestNames);
   FSettingsTab := TDLSettingsTab.CreateIn(tsSettings);
@@ -257,30 +220,32 @@ end;
 procedure TDLConsoleForm.ReadSwitches;
 var
   I: Integer;
+  Params: TArray<string>;
 begin
-  for I := 1 to ParamCount do
-    if SameText(ParamStr(I), SWITCH_TEST_NAMES) then
+  Params := StartParams;
+  for I := 1 to High(Params) do
+    if SameText(Params[I], SWITCH_TEST_NAMES) then
       FTestNames := True
-    else if SameText(ParamStr(I - 1), SWITCH_ENGINE) then
-      FEngineHint := ParamStr(I)
-    else if SameText(ParamStr(I - 1), SWITCH_PROJECT) then
-      ProjectBar.Project := ParamStr(I)
-    else if SameText(ParamStr(I - 1), SWITCH_STATE) then
-      FStateFile := ParamStr(I)
-    else if SameText(ParamStr(I - 1), SWITCH_SAVE_TO) then
-      FSaveTo := ParamStr(I)
-    else if SameText(ParamStr(I - 1), SWITCH_COMMANDS) then
-      FCommandsFile := ParamStr(I)
-    else if SameText(ParamStr(I - 1), SWITCH_URL_LOG) then
-      SetUrlLog(ParamStr(I))
-    else if SameText(ParamStr(I - 1), SWITCH_OPEN_LOG) then
-      SetOpenLog(ParamStr(I))
-    else if SameText(ParamStr(I - 1), SWITCH_OPEN_WITH) then
-      SetOpenCommand(ParamStr(I))
-    else if SameText(ParamStr(I - 1), SWITCH_VIEW_HOST) then
-      FChartsTab.ViewHostHint := ParamStr(I)
-    else if SameText(ParamStr(I - 1), SWITCH_SHOW) then
-      FShow := ParamStr(I);
+    else if SameText(Params[I - 1], SWITCH_ENGINE) then
+      FEngineHint := Params[I]
+    else if SameText(Params[I - 1], SWITCH_PROJECT) then
+      ProjectBar.Project := Params[I]
+    else if SameText(Params[I - 1], SWITCH_STATE) then
+      FStateFile := Params[I]
+    else if SameText(Params[I - 1], SWITCH_SAVE_TO) then
+      FSaveTo := Params[I]
+    else if SameText(Params[I - 1], SWITCH_COMMANDS) then
+      FCommandsFile := Params[I]
+    else if SameText(Params[I - 1], SWITCH_URL_LOG) then
+      SetUrlLog(Params[I])
+    else if SameText(Params[I - 1], SWITCH_OPEN_LOG) then
+      SetOpenLog(Params[I])
+    else if SameText(Params[I - 1], SWITCH_OPEN_WITH) then
+      SetOpenCommand(Params[I])
+    else if SameText(Params[I - 1], SWITCH_VIEW_HOST) then
+      FChartsTab.ViewHostHint := Params[I]
+    else if SameText(Params[I - 1], SWITCH_SHOW) then
+      FShow := Params[I];
 end;
 
 { What the window remembers: the file of --state, else the user's own; a test run (--test-names) without --state keeps nothing,
@@ -464,6 +429,7 @@ procedure TDLConsoleForm.ConfigureTabs;
 begin
   FMcpTab.Configure(FEngine, ProjectBar.Db);
   FChartsTab.Configure(FEngine, ProjectBar.Project, ProjectBar.Db);
+  FFileTab.Configure(FEngine, ProjectBar.Db);
 end;
 
 procedure TDLConsoleForm.ShowPage(const pPage: string);
@@ -495,6 +461,11 @@ begin
     pcMain.ActivePage := tsCommands;
     RunPanel.CommandText := pCommand;
     lblStatus.Caption := 'not run: ' + Plan.Refusal;
+  end
+  else if Plan.View = svFile then
+  begin
+    pcMain.ActivePage := tsFile;
+    FFileTab.ShowAt(TPath.GetFullPath(FlagValue(Plan.Args, '--in')), 0, 0, '');
   end
   else if Plan.View = svChart then
   begin
@@ -544,19 +515,8 @@ begin
 end;
 
 procedure TDLConsoleForm.tmrPollTimer(Sender: TObject);
-var
-  I: Integer;
-  Question: TDLQuestion;
 begin
-  I := 0;
-  while I < FQuestions.Count do
-  begin
-    Question := FQuestions[I];
-    if Question.Poll then
-      FQuestions.Remove(Question)
-    else
-      Inc(I);
-  end;
+  FQuestions.PollAll;
 end;
 
 { The search catalogue: console-commands.json (verbs and IDE menu items), else the commands the list holds. }

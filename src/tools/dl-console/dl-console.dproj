@@ -123,6 +123,10 @@
             <FormType>dfm</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="DRagLint.Console.Question.pas"/>
+        <DCCReference Include="DRagLint.Console.FileFacts.pas"/>
+        <DCCReference Include="DRagLint.Console.RowView.pas"/>
+        <DCCReference Include="DRagLint.Console.FileTab.pas"/>
         <DCCReference Include="DRagLint.Console.MainForm.pas">
             <Form>DLConsoleForm</Form>
         </DCCReference>

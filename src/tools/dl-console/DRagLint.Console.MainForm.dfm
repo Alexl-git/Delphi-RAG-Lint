@@ -93,6 +93,10 @@ object DLConsoleForm: TDLConsoleForm
         end
       end
     end
+    object tsFile: TTabSheet
+      Caption = 'Current file'
+      ImageIndex = 4
+    end
     object tsCharts: TTabSheet
       Caption = 'Charts'
       ImageIndex = 1

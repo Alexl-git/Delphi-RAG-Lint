@@ -51,7 +51,8 @@ begin
   Assert.IsTrue(Plan.View = svList, 'a list');
   Plan := PlanShow('outline --in uFoo.pas', PROJECT, DB);
   Assert.AreEqual('outline --in uFoo.pas --db "' + DB + '"', Plan.Args);
-  Assert.IsTrue(Plan.View = svText, 'text');
+  Assert.IsTrue(Plan.View = svFile, 'the Current file tab');
+  Assert.IsTrue(PlanShow('hover --name Foo', PROJECT, DB).View = svText, 'text');
 end;
 
 procedure TDLTV270Console27ShowTest.Reads_KeepTheirOwnIndex;
