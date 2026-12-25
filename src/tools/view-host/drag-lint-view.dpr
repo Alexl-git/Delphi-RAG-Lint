@@ -27,6 +27,7 @@ uses
   DRagLint.ViewHost.Args in 'DRagLint.ViewHost.Args.pas',
   DRagLint.ViewHost.Bridge in 'DRagLint.ViewHost.Bridge.pas',
   DRagLint.ViewHost.UserData in 'DRagLint.ViewHost.UserData.pas',
+  DRagLint.ViewHost.Trace in 'DRagLint.ViewHost.Trace.pas',
   DRagLint.ViewHost.Form in 'DRagLint.ViewHost.Form.pas',
   DRagLint.ViewHost.Main in 'DRagLint.ViewHost.Main.pas';
 
