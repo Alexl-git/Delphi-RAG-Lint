@@ -43,6 +43,8 @@ type
     procedure History_Since(pDb: Integer);
     /// <summary>Without a repository the report says so and orders by the rest.</summary>
     [Test] procedure History_None;
+    /// <summary>--sort takes one column instead of the priority and says so.</summary>
+    [Test] procedure Order_BySortColumn;
     /// <summary>The same input gives the same bytes.</summary>
     [Test] procedure Order_IsStable;
     /// <summary>No name and no address of an author in any form of the answer.</summary>
@@ -52,7 +54,7 @@ type
     [Test] procedure Text_FormulaWhyAndNextStep;
     /// <summary>A routine is ranked by the findings in its own lines.</summary>
     [Test] procedure Routines_ByTheirOwnFindings;
-    /// <summary>A routine a test reaches has T = 0, one that no test reaches T = 1.</summary>
+    /// <summary>A routine a test reaches has T = 0, for one without a link to a test T is not known.</summary>
     [Test] procedure Tests_ThatReachARoutine;
     /// <summary>The weights come from the config; a key or value it does not know stops the run.</summary>
     [Test] procedure Config_Weights;
@@ -276,7 +278,7 @@ begin
     Assert.AreEqual(0.25 / 10.25, Num(Item(Doc, 'units', 'UOld'), 'factors.change'), TOLERANCE, 'the commit over 40 files does not count');
     Assert.AreEqual(Sqrt(OLD_FINDINGS), Num(Item(Doc, 'units', 'UOld'), 'factors.findings'), TOLERANCE, '40 of one rule count for the root of 40');
     Assert.AreEqual(Num(Hot, 'factors.findings') * (1 + 2 * Num(Hot, 'factors.change') + Num(Hot, 'factors.callers') + Num(Hot, 'factors.complexity')
-      + 0.5 * Num(Hot, 'factors.untested')), Num(Hot, 'priority'), 0.02, 'the printed formula gives the printed number');
+      { T is not known: left out }), Num(Hot, 'priority'), 0.02, 'the printed formula gives the printed number');
 
     var Commits:= Hot.GetValue<TJSONArray>('commits');
     Assert.AreEqual(4, Integer(Commits.Count));
@@ -332,6 +334,30 @@ begin
   Assert.Contains(Text(NO_VCS_DB, []), 'history: none');
 end;
 
+procedure TDLV280RepairOrderTest.Order_BySortColumn;
+
+  function First(const pColumn: string): string;
+  begin
+    var Doc:= Report(GIT_DB, ['--sort', pColumn]);
+    try
+      Assert.AreEqual(pColumn, Doc.GetValue<string>('sort'));
+      Result:= Doc.GetValue<TJSONArray>('units').Items[0].GetValue<string>('name');
+    finally
+      Doc.Free;
+    end;
+  end;
+
+begin
+  Assert.AreEqual('UHot', First('priority'));
+  Assert.AreEqual('UOld', First('count'));
+  Assert.AreEqual('UOld', First('findings'), 'root of 40 > 6');
+  Assert.AreEqual('UHot', First('change'));
+  Assert.Contains(Text(GIT_DB, ['--sort', 'count']), 'sorted by count');
+  var Bad:= TDLProcess.Run(TS2.Exe, ['metrics', '--repair-order', '--db', FDbs[GIT_DB], '--findings', FFx.P(FINDINGS), '--sort', 'color'], FFx.Work, TOOL_MS);
+  Assert.AreEqual(2, Bad.ExitCode, Bad.Both);
+  Assert.Contains(Bad.Both, 'complexity', 'names the columns there are');
+end;
+
 procedure TDLV280RepairOrderTest.Order_IsStable;
 begin
   Assert.AreEqual(Text(GIT_DB, ['--json']), Text(GIT_DB, ['--json']));
@@ -375,8 +401,11 @@ begin
   var Doc:= Report(GIT_DB, []);
   try
     Assert.AreEqual(1, Doc.GetValue<Integer>('tests.methods'));
-    Assert.AreEqual(0.0, Num(Item(Doc, 'routines', 'UHot.Work'), 'factors.untested'), TOLERANCE, 'CallsIt -> Call1 -> Work');
-    Assert.AreEqual(1.0, Num(Item(Doc, 'routines', 'UOld.Ancient'), 'factors.untested'), TOLERANCE);
+    Assert.AreEqual(0.0, Num(Item(Doc, 'routines', 'UHot.Work'), 'factors.not_tested'), TOLERANCE, 'CallsIt -> Call1 -> Work');
+    Assert.IsTrue(Item(Doc, 'routines', 'UOld.Ancient').FindValue('factors.not_tested') is TJSONNull, 'no link found is not "untested"');
+    Assert.Contains(Item(Doc, 'routines', 'UOld.Ancient').GetValue<string>('why'), 'tests not known');
+    Assert.IsTrue(Item(Doc, 'units', 'UHot').FindValue('factors.not_tested') is TJSONNull, 'a unit needs measured coverage');
+    Assert.Contains(Item(Doc, 'units', 'UHot').GetValue<string>('why'), 'a test reaches 2 of its routines', 'Work, and Rest that Work calls');
   finally
     Doc.Free;
   end;
@@ -384,7 +413,7 @@ end;
 
 procedure TDLV280RepairOrderTest.Config_Weights;
 begin
-  FFx.Put('flat.json', '{"repair_order":{"weights":{"change":0,"callers":0,"complexity":0,"untested":0}}}');
+  FFx.Put('flat.json', '{"repair_order":{"weights":{"change":0,"callers":0,"complexity":0,"not_tested":0}}}');
   var Doc:= Report(GIT_DB, ['--config', FFx.P('flat.json')]);
   try
     Assert.AreEqual('UOld', Doc.GetValue<TJSONArray>('units').Items[0].GetValue<string>('name'), 'the findings alone');
@@ -423,6 +452,11 @@ begin
   Assert.Contains(Html, 'draglint://');
   Assert.Contains(Html, 'priority = F');
   Assert.Contains(Html, 'made-up-one at 8');
+  Text(GIT_DB, ['--html', '--top', '1', '--output', Page]);
+  Html:= TFile.ReadAllText(Page, TEncoding.UTF8);
+  Assert.Contains(Html, '<table class="sort">');
+  Assert.Contains(Html, '<td>UHot</td>');
+  Assert.Contains(Html, '<td>UOld</td>', 'the table holds every unit, --top cuts the entries only');
 end;
 
 procedure TDLV280RepairOrderTest.Findings_FromLintAll;

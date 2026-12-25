@@ -71,7 +71,7 @@ begin
       var At:= 0;
       while At < Length(Frontier) do
       begin
-        Rows:= Index.Query('SELECT DISTINCT s.id AS id, s.qualified_name AS name FROM refs r JOIN call_edges ce ON ce.ref_id = r.id' + sLineBreak +
+        Rows:= Index.Query('SELECT DISTINCT s.id AS id, s.qualified_name AS name FROM refs r JOIN call_edges ce ON ce.ref_id = r.id' + sLineBreak +  // dl:ok sql-injection-concat@5459 -- RISK28: the only variable part is a list of integer ids read from the same index
           ' JOIN symbols s ON s.id = ce.target_symbol_id WHERE r.enclosing_symbol_id IN (' +
           string.Join(',', Copy(Frontier, At, IDS_PER_QUERY)) + ') ORDER BY s.id');
         try

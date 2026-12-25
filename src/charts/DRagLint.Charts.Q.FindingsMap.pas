@@ -227,7 +227,7 @@ begin
     Result:= ReadFindingsDocument(pPath);
   except
     on E: EFindingsSource do
-      raise EChartsQuestion.Create('findings-map: ' + E.Message);
+      Exception.RaiseOuterException(EChartsQuestion.Create('findings-map: ' + E.Message));
   end;
 end;
 
@@ -239,7 +239,7 @@ begin
     Result:= RunLintAllFindings(FArgs.GuardedDb, '', Said);
   except
     on E: EFindingsSource do
-      raise EChartsQuestion.Create('findings-map: ' + E.Message);
+      Exception.RaiseOuterException(EChartsQuestion.Create('findings-map: ' + E.Message));
   end;
   if Said <> '' then
     FSource:= FSource + ', which skipped a rule on a file';

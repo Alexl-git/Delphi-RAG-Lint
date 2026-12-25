@@ -476,6 +476,11 @@ begin
     Status('open a project first: this page is read from its files, not from the index');
     Exit;
   end;
+  if (FDb = '') and not Page.FromFiles and Page.Args.StartsWith('metrics ') then
+  begin
+    Status('index the project first: this page is read from its index'); { metrics takes no --project }
+    Exit;
+  end;
   { a folder per database: the pages of two projects do not overwrite each other }
   Folder := TPath.Combine(TPath.Combine(TPath.GetTempPath, OUT_DIR),
     'console-' + TPath.GetFileNameWithoutExtension(if FDb <> '' then FDb else FProject));

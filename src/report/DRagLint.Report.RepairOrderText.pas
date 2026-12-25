@@ -5,7 +5,7 @@ unit DRagLint.Report.RepairOrderText;
 interface
 
 uses
-  DRagLint.Report.RepairOrder;
+  DRagLint.Report.RepairOrder; // dl:unit DRagLint.Report.RepairOrder accepted -- the factor, severity and sort names belong to the model; every form of the answer prints the same ones
 
 const
   /// <summary>Value of "schema" in the JSON answer; bumped only on a breaking change.</summary>
@@ -42,7 +42,8 @@ function ShownCount(pCount, pTop: Integer): Integer;
 implementation
 
 uses
-  System.SysUtils, System.JSON, System.Math, DRagLint.Core.JsonFile, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Report.ChangeHistory;
+  System.SysUtils, System.JSON, System.Math, DRagLint.Core.JsonFile,
+  DRagLint.Charts.Q.ChangeCoupling; // dl:unit DRagLint.Charts.Q.ChangeCoupling accepted -- mechanical_files is one limit for both reports
 
 const
   JSON_DECIMALS = 3;
@@ -77,9 +78,10 @@ end;
 
 function FactorText(const pEntry: TRepairEntry): string;
 begin
-  Result:= 'F ' + PlainNumber(pEntry.Weight, 2);
+  var Parts: TArray<string>:= ['F ' + PlainNumber(pEntry.Weight, 2)];
   for var F:= Low(TRepairFactor) to High(TRepairFactor) do
-    Result:= Result + Format('  %s %s', [FACTOR_LETTERS[F], if F in pEntry.Known then PlainNumber(pEntry.Factors[F], 2) else 'not known']);
+    Parts:= Parts + [FACTOR_LETTERS[F] + ' ' + (if F in pEntry.Known then PlainNumber(pEntry.Factors[F], 2) else 'not known')];
+  Result:= string.Join('  ', Parts);
 end;
 
 function RulesText(const pEntry: TRepairEntry): string;
@@ -134,6 +136,8 @@ begin
     Text.AppendLine.AppendLine(pReport.Formula);
     for var Line in pReport.Legend do
       Text.AppendLine('  ' + Line);
+    if pReport.Options.Sort <> rsPriority then
+      Text.AppendLine('sorted by ' + SORT_NAMES[pReport.Options.Sort] + ' (--sort), not by priority');
     Text.AppendLine('An order to begin with, not a grade: the numbers compare places in this project and say nothing about its quality.');
     AddList(Text, pReport, pReport.Units, pTop, True);
     AddList(Text, pReport, pReport.Routines, pTop, False);
@@ -210,7 +214,7 @@ begin
   for var F:= Low(TRepairFactor) to High(TRepairFactor) do
   begin
     Weights.AddPair(FACTOR_NAMES[F], Number(pReport.Weights.Factor[F]));
-    if F <> rfUntested then
+    if F <> rfNoTest then
       Half.AddPair(FACTOR_NAMES[F], Number(pReport.Weights.Half[F]));
   end;
   Result.AddPair('weights', Weights).AddPair('half', Half).AddPair('half_life_days', Number(pReport.Weights.HalfLifeDays));
@@ -220,7 +224,7 @@ function RepairOrderJson(const pReport: TRepairReport; pTop: Integer): string;
 begin
   var Root:= TJSONObject.Create;
   try
-    Root.AddPair('schema', REPAIR_ORDER_SCHEMA).AddPair('db', pReport.Options.DbPath).AddPair('source', pReport.Source);
+    Root.AddPair('schema', REPAIR_ORDER_SCHEMA).AddPair('db', pReport.Options.DbPath).AddPair('source', pReport.Source).AddPair('sort', SORT_NAMES[pReport.Options.Sort]);
     Root.AddPair('findings_total', TJSONNumber.Create(pReport.FindingsTotal)).AddPair('findings_outside_index', TJSONNumber.Create(pReport.OutsideIndex));
     Root.AddPair('formula', FormulaJson(pReport));
     Root.AddPair('history', TJSONObject.Create.AddPair('state', if pReport.HistoryTools = '' then 'none' else 'read').AddPair('tools', pReport.HistoryTools)

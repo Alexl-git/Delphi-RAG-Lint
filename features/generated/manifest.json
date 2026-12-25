@@ -31610,7 +31610,7 @@
         "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "1b87ec9ef44b69369759ca4690abd865caa775f9cb5b53d3642c13537504b942"
+        "surfaceHash": "d588b7b172bf62f016923c85f264bebf54d9bd278f65d1f9408edad174c6d5d8"
       }
     },
     {
@@ -31938,8 +31938,8 @@
       "help": {
         "what": "`drag-lint metrics --repair-order --db <file.sqlite>` orders the units and routines that have lint findings by where a repair pays most: findings weighted by severity, change history from git or hg, callers, complexity and tests. Each entry has one line that says why it stands there and the commands for the next step. It is an order, not a grade, and names no author.",
         "when": "Use it when a project has more findings than you can repair now, before a clean-up week, or to choose the first unit for tests.",
-        "example": "```text\ndrag-lint lint-all --db <db> --json > now.json\ndrag-lint metrics --repair-order --db <db> --findings now.json --html --output order.html\n```\n\nwrites one page with the first 10 units and routines. Select an entry to see its numbers, its findings and its commits; a line number opens the source.",
-        "flags": "`--findings` takes a saved lint-all --json file (without it lint-all runs first); `--top <n>` sets the entries per list; `--since` limits the history; `--coverage-db` names the index of the test project; `--config` another drag-lint-lint.json; `--json` or `--html` choose another format; `--output <file>` writes to a file."
+        "example": "```text\ndrag-lint lint-all --db <db> --json > now.json\ndrag-lint metrics --repair-order --db <db> --findings now.json --html --output order.html\n```\n\nwrites one page with the first 10 units and routines. Select an entry to see its numbers, its findings and its commits; the table below sorts all units by any column; a line number opens the source.",
+        "flags": "`--findings` takes a saved lint-all --json file (without it lint-all runs first); `--top <n>` sets the entries per list; `--sort` takes one column (count, findings, change, callers, complexity) instead of the priority; `--since` limits the history; `--coverage-db` names the index of the test project; `--config` another drag-lint-lint.json; `--json` or `--html` choose another format; `--output <file>` writes to a file."
       },
       "wikiPage": "repair-order",
       "surfaces": [
@@ -31947,7 +31947,7 @@
           "type": "cli",
           "verb": "metrics",
           "example": "drag-lint metrics --repair-order --db <db> --findings now.json",
-          "usage": "drag-lint metrics --repair-order --db <file.sqlite> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]",
+          "usage": "drag-lint metrics --repair-order --db <file.sqlite> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]",
           "flags": [
             {
               "name": "--repair-order",
@@ -31981,10 +31981,15 @@
               "name": "--output",
               "arg": "<file>",
               "summary": "write to a file instead of stdout."
+            },
+            {
+              "name": "--sort",
+              "arg": "<column>",
+              "summary": "order by priority (default), count, findings, change, callers or complexity."
             }
           ],
           "helpOrder": 124,
-          "help": ["  drag-lint metrics            --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]", "                               where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).", "                               F = findings by severity, the square root per rule; C = commits of the file, a recent one counts more (git and hg, no merges, no commit over 40 files);", "                               K = units using it / routines calling it; S = cyclomatic complexity; T = not reached by a DUnitX test, or the part without imported coverage.", "                               The formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.", "                               Without --findings it runs lint-all first. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).", "                               No repository or no tests: said so, and ordered without them. Weights: \"repair_order\" in drag-lint-lint.json (--config <file> for another one).", "                               Exit 0 = written; 1 = the output cannot be written; 2 = refused (flags, index, config, findings document, --since); 3 = unknown flag."]
+          "help": ["  drag-lint metrics            --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]", "                               where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).", "                               F = findings by severity, the square root per rule; C = commits of the file, a recent one counts more (git and hg, no merges, no commit over 40 files);", "                               K = units using it / routines calling it; S = cyclomatic complexity; T = the part without imported coverage; 0 when a DUnitX test reaches it; else not known.", "                               The formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.", "                               Without --findings it runs lint-all first. --sort <column>: priority (default), count, findings, change, callers, complexity. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).", "                               No repository or no tests: said so, and ordered without them. Weights: \"repair_order\" in drag-lint-lint.json (--config <file> for another one).", "                               Exit 0 = written; 1 = the output cannot be written; 2 = refused (flags, index, config, findings document, --since); 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -32007,7 +32012,7 @@
         "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "1b87ec9ef44b69369759ca4690abd865caa775f9cb5b53d3642c13537504b942"
+        "surfaceHash": "d588b7b172bf62f016923c85f264bebf54d9bd278f65d1f9408edad174c6d5d8"
       }
     },
     {

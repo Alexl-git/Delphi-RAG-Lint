@@ -37,11 +37,11 @@ type
     FLeftOut: Integer;
     FOldest: Int64;
     FNewest: Int64;
-    function CopyOf(const pFile: string; out pRefusal: string): TVcsWorkingCopy;
+    class function KeyOf(const pPath: string): string; static;
     procedure AddProblem(const pText: string);
+    function CopyOf(const pFile: string; out pRefusal: string): TVcsWorkingCopy;
     procedure ReadCopy(const pCopy: TVcsWorkingCopy; const pSince: string);
     procedure Weigh;
-    class function KeyOf(const pPath: string): string; static;
   public
     /// <summary>An empty history.</summary>
     /// <param name="pHalfLifeDays">After how many days a commit counts for half; above 0.</param>
@@ -62,7 +62,7 @@ type
     /// <summary>Whether a commit is not older than one half-life, counted from the newest commit.</summary>
     /// <param name="pCommit">A commit CommitsOf returned.</param>
     /// <returns>True for a recent one.</returns>
-    function IsRecent(const pCommit: TFileCommit): Boolean;
+    class function IsRecent(const pCommit: TFileCommit): Boolean; static;
     /// <summary>'git', 'hg', 'git, hg', or '' when no history was read.</summary>
     property Tools: string read FTools;
     /// <summary>The commits counted.</summary>
@@ -86,7 +86,7 @@ implementation
 
 uses
   System.SysUtils, System.DateUtils, System.Math, System.Generics.Defaults,
-  DRagLint.Charts.Q.ChangeCoupling { MECHANICAL_FILES: both reports leave out the same commits };
+  DRagLint.Charts.Q.ChangeCoupling; // dl:unit DRagLint.Charts.Q.ChangeCoupling accepted -- mechanical_files: both reports leave out the same commits
 
 const
   HALF = 0.5;
@@ -106,6 +106,11 @@ end;
 
 { TChangeHistory }
 
+class function TChangeHistory.KeyOf(const pPath: string): string;
+begin
+  Result:= ExpandFileName(pPath.Replace('/', '\')).ToLowerInvariant;
+end;
+
 constructor TChangeHistory.Create(pHalfLifeDays: Double);
 begin
   inherited Create;
@@ -121,11 +126,6 @@ begin
   FKnown.Free;
   FByFile.Free;
   inherited;
-end;
-
-class function TChangeHistory.KeyOf(const pPath: string): string;
-begin
-  Result:= ExpandFileName(pPath.Replace('/', '\')).ToLowerInvariant;
 end;
 
 procedure TChangeHistory.AddProblem(const pText: string);
@@ -249,7 +249,7 @@ begin
     Result:= List.ToArray;
 end;
 
-function TChangeHistory.IsRecent(const pCommit: TFileCommit): Boolean;
+class function TChangeHistory.IsRecent(const pCommit: TFileCommit): Boolean;
 begin
   Result:= pCommit.Weight >= HALF;
 end;

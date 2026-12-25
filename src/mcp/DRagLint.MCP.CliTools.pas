@@ -286,7 +286,7 @@ const
        + 'file of an earlier lint-all --json then. Returns the JSON of drag-lint metrics --repair-order --json (schema repair-order/1).')
   );
 
-  ARGS: array[0..93] of TArgSpec = (
+  ARGS: array[0..94] of TArgSpec = (
     (Tool: T_USES_AUDIT; Name: 'in'; Switch: POSITIONAL; Kind: akText; Required: True; Help: 'The source file whose uses clauses are checked'),
     (Tool: T_CALL_TREE; Name: A_QNAME; Switch: '--qname'; Kind: akText; Required: True; Help: 'Qualified routine name (e.g. Unit.TClass.Method)'),
     (Tool: T_CALL_TREE; Name: 'direction'; Switch: '--direction'; Kind: akText; Choices: 'callers,callees'; Help: 'callers or callees (optional, default callees)'),
@@ -299,6 +299,7 @@ const
     (Tool: T_HAPPENS_BEFORE; Name: 'preset'; Switch: '--preset'; Kind: akText; Help: 'A named question instead of a and b (optional)'),
     (Tool: T_REPAIR_ORDER; Name: 'findings'; Switch: '--findings'; Kind: akText; Help: 'A file written by lint-all --json (optional, default: run lint-all now)'),
     (Tool: T_REPAIR_ORDER; Name: 'top'; Switch: '--top'; Kind: akLine; Help: 'Entries per list (optional, default 10)'),
+    (Tool: T_REPAIR_ORDER; Name: 'sort'; Switch: '--sort'; Kind: akText; Help: 'priority (default), count, findings, change, callers or complexity'),
     (Tool: T_REPAIR_ORDER; Name: 'in'; Switch: '--in'; Kind: akText; Help: 'Only the files under this path (optional)'),
     (Tool: T_REPAIR_ORDER; Name: 'since'; Switch: '--since'; Kind: akText; Help: 'Read the history from this day (YYYY-MM-DD) or after this revision (optional)'),
     (Tool: T_REPAIR_ORDER; Name: 'coverage_db'; Switch: '--coverage-db'; Kind: akText; Help: 'The index of the test project (optional)'),

@@ -6,7 +6,7 @@ unit DRagLint.Report.RepairOrderHtml;
 interface
 
 uses
-  DRagLint.Report.RepairOrder;
+  DRagLint.Report.RepairOrder; // dl:unit DRagLint.Report.RepairOrder accepted -- the factor and severity names belong to the model; every form of the answer prints the same ones
 
 /// <summary>The order as one HTML document.</summary>
 /// <param name="pReport">The report.</param>
@@ -18,7 +18,7 @@ function RepairOrderHtml(const pReport: TRepairReport; pTop: Integer): string;
 implementation
 
 uses
-  System.SysUtils, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Report.ChangeHistory, DRagLint.Report.RepairOrderText;
+  System.SysUtils, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Report.RepairOrderText;
 
 const
   LF = #10;
@@ -43,7 +43,9 @@ const
     '.n{color:var(--muted);margin-left:10px;font-variant-numeric:tabular-nums}.wide{overflow-x:auto}' + LF +
     'table{border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600}th,td{padding:3px 16px 3px 0;vertical-align:top;border-bottom:1px solid var(--soft)}' + LF +
     'td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}code{font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere}' + LF +
-    '.cmd{display:flex;gap:10px;align-items:baseline;margin:3px 0}.cmd button{display:none;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 8px;cursor:pointer}.js .cmd button{display:inline-block}';
+    '.cmd{display:flex;gap:10px;align-items:baseline;margin:3px 0}.cmd button{display:none;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 8px;cursor:pointer}.js .cmd button{display:inline-block}' + LF +
+    '.sort{width:100%;background:var(--card)}.sort th button{border:0;background:none;padding:2px 0;color:var(--muted);font-weight:600;cursor:pointer}.sort th[aria-sort] button{color:var(--accent)}' + LF +
+    '.sort th[aria-sort=descending] button::after{content:" \25BE"}.sort th[aria-sort=ascending] button::after{content:" \25B4"}';
 
   PAGE_SCRIPT =
     '(()=>{const $=i=>document.getElementById(i),tabs=[...document.querySelectorAll("#tabs button")],find=$("find"),editor=$("editor");' + LF +
@@ -56,6 +58,11 @@ const
     'editor.onchange=()=>{place();try{localStorage.setItem("drag-lint-editor",editor.selectedOptions[0].text);}catch(e){}};' + LF +
     'document.querySelectorAll(".cmd button").forEach(b=>b.onclick=()=>{const c=b.previousElementSibling,r=document.createRange();r.selectNodeContents(c);' +
     'const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent=document.execCommand("copy")?"Copied":"Selected";});' + LF +
+    'document.querySelectorAll("table.sort").forEach(t=>{const heads=[...t.tHead.rows[0].cells],body=t.tBodies[0];heads.forEach((h,n)=>{const b=document.createElement("button");' +
+    'b.type="button";b.textContent=h.textContent;h.textContent="";h.append(b);b.onclick=()=>{const down=h.getAttribute("aria-sort")!==(n?"descending":"ascending")?n>0:n===0,sign=down?-1:1;' +
+    'heads.forEach(x=>x.removeAttribute("aria-sort"));h.setAttribute("aria-sort",down?"descending":"ascending");' +
+    'const val=r=>r.cells[n].textContent,num=r=>{const v=parseFloat(val(r));return isNaN(v)?-1:v;};' +
+    '[...body.rows].sort((x,y)=>sign*(n?num(x)-num(y):val(x).localeCompare(val(y)))).forEach(r=>body.append(r));};});});' + LF +
     '})();';
 
 type
@@ -71,12 +78,18 @@ type
     procedure AddCommits(const pEntry: TRepairEntry);
     procedure AddEntry(pPlace: Integer; const pEntry: TRepairEntry; pIsUnit: Boolean);
     procedure AddList(const pEntries: TArray<TRepairEntry>; pIsUnit: Boolean);
+    procedure AddTable(const pEntries: TArray<TRepairEntry>);
     procedure AddAbout;
   public
     constructor Create(const pReport: TRepairReport; pTop: Integer);
     destructor Destroy; override;
     function Build: string;
   end;
+
+function FactorCell(const pEntry: TRepairEntry; pFactor: TRepairFactor): string;
+begin
+  Result:= if pFactor in pEntry.Known then PlainNumber(pEntry.Factors[pFactor], 2) else 'not known';
+end;
 
 constructor TRepairPage.Create(const pReport: TRepairReport; pTop: Integer);
 begin
@@ -114,7 +127,7 @@ begin
     FText.AppendFormat('<th class="num">%s %s</th>', [FACTOR_LETTERS[F], FACTOR_NAMES[F]]);
   FText.AppendFormat('<th class="num">priority</th></tr><tr><td class="num">%s</td>', [PlainNumber(pEntry.Weight, 2)]);
   for var F:= Low(TRepairFactor) to High(TRepairFactor) do
-    FText.AppendFormat('<td class="num">%s</td>', [if F in pEntry.Known then PlainNumber(pEntry.Factors[F], 2) else 'not known']);
+    FText.AppendFormat('<td class="num">%s</td>', [FactorCell(pEntry, F)]);
   FText.AppendFormat('<td class="num">%s</td></tr></table></div><p class="muted">%s</p>' + LF, [PlainNumber(pEntry.Priority, 1), HtmlEscape(FReport.Formula)]);
 end;
 
@@ -153,6 +166,20 @@ begin
   FText.Append('</details>' + LF);
 end;
 
+procedure TRepairPage.AddTable(const pEntries: TArray<TRepairEntry>);
+begin
+  FText.AppendFormat('<h3>All %d as a table</h3><p class="muted">Select a column head to sort by it.</p><div class="wide"><table class="sort"><thead><tr><th>Name</th>', [Length(pEntries)]);
+  for var Head in ['Priority', 'Findings', 'F', 'Commits', 'C', 'Callers', 'Complexity', 'Lines', 'T'] do
+    FText.AppendFormat('<th class="num">%s</th>', [Head]);
+  FText.Append('</tr></thead><tbody>' + LF);
+  for var E in pEntries do
+    FText.AppendFormat('<tr data-k="%s"><td>%s</td><td class="num">%s</td><td class="num">%d</td><td class="num">%s</td><td class="num">%d</td><td class="num">%s</td>' +
+      '<td class="num">%d</td><td class="num">%d</td><td class="num">%d</td><td class="num">%s</td></tr>' + LF,
+      [HtmlEscape((E.Name + ' ' + string.Join(' ', E.Rules)).ToLowerInvariant), HtmlEscape(E.Name), PlainNumber(E.Priority, 1), Length(E.Findings), PlainNumber(E.Weight, 1),
+       Length(E.Commits), FactorCell(E, rfChange), E.Callers, E.Complexity, E.Lines, FactorCell(E, rfNoTest)]);
+  FText.Append('</tbody></table></div>' + LF);
+end;
+
 procedure TRepairPage.AddList(const pEntries: TArray<TRepairEntry>; pIsUnit: Boolean);
 begin
   var Shown:= ShownCount(Length(pEntries), FTop);
@@ -160,6 +187,7 @@ begin
     [if pIsUnit then 'units' else 'routines', if pIsUnit then 'Units' else 'Routines', Shown, Length(pEntries)]);
   for var I:= 0 to Shown - 1 do
     AddEntry(I + 1, pEntries[I], pIsUnit);
+  AddTable(pEntries);
   FText.Append('</section>' + LF);
 end;
 

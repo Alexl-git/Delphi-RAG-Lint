@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V280Risk28.Console,
   DLT.V280Risk28.RepairOrder;
 
 end.

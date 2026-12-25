@@ -6,7 +6,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.8.0 -- unreleased
 
 ### Reports
-- **New: where to start with many findings.** `metrics --repair-order` orders the units and routines that have lint findings by the weight of the findings, how often and how recently the file changed (git and hg), who uses it, its complexity and whether tests reach it. The formula stands in every answer, each entry says in one line why it stands there, names its findings and commits and gives the next commands. Weights: `repair_order` in `drag-lint-lint.json`. As text, `--json`, one HTML page, a page of the DL Console and the MCP tool `repair_order`. It is an order to begin with, not a grade, and it names no author.
+- **New: where to start with many findings.** `metrics --repair-order` orders the units and routines that have lint findings by the weight of the findings, how often and how recently the file changed (git and hg), who uses it, its complexity and whether tests reach it. The formula stands in every answer, each entry says in one line why it stands there, names its findings and commits and gives the next commands. Weights: `repair_order` in `drag-lint-lint.json`. As text, `--json`, one HTML page, a page of the DL Console and the MCP tool `repair_order`. `--sort <column>` and the table of the page order by one column instead. In our own check the order was only a little better than "most findings first"; the wiki page has the numbers. It is not a grade, and it names no author.
 - `ask findings-map` answers when lint-all skipped a rule on a file, and says so; it refused before.
 
 ## v2.7.0 -- unreleased

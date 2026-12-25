@@ -1,5 +1,7 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV280RepairConsoleTest.Gui_ShowsThePage
+TDLV280RepairConsoleTest.Page_OfATypedCommand
 TDLV280RepairOrderTest.Config_Weights
 TDLV280RepairOrderTest.Findings_CertainFixWeighsLess
 TDLV280RepairOrderTest.Findings_FromLintAll
@@ -14,6 +16,7 @@ TDLV280RepairOrderTest.Mcp_Tool
 @TDLV280RepairOrderTest.Numbers_CanBeTraced
 	.git
 	.hg
+TDLV280RepairOrderTest.Order_BySortColumn
 @TDLV280RepairOrderTest.Order_ChangedAndUsedCodeFirst
 	.git
 	.hg

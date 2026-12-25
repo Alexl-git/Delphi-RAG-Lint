@@ -14,9 +14,11 @@ interface
 
 uses
   System.SysUtils, // dl:unit System.SysUtils accepted -- fmOpenReadWrite and fmShareDenyWrite are the file-mode consts that travel with the TFileStream this unit opens; SysUtils owns both
+  DRagLint.CLI.RepairOrder, // dl:unit DRagLint.CLI.RepairOrder accepted -- the usage line and the default --top belong to the report, this unit only reads the flags
   DRagLint.Query.Metrics; // dl:unit DRagLint.Query.Metrics accepted -- metric_not_measured and the two param-group thresholds are what the verb prints and passes on; the metrics unit owns them
 
 /// <summary>Runs the `metrics` verb from the process command line (ParamStr(2) onwards).</summary>
+/// <param name="pConfigOfIndex">Finds the lint config of an index; --repair-order takes its weights from there.</param>
 /// <returns>0 = answered; 1 = the history file could not be read or written; 2 = usage error or
 /// refusal (flags that do not fit together, no --db, an index that is missing or unreadable, an unknown --level, --save / --trend
 /// together with --in, --trend with fewer than two snapshots); 3 = an unknown flag.</returns>
@@ -34,7 +36,7 @@ uses
 /// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RunMetricsVerb: Integer;
+function RunMetricsVerb(pConfigOfIndex: TConfigOfIndex): Integer;
 
 /// <summary>One line of the metrics history: the snapshot --save appends.</summary>
 /// <param name="pReport">The rows LoadMetrics read.</param>
@@ -52,7 +54,6 @@ uses
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
   DRagLint.CLI.HelpText,
-  DRagLint.CLI.RepairOrder,
   DRagLint.Diagnostics.CloneChecks; // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- the text line prints the DUPLICATE_CODE_MIN_TOKENS the scan used
 
 const
@@ -75,16 +76,16 @@ const
 type
   /// <summary>The flags metrics accepts.</summary>
   TMetricsFlag = (mfDb, mfLevel, mfIn, mfTop, mfSave, mfTrend, mfJson, mfHelp, mfOutputEncoding, mfHalstead, mfDuplication,
-    mfRepairOrder, mfFindings, mfSince, mfCoverageDb, mfConfig, mfHtml, mfOutput);
+    mfRepairOrder, mfFindings, mfSince, mfCoverageDb, mfConfig, mfHtml, mfOutput, mfSort);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's
   /// accepted-flag set.</summary>
   METRICS_FLAG_NAMES: array[TMetricsFlag] of string = ('--db', '--level', '--in', '--top', '--save',
     '--trend', '--json', '--help', '--output-encoding', '--halstead', '--duplication',
-    '--repair-order', '--findings', '--since', '--coverage-db', '--config', '--html', '--output');
+    '--repair-order', '--findings', '--since', '--coverage-db', '--config', '--html', '--output', '--sort');
   /// <summary>The flags that take the next token as their value.</summary>
-  METRICS_VALUE_FLAGS = [mfDb, mfLevel, mfIn, mfTop, mfOutputEncoding, mfFindings, mfSince, mfCoverageDb, mfConfig, mfOutput];
+  METRICS_VALUE_FLAGS = [mfDb, mfLevel, mfIn, mfTop, mfOutputEncoding, mfFindings, mfSince, mfCoverageDb, mfConfig, mfOutput, mfSort];
   { The numbers a snapshot keeps per row and a trend compares, by JSON member name. }
   TREND_MEMBERS: array[0..6] of string = ('units', 'classes', 'routines', 'cyclomatic',
     'cyclomatic_max', 'body_loc', 'comment_lines');
@@ -220,6 +221,7 @@ begin
       mfCoverageDb: pOpts.Repair.TestDb:= ExpandFileName(LValue);
       mfConfig: pOpts.Repair.ConfigPath:= ExpandFileName(LValue);
       mfHtml: pOpts.Repair.AsHtml:= True;
+      mfSort: pOpts.Repair.Sort:= LValue;
       mfOutput: pOpts.Repair.OutFile:= ExpandFileName(LValue);
     end;
     Include(pOpts.Given, LFlag);
@@ -692,7 +694,7 @@ end;
 { '' when the flags typed fit together. }
 function FlagsProblem(const pOpts: TMetricsCliOptions): string;
 const
-  REPAIR_ONLY = [mfFindings, mfSince, mfCoverageDb, mfConfig, mfHtml, mfOutput];
+  REPAIR_ONLY = [mfFindings, mfSince, mfCoverageDb, mfConfig, mfHtml, mfOutput, mfSort];
   ROWS_ONLY = [mfLevel, mfSave, mfTrend, mfHalstead, mfDuplication];
 begin
   Result:= '';
@@ -709,20 +711,18 @@ begin
 end;
 
 { metrics --repair-order: 0 written, 1 the output file cannot be written, 2 refused. }
-function RunRepair(const pOpts: TMetricsCliOptions): Integer;
+function RunRepair(const pOpts: TMetricsCliOptions; pConfigOfIndex: TConfigOfIndex): Integer;
 begin
   var Args:= pOpts.Repair;
   Args.DbPath:= pOpts.DbPath;
   Args.PathPrefix:= pOpts.PathPrefix;
   Args.AsJson:= pOpts.AsJson;
-  if mfTop in pOpts.Given then
-    Args.Top:= pOpts.Top
-  else
-    Args.Top:= REPAIR_ORDER_TOP;
+  Args.Top:= if mfTop in pOpts.Given then pOpts.Top else REPAIR_ORDER_TOP;
+  Args.ConfigOfIndex:= pConfigOfIndex;
   Result:= RunRepairOrder(Args);
 end;
 
-function RunMetricsVerb: Integer;
+function RunMetricsVerb(pConfigOfIndex: TConfigOfIndex): Integer;
 var
   LArgs: TArray<string>;
   LOpts: TMetricsCliOptions;
@@ -754,7 +754,7 @@ begin
   else if (LOpts.Save or LOpts.Trend) and (LOpts.PathPrefix <> '') then
     Result:= Usage('--save and --trend record the whole index: drop --in', LOpts.AsJson)
   else if LOpts.RepairOrder then
-    Result:= RunRepair(LOpts)
+    Result:= RunRepair(LOpts, pConfigOfIndex)
   else
     Result:= Execute(LOpts);
 end;

@@ -2181,6 +2181,7 @@ drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--
 | `--config` | `<file>` | the drag-lint-lint.json with the weights (repair_order); default: the one of the project. |  |
 | `--html` |  | write one page: numbers, findings and commits of each entry, with links to the source. |  |
 | `--output` | `<file>` | write to a file instead of stdout. |  |
+| `--sort` | `<column>` | order by priority (default), count, findings, change, callers or complexity. |  |
 
 Described in:
 

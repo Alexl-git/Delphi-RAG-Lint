@@ -12,8 +12,9 @@ unit DRagLint.Report.RepairOrder;
                    its file.
     K  callers     n / (n + half); unit: units that use it; routine: distinct routines that call it.
     S  complexity  n / (n + half), n = cyclomatic complexity (unit: that of its hardest routine).
-    T  untested    routine: 1 - coverage where coverage was imported, else 0 when a test reaches it and 1 when none does;
-                   unit: the mean of its routines, each weighing its complexity.
+    T  not tested  routine: 1 - coverage where coverage was imported, else 0 when a test reaches it, else not known: that no
+                   link was found proves nothing (a test may go through an interface or start a process).
+                   unit: the mean of its measured routines, each weighing its complexity; without coverage not known.
 
   C, K, S and T lie between 0 and 1 and need no other unit of the project, so a number does not move because something else was
   repaired. A factor that is not known (no repository, no tests) is left out of the sum and named as not known. Weights, halves
@@ -29,7 +30,10 @@ type
   ERepairOrder = class(Exception);
 
   /// <summary>The factors that raise the weight of the findings.</summary>
-  TRepairFactor = (rfChange, rfCallers, rfComplexity, rfUntested);
+  TRepairFactor = (rfChange, rfCallers, rfComplexity, rfNoTest);
+
+  /// <summary>What decides the places: the priority, the number of findings, their weight F, C, or the count behind K or S.</summary>
+  TRepairSort = (rsPriority, rsCount, rsFindings, rsChange, rsCallers, rsComplexity);
 
   /// <summary>The severities a finding can have.</summary>
   TRepairSeverity = (rsError, rsWarning, rsInfo, rsHint);
@@ -42,7 +46,7 @@ type
     AutomaticFix: Double;
     /// <summary>What each factor adds at its full value.</summary>
     Factor: array[TRepairFactor] of Double;
-    /// <summary>The count at which a factor is one half; not used for rfUntested.</summary>
+    /// <summary>The count at which a factor is one half; not used for rfNoTest.</summary>
     Half: array[TRepairFactor] of Double;
     /// <summary>After how many days a commit counts for half.</summary>
     HalfLifeDays: Double;
@@ -70,6 +74,10 @@ type
     TestDb: string;
     /// <summary>The config given on the command line; '' = the one of the project.</summary>
     ConfigPath: string;
+    /// <summary>The config of the project, used for the weights when ConfigPath is ''; '' = there is none.</summary>
+    ProjectConfig: string;
+    /// <summary>The column that decides the places.</summary>
+    Sort: TRepairSort;
   end;
 
   /// <summary>One finding, as lint-all wrote it.</summary>
@@ -103,6 +111,8 @@ type
     Callers: Integer;
     /// <summary>Cyclomatic complexity (unit: of the hardest routine).</summary>
     Complexity: Integer;
+    /// <summary>Unit: its routines that a test reaches; routine: 0.</summary>
+    Reached: Integer;
     /// <summary>Unit: the qualified name of the hardest routine; '' for a routine.</summary>
     Hardest: string;
     Lines: Integer;
@@ -120,6 +130,10 @@ type
     /// <param name="pHalfLifeDays">The half-life, to say what "recent" means.</param>
     /// <returns>One line; what is not known is named.</returns>
     function Why(pIsUnit: Boolean; pHalfLifeDays: Double): string;
+    /// <summary>The value the entry is sorted by.</summary>
+    /// <param name="pSort">The column.</param>
+    /// <returns>The value, the largest comes first; 0 for a change that is not known.</returns>
+    function SortValue(pSort: TRepairSort): Double;
   end;
 
   /// <summary>The answer.</summary>
@@ -162,7 +176,9 @@ const
   /// <summary>The letters of the factors in the formula.</summary>
   FACTOR_LETTERS: array[TRepairFactor] of string = ('C', 'K', 'S', 'T');
   /// <summary>The names of the factors in the config and the JSON answer.</summary>
-  FACTOR_NAMES: array[TRepairFactor] of string = ('change', 'callers', 'complexity', 'untested');
+  /// <summary>The sort columns as --sort takes them.</summary>
+  SORT_NAMES: array[TRepairSort] of string = ('priority', 'count', 'findings', 'change', 'callers', 'complexity');
+  FACTOR_NAMES: array[TRepairFactor] of string = ('change', 'callers', 'complexity', 'not_tested');
   /// <summary>The names of the severities.</summary>
   SEVERITY_NAMES: array[TRepairSeverity] of string = ('error', 'warning', 'info', 'hint');
 
@@ -185,8 +201,9 @@ implementation
 uses
   System.JSON, System.Math, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.Encoding, DRagLint.Core.Notices, DRagLint.Query.Metrics, DRagLint.Lint.Autofix, DRagLint.Lint.FixTier,
-  DRagLint.CLI.RuleScope, DRagLint.CLI.ConfigAnchor, DRagLint.CLI.Coverage, DRagLint.Charts.TestShow,
-  DRagLint.Report.FindingsSource, DRagLint.Report.TestReach;
+  DRagLint.CLI.Coverage, DRagLint.Charts.TestShow,
+  DRagLint.Report.FindingsSource,
+  DRagLint.Report.TestReach; // dl:unit DRagLint.Report.TestReach accepted -- test_walk_depth: the legend prints the depth the walk uses
 
 const
   CONFIG_KEY = 'repair_order';
@@ -197,6 +214,9 @@ const
   KEY_HALF_LIFE = 'half_life_days';
   TIER_AUTOMATIC = 'auto'; { fix_tier of rules --json: the fix of the rule needs no look at the place }
   FULL = 1.0;
+  PERCENT = 100;
+  { change, callers, complexity, not tested. A file with 10 commits of today, a unit with 10 users or a routine with complexity 20 is halfway }
+  BUILT_IN: TRepairWeights = (Severity: (10, 3, 1, 0.3); AutomaticFix: 0.5; Factor: (2, 1, 1, 0.5); Half: (10, 10, 20, 1); HalfLifeDays: 90);
   WEIGHT_DIGITS = 3;
   UNKNOWN_TOOL = '';
 
@@ -226,20 +246,7 @@ end;
 
 class function TRepairWeights.Default: TRepairWeights;
 begin
-  Result.Severity[rsError]:= 10;
-  Result.Severity[rsWarning]:= 3;
-  Result.Severity[rsInfo]:= 1;
-  Result.Severity[rsHint]:= 0.3;
-  Result.AutomaticFix:= 0.5;
-  Result.Factor[rfChange]:= 2;
-  Result.Factor[rfCallers]:= 1;
-  Result.Factor[rfComplexity]:= 1;
-  Result.Factor[rfUntested]:= 0.5;
-  Result.Half[rfChange]:= 10;
-  Result.Half[rfCallers]:= 10;
-  Result.Half[rfComplexity]:= 20;
-  Result.Half[rfUntested]:= FULL;
-  Result.HalfLifeDays:= 90;
+  Result:= BUILT_IN;
 end;
 
 function ConfigNumber(const pName: string; pValue: TJSONValue; pAboveZero: Boolean): Double;
@@ -304,7 +311,7 @@ begin
     if Root is not TJSONObject then
       raise ERepairOrder.Create('the config is no JSON object, so its ' + CONFIG_KEY + ' cannot be read: ' + pConfig);
     var Settings:= TJSONObject(Root).GetValue(CONFIG_KEY);
-    if Settings = nil then
+    if not Assigned(Settings) then
       Exit;
     if Settings is not TJSONObject then
       raise ERepairOrder.Create(CONFIG_KEY + ' needs an object: ' + pConfig);
@@ -394,41 +401,16 @@ begin
       (if Hardest = '' then '; no routine with a body' else Format('; hardest routine %s has complexity %d', [Hardest, Complexity]))
   else
     Result:= Result + '; ' + Counted(Callers, 'routine calls it', 'routines call it') + Format('; complexity %d', [Complexity]);
-  if rfUntested not in Known then
-    Result:= Result + '; tests not known'
-  else if pIsUnit then
-    Result:= Result + Format('; %d %% of its complexity without a test', [Round(Factors[rfUntested] * 100)])
+  if rfNoTest in Known then
+    Result:= Result + (if (Factors[rfNoTest] = 0) and not pIsUnit then '; a test reaches it'
+      else Format('; %d %% of its %s without coverage', [Round(Factors[rfNoTest] * PERCENT), if pIsUnit then 'complexity' else 'lines']))
+  else if Reached > 0 then
+    Result:= Result + '; a test reaches ' + Counted(Reached, 'of its routines', 'of its routines')
   else
-    Result:= Result + (if Factors[rfUntested] = 0 then '; a test reaches it' else if Factors[rfUntested] = FULL then '; no test found that reaches it'
-      else Format('; %d %% of its lines without coverage', [Round(Factors[rfUntested] * 100)]));
+    Result:= Result + '; tests not known';
 end;
 
 { ---------- the report ---------- }
-
-function TRepairReport.Formula: string;
-begin
-  Result:= 'priority = F x (1';
-  for var F:= Low(TRepairFactor) to High(TRepairFactor) do
-    Result:= Result + Format(' + %s %s', [PlainNumber(Weights.Factor[F], WEIGHT_DIGITS), FACTOR_LETTERS[F]]);
-  Result:= Result + ')';
-end;
-
-function TRepairReport.Legend: TArray<string>;
-begin
-  var Severities: TArray<string>:= [];
-  for var S:= Low(TRepairSeverity) to High(TRepairSeverity) do
-    Severities:= Severities + [SEVERITY_NAMES[S] + ' ' + PlainNumber(Weights.Severity[S], WEIGHT_DIGITS)];
-  Result:= [
-    Format('F findings: for each rule its weight (%s; x %s when the rule has an automatic fix) x the square root of its number of findings, added up',
-      [string.Join(', ', Severities), PlainNumber(Weights.AutomaticFix, WEIGHT_DIGITS)]),
-    Format('C change: s / (s + %s), s = the commits of the file, the newest of the history counts 1, half of it per %s days of age. ' +
-      'The history is one of files and lines, not of a routine, so a routine has the C of its file',
-      [PlainNumber(Weights.Half[rfChange], WEIGHT_DIGITS), PlainNumber(Weights.HalfLifeDays, WEIGHT_DIGITS)]),
-    Format('K callers: n / (n + %s), n = the units that use the unit, or the routines that call the routine', [PlainNumber(Weights.Half[rfCallers], WEIGHT_DIGITS)]),
-    Format('S complexity: n / (n + %s), n = the cyclomatic complexity, for a unit that of its hardest routine', [PlainNumber(Weights.Half[rfComplexity], WEIGHT_DIGITS)]),
-    Format('T untested: 0 when a DUnitX test reaches the routine within %d calls, else 1; with imported coverage the part not covered; for a unit the mean over its complexity',
-      [TEST_WALK_DEPTH])];
-end;
 
 function Quoted(const pText: string): string;
 begin
@@ -451,11 +433,36 @@ begin
     Result:= Result + ['drag-lint ask tested-by --target ' + Quoted(pEntry.Name) + ' --db ' + Quoted(if Options.TestDb <> '' then Options.TestDb else Options.DbPath)];
 end;
 
+function TRepairReport.Formula: string;
+begin
+  var Parts: TArray<string>:= ['1'];
+  for var F:= Low(TRepairFactor) to High(TRepairFactor) do
+    Parts:= Parts + [PlainNumber(Weights.Factor[F], WEIGHT_DIGITS) + ' ' + FACTOR_LETTERS[F]];
+  Result:= 'priority = F x (' + string.Join(' + ', Parts) + ')';
+end;
+
+function TRepairReport.Legend: TArray<string>;
+begin
+  var Severities: TArray<string>:= [];
+  for var S:= Low(TRepairSeverity) to High(TRepairSeverity) do
+    Severities:= Severities + [SEVERITY_NAMES[S] + ' ' + PlainNumber(Weights.Severity[S], WEIGHT_DIGITS)];
+  Result:= [
+    Format('F findings: for each rule its weight (%s; x %s when the rule has an automatic fix) x the square root of its number of findings, added up',
+      [string.Join(', ', Severities), PlainNumber(Weights.AutomaticFix, WEIGHT_DIGITS)]),
+    Format('C change: s / (s + %s), s = the commits of the file, the newest of the history counts 1, half of it per %s days of age. ' +
+      'The history is one of files and lines, not of a routine, so a routine has the C of its file',
+      [PlainNumber(Weights.Half[rfChange], WEIGHT_DIGITS), PlainNumber(Weights.HalfLifeDays, WEIGHT_DIGITS)]),
+    Format('K callers: n / (n + %s), n = the units that use the unit, or the routines that call the routine', [PlainNumber(Weights.Half[rfCallers], WEIGHT_DIGITS)]),
+    Format('S complexity: n / (n + %s), n = the cyclomatic complexity, for a unit that of its hardest routine', [PlainNumber(Weights.Half[rfComplexity], WEIGHT_DIGITS)]),
+    Format('T not tested: with imported coverage the part not covered, for a unit the mean over its complexity; without it 0 for a routine that a DUnitX test reaches within %d calls. Else not known and left out: that no link was found does not prove that it is untested',
+      [TEST_WALK_DEPTH])];
+end;
+
 { ---------- the builder ---------- }
 
 type
   { One run. Owns the dictionaries; one instance per call. }
-  TRepairOrderBuilder = class
+  TRepairOrderBuilder = class  // dl:ok high-response@7c80 -- RISK28: one builder reads metrics, findings, history and tests; a split would only pass the same report around
   strict private
     FReport: TRepairReport;
     FMetrics: TMetricsReport;
@@ -468,7 +475,9 @@ type
     FUnitFindings: TObjectDictionary<Integer, TList<TRepairFinding>>;
     FRoutineFindings: TObjectDictionary<Integer, TList<TRepairFinding>>;
     { per routine row: 0..1, or -1 = not known }
-    FUntested: TArray<Double>;
+    FNoTest: TArray<Double>;
+    { the routines whose FNoTest is a measured coverage }
+    FMeasured: TArray<Boolean>;
     procedure Note(const pText: string);
     procedure LoadUnits;
     function UnitOf(const pPath: string): Integer;
@@ -478,10 +487,10 @@ type
     procedure LoadHistory;
     procedure LoadTests;
     function WeightOf(const pFindings: TArray<TRepairFinding>): Double;
-    procedure Rate(var pEntry: TRepairEntry; pUntested: Double);
-    function NewEntry(const pRow: TMetricRow; const pFindings: TArray<TRepairFinding>): TRepairEntry;
+    procedure Rate(var pEntry: TRepairEntry; pNoTest: Double);
+    class function NewEntry(const pRow: TMetricRow; const pFindings: TArray<TRepairFinding>): TRepairEntry; static;
     function UnitEntry(pUnit: Integer; const pFindings: TArray<TRepairFinding>): TRepairEntry;
-    class procedure Order(var pEntries: TArray<TRepairEntry>); static;
+    class procedure Order(var pEntries: TArray<TRepairEntry>; pSort: TRepairSort); static;
   public
     constructor Create(const pOptions: TRepairOptions);
     destructor Destroy; override;
@@ -638,7 +647,7 @@ begin
       end;
     except
       on E: EFindingsSource do
-        raise ERepairOrder.Create(E.Message);
+        Exception.RaiseOuterException(ERepairOrder.Create(E.Message));
     end;
     for var Row in Doc do
       if Row is TJSONObject then
@@ -673,17 +682,20 @@ end;
 
 procedure TRepairOrderBuilder.LoadTests;
 begin
-  SetLength(FUntested, Length(FMetrics.Routines));
+  SetLength(FNoTest, Length(FMetrics.Routines));
   var TestDb:= if FReport.Options.TestDb <> '' then FReport.Options.TestDb else FReport.Options.DbPath;
   FReach:= TTestReach.Create(TestDb);
   FReport.TestMethods:= FReach.Tests;
-  for var I:= 0 to High(FUntested) do
-    FUntested[I]:= if FReach.Tests = 0 then NOT_KNOWN else if FReach.HopsTo(FMetrics.Routines[I].Name) >= 0 then 0.0 else FULL;
+  SetLength(FMeasured, Length(FNoTest));
+  for var I:= 0 to High(FNoTest) do
+    FNoTest[I]:= if (FReach.Tests > 0) and (FReach.HopsTo(FMetrics.Routines[I].Name) >= 0) then 0.0 else NOT_KNOWN;
   if FReach.Tests = 0 then
     Note('tests: this index holds no DUnitX test; --coverage-db <index of the test project> names one that does');
   var Cov: TCoverageData;
   FReport.CoverageDay:= CoverageSidecarDate(TestDb);
-  if (FReport.CoverageDay = '') or not LoadCoverageSidecar(TestDb, Cov) then
+  if FReport.CoverageDay = '' then
+    Exit;
+  if not LoadCoverageSidecar(TestDb, Cov) then
   begin
     FReport.CoverageDay:= '';
     Exit;
@@ -693,9 +705,12 @@ begin
     Files:= Files + [U.FilePath];
   { Match.Routines holds one row per routine row, in the same order }
   var Match:= MatchCoverage(FMetrics.Routines, Files, Cov);
-  for var I:= 0 to Min(High(FUntested), High(Match.Routines)) do
+  for var I:= 0 to Min(High(FNoTest), High(Match.Routines)) do
     if Match.Routines[I].HasData and (Match.Routines[I].Total > 0) then
-      FUntested[I]:= FULL - Match.Routines[I].Covered / Match.Routines[I].Total;
+    begin
+      FMeasured[I]:= True;
+      FNoTest[I]:= FULL - Match.Routines[I].Covered / Match.Routines[I].Total;
+    end;
 end;
 
 function TRepairOrderBuilder.WeightOf(const pFindings: TArray<TRepairFinding>): Double;
@@ -706,7 +721,7 @@ begin
 end;
 
 { Fills F, C, K, S, T and the priority from the counts of the entry. }
-procedure TRepairOrderBuilder.Rate(var pEntry: TRepairEntry; pUntested: Double);
+procedure TRepairOrderBuilder.Rate(var pEntry: TRepairEntry; pNoTest: Double);
 begin
   pEntry.Weight:= WeightOf(pEntry.Findings);
   pEntry.Known:= [rfCallers, rfComplexity];
@@ -725,10 +740,10 @@ begin
   end;
   pEntry.Factors[rfCallers]:= Saturated(pEntry.Callers, FReport.Weights.Half[rfCallers]);
   pEntry.Factors[rfComplexity]:= Saturated(pEntry.Complexity, FReport.Weights.Half[rfComplexity]);
-  if pUntested >= 0 then
+  if pNoTest >= 0 then
   begin
-    Include(pEntry.Known, rfUntested);
-    pEntry.Factors[rfUntested]:= pUntested;
+    Include(pEntry.Known, rfNoTest);
+    pEntry.Factors[rfNoTest]:= pNoTest;
   end;
   var Raise_:= FULL;
   for var F:= Low(TRepairFactor) to High(TRepairFactor) do
@@ -736,7 +751,7 @@ begin
   pEntry.Priority:= pEntry.Weight * Raise_;
 end;
 
-function TRepairOrderBuilder.NewEntry(const pRow: TMetricRow; const pFindings: TArray<TRepairFinding>): TRepairEntry;
+class function TRepairOrderBuilder.NewEntry(const pRow: TMetricRow; const pFindings: TArray<TRepairFinding>): TRepairEntry;
 begin
   Result:= Default(TRepairEntry);
   Result.Name:= pRow.Name;
@@ -762,7 +777,7 @@ end;
 function TRepairOrderBuilder.UnitEntry(pUnit: Integer; const pFindings: TArray<TRepairFinding>): TRepairEntry;
 begin
   Result:= NewEntry(FMetrics.Units[pUnit], pFindings);
-  var Untested:= NOT_KNOWN;
+  var NotTested:= NOT_KNOWN;
   var Sum:= 0.0;
   var Whole:= 0;
   var List: TList<Integer>;
@@ -772,15 +787,30 @@ begin
       var Row:= FMetrics.Routines[I];
       if (Result.Hardest = '') and (Row.Cyclomatic = Result.Complexity) then
         Result.Hardest:= Row.Name;
-      if FUntested[I] >= 0 then
+      if FNoTest[I] = 0 then
+        Inc(Result.Reached);
+      if FMeasured[I] then
       begin
-        Sum:= Sum + FUntested[I] * Max(Row.Cyclomatic, 1);
+        Sum:= Sum + FNoTest[I] * Max(Row.Cyclomatic, 1);
         Inc(Whole, Max(Row.Cyclomatic, 1));
       end;
     end;
   if Whole > 0 then
-    Untested:= Sum / Whole;
-  Rate(Result, Untested);
+    NotTested:= Sum / Whole;
+  Rate(Result, NotTested);
+end;
+
+function TRepairEntry.SortValue(pSort: TRepairSort): Double;
+begin
+  Result:= 0;
+  case pSort of
+    rsPriority: Result:= Priority;
+    rsCount: Result:= Length(Findings);
+    rsFindings: Result:= Weight;
+    rsChange: Result:= Factors[rfChange];
+    rsCallers: Result:= Callers;
+    rsComplexity: Result:= Complexity;
+  end;
 end;
 
 function CompareNames(const pA, pB: TRepairEntry): Integer;
@@ -792,7 +822,7 @@ begin
     Result:= pA.Line - pB.Line;
 end;
 
-class procedure TRepairOrderBuilder.Order(var pEntries: TArray<TRepairEntry>);
+class procedure TRepairOrderBuilder.Order(var pEntries: TArray<TRepairEntry>; pSort: TRepairSort);
 begin
   TArray.Sort<TRepairEntry>(pEntries, TComparer<TRepairEntry>.Construct(
     function(const pA, pB: TRepairEntry): Integer
@@ -806,14 +836,17 @@ begin
   TArray.Sort<TRepairEntry>(pEntries, TComparer<TRepairEntry>.Construct(
     function(const pA, pB: TRepairEntry): Integer
     begin
-      Result:= if pA.Priority > pB.Priority then -1 else if pA.Priority < pB.Priority then 1 else CompareNames(pA, pB);
+      Result:= CompareValue(pB.SortValue(pSort), pA.SortValue(pSort));
+      if Result = 0 then
+        Result:= CompareValue(pB.Priority, pA.Priority);
+      if Result = 0 then
+        Result:= CompareNames(pA, pB);
     end));
 end;
 
 function TRepairOrderBuilder.Run: TRepairReport;
 begin
-  FReport.WeightsFrom:= if FReport.Options.ConfigPath <> '' then FReport.Options.ConfigPath
-    else ConfigPathOr(FindConfigAbove(ExtractFilePath(FReport.Options.DbPath)), '', FReport.Options.DbPath);
+  FReport.WeightsFrom:= if FReport.Options.ConfigPath <> '' then FReport.Options.ConfigPath else FReport.Options.ProjectConfig;
   FReport.Weights:= TRepairWeights.Load(FReport.WeightsFrom);
   LoadUnits;
   LoadFindings;
@@ -824,11 +857,11 @@ begin
   for var Pair in FRoutineFindings do
   begin
     var Entry:= NewEntry(FMetrics.Routines[Pair.Key], Pair.Value.ToArray);
-    Rate(Entry, FUntested[Pair.Key]);
+    Rate(Entry, FNoTest[Pair.Key]);
     FReport.Routines:= FReport.Routines + [Entry];
   end;
-  Order(FReport.Units);
-  Order(FReport.Routines);
+  Order(FReport.Units, FReport.Options.Sort);
+  Order(FReport.Routines, FReport.Options.Sort);
   Result:= FReport;
 end;
 
