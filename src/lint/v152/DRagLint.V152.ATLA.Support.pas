@@ -166,6 +166,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.JSON
   , System.Masks
@@ -300,7 +301,7 @@ begin
   try
     var Loc: TManifestLocation:= TInstalledLayout.ManifestLocation(AEngineDir);
     if not FileExists(Loc.Path) then Exit;
-    var V: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Loc.Path));
+    var V: TJSONValue:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(Loc.Path));
     try
       if V is not TJSONObject then Exit;
       var A: TJSONValue:= TJSONObject(V).GetValue(CONTRACT_UNITS_KEY);

@@ -510,6 +510,7 @@ procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Lint.MarkerHash; { ExpectedHash: MarkerExpectedHash delegates (v1511 Y4); it never calls back }
 
 var
@@ -1257,7 +1258,7 @@ begin
       begin
         if SameText(TPath.GetFileName(F), 'compliance.json') then Continue; { label data, not a rule sidecar }
         Raw:= '';  // dl:ok overwrite-before-read@e9fe -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-        try Raw:= TFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;  // dl:ok try-except-swallowed@264e, bare-except@264e -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
+        try Raw:= TSourceFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;  // dl:ok try-except-swallowed@264e, bare-except@264e -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
         Root:= TJSONObject.ParseJSONValue(Raw);
         if (Root is not TJSONObject) then begin Root.Free;
         Continue; end;

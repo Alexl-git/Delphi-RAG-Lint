@@ -310,6 +310,7 @@ procedure SetActiveTargetCompiler(pVersion: Integer);
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Math, System.StrUtils, System.IOUtils, System.RegularExpressions;
 
 type
@@ -475,9 +476,12 @@ begin
   Result:= '';
   if (pDproj = '') or not TFile.Exists(pDproj) then Exit;
   try
-    M:= TRegEx.Match(TFile.ReadAllText(pDproj), '<ProjectVersion>\s*([^<]*?)\s*</ProjectVersion>', [roIgnoreCase]);
+    M:= TRegEx.Match(TSourceFile.ReadAllText(pDproj), '<ProjectVersion>\s*([^<]*?)\s*</ProjectVersion>', [roIgnoreCase]);
     if M.Success then Result:= M.Groups[1].Value;
   except
+    on E: ESourceUnreadable do
+      if Assigned(OnUnreadableSource) then raise { 2.7 LOCK27: a command must not go on with another compiler version }
+      else Result:= '';
     on E: Exception do Result:= '';  { unreadable .dproj: '' = unknown, the caller refuses }
   end;
 end;

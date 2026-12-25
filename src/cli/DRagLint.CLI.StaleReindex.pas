@@ -32,8 +32,7 @@ type
 /// NoReindex, Fix, LibraryDbs.</param>
 /// <param name="pVerb">'lint' or 'lint-all'; named in a failure line.</param>
 /// <param name="pRun">The verb itself.</param>
-/// <returns>pRun's exit code, which the refresh never changes; 2 instead of 0 when SkipUnreadable skipped a file
-/// (2.6 LOCKENABLE26: a run that did not read every file never reports clean).</returns>
+/// <returns>pRun's exit code; the refresh never changes it.</returns>
 /// <remarks>A --fix run is not refreshed (its paths handle a stale file themselves). A failed child index is reported
 /// and the run lints the index as it is. The outcome is visible to StaleIndexNoteRows until pRun returns.</remarks>
 function RunWithStaleReindex(const pArgs: TArgs; const pVerb: string; const pRun: TStaleLintRun): Integer;
@@ -58,21 +57,6 @@ function MissingIndexedNoticeLine: string;
 /// <returns>One new row (the caller owns it), or an empty array when none was recorded.</returns>
 function MissingIndexedNoteRows: TArray<TJSONObject>;
 
-/// <summary>2.6 LOCKENABLE26: can this source file be opened for reading? When it cannot (another process holds it,
-/// no access), records it for this run and writes one stderr line 'drag-lint: notice: unreadable-files -- SKIP P: ...'.</summary>
-/// <param name="pPath">An existing file that the run is about to lint.</param>
-/// <returns>True when the file must be skipped.</returns>
-/// <remarks>A probe: a lock taken after it is not covered.</remarks>
-function SkipUnreadable(const pPath: string): Boolean;
-
-/// <summary>The end of the lint-all summary line for the skipped files.</summary>
-/// <returns>' -- N file(s) not read (named on stderr)', or '' when none was skipped.</returns>
-function UnreadableSummarySuffix: string;
-
-/// <summary>One notice row (rule unreadable-files) per skipped file, for the notices file / --notices-in-findings.</summary>
-/// <returns>New rows (the caller owns them); empty when none was skipped.</returns>
-function UnreadableNoteRows: TArray<TJSONObject>;
-
 implementation
 
 uses
@@ -82,12 +66,8 @@ uses
   DRagLint.Core.Interfaces,
   DRagLint.Storage.SQLite,
   DRagLint.Index.Freshness,
-  DRagLint.Core.Encoding, // dl:ok global-only-uses-edge@b0d0, uses-global-census@b0d0 -- REVIEWED 2026-12-24 LOCKENABLE26: the hook is this run's only tie to the source readers
   DRagLint.CLI.ConfigAnchor,
   DRagLint.CLI.ConsumerDbs;
-
-{ Records one skipped file and names it on stderr, once per run. }
-procedure NoteUnreadable(const pPath, pReason: string); forward;
 
 type
   /// <summary>What the pre-lint freshness step found and did for one run.</summary>
@@ -118,7 +98,6 @@ var
   GMissingTotal: Integer;
   GMissingExample: string;
   GMissingDb: string;
-  GUnreadable: TArray<TPair<string, string>>; // path, message
 
 { The stderr notice of an outcome: '' when it is not stale. }
 function StaleIndexNoticeLine(const pOutcome: TStaleReindexOutcome): string;
@@ -218,67 +197,11 @@ begin
   GOutcome:= Default(TStaleReindexOutcome);
   if not pArgs.Fix then
     GOutcome:= RefreshStaleIndex(pArgs, pVerb);
-  OnUnreadableSource:= procedure(pPath, pReason: string) begin NoteUnreadable(pPath, pReason); end;
   try
     Result:= pRun(pArgs);
-    if (Result = 0) and (Length(GUnreadable) > 0) then
-    begin
-      Result:= 2;
-    end;
   finally
     GOutcome:= Default(TStaleReindexOutcome);
     GMissing:= 0;
-    GUnreadable:= nil;
-    OnUnreadableSource:= nil;
-  end;
-end;
-
-{ Records one skipped file and names it on stderr, once per run. }
-procedure NoteUnreadable(const pPath, pReason: string);
-begin
-  for var Skip: TPair<string, string> in GUnreadable do
-  begin
-    if SameText(Skip.Key, pPath) then
-    begin
-      Exit;
-    end;
-  end;
-  var Line: string:= Format('SKIP %s: %s -- not linted', [pPath, pReason.Replace(#13, ' ').Replace(#10, ' ')]);
-  GUnreadable:= GUnreadable + [TPair<string, string>.Create(pPath, Line)];
-  Writeln(ErrOutput, Format('drag-lint: notice: %s -- %s', [NOTICE_UNREADABLE_FILES, Line]));
-end;
-
-function SkipUnreadable(const pPath: string): Boolean;
-begin
-  try
-    TFileStream.Create(pPath, fmOpenRead or fmShareDenyNone).Free;
-    Result:= False;
-  except
-    on E: EStreamError do
-    begin
-      NoteUnreadable(pPath, E.Message);
-      Result:= True;
-    end;
-  end;
-end;
-
-function UnreadableSummarySuffix: string;
-begin
-  Result:= if Length(GUnreadable) = 0 then '' else Format(' -- %d file(s) not read (named on stderr)', [Length(GUnreadable)]);
-end;
-
-function UnreadableNoteRows: TArray<TJSONObject>;
-begin
-  Result:= nil;
-  for var Skip: TPair<string, string> in GUnreadable do
-  begin
-    var Row: TJSONObject:= TJSONObject.Create; // dl:ok object-leak@8226 -- REVIEWED 2026-12-24 LOCKENABLE26: returned to the caller, which owns it
-    Row.AddPair('rule', NOTICE_UNREADABLE_FILES);
-    Row.AddPair('severity', 'warning');
-    Row.AddPair('file_path', Skip.Key);
-    for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do Row.AddPair(Key, TJSONNumber.Create(0));
-    Row.AddPair('message', Skip.Value);
-    Result:= Result + [Row];
   end;
 end;
 

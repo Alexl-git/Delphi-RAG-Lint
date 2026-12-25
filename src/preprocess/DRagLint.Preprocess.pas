@@ -787,7 +787,7 @@ begin
   ACtx.IncSeen.Add(LowerCase(Resolved), True);
   if ACtx.Scanned <> nil then ACtx.Scanned.Add(Resolved); // 1.69 COND-SEL-INACT
   try
-    Text:= TEncoding.UTF8.GetString(IncludeBytesUtf8(TFile.ReadAllBytes(Resolved)));
+    Text:= TEncoding.UTF8.GetString(IncludeBytesUtf8(TSourceFile.ReadAllBytes(Resolved)));
   except  // dl:ok try-except-swallowed@bbcb -- an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
     on E: EStreamError do Exit;
     on E: EEncodingError do Exit;
@@ -1016,7 +1016,7 @@ var
     // 1.67 COND-EXT: the recursion below notes this include's directives (and scans its
     // inactive includes), so a later inactive directive naming it need not read it again.
     if ACtx.IncSeen <> nil then ACtx.IncSeen.AddOrSetValue(LowerCase(Resolved), True);
-    SubBytes:= IncludeBytesUtf8(TFile.ReadAllBytes(Resolved)); // 1.69 COND-EXT-ENC
+    SubBytes:= IncludeBytesUtf8(TSourceFile.ReadAllBytes(Resolved)); // 1.69 COND-EXT-ENC
     SetLength(SubOut, Length(SubBytes)); // throwaway (child text is discarded)
     SubPos:= 0;
     // N-06: reserve the site BEFORE recursing so a nested site lands after its

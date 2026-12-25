@@ -148,6 +148,7 @@ function ManifestNoteDbs(const AArgs: TArgs): TArray<string>;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Generics.Collections, Winapi.Windows, System.Classes, System.IOUtils,
   System.NetEncoding, System.DateUtils, System.SyncObjs, System.Math, System.Character, FireDAC.Stan.Async,
   FireDAC.DApt, DRagLint.Storage.FileMembership, DRagLint.Project.Resolver, DRagLint.Index.DbSelect;
@@ -208,7 +209,7 @@ begin
   Result:= '';
   // Parse <Platform Condition="'$(Platform)'==''">Win64</Platform>
   try
-    Xml:= TFile.ReadAllText(ADproj);
+    Xml:= TSourceFile.ReadAllText(ADproj);
   except  // dl:ok try-except-swallowed@8f3b, bare-except@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
     Exit;
   end;

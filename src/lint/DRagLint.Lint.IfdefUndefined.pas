@@ -223,6 +223,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.Math,
   System.StrUtils,
@@ -331,7 +332,7 @@ begin
   Result:= True;
   AText:= '';
   try
-    AText:= TFile.ReadAllText(APath);
+    AText:= TSourceFile.ReadAllText(APath);
   except
     on E: EInOutError     do Result:= False;
     on E: EStreamError    do Result:= False;

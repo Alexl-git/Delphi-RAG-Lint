@@ -165,6 +165,7 @@ function V152IsExemptClass(const AList: TArray<string>; const AClass: string): B
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.StrUtils
   ;
@@ -184,7 +185,7 @@ begin
   Result:= ACfg.FormObjectExemptClasses;
   if not ACfg.FormObjectUseDefaultList then Exit;
   var Path: string:= TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules\' + FORM_OBJECT_EXEMPT_FILE);
-  if TFile.Exists(Path) then Result:= Result + V152ParseExemptList(TFile.ReadAllText(Path, TEncoding.ANSI));
+  if TFile.Exists(Path) then Result:= Result + V152ParseExemptList(TSourceFile.ReadAllText(Path, TEncoding.ANSI));
 end;
 
 function V152IsExemptClass(const AList: TArray<string>; const AClass: string): Boolean;

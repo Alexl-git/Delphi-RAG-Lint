@@ -1333,7 +1333,7 @@ begin
     Paths.CaseSensitive:= False;
     Paths.Add(BaseDir);
     try
-      ParseDprojSearchPaths(TFile.ReadAllText(ADproj), BaseDir, Paths);
+      ParseDprojSearchPaths(TSourceFile.ReadAllText(ADproj), BaseDir, Paths);
     except // dl:ok try-except-swallowed@6cec -- REVIEWED 2026-10-27 never raises by contract: an unreadable .dproj gives just its folder
       on E: Exception do ;  // dl:ok empty-on-handler@1c60 -- REVIEWED 2026-10-27: same contract as the except above -- an unreadable .dproj gives just its folder
     end;
@@ -1760,7 +1760,7 @@ var
     if FScanCacheOn and FPreprocessEnabled then Outer:= PPUnitSource;
     if Outer = nil then
     begin
-      Result:= ScanIncludes(AFile, TFile.ReadAllText(AFile), Text, Probes, PPOk);
+      Result:= ScanIncludes(AFile, TSourceFile.TextOrSkip(AFile), Text, Probes, PPOk);
       AUses := ExtractUses(Text);
       Exit;
     end;
@@ -1780,7 +1780,7 @@ var
     Hold:= Counter;
     PPSetUnitSource(Hold);
     try
-      Result:= ScanIncludes(AFile, TFile.ReadAllText(AFile), Text, Probes, PPOk);
+      Result:= ScanIncludes(AFile, TSourceFile.TextOrSkip(AFile), Text, Probes, PPOk);
     finally
       PPSetUnitSource(Outer);
     end;
@@ -1824,7 +1824,7 @@ begin
     // Always include the project base directory first
     SearchPaths.Add(BaseDir);
 
-    Content:= TFile.ReadAllText(ProjectAbs);
+    Content:= TSourceFile.TextOrSkip(ProjectAbs);
     ProjSource:= '';
 
     if Ext = '.dproj' then
@@ -1845,7 +1845,7 @@ begin
       if TFile.Exists(DprPath) then
       begin
         ProjSource:= DprPath;
-        var DprContent:= MaybePreprocess(TFile.ReadAllText(DprPath), DprPath);
+        var DprContent:= MaybePreprocess(TSourceFile.TextOrSkip(DprPath), DprPath);
         ParseDprUses(DprContent, TPath.GetDirectoryName(DprPath), UnitNames, UnitFilePaths);
       end;
       // Seed from DCCReference entries
@@ -1877,12 +1877,15 @@ begin
       var SiblingDproj: string := TPath.ChangeExtension(ProjectAbs, '.dproj');
       if TFile.Exists(SiblingDproj) then
         try
-          var SiblingContent: string:= TFile.ReadAllText(SiblingDproj);
+          var SiblingContent: string:= TSourceFile.ReadAllText(SiblingDproj);
           ParseDprojSearchPaths(SiblingContent, BaseDir, SearchPaths);
           ParseDprojRefs(SiblingContent, BaseDir, DprojRefFiles);
         except
-          { An unreadable or malformed .dproj must not take the .dpr walk down;
-            it simply contributes no extra search paths and no bindings. }
+          { A malformed .dproj must not take the .dpr walk down; it simply contributes no extra search paths and no
+            bindings. An unreadable one ends an index run (2.7 LOCK27): without its paths the closure is another one. }
+          on ESourceUnreadable do
+            if Assigned(OnUnreadableSource) and not SkipUnreadableSource then raise;
+          on Exception do ;
         end;
 
       // PP-Task-10: preprocess the .dpr/.dpk source before its uses-scan so the
@@ -1932,7 +1935,7 @@ begin
       var DprScan: string;
       var DprProbes: TArray<TPPIncludeProbe>;
       var DprPreprocessed: Boolean;
-      for var PI_: string in ScanIncludes(ProjSource, TFile.ReadAllText(ProjSource), DprScan, DprProbes, DprPreprocessed) do
+      for var PI_: string in ScanIncludes(ProjSource, TSourceFile.TextOrSkip(ProjSource), DprScan, DprProbes, DprPreprocessed) do
         EnqueueFile(PI_, '<project>');
     end;
 

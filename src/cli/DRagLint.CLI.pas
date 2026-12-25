@@ -297,6 +297,7 @@ uses
   , DRagLint.V210.SecretFiles  { 2.1 N41: and to the plain-text secret scan by key name }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Core.Notices  { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
+  , DRagLint.CLI.Unreadable  { 2.7 LOCK27: a file that cannot be read is named, never silently left out }
   , DRagLint.CLI.StaleReindex  { 2.4 STALEREIDX24: lint / lint-all refresh a stale project index first (--no-reindex opts out) }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
@@ -668,7 +669,8 @@ begin
   Writeln('  These answer 0 even when EMPTY: find-callees (once --qname resolves), usages,');
   Writeln('  outline, ambiguous-calls, query name-like|type-usage|unit-usage.');
   Writeln('  lint / lint-all use the opposite polarity: 1 = findings survived (see --fail-on).');
-  Writeln('  A source file that cannot be opened (locked) is skipped and named on stderr; such a run exits 2, never 0.');
+  Writeln('  A source file that cannot be opened (locked) is named on stderr and in the --json document; such a run exits 2,');
+  Writeln('  never 0. A settings file that cannot be read ends the run: error[unreadable-settings], exit 2, nothing linted.');
   Writeln('');
   Writeln('Defaults:');
   Writeln('  --db   no default. A verb with no --db resolves its database from the');
@@ -836,10 +838,11 @@ begin
   if Candidate = '' then Exit;
   AArgs.DefaultsFile:= Candidate;
   try
-    Content:= TFile.ReadAllText(Candidate);
+    Content:= TSourceFile.ReadSettings(Candidate); { 2.7 LOCK27 }
     J:= TJSONObject.ParseJSONValue(Content) as TJSONObject;
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
-    Exit;
+    on ESettingsUnreadable do raise; { locked is not absent }
+    on Exception do Exit;
   end;
   if J = nil then Exit;
   { CONVERT-* VERBS DO NOT READ A DEFAULTS FILE (1.26.2). The file is found by
@@ -4102,7 +4105,7 @@ begin
     Paths.Duplicates:= dupIgnore;
     for E in Edits do
       if (E.FilePath <> '') and TFile.Exists(E.FilePath) then Paths.Add(E.FilePath);
-    for P in Paths do Snapshot.AddOrSetValue(P, TFile.ReadAllBytes(P));
+    for P in Paths do Snapshot.AddOrSetValue(P, TSourceFile.ReadAllBytes(P));
 
     { The seam. Appended AFTER the snapshot so the restore is measured against
       the real pre-write bytes. }
@@ -4138,7 +4141,7 @@ begin
         AViolation:= Format('%s: the file is GONE after the write', [P]);
         Break;
       end;
-      if DocCodeSkeleton(TEncoding.ANSI.GetString(TFile.ReadAllBytes(P))) <>
+      if DocCodeSkeleton(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(P))) <>
          DocCodeSkeleton(TEncoding.ANSI.GetString(Snapshot[P])) then
       begin
         AViolation:= Format('%s: the write would change a line that is not a /// comment', [P]);
@@ -6004,7 +6007,7 @@ begin
   begin
     if not TFile.Exists(ConfigPath) then begin Writeln('ERROR: config file not found: ', ConfigPath); Exit(2); end;
     GLibraryManifestPath:= ConfigPath;
-    var Content:= TFile.ReadAllText(ConfigPath);
+    var Content:= TSourceFile.ReadAllText(ConfigPath);
     var RootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
     try
       Manifest:= TManifestIO.ParseText(Content, RootDir);
@@ -10145,7 +10148,7 @@ begin
   begin
     if not TFile.Exists(AArgs.NamesFile) then
     begin ReportNotFound(AArgs, 'ERROR: --names-file not found: ' + AArgs.NamesFile); Exit(2); end;
-    for var Ln: string in TFile.ReadAllLines(AArgs.NamesFile) do
+    for var Ln: string in TSourceFile.ReadAllLines(AArgs.NamesFile) do
       if (Trim(Ln) <> '') and (not Trim(Ln).StartsWith('#')) then Wanted:= Wanted + [Trim(Ln)];
   end;
   if Length(Wanted) = 0 then
@@ -13388,7 +13391,7 @@ var
     if not PpLineCache.TryGetValue(AFile, PpLines) then
     begin
       PpLines:= TEncoding.UTF8.GetString(
-        TAstParseCache.ApplyPreprocess(EnsureUtf8Bytes(TFile.ReadAllBytes(AFile)), AFile)).Split([#10]);
+        TAstParseCache.ApplyPreprocess(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile)), AFile)).Split([#10]);
       PpLineCache.Add(AFile, PpLines);
     end;
     Result:= InRange(ALine, 1, Length(PpLines)) and (Trim(PpLines[ALine - 1]) = '');
@@ -14664,7 +14667,7 @@ var
     if not LineCache.TryGetValue(APath, Result) then
     begin
       Result:= TStringList.Create;
-      Result.Text:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath));
+      Result.Text:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
       LineCache.Add(APath, Result);
     end;
   end;
@@ -15054,7 +15057,7 @@ begin
   begin
     FormFile:= TPath.ChangeExtension(AFinding.FilePath, Ext);
     if not TFile.Exists(FormFile) then Continue;
-    Bytes:= TFile.ReadAllBytes(FormFile);
+    Bytes:= TSourceFile.ReadAllBytes(FormFile);
     if (Length(Bytes) < Length(BINARY_FORM_MAGIC)) or (TEncoding.ASCII.GetString(Bytes, 0, Length(BINARY_FORM_MAGIC)) <> BINARY_FORM_MAGIC) then Continue;
     Body:= TEncoding.ANSI.GetString(Bytes);
     if ContainsText(Body, Ident) then Exit(True);
@@ -15091,7 +15094,7 @@ begin
   for Mask in ['*.dfm', '*.fmx'] do
     for FormFile in TDirectory.GetFiles(Dir, Mask) do
     begin
-      var Bytes: TBytes:= TFile.ReadAllBytes(FormFile);
+      var Bytes: TBytes:= TSourceFile.ReadAllBytes(FormFile);
       if (Length(Bytes) >= Length(BINARY_FORM_MAGIC)) and (TEncoding.ASCII.GetString(Bytes, 0, Length(BINARY_FORM_MAGIC)) = BINARY_FORM_MAGIC) then Continue;
       var Body: string:= TEncoding.ANSI.GetString(Bytes);
       if not SameText(TPath.GetFileNameWithoutExtension(FormFile), Own) then
@@ -15122,7 +15125,7 @@ begin
   if not SameText(AFinding.RuleId, 'field-name-prefix') then Exit;
   Ident:= NamingFixIdentifier(AFinding);
   if (Ident = '') or not TFile.Exists(AFinding.FilePath) then Exit;
-  Result:= IdentReadBareInWith(TEncoding.ANSI.GetString(TFile.ReadAllBytes(AFinding.FilePath)), Ident);
+  Result:= IdentReadBareInWith(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(AFinding.FilePath)), Ident);
 end;
 
 type
@@ -16675,6 +16678,11 @@ begin
             AddRenameJson(JObj, Rename.Plans, F);
             JArr.AddElement(JObj);
           end;
+          for var UnreadRow: TJSONObject in UnreadableNoteRows do { 2.7 LOCK27 }
+          begin
+            MarkNoticeRow(UnreadRow);
+            JArr.AddElement(UnreadRow);
+          end;
           Writeln(JsonDocText(JArr));
         finally
           JArr.Free;
@@ -16885,6 +16893,12 @@ begin
           var Copy23: TJSONObject:= TJSONObject(LegacyRow.Clone);
           Copy23.RemovePair('kind').Free;
           JArr.AddElement(Copy23);
+        end
+      else { 2.7 LOCK27: a file that was not read is in the document itself, with its kind member }
+        for var UnreadRow: TJSONObject in UnreadableNoteRows do
+        begin
+          MarkNoticeRow(UnreadRow);
+          JArr.AddElement(UnreadRow);
         end;
       EmitFindingsDoc(AArgs, JsonDocText(JArr));
     finally
@@ -17363,7 +17377,7 @@ begin
       { Read EXACTLY as ApplyLineMarkers' LinesOf does -- same call, same
         encoding detection -- so this scan and the marker pass cannot disagree
         about what a file says; a file that pass cannot read fails the run there. }
-      for var Line: string in TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(Path))).Replace(#13#10, #10).Split([#10]) do
+      for var Line: string in TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(Path))).Replace(#13#10, #10).Split([#10]) do
       begin
         var Low: string:= LowerCase(Line);
         if Low.Contains('dl:ok') then
@@ -18078,7 +18092,7 @@ var
 begin
   Result:= AFindings;
   if (ABufferPath = '') or not TFile.Exists(ABufferPath) then Exit;
-  if not ReadUsesEntries(ABufferPath, TFile.ReadAllText(ABufferPath), Entries) then Exit;
+  if not ReadUsesEntries(ABufferPath, TSourceFile.ReadAllText(ABufferPath), Entries) then Exit;
   LineOf:= TDictionary<string, Integer>.Create;
   try
     { the first listing wins: a unit named in both sections is a compile error
@@ -18191,7 +18205,7 @@ const
   begin
     Result:= False;
     if (AAnchor.FilePath = '') or not TFile.Exists(AAnchor.FilePath) then Exit;
-    var Lines: TArray<string>:= TFile.ReadAllLines(AAnchor.FilePath);
+    var Lines: TArray<string>:= TSourceFile.ReadAllLines(AAnchor.FilePath);
     if (AAnchor.StartLine < 1) or (AAnchor.StartLine > Length(Lines)) then Exit;
     if TReviewMarkers.IgnoreDirectiveCovers(Lines[AAnchor.StartLine - 1], CRule) then Exit(True);
     var Want: string:= DRagLint.Lint.RuleCatalog.MarkerExpectedHash(Lines, CRule, AAnchor.StartLine, 0);
@@ -18342,7 +18356,7 @@ begin
   for var F: TLintFinding in CycleMemberFindings(AFindings, AStore) do
   begin
     if (F.StartLine < 1) or not TFile.Exists(F.FilePath) then Continue;
-    var Lines: TArray<string>:= TFile.ReadAllLines(F.FilePath);
+    var Lines: TArray<string>:= TSourceFile.ReadAllLines(F.FilePath);
     if F.StartLine > Length(Lines) then Continue;
     var Reviewed: Boolean:= TReviewMarkers.IgnoreDirectiveCovers(Lines[F.StartLine - 1], CRule);
     for var M: TReviewMarker in TReviewMarkers.Parse(Lines[F.StartLine - 1]) do
@@ -20618,10 +20632,10 @@ begin
     end;
     if Why <> '' then
     begin
-      Writeln(Why);
+      EmitStatusLine(AArgs, Why);
       Exit(1);
     end;
-    if AArgs.AsJson then Writeln(TFile.ReadAllText(Target, TEncoding.UTF8))
+    if AArgs.AsJson then Writeln(TSourceFile.ReadAllText(Target, TEncoding.UTF8))
     else Writeln('fresh: ', Target);
     Exit(0);
   end;
@@ -20637,7 +20651,7 @@ begin
       Exit(1);
     end;
   end;
-  if AArgs.AsJson then Writeln(TFile.ReadAllText(Target, TEncoding.UTF8))
+  if AArgs.AsJson then Writeln(TSourceFile.ReadAllText(Target, TEncoding.UTF8))
   else Writeln(System.SysUtils.Format('wrote %s (%s, %s, %d defines)', [Target, Ctx.PlatformName, Ctx.Config, Length(Ctx.Defines)]));
   Result:= 0;
 end;
@@ -20804,7 +20818,7 @@ begin
     Exit(2);
   end;
 
-  OldText:= TFile.ReadAllText(UnitPath, TEncoding.ANSI);
+  OldText:= TSourceFile.ReadAllText(UnitPath, TEncoding.ANSI);
   NewText:= OldText;
 
   for ProjName in ProjNames do
@@ -22632,7 +22646,7 @@ begin
   Counts:= TDictionary<string, Integer>.Create;
   try
     for F in AFiles do
-      for Tag in DRagLint.Doc.ProjectTags.ListTags(TEncoding.ANSI.GetString(TFile.ReadAllBytes(F))) do
+      for Tag in DRagLint.Doc.ProjectTags.ListTags(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(F))) do
       begin
         if not Counts.TryGetValue(Tag, Seen) then Seen:= 0;
         Counts.AddOrSetValue(Tag, Seen + 1);
@@ -22722,7 +22736,7 @@ begin
   Changed:= 0;
   for F in Files do
   begin
-    Raw    := TFile.ReadAllBytes(F);
+    Raw    := TSourceFile.ReadAllBytes(F);
     Text   := TEncoding.ANSI.GetString(Raw);
     NewText:= DRagLint.Doc.ProjectTags.ForgetTags(Text, Opts, Stats);
     if NewText = Text then Continue;
@@ -22785,7 +22799,7 @@ begin
     Err:= 'symbol not found: ' + AArgs.QName
   else
   begin
-    TTextFileFormat.Decode(TFile.ReadAllBytes(Path), Source);
+    TTextFileFormat.Decode(TSourceFile.ReadAllBytes(Path), Source);
     if not PlanAiRemarksEdit(Path, Source, Syms[0].StartLine, Desc, Edit, Err) and (Err = '') then
       Err:= 'nothing to place';
   end;
@@ -27452,7 +27466,7 @@ begin
   if (ATarget = '') or (ProjArg = '') then Exit;
 
   try
-    Manifest:= if AArgs.WorkspaceConfig <> '' then TManifestIO.ParseText(TFile.ReadAllText(AArgs.WorkspaceConfig), ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig))) else LoadManifestForProject(ExtractFilePath(ParamStr(0)), ProjArg);
+    Manifest:= if AArgs.WorkspaceConfig <> '' then TManifestIO.ParseText(TSourceFile.ReadAllText(AArgs.WorkspaceConfig), ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig))) else LoadManifestForProject(ExtractFilePath(ParamStr(0)), ProjArg);
   except
     { A manifest that will not load is not a reason to throw away a compile that
       already succeeded -- the caller wants dcc's answer, not ours. }
@@ -27824,7 +27838,7 @@ begin
   if Plat = '' then Plat:= 'Win64';
   DcuOut:= '.\' + Plat + '\Debug\DCU';
   try
-    Content:= TFile.ReadAllText(ADproj);
+    Content:= TSourceFile.ReadAllText(ADproj);
     M:= TRegEx.Match(Content, '<DCC_DcuOutput>(.*?)</DCC_DcuOutput>', [roIgnoreCase, roSingleLine]);
     if M.Success and (Trim(M.Groups[1].Value) <> '') then DcuOut:= Trim(M.Groups[1].Value);
   except  // dl:ok try-except-swallowed@e230, empty-except@e230 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
@@ -28082,7 +28096,7 @@ begin
     begin
       if not TFile.Exists(AArgs.GhostOverlays) then
       begin Writeln('ERROR: overlays manifest not found: ', AArgs.GhostOverlays); Exit(2); end;
-      try ManifestLines:= TFile.ReadAllLines(AArgs.GhostOverlays);
+      try ManifestLines:= TSourceFile.ReadAllLines(AArgs.GhostOverlays);
       except SetLength(ManifestLines, 0); end;  // dl:ok try-except-swallowed@a1d6, bare-except@a1d6 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
       for Ln in ManifestLines do
       begin
@@ -28113,7 +28127,7 @@ begin
       E.OrigBytes:= TFile.ReadAllBytes    (E.RealPath);
       E.OrigMtime:= TFile.GetLastWriteTime(E.RealPath);
       E.HaveFT:= ReadFileWriteTime(E.RealPath, E.OrigFT);
-      E.BufBytes:= TFile.ReadAllBytes(E.BufPath);
+      E.BufBytes:= TSourceFile.ReadAllBytes(E.BufPath);
       E.OrigBak:= TPath.Combine(DragDir, ExtractFileName(E.RealPath) + '.ghost-orig'   );
       E.Journal:= TPath.Combine(DragDir, ExtractFileName(E.RealPath) + '.ghost-journal');
       E.DcuPath:= if SameText(ExtractFileExt(E.RealPath), '.pas') then ResolveGhostDcu(Dproj, E.RealPath, AArgs.CheckPlatform) else '';
@@ -28311,7 +28325,7 @@ begin
   begin
     UnitPath:= ''; OrigBak:= ''; MtimeStr:= ''; FtStr:= ''; OvlFtStr:= '';
     try
-      Lines:= TFile.ReadAllLines(J);
+      Lines:= TSourceFile.ReadAllLines(J);
       for Ln in Lines do
         if Ln.StartsWith('unit=') then UnitPath:= Copy(Ln, 6, MaxInt)
       else if Ln.StartsWith('orig=' ) then OrigBak := Copy(Ln, 6, MaxInt)
@@ -28469,7 +28483,7 @@ var
 begin
   Result:= '';
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
-  try Content:= TFile.ReadAllText(ADprojPath); except Exit; end;  // dl:ok try-except-swallowed@27b3, bare-except@27b3 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
+  try Content:= TSourceFile.ReadAllText(ADprojPath); except Exit; end;  // dl:ok try-except-swallowed@27b3, bare-except@27b3 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
   M:= TRegEx.Match(Content, '<DCC_DcuOutput>(.*?)</DCC_DcuOutput>', [roIgnoreCase, roSingleLine]);
   if not M.Success then Exit;
   Rel:= Trim(M.Groups[1].Value);
@@ -28494,7 +28508,7 @@ var
 begin
   Result:= False;
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
-  try Content:= TFile.ReadAllText(ADprojPath); except Exit; end;  // dl:ok bare-except@27b3, try-except-swallowed@27b3 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+  try Content:= TSourceFile.ReadAllText(ADprojPath); except Exit; end;  // dl:ok bare-except@27b3, try-except-swallowed@27b3 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
   Result:= TRegEx.IsMatch(Content, '<DCC_DebugDCUs>\s*true\s*</DCC_DebugDCUs>', [roIgnoreCase]);
 end;
 // Read DCC_Namespace from a .dproj (so dotted-down 'uses Forms' etc. resolve),
@@ -28509,7 +28523,7 @@ begin
   Result:= DEFAULT_NS;
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
   try
-    Content:= TFile.ReadAllText(ADprojPath);
+    Content:= TSourceFile.ReadAllText(ADprojPath);
   except  // dl:ok try-except-swallowed@8f3b, bare-except@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
     Exit;
   end;
@@ -30882,7 +30896,7 @@ var
 begin
   if AArgs.InFile = '' then begin Writeln('Usage: drag-lint dump-pp-lex --file PATH'); Exit(2); end;
   if not FileExists(AArgs.InFile) then begin Writeln(Format('File not found: %s', [AArgs.InFile])); Exit(2); end;
-  Src:= TFile.ReadAllText(AArgs.InFile, TEncoding.UTF8);
+  Src:= TSourceFile.ReadAllText(AArgs.InFile, TEncoding.UTF8);
   Chunks:= LexDirectives(Src);
   for C in Chunks do
   begin
@@ -30921,7 +30935,7 @@ begin
     Exit(2);
   end;
   P:= TDelphi13Parser.Create;
-  Res:= P.Parse(TFile.ReadAllBytes(AArgs.InFile), AArgs.InFile);
+  Res:= P.Parse(TSourceFile.ReadAllBytes(AArgs.InFile), AArgs.InFile);
   Writeln(Format('implementation_line'#9'%d', [Res.ImplementationLine]));
   for U in Res.UsesEntries do
     Writeln(Format('use'#9'%s'#9'%s'#9'%d', [UnitUseSectionToStr(U.Section), U.UnitName, U.StartLine]));
@@ -31021,7 +31035,7 @@ begin
   end;
   if not FileExists(AArgs.InFile) then begin Writeln(Format('File not found: %s', [AArgs.InFile])); Exit(2); end;
 
-  InBytes:= TFile.ReadAllBytes(AArgs.InFile);
+  InBytes:= TSourceFile.ReadAllBytes(AArgs.InFile);
 
   // Build the define profile: each --define lowercased into Defines; each
   // --numeric 'K=V' (integer V) into NumericDefines (K lowercased on use).
@@ -31581,7 +31595,7 @@ var
   Changed: Integer;
   Stamped: Boolean;
 begin
-  var RawFmt: TTextFileFormat:= TTextFileFormat.Decode(TFile.ReadAllBytes(AArgs.Target), Raw);
+  var RawFmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(AArgs.Target), Raw);
   P := 1;
   LN:= 1;
   while (LN < AArgs.FixLine) and (P <= Length(Raw)) do
@@ -31709,7 +31723,7 @@ begin
   { F8: decode by the file's BOM (none = ANSI, as before); written back below in
     the same encoding, BOM included. A UTF-8 BOM read as ANSI made line 1 three
     characters longer and "not 7-bit ASCII". }
-  var RawFmt: TTextFileFormat:= TTextFileFormat.Decode(TFile.ReadAllBytes(AArgs.Target), Raw);
+  var RawFmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(AArgs.Target), Raw);
 
   { H2: a finding anchored on a `///` doc-comment line is reviewed on the declaration
     the block documents (DocCommentMarkerLine) -- the line ApplyLineMarkers and the
@@ -32157,7 +32171,7 @@ begin
   try
     var Manifest: TIndexManifest:=
       if AArgs.WorkspaceConfig <> '' then
-        TManifestIO.ParseText(TFile.ReadAllText(AArgs.WorkspaceConfig), ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig)))
+        TManifestIO.ParseText(TSourceFile.ReadAllText(AArgs.WorkspaceConfig), ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig)))
       else TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
     var Platform: string:= AArgs.CheckPlatform;
     if Platform = '' then Platform:= DetectPlatformFromDproj(Manifest, GetCurrentDir);
@@ -32358,7 +32372,7 @@ begin
   try
     EngineDir:= ExtractFilePath(ParamStr(0));
     Manifest:= if (GLibraryManifestPath <> '') and TFile.Exists(GLibraryManifestPath)
-      then TManifestIO.ParseText(TFile.ReadAllText(GLibraryManifestPath),
+      then TManifestIO.ParseText(TSourceFile.ReadAllText(GLibraryManifestPath),
              ExtractFilePath(TPath.GetFullPath(GLibraryManifestPath)))
       else TManifestIO.Load(EngineDir, GetCurrentDir);
 
@@ -32596,7 +32610,7 @@ begin
     try
       if ConfigPath <> '' then
       begin
-        var RContent:= TFile.ReadAllText(ConfigPath);
+        var RContent:= TSourceFile.ReadAllText(ConfigPath);
         var RRootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
         Manifest:= TManifestIO.ParseText(RContent, RRootDir);
       end
@@ -32675,7 +32689,7 @@ begin
     try
       if ConfigPath <> '' then
       begin
-        var PContent:= TFile.ReadAllText(ConfigPath);
+        var PContent:= TSourceFile.ReadAllText(ConfigPath);
         var PRootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
         Manifest:= TManifestIO.ParseText(PContent, PRootDir);
       end
@@ -32751,7 +32765,7 @@ begin
     try
       if ConfigPath <> '' then
       begin
-        var Content:= TFile.ReadAllText(ConfigPath);
+        var Content:= TSourceFile.ReadAllText(ConfigPath);
         var RootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
         Manifest:= TManifestIO.ParseText(Content, RootDir);
       end
@@ -32864,7 +32878,7 @@ begin
   Platform:= AArgs.CheckPlatform;
   if Platform = '' then begin Writeln(ErrOutput, 'selftest dbselect requires --platform <p>'); Exit(2); end;
 
-  var Content:= TFile.ReadAllText(ConfigPath);
+  var Content:= TSourceFile.ReadAllText(ConfigPath);
   var RootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
   Manifest:= TManifestIO.ParseText(Content, RootDir);
 
@@ -33120,7 +33134,7 @@ begin
   if Length(AArgs.Roots) = 0 then begin Writeln(ErrOutput, 'selftest coverage requires --root <dir>'); Exit(2); end;
   RootDir:= AArgs.Roots[0];
 
-  Content:= TFile.ReadAllText(ConfigPath);
+  Content:= TSourceFile.ReadAllText(ConfigPath);
   Manifest:= TManifestIO.ParseText(Content, TPath.GetDirectoryName(TPath.GetFullPath(ConfigPath)));
 
   Resolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
@@ -33434,7 +33448,7 @@ begin
     Exit(2);
   end;
   try
-    Lines:= TFile.ReadAllLines(AArgs.InFile, TEncoding.ANSI);
+    Lines:= TSourceFile.ReadAllLines(AArgs.InFile, TEncoding.ANSI);
   except
     on E: Exception do
     begin
@@ -33534,7 +33548,7 @@ begin
   M.Sections[0].UseIgnoreFiles:= True;
   M.Sections[0].SqlOnlyMS     := True;
   TManifestIO.Save(M, Path);
-  Before:= TFile.ReadAllText(Path);
+  Before:= TSourceFile.ReadAllText(Path);
   if not Before.Contains('Sentinel') then
     begin Writeln('SAVEATOMIC-FAIL: initial save did not persist'); Exit; end;
 
@@ -33551,7 +33565,7 @@ begin
     Options collapsed a 313-line manifest to one 5 KB line. Nothing failed.
     They now share DRagLint.Core.JsonFile.WriteJsonFileAtomic, and these two assertions are
     what stop it drifting back. }
-  RawBytes:= TFile.ReadAllBytes(Path);
+  RawBytes:= TSourceFile.ReadAllBytes(Path);
   if (Length(RawBytes) >= 3) and (RawBytes[0] = $EF) and (RawBytes[1] = $BB) and
      (RawBytes[2] = $BF) then
     begin Writeln('SAVEATOMIC-FAIL: manifest was written with a UTF-8 BOM'); Exit; end;
@@ -33578,7 +33592,7 @@ begin
   if TFile.Exists(Path + '.tmp') then
     begin Writeln('SAVEATOMIC-FAIL: leftover .tmp file after a failed save'); Exit; end;
 
-  After:= TFile.ReadAllText(Path);
+  After:= TSourceFile.ReadAllText(Path);
   if After <> Before then
     begin Writeln('SAVEATOMIC-FAIL: original content was altered by a failed save'); Exit; end;
   if After.Contains('ChangedButShouldNotLand') then
@@ -33984,7 +33998,7 @@ begin
   CfgPath:= TPath.GetFullPath(CfgPath);
   if not TFile.Exists(CfgPath) then Exit('manifest not found: ' + CfgPath + ' (pass --config <drag-lint.json>)');
 
-  OrigText:= TFile.ReadAllText(CfgPath);
+  OrigText:= TSourceFile.ReadAllText(CfgPath);
   M:= TManifestIO.ParseText(OrigText, ExtractFilePath(CfgPath));
   LibIdx:= -1;
   for var I: Integer:= 0 to High(M.Sections) do
@@ -34241,7 +34255,7 @@ begin
     begin
       if TFile.Exists(AArgs.WorkspaceConfig) then
       begin
-        var Content:= TFile.ReadAllText(AArgs.WorkspaceConfig);
+        var Content:= TSourceFile.ReadAllText(AArgs.WorkspaceConfig);
         var RootDir:= ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig));
         Manifest:= TManifestIO.ParseText(Content, RootDir);
       end;
@@ -34763,7 +34777,7 @@ begin
   if ConfigPath <> '' then
   begin
     if not TFile.Exists(ConfigPath) then begin Writeln(ErrOutput, 'library-drift: config not found: ', ConfigPath); Exit(2); end;
-    var Content:= TFile.ReadAllText(ConfigPath);
+    var Content:= TSourceFile.ReadAllText(ConfigPath);
     var RootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
     Manifest:= TManifestIO.ParseText(Content, RootDir);
   end
@@ -35153,7 +35167,7 @@ begin
   if LocalPath <> '' then
   try
     var LocalKeys: TSettingsKeySet;
-    TManifestIO.ParseTextEx(TFile.ReadAllText(LocalPath), TPath.GetDirectoryName(LocalPath), LocalKeys);
+    TManifestIO.ParseTextEx(TSourceFile.ReadAllText(LocalPath), TPath.GetDirectoryName(LocalPath), LocalKeys);
     LocalIndexes:= skIndexes in LocalKeys;
     LocalEffect := if LocalIndexes then 'replaces the manifest''s indexes block whole' else 'settings / docs keys only';
   except
@@ -35395,6 +35409,7 @@ begin
   try
     Args:= ParseArgs;
     pCommand:= Args.Command;
+    BeginReadWatch(Args); { 2.7 LOCK27; Run ends it }
     if not ApplyPreprocessCompilerVersion(Args) then Exit(2);
     SetRunTargetCompilerArg(Args.TargetCompiler);
     { 1.70 CFGISOLATE: settings.studio of the engine's own manifest names the library Studio. }
@@ -35955,6 +35970,7 @@ begin
       var BadFlag:= '';
       if E.Message.StartsWith(UNKNOWN_ARG_PREFIX) then BadFlag:= E.Message.Substring(Length(UNKNOWN_ARG_PREFIX));
       if BadFlag <> '' then WriteCliError(CLI_ERR_UNKNOWN_FLAG, E.Message, CommandLineWantsJson, 'flag', BadFlag);
+      if RefusedForUnreadable(E) then Exit(2); { 2.7 LOCK27: a locked file is no fault of the engine either }
       { An index built by an older version is no fault of the engine: one sentence, nothing in the fatal log, exit 2 (nothing was answered). }
       if E is EIndexTooOld then
       begin
@@ -36030,6 +36046,7 @@ begin
     ResetSharedFactsRunState;
     ResetExistingDocMemo;
     ResetDfmaRunCaches;
+    Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
   end;
   { A CLOSED STDOUT PIPE STAYS A FATAL 3 (owner ruling 2026-10-30), also when
     no write FAILED: Windows can report a pending WriteFile on the pipe as fully

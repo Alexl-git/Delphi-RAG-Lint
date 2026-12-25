@@ -139,6 +139,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
   , System.IOUtils
   , System.StrUtils
@@ -598,7 +599,7 @@ begin
   var Run: TFormRun:= Default(TFormRun);
   Run.Ctx:= ACtx;
   try
-    Run.Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(TFile.ReadAllBytes(ACtx.DfmPath)));
+    Run.Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(ACtx.DfmPath)));
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-24 v154 DFM: an unreadable form file means the rules stay silent: no finding beats a false finding
     Exit;
   end;

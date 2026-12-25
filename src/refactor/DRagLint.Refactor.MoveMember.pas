@@ -157,6 +157,7 @@ function RenderMoveMemberPlan(const pPlan: TMoveMemberPlan): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults, System.Math,
   FireDAC.Comp.Client,
@@ -332,7 +333,7 @@ begin
   Path:= pPath;
   Name:= ChangeFileExt(ExtractFileName(pPath), '');
   Lines:= TStringList.Create;
-  Lines.Text:= TFile.ReadAllText(pPath);
+  Lines.Text:= TSourceFile.ReadAllText(pPath);
   for var L:= 1 to Lines.Count do
   begin
     var W:= FirstWord(Trimmed(L));

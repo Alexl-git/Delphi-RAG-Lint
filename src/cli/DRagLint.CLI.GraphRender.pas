@@ -35,6 +35,7 @@ function RenderGraphBundle(const pDotText, pDir, pTitle: string): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.NetEncoding,
@@ -77,7 +78,7 @@ begin
     TDirectory.CreateDirectory(pDir);  { raises when it cannot: the except below reports it }
     DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
     Layout:= DotLayout(DotExe, pDotText, pDir, BUNDLE_BASE, Msgs);
-    var Svg:= TFile.ReadAllText(Layout.Svg, TEncoding.UTF8);
+    var Svg:= TSourceFile.ReadAllText(Layout.Svg, TEncoding.UTF8);
     var Title:= TNetEncoding.HTML.Encode(pTitle);
     TFile.WriteAllText(TPath.Combine(pDir, 'index.html'), Format(PAGE_HEAD, [Title, Title]) + InlineSvg(Svg) + PAGE_TAIL,
       NoBom);

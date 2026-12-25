@@ -60,6 +60,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
@@ -361,7 +362,7 @@ begin
   Result:= nil;
   if (Length(ACfg.DisallowedMethods) + Length(ACfg.DisallowedTypes) + Length(ACfg.DisallowedNames) = 0)
     or (not TFile.Exists(AFile)) then Exit;
-  Tok:= Tokenise(TFile.ReadAllText(AFile));
+  Tok:= Tokenise(TSourceFile.ReadAllText(AFile));
   Facts.Store := AStore;
   Facts.FileId:= AFileId;
   ScanKind(rkMethod, AFile, ACfg, ACfg.DisallowedMethods, Tok, Facts, Result);

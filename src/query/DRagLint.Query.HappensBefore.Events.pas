@@ -111,6 +111,7 @@ function HbIsNeverSet(const pEvents: THbEvents; out pBlockers: TArray<THbReason>
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
 , System.Classes
 , System.IOUtils
@@ -373,7 +374,7 @@ begin
   begin
     Lines:= [];
     try
-      if TFile.Exists(pPath) then Lines:= TFile.ReadAllLines(pPath);
+      if TFile.Exists(pPath) then Lines:= TSourceFile.ReadAllLines(pPath);
     except
       on EStreamError do Lines:= [];
       on EEncodingError do Lines:= [];

@@ -228,6 +228,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
@@ -409,7 +410,7 @@ function RawBytes(const AFile: string; const ASrc: TBytes): TBytes;
 begin
   Result:= ASrc;
   try
-    if FileExists(AFile) then Result:= TFile.ReadAllBytes(AFile);
+    if FileExists(AFile) then Result:= TSourceFile.ReadAllBytes(AFile);
   except
     on Exception do Result:= ASrc;
   end;

@@ -1434,7 +1434,7 @@ begin
       var SL: TStringList:= TStringList.Create;
       try
         try
-          SL.LoadFromFile(RPath);
+          TSourceFile.LoadLines(SL, RPath);
         except  // dl:ok try-except-swallowed@69ff, bare-except@69ff -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
           Continue; { unreadable source acknowledges nothing and reports nothing }
         end;
@@ -3298,7 +3298,7 @@ var
     SL:= TStringList.Create;
     try
       try
-        SL.LoadFromFile(Dfm);
+        TSourceFile.LoadLines(SL, Dfm);
       except  // dl:ok bare-except@9e0f, try-except-swallowed@9e0f -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         { A .dfm that cannot be read demotes nothing. Silently: this runs on a
           handful of findings and a read error here is not the user's question. }
@@ -3372,7 +3372,7 @@ var
     Names:= TStringList.Create;
     try
       try
-        SL.LoadFromFile(Dfm);
+        TSourceFile.LoadLines(SL, Dfm);
       except  // dl:ok bare-except@f022, try-except-swallowed@f022 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         { A .dfm that cannot be read -- a binary TPF0 form included -- yields no
           members, exactly as it yielded no match before. }
@@ -6562,10 +6562,11 @@ begin
   { Per the <remarks>Never raises</remarks> contract, a bad/unreadable config must
     NOT propagate -- log a single diagnostic line and return an empty result. }
   try
-    Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AConfigPath));
+    Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(AConfigPath));
   except // drag-lint:ignore try-except-swallowed (log-then-return-empty: honors the Never-raises contract)
     on E: Exception do
     begin
+      if E is ESettingsUnreadable then raise; { 2.7 LOCK27: locked is not bad; the layers are the user's settings }
       Writeln(ErrOutput, Format('[layering] skipping bad config %s: %s', [AConfigPath, E.Message]));
       Root.Free;
       Exit;

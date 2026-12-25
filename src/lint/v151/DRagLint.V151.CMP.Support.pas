@@ -246,6 +246,7 @@ procedure CmpCollectClasses(const ASrc: TBytes; const ARoot: TTSNode; AClasses: 
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , System.Classes
   , System.StrUtils
@@ -438,7 +439,7 @@ begin
   Result:= nil;
   var Lines: TStringList:= TStringList.Create;
   try
-    Lines.LoadFromFile(APath);
+    TSourceFile.LoadLines(Lines, APath);
     for var L: string in Lines do
     begin
       var Parts: TArray<string>:= Trim(L).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
@@ -456,7 +457,7 @@ begin
   try
     if not TFile.Exists(APath) then Exit;
     if SameText(ExtractFileExt(APath), '.rc') then Exit(ResNamesOfScript(APath));
-    Result:= ResNamesOfBinary(TFile.ReadAllBytes(APath));
+    Result:= ResNamesOfBinary(TSourceFile.ReadAllBytes(APath));
   except
     on EInOutError do Result:= nil;
     on EFOpenError do Result:= nil;

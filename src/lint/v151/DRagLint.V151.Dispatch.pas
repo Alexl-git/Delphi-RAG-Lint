@@ -203,6 +203,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Generics.Collections
   , System.Generics.Defaults
   , System.Diagnostics
@@ -695,7 +696,7 @@ begin
   Result:= nil;
   if (Length(GIds) = 0) or (AFilePath = '') then Exit;
   try
-    Bytes:= TFile.ReadAllBytes(AFilePath);
+    Bytes:= TSourceFile.ReadAllBytes(AFilePath);
   except
     on X: Exception do
     begin

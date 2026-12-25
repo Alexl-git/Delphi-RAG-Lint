@@ -59,6 +59,7 @@ function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean): Integer
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Math,
   System.StrUtils,
@@ -170,7 +171,7 @@ begin
   VFile := VAncestry.AncestorFile(pDfmFile);
   while (VFile <> '') and (Length(Result) < CHAIN_LEVELS) do
   begin
-    VBytes := TFile.ReadAllBytes(VFile);
+    VBytes := TSourceFile.ReadAllBytes(VFile);
     VKind := TEncoding.ANSI.GetString(VBytes, 0, Min(Length(VBytes), Length(INHERITED_WORD)));
     if not (StartsText(OBJECT_WORD, VKind) or SameText(VKind, INHERITED_WORD)) then
       Exit;
@@ -187,13 +188,13 @@ begin
     raise EEventGenError.Create('the DFM does not exist: ' + pOptions.DfmFile);
   Result := Default(TGridCopyForm);
   Result.DfmFile := ExpandFileName(pOptions.DfmFile);
-  Result.DfmBytes := TFile.ReadAllBytes(Result.DfmFile);
+  Result.DfmBytes := TSourceFile.ReadAllBytes(Result.DfmFile);
   Result.AncestorDfms := AncestorDfms(Result.DfmFile);
   VUnit := if pOptions.UnitFile <> '' then ExpandFileName(pOptions.UnitFile) else ChangeFileExt(Result.DfmFile, '.pas');
   if TFile.Exists(VUnit) then
   begin
     Result.UnitFile := VUnit;
-    Result.UnitBytes := TFile.ReadAllBytes(VUnit);
+    Result.UnitBytes := TSourceFile.ReadAllBytes(VUnit);
   end
   else if pOptions.UnitFile <> '' then
     raise EEventGenError.Create('the unit does not exist: ' + pOptions.UnitFile);
@@ -262,7 +263,7 @@ var
 begin
   if pSelectFile = '' then
     Exit(EventGenDefaultIds(pPlan));
-  VLines := TFile.ReadAllLines(pSelectFile);
+  VLines := TSourceFile.ReadAllLines(pSelectFile);
   for VLine in VLines do
     if Trim(VLine).StartsWith(PLAN_MARK, True) then
       Exit(SelectEventGen(pPlan, VLines));

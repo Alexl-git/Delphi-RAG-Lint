@@ -590,6 +590,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.StrUtils
   , System.Math
   , System.IOUtils
@@ -856,7 +857,7 @@ var
   V: TJSONValue;
 begin
   if not TFile.Exists(pFile) then Exit(TJSONObject.Create);
-  V:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pFile, TEncoding.UTF8));
+  V:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(pFile));
   if V is not TJSONObject then
   begin
     V.Free;

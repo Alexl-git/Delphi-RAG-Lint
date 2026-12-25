@@ -648,6 +648,7 @@ function MenuKindName(pKind: TMenuNodeKind): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   System.JSON
   , System.DateUtils
@@ -1557,7 +1558,7 @@ begin
     QF.Free;
   end;
   if (Sha = '') or not TFile.Exists(pPath)
-    or not SameText(Sha, THashSHA2.GetHashString(TEncoding.ANSI.GetString(TFile.ReadAllBytes(pPath)))) then
+    or not SameText(Sha, THashSHA2.GetHashString(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pPath)))) then
     raise EMenuTreeStale.CreateFmt('%s changed since it was indexed; reindex first: drag-lint index --project "%s" --db "%s"',
       [pPath, FProject, FDbPath]);
   PF:= TAstParseCache.Get(pPath);

@@ -286,6 +286,7 @@ function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; const ASrc: 
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
@@ -1152,7 +1153,7 @@ begin
       if (Path = '') or not TFile.Exists(Path) then Continue;
       { ANSI never raises; the search is pure ASCII, so the code page of any
         non-ASCII byte cannot change the answer. }
-      var Bytes: TBytes:= TFile.ReadAllBytes(Path);
+      var Bytes: TBytes:= TSourceFile.ReadAllBytes(Path);
       if ConstructorSetsFreeOnTerminate(TEncoding.ANSI.GetString(Bytes), A.Name) then Exit(True);
     end;
   end;
@@ -4877,7 +4878,7 @@ end;
      DRagLint.Lint.RuleCatalog.pas:459 --
 
          Raw := '';
-         try Raw := TFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;
+         try Raw := TSourceFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;
          Root := TJSONObject.ParseJSONValue(Raw);
 
      -- where `Continue` means ParseJSONValue is never reached on the exception

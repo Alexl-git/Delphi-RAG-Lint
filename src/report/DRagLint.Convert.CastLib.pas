@@ -324,6 +324,7 @@ function ApplyValueCast(const ADef: TCastDef; const ALiteral: string; out ANewLi
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.StrUtils
   ;
@@ -560,7 +561,7 @@ begin
   Result:= Default(TCastLib);
   if (APath = '') or not TFile.Exists(APath) then
     Exit;
-  Result:= ParseCastLibText(TFile.ReadAllText(APath));
+  Result:= ParseCastLibText(TSourceFile.ReadAllText(APath));
 end;
 
 function LoadCastLib(const APath: string): TArray<TCastDef>;

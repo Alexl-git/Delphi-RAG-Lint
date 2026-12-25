@@ -1891,7 +1891,7 @@ begin
 
   if (AJsonPath <> '') and TFile.Exists(AJsonPath) then
   begin
-    RawJson:= TFile.ReadAllText(AJsonPath, TEncoding.UTF8);
+    RawJson:= TSourceFile.ReadSettings(AJsonPath);
     JSON:= TJSONObject.ParseJSONValue(RawJson) as TJSONObject;
     if Assigned(JSON) then
     try
@@ -4062,7 +4062,7 @@ begin
       // A nested directory named `rules` is an xcopy accident, never a rule folder.
       if IsUnderNestedRulesDir(ARulesDir, ScmPath) then Continue;
       try
-        Rule:= TQueryRule.CreateDeferred(ALanguage, TFile.ReadAllText(ScmPath, TEncoding.UTF8), ScmPath, ChangeFileExt(ScmPath, '.json'));
+        Rule:= TQueryRule.CreateDeferred(ALanguage, TSourceFile.ReadSettings(ScmPath), ScmPath, ChangeFileExt(ScmPath, '.json'));
         if Seen.TryGetValue(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), FirstAt) then
         begin
           Writeln(ErrOutput, Format('  RULE-DUPLICATE-ID %s: %s ignored (already loaded from %s)', [Rule.Id, ScmPath, FirstAt]));
@@ -4072,6 +4072,7 @@ begin
         Seen.Add(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), ScmPath);
         List.Add(Rule);
       except
+        on E: ESettingsUnreadable do raise; { 2.7 LOCK27: never lint without a rule the user has }
         on E: Exception do Writeln(ErrOutput, Format('  RULE-LOAD-FAIL %s: %s', [ScmPath, E.Message]));
       end;
     end;

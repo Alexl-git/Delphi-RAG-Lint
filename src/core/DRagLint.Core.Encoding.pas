@@ -145,31 +145,119 @@ function ReadSourceFileLines(const APath: string): TArray<string>;
 /// </remarks>
 function ReadSourceFileText(const APath: string): string;
 
+type
+  /// <summary>2.7 LOCK27: an existing file could not be read (another program holds it, no access), also after the
+  /// short retry of TSourceFile. Path names the file; the message says "cannot read" and gives the system's reason.</summary>
+  /// <remarks>An EInOutError, so every handler written for TFile's read errors still answers. The command line turns an
+  /// unhandled one into error[unreadable-file] and exit 2 instead of FATAL.</remarks>
+  ESourceUnreadable = class(EInOutError);
+
+  /// <summary>2.7 LOCK27: a settings file of the run exists and could not be read. The run must stop: other settings
+  /// would give another answer than the one the user configured.</summary>
+  ESettingsUnreadable = class(ESourceUnreadable);
+
+  /// <summary>2.7 LOCK27: the shared reader. The methods decode exactly as the TFile method of the same name; what they add
+  /// is for a file that exists and cannot be opened: a short retry, the report to OnUnreadableSource, one clear error.</summary>
+  /// <remarks>Thread-safe. A missing file raises what TFile raises, at once and unreported. All retries of a process
+  /// together wait 3 seconds at most, so many locked files cannot stall a run.</remarks>
+  TSourceFile = class
+  strict private
+    class procedure Attempt(const pPath: string; const pRead: TProc; pSettings: Boolean = False); static;
+  public
+    /// <summary>TFile.ReadAllBytes with retry and report.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <returns>The raw bytes.</returns>
+    /// <exception cref="ESourceUnreadable">The file exists and cannot be read; reported first when a hook is set.</exception>
+    class function ReadAllBytes(const pPath: string): TBytes; static;
+    /// <summary>TFile.ReadAllText with retry and report.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <returns>The decoded text (BOM, else UTF-8 when valid, else ANSI).</returns>
+    /// <exception cref="ESourceUnreadable">The file exists and cannot be read; reported first when a hook is set.</exception>
+    class function ReadAllText(const pPath: string): string; overload; static;
+    /// <summary>TFile.ReadAllText with retry and report.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <param name="pEncoding">The encoding of a file without BOM.</param>
+    /// <returns>The decoded text.</returns>
+    /// <exception cref="ESourceUnreadable">The file exists and cannot be read; reported first when a hook is set.</exception>
+    class function ReadAllText(const pPath: string; const pEncoding: TEncoding): string; overload; static;
+    /// <summary>TFile.ReadAllLines with retry and report.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <returns>The lines, decoded as ReadAllText decodes them.</returns>
+    /// <exception cref="ESourceUnreadable">The file exists and cannot be read; reported first when a hook is set.</exception>
+    class function ReadAllLines(const pPath: string): TArray<string>; overload; static;
+    /// <summary>TFile.ReadAllLines with retry and report.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <param name="pEncoding">The encoding of a file without BOM.</param>
+    /// <returns>The lines.</returns>
+    /// <exception cref="ESourceUnreadable">The file exists and cannot be read; reported first when a hook is set.</exception>
+    class function ReadAllLines(const pPath: string; const pEncoding: TEncoding): TArray<string>; overload; static;
+    /// <summary>The UTF-8 text of a settings file of the run.</summary>
+    /// <param name="pPath">The settings file.</param>
+    /// <returns>The text.</returns>
+    /// <exception cref="ESettingsUnreadable">The file exists and cannot be read. Never skipped and never reported as a
+    /// source file, whatever the hook.</exception>
+    class function ReadSettings(const pPath: string): string; static;
+    /// <summary>ReadAllText for a walk that may go on without the file.</summary>
+    /// <param name="pPath">An existing file.</param>
+    /// <returns>The text; '' for an unreadable (reported) file in a command that skips such files.</returns>
+    /// <exception cref="ESourceUnreadable">The file is unreadable and the command does not skip (index).</exception>
+    class function TextOrSkip(const pPath: string): string; static;
+    /// <summary>TStrings.LoadFromFile with the retry and the report of ReadAllBytes.</summary>
+    /// <param name="pLines">Filled with the lines; the caller owns it.</param>
+    /// <param name="pPath">An existing file.</param>
+    /// <exception cref="ESourceUnreadable">The file exists and stayed unreadable.</exception>
+    class procedure LoadLines(const pLines: TStrings; const pPath: string); static;
+    /// <summary>Was this file reported unreadable since the last ForgetUnreadable?</summary>
+    /// <param name="pPath">The path, compared without case.</param>
+    /// <returns>True when a read of it failed while a hook was set. A rule that concludes from the absence of something
+    /// in that file must then stay silent.</returns>
+    class function WasUnreadable(const pPath: string): Boolean; static;
+    /// <summary>Hands a file the caller had to leave out to OnUnreadableSource.</summary>
+    /// <param name="pPath">The file.</param>
+    /// <param name="pReason">Why.</param>
+    /// <returns>False when no hook is set; the caller then reports it itself.</returns>
+    class function Report(const pPath, pReason: string): Boolean; static;
+    /// <summary>Forgets the reported files: a new run starts.</summary>
+    class procedure ForgetUnreadable; static;
+  end;
+
 var
-  /// <summary>2.6 LOCKENABLE26: set by a lint / lint-all run for its duration. When a source file cannot be opened
-  /// (locked, no access), the readers here call it with the path and the reason instead of raising.</summary>
-  /// <remarks>nil (the default): the read error is raised, so no other verb treats an unreadable file as empty.
-  /// Process-wide; set and cleared by the calling (single) thread.</remarks>
+  /// <summary>2.6 LOCKENABLE26: called with the path and the reason when a source file that exists cannot be opened
+  /// (locked, no access). The command line sets it for the length of a verb (2.7: every verb, not only lint).</summary>
+  /// <remarks>nil (the default) = nothing is reported. Process-wide; set and cleared by the calling thread, called from
+  /// any thread that reads.</remarks>
   OnUnreadableSource: TProc<string, string>; // dl:ok mutable-global-variable@0f5a -- REVIEWED 2026-12-24 LOCKENABLE26: one lint run at a time sets and clears it
 
-/// <summary>TFile.ReadAllBytes that reports an unreadable file to OnUnreadableSource.</summary>
+  /// <summary>2.7 LOCK27: True while a verb runs that skips an unreadable file and goes on (lint, usages, todos ..):
+  /// ReadSourceFileText / ReadSourceFileLines / TryReadSourceBytes then answer "nothing" for it.</summary>
+  /// <remarks>False (the default): they raise, so a verb that plans edits never takes an unreadable file for an empty
+  /// one. Meaningless without OnUnreadableSource.</remarks>
+  SkipUnreadableSource: Boolean; // dl:ok mutable-global-variable@0f5a -- REVIEWED 2026-12-24 LOCK27: set and cleared with OnUnreadableSource
+
+/// <summary>What the system said in the message of a failed open.</summary>
+/// <param name="pMessage">The RTL's message: 'Cannot create file "X". reason', for a read too.</param>
+/// <returns>The reason on one line; the whole message when it has another form.</returns>
+function SystemReason(const pMessage: string): string;
+
+/// <summary>TSourceFile.ReadAllBytes for a caller that can do without the file.</summary>
 /// <param name="APath">The file to read.</param>
 /// <param name="ABytes">Receives the bytes; nil when the result is False.</param>
-/// <returns>False when the file could not be opened and OnUnreadableSource took the report.</returns>
-/// <exception cref="EInOutError">The read failed and OnUnreadableSource is nil.</exception>
+/// <returns>False when the file could not be read, the hook took the report and SkipUnreadableSource is set.</returns>
+/// <exception cref="EInOutError">The read failed and this verb does not skip.</exception>
 function TryReadSourceBytes(const APath: string; out ABytes: TBytes): Boolean;
 
 /// <summary>For a reader that opens the file itself (LoadFromFile): may it? Reports an unreadable file.</summary>
 /// <param name="APath">An existing file.</param>
-/// <returns>False only when OnUnreadableSource is set and the file cannot be opened; it has then been reported.</returns>
+/// <returns>False only when this verb skips (SkipUnreadableSource) and the file cannot be opened; it has then been reported.</returns>
 /// <remarks>A probe: a lock taken after it is not covered.</remarks>
 function CanReadSource(const APath: string): Boolean;
-
 implementation
 
 uses
   System.Math,
+  System.SyncObjs,
   System.IOUtils;
+
 const
   CP_ANSI_LATIN = 1252; { Windows-1252, the ANSI fallback for bytes that are not valid UTF-8 }
 
@@ -359,35 +447,202 @@ begin
   Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(LBytes));
 end; // function
 
-function CanReadSource(const APath: string): Boolean;
+const
+  RETRY_TRIES    = 5;    { reads of one locked file, a source file }
+  SETTINGS_TRIES = 11;   { and of a settings file: without it there is no run }
+  RETRY_WAIT_MS  = 100;
+  RETRY_BUDGET   = 30;   { waits of the whole process: 3 s }
+
+var
+  GLock      : TCriticalSection;
+  GUnreadable: TArray<string>; // the paths reported since ForgetUnreadable
+  GWaits     : Integer;        // waits spent, of RETRY_BUDGET
+
+{ One retry wait; False when the process has spent its budget. }
+function WaitForRetry: Boolean;
 begin
-  Result:= True;
-  if not Assigned(OnUnreadableSource) then Exit;
+  Result:= TInterlocked.Increment(GWaits) <= RETRY_BUDGET;
+  if Result then Sleep(RETRY_WAIT_MS);
+end;
+
+{ The RTL says 'Cannot create file "X". <system reason>' for a failed READ, and EInOutError adds '[X]' on a line of its
+  own: the system's reason only. }
+function SystemReason(const pMessage: string): string;
+begin
+  var Quoted: Integer:= pMessage.IndexOf('". ');
+  Result:= if Quoted > 0 then pMessage.Substring(Quoted + Length('". ')) else pMessage;
+  var PathLine: Integer:= Result.IndexOf(#13#10'[');
+  if PathLine > 0 then Result:= Result.Substring(0, PathLine);
+  Result:= Result.Replace(#13, ' ').Replace(#10, ' ').Trim;
+end;
+
+class function TSourceFile.WasUnreadable(const pPath: string): Boolean;
+begin
+  Result:= False;
+  GLock.Enter;
   try
-    TFileStream.Create(APath, fmOpenRead or fmShareDenyNone).Free;
-  except
-    on E: EStreamError do
-    begin
-      OnUnreadableSource(APath, E.Message);
-      Result:= False;
-    end;
+    for var Known: string in GUnreadable do
+      if SameText(Known, pPath) then Exit(True);
+  finally
+    GLock.Leave;
   end;
+end;
+
+class procedure TSourceFile.ForgetUnreadable;
+begin
+  GLock.Enter;
+  try
+    GUnreadable:= nil;
+    GWaits:= 0;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+class function TSourceFile.Report(const pPath, pReason: string): Boolean;
+begin
+  Result:= Assigned(OnUnreadableSource);
+  if not Result then Exit;
+  GLock.Enter; { the hook writes one stderr line and one row: one thread at a time }
+  try
+    if not WasUnreadable(pPath) then GUnreadable:= GUnreadable + [pPath];
+    OnUnreadableSource(pPath, pReason);
+  finally
+    GLock.Leave;
+  end;
+end;
+
+class procedure TSourceFile.Attempt(const pPath: string; const pRead: TProc; pSettings: Boolean);
+begin
+  var Left: Integer:= if pSettings then SETTINGS_TRIES else if WasUnreadable(pPath) then 1 else RETRY_TRIES;
+  var Reason: string:= '';
+  while Left > 0 do
+  begin
+    try
+      pRead();
+      Exit;
+    except
+      on E: EInOutError do
+      begin
+        if not FileExists(pPath) then raise;
+        Reason:= E.Message;
+      end;
+      on E: EStreamError do { opened, but a range of it is locked }
+      begin
+        if not FileExists(pPath) then raise;
+        Reason:= E.Message;
+      end;
+    end;
+    Dec(Left);
+    if (Left > 0) and not WaitForRetry then Break;
+  end;
+  Reason:= SystemReason(Reason);
+  if pSettings then
+    raise ESettingsUnreadable.Create(Format('cannot read the settings file %s: %s', [pPath, Reason]), pPath);
+  Report(pPath, 'cannot read it: ' + Reason);
+  raise ESourceUnreadable.Create(Format('cannot read %s: %s', [pPath, Reason]), pPath);
+end;
+
+class function TSourceFile.ReadAllBytes(const pPath: string): TBytes;
+begin
+  var Read: TBytes;
+  Attempt(pPath, procedure begin Read:= TFile.ReadAllBytes(pPath); end);
+  Result:= Read;
+end;
+
+class function TSourceFile.ReadAllText(const pPath: string): string;
+begin
+  var Read: string;
+  Attempt(pPath, procedure begin Read:= TFile.ReadAllText(pPath); end);
+  Result:= Read;
+end;
+
+class function TSourceFile.ReadAllText(const pPath: string; const pEncoding: TEncoding): string;
+begin
+  var Read: string;
+  Attempt(pPath, procedure begin Read:= TFile.ReadAllText(pPath, pEncoding); end);
+  Result:= Read;
+end;
+
+class function TSourceFile.ReadAllLines(const pPath: string): TArray<string>;
+begin
+  var Read: TArray<string>;
+  Attempt(pPath, procedure begin Read:= TArray<string>(TFile.ReadAllLines(pPath)); end);
+  Result:= Read;
+end;
+
+class function TSourceFile.ReadAllLines(const pPath: string; const pEncoding: TEncoding): TArray<string>;
+begin
+  var Read: TArray<string>;
+  Attempt(pPath, procedure begin Read:= TArray<string>(TFile.ReadAllLines(pPath, pEncoding)); end);
+  Result:= Read;
+end;
+
+class function TSourceFile.TextOrSkip(const pPath: string): string;
+begin
+  try
+    Result:= ReadAllText(pPath);
+  except
+    on ESourceUnreadable do
+      if SkipUnreadableSource then Result:= '' else raise;
+  end;
+end;
+
+class procedure TSourceFile.LoadLines(const pLines: TStrings; const pPath: string);
+begin
+  Attempt(pPath, procedure begin pLines.LoadFromFile(pPath); end);
+end;
+
+class function TSourceFile.ReadSettings(const pPath: string): string;
+begin
+  var Read: string;
+  Attempt(pPath, procedure begin Read:= TFile.ReadAllText(pPath, TEncoding.UTF8); end, True);
+  Result:= Read;
 end;
 
 function TryReadSourceBytes(const APath: string; out ABytes: TBytes): Boolean;
 begin
   ABytes:= nil;
   try
-    ABytes:= TFile.ReadAllBytes(APath);
+    ABytes:= TSourceFile.ReadAllBytes(APath);
     Result:= True;
   except
     on E: EInOutError do
     begin
-      if not Assigned(OnUnreadableSource) then raise;
-      OnUnreadableSource(APath, E.Message);
+      if not (SkipUnreadableSource and Assigned(OnUnreadableSource)) then raise;
+      if E is not ESourceUnreadable then TSourceFile.Report(APath, E.Message); { it vanished since the caller saw it }
       Result:= False;
     end;
   end;
 end;
+
+function CanReadSource(const APath: string): Boolean;
+begin
+  Result:= True;
+  if not (SkipUnreadableSource and Assigned(OnUnreadableSource)) then Exit;
+  if TSourceFile.WasUnreadable(APath) then Exit(False);
+  var Left: Integer:= RETRY_TRIES;
+  while True do
+  begin
+    try
+      TFileStream.Create(APath, fmOpenRead or fmShareDenyWrite).Free;
+      Exit;
+    except
+      on E: EStreamError do
+      begin
+        Dec(Left);
+        if (Left > 0) and FileExists(APath) and WaitForRetry then Continue;
+        TSourceFile.Report(APath, 'cannot read it: ' + SystemReason(E.Message));
+        Exit(False);
+      end;
+    end;
+  end;
+end;
+
+initialization
+  GLock:= TCriticalSection.Create;
+
+finalization
+  FreeAndNil(GLock);
 
 end.

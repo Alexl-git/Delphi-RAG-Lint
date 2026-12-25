@@ -1340,6 +1340,7 @@ begin
   end;
 
   Fmt:= LowerCase(Trim(AArgs.Format));
+  if (Fmt = '') and AArgs.AsJson then Fmt:= 'json'; { 2.7 LOCK27: --json printed DOT }
   if (Fmt = '') or (AArgs.RenderDir <> '') then Fmt:= 'dot'; // chart verb -- default dot (unlike reverse-calltree's text default); --render draws the dot
 
   Depth:= AArgs.Depth;

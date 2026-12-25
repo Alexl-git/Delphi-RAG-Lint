@@ -50,6 +50,7 @@ function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintF
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
@@ -103,7 +104,7 @@ begin
   begin
     var Path: string:= AStore.GetFilePath(Ref.FileId);
     if (Path = '') or not TFile.Exists(Path) then Continue;
-    var Lines: TArray<string>:= TFile.ReadAllLines(Path);
+    var Lines: TArray<string>:= TSourceFile.ReadAllLines(Path);
     if (Ref.StartLine < 1) or (Ref.StartLine > Length(Lines)) then Continue;
     for var Marker in CONTAINER_MARKERS do
       if Lines[Ref.StartLine - 1].Contains(Marker) then Exit(True);

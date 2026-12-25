@@ -292,6 +292,7 @@ function HubSurfaceFixHook(const pStore, pLibStore: ISymbolStore; const pSccs: T
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FileTime,
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Hash,
   System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math, Winapi.Windows,
@@ -400,7 +401,7 @@ end;
 function FileStampIsCurrent(const pStore: ISymbolStore; const pPath: string): Boolean;
 begin
   if not TFile.Exists(pPath) then Exit(False);
-  var Sha  := THashSHA2.GetHashString(TEncoding.ANSI.GetString(TFile.ReadAllBytes(pPath)));
+  var Sha  := THashSHA2.GetHashString(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pPath)));
   var Mtime:= FileMTimeUnix(pPath);
   Result:= pStore.FileIsUpToDate(pPath, Mtime, Sha);
 end;
@@ -718,7 +719,7 @@ begin
         Refs.Add(AnchorRefusal(P, 'the file to edit does not exist', 0));
         Continue;
       end;
-      var Content:= DecodeSource(TFile.ReadAllBytes(P), Enc);
+      var Content:= DecodeSource(TSourceFile.ReadAllBytes(P), Enc);
       if pTamperAllowed then ApplyTestTamper(P, Content);
       Lines.Text:= Content;
       var Before:= Refs.Count;
@@ -817,7 +818,7 @@ begin
   inherited Create;
   FPath := pPath;
   FLines:= TStringList.Create;
-  var Content:= DecodeSource(TFile.ReadAllBytes(pPath), FEnc);
+  var Content:= DecodeSource(TSourceFile.ReadAllBytes(pPath), FEnc);
   FTrailing  := EndsStr(#10, Content);
   FLines.Text:= Content;
 end;
@@ -1101,7 +1102,7 @@ begin
     begin
       var S:= ShadowPathOf(ShadowDir, ProjectDir, pPath);
       if not TFile.Exists(S) then raise EInOutError.CreateFmt('the shadow holds no staged copy of %s (%s)', [pPath, S]);
-      Result:= TFile.ReadAllBytes(S);
+      Result:= TSourceFile.ReadAllBytes(S);
     end,
     function(pChanged, pNew: Integer): string
     begin
@@ -1233,7 +1234,7 @@ begin
   Result:= '';
   if not TFile.Exists(pLogPath) then Exit;
   try
-    Text:= Trim(TFile.ReadAllText(pLogPath, TEncoding.ANSI));
+    Text:= Trim(TSourceFile.ReadAllText(pLogPath, TEncoding.ANSI));
   except  // dl:ok try-except-swallowed@065c -- best effort: an unreadable build log only loses the quoted tail of an already-reported failure
     on EInOutError do Exit;
   end;
@@ -1297,7 +1298,7 @@ begin
   try
     RunBounded('re-check of the cycles', Format('"%s" cycles --db "%s"', [Exe, pOpts.Db]), OutFile, CReindexTimeoutMs, TimedOut);
     if not TimedOut and TFile.Exists(OutFile) then
-      Result.Actual:= string.Join(#10, CyclesLines(TFile.ReadAllText(OutFile, TEncoding.ANSI)));
+      Result.Actual:= string.Join(#10, CyclesLines(TSourceFile.ReadAllText(OutFile, TEncoding.ANSI)));
   except
     on ECycleFixCancelled do raise; { ApplyGroup rolls back }
     on E: Exception do OutFile:= OutFile + ': ' + E.Message;
@@ -1912,7 +1913,7 @@ procedure RunRepairProbe(const pStaged: TCyclePlanView; const pOpts: TCycleFixOp
 begin
   if pLinesFile <> '' then
   begin
-    pGate.After.Repairs:= TryRepair(pStaged, TFile.ReadAllLines(pLinesFile), pProjectDir, pTree);
+    pGate.After.Repairs:= TryRepair(pStaged, TSourceFile.ReadAllLines(pLinesFile), pProjectDir, pTree);
     Exit;
   end;
   pGate.After      := CompileAfter(pStaged, pProjectDir, pTree + ExtractFileName(pOpts.Project), pOpts.Platform, BuildScratchDir);
@@ -2155,7 +2156,7 @@ function ParseJsonFrom(const pFile, pMarker: string): TJSONValue;
 begin
   Result:= nil;
   if not TFile.Exists(pFile) then Exit;
-  var Text:= TFile.ReadAllText(pFile, TEncoding.ANSI);
+  var Text:= TSourceFile.ReadAllText(pFile, TEncoding.ANSI);
   var From:= Text.LastIndexOf(pMarker);
   if From < 0 then Exit;
   var Stop:= Text.IndexOf(#10, From);
@@ -2221,7 +2222,7 @@ begin
   var Code:= RunBounded('listing the circular groups', Format('%s cycles --db %s --edges', [Quoted(ChildExe(pOpts)), Quoted(pOpts.Db)]), OutFile, CReindexTimeoutMs, TimedOut);
   if TimedOut or (Code <> 0) or not TFile.Exists(OutFile) then
     raise EInvalidOperation.CreateFmt('could not list the circular groups of %s (exit %d)%s', [pOpts.Db, Code, CiteScratch(OutFile, ' (see %s)')]);
-  var Text:= TFile.ReadAllText(OutFile, TEncoding.ANSI);
+  var Text:= TSourceFile.ReadAllText(OutFile, TEncoding.ANSI);
   var Groups:= ParseListedGroups(Text);
   if Length(Groups) = 0 then
   begin
@@ -2686,7 +2687,7 @@ begin
   try
     var OutFile:= Dir + 'rerun.out';
     pExit:= RunBounded('re-run after the re-index', string(CmdLine), OutFile, ChildApplyLimitMs, TimedOut, {pEngineChild=}True);
-    var Text:= if TFile.Exists(OutFile) then TFile.ReadAllText(OutFile, TEncoding.ANSI) else '';
+    var Text:= if TFile.Exists(OutFile) then TSourceFile.ReadAllText(OutFile, TEncoding.ANSI) else '';
     { the child's stderr notes share its capture file: they go back to stderr, the document stays on stdout }
     var Brace:= Pos('{"schema"', Text);
     if pOpts.Json and (Brace > 1) then

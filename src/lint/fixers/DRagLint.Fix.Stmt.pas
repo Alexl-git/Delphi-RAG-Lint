@@ -1056,7 +1056,7 @@ begin
   if not TFile.Exists(APath) then Exit;
   SL:= TStringList.Create;
   try
-    SL.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APath))); { 1.52 BK-COLS2: character columns need the parser's decoding }
+    SL.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath))); { 1.52 BK-COLS2: character columns need the parser's decoding }
     if not OpenFx(APath, SL, Fx) then Exit;
     Edits:= nil;
     Synth:= nil;

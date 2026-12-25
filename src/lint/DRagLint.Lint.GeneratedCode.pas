@@ -52,6 +52,7 @@ function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer):
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.Generics.Collections;
 
 const
@@ -140,7 +141,7 @@ begin
   Result.Exists:= Exists;
   if Exists then
   try
-    var Text: string:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(pFileName));
+    var Text: string:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pFileName));
     Result.Marked:= HasGeneratorMarker(Text);
     if Result.Marked then
       Result.Rows:= GeneratedRegionLines(Text)

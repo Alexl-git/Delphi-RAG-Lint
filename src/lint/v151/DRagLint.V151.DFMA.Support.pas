@@ -799,7 +799,7 @@ begin
   Result.Path:= APath;
   if (APath = '') or not FileExists(APath) then Exit;
   try
-    Raw:= TFile.ReadAllBytes(APath);
+    Raw:= TSourceFile.ReadAllBytes(APath);
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-14 v151 DFM-A: unreadable or unparseable file means the rule stays silent: no finding beats a false finding
     Exit;
   end;
@@ -1219,7 +1219,7 @@ begin
   try
     if GPasSummary.TryGetValue(Key, Result) then Exit;
     try
-      Src:= EnsureUtf8Bytes(TFile.ReadAllBytes(APath));
+      Src:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath));
     except  // dl:ok bare-except@e880 -- REVIEWED 2026-11-14 v151 DFM-A: unreadable or unparseable file means the rule stays silent: no finding beats a false finding
       Src:= nil;
     end;
@@ -1471,7 +1471,7 @@ begin
   if GDprCache.TryGetValue(Key, AInfo) then Exit(True);
   Result:= False;
   try
-    var Raw: TBytes:= TFile.ReadAllBytes(APath);
+    var Raw: TBytes:= TSourceFile.ReadAllBytes(APath);
     var Text: string:= TEncoding.UTF8.GetString(Raw);
     if (Text <> '') and (Text[1] = #$FEFF) then Delete(Text, 1, 1);
     AInfo:= DprScan(DprCleanText(Text));

@@ -1577,7 +1577,7 @@ begin
       RefuseAll(Withs, CUwStale, 'the file is not in this index');
       Exit;
     end;
-    var DiskBytes:= TFile.ReadAllBytes(FFile);
+    var DiskBytes:= TSourceFile.ReadAllBytes(FFile);
     var Sha:= THashSHA2.GetHashString(TEncoding.ANSI.GetString(DiskBytes));
     if not FStore.FileIsUpToDate(FFile, FileMTimeUnix(FFile), Sha) then
     begin

@@ -300,6 +300,7 @@ procedure ReportSkippedCallers;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
   System.IOUtils, System.Generics.Collections,
   DRagLint.Doc.Facts, DRagLint.Doc.Regions, // dl:unit DRagLint.Doc.Regions accepted -- AUTO_BEGIN/AUTO_END/AUTO_MARK are the managed-block fence TDocRegions writes and parses; every reader and writer of a block must share them (B-33 item 1)
@@ -1128,7 +1129,7 @@ begin
   if (GExistingDocRegions <> nil) and (GExistingDocStore = Pointer(AStore)) and
      SameText(GExistingDocPath, APath) and (GExistingDocStamp = AStamp) then Exit;  // dl:ok float-equality-comparison@b2ba -- REVIEWED 2026-12-01 PERF3.1: exact equality is the point -- both stamps come from TFile.GetLastWriteTime on the same path, any difference must invalidate the memo; an epsilon would hide a write
   Inc(GExistingDocReads);
-  Src:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath));
+  Src:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
   // adp2-docregion-fix: every symbol's StartLine in this file, sorted
   // ascending, so FindDocRegionAbove can reject a region separated from ASym
   // by an intervening declaration (see its header comment).
@@ -1289,7 +1290,7 @@ begin
   Result.Line    := ASym.StartLine;
   if (Path = '') or (not TFile.Exists(Path)) then Exit;
 
-  Src:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(Path));
+  Src:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(Path));
 
   // adp2-docregion-fix: every symbol's StartLine in this file, sorted
   // ascending, so FindDocRegionAbove can reject a region separated from ASym

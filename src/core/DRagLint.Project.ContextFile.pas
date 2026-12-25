@@ -247,6 +247,7 @@ function FileSha1Hex(const AFile: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FileTime,
   System.Classes,
   System.IOUtils,
@@ -298,7 +299,7 @@ var
 begin
   Result := nil;
   if (AFile = '') or not TFile.Exists(AFile) then Exit;
-  V := TJSONObject.ParseJSONValue(TFile.ReadAllText(AFile, TEncoding.UTF8));
+  V := TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(AFile, TEncoding.UTF8));
   if V is TJSONObject then Result := TJSONObject(V) else V.Free;
 end;
 

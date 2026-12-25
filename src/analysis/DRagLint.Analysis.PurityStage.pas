@@ -126,6 +126,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.Model,
   DRagLint.Analysis.Purity,
   DRagLint.Analysis.PointerReach,
@@ -687,7 +688,7 @@ function TPurityRun.ReadFileLines(AFileId: Int64; out ALines: TArray<string>): B
 begin
   ALines:= nil;
   try
-    ALines:= TFile.ReadAllLines(FStore.GetFilePath(AFileId), TEncoding.ANSI);
+    ALines:= TSourceFile.ReadAllLines(FStore.GetFilePath(AFileId), TEncoding.ANSI);
     Result:= True;
   except
     { Both callers have a defined answer for "could not read" -- the scan treats

@@ -232,6 +232,7 @@ function HubSurfaceCutEdges(const pStore, pLibrary: ISymbolStore; const pGroup: 
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Generics.Defaults,
   DRagLint.Core.Model, DRagLint.Report.CycleHub;
 
@@ -562,7 +563,7 @@ function THubSurfacePlanner.ReadText(const pPath: string): string;
 var
   Enc: TEncoding;
 begin
-  Result:= DecodeSource(TFile.ReadAllBytes(pPath), Enc);
+  Result:= DecodeSource(TSourceFile.ReadAllBytes(pPath), Enc);
   FEncodings.AddOrSetValue(pPath, Enc);
 end;
 

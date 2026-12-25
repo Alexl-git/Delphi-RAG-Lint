@@ -176,6 +176,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.StrUtils
   , System.Math
@@ -507,7 +508,7 @@ begin
   if not FLines.TryGetValue(APath, Lines) then
   begin
     try
-      Lines := TFile.ReadAllLines(APath);
+      Lines := TSourceFile.ReadAllLines(APath);
     except  // an indexed file gone from disk or locked reads as empty: the rules fall back to the index facts
       on EInOutError do Lines := nil;  { EFileNotFoundException and EDirectoryNotFoundException descend from it }
     end;

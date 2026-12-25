@@ -78,6 +78,7 @@ function RunRepoAlterToBytetag(const pInFile, pOutDir: string): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
@@ -188,7 +189,7 @@ var
 begin
   Result := nil;
   VPlan := '';
-  for VLine in TFile.ReadAllLines(pSelectFile) do
+  for VLine in TSourceFile.ReadAllLines(pSelectFile) do
     if VLine.TrimLeft.StartsWith(PLAN_PREFIX, True) then
       VPlan := Trim(Copy(VLine.TrimLeft, Length(PLAN_PREFIX) + 1, MaxInt))
     else
@@ -326,7 +327,7 @@ var
 begin
   VValue:= CommandLineValue('--select');
   if (VValue <> '') and TFile.Exists(VValue) then
-    VValue:= string.Join(',', TFile.ReadAllLines(VValue));
+    VValue:= string.Join(',', TSourceFile.ReadAllLines(VValue));
   Result:= VValue;
 end;
 
@@ -354,7 +355,7 @@ begin
     Writeln(ErrOutput, TAG, 'give --output <folder> for alter.sql, rollback.sql and report.txt')
   else
     try
-      VPlan:= TEnumAlter.Plan(TFile.ReadAllText(pInFile), CommandLineValue('--map'), BytetagSelect);
+      VPlan:= TEnumAlter.Plan(TSourceFile.ReadAllText(pInFile), CommandLineValue('--map'), BytetagSelect);
       VDir:= ExpandFileName(pOutDir);
       TDirectory.CreateDirectory(VDir);
       TFile.WriteAllText(TPath.Combine(VDir, 'report.txt'), TEnumAlter.Report(VPlan), TEncoding.ASCII);

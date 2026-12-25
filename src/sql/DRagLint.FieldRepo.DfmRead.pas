@@ -462,7 +462,7 @@ var
 begin
   if not TFile.Exists(pFile) then
     raise EDfmReadError.CreateFmt('the DFM does not exist: %s', [pFile]);
-  VRaw := TFile.ReadAllBytes(pFile);
+  VRaw := TSourceFile.ReadAllBytes(pFile);
   pBinary := (Length(VRaw) > 0) and ((VRaw[0] = RESOURCE_BYTE) or (VRaw[0] = Ord(SIGNATURE[1])));
   if not pBinary then
     Exit(EnsureUtf8Bytes(VRaw));

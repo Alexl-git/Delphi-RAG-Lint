@@ -1316,7 +1316,7 @@ begin
     // v0.86 (Task 3): transcode ANSI/UTF-16 sources to valid UTF-8 before the
     // parse/slice pipeline (both assume UTF-8). This is the direct lint/lint-all
     // path; without it a valid CP1252 file (SOFTWID class) errored here.
-    var RawBytes: TBytes:= TFile.ReadAllBytes(AFilePath);
+    var RawBytes: TBytes:= TSourceFile.ReadAllBytes(AFilePath);
     { B30: a binary .dfm (resource header FF 0A 00, or a bare TPF0 stream) holds no text for the DFM grammar;
       say so instead of a bogus 1:1 parse error (same signature test as DRagLint.Parser.DFM.IsBinaryDfmBytes). }
     if SameText(ExtractFileExt(AFilePath), '.dfm') and IsBinaryFormBytes(RawBytes) then
@@ -1498,7 +1498,7 @@ begin
   Parser:= nil;
   try
     try
-      Source:= EnsureUtf8Bytes(TFile.ReadAllBytes(AFilePath));
+      Source:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFilePath));
       var ColSource: TBytes:= Source; { 1.52 BK-TAILS-ENG: columns are counted before blanking }
       Source:= TAstParseCache.ApplyPreprocess(Source, AFilePath);
       Parser:= TTSParser.Create;
@@ -1713,7 +1713,10 @@ begin
           PartArr:= CheckFileImpl(F);
           for P in PartArr do All.Add(P);
         except
-          on E: Exception do Writeln(Format('  SKIP %s: %s: %s', [F, E.ClassName, E.Message]));
+          on ESourceUnreadable do ; { 2.7 LOCK27: the reader has named it }
+          { stdout is the --json document (and the transport of the MCP server) }
+          on E: Exception do
+            if not TSourceFile.Report(F, E.ClassName + ': ' + E.Message) then Writeln(ErrOutput, Format('  SKIP %s: %s: %s', [F, E.ClassName, E.Message]));
         end;
       end;
     end;
