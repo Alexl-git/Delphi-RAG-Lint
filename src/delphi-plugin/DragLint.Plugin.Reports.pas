@@ -137,7 +137,6 @@ uses
   , DragLint.Plugin.ReportProgress
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.Theme
-  , DragLint.Plugin.Fonts
   , DragLint.Plugin.LspClient
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ChartHost
@@ -165,7 +164,8 @@ const
   WIN_HEIGHT = 460;
   BAR_HEIGHT = 38;
   BTN_WIDTH = 90;
-  GAP = 6;
+  WIDE_BTN_WIDTH = 110;
+  BTN_GAP = 6;
   DEFAULT_FONT_NAME = 'Consolas';
   DEFAULT_FONT_SIZE = 9;
   AI_PANEL_HEIGHT = 150;
@@ -202,34 +202,34 @@ var
 constructor TDragLintReportTextForm.CreateReport(AOwner: TComponent; const ACaption, AText: string; const ABundle: string);
 var
   Bar     : TPanel;
-  FontName: string;
-  FontSize: Integer;
 
   function AddButton(const pCaption: string; pClick: TNotifyEvent): TButton;
   begin
     Result:= TButton.Create(Self);
     Result.Parent:= Bar;
     Result.Caption:= pCaption;
-    Result.Width:= BTN_WIDTH;
+    Result.Width:= ScaleValue(BTN_WIDTH);
     Result.Align:= alRight;
     Result.AlignWithMargins:= True;
-    Result.Margins.SetBounds(GAP, GAP, GAP, GAP);
+    var Gap: Integer:= ScaleValue(BTN_GAP);
+    Result.Margins.SetBounds(Gap, Gap, Gap, Gap);
     Result.OnClick:= pClick;
   end;
 
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner);
+  ThemeUiFont(Font, CurrentPPI);
   if GReportTexts <> nil then GReportTexts.Add(Self);
   Caption:= ACaption;
   BorderStyle:= bsSizeToolWin;
   Position:= poScreenCenter;
-  Width:= WIN_WIDTH;
-  Height:= WIN_HEIGHT;
+  ClientWidth:= ScaleValue(WIN_WIDTH);
+  ClientHeight:= ScaleValue(WIN_HEIGHT);
 
   Bar:= TPanel.Create(Self);
   Bar.Parent:= Self;
   Bar.Align:= alBottom;
-  Bar.Height:= BAR_HEIGHT;
+  Bar.Height:= ScaleValue(BAR_HEIGHT);
   Bar.BevelOuter:= bvNone;
   { alRight stacks right-to-left in creation order: Close ends up rightmost }
   AddButton('Close', HandleClose).Cancel:= True;
@@ -237,17 +237,17 @@ begin
   FBundle:= ABundle;
   { Describe (AI)... shows only when the page enabled it, no kill switch is set, and the answer has a chart bundle }
   FBtnCopyAi:= AddButton('Copy AI text', HandleCopyAi);
-  FBtnCopyAi.Width:= BTN_WIDTH + 20;
+  FBtnCopyAi.Width:= ScaleValue(WIDE_BTN_WIDTH);
   FBtnCopyAi.Visible:= False;
   FBtnDescribe:= AddButton(AI_DESCRIBE_BUTTON_CAPTION, HandleDescribe);
-  FBtnDescribe.Width:= BTN_WIDTH + 20;
+  FBtnDescribe.Width:= ScaleValue(WIDE_BTN_WIDTH);
   FBtnDescribe.Visible:= AiDescribeButtonVisible(LoadAiPageSettings(AiSettingsFilePath(GetEnvironmentVariable('APPDATA'))),
     AiDescribePolicyOff(GetEnvironmentVariable(AI_PAGE_KILL_SWITCH_ENV)), FBundle);
   if FBundle <> '' then RememberLastBundle(FBundle);
   FAiPanel:= TPanel.Create(Self);
   FAiPanel.Parent:= Self;
   FAiPanel.Align:= alBottom;
-  FAiPanel.Height:= AI_PANEL_HEIGHT;  // dl:ok control-fixed-bounds@7970 -- REVIEWED 2026-12-21 AIDESC4: fixed-height memo panel of the Reports result window, which has a fixed size
+  FAiPanel.Height:= ScaleValue(AI_PANEL_HEIGHT);
   FAiPanel.BevelOuter:= bvNone;
   FAiPanel.Visible:= False;
   FAiLabel:= TLabel.Create(Self);
@@ -267,13 +267,11 @@ begin
   FMemo.ReadOnly:= True;
   FMemo.WordWrap:= False;
   FMemo.ScrollBars:= ssBoth;
-  if not GetIdeEditorFont(FontName, FontSize) then
+  if not ThemeCodeFont(FMemo.Font, CurrentPPI) then
   begin
-    FontName:= DEFAULT_FONT_NAME;
-    FontSize:= DEFAULT_FONT_SIZE;
+    FMemo.Font.Name:= DEFAULT_FONT_NAME;  // theme-ok: fallback with no editor font
+    FMemo.Font.Size:= DEFAULT_FONT_SIZE;  // theme-ok: size of the fallback font above
   end;
-  FMemo.Font.Name:= FontName;
-  FMemo.Font.Size:= FontSize;
   FMemo.Lines.Text:= AText;
 
   ApplyIdeTheme(Self, TDragLintReportTextForm);

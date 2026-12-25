@@ -31,7 +31,7 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>POSITIVE CONTROL: the scan saw the plugin (over 100 units, over 12 form classes).</summary>
     [Test] procedure ControlScanSawForms;
-    /// <summary>POSITIVE CONTROL: the scan saw over 5 TForm.CreateNew dialogs.</summary>
+    /// <summary>POSITIVE CONTROL: the scan saw over 3 TForm.CreateNew dialogs.</summary>
     [Test] procedure ControlScanSawDialogs;
     /// <summary>Every TForm / TCustomForm class is passed to ApplyIdeTheme or ThemeForm.</summary>
     [Test] procedure EveryFormClassThemed;
@@ -62,7 +62,7 @@ const
   CHookUnit = 'DragLint.Plugin.ThemeHook.pas';
   CMinUnits = 100;
   CMinClasses = 12;
-  CMinDialogs = 5;
+  CMinDialogs = 3;  { 2.7: the pick, check-box and class lists share one builder in DragLint.Plugin.Dialogs }
   CThemeCall = '\b(ApplyIdeTheme|ThemeForm)\(\s*';
   CRawDialog = '(?<![\w.])(ShowMessage|ShowMessageFmt|MessageDlg|MessageDlgPos|TaskMessageDlg|InputQuery|InputBox|MessageBox)\s*\(|\bTTaskDialog\.Create\b';
   CFixedFont = '\bFont\.Name\s*:=\s*(''|[A-Z][A-Z0-9]*_[A-Z0-9_]+\b)|\bFont\.(Size|Height)\s*:=\s*-?\d+\s*;';
