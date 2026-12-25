@@ -38,6 +38,11 @@ uses
   , DragLint.Plugin.SyntaxColors  { the palette, shared with the completion popup }
   ;
 
+const
+  /// <summary>The anchor X that means "no anchor: the popup belongs to where it opens". No screen reaches it; -1 is a real
+  /// coordinate on a monitor left of the main one.</summary>
+  HOVER_NO_ANCHOR = Low(Integer);
+
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -156,6 +161,7 @@ type
       popups keep the generous popup-rect dismissal so they stay interactive. }
       FAnchorDismiss: Boolean;
       FDwellAnchor  : TPoint ;
+      FOpenedAway   : Boolean;  { opened at the caret, and the pointer has not been on it yet }
       { v(hover-resize): True for the duration of a user resize drag (between
         WM_ENTERSIZEMOVE and WM_EXITSIZEMOVE). HandleWatchTick is the sole
         automatic dismissal (OnDeactivate has been a no-op since v0.40.8), and
@@ -425,7 +431,21 @@ type
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure PlaceAndShow(X, Y, W, H: Integer);
+      procedure PlaceAt(X, Y, W, H: Integer);
+      /// <summary>Shows the placed popup on top without taking the keyboard focus.</summary>
+      procedure ShowPlaced;
+      /// <summary>Gives the grid columns the width their texts need.</summary>
+      /// <param name="pMax">The widest the three may be together.</param>
+      /// <returns>Their total width.</returns>
+      function FitColumns(pMax: Integer): Integer;
+      /// <summary>The thickness of a scroll bar at the resolution of the popup.</summary>
+      /// <param name="pMetric">SM_CXVSCROLL or SM_CYHSCROLL.</param>
+      /// <returns>Pixels.</returns>
+      function BarSize(pMetric: Integer): Integer;
+      /// <summary>True when the pointer is on the popup or near it.</summary>
+      /// <param name="pMargin">How near, in pixels at 96 dpi.</param>
+      /// <returns>The answer now.</returns>
+      function IsPointerNear(pMargin: Integer): Boolean;
       /// <summary>Widest of ALines rendered in the body font, in pixels.</summary>
       /// <param name="ALines">Logical (unwrapped) lines the body will show.</param>
       /// <param name="ABold"><!-- drag-lint:auto type -->Boolean</param>
@@ -570,7 +590,7 @@ type
       /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      constructor Create(AOwner: TComponent); override;
+      constructor CreateHover(AOwner: TComponent; pPPI: Integer = 0);
       /// <param name="X"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="Y"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="AHeader"><!-- drag-lint:auto type -->const string</param>
@@ -623,6 +643,27 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ShowAt(X, Y: Integer; const AModel: TDragLintHoverModel; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer); overload;
+      /// <summary>The string popup of ShowAt, filled, sized and placed but not shown.</summary>
+      /// <param name="X">Screen X of the wanted top left corner.</param>
+      /// <param name="Y">Screen Y of the wanted top left corner.</param>
+      /// <param name="AHeader">The header; goes into the caption.</param>
+      /// <param name="ASummary">The markdown body.</param>
+      /// <param name="ACallers">The rows of the grid.</param>
+      /// <param name="AAnchorDismiss">True for a dwell popup, which closes when the pointer leaves its anchor.</param>
+      /// <param name="AAnchorX">Screen X of the anchor; HOVER_NO_ANCHOR = X.</param>
+      /// <param name="AAnchorY">Screen Y of the anchor.</param>
+      procedure LayoutAt(X, Y: Integer; const AHeader, ASummary: string; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer); overload;
+      /// <summary>The structured popup of ShowAt, filled, sized and placed but not shown.</summary>
+      /// <param name="X">Screen X of the wanted top left corner.</param>
+      /// <param name="Y">Screen Y of the wanted top left corner.</param>
+      /// <param name="AModel">The structured hover.</param>
+      /// <param name="ACallers">The rows of the grid.</param>
+      /// <param name="AAnchorDismiss">True for a dwell popup, which closes when the pointer leaves its anchor.</param>
+      /// <param name="AAnchorX">Screen X of the anchor; HOVER_NO_ANCHOR = X.</param>
+      /// <param name="AAnchorY">Screen Y of the anchor.</param>
+      procedure LayoutAt(X, Y: Integer; const AModel: TDragLintHoverModel; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer); overload;
+      /// <summary>The screen point a dwell popup belongs to.</summary>
+      property DwellAnchor: TPoint read FDwellAnchor;
   end;
 
 /// <summary><!-- drag-lint:auto sum -->---- public factory ----</summary>
@@ -647,7 +688,7 @@ type
 /// </remarks>
 procedure ShowDragLintHover(
   const AHeader, ASummary: string; const ACallers: TArray<TDragLintCallerInfo>; AScreenX,
-  AScreenY: Integer; AAnchorDismiss: Boolean = False; AAnchorX: Integer = -1; AAnchorY: Integer = -1); overload;
+  AScreenY: Integer; AAnchorDismiss: Boolean = False; AAnchorX: Integer = HOVER_NO_ANCHOR; AAnchorY: Integer = HOVER_NO_ANCHOR); overload;
 /// <param name="AContent"><!-- drag-lint:auto type -->const string</param>
 /// <param name="AScreenX"><!-- drag-lint:auto type -->Integer</param>
 /// <param name="AScreenY"><!-- drag-lint:auto type -->Integer</param>
@@ -683,7 +724,7 @@ procedure ShowDragLintHover(const AContent: string; AScreenX, AScreenY: Integer)
 /// </remarks>
 procedure ShowDragLintHover(
   const AModel: TDragLintHoverModel; const ACallers: TArray<TDragLintCallerInfo>; AScreenX,
-  AScreenY: Integer; AAnchorDismiss: Boolean = False; AAnchorX: Integer = -1; AAnchorY: Integer = -1); overload;
+  AScreenY: Integer; AAnchorDismiss: Boolean = False; AAnchorX: Integer = HOVER_NO_ANCHOR; AAnchorY: Integer = HOVER_NO_ANCHOR); overload;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.InvokeHover (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.InvokeHoverPlain (DragLint.Plugin.Editor.pas), DragLint.Plugin.Editor.UnregisterDragLintMenu (DragLint.Plugin.Editor.pas), DragLint.Plugin.EditViewNotifier.TDragLintEditServicesNotifier.EditorViewModified (DragLint.Plugin.EditViewNotifier.pas), DragLint.Plugin.HoverTracker.TDragLintHoverHelper.OnTick (DragLint.Plugin.HoverTracker.pas) (+1 more)</para>
@@ -735,7 +776,7 @@ uses
   , System.Math             // Max
   , Vcl.Themes              // StyleServices / TStyleManager (themed bg for opted-out controls)
   , DRagLint.Hover.Contrast // EnsureReadable (T1)
-  , DragLint.Plugin.Fonts   // GetIdeEditorFont (T5)
+  , DragLint.Plugin.WindowFit
   , DragLint.Plugin.Theme   // session 27: shared IDE theming (was duplicated here)
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
@@ -744,6 +785,16 @@ var
   GCurrentHover: TDragLintHoverForm = nil;
 
 const
+  { the narrowest columns of the callers grid, in pixels at 96 dpi }
+  UNIT_COL_W = 260;
+  LINE_COL_W = 55;
+  CODE_COL_W = 620;
+  { a row of the grid, in pixels at 96 dpi }
+  ROW_MIN_H = 18;
+  ROW_PAD_H = 6;
+  { how near the pointer counts as being on the popup: while it is open, and when it opens; 96 dpi }
+  POINTER_MARGIN = 12;
+  OPENED_NEAR    = 24;
   { v0.94 fixed fallback palette (light-theme base). Used per-token when the IDE
     editor colors are unavailable. Every value is still run through the contrast
     guard against the actual background before it is emitted. TColor is BGR, so
@@ -844,9 +895,9 @@ end;
 
 { ---- TDragLintHoverForm ---- }
 
-constructor TDragLintHoverForm.Create(AOwner: TComponent);
+constructor TDragLintHoverForm.CreateHover(AOwner: TComponent; pPPI: Integer);
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, pPPI);
 
   { v0.40.8: real-tool-window look, not a tooltip.
     - White background (not clInfoBk yellow).
@@ -894,14 +945,14 @@ begin
   FTitleSep:= TBevel.Create(Self);
   FTitleSep.Parent := Self;
   FTitleSep.Align  := alTop;
-  FTitleSep.Height := 2;
+  FTitleSep.Height := ScaleValue(2);
   FTitleSep.Shape  := bsTopLine;
 
   { Bottom: callers ListView. Created BEFORE memo so alClient memo fills middle. }
   FCallers:= TListView.Create(Self);
   FCallers.Parent           := Self;
   FCallers.Align            := alBottom;
-  FCallers.Height           := 130;
+  FCallers.Height           := ScaleValue(130);
   FCallers.ViewStyle        := vsReport;
   FCallers.RowSelect        := True;
   FCallers.ReadOnly         := True;
@@ -919,9 +970,9 @@ begin
   FCallers.Color        := ThemedColor(clWindow);
   { Columns: Unit / Line / Code. Headers are hidden (label lives in the body), so
     these captions are never shown -- only the widths matter for column layout. }
-  with FCallers.Columns.Add do begin Caption:= 'Unit'; Width:= 260; end;
-  with FCallers.Columns.Add do begin Caption:= 'Line'; Width:= 55 ; end;
-  with FCallers.Columns.Add do begin Caption:= 'Code'; Width:= 620; end;
+  with FCallers.Columns.Add do begin Caption:= 'Unit'; Width:= ScaleValue(UNIT_COL_W); end;
+  with FCallers.Columns.Add do begin Caption:= 'Line'; Width:= ScaleValue(LINE_COL_W); end;
+  with FCallers.Columns.Add do begin Caption:= 'Code'; Width:= ScaleValue(CODE_COL_W); end;
   FCallers.OnDblClick:= HandleCallerDblClick;
   FCallers.OnKeyDown := HandleCallerKey;
   FCallers.Cursor    := crHandPoint; { every row navigates -> hand cursor }
@@ -956,23 +1007,9 @@ begin
     editor font (Tools > Options > Editor). Fall back to Consolas 9 when the
     IDE font is unavailable (older IDE / service absent -- GetIdeEditorFont is
     guarded and returns False). Replaces the old hardcoded Consolas lines. }
-  var FN: string;
-  var FS: Integer;
-  if GetIdeEditorFont(FN, FS) then
-  begin
-    FBody.Font.Name   := FN; FBody.Font.Size   := FS;
-    FTitle.Font.Name  := FN; FTitle.Font.Size  := FS;
-    FCallers.Font.Name:= FN; FCallers.Font.Size:= FS;
-  end
-  else
-  begin
-    FBody.Font.Name   := 'Consolas';  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FBody.Font.Size   := 9;  // theme-ok: size of the fallback font above -- REVIEWED 2026-12-23 IDETHEME25
-    FTitle.Font.Name  := 'Consolas';  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FTitle.Font.Size  := 9;  // theme-ok: size of the fallback font above -- REVIEWED 2026-12-23 IDETHEME25
-    FCallers.Font.Name:= 'Consolas';  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FCallers.Font.Size:= 9;  // theme-ok: size of the fallback font above -- REVIEWED 2026-12-23 IDETHEME25
-  end;
+  SetCodeFont(FBody.Font, PixelsPerInch);
+  SetCodeFont(FTitle.Font, PixelsPerInch);
+  SetCodeFont(FCallers.Font, PixelsPerInch);
 
   FCallerPaths:= TStringList.Create;
 
@@ -1032,6 +1069,8 @@ procedure TDragLintHoverForm.HandleWatchTick(Sender: TObject);
 const
   MARGIN   = 20;
   GRACE_MS = 1500;
+  AWAY_MS  = 10000; { a popup that opened at the caret waits this long for the pointer }
+  STICKY   = 24;
   { v0.42: anchor-box half-extents ~ "1 line up/down, 3-4 chars left/right". }
   ANCHOR_HALF_W   = 28;
   ANCHOR_HALF_H   = 13;
@@ -1069,13 +1108,14 @@ begin
       generous popup-rect dismissal) so the user can move in and scroll a long
       list -- previously any move off the tiny anchor box closed it instantly. }
     ExtRect:= BoundsRect;
-    InflateRect(ExtRect, 24, 24);
+    InflateRect(ExtRect, ScaleValue(STICKY), ScaleValue(STICKY));
     if PtInRect(ExtRect, Pt) then
     begin
       FAnchorDismiss:= False;
       Exit;
     end;
-    AncRect:= Rect(FDwellAnchor.X - ANCHOR_HALF_W, FDwellAnchor.Y - ANCHOR_HALF_H, FDwellAnchor.X + ANCHOR_HALF_W, FDwellAnchor.Y + ANCHOR_HALF_H);
+    AncRect:= Rect(FDwellAnchor.X, FDwellAnchor.Y, FDwellAnchor.X, FDwellAnchor.Y);
+    InflateRect(AncRect, ScaleValue(ANCHOR_HALF_W), ScaleValue(ANCHOR_HALF_H));
     if not PtInRect(AncRect, Pt) then Close;
     Exit;
   end; // if
@@ -1088,8 +1128,9 @@ begin
     1-px upward drift would otherwise close it immediately. }
   if GetTickCount - FShowTickMs < GRACE_MS then Exit;
   ExtRect:= BoundsRect;
-  InflateRect(ExtRect, MARGIN, MARGIN);
-  if not PtInRect(ExtRect, Pt) then Close;
+  InflateRect(ExtRect, ScaleValue(MARGIN), ScaleValue(MARGIN));
+  if PtInRect(ExtRect, Pt) then FOpenedAway:= False
+  else if not FOpenedAway or (GetTickCount - FShowTickMs >= AWAY_MS) then Close;
 end; // procedure
 
 procedure TDragLintHoverForm.HandleKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -1771,20 +1812,21 @@ end;
 
 procedure TDragLintHoverForm.WMNCHitTest(var Msg: TWMNCHitTest);
 const
-  GRIP = 6; { edge band, in px, that reports as a sizing zone }
+  GRIP_96 = 6; { edge band, in px at 96 dpi, that reports as a sizing zone }
 var
   P: TPoint;
 begin
   inherited;
+  var Grip: Integer:= ScaleValue(GRIP_96);
   if Msg.Result <> HTCLIENT then Exit; { let real non-client results stand }
   P:= ScreenToClient(Point(Msg.XPos, Msg.YPos));
   { Right / bottom / corner only. The top-left edges are deliberately NOT sizing
     zones: the popup is anchored at its top-left to the hovered token, and
     dragging that corner would move the anchor out from under the cursor and
     trip the drift dismissal. }
-  if (P.X >= ClientWidth - GRIP) and (P.Y >= ClientHeight - GRIP) then Msg.Result:= HTBOTTOMRIGHT
-  else if P.X >= ClientWidth  - GRIP then Msg.Result:= HTRIGHT
-  else if P.Y >= ClientHeight - GRIP then Msg.Result:= HTBOTTOM;
+  if (P.X >= ClientWidth - Grip) and (P.Y >= ClientHeight - Grip) then Msg.Result:= HTBOTTOMRIGHT
+  else if P.X >= ClientWidth  - Grip then Msg.Result:= HTRIGHT
+  else if P.Y >= ClientHeight - Grip then Msg.Result:= HTBOTTOM;
 end;
 
 procedure TDragLintHoverForm.WMEnterSizeMove(var Msg: TMessage);
@@ -1807,8 +1849,22 @@ end;
 
 procedure TDragLintHoverForm.ShowAt(
   X, Y: Integer; const AHeader, ASummary: string; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer);
+begin
+  LayoutAt(X, Y, AHeader, ASummary, ACallers, AAnchorDismiss, AAnchorX, AAnchorY);
+  ShowPlaced;
+end;
+
+procedure TDragLintHoverForm.LayoutAt(
+  X, Y: Integer; const AHeader, ASummary: string; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer);
 const
-  MAX_W = 900;
+  { pixels at 96 dpi }
+  HEADER_H = 22;
+  MIN_PART = 60;
+  MAX_PART = 200;
+  GRID_PAD = 28;
+  TEXT_PAD = 40;
+  MIN_W = 200;
+  MIN_H = 120;
   MAX_H = 700;
   PAD   = 8;
 var
@@ -1832,8 +1888,7 @@ begin
   FTitle.Visible   := False;
   FTitleSep.Visible:= False;
   FAnchorDismiss:= AAnchorDismiss;
-  if AAnchorX >= 0 then FDwellAnchor:= Point(AAnchorX, AAnchorY)
-  else FDwellAnchor:= Point(X, Y);
+  FDwellAnchor:= if AAnchorX <> HOVER_NO_ANCHOR then Point(AAnchorX, AAnchorY) else Point(X, Y);
 
   { v0.46: render markdown as clean text (the body has no markdown engine).
     v0.94: the body is a TRichEdit now -- emit the cleaned text as one default-
@@ -1907,10 +1962,9 @@ begin
     v0.46: size to the CLEANED text (fewer blank lines after the trim).
     v0.94 Task 7: size to the DISPLAYED row count (capped) + trailer, not the
     full untruncated count, so a huge caller list doesn't oversize the popup. }
-  HeaderH:= 22;
-  SummaryH:= 16 * (1 + Length(CleanSummary.Split([#10]))); { rough }
-  if SummaryH < 60 then SummaryH:= 60;
-  if SummaryH > 200 then SummaryH:= 200;
+  HeaderH:= ScaleValue(HEADER_H);
+  SummaryH:= LineHeight(FBody.Font) * (1 + Length(CleanSummary.Split([#10]))); { rough }
+  SummaryH:= EnsureRange(SummaryH, ScaleValue(MIN_PART), ScaleValue(MAX_PART));
   if Length(ACallers) = 0 then
   begin
     FCallers.Visible:= False;
@@ -1919,9 +1973,8 @@ begin
   else
   begin
     FCallers.Visible:= True;
-    CallersH:= 28 + (ShownCount + IfThen(HasTrailer, 1, 0)) * 18;
-    if CallersH < 60 then CallersH:= 60;
-    if CallersH > 200 then CallersH:= 200;
+    CallersH:= ScaleValue(GRID_PAD) + (ShownCount + IfThen(HasTrailer, 1, 0)) * FitHeight(FCallers, ROW_MIN_H, ROW_PAD_H);
+    CallersH:= EnsureRange(CallersH, ScaleValue(MIN_PART), ScaleValue(MAX_PART));
     FCallers.Height:= CallersH;
   end;
 
@@ -1936,67 +1989,69 @@ begin
     message got a 900 px popup and a long one was truncated by the same 900. }
   var SumLines: TArray<string>:= [AHeader];
   for Ln in CleanSummary.Split([#10]) do SumLines:= SumLines + [Ln.TrimRight];
-  W:= MeasureTextWidth(SumLines, False) + 40;
-  if W < 200 then W:= 200;
+  W:= MeasureTextWidth(SumLines, False) + ScaleValue(TEXT_PAD);
+  if W < ScaleValue(MIN_W) then W:= ScaleValue(MIN_W);
   if not AAnchorDismiss then
   begin
     { menu popup: never let the callers grid need a horizontal scrollbar }
-    var ColsW0: Integer:= 0;
-    for var Ci:= 0 to FCallers.Columns.Count - 1 do ColsW0:= ColsW0 + FCallers.Columns[Ci].Width;
-    var NeedW0: Integer:= ColsW0 + GetSystemMetrics(SM_CXVSCROLL) + 8;
+    var Bars: Integer:= BarSize(SM_CXVSCROLL) + ScaleValue(PAD);
+    var NeedW0: Integer:= FitColumns(MaxPopupWidthAt(X, Y) - Bars) + Bars;
     if W < NeedW0 then W:= NeedW0;
   end;
   if W > MaxPopupWidthAt(X, Y) then W:= MaxPopupWidthAt(X, Y);
-  H:= HeaderH + SummaryH + CallersH + PAD * 2;
-  if H > MAX_H then H:= MAX_H;
-  if H < 120 then H:= 120;
+  H:= HeaderH + SummaryH + CallersH + ScaleValue(PAD) * 2;
+  H:= EnsureRange(H, ScaleValue(MIN_H), ScaleValue(MAX_H));
 
-  PlaceAndShow(X, Y, W, H);
+  PlaceAt(X, Y, W, H);
 end; // procedure
 
 function TDragLintHoverForm.MeasureTextWidth(const ALines: array of string; ABold: Boolean): Integer;
-var
-  Bmp: Vcl.Graphics.TBitmap;
-  S  : string;
-  Wd : Integer;
 begin
-  Result:= 0;
-  Bmp:= Vcl.Graphics.TBitmap.Create;
-  try
-    Bmp.Canvas.Font.Assign(FBody.Font);
-    if ABold then Bmp.Canvas.Font.Style:= Bmp.Canvas.Font.Style + [fsBold];
-    for S in ALines do
-    begin
-      if S = '' then Continue;
-      Wd:= Bmp.Canvas.TextWidth(S);
-      if Wd > Result then Result:= Wd;
-    end;
-  finally
-    Bmp.Free;
-  end;
+  Result:= WidestText(FBody.Font, ALines, if ABold then [fsBold] else []);
 end;
 
+function TDragLintHoverForm.BarSize(pMetric: Integer): Integer;
+begin
+  Result:= GetSystemMetricsForDpi(pMetric, PixelsPerInch);
+end;
+
+function TDragLintHoverForm.FitColumns(pMax: Integer): Integer;
+const
+  CELL_PAD = 16; { pixels at 96 dpi }
+  LONGEST_LINE_NUMBER = '999999';
+begin
+  var Units: TArray<string>:= [];
+  var Codes: TArray<string>:= [];
+  for var I: Integer:= 0 to FCallers.Items.Count - 1 do
+  begin
+    Units:= Units + [FCallers.Items[I].Caption];
+    if FCallers.Items[I].SubItems.Count > 1 then Codes:= Codes + [FCallers.Items[I].SubItems[1]];
+  end;
+  FCallers.Columns[0].Width:= FitWidth(FCallers, Units, UNIT_COL_W, CELL_PAD);
+  FCallers.Columns[1].Width:= FitWidth(FCallers, [LONGEST_LINE_NUMBER], LINE_COL_W, CELL_PAD);
+  Result:= FCallers.Columns[0].Width + FCallers.Columns[1].Width;
+  { a long code line ends with an ellipsis rather than widening the popup past the screen }
+  FCallers.Columns[2].Width:= Max(ScaleValue(CODE_COL_W), Min(FitWidth(FCallers, Codes, CODE_COL_W, CELL_PAD), pMax - Result));
+  Result:= Result + FCallers.Columns[2].Width;
+end;
 function TDragLintHoverForm.MaxPopupWidthAt(AX, AY: Integer): Integer;
 const
+  MIN_W       = 480;
   EDGE_MARGIN = 24; { keep a little air between the popup and the screen edge }
 var
   R: TRect;
 begin
-  R:= Screen.MonitorFromPoint(Point(AX, AY), mdNearest).WorkareaRect;
-  Result:= (R.Right - R.Left) - EDGE_MARGIN;
-  if Result < 480 then Result:= 480; { pathological tiny display -- keep it usable }
+  R:= WorkAreaAt(Point(AX, AY));
+  Result:= (R.Right - R.Left) - ScaleValue(EDGE_MARGIN);
+  if Result < ScaleValue(MIN_W) then Result:= ScaleValue(MIN_W); { pathological tiny display -- keep it usable }
 end;
 
-procedure TDragLintHoverForm.PlaceAndShow(X, Y, W, H: Integer);
-{ v0.94: the final size + on-screen placement + no-steal-focus show, factored
-  out of the string ShowAt so the structured ShowAt shares the EXACT same
-  window mechanics (dwell-timer start, WS_EX_NOACTIVATE topmost show, and the
-  capture/restore-foreground+focus dance that keeps the editor caret alive).
-  Callers pass the already-computed W/H; anchor state (FAnchorDismiss/
-  FDwellAnchor) is set by the caller before this runs. }
+procedure TDragLintHoverForm.PlaceAt(X, Y, W, H: Integer);
+{ v0.94: the final size + on-screen placement, factored out of the string LayoutAt
+  so the structured one shares it. Callers pass the already-computed size of the
+  CLIENT area; anchor state (FAnchorDismiss/FDwellAnchor) is set by the caller. }
 var
-  MonR   : TRect  ;
-  AvailH : Integer;
+  MonR: TRect;
 begin
   { v0.94.1: expand to fit the content, but never past the screen. First try to
     grow DOWNWARD from Y; if the content is taller than the space below, pull the
@@ -2006,56 +2061,26 @@ begin
   { Use the work area of the monitor the popup actually lands on. SPI_GETWORKAREA
     reports the PRIMARY monitor only, so on a multi-monitor desk a popup on the
     secondary screen was clamped against the wrong rectangle. }
-  MonR:= Screen.MonitorFromPoint(Point(X, Y), mdNearest).WorkareaRect;
-  begin
-    { HEIGHT FIRST, because whether a VERTICAL SCROLLBAR appears is decided
-      here, and that decision changes the width we need.
+  MonR:= WorkAreaAt(Point(X, Y));
+  { the sizing frame lies outside the client area }
+  Inc(H, Height - ClientHeight);
+  { THE SHRINKING-POPUP LOOP (owner, 2026-08-19). When the content is taller than
+    the work area the height is clamped and the body raises a vertical scrollbar.
+    That bar eats SM_CXVSCROLL pixels of the body's WIDTH, which pushes more lines
+    past the right edge, which raises the HORIZONTAL bar, which eats SM_CYHSCROLL
+    of the height. So the width the bar takes is bought back here. FBody has
+    WordWrap=False, so a wider window does not change the line count and cannot
+    invalidate the height just computed. }
+  if H > MonR.Height then Inc(W, BarSize(SM_CXVSCROLL));
+  Inc(W, Width - ClientWidth);
+  BoundsRect:= PopupBounds(Point(X, Y), W, H, MonR);
+end;
 
-      THE SHRINKING-POPUP LOOP (owner, 2026-08-19). When the content is taller
-      than the work area H is clamped and the body raises a vertical scrollbar.
-      That bar eats SM_CXVSCROLL pixels of the body's WIDTH, which pushes more
-      lines past the right edge, which raises the HORIZONTAL bar, which eats
-      SM_CYHSCROLL of the height -- so the window that was already too small to
-      hold the text ends up holding even less of it. Each bar makes the other
-      more likely. The sizing above measured the text but never paid for the
-      furniture its own clamp was about to add. }
-    AvailH:= MonR.Bottom - Y;            { space below the anchor }
-    if H > AvailH then
-    begin
-      { not enough room below -- move the top up so the bottom sits on the edge }
-      Y:= MonR.Bottom - H;
-      if Y < MonR.Top then
-      begin
-        { still taller than the whole work area -- pin to the top and clamp H so
-          the popup exactly fills the work area height (scrollbar takes over). }
-        Y:= MonR.Top;
-        H:= MonR.Bottom - MonR.Top;
-        { The clamp above IS the decision to scroll. Buy back the width that
-          bar will take, so the text keeps the same usable columns it had
-          before the popup got tall. FBody has WordWrap=False, so a wider
-          window does not change the wrapped line count and cannot invalidate
-          the height just computed -- it only stops the horizontal bar being
-          raised for lines that would otherwise have fitted. }
-        Inc(W, GetSystemMetrics(SM_CXVSCROLL));
-      end;
-    end;
-
-    { Width LAST, so the widening above is still subject to the screen. Width
-      was once never clamped -- only nudged left -- so a popup wider than the
-      work area ran off the right edge (X hit MonR.Left and W stayed
-      oversized). }
-    if W > MonR.Right - MonR.Left then W:= MonR.Right - MonR.Left;
-    if X + W > MonR.Right then X:= MonR.Right - W;
-    if X < MonR.Left then X:= MonR.Left;
-  end;
-  Width := W;
-  Height:= H;
-  Left:= X;
-  Top := Y;
-  FAnchor.X:= X;
-  FAnchor.Y:= Y;
-
+procedure TDragLintHoverForm.ShowPlaced;
+begin
+  FAnchor:= BoundsRect.TopLeft;
   FShowTickMs:= GetTickCount;
+  FOpenedAway:= not FAnchorDismiss and not IsPointerNear(OPENED_NEAR);
   FWatchTimer.Enabled:= True;
   { v0.47: show WITHOUT stealing keyboard focus so the user can keep typing.
     WS_EX_NOACTIVATE (CreateParams) is not enough on its own: Visible:=True uses
@@ -2074,14 +2099,22 @@ end; // procedure
 
 procedure TDragLintHoverForm.ShowAt(
   X, Y: Integer; const AModel: TDragLintHoverModel; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer);
+begin
+  LayoutAt(X, Y, AModel, ACallers, AAnchorDismiss, AAnchorX, AAnchorY);
+  ShowPlaced;
+end;
+
+procedure TDragLintHoverForm.LayoutAt(
+  X, Y: Integer; const AModel: TDragLintHoverModel; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer);
 const
-  MAX_W = 1200;
-  { v0.94.1: MAX_H is a generous ceiling -- PlaceAndShow clamps the final rect to
-    the monitor work area, so a tall popup shrinks to the screen edge rather than
-    running off it. We size to the ACTUAL content (below) so no scrollbar is
-    needed when there is room; only when content genuinely exceeds the screen
-    does the scrollbar appear. }
-  MAX_H = 1200;
+  { pixels at 96 dpi }
+  TEXT_PAD  = 70;
+  MIN_W     = 480;
+  MIN_H     = 120;
+  TITLE_PAD = 6;
+  BODY_PAD  = 12;
+  GRID_MAX  = 360;
+  EDGE      = 2;
   PAD   = 8;
 var
   I       : Integer  ;
@@ -2096,8 +2129,7 @@ var
   HasTrailer: Boolean;
 begin
   FAnchorDismiss:= AAnchorDismiss;
-  if AAnchorX >= 0 then FDwellAnchor:= Point(AAnchorX, AAnchorY)
-  else FDwellAnchor:= Point(X, Y);
+  FDwellAnchor:= if AAnchorX <> HOVER_NO_ANCHOR then Point(AAnchorX, AAnchorY) else Point(X, Y);
 
   { Render the colored, selectable Help-Insight body (sets FStructured := True,
     FModelQName/FModelDefLine for the clickable header). The caller count drives
@@ -2181,16 +2213,15 @@ begin
     then add a scrollbar's width and a couple of pixels regardless. Paying for
     a bar that turns out not to be needed costs a few pixels of air; not paying
     for one that IS needed costs the bar, and then the second bar it provokes. }
-  W:= MeasureTextWidth(Cands, True) + 70 + GetSystemMetrics(SM_CXVSCROLL) + 2;
-  if W < 480   then W:= 480;
+  W:= MeasureTextWidth(Cands, True) + ScaleValue(TEXT_PAD) + BarSize(SM_CXVSCROLL) + ScaleValue(EDGE);
+  if W < ScaleValue(MIN_W) then W:= ScaleValue(MIN_W);
   { #4: when the callers grid is shown, floor the width to fit ALL of its columns
     (+ a possible vertical scrollbar + borders) so there is NO horizontal
     scrollbar. Sum the actual column widths rather than hard-coding them. }
-  var ColsW: Integer:= 0;
-  for I:= 0 to FCallers.Columns.Count - 1 do ColsW:= ColsW + FCallers.Columns[I].Width;
+  var ColsW: Integer:= FitColumns(MaxPopupWidthAt(X, Y) - BarSize(SM_CXVSCROLL) - ScaleValue(PAD));
   if (Length(ACallers) > 0) then
   begin
-    var NeedW: Integer:= ColsW + GetSystemMetrics(SM_CXVSCROLL) + 8;
+    var NeedW: Integer:= ColsW + BarSize(SM_CXVSCROLL) + ScaleValue(PAD);
     if W < NeedW then W:= NeedW;
   end;
   { Cap on the SCREEN, not on a hardcoded 1200: "as wide as the message needs,
@@ -2207,22 +2238,12 @@ begin
   { #1: measure the true line height from the font, and the WRAPPED line count via
     EM_GETLINECOUNT, so the body is exactly as tall as its text -- no dead empty
     space between the last body line ("CALLED FROM (N)") and the callers grid. }
-  var LineH: Integer;
-  { Fully qualified: Winapi.Windows (used later for EM_* / GetSystemMetrics) also
-    declares a TBitmap RECORD that would shadow the VCL bitmap class here. }
-  var Bmp: Vcl.Graphics.TBitmap:= Vcl.Graphics.TBitmap.Create;
-  try
-    Bmp.Canvas.Font.Assign(FBody.Font);
-    LineH:= Bmp.Canvas.TextHeight('Wg');
-  finally
-    Bmp.Free;
-  end;
-  if LineH < 12 then LineH:= Abs(FBody.Font.Height) + 3;
+  var LineH: Integer:= LineHeight(FBody.Font);
 
   { v(hover-title): the title band is exactly one line plus a little air, and the
     hairline separator sits under it. Both are alTop, so the body gets whatever is
     left -- their heights therefore have to be part of the total below. }
-  TitleH:= LineH + 6;
+  TitleH:= LineH + ScaleValue(TITLE_PAD);
   FTitle.Height:= TitleH;
 
   var VisualLines: Integer:= FBody.Perform(EM_GETLINECOUNT, 0, 0);
@@ -2230,7 +2251,7 @@ begin
   if VisualLines < 3 then VisualLines:= 3;
   { Same rule vertically: the measured lines plus a horizontal bar's height and
     a couple of pixels, so the last line is never the one pushed out of view. }
-  BodyH:= VisualLines * LineH + 12 + GetSystemMetrics(SM_CYHSCROLL) + 2;
+  BodyH:= VisualLines * LineH + ScaleValue(BODY_PAD) + BarSize(SM_CYHSCROLL) + ScaleValue(EDGE);
 
   { THE VERTICAL SCROLLBAR BUG. FBody has WordWrap=False and ScrollBars=ssBoth, so
     a line wider than the client area raises a HORIZONTAL scrollbar -- which then
@@ -2243,8 +2264,8 @@ begin
     band is bold), and measuring them bold over-estimates the width and would
     reserve the strip when nothing overflows. The signature is excluded outright
     -- it lives in the title band now and is clipped there, not scrolled. }
-  if MeasureTextWidth(BodyCands, False) > (W - GetSystemMetrics(SM_CXVSCROLL) - 8) then
-    BodyH:= BodyH + GetSystemMetrics(SM_CYHSCROLL);
+  if MeasureTextWidth(BodyCands, False) > (W - BarSize(SM_CXVSCROLL) - ScaleValue(PAD)) then
+    BodyH:= BodyH + BarSize(SM_CYHSCROLL);
 
   if Length(ACallers) = 0 then
   begin
@@ -2256,37 +2277,36 @@ begin
     FCallers.Visible:= True;
     { Size the grid to EXACTLY fit its rows (+ a little chrome) so even a single
       caller is fully painted. }
-    var RowH: Integer:= Abs(FCallers.Font.Height) + 8;
-    if RowH < 18 then RowH:= 18;
+    var RowH: Integer:= FitHeight(FCallers, ROW_MIN_H, ROW_PAD_H);
     var Rows: Integer:= ShownCount + IfThen(HasTrailer, 1, 0);
     if Rows < 1 then Rows:= 1;
-    CallersH:= Rows * RowH + 8;
+    CallersH:= Rows * RowH + ScaleValue(PAD);
     { #2: if a horizontal scrollbar will still appear (columns wider than the
       client area -- e.g. when MAX_W capped the width below ColsW), reserve its
       height so it does not cover the last caller row. }
-    if ColsW > (W - GetSystemMetrics(SM_CXVSCROLL) - 6) then
-      CallersH:= CallersH + GetSystemMetrics(SM_CYHSCROLL);
-    if CallersH > 360 then CallersH:= 360;
+    if ColsW > (W - BarSize(SM_CXVSCROLL) - ScaleValue(PAD)) then
+      CallersH:= CallersH + BarSize(SM_CYHSCROLL);
+    if CallersH > ScaleValue(GRID_MAX) then CallersH:= ScaleValue(GRID_MAX);
     FCallers.Height:= CallersH;
   end;
 
   { Exact stack: title band + separator + body + grid + minimal border. }
-  H:= TitleH + FTitleSep.Height + BodyH + CallersH + 2;
-  if H < 120 then H:= 120;
+  H:= TitleH + FTitleSep.Height + BodyH + CallersH + ScaleValue(EDGE);
+  if H < ScaleValue(MIN_H) then H:= ScaleValue(MIN_H);
 
-  PlaceAndShow(X, Y, W, H);
+  PlaceAt(X, Y, W, H);
 end; // procedure
 
 { ---- public factory ---- }
 
 procedure ShowDragLintHover(
   const AHeader, ASummary: string; const ACallers: TArray<TDragLintCallerInfo>; AScreenX,
-  AScreenY: Integer; AAnchorDismiss: Boolean = False; AAnchorX: Integer = -1; AAnchorY: Integer = -1);
+  AScreenY: Integer; AAnchorDismiss: Boolean = False; AAnchorX: Integer = HOVER_NO_ANCHOR; AAnchorY: Integer = HOVER_NO_ANCHOR);
 var
   Form: TDragLintHoverForm;
 begin
   if (GCurrentHover <> nil) and GCurrentHover.Visible then Exit;
-  Form:= TDragLintHoverForm.Create(Application);
+  Form:= TDragLintHoverForm.CreateHover(Application, PPIAt(Point(AScreenX, AScreenY)));
   GCurrentHover:= Form;
   Form.ShowAt(AScreenX, AScreenY, AHeader, ASummary, ACallers, AAnchorDismiss, AAnchorX, AAnchorY);
 end;
@@ -2301,12 +2321,12 @@ end;
 
 procedure ShowDragLintHover(
   const AModel: TDragLintHoverModel; const ACallers: TArray<TDragLintCallerInfo>; AScreenX,
-  AScreenY: Integer; AAnchorDismiss: Boolean = False; AAnchorX: Integer = -1; AAnchorY: Integer = -1);
+  AScreenY: Integer; AAnchorDismiss: Boolean = False; AAnchorX: Integer = HOVER_NO_ANCHOR; AAnchorY: Integer = HOVER_NO_ANCHOR);
 var
   Form: TDragLintHoverForm;
 begin
   if (GCurrentHover <> nil) and GCurrentHover.Visible then Exit;
-  Form:= TDragLintHoverForm.Create(Application);
+  Form:= TDragLintHoverForm.CreateHover(Application, PPIAt(Point(AScreenX, AScreenY)));
   GCurrentHover:= Form;
   Form.ShowAt(AScreenX, AScreenY, AModel, ACallers, AAnchorDismiss, AAnchorX, AAnchorY);
 end;
@@ -2325,18 +2345,18 @@ function IsMouseOverDragLintHover: Boolean;
 { v0.42: True when the cursor is within the visible hover popup (+ a small
   margin). Lets the dwell tracker close the popup when the mouse leaves the
   editor WITHOUT killing the interactive menu popup the user is reaching for. }
-var
-  Pt: TPoint;
-  R : TRect ;
 begin
-  Result:= False;
-  if (GCurrentHover = nil) or not GCurrentHover.Visible then Exit;
-  if not GetCursorPos(Pt) then Exit;
-  R:= GCurrentHover.BoundsRect;
-  InflateRect(R, 12, 12);
-  Result:= PtInRect(R, Pt);
+  Result:= (GCurrentHover <> nil) and GCurrentHover.Visible and (GCurrentHover.FOpenedAway or GCurrentHover.IsPointerNear(POINTER_MARGIN));
 end;
 
+function TDragLintHoverForm.IsPointerNear(pMargin: Integer): Boolean;
+var
+  Pt: TPoint;
+begin
+  var Area: TRect:= BoundsRect;
+  InflateRect(Area, ScaleValue(pMargin), ScaleValue(pMargin));
+  Result:= GetCursorPos(Pt) and PtInRect(Area, Pt);
+end;
 initialization
 
 finalization

@@ -142,6 +142,7 @@ uses
   , FeatureGen.Json
   , FeatureGen.HelpText
   , FeatureGen.Live
+  , FeatureGen.RuleExamples
   ;
 
 function YamlScalar(const pValue: string): string; forward;
@@ -1091,7 +1092,7 @@ end;
 
 procedure GenerateSite(const pRepo: string; const pFmt: TSiteFormat; const pReg: TRegistry; const pW: TOutputWriter; const pPages: TSitePages);
 var
-  lLeaf: string;
+  lLeaf, lIndex: string;
   lInc: TArray<TFeatureEntry>;
   lE: TFeatureEntry;
   lImgs: TArray<TImageRef>;
@@ -1116,7 +1117,10 @@ begin
     for lImg in lImgs do
       pW.PutBinary('features\' + lImg.Target, TPath.Combine(pRepo, lImg.Source));
   end;
-  pW.Put('index.md', IndexMd(pFmt, pReg, lInc), 'index.md');
+  lIndex := IndexMd(pFmt, pReg, lInc);
+  if BuildRuleExamplesSite(pRepo, pFmt.Product, pW) then
+    lIndex := lIndex + '## Delphi by example'#10#10'[Rule examples](rule-examples/index.md): one wrong and one right Delphi example for each lint rule.'#10;
+  pW.Put('index.md', lIndex, 'index.md');
   pW.Put('index.json', IndexJson(pFmt, pReg, lInc), 'index.json');
   pW.Put('cli.md', CliMd(pFmt, lInc, pReg.FlagAliases), 'cli.md');
   pW.Put('ide.md', IdeMd(pFmt, lInc), 'ide.md');

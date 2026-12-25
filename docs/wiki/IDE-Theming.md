@@ -24,6 +24,16 @@ message, question and input box the plugin shows.
 - **Dialogs.** Messages, questions and input boxes are VCL windows themed like the rest. The native Windows
   message and task dialogs never follow a dark IDE theme, so drag-lint no longer uses them.
 
+## Size and place
+
+- **Display scaling.** Every window the plugin builds is laid out for the scaling of its monitor (100 %, 125 %, 150 %, 200 %):
+  Completion, Hover, the parameter hint, Structure, Find Usages, Search, Uses & Deps, Lint Options, the help line and the
+  status strip. A docked or floating panel that you drag to a monitor with another scaling is laid out again, also the tabs
+  you have not opened yet. Buttons, lists and rows get their size from their text and font.
+- **Long texts.** Where a narrow dock has no room, a text ends with `...` and its hint shows all of it.
+- **Pop-ups.** Completion, Hover, the parameter hint and the lint hint open on the monitor of the editor, inside its work
+  area (beside the task bar), also on a monitor left of or above the main one. A command started from the keyboard while the
+  mouse is on another monitor opens its pop-up at the caret.
 ## Not covered here
 
 The separate programs drag-lint starts (drag-lint-view.exe, dl-console.exe, dl-field-repo.exe,
@@ -39,3 +49,8 @@ hard-coded. Units that cannot see ToolsAPI (they are linked into test programs) 
 `DragLint.Plugin.ThemeHook` (`ThemeForm`, `ThemeColor`, `ThemeStatusColor`, `ThemeUiFont`, `ThemeCodeFont`,
 `IdeShowMessage`, `IdeMessageDlg`, `IdeInputQuery`, `IdeChoiceDlg`); `DragLint.Plugin.Theme` installs the
 real implementation inside the IDE. A justified exception carries `theme-ok:` and a reason on the line.
+
+Layout has its own guard: DLTester area `v280idedpi28` builds the windows without RAD Studio at 96, 120, 144 and 192 dpi, moves
+the panels from each to each other, and measures every text against its control. A window built in code starts with
+`CreateScaledNew` (ThemeHook), takes its measures from `ScaleValue`, `FitWidth` and `FitHeight`, is put into its dock tab with
+`EmbedForm`, and places itself with `PopupBounds` (all in `DragLint.Plugin.WindowFit`).

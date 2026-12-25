@@ -209,9 +209,9 @@ begin
         Assert.IsTrue(App.ViewCount('lvFileFindings') > 1, 'all rows are back');
         App.SetText('edtFileSymbol', 'uSmall.TShape.Draw');
         App.Click('btnFileSymbol');
-        Assert.IsTrue(App.WaitViewCount('lvFileCallers', 1), 'SmallHello calls it');
-        Assert.IsTrue(App.WaitViewCount('lvFileCallees', 1), 'it calls Move');
-        Assert.IsTrue(App.WaitViewCount('lvFileUsages', 2), 'its declaration and one call');
+        Assert.IsTrue(App.WaitTreeCount('tvCallView', 7), 'five branches, SmallHello calls it, it calls Move');
+        Assert.IsTrue(App.WaitViewCount('lvFileUsages', 2), 'its declaration and one call, not ' + App.ViewCount('lvFileUsages').ToString);
+        App.SelectPage('pcFile', 1);
         App.DoubleClickRow('lvFileUsages', 1);
         Assert.IsTrue(WaitLog(Scratch('unit.log'), 'uSmall.pas:22'), 'the call opens in the editor');
         App.SetText('edtFileLine', '13');

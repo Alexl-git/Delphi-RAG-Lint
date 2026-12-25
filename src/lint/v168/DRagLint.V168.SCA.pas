@@ -372,6 +372,8 @@ type
     function InheritedTarget(const ANode: TTSNode; const AOwnName: string; out AStmt: TTSNode): string;
     procedure CollectInherited(const ANode: TTSNode; APath: TList<TTSNode>; ACalls: TList<TNodePath>);
     function Exclusive(const APathA, APathB: TArray<TTSNode>): Boolean;
+    function SameArguments(const ACallA, ACallB: TTSNode): Boolean;
+    function GuardOf(const APath: TArray<TTSNode>; AFrom: Integer): string;
     procedure CheckInherited(const ADef: TTSNode);
   public
     constructor Create(const AFile: string; const ASrc: TBytes);
@@ -537,6 +539,11 @@ begin
   if LKind = 'try' then
     for var I: Integer:= 0 to LCommon.ChildCount - 1 do
       if LCommon.Child(I).NodeType = 'kExcept' then Exit(True);
+  { 2.8: `if X then inherited; .. if not X then inherited;`, or a flag that says whether the first call ran }
+  var LGuardA: string:= GuardOf(APathA, K);
+  var LGuardB: string:= GuardOf(APathB, K);
+  if (LGuardA <> '') and (LGuardB <> '') and ((LGuardA = 'not' + LGuardB) or (LGuardB = 'not' + LGuardA)) then Exit(True);
+  if TRegEx.IsMatch(LGuardB, '^not\w*(inherited|called|done|handled)\w*$') then Exit(True);
   { the earlier call is conditional below the shared node, and its branch leaves the routine }
   for var I: Integer:= K to High(APathA) do
   begin
@@ -545,6 +552,23 @@ begin
       Exit(TRegEx.IsMatch(MaskCode(CmpText(FSrc, APathA[K])), RX_LEAVES, [roIgnoreCase]));
   end;
   Result:= False;
+end;
+
+{ 2.8: False when both calls write their arguments and the arguments differ: two pieces of work, not one done twice. }
+function TScaRun.SameArguments(const ACallA, ACallB: TTSNode): Boolean;
+begin
+  var LA: string:= TRegEx.Replace(LowerCase(CmpText(FSrc, ACallA)), '\s', '');
+  var LB: string:= TRegEx.Replace(LowerCase(CmpText(FSrc, ACallB)), '\s', '');
+  Result:= (LA = LB) or not (LA.Contains('(') and LB.Contains('('));
+end;
+
+{ 2.8: the condition of the first `if` on APath from AFrom on, lower case without blanks and parentheses; '' when there is none. }
+function TScaRun.GuardOf(const APath: TArray<TTSNode>; AFrom: Integer): string;
+begin
+  Result:= '';
+  for var I: Integer:= AFrom to High(APath) do
+    if MatchStr(APath[I].NodeType, ['if', 'ifElse']) then
+      Exit(TRegEx.Replace(LowerCase(CmpText(FSrc, APath[I].ChildByField('condition'))), '[\s()]', ''));  // dl:ok regex-created-in-loop@3180 -- REVIEWED 2026-12-25: the statement leaves the loop, so it runs once
 end;
 
 procedure TScaRun.CheckInherited(const ADef: TTSNode);
@@ -569,7 +593,7 @@ begin
     begin
       if LTargets[B] = '' then Continue;
       for var A: Integer:= 0 to B - 1 do
-        if (LTargets[A] = LTargets[B]) and not Exclusive(LCalls[A], LCalls[B]) then
+        if (LTargets[A] = LTargets[B]) and SameArguments(LStmts[A], LStmts[B]) and not Exclusive(LCalls[A], LCalls[B]) then
         begin
           FOut.Add(CmpFinding(FFile, RULE_INHERITED_TWICE, SEV_WARNING,
             Format('inherited %s is called a second time in this method (first call at line %d)',

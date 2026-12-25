@@ -297,10 +297,11 @@ end;
 procedure TDLFixStoreFixesTest.ScenarioEmpty;  // dl:ok duplicate-code@b9e3 -- REVIEWED 2026-12-03 DTEST1b: scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var L: TStoreCase:= NewCase(FWork, 'emptylive', ['unit uemptylive;', '', 'interface', '', 'type', '  TBox = class',
-    '  public', '    procedure AfterConstruction; override;', '    procedure Hook;', '    procedure Run;', '  end;', '',
+    '  public', '    procedure AfterConstruction; override;', '    procedure Hook;', '    procedure Tail;', '    procedure Run;', '  end;', '',
     'implementation', '', 'procedure TBox.AfterConstruction;', 'begin', 'end;', '', 'procedure TBox.Hook;', 'begin', 'end;',
-    '', 'procedure TBox.Run;', 'begin', '  Hook;', 'end;', '', 'end.']);
+    '', 'procedure TBox.Tail;', 'begin', 'end;', '', 'procedure TBox.Run;', 'begin', '  Hook;', '  Tail;', 'end;', '', 'end.']);
   var LBefore: string:= TFile.ReadAllText(L.FileName);
+  { 2.8: the override is no finding any more; the two called bodies are }
   Rec('emptylive.fires', 'rule fires twice', Fires(L, 'empty-procedure-body', nil) = 2);
   FixOnce(L, 'empty-procedure-body', nil);
   Rec('emptylive.same', 'override and called empty bodies must stay', TFile.ReadAllText(L.FileName) = LBefore);

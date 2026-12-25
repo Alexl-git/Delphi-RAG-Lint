@@ -1,3 +1,5 @@
+; 2.8: silent for a caption or a message ('&Password', 'Password:', several words), a mask character, a GUID, and a name that says it is one
+; (PasswordRequired, PasswordHint). LN_authToken = 'authToken' is a table of names.
 ; A const initialised to a string literal whose name looks like a secret
 ; (password, token, api key, ...) bakes a credential into the binary (CWE-798).
 ; Load it from configuration / a secret store instead. Same rule id as the
@@ -30,4 +32,7 @@
   (#not-match? @name "(?i)^(key|field|json|prop|property|col|column|attr|attribute|param|header|hdr)_")
   (#not-match? @val "^''$")
   (#not-match? @val "\\$\\(")
-  (#not-match? @val "\\.\\.\\."))
+  (#not-match? @val "\\.\\.\\.")
+  (#not-match? @val "^'(&.*|.*[:?]\\s*|[*\\s]*|.|.*[A-Za-z]{2,}\\s+[A-Za-z]{2,}.*|[{]?[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-.*)'$")
+  (#not-match? @name "(?i)(required|label|caption|hint|prompt|msg|message|error|char|text|title|name|field|param|url|path|format|mask)$")
+  (#not-harmless? @val "names-itself" @name))

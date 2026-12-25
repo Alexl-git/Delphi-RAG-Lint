@@ -1427,7 +1427,7 @@
             }
           ],
           "helpOrder": 99,
-          "help": ["  drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|Debug] [--in <file.pas> [--db <file.sqlite>]]   (diagnostic: print the resolved define profile, one symbol per line; --in prints the profile of the owning project's active build)"]
+          "help": ["  drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|Debug] [--in <file.pas> [--db <file.sqlite>]] [--json]   (diagnostic: print the resolved define profile, one symbol per line; --in prints the profile of the owning project's active build)"]
         }
       ],
       "audience": "both",
@@ -1447,10 +1447,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "cf368d7fd0c945248a83ef5fa073337a0c9f247a443f4e96d5ffce854efa16b1"
+        "build": "2.6.0",
+        "surfaceHash": "0cbca240ae405c3fc0511330e88f35dcd20356eb98629f317429554f57e416b7"
       }
     },
     {
@@ -2377,7 +2377,7 @@
         {
           "type": "cli",
           "verb": "call-path",
-          "usage": "drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)",
+          "usage": "drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--run-time] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)",
           "flags": [
             {
               "name": "--from",
@@ -2399,6 +2399,10 @@
               "summary": "follow call edges only; ignore the type and uses edges."
             },
             {
+              "name": "--run-time",
+              "summary": "count run-time links as steps too: messages, timers, events, forms, threads, datasets (see flow). Not with --calls-only."
+            },
+            {
               "name": "--uses",
               "summary": "follow uses-clause edges as well."
             },
@@ -2413,7 +2417,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)", "                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index"]
+          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--run-time] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)", "                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index"]
         },
         {
           "type": "ide-menu",
@@ -2438,10 +2442,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "6452cd802f53a5416997794bbc75d01302e5345859acf8122ece166ca4788027"
+        "build": "2.6.0",
+        "surfaceHash": "96e62550033f30a3133f060b8b6d37f1b66a1e3f346a12a4f21f56dc8fdb64b4"
       }
     },
     {
@@ -3317,20 +3321,20 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.7.0",
-      "summary": "Shows what can run after a routine, through calls, window messages, timers and event properties",
+      "summary": "Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets",
       "intro": "Read this when a click or a call does more than its code shows: flow lists what can run after a routine, also through PostMessage, a timer or an event property, with place, condition and delay.",
       "help": {
-        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), and a call through an event property. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed.",
+        "what": "`drag-lint flow --from <routine> --db <index>` prints a tree of what can run after a routine. Beside the direct calls it follows the links a call graph does not have: a window message to the method declared with `message`, a timer to its `OnTimer` handler (also from a binary form file), a call through an event property, the events of a form (`Show` to `OnShow`), a thread (`Resume` to `Execute`, `Synchronize`) and a dataset (`Post` to `AfterPost`). A value for a dataset field leads to its `OnValidate` and `OnChange`, leaving an edited row to the `Post` the dataset does by itself, and a new `Width` or `Align` to `OnResize`. Every link has its kind, file and line, the condition around it, the delay of a timer and a confidence. Work that runs a second time is marked `<< repeated`. A target that is only known at run time gets its own line. With `--to` only the shortest way to one routine is printed.",
         "when": "Use it when something runs twice, runs late or runs although nobody calls it: a refresh after a button, a grid that reloads, a dialog that appears by itself. The usual answer is a message or a timer, and find-callers shows none of them.",
-        "example": "```text\ndrag-lint flow --from TAutoCompleter.Create --depth 2 --only-project --db src\\delphi-plugin\\_D-RAG\\dclDragLintWizard.sqlite\n```\n\nprints:\n\n```text\nDragLint.Plugin.AutoComplete.TAutoCompleter.Create  DragLint.Plugin.AutoComplete.pas:146\n  timer   FTimer after 100 ms -> DragLint.Plugin.AutoComplete.TAutoCompleter.OnTick  DragLint.Plugin.AutoComplete.pas:167  [line 152]\n    call    DragLint.Plugin.Telemetry.DLT  DragLint.Plugin.Telemetry.pas:73  [line 175, x2]  ..\n    call    DragLint.Plugin.Editor.InvokeCompletionAuto  DragLint.Plugin.Editor.pas:2830  [line 182]  if CaretPrecededByDot  ..\n```",
-        "flags": "`--from <routine>` is a bare or qualified name; when several routines have it, they are listed and the exit code is 2. `--to <routine>` prints only the shortest way there; exit code 1 means there is none. `--depth N` is the number of steps (default 6, with `--to` 20). `--only-project` leaves out library calls and messages without a handler. `--json` prints the schema `flow/1`. `--db PATH` is required."
+        "example": "```text\ndrag-lint flow --from TAutoCompleter.Create --depth 2 --only-project --db src\\delphi-plugin\\_D-RAG\\dclDragLintWizard.sqlite\n```\n\nprints:\n\n```text\nDragLint.Plugin.AutoComplete.TAutoCompleter.Create  DragLint.Plugin.AutoComplete.pas:146\n  timer   FTimer after 100 ms -> DragLint.Plugin.AutoComplete.TAutoCompleter.OnTick  DragLint.Plugin.AutoComplete.pas:167  [line 152]\n    call    DragLint.Plugin.Telemetry.DLT  DragLint.Plugin.Telemetry.pas:73  [line 175, x2]  ..\n    call    DragLint.Plugin.Editor.InvokeCompletionAuto  DragLint.Plugin.Editor.pas  [line 182]  if CaretPrecededByDot  ..\n```",
+        "flags": "`--from <routine>` is a bare or qualified name; when several routines have it, they are listed and the exit code is 2. `--to <routine>` prints only the shortest way there; exit code 1 means there is none. `--depth N` is the number of steps (default 6, with `--to` 20). `--min-confidence medium` leaves out the candidates. `--only-project` leaves out library calls and messages without a handler. `--json` prints the schema `flow/1`. `--db PATH` is required."
       },
       "wikiPage": "flow",
       "surfaces": [
         {
           "type": "cli",
           "verb": "flow",
-          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties; exit 1 = no way to --to)",
+          "usage": "drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to)",
           "flags": [
             {
               "name": "--from",
@@ -3348,6 +3352,11 @@
               "summary": "steps to follow; default 6, with --to 20."
             },
             {
+              "name": "--min-confidence",
+              "arg": "high|medium|low",
+              "summary": "lowest confidence to list; medium leaves out the candidates. Default low. A target only known at run time is always listed."
+            },
+            {
               "name": "--only-project",
               "summary": "leave out library calls and messages without a handler in the project."
             },
@@ -3362,7 +3371,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links are listed, not followed; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it"]
+          "help": ["  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)", "                               2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above", "                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it"]
         }
       ],
       "audience": "both",
@@ -3385,7 +3394,7 @@
         "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "841522f6df395a1e20d89d5d2a148dbda375c1a354d5c5dbf2591b89418d03be"
+        "surfaceHash": "d1430d7c0a9d3ec5595e885f4935eec01f22353e2f6ad30ac72e676b12b5d49f"
       }
     },
     {
@@ -4382,6 +4391,95 @@
       }
     },
     {
+      "id": "query-border-links",
+      "title": "query border-links",
+      "group": "search-navigation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "Shows which program sends a constant over a pipe, socket or message and which one handles it",
+      "intro": "Read this when two programs talk through commands: border-links shows who sends a constant, who acts on it in the other program, and which commands have only one side.",
+      "help": {
+        "what": "`drag-lint query border-links --group <name>` looks at a set of constants in every project of a group. A client that sends `cmdLoad` and a server with `case Command of cmdLoad:` have no call between them; the constant is the link. For each constant it lists the places that send it (passed to a routine, stored in a field) and the places that act on it (case label, range, comparison, set, dictionary or table with a handler, attribute), each with program, file and line. A constant has one of these states: linked; sent, no handler in the group; handled, nobody in the group sends it; sent and handled by the same programs; used by nobody. The MCP tool is `border_links`.",
+        "when": "Use it before you change or remove a command, and to find commands that are dead on one side. The engine cannot see that two programs are connected: you name the constants with `--qname`, or declare them once in the manifest under `indexes.protocols`. A link does not prove that a message arrives.",
+        "example": "```text\ndrag-lint query border-links --group app --qname commands\n```\n\nprints:\n\n```text\ncommands = uProto.TCommand, over named pipe\n  1 linked:\n    cmdLoad  over named pipe\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 10)  [passed to uProto.TChannel.Send]  in Client\n      handled by  uServer.TServer.Handle  (...\\server\\uServer.pas, line 51)  [case]  in Server\n  1 sent, no handler in the group:\n    cmdLost\n      sent by     uClient.Load  (...\\client\\uClient.pas, line 11)  [passed to uProto.TChannel.Send]  in Client\n```\n\n(paths shortened)",
+        "flags": "`--group <name|x.groupproj|all>` is required. `--qname` is a protocol of the manifest, an enum (`Unit.TEnum`) or the constants of a unit whose names begin alike (`Unit.PREFIX*`); without it all declared protocols are answered. `--name <constant>` keeps one constant. `--only <states>` keeps constants with these states: `linked`, `no-handler`, `no-sender`, `same-side`, `unused` (comma list). `--platform`, `--config` and `--json` as for `query find-callers --group`. Exit code 1 means that no constant has such a state."
+      },
+      "wikiPage": "query-border-links",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "query",
+          "sub": "border-links",
+          "usage": "drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
+          "flags": [
+            {
+              "name": "--group",
+              "arg": "<name|x.groupproj|all>",
+              "summary": "the projects to ask: a group of the manifest, a .groupproj, or all project sections."
+            },
+            {
+              "name": "--qname",
+              "arg": "<protocol|Unit.TEnum|Unit.PREFIX*>",
+              "summary": "a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols."
+            },
+            {
+              "name": "--name",
+              "arg": "<constant>",
+              "summary": "only this constant."
+            },
+            {
+              "name": "--only",
+              "arg": "<states>",
+              "summary": "comma list of linked, no-handler, no-sender, same-side, unused; default all but unused."
+            },
+            {
+              "name": "--platform",
+              "arg": "win32|win64",
+              "summary": "the platform of a .groupproj member."
+            },
+            {
+              "name": "--config",
+              "arg": "<manifest>",
+              "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON."
+            }
+          ],
+          "helpOrder": 4,
+          "help": ["  drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]", "                               2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname", "                               states for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)"]
+        },
+        {
+          "type": "mcp",
+          "tool": "border_links"
+        }
+      ],
+      "audience": "both",
+      "requires": ["index"],
+      "questions": [
+        {
+          "ask": "Which routine of the server handles the command my client sends?",
+          "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --name <command>"
+        },
+        {
+          "ask": "Which commands are handled and never sent?",
+          "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --only no-sender"
+        },
+        {
+          "ask": "Which commands does no program handle?",
+          "command": "drag-lint query border-links --group <group> --qname <Unit.TCommand> --only no-handler"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "26ddcd7b6f4d58bd103b844c79138a8c6757c08c1e68a0b317ee30baab665934"
+      }
+    },
+    {
       "id": "query-descendants",
       "title": "query descendants",
       "group": "search-navigation",
@@ -4453,7 +4551,7 @@
       "summary": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
       "intro": "Read this to see who calls a routine. Give it the bare member name; with --resolved it keeps only precise, resolved callers and also shows who reads or writes a property or field. With `--receiver-type <mask>` (1.65) it keeps only the call sites whose receiver's static type matches, library-bound sites included; the MCP find_callers tool takes receiver_type.",
       "help": {
-        "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. A site that takes the routine's address (`P := Handler`, `@Handler`) and does not call it is marked `[address]`; `--calls-only` leaves those sites out. A `.dfm` event or component binding is not a call: an event row is marked `[event-binding]`, and `--resolved` lists bindings under `dfm bindings:`. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers` (with `calls_only`), which lists the same bindings.",
+        "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. A site that takes the routine's address (`P := Handler`, `@Handler`) and does not call it is marked `[address]`; `--calls-only` leaves those sites out. A `.dfm` event or component binding is not a call: an event row is marked `[event-binding]`, and `--resolved` lists bindings under `dfm bindings:`. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers` (with `calls_only`), which lists the same bindings. With `--group <name|x.groupproj|all>` (2.8) one question is put to the indexes of several projects and to the platform library: who calls a routine of a shared unit in every program that contains it, or who calls an RTL, VCL or third-party routine.",
         "when": "Use it before you change a routine's signature or behaviour, to see every place that would feel it. Give the bare name (`Post`), not `TOrder.Post`; use `--qname Unit.TClass.Method` for one exact routine.",
         "example": "```text\ndrag-lint query find-callers --name NoDbResolved --resolved --db src\\cli\\_D-RAG\\drag-lint.sqlite --context 2\n  DRagLint.CLI.Common.NoDbResolved:\n    DRagLint.CLI.DoCheckAst  (...\\src\\cli\\DRagLint.CLI.pas, in DoCheckAst)  [certain]\n    DRagLint.CLI.DoContext  (...\\src\\cli\\DRagLint.CLI.pas, in DoContext)  [certain]\n```\n\nprints each caller with file, line and how certain the link is, followed by the source lines around the call (shortened here).",
         "flags": "`--name <callee>` or `--qname <Unit.TClass.Method>` (the same as `--resolved`); `--resolved` precise callers only; `--calls-only` calls only (no address site, `.dfm` binding or `[callback]` row); `--receiver-type <type|qname|mask>`; `--context N` lines of source; `--dl-only` answers from the reproducible DL edges alone; `--db` and `--json`."
@@ -4501,6 +4599,36 @@
               "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
             },
             {
+              "name": "--group",
+              "arg": "<name|x.groupproj|all>",
+              "summary": "ask the indexes of a group of projects together: a group of the manifest, a .groupproj, or all project sections; each row names its indexes."
+            },
+            {
+              "name": "--in",
+              "arg": "<file>",
+              "summary": "with --group: ask about the symbol at --line and --col of this file."
+            },
+            {
+              "name": "--line",
+              "arg": "N",
+              "summary": "line of the place, counted from 1."
+            },
+            {
+              "name": "--col",
+              "arg": "N",
+              "summary": "column of the place, counted from 1."
+            },
+            {
+              "name": "--platform",
+              "arg": "win32|win64",
+              "summary": "with --group: the platform whose library is asked."
+            },
+            {
+              "name": "--config",
+              "arg": "<manifest>",
+              "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
+            },
+            {
               "name": "--receiver-type",
               "arg": "<type|qname|mask>",
               "summary": "only calls whose receiver has this type (type name, qualified name or mask)."
@@ -4508,14 +4636,10 @@
             {
               "name": "--all",
               "summary": "process every project or section of the manifest instead of one."
-            },
-            {
-              "name": "--all",
-              "summary": "process every project or section of the manifest instead of one."
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under \"dfm bindings:\" (--json \"mode\": \"event-binding\", \"confidence\": \"dfm\")", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under \"dfm bindings:\" (--json \"mode\": \"event-binding\", \"confidence\": \"dfm\")", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query find-callers --group <name|x.groupproj|all> (--name <n> | --qname <Q> | --in <file> --line N --col N) [--platform win32|win64] [--config <manifest>] [--calls-only] [--json]", "                               2.8: one answer over the indexes of several projects and the platform library. name = a group of the manifest: \"indexes\": {\"groups\": {\"app\": [\"Client\", \"Server\"]}}; all = every project section", "                               a caller row names every index that holds it; a symbol or caller that several indexes hold counts once; a library routine (RTL, VCL, third party) is answered with its declaration and the callers of every project", "                               --in/--line/--col: the symbol at that place, a call or a declaration; an index that is missing, stale, older than the engine or built without the library is said with its repair, and the answer is marked INCOMPLETE", "                               --json: {group, platform, complete, notice, indexes[], targets[{name, signature, file, line, declaredIn[], callers{total, rows[]}}]}; exit 0 found, 1 not found, 2 no such group or --db given", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -4533,14 +4657,18 @@
         {
           "ask": "Only the precise, resolved callers?",
           "command": "drag-lint query find-callers --name <callee-name> --resolved --db <db>"
+        },
+        {
+          "ask": "Who calls this routine in all my projects?",
+          "command": "drag-lint query find-callers --qname <Unit.TClass.Method> --group all"
         }
       ],
       "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "c955930ba1870a2dfcdc3f0a1970c02795fc40f9573f04f0a2ed364ff386d2d7"
+        "surfaceHash": "d7d2983939d09f08e7367b21c71e8953d7d5a62d2ed36ed7893ec330f29dbfb7"
       }
     },
     {
@@ -6239,7 +6367,7 @@
           "type": "cli",
           "verb": "find-deadcode",
           "example": "drag-lint find-deadcode --db <file.sqlite>",
-          "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]",
+          "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]",
           "flags": [
             {
               "name": "--kind"
@@ -6271,10 +6399,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "0598673e3eb0ae3c574bf0d515e0234873ab8d88b83e1f9dd2876552766a750c"
+        "build": "2.6.0",
+        "surfaceHash": "e890c539df1f026e0c1d527dd3faab16479ee67ac0e004a91534f930dd999020"
       }
     },
     {
@@ -7717,6 +7845,36 @@
       }
     },
     {
+      "id": "v280-main-thread-deadlock",
+      "title": "Deadlock with the main thread lint rule (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "An opt-in rule: the main thread waits for a lock or a thread, and the worker that keeps it calls Synchronize or SendMessage first",
+      "intro": "Read this to see what counts as a proven deadlock, how two locks are told apart, what stays silent, how the rule differs from waitfor-synchronize-deadlock, and why it ships OFF.",
+      "help": {
+        "what": "The lint rule `main-thread-deadlock` (OFF, warning) reports a wait of the main thread for a lock, or with `WaitForSingleObject` for the end of a thread, when the worker that keeps it calls `Synchronize`, or sends a message to a form, first. Both sides are followed up to 8 calls deep, and the message names both ways and the places.",
+        "when": "Use it when a program with threads freezes now and then and the call stack of the main thread stands in a lock or a wait.",
+        "example": "drag-lint lint-all --db App.sqlite --rule main-thread-deadlock",
+        "flags": "--db names the project index and is required. --rule `<id>` limits the run to one rule and turns an OFF rule on. --disable `<id>` mutes it. --json prints the findings as JSON."
+      },
+      "wikiPage": "main-thread-deadlock",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "7ea320de7a05eef016ca284d377167b79130b9c0e7202b412bb99e01f5c26584"
+      }
+    },
+    {
       "id": "v152-attrrules",
       "title": "debug-display-placeholder + attribute-aware member-could-be-private",
       "group": "linting",
@@ -8670,6 +8828,36 @@
       }
     },
     {
+      "id": "v280-rtl-result-discarded",
+      "title": "Dropped results of value-returning RTL functions (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "Reports Trim(S); S.Replace(..); or IncDay(D); as a statement: the new value is lost and the variable keeps the old one",
+      "intro": "Read this to see which RTL functions and string methods rtl-result-discarded knows, what stays silent, and what five existing rules find since 2.8.",
+      "help": {
+        "what": "A lint rule, OFF by default, warning, no automatic fix. It reports a statement that calls a function of SysUtils, StrUtils or DateUtils, or a method of a string, that only returns a value: Trim(S); leaves S as it is. The message shows the assignment that was probably meant. A second rule, start-value-lost-in-trygetvalue (OFF too), reports a start value that a TryGetValue with an ignored result replaces by 0, nil or an empty text when the key is missing. The page also lists what unneeded-forward-declaration, local-shadows-field, unconditional-recursion, boolean-comparison-precedence and constant-index-out-of-range find since 2.8.",
+        "when": "Use it to find a forgotten assignment. It reports seldom: 14 findings in 8 code bases, all real errors, of 3 causes.",
+        "example": "drag-lint lint Demo.pas --db demo.sqlite --rule rtl-result-discarded",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --enable `<id>` adds it to the default set. --db names the index; it lets the rule see routines of your project with the same name. --json prints the findings as JSON."
+      },
+      "wikiPage": "rtl-result-discarded",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+      }
+    },
+    {
       "id": "effect-free-in-loop-invariant",
       "title": "Effect-free call in a loop that could move out (lint rule)",
       "group": "linting",
@@ -9309,7 +9497,7 @@
       "help": {
         "what": "`drag-lint explain <rule-id>` prints what one lint rule means in plain words: why it matters, a bad and a good example, its default (on or off), whether `--fix` can repair it, and the exact line that suppresses it. An unknown id lists the nearest ids and exits 2.",
         "when": "Use it when a finding names a rule id you do not know, before you decide to fix it or to suppress it with a dl:ok review.",
-        "example": "```text\ndrag-lint explain magic-literal\nRule:           magic-literal  [refactoring, builtin]\nMeaning:        Unexplained numeric literal -- extract a named constant\nBad:            (no example recorded for this rule; run: drag-lint lint <unit.pas> --rule magic-literal)\nDefault:        OFF, severity hint\nFixable:        yes (manual only: --fix-rule, never batch)\nSuppress:       one finding   // dl:ok magic-literal -- <why this finding is acceptable>\n```\n\nRun on 2.3.0 (lines cut to the key ones). The Bad and Good snippets appear for rules that have one recorded; this one has none. Add --json to get the same fields for a script.",
+        "example": "```text\ndrag-lint explain manual-min-max\nRule:           manual-min-max  [modernize, builtin]\nMeaning:        An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange\nWhy it matters: The reader has to follow a test and an assignment to see that this is the smaller of two values. [..]\nBad:\n    procedure LimitRows(var ARowCount: Integer; APageSize: Integer);\n    begin\n      if ARowCount > APageSize then\n        ARowCount := APageSize;\n    end;\nGood:\n    procedure LimitRows(var ARowCount: Integer; APageSize: Integer);\n    begin\n      ARowCount := Min(ARowCount, APageSize);\n    end;\nDefault:        ON, severity hint\nSuppress:       one finding   // dl:ok manual-min-max -- <why this finding is acceptable>\n```\n\nLines cut to the key ones. The examples come from the collection docs/examples/rules, one wrong and one right version per rule; a rule without one yet says so. Add --json to get the same fields for a script.",
         "flags": "--json (or --format json) prints the explanation as JSON; --rules-dir `<dir>` reads rule definitions from another folder instead of the installed rules."
       },
       "wikiPage": "explain",
@@ -9355,9 +9543,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.6.0",
         "surfaceHash": "acdc4cb4e3bc2de65ef0defe5e9b4bfd85dcf2d7011de5636d6fb065754d5373"
       }
     },
@@ -11674,10 +11862,10 @@
       "summary": "lint / lint-all over a stale project index run an incremental index --project first and print a stale-index notice; --no-reindex opts out",
       "intro": "Read this when a lint run prints 'notice: stale-index', when a measurement must lint a frozen index copy unchanged, or when you want to know why a lint run took longer once after an edit.",
       "help": {
-        "what": "When the index a `lint` or `lint-all` run reads is older than the source files, the run first refreshes it with an incremental index of the project and prints a `notice: stale-index` line, so the findings describe the code as it is now. `--no-reindex` turns the refresh off.",
-        "when": "Use `--no-reindex` when you must lint a frozen index copy unchanged (a measurement, a comparison). Otherwise expect one longer run after you edit files, and no stale findings.",
+        "what": "When the index a `lint` or `lint-all` run reads is older than the source files, the run first refreshes it with an incremental index of the project and prints a `notice: stale-index` line before and after it, so the findings describe the code as it is now. An index run that was stopped is finished first, too. While it runs, stderr says how many files are done. `--no-reindex` turns the refresh off.",
+        "when": "Use `--no-reindex` when you must lint a frozen index copy unchanged (a measurement, a comparison). Otherwise expect one longer run after you edit files, and no stale findings. After an upgrade every file is read once: run `drag-lint index --project` for that when it suits you, or let the first lint do it.",
         "example": "```text\ndrag-lint lint Demo.pas --db demo.sqlite --no-reindex\nDemo.pas 29:20  [error] format-specifier-invalid: Format string has an invalid specifier \"%q\" -- Format raises EConvertError at run time.\nDemo.pas 24:5  [warning] fixed-array-counter-unchecked: 'vN' is stepped at line 25 ...\n6 finding(s)\n```\n\nlints the index as it is, with no refresh first. Without the flag, a stale project index is reindexed incrementally and stderr says so.",
-        "flags": "--no-reindex lints the index as it is. `--project <file.dproj>` names the project whose index is refreshed. `--notices-file <path>` holds the stale-index notice row; the --json findings never do."
+        "flags": "--no-reindex lints the index as it is. `--reindex-limit <seconds>` ends the refresh after that time (0 = no limit; default 600, and no limit when every file is read again); what is read stays and the next run goes on. `--project <file.dproj>` names the project whose index is refreshed. `--notices-file <path>` holds the stale-index notice row; the --json findings never do."
       },
       "wikiPage": "stale-index-reindex",
       "surfaces": [
@@ -11685,11 +11873,15 @@
           "type": "cli",
           "verb": "lint",
           "example": "drag-lint lint uFoo.pas --db app.sqlite",
-          "usage": "drag-lint lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex] (a stale writable project index is reindexed incrementally first; stderr 'drag-lint: notice: stale-index -- ...'; --notices-file holds a stale-index notice row, never the --json findings)",
+          "usage": "drag-lint lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (a stale writable project index is reindexed incrementally first; stderr 'drag-lint: notice: stale-index -- ...'; --notices-file holds a stale-index notice row, never the --json findings)",
           "flags": [
             {
               "name": "--no-reindex",
               "summary": "lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay"
+            },
+            {
+              "name": "--reindex-limit",
+              "summary": "whole seconds the refresh may take, 0 = no limit; default 600, and no limit when every file is read again; what is read stays"
             }
           ]
         },
@@ -11697,21 +11889,25 @@
           "type": "cli",
           "verb": "lint-all",
           "example": "drag-lint lint-all --db app.sqlite --no-reindex",
-          "usage": "drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex] (same refresh and notice as lint, once per run)",
+          "usage": "drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex | --reindex-limit <s>] (same refresh and notice as lint, once per run)",
           "flags": [
             {
               "name": "--no-reindex",
               "summary": "lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay"
+            },
+            {
+              "name": "--reindex-limit",
+              "summary": "whole seconds the refresh may take, 0 = no limit; default 600, and no limit when every file is read again; what is read stays"
             }
           ]
         }
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "658ce805a397ddf355c94b01c44f67686dc79b5e908d802261e031328ddd6d45"
+        "build": "2.6.0",
+        "surfaceHash": "b117264e5116dbeabe68bb2bd7b4fb4d04125929f2da12839c1817b3a0093807"
       }
     },
     {
@@ -12822,7 +13018,7 @@
       "summary": "Reports tab order, accelerator and shortcut clashes in form files, Action plus OnClick, and (OFF) default names, hidden hints, data components on a form",
       "intro": "Read this to see what each form file check compares, which controls and containers it leaves alone, and how often it fired on real projects.",
       "help": {
-        "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut` and `dfm-action-and-onclick` (on by default), and the opt-in `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
+        "what": "`drag-lint lint` rules for form files: `dfm-duplicate-tab-order`, `dfm-conflicting-accelerator`, `dfm-conflicting-shortcut` and `dfm-action-and-onclick` (on by default), and the opt-in `dfm-tab-order-not-visual` (since 2.8: the Tab key goes back up a column or to the left in a row), `dfm-default-component-name`, `dfm-hint-inactive` and `db-component-on-form`. Each compares siblings in the .dfm and leaves alone the controls where the clash is harmless.",
         "when": "Use them on a form that behaves oddly with the keyboard: two controls with the same TabOrder, two Alt-letter accelerators, a shortcut shared by two actions, or an action that also has its own OnClick.",
         "example": "```text\ndrag-lint lint CustomerForm.pas --rule dfm-conflicting-shortcut\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-duplicate-tab-order\n```\n\nThe first reports two actions of one list, or two menu items, with the same shortcut and names both.",
         "flags": "--rule picks rules (naming an opt-in rule runs it); --disable mutes one; --db for lint-all; --json for tools."
@@ -12909,10 +13105,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.6.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
       }
     },
     {
@@ -13528,10 +13724,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "ff34593b1c10d67d4a11fea2b2d00de2c1463bd9c228e53bcf9000f147d15508"
+        "build": "2.6.0",
+        "surfaceHash": "36975164af7ef19240a61b30f2153f8855c4fa0466a37525dcb5b736d8ab6355"
       }
     },
     {
@@ -20915,7 +21111,7 @@
       "help": {
         "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row.",
         "when": "Use it when an all-rules run reported the same field twice, when a `dl:ok` marker did not silence the second row, or when a tool needs to know which rule wins.",
-        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (756 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
+        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (760 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
         "flags": "--json prints the rule table as JSON; each row has superseded_by when the rule is superseded, and notice: true for a run notice rather than a finding rule."
       },
       "wikiPage": "superseded-rules",
@@ -21072,7 +21268,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n757 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n761 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -25801,6 +25997,107 @@
       }
     },
     {
+      "id": "font-replace",
+      "title": "font-replace",
+      "group": "refactoring",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "Replaces one font by another in all forms and code of a project, with a preview of every place, backups, and all files or none",
+      "intro": "Use this when an application has too many fonts, or a font must go. font-replace reads text and binary .dfm files and the code, needs no index, and shows every place before it writes. It changes a font where it is set, tells you which inherited forms and frames follow, and lists what it cannot decide. Sizes stay unless you say otherwise.",
+      "help": {
+        "what": "`drag-lint font-replace --project <x.dproj> --from \"Arial\" --to \"Segoe UI\"` shows every place that sets the old font, with file, line, old and new value. With `--apply` it writes them: all files or none, with a backup beside each. A binary form stays binary, and each file keeps its encoding and line ends.",
+        "when": "Use it after `font-report` has shown a font you do not want any more.",
+        "example": "```text\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\"\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\" --apply\n```\n\nThe first command shows the places and writes nothing; the second one writes them. In the DL Console, pick **Project: Replace a font** on the Charts tab to tick the places.",
+        "flags": "`--from` and `--to` name the fonts. Sizes stay; `--size-map \"8=9\"` changes them. `--select <file>` changes only the places you chose. `--include-alike` also takes other spellings. `--apply` writes. `--json`, `--preview-json` or `--html` choose another format."
+      },
+      "wikiPage": "font-replace",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "font-replace",
+          "usage": "drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr|x.dpk>",
+              "summary": "the project whose own units and forms are changed; a .dpr needs no .dproj."
+            },
+            {
+              "name": "--root",
+              "arg": "<folder>",
+              "summary": "every Delphi file below a folder instead of a project."
+            },
+            {
+              "name": "--from",
+              "arg": "\"<font>\"",
+              "summary": "the font to replace, spelled as in the sources."
+            },
+            {
+              "name": "--to",
+              "arg": "\"<font>\"",
+              "summary": "the new font, at most 31 characters."
+            },
+            {
+              "name": "--size-map",
+              "arg": "\"<old=new,...>\"",
+              "summary": "also change sizes, in points; without it every place keeps its size."
+            },
+            {
+              "name": "--include-alike",
+              "summary": "also replace spellings of the old font that differ in case or spaces only."
+            },
+            {
+              "name": "--select",
+              "arg": "<file>",
+              "summary": "change exactly the places whose ids are in the file; it needs the \"# plan\" line of the preview."
+            },
+            {
+              "name": "--apply",
+              "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
+            },
+            {
+              "name": "--json",
+              "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
+            },
+            {
+              "name": "--preview-json",
+              "summary": "print the changed lines as a refactor-preview/1 document."
+            },
+            {
+              "name": "--html",
+              "summary": "write one page with a check box per place."
+            },
+            {
+              "name": "--output",
+              "arg": "<file>",
+              "summary": "write to a file instead of stdout."
+            }
+          ],
+          "helpOrder": 142,
+          "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I replace a font in the whole application?",
+          "command": "drag-lint font-replace --project <App.dproj> --from \"<old>\" --to \"<new>\"   (a preview; add --apply to write)"
+        },
+        {
+          "ask": "Which places must I look at myself when a font goes?",
+          "command": "drag-lint font-replace --project <App.dproj> --from \"<old>\" --to \"<new>\"   (the list \"cannot decide\")"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.7.0",
+        "surfaceHash": "85dda70a5572b3236165ef19605cedc687c8a6d057fa07cf4dea932fbf26d97c"
+      }
+    },
+    {
       "id": "lint-fix-compile-gate",
       "title": "Lint --fix through the compile gate",
       "group": "refactoring",
@@ -27255,7 +27552,7 @@
         {
           "type": "cli",
           "verb": "uses-audit",
-          "usage": "drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] (interface->impl moves + unused units)",
+          "usage": "drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json] (interface->impl moves + unused units)",
           "flags": [
             {
               "name": "--db",
@@ -27268,7 +27565,7 @@
             }
           ],
           "helpOrder": 78,
-          "help": ["  drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text]   (interface->impl moves + unused units)"]
+          "help": ["  drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json]   (interface->impl moves + unused units)"]
         }
       ],
       "audience": "both",
@@ -27284,10 +27581,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "f091b0c4b210d9e5851f2dfeb1358127a0936511c8984ffd1035e480a56611ec"
+        "build": "2.6.0",
+        "surfaceHash": "0de8df317f83e3c9834aa48ce3ed0e2ad04d182f2c9e3a063f4d26cc70d70a79"
       }
     },
     {
@@ -29303,7 +29600,7 @@
         {
           "type": "cli",
           "verb": "cycles",
-          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
+          "usage": "drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
           "flags": [
             {
               "name": "--db",
@@ -29422,7 +29719,7 @@
             }
           ],
           "helpOrder": 77,
-          "help": ["  drag-lint cycles             --db <file.sqlite>    [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere"]
+          "help": ["  drag-lint cycles             --db <file.sqlite>    [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere"]
         }
       ],
       "audience": "both",
@@ -29442,10 +29739,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "429d55106d9abc4ab55c6444f84c3faae2b517fd5989fc073f2682255bd0232d"
+        "build": "2.6.0",
+        "surfaceHash": "15f7b9c84cdfa69ea51759e9d8212fcb578d7f9cb3525c8b055ba615babe5522"
       }
     },
     {
@@ -29584,6 +29881,88 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "f3e477594f45a1b0b8a984ec283c9750740c8a7672874f7b4621055e280ddd33"
+      }
+    },
+    {
+      "id": "code-list",
+      "title": "code-list",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "Ten lists of your own code to read before a clean-up: names only their unit uses, var parameters that could be out or const, routines called once and more",
+      "intro": "Read this when you want to shrink interface sections, tidy parameters or get an overview before a refactoring. Nothing in these lists is a defect, so they are no lint findings; you ask for them when you need them, as text, JSON or one page with a filter.",
+      "help": {
+        "what": "`drag-lint code-list <list> --db <file.sqlite>` prints one list from the index, `code-list all` prints all ten: `own-unit`, `var-params`, `used-outside`, `duplicate-names`, `called-once`, `recursive`, `marked`, `conditionals`, `literals` and `help-contexts`.",
+        "when": "Use it before a clean-up: to move names out of the interface section, to make var parameters out or const, to find a routine you can put back into its only caller, or to see which conditional symbols and help contexts a project has.",
+        "example": "```text\ndrag-lint code-list own-unit --project App.dproj\ndrag-lint code-list all --project App.dproj --html --output code-lists.html\n```\n\nthe first prints the interface names that only their own unit uses; the second writes one page with all ten lists.",
+        "flags": "Give `--db` or `--project`. `--unit <name>` lists one unit; `--json` or `--html` choose another format; `--output <file>` writes to a file."
+      },
+      "wikiPage": "code-list",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "code-list",
+          "usage": "drag-lint code-list <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<file.sqlite>",
+              "summary": "the index of the project."
+            },
+            {
+              "name": "--project",
+              "arg": "<x.dproj>",
+              "summary": "find the index of this project, and read the conditional symbols of the project file too."
+            },
+            {
+              "name": "--unit",
+              "arg": "<name>",
+              "summary": "list one unit only."
+            },
+            {
+              "name": "--json",
+              "summary": "print the lists as JSON (schema code-list/1), for scripts and agents."
+            },
+            {
+              "name": "--html",
+              "summary": "write one page: every list with a filter and links to the source."
+            },
+            {
+              "name": "--output",
+              "arg": "<file>",
+              "summary": "write to a file instead of stdout."
+            }
+          ],
+          "helpOrder": 141,
+          "help": ["  drag-lint code-list          <list>|all (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--json | --html] [--output <file>]", "                               lists of the code to read before a clean-up (read-only); nothing in them is a defect by itself:", "                               own-unit: interface names that only their own unit uses; var-params: var parameters that could be out or const;", "                               used-outside: names other units use; duplicate-names: names that several units declare; called-once: routines with one call;", "                               recursive: routines that call themselves, also through others; marked: deprecated, experimental, library, platform, inline;", "                               conditionals: symbols defined, undefined, tested; literals: constants, resource strings, strings; help-contexts: of the forms and the code.", "                               --project also reads the conditional symbols of the project file. --unit lists one unit. --json: schema code-list/1. --html: one page with a filter.", "                               Own files of the project only. The index knows one project: a unit that other projects share can be used there.", "                               Exit 0 = written; 1 = the output cannot be written; 2 = usage, no such list or unit, no index; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which names in my interface sections does nobody else use?",
+          "command": "drag-lint code-list own-unit --project <App.dproj>"
+        },
+        {
+          "ask": "Which var parameters could be out or const?",
+          "command": "drag-lint code-list var-params --project <App.dproj>"
+        },
+        {
+          "ask": "Which conditional symbols does my project test, and which are never defined?",
+          "command": "drag-lint code-list conditionals --project <App.dproj>"
+        },
+        {
+          "ask": "Which help contexts do my forms use?",
+          "command": "drag-lint code-list help-contexts --project <App.dproj>"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "cdd15d334b2aea4c16a8c4faf97a4718428a0400a7e9ce513b4314ba3cb6e734"
       }
     },
     {
@@ -29871,7 +30250,7 @@
           "type": "cli",
           "verb": "cycles",
           "example": "drag-lint cycles --fix --project <X.dproj> --db <file.sqlite>",
-          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
+          "usage": "drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
           "flags": [
             {
               "name": "--db",
@@ -30026,10 +30405,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "a9457df182e42c675c9e69e8aba4fb052c1fc70e2bca4d552e918b2f41ab9dda"
+        "build": "2.6.0",
+        "surfaceHash": "2e9b8f879ca7ce82cd157e63dce0ff158a2873aeddbd8287953d47ac71b838d9"
       }
     },
     {
@@ -30053,7 +30432,7 @@
           "type": "cli",
           "verb": "cycles",
           "example": "--fix --hub-surface --project <X.dproj> --db <db> --cycle <n> [--apply]",
-          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
+          "usage": "drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
           "flags": [
             {
               "name": "--db",
@@ -30171,10 +30550,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "7afa674f8c6264a2f47af0f43b144cc71b62083cb4308cceffeced653244f17f"
+        "build": "2.6.0",
+        "surfaceHash": "ba0d6afd05a292869829d92e741a733024fc82824b202de05e3722f2356a969e"
       }
     },
     {
@@ -30779,7 +31158,7 @@
         {
           "type": "cli",
           "verb": "find-deadcode",
-          "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]",
+          "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]",
           "flags": [
             {
               "name": "--kind",
@@ -30796,7 +31175,7 @@
             }
           ],
           "helpOrder": 70,
-          "help": ["  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]"]
+          "help": ["  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]"]
         }
       ],
       "audience": "both",
@@ -30811,10 +31190,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "156cb7acb1d09ae868f0b3545e18bb81c3a70432c2c6627f7e7d49f983f5bce0"
+        "build": "2.6.0",
+        "surfaceHash": "6b1ad0052a6818cb7a12ca328a222e5537a91c58c12bd3278ed14d281678954f"
       }
     },
     {
@@ -31082,7 +31461,7 @@
         "what": "`drag-lint impact --qname <Foo.Bar>` reports what would be affected if that symbol changed: the code that calls or uses it, level by level, which is the set to retest. IDE: drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)....",
         "when": "Use it before you change a widely used method or type, to know how far the change reaches and what to retest.",
         "example": "```text\ndrag-lint impact --qname DRagLint.CLI.ApplyEditsGated --depth 2 --db _D-RAG\\drag-lint.sqlite\nDRagLint.CLI.ApplyEditsGated\n  Depth 1:   5 callers in 1 units\n  Depth 2:   5 callers in 1 units (+0)\n```\n\nRun on the DL source (2.3.0): the verb prints, per depth, how many callers and in how many units (not the caller list; use `query find-callers --name ApplyEditsGated` for that).",
-        "flags": "--qname `<Foo.Bar>` is required; --depth N limits how many levels out to trace; --db names the project index, or --all-projects (with --platform win32|win64 and --config `<manifest>`) searches every registered project; --format text|json picks the output; --dl-only reads the DL call edges alone."
+        "flags": "--qname `<Foo.Bar>` is required; --depth N limits how many levels out to trace; --db names the project index, or --all-projects (with --platform win32|win64 and --config `<manifest>`) searches every registered project; --group `<name|x.groupproj|all>` (2.8) puts the levels of several projects together, each routine once; --format text|json picks the output; --dl-only reads the DL call edges alone."
       },
       "wikiPage": "Impact-Blast-Radius-symbol",
       "surfaces": [
@@ -31122,6 +31501,11 @@
               "name": "--all-projects"
             },
             {
+              "name": "--group",
+              "arg": "<name|x.groupproj|all>",
+              "summary": "the levels of callers over a group of projects: a group of the manifest, a .groupproj, or all project sections; a routine that two indexes hold counts once."
+            },
+            {
               "name": "--platform",
               "arg": "win32|win64",
               "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
@@ -31133,7 +31517,7 @@
             }
           ],
           "helpOrder": 40,
-          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]", "                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
+          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]", "                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67).", "  drag-lint impact             --qname <Foo.Bar> --group <name|x.groupproj|all> [--platform win32|win64] [--config <manifest>] [--depth N] [--format text|json]", "                               2.8: one list of levels for the whole group (--all-projects prints one block for each section); a routine that two indexes hold counts once, on its nearest level; the walk also goes through interfaces and form events", "                               --format json with --group: {group, complete, notice, targets[], indexes[], levels[{depth, callers, units, rows[{name, file, line, indexes[]}]}]}; exit 0 something is reached, 1 nothing, 2 no such group or --db given"]
         }
       ],
       "audience": "both",
@@ -31152,10 +31536,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e45488deacf538f8d3c1bafeaf2841b105516843f13f3e29bd674d329ec00af6"
+        "build": "2.6.0",
+        "surfaceHash": "589c5bc14e8431232869d3dc540c88601cd4973edd51de6791b87ca768290b0a"
       }
     },
     {
@@ -31607,10 +31991,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "c59fe0134fcf17daa7da37fdf0229350a73024ffc5c32db319b75a32906dda21"
+        "build": "2.6.0",
+        "surfaceHash": "d588b7b172bf62f016923c85f264bebf54d9bd278f65d1f9408edad174c6d5d8"
       }
     },
     {
@@ -31924,6 +32308,95 @@
         "by": "ENGINE",
         "build": "2.3.0",
         "surfaceHash": "8c97099f3bfaf2e370ab647358da7a4e7249849c6b20e7b3db97defa6f6b7856"
+      }
+    },
+    {
+      "id": "repair-order",
+      "title": "Repair order: where to start with many findings",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "Orders the units and routines with lint findings by findings, change history, callers, complexity and tests, and says why",
+      "intro": "Read this when lint-all gives you hundreds of findings and you want to know where to start. metrics --repair-order puts units and routines in an order from the weight of their findings, how often and how recently the file changed (git or hg), who depends on it, how complex it is and whether tests reach it. The formula stands in the answer, the weights are in the config, and each entry names its findings, its commits and the next command.",
+      "help": {
+        "what": "`drag-lint metrics --repair-order --db <file.sqlite>` orders the units and routines that have lint findings by where a repair pays most: findings weighted by severity, change history from git or hg, callers, complexity and tests. Each entry has one line that says why it stands there and the commands for the next step. It is an order, not a grade, and names no author.",
+        "when": "Use it when a project has more findings than you can repair now, before a clean-up week, or to choose the first unit for tests.",
+        "example": "```text\ndrag-lint lint-all --db <db> --json > now.json\ndrag-lint metrics --repair-order --db <db> --findings now.json --html --output order.html\n```\n\nwrites one page with the first 10 units and routines. Select an entry to see its numbers, its findings and its commits; the table below sorts all units by any column; a line number opens the source.",
+        "flags": "`--findings` takes a saved lint-all --json file (without it lint-all runs first); `--top <n>` sets the entries per list; `--sort` takes one column (count, findings, change, callers, complexity) instead of the priority; `--since` limits the history; `--coverage-db` names the index of the test project; `--config` another drag-lint-lint.json; `--json` or `--html` choose another format; `--output <file>` writes to a file."
+      },
+      "wikiPage": "repair-order",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "metrics",
+          "example": "drag-lint metrics --repair-order --db <db> --findings now.json",
+          "usage": "drag-lint metrics --repair-order --db <file.sqlite> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]",
+          "flags": [
+            {
+              "name": "--repair-order",
+              "summary": "order the units and routines with findings by where a repair pays most."
+            },
+            {
+              "name": "--findings",
+              "arg": "<lint-all.json>",
+              "summary": "the findings of a saved lint-all --json run; default: run lint-all now."
+            },
+            {
+              "name": "--since",
+              "arg": "<rev|YYYY-MM-DD>",
+              "summary": "read the history from this day or after this revision; default: all of it."
+            },
+            {
+              "name": "--coverage-db",
+              "arg": "<idx>",
+              "summary": "the index that holds the tests or the imported coverage; default: --db."
+            },
+            {
+              "name": "--config",
+              "arg": "<file>",
+              "summary": "the drag-lint-lint.json with the weights (repair_order); default: the one of the project."
+            },
+            {
+              "name": "--html",
+              "summary": "write one page: numbers, findings and commits of each entry, with links to the source."
+            },
+            {
+              "name": "--output",
+              "arg": "<file>",
+              "summary": "write to a file instead of stdout."
+            },
+            {
+              "name": "--sort",
+              "arg": "<column>",
+              "summary": "order by priority (default), count, findings, change, callers or complexity."
+            }
+          ],
+          "helpOrder": 124,
+          "help": ["  drag-lint metrics            --repair-order --db <db> [--findings <lint-all.json>] [--in <path prefix>] [--top <n>] [--sort <column>] [--since <rev|YYYY-MM-DD>] [--coverage-db <idx>] [--config <file>] [--json | --html] [--output <file>]", "                               where to start with many findings: the units and routines WITH findings, ordered by priority = F x (1 + 2 C + 1 K + 1 S + 0.5 T).", "                               F = findings by severity, the square root per rule; C = commits of the file, a recent one counts more (git and hg, no merges, no commit over 40 files);", "                               K = units using it / routines calling it; S = cyclomatic complexity; T = the part without imported coverage; 0 when a DUnitX test reaches it; else not known.", "                               The formula, one line why and the next commands stand in the answer. An order to begin with, not a grade; no author is named.", "                               Without --findings it runs lint-all first. --sort <column>: priority (default), count, findings, change, callers, complexity. --top = entries per list (default 10, 0 = all), also in --json (schema repair-order/1) and --html (one page).", "                               No repository or no tests: said so, and ordered without them. Weights: \"repair_order\" in drag-lint-lint.json (--config <file> for another one).", "                               Exit 0 = written; 1 = the output cannot be written; 2 = refused (flags, index, config, findings document, --since); 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "I have 800 findings: where do I start?",
+          "command": "drag-lint metrics --repair-order --db <db>"
+        },
+        {
+          "ask": "Which code with findings changes most often and has no tests?",
+          "command": "drag-lint metrics --repair-order --db <db> --coverage-db <test project index>"
+        },
+        {
+          "ask": "How do I change the weights of the repair order?",
+          "command": "drag-lint metrics --repair-order --db <db> --config drag-lint-lint.json   (key \"repair_order\")"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "d588b7b172bf62f016923c85f264bebf54d9bd278f65d1f9408edad174c6d5d8"
       }
     },
     {
@@ -32343,7 +32816,7 @@
           "type": "cli",
           "verb": "cycles",
           "example": "drag-lint cycles --db <db> --format dot",
-          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
+          "usage": "drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
           "flags": [
             {
               "name": "--db",
@@ -32460,10 +32933,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e210f22ca5109b8c88793193c72250fc0c1ca905272cd94b628b342550c7256e"
+        "build": "2.6.0",
+        "surfaceHash": "6e2c4f1dc82a45a4f55fab1a9dddc329139c764cafb9fd6e25a6850e01a761b4"
       }
     },
     {
@@ -32616,9 +33089,9 @@
       "status": "shipped",
       "since": "1.60.0-alpha",
       "summary": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
-      "intro": "Read this when you want browsable API documentation of a Delphi project without a server. site writes plain HTML from the index: a hub with every unit, its classes and a search box, and a page per unit and class / interface with its DocInsight text, members and charts. Each routine lists its callers (as find-callers --resolved), impact (as impact), .dfm event and tables; a form lists its .dfm wiring, a class has a has-a chart. A re-run writes only changed files; the same index gives the same bytes.",
+      "intro": "Read this when you want browsable API documentation of a Delphi project without a server. site writes plain HTML from the index: a hub with every unit and its classes, and a page per unit and class / interface with its DocInsight text, members and charts. Each routine lists its callers (as find-callers --resolved), impact (as impact), .dfm event and tables; a form lists its .dfm wiring, a class has a has-a chart. A re-run writes only changed files; the same index gives the same bytes.",
       "help": {
-        "what": "`drag-lint site --db <project.sqlite> --output <dir>` writes an offline API reference site as plain HTML files from the index, no server needed: a hub (`index.html`) with every unit, its classes and a search box, and a page per unit and per class or interface with its DocInsight text, members and charts. Each routine lists its callers, impact, DFM event and tables; a form lists its DFM wiring. Rerunning updates only what changed.",
+        "what": "`drag-lint site --db <project.sqlite> --output <dir>` writes an offline API reference site as plain HTML files from the index, no server needed: a hub (`index.html`) with every unit and its classes, and a page per unit and per class or interface with its DocInsight text, members and charts. Each routine lists its callers, impact, DFM event and tables; a form lists its DFM wiring. Every page has a search field for names, initials and the words of the documentation; it works from disk. Rerunning updates only what changed.",
         "when": "Use it when you want browsable documentation of a Delphi project to share on a file share or a web server, or to read offline.",
         "example": "```text\ndrag-lint site --db src\\cli\\_D-RAG\\drag-lint.sqlite --output docs-site --max-pages 20\nsite: 20 page(s) (9 unit, 11 class / interface), 31 chart(s) written to docs-site\nsite: --max-pages 20: 20 of 1922 page(s) written; names without a page are not linked\n```\n\nwrites `docs-site\\index.html` and the unit and type pages; open `index.html` in a browser. Leave `--max-pages` out for every page (1922 for this project).",
         "flags": "`--db <project.sqlite>` or `--project <x.dproj>` names the index; `--output <dir>` is required; `--max-pages N` caps the number of pages; `--full` rewrites every page instead of only the changed ones; `--source` adds a page with the highlighted source text of each unit (the site then holds your complete source: publish it only when that text may be public)."
@@ -32660,11 +33133,15 @@
             }
           ],
           "helpOrder": 127,
-          "help": ["  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]", "                               Static API reference site of one project index (offline HTML files, no server):", "                               index.html = hub (unit / class tree + search over search-index.js); units\\<unit>.html and", "                               types\\<class>.html = one page per unit and per class / interface with its DocInsight text", "                               (summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:", "                               uses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to", "                               its page, the centre opens the declaration via draglint://). Per routine / property: callers", "                               (= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;", "                               per form: its .dfm event wiring (= wiring). Same index -> byte-identical files.", "                               --output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental", "                               (changed files only, unchanged charts reused, gone pages removed; --full lays out every chart", "                               again). --max-pages N caps the pages (unit order); a cut name is not linked.", "                               --source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their", "                               entries; a unit whose file changed after it was indexed is left out and counted.", "                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.", "                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,", "                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag."]
+          "help": ["  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]", "                               Static API reference site of one project index (offline HTML files, no server):", "                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\\<unit>.html and", "                               types\\<class>.html = one page per unit and per class / interface with its DocInsight text", "                               (summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:", "                               uses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to", "                               its page, the centre opens the declaration via draglint://). Per routine / property: callers", "                               (= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;", "                               per form: its .dfm event wiring (= wiring). Same index -> byte-identical files.", "                               --output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental", "                               (changed files only, unchanged charts reused, gone pages removed; --full lays out every chart", "                               again). --max-pages N caps the pages (unit order); a cut name is not linked.", "                               --source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their", "                               entries; a unit whose file changed after it was indexed is left out and counted.", "                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.", "                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,", "                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag."]
         }
       ],
       "audience": "both",
       "questions": [
+        {
+          "ask": "How do I find a class, a method or a word of the documentation in the API site?",
+          "command": "drag-lint site --project <App.dproj> --output <dir>   (press / on any page and type a name, its initials or a word)"
+        },
         {
           "ask": "How do I get browsable API documentation of my project, with the DocInsight comments?",
           "command": "drag-lint site --project <App.dproj> --output <dir>   (then open <dir>\\index.html)"
@@ -32690,8 +33167,8 @@
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "d627da128bb8292dc921f5a2b476a3b73f2d863459e224b82b7a01f18632291d"
+        "build": "2.7.0",
+        "surfaceHash": "1e64b1eb2ece2e515536d1659c240c14bf6ad3bd143794670528a68b8c70daf6"
       }
     },
     {
@@ -33057,7 +33534,7 @@
             }
           ],
           "helpOrder": 48,
-          "help": ["  drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>]   (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)"]
+          "help": ["  drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] [--json]   (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)"]
         }
       ],
       "audience": "both",
@@ -33072,10 +33549,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "afc13cbba541c0ce9d159b0010daef7018426e2b740bbf5f4b3061f1693cb50f"
+        "build": "2.6.0",
+        "surfaceHash": "dbf6df828221f96ddf6f5dbf587357eac43508efe8d84abec90bc877f8385fb7"
       }
     },
     {
@@ -33210,7 +33687,7 @@
           "type": "cli",
           "verb": "ask",
           "example": "drag-lint ask who-writes --target U.TForm.FField --project P.dproj",
-          "usage": "drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--dl-only]",
+          "usage": "drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json] [--dl-only]",
           "flags": [
             {
               "name": "--dl-only"
@@ -33318,10 +33795,13 @@
             },
             {
               "name": "--describe-dry-run"
+            },
+            {
+              "name": "--json"
             }
           ],
           "helpOrder": 11,
-          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]", "                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               call edges (2.2): stderr says \"edges: dl N, lsp M, facts coverage X %\"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).", "                               --describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).", "                               Opt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).", "                               One OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.", "                               --describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing."]
+          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]", "                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (46 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               call edges (2.2): stderr says \"edges: dl N, lsp M, facts coverage X %\"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).", "                               --describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).", "                               Opt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).", "                               One OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.", "                               --describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing."]
         },
         {
           "type": "ide-menu",
@@ -35232,7 +35712,7 @@
       "status": "experimental",
       "since": "1.70.0-alpha",
       "summary": "Runs every drag-lint command from a stand-alone window, without the IDE plugin",
-      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages (also the fonts), with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, usages, callers, callees, uses and findings of one unit. --show, --file and --line let another program show an answer or a place in the open window.",
+      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages (also the fonts), with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, callers and calls, usages, uses and findings of one unit. --show, --file and --line let another program show an answer or a place in the open window.",
       "help": {
         "what": "`dl-console.exe` is a stand-alone window that runs every drag-lint command without the IDE plugin. You open a project, it finds the index database, lists every command of the engine in use with one field per parameter, runs the one you pick and shows its output. A Charts tab draws the same charts as the IDE plugin, a Current file tab shows the structure and the findings of one unit and who uses the symbol at a line. It has pages for the engine settings and the IDE options.",
         "when": "Use it when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) or do not want to type command lines. It is also the quickest way to try a verb and see which flags it takes.",
@@ -35301,6 +35781,71 @@
         "by": "ENGINE",
         "build": "2.3.0",
         "surfaceHash": "48010085445d6ecbe44a975bad821a04b4983666d074ab8c506dc7bfcc3c363b"
+      }
+    },
+    {
+      "id": "drag-lint-callers-dockable",
+      "title": "drag-lint Callers (dockable)",
+      "group": "editor-integration",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "A dockable window that follows the caret and shows who calls the routine under it, what it calls and where it is used",
+      "intro": "Read this when you want to see the callers of the routine you are in without asking each time. Choose drag-lint > drag-lint Callers (dockable); the window follows the caret, and one click on a row opens the line. Pin keeps it on one symbol.",
+      "help": {
+        "what": "The window shows the symbol under the caret: its callers as a tree that opens level by level, what it calls, every use, and the form events and tests that lead to it. It asks when the caret rests and never holds the editor. It says when a file is not indexed, when the index is older than the source, and when a name means several symbols. When the manifest has a group with the project, one more branch lists the callers in every project of that group.",
+        "when": "Use it while you read or change code and want to know at each routine who depends on it. For one question with a full list, use Find Usages.",
+        "example": "Choose drag-lint > drag-lint Callers (dockable) and put the caret in a routine. Open a caller with the + to see its callers, down to the form event. Click a row to open the line. Press Pin before you walk through the callers, and Unpin to follow the caret again."
+      },
+      "wikiPage": "drag-lint-Callers-dockable",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > drag-lint Callers (dockable)",
+          "steps": ["Choose drag-lint > drag-lint Callers (dockable)", "Put the caret in a routine: its callers and calls appear", "Click a row to open the line; press Pin to stay on the symbol"]
+        },
+        {
+          "type": "tool-window",
+          "path": "View > Tool Windows > drag-lint Callers",
+          "steps": ["Choose View > Tool Windows > drag-lint Callers", "The same window opens"]
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callView"
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callViewLevel"
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callViewUses"
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callViewReach"
+        },
+        {
+          "type": "lsp",
+          "method": "draglint/callViewGroup"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I see who calls the routine under the cursor while I edit?",
+          "command": "drag-lint > drag-lint Callers (dockable)"
+        },
+        {
+          "ask": "Which button or form event ends up in this routine?",
+          "command": "drag-lint > drag-lint Callers (dockable)"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "41f3a52a44a36a2bf5ad446f8ebccc61fb585700d48e8f8f702393d55b20f5d6"
       }
     },
     {
@@ -35410,12 +35955,16 @@
         {
           "ask": "How do I turn lint rules on or off?",
           "command": "drag-lint > drag-lint Options..."
+        },
+        {
+          "ask": "Why does a settings page say that a file could not be read, and what happens to my changes?",
+          "command": "drag-lint > drag-lint Options..."
         }
       ],
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.7.0",
         "surfaceHash": "0d0fae9b811328f06e081c70594d77e6e809fdcb36128d567c6ac5446fefb71b"
       }
     },
@@ -35845,10 +36394,10 @@
       "status": "shipped",
       "since": "2.4.0",
       "summary": "Every drag-lint window in the IDE follows its light or dark theme, its UI font and, for code panes, the editor font",
-      "intro": "Read this when a drag-lint dialog looks light in a dark IDE or uses a different font. Every plugin window, popup and message box is themed by the IDE theme engine, re-themed on a live theme switch, and drawn in the IDE user-interface font; code panes use the editor font.",
+      "intro": "Read this when a drag-lint dialog looks light in a dark IDE or uses a different font. Every plugin window, popup and message box is themed by the IDE theme engine, re-themed on a live theme switch, and drawn in the IDE user-interface font; code panes use the editor font. Windows are laid out for the scaling of their monitor, and pop-ups open on the monitor of the editor.",
       "help": {
-        "what": "Inside RAD Studio every drag-lint window -- the refactoring dialog, hover and completion popups, About, Structure, Find Usages, the report windows, the Lint Options and Uses pages, the field-repository dialogs and every message or question box -- is registered with the IDE theme engine, takes its colours from the IDE style, is re-themed on a live theme switch and is drawn in the IDE user-interface font; panes that show source use the code editor font. docs/wiki/IDE-Theming.md describes what is covered and the source guard (tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas) that keeps new windows themed.",
-        "when": "Look here when a drag-lint dialog stays light in a dark IDE, keeps an old font after you changed Tools > Options, or when you add a plugin window and need to know which helper themes it (ThemeForm, IdeShowMessage, IdeMessageDlg).",
+        "what": "Inside RAD Studio every drag-lint window -- the refactoring dialog, hover and completion popups, About, Structure, Find Usages, the report windows, the Lint Options and Uses pages, the field-repository dialogs and every message or question box -- is registered with the IDE theme engine, takes its colours from the IDE style, is re-themed on a live theme switch and is drawn in the IDE user-interface font; panes that show source use the code editor font. Each window is laid out for the scaling of its monitor (100, 125, 150, 200 %) and again when you move it to a monitor with another scaling; pop-ups stay inside the work area of the monitor of the editor. docs/wiki/IDE-Theming.md describes what is covered and the source guard (tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas) that keeps new windows themed.",
+        "when": "Look here when a drag-lint dialog stays light in a dark IDE, keeps an old font after you changed Tools > Options, has cut texts or opens on the wrong monitor, or when you add a plugin window and need to know which helper themes it (ThemeForm, IdeShowMessage, IdeMessageDlg).",
         "example": "With a drag-lint window open (for example drag-lint > About), switch Tools > Options > User Interface > Theme from Light to Dark and click Save: the open About window turns dark at once, without being closed, and keeps the IDE user-interface font. A refactoring preview opened afterwards shows its code in the editor font set under Tools > Options > Editor."
       },
       "wikiPage": "IDE-Theming",
@@ -35860,14 +36409,18 @@
         {
           "type": "script",
           "path": "tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas"
+        },
+        {
+          "type": "script",
+          "path": "tests/dltester/areas/v280idedpi28/DLT.V280idedpi28.Windows.pas"
         }
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "e5dbfbc3538780addb7e978126f9a8cd72a22714bd0c62075c0676d529ce3b64"
+        "build": "2.7.0",
+        "surfaceHash": "0e5d3e81ce9cdc52aa78ee166ab7eafce22a52fc5f5b5fd46de622a1821448cd"
       }
     },
     {
@@ -36587,9 +37140,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.6.0",
         "surfaceHash": "6af5a1405d8780f913b3a827a1859d44c90f4133a595e9033b312f23cb5320ee"
       }
     },
@@ -36740,9 +37293,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.6.0",
         "surfaceHash": "a6cb9bdd968052c29c41abfbeceeb9a5cccc07de50d2fce288f873f4b92d7ba9"
       }
     },
@@ -36756,7 +37309,7 @@
       "summary": "MCP tools: find unit, text search, outline, callees, call tree, uses audit, cycles, index status, reindex and refactoring previews",
       "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Seven more tools (safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) show what a refactoring would change as a refactor-preview/1 document and never apply it. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
       "help": {
-        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload; since 2.7 also the read-only uses_audit, unit_cycles, call_tree, type_ancestors, helpers_of, happens_before and flow.",
+        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload; since 2.7 also the read-only uses_audit, unit_cycles, call_tree, type_ancestors, helpers_of, happens_before and flow, and since 2.8 repair_order.",
         "when": "Use it from an AI client when it should answer these questions from the index instead of grepping, or should bring a stale index up to date. The refactoring tools only plan: they never write a source file.",
         "example": "```text\ndrag-lint serve --db _D-RAG\\drag-lint.sqlite\n```\n\nStart the server, then call `find_callers` with `{\"name\": \"ApplyEditsGated\"}`: the reply lists `DRagLint.CLI.ApplyCreateOverloadEdits`, `DoCreateEnumHelper`, `DoExtractMethod`, `DoMoveMember`, `WriteFixerEdits`, each with file:line and `[certain]` (run on 2.3.0). `find_unit` needs a library index: in the connected server used here none was configured and `find_unit` with `TStringList` answered `[]`. If a tool answers short or stale, call `index_status`, then `reindex` with the .dproj."
       },
@@ -36849,6 +37402,10 @@
         {
           "type": "mcp",
           "tool": "flow"
+        },
+        {
+          "type": "mcp",
+          "tool": "repair_order"
         }
       ],
       "audience": "both",
@@ -36867,7 +37424,37 @@
         "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "f411ee73f2d0a47f2660edc61316c9c0ed65ae755cd913d2ddd42f155db6b17b"
+        "surfaceHash": "bdc386e5c93d1164c876b8bacb6fe5f5776b8610bb7915001402145ca43bffa0"
+      }
+    },
+    {
+      "id": "json-stdout",
+      "title": "One JSON document on stdout",
+      "group": "editor-integration",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.6.0",
+      "summary": "Under --json stdout is exactly one JSON document: success and nothing found; a usage error leaves it empty",
+      "intro": "Read this if a script or an agent reads drag-lint output: under --json (also --preview-json and --format json|sarif) stdout of an answering run is one JSON document, notes go to stderr, a usage error leaves stdout empty, and a verb without an answer of its own writes a not-found or cli-result document.",
+      "help": {
+        "what": "Every verb that accepts `--json` writes exactly one JSON document to stdout, on success and when nothing is found; a usage error leaves stdout empty.",
+        "when": "Use it when a program reads the answer. Read the exit code for success or failure; stdout is never empty under --json.",
+        "example": "```text\ndrag-lint cycles --db app.sqlite --json\n{\"schema\":\"drag-lint/cycles/1\",\"mode\":\"list\",\"count\":0,\"cycles\":[]}\n```",
+        "flags": "--json; --format json|sarif and --preview-json count too. lsp and serve are not affected."
+      },
+      "wikiPage": "JSON-Output",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "cycles"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "ba0d6afd05a292869829d92e741a733024fc82824b202de05e3722f2356a969e"
       }
     },
     {
@@ -44110,6 +44697,35 @@
       }
     },
     {
+      "id": "for-pascal-analyzer-users",
+      "title": "For users of Pascal Analyzer",
+      "group": "docs",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "One table: each report of Pascal Analyzer and the drag-lint command or rule that answers the same question",
+      "intro": "Read this when you know the reports of Pascal Analyzer and look for the same answer in drag-lint. The table also says what drag-lint does not offer.",
+      "help": {
+        "what": "The page `docs/wiki/for-pascal-analyzer-users.md` lists the reports of Pascal Analyzer by name and, for each, the drag-lint command or lint rules for the same question, for example `drag-lint code-list own-unit --project <x.dproj>`.",
+        "when": "Use it when you change over, or use both tools and want to know which command to run.",
+        "example": "```text\ndrag-lint code-list all --project App.dproj --html --output code-lists.html\ndrag-lint metrics --db App.sqlite --level routine --top 20\n```\n\nthe first gives the lists of names, the second the largest and most complex routines."
+      },
+      "wikiPage": "for-pascal-analyzer-users",
+      "surfaces": [
+        {
+          "type": "workflow",
+          "doc": "docs/wiki/for-pascal-analyzer-users.md"
+        }
+      ],
+      "audience": "human",
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
+      }
+    },
+    {
       "id": "quick-start",
       "title": "Quick Start (10 minutes)",
       "group": "docs",
@@ -45908,7 +46524,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A routine that adds a response cookie (Cookies.Add, TIdCookie.Create, AddServerCookie) and never mentions Secure or HttpOnly: the missing... (security, warning)",
+        "summary": "A routine that adds a response cookie (Cookies.Add, TIdCookie.Create) and never mentions Secure or HttpOnly: the missing flag(s) are name... (security, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -46608,7 +47224,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Obsolete routine (RTL string helper, 32-bit-only Get/SetWindowLong or Get/SetClassLong, TThread.Resume/Suspend) -- use TEncoding /... (platform, info, fixable)",
+        "summary": "Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start (platform, info, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -47120,6 +47736,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-required-field-without-control"
+      },
+      {
+        "id": "rule.dfm-tab-order-not-visual",
+        "title": "dfm-tab-order-not-visual",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-tab-order-not-visual"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-tab-order-not-visual"
       },
       {
         "id": "rule.di-build-missing",
@@ -50588,7 +51224,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "IfThen() evaluates both branches unconditionally -- side effects in either argument always execute. Use if/then/else instead (bug-patterns, warning, fixable)",
+        "summary": "IfThen() evaluates both branches whatever the condition is: a call in a branch always runs, and an access that the condition... (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -52040,6 +52676,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "magic-literal"
+      },
+      {
+        "id": "rule.main-thread-deadlock",
+        "title": "main-thread-deadlock",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The main thread waits for a lock or a thread, and the worker that keeps it calls Synchronize or SendMessage first -- both wait for ever (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule main-thread-deadlock"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "main-thread-deadlock"
       },
       {
         "id": "rule.managed-result-read-first",
@@ -55502,6 +56158,26 @@
         "wikiAnchor": "rsa-weak-padding"
       },
       {
+        "id": "rule.rtl-result-discarded",
+        "title": "rtl-result-discarded",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..); (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule rtl-result-discarded"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "rtl-result-discarded"
+      },
+      {
         "id": "rule.rtti-unavailable",
         "title": "rtti-unavailable",
         "group": "linting",
@@ -56620,6 +57296,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "ssh-host-key-not-checked"
+      },
+      {
+        "id": "rule.start-value-lost-in-trygetvalue",
+        "title": "start-value-lost-in-trygetvalue",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "V:= 1; Map.TryGetValue(Key, V); -- a missing key writes Default(T), the start value is lost (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule start-value-lost-in-trygetvalue"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "start-value-lost-in-trygetvalue"
       },
       {
         "id": "rule.stat-gated-destructive",
@@ -58828,7 +59524,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The main thread (form, frame or data module method, DFM event handler) calls WaitFor / Free / FreeAndNil / Destroy on a thread whose... (bug-patterns, warning)",
+        "summary": "A wait for a thread that calls Synchronize where nothing serves it: WaitForSingleObject on the main thread, or WaitFor in a worker th... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

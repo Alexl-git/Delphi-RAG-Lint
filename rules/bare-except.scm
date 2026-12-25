@@ -62,4 +62,6 @@
   (kExcept) @warn
   except: (statements (_) @last .) @h)
   (#not-match? @last "^(?i)raise\\s*;?$")
-  (#not-match? @h "(?im)^(?:[^/{'(\\n]|\\((?!\\*)|'[^'\\n]*'|\\{[^}\\n]*\\}|\\(\\*(?:(?!\\*\\)).)*\\*\\))*\\b(then|else)\\s+(begin\\b(?:[^/{'(]|//[^\\n]*|\\((?!\\*)|'[^'\\n]*'|\\{[^}]*\\}|\\(\\*[\\s\\S]*?\\*\\))*?)?raise\\s*(;|end\\b|$)"))
+  (#not-match? @h "(?im)^(?:[^/{'(\\n]|\\((?!\\*)|'[^'\\n]*'|\\{[^}\\n]*\\}|\\(\\*(?:(?!\\*\\)).)*\\*\\))*\\b(then|else)\\s+(begin\\b(?:[^/{'(]|//[^\\n]*|\\((?!\\*)|'[^'\\n]*'|\\{[^}]*\\}|\\(\\*[\\s\\S]*?\\*\\))*?)?raise\\s*(;|end\\b|$)")
+  ; 2.8: handing the exception to the application's handler shows it, whatever its class
+  (#not-match? @h "(?i)\\b(HandleException|ApplicationHandleException|ShowException)\\b"))

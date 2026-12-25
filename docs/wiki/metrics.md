@@ -21,6 +21,8 @@ drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--
   value (default 20, `0` = all). `--json` is never cut.
 * `--json` prints one document (below).
 
+`metrics --repair-order` is a report of its own over the same rows: [where to start with many findings](repair-order).
+
 ## What the columns mean
 
 | column | routine | class | unit | folder / total |

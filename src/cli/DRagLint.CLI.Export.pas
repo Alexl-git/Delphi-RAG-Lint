@@ -709,6 +709,7 @@ var
   FirstChar  : Char          ;
   Skipped    : Integer       ;
 begin
+  if not ExplicitDbsExist(AArgs, 'import-log') then Exit(2); { 2.8 ASK28: never an empty index at a wrong path }
   if AArgs.Path = '' then begin Writeln('ERROR: import-log requires a <logfile> argument'); Exit (2 ); end;
   if AArgs.DbPath = '' then begin Writeln('ERROR: import-log requires --db'); Exit (2 ); end;
   LogPath:= AArgs.Path;

@@ -69,6 +69,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsMetaclass(const ALeaf: string): Boolean;
+    /// <summary>Whether a type name is a record in the project or, when the project does not know it, the library index.</summary>
+    /// <param name="ALeaf">The type's leaf name; case-insensitive.</param>
+    /// <returns>True only when a record of that name is known and no class or interface of it in that index.</returns>
+    function IsRecord(const ALeaf: string): Boolean;
     /// <summary>Whether a bare name is an enum value or a constant the PROJECT declares.</summary>
     /// <param name="AName">The name; matched exactly first, then without regard to case.</param>
     /// <returns>True when the project index knows the name and every symbol of that name is an enum value or a constant.</returns>
@@ -1710,7 +1714,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..39] of string = (
+  KNOWN_PREDICATES: array[0..40] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1718,7 +1722,7 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
-    'not-dynamic-array?');
+    'not-dynamic-array?', 'not-harmless?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -2537,6 +2541,50 @@ begin
     'system.variant', 'system.olevariant']);
 end;
 
+function EnclosingClassLeaf(const ANode: TTSNode; const ASource: TBytes): string; forward;
+
+{ 2.8: the written type of the field AId names in its own class, when that class is declared in this unit; '' otherwise, and '' when
+  the routine itself declares the name (`FTotal:= FTotal + Value` on an Integer field was called string building without an index). }
+function FieldTypeInUnit(const AId: TTSNode; const ASource: TBytes): string;
+var
+  ClassLeaf, Name: string;
+
+  function Search(const N: TTSNode; AInClass: Boolean): string;
+  begin
+    Result:= '';
+    if MatchStr(N.NodeType, ['defProc', 'declProc']) then Exit;
+    var Inside: Boolean:= if N.NodeType = 'declType' then SameText(BareTypeName(N.ChildByField('name'), ASource), ClassLeaf) else AInClass;
+    if Inside and (N.NodeType = 'declField') then
+    begin
+      var TypeNode: TTSNode:= N.ChildByField('type');
+      if TypeNode.IsNull then Exit;
+      for var Kid: TTSNode in NamedChildrenOf(N) do
+        if (Kid.NodeType = 'identifier') and (Kid.StartByte < TypeNode.StartByte) and SameText(NodeText(Kid, ASource), Name) then
+          Exit(Trim(NodeText(TypeNode, ASource)));
+      Exit;
+    end;
+    for var Kid: TTSNode in NamedChildrenOf(N) do
+    begin
+      Result:= Search(Kid, Inside);
+      if Result <> '' then Exit;
+    end;
+  end;
+
+begin
+  Result:= '';
+  if AId.IsNull then Exit;
+  ClassLeaf:= EnclosingClassLeaf(AId, ASource);
+  Name:= NodeText(AId, ASource);
+  if (ClassLeaf = '') or (Name = '') then Exit;
+  var Top: TTSNode:= AId;
+  while not Top.Parent.IsNull do
+  begin
+    Top:= Top.Parent;
+    if (Top.NodeType = 'defProc') and TRegEx.IsMatch(NodeText(Top, ASource),  // dl:ok regex-created-in-loop@498f -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
+      '\b' + Name + '\s*(,[\w\s,]*)?:(?!=)|\bvar\s+' + Name + '\b', [roIgnoreCase]) then Exit;
+  end;
+  Result:= Search(Top, False);
+end;
 function EvalDeclaredNumeric(const AMatch: TTSQueryMatch; const ASource: TBytes;
   const AArgs: TArray<TPredicateArg>; ANegated: Boolean): Boolean;
 const
@@ -2547,6 +2595,7 @@ var
 begin
   if (Length(AArgs) <> OP_AND_CAPTURE) or not AArgs[CAP_ARG].IsCapture then Exit(True);
   T:= DeclaredTypeInRoutine(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource);
+  if T = '' then T:= FieldTypeInUnit(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource);
   Result:= IsNumericTypeText(T) or IsNonStringNonNumericTypeText(T);
   if ANegated then Result:= not Result;
 end;
@@ -2617,6 +2666,7 @@ type
       function TypeAt(ALine, ACol: Integer; const AName: string; out ALeaf, AVia: string): Boolean;
       function ClassDescends(const AClassLeaf, AAncestorLeaf: string): Boolean;
       function IsMetaclass(const ALeaf: string): Boolean;
+      function IsRecord(const ALeaf: string): Boolean;
       function IsProjectConstant(const AName: string): Boolean;
       function IsDynamicArray(const ALeaf: string): Boolean;  // dl:ok query-name-with-effect@572e -- REVIEWED 2026-12-24 FPHARV27-B: the only effect is opening the library index on the first question, like IsMetaclass and ClassDescends
   end;
@@ -2803,6 +2853,31 @@ function TStoreTypeOracle.IsMetaclass(const ALeaf: string): Boolean;
           AKnown:= True;
           Exit(False);
         end;
+      end;
+  end;
+
+var
+  Known: Boolean;
+begin
+  Result:= Answer(FStore, Known);
+  if Known then Exit;
+  OpenLib;
+  Result:= Answer(FLib, Known);
+end;
+
+function TStoreTypeOracle.IsRecord(const ALeaf: string): Boolean;
+
+  function Answer(const AStore: ISymbolStore; out AKnown: Boolean): Boolean;
+  begin
+    Result:= False;
+    AKnown:= False;
+    if AStore = nil then Exit;
+    for var S: TSymbol in AStore.FindSymbolsByExactName(ALeaf) do
+      if S.Kind in [skClass, skInterface, skRecord, skClassRef] then
+      begin
+        AKnown:= True;
+        Result:= S.Kind = skRecord;
+        if not Result then Exit;
       end;
   end;
 
@@ -3414,7 +3489,8 @@ begin
   end;
 end;
 
-{ (#not-metaclass-receiver? @recv) -- passes unless the capture's declared or indexed type is a
+{ 2.8: a record receiver answers like a metaclass, its constructor fills the variable in place.
+  (#not-metaclass-receiver? @recv) -- passes unless the capture's declared or indexed type is a
   metaclass, whose `.Create` really does allocate: an inline `class of T`, a `T = class of`
   in this source, TClass, a classref symbol the oracle finds, or with no index answer a name
   of the `T*Class` convention (TComponentClass) that is not a known class. No type at all passes. }
@@ -3450,10 +3526,10 @@ begin
   if SameText(Leaf, 'TClass') then Exit(False);
   if ACache.Oracle <> nil then
   begin
-    if ACache.Oracle.IsMetaclass(Leaf) then Exit(False);
+    if ACache.Oracle.IsMetaclass(Leaf) or ACache.Oracle.IsRecord(Leaf.Split(['<'])[0]) then Exit(False);
     if ACache.Oracle.ClassDescends(Leaf, 'TObject') then Exit;
   end;
-  if TRegEx.IsMatch(TEncoding.UTF8.GetString(ASource), '\b' + TRegEx.Escape(Leaf) + '\s*=\s*class\s+of\b', [roIgnoreCase]) then Exit(False);
+  if TRegEx.IsMatch(TEncoding.UTF8.GetString(ASource), '\b' + TRegEx.Escape(Leaf.Split(['<'])[0]) + '\s*(<[^>=]*>)?\s*=\s*(class\s+of|(packed\s+)?record)\b', [roIgnoreCase]) then Exit(False);
   if (ACache.Oracle = nil) and EndsText('Class', Leaf) then Exit(False);
 end;
 
@@ -3566,6 +3642,19 @@ begin
     else Harmless:= False;
   end;
   Result:= not Harmless;
+end;
+
+{ (#not-harmless? @node "form") / (#not-harmless? @node "form" @other) -- 2.8 PREC28-A. Passes, and the rule fires, unless
+  DRagLint.Lint.QueryShapes.IsHarmlessShape proves the named form. Put it LAST in a pattern. Malformed arguments pass, like every predicate here. }
+function EvalHarmless(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache): Boolean;
+const
+  CAP_ARG   = 1;
+  FORM_ARG  = 2;
+  OTHER_ARG = 3;
+begin
+  if (Length(AArgs) <= FORM_ARG) or not AArgs[CAP_ARG].IsCapture or AArgs[FORM_ARG].IsCapture then Exit(True);
+  var Other: string:= if (Length(AArgs) > OTHER_ARG) and AArgs[OTHER_ARG].IsCapture then ResolveCaptureText(AMatch, AArgs[OTHER_ARG].CaptureIndex, ASource) else '';
+  Result:= not IsHarmlessShape(AArgs[FORM_ARG].StringValue, ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource, ACache.RawSource, Other);
 end;
 
 { (#reads-storage? @cap) / (#reads-storage? @cap "no-float") -- 2.7 RULEFIX27, see DRagLint.Analysis.UnitNames.ReadsStorage.
@@ -3709,6 +3798,7 @@ begin
     Exit(EvalScopeText(AMatch, ASource, AArgs, SameText(Op, 'not-in-scope-text?')));
   if SameText(Op, 'not-in-receiver-text?') then
     Exit(EvalNotInReceiverText(AMatch, ASource, AArgs));
+  if Op = 'not-harmless?' then Exit(EvalHarmless(AMatch, ASource, AArgs, ACache));
   if MatchStr(Op, SHAPE_PREDICATES) then
     Exit(EvalShape(AMatch, ASource, AArgs, ACache, Op));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then

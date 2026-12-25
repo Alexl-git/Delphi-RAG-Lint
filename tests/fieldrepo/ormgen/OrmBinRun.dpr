@@ -19,7 +19,9 @@ uses
   uMicBinaryStream,
   uMicObjectBase,
   uBINALL,
-  uEN;
+  uEN,
+  IuMicObject in 'IuMicObject.pas',
+  MStreams in 'MStreams.pas';
 
 type
   { BinWrite / BinRead are protected, as in TMicObjectBase }

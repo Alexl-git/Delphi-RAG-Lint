@@ -1890,7 +1890,7 @@ begin
   var N: string:= TRegEx.Escape(AVarName);
   Result:= TRegEx.IsMatch(AText,
     '\b' + N + '\s*\.\s*(Free|Destroy|DisposeOf|Release|FreeOnTerminate)\b'    { a direct free }
-    + '|\bFree\w*\s*\(\s*' + N + '\b'                                          { FreeAndNil(G), FreeObject(G) }
+    + '|\b\w*(?:Free|Release|Terminate)\w*\s*\(\s*' + N + '\b'                 { FreeAndNil(G), FreeObject(G), MyFreeAndNil(G) }
     + '|\b(Add|AddObject|Insert|Push|Enqueue|Register\w*)\s*\([^;]*\b' + N + '\b', { handed to an owner }
     [roIgnoreCase]);
 end;

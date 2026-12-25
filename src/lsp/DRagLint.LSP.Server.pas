@@ -3523,6 +3523,9 @@ begin
       Node:= ChildIt;
     end; // if
     Result:= Trim(NodeTextLocal(Node, Source));
+    { on a blank, an operator or a bracket the smallest node is the statement or the declaration around it: its text is no name }
+    if not IsValidIdent(Result.TrimLeft(['&']), Node.NodeType = 'moduleName') then
+      Result:= '';
   end;
 end; // function
 
@@ -3908,7 +3911,8 @@ begin
       if SameText(ExpandFileName(P), D) then Known:= True;
     if Known then Continue;
     var Extra: ISymbolStore:= OpenReaderStore(D);
-    if Extra <> nil then Result:= Result + [Extra];
+    if Extra <> nil then Result:= Result + [Extra]
+    else AddUnreadIndex(ANote, D);
   end;
 end;
 
@@ -6514,6 +6518,7 @@ begin
       Method:= if Msg.GetValue('method') <> nil then Msg.GetValue('method').Value else '';
       if (Method = 'textDocument/hover') or (Method = 'draglint/hoverBundle') or
          (Method = 'textDocument/definition') or (Method = '$/cancelRequest') or
+         (Method = 'draglint/callView') or (Method = 'draglint/callViewLevel') or { the callers view follows the cursor }
          (Method = DEFER_HOVER_METHOD) then { v152 ASYNC: an announcement abandons a running deferred hover }
       begin
         try

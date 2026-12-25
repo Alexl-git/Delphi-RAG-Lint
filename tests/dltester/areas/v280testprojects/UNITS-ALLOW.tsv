@@ -1,0 +1,18 @@
+# Units a program reaches and does not list, on purpose. One line: program TAB unit path (trailing * = prefix) TAB reason.
+tests/dltester/DLTester1.dpr	*	its lists are area manifests and DLTester.EngineUnits.inc, which DLBattery generates from drag-lint.dpr; a missing unit stops the build of the tester that runs this guard
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/core/DRagLint.Core.ControlChannel.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/core/DRagLint.Core.DirWalk.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/core/DRagLint.Core.Model.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/core/DRagLint.Core.OutputEncoding.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/core/DRagLint.Core.ThreadJoin.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/core/DRagLint.Hover.Contrast.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.CliAsync.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.ExeResolver.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.FieldSelectDialog.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.HelpIndex.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.LogPaths.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.ProcRun.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.Settings.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.Telemetry.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.Fonts.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.Theme.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test

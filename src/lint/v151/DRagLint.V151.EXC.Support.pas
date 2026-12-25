@@ -1611,7 +1611,8 @@ begin
   if (N.NodeType = 'inherited') and (N.NamedChildCount > 1) then
   begin
     Name:= LowerText(N.NamedChild(1));
-    if (Name <> '') and (Name <> AInfo.Name) then
+    { 2.8: `inherited Text := ..` and `X := inherited Text` read or write a property of the ancestor }
+    if (Name <> '') and (Name <> AInfo.Name) and (N.Parent.NodeType <> 'assignment') then
       EmitAt(N, 'inherited-wrong-method',
         Format('Override of "%s" calls "inherited %s": the ancestor method of the same name is not called',
           [AInfo.Name, Trim(NodeStr(N.NamedChild(1)))]), 'warning');

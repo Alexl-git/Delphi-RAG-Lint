@@ -58,6 +58,7 @@ implementation
 uses
   System.Classes
   , System.StrUtils
+  , System.RegularExpressions
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   ;
@@ -100,6 +101,9 @@ type
     procedure CheckMoney(const ARoot: TTSNode);
     procedure CheckDefaultParam(const ARoot: TTSNode);
     procedure CheckForward(const ARoot: TTSNode);
+    procedure CheckRoutineForward(const ANode: TTSNode; AInInterface: Boolean);
+    function IsForward(const ADecl: TTSNode): Boolean;
+    function NamesInside(const ANode: TTSNode; const AName: string): Boolean;
     procedure CheckTrivialAccessor(const ARoot: TTSNode; const AClasses: TList<TTSNode>);
     procedure CheckEventCall(const ARoot: TTSNode; const AClasses: TList<TTSNode>);
     procedure CheckLegacy(const ARoot: TTSNode; AList, AStack: Boolean);
@@ -305,7 +309,9 @@ begin
       begin
         if not HasAttr(P, ['override']) then Continue;
         var N: string:= Low(P.ChildByField('name'));
-        if (N = 'equals') and (ArgCount(P) = 1) then EqNode:= P.ChildByField('name')
+        { 2.8: only TObject.Equals has a partner; TGraphic.Equals(Graphic: TGraphic) is a virtual method of its own }
+        if (N = 'equals') and (ArgCount(P) = 1) and TRegEx.IsMatch(Low(P), ':\s*(?:system\s*\.\s*)?tobject\s*\)') then  // dl:ok regex-created-in-loop@f2ca -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
+          EqNode:= P.ChildByField('name')
         else if (N = 'gethashcode') and (ArgCount(P) = 0) then HashNode:= P.ChildByField('name');
       end;
       if (not EqNode.IsNull) and HashNode.IsNull then
@@ -476,9 +482,80 @@ begin
   end;
 end;
 
+{ True when AWord stands in AText as a whole word. }
+function HasWord(const AText, AWord: string): Boolean;
+const
+  WORD_CHARS = ['a'..'z', 'A'..'Z', '0'..'9', '_'];
+begin
+  var LPos: Integer:= Pos(AWord, AText);
+  while LPos > 0 do
+  begin
+    var LEnd: Integer:= LPos + Length(AWord);
+    if ((LPos = 1) or not CharInSet(AText[LPos - 1], WORD_CHARS)) and ((LEnd > Length(AText)) or not CharInSet(AText[LEnd], WORD_CHARS)) then Exit(True);
+    LPos:= Pos(AWord, AText, LPos + 1);
+  end;
+  Result:= False;
+end;
+
+{ True when the word AName (lowercase) occurs in or under ANode: in code, in the text of an asm block or in a compiler directive.
+  A plain comment does not count. }
+function TOOScan.NamesInside(const ANode: TTSNode; const AName: string): Boolean;
+begin
+  if ANode.NodeType = 'identifier' then Exit(Low(ANode) = AName);
+  var LText: string:= Low(ANode);
+  if not ContainsStr(LText, AName) then Exit(False);
+  if (ANode.NodeType = 'comment') and not (StartsStr('{$', LText) or StartsStr('(*$', LText)) then Exit(False);
+  if (ANode.NamedChildCount = 0) or StartsStr('asm', LText) then Exit(HasWord(LText, AName));
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if NamesInside(ANode.NamedChild(I), AName) then Exit(True);
+  Result:= False;
+end;
+
+{ True for a routine declaration with the directive `forward`; the grammar gives it a node of its own, beside the declaration in a class. }
+function TOOScan.IsForward(const ADecl: TTSNode): Boolean;
+begin
+  if ADecl.NodeType <> 'declProc' then Exit(False);
+  for var I: Integer:= 0 to ADecl.NamedChildCount - 1 do
+    if (ADecl.NamedChild(I).NodeType = 'kForward') or (Low(ADecl.NamedChild(I)) = 'forward') then Exit(True);
+  Result:= HasAttr(ADecl, ['forward']);
+end;
+
+{ 2.8 PALGAP28: `forward` at a routine. In the interface section every routine is a forward declaration already. Elsewhere it is needed
+  only when the name occurs between it and the body; an overloaded routine is left alone there. }
+procedure TOOScan.CheckRoutineForward(const ANode: TTSNode; AInInterface: Boolean);
+begin
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+  begin
+    var Decl: TTSNode:= ANode.NamedChild(I);
+    if MatchStr(Decl.NodeType, ['unit', 'program', 'library', 'interface', 'implementation', 'defProc']) then
+      CheckRoutineForward(Decl, Decl.NodeType = 'interface');
+    if not IsForward(Decl) then Continue;
+    var NameNode: TTSNode:= Decl.ChildByField('name');
+    if not AInInterface and ContainsText(Txt(Decl), 'overload') then Continue;  { which of the bodies is its own is not judged }
+    if AInInterface then
+    begin
+      Add(UNNEEDED_FORWARD_RULE, 'hint', Format('forward at %s is not needed: a routine in the interface section can be called before its body. '
+        + 'Remove the directive.', [Txt(NameNode)]), Decl);
+      Continue;
+    end;
+    for var J: Integer:= I + 1 to ANode.NamedChildCount - 1 do
+    begin
+      var Next: TTSNode:= ANode.NamedChild(J);
+      if (Next.NodeType = 'defProc') and (Low(Next.ChildByField('header').ChildByField('name')) = Low(NameNode)) then
+      begin
+        Add(UNNEEDED_FORWARD_RULE, 'hint', Format('Forward declaration of %s is not needed: nothing between it and '
+          + 'the body (line %d) mentions the routine. Remove it.', [Txt(NameNode), Integer(Next.StartPoint.Row) + 1]), Decl);
+        Break;
+      end;
+      if NamesInside(Next, Low(NameNode)) then Break;
+    end;
+  end;
+end;
+
 procedure TOOScan.CheckForward(const ARoot: TTSNode);
 begin
   if IsTypeLibraryImport then Exit;
+  CheckRoutineForward(ARoot, False);
   var Blocks:= TList<TTSNode>.Create;
   try
     Gather(ARoot, 'declTypes', Blocks);
@@ -702,6 +779,7 @@ procedure TOOScan.CheckEventCall(const ARoot: TTSNode; const AClasses: TList<TTS
 var
   Procedural: TStringList;
   Infos     : TObjectDictionary<string, TOOEvClass>;
+  Defs      : TList<TTSNode>;
 
   function IsEventType(const ATypeLow: string): Boolean;
   begin
@@ -713,10 +791,24 @@ var
         if EndsStr(S, T) then Exit(True);
   end;
 
+  { a constructor of AClassLow assigns AFieldLow something other than nil }
+  function SetInConstructor(const AClassLow, AFieldLow: string): Boolean;
+  begin
+    Result:= False;
+    for var D: TTSNode in Defs do
+    begin
+      var H: TTSNode:= D.ChildByField('header');
+      if H.IsNull or not StartsStr('constructor', Low(H)) then Continue;
+      var N: TTSNode:= H.ChildByField('name');
+      if (N.NodeType <> 'genericDot') or (Low(N.ChildByField('lhs')) <> AClassLow) then Continue;
+      if TRegEx.IsMatch(Low(D.ChildByField('body')), '(?<![\w.])(self\s*\.\s*)?' + TRegEx.Escape(AFieldLow) + '\s*:=\s*(?!nil\b)') then Exit(True);
+    end;
+  end;
+
 begin
   Procedural:= TStringList.Create;
   Infos     := TObjectDictionary<string, TOOEvClass>.Create([doOwnsValues]);
-  var Defs  := TList<TTSNode>.Create;
+  Defs      := TList<TTSNode>.Create;
   var TypeDs:= TList<TTSNode>.Create;
   try
     Gather(ARoot, 'declType', TypeDs);
@@ -791,6 +883,8 @@ begin
                   or ContainsStr(Flat, 'nil<>' + A) or ContainsStr(Flat, 'nil=' + A)
                   or ContainsStr(Flat, 'self.' + A + '<>nil') or ContainsStr(Flat, 'self.' + A + '=nil') then
                   Guarded:= True;
+              { 2.8: the constructor of the class sets the field to a handler: the call has one }
+              for var A: string in Pair.Value do Guarded:= Guarded or SetInConstructor(Low(NameN.ChildByField('lhs')), A);
               var EvName: string:= Txt(if C.NodeType = 'identifier' then C else C.ChildByField('entity'));
               if not Guarded then
                 Add(EVENT_CALL_RULE, 'warning', Format('Event %s is called without checking that a handler is '

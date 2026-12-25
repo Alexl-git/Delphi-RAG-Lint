@@ -5,7 +5,8 @@ unit DLT.V270lock27.DirectReads;
 /// and names it when it stays held.</summary>
 /// <remarks>direct-reads-allowed.tsv beside this unit lists the direct reads that stay (unit, number of lines, reason): files that
 /// are neither source nor settings. A new direct read fails with its line; so does a row that allows more than there is.
-/// Not seen: a read through TFileStream or TStreamReader. Category v270lock27.</remarks>
+/// 2.8 LOCK28: stream-opens-allowed.tsv does the same for every TFileStream and TStreamReader that is not opened with fmCreate only.
+/// Category v270lock27.</remarks>
 
 interface
 
@@ -20,6 +21,10 @@ type
   public
     /// <summary>Every unit under src has exactly the direct reads the list allows.</summary>
     [Test] procedure OnlyAllowedDirectReads;
+    /// <summary>Every unit under src has exactly the streams the second list allows.</summary>
+    [Test] procedure OnlyAllowedStreams;
+    /// <summary>Control: the scan sees a stream whose mode is a variable or on the next line, and skips one that only creates.</summary>
+    [Test] procedure ScanSeesAStream;
     /// <summary>Control: the scan sees both forms and skips comments, literals and class methods called LoadFromFile.</summary>
     [Test] procedure ScanSeesADirectRead;
   end;
@@ -36,6 +41,7 @@ uses
 
 const
   ALLOWED_LIST = 'tests\dltester\areas\v270lock27\direct-reads-allowed.tsv';
+  STREAM_LIST  = 'tests\dltester\areas\v270lock27\stream-opens-allowed.tsv';
   FIELD_UNIT   = 0;
   FIELD_COUNT  = 1;
   FIELD_REASON = 2;
@@ -70,12 +76,27 @@ begin
   Result:= Length(DirectReads(pText));
 end;
 
-procedure TDLV270DirectReadsTest.OnlyAllowedDirectReads;
+{ The line numbers of the streams one unit opens on a file that is there. }
+function StreamOpens(const pText: string): TArray<Integer>;
+begin
+  Result:= nil;
+  if not (pText.Contains('FileStream') or pText.Contains('StreamReader')) then Exit;
+  var LCode: string:= CodeOnly(pText);
+  for var LMatch: TMatch in TRegEx.Matches(LCode, '\b(T(Buffered)?FileStream|TStreamReader)\s*\.\s*Create\s*\([^;]*', [roIgnoreCase]) do
+    if not LMatch.Value.Contains('fmCreate') or LMatch.Value.Contains('fmOpen') then
+      Result:= Result + [LCode.Substring(0, LMatch.Index - 1).CountChar(#10) + 1];
+end;
+
+type
+  TScan = reference to function(const pText: string): TArray<Integer>;
+
+{ Compares pScan of every unit under src with a list of unit, number, reason; fails with every difference. }
+procedure CheckAgainst(const pList: string; const pScan: TScan);
 begin
   var LAllowed: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
   var LWrong: TStringList:= TStringList.Create;
   try
-    for var LRow: string in TFile.ReadAllLines(TDLPaths.Repo(ALLOWED_LIST), TEncoding.ASCII) do
+    for var LRow: string in TFile.ReadAllLines(TDLPaths.Repo(pList), TEncoding.ASCII) do
     begin
       if LRow.StartsWith('#') or (LRow.Trim = '') then Continue;
       var LFields: TArray<string>:= LRow.Split([#9]);
@@ -89,23 +110,45 @@ begin
       if LFile.Substring(Length(LRoot)).Contains('\tests\') then Continue;
       Inc(LUnits);
       var LName: string:= LFile.Substring(Length(LRoot));
-      var LReads: TArray<Integer>:= DirectReads(TFile.ReadAllText(LFile, TEncoding.ANSI));
+      var LReads: TArray<Integer>:= pScan(TFile.ReadAllText(LFile, TEncoding.ANSI));
       var LLimit: Integer:= 0;
       LAllowed.TryGetValue(LowerCase(LName), LLimit);
       LAllowed.Remove(LowerCase(LName));
       if Length(LReads) = LLimit then Continue;
-      var LWhere: string:= '';
-      for var LLine: Integer in LReads do LWhere:= LWhere + ' ' + LLine.ToString;
-      LWrong.Add(Format('src\%s: %d direct reads, %d allowed; lines%s', [LName, Length(LReads), LLimit, LWhere]));
+      var LWhere: TArray<string>:= nil;
+      for var LLine: Integer in LReads do LWhere:= LWhere + [LLine.ToString];
+      LWrong.Add(Format('src\%s: %d found, %d allowed; lines %s', [LName, Length(LReads), LLimit, string.Join(' ', LWhere)]));
     end;
     for var LGone: string in LAllowed.Keys do LWrong.Add('no such unit any more: ' + LGone);
     Assert.IsTrue(LUnits > MIN_UNITS, 'units scanned: ' + LUnits.ToString);
     Assert.AreEqual(0, LWrong.Count, 'a source or settings file is read with TSourceFile (DRagLint.Core.Encoding); any other kind of file ' +
-      'gets a row with its reason in ' + ALLOWED_LIST + ':'#13#10 + LWrong.Text);
+      'gets a row with its reason in ' + pList + ':'#13#10 + LWrong.Text);
   finally
     LWrong.Free;
     LAllowed.Free;
   end;
+end;
+
+procedure TDLV270DirectReadsTest.OnlyAllowedDirectReads;
+begin
+  CheckAgainst(ALLOWED_LIST, DirectReads);
+end;
+
+procedure TDLV270DirectReadsTest.OnlyAllowedStreams;
+begin
+  CheckAgainst(STREAM_LIST, StreamOpens);
+end;
+
+procedure TDLV270DirectReadsTest.ScanSeesAStream;
+begin
+  Assert.AreEqual(1, Integer(Length(StreamOpens('S:= TFileStream.Create(P, fmOpenRead or fmShareDenyNone);'))));
+  Assert.AreEqual(1, Integer(Length(StreamOpens('S:= TFileStream.Create(P, LMode);'))), 'the mode is a variable');
+  Assert.AreEqual(1, Integer(Length(StreamOpens('S:= TBufferedFileStream.Create(P,'#13#10'  fmOpenRead);'))), 'the mode is on the next line');
+  Assert.AreEqual(1, Integer(Length(StreamOpens('R:= TStreamReader.Create(P, TEncoding.ANSI);'))));
+  Assert.AreEqual(1, Integer(Length(StreamOpens('S:= TFileStream.Create(P, if B then fmOpenWrite else fmCreate);'))));
+  Assert.AreEqual(0, Integer(Length(StreamOpens('S:= TFileStream.Create(P, fmCreate);'))), 'only creates');
+  Assert.AreEqual(0, Integer(Length(StreamOpens('{ TFileStream.Create(P, fmOpenRead) }'))), 'a comment');
+  Assert.AreEqual(3, StreamOpens('a;'#10'b;'#10'S:= TFileStream.Create(P, M);')[0], 'the line');
 end;
 
 procedure TDLV270DirectReadsTest.ScanSeesADirectRead;

@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint explain <rule-id>` prints what one lint rule means in plain words: why it matters, a bad and a good example, its default (on or off), whether `--fix` can repair it, and the exact line that suppresses it. An unknown id lists the nearest ids and exits 2.",
     "when": "Use it when a finding names a rule id you do not know, before you decide to fix it or to suppress it with a dl:ok review.",
-    "example": "```text\ndrag-lint explain magic-literal\nRule:           magic-literal  [refactoring, builtin]\nMeaning:        Unexplained numeric literal -- extract a named constant\nBad:            (no example recorded for this rule; run: drag-lint lint <unit.pas> --rule magic-literal)\nDefault:        OFF, severity hint\nFixable:        yes (manual only: --fix-rule, never batch)\nSuppress:       one finding   // dl:ok magic-literal -- <why this finding is acceptable>\n```\n\nRun on 2.3.0 (lines cut to the key ones). The Bad and Good snippets appear for rules that have one recorded; this one has none. Add --json to get the same fields for a script.",
+    "example": "```text\ndrag-lint explain manual-min-max\nRule:           manual-min-max  [modernize, builtin]\nMeaning:        An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRange\nWhy it matters: The reader has to follow a test and an assignment to see that this is the smaller of two values. [..]\nBad:\n    procedure LimitRows(var ARowCount: Integer; APageSize: Integer);\n    begin\n      if ARowCount > APageSize then\n        ARowCount := APageSize;\n    end;\nGood:\n    procedure LimitRows(var ARowCount: Integer; APageSize: Integer);\n    begin\n      ARowCount := Min(ARowCount, APageSize);\n    end;\nDefault:        ON, severity hint\nSuppress:       one finding   // dl:ok manual-min-max -- <why this finding is acceptable>\n```\n\nLines cut to the key ones. The examples come from the collection docs/examples/rules, one wrong and one right version per rule; a rule without one yet says so. Add --json to get the same fields for a script.",
     "flags": "--json (or --format json) prints the explanation as JSON; --rules-dir `<dir>` reads rule definitions from another folder instead of the installed rules."
   },
   "wikiPage": "explain",
@@ -56,9 +56,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.4.0",
+    "build": "2.6.0",
     "surfaceHash": "acdc4cb4e3bc2de65ef0defe5e9b4bfd85dcf2d7011de5636d6fb065754d5373"
   }
 }

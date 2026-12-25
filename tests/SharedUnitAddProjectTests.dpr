@@ -6,7 +6,9 @@ uses
   System.SysUtils,
   Winapi.Windows,
   System.IOUtils,
-  DRagLint.Lint.SharedUnit;
+  DRagLint.Lint.SharedUnit,
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Lint.ReviewMarker in '..\src\lint\DRagLint.Lint.ReviewMarker.pas';
 
 var
   GFailed: Integer = 0;

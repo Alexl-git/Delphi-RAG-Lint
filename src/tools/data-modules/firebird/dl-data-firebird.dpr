@@ -21,7 +21,8 @@ uses
   DRagLint.PipeMod.CsvText in '..\..\..\pipemod\DRagLint.PipeMod.CsvText.pas',
   DRagLint.PipeMod.ModuleMain in '..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
   DRagLint.Sql.FbConnString in '..\..\..\sql\DRagLint.Sql.FbConnString.pas',
-  PipeMod.Firebird.Driver in 'PipeMod.Firebird.Driver.pas';
+  PipeMod.Firebird.Driver in 'PipeMod.Firebird.Driver.pas',
+  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas';
 
 begin
   ExitCode := RunModule(FirebirdDriverFactory());

@@ -81,7 +81,8 @@ of the class a `class helper` extends. It needs an index; ancestors in the platf
 Silent:
 
 * `reintroduce`, `override`, `overload`, `message` and `abstract` methods, constructors and destructors. A
-  method that hides a **virtual** method belongs to `hides-ancestor-virtual`.
+  method that hides a **virtual** method belongs to `hides-ancestor-virtual`; in a class helper, which that rule does not read,
+  it is reported here since 2.8.
 * `private` members of another unit and `strict private` members: the descendant cannot see them.
 * `property Color;` without a type (it only raises the visibility), and a property that only names
   inherited or overridden accessors.

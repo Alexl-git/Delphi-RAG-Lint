@@ -84,6 +84,7 @@ uses
   , FeatureGen.Live
   , FeatureGen.SiteFormat
   , FeatureGen.Site
+  , FeatureGen.RuleExamples
   , FeatureGen.HelpText
   , FeatureGen.ConsoleModel
   ;
@@ -1359,6 +1360,7 @@ begin
     pWriter.Put('README.md', lReadme, 'README.md feature-summary + flag-aliases blocks');
     pWriter.Put('docs\AI-USAGE.md', lUsage, 'docs\AI-USAGE.md agent-verbs + flag-aliases blocks');
     pWriter.Put('features\generated\manifest.json', RenderManifest(lM), 'features\generated\manifest.json');
+    BuildRuleExamples(pRepo, lM.Rules, pWriter);
   finally
     lM.Free;
   end;

@@ -90,10 +90,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckUndeclared(const AStore: ISymbolStore; const AFile: string): TArray<TLintFinding>;
+      /// <summary>Reports a "begin", "case", "try" or "asm" block without its "end", at the outermost block left open.</summary>
       /// <param name="AFile"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TLintFinding&gt; -- Observed: nil;
       /// [Finding].</returns>
-      /// <remarks>
+      /// <remarks>Only for a file whose tree has an error. One finding per file. In a unit, the "end." closes nothing except
+      /// the old "begin" initialization; so a last routine without its "end" is silent when another "end;" stands right
+      /// before its "begin" (a nested routine), because it then looks like that initialization.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.Check (DRagLint.Diagnostics.AstChecks.pas)</para>
       /// <para>Calls: Copy, Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, System.SysUtils.CharInSet/2, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
@@ -814,7 +817,8 @@ type
       /// <returns>Findings tagged 'format-argument-count', 'format-specifier-type-mismatch' and/or 'format-specifier-invalid'.</returns>
       /// <remarks>
       /// Severity error. Requires a literalString format + exprBrackets argument array;
-      /// skips silently otherwise. Variable arguments are not type-checked. Pure AST; no DB.
+      /// skips silently otherwise. A name is type-checked when the language server gave its type, or when it is a parameter
+      /// or local variable declared with a plain number or string type; a field or a function result needs the language server.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: CharInSet, Copy, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, Integer, LowerCase, NodeStr, Pos (+6 more)</para>
@@ -1176,8 +1180,10 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  System.Types, { TPoint }
   DRagLint.Core.Encoding, { TSourceFile }
   TreeSitterLib,
+  DRagLint.Lint.QueryRules, { DeclaredTypeAt }  // dl:ok circular-uses@74fa -- REVIEWED 2026-12-25: existing unit cycle through TypedRules2, broken by implementation-only coupling
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
@@ -1595,34 +1601,40 @@ var
   I                : Integer     ;
   Len              : Integer     ;
   C                : Char        ;
-  Depth            : Integer     ;
+  Opened           : TArray<TPoint>;  { the open blocks, outermost first: X = column, Y = line }
+  InAsm            : Boolean     ;    { the innermost open block is an asm block: only its "end" counts }
+  IsUnit           : Boolean     ;
+  InitBlock        : Boolean     ;    { the outermost open "begin" can be the initialization of a unit }
+  FirstWord        : string      ;
+  LastWord         : string      ;
   InStr            : Boolean     ;
   InLineComment    : Boolean     ;
   InBraceCmt       : Boolean     ;
   InParenStarCmt   : Boolean     ;
   WordStart        : Integer     ;
   Word             : string      ;
-  LastUnmatchedLine: Integer     ;
-  LastUnmatchedCol : Integer     ;
   LineNum          : Integer     ;
-  ColNum           : Integer     ;
   LineStart        : Integer     ;
   Finding          : TLintFinding;
 begin
   Result:= nil;
   PF:= TAstParseCache.Get(AFile);
-  if PF.Tree = nil then Exit;
+  { 2.8 EXAMPLES28: a tree without an error has all its ends; the count below is only asked where the parser stumbled. }
+  if (PF.Tree = nil) or not PF.Tree.RootNode.HasError then Exit;
   SrcBytes:= PF.Src;
   Source:= TEncoding.UTF8.GetString(SrcBytes); { 1.52 BK-COLS2: Src is UTF-8 -- decoding it as ANSI counted bytes }
   Len:= Length(Source);
 
-  Depth            := 0;
+  Opened           := nil;
+  InAsm            := False;
+  IsUnit           := False;
+  InitBlock        := False;
+  FirstWord        := '';
+  LastWord         := '';
   InStr            := False;
   InLineComment    := False;
   InBraceCmt       := False;
   InParenStarCmt   := False;
-  LastUnmatchedLine:= 1;
-  LastUnmatchedCol := 1;
   LineNum          := 1;
   LineStart        := 1;
   I                := 1;
@@ -1721,40 +1733,50 @@ begin
       if (I <= Len) and not CharInSet(Source[I], [#0..#32, '(', ')', ',', ';', '.', '[', ']', ':', '=', '+', '-', '*', '/', '@', '^', '{', '}', #39]) then
         Continue;
 
-      if SameText(Word, 'begin') then
+      if FirstWord = '' then
       begin
-        Inc(Depth);
-        ColNum:= WordStart - LineStart + 1;
-        LastUnmatchedLine:= LineNum;
-        LastUnmatchedCol := ColNum;
-      end
-      else if SameText(Word, 'end') then
-      begin
-        if Depth > 0 then Dec(Depth)
-        else
-        begin
-          ColNum:= WordStart - LineStart + 1;
-          LastUnmatchedLine:= LineNum;
-          LastUnmatchedCol := ColNum;
-        end;
+        FirstWord:= Word;
+        IsUnit:= SameText(Word, 'unit');
       end;
+      { &End, Foo.End and the asm label @end are names }
+      var IsName: Boolean:= (WordStart > 1) and CharInSet(Source[WordStart - 1], ['&', '.', '@']);
+      if (not IsName) and SameText(Word, 'end') then
+      begin
+        if (I <= Len) and (Source[I] = '.') and ((I = Len) or not CharInSet(Source[I + 1], ['A'..'Z', 'a'..'z', '_', '&', '.'])) then
+        begin
+          { the end of the file: it closes the main block of a program, and in a unit only the old "begin" initialization }
+          if (Opened <> nil) and ((not IsUnit) or (InitBlock and (Length(Opened) = 1))) then Delete(Opened, High(Opened), 1);
+          Break;
+        end;
+        { an "end" outside a block closes a class or a record }
+        if Opened <> nil then Delete(Opened, High(Opened), 1);
+        InAsm:= False;
+      end
+      else if (not IsName) and (not InAsm) and (MatchText(Word, ['begin', 'asm']) or ((Opened <> nil) and MatchText(Word, ['case', 'try']))) then
+      begin
+        if Opened = nil then InitBlock:= MatchText(LastWord, ['end', 'implementation']);
+        Opened:= Opened + [TPoint.Create(WordStart - LineStart + 1, LineNum)];
+        InAsm:= SameText(Word, 'asm');
+      end;
+      LastWord:= Word;
       Continue;
     end; // if
 
     Inc(I);
   end; // while
 
-  if Depth <> 0 then
+  if Opened <> nil then
   begin
     Finding:= Default(TLintFinding);
     Finding.RuleId  := 'unbalanced-begin-end';
     Finding.Severity:= 'warning';
-    Finding.Message:= Format( 'Unbalanced begin/end: depth %d at end of file ' + '(last unmatched keyword near line %d)', [Depth, LastUnmatchedLine]);
+    Finding.Message:= Format('Unbalanced begin/end: %d "end" missing at the end of the file. The block that opens in line %d is not closed.',
+      [Length(Opened), Opened[0].Y]);
     Finding.FilePath := AFile;
-    Finding.StartLine:= LastUnmatchedLine;
-    Finding.StartCol := LastUnmatchedCol;
-    Finding.EndLine  := LastUnmatchedLine;
-    Finding.EndCol:= LastUnmatchedCol + 5;
+    Finding.StartLine:= Opened[0].Y;
+    Finding.StartCol := Opened[0].X;
+    Finding.EndLine  := Finding.StartLine;
+    Finding.EndCol   := Finding.StartCol + Length('begin');
     Result:= [Finding];
   end;
 end; // function
@@ -3148,7 +3170,7 @@ var
       requires it for every resource) and is not a level; try..except still is,
       as in Sonar's cognitive complexity (catch counts, finally does not). }
     Inc1:= 0;
-    if MatchStr(N.NodeType, ['if', 'ifElse', 'while', 'for', 'repeat', 'case', 'with']) then
+    if MatchStr(N.NodeType, ['if', 'ifElse', 'while', 'for', 'foreach', 'repeat', 'case', 'with']) then { 2.8: foreach = for..in }
       Inc1:= 1
     else if (N.NodeType = 'exprIf') and not AInExpr then
       Inc1:= 1
@@ -3930,12 +3952,19 @@ var
     if IsResultOf(ABin, OwnName, False) and IsParamOf(Proc, L) and IsParamOf(Proc, R) then Exit(True);
     if TRegEx.IsMatch(OwnName, '(?i)equal|same|(^|_)n?eq($|_)') and IsResultOf(ABin, OwnName, True)
        and IsParamPath(Proc, L) and IsParamPath(Proc, R) then Exit(True);
+    { (a2) 2.8: a Compare function tells its two parameters apart; an epsilon would break the order it defines }
+    if TRegEx.IsMatch(OwnName, '(?i)compare') and IsParamPath(Proc, L) and IsParamPath(Proc, R) then Exit(True);
+    { (a3) 2.8: "is it the default?" -- a stored value compared with the constant it was copied from }
+    if TRegEx.IsMatch(Trim(NodeStr(L)) + ' ' + Trim(NodeStr(R)), '(?i)\bA?p?(Default(Value)?)\b') then Exit(True);
     { (b) the routine DIVIDES by the difference of the same two operands: `/ (Hi - Lo)` or `/ (Lo - Hi)`. A plain
       subtraction elsewhere is not enough -- `if (V = LSL) or (V = USL)` beside `T:= V - LSL` is a value-at-limit
       test, which stays reported. }
     var Lt: string:= TRegEx.Escape(Trim(NodeStr(L)));
     var Rt: string:= TRegEx.Escape(Trim(NodeStr(R)));
     if (Lt = '') or (Rt = '') then Exit(False);
+    { (d) 2.8: the change test of a setter -- `if FDate <> Value then FDate:= Value`: a copy compared with its source }
+    if TRegEx.IsMatch(NodeStr(Proc.ChildByField('body')),
+      '(?<![\w.])(' + Lt + '\s*:=\s*' + Rt + '|' + Rt + '\s*:=\s*' + Lt + ')\s*(;|\bend\b|\belse\b)', [roIgnoreCase]) then Exit(True);
     Result:= TRegEx.IsMatch(NodeStr(Proc.ChildByField('body')),
       '[/]\s*\(\s*(' + Lt + '\s*-\s*' + Rt + '|' + Rt + '\s*-\s*' + Lt + ')\s*\)', [roIgnoreCase]);
   end;
@@ -4519,10 +4548,18 @@ var
       begin
         var ClsName: string:= Trim(NodeStr(Lhs));
         var ClsSym : TSymbol; var Found: Boolean:= False;
+        { 2.8: the name must settle the class. Two types of one name (TEnumerator nested in many classes, IUnknown as interface
+          and as a class of Winapi.Ole2) are no proof, nor is a class nested in a class of another file. }
+        var Named: Integer:= 0;
         for var Sy in AStore.FindSymbolsByExactName(ClsName) do
-          if Sy.Kind = skClass then begin ClsSym:= Sy;
-          Found:= True;
-          Break; end;
+          if Sy.Kind in [skClass, skInterface, skRecord] then
+          begin
+            Inc(Named);
+            if Sy.Kind <> skClass then Continue;
+            ClsSym:= Sy;
+            Found := (Sy.FileId = AFileId) or (AStore.GetSymbolById(Sy.ParentId).Kind not in [skClass, skRecord, skInterface]);
+          end;
+        Found:= Found and (Named = 1);
         if Found then
         begin
           var AbstractNames: TStringList:= TStringList.Create;
@@ -5728,7 +5765,8 @@ var
       begin
         Targets.Clear;
         for Nm in Nodes[I].Holds do
-          if ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst) then
+          { 2.8: a field of a root interface says nothing about the class behind it }
+          if (not MatchStr(Nm, ['iinterface', 'iunknown', 'idispatch'])) and ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst) then
             for var B: Integer in Lst do
               if (B <> I) and not Targets.BinarySearch(B, At) then Targets.Insert(At, B); { a self-reference is not a cycle }
         Adj[I]:= Targets.ToArray;
@@ -6351,6 +6389,9 @@ type
 const
   SCOPED_DIRECTIVE = 'scopedenums';
   RULE_ID          = 'enum-bare-read-scoped';
+  SYSTEM_TYPES: array[0..27] of string = ('Integer', 'Cardinal', 'Word', 'Byte', 'ShortInt', 'SmallInt', 'LongInt', 'LongWord', 'Int64',
+    'UInt64', 'NativeInt', 'NativeUInt', 'Boolean', 'Char', 'AnsiChar', 'WideChar', 'string', 'AnsiString', 'WideString', 'Single',
+    'Double', 'Extended', 'Currency', 'Comp', 'Real', 'Pointer', 'Variant', 'TObject');
 var
   Findings: TList<TLintFinding>;
   ByName  : TDictionary<string, TArray<TScopedVal>>; { lower name -> visible scoped values }
@@ -6567,6 +6608,7 @@ begin
     for var R: TReference in Refs do
     begin
       if (R.ReceiverText <> '') or not SameText(R.Kind, 'read') or (R.NameText = '') then Continue;
+      if MatchText(R.NameText, SYSTEM_TYPES) then Continue; { 2.8: SizeOf(Integer), Default(Word): the type, not a value of that name }
       var Vals: TArray<TScopedVal>:= ScopedValuesNamed(R.NameText);
       if Vals = nil then Continue;
       if AtUnitHead(R) then Continue;
@@ -7393,7 +7435,6 @@ var
   var
     Line, Kw, Rest: string;
     Colon, Sp     : Integer;
-    Rd            : TStreamReader;
   begin
     Result:= False;
     if DfmRootName = #0 then
@@ -7406,14 +7447,9 @@ var
         DfmRootName:= '?';   { exists; '?' = binary or unreadable header }
         Line:= '';
         try
-          Rd:= TStreamReader.Create(DfmPath, TEncoding.ANSI, True);
-          try
-            while (Line = '') and not Rd.EndOfStream do Line:= Trim(Rd.ReadLine);
-          finally
-            Rd.Free;
-          end;
+          Line:= TSourceFile.ReadAllText(DfmPath, TEncoding.ANSI).TrimLeft.Split([#10], 2)[0].TrimRight;
         except
-          on EStreamError do Line:= '';   { locked / unreadable: fall back to the naming match }
+          on EInOutError do Line:= '';   { locked / unreadable, and reported: fall back to the naming match }
         end;
         Sp:= Pos(' ', Line);
         Colon:= Pos(':', Line);
@@ -10164,6 +10200,12 @@ begin
   end;
 end; // function
 
+{ The type Format sees for a literal number: 5 and $FF are integers, 1.5 and 1E3 are not. }
+function NumberType(const AText: string): string;
+begin
+  Result:= if (not AText.StartsWith('$')) and (AText.IndexOfAny(['.', 'e', 'E']) >= 0) then 'Double' else 'Integer';
+end;
+
 class function TAstChecker.CheckFormatCall(const AFile: string; const AStore: ISymbolStore): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
@@ -10202,7 +10244,7 @@ var
     if TRegEx.IsMatch(Body, '%\d+\s*:') then AComplex:= True; { %N: argument index }
     Kinds:= TList<Char>.Create;
     try
-      for M in TRegEx.Matches(Body, '%[-+ 0#]*(\d+|\*)?(\.(\d+|\*))?([a-zA-Z])') do
+      for M in TRegEx.Matches(Body, '%[-+ 0#]*(\d+|\*)?(\.(\d+|\*)?)?([a-zA-Z])') do
       begin
         if Pos('*', M.Value) > 0 then AComplex:= True; { *-width or *-precision }  // dl:ok pos-for-contains@0322 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         Conv:= M.Groups[4].Value;
@@ -10299,6 +10341,21 @@ var
     Findings.Add(F);
   end;
 
+  { 2.8: a bare parameter or variable whose declaration in this unit names its type. Silent inside a with, where the
+    name can be a member of its target. }
+  function DeclaredHere(const AElem: TTSNode; out AType: string): Boolean;
+  begin
+    AType:= '';
+    if AElem.NodeType <> 'identifier' then Exit(False);
+    var Up: TTSNode:= AElem.Parent;
+    while not Up.IsNull do
+    begin
+      if Up.NodeType = 'with' then Exit(False);
+      Up:= Up.Parent;
+    end;
+    Result:= DeclaredTypeAt(PF.Tree.RootNode, Src, AElem.StartByte, NodeStr(AElem), AType);
+  end;
+
   procedure WalkSpec(const N: TTSNode);
   var
     I: Integer;
@@ -10317,7 +10374,7 @@ var
     P, PE                    : TTSPoint;
     F                        : TLintFinding;
     K                        : Char    ;
-    IsNum, IsIntOnly, BadType: Boolean ;
+    IsNum, BadType           : Boolean ;
     IsComplex                : Boolean ;
     ElemType                 : string  ;
   begin
@@ -10361,19 +10418,18 @@ var
               F.EndCol := F.StartCol + 1;
               Findings.Add(F);
             end;
-            { type check (literal arguments only) -- skipped for complex formats }
+            { type check: literals, and names whose type is known -- skipped for complex formats }
             if not IsComplex then
             for J:= 0 to Length(Kinds) - 1 do
             begin
               if J >= Length(Elems) then Break;
               Elem:= Elems[J]; { comment-free, so specifier J lines up with argument J }
               K:= Kinds[J];
-              IsNum    := CharInSet(K, ['d', 'u', 'x', 'i', 'f', 'g', 'e', 'n']);
-              IsIntOnly:= CharInSet(K, ['d', 'u', 'x', 'i']);
+              IsNum:= CharInSet(K, ['d', 'u', 'x', 'i', 'f', 'g', 'e', 'n']);
               BadType:= False;
               if Elem.NodeType = 'literalString' then BadType:= IsNum
-              else if Elem.NodeType = 'literalNumber' then BadType:= IsIntOnly and NodeStr(Elem).Contains('.')
-              else if TypedTypeOfExpr(AStore, AFile, Elem, ElemType) then BadType:= FormatSpecRejects(ElemType, K); { 2.2 LSPS5 (R11) }
+              else if Elem.NodeType = 'literalNumber' then BadType:= FormatSpecRejects(NumberType(NodeStr(Elem)), K)
+              else if TypedTypeOfExpr(AStore, AFile, Elem, ElemType) or DeclaredHere(Elem, ElemType) then BadType:= FormatSpecRejects(ElemType, K); { 2.2 LSPS5 (R11) }
               if BadType then
               begin
                 PE:= Elem.StartPoint;
@@ -11497,7 +11553,8 @@ var
     var P: Integer:= LastDelimiter('.', Ty);
     if P > 0 then Ty:= Copy(Ty, P + 1, MaxInt);
     Ty:= LowerCase(Trim(Ty));
-    Result:= EndsText('connection', Ty) or EndsText('database', Ty) or EndsText('session', Ty);
+    { 2.8: an interface variable releases its object, and with it the cursor, at the end of the routine }
+    Result:= EndsText('connection', Ty) or EndsText('database', Ty) or EndsText('session', Ty) or ((Length(Ty) > 2) and (Ty[1] = 'i'));
   end;
 
   { 2.5 FPFIX25-1: the receiver holds no cursor this routine must close: an in-memory dataset, the function's own
@@ -11505,6 +11562,22 @@ var
   function NotACursorToClose(const N: TTSNode; const AVar: string): Boolean;
   begin
     Result:= IsInMemoryReceiver(N, AVar) or ReceiverNotThisRoutinesCursor(AVar);
+  end;
+
+  { 2.8: N gives the local AVar to a new owner, who closes it: Result:= Q, FQuery:= Q, TAdapter.Create(Q), List.Add(Q),
+    SetData(Q). }
+  function IsHandedOn(const N: TTSNode; out AVar: string): Boolean;
+  begin
+    AVar:= '';
+    var Value: TTSNode:= Default(TTSNode);
+    if N.NodeType = 'assignment' then Value:= N.ChildByField('rhs')
+    else if (N.NodeType = 'identifier') and (not N.Parent.IsNull) and (N.Parent.NodeType = 'exprArgs') then
+    begin
+      var Name: string:= LowerCase(NodeStr(N.Parent.Parent.ChildByField('entity')));
+      if TRegEx.IsMatch(Name, '(^|\.)(create|add|set|from<)[^.]*$') then Value:= N;
+    end;
+    Result:= (not Value.IsNull) and (Value.NodeType = 'identifier');
+    if Result then AVar:= LowerCase(NodeStr(Value));
   end;
 
   procedure WalkBody(const N: TTSNode; AInFinally: Boolean);
@@ -11540,6 +11613,7 @@ var
       the DotMethod result for the Open/Close names, and a Free would otherwise
       fall through it. }
     if AInFinally and IsDestroyingCall(N, V) then ClosedInFinally.AddOrSetValue(V, True);
+    if IsHandedOn(N, V) then ClosedInFinally.AddOrSetValue(V, True);
     if N.NodeType = 'try' then
     begin
       Lf:= False;
@@ -11819,7 +11893,7 @@ var
       end
       else if SameText(M, 'Enter') or SameText(M, 'Acquire') then
       begin if not Acquired.ContainsKey(V) and ReceiverIsLock(N, V) then Acquired.Add(V, N.StartPoint); end
-      else if (SameText(M, 'Leave') or SameText(M, 'Release')) and AInFinally then ReleasedInFinally.AddOrSetValue(V, True);
+      else if MatchText(M, ['Leave', 'Release', 'Exit']) and AInFinally then ReleasedInFinally.AddOrSetValue(V, True); { Exit: TSpinLock (2.8) }
     end;
     if N.NodeType = 'try' then
     begin
@@ -11853,6 +11927,9 @@ var
         ReleasedInFinally:= TDictionary<string, Boolean> .Create;
         try
           WalkBody(Body, False);
+          { 2.8: Lock / BeginRead / TryEnter of a wrapper class only acquires; its partner method releases }
+          if TRegEx.IsMatch(NodeStr(N.ChildByField('header')), '^[^(:;]*\b\w*(lock|enter|acquire|begin(read|write|update)?)\w*\s*[(:;]', [roIgnoreCase])
+             and not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]) then Acquired.Clear;
           for Pair in Acquired do
             if not ReleasedInFinally.ContainsKey(Pair.Key) then
             begin

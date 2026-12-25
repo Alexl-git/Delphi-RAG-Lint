@@ -7,7 +7,36 @@ program V151WantsTests;
 uses
   System.SysUtils,
   DRagLint.Lint.Config,
-  DRagLint.V151.Api;
+  DRagLint.V151.Api,
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FileTime in '..\src\core\DRagLint.Core.FileTime.pas',
+  DRagLint.Core.Interfaces in '..\src\core\DRagLint.Core.Interfaces.pas',
+  DRagLint.Core.JsonFile in '..\src\core\DRagLint.Core.JsonFile.pas',
+  DRagLint.Core.LintBudget in '..\src\core\DRagLint.Core.LintBudget.pas',
+  DRagLint.Core.Model in '..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.StudioEnv in '..\src\core\DRagLint.Core.StudioEnv.pas',
+  DRagLint.Core.TextBlocks in '..\src\core\DRagLint.Core.TextBlocks.pas',
+  DRagLint.Index.Closure in '..\src\index\DRagLint.Index.Closure.pas',
+  DRagLint.Index.Freshness in '..\src\index\DRagLint.Index.Freshness.pas',
+  DRagLint.Index.Glob in '..\src\index\DRagLint.Index.Glob.pas',
+  DRagLint.Lint.Compliance in '..\src\lint\DRagLint.Lint.Compliance.pas',
+  DRagLint.Lint.MarkerHash in '..\src\lint\DRagLint.Lint.MarkerHash.pas',
+  DRagLint.Lint.ProjectChecks.Parse in '..\src\lint\DRagLint.Lint.ProjectChecks.Parse.pas',
+  DRagLint.Lint.ReviewMarker in '..\src\lint\DRagLint.Lint.ReviewMarker.pas',
+  DRagLint.Lint.RuleCatalog in '..\src\lint\DRagLint.Lint.RuleCatalog.pas',
+  DRagLint.Lint.SharedScope in '..\src\lint\DRagLint.Lint.SharedScope.pas',
+  DRagLint.Lint.SharedUnit in '..\src\lint\DRagLint.Lint.SharedUnit.pas',
+  DRagLint.Preprocess.Decls in '..\src\preprocess\DRagLint.Preprocess.Decls.pas',
+  DRagLint.Preprocess.Expr in '..\src\preprocess\DRagLint.Preprocess.Expr.pas',
+  DRagLint.Preprocess.Lexer in '..\src\preprocess\DRagLint.Preprocess.Lexer.pas',
+  DRagLint.Preprocess in '..\src\preprocess\DRagLint.Preprocess.pas',
+  DRagLint.Preprocess.Profile in '..\src\preprocess\DRagLint.Preprocess.Profile.pas',
+  DRagLint.Preprocess.Tolerance in '..\src\preprocess\DRagLint.Preprocess.Tolerance.pas',
+  DRagLint.Preprocess.Types in '..\src\preprocess\DRagLint.Preprocess.Types.pas',
+  DRagLint.Project.OwnRoots in '..\src\project\DRagLint.Project.OwnRoots.pas',
+  DRagLint.Project.Resolver in '..\src\project\DRagLint.Project.Resolver.pas',
+  DRagLint.Project.Settings in '..\src\project\DRagLint.Project.Settings.pas';
 
 var
   GPass, GFail: Integer;

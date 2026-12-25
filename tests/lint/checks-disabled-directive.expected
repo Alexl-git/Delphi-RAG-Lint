@@ -1,5 +1,5 @@
-# range/overflow checks off and writeable consts on (10, 16, 17, 18, 19) fire; {$R *.dfm} (3), {$R+} (4, 14) must not
-checks-disabled-directive 10
+# range/overflow checks off and writeable consts on (16, 17, 18, 19) fire; 2.8: {$R-} (10) is switched on again by (14); {$R *.dfm} (3), {$R+} (4, 14) must not
+!checks-disabled-directive 10
 checks-disabled-directive 16
 checks-disabled-directive 17
 checks-disabled-directive 18

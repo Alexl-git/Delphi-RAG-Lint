@@ -24,7 +24,14 @@ program CodeLensCacheLruTests;
 uses
   System.SysUtils,
   System.Generics.Collections,
-  DragLint.Plugin.CodeLensCache in '..\src\delphi-plugin\DragLint.Plugin.CodeLensCache.pas';
+  DragLint.Plugin.CodeLensCache in '..\src\delphi-plugin\DragLint.Plugin.CodeLensCache.pas',
+  DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas',
+  DragLint.Plugin.LogPaths in '..\src\delphi-plugin\DragLint.Plugin.LogPaths.pas',
+  DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',
+  DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas';
 
 var
   GPass, GFail: Integer;

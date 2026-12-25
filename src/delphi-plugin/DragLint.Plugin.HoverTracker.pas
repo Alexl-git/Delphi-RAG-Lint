@@ -76,6 +76,7 @@ uses
   , ToolsAPI.Editor              { INTACodeEditorServices -- the editor under the pointer }
   , DragLint.Plugin.DiagnosticCache
   , DragLint.Plugin.HoverForm
+  , DragLint.Plugin.WindowFit
   , DragLint.Plugin.Settings
   , DragLint.Plugin.LspClient
   , DragLint.Plugin.EditViewNotifier
@@ -139,7 +140,7 @@ const
   EDITOR_CONTROL_CLASS = 'TEditControl';
   { The row of a pointer below the last line of the buffer: no buffer has it. }
   PAST_EOF_ROW = MaxInt div 2;
-  { The dwell popup opens this far below the pointer (unchanged since v0.42). }
+  { The dwell popup opens this far below the pointer (unchanged since v0.42); pixels at 96 dpi. }
   POPUP_BELOW_PX = 20;
   { The gutter popup opens beside the glyph. }
   GUTTER_POPUP_DX = 18;
@@ -695,13 +696,13 @@ begin
       Model.Diagnostics[High(Model.Diagnostics)]:= MMsg;
     end;
     { v0.42: dwell popups dismiss against the original mouse point. }
-    ShowDragLintHover(Model, ACallers, APos.X, APos.Y + POPUP_BELOW_PX, True, APos.X, APos.Y);
+    ShowDragLintHover(Model, ACallers, APos.X, APos.Y + MulDiv(POPUP_BELOW_PX, PPIAt(APos), Screen.DefaultPixelsPerInch), True, APos.X, APos.Y);
   end
   else
   begin
     var DwellHeader: string:= ExtractHoverHeader(Combined);
     Combined:= StripFirstHeaderLine(Combined);
-    ShowDragLintHover(DwellHeader, Combined, DwellCallers, APos.X, APos.Y + POPUP_BELOW_PX, True, APos.X, APos.Y);
+    ShowDragLintHover(DwellHeader, Combined, DwellCallers, APos.X, APos.Y + MulDiv(POPUP_BELOW_PX, PPIAt(APos), Screen.DefaultPixelsPerInch), True, APos.X, APos.Y);
   end;
   { v0.42: don't re-pop this same position -- unless only the line's finding was
     shown: the symbol question was empty and is asked again by a re-dwell. }
@@ -780,7 +781,8 @@ begin
     FHintShown:= True;
     SetLength(Empty, 0);
     CloseDragLintHover;
-    ShowDragLintHover('Diagnostics', Lines.ToString, Empty, APos.X + GUTTER_POPUP_DX, APos.Y + GUTTER_POPUP_DY, True, APos.X, APos.Y);
+    ShowDragLintHover('Diagnostics', Lines.ToString, Empty, APos.X + MulDiv(GUTTER_POPUP_DX, PPIAt(APos), Screen.DefaultPixelsPerInch),
+      APos.Y + MulDiv(GUTTER_POPUP_DY, PPIAt(APos), Screen.DefaultPixelsPerInch), True, APos.X, APos.Y);
     FLastShownKey:= Format('gutter|%s|%d', [ACell.FilePath, ACell.Row0 + 1]);
   finally
     Lines.Free;

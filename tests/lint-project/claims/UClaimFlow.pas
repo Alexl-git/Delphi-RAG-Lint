@@ -14,7 +14,7 @@ type
   TFlowHolder = class
   private
     FItem: TFlowItem;
-    FLastSeen: Integer;
+    FLastSeen: Integer; // HITX set-never-read field-written-never-read
     FNever: Integer;
   public
     procedure DropAndUse;
@@ -68,12 +68,12 @@ end;
 procedure TFlowHolder.DropAndUse;
 begin
   FItem := nil;
-  FItem.Run; // SILENT nil-then-used nil-returning-call-dereferenced
+  FItem.Run; // HITX nil-then-used nil-then-used
 end;
 
 procedure TFlowHolder.Remember(pValue: Integer);
 begin
-  FLastSeen := pValue; // SILENT set-never-read write-only-local
+  FLastSeen := pValue;
   Keep(FNever);
 end;
 
@@ -97,7 +97,7 @@ end;
 function SelfCallBoth(pValue: Integer): Integer;
 begin
   if pValue > 0 then
-    Result := SelfCallBoth(pValue - 1) // SILENT calls-itself-always unconditional-recursion
+    Result := SelfCallBoth(pValue - 1) // HIT calls-itself-always unconditional-recursion
   else
     Result := SelfCallBoth(pValue + 1);
 end;
@@ -121,7 +121,7 @@ begin
   for I := 0 to 10 do
     Small[I] := I; // HIT index-out-of-range loop-index-exceeds-static-array
   SetLength(Dyn, 3);
-  Dyn[3] := 1; // SILENT index-out-of-range constant-index-out-of-range
+  Dyn[3] := 1; // HIT index-out-of-range constant-index-out-of-range
   for I := 0 to 9 do
     Small[I] := I; // OK index-out-of-range
   Keep(Small[1] + Dyn[2]); // OK index-out-of-range
@@ -133,11 +133,11 @@ var
   P: PFlowCount;
 begin
   Local := nil;
-  Local.Run; // SILENT nil-then-used nil-returning-call-dereferenced
+  Local.Run; // HITX nil-then-used nil-then-used
   P := nil;
-  P^ := 1; // SILENT nil-then-used nil-returning-call-dereferenced
+  P^ := 1; // HIT nil-then-used nil-then-used
   if pItem = nil then
-    pItem.Run; // SILENT nil-then-used nil-check-after-dereference
+    pItem.Run; // HITX nil-then-used nil-then-used
   Local := pItem;
   Local.Run; // OK nil-then-used
 end;

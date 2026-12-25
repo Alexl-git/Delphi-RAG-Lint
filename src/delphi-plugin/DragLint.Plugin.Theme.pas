@@ -168,7 +168,7 @@ begin
   if not Assigned(GLive) or not Supports(BorlandIDEServices, IOTAIDEThemingServices, Theming) then Exit;
   for Pair in GLive.ToArray do
     try
-      ThemeUiFont(TFormAccess(Pair.Key).Font, Pair.Key.CurrentPPI);
+      ThemeUiFont(TFormAccess(Pair.Key).Font, Pair.Key.PixelsPerInch);
       Theming.ApplyTheme(Pair.Key);
       if Assigned(Pair.Value) then Pair.Value();
       if Pair.Key.HandleAllocated then
@@ -249,7 +249,7 @@ var
 begin
   try
     if AForm = nil then Exit;
-    ThemeUiFont(TFormAccess(AForm).Font, AForm.CurrentPPI);
+    ThemeUiFont(TFormAccess(AForm).Font, AForm.PixelsPerInch);
     if not Supports(BorlandIDEServices, IOTAIDEThemingServices, Theming) then Exit;
     if not Theming.IDEThemingEnabled then Exit;
     if (AFormClass <> nil) and not AlreadyRegistered(AFormClass) then

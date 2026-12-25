@@ -1,3 +1,4 @@
+; 2.8: silent for a record (its constructor fills the variable in place) and in a routine that allocates with NewInstance.
 ; `X.Create(..)` as a bare statement on a declared local or parameter calls the constructor as an
 ; ordinary method on the existing (usually still nil, or already live) instance: nothing is
 ; allocated, the instance's state is re-initialised or the call hits nil. The author meant
@@ -13,7 +14,8 @@
       rhs: (identifier) @m)) @warn)
  (#eq? @m "Create")
  (#declared-type? @recv ".+")
- (#not-metaclass-receiver? @recv))
+ (#not-metaclass-receiver? @recv)
+  (#not-in-scope-text? @warn "routine" "(?i)\\bNewInstance\\b"))
 ; Argument-less form: `X.Create;` parses as a bare member access, not a call.
 ((statement
   (exprDot
@@ -21,4 +23,5 @@
     rhs: (identifier) @m) @warn)
  (#eq? @m "Create")
  (#declared-type? @recv ".+")
- (#not-metaclass-receiver? @recv))
+ (#not-metaclass-receiver? @recv)
+  (#not-in-scope-text? @warn "routine" "(?i)\\bNewInstance\\b"))

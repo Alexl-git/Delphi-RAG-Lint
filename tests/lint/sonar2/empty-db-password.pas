@@ -15,6 +15,7 @@ begin
   pConn.Params.Values['User_Name'] := '';
   pConn.Params.Password := pPwd;
   pConn.Params.Values['Password'] := 'x';
+  pConn.Open;
 end;
 
 end.

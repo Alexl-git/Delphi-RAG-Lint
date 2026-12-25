@@ -25,6 +25,7 @@ uses
   , ConvRules.ConvCatalog in '..\ConvRules.ConvCatalog.pas'
   , DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas'
   , DRagLint.Core.FormText in '..\..\..\core\DRagLint.Core.FormText.pas'
+  , DRagLint.Core.JobObject in '..\..\..\core\DRagLint.Core.JobObject.pas'
   , DRagLint.Convert.CastLib in '..\..\..\report\DRagLint.Convert.CastLib.pas'
   , DRagLint.Convert.GlyphExpr in '..\..\..\report\DRagLint.Convert.GlyphExpr.pas'
   , ConvRules.Glyph in '..\ConvRules.Glyph.pas'  // dl:unit ConvRules.Glyph accepted -- the tests read GLYPH_KIND_STITCHED to pin the stitched/to-do split, so the const travels with the unit under test

@@ -23,6 +23,8 @@ const
   SITE_TYPES_DIR = 'types';
   /// <summary>The impact depth a member lists (the `impact` verb's default --depth).</summary>
   SITE_IMPACT_DEPTH = 3;
+  /// <summary>What the anchor of a listed member starts with; its slug and the number of an overload follow.</summary>
+  SITE_ANCHOR_PREFIX = 'm-';
 
 type
   /// <summary>What a page documents.</summary>
@@ -37,7 +39,7 @@ type
   /// the member (callback reaches by name are not attributed to one member and are left out).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.CallersOfId (DRagLint.Site.Model.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.CallersOfId (DRagLint.Site.Model.pas), DRagLint.Site.Model.CallSitesOf (DRagLint.Site.Model.pas)</para>
   /// <para>Used in units: DRagLint.Site.Model</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -107,8 +109,8 @@ type
   /// <summary>One declaration listed on a page (a unit's interface declaration or a type's member).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.Decl (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.MemberHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model</para>
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.ExamplesHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.MemberHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Search</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteMember = record
@@ -187,8 +189,8 @@ type
   /// <remarks>
   /// Owned by TSiteModel.Pages.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.ClassPage (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Trail (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.UnitOf (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadPages (DRagLint.Site.Model.pas) (+26 more)</para>
-  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Wiki</para>
+  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.ClassPage (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Trail (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.UnitOf (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadPages (DRagLint.Site.Model.pas) (+29 more)</para>
+  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Search, DRagLint.Site.SourcePages, DRagLint.Site.Wiki</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSitePage = class
@@ -272,8 +274,8 @@ type
   /// Not thread-safe while loading; read-only use (Resolve, Find) is safe from many threads once Load
   /// returned.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Prepare (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Wiki</para>
+  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Prepare (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Search, DRagLint.Site.SourcePages, DRagLint.Site.Wiki</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteModel = class
@@ -355,7 +357,7 @@ type
     /// <summary>Frees the pages.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FShortPage, FShort, FUrls, FByQName, FPages</para>
+    /// <para>Reads: FSymbolUrls, FShortPage, FShort, FUrls, FByQName, FPages</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
@@ -506,7 +508,6 @@ const
   SQL_OVERRIDERS = 'SELECT DISTINCT impl_symbol_id FROM dispatch_edges';
   SQL_DFM_ROOTS = 'SELECT DISTINCT lower(class_name) AS c FROM dfm_objects WHERE depth = 0 ORDER BY 1';
   PRIVATE_WORD = 'private';
-  ANCHOR_PREFIX = 'm-';
   TABLE_SEPARATOR = ', ';
   HAS_SEPARATOR = #9;
   { the member kinds whose callers a page lists, and the routine kinds among them that also list impact }
@@ -1067,7 +1068,7 @@ begin
             Anchors.TryGetValue(LowerCase(Slug), Seen);
             Inc(Seen);
             Anchors.AddOrSetValue(LowerCase(Slug), Seen);
-            M.Anchor:= ANCHOR_PREFIX + Slug + (if Seen > 1 then '-' + IntToStr(Seen) else '');
+            M.Anchor:= SITE_ANCHOR_PREFIX + Slug + (if Seen > 1 then '-' + IntToStr(Seen) else '');
             CurPage.Members:= CurPage.Members + [M];
           end;
         end;

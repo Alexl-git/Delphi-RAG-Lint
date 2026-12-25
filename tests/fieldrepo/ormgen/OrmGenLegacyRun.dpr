@@ -16,7 +16,9 @@ uses
   MStreams,
   uMicObjectBase,
   iORMFIX,
-  uORMFIX;
+  uORMFIX,
+  IuMicObject in 'IuMicObject.pas',
+  uMicBinaryStream in 'uMicBinaryStream.pas';
 
 var
   GPass: Integer = 0;

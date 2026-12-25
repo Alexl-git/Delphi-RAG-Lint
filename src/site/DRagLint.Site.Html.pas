@@ -43,8 +43,8 @@ type
   /// Every text field may hold inner XMLDoc markup (para, c, code, see, paramref, list); the renderer
   /// handles it. An empty field is not rendered.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Html.pas) ?, declaration (DRagLint.Site.Model.pas) ?, DRagLint.Site.Html.RenderDocBlock (DRagLint.Site.Html.pas) ?, DRagLint.Site.Model.LoadDocs (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.DocOf (DRagLint.Site.Model.pas)</para>
-  /// <para>Used in units: DRagLint.Site.Html, DRagLint.Site.Model</para>
+  /// <para>Used by: declaration (DRagLint.Site.Html.pas) ?, DRagLint.Site.Model.LoadDocs (DRagLint.Site.Model.pas), DRagLint.Site.Model.SiteDocOf (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.DocOf (DRagLint.Site.Model.pas), DRagLint.Site.Search.SiteSearchFiles (DRagLint.Site.Search.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Search</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteDoc = record
@@ -105,7 +105,7 @@ function HtmlEscape(const pText: string): string;
 /// Two names that differ only by case, or only by replaced characters, give the same slug; the
 /// generator makes them unique (it adds a suffix in its own fixed page order).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.Create (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Model.TSiteLoader.AssignUrls (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas)</para>
+/// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.Create (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Model.TSiteLoader.AssignUrls (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas), DRagLint.Site.Search.TSiteSearchBuilder.AddMember (DRagLint.Site.Search.pas), DRagLint.Site.Search.TSiteSearchBuilder.AddPage (DRagLint.Site.Search.pas)</para>
 /// <para>Returns: TRegEx.Replace(pQName, '[^A-Za-z0-9._-]', '_')</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -117,6 +117,12 @@ function SiteSlug(const pQName: string): string;
 /// <returns>The text without comments and tags, a see / seealso as the name it points to, every run of white space as one
 /// blank, the four XML entities decoded. It is plain text: escape it (HtmlEscape) before it goes into a page.</returns>
 function PlainSummary(const pXml: string; pMaxChars: Integer): string;
+
+/// <summary>A doc text as one plain line that keeps the names it refers to.</summary>
+/// <param name="pXml">The XMLDoc text as symbol_docs stores it.</param>
+/// <returns>The words a reader sees on the page: tags dropped, the name of a see, seealso or paramref in its place, entities
+/// decoded, white space as one blank. It is plain text: escape it (HtmlEscape) before it goes into a page.</returns>
+function PlainDocText(const pXml: string): string;
 
 /// <summary>Renders the whole DocInsight block of one symbol.</summary>
 /// <param name="pDoc">The doc fields.</param>
@@ -146,7 +152,7 @@ function RenderDocBlock(const pDoc: TSiteDoc; const pResolve: TSiteLinkResolver;
 implementation
 
 uses
-  System.RegularExpressions, System.Generics.Collections;
+  System.RegularExpressions, System.Generics.Collections, System.StrUtils;
 
 const
   LF = #10;
@@ -473,6 +479,52 @@ begin
     W.Free;
   end;
 end;
+{ the words an XMLDoc tag leaves in a plain text (pM matched RE_TOKEN, not a comment) }
+function TagText(const pM: TMatch): string;
+begin
+  var Name:= LowerCase(pM.Groups[G_NAME].Value);
+  var Attrs:= if pM.Groups[G_ATTRS].Success then pM.Groups[G_ATTRS].Value else '';
+  if MatchText(Name, ['c', 'b', 'i', 'em', 'strong']) then
+    Exit('');
+  if MatchText(Name, ['para', 'p', 'code', 'list', 'item', 'description', 'term', 'listheader', 'br']) then
+    Exit(' ');
+  if MatchText(Name, ['paramref', 'typeparamref']) then
+    Exit(AttrValue(Attrs, 'name'));
+  if not MatchText(Name, ['see', 'seealso']) then
+    Exit(DecodeEntities(pM.Value));  { an unknown tag stays visible as text }
+  Result:= '';
+  if pM.Groups[G_SELF].Value = '/' then
+    for var Attr in ['cref', 'langword', 'href'] do
+      if Result = '' then
+        Result:= AttrValue(Attrs, Attr);
+end;
+
+function PlainDocText(const pXml: string): string;
+begin
+  var S:= pXml;
+  if S.Contains('<') then
+  begin
+    var SB:= TStringBuilder.Create;
+    try
+      var Pos:= 0;
+      for var M in TRegEx.Matches(S, RE_TOKEN) do
+      begin
+        SB.Append(DecodeEntities(S.Substring(Pos, M.Index - 1 - Pos)));
+        if not M.Value.StartsWith('<!--') then
+          SB.Append(TagText(M));
+        Pos:= M.Index - 1 + M.Length;
+      end;
+      SB.Append(DecodeEntities(S.Substring(Pos)));
+      S:= SB.ToString;
+    finally
+      SB.Free;
+    end;
+  end
+  else
+    S:= DecodeEntities(S);
+  Result:= TRegEx.Replace(S, '\s+', ' ').Trim;
+end;
+
 function Section(const pClass, pLabel, pBody: string): string;
 begin
   Result:= '<div class="' + pClass + '"><span class="doc-label">' + pLabel + '</span> ' + pBody + '</div>' + LF;

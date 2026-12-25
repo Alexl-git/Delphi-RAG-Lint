@@ -100,7 +100,7 @@ begin
   try
     Lay.ScratchChecks(FRec, Fx.Work, IDS[0], IDS[1]);
     var SrcDir: string:= ExtractFileDir(TT3.Exe);
-    var RealBefore: string:= Lay.Fingerprint(SrcDir);
+    var RealBefore: string:= Lay.Fingerprint(SrcDir, Fx.Work);
 
     // engine A: an exe-side manifest with NO outDir, a relative include array, a string include and an unknown key
     var EngA: string:= Fx.P('engineA');
@@ -189,7 +189,7 @@ begin
     P1:= Lay.Plan(CopyL, RoamL, ['DRAGLINT_LAYOUT=v1']);
     FRec.Add(IDS[20], not P1.Key.Contains('SecL='), P1.Raw);
     Lay.RestoreProfile;
-    var RealAfter: string:= Lay.Fingerprint(SrcDir);
+    var RealAfter: string:= Lay.Fingerprint(SrcDir, Fx.Work);
     FRec.Add(IDS[21], RealBefore = RealAfter, 'before=' + RealBefore + ' after=' + RealAfter);
   finally
     Lay.Free;

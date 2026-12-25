@@ -118,6 +118,7 @@ type
     function PrepareEngine: Integer;
     procedure PrepareEvidence;
     procedure JoinEvidence;
+    function RunsAlone(const pShard: TDLBShard): Boolean;
     function ChecksDir: string;
     procedure CompareChecks(pShard: TDLBShard);  // dl:ok feature-envy@0378 -- REVIEWED 2026-12-24 PARITY27: the run judges its shard; the shard stays a plain record of one process
     procedure WriteList(const pCategory: string; const pNames: TArray<string>);
@@ -195,6 +196,8 @@ const
   MS_PER_SEC = 1000;
   TAIL_LINES = 15;
   PARITY_SHARD = 'parity';
+  { Tests that measure seconds: this shard runs when no other one does. }
+  TIMING_SHARD = 'timing';
   NO_CATEGORY = 'uncategorised';
   GONE_SHARD = 'gone-categories';
   MODE_EXE = 'exe';
@@ -373,8 +376,10 @@ begin
   var Wanted: TArray<string>:= if Full then All else FOpt.Categories;
   for var C: string in Wanted do
     if SameText(C, NO_CATEGORY) then AddShard(NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [NO_CATEGORY])
-    else if not MatchText(C, FOpt.ExcludeCategories) and not (FP4 and (C = PARITY_SHARD)) then AddShard(C, '--include:' + C, MatchText(C, Gui), [C]);
+    else if not MatchText(C, FOpt.ExcludeCategories) and (C <> TIMING_SHARD) and not (FP4 and (C = PARITY_SHARD)) then AddShard(C, '--include:' + C, MatchText(C, Gui), [C]);
   if Full then AddShard(NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [NO_CATEGORY]);
+  if MatchText(TIMING_SHARD, Wanted) and not MatchText(TIMING_SHARD, FOpt.ExcludeCategories) then
+    AddShard(TIMING_SHARD, '--include:' + TIMING_SHARD, MatchText(TIMING_SHARD, Gui), [TIMING_SHARD]);
   { P4 judges what every other shard wrote, so it is the last one }
   if FP4 and MatchText(PARITY_SHARD, All) and not MatchText(PARITY_SHARD, FOpt.ExcludeCategories) then
     AddShard(PARITY_SHARD, '--include:' + PARITY_SHARD, False, [PARITY_SHARD]);
@@ -683,6 +688,12 @@ begin
   else pShard.State:= if pShard.Pass > 0 then STATE_PASS else STATE_SKIP;
 end;
 
+{ The timing tests measure seconds; parity judges what every other shard wrote. }
+function TDLBTesterRun.RunsAlone(const pShard: TDLBShard): Boolean;
+begin
+  Result:= (pShard.Name = TIMING_SHARD) or FP4 and (pShard.Name = PARITY_SHARD);
+end;
+
 procedure TDLBTesterRun.RunShards;
 var
   Handles: TArray<THandle>;
@@ -703,7 +714,7 @@ begin
     begin
       while (Queue.Count > 0) and (Running.Count < FOpt.ShardJobs) do
       begin
-        if FP4 and (Queue.Peek.Name = PARITY_SHARD) and (Running.Count > 0) then Break;
+        if (Running.Count > 0) and (RunsAlone(Queue.Peek) or RunsAlone(Running[0])) then Break;
         var S: TDLBShard:= Queue.Dequeue;
         if FP4 and (S.Name = PARITY_SHARD) then JoinEvidence;
         Start(S);

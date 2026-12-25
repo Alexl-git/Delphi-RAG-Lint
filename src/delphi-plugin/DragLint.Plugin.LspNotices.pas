@@ -16,6 +16,8 @@ const
   LSP_METHOD_SHOW_MESSAGE = 'window/showMessage';
   /// <summary>LSP method of a message meant for the client's log.</summary>
   LSP_METHOD_LOG_MESSAGE = 'window/logMessage';
+  /// <summary>The MessageType of a warning.</summary>
+  LSP_MESSAGE_TYPE_WARNING = 2;
   /// <summary>The engine's SETTINGS_IGNORED_PREFIX (DRagLint.Project.Settings, not in this package): the start of
   /// the window/showMessage text for an unreadable project settings file.</summary>
   LSP_SETTINGS_IGNORED_PREFIX = 'drag-lint: settings ignored: ';
@@ -81,7 +83,7 @@ uses
   ;
 
 const
-  { LSP MessageType: 1 error, 2 warning, 3 info, 4 log }
+  { LSP MessageType: 1 error, 2 warning (interface), 3 info, 4 log }
   LSP_MESSAGE_TYPE_INFO = 3;
 
 function LspPaneText(const pText: string): string;
