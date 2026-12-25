@@ -368,7 +368,7 @@ var
 begin
   RestoreDone:= False;
   try
-    CurBytes:= TFile.ReadAllBytes(E.RealPath);
+    CurBytes:= TSourceFile.ReadAllBytes(E.RealPath);
     if BytesSame(CurBytes, E.OrigBytes) then
     begin
       { Already the original content. Nothing to rewrite; just put the ORIGINAL
@@ -398,7 +398,7 @@ begin
         TFile.WriteAllBytes(E.RealPath, E.OrigBytes);
         if not (E.HaveFT and SetFileWriteTime(E.RealPath, E.OrigFT)) then
         try TFile.SetLastWriteTime(E.RealPath, E.OrigMtime); except end;  // dl:ok empty-except@9cd0, try-except-swallowed@9cd0 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
-        try RestoreDone:= BytesSame(TFile.ReadAllBytes(E.RealPath), E.OrigBytes);
+        try RestoreDone:= BytesSame(TSourceFile.ReadAllBytes(E.RealPath), E.OrigBytes);
         except RestoreDone:= False; end;  // dl:ok bare-except@8989 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
       end
       else
@@ -514,7 +514,7 @@ begin
     begin
       E:= Entries[i];
       if (not TFile.Exists(E.RealPath)) or (not TFile.Exists(E.BufPath)) then begin Writeln('ghost-check: skip (missing): ', E.RealPath); Entries.Delete(i); Continue; end;
-      E.OrigBytes:= TFile.ReadAllBytes    (E.RealPath);
+      E.OrigBytes:= TSourceFile.ReadAllBytes    (E.RealPath);
       E.OrigMtime:= TFile.GetLastWriteTime(E.RealPath);
       E.HaveFT:= ReadFileWriteTime(E.RealPath, E.OrigFT);
       E.BufBytes:= TSourceFile.ReadAllBytes(E.BufPath);
@@ -1019,7 +1019,7 @@ var
     begin
       var LS:= TStringList.Create;
       try
-        LS.LoadFromFile(APath);
+        TSourceFile.LoadLines(LS, APath);
         for var kk:= 0 to LS.Count - 1 do
           if SameText(Trim(LS[kk]), 'implementation') then
           begin
@@ -1713,7 +1713,7 @@ begin
       ImplLine:= MaxInt;
       if TFile.Exists(Path) then
       begin
-        try Lines.LoadFromFile(Path); except Continue; end;  // dl:ok bare-except@85fe, try-except-swallowed@85fe -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+        try TSourceFile.LoadLines(Lines, Path); except Continue; end;  // dl:ok bare-except@75aa, try-except-swallowed@75aa -- REVIEWED 2026-12-25 LOCK27: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         for i:= 0 to Lines.Count - 1 do
           if SameText(Trim(Lines[i]), 'implementation') then begin ImplLine:= i + 1; Break; end;
       end;
@@ -2430,7 +2430,7 @@ begin
     SrcPath:= StringReplace(Store.GetFilePath(FileId), '/', '\', [rfReplaceAll]);
     if not TFile.Exists(SrcPath) then SrcPath:= AArgs.Target;
     if not TFile.Exists(SrcPath) then begin Writeln('Source file not found on disk: ', SrcPath); Exit(2); end;
-    Orig.LoadFromFile(SrcPath);
+    TSourceFile.LoadLines(Orig, SrcPath);
     Work.Assign      (Orig   );
 
     { implementation line + outgoing-ref sections (uses-audit logic) }

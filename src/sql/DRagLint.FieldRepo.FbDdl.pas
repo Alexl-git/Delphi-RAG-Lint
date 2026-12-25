@@ -116,6 +116,7 @@ function ReadDdlText(const pText, pFileName: string): TFbDdlResult;  // dl:ok un
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.IOUtils,
   System.Math,
@@ -1888,7 +1889,7 @@ begin
     begin
       if not TFile.Exists(VFile) then
         raise EFbDdlError.CreateFmt('%s(0): the DDL file does not exist', [VFile]);
-      VParser.Feed(TFile.ReadAllText(VFile), VFile);
+      VParser.Feed(TSourceFile.ReadAllText(VFile), VFile);
     end;
     Result := VParser.Result(string.Join(';', pFiles));
   finally

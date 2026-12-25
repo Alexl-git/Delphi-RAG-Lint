@@ -53,6 +53,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
+  DRagLint.Core.Encoding,
   DRagLint.Core.Model,
   DRagLint.Project.Coherence,
   DRagLint.Index.Manifest,
@@ -76,7 +77,7 @@ begin
   Result:= nil;
   if ADbPath = '' then Exit;
   try
-    var Manifest: TIndexManifest:= if GHintManifest <> '' then TManifestIO.ParseText(TFile.ReadAllText(GHintManifest), ExtractFilePath(GHintManifest))
+    var Manifest: TIndexManifest:= if GHintManifest <> '' then TManifestIO.ParseText(TSourceFile.ReadSettings(GHintManifest), ExtractFilePath(GHintManifest))
       else TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
     for var Sec: TIndexSection in Manifest.Sections do
       if SameFileName(ExpandFileName(ExpandSectionDb(Manifest, Sec)), ExpandFileName(ADbPath)) then Result:= Result + [Sec.Name];

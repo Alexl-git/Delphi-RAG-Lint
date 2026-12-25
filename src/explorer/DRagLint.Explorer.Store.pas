@@ -41,6 +41,7 @@ function LoadExplorerModel(const pDbPath: string): TExplorerModel;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils, System.StrUtils, System.Character, System.RegularExpressions, System.Generics.Collections, System.Generics.Defaults,
   System.Classes, System.IOUtils, System.Hash,
   DRagLint.Charts.Index, DRagLint.Report.HealthStore, DRagLint.Site.Html;
@@ -391,7 +392,7 @@ begin
   SourceRead:= True;
   try
     if FileExists(Path) and SameText(THashSHA2.GetHashStringFromFile(Path), Sha) then
-      Source:= TFile.ReadAllLines(Path);
+      Source:= TSourceFile.ReadAllLines(Path);
   except
     on EStreamError do
       Source:= nil; { locked or unreadable: the index alone decides }

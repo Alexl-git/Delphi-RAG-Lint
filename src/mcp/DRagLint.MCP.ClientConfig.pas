@@ -174,6 +174,7 @@ function RunInitVerbFromCommandLine: Integer;
 implementation
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding,
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
@@ -435,7 +436,7 @@ begin
     Exit;
   end;
   Result.Stamp:= FileStamp(pPath);
-  Result.Bytes:= TFile.ReadAllBytes(pPath);
+  Result.Bytes:= TSourceFile.ReadAllBytes(pPath);
   var Text:= DecodeText(Result.Bytes);
   if Text.Contains(LF) and not Text.Contains(CRLF) then Result.NewLine:= LF;
   if Text.Trim = '' then
@@ -562,7 +563,7 @@ begin
   if pCfg.Exists then
   begin
     if not TFile.Exists(pPath) then Stop(EXIT_REFUSED, pPath + ' was deleted while this ran -- nothing was written; run again');
-    if (FileStamp(pPath) <> pCfg.Stamp) or not SameBytes(TFile.ReadAllBytes(pPath), pCfg.Bytes) then
+    if (FileStamp(pPath) <> pCfg.Stamp) or not SameBytes(TSourceFile.ReadAllBytes(pPath), pCfg.Bytes) then
       Stop(EXIT_REFUSED, pPath + ' changed while this ran (a running client rewrote it?) -- nothing was written; run again');
     Backup:= BackupPath(pPath);
     TFile.Copy(pPath, Backup, False);

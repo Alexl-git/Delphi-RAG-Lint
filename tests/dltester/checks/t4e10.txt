@@ -401,7 +401,7 @@ TDLT4e10UsesFixLongTempTest.ZeroExitStaysClean
 	.F1 regions 10 / 11 of uDT cast TDate / TTime to TDateTime
 	.R1a the generated units and test units compile with the stubs and DUnitX
 	.R1b no compiler hint or warning in the test units or uDT
-	.R2 every generated test passes (31) but the Component round trip of BINALL
+	.R2 every generated test passes (31), the Component round trip of BINALL too
 	.R3 a BinRead without its last column fails the filled round trip, naming TITLE
 @TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check
 	.R1a

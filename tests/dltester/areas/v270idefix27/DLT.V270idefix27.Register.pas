@@ -69,7 +69,8 @@ uses
   System.IOUtils,
   DRagLint.Index.Manifest,
   DLT.Paths,
-  DLT.Process;
+  DLT.Process,
+  DLT.WorkDir;
 
 const
   APPDATA_ENV = 'APPDATA';
@@ -95,7 +96,7 @@ end;
 
 procedure TDLV270Idefix27RegisterTest.Setup;
 begin
-  FRoot:= TPath.Combine(TPath.GetTempPath, 'idefix27-' + TGUID.NewGuid.ToString);
+  FRoot:= TDLWorkDir.New('idefix27');
   TDirectory.CreateDirectory(TPath.Combine(FRoot, 'engine'));
   FProject:= TPath.Combine(FRoot, 'App.dproj');
   TFile.WriteAllText(FProject, '<Project/>', TEncoding.ASCII);
@@ -118,7 +119,7 @@ begin
   Restore(APPDATA_ENV, FAppData);
   Restore(TInstalledLayout.LAYOUT_ENV, FLayout);
   Restore(TInstalledLayout.MANIFEST_ENV, FExplicit);
-  TDirectory.Delete(FRoot, True);
+  TDLWorkDir.Drop(FRoot);
 end;
 
 procedure TDLV270Idefix27RegisterTest.MissingListIsCreated(const pText, pKept: string);

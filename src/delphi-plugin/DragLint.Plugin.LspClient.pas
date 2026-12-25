@@ -1393,7 +1393,7 @@ begin
   SetLength(CmdLineW, Length(CmdLine) + 1);
   Move(PChar(CmdLine)^, CmdLineW[0], (Length(CmdLine) + 1) * SizeOf(WideChar));
 
-  if not CreateProcessW(nil, @CmdLineW[0], nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then
+  if not CreateProcessOwnHandles(nil, @CmdLineW[0], CREATE_NO_WINDOW, SI, PI) then
   begin
     LastErr:= GetLastError;
     DebugLog('Start: CreateProcessW FAILED, GetLastError=' + IntToStr(LastErr));

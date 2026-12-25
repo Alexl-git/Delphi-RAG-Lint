@@ -1496,6 +1496,7 @@ function ScratchDbPath(const APasFile: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils
   , System.StrUtils
   , ConvRules.CapabilityProbe  // TryParseInfoCapabilities: the one info --json reader
@@ -2886,7 +2887,7 @@ begin
   try
     Seen.Sorted:= True; Seen.Duplicates:= dupIgnore; Seen.CaseSensitive:= False;
     try
-      SL.LoadFromFile(DfmFile);
+      TSourceFile.LoadLines(SL, DfmFile);
     except
       on E: Exception do
       begin
@@ -3489,7 +3490,7 @@ begin
   SL:= TStringList.Create;
   try
     try
-      SL.LoadFromFile(Sym.FilePath);
+      TSourceFile.LoadLines(SL, Sym.FilePath);
     except
       on E: Exception do
       begin

@@ -1605,6 +1605,7 @@ function IndexOfDecl(const pDecls: TArray<TDfmwDecl>; const pName: string): Inte
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   Winapi.Windows,
   System.Classes,
   System.IOUtils,
@@ -3439,7 +3440,7 @@ procedure CheckWritable(const pOutput: TDfmwOutput);
 var
   VFile: TFileStream;
 begin
-  if not SameBytes(TFile.ReadAllBytes(pOutput.FileName), pOutput.OldBytes) then
+  if not SameBytes(TSourceFile.ReadAllBytes(pOutput.FileName), pOutput.OldBytes) then
     raise EDfmWriteError.Create('the file changed since it was read: ' + pOutput.FileName);
   try
     VFile := TFileStream.Create(pOutput.FileName, fmOpenReadWrite or fmShareDenyWrite);
@@ -3454,7 +3455,7 @@ end;
 function HasOldBytes(const pOutput: TDfmwOutput): Boolean;
 begin
   try
-    Result := SameBytes(TFile.ReadAllBytes(pOutput.FileName), pOutput.OldBytes);
+    Result := SameBytes(TSourceFile.ReadAllBytes(pOutput.FileName), pOutput.OldBytes);
   except
     on EInOutError do
       Result := False;

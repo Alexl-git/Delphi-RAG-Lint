@@ -65,6 +65,18 @@ type
     /// <param name="AProjectPath">The --project file, or ''.</param>
     /// <returns>Every IsConfigFile file directly in one of those folders, each once, sorted; nil when none.</returns>
     class function ConfigFilesBeside(const ASourcePaths: TArray<string>; const AProjectPath: string): TArray<string>; static;
+    /// <summary>True for a configuration file or .sql script: lint-all reads those in the folders of the sources, and no
+    /// project file names them.</summary>
+    /// <param name="APath">Any path; only the name and extension are looked at.</param>
+    /// <returns>IsConfigFile, or the extension .sql.</returns>
+    class function IsFileBesideSources(const APath: string): Boolean; static;
+    /// <summary>Whether a file that no project file names belongs to the project, by its place.</summary>
+    /// <param name="AFile">The configuration file or script.</param>
+    /// <param name="AProjectPath">The .dproj / .dpr / .dpk of the run.</param>
+    /// <returns>True when the file lies in the folder of the project file or below it, no folder between holds a project
+    /// file of its own, and the file is not named after another project in the project's folder (Other.dproj, Other.ini).</returns>
+    /// <remarks>Reads folder listings, no file contents.</remarks>
+    class function LiesInProjectFolder(const AFile, AProjectPath: string): Boolean; static;
     /// <summary>G-71: the commands the project sends and the counterpart never handles.</summary>
     /// <param name="AStore">The project index; must be a SQLite store.</param>
     /// <param name="ACounterpart">The counterpart project's index; must be a SQLite store.</param>
@@ -187,6 +199,42 @@ begin
   end;
 end;
 
+class function TSonar4Checks.IsFileBesideSources(const APath: string): Boolean;
+begin
+  Result:= IsConfigFile(APath) or SameText(ExtractFileExt(APath), '.sql');
+end;
+
+{ The names of the project files directly in a folder, without the extension. }
+function ProjectsIn(const ADir: string): TArray<string>;
+begin
+  Result:= nil;
+  for var F: string in TDirectory.GetFiles(ADir) do
+    if MatchText(ExtractFileExt(F), ['.dproj', '.dpr', '.dpk']) then
+      Result:= Result + [TPath.GetFileNameWithoutExtension(F)];
+end;
+
+class function TSonar4Checks.LiesInProjectFolder(const AFile, AProjectPath: string): Boolean;
+begin
+  var LOwn: string:= TPath.GetFileNameWithoutExtension(AProjectPath);
+  var LRoot: string:= ExtractFileDir(TPath.GetFullPath(AProjectPath));
+  var LDir: string:= ExtractFileDir(TPath.GetFullPath(AFile));
+  if not StartsText(IncludeTrailingPathDelimiter(LRoot), IncludeTrailingPathDelimiter(LDir)) then
+    Exit(False);
+  if SameText(LDir, LRoot) then
+  begin
+    for var LName: string in ProjectsIn(LRoot) do
+      if not SameText(LName, LOwn) and StartsText(LName + '.', ExtractFileName(AFile)) then
+        Exit(False);
+    Exit(True);
+  end;
+  while not SameText(LDir, LRoot) do
+  begin
+    if Length(ProjectsIn(LDir)) > 0 then
+      Exit(False);
+    LDir:= ExtractFileDir(LDir);
+  end;
+  Result:= True;
+end;
 class function TSonar4Checks.SentNotHandled(const AStore, ACounterpart: ISymbolStore): TArray<TLintFinding>;
 begin
   Result:= nil;

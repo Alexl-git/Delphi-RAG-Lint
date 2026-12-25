@@ -49,6 +49,8 @@ const
   KindMail = 'e-mail address';
   KindPass = 'password';
   IdScan = 'no private path / database / machine name in * shipped text files';
+  { licence texts of other publishers ship word for word, with the addresses of their authors }
+  PublisherTexts = 'installer\licenses\lib-';
   HitCap = 40;
   MaxText = 70;
   TextExt: array[0..7] of string = ('.md', '.html', '.rules', '.castlib', '.json', '.scm', '.txt', '.js');
@@ -226,7 +228,8 @@ begin
   try
     for var F: string in Files do
       for var H: THit in FindPrivate(TFile.ReadAllText(F, TEncoding.UTF8)) do
-        Lines.Add(Format('%s:%d %s: %s', [F.Substring(Length(Repo) + 1), H.Line, H.Kind, H.Text]));
+        if (H.Kind <> KindMail) or not F.Substring(Length(Repo) + 1).StartsWith(PublisherTexts, True) then
+          Lines.Add(Format('%s:%d %s: %s', [F.Substring(Length(Repo) + 1), H.Line, H.Kind, H.Text]));
     var Shown: string:= '';
     for var I: Integer:= 0 to Min(Lines.Count, HitCap) - 1 do
       Shown:= Shown + #13#10 + '  ' + Lines[I];

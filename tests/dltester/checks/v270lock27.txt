@@ -1,5 +1,7 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV270DirectReadsTest.OnlyAllowedDirectReads
+TDLV270DirectReadsTest.ScanSeesADirectRead
 TDLV270LockedReadsTest.Index_Refuses
 TDLV270LockedReadsTest.Json_StdoutIsOnlyJson
 TDLV270LockedReadsTest.LintAllProject_GoesOn
@@ -15,3 +17,13 @@ TDLV270LockedReadsTest.Settings_ShortLockIsWaitedFor
 TDLV270LockedReadsTest.Settings_UnlockedControl
 TDLV270LockedReadsTest.Todos_NamesTheFile
 TDLV270LockedReadsTest.Unlocked_Control
+TDLV270ServerReadsTest.Idle_GivesTheRetriesBack
+TDLV270ServerReadsTest.Lsp_FortyShortLocks
+TDLV270ServerReadsTest.Lsp_HeldFileIsNoDiagnostic
+TDLV270ServerReadsTest.Lsp_HeldFileIsOneMessage
+TDLV270ServerReadsTest.Lsp_HeldSettings
+TDLV270ServerReadsTest.Mcp_FortyShortLocks
+TDLV270ServerReadsTest.Mcp_LintNamesTheFile
+TDLV270ServerReadsTest.Mcp_RenameRefuses
+TDLV270ServerReadsTest.Proxy_HeldFileIsAMessage
+TDLV270ServerReadsTest.SaveKeepsAnUnreadableSettingsFile

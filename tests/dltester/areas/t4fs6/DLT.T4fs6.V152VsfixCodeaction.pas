@@ -57,6 +57,8 @@ const
   ID_FIX = 'Fix: mixed-case-hex still offered (unchanged title)';
   ID_RULE = 'fix all <rule> in file offered (2 findings)';
   ID_RULEK = 'fix all <rule>: kind quickfix';
+  ID_POSSIBLE = 'a possible fix says so in its title';
+  ID_NOPOSSIBLE = 'a possible fix is in no fix-all action, the certain one of the file is';
   ID_POSR = 'POSITIVE CONTROL: single-instance rule has no fix-all-rule title';
   ID_ALL = 'fix all fixable in file offered';
   ID_ALLK = 'fix all fixable: kind source.fixAll.drag-lint';
@@ -223,6 +225,41 @@ begin
     end;
 end;
 
+{ 2.7: the light bulb offers a possible fix as such, and no fix-all writes it. }
+procedure PossibleFixChecks(pRec: TC4Rec; const pCtx: TCtx);
+const
+  SRC = 'unit uFy;'#13#10'interface'#13#10'function One(P, Q: PChar): string;'#13#10'implementation'#13#10'uses System.SysUtils;'#13#10
+    + 'function One(P, Q: PChar): string;'#13#10'begin'#13#10'  Result:= StrPas(P);'#13#10'  Result:= Result + StrPas(Q) + IntToStr($Ff);'#13#10
+    + 'end;'#13#10'end.'#13#10;
+  RULE = 'deprecated-rtl-function';
+begin
+  pCtx.Fx.Put('src\uFy.pas', SRC);
+  var Ctx: TCtx:= pCtx;
+  Ctx.Body:= SRC;
+  Ctx.Uri:= TS4.Uri(Ctx.Fx.P('src\uFy.pas'));
+  TS2.Index(Ctx.Fx, Ctx.Fx.P('src'), Ctx.Db);
+  var First: TT4fRpcResult:= Session(Ctx, [OpenFrame(Ctx)]);
+  var Hit: string:= '';
+  try
+    var Diags: TArray<TJSONObject>:= TS4.LastDiags(First, '');
+    for var D: TJSONObject in Diags do
+      if (Hit = '') and (D.GetValue<string>('code', '') = RULE) then Hit:= D.ToJSON;
+    TS4.FreeAll(Diags);
+  finally
+    First.Free;
+  end;
+  var R: TT4fRpcResult:= Session(Ctx, [OpenFrame(Ctx), ActionFrame(Ctx, 11, LineOf(SRC, 'StrPas(P)'), '[' + Hit + ']', '')]);
+  try
+    var Seen: string:= Titles(R, 11);
+    pRec.Add(ID_POSSIBLE, Seen.Contains('Fix: ' + RULE + ' (possible fix: '), Seen);
+    var All: string:= ApplyAll(SRC, EditsOf(ActOf(R, 11, FIX_ALL_TITLE), Ctx.Uri));
+    pRec.Add(ID_NOPOSSIBLE, (not Seen.Contains('fix all ' + RULE)) and All.Contains('$FF') and All.Contains('StrPas(P)') and All.Contains('StrPas(Q)'),
+      Seen + ' ' + All);
+  finally
+    R.Free;
+  end;
+end;
+
 procedure TDLT4fs6V152VsfixCodeactionTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -297,6 +334,7 @@ begin
       finally
         Rq.Free;
       end;
+      PossibleFixChecks(FRec, Ctx);
       var Ro: TT4fRpcResult:= Session(Ctx, [OpenFrame(Ctx), ActionFrame(Ctx, 13, Quiet, '[]', 'source.fixAll')]);
       try
         var Src: TJSONObject:= ActOf(Ro, 13, FIX_ALL_TITLE);  // dl:ok magic-literal@32bf -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
@@ -348,7 +386,8 @@ end;
 initialization
   //REGISTRY-BEGIN
   TC4Registry.Add('T1V152VsfixCodeactionCheck', [ID_IDX, ID_KIND, ID_TWO, ID_FIX, ID_RULE, ID_RULEK, ID_POSR, ID_ALL, ID_ALLK, ID_E3, ID_HEX, ID_LEN, ID_ONLY, ID_GONE,
-    ID_QUIET, ID_SRC, ID_SRCK, ID_MEC, ID_MEC1, ID_MEC2, ID_MPC, ID_MPC1, ID_TITLE, ID_NEG, ID_REG]);
+    ID_QUIET, ID_SRC, ID_SRCK, ID_MEC, ID_MEC1, ID_MEC2, ID_MPC, ID_MPC1, ID_TITLE, ID_NEG, ID_REG, ID_POSSIBLE,
+    ID_NOPOSSIBLE]);
   //REGISTRY-END
   TDUnitX.RegisterTestFixture(TDLT4fs6V152VsfixCodeactionTest);
 

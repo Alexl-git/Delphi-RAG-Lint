@@ -124,6 +124,7 @@ var { v0.48: set True by a compile that just pushed findings; the dock watch tim
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
@@ -466,7 +467,7 @@ begin
   Re:= TRegEx.Create(Pat, [roIgnoreCase]);
   Lines:= TStringList.Create;
   try
-    Lines.LoadFromFile(AFilePath);
+    TSourceFile.LoadLines(Lines, AFilePath);
     for i:= 0 to Lines.Count - 1 do
       if Re.IsMatch(Lines[i]) then Exit(i + 1);
   finally

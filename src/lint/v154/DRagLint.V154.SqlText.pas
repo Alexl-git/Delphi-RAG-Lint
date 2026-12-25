@@ -1099,6 +1099,7 @@ uses
   , DRagLint.Parser.DFM
   , DRagLint.Parser.DFMProps
   , DRagLint.Storage.SQLite
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 const
@@ -2426,7 +2427,7 @@ begin
       Result:= Result + [Rows[I].ValueText];
 end;
 
-{ Reads one .dfm into AEntry (Stamp already set); an unreadable or binary form leaves a note or nothing, never an exception. }
+{ Reads one .dfm into AEntry (Stamp already set); an unreadable form leaves a note or nothing, never an exception. }
 procedure ReadDfm(const ADfm: string; var AEntry: TDfmEntry);
 var
   Bytes : TBytes;
@@ -2437,7 +2438,7 @@ var
   Items : TArray<TSqlDfmDataset>;
   I     : Integer;
 begin
-  Bytes:= TSourceFile.ReadAllBytes(ADfm);
+  Bytes:= ReadFormBytes(ADfm);
   if (Length(Bytes) > 0) and ((Bytes[0] = BINARY_DFM_BYTE) or (Bytes[0] = Ord('T'))) then
   begin
     AEntry.Note:= REASON_BINARY;

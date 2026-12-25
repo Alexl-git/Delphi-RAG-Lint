@@ -3017,7 +3017,7 @@ var
     SL:= TStringList.Create;
     try
       try
-        TSourceFile.LoadLines(SL, Dfm);
+        SL.AddStrings(ReadSourceFileLines(Dfm));
       except  // dl:ok bare-except@9e0f, try-except-swallowed@9e0f -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         { A .dfm that cannot be read demotes nothing. Silently: this runs on a
           handful of findings and a read error here is not the user's question. }
@@ -3091,9 +3091,9 @@ var
     Names:= TStringList.Create;
     try
       try
-        TSourceFile.LoadLines(SL, Dfm);
+        SL.AddStrings(ReadSourceFileLines(Dfm));
       except  // dl:ok bare-except@f022, try-except-swallowed@f022 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
-        { A .dfm that cannot be read -- a binary TPF0 form included -- yields no
+        { A .dfm that cannot be read yields no
           members, exactly as it yielded no match before. }
         Exit;
       end;
@@ -4743,7 +4743,7 @@ begin
   P^:= 1; { the deliberate fault of the test seam }
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@b510, method-too-long@08a0, cyclomatic-complexity@76e7, cognitive-complexity@8bb7, routine-nesting-depth@8163 -- REVIEWED 2026-12-25: the gates of the rule guard, one per rule call (782 lines, 59 locals); REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); re-reviewed 2026-12-10: Run is the project-rule dispatcher; TAILS168E added the listed-rules filter (one local + one branch); size is the dispatch table, split tracked in the self-LoopZero backlog; pre-existing at base (20 nested helpers of the project-rule dispatcher); TAILS168E added no nested routine; extraction tracked in the self-LoopZero backlog
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@b510, method-too-long@08a0, cyclomatic-complexity@76e7, cognitive-complexity@8bb7, routine-nesting-depth@8163, deep-nesting@0bd7 -- REVIEWED 2026-12-25: the gates of the rule guard, one per rule call (782 lines, 59 locals); REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); Run is the project-rule dispatcher, its size is the dispatch table (20 nested helpers)
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;

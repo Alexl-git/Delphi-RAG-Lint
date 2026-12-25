@@ -351,6 +351,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.IOUtils,
   System.StrUtils,
@@ -1332,7 +1333,7 @@ begin
     else
     begin
       Reader := TUnitReader.Create(FConn, FileId, FileIdOf(ChangeFileExt(pUnitPath, EXT_DFM), DfmSha),
-        TFile.ReadAllLines(pUnitPath));
+        TSourceFile.ReadAllLines(pUnitPath));
       try
         Reader.Run(Result);
       finally

@@ -44,6 +44,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.IOUtils,
   Winapi.ActiveX;
@@ -94,7 +95,7 @@ end;
 
 function TOtaGhostFormSource.PasBytes: TBytes;
 begin
-  Result:= TFile.ReadAllBytes(FPasPath);
+  Result:= TSourceFile.ReadAllBytes(FPasPath);
 end;
 
 end.

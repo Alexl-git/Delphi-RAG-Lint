@@ -65,6 +65,7 @@ uses
   , System.Generics.Defaults
   , System.IOUtils
   , System.JSON
+  , DRagLint.Core.Encoding
   , DRagLint.Core.Model
   , DRagLint.Lint.DocRules
   ;
@@ -206,7 +207,7 @@ begin
   if not FileExists(AFile) then raise EDocBaseline.CreateFmt('no baseline at %s; write it with --write-baseline', [AFile]);
   Result:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
   try
-    var LRoot: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AFile, TEncoding.UTF8));
+    var LRoot: TJSONValue:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(AFile));
     try
       var LList: TJSONObject;
       if not Assigned(LRoot) or (LRoot.GetValue<string>(J_TOOL, '') <> TOOL) or not LRoot.TryGetValue<TJSONObject>(J_LIST, LList) then

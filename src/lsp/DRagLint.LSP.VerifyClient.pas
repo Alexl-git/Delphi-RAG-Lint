@@ -471,7 +471,7 @@ begin
   Cmd:= '"' + FExe + '"';
   UniqueString(Cmd);
   var OldMode: UINT:= SetErrorMode(CHILD_ERROR_MODE); { the child inherits it; this process gets its own mode back right below }
-  Created:= CreateProcess(PChar(FExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI);  // dl:ok taint-command-injection@2436 -- REVIEWED 2026-11-23 LSP1-VERB: the executable is the DelphiLSP path from the Studio registry or --delphi-lsp, checked with FileExists by RunVerifyIndex, and passed as lpApplicationName; no user text reaches the command line
+  Created:= CreateProcessOwnHandles(PChar(FExe), PChar(Cmd), CREATE_NO_WINDOW, SI, PI);  // dl:ok taint-command-injection@2436 -- REVIEWED 2026-11-23 LSP1-VERB: the executable is the DelphiLSP path from the Studio registry or --delphi-lsp, checked with FileExists by RunVerifyIndex, and passed as lpApplicationName; no user text reaches the command line
   var LCode: Cardinal:= GetLastError; { before CloseHandle, which can replace it }
   SetErrorMode(OldMode);
   CloseHandle(InRd);

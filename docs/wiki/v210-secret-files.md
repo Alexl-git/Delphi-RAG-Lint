@@ -8,7 +8,8 @@ the value looks like nothing special: a password is just a word. Both rules are 
 
 A line of a configuration file whose KEY names a secret and whose VALUE is plain text. Files: the same set as
 `secret-in-config-file` (`.ini .json .dproj .env .cfg .config .properties .yaml .yml`, not `*.lock.json`, not over 1 MB),
-directly in a folder of the walked sources or of `--project` under `lint-all`, or one file named to `lint`.
+directly in a folder of the walked sources or of `--project` under `lint-all` (with `--project` only files of the project's
+own folder, see `secret-in-config-file`), or one file named to `lint`.
 
 ```
 drag-lint lint settings.ini --enable secret-value-in-config-file

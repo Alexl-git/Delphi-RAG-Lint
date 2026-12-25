@@ -528,8 +528,7 @@ begin
     Sb.Append('  rankdir=').Append(FRankDir).AppendLine(';');
     Sb.AppendLine('  node [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=10];');
     Sb.AppendLine('  edge [color="#888888", fontname="Segoe UI", fontsize=9, tooltip="EXTRACTED 1.00 (resolved in the index)"];');
-    RootIx:= -1;
-    if FRootId <> '' then FNodeIndex.TryGetValue(FRootId, RootIx);
+    RootIx:= if FRootId = '' then -1 else FNodeIndex[FRootId]; // SetRoot adds the node, nothing removes one
     if RootIx >= 0 then EmitNode(FNodes[RootIx]);
     for I:= 0 to FNodes.Count - 1 do
       if I <> RootIx then EmitNode(FNodes[I]);

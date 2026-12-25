@@ -2844,6 +2844,7 @@ var
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.UI.Theme,
   System.StrUtils
   , System.Math
@@ -4512,7 +4513,7 @@ begin
     DfmPath:= ChangeFileExt(APasPath, '.dfm');
     if TFile.Exists(DfmPath) then
       try
-        FFormTypeRows:= ScanDfmTypes(TFile.ReadAllText(DfmPath));
+        FFormTypeRows:= ScanDfmTypes(TSourceFile.ReadAllText(DfmPath));
       except
         on E: Exception do
           Result:= Format(' (.dfm unreadable: %s)', [E.Message]);
@@ -4558,7 +4559,7 @@ begin
     Exit;
   end;
   try
-    FSkipList:= MergePendingMarks(ParseSkipList(TFile.ReadAllText(P)), Pending);
+    FSkipList:= MergePendingMarks(ParseSkipList(TSourceFile.ReadAllText(P)), Pending);
   except
     on E: Exception do
     begin
@@ -4694,7 +4695,7 @@ begin
 
   Txt:= '';
   try
-    Txt:= TFile.ReadAllText(PasPath);
+    Txt:= TSourceFile.ReadAllText(PasPath);
   except
     on E: Exception do
       Result:= Format(' Unit list unavailable: %s could not be read (%s).', [ExtractFileName(PasPath), E.Message]);
@@ -6319,9 +6320,9 @@ begin
     for F in FUsedFiles do
     try
       if SameText(ExtractFileExt(F), '.dfm') then
-        Dfms:= Dfms + [TFile.ReadAllText(F)]
+        Dfms:= Dfms + [TSourceFile.ReadAllText(F)]
       else
-        Pass:= Pass + [TFile.ReadAllText(F)];
+        Pass:= Pass + [TSourceFile.ReadAllText(F)];
     except
       on E: Exception do Bad:= Bad + [ExtractFileName(F)];
     end;
@@ -9161,14 +9162,14 @@ begin
     Exit(False);
   end;
   try
-    Settings:= ReadProjectSettings(TFile.ReadAllText(Dproj), ExtractFileDir(Dproj), Plat);
+    Settings:= ReadProjectSettings(TSourceFile.ReadAllText(Dproj), ExtractFileDir(Dproj), Plat);
     if (Settings.MainSource = '') or not TFile.Exists(Settings.MainSource) then
     begin
       FDestNote:= Format(' Destination %s: no MainSource .dpr found.', [ExtractFileName(Dproj)]);
       FDestWarn:= True;
       Exit(False);
     end;
-    Members:= ReadDprMembers(TFile.ReadAllText(Settings.MainSource), ExtractFileDir(Settings.MainSource));
+    Members:= ReadDprMembers(TSourceFile.ReadAllText(Settings.MainSource), ExtractFileDir(Settings.MainSource));
     if not ALoadLibrary then
     begin
       Lib  := nil; // a deferred classify: this resolver classifies nothing

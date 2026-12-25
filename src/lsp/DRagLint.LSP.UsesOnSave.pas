@@ -322,6 +322,7 @@ uses
   System.Math,
   DRagLint.Index.Freshness,
   DRagLint.Refactor.TextEdit,
+  DRagLint.Lint.FixTier,
   DRagLint.Fix.ProjectWide;
 
 const
@@ -343,7 +344,7 @@ begin
   var DiagList: TJSONArray:= TJSONArray.Create;
   DiagList.AddElement(ADiag.Clone as TJSONObject);
   Result:= TJSONObject.Create;
-  Result.AddPair('title'      , Title);
+  Result.AddPair('title'      , Title + POSSIBLE_FIX_NOTE);
   Result.AddPair('kind'       , KINDS_ON_SAVE[0]);
   Result.AddPair('diagnostics', DiagList);
   Result.AddPair('edit'       , AQuickfixEdit.Clone as TJSONObject);

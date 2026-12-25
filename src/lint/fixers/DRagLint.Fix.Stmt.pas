@@ -968,6 +968,11 @@ begin
           or ((V.NodeType = 'exprUnary') and IsSideEffectFree(V))) then Exit;
   if (Length(Els) > 0) and ((Body.NodeType = 'if') or HasDescendant(Body, 'if')) then Exit;
   if StripSemi(Fx.Txt(Body)) = '' then Exit;
+  if (Length(Els) = 0) and ElseFollows(ALines, ERow(N) + 1, TAstParseCache.CharCol(Fx.Path, N.EndPoint)) then
+  begin
+    NoteFixRefused(AFinding, 'the else behind the case would belong to the new if');
+    Exit;
+  end;
   SelTxt:= Fx.Txt(Sel);
   if not MatchStr(Sel.NodeType, ['identifier', 'exprDot', 'exprCall', 'exprSubscript']) then SelTxt:= '(' + SelTxt + ')';
   Cond:= SelTxt + ' = ' + Fx.Txt(V);

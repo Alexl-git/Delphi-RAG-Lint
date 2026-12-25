@@ -44,7 +44,7 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "03b175ad56b2d55c59416e0bfbfd7ef9acb20b63a18a707761e865e877287b40",
+    "hash": "fcb3603c259859ef38ea7d79bcb28c6b3551a0dbdc3ca2a09558ed48649db56c",
     "version": "2.6.0"
   },
   "features/autofix-wave.md": {
@@ -576,7 +576,7 @@
     "version": "2.4.0"
   },
   "features/fix-it.md": {
-    "hash": "a0e6d659bedc8961326a0d199886fc06a5dba3862fe9959c33c68d0e055d55e2",
+    "hash": "ac22cd9b85eb367cf4520b28196961839d2a1f59511c4fe2b79e6610463e56a2",
     "version": "2.6.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -584,7 +584,7 @@
     "version": "2.4.0"
   },
   "features/flow.md": {
-    "hash": "71156cff5d6196bf5058be3e3edd9f32aca697239e70ca6f799ad75bcd074e07",
+    "hash": "0852c622e7ecae1d119ea95e759968dc60a9e1ac80cade65d4fef904c27beba1",
     "version": "2.6.0"
   },
   "features/font-report.md": {
@@ -856,8 +856,8 @@
     "version": "2.4.0"
   },
   "features/lsp.md": {
-    "hash": "ba84e24a2a2ed94b5a0b9456a630bc376dad9181bad4dd150e21ece3e4f84739",
-    "version": "2.5.0"
+    "hash": "3e7a59aa1f22e562bd796f3e30e1fba02ad8fed01205837bca568a7318dcb922",
+    "version": "2.6.0"
   },
   "features/maintenance.md": {
     "hash": "41c321e982f880b277df4b74930978c4c53cab32ec6b38b1ef65bba20dc852ad",
@@ -1088,8 +1088,8 @@
     "version": "2.5.0"
   },
   "features/rename-symbol.md": {
-    "hash": "ee681f6d8edc75fdbbff6ca5dca16317ed7c58b3bc5ff43bf96fc1a4827c40bd",
-    "version": "2.4.0"
+    "hash": "dbe69a44a6d00e4ab5339aabb561ea2fd8dfde93d9de66a977028861bfb905b3",
+    "version": "2.6.0"
   },
   "features/repo-adopt-regions.md": {
     "hash": "77ef2b45b3e6213f66376e8a3ab9c7be245da1aa42b87872725abb5349c7f39d",
@@ -1240,8 +1240,8 @@
     "version": "2.5.0"
   },
   "features/serve.md": {
-    "hash": "20d4ca0c7dab475d3c96d3dcc4d9c79132ffdede0f17d7658ab256cc096b4648",
-    "version": "2.4.0"
+    "hash": "ac583337e210edf32617e019ff91a6db46a7a979003f5883fb175411f58bff0a",
+    "version": "2.6.0"
   },
   "features/setup-installer.md": {
     "hash": "cef81381e9bc84731cf5af424f82e87aae67337c828afe42a6b7ea82e0a7012b",
@@ -1684,8 +1684,8 @@
     "version": "2.5.0"
   },
   "features/v168-sca-gap-rules.md": {
-    "hash": "313a48696b2dd826d0041ce59c46568d33fd6f333ab8dbcb3081068be4f37dd0",
-    "version": "2.5.0"
+    "hash": "18572393aa8678c5e6dde340632eaad58ade6ad27eda2066fcc555e559103195",
+    "version": "2.6.0"
   },
   "features/v169-alias-mixing-rule.md": {
     "hash": "0e44fcaf03e8a013969c96f4099ae8ba52c865cb544b8326352b5a8a9890150a",
@@ -1708,8 +1708,8 @@
     "version": "2.5.0"
   },
   "features/v169-sonar-4.md": {
-    "hash": "bb0d544184e0d7a98962c9960e97020a7f3289b265ea04f38124327901adcd5e",
-    "version": "2.5.0"
+    "hash": "b496e851c8d7f74b894e4e0a354140f38bb9c95a3ee866ec29e6836fcebd20fc",
+    "version": "2.6.0"
   },
   "features/v170-sonar-crypto.md": {
     "hash": "e0e88f2ca3c77e105a8314211530b82f23bfbcd2c59e44bae6f3ed7dd08c1872",
@@ -1740,8 +1740,8 @@
     "version": "2.5.0"
   },
   "features/v210-secret-files.md": {
-    "hash": "65dee4a1f738711fd4d98ced380fb6358b3c53c663a778aa6d311e7aeaf76a1c",
-    "version": "2.5.0"
+    "hash": "a1856b0420ec88d366767a3281fccfac3a4baaeb9014874843c80f77d593288e",
+    "version": "2.6.0"
   },
   "features/v220-nullable-read-as-value.md": {
     "hash": "33cde9874a45e8e26065fe3433c5ff47964764889ca8c7f9e87ac0256a6c701d",
@@ -1760,7 +1760,7 @@
     "version": "2.5.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "a53b486aa14a1835e984f08c55bbe5c1185eaadc8091d1d069296fd3171a99e5",
+    "hash": "be54e4c7d5dd3c8a45f4123b5b06dfa0a6e34266b5901e8c2b4d4f16a84ee7a3",
     "version": "2.6.0"
   },
   "features/v240-stale-index-reindex.md": {

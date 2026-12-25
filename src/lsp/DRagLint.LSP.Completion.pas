@@ -476,6 +476,8 @@ uses
   , DRagLint.Core.DirWalk { ParentDirOrEmpty: the config walk stops at the drive / UNC root }
   , DRagLint.Lint.QueryRules { TQueryTypeOracleScope -- the .scm rules' type oracle (O2) }
   , DRagLint.Lint.HouseStyle { THouseStyleFilter: house-style params on the IDE path (2.4 HOUSEPROFB24) }
+  , DRagLint.Core.Encoding  { TSourceFile.Report }
+  , DRagLint.Core.Notices   { NOTICE_UNREADABLE_FILES }  // dl:ok uses-global-census@9a74 -- REVIEWED 2026-12-25 LOCK27: the ids of that unit are its interface
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
   , DRagLint.Lint.RuleCatalog  { BUILTIN_RULES_OFF_BY_DEFAULT -- the CLI's default-off set }
   , DRagLint.Lint.RuleGuard    { 2.7: a rule that raises costs only its own findings }
@@ -487,6 +489,7 @@ uses
   , DRagLint.Lint.MissingUses  { unit-missing-from-uses: findings + their uses edits } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
   , DRagLint.LSP.UsesOnSave    { TUsesOnSave: the source.addMissingImports twin of the quickfix }
   , DRagLint.Lint.Autofix      { BuildBufferFixEdits: the "Fix: <rule>" quickfixes }
+  , DRagLint.Lint.FixTier      { RuleFixTier: a possible fix says so in its title }
   , DRagLint.Refactor.TextEdit { TTextEdit: what a fixer returns }
   , System.NetEncoding         { TNetEncoding.URL.EncodePath: the file:/// URI builder }
   ;
@@ -1581,6 +1584,11 @@ begin
       if Item is not TJSONObject then Continue;
       Obj:= TJSONObject(Item);
       if (not Obj.TryGetValue<string>('rule', Rule)) and (not Obj.TryGetValue<string>('rule_id', Rule)) then Continue;
+      if SameText(Rule, NOTICE_UNREADABLE_FILES) then { 2.7 LOCK27: a message to the client, never a finding }
+      begin
+        TSourceFile.Report(Obj.GetValue<string>('file_path', ''), 'cannot read it');
+        Continue;
+      end;
       if not Obj.TryGetValue<string>('severity', Sev) then Sev:= 'info';
 
       { a notice row (2.7) has no position: 0, shown at the first line }
@@ -1643,7 +1651,7 @@ begin
   Lines:= TStringList.Create;
   try
     { Treat the file as strict 7-bit ASCII (Delphi convention). }
-    Lines.LoadFromFile(AFile, TEncoding.ANSI);
+    Lines.Text:= TSourceFile.ReadAllText(AFile, TEncoding.ANSI);
 
     { Process each diagnostic in the range to create code actions. }
     for var I := 0 to ADiagnostics.Count - 1 do
@@ -1858,7 +1866,8 @@ begin
       var WEdit: TJSONObject:= TJSONObject.Create;
       WEdit.AddPair('changes', Changes);
       var Action: TJSONObject:= TJSONObject.Create;
-      Action.AddPair('title', 'Fix: ' + F.RuleId);
+      { the tier of the RULE: a proof of the place reads the file on disk, and the buffer may differ from it }
+      Action.AddPair('title', 'Fix: ' + F.RuleId + (if SameText(RuleFixTier(F.RuleId, True), RULE_TIER_AUTO) then '' else POSSIBLE_FIX_NOTE));
       Action.AddPair('kind' , 'quickfix');
       Action.AddPair('edit' , WEdit);
       Result.AddElement(Action);
@@ -1966,7 +1975,7 @@ begin
       var DiagList: TJSONArray:= TJSONArray.Create;
       DiagList.AddElement(Diag.Clone as TJSONObject);
       var Action: TJSONObject:= TJSONObject.Create;
-      Action.AddPair('title'      , Fx.GetValue<string>('title', 'Add unit to uses'));
+      Action.AddPair('title'      , Fx.GetValue<string>('title', 'Add unit to uses') + POSSIBLE_FIX_NOTE);
       Action.AddPair('kind'       , 'quickfix');
       Action.AddPair('isPreferred', TJSONBool.Create(Fx.GetValue<Boolean>('isPreferred', False)));
       Action.AddPair('diagnostics', DiagList);

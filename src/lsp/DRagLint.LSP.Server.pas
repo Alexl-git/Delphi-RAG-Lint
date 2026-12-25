@@ -1125,6 +1125,10 @@ type
       /// </remarks>
       function  BuildEphemeralStore(const APath: string; AStamp: TDateTime): Boolean;
     public { proxy notices }
+      /// <summary>2.7 LOCK27: queues one window/showMessage warning per file that the requests since the last call could not read (another
+      /// program holds it). Such a file is never a diagnostic.</summary>
+      /// <remarks>Called after every request; FlushPending sends what it queued.</remarks>
+      procedure QueueUnreadFiles;
       /// <summary>Proxy mode: lets this server queue draglint/context and window/showMessage notifications and auto re-index a DB marked needs-re-resolve, delivering every notification through ASink instead of stdout.</summary>
       /// <param name="ASink">Receives the notification as one JSON-RPC text (no framing); called under the work lock, from the announcing worker or a re-index watcher thread. Must be thread-safe.</param>
       /// <remarks>
@@ -2650,8 +2654,10 @@ implementation
 
 uses
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
+  DRagLint.Core.JobObject, { CreateProcessOwnHandles }
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
+  DRagLint.Lint.FixTier, { POSSIBLE_FIX_NOTE: a possible fix is in no "fix all" }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }
   DRagLint.Storage.Schema, { 150 SC: IsSchemaReadable, the read gate of the store opener }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   System.RegularExpressions, { 1.44 lspctx: a project file's units and declared platform }
@@ -2667,6 +2673,7 @@ uses
   DRagLint.Symbol.Describe,  // DescribeDeclaredType: the type a hover shows for a value kind
   DRagLint.Convert.PropTree, // ClearPropertyDeclaredTypeCache: a reopened DB must not answer from old rows
   DRagLint.Diagnostics.ParseCache, // 151 CF: TAstParseCache.ApplyPreprocess -- the key of IdentTreeFor's parse cache
+  DRagLint.CLI.Unreadable, // 2.7 LOCK27: a file another program holds becomes a message to the client
   DRagLint.CLI.Wiring,  // ResolvedImpactLevels: draglint/usages walks the resolved callers the usages verb walks (GitHub #14 follow-up)
   DRagLint.Query.DfmRefs,  // v167 DATAMOD-1 G1: draglint/usages lists the .dfm bindings the usages verb lists
   DRagLint.LSP.Features,  // linked for its feature units' initialization (RegisterLspFeature); no identifier is referenced
@@ -2704,6 +2711,9 @@ const
   { 150 LX2: the exception-lens command; withdrawn from executeCommandProvider under --no-exception-facts. }
   LSP_CMD_EXCEPTION_FACTS  = 'draglint.exceptionFacts';
   LSP_NOTIFY_CONTEXT      = 'draglint/context';
+  { They plan edits: an unreadable file ends them, it is never taken for an empty one. }
+  LSP_EDIT_METHODS: array[0..4] of string = ('textDocument/rename', 'textDocument/prepareRename', 'textDocument/codeAction',
+    'workspace/executeCommand', 'workspace/willRenameFiles');
   LSP_MSG_TYPE_WARNING     = 2; // window/showMessage MessageType.Warning
   LSP_MSG_TYPE_INFO        = 3; // window/showMessage MessageType.Info
   { 1.44 lspctx: how far FindListingProject climbs when no repository root stops it. }
@@ -3739,9 +3749,12 @@ begin
   var Id: TJSONValue:= TJSONNumber.Create(0);   { a feature replies only to a request; the id goes nowhere }
   try
     FWorkLock.Enter;
+    var Skips: Boolean:= SkipUnreadableSource;
     try
+      SkipUnreadableSource:= not MatchText(AMethod, LSP_EDIT_METHODS);
       Feature.Handle(Ctx, AMethod, Id, AParams);
     finally
+      SkipUnreadableSource:= Skips;
       FWorkLock.Leave;
     end;
     Result:= Capture.TakeResult;
@@ -4296,7 +4309,7 @@ begin
   var Cfg: string:= ExeDir + 'drag-lint.json';
   if not TFile.Exists(Cfg) then Exit;
   try
-    var Manifest: TIndexManifest:= TManifestIO.ParseText(TFile.ReadAllText(Cfg), ExeDir);
+    var Manifest: TIndexManifest:= TManifestIO.ParseText(TSourceFile.ReadAllText(Cfg), ExeDir);
     if Manifest.OutDir <> '' then
       Result:= IncludeTrailingPathDelimiter(TPath.GetFullPath(TPath.Combine(ExeDir, Manifest.OutDir)));
   except
@@ -4519,9 +4532,9 @@ begin
     Key:= LowerCase(AProject) + '|' + DprojStamp(AProject);
     if not FProjectUnits.TryGetValue(Key, Units) then
     begin
+      var Text: string:= TSourceFile.ReadAllText(AProject); { before the Add: a failed read must not leave an empty list }
       Units:= TDictionary<string, Byte>.Create;
       FProjectUnits.Add(Key, Units);
-      var Text: string:= TFile.ReadAllText(AProject);
       var Pattern: string:= if SameText(ExtractFileExt(AProject), '.dproj') then '<DCCReference\s+Include="([^"]+)"'
         else '\bin\s+''([^'']+)''';
       for var M: TMatch in TRegEx.Matches(Text, Pattern, [roIgnoreCase]) do
@@ -4960,7 +4973,7 @@ begin
         Exe:= GetEnvironmentVariable('ComSpec');
       end;
       UniqueString(Cmd);
-      if CreateProcess(PChar(Exe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then
+      if CreateProcessOwnHandles(PChar(Exe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then
       begin
         CloseHandle(Pi.hThread);
         Run.Process:= Pi.hProcess;
@@ -5236,6 +5249,17 @@ begin
   Obj.AddPair('method' , AMethod);
   Obj.AddPair('params' , AParams);
   FPending.Add(Obj);
+end;
+
+procedure TLSPServer.QueueUnreadFiles;
+begin
+  for var Line: string in EndRequestWatch do
+  begin
+    var Params: TJSONObject:= TJSONObject.Create;
+    Params.AddPair('type'   , TJSONNumber.Create(LSP_MSG_TYPE_WARNING));
+    Params.AddPair('message', 'drag-lint: ' + Line);
+    QueueNotification('window/showMessage', Params);
+  end;
 end;
 
 procedure TLSPServer.QueueContextNotification(const APath: string);
@@ -6500,6 +6524,7 @@ begin
               the long request it interrupted. stderr only -- stdout is the protocol. }
             on E: Exception do
             begin
+              NoteRequestError(E);
               Writeln(ErrOutput, 'drag-lint LSP: ', Method, ' (served during a yield) raised ', E.ClassName, ': ', E.Message);
               if Msg.GetValue('id') <> nil then
                 SendError(Msg.GetValue('id'), LSP_ERR_INTERNAL, 'internal error in ' + Method + ': ' + E.ClassName + ': ' + E.Message);
@@ -7332,6 +7357,7 @@ end;
   AOnlyFixAll (the client asked for the source kind):
     "drag-lint: fix all <rule> in file" (quickfix) for each hit rule the file holds 2+ times;
     "drag-lint: fix all fixable in file" (source.fixAll.drag-lint).
+  A possible fix (its title ends with POSSIBLE_FIX_NOTE) is in none of them, as in a --fix --apply batch.
   Overlapping edits are dropped, first wins. Caller owns the returned array. }
 function BuildFixAllActions(const AFileFix, AHitFix: TJSONArray; AOnlyFixAll: Boolean): TJSONArray;
 
@@ -7346,6 +7372,7 @@ function BuildFixAllActions(const AFileFix, AHitFix: TJSONArray; AOnlyFixAll: Bo
       for var A: TJSONValue in AFileFix do
       begin
         var Title: string;
+        if A.TryGetValue<string>('title', Title) and EndsStr(POSSIBLE_FIX_NOTE, Title) then Continue;
         if (ARuleTitle <> '') and not (A.TryGetValue<string>('title', Title) and (Title = ARuleTitle)) then Continue;
         var ActUri: string;
         var Edits: TJSONArray:= FixActionEdits(A, ActUri);
@@ -7864,7 +7891,7 @@ begin
     if FStartProject <> '' then Cmd:= Cmd + ' --project "' + StringReplace(FStartProject, '"', '', [rfReplaceAll]) + '"';
     if FStartPlatform <> '' then Cmd:= Cmd + ' --platform "' + StringReplace(FStartPlatform, '"', '', [rfReplaceAll]) + '"';
     UniqueString(Cmd);
-    if not CreateProcess(PChar(ChildExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then Exit;
+    if not CreateProcessOwnHandles(PChar(ChildExe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then Exit;
     try
       if not WaitFullRulesChild(Pi.hProcess, HOut, Budget, AFile, ARule = '') then
       begin
@@ -8135,6 +8162,7 @@ begin
       on E: Exception do
       begin
         { stderr only -- stdout is the protocol channel. A notification (Id = nil) has no reply, so this is its only trace. }
+        NoteRequestError(E);
         Writeln(ErrOutput, 'drag-lint LSP: feature ', Method, ' raised ', E.ClassName, ': ', E.Message);
         if Id <> nil then SendError(Id, LSP_ERR_INTERNAL, 'internal error in ' + Method + ': ' + E.ClassName + ': ' + E.Message);
       end;
@@ -8169,11 +8197,22 @@ begin
       Method:= if Msg.GetValue('method') <> nil then Msg.GetValue('method').Value else '';
       if FControl <> nil then FControl.BeginWork(Method);
       BeatBegin(Method); { 1.40 heartbeat: every request is an action; the engine code it runs reports its steps }
-      if not DispatchMessage(Msg) then Break;
+      BeginRequestWatch(not MatchText(Method, LSP_EDIT_METHODS)); { 2.7 LOCK27 }
+      try
+        if not DispatchMessage(Msg) then Break;
+      except
+        on E: ESourceUnreadable do { a source an edit needs, or a settings file; the message below names it }
+        begin
+          NoteRequestError(E);
+          var FailedId: TJSONValue:= Msg.GetValue('id');
+          if Assigned(FailedId) then SendError(FailedId, LSP_ERR_INTERNAL, E.Message);
+        end;
+      end;
     finally
       if FControl <> nil then FControl.EndWork;
       BeatBegin(''); { idle }
       try
+        QueueUnreadFiles;
         FlushPending; { LSP-1 CORE: notices + draglint/context queued by this message }
       finally
         FWorkLock.Leave;

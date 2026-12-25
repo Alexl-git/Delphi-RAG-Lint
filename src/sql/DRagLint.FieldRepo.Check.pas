@@ -134,6 +134,7 @@ function RenderCheckJson(const pFindings: TArray<TFrCheckFinding>): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.JSON,
@@ -1004,7 +1005,7 @@ function DfmDeclares(const pFile, pDataset: string): Boolean;
 var
   VText: string;
 begin
-  VText := TFile.ReadAllText(pFile, TEncoding.ANSI);
+  VText := TSourceFile.ReadAllText(pFile, TEncoding.ANSI);
   if VText.StartsWith(BINARY_DFM_SIGNATURE) or ((VText <> '') and (Ord(VText[1]) = BINARY_DFM_RESOURCE)) then
     Exit(True);
   Result := TRegEx.IsMatch(VText, '(?im)^\s*(object|inherited|inline)\s+' + TRegEx.Escape(pDataset) + '\s*:');
@@ -1146,7 +1147,7 @@ begin
     VUnit := TPath.ChangeExtension(VDfm, '.pas');
     if not (TFile.Exists(VDfm) and TFile.Exists(VUnit)) then
       Continue;
-    VBytes := TFile.ReadAllBytes(VDfm);
+    VBytes := TSourceFile.ReadAllBytes(VDfm);
     try
       VHandlers := CalcHandlersOf(VBytes, VDfm);
     except  // dl:ok try-except-swallowed@3cf0 -- REVIEWED 2026-12-18 TTSLICE2: calc-order skips a DFM it cannot parse (documented on CheckRepository); the other checks of repo check still run
@@ -1155,7 +1156,7 @@ begin
     end;
     if Length(VHandlers) = 0 then
       Continue;
-    VUnitText := TFile.ReadAllText(VUnit, TEncoding.ANSI);
+    VUnitText := TSourceFile.ReadAllText(VUnit, TEncoding.ANSI);
     VReads := if Assigned(pScan) then pScan(VUnit) else nil;
     for VHandler in VHandlers do
     begin

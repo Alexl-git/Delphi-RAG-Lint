@@ -69,16 +69,18 @@ end;
 
 { The name of the class or record whose declaration encloses ALine (1-based),
   or '' when the nearest type header above it is not one. }
-function EnclosingTypeName(ALines: TStrings; ALine: Integer): string;
+function EnclosingTypeName(ALines: TStrings; ALine: Integer; out AIsRecord: Boolean): string;
 var
   M: TMatch;
 begin
   Result:= '';
+  AIsRecord:= False;
   for var I:= ALine - 1 downto 1 do
   begin
     M:= TRegEx.Match(ALines[I - 1], '^\s*([A-Za-z_]\w*)\s*=\s*(?:packed\s+)?(class|record)\b(?<tail>.*)$', [roIgnoreCase]);
     if not M.Success then Continue;
     if TRegEx.IsMatch(M.Groups['tail'].Value, '^\s*(of\b|;)', [roIgnoreCase]) then Continue;   { class of / forward }
+    AIsRecord:= SameText(M.Groups[2].Value, 'record');
     Exit(M.Groups[1].Value);
   end;
 end;
@@ -155,6 +157,7 @@ var
   Name, Line, TypeName: string;
   M                   : TMatch;
   First, Last         : Integer;
+  InRecord            : Boolean;
 begin
   Result:= nil;
   Name:= QuotedName(AFinding.Message);
@@ -164,12 +167,15 @@ begin
   M:= TRegEx.Match(Line, '^\s*(?<name>[A-Za-z_]\w*)\s*:\s*[^;,=()]+;\s*(//.*)?$');
   if M.Success then
   begin
-    if SameText(M.Groups['name'].Value, Name) then
+    { the size of a record and the place of its other fields are read by files, API calls and SizeOf }
+    EnclosingTypeName(ALines, AFinding.StartLine, InRecord);
+    if InRecord then NoteFixRefused(AFinding, 'a field less changes the layout of the record')
+    else if SameText(M.Groups['name'].Value, Name) then
       Result:= [DeleteLines(AFinding.FilePath, DocRunStart(ALines, AFinding.StartLine), AFinding.StartLine)];
     Exit;
   end;
   if not IsDeletableMethodDecl(Line, Name) then Exit;
-  TypeName:= EnclosingTypeName(ALines, AFinding.StartLine);
+  TypeName:= EnclosingTypeName(ALines, AFinding.StartLine, InRecord);
   if (TypeName = '') or not FindBody(ALines, TypeName, Name, First, Last) then Exit;
   { one blank line after the body goes with it, so no double gap is left }
   if (Last < ALines.Count) and (Trim(ALines[Last]) = '') then Inc(Last);

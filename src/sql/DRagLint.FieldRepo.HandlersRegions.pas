@@ -588,6 +588,7 @@ function SaveAsciiUnit(const pFile, pOldText, pNewText: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   Winapi.Windows,
   System.Classes,
   System.StrUtils,
@@ -1347,7 +1348,7 @@ var
 begin
   if not TFile.Exists(pFile) then
     raise EDlfrError.Create('the unit does not exist: ' + pFile);
-  VBytes := TFile.ReadAllBytes(pFile);
+  VBytes := TSourceFile.ReadAllBytes(pFile);
   VBad := FirstNonAscii(VBytes);
   if VBad >= 0 then
     raise EDlfrError.CreateFmt('%s is not 7-bit ASCII (byte $%.2x at offset %d): left unchanged', [ExtractFileName(pFile), VBytes[VBad], VBad]);

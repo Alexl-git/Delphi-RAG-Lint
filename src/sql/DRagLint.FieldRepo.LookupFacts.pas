@@ -949,6 +949,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.Variants,
@@ -1181,7 +1182,7 @@ begin
   Result := UNKNOWN;
   if not FileExists(pFile) then
     Exit;
-  VLines := TFile.ReadAllLines(pFile);
+  VLines := TSourceFile.ReadAllLines(pFile);
   if (pLine < 1) or (pLine > Length(VLines)) then
     Exit;
   { an argument on the next line (`Open(` + line break) is an argument too }

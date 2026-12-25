@@ -144,25 +144,6 @@ begin
   Result:= Result + #10 + Copy(ALines[AFinding.EndLine - 1], 1, AFinding.EndCol - 1);
 end;
 
-{ Is the next code behind the finding's span an `else`? Blanks and comments between them do not count. }
-function ElseFollows(const AFinding: TLintFinding; ALines: TStringList): Boolean;
-var
-  Rest: string ;
-  R   : Integer;
-begin
-  Rest:= Copy(ALines[AFinding.EndLine - 1], AFinding.EndCol, MaxInt);
-  R   := AFinding.EndLine;
-  repeat
-    Rest:= TrimLeft(TRegEx.Replace(Rest, '^\s*(//.*|\{[^}]*\}|\(\*.*?\*\))', ''));  // dl:ok regex-created-in-loop@2eee -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
-    if (Rest = '') and (R < ALines.Count) then
-    begin
-      Rest:= ALines[R];
-      Inc(R);
-    end
-    else if not TRegEx.IsMatch(Rest, '^(//|\{[^}]*\}|\(\*.*?\*\))') then Break;  // dl:ok regex-created-in-loop@8188 -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
-  until (Rest = '') and (R >= ALines.Count);
-  Result:= TRegEx.IsMatch(Rest, '^else\b', [roIgnoreCase]);
-end;
 { The edits for one finding that carries a sidecar fix: one edit, or none when
   the span is not in the file (a stale finding) or the fix cannot be placed
   safely. A single-line span with single-line replacement text becomes a
@@ -198,7 +179,7 @@ begin
   // `end;`) expanded to `end;;`. One terminator is meant; keep one.
   if NewText.EndsWith(';;') then SetLength(NewText, Length(NewText) - 1);
   // 2.7 CLAIMS27-B: a terminator before an `else` does not compile (E2153)
-  if NewText.EndsWith(';') and ElseFollows(AFinding, ALines) then SetLength(NewText, Length(NewText) - 1);
+  if NewText.EndsWith(';') and ElseFollows(ALines, AFinding.EndLine, AFinding.EndCol) then SetLength(NewText, Length(NewText) - 1);
   E:= Default(TTextEdit);
   E.FilePath:= AFinding.FilePath;
   if (AFinding.StartLine = AFinding.EndLine) and (not NewText.Contains(#10)) then

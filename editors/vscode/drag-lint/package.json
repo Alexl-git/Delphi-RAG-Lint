@@ -2,7 +2,7 @@
   "name": "drag-lint",
   "displayName": "drag-lint (Delphi)",
   "description": "Code intelligence for Delphi: explains, checks, documents and refactors your projects. In VS Code: hover, go-to-definition, find-references, workspace symbols, completion and signature help.",
-  "version": "1.6.19",
+  "version": "1.6.20",
   "publisher": "drag-lint",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {

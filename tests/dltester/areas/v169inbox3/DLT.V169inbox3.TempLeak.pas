@@ -70,7 +70,7 @@ begin
     TDirectory.CreateDirectory(TPath.Combine(TDir, 'dcu'));
     TFile.Copy(TDLPaths.Repo(SRC + '\FibTests.dpr'), TPath.Combine(TDir, 'FibTests.dpr'), True);
     var B: TDLProcResult:= TT4e10.GatedBat(Work, 'bt.bat', ['cd /D "' + TDir + '"',
-      'dcc64 -B -NUdcu -E. -U"' + TDLPaths.Repo('src\sql') + '" ' + NS + ' FibTests.dpr']);
+      'dcc64 -B -NUdcu -E. -U"' + TDLPaths.Repo('src\sql') + ';' + TDLPaths.Repo('src\core') + '" ' + NS + ' FibTests.dpr']);
     Assert.IsTrue(B.StdOut.Contains('BUILD_EXITCODE=0') and not TRegEx.IsMatch(B.StdOut, BUILD_ERR_RX),
       'FibTests.dpr builds: ' + B.StdOut);
     var ChildTemp: string:= TPath.Combine(Work, 'childtemp');
