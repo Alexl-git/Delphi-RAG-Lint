@@ -65,8 +65,8 @@ The **Charts** tab shows inside the window what the IDE plugin shows in its [dra
 same viewer, `drag-lint-view.exe`.
 
 1. Open a project; its index is what the chart is drawn from.
-2. **Question**: the same list as the plugin's Reports menu ([Diagrams and Charts](Diagrams-and-Charts) explains each one), and seven
-   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the [repair order](repair-order) (where to start with many findings; it runs lint-all, so it takes a while), the reference site, the [fonts](font-report) of the project and the [code lists](code-list). The fonts page is read from the files: it needs no index.
+2. **Question**: the same list as the plugin's Reports menu ([Diagrams and Charts](Diagrams-and-Charts) explains each one), and eight
+   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the [repair order](repair-order) (where to start with many findings; it runs lint-all, so it takes a while), the reference site, the [fonts](font-report) of the project, [Replace a font](font-replace), where you tick places and press **Replace selected**, and the [code lists](code-list). The two font pages are read from the files: they need no index.
 3. **Target**: the full name of the routine, field, type, unit or table, for example `Orders.TOrder.Post`. A project question needs none;
    *Call path* asks for a second routine.
 4. **Show**, or Enter in the target. The exact command line stands above the chart and the text answer below it.

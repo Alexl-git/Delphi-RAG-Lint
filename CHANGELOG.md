@@ -6,6 +6,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.8.0 -- unreleased
 
 ### IDE plugin and DL Console
+- DL Console, Charts tab: **Project: Replace a font** shows every place with a box; **Replace selected** asks, then writes.
 - **The plugin windows follow the scaling of their monitor** (100, 125, 150, 200 %), and again when a window moves to a monitor with another scaling: Completion, Hover, the parameter hint, Structure, Find Usages, Search, Uses & Deps, Lint Options, the help line and the status strip. Texts are not cut; where a narrow dock has no room, the hint has the whole text.
 - Pop-ups open on the monitor of the editor, inside its work area, also on a monitor left of or above the main one.
 - An open Find Usages panel follows a change of the IDE theme. The Structure icons stay when a second tree has another size.
@@ -16,6 +17,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Database modules, the engine calls of the converter editor and the jobs of a fresh library build no longer inherit pipes and log files that belong to another command.
 
 ### Command line and MCP server
+- **New command `font-replace`: replaces one font by another in all forms (`.dfm`, text and binary) and code of a project.** It shows every place first and writes only with `--apply`: all files or none, with a backup of each. Inherited forms and frames that follow, or that keep a font of their own, are named. What the source does not decide is listed and never changed. Sizes stay; `--size-map` changes them.
 - `lint-all --project` lints a program without units; it refused it before. A program that names a unit file that is missing is still refused.
 - **`query find-callers --group <name|x.groupproj|all>`: one question over several projects.** Who calls this routine of a shared unit in the client, the server and the tools, and who calls this RTL, VCL or third-party routine in all of them. Each row names the indexes that hold it, a caller that two indexes hold counts once, and an index that is missing, stale or built without the library is said, with the command that repairs it. `--in`, `--line` and `--col` ask about the symbol at a place, so a call leads to its declaration in the library.
 - **`impact --group <name|x.groupproj|all>`**: the levels of callers over all projects of a group in one list; a routine that two indexes hold counts once. `--all-projects` still prints one block for each section.

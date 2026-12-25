@@ -12,6 +12,9 @@ unit DRagLint.Report.Fonts;
 
 interface
 
+uses
+  DRagLint.Report.FontCode; // dl:unit DRagLint.Report.FontCode accepted -- a place in code carries the spans that unit found
+
 type
   /// <summary>What a place says about its font.</summary>
   TFontPlaceKind = (
@@ -55,6 +58,24 @@ type
     FilePath: string;
     /// <summary>1-based line; for a binary .dfm the line of its text form.</summary>
     Line: Integer;
+    /// <summary>Form only: index of the object in the object list of the parser; -1 = not found there.</summary>
+    ObjectNo: Integer;
+    /// <summary>Form only: the collection items between the object and the property (.Columns[1]), or ''.</summary>
+    ItemPath: string;
+    /// <summary>Form only: the whole name of the property that holds the font name (Title.Font.Name).</summary>
+    NameProp: string;
+    /// <summary>Form only: the property that sets the size (Title.Font.Height), or ''.</summary>
+    SizeProp: string;
+    /// <summary>Its value as written.</summary>
+    SizeValue: string;
+    /// <summary>Its 1-based line.</summary>
+    SizeLine: Integer;
+    /// <summary>Form only: pixels per inch of the form; 0 = an inherited form that leaves it to its ancestor.</summary>
+    Pixels: Integer;
+    /// <summary>Code only: where the name is written, see TFontCodePlace.Spans.</summary>
+    Spans: TArray<TFontSpan>;
+    /// <summary>Code only: position of the constant in the statement; 0 = none.</summary>
+    ConstPos: Integer;
   end;
 
   /// <summary>One size and style of a font and how many places use it.</summary>
@@ -166,7 +187,6 @@ uses
 , DRagLint.Core.Model
 , DRagLint.FieldRepo.DfmRead
 , DRagLint.Parser.DFM
-, DRagLint.Report.FontCode
   ;
 
 const
@@ -198,6 +218,7 @@ type
     Size: string;
     Style: string;
     Charset: string;
+    SizeRow: Integer;    { -1 = no size }
   end;
 
   TFormReader = class  // dl:ok high-response@6457 -- 2026-12-24 FONTS27: one reader per form file; its methods are short and private
@@ -210,9 +231,11 @@ type
     FObjectPaths: TArray<string>;
     FItemNos: TArray<Integer>;
     FPixels: Integer;
+    FPixelsSet: Boolean;
     FPlaces: TList<TFontPlace>;
     procedure BuildObjectPaths;
     procedure BuildItemNos;
+    function ItemPathOf(const pRow: TDfmPropertyRow): string;
     function ComponentOf(const pRow: TDfmPropertyRow): string;
     procedure AddToGroup(const pGroups: TDictionary<string, TFontGroup>; const pOrder: TList<string>; pRow: Integer);
     function PlaceOf(const pGroup: TFontGroup): TFontPlace;
@@ -280,7 +303,7 @@ begin
   end;
 end;
 
-function TFormReader.ComponentOf(const pRow: TDfmPropertyRow): string;
+function TFormReader.ItemPathOf(const pRow: TDfmPropertyRow): string;
 begin
   var Items:= '';
   var Up:= pRow.Parent;
@@ -292,8 +315,13 @@ begin
       Items:= '.' + FRows[Up].Name + Items;
     Up:= FRows[Up].Parent;
   end;
+  Result:= Items;
+end;
+
+function TFormReader.ComponentOf(const pRow: TDfmPropertyRow): string;
+begin
   var Owner:= if InRange(pRow.ObjectOrdinal, 0, High(FObjectPaths)) then FObjectPaths[pRow.ObjectOrdinal] else '';
-  Result:= Owner + Items;
+  Result:= Owner + ItemPathOf(pRow);
 end;
 
 procedure TFormReader.AddToGroup(const pGroups: TDictionary<string, TFontGroup>; const pOrder: TList<string>; pRow: Integer);
@@ -317,6 +345,7 @@ begin
   begin
     Group:= Default(TFontGroup);
     Group.Row:= pRow;
+    Group.SizeRow:= -1;
     Group.Prop:= Owner;
     pOrder.Add(Key);
   end;
@@ -327,9 +356,16 @@ begin
     Group.Font:= Value;
   end
   else if SameText(Leaf, LEAF_HEIGHT) then
-    Group.Height:= Value
+  begin
+    Group.Height:= Value;
+    if Group.SizeRow < 0 then
+      Group.SizeRow:= pRow;
+  end
   else if SameText(Leaf, LEAF_SIZE) then
-    Group.Size:= Value
+  begin
+    Group.Size:= Value;
+    Group.SizeRow:= pRow;
+  end
   else if SameText(Leaf, LEAF_CHARSET) then
     Group.Charset:= Value
   else if SameText(Leaf, LEAF_STYLE) then
@@ -370,6 +406,15 @@ begin
   Result.Charset:= pGroup.Charset;
   Result.FilePath:= FPath;
   Result.Line:= FRows[pGroup.Row].StartLine;
+  Result.ObjectNo:= FRows[pGroup.Row].ObjectOrdinal;
+  Result.ItemPath:= ItemPathOf(FRows[pGroup.Row]);
+  Result.NameProp:= FRows[pGroup.Row].Name;
+  Result.Pixels:= if FPixelsSet or (Length(FObjects) = 0) or not SameText(FObjects[0].ObjKind, 'inherited') then FPixels else 0;
+  if pGroup.SizeRow < 0 then
+    Exit;
+  Result.SizeProp:= FRows[pGroup.SizeRow].Name;
+  Result.SizeValue:= FRows[pGroup.SizeRow].ValueText;
+  Result.SizeLine:= FRows[pGroup.SizeRow].StartLine;
 end;
 
 { The object walk has no rows for an object inside a collection item, and none behind a syntax error. Every line that names a font
@@ -398,6 +443,8 @@ begin
     Place.Prop:= Found.Groups[1].Value + Found.Groups[2].Value;
     Place.FilePath:= FPath;
     Place.Line:= I + 1;
+    Place.ObjectNo:= -1;
+    Place.NameProp:= if Found.Groups[2].Value <> '' then Place.Prop else Place.Prop + '.' + LEAF_NAME;
     FPlaces.Add(Place);
   end;
 end;
@@ -424,7 +471,10 @@ begin
     for var I:= 0 to High(FRows) do
     begin
       if (FRows[I].ObjectOrdinal = 0) and SameText(FRows[I].Name, PROP_PIXELS) then
+      begin
         FPixels:= Max(1, StrToIntDef(FRows[I].ValueText, DEFAULT_PIXELS));
+        FPixelsSet:= True;
+      end;
       AddToGroup(Groups, Order, I);
       Seen.AddOrSetValue(FRows[I].StartLine, True);
     end;
@@ -459,6 +509,9 @@ begin
         Place.Text:= Found.Text;
         Place.FilePath:= CodeUnit.Path;
         Place.Line:= Found.Line;
+        Place.ObjectNo:= -1;
+        Place.Spans:= Found.Spans;
+        Place.ConstPos:= Found.ConstPos;
         pPlaces.Add(Place);
       end;
   finally

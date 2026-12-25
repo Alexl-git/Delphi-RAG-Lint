@@ -1202,6 +1202,31 @@ drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence h
 
 Described in [flow](../../docs/wiki/flow.md).
 
+### font-replace
+
+Replaces one font by another in all forms and code of a project, with a preview of every place, backups, and all files or none.
+
+```text
+drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr\|x.dpk>` | the project whose own units and forms are changed; a .dpr needs no .dproj. |  |
+| `--root` | `<folder>` | every Delphi file below a folder instead of a project. |  |
+| `--from` | `"<font>"` | the font to replace, spelled as in the sources. |  |
+| `--to` | `"<font>"` | the new font, at most 31 characters. |  |
+| `--size-map` | `"<old=new,...>"` | also change sizes, in points; without it every place keeps its size. |  |
+| `--include-alike` |  | also replace spellings of the old font that differ in case or spaces only. |  |
+| `--select` | `<file>` | change exactly the places whose ids are in the file; it needs the "# plan" line of the preview. |  |
+| `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
+| `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |
+| `--html` |  | write one page with a check box per place. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [font-replace](../../docs/wiki/font-replace.md).
+
 ### font-report
 
 Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through.

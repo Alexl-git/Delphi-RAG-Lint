@@ -108,6 +108,7 @@ const
     (Verb: 'sbom'; Rel: 'src\cli\DRagLint.CLI.Sbom.pas'; ConstName: 'SBOM_FLAG_NAMES'; TypeName: 'TSbomFlag'; MinCount: 6),
     (Verb: 'map-report'; Rel: 'src\cli\DRagLint.CLI.MapReport.pas'; ConstName: 'MAP_REPORT_FLAG_NAMES'; TypeName: 'TMapReportFlag'; MinCount: 4),
     (Verb: 'font-report'; Rel: 'src\cli\DRagLint.CLI.FontReport.pas'; ConstName: 'FONT_REPORT_FLAG_NAMES'; TypeName: 'TFontReportFlag'; MinCount: 6),
+    (Verb: 'font-replace'; Rel: 'src\cli\DRagLint.CLI.FontReplace.pas'; ConstName: 'FONT_REPLACE_FLAG_NAMES'; TypeName: 'TFontReplaceFlag'; MinCount: 12),
     (Verb: 'happens-before'; Rel: 'src\cli\DRagLint.CLI.HappensBefore.pas'; ConstName: 'HAPPENS_BEFORE_FLAG_NAMES'; TypeName: 'THappensBeforeFlag'; MinCount: 6),
     (Verb: 'site'; Rel: 'src\cli\DRagLint.CLI.Site.pas'; ConstName: 'SITE_FLAG_NAMES'; TypeName: 'TSiteFlag'; MinCount: 5),
     (Verb: 'explorer'; Rel: 'src\cli\DRagLint.CLI.Explorer.pas'; ConstName: 'EXPLORER_FLAG_NAMES'; TypeName: 'TExplorerFlag'; MinCount: 5),

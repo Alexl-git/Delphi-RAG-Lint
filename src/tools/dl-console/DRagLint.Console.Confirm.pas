@@ -16,8 +16,9 @@ uses
 /// <param name="pReason">What makes it writing (a row of the write table).</param>
 /// <param name="pAlways">True when the box "Always run without asking" was ticked AND the user pressed Run; the caller
 /// stores that permanent yes. Always False after Cancel.</param>
+/// <param name="pOfferAlways">False hides the box: for a write that is asked about every time.</param>
 /// <returns>True only when the user pressed Run; Cancel, Escape and the close box say False.</returns>
-function ConfirmWrite(pOwner: TWinControl; const pCommand, pReason: string; out pAlways: Boolean): Boolean;
+function ConfirmWrite(pOwner: TWinControl; const pCommand, pReason: string; out pAlways: Boolean; pOfferAlways: Boolean = True): Boolean;
 
 implementation
 
@@ -39,7 +40,7 @@ const
   COMMAND_TOP = 86;
   COMMAND_HEIGHT = 64;
 
-function ConfirmWrite(pOwner: TWinControl; const pCommand, pReason: string; out pAlways: Boolean): Boolean;
+function ConfirmWrite(pOwner: TWinControl; const pCommand, pReason: string; out pAlways: Boolean; pOfferAlways: Boolean): Boolean;
 var
   Dialog: TForm;
   Intro, Reason: TStaticText;
@@ -97,6 +98,7 @@ begin
     Always.Parent := Dialog;
     Always.Name := 'chkConfirmAlways';
     Always.Caption := 'Always run without asking';
+    Always.Visible := pOfferAlways;
     Always.SetBounds(MARGIN, CancelButton.Top, RunButton.Left - 2 * MARGIN, BUTTON_HEIGHT);  // dl:ok control-fixed-bounds@b8c7 -- REVIEWED 2026-12-20 R22: same code-built dialog layout from named constants
     Dialog.ActiveControl := CancelButton;
     MarkTree(Dialog);
