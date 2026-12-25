@@ -1121,6 +1121,8 @@ uses
   DLT.V260flagflow26.Rules in 'areas\v260flagflow26\DLT.V260flagflow26.Rules.pas',
   DLT.Area.V260leakxfer26 in 'areas\v260leakxfer26\DLT.Area.V260leakxfer26.pas',
   DLT.V260leakxfer26.Rules in 'areas\v260leakxfer26\DLT.V260leakxfer26.Rules.pas',
+  DLT.Area.V270dfmvalue27 in 'areas\v270dfmvalue27\DLT.Area.V270dfmvalue27.pas',
+  DLT.V270dfmvalue27.DfmLoad in 'areas\v270dfmvalue27\DLT.V270dfmvalue27.DfmLoad.pas',
   DLT.Area.V260xfp262 in 'areas\v260xfp262\DLT.Area.V260xfp262.pas',
   DLT.V260xfp262.AnyCaseScope in 'areas\v260xfp262\DLT.V260xfp262.AnyCaseScope.pas',
   DLT.Area.V260effrule26 in 'areas\v260effrule26\DLT.Area.V260effrule26.pas',

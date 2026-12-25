@@ -160,6 +160,7 @@ uses
   DRagLint.Lint.EnumOrdinalPersisted in '..\lint\DRagLint.Lint.EnumOrdinalPersisted.pas',
   DRagLint.Lint.SchemaRules in '..\lint\DRagLint.Lint.SchemaRules.pas',
   DRagLint.Core.UsesInsert in '..\core\DRagLint.Core.UsesInsert.pas',
+  DRagLint.Lint.DfmLoad in '..\lint\DRagLint.Lint.DfmLoad.pas',
   DRagLint.Lint.MissingUses in '..\lint\DRagLint.Lint.MissingUses.pas',
   DRagLint.Lint.UnusedEnumValue in '..\lint\DRagLint.Lint.UnusedEnumValue.pas',
   DRagLint.Lint.UnusedGlobal in '..\lint\DRagLint.Lint.UnusedGlobal.pas',
