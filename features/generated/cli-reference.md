@@ -2021,6 +2021,7 @@ Described in:
 * [User input inside a transaction lint rule](../../docs/wiki/user-input-inside-transaction.md)
 * [Fonts of Windows 11 and Office, and font files in the setup (OFF)](../../docs/wiki/font-rules.md)
 * [Deadlock with the main thread lint rule (OFF)](../../docs/wiki/main-thread-deadlock.md)
+* [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
 
 ### lint-project
 

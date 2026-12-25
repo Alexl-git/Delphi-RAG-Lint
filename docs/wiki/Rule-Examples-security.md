@@ -2083,6 +2083,38 @@ begin
 end;
 ```
 
+## taint-resource-injection
+
+Text names the database a program opens -- a catalogued source (request field, edit box, command line, file, database column) flows across routines into ConnectionString of a FireDAC or ADO connection or Params.Database of a FireDAC connection or definition (CWE-99 resource injection); a fixed name never fires. The FireDAC raw macro writes (AsRaw, Value) stay with taint-sql-injection. OFF by default
+
+The other side chooses which database the program opens, on which server, and with which settings.
+
+Default: OFF, warning. The code uses `FireDAC.Comp.Client, Web.HTTPApp`.
+
+**Wrong**
+
+```pascal
+procedure OpenCustomer(AConn: TFDConnection; ARequest: TWebRequest);
+begin
+  var Name: string := ARequest.QueryFields.Values['db'];
+  AConn.Params.Database := Name;
+  AConn.Open;
+end;
+```
+
+**Right**
+
+```pascal
+const
+  CUSTOMER_DB = 'Customers';
+
+procedure OpenCustomer(AConn: TFDConnection);
+begin
+  AConn.Params.Database := CUSTOMER_DB;
+  AConn.Open;
+end;
+```
+
 ## taint-sql-injection
 
 Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)

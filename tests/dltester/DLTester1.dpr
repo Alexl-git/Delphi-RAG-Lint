@@ -1350,6 +1350,8 @@ uses
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
   DLT.V280palgap28.CodeLists in 'areas\v280palgap28\DLT.V280palgap28.CodeLists.pas',
   DLT.V280palgap28.Rules in 'areas\v280palgap28\DLT.V280palgap28.Rules.pas',
+  DLT.Area.V290w34 in 'areas\v290w34\DLT.Area.V290w34.pas',
+  DLT.V290w34.Rules in 'areas\v290w34\DLT.V290w34.Rules.pas',
   DLT.Area.V270Fonts27 in 'areas\v270fonts27\DLT.Area.V270Fonts27.pas',
   DLT.V270Fonts27.Report in 'areas\v270fonts27\DLT.V270Fonts27.Report.pas',
   DLT.Area.V270docsite27 in 'areas\v270docsite27\DLT.Area.V270docsite27.pas',

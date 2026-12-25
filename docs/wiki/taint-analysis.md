@@ -71,6 +71,10 @@ an entry `../x.txt` outside the folder. The RTL of RAD Studio 13.2 checks: `Extr
 `EZipException` there, so with that version such a finding matters only for code that is also built with an older one.
 Code that reads an entry and writes the file itself has no such guard in any version. `Extract(Name, Folder, False)` drops the folders of the entry and is silent.
 
+The folder itself, the second argument of `Extract`, is a sink only for text from another machine (a request field, a
+response body), since 2.9: a folder the user of a desktop program picks is wanted. Such a sink row carries
+`"remote_only": true`.
+
 A finding is dropped when the routine tests the path first: `Full.StartsWith(Root)`, `StartsText(Root, Full)`,
 `Pos(Root, Full) = 1`, `Name.Contains('..')`, `TPath.HasValidFileNameChars(Name)`, or a call whose name says so
 (`IsInsideFolder(Root, Full)`). The tested variable must be linked to the one the sink uses by assignments in that
