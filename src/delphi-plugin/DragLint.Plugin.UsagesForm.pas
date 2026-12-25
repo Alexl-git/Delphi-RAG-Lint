@@ -137,7 +137,7 @@ uses
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.UsagesQuery
   , DragLint.Plugin.Theme       { ApplyIdeTheme / ThemedColor: follow the IDE light/dark theme }
-  , DragLint.Plugin.WindowFit
+  , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   , DragLint.Plugin.PlugUiCore   { UsageRowColors }
   ;
 
@@ -158,6 +158,12 @@ end;
 
 const
   USAGES_QUERY_STALL_MS = 30000;
+  { pixels at 96 dpi: the window, the combo with the scope words, its row }
+  WINDOW_W  = 520;
+  WINDOW_H  = 420;
+  SCOPE_W   = 110;
+  ROW_H     = 28;
+  ROW_EXTRA = 10;
   { A server still silent after this has its question dropped and the CLI answers: a
     wide query on a large index can outlast it, and the CLI then has its own budget. }
   USAGES_LSP_BUDGET_MS = 10000;
@@ -271,8 +277,8 @@ begin
     glance at the title bar tells the user which build is live. Mirrors
     the Test Connection dialog's PluginBuildTag pattern. }
   Caption:= 'drag-lint Find Usages  -  ' + LocalBuildTag;
-  Width    := ScaleValue(520);
-  Height   := ScaleValue(420);
+  Width    := ScaleValue(WINDOW_W);
+  Height   := ScaleValue(WINDOW_H);
   Position := poDefaultPosOnly;
   FormStyle:= fsStayOnTop;
   BorderIcons:= [biSystemMenu, biMinimize, biMaximize];
@@ -320,7 +326,7 @@ begin
   FScopeCombo.Items.Add('Group');
   FScopeCombo.Items.Add('Everywhere');
   FScopeCombo.ItemIndex:= 0;
-  FScopeCombo.Width := FitWidth(FScopeCombo, FScopeCombo.Items.ToStringArray, 110, COMBO_EXTRA);
+  FScopeCombo.Width := FitWidth(FScopeCombo, FScopeCombo.Items.ToStringArray, SCOPE_W, COMBO_EXTRA);
   FScopeCombo.OnChange := ScopeComboChange;
 
   FTree:= TTreeView.Create(Self);
@@ -1127,8 +1133,8 @@ begin
   Combo.Items.Add('Group'      );
   Combo.Items.Add('Everywhere' );
   Combo.ItemIndex:= 0;
-  Combo.Width := FitWidth(Combo, Combo.Items.ToStringArray, 110, COMBO_EXTRA);
-  Pnl.Height  := FitHeight(Combo, 28, 10);
+  Combo.Width := FitWidth(Combo, Combo.Items.ToStringArray, SCOPE_W, COMBO_EXTRA);
+  Pnl.Height  := FitHeight(Combo, ROW_H, ROW_EXTRA);
 
   Edit:= TEdit.Create(AOwner);
   Edit.Parent  := Pnl;

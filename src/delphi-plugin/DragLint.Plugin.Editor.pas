@@ -827,7 +827,8 @@ uses
   , DragLint.Plugin.RefactorDialog
   , DragLint.Plugin.FieldToPropertyModel  // dl:ok uses-global-census@ae11 -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
   , DragLint.Plugin.CliAsync
-  , DragLint.Plugin.SymbolRow, DragLint.Plugin.DiagList { NotReindexedNotice, REINDEX_LIMIT_ARG }
+  , DragLint.Plugin.SymbolRow
+  , DragLint.Plugin.DiagList { NotReindexedNotice, REINDEX_LIMIT_ARG } // dl:unit DragLint.Plugin.DiagList accepted -- the notice and the limit belong to the list
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.CommandSearch

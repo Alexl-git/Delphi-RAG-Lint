@@ -129,7 +129,7 @@ function FitHeight(pControl: TControl; pMin, pExtra: Integer): Integer;
 /// <param name="pControl">The window, or a control on it or owned by it (a page is built before it gets its parent).</param>
 /// <param name="pPixels">The measure in pixels at 96 dpi with Segoe UI 9.</param>
 /// <returns>Pixels; never less than ScaleValue gives.</returns>
-function ScaleToFont(pControl: TControl; pPixels: Integer): Integer;
+function ScaleToFont(pControl: TControl; pPixels: Integer): Integer;  // dl:ok unused-public-symbol@126f -- REVIEWED 2026-12-25 IDEDPI28: used by the separate programs (rules editor, field repository, DL Console)
 
 /// <summary>Puts a control on its fixed place, each measure through ScaleToFont.</summary>
 /// <param name="pControl">The control, already on its parent.</param>

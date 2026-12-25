@@ -175,7 +175,7 @@ uses
     DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit (controller ruling, E18 T15b fix round 1); a second copy here is what let it drift to 10 min
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   , DragLint.Plugin.ThemeHook
-  , DragLint.Plugin.WindowFit
+  , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   ;
 
 { ---- TStructureNodeData: stores line info in tree node.Data ---- }
@@ -603,6 +603,18 @@ end;
 { ---- TDragLintStructureForm ---- }
 
 constructor TDragLintStructureForm.CreateStructure(AOwner: TComponent; pHost: TWinControl; pPPI: Integer);
+const
+  { pixels at 96 dpi: the window, its two rows (at least, and beside the text), the narrowest buttons and check boxes }
+  WINDOW_W         = 380;
+  WINDOW_H         = 520;
+  FILE_ROW_H       = 30;
+  FILE_ROW_EXTRA   = 12;
+  FILTER_ROW_H     = 28;
+  FILTER_ROW_EXTRA = 10;
+  REFRESH_W        = 72;
+  DIAG_W           = 44;
+  REGEX_W          = 64;
+  NEW_ONLY_W       = 76;
 var
   PanelFile  : TPanel;
   PanelSearch: TPanel;
@@ -611,8 +623,8 @@ begin
   inherited CreateScaledNew(AOwner, pPPI);
   SetFormFont(Self, pHost); { before the layout: the sizes follow the font }
   Caption  := 'drag-lint Structure';
-  Width    := ScaleValue(380);
-  Height   := ScaleValue(520);
+  Width    := ScaleValue(WINDOW_W);
+  Height   := ScaleValue(WINDOW_H);
   Position := poDefaultPosOnly;
   FormStyle:= fsStayOnTop;
   BorderIcons:= [biSystemMenu, biMinimize, biMaximize];
@@ -623,14 +635,14 @@ begin
   PanelFile:= TPanel.Create(Self);
   PanelFile.Parent    := Self;
   PanelFile.Align     := alTop;
-  PanelFile.Height    := FitHeight(PanelFile, 30, 12);
+  PanelFile.Height    := FitHeight(PanelFile, FILE_ROW_H, FILE_ROW_EXTRA);
   PanelFile.BevelOuter:= bvNone;
 
   FBtnRefresh:= TButton.Create(PanelFile);
   FBtnRefresh.Parent := PanelFile;
   FBtnRefresh.Caption:= 'Refresh';
   FBtnRefresh.Align  := alRight;
-  FBtnRefresh.Width  := FitWidth(FBtnRefresh, [FBtnRefresh.Caption], 72, BUTTON_EXTRA);
+  FBtnRefresh.Width  := FitWidth(FBtnRefresh, [FBtnRefresh.Caption], REFRESH_W, BUTTON_EXTRA);
   FBtnRefresh.Hint   := 'Re-read this unit, then reindex the project and re-lint it';
   FBtnRefresh.ShowHint:= True;
   FBtnRefresh.OnClick:= BtnRefreshClick;
@@ -644,7 +656,7 @@ begin
   FBtnDiag.Hint    := 'Scroll to the top Diagnostics message';
   FBtnDiag.ShowHint:= True;
   FBtnDiag.Align   := alRight;
-  FBtnDiag.Width   := FitWidth(FBtnDiag, [FBtnDiag.Caption], 44, BUTTON_EXTRA);
+  FBtnDiag.Width   := FitWidth(FBtnDiag, [FBtnDiag.Caption], DIAG_W, BUTTON_EXTRA);
   FBtnDiag.OnClick := BtnDiagClick;
 
   FLblFile:= TLabel.Create(PanelFile);
@@ -659,14 +671,14 @@ begin
   PanelSearch.Parent:= Self;
   PanelSearch.Align := alTop;
   PanelSearch.Top:= PanelFile.Height; { ensure it sits below Row 1 }
-  PanelSearch.Height    := FitHeight(PanelSearch, 28, 10);
+  PanelSearch.Height    := FitHeight(PanelSearch, FILTER_ROW_H, FILTER_ROW_EXTRA);
   PanelSearch.BevelOuter:= bvNone;
 
   FRegex:= TCheckBox.Create(PanelSearch);
   FRegex.Parent := PanelSearch;
   FRegex.Align  := alRight;
   FRegex.Caption:= 'regex';
-  FRegex.Width  := FitWidth(FRegex, [FRegex.Caption], 64, CHECK_EXTRA);
+  FRegex.Width  := FitWidth(FRegex, [FRegex.Caption], REGEX_W, CHECK_EXTRA);
   FRegex.OnClick:= SearchChanged;
 
   { 1.57 G-55: docks left of 'regex'. The filter reads <project>\_D-RAG\lint-baseline.json
@@ -675,7 +687,7 @@ begin
   FNewOnly.Parent  := PanelSearch;
   FNewOnly.Align   := alRight;
   FNewOnly.Caption := 'new only';
-  FNewOnly.Width   := FitWidth(FNewOnly, [FNewOnly.Caption], 76, CHECK_EXTRA);
+  FNewOnly.Width   := FitWidth(FNewOnly, [FNewOnly.Caption], NEW_ONLY_W, CHECK_EXTRA);
   FNewOnly.Hint    := 'Show only the findings that are not in <project>\_D-RAG\' + NEW_FINDINGS_BASELINE_FILE +
     ' (write it with: drag-lint lint-all --write-baseline <that file>)';
   FNewOnly.ShowHint:= True;
