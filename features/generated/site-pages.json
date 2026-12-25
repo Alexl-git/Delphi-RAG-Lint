@@ -356,7 +356,7 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "cd1e807a67d9fab78a01703d9c28a556d3bdc5aaac734e267aab17d6c7ef480a",
+    "hash": "a6df1d67dc98ac06f68cb1e59a6b72c937ba043c7c916a2fc3d135c14736785d",
     "version": "2.7.0"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -600,8 +600,8 @@
     "version": "2.7.0"
   },
   "features/font-report.md": {
-    "hash": "e9ec587b7e829c26584181029eeae39b62b1bf6310e4f16c593dd2b1cfda6ab0",
-    "version": "2.6.0"
+    "hash": "257fe5fae9cf8a07b4009acc6a9fb3a33ca29f72313142b758b4256c0f9e3eb9",
+    "version": "2.7.0"
   },
   "features/for-pascal-analyzer-users.md": {
     "hash": "f4e89b4df434eff98e6c1c8bad6cb549ea7a138d97345fce8c95ba0e8207fb33",
