@@ -539,8 +539,11 @@ begin
       CloseAnswer:= True;
       Click(procedure begin F.Save; end);
       CloseAnswer:= False;
+      Check('lost members of a profile: Yes saves the edit and keeps the rule that was off', Off(Cfg, EDITED_RULE, 'strict') and Off(Cfg, 'char-count-as-bytes', 'strict'),
+        TFile.ReadAllText(Cfg));
+      { "disabled" differs because the edit adds a rule to it; the check above proves that it lost none }
       Check('lost members of a profile: the list is what the writer takes out', Missing(Before, TFile.ReadAllText(Cfg)) =
-        '.profiles.strict.exclude_paths=["gen"]|.profiles.strict.params.other-rule.x="1"|.profiles.strict.own_note="n"|',
+        '.profiles.strict.disabled=["char-count-as-bytes"]|.profiles.strict.exclude_paths=["gen"]|.profiles.strict.params.other-rule.x="1"|.profiles.strict.own_note="n"|',
         Missing(Before, TFile.ReadAllText(Cfg)));
     end);
 end;

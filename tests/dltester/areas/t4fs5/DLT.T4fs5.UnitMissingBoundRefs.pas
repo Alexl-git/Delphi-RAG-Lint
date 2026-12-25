@@ -1,7 +1,7 @@
 unit DLT.T4fs5.UnitMissingBoundRefs;
 
 /// <summary>Twin of run_unit_missing_bound_refs.ps1: rule `unit-missing-from-uses` fires on a ref the index BOUND while the unit was still in uses (the unit was taken out of the text, no reindex ran) -- one finding per bound function / const / enum value / type -- and stays silent when the unit is still in uses, another used unit declares the name, a scoped unit is listed by its short name, the text declares the name itself, or the bound member has no receiver; --fix puts the unit back.</summary>
-/// <remarks>Same 21 checks as the runner (1:1). Spawned CLI calls on a scratch fixture indexed through a scratch manifest (`index --all --config ... --only SecBound`); the runner was listed lsp/serve-blocked by a keyword match only. Each edit keeps the line count, as in the runner. Category t4fs5.</remarks>
+/// <remarks>The 21 checks of the runner (1:1) and one more: the plain batch. Spawned CLI calls on a scratch fixture indexed through a scratch manifest (`index --all --config ... --only SecBound`); the runner was listed lsp/serve-blocked by a keyword match only. Each edit keeps the line count, as in the runner. Category t4fs5.</remarks>
 
 interface
 
@@ -154,7 +154,11 @@ begin
     var Member: TArray<string>:= LintOf('uMember.pas');
     FRec.Add('NEG: bound member without a receiver is never a candidate', Count(Member, 'InheritedField') = 0, JoinLines(Member));
     FRec.Add('the same file fires for the base type', Count(Member, '''TDeclKlass'' is declared in unit uDecl') >= 1, JoinLines(Member));
+    // the fix is `possible` since 2.7: a batch lists it, a call that names the rule writes it
+    var Taken: string:= Fx.Text('src\uGone.pas');
     TT3.Go(Fx, ['lint', Fx.P('src\uGone.pas'), '--db', TT4fDb.Guard(Db), '--rule', 'unit-missing-from-uses', '--fix', '--apply', '--no-compile-gate', '--quiet']);
+    FRec.Add('the plain batch leaves the file alone', Fx.Text('src\uGone.pas') = Taken, Fx.Text('src\uGone.pas').Replace(#13#10, '\n'));
+    TT3.Go(Fx, ['lint', Fx.P('src\uGone.pas'), '--db', TT4fDb.Guard(Db), '--rule', 'unit-missing-from-uses', '--fix', '--fix-rule', 'unit-missing-from-uses', '--apply', '--no-compile-gate', '--quiet']);
     var Txt: string:= Fx.Text('src\uGone.pas');
     FRec.Add('--fix puts the unit back in the implementation clause', TRegEx.IsMatch(Txt, 'implementation.*uses\s+uDecl;', [roSingleLine]), Txt.Replace(#13#10, '\n'));
   finally
@@ -178,7 +182,8 @@ initialization
     'bound DeclFn, unit gone from uses -> finding names uDecl', 'bound DeclConst, unit gone from uses -> finding names uDecl', 'bound deOne, unit gone from uses -> finding names uDecl',
     'bound TDeclKlass, unit gone from uses -> finding names uDecl', 'bound TDeclEnum, unit gone from uses -> finding names uDecl', 'NEG: bound ref, unit still in uses -> nothing',
     'NEG: another used unit declares the name -> nothing', 'NEG: scoped unit listed by its short name -> nothing', 'NEG: the text declares the name itself -> nothing',
-    'NEG: bound member without a receiver is never a candidate', 'the same file fires for the base type', '--fix puts the unit back in the implementation clause']);
+    'NEG: bound member without a receiver is never a candidate', 'the same file fires for the base type', '--fix puts the unit back in the implementation clause',
+    'the plain batch leaves the file alone']);
   TDUnitX.RegisterTestFixture(TDLT4fs5UnitMissingBoundRefsTest);
 
 end.
