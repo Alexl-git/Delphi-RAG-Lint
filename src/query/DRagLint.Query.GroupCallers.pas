@@ -204,7 +204,7 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  DRagLint.Core.IndexRunState,
+  DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the key of the run mark is the indexer's, one declaration
   DRagLint.Core.Versions,  // dl:unit DRagLint.Core.Versions accepted -- the key of the index fingerprint is the engine's, one declaration
   DRagLint.Index.Freshness,
   DRagLint.Query.UsageScope,

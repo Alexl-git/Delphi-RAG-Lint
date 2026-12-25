@@ -43,7 +43,7 @@ uses
   System.SysUtils,
   DRagLint.Query.BorderLinks,
   DRagLint.Query.CallerSites,
-  DRagLint.Query.CallView;
+  DRagLint.Query.CallView;  // dl:unit DRagLint.Query.CallView accepted -- the branches show as many rows as the other lists of the view
 
 const
   SENT_BY = 'sentBy';

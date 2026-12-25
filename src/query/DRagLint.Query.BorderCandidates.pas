@@ -11,7 +11,7 @@ uses
   System.JSON,
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
-  DRagLint.Query.BorderLinks,
+  DRagLint.Query.BorderLinks,  // dl:unit DRagLint.Query.BorderLinks accepted -- BORDER_HOW_ARGUMENT is the word its places carry, one declaration
   DRagLint.Query.GroupCallers;
 
 const

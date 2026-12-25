@@ -281,7 +281,7 @@ function NewQuery(const pStore: ISymbolStore; const pSql: string): TFDQuery;
 begin
   Result:= TFDQuery.Create(nil);
   Result.Connection:= ConnectionOf(pStore);
-  Result.SQL.Text:= pSql;  // dl:ok taint-sql-injection@f7ac -- REVIEWED 2026-12-25 BORDER28: callers pass constants and row ids of the index; names go in as parameters
+  Result.SQL.Text:= pSql;
 end;
 
 constructor TBorderReader.Create(const pProtocol: TIndexProtocol; const pNames: TArray<string>);
