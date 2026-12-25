@@ -88,23 +88,24 @@ begin
   Result:= nil;
   if not pSignature.StartsWith('(') then Exit;
   var Depth: Integer:= 0;
-  var Part: string:= '';
-  for var C: Char in pSignature do
+  var Start: Integer:= 2;   // of the parameter being read, 1-based, after the '('
+  for var I: Integer:= 1 to pSignature.Length do
   begin
+    var C: Char:= pSignature[I];
     if CharInSet(C, ['(', '[']) then Inc(Depth)
     else if CharInSet(C, [')', ']']) then Dec(Depth);
     if (Depth = 0) or ((Depth = 1) and (C = ';')) then
     begin
+      var Part: string:= Copy(pSignature, Start, I - Start);
+      Start:= I + 1;
       var Colon: Integer:= Part.IndexOf(':');
       var Names: string:= if Colon >= 0 then Part.Substring(0, Colon) else Part;
       var TypeText: string:= '';
       if Colon >= 0 then TypeText:= Part.Substring(Colon + 1).Split(['='])[0].Trim;
       if Names.Trim <> '' then
         for var N: string in Names.Split([',']) do Result:= Result + [TypeText];
-      Part:= '';
       if Depth = 0 then Break;
-    end
-    else if not ((Depth = 1) and (C = '(')) then Part:= Part + C;
+    end;
   end;
 end;
 

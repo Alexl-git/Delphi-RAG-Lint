@@ -32,7 +32,7 @@
     "version": "2.4.0"
   },
   "features/ask.md": {
-    "hash": "1f583a3476e3ba35a13a3302e010d895e6b629b19ef5bc1d910c6ded405fe2a4",
+    "hash": "e96d4903610a297772fe419124345ed5de3801482b732165cf449aab115d6167",
     "version": "2.6.0"
   },
   "features/auto-document-whole-project.md": {
@@ -744,7 +744,7 @@
     "version": "2.6.0"
   },
   "features/interface-implementors.md": {
-    "hash": "98694d78a269b81b9f962800416714e41896aa3717bf801b354f163c9905af47",
+    "hash": "e0703f023dc915e2e5c9429b3b33d575387abe8f209492ddc14172a84dfb31a4",
     "version": "2.6.0"
   },
   "features/interfaced-object-nil-leak.md": {

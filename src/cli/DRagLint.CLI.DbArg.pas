@@ -27,14 +27,12 @@ uses
 const
   HOW_TO_FIND = 'find the right one: drag-lint resolve-dbs --project <x.dproj>   (or --in <x.pas>)';
 
-var
-  GWritten: Boolean; // dl:ok mutable-global-variable@0000 -- one command per process, set before the verb runs
-
 function DbHintWritten: Boolean;
 begin
-  Result:= GWritten;
+  Result:= False;
+  for var I: Integer:= 1 to ParamCount - 1 do
+    if SameText(ParamStr(I), '--db') and not TFile.Exists(ParamStr(I + 1)) then Exit(True);
 end;
-
 function DbArgRefused(const pCommand: string): Boolean;
 begin
   Result:= False;
@@ -47,12 +45,10 @@ begin
     begin
       Writeln(ErrOutput, Format('ERROR: --db %s is a placeholder, not a path; %s. Nothing was done.', [Db, HOW_TO_FIND]));
       Result:= True;
-      GWritten:= True;
     end
     else if not Makes and not TFile.Exists(Db) then
     begin
       Writeln(ErrOutput, Format('NOTE: --db does not exist: %s -- %s. No database is made for it.', [Db, HOW_TO_FIND]));
-      GWritten:= True;
     end;
   end;
 end;

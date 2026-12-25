@@ -851,7 +851,7 @@ begin
       else if Length(Refusal) > 0 then
         Refusal:= Refusal + [pLine];
     end);
-  if not (Result in [ASK_VERB_EXIT_ANSWERED, ASK_VERB_EXIT_REFUSED]) then Exit;
+  if Result not in [ASK_VERB_EXIT_ANSWERED, ASK_VERB_EXIT_REFUSED] then Exit;
   Doc.Question:= pArgs.Question;
   Doc.Target:= pArgs.Target;
   Doc.ToRoutine:= pArgs.ToRoutine;

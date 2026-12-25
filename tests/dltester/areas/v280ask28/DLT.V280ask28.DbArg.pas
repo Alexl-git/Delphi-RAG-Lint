@@ -15,7 +15,7 @@ type
   TDLV280ask28DbArgTest = class
   strict private
     FW: TD4Fx;
-    function Words(const pForm: string): TArray<string>;
+    class function Words(const pForm: string): TArray<string>;
   public
     [SetupFixture]
     procedure SetupFixture;
@@ -71,7 +71,7 @@ const
     'mcp-config --claude-code', 'project-facts --dproj P.dpr', 'pr-report --base HEAD --output c.md',
     'import-log P.dpr', 'serve', 'lsp');
 
-function TDLV280ask28DbArgTest.Words(const pForm: string): TArray<string>;
+class function TDLV280ask28DbArgTest.Words(const pForm: string): TArray<string>;
 begin
   Result:= nil;
   var Word: string:= '';
