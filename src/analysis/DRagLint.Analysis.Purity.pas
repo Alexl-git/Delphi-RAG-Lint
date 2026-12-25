@@ -325,6 +325,14 @@ function BodyEndsInRaise(const ALines: TArray<string>; AImplStart, AImplEnd: Int
 /// the purity stage drops the helper's 'g' at the call site and keeps its h, p&lt;k&gt; and '?'.</remarks>
 function IsRuntimeDataHelper(const AName: string): Boolean;
 
+/// <summary>2.7 EXTR27: whether <c>AQualifiedName</c> is the routine that fills the empty lists of the true / false words
+/// with their defaults on first use: <c>System.SysUtils.VerifyBoolStrArray</c>.</summary>
+/// <param name="AQualifiedName">Qualified name, any case.</param>
+/// <returns>True for exactly that name.</returns>
+/// <remarks>It writes only a list that is empty, always the same words, so a second call changes nothing. The purity stage
+/// skips a call of it: BoolToStr, TStringBuilder.Append(Boolean) and string.Join write no program state.</remarks>
+function IsDefaultFillRoutine(const AQualifiedName: string): Boolean;
+
 /// <summary>2.5 PURITYRAISE25: whether <c>AName</c>, declared in unit <c>System</c>, is part of the
 /// resource-string lookup whose module cache is a benign memo: <c>LoadResString</c>,
 /// <c>FindResourceHInstance</c>, <c>DelayLoadResourceModule</c>.</summary>
@@ -1017,6 +1025,11 @@ end;
 function IsResourceCacheRoutine(const AName: string): Boolean;
 begin
   Result:= InList(AName, RESOURCE_CACHE_NAMES);
+end;
+
+function IsDefaultFillRoutine(const AQualifiedName: string): Boolean;
+begin
+  Result:= SameText(AQualifiedName, 'System.SysUtils.VerifyBoolStrArray');
 end;
 
 function IsRuntimeErrorRoutine(const AName: string): Boolean;

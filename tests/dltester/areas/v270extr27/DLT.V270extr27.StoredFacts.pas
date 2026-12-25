@@ -1,10 +1,12 @@
 unit DLT.V270extr27.StoredFacts;
 
-/// <summary>2.7 EXTR27: five stored facts. (1) A write through a pointer that New / GetMem has just set is a write of
+/// <summary>2.7 EXTR27: stored facts. (1) A write through a pointer that New / GetMem has just set is a write of
 /// the routine's own memory. (2) Text of an inactive conditional branch, an asm block above all, says nothing about a
 /// routine. (3) A for variable left undefined by its loop is still read when Continue, Break or Exit jumps over the
 /// write that follows. (4) A `with` target whose declared type is an alias opens the scope of the aliased type, one of an inline record type its fields.
-/// (5) A bare call through a field, variable or parameter of procedural type is a read of it, without a call edge.</summary>
+/// (5) A bare call through a field, variable or parameter of procedural type is a read of it, without a call edge.
+/// (6) The text of a multi-line string is no code of the routine. (7) The first-use fill of the true / false words in
+/// System.SysUtils is no global state; the same shape in another unit is.</summary>
 /// <remarks>Category v270extr27. Every positive check has a control of the other direction.</remarks>
 
 interface
@@ -777,6 +779,112 @@ begin
   end;
 end;
 
+const
+  { check id, qualified routine, effect-free? }
+  CT_PURE: array[0..5] of array[0..2] of string = (
+    ('text_block_with', 'FxText.WithText', '1'),
+    ('text_block_asm', 'FxText.AsmText', '1'),
+    ('text_block_after', 'FxText.WriteAfter', '0'),
+    ('fill_words', 'FxText.Words', '1'),
+    ('fill_other_unit', 'FxText.OtherWords', '0'),
+    ('fill_itself', 'System.SysUtils.VerifyBoolStrArray', '0'));
+  CT_SYSUTILS_UNIT = '''
+    unit System.SysUtils;
+    interface
+    var
+      TrueBoolStrs: array of string;
+    function BoolToStr(B: Boolean): string;
+    implementation
+    procedure VerifyBoolStrArray;
+    begin
+      if Length(TrueBoolStrs) = 0 then
+      begin
+        SetLength(TrueBoolStrs, 1);
+        TrueBoolStrs[0]:= 'True';
+      end;
+    end;
+    function BoolToStr(B: Boolean): string;
+    begin
+      VerifyBoolStrArray;
+      Result:= '';
+      if B then Result:= TrueBoolStrs[0];
+    end;
+    end.
+    ''';
+  CT_OTHER_UNIT = '''
+    unit FxOther;
+    interface
+    var
+      Words: array of string;
+    procedure VerifyBoolStrArray;
+    implementation
+    procedure VerifyBoolStrArray;
+    begin
+      if Length(Words) = 0 then
+      begin
+        SetLength(Words, 1);
+        Words[0]:= 'True';
+      end;
+    end;
+    end.
+    ''';
+  CT_TEXT_UNIT = '''''
+    unit FxText;
+    interface
+    function WithText: string;
+    function AsmText: string;
+    function WriteAfter: string;
+    function Words(B: Boolean): string;
+    function OtherWords: Integer;
+    var
+      GCount: Integer;
+    implementation
+    uses System.SysUtils, FxOther;
+    function WithText: string;
+    begin
+      Result:= '''
+        with GThing do
+          Run;
+        ''';
+    end;
+    function AsmText: string;
+    begin
+      Result:= '''
+        asm
+          nop
+        end;
+        ''';
+    end;
+    function WriteAfter: string;
+    begin
+      Result:= '''
+        it's text
+        ''';
+      GCount:= 1;
+    end;
+    function Words(B: Boolean): string;
+    begin
+      Result:= BoolToStr(B);
+    end;
+    function OtherWords: Integer;
+    begin
+      FxOther.VerifyBoolStrArray;
+      Result:= 1;
+    end;
+    end.
+    ''''';
+
+procedure ReadPure(ARec: TC4Rec; AFx: TC4Fx; const ADb: string);
+begin
+  for var I: Integer:= Low(CT_PURE) to High(CT_PURE) do
+  begin
+    var Got: string:= string.Join(' ', TT2f.Col0(AFx, ADb,
+      'select f.effect_free || ''|'' || ifnull(f.effect_witness, '''') from symbol_facts f ' +
+      'join symbols s on s.id = f.symbol_id where s.qualified_name = ''' + CT_PURE[I][1] + ''''));
+    ARec.Add(CT_PURE[I][0], StartsStr(CT_PURE[I][2] + '|', Got), Got);
+  end;
+end;
+
 procedure ReadEffects(ARec: TC4Rec; AFx: TC4Fx; const ADb: string);
 begin
   for var I: Integer:= Low(CT_EFFECTS) to High(CT_EFFECTS) do
@@ -827,6 +935,7 @@ begin
   for var I: Integer:= Low(CT_BINDS) to High(CT_BINDS) do Result:= Result + [CT_BINDS[I][0]];
   for var I: Integer:= Low(CT_CALLS) to High(CT_CALLS) do Result:= Result + [CT_CALLS[I][0]];
   Result:= Result + ['call_field_now_method'];
+  for var I: Integer:= Low(CT_PURE) to High(CT_PURE) do Result:= Result + [CT_PURE[I][0]];
 end;
 
 procedure TDLTV270extr27StoredFactsTest.SetupFixture;
@@ -841,6 +950,9 @@ begin
     Fx.Put('src\FxUse.pas', CT_USE_UNIT);
     Fx.Put('src\FxBase.pas', CT_BASE_UNIT);
     Fx.Put('src\FxUser.pas', CT_USER_UNIT);
+    Fx.Put('src\System.SysUtils.pas', CT_SYSUTILS_UNIT);
+    Fx.Put('src\FxOther.pas', CT_OTHER_UNIT);
+    Fx.Put('src\FxText.pas', CT_TEXT_UNIT);
     var Db: string:= Fx.P('fx.sqlite');
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep', '--library-db', 'none']);
     FRec.Add('indexed', R.Code = 0, 'exit=' + IntToStr(R.Code));
@@ -848,6 +960,7 @@ begin
     ReadLeast(FRec, Fx, Db);
     ReadBinds(FRec, Fx, Db);
     ReadCalls(FRec, Fx, Db);
+    ReadPure(FRec, Fx, Db);
     Fx.Put('src\FxBase.pas', CT_BASE_LATER);
     R:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep', '--library-db', 'none']);
     var Later: string:= CallRows(Fx, Db, 'TUser.ViaField', 'FWants');

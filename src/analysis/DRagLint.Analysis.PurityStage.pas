@@ -138,6 +138,7 @@ uses
   System.Hash,
   DRagLint.Core.ControlChannel, { BeatStep / BeatProgress: the stage's progress }
   DRagLint.Core.FileTime,
+  DRagLint.Core.TextBlocks,
   DRagLint.Index.LibraryOracle; { EXTERNAL_KIND_PARENLESS_CALL (1.51.1 B04) }
 
 const
@@ -681,8 +682,6 @@ begin
     end;
 end;
 
-{ Reads one indexed file's lines. False when it cannot be read -- the caller
-  decides what that means (the scan treats it as stale; the lexer as unlexable). }
 { Empties the lines between the directives of each inactive branch: the index holds no reference from there, so an asm
   block, a `with` or a write read there would belong to no build of this index. The lines keep their numbers. A
   directive that ends on a later line keeps those lines, or its comment would never close. }
@@ -705,12 +704,15 @@ begin
   end;
 end;
 
+{ Reads one indexed file's lines. False when it cannot be read -- the caller
+  decides what that means (the scan treats it as stale; the lexer as unlexable). }
 function TPurityRun.ReadFileLines(AFileId: Int64; out ALines: TArray<string>): Boolean;
 begin
   ALines:= nil;
   try
     var Path: string:= FStore.GetFilePath(AFileId);
     ALines:= TFile.ReadAllLines(Path, TEncoding.ANSI);
+    ALines:= HideTextBlockLines(ALines); { the text of a multi-line string is no code }
     { an include file has one answer per host: read whole }
     if not SameText(ExtractFileExt(Path), '.inc') then BlankInactiveLines(FStore.GetPpRegions(AFileId), ALines);
     Result:= True;
@@ -2165,6 +2167,7 @@ var
 begin
   T:= SymbolById(ATargetId);
   if T.Kind in CAST_KINDS then Exit;   { TFoo(X): a cast, not a call }
+  if IsDefaultFillRoutine(T.QualifiedName) then Exit;   { EXTR27: only fills in what is empty }
   if (T.Kind not in ROUTINE_KINDS) then
   begin
     ASum.AddFlag(efUnknown, 'calls ' + ARef.NameText + ' (' + WITNESS_NOT_ROUTINE + ')', AChanged);
