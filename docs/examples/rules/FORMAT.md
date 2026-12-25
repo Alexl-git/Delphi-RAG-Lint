@@ -35,6 +35,7 @@ from it the README of this folder, the wiki pages `Rule-Examples*`, the website 
 | `scope: project` | the rule needs an index: the example is indexed as a project and checked with `lint-all` |
 | `no-compile: <why>` | neither version compiles here, for example because it needs a third-party library |
 | `wrong-no-compile: <why>` | only the wrong version does not compile, for example because newer compilers refuse it |
+| `no-proof: <why>` | the test cannot check the pair with the rule: it would need 1500 lines, a binary file or a build. Only then |
 
 ## The code
 

@@ -131,6 +131,7 @@ begin
       TDirectory.CreateDirectory(FolderOf(FWork, Example, Wrong));
       for var Source: TExampleSource in ExampleSources(Example, Wrong) do
         TFile.WriteAllText(TPath.Combine(FolderOf(FWork, Example, Wrong), Source.FileName), Source.Text, TEncoding.ASCII);
+      if Example.NoProof <> '' then Continue;
       if Example.ProjectScope then
         LintProject(Example, Wrong)
       else if FEnabled.ContainsKey(Example.Rule) and not FEnabled[Example.Rule] then
@@ -177,7 +178,7 @@ begin
       ByFile.AddOrSetValue(Name, Rules + [Item.Rule]);
     end;
     for var Example: TRuleExample in FExamples do
-      if not Example.ProjectScope then
+      if not Example.ProjectScope and (Example.NoProof = '') then
       begin
         var All: TArray<string>:= nil;
         for var Source: TExampleSource in ExampleSources(Example, pWrong) do
@@ -237,7 +238,8 @@ function TDLTV280ExamplesTest.Problems(pWrong: Boolean): string;
 begin
   var Texts: TArray<string>:= nil;
   for var Example: TRuleExample in FExamples do
-    Texts:= Texts + [Judge(Example, pWrong, ReportsOf(Example, pWrong))];
+    if Example.NoProof = '' then
+      Texts:= Texts + [Judge(Example, pWrong, ReportsOf(Example, pWrong))];
   Result:= string.Join('', Texts);
 end;
 
@@ -347,6 +349,7 @@ procedure TDLTV280ExamplesTest.ControlExchangedPairIsRefused;
 begin
   for var Example: TRuleExample in FExamples do
   begin
+    if Example.NoProof <> '' then Continue;
     Assert.Contains(Judge(Example, True, ReportsOf(Example, False)), Example.Rule + ' is silent');
     Assert.Contains(Judge(Example, False, ReportsOf(Example, True)), 'reported by ' + Example.Rule);
   end;

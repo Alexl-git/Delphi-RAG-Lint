@@ -47,6 +47,8 @@ type
     NoCompile: string;
     /// <summary>Why the compiler refuses the wrong version only (the rule guards older versions); '' = it compiles.</summary>
     WrongNoCompile: string;
+    /// <summary>Why the test cannot lint the example (it would need 1500 lines, or a file that is no text); '' = it is linted.</summary>
+    NoProof: string;
     /// <summary>The blocks of the section Wrong.</summary>
     Wrong: TArray<TExampleBlock>;
     /// <summary>The blocks of the section Right.</summary>
@@ -181,6 +183,8 @@ begin
       pExample.ProjectScope := True
     else if lKey = 'no-compile' then
       pExample.NoCompile := lValue
+    else if lKey = 'no-proof' then
+      pExample.NoProof := lValue
     else if lKey = 'wrong-no-compile' then
       pExample.WrongNoCompile := lValue
     else
