@@ -43,7 +43,8 @@ uses
   DRagLint.Analysis.SurfaceFingerprint
     in '..\src\analysis\DRagLint.Analysis.SurfaceFingerprint.pas',
   DRagLint.Analysis.SurfaceAdapters
-    in '..\src\analysis\DRagLint.Analysis.SurfaceAdapters.pas';
+    in '..\src\analysis\DRagLint.Analysis.SurfaceAdapters.pas',
+  DRagLint.Preprocess.Types in '..\src\preprocess\DRagLint.Preprocess.Types.pas';
 
 var
   GPass: Integer = 0;

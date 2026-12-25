@@ -208,6 +208,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Charts.Overload, { 2.8 ASK28 }
   DRagLint.Core.FileTime,
   Winapi.Windows, System.Classes, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, DRagLint.Charts.Text
@@ -907,6 +908,15 @@ begin
     Result:= ['class'];
 end;
 
+{ 2.8 ASK28: the name is qualified; an overload selector after it stays as typed. }
+function QualifiedOne(pIndex: TChartsIndex; const pTyped: string; const pKinds: TArray<string>; pSelectable: Boolean): string;
+begin
+  if not pSelectable then Exit(pIndex.QualifiedTarget(pTyped, pKinds));
+  var Name, Selector: string;
+  SplitOverloadSelector(pTyped, Name, Selector);
+  Result:= pIndex.QualifiedTarget(Name, pKinds) + Selector;
+end;
+
 { pArgs with the target (and the far end of a path) spelled as its qualified name, so the bundle, its command line and the chart
   name one symbol. Raises EChartsIndex with the candidates when a name fits several. }
 function WithQualifiedTargets(const pArgs: TQuestionArgs): TQuestionArgs;
@@ -915,15 +925,16 @@ begin
   var Kinds:= QualifiedKinds(pArgs.Question);
   if Kinds = nil then
     Exit;
+  var Selectable:= MatchText(pArgs.Question, ['who-calls', 'what-it-calls', PATH_QUESTION]);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   try
-    Result.Target:= Index.QualifiedTarget(pArgs.Target, Kinds);
+    Result.Target:= QualifiedOne(Index, pArgs.Target, Kinds, Selectable);
     Result.Command.Args:= Copy(pArgs.Command.Args);
     for var K:= 0 to High(Result.Command.Args) do
       if SameText(Result.Command.Args[K].Name, 'Target') then
         Result.Command.Args[K].Value:= Result.Target
       else if SameText(Result.Command.Args[K].Name, 'To') and (Trim(Result.Command.Args[K].Value) <> '') then
-        Result.Command.Args[K].Value:= Index.QualifiedTarget(Result.Command.Args[K].Value, Kinds);
+        Result.Command.Args[K].Value:= QualifiedOne(Index, Result.Command.Args[K].Value, Kinds, Selectable);
   finally
     Index.Free;
   end;

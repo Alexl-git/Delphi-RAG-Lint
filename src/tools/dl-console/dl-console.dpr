@@ -97,7 +97,25 @@ uses
   DRagLint.Console.Editors in 'DRagLint.Console.Editors.pas',
   DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm},
   DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
-  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas';
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
+  DRagLint.Core.JsonFile in '..\..\core\DRagLint.Core.JsonFile.pas',
+  DRagLint.Core.StudioEnv in '..\..\core\DRagLint.Core.StudioEnv.pas',
+  DRagLint.Hover.Contrast in '..\..\core\DRagLint.Hover.Contrast.pas',
+  DragLint.Plugin.CliAsync in '..\..\delphi-plugin\DragLint.Plugin.CliAsync.pas',
+  DragLint.Plugin.Dialogs in '..\..\delphi-plugin\DragLint.Plugin.Dialogs.pas',
+  DragLint.Plugin.ExeResolver in '..\..\delphi-plugin\DragLint.Plugin.ExeResolver.pas',
+  DragLint.Plugin.Help in '..\..\delphi-plugin\DragLint.Plugin.Help.pas',
+  DragLint.Plugin.ManifestPaths in '..\..\delphi-plugin\DragLint.Plugin.ManifestPaths.pas',
+  DragLint.Plugin.PlugUiCore in '..\..\delphi-plugin\DragLint.Plugin.PlugUiCore.pas',
+  DragLint.Plugin.Settings in '..\..\delphi-plugin\DragLint.Plugin.Settings.pas',
+  DragLint.Plugin.Telemetry in '..\..\delphi-plugin\DragLint.Plugin.Telemetry.pas',
+  DragLint.Plugin.UnsavedPolicy in '..\..\delphi-plugin\DragLint.Plugin.UnsavedPolicy.pas',
+  DRagLint.Index.Manifest in '..\..\index\DRagLint.Index.Manifest.pas',
+  DRagLint.Lint.Config in '..\..\lint\DRagLint.Lint.Config.pas',
+  DRagLint.Lint.ConfigWriter in '..\..\lint\DRagLint.Lint.ConfigWriter.pas',
+  DRagLint.Project.OwnRoots in '..\..\project\DRagLint.Project.OwnRoots.pas',
+  DRagLint.Project.Resolver in '..\..\project\DRagLint.Project.Resolver.pas',
+  DRagLint.Project.Settings in '..\..\project\DRagLint.Project.Settings.pas';
 
 {$R 'dl-console-app.res'}
 

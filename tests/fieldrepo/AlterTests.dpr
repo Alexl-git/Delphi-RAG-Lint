@@ -50,7 +50,30 @@ uses
   DRagLint.FieldRepo.AlterReport in '..\..\src\sql\DRagLint.FieldRepo.AlterReport.pas',
   DRagLint.FieldRepo.SchemaHook in '..\..\src\sql\DRagLint.FieldRepo.SchemaHook.pas',
   DRagLint.FieldRepo.DataServiceGen in '..\..\src\sql\DRagLint.FieldRepo.DataServiceGen.pas',
-  DRagLint.FieldRepo.SchemaHookMicronite in '..\..\src\sql\DRagLint.FieldRepo.SchemaHookMicronite.pas';
+  DRagLint.FieldRepo.SchemaHookMicronite in '..\..\src\sql\DRagLint.FieldRepo.SchemaHookMicronite.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Lint.Compliance in '..\..\src\lint\DRagLint.Lint.Compliance.pas',
+  DRagLint.Lint.MarkerHash in '..\..\src\lint\DRagLint.Lint.MarkerHash.pas',
+  DRagLint.Lint.ReviewMarker in '..\..\src\lint\DRagLint.Lint.ReviewMarker.pas',
+  DRagLint.Lint.RuleCatalog in '..\..\src\lint\DRagLint.Lint.RuleCatalog.pas',
+  DRagLint.FieldRepo.DomainBind in '..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
+  DRagLint.FieldRepo.FbTypes in '..\..\src\sql\DRagLint.FieldRepo.FbTypes.pas',
+  DRagLint.FieldRepo.HandlersRegions in '..\..\src\sql\DRagLint.FieldRepo.HandlersRegions.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.FieldRepo.OrmAdopt in '..\..\src\sql\DRagLint.FieldRepo.OrmAdopt.pas',
+  DRagLint.FieldRepo.OrmBase in '..\..\src\sql\DRagLint.FieldRepo.OrmBase.pas',
+  DRagLint.FieldRepo.OrmGen in '..\..\src\sql\DRagLint.FieldRepo.OrmGen.pas',
+  DRagLint.FieldRepo.OrmHeaders in '..\..\src\sql\DRagLint.FieldRepo.OrmHeaders.pas',
+  DRagLint.FieldRepo.OrmLegacyForm in '..\..\src\sql\DRagLint.FieldRepo.OrmLegacyForm.pas',
+  DRagLint.FieldRepo.OrmPlanJson in '..\..\src\sql\DRagLint.FieldRepo.OrmPlanJson.pas',
+  DRagLint.FieldRepo.OrmPreserve in '..\..\src\sql\DRagLint.FieldRepo.OrmPreserve.pas',
+  DRagLint.FieldRepo.OrmPublicBase in '..\..\src\sql\DRagLint.FieldRepo.OrmPublicBase.pas',
+  DRagLint.FieldRepo.OrmRun in '..\..\src\sql\DRagLint.FieldRepo.OrmRun.pas',
+  DRagLint.FieldRepo.OrmStreamForm in '..\..\src\sql\DRagLint.FieldRepo.OrmStreamForm.pas',
+  DRagLint.FieldRepo.OrmTestGen in '..\..\src\sql\DRagLint.FieldRepo.OrmTestGen.pas',
+  DRagLint.FieldRepo.OrmUnitSet in '..\..\src\sql\DRagLint.FieldRepo.OrmUnitSet.pas',
+  DRagLint.FieldRepo.OrmUses in '..\..\src\sql\DRagLint.FieldRepo.OrmUses.pas',
+  DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas';
 
 const
   T_SMALL = 7;

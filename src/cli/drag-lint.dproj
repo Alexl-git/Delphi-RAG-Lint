@@ -995,6 +995,7 @@
         <DCCReference Include="DRagLint.CLI.StaleReindex.pas"/>
         <DCCReference Include="DRagLint.CLI.Unreadable.pas"/>
         <DCCReference Include="DRagLint.CLI.JsonGuard.pas"/>
+        <DCCReference Include="DRagLint.CLI.DbArg.pas"/>
         <DCCReference Include="DRagLint.CLI.JsonAnswers.pas"/>
         <DCCReference Include="DRagLint.CLI.Convert.pas"/>
         <DCCReference Include="DRagLint.CLI.Compare.pas"/>
@@ -1088,7 +1089,8 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Deps.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Pairs.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Producer.Delphi.pas"/>
-    <DCCReference Include="..\charts\DRagLint.Charts.AskVerb.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.AskJson.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.AskVerb.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.ClassSurface.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.EventWiring.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.TestedBy.pas"/>
@@ -1106,7 +1108,8 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Hierarchy.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Implementors.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Wiring.pas"/>
-    <DCCReference Include="..\charts\DRagLint.Charts.Q.Path.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Overload.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.Q.Path.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Architecture.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Cycles.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.MemberAccess.pas"/>

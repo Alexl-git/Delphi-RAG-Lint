@@ -1803,6 +1803,7 @@ var
   Stats: TOrmLinkerStats;
 begin
   if Length(AArgs.DbPaths) < 1 then begin Writeln(ErrOutput, 'link-orm: pass each project + sql DB as --db <path>'); Exit(2); end;
+  if not ExplicitDbsExist(AArgs, 'link-orm') then Exit(2); { 2.8 ASK28: never an empty index at a wrong path }
   try
     Stats:= TOrmLinker.Run(AArgs.DbPaths);
     Writeln(Format(

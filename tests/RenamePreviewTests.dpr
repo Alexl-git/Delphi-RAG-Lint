@@ -13,7 +13,21 @@ program RenamePreviewTests;
   always answers 0 would pass 1a-1c. }
 uses
   System.SysUtils,
-  DragLint.Plugin.RefactorForm in '..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas';
+  DragLint.Plugin.RefactorForm in '..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas',
+  DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas',
+  DragLint.Plugin.ApplyReload in '..\src\delphi-plugin\DragLint.Plugin.ApplyReload.pas',
+  DragLint.Plugin.CliAsync in '..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
+  DragLint.Plugin.CmdQuote in '..\src\delphi-plugin\DragLint.Plugin.CmdQuote.pas',
+  DragLint.Plugin.LogPaths in '..\src\delphi-plugin\DragLint.Plugin.LogPaths.pas',
+  DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',
+  DragLint.Plugin.RefactorDialog in '..\src\delphi-plugin\DragLint.Plugin.RefactorDialog.pas',
+  DragLint.Plugin.RefactorDialogModel in '..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
+  DragLint.Plugin.RefactorRun in '..\src\delphi-plugin\DragLint.Plugin.RefactorRun.pas',
+  DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
+  DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas';
 
 var
   GPass, GFail: Integer;

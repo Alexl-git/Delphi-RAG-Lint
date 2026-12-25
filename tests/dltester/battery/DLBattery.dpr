@@ -30,7 +30,8 @@ uses
   DLT.Results in '..\common\DLT.Results.pas',
   DLT.Parity.Core in '..\areas\parity\DLT.Parity.Core.pas',
   DLB.Parity in 'DLB.Parity.pas',
-  DLT.UnitLists in '..\common\DLT.UnitLists.pas';
+  DLT.UnitLists in '..\common\DLT.UnitLists.pas',
+  DLT.Paths in '..\common\DLT.Paths.pas';
 
 const
   EXIT_FATAL = 2;

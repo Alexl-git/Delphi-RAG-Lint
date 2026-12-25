@@ -1,0 +1,50 @@
+# Exit codes of the query verbs
+
+The codes follow grep: `1` is an answer (nothing found), not an error. An unknown flag is `3` for every verb below except
+`ask`, which reads its own command line and answers `2`. The area `v280ask28` of the test battery runs every row and
+compares it with this table.
+
+| verb | found | nothing found | `--db` not there | no `--db`, none resolves | wrong usage |
+|---|---|---|---|---|---|
+| `query --name` | 0 | 1 | 2 | 2 | 2 |
+| `query --qname` | 0 | 1 | 2 | 2 | 2 |
+| `query --text` | 0 | 1 | 2 | 2 | 2 |
+| `query --name-like` | 0 | 0 | 2 | 2 | 2 |
+| `query --concept` | 0 | 1 | 2 | 2 | 2 |
+| `query find-callers` | 0 | 1 | 2 | 2 | 2 |
+| `query ancestors` | 0 | 1 | 2 | 2 | 2 |
+| `query descendants` | 0 | 1 | 2 | 2 | 2 |
+| `query unit-usage` | 0 | 2 | 2 | 2 | 2 |
+| `implementors` | 0 | 1 | 2 | 2 | 2 |
+| `query implementors` | 0 | 1 | 2 | 2 | 2 |
+| `usages` | 0 | 0 | 2 | 2 | 2 |
+| `outline` | 0 | 2 | 2 | 2 | 2 |
+| `find-unit` | 0 | 1 | 2 | 2 | 2 |
+| `find-callees` | 0 | 1 | 2 | 2 | 2 |
+| `call-path` | 0 | 1 | 2 | 2 | 2 |
+| `callgraph` | 0 | 1 | 2 | 2 | 2 |
+| `reverse-calltree` | 0 | 1 | 2 | 2 | 2 |
+| `butterfly` | 0 | 1 | 2 | 2 | 2 |
+| `context` | 0 | 1 | 2 | 2 | 2 |
+| `slice` | 0 | 1 | 2 | 2 | 2 |
+| `surface` | 0 | 1 | 2 | 2 | 2 |
+| `hover` | 0 | 1 | 2 | 1 | 2 |
+| `impact` | 0 | 1 | 2 | 2 | 2 |
+| `helpers-of` | 0 | 0 | 2 | 2 | 2 |
+| `wiring` | 0 | 0 | 2 | 2 | 2 |
+| `find-deadcode` | 0 | 1 | 2 | 2 | 1 |
+| `ambiguous-calls` | 0 | - | 2 | 2 | - |
+| `sql` | 0 | 0 | 2 | 2 | 2 |
+| `ask` | 0 | 1 | 2 | 2 | 2 |
+
+`-` = the verb has no such case (no required argument).
+
+Where a verb differs from the others, this is its behaviour today:
+
+- `query --name-like`, `usages`, `helpers-of`, `wiring`, `sql`: an empty answer is `0`.
+- `query unit-usage` and `outline`: a unit the index does not hold is `2` (the index does not cover it), not `1`.
+- `implementors` (and `query implementors`) has the codes of the other query verbs. Two cases are its own: an interface
+  with zero implementors is an answer (`0`), and an ambiguous name is `2`.
+- `hover` with no `--db` where none resolves: `1`.
+- `find-deadcode --kind <unknown>`: `1`, an empty list.
+- `ask`: `3` also means a stale index.

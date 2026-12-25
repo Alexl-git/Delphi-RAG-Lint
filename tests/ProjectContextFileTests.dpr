@@ -9,7 +9,24 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Generics.Collections,
-  DRagLint.Project.ContextFile;
+  DRagLint.Project.ContextFile,
+  DRagLint.Core.ContextDefaults in '..\src\core\DRagLint.Core.ContextDefaults.pas',
+  DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FileTime in '..\src\core\DRagLint.Core.FileTime.pas',
+  DRagLint.Core.JsonFile in '..\src\core\DRagLint.Core.JsonFile.pas',
+  DRagLint.Core.Model in '..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.Versions in '..\src\core\DRagLint.Core.Versions.pas',
+  DRagLint.Index.Manifest in '..\src\index\DRagLint.Index.Manifest.pas',
+  DRagLint.Preprocess.Profile in '..\src\preprocess\DRagLint.Preprocess.Profile.pas',
+  DRagLint.Preprocess.Types in '..\src\preprocess\DRagLint.Preprocess.Types.pas',
+  DRagLint.Project.DefineProfile in '..\src\project\DRagLint.Project.DefineProfile.pas',
+  DRagLint.Project.OwnRoots in '..\src\project\DRagLint.Project.OwnRoots.pas',
+  DRagLint.Storage.FileMembership in '..\src\storage\DRagLint.Storage.FileMembership.pas',
+  DRagLint.Storage.IndexAge in '..\src\storage\DRagLint.Storage.IndexAge.pas',
+  DRagLint.Storage.Schema in '..\src\storage\DRagLint.Storage.Schema.pas';
 
 var
   GPass, GFail: Integer;

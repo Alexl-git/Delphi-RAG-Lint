@@ -21,7 +21,8 @@ uses
   DRagLint.PipeMod.XlsxReader in 'DRagLint.PipeMod.XlsxReader.pas',
   DRagLint.PipeMod.XlsxWriter in 'DRagLint.PipeMod.XlsxWriter.pas',
   DRagLint.PipeMod.XlsxTarget in 'DRagLint.PipeMod.XlsxTarget.pas',
-  PipeMod.Excel.Driver in 'PipeMod.Excel.Driver.pas';
+  PipeMod.Excel.Driver in 'PipeMod.Excel.Driver.pas',
+  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas';
 
 begin
   ExitCode := RunModule(ExcelDriverFactory());
