@@ -262,6 +262,9 @@
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.TypeDefinition.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.TypeHierarchy.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.CallHierarchy.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.Feature.CallView.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.CallView.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.CallerWalk.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.HierarchyUtil.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.ExecuteCommand.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Feature.DocumentSymbol.pas"/>

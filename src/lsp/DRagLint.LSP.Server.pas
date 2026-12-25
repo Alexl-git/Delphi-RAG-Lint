@@ -6491,6 +6491,7 @@ begin
       Method:= if Msg.GetValue('method') <> nil then Msg.GetValue('method').Value else '';
       if (Method = 'textDocument/hover') or (Method = 'draglint/hoverBundle') or
          (Method = 'textDocument/definition') or (Method = '$/cancelRequest') or
+         (Method = 'draglint/callView') or (Method = 'draglint/callViewLevel') or { the callers view follows the cursor }
          (Method = DEFER_HOVER_METHOD) then { v152 ASYNC: an announcement abandons a running deferred hover }
       begin
         try

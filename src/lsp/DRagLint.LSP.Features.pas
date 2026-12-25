@@ -22,6 +22,7 @@ uses
   , DRagLint.LSP.Feature.SemanticTokens
   , DRagLint.LSP.Feature.InlayHint
   , DRagLint.LSP.Feature.CallHierarchy
+  , DRagLint.LSP.Feature.CallView
   , DRagLint.LSP.Feature.TypeHierarchy
   , DRagLint.LSP.Feature.TypeDefinition
   , DRagLint.LSP.Feature.DocumentHighlight
