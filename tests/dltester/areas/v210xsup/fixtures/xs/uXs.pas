@@ -102,6 +102,7 @@ end;
 
 procedure TReader.Lone;
 begin
+  NotIndexedAnywhere;
 end;
 
 procedure TPriv.Show;

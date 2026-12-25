@@ -799,10 +799,8 @@ var
             scopes. The unit header only when the unit has no line-bearing uses. }
           var Ln: Integer:= CycleUsesLine(Anchor, Comp);
           if Ln <= 0 then
-          begin
-            Ln:= 1;
-            UnitLine.TryGetValue(Anchor, Ln);
-          end;
+            if not UnitLine.TryGetValue(Anchor, Ln) then
+              Ln:= 1;
           F.StartLine:= Ln;
           F.StartCol:= 1;
           F.EndLine:= Ln;
@@ -822,8 +820,9 @@ var
           begin
             var Mf: Int64;
             if not FileOfUnit.TryGetValue(LowerCase(LItem), Mf) then Continue;
-            var Ml: Integer:= 1;
-            UnitLine.TryGetValue(Mf, Ml);
+            var Ml: Integer;
+            if not UnitLine.TryGetValue(Mf, Ml) then
+              Ml:= 1;
             CC.MemberPaths:= CC.MemberPaths + [AStore.GetFilePath(Mf)];
             CC.MemberNames:= CC.MemberNames + [LItem];
             CC.MemberLines:= CC.MemberLines + [Ml];

@@ -6609,12 +6609,13 @@ begin
   var PosFile: string:= '';
   var PosLine: Integer:= 0;
   var PosCol: Integer:= 0;
-  var GroupFile: string:= FUsagesGroup;
+  var GroupFile: string:= FUsagesGroup; { TryGetValue empties a string it does not find }
   if AParams <> nil then
   begin
     AParams.TryGetValue<string>('scope', ScopeWord);
     AParams.TryGetValue<string>('file', PosFile);
-    AParams.TryGetValue<string>('group', GroupFile);
+    if not AParams.TryGetValue<string>('group', GroupFile) then
+      GroupFile:= FUsagesGroup;
     var LineNum: TJSONNumber:= AParams.GetValue('line') as TJSONNumber;
     if LineNum <> nil then PosLine:= LineNum.AsInt;
     var ColNum: TJSONNumber:= AParams.GetValue('col') as TJSONNumber;
