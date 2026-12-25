@@ -801,7 +801,7 @@ function TChartsIndex.QualifiedTarget(const pTarget: string; const pKinds: TArra
 begin
   Result:= pTarget;
   var Q: string:= SqlText(pTarget);
-  var Exact: TObjectList<TIndexRow>:= Query('SELECT id FROM symbols WHERE qualified_name = ''' + Q + ''' LIMIT 1');  // dl:ok sql-injection-concat -- REVIEWED 2026-12-24 INT27: SqlText doubles the quotes; Query takes no parameters
+  var Exact: TObjectList<TIndexRow>:= Query('SELECT id FROM symbols WHERE qualified_name = ''' + Q + ''' LIMIT 1');  // dl:ok sql-injection-concat@f05e -- REVIEWED 2026-12-24 INT27: SqlText doubles the quotes; Query takes no parameters
   try
     if Exact.Count > 0 then Exit;
   finally

@@ -1627,7 +1627,6 @@ type
     Invariant: FDone is set exactly when FRunning is False. }
   TDiagState = class
   private   { unit-visible: only this unit's engine reads and writes them }
-    FUri    : string;
     FBody   : string;    { DelphiLSP's last publishDiagnostics body for the URI }
     FOurs   : string;    { drag-lint's last findings (JSON array); '' = none known }
     FShown  : string;    { the drag-lint set the client was last sent; '' = none }
@@ -3403,7 +3402,6 @@ begin
           St:= TDiagState.Create;
           FDiagStates.Add(DocKey(Path), St);
         end;
-        St.FUri := Uri;
         St.FBody:= FrameBody(AFrame, ALen);
         if not Dirty then
         begin
@@ -3618,7 +3616,6 @@ begin
       finally
         Body.Free;
       end;
-      St.FUri:= AUri;
     end;
     St.FFresh := False;   { the file on disk is (possibly) new }
     St.FDocRun:= True;

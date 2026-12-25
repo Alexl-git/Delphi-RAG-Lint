@@ -245,7 +245,6 @@ type
   TRce2Run = class  // dl:ok high-response@7b01 -- REVIEWED 2026-12-04 INT-166: TRce2Run is the per-unit run of five RC-E rules over one parse tree (one checker per rule plus the shared tree walk); splitting it into per-rule classes would duplicate the walk
   private
     FFile: string;
-    FUnitRaw: string;
     FUnitMasked: string;
     FRoutines: TArray<TRceRoutine>;
     FByWord: TObjectDictionary<string, TList<Integer>>;  // lower-case word of a routine header -> indices into FRoutines; built on first use
@@ -277,7 +276,6 @@ constructor TRce2Run.Create(const AFile, AUnitRaw: string; const ARoutines: TArr
 begin
   inherited Create;
   FFile := AFile;
-  FUnitRaw := AUnitRaw;
   FUnitMasked := MaskCode(AUnitRaw);
   FRoutines := ARoutines;
   FOut := TList<TLintFinding>.Create;

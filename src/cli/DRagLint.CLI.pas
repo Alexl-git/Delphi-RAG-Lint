@@ -14176,9 +14176,7 @@ begin
   { 2.4 FPFIX24-5B: --taint-profile is the LAST taint override, so it beats the config's taint.profile both ways;
     an unknown name raises ELintConfigError in TTaintRules.LoadConfig }
   if AArgs.TaintProfile <> '' then
-  begin
     Result.TaintJson:= Result.TaintJson + ['{"profile":"' + DRagLint.Core.Model.JsonEscape(AArgs.TaintProfile) + '"}'];
-  end;
   if ProjSettings <> nil then Result.ApplyProjectSettings(ProjSettings.AsBool('taint.envSource'));
   finally
     ProjSettings.Free;
@@ -32849,7 +32847,11 @@ begin
   if not TFile.Exists(ConfigPath) then begin Writeln(ErrOutput, 'selftest dbselect: config not found: ', ConfigPath); Exit(2); end;
 
   Platform:= AArgs.CheckPlatform;
-  if Platform = '' then begin Writeln(ErrOutput, 'selftest dbselect requires --platform <p>'); Exit(2); end;
+  if Platform = '' then
+  begin
+    Writeln(ErrOutput, 'selftest dbselect requires --platform <p>');
+    Exit(2);
+  end;
 
   var Content:= TSourceFile.ReadAllText(ConfigPath);
   var RootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
@@ -33563,7 +33565,10 @@ begin
   end;
 
   if Length(TDirectory.GetFiles(ExtractFilePath(Path), ExtractFileName(Path) + '.*.tmp')) > 0 then
-    begin Writeln('SAVEATOMIC-FAIL: leftover .tmp file after a failed save'); Exit; end;
+    begin
+      Writeln('SAVEATOMIC-FAIL: leftover .tmp file after a failed save');
+      Exit;
+    end;
 
   After:= TSourceFile.ReadAllText(Path);
   if After <> Before then

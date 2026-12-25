@@ -114,14 +114,17 @@ begin
       AFirst:= I;
     end;
   if Hits <> 1 then Exit;
+  var NextRx: TRegEx:= TRegEx.Create('^(' + CRoutineKw + '|operator|initialization|finalization|end\.)\b', [roIgnoreCase]);
+  var EndRx: TRegEx:= TRegEx.Create('^end\s*;', [roIgnoreCase]);
+  var OnlyEndRx: TRegEx:= TRegEx.Create('^end\s*;\s*(//.*)?$', [roIgnoreCase]);
   for var I:= AFirst + 1 to ALines.Count do
   begin
     var S: string:= ALines[I - 1];
-    if TRegEx.IsMatch(S, '^(' + CRoutineKw + '|operator|initialization|finalization|end\.)\b', [roIgnoreCase]) then Break;
+    if NextRx.IsMatch(S) then Break;
     if Trim(S).StartsWith('{$') then Exit;
-    if TRegEx.IsMatch(S, '^end\s*;', [roIgnoreCase]) then
+    if EndRx.IsMatch(S) then
     begin
-      if not TRegEx.IsMatch(S, '^end\s*;\s*(//.*)?$', [roIgnoreCase]) then Exit(False);   { other code after the `end;` }
+      if not OnlyEndRx.IsMatch(S) then Exit(False);   { other code after the `end;` }
       ALast:= I;
     end;
   end;

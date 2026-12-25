@@ -291,7 +291,6 @@ type
       FEphemSeq    : Integer             ; { never reuse a name a dead handle may still hold }
       FStdIn       : THandleStream       ;
       FLinter      : TLinter             ;
-      FInitialized : Boolean             ;
       FShuttingDown: Boolean             ;
       FControl     : TControlChannel     ; { nil = no channel (every mode but lsp); not owned }
       FFullRules   : Boolean             ; { C1: --full-rules; OFF by default }
@@ -1414,7 +1413,7 @@ type
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Context.TLspFeature.AddCapabilities, DRagLint.LSP.Server.HasContextKeys, DRagLint.LSP.Server.JsonStrOf, DRagLint.LSP.Server.TLSPServer.ApplyClientContext, DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile, DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.SendMessage, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+17 more)</para>
       /// <para>Complexity: 16 (cyclomatic, outer body), 100 lines (full implementation)</para>
-      /// <para>Reads: FFeatures, FExceptionFacts   Writes: FInitialized</para>
+      /// <para>Reads: FFeatures, FExceptionFacts</para>
       /// <seealso cref="DRagLint.LSP.Context.TLspFeature.AddCapabilities"/>
       /// <seealso cref="DRagLint.LSP.Server.HasContextKeys"/>
       /// <seealso cref="DRagLint.LSP.Server.JsonStrOf"/>
@@ -3380,7 +3379,6 @@ begin
     ResObj.AddPair('serverInfo', Info           );
     Reply .AddPair('result'    , ResObj         );
     SendMessage(Reply);
-    FInitialized:= True;
   finally
     Reply.Free;
   end; // try

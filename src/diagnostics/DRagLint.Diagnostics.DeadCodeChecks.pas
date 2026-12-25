@@ -3102,7 +3102,7 @@ var
         begin
           var Rhs: TTSNode:= Ent.ChildByField('rhs');
           var Lhs: TTSNode:= Ent.ChildByField('lhs');
-          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and MatchText(Trim(NodeStr(Rhs)), EXCEPTION_CTORS)  // dl:ok boolean-expression-complexity@af99 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and MatchText(Trim(NodeStr(Rhs)), EXCEPTION_CTORS)  // dl:ok boolean-expression-complexity@c583 -- REVIEWED 2026-12-25 INT27: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
              and (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and IsExceptionClassName(NodeStr(Lhs)) then
             EmitAt(N, 'exception-constructed-but-not-raised',
               Format('%s(...) is constructed as a statement but never raised -- did you mean ''raise %s(...)''?',
