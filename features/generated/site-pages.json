@@ -700,7 +700,7 @@
     "version": "2.6.0"
   },
   "features/impact-blast-radius-symbol.md": {
-    "hash": "ddeded370287bdcf55b0ff7f5778b723c9952b1ae94858be158466632e4738e9",
+    "hash": "edc14b82ca753770f218154c29bc807b63451300fe1fe2e01819f482dd9af1c2",
     "version": "2.6.0"
   },
   "features/import-build-log.md": {
@@ -1008,7 +1008,7 @@
     "version": "2.6.0"
   },
   "features/query-find-callers.md": {
-    "hash": "8958b40396ec6d72dd201b6721cfd8daff4d226dbbdbb79e6b742b4a23cb149a",
+    "hash": "fcc27f3dcbc9cb8aec0fabf9d810401be378a4fe32342ff60a4b39dc466a3963",
     "version": "2.6.0"
   },
   "features/query-kind-all.md": {

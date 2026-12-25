@@ -710,6 +710,8 @@ begin
     Index.AddPair('state', STATE_NAMES[Row.State]);
     Index.AddPair('reason', Row.Reason);
     Index.AddPair('repair', Row.Repair);
+    if Row.Member.Remark <> '' then
+      Index.AddPair('remark', Row.Member.Remark);
     Index.AddPair('staleFiles', TJSONNumber.Create(Row.StaleFiles));
     Index.AddPair('olderIndex', TJSONBool.Create(Row.IsOlder));
     Index.AddPair('declares', TJSONBool.Create(Row.IsDeclaring));
@@ -740,7 +742,7 @@ end;
 
 function IndexLine(const pRow: TGroupIndexRow): string;
 begin
-  Result:= Format('  %s [%s]: ', [pRow.Member.Name, IndexKind(pRow.Member)]);
+  Result:= Format('  %s [%s]: %s', [pRow.Member.Name, IndexKind(pRow.Member), if pRow.Member.Remark = '' then '' else pRow.Member.Remark + '; ']);
   if pRow.State <> gisAnswered then
     Exit(Result + STATE_TEXTS[pRow.State] + (if pRow.Reason = '' then '' else ' (' + pRow.Reason + ')') + ', no answer from it');
   if pRow.Member.IsLibrary then
