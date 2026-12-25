@@ -6,6 +6,9 @@ uses
   uForwards in 'uForwards.pas',
   uRecurse in 'uRecurse.pas',
   uDropped in 'uDropped.pas',
+  uDateHelp in 'uDateHelp.pas',
+  uOpenClass in 'uOpenClass.pas',
+  uTabForm in 'uTabForm.pas',
   uCompared in 'uCompared.pas',
   uHidden in 'uHidden.pas',
   uSized in 'uSized.pas';

@@ -1,8 +1,7 @@
 unit DLT.V280palgap28.Rules;
 
 /// <summary>Rules that got wider in 2.8, and a new one, on the project tests\lint-project\analysergaps.</summary>
-/// <remarks>Each unit of the project belongs to one rule. A line marked // HIT must carry the rule in the lint of the unit alone and in
-/// lint-all; every other line must not. The unmarked lines are the counter-cases: a forward that is
+/// <remarks>A line marked // HIT must carry the rule of its unit in the lint of the unit with the index and in lint-all; every other line must not. The unmarked lines are the counter-cases: a forward that is
 /// needed, a recursion that can end, a routine of the unit with the name of an RTL one, bit tests, an array whose length can change.
 /// Category v280palgap28.</remarks>
 
@@ -22,7 +21,7 @@ type
       FAll : string;
     procedure CheckUnit(const pUnit, pRule, pMark: string);
   public
-    /// <summary>Copies and indexes the project once and runs lint-all with the new rule named.</summary>
+    /// <summary>Copies and indexes the project once and runs lint-all with the OFF rules named.</summary>
     [SetupFixture]
     procedure SetupFixture;
     /// <summary>Removes the work folder.</summary>
@@ -46,9 +45,18 @@ type
     /// <summary>constant-index-out-of-range knows the length a constant SetLength gave.</summary>
     [Test]
     procedure IndexAfterSetLength;
-    /// <summary>The new rule is OFF: a lint-all without --enable does not report it.</summary>
+    /// <summary>public-field reports a field of a class that has no ancestor and no visibility word.</summary>
     [Test]
-    procedure NewRuleIsOff;
+    procedure FieldWithoutVisibility;
+    /// <summary>member-hides-ancestor-member reports a helper method that hides a virtual one.</summary>
+    [Test]
+    procedure HelperHidesVirtual;
+    /// <summary>dfm-tab-order-not-visual reports one step back per container, and none for columns, docked, hidden or skipped controls.</summary>
+    [Test]
+    procedure TabGoesBack;
+    /// <summary>The new rules are OFF: a lint-all without --enable does not report them.</summary>
+    [Test]
+    procedure NewRulesAreOff;
   end;
 
 implementation
@@ -66,11 +74,15 @@ const
   AREA         = 'v280palgap28';
   FIXTURE      = 'tests\lint-project\analysergaps';
   RULE_DROPPED = 'rtl-result-discarded';
+  RULE_HIDES   = 'member-hides-ancestor-member';
+  RULE_TAB     = 'dfm-tab-order-not-visual';
+  { TabOrder of edSecond in pnlColumn and of edLeft in pnlRow }
+  TAB_LINES    = '32,53';
   MARK_HIT     = '// HIT';
   SHOWN_CHARS  = 200;
 
-/// <summary>The finding lines of pRule in pUnit of a findings array, sorted, each line once, as a comma list.</summary>
-function FindingLines(const pJson, pRule, pUnit: string): string;
+/// <summary>The finding lines of pRule in pUnit + pExt of a findings array, sorted, each line once, as a comma list.</summary>
+function FindingLines(const pJson, pRule, pUnit: string; const pExt: string = '.pas'): string;
 begin
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
   var Lines: TList<Integer>:= TList<Integer>.Create;
@@ -79,7 +91,7 @@ begin
     for var F: TJSONValue in TJSONArray(Doc) do
     begin
       var Line: Integer:= F.GetValue<Integer>('start_line', 0);
-      if (F.GetValue<string>('rule', '') = pRule) and F.GetValue<string>('file_path', '').EndsWith('\' + pUnit + '.pas', True) and not Lines.Contains(Line) then
+      if (F.GetValue<string>('rule', '') = pRule) and F.GetValue<string>('file_path', '').EndsWith('\' + pUnit + pExt, True) and not Lines.Contains(Line) then
         Lines.Add(Line);
     end;
     Lines.Sort;
@@ -113,7 +125,7 @@ begin
   TDirectory.Copy(TDLPaths.Repo(FIXTURE), TPath.Combine(FWork, 'src'));
   TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
   TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', TPath.Combine(FWork, 'm.sqlite')], FWork);
-  FAll:= TDLEngine.Run(LintAllArgs(FWork) + ['--enable', RULE_DROPPED], FWork).StdOut;
+  FAll:= TDLEngine.Run(LintAllArgs(FWork) + ['--enable', string.Join(',', [RULE_DROPPED, RULE_HIDES, RULE_TAB])], FWork).StdOut;
 end;
 
 procedure TDLTV280PalGapTest.TearDownFixture;
@@ -124,7 +136,7 @@ end;
 procedure TDLTV280PalGapTest.CheckUnit(const pUnit, pRule, pMark: string);
 begin
   var Expected: string:= MarkedLines(pUnit, pMark);
-  var Alone: string:= TDLEngine.Run(['lint', TPath.Combine(FWork, 'src\' + pUnit + '.pas'), '--json', '--rule', pRule, '--library-db', 'none',
+  var Alone: string:= TDLEngine.Run(['lint', TPath.Combine(FWork, 'src\' + pUnit + '.pas'), '--db', TPath.Combine(FWork, 'm.sqlite'), '--json', '--rule', pRule, '--library-db', 'none',
     '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut;
   Assert.AreEqual(Expected, FindingLines(Alone, pRule, pUnit), pRule + ': lint of the unit alone');
   Assert.AreEqual(Expected, FindingLines(FAll, pRule, pUnit), pRule + ': lint-all');
@@ -161,11 +173,28 @@ begin
   CheckUnit('uSized', 'constant-index-out-of-range', MARK_HIT);
 end;
 
-// positive-control: DroppedRtlResult sees the findings of the same project with the rule named
-procedure TDLTV280PalGapTest.NewRuleIsOff;
+procedure TDLTV280PalGapTest.FieldWithoutVisibility;
+begin
+  CheckUnit('uOpenClass', 'public-field', MARK_HIT);
+end;
+
+procedure TDLTV280PalGapTest.HelperHidesVirtual;
+begin
+  CheckUnit('uOpenClass', RULE_HIDES, '// HIDE');
+end;
+
+procedure TDLTV280PalGapTest.TabGoesBack;
+begin
+  // positive-control: dfm-tab-order-not-visual
+  Assert.AreEqual(TAB_LINES, FindingLines(FAll, RULE_TAB, 'uTabForm', '.dfm'), RULE_TAB);
+end;
+
+// positive-control: DroppedRtlResult and TabGoesBack see the findings of the same project with the rules named
+procedure TDLTV280PalGapTest.NewRulesAreOff;
 begin
   var Plain: string:= TDLEngine.Run(LintAllArgs(FWork), FWork).StdOut;
   Assert.AreEqual('', FindingLines(Plain, RULE_DROPPED, 'uDropped'), RULE_DROPPED);
+  Assert.AreEqual('', FindingLines(Plain, RULE_TAB, 'uTabForm', '.dfm'), RULE_TAB);
   Assert.IsTrue(FindingLines(Plain, 'unconditional-recursion', 'uRecurse') <> '', 'the default run reports something');
 end;
 

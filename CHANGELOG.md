@@ -6,7 +6,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.8.0 -- unreleased
 
 ### Lint
-- **New rule `rtl-result-discarded`, OFF by default**: `Trim(S);`, `S.Replace('a', 'b');` or `IncDay(D);` as a statement returns the new value and leaves the variable as it is; the message shows the assignment. 2 findings in 8 code bases, both real errors: too few to switch it on for everybody.
+- **New rule `rtl-result-discarded`, OFF by default**: `Trim(S);`, `S.Replace('a', 'b');` or `IncDay(D);` as a statement returns the new value and leaves the variable as it is; the message shows the assignment. With an index it knows the date functions of libraries too (`JvJCLUtils.IncDay(D, 1);`). 14 findings in 8 code bases, all real errors, but of 3 causes only: too few to switch it on for everybody.
+- **New rule `dfm-tab-order-not-visual`, OFF by default**: the Tab key goes from a control to the one above it in the same column, or to the left of it in the same row. One finding for each container.
+- `public-field` also reports the fields of a class that has neither an ancestor nor a visibility word: they are public.
+- `member-hides-ancestor-member` also reports a class helper method that hides a virtual method.
+- `local-shadows-field`: a local variable of a class method no longer counts as hiding an instance field or property, which a class method cannot reach.
 - `unneeded-forward-declaration` also reports `forward` at a routine: every one in the interface section, elsewhere when nothing between it and the body names the routine.
 - `local-shadows-field` also reports a local variable with the name of a property of its class.
 - `unconditional-recursion` also follows both branches of an `if`, conditions, `try` bodies and the statements after them. It no longer reports a call of an overload, of a nested routine or of a routine of another unit with the same name: about 80 false findings in the sources of RAD Studio are gone.

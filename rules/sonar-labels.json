@@ -136,6 +136,7 @@
   "dfm-control-overlap": {"type": "reliability"},
   "dfm-default-component-name": {"type": "maintainability"},
   "dfm-duplicate-binding": {"type": "reliability"},
+  "dfm-tab-order-not-visual": {"type": "reliability"},
   "dfm-duplicate-tab-order": {"type": "reliability"},
   "dfm-event-handler-missing": {"type": "maintainability"},
   "dfm-god-handler": {"type": "maintainability"},

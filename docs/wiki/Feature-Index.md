@@ -799,6 +799,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [dfm-password-edit-unmasked](rules#dfm-password-edit-unmasked) -- security, info, fixable
 * [dfm-property-not-declared](rules#dfm-property-not-declared) -- project-wide, warning
 * [dfm-required-field-without-control](rules#dfm-required-field-without-control) -- bug-patterns, warning
+* [dfm-tab-order-not-visual](rules#dfm-tab-order-not-visual) -- bug-patterns, hint
 * [di-build-missing](rules#di-build-missing) -- dependency-injection, warning
 * [di-captive-dependency](rules#di-captive-dependency) -- dependency-injection, warning
 * [di-duplicate-registration](rules#di-duplicate-registration) -- dependency-injection, warning

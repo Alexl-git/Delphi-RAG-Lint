@@ -22,7 +22,8 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.DateUtils;
+  System.DateUtils,
+  uDateHelp;
 
 function UpperCase(const pText: string): string;
 begin
@@ -58,6 +59,11 @@ begin
   pText.Replace('a', 'b'); // HIT
   pText.Trim; // HIT
   pText.ToUpper(); // HIT
+  uDateHelp.IncWeek(pWhen, 2); // HIT
+  IncHour(pWhen); // HIT
+  System.DateUtils.IncYear(pWhen); // HIT
+  uDateHelp.IncYear(pWhen);
+  uDateHelp.IncMinute(pWhen);
 
   pText := Trim(pText);
   Writeln(IntToStr(pNumber));

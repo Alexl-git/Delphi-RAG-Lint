@@ -321,3 +321,4 @@ field-written-never-read	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rule
 reset-misses-field	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
 override-changes-default-param	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
 rtl-result-discarded	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas
+dfm-tab-order-not-visual	tests\dltester\areas\v280palgap28\DLT.V280palgap28.Rules.pas

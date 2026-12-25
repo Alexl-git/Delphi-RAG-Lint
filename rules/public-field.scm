@@ -26,3 +26,10 @@
   (#match? @cls "(?is)\\b(procedure|function|constructor|destructor|property|operator)\\b")
   (#not-match? @cls "(?i)^class\\s*\\(\\s*(Vcl\\.Forms\\.|FMX\\.Forms\\.|Forms\\.|Vcl\\.Controls\\.)?(TForm|TCustomForm|TFrame|TCustomFrame|TDataModule)\\s*[,)]")
   (#not-declared-class-descends? @cls "TForm" "TCustomForm" "TFrame" "TCustomFrame" "TDataModule"))
+; 2.8 PALGAP28: a class without an ancestor and without a visibility word: its fields are public. With an ancestor they may be
+; published (TPersistent and its descendants), so such a class is left alone.
+((declClass
+  (declField name: (identifier) @warn)) @cls
+  (#match? @cls "(?i)^class\\s+[a-z_]")
+  (#not-match? @cls "(?i)^class\\s+helper\\b")
+  (#match? @cls "(?is)\\b(procedure|function|constructor|destructor|property|operator)\\b"))

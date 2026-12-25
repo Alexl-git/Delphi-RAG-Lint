@@ -2,8 +2,11 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLTV280PalGapTest.ComparedBooleans
 TDLTV280PalGapTest.DroppedRtlResult
+TDLTV280PalGapTest.FieldWithoutVisibility
 TDLTV280PalGapTest.ForwardOfARoutine
+TDLTV280PalGapTest.HelperHidesVirtual
 TDLTV280PalGapTest.IndexAfterSetLength
 TDLTV280PalGapTest.LocalHidesProperty
-TDLTV280PalGapTest.NewRuleIsOff
+TDLTV280PalGapTest.NewRulesAreOff
 TDLTV280PalGapTest.RecursionOnEveryBranch
+TDLTV280PalGapTest.TabGoesBack

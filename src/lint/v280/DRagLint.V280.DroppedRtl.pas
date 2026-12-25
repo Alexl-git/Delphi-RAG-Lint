@@ -20,7 +20,9 @@ const
 /// <returns>One finding per statement, on the call. Silent for a function that this unit or the project index declares under the same
 /// name, inside a `with`, for a helper method whose receiver is not proven to be a string, and for conversions that are called to raise
 /// (StrToInt, StrToDate).</returns>
-/// <remarks>Needs no index; with one, a routine of the project that has the name of the RTL function silences the call.</remarks>
+/// <remarks>Needs no index; with one, a routine of the project that has the name of the RTL function silences the call. A date function
+/// (IncDay, IncHour, DateOf ..) of the project or a library is reported when every routine of that name in the index is a function that
+/// takes its arguments by value and returns a TDateTime.</remarks>
 function CheckDroppedRtl(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 
 implementation
@@ -45,6 +47,8 @@ const
   { Methods of the string helper that return a new string. Insert is not here: it changes the string itself. }
   HELPERS: array[0..12] of string = ('replace', 'trim', 'trimleft', 'trimright', 'toupper', 'tolower', 'toupperinvariant',
     'tolowerinvariant', 'substring', 'padleft', 'padright', 'remove', 'quotedstring');
+  { Date functions that libraries offer again under the same name. }
+  DATE_CHANGERS: array[0..9] of string = ('incyear', 'incmonth', 'incweek', 'incday', 'inchour', 'incminute', 'incsecond', 'incmillisecond', 'dateof', 'timeof');
   RTL_UNITS: array[0..5] of string = ('sysutils', 'strutils', 'dateutils', 'system.sysutils', 'system.strutils', 'system.dateutils');
   N_IDENT = 'identifier';
   N_CALL = 'exprCall';
@@ -83,7 +87,20 @@ begin
   if LInMethod then Include(LKinds, skMethod);
   Result:= AUnit.Ctx.Store.FindSymbolsByNameOfKinds(AName, LKinds) <> nil;
 end;
-{ The name of the RTL function a call reaches, lower case; '' for every other call. }
+{ True when every routine AName the index knows is a function that takes the date by value and returns a date: whichever the call
+  reaches, it leaves the variable as it is. }
+function OnlyReturnsDate(AUnit: TBugShapeUnit; const AName: string): Boolean;
+begin
+  if not MatchStr(AName, DATE_CHANGERS) or (AUnit.Ctx.Store = nil) then Exit(False);
+  var LRoutines: TArray<TSymbol>:= AUnit.Ctx.Store.FindSymbolsByNameOfKinds(AName, [skProcedure, skFunction, skMethod]);
+  for var LRoutine: TSymbol in LRoutines do
+  begin
+    var LSignature: string:= LowerCase(LRoutine.Signature);
+    if (LRoutine.Kind <> skFunction) or not EndsStr(': tdatetime', LSignature) or ContainsStr(LSignature, 'var ') or ContainsStr(LSignature, 'out ') then Exit(False);
+  end;
+  Result:= LRoutines <> nil;
+end;
+{ The name of the RTL function a call reaches, lower case; '' for every other call. A date function of a library counts too. }
 function RtlName(AUnit: TBugShapeUnit; const ACall: TTSNode): string;
 begin
   Result:= '';
@@ -91,8 +108,11 @@ begin
   if LEntity.IsNull then Exit;
   if LEntity.NodeType = N_IDENT then Result:= AUnit.Key(LEntity)
   else if (LEntity.NodeType = N_DOT) and MatchStr(AUnit.Key(LEntity.ChildByField(F_LHS)), RTL_UNITS) and not AUnit.IsLocalName(LEntity.ChildByField(F_LHS)) then
-    Exit(AUnit.Key(LEntity.ChildByField(F_RHS)));  // the unit is named: a routine of the project cannot be meant
-  if (Result <> '') and (MatchStr(Result, CHANGERS) or MatchStr(Result, READERS)) and DeclaredHere(AUnit, ACall, Result) then Result:= '';
+    Exit(AUnit.Key(LEntity.ChildByField(F_RHS)))  // the unit is named: a routine of the project cannot be meant
+  else if (LEntity.NodeType = N_DOT) and not AUnit.IsLocalName(LEntity.ChildByField(F_LHS)) and OnlyReturnsDate(AUnit, AUnit.Key(LEntity.ChildByField(F_RHS))) then
+    Exit(AUnit.Key(LEntity.ChildByField(F_RHS)));
+  if (Result <> '') and (MatchStr(Result, CHANGERS) or MatchStr(Result, READERS)) and DeclaredHere(AUnit, ACall, Result)
+    and not OnlyReturnsDate(AUnit, Result) then Result:= '';
 end;
 
 function ChangerText(AUnit: TBugShapeUnit; const AName, ATarget, ACall: TTSNode): string;
