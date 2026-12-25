@@ -75,6 +75,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Console.Ui;
 
 const
@@ -233,7 +234,7 @@ begin
       FEditor.Items.Add(Editor.Name);
     FEditor.ItemIndex := -1;
     for Editor in FEditors do
-      if Editor.Command = pCommand then
+      if SameText(Editor.Command, pCommand) then
         FEditor.ItemIndex := FEditor.Items.IndexOf(Editor.Name);
     if FEditor.ItemIndex < 0 then
     begin

@@ -14,7 +14,7 @@ uses
   , Vcl.Controls
   , Vcl.ExtCtrls
   , Vcl.StdCtrls
-  , DragLint.Plugin.ChartHost  // dl:ok uses-global-census@1206 -- REVIEWED 2026-12-24 CONSOLE27: the unit uses ChartHost's TYPES and routines (TChartHostPanel, TChartTabs, the codec), not its globals; the census counts globals only
+  , DragLint.Plugin.ChartHost  // dl:ok uses-global-census@edf6 -- REVIEWED 2026-12-25 CONSOLE27: types and routines of ChartHost are used; the census counts globals only
   ;
 
 type
@@ -34,7 +34,7 @@ type
   /// <remarks>Main thread only. One viewer process per panel, started with the first chart and ended with the panel. When the
   /// viewer cannot be used, every chart it was given opens through OnBrowse and the status line says why; nothing is raised.
   /// </remarks>
-  TChartView = class(TCustomPanel)
+  TChartView = class(TCustomPanel)  // dl:ok high-response@3972 -- REVIEWED 2026-12-25 CONSOLE27: the one owner of the viewer window; its calls are the viewer protocol
   private
     FStatus: TLabel;
     FHost: TChartHostPanel;
@@ -76,10 +76,10 @@ type
     procedure ShowBundle(const pBundle, pTitle: string; pMode: TChartTabMode);
     /// <summary>Goes one page back in the viewer's history.</summary>
     /// <returns>False when no viewer runs.</returns>
-    function GoBack: Boolean;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-24 CONSOLE27: called by DRagLint.Console.ChartsTab, which is not in the plugin's index
+    function GoBack: Boolean;
     /// <summary>Goes one page forward in the viewer's history.</summary>
     /// <returns>False when no viewer runs.</returns>
-    function GoForward: Boolean;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-24 CONSOLE27: called by DRagLint.Console.ChartsTab, which is not in the plugin's index
+    function GoForward: Boolean;
     /// <summary>The page on screen: the .html file the viewer loaded last, '' when none was loaded (also after a fall back to
     /// the browser).</summary>
     property ShownPage: string read FShownPage;
@@ -120,7 +120,7 @@ const
 procedure OpenPageInBrowser(const pHtml: string);
 begin
   if (pHtml <> '') and FileExists(pHtml) then
-    ShellExecute(0, 'open', PChar(pHtml), nil, nil, SW_SHOWNORMAL);  // dl:ok taint-command-injection -- REVIEWED 2026-12-24 CONSOLE27: an existing page the engine of the user wrote; no arguments are passed
+    ShellExecute(0, 'open', PChar(pHtml), nil, nil, SW_SHOWNORMAL);  // dl:ok taint-command-injection@fafa -- REVIEWED 2026-12-25 CONSOLE27: an existing page the engine of the user wrote; no arguments are passed
 end;
 
 constructor TChartView.Create(AOwner: TComponent);
