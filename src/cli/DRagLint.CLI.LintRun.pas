@@ -3889,7 +3889,7 @@ begin
             MarkNoticeRow(UnreadRow);
             JArr.AddElement(UnreadRow);
           end;
-          Writeln(JsonDocText(JArr));
+          EmitFindingsDoc(AArgs, JsonDocText(JArr)); { 2.8: --output holds for the fix report too }
         finally
           JArr.Free;
         end; // try

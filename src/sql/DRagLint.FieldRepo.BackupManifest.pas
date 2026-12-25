@@ -266,7 +266,8 @@ uses
   System.DateUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  DRagLint.Core.JsonFile;
+  DRagLint.Core.JsonFile,
+  DRagLint.Core.DirWalk;
 
 const
   KEY_VERSION = 'version';
@@ -405,7 +406,7 @@ end;
 { Taken for a read-change-write of the manifest; the caller releases and frees it. }
 function LockManifest(const pManifest: string): TMutex;
 begin
-  TDirectory.CreateDirectory(ExtractFilePath(pManifest));
+  CreateFolderIfMissing(ExtractFilePath(pManifest));
   Result := TMutex.Create(nil, False, BackupManifestLockName(pManifest));
   { an abandoned mutex (its process died) is ours too }
   if Result.WaitFor(LOCK_WAIT_MS) in [wrSignaled, wrAbandoned] then

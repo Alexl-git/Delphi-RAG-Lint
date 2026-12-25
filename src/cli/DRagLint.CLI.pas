@@ -144,6 +144,7 @@ uses
   , DRagLint.CLI.Flow { flow: what can run after a routine (2.7) }
   , DRagLint.CLI.Wiring { wiring / implementors / impact / surface verbs (v1511 SPLIT) }
   , DRagLint.CLI.GroupQuery { impact --group }
+  , DRagLint.Core.EditorArgs { --in from a Tools menu }
   , DRagLint.CLI.Format { purge-locals / format verbs (v1511 SPLIT) }
   , DRagLint.CLI.Support
   , DRagLint.CLI.QueryVerbs
@@ -987,7 +988,7 @@ begin
       Result.LibraryDbs[High(Result.LibraryDbs)]:= ParamStr(i);
     end
     else if (A = '--name') and (i < ParamCount) then begin Inc(i); Result.Name:= ParamStr(i); end
-    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= ParamStr(i); end
+    else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= FileFromArgs(ParamStr, ParamCount, i); end
     else if (A = '--names'     ) and (i < ParamCount) then begin Inc(i); Result.TypeNames:= ParamStr(i); end
     else if (A = '--names-file') and (i < ParamCount) then begin Inc(i); Result.NamesFile:= ParamStr(i); end
     { NO `--unit` HANDLER HERE. There is exactly one, further down, and it routes

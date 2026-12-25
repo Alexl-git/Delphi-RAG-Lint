@@ -16,7 +16,7 @@ files are read. The console sees that the index has changed and offers **Refresh
 1. In Delphi choose **Tools > Configure Tools > Add**.
 2. **Title**: `drag-lint: show this place`.
 3. **Program**: the full path of `dl-console.exe`.
-4. **Parameters**: `--file "$EDNAME" --word "$CURTOKEN"`. If the **Macros** list of your version has `$ROW` and `$COL`, add
+4. **Parameters**: `--file $EDNAME --word "$CURTOKEN"`, with no quotes around `$EDNAME`. If the **Macros** list of your version has `$ROW` and `$COL`, add
    `--line $ROW --column $COL`.
 5. Put the cursor on a name in the editor and choose the new entry in the **Tools** menu.
 
@@ -25,8 +25,13 @@ cursor its usages, callers and callees, the units the file uses and its lint fin
 window shows it, no second one starts.
 
 What we checked, and what we did not: `$EDNAME` and `$CURTOKEN` are described for the old Tools menu
-[here](https://marcocantu.com/ddh/ddh15/ddh15a.htm). We have **not** tried this in Delphi 5 itself, and we found `$ROW` and `$COL` only in
-the documentation of later versions, so look at the **Macros** list. Save the file first: the console reads the disk, not the editor.
+[here](https://marcocantu.com/ddh/ddh15/ddh15a.htm). The parameter line above was tried in Delphi 5 and works there. A project folder with
+blanks in its path has **not** been tried in Delphi 5 yet. We found `$ROW` and `$COL` only in the documentation of later versions, so look at
+the **Macros** list. Save the file first: the console reads the disk, not the editor.
+
+Since 2.8 the console also accepts what comes out of other quotes: a path in doubled quotes, a path with blanks and no quotes, one quote too
+many, a short 8.3 name, and an empty word. If it still cannot read the file, the **Current file** tab shows the file it looked for, the command
+line exactly as it arrived, and the parameter line above.
 
 **The way back.** We found no documented way to make Delphi 5 open a file at a line from outside, so there is no ready choice for it. A
 double click on a row opens the file with the program Windows has for it, or with the editor you choose in the **Settings** tab under **Double

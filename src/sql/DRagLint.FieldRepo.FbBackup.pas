@@ -292,7 +292,8 @@ uses
   FireDAC.Phys.IBWrapper,
   DRagLint.Sql.FbConnString,
   DRagLint.FieldRepo.FbImport,
-  DRagLint.FieldRepo.DbProviderFb;
+  DRagLint.FieldRepo.DbProviderFb,
+  DRagLint.Core.DirWalk;
 
 const
   TEMP_PREFIX = 'drag-lint-verify-';
@@ -862,7 +863,7 @@ begin
     raise EFrBackupError.CreateFmt('the Firebird service cannot back up a database with "=" in its name: %s', [pSource.FileName]);
   if TFile.Exists(Result) then
     raise EFrBackupError.CreateFmt('the backup folder is a file: %s', [Result]);
-  if not ForceDirectories(Result) then
+  if not TryCreateFolder(Result) then
     raise EFrBackupError.CreateFmt('the backup folder cannot be created: %s', [Result]);
   VNeed := pSource.Bytes * (if pRequest.Verify = fvmFull then BACKUP_AND_RESTORE else BACKUP_ONLY);
   VNeed := VNeed div SPACE_DENOMINATOR * SPACE_NUMERATOR;

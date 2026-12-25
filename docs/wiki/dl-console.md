@@ -122,7 +122,8 @@ line says why, and you decide. The line that runs is always shown. The database 
 `dl-console --file <unit> --line <n>` opens the Current file tab at that place. The console finds the project from the index that holds
 the file, so an editor needs to know nothing else. When a console window is already open, the new start hands the place (or the `--show`
 command) to it and ends; `--new-window` opens a second one. Only the project, the file, the place and the command are handed over, never
-an engine or an editor. [Using drag-lint without the Delphi IDE](Using-drag-lint-without-the-Delphi-IDE) shows the settings for an old
+an engine or an editor. In Delphi 5 the parameter line is `--file $EDNAME --word "$CURTOKEN"` (tried there). A file that cannot be read is
+shown with the command line as it arrived (2.8). [Using drag-lint without the Delphi IDE](Using-drag-lint-without-the-Delphi-IDE) shows the settings for an old
 Delphi, VS Code and Claude Code.
 
 ## Open source lines in your editor

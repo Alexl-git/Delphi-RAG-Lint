@@ -67,20 +67,37 @@ function AskQuestionOf(const pArgs: string): string;
 /// <summary>The command line this program was started with, split by the rules every shell quotes for.</summary>
 /// <returns>Element 0 is the program, as with ParamStr.</returns>
 /// <remarks>ParamStr does not know a quote escaped with a backslash, so a command in --show that quotes a path with a blank was cut
-/// there.</remarks>
+/// there. What an IDE's Tools menu made of its macros is repaired, see ParamsOf.</remarks>
 function StartParams: TArray<string>;
+
+/// <summary>Splits a raw command line of this program and repairs what an old IDE made of its macros.</summary>
+/// <param name="pLine">The line with the program name.</param>
+/// <returns>The words. When --file names no existing file as it stands, everything up to the next switch is the file, without
+/// quotes; --word, --line and --column without a value are left out.</returns>
+function ParamsOf(const pLine: string): TArray<string>;
+
+const
+  /// <summary>The switches of this program that a value follows.</summary>
+  CONSOLE_VALUE_SWITCHES: TArray<string> = ['--engine', '--project', '--state', '--save-to', '--commands', '--url-log', '--open-log',
+    '--open-with', '--show', '--view-host', '--error-log-dir', '--file', '--line', '--word', '--column'];
+  /// <summary>The switches without a value.</summary>
+  CONSOLE_FLAG_SWITCHES: TArray<string> = ['--test-names', '--test-raise', '--new-window'];
 
 implementation
 
 uses
+  System.StrUtils,
   System.SysUtils,
   Winapi.ShellAPI,
   Winapi.Windows,
   DRagLint.Console.Engine,
   DRagLint.Console.Model,
-  DRagLint.Console.Results;
+  DRagLint.Console.Results,
+  DRagLint.Core.EditorArgs;
 
 const
+  SWITCH_FILE = '--file';
+  PLACE_SWITCHES: array[0..2] of string = ('--word', '--line', '--column');
   VERB_ASK = 'ask';
   VERB_OUTLINE = 'outline';
   FLAG_DB = '--db';
@@ -140,9 +157,30 @@ begin
   end;
 end;
 
+{ An empty macro without quotes leaves the switch alone: the next word is a switch, or there is none }
+function WithoutEmptyPlaces(const pParams: TArray<string>): TArray<string>;
+begin
+  Result := nil;
+  for var I: Integer := 0 to High(pParams) do
+    if not MatchText(pParams[I], PLACE_SWITCHES) or ((I < High(pParams)) and not MatchText(pParams[I + 1], CONSOLE_VALUE_SWITCHES)) then
+      Result := Result + [pParams[I]];
+end;
+
+function ParamsOf(const pLine: string): TArray<string>;
+var
+  Before, FileName, After: string;
+begin
+  Result := SplitArgs(pLine);
+  var At: Integer := IndexText(SWITCH_FILE, Result);
+  var Readable: Boolean := (At >= 0) and (At < High(Result)) and FileExists(Result[At + 1]);
+  if not Readable and CutFileOut(pLine, SWITCH_FILE, CONSOLE_VALUE_SWITCHES + CONSOLE_FLAG_SWITCHES, Before, FileName, After) then
+    Result := SplitArgs(Before) + [SWITCH_FILE, FileName] + SplitArgs(After);
+  Result := WithoutEmptyPlaces(Result);
+end;
+
 function StartParams: TArray<string>;
 begin
-  Result := SplitArgs(string(GetCommandLine));
+  Result := ParamsOf(string(GetCommandLine));
 end;
 
 function JoinArgs(const pParts: TArray<string>): string;

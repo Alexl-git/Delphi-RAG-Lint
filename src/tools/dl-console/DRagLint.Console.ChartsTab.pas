@@ -139,6 +139,7 @@ uses
   Winapi.Windows,
   DragLint.Plugin.OpenSourcePath,
   DragLint.Plugin.ReportText,  // dl:unit DragLint.Plugin.ReportText accepted -- REPORT_QUESTIONS is the one list of questions; the console shows the same
+  DRagLint.Core.DirWalk,
   DRagLint.Console.Confirm,
   DRagLint.Console.Engine,
   DRagLint.Console.Model,
@@ -519,7 +520,7 @@ begin
     'console-' + TPath.GetFileNameWithoutExtension(if FDb <> '' then FDb else FProject));
   if Page.ToFolder then
     Folder := TPath.Combine(Folder, SplitArgs(Page.Args)[0]);
-  TDirectory.CreateDirectory(if Page.ToFolder then TPath.GetDirectoryName(Folder) else Folder);
+  CreateFolderIfMissing(if Page.ToFolder then TPath.GetDirectoryName(Folder) else Folder);
   Output := if Page.ToFolder then Folder else TPath.Combine(Folder, Page.Page);
   Start(Format(Page.Args, [QuoteArg(Output)]) + Fonts + (if Page.FromFiles then ' --project ' + QuoteArg(FProject) else IndexArgs(False)),
     TPath.Combine(Folder, Page.Page), ctmNew);
