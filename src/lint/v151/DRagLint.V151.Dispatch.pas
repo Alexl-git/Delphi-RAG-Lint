@@ -494,7 +494,7 @@ begin
     Lane('SECFILES', TV210SecretFilesRules.Catalog, TV210SecretFilesRules.CheckFile, NoFileCheck, NoBytesCheck, TV210SecretFilesRules.CheckProject),
     // 2.3 LABELFOCUS23: label-accelerator-without-focuscontrol (form file only).
     Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
-    // 2.7: dialog-inside-transaction, ui-handler-reaches-blocking-wait (project-wide, over resolved calls).
+    // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait (project-wide, over resolved calls).
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),

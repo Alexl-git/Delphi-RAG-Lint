@@ -10,6 +10,7 @@ uses
 const
   LONG_WAIT = 2000;
   SHORT_WAIT = 20;
+  NEVER = False;
 
 type
   TIdTCPServer = class
@@ -39,6 +40,11 @@ type
     btnSix: TButton;
     btnMutex: TButton;
     btnAgain: TButton;
+    btnDeadCall: TButton;
+    btnDeadWait: TButton;
+    btnAfterExit: TButton;
+    btnMaybe: TButton;
+    btnElse: TButton;
     srvData: TIdTCPServer;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
@@ -62,6 +68,11 @@ type
     procedure btnMutexClick(Sender: TObject);
     procedure btnAgainClick(Sender: TObject);
     procedure srvDataConnect(Sender: TObject);
+    procedure btnDeadCallClick(Sender: TObject);
+    procedure btnDeadWaitClick(Sender: TObject);
+    procedure btnAfterExitClick(Sender: TObject);
+    procedure btnMaybeClick(Sender: TObject);
+    procedure btnElseClick(Sender: TObject);
   private
     FRuntime: TButton;
     FWorker: TThread;
@@ -145,6 +156,27 @@ end;
 procedure WaitOffTheMainThread;
 begin
   if GetCurrentThreadId <> MainThreadID then Sleep(2000);
+end;
+
+procedure DeadWait;
+begin
+  if NEVER then Sleep(4000);
+end;
+
+procedure WaitAfterExit;
+begin
+  Exit;
+  Sleep(4000);
+end;
+
+procedure WaitIf(AWanted: Boolean);
+begin
+  if AWanted and not NEVER then Sleep(4000);
+end;
+
+procedure WaitElse;
+begin
+  if NEVER then Exit else Sleep(4500);
 end;
 
 procedure Deep7;
@@ -259,7 +291,33 @@ begin
   Deep2; // HIT
 end;
 
+procedure TfrmWait.btnMaybeClick(Sender: TObject);
+begin
+  WaitIf(FBusy); // HIT
+end;
+
+procedure TfrmWait.btnElseClick(Sender: TObject);
+begin
+  WaitElse; // HIT
+end;
+
 { ---- silent ---- }
+
+procedure TfrmWait.btnDeadCallClick(Sender: TObject);
+begin
+  if False then PauseLonger;
+  if not NEVER then FBusy:= True else PauseLonger;
+end;
+
+procedure TfrmWait.btnDeadWaitClick(Sender: TObject);
+begin
+  DeadWait;
+end;
+
+procedure TfrmWait.btnAfterExitClick(Sender: TObject);
+begin
+  WaitAfterExit;
+end;
 
 procedure TfrmWait.FormCreate(Sender: TObject);
 begin

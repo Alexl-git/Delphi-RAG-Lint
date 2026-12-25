@@ -1,6 +1,6 @@
 unit DLT.V270newrule27b.Rules;
 
-/// <summary>dialog-inside-transaction and ui-handler-reaches-blocking-wait (2.7 NEWRULE27-B).</summary>
+/// <summary>user-input-inside-transaction and ui-handler-reaches-blocking-wait (2.7 NEWRULE27-B).</summary>
 /// <remarks>Each fixture folder under tests\lint-project is indexed on its own (it brings stand-ins for the library units), then
 /// lint-all runs with an empty config. A line marked // HIT must carry the rule, every other line must not; the silent routines
 /// are the negative controls. Category v270newrule27b.</remarks>
@@ -16,19 +16,20 @@ type
   [Category('v270newrule27b')]
   TDLTV270NewRule27bTest = class
   public
-    /// <summary>dialog-inside-transaction reports exactly the HIT lines of uTxDialog.</summary>
+    /// <summary>user-input-inside-transaction reports exactly the HIT lines of uTxDialog: not the calls in code that never
+    /// runs, nor routines that run on a worker thread only; their neighbours that do run on the main thread are reported.</summary>
     [Test]
     procedure TxDialogHitLinesOnly;
     /// <summary>The message names the path to the dialog and the place where the transaction started.</summary>
     [Test]
     procedure TxDialogMessage;
-    /// <summary>ui-handler-reaches-blocking-wait reports exactly the HIT lines of uUiWait.</summary>
+    /// <summary>ui-handler-reaches-blocking-wait reports exactly the HIT lines of uUiWait, none for a call or a wait that never runs.</summary>
     [Test]
     procedure UiWaitHitLinesOnly;
     /// <summary>The message names the event, the wait, the routines between them and how many events reach it.</summary>
     [Test]
     procedure UiWaitMessage;
-    /// <summary>Without --rule, dialog-inside-transaction runs (ON) and ui-handler-reaches-blocking-wait does not (OFF).</summary>
+    /// <summary>Without --rule or --enable neither rule runs: both are OFF.</summary>
     [Test]
     procedure DefaultState;
   end;
@@ -46,7 +47,7 @@ uses
 
 const
   AREA         = 'v270newrule27b';
-  RULE_TX      = 'dialog-inside-transaction';
+  RULE_TX      = 'user-input-inside-transaction';
   RULE_WAIT    = 'ui-handler-reaches-blocking-wait';
   FIX_TX       = 'tests\lint-project\txdialog';
   FIX_WAIT     = 'tests\lint-project\uiwait';
@@ -134,7 +135,7 @@ begin
   Assert.Fail('no finding at "' + pText + '" after "' + pAfter + '"');
 end;
 
-// positive-control: dialog-inside-transaction
+// positive-control: user-input-inside-transaction
 procedure TDLTV270NewRule27bTest.TxDialogHitLinesOnly;
 begin
   Assert.AreEqual(HitLines(FIX_TX, UNIT_TX), LinesOf(LintFixture(FIX_TX, RULE_TX, UNIT_TX, RULE_TX)), RULE_TX + ': finding lines vs HIT lines');
@@ -144,10 +145,11 @@ procedure TDLTV270NewRule27bTest.TxDialogMessage;
 begin
   var Found: TArray<TFound>:= LintFixture(FIX_TX, RULE_TX, UNIT_TX, RULE_TX);
   var Msg: string:= MessageAt(FIX_TX, UNIT_TX, 'Deep;', 'procedure TStore.ThroughCalls', Found);
-  Assert.Contains(Msg, 'TStore.Deep > TStore.Progress > Application.ProcessMessages (uTxDialog.pas:113) runs while');
+  Assert.Contains(Msg, 'TStore.Deep > TStore.Progress > Application.ProcessMessages (uTxDialog.pas:113) lets the user click while a database transaction is open');
   Assert.Contains(Msg, 'FConn.StartTransaction at line ');
   Msg:= MessageAt(FIX_TX, UNIT_TX, 'ShowMessage(', 'procedure TStore.OpenedByHelper', Found);
   Assert.Contains(Msg, 'opened by TStore.OpenIt, called at line ');
+  Assert.Contains(Msg, 'ShowMessage waits for the user while a database transaction is open');
   Msg:= MessageAt(FIX_TX, UNIT_TX, 'ShowMessage(''one'')', 'procedure TStore.OnePerTransaction', Found);
   Assert.Contains(Msg, 'again at line ');
 end;
@@ -170,7 +172,7 @@ end;
 
 procedure TDLTV270NewRule27bTest.DefaultState;
 begin
-  Assert.AreEqual(HitLines(FIX_TX, UNIT_TX), LinesOf(LintFixture(FIX_TX, '', UNIT_TX, RULE_TX)), RULE_TX + ' runs unless switched off');
+  Assert.AreEqual('', LinesOf(LintFixture(FIX_TX, '', UNIT_TX, RULE_TX)), RULE_TX + ' is off until --rule or --enable names it');
   Assert.AreEqual('', LinesOf(LintFixture(FIX_WAIT, '', UNIT_WAIT, RULE_WAIT)), RULE_WAIT + ' is off until --rule or --enable names it');
 end;
 
