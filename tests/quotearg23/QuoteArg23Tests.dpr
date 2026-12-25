@@ -5,6 +5,7 @@ program QuoteArg23Tests;
 uses
   System.SysUtils,
   Winapi.Windows,
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Charts.DocInsight in '..\..\src\charts\DRagLint.Charts.DocInsight.pas',
   DragLint.Plugin.CmdQuote in '..\..\src\delphi-plugin\DragLint.Plugin.CmdQuote.pas',
   DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',

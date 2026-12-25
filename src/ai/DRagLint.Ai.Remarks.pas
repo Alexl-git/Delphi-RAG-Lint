@@ -79,6 +79,7 @@ function PlanAiRemarksEdit(const pFilePath, pSource: string; pDeclLine: Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions,
   DRagLint.Doc.Regions,  // dl:unit DRagLint.Doc.Regions accepted -- AI_LABEL and the element tags are the doc format this unit writes
   DRagLint.Ai.Describe,  // dl:unit DRagLint.Ai.Describe accepted -- description.ai.md is the file its describe verb writes
@@ -138,7 +139,7 @@ begin
   else if not TFile.Exists(FactsPath) then
     pError:= FactsPath + ' not found: not a chart bundle'
   else
-    pError:= ParseLabel(MdPath, TFile.ReadAllLines(MdPath, TEncoding.ASCII), pDesc);
+    pError:= ParseLabel(MdPath, TSourceFile.ReadAllLines(MdPath, TEncoding.ASCII), pDesc);
   if pError <> '' then
     Exit(False);
   var Facts:= TFile.ReadAllText(FactsPath, TEncoding.ASCII);

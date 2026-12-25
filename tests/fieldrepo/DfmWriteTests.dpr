@@ -15,6 +15,7 @@ uses
   DRagLint.FieldRepo.ChangeSet in '..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas',
   DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
   DRagLint.FieldRepo.DfmRead in '..\..\src\sql\DRagLint.FieldRepo.DfmRead.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.FieldRepo.DfmWrite in '..\..\src\sql\DRagLint.FieldRepo.DfmWrite.pas',
   DRagLint.FieldRepo.DfmWritePlan in '..\..\src\sql\DRagLint.FieldRepo.DfmWritePlan.pas';
 

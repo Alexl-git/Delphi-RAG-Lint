@@ -476,6 +476,8 @@ uses
   , DRagLint.Core.DirWalk { ParentDirOrEmpty: the config walk stops at the drive / UNC root }
   , DRagLint.Lint.QueryRules { TQueryTypeOracleScope -- the .scm rules' type oracle (O2) }
   , DRagLint.Lint.HouseStyle { THouseStyleFilter: house-style params on the IDE path (2.4 HOUSEPROFB24) }
+  , DRagLint.Core.Encoding  { TSourceFile.Report }
+  , DRagLint.Core.Notices   { NOTICE_UNREADABLE_FILES }
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
   , DRagLint.Lint.RuleCatalog  { BUILTIN_RULES_OFF_BY_DEFAULT -- the CLI's default-off set }
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
@@ -1557,6 +1559,11 @@ begin
       if Item is not TJSONObject then Continue;
       Obj:= TJSONObject(Item);
       if (not Obj.TryGetValue<string>('rule', Rule)) and (not Obj.TryGetValue<string>('rule_id', Rule)) then Continue;
+      if SameText(Rule, NOTICE_UNREADABLE_FILES) then { 2.7 LOCK27: a message to the client, never a finding }
+      begin
+        TSourceFile.Report(Obj.GetValue<string>('file_path', ''), 'cannot read it');
+        Continue;
+      end;
       if not Obj.TryGetValue<string>('severity', Sev) then Sev:= 'info';
 
       StartObj:= TJSONObject.Create;
@@ -1618,7 +1625,7 @@ begin
   Lines:= TStringList.Create;
   try
     { Treat the file as strict 7-bit ASCII (Delphi convention). }
-    Lines.LoadFromFile(AFile, TEncoding.ANSI);
+    Lines.Text:= TSourceFile.ReadAllText(AFile, TEncoding.ANSI);
 
     { Process each diagnostic in the range to create code actions. }
     for var I := 0 to ADiagnostics.Count - 1 do

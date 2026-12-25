@@ -672,6 +672,17 @@ begin
   Result.Note:= Copy(Trim(Run.StdErr), 1, NOTE_MAX_CHARS);
 end;
 
+{ Is pText a JSON array or object? }
+function IsDocument(const pText: string): Boolean;
+begin
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pText);
+  try
+    Result:= (Doc is TJSONArray) or (Doc is TJSONObject);
+  finally
+    Doc.Free;
+  end;
+end;
+
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
 var
   LeftOut: Integer;
@@ -683,7 +694,8 @@ begin
   if SpecOf(pTool).Preview then Exit(RunPreview(pTool, pArgs, pServed));
   var Run: TProcessResult:= RunVerb(VerbLine(pTool, pArgs, pServed) + ' --json', READ_TIMEOUT_MS);
   var Said: string:= Trim(Run.StdErr);
-  if Run.ExitCode = EXIT_USAGE then
+  { 2.7 LOCK27: exit 2 with a document = answered without a file that another program holds; the document names it. }
+  if (Run.ExitCode = EXIT_USAGE) and not IsDocument(Run.StdOut) then
   begin
     Result.ArgError:= Trim(Said + sLineBreak + Trim(Run.StdOut));
     Exit;

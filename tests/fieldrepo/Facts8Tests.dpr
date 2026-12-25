@@ -53,6 +53,7 @@ uses
   DRagLint.FieldRepo.DomainBind in '..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.FieldRepo.SchemaSeed in '..\..\src\sql\DRagLint.FieldRepo.SchemaSeed.pas',
   DRagLint.FieldRepo.FbImport in '..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.FieldRepo.Check in '..\..\src\sql\DRagLint.FieldRepo.Check.pas';
 
 const

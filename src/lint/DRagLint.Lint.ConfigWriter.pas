@@ -271,6 +271,7 @@ type
     /// <seealso cref="DRagLint.Lint.ConfigWriter.TLintConfigWriter.ContainsId"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
+    /// <exception cref="ESettingsUnreadable">The file exists and cannot be read; it is left as it is.</exception>
     class procedure SaveToFile(const APath: string; const ACfg: TLintConfig); static;
 
     /// <summary>Removes one rule's entry from the file's "rule_overrides" block.</summary>
@@ -332,11 +333,15 @@ type
     /// <seealso cref="DRagLint.Lint.ConfigWriter.TLintConfigWriter.ListProfileNames"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
+    /// <exception cref="ESettingsUnreadable">The file exists and cannot be read; it is left as it is.</exception>
     class procedure SaveToProfile(const APath, AName: string;
       const ACfg: TLintConfig); static;
   end;
 
 implementation
+
+uses
+  DRagLint.Core.Encoding;
 
 const
   { The rule parameters SetParamText routes. Both allow lists are top-level keys, the other two sit in "naming". }
@@ -681,8 +686,8 @@ begin
   try
     if TFile.Exists(APath) then
     begin
+      ExistText:= TSourceFile.ReadSettings(APath); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
       try
-        ExistText:= TFile.ReadAllText(APath);
         Existing:= TJSONObject.ParseJSONValue(ExistText) as TJSONObject;
       except  // dl:ok bare-except@e9b8 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         Existing:= nil; { parse failure -- fall through to plain write }
@@ -737,7 +742,7 @@ var
 begin
   Result:= False;
   if not TFile.Exists(APath) then Exit;
-  Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(APath)) as TJSONObject;
+  Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(APath)) as TJSONObject;
   if Root = nil then Exit;
   try
     if Root.GetValue(KEY_OVERRIDES) is not TJSONObject then Exit;
@@ -764,7 +769,7 @@ var
 begin
   Result:= nil;
   if not TFile.Exists(APath) then Exit;
-  RootVal:= TJSONObject.ParseJSONValue(TFile.ReadAllText(APath));
+  RootVal:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(APath));
   if (RootVal is not TJSONObject) then begin RootVal.Free;
   Exit; end;
   try
@@ -791,7 +796,8 @@ begin
   RootVal:= nil;  // dl:ok overwrite-before-read@3b95 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   if TFile.Exists(APath) then
   begin
-    try RootVal:= TJSONObject.ParseJSONValue(TFile.ReadAllText(APath)); except RootVal:= nil; end;  // dl:ok bare-except@c8a2 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    var ExistText: string:= TSourceFile.ReadSettings(APath); { 2.7 LOCK27: as in SaveToFile }
+    try RootVal:= TJSONObject.ParseJSONValue(ExistText); except RootVal:= nil; end;  // dl:ok bare-except@c8a2 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     if RootVal is TJSONObject then Root:= RootVal as TJSONObject
     else begin RootVal.Free;
     RootVal:= nil; end;  // dl:ok overwrite-before-read@2c0a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)

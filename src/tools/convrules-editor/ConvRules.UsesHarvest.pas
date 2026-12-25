@@ -135,6 +135,7 @@ function HarvestFiles(const APaths: TArray<string>; out AErrors: TArray<string>)
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Generics.Collections
   , System.IOUtils
   , System.RegularExpressions
@@ -373,7 +374,7 @@ var
   Text: string;
   D   : TDprMember;
 begin
-  Text:= TFile.ReadAllText(ADprPath);
+  Text:= TSourceFile.ReadAllText(ADprPath);
   Result:= HarvestPasText(Text, ChangeFileExt(ExtractFileName(ADprPath), ''), False);
   for D in ReadDprMembers(Text, ExtractFileDir(ADprPath)) do
   begin
@@ -384,7 +385,7 @@ begin
       AErrors:= AErrors + [Format('%s: member %s not found (%s)', [ExtractFileName(ADprPath), D.UnitName, D.FilePath])];
       Continue;
     end;
-    Result:= MergeHarvest(Result, HarvestPasText(TFile.ReadAllText(D.FilePath), D.UnitName, True));
+    Result:= MergeHarvest(Result, HarvestPasText(TSourceFile.ReadAllText(D.FilePath), D.UnitName, True));
   end;
 end;
 
@@ -400,12 +401,12 @@ begin
   try
     Ext:= LowerCase(ExtractFileExt(P));
     if Ext = EXT_PAS then
-      Result:= MergeHarvest(Result, HarvestPasText(TFile.ReadAllText(P), ChangeFileExt(ExtractFileName(P), ''), True))
+      Result:= MergeHarvest(Result, HarvestPasText(TSourceFile.ReadAllText(P), ChangeFileExt(ExtractFileName(P), ''), True))
     else if Ext = EXT_DPR then
       Result:= MergeHarvest(Result, HarvestDpr(P, AErrors))
     else if Ext = EXT_DPROJ then
     begin
-      Dpr:= MainSourceOf(TFile.ReadAllText(P), ExtractFileDir(P));
+      Dpr:= MainSourceOf(TSourceFile.ReadAllText(P), ExtractFileDir(P));
       if (Dpr = '') or not TFile.Exists(Dpr) then
         AErrors:= AErrors + [Format('%s: no MainSource .dpr found', [ExtractFileName(P)])]
       else

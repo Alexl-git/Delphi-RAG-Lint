@@ -24,6 +24,13 @@ project first; the declaration tools (`get_symbol_doc`, `get_surface`,
 `get_slice`, `get_context_bundle`) answer from the first database that declares
 the name; the call-graph tools stay on the first database.
 
+## A file another program holds
+
+From 2.7 a tool waits up to half a second for a locked file. `lint`, `run_ast_checks`, `search_text` and the
+`find_` tools then answer without it and name it in the answer: a row or the member `unreadable_files` in a JSON
+answer, a last line in a text answer. A tool that needs the file (`rename_symbol`, for example) answers `isError`
+with the path and the reason. The next call reads the file again.
+
 ## Reaching it in the IDE
 
 No IDE surface -- this is a CLI-only feature.

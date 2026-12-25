@@ -282,6 +282,7 @@ What you see:
 
 - `window/showMessage` at info level, once per FOLDER and reason, saying what to do: no project known (`dragLint.selectProject`, `draglint.setContext` outside VS Code, or a `.dlcontext.json`), platform defaulted (`dragLint.selectPlatform`, same), a file several projects hold, a project with no index here;
 - `window/showMessage` as a warning, once per file and reason: no library index for the platform, a stale `.dlcontext.json`, a re-index in progress or failed;
+- `window/showMessage` as a warning, once per file and request (2.7): `drag-lint: SKIP <path>: ...`, a file another program holds. The server waited up to half a second for it and answered without it, or answered an edit request with an error. It is never a diagnostic, and the next request reads the file again;
 - a hover footer `context: <project|none> -- <platform> [default]`, followed by the same notice text;
 - a `draglint/context` notification `{uri, project, platform, config, source, notice}` on open and after every context change, for a status bar; `level: "info"` when the notice holds only advice, which VS Code does not paint as a warning. `source` is the step that won: `startup`, `client`, `dproj`, `dlcontext`, `defaults` or `placeholder`.
 

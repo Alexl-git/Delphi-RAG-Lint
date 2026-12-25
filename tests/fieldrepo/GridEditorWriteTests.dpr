@@ -10,6 +10,7 @@ program GridEditorWriteTests;
 uses
   System.SysUtils,
   System.Classes,
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.FieldRepo.DfmWrite in '..\..\src\sql\DRagLint.FieldRepo.DfmWrite.pas';
 
 const

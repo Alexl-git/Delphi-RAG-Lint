@@ -588,6 +588,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DragLint.Plugin.ExeResolver
   , DRagLint.Project.Resolver
   , DragLint.Plugin.HostContext { R18: active project + rule catalog come from the host (IDE or DL Console), not ToolsAPI }
@@ -1132,7 +1133,7 @@ begin
   Root:= nil;
   try
     try
-      Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path));
+      Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
     except
       Exit; { malformed manifest: show the default rather than raising in Options UI }
     end; // try
@@ -1167,8 +1168,9 @@ begin
     if TFile.Exists(Path) then
     begin
       Parsed:= nil;
+      var Text: string:= TSourceFile.ReadSettings(Path); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
       try
-        Parsed:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path));
+        Parsed:= TJSONObject.ParseJSONValue(Text);
       except
         Parsed:= nil; { malformed manifest text: fall through to a fresh object }
       end; // try

@@ -158,8 +158,9 @@ type
 
   /// <summary>2.7 LOCK27: the shared reader. The methods decode exactly as the TFile method of the same name; what they add
   /// is for a file that exists and cannot be opened: a short retry, the report to OnUnreadableSource, one clear error.</summary>
-  /// <remarks>Thread-safe. A missing file raises what TFile raises, at once and unreported. All retries of a process
-  /// together wait 3 seconds at most, so many locked files cannot stall a run.</remarks>
+  /// <remarks>Thread-safe. A missing file raises what TFile raises, at once and unreported. All retries of one command, or
+  /// of one request of a server (ForgetUnreadable starts it), together wait 3 seconds at most, so many locked files cannot
+  /// stall a run. A process that sets no hook (the IDE plugin, the tools) has them back after 10 seconds without a wait.</remarks>
   TSourceFile = class
   strict private
     class procedure Attempt(const pPath: string; const pRead: TProc; pSettings: Boolean = False); static;
@@ -217,7 +218,7 @@ type
     /// <param name="pReason">Why.</param>
     /// <returns>False when no hook is set; the caller then reports it itself.</returns>
     class function Report(const pPath, pReason: string): Boolean; static;
-    /// <summary>Forgets the reported files: a new run starts.</summary>
+    /// <summary>Forgets the reported files and gives the retries back: a new command, or a new request of a server, starts.</summary>
     class procedure ForgetUnreadable; static;
   end;
 
@@ -451,17 +452,30 @@ const
   RETRY_TRIES    = 5;    { reads of one locked file, a source file }
   SETTINGS_TRIES = 11;   { and of a settings file: without it there is no run }
   RETRY_WAIT_MS  = 100;
-  RETRY_BUDGET   = 30;   { waits of the whole process: 3 s }
+  RETRY_BUDGET   = 30;   { waits of one command or one request of a server: 3 s }
+  BUDGET_REST_MS = 10_000; { a process without commands has the budget back after so long }
 
 var
   GLock      : TCriticalSection;
   GUnreadable: TArray<string>; // the paths reported since ForgetUnreadable
-  GWaits     : Integer;        // waits spent, of RETRY_BUDGET
+  GWaits     : Integer;        // waits spent, of RETRY_BUDGET; under GLock like the next one
+  GLastWait  : UInt64;         // tick of the last wait
 
-{ One retry wait; False when the process has spent its budget. }
+{ One retry wait; False when the budget is spent. }
 function WaitForRetry: Boolean;
 begin
-  Result:= TInterlocked.Increment(GWaits) <= RETRY_BUDGET;
+  GLock.Enter;
+  try
+    if not Assigned(OnUnreadableSource) and (TThread.GetTickCount64 - GLastWait > BUDGET_REST_MS) then GWaits:= 0;
+    Result:= GWaits < RETRY_BUDGET;
+    if Result then
+    begin
+      Inc(GWaits);
+      GLastWait:= TThread.GetTickCount64;
+    end;
+  finally
+    GLock.Leave;
+  end;
   if Result then Sleep(RETRY_WAIT_MS);
 end;
 

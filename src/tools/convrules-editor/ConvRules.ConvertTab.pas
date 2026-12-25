@@ -430,6 +430,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.UI.Theme,
   System.IOUtils
   , System.StrUtils
@@ -1791,7 +1792,7 @@ begin
       if TFile.Exists(LDfm) then
       begin
         LDfmNames:= LDfmNames + [ExtractFileName(LDfm)];
-        LDfmTexts:= LDfmTexts + [TFile.ReadAllText(LDfm, TEncoding.ANSI)];
+        LDfmTexts:= LDfmTexts + [TSourceFile.ReadAllText(LDfm, TEncoding.ANSI)];
       end;
     end;
     FNotes:= FNotes + UnappliedClassNotes(LApplied, LOthers, LDfmNames, LDfmTexts);
@@ -1869,7 +1870,7 @@ begin
         ALevel:= tlAscii7;
         Result:= TFile.Exists(APas);
         if Result then
-          ALevel:= DetectTextLevel(TFile.ReadAllBytes(APas)).Level;
+          ALevel:= DetectTextLevel(TSourceFile.ReadAllBytes(APas)).Level;
       end,
       function(const APas: string): TFromTypeAppliesFn
       begin

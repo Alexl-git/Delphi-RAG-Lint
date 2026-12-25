@@ -46,6 +46,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.StrUtils, System.Generics.Collections,
   System.Generics.Defaults, DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text,
   DRagLint.Charts.Dot;
@@ -481,7 +482,7 @@ begin
     Exit;
   Result:= [];
   if TFile.Exists(pPath) then
-    Result:= TFile.ReadAllLines(pPath);
+    Result:= TSourceFile.ReadAllLines(pPath);
   FSources.Add(pPath.ToLowerInvariant, Result);
 end;
 

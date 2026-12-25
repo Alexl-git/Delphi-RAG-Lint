@@ -175,6 +175,7 @@ function CheckConstUnit(pConn: TFDConnection; const pUnitFile: string): TConstCh
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -397,7 +398,7 @@ begin
   VForm := ChangeFileExt(pUnitFile, FORM_EXT);
   if not TFile.Exists(VForm) then
     AddReason(pCheck, ccsStale, ExtractFileName(VForm) + ': the form file is missing')
-  else if FormTextHash(TFile.ReadAllText(VForm, TEncoding.ANSI)) <> pMark.FormHash then
+  else if FormTextHash(TSourceFile.ReadAllText(VForm, TEncoding.ANSI)) <> pMark.FormHash then
     AddReason(pCheck, ccsStale, ExtractFileName(VForm) + ': the form file is not the one generated with this unit');
 end;
 
@@ -411,7 +412,7 @@ begin
     AddReason(Result, ccsError, 'the unit file does not exist: ' + pUnitFile);
     Exit;
   end;
-  VMark := ParseConstMark(TFile.ReadAllText(pUnitFile, TEncoding.ANSI));
+  VMark := ParseConstMark(TSourceFile.ReadAllText(pUnitFile, TEncoding.ANSI));
   if (VMark.Overall = '') or (Length(VMark.Tables) = 0) then
   begin
     AddReason(Result, ccsError, 'no repository mark in ' + pUnitFile + ' (not written by repo gen-const)');

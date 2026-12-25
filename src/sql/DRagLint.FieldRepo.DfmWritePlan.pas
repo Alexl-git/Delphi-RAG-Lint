@@ -306,6 +306,7 @@ function FieldClassForRow(pFieldType, pSubType, pScale: Integer; const pAsType, 
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.IOUtils,
   System.Math,
@@ -1083,7 +1084,7 @@ begin
   VFile.DfmName := TPath.GetFullPath(pFile);
   if not TFile.Exists(VFile.DfmName) then
     raise EDfmReadError.CreateFmt('the DFM does not exist: %s', [pFile]);
-  VFile.DfmBytes := TFile.ReadAllBytes(VFile.DfmName);
+  VFile.DfmBytes := TSourceFile.ReadAllBytes(VFile.DfmName);
   NoteRead(VFile.DfmName, VFile.DfmBytes);
   FDoc := TDfmDocument.Create(VFile.DfmBytes, ExtractFileName(VFile.DfmName));
   FForm := LoadDfmForm(VFile.DfmName);
@@ -1093,7 +1094,7 @@ begin
   if TFile.Exists(VPas) then
   begin
     VFile.PasName := VPas;
-    VFile.PasBytes := TFile.ReadAllBytes(VPas);
+    VFile.PasBytes := TSourceFile.ReadAllBytes(VPas);
     NoteRead(VPas, VFile.PasBytes);
     FUnit := TDfmUnitDocument.Create(VFile.PasBytes, ExtractFileName(VPas));
   end;
@@ -1429,7 +1430,7 @@ begin
   VDoc := nil;
   try
     try
-      VBytes := TFile.ReadAllBytes(pFile);
+      VBytes := TSourceFile.ReadAllBytes(pFile);
       NoteRead(pFile, VBytes);
       VForm := LoadDfmForm(pFile);
       VDoc := TDfmDocument.Create(VBytes, ExtractFileName(pFile));

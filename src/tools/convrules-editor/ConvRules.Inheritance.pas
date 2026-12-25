@@ -606,6 +606,7 @@ function EngineRefusalNotes(const AUnits: TArray<TUnitInheritance>; AInheritedSu
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils
   , System.Math
   , System.StrUtils
@@ -1937,7 +1938,7 @@ begin
       if not TFile.Exists(APath) then
         Exit(drMissing);
       try
-        AText := TFile.ReadAllText(APath);
+        AText := TSourceFile.ReadAllText(APath);
         Result:= drRead;
       except  // reported as drUnreadable: the analysis runs on drops and must never raise
         on Exception do

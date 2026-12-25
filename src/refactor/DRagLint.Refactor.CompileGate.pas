@@ -765,6 +765,7 @@ procedure CloseGateStandDown;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils, System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math,
   System.Generics.Collections,
   DRagLint.Convert.Backup, DRagLint.Core.StudioEnv, DRagLint.Refactor.GateBaselineCache, DRagLint.Refactor.TextEdit, DRagLint.Diagnostics.CompileCheck;  // dl:ok circular-uses@271d -- REVIEWED 2026-12-21 implementation-section back-reference between the gate and its baseline cache; no interface cycle
@@ -1512,7 +1513,7 @@ begin
       { everything is read before anything is written: a missing staged file fails here }
       for var P in DistinctPaths(pTouched) do
       begin
-        var Orig:= TFile.ReadAllBytes(P);
+        var Orig:= TSourceFile.ReadAllBytes(P);
         pTx.Held     := pTx.Held + [P];
         pTx.Originals:= pTx.Originals + [Orig];
         pTx.Stamps   := pTx.Stamps + [TFile.GetLastWriteTimeUtc(P)];
@@ -1683,7 +1684,7 @@ var
       for var Pair in Marks do
       begin
         var Clean: TBytes;
-        if WithoutProof(TFile.ReadAllBytes(Pair.Key), ProofDirective(ProofToken(Tag, Pair.Value)), Clean) then
+        if WithoutProof(TSourceFile.ReadAllBytes(Pair.Key), ProofDirective(ProofToken(Tag, Pair.Value)), Clean) then
           TFile.WriteAllBytes(Pair.Key, Clean);
       end;
     except
@@ -1785,7 +1786,7 @@ begin
         if not Wanted.TryGetValue(LowerCase(ExpandFileName(pPath)), Result) then raise EInOutError.CreateFmt('nothing staged for %s', [pPath]);
         { the build proof: a source file the rewrite changes or creates carries a hint directive through build 2; a read
           failure raises into WriteStaged, which rolls back and names it }
-        if IsProvable(pPath, Result) and (not TFile.Exists(pPath) or not SameBytes(Result, TFile.ReadAllBytes(pPath))) then
+        if IsProvable(pPath, Result) and (not TFile.Exists(pPath) or not SameBytes(Result, TSourceFile.ReadAllBytes(pPath))) then
         begin
           var Index:= Marks.Count + 1;
           Marks.AddOrSetValue(LowerCase(pPath), Index);

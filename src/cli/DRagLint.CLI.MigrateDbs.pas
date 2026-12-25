@@ -75,6 +75,7 @@ function DoMigrateDbs(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Core.Model, Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership, DRagLint.Index.Manifest,
@@ -193,8 +194,8 @@ var
 begin
   SiblingPath:= PairedManifestPath(ACfgPath);
   if (SiblingPath = '') or (not TFile.Exists(SiblingPath)) then Exit;
-  Mine  := TFile.ReadAllBytes(ACfgPath);
-  Theirs:= TFile.ReadAllBytes(SiblingPath);
+  Mine  := TSourceFile.ReadAllBytes(ACfgPath);
+  Theirs:= TSourceFile.ReadAllBytes(SiblingPath);
   Same:= (Length(Mine) = Length(Theirs)) and
     ((Length(Mine) = 0) or CompareMem(@Mine[0], @Theirs[0], Length(Mine)));
   if Same then Exit;
@@ -253,7 +254,7 @@ begin
   end;
   { OrigText is what each save patches: only the moved sections' "db" keys
     change, every other byte of the user's manifest is kept (SaveEdits). }
-  OrigText:= TFile.ReadAllText(CfgPath);
+  OrigText:= TSourceFile.ReadAllText(CfgPath);
   Manifest:= TManifestIO.ParseText(OrigText, ExtractFilePath(TPath.GetFullPath(CfgPath)));
 
   { Probe EVERY lock before moving ANY file -- but only when actually

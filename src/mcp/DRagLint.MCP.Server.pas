@@ -616,6 +616,7 @@ uses
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
   , DRagLint.Query.ProjectNotes { 1.67 COND-DOC: get_symbol_doc lists every build's notes + the divergence line }
   , System.Math
+  , System.StrUtils
   , System.Generics.Defaults
   , DRagLint.Storage.IndexAge { EIndexTooOld, the note on an index of an older version }
   , DRagLint.Core.Versions { INDEXER_FINGERPRINT_META_KEY }
@@ -631,6 +632,8 @@ uses
   , DRagLint.Index.Freshness { Gitea #34: the freshness note of the store a tool reads }
   , DRagLint.Query.UsageScope { find_usages (1.52 FUSCOPE): the four scopes, shared with the CLI and the LSP }
   , DRagLint.Query.CallPath { shortest_path (1.69 GRAPHIFY-5): the call-path walk, shared with the CLI }
+  , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file another program holds is named in the answer }
+  , DRagLint.Core.Encoding { ESourceUnreadable }
   , DRagLint.MCP.CliTools { 2.1 MCPTOOLS: the tools that are a command-line verb (find_unit, search_text, outline ...) }
   , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }  // dl:ok uses-global-census@3e8b -- REVIEWED 2026-12-21 G05: GRAPH_TOOL_MAX_ROWS, the row cap the tool unit owns and the tool descriptions state
   , DRagLint.Query.HandlerNotes { get_symbol_doc (1.69 FPORM-B): the note of an undocumented form handler }
@@ -727,6 +730,8 @@ const
   { JSON-RPC 2.0 implementation-defined server error: the tool could not answer
     (no store, store refused). }
   JSONRPC_SERVER_ERROR = -32000;
+  { Beside the find_ tools: they answer over many files and go on without one that cannot be read, as their commands do. }
+  SKIPPING_TOOLS: array[0..2] of string = ('lint', 'run_ast_checks', 'search_text');
   JSONRPC_INVALID_PARAMS = -32602; { get_implementors: a missing or unknown qname }
 
   { get_neighbors bounds: the hop radius a client may ask for and the row cap. }
@@ -1731,6 +1736,8 @@ procedure TMCPServer.HandleToolsCall(const AId: TJSONValue; const AParams: TJSON
 begin
   FCallNote      := '';
   FLastStoreError:= '';
+  var CallName: string:= if (AParams <> nil) and (AParams.GetValue('name') <> nil) then AParams.GetValue('name').Value else '';
+  BeginRequestWatch(StartsText('find_', CallName) or MatchText(CallName, SKIPPING_TOOLS)); { 2.7 LOCK27 }
   { AN EXCEPTION IN ONE TOOL IS THAT CALL'S ANSWER, NOT THE SERVER'S END (Gitea
     #33). There was no except anywhere in this unit: an exception left Run,
     reached the CLI's top-level handler and ended the process, so the client
@@ -1740,11 +1747,9 @@ begin
   except
     on E: Exception do
     begin
-      var ToolName: string:= '';
-      if (AParams <> nil) and (AParams.GetValue('name') <> nil) then ToolName:= AParams.GetValue('name').Value;
       var Reply: TJSONObject:= TJSONObject.Create;
-      Reply.AddPair('content', TextContent(if E is EIndexTooOld then Format('drag-lint: %s: %s', [ToolName, E.Message])
-        else Format('drag-lint: tool %s failed: %s: %s', [ToolName, E.ClassName, E.Message])));
+      Reply.AddPair('content', TextContent(if (E is EIndexTooOld) or (E is ESourceUnreadable) then Format('drag-lint: %s: %s', [CallName, E.Message])
+        else Format('drag-lint: tool %s failed: %s: %s', [CallName, E.ClassName, E.Message])));
       Reply.AddPair('isError', TJSONBool.Create(True));
       try
         SendResult(AId, Reply);
@@ -1753,6 +1758,7 @@ begin
       end;
     end;
   end;
+  EndRequestWatch; { the answer has named them }
 end;
 
 procedure TMCPServer.DlOnlyFor(const AStore: ISymbolStore);
@@ -2551,7 +2557,7 @@ begin
   end; // try
 
   Reply:= TJSONObject.Create;
-  var Content: TJSONArray:= TextContent(ResultText);
+  var Content: TJSONArray:= TextContent(AnswerWithSkippedFiles(ResultText, FCallNote));
   if FCallNote <> '' then
     Content.AddElement(TJSONObject.Create.AddPair('type', 'text').AddPair('text', FCallNote));
   Reply.AddPair('content', Content);

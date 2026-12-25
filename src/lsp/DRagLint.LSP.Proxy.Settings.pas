@@ -126,6 +126,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
     Winapi.Windows
   , System.DateUtils
   , System.IOUtils
@@ -235,7 +236,7 @@ var
   Text    : string;
   DprojAge: TDateTime;
 begin
-  Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AConfig.Path, TEncoding.UTF8));
+  Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(AConfig.Path, TEncoding.UTF8));
   try
     if (Root = nil) or not Root.TryGetValue<TJSONObject>('settings', Settings) then
     begin

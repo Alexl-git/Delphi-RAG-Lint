@@ -840,8 +840,8 @@
     "version": "2.4.0"
   },
   "features/lsp.md": {
-    "hash": "ba84e24a2a2ed94b5a0b9456a630bc376dad9181bad4dd150e21ece3e4f84739",
-    "version": "2.5.0"
+    "hash": "3e7a59aa1f22e562bd796f3e30e1fba02ad8fed01205837bca568a7318dcb922",
+    "version": "2.6.0"
   },
   "features/maintenance.md": {
     "hash": "4fbf443e78bcb08fa1e273b3014afd7366dcebdd1b40f115b06ca6167121bfe2",
@@ -1224,8 +1224,8 @@
     "version": "2.5.0"
   },
   "features/serve.md": {
-    "hash": "20d4ca0c7dab475d3c96d3dcc4d9c79132ffdede0f17d7658ab256cc096b4648",
-    "version": "2.4.0"
+    "hash": "ac583337e210edf32617e019ff91a6db46a7a979003f5883fb175411f58bff0a",
+    "version": "2.6.0"
   },
   "features/setup-installer.md": {
     "hash": "4c9328cf345004e4e09b19207438bbf5fb9a8933147c4c3cb87539bc54c749c8",
@@ -1744,7 +1744,7 @@
     "version": "2.5.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "5d9bfa0320e50e5d523e49a81a8b6f4213a65a26129e78b476734826e7b44b43",
+    "hash": "c3b00f713edecffb2544bc65296bdf4d8b4cf0099af3fe59f694add53fad0e45",
     "version": "2.6.0"
   },
   "features/v240-stale-index-reindex.md": {

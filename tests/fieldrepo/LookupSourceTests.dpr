@@ -20,6 +20,7 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   DRagLint.FieldRepo.LookupTier in '..\..\src\sql\DRagLint.FieldRepo.LookupTier.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.FieldRepo.LookupFacts in '..\..\src\sql\DRagLint.FieldRepo.LookupFacts.pas',
   DRagLint.FieldRepo.LookupSource in '..\..\src\sql\DRagLint.FieldRepo.LookupSource.pas';
 

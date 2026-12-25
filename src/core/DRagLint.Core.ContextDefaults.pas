@@ -261,7 +261,7 @@ begin
   Moved := nil;
   if (AFile = '') or not TFile.Exists(AFile) then Exit;
   try
-    V := TJSONObject.ParseJSONValue(TFile.ReadAllText(AFile, TEncoding.UTF8));
+    V := TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(AFile, TEncoding.UTF8));
     if V is not TJSONObject then
     begin
       V.Free;

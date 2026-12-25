@@ -77,6 +77,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils;
 
 const
@@ -213,7 +214,7 @@ begin
   Lines:= TStringList.Create;
   try
     try
-      Lines.LoadFromFile(Path, TEncoding.ANSI);  { .pas sources are 7-bit ANSI; a BOM still wins }
+      Lines.Text:= TSourceFile.ReadAllText(Path, TEncoding.ANSI);  { .pas sources are 7-bit ANSI; a BOM still wins }
     except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b --REVIEWED 2026-12-14 FPORM-B: tolerant reader by contract; an unreadable file has no notes (the answer is '', never an error)
       Exit;
     end;

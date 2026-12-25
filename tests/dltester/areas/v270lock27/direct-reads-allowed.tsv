@@ -1,0 +1,78 @@
+# Direct reads (TFile.ReadAll*, LoadFromFile) that production units under src may keep: unit, number of lines, reason.
+# A unit that reads a source or settings file uses TSourceFile (DRagLint.Core.Encoding) instead and has no row here.
+ai\DRagLint.Ai.Describe.pas	3	a file this run produced or a findings document: neither source nor settings
+ai\DRagLint.Ai.Remarks.pas	1	a file this run produced or a findings document: neither source nor settings
+charts\DRagLint.Charts.Adapter.Graph.pas	1	a file this run produced or a findings document: neither source nor settings
+charts\DRagLint.Charts.Ask.pas	7	a file this run produced or a findings document: neither source nor settings
+charts\DRagLint.Charts.Compare.pas	1	a file this run produced or a findings document: neither source nor settings
+charts\DRagLint.Charts.Dot.pas	3	a file this run produced or a findings document: neither source nor settings
+charts\DRagLint.Charts.Pairs.pas	1	a file this run produced or a findings document: neither source nor settings
+charts\DRagLint.Charts.Q.FindingsMap.pas	1	a file this run produced or a findings document: neither source nor settings
+charts\DRagLint.Charts.Render.pas	1	a file this run produced or a findings document: neither source nor settings
+charts\DRagLint.Charts.Snapshot.pas	1	a file this run produced or a findings document: neither source nor settings
+cli\DRagLint.CLI.Common.pas	1	a marker or output file drag-lint wrote itself
+cli\DRagLint.CLI.MigrateReports.pas	1	a data file named on the command line; the verb names it when it cannot be read
+cli\DRagLint.CLI.pas	2	a marker or output file drag-lint wrote itself
+cli\DRagLint.CLI.RepoBackup.pas	1	a data file named on the command line; the verb names it when it cannot be read
+cli\DRagLint.CLI.RepoReconcile.pas	1	a data file named on the command line; the verb names it when it cannot be read
+cli\DRagLint.CLI.Sbom.pas	1	a data file named on the command line; the verb names it when it cannot be read
+cli\DRagLint.CLI.Unreadable.pas	1	the copy of a held file this unit made itself
+core\DRagLint.Core.Encoding.pas	7	the shared reader itself
+core\DRagLint.Core.EngineHold.pas	2	a marker or output file drag-lint wrote itself
+core\DRagLint.Core.Indexer.pas	5	extraction surface (pinned by hash): a held file ends that file's transaction and is counted; to be moved with the next extraction change
+core\DRagLint.Core.StudioEnv.pas	1	rsvars.bat of RAD Studio: neither source nor settings of the user
+core\DRagLint.Core.UsageLog.pas	1	a log, recovery file or scratch copy of drag-lint
+delphi-plugin\DragLint.Plugin.CommandSearch.pas	1	a data file shipped with or written by the plugin: neither source nor settings
+delphi-plugin\DragLint.Plugin.ConvertLaunch.pas	1	a data file shipped with or written by the plugin: neither source nor settings
+delphi-plugin\DragLint.Plugin.Editor.pas	2	a data file shipped with or written by the plugin: neither source nor settings
+delphi-plugin\DragLint.Plugin.Help.pas	1	TDLHelpIndex.LoadFromFile, no file reader of the RTL
+delphi-plugin\DragLint.Plugin.HelpIndex.pas	1	a data file shipped with or written by the plugin: neither source nor settings
+explorer\DRagLint.Explorer.Overlay.pas	1	a findings document or the README of the site: neither source nor settings
+explorer\DRagLint.Explorer.Readme.pas	1	a findings document or the README of the site: neither source nor settings
+index\DRagLint.Index.CallResolver.pas	3	extraction surface (pinned by hash): a held file ends that file's transaction and is counted; to be moved with the next extraction change
+index\DRagLint.Index.DispatchResolver.pas	1	extraction surface (pinned by hash): a held file ends that file's transaction and is counted; to be moved with the next extraction change
+index\DRagLint.Index.IndirectCalls.pas	1	extraction surface (pinned by hash): a held file ends that file's transaction and is counted; to be moved with the next extraction change
+index\DRagLint.Index.LspStats.pas	1	a log, recovery file or scratch copy of drag-lint
+index\DRagLint.Index.Manifest.pas	1	a marker or output file drag-lint wrote itself
+lint\DRagLint.Lint.RuleCache.pas	1	drag-lint's own cache: unreadable means computed again
+lsp\DRagLint.LSP.Proxy.Merge.pas	1	the log or temporary output of a child engine
+lsp\DRagLint.LSP.Server.pas	2	the log or temporary output of a child engine
+parser\DRagLint.Parser.DFM.pas	1	extraction surface (pinned by hash): a held file ends that file's transaction and is counted; to be moved with the next extraction change
+pipemod\DRagLint.PipeMod.ModuleMain.pas	2	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+refactor\DRagLint.Refactor.CompileGate.pas	4	a log, recovery file or scratch copy of drag-lint
+refactor\DRagLint.Refactor.GateBaselineCache.pas	2	drag-lint's own cache: unreadable means computed again
+refactor\DRagLint.Refactor.ScratchGate.pas	2	a log, recovery file or scratch copy of drag-lint
+report\DRagLint.Convert.Backup.pas	1	the recovery log of convert-apply; a failure ends the run before a write
+site\DRagLint.Site.Chart.pas	1	a file this run produced or a findings document: neither source nor settings
+site\DRagLint.Site.Generator.pas	3	a marker or output file drag-lint wrote itself
+site\DRagLint.Site.Team.pas	1	a marker or output file drag-lint wrote itself
+sql\DRagLint.FieldRepo.BackupManifest.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.CsvMemTable.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.Locate.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.OrmRun.pas	4	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.RegenBuild.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.RegenBuildFb.pas	2	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.RegenPlan.pas	2	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.RegenVerifyFb.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.SqlBackup.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.FieldRepo.TextBackup.pas	2	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.PipeMod.Job.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+sql\DRagLint.PipeMod.Registry.pas	1	backup, plan, manifest or snapshot data of the repository tools: neither source nor settings
+tools\convrules-editor\ConvRules.MainForm.pas	1	the request file the plugin wrote for this start
+tools\data-modules\csv\PipeMod.Csv.Driver.pas	3	the data files of the target database folder
+tools\data-modules\excel\DRagLint.PipeMod.XlsxTarget.pas	3	the data files of the target database folder
+tools\dl-console\DRagLint.Console.Catalog.pas	1	command list and history of the console: written by the engine and by itself
+tools\dl-console\DRagLint.Console.History.pas	1	command list and history of the console: written by the engine and by itself
+tools\dl-console\DRagLint.Console.MainForm.pas	1	command list and history of the console: written by the engine and by itself
+tools\featuregen\FeatureGen.Audit.pas	1	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.Check.pas	8	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.Commands.pas	5	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.DocsCheck.pas	1	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.HelpImport.pas	1	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.Json.pas	1	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.Live.pas	1	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.Output.pas	2	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.Site.pas	2	developer tool of this repository, not shipped; one is TSitePages.LoadFromFile
+tools\featuregen\FeatureGen.SiteFormat.pas	1	developer tool of this repository, not shipped
+tools\featuregen\FeatureGen.Wiki.pas	4	developer tool of this repository, not shipped
+tools\field-repo\DRagLint.FieldRepoEd.ReconcileModel.pas	1	the answer file of a child engine

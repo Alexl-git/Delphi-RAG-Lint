@@ -206,6 +206,7 @@ function MigrateExeManifest(const AEngineDir: string; AApply: Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes,
   System.IOUtils,
   System.JSON   ;   { SysUtils comes from the interface uses }
@@ -383,7 +384,7 @@ begin
     try
       for var i:= 0 to High(Copies) do
         NewTexts[i]:= AppendSectionToText(
-          if Copies[i] = Created then NEW_MANIFEST_TEXT else TFile.ReadAllText(Copies[i]), SectionOb);
+          if Copies[i] = Created then NEW_MANIFEST_TEXT else TSourceFile.ReadAllText(Copies[i]), SectionOb);
       if Created <> '' then TDirectory.CreateDirectory(ExtractFileDir(Created));
     except
       on E: Exception do
@@ -495,7 +496,7 @@ begin
     Result.RenamedTo:= Stem + '-' + IntToStr(N);
   end;
   try
-    Result.Json:= RebasedManifestText(TFile.ReadAllText(Result.Source), AEngineDir);
+    Result.Json:= RebasedManifestText(TSourceFile.ReadAllText(Result.Source), AEngineDir);
   except
     on E: Exception do
     begin

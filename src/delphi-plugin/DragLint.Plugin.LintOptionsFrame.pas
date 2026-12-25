@@ -759,6 +759,7 @@ procedure CreateEmbeddedLintOptions(AOwner: TComponent; AParent: TWinControl);
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , System.JSON
@@ -2363,7 +2364,7 @@ begin
 
   Parsed:= nil;
   try
-    Parsed:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path));
+    Parsed:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
   except
     Exit; { malformed config: no presets rather than raising in Options UI }
   end; // try
@@ -2440,8 +2441,9 @@ begin
     if TFile.Exists(Path) then
     begin
       Parsed:= nil;
+      var Text: string:= TSourceFile.ReadSettings(Path); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
       try
-        Parsed:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path));
+        Parsed:= TJSONObject.ParseJSONValue(Text);
       except
         Parsed:= nil; { malformed config text: fall through to a fresh object }
       end; // try
@@ -2526,7 +2528,7 @@ begin
   try
     Parsed:= nil;
     try
-      Parsed:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path));
+      Parsed:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
     except
       Exit; { malformed config: nothing safe to rewrite }
     end; // try
