@@ -1,0 +1,27 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV250LibBind25UnitTarget.FullWalk
+	.template first, four workers
+	.template first, one worker
+	.template last, four workers (control)
+	.template last, one worker (control)
+TDLV250LibBind25UnitTarget.NonUnitPackageIsUpToDate
+@TDLV250LibBind25UnitTarget.RealUnitArrivesLater
+	.template first
+	.template last
+TDLV250LibBind25UnitTarget.ReportsCallTemplateExternal
+@TDLV250LibBind25UnitTarget.SparseRealUnitIsTarget
+	.content behind an inactive IFDEF
+	.empty unit
+	.failed parse, no symbols stored
+	.uses and initialization only
+TDLV250LibBind25UnitTarget.TemplateAloneIsUnresolved
+@TDLV250LibBind25UnitTarget.TemplateArrivesLater
+	.template first
+	.template last (control)
+TDLV250LibBind25UnitTarget.TemplateKeepsNoOldRows
+TDLV250LibBind25UnitTarget.TemplateProvesNoAbsence
+TDLV250LibBind25UnitTarget.TwoRealUnitsKeepFirstPath
+TDLV250LibBind25UnitTarget.UnitReplacedByTemplateUnbinds
+TDLV250LibBind25UnitTarget.UsesAuditSkipsTemplate
+TDLV250LibBind25UnitTarget.UsesPathGoesThroughRealUnit

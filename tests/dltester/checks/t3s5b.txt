@@ -1,0 +1,250 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s5bCyclefixR2Test.T1CyclefixR2Check
+	.a0 demo indexed
+	.a1 cycles --plan exit 0
+	.a10 the code of DemoUIConnect no longer names DemoGagePort or TDemoGagePort
+	.a11 re-indexed
+	.a12 `cycles` prints 2 groups, [4] and [3], as the plan predicts
+	.a13 the demo plan names the exception change of `as` (EInvalidCast -> EIntfCastError)
+	.a2 Steps 3-4 of cycle 2 equal the oracle (code lines; GUID by pattern)
+	.a2c positive control: a one-line oracle change is detected
+	.a3 the GUID is MD5(`DemoGagePort.Untangle.IDemoGagePortSurface`) as {8-4-4-4-12}
+	.a4 the plan of cycle 2 is mechanical, no refusal (plan dump)
+	.a5 line 57 (Sender: TObject) is cast through TComponent
+	.a6 line 49 (Owner: TComponent) is cast as is
+	.a7 the follower applies cycle 2 (exit 0)
+	.a8 DemoGagePort.Untangle carries the interface with read-only properties
+	.a9 TDemoGagePort implements it (heritage + getter bodies)
+	.b1 (B1) mechanical: the write becomes a read/write property with a setter (run_cyclefix_b1_memberwrite.ps1)
+	.b2 positive control: without the write the same pair IS cut by R2 (leaf created)
+	.b3 the follower applies it (exit 0)
+	.b4 re-indexed
+	.b5 no cycle remains
+	.c1 refused: class-method, naming ClassName
+	.d1 Step 3: DemoGagePort.Untangle already exists and receives the interface; no new unit
+	.d2 the interface goes after line 11 (TDemoGageUnit), inside its type block
+	.d3 the leaf gains System.Classes in a new interface uses clause
+	.d4 the follower applies it (exit 0); no second leaf
+	.d5 re-indexed
+	.d6 no cycle remains
+	.e1 one insert after `interface`, led by the new uses clause, then `type` and the interface
+	.e2 the follower applies it (exit 0)
+	.e3 re-indexed
+	.e4 no cycle remains
+	.f1 refused: class-method (line 65 calls `Stamp`, a class method of `TDemoGagePort`)
+	.f10 refused: duplicate-identifier (`TDemoGagePort` already declares `GetLog`)
+	.f12 refused: manual-edit (the heritage of `TDemoGagePort` is not on its declaration line)
+	.f13 refused: no-iinterface (no ancestor of `TDemoGagePort` implements IInterface)
+	.f14 refused: ref-counted (descends from `TInterfacedObject`, which counts references)
+	.f15 refused: receiver-unknown (the static type of `GetOwner`)
+	.f16c1 (C1) the cast-unseen walk continues past the cycle ancestor: cut, no cast-unseen
+	.f16c1 (C1) the receiver is cast through TComponent, never through TDemoGageBase (a class of the cycle)
+	.f17 refused: with-member (`Free` is a method of the library ancestor `TObject`)
+	.f18 refused: ancestry-unknown (the ancestry of `TDemoGagePort` stops at `TComponent`)
+	.f19 refused: leaf-uses-cycle (`TDemoGageUnit`, the type of `TDemoGagePort.GageUnit`, is declared in `demogageport`)
+	.f2 refused: construction (line 52 constructs `TDemoGagePort`)
+	.f20 refused: type-unresolved (which unit declares `TNoSuchGauge`)
+	.f21 refused: edge-still-used (still uses `DemoGagePort`: `LastGage`)
+	.f22 refused: leaf-uses-cycle (`TDemoGageInfo.TKind`, the type of `TDemoGagePort.Kind`, is declared in `demogageport`)
+	.f23 a nested member type declared OUTSIDE the cycle: cut, the leaf uses its owner unit DemoGageKinds (never `uses TDemoGageInfo`)
+	.f24 refused: exception-semantics (line 51 casts with `as TDemoGagePort` without an `is` guard)
+	.f24h EInvalidCast handled, unguarded `as`: cut through AsDemoGagePortSurface
+	.f25 control for f24: EInvalidCast handled, but every `as` follows its `is` guard -- still cut
+	.f26 a dotted unit-qualified signature type `System.Classes.TStrings`: cut, the leaf uses System.Classes (never `uses System`)
+	.f26n a dotted type the library does not declare: cut, the leaf uses System.Classes via the uses entry `Classes` (never `uses System`)
+	.f26x --library-db none, a parameter receiver: cut, the leaf uses System.Classes (never `uses System`)
+	.f27 a type of a dotted PROJECT unit `DemoGage.Kinds.TGageScale` (whole dotted prefix is a project stem): cut, the leaf uses DemoGage.Kinds (never `uses DemoGage`)
+	.f28 an unresolvable dotted type `System.NoSuchUnit.TNoSuchGauge`: refused unresolved-qualified-type
+	.f29 DCC_Namespace=MyCo: `MyCo.Classes.TNoSuchInClasses` (uses Classes) is the unit MyCo.Classes: cut, the leaf uses it
+	.f29c control: the same without MyCo in DCC_Namespace is refused (MyCo is no unit scope)
+	.f3 refused: class-ref (passes the class `TDemoGagePort` as a value)
+	.f30 DCC_Namespace=MyCo: an unresolvable `MyCo.NoSuchUnit.TNoSuchGauge` refuses unresolved-qualified-type
+	.f4 refused: type-decl (declares something of type `TDemoGagePort`)
+	.f5 refused: type-cast (casts to `TDemoGagePort`)
+	.f6 refused: other-ref (uses `GDemoGageCount`)
+	.f7 refused: with-member (`Free` is a method of the library ancestor)
+	.f8 refused: qualified-ref (names `TDemoGagePort` qualified by its unit)
+	.f8b refused: qualified-ref (names `TDemoGagePort` qualified by its unit)
+	.f9 refused: member-unsupported (`TDemoGagePort.Lines` is an indexed property this plan cannot carry)
+	.g0 a fresh demo copy indexed
+	.g1 with the stub library cycle 2 is refused, not cut (the library is what makes it mechanical)
+	.h1 an explicit --library-db that does not exist: exit 2, ERROR
+	.i1 `--library-db none`: exit 0, the note says no library, no "reads class ancestry from" line
+	.i2 and cycle 2 is refused, as without a library
+	.i3 control: with a library given the note names it
+	.s0 the platform library was copied into the scratch dir
+	.s1 a stub library (one empty unit) was indexed
+@TDLT3s5bCyclefixShadowTest.T1CyclefixShadowCheck
+	.c1: CONTROL one flipped byte in a shadow file is reported
+	.c2: Part A shadow holds the 3 new leaf units
+	.c3: text output announces "Shadow tree: <product root>\draglint_cyclefix_<pid>"
+	.c3: that directory exists and holds files
+	.c4: POSITIVE CONTROL an explicit --shadow-out dir survives the run, with files
+	.c4: the Shadow line of a successful run says "(deleted at exit; --shadow-out keeps it)"
+	.c4: the run announced a default shadow dir (SANITY) and it is gone after the run
+	.c5: the dir this run created is gone
+	.c5: the planted dirs and their marker files survive
+	.c5: the run still succeeds (exit 0) and announces a DIFFERENT shadow dir than the planted name
+	.c6: a --fix run that fails validation (no --project: exit 2) leaves the planted dir alone
+	.c7: SANITY the baseline fails without a dcc line: exit 1, a message citing a log in the run's _build dir
+	.c7: stderr names the kept scratch dir
+	.c7: the cited log still exists after the run (the scratch was kept)
+	.c7b: SANITY exit 1, build-timeout
+	.c7b: a cited log exists (its dir kept); with no citation the run leaves no scratch dir
+	.c8: SANITY a refused dry run with a baseline build: exit 1, stale-file, baseline ok
+	.c8: the refused run leaves no draglint_cyclefix_<pid>_* dir and prints no kept-scratch note
+	.e1: exit 0, mechanical (no non-ascii-text refusal)
+	.e1: the copied text survives as UTF-8 (S e-acute v ...)
+	.e1: the new unit is staged with the UTF-8 BOM
+	.e1b: exit 0, mechanical (no non-ascii-text refusal: cp1252 represents e-acute)
+	.e1b: the staged DemoConfig.pas stays ANSI (no BOM) and keeps the 0xE9 byte on the rewritten uses line
+	.e2: exit 0, mechanical
+	.e2: staged DemoLogger.pas starts with the UTF-8 BOM
+	.e2: the non-ASCII char survives as UTF-8 (C3 94 not C3 83 ..)
+	.e3: CONTROL no notice when the variable is unset
+	.e3: CONTROL without the seam the same plan is mechanical (exit 0)
+	.e3: exit 1, refusal anchor-mismatch
+	.e3: shadow empty or absent
+	.e3: stderr announces the seam (dry run)
+	.e3: with --apply the seam is NOT honoured: no notice, exit 2, nothing staged
+	.e4: exit 2, "shadow-out dir not empty"
+	.e4: the directory is untouched
+	.partA: demo indexed
+	.partA: dry run exit 0, mechanical
+	.partA: oracle applied cycle 1 (exit 0)
+	.partA: shadow == oracle, file by file, byte-identical (9 file(s))
+	.partA: shadow dir exists
+	.partA: the oracle changed something (non-vacuous)
+	.partA: the project copy is byte-identical after the dry run
+	.r1: demo indexed
+	.r1: dry run exit 0, mechanical
+	.r1: oracle applied cycle 3 (exit 0)
+	.r1: shadow == oracle, file by file, byte-identical (3 file(s))
+	.r1: shadow dir exists
+	.r1: the oracle changed something (non-vacuous)
+	.r1: the project copy is byte-identical after the dry run
+	.r2: demo indexed
+	.r2: dry run exit 0, mechanical
+	.r2: oracle applied cycle 2 (exit 0)
+	.r2: shadow == oracle, file by file, byte-identical (5 file(s))
+	.r2: shadow dir exists
+	.r2: the oracle changed something (non-vacuous)
+	.r2: the project copy is byte-identical after the dry run
+	.z1: the real library DBs are unchanged (size + mtime)
+@TDLT3s5bCyclefixW6MoreTest.T1CyclefixW6MoreCheck
+	.b4f-base TBfShapeBase carries Name; `is` and `(X as ...)` switch to it
+	.b4f-base followed (exit 0) and no cycle remains
+	.b4f-base m0 planned (exit 0)
+	.b4f-base m1 no refused: base-class
+	.b4f-base m2 verdict mechanical
+	.b4f-base the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.b4f-cast (a hard cast) refused, naming the site BfCanvas.pas:31
+	.c2-clean the plan emits IDemoGagePortSurface (the text c2d copies)
+	.c2d-same followed (exit 0) and no cycle remains
+	.c2d-same m0 planned (exit 0)
+	.c2d-same m1 no refused: duplicate-identifier
+	.c2d-same m2 verdict mechanical
+	.c2d-same the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.c2d-same the leaf still declares it exactly once
+	.c2d-same the plan says the interface is reused
+	.c2e-diff IDemoGagePortSurface2 is declared, implemented and cast to
+	.c2e-diff followed (exit 0) and no cycle remains
+	.c2e-diff m0 planned (exit 0)
+	.c2e-diff m1 no refused: duplicate-identifier
+	.c2e-diff m2 verdict mechanical
+	.c2e-diff the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.c2f-getter followed (exit 0) and no cycle remains
+	.c2f-getter m0 planned (exit 0)
+	.c2f-getter m1 no refused: duplicate-identifier
+	.c2f-getter m2 verdict mechanical
+	.c2f-getter the class keeps ONE GetLog (declaration and body), GetLastGage is added
+	.c2f-getter the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.c2g-notread (the property reads FLog, not GetLog) r0 planned (exit 0)
+	.c2g-notread (the property reads FLog, not GetLog) r1 refused: duplicate-identifier
+	.c2h-sig (another signature) r0 planned (exit 0)
+	.c2h-sig (another signature) r1 refused: duplicate-identifier
+	.c6d-indent followed (exit 0) and no cycle remains
+	.c6d-indent m0 planned (exit 0)
+	.c6d-indent m1 no refused: manual-edit
+	.c6d-indent m2 verdict mechanical
+	.c6d-indent the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.c6d-indent the plan names no unrecognised block
+	.c6d-same (header at the declarations' indent) still not recognised
+	.c6e-keep a keyword line stays above the global that remains
+	.c6e-keep followed (exit 0) and no cycle remains
+	.c6e-keep m0 planned (exit 0)
+	.c6e-keep m1 no refused: manual-edit
+	.c6e-keep m2 verdict mechanical
+	.c6e-keep the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.c6e-sameline followed (exit 0) and no cycle remains
+	.c6e-sameline m0 planned (exit 0)
+	.c6e-sameline m1 no refused: manual-edit
+	.c6e-sameline m2 verdict mechanical
+	.c6e-sameline no unit keeps an emptied keyword line
+	.c6e-sameline the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.c6e-sameline the leaf declares the moved global under its own keyword line
+	.c6e-two (two declarations on the keyword line) still refused
+	.c7i-default (a default array property) r0 planned (exit 0)
+	.c7i-default (a default array property) r1 refused: member-unsupported
+	.c7i-indexed followed (exit 0) and no cycle remains
+	.c7i-indexed m0 planned (exit 0)
+	.c7i-indexed m1 no refused: member-unsupported
+	.c7i-indexed m2 verdict mechanical
+	.c7i-indexed the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.c7i-indexed the interface declares the indexed property and its getter verbatim
+	.c7i-write (a write to the indexed property) is never mechanical
+	.lbl-record r0 planned (exit 0)
+	.lbl-record r1 refused: signature-in-cycle
+	.lbl-record the refusal names `TR1TitleKind` (record), not (var)
+	.na the dry run (it BUILDS the shadow tree) is exit 0 with no non-ascii-text refusal
+	.rsv with --rsvars <real rsvars.bat>: exit 0, built, no no-compiler refusal
+	.rsv-control without --rsvars: refused no-compiler
+	.rsv-missing --rsvars <no such file>: exit 2, named
+@TDLT3s5bCyclefixW6RestTest.T1CyclefixW6RestCheck
+	.c2a-same followed (exit 0) and no cycle remains
+	.c2a-same m0 planned (exit 0)
+	.c2a-same m1 no refused: duplicate-identifier
+	.c2a-same m2 verdict mechanical
+	.c2a-same reused: the leaf gets no second TR1TitleOfPtr, the consumer calls R1TitleOfPtr
+	.c2b-diff followed (exit 0) and no cycle remains
+	.c2b-diff m0 planned (exit 0)
+	.c2b-diff m1 no refused: duplicate-identifier
+	.c2b-diff m2 verdict mechanical
+	.c2b-diff takes the lowest free suffix: TR1TitleOfPtr2 declared, assigned and called
+	.c2c-diff2 skips a taken suffix: TR1TitleOfPtr3
+	.c4a-arity binds the one-argument overload: type declared with the signature of the call
+	.c4a-arity m0 planned (exit 0)
+	.c4a-arity m1 no refused: overloaded-routine
+	.c4a-arity m2 verdict mechanical
+	.c4b-same-arity r0 planned (exit 0)
+	.c4b-same-arity r1 refused: overloaded-routine
+	.c4c-default r0 planned (exit 0)
+	.c4c-default r1 refused: overloaded-routine
+	.c6a-eof m0 planned (exit 0)
+	.c6a-eof m1 no refused: manual-edit
+	.c6a-eof m2 verdict mechanical
+	.c6a-eof-bad r0 planned (exit 0)
+	.c6a-eof-bad r1 refused: manual-edit
+	.c6b-heritage m0 planned (exit 0)
+	.c6b-heritage m1 no refused: manual-edit
+	.c6b-heritage m2 verdict mechanical
+	.c6b-open never mechanical (unbalanced heritage)
+	.c6c-endcomment m0 planned (exit 0)
+	.c6c-endcomment m1 no refused: manual-edit
+	.c6c-endcomment m2 verdict mechanical
+	.c7a-address r0 planned (exit 0)
+	.c7a-address r1 refused: qualified-ref
+	.c7a-other-member r0 planned (exit 0)
+	.c7a-other-member r1 refused: qualified-ref
+	.c7a-qualified followed (exit 0) and no cycle remains
+	.c7a-qualified m0 planned (exit 0)
+	.c7a-qualified m1 no refused: qualified-ref
+	.c7a-qualified m2 verdict mechanical
+	.c7a-qualified redirected to the pointer
+	.c7b-address r0 planned (exit 0)
+	.c7b-address r1 refused: routine-not-called
+	.c7b-value m0 planned (exit 0)
+	.c7b-value m1 no refused: routine-not-called
+	.c7b-value m2 verdict mechanical
+	.c7b-value redirected to the pointer

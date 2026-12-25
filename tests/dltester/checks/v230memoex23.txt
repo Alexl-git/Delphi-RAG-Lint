@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV230memoex23MemoChainTest.V230memoex23Check
+	.chain_namedchild_silent
+	.chain_plus_global_fires
+	.guarded_counter_fires
+	.index
+	.memo_calls_effect_fires
+	.memo_direct_silent
+	.memo_plus_global_fires

@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV210n36MixedNestedTest.V210n36MixedNestedCheck
+	.git in hg CONTROL no flag = all four routines
+	.git in hg from the inner folder the inner repository is used: only its pending routine
+	.git in hg from the outer folder both pending routines are kept
+	.hg in git CONTROL no flag = all four routines
+	.hg in git from the inner folder the inner repository is used: only its pending routine
+	.hg in git from the outer folder both pending routines are kept
+	.plain git CONTROL keeps only the pending routine
+	.plain hg CONTROL keeps only the pending routine

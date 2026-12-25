@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV230Lintscope23CycleMarkers.LineVerdict
+	.A anchor of a cycle reviewed only on B, file
+	.A anchor of a cycle reviewed only on B, lint-all
+	.B verified review on a non-anchor unit, file
+	.B verified review on a non-anchor unit, lint-all
+	.D stale review on a non-anchor unit, file
+	.D stale review on a non-anchor unit, lint-all
+	.E marker on a unit in no cycle, file
+	.E marker on a unit in no cycle, lint-all
+	.F reviewed anchor, file
+	.F reviewed anchor, lint-all
+	.G redundant review beside a reviewed anchor, file
+	.G redundant review beside a reviewed anchor, lint-all

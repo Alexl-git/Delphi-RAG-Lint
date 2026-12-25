@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230Ormn15Templates.AssignCopiesTBytes
+TDLV230Ormn15Templates.AssignKeepsPlainColumnsDirect
+TDLV230Ormn15Templates.ConvertedPairDeclaresPValue
+TDLV230Ormn15Templates.HandParameterNameIsKept
+TDLV230Ormn15Templates.HandRegisterLineIsKept
+TDLV230Ormn15Templates.PairUpgradeIsIdempotent
+TDLV230Ormn15Templates.Region5RaisesOnNil
+TDLV230Ormn15Templates.RegisterLineGetsPaletteReview
+TDLV230Ormn15Templates.ReviewedRegisterLineLintsClean
+TDLV230Ormn15Templates.UpgradedPairIValueBecomesPValue

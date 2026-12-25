@@ -1,0 +1,36 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250BoundtailTest.V250BoundtailCheck
+	.exact findings: the F routines and nothing else
+	.fires: F01 append with no guard (an empty A reads A[-1])
+	.fires: F02 a shrink in the loop behind the guard
+	.fires: F03 Delete in the loop
+	.fires: F04 append plus a var-parameter call behind the guard
+	.fires: F05 append plus a var-parameter call after SetLength
+	.fires: F06 another array plus an element assigned
+	.fires: F07 SetLength(A, Length(A) + X), X unknown
+	.fires: F08 an index read after the append
+	.fires: F09 A resized between the guard and High(A)
+	.fires: F10 High(A) - 2 behind a two-element guard
+	.fires: F11 a resize later in the loop
+	.fires: F21 InRange up to Length(A)
+	.fires: F22 Math.InRange up to Length(A)
+	.fires: F23 Math.InRange with the bounds of B
+	.fires: F24 the leaving branch inverted
+	.fires: F25 Math.InRange in an or-chain
+	.fires: F26 Math.InRange from -1
+	.fires: F27 Math.InRange of another variable
+	.fires: F28 an InRange of another qualifier
+	.silent: S01 append after a non-empty guard
+	.silent: S02 SetLength + 1 after an A = nil guard
+	.silent: S03 append after SetLength(A, 5), High(A)
+	.silent: S04 Insert after SetLength(A, 5), a constant index
+	.silent: S05 append after SetLength(A, X), a while counter
+	.silent: S06 append, High(A) - 1 behind a two-element guard
+	.silent: S11 if Math.InRange(I, Low(A), High(A))
+	.silent: S12 not System.Math.InRange(..) then Exit
+	.silent: S13 Math.InRange in an and-chain
+	.silent: S14 or not Math.InRange(..) then Exit, copied index
+	.silent: S15 Math.InRange with constant bounds of a sized array
+	.silent: S16 control: unqualified InRange
+	.silent: S17 control: not InRange then Exit

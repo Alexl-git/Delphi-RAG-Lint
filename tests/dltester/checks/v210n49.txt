@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV210n49CommandSearchFormTest.Form_BigGroupCollapsedRightOpens
+TDLTV210n49CommandSearchFormTest.Form_DownThenEnterRuns
+TDLTV210n49CommandSearchFormTest.Form_EnterOnGroupDoesNotRun
+TDLTV210n49CommandSearchFormTest.Form_EscClearsThenCloses
+TDLTV210n49CommandSearchFormTest.Form_FilterFillsTree
+TDLTV210n49CommandSearchFormTest.RunMenuPath_ClicksOrReportsMissing
+TDLTV210n49CommandSearchTest.Caption_Clean
+TDLTV210n49CommandSearchTest.Json_InvalidGivesEmpty
+TDLTV210n49CommandSearchTest.Json_LoadsVerbsAndMenus
+TDLTV210n49CommandSearchTest.Match_Initials
+TDLTV210n49CommandSearchTest.Match_None
+TDLTV210n49CommandSearchTest.Match_Rules
+TDLTV210n49CommandSearchTest.Match_Wildcard
+TDLTV210n49CommandSearchTest.RealCatalogue_RefactoringGroup
+TDLTV210n49CommandSearchTest.Search_EmptyPattern
+TDLTV210n49CommandSearchTest.Search_GroupTree
+TDLTV210n49CommandSearchTest.Search_Ranks

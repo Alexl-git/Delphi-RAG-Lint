@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV171AcceptExplTest.AcceptExplCheck
+	.A: CONTROL: a base with the NEW release header: no release finding, with or without the flag
+	.A: no header under -StrictExplain fails, without the flag only warns
+	.A: stale base release under -StrictExplain: [FAIL] naming the release
+	.A: stale base release, no flag: [warn] line, no [FAIL] about the release
+	.B: -PairLayerRows below the delta: base-only explanation warns; under the flag [FAIL]
+	.B: CONTROL: -PairLayerRows above the delta is silent
+	.C: -WriteExplain writes the NEW DB release header

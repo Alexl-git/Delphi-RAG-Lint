@@ -1,0 +1,321 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT2g1MigrateDbsTest.G1MigrateDbsCheck
+	.10a-exit
+	.10a-nofab
+	.10b-exit
+	.10b-identical
+	.10b-names
+	.apply-exit
+	.b-A-moved
+	.b-A-ondisk
+	.b-B-ondisk
+	.b-B-stays
+	.b-exit1
+	.b-plan-A
+	.crlf
+	.db-moved
+	.dry-exit
+	.dry-moved-nothing
+	.dry-names
+	.dry-while-locked
+	.fixture
+	.gitignore
+	.gitignore-all
+	.h-exit0
+	.h-reconciled
+	.lock-exit2
+	.lock-names
+	.no-bom
+	.no-wal
+	.p-already-moved
+	.p-exit1
+	.p-manifest
+	.p-moved
+	.p-names-dest
+	.plan-derived
+	.pr-exit0
+	.pr-nofalse
+	.r-exit0
+	.r-plan-B
+	.r-reconcile
+	.rt-db
+	.rt-dedupAgainst
+	.rt-exclude
+	.rt-includeOnly
+	.rt-platforms
+	.rt-useIgnoreFiles
+	.save-atomic
+	.second-noop
+	.still-answers
+	.u-exit1
+	.u-integrity
+	.u-manifest-alone
+	.u-notclaimed
+@TDLT2g1MigrateGapsTest.G1MigrateGapsCheck
+	.G10-0
+	.G10-1
+	.G10-2
+	.G11
+	.G3-0
+	.G3-1
+	.G3-2
+	.G3-3
+	.G3-4
+	.G4-1
+	.G4-2
+	.G4-3
+	.G7
+	.G8-0
+	.G8-1
+	.G8-2
+	.G8-3
+	.G8-4
+	.G9-0
+	.G9-1
+	.V
+@TDLT2g1MigrateReportsTest.G1MigrateReportsCheck
+	.--help exits 0 and names the flags
+	.a missing path exits 1 and is listed as failed
+	.csv reason: not a forms CSV
+	.csv: exit 0
+	.csv: nothing to migrate
+	.csv: old in = same bytes out
+	.csv: the forms CSV is current
+	.csv: the left-alone list
+	.dot reason: not a chart DOT
+	.dot: exit 0
+	.dot: nothing to migrate
+	.dot: old in = same bytes out
+	.dot: the chart DOT is current
+	.dot: the left-alone list
+	.text: a single file is migrated and both lines are shown
+	.text: left-alone files are listed with the reason
+	.text: the summary line counts
+	.txt dry-run: exit 0
+	.txt dry-run: nothing is written
+	.txt dry-run: the left-alone list
+	.txt dry-run: the migrated list
+	.txt reason: legacy header
+	.txt reason: mixed styles
+	.txt reason: not UTF-8
+	.txt reason: not a report
+	.txt reason: not a snapshot format
+	.txt reason: repeated argument
+	.txt reason: unknown argument
+	.txt reason: wrapped line
+	.txt second run: nothing is written
+	.txt second run: nothing left to migrate
+	.txt second run: the migrated files are now current
+	.txt: --to is written
+	.txt: DocInsight report out
+	.txt: LF line ends are kept
+	.txt: every left-alone and current file is byte-identical
+	.txt: exit 0
+	.txt: nothing failed
+	.txt: plain report out
+	.txt: the UTF-8 BOM is kept
+	.txt: the current list
+	.txt: the left-alone list
+	.txt: the migrated list
+	.usage: an unknown option exits 2
+	.usage: no path exits 2
+@TDLT2g1MigrateSiteGuardTest.G1SiteGuardCheck
+	.P1
+	.P2
+	.T1
+	.T2
+	.T3
+	.T4
+	.V1
+	.V2
+@TDLT2g1MigrateV12Test.G1MigrateV12Check
+	.csv exists
+	.forms-csv directly on v12 db is refused
+	.forms-csv directly on v12 db names the reason
+	.forms-csv directly on v12 db never dies on the old column
+	.forms-csv exits 0
+	.idx_refs_enclosing created
+	.index onto v12 db exits 0
+	.refs.enclosing_symbol_id added
+	.schema_version stamped >= 13
+	.v12 fixture DB created
+@TDLT2g1MisleadingIndentationIfelseTest.G1MisleadingCheck
+	.C1
+	.E1
+	.E2
+	.E3
+@TDLT2g1MissingDocImplSectionTest.G1MissingDocCheck
+	.documented PubDoc NOT reported
+	.implementation routine ImplOnlyFn NOT reported
+	.implementation type TImplOnlyType NOT reported
+	.positive control: interface routine PubNoDocFn reported
+	.positive control: interface type TPubNoDoc reported
+@TDLT2g1MultinameFieldsTest.G1MultinameCheck
+	.GVar1
+	.GVar2
+	.TCls.CV1
+	.TCls.CV2
+	.TCls.FA
+	.TCls.FB
+	.TCls.FG1
+	.TCls.FG2
+	.TCls.FSingle
+	.TCls.PubA
+	.TCls.PubB
+	.TNoSemi.N1
+	.TNoSemi.N2
+	.TNoSemi.N3
+	.TNoSemi.N4
+	.TRec.A1
+	.TRec.A2
+	.TRec.A3
+	.TRec.G1
+	.TRec.G2
+	.TRec.P1
+	.TRec.P2
+	.TRec.Q1
+	.TRec.Q2
+	.TRec.V1
+	.TRec.V2
+	.TRec.W1
+	.exactly 21 field rows (no duplicates)
+	.index exits 0
+	.params X1,X2,S1,S2 = 4 rows
+	.symbol rows were read
+	.usages A2
+	.usages A3
+	.usages FB
+	.usages FG2
+@TDLT2g1NamedArgOwnershipTest.G1NamedArgOwnCheck
+	.FreeAndNil(FNever) IS proposed (positive control)
+	.NO FreeAndNil(FItem) proposed
+	.field-created-not-freed IS reported for FLabel
+	.field-created-not-freed IS reported for FNever
+	.field-created-not-freed NOT reported for FItem (V.Add(Item := FItem))
+	.field-created-not-freed NOT reported for FPos (V.Add(FPos))
+	.lint --json answered (non-empty array)
+	.object-leak IS reported for L (only a LABEL)
+	.object-leak IS reported for N (never handed on)
+	.object-leak NOT reported for O (Sheet.Take(Obj := O))
+	.object-leak NOT reported for P (Sheet.Take(P))
+	.the fix plan answered
+@TDLT2g1NamedArgReadersTest.G1NamedArgReadersCheck
+	.lint --json answered (non-empty array)
+	.magic-literal IS reported for Sqr(41) (line 26, positive control)
+	.magic-literal NOT reported on `external LibName index 5` (line 10)
+	.unconditional-recursion IS reported for S.Calc(N := Rec(S)) (line 16)
+	.unconditional-recursion NOT reported for a label-only name (line 21)
+@TDLT2g1NamingAutofixTest.G1NamingAutofixCheck
+	.CASE1: call site renamed
+	.CASE1: db built
+	.CASE1: implementation header renamed
+	.CASE1: index exits 0
+	.CASE1: interface declaration renamed to DoSomething
+	.CASE1: no stale call site
+	.CASE1: no stale impl header
+	.CASE1: no stale interface decl
+	.CASE2: first use renamed
+	.CASE2: index exits 0
+	.CASE2: local decl renamed
+	.CASE2: no stale myLocal
+	.CASE2: second use renamed
+	.CASE2: unrelated local unchanged
+	.CASE3: call-argument use renamed
+	.CASE3: const decl renamed to MAX_ITEMS
+	.CASE3: index exits 0
+	.CASE3: no stale maxItems
+	.CONFLICT: doThing decl UNCHANGED
+	.CONFLICT: doThing impl header UNCHANGED
+	.CONFLICT: exit code still 0
+	.CONFLICT: index exits 0
+	.CONFLICT: sibling DoThing untouched
+	.DETERMINISM: both runs applied the fix
+	.DETERMINISM: run A and run B are byte-identical
+	.DRYRUN: exit code 0
+	.DRYRUN: file unchanged without --apply
+	.DRYRUN: index exits 0
+	.DRYRUN: preview mentions the fixable finding
+	.GATE: const decl UNCHANGED
+	.GATE: exit code 0 even though nothing was fixed
+	.GATE: file is byte-identical to the fixture
+	.GATE: index exits 0
+	.GATE: use site UNCHANGED
+	.SAMELINE: combined-use line renamed
+	.SAMELINE: decl line shows both renamed
+	.SAMELINE: exit code 0
+	.SAMELINE: first use renamed
+	.SAMELINE: index exits 0
+	.SAMELINE: no interleaved garbage
+	.SAMELINE: no stale myFirst/mySecond
+	.SAMELINE: second use renamed
+@TDLT2g1NamingFixStalePositionTest.G1StalePositionCheck
+	.G1
+	.P1
+	.S1
+	.S2
+	.S3
+	.S4
+@TDLT2g1NamingPrefixAutofixTest.G1PrefixAutofixCheck
+	.CASE1: bare use renamed
+	.CASE1: db built
+	.CASE1: field decl renamed to FClient
+	.CASE1: index exits 0
+	.CASE1: no stale lower-case client
+	.CASE2: body use renamed
+	.CASE2: impl header renamed
+	.CASE2: index exits 0
+	.CASE2: interface decl header renamed
+	.CASE2: no stale bare xv
+	.CASE2: unrelated OtherRoutine param unchanged
+	.CASE3: constructor ref renamed
+	.CASE3: index exits 0
+	.CASE3: no stale myclass declaration
+	.CASE3: type decl renamed to TMyclass
+	.COLLISION: body use of xv unchanged
+	.COLLISION: existing local pXv untouched
+	.COLLISION: exit code still 0
+	.COLLISION: index exits 0
+	.COLLISION: param decl UNCHANGED
+	.DETERMINISM: both runs applied the fix
+	.DETERMINISM: run A and run B are byte-identical
+	.DRYRUN: exit code 0
+	.DRYRUN: file unchanged without --apply
+	.DRYRUN: index exits 0
+	.DRYRUN: preview mentions the fixable finding
+	.GATE: exit code 0 even though nothing was fixed
+	.GATE: file is byte-identical to the fixture
+	.GATE: index exits 0
+	.GATE: type decl UNCHANGED
+	.SAMELINE: decl line shows pLo, pHi
+	.SAMELINE: exit code 0
+	.SAMELINE: first body use renamed
+	.SAMELINE: index exits 0
+	.SAMELINE: no interleaved garbage
+	.SAMELINE: no stale bare lo/hi
+	.SAMELINE: second body use renamed
+	.WARN POSITIVE CONTROL: the no-warning test accepts a 0-byte stderr
+	.WARN POSITIVE CONTROL: the no-warning test ignores the no-platform-library line
+	.WARN POSITIVE CONTROL: the no-warning test rejects a stderr that warns
+	.WARN-A: field-name-prefix --fix no longer emits the stale warning
+	.WARN-A: index exits 0
+	.WARN-B: index exits 0
+	.WARN-B: type-name-prefix --fix --apply emits no warning
+	.WARN-C: index exits 0
+	.WARN-C: param-name-prefix --fix emits no warning
+@TDLT2g1NestedCallResolutionTest.G1NestedCallCheck
+	....and the edge is certain
+	.DeepUncle -> its own nested Level1
+	.Level1 -> its own nested Level2
+	.Level2 -> UncleHelper (nested in the GRANDparent)
+	.OuterOwn -> its own nested OwnHelper
+	.Self.Emit in TShadow.Run -> the CLASS method TShadow.Emit
+	.TwinGuest -> TwinGuest.Twin
+	.TwinHost -> TwinHost.Twin
+	.bare Emit in TShadow.Run -> the NESTED Emit
+	.index exits 0
+	.inherited Ping does NOT bind to the nested Ping
+	.inherited Pong(S) does NOT bind to the nested Pong
+	.no CROSS edge TwinGuest -> TwinHost.Twin
+	.no CROSS edge TwinHost -> TwinGuest.Twin
+	.no call edge outside the expected set (no widening)

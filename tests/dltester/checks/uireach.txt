@@ -1,0 +1,31 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTUiReachWalkTest.UiReachCheck
+	.c:comma
+	.c:db
+	.c:hostkeep
+	.c:hosttext
+	.c:inherited
+	.c:marks
+	.c:msg-deep
+	.c:msg-dispatch
+	.c:msg-init
+	.c:nodup
+	.c:off
+	.c:on
+	.c:p0
+	.c:rule
+	.c:rule-solo
+	.c:solo
+	.c:solo-host
+	.c:unused
+	.g:db
+	.g:none
+	.s:db
+	.s:marks
+	.s:msg-main
+	.s:nodup
+	.s:off
+	.s:on
+	.s:p0
+	.s:solo

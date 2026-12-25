@@ -27,6 +27,9 @@ if defined NOSTAGE if "%DL_ENGINE_EL%"=="0" set ELENGINE=0
 
 cd /D "%ROOT%\src\cli"
 if "%ELENGINE%"=="1" (set ELPROP=/p:DL_ENGINE_EL=1) else (set ELPROP=/p:DL_ENGINE_EL=0)
+REM Which sources this engine is built from, by content: drag-lint.exe.sources beside it (DLT.T220psfhelp.ExeFreshnessGuard reads it).
+pwsh -NoProfile -File "%ROOT%\build\stamp-engine-sources.ps1" -Phase Before -Exe "%ROOT%\src\cli\Win64\Debug\drag-lint.exe" -Root "%ROOT%"
+if errorlevel 1 exit /b 1
 msbuild /t:Build /p:Config=Debug /p:Platform=Win64 %ELPROP% /v:minimal drag-lint.dproj
 if errorlevel 1 exit /b 1
 if "%ELENGINE%"=="1" (
@@ -38,6 +41,8 @@ if "%ELENGINE%"=="1" (
   )
   echo OK: -NoStage engine built WITH EurekaLog + detailed .map
 )
+pwsh -NoProfile -File "%ROOT%\build\stamp-engine-sources.ps1" -Phase After -Exe "%ROOT%\src\cli\Win64\Debug\drag-lint.exe" -Root "%ROOT%"
+if errorlevel 1 exit /b 1
 
 REM Stage the tree-sitter companions NEXT TO THE LINKED EXE, not only next to the
 REM staged copy. The .pas declarations import them implicitly, so the loader needs
@@ -184,6 +189,7 @@ if errorlevel 1 (
     exit /b 1
   )
 )
+copy /Y "%ROOT%\src\cli\Win64\Debug\drag-lint.exe.sources" "%ROOT%\third_party\dll-win64\drag-lint.exe.sources" >NUL
 echo OK: staged Win64 drag-lint.exe + tree-sitter companions
 
 REM The LSP switch (drag-lint-switch.exe) ships beside the engine and was never built

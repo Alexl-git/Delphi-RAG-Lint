@@ -1,0 +1,82 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170nGaps168DbTaintTest.T1Gaps168DbTaintCheck
+	.T1 default config: exactly the HIT lines fire
+	.T1 every finding is a weak source (warning)
+	.T2 FieldByName(..).AsString is reported as TField.AsString
+	.T3 opt-out: taint.disable of the db-field-* rows silences them
+	.T4 catalogue: 6 db-* rows, none "enabled": false
+	.T5 library mode (refs.external_target): exactly the HIT lines fire
+	.T6 DB column -> ShellExecute: no taint-command-injection finding
+	.T6 DB column -> file path: no taint-path-traversal finding
+	.T6 fixture names 1 NOCMD, 1 NOPATH, 1 CMDHIT, 1 PATHHIT line
+	.T6 positive control: a non-DB source still reaches ShellExecute
+	.T6 positive control: a non-DB source still reaches a file path
+	.T7 catalogue: every db-* row has categories [sql] only
+	.fixture index built
+	.fixture names 3 HIT and 2 CONTROL lines
+@TDLT170nProfileCallsIdentityTest.T1ProfileCallsIdentityCheck
+	.I1
+	.I1-control
+	.S1-empty
+	.S1-full
+	.S1-missing
+	.S1-unknown
+	.S1-zero
+	.T1
+	.T2
+@TDLT170nV152FuscopeUsagesScopeTest.T1V152FuscopeCheck
+	.E1 --scope everywhere: One + Two + Three
+	.G1 --scope group: One + Two, not Three
+	.G2 --scope group lists the two databases it read
+	.M1 MCP find_usages at A.Run: scope symbol bound to TAlpha.Run, one call row
+	.M2 MCP find_usages scope everywhere: Delta (third project) is listed
+	.P0 bare --name Run answers both of One's declarations (unchanged)
+	.P1 bare name with no position reports the scope it answered: project
+	.R1 --scope project at A.Run: every Run of One (2 decls, 3 calls)
+	.S1 default at A.Run binds TAlpha.Run only
+	.S2 default at A.Run: one call, scope symbol
+	.S3 --scope symbol at B.Run binds TBeta.Run with its two calls
+	.S4 a qualified --name is bound: scope symbol, TAlpha.Run only
+	.S5 on the implementation header of TAlpha.Run: bound to it, one call
+	.X1 unknown scope: exit 2, names the four words
+@TDLT170nV152RenfactTest.T1V152RenfactCheck
+	.c1 named indexed property: Bag.Items[0].Kind -> -
+	.c2 own index only: Shelf.Bags[0].FirstKind -> -
+	.c3 non-default indexed: Shelf.Slots[0].Kind -> -
+	.c4 array and string: 'array ', Arr[0].Kind -> - -
+	.c5 library list heritage: List[0].Kind -> -
+	.c6 own property by name: Result:= Items[0].Kind -> -
+	.c7 library field: Result:= FList[pIndex] -> -
+	.d1 default read: 'default ', Bag[0] -> RfTypes.TBag.Items/read
+	.d10 field default: Result:= FBag[pIndex] -> RfTypes.TBag.Items/read
+	.d11 default as an argument: List.Add(Bag[0]) -> RfTypes.TBag.Items/read
+	.d12 array target, default rhs: Arr[0]:= Bag[0] -> - RfTypes.TBag.Items/read
+	.d2 default write: Bag[0]:= TItem.Create(6) -> RfTypes.TBag.Items/write
+	.d3 inherited default: 'inherited ', Child[0] -> RfTypes.TBag.Items/read
+	.d4 property then default: Shelf.Bag[0].Kind -> RfTypes.TBag.Items/read
+	.d5 own index then default: Shelf.Bags[0][0].Kind -> - RfTypes.TBag.Items/read
+	.d6 two-index default: N:= Grid[1, 2] -> RfTypes.TGrid.Cells/read
+	.d7 nested defaults: Rack[0][0].Kind -> RfTypes.TRack.Bags/read RfTypes.TBag.Items/read
+	.d8 interface default: Row[3] -> RfTypes.IRow.Values/read
+	.d9 Self default: Result:= Self[0].Kind -> RfTypes.TBag.Items/read
+	.f0 index-access refs are written (got 25)
+	.f1 find-callers SetItem names RunAll (the implicit write)
+	.r1 rename plan edits exactly the 3 named sites (got 3)
+	.u1 usages RfTypes.TBag.Items reads 11 (got 11)
+	.u2 usages RfTypes.TBag.Items writes 1 (got 1)
+@TDLT170nV156G41Test.T1V156G41Check
+	.--cap 2 draws the two largest units (HA, HC), Hidden=1
+	.PC-1 variant (HA 2 ifs, HC 30 ifs): the hottest unit is HC (cc 31, high fill), HA falls to the low fill
+	.PC-2 the pin comparer rejects the table with HA fill changed
+	.PC-3 variant (HB grows to 200 lines): HB has the largest area
+	.area order follows the sizes: HA>HC>HB
+	.areas are proportional to the line counts within 15 percent
+	.csv: HA hottest routine WorkHA with cyclomatic 25
+	.fixture HA is 40 lines on disk
+	.fixture HB is 18 lines on disk
+	.fixture HC is 27 lines on disk
+	.hotspots exits 0
+	.meta: Units=3, Hot=1, Hidden=0, Findings=not stored
+	.sizes, complexities and fills equal the pinned table
+	.the chart states that no findings are stored

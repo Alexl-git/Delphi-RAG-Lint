@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV230cqsmemo23CqsMemoTest.V230cqsmemo23Check
+	.index
+	.qnwe_counter_fires
+	.qnwe_flush_fires
+	.qnwe_memo_global_fires
+	.qnwe_memo_silent
+	.qnwe_memo_sqlread_silent
+	.qnwe_public_field_fires
+	.sqfm_bool_command_silent
+	.sqfm_counter_fires
+	.sqfm_flush_fires
+	.sqfm_memo_global_fires
+	.sqfm_memo_silent
+	.sqfm_memo_sqlread_silent
+	.sqfm_public_field_fires
+	.sqfm_verb_nonbool_fires

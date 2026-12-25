@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230SitesFileTest.T1_ControlDefaultAsksTheDoubtfulSite
+TDLV230SitesFileTest.T2_ListedSiteIsAskedAndStored
+TDLV230SitesFileTest.T3_OnlyListedSitesAreAsked
+TDLV230SitesFileTest.T4_BlankAndDuplicateLines
+TDLV230SitesFileTest.T5_BadLinesAreRefused
+TDLV230SitesFileTest.T6_ConflictsAreRefused
+TDLV230SitesFileTest.T7_LibrarySourceSiteIsAsked

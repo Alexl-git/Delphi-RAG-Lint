@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTails167DotDefault.ExpandedDefaultIsTaken
+TDLTails167DotDefault.SharedDefaultIsInstallerFolder
+TDLTails167DotDefault.UnsetVariableStaysLiteral
+TDLTails167PurityStamp.DatabaseWriteMovesStamp
+TDLTails167PurityStamp.EmptyWalTouchKeepsStamp
+TDLTails167PurityStamp.FullWalTouchKeepsStamp
+TDLTails167PurityStamp.MissingWalStampsDash
+TDLTails167PurityStamp.WalGrowthMovesStamp
+TDLTails167PurityStamp.WalResetMovesStamp

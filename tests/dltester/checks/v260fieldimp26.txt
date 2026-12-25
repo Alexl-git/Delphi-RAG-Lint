@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260ExcelWrite.BentReadBackFails
+TDLV260ExcelWrite.OwnGroupPasses
+TDLV260ExcelWrite.ResumeGroupPasses
+TDLV260ExcelWrite.WriteGroupPasses
+TDLV260FieldTextSize.DomainSizeAndPrecedence
+TDLV260FieldTextSize.ForeignGeneratorIsReportedAndKept
+TDLV260FieldTextSize.KeyColumnIsNotABlob
+TDLV260FieldTextSize.LookalikeGeneratorIsReported
+TDLV260FieldTextSize.NoneRemovesTheSavedSize
+TDLV260FieldTextSize.SecondImportKeepsTheSize
+TDLV260FieldTextSize.SizeAndTextAreApplied
+TDLV260FieldTextSize.TooSmallSizeWarns
+TDLV260FieldTextSize.UnknownNamesAreRefused

@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210crovlverbTest.Apply_RefusedWritesNothing
+TDLV210crovlverbTest.Apply_ShopCompilesAndOutputIsUnchanged
+TDLV210crovlverbTest.BodyArgs_SplitAtTopLevelCommasOnly
+TDLV210crovlverbTest.Json_DescribesThePlan
+TDLV210crovlverbTest.PlanRunsLeaveTheSourcesUnchanged
+TDLV210crovlverbTest.Plan_PrintsTheEdits
+TDLV210crovlverbTest.PreviewJson_IsRefactorPreview1
+TDLV210crovlverbTest.RefusedAmbiguousCall_ExitsTwoWithTheCode
+TDLV210crovlverbTest.RefusedPublishedMethod_ExitsTwoWithTheCode
+TDLV210crovlverbTest.Tool_ApplyArgumentIsRefused
+TDLV210crovlverbTest.Tool_IsListedPlanOnly
+TDLV210crovlverbTest.Tool_RefusalIsADocument
+TDLV210crovlverbTest.Tool_SameAsCli
+TDLV210crovlverbTest.UsageErrors_ExitTwo

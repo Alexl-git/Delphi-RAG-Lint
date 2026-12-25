@@ -1,0 +1,115 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV170tOutputCapsTest.T1V170tCapsCheck
+	.C1 outline (no option): local_var and param rows are still there
+	.C10 query unit-usage --json --limit 1: an array of one, the note on stderr
+	.C2 outline --no-locals: neither kind, the class and its method stay
+	.C3 outline --kind method: only method rows
+	.C4 outline --limit 2: two rows, then how many matched
+	.C5 outline --format json --limit 2: an array of two, the note on stderr
+	.C6 usages --json (no option): no "limit" / "totals" keys
+	.C7 usages --json --limit 1: each group at most one row, totals carry the full counts
+	.C8 query unit-usage (no option): every importer listed
+	.C9 query unit-usage --limit 1: one importer, a note, the summary still counts all
+	.SANITY: fixture indexed
+@TDLV170tPluginLibraryTimeoutGuardTest.T1V170tTimeoutCheck
+	.H   LintBudgetHarness.dpr builds (Win64)
+	.H   a name merely containing library- -> 8000 ms
+	.H   all 7 cases ran and passed
+	.H   harness exit code 0
+	.H   library budget is twice the project budget
+	.H   library test is case-insensitive -> 16000 ms
+	.H   no owning index -> 8000 ms
+	.H   only the FILE name counts, not a library-* folder -> 8000 ms
+	.H   platform library index -> 16000 ms
+	.H   project index -> 8000 ms
+	.S1  live runner: the lint run is given LintChildTimeoutMs(...)
+	.S1b live runner: no private CLiveLintTimeoutMs budget left
+	.S2  LSP server: the --full-rules budget comes from LintChildTimeoutMs
+	.S2b LSP server: no budget literal of its own
+	.S3  drag-lint.dpr lists DRagLint.Core.LintBudget
+	.S3b dclDragLintWizard.dpk contains DRagLint.Core.LintBudget
+@TDLV170tRecvAgreedVisibleTest.T1V170tAgreedCheck
+	.A1 uSee L.Free -> System.TObject.Free
+	.A2 CONTROL uAll L.Free stays unbound: the visible Lib.C TList has an unknown parent
+	.A3 uSee L.Add (uses Lib.A, Lib.B) -> Lib.B.TList.Add: the unit used LAST declares the name
+	.A3b CONTROL uSeeRev L.Add (uses Lib.B, Lib.A) -> Lib.A.TList.Add: the uses ORDER decides, not a fixed pick
+	.A4 uAlias L.Free on a generic alias (TAccList = TList<Integer>, no ancestor row) -> System.TObject.Free
+	.A5 uAlias L.Add on TList<Integer> -> Lib.G.TList.Add: only Lib.G declares a ONE-parameter TList
+	.V app index built
+	.V library index built
+	.V the sites were read
+@TDLV170tRecvHelperReceiversTest.T1V170tHelperCheck
+	.D01a uD01 LIni.ReadBoolean -> local edge uIniHelp.TMemIniFileHelper.ReadBoolean
+	.D01b uIniHelp LIni.ReadBoolean -> local edge uIniHelp.TMemIniFileHelper.ReadBoolean
+	.D01c uD01 LIni.ReadInteger -> external System.IniFiles.TCustomIniFile.ReadInteger
+	.D01d uD01 LIni.ReadString -> external System.IniFiles.TMemIniFile.ReadString
+	.D01e CONTROL uD01 LIni.ReadHidden stays unbound
+	.D01f CONTROL uD01 LIni.NoSuchIni stays unbound
+	.D01g CONTROL uD01No LIni.ReadBoolean stays unbound
+	.D01h CONTROL uD01Two LIni.ReadBoolean stays unbound
+	.D05a uD05 S.Split -> external System.SysUtils.TStringHelper.Split
+	.D05b uD05 S.Trim.LastIndexOf -> external System.SysUtils.TStringHelper.LastIndexOf
+	.D05c uD05 B.ToString -> external System.SysUtils.TBooleanHelper.ToString
+	.D05d CONTROL uD05 S.NoSuchStr stays unbound
+	.D05e CONTROL uD05No S.Split stays unbound
+	.D05f CONTROL uD05Two S.Split stays unbound
+	.V app index built
+	.V library index built
+	.V the sites were read
+@TDLV170tRecvIntrinsicLateboundTest.T1V170tIntrinsicCheck
+	.C1 B.Click -> external Lib.Controls.TButtonX.Click, kind ''
+	.C2 TStrX.Create -> external Lib.Controls.TStrX.Create, kind ''
+	.C3 CONTROL TNope.Create stays unbound
+	.C4 CONTROL TBytes.Nothing stays unbound
+	.C5 CONTROL B.OnClick member-access twin keeps the plain property binding
+	.D08 intrinsic = 4 (TBytes.Create, TArray<Integer>.Create, TArray<string>.Create beside a non-generic TArray class, TBytes = SysUtils.TBytes in a used unit; not TBytes.Nothing, not TNope.Create)
+	.D08a TBytes.Create -> external System.@intrinsic.DynArray.Create, kind 'intrinsic'
+	.D08b TArray<Integer>.Create -> external System.@intrinsic.DynArray.Create, kind 'intrinsic'
+	.D08c TArray<string>.Create -> external System.@intrinsic.DynArray.Create, kind 'intrinsic'
+	.D08d TBytes.Create in uGo2 (Spring-style TBytes = SysUtils.TBytes visible) is intrinsic too -- 2 sites
+	.D10 late-bound = 2 (B.OnClick property, B.FOnPing field)
+	.D10a B.OnClick -> external Lib.Controls.TButtonX.OnClick, kind 'indirect'
+	.D10b B.FOnPing -> external Lib.Controls.TButtonX.FOnPing, kind 'indirect'
+	.F1 find-callers --name OnClick lists the firing site with mode event
+	.F2 context labels the built-in and the event
+	.V app index built
+	.V library index built
+	.V the resolve receivers line was printed
+	.V the sites were read
+@TDLV170tRecvUndecidableClassesTest.T1V170tUndecidableCheck
+	.D02a uD02Vcl Application.ProcessMessages -> Vcl.Forms.TApplication.ProcessMessages
+	.D02b uD02Vcl Screen.Refresh -> Vcl.Forms.TScreen.Refresh
+	.D02c CONTROL uD02Both Application.ProcessMessages stays unbound
+	.D02d CONTROL uD02None Application.ProcessMessages stays unbound
+	.D02e CONTROL uD02Seen Application.ProcessMessages stays unbound
+	.D03a uD03 N.Free -> System.TObject.Free
+	.D03b uD03 C.Free -> System.TObject.Free
+	.D03c uD03 G.Free -> System.TObject.Free
+	.D03d uD03 S.Free -> System.TObject.Free
+	.D03e uD03 D.Free -> System.TObject.Free
+	.D03f uD03 OD.Free -> System.TObject.Free
+	.D03g uD03 E.ToArray -> Gen.Coll.TEnumerable.ToArray
+	.D03h uD03 L.Free -> System.TObject.Free
+	.D03i CONTROL uD03 N.NoSuchMember stays unbound
+	.D03j CONTROL uD03 R.Free stays unbound
+	.D03k CONTROL uD03 I.Free stays unbound
+	.D03l CONTROL uD03 B.Free stays unbound
+	.D03m CONTROL uD03 LU.Free stays unbound
+	.D03n CONTROL uD03 LR.Free stays unbound
+	.D03o CONTROL uD03 LI.Free stays unbound
+	.D03p uD03 L2.Add -> Old.Classes.TList.Add
+	.D03q uD03 W.Free -> Other.Classes.TTwice.Free
+	.D03r CONTROL uD03 M.Free stays unbound
+	.D04a uD04 System.SysUtils.DeleteFile -> System.SysUtils.DeleteFile
+	.D04b uD04 SysUtils.OnlyInSysUtils -> System.SysUtils.OnlyInSysUtils
+	.D04c uD04 Winapi.Windows.CloseHandle -> Winapi.Windows.CloseHandle
+	.D04d uD04 Windows.CloseHandle -> Winapi.Windows.CloseHandle
+	.D04e uD04 System.Pos -> System.Pos
+	.D04f CONTROL uD04 System.SysUtils.NoSuchRoutine stays unbound
+	.D04g CONTROL uD04 NotUsedUnit.HiddenRoutine stays unbound
+	.D12a uProj FVM.LoadSettings -> a local edge to uProj.TVm.LoadSettings
+	.D12b uProj FList.Free -> System.TObject.Free
+	.V app index built
+	.V library index built
+	.V the sites were read

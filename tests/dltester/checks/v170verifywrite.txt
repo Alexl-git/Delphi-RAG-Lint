@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170VerifyWriteTest.F1_FixBreaksADependant
+TDLV170VerifyWriteTest.F2_FixRefusedInJson
+TDLV170VerifyWriteTest.F3_GoodFix
+TDLV170VerifyWriteTest.F4_NoSettings
+TDLV170VerifyWriteTest.F5_Refusals
+TDLV170VerifyWriteTest.R1_GoodRename
+TDLV170VerifyWriteTest.R2_CollidingRename
+TDLV170VerifyWriteTest.R3_OldErrorDoesNotBlock
+TDLV170VerifyWriteTest.R4_OldErrorAndNewError
+TDLV170VerifyWriteTest.R5_NoSettings
+TDLV170VerifyWriteTest.R6_Timeout
+TDLV170VerifyWriteTest.R7_StrictWritesAVerifiedEdit
+TDLV170VerifyWriteTest.R8_DryRunSaysNothingWasChecked
+TDLV170VerifyWriteTest.R9_LocalRenameChecksOneUnit

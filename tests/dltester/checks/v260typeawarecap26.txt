@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260typeawarecap26CapTest.V260typeawarecap26Check
+	.control: 5 string compares and one float compare are all reported
+	.control: misra drops the string compares
+	.index exits 0
+	.misra reports the same float compares as the full run
+	.the float compare after 250 string compares is reported
+	.the noisy rule still stops at 200 in one file

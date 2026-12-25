@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250UiCallReachTest.UiCallReachCheck
+	.m:db
+	.m:exact
+	.m:file
+	.m:gui
+	.m:marks
+	.m:msg-ask
+	.m:msg-modal
+	.m:never
+	.m:procvar
+	.m:quiet
+	.s:db
+	.s:exact
+	.s:msg

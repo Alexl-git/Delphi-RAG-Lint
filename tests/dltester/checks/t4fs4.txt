@@ -1,0 +1,369 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs4LspC10FeatureParseGuardTest.T1LspC10FeatureParseGuardCheck
+	.--no-preprocess: uLoose gets tokens on the FIRST branch (18-20), as if MYFEATURE were on
+	.SETUP project index built
+	.uLoose: NO token on lines 18-20 (the OPPOSITE branch is active)
+	.uLoose: a token on 22 (begin of the active {$ELSE} body)
+	.uUnit: NO token on the inactive {$ELSE} body (22-24)
+	.uUnit: inlay hint AValue: on the active call (19)
+	.uUnit: no inlay hint on the inactive call (23)
+	.uUnit: tokens produced (begin on 18 kept - POSITIVE CONTROL)
+@TDLT4fs4LspLibraryMarginGuardTest.T1LspLibraryMarginGuardCheck
+	.B1  library-named store: lint does not run the type-aware checker
+	.B1b library-named store: no float-equality-comparison finding
+	.B2  CONTROL: a project-named store runs the type-aware checker
+	.B2b CONTROL: a project-named store reports float-equality-comparison
+	.B3  library store: a child answering after 10000 ms is published (zz-stub-rule)
+	.B3b library store: no fallback to the subset
+	.B4  CONTROL: project store: the same child hits the 8 s budget and falls back
+	.B4b no orphan stub left behind
+	.SANITY: fixture indexed into Fixture.sqlite
+	.SANITY: fixture indexed into library-Fixture.sqlite
+	.SANITY: the library-named store serves the file (store=True, fid>0)
+	.SANITY: the stub child compiled (csc + FullRulesChildStub.cs)
+@TDLT4fs4LspLibraryPrivateOutdirTest.T1LspLibraryPrivateOutdirCheck
+	.a: no fallback notice
+	.a: no library answer
+	.a: stderr names the ignored library
+	.b: fallback notice
+	.b: hover resolves from the defaults library
+	.built fixture indexes
+	.c: hover resolves from the defaults library
+@TDLT4fs4LspLiveBufferGuardTest.T1LspLiveBufferGuardCheck
+	.PREMISE: the disk line contains no dot at all
+	.PREMISE: the identifier is absent from the disk line
+	.built the fixture index
+	.capabilities carry textDocumentSync
+	.closed document falls back to disk (null again)
+	.completion returns items at the unsaved dot
+	.disk file still holds the dotless line
+	.disk-backed hover resolves AlreadySavedMethod
+	.hover returns content for the unsaved symbol
+	.located both probe lines
+	.names TLiveThing.Assign
+	.offers AlreadySavedMethod
+	.offers Assign
+	.offers LiveField
+	.shows the real parameter ASource
+	.textDocumentSync is Full (1)
+	.unsynced buffer position yields nothing
+@TDLT4fs4LspLooseOpenScalingGuardTest.T1LspLooseOpenScalingGuardCheck
+	.4x the lines costs under 6 x the CPU (near-linear)
+	.CONTROL (10000): no pchar-arithmetic on the Integer steps
+	.CONTROL (10000): pchar-arithmetic fires on the one PChar step, after the long block
+	.CONTROL (10000): semanticTokens returns tokens
+	.CONTROL (2500): no pchar-arithmetic on the Integer steps
+	.CONTROL (2500): pchar-arithmetic fires on the one PChar step, after the long block
+	.CONTROL (2500): semanticTokens returns tokens
+	.CONTROL: duplicate-code still streams an over-cap family (450 distinct copies -> 449 findings)
+	.the 10000-line open finished (not killed after 180000 ms)
+	.the 10000-line open uses under 60000 ms CPU
+@TDLT4fs4LspMissingUsesCodeActionGuardTest.T1LspMissingUsesCodeActionGuardCheck
+	.P0 POSITIVE CONTROL: the ambiguous finding is published (names uCsLog2)
+	.P0 POSITIVE CONTROL: the codeAction request was answered
+	.POSITIVE CONTROL: unit already used -> no action
+	.S1 POSITIVE CONTROL: unit already used -> no source action
+	.S1 single resolution -> exactly one source.addMissingImports
+	.S1 source action carries its diagnostic
+	.S1 source edit equals the quickfix edit
+	.S2 ambiguous resolution -> ZERO source.* actions
+	.action title names the unit
+	.edit creates the IMPLEMENTATION uses clause
+	.edit extends the INTERFACE uses clause
+	.edit is 7-bit ASCII + CRLF
+	.implementation-only use: exactly one quickfix
+	.initialize advertises quickfix + both on-save kinds
+	.interface edit lands before the implementation keyword
+	.interface type use: exactly one quickfix
+@TDLT4fs4LspPreprocessGuardTest.T1LspPreprocessGuardCheck
+	.alt-bodies : parity with lint --json
+	.alt-bodies : parser-error count
+	.dead-error (inactive branch) : parity with lint --json
+	.dead-error (inactive branch) : parser-error count
+	.lint (preprocessed) reports none
+	.lint --no-preprocess reports parser-error on the alternative bodies
+	.live-error (POSITIVE CONTROL) : parity with lint --json
+	.live-error (POSITIVE CONTROL) : parser-error count
+	.with-statement published on line 26
+@TDLT4fs4LspProxyLifecycleGuardTest.T1LspProxyLifecycleGuardCheck
+	.A: the child is gone
+	.A: the child was spawned
+	.A: the relay exited
+	.B: the child is gone
+	.B: the child was spawned
+	.B: the relay exited when its client died
+	.C: the child was reaped by the OS, not by our cleanup code
+	.C: the child was spawned
+	.C: the relay is gone
+@TDLT4fs4LspProxyNoticesGuardTest.T1LspProxyNoticesGuardCheck
+	.FAIL: context notice names the failure and exit 3
+	.FAIL: exactly one run for two opens
+	.OK: client sees notice "re-index in progress" first
+	.OK: client sees the notice cleared when the run finished
+	.OK: exactly one run although the file was opened twice
+	.OK: run is index --project A.dproj --db A.sqlite
+	.OK: showMessage "re-index in progress" exactly once
+	.PC: a proxied client receives draglint/context for the opened file
+	.PC: its notice is empty
+	.PC: no re-index run
+	.SAFETY: the marked DB is a fixture under the work dir
+	.SETUP: LspStubServer.exe built
+	.SETUP: fixture indexes built
+@TDLT4fs4LspProxyPreprocessGuardTest.T1LspProxyPreprocessGuardCheck
+	.LspStubServer.exe built
+	.alt-bodies : drag-lint parser-error count
+	.alt-bodies : one merged frame keeps the stub diagnostic
+	.alt-bodies : parity with lint --json
+	.dead-error (inactive branch) : drag-lint parser-error count
+	.dead-error (inactive branch) : one merged frame keeps the stub diagnostic
+	.dead-error (inactive branch) : parity with lint --json
+	.lint (preprocessed) reports none
+	.lint --no-preprocess reports parser-error on the alternative bodies
+	.live-error (POSITIVE CONTROL) : drag-lint parser-error count
+	.live-error (POSITIVE CONTROL) : one merged frame keeps the stub diagnostic
+	.live-error (POSITIVE CONTROL) : parity with lint --json
+@TDLT4fs4LspPublishRespectsDefaultsTest.T1LspPublishRespectsDefaultsCheck
+	.BUILTIN_RULES_OFF_BY_DEFAULT is declared in the rule catalog
+	.CLI `lint` also hides nil-comparison by default (this is the parity being enforced)
+	.CONTROL: `--rule nil-comparison` still reports it on the CLI
+	.CONTROL: drag-lint-lint.json "enabled":["nil-comparison"] republishes it
+	.CONTROL: the default-ON finding in the same file IS still published
+	.CONTROL: the opt-in run still carries the default-ON finding too
+	.every id in the constant is present in the catalogue (not a typo)
+	.nil-comparison is NOT published by default
+	.no literal rule id is appended to DefDisabled anywhere in the CLI
+	.none of them is advertised as default_enabled=true
+	.the CLI consumes it
+	.the CLI verbs loop over the shared constants instead (scan is not vacuous)
+	.the LSP consumes it
+	.the LSP no longer passes a literal False for default-disabled
+	.the constant parsed out of the catalog source is non-empty
+@TDLT4fs4LspReaderGuardTest.T1LspReaderGuardCheck
+	.C1 file byte-identical after the session
+	.C1 header still WAL
+	.C1 hover answers from the project DB (a reader still reads)
+	.C1 no -wal left behind
+	.C1 stderr reports no open failure
+	.C2 file byte-identical
+	.C2 header STILL 1 -- the reader did not rewrite the journal mode
+	.C2 hover still answers
+	.C2 precondition: header byte 18 = 1 (rollback journal)
+	.C3 precondition: v12 fixture created, POPULATED (one files row)
+	.C3 stderr REFUSES the stale DB by name
+	.C3 stderr says a reader does not migrate
+	.C3 the CURRENT DB behind it is still served (hover answers)
+	.C3 the current DB is byte-identical too
+	.C3 the stale DB is byte-identical (NOT migrated by the editor)
+	.C3 the stale DB still says schema 12
+	.PC index on the v12 file exits 0 (it migrates, as a writer should)
+	.PC md5 CHANGED -- so byte-identity above is a real assertion
+	.S0 POSITIVE CONTROL: the scan attributes a .Migrate planted in the constructor
+	.S0a PLANT: a .Migrate inside /// doc-comment, { } (multi-line), (* *), // and a string literal is NOT a site
+	.S0b PLANT: a routine header quoted inside a { } comment does not move the attribution
+	.S0c CONTROL: under the OLD raw-line scan the same plant moves the attribution to the quoted header (S0b is capable of failing)
+	.S1 the scan found .Migrate sites at all (the ephemeral store still migrates its own %TEMP% db)
+	.S2 no .Migrate outside BuildEphemeralStore (the --db loop does not migrate)
+	.S3 found the --db constructor
+	.S4 the --db constructor opens each store READ-ONLY (OpenReaderStore(Path) -> Create(APath, ...True))
+	.V1 fixture index exits 0
+	.V2 fixture has NO pending -wal
+	.V3 fixture is WAL (header byte 18 = 2)
+	.V4 fixture is POPULATED (files rows > 0), not merely present
+@TDLT4fs4LspRemoveUnusedImportsCodeActionGuardTest.T1LspRemoveUnusedImportsCodeActionGuardCheck
+	.N1 POSITIVE CONTROL: the quickfix is still offered
+	.N1 buffer newer than index (DeadProc just typed) -> NO source action
+	.N1 fixture: the buffer differs from disk
+	.N1 gate line: buffer=False
+	.N2 POSITIVE CONTROL: the quickfix is still offered
+	.N2 gate line: buffer=True fresh=False
+	.N2 stale index (sibling touched) -> NO source action
+	.N3 POSITIVE CONTROL: the gate was open (so only the exclusion stopped it)
+	.N3 POSITIVE CONTROL: uDead is still reported, at INFO severity (L-RULE 734663bb)
+	.N3 initialization section -> NO source action
+	.N3 no warning-level finding for the init-section unit
+	.N4 POSITIVE CONTROL: lint reports uDead inside the {$IFNDEF}
+	.N4 POSITIVE CONTROL: the quickfix is still offered
+	.N4 gate line: directive=True
+	.N4 {$ directive in the uses clause -> NO source action
+	.N5 POSITIVE CONTROL: one source action (for uDeadImport)
+	.N5 POSITIVE CONTROL: uDeadImport in the same clause IS reported
+	.N5 the source action keeps uWidgets and drops uDeadImport
+	.N5 uWidgets (used by the .dfm only) is not reported
+	.P1 POSITIVE CONTROL: lint --fix changed the file
+	.P1 POSITIVE CONTROL: lint reports uDead as unused
+	.P1 applied edit equals lint --fix output byte for byte
+	.P1 fresh index, buffer = disk -> exactly one source.removeUnusedImports
+	.P1 gate line on stderr: buffer=True fresh=True
+	.P1 the edit removes uDead and keeps uOther
+	.P2 light bulb (no only) -> no source action
+	.P2 light bulb offers the Remove unused unit quickfix
+	.P2 quickfix makes the same text
+@TDLT4fs4LspRenameGuardTest.T1LspRenameGuardCheck
+	.S7: prepareRename with the cursor on the last letter after non-ASCII chars answers the Foo token
+	.S7: rename succeeds when a non-ASCII char precedes the name on a call line
+	.S7: rename with the cursor on the last letter after non-ASCII chars succeeds
+	.S7: the call-line edit is at the UTF-16 column of Foo
+	.applying the edits back-to-front yields the fixture with Compute renamed to Calc
+	.fixture indexed
+	.initialize advertises renameProvider.prepareProvider
+	.prepareRename on Compute: placeholder Compute
+	.prepareRename on whitespace answers null
+	.prepareRename range is the Compute token
+	.prepareRename with malformed params answers null
+	.rename after a ref moved on disk: refused -32803 "out of date"
+	.rename after the declaration moved sideways on disk: refused -32803 "out of date"
+	.rename of a zero-ref field: exactly 1 edit at its declaration
+	.rename on whitespace: error -32803
+	.rename to COMPUTE is not an error
+	.rename to COMPUTE: 5 TextEdits (= CLI rename --json count 5)
+	.rename to COMPUTE: every newText is COMPUTE
+	.rename to COMPUTE: every range is one line, length 7
+	.rename to COMPUTE: one uri, the fixture
+	.rename to COMPUTE: positions = decl name token, 3 calls, impl header
+	.rename to Calc is not an error
+	.rename to Calc: 5 TextEdits (= CLI rename --json count 5)
+	.rename to Calc: every newText is Calc
+	.rename to Calc: every range is one line, length 7
+	.rename to Calc: one uri, the fixture
+	.rename to Calc: positions = decl name token, 3 calls, impl header
+	.rename to a non-identifier (1bad): error -32803
+	.rename to an existing sibling (Init): error -32803
+	.rename to begin: error -32803 naming reserved
+	.rename to calc is not an error
+	.rename to calc: 5 TextEdits (= CLI rename --json count 5)
+	.rename to calc: every newText is calc
+	.rename to calc: every range is one line, length 7
+	.rename to calc: one uri, the fixture
+	.rename to calc: positions = decl name token, 3 calls, impl header
+	.rename with a non-object textDocument/position or none: error -32602 (id 21)
+	.rename with a non-object textDocument/position or none: error -32602 (id 22)
+	.rename with a non-object textDocument/position or none: error -32602 (id 23)
+	.server wrote nothing: fixture bytes unchanged
+	.server wrote nothing: no .bak file
+	.the methods answered (not -32601)
+@TDLT4fs4LspSemanticTokensGuardTest.T1LspSemanticTokensGuardCheck
+	.CONTROL: the 20k-line request returns tokens
+	.S5: the declared name AFTER a multi-line comment continuation gets its declaration token (not the word in the comment)
+	.class token at TThing with the declaration bit
+	.comment token on the comment line
+	.data is a multiple of 5 and non-empty
+	.every delta is non-negative
+	.fixture indexed
+	.initialize advertises semanticTokensProvider.full = true
+	.keyword token at (0,0) len 4 (unit)
+	.legend.tokenModifiers = [declaration]
+	.legend.tokenTypes in the exact order
+	.method token at Thrice in the class declaration
+	.multi-line comment split per line (2 tokens, full line widths)
+	.no two tokens overlap
+	.number token of len 2 at 42
+	.string token of len 5 at the literal
+	.the 20k-line request finishes under 6000 ms
+	.the method is answered (not -32601)
+	.unknown file answers {data: []} (not an error)
+@TDLT4fs4LspSemanticTokensLoneCrGuardTest.T1LspSemanticTokensLoneCrGuardCheck
+	.CRLF control: begin keyword on line 6
+	.CRLF control: tokens are produced
+	.fixture holds lone CRs (bytes)
+	.lone-CR file: begin keyword on line 6
+	.lone-CR file: token list identical to the CRLF file
+@TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck
+	.STDERR carries the FATAL, so the client channel can show it
+	.STDOUT is empty -- nothing was injected into the JSON-RPC stream
+	.a fatal breadcrumb was appended beside the exe
+	.every Writeln in Run is ErrOutput or allow-listed
+	.exit code is still 3 (behaviour unchanged, only the channel moved)
+	.found the Run implementation
+	.the FATAL catch-all writes to ErrOutput
+	.the allow-listed write still exists (scan is not vacuous)
+	.the breadcrumb names the command and the exception
+	.the unknown-command branch writes to ErrOutput
+@TDLT4fs4LspSwitchParamsGuardTest.T1SwitchParamsCheck
+	.--off removes the entry again
+	.--on succeeded
+	.--params is an accepted argument
+	.Parameters is NON-EMPTY
+	.Parameters is exactly what was passed
+	.an entry was created under the scratch root
+	.the same entry also recorded the --exe path (value FileName)
+	.the scratch reg-root is NOT the real Embarcadero LSP key
+@TDLT4fs4LspSwitchVscodeGuardTest.T1SwitchVscodeCheck
+	.--off again exit 1
+	.--off exit 0
+	.--off exit 2 as well
+	.--off without mcp.json exit 1
+	.--on --template exit 0
+	.--on again exit 1
+	.--on exit 0
+	.--on exit 2
+	.--on exit 3
+	.--on without .vscode exit 3
+	.--status exit 0
+	.--status says mcp.json absent and delphi-lsp absent
+	.--status without mcp.json exit 0
+	.backup is the whole original file
+	.backup name is mcp.json.draglint-yyyymmdd-hhmmss.bak
+	.bytes unchanged
+	.clean message, no exception
+	.delphi-lsp gone
+	.delphi-lsp restored JSON-equal
+	.delphi-lsp: present
+	.entry from template
+	.inputs survived
+	.message names --template
+	.mtime unchanged
+	.no .vscode created
+	.no second backup
+	.no stray files beside ws
+	.one .bak written
+	.other kept
+	.other server JSON-equal
+	.other still JSON-equal
+	.reports Code.exe count
+	.status says absent
+@TDLT4fs4LspTargetCompilerGuardTest.T1LspTargetCompilerGuardCheck
+	.BAD (PC): is-not-operator published at the default 37
+	.BAD: draglint/context notice names the target
+	.BAD: showMessage names the target, once
+	.CFG: config 10.3 beats the client's 13
+	.CFG: config 10.3 drops is-not-operator
+	.CTX: 10.3 from L.dlcontext.json drops is-not-operator
+	.DEF (PC): is-not-operator published at 37
+	.INIT (PC): 13 keeps is-not-operator
+	.INIT: 10.3 drops is-not-operator
+	.SET: last publish has no is-not-operator
+	.SET: re-published (2 publishes)
+	.SETUP: fixture index built
+	.START: --target-compiler 10.3 drops is-not-operator
+	.START: --target-compiler 13 beats the client's 10.3
+@TDLT4fs4LspTypeDefinitionGuardTest.T1LspTypeDefinitionGuardCheck
+	.Count: Integer (RTL type, not in the index) -> []
+	.field FFoo: TFoo -> the TFoo class line
+	.fixture indexed
+	.function Make: TFoo -> the TFoo class line
+	.initialize advertises typeDefinitionProvider
+	.local Foo: TFoo at a use site -> the TFoo class line
+	.local Obj: TBar -> the TBar class line (differs from the TFoo answers)
+	.on the type name TFoo -> its own declaration
+	.typeDefinition answered (not -32601)
+	.unindexed file -> []
+	.whitespace -> []
+@TDLT4fs4LspTypeHierarchyGuardTest.T1LspTypeHierarchyGuardCheck
+	.a stale item answers [] not an error
+	.fixture indexed
+	.initialize advertises typeHierarchyProvider
+	.prepare answered (not -32601)
+	.prepare on TMid: one item named TMid
+	.prepare on a routine name -> null
+	.prepare on whitespace -> null
+	.subtypes(TBase) = [TMid] (direct only, TLeaf is not a child)
+	.subtypes(TLeaf) = []
+	.supertypes(TBase) = [IShape] (TInterfacedObject, outside the index, is left out)
+	.supertypes(TMid) = [TBase]
+@TDLT4fs4LspUnownedLabelGuardTest.T1LspUnownedLabelGuardCheck
+	.A: every source is exactly "drag-lint"
+	.B: every source is "drag-lint (unowned)"
+	.PC: owned file publishes a with-statement finding
+	.PC: unowned file publishes a with-statement finding
+	.SETUP: owned index built

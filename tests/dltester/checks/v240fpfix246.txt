@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240fpfix246EffectFpTest.V240fpfix246Check
+	.index
+	.p1_non_boolean_fires
+	.p1_param_plus_field_fires
+	.p1_param_plus_global_fires
+	.p1_parse_chain_silent
+	.p2_global_fires
+	.p2_lazy_chain_getter_silent
+	.p2_lazy_getter_silent
+	.p2_second_field_fires
+	.p2_unguarded_callee_fires

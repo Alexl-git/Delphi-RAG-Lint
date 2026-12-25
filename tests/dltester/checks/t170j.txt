@@ -1,0 +1,48 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170jPpDeclaredNoLibraryTest.T1PpDeclaredCheck
+	.1 a BARE unknown name stays False
+	.1 no library, shape A takes THEN
+	.1 no library, shape B takes ELSE (consistent with A)
+	.1 no library, shape C keeps its only branch
+	.1 same-file constant still answered
+	.2 --library-db none: same branches as no library
+	.3 CONTROL library: a library symbol is declared
+	.3 CONTROL library: shape A takes ELSE
+	.3 CONTROL library: shape B takes THEN
+	.3 CONTROL library: shape C is dropped
+	.4 CONTROL target 12, no library: shape A takes ELSE
+	.4 CONTROL target 12, no library: shape B takes THEN
+	.5 CONTROL library: no assumption reported
+	.5 CONTROL library: the rule is on (bare hint fires)
+	.5 CONTROL the bare unknown keeps its "cannot resolve" hint
+	.5 no library: pp-unresolved-if names the assumption
+	.library DB built
+	.nolib index exit 0
+	.none index exit 0
+	.old index exit 0
+	.withlib index exit 0
+@TDLT170jUnitNotInDprClosureTest.T1UnitNotInDprCheck
+	.L1 UVendor (library include root) NOT reported
+	.L4 lint-all --db, no --project: UVendor (library) NOT reported
+	.L5 lint --project: UVendor (library) NOT reported
+	.L6 index --project report does not name UVendor (library)
+	.P1 positive control: no include -> UVendor reported
+	.P2 positive control: --disable -> nothing
+	.T1 UDeep (transitive, own root) reported
+	.T2 UMid (own root) reported
+	.T3 UShared (outside root, not library) reported once
+	.T4 POSITIVE CONTROL: the inferred run reports the own-root UDeep too
+	.T4 lint-all --db, no --project (project inferred): UShared reported once
+	.T5 lint --project (project-level run): UShared reported once
+	.T6 index --project report names UShared once
+@TDLT170jV159UsesfixTest.T1UsesfixCheck
+	.N: --apply left Orders.pas byte-identical
+	.N: the move is skipped
+	.N: the reason is the verify, with the compiler E2003 (not F2613)
+	.R: --apply reports 1 move
+	.R: AppMain is in the implementation uses
+	.R: dry run MOVES AppMain (relative --project)
+	.R: no F2613 / skip line for AppMain
+	.R: the built Shop.exe runs
+	.R: the copy BUILDS with dcc64 (Shop.exe written)

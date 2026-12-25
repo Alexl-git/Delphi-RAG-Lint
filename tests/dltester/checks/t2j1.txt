@@ -1,0 +1,234 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT2j1Cha1Test.J1Cha1Check
+	.PC-1
+	.PC-2
+	.PC-3
+	.PC-4
+	.dm-cells
+	.dm-counts
+	.dm-exit
+	.index
+	.ms-counts
+	.ms-exit
+	.ms-table
+@TDLT2j1DfmrTest.J1DfmrCheck
+	.god
+	.god-ctl
+	.off-god
+	.off-overlap
+	.overlap
+	.overlap-ctl
+	.thr3
+	.thr3-ctl
+@TDLT2j1ExtA1Test.J1ExtA1Check
+	.B1-Abort
+	.B1-RaiseLast
+	.B1-no-System.SysUtils.Beep
+	.B1-no-System.SysUtils.TAborter.Abort
+	.B1-no-uExtA1.Abort
+	.B1-no-uExtA1.Plain
+	.B1-no-uExtA1.TWorker.Go
+	.B1-total
+	.B1-uExtA1.Fail
+	.B1-uExtA1.TWorker.Stop
+	.B2-no-A
+	.B2-no-Id
+	.B2-tag
+	.B2-tagsig
+	.B2-total
+	.B2-uExtA1.TShape.Height
+	.B2-uExtA1.TShape.Inner
+	.B2-uExtA1.TShape.Outer
+	.B2-uExtA1.TShape.Radius
+	.B2-uExtA1.TShape.Width
+	.B8-System.SysUtils.RaiseLastOSError.LastError
+	.B8-all
+	.B8-uExtA1.Fail.AText
+	.B8-uExtA1.Modes.AConst
+	.B8-uExtA1.Modes.AOut
+	.B8-uExtA1.Modes.ARef
+	.B8-uExtA1.Modes.ARef2
+	.B8-uExtA1.Modes.AVal
+	.B8-uExtA1.Modes.AVar
+	.B8-uExtA1.Plain.X
+	.B8-uExtA1.Plain.Y
+	.B8-uExtA1.TWorker.Go.ACount
+	.B8-uExtA1.TWorker.Stop.AWhy
+	.B8-uExtA1.UseCalls.DS
+	.C1-FieldByName|DS|0/1|const|FLD_NAME
+	.C1-FieldByName|DS|0/1|string|CODE
+	.C1-FieldValues|DS|0/1|string|QTY
+	.C1-Format||0/2|string|%s's
+	.C1-Locate|DS|0/3|string|A;B
+	.C1-Locate|DS|1/3|number|5
+	.C1-Plain||0/2|number|1
+	.C1-Plain||1/2|number|-2
+	.C1-SetKind|Other|0/2|const|TKind.kB
+	.C1-nextline
+	.C1-owner
+	.C1-refs
+	.C1-total
+	.index
+@TDLT2j1ExtAttrTest.J1ExtAttrCheck
+	.A1-args
+	.A1-bare
+	.A1-eleven
+	.A1-full
+	.A1-list
+	.A1-qual
+	.A1-qual-args
+	.A1-qual-full
+	.A1-qual-list
+	.A2-arg
+	.A2-nocall
+	.A3-Inject
+	.A3-InjectAttribute
+	.A3-NamedAttribute
+	.A4-control
+	.A4-unknown
+	.A5
+	.control
+	.index
+	.markers
+@TDLT2j1ExtB2Test.J1ExtB2Check
+	.H-Bare
+	.H-Log
+	.H-NestInner
+	.H-NestOuter
+	.H-Result
+	.N-After
+	.N-AfterCtl
+	.N-Literal
+	.N-Member
+	.N-MemberCtl
+	.N-NestOuter
+	.N-NestShadow
+	.N-Outside
+	.N-OutsideCtl
+	.R-BareRaise
+	.R-FmtInt
+	.R-FmtStr
+	.R-Qualified
+	.R-RaiseArg
+	.R-RaiseVar
+	.R-Reraise
+	.R-Wrap
+	.index
+	.lines
+	.markers
+	.rows
+@TDLT2j1ExtC1Test.J1ExtC1Check
+	.AfterSwallow
+	.Always
+	.BothBranches
+	.CaseElse
+	.CaseNoElse
+	.Conditional
+	.Create
+	.EarlyExit
+	.ExitValue
+	.FreeOut
+	.FreeOutMaybe
+	.Lambda
+	.Loops
+	.NilWrite
+	.OldStyle
+	.Partial
+	.RaisePath
+	.SelfDot
+	.Shadow
+	.Swallow
+	.TryExceptBody
+	.TryExceptBoth
+	.TryFinally
+	.VACUITY
+	.WithOpaque
+@TDLT2j1ExtC2Test.J1ExtC2Check
+	.C1
+	.C1-ref
+	.C2
+	.C3
+	.D1
+	.D2
+	.D3
+	.E1
+	.E1-bind
+	.E2
+	.M1
+	.M1-bind
+	.M1-ref
+	.M2
+	.M3
+	.M4
+	.N1
+	.N2
+	.N3
+	.N4
+	.N5
+	.P1
+	.P2
+	.P3
+	.P4
+	.R1
+	.T1
+	.T2
+	.T2-unproven
+	.VAC-index
+	.VAC-log
+	.VAC-rows
+@TDLT2j1Fa1Test.J1Fa1Check
+	.default
+	.eleven
+	.fires #1
+	.fires #10
+	.fires #11
+	.fires #2
+	.fires #3
+	.fires #4
+	.fires #5
+	.fires #6
+	.fires #7
+	.fires #8
+	.fires #9
+	.index
+	.lintFile
+	.lone
+	.oldHint
+	.oldWarn
+	.once
+	.rules
+	.sevHint
+	.sevWarn
+	.silent
+@TDLT2j1Fa2CfgTest.J1Fa2CfgCheck
+	.control
+	.else
+	.elseFirst
+	.elseSecond
+	.result
+@TDLT2j1Fa2Test.J1Fa2Check
+	.NEG-CLASS
+	.NEG-LITERAL
+	.NEG-NOSINK
+	.NEG-SANITISED
+	.NEG-UNREACHABLE
+	.POS-ANCESTOR
+	.POS-ANCESTOR-msg
+	.POS-ANCESTOR-sev
+	.POS-HOPS
+	.POS-HOPS-msg
+	.POS-HOPS-sev
+	.POS-LOCAL
+	.POS-LOCAL-msg
+	.POS-LOCAL-sev
+	.POS-PARAM
+	.POS-PARAM-msg
+	.POS-PARAM-sev
+	.POS-SAME
+	.POS-SAME-msg
+	.POS-SAME-sev
+	.control
+	.ctlOrdinary
+	.noRaise
+	.six

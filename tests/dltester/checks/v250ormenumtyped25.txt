@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250EnumTyped25.BinReadUsesFromByteWithNamedCheck
+TDLV250EnumTyped25.ControlContiguousEnumUnchanged
+TDLV250EnumTyped25.EnumerationSourceUnchanged
+TDLV250EnumTyped25.GeneratedUnitsCompile
+TDLV250EnumTyped25.HelperGeneratedOnceAndHandHelperKept
+TDLV250EnumTyped25.NoMPlusInInterfaceUnit
+TDLV250EnumTyped25.PreambleIsNoHandCode
+TDLV250EnumTyped25.PreambleKeptByteForByteOnApply
+TDLV250EnumTyped25.PropertyIsTheEnumInInterfaceAndClass
+TDLV250EnumTyped25.RoundTripThroughHelperAndBinaryStream
+TDLV250EnumTyped25.SecondUpdateOrmChangesNothing
+TDLV250EnumTyped25.ServerLoadAndSaveWithoutRtti

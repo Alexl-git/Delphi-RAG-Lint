@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169Alias2Test.P2_EightRoutines
+TDLV169Alias2Test.XR1_RecvOnMethodCallOnlySets
+TDLV169Alias2Test.XR2_SelfEscapes
+TDLV169Alias2Test.XR3_AllocAtCreateLeaf
+TDLV169Alias2Test.XR3_AllocJoinsCtorCallEdge
+TDLV169AliasFactsTest.P1_ElevenRoutines
+TDLV169AliasFactsTest.P2_WrapperNamesMatchRaw
+TDLV169AliasFactsTest.X10_PassReturns
+TDLV169AliasFactsTest.X11_ConsumeNoEffect
+TDLV169AliasFactsTest.X2_SameRoutineOneSet
+TDLV169AliasFactsTest.X3_SameRoutineEvents
+TDLV169AliasFactsTest.X4_AcrossCallsArgs
+TDLV169AliasFactsTest.X5_ThroughReturn
+TDLV169AliasFactsTest.X6_UnrelatedApart
+TDLV169AliasFactsTest.X7_KeepStoresIntf
+TDLV169AliasFactsTest.X8_KeepObjStoresObj
+TDLV169AliasFactsTest.X9_KillFrees

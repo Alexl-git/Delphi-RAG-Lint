@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250GodClassVendoredTest.V250GodClassVendoredCheck
+	.g1 vendored (third_party folder) god class: silent by default
+	.g2 positive control: own god class is reported by default
+	.g3 positive control: another rule (missing-doc) still reports inside the vendored unit
+	.g4 control: a folder no signal marks vendored is reported by default
+	.g5 god_class_include_vendored=true: the vendored god class is reported
+	.g6 god_class_include_vendored=true: the own god class is still reported
+	.g7 --lint-third-party: the vendored god class is reported
+	.g8 vendored_folders ["extlib"]: that folder is vendored too, so its god class is silent
+	.g9 control: with vendored_folders the built-in third_party is still vendored and the own class is reported

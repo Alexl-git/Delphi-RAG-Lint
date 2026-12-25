@@ -1,0 +1,33 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171Version20CompareTest.ConverterAcceptsEngine200
+@TDLV171Version20CompareTest.ConverterOrder
+	.1.100.0
+	.1.70.0-alpha
+	.1.70.1-alpha
+	.1.9.9
+TDLV171Version20CompareTest.FingerprintLimbWithoutSuffix
+@TDLV171Version20CompareTest.IndexStampOrder
+	.1.100.0
+	.1.70.0-alpha
+	.1.70.1-alpha
+	.1.71.0-alpha
+	.1.9.0-alpha
+	.1.9.9
+	.2.0.0-alpha
+TDLV171Version20CompareTest.NewerAndEqualControls
+TDLV171Version20CompareTest.PluginIgnoresTheSuffix
+@TDLV171Version20CompareTest.PluginUpdateOrder
+	.1.100.0
+	.1.70.0-alpha
+	.1.70.1-alpha
+	.1.71.0-alpha
+	.1.9.0-alpha
+	.1.9.9
+TDLV171Version20SourcesTest.ConfigToolHasNoOwnVersion
+TDLV171Version20SourcesTest.FrameGuardAccepts200
+TDLV171Version20SourcesTest.NoPatternRequiresAlpha
+TDLV171Version20SourcesTest.PatternSweepControl
+TDLV171Version20SourcesTest.ProductIsNotCalledAlpha
+TDLV171Version20SourcesTest.ProductTextControl
+TDLV171Version20SourcesTest.UsagesFormGuardReads200

@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV250streqfp25bStreqTest.HitLinesParenForm
+@TDLTV250streqfp25bStreqTest.V250streqfp25bCheck
+	.char_apostrophe
+	.char_element
+	.char_var_lhs
+	.char_var_rhs
+	.control_branch
+	.control_char_var
+	.control_element_var
+	.control_literal
+	.control_two_chars
+	.control_vars
+	.lint

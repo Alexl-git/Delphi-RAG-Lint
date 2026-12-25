@@ -1,0 +1,359 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4e9BkGateTest.TT4e9BkGateCheck
+	.B20a REFACTOR_APPLY_STALL_MS is declared and larger than REFACTOR_STALL_MS
+	.B20b Rename apply and Extract Method apply pass it
+	.F1 with --db, no project names the unit: exit 2, REFUSED (no-project), nothing written
+	.F2 control: --no-compile-gate writes unbuilt (exit 0, parens stripped)
+	.F3 control: a loose file with no index is unchanged (exit 0, parens stripped)
+	.M1 gated write: exit 0, the message says ".BCK backup written" and not ".bak"
+	.S0 setup: the after-build parked
+	.S1 shutdown stops it: exit 1 (rolled back), not killed
+	.S2 the tree is byte-identical to before
+@TDLT4e9BkPerfTest.TT4e9BkPerfCheck
+	.B17a --no-stand-down: lint-all finished with the undisturbed run's exit code (not the stand-down 4)
+	.B17b --no-stand-down: no PARTIAL on stderr
+	.B17c --no-stand-down: no control pipe announced (a stand-down cannot reach it)
+	.B17d --no-stand-down: stdout identical to the undisturbed run
+	.B17p POSITIVE CONTROL: without the flag the same run stands down with exit 4
+	.B17r reference run (undisturbed, no flag) finished, not stood down
+	.F0 fixture indexed
+@TDLT4e9BkScopeuiTest.TT4e9BkScopeuiCheck
+	.B31 Location column shows the full path
+	.B31 Search page passes --scope from its scope combo
+	.B39 butterfly no longer blocks on an uncancellable thread
+	.B39 butterfly runs under the progress window
+	.B39 finalization frees the open report text windows
+	.B39 report text window is not owned by Application
+	.B39 stage holds the DB for the run and releases it on done/cancel
+	.ScopeUiHarness builds
+	.harness all pass
+@TDLT4e9CycFixHubsurfaceTest.TT4e9CycFixHubsurfaceCheck
+	.f0 dry run json: exit 0, part r3, recipe hub-surface, mechanical, baseline ok, new unit HubMain.Hub, nothing written
+	.f1 dry run text: the R3 block and the mechanical verdict
+	.f2.1 --apply: exit 0, mechanical, compile ok
+	.f2.2 build 1 (baseline) and build 2 (after the edit) are reported
+	.f2.3 HubMain.Hub.pas written, spokes rewritten
+	.f2.4 re-indexed: the cycles output matches the prediction (no cycle left)
+	.f3 broken rewrite: exit 1, compile error, rolled back, sources byte-identical, no new unit
+	.f4 the group stays: exit 1, refused hub-surface-group-stays; --apply writes nothing
+	.f5 a two-unit knot: exit 1, refused not-hub-shaped
+	.f6 --part with --hub-surface: exit 2
+	.f7 control (O11 not flipped): --fix without the switch is the planner's, not r3
+	.f8 --causes json --hub-surface: the fix commands are the gated cycles --fix --hub-surface
+	.f9 dirty baseline: exit 1, dirty-baseline, nothing written
+@TDLT4e9DfmrenFormRenameTest.TT4e9DfmrenFormRenameCheck
+	.a1 applied: exit 0
+	.a10 no BtnGo token is left outside the caption
+	.a11 compile gate report of build 1 on stderr
+	.a12 compile gate report of build 2 on stderr
+	.a2 the field
+	.a3 the method body
+	.a4 the descendant's code
+	.a5 the other unit's qualified refs
+	.a6 object header in the form
+	.a7 property value in the form
+	.a8 a caption string stays
+	.a9 the descendant form's inherited header
+	.b1 the gate built the program
+	.b2 every form loads, the field and FocusControl bound
+	.c1 refused: exit 2
+	.c2 [name-in-string] at the FindComponent literal
+	.c3 the comment is not a refusal (one occurrence only)
+	.c4 nothing written
+	.d1 [dfm-name-unbound] in the host form
+	.d2 the message names the embedded frame
+@TDLT4e9FincutTest.TT4e9FincutCheck
+	.a.1 the plan cuts fp3a -> fp3b (no finalization-order refusal)
+	.a.2 the step says the finalization order is unchanged and names the .dpr
+	.a.3 JSON: the chosen edge carries final_order with the unchanged line
+	.a.4 the untouched copy builds
+	.a.5 --fix --apply: exit 0, no refusal (compile gate passed)
+	.a.6 the cut is applied and the copy builds (independent msbuild)
+	.a.7 the applied program keeps its init and fin order
+	.a.8 stdout byte-identical; FP3B's name already empty at FP3A's finalization before and after
+	.b.1 the plan cuts fp3a -> fp3b (no finalization-order refusal)
+	.b.2 the step says the finalization order is unchanged and names the .dpr
+	.b.3 JSON: the chosen edge carries final_order with the unchanged line
+	.b.4 the untouched copy builds
+	.b.5 --fix --apply: exit 0, no refusal (compile gate passed)
+	.b.6 the cut is applied and the copy builds (independent msbuild)
+	.b.7 the applied program keeps its init and fin order
+	.b.8 stdout byte-identical; FP3B's name already empty at FP3A's finalization before and after
+	.c.1 fp3a -> fp3b refused: "after the cut `FP3B` is finalized first"
+	.c.2 no unchanged-order line on the refused twin
+	.d.1 refused: the order depends on a conditional uses entry (FP3C.pas:N)
+@TDLT4e9FixcompileTest.TT4e9FixcompileCheck
+	.A control: the Integer target in the same generic routine is still rewritten
+	.A: the fixed generic unit compiles
+	.A: the fixture compiles before the fix
+	.A: the generic-typed method-call arms are left as written
+	.B control: the Integer assignment in the same routine is still rewritten
+	.B: no array-concatenation arm became an if-expression
+	.B: the fixed array unit compiles (no E2010, no F2084)
+	.B: the fixture compiles before the fix
+	.C control: the Integer comparison is still rewritten
+	.C control: the enum comparison is still rewritten
+	.C: every TTSNode comparison is left as written
+	.C: the fixed TTSNode unit compiles (no E2015)
+	.C: the fixture compiles before the fix
+	.D: no doubled grouping pair ((A <> B))
+@TDLT4e9Fixer2Test.TT4e9Fixer2Check
+	.A decline: a try/finally line is left as written
+	.A: `if C then A else begin B; C; end;` puts else / begin on their own lines (the SLZ-S07 shape)
+	.A: `if C then begin A; B; end;` is laid out as a block in one pass
+	.A: a `;` inside a string literal is not a statement end; the trailing comment stays on the last line
+	.A: a line that opens with `else begin` is laid out the same way
+	.A: a three-statement block is laid out the same way
+	.A: an if-else statement followed by another statement is split after the else arm
+	.A: one pass leaves only the declined try/finally line flagged
+	.A: the fixed unit compiles
+	.A: the fixture compiles before the fix
+	.A: three plain statements become three lines in one pass
+	.B decline: a variable needle is left as written (Pos('', S) = 0 but Contains('') is True)
+	.B decline: an empty literal needle is left as written
+	.B decline: an unproven haystack (Copy) is left as written
+	.B: char literal needle, string haystack -> Contains
+	.B: literal needle, <> 0 -> Contains
+	.B: literal needle, LowerCase(..) haystack -> Contains
+	.B: literal needle, member haystack (= 0) -> not Contains
+	.B: literal needle, member haystack (> 0) -> Contains
+	.B: the declined sites are still reported (3)
+	.B: the fixed unit compiles
+	.B: the fixture compiles before the fix
+@TDLT4e9Fixer2bTest.TT4e9Fixer2bCheck
+	.FIn -> In (reserved word) is declined: FIn stays
+	.FIn decline names the reason
+	.FLimit -> Limit (a parameter of the outer routine) is declined
+	.FLimit decline names the outer routine
+	.FRes -> Res (a parameter of the same routine) stays declined
+	.FRes decline names the reason
+	.FSize -> Size (a property inherited from TBase) is declined
+	.FSize decline names the inherited member
+	.FTotal -> Total (a method of the enclosing class) is declined
+	.FTotal decline names the class member
+	.FValue -> Value (a local of the outer routine) is declined
+	.FValue decline names the outer routine
+	.fixture compiles before the fix
+	.positive control: FTemp -> Temp is renamed (decl + both uses)
+	.positive control: local-field-prefix reports FIn
+	.positive control: local-field-prefix reports FLimit
+	.positive control: local-field-prefix reports FRes
+	.positive control: local-field-prefix reports FSize
+	.positive control: local-field-prefix reports FTemp
+	.positive control: local-field-prefix reports FTotal
+	.positive control: local-field-prefix reports FValue
+	.the fixed unit compiles
+@TDLT4e9GateCompileGateTest.TT4e9GateCompileGateCheck
+	.a1 default gate: exit 1
+	.a2 REFUSED (compile-error)
+	.a3 bytes identical
+	.a4 build-2 error line named
+	.b1 dirty baseline: exit 1
+	.b2 REFUSED (dirty-baseline)
+	.b3 first error listed
+	.b4 second error listed
+	.b5 build-1 counts line
+	.b6 bytes identical
+	.b7 fatal F2063 listed too
+	.c1 exit 0
+	.c2 self-assignment removed
+	.c3 build-1 counts
+	.c4 new-message header
+	.c5 H2164 for LCount is new
+	.c6 LOld (both builds) is not new
+	.c7 gone count
+	.d1 opt-out exit 0
+	.d2 opt-out wrote the breaking fix
+	.d3 opt-out did not build
+	.e1 both flags exit 2
+	.e2 nothing written
+@TDLT4e9HubDefaultTest.TT4e9HubDefaultCheck
+	.a1 --plan --apply default writes R3: the same bytes as --hub-surface --apply
+	.a2 control: --plan --apply --no-hub-surface writes nothing
+	.j1 --causes json default = --hub-surface byte for byte (fix.part r3)
+	.j2 control: --no-hub-surface = the planner's fix object (part is not r3)
+	.j3 a knot: the default = --no-hub-surface byte for byte (its fix commands minus the flag)
+	.r1 review #1: a hub field passed to a var parameter refuses its spoke at plan time (no write, no E2197 rollback)
+	.r2 review #2: the group refusal names no `:0` place
+	.r3 review #3: the accessor block sits at the class's section column (2), its members at 4
+	.r3b (dcc) default --fix --apply on the hub group: r3, compile ok, verified
+	.r4 review #4: --help names --no-hub-surface on every cycles line and says nothing of a missing compile gate / switch-by-name
+	.x1 --fix default: part r3, recipe hub-surface, = --hub-surface byte for byte
+	.x2 control: --fix --no-hub-surface = the planner (part is not r3)
+	.x3 a knot: --fix default = --no-hub-surface byte for byte (not refused not-hub-shaped)
+	.x4 a hub group R3 cannot break: default --fix = --no-hub-surface byte for byte; --hub-surface still refuses it
+	.x5 --fix --hub-surface --no-hub-surface: exit 2
+@TDLT4e9InitapiOrderTest.TT4e9InitapiOrderCheck
+	.c1 P1 order C,B,A,D, reliable, program block
+	.c2 init-order-hazard's order (A after C in P1.dpr) equals the API's
+	.c3 P1.exe initializes in the API's order
+	.c4 P2 order Y,V,W,X, unreliable at X.pas
+	.c5 P1 A not before C
+	.c5 P1 A not before itself
+	.c5 P1 C before A
+	.c6 P2 W/Y config-dependent: X reaches W
+	.c7 CONTROL P2 Y before V, X does not decide
+	.c8 unit P1 does not reach unplaced
+	.c8 unknown program unplaced
+	.c8 unknown unit unplaced
+	.c9 every program: C before A
+	.c9 every program: W/Y config-dependent
+@TDLT4e9PlugctxMenuTest.TT4e9PlugctxMenuCheck
+	.DragLint.Plugin.EditorLocalMenu in .dpk contains
+	.DragLint.Plugin.EditorLocalMenu in .dproj
+	.Editor.pas teardown unregisters
+	.Editor.pas: one RegisterDragLintEditorLocalMenu
+	.headless check: a pass/fail summary with 0 failed
+	.headless check: exit 0
+	.registry: editor-context-menu carries ide-context Editor 'drag-lint'
+	.registry: every visible editor row has an ide-context Editor surface
+	.table shape check-init
+	.table shape disable-rule
+	.table shape extract-constant
+	.table shape field-repository
+	.table shape fix-marker
+	.table shape idx-range
+	.the 6 Cmd stubs set Surfaces and Needs
+	.the headless CtxCheck compiles
+	.the hook unit has EDITOR_SUBMENU_CAPTION = 'drag-lint'
+	.the hook unit registers / unregisters its action list and filters the table (5 patterns)
+	.the hook unit's Destroyed is not an override
+	.wizard Destroyed unregisters
+@TDLT4e9PluguiTest.TT4e9PluguiCheck
+	.PlugUiCore in .dpk contains
+	.PlugUiCore in .dproj
+	.PlugUiHarness builds
+	.UsagesForm applies the IDE theme
+	.UsagesForm draws rows with themed colours
+	.custom draw has no bare system colours
+	.frame has clear button, timer, wait cursor
+	.harness all pass
+@TDLT4e9RenameB23GateTest.TT4e9RenameB23GateCheck
+	.s1 apply through the gate: exit 0; TA declaration, header and body renamed
+	.s2 TB.Go keeps pX in its declaration and header
+	.s3 no E2037; the gate built it and the exe prints 3
+@TDLT4e9ReparentTest.TT4e9ReparentCheck
+	.A0 the untouched program builds
+	.A0b the program proves the instance outlives the calls
+	.A1 --apply exits 0, applied
+	.A2 the gate reports its builds on stderr
+	.A3 the two headers are the ONLY change
+	.A4 both headers changed
+	.A5 a backup, CRLF kept
+	.A6 the program prints what it printed: the caller's instance survived the interface temporaries
+	.A7 fixed point: after a re-index the parameter is no longer the class
+	.A8 a method applies: class line and implementation header
+	.A9 the program still prints what it printed
+	.C1 control: the markers hold every outcome
+	.D1 AgainUse.pA (TRcAgain): reimplemented
+	.D1 BareUse.pB (TRcBare): not-implemented
+	.D1 BumpTwice.pC (TRcCounter): RETYPE
+	.D1 CountedUse.pC (TRcCounted): lifetime-refcounted
+	.D1 Hooked.pC (TRcCounter): RETYPE
+	.D1 KidUse.pK (TRcCounterKid): RETYPE
+	.D1 Leak.pC (TRcCounter): use-not-interface
+	.D1 LoudUse.pL (TRcLoud): lifetime-unknown
+	.D1 MappedUse.pM (TRcMapped): method-resolution
+	.D1 Over.pC (TRcCounter): overloaded
+	.D1 Pair.pA (TRcCounter): param-group
+	.D1 PartUse.pP (TRcPart): RETYPE
+	.D1 Peek.pC (TRcCounter): use-not-interface
+	.D1 PlainUse.pP (TRcPlain): no-iinterface
+	.D1 QuietUse.pQ (TRcQuiet): RETYPE
+	.D1 ShowCount.pC (TRcCounter): RETYPE
+	.D1 Swap.pC (TRcCounter): var-param
+	.D1 TRcHost.Look.pC (TRcCounter): RETYPE
+	.D1 TRcHost.Visit.pC (TRcCounter): virtual-method
+	.D1 WrongType.pN (TRcCounter): param-not-class
+	.D2 AgainUse.pA: the refusal has a reason
+	.D2 BareUse.pB: the refusal has a reason
+	.D2 CountedUse.pC: the refusal has a reason
+	.D2 Leak.pC: the refusal has a reason
+	.D2 LoudUse.pL: the refusal has a reason
+	.D2 MappedUse.pM: the refusal has a reason
+	.D2 Over.pC: the refusal has a reason
+	.D2 Pair.pA: the refusal has a reason
+	.D2 Peek.pC: the refusal has a reason
+	.D2 PlainUse.pP: the refusal has a reason
+	.D2 Swap.pC: the refusal has a reason
+	.D2 TRcHost.Visit.pC: the refusal has a reason
+	.D2 WrongType.pN: the refusal has a reason
+	.D3 the plan names the interface, the type and the lifetime base
+	.D4 a unit procedure: two edits, interface and implementation
+	.D5 a method: the class line and the implementation header
+	.D6 lifetime-refcounted names the counting base and the way out
+	.D7 use-not-interface names the line
+	.D8 --name that the chain does not list: not-implemented
+	.D9 the plans wrote nothing
+	.E1 extract-interface --reparent-interfaced=norefcount applies
+	.E2 before a re-index the retype does not see the interface
+	.E3 after the re-index the retype applies
+	.E4 the program still prints what it printed
+	.G1 a retype only the build rejects: exit 1, refused by a build
+	.G2 the first dcc error is named
+	.G3 the tree is byte- and time-identical
+	.P1 control: the comparer sees a wrong outcome
+	.P2 control: the comparison sees a changed output
+	.S1 --retype-consumer with --members exits 2
+	.S2 --retype-consumer with --reparent-interfaced exits 2
+	.S3 an unknown routine exits 2
+	.S4 an unknown parameter exits 2
+	.S5 a spec without a dot exits 2
+	.S6 --apply on a refusal exits 1
+	.S7 none of them wrote anything
+@TDLT4e9RepprogTest.TT4e9RepprogCheck
+	.EnqueueReport is gone
+	.InvokeReportQuestion calls StartReport
+	.ReportProgressTests (dcc32): N passed, 0 failed
+	.ReportProgressTests (dcc64): N passed, 0 failed
+	.ReportProgressTests builds (dcc32)
+	.ReportProgressTests builds (dcc64)
+	.StartReport does not enqueue the report on the job queue
+	.StartReport exists (the guard is anchored to something real)
+	.StartReport holds the report DB for the run (no reindex starts under it)
+	.StartReport opens TDragLintReportProgressForm
+	.the package contains DragLint.Plugin.ReportProgress (.dpk and .dproj)
+@TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck
+	.CONTROL the fixture names expectations
+	.RUN 1 exactly the EXPECT lines fire, with sub-kind and severity
+	.RUN 1 the DefineProperties case is silent (v240)
+	.RUN 1 the generic-method message names the lost method-table entry
+	.RUN 2 plain lint-all: the rule ships ON (1.67 DEFAULTS167) and reports the RUN 1 lines
+	.RUN 3 lint <file> --rule: the same findings
+	.RUN 4 with the library: the LIBONLY lines fire too
+	.library index exits 0
+	.project index exits 0
+@TDLT4e9StyFixesTest.TT4e9StyFixesCheck
+	.applied bytes equal the expected fixed unit
+	.control: unfixed fixture reports boolean-assign-if x4
+	.fixed unit compiles (dcc64)
+	.fixed unit no longer reports the rule
+@TDLT4e9UsesRecoverGuardTest.TT4e9UsesRecoverGuardCheck
+	.1 FixLibA -> FixLibB sourceless
+	.1 FixLibA -> FixRtl library
+	.1 FixLibA confirmed by the map
+	.1 FixLibA has no implementation edge to FixLibC
+	.1 FixLibA header found
+	.1 FixLibA is a direct sourceless unit
+	.1 FixLibA used by Probe.dpr
+	.1 FixLibB -> FixRtl library
+	.1 FixLibB reached through the header
+	.1 FixLibC (implementation-only) is map_only
+	.1 FixRtl is not reported as sourceless
+	.1 NoHdrLib listed under no_header
+	.1 System/SysInit dropped
+	.1 exactly 2 units recovered
+	.1 exit 0
+	.1 json parses
+	.1 map_only holds nothing else
+	.2 FixRtl turns sourceless without the library DB
+	.3 in_map is null without --map
+	.3 map_only is empty without --map
+	.4 missing --hpp-dir dir exits 2
+	.4 missing --map file exits 2
+	.4 no --hpp-dir exits 2
+	.4 text names FixLibA -> FixLibB
+	.4 unknown flag exits 3
+	.setup: library fixture indexed
+	.setup: project fixture indexed

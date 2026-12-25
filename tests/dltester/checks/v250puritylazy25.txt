@@ -1,0 +1,28 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250puritylazy25LazyBackingTest.V250puritylazy25Check
+	.index
+	.qne_assigned_block_silent
+	.qne_counter_outside_fires
+	.qne_fill_by_argument_silent
+	.qne_global_in_block_fires
+	.qne_other_object_fires
+	.sesc_assigned_block_silent
+	.sesc_cleared_after_handout_fires
+	.sesc_counter_outside_fires
+	.sesc_fill_by_argument_silent
+	.sesc_global_in_block_fires
+	.sesc_other_object_fires
+	.sesc_self_spelling_silent
+	.sesc_single_line_silent
+	.sum_assigned_block_fill_call_no_s
+	.sum_class_var_singleton_kept
+	.sum_cleared_after_handout_s
+	.sum_counter_outside_block_s
+	.sum_existing_object_s
+	.sum_fill_by_argument_no_s
+	.sum_getter_single_line_no_s
+	.sum_global_in_block_g
+	.sum_lookup_single_line_no_s
+	.sum_other_object_in_block_s
+	.sum_self_spelling_member_fill_no_s

@@ -1,0 +1,38 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169GdkTextDocGraphTest.G1_IniKeyLinksReader
+TDLV169GdkTextDocGraphTest.G2_JsonNameLinksDeclarer
+TDLV169GdkTextDocGraphTest.G3_PdfNameLinksDeclarer
+TDLV169GdkTextDocGraphTest.G4_SqlTableLinksUser
+TDLV169GdkTextDocGraphTest.G5_HtmlLayer
+TDLV169GdkTextDocGraphTest.I1_GraphJson
+TDLV169GdkTextDocGraphTest.X1_PlainWordsDoNotLink
+TDLV169GdkTextDocGraphTest.X2_CodeNames
+TDLV169GdkTextDocIndexTest.E1_IniNodes
+TDLV169GdkTextDocIndexTest.E2_JsonNodes
+TDLV169GdkTextDocIndexTest.E3_PdfNodes
+TDLV169GdkTextDocIndexTest.E4_EncryptedPdfSilent
+TDLV169GdkTextDocIndexTest.E5_SqlScriptIndexed
+TDLV169GdkTextDocIndexTest.E6_LanguageText
+TDLV169GdkTextDocIndexTest.I1_Indexed
+TDLV169GdkTextDocIndexTest.X1_WalkAdmitsNone
+TDLV169LspvDiagTest.D1_ParseTwo
+TDLV169LspvDiagTest.D2_ParseEmpty
+TDLV169LspvDiagTest.D3_NewIgnoresPosition
+TDLV169LspvDiagTest.D4_NewIsMultiset
+TDLV169LspvDiagTest.D5_WarningsNeverCount
+TDLV169LspvDiagTest.D6_Verdict
+TDLV169LspvDiagTest.D7_TsvFlattens
+TDLV169SecretMaskTest.I1_Indexed
+TDLV169SecretMaskTest.L1_RuleFiresWithoutValue
+@TDLV169SecretMaskTest.M1_RawBytesHoldNoSecret
+	.Ini
+	.Json
+	.Pdf
+	.Sql
+TDLV169SecretMaskTest.M2_KeyKeptValueMasked
+TDLV169SecretMaskTest.M3_QueryPrintsNoSecret
+TDLV169SecretMaskTest.X1_ExcludeFlag
+TDLV169SecretMaskTest.X2_ExcludeEvicts
+TDLV169SecretMaskTest.X3_ManifestExclude
+TDLV169SecretMaskTest.X4_LocalManifestExcludeProject

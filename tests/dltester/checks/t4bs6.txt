@@ -1,0 +1,396 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4bs6CopybindTest.T1CopybindCheck
+	.I1 private library index over lib\ built
+	.I2 the markers G1..G4, C1, R1, R2, T1, T2, A1, A2 are found in GMain.pas
+	.I3 control: ProjG indexed with copies off -- no project_copies row, the container unit not in the project index
+	.I4 copies auto: System.Classes.pas and System.Generics.Collections.pas copied, attributed to proj_g
+	.I5 the copy is live: C1 ADirect.GOnly (project build only) binds into the project copy
+	.P1 control: through the LIBRARY unit every marker binds its member, and the element fact names the element type
+	.P10 control: through the library the chained B.Add(K).Add(K) and the [] of G2 answer the library names
+	.P11 control: through the library T2 TList<TTok>.Create answers the library constructor by name
+	.P2 control: the list subscript fact (ref_subscript_types) names the element type for G1..G3
+	.P3 control: C1 ADirect.GOnly has no edge (the library build of the container unit has no GOnly)
+	.P4 ProjH: the container units are indexed as project units, no project_copies row
+	.P5 control: a TList the project declares ITSELF still makes the library recognizer decline (G1, G2 unbound)
+	.P6 control: through the library R1 GText(..) and R2 GYear bind to the project's own GUtil routines
+	.P7 control: GClassesOnly, declared only by the copy, still binds into it (a copy routine alone is not dropped)
+	.P8 control: through the library TArray<TTok> / TList<TTok>.Create are typed by text only (use unbound, TArray@-, TList@-)
+	.P9 control: through the library A1 AToks.Count (alias of TList<TTok>) answers the library name
+	.X1 G1 alias TTokList = TList<TTok> (YADF shape) through the COPY: member bound, element + subscript facts as through the library
+	.X10 A1 AToks.Count through the COPY: the alias of a copied generic still answers -- bound to the copy's TList.Count
+	.X11 the [] of G2 (ADirect: TList<TTok>) through the COPY still answers -- the copy's TList.Items, the member the library run names
+	.X12 A2 the chained .Add(K) on a COPY class whose first Add is an overload tie still answers (an edge into the copy or the library name)
+	.X13 T2 TList<TTok>.Create through the COPY binds the copy's generic TList.Create (the class-ref receiver keeps its type arguments)
+	.X2 G2 TList<TTok> through the COPY: member bound, element + subscript facts as through the library
+	.X3 G3 TObjectList<TItem> through the COPY: member bound, element + subscript facts as through the library
+	.X4 G4 TDictionary<string, TTok> (value type) through the COPY: member bound, element + subscript facts as through the library
+	.X5 the copy run answers every marker exactly like the library run
+	.X6 R1 bare call GText(..): the project's own GUtil.GText still wins beside the COPY's System.Classes.GText
+	.X7 R2 parenless GYear: the project's own GUtil.GYear still wins beside the COPY's System.Classes.GYear
+	.X8 T1 TArray<TTok> through the COPY: the type use and the AArr read are NOT the copy's non-generic class TArray (as the library: unbound, text TArray)
+	.X9 T2 TList<TTok>.Create through the COPY: typed by the generic TList, never the non-generic System.Classes TList
+@TDLT4bs6ExtParamchainTest.T1ExtParamchainCheck
+	.c1 pc-param-arg: one 'ref Params' row at the member position
+	.c1 pc-param-arg: one 'ref Values' row at the member position
+	.c10 taint-html-output fires on pc-indy-param-html from TIdHTTPRequestInfo.Params
+	.c11 instrument: taint-html-output fires on the field-rooted pc-web-field-html
+	.c12 negative: pc-param-nonsource-html is silent
+	.c2 the 8 param-chain ref rows each land on a refs row with a member_accesses read
+	.c3 pc-param-write: one 'ref Params' row at the member position
+	.c3 pc-param-write: one 'ref Values' row at the member position
+	.c4 pc-constparam-arg: one 'ref Params' row at the member position
+	.c4 pc-constparam-arg: one 'ref Values' row at the member position
+	.c5 pc-varparam-arg: one 'ref Params' row at the member position
+	.c5 pc-varparam-arg: one 'ref Values' row at the member position
+	.c6 pc-param-arg keeps its param source (index 0, ARequestInfo)
+	.c7 control pc-field-arg rows unchanged
+	.c8 control pc-local-arg rows unchanged, no ref row
+	.c9 taint-html-output fires on pc-web-param-html from TWebRequest.QueryFields
+@TDLT4bs6ExtcatchTyu1Test.T1ExtcatchTyu1Check
+	.C1 an undeclared name stays without a target (TNotDeclared l18)
+	.C2 a generic parameter is not the library type of its name (TBox<TValue>.FItem l21)
+	.C3 a unit that uses neither library unit gets no target (TyuNone TMemo l7)
+	.P1 a project type binds by symbol_id, no library target (TOwn l14)
+	.X1 TMemo in a unit that uses LibVcl only -> LibVcl.TMemo
+	.X2 TLabel (one library declaration) -> LibVcl.TLabel
+	.X3 a library record -> LibRtti.TValue
+	.X4 TList<Integer> names the GENERIC declaration -> LibVcl.TList
+	.X5 a bare TList names the non-generic declaration -> LibRtti.TList
+	.X6 TMemo in a unit that uses LibFmx only -> LibFmx.TMemo
+	.X7 both units used: the one used LAST wins -> LibVcl.TMemo
+	.instrument: type_use refs read back (>= 11)
+	.library index built
+	.project index built with --library-db
+@TDLT4bs6OrmnTest.T1OrmnCheck
+	.F1 gen-orm --overwrite-edited: exit 3 and the message names the flag
+	.F2 gen-orm --backup-dir (a repo backup flag): exit 3 and the message names the flag
+	.F3 gen-orm --bogus (known before this change): exit 3
+	.F4 control: update-orm still takes --overwrite-edited
+	.F5 control: gen-orm still takes its own flags (--no-backup --no-manifest --save-form), dry run exit 0
+	.N2a update-orm rewrote the unit (stale region gone)
+	.N2b the write went through a temp file + replace: the hard link still holds the old bytes
+	.N2c no temp file stays beside the unit
+	.S0 gen-orm wrote the unit
+@TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck
+	.class-too-large ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines
+	.class-too-large has firing controls (4 >= 2)
+	.class-too-large plain lint at the shipped threshold reports 0 (the fixture is below it)
+	.class-too-large silent elsewhere in ClassSize (4 FIRE line(s))
+	.ctor-dtor-name ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines
+	.ctor-dtor-name has firing controls (4 >= 1)
+	.ctor-dtor-name silent elsewhere in ctor-dtor-name (4 FIRE line(s))
+	.dpr-declares-routine ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines
+	.dpr-declares-routine has firing controls (1 >= 1)
+	.dpr-declares-routine silent elsewhere in dpr-declares-routine (1 FIRE line(s))
+	.fires ClassSize L26
+	.fires ClassSize L6
+	.fires ClassSize L84
+	.fires ClassSize L98
+	.fires Nesting L19
+	.fires Nesting L32
+	.fires ctor-dtor-name L16
+	.fires ctor-dtor-name L17
+	.fires ctor-dtor-name L8
+	.fires ctor-dtor-name L9
+	.fires dpr-declares-routine L8
+	.fires grouped-declaration L19
+	.fires grouped-declaration L8
+	.fires legacy-object-type L6
+	.fires type-alias-not-distinct L12
+	.fires type-alias-not-distinct L13
+	.grouped-declaration OFF by default: a plain lint reports 0
+	.grouped-declaration has firing controls (2 >= 1)
+	.grouped-declaration silent elsewhere in grouped-declaration (2 FIRE line(s))
+	.legacy-object-type OFF by default: a plain lint reports 0
+	.legacy-object-type has firing controls (1 >= 1)
+	.legacy-object-type silent elsewhere in legacy-object-type (1 FIRE line(s))
+	.library root exporting a routine: dpr-declares-routine silent
+	.near-miss ctor-dtor-name L10 silent
+	.near-miss ctor-dtor-name L11 silent
+	.near-miss ctor-dtor-name L12 silent
+	.near-miss ctor-dtor-name L21 silent
+	.near-miss ctor-dtor-name L22 silent
+	.near-miss ctor-dtor-name L27 silent
+	.near-miss ctor-dtor-name L31 silent
+	.near-miss dpr-declares-routine L9 silent
+	.near-miss grouped-declaration L12 silent
+	.near-miss grouped-declaration L13 silent
+	.near-miss grouped-declaration L17 silent
+	.near-miss grouped-declaration L20 silent
+	.near-miss grouped-declaration L28 silent
+	.near-miss grouped-declaration L30 silent
+	.near-miss grouped-declaration L9 silent
+	.near-miss legacy-object-type L10 silent
+	.near-miss legacy-object-type L14 silent
+	.near-miss legacy-object-type L15 silent
+	.near-miss type-alias-not-distinct L14 silent
+	.near-miss type-alias-not-distinct L15 silent
+	.near-miss type-alias-not-distinct L16 silent
+	.near-miss type-alias-not-distinct L17 silent
+	.near-miss type-alias-not-distinct L18 silent
+	.near-miss type-alias-not-distinct L19 silent
+	.overlap class-too-large L26: near rules silent (others: none)
+	.overlap class-too-large L6: near rules silent (others: none)
+	.overlap class-too-large L84: near rules silent (others: none)
+	.overlap class-too-large L98: near rules silent (others: none)
+	.overlap ctor-dtor-name L16: near rules silent (others: none)
+	.overlap ctor-dtor-name L17: near rules silent (others: none)
+	.overlap ctor-dtor-name L8: near rules silent (others: none)
+	.overlap ctor-dtor-name L9: near rules silent (others: none)
+	.overlap dpr-declares-routine L8: near rules silent (others: none)
+	.overlap grouped-declaration L19: near rules silent (others: none)
+	.overlap grouped-declaration L8: near rules silent (others: none)
+	.overlap legacy-object-type L6: near rules silent (others: none)
+	.overlap routine-nesting-depth L19: near rules silent (others: none)
+	.overlap routine-nesting-depth L32: near rules silent (others: none)
+	.overlap type-alias-not-distinct L12: near rules silent (others: none)
+	.overlap type-alias-not-distinct L13: near rules silent (others: none)
+	.routine-nesting-depth ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines
+	.routine-nesting-depth has firing controls (2 >= 2)
+	.routine-nesting-depth silent elsewhere in Nesting (2 FIRE line(s))
+	.rules lists class-too-large (complexity, info, enabled=true)
+	.rules lists ctor-dtor-name (naming, info, enabled=true)
+	.rules lists dpr-declares-routine (structure, hint, enabled=true)
+	.rules lists grouped-declaration (structure, hint, enabled=false)
+	.rules lists legacy-object-type (modernize, hint, enabled=false)
+	.rules lists routine-nesting-depth (complexity, info, enabled=true)
+	.rules lists type-alias-not-distinct (structure, hint, enabled=false)
+	.type-alias-not-distinct OFF by default: a plain lint reports 0
+	.type-alias-not-distinct has firing controls (2 >= 1)
+	.type-alias-not-distinct silent elsewhere in type-alias-not-distinct (2 FIRE line(s))
+@TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck
+	.case-without-else OFF by default: a plain lint reports 0
+	.case-without-else has firing controls (4 >= 4)
+	.case-without-else silent elsewhere in CaseElse (4 FIRE line(s))
+	.checks-disabled-directive fires on the {$R-} line L36
+	.directive-not-restored OFF by default: a plain lint reports 0
+	.directive-not-restored has firing controls (3 >= 3)
+	.directive-not-restored silent elsewhere in Directives (3 FIRE line(s))
+	.directive-not-restored silent on both of those lines
+	.fires CaseElse L25
+	.fires CaseElse L35
+	.fires CaseElse L43
+	.fires CaseElse L73
+	.fires Directives L20
+	.fires Directives L25
+	.fires Directives L39
+	.fires Leaks L11
+	.fires Leaks L22
+	.fires Leaks L9
+	.fires kdf-low-iterations L33
+	.fires kdf-low-iterations L34
+	.fires kdf-low-iterations L38
+	.fires manual-rounding L20
+	.fires manual-rounding L25
+	.kdf-low-iterations OFF by default: a plain lint reports 0
+	.kdf-low-iterations has firing controls (3 >= 3)
+	.kdf-low-iterations silent elsewhere in kdf-low-iterations (3 FIRE line(s))
+	.manual-rounding OFF by default: a plain lint reports 0
+	.manual-rounding has firing controls (2 >= 2)
+	.manual-rounding silent elsewhere in manual-rounding (2 FIRE line(s))
+	.near-miss CaseElse L51 silent
+	.near-miss CaseElse L63 silent
+	.near-miss CaseElse L71 silent
+	.near-miss Directives L30 silent
+	.near-miss Directives L36 silent
+	.near-miss Directives L37 silent
+	.near-miss Directives L44 silent
+	.near-miss Directives L5 silent
+	.near-miss Leaks L14 silent
+	.near-miss Leaks L17 silent
+	.near-miss Leaks L19 silent
+	.near-miss Leaks L20 silent
+	.near-miss Leaks L24 silent
+	.near-miss Leaks L28 silent
+	.near-miss kdf-low-iterations L35 silent
+	.near-miss kdf-low-iterations L36 silent
+	.near-miss kdf-low-iterations L37 silent
+	.near-miss kdf-low-iterations L39 silent
+	.near-miss kdf-low-iterations L40 silent
+	.near-miss manual-rounding L30 silent
+	.near-miss manual-rounding L35 silent
+	.near-miss manual-rounding L40 silent
+	.near-miss manual-rounding L45 silent
+	.near-miss manual-rounding L50 silent
+	.overlap case-without-else L25: near rules silent (others: none)
+	.overlap case-without-else L35: near rules silent (others: none)
+	.overlap case-without-else L43: near rules silent (others: none)
+	.overlap case-without-else L73: near rules silent (others: none)
+	.overlap directive-not-restored L20: near rules silent (others: none)
+	.overlap directive-not-restored L25: near rules silent (others: none)
+	.overlap directive-not-restored L39: near rules silent (others: none)
+	.overlap kdf-low-iterations L33: near rules silent (others: none)
+	.overlap kdf-low-iterations L34: near rules silent (others: none)
+	.overlap kdf-low-iterations L38: near rules silent (others: none)
+	.overlap manual-rounding L20: near rules silent (others: none)
+	.overlap manual-rounding L25: near rules silent (others: none)
+	.overlap report-memory-leaks-in-release L11: near rules silent (others: none)
+	.overlap report-memory-leaks-in-release L22: near rules silent (others: none)
+	.overlap report-memory-leaks-in-release L9: near rules silent (others: none)
+	.report-memory-leaks-in-release OFF by default: a plain lint reports 0
+	.report-memory-leaks-in-release has firing controls (3 >= 3)
+	.report-memory-leaks-in-release silent elsewhere in Leaks (3 FIRE line(s))
+	.rules lists case-without-else (structure, hint, enabled=False)
+	.rules lists directive-not-restored (other, hint, enabled=False)
+	.rules lists kdf-low-iterations (security, warning, enabled=False)
+	.rules lists manual-rounding (bug-patterns, info, enabled=False)
+	.rules lists report-memory-leaks-in-release (other, hint, enabled=False)
+	.warnings-off-not-restored fires on the {$WARNINGS OFF} line L37
+@TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck
+	.dunitx-expected-exception-without-fail OFF by default: a plain lint reports 0
+	.dunitx-expected-exception-without-fail has firing controls (1 >= 1)
+	.dunitx-expected-exception-without-fail silent elsewhere in DunitxExpect (1 FIRE line(s))
+	.file-exists-toctou ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines
+	.file-exists-toctou has firing controls (2 >= 2)
+	.file-exists-toctou silent elsewhere in file-exists-toctou (2 FIRE line(s))
+	.fires DunitxExpect L36
+	.fires InlineCapture L101
+	.fires InlineCapture L106
+	.fires InlineCapture L111
+	.fires InlineCapture L116
+	.fires InlineCapture L121
+	.fires InlineCapture L27
+	.fires MonitorWait L28
+	.fires MonitorWait L40
+	.fires RaiseHash L26
+	.fires RaiseHash L35
+	.fires file-exists-toctou L17
+	.fires file-exists-toctou L22
+	.inline-declaration-captured-by-anonymous OFF by default: a plain lint reports 0
+	.inline-declaration-captured-by-anonymous has firing controls (6 >= 1)
+	.inline-declaration-captured-by-anonymous silent elsewhere in InlineCapture (6 FIRE line(s))
+	.monitor-wait-not-in-loop OFF by default: a plain lint reports 0
+	.monitor-wait-not-in-loop has firing controls (2 >= 2)
+	.monitor-wait-not-in-loop silent elsewhere in MonitorWait (2 FIRE line(s))
+	.near-miss file-exists-toctou L40 silent
+	.near-miss file-exists-toctou L41 silent
+	.near-miss file-exists-toctou L42 silent
+	.overlap dunitx-expected-exception-without-fail L36: near rules silent (others: none)
+	.overlap file-exists-toctou L17: near rules silent (others: default-encoding-io)
+	.overlap file-exists-toctou L22: near rules silent (others: none)
+	.overlap inline-declaration-captured-by-anonymous L101: near rules silent (others: none)
+	.overlap inline-declaration-captured-by-anonymous L106: near rules silent (others: none)
+	.overlap inline-declaration-captured-by-anonymous L111: near rules silent (others: none)
+	.overlap inline-declaration-captured-by-anonymous L116: near rules silent (others: none)
+	.overlap inline-declaration-captured-by-anonymous L121: near rules silent (others: none)
+	.overlap inline-declaration-captured-by-anonymous L27: near rules silent (others: none)
+	.overlap monitor-wait-not-in-loop L28: near rules silent (others: none)
+	.overlap monitor-wait-not-in-loop L40: near rules silent (others: used-before-assignment)
+	.overlap raise-in-hash-or-tostring L26: near rules silent (others: none)
+	.overlap raise-in-hash-or-tostring L35: near rules silent (others: none)
+	.raise-in-hash-or-tostring OFF by default: a plain lint reports 0
+	.raise-in-hash-or-tostring has firing controls (2 >= 2)
+	.raise-in-hash-or-tostring silent elsewhere in RaiseHash (2 FIRE line(s))
+	.rules lists dunitx-expected-exception-without-fail (other, warning, enabled=false)
+	.rules lists file-exists-toctou (security, hint, enabled=true)
+	.rules lists inline-declaration-captured-by-anonymous (bug-patterns, warning, enabled=false)
+	.rules lists monitor-wait-not-in-loop (concurrency, warning, enabled=false)
+	.rules lists raise-in-hash-or-tostring (bug-patterns, warning, enabled=false)
+@TDLT4bs6Rcg5Test.T1Rcg5Check
+	.--rule taint-format-string narrows to taint-format-string
+	.--rule taint-open-redirect narrows to taint-open-redirect
+	.--rule taint-regex-injection narrows to taint-regex-injection
+	.default run: the three ids are OFF
+	.exactly the thirteen positives of the three ids
+	.message names CWE-1333 regex-create-bad
+	.message names CWE-1333 regex-ismatch-bad
+	.message names CWE-1333 regex-perl-bad
+	.message names CWE-1333 regex-replace-static-bad
+	.message names CWE-134 fmt-builder-bad
+	.message names CWE-134 fmt-createfmt-bad
+	.message names CWE-134 fmt-direct-bad
+	.message names CWE-134 fmt-fmtstr-bad
+	.message names CWE-134 fmt-helper-sink
+	.message names CWE-601 redirect-indy-bad
+	.message names CWE-601 redirect-indy-location-bad
+	.message names CWE-601 redirect-location-bad
+	.message names CWE-601 redirect-send-bad
+	.near-control line: no taint finding
+	.negative content-const-near
+	.negative fmt-append-near
+	.negative fmt-literal-good
+	.negative fmt-paramstr-near
+	.negative fmt-sanitized-near
+	.negative redirect-const-near
+	.negative regex-escaped-near
+	.negative regex-input-good
+	.negative regex-instance-replace-near
+	.overlap: taint-html-output owns the tainted Content write
+	.overlap: taint-html-output silent on redirect-indy-bad
+	.overlap: taint-html-output silent on redirect-indy-location-bad
+	.overlap: taint-html-output silent on redirect-location-bad
+	.overlap: taint-html-output silent on redirect-send-bad
+	.overlap: taint-open-redirect silent on the Content write
+	.positive control: the three ids disabled -> 0 findings
+	.positive fmt-builder-bad (taint-format-string)
+	.positive fmt-createfmt-bad (taint-format-string)
+	.positive fmt-direct-bad (taint-format-string)
+	.positive fmt-fmtstr-bad (taint-format-string)
+	.positive fmt-helper-sink (taint-format-string)
+	.positive redirect-indy-bad (taint-open-redirect)
+	.positive redirect-indy-location-bad (taint-open-redirect)
+	.positive redirect-location-bad (taint-open-redirect)
+	.positive redirect-send-bad (taint-open-redirect)
+	.positive regex-create-bad (taint-regex-injection)
+	.positive regex-ismatch-bad (taint-regex-injection)
+	.positive regex-perl-bad (taint-regex-injection)
+	.positive regex-replace-static-bad (taint-regex-injection)
+	.rule listed: taint-format-string
+	.rule listed: taint-open-redirect
+	.rule listed: taint-regex-injection
+	.severity warning fmt-builder-bad
+	.severity warning fmt-createfmt-bad
+	.severity warning fmt-direct-bad
+	.severity warning fmt-fmtstr-bad
+	.severity warning fmt-helper-sink
+	.severity warning redirect-indy-bad
+	.severity warning redirect-indy-location-bad
+	.severity warning redirect-location-bad
+	.severity warning redirect-send-bad
+	.severity warning regex-create-bad
+	.severity warning regex-ismatch-bad
+	.severity warning regex-perl-bad
+	.severity warning regex-replace-static-bad
+	.step-0 positive control: format-argument-count fires on its literal line
+	.step-0: no near rule fires on a BAD line
+@TDLT4bs6RgDTest.T1RgDCheck
+	.L0 repo init + seed-fb --ddl + regen-plan (no source)
+	.L1 POSITIVE CONTROL: --apply builds a NEW file (exit 0)
+	.L10 --apply --json: exit 0 and stdout is ONE JSON object
+	.L11 no verb renamed or replaced a database: A, B, C, D at their names, B byte-identical, nothing *pre-regen*
+	.L2 seed a repository from A + regen-plan --source A
+	.L3 dry run: exit 0 and says DRY RUN
+	.L3 dry run: the target was NOT created
+	.L4 --apply onto a NEW file: exit 0, created
+	.L4 --apply: next step 1 = a verified repo backup of the source
+	.L4 --apply: next step 2 = regen-verify --for-swap on this plan directory
+	.L4 --apply: no password echoed in the next steps
+	.L4 --apply: prints the owner's next steps (never replaces; the swap is the owner's)
+	.L4 --apply: verified with 0 findings
+	.L4 the new file holds the source rows (isql, not drag-lint: 2 customers, 2 orders)
+	.L5 refusal: --target = the source -> exit 2
+	.L5 the source A is byte-identical
+	.L6 refusal: --target = an EXISTING database -> exit 2, "exists"
+	.L6 the existing database B is byte-identical
+	.L7 refusal: --discard of a built and verified target -> exit 2
+	.L7 the built target C is still there, byte-identical
+	.L8 no SWAP CARD without a backup
+	.L8 refusal: --for-swap without a verified backup -> exit 2, names the backup
+	.L9 POSITIVE CONTROL: --for-swap with a verified backup -> exit 0, SWAP CARD
+	.L9 the card says drag-lint runs none of its steps
+	.P1 --help lists repo regen-build
+	.P1 --help lists repo regen-plan
+	.P1 --help lists repo regen-verify
+	.P2 --help line of repo regen-build does not say internal / experimental
+	.P2 --help line of repo regen-plan does not say internal / experimental
+	.P2 --help line of repo regen-verify does not say internal / experimental
+	.P3 --help regen-build: never replaces a database, the swap stays an owner step
+	.P4 registry repo-regen-db: status shipped
+	.P5 registry repo-regen-db: questions and access present
+	.P6 README.md names the regen verbs without (internal) / experimental
+	.P6 docs\AI-USAGE.md names the regen verbs without (internal) / experimental
+	.P7 README.md lists regen-build among the repo subs
+	.P7 docs\AI-USAGE.md lists regen-build among the repo subs
+	.P8 wiki repo-regen-db: not marked internal, says drag-lint never replaces a live database
+	.count: 38 checks expected

@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220R22eSimpleTypeHelpers.MissingHelperMemberStaysUnbound
+TDLV220R22eSimpleTypeHelpers.ProjectTypeKeepsProjectBinding
+@TDLV220R22eSimpleTypeHelpers.SimpleTypeNameBindsHelper
+	.P1 Integer.MaxValue
+	.P2 string.Join
+	.P3 Char.ConvertFromUtf32
+	.P4 Int64.Parse
+	.P5 Double.PositiveInfinity
+TDLV220R22eSimpleTypeHelpers.StringVariableStillBinds

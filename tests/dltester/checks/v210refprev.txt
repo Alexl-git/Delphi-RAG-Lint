@@ -1,0 +1,22 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210RefPrevModelTest.ApplyCommandLine
+TDLV210RefPrevModelTest.HunksRoundTrip
+TDLV210RefPrevModelTest.JsonShape
+TDLV210RefPrevModelTest.NearChangesMerge
+TDLV210RefPrevModelTest.OverlapAndMissingRefuse
+TDLV210RefPrevModelTest.PreviewIsApplyByteForByte
+TDLV210RefPrevModelTest.StaleRefusesFreshPreviews
+TDLV210RefPrevModelTest.ZeroLineSideFollowsGnuRule
+TDLV210RefPrevVerbsTest.EnumHelperGolden
+TDLV210RefPrevVerbsTest.ExtractInterfaceGolden
+TDLV210RefPrevVerbsTest.ExtractMethodGolden
+TDLV210RefPrevVerbsTest.LazyInitGolden
+TDLV210RefPrevVerbsTest.NarrowParamGolden
+TDLV210RefPrevVerbsTest.OtherVerbRefusesFlag
+TDLV210RefPrevVerbsTest.PreviewIsApplyBytes
+TDLV210RefPrevVerbsTest.RenameGolden
+TDLV210RefPrevVerbsTest.SafeDeleteGolden
+TDLV210RefPrevVerbsTest.StaleFileRefuses
+TDLV210RefPrevVerbsTest.UnwithGolden
+TDLV210RefPrevVerbsTest.VerbRefusalIsRefusedPreview

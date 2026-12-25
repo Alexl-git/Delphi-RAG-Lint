@@ -1,0 +1,6 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLT210c9V167L1SentinelTest.S1_DetectorFlagsBareTryGetValue
+TDLT210c9V167L1SentinelTest.S2_RoutineFound
+TDLT210c9V167L1SentinelTest.S3_NoBareTryGetValue
+TDLT210c9V167L1SentinelTest.S4_SeSeenMissKeepsSentinel

@@ -1,0 +1,45 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260BoundleftTest.V260BoundleftCheck
+	.exact findings: the F routines and nothing else
+	.fires: F01 Hi < 0 leaves, SetLength - 1 in the for loop (missed on the base)
+	.fires: F02 Length(A) - 1, Delete in the while loop (missed on the base)
+	.fires: F03 if Hi >= 0 around the shrinking loop (missed on the base)
+	.fires: F04 A := nil in a repeat loop (missed on the base)
+	.fires: F05 the shrink ahead of the read in the loop (missed on the base)
+	.fires: F06 SetLength(A, Hi) straight after the guard (missed on the base)
+	.fires: F11 High(A) - 1 inside Length(A) > 0
+	.fires: F12 Length(A) >= 0 says nothing
+	.fires: F13 Length(A) > 0 in an or
+	.fires: F14 A resized inside the guard
+	.fires: F15 a shrinking loop inside the guard
+	.fires: F16 the empty literal
+	.fires: F17 High(A) - 3 of three elements
+	.fires: F18 constant index 3 of three elements
+	.fires: F19 a literal assigned on one branch only
+	.fires: F20 the else branch of Length(A) > 0
+	.fires: F21 A := nil after the literal
+	.fires: F22 Delete after the literal
+	.fires: F23 not (Length(A) > 0)
+	.silent: S01 High(A) inside if Length(A) > 0
+	.silent: S02 appends in a loop inside the guard
+	.silent: S03 Length(A) >= 2 in an and, High(A) - 1
+	.silent: S04 if A <> nil
+	.silent: S05 the else branch of Length(A) = 0
+	.silent: S06 while Length(A) > 0, shrunk after the read
+	.silent: S07 if High(A) >= 0
+	.silent: S08 if Length(A) <> 0
+	.silent: S11 High(A) after a literal
+	.silent: S12 High(A) - 2 of three elements, appends after
+	.silent: S13 a constant index within the literal
+	.silent: S14 TIntArr.Create(1, 2, 3)
+	.silent: S21 control: appends only behind Hi < 0
+	.silent: S22 control: the shrink after the loop
+	.silent: S23 control: Hi read again after the shrink
+	.silent: S24 control: Hi and A shrink together
+	.silent: S25 control: the shrink on the other branch
+	.silent: S26 control: the shrink leaves by Exit
+	.silent: S27 control: the shrink leaves by Break
+	.silent: S28 control: Hi checked against Length(A) in the loop
+	.silent: S29 control: SetLength(A, Hi + 1) grows from the copy
+	.silent: S30 control: the same in a loop, one branch each

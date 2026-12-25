@@ -1,0 +1,459 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck
+	.circular-demo: cycles --edges --causes --plan --format text ran and printed something
+	.circular-demo: doc exists
+	.circular-demo: indexed the documented way
+	.circular-demo: the 4-backtick outer fence is longer than any fence inside the output
+	.circular-demo: the block for 'cycles --edges --causes --plan --format text' matches the engine
+	.circular-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)
+	.circular-uses-demo-readme: cycles --causes ran and printed something
+	.circular-uses-demo-readme: cycles --edges ran and printed something
+	.circular-uses-demo-readme: doc exists
+	.circular-uses-demo-readme: every excerpt line of 'cycles --plan' is verbatim engine output
+	.circular-uses-demo-readme: excerpt of 'cycles --plan' quotes at least one line
+	.circular-uses-demo-readme: indexed the documented way
+	.circular-uses-demo-readme: the 3-backtick outer fence is longer than any fence inside the output
+	.circular-uses-demo-readme: the 3-backtick outer fence is longer than any fence inside the output
+	.circular-uses-demo-readme: the block for 'cycles --causes' matches the engine
+	.circular-uses-demo-readme: the block for 'cycles --edges' matches the engine
+	.circular-uses-demo-readme: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)
+	.circular-uses-demo: cycles --causes ran and printed something
+	.circular-uses-demo: cycles --edges ran and printed something
+	.circular-uses-demo: cycles --plan ran and printed something
+	.circular-uses-demo: doc exists
+	.circular-uses-demo: indexed the documented way
+	.circular-uses-demo: the 3-backtick outer fence is longer than any fence inside the output
+	.circular-uses-demo: the 3-backtick outer fence is longer than any fence inside the output
+	.circular-uses-demo: the 4-backtick outer fence is longer than any fence inside the output
+	.circular-uses-demo: the block for 'cycles --causes' matches the engine
+	.circular-uses-demo: the block for 'cycles --edges' matches the engine
+	.circular-uses-demo: the block for 'cycles --plan' matches the engine
+	.circular-uses-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)
+	.readme-circular-demo: doc exists
+	.readme-circular-demo: every excerpt line of 'cycles --edges --causes --plan --format text' is verbatim engine output
+	.readme-circular-demo: excerpt of 'cycles --edges --causes --plan --format text' quotes at least one line
+	.readme-circular-demo: indexed the documented way
+	.readme-circular-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)
+	.wiki-circular-demo: doc exists
+	.wiki-circular-demo: every excerpt line of 'cycles --edges --causes --plan --format text' is verbatim engine output
+	.wiki-circular-demo: excerpt of 'cycles --edges --causes --plan --format text' quotes at least one line
+	.wiki-circular-demo: indexed the documented way
+	.wiki-circular-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)
+@TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck
+	.demo byte-identical to the oracle
+	.demo cycles --plan ran
+	.demo indexed
+	.demo oracle exists
+	.demo oracle is CRLF ASCII and non-empty
+	.demo: Part B predicts democonfig -> demologger as routine-call inversion (as the re-run after Part A does)
+	.demo: cycle 1 is mechanical (base class allowed by F5)
+	.demo: cycle 1 plan is non-trivial (items, new units, edits)
+	.demo: cycle 2 is mechanical (R2)
+	.demo: cycle 3 is mechanical (R1)
+	.demo: plan arrays equal the rendered playbook
+	.demo: plan dump written, one line per cycle
+	.positive control: a one-byte oracle change is detected
+	.positive control: a one-count plan change is detected
+@TDLT170agCyclefixB1MemberwriteDccTest.TT170agCyclefixB1MemberwriteDccCheck
+	.H0
+	.H1
+	.H2
+	.field 0a
+	.field 0b
+	.field 0c
+	.field 1
+	.field 2
+	.field 3
+	.field 4
+	.field 5
+	.field 6
+	.pc1a
+	.pc1b
+	.pc2a
+	.pc2b
+	.property 0a
+	.property 0b
+	.property 0c
+	.property 1
+	.property 2
+	.property 3
+	.property 4
+	.property 5
+	.property 6
+@TDLT170agCyclefixB4dDccTest.TT170agCyclefixB4dDccCheck
+	.inherits 0
+	.inherits 1
+	.inherits 1b
+	.inherits 2
+	.inherits 3
+	.inherits 4
+	.inherits 5
+	.inherits 6
+	.inheritsiface 0
+	.inheritsiface 1
+	.inheritsiface 1b
+	.inheritsiface 2
+	.inheritsiface 3
+	.inheritsiface 4
+	.inheritsiface 5
+	.inheritsiface 6
+	.inheritslib 0
+	.inheritslib 1
+	.inheritslib 1b
+	.inheritslib 2
+	.inheritslib 3
+	.inheritslib 4
+	.inheritslib 5
+	.inheritslib 6
+	.pc0
+	.pc1
+	.s0
+@TDLT170agCyclefixB4dTest.TT170agCyclefixB4dCheck
+	.anccycle ctl
+	.anccycle r0
+	.anccycle r1
+	.anccycle r2
+	.anccycle r3
+	.anccycle r4
+	.anclibnone ctl
+	.anclibnone r0
+	.anclibnone r1
+	.anclibnone r2
+	.anclibnone r3
+	.anclibnone r4
+	.classparent ctl
+	.classparent r0
+	.classparent r1
+	.classparent r2
+	.classparent r3
+	.classparent r4
+	.dfm ctl
+	.dfm r0
+	.dfm r1
+	.dfm r2
+	.dfm r3
+	.dfm r4
+	.inherits a0
+	.inherits a1
+	.inherits a2
+	.inherits a3
+	.inherits a4
+	.inherits a5
+	.inherits a6
+	.inheritsiface a0
+	.inheritsiface a1
+	.inheritsiface a2
+	.inheritsiface a3
+	.inheritsiface a4
+	.inheritsiface a5
+	.inheritslib a0
+	.inheritslib a1
+	.inheritslib a2
+	.inheritslib a3
+	.inheritslib a4
+	.inheritslib a5
+	.plain a0
+	.plain c9
+@TDLT170agCyclefixC1GuardedDccTest.TT170agCyclefixC1GuardedDccCheck
+	.guardedas 0
+	.guardedas 1
+	.guardedas 2
+	.guardedas 3
+	.guardedas 4
+	.guardedas 5
+	.guardedas prep.base
+	.guardedas prep.edit
+	.guardedcast 0
+	.guardedcast 1
+	.guardedcast 2
+	.guardedcast 3
+	.guardedcast 4
+	.guardedcast 5
+	.guardedcast prep.base
+	.guardedcast prep.edit
+	.pc0
+	.pc1
+	.pc2
+	.s0
+	.z1
+@TDLT170agCyclefixC7TypecastDccTest.TT170agCyclefixC7TypecastDccCheck
+	.castmember 0
+	.castmember 1
+	.castmember 2
+	.castmember 3
+	.castmember 4
+	.castmember 5
+	.castmember prep.base
+	.castmember prep.edit
+	.castowner 0
+	.castowner 1
+	.castowner 2
+	.castowner 3
+	.castowner 4
+	.castowner 5
+	.castowner prep.base
+	.castowner prep.edit
+	.castwrite 0
+	.castwrite 1
+	.castwrite 2
+	.castwrite 3
+	.castwrite 4
+	.castwrite 5
+	.castwrite prep.base
+	.castwrite prep.edit
+	.pc0
+	.pc1
+	.pc2
+	.s0
+	.z1
+@TDLT170agCyclefixClassrefDccTest.TT170agCyclefixClassrefDccCheck
+	.c0
+	.c1
+	.c2
+	.c2b
+	.c3
+	.c4
+	.c5
+	.k1
+@TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck
+	.a: baseline.seconds > 0
+	.a: baseline.status = ok (top level)
+	.a: exit 0
+	.a: text run prints the baseline timing
+	.a: the cycle carries baseline.status = ok
+	.a: verdict mechanical
+	.b: baseline.errors[0] is a dcc error line
+	.b: baseline.status = error
+	.b: exit 1
+	.b: no source file written
+	.b: nothing staged
+	.b: refusals[0].kind = dirty-baseline
+	.b: text run: exit 1, names dirty-baseline and the dcc line
+	.c: --apply --no-compile -> exit 2
+	.c: --apply --no-compile names the rule
+	.c: baseline.status = skipped
+	.c: dry run accepts --no-compile (exit 0)
+	.d1: exactly one repair
+	.d1: line 57 rewritten through TComponent
+	.d1: repairs[0] = {E2015, DemoUIConnect.pas, 57, cast}
+	.d1: stderr announces the probe
+	.d2: DemoGagePort.Untangle is in the IMPLEMENTATION uses
+	.d2: repairs[0] = {E2003, DemoUIConnect.pas, 49, uses}
+	.d3: line 28 re-emitted from the signature
+	.d3: repairs[0] = {E2010, DemoBlueprint.ViewModel.pas, 81, pointer type}
+	.d4: the tree is byte-identical (no retry, no write)
+	.d4a: no repair for [DemoUIConnect.pas(61): error E2066: Missing o...]
+	.d4b: no repair for [DemoUIConnect.pas(60): error E2003: Undeclare...]
+	.d4c: no repair for [DemoUIConnect.pas(57): error E2029: ')' expec...]
+	.e1: BREAK=1 dry run exit 0
+	.e1: stderr announces TEST BREAK active
+	.e1: the staged line 57 lost its cast
+	.e1b: real dcc: compile.status = ok after the repair
+	.e1b: repairs[0].code = E2015, two builds
+	.e1b: the after build is timed
+	.e2: BREAK=2 stages the pointer type as a TFunc-style reference
+	.e2b: real dcc: compile.status = ok after the repair
+	.e2b: repairs[0].code = E2010, two builds
+	.e2b: the after build is timed
+	.e3 control: compile.errors carry {file,line,code,message}
+	.e3 control: status error, one build, no repair
+	.f: outside TEMP: exit 0, no TEST BREAK notice
+	.f: outside TEMP: the staged line keeps its cast
+	.f: probe tree outside TEMP: no notice, no repair, no write
+	.setup: demo indexed
+@TDLT170agCyclefixCtorinvDccTest.TT170agCyclefixCtorinvDccCheck
+	.ctor0
+	.ctor1
+	.ctor2
+	.ctor3
+	.ctor4
+	.ctor5
+	.ctor6
+	.ctor7
+	.impl0
+	.impl1
+	.impl2
+	.impl3
+	.impl4
+	.impl5
+	.impl6
+	.impl7
+	.init0
+	.init1
+	.init2
+	.init3
+	.init4
+	.init5
+	.init6
+	.init7
+	.k1
+	.pc1a
+	.pc1b
+	.r101
+	.r102
+	.r103
+	.r11
+	.r12
+	.r13
+	.r21
+	.r22
+	.r23
+	.r31
+	.r32
+	.r33
+	.r41
+	.r42
+	.r43
+	.r51
+	.r52
+	.r53
+	.r61
+	.r62
+	.r63
+	.r71
+	.r72
+	.r73
+	.r81
+	.r82
+	.r83
+	.r91
+	.r92
+	.r93
+	.str0
+	.str1
+	.str2
+	.str3
+	.str3b1
+	.str3b2
+	.str3b3
+	.str3b4
+	.str4
+	.str5
+	.str6
+	.str7
+@TDLT170agCyclefixCtorinvDefaultDccTest.TT170agCyclefixCtorinvDefaultDccCheck
+	.mc0
+	.mc1
+	.mc2
+	.mc3
+	.mc4
+	.mc5
+	.op1
+	.ov0
+	.ov1
+	.ov2
+	.ov3
+	.ov4
+	.ov5
+	.pb1
+	.pb2
+	.pc-mc
+	.pc-ov
+	.pc-pu
+	.pc-uc
+	.pc1a
+	.pc1b
+	.pu0
+	.pu1
+	.pu2
+	.pu3
+	.pu4
+	.pu5
+	.uc0
+	.uc1
+	.uc2
+	.uc3
+	.uc4
+	.uc5
+@TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck
+	.acc0
+	.acc0b
+	.acc1
+	.acc2
+	.acc3
+	.acc4
+	.acc5
+	.acc6
+	.acc7
+	.k1
+	.k2
+	.k3
+	.k4
+	.n31
+	.n41
+	.pc1a
+	.pc1b
+@TDLT170agCyclefixCtorwideDccTest.TT170agCyclefixCtorwideDccCheck
+	.hub0
+	.hub1
+	.hub2
+	.hub3
+	.n11
+	.n12
+	.n21
+	.n22
+	.n31
+	.n32
+	.n41
+	.n42
+	.n51
+	.n52
+	.off1
+	.pa0
+	.pa1
+	.pc1a
+	.pc1b
+	.wide0
+	.wide0b
+	.wide1
+	.wide2
+	.wide3
+	.wide4
+	.wide5
+	.wide5b
+	.wide6
+	.wide7
+	.wide8
+	.wide9
+@TDLT170agCyclefixCycStringLiteralTest.TT170agCyclefixCycStringLiteralCheck
+	.b4f0
+	.b4f0b
+	.b4f1
+	.b4f1b
+	.b4f2.1
+	.b4f2.2
+	.b4f2b
+	.b4f3
+	.b4f4
+	.pc0
+	.pc1
+	.pc2
+	.r1one0
+	.r1one0b
+	.r1one1
+	.r1one1b
+	.r1one2.1
+	.r1one2.2
+	.r1one2b
+	.r1one3
+	.r1one4
+	.r1two0
+	.r1two0b
+	.r1two1
+	.r1two1b
+	.r1two2.1
+	.r1two2.2
+	.r1two2b
+	.r1two3
+	.r1two4
+	.r20
+	.r20b
+	.r21
+	.r21b
+	.r22.1
+	.r22.2
+	.r22.3
+	.r22b
+	.r23
+	.r24

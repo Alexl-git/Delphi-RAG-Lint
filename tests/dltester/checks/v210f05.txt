@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210F05Test.BackupBoxIsPartOfThePreview
+TDLV210F05Test.CheckFieldEmitsFlag
+TDLV210F05Test.ExtractMethodCommandLine
+TDLV210F05Test.OldRenameCmdLineUnchanged
+TDLV210F05Test.RenameCaptionAndRequiredFields
+TDLV210F05Test.RenameCommandLine
+TDLV210F05Test.RenameNoBackupAndOptionalParts
+TDLV210F05Test.RenamePreviewOneHunkPerFile
+TDLV210F05Test.RenameRefusedKeepsApplyDisabled

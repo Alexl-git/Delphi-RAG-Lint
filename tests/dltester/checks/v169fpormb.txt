@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV169FpormbHandlerDocTest.V169FpormbCheck
+	.c1 positive control: public undocumented Run fires
+	.c2 public Sender-shaped DoWork fires (public is API)
+	.c3 non-handler Helper in the published part fires
+	.c4 Sender-shaped method of a non-component class fires
+	.h1 dfm-bound handler with code (implicit published, TForm): silent
+	.h2 dfm-bound FormCreate with code: silent
+	.h3 unbound Sender handler in the published part: silent
+	.h4 Sender handler in an explicit published section: silent
+	.l1 LSP hover on btnOKClick shows its handler note
+	.n1 get_symbol_doc btnOKClick returns its handler note
+	.n2 a two-line note keeps its continuation line
+	.n3 control: a handler without a note gets no doc
+	.n4 a notes block right above the class end; is read
+	.n5 control: a note line above a declaration (misplaced) is not read
+	.t1 ParamStr -> FileExists guard -> CreateProcess still fires taint-command-injection
+	.t2 control: StrToInt-sanitised argument is silent

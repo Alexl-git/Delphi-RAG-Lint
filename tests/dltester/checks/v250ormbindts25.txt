@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250EnumByte25.ByteRoundTripThroughParamAndField
+TDLV250EnumByte25.ControlExplicitOrdinalEnumHasNoTypeInfo
+TDLV250EnumByte25.ControlHandLineStaysRefused
+TDLV250EnumByte25.GeneratedPairCompilesWithFillerEnum
+TDLV250EnumByte25.KilledCompilerRunsOnceMore
+TDLV250EnumByte25.LegacyAsByteLineIsRegenerated
+TDLV250EnumByte25.LoadKeyBindsEnumByteWithSet1Byte
+TDLV250EnumByte25.SaveBindsEnumByteWithSet1Byte
+TDLV250OrmBindTs25.ControlCompileFailsWithoutRoutine
+TDLV250OrmBindTs25.DefaultKeepsAsSqlTimeStamp
+TDLV250OrmBindTs25.GeneratedUnitCompilesWithStub
+TDLV250OrmBindTs25.MalformedValueIsRefused
+TDLV250OrmBindTs25.OptionListsHelperInImplementationUses
+TDLV250OrmBindTs25.OptionWritesBindTimeStamp
+TDLV250OrmBindTs25.UpdateWithOptionAcceptsBindRegion
+TDLV250OrmBindTs25.UpdateWithOptionAddsHelperUnit
+TDLV250OrmBindTs25.UpdateWithoutOptionRefusesBindRegion

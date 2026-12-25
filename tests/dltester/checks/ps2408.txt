@@ -1,0 +1,102 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2408CliAsyncTest.TPs2408CliAsyncCheck
+	.default run exits 0
+	.default run prints "N passed, 0 failed"
+	.harness builds (dcc64 -B)
+	.stoptimeout run exits 0
+	.stoptimeout run prints "N passed, 0 failed"
+@TDLPs2408CodeLensCacheLruTest.TPs2408CodeLensCacheLruCheck
+	.Clear empties the cache
+	.FileCount drops on invalidate
+	.FileCount never exceeds the cap
+	.FileCount reflects the store
+	.MaxFiles reports the cap
+	.TOUCHED entry survived
+	.a clamped cache still stores one entry
+	.an evicted entry is gone
+	.cache is usable after Clear
+	.cap below 1 is clamped to 1
+	.cap holds after an invalidate
+	.cap still holds
+	.harness builds (dcc64 -B, plugin + core source folders on -U)
+	.harness exit code 0 and a "N passed, 0 failed" summary (PASS)
+	.invalidated entry is gone
+	.its sibling is untouched
+	.lookup is case-insensitive
+	.newcomer is present
+	.newest entry survives cap+n inserts
+	.newest still readable
+	.oldest is readable before the touch
+	.overwrite does not double-count
+	.overwrite replaces the value
+	.second-newest also survives
+	.stored entry is retrievable
+	.unknown file yields empty
+	.unknown line yields empty
+	.untouched LRU was evicted
+@TDLPs2408CodeLensExceptionsTest.TPs2408CodeLensExceptionsCheck
+	.harness builds (dcc64 -B, plugin + core source folders on -U)
+	.harness exit code 0 and a "N passed, 0 failed" summary (PASS)
+	.label control: no exception title = the 1.48 label
+	.label control: nothing = empty
+	.label control: zero callers still labelled
+	.label: callers + exceptions
+	.label: callers + implementors + exceptions
+	.label: exceptions only (no caller entry)
+	.lens control: old engine caller line unchanged
+	.lens control: old engine has no line 30 label
+	.lens control: old engine implementor line unchanged
+	.lens: caller line shows the exception title
+	.lens: implementor line keeps its part and gains the title
+	.lens: raising routine without callers shows the title alone
+	.lens: untitled line unchanged
+	.parse control: no counts = not ok, empty arrays
+	.parse control: old engine -> no titles, arrays agree
+	.parse control: old engine reply is ok
+	.parse: line without a title gets empty
+	.parse: ok
+	.parse: the four arrays agree in length
+	.parse: title merged onto an implementor-only line
+	.parse: title merged onto the caller line
+	.parse: title-only line appended with no caller label
+@TDLPs2408ConvertRequestWriterTest.TPs2408ConvertRequestWriterCheck
+	.1 the document, key for key
+	.2a the editor accepts it
+	.2b schema, source, pid
+	.2c scope
+	.2d project and platform
+	.2e the unit
+	.2f the components
+	.2g the form scope
+	.3a the root is dropped
+	.3b the root alone is an empty selection
+	.3c an empty selection makes no request
+	.4a file name
+	.4b folder
+	.5a one file pruned
+	.5b the old one went
+	.5c positive control: the young one stayed
+	.5d a file that is no request stayed
+	.5e a missing folder
+	.6a the editor's own capabilities file
+	.6b another schema
+	.6c garbage
+	.6d a missing key
+	.6e an empty file
+	.7a with a request
+	.7b no request, no index
+	.7c never both
+	.ConvertRequestWriterTests compiles
+	.hand-off order: save, refuse, write (after pruning), close, start
+	.menu item: Convert All of This Type on the Form...
+	.menu item: Convert Selected Component(s)...
+	.menu item: Open Conversion Editor...
+	.positive control: the order check rejects close before save
+	.the child is started detached and never killed
+	.the child wait is bounded
+	.the probe runs off the main thread, inside the contract budget
+	.the selection is read and the editor found before the probe
+	.the submenu sits between Generate and Maintenance
+	.the writer tests pass
+	.unload stops the watcher

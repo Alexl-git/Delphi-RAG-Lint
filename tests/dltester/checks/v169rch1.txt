@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV169RcH1RulesTest.T1RcH1Check
+	.implicit-ansi-string-conversion: OFF by default (lint --db, no config, reports 0)
+	.implicit-ansi-string-conversion: every FIRE line reports
+	.implicit-ansi-string-conversion: fixture has FIRE and NEAR-MISS lines
+	.implicit-ansi-string-conversion: nothing else reports (NEAR-MISS lines silent)
+	.implicit-ansi-string-conversion: without --db reports 0 (declared types come from the index)
+	.inconsistent-lock-protection: OFF by default (lint --db, no config, reports 0)
+	.inconsistent-lock-protection: every FIRE line reports
+	.inconsistent-lock-protection: fixture has FIRE and NEAR-MISS lines
+	.inconsistent-lock-protection: nothing else reports (NEAR-MISS lines silent)
+	.inconsistent-lock-protection: without --db reports 0 (declared types come from the index)
+	.index of the fixtures exits 0
+	.rules lists implicit-ansi-string-conversion (bug-patterns, warning, enabled=false)
+	.rules lists inconsistent-lock-protection (bug-patterns, warning, enabled=false)

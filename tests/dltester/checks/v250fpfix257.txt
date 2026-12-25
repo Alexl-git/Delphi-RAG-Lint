@@ -1,0 +1,21 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV250Fpfix257Test.V250Fpfix257Check
+	.case1 P.Row against the C mirror field row: no finding, a mixed-case record field and a class field still fire (2)
+	.cast1 Y:= X; if X is T then T(Y): 0 findings
+	.cast2 POSITIVE CONTROL: Y reassigned from another object, T(Y) still fires (1)
+	.fcnf1 TStringList.Create(Application) names an owner: 0 findings
+	.fcnf2 POSITIVE CONTROL: Create with no owner and no Free still fires (1)
+	.fop1 FreeParts(AParts) frees its argument by contract: 0 findings
+	.fop2 POSITIVE CONTROL: UsePart frees a lent parameter and still fires (1)
+	.hid1 Draw implements IFxDrawer.Draw: 0 findings
+	.hid2 POSITIVE CONTROL: Draw with no interface still hides the ancestor virtual (1)
+	.narrow1 a NativeInt Tag handed to an Integer parameter: no finding, the Int64 variable still fires (1)
+	.own1 TComponentList.Add(Chart) then Chart.Free: 0 findings (the list extracts a freed component)
+	.own2 POSITIVE CONTROL: the same shape on a TObjectList still fires (1)
+	.quit1 ExitProcess under a dl:ok halt-in-library review: 0 findings
+	.quit2 POSITIVE CONTROL: the same call with no review still fires (1)
+	.rtti1 published record property on a class with its own Writer and Reader: 0 findings
+	.rtti2 POSITIVE CONTROL: the same property on a class with only a Writer still fires (1)
+	.ui1 PostMessage(FForm.Handle, ..): 0 findings
+	.ui2 POSITIVE CONTROL: H:= FForm.Handle in thread code still fires (1)

@@ -1,0 +1,215 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT5bs2ConvertSelectionEditorWiringTest.T1ConvertSelectionEditorWiringCheck
+	.positive control: the guard fails with the Register call removed
+	.wiring: Register call, package, registry captions
+@TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck
+	.CONTROL-1 ExecNarrow (on EBar do raise; cref EBaz) still reported
+	.CONTROL-3 TStage.RunGet (interface callee without contract) still reported
+	.CONTROL-4 HandStale reported and NOT fixable
+	.CONTROL-5 Deep3 (raise three hops down) accepted on its own body
+	.CONTROL-6 TopNoContract (callee documents nothing, raises nothing) still reported
+	.RED-1a ExecCatchAll (catch-all re-raise) no finding
+	.RED-1b ExecBareExcept (bare except re-raise) no finding
+	.RED-1c ExecNarrowSame (on EBar do raise; cref EBar) no finding
+	.RED-2 TStage.Run (IStore.Put contract declares EInvalidOp) no finding
+	.RED-3 AutoStale reported AND fixable
+	.RED-4 TopViaContract (bodied callee Deep3 documents EBaz; raise four hops down) no finding
+	.SANITY index exits 0
+	.SANITY/CONTROL-2 ExecSwallow (swallowing catch-all) still reports EDbErr
+@TDLT5bs2IdentifierCaseMismatchTest.T1IdentifierCaseMismatchCheck
+	.RUN 1 exactly the TRIGGER lines fire
+	.RUN 2 plain lint-all: the rule ships OFF
+@TDLT5bs2InitOrderHazardTest.T1InitOrderHazardCheck
+	.RUN 1 exactly the TRIGGER lines fire in uIohSecond
+	.RUN 1 the message names the program and the variable
+	.RUN 1 uIohFirst reads uIohSecond safely (CONTROL-SAFE)
+	.RUN 2 plain lint-all: the rule ships ON
+	.RUN 3 the other .dpr order: uIohFirst now fires on GSecond
+	.RUN 3 the other .dpr order: uIohSecond is silent
+	.RUN 4 no .dpr: no order, no finding
+@TDLT5bs2LhTypesTest.T1LhTypesCheck
+	.exception-escapes-thread has a trigger and a control in the fixture
+	.exception-escapes-thread with no index answers as today
+	.exception-escapes-thread with ref_types dropped answers as today
+	.exception-escapes-thread with the index fires exactly on the TRIGGER lines
+	.network-client-without-timeout has a trigger and a control in the fixture
+	.network-client-without-timeout with no index answers as today
+	.network-client-without-timeout with ref_types dropped answers as today
+	.network-client-without-timeout with the index fires exactly on the TRIGGER lines
+	.the control DB really has no ref_types
+	.wait-while-holding-lock has a trigger and a control in the fixture
+	.wait-while-holding-lock with no index answers as today
+	.wait-while-holding-lock with ref_types dropped answers as today
+	.wait-while-holding-lock with the index fires exactly on the TRIGGER lines
+@TDLT5bs2ManagedClassTest.T1ManagedClassCheck
+	.store resolves I-prefixed class: precise used-before the heuristic missed
+@TDLT5bs2ObjleakInterprocTest.T1ObjleakInterprocCheck
+	.leak via non-owning at 12; clean via owning at 19
+@TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck
+	.C0 control: the fixture holds NARROW and non-NARROW routines
+	.C1 control: the victim is a declaration line
+	.RUN 1 exactly the NARROW lines fire
+	.RUN 1 no REFUSE / NONE line fires
+	.RUN 1 the message names parameter and narrower type
+	.RUN 2 plain lint-all: the rule ships ON (1.52, ruling B7) -- exactly the NARROW lines
+	.RUN 3 a body that needs TLeaf: only its finding goes
+@TDLT5bs2PurityRulesTest.T1PurityRulesCheck
+	.a1
+	.a10(joined)
+	.a11(procedure)
+	.a12(sql read)
+	.a13(touch)
+	.a14(gap witness)
+	.a1b
+	.a2
+	.a3
+	.a4
+	.a5
+	.a6
+	.a7(wrap)
+	.a8(evidence)
+	.a9(one-sided)
+	.offDisable
+	.offQuery
+	.onDiscard
+	.run1Real
+@TDLT5bs2QueryOracleTest.T1QueryOracleCheck
+	.constructor-call-on-instance fixture has an ALWAYS line and a CONTROL line
+	.constructor-call-on-instance lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY
+	.constructor-call-on-instance lint <file>, no index: as before (ALWAYS + SILENCED)
+	.constructor-call-on-instance lint-all with ref_types: ALWAYS + ORACLE-ONLY
+	.constructor-call-on-instance lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)
+	.constructor-call-on-instance lint-all, ref_types table dropped
+	.exception-text-in-response fixture has an ALWAYS line and a CONTROL line
+	.exception-text-in-response lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY
+	.exception-text-in-response lint <file>, no index: as before (ALWAYS + SILENCED)
+	.exception-text-in-response lint-all with ref_types: ALWAYS + ORACLE-ONLY
+	.exception-text-in-response lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)
+	.exception-text-in-response lint-all, ref_types table dropped
+	.ifthen-both-branches fixture has an ALWAYS line and a CONTROL line
+	.ifthen-both-branches lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY
+	.ifthen-both-branches lint <file>, no index: as before (ALWAYS + SILENCED)
+	.ifthen-both-branches lint-all with ref_types: ALWAYS + ORACLE-ONLY
+	.ifthen-both-branches lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)
+	.ifthen-both-branches lint-all, ref_types table dropped
+	.sleep-in-vcl fixture has an ALWAYS line and a CONTROL line
+	.sleep-in-vcl lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY
+	.sleep-in-vcl lint <file>, no index: as before (ALWAYS + SILENCED)
+	.sleep-in-vcl lint-all with ref_types: ALWAYS + ORACLE-ONLY
+	.sleep-in-vcl lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)
+	.sleep-in-vcl lint-all, ref_types table dropped
+	.stream-read-result-ignored fixture has an ALWAYS line and a CONTROL line
+	.stream-read-result-ignored lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY
+	.stream-read-result-ignored lint <file>, no index: as before (ALWAYS + SILENCED)
+	.stream-read-result-ignored lint-all with ref_types: ALWAYS + ORACLE-ONLY
+	.stream-read-result-ignored lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)
+	.stream-read-result-ignored lint-all, ref_types table dropped
+	.the control DB really has no ref_types
+	.the fixture DB has ref_types rows
+@TDLT5bs2Row10ReceiverTest.T1Row10ReceiverCheck
+	.double-dictionary-lookup fixture has an ALWAYS line and a CONTROL line
+	.double-dictionary-lookup lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY
+	.double-dictionary-lookup lint <file>, no index: as before (ALWAYS + SILENCED)
+	.double-dictionary-lookup lint-all with ref_types: ALWAYS + ORACLE-ONLY
+	.double-dictionary-lookup lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)
+	.double-dictionary-lookup lint-all, ref_types table dropped
+	.field-by-name-in-loop fixture has an ALWAYS line and a CONTROL line
+	.field-by-name-in-loop lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY
+	.field-by-name-in-loop lint <file>, no index: as before (ALWAYS + SILENCED)
+	.field-by-name-in-loop lint-all with ref_types: ALWAYS + ORACLE-ONLY
+	.field-by-name-in-loop lint-all, ref_types dropped and type_ancestors emptied: as before (ALWAYS + SILENCED)
+	.field-by-name-in-loop lint-all, ref_types table dropped
+	.the control DB really has no ref_types
+	.the fixture DB has ref_types rows
+@TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck
+	.CONTROL the fixture names expectations
+	.RUN 1 FP-F2: a record the DefineProperties handler streams by its backing field is silent (v240)
+	.RUN 1 exactly the EXPECT lines fire, with sub-kind and severity
+	.RUN 1 the DefineProperties case is silent (v240)
+	.RUN 1 the clean unit stays silent
+	.RUN 1 the enum message names the E2134 consequence
+	.RUN 2 plain lint-all: the rule is ON by default (1.67 DEFAULTS167), exactly the RUN 1 findings
+	.RUN 3 --enable turns it on (same findings as --rule)
+	.RUN 4 lint <file> --rule: the same findings
+	.RUN 5 with the library: the LIBONLY record property fires too, TViaLib stays silent
+	.library index exits 0
+	.project index exits 0
+@TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck
+	.CONTROL-CAST stays silent
+	.CONTROL-FILLER-0 stays silent
+	.CONTROL-FILLER-1 stays silent
+	.CONTROL-LOWHIGH stays silent
+	.CONTROL-NONE stays silent
+	.CONTROL-ORD stays silent
+	.CONTROL-PROP stays silent
+	.CONTROL-READ stays silent
+	.CONTROL-SUCC stays silent
+	.CONTROL-TYPEMARK-A stays silent
+	.CONTROL-TYPEMARK-B stays silent
+	.TRIGGER-ALSO fires
+	.TRIGGER-SPARE fires
+	.TRIGGER-UNUSED fires
+	.fixture spells the Low/High loop
+	.fixture spells the type marker
+	.index exits 0
+	.message names the type and value
+	.positive control: a type marker with nothing to suppress IS reported unused
+	.run 1 ON by default: exactly 3 findings
+	.run 1 is not vacuous (lint-all returned findings)
+	.run 2 --disable: no finding of the rule
+	.run 2 --rule: same 3 findings
+	.run 3 Low/High removed -> TIterated.itB fires
+	.run 3 fillers stay silent without any marker
+	.run 3 type marker removed -> tmUnusedA fires
+	.run 3 type marker removed -> tmUnusedB fires
+	.type-level marker is NOT reported unused
+	.unhashed type marker: exactly one no-@hash hint, on the type line
+@TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck
+	.CONTROL-IMPL-INIT stays silent
+	.CONTROL-IMPL-NESTED stays silent
+	.CONTROL-IMPL-READ stays silent
+	.CONTROL-IMPL-RECUSED stays silent
+	.CONTROL-IMPL-ROUTINE-ADDR stays silent
+	.CONTROL-IMPL-ROUTINE-CALLED stays silent
+	.CONTROL-IMPL-ROUTINE-FORWARD stays silent
+	.CONTROL-IMPL-VARREAD stays silent
+	.CONTROL-IMPL-VIATYPED stays silent
+	.CONTROL-INTF-CLASS stays silent
+	.CONTROL-INTF-OTHERUNIT stays silent
+	.CONTROL-INTF-OWNIMPL stays silent
+	.CONTROL-INTF-ROUTINE stays silent
+	.TRIGGER-IMPL-CONST fires
+	.TRIGGER-IMPL-RECORD fires
+	.TRIGGER-IMPL-ROUTINE fires
+	.TRIGGER-IMPL-TYPE fires
+	.TRIGGER-IMPL-VAR fires
+	.TRIGGER-INTF-CONST fires
+	.TRIGGER-INTF-TYPE fires
+	.TRIGGER-INTF-VAR fires
+	.fixture spells '  ImplRoutineCalled;'
+	.fixture spells '(CBase, 6)'
+	.fixture spells 'N:= GIntfOtherUnit;'
+	.fixture spells 'VImplUsed:= CImplInit;'
+	.fixture spells 'VImplUsed:= CImplNested;'
+	.index exits 0
+	.run 1 ON by default: exactly 8 findings
+	.run 1 is not vacuous (lint-all returned findings)
+	.run 2 --disable: no finding of the rule
+	.run 2 --rule: same 8 findings
+	.run 3 lone use removed -> CONTROL-IMPL-INIT fires
+	.run 3 lone use removed -> CONTROL-IMPL-NESTED fires
+	.run 3 lone use removed -> CONTROL-IMPL-ROUTINE-CALLED fires
+	.run 3 lone use removed -> CONTROL-IMPL-VIATYPED fires
+	.run 3 lone use removed -> CONTROL-INTF-OTHERUNIT fires
+	.run 3 still-used symbols stay silent
+@TDLT5bs2UnusedPrivateTest.T1UnusedPrivateCheck
+	.hasUnusedField
+	.hasUnusedHelper
+	.hasUnusedHelper2
+	.hasUnusedMethod
+	.noFCountFP
+	.noGetCountFP
+	.noProducerFP
+	.noPublicFP
+	.noSetCountFP

@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV230MethcmtHeaderCommentTest.V230MethcmtCheck
+	.x0 fixture indexed
+	.x1 positive control: the call under plain TFoo.Baz is enclosed by uCmt.TFoo.Baz
+	.x2 INBOX repro: the call under TFoo.{ IFooV1 }Bar is enclosed by uCmt.TFoo.Bar
+	.x3 positive control: the call under plain nested TFoo.TBar.Ctl is enclosed by it
+	.x4 a brace comment before the dot (TFoo{ c }.Qux)
+	.x5 a brace comment between nested class names (TFoo.{ c }TBar.Baz)
+	.x6 a paren-star comment after the dot (TFoo.(* c *)Quux)
+	.x7 a line comment after the dot, name on the next line
+	.x8 every tagged uCmt2 line holds exactly its row (5 = 5)

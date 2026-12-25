@@ -1,0 +1,430 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck
+	.--output file exists
+	.POSITIVE CONTROL: a live pid's .tmp file is kept
+	.POSITIVE CONTROL: index still says "ERROR: index:"
+	.POSITIVE CONTROL: without --output the tree is on stdout
+	.dead writer's .tmp file is gone
+	.exit 0
+	.file holds the tree root
+	.fixture: three databases built
+	.index log has a "started HH:MM:SS" line
+	.purge-locals refused (exit 2)
+	.refusal names purge-locals
+	.serve does not list the other databases as ignored
+	.serve names the database it uses
+	.stamp is within 5 min of the real local clock
+	.stdout names the file and does not carry the tree
+	.warm-rule-cache wrote its cache file
+@TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck
+	.B0 engine B answered initialize
+	.B1 reply is busy<TAB>pid<TAB>textDocument/didOpen
+	.B2 engine B still running after the refusal
+	.B3 engine B finished the request it was busy with (diagnostics published)
+	.B4 db md5 unchanged after the refusal
+	.B5 stderr records the refusal with the reason
+	.D1 verb exits 0
+	.D2 dry run lists engine A by pid
+	.D2b dry run labels engine A (an lsp) as lsp -- positive control of the role column
+	.D3 dry run lists the db engine A holds
+	.D4 dry run does NOT list the serve engine
+	.D5 dry run says it changed nothing
+	.D6 engine A still running after the dry run
+	.D7 engine A db md5 unchanged
+	.D8 --db <other> selects nothing: engine A is NOT listed for a db it does not hold
+	.F1-0 engine B answers hover after its busy spell (fixture alive)
+	.F1-1 verb exits 0
+	.F1-2 no ESCALATING line -- graceful path taken first
+	.F1-3 engine B exited 0
+	.F1-4 no sidecar
+	.F2-0 engine F answered initialize
+	.F2-1 without --force: verb reports BUSY and exits 1
+	.F2-2 without --force: engine F still running
+	.F2-3 with --force: says ESCALATING (loudly, naming the refusal)
+	.F2-4 with --force: engine F is gone
+	.F2-5 the escalation was AFTER a graceful attempt (BUSY reported first in the same output)
+	.G0 the serve engine is running (fixture alive)
+	.G1 no control pipe exists for the serve engine
+	.H-P0 engine HP answered initialize
+	.H-P1 reply is exiting<TAB>pid...
+	.H-P2 the hang seam is live: the reply waited for it (>= 1000 ms)
+	.H-P3 engine HP exited 0
+	.H-P4 NEGATIVE CONTROL for H3: the exiting path writes no unfinished-stand-down audit
+	.H-S0 engine HS answered initialize
+	.H-S1 reply is the busy "not finished" answer
+	.H-S2 engine HS exited promptly after its 3 s store close (< 8500 ms from the request; measured 6.1 s fixed, 11.2 s with the 5 s reply join)
+	.H-S3 the audit names the grace in ms, not 0 s
+	.H0 engine H answered initialize
+	.H1 reply is busy<TAB>pid<TAB>stand-down started but not finished
+	.H2 the reply came after the grace and before the hang ended (1500 <= ms < 7000)
+	.H3 stderr audits the unfinished stand-down
+	.H4 engine H still exits once its store close returns
+	.K1 engine K answered initialize
+	.K2 after TerminateProcess a sidecar remains (so S3 below can fail)
+	.L1 engine A answered initialize over stdio (it is SERVING, not merely started)
+	.L2 engine A announced its control pipe on stderr
+	.L3 the announced pipe is enumerable in \\.\pipe (it is LISTENING)
+	.N1 pipe name = drag-lint-ctl-<this SID>-s<this session>-p<pid>
+	.N2 POSITIVE CONTROL: the DACL reader reports an Everyone ACE on a pipe that has one
+	.N2a the DACL has exactly ONE allow ACE
+	.N2b that ACE names THIS user's SID
+	.N2c the DACL names no Everyone / Users / Authenticated Users / NULL
+	.S1 verb exits 0
+	.S10 the serve engine was left alone by --db
+	.S2 verb reports engine A exiting and exited
+	.S3 engine A process exited
+	.S4 engine A exit code 0
+	.S5 no -wal / -shm sidecar left behind (the difference from a kill)
+	.S6 db md5 unchanged
+	.S7 audit line on the engine's stderr names the ASKING pid (the verb's process)
+	.S8 the audit file gained a line naming engine A
+	.S9 the pipe is gone with the process
+	.ST1a an index run holds the target image
+	.ST1b stager exits 0 (staged) instead of REFUSING to stage over an index run
+	.ST1c the index run stood down through the channel (exit 4), it was not killed
+	.ST1d the stager reports nothing was killed
+	.ST1e the target is the fresh build
+	.ST1f the interrupted index left a consistent database, no sidecar
+	.ST2a a serve engine (no channel) holds the target image
+	.ST2b LAST RESORT: with no channel to ask, the holder is stopped and staging succeeds
+	.ST2c the serve engine is gone and the target is the fresh build
+	.ST3 the installer stops the old engine through the channel before installing (StopRunningEngines called from PrepareToInstall)
+	.T1 engine A owns NO listening TCP socket
+	.T2 the control-channel unit exists
+	.T3 POSITIVE CONTROL: the scan sees a planted listen(
+	.T3 the unit names no socket API
+	.T4 the unit builds its DACL from an explicit SDDL naming one trustee
+	.T5 CreateNamedPipe is handed the security attributes, not nil
+	.T6 the lsp-only gate function exists and is consulted from the CLI (ONE named place)
+	.U1 reply is unknown<TAB>pid
+	.U2 engine A still running after the stray message
+	.U3 engine A still answers hover (a stray message stopped nothing)
+	.U4 status names pid and the db it holds
+	.V1 fixture index exits 0
+	.V2 fixture is populated and WAL
+	.W-P1 an unasked index completes, exit 0, every file present
+	.W-P2 the pipe is gone with the process
+	.W1a index engine announces a control pipe (the gate widened beyond lsp/cycles)
+	.W1b index is mid-walk when asked (not finished)
+	.W1c shutdown verb exits 0 and reports the index engine exiting
+	.W1d 1.39.1: the listing labels the index engine index, not lsp
+	.W1d index process exited by itself with the stand-down code 4 (not killed)
+	.W1e no -wal / -shm left behind
+	.W1f database integrity_check ok
+	.W1g stopped part-way: some files committed, not all
+	.W1h the same command resumes and exits 0
+	.W1i resumed index holds every file
+	.W1j integrity_check ok after the resume
+	.W2a lint-all announces a control pipe
+	.W2b shutdown verb reports the lint-all engine exiting
+	.W2c lint-all exited with the stand-down code 4
+	.W2d stderr says PARTIAL
+	.W2e database untouched by lint-all (integrity ok, no sidecar)
+@TDLT4fs6InitVerbTest.T1InitVerbCheck
+	.INIT-DRY-NOWRITE
+	.INIT-DRY-STEPS
+	.INIT-IDEMPOTENT
+	.INIT-REAL-CLAUDE
+	.INIT-REAL-CURSOR
+	.INIT-REAL-VSCODE
+	.INIT-RUN-CLAUDE
+	.INIT-RUN-CURSOR
+	.INIT-RUN-EXIT
+	.INIT-RUN-INDEX
+	.INIT-RUN-MANIFEST
+	.INIT-RUN-VSCODE
+	.INIT-USAGE-BOGUS
+	.INIT-USAGE-MISSING
+	.INIT-USAGE-NOPROJECT
+	.INIT-USAGE-NOVALUE
+@TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck
+	.--delphi-lsp-bits 16 exits 3
+	.--merge-budget-ms -5 exits 3
+	.--merge-budget-ms abc exits 3
+	.32-bit run produced replies
+	.direct 32-bit carries a capabilities object
+	.no 64-bit server was spawned
+	.proxy@32 == direct 32-bit
+	.proxy@32 == proxy@64
+	.proxy@32 carries a capabilities object
+	.proxy@64 carries a capabilities object
+	.the 64-bit default spawned bin64
+	.the child image is bin\DelphiLSP.exe (positive control)
+	.the message names --merge-budget-ms (-5)
+	.the message names --merge-budget-ms (abc)
+	.the message says the flag takes 32 or 64
+@TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck
+	.DelphiLSP is deterministic for this session
+	.carries a real completion result
+	.carries the initialize capabilities reply
+	.carries the shutdown reply
+	.direct run 1 produced replies
+	.direct run 2 produced replies
+	.framing survived: every reply has a Content-Length header
+	.proxied run produced replies
+	.reply stream is byte-identical to a direct connection
+	.the reference produces only exit codes this guard knows about
+	.the relay does not invent an exit code of its own
+@TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck
+	.NEG2: no publish for the manifest uri
+	.NEG: no publish for the open uri
+	.PC1: publishDiagnostics arrives with findings
+	.PC2: publishDiagnostics arrives with an EMPTY array
+	.PC: didOpen publishes
+	.REF: refreshDiagnostics republishes an open uri
+@TDLT4fs6McpAnswersTest.T1McpAnswersCheck
+	.M1 ... and not CallB (the caller of TB.Run)
+	.M1 ... and not NoCall, whose LOCAL Run is written and read
+	.M1 find_callers Run lists both real callers
+	.M1 find_callers TA.Run lists CallA
+	.M1 the CLI's find-callers --resolved no longer calls the local's read a [callback]
+	.M3 ... and the server still answers the next call
+	.M3 a tool that raises answers isError true
+	.M4 ... and NOT migrated (still v22)
+	.M4 an old-schema db is refused, naming the schema
+	.M4 control: the copy was aged to v22
+	.M5 the answer stays the first item
+	.M5 the freshness note is a second item
+	.M5b ... and never the folder form
+	.M5b the PROJECT db note advises index --project
+	.M5c control: a LIBRARY (folder) db note keeps the folder form
+	.M6 (#32) get_context_bundle returns the slice, not only its count
+	.M6 ... and keeps the summary keys
+	.M6 the CLI context --format json carries the same content
+	.M7 ... and so is the calling unit
+	.M7 ... and the index DB is byte-identical (read-only store)
+	.M7 ... the declaring unit is rewritten
+	.M7 SANITY: rename fixture indexed
+	.M7 control: ... and the sources are untouched
+	.M7 control: the dry run lists edits and applies none
+	.M7 rename_symbol dry_run=false answers applied, no error
+	.SANITY: fixture indexed
+@TDLT4fs6McpArgsLeakTest.T1McpArgsLeakCheck
+	.ASSERT: 150000 calls with arguments "x" grow private bytes < 8 MB (no per-call leak)
+	.CONTROL: 150000 calls with arguments {} grow private bytes < 8 MB
+	.every call answered
+	.warm-up: every call answered
+@TDLT4fs6McpClosedPipeGuardTest.T1McpClosedPipeGuardCheck
+	.A control: initialize + tools/list answered with stdout open
+	.B: exit code 0, not the closed-pipe FATAL 3
+	.B: no FATAL on stderr
+	.B: the server exits on its own within 30 s
+@TDLT4fs6McpRenameAtomicProbeTest.T1McpRenameAtomicProbeCheck
+	.A ... and NEITHER unit is left renamed (rolled back)
+	.A control (no seam): applied, both units rewritten
+	.A write #2 fails: the call answers isError
+	.B TTL=60000: second call within the window does not re-probe (1 item)
+	.B control TTL=0: first call fresh (1 item), second carries the note (2 items)
+@TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck
+	.initialize answered through the proxy
+	.run_lsp_proxy_bits_guard.ps1 passes
+	.run_lsp_proxy_byte_identity_guard.ps1 passes
+	.stderr names the child's code and that it came before shutdown
+	.the child's -1 is relayed (the owner's 4294967295)
+	.the decoy DelphiLSP is running before run_lsp_proxy_bits_guard.ps1 (positive control)
+	.the decoy DelphiLSP is running before run_lsp_proxy_byte_identity_guard.ps1 (positive control)
+	.the decoy survives run_lsp_proxy_bits_guard.ps1
+	.the decoy survives run_lsp_proxy_byte_identity_guard.ps1
+	.the proxy exits once its child is gone
+	.the proxy has exactly one DelphiLSP child (positive control)
+@TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck
+	.P1 unannounced ask took the injected slow time (>= 1400 ms)
+	.P1 unannounced ask: whole answer (no deferred key, callers listed)
+	.P2/T2 the whole answer came late (>= 1400 ms) and was still caught
+	.T1 announced first ask answered < 300 ms
+	.T1 model.facts carries the placeholder line
+	.T1 no caller rows yet
+	.T1 result.deferred names the placeholder
+	.T2 no placeholder left in the facts
+	.T2 second ask: the whole bundle (no deferred key, both callers)
+	.T3 ... within 300 ms of the move
+	.T3 no late result for the abandoned request in 2500 ms
+	.T3 the abandoned second step answered RequestCancelled (-32800)
+	.T3 the new position's first ask answered < 300 ms during the abandoned step
+	.T4 cancelRequest: -32800 within 300 ms
+	.T5 the running second step still delivers its whole result
+	.T5 the unannounced ask elsewhere is answered whole
+	.W1 DEFERRED_PLACEHOLDER is the same text in the plugin and the server
+	.W1 DEFER_HOVER_METHOD is the same text in the plugin and the server
+	.W2 the dwell announces before it asks (AnnounceDeferredHover precedes RequestHoverBundleAsync in OnTick)
+	.W3 a partial first answer is shown, NOT cached, and the same position asked again
+	.W4 every tick drops a second step the user moved on from (DropAbandonedSecondStep -> CancelInflight)
+	.engine initialized
+	.fixture indexed
+@TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck
+	.A1 arguments are [rule, scope, file, line(1-based)]
+	.A1 code actions offer drag-lint.disableRule for unit and project
+	.A1 the disable actions come LAST (Fix finding applies the first quickfix)
+	.E1 lib\disablerule.js exists
+	.E1 project scope: describeResult reads the engine's --json answer as done
+	.E1 project scope: the engine accepts the extension's argv (exit 0) and writes the override
+	.E1 unit scope: describeResult reads the engine's --json answer as done
+	.E1 unit scope: the engine accepts the extension's argv (exit 0) and writes the override
+	.N1 deferredhover.test.js passes
+	.N1 disablerule.test.js passes
+	.N1 node on PATH
+	.P1 unannounced hover took the injected slow time (>= 1400 ms)
+	.P1 unannounced hover: whole markdown (Called from, no placeholder)
+	.R1 companion part: the Called from fact, no footer repeated
+	.R1 fast part shown: no placeholder, footer kept
+	.S1 ... and 'Set by: and 2 more'
+	.S1 whole hover on GCount lists 5 Set by: rows
+	.S2 the fast step has no Set by: line
+	.S3 HoverModel no longer reads FConn by RTTI
+	.S3 the index path comes from a DbPath accessor declared in Core.Interfaces
+	.V1 announced first hover answered < 300 ms
+	.V1 the markdown carries the placeholder and no facts yet
+	.V2 second hover: the whole markdown (Called from, no placeholder)
+	.V2 the whole answer took the injected slow time (>= 1400 ms)
+	.V3 cancelRequest: -32800 within 300 ms
+	.V4 a move abandons the second step (-32800)
+	.V4 the new position gets its fast step
+	.W1 DEFER_METHOD in lib\deferredhover.js equals the server's DEFER_HOVER_METHOD
+	.W1 PLACEHOLDER in lib\deferredhover.js equals the server's DEFERRED_PLACEHOLDER
+	.W2 extension.js registers drag-lint.disableRule
+	.W2 provideHover middleware announces (deferHover) before it asks (next)
+	.engine initialized
+	.fixture indexed
+@TDLT4fs6V152HovercapTest.T1V152HovercapCheck
+	.C1 serve prints one CHECK-INIT PROFILE line per check_init
+	.C2 second check_init: init-orders and interface-answers come from the cache
+	.C3 the cached answer == a fresh process answer (minus ms)
+	.H1 hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: total (median of 3) <= 5 s + 200 ms
+	.H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms
+	.H1 hover DRagLint.Core.LintBudget.GClock: total (median of 3) <= 5 s + 200 ms
+	.H1 hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: total (median of 3) <= 5 s + 200 ms
+	.P0 DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex resolves and has set_by
+	.P0 DRagLint.Core.ControlChannel.GBeat resolves and has set_by
+	.P0 DRagLint.Core.LintBudget.GClock resolves and has set_by
+	.P0 DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn resolves and has set_by
+	.T1a hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: solve clock <= 2+1 s
+	.T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s
+	.T1a hover DRagLint.Core.LintBudget.GClock: solve clock <= 2+1 s
+	.T1a hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: solve clock <= 2+1 s
+	.T1b hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: wall - B0 <= 2+1 s
+	.T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s
+	.T1b hover DRagLint.Core.LintBudget.GClock: wall - B0 <= 2+1 s
+	.T1b hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: wall - B0 <= 2+1 s
+	.T2 control: at least one capped hover was stopped by the cap (timed_out)
+	.T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
+	.T3 check-init DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
+	.T3b check-init DRagLint.Core.ControlChannel.GBeat says it was stopped
+	.T3b check-init DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn says it was stopped
+	.T4 capped hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex keeps every writer
+	.T4 capped hover DRagLint.Core.LintBudget.GClock keeps every writer
+	.U1 DRAGLINT_PROFILE hover prints the used-in directions line with >= 1 call
+	.V1a DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex uncapped answer is not budget-limited
+	.V1a DRagLint.Core.LintBudget.GClock uncapped answer is not budget-limited
+	.V1a DRagLint.Lint.SharedScope.GUnindexedPeerOf uncapped answer is not budget-limited
+	.V1a DRagLint.Query.HappensBefore.Types.GHbTimedOut uncapped answer is not budget-limited
+	.V1b DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex uncapped answer is deterministic (no -BaseExe given)
+	.V1b DRagLint.Core.LintBudget.GClock uncapped answer is deterministic (no -BaseExe given)
+	.V1b DRagLint.Lint.SharedScope.GUnindexedPeerOf uncapped answer is deterministic (no -BaseExe given)
+	.V1b DRagLint.Query.HappensBefore.Types.GHbTimedOut uncapped answer is deterministic (no -BaseExe given)
+@TDLT4fs6V152N3wideTest.T1V152N3wideCheck
+	.N3W-0 SANITY: the fixture index exists
+	.N3W-narrow-a CLI impact count matches the width (narrow 0, else > 0)
+	.N3W-narrow-b LSP answered draglint/usages
+	.N3W-narrow-c LSP impact count matches the width (narrow 0, else > 0)
+	.N3W-narrow-d LSP payload EQUALS the CLI payload
+	.N3W-very-wide-a CLI impact count matches the width (narrow 0, else > 0)
+	.N3W-very-wide-b LSP answered draglint/usages
+	.N3W-very-wide-c LSP impact count matches the width (narrow 0, else > 0)
+	.N3W-very-wide-d LSP payload EQUALS the CLI payload
+	.N3W-wide-a CLI impact count matches the width (narrow 0, else > 0)
+	.N3W-wide-b LSP answered draglint/usages
+	.N3W-wide-c LSP impact count matches the width (narrow 0, else > 0)
+	.N3W-wide-d LSP payload EQUALS the CLI payload
+	.N3W-x LSP wide answer differs from LSP narrow answer
+@TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck
+	.Fix: mixed-case-hex still offered (unchanged title)
+	.POSITIVE CONTROL: a command that is not declared fails the declared check
+	.POSITIVE CONTROL: single-instance rule has no fix-all-rule title
+	.command title is "Fix with drag-lint"
+	.extension.js registers both fix commands
+	.fix all <rule> in file offered (2 findings)
+	.fix all <rule>: kind quickfix
+	.fix all <rule>: only that rule changed
+	.fix all fixable in file offered
+	.fix all fixable: both hex literals upper-cased
+	.fix all fixable: edits cover every fixable finding (3)
+	.fix all fixable: kind source.fixAll.drag-lint
+	.fix all fixable: length compare rewritten
+	.fixture indexed
+	.fixture: two mixed-case-hex findings published
+	.initialize lists source.fixAll.drag-lint
+	.menus.editor/context command dragLint.fixAllInFile is declared
+	.menus.editor/context command dragLint.fixFinding is declared
+	.menus.editor/context has a drag-lint fix entry
+	.menus.problems/context command dragLint.fixFinding is declared
+	.menus.problems/context has a drag-lint fix entry
+	.only=source.fixAll on a quiet line: fix-all source action offered
+	.only=source.fixAll: kind source.fixAll.drag-lint
+	.quiet line, no only: no fix-all action
+	.re-lint: the three findings are gone
+@TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck
+	.engine: shutdown ends the Run loop (FShuttingDown) and Run is followed by Result := 0
+	.extension.js: both stop paths go through stopClientPlanned
+	.extension.js: client uses the shared wrapped channel
+	.extension.js: error handler wrapped by the gate
+	.node available
+	.plannedstop.test.js passes
+@TDLT4fs6V165LspaMergeDiagTest.T1V165LspaMergeDiagCheck
+	.A: control: the stub published nothing of its own
+	.A: didOpen + didSave, no DelphiLSP publish -> drag-lint findings published for the URI
+	.B: didOpen alone -> drag-lint findings published for the URI
+	.C: control: didOpen of a clean file publishes nothing
+	.D: DelphiLSP publishes later -> its last frame carries both sources
+	.E: didSave + immediate publish -> exactly one frame, merged inline
+	.control: the clean fixture trips none
+	.positive control: the dirty fixture trips >= 1 lint finding
+@TDLT4fs6V165LspbVscodeHoldTest.T1V165LspbVscodeHoldCheck
+	.communities.test.js passes
+	.context.test.js passes
+	.deferredhover.test.js passes
+	.disablerule.test.js passes
+	.engineautoupdate.test.js passes
+	.enginehold.test.js passes
+	.enginehold.test.js present
+	.enginestale.test.js passes
+	.exceptionfacts.test.js passes
+	.explorer.test.js passes
+	.graphpage.test.js passes
+	.plannedstop.test.js passes
+	.projectsettings.test.js passes
+	.restartguard.test.js passes
+	.serverargs.test.js passes
+@TDLT4fs6V165LspbVsixPackTest.T1V165LspbVsixPackCheck
+	(a) package.js exits 0
+	(b) vsix produced
+	(c1) vsix holds extension/package.json
+	(c2) vsix holds vscode-languageclient
+	(d) vsix does not hold @vscode/vsce
+	.fixture has no node_modules
+	.no exception
+@TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck
+	.CloseAction / ErrorAction are imported (undefined enums would silently no-op)
+	.CloseAction.Restart is actually returned somewhere
+	.an errorHandler is passed in the client options
+	.changing dragLint.fullRules restarts the server (a running server keeps its old argv)
+	.databases still become --db pairs beside --full-rules
+	.dragLint.fullRules defaults to true (the old default was none)
+	.dragLint.fullRules is contributed as a boolean
+	.empty dragLint.databases entries are filtered before becoming --db args
+	.every contributed command is registered (else "command not found" in the palette)
+	.every registered command is contributed (else it is unreachable from the palette)
+	.extension.js registers at least one command
+	.false (user switched it off) runs the plain lsp with NO --full-rules
+	.lib/serverargs.js exists and extension.js uses it
+	.lock root package version == package.json version
+	.lock top-level version == package.json version (regen: npm install --package-lock-only)
+	.package-lock.json exists
+	.package.json contributes at least one command
+	.package.json has a parseable manifest
+	.the languageclient major version is 9 or later (installed, else the declared range lower bound)
+	.the restart budget exceeds the stock 5-crash policy
+	.the restart command specifically is present on both sides
+	.true runs the server with --full-rules
+	.unset setting (nothing saved) runs the server WITH --full-rules
+	.vscode-languageclient is a declared dependency

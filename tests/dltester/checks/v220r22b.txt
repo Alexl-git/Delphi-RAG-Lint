@@ -1,0 +1,32 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV220R22bDerefCast.MemberBinds
+	.X9 call through an inline record chain
+	.X9 field of an inline record field
+	.X9 inline record field after a deref
+	.X9 library chain with a second deref
+	.X9 library pointer, explicit deref
+	.X9 library pointer, implicit deref
+	.control X13: cast
+	.control X13: cast member path
+	.control X13: cast of a call
+	.control X13: cast of a subscript
+	.control X13: cast of an indexed property
+	.control X13: library class cast
+	.control X13: library field cast
+	.control X13: pointer cast deref
+	.control X13: pointer cast implicit deref
+	.control X13: unit-qualified cast
+	.control: array pointer element
+	.control: call result deref
+	.control: default property element deref
+	.control: deref call
+	.control: deref member path
+	.control: double deref
+	.control: field deref
+	.control: inline pointer type
+	.control: library call result deref
+@TDLV220R22bDerefCast.UndeclaredMemberStaysUnbound
+	.cast
+	.deref
+	.inline record

@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220f23cCrossUnitTest.DelegateAcrossUnitsGolden
+TDLV220f23cCrossUnitTest.ImplementationUsesWhereEnough
+TDLV220f23cCrossUnitTest.McpToolTakesWidenVisibility
+TDLV220f23cCrossUnitTest.PullUpAcrossUnitsGolden
+TDLV220f23cCrossUnitTest.RefuseNotVisible
+TDLV220f23cCrossUnitTest.RefuseUnreachableTargetAndClash
+TDLV220f23cCrossUnitTest.RefuseUsesCycle
+TDLV220f23cCrossUnitTest.RefuseVisibilityOrWiden
+TDLV220f23cCrossUnitTest.TargetGainsInterfaceAndImplementationUses
+TDLV220f23cCrossUnitTest.VerbApplyAcrossUnitsThroughTheCompileGate
+TDLV220f23cCrossUnitTest.VerbApplyAcrossUnitsWithoutGate
+TDLV220f23cCrossUnitTest.VerbWidenPreviewAndStaleTarget

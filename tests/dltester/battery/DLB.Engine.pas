@@ -72,6 +72,7 @@ const
   SQLITE_SRC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\sqlite3.dll';  // dl:ok hardcoded-absolute-path@075f -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   MANIFEST = 'drag-lint.json';
   CASTLIB = 'casts.castlib';
+  STAMP = '.sources';
   RULE_TEXTS: array[0..2] of string = ('builtin-symbols.txt', 'enum-persist-sinks.txt', 'form-object-without-field.exempt.txt');
   LOAD_AS_IMAGE_RESOURCE = $20; // LOAD_LIBRARY_AS_IMAGE_RESOURCE of libloaderapi.h; not in Winapi.Windows
   NO_POPUP = SEM_FAILCRITICALERRORS or SEM_NOGPFAULTERRORBOX or SEM_NOALIGNMENTFAULTEXCEPT or SEM_NOOPENFILEERRORBOX;
@@ -140,11 +141,12 @@ begin
   var Dst: string:= TPath.Combine(pRepo, DLB_DEPLOYED_ENGINE);
   if not TFile.Exists(Built) then Exit(False);
   var IsWorktree: Boolean:= TFile.Exists(TPath.Combine(pRepo, '.git'));
-  if TFile.Exists(Dst) and (pKeep or not IsWorktree or TDLBTree.SameBytes(Built, Dst)) then Exit(False);
+  var StampThere: Boolean:= TFile.Exists(Dst + STAMP) or not TFile.Exists(Built + STAMP);
+  if TFile.Exists(Dst) and (pKeep or not IsWorktree or (StampThere and TDLBTree.SameBytes(Built, Dst))) then Exit(False);
   var DstDir: string:= ExtractFileDir(Dst);
   TDirectory.CreateDirectory(DstDir);
   for var F: string in TDirectory.GetFiles(ExtractFileDir(Built)) do
-    if MatchText(ExtractFileExt(F), ['.exe', '.dll']) or SameText(ExtractFileName(F), CASTLIB) then
+    if MatchText(ExtractFileExt(F), ['.exe', '.dll', '.sources']) or SameText(ExtractFileName(F), CASTLIB) then
       TFile.Copy(F, TPath.Combine(DstDir, ExtractFileName(F)), True);
   var Rules: string:= TPath.Combine(ExtractFileDir(Built), 'rules');
   if TDirectory.Exists(Rules) then CopyTree(Rules, TPath.Combine(DstDir, 'rules'));

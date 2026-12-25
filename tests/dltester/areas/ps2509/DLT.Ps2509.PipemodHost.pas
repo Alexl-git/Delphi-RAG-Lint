@@ -391,11 +391,7 @@ procedure TDLPs2509PipemodHostTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   FKit:= TPmKit.Create('ps2509host');
-  if FKit.Missing <> '' then
-  begin
-    SkipAll(FRec, H_ID, 'needs an engine and the fake + csv modules; missing:' + FKit.Missing);
-    Exit;
-  end;
+  if FKit.Unusable(FRec, H_ID) then Exit;
   var V: TArray<string>:= FKit.Run(['--version']).StdOut.Trim.Split([#10]);
   FEngineVersion:= V[High(V)].Trim.Replace('drag-lint ', '');
   FConn:= FKit.WriteConn('conn.json', '{}');

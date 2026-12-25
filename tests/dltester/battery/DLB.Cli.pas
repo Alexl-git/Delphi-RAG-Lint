@@ -135,6 +135,8 @@ begin
     else if A.Name = '--exclude-categories' then pOpt.ExcludeCategories:= SplitPatterns([A.Value])
     else if A.Name = '--own-station' then pOpt.OwnStation:= SplitPatterns([A.Value])
     else if A.Name = '--quiet' then pOpt.Quiet:= True
+    else if A.Name = '--update-checks' then pOpt.UpdateChecks:= True
+    else if A.Name = '--checks-dir' then pOpt.ChecksDir:= A.Value
     else if A.Name = '--plan-only' then pOpt.PlanOnly:= True
     else if A.Name = '--engine-mode' then
     begin
@@ -247,6 +249,8 @@ begin
     '       DLBattery.exe run       run DLTester only: all shards, or one process with --include / --run',
     '         [--include a,b] [--run <unit.class.test>] [--exe <drag-lint.exe>] [--engine-mode exe|inproc] [--no-build] [--plan-only] [--quiet]',
     '         [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none] [--shard-jobs N] [--timeout-min M] [--tester DLTester1]',
+    '         [--update-checks]  write tests\dltester\checks\<category>.txt, the names whose loss makes a run red',
+    '         [--checks-dir DIR]  the lists are in DIR',
     '       DLBattery.exe build     build DLTester and stage it as an engine home',
     '         [--tester DLTester1] [--rebuild] [--no-eurekalog] [--eurekalog-dir <dir>]',
     '       DLBattery.exe prepare   make the untracked artifacts the battery needs',

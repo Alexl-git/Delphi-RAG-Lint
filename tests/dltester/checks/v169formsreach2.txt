@@ -1,0 +1,32 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV169FormsReach2PolyTest.T1FormsReach2Check
+	.--unproved lists exactly frmCond, frmField, frmMulti
+	.8 data rows
+	.HopRefusal: proved dispatch is provable
+	.HopRefusal: unproved dispatch names its gap
+	.existing columns unchanged: frmSole How to open
+	.footer says forms-csv algorithm v12
+	.forms-csv dispatch-forms exits 0
+	.forms-csv forms-reach-2 exits 0
+	.frmA is UNPROVED
+	.frmA reason names what the index lacks
+	.frmAbs is PROVED
+	.frmAbs proved path names its evidence
+	.frmC is PROVED
+	.frmC proved path names its evidence
+	.frmCond is UNPROVED
+	.frmCond reason names what the index lacks
+	.frmField is UNPROVED
+	.frmField reason names what the index lacks
+	.frmMeta2 is PROVED
+	.frmMeta2 proved path names its evidence
+	.frmMulti is UNPROVED
+	.frmMulti reason names what the index lacks
+	.frmSole is PROVED
+	.frmSole proved path names its evidence
+	.frmVar is PROVED
+	.frmVar proved path names its evidence
+	.index dispatch-forms exits 0
+	.index forms-reach-2 exits 0
+	.stderr summary counts 5 proved, 3 unproved

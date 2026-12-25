@@ -1,0 +1,432 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT5as5BareFreeNoParentTest.BareFreeCheck
+	.B1  Free -> System.TObject.Free (bare, no written parent)
+	.B2  Free -> System.TObject.Free (bare, class(TObject) control)
+	.B3  Free -> System.TObject.Free (typed receiver control)
+	.N1  Free in a RECORD method has no TObject root -> no external target
+	.V the fixture index was built
+@TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck
+	.F1  F.Show (uses Forms, namespace Vcl): Vcl.Forms.TCustomForm.Show
+	.F2  Application.ProcessMessages: Vcl.Forms.TApplication.ProcessMessages
+	.N1  no DCC_Namespace: F.Show stays unbound (negative control -- the tie is real)
+	.Q1  S.Add (uses Classes, one candidate): System.Classes.TStringList.Add (positive control)
+	.S1  .dproj namespaces removed after the index, --resolve-only: F.Show still Vcl.Forms (stored DCC_Namespace fact)
+	.V the VCL fixture index was built
+TDLT5as5BaselineTestsTest.BaselineBuilds
+TDLT5as5BaselineTestsTest.BaselineExeExitsZero
+@TDLT5as5CallerLineTest.CallerLineCheck
+	.A CONTROL: exactly ONE "Used by:" line in the applied file
+	.A CONTROL: exactly TWO "Called from:" lines in the applied file
+	.A FORMAT: dump-call-edges still emits exactly ref_id|target_qname|confidence (3 fields)
+	.A IDEMPOTENT: a second --apply after a reindex is byte-identical
+	.A LABEL: MakePoint (a FUNCTION) renders "Called from:"
+	.A LABEL: MakePoint does NOT render "Used by:"
+	.A LABEL: SumPoint (a FUNCTION) renders "Called from:"
+	.A LABEL: SumPoint does NOT render "Used by:"
+	.A LABEL: TPoint2 (a RECORD) renders "Used by:"
+	.A LABEL: TPoint2 does NOT render "Called from:"
+	.A MARKER: MakePoint's single entry is the callerline.OriginSum edge the PRECONDITION asserted certain
+	.A MARKER: MakePoint's uniformly-CERTAIN list still renders plain (unchanged)
+	.A MARKER: SumPoint's single entry is the callerline.OriginSum edge the PRECONDITION asserted certain
+	.A MARKER: SumPoint's uniformly-CERTAIN list still renders plain (unchanged)
+	.A MARKER: TPoint2 uniformly-UNCERTAIN list has 3 entries and no marker
+	.A MARKER: the whole applied file carries ZERO " ?" markers
+	.A PRECONDITION: A's index holds NO unresolved call site (the control lists are uniformly CERTAIN, not merely unmarked)
+	.A PRECONDITION: the index holds NO call edge into TPoint2 (its list is uniformly UNCERTAIN, not merely unmarked)
+	.A PRECONDITION: the index holds exactly ONE certain call edge into MakePoint
+	.A PRECONDITION: the index holds exactly ONE certain call edge into SumPoint
+	.A: MakePoint resolved to an interface declaration line
+	.A: SumPoint resolved to an interface declaration line
+	.A: TPoint2 resolved to an interface declaration line
+	.A: every emitted /// line is 7-bit ASCII
+	.B FORMAT: dump-call-edges still emits exactly ref_id|target_qname|confidence (3 fields)
+	.B LABEL: Ping (a PROCEDURE) renders "Called from:"
+	.B MARKER: exactly ONE of the two entries carries " ?"
+	.B MARKER: the CERTAIN entry (NearCaller) does NOT carry " ?"
+	.B MARKER: the UNVERIFIED entry (FarCaller) carries " ?"
+	.B ORDER: the certain entry is rendered FIRST (ordering unchanged)
+	.B PRECONDITION: NearCaller is NOT in the unresolved set (so the two halves really differ)
+	.B PRECONDITION: the cross-unit site FarCaller is UNRESOLVED in the index
+	.B PRECONDITION: the index holds exactly ONE certain call edge into Ping
+	.B: a reference line was rendered for Ping
+	.B: the mixed list renders exactly TWO entries
+@TDLT5as5CsvModuleSmokeTest.CsvSmokeCheck
+	.X1.1 --version names the kind
+	.X1.2 --caps --json: kind csv, 64-bit
+	.X1.3 --caps --json: caps of 8.3
+	.X1.4 PE32+ (Win64) image
+	.X2.1 only frames on stdout (magic DL)
+	.X2.2 replies in protocol order
+	.X2.3 list-tables = the *.csv files
+	.X2.4 count and read-end rows
+	.X2.5 exit code 0 after close
+	.X3.1 list --json
+	.X3.2 export
+	.X3.3 import --new
+	.X3.4 export -> import --new -> export: rows and chains equal
+	.X3.5 import --new into an existing target refused, exit 2
+	.X3.6 S6: a password inside --conn is refused, exit 2
+	.X3.7 S6: the refusal does not echo the password
+	.X3.8 S1: the source folder is unchanged
+@TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck
+	.check 10: cmdLoad "Used by:" carries no " ?" unverified marker
+	.check 10: cmdLoad "Used by:" names uEnumUse.UseIt EXACTLY once, never twice (the task-6 double-listing risk)
+	.check 10: cmdLoad has a "Used by:" line at all
+	.check 11: baseline written
+	.check 11: buffer really dropped cmdLoad from TCmd
+	.check 11: enum_value is no longer in not_reportable
+	.check 11: lint-tree returned JSON
+	.check 11: nothing else leaked in: every finding is rule stale-interface-reference and is one of those two classes
+	.check 11: removing cmdLoad reports one stale reference per BOUND site (A1, A3, B2, A5)
+	.check 11: the ORDINAL SHIFT is reported too: cmdDelta (1 -> 0) at its one bound site A2
+	.check 11: the lint-tree JSON still HAS a not_reportable key (the fence that stops the next assertion passing vacuously)
+	.check 12: A1 is STILL bound: it is nulled by the scoped universe and re-binds (uEnumUse cannot see uEnumDecl2)
+	.check 12: A4 is STILL bound: cmdOther is untouched by the edit
+	.check 12: A5 is now NULL: uEnumDecl2 interface const cmdLoad shadows it (R3c)
+	.check 12: incremental index exits 0
+	.check 12: the calls stage ran SCOPED (a WHOLE-DB pass would mask the trap)
+	.check 13: MECHANISM (pinned, R12): "enum-values:" reports collapsed = 0 -- rule 0 measured inert; non-zero = re-evaluate rule 0, not a regression
+	.check 13: MECHANISM: the index output carries an "enum-values:" stage line
+	.check 13: OUTCOME: A1 in project B binds to uEnumDecl.TCmd.cmdLoad despite the duplicate
+	.check 13: fixture B indexes clean
+	.check 13: fixture B really holds TWO cmdLoad enum_value rows (the library-twin shape)
+	.check 13: the twins share qualified_name AND (start_line, end_line)
+	.check 14: R1: not-visible = 0 -- every candidate name in fixture A has a reachable declaration
+	.check 14: R2: ambiguous = 1 -- N4 only (uEnumBoth sees TCmd.cmdDelta and TOther.cmdDelta)
+	.check 14: R3: shadowed = 2 -- N2 (local, R3a) and N3 (unit const, R3c)
+	.check 14: Shape A: bare reads bound (A1-A5 + pvHidden; N2/N3/N4 decline)
+	.check 14: Shape B: qualified bound (B1, B2)
+	.check 14: the UNMUTATED fixture-A index printed exactly one "enum-values:" counter line
+	.check 14: the printed counters reconcile: bound + not-visible + ambiguous + shadowed = candidates
+	.check 14: the resolver/store reconciliation line is present and is NOT the WARNING form
+	.check 1: index exits 0
+	.check 1: index reported no parse errors
+	.check 2: DoWork: certain
+	.check 2: DoWork: exactly 1 resolved caller
+	.check 2: DoWork: the caller is uEnumUse.UseIt
+	.check 3: A1 binds to its enum value
+	.check 3: A1 is one ref of its name
+	.check 3: A2 binds to its enum value
+	.check 3: A2 is one ref of its name
+	.check 3: A3 binds to its enum value
+	.check 3: A3 is one ref of its name
+	.check 3: A4 binds to its enum value
+	.check 3: A4 is one ref of its name
+	.check 3: A5 binds to its enum value
+	.check 3: A5 is one ref of its name
+	.check 4: B1: binds to uEnumDecl.TScoped.scOne
+	.check 4: B1: receiver_text is the TYPE TScoped
+	.check 4: B1: scOne is one member-access ref
+	.check 4: B2: binds to uEnumDecl.TCmd.cmdLoad
+	.check 4: B2: cmdLoad is one member-access ref
+	.check 4: B2: receiver_text is the UNIT uEnumDecl
+	.check 5: pvHidden: binds to uEnumDecl.TPriv.pvHidden
+	.check 5: pvHidden: one read ref inside uEnumDecl DoWork
+	.check 6: N1 binds to the shadowing LOCAL, never the enum value (D13)
+	.check 6: N1 is one ref of its name
+	.check 6: N2 binds to the shadowing value, never the enum value (B-28)
+	.check 6: N2 is one ref of its name
+	.check 6: N3 binds to the shadowing value, never the enum value (B-28)
+	.check 6: N3 is one ref of its name
+	.check 6: N4 is one ref of its name
+	.check 6: N4 symbol_id IS NULL
+	.check 6: N5 is one ref of its name
+	.check 6: N5 symbol_id IS NULL
+	.check 6: N6 is one ref of its name
+	.check 6: N6 symbol_id IS NULL
+	.check 6: no write ref anywhere is bound to an enum value (spec N1: write is never an enum candidate)
+	.check 6: the enum-values line counts the unit-receiver declines (N5 local, N6 with)
+	.check 7: 0 enum values in call_edges.target_symbol_id
+	.check 7: bound enum values DO own a member_accesses row (149 RB2 item 4)
+	.check 7: enum values in member_accesses are mode read, no accessor, on refs.symbol_id
+	.check 8: ambiguous-calls actually ran (exit 0) -- an empty result must not pass by default
+	.check 8: ambiguous-calls names NO fixture enum value
+	.check 8: ambiguous-calls returned parseable JSON
+	.check 8: fixture health: the DB carries the expected enum values (fence has something to look for)
+	.check 8: run_callsite_kind_universe.ps1 PASS when invoked from this guard
+	.check 9: cmdDelta: exactly 1 resolved row (A2 only -- N4 declined under R2)
+	.check 9: cmdDelta: that row is uEnumUse.UseIt -> uEnumDecl.TCmd.cmdDelta
+	.check 9: cmdDelta: uEnumBoth.Both is NEVER reported
+	.check 9: cmdLoad: caller set is exactly {uEnumUse.UseIt, uEnumBoth.Both}
+	.check 9: cmdLoad: every row confidence=certain
+	.check 9: cmdLoad: every row mode=read (R-A)
+	.check 9: cmdLoad: one resolved row per bound site
+	.check 9: cmdLoad: uEnumBoth.Both owns one row per bound site (A5)
+	.check 9: cmdLoad: uEnumUse.UseIt owns one row per bound site (A1, A3, B2)
+	.check 9: cmdOther: exactly 1 resolved row, uEnumBoth.Both -> uEnumDecl2.TOther.cmdOther
+@TDLT5as5ExceptionHandlesTest.ExcHandlesCheck
+	.a custom list replaces the built-in one -- Log becomes the dialog witness
+	.a handler binding WRAPPED across lines (on E: / EConvertError do) is still seen
+	.a handler inside { }, //, (* *) or a string literal is NOT reported
+	.a routine with no try..except gets NO Catches: line (fabrication control)
+	.a try..finally contributes nothing
+	.an else that belongs to an if inside the handler is NOT an except-else
+	.and the handler fact is beside it: Catches: Exception (dialog: ShowMessage)
+	.apply #1 wrote a Catches: line into the unit
+	.apply #2 after a reindex is byte-identical (a non-convergent fact is definitely wrong)
+	.dialog witness keeps the dotted source spelling: Application.MessageBox
+	.dialog: on E: EConvertError do ShowMessage(..) -> EConvertError (dialog: ShowMessage)
+	.dialog_routines: [] is the OFF switch -- the dialog handler becomes (swallowed)
+	.else clause counts as on Exception, and keeps its own disposition
+	.empty: a bare except end is an implicit catch-all -> Exception (empty)
+	.empty: on E: EAbort do ; -> EAbort (empty)
+	.entries are ordered by class name, case-insensitive, NOT source order
+	.fixture indexed
+	.max_handles: 3 caps at three with (+7 more)
+	.raises: a handler raising a DIFFERENT class -> EAlpha (raises EZulu)
+	.re-raise: a bare raise; in the handler -> Exception (re-raise)
+	.re-raise: raise E through the handler variable -> EInOutError (re-raise)
+	.swallowed: a handler that only logs -> EFOpenError (swallowed)
+	.ten handlers are capped at the default 8 with a VISIBLE (+2 more)
+	.the DFM event-wiring line is still there: Handles: Button1.OnClick
+	.the cap keeps the FIRST eight by name (EThree and ETwo are the ones dropped)
+	.the match is case-insensitive and the witness keeps the SOURCE spelling
+	.two handlers of one class with one disposition are ONE entry
+@TDLT5as5FixOldFixersTest.FixOldCheck
+	.v151-FIX-OLD-dead-store-before-out-arg: --fix --compile-gate exit 0
+	.v151-FIX-OLD-dead-store-before-out-arg: findings left = case.txt line 2
+	.v151-FIX-OLD-dead-store-before-out-arg: rule fires before the fix
+	.v151-FIX-OLD-dead-store-before-out-arg: the written project builds
+	.v151-FIX-OLD-dead-store-before-out-arg: written bytes = FoUnit.expected.pas
+	.v151-FIX-OLD-grlf2-write-only-local: --fix --compile-gate exit 0
+	.v151-FIX-OLD-grlf2-write-only-local: findings left = case.txt line 2
+	.v151-FIX-OLD-grlf2-write-only-local: rule fires before the fix
+	.v151-FIX-OLD-grlf2-write-only-local: the written project builds
+	.v151-FIX-OLD-grlf2-write-only-local: written bytes = FoUnit.expected.pas
+	.v151-FIX-OLD-identifier-case-mismatch: --fix --compile-gate exit 0
+	.v151-FIX-OLD-identifier-case-mismatch: findings left = case.txt line 2
+	.v151-FIX-OLD-identifier-case-mismatch: rule fires before the fix
+	.v151-FIX-OLD-identifier-case-mismatch: the written project builds
+	.v151-FIX-OLD-identifier-case-mismatch: written bytes = FoUnit.expected.pas
+	.v151-FIX-OLD-is-always-true: --fix --compile-gate exit 0
+	.v151-FIX-OLD-is-always-true: findings left = case.txt line 2
+	.v151-FIX-OLD-is-always-true: rule fires before the fix
+	.v151-FIX-OLD-is-always-true: the written project builds
+	.v151-FIX-OLD-is-always-true: written bytes = FoUnit.expected.pas
+	.v151-FIX-OLD-local-shadows-field: --fix --compile-gate exit 0
+	.v151-FIX-OLD-local-shadows-field: findings left = case.txt line 2
+	.v151-FIX-OLD-local-shadows-field: rule fires before the fix
+	.v151-FIX-OLD-local-shadows-field: the written project builds
+	.v151-FIX-OLD-local-shadows-field: written bytes = FoUnit.expected.pas
+	.v151-FIX-OLD-nested-with: --fix --compile-gate exit 0
+	.v151-FIX-OLD-nested-with: findings left = case.txt line 2
+	.v151-FIX-OLD-nested-with: rule fires before the fix
+	.v151-FIX-OLD-nested-with: the written project builds
+	.v151-FIX-OLD-nested-with: written bytes = FoUnit.expected.pas
+	.v151-FIX-OLD-repeated-else-if-condition: --fix --compile-gate exit 0
+	.v151-FIX-OLD-repeated-else-if-condition: findings left = case.txt line 2
+	.v151-FIX-OLD-repeated-else-if-condition: rule fires before the fix
+	.v151-FIX-OLD-repeated-else-if-condition: the written project builds
+	.v151-FIX-OLD-repeated-else-if-condition: written bytes = FoUnit.expected.pas
+	.v151-FIX-OLD-unused-global: --fix --compile-gate exit 0
+	.v151-FIX-OLD-unused-global: findings left = case.txt line 2
+	.v151-FIX-OLD-unused-global: rule fires before the fix
+	.v151-FIX-OLD-unused-global: the written project builds
+	.v151-FIX-OLD-unused-global: written bytes = FoUnit.expected.pas
+	.v151-FIX-OLD-with-statement: --fix --compile-gate exit 0
+	.v151-FIX-OLD-with-statement: findings left = case.txt line 2
+	.v151-FIX-OLD-with-statement: rule fires before the fix
+	.v151-FIX-OLD-with-statement: the written project builds
+	.v151-FIX-OLD-with-statement: written bytes = FoUnit.expected.pas
+@TDLT5as5IndexCoverageTest.IndexCoverageCheck
+	.ExampleOnlySymbol: example_text populated
+	.ExampleOnlySymbol: symbol found
+	.ExampleOnlySymbol: symbol_docs row EXISTS
+	.NoCommentControl: NO symbol_docs row (control)
+	.NoCommentControl: symbol found
+	.SeeAlsoOnlySymbol: seealso_json populated
+	.SeeAlsoOnlySymbol: symbol found
+	.SeeAlsoOnlySymbol: symbol_docs row EXISTS
+	.SinceOnlySymbol: since_text populated
+	.SinceOnlySymbol: symbol found
+	.SinceOnlySymbol: symbol_docs row EXISTS
+	.index exits 0
+@TDLT5as5LookupConformanceTest.LookupConformanceCheck
+	.Win32 build
+	.Win32 exit 0
+	.Win64 build
+	.Win64 exit 0
+	.interface unit equals the golden
+@TDLT5as5RepoDescribeTest.RepoDescribeCheck
+	.Win32 CRLF parity (PROPERTIES with CR LF stored): equal, LF
+	.Win32 build
+	.Win32 parity 18 equal and the RED control differs
+	.Win32 selftest exit 0
+	.Win64 CRLF parity (PROPERTIES with CR LF stored): equal, LF
+	.Win64 build
+	.Win64 parity 18 equal and the RED control differs
+	.Win64 selftest exit 0
+	.repo restore s4 s6 s7 exit 0
+@TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck
+	.POSITIVE CONTROL: Thing (class return) carries Owns returned: borrowed
+	.Value (record return) carries NO Owns returned line
+	.Value has a doc block at all (the apply ran)
+	.doc-drift after incremental reindex is 0
+	.document --apply exits 0
+	.document after incremental reindex proposes no edit
+	.fresh index exits 0
+	.incremental reindex exits 0
+@TDLT5as5ReturnsTest.ReturnsCheck
+	.Accum resolved to an interface declaration line
+	.AnonHost resolved to an interface declaration line
+	.BraceCommentInc resolved to an interface declaration line
+	.BraceCommentSelfRef resolved to an interface declaration line
+	.CALLS: AnonHost's anonymous method is not a callee -- its Calls: line is exactly "F"
+	.CALLS: InlineProcVar's procedural-type declaration is not a callee -- its Calls: line is exactly "F"
+	.CALLS: no Calls: line in the file names a ROUTINE KEYWORD as a callee (K24)
+	.CALLS: the applied file renders Calls: lines at all (the bound for the absence below)
+	.CAPTURE: MultiLineRhs emits NO Observed: (its RHS does not end on its line)
+	.CAPTURE: MultiLineRhs emits a TYPE-ONLY <returns> (no partial mined claim)
+	.CAPTURE: NestedCallRhs renders the WHOLE nested call, never a "ConcatPath(" fragment
+	.CAPTURE: OneLiner renders exactly "A * 3" -- the block keyword ends the RHS
+	.CAPTURE: OneLiner's <returns> LINE leaks no raw block syntax ("end", "else", a second "Result :=")
+	.CAPTURE: no <returns> anywhere ships the unbalanced fragment "(A &gt; 0) and"
+	.CONTROL (foreign): with its TRUE span, ForeignA hovers exactly 'A * 7'
+	.CONTROL (foreign): with its TRUE span, ForeignB hovers exactly 'A - 7'
+	.CONTROL (lag): with its TRUE span, AnonHost hovers exactly 'F(ACfg) + 1'
+	.CONTROL (lag): with its TRUE span, ClassLag hovers exactly 'A + 41'
+	.CONTROL (lag): with its TRUE span, LocalHost hovers exactly 'Twice(A) + 1'
+	.CONTROL (lag): with its TRUE span, PlainSum hovers exactly 'A + B'
+	.CONTROL (same-name): with its TRUE span, returns.TAlpha.Same hovers exactly 'A * 11'
+	.CONTROL (same-name): with its TRUE span, returns.TBeta.Same hovers exactly 'A * 22'
+	.CONTROL: AnonHost still renders an Observed: line
+	.CONTROL: BraceCommentInc still renders an Observed: line
+	.CONTROL: BraceCommentSelfRef still renders an Observed: line
+	.CONTROL: ClassLag still renders an Observed: line
+	.CONTROL: ConcatPath still renders an Observed: line
+	.CONTROL: DoubleIt still renders an Observed: line
+	.CONTROL: ForeignA still renders an Observed: line
+	.CONTROL: ForeignB still renders an Observed: line
+	.CONTROL: InlineProcVar still renders an Observed: line
+	.CONTROL: LocalHost still renders an Observed: line
+	.CONTROL: LocalProcTypeDecl still renders an Observed: line
+	.CONTROL: NestedCallRhs still renders an Observed: line
+	.CONTROL: OneLiner still renders an Observed: line
+	.CONTROL: ParamlessProcVar still renders an Observed: line
+	.CONTROL: ParenStarSetLength still renders an Observed: line
+	.CONTROL: PlainSum still renders an Observed: line
+	.CONTROL: StrLiteralResult still renders an Observed: line
+	.CONTROL: TAlpha.Same still renders an Observed: line
+	.CONTROL: TBeta.Same still renders an Observed: line
+	.CONTROL: exactly NINETEEN ///-prefixed "Observed:" lines in the applied file
+	.ClassLag resolved to an interface declaration line
+	.ConcatPath resolved to an interface declaration line
+	.DefaultCfg resolved to an interface declaration line
+	.DoubleIt resolved to an interface declaration line
+	.FOREIGN: ForeignB does NOT adopt ForeignA's return value "A * 7"
+	.FOREIGN: ForeignB hovers NOTHING AT ALL over a span that heads another routine -- absence over wrong
+	.FOREIGN: exactly ONE ///-prefixed "Observed:" line in the file names "A * 7" -- ForeignA's own, and no other
+	.ForeignA resolved to an interface declaration line
+	.ForeignB resolved to an interface declaration line
+	.GUARD: InlineProcVar's procedural-type local did not swallow its body -- it still renders "F(A) + 9"
+	.GUARD: LocalProcTypeDecl's local procedural TYPE did not swallow its body -- it still renders "G() + A"
+	.GUARD: ParamlessProcVar's PARAMETERLESS procedural-type var did not swallow its body -- it still renders "F() + A"
+	.HOVER: AnonHost's hover returns the SAME single expression autodoc rendered
+	.HOVER: PrevIdx's hover returns NOTHING, exactly as its <returns> was suppressed
+	.IDEMPOTENT: a second --apply after a reindex is byte-identical
+	.InlineProcVar resolved to an interface declaration line
+	.LAG: AnonHost (a host whose ANONYMOUS method opens after its own begin -- RED before the fix) still hovers exactly 'F(ACfg) + 1' with a span that starts one line early
+	.LAG: AnonHost's lagged span still masks its nested routine -- 'AInner.Beta' is not among its returns
+	.LAG: ClassLag (a CLASS method, whose body's first token is `class` -- RED at 55bcdaf, "returns":[]) still hovers exactly 'A + 41' with a span that starts one line early
+	.LAG: LocalHost (a host with a NAMED nested routine -- green before the fix, kept as its control) still hovers exactly 'Twice(A) + 1' with a span that starts one line early
+	.LAG: LocalHost's lagged span still masks its nested routine -- 'X * 5' is not among its returns
+	.LAG: PlainSum (a plain routine -- RED before the fix) still hovers exactly 'A + B' with a span that starts one line early
+	.LocalHost resolved to an interface declaration line
+	.LocalProcTypeDecl resolved to an interface declaration line
+	.MEMBERS: DefaultCfg emits NO Observed: -- Result.<Field> := is not a return value
+	.MEMBERS: DefaultCfg emits a TYPE-ONLY <returns> (member assignment still yields no mined claim)
+	.MEMBERS: DefaultCfg's doc block was written at all (so the checks below are not over an absent block)
+	.MEMBERS: no <returns> line in the file enumerates the member 'Alpha'
+	.MEMBERS: no <returns> line in the file enumerates the member 'Beta'
+	.MEMBERS: no <returns> line in the file enumerates the member 'Delta'
+	.MEMBERS: no <returns> line in the file enumerates the member 'Gamma'
+	.MEMBERS: no <returns> line in the file enumerates the member 'Omega'
+	.MEMBERS: no <returns> line in the file enumerates the member 'Sigma'
+	.MUTATION: Accum emits NO Observed: at all (a self-referential RHS leaks an intermediate)
+	.MUTATION: Accum emits a TYPE-ONLY <returns> (declared type, no mined claim)
+	.MUTATION: PrevIdx emits NO Observed: at all (Dec(Result) makes the seed a false claim)
+	.MUTATION: PrevIdx emits a TYPE-ONLY <returns> (declared type, no mined claim)
+	.MUTATION: the sentence that used to ship for Accum -- 'Observed: 0; Result + AItems[I].' -- is nowhere in the file
+	.MUTATION: the sentence that used to ship for PrevIdx -- 'Observed: AFrom.' -- is nowhere in the file
+	.MultiLineRhs resolved to an interface declaration line
+	.NESTED: 'AInner.Beta' (a nested routine's own Result) appears in NO doc comment in the file
+	.NESTED: 'X * 5' (a nested routine's own Result) appears in NO doc comment in the file
+	.NESTED: AnonHost renders exactly its OWN return, "F(ACfg) + 1"
+	.NESTED: LocalHost renders exactly its OWN return, "Twice(A) + 1"
+	.NOT-CODE: BraceCommentInc renders "A + 100" -- an Inc(Result) parked in a {...} comment mutates nothing
+	.NOT-CODE: BraceCommentSelfRef names its real return A + 200 and NOTHING from the comment (K23, closed)
+	.NOT-CODE: BraceCommentSelfRef's block exists and carries NO "Result + 1" from inside the comment
+	.NOT-CODE: ParenStarSetLength renders "'p' + IntToStr(A)" -- a SetLength(Result, ..) in a (*..*) comment mutates nothing
+	.NOT-CODE: StrLiteralResult renders the WHOLE Format call -- "Result := Result + 1" inside a literal is prose, not a mutation
+	.NestedCallRhs resolved to an interface declaration line
+	.OneLiner resolved to an interface declaration line
+	.PRECONDITION (foreign): ForeignA precedes ForeignB, and the line above ForeignA's header is BLANK
+	.PRECONDITION (foreign): ForeignA's own 'Result := A * 7' lies INSIDE ForeignB's doctored span
+	.PRECONDITION (foreign): ForeignB's span now READS the doctored range -- it begins one line ABOVE ForeignA's header and COVERS ForeignA's body
+	.PRECONDITION (foreign): the UPDATE moved exactly ONE ForeignB row
+	.PRECONDITION (lag): AnonHost's TRUE span starts on its header line, and the line above it is BLANK
+	.PRECONDITION (lag): AnonHost's span now READS one line before the header, ending where it did
+	.PRECONDITION (lag): ClassLag's TRUE span starts on its header line, and the line above it is BLANK
+	.PRECONDITION (lag): ClassLag's span now READS one line before the header, ending where it did
+	.PRECONDITION (lag): LocalHost's TRUE span starts on its header line, and the line above it is BLANK
+	.PRECONDITION (lag): LocalHost's span now READS one line before the header, ending where it did
+	.PRECONDITION (lag): PlainSum's TRUE span starts on its header line, and the line above it is BLANK
+	.PRECONDITION (lag): PlainSum's span now READS one line before the header, ending where it did
+	.PRECONDITION (lag): the FIRST token of AnonHost's lagged body is 'function'
+	.PRECONDITION (lag): the FIRST token of ClassLag's lagged body is 'class'
+	.PRECONDITION (lag): the FIRST token of LocalHost's lagged body is 'function'
+	.PRECONDITION (lag): the FIRST token of PlainSum's lagged body is 'function'
+	.PRECONDITION (lag): the UPDATE moved exactly ONE AnonHost row back by a line
+	.PRECONDITION (lag): the UPDATE moved exactly ONE ClassLag row back by a line
+	.PRECONDITION (lag): the UPDATE moved exactly ONE LocalHost row back by a line
+	.PRECONDITION (lag): the UPDATE moved exactly ONE PlainSum row back by a line
+	.PRECONDITION (same-name): TAlpha.Same immediately precedes TBeta.Same, and the line above TAlpha.Same's header is BLANK
+	.PRECONDITION (same-name): TAlpha.Same precedes TBeta.Same, and the line above TAlpha.Same's header is BLANK
+	.PRECONDITION (same-name): TAlpha.Same's own 'Result := A * 11' lies INSIDE TBeta.Same's doctored span
+	.PRECONDITION (same-name): TBeta.Same's span now READS the doctored range -- one line ABOVE TAlpha.Same's header, COVERING TAlpha.Same's body -- and TAlpha.Same's own span is UNTOUCHED
+	.PRECONDITION (same-name): the UPDATE moved exactly ONE row, TBeta.Same's
+	.PRECONDITION (same-name): the header the anchor lands on declares TAlpha.Same, whose LAST dotted component is TBeta.Same's simple name
+	.PRECONDITION (same-name): the index holds TWO DISTINCT qualified names whose SIMPLE name is both `Same`
+	.PRECONDITION: Accum's indexed impl span CONTAINS a self-referential Result := Result + x
+	.PRECONDITION: AnonHost's indexed impl span CONTAINS the anonymous method's Result
+	.PRECONDITION: BraceCommentInc's indexed impl span CONTAINS Inc(Result) inside a {...} comment
+	.PRECONDITION: BraceCommentSelfRef's indexed impl span CONTAINS a self-referential Result := inside a {...} comment
+	.PRECONDITION: DefaultCfg assigns all SIX Result.<Field> members inside its indexed span
+	.PRECONDITION: InlineProcVar declares a PARAMETERISED PROCEDURAL-TYPE local (the 'function' keyword, no body) inside its indexed span
+	.PRECONDITION: LocalHost's indexed impl span CONTAINS the local routine Twice's Result
+	.PRECONDITION: LocalProcTypeDecl declares a PARAMETERLESS procedural-type local TYPE inside its indexed span, with NO parentheses to disarm the detector
+	.PRECONDITION: MultiLineRhs's RHS spans TWO physical lines inside its indexed span (no ';' on the first, one on the second)
+	.PRECONDITION: NestedCallRhs's RHS is ONE physical line, nested, with a space after the open paren, ending in ';'
+	.PRECONDITION: OneLiner's Result assignment is followed by 'end' BEFORE the line's first ';'
+	.PRECONDITION: ParamlessProcVar declares a PARAMETERLESS procedural-type VAR inside its indexed span, with NO parentheses to disarm the detector
+	.PRECONDITION: ParenStarSetLength's indexed impl span CONTAINS SetLength(Result, ..) inside a (*..*) comment
+	.PRECONDITION: PrevIdx's indexed impl span CONTAINS a Dec(Result) mutation
+	.PRECONDITION: StrLiteralResult's indexed impl span CONTAINS 'Result := Result + 1' inside a STRING LITERAL
+	.PRECONDITION: Twice's span lies INSIDE LocalHost's, so a mask failure would still surface
+	.PRECONDITION: the nested routine Twice IS indexed, with an impl span of its own
+	.ParamlessProcVar resolved to an interface declaration line
+	.ParenStarSetLength resolved to an interface declaration line
+	.PlainSum resolved to an interface declaration line
+	.PrevIdx resolved to an interface declaration line
+	.SAME-NAME: TBeta.Same does NOT adopt TAlpha.Same's return value "A * 11" -- a matching SIMPLE name is not a matching routine
+	.SAME-NAME: TBeta.Same hovers its OWN value "A * 22" or NOTHING AT ALL -- never the same-named neighbour's
+	.SAME-NAME: exactly ONE ///-prefixed "Observed:" line in the file names "A * 11" -- TAlpha.Same's own, and no other
+	.SPAN-BASELINE: ClassLag (a class method -- its body's FIRST token is `class`) renders exactly ""A + 41"" with its TRUE span
+	.SPAN-BASELINE: ForeignA (the routine a doctored ForeignB span lands in) renders exactly ""A * 7"" with its TRUE span
+	.SPAN-BASELINE: ForeignB (the victim of that doctored span) renders exactly ""A - 7"" with its TRUE span
+	.SPAN-BASELINE: TAlpha.Same (the routine a doctored TBeta.Same span lands in -- SAME simple name) renders exactly ""A * 11"" with its TRUE span
+	.SPAN-BASELINE: TBeta.Same (the victim of that doctored span) renders exactly ""A * 22"" with its TRUE span
+	.StrLiteralResult resolved to an interface declaration line
+	.every emitted /// line is 7-bit ASCII
+	.returns.TAlpha.Same resolved to an interface declaration line
+	.returns.TBeta.Same resolved to an interface declaration line
+@TDLT5as5StackedRegionTest.StackedRegionCheck
+	.and the engine STILL writes its facts for this declaration
+	.the FIRST block's authored remark survives
+	.the FIRST block's authored summary survives
+	.the SECOND block's authored remark survives
+	.the SECOND block's authored summary survives
+	.the ordinary merge preserves authored prose
+	.the ordinary merge wants to write
+	.the ordinary merge writes the fact

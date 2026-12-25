@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210F22MoveMemberTest.FieldsBecomeNameAndToUnit
+TDLV210F22MoveMemberTest.PlanListsUsesChangesAndEnablesApply
+TDLV210F22MoveMemberTest.RefusalKeepsApplyDisabled
+TDLV210F22MoveMemberTest.TargetComboHoldsUnitsAndIsRequired
+TDLV210F22MoveMemberTest.UnitQueryAndParser

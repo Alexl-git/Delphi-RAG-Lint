@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250UseAfterFree25Test.Uaf_AssignedTest_Reported
+TDLV250UseAfterFree25Test.Uaf_ConstArg_Reported
+TDLV250UseAfterFree25Test.Uaf_NoRefill_Reported
+TDLV250UseAfterFree25Test.Uaf_OutArgRefill_Silent
+TDLV250UseAfterFree25Test.Uaf_ValueArg_Reported
+TDLV250UseAfterFree25Test.Uaf_VarArgRefill_Silent

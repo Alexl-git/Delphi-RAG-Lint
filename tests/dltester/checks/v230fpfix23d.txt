@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230FpFix23dRulesTest.ConstantNoExit_Reported
+TDLV230FpFix23dRulesTest.GuardWithBreak_Silent
+TDLV230FpFix23dRulesTest.GuardWithExit_Silent
+TDLV230FpFix23dRulesTest.LiteralBound_Reported
+TDLV230FpFix23dRulesTest.NodeTypeTag_Silent
+TDLV230FpFix23dRulesTest.ProjectField_Reported
+TDLV230FpFix23dRulesTest.TryGetValue_Silent
+TDLV230FpFix23dRulesTest.TryStrToInt_Reported
+TDLV230FpFix23dRulesTest.VariableBoundWithExit_Reported

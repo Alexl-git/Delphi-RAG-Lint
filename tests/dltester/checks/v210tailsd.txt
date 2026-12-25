@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210CycleVerifyCopiesTest.B1_CopyOnlyGroupsAddedByTheReindexVerify
+TDLV210CycleVerifyCopiesTest.B2_ProjectGroupStillCompared
+TDLV210CycleVerifyCopiesTest.B3_CaseInsensitive
+TDLV210CycleVerifyCopiesTest.C1_UnnamedCopyGroupStillDiffers
+TDLV210CycleVerifyCopiesTest.C2_MixedGroupStillDiffers
+TDLV210ResolveOnlyScopeTest.C1_FreshIndexHoldsTheCopy
+TDLV210ResolveOnlyScopeTest.S1_ResolveOnlyKeepsTheCopyInScope
+TDLV210ResolveOnlyScopeTest.S2_RealOutOfClosureFileIsStillReported
+TDLV210ResolveOnlyScopeTest.W1_WithheldLineNamesTheFile
+TDLV210SafeDeleteStaleTest.C1_FreshIndexDeletes
+TDLV210SafeDeleteStaleTest.S1_StaleIndexRefusesNothingWritten
+TDLV210SafeDeleteStaleTest.S2_StaleIndexPreviewRefuses

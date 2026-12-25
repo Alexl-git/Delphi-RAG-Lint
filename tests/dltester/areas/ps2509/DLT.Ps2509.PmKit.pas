@@ -25,6 +25,7 @@ type
     FEng: string;
     FDl: string;
     FMissing: string;
+    FMismatch: string;
     FSavedManifest: string;
     FSavedFaults: string;
     FJson: TObjectList<TJSONValue>;
@@ -39,6 +40,19 @@ type
     /// <summary>What the twin needs and does not have, ' engine', ' fake module', ' csv module'; '' when ready.</summary>
     /// <returns>The missing list.</returns>
     function Missing: string;
+    /// <summary>The modules an engine refuses because they were built for another version.</summary>
+    /// <param name="pModules">Output of `data modules`.</param>
+    /// <returns>One 'kind: module version X, engine Y' per refused module, joined by '; '; '' when none is refused for its version.</returns>
+    class function VersionMismatch(const pModules: string): string; static;
+    /// <summary>Takes the answer of `data modules` as that of this kit; the constructor asks the engine, a test hands in a text.</summary>
+    /// <param name="pModules">Output of `data modules`.</param>
+    procedure TakeModules(const pModules: string);
+    /// <summary>Books every check of a fixture when the kit cannot be used: skips for a missing part; for modules of another version than the engine
+    /// ONE failure that names both versions, and skips for the rest.</summary>
+    /// <param name="pRec">Check recorder.</param>
+    /// <param name="pIds">All check ids of the fixture.</param>
+    /// <returns>True when the checks are booked and the caller must not run them.</returns>
+    function Unusable(pRec: TC4Rec; const pIds: array of string): Boolean;
     /// <summary>The scratch folder (private to this kit).</summary>
     /// <returns>The path.</returns>
     function Scratch: string;
@@ -238,6 +252,7 @@ begin
   FDl:= TPath.Combine(FEng, 'drag-lint.exe');
   SetManifest('');
   SetFaults('');
+  TakeModules(Run(['data', 'modules']).StdOut);
 end;
 
 destructor TPmKit.Destroy;
@@ -252,6 +267,33 @@ end;
 function TPmKit.Missing: string;
 begin
   Result:= FMissing;
+end;
+
+class function TPmKit.VersionMismatch(const pModules: string): string;
+begin
+  var Rows: TArray<string>:= nil;
+  for var M: TMatch in TRegEx.Matches(pModules, '^\s*(\w+)\s.*UNUSABLE E_MODULE_VERSION: (module version \S+, engine [\d.]+)', [roMultiLine]) do
+    Rows:= Rows + [M.Groups[1].Value + ': ' + M.Groups[2].Value];
+  Result:= string.Join('; ', Rows);
+end;
+
+procedure TPmKit.TakeModules(const pModules: string);
+begin
+  FMismatch:= VersionMismatch(pModules);
+end;
+
+function TPmKit.Unusable(pRec: TC4Rec; const pIds: array of string): Boolean;
+begin
+  Result:= (FMissing <> '') or (FMismatch <> '');
+  var Rest: TArray<string>:= nil;
+  for var I: Integer:= 1 to High(pIds) do Rest:= Rest + [pIds[I]];
+  if FMissing <> '' then SkipAll(pRec, pIds, 'needs an engine and the fake + csv modules; missing:' + FMissing)
+  else if FMismatch <> '' then
+  begin
+    pRec.Add(pIds[0], False, 'SETUP: the engine under test and its data modules are of different versions, no check ran (' + FMismatch +
+      ') -- rebuild the modules (DLBattery.exe prepare) or name the engine they were built with');
+    SkipAll(pRec, Rest, 'data modules of another version than the engine, see ' + pIds[0]);
+  end;
 end;
 
 function TPmKit.Scratch: string;

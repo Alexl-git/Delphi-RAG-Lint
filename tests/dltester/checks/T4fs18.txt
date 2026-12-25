@@ -1,0 +1,483 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs18BkCols2Test.T1S18BkCols2Check
+	.C (cp1252) deprecated-rtl-function line 40 at 38-54
+	.C (cp1252) deprecated-rtl-function line 41 at 32-48
+	.C (cp1252) empty-except line 34 at 13-19
+	.C (cp1252) empty-except line 35 at 7-13
+	.C (cp1252) multiple-statements-per-line line 32 at 17-25
+	.C (cp1252) multiple-statements-per-line line 33 at 11-19
+	.C (cp1252) raise-in-finally line 24 at 11-16
+	.C (cp1252) raise-in-finally line 28 at 5-10
+	.C (cp1252) unused-local line 18 at 9-16
+	.C (cp1252) unused-local line 19 at 3-10
+	.C (cp1252) used-before-assignment line 30 at 14
+	.C (cp1252) used-before-assignment line 31 at 8
+	.C (cp1252) with-statement line 30 at 9-25
+	.C (cp1252) with-statement line 31 at 3-19
+	.C (utf8) deprecated-rtl-function line 40 at 38-54
+	.C (utf8) deprecated-rtl-function line 41 at 32-48
+	.C (utf8) empty-except line 34 at 13-19
+	.C (utf8) empty-except line 35 at 7-13
+	.C (utf8) multiple-statements-per-line line 32 at 17-25
+	.C (utf8) multiple-statements-per-line line 33 at 11-19
+	.C (utf8) raise-in-finally line 24 at 11-16
+	.C (utf8) raise-in-finally line 28 at 5-10
+	.C (utf8) unused-local line 18 at 9-16
+	.C (utf8) unused-local line 19 at 3-10
+	.C (utf8) used-before-assignment line 30 at 14
+	.C (utf8) used-before-assignment line 31 at 8
+	.C (utf8) with-statement line 30 at 9-25
+	.C (utf8) with-statement line 31 at 3-19
+	.C0 (cp1252): lint --json answered
+	.C0 (utf8): lint --json answered
+	.D line 3 dfm-type at 20-26: TLabel after the non-ASCII object name
+	.D line 4 dfm-prop at 15-20: non-ASCII string value ends at its character column
+	.D line 6 dfm-type at 16-23: control: TButton on an ASCII line
+	.F deprecated-rtl-function: the non-ASCII line and its ASCII twin are both fixed
+	.F deprecated-rtl-function: the non-ASCII text survives
+	.F multiple-statements-per-line: the non-ASCII line and its ASCII twin are both fixed
+	.F multiple-statements-per-line: the non-ASCII text survives
+	.H1 the read after non-ASCII text (hoMain.pas:*) is at character column 15
+	.H2 @GCfg after non-ASCII text in a UTF-8 .dpr is an address-of writer at character column 17
+@TDLT4fs18Cha1Test.T1S18Cha1Check
+	.PC-1 variant (UD also uses UC): Edges=5 and cells equal unit_uses again
+	.PC-2 the set comparer rejects the pair set with one pair removed
+	.PC-3 variant (UC types are interfaces): UC A=1.000 D=0.000, OffSequence=0
+	.PC-4 the metric comparer rejects UA with I changed by 0.1
+	.RED dependency-matrix refused as unknown question
+	.RED main-sequence refused as unknown question
+	.dependency-matrix exits 0
+	.main-sequence exits 0
+	.main-sequence: Ca/Ce/I/A/D per unit equal the hand-computed table
+	.main-sequence: Units=4, OffSequence=1 (UC)
+	.matrix cells equal unit_uses pairs (*)
+	.matrix: Units=4, Edges=4, LibraryUnits=2
+@TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck
+	.g1 TObjectList<TExtrBox>.Create typed through the library
+	.g1c CONTROL TStringList.Create stays typed
+	.g2 TExtrBag<Integer>.Create binds the project constructor
+	.g2c CONTROL TExtrBox.Create is not a TExtrBag member
+	.o1 refs / edges identical in both file orders
+	.o1 returns_owner identical in both file orders
+	.o1c CONTROL TExtrUser.GetThing returns_owner is recorded
+	.r1 resolve-only (library) = full run
+	.r1 resolve-only twice is idempotent
+	.r1c CONTROL the with-bound Grow is in the snapshot
+	.r2 resolve-only without a library keeps call external targets
+	.r2c CONTROL a DB never resolved against the library holds no external_target
+	.t1 Copy(...).Trim: receiver_type_text is not the routine name
+	.t1 no library: StyleServices(pOwner).GetSystemColor receiver_type_text ''
+	.t1c CONTROL no library: hard cast TStringList(pOwner) keeps TStringList
+	.t1c CONTROL project hard cast TExtrBox(pHolder) keeps TExtrBox
+	.t1c CONTROL with library: StyleServices(...) typed by its result
+	.t1c CONTROL with library: TStringList(pOwner).Add binds
+	.x4 no edge / member access claims a program, unit or package receiver
+	.x4c CONTROL .dpr bare call still binds
+	.x4c CONTROL GExtrBox.Grow in the .dpr keeps class receiver
+@TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck
+	.A1 POSITIVE CONTROL an above-board formatter run exits 0
+	.A1b POSITIVE CONTROL and the file really was rewritten
+	.A2 a formatter that corrupts the file exits NON-ZERO
+	.A2b and the original file is RESTORED byte-for-byte
+	.A2c and the message says what diverged
+	.A3 --dry-run exits 0
+	.A3b --dry-run writes NOTHING
+	.A3c --dry-run names the binary it WOULD run
+	.A4 --diff exits 0
+	.A4b --diff writes NOTHING
+	.A4c --diff emits a unified-diff body
+	.A5 ABSENCE CONTROL an unresolvable YADF exits non-zero
+	.A5b ABSENCE CONTROL and writes nothing
+	.A5c ABSENCE CONTROL the message names the two real routes (--yadf-path / registry)
+	.A5d ABSENCE CONTROL no hardcoded Win32 dev-box path is mentioned
+	.A6 a BELOW-FLOOR YADF (*) is refused
+	.A6 version-floor refusal
+	.A6/A7 version-floor assertions
+	.A6b and nothing is written
+	.A6c the refusal names the found version, the floor, and the path
+	.A7 POSITIVE CONTROL an ABOVE-floor YADF (*) is accepted
+	.A7b POSITIVE CONTROL the accepted run is not refused for version
+	.A8 a YADF decline (exit 3) exits 0
+	.A8b and the file is unchanged
+	.A8c and the output says it was declined
+	.A8d and it is not reported as a failure
+	.A8e a decline under --diff exits 0
+	.A9 CONTROL a YADF failure (exit 1) still exits non-zero
+	.A9b CONTROL and the original is restored
+@TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck
+	.C1 sequential: the healthy section between two failures STILL BUILDS
+	.C2 sequential: the run still exits non-zero
+	.C3 parallel: the healthy section STILL BUILDS
+	.CAPTURE control: the order checker rejects a known-bad order
+	.CAPTURE: the one-handle capture preserves write order 5/5
+	.N1 sequential: the roll-up does NOT name the healthy section
+	.N2 an all-healthy run prints NO roll-up
+	.N2 control: and exits zero
+	.N2 control: and that run really did build both sections
+	.parallel: a FAILED sections roll-up is printed
+	.parallel: the roll-up NAMES both failed sections
+	.sequential: a FAILED sections roll-up is printed
+	.sequential: it counts them (2 of 3)
+	.sequential: the roll-up NAMES both failed sections
+	.sequential: the roll-up comes AFTER the last section trailer (single-handle capture)
+@TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck
+	.A0 DEC-15 no fault: committed = attempted = 2
+	.A0 exit 0 and no roll-up
+	.A1 DEC-15 AllGood committed = attempted (control)
+	.A1 DEC-15 WithBroken committed = attempted - 1
+	.A1 exit 1
+	.A1 roll-up does NOT name AllGood
+	.A1 roll-up names WithBroken
+	.A2 DEC-15 AllGood committed = attempted (control)
+	.A2 DEC-15 WithBroken committed = attempted - 1
+	.A2 exit 1
+	.A2 roll-up does NOT name AllGood
+	.A2 roll-up names WithBroken
+	.F1 Done. summary counts the failure
+	.F1 ERROR line NOT on stdout
+	.F1 ERROR line names the file on STDERR
+	.F1 exit 1
+	.F2 failed file has no rows (rolled back)
+	.F2 healthy sibling still indexed
+	.P1 Done. without a failed note
+	.P1 exit 0
+	.P1 no ERROR indexing line
+@TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck
+	.D1  the 25% rule -- unused-unit-in-uses is now reported PER FILE
+	.D1b CONTROL: lint-all reports it too (the fixture really does trigger it)
+	.D2a FORWARD: every lint-all rule id for this file is reported per-file
+	.D2b REVERSE: the per-file run reports NOTHING lint-all does not
+	.D3  --project-rules turns doc-drift ON for the file
+	.D3b CONTROL: without --project-rules the SAME file does not report it
+	.SANITY: fixture indexed with no errors
+@TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck
+	.1 lint: no unused hint on the DECLARED inactive line
+	.1 lint: no unused hint on the {$IFDEF} inactive line
+	.2 lint-all: no unused hint on the DECLARED inactive line
+	.2 lint-all: no unused hint on the {$IFDEF} inactive line
+	.3 lint include: no unused hint on the inactive include line
+	.4 CONTROL lint: the active {$ELSE} line still reports unused
+	.4 CONTROL lint: the plain active line still reports unused
+	.5 CONTROL lint-all: the active {$ELSE} line still reports unused
+	.5 CONTROL lint-all: the plain active line still reports unused
+	.6 CONTROL --no-preprocess judges the line again
+	.fixture index built
+@TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck
+	.fixture indexed
+	.lint <file> (no --db): NO review-marker-unused for unused-public-symbol
+	.lint <file> --db: NO review-marker-unused on line *
+	.lint-all names the hash for the hashless marker
+	.lint-all reports duplicate-code
+	.lint-all reports the planted duplicate-code marker unused
+	.lint-all: duplicate-code suppressed
+	.lint-all: no review-marker-* on the marker
+	.per-file lint does NOT report the cross-file pair
+	.review-marker-unused fires on uDupA.pas:3
+@TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck
+	.MC-ABSENT
+	.MC-ABSENT-PARITY-ACTION
+	.MC-ABSENT-PARITY-TREE
+	.MC-ADD-BLANK
+	.MC-ADD-BLANK-PARITY-ACTION
+	.MC-ADD-BLANK-PARITY-TREE
+	.MC-ADD-EMPTY
+	.MC-ADD-EMPTY-BAK
+	.MC-ADD-EMPTY-PARITY-ACTION
+	.MC-ADD-EMPTY-PARITY-TREE
+	.MC-ADD-EMPTY-TREE
+	.MC-ADD-MISS
+	.MC-ADD-MISS-CRLF
+	.MC-ADD-MISS-NOBAK
+	.MC-ADD-MISS-NOBOM
+	.MC-ADD-MISS-PARITY-ACTION
+	.MC-ADD-MISS-PARITY-TREE
+	.MC-ADD-MISS-TREE
+	.MC-ALL-SKIP
+	.MC-ALL-SKIP-NOFILE
+	.MC-ALL-SKIP-PARITY-ACTION
+	.MC-BESIDE
+	.MC-BESIDE-BAK
+	.MC-BESIDE-KEEP-big
+	.MC-BESIDE-KEEP-name
+	.MC-BESIDE-KEEP-numStartups
+	.MC-BESIDE-KEEP-projects
+	.MC-BESIDE-NOTMP
+	.MC-BESIDE-NUMTEXT
+	.MC-BESIDE-OTHER
+	.MC-BESIDE-PARITY-ACTION
+	.MC-BESIDE-PARITY-TREE
+	.MC-BESIDE-TREE
+	.MC-BOM
+	.MC-BOM-PARITY-ACTION
+	.MC-BOM-PARITY-TREE
+	.MC-CCD
+	.MC-CCD-PARITY-ACTION
+	.MC-CCD-PARITY-TREE
+	.MC-COMMENTS
+	.MC-COMMENTS-NOWRITE
+	.MC-COMMENTS-PARITY-ACTION
+	.MC-COMMENTS-PARITY-TREE
+	.MC-COMMENTS-RM
+	.MC-CONTAINER
+	.MC-CONTAINER-NOWRITE
+	.MC-CONTAINER-PARITY-ACTION
+	.MC-CONTAINER-PARITY-TREE
+	.MC-CURSOR-ADDED
+	.MC-CURSOR-CONFIGPATH-ONE
+	.MC-CURSOR-CONTROL-ABSENT
+	.MC-CURSOR-DRYRUN-REMOVE
+	.MC-CURSOR-JSON-REMOVE
+	.MC-CURSOR-TREE
+	.MC-CURSOR-UNCHANGED
+	.MC-DOTCLAUDE
+	.MC-DOTCLAUDE-PARITY-ACTION
+	.MC-DOTCLAUDE-PARITY-TREE
+	.MC-DRYRUN
+	.MC-DRYRUN-AFTER
+	.MC-DRYRUN-MISSING
+	.MC-DRYRUN-PARITY-ACTION
+	.MC-DRYRUN-PARITY-TREE
+	.MC-ENGINE
+	.MC-EOL-CRLF
+	.MC-EOL-CRLF-PARITY-ACTION
+	.MC-EOL-CRLF-PARITY-TREE
+	.MC-EOL-LF
+	.MC-HEADERS
+	.MC-HEADERS-MASK
+	.MC-HEADERS-NOLEAK
+	.MC-HEADERS-PARITY-ACTION
+	.MC-HEADERS-PARITY-TREE
+	.MC-HEADERS-TREE
+	.MC-INVALID
+	.MC-INVALID-NOWRITE
+	.MC-INVALID-PARITY-ACTION
+	.MC-INVALID-PARITY-TREE
+	.MC-JSON
+	.MC-NAMED-NOTINSTALLED
+	.MC-NAMED-NOTINSTALLED-PARITY-ACTION
+	.MC-NODB
+	.MC-NODB-PARITY-ACTION
+	.MC-NODB-PARITY-TREE
+	.MC-NOTOURS
+	.MC-NOTOURS-BEFORE
+	.MC-NOTOURS-HTTP 
+	.MC-NOTOURS-HTTP --json
+	.MC-NOTOURS-HTTP --remove
+	.MC-NOTOURS-HTTP --remove --json
+	.MC-NOTOURS-HTTP-NOWRITE
+	.MC-NOTOURS-HTTP-PARITY-ACTION
+	.MC-NOTOURS-HTTP-PARITY-TREE
+	.MC-NOTOURS-NOLEAK
+	.MC-NOTOURS-NOWRITE
+	.MC-NOTOURS-PARITY-ACTION
+	.MC-NOTOURS-PARITY-TREE
+	.MC-NOTOURS-RM
+	.MC-NOTOURS-RM-NOWRITE
+	.MC-NOTOURS-RM-PARITY-ACTION
+	.MC-NOTOURS-RM-PARITY-TREE
+	.MC-REAL-CCD
+	.MC-REAL-CLAUDE
+	.MC-REAL-CURSOR
+	.MC-REAL-NOSIBLINGS
+	.MC-REAL-VSCODE
+	.MC-REMOVE
+	.MC-REMOVE-PARITY-ACTION
+	.MC-REMOVE-PARITY-TREE
+	.MC-REMOVE-TREE
+	.MC-TOPARRAY
+	.MC-TOPARRAY-NOWRITE
+	.MC-TOPARRAY-PARITY-ACTION
+	.MC-TOPARRAY-PARITY-TREE
+	.MC-TRAILING
+	.MC-TRAILING-NOWRITE
+	.MC-TRAILING-PARITY-ACTION
+	.MC-TRAILING-PARITY-TREE
+	.MC-UNCHANGED
+	.MC-UNCHANGED-NOWRITE
+	.MC-UNCHANGED-PARITY-ACTION
+	.MC-UNCHANGED-PARITY-TREE
+	.MC-UPDATE
+	.MC-UPDATE-MASK
+	.MC-UPDATE-NOLEAK
+	.MC-UPDATE-PARITY-ACTION
+	.MC-UPDATE-PARITY-TREE
+	.MC-UPDATE-TREE
+	.MC-USAGE-ALLPATH
+	.MC-USAGE-FLAG
+	.MC-USAGE-NAME
+	.MC-USAGE-NOFILE
+	.MC-USAGE-NOTARGET
+	.MC-USAGE-NOVALUE
+@TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck
+	.field-name-prefix-lowercase-f*
+	.method-pascalcase-accessor*
+	.mpa_TLB*
+@TDLT4fs18TlsperfTest.T1S18TlsperfCheck
+	.SKIP: no -DbPath and DL_V1511_DB unset
+	.SKIP: not found: *
+	.behaviour: tls-verification-disabled fixtures
+	.timing: * s < * s
+@TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck
+	.AfterHandler: POSITIVE CONTROL -- P reaches the sink through the local E
+	.B4 rows are additions
+	.BareExcept: Sink(Exception(ExceptObject).Message): arg row, source except, class empty
+	.BareExcept: `raise;` in a bare except: source except, class empty, at the except keyword
+	.HandleLog: Sink(E.Message): arg row, source except EProbe at the on clause, direct
+	.HandleResult: S := E.Message; Result := S: result row, source except EOther, via local
+	.MemberNamedE: POSITIVE CONTROL -- P reaches the sink
+	.NEGATIVE: AfterHandler: the local E after the handler is no except source
+	.NEGATIVE: MemberNamedE: `P.E` in a handler is a member, not the handler object
+	.NEGATIVE: Nested: the inner sink does not read the outer (shadowed) object
+	.NEGATIVE: Nested: the outer sink does not read the inner object
+	.NEGATIVE: Outside: a parameter named E outside any handler is no except source
+	.NEGATIVE: RaiseLiteral: a literal message makes no raise row
+	.Nested: the inner sink reads the inner handler object (EOther)
+	.Nested: the outer sink reads the outer handler object (EProbe)
+	.Outside: POSITIVE CONTROL -- the parameter E reaches the sink
+	.RaiseArg: Msg -> raise EProbe.Create(Msg): dst raise, class EProbe, argument 0, direct
+	.RaiseFmt: the Integer param reaches it as a value row (int)
+	.RaiseFmt: the string param reaches CreateFmt argument 1 (the open array)
+	.RaiseQualified: raise uExtB2.EProbe.Create(Msg): class EProbe, receiver uExtB2
+	.RaiseVar: `raise E`: the object itself (index -1), class = the handled class
+	.Reraise: `raise;` in on E: EProbe: dst raise, class empty, index -1, source = the handler object
+	.Wrap: E.Message -> raise EOther.Create(..): class EOther, argument 0, source except EProbe
+	.base engine indexed the fixture and wrote rows (POSITIVE CONTROL)
+	.data_flows has rows at all (POSITIVE CONTROL for every negative below)
+	.every raise row sits on a raise marker line; every except source on an on / except marker line
+	.fixture markers found (fixture input)
+	.index exits 0
+	.rows that are neither raise nor except-sourced == the base engine's rows (set diff 0)
+@TDLT4fs18V156G24RTest.T1S18G24RCheck
+	.FOnlyOwn -> strict private
+	.ForKids (protected, descendant only) -> strict protected
+	.ForKidsPublic (public, descendant only) -> protected
+	.OnlyOwnProt (protected, own class only) -> strict private
+	.OwnProc -> strict private
+	.UTight.pas: tightening fires at line 16
+	.UTight.pas: tightening fires at line 21
+	.UTight.pas: tightening fires at line 28
+	.UTight.pas: tightening fires at line 31
+	.UTight.pas: tightening fires at line 36
+	.UTight.pas: tightening silent at line 17
+	.UTight.pas: tightening silent at line 18
+	.UTight.pas: tightening silent at line 20
+	.UTight.pas: tightening silent at line 22
+	.UTight.pas: tightening silent at line 24
+	.UTight.pas: tightening silent at line 26
+	.UTight.pas: tightening silent at line 29
+	.UTight.pas: tightening silent at line 30
+	.UTight.pas: tightening silent at line 32
+	.UTight.pas: tightening silent at line 33
+	.UTight.pas: tightening silent at line 34
+	.UTight.pas: tightening silent at line 37
+	.UTight.pas: tightening silent at line 38
+	.UTight.pas: tightening silent at line 41
+	.control: ATLB fixture v152-ATLB (existing findings) passes
+	.control: FOnlyOwn still reported (no dependence on UKid)
+	.control: ForKids silent once UKid.pas is gone
+	.control: ForKidsPublic silent once UKid.pas is gone
+	.control: OwnFilePublic keeps the old 'could be private' finding (line *)
+	.control: no member gets two findings
+	.default OFF: no member-could-be-private finding without --rule
+	.fixture folder indexed (exit *)
+@TDLT4fs18V156G47Test.T1S18G47Check
+	.PC-1 swapped: units +1/-1 swap, no new cycle, 1 resolved
+	.PC-2 no closing edge: 0 cycles introduced, 1 edge added (F->A)
+	.PC-3 added edge green
+	.PC-3 an unchanged edge grey
+	.PC-3 cycle member outlined thick red
+	.PC-3 removed edge red dashed
+	.PC-3 unit F (added) green fill, unit E (removed) red fill
+	.PC-4 --cap 2: 2 units drawn, the rest hidden, the label says so
+	.PC-4 no counterpart db: refused, says what is missing
+	.RED architecture-delta refused as unknown question
+	.architecture-delta exits 0
+	.cycles: 1 introduced, 0 resolved
+	.edges: 2 added, 2 removed, 2 unchanged
+	.units: 1 added (F), 1 removed (E)
+@TDLT4fs18V156G51Test.T1S18G51Check
+	.PC-1 Branchy at 100% leaves rank 1, scores its cc (6.000); Middling is rank 1
+	.PC-2 the score comparer rejects the table with one score changed by 1
+	.PC-3 no import: CoverageImported=false, WithCoverage=0, Middling scores 20.000
+	.PC-4 a file that is no coverage report is refused (exit 2) and writes no sidecar
+	.RED ask risk refused as unknown question
+	.RED import-coverage is not a verb of the base engine
+	.ask risk exits 0
+	.import counts: 5 records, 3 matched, 2 unmatched records, 1 indexed routine without a record
+	.import exits 0
+	.import: the canonical --in spelling works as --file does
+	.meta: Scored=4, WithCoverage=3, WithoutCoverage=1, CoverageImported
+	.risk ranking and scores equal the hand-computed table
+	.sidecar keeps all 5 records (nothing dropped)
+	.text output lists the unmatched file and record
+	.unmatched file is named: Ghost.pas
+	.unmatched records are named (TCalc.Removed, TGhost.Boo)
+@TDLT4fs18V156GlyphTest.T1S18GlyphCheck
+	.G1 info capability glyph_stitch is true
+	.G2 --help: convert-apply describes --glyph-stitch
+	.G3 --help: convert-validate describes --glyph-stitch
+	.G4 README.md describes the flag
+	.G5 AI-USAGE.md describes the flag
+	.G6 registry entry convert-glyph-stitch: exists, a workflow surface, a question names the flag
+	.G7 wiki page named by the entry exists
+	.G8 positive control: matcher rejects the usage-line-only help (the 1.55 shape)
+	.G9 behaviour control: run_convert_glyph_strip.ps1 has no [FAIL]
+@TDLT4fs18V156Hb4Test.T1S18Hb4Check
+	.BASE the engine without the lane does not know the verb
+	.C1 Open1 then Work1
+	.C2 Work2 then Open2 (reversed)
+	.C3 Open3 under a condition
+	.D1 initialization section: answered by the check-init solver
+	.I0 the main fixture indexes
+	.P1 Randomize then Random in one routine
+	.P1 the answer names the preset and its two events
+	.P2 Random without any Randomize
+	.P2 the answer names the preset and its two events
+	.P3 Randomize and Random in two unordered routines
+	.P3 the answer names the preset and its two events
+	.S0 the site markers are in the fixture
+	.S1 site first -> second
+	.S2 site second -> first (reversed)
+	.S3 mixed kinds: write:GFwd before the site of its read
+	.T1 text: header, verdict line, one B row
+	.T2 text of a MAY names the unresolved call site
+	.T3 --help prints the usage with every event kind and the preset
+	.V1 the index holds two UNRESOLVED ExtFill refs
+	.W1 the answer is proven and names both events
+	.W1 write then read in one routine
+	.W2 read then write (reversed)
+	.W3 across an unresolved call
+	.W3 is not proven
+	.W4 read, then the unresolved call
+	.W5 write under a condition
+	.W6 write inside a callee that always performs it
+	.W7 read inside a callee called after the write
+	.W8 nothing writes it
+	.X1 --a missing -> exit 2, nothing on stdout
+	.X2 unknown event kind -> exit 2, names the kinds
+	.X3 unknown target -> exit 2
+	.X4 unknown preset -> exit 2, lists randomize
+	.X5 --preset with --a -> exit 2
+	.X6 unknown flag -> exit 3
+	.X7 missing --db file -> exit 2
+	.X8 call: of a routine the index does not hold -> exit 2, points at extcall:
+@TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck
+	.PC-1 the comparer rejects the table with a row removed
+	.PC-2 ShowStatus wraps Synchronize: UiTouches=0, UiMarshalled=2
+	.PC-3 GLastError written inside the TTask lambda: StartBackground writes it, SharedGlobals=2
+	.PC-4a --target TQuietWorker draws one entry
+	.PC-4b --target NoSuchThing is refused
+	.PC-5 --cap 1: one entry drawn, Hidden=3, csv keeps all 7 rows
+	.PC-6 an index without thread code is refused (NO thread code)
+	.RED thread-map refused as unknown question
+	.dot: TMainForm node red, GCounter shared (2 threads), ILog per-thread green, ICache singleton orange
+	.dot: no OnMainThread, no TReportWorker.Report entry
+	.every drawn entry and touch is clickable
+	.meta pinned (4 entries: 3 classes + 1 task; 1 UI, 1 marshalled; 2 globals, 3 writes, 1 shared; DI 2 = 1 singleton + 1 per-thread)
+	.the (entry, touch, target, mode, via, hops) table equals the pinned one
+	.thread-map exits 0
+@TDLT4fs18VsixMissingCodeGuardTest.T1S18VsixMissingCodeCheck
+	.message names the command
+	.missing code -> exit 1
+	.positive control: working code -> exit 0

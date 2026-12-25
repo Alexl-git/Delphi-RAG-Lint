@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170CalcOrderRepoTest.C1_OutOfOrderReported
+TDLV170CalcOrderRepoTest.C2_InOrderSilent
+TDLV170CalcOrderRepoTest.C3_RegionSilent
+TDLV170CalcOrderRepoTest.C4_NoDfmSilent
+TDLV170CalcOrderRepoTest.C5_Json
+TDLV170CalcOrderRepoTest.C6_DefaultThenRecomputedSilent
+@TDLV170CalcOrderTest.V170CalcOrder_Check
+	.calc-field-read-before-calculated has firing controls
+	.calc-field-read-before-calculated is silent elsewhere (the near-miss and good control cases included)
+	.calc-field-read-before-calculated is silent in a plain lint-all (OFF by default)
+	.fires CalcOrder.pas:32 calc-field-read-before-calculated
+	.fires CalcOrder.pas:33 calc-field-read-before-calculated
+	.rules lists calc-field-read-before-calculated as firedac warning, default_enabled=false
+TDLV170ViewEventSurveyTest.S1_EverySurveyedEventIsKnown
+TDLV170ViewEventSurveyTest.S2_ReadGridStoresThem
+TDLV170ViewEventSurveyTest.S3_ReadDfmStoresTheSame
+TDLV170ViewEventSurveyTest.S4_GenEventsWritesThemBack

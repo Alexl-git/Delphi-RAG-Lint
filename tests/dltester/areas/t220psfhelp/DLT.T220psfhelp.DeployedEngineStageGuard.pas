@@ -45,6 +45,7 @@ const
   ID_G1 = 'G1 the build folder''s drag-lint.json is NOT staged';
   ID_G2 = 'G2 worktree restage: exe replaced, dll-win64 manifest bytes unchanged';
   ID_D = 'H --keep-deployed-exe: a different engine in a worktree stays';
+  ID_S = 'I worktree: a build stamp written later is staged beside the same exe';
 
 procedure Put(const pPath, pText: string);
 begin
@@ -103,6 +104,10 @@ begin
     FRec.Add(ID_E, Re and (Txt(TPath.Combine(E, 'third_party\dll-win64\drag-lint.exe')) = 'built'));
     var Re2: Boolean:= TDLBEngine.StageDeployed(E, False);
     FRec.Add(ID_F, not Re2);
+    Put(TPath.Combine(E, 'src\cli\Win64\Debug\drag-lint.exe.sources'), 'stamp');
+    var Staged: Boolean:= TDLBEngine.StageDeployed(E, False);
+    var Again: Boolean:= TDLBEngine.StageDeployed(E, False);
+    FRec.Add(ID_S, Staged and not Again and SameStr(Txt(TPath.Combine(E, 'third_party\dll-win64\drag-lint.exe.sources')), 'stamp'));
 
     var G: string:= NewTree(Root, 'g', True, False);
     Put(TPath.Combine(G, 'src\cli\Win64\Debug\drag-lint.json'), '{"indexes":{"outDir":"C:\\Projects\\.drag-lint"}}');
@@ -137,7 +142,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('DeployedStageCheck', [ID_A, ID_B, ID_C, ID_E, ID_F, ID_G1, ID_G2, ID_D]);
+  TC4Registry.Add('DeployedStageCheck', [ID_A, ID_B, ID_C, ID_E, ID_F, ID_G1, ID_G2, ID_D, ID_S]);
   TDUnitX.RegisterTestFixture(TDLT220psfhelpDeployedEngineStageGuardTest);
 
 end.

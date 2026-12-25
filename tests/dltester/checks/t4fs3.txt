@@ -1,0 +1,433 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs3LspCodeLensGuardTest.T1LspCodeLensCheck
+	.arguments of 'procedure Never;' = [uri, line]
+	.arguments of 'procedure Once;' = [uri, line]
+	.arguments of 'procedure Thrice;' = [uri, line]
+	.command of 'procedure Never;' is draglint.showCallers
+	.command of 'procedure Once;' is draglint.showCallers
+	.command of 'procedure Thrice;' is draglint.showCallers
+	.exactly four lenses: the three methods plus Driver (routines only)
+	.fixture indexed
+	.initialize advertises codeLensProvider {resolveProvider:false}
+	.lens on the 'procedure Never;' declaration line
+	.lens on the 'procedure Once;' declaration line
+	.lens on the 'procedure Thrice;' declaration line
+	.no lens on the field or property line
+	.range of 'procedure Never;' is zero-width at character 0
+	.range of 'procedure Once;' is zero-width at character 0
+	.range of 'procedure Thrice;' is zero-width at character 0
+	.the method answered (not -32601)
+	.title of 'procedure Never;' is '0 callers'
+	.title of 'procedure Once;' is '1 caller'
+	.title of 'procedure Thrice;' is '3 callers'
+	.unknown URI answers [] (not an error)
+@TDLT4fs3LspDlokFilteringGuardTest.T1LspDlokFilteringCheck
+	.SETUP: allow --apply wrote a hashed marker on line 11
+	.SETUP: allow wrote the anchor marker
+	.SETUP: allow wrote the partner marker
+	.SETUP: lint reports exactly one duplicate-code finding
+	.SETUP: the partner line is known
+	.SETUP: the staged engine holds the rule twice
+	.bare-except (anchor on the lone except) (after save) : LSP publishes 0 bare-except
+	.bare-except (anchor on the lone except) (after save) : parity with lint --json
+	.bare-except (anchor on the lone except) : codeAction returned a text edit
+	.bare-except (anchor on the lone except) : the finding is published
+	.codeAction returned a text edit
+	.codeaction (after save) : LSP publishes 1 with-statement
+	.codeaction (after save) : parity with lint --json
+	.codeaction : the other finding (line 13) is still published
+	.dup STALE partner hash suppresses nothing : LSP publishes 1 duplicate-code
+	.dup STALE partner hash suppresses nothing : parity with lint --json
+	.dup marker on the ANCHOR end : LSP publishes 0 duplicate-code
+	.dup marker on the ANCHOR end : parity with lint --json
+	.dup marker on the PARTNER end : LSP publishes 0 duplicate-code
+	.dup marker on the PARTNER end : parity with lint --json
+	.dup none (POSITIVE CONTROL) : LSP publishes 1 duplicate-code
+	.dup none (POSITIVE CONTROL) : parity with lint --json
+	.hashed : LSP publishes 1 with-statement
+	.hashed : parity with lint --json
+	.hashed : the UNMARKED line 13 is still published (not a blanket drop)
+	.legacy ignore : LSP publishes 1 with-statement
+	.legacy ignore : parity with lint --json
+	.metric rule too-many-parameters (after save) : LSP publishes 0 too-many-parameters
+	.metric rule too-many-parameters (after save) : parity with lint --json
+	.metric rule too-many-parameters : codeAction returned a text edit
+	.metric rule too-many-parameters : the finding is published
+	.metric rule without data.metric : NO marker action offered
+	.metric rule without data.metric : unit + project disable still offered
+	.no hash : LSP publishes 1 with-statement
+	.no hash : parity with lint --json
+	.none (POSITIVE CONTROL) : LSP publishes 2 with-statement
+	.none (POSITIVE CONTROL) : parity with lint --json
+	.other rule : LSP publishes 2 with-statement
+	.other rule : parity with lint --json
+	.placeholder : LSP publishes 2 with-statement
+	.placeholder : parity with lint --json
+	.rule loaded twice (POSITIVE CONTROL shape) : LSP publishes 2 with-statement
+	.rule loaded twice (POSITIVE CONTROL shape) : parity with lint --json
+	.rule loaded twice, hashed marker : LSP publishes 1 with-statement
+	.rule loaded twice, hashed marker : parity with lint --json
+	.span end line : LSP publishes 1 with-statement
+	.span end line : parity with lint --json
+	.stale hash : LSP publishes 2 with-statement
+	.stale hash : parity with lint --json
+@TDLT4fs3LspDocumentHighlightGuardTest.T1LspDocumentHighlightCheck
+	.documentHighlight answered (not -32601)
+	.fixture indexed
+	.initialize advertises documentHighlightProvider
+	.request 11: every highlight is kind 1 and the answer is not just the whole file
+	.request 11: every highlight sits on a line that names Helper in THIS file (uOther's call is not mixed in)
+	.request 11: highlights include the declaration and both calls
+	.request 11: the decoy Helper2 line is not highlighted
+	.request 12: every highlight is kind 1 and the answer is not just the whole file
+	.request 12: every highlight sits on a line that names Helper in THIS file (uOther's call is not mixed in)
+	.request 12: highlights include the declaration and both calls
+	.request 12: the decoy Helper2 line is not highlighted
+	.unindexed file -> []
+	.whitespace -> []
+@TDLT4fs3LspDocumentSymbolGuardTest.T1LspDocumentSymbolCheck
+	.CONTROL: the routine Driver does appear
+	.Count line
+	.Driver has no children
+	.Driver line is its interface declaration line
+	.S6: selectionRange follows the OPEN BUFFER, not the disk file
+	.TThing range ends after it starts
+	.TThing range.start.line is the declaration line (0-based)
+	.TThing selectionRange is the name token
+	.TThing selectionRange line
+	.TThing.children kinds 8,6,6,6,7
+	.TThing.children names
+	.Thrice line is its interface declaration line
+	.Thrice selectionRange is the name token (not the keyword)
+	.class procedure: kind 6, selectionRange is Make (not the keyword)
+	.edge control: top level = TEdge,Spare,Wrapped2
+	.edge file answered
+	.fixture indexed
+	.initialize advertises documentSymbolProvider
+	.kind of Driver is 12
+	.kind of GCounter is 13
+	.kind of MaxItems is 14
+	.kind of TColor is 10
+	.kind of TThing is 5
+	.multi-line declaration: selectionRange stays on the declaration line (keyword-column fallback)
+	.name in a comment before the declaration: selectionRange is the declared name
+	.no local variable T anywhere
+	.overload 1 on its own declaration line
+	.overload 2 on its own declaration line
+	.overload 2 selectionRange is the name token
+	.overload pair: two Over children plus Make
+	.range contains selectionRange for every symbol (uEdge)
+	.range contains selectionRange for every symbol (uLens)
+	.the method answered (not -32601)
+	.the unit symbol is not a root
+	.top level = unit members in source order
+	.unknown URI answers [] (not an error)
+@TDLT4fs3LspExecuteCommandGuardTest.T1LspExecuteCommandCheck
+	.Never: []
+	.Once: one row on line 39
+	.Thrice: every row names uLens.pas and has a character
+	.Thrice: exactly three call-site rows (file,line dedup)
+	.Thrice: the rows are the call-site lines (36,37,38)
+	.fixture indexed
+	.ill-typed arguments answer -32602
+	.initialize advertises executeCommandProvider.commands with draglint.showCallers
+	.one argument answers -32602
+	.the method answered (not -32601)
+	.unknown command answers -32601
+@TDLT4fs3LspFeatureRegistryGuardTest.T1LspFeatureRegistryCheck
+	.CONTROL: baseline callerCounts has a 3
+	.CONTROL: baseline definition has a location
+	.CONTROL: baseline hover has markdown
+	.CONTROL: built-in capabilities still present (hoverProvider)
+	.CONTROL: ping reports stores = 1 before any loose file
+	.CONTROL: the loose file was indexed (hover names LooseProc)
+	.NEGATIVE CONTROL: draglint/nosuch is still -32601
+	.S8 CONTROL: without the test env var the hook does not exist (-32601)
+	.S8: a raising NOTIFICATION is logged to stderr (not swallowed silently)
+	.S8: shutdown still answered after the failure
+	.S8: the raising feature answers error -32603
+	.S8: the server is still alive -- the next request (ping) is answered
+	.Stores excludes the cached loose-file index (stores still 1)
+	.callerCounts unchanged
+	.capabilities.draglint.ping == true (added by the Ping feature)
+	.definition unchanged
+	.draglint/ping answers pong=true
+	.draglint/ping version equals the --version banner
+	.fixture indexed
+	.hover (blank line, null) unchanged
+	.hover (call site) unchanged
+	.initialize answered
+	.references +decl unchanged
+	.references -decl unchanged
+	.the --version banner names a version
+@TDLT4fs3LspFixCodeActionGuardTest.T1LspFixCodeActionCheck
+	.POSITIVE CONTROL: Mark as reviewed offered for the unlisted rule
+	.a diagnostic another server published: no Fix action
+	.another line requested: no Fix action for this finding
+	.deprecated-rtl-function: Mark as reviewed still there
+	.deprecated-rtl-function: a Fix action is offered
+	.deprecated-rtl-function: byte-identical to lint --fix --apply
+	.deprecated-rtl-function: kind quickfix
+	.deprecated-rtl-function: one edit, on the document's URI
+	.deprecated-rtl-function: re-lint sees it gone, and still sees the others
+	.deprecated-rtl-function: the edit does the job
+	.deprecated-rtl-function: the edit stays on one line
+	.deprecated-rtl-function: the server publishes it
+	.fixture indexed
+	.length-zero-compare: Mark as reviewed still there
+	.length-zero-compare: a Fix action is offered
+	.length-zero-compare: byte-identical to lint --fix --apply
+	.length-zero-compare: kind quickfix
+	.length-zero-compare: one edit, on the document's URI
+	.length-zero-compare: re-lint sees it gone, and still sees the others
+	.length-zero-compare: the edit does the job
+	.length-zero-compare: the edit stays on one line
+	.length-zero-compare: the server publishes it
+	.mixed-case-hex: Mark as reviewed still there
+	.mixed-case-hex: a Fix action is offered
+	.mixed-case-hex: byte-identical to lint --fix --apply
+	.mixed-case-hex: kind quickfix
+	.mixed-case-hex: one edit, on the document's URI
+	.mixed-case-hex: re-lint sees it gone, and still sees the others
+	.mixed-case-hex: the edit does the job
+	.mixed-case-hex: the edit stays on one line
+	.mixed-case-hex: the server publishes it
+	.no Fix action for a risky fix
+	.no Fix action for a rule off the list
+	.plain lsp offers Fix: mixed-case-hex
+	.plain lsp publishes mixed-case-hex
+	.stale span: answered, no error
+	.stale span: no Fix action
+	.the buffer is what the edit reads
+@TDLT4fs3LspFoldingRangeGuardTest.T1LspFoldingRangeCheck
+	.an unreadable path answers [] (not an error)
+	.class folds from its header to the line before end;
+	.every fold spans at least two lines and stays inside the file
+	.foldingRange answered (not -32601)
+	.initialize advertises foldingRangeProvider
+	.multi-line { } comment folds, kind comment
+	.one-line begin end does not fold
+	.one-line class forward does not fold
+	.one-line comment does not fold
+	.routine folds from its header, leaving the final end; visible
+	.the nested begin..end block folds from its begin
+	.unrelated unit indexed (the fixture itself is not)
+	.uses clause folds, kind imports, ending on its last line
+@TDLT4fs3LspFullRulesGuardTest.T1LspFullRulesCheck
+	.CONTROL: `lint --json` reports missing-inherited-ctor on the fixture
+	.CONTROL: lint --json WITH --db reports used-unit-not-resolvable
+	.CONTROL: lint --json WITHOUT --db lacks used-unit-not-resolvable
+	.E1 CONTROL: without utf8 the stub would have answered '?' (the flag is what makes the difference)
+	.E1 non-ASCII finding text round-trips (child run with --output-encoding utf8)
+	.L1 slow-but-working child (CPU busy for budget+4 s): findings ARRIVE (not killed at the budget)
+	.L1 slow-but-working child: it really ran longer than the old wall-clock budget
+	.L1 slow-but-working child: no fallback to the subset
+	.S1 superseded child: no orphan stub
+	.S1 superseded child: stderr says the first save was superseded
+	.S1 superseded child: the newer save is not held for the first child (killed, not waited out)
+	.S1 superseded child: the newer save's findings are published
+	.T1 CONTROL: emit-mode run did NOT fall back (the fallback line is not unconditional)
+	.T1 CONTROL: substitute child is used (synthetic rule id published)
+	.T1 CONTROL: the real rule id is not published when the stub answered
+	.T1 invalid JSON: a publishDiagnostics frame is still sent
+	.T1 invalid JSON: nothing from the bad child is published
+	.T1 invalid JSON: stderr reports the fallback to the subset
+	.T1 invalid JSON: the child ran
+	.T1 the timeout budget constants were read (LintBudget.pas + Server.pas)
+	.T1 timeout: a publishDiagnostics frame is still sent (subset)
+	.T1 timeout: no full-rules-only rule id is published
+	.T1 timeout: server waited out the budget (>= budget-1 s), then gave up well before the 60 s stub sleep
+	.T1 timeout: stderr reports the fallback to the subset
+	.T1 timeout: the child ran
+	.T1 timeout: the timed-out child was terminated (no orphan stub)
+	.baseline compare control: a one-byte mutation of a diagnostic is DETECTED (compare can fail)
+	.baseline compare control: both outputs carry publishDiagnostics and capabilities
+	.baseline compare control: the baseline output holds at least one finding
+	.flag OFF with findings: publish stdout is byte-identical to the pre-change engine (-BaselineExe)
+	.flag OFF: missing-inherited-ctor is NOT published (baseline shape)
+	.flag OFF: no full-rules cost line on stderr
+	.flag OFF: publish stdout is byte-identical to the pre-change engine (-BaselineExe)
+	.flag OFF: publish stdout is byte-identical to the recorded baseline fixture
+	.flag OFF: the recorded baseline is not vacuous (initialize result + publishDiagnostics)
+	.flag ON with --db: the DB-dependent finding used-unit-not-resolvable IS published
+	.flag ON, clean fixture: cost line reports 0 findings
+	.flag ON, clean fixture: publishes an empty diagnostics array
+	.flag ON, missing file: server survives and publishes an empty set
+	.flag ON: code-after-exit IS published
+	.flag ON: missing-inherited-ctor IS published
+	.flag ON: reported finding count equals the published diagnostic count
+	.flag ON: source is drag-lint (unowned)
+	.flag ON: stderr carries the cost line with numeric ms and count
+@TDLT4fs3LspHoverCalledFromGuardTest.T1LspHoverCalledFromCheck
+	.C1 CLI hover --format md Target: one Called from: naming CallerA and CallerB
+	.C2 CLI hover Lonely: answered, no Called from:
+	.L0 every hover answered (non-empty markdown)
+	.L1 Target (no-doc path): one Called from: line naming CallerA and CallerB
+	.L2 DocTarget (doc path): one Called from: line naming CallerA and CallerB
+	.L2 control: the doc path really is the doc path (summary shown)
+	.L3 Lonely (no callers): no Called from: line
+	.L4 Applied (block already holds the line): exactly one Called from:
+	.L5 hoverBundle answered with a model
+	.L5 hoverBundle model facts carry NO Called from: (the popup has its resolvedCallers grid)
+	.L5 hoverBundle resolvedCallers still lists both callers
+	.fixture indexed
+@TDLT4fs3LspHoverDirectivesNoDocGuardTest.T1LspHoverDirectivesNoDocCheck
+	.CLI hover on V prints Directives: virtual; stdcall
+	.LSP hover on V still names the symbol (control: reply is a real hover)
+	.LSP hover on undocumented V contains Directives: virtual; stdcall
+	.NEGATIVE: hover on Plain has NO Directives:
+	.POSITIVE: documented symbol still shows Directives: virtual
+	.T5 CONTROL: hover on the overloaded name is a real hover (names TKit.Ovl)
+	.T5 hover on the second overload also has NO Directives: block
+	.T5 multi-overload hover has NO Directives: block (facts only for exactly one symbol)
+	.index exits 0
+@TDLT4fs3LspHoverExceptionsGuardTest.T1LspHoverExceptionsCheck
+	.C1 callerCounts counts unchanged (Risky 1)
+	.C1 callerCounts exceptions: Risky line = raises 2 types
+	.C1 callerCounts exceptions: Safe line = raises 1 type, handles 2 types
+	.C1 callerCounts exceptions: nothing on Plain
+	.C1 callerCounts has an exceptions array
+	.H1 control: the doc path really is the doc path (summary text shown)
+	.H1 hover Risky (no-doc path): exactly one Raises: line
+	.H1 hover Risky: EFoo (bound), EArgumentException (spelled), source order
+	.H1 hover Safe (doc path): Raises: EFoo (handler) -- the reraise under on E: EFoo
+	.H2 hoverBundle markdown carries the line
+	.H2 hoverBundle model facts carry the line (the IDE popup renders these)
+	.H3 hover Plain: no Raises: line
+	.L1 caller lenses still there (Risky 1 caller)
+	.L1 lens on Risky: raises 2 types
+	.L1 lens on Safe: raises 1 type, handles 2 types
+	.L1 no exception lens on Plain
+	.O1 OFF markdown == ON markdown minus its Raises: line (Risky, no-doc)
+	.O1 OFF markdown == ON markdown minus its Raises: line (Safe, doc)
+	.O1 OFF: caller lenses unchanged
+	.O1 OFF: callerCounts exceptions = [] (counts still there)
+	.O1 OFF: exceptionFacts answers []
+	.O1 OFF: hover still answers
+	.O1 OFF: no Raises: in bundle facts
+	.O1 OFF: no Raises: line
+	.O1 OFF: no exception lens
+	.O2 OFF: executeCommandProvider does NOT advertise draglint.exceptionFacts
+	.O2 OFF: the other commands are still advertised (showCallers, setContext)
+	.X1 executeCommandProvider advertises draglint.exceptionFacts
+	.X1 the exception lens runs draglint.exceptionFacts with [uri, line]
+	.X2 exceptionFacts on Safe: 3 rows (reraise EFoo, handles EFoo, handles EConvertError)
+	.X2 rows carry uri/line/action/type/via and point into the fixture
+	.X3 exceptionFacts on Plain (no raise): [] (negative)
+	.fixture indexed
+@TDLT4fs3LspHoverUnindexedFileTest.T1LspHoverUnindexedCheck
+	.Apply absent from the project index (as in the real report)
+	.BREADTH CONTROL: references still reach the OTHER stores
+	.LSP-UNOWNED (D2): the unowned answer is labelled (from <db>; file not in this project)
+	.LSP-UNOWNED CONTROL: an owned file carries no not-in-this-project label
+	.NC2: no indexer progress line on the protocol channel (definition path)
+	.NC2: no indexer/post-pass line on the protocol channel (facts-inherited path)
+	.NC: a LIBRARY-ONLY name still resolves to the library from a loose file
+	.NC: references on a library-only name keep BOTH the loose call site and the library declaration
+	.PC: Writes names the OWN field FOwn
+	.PC: completion in an INDEXED file is unaffected
+	.PC: definition in an INDEXED file still resolves to that file
+	.TLooseThing absent from the library index
+	.TLooseThing absent from the project index
+	.Writes names the SAME-UNIT inherited field FBaseField (facts-inherited ran on the ephemeral store)
+	.built both fixture indexes
+	.completion after the receiver dot offers the loose type members
+	.declaration hover does NOT name the library class
+	.declaration hover names the loose Apply
+	.definition on the loose Apply does NOT offer the library namesake
+	.definition on the loose Apply resolves to the LOOSE file
+	.does NOT name the far-away library class
+	.hover names the loose method itself
+	.indexed-file hover resolves the project symbol
+	.library-only routine still resolves from an unindexed file
+	.located all three probe positions
+	.located the inherited-write probe position
+	.loose source byte-identical after hovering
+	.names the loose unit own Apply
+	.no SKIP/ERROR indexer line on the protocol channel
+	.no ephemeral database dropped beside the second loose source
+	.no ephemeral database dropped beside the user source
+	.no indexer progress line on the protocol channel
+	.order: own field first, inherited after (spec F3)
+	.references on the loose Apply include the LOOSE file
+	.shows the loose parameter ALooseArg
+	.the reply was still a parseable frame
+@TDLT4fs3LspHoverViaCallersGuardTest.T1LspHoverViaCallersCheck
+	.CC1 callerCounts on TWorker.DoWork = find-callers
+	.FC find-callers --resolved: TWorker.DoWork has >= 1 caller, all via IWorker
+	.HB answered
+	.HB1 hoverBundle: resolved rows for TWorker.DoWork = find-callers
+	.HB2 each row names via IWorker.DoWork, via_kind interface
+	.HB3 control: TWorker.Direct has its 1 direct row, no via key
+	.fixture indexed
+@TDLT4fs3LspIdeParityGuardTest.T1LspIdeParityCheck
+	.control: plain lsp IS a smaller set
+	.control: without the marker it fires
+	.dl:ok: both views drop the reviewed line
+	.parity: nothing only in lsp --full-rules
+	.parity: nothing only in the IDE view
+	.setup: the IDE view has findings
+	.setup: the rule under test fires
+	.subset: plain lsp adds nothing of its own
+@TDLT4fs3LspIfSourceconstGuardTest.T1LspIfSourceconstCheck
+	.dead-error (inactive ELSE) : parity with lint --json
+	.dead-error (inactive ELSE) : parser-error count
+	.lint reports no parser-error on the dead-branch fixture
+	.live-error (POSITIVE CONTROL) : parity with lint --json
+	.live-error (POSITIVE CONTROL) : parser-error count
+@TDLT4fs3LspImplDeclGuardTest.T1LspImplDeclCheck
+	.T4 abstract method with a bodied descendant: implementation = the descendant body (1 Location)
+	.T4 bodiless (abstract) descendant: implementation = the descendant DECLARATION line (1 Location)
+	.T4 forward-declared CLASS: declaration from the full definition = the forward line (ForwardLine branch)
+	.T4 forward-declared routine: declaration = the forward line, not the body header
+	.T4 forward-declared routine: implementation = the real body, not the forward line
+	.T4 interface method: implementation includes the implementing class method (TShapeBase.Draw declaration)
+	.declaration from TDerived.Foo body header: 1 Location at the class-declaration line
+	.declaration on whitespace answers [] (not an error)
+	.first is the TBase.Foo body line, character 0
+	.fixture indexed
+	.implementation of Solo: exactly 1 Location at its body line
+	.implementation of TBase.Foo: exactly 2 Locations
+	.implementation on whitespace answers [] (not an error)
+	.initialize advertises declarationProvider
+	.initialize advertises implementationProvider
+	.second is the TDerived.Foo body line (ordered by line)
+	.the methods answered (not -32601)
+	.uri is the fixture file
+@TDLT4fs3LspInlayHintGuardTest.T1LspInlayHintCheck
+	.S3: a one-line range answers only that line (the two Add hints)
+	.S3: a range on the LAST call line still answers its hints
+	.S4: 'const [ref] pR' is stripped to pR and pS (labels pR:, pS:)
+	.S5: defaults library built
+	.a range with no call answers []
+	.exactly four hints in the whole file
+	.fixture indexed
+	.hint 'pA:' at the first argument (30,6)
+	.hint 'pB:' at the second argument (30,9)
+	.hints are kind 2 (Parameter) with paddingRight true
+	.initialize advertises inlayHintProvider = true
+	.overloaded Dup gives no hint
+	.the method answered (not -32601)
+	.unknown URI answers [] (not an error)
+	.wrong argument count gives no hint
+@TDLT4fs3LspLibraryFallbackGuardTest.T1LspLibraryFallbackCheck
+	.a: draglint/context notice says "library from context defaults"
+	.a: hover resolves from the defaults library
+	.b: hover resolves from the listed library
+	.b: no fallback notice (listed library wins)
+	.built fixture indexes
+	.c: no fallback notice
+	.c: no library answer (no wrong-platform leak)
+	.c: the existing no-library notice is still given
+@TDLT4fs3LspLibraryFlowTimeoutGuardTest.T1LspLibraryFlowTimeoutCheck
+	.A1  library-named store: lint does not run the flow checker
+	.A1b library-named store: no used-before-assignment finding
+	.A2  lsp --full-rules, library store: no fallback to the subset
+	.A2b lsp --full-rules, library store: used-before-assignment not published
+	.A3  CONTROL: a project-named store runs the flow checker
+	.A3b CONTROL: a project-named store reports used-before-assignment
+	.A3c CONTROL: lsp --full-rules, project store: used-before-assignment IS published
+	.SANITY: fixture indexed into Fixture.sqlite
+	.SANITY: fixture indexed into library-Fixture.sqlite
+	.SANITY: the library-named store still serves the per-file checkers (store=True, fid>0)

@@ -1,0 +1,755 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLT5cs4ChartHostDriverTests.DriverCasesAllPass
+TDLT5cs4ChartHostDriverTests.NoStubHostLeft
+TDLT5cs4ChartHostDriverTests.StubAndTestsBuild
+TDLT5cs4ChartHostPureTests.AttachedRoundTrips
+TDLT5cs4ChartHostPureTests.BadMessagesAreRefused
+TDLT5cs4ChartHostPureTests.BundleLineIsFoundAmongTheAnswer
+TDLT5cs4ChartHostPureTests.ClosingTheActiveTabActivatesANeighbour
+TDLT5cs4ChartHostPureTests.CmdLineCarriesAllThreeFlags
+TDLT5cs4ChartHostPureTests.CmdLineDropsTrailingBackslashAndZeroPid
+TDLT5cs4ChartHostPureTests.DraglintLinkDecodesAsOpen
+TDLT5cs4ChartHostPureTests.ExitCodesClassify
+TDLT5cs4ChartHostPureTests.FileUrlBecomesAPath
+TDLT5cs4ChartHostPureTests.HostEventsDecode
+TDLT5cs4ChartHostPureTests.IndexHtmlOfFolderAndOfFile
+TDLT5cs4ChartHostPureTests.NoBundleLineGivesEmpty
+TDLT5cs4ChartHostPureTests.NoWebView2MessageNamesTheRuntime
+TDLT5cs4ChartHostPureTests.OpenSourceMessageShape
+TDLT5cs4ChartHostPureTests.PageOpenAndRecentreDecode
+TDLT5cs4ChartHostPureTests.PagePostWrapsOneObject
+TDLT5cs4ChartHostPureTests.PluginCommandsHaveTheBridgeShape
+TDLT5cs4ChartHostPureTests.TabAndCloseAndReadyDecode
+TDLT5cs4ChartHostPureTests.TabsAddActivateReplace
+TDLT5cs4ChartHostPureTests.TabsAreCapped
+TDLT5cs4ChartHostPureTests.TabsFollowTheLoadedUrl
+TDLT5cs4ChartHostPureTests.TabsJsonIsWhatThePageDraws
+TDLT5cs4LogPathTests.LogPathCreatesTheLogsFolder
+TDLT5cs4LogPathTests.LogPathIsUnderLocalAppDataLogs
+TDLT5cs4LogPathTests.LogPathToleratesTrailingBackslash
+@TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+TDLT5cs4ReportCatalogGuardTests.MenuIdsEqualTheBundlerValidateSet
+TDLT5cs4ReportCatalogTests.CaptionsAreMenuSafe
+TDLT5cs4ReportCatalogTests.CatalogHasEveryQuestionOnce
+TDLT5cs4ReportCatalogTests.EveryKindHasAGroupCaption
+TDLT5cs4ReportCatalogTests.FindByIdWorks
+TDLT5cs4ReportClickTests.EveryCatalogIndexResolves
+TDLT5cs4ReportClickTests.NonMenuSenderStillAsksTheBoundQuestion
+TDLT5cs4ReportClickTests.OutOfRangeIndexSaysWhy
+TDLT5cs4ReportClickTests.OverwrittenTagStillAsksTheBoundQuestion
+TDLT5cs4ReportFormatterTests.BlockIsRemarksWithTripleSlashLines
+TDLT5cs4ReportFormatterTests.CommandLineIsEmittedUnwrappedAndEscaped
+TDLT5cs4ReportFormatterTests.EmptyAnswerSaysSo
+TDLT5cs4ReportFormatterTests.FirstSentenceNamesQuestionTargetAndDate
+TDLT5cs4ReportFormatterTests.HeaderAndNoiseLinesAreDropped
+TDLT5cs4ReportFormatterTests.HeaderFixtureMatchesPowerShellPort
+TDLT5cs4ReportFormatterTests.HeaderSentenceFromAnswerIsUsed
+TDLT5cs4ReportFormatterTests.LegacyAnswerIsUnchanged
+TDLT5cs4ReportFormatterTests.LongLinesAreWrapped
+TDLT5cs4ReportFormatterTests.MoreNotShownIsPreserved
+TDLT5cs4ReportFormatterTests.NeverEmitsAutodocMarker
+TDLT5cs4ReportFormatterTests.NonAsciiIsScrubbed
+TDLT5cs4ReportFormatterTests.RoundTripTraceStaysReadable
+TDLT5cs4ReportFormatterTests.RowsRenderFileInParentheses
+TDLT5cs4ReportFormatterTests.XmlSpecialCharsAreEscaped
+TDLT5cs4ReportGlueTests.CmdLineCarriesEveryArgument
+TDLT5cs4ReportGlueTests.CmdLineCarriesToOnlyWhenGiven
+TDLT5cs4ReportGlueTests.CmdLineEscapesEmbeddedQuote
+TDLT5cs4ReportGlueTests.CmdLineEscapesTrailingBackslash
+TDLT5cs4ReportGlueTests.CmdLineOmitsOpenForTheChartPanel
+TDLT5cs4ReportGlueTests.CmdLineSplitsBackToTheValues
+TDLT5cs4ReportGlueTests.DfmRootObjectIsParsed
+TDLT5cs4ReportGlueTests.FolderTargetIndexIsNeverAccepted
+TDLT5cs4ReportGlueTests.FormControlTargetLeavesOthersAlone
+TDLT5cs4ReportGlueTests.FormControlTargetUsesInstanceName
+TDLT5cs4ReportGlueTests.OldEngineWithoutAskIsNamed
+TDLT5cs4ReportGlueTests.OnlyControlQuestionsConvert
+TDLT5cs4ReportGlueTests.OnlyPathTakesSecondRoutine
+TDLT5cs4ReportGlueTests.OtherSetupFailuresAreNotAnOldEngine
+TDLT5cs4ReportGlueTests.ReasonStripsPrefix
+TDLT5cs4ReportGlueTests.ReindexCommandsAreParsed
+TDLT5cs4ReportGlueTests.TargetValidation
+TDLT5cs4ReportGlueTests.TypeAtGarbageGivesEmpty
+TDLT5cs4ReportGlueTests.TypeAtResolvedIsRead
+TDLT5cs4ReportGlueTests.UnitNameOfMemberQName
+@TDLT5cs4SurfaceSplitTest.T5cs4SurfaceSplitCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+	.C26
+	.C27
+	.C28
+	.C29
+	.C30
+	.C31
+	.C32
+	.C33
+	.C34
+	.C35
+	.C36
+	.C37
+	.C38
+	.C39
+	.C40
+@TDLT5cs4UnsavedPolicyTest.T5cs4UnsavedPolicyCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+@TDLT5cs4UpdateCheckTest.T5cs4UpdateCheckCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+	.C26
+	.C27
+	.C28
+	.C29
+	.C30
+	.C31
+	.C32
+	.C33
+	.C34
+	.C35
+	.C36
+	.C37
+	.C38
+	.C39
+	.C40
+@TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+	.C26
+	.C27
+	.C28
+	.C29
+	.C30
+	.C31
+	.C32
+	.C33
+	.C34
+	.C35
+	.C36
+	.C37
+@TDLT5cs4V152HbideMenuTest.T5cs4V152HbideMenuCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+@TDLT5cs4V152PlugframeCmdtableTest.T5cs4V152PlugframeCmdtableCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+	.C26
+	.C27
+	.C28
+	.C29
+	.C30
+	.C31
+	.C32
+	.C33
+	.C34
+	.C35
+	.C36
+	.C37
+	.C38
+	.C39
+	.C40
+	.C41
+	.C42
+	.C43
+	.C44
+	.C45
+	.C46
+	.C47
+	.C48
+	.C49
+	.C50
+	.C51
+	.C52
+	.C53
+	.C54
+	.C55
+	.C56
+	.C57
+	.C58
+	.C59
+	.C60
+	.C61
+	.C62
+	.C63
+	.C64
+	.C65
+	.C66
+	.C67
+	.C68
+	.C69
+	.C70
+	.C71
+	.C72
+	.C73
+	.C74
+	.C75
+	.C76
+	.C77
+	.C78
+	.C79
+	.C80
+	.C81
+	.C82
+	.C83
+	.C84
+	.C85
+	.C86
+	.C87
+	.C88
+	.C89
+	.C90
+	.C91
+@TDLT5cs4V152TtideMenuTest.T5cs4V152TtideMenuCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+	.C26
+	.C27
+	.C28
+	.C29
+	.C30
+	.C31
+	.C32
+	.C33
+	.C34
+	.C35
+	.C36
+	.C37
+	.C38
+	.C39
+	.C40
+	.C41
+	.C42
+	.C43
+	.C44
+	.C45
+	.C46
+	.C47
+	.C48
+	.C49
+	.C50
+	.C51
+	.C52
+	.C53
+	.C54
+@TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+	.C26
+	.C27
+	.C28
+	.C29
+	.C30
+	.C31
+	.C32
+	.C33
+	.C34
+	.C35
+	.C36
+	.C37
+	.C38
+	.C39
+	.C40
+	.C41
+	.C42
+	.C43
+	.C44
+	.C45
+	.C46
+	.C47
+	.C48
+	.C49
+	.C50
+	.C51
+	.C52
+	.C53
+	.C54
+	.C55
+	.C56
+	.C57
+	.C58
+	.C59
+	.C60
+	.C61
+	.C62
+	.C63
+	.C64
+	.C65
+	.C66
+	.C67
+	.C68
+	.C69
+	.C70
+	.C71
+	.C72
+	.C73
+	.C74
+	.C75
+	.C76
+	.C77
+	.C78
+	.C79
+	.C80
+	.C81
+	.C82
+	.C83
+	.C84
+	.C85
+@TDLT5cs4V154TtdialogTest.T5cs4V154TtdialogCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C100
+	.C101
+	.C102
+	.C103
+	.C104
+	.C105
+	.C106
+	.C107
+	.C108
+	.C109
+	.C11
+	.C110
+	.C111
+	.C112
+	.C113
+	.C114
+	.C115
+	.C116
+	.C117
+	.C118
+	.C119
+	.C12
+	.C120
+	.C121
+	.C122
+	.C123
+	.C124
+	.C125
+	.C126
+	.C127
+	.C128
+	.C129
+	.C13
+	.C130
+	.C131
+	.C132
+	.C133
+	.C134
+	.C135
+	.C136
+	.C137
+	.C138
+	.C139
+	.C14
+	.C140
+	.C141
+	.C142
+	.C143
+	.C144
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+	.C26
+	.C27
+	.C28
+	.C29
+	.C30
+	.C31
+	.C32
+	.C33
+	.C34
+	.C35
+	.C36
+	.C37
+	.C38
+	.C39
+	.C40
+	.C41
+	.C42
+	.C43
+	.C44
+	.C45
+	.C46
+	.C47
+	.C48
+	.C49
+	.C50
+	.C51
+	.C52
+	.C53
+	.C54
+	.C55
+	.C56
+	.C57
+	.C58
+	.C59
+	.C60
+	.C61
+	.C62
+	.C63
+	.C64
+	.C65
+	.C66
+	.C67
+	.C68
+	.C69
+	.C70
+	.C71
+	.C72
+	.C73
+	.C74
+	.C75
+	.C76
+	.C77
+	.C78
+	.C79
+	.C80
+	.C81
+	.C82
+	.C83
+	.C84
+	.C85
+	.C86
+	.C87
+	.C88
+	.C89
+	.C90
+	.C91
+	.C92
+	.C93
+	.C94
+	.C95
+	.C96
+	.C97
+	.C98
+	.C99
+@TDLT5cs4V161Fr2menuTest.T5cs4V161Fr2menuCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+@TDLT5cs4V161TtotaTest.T5cs4V161TtotaCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+	.C26
+	.C27
+	.C28
+	.C29
+	.C30
+	.C31
+	.C32
+	.C33
+	.C34
+	.C35
+	.C36
+	.C37
+	.C38
+	.C39
+	.C40
+	.C41
+	.C42
+	.C43
+	.C44
+@TDLT5cs4V162ShutdownAvTest.T5cs4V162ShutdownAvCheck
+	.C01
+	.C02
+	.C03
+	.C04
+	.C05
+	.C06
+	.C07
+	.C08
+	.C09
+	.C10
+	.C11
+	.C12
+	.C13
+	.C14
+	.C15
+	.C16
+	.C17
+	.C18
+	.C19
+	.C20
+	.C21
+	.C22
+	.C23
+	.C24
+	.C25
+	.C26
+	.C27
+	.C28
+	.C29
+	.C30
+	.C31
+	.C32
+	.C33
+	.C34
+	.C35
+	.C36
+	.C37
+	.C38
+	.C39
+	.C40
+	.C41
+	.C42
+	.C43
+	.C44
+	.C45
+	.C46
+	.C47
+	.C48
+	.C49
+	.C50
+	.C51
+	.C52
+	.C53
+	.C54
+	.C55
+	.C56
+	.C57
+	.C58
+	.C59
+	.C60
+	.C61
+	.C62
+	.C63
+	.C64
+	.C65
+	.C66
+	.C67
+	.C68
+	.C69
+	.C70

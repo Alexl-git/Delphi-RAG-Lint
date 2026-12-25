@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220reflimOverloadTest.Gate_LibraryInterfaceShapeBuilds
+TDLV220reflimOverloadTest.LibraryAncestor_Collides
+TDLV220reflimOverloadTest.LibraryInterface_IsWalked
+TDLV220reflimSuperclassTest.BaseUnit_IsPlanned
+TDLV220reflimSuperclassTest.BaseUnit_Refusals
+TDLV220reflimSuperclassTest.Gate_EveryShapeBuilds
+TDLV220reflimSuperclassTest.GenericConstrained_IsPlanned
+TDLV220reflimSuperclassTest.Generic_IsPlanned
+TDLV220reflimSuperclassTest.Helper_IsPlanned
+TDLV220reflimSuperclassTest.Nested_IsPlanned

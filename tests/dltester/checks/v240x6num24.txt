@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240x6num24OwnSetOrderTest.C1QualifiedEarlierUnchanged
+TDLV240x6num24OwnSetOrderTest.C2QualifiedLaterUnchanged
+TDLV240x6num24OwnSetOrderTest.P1LatestOverloadUnitJoins
+TDLV240x6num24OwnSetOrderTest.P2NumericRankingInsideKeptSet
+TDLV240x6num24OwnSetOrderTest.P3NoOwnRoutineLaterUnitWins
+TDLV240x6num24OwnSetOrderTest.X1LaterUnitHidesEarlierOverload
+TDLV240x6num24OwnSetOrderTest.X2LaterUnitHidesEarlierOverloadInMethod
+TDLV240x6num24OwnSetOrderTest.X3UnresolvedLaterUnitIsUndecided
+TDLV240x6num24OwnSetOrderTest.X4UnresolvedCutThatCannotChangeThePickIsDecided

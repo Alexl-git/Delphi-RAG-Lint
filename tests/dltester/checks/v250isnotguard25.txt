@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV250IsNotGuard25Test.V250IsNotGuardCheck
+	.fix1 if Sender is not TButton then Exit; then TButton(Sender): no finding
+	.fix2 guard with then raise: no finding
+	.fix3 guard with then begin Beep; Exit; end: no finding
+	.fix4 guard with then Continue on an inline var in a for loop: no finding
+	.fix5 cast nested in a later if block after the guard: no finding
+	.tp1 POSITIVE CONTROL: guard on another variable still fires
+	.tp2 POSITIVE CONTROL: guard on another type still fires
+	.tp3 POSITIVE CONTROL: guard whose then-branch falls through still fires
+	.tp4 POSITIVE CONTROL: assignment to X between guard and cast still fires
+	.tp5 POSITIVE CONTROL: guard in a sibling block that does not enclose the cast still fires

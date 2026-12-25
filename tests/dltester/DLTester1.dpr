@@ -371,6 +371,7 @@ uses
   DLT.Area.V171genrows in 'areas\v171genrows\DLT.Area.V171genrows.pas',
   DLT.Detached in 'common\DLT.Detached.pas',
   DLT.HoldHelper in 'common\DLT.HoldHelper.pas',
+  DLT.CheckList in 'common\DLT.CheckList.pas',
   DLT.Area.T170at in 'areas\t170at\DLT.Area.T170at.pas',
   DLT.Area.AsyncProc in 'areas\asyncproc\DLT.Area.AsyncProc.pas',
   DLT.Area.V171g41g46 in 'areas\v171g41g46\DLT.Area.V171g41g46.pas',
@@ -1244,6 +1245,11 @@ begin
     Exit;
   end;
   if TDLTemp.HandleCleanupCommandLine(StatusExit) then
+  begin
+    System.ExitCode:= StatusExit;
+    Exit;
+  end;
+  if TDLCheckLister.HandleCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;
     Exit;

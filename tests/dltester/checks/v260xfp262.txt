@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260AnyCaseScopeTest.V260AnyCaseScopeCheck
+	.NEG: a scoped unit listed by its short name
+	.NEG: a used unit declares the name in another letter case
+	.PC: a truly missing project unit still fires
+	.PC: a truly missing unit fires for another letter case too
+	.PC: no used unit declares it -> every declaring unit is a candidate
+	.library index exit 0
+	.project index exit 0
+@TDLTV260UnitCaseTest.V260UnitCaseCheck
+	.NEG: a used unit that is not indexed silences the file
+	.PC: a cycle through units in their own case is named
+	.PC: a missing unit without a cycle fires without the warning
+	.a file that uses a unit in another letter case is judged
+	.both indexes exit 0
+	.the cycle through a unit in another letter case is named

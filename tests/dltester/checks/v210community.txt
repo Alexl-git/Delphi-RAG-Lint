@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210CommunityTest.HubJoinsUnlessExcluded
+TDLV210CommunityTest.ReportCarriesTheCommunities
+TDLV210CommunityTest.ResolutionAndRoutineLevel
+TDLV210CommunityTest.SameBytesAnyInsertOrder
+TDLV210CommunityTest.TextShowsTheCommunities
+TDLV210CommunityTest.TwoGroupsTwoCommunities
+TDLV210CommunityTest.WrongUsageIsRefused

@@ -1,0 +1,22 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV200ruleresRulesTest.V200RuleResCheck
+	.accepted_time_source Now: only elapsed and labelled uses report
+	.accepted_time_source with another name: the message recommends it
+	.field-object-overwritten: a homonym type, an unindexed type and a var parameter
+	.field-object-overwritten: default state
+	.field-object-overwritten: reports the FIRE lines and nothing else
+	.field-object-overwritten: silent without --db
+	.field-object-overwritten: the fixture has near misses
+	.guarded-variable-reassigned: default state
+	.guarded-variable-reassigned: reports the FIRE lines and nothing else
+	.guarded-variable-reassigned: silent without --db
+	.guarded-variable-reassigned: the fixture has near misses
+	.index of the fixtures exits 0
+	.local-time-as-instant: default state
+	.local-time-as-instant: reports the FIRE lines and nothing else
+	.local-time-as-instant: silent without --db
+	.local-time-as-instant: the fixture has near misses
+TDLTV200ruleresUtcStampsTest.LinkOrmStampsUtc
+TDLTV200ruleresUtcStampsTest.OldFutureStampDoesNotSurvive
+TDLTV200ruleresUtcStampsTest.SnapshotStampIsUtc

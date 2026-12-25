@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220RationaleTest.CapKeepsAndSaysWhatDropped
+TDLV220RationaleTest.ContinuationLinesStayOneNote
+TDLV220RationaleTest.MaskIsASetting
+TDLV220RationaleTest.NoneLeavesNoNote
+TDLV220RationaleTest.NotesFollowTheFormat
+TDLV220RationaleTest.NotesHangOnTheirAnchor
+TDLV220RationaleTest.OtherFormatsCarryTheNotes
+TDLV220RationaleTest.SecretsAreMasked
+TDLV220RationaleTest.TodoNotesEqualTodoLint
+TDLV220RationaleTest.UnitLevelHangsOnTheUnit
+TDLV220RationaleTest.WrongValueIsRefused

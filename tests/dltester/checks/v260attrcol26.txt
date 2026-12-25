@@ -1,0 +1,24 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260attrcol26StartColTest.V260attrcol26Check
+	.col_attr_class_property
+	.col_attr_field
+	.col_attr_list_first
+	.col_attr_list_second
+	.col_attr_method_unchanged
+	.col_attr_own_line_unchanged
+	.col_attr_property
+	.col_attr_stacked_nonascii
+	.col_attr_then_comment
+	.col_plain_field
+	.col_plain_property
+	.fix_attributed_fields_kept
+	.fix_plain_fields_renamed
+	.fix_reason_is_the_attribute
+	.index
+	.rename_attr_class_property
+	.rename_attr_field
+	.rename_attr_list_first
+	.rename_attr_property
+	.rename_attr_stacked_nonascii
+	.rename_plain_field

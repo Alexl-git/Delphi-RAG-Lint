@@ -1,0 +1,64 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2610aDoctestsTest.TPs2610aDoctestCheck
+	.POSITIVE CONTROL: all 27 sections actually ran
+	.T10: CLI find
+	.T11: MCP tools
+	.T12: LSP hover
+	.T13: docs config
+	.T14: impact
+	.T15: surface
+	.T16: slice
+	.T17: find-callers --context
+	.T18: MCP v0.17 tools
+	.T19: context bundle
+	.T1: schema v4
+	.T20: bench-context
+	.T21: MCP get_context_bundle
+	.T22: typeat
+	.T23: MCP get_type_at_position
+	.T24: LSP completion
+	.T25: LSP signatureHelp
+	.T26: LSP publishDiagnostics
+	.T27: LSP client standalone
+	.T2: typecheck
+	.T3: region scanner
+	.T4: XMLDoc parser
+	.T5: PasDoc parser
+	.T6: dispatch
+	.T7: storage roundtrip
+	.T8: end-to-end indexing
+	.T9: CLI hover
+@TDLPs2610aLegacyCompiledTest.TPs2610aLegacyCheck
+	.POSITIVE CONTROL: all fixtures were attempted
+	.SELF-TEST: DCU comparison (a planted DCU is seen, one in a build output folder is not)
+	.SELF-TEST: registry comparison (equal=pass, empty=pass, changed value=fail, added value=fail)
+	.SELF-TEST: registry restore (exported key: changed+added value undone; absent key: removed again)
+	.T28_notifier
+	.T29_settings
+	.T30_keyboard
+	.T31_hoverform
+	.T32_completionform
+	.T33_signatureform
+	.T34_save_setting
+	.T40_compile_parser
+	.T43_refactorform
+	.T47_regcolors
+	.T48_diag_cache
+	.T51_structure
+	.T54_settings_scan_libraries
+	.T55_codelens_cache
+	.T57_usages_form
+	.T58_symbolsearch_form
+	.T59_workspace_config
+	.T61_hovertracker
+	.T63_lint_config_roundtrip
+	.T64_lint_options_compile
+	.T65_profile_apply
+	.T66_open_source_path
+	.T67_compile_fail
+	.T68_draglint_uri
+	.no fixture wrote a DCU under src\
+	.owner plugin settings untouched
+	.run_phase1_e2e
+	.test settings key removed

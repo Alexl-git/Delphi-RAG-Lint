@@ -1,0 +1,753 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT5cs2BuildLocalTest.BuildLocalCheck
+	.IsReservedWord(Foo) = False
+	.IsReservedWord(begin) = True
+	.IsReservedWord(end) = True
+	.IsReservedWord(pValue) = False
+	.does NOT rename the type Integer
+	.every edit NewName = pValue
+	.every edit OldName = Value
+	.genericDot member not renamed (exactly 2 edits)
+	.genericDot: LHS use (line 7 col 3) renamed
+	.genericDot: decl (line 5) renamed
+	.no exception escaped the script
+	.renames outer body use (line 11)
+	.renames the impl decl (line 5)
+	.shadowed nested occurrences excluded (<= 4 edits)
+	.syncs interface forward decl (line 3)
+@TDLT5cs2EnumHelperCliTest.EnumHelperCliCheck
+	.case10 parity: repeated Build calls produce identical dry-run text
+	.case10 parity: repeated Build calls produce identical json
+	.case2 explicit_ordinals: FromByte maps Ord(sp_Double) -> sp_Double
+	.case2 explicit_ordinals: ToInteger returns Ord(Self)
+	.case2 explicit_ordinals: else = first member (sp_Undefined)
+	.case3 negative_ordinal: FromByte selector widened to Integer (E1012 fix)
+	.case3 negative_ordinal: FromInteger keeps the plain selector
+	.case3 negative_ordinal: applied text has no ShortInt variant
+	.case3 negative_ordinal: case has arm for Elem1 (real member, incl. negative ordinal)
+	.case3 negative_ordinal: case over real members (Elem2)
+	.case3 negative_ordinal: case over real members (Elem3)
+	.case3 negative_ordinal: else = first member (Elem1)
+	.case3 negative_ordinal: generated helper block has no source-ordinal literal (-2)
+	.case3 negative_ordinal: no ShortInt variant text
+	.case5 doc_interleaved: FromByte has stDone arm
+	.case5 doc_interleaved: FromByte has stPending arm
+	.case5 doc_interleaved: FromByte has stRunning arm
+	.case5 doc_interleaved: action=built
+	.case5 doc_interleaved: exactly 3 real members (no noise members; FromByte+FromInteger = 6 arms)
+	.case7 descriptions_reuse: ToDescription declared
+	.case7 descriptions_reuse: body indexes TSignalColorDescriptions
+	.case8 gate: create-enum-helper apply exit 0
+	.case9 placement: bodies land right after 'implementation' (populates empty impl)
+	.case9 placement: decl inserted immediately after enum decl (same type section)
+	.create-enum-helper apply: decl inserted
+	.create-enum-helper apply: exit 0
+	.create-enum-helper apply: no .bak written with --no-backup
+	.create-enum-helper dry-run mentions TColorHelper
+	.create-enum-helper json: action=built
+	.create-enum-helper json: applied=false (no --apply --no-compile-gate)
+	.create-enum-helper json: edits count = 2
+	.create-enum-helper json: qname/file present
+	.has_impl_uses gate: System.TypInfo merged into the EXISTING uses clause
+	.has_impl_uses gate: create-enum-helper apply exit 0
+	.has_impl_uses gate: exactly ONE implementation uses clause (no duplicate)
+	.helpers-of json: at least one edge
+	.helpers-of json: helper/target/unit fields
+	.helpers-of json: no edges for TColor in simple db
+	.helpers-of text: mentions TStatusHelper
+	.helpers-of: exit 0 even with zero edges
+	.idempotent 2nd run: action=exists
+	.idempotent 2nd run: applied=false
+	.idempotent 2nd run: file byte-identical (no change)
+	.idempotent 2nd run: nonzero exit
+	.methods subset: FromByte present
+	.methods subset: ToByte present
+	.methods subset: ToString absent
+	.multiline-default gate: auto-fell-back to case-mode (no GetEnumName in applied text)
+	.multiline-default gate: create-enum-helper apply exit 0
+	.multiline-default gate: no System.TypInfo uses clause added (NeedsTypInfo=False)
+	.not-found: message mentions not found
+	.not-found: nonzero exit
+	.ordinals-default gate: auto-fell-back to case-mode (no GetEnumName in applied text)
+	.ordinals-default gate: create-enum-helper apply exit 0
+	.ordinals-default gate: no System.TypInfo uses clause added (NeedsTypInfo=False)
+	.refuse (exists fixture): action=exists
+	.refuse (exists fixture): nonzero exit
+	.refuse (no-impl fixture): action=no_impl_section
+	.refuse (no-impl fixture): message mentions implementation
+	.refuse (no-impl fixture): nonzero exit
+	.simple enum: FromByte keeps the plain Byte selector (no Integer widening)
+	.tostring=case: emits case statement
+	.tostring=case: no RTTI GetEnumName
+	.usage error: missing --qname exits nonzero
+@TDLT5cs2EnumHelperTestsTest.EnumHelperTestsCheck
+	.already-has-helper: DescArrayName
+	.already-has-helper: Found = True
+	.already-has-helper: HasHelper = True
+	.already-has-helper: HelperSameUnit = True
+	.build-exists: Action = ehaExists
+	.build-exists: message non-empty
+	.build-exists: no edits
+	.build-fallback: Action = ehaBuilt
+	.build-fallback: emits case-mode FromString if-chain
+	.build-fallback: emits case-mode ToString (case Self of)
+	.build-fallback: no RTTI GetEnumName
+	.build-fallback: no RTTI GetEnumValue
+	.build-fallback: no System.TypInfo uses edit (NeedsTypInfo=False after fallback)
+	.build-ifaceonly: Action = ehaBuilt
+	.build-ifaceonly: bodies land in the (empty) implementation section
+	.build-noimpl: Action = ehaNoImplSection
+	.build-noimpl: message non-empty
+	.build-noimpl: no edits
+	.build-notfound: Action = ehaNotFound
+	.build-notfound: no edits
+	.build-simple: Action = ehaBuilt
+	.build-simple: EnumName = TColor
+	.build-simple: at least 2 edits
+	.build-simple: bodies edit at/after implementation line
+	.build-simple: decl edit anchored at enum decl line
+	.build-simple: has bodies edit
+	.build-simple: has decl edit
+	.build-simple: has uses edit (NeedsTypInfo + absent)
+	.explicit-ordinal: EnumStartLine > 0
+	.explicit-ordinal: Found = True
+	.explicit-ordinal: HasExplicitOrdinal = True
+	.gen-all-rtti: FromByte arm clBlue
+	.gen-all-rtti: FromByte arm clGreen
+	.gen-all-rtti: FromByte arm clRed
+	.gen-all-rtti: FromByte case header
+	.gen-all-rtti: FromByte else first member
+	.gen-all-rtti: NeedsTypInfo = True
+	.gen-all-rtti: RTTI FromString body
+	.gen-all-rtti: RTTI ToString body
+	.gen-all-rtti: ToByte body Ord(Self)
+	.gen-all-rtti: decl has FromByte sig
+	.gen-all-rtti: decl has ToByte sig
+	.gen-all-rtti: decl has end
+	.gen-all-rtti: decl has helper header
+	.gen-all-rtti: header comment
+	.gen-case: FromString has no case-on-string (would not compile)
+	.gen-case: FromString if-chain arm clRed literal
+	.gen-case: NeedsTypInfo = False
+	.gen-case: ToString arm clBlue literal
+	.gen-case: ToString arm clRed literal
+	.gen-case: ToString has case header
+	.gen-case: no RTTI GetEnumName
+	.gen-case: no RTTI GetEnumValue
+	.gen-desc: body uses the array
+	.gen-desc: decl has ToDescription sig
+	.gen-nodesc: no ToDescription body
+	.gen-nodesc: no ToDescription sig
+	.gen-subset: NeedsTypInfo = False (no ToString/FromString requested)
+	.gen-subset: bodies no ToString
+	.gen-subset: has FromByte sig
+	.gen-subset: has ToByte sig
+	.gen-subset: no FromString sig
+	.gen-subset: no ToInteger sig
+	.gen-subset: no ToString sig
+	.multiline-ordinal: EnumEndLine > EnumStartLine (spans multiple lines)
+	.multiline-ordinal: EnumStartLine > 0
+	.multiline-ordinal: Found = True
+	.multiline-ordinal: HasExplicitOrdinal = True
+	.no exception escaped the script
+	.separate-unit: Found = True
+	.separate-unit: HasHelper = True
+	.separate-unit: HelperSameUnit = False
+	.separate-unit: HelperUnitPath set
+	.sequential: HasExplicitOrdinal = False
+	.simple: DescArrayName = '''
+	.simple: EnumEndLine > 0
+	.simple: EnumFileId > 0
+	.simple: EnumFilePath non-empty
+	.simple: EnumName = TColor
+	.simple: Found = True
+	.simple: HasHelper = False
+	.simple: HelperSameUnit = False
+	.simple: HelperUnitPath = ''
+	.simple: Members in order
+@TDLT5cs2ExtractMethodTest.ExtractMethodCheck
+	.classify-a: Inputs contains a
+	.classify-a: Inputs count = 1
+	.classify-a: Internals contains t
+	.classify-a: OutputIdx = -1
+	.classify-a: OutputIsInput = False
+	.classify-a: no refuse
+	.classify-b: Inputs does not contain sum
+	.classify-b: Internals empty
+	.classify-b: OutputIdx is sum
+	.classify-b: OutputIsInput = False
+	.classify-b: no refuse
+	.classify-c: Inputs = [x, d] in first-use order
+	.classify-c: Inputs contains d
+	.classify-c: Inputs contains x
+	.classify-c: Internals empty
+	.classify-c: OutputIdx is x
+	.classify-c: OutputIsInput = True
+	.classify-c: no refuse
+	.classify-d: reason mentions 2 values escape
+	.classify-d: refuses
+	.classify-e: reason mentions unknown type
+	.classify-e: refuses
+	.classify-f: Inputs = [a, c, b] in first-use order
+	.classify-f: Internals = [u]
+	.classify-f: OutputIdx is t
+	.classify-f: OutputIsInput = False
+	.classify-f: no refuse
+	.classify-f: t not an Input
+	.classify-g: Inputs = [c, a] in first-use order
+	.classify-g: Internals = [v]
+	.classify-g: OutputIdx = -1
+	.classify-g: no refuse
+	.classify-h: reason mentions conditionally assigned
+	.classify-h: refuses
+	.classify-i: Inputs contains a
+	.classify-i: OutputIdx is v
+	.classify-i: OutputIsInput = False
+	.classify-i: no refuse (optimistic try-finally must-def)
+	.contains-exit: nil edits
+	.contains-exit: reason mentions Exit
+	.contains-exit: refuses
+	.crosses-nesting: nil edits
+	.crosses-nesting: reason mentions nesting levels
+	.crosses-nesting: refuses
+	.cuts-statement: nil edits
+	.cuts-statement: reason mentions whole statements
+	.cuts-statement: refuses
+	.escaping-break: nil edits
+	.escaping-break: reason mentions break escaping
+	.escaping-break: refuses
+	.goto-routine: nil edits
+	.goto-routine: reason mentions goto/asm
+	.goto-routine: refuses
+	.no exception escaped the script
+	.safe-selection: no refuse (synthesizes)
+	.safe-selection: non-empty edits
+	.same-line-siblings: [7..8] also refuses
+	.same-line-siblings: nil edits
+	.same-line-siblings: reason mentions shared line
+	.same-line-siblings: refuses
+	.spans-two-routines: nil edits
+	.spans-two-routines: reason mentions single routine
+	.spans-two-routines: refuses
+	.synth-0out: edited source matches
+	.synth-0out: no refuse
+	.synth-1out: edited source matches
+	.synth-1out: no refuse
+	.synth-collision: reason mentions already exists
+	.synth-collision: refuses
+	.synth-collision: source unchanged
+	.synth-inout: edited source matches
+	.synth-inout: no refuse
+	.synth-internal-move: edited source matches
+	.synth-internal-move: no refuse
+	.synth-method: edited source matches
+	.synth-method: no refuse
+	.synth-multivar-split: reason mentions multi-variable
+	.synth-multivar-split: refuses
+	.synth-multivar-split: source unchanged
+	.synth-no-private: reason mentions private section
+	.synth-no-private: refuses
+	.synth-no-private: source unchanged
+@TDLT5cs2LegacyCliFixturesTest.LegacyFixture
+	.T35_rename_dry
+	.T36_rename_apply
+	.T37_mcp_rename
+	.T38_doc_stub
+	.T39_deadcode
+	.T41_test_stub
+	.T42_format
+	.T42_outline
+	.T43_scanfilter
+	.T44_lint_pack
+	.T44_usages
+	.T53_parser_error
+	.T56_lint_rules_v032
+	.T60_workspace_index
+	.T62_lint_rules_v035
+	.T_resolve_uses
+@TDLT5cs2ProfileTest.ProfileCheck
+	.Win32/Release CONTAINS cpux86 (platform builtin)
+	.Win32/Release CONTAINS win32 (platform builtin)
+	.Win32/Release NOT cpu64bits (wrong-platform builtin absent)
+	.Win32/Release NOT win64 (wrong-platform builtin absent)
+	.Win64/Debug CONTAINS custom_base (Base DCC_Define)
+	.Win64/Debug CONTAINS debug (Cfg_1 DCC_Define)
+	.Win64/Debug NOT release (Cfg_2 not selected)
+	.Win64/Release CONTAINS custom_base (Base DCC_Define)
+	.Win64/Release CONTAINS mswindows (platform builtin)
+	.Win64/Release CONTAINS release (Cfg_2 DCC_Define)
+	.Win64/Release CONTAINS unicode (platform builtin)
+	.Win64/Release CONTAINS ver370 (platform builtin)
+	.Win64/Release CONTAINS win64 (platform builtin)
+	.Win64/Release NOT debug (Cfg_1 not selected)
+	.cust Win32/Profiling NOT prof_w64 / rel_w64 (other platform)
+	.cust Win64/Debug CONTAINS debug (Debug is Cfg_2 here)
+	.cust Win64/Debug NOT rel_w64
+	.cust Win64/Debug NOT release (Cfg_1 is Release here)
+	.cust Win64/Profiling CONTAINS all_base
+	.cust Win64/Profiling CONTAINS profiling + prof_w64 (Cfg_3, Cfg_3_Win64)
+	.cust Win64/Profiling CONTAINS release + rel_w64 (parent Cfg_1 chain)
+	.cust Win64/Profiling NOT debug (not Cfg_2)
+	.cust Win64/Release CONTAINS release + rel_w64
+	.cust Win64/Release NOT debug
+	.cust Win64/Staging CONTAINS staging + all_base
+	.cust Win64/Staging NOT release / debug (parent is Base)
+	.facts cust Win64/Debug CONTAINS debug, NOT release
+	.facts cust Win64/Debug cfg = Cfg_2 (swapped alias)
+	.facts cust Win64/Profiling CONTAINS profiling + release (chain)
+	.facts cust Win64/Profiling cfg = Cfg_3, config = Profiling
+	.facts cust: ALL_BASE source is Base
+	.facts platform_groups: builtin win64 still reported
+	.facts repl Win32/Release NOT release / base_a (Cfg_2_Win32 replaces)
+	.facts repl Win64/Debug CONTAINS w64_only + debug
+	.facts repl Win64/Debug NOT base_a (Base_Win64 replaces)
+	.missing.dproj CONTAINS unicode (builtins still returned)
+	.missing.dproj CONTAINS win64 (builtins still returned)
+	.missing.dproj NOT custom_base (no .dproj parsed)
+	.missing.dproj NOT release (no .dproj parsed)
+	.plat Win32/Release CONTAINS cfg2_w32 (Cfg_2_Win32)
+	.plat Win32/Release CONTAINS plat32_only (Base_Win32)
+	.plat Win32/Release NOT cfg1_w64 (Cfg_1_Win64 not selected)
+	.plat Win32/Release NOT plat64_only (Base_Win64 is other platform)
+	.plat Win64/Debug CONTAINS all_base (Base)
+	.plat Win64/Debug CONTAINS cfg1_w64 (Cfg_1_Win64)
+	.plat Win64/Debug CONTAINS debug (Cfg_1)
+	.plat Win64/Debug CONTAINS plat64_only (Base_Win64)
+	.plat Win64/Debug NOT cfg2_w32 (Cfg_2_Win32 not selected)
+	.plat Win64/Debug NOT plat32_only (Base_Win32 is other platform)
+	.plat Win64/Release CONTAINS plat64_only (Base_Win64 is config-independent)
+	.plat Win64/Release NOT cfg1_w64 (Debug platform group not selected)
+	.repl Win32/Debug CONTAINS base_a (no replace on Win32)
+	.repl Win32/Debug CONTAINS debug
+	.repl Win32/Release CONTAINS only_r32 (Cfg_2_Win32 replaces)
+	.repl Win32/Release NOT base_a (replaced by Cfg_2_Win32)
+	.repl Win32/Release NOT release (replaced by Cfg_2_Win32)
+	.repl Win64/Debug CONTAINS debug (Cfg_1 appends, token first)
+	.repl Win64/Debug CONTAINS w64_only (Base_Win64 replaces)
+	.repl Win64/Debug CONTAINS win64 (builtins survive a replace)
+	.repl Win64/Debug NOT base_a (replaced by Base_Win64)
+	.repl Win64/Release CONTAINS release (appends after replace)
+	.repl Win64/Release NOT base_a
+@TDLT5cs2ProjectChecksTest.ProjectChecksCheck
+	.Bde.DBTables resolvable via library (win32)
+	.Bde.DBTables via = library
+	.IsRtlNamespaceUnit System.Classes
+	.IsRtlNamespaceUnit Winapi.Windows
+	.IsRtlNamespaceUnit bare Forms
+	.IsRtlNamespaceUnit not ovctcmmn
+	.IsStandardUnitAlias DbiTypes
+	.IsStandardUnitAlias WinProcs
+	.IsStandardUnitAlias not-a-unit
+	.NormUnit RTL namespaced -> last segment
+	.NormUnit bare ident
+	.NormUnit dotted .pas strips only source ext
+	.NormUnit dotted keeps last segment
+	.NormUnit dotted name == its .pas file
+	.NormUnit plain .pas
+	.System.SysUtils resolvable via rtl-namespace or library
+	.TakeJob resolvable via project member
+	.TakeJob via = project-member
+	.Vcl.Forms resolvable via rtl-namespace
+	.Vcl.Forms via = rtl-namespace
+	.WinTypes resolvable via alias
+	.WinTypes via = alias
+	.no exception escaped the script
+	.ovctcmmn is unresolvable
+	.ovctcmmn via = none
+	.strip keeps newline
+	.strip keeps string literal
+	.strip preserves length
+	.strip removes brace body
+	.strip removes line comment
+	.uses drops ENDIF directive
+	.uses drops EUREKALOG token
+	.uses drops IFDEF directive
+	.uses drops TfrmStations type
+	.uses drops frmMAIN hint
+	.uses drops frmStations hint
+	.uses keeps EMapWin32
+	.uses keeps uMain
+	.uses keeps uStations
+	.uses start line is 2
+@TDLT5cs2ReviewMarkerTest.ReviewMarkerCheck
+	.1 case+space insensitive
+	.10 colon form yields exactly one marker
+	.10 hash empty
+	.10 merge gives two markers
+	.10 original reason preserved
+	.10 reason keeps its comma
+	.10 rule id stops at the colon
+	.10 still exactly one dl:ok comment
+	.10b colon after hash yields one marker
+	.10b hash survives
+	.10b reason
+	.10b rule id
+	.10c first rule
+	.10c reason shared
+	.10c second rule
+	.10c two rules parsed
+	.10d colon stays in the reason
+	.10d dash-first yields one marker
+	.10d rule id
+	.10e colon-first yields one marker
+	.10e dash stays in the reason
+	.10e rule id
+	.10f first hash
+	.10f first reason ends at the second tag
+	.10f first rule id
+	.10f second reason
+	.10f second rule id
+	.10f two // dl:ok comments yield two markers
+	.10g first reason empty
+	.10g third reason
+	.10g third rule id
+	.10g three entries across two comments
+	.10h prose dl:ok is not a second marker
+	.10h prose reason kept whole
+	.10i both dl:ok comments kept
+	.10i merged entries
+	.10i reasons stay with their own rule
+	.10i refreshed hash
+	.10i untouched comment byte for byte
+	.11 no trailing whitespace
+	.11 pure 7-bit ASCII
+	.12 precondition: marker is stale
+	.12 re-allow does not duplicate the rule
+	.12 re-allow keeps indentation
+	.12 re-allow keeps the code
+	.12 re-allow leaves no trailing space
+	.12 re-allow preserves the reason
+	.12 re-allow refreshes the hash
+	.12 re-allow stays 7-bit ASCII
+	.12 re-allow still one dl:ok comment
+	.13 matching re-allow is a byte no-op
+	.14 both markers survive the refresh
+	.14 clicked rule is refreshed
+	.14 neighbour is still reported stale
+	.14 neighbour keeps its stale hash
+	.14 precondition: two stale markers
+	.15 hashless marker gains a hash
+	.2 real edit changes hash
+	.3 comments excluded
+	.3b block comment excluded
+	.4 literal case is significant
+	.4b literal doubled-quote survives
+	.5 hash
+	.5 one marker parsed
+	.5 reason
+	.5 rule id
+	.6 reason shared
+	.6 second hash
+	.6 second rule id
+	.6 two markers parsed
+	.7 hash empty
+	.7 hashless marker parsed
+	.7 rule id
+	.8 no marker
+	.8b empty line
+	.9 marker inside a literal is not a marker
+	.A1 declaration change under an attribute line makes the hash differ
+	.A2 no longer the single-line hash
+	.A3 reindent / comment / stamp keep the hash
+	.A4 a run of attribute lines is covered up to the declaration
+	.A5 the second attribute line is covered too
+	.A6 the window stops after the declaration (+ control)
+	.A7 control: a statement anchor is still HashLine
+	.A8 control: a bracketed line that is not attribute-only ([1]+[2];) stays a line hash
+	.L3a matching re-allow keeps the stamp (byte no-op)
+	.L3b re-hash refreshes the hash
+	.L3c re-hash DROPS the old REVIEWED stamp
+	.L3d re-hash keeps the rest of the reason
+	.L3e stamp dropped mid-reason leaves no double space
+	.P1 all-zero is a placeholder
+	.P10 continuation line of a block comment, apostrophe in prose
+	.P10b the same line read from code state is not a comment
+	.P11 block state at line start
+	.P1b any run of zeros is a placeholder
+	.P2 a computed-looking hash is not a placeholder
+	.P3 empty is not a placeholder (that is the hashless case)
+	.P4 4 lowercase hex is well formed
+	.P4b 0000 is well formed (placeholder is a separate test)
+	.P5 xxxx is malformed
+	.P5b three chars is malformed
+	.P5c five chars is malformed
+	.P5d <hash> is malformed
+	.P6 empty is not malformed (hashless is reported elsewhere)
+	.P7 a marker in a brace comment is found
+	.P7 hash
+	.P7 rule id
+	.P7b Parse still ignores it (not a live marker)
+	.P8 no tag, no markers
+	.P9 a tag inside a string literal is not embedded
+	.P9b a doubled quote does not end the literal early
+	.P9c code, then a brace comment carrying the tag, is embedded
+	.R1 no stamp -> missing
+	.R1b lowercase prose is not a stamp
+	.R2 recent stamp -> current
+	.R2 stamp date returned
+	.R2b stamp anywhere in the reason
+	.R3 exactly at the limit is current
+	.R3b one day past the limit is expired
+	.R4 a future stamp is reported
+	.R5 an impossible date is malformed
+	.R5b keyword with no date is malformed
+	.R6 max age 0 means presence only
+	.R7 stamp edit leaves HashLine unchanged
+	.R7b stamp edit leaves HashWindow unchanged
+	.directive is code, not comment
+	.hash is 4 chars
+	.hash is lowercase hex
+	.hash stable across insertion
+	.insert leaves indentation
+	.insert preserves the code
+	.insert produces one marker
+	.inserted hash matches the line
+	.inserted reason
+	.inserted rule id
+	.marker tag is case-insensitive
+	.no exception escaped the script
+	.re-marking same rule is idempotent
+@TDLT5cs2RuleCatalogTest.RuleCatalogCheck
+	.COMPAT_CATEGORY = compat
+	.ProjectVersion 18.8 -> 33
+	.ProjectVersion 19.2 -> 34
+	.ProjectVersion 19.5 -> 35
+	.ProjectVersion 20.1 / 20.3 -> 36
+	.ProjectVersion 20.4 -> 37
+	.ProjectVersion 99.9 / empty refuse
+	.a built-in defaults to 0 / 0
+	.a refusal names the accepted set
+	.catalog has >= 100 rules
+	.catalog loaded without a compliance error
+	.category filter naming -> 16 rules
+	.compat on: since 37 at 36; off at 37; off for 0
+	.compliance.json is not read as a rule sidecar
+	.every category is a canonical bucket
+	.freeandnil-on-interface category resource-lifetime
+	.freeandnil-on-interface present
+	.freeandnil-on-interface severity warning
+	.gate active at 36, inactive at 37 and when zero
+	.gate at 36: drops a, forces c, leaves b
+	.gated: needs 37 at 36
+	.god-class is project-wide
+	.goto-statement category structure
+	.goto-statement present
+	.goto-statement source scm
+	.hardcoded-credential carries CWE-798
+	.hungarian-or-short-identifier default DISABLED
+	.is-not-operator needs_compiler 37 (sidecar)
+	.malformed id is rejected by the format check
+	.no duplicate built-in ids
+	.no exception escaped the script
+	.nonminimal-bool rule-level needs_compiler 0 (its gate is per entry)
+	.not gated: needs 37 at 37, needs 0 at 14
+	.param-name-prefix default ENABLED (1.52.2, owner Q7)
+	.registry has >= 55 built-ins
+	.reserved-word-casing category naming
+	.reserved-word-casing default enabled
+	.reserved-word-casing present
+	.resolve: auto without a .dproj refuses
+	.resolve: bad config token refuses and names its source
+	.resolve: command line beats config
+	.resolve: config beats context
+	.resolve: context only -> its value
+	.resolve: nothing -> 37
+	.sql-injection-concat present + scm + security
+	.summary categories >= 8
+	.summary naming count = 16
+	.summary total matches length
+	.taint-command-injection builtin + security + error + ON
+	.taint-path-traversal builtin + security + warning + ON
+	.taint-sql-injection builtin + security + error + ON
+	.token 10.4 -> 34
+	.token 12.2 -> 36
+	.token 13 -> 37
+	.token 14 -> 14 (CompilerVersion)
+	.token 2009 -> 20
+	.token 37 -> 37
+	.token 5 -> 13 (D5-COMPILERVER: Delphi 5 is a target)
+	.token 6 -> 14
+	.token Delphi 11 -> 35
+	.token XE7 -> 28
+	.token athens -> 36
+	.too-many-parameters category complexity
+	.too-many-parameters has threshold param
+	.too-many-parameters present
+	.too-many-parameters severity info
+	.too-many-parameters source builtin
+	.too-many-parameters still builtin after merge
+	.type-name-prefix carries nothing
+	.unknown tokens refuse (38, 14.5, XE9, empty)
+	.unreadable-literal needs_compiler 35
+	.unused-parameter is dead-code
+	.used-before-assignment is data-flow
+	.weak ids are a subset of the rule ids
+@TDLT5cs2SarifTest.SarifCheck
+	.SARIF parses as JSON
+	.clamp: SARIF parses
+	.clamp: startColumn 0 -> 1
+	.clamp: startLine 0 -> 1
+	.driver name
+	.driver version
+	.has $schema
+	.no exception escaped the script
+	.no lookup: no taxonomies key (old output shape)
+	.one run
+	.relationship: kinds = [relevant]
+	.relationship: target id is "798"
+	.relationship: toolComponent CWE index 0
+	.relationships: CWE + CERT entries
+	.result0 level warning->warning
+	.result0 region.startLine = 10
+	.result0 ruleId
+	.result1 level info->note
+	.result2 level error->error
+	.rule: defaultConfiguration.level = warning
+	.rule: name = id
+	.rule: security-severity 5.0 for a warning
+	.rule: shortDescription.text = catalog title
+	.rules deduped to 2 distinct ids
+	.tags: contain external/cert/MSC41-C
+	.tags: contain external/cwe/cwe-798
+	.tags: security category adds "security"
+	.taxonomies: CERT present, MISRA absent (no MISRA id in the run)
+	.taxonomies: CWE taxa holds id 798
+	.taxonomies: SARIF parses
+	.taxonomies: first is CWE by MITRE
+	.taxonomies: run.taxonomies is an array
+	.three results
+	.untagged rule: no relationships key
+	.untagged rule: no security-severity
+	.version is 2.1.0
+@TDLT5cs2SearchParseTest.SearchParseCheck
+	.kind: Any matches anything
+	.kind: class is NOT Method
+	.kind: empty matches anything
+	.kind: field is Field/Var
+	.kind: function is Method
+	.location: full path and line
+	.location: not navigable is empty
+	.name: 2 rows
+	.name: row0 ColA
+	.name: row0 ColB kind
+	.name: row0 category
+	.name: row0 file
+	.name: row0 line
+	.no exception escaped the script
+	.scope args: everywhere
+	.scope args: group names the group file
+	.scope args: group without a file has no --group
+	.scope args: project
+	.scope args: symbol
+	.scope note: absent is empty
+	.scope note: not JSON is empty
+	.scope note: read from the answer
+	.scope: -1 falls back to project
+	.scope: 9 falls back to project
+	.scope: index 0 = symbol
+	.scope: index 1 = project
+	.scope: index 2 = group
+	.scope: index 3 = everywhere
+	.text: 1 row
+	.text: ColA text
+	.text: ColB source
+	.text: category
+	.text: line
+	.usages: 2 rows (1 decl + 1 call)
+	.usages: has Call line 2023
+	.usages: has Decl
+@TDLT5cs2SyntaxCountTest.SyntaxCountCheck
+	.anon-method = 1
+	.filter: is-not only
+	.filter: no hits when not asked
+	.hits = sum of totals
+	.if-expr = 3 (nested counts, IfThen does not)
+	.inline-const = 1
+	.inline-var = 5 (var section does not)
+	.is-not = 1 (not (X is T) does not)
+	.is-not hit line 10
+	.json files[0].counts.not-in = 1
+	.json files_scanned = 1
+	.json hits = 4
+	.json totals has only selected
+	.json totals.if-expr = 3
+	.missing file tallied, not raised
+	.multiline-string = 1 ('''' does not)
+	.name if-expr
+	.name multiline-string
+	.no exception escaped the script
+	.no parse errors
+	.not-in = 1 (not (a in S) does not)
+	.one file row
+	.parse all
+	.parse bogus fails
+	.parse empty = all
+	.parse two, any case
+	.scanned 1
+	.since is-not = Delphi 13
+@TDLT5cs2TextEditTest.TextEditCheck
+	.CRLF preserved
+	.a DUPLICATED delete+insert pair is refused whole -- the declaration survives
+	.a stale delete+insert PAIR is dropped together -- no half-applied repair
+	.adjacent non-overlapping deletes still apply (de-vacuator)
+	.all-skipped file gets NO .bak
+	.all-skipped file is NOT counted as touched
+	.all-skipped file is byte-identical (LF endings survive)
+	.anchored guard matches WHOLE WORDS -- Pinger does not satisfy Ping
+	.anchored insert SKIPPED when ExpectLine landed in a COMMENT that names the symbol
+	.anchored insert SKIPPED when the declaration has moved off ExpectLine
+	.anchored insert applies when the declaration is still at ExpectLine
+	.applied file still gets a .bak holding the original
+	.delete-lines removed bbb+ccc
+	.insert-in-line made "uses A, X;"
+	.insert-lines added NEW after aaa
+	.multi-delete back-to-front kept l2+l4
+	.no exception escaped the script
+	.one bad edit skipped does not block a good one
+	.overlapping delete ranges are refused -- file left as found
+	.pascal-escape: a (* *) comment is verbatim
+	.pascal-escape: a // comment is verbatim to the line end, the next line is code
+	.pascal-escape: a brace comment is verbatim and its quote opens no literal
+	.pascal-escape: a cp1252 char (e-acute) stays; only the unfit one is coded
+	.pascal-escape: a cp1252-unfit char inside a literal becomes a #code
+	.pascal-escape: a multi-line string is returned unchanged
+	.pascal-escape: an escaped quote inside the literal is kept
+	.pascal-escape: an identifier char outside a literal is left for the caller to refuse
+	.pascal-escape: pure ASCII text is unchanged
+	.replace-in-line REJECTED when Col is past end-of-line (no append)
+	.replace-in-line SKIPPED when ExpectText does not match
+	.replace-in-line applies when ExpectText matches
+	.replace-in-line unguarded still applies (legacy caller unaffected)
+	.replace-lines + a replace-in-line below both land (back-to-front)
+	.replace-lines SKIPPED when the first line does not hold ExpectText
+	.replace-lines overlapping a delete is refused whole -- file left as found
+	.replace-lines swaps lines 2..3 for X,Y,Z when ExpectText holds
+	.replace-lines with Line = EndLine expands one line into two
+	.the same pair applies in FULL when the anchor holds (de-vacuator)
+@TDLT5cs2ToleranceTest.ToleranceCheck
+	.opt-in: WITHOUT --tolerances the fixture passes through untouched
+	.tol_a_cr.pas: Length(out) == Length(in) [OFFSET-IDENTITY]
+	.tol_a_cr.pas: a ';' replacement actually happened
+	.tol_a_cr.pas: byte-identical to frozen snapshot
+	.tol_a_externalsym.pas: Length(out) == Length(in) [OFFSET-IDENTITY]
+	.tol_a_externalsym.pas: a ';' replacement actually happened
+	.tol_a_externalsym.pas: byte-identical to frozen snapshot
+	.tol_a_neg_continuation.pas: Length(out) == Length(in) [OFFSET-IDENTITY]
+	.tol_a_neg_continuation.pas: byte-identical to frozen snapshot
+	.tol_a_neg_continuation.pas: negative case untouched
+	.tol_a_spaces.pas: Length(out) == Length(in) [OFFSET-IDENTITY]
+	.tol_a_spaces.pas: a ';' replacement actually happened
+	.tol_a_spaces.pas: byte-identical to frozen snapshot
+	.tol_b_comment.pas: Length(out) == Length(in) [OFFSET-IDENTITY]
+	.tol_b_comment.pas: a ';' replacement actually happened
+	.tol_b_comment.pas: byte-identical to frozen snapshot
+	.tol_b_cr.pas: Length(out) == Length(in) [OFFSET-IDENTITY]
+	.tol_b_cr.pas: a ';' replacement actually happened
+	.tol_b_cr.pas: byte-identical to frozen snapshot
+	.tol_b_neg_follower.pas: Length(out) == Length(in) [OFFSET-IDENTITY]
+	.tol_b_neg_follower.pas: byte-identical to frozen snapshot
+	.tol_b_neg_follower.pas: negative case untouched
+	.tol_scanner_neg.pas: Length(out) == Length(in) [OFFSET-IDENTITY]
+	.tol_scanner_neg.pas: byte-identical to frozen snapshot
+	.tol_scanner_neg.pas: negative case untouched

@@ -1,0 +1,124 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4gs1RaiseHandleTypesTest.T1RaiseHandleTypesCheck
+	.A. rows equal TypeFacts.expected.tsv
+	.B. bound rows = 5
+	.B. control: the compare FAILS against the expected set minus one line
+	.B. stamped reraise / raise-expr rows = 3
+	.B. two EDup bind to two symbols (ExcA.EDup, ExcB.EDup)
+	.C. index --resolve-only exits 0
+	.C. the facts are identical after a resolve-only pass
+	.index exits 0
+@TDLT4gs1ReconcileAppliedOutcomeTest.T1ReconcileAppliedOutcomeCheck
+	.1a baseline: dry run parses and lists three MISSING units
+	.1b dry run: applied is present and false
+	.2a apply that writes: applied is true
+	.2b apply: two backups and two edited files
+	.2c dry run omits backups/edited; apply carries them
+	.2d apply: every reported backup path exists on disk
+	.3a second apply: MISSING is now empty (the fixture really was reconciled)
+	.3b second apply: applied is FALSE -- nothing was written
+	.3c second apply: no backups and no edits reported
+	.4a --only --apply: applied is true and files were edited
+	.4b --only --apply: the document reports the NARROWED missing set
+	.4c after a partial apply: the two unselected units are still MISSING
+	.5a text apply that writes: names the files it updated
+	.5b text no-op apply: says nothing was written, not "units added"
+@TDLT4gs1ReconcileOnlySelectionTest.T1ReconcileOnlySelectionCheck
+	.1 baseline: three units are MISSING
+	.1b --json WITHOUT --only still works (regression: AV on the common path)
+	.2a --only narrows MISSING to the selected unit
+	.2b and it is the one that was asked for
+	.2c the deselected units are gone from the MISSING block
+	.2d and STALE is deliberately NOT filtered (advisory, not actionable)
+	.3 apply with --only exits 0
+	.3a the selected unit WAS added
+	.3b the deselected units were NOT added
+	.3c the .dproj moved in step with the .dpr
+	.4 positive control: no --only still adds all three
+	.5a an unmatched --only writes nothing
+	.5b and it names what it could not match
+	.6 a comma-separated selection applies exactly those
+	.7 --only matches unit names case-insensitively
+	.8a --only with --json still emits parseable JSON
+	.8b and the unmatched name is IN the document
+	.8c a matching selection reports no unmatched names
+@TDLT4gs1RoutineLocalDeclsTest.T1RoutineLocalDeclsCheck
+	.body read of lkA binds to the local value
+	.const ul.Run.LOCAL_K
+	.const ul.Run.LOCAL_MAX
+	.control: body read of ukA binds
+	.control: ul.TUnitKind.ukA indexed
+	.enum ul.Run.TLocalKind
+	.enum_value ul.Run.TLocalKind.lkA
+	.enum_value ul.Run.TLocalKind.lkB
+	.exactly two LOCAL_MAX symbols (outer + nested)
+	.field ul.Run.TLocalRec.K
+	.index exits 0
+	.local alias target emits type_use TBaseThing
+	.local record field type emits type_use TLocalKind
+	.nested routine const is ul.Run.Inner.LOCAL_MAX
+	.qualified ul.ukB in Other binds to the unit-level value
+	.read of ukB in Other binds to ul.TUnitKind.ukB
+	.read of ukB inside Run binds to the NEARER local value
+	.record ul.Run.TLocalRec
+	.type ul.Run.TLocalAlias
+	.typed local const emits type_use TLocalKind
+@TDLT4gs1ScopedCallsWithLibraryGuardTest.T1ScopedCallsWithLibraryGuardCheck
+	.S1 CONTROL: the A side really ran WHOLE
+	.S1 POSITIVE CONTROL: the whole-DB dump holds the library binding of X.Ping
+	.S1 POSITIVE CONTROL: the whole-DB ref_receivers join uUser Bump to its receiver Thing
+	.S1 POSITIVE CONTROL: the whole-DB ref_types type uUser.Thing by the LIVE TEditThing id
+	.S1: scoped ref_types / ref_element_types / ref_receivers IDENTICAL to the whole-DB rows
+	.S1: scoped rows IDENTICAL to the whole-DB rows
+	.S1: unchanged library + comment edit takes the SCOPED pass
+	.S2: a re-indexed library sends the pass WHOLE, naming the library change
+	.S3 CONTROL: the edit really declares a new type
+	.S3: a run that adds a type name goes WHOLE on the type-name gate
+	.S4 CONTROL: the no-library run took the SCOPED pass
+	.S4: after a scoped no-library pass, the next library run goes WHOLE (external_stores partial)
+	.S5 CONTROL: the no-library run took the SCOPED pass
+	.S5: scoped ref_types / ref_element_types / ref_receivers IDENTICAL to the whole-DB rows
+	.SETUP: the first run with the library binds it (library: + resolve ran)
+@TDLT4gs1SqlDollarIdentifierTest.T1SqlDollarIdentifierCheck
+	.DeleteDollar sql_reads = ''
+	.DeleteDollar sql_writes = 'FIB$FIELDS_INFO'
+	.GluedKeyword sql_reads = 'GLUETAB'
+	.GluedKeyword sql_writes = ''
+	.JoinDollar sql_reads = 'MON$ATTACHMENTS, ORDERS'
+	.JoinDollar sql_writes = ''
+	.PlainControl sql_reads = 'PLAINTAB'
+	.PlainControl sql_writes = ''
+	.PrepareLoadQuery sql_reads = 'FIB$ENUMVALUES'
+	.PrepareLoadQuery sql_writes = ''
+	.PrepareSaveQuery sql_reads = ''
+	.PrepareSaveQuery sql_writes = 'FIB$ENUMVALUES'
+	.SingleLineDollar sql_reads = 'RDB$RELATIONS'
+	.SingleLineDollar sql_writes = ''
+	.UpdateDollar sql_reads = ''
+	.UpdateDollar sql_writes = 'FIB$DATASETS_INFO'
+	.facts were read for the fixture routines
+	.index exits 0
+@TDLT4gs1SqlQuotedIdentifierTest.T1SqlQuotedIdentifierCheck
+	.DeleteQuoted sql_reads = ''
+	.DeleteQuoted sql_writes = 'delT'
+	.DollarControl sql_reads = ''
+	.DollarControl sql_writes = 'FIB$FIELDS_INFO'
+	.EscapedQuote sql_reads = 'He said "hi"'
+	.EscapedQuote sql_writes = ''
+	.InsertQuoted sql_reads = ''
+	.InsertQuoted sql_writes = 'T'
+	.LiteralWithQuote sql_reads = 'LITQ'
+	.LiteralWithQuote sql_writes = ''
+	.MultiAddQuoted sql_reads = 'Order Lines'
+	.MultiAddQuoted sql_writes = ''
+	.PlainControl sql_reads = 'PLAINTAB'
+	.PlainControl sql_writes = ''
+	.SelectMixed sql_reads = 'Mixed Case'
+	.SelectMixed sql_writes = ''
+	.UpdateQuoted sql_reads = ''
+	.UpdateQuoted sql_writes = 'UpdT'
+	.UpsertQuotedDollar sql_reads = ''
+	.UpsertQuotedDollar sql_writes = 'FIB$X'
+	.facts were read for the fixture routines
+	.index exits 0

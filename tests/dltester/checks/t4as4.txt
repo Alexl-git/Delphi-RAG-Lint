@@ -1,0 +1,253 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4as4UbaClassLocalDerefWriteTest.T4DerefWriteCheck
+	.Obj.K := 1 on an unassigned class local fires as error
+	.ObjM.K := 8 assigned on one branch fires as warning
+	.Self.K := 5 is silent
+	.all fixture statements located
+	.assigned-first ObjA.K := 3 is silent
+	.field FObj.K := 6 is silent
+	.field K := 4 is silent
+	.index built
+	.positive control: rhs read N := ObjR.K fires
+	.record local R.K := 2 is silent
+	.unresolvable type U.K := 7 is silent -- decision
+@TDLT4as4UbaHazardPinsTest.T4HazardPinCheck
+	.S4  SizeOf(X) is NOT a read -- the never-assigned local stays silent
+	.S4c CONTROL: the same local in a genuine read position IS reported
+	.S5  a METHOD may not answer a bare-name call
+	.S5c CONTROL a: a FREE routine with a var param IS consulted (def, silent)
+	.S5d CONTROL b: a FREE routine with a const param IS consulted (read, reported)
+	.SANITY: fixture indexed with no errors
+	.VACUITY: the run produced used-before-assignment findings at all
+@TDLT4as4UbaMethodHomonymTest.T4HomonymCheck
+	.C1 CONTROL a never-assigned local passed by value to a free routine IS reported
+	.C2 VACUITY the run reported something at all
+	.H1 an out-arg to a homonym METHOD is NOT reported (the free routine must not answer)
+@TDLT4as4UbaOutParamDatacopyShapeTest.T4OutParamCheck
+	.LChanged passed to `out` is NOT reported
+	.LErrCode passed to `out` is NOT reported
+	.by-value VChanged is reported
+	.by-value VErrCode is reported
+	.fixture indexed
+@TDLT4as4UbaParamModesTest.T4ParamModeCheck
+	.A1 a `var` parameter arg is NOT reported
+	.A2 an `out` parameter arg is NOT reported
+	.C1 CONTROL a `const` parameter arg IS still reported
+	.C2 CONTROL a value parameter arg IS still reported
+	.C3 VACUITY the run reported something at all
+	.C4 store-free `lint <file>` still reports aconst
+	.C4 store-free `lint <file>` still reports aout
+	.C4 store-free `lint <file>` still reports aval
+	.C4 store-free `lint <file>` still reports avar
+	.C5 `lint <file> --db` agrees with `lint-all`
+	.S1 a never-assigned local passed BY VALUE is now reported
+	.S2 CONTROL the same local ASSIGNED first is NOT reported
+	.S3 a bare arg to a POINTER-typed value parameter stays silent
+@TDLT4as4UbaWitnessPairingProvenTest.T4WitnessCheck
+	.a DEFINITE unassigned read is still an error
+	.a may-unassigned read with NO witness flag is still reported
+	.all five clauses hold -> SILENT
+	.and it does NOT say POSSIBLE (no pairing was recognised)
+	.clause 1  the flag is a var PARAMETER -> and says POSSIBLE
+	.clause 1  the flag is a var PARAMETER -> still reported
+	.clause 2  flag never initialised (stack garbage reads True) -> and says POSSIBLE
+	.clause 2  flag never initialised (stack garbage reads True) -> still reported
+	.clause 3  flag passed to a call (var-param define) -> and says POSSIBLE
+	.clause 3  flag passed to a call (var-param define) -> still reported
+	.clause 3  non-literal write (HaveX := HaveX or Retry) -> and says POSSIBLE
+	.clause 3  non-literal write (HaveX := HaveX or Retry) -> still reported
+	.clause 4  flag set from a NESTED routine -> and says POSSIBLE
+	.clause 4  flag set from a NESTED routine -> still reported
+	.clause 5  a stray ":= True" site that does not assign X -> and says POSSIBLE
+	.clause 5  a stray ":= True" site that does not assign X -> still reported
+@TDLT4as4UsedBeforeAssignmentArraysTest.T4ArraysCheck
+	.a bare string local is not reported (pre-existing)
+	.array[0..2] of Integer IS still reported
+	.array[0..2] of string is NOT reported
+@TDLT4as4UsedBeforeAssignmentShadowSlotsTest.T4ShadowSlotCheck
+	.M1 control: plain managed local silent
+	.M2: outer string after inner inferred var not reported
+	.M3: ... as IS used (error), not MAY
+	.M3: outer never-assigned Integer is reported
+	.M4 control: inner varDef with no assignment is an error
+	.M4: sibling-block declaration with initialiser silent
+	.M5 control: genuine may-path still says MAY
+@TDLT4as4UsedInRenderTest.T4UsedInCheck
+	.1 Work: Called from: uCons.TConsumer.Go
+	.10 second document run is byte-identical
+	.11 GetValue: Called from: kept + via Value Work [r], Go [r]
+	.12 SetValue: via Value Work [w], Go [w]
+	.13 hover md GetValue: Used in (via property Value):
+	.14 Work / Flag: no via line
+	.15 cross-DB Flag: Used in: uUser.TUser.Run [rw], no Used by:
+	.16 cross-DB GetValue: via property Value uUser.TUser.Run [r]
+	.17 POSITIVE CONTROL: --db A alone writes no Used in
+	.18 idempotence: second document on GetValue is byte-identical
+	.2 Value: Work [rw]
+	.3 Value: Go [rw]
+	.4 Flag: Work [w] and Go [rw]
+	.5 Value/Flag: no Used by: line
+	.6 Work: no Used in: line
+	.7 Unused: no Used in: line
+	.8 hover md: Used in:
+	.9 hover json: facts[] Used in:
+@TDLT4as4UsedUnitNotResolvableTest.T4UnresolvableCheck
+	.does NOT flag App.Helpers (dotted project member)
+	.does NOT flag Payroll_SERVER (sibling server skip)
+	.does NOT flag System.SysUtils (RTL net)
+	.does NOT flag TakeJob (project member)
+	.finding is on VarInsp.pas (uses file)
+	.flags ovctcmmn
+	.index exits 0
+	.ovctcmmn finding line is 5
+@TDLT4as4UsedUnitRtlAliasesTest.T4RtlAliasCheck
+	.does NOT flag ActiveX
+	.does NOT flag ComObj
+	.does NOT flag CommCtrl
+	.does NOT flag Ole2
+	.does NOT flag OleAuto
+	.does NOT flag Registry
+	.does NOT flag ShellAPI
+	.does NOT flag SysUtils
+	.does NOT flag WinSock
+	.does NOT flag Windows
+	.flags NoSuchUnitXyz (positive control)
+	.index exits 0
+	.message has no BDE advice
+	.message has no Orpheus
+@TDLT4as4V1511ThrWaitedTaskBomTest.T4WaitedTaskCheck
+	.B1 BOM + invalid byte file still gets anonymous-thread-not-started
+	.P1 positive control: un-waited assigned task fires
+	.P2 positive control: bare TTask.Run fires
+	.P3 positive control: task A waited does not hide task T
+	.P4 exactly three findings
+	.P5 --disable silences them
+	.W1 waited / WaitForAll / chained-Wait lambdas are quiet
+@TDLT4as4V151Docu5TamperRescanTest.T4TamperCheck
+	.B1 --project, callee tampered: exit 0, WARN names Core.pas
+	.B2 document-all, callee tampered: exit 0, WARN names Core.pas
+	.B3 document-all after rescan: no WARN
+	.P1 untouched: exit 0, no WARN
+	.T1 callee tampered: WARN names Core.pas
+	.T1 callee tampered: exit 0
+	.T2 after rescan: no WARN
+	.T3 own file tampered: exit 0, WARN names App.pas
+	.T4 --qname, callee tampered: WARN names Core.pas
+@TDLT4as4V151ExclClosureLinksTest.T4ClosureLinkCheck
+	.E1 index exit 0 and ExtU.pas kept in the project index
+	.E2 index notes the closure unit kept under the excluded root
+	.E3 index reports the unlisted closure units UHelper and ExtU
+	.L1 UPane reported via UFormA.dfm (TPaneBox)
+	.L1b the dfm link is anchored on UFormA.dfm line 7
+	.L2 UPlugin reported via the by-name class lookup
+	.L3 UGlob reported via the explicit qualified use
+	.N1 UOrphan (no link; named only inside a string literal) not reported
+	.N2 Cfg (local variable of that name) not reported
+	.P1 positive control: rule disabled -> no link findings
+@TDLT4as4V151ExtFactsTest.T4ExtFactsCheck
+	.di-unresolved only on container calls (34,35,37)
+	.interface GUID literal is the signature
+	.is-never-true fires on the sealed shapes (41-45; 45 = forward row, closed by INC)
+	.noreturn recorded in directives
+	.positive control: is-never-true off by default answers nothing
+	.sealed recorded: plain, generic, nested, full row of the forward
+@TDLT4as4V151IncSealForwardTest.T4SealForwardCheck
+	.control: line 32 (forward of a class that is not sealed) does not fire
+	.positive control: rule disabled -> no finding
+	.uSealFwd: line 30 (bare forward name) fires
+	.uSealFwd: line 31 (unit-qualified forward name) fires
+	.uSealShapes: line 45 (F is TShFwd, forward of a sealed class) fires
+	.uSealShapes: lines 41-44 still fire
+@TDLT4as4V152DisruleTest.T4DisruleCheck
+	.baseline: R fires on FxA:18 and FxA:28
+	.baseline: R fires on FxB
+	.baseline: the other rule fires on FxA
+	.line: R on FxA:18 fires again
+	.line: R on FxA:18 gone
+	.line: config untouched by a line-scope disable
+	.line: disable exits 0
+	.line: enable exits 0
+	.line: enable restores FxA byte-identical
+	.line: enable with no marker -> exit 1 (nothing to undo)
+	.line: file stays 7-bit ASCII + CRLF
+	.line: marker carries REVIEWED <today> and the reason
+	.line: marker written on line 18 with the v2 hash
+	.line: twin R on FxA:28 still fires
+	.project: "disabled" still preserved
+	.project: --json answer names rule, scope and config
+	.project: R fires again in FxA and FxB
+	.project: R gone in FxA
+	.project: R gone in FxB
+	.project: config stays 7-bit ASCII + CRLF
+	.project: disable exits 0
+	.project: enable clears the rule from "disabled"
+	.project: enable exits 0
+	.project: enable leaves no override behind
+	.project: enable with nothing to undo -> exit 1
+	.project: entry says enabled=false with reason and date
+	.project: the other rule still fires in FxA
+	.project: twin R in another project still fires
+	.unit: "disabled" still preserved
+	.unit: R gone in FxA
+	.unit: R in FxA fires again
+	.unit: config stays 7-bit ASCII + CRLF
+	.unit: disable exits 0
+	.unit: enable exits 0
+	.unit: enable removes the emptied entry
+	.unit: entry has no enabled key
+	.unit: entry lists FxA in exclude_units
+	.unit: entry stores reason and date
+	.unit: existing "disabled" key preserved
+	.unit: source not touched
+	.unit: twin R in FxB still fires
+	.usage: bad --scope -> 2
+	.usage: disable without --reason -> 2
+	.usage: line scope without --line -> 2
+	.usage: no --rule -> 2
+	.usage: refused calls wrote nothing
+	.usage: unknown rule -> 2
+@TDLT4as4V152ExtincPerInclusionTest.T4PerInclusionCheck
+	.C host ExA (COMPILE1): ExA.PingA is called from ExBody.inc:4
+	.C host ExA: ExA.PingB is NOT called from the include (inactive branch there)
+	.C host ExB (no define): ExB.PingB is called from ExBody.inc:6
+	.C host ExB: ExB.PingA is NOT called from the include (inactive branch there)
+	.T TShape exists once per define context: Double + Integer
+	.T X exists once per define context: Double + Integer
+	.T control: X is declared in ExShared.inc
+	.W twin (ExC + ExD, both COMPILE1): Y exists exactly once, Integer
+	.index exit 0
+@TDLT4as4V152FrameGuardTest.T4FrameGuardCheck
+	.CLI dispatch: (Args.Command = 'rules') and MatchText(Args.SubCommand, ['disable', 'enable']) -> RunRuleScope( on exactly one line
+	.CLI dispatch: Args.Command = 'check-init' -> RunCheckInit( on exactly one line
+	.CLI dispatch: Args.Command = 'explain' -> RunExplain( on exactly one line
+	.CLI dispatch: Args.Command = 'repo' -> RunRepoVerb( on exactly one line
+	.DEFAULT_RULE_TIME_BUDGET_MS = 2000 (PLAN D9)
+	.Lint.Config reads "exclude_units"
+	.Lint.Config reads "exempt_classes"
+	.Lint.Config reads "form_object_without_field"
+	.Lint.Config reads "rule_overrides"
+	.Lint.Config reads "rule_time_budget_ms"
+	.Lint.Config reads "use_default_list"
+	.ParseArgs knows --at
+	.ParseArgs knows --explain
+	.ParseArgs knows --max-routines
+	.ParseArgs knows --reason
+	.ParseArgs knows --replace
+	.ParseArgs knows --repo
+	.ParseArgs: --scope under `rules` goes to RuleScope
+	.RegisterProviderRules is called from ONE unit, V151.Dispatch
+	.all v152 scaffold units exist and are in dpr + dproj
+	.every v152 lane is a BuildLanes row of V151.Dispatch with its five hooks
+	.no duplicate rule id in the catalog
+	.rules default-on = ExpectOn
+	.rules disable/enable is dispatched BEFORE the plain rules verb
+	.rules fixable = ExpectFixable
+	.rules total = ExpectTotal
+@TDLT4as4V152FrameUnitScopeTest.T4UnitScopeCheck
+	.baseline: fixture yields a finding
+	.baseline: the finding carries a rule id
+	.control: exclude R in another unit -> R stays
+	.control: exclude another rule in this unit -> R stays
+	.exclude R in this unit -> no R finding
+	.exclude R in this unit -> other rules unchanged

@@ -1,0 +1,366 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs5LspUriEncodingGuardTest.T1UriEncodingCheck
+	.control: raw plain path -> an edit key exists
+	.control: raw uses case -> lint reports the dead unit
+	.control: vscode plain path -> an edit key exists
+	.control: vscode uses case -> lint reports the dead unit
+	.raw plain path -> every key equals client URI
+	.raw source.removeUnusedImports -> an edit key exists
+	.raw source.removeUnusedImports -> every key equals client URI
+	.raw special path (space, #) -> every key equals client URI
+	.raw special path -> an edit key exists
+	.raw uses quickfix -> an edit key exists
+	.raw uses quickfix -> every key equals client URI
+	.vscode plain path -> every key equals client URI
+	.vscode source.removeUnusedImports -> an edit key exists
+	.vscode source.removeUnusedImports -> every key equals client URI
+	.vscode special path (space, #) -> every key equals client URI
+	.vscode special path -> an edit key exists
+	.vscode uses quickfix -> an edit key exists
+	.vscode uses quickfix -> every key equals client URI
+@TDLT4fs5LspUsageBucketsGuardTest.T1LspUsageBucketsCheck
+	.1. SANITY: the index exists
+	.2. NON-VACUITY: CLI reports raises and handles for EMyFail
+	.3. draglint/usages answered
+	.4. the reply carries raises and handles keys
+	.5. LSP raises equal the CLI raises
+	.6. LSP handles equal the CLI handles
+	.7. NO raise/handle row is filed under calls
+	.8. POSITIVE CONTROL: the ordinary call to Boom is still in calls
+	.9. the whole payload equals the CLI payload (EMyFail)
+@TDLT4fs5LspUsagesGuardTest.T1LspUsagesCheck
+	.1. SANITY: the index exists
+	.2. draglint/usages answered at all
+	.3. the payload is NON-EMPTY (decls + calls), so 4 means something
+	.4. every key the CLI emits is present
+	.5. the LSP payload EQUALS the CLI payload
+@TDLT4fs5McpProtocolGuardTest.T1McpProtocolCheck
+	.HandleInitialize hardcodes no x.y.z version string
+	.HandleInitialize references DRAGLINT_VERSION
+	.every tool is self-describing (name+description+inputSchema)
+	.got a reply for every request that carried an id
+	.initialize declares the tools capability
+	.initialize replied
+	.located HandleInitialize
+	.ping returns a result (not an error)
+	.prompts/list returns a prompts array
+	.read DRAGLINT_VERSION out of Core.Model
+	.resources/list does NOT answer with a prompts key
+	.resources/list returns a resources array
+	.resources/read is not method-not-found
+	.resources/read reports resource-not-found (-32002)
+	.resources/templates/list is not method-not-found
+	.resources/templates/list returns a resourceTemplates array
+	.serve exited cleanly
+	.serverInfo.name is drag-lint
+	.serverInfo.version matches DRAGLINT_VERSION
+	.tools/list returns a non-empty tools array
+@TDLT4fs5NoDefaultDbTest.T1NoDefaultDbCheck
+	.a stray database could be planted (explicit --db still works)
+	.a verb with no resolvable --db exits non-zero
+	.control: an explicit --db still answers
+	.control: purge-locals with no --db refuses (its guard was dead code)
+	.index with no --db did NOT create a database in the cwd
+	.index with no --db wrote into the target folder _D-RAG
+	.it does NOT answer from the stray
+	.the stray is NOT among the databases a consumer would open
+	.the stray was not even OPENED (length and mtime unchanged)
+@TDLT4fs5OutlineResolvesFromFileTest.T1OutlineResolvesCheck
+	.T1 outline does NOT claim "no project database resolves here" when resolve-dbs found one
+	.T2 outline exits 0 and returns symbols for an indexed file
+	.T3 DISCRIMINATION a file in no index is REFUSED, not answered with an empty outline
+	.T4 an explicit --db is honoured unchanged
+	.V the probe target exists
+@TDLT4fs5OutputEncodingTest.T1OutputEncodingCheck
+	.--output-encoding ascii is byte-identical to the default
+	.NEGATIVE: files.path has no ? where U+0434 was
+	.NEGATIVE: no \u escape in utf8 mode
+	.a UTF-8 reader gets the exact path back
+	.an unknown value is an argument error (exit 3)
+	.ascii == utf8 byte for byte on ASCII content
+	.carries the UTF-16LE bytes of the path
+	.carries the raw UTF-8 bytes of the path
+	.default: --output file carries the \uXXXX escape
+	.default: --output file is 7-bit ASCII
+	.default: a JSON file gains lossy_output > 0
+	.default: the warning appears exactly once
+	.default: the warning count is positive
+	.default: the warning names the switch and the config key
+	.even byte count
+	.files.path holds the exact UTF-8 of the path
+	.index exits 0
+	.lint --json has findings
+	.lint --output (utf8) writes the raw UTF-8 path
+	.lint text fired on the fixture
+	.lint text stdout is 7-bit ASCII
+	.lint text unescapes back to the path
+	.pure-ASCII run: NEGATIVE control, no warning on stderr
+	.pure-ASCII run: no lossy_output in the file
+	.stderr (index progress) is 7-bit ASCII
+	.stderr carries the escaped path
+	.stderr in utf8 carries the raw UTF-8 path
+	.stdout is 7-bit ASCII
+	.stdout-only default run also warns once
+	.the .drag-lint.json "outputEncoding" key selects utf8
+	.the JSON decodes back to the exact path
+	.the command line beats the defaults file
+	.the error names the accepted values
+	.the escape is \uXXXX, surrogate pair for U+1F600
+	.utf16: --output file round-trips the exact path
+	.utf16: decodes back to the exact path
+	.utf16: no BOM
+	.utf8: --output file holds the raw UTF-8 path
+	.utf8: --output file round-trips the exact path
+	.utf8: NEGATIVE no \u escape in the file
+	.utf8: NEGATIVE no warning, no lossy_output
+	.utf8: decodes back to the exact path
+	.utf8: no BOM
+@TDLT4fs5OutputEncodingWrittenFilesTest.T1OutputEncodingWrittenFilesCheck
+	.a file without the path does not hold the raw bytes
+	.default report written
+	.default report, default encoding: 7-bit
+	.default report, utf16: raw UTF-16LE path
+	.default report, utf8: raw UTF-8, no BOM
+	.fixture indexed
+	.lint-all --json --output default: 7-bit
+	.lint-all --json --output default: escapes the path
+	.lint-all --json --output utf16: raw UTF-16LE path
+	.lint-all --json --output utf8: raw UTF-8, no BOM
+	.lint-all --output default: 7-bit
+	.lint-all --output default: escapes the path
+	.lint-all --output utf16: raw UTF-16LE path
+	.lint-all --output utf8: raw UTF-8, no BOM
+	.sql --json --output default: 7-bit
+	.sql --json --output default: escapes the path
+	.sql --json --output utf16: raw UTF-16LE path
+	.sql --json --output utf8: raw UTF-8, no BOM
+	.sql --output default: 7-bit
+	.sql --output default: escapes the path
+	.sql --output utf16: raw UTF-16LE path
+	.sql --output utf8: raw UTF-8, no BOM
+@TDLT4fs5PluginRefreshFindingsQueuedTest.T1RefreshFindingsQueuedCheck
+	.POSITIVE CONTROL: a planted CreateProcessW in that body FAILS the bypass check
+	.POSITIVE CONTROL: removing the enqueue FAILS the queue check
+	.both known call sites (save hook + idle tick) go through the enqueue path
+	.it sets a CoalesceKey, so a burst of saves collapses to one pending sweep
+	.the CoalesceKey is keyed on the DATABASE, not the project or the file
+	.the old bypassing name SpawnRefreshFindings is gone from the plugin source
+	.the procedure exists (guard is anchored to something real)
+	.the refresh path does NOT call CreateProcessW (that WAS the bypass)
+	.the refresh path enqueues onto the job queue
+@TDLT4fs5ProjectDbResolveTest.T1ProjectDbResolveCheck
+	.--json emits an object with section + db
+	.6d control: the probe RAN on PD -- the rollback-journal db that holds the file leads over the active project
+	.6d fixture: PB.sqlite (written by the real indexer) starts as WAL
+	.6d fixture: PD.sqlite starts as a ROLLBACK journal (delete)
+	.6d: probing a WAL db leaves it WAL (the direction the "drop the param" fix would break)
+	.6d: probing a rollback-journal db leaves it a rollback journal (was: delete -> wal)
+	.Alpha.dproj exits 0
+	.Alpha.dproj resolves to Alpha.sqlite
+	.Beta.dproj exits 0
+	.Beta.dproj resolves to its OWN db, not the first section in the folder
+	.doubly-claimed project exits 2
+	.doubly-claimed project names BOTH claiming sections
+	.doubly-claimed project prints NO db on stdout
+	.doubly-claimed project refuses rather than picking one
+	.match survives case differences and a ".." segment
+	.membership fixture: both project DBs were built
+	.membership tie: a file in BOTH dbs resolves to the ACTIVE project (PB)
+	.membership tie: same file, other project active, other db (PA)
+	.membership: and symmetrically the other way round
+	.membership: reordering is a permutation -- no candidate is dropped
+	.membership: the db that CONTAINS the file leads, even when the other project is active
+	.membership: with NO db containing the file, the active-project order is unchanged
+	.read: a file outside the active project still yields the project db
+	.read: an ambiguous active project falls back to the folder db, not a refusal
+	.read: outside file with no active project yields nothing (no bogus match)
+	.read: shared-folder .pas resolves to the ACTIVE project db FIRST
+	.read: the SAME .pas follows the active project when it changes
+	.read: the folder db is KEPT as a fallback entry, not replaced
+	.read: with NO active project it falls back to the folder db alone
+	.the folder section (Union) did not capture either project
+	.unmatched project does NOT fall back to the folder section db
+	.unmatched project exits 2
+	.unmatched project explains itself on stderr
+	.unmatched project prints NO db on stdout
+@TDLT4fs5QueryCallersSharedGuardTest.T1QueryCallersSharedCheck
+	.CONTROL json: the callback row carries its call-site line
+	.CONTROL json: the callback row survives with confidence=callback
+	.CONTROL: the callback reach is still marked [callback]
+	.CONTROL: the orphan exits 1
+	.CONTROL: the orphan reports 0 caller(s)
+	.OVERLOADS: both call sites are reported
+	.OVERLOADS: both call sites survive into json
+	.OVERLOADS: both literal-argument call sites resolve certain (argument shape)
+	.OVERLOADS: headers match the number of TARGETS that have callers
+	.json: a balanced array is emitted
+	.json: a line is present when the enclosing symbol is known
+	.json: caller_qname is the calling routine
+	.json: exactly one resolved caller
+	.json: file is file-name-only, not a path
+	.json: key order is caller_qname,file,confidence,target_qname[,line][,caller_line][,mode],resolution
+	.json: resolution is derived from the edge confidence (certain -> exact)
+	.json: target_qname is the resolved target
+	.text: a callback row is printed WITHOUT a target header
+	.text: the caller is listed with a confidence tag
+	.text: the target header is printed
+@TDLT4fs5Refs142ShapesTest.T1Refs142Check
+	(pShape as TPrShape).Name has ONE member-access ref
+	.... with receiver text (pShape as TPrShape)
+	.CONTROL: PrTwin(Ord(K)) (a real one-arg call) stays under calls
+	.CONTROL: the cast ref is still kind call, bound to the enum
+	.CONTROL: uPrMove (uPrA used only in implementation) IS a MOVE candidate
+	.IPrStore has a type_use ref at uPrRefFn:8
+	.PR_VERSION has a read ref at uPrConst:8
+	.index exits 0
+	.refs were read for the fixture (premise)
+	.uPrConst (VERSION = PR_VERSION) is NOT a MOVE candidate
+	.uPrRefFn (reference to function: IPrStore) is NOT a MOVE candidate
+	.usages FeedHarvest: uPrB:20 is a write
+	.usages TPrKind answered JSON (premise)
+	.usages TPrKind: the cast at uPrB:17 IS under types
+	.usages TPrKind: the cast at uPrB:17 is NOT under calls
+	.usages TPrKind: the local var type at uPrB:13 stays under types
+@TDLT4fs5RenameOtherPathsTest.T1RenameOtherPathsLspCheck
+	.F1 fixture indexed
+	.L1 Width -> Breadth is refused, naming [no-ref-occurrence] (a token in an inactive branch)
+	.L2 control: Height -> Tall answers its proved edits (decl + the one read)
+	.L3 Height -> ClassName is refused, naming [new-name-in-library]
+	.L4 case-only Width -> WIDTH is no refusal: it cannot change a binding
+	.L6 the server wrote nothing
+	.M1 the token in B's inactive branch drops the rename in every project
+	.M2 the plan names project B and [no-ref-occurrence]
+	.M3 control: with B clean the rename lands in the unit and both projects
+	.N1 Width is left whole: the declaration and both reads keep the old name
+	.N2 the run names why: skipped (not-proved), [no-ref-occurrence]
+	.N3 control: Height -> FHeight everywhere in the same run
+	.N4 xv -> pXv is refused: the routine reads the global pXv, and it would compile
+	.N5 the run names [capture-local]
+	.N6 control: yv -> pYv in header, body and interface
+	.N7 doIt -> DoIt is written over the inactive-branch token: case only, nothing to prove
+	.N8 --fix-line (the IDE's single fix): refused with the reason, nothing written
+@TDLT4fs5ResolveDbsMembershipGuardTest.T1ResolveDbsMembershipCheck
+	.B2.1 the project index that CONTAINS it is named
+	.B2.2 the folder-matched index still answers
+	.B2.3 both holding indexes are listed
+	.a holder leads the list
+	.a unit in the project file's own folder resolves to its index
+	.fixture: all three indexes were built
+	.fixture: the sibling-folder unit is indexed in BOTH project DBs
+	.it resolves to something at all
+	.the active project breaks the tie and leads
+	.the non-holding folder index is kept as a trailing fallback, not dropped
+@TDLT4fs5RulesLoaderDedupeTest.T1RulesLoaderDedupeCheck
+	.A: 1 with-statement finding
+	.A: nested copy skipped silently (no warning)
+	.B: 1 with-statement finding
+	.B: exactly one RULE-DUPLICATE-ID warning
+	.B: warning names the ignored path and the kept one
+	.C: no duplicate warning
+	.C: the new rule fires
+	.C: the original still fires
+	.D: no RULE-DUPLICATE-ID in the shipped rules (multi-form ids are not duplicates)
+	.SETUP: nested copy present
+@TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck
+	.ATTACH is refused, and the message names it
+	.CREATE TABLE is refused, and the message names it
+	.DELETE is refused, and the message names it
+	.DETACH is refused, and the message names it
+	.DROP TABLE is refused, and the message names it
+	.FTS5 MATCH returns rows (positive control)
+	.INSERT is refused, and the message names it
+	.PRAGMA is refused, and the message names it
+	.UPDATE is refused, and the message names it
+	.a GROUP BY / JOIN query works
+	.a NULL cell is JSON null, not the string "NULL"
+	.a RECURSIVE CTE works (SQLITE_RECURSIVE is allowed)
+	.a cartesian join is interrupted by the time cap
+	.a missing --db is a usage error
+	.a numeric cell stays a JSON number, not a string
+	.a real SELECT exits 0
+	.a second statement is rejected as a usage error
+	.a semicolon INSIDE a string literal is not a second statement
+	.a single trailing semicolon is allowed
+	.a user-supplied LIMIT is not mangled by the fetch options
+	.an INSERT into the FTS table is still refused
+	.an empty query is rejected rather than answered with no rows
+	.and SAYS SO -- a silent cap reads as the whole answer
+	.and it did NOT create the file it was pointed at
+	.columns are named
+	.it declares the stable schema sql/1
+	.it reports a row count footer
+	.it returns a row with a plausible symbol count
+	.load_extension is refused, and the message names it
+	.no cap banner when the result exactly fits
+	.stdout is ONE valid JSON document (the banner is on stderr)
+	.the data fingerprint was actually read
+	.the index DATA is unchanged after every query above
+	.the row cap truncates at --limit
+	.the time cap does NOT report itself as a read-only refusal
+	.truncated is reported explicitly
+	.user-written 'PRAGMA data_version = 5' is still refused
+	.user-written 'PRAGMA data_version' is still refused
+	.user-written 'PRAGMA journal_mode' is still refused
+@TDLT4fs5TypeRefGapETest.T1TypeRefGapECheck
+	.autofix renamed the class declaration to TWidget (real autofix fired)
+	.class now resolves under the new name "TWidget" (case-sensitive)
+	.direct refs-table query: zero rows with name_text = "Widget" (case-sensitive)
+	.impl-header line 17 has NO stale 'Widget' after autofix (round-trip clean)
+	.impl-header line 21 has NO stale 'Widget' after autofix (round-trip clean)
+	.impl-header line 29 has NO stale 'Widget' after autofix (round-trip clean)
+	.impl-header qualifier 'Widget.Create' indexed as a ref (line 17)
+	.impl-header qualifier 'Widget.Make' indexed as a ref (line 29)
+	.impl-header qualifier 'Widget.Use' indexed as a ref (line 21)
+	.index exits 0
+	.is-operand 'pParam is Widget' indexed as a ref (line 26)
+	.is-operand line 26 has NO stale 'Widget' after autofix (round-trip clean)
+	.local-var line 23 has NO stale 'Widget' after autofix (round-trip clean)
+	.local-var type 'Local: Widget;' indexed as a ref (line 23)
+	.reindex after autofix exits 0
+	.type-name-prefix --fix --apply exits 0 and reports an applied fix
+	.zero symbols still named (case-sensitive) "Widget"
+@TDLT4fs5UnitMissingBoundRefsTest.T1UnitMissingBoundCheck
+	.--fix puts the unit back in the implementation clause
+	.NEG: another used unit declares the name -> nothing
+	.NEG: bound member without a receiver is never a candidate
+	.NEG: bound ref, unit still in uses -> nothing
+	.NEG: fresh index, every unit in uses -> lint-all silent
+	.NEG: scoped unit listed by its short name -> nothing
+	.NEG: the text declares the name itself -> nothing
+	.bound DeclConst, unit gone from uses -> finding names uDecl
+	.bound DeclFn, unit gone from uses -> finding names uDecl
+	.bound TDeclEnum, unit gone from uses -> finding names uDecl
+	.bound TDeclKlass, unit gone from uses -> finding names uDecl
+	.bound deOne, unit gone from uses -> finding names uDecl
+	.the same file fires for the base type
+	.uGone.pas DeclConst is bound
+	.uGone.pas DeclFn is bound
+	.uGone.pas TDeclKlass is bound
+	.uGone.pas deOne is bound
+	.uMember.pas InheritedField is bound
+	.uShadow.pas DeclFn is bound
+	.uShort.pas ScopedFn is bound
+	.uTwinUser.pas TwinFn is bound
+@TDLT4fs5V152BkScopeuiLspRefsTest.T1BkScopeuiCheck
+	.P0 usagesScope=project: still all three Run call lines (positive control)
+	.R1 usagesScope=project: every call line is listed once
+	.R2 usagesScope=project: exactly 3 rows for 3 calls
+	.R3 default scope symbol: the A.Run call is listed once
+@TDLT4fs5V152ColsTest.T1V152ColsCheck
+	.L1: definition on B.Foo after four non-ASCII chars names Foo (TB.Foo among the answers)
+	.L2: rename on B.Foo after non-ASCII chars renames TB.Foo (its decl lines + the call)
+	.L2: the call-line edit sits on the UTF-16 column of Foo
+	.L3: control -- definition on A.Foo (ASCII line) names Foo
+	.L: fixture indexed
+	.N1: the method after non-ASCII text is renamed (decl, impl header, call)
+	.N2: control -- the ASCII-line method is renamed too
+	.N3: the non-ASCII comment survives byte for byte
+	.N: fixture indexed
+	.U1: the with-site is a candidate (nothing refused)
+	.U2: Alpha (after the non-ASCII comment) and Beta are both bound and prefixed
+@TDLT4fs5V152FuscopeLspScopeTest.T1FuscopeCheck
+	.L1 default (scope symbol): references at A.Run = the A.Run call only
+	.L2 draglint/usages with a position: scope symbol, TAlpha.Run, 1 call
+	.L3 draglint/usages scope project: 2 declarations, 3 calls
+	.P0 usagesScope=project: references = all three Run calls

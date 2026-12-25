@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250unusedxproj25CrossProjectTest.V250unusedxproj25Check
+	.indexed_both
+	.json_parsed
+	.single_drops_possible
+	.single_linked_possible
+	.two_both_linked_certain
+	.two_both_linked_names_projects
+	.two_one_drops_possible

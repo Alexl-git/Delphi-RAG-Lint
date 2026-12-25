@@ -1,0 +1,91 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170lReconcileTest.T1ReconcileCheck
+	.apply exits 0
+	.brace comment intact
+	.brace comment not split
+	.brace test: uHelper added
+	.brace-comment apply exits 0
+	.coh: --json parses as one object
+	.coh: coherence line incoherent>=1
+	.coh: json coherence.incoherent>=1
+	.coh: json still has missing/stale
+	.coh: no App.dpr.bak (no --apply)
+	.coh: reconcile --db exits 0
+	.coh: uForm.dfm absent pre-reconcile
+	.coh: uForm.dfm now indexed
+	.coh: uForm.pas absent pre-reconcile
+	.coh: uForm.pas now indexed
+	.coh: uMain.pas present pre-reconcile
+	.coh: uMain.pas still indexed
+	.dpr backup made
+	.dpr now has uFoo_OLD
+	.dpr now has uHelper
+	.dproj backup made
+	.dproj has uHelper ref
+	.dry-run wrote nothing
+	.extra uOrphan
+	.json has missing array
+	.json has stale array
+	.json parses
+	.missing uFoo_OLD
+	.missing uHelper
+	.no-db: exits 0
+	.no-db: no coherence line
+	.no-db: no stray drag-lint.sqlite
+	.reapply 0 missing
+	.reconcile exits 0
+	.stale names using unit
+	.stale uData_20240101
+	.stale uFoo_OLD
+	.uOrphan untouched
+@TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck
+	.A0 control: Assign (C.Count := 5) on the setter line [w]
+	.A1 Inc(C.Count): Bump on the setter line [w]
+	.A2 Take(C.Count) out argument: OutIt on the setter line [w]
+	.A3 NEGATIVE: the read in Look is not on the setter line
+	.A4 usages --rw --name SetCount: writers Assign,Bump,OutIt; no reader
+	.A5 control: property Count Used in: Bump [w], Look [r]
+	.B0 control: CLI scope project lists the project call (uMain)
+	.B1 CLI scope project: no library row, library db not read
+	.B2 control: a library db asked alone still answers
+	.B3 control: LSP references (usagesScope=project) list the project call
+	.B4 LSP references (usagesScope=project): no library location
+	.B5 control: draglint/usages scope project lists the project call
+	.B6 draglint/usages scope project: no library row
+	.C0 control: Top and Leaf present
+	.C1 Root.Remove(Leaf) does not walk TBag.Remove (no Bogus)
+	.C2 K.Fill(Root) walks the inherited THelper.Fill (Good)
+	.C3 K.Fill(Root) does not walk the unrelated TOther.Fill (no Wrong)
+@TDLT170lV152TailsEng2Test.T1V152TailsEng2Check
+	.G0 sanity: six Side receivers read back
+	.G1 var B:= M[K] (TMyMap<string, TBranch> parameter) -> B.Side binds
+	.G2 var D:= Mp[K] (Mp an inline TMyMap<string, TBranch>) -> D.Side binds
+	.G3 var C:= L[0] (TBranchList, non-generic own default) -> C.Side binds
+	.G4 control: written type var W: TBranch:= M[K] binds
+	.G5 negative: TMyMap<TBranch, string>[K] is a string -- K.Side unbound
+	.G6 negative: TKeyMap<string, TBranch> default answers K = string -- Q.Side unbound
+	.P1 MsgToString called only under an inactive {$IFDEF} in UCaller -> silent
+	.P2 control: OnlyHere (own unit only) fires
+	.P3 control: InComment (other unit names it only in a plain comment) fires
+	.S1 App2 reaches UShared via DCC_UnitSearchPath only -> UsedOnlyByApp2 withheld
+	.S2 stderr names the unindexed peer App2
+	.S3 control: no search path to App1 -> UsedOnlyByApp2 fires, no peer line
+@TDLT170lV165R3aRepoextTest.T1V165R3aRepoextCheck
+	.P1 without the DL_EXCEPTIONS row the NAME6 binding fires (the exception silenced it)
+	.P2 --rule narrows to repo-derived-field-editable
+	.P3 --rule narrows to repo-handler-orphan
+	.P4 no repository configured: silent
+	.T0 fixture indexed
+	.T1 exactly the 4 editable derived columns and the 5 orphans (every CONTROL silent)
+@TDLT170lV166Gh31Test.T1V166Gh31Check
+	.context --task: no manifest warning
+	.control: index keeps the warning
+	.control: lint keeps the warning
+	.control: lint-all keeps the warning
+	.outline --in: no manifest warning
+	.query --name: no manifest warning
+	.query find-callers: no manifest warning
+	.query find-callers: no manifest warning (2)
+	.usages --name: no manifest warning
+	.wiring --qname: no manifest warning

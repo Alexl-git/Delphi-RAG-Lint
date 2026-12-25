@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV230RegTierTest.T1V230RegTierCheck
+	.fixture index built
+	.fixture names 6 CLEAN and 8 FIRES lines
+	.line 105 (host / other field): no taint-regex-injection
+	.line 110 (host / other field): no taint-regex-injection
+	.line 115 (positive control): one taint-regex-injection
+	.line 120 (positive control): one taint-regex-injection
+	.line 125 (positive control): one taint-sql-injection
+	.line 161 (positive control): one taint-regex-injection
+	.line 167 (host / other field): no taint-regex-injection
+	.line 173 (positive control): one taint-regex-injection
+	.line 180 (positive control): one taint-regex-injection
+	.line 209 (host / other field): no taint-regex-injection
+	.line 246 (positive control): one taint-regex-injection
+	.line 251 (positive control): one taint-path-traversal
+	.line 256 (host / other field): no taint-path-traversal
+	.line 261 (host / other field): no taint-path-traversal

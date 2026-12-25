@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV210n45DupLibSigTest.T1DupLibSigCheck
+	.S1: Frob (same signature as the library) is reported
+	.S2: Frob says "same signature" and "deliberate redeclare"
+	.S3: Gets (different signature) is reported
+	.S4: Gets says "different signature, hides LibUnitA.Gets"
+	.S5: Frob does not claim "different signature"; Gets does not claim "same signature"
+	.S6: both keep the old tail "masks the library one"
+	.S7: CProjOnly (single project global, no library twin, no project duplicate) is not reported
+@TDLTV210n45EmptyBodyTest.T1EmptyBodyCheck
+	.E1: empty body (begin end) is silent by default
+	.E2: comment-only body ({ } // (* *)) is silent by default
+	.E3: body with a statement still reports its unused parameter
+	.E4: body holding only Exit still reports
+	.O1: option 0 reports the empty body again
+	.O2: option 0 reports the comment-only body again
+	.O3: option 0 leaves the statement body reporting
+	.O4: option 0 leaves the Exit body reporting
