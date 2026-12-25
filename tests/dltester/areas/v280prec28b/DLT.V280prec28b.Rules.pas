@@ -81,6 +81,7 @@ type
     [TestCase('draw: uForeignNames.pas', 'type-name-prefix,prec28b_draw,uForeignNames.pas,3')]
     [TestCase('draw: uGenerated.pas', 'type-name-prefix,prec28b_draw,uGenerated.pas,0')]
     [TestCase('a signature something else dictates', 'unused-parameter,prec28b_contract,uContract.pas,4')]
+    [TestCase('interface method in a private section, address through the class, second body', 'unused-parameter,prec28b_contract,uContract2.pas,3')]
     [TestCase('draw: uTable.pas', 'unused-parameter,prec28b_draw,uTable.pas,3')]
     [TestCase('draw: uTakesError.pas', 'try-except-swallowed,prec28b_draw,uTakesError.pas,1')]
     [TestCase('draw: uShownLines.pas', 'missing-begin-update,prec28b_draw,uShownLines.pas,1')]

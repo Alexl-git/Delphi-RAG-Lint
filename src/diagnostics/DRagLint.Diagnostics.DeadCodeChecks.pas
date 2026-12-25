@@ -947,15 +947,31 @@ var
     Result:= False;
   end;
 
+  { 2.8 PREC28-B: True when an interface of the project or of the library declares a method of this name. By name only: which of
+    the interfaces the class lists (or their ancestors) it is does not matter to a rule that would rather stay silent. }
+  function IsInterfaceMethodName(const AName: string): Boolean;
+
+    function DeclaredIn(const AIndex: ISymbolStore): Boolean;
+    begin
+      Result:= False;
+      if not Assigned(AIndex) then Exit;
+      for var Sym: TSymbol in AIndex.FindSymbolsByNameOfKinds(AName, [skMethod, skFunction, skProcedure]) do
+        if (Sym.ParentId > 0) and (AIndex.GetSymbolById(Sym.ParentId).Kind = skInterface) then Exit(True);
+    end;
+
+  begin
+    Result:= DeclaredIn(AStore) or DeclaredIn(ALibStore);
+  end;
+
   { A class implementing an interface (ClassImplementsInterface) gets every
     method declared OUTSIDE a private / strict-private section added to
     ContractMethods: its parameter list is fixed by the interface. Which methods
     those are needs the interface's declaration, which for a foreign interface
     (ToolsAPI IOTACodeFormatter -- the YADF FP filed 2026-11-03) is not in this
     file, so the rule takes the conservative over-approximation: public,
-    protected, published and default-section methods. A private helper of the
-    same class is still checked (interface methods are conventionally public;
-    one implemented by a private method is a remaining, documented FP). }
+    protected, published and default-section methods. A private method counts
+    only when an indexed interface declares its name; any other private helper is
+    still checked. }
   procedure CollectInterfaceImplNames(const AClassNode: TTSNode);
   var
     I, J  : Integer;
@@ -986,13 +1002,12 @@ var
           IsPriv:= True;
           Break;
         end;
-      if IsPriv then Continue;
       for J:= 0 to SecN.NamedChildCount - 1 do
       begin
         Member:= SecN.NamedChild(J);
         if Member.NodeType <> 'declProc' then Continue;
         MName:= LowerCase(Trim(NodeStr(Member.ChildByField('name'))));
-        if MName <> '' then ContractMethods.AddOrSetValue(MName, True);
+        if (MName <> '') and (not IsPriv or IsInterfaceMethodName(MName)) then ContractMethods.AddOrSetValue(MName, True);
       end;
     end;
   end;
@@ -1377,6 +1392,12 @@ var
           NoteAddrTaken(N.NamedChild(I));
           AtTaken.AddOrSetValue(LowerCase(Trim(NodeStr(N.NamedChild(I)))), True);
           Break;
+        end
+        { 2.8 PREC28-B: @TBox<T>.Compare -- the routine is the last part of the path }
+        else if N.NamedChild(I).NodeType = 'exprDot' then
+        begin
+          NoteAddrTaken(N.NamedChild(I).ChildByField('rhs'));
+          Break;
         end;
     end;
     for I:= 0 to N.NamedChildCount - 1 do CollectAddrTaken(N.NamedChild(I));
@@ -1626,6 +1647,28 @@ var
   end;
 
   { Check one defProc for unused-parameter findings. }
+  { 2.8 PREC28-B: the 1-based line up to which directives, comments and blank text follow ARoutine: a second body of the same
+    routine for another build stands there, outside the node. }
+  function LastLineWithOtherBodies(const ARoutine: TTSNode): Integer;
+  var
+    P: Integer;
+  begin
+    Result:= Integer(ARoutine.EndPoint.Row) + 1;
+    P:= Integer(ARoutine.EndByte);
+    while P < Length(Src) do
+    begin
+      if Src[P] = Ord('{') then
+        while (P < Length(Src)) and (Src[P] <> Ord('}')) do
+        begin
+          if Src[P] = Ord(#10) then Inc(Result);
+          Inc(P);
+        end
+      else if Src[P] = Ord(#10) then Inc(Result)
+      else if (Src[P] > Ord(' ')) and (Src[P] <> Ord(';')) then Exit;
+      Inc(P);
+    end;
+  end;
+
   procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@5719, cyclomatic-complexity@f0c9, cognitive-complexity@b6a9 -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out)
   var
     HdrNode   : TTSNode;
@@ -1787,7 +1830,7 @@ var
           if TRegEx.IsMatch(NodeStr(BodyNode), '\basm\b[\s\S]*?\b' + ParamName + '\b', [roIgnoreCase]) then Continue;
 
           { 2.8 PREC28-B: a branch of the body that this build leaves out reads it }
-          if TRegEx.IsMatch(TRegEx.Replace(TAstParseCache.InactiveText(AFile, Integer(ADefProc.StartPoint.Row) + 1, Integer(ADefProc.EndPoint.Row) + 1),
+          if TRegEx.IsMatch(TRegEx.Replace(TAstParseCache.InactiveText(AFile, Integer(ADefProc.StartPoint.Row) + 1, LastLineWithOtherBodies(ADefProc)),
             '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)', ' '), '\b' + ParamName + '\b', [roIgnoreCase]) then Continue;
 
           { Count = 1 means the name appears only in the header declaration (no
