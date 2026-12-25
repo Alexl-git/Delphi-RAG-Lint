@@ -1935,7 +1935,7 @@ begin
           try
             Result:= OpenStore(pDb, OpenError);
           except
-            Result:= nil; { damaged: named in the answer, the others still answer }
+            on Exception do Result:= nil; { damaged: named in the answer, the others still answer }
           end;
         end);
     end // if
