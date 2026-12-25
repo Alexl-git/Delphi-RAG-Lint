@@ -3283,6 +3283,43 @@ begin
       else RoutineDeclaresName(N.NamedChild(I), AName, ASrc);
   end;
 end;
+
+{ 2.8 PREC28-B: the read stands in the except or finally part, and the try part starts with stores of a literal into plain
+  variables of the routine, AName among them: `try I := 0; Work; except Log(I)`. Such a store cannot raise, so the part
+  below is never reached without it. }
+function StoredFirstInTry(const AItem, ARoutine: TTSNode; const AName: string; const ASrc: TBytes;
+  const AVars: TRoutineVarTable): Boolean;
+
+  function IsLiteralStore(const AStmt: TTSNode; out ATarget: string): Boolean;
+  begin
+    ATarget := '';
+    if AStmt.NodeType <> 'assignment' then Exit(False);
+    var Lhs: TTSNode := AStmt.ChildByField('lhs');
+    var Rhs: TTSNode := AStmt.ChildByField('rhs');
+    if Lhs.IsNull or Rhs.IsNull or (Lhs.NodeType <> 'identifier') then Exit(False);
+    ATarget := NodeStr(Lhs, ASrc);
+    Result := (AVars.IndexOf(LowerCase(ATarget)) >= 0)
+      and (Rhs.NodeType.StartsWith('literal') or MatchText(NodeStr(Rhs, ASrc), ['nil', 'True', 'False', '-1']));
+  end;
+
+begin
+  Result := False;
+  var Cur: TTSNode := AItem;
+  while not Cur.Parent.IsNull and (Cur.StartByte <> ARoutine.StartByte) do
+  begin
+    var Body: TTSNode := if Cur.Parent.NodeType = 'try' then Cur.Parent.ChildByField('try') else Default(TTSNode);
+    if not Body.IsNull and (Body.EndByte <= Cur.StartByte) then
+      for var I: Integer := 0 to Body.NamedChildCount - 1 do
+      begin
+        var Target: string;
+        if Body.NamedChild(I).NodeType = 'comment' then Continue;
+        if not IsLiteralStore(Body.NamedChild(I), Target) then Break;
+        if SameText(Target, AName) then Exit(True);
+      end;
+    Cur := Cur.Parent;
+  end;
+end;
+
 { SHAPE 2b of used-before-assignment (v154 FPBATCH2 class 4): an ARRAY FILLED IN A LOOP.
 
   for I := 0 to High(PlanCols) do Fields[I] := .. stores element by element, and
@@ -7358,6 +7395,7 @@ var
                     Shape 3 is MAY-arm only; shape 2 applies to both. }
                   if ReadIsCountBoundedElement(It.Node, V.Name, PF.Src) then Continue;
                   if ReadIsLoopFilledElement(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
+                  if CurMay[RIx] and StoredFirstInTry(It.Node, Cfg.RoutineNode, V.Name, PF.Src, Vars) then Continue;
                   if CurMay[RIx] and ReadFollowsElementWrite(It.Node, Cfg.RoutineNode, V.Name, V.TypeText, PF.Src) then Continue;
                   if CurMay[RIx] and ReadIsAfterExhaustiveEnumCase(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if ReadIsStreamFillArg(It.Node, V.Name, PF.Src) or ReadClosesPaint(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
