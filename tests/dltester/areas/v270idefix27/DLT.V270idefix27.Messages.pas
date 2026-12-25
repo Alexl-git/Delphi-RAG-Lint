@@ -25,6 +25,12 @@ type
     [Test] procedure EndedAfterShowing;
     /// <summary>The unit is read from the engine's own text, also with a stderr note before it; no other reason matches.</summary>
     [Test] procedure UnindexedFileIsReadFromTheEngineText;
+    /// <summary>The index files are read from the engine's own refusal, blanks and commas in a path included.</summary>
+    [Test] procedure CoveringIndexesAreReadFromTheEngineText;
+    /// <summary>The active project decides only when its index is in the list, whatever the case of the path.</summary>
+    [Test] procedure ActiveProjectDecides;
+    /// <summary>The engine itself, on two indexes that hold one unit: refuses, and answers once --db names one of them.</summary>
+    [Test] procedure EngineAnswersOnTheChosenIndex;
     /// <summary>The engine's text names register-project with --apply.</summary>
     [Test] procedure EngineTextNamesRegisterProject;
     /// <summary>The IDE questions name unit, project and manifest and no command line.</summary>
@@ -34,7 +40,13 @@ type
 implementation
 
 uses
+  Winapi.Windows,  { before SysUtils, whose GetEnvironmentVariable is meant }
   System.SysUtils,
+  System.IOUtils,
+  DLT.Paths,
+  DLT.Process,
+  DRagLint.Index.Manifest,
+  DRagLint.Index.ManifestWrite,
   DRagLint.Charts.AskVerb,
   DragLint.Plugin.ChartHost,
   DragLint.Plugin.ReportText;
@@ -89,6 +101,67 @@ begin
   Assert.AreEqual('', UnindexedFileOf('ask-report: 2 indexes cover ' + UNIT_FILE + ': a.sqlite, b.sqlite -- pass --project <x.dproj> to pick one'),
     'CONTROL: several indexes');
   Assert.AreEqual('', UnindexedFileOf(''));
+end;
+
+procedure TDLV270Idefix27MessagesTest.CoveringIndexesAreReadFromTheEngineText;
+const
+  TWO = 'ask-report: 2 indexes cover ' + UNIT_FILE + ': C:\Work, old\_D-RAG\App.sqlite, C:\Work\B\_D-RAG\Tool.sqlite -- pass --project <x.dproj> to pick one';
+begin
+  var Found: TArray<string>:= CoveringIndexesOf('drag-lint: note: x' + sLineBreak + TWO + sLineBreak);
+  Assert.AreEqual(2, Integer(Length(Found)));
+  Assert.AreEqual('C:\Work, old\_D-RAG\App.sqlite', Found[0]);
+  Assert.AreEqual('C:\Work\B\_D-RAG\Tool.sqlite', Found[1]);
+  Assert.AreEqual(0, Integer(Length(CoveringIndexesOf('ask-report: ' + UnindexedFileMessage(UNIT_FILE, 0)))), 'CONTROL: no index');
+  Assert.AreEqual(0, Integer(Length(CoveringIndexesOf(''))));
+end;
+
+procedure TDLV270Idefix27MessagesTest.ActiveProjectDecides;
+begin
+  var Both: TArray<string>:= TArray<string>.Create('C:\Work\A\App.sqlite', 'C:\Work\B\Tool.sqlite');
+  Assert.AreEqual(Both[1], ActiveIndexAmong(Both, 'c:\work\b\TOOL.sqlite'));
+  Assert.AreEqual('', ActiveIndexAmong(Both, 'C:\Work\C\Other.sqlite'), 'the user is asked');
+  Assert.AreEqual('', ActiveIndexAmong(Both, ''), 'no active project');
+end;
+
+procedure TDLV270Idefix27MessagesTest.EngineAnswersOnTheChosenIndex;
+const
+  UNIT_TEXT = 'unit Shop;'#13#10'interface'#13#10'procedure Sell;'#13#10'procedure Pay;'#13#10'implementation'#13#10 +
+    'procedure Pay; begin end;'#13#10'procedure Sell; begin Pay; end;'#13#10'end.'#13#10;
+  PROJECT_TEXT = '<Project><PropertyGroup><MainSource>%0:s.dpr</MainSource></PropertyGroup><ItemGroup>' +
+    '<DCCReference Include="Shop.pas"/></ItemGroup></Project>';
+begin
+  var Root: string:= TPath.Combine(TPath.GetTempPath, 'idefix27-ask-' + TGUID.NewGuid.ToString);
+  var Before: string:= GetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV);
+  TDirectory.CreateDirectory(Root);
+  try
+    var UnitFile: string:= TPath.Combine(Root, 'Shop.pas');
+    TFile.WriteAllText(UnitFile, UNIT_TEXT, TEncoding.ASCII);
+    var Manifest: string:= TPath.Combine(Root, 'drag-lint.json');
+    TFile.WriteAllText(Manifest, '{"settings":{}}', TEncoding.ASCII);
+    SetEnvironmentVariable(PChar(TInstalledLayout.MANIFEST_ENV), PChar(Manifest));
+    for var Name: string in TArray<string>.Create('AppA', 'AppB') do
+    begin
+      var Project: string:= TPath.Combine(Root, Name + '.dproj');
+      TFile.WriteAllText(TPath.ChangeExtension(Project, '.dpr'), Format('program %s; uses Shop in ''Shop.pas''; begin Sell; end.', [Name]),
+        TEncoding.ASCII);
+      TFile.WriteAllText(Project, Format(PROJECT_TEXT, [Name]), TEncoding.ASCII);
+      Assert.AreEqual(Ord(roAdded), Ord(RegisterProjectSection(Root, Project, '', True).Outcome), Name);
+      var Made: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, ['index', '--all', '--only', Name], Root);
+      Assert.AreEqual(0, Integer(Made.ExitCode), Made.StdOut + Made.StdErr);
+    end;
+    var Asked: TArray<string>:= TArray<string>.Create('ask', 'who-calls', '--target', 'Shop.Pay', '--in', UnitFile, '--plain',
+      '--out-root', TPath.Combine(Root, 'out'));
+    var Res: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, Asked, Root);
+    Assert.AreEqual(2, Integer(Res.ExitCode), Res.StdOut + Res.StdErr);
+    var Indexes: TArray<string>:= CoveringIndexesOf(Res.StdOut + sLineBreak + Res.StdErr);
+    Assert.AreEqual(2, Integer(Length(Indexes)), Res.StdOut + Res.StdErr);
+    Res:= TDLProcess.Run(TDLPaths.EngineExe, Asked + ['--db', Indexes[1]], Root);
+    Assert.AreEqual(0, Integer(Res.ExitCode), Res.StdOut + Res.StdErr);
+    Assert.Contains(Res.StdOut, 'Sell');
+  finally
+    SetEnvironmentVariable(PChar(TInstalledLayout.MANIFEST_ENV), if Before = '' then nil else PChar(Before));
+    TDirectory.Delete(Root, True);
+  end;
 end;
 
 procedure TDLV270Idefix27MessagesTest.EngineTextNamesRegisterProject;
