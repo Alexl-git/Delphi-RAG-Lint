@@ -18,7 +18,7 @@ uses
 
 /// <summary>Runs the `metrics` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = answered; 1 = the history file could not be read or written; 2 = usage error or
-/// refusal (no --db, an index that is missing or unreadable, an unknown --level, --save / --trend
+/// refusal (flags that do not fit together, no --db, an index that is missing or unreadable, an unknown --level, --save / --trend
 /// together with --in, --trend with fewer than two snapshots); 3 = an unknown flag.</returns>
 /// <remarks>
 /// Rows go to stdout (text, or one JSON document with --json); every refusal is one
@@ -52,6 +52,7 @@ uses
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
   DRagLint.CLI.HelpText,
+  DRagLint.CLI.RepairOrder,
   DRagLint.Diagnostics.CloneChecks; // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- the text line prints the DUPLICATE_CODE_MIN_TOKENS the scan used
 
 const
@@ -68,19 +69,22 @@ const
   CTrendMinSnapshots = 2;
   CLevelAll = 'all';
   CUsageLine = 'usage: drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] ' +
-    '[--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]';
+    '[--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]' + sLineBreak +
+    '       ' + REPAIR_ORDER_USAGE;
 
 type
   /// <summary>The flags metrics accepts.</summary>
-  TMetricsFlag = (mfDb, mfLevel, mfIn, mfTop, mfSave, mfTrend, mfJson, mfHelp, mfOutputEncoding, mfHalstead, mfDuplication);
+  TMetricsFlag = (mfDb, mfLevel, mfIn, mfTop, mfSave, mfTrend, mfJson, mfHelp, mfOutputEncoding, mfHalstead, mfDuplication,
+    mfRepairOrder, mfFindings, mfSince, mfCoverageDb, mfConfig, mfHtml, mfOutput);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's
   /// accepted-flag set.</summary>
   METRICS_FLAG_NAMES: array[TMetricsFlag] of string = ('--db', '--level', '--in', '--top', '--save',
-    '--trend', '--json', '--help', '--output-encoding', '--halstead', '--duplication');
+    '--trend', '--json', '--help', '--output-encoding', '--halstead', '--duplication',
+    '--repair-order', '--findings', '--since', '--coverage-db', '--config', '--html', '--output');
   /// <summary>The flags that take the next token as their value.</summary>
-  METRICS_VALUE_FLAGS = [mfDb, mfLevel, mfIn, mfTop, mfOutputEncoding];
+  METRICS_VALUE_FLAGS = [mfDb, mfLevel, mfIn, mfTop, mfOutputEncoding, mfFindings, mfSince, mfCoverageDb, mfConfig, mfOutput];
   { The numbers a snapshot keeps per row and a trend compares, by JSON member name. }
   TREND_MEMBERS: array[0..6] of string = ('units', 'classes', 'routines', 'cyclomatic',
     'cyclomatic_max', 'body_loc', 'comment_lines');
@@ -100,6 +104,11 @@ type
     Halstead  : Boolean;
     { SQ-7, opt-in: scan the sources with the duplicate-code engine (JSON duplication object, one text line). }
     Duplication: Boolean;
+    { 2.8: the order in which to repair, a report of its own over the same rows. }
+    RepairOrder: Boolean;
+    Repair    : TRepairOrderArgs;
+    { The flags that were typed. }
+    Given     : set of TMetricsFlag;
   end;
 
 function Usage(const pWhy: string; pAsJson: Boolean): Integer;
@@ -205,7 +214,15 @@ begin
       mfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
       mfHalstead: pOpts.Halstead:= True;
       mfDuplication: pOpts.Duplication:= True;
+      mfRepairOrder: pOpts.RepairOrder:= True;
+      mfFindings: pOpts.Repair.FindingsPath:= ExpandFileName(LValue);
+      mfSince: pOpts.Repair.Since:= LValue;
+      mfCoverageDb: pOpts.Repair.TestDb:= ExpandFileName(LValue);
+      mfConfig: pOpts.Repair.ConfigPath:= ExpandFileName(LValue);
+      mfHtml: pOpts.Repair.AsHtml:= True;
+      mfOutput: pOpts.Repair.OutFile:= ExpandFileName(LValue);
     end;
+    Include(pOpts.Given, LFlag);
     Inc(I);
   end;
   Result:= True;
@@ -672,6 +689,39 @@ begin
   Result:= CExitOk;
 end;
 
+{ '' when the flags typed fit together. }
+function FlagsProblem(const pOpts: TMetricsCliOptions): string;
+const
+  REPAIR_ONLY = [mfFindings, mfSince, mfCoverageDb, mfConfig, mfHtml, mfOutput];
+  ROWS_ONLY = [mfLevel, mfSave, mfTrend, mfHalstead, mfDuplication];
+begin
+  Result:= '';
+  for var F:= Low(TMetricsFlag) to High(TMetricsFlag) do
+    if F in pOpts.Given then
+    begin
+      if (F in REPAIR_ONLY) and not pOpts.RepairOrder then
+        Exit(METRICS_FLAG_NAMES[F] + ' belongs to --repair-order');
+      if (F in ROWS_ONLY) and pOpts.RepairOrder then
+        Exit(METRICS_FLAG_NAMES[F] + ' does not go with --repair-order');
+    end;
+  if pOpts.AsJson and pOpts.Repair.AsHtml then
+    Result:= '--json and --html exclude each other';
+end;
+
+{ metrics --repair-order: 0 written, 1 the output file cannot be written, 2 refused. }
+function RunRepair(const pOpts: TMetricsCliOptions): Integer;
+begin
+  var Args:= pOpts.Repair;
+  Args.DbPath:= pOpts.DbPath;
+  Args.PathPrefix:= pOpts.PathPrefix;
+  Args.AsJson:= pOpts.AsJson;
+  if mfTop in pOpts.Given then
+    Args.Top:= pOpts.Top
+  else
+    Args.Top:= REPAIR_ORDER_TOP;
+  Result:= RunRepairOrder(Args);
+end;
+
 function RunMetricsVerb: Integer;
 var
   LArgs: TArray<string>;
@@ -697,10 +747,14 @@ begin
     WriteVerbHelp(CVerb);
     Result:= CExitOk;
   end
+  else if FlagsProblem(LOpts) <> '' then
+    Result:= Usage(FlagsProblem(LOpts), LOpts.AsJson)
   else if LOpts.DbPath = '' then
     Result:= Usage('give --db <file.sqlite>', LOpts.AsJson)
   else if (LOpts.Save or LOpts.Trend) and (LOpts.PathPrefix <> '') then
     Result:= Usage('--save and --trend record the whole index: drop --in', LOpts.AsJson)
+  else if LOpts.RepairOrder then
+    Result:= RunRepair(LOpts)
   else
     Result:= Execute(LOpts);
 end;

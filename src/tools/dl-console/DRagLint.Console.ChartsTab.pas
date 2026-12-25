@@ -1,7 +1,7 @@
 unit DRagLint.Console.ChartsTab;
 
 /// <summary>The Charts tab of the DL Console: every chart question of the IDE plugin's Reports menu, and the project pages
-/// (unit graph, explorer, site, health report, fonts), shown inside the window.</summary>
+/// (unit graph, explorer, site, health report, repair order, fonts), shown inside the window.</summary>
 /// <remarks>The questions are the plugin's own list (DragLint.Plugin.ReportText.REPORT_QUESTIONS), the chart is the plugin's own
 /// panel (DragLint.Plugin.ChartView: drag-lint-view.exe, tabs, back / forward, the fall back to the browser). This unit adds the
 /// controls around them. The exact command line is always shown, before it runs. Main thread only. Every child has a component
@@ -170,10 +170,11 @@ const
   EXIT_STALE = 3;
   SITE_MARKER = '.drag-lint-site';
   GROUP_NAMES: array[TReportTargetKind] of string = ('Routine', 'Field', 'Type', 'Unit', 'Project', 'Table');
-  PAGES: array[0..4] of TPageCommand = (
+  PAGES: array[0..5] of TPageCommand = (
     (Caption: 'Project: Unit graph (interactive)'; Args: 'graph --format html --interactive --output %s'; Page: 'unit-graph.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Project explorer'; Args: 'explorer --output %s'; Page: 'explorer.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Health report (folder map)'; Args: 'report --render %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
+    (Caption: 'Project: Repair order (where to start)'; Args: 'metrics --repair-order --html --output %s'; Page: 'repair-order.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Reference site'; Args: 'site --output %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
     (Caption: 'Project: Fonts'; Args: 'font-report --html --output %s'; Page: 'fonts.html'; ToFolder: False; FromFiles: True));
 

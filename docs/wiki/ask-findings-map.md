@@ -36,6 +36,10 @@ The tooltip gives the counts per severity and the three most frequent rules. Eve
 
 Findings are not stored in an index (a finding exists only while `lint` runs), so the findings come from a `lint-all --json` run, the sizes from the index's metrics rows (the same numbers `metrics` and `hotspots` read). A finding belongs to the unit with the same file path; a document written in another folder or on another machine is matched by file name when that name is unique.
 
+## Where to start
+
+The map shows where the findings are. In which order to repair them, with the change history and the callers taken into account: [repair order](repair-order).
+
 ## Read it carefully
 
 * Delta compares by rule and message per unit, not by line: a finding that only moved is not new. A message that names a line or a changed identifier counts as new.

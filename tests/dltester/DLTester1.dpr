@@ -1162,6 +1162,8 @@ uses
   DLT.V270hints27.Hints in 'areas\v270hints27\DLT.V270hints27.Hints.pas',
   DLT.Area.V270hints27gui in 'areas\v270hints27gui\DLT.Area.V270hints27gui.pas',
   DLT.V270hints27gui.Exes in 'areas\v270hints27gui\DLT.V270hints27gui.Exes.pas',
+  DLT.Area.V280Risk28 in 'areas\v280risk28\DLT.Area.V280Risk28.pas',
+  DLT.V280Risk28.RepairOrder in 'areas\v280risk28\DLT.V280Risk28.RepairOrder.pas',
   DLT.Area.V270viewer27 in 'areas\v270viewer27\DLT.Area.V270viewer27.pas',
   DLT.V270viewer27.Viewers in 'areas\v270viewer27\DLT.V270viewer27.Viewers.pas',
   DLT.FbScratch in 'common\DLT.FbScratch.pas',

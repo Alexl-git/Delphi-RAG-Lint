@@ -1522,6 +1522,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `menu-tree` | [Code-built menu tree and registry drift](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Menu-Tree) | The menu tree a Delphi program builds in code, read statically, and a check that the registered menu paths still match it | index |
 | `metrics` | [metrics](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/metrics) | Size and complexity rows from the index per routine, class, unit and folder, repeated parameter groups, single implementors, and a saved trend |  |
 | `metrics` | [Halstead counts and maintainability index (metrics)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/smell-rules-g60-and-halstead) | metrics --halstead (opt-in, G-53): Halstead volume, difficulty, effort and a 0..100 maintainability index per routine; without it the 1.62 output |  |
+| `metrics` | [Repair order: where to start with many findings](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/repair-order) | Orders the units and routines with lint findings by findings, change history, callers, complexity and tests, and says why |  |
 | `metrics` | [Live routine metrics (Structure form)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Structure-Live-Metrics) | Shows the length and cyclomatic complexity of the routine under the caret, from the index |  |
 | `metrics` | [metrics duplication percentage, taint-ssrf](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v169-sonar-3) | metrics --duplication adds the duplicated-lines percentage; taint-ssrf (CWE-918, OFF) flags a tainted URL reaching Indy / System.Net HTTP clients |  |
 | `migrate-dbs` | [Conditional-define-aware indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/conditional-index) | Library units your defines compile differently get a project copy; hover and help show every project's notes plus a divergence line |  |
@@ -1785,6 +1786,7 @@ of the CLI -- exactly **44 tools**:
 | `helpers_of` | The class and record helpers of a type: the JSON of `helpers-of --json` |
 | `happens_before` | Has event A happened before event B on every execution (`a`, `b` or `preset`): the JSON of `happens-before --json` |
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
+| `repair_order` | Where to start with many lint findings (optional `findings`, `top`, `in`, `since`, `coverage_db`): the JSON of `metrics --repair-order --json` |
 
 > **Bounded and checked.** The newest tools (`find_unit` to `datamodule_split_preview`) run the verb itself, so the answer is the verb's own
 > document. An array holds at most `limit` rows (default 100, at most 500) and about 100,000 characters; a
