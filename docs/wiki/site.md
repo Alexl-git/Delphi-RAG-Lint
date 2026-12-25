@@ -73,6 +73,9 @@ With `--source` every unit also has a page with its whole source text: highlight
 to its entry in the reference; one without an entry there (a private member, a routine of the implementation section) links to its
 line in the source. Locals and parameters are not linked. Each entry of the reference has a *source* link to its line.
 
+**The folder then holds the complete source text of the project.** Publish it, or give it away, only when that text may be public; a
+site made without `--source` holds declarations, comments and short call examples.
+
 The pages are plain files without a script. They are off by default because they carry the source and cost space:
 
 | project | without | with `--source` |

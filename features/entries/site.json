@@ -11,7 +11,7 @@
     "what": "`drag-lint site --db <project.sqlite> --output <dir>` writes an offline API reference site as plain HTML files from the index, no server needed: a hub (`index.html`) with every unit, its classes and a search box, and a page per unit and per class or interface with its DocInsight text, members and charts. Each routine lists its callers, impact, DFM event and tables; a form lists its DFM wiring. Rerunning updates only what changed.",
     "when": "Use it when you want browsable documentation of a Delphi project to share on a file share or a web server, or to read offline.",
     "example": "```text\ndrag-lint site --db src\\cli\\_D-RAG\\drag-lint.sqlite --output docs-site --max-pages 20\nsite: 20 page(s) (9 unit, 11 class / interface), 31 chart(s) written to docs-site\nsite: --max-pages 20: 20 of 1922 page(s) written; names without a page are not linked\n```\n\nwrites `docs-site\\index.html` and the unit and type pages; open `index.html` in a browser. Leave `--max-pages` out for every page (1922 for this project).",
-    "flags": "`--db <project.sqlite>` or `--project <x.dproj>` names the index; `--output <dir>` is required; `--max-pages N` caps the number of pages; `--full` rewrites every page instead of only the changed ones; `--source` adds a page with the highlighted source text of each unit."
+    "flags": "`--db <project.sqlite>` or `--project <x.dproj>` names the index; `--output <dir>` is required; `--max-pages N` caps the number of pages; `--full` rewrites every page instead of only the changed ones; `--source` adds a page with the highlighted source text of each unit (the site then holds your complete source: publish it only when that text may be public)."
   },
   "wikiPage": "site",
   "surfaces": [
