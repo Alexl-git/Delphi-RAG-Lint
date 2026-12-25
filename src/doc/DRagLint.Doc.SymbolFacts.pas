@@ -792,6 +792,7 @@ uses
   , System.Diagnostics                { TStopwatch -- DRAGLINT_PROFILE per-analysis split of the indexer's facts phase }
   , System.Generics.Defaults          { 1.56 B5: TComparer -- must-writes in first-write order }
   , DRagLint.Core.Encoding            { 1.67 L6-SQLJOIN: Utf8ByteColToCharCol -- joined rows store character columns }
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 { PERF INSTRUMENTATION (2026-09-28) -- the indexer's INDEX PROFILE reports the whole facts pass as one
@@ -2341,7 +2342,7 @@ begin
   FDfmMap := TDictionary<string,string>.Create;
   Bindings:= nil;
   try
-    Bindings:= ExtractDfmEventBindings(TFile.ReadAllBytes(ADfmPath));
+    Bindings:= ExtractDfmEventBindings(ReadFormBytes(ADfmPath));
   except  // dl:ok bare-except@fc5a -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
     Bindings:= nil; // unreadable/unparseable .dfm -- absence over a wrong fact
   end;

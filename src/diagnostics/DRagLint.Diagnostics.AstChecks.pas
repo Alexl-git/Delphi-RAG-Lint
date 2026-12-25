@@ -1180,6 +1180,7 @@ implementation
 
 uses
   TreeSitterLib,
+  DRagLint.Core.Encoding, { ReadSourceFileLines }
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
@@ -6206,7 +6207,7 @@ var
     RootName:= '';
     RootClass:= '';
     try
-      Lines:= TFile.ReadAllLines(ADfm, TEncoding.ANSI);
+      Lines:= ReadSourceFileLines(ADfm);
     except  // dl:ok try-except-swallowed@b9b9 -- REVIEWED 2026-12-07 NOISEFIX-167: FAIL OPEN -- an unreadable .dfm leaves the root unknown and the rule behaves as before
       on E: EInOutError do Exit;
       on E: EFOpenError do Exit;

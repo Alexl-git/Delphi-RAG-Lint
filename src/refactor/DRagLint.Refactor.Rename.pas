@@ -1614,6 +1614,15 @@ begin
   end;
 end;
 
+{ Why a binary form that names AName stops a rename. }
+function BinaryDfmText(const APath, AName: string): string;
+begin
+  Result:= Format('%s is a binary .dfm that contains "%s" -- rename only rewrites ' +
+    'event bindings in text .dfm files, so the form would keep the old name. ' +
+    'Convert it to text (IDE: right-click the form > Text DFM, or convert.exe -t) and ' +
+    're-index first.', [APath, AName]);
+end;
+
 class function TRenameRefactoring.BinaryDfmReason(const AStore: ISymbolStore;
   const AQName: string): string;
 var
@@ -1632,10 +1641,7 @@ begin
   Bytes:= TFile.ReadAllBytes(DfmPath);
   if not IsBinaryDfm(Bytes) then Exit;
   if FindIdentFrom(TEncoding.ANSI.GetString(Bytes), ShortName, 1) = 0 then Exit;
-  Result:= Format('%s is a binary .dfm that contains "%s" -- rename only rewrites ' +
-    'event bindings in text .dfm files, so the form would keep the old name. ' +
-    'Convert it to text (IDE: right-click the form > Text DFM, or convert.exe -t) and ' +
-    're-index first.', [DfmPath, ShortName]);
+  Result:= BinaryDfmText(DfmPath, ShortName);
 end;
 
 class function TRenameRefactoring.StaleEditReason(const AEdits: TArray<TRenameEdit>): string;
@@ -1651,7 +1657,9 @@ begin
     begin
       Lines:= DecodedLines(Cache, Edit.FilePath);
       if (Edit.Line < 1) or (Edit.Line > Lines.Count) or not IsIdentAt(Lines[Edit.Line - 1], Edit.OldName, Edit.Col) then
-        Exit(Format('index out of date for %s:%d (no "%s" at column %d) -- save and reindex, then retry',
+        { 2.7: a binary form has index rows, in the lines of its text }
+        if SameText(ExtractFileExt(Edit.FilePath), '.dfm') and IsBinaryDfm(TFile.ReadAllBytes(Edit.FilePath)) then Exit(BinaryDfmText(Edit.FilePath, Edit.OldName))
+        else Exit(Format('index out of date for %s:%d (no "%s" at column %d) -- save and reindex, then retry',
           [Edit.FilePath, Edit.Line, Edit.OldName, Edit.Col]));
     end;
   finally

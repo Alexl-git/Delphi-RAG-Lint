@@ -139,6 +139,7 @@ uses
   , DRagLint.Lint.SchemaRules
   , DRagLint.LSP.TypeFacts
   , DRagLint.V220.TypedFacts
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 const
@@ -1142,7 +1143,7 @@ begin
   end;
 end;
 
-{ One text .dfm; a binary one gives nothing. }
+{ One .dfm; a damaged binary one gives nothing. }
 function ReadForm(const ADfm: string): TSchemaForm;
 var
   Bytes : TBytes;
@@ -1150,7 +1151,7 @@ var
   Parsed: TParseResult;
 begin
   Result:= Default(TSchemaForm);
-  Bytes := TFile.ReadAllBytes(ADfm);
+  Bytes := ReadFormBytes(ADfm);
   if (Length(Bytes) = 0) or (Bytes[0] = BINARY_DFM_BYTE) or (Bytes[0] = Ord('T')) then Exit;
   Bytes := EnsureUtf8Bytes(Bytes);
   Parser:= TDFMParser.Create;

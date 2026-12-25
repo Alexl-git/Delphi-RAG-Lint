@@ -97,8 +97,9 @@ type
     /// files regardless of name.</summary>
     SqlOnlyMS: Boolean;
     /// <summary>Maximum file size in KB that the indexer will hand to the
-    /// tree-sitter parser. Files exceeding this threshold are silently skipped
-    /// with a SKIP warning to stdout. 0 = no limit (unlimited).
+    /// tree-sitter parser. Files exceeding this threshold are skipped
+    /// with a warning. 0 = no limit (unlimited). 2.7: a form file counts as text
+    /// without the data of its pictures.
     /// Default via Create: 2048 (2 MB). Applies to all parsed extensions
     /// (.pas, .inc, .dfm, .sql).</summary>
     /// <remarks>The guard exists because tree-sitter recurses on large flat

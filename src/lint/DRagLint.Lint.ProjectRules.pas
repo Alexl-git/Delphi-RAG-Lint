@@ -3298,7 +3298,7 @@ var
     SL:= TStringList.Create;
     try
       try
-        SL.LoadFromFile(Dfm);
+        SL.AddStrings(ReadSourceFileLines(Dfm));
       except  // dl:ok bare-except@9e0f, try-except-swallowed@9e0f -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         { A .dfm that cannot be read demotes nothing. Silently: this runs on a
           handful of findings and a read error here is not the user's question. }
@@ -3372,9 +3372,9 @@ var
     Names:= TStringList.Create;
     try
       try
-        SL.LoadFromFile(Dfm);
+        SL.AddStrings(ReadSourceFileLines(Dfm));
       except  // dl:ok bare-except@f022, try-except-swallowed@f022 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
-        { A .dfm that cannot be read -- a binary TPF0 form included -- yields no
+        { A .dfm that cannot be read yields no
           members, exactly as it yielded no match before. }
         Exit;
       end;

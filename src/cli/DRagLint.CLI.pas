@@ -15038,8 +15038,8 @@ end;
 /// the identifier (case-insensitively, as a substring: conservative).</returns>
 /// <remarks>A TEXT form file is not a skip here: the rename engine rewrites its
 /// `OnClick = Handler` rows with the .pas edits, and NamingFixReferencedByUnindexedForm
-/// skips any other row naming the symbol. A binary one is opaque to the
-/// index, so the rename could not be proved complete and is skipped.</remarks>
+/// skips any other row naming the symbol. A binary one is never
+/// rewritten, so the rename would not be complete and is skipped.</remarks>
 function NamingFixReferencedByBinaryForm(const AFinding: TLintFinding): Boolean;
 var
   Ext, FormFile, Ident, Body: string;

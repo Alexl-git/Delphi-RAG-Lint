@@ -111,7 +111,7 @@ function Utf8CharColToByteCol(const ASource: TBytes; ALineStart, ACharCol: Integ
 /// <remarks>
 /// TFile.ReadAllBytes' own exceptions (file missing / unreadable) propagate unchanged. GitHub #16 (1.52): TFile.ReadAllLines(APath, TEncoding.ANSI) kept a UTF-8 BOM as the
 /// text (three ANSI characters) and decoded every UTF-8 character as two ANSI ones, so context printed
-/// mojibake for a unit saved as UTF-8. Thread-safe. Pinned by tests\autotest\run_v152_GH16.ps1.
+/// mojibake for a unit saved as UTF-8. 2.7: a .dfm / .fmx in binary form gives its text, whose lines the index names. Thread-safe. Pinned by tests\autotest\run_v152_GH16.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.DeclText.TDeclTextReader.LinesOf (DRagLint.Core.DeclText.pas), DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines (DRagLint.Core.LiveDocs.pas), DRagLint.Doc.Drift.FileLinesCached (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.ReadDeclLineRaw (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.SourceLines (DRagLint.Doc.Facts.pas) (+26 more)</para>
 /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
@@ -169,7 +169,9 @@ implementation
 
 uses
   System.Math,
-  System.IOUtils;
+  System.IOUtils,
+  System.StrUtils,
+  DRagLint.Core.FormText;
 const
   CP_ANSI_LATIN = 1252; { Windows-1252, the ANSI fallback for bytes that are not valid UTF-8 }
 
@@ -337,15 +339,23 @@ begin
   Result:= I - ALineStart + 1 + (ACharCol - 1 - Units);
 end;
 
+{ The bytes of APath as the indexer parses them: UTF-8, and of a binary form file its text, whose lines the index names. }
+function SourceBytesAsParsed(const APath: string): TBytes;
+begin
+  TryReadSourceBytes(APath, Result);
+  var Text: TBytes;
+  var Error: string;
+  if IsBinaryForm(Result) and MatchText(ExtractFileExt(APath), ['.dfm', '.fmx']) and BinaryFormToText(Result, Text, Error) then Result:= Text;
+  Result:= EnsureUtf8Bytes(Result);
+end;
+
 function ReadSourceFileLines(const APath: string): TArray<string>;
 var
   Lines: TStringList;
 begin
   Lines:= TStringList.Create;
   try
-    var LBytes: TBytes;
-    TryReadSourceBytes(APath, LBytes);
-    Lines.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(LBytes));
+    Lines.Text:= TEncoding.UTF8.GetString(SourceBytesAsParsed(APath));
     Result:= Lines.ToStringArray;
   finally
     Lines.Free;
@@ -354,9 +364,7 @@ end; // function
 
 function ReadSourceFileText(const APath: string): string;
 begin
-  var LBytes: TBytes;
-  TryReadSourceBytes(APath, LBytes);
-  Result:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(LBytes));
+  Result:= TEncoding.UTF8.GetString(SourceBytesAsParsed(APath));
 end; // function
 
 function CanReadSource(const APath: string): Boolean;

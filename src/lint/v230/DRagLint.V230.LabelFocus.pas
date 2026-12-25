@@ -45,6 +45,7 @@ uses
   , DRagLint.Lint.Config
   , DRagLint.V151.DFMB.Support
   , DRagLint.V154.DFM.Support
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 class procedure TV230LabelFocusRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -65,7 +66,7 @@ begin
   if (ACtx.DfmPath = '') or not ACtx.Wants(RULE_LABEL_FOCUS) then Exit;
   var Model: TDfmModel;
   try
-    Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(TFile.ReadAllBytes(ACtx.DfmPath)));
+    Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(ReadFormBytes(ACtx.DfmPath)));
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-12-21 LABELFOCUS23: an unreadable form file keeps the rule silent: no finding beats a false finding
     Exit;
   end;
