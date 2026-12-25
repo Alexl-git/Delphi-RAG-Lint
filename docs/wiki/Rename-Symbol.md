@@ -61,7 +61,7 @@ from it. A same-named handler declared on any other form is left untouched, and
 so is its `.dfm` binding. The `.dfm` event bindings (`OnClick = Button1Click`)
 that point at the renamed handler are rewritten with the declaration, again only
 for the owner form and the forms inheriting from it. `--apply` keeps each file's
-encoding, BOM and line breaks. A BINARY `.dfm` of the owner form that holds the name as an identifier refuses every form of the verb (exit 2, naming the file), because event bindings are rewritten in text `.dfm` files only. A binary `.dfm` of a descendant form, or a text `.dfm` that is not in the index, is noted on a preview and refuses `--apply` (`dfm-not-rewritten`): a form that no longer loads is no compile error.
+encoding, BOM and line breaks. A BINARY `.dfm` of the owner form that holds the name as an identifier refuses every form of the verb (exit 2, naming the file), because event bindings are rewritten in text `.dfm` files only. Since 2.7 the index holds the bindings of binary forms too, so a binary `.dfm` of any other form whose event binding would have to change refuses the same way. A binary `.dfm` of a descendant form that holds the name elsewhere, or a text `.dfm` that is not in the index, is noted on a preview and refuses `--apply` (`dfm-not-rewritten`): a form that no longer loads is no compile error.
 
 ## What --apply proves
 A rename that compiles can still bind differently, and dcc cannot see it. So `--apply` walks every identifier token of the

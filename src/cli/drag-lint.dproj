@@ -205,6 +205,7 @@
         <DCCReference Include="..\core\DRagLint.Core.UsesInsert.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DfmLoad.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.TextBlocks.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.FormText.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.MissingUses.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedEnumValue.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedGlobal.pas"/>

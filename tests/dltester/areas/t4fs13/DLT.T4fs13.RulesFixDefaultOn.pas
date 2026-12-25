@@ -238,9 +238,10 @@ begin
 end;
 
 /// <summary>The runners' binary .dfm: TPF0 header then the handler name as a length-prefixed string.</summary>
+/// <remarks>The property is no event (On*): the rule leaves the case of a bound handler alone, since 2.7 in a binary form too.</remarks>
 function BinaryDfm: TBytes;
 begin
-  Result:= TEncoding.ASCII.GetBytes('TPF0') + [$08] + TEncoding.ASCII.GetBytes('TfrmMain') + [$00, $07] + TEncoding.ASCII.GetBytes('OnClick') +  // dl:ok magic-literal@6dfb -- REVIEWED 2026-12-09 DTEST4F: literal copied from the runner check or fixture
+  Result:= TEncoding.ASCII.GetBytes('TPF0') + [$08] + TEncoding.ASCII.GetBytes('TfrmMain') + [$00, $07] + TEncoding.ASCII.GetBytes('Handler') +
     [$06, $10] + TEncoding.ASCII.GetBytes('queryAfterScroll') + [$00, $00];  // dl:ok magic-literal@65f7 -- REVIEWED 2026-12-09 DTEST4F: literal copied from the runner check or fixture
 end;
 

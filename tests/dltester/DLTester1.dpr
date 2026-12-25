@@ -708,6 +708,7 @@ uses
   DLT.V260efffree26.PointerWrites in 'areas\v260efffree26\DLT.V260efffree26.PointerWrites.pas',
   DLT.Area.V270extr27 in 'areas\v270extr27\DLT.Area.V270extr27.pas',
   DLT.V270extr27.StoredFacts in 'areas\v270extr27\DLT.V270extr27.StoredFacts.pas',
+  DLT.V270extr27.BinaryForms in 'areas\v270extr27\DLT.V270extr27.BinaryForms.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',

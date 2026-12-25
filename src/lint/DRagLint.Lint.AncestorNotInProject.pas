@@ -83,6 +83,7 @@ uses
   , System.Classes
   , System.IOUtils
   , System.Generics.Collections
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 type
@@ -94,7 +95,7 @@ const
   MAX_HEAD_LINES = 8;
   BINARY_DFM_MARK = #$FF;
 
-{ The root class of a text form file, '' when absent, binary or unreadable. }
+{ The root class of a text form file, '' when absent or unreadable. }
 function FormRootClass(const APath: string): string;
 var
   Reader: TStreamReader;
@@ -104,7 +105,8 @@ var
 begin
   Result:= '';
   try
-    Reader:= TStreamReader.Create(APath, TEncoding.ANSI, False);
+    Reader:= TStreamReader.Create(TBytesStream.Create(ReadFormBytes(APath)), TEncoding.ANSI, False);
+    Reader.OwnStream;
     try
       N:= 0;
       while (not Reader.EndOfStream) and (N < MAX_HEAD_LINES) do

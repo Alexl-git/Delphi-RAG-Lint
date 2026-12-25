@@ -675,6 +675,7 @@ uses
   , System.Math
   , DRagLint.Core.FileTime
   , DRagLint.Parser.DfmNav
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 const
@@ -800,8 +801,8 @@ var
   Head: TBytes;
 begin
   if not TFile.Exists(APath) then Exit;
-  Head:= TSourceFile.ReadAllBytes(APath);
-  // A binary .dfm starts with the TPF0 signature; it has no text tree to read.
+  Head:= ReadFormBytes(APath);
+  // A damaged binary .dfm keeps the TPF0 signature; it has no text tree to read.
   if (Length(Head) >= Length(BINARY_DFM_SIGNATURE)) and (TEncoding.ANSI.GetString(Head, 0, Length(BINARY_DFM_SIGNATURE)) = BINARY_DFM_SIGNATURE) then Exit;
   LoadFromLines(DfmNavLinesFromBytes(Head));
 end;

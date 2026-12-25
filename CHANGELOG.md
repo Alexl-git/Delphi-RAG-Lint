@@ -26,6 +26,8 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - ORM units: tables and columns named with a reserved word of Delphi (`LABEL`, `TYPE`) or Firebird (`ORDER`, `DATE`) gave units that did not compile or SQL that failed. Delphi names get `&`, Firebird names double quotes; all other names are written as before. A column named `CREATE` is refused.
 
 ### Index and call resolution
+- **Forms saved in binary form are in the index now.** Old Delphi versions save a `.dfm` that way unless told otherwise; until now such a form had no rows, so its event handlers looked unused. Find callers, unused code, form wiring and the form rules see them. Places are the lines the IDE shows after View as Text. `rename` refuses, and names the file, when a binary form would need a change. A damaged form is named and the run goes on.
+- A form that is larger than the parse limit (2048 KB) only because of its pictures is indexed too.
 - More routines are known to change nothing outside themselves ("effect-free"), so rules that ask for it are surer: memory a routine allocates for itself, `Inc` / `SetLength` of a local, code in inactive `{$IF}` branches and the text of multi-line strings no longer count as an effect.
 - A field of a generic record or class has its real type at the place where it is used: `Pair.Value` of a `TPair<string, TFoo>` is a `TFoo`.
 - `with` over a type that is another name of a record finds the members of that record.

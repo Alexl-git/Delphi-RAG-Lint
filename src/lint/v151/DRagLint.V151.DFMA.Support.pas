@@ -660,6 +660,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Core.Encoding
   , DRagLint.Parser.Delphi13
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 const
@@ -799,11 +800,11 @@ begin
   Result.Path:= APath;
   if (APath = '') or not FileExists(APath) then Exit;
   try
-    Raw:= TSourceFile.ReadAllBytes(APath);
+    Raw:= ReadFormBytes(APath);
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-14 v151 DFM-A: unreadable or unparseable file means the rule stays silent: no finding beats a false finding
     Exit;
   end;
-  { A binary form file starts with the filer signature TPF0 (or a resource header). }
+  { A damaged binary form file starts with the filer signature TPF0 (or a resource header). }
   if (Length(Raw) >= Length(BINARY_DFM_SIG)) and CompareMem(@Raw[0], @BINARY_DFM_SIG[0], Length(BINARY_DFM_SIG)) then Exit;
   if (Length(Raw) > 0) and (Raw[0] = RES_HEADER_FIRST_BYTE) then Exit;
   Lines:= DfmNavLinesFromBytes(Raw);

@@ -112,6 +112,7 @@ uses
   , DRagLint.Core.Encoding
   , DRagLint.V151.CMP.Support
   , DRagLint.V165.RCA
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 const
@@ -128,7 +129,6 @@ const
   UTF8_LEN_3 = 3;
   UTF8_LEN_4 = 4;
   BOM_CODE_POINT = $FEFF;
-  BINARY_DFM_SIGNATURE: array[0..3] of Byte = ($54, $50, $46, $30);  { TPF0 }
   BOM_UTF8: array[0..2] of Byte = ($EF, $BB, $BF);
   BOM_UTF16LE: array[0..1] of Byte = ($FF, $FE);
   BOM_UTF16BE: array[0..1] of Byte = ($FE, $FF);
@@ -638,7 +638,7 @@ begin
   Result:= nil;
   if Length(ABytes) = 0 then Exit;
   var LIsDfm: Boolean:= SameText(ExtractFileExt(AFilePath), '.dfm');
-  if LIsDfm and StartsWithBytes(ABytes, BINARY_DFM_SIGNATURE) then Exit;
+  if LIsDfm and IsBinaryForm(ABytes) then Exit;
   if (not LIsDfm) and RuleOn(ACtx, RULE_UTF8_NO_BOM) then Result:= CheckUtf8WithoutBom(AFilePath, ABytes);
   if RuleOn(ACtx, RULE_NON_ASCII) then Result:= Result + CheckNonAscii(AFilePath, ABytes);
 end;

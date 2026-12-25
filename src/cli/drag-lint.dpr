@@ -1040,7 +1040,8 @@ uses
   DRagLint.V270.BareFree in '..\lint\v270\DRagLint.V270.BareFree.pas',
   DRagLint.V270.MemberHides in '..\lint\v270\DRagLint.V270.MemberHides.pas',
   DRagLint.Core.TextBlocks in '..\core\DRagLint.Core.TextBlocks.pas',
-  DRagLint.Diagnostics.TestUnits in '..\diagnostics\DRagLint.Diagnostics.TestUnits.pas';
+  DRagLint.Diagnostics.TestUnits in '..\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
+  DRagLint.Core.FormText in '..\core\DRagLint.Core.FormText.pas';
 
 begin
   {$IFDEF DL_EUREKALOG}
