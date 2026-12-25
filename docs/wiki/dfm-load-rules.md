@@ -27,7 +27,7 @@ object dxRibbon1: TdxRibbon
 end
 ```
 
-Silent: one published declaration anywhere in the chain is enough; a name that `DefineProperties` streams; the unlabelled
+Silent: one published declaration anywhere in the chain is enough; a name that `DefineProperties` streams, also one a helper composes from a literal (`DefineColorProperty('Color', AFiler, ...)` streams `ColorType`); the unlabelled
 first section of a class; a form file whose own class is no component (nobody loads it).
 
 ## dfm-invalid-property-value
@@ -66,3 +66,6 @@ source declares in a conditional branch the index did not take is not reported.
 JVCL test tree): 32 findings, all true. 27 were confirmed by loading the form, or the property on the same class, with
 `TReader`, which raised the error the rule names; the other 5 by reading the source of the class the form uses. The two new
 rules are OFF because few different patterns were found.
+
+The DevExpress VCL sources (1500 form files) give no finding from the three rules. A first pass over 228 of them gave
+14, all false (`TcxStyle` colour properties built by a helper); they are silent now.

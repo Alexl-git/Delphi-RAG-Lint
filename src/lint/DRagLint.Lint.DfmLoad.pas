@@ -124,6 +124,7 @@ uses
   , System.Classes
   , System.Math
   , System.Generics.Collections
+  , System.RegularExpressions
   , DRagLint.Core.UsesInsert { TUsesText.SameUnit -- a unit written with or without its scope prefix }
   ;
 
@@ -138,6 +139,7 @@ type
   strict private
     FNames   : TStringList;
     FStreamed: TStringList;
+    FPrefixes: TStringList;
   public
     Sym   : TSymbol;
     Store : ISymbolStore;
@@ -149,6 +151,8 @@ type
     { Every member name; the names DefineProperties streams. Sorted, any case. }
     property Names: TStringList read FNames;
     property Streamed: TStringList read FStreamed;
+    { Literals DefineProperties hands to a helper with the filer: the helper composes the names from them. }
+    property Prefixes: TStringList read FPrefixes;
   end;
 
   TPropState = (psAbsent, psHidden, psPublished);
@@ -170,7 +174,7 @@ type
   end;
 
   { Classes, properties and types as a form unit sees them, over the project and the library index. }
-  TDfmClasses = class
+  TDfmClasses = class  // dl:ok high-response@e5d5 -- DFMVALUE27: one reader of the .dfm class chain shared by three rules; splitting it would make them disagree about which class a name means
   strict private
     FStore, FLib: ISymbolStore;
     FNodes      : TObjectDictionary<string, TClassNode>;
@@ -186,6 +190,7 @@ type
     function KeyOf(const AStore: ISymbolStore; AId: Int64): string;
     function LiteralsOf(const AStore: ISymbolStore; AFileId: Int64): TArray<TStringLiteral>;
     procedure AddStreamedNames(const AOwner: TSymbol; ANode: TClassNode; ASeen: TList<Int64>);
+    procedure AddHelperPrefixes(const AOwner: TSymbol; ANode: TClassNode);
     procedure FillMembers(ANode: TClassNode);
     procedure LinkParents(ANode: TClassNode);
     function NewNode(const AStore: ISymbolStore; const ASym: TSymbol): TClassNode;
@@ -266,11 +271,13 @@ begin
   Store    := AStore;
   FNames   := NameList;
   FStreamed:= NameList;
+  FPrefixes:= NameList;
 end;
 
 destructor TClassNode.Destroy;
 begin
   FStreamed.Free;
+  FPrefixes.Free;
   FNames   .Free;
   inherited;
 end;
@@ -361,11 +368,26 @@ begin
   for var Lit: TStringLiteral in LiteralsOf(ANode.Store, AOwner.FileId) do
     if InRange(Lit.StartLine, AOwner.ImplStartLine, AOwner.ImplEndLine) and (Trim(Lit.Text) <> '') then
       ANode.Streamed.Add(Trim(Lit.Text));
+  AddHelperPrefixes(AOwner, ANode);
   for var Edge: TCallEdge in ANode.Store.GetCallEdgesFromSymbol(AOwner.Id) do
   begin
     var Callee: TSymbol:= ANode.Store.GetSymbolById(Edge.TargetSymbolId);
     if SameText(Callee.Name, AOwner.Name) then AddStreamedNames(Callee, ANode, ASeen);
   end;
+end;
+
+{ `FColor.DefineColorProperty('Color', AFiler, HasColor)` (DevExpress TcxStyle) streams ColorType and ColorValue: the
+  literal is only the front of the names. Read from the source, so no call into a record field has to resolve.
+  DefineProperty and DefineBinaryProperty take the whole name and give no prefix. }
+procedure TDfmClasses.AddHelperPrefixes(const AOwner: TSymbol; ANode: TClassNode);
+const
+  HELPER_CALL = '(?i)\b(?!Define(?:Binary)?Property\b)\w+\s*\(\s*''(\w+)''\s*,\s*\w*Filer\b';
+begin
+  var Body: TSymbol:= AOwner;
+  Body.StartLine:= AOwner.ImplStartLine;
+  Body.EndLine  := AOwner.ImplEndLine;
+  for var M: TMatch in TRegEx.Matches(string.Join(sLineBreak, SourceOf(ANode.Store, Body)), HELPER_CALL) do
+    ANode.Prefixes.Add(M.Groups[1].Value);
 end;
 
 procedure TDfmClasses.FillMembers(ANode: TClassNode);
@@ -521,6 +543,8 @@ begin
   while ANode <> nil do
   begin
     if ANode.Streamed.IndexOf(AName) >= 0 then Exit(True);
+    for var Prefix: string in ANode.Prefixes do
+      if (Length(AName) > Length(Prefix)) and AName.StartsWith(Prefix, True) then Exit(True);
     ANode:= ANode.Parent;
   end;
   Result:= False;

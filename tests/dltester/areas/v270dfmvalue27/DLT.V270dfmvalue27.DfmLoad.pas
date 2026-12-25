@@ -51,8 +51,8 @@ const
   CBadValues: array[0..7] of string = ('BadEnum', 'BadBool', 'BadNumber', 'BadSet', 'BadAlias', 'BadPath', 'BadInherited', 'BadRoot');
   COkValues: array[0..16] of string = ('OkEnum', 'OkCase', 'OkAliasType', 'OkSet', 'OkEmptySet', 'OkValueAlias', 'OkTwoTypes', 'OkRange',
     'OkInt', 'OkHoles', 'OkStreamed', 'OkUnknownChain', 'OkItems', 'OkRestated', 'OkStale', 'OkNestedInAncestor', 'OkOtherBranchValue');
-  CBadProps: array[0..2] of string = ('BadPublic', 'BadProtected', 'BadPrivate');
-  COkProps: array[0..5] of string = ('OkStreamedPublic', 'OkHiddenAgain', 'OkUnlabelled', 'OkUnknownPublic', 'OkRedeclared', 'OkOtherBranch');
+  CBadProps: array[0..3] of string = ('BadPublic', 'BadProtected', 'BadPrivate', 'BadBesideHelper');
+  COkProps: array[0..6] of string = ('OkHelperPrefix', 'OkStreamedPublic', 'OkHiddenAgain', 'OkUnlabelled', 'OkUnknownPublic', 'OkRedeclared', 'OkOtherBranch');
   CBadClasses: array[0..2] of string = ('BadItemClass', 'BadNoClass', 'BadInline');
   COkClasses: array[0..4] of string = ('OkComp', 'OkRegisteredAlias', 'OkTypeAlias', 'OkTwoClasses', 'OkBroken');
 
@@ -207,6 +207,9 @@ const
     procedure TBase.DefineProperties(AFiler: Pointer);
     begin
       Define(AFiler, 'Hand');
+      { the DevExpress shape: a helper composes the streamed names from the literal }
+      DefineColorProperty('Tint', AFiler, True);
+      DefineProperty('Raw', AFiler, True);
     end;
     initialization
       RegisterClassAlias(1, 'TRenamed');
@@ -362,6 +365,13 @@ const
 
   CPropsDfm = '''
     object PropsForm: TPropsForm
+      object OkHelperPrefix: TComp
+        TintType = 1
+        TintValue = 2
+      end
+      object BadBesideHelper: TComp
+        RawType = 1
+      end
       object BadPublic: TComp
         PublicSide = sdTop
       end

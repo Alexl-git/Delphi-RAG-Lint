@@ -254,7 +254,7 @@ uses
   DRagLint.Index.Glob,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.Encoding, DRagLint.Core.FileTime,
-  DRagLint.Lint.DfmLoad, { the three rules that ask whether TReader gets through a .dfm }
+  DRagLint.Lint.DfmLoad, { the three rules that ask whether TReader gets through a .dfm }  // dl:ok uses-global-census@2114 -- DFMVALUE27: the dispatcher names the rule id consts that travel with their collectors in DfmLoad
   DRagLint.Core.Versions, { CompareDottedVersions -- the resolver-version gate of InitSectionInfo (145 lane lf) }
   DRagLint.Report.CycleEdge, { BareUsesBinding / ProjectUnitScopes -- circular-uses binds a bare
                                uses name exactly as the cycles graph does (A3-b) }
