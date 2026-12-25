@@ -63,7 +63,7 @@ const
   SERVE_MS = 180000;
   NOTHING = '(?m)^  \w';     { any link }
 
-  CASES: array[0..37] of TLinkCase = (
+  CASES: array[0..40] of TLinkCase = (
     (Id: 'msg_named'; From: 'SendNamed'; Must: '(?m)^  message posted APP_REFRESH_LOCAL -> uLinks\.TfrmLinks\.AppRefresh  uLinks\.pas:\d+  \[line \d+\](  \.\.)?\r?$'; MustNot: 'low|uOrders'),
     (Id: 'msg_perform'; From: 'SendPerform'; Must: '(?m)^  message sent APP_REFRESH_LOCAL -> uLinks\.TfrmLinks\.AppRefresh '; MustNot: 'low|posted'),
     (Id: 'msg_perform_other'; From: 'SendPerformOther'; Must: 'sent WM_USER \+ 6 -> uOrders\.TfrmOrders\.\w+ '; MustNot: 'uMain|uFolders'),
@@ -74,9 +74,12 @@ const
     (Id: 'msg_window_unknown'; From: 'SendUnknownWindow'; Must: 'posted WM_USER\+6 -> \?  \[line \d+\]  \(the window is only known at run time: AWnd\)'; MustNot: ''),
     (Id: 'msg_window_candidates'; From: 'SendUnknownWindow'; Must: '(?s)uMain\.TfrmMain\.WMUser6[^\r\n]*  low  \(candidate.*uOrders\.TfrmOrders\.\w+[^\r\n]*  low '; MustNot: 'WMUser8|AppRefresh'),
     (Id: 'msg_number_unknown'; From: 'SendRunTimeNumber'; Must: 'posted FMsg -> \?  \[line \d+\]  \(the message number is only known at run time\)'; MustNot: 'uLinks\.TfrmLinks\.\w+ .*\[line'),
-    (Id: 'msg_other_window'; From: 'SendToMemo'; Must: '(?m)^  message WM_CLOSE to TMemo  \(no handler in the project\)'; MustNot: 'WMCloseLocal'),
+    (Id: 'msg_other_window'; From: 'SendToMemo'; Must: '(?m)^  message WM_CLOSE to TMemo  \(no message method in the project\)'; MustNot: 'WMCloseLocal'),
     (Id: 'msg_dead_code'; From: 'SendDead'; Must: 'uLinks\.TfrmLinks\.SendDead  uLinks'; MustNot: 'WMCloseLocal'),
-    (Id: 'msg_no_handler'; From: 'SendNoHandler'; Must: 'WM_USER\+99 to TfrmLinks  \(no handler in the project\)'; MustNot: '->'),
+    (Id: 'msg_no_handler'; From: 'SendNoHandler'; Must: 'WM_USER\+99 to TfrmLinks  \(no message method in the project\)'; MustNot: '->'),
+    (Id: 'msg_unknown_none'; From: 'SendUnknownNoHandler'; Must: '(?m)^  message WM_USER\+99 to AWnd  \(no message method in the project\)'; MustNot: '\?|low'),
+    (Id: 'msg_control'; From: 'SendToControl'; Must: '(?m)^  message EM_SETSEL to AWnd  \(no message method'; MustNot: '\?'),
+    (Id: 'tmr_self_parameter'; From: 'uLinks.StartWith'; Must: 'tmrOff after 2000 ms -> uLinks\.TfrmLinks\.tmrOffTimer '; MustNot: 'low|medium'),
     (Id: 'msg_with'; From: 'SendInWith'; Must: 'posted WM_USER\+6 -> uOrders\.TfrmOrders\.'; MustNot: 'uMain|uFolders'),
     (Id: 'msg_local'; From: 'SendHandleInLocal'; Must: 'posted WM_USER\+6 -> uOrders\.TfrmOrders\.\w+ .*  medium'; MustNot: 'uMain|uFolders'),
     (Id: 'tmr_off'; From: 'TimerOff'; Must: 'uLinks\.TfrmLinks\.TimerOff  uLinks'; MustNot: NOTHING),

@@ -28,7 +28,7 @@ const
 type
   /// <summary>Finds the receivers of window messages.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them.</remarks>
-  TFlowMessages = class  // dl:ok high-response@0000 -- REVIEWED 2026-12-25 FLOW28: one lookup from a send to its handlers
+  TFlowMessages = class  // dl:ok high-response@b72c -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
   strict private type
     THandler = record
       RoutineId: Int64;
@@ -86,7 +86,6 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.RegularExpressions
-  , DRagLint.Core.Interfaces
   , DRagLint.Core.Model
   , DRagLint.V151.CMP.Support
   , DRagLint.V210.Ast
@@ -179,6 +178,10 @@ const
   EXTRA_LINES = 2;
   DIRECTIVE = '(?is)\b%s\b\s*(?:\([^)]*\))?[^;]*;.*?\bmessage\s+([^;]+);';
 
+  { messages to the controls of Windows: a list box, an edit, a tool bar .. }
+  CONTROL_MESSAGES: array[0..15] of string = ('EM_', 'LVM_', 'TVM_', 'CB_', 'LB_', 'BM_', 'TB_', 'TCM_', 'PBM_', 'SB_', 'HDM_', 'STM_', 'TTM_',
+    'UDM_', 'RB_', 'TBM_');
+
   NOTE_WINDOW = 'the window is only known at run time: %s';
   NOTE_NUMBER = 'the message number is only known at run time';
   NOTE_VALUE = 'the value of the message number is not in the index';
@@ -188,6 +191,13 @@ const
   NOTE_BELOW = 'candidate: only when the window is of this class';
   NOTE_MORE = '%d more handlers of this number';
   NOTE_WNDPROC = 'WndProc names this message';
+
+{ Whether "no handler" can be said: the value is known, or the name is one of Windows' own controls. }
+function IsJudged(const AKey: string): Boolean;
+begin
+  Result:= AKey.StartsWith(VALUE_MARK);
+  for var LPrefix: string in CONTROL_MESSAGES do Result:= Result or StartsText(LPrefix, AKey);
+end;
 
 constructor TFlowMessages.Create(AScope: TFlowScope);
 begin
@@ -324,11 +334,12 @@ var
   LIsValue: Boolean;
 begin
   Result:= 0;
+  var LNames: TRegEx:= TRegEx.Create('(?i)\b[a-z]+_\w+(\s*\+\s*\$?\w+)?');
   var LFrom: Int64:= AClassId;
   while FScope.FindMember(LFrom, WND_PROC, LMember) do
   begin
     if FPaths.Find(LMember.Id, LRoutine) then
-      for var LMatch: TMatch in TRegEx.Matches(FScope.Text(LRoutine, FPaths.Body(LRoutine)), '(?i)\b[a-z]+_\w+(\s*\+\s*\$?\w+)?') do
+      for var LMatch: TMatch in LNames.Matches(FScope.Text(LRoutine, FPaths.Body(LRoutine))) do
         if KeyOf(LMatch.Value, FScope.FileIdOf(LRoutine), LIsValue) = AKey then Exit(LMember.Id);
     var LChain: TArray<Int64>:= FScope.ChainOf(LMember.ClassId);
     if Length(LChain) < 2 then Exit;
@@ -344,12 +355,11 @@ begin
   begin
     if (LHandler.Key <> AKey) or TArray.Contains<Int64>(ASkip, LHandler.RoutineId) then Continue;
     var LOutside: string:= FScope.OutsideOf(LHandler.ClassId);
-    var LFits: Boolean:= not AWindow.Known;
-    if AWindow.Known then
-      if AWindow.Owner.ClassId <> 0 then LFits:= (LHandler.ClassId <> AWindow.Owner.ClassId) and FScope.DescendsFrom(LHandler.ClassId, AWindow.Owner.ClassId)
-      else LFits:= MatchText(AWindow.Owner.Name, WIDE_TYPES) or SameText(AWindow.Owner.Name, LOutside) or
+    var LFits: Boolean:= if AWindow.Owner.ClassId <> 0 then
+      (LHandler.ClassId <> AWindow.Owner.ClassId) and FScope.DescendsFrom(LHandler.ClassId, AWindow.Owner.ClassId)
+      else MatchText(AWindow.Owner.Name, WIDE_TYPES) or SameText(AWindow.Owner.Name, LOutside) or
         MatchText(AWindow.Owner.Name, FORM_TYPES) and EndsText('Form', LOutside);
-    if LFits then Result:= Result + [LHandler.RoutineId];
+    if LFits or not AWindow.Known then Result:= Result + [LHandler.RoutineId];
   end;
 end;
 
@@ -382,6 +392,8 @@ begin
   var LLink: TFlowLink:= ABase;
   if not AWindow.Known then
   begin
+    { whatever the window is: no code of the project waits for this number }
+    if IsJudged(AKey) and (CandidatesOf(AWindow, AKey, nil) = nil) then Exit(False);
     LLink.Confidence:= fcUnknown;
     LLink.Note:= Format(NOTE_WINDOW, [AWindow.Shown]);
     ALinks.Add(LLink);
@@ -488,7 +500,7 @@ begin
       LWindow.Known:= LWindow.Owner.Known;
     end;
     if Connect(LLink, LWindow, LKey, ALinks) then Exit(True);
-    if LIsValue then TFlowOutside.Add(AOutside.Messages, Format(TO_WINDOW, [LLink.Via, LWindow.Owner.Name]))
+    if IsJudged(LKey) then TFlowOutside.Add(AOutside.Messages, Format(TO_WINDOW, [LLink.Via, if LWindow.Known then LWindow.Owner.Name else LWindow.Shown]))
     else
     begin
       LLink.Note:= NOTE_VALUE;

@@ -53,7 +53,7 @@ type
 
   /// <summary>Answers what the routines of one project start.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them. A routine is read once.</remarks>
-  TFlowGraph = class  // dl:ok high-response@0000 -- REVIEWED 2026-12-25 FLOW28: one graph, its parts are the link kinds
+  TFlowGraph = class  // dl:ok high-response@3ec9 -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
   strict private type
     TEdge = record
       TargetId: Int64;
@@ -102,7 +102,6 @@ uses
   , System.StrUtils
   , System.Generics.Defaults
   , System.Math
-  , DRagLint.Core.Model
   , DRagLint.Lint.Config
   , DRagLint.V151.Api
   , DRagLint.V210.Ast
@@ -140,12 +139,6 @@ const
   NOTE_RECEIVER = 'the class of %s is only known at run time; %d project routine(s) have this name';
   VIA_READ = 'reads %s';
   VIA_WRITE = 'writes %s';
-
-{ TTimer(..): a name spelled like a type }
-function IsTypeName(const AName: string): Boolean;
-begin
-  Result:= (Length(AName) > 1) and (AName[1] = 'T') and CharInSet(AName[2], ['A'..'Z']);
-end;
 
 constructor TFlowRoutine.Create(AId: Int64; const AName, APath: string; ALine: Integer);
 begin
@@ -441,6 +434,13 @@ begin
   end;
 end;
 
+function IsSameWay(const ALeft, ARight: TFlowLink): Boolean;
+begin
+  Result:= (ALeft.TargetId = ARight.TargetId) and (ALeft.Kind = ARight.Kind) and (ALeft.Confidence = ARight.Confidence);
+  Result:= Result and (ALeft.Time = ARight.Time) and (ALeft.Note = ARight.Note) and (ALeft.DelayMs = ARight.DelayMs);
+  Result:= Result and SameText(ALeft.Target, ARight.Target) and SameText(ALeft.Via, ARight.Via);
+end;
+
 { One row per target and way, in the order they run. }
 class function TFlowGraph.Tidy(ALinks: TList<TFlowLink>): TArray<TFlowLink>;
 begin
@@ -449,16 +449,14 @@ begin
   begin
     var LAt: Integer:= -1;
     for var I: Integer:= 0 to High(Result) do
-      if (Result[I].TargetId = LLink.TargetId) and (Result[I].Kind = LLink.Kind) and (Result[I].Confidence = LLink.Confidence) and
-        (Result[I].Time = LLink.Time) and SameText(Result[I].Target, LLink.Target) and SameText(Result[I].Via, LLink.Via) and
-        (Result[I].Note = LLink.Note) and (Result[I].DelayMs = LLink.DelayMs) then LAt:= I;
+      if IsSameWay(Result[I], LLink) then LAt:= I;
     if LAt < 0 then Result:= Result + [LLink]
     else
     begin
       Inc(Result[LAt].Sites);
       { a second place without a condition: the target can run without it }
       if Result[LAt].Condition <> LLink.Condition then Result[LAt].Condition:= '';
-      if LLink.Line < Result[LAt].Line then Result[LAt].Line:= LLink.Line;
+      Result[LAt].Line:= Min(Result[LAt].Line, LLink.Line);
     end;
   end;
   { the position in the list breaks a tie: a candidate stays behind its line }

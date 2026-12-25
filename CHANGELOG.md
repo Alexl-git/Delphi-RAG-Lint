@@ -7,6 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Command line and MCP server
 - `query find-callers` lists the .dfm events bound to a handler (`OnClick = Button1Click`), marked `[event-binding]`; in the plain form the total says how many of its rows they are. They are not calls: `--calls-only` leaves them out. `find_callers` of the MCP server lists them too and takes `calls_only`.
+- **New verb `flow` (and MCP tool): what can run after a routine**, also where no direct call leads: `PostMessage`, `SendMessage` and `Perform` to `message` methods (by the value of the number and the class of the window), timers to their `OnTimer` handler (text and binary form files), event properties. Each link has its place, the condition around it, the delay and a confidence; work that runs twice is marked; a target only known at run time gets a line. `--to` prints the shortest way to one routine.
 - Six more read-only MCP tools: `uses_audit`, `unit_cycles`, `call_tree`, `type_ancestors`, `helpers_of` and `happens_before`.
 - `mcp-config --home-dir <folder>` wins over the environment variable `CLAUDE_CONFIG_DIR`; it was ignored for Claude Code when the variable was set.
 - `ask` takes a bare routine or form name for `who-calls`, `what-it-calls`, `path`, `touches-tables` and `event-wiring`; a name that one symbol has read "is not in this index". A name of several symbols is refused with the candidates and their places. The case of a name no longer matters in any question that resolves a symbol.

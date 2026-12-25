@@ -30,7 +30,7 @@ type
 
   /// <summary>Finds what timers and event properties run.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them.</remarks>
-  TFlowEvents = class  // dl:ok high-response@0000 -- REVIEWED 2026-12-25 FLOW28: one lookup from a component to its handlers
+  TFlowEvents = class  // dl:ok high-response@5e3b -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
   strict private type
     TBinding = record
       TargetId: Int64;
@@ -126,7 +126,6 @@ implementation
 
 uses
   System.StrUtils
-  , DRagLint.V151.CMP.Support
   , DRagLint.V210.Ast
   , DRagLint.V270.LiveCode
   , DRagLint.Query.Flow.Messages
@@ -334,7 +333,7 @@ begin
 end;
 
 { The component an expression names. An unknown one keeps its name when the text has one: FindComponent('Timer1'). }
-function TFlowEvents.PartOf(ARoutine: TPathRoutine; const ANode: TTSNode; AHops: Integer): TPart;
+function TFlowEvents.PartOf(ARoutine: TPathRoutine; const ANode: TTSNode; AHops: Integer): TPart;  // dl:ok too-many-exit-points@a8b2 -- REVIEWED 2026-12-25 FLOW28: each exit is one case of the lookup
 var
   LMember: TFlowMember;
 begin
@@ -543,7 +542,7 @@ begin
 end;
 
 { The timer an assignment is about. }
-function TFlowEvents.TimerAt(ARoutine: TPathRoutine; const ALeft: TTSNode; out AProperty: string; out APart: TPart): Boolean;
+function TFlowEvents.TimerAt(ARoutine: TPathRoutine; const ALeft: TTSNode; out AProperty: string; out APart: TPart): Boolean;  // dl:ok too-many-exit-points@2728 -- REVIEWED 2026-12-25 FLOW28: each exit is one case of the lookup
 begin
   APart:= Default(TPart);
   AProperty:= '';
@@ -698,7 +697,7 @@ begin
   end;
 end;
 
-function TFlowEvents.TryLinks(ARoutine: TPathRoutine; const ACall: TPathCall; const ANode: TPathNode; const ABase: TFlowLink;
+function TFlowEvents.TryLinks(ARoutine: TPathRoutine; const ACall: TPathCall; const ANode: TPathNode; const ABase: TFlowLink;  // dl:ok too-many-exit-points@2e65 -- REVIEWED 2026-12-25 FLOW28: each exit is one case of the lookup
   ALinks: TList<TFlowLink>): Boolean;
 var
   LLocal: TFlowLocal;

@@ -65,7 +65,7 @@ begin
   begin
     var LText: string:= Format('%d routines are named %s; give the qualified name, or the unit and line:', [Length(LFound), AName]);
     for var LSymbol: TSymbol in LFound do
-      LText:= LText + sLineBreak + Format('  %s  line %d%s', [LSymbol.QualifiedName, LSymbol.StartLine, LSymbol.Signature.Insert(0, '  ')]);
+      LText:= LText + sLineBreak + Format('  %s  line %d%s', [LSymbol.QualifiedName, LSymbol.StartLine, LSymbol.Signature.Insert(0, '  ')]);  // dl:ok concat-in-loop@fe2f -- REVIEWED 2026-12-25 FLOW28: a handful of short lines
     ReportNotFound(AArgs, LText);
   end;
   Result:= (LFound <> nil) and not (AOnlyOne and (Length(LFound) > 1));
@@ -77,7 +77,7 @@ begin
     AddStalenessPairs(AObject, AArgs.DbPath);
     Writeln(JsonDocText(AObject));
   finally
-    AObject.Free;
+    AObject.Free;  // dl:ok free-of-parameter@dac8 -- REVIEWED 2026-12-25 FLOW28: takes ownership of a new object, every call builds it in the argument
   end;
 end;
 

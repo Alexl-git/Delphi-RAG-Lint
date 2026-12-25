@@ -77,8 +77,7 @@ begin
   Result:= FLOW_KIND_NAMES[LLink.Kind].PadRight(KIND_WIDTH);
   var LCarrier: string:= CarrierOf(LLink);
   if LCarrier <> '' then Result:= Result + LCarrier + ' -> ';
-  if AStep.Routine <> nil then Result:= Result + AStep.Routine.Name + GAP + PlaceOf(AStep.Routine)
-  else Result:= Result + (if LLink.Target = '' then '?' else LLink.Target);
+  Result:= Result + (if AStep.Routine <> nil then AStep.Routine.Name + GAP + PlaceOf(AStep.Routine) else if LLink.Target = '' then '?' else LLink.Target);
   Result:= Result + GAP + (if LLink.Sites > 1 then Format('[line %d, x%d]', [LLink.Line, LLink.Sites]) else Format('[line %d]', [LLink.Line]));
   if LLink.Condition <> '' then
     Result:= Result + GAP + (if StartsStr('while ', LLink.Condition) or StartsStr('case ', LLink.Condition) then '' else 'if ') + LLink.Condition;
@@ -104,7 +103,7 @@ begin
   var LOutside: TFlowOutside:= AStep.Routine.Outside;
   if LOutside.LibraryCalls <> nil then ABuilder.AppendLine(LIndent + 'library '.PadRight(KIND_WIDTH) + string.Join(COMMA, LOutside.LibraryCalls));
   if LOutside.Messages <> nil then
-    ABuilder.AppendLine(LIndent + 'message '.PadRight(KIND_WIDTH) + string.Join(COMMA, LOutside.Messages) + GAP + '(no handler in the project)');
+    ABuilder.AppendLine(LIndent + 'message '.PadRight(KIND_WIDTH) + string.Join(COMMA, LOutside.Messages) + GAP + '(no message method in the project)');
 end;
 
 function FlowTreeText(AWalk: TFlowWalk; AOnlyProject: Boolean): string;
@@ -124,7 +123,7 @@ end;
 function FlowPathText(const APath: TArray<TFlowStep>): string;
 begin
   Result:= APath[0].Routine.Name + GAP + PlaceOf(APath[0].Routine) + sLineBreak;
-  for var I: Integer:= 1 to High(APath) do Result:= Result + DupeString(INDENT, I) + LinkText(APath[I]) + sLineBreak;
+  for var I: Integer:= 1 to High(APath) do Result:= Result + DupeString(INDENT, I) + LinkText(APath[I]) + sLineBreak;  // dl:ok concat-in-loop@3fc1 -- REVIEWED 2026-12-25 FLOW28: a handful of short lines
 end;
 
 function FlowUnknownText(AWalk: TFlowWalk): string;

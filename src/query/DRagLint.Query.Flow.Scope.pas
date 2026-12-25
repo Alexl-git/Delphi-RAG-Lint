@@ -49,7 +49,7 @@ type
 
   /// <summary>Types and names of one project.</summary>
   /// <remarks>Not thread-safe. Reads the index, never writes it.</remarks>
-  TFlowScope = class  // dl:ok high-response@0000 -- REVIEWED 2026-12-25 FLOW28: one name lookup with its caches
+  TFlowScope = class  // dl:ok high-response@d266 -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
   strict private type
     TClassRow = record
       Name: string;
@@ -155,6 +155,11 @@ type
     property Paths: TCallPaths read FPaths;
   end;
 
+/// <summary>Whether a name is spelled like a type: TTimer.</summary>
+/// <param name="AName">Bare name.</param>
+/// <returns>True for a T and a capital letter after it.</returns>
+function IsTypeName(const AName: string): Boolean;
+
 implementation
 
 uses
@@ -198,6 +203,11 @@ end;
 function TFlowType.Known: Boolean;
 begin
   Result:= Name <> '';
+end;
+
+function IsTypeName(const AName: string): Boolean;
+begin
+  Result:= (Length(AName) > 1) and (AName[1] = 'T') and CharInSet(AName[2], ['A'..'Z']);
 end;
 
 constructor TFlowScope.Create(APaths: TCallPaths);
@@ -351,7 +361,7 @@ end;
 function TFlowScope.OutsideOf(AClassId: Int64): string;
 begin
   var LChain: TArray<Int64>:= ChainOf(AClassId);
-  Result:= if LChain = nil then '' else FClasses[LChain[High(LChain)]].Outside;
+  Result:= if LChain = nil then '' else FClasses[LChain[High(LChain)]].Outside;  // dl:ok dictionary-get-without-check@1fde -- REVIEWED 2026-12-25 FLOW28: the ids come from this dictionary
 end;
 
 function TFlowScope.DescendsFrom(AClassId, AAncestorId: Int64): Boolean;
@@ -370,7 +380,7 @@ begin
   if (Result.Name = '') or not FByName.TryGetValue(LowerCase(Result.Name), LList) then Exit;
   { a forward declaration and the class itself are two rows of one file: the last one has the members }
   for var LId: Int64 in LList do
-    if FClasses[LId].FileId = AFileId then Result.ClassId:= LId;
+    if FClasses[LId].FileId = AFileId then Result.ClassId:= LId;  // dl:ok dictionary-get-without-check@1b1e -- REVIEWED 2026-12-25 FLOW28: the ids come from this dictionary
   if Result.ClassId = 0 then
   begin
     for var LId: Int64 in LList do
@@ -491,7 +501,8 @@ begin
   Result:= Default(TFlowType);
   var LFile: Int64:= FileIdOf(ARoutine);
   var LSelf: Int64:= ClassOf(ARoutine.Id);
-  if SameText(AName, WORD_SELF) then
+  { a plain routine can have a parameter named Self }
+  if SameText(AName, WORD_SELF) and not FindLocal(ARoutine, AName, LLocal) then
   begin
     Result.ClassId:= LSelf;
     Result.Name:= ClassName(LSelf);
@@ -543,7 +554,7 @@ begin
   if LEntity.NodeType = V210_IDENT then
   begin
     var LCast: TFlowType:= TypeNamed(LName, FileIdOf(ARoutine));
-    if (LCast.ClassId <> 0) or ((Length(LName) > 1) and (LName[1] = 'T') and CharInSet(LName[2], ['A'..'Z']) and
+    if (LCast.ClassId <> 0) or (IsTypeName(LName) and
       (Length(V210Args(ANode)) = 1) and not TypeOfName(ARoutine, LEntity, LName).Known) then Exit(LCast);
   end;
   Result:= TypeOf(ARoutine, LEntity);

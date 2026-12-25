@@ -37,6 +37,8 @@ type
     procedure SendToMemo;
     procedure SendDead;
     procedure SendNoHandler;
+    procedure SendUnknownNoHandler(AWnd: HWND);
+    procedure SendToControl(AWnd: HWND);
     procedure SendInWith;
     procedure SendHandleInLocal;
     procedure TimerOff;
@@ -58,6 +60,8 @@ type
     procedure FormResize(Sender: TObject);
   end;
 
+
+procedure StartWith(Self: TfrmLinks);
 
 var
   frmLinks: TfrmLinks;
@@ -154,6 +158,16 @@ end;
 procedure TfrmLinks.SendNoHandler;
 begin
   PostMessage(Handle, WM_USER+99, 0, 0);
+end;
+
+procedure TfrmLinks.SendUnknownNoHandler(AWnd: HWND);
+begin
+  PostMessage(AWnd, WM_USER+99, 0, 0);
+end;
+
+procedure TfrmLinks.SendToControl(AWnd: HWND);
+begin
+  SendMessage(AWnd, EM_SETSEL, 0, 0);
 end;
 
 procedure TfrmLinks.SendInWith;
@@ -256,6 +270,11 @@ end;
 procedure TfrmLinks.InLoop;
 begin
   while FMsg > 0 do LogLine('loop');
+end;
+
+procedure StartWith(Self: TfrmLinks);
+begin
+  with Self do tmrOff.Enabled:= True;
 end;
 
 procedure TfrmLinks.CallHandler;

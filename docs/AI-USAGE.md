@@ -11,7 +11,7 @@
 drag-lint builds a **symbol-exact index** of your Delphi/Pascal code. Instead of your AI
 reading whole `.pas` files, it asks the index for the symbol or context it needs: AST-exact
 (no string-literal, comment or backup-copy noise) and far fewer tokens. The index is read
-through the **MCP tools** (51 of them) or the **command line**, never by opening the
+through the **MCP tools** (52 of them) or the **command line**, never by opening the
 `.sqlite` file: its layout changes between versions, the tools and verbs are the supported
 way in. Section 3 lists the tools, section 2 the command line in full.
 
@@ -29,7 +29,9 @@ way in. Section 3 lists the tools, section 2 the command line in full.
 > | Where is `X` read, written, used | `find_usages` | `usages --name X` |
 > | What does `X` call | `find_callees` | `find-callees --name X` |
 > | What breaks if `X` changes | `get_impact`, `get_neighbors` | `impact --qname Unit.TType.X` |
-> | Call path from `A` to `B` | `shortest_path` | `call-path --from A --to B` |
+> | What runs after `A`, through messages and timers too | `flow` | `flow --from A --only-project` |
+> | Call path from `A` to `B` | `shortest_path` | `flow --from A [--to B]` | what CAN run after routine A, also where no call leads: window messages to `message` methods, timers to `OnTimer`, event properties (`--depth N`, `--only-project`, `--json` = `flow/1`). `?` = only known at run time; low links are listed, not followed. Use it for "why does this run twice / late / by itself"; exit 1 = no way to B, 2 = unknown or ambiguous name |
+| `call-path --from A --to B` |
 > | Hot spots (god nodes), the group of units a unit belongs to, graph size | `god_nodes`, `get_community`, `graph_stats` | `report --json`, `communities --json` |
 > | Understand or change `X` (use the qualified name) | `get_context_bundle` | `context --task "modify Unit.TType.X" --format markdown` |
 > | Members of a type / one body | `get_surface` / `get_slice` | `surface --qname ...` / `slice --qname ...` |
@@ -1136,6 +1138,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `find-deadcode` | [Find Dead Code](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Find-Dead-Code) | Scans the index for code with no references -- candidates to delete |  |
 | `find-deadcode` | [CLI fixes in 1.51.1](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/v1511-cli-fixes) | lint-all --rule a,b runs only those rules, a DB copy stays on the copy; rules --rule; info versions; index parse-errors; resolve-only warning |  |
 | `find-unit` | [find-unit](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/find-unit) | Finds which indexed unit declares a symbol, and adds that unit to a file's uses clause | index |
+| `flow` | [flow](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/flow) | Shows what can run after a routine, through calls, window messages, timers and event properties | index |
 | `format` | [Format Whole Project with YADF](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Format-Whole-Project-with-YADF) | Runs YADF formatting across a project's files, with indexing involved as part of the same action |  |
 | `format` | [Format with YADF](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Format-with-YADF) | Reformats one Pascal unit by driving the external YADF formatter |  |
 | `forms-csv` | [Forms for testers (CSV)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Generate-Test-Helper-CSV) | A CSV of a project's forms, one row per form, telling a tester how to reach each one from the main form | index |
@@ -1764,6 +1767,7 @@ of the CLI -- exactly **44 tools**:
 | `type_ancestors` | What a class or interface descends from or implements: the JSON of `query ancestors --json` |
 | `helpers_of` | The class and record helpers of a type: the JSON of `helpers-of --json` |
 | `happens_before` | Has event A happened before event B on every execution (`a`, `b` or `preset`): the JSON of `happens-before --json` |
+| `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 
 > **Bounded and checked.** The newest tools (`find_unit` to `datamodule_split_preview`) run the verb itself, so the answer is the verb's own
 > document. An array holds at most `limit` rows (default 100, at most 500) and about 100,000 characters; a
