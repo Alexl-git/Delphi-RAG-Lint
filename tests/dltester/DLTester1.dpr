@@ -950,6 +950,8 @@ uses
   DragLint.Plugin.GridPropDiff.Form in '..\..\src\delphi-plugin\DragLint.Plugin.GridPropDiff.Form.pas' {GridPropDiffForm},
   DragLint.Plugin.WindowFit in '..\..\src\delphi-plugin\DragLint.Plugin.WindowFit.pas',
   DLT.Area.V280idedpi28 in 'areas\v280idedpi28\DLT.Area.V280idedpi28.pas',
+  DLT.Area.V280viewer28 in 'areas\v280viewer28\DLT.Area.V280viewer28.pas',
+  DLT.V280viewer28.Tests in 'areas\v280viewer28\DLT.V280viewer28.Tests.pas',
   DragLint.Plugin.DiagnoseText in '..\..\src\delphi-plugin\DragLint.Plugin.DiagnoseText.pas',
   DLT.V280idedpi28.Windows in 'areas\v280idedpi28\DLT.V280idedpi28.Windows.pas',
   DLT.V280idedpi28.Diagnose in 'areas\v280idedpi28\DLT.V280idedpi28.Diagnose.pas',

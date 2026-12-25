@@ -1057,6 +1057,7 @@
     <DCCReference Include="..\project\DRagLint.Project.CondSelect.pas"/>
     <DCCReference Include="..\project\DRagLint.Project.CondSeed.pas"/>
     <DCCReference Include="..\core\DRagLint.Core.ContextDefaults.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.ReparseEstimate.pas"/>
     <DCCReference Include="..\core\DRagLint.Project.ContextFile.pas"/>
     <DCCReference Include="..\project\DRagLint.Project.Facts.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Diff.pas"/>

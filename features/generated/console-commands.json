@@ -19212,6 +19212,14 @@
       "about": "Walks a project's .dproj compile closure and (re)builds its index"
     },
     {
+      "path": "drag-lint > Index & Maintenance > Rebuild Library Index",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "rebuild-library-index",
+      "title": "Rebuild Library Index",
+      "about": "Reads the library index (RTL, VCL, third-party sources) of the active platform again, after a question that names the time"
+    },
+    {
       "path": "drag-lint > Uses & Dependencies > Reconcile Project Members (.dpr/.dproj)...",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
