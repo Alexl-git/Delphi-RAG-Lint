@@ -271,6 +271,9 @@ const
   INFO_STEM_TOP = 42;
   INFO_STEM_BOT = 78;
   PCT           = 100;
+  { side of a structure glyph, in pixels }
+  GLYPH_MIN = 8;
+  GLYPH_MAX = 64;
   { Outline darkness. Enough to separate the glyph from a light gutter,
     little enough not to swallow a 9px shape the way clBlack did. }
   OUTLINE_DARKEN_PCT = 35;
@@ -450,7 +453,7 @@ begin
     added an exit path. Do not "clean this up". }
   Result:= nil;
   try
-    ASize:= Max(8, Min(64, ASize));
+    ASize:= EnsureRange(ASize, GLYPH_MIN, GLYPH_MAX);
     if Assigned(GImages) and (GImagesSize = ASize) then Exit(GImages);
 
     FreeAndNil(GImages);
@@ -692,7 +695,7 @@ begin
   { Same deliberate redundant nil as SeverityGlyphImages -- see its comment for
     why this is not dead code. }
   Result:= nil;
-  ASize:= Max(8, Min(64, ASize));
+  ASize:= EnsureRange(ASize, GLYPH_MIN, GLYPH_MAX);
   if not Assigned(GStructImages) then GStructImages:= TObjectDictionary<Integer, TImageList>.Create([doOwnsValues]);
   if GStructImages.TryGetValue(ASize, List) then Exit(List);
   try

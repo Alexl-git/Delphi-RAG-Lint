@@ -28,6 +28,7 @@ uses
   Vcl.StdCtrls,
   Vcl.Graphics,
   DRagLint.Console.Ui,
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme;
 
 const
@@ -36,6 +37,7 @@ const
   MARGIN = 12;
   BUTTON_WIDTH = 92;
   BUTTON_HEIGHT = 27;
+  LINE_HEIGHT = 18;
   REASON_HEIGHT = 36;
   COMMAND_TOP = 86;
   COMMAND_HEIGHT = 64;
@@ -49,37 +51,37 @@ var
   Always: TCheckBox;
 begin
   pAlways := False;
-  Dialog := TForm.CreateNew(Application);
+  Dialog := TForm.CreateScaledNew(Application, 0);
   try
     Dialog.Caption := 'Run a command that writes?';
     Dialog.BorderStyle := bsDialog;
     Dialog.Position := poOwnerFormCenter;
     Dialog.PopupParent := GetParentForm(pOwner);
-    Dialog.ClientWidth := FORM_WIDTH;  // dl:ok control-fixed-bounds@4402 -- REVIEWED 2026-12-18 CONSOLELINT: one small code-built modal confirmation dialog, laid out from named pixel constants (no DFM); size and children are set together
-    Dialog.ClientHeight := FORM_HEIGHT;  // dl:ok control-fixed-bounds@a99d -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog size, set together with its children
     TDLTheme.ApplyToForm(Dialog);
+    Dialog.ClientWidth := ScaleToFont(Dialog, FORM_WIDTH);
+    Dialog.ClientHeight := ScaleToFont(Dialog, FORM_HEIGHT);
     Intro := TStaticText.Create(Dialog);
     Intro.Parent := Dialog;
     Intro.Name := 'lblConfirmIntro';
     Intro.ShowAccelChar := False;
     Intro.Caption := 'This command changes files. Run?';
-    Intro.SetBounds(MARGIN, MARGIN, FORM_WIDTH - 2 * MARGIN, Intro.Height);  // dl:ok control-fixed-bounds@6e71 -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
+    PlaceAt(Intro, MARGIN, MARGIN, FORM_WIDTH - 2 * MARGIN, LINE_HEIGHT);
     Reason := TStaticText.Create(Dialog);
     Reason.Parent := Dialog;
     Reason.Name := 'lblConfirmReason';
     Reason.AutoSize := False;
     Reason.ShowAccelChar := False;
     Reason.Caption := pReason;
-    Reason.SetBounds(MARGIN, MARGIN + Intro.Height + MARGIN div 2, FORM_WIDTH - 2 * MARGIN, REASON_HEIGHT);  // dl:ok control-fixed-bounds@e50d -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
+    PlaceAt(Reason, MARGIN, MARGIN + LINE_HEIGHT + MARGIN div 2, FORM_WIDTH - 2 * MARGIN, REASON_HEIGHT);
     Command := TMemo.Create(Dialog);
     Command.Parent := Dialog;
     Command.Name := 'edtConfirmCommand';
     Command.ReadOnly := True;
     Command.ScrollBars := ssVertical;
     Command.ParentFont := False;
-    TDLTheme.ApplyCodeFont(Command.Font);
+    TDLTheme.ApplyCodeFont(Command.Font, Command.CurrentPPI);
     Command.Text := pCommand;
-    Command.SetBounds(MARGIN, COMMAND_TOP, FORM_WIDTH - 2 * MARGIN, COMMAND_HEIGHT);  // dl:ok control-fixed-bounds@cc90 -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
+    PlaceAt(Command, MARGIN, COMMAND_TOP, FORM_WIDTH - 2 * MARGIN, COMMAND_HEIGHT);
     CancelButton := TButton.Create(Dialog);
     CancelButton.Parent := Dialog;
     CancelButton.Name := 'btnConfirmCancel';
@@ -87,19 +89,19 @@ begin
     CancelButton.ModalResult := mrCancel;
     CancelButton.Default := True;
     CancelButton.Cancel := True;
-    CancelButton.SetBounds(FORM_WIDTH - MARGIN - BUTTON_WIDTH, FORM_HEIGHT - MARGIN - BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_HEIGHT);  // dl:ok control-fixed-bounds@300f -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
+    PlaceAt(CancelButton, FORM_WIDTH - MARGIN - BUTTON_WIDTH, FORM_HEIGHT - MARGIN - BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_HEIGHT);
     RunButton := TButton.Create(Dialog);
     RunButton.Parent := Dialog;
     RunButton.Name := 'btnConfirmRun';
     RunButton.Caption := 'Run';
     RunButton.ModalResult := mrOk;
-    RunButton.SetBounds(CancelButton.Left - MARGIN - BUTTON_WIDTH, CancelButton.Top, BUTTON_WIDTH, BUTTON_HEIGHT);  // dl:ok control-fixed-bounds@3c9a -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
+    PlaceAt(RunButton, FORM_WIDTH - 2 * (MARGIN + BUTTON_WIDTH), FORM_HEIGHT - MARGIN - BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_HEIGHT);
     Always := TCheckBox.Create(Dialog);
     Always.Parent := Dialog;
     Always.Name := 'chkConfirmAlways';
     Always.Caption := 'Always run without asking';
     Always.Visible := pOfferAlways;
-    Always.SetBounds(MARGIN, CancelButton.Top, RunButton.Left - 2 * MARGIN, BUTTON_HEIGHT);  // dl:ok control-fixed-bounds@b8c7 -- REVIEWED 2026-12-20 R22: same code-built dialog layout from named constants
+    PlaceAt(Always, MARGIN, FORM_HEIGHT - MARGIN - BUTTON_HEIGHT, FORM_WIDTH - 2 * (MARGIN + BUTTON_WIDTH) - 2 * MARGIN, BUTTON_HEIGHT);
     Dialog.ActiveControl := CancelButton;
     MarkTree(Dialog);
     Result := Dialog.ShowModal = mrOk;

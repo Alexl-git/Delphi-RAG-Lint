@@ -12,6 +12,7 @@ has its own copy, and none sets a fixed font or surface colour.
 | Light / dark | The Windows **app mode** (Settings > Personalization > Colors > *Choose your app mode*). Changing it while a window is open repaints that window. |
 | Style | The two styles that ship with RAD Studio: *Windows11 Modern Light* and *Windows11 Modern Dark*. |
 | UI font | The Windows message font (normally Segoe UI 9), in points, so a window on a high-DPI monitor scales it. Dialogs (`MessageDlg`, `ShowMessage`, `InputQuery`) use the same font. |
+| Display scaling | Each window is laid out for the scaling of its monitor (100 %, 125 %, 150 %, 200 %) and again when you drag it to a monitor with another one. Buttons, columns and rows grow with the font. drag_lint_graph.exe has its own rules. |
 | Code / log panes | One fixed-pitch font: Consolas 10. |
 | Status colours | Green / orange / red / blue / grey text has one shade for light mode and a brighter one for dark mode, so it stays readable. |
 
@@ -44,6 +45,10 @@ ConvRulesEditor keeps its own **View > Theme** choice: *Light* and *Dark* stay a
 - Call `TDLTheme.ApplyToForm(Self)` in every form constructor (before the controls are built) and
   `TDLTheme.ApplyCodeFont(Memo.Font)` for every code / log pane; take status colours from `TDLTheme.Semantic(dscError)`
   and friends. Frames and panels keep `ParentFont = True`.
+- A window built in code starts with `CreateScaledNew(pOwner, 0)`, never `CreateNew`. A layout with fixed places takes its
+  numbers (pixels at 100 % with Segoe UI 9) through `PlaceAt` and `ScaleToFont` of `DragLint.Plugin.WindowFit`; a text pane calls
+  `TDLTheme.ApplyCodeFont(Memo.Font, Memo.CurrentPPI)` once it has its parent. The program links `DRagLint.UI.Dpi.res`: the
+  manifest that says it scales itself. The guard is DLTester area `v280idedpi28`.
 - A program with its own strict command-line parser strips the switches first: `StripUiSwitches(args)` or
   `UiSwitchArity(arg)`.
 - The guard `DLTester --include:v250exetheme25` fails when a form unit of these programs does not call `TDLTheme`, or a

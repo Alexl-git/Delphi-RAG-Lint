@@ -323,6 +323,8 @@ uses
   , DragLint.Plugin.LspClient
   , DragLint.Plugin.Settings
   , DragLint.Plugin.DbResolver
+  , DragLint.Plugin.DiagnoseText
+  , DragLint.Plugin.GraphWindow
   ;
 
 type
@@ -698,6 +700,13 @@ begin
   if Ver <> '' then
     Add(Result, Line('YADF releases', 'github.com/Alexl-git/YADF', dsInfo));
 end;
+{ A row of DiagnoseText as a row of this report. }
+function LineOf(const ARow: TDiagRow): TDiagLine;
+const
+  SEVERITY: array[TDiagLevel] of TDiagSeverity = (dsOk, dsWarn, dsBad);
+begin
+  Result:= Line(ARow.Caption, ARow.Value, SEVERITY[ARow.Level]);
+end;
 function DiagVersions: TDiagLines;
 var
   ModName : string;
@@ -705,7 +714,6 @@ var
   Info    : TJSONObject;
   Err     : string;
   TsObj   : TJSONObject;
-  GraphExe: string;
 begin
   Result:= nil;
 
@@ -734,16 +742,9 @@ begin
   else
     Add(Result, Line('Engine', 'UNAVAILABLE -- ' + Err, dsBad));
 
-  GraphExe:= ExtractFilePath(GetModuleName(HInstance)) + 'drag_lint_graph.exe';
-  if FileExists(GraphExe) then
-  begin
-    if FileAge(GraphExe, Age) then
-      Add(Result, Line('Graph viewer', 'present, built ' + FormatDateTime('yyyy-mm-dd', Age), dsOk))
-    else
-      Add(Result, Line('Graph viewer', 'present', dsOk));
-  end
-  else
-    Add(Result, Line('Graph viewer', 'not deployed beside the BPL (Graph window will not open)', dsWarn));
+  var EngineExe: string;
+  ResolveEngine(EngineExe);
+  Add(Result, LineOf(GraphViewerRow(GraphViewerExe, FindGraphViewer([ExtractFilePath(EngineExe)]))));
 end;
 
 { ---- Connections ---- }
@@ -900,18 +901,13 @@ end;
   Empty on any failure -- an unanswered question must render as "unknown", never
   as "current", which is the whole defect this was added to fix: a stamp
   claiming freshness it never earned is self-concealing once written. }
-function IndexVerdicts(const ADbs: TArray<string>): TStringList;
+function IndexStates(const ADbs: TArray<string>): TDictionary<string, TIndexState>;
 var
-  Info   : TJSONObject;
-  Err    : string     ;
-  Arr    : TJSONArray ;
-  V      : TJSONValue ;
-  Obj    : TJSONObject;
-  I      : Integer    ;
-  P, Verd: string     ;
+  Info: TJSONObject;
+  Err : string;
+  Arr : TJSONArray;
 begin
-  Result:= TStringList.Create;
-  Result.CaseSensitive:= False;
+  Result:= TDictionary<string, TIndexState>.Create;
   if Length(ADbs) = 0 then Exit;
   Info:= nil;
   if not EngineInfoJson(Info, Err, ADbs) then
@@ -920,51 +916,20 @@ begin
     Exit;
   end;
   try
-    if not (Info.GetValue('indexes') is TJSONArray) then Exit;
-    Arr:= TJSONArray(Info.GetValue('indexes'));
-    for I:= 0 to Arr.Count - 1 do
+    if not Info.TryGetValue<TJSONArray>('indexes', Arr) then Exit;
+    for var V: TJSONValue in Arr do
     begin
-      V:= Arr.Items[I];
-      if not (V is TJSONObject) then Continue;
-      Obj := TJSONObject(V);
-      P   := '';
-      Verd:= '';
-      if Obj.GetValue('path')    <> nil then P   := Obj.GetValue('path')   .Value;
-      if Obj.GetValue('verdict') <> nil then Verd:= Obj.GetValue('verdict').Value;
-      if (P <> '') and (Verd <> '') then Result.Values[LowerCase(P)]:= Verd;
+      var State: TIndexState;
+      State.Verdict   := V.GetValue<string>('verdict', '');
+      State.Incomplete:= V.GetValue<Boolean>('incomplete', False);
+      State.Reason    := V.GetValue<string>('incomplete_reason', '');
+      State.Remedy    := V.GetValue<string>('remedy', '');
+      State.Files     := V.GetValue<Integer>('files', 0);
+      Result.AddOrSetValue(V.GetValue<string>('path', '').ToLower, State);
     end;
   finally
     Info.Free;
   end;
-end;
-
-{ A verdict's severity. `current` is the only healthy answer; the two owed
-  states are deliberately NOT collapsed, because reparse-owed costs hours and
-  resolve-owed costs minutes, and treating the cheap one as the expensive one is
-  how a re-resolve gets deferred indefinitely. }
-function VerdictLine(const AVerdict: string): TDiagLine;
-begin
-  if AVerdict = '' then
-    Result:= Line('  freshness', 'UNKNOWN -- the engine did not answer', dsWarn)
-  else if SameText(AVerdict, 'current') then
-    Result:= Line('  freshness', 'current', dsOk)
-  { 2.6: the last index run was stopped, crashed or was killed }
-  else if SameText(AVerdict, 'incomplete') then
-    Result:= Line('  freshness', AVerdict + ' -- the last index run did not finish; answers are SHORT -- index the project again', dsBad)
-  else if SameText(AVerdict, 'resolve-owed') then
-    Result:= Line('  freshness', AVerdict + ' -- re-resolve needed (minutes)', dsWarn)
-  else if SameText(AVerdict, 'reparse-owed') then
-    Result:= Line('  freshness', AVerdict + ' -- FULL REPARSE needed (hours); answers are STALE', dsBad)
-  { index-newer (C2): a NEWER engine built or resolved this index. Not owed
-    anything -- reads are fine -- but an index run with this engine is refused
-    (a writer never downgrades), so the remedy is a newer engine, and advising
-    a re-index here would name a command that fails. It used to fall through to
-    the bare catch-all below and show as an unexplained warning. }
-  else if SameText(AVerdict, 'index-newer') then
-    Result:= Line('  freshness', AVerdict + ' -- built by a NEWER engine; reads are fine, ' +
-      're-indexing with this one is refused -- deploy the newer engine', dsWarn)
-  else
-    Result:= Line('  freshness', AVerdict, dsWarn);
 end;
 
 function DiagIndexes: TDiagLines;
@@ -973,12 +938,26 @@ var
   LibPath : string           ;
   LibWhy  : string           ;
   Plat    : string           ;
-  Verdicts: TStringList      ;
+  States  : TDictionary<string, TIndexState>;
+  ActiveDb, ActiveProj, ActiveWhy: string;
   AllDbs  : TArray<string>   ;
   Proj    : string           ;
   Dbs     : TArray<string>   ;
   P       : string           ;
   Sev     : TDiagSeverity    ;
+
+  procedure AddState(const ADb: string; AIsLibrary: Boolean);
+  begin
+    var State: TIndexState;
+    if not States.TryGetValue(ADb.ToLower, State) then State:= Default(TIndexState);
+    var Place: TIndexPlace;
+    Place.Db       := ADb;
+    Place.IsLibrary:= AIsLibrary;
+    Place.Platform := if ADb.ToLower.Contains('win64') then 'win64' else 'win32';
+    Place.InMenu   := not AIsLibrary and (ActiveDb <> '') and SameText(ADb, ActiveDb);
+    Place.Project  := if Place.InMenu then ActiveProj else '';
+    for var Row: TDiagRow in IndexStateRows(State, Place) do Add(Result, LineOf(Row));
+  end;
 begin
   Result:= nil;
   Settings:= LoadSettings;
@@ -1024,12 +1003,13 @@ Dbs:= nil;
   { Asked ONCE, for the library index and every project index together, before
     any row is emitted -- see the freshness amendment in the unit header. }
   AllDbs:= IndexRowDbs(Dbs, LibPath);
-  Verdicts:= IndexVerdicts(AllDbs);
+  States:= IndexStates(AllDbs);
+  ActiveDb:= ActiveProjectWriteDb(ActiveProj, ActiveWhy);
   try
     Add(Result, Line('Library index', LibPath, Sev));
     Add(Result, Line('  size / written', DescribeIndexFile(LibPath), Sev));
     if TFile.Exists(LibPath) then
-      Add(Result, VerdictLine(Verdicts.Values[LowerCase(LibPath)]));
+      AddState(LibPath, True);
     if Sev = dsOk then
       Add(Result, Line('  chosen by', LibWhy, dsOk))
     else
@@ -1040,10 +1020,10 @@ Dbs:= nil;
       if SameText(P, LibPath) then Continue; { already reported above }
       Add(Result, Line('Index', P, dsOk));
       Add(Result, Line('  size / written', DescribeIndexFile(P)));
-      Add(Result, VerdictLine(Verdicts.Values[LowerCase(P)]));
+      AddState(P, False);
     end;
   finally
-    Verdicts.Free;
+    States.Free;
   end;
   if Length(Dbs) = 0 then
     Add(Result, Line('Index', 'no project index resolved for the active file', dsBad));

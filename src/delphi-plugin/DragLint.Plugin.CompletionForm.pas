@@ -338,7 +338,7 @@ begin
     Run(Row.Params, srParam);
     if Row.ReturnTyp <> '' then
     begin
-      Run(': ', srOperator);
+      Run(CompletionTypeSeparator(Row.ReturnTyp), srOperator);
       Run(Row.ReturnTyp, srType);
     end;
     if Row.Quals <> '' then

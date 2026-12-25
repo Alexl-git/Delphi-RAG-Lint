@@ -393,6 +393,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   Vcl.Graphics
   ;
@@ -414,7 +415,7 @@ const { Column layout of the ToPath|Value grid. }
 
 constructor TMappingForm.Create(AOwner: TComponent);
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(Self);
   BuildUI;
 end;
@@ -426,25 +427,25 @@ var
   Btn   : TButton;
 begin
   Caption    := 'Mapping';
-  Width      := 940;
-  Height     := 620;
+  Width      := ScaleToFont(Self, 940);  // dl:ok large-magic-number@d784 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
+  Height     := ScaleToFont(Self, 620);  // dl:ok large-magic-number@dd45 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   Position   := poOwnerFormCenter;
   BorderStyle:= bsSizeable;
 
   Top:= TPanel.Create(Self);
-  Top.Parent:= Self; Top.Align:= alTop; Top.Height:= 68; Top.BevelOuter:= bvNone;
+  Top.Parent:= Self; Top.Align:= alTop; Top.Height:= ScaleToFont(Self, 68); Top.BevelOuter:= bvNone;  // dl:ok large-magic-number@866f, multiple-statements-per-line@866f -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
 
   var L: TLabel:= TLabel.Create(Self);
-  L.Parent:= Top; L.SetBounds(8, 11, 110, 15);
+  L.Parent:= Top; PlaceAt(L, 8, 11, 110, 15);  // dl:ok large-magic-number@1712, magic-literal@1712, multiple-statements-per-line@1712 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   L.Caption:= 'Source enum type:';
   FEdFromType:= TEdit.Create(Self);
-  FEdFromType.Parent:= Top; FEdFromType.SetBounds(124, 8, 300, 23);
+  FEdFromType.Parent:= Top; PlaceAt(FEdFromType, 124, 8, 300, 23);  // dl:ok large-magic-number@c812, magic-literal@c812, multiple-statements-per-line@c812 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FEdFromType.Hint    := 'The enum the #when values come from, e.g. XYZ.TXYZButtonStyle';
   FEdFromType.ShowHint:= True;
   FEdFromType.OnChange:= DeclChanged;
 
   Btn:= TButton.Create(Self);
-  Btn.Parent:= Top; Btn.SetBounds(430, 7, 110, 25);
+  Btn.Parent:= Top; PlaceAt(Btn, 430, 7, 110, 25);  // dl:ok large-magic-number@d8dc, magic-literal@d8dc, multiple-statements-per-line@d8dc -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   Btn.Caption:= 'Load members';
   Btn.Hint:= 'Re-resolve the source enum and refresh the member list (keeps every '
     + 'assignment already made)';
@@ -452,10 +453,10 @@ begin
   Btn.OnClick := DoReloadMembers;
 
   L:= TLabel.Create(Self);
-  L.Parent:= Top; L.SetBounds(556, 11, 90, 15);
+  L.Parent:= Top; PlaceAt(L, 556, 11, 90, 15);  // dl:ok large-magic-number@234c, magic-literal@234c, multiple-statements-per-line@234c -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   L.Caption:= 'From property:';
   FEdWhenFrom:= TEdit.Create(Self);
-  FEdWhenFrom.Parent:= Top; FEdWhenFrom.SetBounds(652, 8, 260, 23);
+  FEdWhenFrom.Parent:= Top; PlaceAt(FEdWhenFrom, 652, 8, 260, 23);  // dl:ok large-magic-number@06f9, magic-literal@06f9, multiple-statements-per-line@06f9 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FEdWhenFrom.Hint:= 'The source property the #when clauses read, e.g. Style. A clause '
     + 'that tests a DIFFERENT property keeps its own and is tagged [property] in the '
     + 'member list.';
@@ -463,10 +464,10 @@ begin
   FEdWhenFrom.OnChange:= DeclChanged;
 
   L:= TLabel.Create(Self);
-  L.Parent:= Top; L.SetBounds(8, 41, 110, 15);
+  L.Parent:= Top; PlaceAt(L, 8, 41, 110, 15);  // dl:ok large-magic-number@7fa7, magic-literal@7fa7, multiple-statements-per-line@7fa7 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   L.Caption:= 'Target classes:';
   FEdToTypes:= TEdit.Create(Self);
-  FEdToTypes.Parent:= Top; FEdToTypes.SetBounds(124, 38, 788, 23);
+  FEdToTypes.Parent:= Top; PlaceAt(FEdToTypes, 124, 38, 788, 23);  // dl:ok large-magic-number@393d, magic-literal@393d, multiple-statements-per-line@393d -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FEdToTypes.Hint    := 'Comma-separated classes this mapping may be applied to';
   FEdToTypes.ShowHint:= True;
   FEdToTypes.OnChange:= DeclChanged;
@@ -482,38 +483,37 @@ begin
   FIssues.Top       := 10000;
   FIssues.Parent    := Self;
   FIssues.Align     := alBottom;
-  FIssues.Height    := 96;
+  FIssues.Height    := ScaleToFont(Self, 96);  // dl:ok large-magic-number@62a8 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FIssues.ReadOnly  := True;
   FIssues.WordWrap  := False;
   FIssues.ScrollBars:= ssBoth;
-  TDLTheme.ApplyCodeFont(FIssues.Font);
-  FIssues.Font.Size:= 9;
+  TDLTheme.ApplyCodeFont(FIssues.Font, FIssues.CurrentPPI, 9);  // dl:ok magic-literal@52ec -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
 
   Bottom:= TPanel.Create(Self);
   Bottom.Top:= 20000;
-  Bottom.Parent:= Self; Bottom.Align:= alBottom; Bottom.Height:= 36;
+  Bottom.Parent:= Self; Bottom.Align:= alBottom; Bottom.Height:= ScaleToFont(Self, 36);  // dl:ok large-magic-number@a64e, multiple-statements-per-line@a64e -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   Bottom.BevelOuter:= bvNone;
 
   Btn:= TButton.Create(Self);
-  Btn.Parent:= Bottom; Btn.SetBounds(8, 5, 100, 25);
+  Btn.Parent:= Bottom; PlaceAt(Btn, 8, 5, 100, 25);  // dl:ok large-magic-number@6580, magic-literal@6580, multiple-statements-per-line@6580 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   Btn.Caption:= '+ Add target'; Btn.OnClick:= DoAddTarget;
   Btn:= TButton.Create(Self);
-  Btn.Parent:= Bottom; Btn.SetBounds(114, 5, 100, 25);
+  Btn.Parent:= Bottom; PlaceAt(Btn, 114, 5, 100, 25);  // dl:ok large-magic-number@ab2d, magic-literal@ab2d, multiple-statements-per-line@ab2d -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   Btn.Caption:= 'Remove'; Btn.OnClick:= DoRemoveTarget;
 
   Btn:= TButton.Create(Self);
   Btn.Parent:= Bottom;
-  Btn.SetBounds(220, 5, 130, 25);
+  PlaceAt(Btn, 220, 5, 130, 25);  // dl:ok large-magic-number@5ef2, magic-literal@5ef2 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   Btn.Caption := 'Suggest values';
   Btn.Hint    := 'Fill this target across every member by matching enum member NAMES';
   Btn.ShowHint:= True;
   Btn.OnClick := DoSuggestValues;
 
   FBtnOk:= TButton.Create(Self);
-  FBtnOk.Parent:= Bottom; FBtnOk.SetBounds(700, 5, 90, 25);
+  FBtnOk.Parent:= Bottom; PlaceAt(FBtnOk, 700, 5, 90, 25);  // dl:ok large-magic-number@bd69, magic-literal@bd69, multiple-statements-per-line@bd69 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FBtnOk.Caption:= 'OK'; FBtnOk.ModalResult:= mrOk; FBtnOk.Default:= True;
   Btn:= TButton.Create(Self);
-  Btn.Parent:= Bottom; Btn.SetBounds(798, 5, 90, 25);
+  Btn.Parent:= Bottom; PlaceAt(Btn, 798, 5, 90, 25);  // dl:ok large-magic-number@f328, magic-literal@f328, multiple-statements-per-line@f328 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   Btn.Caption:= 'Cancel'; Btn.ModalResult:= mrCancel; Btn.Cancel:= True;
 
   FStatus:= TStatusBar.Create(Self);
@@ -524,7 +524,7 @@ begin
   FMemberList:= TListBox.Create(Self);
   FMemberList.Parent := Self;
   FMemberList.Align  := alLeft;
-  FMemberList.Width  := 240;
+  FMemberList.Width  := ScaleToFont(Self, 240);  // dl:ok large-magic-number@d13e -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FMemberList.OnClick:= MemberSelected;
 
   FGrid:= TStringGrid.Create(Self);
@@ -536,7 +536,7 @@ begin
   FGrid.RowCount := 2;
   FGrid.Options:= [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goColSizing, goEditing, goTabs];
   FGrid.ColWidths[COL_PATH ]:= 360;
-  FGrid.ColWidths[COL_VALUE]:= 280;
+  FGrid.ColWidths[COL_VALUE]:= ScaleToFont(Self, 280);  // dl:ok large-magic-number@f9fe, magic-literal@f9fe -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FGrid.Cells[COL_PATH , 0]:= 'To path';
   FGrid.Cells[COL_VALUE, 0]:= 'Value';
   FGrid.OnSetEditText:= GridEdited;
