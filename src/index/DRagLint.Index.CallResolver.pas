@@ -2394,6 +2394,13 @@ type
     /// <param name="ADeclFile">The file of the declaration; an include answers for its host unit.</param>
     /// <returns>False when no entry matches.</returns>
     function UsesNamesUnit(AFileId, ADeclFile: Int64): Boolean;
+    /// <summary>2.7 EXTR27: a member declared with a type parameter of its owner (`Pair.Value: V`) gets the type argument of
+    /// the receiver at this reference (`Pair: TPair&lt;string, TArray&lt;string&gt;&gt;` gives TArray).</summary>
+    /// <param name="ARef">The reference; its receiver text is not empty.</param>
+    /// <param name="ATarget">The member it is bound to.</param>
+    /// <param name="AType">In: the declared type of the member. Out: the argument, or unchanged when the member is not
+    /// typed by a parameter of its owner or the receiver does not state its arguments.</param>
+    procedure FillInstanceMemberType(const ARef: TReference; const ATarget: TSymbol; var AType: TRefStaticType);
     /// <summary>B9 F1: the static type a reference to ATarget has. Memoised on the
     /// target. Via = '' when it has none (a procedure, a type name).</summary>
     /// <param name="ATarget">The symbol the reference is bound to.</param>
@@ -19037,6 +19044,32 @@ begin
   FTargetStaticTypes.Add(ATarget.Id, Result);
 end;
 
+procedure TCallResolver.FillInstanceMemberType(const ARef: TReference; const ATarget: TSymbol; var AType: TRefStaticType);
+var
+  Txt: TRcvTypeText;
+begin
+  var Owner: TSymbol:= SymbolById(ATarget.ParentId);
+  if Owner.Kind not in TYPE_KINDS then Exit;
+  var Params: TArray<string>:= GenericParamNames(Owner.GenericParams);
+  if not MatchText(AType.TypeQName, Params) then Exit;
+  var Expr: string:= ARef.ReceiverText + '.' + ARef.NameText;
+  var Saved: TWithScopeStats:= FWith.Stats;
+  TypeOfSelectorChain(ARef, Expr, Txt);
+  var Id: Int64;
+  var Text: string:= if Txt.Pending = '' then Txt.RawText else '';
+  if Text <> '' then Id:= ResolveTypeNameInScope(Text, Txt.RawFile, Txt.RawScope)
+  else
+  begin
+    { a receiver with a call in it (Map.GetEnumerator().Current) }
+    Id:= TypeReceiver(ARef, Expr, Txt);
+    if Txt.Pending = '' then Text:= Txt.Text;
+  end;
+  FWith.Stats:= Saved;
+  if (Text = '') or MatchText(Text, Params) then Exit;
+  AType.TypeSymbolId:= Id;
+  AType.TypeQName   := if Id > 0 then SymbolById(Id).QualifiedName else NormalizeTypeLeaf(Text);
+end;
+
 function TCallResolver.RefStaticType(const ARef: TReference; AReceiverTypeId: Int64;
   const AReceiverTypeText: string; out AType: TRefStaticType): Boolean;
 const
@@ -19063,7 +19096,10 @@ begin
       AType.Via         := 'cast';
     end
     else
+    begin
       AType:= TargetStaticType(Target);
+      if (AType.TypeSymbolId = 0) and (ARef.ReceiverText <> '') then FillInstanceMemberType(ARef, Target, AType);
+    end;
     if (AType.TypeQName = '') and (AType.TypeSymbolId > 0) then
       AType.TypeQName:= SymbolById(AType.TypeSymbolId).QualifiedName;
   end

@@ -6,7 +6,8 @@ unit DLT.V270extr27.StoredFacts;
 /// write that follows. (4) A `with` target whose declared type is an alias opens the scope of the aliased type, one of an inline record type its fields.
 /// (5) A bare call through a field, variable or parameter of procedural type is a read of it, without a call edge.
 /// (6) The text of a multi-line string is no code of the routine. (7) The first-use fill of the true / false words in
-/// System.SysUtils is no global state; the same shape in another unit is.</summary>
+/// System.SysUtils is no global state; the same shape in another unit is. (8) A member typed by a type parameter of its class has, at
+/// a reference, the type argument of the receiver.</summary>
 /// <remarks>Category v270extr27. Every positive check has a control of the other direction.</remarks>
 
 interface
@@ -885,6 +886,96 @@ begin
   end;
 end;
 
+const
+  { check id, routine, name, wanted ref_types.type_qname }
+  CT_MEMBERS: array[0..8] of array[0..3] of string = (
+    ('member_arg_array', 'Use', 'Value', 'TArray'),
+    ('member_arg_simple', 'Use', 'Key', 'string'),
+    ('member_arg_project', 'UseItem', 'Value', 'FxGen.TItem'),
+    ('member_arg_result', 'UseResult', 'First', 'FxGen.TItem'),
+    ('member_arg_field', 'THolder.Use', 'Value', 'FxGen.TItem'),
+    ('member_inside', 'TPairOf.Swap', 'Value', 'V'),
+    ('member_plain', 'UsePlain', 'Count', 'Integer'),
+    ('member_wrapped', 'UseWrapped', 'All', 'TArray'),
+    ('member_other_param', 'TOuter.UseOther', 'Value', 'V'));
+  CT_GEN_UNIT = '''
+    unit FxGen;
+    interface
+    type
+      TItem = class
+        Name: string;
+      end;
+      TPairOf<K, V> = record
+        Key: K;
+        Value: V;
+        Count: Integer;
+        All: TArray<V>;
+        function First: V;
+        procedure Swap(const AOther: TPairOf<K, V>);
+      end;
+      THolder = class
+        FPair: TPairOf<Integer, TItem>;
+        procedure Use;
+      end;
+      TOuter<V> = class
+        procedure UseOther(const APair: TPairOf<Integer, V>);
+      end;
+    implementation
+    function TPairOf<K, V>.First: V;
+    begin
+      Result:= All[0];
+    end;
+    procedure TPairOf<K, V>.Swap(const AOther: TPairOf<K, V>);
+    begin
+      Value:= AOther.Value;
+    end;
+    procedure THolder.Use;
+    begin
+      if FPair.Value <> nil then Exit;
+    end;
+    procedure TOuter<V>.UseOther(const APair: TPairOf<Integer, V>);
+    var
+      L: V;
+    begin
+      L:= APair.Value;
+    end;
+    procedure Use(const APair: TPairOf<string, TArray<string>>);
+    begin
+      if APair.Value <> nil then Exit;
+      if APair.Key = '' then Exit;
+    end;
+    procedure UseItem;
+    var
+      LPair: TPairOf<Integer, TItem>;
+    begin
+      if LPair.Value <> nil then Exit;
+    end;
+    procedure UseResult(const APair: TPairOf<Integer, TItem>);
+    begin
+      if APair.First <> nil then Exit;
+    end;
+    procedure UsePlain(const APair: TPairOf<Integer, TItem>);
+    begin
+      if APair.Count > 0 then Exit;
+    end;
+    procedure UseWrapped(const APair: TPairOf<Integer, TItem>);
+    begin
+      if APair.All <> nil then Exit;
+    end;
+    end.
+    ''';
+
+procedure ReadMembers(ARec: TC4Rec; AFx: TC4Fx; const ADb: string);
+begin
+  for var I: Integer:= Low(CT_MEMBERS) to High(CT_MEMBERS) do
+  begin
+    var Got: string:= string.Join(' ', TT2f.Col0(AFx, ADb,
+      'select distinct t.type_qname from ref_types t join refs r on r.id = t.ref_id join symbols e on e.id = r.enclosing_symbol_id ' +
+      'where r.receiver_text <> '''' and e.qualified_name = ''FxGen.' + CT_MEMBERS[I][1] + ''' and r.name_text = ''' + CT_MEMBERS[I][2] + ''''));
+    ARec.Add(CT_MEMBERS[I][0], Got = CT_MEMBERS[I][3], Got);
+  end;
+end;
+
 procedure ReadEffects(ARec: TC4Rec; AFx: TC4Fx; const ADb: string);
 begin
   for var I: Integer:= Low(CT_EFFECTS) to High(CT_EFFECTS) do
@@ -936,6 +1027,7 @@ begin
   for var I: Integer:= Low(CT_CALLS) to High(CT_CALLS) do Result:= Result + [CT_CALLS[I][0]];
   Result:= Result + ['call_field_now_method'];
   for var I: Integer:= Low(CT_PURE) to High(CT_PURE) do Result:= Result + [CT_PURE[I][0]];
+  for var I: Integer:= Low(CT_MEMBERS) to High(CT_MEMBERS) do Result:= Result + [CT_MEMBERS[I][0]];
 end;
 
 procedure TDLTV270extr27StoredFactsTest.SetupFixture;
@@ -953,6 +1045,7 @@ begin
     Fx.Put('src\System.SysUtils.pas', CT_SYSUTILS_UNIT);
     Fx.Put('src\FxOther.pas', CT_OTHER_UNIT);
     Fx.Put('src\FxText.pas', CT_TEXT_UNIT);
+    Fx.Put('src\FxGen.pas', CT_GEN_UNIT);
     var Db: string:= Fx.P('fx.sqlite');
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep', '--library-db', 'none']);
     FRec.Add('indexed', R.Code = 0, 'exit=' + IntToStr(R.Code));
@@ -961,6 +1054,7 @@ begin
     ReadBinds(FRec, Fx, Db);
     ReadCalls(FRec, Fx, Db);
     ReadPure(FRec, Fx, Db);
+    ReadMembers(FRec, Fx, Db);
     Fx.Put('src\FxBase.pas', CT_BASE_LATER);
     R:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep', '--library-db', 'none']);
     var Later: string:= CallRows(Fx, Db, 'TUser.ViaField', 'FWants');
