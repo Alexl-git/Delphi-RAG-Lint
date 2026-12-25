@@ -6,6 +6,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.8.0 -- unreleased
 
 ### IDE plugin and DL Console
+- **The plugin windows follow the scaling of their monitor** (100, 125, 150, 200 %), and again when a window moves to a monitor with another scaling: Completion, Hover, the parameter hint, Structure, Find Usages, Search, Uses & Deps, Lint Options, the help line and the status strip. Texts are not cut; where a narrow dock has no room, the hint has the whole text.
+- Pop-ups open on the monitor of the editor, inside its work area, also on a monitor left of or above the main one.
+- An open Find Usages panel follows a change of the IDE theme. The Structure icons stay when a second tree has another size.
 - **New window `drag-lint > drag-lint Callers (dockable)`: it follows the caret** and shows who calls the routine under it (a tree that opens level by level, with calls through an interface and form events), what it calls, where it is used, and which form events and tests reach it. One click opens the line. **Pin** stops following. The view says when the index is older than the source, and "none found" is not "not indexed".
 - DL Console has the same view: page **Calls** of the Current file tab. It replaces the pages Callers and Callees.
 - **The callers view looks into the other projects.** When the manifest has a group with the project, the branch "Callers in all projects of the group" lists who calls the symbol in each of them, also when it is an RTL, VCL or third-party routine. Each row names its projects.

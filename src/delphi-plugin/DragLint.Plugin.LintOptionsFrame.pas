@@ -646,6 +646,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(AOwner: TComponent); override;
+    /// <summary>As Create, for a host and a resolution.</summary>
+    /// <param name="AOwner">The owner; may be nil.</param>
+    /// <param name="pHost">The control it will be embedded in; nil for a window of its own.</param>
+    /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+    constructor CreatePage(AOwner: TComponent; pHost: TWinControl; pPPI: Integer = 0);
     /// <summary>Frees the auto-fix checkbox reference map (not the boxes,
     /// which are owned by the form / their parent group boxes).</summary>
     /// <remarks>
@@ -789,6 +794,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.JSON
+  , System.Math
   , System.IOUtils
   , Winapi.Windows
   , Vcl.ComCtrls
@@ -805,6 +811,7 @@ uses
   
   , DRagLint.Core.JsonFile    { WriteJsonFileAtomic -- pretty, no BOM, atomic }
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.WindowFit
   , DragLint.Plugin.Dialogs
   ;
 
@@ -1392,11 +1399,16 @@ end;
 
 constructor TLintOptionsFrame.Create(AOwner: TComponent);
 begin
-  { CreateNew (NOT Create) -- this is a code-built form with NO .dfm resource;
+  CreatePage(AOwner, nil);
+end;
+
+constructor TLintOptionsFrame.CreatePage(AOwner: TComponent; pHost: TWinControl; pPPI: Integer);
+begin
+  { CreateScaledNew (NOT Create) -- this is a code-built form with NO .dfm resource;
     the TFrame/TCustomForm Create path would call InitInheritedComponent and
     raise EResNotFound. Mirrors TDragLintStructureForm (the working dock tab). }
-  inherited CreateNew(AOwner);
-  ParentFont  := True; { IDETHEME25: embedded in dl-console it takes the host's font; in the IDE ThemeForm sets the IDE UI font }
+  inherited CreateScaledNew(AOwner, pPPI);
+  SetFormFont(Self, pHost); { before the layout: the sizes follow the font }
   FCatalogJSON:= '';
   FRun        := TCliRunSlot.Create;
   FHasData    := False;
@@ -1429,43 +1441,52 @@ end;
 
 procedure TLintOptionsFrame.BuildControls;
 const
-  PH = 34;   { top panel height }
-  CBS = 24;   { search (x) button size }
-  CBG = 2;    { gap between the search box and the (x) button }
-  OVW = 108;  { width of the Overrides button }
-  OVG = 4;    { gap right of the Overrides button }
-  OVH = 24;   { height of the Overrides button }
-  OVT = 3;    { its top }
+  { pixels at 96 dpi }
+  FRAME_W = 500;
+  FRAME_H = 600;
+  ROW_H   = 24;   { a button, box or edit of the two top rows }
+  ROW_PAD = 8;    { room above and below its text }
+  BTN_W   = 60;
+  COMBO_W = 100;
+  OVR_W   = 108;  { the Overrides button }
+  EDGE    = 4;    { around and between them }
+  INDENT  = 8;    { left edge of the texts }
+  POINTS_PER_INCH = 72;
+  MANY    = 999;  { overrides: the button caption is measured with it }
   GLYPH_CANCEL = $E711;  { Segoe MDL2 Assets 'Cancel' }
 begin
-  Width := 500;
-  Height:= 600;
+  Width := ScaleValue(FRAME_W);
+  Height:= ScaleValue(FRAME_H);
+  var Gap: Integer:= ScaleValue(EDGE);
+  var RowH: Integer:= FitHeight(Self, ROW_H, ROW_PAD);
+  { a text in the middle of a row }
+  var TextTop: Integer:= Gap + (RowH - LineHeight(Font)) div 2;
 
   { --- Top panel: counts + buttons --- }
   FPanelTop:= TPanel.Create(Self);
   FPanelTop.Parent     := Self;
   FPanelTop.Align      := alTop;
-  FPanelTop.Height     := PH;
+  FPanelTop.Height     := RowH + 2 * Gap;
   FPanelTop.BevelOuter := bvNone;
 
   FBtnSave:= TButton.Create(Self);
   FBtnSave.Parent  := FPanelTop;
   FBtnSave.Caption := 'Save';
-  FBtnSave.Width   := 60;
-  FBtnSave.Height  := 24;
-  FBtnSave.Top     := 4;
+  FBtnSave.Width   := Max(ScaleValue(BTN_W), WidestText(Font, ['Save *'], [fsBold]) + ScaleValue(BUTTON_EXTRA)); { its caption with unsaved changes }
+  FBtnSave.Height  := RowH;
+  FBtnSave.Top     := Gap;
   FBtnSave.Anchors := [akTop, akRight];
-  FBtnSave.Left    := FPanelTop.Width - FBtnSave.Width - 4;
+  FBtnSave.Left    := FPanelTop.Width - FBtnSave.Width - Gap;
   FBtnSave.OnClick := BtnSaveClick;
 
   FBtnReload:= TButton.Create(Self);
   FBtnReload.Parent  := FPanelTop;
   FBtnReload.Caption := 'Reload';
-  FBtnReload.Width   := 60;
-  FBtnReload.Height  := 24;
-  FBtnReload.Top     := 4;
+  FBtnReload.Width   := FitWidth(FBtnReload, [FBtnReload.Caption], BTN_W, BUTTON_EXTRA);
+  FBtnReload.Height  := RowH;
+  FBtnReload.Top     := Gap;
   FBtnReload.Anchors := [akTop, akRight];
-  FBtnReload.Left    := FBtnSave.Left - FBtnReload.Width - 4;
+  FBtnReload.Left    := FBtnSave.Left - FBtnReload.Width - Gap;
   FBtnReload.OnClick := BtnReloadClick;
 
   { Profile combo: editable drop-down; (base) = top-level config, any other
@@ -1473,11 +1494,10 @@ begin
   FCboProfile:= TComboBox.Create(Self);
   FCboProfile.Parent  := FPanelTop;
   FCboProfile.Style   := csDropDown;   { editable -- lets the user type a new name }
-  FCboProfile.Width   := 100;
-  FCboProfile.Height  := 24;
-  FCboProfile.Top     := 4;
+  FCboProfile.Width   := ScaleValue(COMBO_W);
+  FCboProfile.Top     := Gap;
   FCboProfile.Anchors := [akTop, akRight];
-  FCboProfile.Left    := FBtnReload.Left - FCboProfile.Width - 4;
+  FCboProfile.Left    := FBtnReload.Left - FCboProfile.Width - Gap;
   FCboProfile.OnSelect:= ProfileSelected;
   FCboProfile.Items.Add('(base)');
   FCboProfile.ItemIndex:= 0;
@@ -1486,16 +1506,19 @@ begin
   FLblProfile.Parent  := FPanelTop;
   FLblProfile.Caption := 'Profile:';
   FLblProfile.AutoSize:= True;
-  FLblProfile.Top     := 10;
-  FLblProfile.Left    := FCboProfile.Left - 48;
+  FLblProfile.Top     := TextTop;
+  FLblProfile.Left    := FCboProfile.Left - FLblProfile.Width - Gap;
   FLblProfile.Anchors := [akTop, akRight];
 
   FLblCounts:= TLabel.Create(Self);
   FLblCounts.Parent  := FPanelTop;
-  FLblCounts.Left    := 8;
-  FLblCounts.Top     := 10;
+  FLblCounts.AutoSize:= False;
   FLblCounts.Caption := 'Not loaded';
-  FLblCounts.AutoSize:= True;
+  { up to the Profile label, never under it; the hint has the whole text }
+  FLblCounts.SetBounds(ScaleValue(INDENT), Gap, FLblProfile.Left - Gap - ScaleValue(INDENT), RowH);
+  FLblCounts.Layout:= tlCenter;
+  FLblCounts.EllipsisPosition:= epEndEllipsis;
+  FLblCounts.ShowHint:= True;
   FLblCounts.Anchors := [akLeft, akTop, akRight];
 
   FUnread:= TUnreadStrip.CreateIn(Self, TryAgainClick);
@@ -1504,35 +1527,35 @@ begin
   FPanelSearch:= TPanel.Create(Self);
   FPanelSearch.Parent     := Self;
   FPanelSearch.Align      := alTop;
-  FPanelSearch.Top        := PH;      { stack directly below FPanelTop }
-  FPanelSearch.Height     := 30;
+  FPanelSearch.Top        := FPanelTop.Height; { stack directly below FPanelTop }
+  FPanelSearch.Height     := RowH + 2 * Gap;
   FPanelSearch.BevelOuter := bvNone;
 
   { Magnifier glyph -- Segoe MDL2 Assets U+E721 (Search). Assigned via WideChar
     so the .pas source stays strict 7-bit ASCII (no literal Unicode glyph). }
   FLblSearchIcon:= TLabel.Create(Self);
   FLblSearchIcon.Parent    := FPanelSearch;
-  FLblSearchIcon.Left      := 8;
-  FLblSearchIcon.Top       := 7;
+  FLblSearchIcon.Left      := ScaleValue(INDENT);
+  FLblSearchIcon.Top       := TextTop;
   FLblSearchIcon.AutoSize  := True;
   FLblSearchIcon.Font.Name := ICON_GLYPH_FONT;  // theme-ok: an icon glyph font, not text -- REVIEWED 2026-12-23 IDETHEME25
-  FLblSearchIcon.Font.Size := 10;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
+  FLblSearchIcon.Font.Height:= -MulDiv(10, PixelsPerInch, POINTS_PER_INCH);  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
   FLblSearchIcon.Caption   := WideChar($E721);
 
   FLblSearch:= TLabel.Create(Self);
   FLblSearch.Parent  := FPanelSearch;
-  FLblSearch.Left    := FLblSearchIcon.Left + 22;
-  FLblSearch.Top     := 7;
+  FLblSearch.Left    := FLblSearchIcon.Left + FLblSearchIcon.Width + 2 * Gap;
+  FLblSearch.Top     := TextTop;
   FLblSearch.AutoSize:= True;
   FLblSearch.Caption := 'Search';
 
   FBtnOverrides:= TButton.Create(Self);
   FBtnOverrides.Parent  := FPanelSearch;
-  FBtnOverrides.Width   := OVW;
-  FBtnOverrides.Height  := OVH;
-  FBtnOverrides.Top     := OVT;
+  FBtnOverrides.Width   := FitWidth(FBtnOverrides, [OverridesButtonCaption(0), OverridesButtonCaption(MANY)], OVR_W, BUTTON_EXTRA);
+  FBtnOverrides.Height  := RowH;
+  FBtnOverrides.Top     := Gap;
   FBtnOverrides.Anchors := [akTop, akRight];
-  FBtnOverrides.Left    := FPanelSearch.Width - OVW - OVG;
+  FBtnOverrides.Left    := FPanelSearch.Width - FBtnOverrides.Width - Gap;
   FBtnOverrides.Caption := OverridesButtonCaption(0);
   FBtnOverrides.Hint    := 'Rules switched off by Disable Rule... in the project config; revert one to run it again';
   FBtnOverrides.ShowHint:= True;
@@ -1540,10 +1563,11 @@ begin
 
   FEdtSearch:= TEdit.Create(Self);
   FEdtSearch.Parent   := FPanelSearch;
-  FEdtSearch.Left     := FLblSearch.Left + 50;
-  FEdtSearch.Top      := 3;
-  FEdtSearch.Height   := 24;
-  FEdtSearch.Width    := FPanelSearch.Width - FEdtSearch.Left - OVG * 2 - CBS - CBG - OVW - OVG;
+  FEdtSearch.Left     := FLblSearch.Left + FLblSearch.Width + 2 * Gap;
+  FEdtSearch.Top      := Gap;
+  FEdtSearch.Height   := RowH;
+  { right of it: the (x) button and the Overrides button }
+  FEdtSearch.Width    := FBtnOverrides.Left - FEdtSearch.Left - RowH - 2 * Gap;
   FEdtSearch.Anchors  := [akLeft, akTop, akRight];
   FEdtSearch.TextHint := 'Search rules...';
   FEdtSearch.OnChange := SearchChanged;
@@ -1552,13 +1576,13 @@ begin
   FBtnSearchClear:= TSpeedButton.Create(Self);
   FBtnSearchClear.Parent    := FPanelSearch;
   FBtnSearchClear.Flat      := True;
-  FBtnSearchClear.Width     := CBS;
-  FBtnSearchClear.Height    := CBS;
-  FBtnSearchClear.Left      := FEdtSearch.Left + FEdtSearch.Width + CBG;
-  FBtnSearchClear.Top       := 3;
+  FBtnSearchClear.Width     := RowH;
+  FBtnSearchClear.Height    := RowH;
+  FBtnSearchClear.Left      := FEdtSearch.Left + FEdtSearch.Width + Gap div 2;
+  FBtnSearchClear.Top       := Gap;
   FBtnSearchClear.Anchors   := [akTop, akRight];
   FBtnSearchClear.Font.Name := ICON_GLYPH_FONT;  // theme-ok: an icon glyph font, not text -- REVIEWED 2026-12-23 IDETHEME25
-  FBtnSearchClear.Font.Size := 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
+  FBtnSearchClear.Font.Height:= -MulDiv(9, PixelsPerInch, POINTS_PER_INCH);  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
   FBtnSearchClear.Caption   := WideChar(GLYPH_CANCEL);
   FBtnSearchClear.Hint      := 'Clear the search';
   FBtnSearchClear.ShowHint  := True;
@@ -1697,6 +1721,19 @@ begin
 end;
 
 procedure TLintOptionsFrame.RenderCatalogCore(const AJSON: string);
+const
+  { pixels at 96 dpi; a height or width is at least this and grows with the font }
+  LEFT_96         = 8;   { left margin inside a group }
+  GAP_96          = 6;
+  INDENT_96       = 16;  { of a parameter }
+  GROUP_HEAD_96   = 26;
+  ROW_96          = 22;  { check box, edit }
+  LABEL_96        = 18;  { of a parameter }
+  BUTTON_96       = 84;  { also the auto-fix box at the right }
+  PRESET_LABEL_96 = 96;
+  PRESET_LIST_96  = 100;
+  LINE_EXTRA      = 4;   { above and below the text of a row }
+  EDIT_EXTRA      = 8;
 var
   Rules   : TCatalogRules;
   CatNames: TList<string>;
@@ -1723,20 +1760,23 @@ var
   DefVal  : Integer     ;
   GrpLeft : Integer     ;
   PE      : TParamEditor;
-const
-  LM  = 8 ;   { left margin inside group }
-  GM  = 6 ;   { gap between group boxes }
-  GHH = 26;   { group box header height }
-  CH  = 22;   { checkbox row height }
-  AFW = 84;   { width reserved on the right for the 'auto-fix' checkbox }
-  EH  = 22;   { edit height }
-  PH  = 18;   { param label height }
-  PEH = 24;   { param editor height }
-  PIH = 46;   { total height per int param row (label + editor) }
-  PSH = 44;   { total height per string param row (label + editor) }
-  PBW = 84;   { preset Save-as/Delete button width (Task 7) }
-  PBG = 6 ;   { gap before each preset button }
 begin
+  { sizes at the resolution and in the font the page has now }
+  var LM: Integer := ScaleValue(LEFT_96);
+  var GM: Integer := ScaleValue(GAP_96);
+  var IND: Integer:= ScaleValue(INDENT_96);
+  var GHH: Integer:= FitHeight(Self, GROUP_HEAD_96, LINE_EXTRA + GAP_96);
+  var CH: Integer := FitHeight(Self, ROW_96, LINE_EXTRA);
+  var AFW: Integer:= FitWidth(Self, ['auto-fix'], BUTTON_96, CHECK_EXTRA);
+  var EH: Integer := FitHeight(Self, ROW_96, EDIT_EXTRA);
+  var PH: Integer := FitHeight(Self, LABEL_96, LINE_EXTRA - 1);
+  var PEH: Integer:= EH + ScaleValue(GAP_96);                 { an editor with the gap below it }
+  var PRH: Integer:= EH + ScaleValue(LINE_EXTRA);             { the row of the naming preset }
+  var PLW: Integer:= FitWidth(Self, ['Naming preset:'], PRESET_LABEL_96, LEFT_96);
+  var PBW: Integer:= FitWidth(Self, ['Save as...', 'Delete'], BUTTON_96, BUTTON_EXTRA);
+  var PBG: Integer:= ScaleValue(GAP_96);
+  var PCW: Integer:= FitWidth(Self, [PRESET_LABEL_EMBARCADERO, PRESET_LABEL_HOUSE, PRESET_LABEL_CUSTOM], PRESET_LIST_96, COMBO_EXTRA);
+  var MinGrp: Integer:= 2 * LM + PLW + PCW + 2 * (PBW + PBG); { below it the page scrolls sideways }
   ClearBody;
   FCatalogJSON:= AJSON;
 
@@ -1762,8 +1802,8 @@ begin
   begin
     var ErrLbl: TLabel:= TLabel.Create(Self);
     ErrLbl.Parent  := FScroll;
-    ErrLbl.Left    := 8;
-    ErrLbl.Top     := 8;
+    ErrLbl.Left    := LM;
+    ErrLbl.Top     := LM;
     ErrLbl.Caption := 'No rules returned by drag-lint rules --json.';
     ErrLbl.AutoSize:= True;
     FLblCounts.Caption:= 'No rules loaded.';
@@ -1798,17 +1838,14 @@ begin
         { param rows }
         for Param in Rule.Params do
         begin
-          if Param.Kind = pkInt then
-            CatHeights[CatName]:= CatHeights[CatName] + PIH
-          else
-            CatHeights[CatName]:= CatHeights[CatName] + PSH;
+          CatHeights[CatName]:= CatHeights[CatName] + PH + PEH;
         end;
       end;
 
       { Reserve one extra row in the "naming" category for the preset combo
         (Task 7), placed above its rule rows. }
       if CatHeights.ContainsKey('naming') then
-        CatHeights['naming']:= CatHeights['naming'] + CH;
+        CatHeights['naming']:= CatHeights['naming'] + PRH;
 
       { Create group boxes in order, stacked vertically }
       var GrpTop: Integer:= GM;
@@ -1819,9 +1856,9 @@ begin
         GrpLeft     := GM;
         Grp.Left    := GrpLeft;
         Grp.Top     := GrpTop;
-        Grp.Width   := FScroll.ClientWidth - GM * 2;
-        if Grp.Width < 200 then Grp.Width:= 400;
-        Grp.Height  := CatHeights[CatName] + 8;
+        Grp.Constraints.MinWidth:= MinGrp;
+        Grp.Width   := Max(MinGrp, FScroll.ClientWidth - GM * 2);
+        Grp.Height  := CatHeights[CatName] + LM;
         Grp.Caption := CatName;
         Grp.Anchors := [akLeft, akTop, akRight];
         Inc(GrpTop, Grp.Height + GM);
@@ -1836,6 +1873,8 @@ begin
         CatCB.Left       := LM;
         CatCB.Top        := GHH;
         CatCB.Width      := Grp.Width - LM * 2;
+        CatCB.Height     := CH;
+        CatCB.Anchors    := [akLeft, akTop, akRight];
         CatCB.Caption    := 'All';
         CatCB.AllowGrayed:= True;
         CatCB.State      := cbGrayed;
@@ -1853,19 +1892,18 @@ begin
           FLblPreset:= TLabel.Create(Self);
           FLblPreset.Parent  := Grp;
           FLblPreset.Left    := LM;
-          FLblPreset.Top     := NextY + 4;
+          FLblPreset.Top     := NextY + (EH - LineHeight(Font)) div 2;
           FLblPreset.AutoSize:= True;
           FLblPreset.Caption := 'Naming preset:';
 
           FCboPreset:= TComboBox.Create(Self);
           FCboPreset.Parent    := Grp;
           FCboPreset.Style     := csDropDownList;
-          FCboPreset.Left      := LM + 96;
+          FCboPreset.Left      := LM + PLW;
           FCboPreset.Top       := NextY;
           { Width leaves room for the two buttons anchored to the right edge
             (PBW each, PBG gap before each -- see below). }
-          FCboPreset.Width     := Grp.Width - LM * 2 - 96 - 2 * (PBW + PBG);
-          FCboPreset.Height    := EH;
+          FCboPreset.Width     := Grp.Width - LM * 2 - PLW - 2 * (PBW + PBG);
           FCboPreset.Anchors   := [akLeft, akTop, akRight];
           FCboPreset.OnSelect  := PresetSelected;
 
@@ -1897,7 +1935,7 @@ begin
             exists; then Custom's numeric index is known for button state. }
           RebuildPresetCombo;
           UpdatePresetButtons;
-          Inc(NextY, CH);
+          Inc(NextY, PRH);
         end;
 
         CatYMap.AddOrSetValue(CatName, NextY);
@@ -1925,7 +1963,10 @@ begin
       RuleCB.Left    := LM;
       RuleCB.Top     := GrpY;
       RuleCB.Width   := GrpW;
+      RuleCB.Height  := CH;
       RuleCB.Caption := Rule.Id + ' - ' + Rule.Title;
+      RuleCB.Hint    := StringReplace(RuleCB.Caption, '|', '/', [rfReplaceAll]); { the whole text when the page is narrow }
+      RuleCB.ShowHint:= True;
       RuleCB.Checked := Checked;
       RuleCB.Anchors := [akLeft, akTop, akRight];
       RuleCB.OnClick := RuleChecked;
@@ -1950,6 +1991,7 @@ begin
         AutoFixCB.Top     := RuleCB.Top;
         AutoFixCB.Left    := LM + (GrpW - AFW);
         AutoFixCB.Width   := AFW;
+        AutoFixCB.Height  := CH;
         AutoFixCB.Caption := 'auto-fix';
         AutoFixCB.Checked := not FCfg.IsAutoFixOff(Rule.Id); // every fix is on by default (1.37.0); unchecked = autofix_off
         AutoFixCB.Anchors := [akTop, akRight];
@@ -1962,9 +2004,9 @@ begin
       begin
         PrmLbl:= TLabel.Create(Self);
         PrmLbl.Parent  := Grp;
-        PrmLbl.Left    := LM + 16;
+        PrmLbl.Left    := LM + IND;
         PrmLbl.Top     := GrpY;
-        PrmLbl.Width   := GrpW - 16;
+        PrmLbl.Width   := GrpW - IND;
         PrmLbl.Caption := Param.Name + ':';
         PrmLbl.AutoSize:= True;
         Inc(GrpY, PH);
@@ -1984,15 +2026,15 @@ begin
 
           SpnEdt:= TSpinEdit.Create(Self);
           SpnEdt.Parent  := Grp;
-          SpnEdt.Left    := LM + 16;
+          SpnEdt.Left    := LM + IND;
           SpnEdt.Top     := GrpY;
-          SpnEdt.Width   := 80;
+          SpnEdt.Width   := FitWidth(SpnEdt, ['9999'], 80, 40);
           SpnEdt.Height  := EH;
           SpnEdt.MinValue:= 0;
           SpnEdt.MaxValue:= 9999;
           SpnEdt.Value   := DefVal;
           SpnEdt.OnChange:= ControlChanged;
-          Inc(GrpY, PEH + 4);
+          Inc(GrpY, PEH);
 
           PE.Ctrl:= SpnEdt;
         end
@@ -2001,14 +2043,14 @@ begin
           { string / stringlist / bool params -> TEdit, loaded from correct location }
           StrEdt:= TEdit.Create(Self);
           StrEdt.Parent  := Grp;
-          StrEdt.Left    := LM + 16;
+          StrEdt.Left    := LM + IND;
           StrEdt.Top     := GrpY;
-          StrEdt.Width   := GrpW - 16;
+          StrEdt.Width   := GrpW - IND;
           StrEdt.Height  := EH;
           StrEdt.Text    := LoadParamInitText(FCfg, Param);
           StrEdt.Anchors := [akLeft, akTop, akRight];
           StrEdt.OnChange:= ControlChanged;
-          Inc(GrpY, PEH + 4);
+          Inc(GrpY, PEH);
 
           { One of the 8 preset-bundle params (Task 7): register for
             ApplyPreset/DetectAndSetPreset and wire the "manual edit flips
@@ -2040,6 +2082,8 @@ begin
       { re-attach click handler after state set (RecomputeCatTriState detaches) }
       CatCB.OnClick:= CatHeaderClick;
     end;
+
+    if FScroll.HandleAllocated then LayOutContainers(FScroll);
 
     { Initial preset detection -- runs after all 8 naming editors exist
       (search filtering may hide the naming category entirely, in which
@@ -2114,6 +2158,7 @@ begin
       '%d rules across %d categories, %d enabled',
       [TotalRules, Cats.Count, EnabledCount]);
     if FDirty then FLblCounts.Caption:= FLblCounts.Caption + ' (unsaved)';
+    FLblCounts.Hint:= FLblCounts.Caption;
     FBtnSave.Caption:= if FDirty then 'Save *' else 'Save';
     FBtnSave.Font.Style:= if FDirty then [fsBold] else [];
   finally
@@ -2143,15 +2188,13 @@ begin
     ClearBody;
     var ErrLbl: TLabel:= TLabel.Create(Self);
     ErrLbl.Parent  := FScroll;
-    ErrLbl.Left    := 8;
-    ErrLbl.Top     := 8;
+    ErrLbl.Left    := ScaleValue(8);
+    ErrLbl.Top     := ScaleValue(8);
     ErrLbl.WordWrap:= True;
-    ErrLbl.Width   := FScroll.ClientWidth - 16;
-    if ErrLbl.Width < 100 then ErrLbl.Width:= 300;
+    ErrLbl.Width   := Max(ScaleValue(300), FScroll.ClientWidth - ScaleValue(16));
     ErrLbl.Caption := Format(
       'drag-lint rules --json failed (exit %d). Ensure the exe path is set in Settings.',
       [AExitCode]);
-    ErrLbl.AutoSize:= False;
     FLblCounts.Caption:= 'Load failed.';
     FHasData:= False; { no rules on the page: nothing that Save could write }
     Exit;
@@ -3031,12 +3074,8 @@ procedure CreateEmbeddedLintOptions(AOwner: TComponent; AParent: TWinControl);
 var
   Frame: TLintOptionsFrame;
 begin
-  Frame:= TLintOptionsFrame.Create(AOwner);
-  Frame.BorderStyle:= bsNone;      { embed child-style, no window frame }
-  Frame.FormStyle  := fsNormal;
-  Frame.Align      := alClient;
-  Frame.Parent     := AParent;
-  Frame.Visible    := True;        { CreateNew forms default to invisible }
+  Frame:= TLintOptionsFrame.CreatePage(AOwner, AParent, HostPPI(AParent));
+  EmbedForm(Frame, AParent);
   Frame.ReloadCatalogAndConfig;    { load the catalog on open (graceful on failure) }
 end;
 

@@ -114,6 +114,7 @@
         <DCCReference Include="..\..\charts\DRagLint.Charts.DocInsight.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.WindowFit.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ReportText.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ChartHost.pas"/>
