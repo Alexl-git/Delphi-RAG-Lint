@@ -102,7 +102,7 @@ type
     [TestCase('two loops over the same numbers', 'used-before-assignment,prec28b_uba,uSameBounds.pas,1')]
     [TestCase('untyped out filled through a cast', 'out-param-not-set,prec28b_small,uEnumNext.pas,1')]
     [TestCase('one comment above a group of switches', 'undocumented-check-suppression,prec28b_small,uSwitchedOff.pas,2')]
-    [TestCase('set and read under the same test', 'used-before-assignment,prec28b_uba,uSameTest.pas,2')]
+    [TestCase('set and read under the same test', 'used-before-assignment,prec28b_uba,uSameTest.pas,3')]
     [TestCase('a finally reached two ways', 'used-before-assignment,prec28b_uba,uTwoWays.pas,1')]
     [TestCase('EndPaint of an own BeginPaint', 'used-before-assignment,prec28b_uba,uPaint.pas,1')]
     [TestCase('a field named like the property', 'property-references-itself,prec28b_small,uOwnName.pas,1')]

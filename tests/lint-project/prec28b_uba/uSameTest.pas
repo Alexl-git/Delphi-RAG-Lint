@@ -14,6 +14,7 @@ type
 function SameKind(AKind: TKind; AExtra: Boolean): Integer;
 function BothSame(ACount: Integer; AOn: Boolean): Integer;
 function Opposite(AOn: Boolean): Integer;
+function SameArm(AKind: Integer): Integer;
 function Changed(ACount: Integer): Integer;
 function OtherTest(ACount: Integer): Integer;
 function ThroughUnitName(AAngle: Double): Double;
@@ -56,6 +57,21 @@ begin
     Handle := 5;
   if not AOn then
     Result := Handle + 1;
+end;
+
+function SameArm(AKind: Integer): Integer;
+var
+  Handle, Weight: Integer;
+begin
+  Result := 0;
+  case AKind of
+    1: Handle := 5;
+    2: Weight := 6;
+  end;
+  case AKind of
+    1: Result := Handle + 1;
+    3: Result := Weight + 1; // HIT
+  end;
 end;
 
 function Changed(ACount: Integer): Integer;

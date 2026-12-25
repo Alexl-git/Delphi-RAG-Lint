@@ -1648,7 +1648,7 @@ end;
 { 2.8 PREC28-B: the names a guard token looks at; every one must keep its value for two equal tokens to mean the same. }
 function GuardNames(const AToken: string): TArray<string>;
 const
-  GUARD_WORDS: array[0..9] of string = ('and', 'or', 'xor', 'not', 'in', 'nil', 'true', 'false', 'div', 'mod');
+  GUARD_WORDS: array[0..10] of string = ('case', 'and', 'or', 'xor', 'not', 'in', 'nil', 'true', 'false', 'div', 'mod');
 begin
   Result := nil;
   for var M: TMatch in TRegEx.Matches(AToken, '[a-z_][\w.]*') do
@@ -1674,6 +1674,23 @@ begin
   if TRegEx.IsMatch(Result, '\.(eof|bof|state|modified|terminated|count|position)\b|[{/]') then Result := '';
 end;
 
+{ 2.8 PREC28-B: `case K of 1: ..` twice: the arm with the same labels of a case over the same selector. SizeOf(T) and
+  GetTypeKind(T) are constants. }
+function CaseArmToken(const ACase, AArm: TTSNode; const ASrc: TBytes): string;
+begin
+  Result := '';
+  if AArm.NodeType <> 'caseCase' then Exit;
+  for var K: Integer := 0 to ACase.NamedChildCount - 1 do
+  begin
+    var Sel: TTSNode := ACase.NamedChild(K);
+    if Sel.NodeType.StartsWith('k') then Continue;
+    var T: string := PlainConditionText(Sel, ASrc);
+    if (T = '') and TRegEx.IsMatch(NodeStr(Sel, ASrc), '^(SizeOf|GetTypeKind)\(\w+\)$', [roIgnoreCase]) then T := LowerCase(NodeStr(Sel, ASrc));
+    if T <> '' then Result := '+case ' + T + ' = ' + LowerCase(NodeStr(AArm.ChildByField('label'), ASrc));
+    Exit;
+  end;
+end;
+
 function GuardToken(const AIf, AChild: TTSNode; const ASrc: TBytes): string;
 var
   I, CondIx, ThenIx, ElseIx: Integer;
@@ -1681,6 +1698,7 @@ var
 begin
   Result := '';
   if AIf.IsNull then Exit;
+  if AIf.NodeType = 'case' then Exit(CaseArmToken(AIf, AChild, ASrc));
   { 'ifElse' is the grammar's spelling of the WITH-ELSE form -- a third node
     type, not an 'if' with an extra child (INBOX-then-guard-blind-to-ifelse;
     fifth member of the "node name the grammar spells differently than assumed"
