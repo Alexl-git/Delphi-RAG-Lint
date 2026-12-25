@@ -101,6 +101,7 @@ type
     Members : TDictionary<string, Boolean>;
     Fields  : TDictionary<string, Boolean>;
     Props   : TDictionary<string, Boolean>;
+    Shared  : TDictionary<string, Boolean>;  { class vars and class properties: what a class method can reach }
     NoStatic: TDictionary<string, Boolean>;
     NoConst : TDictionary<string, Boolean>;
     IsPlainRecord: Boolean;
@@ -142,6 +143,8 @@ type
     procedure AddVarNames(const N: TTSNode; AInfo: TClassInfo);
     function ClassOf(const AHdr: TTSNode; out AMethod: string): TClassInfo;
     function ChainKnown(AInfo: TClassInfo; ADepth: Integer): Boolean;
+    procedure AddShared(const N: TTSNode; AInfo: TClassInfo);
+    procedure KeepShared(AInfo: TClassInfo; AFields: TDictionary<string, Boolean>);
     procedure ChainCollect(AInfo: TClassInfo; ADepth: Integer;
       AMembers, AFields: TDictionary<string, Boolean>);
     procedure ScanUse(const N: TTSNode; AHdrStart: Cardinal; AMod, AUsed: TDictionary<string, Boolean>);
@@ -174,6 +177,7 @@ begin
   Members := TDictionary<string, Boolean>.Create;
   Fields  := TDictionary<string, Boolean>.Create;
   Props   := TDictionary<string, Boolean>.Create;
+  Shared  := TDictionary<string, Boolean>.Create;
   NoStatic:= TDictionary<string, Boolean>.Create;
   NoConst := TDictionary<string, Boolean>.Create;
   IntfNames:= TList<string>.Create;
@@ -185,6 +189,7 @@ begin
   Parents.Free;
   Members.Free;
   Fields.Free;
+  Shared.Free;
   Props.Free;
   NoStatic.Free;
   NoConst.Free;
@@ -456,6 +461,14 @@ begin
   end;
 end;
 
+procedure TDeclRun.AddShared(const N: TTSNode; AInfo: TClassInfo);
+var
+  I: Integer;
+begin
+  for I:= 0 to N.NamedChildCount - 1 do
+    if N.NamedChild(I).NodeType = 'identifier' then AInfo.Shared.AddOrSetValue(LowerText(N.NamedChild(I)), True);
+end;
+
 procedure TDeclRun.ReadMember(const N: TTSNode; AInfo: TClassInfo; APublished: Boolean);
 var
   I   : Integer;
@@ -474,7 +487,11 @@ begin
   else if N.NodeType = 'declVars' then
   begin
     for I:= 0 to N.NamedChildCount - 1 do
-      if N.NamedChild(I).NodeType = 'declVar' then AddVarNames(N.NamedChild(I), AInfo);
+      if N.NamedChild(I).NodeType = 'declVar' then
+      begin
+        AddVarNames(N.NamedChild(I), AInfo);
+        if HasKeyword(N, ['kClass']) then AddShared(N.NamedChild(I), AInfo);
+      end;
   end
   else if N.NodeType = 'declProc' then
   begin
@@ -490,14 +507,20 @@ begin
       AInfo.NoStatic.AddOrSetValue(Nm, True);
   end
   else if N.NodeType = 'declProp' then
+  begin
     for I:= 0 to N.NamedChildCount - 1 do
       if N.NamedChild(I).NodeType = 'identifier' then
       begin
         Nm:= LowerText(N.NamedChild(I));
         AInfo.Members.AddOrSetValue(Nm, True);
-        AInfo.Props.AddOrSetValue(Nm, True);
         AInfo.NoStatic.AddOrSetValue(Nm, True);
       end;
+    { only the name itself: the identifiers after read and write are the accessors }
+    Nm:= LowerText(N.ChildByField('name'));
+    if Nm = '' then Exit;
+    AInfo.Props.AddOrSetValue(Nm, True);
+    if HasKeyword(N, ['kClass']) then AInfo.Shared.AddOrSetValue(Nm, True);
+  end;
 end;
 
 procedure TDeclRun.ReadClass(const ACls: TTSNode; AInfo: TClassInfo);
@@ -609,6 +632,27 @@ begin
   for P in AInfo.Parents do
     if FClasses.TryGetValue(P, Next) and (Next <> AInfo) then
       ChainCollect(Next, ADepth + 1, AMembers, AFields);
+end;
+
+{ Removes from AFields what a class method of AInfo cannot reach: instance fields and instance properties. }
+procedure TDeclRun.KeepShared(AInfo: TClassInfo; AFields: TDictionary<string, Boolean>);
+var
+  K: string;
+
+  function IsShared(AFrom: TClassInfo; ADepth: Integer): Boolean;
+  var
+    P   : string;
+    Next: TClassInfo;
+  begin
+    Result:= AFrom.Shared.ContainsKey(K);
+    if Result or (ADepth > MAX_CHAIN) then Exit;
+    for P in AFrom.Parents do
+      if FClasses.TryGetValue(P, Next) and (Next <> AFrom) and IsShared(Next, ADepth + 1) then Exit(True);
+  end;
+
+begin
+  for K in AFields.Keys.ToArray do
+    if not IsShared(AInfo, 0) then AFields.Remove(K);
 end;
 
 function TDeclRun.FirstArgIsSender(const AArgs: TTSNode): Boolean;
@@ -877,6 +921,7 @@ begin
   Fields:= TDictionary<string, Boolean>.Create;
   try
     ChainCollect(AInfo, 0, Members, Fields);
+    if HasKeyword(ADef.ChildByField('header'), ['kClass']) then KeepShared(AInfo, Fields);
     if Fields.Count = 0 then Exit;
     ScanParams(ADef.ChildByField('header'), Fields);
     for I:= 0 to ADef.NamedChildCount - 1 do

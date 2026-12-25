@@ -14,12 +14,18 @@ type
 
   THiddenChild = class(THiddenBase)
   private
+    FOwn: Integer;
+    class var FShared: Integer;
+  private
     function GetArea: Integer;
   public
     constructor Create(Edge: Integer);
     procedure Work;
     procedure Harmless;
+    class procedure OfTheClass;
     property Area: Integer read GetArea;
+    property Size: Integer read GetArea;
+    class property Shared: Integer read FShared;
   end;
 
 implementation
@@ -47,9 +53,25 @@ end;
 procedure THiddenChild.Harmless;
 var
   Other: Integer;
+  GetArea: Integer;
 begin
   Other := Edge;
-  Writeln(Other);
+  GetArea := Other + FOwn;
+  Writeln(GetArea);
+end;
+
+class procedure THiddenChild.OfTheClass;
+var
+  Edge, Area, FOwn: Integer;
+  Shared: Integer; // HIT
+  FShared: Integer; // HIT
+begin
+  Edge := 1;
+  Area := Edge;
+  FOwn := Area;
+  Shared := FOwn;
+  FShared := Shared;
+  Writeln(FShared);
 end;
 
 procedure Free1;
