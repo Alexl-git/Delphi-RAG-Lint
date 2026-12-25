@@ -75,7 +75,7 @@ type
   /// <summary>What a run wrote.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.GenerateSite (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Execute (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.WriteWiki (DRagLint.Site.Generator.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.GenerateSite (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Execute (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.WriteSource (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.WriteWiki (DRagLint.Site.Generator.pas) ?</para>
   /// <para>Used in units: DRagLint.Site.Generator</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

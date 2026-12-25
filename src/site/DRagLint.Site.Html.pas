@@ -43,8 +43,8 @@ type
   /// Every text field may hold inner XMLDoc markup (para, c, code, see, paramref, list); the renderer
   /// handles it. An empty field is not rendered.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Html.pas) ?, declaration (DRagLint.Site.Model.pas) ?, DRagLint.Site.Html.RenderDocBlock (DRagLint.Site.Html.pas) ?, DRagLint.Site.Model.LoadDocs (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.DocOf (DRagLint.Site.Model.pas)</para>
-  /// <para>Used in units: DRagLint.Site.Html, DRagLint.Site.Model</para>
+  /// <para>Used by: declaration (DRagLint.Site.Html.pas) ?, DRagLint.Site.Model.LoadDocs (DRagLint.Site.Model.pas), DRagLint.Site.Model.SiteDocOf (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.DocOf (DRagLint.Site.Model.pas), DRagLint.Site.Search.SiteSearchFiles (DRagLint.Site.Search.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Search</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteDoc = record
@@ -105,7 +105,7 @@ function HtmlEscape(const pText: string): string;
 /// Two names that differ only by case, or only by replaced characters, give the same slug; the
 /// generator makes them unique (it adds a suffix in its own fixed page order).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.Create (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Model.TSiteLoader.AssignUrls (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas)</para>
+/// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.Create (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Model.TSiteLoader.AssignUrls (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas), DRagLint.Site.Search.TSiteSearchBuilder.AddMember (DRagLint.Site.Search.pas), DRagLint.Site.Search.TSiteSearchBuilder.AddPage (DRagLint.Site.Search.pas)</para>
 /// <para>Returns: TRegEx.Replace(pQName, '[^A-Za-z0-9._-]', '_')</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
