@@ -541,6 +541,7 @@ uses
   DRagLint.Site.Generator in '..\site\DRagLint.Site.Generator.pas', { v160 FRAME scaffold, lane SITE }
   DRagLint.Site.Html in '..\site\DRagLint.Site.Html.pas', { v160 lane SITE }
   DRagLint.Site.Model in '..\site\DRagLint.Site.Model.pas', { v160 lane SITE }
+  DRagLint.Site.Source in '..\site\DRagLint.Site.Source.pas',
   DRagLint.Site.Chart in '..\site\DRagLint.Site.Chart.pas', { v160 lane SITE }
   DRagLint.Site.Wiki in '..\site\DRagLint.Site.Wiki.pas',
   DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }

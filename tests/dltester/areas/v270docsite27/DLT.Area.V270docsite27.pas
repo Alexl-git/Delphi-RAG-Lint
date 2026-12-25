@@ -10,6 +10,7 @@ implementation
 uses
   DLT.V270docsite27.Cref,
   DLT.V270docsite27.DocCoverage,
-  DLT.V270docsite27.FromBase;
+  DLT.V270docsite27.FromBase,
+  DLT.V270docsite27.Examples;
 
 end.

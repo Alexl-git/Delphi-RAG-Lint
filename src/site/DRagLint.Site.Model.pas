@@ -14,7 +14,7 @@ unit DRagLint.Site.Model;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DRagLint.Site.Html;
+  System.SysUtils, System.Generics.Collections, DRagLint.Site.Html, DRagLint.Site.Source;
 
 const
   /// <summary>The page folder of unit pages, relative to the site root.</summary>
@@ -52,6 +52,8 @@ type
     Mode: string;
     /// <summary>The interface method the site calls when it reaches the member only through dispatch; ''.</summary>
     Via: string;
+    /// <summary>The index names this member as the only target of the site.</summary>
+    IsCertain: Boolean;
   end;
 
   /// <summary>One depth of a member's impact, as `impact --qname` prints it.</summary>
@@ -135,6 +137,8 @@ type
     HasCallers: Boolean;
     /// <summary>The resolved callers, in find-callers order.</summary>
     Callers: TArray<TSiteCaller>;
+    /// <summary>The statements of up to three of the callers, from the source files as they were indexed.</summary>
+    Examples: TArray<TSiteCallSite>;
     /// <summary>The impact levels (routines with a caller only), depth 1 to SITE_IMPACT_DEPTH.</summary>
     Impact: TArray<TSiteImpact>;
     /// <summary>The DFM events the member handles (symbol fact dfm_event, e.g. Button1.OnClick); ''.</summary>
@@ -502,6 +506,8 @@ const
   HAS_SEPARATOR = #9;
   { the member kinds whose callers a page lists, and the routine kinds among them that also list impact }
   CALLER_KINDS: array[0..5] of string = ('method', 'function', 'procedure', 'constructor', 'destructor', 'property');
+  { the confidence of a call edge that names one target }
+  CERTAIN = 'certain';
   ROUTINE_KINDS: array[0..4] of string = ('method', 'function', 'procedure', 'constructor', 'destructor');
   { the member kinds that make a has-a edge }
   HAS_A_KINDS: array[0..2] of string = ('field', 'property', 'class_var');
@@ -758,6 +764,7 @@ type
     FModel: TSiteModel;
     FQ: TFDQuery;
     FStore: ISymbolStore;
+    FSources: TSiteSources;
     FDocs: TDocMap;
     FOwnDocs: TDictionary<Int64, Boolean>;
     FFacts: TFactMap;
@@ -797,6 +804,7 @@ begin
   FModel:= pModel;
   FQ:= pQ;
   FStore:= pStore;
+  FSources:= TSiteSources.Create(pStore);
   FDocs:= TDocMap.Create;
   FOwnDocs:= TDictionary<Int64, Boolean>.Create;
   FFacts:= TFactMap.Create;
@@ -832,6 +840,7 @@ begin
   FFacts.Free;
   FOwnDocs.Free;
   FDocs.Free;
+  FSources.Free;
   inherited Destroy;
 end;
 
@@ -1350,6 +1359,7 @@ begin
     C.Line:= RC.CallSiteLine;
     C.Mode:= RC.Mode;
     C.Via:= '';
+    C.IsCertain:= RC.Confidence = CERTAIN;
     Result:= Result + [C];
   end;
   if not pRoutine then
@@ -1362,7 +1372,24 @@ begin
     C.Line:= Row.CallSiteLine;
     C.Mode:= Row.Mode;
     C.Via:= Row.Via;
+    C.IsCertain:= (Row.Confidence = CERTAIN) and (Row.ViaEdge = CERTAIN);
     Result:= Result + [C];
+  end;
+end;
+
+{ the callers an example may be taken from }
+function CallSitesOf(const pCallers: TArray<TSiteCaller>): TArray<TSiteCallSite>;
+begin
+  Result:= [];
+  for var C in pCallers do
+  begin
+    if not C.IsCertain then
+      Continue;
+    var Site:= Default(TSiteCallSite);
+    Site.CallerQName:= C.CallerQName;
+    Site.Path:= C.FullPath;
+    Site.Line:= C.Line;
+    Result:= Result + [Site];
   end;
 end;
 
@@ -1393,6 +1420,7 @@ begin
         Inc(CallerTicks, Clock.ElapsedTicks);
         Inc(CallerCalls);
         Ms[I].Callers:= Callers;
+        Ms[I].Examples:= SiteExamples(FSources, Ms[I].Name, P.FileName, CallSitesOf(Callers));
         if (Length(Callers) = 0) or not MatchText(Ms[I].Kind, ROUTINE_KINDS) then
           Continue;
         var Impact: TArray<TSiteImpact>;

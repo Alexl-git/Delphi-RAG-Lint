@@ -9,6 +9,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **New rule `doc-cref-unresolved`, ON by default** (746 rules, 545 on by default): a `cref` in a doc comment names a class or member that is declared nowhere, most often because it was renamed. It reports only what the project index and the library index both rule out. 20 of 21 findings on real code were right; the wrong one (a unit written without its scope name) is fixed.
 - **New verb `doc-coverage`**: how much of the public surface has a doc comment, per unit and in total, as text or JSON. `--write-baseline` records the declarations without one, `--baseline` fails a build only for new ones, `--changed-since <rev>` does the same from git or hg. A comment that holds only generated text does not count. Page: [doc-coverage](docs/wiki/doc-coverage.md).
 - **Inherited documentation**: an override or the implementation of an interface method without a text of its own shows the text of its base, marked with the name of the base, on the pages of `site`, in the tooltips, in `hover` and in `get_symbol_doc`.
+- **`site` shows how a routine is used**: up to three real call sites per routine and property, as whole statements with caller, file and line.
 
 ## v2.6.0 -- 2026-12-24
 

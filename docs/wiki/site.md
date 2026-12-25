@@ -69,6 +69,10 @@ Private and strict-private members are not listed; a type page says how many it 
 
 Under the doc of each listed routine and property:
 
+* **how it is used** -- up to three real statements that call the routine or use the property, with the calling routine, file and
+  line. One per unit comes first, the unit that declares it last. Not shown: the same statement twice, one over five lines, and a
+  call that may also mean another routine. The text is read from the source file, and only when the file is still the one that was
+  indexed. So the pages hold lines of your source: keep that in mind when you give a site to somebody else.
 * **called from** -- every resolved call site: the calling routine (a link to its block) and the
   `file.pas:line` of the call (opens in the IDE). These are exactly the rows of
   `drag-lint query find-callers --resolved --name <Name>` whose `target_qname` is this member,
@@ -125,7 +129,7 @@ folder (a regression test checks exactly that).
 
 ## Deterministic output
 
-The same index gives the same bytes: pages are read in name order, the charts are laid out
+The same index and the same source files give the same bytes: pages are read in name order, the charts are laid out
 from DOT text built in that order, and no page holds a time, a run path or a random id. Run it
 twice and compare the folders -- they are identical (a regression test does
 exactly that). A re-published folder therefore only differs where the index differs.

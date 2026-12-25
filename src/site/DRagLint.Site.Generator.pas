@@ -175,6 +175,8 @@ const
     '  .doc dl{margin:6px 0;}' + LF +
     '  .doc dd{margin:2px 0 2px 18px;}' + LF +
     '  .doc-exc .doc-label,.doc-deprecated{color:var(--warn);}' + LF +
+    '  .example{margin:6px 0 6px 12px;}' + LF +
+    '  .example figcaption{font-size:13px;color:var(--muted);}' + LF +
     '  .doc-from{color:var(--muted);font-size:13px;}' + LF +
     '  .rel{font-size:14px;}' + LF +
     '  .tree,.tree ul{list-style:none;padding-left:16px;margin:2px 0;}' + LF +
@@ -342,10 +344,12 @@ type
     procedure RemoveWikiFiles;
     function Crumbs(pPage: TSitePage): string;
     function LinkTo(const pQName, pCaption, pPrefix: string): string;
+    function CallerLink(const pQName: string): string;
     function ChartOf(pPage: TSitePage): TSiteChart;
     function CollaborationChart(pPage: TSitePage): TSiteChart;
     procedure LayOutCharts;
     function Stage(pIndex, pChart: Integer): string;
+    function ExamplesHtml(const pM: TSiteMember): string;
     function FactsHtml(const pM: TSiteMember): string;
     function MemberHtml(pPage: TSitePage; const pM: TSiteMember): string;
     function LinksTo(const pQNames: TArray<string>): TArray<string>;
@@ -460,6 +464,14 @@ begin
   var P:= FModel.Find(pQName);
   Result:= if P <> nil then '<a href="' + HtmlEscape(pPrefix + P.Url) + '">' + HtmlEscape(pCaption) + '</a>'
     else '<code>' + HtmlEscape(pCaption) + '</code>';
+end;
+
+{ the routine a call stands in, linked to its entry when it has one }
+function TSiteRun.CallerLink(const pQName: string): string;
+begin
+  var Url:= FModel.Resolve(pQName, '');
+  Result:= if Url <> '' then '<a href="' + HtmlEscape(UP + Url) + '">' + HtmlEscape(pQName) + '</a>'
+    else '<code>' + HtmlEscape(pQName) + '</code>';
 end;
 
 function TSiteRun.ChartOf(pPage: TSitePage): TSiteChart;
@@ -638,6 +650,17 @@ begin
 end;
 
 { the depth facts of one listed member: callers, impact, the .dfm event it handles, the tables it touches }
+function TSiteRun.ExamplesHtml(const pM: TSiteMember): string;
+begin
+  Result:= '';
+  for var X in pM.Examples do
+    Result:= Result + '<figure class="example"><figcaption>' + CallerLink(X.CallerQName) + ' <a class="src" href="' +
+      OpenHref(X.Path, X.Line) + '">' + HtmlEscape(ExtractFileName(X.Path)) + ':' + IntToStr(X.Line) + '</a></figcaption><pre class="decl">' +
+      HtmlEscape(X.Code) + '</pre></figure>' + LF;
+  if Result <> '' then
+    Result:= '<p class="rel"><span class="doc-label">how it is used</span></p>' + LF + Result;
+end;
+
 function TSiteRun.FactsHtml(const pM: TSiteMember): string;
 begin
   Result:= '';
@@ -649,13 +672,10 @@ begin
       ' site(s)</p>' + LF + '<ul class="callers">' + LF;
     for var C in pM.Callers do
     begin
-      var Url:= FModel.Resolve(C.CallerQName, '');
-      var Who:= if Url <> '' then '<a href="' + HtmlEscape(UP + Url) + '">' + HtmlEscape(C.CallerQName) + '</a>'
-        else '<code>' + HtmlEscape(C.CallerQName) + '</code>';
       var Tags:= (if C.Mode <> '' then ' <span class="mk">' + HtmlEscape(C.Mode) + '</span>' else '') +
         (if C.Via <> '' then ' <span class="mk">via ' + HtmlEscape(C.Via) + '</span>' else '');
       Result:= Result + '<li class="caller" data-caller="' + HtmlEscape(C.CallerQName) + '" data-line="' +
-        IntToStr(C.Line) + '">' + Who + ' <a class="src" href="' + OpenHref(C.FullPath, C.Line) + '">' +
+        IntToStr(C.Line) + '">' + CallerLink(C.CallerQName) + ' <a class="src" href="' + OpenHref(C.FullPath, C.Line) + '">' +
         HtmlEscape(ExtractFileName(C.FullPath)) + ':' + IntToStr(C.Line) + '</a>' + Tags + '</li>' + LF;
     end;
     Result:= Result + '</ul>' + LF;
@@ -688,7 +708,7 @@ begin
     (if pM.Visibility <> '' then ' <span class="vis">' + HtmlEscape(pM.Visibility) + '</span>' else '') +
     ' <a class="src" href="' + OpenHref(pPage.FileName, pM.Line) + '">:' + IntToStr(pM.Line) + '</a></h3>' + LF +
     '<pre class="decl">' + HtmlEscape(Decl(pM)) + '</pre>' + LF +
-    RenderDocBlock(pM.Doc, Resolve, UP) + FactsHtml(pM) + '</section>' + LF;
+    RenderDocBlock(pM.Doc, Resolve, UP) + ExamplesHtml(pM) + FactsHtml(pM) + '</section>' + LF;
 end;
 
 { one "label: item, item" line; '' when there is no item }
