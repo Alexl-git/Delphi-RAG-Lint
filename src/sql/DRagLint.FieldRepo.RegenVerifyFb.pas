@@ -448,7 +448,7 @@ function TargetSpecs(const pSpecs: TArray<TArray<TArray<string>>>; const pLoads:
   const pSource: TRgDbFacts): TArray<TArray<TArray<string>>>;
 begin
   SetLength(Result, Length(pSpecs));
-  for var i := 0 to High(pSpecs) do
+  for var i: Integer := 0 to High(pSpecs) do
   begin
     var VKey: string := pLoads[i].NoneKey;
     var VOwn: string := VKey;

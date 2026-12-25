@@ -1498,7 +1498,7 @@ begin
   Result.Loads := BuildLoads(pInput, Result);
   VNone := NoneRecordStatements(Result.Target, pInput.NoneRecords, VNoneLeft);
   Result.Skipped := Result.Skipped + VNoneLeft;
-  for var i := 0 to High(Result.Loads) do
+  for var i: Integer := 0 to High(Result.Loads) do
     for var VInsert: TRgNoneInsert in VNone do
       if VInsert.Table = Result.Loads[i].Table then
         Result.Loads[i].NoneKey := VInsert.KeyTest;

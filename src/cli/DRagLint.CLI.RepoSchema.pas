@@ -101,18 +101,20 @@ end;
 function CommandLineValues(const pFlag: string): string;
 var
   VI: Integer;
+  Values: TArray<string>;
 begin
-  Result := '';
+  Values := nil;
   VI := 1;
   while VI < ParamCount do
   begin
     if SameText(ParamStr(VI), pFlag) then
     begin
       Inc(VI);
-      Result := Result + (if Result = '' then '' else ';') + ParamStr(VI);
+      Values := Values + [ParamStr(VI)];
     end;
     Inc(VI);
   end;
+  Result := string.Join(';', Values);
 end;
 
 function IsRepoSchemaSub(const pSub: string): Boolean;

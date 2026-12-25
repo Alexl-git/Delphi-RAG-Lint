@@ -70,15 +70,15 @@ begin
   StartProgram(FFx, 'out', 'Bytes', [FFx.P('bytes')]);
   var Known: TStringList:= TStringList.Create;
   try
-    Known.LoadFromFile(TDLPaths.Repo(STREAMS));
+    Known.LoadFromFile(TDLPaths.Repo(STREAMS), TEncoding.ASCII);
     Assert.AreEqual(ROWS, Known.Count, 'control: the rows of 2.7.0');
     for var I: Integer:= 0 to Known.Count - 1 do
     begin
       var Written: TBytes:= TFile.ReadAllBytes(FFx.P('bytes\' + Known.Names[I] + '.bin'));
-      var Hex: string:= '';
+      var Digits: TArray<string>:= nil;
       for var B: Byte in Written do
-        Hex:= Hex + IntToHex(B, 2);
-      Assert.AreEqual(Known.ValueFromIndex[I], Hex, Known.Names[I]);
+        Digits:= Digits + [IntToHex(B, 2)];
+      Assert.AreEqual(Known.ValueFromIndex[I], string.Join('', Digits), Known.Names[I]);
     end;
   finally
     Known.Free;

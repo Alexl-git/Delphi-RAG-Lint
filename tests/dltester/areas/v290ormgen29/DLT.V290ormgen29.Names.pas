@@ -81,11 +81,13 @@ procedure TDLV290OrmNames.TypeAsByte(const pRepo: string);
 begin
   Good(['backup', '--repo', FFx.P(pRepo), '--output', FFx.P('names.txt')]);
   var Text: string:= FFx.Text('names.txt');
+  var VarType: TRegEx:= TRegEx.Create('(?m)^VAR_TYPE=[^\r\n]*');
+  var AsType: TRegEx:= TRegEx.Create('(?m)^FIELD_AS_TYPE=[^\r\n]*');
   for var Column: string in ['K', 'VB', 'VC', 'FB'] do
   begin
     var Row: TMatch:= TRegEx.Match(Text, '(?s)\[DL_FIELDS_INFO ONE_BYTE\|' + Column + '\].*?\n\r?\n');
     Assert.IsTrue(Row.Success, 'ONE_BYTE.' + Column + ' is not in the backup');
-    var Typed: string:= TRegEx.Replace(TRegEx.Replace(Row.Value, '(?m)^VAR_TYPE=[^\r\n]*', 'VAR_TYPE=Byte'), '(?m)^FIELD_AS_TYPE=[^\r\n]*', 'FIELD_AS_TYPE=AsByte');
+    var Typed: string:= AsType.Replace(VarType.Replace(Row.Value, 'VAR_TYPE=Byte'), 'FIELD_AS_TYPE=AsByte');
     Text:= Text.Replace(Row.Value, Typed);
   end;
   TFile.WriteAllText(FFx.P('names.txt'), Text);
@@ -111,7 +113,7 @@ begin
     Units(BINARY_DIR, ['--base-units', 'on']);
     Units(BOTH_DIR, []);
     Good(['gen-orm-tests', '--repo', FFx.P(REPO), '--tests-dir', FFx.P(BOTH_DIR), '--apply']);
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-25 v290 ORMGEN29: kept in FSetupError, every test asserts it is empty first
+  except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-25 v290 ORMGEN29: kept in FSetupError, every test asserts it is empty first
     on E: Exception do
       FSetupError:= E.ClassName + ': ' + E.Message;
   end;
@@ -146,10 +148,10 @@ const
   DUNITX_DIR = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\source\DUnitX';
 begin
   Assert.AreEqual('', FSetupError, 'setup');
-  var Names: string:= '';
+  var Names: TArray<string>:= nil;
   for var Table: string in TABLES.Split([',']) do
-    Names:= Names + Format(', u%0:s_CLIENT, u%0:s_SERVER, Test.BinRoundTrip.%0:s', [Table]);
-  FFx.Put('Both.dpr', 'program Both;' + sLineBreak + 'uses ' + Names.Substring(1) + ';' + sLineBreak + 'begin' + sLineBreak + 'end.');
+    Names:= Names + [Format('u%0:s_CLIENT, u%0:s_SERVER, Test.BinRoundTrip.%0:s', [Table])];
+  FFx.Put('Both.dpr', 'program Both;' + sLineBreak + 'uses ' + string.Join(', ', Names) + ';' + sLineBreak + 'begin' + sLineBreak + 'end.');
   Assert.AreEqual('', Copy(CompileProgram(FFx, WIN64_BITS, 'Both', string.Join(';', [FFx.P(BOTH_DIR), TDLPaths.Repo(STUB_DIR), DUNITX_DIR]),
     'outboth'), 1, MSG_LEN));
 end;
@@ -193,6 +195,7 @@ begin
   Assert.AreEqual('', FSetupError, 'setup');
   FFx.Put('hand.sql', 'CREATE TABLE "Goods" ("Goods_Id" BIGINT NOT NULL, "a b" INTEGER, CONSTRAINT PK_G PRIMARY KEY ("Goods_Id"));');
   Seed('hand.dlrepo', 'hand.sql');
+  var Meta: TRegEx:= TRegEx.Create('(\[DL_META schema_facts_version\]\r?\nMETA_VALUE=)\d+');
   for var Captured: Boolean in [True, False] do
   begin
     var Dir: string:= 'hand' + Ord(Captured).ToString;
@@ -200,7 +203,7 @@ begin
     begin
       Good(['backup', '--repo', FFx.P('hand.dlrepo'), '--output', FFx.P('hand.txt')]);
       var Text: string:= FFx.Text('hand.txt');
-      var Bare: string:= TRegEx.Replace(Text, '(\[DL_META schema_facts_version\]\r?\nMETA_VALUE=)\d+', '$1');
+      var Bare: string:= Meta.Replace(Text, '$1');
       Assert.AreNotEqual(Text, Bare, 'control: the import has captured the schema');
       TFile.WriteAllText(FFx.P('hand.txt'), Bare);
       TFile.Delete(FFx.P('hand.dlrepo'));
@@ -240,12 +243,13 @@ procedure TDLV290OrmNames.UnitsAreLintClean;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   var Units: Integer:= 0;
+  var Finding: TRegEx:= TRegEx.Create('(?i)\.pas:\d+');
   for var Dir: string in [BINARY_DIR, BOTH_DIR] do
     for var FileName: string in TDirectory.GetFiles(FFx.P(Dir), '*.pas') do
     begin
       var R: TDLProcResult:= TT3.Go(FFx, ['lint', FileName, '--rule', 'nil-comparison']);
       var R2: TDLProcResult:= TT3.Go(FFx, ['lint', FileName, '--rule', 'inline-declaration-explicit-type']);
-      Assert.IsFalse(TRegEx.IsMatch(R.Both + R2.Both, '(?i)\.pas:\d+'), TPath.GetFileName(FileName) + ': ' + Copy(R.Both + R2.Both, 1, MSG_LEN));
+      Assert.IsFalse(Finding.IsMatch(R.Both + R2.Both), TPath.GetFileName(FileName) + ': ' + Copy(R.Both + R2.Both, 1, MSG_LEN));
       Inc(Units);
     end;
   Assert.IsTrue(Units > Length(TABLES.Split([','])), 'no unit was linted');

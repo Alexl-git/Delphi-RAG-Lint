@@ -76,7 +76,7 @@ end;
 
 function TDLV290RegenNone.Conn(const pFile: string): string;
 begin
-  Result:= 'Database=' + P(pFile) + ';User_Name=SYSDBA;Password=masterkey';  // dl:ok hardcoded-connection-string -- REVIEWED 2026-12-25 v290 ORMGEN29: embedded scratch database with the test login
+  Result:= 'Database=' + P(pFile) + ';User_Name=SYSDBA;Password=masterkey';
 end;
 
 procedure TDLV290RegenNone.Setup;
@@ -115,7 +115,7 @@ function TDLV290RegenNone.Isql(const pDb, pSql: string): string;
 begin
   var Exe: string:= TPath.Combine(FEmbed, 'isql.exe');
   if not TFile.Exists(Exe) then
-    for var Home: string in ['C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0'] do  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-25 v290 ORMGEN29: installed-Firebird probe, nothing is written there
+    for var Home: string in ['C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0'] do
       if TFile.Exists(TPath.Combine(Home, 'isql.exe')) and not TFile.Exists(Exe) then
         TFile.Copy(TPath.Combine(Home, 'isql.exe'), Exe);
   FFx.Put('run.sql', pSql);

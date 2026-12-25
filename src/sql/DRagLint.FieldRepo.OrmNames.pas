@@ -139,19 +139,19 @@ const
 begin
   Result:= '';
   var Names: TArray<string>:= OrmColumnIdentifiers(pColumns);
-  if not TRegEx.IsMatch(pTable, PAT_WRITABLE) then
+  var Writable: TRegEx:= TRegEx.Create(PAT_WRITABLE);
+  if not Writable.IsMatch(pTable) then
     Exit(Format('the name of the table %s has a quotation mark, a brace or a letter outside ASCII; give the table another name', [pTable]));
   for var I: Integer:= 0 to High(pColumns) do
   begin
-    if not TRegEx.IsMatch(pColumns[I], PAT_WRITABLE) then
+    if not Writable.IsMatch(pColumns[I]) then
       Exit(Format('the name of the column %s.%s has a quotation mark, a brace or a letter outside ASCII; give the column another name', [pTable, pColumns[I]]));
     if MatchText(Names[I], CLASS_METHODS) then
       Exit(Format('the column %s.%s would be a property with the name of the %s; give the column another name', [pTable, pColumns[I],
         if SameText(Names[I], 'CREATE') then 'constructor' else 'method ' + Names[I]]));
-    if StartsText('GET', Names[I]) or StartsText('SET', Names[I]) then
-      if MatchText(Names[I].Substring(Length('GET')), Names) then
-        Exit(Format('the column %s.%s would be a property with the name of a method that reads or writes the column %s; give the column another name',
-          [pTable, pColumns[I], Names[I].Substring(Length('GET'))]));
+    if (StartsText('GET', Names[I]) or StartsText('SET', Names[I])) and MatchText(Names[I].Substring(Length('GET')), Names) then
+      Exit(Format('the column %s.%s would be a property with the name of a method that reads or writes the column %s; give the column another name',
+        [pTable, pColumns[I], Names[I].Substring(Length('GET'))]));
   end;
 end;
 
@@ -211,9 +211,10 @@ begin
     if MatchText('f' + Column, pColumns) then
     begin
       { X beside FX: the field is fX_, the property and the names in the streams stay }
-      var Free: string:= Column + '_';
-      while MatchText(Free, pColumns) or MatchText('f' + Free, pColumns) do
-        Free:= Free + '_';
+      var Count: Integer:= 1;
+      while MatchText(Column + StringOfChar('_', Count), pColumns) or MatchText('f' + Column + StringOfChar('_', Count), pColumns) do
+        Inc(Count);
+      var Free: string:= Column + StringOfChar('_', Count);
       Rename(pCode, 'f' + Column, 'f' + Free);
     end;
     if MatchText(Column, DELPHI_KEYWORDS) then
