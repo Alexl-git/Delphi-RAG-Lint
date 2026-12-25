@@ -170,7 +170,7 @@ const
   EXIT_STALE = 3;
   SITE_MARKER = '.drag-lint-site';
   GROUP_NAMES: array[TReportTargetKind] of string = ('Routine', 'Field', 'Type', 'Unit', 'Project', 'Table');
-  PAGES: array[0..5] of TPageCommand = (
+  PAGES: array[0..6] of TPageCommand = (
     (Caption: 'Project: Unit graph (interactive)'; Args: 'graph --format html --interactive --output %s'; Page: 'unit-graph.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Project explorer'; Args: 'explorer --output %s'; Page: 'explorer.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Health report (folder map)'; Args: 'report --render %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
