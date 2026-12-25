@@ -232,7 +232,7 @@ function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArr
 /// <param name="pBase">The wanted base name.</param>
 /// <returns>pBase when it fits, else its start and a hash of the whole name. Also pBase when the folder leaves no room for
 /// that: DotRun then says that the path is too long.</returns>
-function FittingBaseName(const pOutDir, pBase: string): string;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-25 INT27: called by the test DLT.T2c1.ChartFileName, which this index does not hold
+function FittingBaseName(const pOutDir, pBase: string): string;  // dl:ok unused-public-symbol@105b -- REVIEWED 2026-12-25 INT27: called by the test DLT.T2c1.ChartFileName, which this index does not hold
 
 /// <summary>Writes the DOT text and lays it out once into four sibling files.</summary>
 /// <param name="pDotExe">The resolved dot.exe.</param>
