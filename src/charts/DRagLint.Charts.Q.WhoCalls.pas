@@ -318,6 +318,38 @@ begin
   pSb.AppendLine('  }');
 end;
 
+/// <summary>The refusal for a target that names more than one symbol.</summary>
+/// <param name="pStore">The open store the ids came from.</param>
+/// <param name="pTarget">What was asked.</param>
+/// <param name="pIds">The symbols the target resolved to (more than one).</param>
+/// <returns>Candidates of different qualified names are listed (at most CANDIDATE_LIMIT, each with file and line)
+/// as ambiguous; overloads of one qualified name cannot be told apart by name and keep the count only.</returns>
+function AmbiguousTargetText(const pStore: ISymbolStore; const pTarget: string; const pIds: TArray<Int64>): string;
+const
+  CANDIDATE_LIMIT = 6;
+begin
+  var Listed: TArray<string>:= [];
+  var Distinct: Integer;
+  var Names:= TDictionary<string, Boolean>.Create;
+  try
+    var Symbols: TArray<TSymbol>:= pStore.FindSymbolsByExactName(pTarget);
+    for var Symbol: TSymbol in Symbols do
+    begin
+      Names.AddOrSetValue(Symbol.QualifiedName.ToLowerInvariant, True);
+      if Length(Listed) < CANDIDATE_LIMIT then
+        Listed:= Listed + [Format('%s at %s:%d', [Symbol.QualifiedName, FileNameOf(pStore.GetFilePath(Symbol.FileId)), Symbol.StartLine])];
+    end;
+    Distinct:= Names.Count;
+  finally
+    Names.Free;
+  end;
+  if Distinct < 2 then
+    Exit(Format('%s resolves to %d symbols in this index -- name one qualified routine', [pTarget, Length(pIds)]));
+  var More: string:= if Length(pIds) > Length(Listed) then Format('; +%d more', [Length(pIds) - Length(Listed)]) else '';
+  Result:= Format('%s is ambiguous -- %d symbols share that name: %s%s. Pass a fully qualified name.',
+    [pTarget, Length(pIds), string.Join('; ', Listed), More]);
+end;
+
 /// <summary>Answers who-calls or what-it-calls for pArgs.Target (Emit-WhoCalls.ps1 -Direction
 /// callers / callees).</summary>
 /// <param name="pArgs">The question; Target is a routine, Depth the levels walked.</param>
@@ -347,8 +379,7 @@ begin
     if Length(RootIds) = 0 then
       raise EChartsQuestion.CreateFmt('symbol not found: %s', [pArgs.Target]);
     if Length(RootIds) > 1 then
-      raise EChartsQuestion.CreateFmt('%s resolves to %d symbols in this index -- name one qualified routine',
-        [pArgs.Target, Length(RootIds)]);
+      raise EChartsQuestion.Create(AmbiguousTargetText(Store, pArgs.Target, RootIds));
     var Opts:= Default(TRCallOptions);
     Opts.Depth:= pArgs.Depth;
     var Tree:= if pCallees then BuildForwardCallTree(Store, RootIds[0], Opts) else BuildReverseCallTree(Store, RootIds[0], Opts);
@@ -374,7 +405,9 @@ begin
     end;
 
     { ---- 2. the focus line ---- }
-    var Loc:= Index.SymbolLocation(pArgs.Target);
+    { a bare or differently cased target resolved above: from here on the symbol's own qualified name }
+    var Focus: string:= Tree.Root.QName;
+    var Loc: TSymbolLocation:= Index.SymbolLocation(Focus);
     var FocusFile:= Loc.Path;
 
     { ---- 3. the NAME bucket, counted always walking callers; not run walking callees ---- }
@@ -382,7 +415,7 @@ begin
     var NameOnly:= 0;
     if not pCallees then
     begin
-      var Parts:= pArgs.Target.Split(['.']);
+      var Parts: TArray<string>:= Focus.Split(['.']);
       var Bare:= Parts[High(Parts)];
       NameRows:= CollapseRefsAtSameSite(DropRefsThatCannotBeCallers(Store, Store.FindCallersByName(Bare)));
       var Seen:= TDictionary<string, Boolean>.Create;
@@ -432,7 +465,7 @@ begin
           PortOf[G.Rows[K].Idx]:= Ports[K];
       end;
 
-      AddFocus(Sb, pArgs.Target, FocusFile, Loc.FocusLine);
+      AddFocus(Sb, Focus, FocusFile, Loc.FocusLine);
 
       Sb.AppendLine('');
       for var R in Rows do
@@ -452,7 +485,7 @@ begin
       { ---- 5. lay out ---- }
       var Msgs: TArray<string>;
       { the two directions must not share a base name inside one pOutDir }
-      var Base:= TRegEx.Replace(pArgs.Target, '[^A-Za-z0-9]', '_') + (if pCallees then '_callees' else '');
+      var Base: string:= TRegEx.Replace(Focus, '[^A-Za-z0-9]', '_') + (if pCallees then '_callees' else '');
       Result.Layout:= DotLayout(pArgs.Dot, Sb.ToString, pOutDir, Base, Msgs);
     finally
       Sb.Free;

@@ -156,6 +156,8 @@ reg export HKCU\Software C:\setup\before-hkcu.reg /y
    $app = "$env:LOCALAPPDATA\Programs\drag-lint"
    [IO.File]::WriteAllText("$app\bin\rules\type-alias-not-distinct.json", '{}')
    [IO.File]::WriteAllText("$app\bin\rules\type-alias-not-distinct.scm", '')
+   [IO.File]::WriteAllText("$app\bin\rules\fresh-instance-as-argument.json", '{}')
+   [IO.File]::WriteAllText("$app\bin\rules\fresh-instance-as-argument.scm", '')
    [IO.File]::WriteAllText("$app\bin\rules\my-own-note.txt", 'mine')
    $manifest = Get-FileHash "$env:APPDATA\drag-lint\drag-lint.json"
    ```
@@ -182,25 +184,40 @@ reg export HKCU\Software C:\setup\before-hkcu.reg /y
 
    Expected: no "files in use" page. The **second** window's watch ends by itself;
    the **third** window's watch keeps running.
-7. `Select-String -Path C:\setup\update.log -Pattern 'stop-now'` shows
-   `stop-now ended with exit code 0`.
+7. `Select-String -Path C:\setup\update.log -Pattern 'stop-now|engine hold'` shows
+   `stop-now ended with exit code 0` and `engine hold ended, exit code 0`.
 8. Check:
 
    ```
-   Get-ChildItem "$app\bin\rules" -Filter type-alias-not-distinct.*
+   Get-ChildItem "$app\bin\rules\*" -Include type-alias-not-distinct.*,fresh-instance-as-argument.*
    Test-Path "$app\bin\rules\my-own-note.txt"
    (Get-FileHash "$env:APPDATA\drag-lint\drag-lint.json").Hash -eq $manifest.Hash
    & "$app\bin\drag-lint.exe" --version
    & "$app\bin\drag-lint.exe" ide-release --status
    ```
 
-   Expected: the first prints nothing (`[InstallDelete]` removed both); `True`;
-   `True`; the new version; a hold that setup placed (900 s, it ends by itself).
-   Then `& "$app\bin\drag-lint.exe" ide-release --resume`.
+   Expected: the first prints nothing (`[InstallDelete]` removed all four); `True`;
+   `True`; the new version; no hold (setup ended its own).
 9. **Settings > Apps** shows drag-lint once.
 10. Stop the copy: `& "$app\bin\drag-lint.exe" stop-now`. The third window ends.
-11. Start the watch of step 3 again and uninstall while it runs. The uninstaller
-    has no stop step: write down what it says and which files stay.
+11. **Cancelled setup ends its hold.** Start setup again, go to the **Ready to
+    Install** page, press **Cancel**, confirm. `& "$app\bin\drag-lint.exe"
+    ide-release --status` shows no hold.
+12. **Uninstall refuses while a program runs that cannot be stopped.** Open
+    `$app\bin\dl-console.exe` and leave it open, then uninstall (Settings > Apps).
+    Expected: a box naming `dl-console.exe (pid n)` and saying nothing was removed;
+    `Test-Path "$app\bin\drag-lint.exe"` is `True`; `ide-release --status` shows no hold.
+13. Close the console. Start the watch of step 3 again and uninstall **silently**
+    while it runs:
+
+    ```
+    Start-Process "$app\unins000.exe" -Wait -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /LOG=C:\setup\uninstall.log'
+    Test-Path $app
+    ```
+
+    Expected: the watch window ends; `False`; the log has
+    `stop-now ended with exit code 0`. `%LOCALAPPDATA%\drag-lint\engine-hold.d`
+    holds no `drag-lint-setup` file.
 
 ## Section L -- installed layout v2, upgrade and way back
 

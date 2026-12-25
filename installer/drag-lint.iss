@@ -76,6 +76,8 @@
 #define PlugKey "Software\drag-lint\DelphiPlugin"
 #define InstKey "Software\drag-lint\Installer"
 #define YadfKey "Software\YADF"
+; the name of the engine hold setup and uninstall place (ide-release --owner): ending it never ends another owner's
+#define HoldOwner "drag-lint-setup"
 
 [Setup]
 AppId={{6E0A3C52-3D7B-4C1E-9B0D-7F2A4D8E5C11}
@@ -134,6 +136,9 @@ Name: "mcp";      Description: "Register drag-lint as an MCP server for Claude C
 ; folder may hold the user's own rules. DLT.T4e4.ReleasePackPayloadGuard names a missing line.
 Type: files; Name: "{app}\bin\rules\type-alias-not-distinct.json"
 Type: files; Name: "{app}\bin\rules\type-alias-not-distinct.scm"
+; compiled in since 1.56; the setups of 1.38 to 1.55 installed these two
+Type: files; Name: "{app}\bin\rules\fresh-instance-as-argument.json"
+Type: files; Name: "{app}\bin\rules\fresh-instance-as-argument.scm"
 
 [Files]
 ; ---- core: the engine and what it loads at start-up -------------------------
@@ -450,7 +455,29 @@ end;
   installed engine older than 2.6 knows no --exe-dir, and the request on the channel is the
   one it already answers. It needs only the files extracted below. Whatever does not comply
   is left to CloseApplications (Restart Manager), the last resort. A missing old engine, or
-  one older than the channel, is simply a no-op. NEVER an unscoped stop here. }
+  one older than the channel, is simply a no-op. NEVER an unscoped stop here.
+  The hold is the setup's own (--owner): DeinitializeSetup ends it, also after a cancel or a failure. }
+var
+  HoldPlaced: Boolean;
+
+{ Ends the hold setup or uninstall placed; other owners' holds stay. A process that dies without
+  coming here leaves a hold that lapses by itself (900 s). }
+procedure ReleaseHold;
+var
+  Engine: String;
+  Rc: Integer;
+begin
+  if not HoldPlaced then Exit;
+  Engine:= ExpandConstant('{tmp}\drag-lint.exe');
+  if Exec(Engine, 'ide-release --resume --owner {#HoldOwner}', '', SW_HIDE, ewWaitUntilTerminated, Rc) then
+  begin
+    HoldPlaced:= False;
+    Log('engine hold ended, exit code ' + IntToStr(Rc));
+  end
+  else
+    Log('the engine hold could not be ended, it lapses by itself: ' + SysErrorMessage(Rc));
+end;
+
 procedure StopRunningEngines;
 var
   Old: String;
@@ -458,13 +485,14 @@ var
 begin
   Old:= ExpandConstant('{app}\bin\drag-lint.exe');
   if not FileExists(Old) then Exit;
-  Exec(Old, 'ide-release --seconds 900', '', SW_HIDE, ewWaitUntilTerminated, Rc);
   try
     ExtractTemporaryFile('drag-lint.exe');
     ExtractTemporaryFile('tree-sitter.dll');
     ExtractTemporaryFile('tree-sitter-delphi13.dll');
     ExtractTemporaryFile('tree-sitter-dfm.dll');
     ExtractTemporaryFile('vcruntime140.dll');
+    HoldPlaced:= Exec(ExpandConstant('{tmp}\drag-lint.exe'), 'ide-release --seconds 900 --owner {#HoldOwner}', '',
+      SW_HIDE, ewWaitUntilTerminated, Rc);
     if not Exec(ExpandConstant('{tmp}\drag-lint.exe'), 'stop-now --exe-dir "' + ExpandConstant('{app}\bin') + '" --wait 30',
       '', SW_HIDE, ewWaitUntilTerminated, Rc) then
       Log('stop-now could not be started: ' + SysErrorMessage(Rc))
@@ -481,6 +509,12 @@ begin
   if (WizardIsComponentSelected('plugin32') or WizardIsComponentSelected('plugin64') or
       WizardIsComponentSelected('yadfot32') or WizardIsComponentSelected('yadfot64')) and IdeRunning then
     Result:= 'RAD Studio is running. Close it first: it keeps the plugin BPL loaded and locked.';
+end;
+
+{ Called by Inno on every way out of setup: finished, cancelled or failed. }
+procedure DeinitializeSetup;
+begin
+  ReleaseHold;
 end;
 
 { ---- settings that point at us (ask before replacing someone else's) ----- }
@@ -555,14 +589,85 @@ begin
   ReleaseBook('convrules\vendor\FireDAC_Rename_Units.rules', '{#GetSHA256OfFile(Books + "\vendor\FireDAC_Rename_Units.rules")}');
 end;
 
+{ Asks the engines running from this install's bin folder to stand down, before any file is removed. The
+  request comes from a copy in the temporary folder, which also ends the hold after the files are gone. }
+procedure StopInstalledEngines;
+var
+  Names: array[0..4] of String;
+  I, Rc: Integer;
+  Engine: String;
+begin
+  Names[0]:= 'drag-lint.exe';
+  Names[1]:= 'tree-sitter.dll';
+  Names[2]:= 'tree-sitter-delphi13.dll';
+  Names[3]:= 'tree-sitter-dfm.dll';
+  Names[4]:= 'vcruntime140.dll';
+  Engine:= ExpandConstant('{tmp}\drag-lint.exe');
+  for I:= 0 to 4 do
+    if not CopyFile(ExpandConstant('{app}\bin\') + Names[I], ExpandConstant('{tmp}\') + Names[I], False) then
+      Log('could not copy ' + Names[I] + ' to the temporary folder');
+  if not FileExists(Engine) then Exit;
+  HoldPlaced:= Exec(Engine, 'ide-release --seconds 900 --owner {#HoldOwner}', '', SW_HIDE, ewWaitUntilTerminated, Rc);
+  if Exec(Engine, 'stop-now --exe-dir "' + ExpandConstant('{app}\bin') + '" --wait 30', '', SW_HIDE, ewWaitUntilTerminated, Rc) then
+    Log('stop-now ended with exit code ' + IntToStr(Rc))
+  else
+    Log('stop-now could not be started: ' + SysErrorMessage(Rc));
+end;
+
+{ The programs whose exe lies under Dir, one "name (pid n)" line each; empty when none, or when Windows
+  cannot be asked. It also sees what stop-now cannot reach: serve (MCP), the editor, the console. }
+function ProcessesFrom(const Dir: string): string;
+var
+  Wmi, Svc, Procs, Proc: Variant;
+  Like: String;
+  I: Integer;
+begin
+  Result:= '';
+  Like:= AddBackslash(Dir);
+  StringChangeEx(Like, '[', '[[]', True);
+  StringChangeEx(Like, '\', '\\', True);
+  StringChangeEx(Like, '''', '\''', True);
+  try
+    Wmi:= CreateOleObject('WbemScripting.SWbemLocator');
+    Svc:= Wmi.ConnectServer('.', 'root\CIMV2');
+    Procs:= Svc.ExecQuery('SELECT Name, ProcessId FROM Win32_Process WHERE ExecutablePath LIKE ''' + Like + '%''');
+    for I:= 0 to Procs.Count - 1 do
+    begin
+      Proc:= Procs.ItemIndex(I);
+      Result:= Result + Proc.Name + ' (pid ' + IntToStr(Proc.ProcessId) + ')' + #13#10;
+    end;
+  except
+    Log('the running programs could not be listed: ' + GetExceptionMessage);
+  end;
+end;
+
+{ Returning False here removes nothing: better than a folder that is left half full. }
 function InitializeUninstall: Boolean;
+var
+  Left: String;
 begin
   Result:= True;
   if IdeRunning then
   begin
-    MsgBox('RAD Studio is running. Close it first: it keeps the plugin BPL loaded and locked.', mbError, MB_OK);
+    SuppressibleMsgBox('RAD Studio is running. Close it first: it keeps the plugin BPL loaded and locked.', mbError, MB_OK, IDOK);
+    Result:= False;
+    Exit;
+  end;
+  StopInstalledEngines;
+  Left:= ProcessesFrom(ExpandConstant('{app}\bin'));
+  if Left <> '' then
+  begin
+    Log('uninstall refused, still running from this install: ' + Left);
+    SuppressibleMsgBox('These programs still run from this installation and could not be stopped:' + #13#10#13#10 +
+      Left + #13#10 + 'Close them and run uninstall again. Nothing was removed.', mbError, MB_OK, IDOK);
+    ReleaseHold;
     Result:= False;
   end;
+end;
+
+procedure DeinitializeUninstall;
+begin
+  ReleaseHold;
 end;
 
 function WeRegisteredProtocol: Boolean;
