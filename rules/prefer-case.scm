@@ -9,7 +9,8 @@
 ; selector (Sender = Button1, re-sample: 1 FP), and a constant that is a member of a variable (c = SD.NameColumn,
 ; 1 FP) is no constant at all: a dotted right side reports only as a scoped enum / class constant (T<Name>.X).
 ; TAILS167 (1.67): a case label must be a constant, so the chain is silent when any compared-with side is a variable
-; the source declares in an enclosing scope (local, parameter, inline var, unit var): Node.Symbol = DefProc. A field or a
+; the source declares in an enclosing scope (local, parameter, inline var, unit var): Node.Symbol = DefProc. 2.8 PREC28-B:
+; a field of the class (Pages.ActivePage = tshGeneral) and TypeInfo(T) are no constants either. A field elsewhere or a
 ; global of another unit is not seen and still reports.
 ((ifElse
    condition: (exprBinary lhs: (_) @v1 rhs: (_) @r1) @c1
@@ -24,6 +25,8 @@
   (#not-declared-type? @v1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
   (#not-declared-type? @r1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
   (#not-match? @r1 "^(?!T[A-Z])[A-Za-z_]\\w*\\.")
+  (#not-match? @r1 "^(?i)TypeInfo\\b")
+  (#not-own-field? @r1)
   (#not-declared-var? @r1) (#not-declared-var? @r2) (#not-declared-var? @r3))
 ((ifElse
    condition: (exprBinary lhs: (_) @v1 rhs: (_) @r1) @c1
@@ -38,4 +41,6 @@
   (#not-declared-type? @v1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
   (#not-declared-type? @r1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
   (#not-match? @r1 "^(?!T[A-Z])[A-Za-z_]\\w*\\.")
+  (#not-match? @r1 "^(?i)TypeInfo\\b")
+  (#not-own-field? @r1)
   (#not-declared-var? @r1) (#not-declared-var? @r2) (#not-declared-var? @r3))

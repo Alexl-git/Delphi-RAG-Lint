@@ -10657,6 +10657,8 @@ var
         T:= LowerCase(NodeStr(N));
         if (T.Contains('.message')) or (T.Contains('.classname')) then Exit(True);
       end;
+      { 2.8 PREC28-B: FErrorMessage := E.Message keeps the text in a field of the object }
+      if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^F[A-Z]\w*$') and LowerCase(NodeStr(N)).Contains('.message') then Exit(True);
     end;
     if (N.NodeType = 'identifier') or (N.NodeType = 'exprCall') or (N.NodeType = 'exprDot') then
     begin
@@ -10680,6 +10682,8 @@ var
         caught exception as the inner one; AcquireExceptionObject hands the caught one to somebody else. }
       if (T.Contains('raiseouterexception')) or (T.Contains('throwouterexception'))
          or (T.Contains('acquireexceptionobject')) then Exit(True);
+      { 2.8 PREC28-B: RaiseStError(..), RaiseLastOSError, HandleError, the VCL idiom Error(SText): the name says what happens }
+      if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^(raise\w+|handle\w*error|error)$') then Exit(True);
       { 2.8 PREC28-B: a message routine of the project: ShowErrorMessage(..), ShowErr.., Dlg.ShowMessageBox(..). }
       if (N.NodeType = 'identifier') and T.StartsWith('show') and (T.Contains('error') or T.Contains('message')) then Exit(True);
       { v(2026-08-13): a MODAL DIALOG carrying the exception is reporting, and it
@@ -11166,6 +11170,8 @@ var
             end
             { 2.1 N10: `on E: X do;` runs no code -- it keeps CommentsOnly, so a documented one
               is the owner-ruled deliberate swallow below (ORM3 uDIContainerConfig.pas:429). }
+            { 2.8 PREC28-B: EAbort is the silent exception, on EAbort do; keeps it silent }
+            else if TRegEx.IsMatch(NodeStr(C), '^\s*on\s+(\w+\s*:\s*)?(System\.SysUtils\.)?EAbort\s+do\b', [roIgnoreCase]) then Handled:= True
             else if not IsEmptyOnHandler(C, Documented) then
             begin
               CommentsOnly:= False;

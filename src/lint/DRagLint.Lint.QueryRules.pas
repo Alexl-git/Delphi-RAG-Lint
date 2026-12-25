@@ -1710,7 +1710,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..40] of string = (
+  KNOWN_PREDICATES: array[0..41] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1718,7 +1718,7 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
-    'not-dynamic-array?', 'not-in-closure?');
+    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3523,6 +3523,16 @@ begin
   Result:= Hit <> ANegate;
 end;
 
+{ (#not-own-field? @cap) -- 2.8 PREC28-B. Passes unless the identifier at @cap is a field of the class the routine belongs to
+  (a tab sheet, a button): no constant, so no case label. }
+function EvalNotOwnField(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>): Boolean;
+begin
+  Result:= True;
+  if (Length(AArgs) < 2) or not AArgs[1].IsCapture then Exit;
+  var Name: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
+  if not Name.IsNull and (Name.NodeType = 'identifier') then Result:= not IsOwnField(Name, ASource, NodeText(Name, ASource));
+end;
+
 { (#not-in-closure? @cap) -- 2.8 PREC28-B. Passes when @cap stands in no anonymous method: the caller that gets such a body
   decides on which thread it runs (Parallel.Async, TTask.Run, CreateAnonymousThread). }
 function EvalNotInClosure(const AMatch: TTSQueryMatch; const AArgs: TArray<TPredicateArg>): Boolean;
@@ -3768,6 +3778,7 @@ begin
   if MatchStr(Op, SHAPE_PREDICATES) then
     Exit(EvalShape(AMatch, ASource, AArgs, ACache, Op));
   if Op = 'not-in-closure?' then Exit(EvalNotInClosure(AMatch, AArgs));
+  if Op = 'not-own-field?' then Exit(EvalNotOwnField(AMatch, ASource, AArgs));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
   if (Op = 'declared-class-descends?') or (Op = 'not-declared-class-descends?') then
