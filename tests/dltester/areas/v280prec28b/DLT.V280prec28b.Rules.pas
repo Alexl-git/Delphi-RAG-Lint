@@ -65,9 +65,10 @@ type
     [TestCase('console: the finding that stays', 'writeln-in-gui-app,prec28b_small,uConsoleText.pas,1')]
     [TestCase('label: a jump of an asm block', 'unused-label,prec28b_small,uAsmLabel.pas,1')]
     [TestCase('pointer size: a multiple is no comparison', 'sizeof-pointer-assumption,prec28b_small,uPointerMath.pas,1')]
-    [TestCase('dead store: a property switched off and on again', 'overwrite-before-read,prec28b_small,uSwitchAgain.pas,2')]
+    [TestCase('dead store: a property switched off and on again', 'overwrite-before-read,prec28b_small,uSwitchAgain.pas,3')]
     [TestCase('self assignment: a field without the prefix F', 'self-assignment,prec28b_selfassign,uSelfField.pas,2')]
     [TestCase('before assignment: a record of arrays starts empty, TryParse of a number', 'used-before-assignment,prec28b_uba,uUbaEmpty.pas,2')]
+    [TestCase('children: one class per kind of error', 'too-many-children,prec28b_small,uManyKinds.pas,1')]
     [TestCase('cast: two nested classes of one name', 'unrelated-class-cast,prec28b_small,uTwoMaps.pas,1')]
     [TestCase('parentheses: a comment after the bracket', 'redundant-parentheses,prec28b_mixed,uParens.pas,2')]
     [TestCase('result by name: a local spelled like the method', 'pascal-style-result,prec28b_mixed,uOwnName.pas,1')]
@@ -126,7 +127,7 @@ end;
 // positive-control: null-compare, managed-type-raw-memory, manual-min-max, message-handler-without-inherited, missing-inherited-ctor, missing-inherited-dtor, not-assigned-interface, object-leak,
 // positive-control: property-references-itself, raw-memory-leak, read-never-assigned, self-assignment, try-except-swallowed, referenced-never-set, unprotected-object-free, unused-private-member, used-before-assignment, wrong-size-memory-op,
 // positive-control: virtual-method-in-constructor, type-name-prefix, property-getter-with-effect, query-in-loop, missing-begin-update, stream-read-result-ignored,
-// positive-control: unsafe-string-api, unreadable-literal, out-param-not-set, function-result-not-set, redundant-parentheses, pascal-style-result, manual-inrange, threadvar-managed, thread-use-after-free-on-terminate, registry-hklm-write, writeln-in-gui-app, unused-label, sizeof-pointer-assumption, unrelated-class-cast, overwrite-before-read, write-only-local, outputdebugstring, win64-pointer-cast, nativeint-truncation
+// positive-control: unsafe-string-api, unreadable-literal, out-param-not-set, function-result-not-set, redundant-parentheses, pascal-style-result, manual-inrange, threadvar-managed, thread-use-after-free-on-terminate, registry-hklm-write, writeln-in-gui-app, unused-label, sizeof-pointer-assumption, unrelated-class-cast, overwrite-before-read, too-many-children, write-only-local, outputdebugstring, win64-pointer-cast, nativeint-truncation
 // positive-control: unconditional-recursion, with-on-temporary, unit-missing-from-uses, money-as-float, process-bare-exe-name, unsafe-shellexecute, weak-cipher, unused-unit-in-uses
 procedure TDLTV280Prec28BTest.HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
 begin

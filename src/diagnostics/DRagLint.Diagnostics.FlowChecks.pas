@@ -7411,7 +7411,10 @@ var
                      and the destructor it runs is routinely the point of the
                      line). See StoreHasEffectLivenessCannotSee. }
                    and (not StoreHasEffectLivenessCannotSee(It.Node, Vars.Get(Tgt).Name,
-                              Vars.Get(Tgt).TypeText, PF.Src, AStore, AFileId)) then
+                              Vars.Get(Tgt).TypeText, PF.Src, AStore, AFileId))
+                   { 2.8 PREC28-B: Bits := nil on a dynamic array gives its memory back }
+                   and not ((It.Node.ChildByField('rhs').NodeType = 'kNil')
+                            and StartsAsEmptyArray(Vars.Get(Tgt).TypeText, AStore, ALibStore, AFileId)) then
                 begin
                   ROW := Integer(It.Node.StartPoint.Row) + 1;
                   COL := Integer(It.Node.StartPoint.Column) + 1;

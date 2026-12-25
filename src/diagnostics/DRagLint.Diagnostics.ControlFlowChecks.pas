@@ -795,7 +795,8 @@ begin
         Break;
       if not Hit.IsNull then Break;
     end;
-    if (not Hit.IsNull) and CanBeSelf(Header, Hit, Method) then
+    { 2.8 PREC28-B: a class operator is no routine a call by name can reach: 'Equal(A, B)' in it is a free function }
+    if (not Hit.IsNull) and CanBeSelf(Header, Hit, Method) and not LowerCase(Trim(Txt(Header))).StartsWith('class operator') then
       EmitAt(Hit, 'unconditional-recursion',
         Format('"%s" calls itself on every path through its body -- the recursion has no base case', [Method]),
         'warning');

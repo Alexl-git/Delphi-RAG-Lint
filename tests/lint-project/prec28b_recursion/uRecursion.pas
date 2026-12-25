@@ -1,6 +1,6 @@
 unit uRecursion;
 
-{ unconditional-recursion: a call another overload takes, and a parameter spelled like the routine, are no recursion (PREC28-B). }
+{ unconditional-recursion: a call another overload takes, a parameter spelled like the routine, and an operator that calls the function of its name, are no recursion (PREC28-B). }
 
 interface
 
@@ -19,7 +19,24 @@ type
     function Overlay(AIndex: Integer; out Overlay: Integer): Boolean; override;
   end;
 
+  TPair = record
+    Left, Right: Integer;
+    class operator Equal(const A, B: TPair): Boolean;
+  end;
+
+function Equal(const A, B: TPair): Boolean;
+
 implementation
+
+function Equal(const A, B: TPair): Boolean;
+begin
+  Result := (A.Left = B.Left) and (A.Right = B.Right);
+end;
+
+class operator TPair.Equal(const A, B: TPair): Boolean;
+begin
+  Result := Equal(A, B);
+end;
 
 procedure TStack.Send(const AText: string);
 begin

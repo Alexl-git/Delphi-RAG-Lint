@@ -19,6 +19,7 @@ type
   public
     procedure Refilter(ATable: TDataSet);
     procedure Reset(AOther: TView);
+    function Fill(ACount: Integer): Integer;
   end;
 
 implementation
@@ -35,6 +36,18 @@ begin
   AOther.FDone:= True;
   FState.Limit:= 1; // HIT
   FState.Limit:= 2;
+end;
+
+function TView.Fill(ACount: Integer): Integer;
+var
+  Bits: TArray<Byte>;
+  Size: Integer;
+begin
+  SetLength(Bits, ACount);
+  Size:= Length(Bits);
+  Result:= Size;
+  Bits:= nil;
+  Size:= 0; // HIT
 end;
 
 end.

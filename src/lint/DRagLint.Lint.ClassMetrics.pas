@@ -1383,6 +1383,12 @@ var
       end;
   end;
 
+  { 2.8 PREC28-B: EReadError, not Edge: the name of an exception class }
+  function IsExceptionName(const AName: string): Boolean;
+  begin
+    Result:= (Length(AName) > 1) and (AName[1] = 'E') and CharInSet(AName[2], ['A'..'Z']);
+  end;
+
   { NOISEFIX-167 (high-response): a class whose response set the FRAMEWORK sizes -- a
     DUnitX [TestFixture] (one method per test case, each calling the code under test) or a
     designer-owned form (the root class of the .dfm beside its unit). DL noise audit:
@@ -1506,7 +1512,8 @@ begin
       begin
         var N: Integer:= 0;
         NocCount.TryGetValue(CI.Id, N);
-        if (N > TNOC) and not IsFrameworkShapedClass(CI) and not IsFormShapedClass(CI) and not HasMetaclass(CI) then
+        { 2.8 PREC28-B: one exception class per kind of error is how a library is written }
+        if (N > TNOC) and not IsExceptionName(CI.Name) and not IsFrameworkShapedClass(CI) and not IsFormShapedClass(CI) and not HasMetaclass(CI) then
           Emit('too-many-children',
             Format('High NOC: %s has %d direct subclasses (>%d) -- a wide, fragile base class', [CI.Name, N, TNOC]),
             CI);
