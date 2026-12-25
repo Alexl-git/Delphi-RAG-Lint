@@ -23,8 +23,14 @@ Silent: a first part that opens with a double quote or goes through `AnsiQuotedS
 without a space, a named constant, a non-nil application name, a command line that is one variable
 or a `Format` call, a variable assigned twice, and `ShellExecute` (its file is a separate argument).
 
+Also silent (2.7), for the first part of the chain or the one assignment that fills it: a variable
+that by its name holds a whole command line (`pCmd + ' /x'`, `CmdLine + ..`), the command interpreter
+(`ComSpec`, `GetEnvironmentVariable('COMSPEC')`), an 8.3 path from `ExtractShortPathName`, and a local
+whose text already starts with a double quote. `Cmd + ' ' + Params` is still reported: there `Cmd` is
+the program.
+
 ## Why it is OFF
 
-Of 7 sites found on real code, 4 were right and 3 were not: a variable that already held a whole
-command line, a short (8.3) path, and the `ComSpec` value. The rule cannot see what a runtime value
-holds, so a path that never contains a space is reported too.
+Of 7 sites found on real code, 4 were right; the 3 wrong ones are the shapes that are silent since 2.7.
+Seven sites are too few to turn a rule on for everyone, and the rule cannot see what a runtime value
+holds, so a path that never contains a space is still reported.

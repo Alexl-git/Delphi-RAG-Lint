@@ -20234,7 +20234,7 @@
       "help": {
         "what": "`speculative-generality` is a project rule, off by default, run by `drag-lint lint-all` and lint-project: it reports an interface with one implementor, or a class with one direct descendant, in the index. A heir that lives outside the index is not seen, so review a finding before you merge the types.",
         "when": "Use it to find abstraction that was added in case it was needed and has only one user; it is a hint for a design review, not an error.",
-        "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule speculative-generality\n...\\src\\ai\\DRagLint.Ai.Describe.pas line 90  [hint] speculative-generality: Speculative generality: interface DRagLint.Ai.Describ...\n...\\src\\cli\\DRagLint.CLI.pas line 13368  [hint] speculative-generality: Speculative generality: interface DRagLint.CLI.ISarifMeta...\n```\n\nprints each single-implementor interface and single-descendant class with the unit and line (about 45 for this project); mark a deliberate one with a `dl:ok` review comment.",
+        "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule speculative-generality\n...\\src\\core\\DRagLint.Core.Interfaces.pas line 354  [hint] speculative-generality: Speculative generality: interface DRagLint.Core.Interf...\n...\\src\\sql\\DRagLint.FieldRepo.DbProvider.pas line 236  [hint] speculative-generality: Speculative generality: interface DRagLint.FieldRep...\n```\n\nprints each single-implementor interface and single-descendant class with the unit and line (15 for this project); mark a deliberate one with a `dl:ok` review comment.",
         "flags": "`--rule speculative-generality` runs the rule although it is off by default; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report."
       },
       "wikiPage": "smell-rules-and-repair-time",
@@ -20262,9 +20262,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.6.0",
         "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
       }
     },
@@ -22358,9 +22358,9 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.4.0",
+        "build": "2.6.0",
         "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
       }
     },
