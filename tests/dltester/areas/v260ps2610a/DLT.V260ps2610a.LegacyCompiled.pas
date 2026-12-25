@@ -87,7 +87,7 @@ const
     (Name: 'T55_codelens_cache'; Units: PLUGIN_CORE; Switches: ''; Judge: juOk),
     (Name: 'T57_usages_form'; Units: PLUGIN + ';' + PS2610A_ENGINE_DIRS; Switches: TEST_REG + ' ' + IDE; Judge: juExit),
     (Name: 'T58_symbolsearch_form'; Units: PLUGIN_CORE; Switches: IDE; Judge: juExit),
-    (Name: 'T59_workspace_config'; Units: 'workspace'; Switches: ''; Judge: juOk),
+    (Name: 'T59_workspace_config'; Units: 'workspace;core'; Switches: ''; Judge: juOk),
     (Name: 'T63_lint_config_roundtrip'; Units: LINT_CORE; Switches: ''; Judge: juZeroFail),
     (Name: 'T64_lint_options_compile'; Units: PLUGIN + ';' + LINT_CORE; Switches: TEST_REG + ' ' + IDE; Judge: juOk),
     (Name: 'T65_profile_apply'; Units: LINT_CORE; Switches: ''; Judge: juZeroFail),
