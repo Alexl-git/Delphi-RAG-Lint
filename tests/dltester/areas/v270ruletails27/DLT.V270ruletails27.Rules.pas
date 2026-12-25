@@ -54,7 +54,7 @@ const
   HIT_MARK = '// HIT';
   SHOWN_CHARS = 200;
 /// <summary>The finding lines of pRule in unit pUnit of a lint-all --json answer (a bare array), as a sorted comma list.</summary>
-function FindingLines(const pJson, pRule, pUnit: string): string;
+function FindingLines(const pJson, pRule, pUnit: string): string;  // dl:ok duplicate-code@56e3 -- REVIEWED 2026-12-24 RULETAILS27: fixture set-up of one test area; areas share no code but the common units
 begin
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
   try
@@ -83,7 +83,7 @@ end;
 /// <summary>The line numbers of the HIT marks of a fixture unit, as a comma list.</summary>
 function HitLines(const pFixture, pUnit: string): string;
 begin
-  var Text: TArray<string>:= TFile.ReadAllLines(TDLPaths.Repo(pFixture + '\' + pUnit + '.pas'));
+  var Text: TArray<string>:= TFile.ReadAllLines(TDLPaths.Repo(pFixture + '\' + pUnit + '.pas'));  // dl:ok taint-path-traversal@9923 -- REVIEWED 2026-12-24 RULETAILS27: the path is a fixture of this repository, read only
   var Hits: TArray<string>:= nil;
   for var I: Integer:= 0 to High(Text) do
     if Text[I].Contains(HIT_MARK) then Hits:= Hits + [IntToStr(I + 1)];
@@ -92,7 +92,7 @@ begin
 end;
 
 /// <summary>Indexes the fixture into a new work folder and runs lint-all; pRule <> '' adds --rule pRule.</summary>
-function LintFixture(const pWork, pFixture, pRule: string): string;
+function LintFixture(const pWork, pFixture, pRule: string): string;  // dl:ok duplicate-code@5345 -- REVIEWED 2026-12-24 RULETAILS27: fixture set-up of one test area; areas share no code but the common units
 begin
   var Src: string:= TPath.Combine(pWork, 'src');
   TDirectory.Copy(TDLPaths.Repo(pFixture), Src);

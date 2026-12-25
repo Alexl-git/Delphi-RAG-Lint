@@ -17,14 +17,14 @@ uses
 
 type
   /// <summary>FLOWSMALL27: findings and silences of index-possibly-out-of-range on one fixture unit.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok middle-man@c5ff -- REVIEWED 2026-12-24 RULETAILS27: each test only names the recorded check it reads
   [Category('v270flowsmall27')]
   TDLTV270flowsmall27RulesTest = class
   strict private
     FRec: TC4Rec;
   public
     /// <summary>Indexes and lints the fixture once and records every check.</summary>
-    [SetupFixture] procedure SetupFixture;
+    [SetupFixture] procedure SetupFixture;  // dl:ok feature-envy@755c -- REVIEWED 2026-12-24 RULETAILS27: the set-up fills the fixture record of the area
     /// <summary>Frees the recorder.</summary>
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One test per check.</summary>
@@ -500,7 +500,7 @@ const
     ''';
 
 { The outer routines of CT_USE that hold a finding, as ',A,B,'. }
-function RoutinesHit(const pOut: string): string;
+function RoutinesHit(const pOut: string): string;  // dl:ok duplicate-code@14a5 -- REVIEWED 2026-12-24 RULETAILS27: fixture set-up of one test area; areas share no code but the common units
 begin
   var Heads: TRegEx:= TRegEx.Create('^procedure (?:\w+\.)?(\w+)');
   var Names: TArray<string>:= nil;
@@ -522,7 +522,7 @@ begin
   Result:= Result + CT_SHAPES;
 end;
 
-procedure TDLTV270flowsmall27RulesTest.SetupFixture;
+procedure TDLTV270flowsmall27RulesTest.SetupFixture;  // dl:ok duplicate-code@2838 -- REVIEWED 2026-12-24 RULETAILS27: fixture set-up of one test area; areas share no code but the common units
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v270flowsmall27');
