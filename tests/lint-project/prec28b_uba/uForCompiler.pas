@@ -4,7 +4,16 @@ unit uForCompiler;
 
 interface
 
+type
+  TCounter = class
+    Count: Integer;
+    Step: Integer;
+  end;
+
 function SizeOfKind(AKind: Integer): Integer;
+procedure Fill(ATarget: TCounter; ACount, AStep: Integer);
+procedure CloseBuffer(ABuffer: Pointer);
+procedure DropAll(ACount: Integer);
 
 implementation
 
@@ -34,6 +43,36 @@ begin
   Size := AKind; // HIT
   if Result = 0 then
     Result := 1;
+end;
+
+procedure Fill(ATarget: TCounter; ACount, AStep: Integer);
+begin
+  if ACount < 0 then
+    ACount := 0;
+  with ATarget do
+  begin
+    Count := ACount;
+    Step := AStep;
+  end;
+end;
+
+procedure CloseBuffer(ABuffer: Pointer);
+begin
+  Writeln(ABuffer = nil);
+end;
+
+procedure DropAll(ACount: Integer);
+var
+  Buffer, Other: Pointer;
+begin
+  Buffer := @ACount;
+  Other := @ACount;
+  Writeln(Buffer = Other);
+  CloseBuffer(Buffer);
+  Buffer := nil;
+  CloseBuffer(Other);
+  Writeln(ACount);
+  Other := nil; // HIT
 end;
 
 end.

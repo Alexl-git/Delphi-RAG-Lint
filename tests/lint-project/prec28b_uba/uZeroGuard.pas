@@ -14,17 +14,17 @@ procedure PaintOther(AWindow, AContext: Integer);
 
 implementation
 
-function BeginPaint(AWindow: Integer; var APaint: TPaint): Integer; external 'user32.dll';
-function EndPaint(AWindow: Integer; const APaint: TPaint): Integer; external 'user32.dll';
+function OpenPaint(AWindow: Integer; var APaint: TPaint): Integer; external 'user32.dll';
+function ClosePaint(AWindow: Integer; const APaint: TPaint): Integer; external 'user32.dll';
 
 procedure PaintOwn(AWindow, AContext: Integer);
 var
   Paint: TPaint;
 begin
   if AContext = 0 then
-    BeginPaint(AWindow, Paint);
+    OpenPaint(AWindow, Paint);
   if AContext = 0 then
-    EndPaint(AWindow, Paint);
+    ClosePaint(AWindow, Paint);
 end;
 
 procedure PaintOther(AWindow, AContext: Integer);
@@ -32,9 +32,9 @@ var
   Paint: TPaint;
 begin
   if AContext = 0 then
-    BeginPaint(AWindow, Paint);
+    OpenPaint(AWindow, Paint);
   if AContext <> 0 then
-    EndPaint(AWindow, Paint); // HIT
+    ClosePaint(AWindow, Paint); // HIT
 end;
 
 end.

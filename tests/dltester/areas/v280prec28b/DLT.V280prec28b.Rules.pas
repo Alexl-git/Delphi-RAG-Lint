@@ -81,7 +81,7 @@ type
     [TestCase('the constructor above is empty', 'missing-inherited-ctor,prec28b_ctor,uEmptyAbove.pas,1')]
     [TestCase('array type constructor', 'object-leak,prec28b_leak,uArrayMake.pas,1')]
     [TestCase('files itself with its owner', 'object-leak,prec28b_leak,uSelfFiled.pas,1')]
-    [TestCase('a store for the compiler', 'overwrite-before-read,prec28b_uba,uForCompiler.pas,1')]
+    [TestCase('a store for the compiler', 'overwrite-before-read,prec28b_uba,uForCompiler.pas,2')]
     [TestCase('Assigned asked twice', 'used-before-assignment,prec28b_uba,uAssignedTwice.pas,1')]
     [TestCase('used in asm, called Dummy', 'unused-parameter,prec28b_small,uParams.pas,1')]
     [TestCase('EndPaint of an own BeginPaint', 'used-before-assignment,prec28b_uba,uPaint.pas,1')]

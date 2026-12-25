@@ -2693,7 +2693,8 @@ begin
       if It.Opaque then
       begin
         for J := 0 to FVars.Count - 1 do
-          if FVars.Get(J).Kind = vkLocal then Result[J] := True;
+          { 2.8 PREC28-B: a value parameter too: `Count := -1; with T.Create do FCount := Count` }
+          if FVars.Get(J).Kind in [vkLocal, vkParamValue] then Result[J] := True;
         Continue;
       end;
       Reads.Clear;

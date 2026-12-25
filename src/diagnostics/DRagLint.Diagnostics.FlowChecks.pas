@@ -2958,6 +2958,17 @@ begin
     '(//|\{|\(\*).*\b(compiler|(avoid|suppress|remove|prevent|silence)\b.*\b(warning|hint))', [roIgnoreCase]);
 end;
 
+{ 2.8 PREC28-B: `X.Free; X := nil`, `ApiBufferFree(X); X := nil`: nobody reads the nil, it keeps the dangling pointer from
+  a later reader. }
+function ForgetsWhatWasFreed(const AStore: TTSNode; const AVar: string; const ASrc: TBytes): Boolean;
+const
+  FREES = '(\w*(free|release|dispose|destroy|close)\w*\s*\(([^();]*,)?\s*{X}\s*\)|\b{X}\.(Free|DisposeOf|Destroy|Close)\s*(\(\s*\))?)\s*;?\s*$';
+begin
+  if AStore.ChildByField('rhs').NodeType <> 'kNil' then Exit(False);
+  var Before: TTSNode := AStore.PrevNamedSibling;
+  Result := not Before.IsNull and TRegEx.IsMatch(NodeStr(Before, ASrc), FREES.Replace('{X}', AVar), [roIgnoreCase]);
+end;
+
 { 2.8 PREC28-B: a constructor of ATypeName, or of a project class above it, puts the new object into its owner:
   `AOwner.Add(Self)`, `FList.InsertItem(0, Self)`. Read in the source of the constructors, so it is asked last. }
 function ConstructorRegistersSelf(const ATypeName: string; const AStore: ISymbolStore): Boolean;
@@ -7582,7 +7593,8 @@ var
                     "never read afterwards" when none does. On some ways only = a default written first and replaced
                     where the value is needed: silent. }
                   var Fate: TDeadStoreFate:= DeadStoreFate(Cfg, PF.Src, Vars, B, I, Tgt);
-                  if (Fate <> dsfStoredOnSomeWays) and not StoredForTheCompiler(It.Node, PF.Src) then
+                  if (Fate <> dsfStoredOnSomeWays) and not StoredForTheCompiler(It.Node, PF.Src)
+                     and not ForgetsWhatWasFreed(It.Node, Vars.Get(Tgt).Name, PF.Src) then
                     Emit('overwrite-before-read', 'warning',
                       Format('Assignment to %s"%s" is %s (dead store).',
                         [if Vars.Get(Tgt).Kind = vkParamValue then 'value parameter ' else '',
