@@ -420,7 +420,7 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "560531daa8bfb66c1ea34f242459b912945745e5957a0c17deb4564af6d9ce76",
+    "hash": "42510dcdb6ef8014df99803035a37ac6574734261a1a543ed086130ce1b097dd",
     "version": "2.7.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -592,7 +592,7 @@
     "version": "2.4.0"
   },
   "features/flow.md": {
-    "hash": "af3f7611f980309f6875783348778b41de87cfcfe646ec0028a3fe243723b1b9",
+    "hash": "1288ecd4c511c84b9fc86da78c222ad65f213aff295352a85e7ca9ff1338cb77",
     "version": "2.7.0"
   },
   "features/font-report.md": {
@@ -708,7 +708,7 @@
     "version": "2.6.0"
   },
   "features/impact-blast-radius-symbol.md": {
-    "hash": "4d37b93b0d68d0662ad306376605eba0862aae3f94e61a979602cd7325a8e071",
+    "hash": "dfa26a51a8d21ace49b24842d5ea0069550f01e780d197405693b8b11d50c98e",
     "version": "2.7.0"
   },
   "features/import-build-log.md": {
@@ -756,8 +756,8 @@
     "version": "2.6.0"
   },
   "features/interface-implementors.md": {
-    "hash": "6713d9e48ee537c682ff7197a7395a295a35cc5e06cca6764f3dc3bef78f7cb4",
-    "version": "2.6.0"
+    "hash": "5672df74ff6f9154097e1e17a95a85658e7c0e1e91586b7538d4391f676d3fe3",
+    "version": "2.7.0"
   },
   "features/interfaced-object-nil-leak.md": {
     "hash": "5e80586a7dbcd64780f6879b36864c9d9c01a8cb3215d5d27a082b5373505c16",
@@ -884,7 +884,7 @@
     "version": "2.6.0"
   },
   "features/mcp-cli-tools.md": {
-    "hash": "dfccd743e4d994150f19108e91640e6b1e6ff395da4070ff05731510af165ef8",
+    "hash": "c40154d295b1c3d3dac7f777c0e9906fda844cc7a822432ff91c0aff89d08fb8",
     "version": "2.7.0"
   },
   "features/mcp-config-writer.md": {
@@ -1048,8 +1048,8 @@
     "version": "2.6.0"
   },
   "features/query-typecat.md": {
-    "hash": "025336b1ceb07520d314092ef34c7e2a9a426eca2eccd650679d62b5e415a510",
-    "version": "2.6.0"
+    "hash": "a7e101b80199ed42ecd3327ceff87ddec319921f8f0338174ce083b3c59f2c38",
+    "version": "2.7.0"
   },
   "features/query-unit-usage.md": {
     "hash": "51bf32dc6534317894a5102d6e824626650d7775f5313dfbdc5ec971409744ac",
@@ -1408,8 +1408,8 @@
     "version": "2.3.0"
   },
   "features/type-at-cursor.md": {
-    "hash": "b3c7e3930743fde3ad49052c3ccebcee805dbaa59035c8d08f5743fb2109bd98",
-    "version": "2.6.0"
+    "hash": "1116914d9664fafb0519db08aff454e54ad8acc1e46834c7b277601056ba1091",
+    "version": "2.7.0"
   },
   "features/type-level-review-marker.md": {
     "hash": "bc5f1f524da5c1344bb47174cbfccdad395f9bd27b6a5af2cc9775be8e764595",
@@ -1440,7 +1440,7 @@
     "version": "2.4.0"
   },
   "features/usages.md": {
-    "hash": "d780fee3f693ab54062b99e500afb574bb07ae024e576dbcf16b8881b23d768d",
+    "hash": "03f08e77574738d8a24055aa94fb66e456131a3a96476b885ec77279aaacb2bc",
     "version": "2.7.0"
   },
   "features/uses-audit-interface-impl-moves-unused-this-unit.md": {
