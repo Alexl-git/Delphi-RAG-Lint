@@ -1,0 +1,99 @@
+{
+  "id": "codemap",
+  "title": "codemap",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.9.0",
+  "summary": "Keeps a map of the units, types, routines and fields you choose, draws the links between them from the present index, and says which entries are gone",
+  "intro": "Read this when you explain a part of a program again and again: put the units, classes and routines that matter on a map, with groups and notes, and keep it with the project. The links are read from the index each time, so the drawing is never older than the index, and check tells you which entries were renamed or removed.",
+  "help": {
+    "what": "`drag-lint codemap` keeps a hand-made map in the file `<name>.dlmap.json` beside the index: qualified names, groups and notes, no path and no link. `show` draws the nodes with the links the index has between them, as text, JSON, Graphviz dot or one page. `related` lists the callers, callees, users, used types, ancestors, descendants or fields of a symbol, so that the map can grow. `check` names the entries that no longer fit.",
+    "when": "Use it for a part of the program you come back to: a flow for a new colleague, the classes of a feature, the units of a planned change. For a chart of everything around one symbol, use `drag-lint ask`.",
+    "example": "```text\ndrag-lint codemap new orders --project App.dproj\ndrag-lint codemap add orders UOrders.TOrder.Save --project App.dproj\ndrag-lint codemap related orders UOrders.TOrder.Save --kind callers --add --project App.dproj\ndrag-lint codemap show orders --html --output orders.html --project App.dproj\n```",
+    "flags": "`--db <file.sqlite>` or `--project <X.dproj>` names the index. `--kind` and `--add` belong to `related`, `--group` to `add`, `related --add` and `group`, `--text` to `new` and `note`; `--clear` takes a group or a note away. `--json`, `--html` and `--dot` choose the output of `show`, `--output <file>` writes it to a file; `related`, `check` and `list` take `--json`."
+  },
+  "wikiPage": "codemap",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "codemap",
+      "usage": "drag-lint codemap new|add|remove|related|group|note|show|check|list [<map>] [<qname>...] --db <file.sqlite> | --project <X.dproj> [--kind <kind>] [--add] [--group <name>] [--text <note>] [--clear] [--json | --html | --dot] [--output <file>]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "summary": "the index; its folder holds the folder maps."
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "summary": "the project whose index is used, instead of --db."
+        },
+        {
+          "name": "--kind",
+          "arg": "<kind>",
+          "summary": "related: callers, callees, uses, used-by, ancestors, descendants or fields."
+        },
+        {
+          "name": "--add",
+          "summary": "related: put what was found on the map."
+        },
+        {
+          "name": "--group",
+          "arg": "<name>",
+          "summary": "add, related --add, group: the group of the nodes."
+        },
+        {
+          "name": "--text",
+          "arg": "<note>",
+          "summary": "new, note: the note on a map or a node."
+        },
+        {
+          "name": "--clear",
+          "summary": "group, note: take the group or the note away."
+        },
+        {
+          "name": "--json",
+          "summary": "related, show, check, list: print one JSON document."
+        },
+        {
+          "name": "--html",
+          "summary": "show: one page with a drawing and two tables."
+        },
+        {
+          "name": "--dot",
+          "summary": "show: text for Graphviz."
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "summary": "show: write to a file instead of stdout."
+        }
+      ],
+      "helpOrder": 146,
+      "help": ["  drag-lint codemap            new|add|remove|related|group|note|show|check|list ... --db <file.sqlite> | --project <X.dproj>   (a map of units, types, routines and fields you choose and keep)", "                               new <map> [--text \"<note>\"] | list [--json]: a map is the file <index folder>\\maps\\<map>.dlmap.json; <map> may also be the full path of a *.dlmap.json file.", "                               add <map> <qname>... [--group <name>] | remove <map> <qname>...: all of the names or none. An overload needs its parameter types: \"Unit.Class.Method(Integer)\".", "                               related <map> <qname> --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add [--group <name>]] [--json]: the neighbours in the index, * = on the map; --add takes them.", "                               group <map> <qname>... --group <name> | --clear; note <map> [<qname>] --text \"<note>\" | --clear: --clear takes the group or the note away; without a <qname> the note is on the map.", "                               show <map> [--html | --dot | --json] [--output <file>]: the nodes and the links between them, read from the index at every show and never stored. --html is one page that needs no Graphviz.", "                               check <map> [--json]: names each node that is not in the index any more, or means more than one symbol now, with the nearest names.", "                               The map file holds no path and no link: commit it and share it. Same map and same index give the same bytes.", "                               Exit 0 = done; 1 = a name does not stand for one node or symbol (check: such a node; else nothing is changed); 2 = usage, no index, or a map that cannot be used; 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "requires": ["index"],
+  "questions": [
+    {
+      "ask": "How do I keep a drawing of the classes that matter for one feature?",
+      "command": "drag-lint codemap new <map> --db <db>   (then codemap add, codemap show --html)"
+    },
+    {
+      "ask": "Which entries of my map were renamed or deleted?",
+      "command": "drag-lint codemap check <map> --db <db>"
+    },
+    {
+      "ask": "Who calls the routines on my map?",
+      "command": "drag-lint codemap related <map> <qname> --kind callers --add --db <db>"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-25",
+    "by": "ENGINE"
+  }
+}

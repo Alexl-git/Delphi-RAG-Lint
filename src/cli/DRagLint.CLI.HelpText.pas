@@ -1016,6 +1016,15 @@ begin
   Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
   Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
+  Writeln('  drag-lint codemap            new|add|remove|related|group|note|show|check|list ... --db <file.sqlite> | --project <X.dproj>   (a map of units, types, routines and fields you choose and keep)');
+  Writeln('                               new <map> [--text "<note>"] | list [--json]: a map is the file <index folder>\maps\<map>.dlmap.json; <map> may also be the full path of a *.dlmap.json file.');
+  Writeln('                               add <map> <qname>... [--group <name>] | remove <map> <qname>...: all of the names or none. An overload needs its parameter types: "Unit.Class.Method(Integer)".');
+  Writeln('                               related <map> <qname> --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add [--group <name>]] [--json]: the neighbours in the index, * = on the map; --add takes them.');
+  Writeln('                               group <map> <qname>... --group <name> | --clear; note <map> [<qname>] --text "<note>" | --clear: --clear takes the group or the note away; without a <qname> the note is on the map.');
+  Writeln('                               show <map> [--html | --dot | --json] [--output <file>]: the nodes and the links between them, read from the index at every show and never stored. --html is one page that needs no Graphviz.');
+  Writeln('                               check <map> [--json]: names each node that is not in the index any more, or means more than one symbol now, with the nearest names.');
+  Writeln('                               The map file holds no path and no link: commit it and share it. Same map and same index give the same bytes.');
+  Writeln('                               Exit 0 = done; 1 = a name does not stand for one node or symbol (check: such a node; else nothing is changed); 2 = usage, no index, or a map that cannot be used; 3 = unknown flag.');
   Writeln('  drag-lint ask round-trip --target <Form>.<Control> --mode full|data-flow (which picture of the trace is drawn; full is the default, the text answer is the same)');
   Writeln('       see wiki page: round-trip-data-flow');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
@@ -2719,6 +2728,19 @@ begin
     Writeln('                               (from import-coverage line data) to the comment and fails the status under <pct>.');
     Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.');
     Writeln('                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'codemap' then
+  begin
+    Writeln('  drag-lint codemap            new|add|remove|related|group|note|show|check|list ... --db <file.sqlite> | --project <X.dproj>   (a map of units, types, routines and fields you choose and keep)');
+    Writeln('                               new <map> [--text "<note>"] | list [--json]: a map is the file <index folder>\maps\<map>.dlmap.json; <map> may also be the full path of a *.dlmap.json file.');
+    Writeln('                               add <map> <qname>... [--group <name>] | remove <map> <qname>...: all of the names or none. An overload needs its parameter types: "Unit.Class.Method(Integer)".');
+    Writeln('                               related <map> <qname> --kind callers|callees|uses|used-by|ancestors|descendants|fields [--add [--group <name>]] [--json]: the neighbours in the index, * = on the map; --add takes them.');
+    Writeln('                               group <map> <qname>... --group <name> | --clear; note <map> [<qname>] --text "<note>" | --clear: --clear takes the group or the note away; without a <qname> the note is on the map.');
+    Writeln('                               show <map> [--html | --dot | --json] [--output <file>]: the nodes and the links between them, read from the index at every show and never stored. --html is one page that needs no Graphviz.');
+    Writeln('                               check <map> [--json]: names each node that is not in the index any more, or means more than one symbol now, with the nearest names.');
+    Writeln('                               The map file holds no path and no link: commit it and share it. Same map and same index give the same bytes.');
+    Writeln('                               Exit 0 = done; 1 = a name does not stand for one node or symbol (check: such a node; else nothing is changed); 2 = usage, no index, or a map that cannot be used; 3 = unknown flag.');
     Exit;
   end;
   Result := False;
