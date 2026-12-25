@@ -10,7 +10,8 @@ program ProjectChecksTests;
 uses
   System.SysUtils,
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Lint.ProjectChecks.Parse in '..\..\src\lint\DRagLint.Lint.ProjectChecks.Parse.pas';
+  DRagLint.Lint.ProjectChecks.Parse in '..\..\src\lint\DRagLint.Lint.ProjectChecks.Parse.pas',
+  DRagLint.Core.TextBlocks in '..\..\src\core\DRagLint.Core.TextBlocks.pas';
 
 var
   GPass, GFail: Integer;

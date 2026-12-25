@@ -37,7 +37,8 @@ uses
   DRagLint.Core.Model in '..\src\core\DRagLint.Core.Model.pas',
   DRagLint.Core.JsonFile in '..\src\core\DRagLint.Core.JsonFile.pas',
   DRagLint.Index.Manifest in '..\src\index\DRagLint.Index.Manifest.pas',
-  DragLint.Plugin.IndexJob in '..\src\delphi-plugin\DragLint.Plugin.IndexJob.pas';
+  DragLint.Plugin.IndexJob in '..\src\delphi-plugin\DragLint.Plugin.IndexJob.pas',
+  DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas';
 
 var
   GPass, GFail: Integer;

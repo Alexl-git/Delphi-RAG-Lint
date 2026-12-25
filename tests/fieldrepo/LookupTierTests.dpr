@@ -16,7 +16,11 @@ uses
   System.SysUtils,
   System.IOUtils,
   DRagLint.Project.Settings,
-  DRagLint.FieldRepo.LookupTier in '..\..\src\sql\DRagLint.FieldRepo.LookupTier.pas';
+  DRagLint.FieldRepo.LookupTier in '..\..\src\sql\DRagLint.FieldRepo.LookupTier.pas',
+  DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.Project.OwnRoots in '..\..\src\project\DRagLint.Project.OwnRoots.pas';
 
 var
   GPass: Integer = 0;

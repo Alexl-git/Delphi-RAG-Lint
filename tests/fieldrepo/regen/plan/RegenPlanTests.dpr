@@ -42,7 +42,14 @@ uses
   DRagLint.FieldRepo.RegenProc in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenProc.pas',
   DRagLint.FieldRepo.RegenSql in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenSql.pas',
   DRagLint.FieldRepo.RegenRepoRead in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenRepoRead.pas',
-  DRagLint.FieldRepo.RegenPlan in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenPlan.pas';
+  DRagLint.FieldRepo.RegenPlan in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenPlan.pas',
+  DRagLint.FieldRepo.DbProvider in '..\..\..\..\src\sql\DRagLint.FieldRepo.DbProvider.pas',
+  DRagLint.FieldRepo.DbProviderFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.DbProviderFb.pas',
+  DRagLint.FieldRepo.FbImport in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
+  DRagLint.FieldRepo.FbTypes in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbTypes.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.FieldRepo.RegenDdl in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenDdl.pas',
+  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas';
 
 const
   SOURCE_DDL =

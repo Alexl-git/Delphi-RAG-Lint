@@ -13,7 +13,8 @@ uses
   DRagLint.PipeMod.Driver in '..\..\..\pipemod\DRagLint.PipeMod.Driver.pas',
   DRagLint.PipeMod.CsvText in '..\..\..\pipemod\DRagLint.PipeMod.CsvText.pas',
   DRagLint.PipeMod.ModuleMain in '..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
-  PipeMod.FakeDriver in '..\..\..\..\tests\pipemod\PipeMod.FakeDriver.pas';
+  PipeMod.FakeDriver in '..\..\..\..\tests\pipemod\PipeMod.FakeDriver.pas',
+  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas';
 
 begin
   ExitCode := RunModule(FakeDriverFactory(''));

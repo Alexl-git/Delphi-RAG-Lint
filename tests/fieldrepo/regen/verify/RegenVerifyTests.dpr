@@ -53,7 +53,26 @@ uses
   DRagLint.FieldRepo.RegenPlan in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenPlan.pas',
   DRagLint.FieldRepo.RegenVerify in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenVerify.pas',
   DRagLint.FieldRepo.RegenVerifyFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenVerifyFb.pas',
-  DRagLint.CLI.RepoRegen in '..\..\..\..\src\cli\DRagLint.CLI.RepoRegen.pas';
+  DRagLint.CLI.RepoRegen in '..\..\..\..\src\cli\DRagLint.CLI.RepoRegen.pas',
+  DRagLint.Core.JsonFile in '..\..\..\..\src\core\DRagLint.Core.JsonFile.pas',
+  DRagLint.Core.Model in '..\..\..\..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.PipeMod.CsvText in '..\..\..\..\src\pipemod\DRagLint.PipeMod.CsvText.pas',
+  DRagLint.PipeMod.Driver in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Driver.pas',
+  DRagLint.PipeMod.ModuleMain in '..\..\..\..\src\pipemod\DRagLint.PipeMod.ModuleMain.pas',
+  DRagLint.PipeMod.Protocol in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Protocol.pas',
+  DRagLint.PipeMod.Wire in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Wire.pas',
+  DRagLint.FieldRepo.DbProvider in '..\..\..\..\src\sql\DRagLint.FieldRepo.DbProvider.pas',
+  DRagLint.FieldRepo.DbProviderFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.DbProviderFb.pas',
+  DRagLint.FieldRepo.FbImport in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
+  DRagLint.FieldRepo.FbTypes in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbTypes.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.FieldRepo.NoneRecord in '..\..\..\..\src\sql\DRagLint.FieldRepo.NoneRecord.pas',
+  DRagLint.FieldRepo.RegenBuild in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenBuild.pas',
+  DRagLint.FieldRepo.RegenBuildFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenBuildFb.pas',
+  DRagLint.FieldRepo.RegenDdl in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenDdl.pas',
+  DRagLint.FieldRepo.RegenRepoRead in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenRepoRead.pas',
+  DRagLint.PipeMod.RegenAdapter in '..\..\..\..\src\sql\DRagLint.PipeMod.RegenAdapter.pas',
+  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas';
 
 const
   FACTS_A = 'COLUMN T.A'#9'pos=0 type=INTEGER'#13#10'INDEX I1'#9'table=T'#13#10;

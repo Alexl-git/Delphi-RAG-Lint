@@ -36,7 +36,8 @@ uses
   DRagLint.Sql.FbConnString in '..\..\src\sql\DRagLint.Sql.FbConnString.pas',
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.FbImport in '..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
-  DRagLint.FieldRepo.FbSchemaRead in '..\..\src\sql\DRagLint.FieldRepo.FbSchemaRead.pas';
+  DRagLint.FieldRepo.FbSchemaRead in '..\..\src\sql\DRagLint.FieldRepo.FbSchemaRead.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas';
 
 const
   SECRET = 'Zq7s3cr3tPw';

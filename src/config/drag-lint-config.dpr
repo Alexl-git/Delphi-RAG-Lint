@@ -21,7 +21,8 @@ uses
   Config.MainForm in 'Config.MainForm.pas' {MainForm},
   Config.IndexesFrame in 'Config.IndexesFrame.pas' {IndexesFrame: TFrame},
   Config.SettingsFrame in 'Config.SettingsFrame.pas' {SettingsFrame: TFrame},
-  Config.EngineRunner in 'Config.EngineRunner.pas';
+  Config.EngineRunner in 'Config.EngineRunner.pas',
+  DRagLint.Core.JsonFile in '..\core\DRagLint.Core.JsonFile.pas';
 
 begin
   var Spec: TDLCmdSpec;

@@ -17,7 +17,27 @@ uses
   System.DateUtils,
   Winapi.Windows,
   ConvRules.ConvertRequest in '..\src\tools\convrules-editor\ConvRules.ConvertRequest.pas',
-  DragLint.Plugin.ConvertRequest in '..\src\delphi-plugin\DragLint.Plugin.ConvertRequest.pas';
+  DragLint.Plugin.ConvertRequest in '..\src\delphi-plugin\DragLint.Plugin.ConvertRequest.pas',
+  DRagLint.Convert.GlyphExpr in '..\src\report\DRagLint.Convert.GlyphExpr.pas',
+  ConvRules.BlockFile in '..\src\tools\convrules-editor\ConvRules.BlockFile.pas',
+  ConvRules.BlockOps in '..\src\tools\convrules-editor\ConvRules.BlockOps.pas',
+  ConvRules.CapabilityProbe in '..\src\tools\convrules-editor\ConvRules.CapabilityProbe.pas',
+  ConvRules.ConvertRun in '..\src\tools\convrules-editor\ConvRules.ConvertRun.pas',
+  ConvRules.Engine in '..\src\tools\convrules-editor\ConvRules.Engine.pas',
+  ConvRules.EngineProgress in '..\src\tools\convrules-editor\ConvRules.EngineProgress.pas',
+  ConvRules.Glyph in '..\src\tools\convrules-editor\ConvRules.Glyph.pas',
+  ConvRules.Inheritance in '..\src\tools\convrules-editor\ConvRules.Inheritance.pas',
+  ConvRules.MigrateRules in '..\src\tools\convrules-editor\ConvRules.MigrateRules.pas',
+  ConvRules.Model in '..\src\tools\convrules-editor\ConvRules.Model.pas',
+  ConvRules.OutputEncoding in '..\src\tools\convrules-editor\ConvRules.OutputEncoding.pas',
+  ConvRules.Platform in '..\src\tools\convrules-editor\ConvRules.Platform.pas',
+  ConvRules.RuleCatalog in '..\src\tools\convrules-editor\ConvRules.RuleCatalog.pas',
+  ConvRules.TextEncoding in '..\src\tools\convrules-editor\ConvRules.TextEncoding.pas',
+  ConvRules.UnitStatus in '..\src\tools\convrules-editor\ConvRules.UnitStatus.pas',
+  ConvRules.Usage in '..\src\tools\convrules-editor\ConvRules.Usage.pas',
+  ConvRules.UsesHarvest in '..\src\tools\convrules-editor\ConvRules.UsesHarvest.pas',
+  ConvRules.WorkingSet in '..\src\tools\convrules-editor\ConvRules.WorkingSet.pas',
+  ConvRules.WorkList in '..\src\tools\convrules-editor\ConvRules.WorkList.pas';
 
 var
   GPassed: Integer = 0;

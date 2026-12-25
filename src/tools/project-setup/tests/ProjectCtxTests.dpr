@@ -5,7 +5,24 @@ program ProjectCtxTests;
 uses
   Winapi.Windows, System.SysUtils, System.IOUtils, System.Classes,
   DRagLint.Project.ContextFile,
-  ProjectSetup.ContextJson in '..\ProjectSetup.ContextJson.pas';
+  ProjectSetup.ContextJson in '..\ProjectSetup.ContextJson.pas',
+  DRagLint.Core.ContextDefaults in '..\..\..\core\DRagLint.Core.ContextDefaults.pas',
+  DRagLint.Core.ControlChannel in '..\..\..\core\DRagLint.Core.ControlChannel.pas',
+  DRagLint.Core.DirWalk in '..\..\..\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.Encoding in '..\..\..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FileTime in '..\..\..\core\DRagLint.Core.FileTime.pas',
+  DRagLint.Core.JsonFile in '..\..\..\core\DRagLint.Core.JsonFile.pas',
+  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.OutputEncoding in '..\..\..\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.Versions in '..\..\..\core\DRagLint.Core.Versions.pas',
+  DRagLint.Index.Manifest in '..\..\..\index\DRagLint.Index.Manifest.pas',
+  DRagLint.Preprocess.Profile in '..\..\..\preprocess\DRagLint.Preprocess.Profile.pas',
+  DRagLint.Preprocess.Types in '..\..\..\preprocess\DRagLint.Preprocess.Types.pas',
+  DRagLint.Project.DefineProfile in '..\..\..\project\DRagLint.Project.DefineProfile.pas',
+  DRagLint.Project.OwnRoots in '..\..\..\project\DRagLint.Project.OwnRoots.pas',
+  DRagLint.Storage.FileMembership in '..\..\..\storage\DRagLint.Storage.FileMembership.pas',
+  DRagLint.Storage.IndexAge in '..\..\..\storage\DRagLint.Storage.IndexAge.pas',
+  DRagLint.Storage.Schema in '..\..\..\storage\DRagLint.Storage.Schema.pas';
 
 var
   gFail: Integer = 0;

@@ -135,6 +135,28 @@
 
             <Form>DLConsoleForm</Form>
         </DCCReference>
+        <DCCReference Include="..\..\common\DRagLint.UI.CmdHelp.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.DirWalk.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.JsonFile.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.Model.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.StudioEnv.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Hover.Contrast.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CliAsync.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.Dialogs.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ExeResolver.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.Help.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LogPaths.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ManifestPaths.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.PlugUiCore.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.Settings.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.Telemetry.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.UnsavedPolicy.pas"/>
+        <DCCReference Include="..\..\index\DRagLint.Index.Manifest.pas"/>
+        <DCCReference Include="..\..\lint\DRagLint.Lint.Config.pas"/>
+        <DCCReference Include="..\..\lint\DRagLint.Lint.ConfigWriter.pas"/>
+        <DCCReference Include="..\..\project\DRagLint.Project.OwnRoots.pas"/>
+        <DCCReference Include="..\..\project\DRagLint.Project.Resolver.pas"/>
+        <DCCReference Include="..\..\project\DRagLint.Project.Settings.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
