@@ -27,7 +27,7 @@ no byte order mark, its bytes are well-formed UTF-8 and it has no `{$CODEPAGE UT
 Silent: a file with a UTF-8 or UTF-16 BOM, a cp1252 (ANSI) file, non-ASCII text that sits only in comments, a .dfm.
 Not seen: a project built with the `-codepage:65001` compiler switch; disable the rule in its lint config.
 
-Fix by hand: save the unit as UTF-8 with BOM, or add `{$CODEPAGE UTF8}` at the top.
+Fix by hand: save the unit as UTF-8 with BOM, or compile with `--codepage:65001` (Delphi has no `{$CODEPAGE}` directive; it is one of Free Pascal).
 
 ## source-non-ascii
 

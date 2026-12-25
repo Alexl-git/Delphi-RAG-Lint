@@ -263,7 +263,7 @@ begin
   if TRegEx.IsMatch(TEncoding.ASCII.GetString(ABytes), RX_CODEPAGE_UTF8, [roIgnoreCase]) then Exit;
   Result:= [NewFinding(RULE_UTF8_NO_BOM, APath, SEV_WARNING,
     'UTF-8 text in a file without a byte order mark: dcc reads the file in the ANSI code page, so this text ' +
-    'compiles garbled. Save the file as UTF-8 with BOM, or add {$CODEPAGE UTF8}', LLine, LCol)];
+    'compiles garbled. Save the file as UTF-8 with BOM, or compile with --codepage:65001', LLine, LCol)];
 end;
 
 function CheckNonAscii(const APath: string; const ABytes: TBytes): TArray<TLintFinding>;
@@ -601,8 +601,8 @@ end;
 
 class procedure TV168SCARules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_UTF8_NO_BOM, CAT_BUG, SEV_WARNING, 'UTF-8 text in a unit without a byte order mark or ' +
-    '{$CODEPAGE UTF8}: dcc reads it in the ANSI code page and string literals compile garbled'));
+  ADecls.Add(V151Rule(RULE_UTF8_NO_BOM, CAT_BUG, SEV_WARNING, 'UTF-8 text in a unit without a byte order mark: ' +
+    'dcc reads it in the ANSI code page and string literals compile garbled'));
   ADecls.Add(V151Rule(RULE_NON_ASCII, CAT_POLICY, SEV_HINT, 'Source byte that is not 7-bit ASCII (policy for ' +
     'ASCII-only code bases), one finding per line, and a byte order mark', False));
   ADecls.Add(V151Rule(RULE_PARAM_NAME_MISMATCH, CAT_DOC, SEV_HINT, 'Implementation parameter named differently ' +
