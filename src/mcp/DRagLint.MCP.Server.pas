@@ -1271,6 +1271,7 @@ begin
   Tools.AddElement(ToolDescriptor('helpers_of'));
   Tools.AddElement(ToolDescriptor('happens_before'));
   Tools.AddElement(ToolDescriptor('flow'));
+  Tools.AddElement(ToolDescriptor('border_links'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);

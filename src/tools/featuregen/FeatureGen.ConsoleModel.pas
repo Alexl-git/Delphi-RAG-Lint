@@ -140,7 +140,7 @@ const
     'exception-facts', 'explain', 'explorer', 'explorer', 'export enums', 'find-callees', 'find-deadcode', 'flow', 'font-report', 'forms-csv', 'gain', 'generate-docs', 'generate-test',
     'graph', 'happens-before', 'helpers-of', 'hover', 'impact', 'implementors', 'info', 'library-drift', 'lint', 'lint-all', 'lint-project', 'lint-tree',
     'manifest where', 'map-report', 'menu-drift', 'menu-tree', 'metrics', 'outline', 'overview', 'pp-profile', 'preprocess-file', 'project-facts',
-    'protocol status', 'query', 'query ancestors', 'query descendants', 'query find', 'query find-callers', 'query hints', 'query implementors',
+    'protocol status', 'query', 'query ancestors', 'query border-links', 'query descendants', 'query find', 'query find-callers', 'query hints', 'query implementors',
     'query regions', 'query type-usage', 'query typecat', 'query unit-usage', 'repo backup list', 'repo check', 'repo check-const', 'repo describe',
     'repo enum-candidates', 'repo enum-gen', 'repo fib-readers', 'repo field-usage', 'repo gen-memtable', 'repo info', 'repo lookup-source',
     'repo paths', 'repo regen-verify', 'repo verify-preserve', 'report', 'resolve-dbs', 'reverse-calltree', 'rules', 'sbom', 'schema',

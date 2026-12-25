@@ -56,6 +56,8 @@ type
     [Test] procedure Gap_IsSaid;
     /// <summary>The text has the transport, the headings and what a link means.</summary>
     [Test] procedure Text_SaysTransport;
+    /// <summary>The MCP tool is announced and answers the same JSON.</summary>
+    [Test] procedure Mcp_AnswersTheSame;
     /// <summary>Unknown state, unknown group and no group: exit 2.</summary>
     [Test] procedure Wrong_ExitsTwo;
   end;
@@ -63,8 +65,10 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
-  System.IOUtils,
+  DLT.Paths,
+  DLT.T4f.Common,
   DLT.T4fs1.Common;
 
 procedure TDLTV280Border28LinksTest.SetupFixture;
@@ -248,6 +252,24 @@ begin
   Assert.Contains(Text, '1 sent, no handler in the group:');
   Assert.Contains(Text, 'passed to uProto.TChannel.Send');
   Assert.Contains(Text, 'does not prove that a message arrives');
+end;
+
+procedure TDLTV280Border28LinksTest.Mcp_AnswersTheSame;
+const
+  MANIFEST_VARIABLE = 'DRAGLINT_MANIFEST';
+begin
+  SetEnvironmentVariable(MANIFEST_VARIABLE, PChar(FFx.Config));
+  var Rpc: TT4fRpcResult:= nil;
+  try
+    Rpc:= TT4fRpc.McpSession(TDLPaths.EngineExe, FFx.Work, FFx.P('Client.sqlite'), ['{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}',
+      '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"border_links","arguments":{"group":"app","qname":"commands","only":"no-handler"}}}'], []);
+    Assert.Contains(Rpc.Proc.StdOut, '"name":"border_links"');
+    Assert.Contains(Rpc.Proc.StdOut, 'cmdLost');
+    Assert.DoesNotContain(Rpc.Proc.StdOut, 'cmdLoad');
+  finally
+    Rpc.Free;
+    SetEnvironmentVariable(MANIFEST_VARIABLE, nil);
+  end;
 end;
 
 procedure TDLTV280Border28LinksTest.Wrong_ExitsTwo;
