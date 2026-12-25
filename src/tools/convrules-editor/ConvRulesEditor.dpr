@@ -54,6 +54,7 @@ uses
   , ConvRules.UnitMask in 'ConvRules.UnitMask.pas'
   , ConvRules.WorkList in 'ConvRules.WorkList.pas'
   , ConvRules.ConvertRun in 'ConvRules.ConvertRun.pas'
+  , DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas'
   , ConvRules.ConvertRequest in 'ConvRules.ConvertRequest.pas'
   , ConvRules.ConvertBatch in 'ConvRules.ConvertBatch.pas'
   , ConvRules.ConvertRunner in 'ConvRules.ConvertRunner.pas'

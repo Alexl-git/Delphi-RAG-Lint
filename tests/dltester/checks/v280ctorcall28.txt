@@ -1,5 +1,20 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV280ctorcall28ReadersTest.V280ctorcall28ReadersCheck
+	.cycle_call_count
+	.cycle_method_call
+	.doc_calls
+	.drift_gone_call
+	.drift_missing_call
+	.graph_library_calls
+	.health_external_calls
+	.init_library
+	.response_set
+	.silent_drift_no_library
+	.silent_drift_older_block
+	.silent_drift_same
+	.silent_worker_only
+	.worker_unbound
 @TDLTV280ctorcall28Test.V280ctorcall28Check
 	.callees_ctor
 	.callees_function

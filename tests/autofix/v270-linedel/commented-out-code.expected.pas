@@ -13,8 +13,6 @@ begin
   Writeln('c');
   if X = 1 then
     Writeln('d');
-  { Writeln('old');
-    Writeln('older'); }
   Writeln('e');
   { Writeln('old');
     Writeln('older'); } Writeln('f');

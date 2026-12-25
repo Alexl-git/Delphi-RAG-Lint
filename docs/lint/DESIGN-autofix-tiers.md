@@ -71,6 +71,9 @@ fixes that change one everywhere, `ResultMayDiffer` (`DRagLint.Lint.FixProof.pas
 `possible / result-may-differ`, written when `--fix-rule` names the rule. Conditions per rule: `docs\wiki\autofix-tiers.md`;
 fixtures with the edge inputs: `tests\autofix\v270-edge`.
 
+2.8: `commented-out-code` on a comment of several lines is `possible / text-may-be-wanted` (`DRagLint.Lint.CommentBlock.pas`); on one line
+it stays `certain`, so `rules --json` keeps `auto` for the rule.
+
 Reasons common to every rename-backed rule (measured on 2.3.0 fixtures, they exist today as stderr notes):
 `no-library` (the naming proof needs the platform library: `refused [no-library]`), `not-proved` (an
 occurrence the index holds no ref for: `refused [no-ref-occurrence]`), `stale-edit` (today's
