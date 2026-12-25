@@ -50,6 +50,7 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--allow-stale` | Answer from a stale index anyway, with a note on stderr. |
 | `--plain` | Print the plain answer instead of the DocInsight block. |
 | `--open` | Open the bundle's `index.html` in the browser. |
+| `--json` | stdout is one `drag-lint/ask/1` document: `question`, `target`, `to`, `found`, `exit_code`, `message`, `notes`, `answer` (the lines the text answer prints). Exit 0 answered, exit 1 refused or nothing found (`found` false, `message` says why). A usage or setup error (2) and a stale index (3) print nothing on stdout; stderr says why. |
 | `--resolve-only` | Print the indexes it would read (`PROJECT`, `SERVER`, `SQL`, `COUNTERPART` lines) and stop. |
 
 ## What comes back

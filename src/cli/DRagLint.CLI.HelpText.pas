@@ -218,7 +218,7 @@ begin
   Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
   Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
   Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]');
-  Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:');
+  Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (46 ids; `ask --help` lists them) as text:');
   Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
   Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
   Writeln('                               call edges (2.2): stderr says "edges: dl N, lsp M, facts coverage X %"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)');
@@ -1423,7 +1423,7 @@ begin
     Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
     Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
     Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]');
-    Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:');
+    Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (46 ids; `ask --help` lists them) as text:');
     Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
     Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
     Writeln('                               call edges (2.2): stderr says "edges: dl N, lsp M, facts coverage X %"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)');

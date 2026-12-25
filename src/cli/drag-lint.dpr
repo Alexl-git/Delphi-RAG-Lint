@@ -916,6 +916,7 @@ uses
   DRagLint.Charts.Q.Deps in '..\charts\DRagLint.Charts.Q.Deps.pas',
   DRagLint.Charts.Pairs in '..\charts\DRagLint.Charts.Pairs.pas',
   DRagLint.Charts.Producer.Delphi in '..\charts\DRagLint.Charts.Producer.Delphi.pas',
+  DRagLint.Charts.AskJson in '..\charts\DRagLint.Charts.AskJson.pas',
   DRagLint.Charts.AskVerb in '..\charts\DRagLint.Charts.AskVerb.pas',
   DRagLint.Charts.Q.ClassSurface in '..\charts\DRagLint.Charts.Q.ClassSurface.pas',
   DRagLint.Charts.Q.EventWiring in '..\charts\DRagLint.Charts.Q.EventWiring.pas',

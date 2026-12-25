@@ -144,6 +144,7 @@ uses
   , DRagLint.Charts.Pairs in '..\..\src\charts\DRagLint.Charts.Pairs.pas'
   , DRagLint.Charts.Producer.Delphi in '..\..\src\charts\DRagLint.Charts.Producer.Delphi.pas'
   , ChartsTests.ProducerDelphi in 'ChartsTests.ProducerDelphi.pas'
+  , DRagLint.Charts.AskJson in '..\..\src\charts\DRagLint.Charts.AskJson.pas'
   , DRagLint.Charts.AskVerb in '..\..\src\charts\DRagLint.Charts.AskVerb.pas'
   , ChartsTests.AskVerb in 'ChartsTests.AskVerb.pas'
   ,
