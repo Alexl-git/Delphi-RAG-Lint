@@ -162,7 +162,7 @@ function WithoutEmptyPlaces(const pParams: TArray<string>): TArray<string>;
 begin
   Result := nil;
   for var I: Integer := 0 to High(pParams) do
-    if not MatchText(pParams[I], PLACE_SWITCHES) or ((I < High(pParams)) and not MatchText(pParams[I + 1], CONSOLE_VALUE_SWITCHES)) then
+    if not MatchText(pParams[I], PLACE_SWITCHES) or ((I < High(pParams)) and not pParams[I + 1].StartsWith('--')) then
       Result := Result + [pParams[I]];
 end;
 
