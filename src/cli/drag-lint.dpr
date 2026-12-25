@@ -227,6 +227,8 @@ uses
   DRagLint.Fix.V151.Legacy in '..\lint\fixers\DRagLint.Fix.V151.Legacy.pas',
   DRagLint.V152.UNCONN.Support in '..\lint\v152\DRagLint.V152.UNCONN.Support.pas',
   DRagLint.V152.UNCONN in '..\lint\v152\DRagLint.V152.UNCONN.pas',
+  DRagLint.Doc.Cref in '..\doc\DRagLint.Doc.Cref.pas',
+  DRagLint.V270.DocCref in '..\lint\v270\DRagLint.V270.DocCref.pas',
   DRagLint.V152.DOCPOL.Support in '..\lint\v152\DRagLint.V152.DOCPOL.Support.pas',
   DRagLint.V152.DOCPOL in '..\lint\v152\DRagLint.V152.DOCPOL.pas',
   DRagLint.V152.XCONST.Support in '..\lint\v152\DRagLint.V152.XCONST.Support.pas',
@@ -529,6 +531,10 @@ uses
   DRagLint.Charts.Q.Hotspots in '..\charts\DRagLint.Charts.Q.Hotspots.pas',
   DRagLint.CLI.Metrics in 'DRagLint.CLI.Metrics.pas',
   DRagLint.CLI.Site in 'DRagLint.CLI.Site.pas', { v160 FRAME scaffold, lane SITE }
+  DRagLint.CLI.DocCoverage in 'DRagLint.CLI.DocCoverage.pas',
+  DRagLint.Query.DocCoverage in '..\query\DRagLint.Query.DocCoverage.pas',
+  DRagLint.Doc.OwnText in '..\doc\DRagLint.Doc.OwnText.pas',
+  DRagLint.Doc.FromBase in '..\doc\DRagLint.Doc.FromBase.pas',
   DRagLint.CLI.DataModule in 'DRagLint.CLI.DataModule.pas', { v167 DATAMOD-1: datamodule verb }
   DRagLint.CLI.DataModuleSplit in 'DRagLint.CLI.DataModuleSplit.pas', { v220 D09: datamodule split --part --preview-json / --apply }
   DRagLint.Charts.DataModule in '..\charts\DRagLint.Charts.DataModule.pas', { v167 DATAMOD-1: datamodule report model }
@@ -545,6 +551,7 @@ uses
   DRagLint.Site.Generator in '..\site\DRagLint.Site.Generator.pas', { v160 FRAME scaffold, lane SITE }
   DRagLint.Site.Html in '..\site\DRagLint.Site.Html.pas', { v160 lane SITE }
   DRagLint.Site.Model in '..\site\DRagLint.Site.Model.pas', { v160 lane SITE }
+  DRagLint.Site.Source in '..\site\DRagLint.Site.Source.pas',
   DRagLint.Site.Chart in '..\site\DRagLint.Site.Chart.pas', { v160 lane SITE }
   DRagLint.Site.Wiki in '..\site\DRagLint.Site.Wiki.pas',
   DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }

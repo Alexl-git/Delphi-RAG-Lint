@@ -56,12 +56,23 @@ documents the name -- a qualified name, a name of the same unit, or a short name
 page carries. A name with no page stays code. The `drag-lint:auto` markers are dropped; the
 generated lines between them (called from, calls, used by) are shown as written.
 
+A method **without a text of its own** -- an override or the implementation of an interface method that has no comment, only
+generated lines, or `<inheritdoc/>` -- shows the text of the nearest base that has one, under the line *Documentation inherited
+from* with a link to it. The overridden method is asked before the interface methods, then their bases. The generated lines stay
+those of the method itself. `drag-lint hover`, the tooltips of the editor and the MCP tool `get_symbol_doc` do the same
+(`(inherited from <name>)` at the end of the summary; `doc_source` = `inherited` with `inherited_from`). A base outside the
+project, such as a class of the RTL, is not in the project index and is not asked.
+
 Private and strict-private members are not listed; a type page says how many it left out.
 
 ## Depth facts on every member (1.61)
 
 Under the doc of each listed routine and property:
 
+* **how it is used** -- up to three real statements that call the routine or use the property, with the calling routine, file and
+  line. One per unit comes first, the unit that declares it last. Not shown: the same statement twice, one over five lines, and a
+  call that may also mean another routine. The text is read from the source file, and only when the file is still the one that was
+  indexed. So the pages hold lines of your source: keep that in mind when you give a site to somebody else.
 * **called from** -- every resolved call site: the calling routine (a link to its block) and the
   `file.pas:line` of the call (opens in the IDE). These are exactly the rows of
   `drag-lint query find-callers --resolved --name <Name>` whose `target_qname` is this member,
@@ -118,7 +129,7 @@ folder (a regression test checks exactly that).
 
 ## Deterministic output
 
-The same index gives the same bytes: pages are read in name order, the charts are laid out
+The same index and the same source files give the same bytes: pages are read in name order, the charts are laid out
 from DOT text built in that order, and no page holds a time, a run path or a random id. Run it
 twice and compare the folders -- they are identical (a regression test does
 exactly that). A re-published folder therefore only differs where the index differs.

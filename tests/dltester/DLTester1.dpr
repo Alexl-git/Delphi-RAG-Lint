@@ -1263,7 +1263,13 @@ uses
   DLT.Area.V270claims27a in 'areas\v270claims27a\DLT.Area.V270claims27a.pas',
   DLT.V270claims27a.Claims in 'areas\v270claims27a\DLT.V270claims27a.Claims.pas',
   DLT.Area.V270Fonts27 in 'areas\v270fonts27\DLT.Area.V270Fonts27.pas',
-  DLT.V270Fonts27.Report in 'areas\v270fonts27\DLT.V270Fonts27.Report.pas';
+  DLT.V270Fonts27.Report in 'areas\v270fonts27\DLT.V270Fonts27.Report.pas',
+  DLT.Area.V270docsite27 in 'areas\v270docsite27\DLT.Area.V270docsite27.pas',
+  DLT.V270docsite27.Cref in 'areas\v270docsite27\DLT.V270docsite27.Cref.pas',
+  DLT.V270docsite27.DocCoverage in 'areas\v270docsite27\DLT.V270docsite27.DocCoverage.pas',
+  DLT.V270docsite27.Fixture in 'areas\v270docsite27\DLT.V270docsite27.Fixture.pas',
+  DLT.V270docsite27.FromBase in 'areas\v270docsite27\DLT.V270docsite27.FromBase.pas',
+  DLT.V270docsite27.Examples in 'areas\v270docsite27\DLT.V270docsite27.Examples.pas';
 
 const
   EXIT_FAILED = 1;

@@ -1008,6 +1008,8 @@ begin
   Writeln('  drag-lint create-overload --name <QName[/N]> --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]');
   Writeln('       ^ With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked');
   Writeln('       see wiki page: create-overload');
+  Writeln('  drag-lint doc-coverage (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--under <pct>] [--missing] [--baseline <file.json>] [--write-baseline <file.json>] [--changed-since <rev>] [--fail-under <pct>] [--json]');
+  Writeln('       see wiki page: doc-coverage');
   Writeln('  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
   Writeln('       see wiki page: extract-interface');
   Writeln('  drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]');
@@ -1067,6 +1069,8 @@ begin
   Writeln('       see wiki page: stale-index-reindex');
   Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
   Writeln('       see wiki page: verify-before-write');
+  Writeln('  drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-unresolved] (documentation rule, ON, warning: a cref in a doc comment names a type or member that neither the project index nor the library index declares)');
+  Writeln('       see wiki page: doc-cref');
   Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)');
   Writeln('       see wiki page: doc-engine-refresh');
   Writeln('  drag-lint lint-all --db <db> --changed-since <rev> (git or hg; only findings on lines changed since <rev>; unknown revision or no working copy: exit 2, nothing answered)');

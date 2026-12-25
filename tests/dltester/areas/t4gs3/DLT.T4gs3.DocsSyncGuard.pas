@@ -119,6 +119,7 @@ const
     (Verb: 'import-tests'; Rel: 'src\cli\DRagLint.CLI.Tests.pas'; ConstName: 'IMPORT_TESTS_FLAG_NAMES'; TypeName: '[^\]]*'; MinCount: 4),
     (Verb: 'tests'; Rel: 'src\cli\DRagLint.CLI.Tests.pas'; ConstName: '(?<![A-Z_])TESTS_FLAG_NAMES'; TypeName: '[^\]]*'; MinCount: 6),
     (Verb: 'coverage'; Rel: 'src\cli\DRagLint.CLI.CoverageVerb.pas'; ConstName: 'VERB_FLAG_NAMES'; TypeName: 'TCoverageVerbFlag'; MinCount: 5),
+    (Verb: 'doc-coverage'; Rel: 'src\cli\DRagLint.CLI.DocCoverage.pas'; ConstName: 'DOC_COVERAGE_FLAG_NAMES'; TypeName: 'TDocCoverageFlag'; MinCount: 10),
     (Verb: 'describe'; Rel: 'src\ai\DRagLint.Ai.Verbs.pas'; ConstName: 'DESCRIBE_FLAG_NAMES'; TypeName: '[^\]]*'; MinCount: 3),
     (Verb: 'ai-credential'; Rel: 'src\ai\DRagLint.Ai.Verbs.pas'; ConstName: 'AI_CREDENTIAL_FLAG_NAMES'; TypeName: '[^\]]*'; MinCount: 2),
     (Verb: 'datamodule'; Rel: 'src\cli\DRagLint.CLI.DataModule.pas'; ConstName: 'DM_FLAG_NAMES'; TypeName: 'TDmFlag'; MinCount: 8));

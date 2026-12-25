@@ -421,6 +421,8 @@
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V151.Legacy.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.UNCONN.Support.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.UNCONN.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.Cref.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.DocCref.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.DOCPOL.Support.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.DOCPOL.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.XCONST.Support.pas"/>
@@ -736,6 +738,10 @@
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Hotspots.pas"/>
         <DCCReference Include="DRagLint.CLI.Metrics.pas"/>
         <DCCReference Include="DRagLint.CLI.Site.pas"/>
+        <DCCReference Include="DRagLint.CLI.DocCoverage.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.DocCoverage.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.OwnText.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.FromBase.pas"/>
         <DCCReference Include="DRagLint.CLI.DataModule.pas"/>
         <DCCReference Include="DRagLint.CLI.DataModuleSplit.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.DataModule.pas"/>
@@ -752,6 +758,7 @@
         <DCCReference Include="..\site\DRagLint.Site.Generator.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Html.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Model.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.Source.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Chart.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Explorer.pas"/>

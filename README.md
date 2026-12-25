@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (756 lint rules, 545 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (757 lint rules, 546 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1044,7 +1044,7 @@ step 3), or build it from source:
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 23 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 42 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 166 (+ 756 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 166 (+ 757 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 15 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 31 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1226,6 +1226,7 @@ Win64 build.
 | `metrics --db <db> [--level routine,class,unit,folder\|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]` | Size and complexity rows from the index (read-only): a total, then folders, units, classes and routines with cyclomatic (sum / max), routines, body_loc, lines, comment lines, params, fan_in, fan_out; then repeated parameter groups (3+ parameters shared by 3+ differently named routines) and interfaces / classes with exactly one heir. Nothing is estimated: a routine without stored facts has no row. `--save` appends a snapshot to `<db>.metrics.jsonl` beside the index, `--trend` compares the last two snapshots. Exit 0 answered, 1 history file unreadable / not writable, 2 usage / bad index, 3 unknown flag | `--level`, `--in`, `--top <n>` (default 20, 0 = all), `--save`, `--trend`, `--halstead` (1.63: Halstead volume / difficulty / effort and the 0..100 maintainability index per routine, JSON `halstead_*` / `maintainability(_min)`, text column `mi`; opt-in because it parses every routine), `--duplication` (1.69, SQ-7: the duplicated-lines percentage, blocks and files from the duplicate-code engine, JSON member `duplication`, one text line; opt-in because it parses every unit), `--json` (schemas `metrics/1`, `metrics-trend/1`) |
 | `import-tests --in <results.xml> [--in <results.xml> ...] --db <db> [--json]` | Reads the result file of a test run (NUnit 2 as DUnitX writes it, NUnit 3, JUnit XML), matches every test to a `[Test]` method of the index and keeps the last import in `<db>.tests.json` plus one summary line in `<db>.tests.jsonl`; the index is not written. Tests that match no method are listed. Exit 0 imported / 1 a file not writable / 2 usage, unknown root element, unreadable index / 3 unknown flag. Page: [test-results](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/test-results) |
 | `tests --db <db> [--failed] [--slowest <N>] [--not-run] [--fail-on-failed] [--json]` | The last `import-tests` of this index: counts and every test with outcome, seconds and file:line; `--failed` only the failed and errored, `--slowest N` the slowest, `--not-run` the `[Test]` methods that no result covers (the unregistered test unit), `--fail-on-failed` exits 1 on a failure. Exit 0 answered / 1 a failure with `--fail-on-failed` / 2 usage or no import yet / 3 unknown flag. Page: [test-results](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/test-results) |
+| `doc-coverage (--db <db> \| --project <x.dproj>) [--unit <name>] [--under <pct>] [--missing] [--baseline <file>] [--write-baseline <file>] [--changed-since <rev>] [--fail-under <pct>] [--json]` | Share of the public declarations that have a doc comment a person wrote, per unit and in total (the population of the rule `missing-doc`; a comment with generated text only is counted on its own). A gate for new code: `--baseline` fails for a declaration without documentation that is not in the file `--write-baseline` wrote, `--changed-since` for one on a line changed since a git or hg revision. Exit 0 = written, gate passed; 1 = gate failed; 2 = usage, no index, no baseline, unknown revision; 3 = unknown flag |
 | `coverage --db <db> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]` | Line coverage from the last `import-coverage`, per unit (or `--by routine`); `--under` lists only those below the percentage; `--changed-since` counts only the lines changed since a revision (coverage of new code); `--fail-under` exits 1 when the covered share is below it (a CI gate). Read-only. |
 | `sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>] [--db <project.sqlite>] [--library-db <db>\|none]... [--catalogue <file.json>] [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <vulnerabilities.json>] [--fonts]` | CycloneDX 1.6 JSON software bill of materials from the project index (v1 slice: source closure): one component per unit group, from the project index and, transitively, the library index; the editable catalogue `rules\sbom-libraries.json` gives supplier, name, version, licence, purl (a group with no row is listed as "unknown supplier", never dropped). `--exe` adds the SHA-512 of the delivered file. `--map` reads a detailed linker map (DCC_MapFile=3) and marks every component `drag-lint:linked` yes / partial / no (`linkedUnit` / `notLinkedUnit`); `--bsi` adds the BSI TR-03183-2 fields (`--creator`, `--creator-email`) and names what it cannot fill (`drag-lint:bsi:unfilled`, never invented). `--vex` reads known vulnerabilities (id + vulnerable routines) and writes a CycloneDX VEX verdict each: `not_affected` (`code_not_reachable` when nothing in the closure references the routine by name and no dispatch -- virtual / override / message, destructor, class operator, interface -- can reach it, or (1.66) when every reference sits in a library routine the caller walk proves nothing in the project reaches, `code_not_present` when `--map` does not link its unit), else `in_triage`; never `exploitable` / `affected`. Read-only. Exit 0 written, 1 unreadable index / catalogue / exe / map / vex, 2 no `--project` / no index / `--creator-email` is no address, 3 unknown flag | `--out`, `--exe`, `--app-version`, `--db`, `--library-db`, `--catalogue`, `--map`, `--bsi`, `--creator`, `--creator-email`, `--vex` |
 | `font-report (--project <x.dproj\|x.dpr\|x.dpk> \| --root <folder>) [--places] [--json \| --html] [--output <file>]` | The fonts the forms (text and binary `.dfm`) and the code set: units, places, sizes and styles per font, and the fonts per unit (read-only, no index; a `.dpr` needs no `.dproj`). Marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only; a font the source does not tell is listed as such. `--html` is one page: font, units, places, each place a link to the source. `sbom --fonts` lists the same fonts as external components (CycloneDX 1.7). |
@@ -1258,7 +1259,7 @@ Win64 build.
 
 #### Lint
 
-**756 rules across 22 categories -- 599 built-in + 157 external `.scm`, 545
+**757 rules across 22 categories -- 600 built-in + 157 external `.scm`, 546
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1549,7 +1550,7 @@ CLI-only verbs).
 | `find_callers` | Callers of a method/event-handler resolved through the call graph (as `query find-callers --resolved`), callbacks marked; a name match only when nothing resolves, said so; `context` adds surrounding source lines; `calls_only` leaves out address sites, callbacks and `.dfm` bindings; `.dfm` bindings are listed apart |
 | `find_usages` | Where a name is used (reads, writes, calls, type uses ...) in one of four scopes -- `symbol` (default: the declaration a position or qualified name is bound to), `project`, `group`, `everywhere` -- the same words as `usages --scope`; a bare name with no position is answered as scope project, said so |
 | `lint` | Run the linter (built-in + external `.scm` rules) on a file or folder |
-| `get_symbol_doc` | Structured DocInsight comment for a qualified symbol -- summary, params, returns, exceptions, since, deprecated, raw block; `project_notes` + `conditional_divergence` when the loaded indexes compile the unit differently |
+| `get_symbol_doc` | Structured DocInsight comment for a qualified symbol -- summary, params, returns, exceptions, since, deprecated, raw block; a method without a text of its own answers with that of the nearest base (`doc_source` = `inherited`, `inherited_from`); `project_notes` + `conditional_divergence` when the loaded indexes compile the unit differently |
 | `find_by_doc_tag` | Symbols tagged `deprecated`, or carrying a `since` annotation |
 | `find_undocumented` | Symbols with no doc comment; filter by `kind` / `public_only` |
 | `get_impact` | Transitive blast radius of a symbol: callers/units affected, per depth level |
@@ -1597,11 +1598,11 @@ CLI-only verbs).
 | `helpers_of` | The class and record helpers of a type: the JSON of `helpers-of --json` |
 | `happens_before` | Has event A happened before event B on every execution (`a`, `b` or `preset`): the JSON of `happens-before --json` |
 
-### Lint rule pack (756 rules)
+### Lint rule pack (757 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **756 rules across 22 categories -- 599
-built-in and 157 external `.scm`, 545 enabled by default, and 166 with an
+external `.scm`). Today: **757 rules across 22 categories -- 600
+built-in and 157 external `.scm`, 546 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |
