@@ -33,6 +33,12 @@ type
     constructor Create(AFolder: TFolder);
   end;
 
+  TColumnItem = class(TCollectionItem)
+  public
+    Width: Integer;
+  end;
+  TColumnClass = class of TColumnItem;
+
   TLink = class
   public
     Next: array[1..4] of TLink;
@@ -44,6 +50,10 @@ procedure AddLoose(AFolder: TFolder; const AName: string);
 procedure InsertLink(AHead: TLink; ALevel: Integer);
 procedure InsertSometimes(AHead: TLink; ALevel: Integer);
 procedure FailLater(const AText: string);
+procedure AddMark(AFolder: TFolder; AMarked, AUrgent: Boolean);
+procedure AddOther(AFolder: TFolder; AMarked, AUrgent: Boolean);
+procedure AddColumn(AColumns: TCollection; AClass: TColumnClass);
+procedure AddByKind(AFolder: TFolder; AKind: Integer);
 
 implementation
 
@@ -135,6 +145,63 @@ begin
     Lines.Free;
   end;
   raise Problem;
+end;
+
+procedure AddMark(AFolder: TFolder; AMarked, AUrgent: Boolean);
+var
+  Mark: TLink;
+begin
+  if AMarked then
+    Mark := TLink.Create
+  else
+    Mark := nil;
+  AFolder.Files.Clear;
+  if AMarked then
+    AFolder.Files.Add(Mark);
+end;
+
+procedure AddOther(AFolder: TFolder; AMarked, AUrgent: Boolean);
+var
+  Mark: TLink;
+begin
+  if AMarked then
+    Mark := TLink.Create // HIT
+  else
+    Mark := nil;
+  AFolder.Files.Clear;
+  if AUrgent then
+    AFolder.Files.Add(Mark);
+end;
+
+function ColumnClassOf(AClass: TColumnClass): TColumnClass;
+begin
+  Result := AClass;
+end;
+
+procedure AddColumn(AColumns: TCollection; AClass: TColumnClass);
+var
+  Column: TColumnItem;
+begin
+  Column := ColumnClassOf(AClass).Create(AColumns);
+  Column.Width := 4;
+end;
+
+procedure AddByKind(AFolder: TFolder; AKind: Integer);
+var
+  Link: TLink;
+begin
+  while AKind > 0 do
+  begin
+    Link := nil;
+    if AKind = 3 then
+      Link := TLink.Create;
+    if AKind = 1 then
+      Break
+    else
+    if Link <> nil then
+      AFolder.Files.Add(Link);
+    Dec(AKind);
+  end;
 end;
 
 end.

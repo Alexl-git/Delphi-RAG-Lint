@@ -22,6 +22,7 @@ type
     FReader: IFastReader;
     FNeverFilled: array [0 .. 9] of Char; // HIT
     FNeverSet: IFastReader; // HIT
+    FFolder: string;
     function TextOf(AObj: TObject; AValue: Boolean): string;
   public
     procedure SetReader(const AValue: IReader);
@@ -66,7 +67,8 @@ end;
 function THost.Describe(AObj: TObject): string;
 begin
   FillName(FName, Length(FName));
-  Result:= TextOf(AObj, True) + FName[0] + FNeverFilled[0];
+  GetDir(0, FFolder);
+  Result:= FFolder + TextOf(AObj, True) + FName[0] + FNeverFilled[0];
   Use(IReader(FReader));
   Use(IReader(FNeverSet));
 end;

@@ -699,6 +699,29 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B: the library's declarations of ALeaf that the file AFileId can see: with more than one, those of the units
+  it uses (Doors for Vendor.Doors too); all of them when no used unit declares the name. }
+function LibraryDeclarations(const ALibStore, AStore: ISymbolStore; AFileId: Int64; const ALeaf: string): TArray<TSymbol>;
+begin
+  Result := nil;
+  if ALibStore = nil then Exit;
+  Result := ALibStore.FindSymbolsByNameAnyCase(ALeaf);
+  if (Length(Result) < 2) or (AStore = nil) or (AFileId <= 0) then Exit;
+  var UsedUnits: TArray<TUnitUse> := AStore.GetUnitUsesForFile(AFileId);
+  var Seen: TArray<TSymbol> := nil;
+  for var S: TSymbol in Result do
+  begin
+    var Home: string := '.' + LowerCase(Copy(S.QualifiedName, 1, Length(S.QualifiedName) - Length(S.Name) - 1));
+    for var U: TUnitUse in UsedUnits do
+      if Home.EndsWith('.' + LowerCase(U.UnitName)) then
+      begin
+        Seen := Seen + [S];
+        Break;
+      end;
+  end;
+  if Seen <> nil then Result := Seen;
+end;
+
 { 1.69 LINT-FP2: whether a local of this type is a DYNAMIC ARRAY, which Delphi starts as nil -- the empty array, a value
   the code may mean. IsManagedType misses three spellings: `TArray<T>` when the index also holds the RTL's class TArray
   (System.Generics.Collections; the category lookup drops the type arguments and answers "class"), a named
@@ -728,7 +751,8 @@ const
     Result:= True;
     AFound:= False;
     if AIn = nil then Exit;
-    for var S: TSymbol in AIn.FindSymbolsByNameAnyCase(ALeaf) do
+    var Decls: TArray<TSymbol>:= if AIn = ALibStore then LibraryDeclarations(ALibStore, AStore, AFileId, ALeaf) else AIn.FindSymbolsByNameAnyCase(ALeaf);
+    for var S: TSymbol in Decls do
     begin
       if S.Kind not in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then Continue;
       AFound:= True;
@@ -744,6 +768,8 @@ begin
   if ADepth > MAX_ALIAS_HOPS then Exit;
   var T: string:= LowerCase(Trim(ATypeText));
   if T.StartsWith('type ') then T:= Trim(Copy(T, Length('type ') + 1, MaxInt));
+  { 2.8 PREC28-B: an alias of a string (TFileName) starts empty as well; the bare spelling never comes here }
+  if (ADepth > 0) and MatchStr(T, ['string', 'unicodestring', 'ansistring', 'widestring', 'rawbytestring', 'utf8string']) then Exit(True);
   if T.StartsWith('array') and Trim(Copy(T, Length('array') + 1, MaxInt)).StartsWith('of ') then Exit(True);
   if (T = '') or not CharInSet(T[1], ['a'..'z', '_']) then Exit;  { ^T, (a, b), 1 .. 2 }
   var Head: string:= T.Split(['<'])[0];
@@ -816,7 +842,7 @@ end;
 
 { 2.8 PREC28-B: ATypeText is a STATIC array whose elements are records: `array[1..9] of TNode`, or the name of such a
   type. `with Stack[Top] do Node := P` then writes into the local's own storage. }
-function HoldsRecords(const ATypeText: string; const AStore: ISymbolStore; AFileId: Int64): Boolean;
+function HoldsRecords(const ATypeText: string; const AStore: ISymbolStore; AFileId: Int64; const AIsRecord: TRecordMethodDefPredicate): Boolean;
 const
   STATIC_ARRAY = '^\s*(packed\s+)?array\s*\[[^\]]*\]\s*of\s+([\w.]+)\s*;?\s*$';
   ELEMENT_GROUP = 2;
@@ -824,7 +850,7 @@ begin
   Result := False;
   if AStore = nil then Exit;
   var M: TMatch := TRegEx.Match(ATypeText, STATIC_ARRAY, [roIgnoreCase]);
-  if M.Success then Exit(IsRecordType(M.Groups[ELEMENT_GROUP].Value, AStore, AFileId));
+  if M.Success then Exit(AIsRecord(M.Groups[ELEMENT_GROUP].Value, ''));
   for var S: TSymbol in AStore.FindSymbolsByNameAnyCase(Trim(ATypeText)) do
     if S.Kind = skTypeAlias then
     begin
@@ -1249,11 +1275,21 @@ begin
 end;
 
 function ConstructorTransfersOwnership(const AConstructorNode: TTSNode; const ASrc: TBytes;  // dl:ok too-many-exit-points@0f60 -- REVIEWED 2026-11-21 SLZ-S04: 11 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
-  const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore = nil): Boolean;
+  const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore = nil; const ADeclaredType: string = ''): Boolean;
 var
   Ent, TypeNode, ArgsN, FirstArg: TTSNode;
   TypeName: string;
   OwnerArg: string;
+
+  function NamesClass(const AName: string): Boolean;
+  begin
+    Result := False;
+    for var St: ISymbolStore in [AStore, ALibStore] do
+      if St <> nil then
+        for var S: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
+          if S.Kind = skClass then Exit(True);
+  end;
+
 begin
   Result := False;
   if AConstructorNode.IsNull then Exit;
@@ -1290,6 +1326,8 @@ begin
   if TypeNode.NodeType = 'exprDot' then TypeNode := TypeNode.ChildByField('rhs');
   TypeName := Trim(NodeStr(TypeNode, ASrc));
   if TypeName = '' then Exit;
+  { 2.8 PREC28-B: `Item := GetItemClass.Create(Items)` names no class; the variable's own type is the next best answer }
+  if (ADeclaredType <> '') and not NamesClass(TypeName) then TypeName := Trim(ADeclaredType);
   { Is it a TComponent? Ask the PROJECT store first, then the LIBRARY store.
 
     Both are needed, and neither alone is enough. A project-local component
@@ -3132,12 +3170,38 @@ end;
 
 { 2.8 PREC28-B: `X := nil; case K of 1: X := TA.Create; 2: X := TB.Create end; if X <> nil then List.Add(X)`. The object
   leaves the routine whenever there is one; the path past the test has none. The test must stand below the creation in a
-  statement list that also holds the creation, and its then arm must free the object, store it or hand it to a call. }
+  statement list that also holds the creation, and its then arm must free the object, store it or hand it to a call.
+  The test that stands around the creation serves as well: if Marked then X := TA.Create; .. if Marked then List.Add(X). }
 function HandedOverWhenAssigned(const AProc: TTSNode; const AName: string; const ASrc: TBytes; ACreateLine: Integer): Boolean;
+var
+  CreateTest: string;
 
   function IsName(const N: TTSNode): Boolean;
   begin
     Result := (N.NodeType = 'identifier') and SameText(NodeStr(N, ASrc), AName);
+  end;
+
+  { The nearest test around the creation, as a guard token; '' when there is none or a name in it is assigned later on. }
+  function TestAroundCreation(const N: TTSNode): string;
+  begin
+    Result := '';
+    if (N.NodeType = 'assignment') and (Integer(N.StartPoint.Row) + 1 = ACreateLine) and IsName(N.ChildByField('lhs')) then
+    begin
+      var Cur: TTSNode := N;
+      while (Result = '') and not Cur.Parent.IsNull and (Cur.StartByte <> AProc.StartByte) do
+      begin
+        Result := GuardToken(Cur.Parent, Cur, ASrc);
+        Cur := Cur.Parent;
+      end;
+      for var Nm: string in GuardNames(Result) do
+        if AssignedInRange(AProc, ASrc, Nm, Integer(N.StartByte), Integer(AProc.EndByte)) then Exit('');
+      Exit;
+    end;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+    begin
+      Result := TestAroundCreation(N.NamedChild(K));
+      if Result <> '' then Exit;
+    end;
   end;
 
   function LetsGo(const N: TTSNode): Boolean;
@@ -3160,8 +3224,10 @@ function HandedOverWhenAssigned(const AProc: TTSNode; const AName: string; const
   begin
     var Cond: string := LowerCase(NodeStr(AIf.ChildByField('condition'), ASrc)).Replace(' ', '');
     var Nm: string := LowerCase(AName);
-    Result := ((Cond = Nm + '<>nil') or (Cond = 'assigned(' + Nm + ')'))
-      and (Integer(AIf.StartPoint.Row) + 1 > ACreateLine) and (Integer(AIf.Parent.StartPoint.Row) + 1 <= ACreateLine)
+    var Top: TTSNode := AIf; { of if Done then Break else if X <> nil then List.Add(X) }
+    while (Top.Parent.NodeType = 'ifElse') and (Top.StartByte > Top.Parent.StartByte) do Top := Top.Parent;
+    Result := ((Cond = Nm + '<>nil') or (Cond = 'assigned(' + Nm + ')') or ((CreateTest <> '') and (GuardToken(AIf, AIf.ChildByField('then'), ASrc) = CreateTest)))
+      and (Integer(AIf.StartPoint.Row) + 1 > ACreateLine) and (Integer(Top.Parent.StartPoint.Row) + 1 <= ACreateLine)
       and LetsGo(AIf.ChildByField('then'));
   end;
 
@@ -3174,6 +3240,7 @@ function HandedOverWhenAssigned(const AProc: TTSNode; const AName: string; const
   end;
 
 begin
+  CreateTest := TestAroundCreation(AProc);
   Result := Walk(AProc);
 end;
 
@@ -4783,6 +4850,16 @@ var
 
   procedure Walk(const N: TTSNode; AAfterDot: Boolean); forward;
 
+  { 2.8 PREC28-B: `Item.pszText := Buffer` with a static character array: the field gets the address, for a call that fills
+    the array. A string target reads the text; without a known type the API's own field prefix decides. }
+  function TakesAddress(const N: TTSNode): Boolean;
+  begin
+    var Lhs: TTSNode:= N.ChildByField('lhs');
+    Result:= IsTheLocal(N.ChildByField('rhs')) and TRegEx.IsMatch(AVars.Get(ARead).TypeText, '^\s*array\s*\[[^\]]*\]\s*of\s+(Wide|Ansi)?Char\b', [roIgnoreCase])
+             and not Lhs.IsNull and (MatchText(AModes.TypeLeaf(Lhs), ['PChar', 'PWideChar', 'PAnsiChar', 'LPWSTR', 'LPSTR', 'LPTSTR', 'LPCWSTR', 'LPCSTR'])
+               or TRegEx.IsMatch(NodeStr(Lhs, ASrc), '\.(lp|psz|pwsz|pch)\w+$'));
+  end;
+
   { 2.8 PREC28-B: High(Temp.R), SizeOf(Temp.R): the compiler answers, the variable is not read. }
   function AsksForSize(const N: TTSNode): Boolean;
   begin
@@ -4843,6 +4920,11 @@ var
     if K = 'identifier' then
     begin
       if (not AAfterDot) and IsTheLocal(N) then Other:= True;
+      Exit;
+    end;
+    if (K = 'assignment') and TakesAddress(N) then
+    begin
+      Written:= True;
       Exit;
     end;
     if (K = 'assignment') and ArgIsOwnStorage(N.ChildByField('lhs')) and (N.ChildByField('lhs').NodeType = 'exprDot') then
@@ -6855,7 +6937,7 @@ end;
 { 2.8 PREC28-B: True when the platform library declares ATypeText as a record and nothing else, and -- with a member
   name -- that record has a callable member of that name. Asked only when the project index does not know the type:
   `var M: TMarshaller; .. M.AsAnsi(S)`, `Ctx.GetType(..)` on a TRttiContext. }
-function LibraryRecordMethod(const ALibStore: ISymbolStore; const ATypeText, AMember: string; ADepth: Integer = 0): Boolean;
+function LibraryRecordMethod(const ALibStore, AStore: ISymbolStore; AFileId: Int64; const ATypeText, AMember: string; ADepth: Integer = 0): Boolean;
 const
   MAX_ALIAS_DEPTH = 4;
 begin
@@ -6866,7 +6948,7 @@ begin
   if (Leaf = '') or (Leaf.IndexOfAny([' ', '[', '<', '^']) >= 0) then Exit;
   var Records: Integer := 0;
   var Target: string := '';
-  for var S: TSymbol in ALibStore.FindSymbolsByNameAnyCase(Leaf) do
+  for var S: TSymbol in LibraryDeclarations(ALibStore, AStore, AFileId, Leaf) do
   begin
     if S.Kind in [skClass, skInterface, skEnum] then Exit(False);
     { TPoint = System.Types.TPoint names the record again, TDeviceMode = TDeviceModeW another one }
@@ -6880,7 +6962,7 @@ begin
       Result := (M.Id > 0) and CanBeCallTarget(M.Kind);
     end;
   end;
-  if (Records = 0) and (Target <> '') then Result := LibraryRecordMethod(ALibStore, Target, AMember, ADepth + 1);
+  if (Records = 0) and (Target <> '') then Result := LibraryRecordMethod(ALibStore, AStore, AFileId, Target, AMember, ADepth + 1);
 end;
 
 { 2.8 PREC28-B: True when a helper of the record ATypeText, in the project or in the library, has a routine AMember:
@@ -8191,7 +8273,7 @@ var
                  { a TComponent descendant constructed with a non-nil AOwner
                    transfers ownership to that owner (freed on its teardown) --
                    do NOT record it as a leak candidate. }
-                 and not ConstructorTransfersOwnership(It.Node.ChildByField('rhs'), PF.Src, AStore, AFileId, ALibStore)
+                 and not ConstructorTransfersOwnership(It.Node.ChildByField('rhs'), PF.Src, AStore, AFileId, ALibStore, Vars.Get(Tgt).TypeText)
                  { SELF-LINKING CONSTRUCTION IS NOT A LEAK CANDIDATE.
                    `Cur := TGroup.Create(kind, i, k, Cur)` passes the variable
                    being assigned as an ARGUMENT to its own constructor: the new
@@ -8442,8 +8524,8 @@ begin
         if not IsRecordType(ATypeText, AStore, AFileId) then
         begin
           if AStore.ResolveTypeCategory(ATypeText, AFileId) = tcUnknown then
-            Result := LibraryRecordMethod(ALibStore, ATypeText, AMemberName) or ((AMemberName <> '')
-              and LibraryRecordMethod(ALibStore, ATypeText, '') and RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
+            Result := LibraryRecordMethod(ALibStore, AStore, AFileId, ATypeText, AMemberName) or ((AMemberName <> '')
+              and LibraryRecordMethod(ALibStore, AStore, AFileId, ATypeText, '') and RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
           Exit;
         end;
         { An EMPTY member name asks only "is this a record type" -- the `with Rec
@@ -8480,7 +8562,7 @@ begin
     function(const ATypeText, AMemberName: string): Boolean
     var MSet: string;
     begin
-      if AMemberName = RECORD_ELEMENT then Exit(HoldsRecords(ATypeText, AStore, AFileId));
+      if AMemberName = RECORD_ELEMENT then Exit(HoldsRecords(ATypeText, AStore, AFileId, StoreRecDef));
       Result := Assigned(StoreRecDef) and StoreRecDef(ATypeText, AMemberName);
       if Result then Exit;
       if not Assigned(SameUnitRecMethods) then
