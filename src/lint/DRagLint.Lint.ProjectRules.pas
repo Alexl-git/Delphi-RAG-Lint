@@ -441,6 +441,20 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B, unused-private-member: a class without a routine that the unit casts over a foreign object,
+  TNamesOnly(Item).FCount, repeats the fields of that object in order; the ones nobody names keep the offsets right. }
+function KeepsForeignLayout(const AStore: ISymbolStore; const AFile: string; const AField: TSymbol): Boolean;
+begin
+  Result:= False;
+  if AField.Kind <> skField then Exit;
+  var Owner: TSymbol:= AStore.GetSymbolById(AField.ParentId);
+  if (Owner.Id <> AField.ParentId) or (Owner.Kind <> skClass) or not TFile.Exists(AFile) then Exit;
+  for var Ch: TSymbol in AStore.FindAllChildSymbols(Owner.Id) do
+    if Ch.Kind in [skMethod, skFunction, skProcedure, skConstructor, skDestructor] then Exit;
+  Result:= TRegEx.IsMatch(TFile.ReadAllText(AFile, TEncoding.ANSI), '\b' + TRegEx.Escape(Owner.Name) + '\s*\([^()]+\)\s*\.',
+    [roIgnoreCase]);
+end;
+
 function BuildPropertyAccessorSet(const AFile: string): TDictionary<string, Boolean>;
 var
   PF   : TParsedFile;
@@ -6213,7 +6227,7 @@ begin
               else
               { 2.8 PREC28-B: `function IFoo.GetId = GetFooId;` is a method resolution clause, no member that could be called }
               if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name))
-                 and (not RequiredByInterface(Sym))
+                 and (not RequiredByInterface(Sym)) and (not KeepsForeignLayout(AStore, Path, Sym))
                  { a field that only keeps the layout of a record or a class }
                  and not ((Sym.Kind = skField) and TRegEx.IsMatch(Sym.Name, '^F?_?(dummy|reserved|padding|filler|unused)\w*$', [roIgnoreCase])) then
                 Add('unused-private-member', 'warning',

@@ -15,6 +15,9 @@ type
     edtCount: TEdit;
     udCount: TUpDown;
     edtForgotten: TEdit; // HIT
+    btnIdle: TButton; // HIT
+    rbLate: TRadioButton;
+    procedure ShowCaption(Sender: TObject);
   public
     function CheckedKinds: Integer;
   end;
@@ -32,6 +35,18 @@ begin
     if grpKinds.Controls[Index] is TCheckBox then
       if TCheckBox(grpKinds.Controls[Index]).Checked then
         Inc(Result);
+end;
+
+{ Asks the class of the sender: that reaches no control the form forgot to wire. }
+procedure TfrmChoices.ShowCaption(Sender: TObject);
+var
+  Item: TControl;
+begin
+  if Sender is TButton then
+    Caption := TButton(Sender).Caption;
+  Item := grpKinds.Controls[0];
+  if Item is TRadioButton then
+    TRadioButton(Item).Checked := True;
 end;
 
 end.

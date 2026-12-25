@@ -552,6 +552,7 @@ type
     /// <param name="N">The call: the allocation or the clearing call.</param>
     /// <param name="AVar">Lower-case name of the pointer.</param>
     /// <returns>True only for direct neighbours; anything between them may have filled the record already.</returns>
+    function HandsOverPlainElements(const AName, AType: string): Boolean;
     function IsFreshBlockPair(const N: TTSNode; const AName, AVar: string): Boolean;
     /// <summary>True when N clears a local variable or an out parameter with zeros before the routine names it.</summary>
     /// <param name="N">The call node.</param>
@@ -1426,6 +1427,25 @@ begin
   Result:= StartsNil and not NamedBefore(ARoutine.ChildByField('body'));
 end;
 
+{ 2.8 PREC28-B: CopyMemory / FillMemory take a pointer, not an untyped variable: a dynamic array hands over the
+  address of its elements, so only elements that are counted themselves are at risk. A name without @ in that place is
+  such an array: no other counted type converts to Pointer. }
+function TMemRun.HandsOverPlainElements(const AName, AType: string): Boolean;
+const
+  ARRAY_OF = 'arrayof';
+  T_ARRAY  = 'tarray<';
+begin
+  if not MatchStr(AName, ['copymemory', 'movememory', 'zeromemory', 'fillmemory', 'securezeromemory']) then Exit(False);
+  var Full: string:= AType;
+  var Decl: TTSNode;
+  if FTypeDecls.TryGetValue(Full, Decl) then Full:= LowerText(Decl.ChildByField('type'));
+  var Element: string:= '';
+  if Full.StartsWith(ARRAY_OF) then Element:= Full.Substring(Length(ARRAY_OF))
+  else if Full.StartsWith(T_ARRAY) then Element:= Full.Substring(Length(T_ARRAY), Length(Full) - Length(T_ARRAY) - 1)
+  else if Full = 'tstringdynarray' then Element:= 'string';
+  Result:= not IsManagedType(Element, 0);
+end;
+
 procedure TMemRun.CheckManagedRaw(const N: TTSNode; const AName: string);
 var
   Args   : TArray<TTSNode>;
@@ -1484,6 +1504,7 @@ begin
     { 2.8 PREC28-B: an open array parameter stands for its elements, not for a reference to them }
     if IsIdent(A) and not R.IsNull and TRegEx.IsMatch(NodeStr(R.ChildByField('header')), '\b' + NodeStr(V) + '\b[\w\s,]*:\s*array\s+of\b', [roIgnoreCase])
        and not IsManagedType(Copy(X, Length('arrayof') + 1), 0) then Continue;
+    if IsIdent(A) and HandsOverPlainElements(AName, X) then Continue;
     if IsFreshBlockPair(N, AName, LowerCase(NodeStr(V))) then Continue;
     if IsFirstTouch(N, R, AName, LowerCase(NodeStr(V))) then Continue;
     EmitAt(N, RULE_MANAGED, Format('%s on ''%s'' of type %s, which holds strings, interfaces or dynamic arrays: ' +

@@ -128,6 +128,10 @@ uses
 
 const
   SEV_WARNING = 'warning';
+  { a control of class %0:s taken out of Controls[] / Components[]: asked or cast in place, or through a variable }
+  REACHED_BY_LOOP_RX = '\b(?:Controls|Components)\s*\[[^\]]*\]\s*(?:is|as)\s+%0:s\b'
+    + '|\b%0:s\s*\(\s*[\w.]*\b(?:Controls|Components)\s*\['
+    + '|\b(\w+)\s*:=\s*[\w.]*\b(?:Controls|Components)\s*\[[\s\S]{0,600}?\b\1\s+is\s+%0:s\b';
 
 { The lane declares two rules, both ON, severity warning (plan D7). }
 class procedure TV152UNCONNRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -165,8 +169,7 @@ function IsReachedOtherwise(const AUnitText: string; const ANode: TDfmNode; cons
 begin
   for var Line: string in ALines do
     if SameText(Trim(Line), 'Associate = ' + ANode.Name) then Exit(True);
-  Result:= TRegEx.IsMatch(AUnitText, '\b(Controls|Components)\s*\[', [roIgnoreCase])
-    and TRegEx.IsMatch(AUnitText, '\bis\s+' + TRegEx.Escape(ANode.CompClass) + '\b', [roIgnoreCase]);
+  Result:= TRegEx.IsMatch(AUnitText, Format(REACHED_BY_LOOP_RX, [TRegEx.Escape(ANode.CompClass)]), [roIgnoreCase]);
 end;
 
 /// unconnected-control: candidates are the form's own default-event controls that are

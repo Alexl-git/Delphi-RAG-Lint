@@ -12748,7 +12748,7 @@ var
   end; // procedure
 
   { 2.8 PREC28-B: FPicture.OnProgress := Progress stores the method, it does not call it: a procedure has no value
-    to assign. A function name on the right side is a call. }
+    to assign. A function name on the right side is a call. The same for an argument: Register(Handle). }
   function IsMethodReference(const M: TTSNode; const ASet: TDictionary<string, Boolean>): Boolean;
   var
     Up    : TTSNode;
@@ -12758,8 +12758,12 @@ var
     Result:= False;
     if (M.NodeType <> 'identifier') and (M.NodeType <> 'exprDot') then Exit;
     Up:= M.Parent;
-    if Up.IsNull or (Up.NodeType <> 'assignment') then Exit;
-    if Up.ChildByField('rhs').StartByte <> M.StartByte then Exit;
+    if Up.IsNull then Exit;
+    if Up.NodeType = 'assignment' then
+    begin
+      if Up.ChildByField('rhs').StartByte <> M.StartByte then Exit;
+    end
+    else if Up.NodeType <> 'exprArgs' then Exit;
     Name:= LowerCase(NodeStr(M));
     if Name.StartsWith('self.') then Name:= Name.Substring(Length('self.'));
     Result:= ASet.TryGetValue(Name, IsFunc) and not IsFunc;
