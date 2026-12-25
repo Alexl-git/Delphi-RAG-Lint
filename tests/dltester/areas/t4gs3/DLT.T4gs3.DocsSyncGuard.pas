@@ -98,7 +98,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..22] of TSelfParsing = (
+  SELF_PARSING: array[0..23] of TSelfParsing = (
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
     (Verb: 'protocol'; Rel: 'src\core\DRagLint.Core.ProtocolReg.pas'; ConstName: 'PROTOCOL_FLAG_NAMES'; TypeName: 'TProtocolFlag'; MinCount: 4),
     (Verb: 'mcp-config'; Rel: 'src\mcp\DRagLint.MCP.ClientConfig.pas'; ConstName: 'MCP_CONFIG_FLAG_NAMES'; TypeName: 'TMcpConfigFlag'; MinCount: 12),
