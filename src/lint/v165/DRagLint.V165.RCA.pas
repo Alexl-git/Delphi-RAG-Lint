@@ -201,7 +201,8 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  DRagLint.Core.TextBlocks
+  , System.RegularExpressions
   , System.StrUtils
   , System.Math
   , DRagLint.Diagnostics.ParseCache
@@ -238,7 +239,7 @@ function MaskCode(const AText: string): string;
   end;
 
 begin
-  Result:= AText;
+  Result:= HideTextBlocks(AText);
   var I: Integer:= 1;
   var LLen: Integer:= Length(Result);
   while I <= LLen do

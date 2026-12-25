@@ -141,7 +141,7 @@ function HideTextBlockLines(const ALines: TArray<string>): TArray<string>;
 begin
   var Whole: string:= string.Join(LF, ALines);
   var Hidden: string:= HideTextBlocks(Whole);
-  Result:= if Hidden = Whole then ALines else Hidden.Split([LF]);
+  Result:= if Hidden = Whole then ALines else Hidden.Split([LF]);  // dl:ok string-equality-comparison -- REVIEWED 2026-12-24: "nothing hidden" means the same text to the letter
 end;
 
 end.

@@ -325,6 +325,7 @@
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.LifetimeShapeChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.CloneChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ParseCache.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.TestUnits.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.TextOrigin.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Cfg.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.DataFlow.pas"/>

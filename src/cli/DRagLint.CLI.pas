@@ -98,6 +98,7 @@ uses
   , DRagLint.Lint.Supersede { 2.4 MARKSUP24: DropSupersededTwins before the marker pass }
   , DRagLint.Lint.MarkerUnion { lint-all --shared-db: the marker evidence of several project indexes }  // dl:ok uses-global-census@bdba -- MARKER_ACCOUNT_ENV is the one name parent and child share; the const is the contract
   , DRagLint.Core.CliError
+  , DRagLint.Core.TextBlocks { HideTextBlockLines -- the marker walk of ApplyLineMarkers }
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
 , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Lint.MarkerHash { MarkerVerdict / ExpectedHash -- ApplyLineMarkers: versioned routine-metric markers (v1511 Y4) }
@@ -13760,7 +13761,7 @@ begin
               the unambiguous case: a KNOWN rule id with an ALL-ZERO hash. Prose
               quotes a realistic hash (`bare-except@7f3a`) or a placeholder id
               (`<rule-id>`), and neither passes both tests. }
-            for M in TReviewMarkers.EmbeddedMarkers(Lines[LN - 1], (LN <= Length(InBlock)) and InBlock[LN - 1]) do
+            for M in TReviewMarkers.EmbeddedMarkers(HideTextBlockLines(Lines)[LN - 1], (LN <= Length(InBlock)) and InBlock[LN - 1]) do
               if TReviewMarkers.IsPlaceholderHash(M.Hash) and IsKnownRule(M.RuleId) then
                 EmitHint(SF, LN, 'review-marker-placeholder-hash',
                   Format('dl:ok for "%s" sits in a block or doc comment and carries the placeholder @%s -- only a ' +
@@ -17900,6 +17901,7 @@ begin
   AddAll(['unit-used-by-no-unit', 'unused-global', 'unused-public-symbol', 'taint-command-injection', 'taint-deserialization',
     'taint-format-string', 'taint-html-output', 'taint-log', 'taint-mail-header', 'taint-open-redirect', 'taint-path-traversal',
     'taint-regex-injection', 'taint-sql-injection', 'taint-ssrf', 'taint-weak-crypto']);
+  AddAll(LintAllOnlyRules);
   AddAll([SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]);   { 1.53 FR-LINT: silent without a field repository }
   if not (AStoreSeen and LintFileRunsDocRules(AArgs)) then
   begin

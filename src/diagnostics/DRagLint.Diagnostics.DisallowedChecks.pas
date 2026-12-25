@@ -64,6 +64,7 @@ uses
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
+  , DRagLint.Core.TextBlocks
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param  // needed to expand the inline TFDParam setters (removing it gives H2443); no identifier names it
   , DRagLint.Storage.SQLite
@@ -363,7 +364,7 @@ begin
   Result:= nil;
   if (Length(ACfg.DisallowedMethods) + Length(ACfg.DisallowedTypes) + Length(ACfg.DisallowedNames) = 0)
     or (not TFile.Exists(AFile)) then Exit;
-  Tok:= Tokenise(TSourceFile.ReadAllText(AFile));
+  Tok:= Tokenise(HideTextBlocks(TSourceFile.ReadAllText(AFile)));
   Facts.Store := AStore;
   Facts.FileId:= AFileId;
   ScanKind(rkMethod, AFile, ACfg, ACfg.DisallowedMethods, Tok, Facts, Result);
