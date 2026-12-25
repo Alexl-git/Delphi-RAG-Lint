@@ -47,9 +47,7 @@ begin
       Result:= True;
     end
     else if not Makes and not TFile.Exists(Db) then
-    begin
       Writeln(ErrOutput, Format('NOTE: --db does not exist: %s -- %s. No database is made for it.', [Db, HOW_TO_FIND]));
-    end;
   end;
 end;
 
