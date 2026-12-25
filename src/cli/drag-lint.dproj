@@ -413,6 +413,8 @@
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V151.Legacy.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.UNCONN.Support.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.UNCONN.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.Cref.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.DocCref.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.DOCPOL.Support.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.DOCPOL.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.XCONST.Support.pas"/>

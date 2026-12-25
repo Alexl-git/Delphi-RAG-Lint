@@ -1773,7 +1773,7 @@ Described in:
 Project-wide lint rule (error): a form, frame or data module whose ancestor class is declared in no project unit and not in the platform library.
 
 ```text
-drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)
+drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-unresolved] (documentation rule, ON, warning: a cref in a doc comment names a type or member that neither the project index nor the library index declares)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1821,6 +1821,7 @@ Described in:
 * [Data-shape rules: records, dictionary keys, guards and exceptions](../../docs/wiki/data-shape-rules.md)
 * [Data module reaching a global form (lint rule)](../../docs/wiki/datamodule-form-global.md)
 * [Spring4D container rules: resolve, registration, captive and build order](../../docs/wiki/di-container-rules.md)
+* [doc-cref-unresolved: references in doc comments that lead nowhere](../../docs/wiki/doc-cref.md)
 * [doc-engine-refresh: engine-written doc text is behind the index](../../docs/wiki/doc-engine-refresh.md)
 * [Effect-free call in a loop that could move out (lint rule)](../../docs/wiki/effect-free-in-loop-invariant.md)
 * [Finalization reaching a unit already finalized (lint rule)](../../docs/wiki/finalization-after-dependency.md)

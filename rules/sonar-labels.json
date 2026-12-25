@@ -168,6 +168,7 @@
   "division-by-zero-flow": {"type": "reliability"},
   "division-by-zero-literal": {"type": "reliability"},
   "dll-export-unsafe": {"type": "reliability"},
+  "doc-cref-unresolved": {"type": "maintainability"},
   "doc-deprecated-without-directive": {"type": "maintainability"},
   "doc-drift": {"type": "maintainability"},
   "doc-engine-refresh": {"type": "maintainability"},

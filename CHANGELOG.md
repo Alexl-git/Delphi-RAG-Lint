@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.7.0 -- unreleased
+
+### Documentation
+- **New rule `doc-cref-unresolved`, ON by default** (746 rules, 545 on by default): a `cref` in a doc comment names a class or member that is declared nowhere, most often because it was renamed. It reports only what the project index and the library index both rule out. 20 of 21 findings on real code were right; the wrong one (a unit written without its scope name) is fixed.
+
 ## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.

@@ -224,6 +224,8 @@ uses
   DRagLint.Fix.V151.Legacy in '..\lint\fixers\DRagLint.Fix.V151.Legacy.pas',
   DRagLint.V152.UNCONN.Support in '..\lint\v152\DRagLint.V152.UNCONN.Support.pas',
   DRagLint.V152.UNCONN in '..\lint\v152\DRagLint.V152.UNCONN.pas',
+  DRagLint.Doc.Cref in '..\doc\DRagLint.Doc.Cref.pas',
+  DRagLint.V270.DocCref in '..\lint\v270\DRagLint.V270.DocCref.pas',
   DRagLint.V152.DOCPOL.Support in '..\lint\v152\DRagLint.V152.DOCPOL.Support.pas',
   DRagLint.V152.DOCPOL in '..\lint\v152\DRagLint.V152.DOCPOL.pas',
   DRagLint.V152.XCONST.Support in '..\lint\v152\DRagLint.V152.XCONST.Support.pas',

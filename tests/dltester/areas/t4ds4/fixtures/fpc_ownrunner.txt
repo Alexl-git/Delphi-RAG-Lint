@@ -62,6 +62,7 @@ form-autocreate-and-manual	tests\dltester\areas\t4cs5\DLT.T4cs5.V151DfmaFormRule
 foreign-form-control-access	tests\dltester\areas\t4cs5\DLT.T4cs5.V151DfmaFormRules.pas
 random-without-randomize	tests\dltester\areas\t4bs4\DLT.T4bs4.RtlCollRandomWithoutRandomize.pas
 doc-placeholder	tests\dltester\areas\t4ds6\DLT.T4ds6.V152Docpol.pas
+doc-cref-unresolved	tests\dltester\areas\v270docsite27\DLT.V270docsite27.Cref.pas
 doc-malformed-summary	tests\dltester\areas\t4ds6\DLT.T4ds6.V152Docpol.pas
 rule-skipped-budget	tests\dltester\areas\t3s6\DLT.T3s6.V152Budget.pas
 member-could-be-private	tests\dltester\areas\t4cs6\DLT.T4cs6.Atlb.pas

@@ -15451,6 +15451,39 @@
       "title": "lint-all",
       "about": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
       "wikiPage": "lint-all",
+      "usage": "lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-unresolved]",
+      "summary": "(documentation rule, ON, warning: a cref in a doc comment names a type or member that neither the project index nor the library index declares)\nsee wiki page: doc-cref",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--library-db",
+          "arg": "<library.sqlite>",
+          "help": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2.",
+          "kind": "db"
+        },
+        {
+          "name": "--rule",
+          "arg": "doc-cref-unresolved",
+          "help": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules.",
+          "kind": "enum",
+          "values": ["doc-cref-unresolved"]
+        }
+      ]
+    },
+    {
+      "verb": "lint-all",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint-all",
+      "title": "lint-all",
+      "about": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
+      "wikiPage": "lint-all",
       "usage": "lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh]",
       "summary": "(documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)\nsee wiki page: doc-engine-refresh",
       "params": [
