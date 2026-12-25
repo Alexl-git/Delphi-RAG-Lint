@@ -8741,7 +8741,7 @@ var
           VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
           VQ.ParamByName('ord').AsLargeInt:= P.Key;
           VQ.ParamByName('n'  ).AsLargeInt:= Cnt;
-          VQ.ExecSQL;
+          VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared DELETE per expression that lost parts, only those
           Inc(FEmitExtWritten, VQ.RowsAffected);
         end;
       finally
