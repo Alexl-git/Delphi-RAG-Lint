@@ -1531,7 +1531,7 @@ begin
   end; // try
 end; // begin
 
-// v0.43: drag-lint uses-audit <unit.pas> --db <sqlite> [--format json|text]
+// v0.43: drag-lint uses-audit <unit.pas> --db <sqlite> [--format json|text] [--json]
 // Index-based PROPOSAL of uses-clause cleanups for one unit:
 //   - units in the INTERFACE uses that are only referenced from the
 //     implementation section -> "move to implementation"
@@ -1549,7 +1549,7 @@ var
   nUnused: Integer      ;
 begin
   var IsJson: Boolean:= AArgs.AsJson or SameText(AArgs.Format, 'json'); { 2.8 JSON28: --json too }
-  if AArgs.Target = '' then begin Writeln('Usage: drag-lint uses-audit <unit.pas> --db <sqlite> [--format json|text]'); Exit (2 ); end;
+  if AArgs.Target = '' then begin Writeln('Usage: drag-lint uses-audit <unit.pas> --db <sqlite> [--format json|text] [--json]'); Exit (2 ); end;
   if NoDbResolved(AArgs.DbPath, 'uses-audit') then Exit(2);
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
   var RoOk: Boolean;

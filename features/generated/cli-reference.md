@@ -3353,7 +3353,7 @@ Described in:
 For one unit, reports which uses entries could move from the interface section to implementation, and which are unused entirely.
 
 ```text
-drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] (interface->impl moves + unused units)
+drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json] (interface->impl moves + unused units)
 ```
 
 | Flag | Argument | Meaning | Default |
