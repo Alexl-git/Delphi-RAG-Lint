@@ -920,6 +920,8 @@ uses
   DLT.Area.V250idetheme25 in 'areas\v250idetheme25\DLT.Area.V250idetheme25.pas',
   DragLint.Plugin.ThemeHook in '..\..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
   DragLint.Plugin.Dialogs in '..\..\src\delphi-plugin\DragLint.Plugin.Dialogs.pas',
+  DragLint.Plugin.CommandSearchForm in '..\..\src\delphi-plugin\DragLint.Plugin.CommandSearchForm.pas',
+  DragLint.Plugin.SignatureForm in '..\..\src\delphi-plugin\DragLint.Plugin.SignatureForm.pas',
   DragLint.Plugin.ReportProgress in '..\..\src\delphi-plugin\DragLint.Plugin.ReportProgress.pas',
   DragLint.Plugin.GridPropDiff.Form in '..\..\src\delphi-plugin\DragLint.Plugin.GridPropDiff.Form.pas' {GridPropDiffForm},
   DLT.Area.V270idefix27 in 'areas\v270idefix27\DLT.Area.V270idefix27.pas',

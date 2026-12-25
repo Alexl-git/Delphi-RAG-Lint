@@ -32496,6 +32496,9 @@ begin
       var Arr: TJSONArray:= TJSONArray.Create;
       for var W: string in Res.Written do Arr.Add(W);
       O.AddPair('manifests', Arr);
+      var Others: TJSONArray:= TJSONArray.Create;
+      for var N: string in Res.NotRead do Others.Add(N);
+      O.AddPair('notRead', Others);
       var Cl: TJSONArray:= TJSONArray.Create;
       for var C: string in Res.Claimants do Cl.Add(C);
       O.AddPair('claimants', Cl);
@@ -32503,9 +32506,6 @@ begin
     finally
       O.Free;
     end;
-    { The refusal is an EXIT CODE in JSON mode too: a caller that reads only
-      the code must not take an unparsed manifest for a registration. }
-    if Res.Outcome = roManifestUnparsed then Exit(2);
   end
   else
   begin
@@ -32515,6 +32515,10 @@ begin
           if AArgs.Apply then Writeln('registered section "', Res.Section, '"')
           else Writeln('WOULD register section "', Res.Section, '"  (dry run -- pass --apply to write)');
           for var W: string in Res.Written do Writeln('  manifest: ', W);
+          for var N: string in Res.NotRead do
+            Writeln('  not read: ', N, '  (beside another copy of drag-lint; left as it is, its projects are not taken over)');
+          if (Length(Res.NotRead) > 0) and not AArgs.Apply then
+            Writeln('  To take its projects over instead, run "drag-lint manifest migrate --apply" with that copy first.');
           Writeln;
           Writeln(Res.Json);
           if AArgs.Apply then
@@ -32532,21 +32536,15 @@ begin
         begin
           Writeln(ErrOutput, 'REFUSED: ', Res.Message);
           for var C: string in Res.Claimants do Writeln(ErrOutput, '  section: ', C);
-          Exit(1);
         end;
       roManifestUnparsed:
-        begin
-          ReportManifestRefusal('register-project', Res.Message);
-          Exit(2);
-        end;
+        ReportManifestRefusal('register-project', Res.Message);
     else
-      begin
-        Writeln(ErrOutput, 'FAILED: ', Res.Message);
-        Exit(1);
-      end;
+      Writeln(ErrOutput, 'FAILED: ', Res.Message);
     end;
   end;
-  Result:= 0;
+  { One rule for both forms: a caller that reads only the code must not take a refusal for a registration. }
+  Result:= RegisterExitCode(Res.Outcome);
 end;
 
 { C8: the exact command that builds the missing index AMissing. A manifest section whose

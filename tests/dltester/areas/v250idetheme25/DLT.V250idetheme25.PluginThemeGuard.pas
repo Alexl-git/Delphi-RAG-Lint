@@ -3,7 +3,8 @@ unit DLT.V250idetheme25.PluginThemeGuard;
 /// <summary>Every IDE plugin window follows the IDE theme and fonts (IDETHEME25, 2.5): a source guard over src\delphi-plugin.</summary>
 /// <remarks>No engine call: reads the plugin's .pas and .dfm files of this tree. A line carrying "theme-ok:" (with a
 /// reason) is exempt. Category v250idetheme25. Checks: every TForm / TCustomForm class of the plugin is passed to
-/// ApplyIdeTheme / ThemeForm; every TForm.CreateNew / CreateScaledNew / NewScaledDialog dialog is themed before its routine ends; no raw VCL / native
+/// ApplyIdeTheme / ThemeForm; every TForm.CreateNew / CreateScaledNew / NewScaledDialog dialog is themed before its routine ends,
+/// and a dialog that comes from a builder (Build..Dialog) is themed by the builder or by the routine that asked for it; no raw VCL / native
 /// message, input or task dialog; no fixed font name or literal size; no hard-coded colour.</remarks>
 
 interface
@@ -31,11 +32,11 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>POSITIVE CONTROL: the scan saw the plugin (over 100 units, over 12 form classes).</summary>
     [Test] procedure ControlScanSawForms;
-    /// <summary>POSITIVE CONTROL: the scan saw over 5 TForm.CreateNew dialogs.</summary>
+    /// <summary>POSITIVE CONTROL: the scan saw over 10 dialogs: created in place, or asked from a builder.</summary>
     [Test] procedure ControlScanSawDialogs;
     /// <summary>Every TForm / TCustomForm class is passed to ApplyIdeTheme or ThemeForm.</summary>
     [Test] procedure EveryFormClassThemed;
-    /// <summary>Every TForm.CreateNew dialog is themed before its routine ends.</summary>
+    /// <summary>Every TForm.CreateNew dialog is themed before its routine ends, every dialog of a builder by the builder or its caller.</summary>
     [Test] procedure EveryCreateNewDialogThemed;
     /// <summary>No ShowMessage / MessageDlg / InputQuery / InputBox / MessageBox / TTaskDialog: the Ide* helpers instead.</summary>
     [Test] procedure NoRawDialogs;
@@ -47,12 +48,15 @@ type
     [Test] procedure NoHardcodedColor;
     /// <summary>POSITIVE CONTROL: the scanner flags each kind of defect in a synthetic unit exactly once (a ShowMessage inside a two-line comment is not counted).</summary>
     [Test] procedure ControlScannerFlagsDefects;
+    /// <summary>POSITIVE CONTROL: a dialog of a builder that leaves the theme to its caller is flagged when the caller forgets it, and only then.</summary>
+    [Test] procedure ControlBuilderCallersAreFollowed;
   end;
 
 implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   System.RegularExpressions,
   DLT.Paths;
@@ -62,7 +66,7 @@ const
   CHookUnit = 'DragLint.Plugin.ThemeHook.pas';
   CMinUnits = 100;
   CMinClasses = 12;
-  CMinDialogs = 5;
+  CMinDialogs = 10;
   CThemeCall = '\b(ApplyIdeTheme|ThemeForm)\(\s*';
   CRawDialog = '(?<![\w.])(ShowMessage|ShowMessageFmt|MessageDlg|MessageDlgPos|TaskMessageDlg|InputQuery|InputBox|MessageBox)\s*\(|\bTTaskDialog\.Create\b';
   CFixedFont = '\bFont\.Name\s*:=\s*(''|[A-Z][A-Z0-9]*_[A-Z0-9_]+\b)|\bFont\.(Size|Height)\s*:=\s*-?\d+\s*;';
@@ -88,6 +92,32 @@ begin
   F.ShowModal;
 end;
 end.
+''';
+
+  CSyntheticBuilders = '''
+function BuildThemedDialog: TForm;
+begin
+  Dlg:= NewScaledDialog(nil);
+  ThemeForm(Dlg, TForm);
+end;
+function BuildOverDialog: TForm;
+begin
+  Result:= BuildThemedDialog;
+end;
+function BuildBareDialog(pOwner: TComponent): TForm;
+begin
+  Dlg:= NewScaledDialog(pOwner); // theme-ok: the caller themes it
+end;
+procedure Good;
+begin
+  var A: TForm:= BuildOverDialog;
+  B:= BuildBareDialog(nil);
+  ThemeForm(B, TForm);
+end;
+procedure Forgets;
+begin
+  C:= BuildBareDialog(nil);
+end;
 ''';
 
 // The code of a line: string literals blanked, brace comments (which may span lines: pInBrace carries the state)
@@ -134,7 +164,17 @@ begin
 end;
 
 type
+  { A dialog a routine asks from a builder. }
+  TBuilderCall = record
+    Where: string;
+    Routine: string;
+    Builder: string;
+    Themed: Boolean;
+  end;
+
   TScan = record
+    ThemedBuilders: TArray<string>;
+    Calls: TArray<TBuilderCall>;
     Classes: TArray<string>;
     UnthemedDialogs: TArray<string>;
     RawDialogs: TArray<string>;
@@ -147,6 +187,8 @@ type
   TRx = record
     FormClass: TRegEx;
     CreateNew: TRegEx;
+    Routine: TRegEx;
+    BuilderCall: TRegEx;
     RawDialog: TRegEx;
     FixedFont: TRegEx;
     FontRef: TRegEx;
@@ -160,6 +202,8 @@ class function TRx.Make: TRx;
 begin
   Result.FormClass:= TRegEx.Create('^\s*(T\w+)\s*=\s*class\((TForm|TCustomForm)\)\s*(?!;)');
   Result.CreateNew:= TRegEx.Create('(\w+)\s*:=\s*(TForm\.Create(Scaled)?New|NewScaledDialog)\(');
+  Result.Routine:= TRegEx.Create('^(?:function|procedure)\s+(?:\w+\.)?(\w+)');
+  Result.BuilderCall:= TRegEx.Create('(\w+)\s*(?::\s*\w+\s*)?:=\s*(Build\w*Dialog)\b');
   Result.RawDialog:= TRegEx.Create(CRawDialog);
   Result.FixedFont:= TRegEx.Create(CFixedFont);
   Result.FontRef:= TRegEx.Create('\bFont\.');
@@ -186,10 +230,13 @@ procedure ScanUnit(const pRx: TRx; const pName: string; const pLines: TArray<str
 begin
   var InBrace: Boolean:= False;
   var HookUnit: Boolean:= SameText(pName, CHookUnit);
+  var Routine: string:= '';
   for var I: Integer:= 0 to High(pLines) do
   begin
     var Raw: string:= pLines[I];
     var Code: string:= CodeOf(Raw, InBrace);
+    var Head: TMatch:= pRx.Routine.Match(Code);
+    if Head.Success then Routine:= Head.Groups[1].Value;
     if Raw.Contains(CExempt) or Code.IsEmpty then Continue;
     var Where: string:= Format('%s:%d: %s', [pName, I + 1, Raw.Trim]);
     var M: TMatch:= pRx.FormClass.Match(Raw);
@@ -198,12 +245,41 @@ begin
     if M.Success then
     begin
       Inc(pScan.CreateNew);
-      if not ThemedBeforeEnd(pLines, I, M.Groups[1].Value) then pScan.UnthemedDialogs:= pScan.UnthemedDialogs + [Where];
+      if ThemedBeforeEnd(pLines, I, M.Groups[1].Value) then
+        pScan.ThemedBuilders:= pScan.ThemedBuilders + [Routine]
+      else
+        pScan.UnthemedDialogs:= pScan.UnthemedDialogs + [Where];
+    end;
+    M:= pRx.BuilderCall.Match(Code);
+    if M.Success then
+    begin
+      var Call: TBuilderCall;
+      Call.Where:= Where;
+      Call.Routine:= Routine;
+      Call.Builder:= M.Groups[2].Value;
+      Call.Themed:= ThemedBeforeEnd(pLines, I, M.Groups[1].Value);
+      pScan.Calls:= pScan.Calls + [Call];
     end;
     if not HookUnit and pRx.RawDialog.IsMatch(Code) then pScan.RawDialogs:= pScan.RawDialogs + [Where];
     if pRx.FixedFont.IsMatch(Raw) and pRx.FontRef.IsMatch(Code) then pScan.FixedFonts:= pScan.FixedFonts + [Where];
     if pRx.FixedColor.IsMatch(Code) then pScan.FixedColors:= pScan.FixedColors + [Where];
   end;
+end;
+
+{ The dialogs that neither their builder nor the routine that asked for them themes. A builder that hands on the dialog of a
+  themed builder counts as themed; the calls between builders are read again until nothing changes. }
+function UnthemedBuilderCalls(const pScan: TScan): TArray<string>;
+begin
+  Result:= [];
+  var Themed: TArray<string>:= pScan.ThemedBuilders;
+  var Before: Integer;
+  repeat
+    Before:= Length(Themed);
+    for var Call: TBuilderCall in pScan.Calls do
+      if (Call.Themed or MatchText(Call.Builder, Themed)) and not MatchText(Call.Routine, Themed) then Themed:= Themed + [Call.Routine];
+  until Length(Themed) = Before;
+  for var Call: TBuilderCall in pScan.Calls do
+    if not Call.Themed and not MatchText(Call.Builder, Themed) and not Call.Routine.StartsWith('Build') then Result:= Result + [Call.Where];
 end;
 
 { The classes of pClasses that no theme call in pAll names. }
@@ -241,8 +317,8 @@ begin
       Own:= Own or (Decl.IsMatch(Text) and Rx.ByClassType.IsMatch(Text));
     if not Own then FUnthemedClasses:= FUnthemedClasses + [C];
   end;
-  FCreateNew:= Scan.CreateNew;
-  FUnthemedDialogs:= Scan.UnthemedDialogs;
+  FCreateNew:= Scan.CreateNew + Length(Scan.Calls);
+  FUnthemedDialogs:= Scan.UnthemedDialogs + UnthemedBuilderCalls(Scan);
   FRawDialogs:= Scan.RawDialogs;
   FFixedFonts:= Scan.FixedFonts;
   FFixedColors:= Scan.FixedColors;
@@ -262,7 +338,7 @@ end;
 
 procedure TDLV250idetheme25PluginThemeGuardTest.ControlScanSawDialogs;
 begin
-  Assert.IsTrue(FCreateNew > CMinDialogs, FCreateNew.ToString + ' CreateNew dialogs');
+  Assert.IsTrue(FCreateNew > CMinDialogs, FCreateNew.ToString + ' dialogs');
 end;
 
 procedure TDLV250idetheme25PluginThemeGuardTest.EveryFormClassThemed;
@@ -272,7 +348,7 @@ end;
 
 procedure TDLV250idetheme25PluginThemeGuardTest.EveryCreateNewDialogThemed;
 begin
-  Assert.AreEqual('', string.Join(' | ', FUnthemedDialogs), 'TForm.CreateNew dialogs not themed');
+  Assert.AreEqual('', string.Join(' | ', FUnthemedDialogs), 'dialogs not themed');
 end;
 
 procedure TDLV250idetheme25PluginThemeGuardTest.NoRawDialogs;
@@ -304,6 +380,14 @@ begin
     (Length(Scan.FixedFonts) = 1) and (Length(Scan.FixedColors) = 1),
     Format('classes %d, dialogs %d, raw %d, fonts %d, colours %d', [Length(Classes), Length(Scan.UnthemedDialogs),
     Length(Scan.RawDialogs), Length(Scan.FixedFonts), Length(Scan.FixedColors)]));
+end;
+
+procedure TDLV250idetheme25PluginThemeGuardTest.ControlBuilderCallersAreFollowed;
+begin
+  var Scan: TScan:= Default(TScan);
+  ScanUnit(TRx.Make, 'Builders.pas', CSyntheticBuilders.Replace(#13, '').Split([#10]), Scan);
+  Assert.AreEqual(4, Integer(Length(Scan.Calls)), 'the calls of the unit');
+  Assert.AreEqual('Builders.pas:23: C:= BuildBareDialog(nil);', string.Join(' | ', UnthemedBuilderCalls(Scan)));
 end;
 
 initialization
