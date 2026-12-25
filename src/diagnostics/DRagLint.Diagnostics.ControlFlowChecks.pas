@@ -87,6 +87,7 @@ type
     FLocals   : TDictionary<string, Boolean>;
     FNested   : Boolean;
     FProcCount: TDictionary<string, Integer>;
+    FOverloads: TDictionary<string, Boolean>;  { names declared with overload in this file }
     function Txt(const N: TTSNode): string;
     class function IsTrivia(const N: TTSNode): Boolean; static;
     class function IsLoop(const N: TTSNode): Boolean; static;
@@ -133,10 +134,12 @@ begin
   FFindings := TList<TLintFinding>.Create;
   FLocals   := TDictionary<string, Boolean>.Create;
   FProcCount:= TDictionary<string, Integer>.Create;
+  FOverloads:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TCfRun.Destroy;
 begin
+  FOverloads.Free;
   FProcCount.Free;
   FLocals.Free;
   FFindings.Free;
@@ -487,6 +490,11 @@ begin
       if not FProcCount.TryGetValue(Key, Cnt) then Cnt:= 0;
       FProcCount.AddOrSetValue(Key, Cnt + 1);
     end;
+  end
+  else if N.NodeType = 'declProc' then
+  begin
+    ProcKey(N, M);
+    if (M <> '') and Txt(N).ToLower.Contains('overload') then FOverloads.AddOrSetValue(M, True);
   end;
   for I:= 0 to N.NamedChildCount - 1 do CountProcs(N.NamedChild(I));
 end;
@@ -748,6 +756,12 @@ begin
         if not IsTrivia(Args.NamedChild(I)) then Inc(Given);
   end;
   Result:= (Given >= Least) and (Given <= Most);
+  if not Result or (Given = 0) or not FOverloads.ContainsKey(AMethod) then Exit;
+  { an overload with as many parameters, `F(@A, @B)` or `F(PChar(S))`: only a call that hands on its own parameters
+    as they are is this routine for certain }
+  Args:= AHit.ChildByField('args');
+  for I:= 0 to Args.NamedChildCount - 1 do
+    if not IsTrivia(Args.NamedChild(I)) and (Args.NamedChild(I).NodeType <> 'identifier') then Exit(False);
 end;
 
 { redundant-continue-exit (routine part) and unconditional-recursion. }

@@ -182,6 +182,8 @@ type
     function ReadsOverlay(const ARef: TReference; const ASym: TSymbol): Boolean;
     function OpensWith(const ARef: TReference; const ASym: TSymbol): Boolean;
   public
+    /// <summary>True for a global of a procedural type in the interface section: a hook other programs set.</summary>
+    function IsPublicHook(const ASym: TSymbol): Boolean;
     constructor Create(const AStore, ALibStore: ISymbolStore);
     destructor Destroy; override;
     /// <summary>Whether the ref at its source position writes (or may write) the
@@ -852,6 +854,19 @@ begin
   Result:= not (FStore.ResolveTypeCategory(Trim(ASym.Signature), ASym.FileId) in [tcClass, tcInterface]);
 end;
 
+{ 2.8 PREC28-B: `var OnSaveProc: procedure(..) = nil;` in the interface section is there for the program that uses the
+  unit; code that calls it asks Assigned first. }
+function TCollector.IsPublicHook(const ASym: TSymbol): Boolean;
+begin
+  Result:= False;
+  if not StartsText('procedure', Trim(ASym.Signature)) and not StartsText('function', Trim(ASym.Signature))
+    and not StartsText('reference to', Trim(ASym.Signature)) then Exit;
+  var Src: TSrcText:= TextOf(ASym.FileId);
+  if Src = nil then Exit;
+  var Impl: Integer:= Pos(#10'implementation', LowerCase(Src.Text));
+  Result:= (Impl = 0) or (Src.OffsetOf(ASym.StartLine, ASym.StartCol) < Impl);
+end;
+
 function TCollector.MayFill(const ARef: TReference; const ASym: TSymbol): Boolean;
 begin
   Result:= CallsRecordMethod(ARef, ASym) or HandsOverCharArray(ARef, ASym) or ReadsOverlay(ARef, ASym) or OpensWith(ARef, ASym);
@@ -1117,6 +1132,7 @@ var
   begin
     Result:= False;
     if not VarsByName.TryGetValue(LowerCase(ASym.Name), L) then Exit;
+    if Coll.IsPublicHook(ASym) then Exit(True);
     for var V in L do
     begin
       var Tail: string:= Coll.DeclTail(V);

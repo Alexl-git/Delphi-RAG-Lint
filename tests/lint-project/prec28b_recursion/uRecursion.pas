@@ -25,8 +25,26 @@ type
   end;
 
 function Equal(const A, B: TPair): Boolean;
+function Compare(A, B: Pointer): Integer; overload;
+function Compare(const A, B: Integer): Integer; overload;
+function Repeated(A: Integer): Integer; overload;
+function Repeated(A: Pointer): Integer; overload;
 
 implementation
+
+function Compare(A, B: Pointer): Integer; external 'kernel32.dll' name 'CompareFileTime';
+
+function Compare(const A, B: Integer): Integer;
+begin
+  Result := Compare(@A, @B);
+end;
+
+function Repeated(A: Pointer): Integer; external 'kernel32.dll' name 'lstrlenW';
+
+function Repeated(A: Integer): Integer;
+begin
+  Result := Repeated(A); // HIT
+end;
 
 function Equal(const A, B: TPair): Boolean;
 begin
