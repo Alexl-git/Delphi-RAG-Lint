@@ -46,6 +46,9 @@ only when your Graphviz ships fontconfig (Graphviz 16 for Windows does) and you 
   did before 1.60.
 * The WebView2 Runtime or the loader DLL is missing (the viewer exits with code 3): the window says what to
   install, and the chart opens in the browser.
+* The WebView2 Runtime is installed but does not start (the viewer exits with code 4): the window shows the viewer's
+  reason, and the chart opens in the browser. Ask the question again; if it fails again, close other programs that show
+  drag-lint charts (another RAD Studio, the DL Console) and retry.
 * The viewer does not dock within 15 seconds, or refuses its command line: the window says so, and the chart
   opens in the browser.
 

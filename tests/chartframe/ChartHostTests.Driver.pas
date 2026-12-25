@@ -49,6 +49,8 @@ type
     [Test] procedure BundlesBeforeEmbedArriveInOrder;
     [Test] procedure HostEventsArriveDecoded;
     [Test] procedure NoWebView2HostReportsExit3;
+    /// <summary>A viewer that docks and then cannot start WebView2: exit 4, and its reason stays readable until the next launch.</summary>
+    [Test] procedure FailedWebViewKeepsItsReason;
     [Test] procedure FreeingThePanelClosesTheHost;
     [Test] procedure ShowBundleWithoutHostIsRefused;
     [Test] procedure RecreatedWindowRelaunchesTheHost;
@@ -232,6 +234,16 @@ begin
   Assert.AreEqual(Int64(VIEW_HOST_EXIT_NO_WEBVIEW2), FExitCode);
   Assert.AreEqual(Ord(chsIdle), Ord(FPanel.State), 'idle again');
   Assert.AreEqual(Cardinal(0), FPanel.HostProcessId);
+end;
+
+procedure TChartHostDriverTests.FailedWebViewKeepsItsReason;
+begin
+  LaunchAndEmbed(MakeBundle('exit4-bundle'));
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= FExitCode <> NO_EXIT end, WAIT_MS), 'exit seen');
+  Assert.AreEqual(Int64(VIEW_HOST_EXIT_WEBVIEW_FAILED), FExitCode);
+  Assert.AreEqual('stub: WebView2 did not start', FPanel.LastHostError);
+  LaunchAndEmbed(MakeBundle('b1'));
+  Assert.AreEqual('', FPanel.LastHostError, 'the next launch clears it');
 end;
 
 procedure TChartHostDriverTests.FreeingThePanelClosesTheHost;

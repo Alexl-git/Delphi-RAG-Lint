@@ -37,7 +37,7 @@ drag-lint index --project C:\Work\App\App.dproj
 
 It walks the project's compile closure and writes `C:\Work\App\_D-RAG\App.sqlite`. The first run takes a while; later runs only re-read changed files. A query with `--project` and no `--db` also builds the index on first use. More: [Rebuild Index for This Project](Rebuild-Index-for-This-Project.md).
 
-**If Reports says *no index covers ...*:** the project is not in drag-lint's list of projects (the manifest) yet. Add it once on the command line; without `--apply` the command only shows what it would add:
+**If Reports says *no index covers ...*:** the project is not in drag-lint's list of projects (the manifest) yet. In RAD Studio, Reports offers to register and index the active project for you: answer Yes, then ask again. Or add it once on the command line; without `--apply` the command only shows what it would add:
 
 ```
 drag-lint register-project C:\Work\App\App.dproj

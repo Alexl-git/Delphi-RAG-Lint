@@ -454,6 +454,12 @@ procedure InvokeReverseCallTreeMessages(Sender: TObject);
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeButterfly(Sender: TObject);
+/// <summary>Rebuilds the index of the active project (Rebuild Index for This Project) as a background job.</summary>
+/// <param name="pWhy">Why this is offered, the first sentence of the question for a project that is in no manifest; '' = that no
+/// index section owns the project yet.</param>
+/// <remarks>A project in no manifest: shows its name and asks first; only a click on Yes registers it (the engine writes the
+/// manifest) and then builds its index. Two sections that claim the project: explains it and changes nothing. Main thread only.</remarks>
+procedure RebuildActiveProjectIndex(const pWhy: string = '');
 /// <summary>Shells reverse-calltree --format json twice (callers, then --direction
 /// callees) for AQName against ADb on a background thread, slices each stdout to
 /// its JSON object, then marshals onto the main thread via TThread.Queue to show
@@ -7317,7 +7323,7 @@ begin
   Result:= True;
 end;
 
-procedure InvokeReindexProject(Sender: TObject);
+procedure RebuildActiveProjectIndex(const pWhy: string);
 var
   Cmd    : string;
   OutPath: string;
@@ -7376,17 +7382,7 @@ begin
           the dialog is no longer a dead end. Registering is offered, not done
           silently: it edits config the whole machine reads, so it stays an
           explicit yes. }
-        if IdeMessageDlg(Format(
-             'drag-lint: no index section owns this project yet, so there is'#13#10 +
-             'nothing to rebuild.'#13#10#13#10 +
-             'Project: %s'#13#10 +
-             'Manifest: %s'#13#10#13#10 +
-             'Register it now as its own index section, then build it?'#13#10#13#10 +
-             'Nothing has been changed yet. Rebuilding a nearby index instead'#13#10 +
-             'would clear source belonging to a different project, which is why'#13#10 +
-             'this asks rather than guessing.',
-             [Proj, ManifestPathBesideEngine]),
-           mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+        if IdeMessageDlg(RegisterProjectQuestion(pWhy, Proj, ManifestPathBesideEngine), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
 
         if not RegisterProjectInManifest(Proj) then Exit;
 
@@ -7464,6 +7460,11 @@ begin
       DLOpenInEditor(OutPath);
     end;
   JobQueue.Enqueue(RJob);
+end;
+
+procedure InvokeReindexProject(Sender: TObject);
+begin
+  RebuildActiveProjectIndex;
 end;
 
 procedure InvokeResolveDbs(Sender: TObject);

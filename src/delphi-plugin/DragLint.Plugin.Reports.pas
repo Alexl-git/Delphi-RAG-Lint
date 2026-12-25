@@ -142,6 +142,8 @@ uses
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ChartHost
   , DragLint.Plugin.ChartFrame
+  , DRagLint.Index.Manifest { TProjectDbMatch }
+  , DragLint.Plugin.DbResolver
   , DragLint.Plugin.LiveMetrics { the routine around the caret, for a routine question's target box }
   , DragLint.Plugin.ThemeHook
   ;
@@ -610,6 +612,27 @@ begin
     else JobQueue.Enqueue(SectionReindexJob(Exe, Cmd.Section));
 end;
 
+{ No index covers pFile, the unit the question was asked from. An IDE user has no command line for the engine's advice, so the
+  active project is named and the Rebuild Index action is offered; that one asks before it registers a project. }
+procedure OfferIndexForFile(const pFile: string);
+var
+  Db       : string;
+  Claimants: TArray<string>;
+begin
+  var Project: string:= GetActiveProjectFilePath;
+  DebugLog(Format('Reports: no index covers %s (active project "%s")', [pFile, Project]));
+  if Project = '' then
+  begin
+    IdeShowMessage(MSG_PREFIX + NoIndexSentence(pFile) + sLineBreak + sLineBreak +
+      'Open the project that uses this unit, then ask the question again.');
+    Exit;
+  end;
+  if ManifestDbForProject(Project, Db, Claimants) <> pdmUnique then
+    RebuildActiveProjectIndex(NoIndexSentence(pFile))
+  else if IdeMessageDlg(MSG_PREFIX + NotInProjectIndexQuestion(pFile, Project), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    RebuildActiveProjectIndex;
+end;
+
 { 1.60 CHARTFRAME: the answer's bundle into the drag-lint Chart panel -- a menu click as a new tab, a recentre as a
   navigation of the active tab (so back returns to the chart before). }
 procedure ShowAnswerInPanel(const pQuestionId, pTarget, pOutput, pInFile: string; pRecentre: Boolean);
@@ -645,8 +668,11 @@ begin
     ASK_EXIT_SETUP:
       begin
         var TooOld:= AskEngineTooOldMessage(pExit, pOutput);
+        var Unindexed:= UnindexedFileOf(pOutput);
         if TooOld <> '' then
           IdeShowMessage(MSG_PREFIX + TooOld)
+        else if Unindexed <> '' then
+          OfferIndexForFile(Unindexed)
         else
           IdeShowMessage(MSG_PREFIX + 'setup problem -- the question could not be run, for this reason:' + sLineBreak + sLineBreak +
                       AskReportReason(pOutput));
