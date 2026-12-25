@@ -2947,6 +2947,23 @@ begin
   Result := Found;
 end;
 
+{ 2.8 PREC28-B: `X.Destroy`, `X.Release` (forms, COM objects) and `Thread.FreeOnTerminate := True` end the care for X as
+  Free does. Known to the leak lattice only: the double-free rule has its own list, the doc facts keep theirs. }
+function EndsItsOwnLife(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable): Integer;
+begin
+  Result := -1;
+  if ANode.IsNull then Exit;
+  var Call: TTSNode := ANode;
+  if (Call.NodeType = 'statement') and (Call.NamedChildCount > 0) then Call := Call.NamedChild(0);
+  var OnThread: Boolean := (Call.NodeType = 'assignment') and (NodeText(Call.ChildByField('rhs'), ASrc) = 'true');
+  if OnThread then Call := Call.ChildByField('lhs')
+  else if Call.NodeType = 'exprCall' then Call := Call.ChildByField('entity');
+  if Call.IsNull or (Call.NodeType <> 'exprDot') then Exit;
+  var Member: string := NodeText(Call.ChildByField('rhs'), ASrc);
+  if (if OnThread then Member = 'freeonterminate' else (Member = 'destroy') or (Member = 'release')) then
+    Result := FreedOperandVar(Call.ChildByField('lhs'), ASrc, AVars);
+end;
+
 constructor TEscape.Create(AVars: TRoutineVarTable; const ASrc: TBytes; AOwns: TCallArgOwns);
 begin inherited Create;
 FVars := AVars;
@@ -2982,6 +2999,8 @@ begin
       It := ABlock.Items[I];
       FreedV := DetectFreedVar(It.Node, FSrc, FVars);
       if FreedV >= 0 then Result[FreedV] := False;            { freed }
+      var Gone: Integer := EndsItsOwnLife(It.Node, FSrc, FVars);
+      if Gone >= 0 then Result[Gone] := False;
       { passed to a call -> escaped, UNLESS the oracle proves the callee non-owning }
       for CA in CollectCallArgs(It.Node, FSrc, FVars) do
       begin

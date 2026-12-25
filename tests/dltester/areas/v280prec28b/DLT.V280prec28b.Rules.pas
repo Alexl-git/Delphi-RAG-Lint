@@ -87,6 +87,7 @@ type
     [TestCase('EndPaint of an own BeginPaint', 'used-before-assignment,prec28b_uba,uPaint.pas,1')]
     [TestCase('a field named like the property', 'property-references-itself,prec28b_small,uOwnName.pas,1')]
     [TestCase('an ancestor with an empty Paint', 'missing-inherited-call,prec28b_small,uEmptyHook.pas,1')]
+    [TestCase('an object that ends its own life', 'object-leak,prec28b_uba,uEndsItself.pas,1')]
     [TestCase('Self of a class helper', 'unrelated-class-cast,prec28b_typename,uHelperSelf.pas,1')]
     [TestCase('cast: two nested classes of one name', 'unrelated-class-cast,prec28b_small,uTwoMaps.pas,1')]
     [TestCase('parentheses: a comment after the bracket', 'redundant-parentheses,prec28b_mixed,uParens.pas,2')]
