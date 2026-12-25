@@ -95,3 +95,7 @@ lint-all on DB copies, both rules enabled (1.69 RC-H-2; with and without the pla
 
 The drag-lint hit is `GShutdownSeen` in `DRagLint.LSP.Proxy`: the pump thread sets it
 (`TPumpThread.Execute -> PumpFramed -> DrainFramed`) and the main thread reads and resets it with no lock or barrier.
+
+Measured again for 2.9 on 23 code bases: 4 findings, all read: a shutdown flag written two calls below `Execute` (new), a flag of a
+freeze watcher (two places) and an address that a thread hands over. Each is written with no lock; three of them are single
+aligned values that work on x86 today.

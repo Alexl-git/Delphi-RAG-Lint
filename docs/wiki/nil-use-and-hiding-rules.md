@@ -87,6 +87,8 @@ begin
 end;
 ```
 
+A constant that repeats the inherited one (`Limit = TStock.Limit`) stays silent.
+
 Right: one class variable in the ancestor, and a virtual class function for a limit that differs:
 
 ```pascal
@@ -134,3 +136,6 @@ least 18 of 20 findings read by hand are true.
 * `member-hides-ancestor-member`: all 20 do hide a member, and 6 are worth a change (a second field
   or event of the same name). The other 14 are wrappers that replace an inherited API on purpose. Run it
   as a review list, not as a gate.
+* Class variables, constants and class properties (2.9): 19 more findings in 23 code bases, all constants, all read. Nine give a
+  control another default than its ancestor has (code of the ancestor keeps the old one), ten are the version number of an
+  API class. 20 of the methods were read too: all hide a method, most of them on purpose.

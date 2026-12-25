@@ -49,6 +49,10 @@ Silent:
 Measured on 8 code bases: 14 findings, all real errors in library code: a `TrimRight`, an `IncMilliSecond`, and two copies of
 an alarm clock whose repeated alarm never moves on (6 calls each). These are 3 causes, too few to switch the rule on for everybody.
 
+Measured again for 2.9 on 23 code bases: 6 findings, all read, all errors: two dialogs that never add the default extension, a
+`Trim(Result)`, a `TrimRight`, an `IncMilliSecond` and a `Remove`. The proof for other libraries found no further error there;
+its evidence is the test fixture.
+
 ## start-value-lost-in-trygetvalue
 
 **OFF** by default, category `bug-patterns`, severity `warning`, no autofix.

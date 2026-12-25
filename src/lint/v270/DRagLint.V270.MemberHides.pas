@@ -1,6 +1,6 @@
 unit DRagLint.V270.MemberHides;
 
-{ A field, method or property that has the name of a member of an ancestor, or of the class a helper extends. Code that sees the
+{ A field, class variable, constant, method or property that has the name of a member of an ancestor, or of the class a helper extends. Code that sees the
   ancestor type reaches the one, code that sees the descendant the other: two states where the author sees one.
 
   hides-ancestor-virtual owns the method that hides a VIRTUAL method; this rule leaves that shape to it. }
@@ -23,7 +23,7 @@ const
 /// raises the visibility), a hidden member that is private in another unit or strict private, a hidden virtual method
 /// (hides-ancestor-virtual) or overload, a function or property of another type or a method with other parameter types than
 /// the hidden one (a typed Items or Add over a base collection), a property that only names inherited or overridden
-/// accessors, a field or property over a class method (UnitName), a method that implements a member of an interface of the
+/// accessors, a constant that repeats the hidden one (Limit = TBase.Limit), a field, variable, constant or property over a class method (UnitName), a method that implements a member of an interface of the
 /// class (also of an interface no index knows), a published event handler (FormCreate(Sender: TObject) of an inherited form),
 /// and an interposer class (TEdit = class(TEdit)).</returns>
 /// <remarks>The ancestors come from the project index and the platform library (TClassChain). An ancestor name that stands for several
@@ -45,8 +45,9 @@ const
   N_PROC = 'declProc';
   N_PROP = 'declProp';
   N_FIELD = 'declField';
+  N_CONST = 'declConst';
   { one declaration line of a class var or class const part: class var A, B: Integer; }
-  STATIC_NODES: array[0..1] of string = ('declVar', 'declConst');
+  STATIC_NODES: array[0..1] of string = ('declVar', N_CONST);
   N_IDENT = 'identifier';
   F_TYPE = 'type';
   F_NAME = 'name';
@@ -108,8 +109,10 @@ begin
     if MatchStr(LKind, ['declSection', 'declVars', 'declConsts']) then Result:= Result + MembersOf(LChild)
     else if (LKind = N_FIELD) or MatchStr(LKind, STATIC_NODES) then
     begin
-      { a constant can name another one in its value: only the names before the type or value }
-      for var J: Integer:= 0 to LChild.NamedChildCount - 1 do
+      { an attribute stands before the names ([Weak] FOwner), the type and the value, which can name another constant, after them }
+      var LFirst: Integer:= 0;
+      while (LFirst < LChild.NamedChildCount) and (LChild.NamedChild(LFirst).NodeType <> N_IDENT) do Inc(LFirst);
+      for var J: Integer:= LFirst to LChild.NamedChildCount - 1 do
         if LChild.NamedChild(J).NodeType <> N_IDENT then Break
         else Result:= Result + [NewMember(LChild.NamedChild(J), LChild, if LKind = N_FIELD then 'Field' else if LKind = 'declVar' then 'Variable' else 'Constant')];
     end
@@ -185,6 +188,12 @@ begin
     var LAccessor: TTSNode:= AProp.ChildByField(LField);
     if not LAccessor.IsNull and Declares(ABody, AUnit.Key(LAccessor)) then Exit(True);
   end;
+end;
+
+{ Limit = TBase.Limit: the constant hands the inherited value on. }
+function RepeatsConstant(AUnit: TBugShapeUnit; const AMember: TMember): Boolean;
+begin
+  Result:= (AMember.Decl.NodeType = N_CONST) and EndsStr('.' + AUnit.Key(AMember.Name), AUnit.Key(AMember.Decl).TrimRight([';']));
 end;
 
 { True when code in the unit of AUnit can name AHidden. }
@@ -282,7 +291,7 @@ begin
   for var LMember: TMember in MembersOf(ABody) do
   begin
     var LHidden: TSymbol:= HiddenBy(AUnit, LMember, AChain, AClass.Id = 0, LOwner);
-    if LHidden.Id = 0 then Continue;
+    if (LHidden.Id = 0) or RepeatsConstant(AUnit, LMember) then Continue;
     var LName: string:= AUnit.Text(LMember.Name);
     if (LMember.Decl.NodeType = N_PROC) and (AClass.Id > 0)
       and (IsEventHandler(AUnit, LMember.Decl) or ImplementsInterface(AUnit, AClass, LName)) then Continue;

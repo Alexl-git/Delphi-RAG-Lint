@@ -1728,7 +1728,7 @@
     "version": "2.5.0"
   },
   "features/v169-rch2-rules.md": {
-    "hash": "14e68d464f6c1e06ecbd5a11adeb11323cecfc6eeeb73aa996f6c0a8b11f3160",
+    "hash": "2c197f2167a203dfa77f823a5e74b94d17eec37502d8de03d7ff8a48c73789cf",
     "version": "2.7.0"
   },
   "features/v169-sonar-3.md": {
@@ -1824,7 +1824,7 @@
     "version": "2.6.0"
   },
   "features/v270-nil-use-and-hiding-rules.md": {
-    "hash": "7e912ccbbde8962bdd732c265bc814895754b7a5cfdfc131917843ae4533a2fd",
+    "hash": "e8572d4c4860d2138492fd9bb9cd887be84ed77fbe2184fe31e77d2aea9157c7",
     "version": "2.7.0"
   },
   "features/v270-override-changes-default-param.md": {
@@ -1852,7 +1852,7 @@
     "version": "2.7.0"
   },
   "features/v280-rtl-result-discarded.md": {
-    "hash": "c74b340097ebfbda0d6cd771fce0fe8fadf64303024428e80af2b2ac36962c21",
+    "hash": "4578d16de0f681e90afc1ed514d3074ef3803846ef947b7a6f2d65049d43f239",
     "version": "2.7.0"
   },
   "features/verify-before-write.md": {

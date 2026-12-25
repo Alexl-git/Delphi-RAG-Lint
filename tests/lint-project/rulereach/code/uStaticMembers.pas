@@ -48,7 +48,7 @@ type
 
   TMarket = class(TStock)
   public
-    var FCount: Integer; // HIT
+    [Weak] var FCount: Integer; // HIT
     procedure Save; reintroduce;
     procedure Load; reintroduce;
     procedure Clear; reintroduce; virtual;
@@ -60,6 +60,12 @@ type
     class var Shared: Integer;
     const Limit = 1;
     procedure Load;
+  end;
+
+  TKiosk = class(TStock)
+  public
+    const Limit = TStock.Limit;
+    const Name: string = TStock.Name; { as in a base }
   end;
 
 implementation
