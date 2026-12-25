@@ -400,7 +400,7 @@
     "version": "2.6.0"
   },
   "features/drag-lint-callers-dockable.md": {
-    "hash": "a13fd10f77e0206ad2bb8780c8c0351a596e0c6d0bb2d05f4255b9e0b31ba701",
+    "hash": "e5419216a7d59285869770636754bfba01dc338f9e2238d91aa581ac6cf53026",
     "version": "2.6.0"
   },
   "features/drag-lint-chart-panel.md": {
@@ -700,7 +700,7 @@
     "version": "2.6.0"
   },
   "features/impact-blast-radius-symbol.md": {
-    "hash": "5e89cf77fec0f6de5da98da30f47e3edde7717e3ce347034728e49de31d36b69",
+    "hash": "ddeded370287bdcf55b0ff7f5778b723c9952b1ae94858be158466632e4738e9",
     "version": "2.6.0"
   },
   "features/import-build-log.md": {

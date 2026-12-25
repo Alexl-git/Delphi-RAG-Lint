@@ -1744,7 +1744,7 @@ of the CLI -- exactly **44 tools**:
 | `find_by_doc_tag` | symbols carrying a given doc tag |
 | `find_undocumented` | public symbols with no doc comment |
 | `get_symbol_doc` | doc comment for a symbol; a method without a text of its own answers with that of the nearest base (`doc_source` = `inherited`, `inherited_from`); `project_notes` + `conditional_divergence` when the loaded indexes compile its unit differently |
-| `get_impact` | transitive caller impact |
+| `get_impact` | transitive caller impact; `group` (a group of the manifest, a .groupproj, or `all`) asks several projects at once, as `impact --group`; `find_callers` takes the same `group` (2.8) |
 | `get_neighbors` | call-graph neighbourhood within 1..3 hops (callers + callees), <= 200 rows, omitted count stated |
 | `shortest_path` | fewest-hop call path from `from` to `to` (same walk and answer as `call-path --json`); `found` false = no path within `max_depth` |
 | `get_exception_facts` | raise / re-raise / handler sites with their exception type, by routine (`target`) or type (`name`); same JSON as `exception-facts --json` |

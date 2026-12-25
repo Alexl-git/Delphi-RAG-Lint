@@ -12,7 +12,10 @@ interface
 uses
   System.JSON,
   DRagLint.Core.Interfaces,
-  DRagLint.Index.ProjectGroup;
+  DRagLint.Core.Model,
+  DRagLint.Index.ProjectGroup,
+  DRagLint.Query.CallerSites,
+  DRagLint.Query.CallView;
 
 type
   /// <summary>How one index of the group answered.</summary>
@@ -40,6 +43,11 @@ type
     Col: Integer;
     /// <summary>Leave out addresses and form events.</summary>
     CallsOnly: Boolean;
+    /// <summary>The symbol itself, when it is known; an empty name when only Name or a place is.</summary>
+    /// <remarks>Its id is that of the index it was found in, 0 for a library symbol that no open index declares.</remarks>
+    Exact: TSymbol;
+    /// <summary>The source file of Exact; ''.</summary>
+    ExactFile: string;
   end;
 
   /// <summary>One index and its share of the answer.</summary>
@@ -63,6 +71,12 @@ type
     Repair: string;
     /// <summary>Calls of the bare name that no resolver could tie to anything; counted when Callers is 0.</summary>
     Unbound: Integer;
+    /// <summary>The open index; nil when it did not answer.</summary>
+    Store: ISymbolStore;
+    /// <summary>The ids of the symbols the question means, in this index.</summary>
+    TargetIds: TArray<Int64>;
+    /// <summary>The places that use them, in this index; empty for a library.</summary>
+    Sites: TArray<TCallerSite>;
     /// <summary>True when it answered from the source as it is on the disk, with every link this engine knows.</summary>
     /// <returns>False makes the whole answer incomplete.</returns>
     function IsComplete: Boolean;
@@ -137,6 +151,28 @@ const
 /// project declares one.</returns>
 function BuildGroupCallers(const pGroup: TProjectGroup; const pQuestion: TGroupQuestion; const pOpen: TGroupStoreOpener): TGroupCallersReport;
 
+/// <summary>The question about a symbol that the callers view has found.</summary>
+/// <param name="pSubject">Its State is cvsFound.</param>
+/// <returns>A question about exactly this symbol, overload and file.</returns>
+function QuestionAbout(const pSubject: TCallViewSubject): TGroupQuestion;
+
+/// <summary>The first lines of the answer: the question and each symbol it means.</summary>
+/// <param name="pReport">From BuildGroupCallers.</param>
+/// <param name="pWithCallers">Put the callers under each symbol.</param>
+/// <returns>Lines, each with a line end.</returns>
+function GroupTargetsToText(const pReport: TGroupCallersReport; pWithCallers: Boolean): string;
+
+/// <summary>The last lines of the answer: each index, what it could not say and the command that repairs it.</summary>
+/// <param name="pReport">From BuildGroupCallers.</param>
+/// <returns>Lines, each with a line end.</returns>
+function GroupIndexesToText(const pReport: TGroupCallersReport): string;
+
+/// <summary>The callers in the form the callers view reads.</summary>
+/// <param name="pReport">From BuildGroupCallers.</param>
+/// <returns>{group, total, unbound, notes[], rows[{name, id, db, file, line, how, sure, via, sites, indexes}]}, CALL_VIEW_ROWS_MAX rows
+/// at most; notes has a line for each index that could not answer in full. The caller frees it.</returns>
+function GroupCallersToView(const pReport: TGroupCallersReport): TJSONObject;
+
 /// <summary>The answer as JSON.</summary>
 /// <param name="pReport">The answer.</param>
 /// <returns>A new object the caller owns: group, asked, complete, notice, targets [{name, signature, kind, file, line, overloads, declaredIn,
@@ -156,11 +192,8 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  DRagLint.Core.Model,
   DRagLint.Core.Versions,
   DRagLint.Index.Freshness,
-  DRagLint.Query.CallerSites,
-  DRagLint.Query.CallView,
   DRagLint.Query.UsageScope,
   DRagLint.Storage.IndexAge,
   DRagLint.Storage.Schema,
@@ -171,6 +204,7 @@ const
   STATE_TEXTS: array[TGroupIndexState] of string = ('', 'NOT IN THE MANIFEST', 'NOT INDEXED', 'INDEX TOO OLD', 'UNREADABLE');
   HOW_ACCESS = 'access';
   SCHEMA_KEY = 'schema_version';
+  PLATFORM_PART = 'plat=';
 
 type
   { Collects the answer; one instance per question. }
@@ -185,9 +219,6 @@ type
     FCallers: TList<TGroupCaller>;
     FCallerByKey: TDictionary<string, Integer>;
     FSignatures: TDictionary<string, string>;
-    { the symbol at the place of the question }
-    FExact: TSymbol;
-    FExactFile: string;
     procedure OpenIndex(pIndex: Integer; const pOpen: TGroupStoreOpener);
     procedure ReadPlace;
     procedure AddTarget(pIndex: Integer; const pSymbol: TSymbol);
@@ -211,10 +242,30 @@ begin
   Result:= ExpandFileName(pPath).ToLower;
 end;
 
+{ win32 or win64 as the index was built, '' when it does not say. }
+function PlatformOf(const pStore: ISymbolStore): string;
+begin
+  Result:= '';
+  for var Part in pStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY).Split([';']) do
+    if Part.StartsWith(PLATFORM_PART) then
+      Result:= Part.Substring(Length(PLATFORM_PART));
+end;
+
+function QuestionAbout(const pSubject: TCallViewSubject): TGroupQuestion;
+begin
+  Result:= Default(TGroupQuestion);
+  Result.Exact:= pSubject.Found.Symbol;
+  Result.Name:= Result.Exact.QualifiedName;
+  if pSubject.Found.Store <> nil then
+    Result.ExactFile:= pSubject.Found.Store.GetFilePath(Result.Exact.FileId);
+end;
+
 constructor TGroupAsker.Create(const pGroup: TProjectGroup; const pQuestion: TGroupQuestion);
 begin
   inherited Create;
   FQuestion:= pQuestion;
+  if FQuestion.ExactFile <> '' then
+    FQuestion.ExactFile:= PathKey(FQuestion.ExactFile);
   FReport.Group:= pGroup.Name;
   FReport.Asked:= if pQuestion.FilePath = '' then pQuestion.Name else Format('%s:%d:%d', [pQuestion.FilePath, pQuestion.Line, pQuestion.Col]);
   SetLength(FReport.Indexes, Length(pGroup.Members));
@@ -268,6 +319,7 @@ begin
     if not FReport.Indexes[pIndex].Member.IsLibrary then
       FReport.Indexes[pIndex].StaleFiles:= ProbeIndexFreshness(Store, 0).Changed;
     FStores[pIndex]:= Store;
+    FReport.Indexes[pIndex].Store:= Store;
   except
     on E: Exception do
     begin
@@ -290,10 +342,10 @@ begin
   case Subject.State of
     cvsFound:
       begin
-        FQuestion.Name:= Subject.Found.Symbol.QualifiedName;
-        FExact:= Subject.Found.Symbol;
-        if Subject.Found.Store <> nil then
-          FExactFile:= PathKey(Subject.Found.Store.GetFilePath(FExact.FileId));
+        var CallsOnly:= FQuestion.CallsOnly;
+        FQuestion:= QuestionAbout(Subject);
+        FQuestion.CallsOnly:= CallsOnly;
+        FQuestion.ExactFile:= if FQuestion.ExactFile = '' then '' else PathKey(FQuestion.ExactFile);
       end;
     cvsAmbiguous: FReport.Notice:= Format('%d symbols are named %s and nothing at this place decides between them', [Subject.CandidateCount, Word]);
     cvsNotIndexed: FReport.Notice:= 'no index of the group holds this file';
@@ -305,7 +357,7 @@ end;
 function TGroupAsker.SymbolsNamed(pIndex: Integer): TArray<TSymbol>;
 begin
   Result:= FStores[pIndex].FindSymbolsByQualifiedName(FQuestion.Name);
-  if (Result <> nil) or (FExact.QualifiedName <> '') then
+  if (Result <> nil) or (FQuestion.Exact.QualifiedName <> '') then
     Exit;
   var Bare:= FQuestion.Name.Substring(FQuestion.Name.LastIndexOf('.') + 1);
   for var Symbol in FStores[pIndex].FindSymbolsByNameAnyCase(Bare) do
@@ -317,8 +369,8 @@ function TGroupAsker.IsWanted(pIndex: Integer; const pSymbol: TSymbol): Boolean;
 begin
   if pSymbol.Kind not in ROUTINE_KINDS + VALUE_KINDS then
     Exit(False);
-  Result:= (FExactFile = '') or ((PathKey(FStores[pIndex].GetFilePath(pSymbol.FileId)) = FExactFile) and
-    (FReport.Indexes[pIndex].Member.IsLibrary or (pSymbol.Signature = FExact.Signature)));
+  Result:= (FQuestion.ExactFile = '') or ((PathKey(FStores[pIndex].GetFilePath(pSymbol.FileId)) = FQuestion.ExactFile) and
+    (FReport.Indexes[pIndex].Member.IsLibrary or (pSymbol.Signature = FQuestion.Exact.Signature)));
 end;
 
 procedure TGroupAsker.AddTarget(pIndex: Integer; const pSymbol: TSymbol);
@@ -396,11 +448,13 @@ procedure TGroupAsker.AddSites(pIndex, pTarget: Integer; const pSites: TArray<TC
 begin
   var Name:= FReport.Indexes[pIndex].Member.Name;
   var CountHere:= TDictionary<Integer, Integer>.Create;
+  var Kept:= TList<TCallerSite>.Create;
   try
     for var Site in pSites do
     begin
       if FQuestion.CallsOnly and MatchStr(Site.How, [HOW_ADDRESS, HOW_EVENT]) then
         Continue;
+      Kept.Add(Site);
       var FilePath:= ExpandFileName(Site.FilePath);
       var Key:= Format('%d|%s|%s|%s|%s|%s', [pTarget, FilePath.ToLower, Site.Caller.ToLower, SignatureOf(pIndex, Site.EnclosingId), Site.How, Site.Via.ToLower]);
       var At: Integer;
@@ -435,7 +489,9 @@ begin
       end;
       FCallers[Pair.Key]:= Row;
     end;
+    FReport.Indexes[pIndex].Sites:= FReport.Indexes[pIndex].Sites + Kept.ToArray;
   finally
+    Kept.Free;
     CountHere.Free;
   end;
 end;
@@ -460,6 +516,8 @@ end;
 procedure TGroupAsker.AskProject(pIndex: Integer);
 begin
   for var Declared in FDeclared[pIndex] do
+    FReport.Indexes[pIndex].TargetIds:= FReport.Indexes[pIndex].TargetIds + [Declared.Value.Id];
+  for var Declared in FDeclared[pIndex] do
     AddSites(pIndex, Declared.Key, CallerSitesOf(FStores[pIndex], Declared.Value), True);
 
   var Asked: TArray<string>:= nil;
@@ -478,7 +536,7 @@ begin
       AddSites(pIndex, At, Sites, IsOnly);
     end;
 
-  if ((FLibraryTargets.Count > 0) or (FExact.QualifiedName <> '') and (FExact.Id = 0)) and not IsBoundToLibrary(FStores[pIndex]) and
+  if ((FLibraryTargets.Count > 0) or (FQuestion.Exact.QualifiedName <> '') and (FQuestion.Exact.Id = 0)) and not IsBoundToLibrary(FStores[pIndex]) and
     not FReport.Indexes[pIndex].IsDeclaring then
   begin
     FReport.Indexes[pIndex].IsWithoutLibrary:= True;
@@ -511,9 +569,12 @@ begin
   Result:= pRow.Member.Repair;
   if not pRow.IsWithoutLibrary or (pRow.Member.ProjectFile = '') then
     Exit;
+  var Platform:= PlatformOf(pRow.Store);
+  var LibraryDb:= Format('<index of the %s library>', [Platform]);
   for var Row in FReport.Indexes do
-    if Row.Member.IsLibrary and (Row.State = gisAnswered) then
-      Exit(Format('drag-lint index --project "%s" --db "%s" --library-db "%s"', [pRow.Member.ProjectFile, pRow.Member.DbPath, Row.Member.DbPath]));
+    if Row.Member.IsLibrary and (Row.Store <> nil) and ((Platform = '') or MatchText(PlatformOf(Row.Store), ['', Platform])) then
+      LibraryDb:= Row.Member.DbPath;
+  Result:= Format('drag-lint index --project "%s" --db "%s" --library-db "%s"', [pRow.Member.ProjectFile, pRow.Member.DbPath, LibraryDb]);
 end;
 
 function TGroupAsker.Ask(const pOpen: TGroupStoreOpener): TGroupCallersReport;
@@ -528,11 +589,11 @@ begin
     if FQuestion.Name.Contains('.') or (FReport.Targets = nil) then
       AddDeclarations(True);
     { a library symbol that no open index declares is still known by its full name }
-    if (FReport.Targets = nil) and (FExact.QualifiedName <> '') and (FExact.Id = 0) then
+    if (FReport.Targets = nil) and (FQuestion.Exact.QualifiedName <> '') and (FQuestion.Exact.Id = 0) then
     begin
       var Target:= Default(TGroupTarget);
-      Target.QName:= FExact.QualifiedName;
-      Target.Kind:= FExact.Kind.ToText;
+      Target.QName:= FQuestion.Exact.QualifiedName;
+      Target.Kind:= FQuestion.Exact.Kind.ToText;
       Target.Overloads:= 1;
       FReport.Targets:= [Target];
     end;
@@ -584,26 +645,28 @@ begin
     Result.Add(Name);
 end;
 
+function CallerJson(const pCaller: TGroupCaller): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('name', pCaller.Caller);
+  Result.AddPair('file', pCaller.FilePath);
+  Result.AddPair('line', TJSONNumber.Create(pCaller.Line));
+  Result.AddPair('sites', TJSONNumber.Create(pCaller.Sites));
+  Result.AddPair('how', pCaller.How);
+  Result.AddPair('sure', TJSONBool.Create(pCaller.Sure));
+  Result.AddPair('via', pCaller.Via);
+  Result.AddPair('indexes', NamesJson(pCaller.Indexes));
+  Result.AddPair('db', pCaller.DbPath);
+  Result.AddPair('id', TJSONNumber.Create(pCaller.Id));
+end;
+
 function CallersJson(const pReport: TGroupCallersReport; pTarget: Integer): TJSONObject;
 begin
   Result:= TJSONObject.Create;
   var Rows:= TJSONArray.Create;
   for var Caller in pReport.Callers do
     if Caller.Target = pTarget then
-    begin
-      var Row:= TJSONObject.Create;
-      Rows.AddElement(Row);
-      Row.AddPair('name', Caller.Caller);
-      Row.AddPair('file', Caller.FilePath);
-      Row.AddPair('line', TJSONNumber.Create(Caller.Line));
-      Row.AddPair('sites', TJSONNumber.Create(Caller.Sites));
-      Row.AddPair('how', Caller.How);
-      Row.AddPair('sure', TJSONBool.Create(Caller.Sure));
-      Row.AddPair('via', Caller.Via);
-      Row.AddPair('indexes', NamesJson(Caller.Indexes));
-      Row.AddPair('db', Caller.DbPath);
-      Row.AddPair('id', TJSONNumber.Create(Caller.Id));
-    end;
+      Rows.AddElement(CallerJson(Caller));
   Result.AddPair('total', TJSONNumber.Create(Rows.Count));
   Result.AddPair('rows', Rows);
 end;
@@ -694,7 +757,7 @@ begin
     Result:= Result + '; OLDER: built by an older drag-lint, links can be missing';
 end;
 
-function GroupCallersToText(const pReport: TGroupCallersReport): string;
+function GroupTargetsToText(const pReport: TGroupCallersReport; pWithCallers: Boolean): string;
 begin
   var Text:= TStringBuilder.Create;
   try
@@ -709,10 +772,19 @@ begin
       Text.AppendLine(Format('  %s%s  (%s:%d)  declared in %s%s', [Target.QName, SignatureText(Target.Signature), Target.FilePath, Target.Line,
         string.Join(', ', Target.DeclaredIn), if Target.Overloads > 1 then Format('; %d overloads, a call does not say which', [Target.Overloads]) else '']));
       for var Caller in pReport.Callers do
-        if Caller.Target = T then
+        if pWithCallers and (Caller.Target = T) then
           Text.AppendLine(CallerLine(Caller));
     end;
-    Text.AppendLine(Format('%d caller(s)', [Length(pReport.Callers)]));
+    Result:= Text.ToString;
+  finally
+    Text.Free;
+  end;
+end;
+
+function GroupIndexesToText(const pReport: TGroupCallersReport): string;
+begin
+  var Text:= TStringBuilder.Create;
+  try
     Text.AppendLine('Indexes:');
     var Answered:= 0;
     for var Row in pReport.Indexes do
@@ -729,6 +801,33 @@ begin
   finally
     Text.Free;
   end;
+end;
+
+function GroupCallersToText(const pReport: TGroupCallersReport): string;
+begin
+  Result:= GroupTargetsToText(pReport, True) + Format('%d caller(s)', [Length(pReport.Callers)]) + sLineBreak + GroupIndexesToText(pReport);
+end;
+
+function GroupCallersToView(const pReport: TGroupCallersReport): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('group', pReport.Group);
+  Result.AddPair('total', TJSONNumber.Create(Length(pReport.Callers)));
+  var Unbound:= 0;
+  var Notes:= TJSONArray.Create;
+  for var Row in pReport.Indexes do
+  begin
+    if not Row.IsWithoutLibrary then
+      Inc(Unbound, Row.Unbound);
+    if not Row.IsComplete then
+      Notes.Add(IndexLine(Row).Trim);
+  end;
+  Result.AddPair('unbound', TJSONNumber.Create(Unbound));
+  Result.AddPair('notes', Notes);
+  var Rows:= TJSONArray.Create;
+  Result.AddPair('rows', Rows);
+  for var Caller in Copy(pReport.Callers, 0, CALL_VIEW_ROWS_MAX) do
+    Rows.AddElement(CallerJson(Caller));
 end;
 
 end.

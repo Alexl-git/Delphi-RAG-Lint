@@ -11,7 +11,7 @@
     "what": "`drag-lint impact --qname <Foo.Bar>` reports what would be affected if that symbol changed: the code that calls or uses it, level by level, which is the set to retest. IDE: drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)....",
     "when": "Use it before you change a widely used method or type, to know how far the change reaches and what to retest.",
     "example": "```text\ndrag-lint impact --qname DRagLint.CLI.ApplyEditsGated --depth 2 --db _D-RAG\\drag-lint.sqlite\nDRagLint.CLI.ApplyEditsGated\n  Depth 1:   5 callers in 1 units\n  Depth 2:   5 callers in 1 units (+0)\n```\n\nRun on the DL source (2.3.0): the verb prints, per depth, how many callers and in how many units (not the caller list; use `query find-callers --name ApplyEditsGated` for that).",
-    "flags": "--qname `<Foo.Bar>` is required; --depth N limits how many levels out to trace; --db names the project index, or --all-projects (with --platform win32|win64 and --config `<manifest>`) searches every registered project; --format text|json picks the output; --dl-only reads the DL call edges alone."
+    "flags": "--qname `<Foo.Bar>` is required; --depth N limits how many levels out to trace; --db names the project index, or --all-projects (with --platform win32|win64 and --config `<manifest>`) searches every registered project; --group `<name|x.groupproj|all>` (2.8) puts the levels of several projects together, each routine once; --format text|json picks the output; --dl-only reads the DL call edges alone."
   },
   "wikiPage": "Impact-Blast-Radius-symbol",
   "surfaces": [
@@ -51,6 +51,11 @@
           "name": "--all-projects"
         },
         {
+          "name": "--group",
+          "arg": "<name|x.groupproj|all>",
+          "summary": "the levels of callers over a group of projects: a group of the manifest, a .groupproj, or all project sections; a routine that two indexes hold counts once."
+        },
+        {
           "name": "--platform",
           "arg": "win32|win64",
           "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
@@ -62,7 +67,7 @@
         }
       ],
       "helpOrder": 40,
-      "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]", "                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
+      "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]", "                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67).", "  drag-lint impact             --qname <Foo.Bar> --group <name|x.groupproj|all> [--platform win32|win64] [--config <manifest>] [--depth N] [--format text|json]", "                               2.8: one list of levels for the whole group (--all-projects prints one block for each section); a routine that two indexes hold counts once, on its nearest level; the walk also goes through interfaces and form events", "                               --format json with --group: {group, complete, notice, targets[], indexes[], levels[{depth, callers, units, rows[{name, file, line, indexes[]}]}]}; exit 0 something is reached, 1 nothing, 2 no such group or --db given"]
     }
   ],
   "audience": "both",
@@ -81,9 +86,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "e45488deacf538f8d3c1bafeaf2841b105516843f13f3e29bd674d329ec00af6"
+    "build": "2.6.0",
+    "surfaceHash": "589c5bc14e8431232869d3dc540c88601cd4973edd51de6791b87ca768290b0a"
   }
 }

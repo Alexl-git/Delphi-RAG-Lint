@@ -1160,6 +1160,7 @@ uses
   DLT.Area.V280xproj28 in 'areas\v280xproj28\DLT.Area.V280xproj28.pas',
   DLT.V280xproj28.Fixture in 'areas\v280xproj28\DLT.V280xproj28.Fixture.pas',
   DLT.V280xproj28.Callers in 'areas\v280xproj28\DLT.V280xproj28.Callers.pas',
+  DLT.V280xproj28.Servers in 'areas\v280xproj28\DLT.V280xproj28.Servers.pas',
   DLT.Area.V270console27 in 'areas\v270console27\DLT.Area.V270console27.pas',
   DLT.V270console27.Show in 'areas\v270console27\DLT.V270console27.Show.pas',
   DLT.V270console27.Rows in 'areas\v270console27\DLT.V270console27.Rows.pas',

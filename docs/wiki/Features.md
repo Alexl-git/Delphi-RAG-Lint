@@ -558,7 +558,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 |---|---|---|
 | [DL Console (stand-alone window)](dl-console) | `dl-console.exe` | experimental |
 | [DL Console: MCP tools tab](dl-console-mcp-tab) | `dl-console.exe` (MCP tools) | experimental |
-| [drag-lint Callers (dockable)](drag-lint-Callers-dockable) | drag-lint > drag-lint Callers (dockable); View > Tool Windows > drag-lint Callers; `lsp draglint/callView`; `lsp draglint/callViewLevel`; `lsp draglint/callViewUses`; `lsp draglint/callViewReach` |  |
+| [drag-lint Callers (dockable)](drag-lint-Callers-dockable) | drag-lint > drag-lint Callers (dockable); View > Tool Windows > drag-lint Callers; `lsp draglint/callView`; `lsp draglint/callViewLevel`; `lsp draglint/callViewUses`; `lsp draglint/callViewReach`; `lsp draglint/callViewGroup` |  |
 | [drag-lint Graph (dockable)](drag-lint-Graph-dockable) | drag-lint > drag-lint Graph (dockable); `drag_lint_graph.exe` |  |
 | [drag-lint Graph](drag-lint-Graph) | View > Tool Windows > drag-lint Graph |  |
 | [drag-lint Options](drag-lint-Options) | drag-lint > drag-lint Options... |  |

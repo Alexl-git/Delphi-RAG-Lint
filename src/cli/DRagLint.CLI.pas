@@ -137,6 +137,7 @@ uses
   , DRagLint.CLI.CallGraph { call-graph verbs: find-callees / call-path / call-graph / reverse-calltree / butterfly (v1511 SPLIT) }
   , DRagLint.CLI.Flow { flow: what can run after a routine (2.7) }
   , DRagLint.CLI.Wiring { wiring / implementors / impact / surface verbs (v1511 SPLIT) }
+  , DRagLint.CLI.GroupQuery { impact --group }
   , DRagLint.CLI.Format { purge-locals / format verbs (v1511 SPLIT) }
   , DRagLint.CLI.Support
   , DRagLint.CLI.QueryVerbs
@@ -1016,7 +1017,7 @@ begin
       Inc(i);
       Result.UsagesScope:= ParamStr(i);
     end
-    else if (A = '--group') and MatchText(Result.Command, ['usages', 'query']) and (i < ParamCount) then
+    else if (A = '--group') and MatchText(Result.Command, ['usages', 'query', 'impact']) and (i < ParamCount) then
     begin
       Inc(i);
       Result.UsagesGroup:= ParamStr(i);
@@ -2666,7 +2667,7 @@ begin
     else if Args.Command = 'todos'             then Result:= DoTodos           (Args)
     else if Args.Command = 'hover'             then Result:= DoHover           (Args)
     else if Args.Command = 'contrast-selftest' then Result:= DoContrastSelfTest
-    else if Args.Command = 'impact'            then Result:= if Args.AllProjects then DoImpactAllProjects(Args) else DoImpact(Args)
+    else if Args.Command = 'impact'            then Result:= if Args.UsagesGroup <> '' then DoImpactInGroup(Args) else if Args.AllProjects then DoImpactAllProjects(Args) else DoImpact(Args)
     else if Args.Command = 'implementors'      then Result:= DoImplementors    (Args)
     else if Args.Command = 'wiring'            then Result:= DoWiring          (Args)
     else if Args.Command = 'surface'           then Result:= DoSurface         (Args)

@@ -710,6 +710,8 @@ uses
   DRagLint.Query.CallView in '..\query\DRagLint.Query.CallView.pas',
   DRagLint.Query.CallerSites in '..\query\DRagLint.Query.CallerSites.pas',
   DRagLint.Query.GroupCallers in '..\query\DRagLint.Query.GroupCallers.pas',
+  DRagLint.Query.GroupImpact in '..\query\DRagLint.Query.GroupImpact.pas',
+  DRagLint.Query.GroupMcp in '..\query\DRagLint.Query.GroupMcp.pas',
   DRagLint.Index.ProjectGroup in '..\index\DRagLint.Index.ProjectGroup.pas',
   DRagLint.Query.CallerWalk in '..\query\DRagLint.Query.CallerWalk.pas',
   DRagLint.LSP.HierarchyUtil in '..\lsp\DRagLint.LSP.HierarchyUtil.pas',

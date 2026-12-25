@@ -51,6 +51,22 @@ when `--db` was given or the manifest did not load.
 drag-lint impact --qname CustomerOrder.ICustomerOrder.Total --all-projects --depth 2
 ```
 
+## One answer for a group: `--group` (2.8)
+`--all-projects` prints a block for each project. `--group` puts them together: a shared routine that the client and the
+server both hold counts once.
+
+```
+drag-lint impact --qname uShared.Ping --group app --depth 3
+```
+
+The group is a name from the manifest, a `.groupproj`, or `all`, as for
+[query find-callers](query-find-callers). Each project is walked in its own index, and a routine stands on the nearest
+level that reaches it. The first level of an RTL, VCL or third-party routine is who calls it in your projects. The walk
+also goes through interfaces, address-of sites and form events, so its numbers can be higher than those of the verb over
+one index. Text shows the levels; `--format json` also has a row for each routine, with its file, line and indexes. An
+index that could not answer in full is said, and `complete` is false. Exit 0 when something is reached, 1 when nothing
+is, 2 when there is no such group.
+
 ## Reaching it in the IDE
 drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)...
 
@@ -67,4 +83,4 @@ This would report what is affected, up to 3 levels out, if the `Total`
 member of `TCustomerOrder` changes.
 
 ## MCP get_impact (GitHub #20)
-The MCP tool get_impact walks the same resolved callers as this verb, from the full qualified name, so its levels equal the CLI numbers. A qname that names no symbol in the database answers isError true (the CLI exits 1).
+The MCP tool get_impact walks the same resolved callers as this verb, from the full qualified name, so its levels equal the CLI numbers. A qname that names no symbol in the database answers isError true (the CLI exits 1). With the argument `group` it answers as `impact --group --format json` (2.8).

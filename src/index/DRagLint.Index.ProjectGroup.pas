@@ -55,6 +55,18 @@ function GroupProjectFiles(const pGroupFile: string): TArray<string>;
 /// <returns>The members; Error names the known groups when pGroup is none of them. Nothing is opened: a DbPath may not exist.</returns>
 function ResolveProjectGroup(const pManifest: TIndexManifest; const pGroup, pPlatform, pConfigPath: string): TProjectGroup;
 
+/// <summary>Reads the manifest that names the groups.</summary>
+/// <param name="pConfigPath">A manifest file, or '' for the one in force here (beside the exe, with the one of the current folder).</param>
+/// <param name="pManifest">The manifest; empty when it was not read.</param>
+/// <returns>Why it could not be read; ''.</returns>
+function LoadGroupManifest(const pConfigPath: string; out pManifest: TIndexManifest): string;
+
+/// <summary>The group of the manifest a project's index belongs to.</summary>
+/// <param name="pManifest">The manifest in force.</param>
+/// <param name="pDbPath">The index.</param>
+/// <returns>The first group with a section of this index; '' when no group names it.</returns>
+function GroupOfIndex(const pManifest: TIndexManifest; const pDbPath: string): string;
+
 implementation
 
 uses
@@ -202,6 +214,28 @@ begin
   for var Item in Plan.Items do
     if Item.Mode = smLibrary then
       AddMember(Result, SectionMember(Item, pConfigPath));
+end;
+
+function LoadGroupManifest(const pConfigPath: string; out pManifest: TIndexManifest): string;
+begin
+  pManifest:= Default(TIndexManifest);
+  try
+    pManifest:= if pConfigPath <> '' then TManifestIO.ParseText(TSourceFile.ReadAllText(pConfigPath), ExtractFilePath(TPath.GetFullPath(pConfigPath)))
+      else TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
+    Result:= if pManifest.LoadError <> '' then pManifest.LoadError else TManifestIO.Validate(pManifest);
+  except
+    on E: Exception do
+      Result:= E.Message;
+  end;
+end;
+
+function GroupOfIndex(const pManifest: TIndexManifest; const pDbPath: string): string;
+begin
+  Result:= '';
+  for var Group in pManifest.Groups do
+    for var Member in ResolveProjectGroup(pManifest, Group.Name, '', '').Members do
+      if not Member.IsLibrary and SameText(Member.DbPath, ExpandFileName(pDbPath)) then
+        Exit(Group.Name);
 end;
 
 end.

@@ -275,6 +275,8 @@
         <DCCReference Include="..\query\DRagLint.Query.CallView.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallerSites.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.GroupCallers.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.GroupImpact.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.GroupMcp.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.ProjectGroup.pas"/>
         <DCCReference Include="DRagLint.CLI.GroupQuery.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallerWalk.pas"/>

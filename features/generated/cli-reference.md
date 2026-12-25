@@ -1450,6 +1450,7 @@ drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platf
 | `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
 | `--format` |  |  |  |
 | `--all-projects` |  |  |  |
+| `--group` | `<name\|x.groupproj\|all>` | the levels of callers over a group of projects: a group of the manifest, a .groupproj, or all project sections; a routine that two indexes hold counts once. |  |
 | `--platform` | `win32\|win64` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--config` | `<manifest>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 

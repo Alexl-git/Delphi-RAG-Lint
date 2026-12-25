@@ -8,10 +8,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### IDE plugin and DL Console
 - **New window `drag-lint > drag-lint Callers (dockable)`: it follows the caret** and shows who calls the routine under it (a tree that opens level by level, with calls through an interface and form events), what it calls, where it is used, and which form events and tests reach it. One click opens the line. **Pin** stops following. The view says when the index is older than the source, and "none found" is not "not indexed".
 - DL Console has the same view: page **Calls** of the Current file tab. It replaces the pages Callers and Callees.
-- `lsp` answers four new requests: `draglint/callView`, `draglint/callViewLevel`, `draglint/callViewUses` and `draglint/callViewReach`.
+- **The callers view looks into the other projects.** When the manifest has a group with the project, the branch "Callers in all projects of the group" lists who calls the symbol in each of them, also when it is an RTL, VCL or third-party routine. Each row names its projects.
+- `lsp` answers five new requests: `draglint/callView`, `draglint/callViewLevel`, `draglint/callViewUses`, `draglint/callViewReach` and `draglint/callViewGroup`.
 
 ### Command line
 - **`query find-callers --group <name|x.groupproj|all>`: one question over several projects.** Who calls this routine of a shared unit in the client, the server and the tools, and who calls this RTL, VCL or third-party routine in all of them. Each row names the indexes that hold it, a caller that two indexes hold counts once, and an index that is missing, stale or built without the library is said, with the command that repairs it. `--in`, `--line` and `--col` ask about the symbol at a place, so a call leads to its declaration in the library.
+- **`impact --group <name|x.groupproj|all>`**: the levels of callers over all projects of a group in one list; a routine that two indexes hold counts once. `--all-projects` still prints one block for each section.
+- The MCP tools `find_callers` and `get_impact` take `group` and answer the same.
 - The manifest can name groups of projects: `"indexes": {"groups": {"app": ["Client", "Server"]}}`.
 
 ## v2.7.0 -- unreleased
