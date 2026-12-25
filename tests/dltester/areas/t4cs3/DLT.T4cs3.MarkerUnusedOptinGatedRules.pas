@@ -69,7 +69,7 @@ begin
   var Gated: TStringList:= nil;
   var OnIds: TStringList:= nil;
   try
-    Gated:= Ids(TFile.ReadAllText(TDLPaths.Repo('src\lint\DRagLint.Lint.ProjectRules.pas')), 'OptedIn\(''([a-z-]+)''\)');
+    Gated:= Ids(TFile.ReadAllText(TDLPaths.Repo('src\lint\DRagLint.Lint.ProjectRules.pas')), '(?:OptedIn|DueOpt)\(''([a-z-]+)''\)');
     FRec.Add(ID_IDS, Gated.Count >= MIN_GATED_IDS, 'count=' + IntToStr(Gated.Count));
     var Cli: string:= TDLPaths.CliSource;
     var OnDecl: TMatch:= TRegEx.Match(Cli, 'LINT_FILE_OPTIN_ON\s*:\s*array\[[^\]]*\]\s*of\s*string\s*=\s*\(([^)]*)\)');
