@@ -2380,7 +2380,9 @@ each surviving finding is explicitly justified.** "I'll clean it later" and
 
 1. **Refresh the index for what you changed** - a lint run against a stale index
    is a lint of code that no longer exists (since 2.4 `lint` / `lint-all` refresh a stale writable
-   project index themselves and print `notice: stale-index`; `--no-reindex` turns that off):
+   project index themselves and print `notice: stale-index`; `--no-reindex` turns that off;
+   since 2.8 they also finish an index run that was stopped, and a full read has no time limit:
+   pass `--reindex-limit <seconds>` when your tool call must return; the next run goes on):
    `drag-lint index --project <file.dproj> --db <db>`  (incremental; never a full rescan). NOT `index <dir> --db <projectDb>` -- that silently widens a project DB into a directory DB.
 2. **Run BOTH scopes.** `lint <file>` is a genuine SUBSET of `lint-all`:
    project-wide rules (unused-public-symbol, unused-unit-in-uses, the uses-edge

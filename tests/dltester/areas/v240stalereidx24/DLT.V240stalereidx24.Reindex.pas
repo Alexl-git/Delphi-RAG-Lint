@@ -9,8 +9,12 @@ unit DLT.V240stalereidx24.Reindex;
 /// s3 control: --no-reindex leaves the index as it was, keeps the 2.3 stale note and still prints the notice (reindexed false).
 /// s4 control: an up-to-date index is not reindexed and no notice is printed.
 /// s5 a read-only index file is never written: the notice says why it was not reindexed.
-/// s6 the refresh is announced before it runs (2.8), s7 and says when every file is read again.</summary>
-/// <remarks>7 tests. Fixture tests\fixtures\v240\stalereidx24 (StaleApp.dpr + uStale.pas), copied to a private temp
+/// s6 the refresh is announced before it runs (2.8), s7 and says when every file is read again.
+/// s8 a refresh that reads every file has no time limit and reports its progress; s9 --reindex-limit ends it and says what
+/// remains, the next lint goes on; s10 lint finishes an index run that was stopped, although no file changed on disk;
+/// s11 a bad --reindex-limit is refused; s12 the IDE plugin finds the notice of a refresh that did not end;
+/// s13 the refresh ends with a lint that is killed.</summary>
+/// <remarks>13 tests. Fixture tests\fixtures\v240\stalereidx24 (StaleApp.dpr + uStale.pas), copied to a private temp
 /// folder before any index or edit; every DB is a temp copy. In-process the engine home is set to the real engine exe,
 /// because the refresh starts a child engine from ParamStr(0). Category v240stalereidx24.</remarks>
 
@@ -38,6 +42,14 @@ type
     procedure MakeStale;
     /// <summary>True when the index holds the routine AddedLater.</summary>
     function IndexHoldsAddedLater: Boolean;
+    /// <summary>Adds MANY_UNITS units to the project, so that a full read takes a while with a delay per file.</summary>
+    procedure AddManyUnits;
+    /// <summary>Makes the index look as if extractor 1.0.0 had built all of it.</summary>
+    procedure MakeAllOld;
+    /// <summary>The value of a schema_meta key of the index.</summary>
+    function Meta(const pKey: string): string;
+    /// <summary>How many files of the index still carry the stamp of extractor 1.0.0.</summary>
+    function OldFiles: string;
   public
     /// <summary>Copies the fixture into a fresh temp folder.</summary>
     [Setup] procedure Setup;
@@ -57,6 +69,18 @@ type
     [Test] procedure S6_AnnouncedBeforeTheRefresh;
     /// <summary>s7: an index of another engine version is read again as a whole, and both lines say so.</summary>
     [Test] procedure S7_OtherEngineVersionReadsAll;
+    /// <summary>s8: when every file is read again the 10-minute limit does not apply, and stderr says how far it is.</summary>
+    [Test] procedure S8_FullReadHasNoLimitAndReportsProgress;
+    /// <summary>s9: --reindex-limit ends a full read, the notice says what remains, and the next lint goes on.</summary>
+    [Test] procedure S9_LimitSaysWhatRemains;
+    /// <summary>s10: an index run that was stopped is finished by the next lint, although no file changed on disk.</summary>
+    [Test] procedure S10_UnfinishedRunIsFinished;
+    /// <summary>s11: a --reindex-limit that is no whole number of seconds is refused with exit 2.</summary>
+    [Test] procedure S11_BadLimitRefused;
+    /// <summary>s12: the plugin shows the notice of a refresh that did not end, and nothing after one that did.</summary>
+    [Test] procedure S12_PluginFindsTheNotice;
+    /// <summary>s13: a lint that is killed takes its child index run with it, so nothing holds the index afterwards.</summary>
+    [Test] procedure S13_KilledLintLeavesNoIndexRun;
   end;
 
 implementation
@@ -64,9 +88,13 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  Winapi.Windows,
+  DragLint.Plugin.DiagList,
+  DLT.T4fs1.Sqlite,
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
+  DRagLint.Core.IndexRunState,
   DRagLint.Core.Interfaces,
   DRagLint.Core.Versions,
   DRagLint.Storage.SQLite;
@@ -79,6 +107,14 @@ const
   ALL_FILES = 'every file is read again';
   RUN_LIMIT_MS = 120000;
   ADDED = 'AddedLater';
+  LIMIT_VAR = 'DRAGLINT_TEST_REINDEX_TIMEOUT_MS';
+  DELAY_VAR = 'DRAGLINT_TEST_INDEX_FILE_DELAY_MS';
+  BEAT_VAR = 'DRAGLINT_LINT_HEARTBEAT_SECS';
+  MANY_UNITS = 20;
+  ALL_COUNT = 'of 22 file(s)'; { MANY_UNITS + uStale.pas + StaleApp.dpr }
+  LOCK_FREE_MS = 5000; { far less than the index run of S13 still has to do }
+  POLL_MS = 100;
+  OLD_STAMP = 'v=1.0.0';
   MTIME_STEP_S = 10; { seconds the edited unit's mtime moves on, past any timestamp granularity }
 
 function TDLTV240stalereidx24ReindexTest.NoticesFile: string;
@@ -267,6 +303,160 @@ begin
     'the announcement says that and why every file is read: ' + R.StdErr);
   Assert.IsFalse(R.StdErr.Contains('reindexed incrementally'), 'a full read is not called incremental: ' + R.StdErr);
   Assert.IsTrue(IndexHoldsAddedLater, 'the index holds ' + ADDED + ' after lint');
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.AddManyUnits;
+begin
+  var UsesLines: TArray<string>:= nil;
+  for var I: Integer:= 1 to MANY_UNITS do
+  begin
+    var Name: string:= Format('uMany%.2d', [I]);
+    TFile.WriteAllText(TPath.Combine(FTemp, Name + '.pas'), Format('unit %0:s;' + sLineBreak + 'interface' + sLineBreak + 'procedure Run%0:s;' + sLineBreak +
+      'implementation' + sLineBreak + 'procedure Run%0:s;' + sLineBreak + 'begin' + sLineBreak + 'end;' + sLineBreak + 'end.' + sLineBreak, [Name]), TEncoding.ASCII);
+    UsesLines:= UsesLines + [Format('%0:s in ''%0:s.pas'',', [Name])];
+  end;
+  var Source: string:= TFile.ReadAllText(Dpr);
+  var At: Integer:= Source.IndexOf('uStale in ');
+  Assert.IsTrue(At > 0, 'premise: the fixture program lists uStale');
+  TFile.WriteAllText(Dpr, Source.Insert(At, string.Join(sLineBreak + '  ', UsesLines) + sLineBreak + '  '), TEncoding.ASCII);
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.MakeAllOld;
+begin
+  var Stamp: string:= Meta(INDEXER_FINGERPRINT_META_KEY);
+  Stamp:= OLD_STAMP + Stamp.Substring(Stamp.IndexOf(';'));
+  TT4fSqlite.Exec(Db, Format('UPDATE schema_meta SET value=''%s'' WHERE key=''%s''', [Stamp, INDEXER_FINGERPRINT_META_KEY]));  // dl:ok sql-injection-format@2060 -- REVIEWED 2026-12-25 PALGAP28: a test writes its own scratch index; the values are constants and the stamp it has just read
+  TT4fSqlite.Exec(Db, Format('UPDATE files SET indexed_at_fingerprint=''%s''', [Stamp]));  // dl:ok sql-injection-format@fe56 -- REVIEWED 2026-12-25 PALGAP28: a test writes its own scratch index; the values are constants and the stamp it has just read
+end;
+
+function TDLTV240stalereidx24ReindexTest.Meta(const pKey: string): string;
+begin
+  Result:= TT4fSqlite.Scalar(Db, Format('SELECT value FROM schema_meta WHERE key=''%s''', [pKey]));
+end;
+
+function TDLTV240stalereidx24ReindexTest.OldFiles: string;
+begin
+  Result:= TT4fSqlite.Scalar(Db, Format('SELECT COUNT(*) FROM files WHERE indexed_at_fingerprint LIKE ''%s;%%''', [OLD_STAMP]));
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.S8_FullReadHasNoLimitAndReportsProgress;
+var
+  R: TDLRunResult;
+begin
+  AddManyUnits;
+  IndexProject;
+  MakeStale;
+  MakeAllOld;
+  SetEnvironmentVariable(LIMIT_VAR, '3000');
+  SetEnvironmentVariable(DELAY_VAR, '400');
+  SetEnvironmentVariable(BEAT_VAR, '1');
+  try
+    R:= TDLEngine.Run(['lint', UnitFile, '--db', Db], FTemp);
+  finally
+    SetEnvironmentVariable(LIMIT_VAR, nil);
+    SetEnvironmentVariable(DELAY_VAR, nil);
+    SetEnvironmentVariable(BEAT_VAR, nil);
+  end;
+  Assert.AreEqual('', R.Escaped, 'no exception escapes the CLI');
+  Assert.IsFalse(R.StdErr.Contains('did not finish within'), 'a full read is not cut off: ' + R.StdErr);
+  Assert.IsTrue(R.StdErr.Contains('reindexed completely'), 'it runs to its end: ' + R.StdErr);
+  Assert.IsTrue(R.StdErr.Contains('no time limit') and R.StdErr.Contains('index --project'), 'the announcement says so and names the command: ' + R.StdErr);
+  Assert.IsTrue(R.StdErr.Contains(ALL_COUNT + ' read, '), 'progress: files done of all files: ' + R.StdErr);
+  Assert.AreEqual('0', OldFiles, 'every file was read again');
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.S9_LimitSaysWhatRemains;
+var
+  R: TDLRunResult;
+begin
+  AddManyUnits;
+  IndexProject;
+  MakeStale;
+  MakeAllOld;
+  SetEnvironmentVariable(DELAY_VAR, '1500');
+  try
+    R:= TDLEngine.Run(['lint', UnitFile, '--db', Db, '--reindex-limit', '10'], FTemp);
+  finally
+    SetEnvironmentVariable(DELAY_VAR, nil);
+  end;
+  Assert.AreEqual('', R.Escaped, 'no exception escapes the CLI');
+  Assert.IsFalse(R.StdErr.Contains('no time limit'), 'nothing promises more time than the flag gives: ' + R.StdErr);
+  Assert.IsTrue(R.StdErr.Contains('NOT reindexed (stopped after 10 s') and R.StdErr.Contains(ALL_COUNT + ' are read and stay') and R.StdErr.Contains(' remain'),
+    'the notice says what is done and what remains: ' + R.StdErr);
+  Assert.AreNotEqual('0', OldFiles, 'premise: the first lint left files unread');
+  R:= TDLEngine.Run(['lint', UnitFile, '--db', Db], FTemp);
+  Assert.IsTrue(R.StdErr.Contains('reindexed completely'), 'the next lint goes on: ' + R.StdErr);
+  Assert.AreEqual('0', OldFiles, 'and reads the rest');
+  Assert.AreEqual('', Meta(INDEX_RUN_STATE_META_KEY), 'and the index is complete');
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.S10_UnfinishedRunIsFinished;
+const
+  MARK = '[{"target":"x","command":"drag-lint index","started":1700000000,"phase":"files","files_done":1,"files_total":2,"total_is_min":false}]';
+var
+  R: TDLRunResult;
+begin
+  IndexProject;
+  TT4fSqlite.Exec(Db, Format('INSERT OR REPLACE INTO schema_meta(key,value) VALUES(''%s'',''%s'')', [INDEX_RUN_STATE_META_KEY, MARK]));  // dl:ok sql-injection-format@8fa1 -- REVIEWED 2026-12-25 PALGAP28: a test writes its own scratch index; the values are constants and the stamp it has just read
+  R:= TDLEngine.Run(['lint', UnitFile, '--db', Db, '--no-reindex'], FTemp);
+  Assert.IsTrue(R.StdErr.Contains('is INCOMPLETE'), 'control: the index reads as incomplete: ' + R.StdErr);
+  Assert.AreNotEqual('', Meta(INDEX_RUN_STATE_META_KEY), 'control: --no-reindex leaves the index as it is');
+  R:= TDLEngine.Run(['lint', UnitFile, '--db', Db], FTemp);
+  Assert.AreEqual('', R.Escaped, 'no exception escapes the CLI');
+  Assert.IsTrue(R.StdErr.Contains(NOTICE) and R.StdErr.Contains('did not finish (at least 1 of 2 file(s) were done)') and R.StdErr.Contains(STARTS),
+    'the notice says why the index is refreshed: ' + R.StdErr);
+  Assert.AreEqual('', Meta(INDEX_RUN_STATE_META_KEY), 'lint finished the run');
+  Assert.IsFalse(R.StdErr.Contains('is INCOMPLETE'), 'so it does not lint an incomplete index: ' + R.StdErr);
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.S11_BadLimitRefused;
+const
+  EXIT_USAGE = 2;
+var
+  R: TDLRunResult;
+begin
+  IndexProject;
+  for var Bad: string in TArray<string>.Create('ten', '-5') do
+  begin
+    R:= TDLEngine.Run(['lint', UnitFile, '--db', Db, '--reindex-limit', Bad], FTemp);
+    Assert.AreEqual(EXIT_USAGE, R.ExitCode, Bad + ': ' + R.Both);
+    Assert.IsTrue(R.StdErr.Contains('--reindex-limit'), 'the flag is named: ' + R.Both);
+  end;
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.S13_KilledLintLeavesNoIndexRun;
+begin
+  AddManyUnits;
+  IndexProject;
+  MakeStale;
+  MakeAllOld;
+  SetEnvironmentVariable(DELAY_VAR, '1500');
+  try
+    var Lint: TDLAsyncProcess:= TDLAsyncProcess.Start(TDLPaths.EngineExe, ['lint', UnitFile, '--db', Db], FTemp);
+    try
+      while Lint.Running and (Lint.ElapsedMs < RUN_LIMIT_MS) and not IndexRunIsLive(Db) do Sleep(POLL_MS);
+      Assert.IsTrue(IndexRunIsLive(Db), 'premise: the child index run writes the index: ' + Lint.StdErrSoFar);
+      Lint.KillRoot; { the lint process only, as Task Manager or a closed terminal does }
+      var Killed: UInt64:= GetTickCount64;
+      while IndexRunIsLive(Db) and (GetTickCount64 - Killed < LOCK_FREE_MS) do Sleep(POLL_MS);
+      Assert.IsFalse(IndexRunIsLive(Db), 'the child index run ended with lint');
+      Assert.AreNotEqual('0', OldFiles, 'control: it was ended, it had not finished');
+    finally
+      Lint.Free;
+    end;
+  finally
+    SetEnvironmentVariable(DELAY_VAR, nil);
+  end;
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.S12_PluginFindsTheNotice;
+const
+  HEAD = 'stale-index -- 1 of 9 indexed file(s) had changed since the index was built; ';
+  STOPPED = HEAD + 'NOT reindexed (stopped after 600 s: 5 of 9 file(s) are read and stay, 4 remain): findings may describe the code as it was.';
+begin
+  Assert.AreEqual(STOPPED, NotReindexedNotice('lint-all: 5 of 9 file(s) read, 55% refreshing the index' + sLineBreak + 'drag-lint: notice: ' + STOPPED + sLineBreak + '3 finding(s)'));
+  Assert.AreEqual('', NotReindexedNotice('drag-lint: notice: ' + HEAD + 'reindexed completely before linting (x).' + sLineBreak + '3 finding(s)'), 'a refresh that ended needs no word');
+  Assert.AreEqual('', NotReindexedNotice('3 finding(s)'));
 end;
 
 initialization

@@ -1,14 +1,16 @@
 unit DRagLint.CLI.StaleReindex;
 
 /// <summary>2.4 STALEREIDX24 (owner ruling, RAWBYTESAV24 Q1): before lint / lint-all reads a PROJECT index whose
-/// indexed files changed on disk, an incremental `index --project` refreshes it, so the run lints the code as it is
+/// indexed files changed on disk, or whose last index run did not finish, an incremental `index --project` refreshes it, so the run lints the code as it is
 /// and not as it was. `--no-reindex` opts out (frozen copies, measurements) and keeps the 2.3 behaviour. A refresh is
-/// announced on stderr before it starts (2.8), because it takes minutes when another engine version built the index. Either way one
+/// announced on stderr before it starts and says how far it is (2.8), because it takes minutes when another engine version built the
+/// index; such a full read has no time limit unless --reindex-limit gives one. An index run that was stopped is finished first, too (2.8):
+/// its files on disk may look unchanged while half of the index is old. Either way one
 /// stderr line `drag-lint: notice: stale-index -- ...` says what happened, and a --json run carries the same fact as a
 /// note row (rule "stale-index"; a notice, never a finding: no --fail-on, no baseline, no exit code).</summary>
 /// <remarks>Only a project index (scan_type project) whose project file is known (--project, or the one project
 /// source the index holds) and whose file can be written is refreshed; a library or folder index, an unknown project
-/// or a read-only file is only reported. The refresh is a CHILD engine (DRagLint.CLI.Common.ReindexOwnerProject), so
+/// or a read-only file is only reported. The refresh is a CHILD engine (DRagLint.CLI.Common.RefreshProjectIndex), so
 /// its progress never reaches this run's stdout. The MCP server and the LSP lint in-process and never come here:
 /// they only report. Not thread-safe: one CLI run at a time, like the rest of the CLI's run state.</remarks>
 
@@ -30,10 +32,10 @@ type
 
 /// <summary>Runs one lint verb, refreshing a stale project index first unless --no-reindex.</summary>
 /// <param name="pArgs">The verb's arguments: DbPath (else, with --project, the manifest's project index), ProjectPath,
-/// NoReindex, Fix, LibraryDbs.</param>
+/// NoReindex, ReindexLimit, Fix, LibraryDbs.</param>
 /// <param name="pVerb">'lint' or 'lint-all'; named in a failure line.</param>
 /// <param name="pRun">The verb itself.</param>
-/// <returns>pRun's exit code; the refresh never changes it.</returns>
+/// <returns>pRun's exit code; the refresh never changes it. 2 when --reindex-limit is no whole number of seconds.</returns>
 /// <remarks>A --fix run is not refreshed (its paths handle a stale file themselves). A failed child index is reported
 /// and the run lints the index as it is. The outcome is visible to StaleIndexNoteRows until pRun returns.</remarks>
 function RunWithStaleReindex(const pArgs: TArgs; const pVerb: string; const pRun: TStaleLintRun): Integer;
@@ -64,18 +66,20 @@ uses
   System.Classes,
   System.Generics.Collections,
   System.IOUtils,
+  DRagLint.Core.IndexRunState, // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
   DRagLint.Core.Versions, // dl:unit DRagLint.Core.Versions accepted -- the key of the stamp travels with the version compare
   DRagLint.Storage.SQLite,
   DRagLint.Index.Freshness,
   DRagLint.CLI.ConfigAnchor,
+  DRagLint.CLI.ReindexProgress,
   DRagLint.CLI.ConsumerDbs;
 
 type
   /// <summary>What the pre-lint freshness step found and did for one run.</summary>
   TStaleReindexOutcome = record
-    /// <summary>True when the project index had indexed files changed on disk at the start of the run.</summary>
+    /// <summary>True when the project index had indexed files changed on disk at the start of the run, or an unfinished index run.</summary>
     Stale    : Boolean;
     /// <summary>True when the child incremental index exited 0.</summary>
     Reindexed: Boolean;
@@ -91,11 +95,14 @@ type
     Reason   : string;
     /// <summary>The older extractor version that built the index: the refresh reads every file again then. '' = the changed files only.</summary>
     OldEngine: string;
+    /// <summary>What an index run that did not finish left, in words; '' = the last run finished, or one is writing the index now.</summary>
+    Unfinished: string;
     /// <summary>Wall time of the child index, ms.</summary>
     Ms       : Int64;
   end;
 
 const
+  EXIT_USAGE = 2;
   EXTRACTOR_LIMB = 'v='; { the first limb of the indexer stamp }
 
 var
@@ -110,17 +117,31 @@ var
 { What every stderr line of an outcome starts with. }
 function NoticeHead(const pOutcome: TStaleReindexOutcome): string;
 begin
+  if pOutcome.Unfinished <> '' then Exit(Format('drag-lint: notice: %s -- %s; ', [STALE_INDEX_NOTICE, pOutcome.Unfinished]));
   Result:= Format('drag-lint: notice: %s -- %d of %d indexed file(s) had changed since the index was built; ',
     [STALE_INDEX_NOTICE, pOutcome.Changed, pOutcome.Checked]);
 end;
 
-{ The line before the refresh: what starts now, why it may take long and how to skip it. }
-function RefreshStartsLine(const pOutcome: TStaleReindexOutcome): string;
+{ The --reindex-limit of the run in seconds, REINDEX_LIMIT_NONE for 0. Without the flag a refresh that may read every file has no limit
+  and any other one the default. False: the value is no whole number of seconds. }
+function TryReindexLimit(const pText: string; const pOutcome: TStaleReindexOutcome; out pLimitS: Integer): Boolean;
+begin
+  pLimitS:= if (pOutcome.OldEngine <> '') or (pOutcome.Unfinished <> '') then REINDEX_LIMIT_NONE else REINDEX_LIMIT_DEFAULT;
+  if pText = '' then Exit(True);
+  Result:= TryStrToInt(pText, pLimitS) and (pLimitS >= 0);
+  if pLimitS = 0 then pLimitS:= REINDEX_LIMIT_NONE;
+end;
+
+{ The line before the refresh: what starts now, why it may take long, how long it may take and how to skip it. }
+function RefreshStartsLine(const pOutcome: TStaleReindexOutcome; pLimitS: Integer): string;
 begin
   Result:= NoticeHead(pOutcome) + Format('reindexing now, before linting (index --project "%s" --db "%s"). ', [pOutcome.Project, pOutcome.Db]);
   if pOutcome.OldEngine <> '' then
     Result:= Result + Format('Extractor %s built this index and this engine has %s, so every file is read again: this can take minutes. ',
       [pOutcome.OldEngine, DRAGLINT_EXTRACTOR_VERSION]);
+  if (pOutcome.OldEngine <> '') or (pOutcome.Unfinished <> '') then
+    Result:= Result + (if pLimitS = REINDEX_LIMIT_NONE then 'There is no time limit; ' else Format('It ends after %d s (--reindex-limit); ', [pLimitS])) +
+      'what is read stays when it is stopped, and the next run goes on with the rest. To do it once without lint, run the index command above. ';
   Result:= Result + '--no-reindex lints the index as it is.';
 end;
 
@@ -130,7 +151,7 @@ begin
   if not pOutcome.Stale then Exit('');
   Result:= NoticeHead(pOutcome);
   if pOutcome.Reindexed then
-    Result:= Result + (if pOutcome.OldEngine = '' then 'reindexed incrementally' else 'reindexed completely') + Format(' before linting (index --project "%s" --db "%s", %d ms). ' +
+    Result:= Result + (if pOutcome.OldEngine <> '' then 'reindexed completely' else if pOutcome.Unfinished <> '' then 'that run was finished' else 'reindexed incrementally') + Format(' before linting (index --project "%s" --db "%s", %d ms). ' +
       '--no-reindex lints the index as it is.', [pOutcome.Project, pOutcome.Db, pOutcome.Ms])
   else
     Result:= Result + Format('NOT reindexed (%s): findings may describe the code as it was.', [pOutcome.Reason]);
@@ -182,7 +203,8 @@ begin
   if not Assigned(Store) then Exit;
   if not SameText(Store.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_PROJECT) then Exit;
   var Rep: TFreshnessReport:= ProbeIndexFreshness(Store, 1);
-  Result.Stale  := Rep.Verdict = fvStale;
+  if not IndexRunIsLive(pDb) then Result.Unfinished:= IndexRunReason(ParseIndexRunMarks(Store.GetMetaValue(INDEX_RUN_STATE_META_KEY)));
+  Result.Stale  := (Rep.Verdict = fvStale) or (Result.Unfinished <> '');
   Result.Changed:= Rep.Changed;
   Result.Checked:= Rep.Checked;
   var BuiltBy: string:= FingerprintVersionLimb(Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY), EXTRACTOR_LIMB);
@@ -191,36 +213,60 @@ begin
     Result.Project:= if TFile.Exists(pProject) then pProject else ProjectFileOfStore(Store);
 end;
 
+{ Runs the child index within pLimitS and prints how far it is; fills Reindexed, Ms and, when it failed, Reason. }
+procedure RunRefresh(const pArgs: TArgs; const pVerb: string; pLimitS: Integer; var pOutcome: TStaleReindexOutcome);
+begin
+  Writeln(ErrOutput, RefreshStartsLine(pOutcome, pLimitS));
+  Flush(ErrOutput); { a redirected stderr is written at the end of the run otherwise }
+  var Rx: TUsesReindex:= Default(TUsesReindex);
+  Rx.Project   := pOutcome.Project;
+  Rx.Db        := pOutcome.Db;
+  Rx.LibraryDbs:= pArgs.LibraryDbs;
+  Rx.LimitS    := pLimitS;
+  var Db: string:= pOutcome.Db;
+  Rx.OnBeat:= procedure(pSeconds: Int64)
+    begin
+      Writeln(ErrOutput, ReindexProgressLine(pVerb, Db, pSeconds));
+      Flush(ErrOutput);
+    end;
+  RefreshProjectIndex(Rx);
+  pOutcome.Ms:= Rx.Ms;
+  pOutcome.Reindexed:= Rx.Status = 'done';
+  if pOutcome.Reindexed then Exit;
+  Writeln(ErrOutput, 'drag-lint: ' + pVerb + ': reindex failed -- ' + Rx.Reason);
+  pOutcome.Reason:= 'the incremental index failed, see the line above';
+  if Rx.TimedOut and (Rx.Remains <> '') then
+    pOutcome.Reason:= Format('stopped after %d s: %s; the next run goes on with the rest', [Rx.Ms div MSecsPerSec, Rx.Remains]);
+end;
+
 { Decides and, when it may, refreshes; prints the notice. }
 function RefreshStaleIndex(const pArgs: TArgs; const pVerb: string): TStaleReindexOutcome;
 begin
   Result:= ProbeProjectIndex(ProjectIndexOf(pArgs), pArgs.ProjectPath);
   if not Result.Stale then Exit;
+  var LimitS: Integer;
+  TryReindexLimit(pArgs.ReindexLimit, Result, LimitS); { RunWithStaleReindex refused a bad one }
   var Why: string;
   if pArgs.NoReindex then
     Result.Reason:= '--no-reindex'
   else if Result.Project = '' then
     Result.Reason:= 'no project file is known for this index; pass --project <file.dproj>'
   else if IndexWritable(Result.Db, Why) then
-  begin
-    Writeln(ErrOutput, RefreshStartsLine(Result));
-    Flush(ErrOutput); { a redirected stderr is written at the end of the run otherwise }
-    var Started: UInt64:= TThread.GetTickCount64;
-    Result.Reindexed:= ReindexOwnerProject(Result.Project, Result.Db, pVerb, pArgs.LibraryDbs);
-    Result.Ms:= TThread.GetTickCount64 - Started;
-    if not Result.Reindexed then
-      Result.Reason:= 'the incremental index failed, see the line above';
-  end
+    RunRefresh(pArgs, pVerb, LimitS, Result)
   else
-  begin
     Result.Reason:= Why;
-  end;
   Writeln(ErrOutput, StaleIndexNoticeLine(Result));
 end;
 
 function RunWithStaleReindex(const pArgs: TArgs; const pVerb: string; const pRun: TStaleLintRun): Integer;
 begin
   GOutcome:= Default(TStaleReindexOutcome);
+  var LimitS: Integer;
+  if not TryReindexLimit(pArgs.ReindexLimit, GOutcome, LimitS) then
+  begin
+    Writeln(ErrOutput, Format('ERROR: --reindex-limit takes a whole number of seconds (0 = no limit), not "%s"', [pArgs.ReindexLimit]));
+    Exit(EXIT_USAGE);
+  end;
   if not pArgs.Fix then
     GOutcome:= RefreshStaleIndex(pArgs, pVerb);
   try
