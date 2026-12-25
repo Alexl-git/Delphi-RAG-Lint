@@ -20,7 +20,8 @@ uses
   System.Classes,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.DomainBind,
-  DRagLint.FieldRepo.OrmGen;  // dl:ok uses-global-census@d22d -- REVIEWED 2026-12-04 INT-166: ORMT2-C -- the test generator names the same u<T> units, so it reads OrmGen's own file-prefix constant instead of a copy
+  DRagLint.FieldRepo.OrmGen,
+  DRagLint.FieldRepo.OrmStreamForm;  // dl:ok uses-global-census@d22d -- REVIEWED 2026-12-04 INT-166: ORMT2-C -- the test generator names the same u<T> units, so it reads OrmGen's own file-prefix constant instead of a copy
 
 /// <summary>Plans repo gen-orm-tests: per table, one DUnitX unit Test.BinRoundTrip.&lt;T&gt;.pas and, for a table
 /// with a key, one unit Test.ServerLoad.&lt;T&gt;.pas, in pTestsDir.
@@ -66,7 +67,7 @@ uses
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@b07e -- REVIEWED 2026-12-24 SELFLZ26: trailing default keeps the callers without domain bindings unchanged
+  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@b07e -- REVIEWED 2026-12-24 SELFLZ26: trailing default keeps the callers without domain bindings unchanged
 
 implementation
 
@@ -637,7 +638,7 @@ end;
 
 { the test unit of table pTable (as stored) over the columns pFields (BinFields, none of kind obkUnknown); pExport =
   the unit exports TOrmFixture<T> (the table gets a SERVER test that uses it) }
-procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBinField>; pExport: Boolean; pLines: TStrings);  // dl:ok boolean-flag-parameter@66ba -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flag picks one of two emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
+procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBinField>; pExport, pBinaryOnly: Boolean; pLines: TStrings);  // dl:ok boolean-flag-parameter@66ba -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flag picks one of two emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
 var
   Ident, ClassName0, TestClass: string;
 begin
@@ -706,6 +707,8 @@ begin
   if pFields <> nil then
     pLines.Add(Format('  TDUnitX.RegisterTestFixture(TOrmObject%sTests);', [Ident]));
   AddLines(pLines, ['', 'end.']);
+  if pBinaryOnly then
+    OrmTestWithoutMStreams(pLines);
   StampMarkers(pLines);
 end;
 
@@ -853,7 +856,7 @@ begin
 end;
 
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
+  pSkipped: TStrings; const pDomainBinds: TArray<TOrmDomainBind>; pForm: TOrmFormOptions): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   Lines: TStringList;
@@ -883,7 +886,7 @@ begin
       end;
       Gap:= ServerTestGap(Fields);
       Lines.Clear;
-      GenerateOrmBinTest(T, Fields, Gap = '', Lines);
+      GenerateOrmBinTest(T, Fields, Gap = '', ofoBinaryObjects in pForm, Lines);
       Result:= Result + [OrmPlanFile(FileName, Lines)];
       { 1.67 ORM167: the SERVER Load test of a keyed table }
       FileName:= TPath.Combine(pTestsDir, SERVER_TEST_UNIT_PREFIX + T.Replace('$', '_') + TEST_FILE_EXT);

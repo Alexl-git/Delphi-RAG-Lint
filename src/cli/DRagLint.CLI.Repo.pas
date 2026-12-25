@@ -634,7 +634,7 @@ begin
   for I:= 1 to ParamCount do
   begin
     if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
-    if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and SameText(ParamStr(I), '--domain-bind') then Exit(ParamStr(I));
+    if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units']) then Exit(ParamStr(I));
     if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), ['--overwrite-edited', '--include-edited', '--fix-callers', '--tests-dir']) then
       Exit(ParamStr(I));
@@ -694,15 +694,19 @@ begin
     none clears it; written by --apply only }
   { 2.6 ORMBIND26: --domain-bind, checked against the repository by RunOrmGenVerb; --save keeps it too, also from gen-orm }
   Opt.DomainBinds:= CommandLineValues('--domain-bind');
-  Opt.SaveSetting:= CommandLineFlag('--save') and (MatchText(pSub, ['update-orm', 'gen-dataservice']) or (Opt.DomainBinds <> nil));
+  { 2.7 ORMBIN27: the generator without the MStreams form, and the public base units; RunOrmGenVerb checks the values }
+  Opt.StreamForm:= CommandLineValue('--stream-form', '');
+  Opt.BaseUnits:= CommandLineValue('--base-units', '');
+  var Savable: Boolean:= (Opt.DomainBinds <> nil) or (Opt.StreamForm + Opt.BaseUnits <> '');
+  Opt.SaveSetting:= CommandLineFlag('--save') and (MatchText(pSub, ['update-orm', 'gen-dataservice']) or Savable);
   if Opt.SaveSetting and SameText(pSub, 'gen-orm-tests') then
   begin
     Writeln(ErrOutput, 'repo ', pSub, ': --save belongs to gen-orm, update-orm and gen-dataservice');
     Exit(EXIT_FAIL);
   end;
-  if Opt.SaveSetting and (Opt.TimeStampBind = '') and (Opt.DomainBinds = nil) then
+  if Opt.SaveSetting and (Opt.TimeStampBind = '') and not Savable then
   begin
-    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting) or --domain-bind');
+    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting), --domain-bind, --stream-form or --base-units');
     Exit(EXIT_FAIL);
   end;
   Lines:= TStringList.Create;

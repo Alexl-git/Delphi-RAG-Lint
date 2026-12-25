@@ -179,6 +179,7 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// 'uses ?-X (kept: why)' for a removal it suggests but did not make.</param>
 /// <param name="pAddOnly">nil = refresh (remove and add). Otherwise (no index): nothing is removed and no 'uses ?-X'
 /// is reported; only a needed unit named here is added (the units the generator's own regions call).</param>
+/// <param name="pDrop">2.7: units that are removed in spite of pAddOnly, on the same evidence as with an index.</param>
 /// <returns>The unit text; byte-identical when nothing changes.</returns>
 /// <remarks>
 /// Never removed although no identifier names it: a unit linked for its initialization (FireDAC.Phys*, the FireDAC
@@ -209,7 +210,7 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
-  out pChanges: TArray<string>; const pAddOnly: TArray<string> = nil): string;  // dl:ok default-parameter@8b47 -- REVIEWED 2026-12-22 v240 ORMGEN24: nil = the 2.3 behaviour every existing caller (and the v171updateorm tests) relies on; only update-orm without an index passes a list
+  out pChanges: TArray<string>; const pAddOnly: TArray<string> = nil; const pDrop: TArray<string> = nil): string;  // dl:ok default-parameter@8b47 -- REVIEWED 2026-12-22 v240 ORMGEN24: nil = the 2.3 behaviour every existing caller (and the v171updateorm tests) relies on; only update-orm without an index passes a list
 
 implementation
 
@@ -1022,7 +1023,7 @@ begin
 end;
 
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
-  out pChanges: TArray<string>; const pAddOnly: TArray<string>): string;
+  out pChanges: TArray<string>; const pAddOnly, pDrop: TArray<string>): string;
 var
   Code, Own, AllCode: string;
   Intf, Impl: TUsesSpan;
@@ -1070,7 +1071,7 @@ var
     declare itself, named as a qualifier, or a unit nobody indexed }
   function MustKeep(const pUnit: string; const pNeed: TArray<string>): Boolean;
   begin
-    Result:= (Length(pAddOnly) > 0) or MatchText(pUnit, pNeed) or KeptAnyway(pUnit) or MatchText(pUnit, Keep);
+    Result:= ((Length(pAddOnly) > 0) and not MatchText(pUnit, pDrop)) or MatchText(pUnit, pNeed) or KeptAnyway(pUnit) or MatchText(pUnit, Keep);
     Result:= Result or Qualified(pUnit) or not UnitKnown(pUnit);
   end;
 

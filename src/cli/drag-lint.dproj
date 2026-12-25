@@ -803,6 +803,8 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUnitSet.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUses.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmStreamForm.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPublicBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmHeaders.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DataServiceGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Kinds.pas"/>
