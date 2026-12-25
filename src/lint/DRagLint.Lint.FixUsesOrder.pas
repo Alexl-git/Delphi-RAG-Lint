@@ -29,7 +29,6 @@ implementation
 
 uses
   System.SysUtils
-  , System.StrUtils
   , System.RegularExpressions
   , System.Generics.Collections
   , System.IOUtils
