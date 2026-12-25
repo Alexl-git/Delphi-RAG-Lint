@@ -3181,6 +3181,21 @@ type
     /// (`WriteOutputFile(P, G.Render)`), or a target whose type text cannot be read (dcc semantics: the
     /// target type decides; unknown stays a call, as before).</returns>
     function IsMemberProcValue(const ARef: TReference; ATargetId: Int64): Boolean;  // dl:ok query-name-with-effect@8ec1 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's memo caches (LinesOf), as IsAddressTakenProcedure
+    /// <summary>2.8 CTORCALL28: says of a member-access ref bound to a LIBRARY routine whether it runs the routine
+    /// (`X := TStringList.Create`, `if Dlg.Execute then`) or names it as a value (`@Dlg.Execute`): sets ExternalKind to
+    /// EXTERNAL_KIND_PARENLESS_CALL or EXTERNAL_KIND_PROC_VALUE.</summary>
+    /// <param name="ARef">The ref, just bound by the oracle.</param>
+    /// <param name="AEdge">Its answer; only ExternalKind changes. Left '' for a property or field, for a name followed by
+    /// an argument list, and where the overloads do not decide.</param>
+    /// <remarks>The writer drops the mark again when a `call` row stands at the same place.</remarks>
+    procedure MarkLibraryMemberCall(const ARef: TReference; var AEdge: TCallEdge);
+    /// <summary>2.8 CTORCALL28: the type of what the function at ARef is assigned to, when ARef is the whole right side
+    /// (`Dlg.OnAsk := Other.Execute;`): from the project, else from the library.</summary>
+    /// <param name="ARef">A member-access ref.</param>
+    /// <param name="ALine">Its source line.</param>
+    /// <param name="AType">The type as written, an alias of the library replaced by its text; '' when nobody knows it.</param>
+    /// <returns>False when ARef is not the whole right side of an assignment on one line.</returns>
+    function AssignedSlotType(const ARef: TReference; const ALine: string; out AType: string): Boolean;
     /// <summary>1.68 EXT168-PROCVAR: binds a `call` ref to the SLOT it calls through -- a local, parameter,
     /// field, property or own-unit var / typed const whose declared type is procedural
     /// (`vF(1)`, `pF(2)`, `FOnPing(Self)`, `pT[0].GetVal(1)`).</summary>
@@ -14616,6 +14631,90 @@ begin
   Result:= ParenlessIsProcValue(ARef, Lines, ARef.ReceiverText, RetType, if RetType <> '' then pvaEvery else pvaAny);
 end;
 
+function TCallResolver.AssignedSlotType(const ARef: TReference; const ALine: string; out AType: string): Boolean;
+begin
+  AType:= '';
+  var Before: string:= TrimRight(Copy(ALine, 1, ARef.StartCol - 1));
+  if EndsStr('.', Before) then Before:= TrimRight(Copy(Before, 1, Length(Before) - 1));
+  if not EndsText(ARef.ReceiverText, Before) then Exit(False);
+  Before:= TrimRight(Copy(Before, 1, Length(Before) - Length(ARef.ReceiverText)));
+  Result:= EndsStr(':=', Before) and EndsStatement(TrimLeft(StripLineComment(Copy(ALine, ARef.StartCol + Length(ARef.NameText), MaxInt))));
+  if not Result then Exit;
+  var Lhs: string:= TrimRight(Copy(Before, 1, Length(Before) - 2));
+  AType:= AssignedTypeText(ARef, Before, Lhs);
+  if AType = '' then
+  begin
+    var LeafStart: Integer:= Length(Lhs);
+    while (LeafStart >= 1) and IsIdentPart(Lhs[LeafStart]) do Dec(LeafStart);
+    Inc(LeafStart);
+    var Slot: TReference:= ARef;
+    Slot.NameText    := Copy(Lhs, LeafStart, MaxInt);
+    Slot.StartCol    := LeafStart;
+    Slot.EndCol      := LeafStart + Length(Slot.NameText);
+    Slot.ReceiverText:= ExtractReceiverExpr(Before, LeafStart);
+    if (Slot.NameText = '') or (Slot.ReceiverText = '') then Exit;
+    var Text: TRcvTypeText;
+    var TypeId: Int64:= TypeReceiver(Slot, Slot.ReceiverText, Text);
+    FOracle.OwnUses:= FileOwnUses(ARef.FileId);
+    try
+      AType:= FOracle.BoundValueType(BindExternally(Slot, Slot.ReceiverText, TypeId, Text));
+    finally
+      FOracle.OwnUses:= nil;
+    end;
+  end;
+  var Alias: string:= FOracle.AliasText(AType, FileUsesUnits(ARef.FileId));
+  if Alias <> '' then AType:= Alias;
+end;
+
+{ True when one of the overloads can be called without arguments. }
+function AnyRunsWithoutArguments(AKind: TSymbolKind; const AForms: TArray<string>): Boolean;
+begin
+  Result:= False;
+  var Probe: TSymbol:= Default(TSymbol);
+  Probe.Kind:= AKind;
+  for var F: string in AForms do
+  begin
+    Probe.Signature:= F;
+    Result:= Result or IsParenlessCallable(Probe);
+  end;
+end;
+procedure TCallResolver.MarkLibraryMemberCall(const ARef: TReference; var AEdge: TCallEdge);
+const
+  GENERIC_CALL = '^\s*<[\w\s.,<>]*>\s*\(';
+var
+  Kind: TSymbolKind;
+begin
+  if (AEdge.ExternalTarget = '') or (AEdge.ExternalKind <> '') or not SameText(ARef.Kind, 'member-access') then Exit;
+  var Lines: TStringList:= LinesOf(ARef.FileId);
+  if (Lines = nil) or FileIsStale(ARef.FileId) or (ARef.StartLine < 1) or (ARef.StartLine > Lines.Count) then Exit;
+  var After: string:= Copy(Lines[ARef.StartLine - 1], ARef.StartCol + Length(ARef.NameText), MaxInt);
+  if TrimLeft(After).StartsWith('(') then Exit;
+  var Forms: TArray<string>:= FOracle.BoundRoutineForms(AEdge.ExternalTarget, Kind);
+  if Length(Forms) = 0 then Exit;
+  if TrimLeft(After).StartsWith('<') and TRegEx.IsMatch(After, GENERIC_CALL) then
+  begin
+    { `TArray.Sort<Integer>(Rest)`: the parser gives a call with type arguments no `call` row }
+    AEdge.ExternalKind:= EXTERNAL_KIND_PARENLESS_CALL;
+    Exit;
+  end;
+  var RetType: string:= SignatureReturnType(Forms[0]);
+  var IsValue: Boolean:= ParenlessIsProcValue(ARef, Lines, ARef.ReceiverText, RetType, if RetType <> '' then pvaEvery else pvaAny);
+  var Runs: Boolean:= Kind in [skConstructor, skDestructor];
+  if not IsValue and not Runs and (RetType <> '') then
+  begin
+    { a function of the library: only the type of the target tells a call from the function itself }
+    var SlotType: string;
+    if AssignedSlotType(ARef, Lines[ARef.StartLine - 1], SlotType) and not SameText(SlotType, RetType) then
+    begin
+      if SlotType = '' then Exit;
+      IsValue:= IsProceduralText(SlotType);
+    end;
+  end;
+  if IsValue then AEdge.ExternalKind:= EXTERNAL_KIND_PROC_VALUE
+  else if Runs or AnyRunsWithoutArguments(Kind, Forms) then AEdge.ExternalKind:= EXTERNAL_KIND_PARENLESS_CALL
+  else if RetType = '' then AEdge.ExternalKind:= EXTERNAL_KIND_PROC_VALUE; { a procedure in an expression is a value }
+end;
+
 function TCallResolver.BindProceduralSlot(const ACallRef: TReference; const AReceiver: string;
   ATypeId: Int64; var AEdge: TCallEdge): Boolean;
 var
@@ -18991,6 +19090,7 @@ begin
             and not ((Rcv = '') and BindBareIntrinsic(ACallRef, TypeId, Result)) then { 2.2 X6 (c): `Length(S)` }
       KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
     AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
+    MarkLibraryMemberCall(ACallRef, Result);
     { BindHead typed a head the project could not: that text is the fact now. }
     if (Result.ReceiverTypeText = '') and (RcvType.Text <> '') then
       Result.ReceiverTypeText:= RcvType.Text;

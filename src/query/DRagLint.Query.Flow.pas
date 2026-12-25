@@ -322,6 +322,7 @@ procedure TFlowGraph.AddCall(ARoutine: TPathRoutine; const ANode: TPathNode; con
   var AOutside: TFlowOutside);
 begin
   var LCall: TPathCall:= ARoutine.Calls[ANode.Call];
+  if LCall.IsProperty then Exit;  { AddAccessors has it, with the name of the property }
   var LBase: TFlowLink:= BaseOf(ARoutine, fkCall, ANode.Node);
   if ANode.InLambda then LBase.Note:= NOTE_LAMBDA;
   if LCall.TargetId <> 0 then

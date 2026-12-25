@@ -265,7 +265,7 @@ uses
   System.StrUtils,
   System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
-  FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Core.Interfaces,
+  FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Index.CallSites, DRagLint.Core.Interfaces,
   DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
   DRagLint.Query.CallPath, DRagLint.Query.UsesPath; // dl:unit DRagLint.Query.CallPath accepted -- the call-path default depth belongs to the query unit that walks it
 
@@ -428,7 +428,7 @@ begin
     Result:= AArgs.LibraryDbs[0];
 end;
 
-/// <summary>Lists the library-bound callees of one routine: its unresolved call refs that carry
+/// <summary>Lists the library-bound callees of one routine: its library calls without parentheses and its unresolved call refs that carry
 /// a stored external_target ("edge") or whose receiver_type_text the oracle binds against the
 /// open library right now ("oracle").</summary>
 /// <param name="AStore">The project store.</param>
@@ -443,7 +443,7 @@ end;
 procedure EmitExternalCallees(const AStore: ISymbolStore; AOracle: TLibraryOracle; ALibraryOpen: Boolean;
   ASymbolId: Int64; AJson: TJSONArray; var ATally: TExternalCalleeTally);
 begin
-  for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASymbolId) do
+  for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASymbolId) + LibraryCallsWithoutParentheses(AStore, ASymbolId) do  // dl:ok multiple-loop-jumps@bc10 -- REVIEWED 2026-12-25 CTORCALL28: each Continue is one call that cannot be bound; the loop is unchanged, only its source is wider
   begin
     var QName: string:= R.ExternalTarget;
     var Via  : string:= 'edge';

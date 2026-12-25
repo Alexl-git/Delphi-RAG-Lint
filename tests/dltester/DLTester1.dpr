@@ -1046,6 +1046,8 @@ uses
   DLT.V260callsonly26.CallsOnly in 'areas\v260callsonly26\DLT.V260callsonly26.CallsOnly.pas',
   DLT.Area.V270mcpcli27 in 'areas\v270mcpcli27\DLT.Area.V270mcpcli27.pas',
   DLT.V270mcpcli27.McpCli in 'areas\v270mcpcli27\DLT.V270mcpcli27.McpCli.pas',
+  DLT.Area.V280ctorcall28 in 'areas\v280ctorcall28\DLT.Area.V280ctorcall28.pas',
+  DLT.V280ctorcall28.CallSites in 'areas\v280ctorcall28\DLT.V280ctorcall28.CallSites.pas',
   DLT.Area.V270flow28 in 'areas\v270flow28\DLT.Area.V270flow28.pas',
   DLT.V270flow28.Flow in 'areas\v270flow28\DLT.V270flow28.Flow.pas',
   DLT.Area.V260idxfacts26 in 'areas\v260idxfacts26\DLT.Area.V260idxfacts26.pas',
