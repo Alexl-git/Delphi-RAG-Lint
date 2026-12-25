@@ -17717,6 +17717,36 @@
       }
     },
     {
+      "id": "v270-nil-use-and-hiding-rules",
+      "title": "Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Four opt-in rules: a use of a nil variable, a property that reads one field and writes another, a bare Free in finally, and a member that hides an inherited one",
+      "intro": "Read this to see when nil-then-used, property-reads-other-field, bare-free-in-finally and member-hides-ancestor-member report, which shapes stay silent, and why all four ship OFF.",
+      "help": {
+        "what": "Four lint rules, all OFF, warning, no automatic fix. `nil-then-used`: a variable used where it is nil on every path. `property-reads-other-field`: a property that reads one field and writes another that belongs to a different property. `bare-free-in-finally`: Free without a receiver in a finally section while a local object is not freed. `member-hides-ancestor-member`: a field, method or property with the name of a visible member of an ancestor or of the class a helper extends.",
+        "when": "Use the first three to find slips that compile and fail or leak at run time; they report seldom. Use member-hides-ancestor-member to review a class hierarchy: most findings are correct but many hidings are deliberate.",
+        "example": "drag-lint lint Demo.pas --db demo.sqlite --rule nil-then-used",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --enable `<id>` adds it to the default set. --db names the index; member-hides-ancestor-member and most nil-then-used findings need one. --json prints the findings as JSON. All four rules are OFF by default."
+      },
+      "wikiPage": "nil-use-and-hiding-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+      }
+    },
+    {
       "id": "v151-oo-rules",
       "title": "Object-model lint rules (Equals/hash, events, GUIDs, exports)",
       "group": "linting",
@@ -20681,7 +20711,7 @@
       "help": {
         "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row.",
         "when": "Use it when an all-rules run reported the same field twice, when a `dl:ok` marker did not silence the second row, or when a tool needs to know which rule wins.",
-        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (747 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
+        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (751 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
         "flags": "--json prints the rule table as JSON; each row has superseded_by when the rule is superseded, and notice: true for a run notice rather than a finding rule."
       },
       "wikiPage": "superseded-rules",
@@ -20838,7 +20868,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n747 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, 740 of them, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n751 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -44008,6 +44038,26 @@
         "wikiAnchor": "bare-except"
       },
       {
+        "id": "rule.bare-free-in-finally",
+        "title": "bare-free-in-finally",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Free without a receiver in a finally section frees Self, the local object of the method is left (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule bare-free-in-finally"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "bare-free-in-finally"
+      },
+      {
         "id": "rule.bare-reraise-outside-handler",
         "title": "bare-reraise-outside-handler",
         "group": "linting",
@@ -51548,6 +51598,26 @@
         "wikiAnchor": "member-could-be-private"
       },
       {
+        "id": "rule.member-hides-ancestor-member",
+        "title": "member-hides-ancestor-member",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Field, method or property hides a member of the same name of an ancestor or of the class a helper extends (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule member-hides-ancestor-member"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "member-hides-ancestor-member"
+      },
+      {
         "id": "rule.memory-op-count-exceeds-buffer",
         "title": "memory-op-count-exceeds-buffer",
         "group": "linting",
@@ -52366,6 +52436,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "nil-test-does-not-leave"
+      },
+      {
+        "id": "rule.nil-then-used",
+        "title": "nil-then-used",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Reference used where it is nil on every path: after X:= nil, in the then branch of X = nil (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nil-then-used"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nil-then-used"
       },
       {
         "id": "rule.nonminimal-bool",
@@ -53346,6 +53436,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "property-getter-with-effect"
+      },
+      {
+        "id": "rule.property-reads-other-field",
+        "title": "property-reads-other-field",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Property reads one field and writes another one that belongs to a different property (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule property-reads-other-field"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "property-reads-other-field"
       },
       {
         "id": "rule.property-references-itself",

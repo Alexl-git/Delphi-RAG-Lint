@@ -286,7 +286,7 @@ begin
   end;
 end;
 
-{ The class a helper extends: the type reference after or (a parent helper stands before it). }
+{ The class a helper extends: the type reference after 'for' (a parent helper stands before it). }
 function LastTypeRef(const AHelper: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
