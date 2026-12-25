@@ -112,8 +112,8 @@
     "version": "2.3.0"
   },
   "features/circular-uses-report-cycles-fix-plan.md": {
-    "hash": "27c09a6882fc18fd27320f866dadee04a7dce379a8a8fe4c3e6083bd20dd2c5f",
-    "version": "2.4.0"
+    "hash": "605e1fe0ac4bdd1deb3163e43b1c95fcd361f6d9624a0dfc3d913c88d9d1286f",
+    "version": "2.7.0"
   },
   "features/class-surface.md": {
     "hash": "afad1ff6e4960e326aef94afc3be6ac4d305e7c57e88d24d7491574b827647d9",
@@ -548,8 +548,8 @@
     "version": "2.7.0"
   },
   "features/find-dead-code.md": {
-    "hash": "f7e6e31b08b735db52c1902522136e49ab3cf3bce2b7679105dabd2ff7af057b",
-    "version": "2.6.0"
+    "hash": "1925e46f4be6cc84b17d4d8856b594cf62b95c19ec15a094b6e25ee4d3b5c028",
+    "version": "2.7.0"
   },
   "features/find-undocumented-public.md": {
     "hash": "bb70c9ea19386e3967570bffabcf1b9201cf88b89ac9c38f77d3d558962daec6",
@@ -980,8 +980,8 @@
     "version": "2.5.0"
   },
   "features/pp-profile.md": {
-    "hash": "40421136668786c23675cdcda81ee9037d2e583b49c8fa41c0f35dc76ea021a5",
-    "version": "2.5.0"
+    "hash": "9128cbce2829f8711f0fc30810907128b27b80ded305292ebb624293590a0e16",
+    "version": "2.7.0"
   },
   "features/pr-report.md": {
     "hash": "637b0e732004b65ddb8c87d431ce82bda82e3ff31a0a3f63f42edf7d5dd1e892",
@@ -1452,7 +1452,7 @@
     "version": "2.7.0"
   },
   "features/uses-audit-interface-impl-moves-unused-this-unit.md": {
-    "hash": "85f6c3772d6f0851ffe8e2ba1becf7e934bc8119bab6c0a3631dbe898ccb7e7b",
+    "hash": "bd6a429f4b8c79bb9bf99ceb0d04a7d4f231df9cb44665e39ab2d6d027db6853",
     "version": "2.7.0"
   },
   "features/uses-cleanup-preview-compiler-verified-this-unit.md": {
@@ -1468,7 +1468,7 @@
     "version": "2.6.0"
   },
   "features/uses-report-csv.md": {
-    "hash": "c59c6e6e4392934c9df5e7cbac4db08fd3612c1fc782a149ccb8f89fbc24f7cd",
+    "hash": "d2ea9a55cb32ee1dc8497b31fce765cc54156f4f3042cfef2ea243f2b142ca07",
     "version": "2.7.0"
   },
   "features/v151-app-rules.md": {
