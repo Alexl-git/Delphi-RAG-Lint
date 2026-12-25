@@ -565,6 +565,8 @@ uses
   DRagLint.Site.SourcePages in '..\site\DRagLint.Site.SourcePages.pas',
   DRagLint.Site.Chart in '..\site\DRagLint.Site.Chart.pas', { v160 lane SITE }
   DRagLint.Site.Wiki in '..\site\DRagLint.Site.Wiki.pas',
+  DRagLint.Site.Search in '..\site\DRagLint.Site.Search.pas',
+  DRagLint.Site.SearchScript in '..\site\DRagLint.Site.SearchScript.pas',
   DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }
   DRagLint.CLI.Communities in 'DRagLint.CLI.Communities.pas', { v210 G01 }
   DRagLint.CLI.GraphInteractive in 'DRagLint.CLI.GraphInteractive.pas', { v210 G10 }

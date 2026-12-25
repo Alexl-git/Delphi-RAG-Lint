@@ -478,7 +478,6 @@ begin
   Result:= Default(TSiteWikiPage);
   Result.Url:= SITE_INDEX_FILE;
   Result.Title:= FModel.Project + ' -- overview';
-  Result.HasSearch:= True;
   Result.Header:= '  <div class="crumbs">overview<span class="side">' + Link(SITE_MAP_FILE, 'map') + Link(SITE_REFERENCE_FILE, 'reference') +
     '</span></div>' + LF + '  <h1>' + HtmlEscape(if Facts.ReadmeTitle <> '' then Facts.ReadmeTitle else FModel.Project) + '</h1>' + LF +
     '  <div class="meta"><span>' + Counted(Length(FModel.Areas), 'area', 'areas') + '</span><span>' + Counted(Length(FModel.Units), 'unit', 'units') +
