@@ -156,7 +156,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**761 rules. 166 have an auto-fix. 546 are on by default.** 604 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**766 rules. 166 have an auto-fix. 546 are on by default.** 609 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -173,8 +173,8 @@ Rules, autofix, suppression markers and project-wide checks.
 | modernize | 14 | 10 |
 | naming | 16 | 10 |
 | other | 20 | 4 |
-| platform | 16 | 4 |
-| policy | 7 | - |
+| platform | 20 | 4 |
+| policy | 8 | - |
 | project-wide | 83 | 9 |
 | refactoring | 42 | 19 |
 | resource-lifetime | 29 | 9 |
@@ -182,7 +182,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 76 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **761** | **166** |
+| **Total** | **766** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -239,6 +239,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fix it](Fix-it) | Structure form: Fix it; `lint`; `uses-fix` |  |
 | [Fix tiers: certain, possible, suggestion](autofix-tiers) | `lint-all`; `lint-all`; `lint`; `rules` |  |
 | [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](fixed-array-counter-unchecked) | `lint` |  |
+| [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
 | [Form files that fail to load (lint rules)](dfm-load-rules) | `lint-all` |  |
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |
@@ -282,7 +283,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 761 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 766 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |

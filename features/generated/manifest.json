@@ -10318,6 +10318,52 @@
       }
     },
     {
+      "id": "v280-font-rules",
+      "title": "Fonts of Windows 11 and Office, and font files in the setup (OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.8.0",
+      "summary": "Reports fonts a PC may not have (Windows 11, Office, optional, in no Microsoft list) and font files that go out with the program; five OFF rules",
+      "intro": "Read this when your program runs on PCs other than your own: which fonts Windows 10 does not have, how to tell the rules what your PCs have, and what Microsoft says about shipping font files.",
+      "help": {
+        "what": "Five lint rules, all OFF by default, no automatic fix. font-needs-windows-11, font-needs-office, font-is-optional-in-windows and font-not-from-windows report the name of a font that a PC may not have: Windows then shows another font and the layout changes. font-file-shipped reports a font file in a resource, in an AddFontResource call or in an Inno Setup, NSIS or WiX script. Fonts the program looks for first are silent. This is not legal advice.",
+        "when": "Use them before you give a program to PCs you do not know, or when a form looks different at a customer.",
+        "example": "```text\ndrag-lint lint-all --project App.dproj --db App.sqlite --enable font-needs-windows-11,font-needs-office\n```\n\nTo replace a font in all forms and code: `drag-lint font-replace`.",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. Settings in drag-lint-lint.json: \"lowest_windows\" (10 or 11), \"office_installed\" (true or false), \"allowed_fonts\" (names, a * at the end is any rest)."
+      },
+      "wikiPage": "font-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --project <App.dproj> --db <db> --enable font-needs-windows-11,font-needs-office"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MainForm.pas --rule font-not-from-windows"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Does my program use fonts that Windows 10 does not have?",
+          "command": "drag-lint lint-all --project <App.dproj> --db <db> --rule font-needs-windows-11"
+        },
+        {
+          "ask": "Do we ship font files we may not ship?",
+          "command": "drag-lint lint-all --project <App.dproj> --db <db> --rule font-file-shipped"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-25",
+        "by": "ENGINE",
+        "build": "2.7.0",
+        "surfaceHash": "782f4a6961e94e93553af9f1d4db327f4fcc65fe1a4a61c2793eaa47988009a5"
+      }
+    },
+    {
       "id": "v151-dfma-rules",
       "title": "Form and unit consistency rules",
       "group": "linting",
@@ -21268,7 +21314,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n761 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n766 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -21461,10 +21507,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "3bb22b1e235759b416178eeef1ea0d6e57c5b4dfdcc44d56ac931480e2e24de8"
+        "build": "2.7.0",
+        "surfaceHash": "ebe0ff482f2334ba165fc186d07fa4461715f846ee831b009f029955ddd83187"
       }
     },
     {
@@ -31204,7 +31250,7 @@
       "status": "shipped",
       "since": "2.7.0",
       "summary": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through",
-      "intro": "Read this when you want fewer fonts in an application, one style for all forms, or the list of fonts your customers need. font-report reads text and binary .dfm files and the code, needs no index and works for a project that has only a .dpr. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only.",
+      "intro": "Read this when you want fewer fonts in an application, one style for all forms, or the list of fonts your customers need. font-report reads text and binary .dfm files and the code, needs no index and works for a project that has only a .dpr. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only, and says where each font comes from: Windows, Office or neither.",
       "help": {
         "what": "`drag-lint font-report --project <x.dproj>` lists every font the forms and the code of a project set: the number of units and places, the sizes and styles, and for each unit its fonts. A font that the source does not tell (computed, copied from another font, or left to the ancestor form) is listed too.",
         "when": "Use it before you reduce the number of fonts, unify the look of the forms, or tell a customer which fonts the application needs.",
@@ -31247,7 +31293,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag."]
+          "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -31261,6 +31307,10 @@
           "command": "drag-lint font-report --project <App.dproj> --places   (look for \"one place only\" and \"same as ... but for case or spaces\")"
         },
         {
+          "ask": "Which fonts come from Windows 11 or Office only?",
+          "command": "drag-lint font-report --project <App.dproj>   (column: comes from)"
+        },
+        {
           "ask": "Which fonts must be installed at the customer?",
           "command": "drag-lint sbom --project <App.dproj> --fonts --output <App.cdx.json>   (each font is an external component: needed, not delivered)"
         }
@@ -31269,8 +31319,8 @@
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "fe3b0ae9d65a8b747dfb94c10ed6af63deff045d2cc4d21e8c6b1e540f53de6a"
+        "build": "2.7.0",
+        "surfaceHash": "d91c021659d26ced646fbcb2f9eee3a8afc3b3ec4b0931f901676dee7de102cd"
       }
     },
     {
@@ -50036,6 +50086,106 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "float-loop-counter"
+      },
+      {
+        "id": "rule.font-file-shipped",
+        "title": "font-file-shipped",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A font file is linked into the program ($R), loaded by it (AddFontResource) or installed by its setup script: a font that comes with Window... (policy, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-file-shipped"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-file-shipped"
+      },
+      {
+        "id": "rule.font-is-optional-in-windows",
+        "title": "font-is-optional-in-windows",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages (platform, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-is-optional-in-windows"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-is-optional-in-windows"
+      },
+      {
+        "id": "rule.font-needs-office",
+        "title": "font-needs-office",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office... (platform, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-needs-office"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-needs-office"
+      },
+      {
+        "id": "rule.font-needs-windows-11",
+        "title": "font-needs-windows-11",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code names a font that is new in Windows 11 (Segoe UI Variable, Segoe Fluent Icons, Cascadia Code): on Windows 10 another font... (platform, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-needs-windows-11"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-needs-windows-11"
+      },
+      {
+        "id": "rule.font-not-from-windows",
+        "title": "font-not-from-windows",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form or code names a font that is in no list of Windows 10, Windows 11 or Office fonts: another maker's font, an own one or a typing error (platform, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule font-not-from-windows"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "font-not-from-windows"
       },
       {
         "id": "rule.for-bound-modified-in-body",

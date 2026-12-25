@@ -1,0 +1,3 @@
+// OLD_FONT RCDATA "fonts\verdana.ttf"
+TITLE_FONT RCDATA "fonts\\calibri.ttf"
+LOGO RCDATA "logo.png"

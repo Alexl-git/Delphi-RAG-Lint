@@ -960,6 +960,7 @@ begin
   Writeln('                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or');
   Writeln('                               without a name, never left out.');
   Writeln('                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.');
+  Writeln('                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.');
   Writeln('                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.');
   Writeln('                               --project reads the project''s own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.');
   Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
@@ -2641,6 +2642,7 @@ begin
     Writeln('                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or');
     Writeln('                               without a name, never left out.');
     Writeln('                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.');
+    Writeln('                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.');
     Writeln('                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.');
     Writeln('                               --project reads the project''s own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.');
     Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');

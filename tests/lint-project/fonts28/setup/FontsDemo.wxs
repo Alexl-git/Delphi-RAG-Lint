@@ -1,0 +1,4 @@
+<Wix>
+  <!-- <File Source="fonts\segoeui.ttf"/> -->
+  <File Id="F1" Source="..\fonts\segoeuib.ttf" TrueType="yes"/>
+</Wix>
