@@ -3335,6 +3335,14 @@ begin
   FillChar(GTaEntered, SizeOf(GTaEntered), 0);
 end;
 
+{ 2.8 PREC28-B: Cardinal(P) mod 16 asks for the alignment: the low half answers it on every platform. }
+function OnlyLowBitsUsed(const ACast: TTSNode): Boolean;
+begin
+  var Up: TTSNode:= ACast.Parent;
+  Result:= (not Up.IsNull) and (Up.NodeType = 'exprBinary') and (Up.ChildByField('operator').NodeType = 'kMod')
+    and (Up.ChildByField('lhs') = ACast);
+end;
+
 { PREC28-B: True when the byte offset stands in a conditional branch that only a 32-bit compiler builds: the part under
   a CPU32 / CPUX86 / WIN32 test, or the ELSE part of a CPU64 / CPUX64 / WIN64 test. A pointer fits an Integer there. }
 function InNarrowBranch(const ASrc: TBytes; AOffset: Cardinal): Boolean;
@@ -4419,7 +4427,7 @@ var
           begin
             A0:= Args.NamedChild(0);
             if (IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))))
-               and not InNarrowBranch(PF.RawSrc, N.StartByte) then
+               and not InNarrowBranch(PF.RawSrc, N.StartByte) and not OnlyLowBitsUsed(N) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
@@ -7191,6 +7199,14 @@ var
       Findings[Idx]:= F;
     end;
 
+    { Name := Name: both sides are the member of the object in the with. }
+    function GivenToItself(const AName: TTSNode): Boolean;
+    begin
+      var Up: TTSNode:= AName.Parent;
+      Result:= (not Up.IsNull) and (Up.NodeType = 'assignment')
+        and SameText(Trim(NodeStr(Up.ChildByField('lhs'))), Trim(NodeStr(Up.ChildByField('rhs'))));
+    end;
+
     procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@8280 -- REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     var
       Nm : string ;
@@ -7245,6 +7261,9 @@ var
       if (Hid = '') and Names.IsUnitVar(Nm, N.StartByte) then Hid:= 'the variable of this unit';   { 2.7 RULEFIX27 }
       if Hid = '' then Exit;                                    { silencer 3 }
       if Assigned(Layers[Win].Surface) and OnlyForeignNamesakeHas(Layers[Win].TypeName, Nm) then Exit;
+      { 2.8 PREC28-B: with TfmSearch.Create(nil) do ShowModal: the block is there to fill and use the new object. One that
+        gives a member its own value (Name := Name) keeps the finding. }
+      if TRegEx.IsMatch(Layers[Win].EntityText, '\.\s*Create\w*\s*(\(.*)?$', [roIgnoreCase, roSingleLine]) and not GivenToItself(N) then Exit;
 
       { ONE finding per with block, at the first hiding use site (1.61 FP-WITH;
         1.60 reported once per identifier, which on ORM3's generated Assign
@@ -10712,6 +10731,8 @@ var
         T:= LowerCase(NodeStr(N));
         if (T.Contains('.message')) or (T.Contains('.classname')) then Exit(True);
       end;
+      { 2.8 PREC28-B: Caption := SInvalidImage: the user reads it on the form }
+      if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^([\w.]+\.)?(Caption|SimpleText)$', [roIgnoreCase]) then Exit(True);
       { 2.8 PREC28-B: FErrorMessage := E.Message keeps the text in a field of the object }
       if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^F[A-Z]\w*$') and LowerCase(NodeStr(N)).Contains('.message') then Exit(True);
     end;
@@ -10719,7 +10740,7 @@ var
     begin
       T:= LowerCase(NodeStr(N));
       if (T.Contains('handleexception')) or (T.Contains('showexception'))
-         or (T.Contains('log')) or (T.Contains('report')) then Exit(True);
+         or (T.Contains('log')) or (T.Contains('report')) or (T.Contains('capture')) then Exit(True);
       { v(2026-08-10): a CONSOLE diagnostic is reporting, same as calling a
         routine with 'log' in its name. This rule already accepted log*/report*,
         but drag-lint is a CLI: its actual logging idiom is
@@ -10984,6 +11005,15 @@ var
     Result:= '';
     if AHandler.NodeType <> 'exceptionHandler' then Exit;
     M:= TRegEx.Match(NodeStr(AHandler), '^\s*on\s+([A-Za-z_]\w*)\s*:', [roIgnoreCase]);
+    if M.Success then Result:= LowerCase(M.Groups[1].Value);
+  end;
+
+  { 2.8 PREC28-B: exc := E; FilterException(exc): the other name of the exception object. }
+  function SecondName(const AHandler: TTSNode; const AVar: string): string;
+  begin
+    Result:= '';
+    if AVar = '' then Exit;
+    var M: TMatch:= TRegEx.Match(NodeStr(AHandler), '\b(\w+)\s*:=\s*' + AVar + '\s*;', [roIgnoreCase]);
     if M.Success then Result:= LowerCase(M.Groups[1].Value);
   end;
 
@@ -11279,7 +11309,7 @@ var
           PassesException above). }
         if HasExcept and (not Handled) then
           for H in HandlerNodes do
-            if PassesException(H, HandlerVar(H)) then
+            if PassesException(H, HandlerVar(H)) or PassesException(H, SecondName(H, HandlerVar(H))) then
             begin
               Handled:= True;
               Break;
@@ -12838,6 +12868,8 @@ var
     if Up.NodeType = 'assignment' then
     begin
       if Up.ChildByField('rhs').StartByte <> M.StartByte then Exit;
+      { FParser.OnGetVariable := GetVariable: an event takes the function itself }
+      if TRegEx.IsMatch(NodeStr(Up.ChildByField('lhs')), '(^|\.)F?On[A-Z]\w*\s*$') then Exit(True);
     end
     else if Up.NodeType <> 'exprArgs' then Exit;
     Name:= LowerCase(NodeStr(M));

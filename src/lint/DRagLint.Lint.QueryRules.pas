@@ -1714,7 +1714,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..42] of string = (
+  KNOWN_PREDICATES: array[0..43] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1722,7 +1722,7 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
-    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?');
+    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3609,6 +3609,27 @@ begin
   if not Name.IsNull and (Name.NodeType = 'identifier') then Result:= not IsOwnField(Name, ASource, NodeText(Name, ASource));
 end;
 
+{ (#not-enclosing-text? @cap "loop" "regex") / (#not-enclosing-text? @cap "header" "regex") -- 2.8 PREC28-B. Passes unless
+  the text of a loop around @cap, or the header of a routine around it, matches the regex: a loop that repaints on purpose,
+  a routine that is handed a task. }
+function EvalNotEnclosingText(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>): Boolean;
+const
+  ARGS_NEEDED = 4;  { op + @cap + kind + regex }
+begin
+  Result:= True;
+  if (Length(AArgs) < ARGS_NEEDED) or not AArgs[1].IsCapture then Exit;
+  var Up: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
+  var Loops: Boolean:= SameText(AArgs[2].StringValue, 'loop');
+  while not Up.IsNull do
+  begin
+    var Part: TTSNode:= Default(TTSNode);
+    if Loops and MatchStr(Up.NodeType, ['for', 'foreach', 'while', 'repeat']) then Part:= Up
+    else if not Loops and (Up.NodeType = 'defProc') then Part:= Up.ChildByField('header');
+    if not Part.IsNull and TRegEx.IsMatch(NodeText(Part, ASource), AArgs[High(AArgs)].StringValue) then Exit(False);
+    Up:= Up.Parent;
+  end;
+end;
+
 { (#not-in-closure? @cap) -- 2.8 PREC28-B. Passes when @cap stands in no anonymous method: the caller that gets such a body
   decides on which thread it runs (Parallel.Async, TTask.Run, CreateAnonymousThread). }
 function EvalNotInClosure(const AMatch: TTSQueryMatch; const AArgs: TArray<TPredicateArg>): Boolean;
@@ -3869,6 +3890,7 @@ begin
     Exit(EvalShape(AMatch, ASource, AArgs, ACache, Op));
   if Op = 'not-in-closure?' then Exit(EvalNotInClosure(AMatch, AArgs));
   if Op = 'not-own-field?' then Exit(EvalNotOwnField(AMatch, ASource, AArgs));
+  if Op = 'not-enclosing-text?' then Exit(EvalNotEnclosingText(AMatch, ASource, AArgs));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
   if (Op = 'declared-class-descends?') or (Op = 'not-declared-class-descends?') then

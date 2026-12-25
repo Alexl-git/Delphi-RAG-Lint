@@ -5638,15 +5638,17 @@ begin
     try, and the handler is not what keeps it live. The handler test below is
     unchanged, so a try whose handler ignores the name still reports
     (DLTester DLT.T4cs3.OverwriteBeforeReadPretry, LoopThenUnrelatedTry). }
-  Cur   := Unwrap(AAsg.NextNamedSibling);
+  { 2.8 PREC28-B: the walk stays on the statements themselves; the inside of `Beep;` has no next sibling. }
+  Cur   := AAsg.NextNamedSibling;
   Guard := 0;
   while (not Cur.IsNull) and (Guard < MAX_SIBLINGS_TO_TRY) and ((Cur.NodeType = 'assignment')
-    or ((Cur.NodeType <> 'try') and not ContainsWholeIdent(LowerCase(NodeStr(Cur, ASrc)), Nm))) do
+    or ((Unwrap(Cur).NodeType <> 'try') and not ContainsWholeIdent(LowerCase(NodeStr(Cur, ASrc)), Nm))) do
   begin
     if EndsStoreRun(AAsg, Cur, Nm, ASrc) then Exit;
-    Cur := Unwrap(Cur.NextNamedSibling);
+    Cur := Cur.NextNamedSibling;
     Inc(Guard);
   end;
+  Cur := Unwrap(Cur);
   if Cur.IsNull or (Cur.NodeType <> 'try') then Exit;
 
   SeenHandler := False;
@@ -5899,13 +5901,13 @@ begin
   Level := 0;
   while (not Anc.IsNull) and (Level < MAX_TRY_READ_CLIMB) do
   begin
-    Nxt   := Unwrap(Anc.NextNamedSibling);
+    Nxt   := Anc.NextNamedSibling;
     Guard := 0;
     while (not Nxt.IsNull) and (Guard < 512) do  // dl:ok magic-literal@ae06 -- REVIEWED 2026-11-21 SLZ-S04: literal 512; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     begin
       S := LowerCase(NodeStr(Nxt, ASrc));
       if ContainsWholeIdent(S, Nm) then Exit(True);
-      Nxt := Unwrap(Nxt.NextNamedSibling);
+      Nxt := Nxt.NextNamedSibling;
       Inc(Guard);
     end;
     { climb to the nearest ancestor statement that is itself an entry of a statement list }
@@ -5962,6 +5964,38 @@ begin
   Result := (Trim(ATypeText) = '') or IsInterfaceType(ATypeText, AStore, AFileId);
 end;
 
+{ 2.8 PREC28-B: `except Release := True; raise; end; finally if Release then ..`: the raise runs through the finally of
+  the try around it, a way the flow graph does not have. Only a store with a raise right behind it. }
+function ReadByOuterFinally(const AAsg: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result := False;
+  var After: TTSNode := AAsg.NextNamedSibling;
+  while (not After.IsNull) and ((After.NodeType = 'comment') or (After.NodeType = 'assignment')) do
+    After := After.NextNamedSibling;
+  if After.IsNull or not TRegEx.IsMatch(NodeStr(After, ASrc), '^\s*raise\b', [roIgnoreCase]) then Exit;
+  var Outer: TTSNode := AAsg.Parent;
+  while (not Outer.IsNull) and (Outer.NodeType <> 'defProc') and (Outer.NodeType <> 'lambda') do
+  begin
+    var InFinally: Boolean := False;
+    if Outer.NodeType = 'try' then
+      for var I: Integer := 0 to Outer.NamedChildCount - 1 do
+      begin
+        var Part: TTSNode := Outer.NamedChild(I);
+        if Part.NodeType = 'kFinally' then InFinally := Part.StartByte > AAsg.StartByte
+        else if InFinally and ContainsWholeIdent(LowerCase(NodeStr(Part, ASrc)), LowerCase(Trim(AName))) then Exit(True);
+      end;
+    Outer := Outer.Parent;
+  end;
+end;
+
+{ 2.8 PREC28-B: a part of the routine that this build leaves out (another branch of an IFDEF) uses the variable: the store is not
+  dead in the other builds. }
+function UsedInInactiveCode(const ARoutine: TTSNode; const AName, AFile: string): Boolean;
+begin
+  Result := (not ARoutine.IsNull) and ContainsWholeIdent(LowerCase(TAstParseCache.InactiveText(AFile,
+    Integer(ARoutine.StartPoint.Row) + 1, Integer(ARoutine.EndPoint.Row) + 1)), LowerCase(Trim(AName)));
+end;
+
 /// <summary>True when a store the liveness lattice calls DEAD carries a side
 /// effect the lattice cannot see, so reporting it would give wrong advice.</summary>
 /// <param name="AAsg">The assignment node under test.</param>
@@ -5991,6 +6025,7 @@ function StoreHasEffectLivenessCannotSee(const AAsg: TTSNode;
 begin
   Result := ProtectedByFollowingTry(AAsg, AName, ASrc)
          or OverwrittenInsideFollowingTry(AAsg, AName, ASrc)
+         or ReadByOuterFinally(AAsg, AName, ASrc)
          or ReleasesInterfaceRef(AAsg, ASrc, ATypeText, AStore, AFileId);
 end;
 
@@ -8134,7 +8169,8 @@ var
                     where the value is needed: silent. }
                   var Fate: TDeadStoreFate:= DeadStoreFate(Cfg, PF.Src, Vars, B, I, Tgt);
                   if (Fate <> dsfStoredOnSomeWays) and not StoredForTheCompiler(It.Node, PF.Src)
-                     and ((Fate = dsfStoredOnAllWays) or not ForgetsWhatWasFreed(It.Node, Vars.Get(Tgt).Name, PF.Src)) then
+                     and ((Fate = dsfStoredOnAllWays) or not ForgetsWhatWasFreed(It.Node, Vars.Get(Tgt).Name, PF.Src))
+                     and not UsedInInactiveCode(Cfg.RoutineNode, Vars.Get(Tgt).Name, AFile) then
                     Emit('overwrite-before-read', 'warning',
                       Format('Assignment to %s"%s" is %s (dead store).',
                         [if Vars.Get(Tgt).Kind = vkParamValue then 'value parameter ' else '',
@@ -8177,7 +8213,9 @@ var
             { 2.8 PREC28-B: an interface local that only takes over an object that exists already (`Keep := Conn;`) is
               written for its reference: it keeps the object alive and frees it at the end of the routine. }
             if (V.Kind = vkLocal) and AsgnAny[I] and (not ReadAny[I]) and (not V.Captured)
-               and not (IsInterfaceType(V.TypeText, AStore, AFileId) and HoldsReferenceOnly(Cfg.RoutineNode, PF.Src, V.Name)) then              Emit('write-only-local', 'info',
+               and not (IsInterfaceType(V.TypeText, AStore, AFileId) and HoldsReferenceOnly(Cfg.RoutineNode, PF.Src, V.Name))
+               and not UsedInInactiveCode(Cfg.RoutineNode, V.Name, AFile) then
+              Emit('write-only-local', 'info',
                 Format('Local "%s" is assigned but never read.', [V.Name]),
                 V.DeclLine, V.DeclCol)
             { v151 WID-FLOW: a by-value parameter that is stored to and never

@@ -948,7 +948,7 @@ begin
   if AMasked[I] = ';' then Exit(True);
   var Last: Integer:= I;
   while (I > 0) and CharInSet(AMasked[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
-  Result:= MatchText(Copy(AMasked, I + 1, Last - I), ['const', 'resourcestring']);
+  Result:= MatchText(Copy(AMasked, I + 1, Last - I), ['const', 'resourcestring', 'type']);
 end;
 
 function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;

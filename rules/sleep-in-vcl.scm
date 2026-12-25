@@ -25,4 +25,6 @@
  (#not-match? @ms "^0+$")
  (#eq? @fn "Sleep")
  (#not-in-closure? @warn)
+ ; 2.8 PREC28-B: a routine that is handed a task or a pipe of a task library runs in the background.
+ (#not-enclosing-text? @warn "header" "(?i):\\s*(IOmni\\w+|ITask|TTask|TThread|IPipeline\\w*)\\b")
  (#not-enclosing-class-descends? @warn "TThread"))

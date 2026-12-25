@@ -799,6 +799,7 @@ var
   Decls: TList<TLintFinding>;
   { const-casing: the family prefixes seen so far. The value is the one constant
     that carries the prefix, or '' once a second, different one does. }
+  GeneratedUnit: Integer;  { -1 = not asked yet; see IsGeneratedUnit }
   ConstFamilies: TDictionary<string, string>;
   { const-casing: family prefix of a reported constant, by its Findings index. }
   ConstFamilyOf: TDictionary<Integer, string>;
@@ -930,8 +931,22 @@ var
   begin
     Result:= AName.Contains('_');
     if not Result then Exit;
+    { 2.8 PREC28-B: jpeg_source_mgr, dtls1_timeout_st: a C header writes its types like that }
+    if CharInSet(AName[1], ['a'..'z']) and (LowerCase(AName) = AName) then Exit;
     for Ch in AName do
       if CharInSet(Ch, ['a'..'z']) then Exit(False);
+  end;
+
+  { 2.8 PREC28-B: the head of the file says that a tool wrote it from a type library or a service description: the names
+    are those of the other side. }
+  function IsGeneratedUnit: Boolean;
+  const
+    HEAD = 4000;
+  begin
+    if GeneratedUnit < 0 then
+      GeneratedUnit:= Ord(TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src, 0, if Length(PF.Src) < HEAD then Length(PF.Src) else HEAD),
+        '(types declared in this file were generated|this (file|unit) (is|was) (automatically |auto-?)?generated|type library)', [roIgnoreCase]));
+    Result:= GeneratedUnit = 1;
   end;
 
   { Emit one finding pointing at the name identifier node. }
@@ -1491,7 +1506,9 @@ var
                 names such as TfrmAssignGroups pass the T-prefix check. }
               if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(WithoutUnderscores(TypeName), ANaming.ClassPrefix))
                 and (not IsApiStyleTypeName(TypeName))
-                and (not EndsText('Attribute', TypeName)) then
+                and (not EndsText('Attribute', TypeName)) and (not IsGeneratedUnit)
+                { 2.8 PREC28-B: IgnoreMemoryLeaks = class(TCustomAttribute) is written [IgnoreMemoryLeaks] }
+                and (not TRegEx.IsMatch(NodeStr(ClassBodyNode), '^\s*class\s*(\w+\s*)?\(\s*[\w.]*Attribute\b', [roIgnoreCase])) then
                 EmitAt(NameNode, 'type-name-prefix',
                   TypePrefixFindingMessage(IfThen(TypeNodeIsRecord(TypeNode), 'Record', 'Class'),
                     TypeName, ExpectedClassPrefix(Origin, ANaming)));
@@ -1924,6 +1941,7 @@ begin
   Findings:= TList<TLintFinding>.Create;
   Decls   := TList<TLintFinding>.Create;
   ExternalSyms:= nil;
+  GeneratedUnit:= -1;
   ConstFamilies:= TDictionary<string, string>.Create;
   ConstFamilyOf:= TDictionary<Integer, string>.Create;
   InExplicitSection         := False; { root and class-body level = implicit-first section }

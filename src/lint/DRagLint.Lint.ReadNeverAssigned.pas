@@ -1187,6 +1187,8 @@ var
   var
     Owner: TSymbol;
   begin
+    { 2.8 PREC28-B: dxNullPointF, ZeroRect: a variable used as the constant "all zero", never assigned on purpose }
+    if not AIsField and TRegEx.IsMatch(ASym.Name, '^(\w*[a-z])?(Null|Zero|Empty)([A-Z]\w*)?$') then Exit;
     var Fd: TLintFinding:= Default(TLintFinding);
     Fd.RuleId    := READ_NEVER_ASSIGNED_RULE;
     Fd.FileId    := ASym.FileId;

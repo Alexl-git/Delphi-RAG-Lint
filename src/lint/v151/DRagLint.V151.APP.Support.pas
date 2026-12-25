@@ -1435,8 +1435,8 @@ const
   { PREC28-B: the name stands in the value list of an enumeration being declared: 'TMode = (cmCBC, cmECB' uses nothing }
   OWN_ENUM_RE = '(?:;|\btype)\s*\w+\s*=\s*\([^()]*$';
   { PREC28-B: a translated C header declares every cipher of the library and loads it by name: no line of that uses one }
-  IMPORT_BEFORE_RE = '(?:\b(?:function|procedure)\s+|@\s*|\bLoad\w*\s*\([^;()]*)$';
-  IMPORT_AFTER_RE  = '^\s*(?:,\s*\w+)*\s*:\s*(?:function|procedure|T\w+)\b';
+  IMPORT_BEFORE_RE = '(?:\b(?:function|procedure)\s+|@\s*|\bLoad\w*\s*\([^;()]*|\bAssigned\s*\(\s*|\bRegister\w*\s*\([^;()]*)$';
+  IMPORT_AFTER_RE  = '^\s*(?:(?:,\s*\w+)*\s*:\s*(?:function|procedure|T\w+)\b|:=\s*\w+_(?:proc|func)\b|=\s*\w+\.\w+)';
 var
   M: TMatch;
 
@@ -1448,9 +1448,15 @@ var
       or TRegEx.IsMatch(Copy(ASrc.Masked, M.Index + M.Length, 200), IMPORT_AFTER_RE, [roIgnoreCase]);
   end;
 
+  { the unit that declares the class: its own methods use no cipher by naming it }
+  function DeclaredHere: Boolean;
+  begin
+    Result:= M.Value.StartsWith('T') and TRegEx.IsMatch(ASrc.Masked, '\b' + M.Value + '\s*=\s*class\b', [roIgnoreCase]);
+  end;
+
 begin
   for M in TRegEx.Matches(ASrc.Masked, CIPHER_RE, [roIgnoreCase]) do
-    if not IsImport and not TRegEx.IsMatch(Copy(ASrc.Masked, 1, M.Index - 1), OWN_ENUM_RE, [roIgnoreCase]) then
+    if not IsImport and not DeclaredHere and not TRegEx.IsMatch(Copy(ASrc.Masked, 1, M.Index - 1), OWN_ENUM_RE, [roIgnoreCase]) then
     AOut.Add(MakeFinding(ASrc, APath, RULE_WEAK_CIPHER, 'warning',
       'The cipher or mode ' + M.Value + ' is broken or leaks plaintext structure (DES, 3DES, RC2, RC4, ECB) -- use AES in GCM or CBC mode with a random IV.',
       M.Index + 1, M.Index + 1 + M.Length));

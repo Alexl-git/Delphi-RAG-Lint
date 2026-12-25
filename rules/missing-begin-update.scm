@@ -14,4 +14,6 @@
   ; 2.8 PREC28-B: a menu has no BeginUpdate, an XML tree no screen.
   (#not-match? @ctl "(?i)(menu|^mnu|xml|^Self$)")
   (#not-declared-type? @ctl "(?i)^(Vcl\\.Menus\\.)?(TPopupMenu|TMainMenu|TMenuItem|TMenu)$")
+  ; 2.8 PREC28-B: a loop that repaints or waits shows every line on purpose; the values of an enumeration are few.
+  (#not-enclosing-text? @warn "loop" "(?i)(\\b(ProcessMessages|Update|Repaint|Refresh|Sleep)\\b|:=\\s*Low\\s*\\(\\s*T\\w+\\s*\\)\\s*to\\s+High\\s*\\()")
   (#match? @verb "^(?i)(Add|AddObject|Append|Insert)$"))

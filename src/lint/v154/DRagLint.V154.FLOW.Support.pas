@@ -2545,6 +2545,21 @@ begin
   Result:= (Up.NodeType <> 'exprArgs') or ArgumentOnlyRead(Path, Up);
 end;
 
+{ 2.8 PREC28-B: while Value <> Expected do ..: another thread or an event changes the variable, a copy of it would never. }
+function WatchedInLoop(const AUse: TTSNode): Boolean;
+begin
+  Result:= False;
+  if AUse.Parent.NodeType = 'exprDot' then Exit;
+  var Below: TTSNode:= AUse;
+  var Up: TTSNode:= AUse.Parent;
+  while (not Up.IsNull) and (Up.NodeType <> 'defProc') do
+  begin
+    if (Up.NodeType = 'while') or (Up.NodeType = 'repeat') then Exit(Up.ChildByField('condition') = Below);
+    Below:= Up;
+    Up:= Up.Parent;
+  end;
+end;
+
 procedure TFlowRun.CheckVarParam(const ARoutine, AName: TTSNode; const AType: string);
 var
   List: TList<TTSNode>;
@@ -2558,7 +2573,7 @@ begin
     AddUses(ARoutine, Text(AName), FSrc, List);
     if List.Count = 0 then Exit;
     for Use in List do
-      if not UseOnlyReads(Use, AType) then Exit;
+      if not UseOnlyReads(Use, AType) or WatchedInLoop(Use) then Exit;
   finally
     List.Free;
   end;

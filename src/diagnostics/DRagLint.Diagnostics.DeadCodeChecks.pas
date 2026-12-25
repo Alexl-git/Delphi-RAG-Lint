@@ -1605,9 +1605,17 @@ var
       end;
     end;
     if Behind > 1 then Exit(False);
-    var Part: string:= if Behind = 0 then 'read' else 'write';
+    var Part: string:= if Behind = 0 then '(?:read|stored)' else 'write';
     Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(Src),
       '\bproperty\s+\w+\s*(?:\[[^\]]*\]\s*)?:\s*[\w.]+\s+index\b[^;]*?\b' + Part + '\s+' + TRegEx.Escape(AAccessor) + '\b', [roIgnoreCase]);
+  end;
+
+  { 2.8 PREC28-B: the routine is handed on as a value somewhere in this file (a table of handlers, a thunk, an event): that
+    place dictates the parameters. A routine with a parameter that is named without a bracket is not called there. }
+  function IsRoutineValue(const AName: string): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(Src),
+      '(?:@|:=|[(,:=])\s*(?:\w+\s*\.\s*)*' + TRegEx.Escape(AName) + '\s*[,;)\]]', [roIgnoreCase]);
   end;
 
   { Check one defProc for unused-parameter findings. }
@@ -1773,7 +1781,7 @@ var
             flagged. }
           Cnt:= 0;
           Counts.TryGetValue(ParamLower, Cnt);
-          if (Cnt <= 1) and not IsPropertyIndex(ArgsNode, NameId, BareName) then
+          if (Cnt <= 1) and not IsPropertyIndex(ArgsNode, NameId, BareName) and not IsRoutineValue(BareName) then
             EmitAt(NameId, 'unused-parameter',
               Format('Parameter "%s" is declared but never used', [ParamName]));
         end;
