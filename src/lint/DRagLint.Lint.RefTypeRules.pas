@@ -665,7 +665,7 @@ type
       function CastParts(const ANode: TTSNode; out ATarget: TTypeFacts; out AOperand: TTSNode): Boolean;
       procedure CheckUpcastThenDowncast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
       procedure CheckRedundantCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
-      function GuardScope(const ANode: TTSNode): string;
+      class function GuardScope(const ANode: TTSNode): string; static;
       function HasGuard(const ANode: TTSNode; const AKey: string): Boolean;
       procedure CollectGuards(const ANode: TTSNode);
       function IsOwnCracker(const AOuter: TTypeFacts): Boolean;
@@ -1562,7 +1562,7 @@ end;
 
 { 2.7 CLAIMS27-A: the outermost routine around ANode, as a key prefix. An `is` test guards the casts of its own routine
   only: `Sender is TButton` in one handler says nothing about TButton(Sender) in the next one. }
-function TRefTypeScan.GuardScope(const ANode: TTSNode): string;
+class function TRefTypeScan.GuardScope(const ANode: TTSNode): string;
 begin
   Result:= '';
   var N: TTSNode:= ANode;

@@ -18,7 +18,7 @@ type
     /// <param name="pFixRel">Repo-relative fixture folder.</param>
     /// <param name="pRules">Rule ids.</param>
     /// <param name="pNeedIndex">Rules that are silent without the index.</param>
-    /// <param name="pOffRules">Rules that are OFF by default.</param>
+    /// <param name="pOffRules">Rules checked with --enable as well; OFF by default unless ON_SINCE_27 names them.</param>
     /// <param name="pMinControls">Minimum number of FIRE lines per rule.</param>
     /// <param name="pEnableInRuleRuns">Whether --enable accompanies --rule for OFF rules.</param>
     /// <param name="pOnce">Whether the once-per-line check runs.</param>
@@ -57,6 +57,10 @@ begin
   TArray.Sort<string>(A);
   Result:= string.Join(' ', A);
 end;
+
+const
+  { ON in the catalogue since 1.67, really run unasked since 2.7 (CLAIMS27-A) }
+  ON_SINCE_27: array[0..0] of string = ('variant-in-loop');
 
 class procedure TT2mFire.Run(pRec: TC4Rec; const pTag, pFixRel: string; const pRules, pNeedIndex, pOffRules: array of string; pMinControls: Integer; pEnableInRuleRuns, pOnce, pNoIndex, pDefaults: Boolean; const pFires: array of Integer);  // dl:ok too-many-parameters@d1b3 -- REVIEWED 2026-12-04 DTEST2m: suite switches kept flat, one call per twin
 begin
@@ -112,7 +116,7 @@ begin
       for var Rule: string in pRules do
       begin
         var N: Integer:= CountOf(Def, Rule);
-        if InList(pOffRules, Rule) then
+        if InList(pOffRules, Rule) and not InList(ON_SINCE_27, Rule) then
           pRec.Add(Rule + ' default', N = 0, IntToStr(N) + ' findings')
         else
           pRec.Add(Rule + ' default', N = Length(TTwinKit.Wanted(Fx.P('src'), Rule)), IntToStr(N) + ' findings');

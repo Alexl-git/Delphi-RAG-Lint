@@ -10,7 +10,7 @@ drag-lint lint-all --db <project.sqlite> --rule identifier-case-mismatch
 
 ## What it covers
 - Locals and parameters, from the syntax tree, so no index is needed.
-- With an index (since 2.7 also without naming the rule): every ref the resolver bound to a project symbol (methods, properties, routines), across units.
+- With an index, and only when you name the rule (`--rule` or `--enable`): every ref the resolver bound to a project symbol (methods, properties, routines), across units.
 
 One finding per spelling per routine for locals, and one per spelling per symbol per file for bound refs, so a legacy file does not produce one line per use.
 
