@@ -117,8 +117,8 @@ begin
   Assert.AreEqual('', FSetupError, 'setup');
   TDirectory.Copy(FFx.P(BINARY_DIR), FFx.P('own'));
   { hand code: the same declaration outside the regions }
-  var Hand: string:= TRegEx.Create(PAT_REGIONS).Replace(FFx.Text(BINARY_DIR + '\uHASHES.PAS'), OWN, 1);
-  Hand:= TRegEx.Replace(Hand, PAT_REGIONS, '');
+  var Regions: TRegEx:= TRegEx.Create(PAT_REGIONS);
+  var Hand: string:= Regions.Replace(Regions.Replace(FFx.Text(BINARY_DIR + '\uHASHES.PAS'), OWN, 1), '');
   TFile.WriteAllText(FFx.P('own\uHASHES.PAS'), Hand, TEncoding.ASCII);
   var Output: string:= Update('own');
   Assert.AreEqual(Hand, FFx.Text('own\uHASHES.PAS'));
