@@ -3057,24 +3057,6 @@ begin
     and TRegEx.IsMatch(NodeStr(ARoutine, ASrc), '\bBeginPaint\s*\([^;]*\b' + AVar + '\s*\)', [roIgnoreCase]);
 end;
 
-{ 2.8 PREC28-B: a comment on the line of the store, or on the line above it, says that it is there to keep a compiler
-  message away: `LSize := 0; // avoid warning` before a call that always raises. }
-function StoredForTheCompiler(const AStore: TTSNode; const ASrc: TBytes): Boolean;
-const
-  LF = 10;
-begin
-  var First: Integer := Integer(AStore.StartByte);
-  for var Line: Integer := 1 to 2 do
-  begin
-    if Line > 1 then Dec(First);
-    while (First > 0) and (ASrc[First - 1] <> LF) do Dec(First);
-  end;
-  var Last: Integer := Integer(AStore.EndByte);
-  while (Last < Length(ASrc)) and (ASrc[Last] <> LF) do Inc(Last);
-  Result := TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc, First, Last - First),
-    '(//|\{|\(\*).*\b(compiler|(avoid|suppress|remove|prevent|silence)\b.*\b(warning|hint))', [roIgnoreCase]);
-end;
-
 { 2.8 PREC28-B: `X.Free; X := nil`, `ApiBufferFree(X); X := nil`: nobody reads the nil, it keeps the dangling pointer from
   a later reader. A nil that the next store replaces on every way protects nobody and stays a finding. }
 function ForgetsWhatWasFreed(const AStore: TTSNode; const AVar: string; const ASrc: TBytes): Boolean;
@@ -8168,7 +8150,7 @@ var
                     "never read afterwards" when none does. On some ways only = a default written first and replaced
                     where the value is needed: silent. }
                   var Fate: TDeadStoreFate:= DeadStoreFate(Cfg, PF.Src, Vars, B, I, Tgt);
-                  if (Fate <> dsfStoredOnSomeWays) and not StoredForTheCompiler(It.Node, PF.Src)
+                  if (Fate <> dsfStoredOnSomeWays)
                      and ((Fate = dsfStoredOnAllWays) or not ForgetsWhatWasFreed(It.Node, Vars.Get(Tgt).Name, PF.Src))
                      and not UsedInInactiveCode(Cfg.RoutineNode, Vars.Get(Tgt).Name, AFile) then
                     Emit('overwrite-before-read', 'warning',

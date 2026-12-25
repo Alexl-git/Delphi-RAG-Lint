@@ -2,6 +2,8 @@ unit uForeignNames;
 
 { PREC28-B: found when 20 findings of the rule were read again over all code bases. }
 
+{ The types declared in this file were generated: a banner is a comment, it silences nothing. }
+
 interface
 
 uses

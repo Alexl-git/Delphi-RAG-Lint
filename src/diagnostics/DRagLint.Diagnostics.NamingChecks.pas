@@ -937,15 +937,14 @@ var
       if CharInSet(Ch, ['a'..'z']) then Exit(False);
   end;
 
-  { 2.8 PREC28-B: the head of the file says that a tool wrote it from a type library or a service description: the names
-    are those of the other side. }
+  { 2.8 PREC28-B: the unit was imported from a service description or a type library: it uses the invoke registry of the
+    WSDL importer or declares LIBID_ constants. The names are those of the other side. The banner the importer writes is a
+    comment, and a comment silences nothing. }
   function IsGeneratedUnit: Boolean;
-  const
-    HEAD = 4000;
   begin
     if GeneratedUnit < 0 then
-      GeneratedUnit:= Ord(TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src, 0, if Length(PF.Src) < HEAD then Length(PF.Src) else HEAD),
-        '(types declared in this file were generated|this (file|unit) (is|was) (automatically |auto-?)?generated|type library)', [roIgnoreCase]));
+      GeneratedUnit:= Ord(TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src),
+        '^\s*(uses\s[^;{/]*\b(Soap\.)?InvokeRegistry\b|(const\s+)?LIBID_\w+\s*:\s*TGUID\b)', [roIgnoreCase, roMultiLine]));
     Result:= GeneratedUnit = 1;
   end;
 

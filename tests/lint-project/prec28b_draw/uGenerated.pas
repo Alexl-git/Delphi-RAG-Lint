@@ -7,6 +7,9 @@ unit uGenerated;
 
 interface
 
+uses
+  Soap.InvokeRegistry, Soap.SOAPHTTPClient;
+
 type
   checkOrder = class(TObject)
   end;

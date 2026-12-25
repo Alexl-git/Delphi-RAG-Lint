@@ -52,13 +52,11 @@ uses
   DLT.Engine,
   DLT.Json,
   DLT.Paths,
+  DLT.Process,
+  DLT.RuleCounts,
   DLT.WorkDir;
 
 const
-  SWITCHED_OFF: TArray<string> = ['message-handler-without-inherited', 'out-param-not-set', 'virtual-never-overridden',
-    'method-pascalcase', 'param-name-prefix', 'property-getter-with-effect', 'parameter-type-too-wide',
-    'taint-path-traversal', 'taint-command-injection', 'used-before-assignment', 'object-leak', 'outputdebugstring',
-    'writeln-in-source', 'unsafe-string-api', 'pchar-arithmetic'];
   REASON_TAG = 'PREC28';
   LINT_DIR   = 'tests\lint\';
 
@@ -72,11 +70,13 @@ end;
 
 procedure TDLTV280Prec28BDefaultsTest.Setup;
 begin
+  TDLProcess.PlainDefaults:= True;
   FWork:= TDLWorkDir.New('v280prec28bdef');
 end;
 
 procedure TDLTV280Prec28BDefaultsTest.TearDown;
 begin
+  TDLProcess.PlainDefaults:= False;
   TDLWorkDir.Drop(FWork);
 end;
 
@@ -88,13 +88,13 @@ begin
     for var Row: TJSONValue in TJSONObject(Root).GetValue('rules') as TJSONArray do
     begin
       var Id: string:= Row.GetValue<string>('id');
-      if not MatchText(Id, SWITCHED_OFF) then Continue;
+      if not MatchText(Id, RULES_OFF_SINCE_28) then Continue;
       Inc(Seen);
       Assert.IsFalse(Row.GetValue<Boolean>('default_enabled'), Id + ' is OFF by default');
       var Why: string:= '';
       Assert.IsTrue(Row.TryGetValue<string>('default_reason', Why) and Why.Contains(REASON_TAG), Id + ' gives the measured reason');
     end;
-    Assert.AreEqual(Integer(Length(SWITCHED_OFF)), Seen, 'every rule of the list is in the catalogue');
+    Assert.AreEqual(Integer(Length(RULES_OFF_SINCE_28)), Seen, 'every rule of the list is in the catalogue');
   finally
     Root.Free;
   end;

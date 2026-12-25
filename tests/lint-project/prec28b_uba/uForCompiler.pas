@@ -1,6 +1,6 @@
 unit uForCompiler;
 
-{ overwrite-before-read: a store that the comment gives to the compiler (PREC28-B). }
+{ overwrite-before-read: a comment that gives a store to the compiler silences nothing, only a dl:ok review does (PREC28-B). }
 
 interface
 
@@ -37,7 +37,8 @@ begin
   end
   else
   begin
-    Size := 0; // avoid warning
+    { avoid warning }
+    Size := 0; // HIT
     Refuse;
   end;
   Size := AKind; // HIT
