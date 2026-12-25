@@ -16,8 +16,8 @@
     "version": "2.4.0"
   },
   "features/allow.md": {
-    "hash": "19cd6887cc59867d26761dcf587acfd5534fabcb8f0fadd58ceba1a8f22b6be1",
-    "version": "2.4.0"
+    "hash": "afd5e0ff4f1cb6707af0fb8c5ec7257f8a67400b995e73dbfaff8e5bc2366886",
+    "version": "2.7.0"
   },
   "features/ambiguous-calls.md": {
     "hash": "e1fa1b5d203a556487133895982bada0c942ca96b98a758da284e5bbcd64f174",
@@ -44,7 +44,7 @@
     "version": "2.3.0"
   },
   "features/autofix-tiers.md": {
-    "hash": "d5156d1ac00d6d11caab6ebd6349d922697438afa25dc29da4afd1a5dacbfba5",
+    "hash": "903d3ef20f5736e1b3a8caa5abf0fd9931f0e35101a9b92bf28ccd43786c4d29",
     "version": "2.7.0"
   },
   "features/autofix-wave.md": {
@@ -356,7 +356,7 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "8a69f5e420ff206443626272913b86fc60b85f2738f54c1ed344283cea20d947",
+    "hash": "2364b1862b6038ceaf99b164ceba00986f8d2871ffc6658f93f50f4b55f7c53e",
     "version": "2.7.0"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -532,8 +532,8 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "46baffbdf233941ed0a8c56617a8ad55419f6bc82c8ef47207292ea83a6b0242",
-    "version": "2.6.0"
+    "hash": "7ea8cbdc18822db9cefc9a43a17399ddfbf3039779cbeae40ab72d14395c56f1",
+    "version": "2.7.0"
   },
   "features/fieldrepo-describe.md": {
     "hash": "1eaecf25212fbe0fc05d5c7f04945b245bf643a06eef3d51b61ebf5e2263a74b",
@@ -788,7 +788,7 @@
     "version": "2.4.0"
   },
   "features/lint-all.md": {
-    "hash": "c93bc04b658d107c8efd60e1908756c77d1e9c0175d43a65b2081072e435fe45",
+    "hash": "3040677ee954b68bdb6006fea48404be2a7f0de3aab8d177d390f4dfef7b965f",
     "version": "2.7.0"
   },
   "features/lint-buffer-unsaved.md": {
@@ -1200,8 +1200,8 @@
     "version": "2.4.0"
   },
   "features/repo-regen-db.md": {
-    "hash": "ebc5365361d03f0a46d83d7bcbdcb85e62d9c9dedb0c97fcdf84ca8945ea1479",
-    "version": "2.5.0"
+    "hash": "fdc0b9702aa7cee70cabe419e3d7d96a6d47e62d33f53407a27c74b3b91092e6",
+    "version": "2.7.0"
   },
   "features/repo-verify-preserve.md": {
     "hash": "39eeb3a5ebcb5b2e46b1261e84ddc39ad34e798406d2182b8d321f9121519c9c",
