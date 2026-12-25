@@ -117,7 +117,6 @@ uses
   ;
 
 const
-  DOT = '.';
   WORD_INHERITED = 'inherited';
   WORD_CREATE = 'Create';
   CREATE_FORM = 'CreateForm';

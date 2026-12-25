@@ -1356,7 +1356,11 @@ begin
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
     else if A = '--only-project' then Result.OnlyProject:= True // 2.7 FLOW28: flow leaves out what is outside the project
-    else if (A = '--min-confidence') and (i < ParamCount) then begin Inc(i); Result.MinConfidence:= ParamStr(i); end // 2.8 FLOW28
+    else if (A = '--min-confidence') and (i < ParamCount) then // 2.8 FLOW28
+    begin
+      Inc(i);
+      Result.MinConfidence:= ParamStr(i);
+    end
     else if A = '--run-time' then Result.RunTimeLinks:= True // 2.8 FLOW28: call-path
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
     else if A = '--dl-only' then  // 2.2 LSPS7P: read verbs hide lsp edges (OpenReadOnlyStore)
