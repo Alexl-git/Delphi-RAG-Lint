@@ -3164,7 +3164,11 @@ end;
 { A local reference passed alone to a var / out parameter comes back pointing anywhere. The calls of ARoutineId and of
   the routines nested in it count. }
 procedure TPurityRun.SeedVarArguments(const ARoutine: TSymbol; ARoutineId: Int64; ABody: TPointerBody);
+const
+  LOOKUP_CALL = 'TryGetValue';
 begin
+  var OwnReach: TReach:= Default(TReach);
+  OwnReach.OwnFields:= True;
   var Refs: TList<TReference>;
   if Assigned(FFileRefs) and FFileRefs.TryGetValue(ARoutineId, Refs) then
     for var R: TReference in Refs do
@@ -3175,13 +3179,15 @@ begin
       var Args: TArray<string>:= ABody.BareArguments(R.StartLine, R.StartCol);
       var Sigs: TArray<string>:= nil;
       var Asked: Boolean:= False;
+      { 2.9 RESOLVE29: what an own container hands out is the routine's own state, as with `N:= FNotes.At(K)` }
+      var FromOwn: Boolean:= SameText(R.NameText, LOOKUP_CALL) and (NameInfo(ARoutine, LazyRootKey(R.ReceiverText)).Kind = nkSelf);
       for var K: Integer:= 0 to High(Args) do
       begin
         if (Args[K] = '') or (NameInfo(ARoutine, Args[K]).Kind <> nkAlias) then Continue;
         if not Asked then Sigs:= CalleeSignatures(ARoutineId, R);
         Asked:= True;
         for var Sig: string in Sigs do
-          if IsVarOrOutParam(Sig, K) then ABody.Seed(Args[K], TReach.Anything);
+          if IsVarOrOutParam(Sig, K) then ABody.Seed(Args[K], if FromOwn then OwnReach else TReach.Anything);
       end;
     end;
   var Nested: TList<Integer>;

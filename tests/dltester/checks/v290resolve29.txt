@@ -1,0 +1,47 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV290resolve29MemoTest.V290resolve29MemoCheck
+	.field_walso
+	.field_wcaller
+	.field_wcount
+	.field_wkey
+	.field_wother
+	.field_wproc
+	.field_wseen
+	.field_wtext
+	.global_wstreammode
+	.global_wstreamnew
+	.global_wwriteall
+	.index
+	.no_field_pblock
+	.no_field_pcaller
+	.no_field_pexit
+	.no_field_pexitvar
+	.no_field_pindex
+	.no_field_preadall
+	.no_field_pself
+	.no_field_pstream
+	.no_field_ptext
+	.no_global_pblock
+	.no_global_pcaller
+	.no_global_pexit
+	.no_global_pexitvar
+	.no_global_pindex
+	.no_global_preadall
+	.no_global_pself
+	.no_global_pstream
+	.no_global_ptext
+	.not_proven_pblock
+	.not_proven_pcaller
+	.not_proven_pexit
+	.not_proven_pexitvar
+	.not_proven_pindex
+	.not_proven_preadall
+	.not_proven_pself
+	.not_proven_pstream
+	.not_proven_ptext
+@TDLTV290resolve29WithTest.V290resolve29AsTheCompiler
+	.Helpers
+	.HelpersPlain
+	.Shapes
+	.Visibility
