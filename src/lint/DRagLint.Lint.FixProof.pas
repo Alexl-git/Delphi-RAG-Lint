@@ -100,6 +100,12 @@ type
     function RtlFunction(const N: TTSNode): Boolean;
   end;
 
+/// <summary>The first group of APattern in AText.</summary>
+/// <param name="AText">The text to search; case is ignored.</param>
+/// <param name="APattern">A pattern with one group.</param>
+/// <returns>What the group caught; '' when nothing matches (TMatch.Groups[1] raises then).</returns>
+function Caught(const AText, APattern: string): string;
+
 /// <summary>A type's text without blanks and in lower case, `type X` read as X.</summary>
 /// <param name="AType">The text.</param>
 /// <returns>The form every AType of this unit has.</returns>
@@ -317,6 +323,14 @@ const
 var
   { the platform library of the --fix run }
   GLibraries: TArray<ISymbolStore>;
+
+function Caught(const AText, APattern: string): string;
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(AText, APattern, [roIgnoreCase]);
+  Result:= if M.Success and (M.Groups.Count > 1) then M.Groups[1].Value else '';
+end;
 
 { a type's text without blanks and in lower case, `type X` read as X }
 function NormType(const AType: string): string;
@@ -1025,7 +1039,7 @@ begin
   for S in Hits do
   begin
     var Own: string:= S.Signature;
-    if S.Kind in ROUTINE_KINDS then Own:= TRegEx.Match(Own, '^(?:\(.*\))?\s*:\s*([^;()]+)').Groups[1].Value;  // dl:ok regex-created-in-loop@5dbe -- REVIEWED 2026-12-25 CLAIMS27-B: the one or two declarations of a name
+    if S.Kind in ROUTINE_KINDS then Own:= Caught(Own, '^(?:\(.*\))?\s*:\s*([^;()]+)');
     Own:= NormType(Own);
     if (Own = '') or ((AType <> '') and (AType <> Own)) then Exit(False);
     AType:= Own;

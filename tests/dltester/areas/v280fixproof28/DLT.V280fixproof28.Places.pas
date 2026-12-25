@@ -40,6 +40,11 @@ uses
   System.Rtti,
   System.RegularExpressions,
   System.Generics.Collections,
+  FireDAC.Comp.Client,
+  FireDAC.Stan.Def,
+  FireDAC.Stan.Async,
+  FireDAC.DApt,
+  FireDAC.Phys.SQLite,
   DUnitX.Types,
   DUnitX.InternalDataProvider,
   DUnitX.TestDataProvider,
@@ -50,6 +55,8 @@ uses
   DLT.Fix.Common;
 
 const
+  { the unit of such a case is told to be free of effects throughout, which it is not }
+  WRONG_FACT = '~wrongfact';
   EDGES = 'tests\autofix\v280-edge\';
   RUN_TIMEOUT_MS = 60000;
   MAIN_DPR = 'program Main;'#13#10'{$APPTYPE CONSOLE}'#13#10'uses'#13#10'  Fixture in ''Fixture.pas'';'#13#10'begin'#13#10'  Run;'#13#10'end.'#13#10;
@@ -112,11 +119,27 @@ begin
   Result:= TDLProcess.Run(Exe, [], pWork, RUN_TIMEOUT_MS).StdOut;
 end;
 
+{ writes the purity fact "no effect" for every routine of the index pDb }
+procedure CallAllEffectFree(const pDb: string);
+begin
+  var C: TFDConnection:= TFDConnection.Create(nil);
+  try
+    C.DriverName:= 'SQLite';
+    C.Params.Values['Database']:= pDb;
+    C.LoginPrompt:= False;
+    C.Open;
+    C.ExecSQL('UPDATE symbol_facts SET effect_free = 1, effect_summary = '''', effect_witness = NULL');
+  finally
+    C.Free;
+  end;
+end;
+
 { indexes pWork and runs a plain batch fix of the one rule: no --fix-rule }
-function ApplyFix(const pWork, pRule: string): string;
+function ApplyFix(const pWork, pRule: string; pWrongFact: Boolean = False): string;
 begin
   var Db: string:= TPath.Combine(pWork, 'i.sqlite');
   TDLEngine.Run(['index', pWork, '--db', Db, '--library-db', 'none'], pWork);
+  if pWrongFact then CallAllEffectFree(Db);
   Result:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', 'none', '--rule', pRule, '--enable', pRule, '--fix', '--apply', '--no-backup',
     '--no-compile-gate'], pWork).Both;
 end;
@@ -145,7 +168,9 @@ begin
     Assert.DoesNotContain(Before, 'BUILD FAILED', 'the fixture itself');
     ReadParts(Work, Old);
     Assert.IsTrue(Old.Count > 0, 'control: the unit has named routines');
-    var Log: string:= ApplyFix(Work, pCase.Split(['~'])[0]);
+    var Log: string:= ApplyFix(Work, pCase.Split(['~'])[0], pCase.EndsWith(WRONG_FACT));
+    { control: the rule did report the calls }
+    if pCase.EndsWith(WRONG_FACT) then Assert.Contains(Log, 'fix: 1 certain (applied), 11 possible');
     ReadParts(Work, New);
     var Wrong: string:= '';
     for var One: TPair<string, string> in Old do

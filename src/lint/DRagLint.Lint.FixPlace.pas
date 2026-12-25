@@ -677,7 +677,7 @@ begin
   begin
     Up:= if H.Parent.NodeType = 'varAssignDef' then H.Parent.Parent else H.Parent;
     if (Up.NodeType <> 'assignment') or not Holds(Up.ChildByField('lhs'), H) or (Up.ChildByField('rhs').NodeType = 'kNil') then Continue;
-    One:= NormType(TRegEx.Match(P.Txt(Up.ChildByField('rhs')), '^(.*)\.Create\b', AF_NAMED).Groups[1].Value);  // dl:ok regex-created-in-loop@a909 -- REVIEWED 2026-12-25 FIXPROOF28: a handful of passes for one planned fix, and TRegEx keeps the pattern beside its use
+    One:= NormType(Caught(P.Txt(Up.ChildByField('rhs')), '^(.*)\.Create\b'));
     if (One = '') or ((Result <> '') and (Result <> One)) then Exit('');
     Result:= One;
   end;
@@ -1106,7 +1106,7 @@ var
 begin
   List:= StatementsFrom(P, AFinding, At);
   if At < 0 then Exit(P.Fail('no statement starts here'));
-  Nm:= NormType(TRegEx.Match(P.Txt(List[At]), '^(?:FreeAndNil\s*\(\s*)?([\w.]+?)(?:\.(?:Free|DisposeOf))?\s*\)?\s*;?$', AF_NAMED).Groups[1].Value);
+  Nm:= NormType(Caught(P.Txt(List[At]), '^(?:FreeAndNil\s*\(\s*)?([\w.]+?)(?:\.(?:Free|DisposeOf))?\s*\)?\s*;?$'));
   for var I: Integer:= At - 1 downto 0 do
   begin
     if (Nm <> '') and (List[I].NodeType = 'assignment') and (NormType(P.Txt(List[I].ChildByField('lhs'))) = Nm) then
@@ -1230,7 +1230,23 @@ end;
 
 { ---- discarded-effect-free-result ---- }
 
-function CallCannotRaise(var P: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok cyclomatic-complexity@9cc5, too-many-exit-points@9316 -- REVIEWED 2026-12-25 FIXPROOF28: one short question after the other, each may refuse; split up they would need the same dozen variables; one guard clause per question, most with a reason of their own
+{ Does each assignment under N store in a local variable, a value parameter or Result, as a whole? Then N leaves nothing behind when it
+  also calls nothing. This does not ask the purity fact of the index, which is only what made the rule look here. }
+function StoresLocallyOnly(const P: TProof; const N, ADef: TTSNode): Boolean;
+var
+  L: TTSNode;
+begin
+  if N.NodeType = 'assignment' then
+  begin
+    L:= N.ChildByField('lhs');
+    if (L.NodeType <> 'identifier') or not (SameText(P.Txt(L), 'Result') or (LocalKindOf(P, ADef, P.Txt(L)) in [lkVar, lkValue])) then Exit(False);
+  end;
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    if not StoresLocallyOnly(P, N.NamedChild(I), ADef) then Exit(False);
+  Result:= True;
+end;
+
+function CallCannotRaise(var P: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok cyclomatic-complexity@2fbe, too-many-exit-points@93b0 -- REVIEWED 2026-12-25 FIXPROOF28: one short question after the other, each may refuse; split up they would need the same dozen variables; one guard clause per question, most with a reason of their own
 var
   List  : TArray<TTSNode>;
   At    : Integer        ;
@@ -1279,6 +1295,7 @@ begin
         if (C.NamedChild(J).NodeType = 'declVar') and (Q.UseOf(NormType(Q.Txt(ChildOf(C.NamedChild(J), 'type')))) <> tuPlain) then
           Exit(P.Fail('a local of the called routine may run code'));
     if (C.NodeType = 'block') and not RunsThrough(Q, C, False) then Exit(P.Fail(Format('in the called routine %s', [Q.Why])));
+    if (C.NodeType = 'block') and not StoresLocallyOnly(Q, C, Body) then Exit(P.Fail('the called routine stores a value that stays'));
   end;
   Result:= True;
 end;
@@ -1327,7 +1344,7 @@ begin
 end;
 
 { `A: string` as `const A: string`: the caller's variable cannot change while the routine runs }
-function ArgumentStaysUnchanged(var P: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@d19b -- REVIEWED 2026-12-25 FIXPROOF28: one guard clause per question, most with a reason of their own
+function ArgumentStaysUnchanged(var P: TProof; const AFinding: TLintFinding): Boolean;  // dl:ok too-many-exit-points@8d58 -- REVIEWED 2026-12-25 FIXPROOF28: one guard clause per question, most with a reason of their own
 var
   X, Def, Body: TTSNode;
   Ty, Base, Nm: string ;
@@ -1351,6 +1368,18 @@ var
     Result:= True;
   end;
 
+  { is H, or a part of it, assigned, counted or the variable of a loop? }
+  function IsWritten(const H: TTSNode): Boolean;
+  var
+    N: TTSNode;
+  begin
+    N:= H;
+    while MatchStr(N.Parent.NodeType, ['exprDot', 'exprSubscript', 'exprUnary']) do N:= N.Parent;
+    if N.Parent.NodeType = 'assignment' then Exit(SameNode(N.Parent.ChildByField('lhs'), N));
+    Result:= (N.Parent.NodeType = 'exprArgs') and (N.Parent.Parent.NodeType = 'exprCall')
+      and MatchText(P.Txt(N.Parent.Parent.ChildByField('entity')), ['Inc', 'Dec', 'Insert', 'Delete', 'SetLength', 'Include', 'Exclude', 'Val', 'Str']);
+  end;
+
 begin
   X:= NodeOfFinding(P, AFinding, 'identifier');
   if X.IsNull then Exit(P.Fail('no parameter starts here'));
@@ -1371,7 +1400,10 @@ begin
   Hits:= nil;
   CollectName(P, Body, Nm, Hits);
   for var H: TTSNode in Hits do
+  begin
     if (H.Parent.NodeType = 'exprUnary') and (H.Parent.ChildByField('operator').NodeType = 'kAt') then Exit(P.Fail(Format('the address of %s is taken', [Nm])));
+    if IsWritten(H) then Exit(P.Fail(Format('the routine writes %s', [Nm])));
+  end;
   if MatchStr(Base, SCALAR_BASES) then Exit(True);                 { passed by value with and without const }
   if not StoresMiss(Body) then Exit(False);
   for var A: TTSNode in ActsOf(P, Body) do

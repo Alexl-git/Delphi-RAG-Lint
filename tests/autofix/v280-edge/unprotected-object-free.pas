@@ -80,6 +80,32 @@ begin
   Thing.Free;
 end;
 
+{ neither the creation nor the release has the usual form }
+procedure KeepMadeElsewhere;
+var
+  Thing: TThing;
+  Other: TObject;
+begin
+  Thing:= TThing.Create;
+  Other:= Thing;
+  GCount:= 1;
+  (Other as TThing).Free;
+end;
+
+function Made: TThing;
+begin
+  Result:= TThing.Create;
+end;
+
+procedure KeepMadeByAFunction;
+var
+  Thing: TThing;
+begin
+  Thing:= Made;
+  GCount:= 1;
+  Thing.Free;
+end;
+
 procedure KeepRaise(AStop: Boolean);
 var
   Thing: TThing;
@@ -107,6 +133,8 @@ begin
   Try1('div', procedure begin KeepDivision(0); end);
   Try1('nil', procedure begin KeepNilObject; end);
   Try1('exit', procedure begin KeepExit(True); end);
+  Try1('elsewhere', procedure begin KeepMadeElsewhere; end);
+  Try1('function', procedure begin KeepMadeByAFunction; end);
   Try1('raise', procedure begin KeepRaise(True); end);
   Writeln(GCount, GFlag);
 end;

@@ -267,7 +267,7 @@ the platform library once (as DLT.T4fs13 does).
   over the uses clauses. If each unit with code that M brings in is already brought in by an earlier unit A of the clause (and neither
   reaches the host), the units left for M run no code, so their position is not felt. A library unit counts as one with code and is not
   followed: it has to be named by a project unit on the way of A.
-* An "act" is a node that may run foreign code or store through a reference (`CollectActs`). Pure by the index, plain RTL functions and the
+* An "act" is a node that may run foreign code or store through a reference (`CollectActs`). No proof asks the purity fact of the index: it has been wrong. Plain RTL functions and the
   members of a container this routine created and keeps are no acts.
 * A bare RTL name (`StrToInt`, `TStringList`, `FreeAndNil`, `Exception`) counts as the RTL's only when no unit of the project declares it
   and every other used unit is known to a library that does not declare it either (`IsRtlName`).
