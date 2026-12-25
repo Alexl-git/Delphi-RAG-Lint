@@ -2,6 +2,7 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV220Lsps1tTailsTest.T1_ControlNoDeathCompletes
 TDLV220Lsps1tTailsTest.T2_DeathRestartsOnceThenIncomplete
+TDLV220Lsps1tTailsTest.T2b_SlowDeathIsADeathToo
 TDLV220Lsps1tTailsTest.T3_NonCompilingUnitCountsNulls
 TDLV220Lsps1tTailsTest.T4_AvAtShutdownAfterAllAnsweredIsComplete
 TDLV220Lsps1tTailsTest.T5_AvMidRunStaysIncomplete

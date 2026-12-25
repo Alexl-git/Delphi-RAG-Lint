@@ -2,6 +2,7 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLTV260IndexTailTest.DofEdit_ReplacesOldSymbols
 TDLTV260IndexTailTest.DofEdit_WithDproj_ParsesNothing
+TDLTV260IndexTailTest.NewOutputFolder_Parallel_NoSectionFails
 TDLTV260IndexTailTest.OwnDb_Rebuild_StillClears
 TDLTV260IndexTailTest.SharedDb_PlainParallel_KeepsBothSections
 TDLTV260IndexTailTest.SharedDb_RebuildParallel_KeepsBothSections

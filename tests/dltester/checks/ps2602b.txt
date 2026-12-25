@@ -2,6 +2,8 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLPs2602bBdeGateTest.TPs2602bInventsNoUser
 TDLPs2602bBdeGateTest.TPs2602bSees32BitUser
+TDLPs2602bDeepTempTest.DeepJobTempOpensAndLeavesNothing
+TDLPs2602bDeepTempTest.LongNetDirOfTheCallerIsRefusedWithTheLimit
 @TDLPs2602bFbRegenProfileTest.TPs2602bFbRegenProfileCheck
 	.PipeModFirebirdTests.exe builds
 	.at least 8 PROFILE lines

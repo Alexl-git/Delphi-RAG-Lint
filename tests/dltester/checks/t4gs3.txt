@@ -179,3 +179,5 @@
 	.multi-line dispatch arm resolves: serve
 	.no --help line outside the alias section names an alias (canonical only)
 	.no qualified call is read as a call to the dispatcher Run
+TDLT4gs3WikiPicturesTest.ControlPlantedLinks
+TDLT4gs3WikiPicturesTest.EveryWikiPictureResolves

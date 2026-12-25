@@ -391,6 +391,7 @@
 	.exceptionfacts.test.js passes
 	.explorer.test.js passes
 	.graphpage.test.js passes
+	.installedengine.test.js passes
 	.plannedstop.test.js passes
 	.projectsettings.test.js passes
 	.restartguard.test.js passes

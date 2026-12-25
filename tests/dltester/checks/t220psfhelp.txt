@@ -13,9 +13,13 @@
 	.E worktree: a staged exe that differs from the build is replaced by the build, even when it is NEWER
 	.F CONTROL: worktree with the build already staged -> nothing restaged
 	.G1 the build folder's drag-lint.json is NOT staged
-	.G2 worktree restage: exe replaced, dll-win64 manifest bytes unchanged
+	.G2 worktree restage: exe replaced, the tracked manifest kept aside byte for byte
 	.H --keep-deployed-exe: a different engine in a worktree stays
 	.I worktree: a build stamp written later is staged beside the same exe
+	.J1 a staged engine asked for a project of the tracked manifest does not find it
+	.J2 CONTROL: with the tracked manifest the same engine finds it
+	.J3 preparing again keeps the tracked text
+	.J4 CONTROL: the manifest of a main checkout stays as it is
 @TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck
 	.Get-CaptionKey folds && and ...
 	.Get-HelpVerbList sees a planted verb line and not a continuation
