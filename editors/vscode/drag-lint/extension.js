@@ -24,6 +24,7 @@ const serverargs = require('./lib/serverargs');
 const delphilsp = require('./lib/delphilsp');
 const enginestale = require('./lib/enginestale');
 const enginehold = require('./lib/enginehold');
+const installedengine = require('./lib/installedengine');
 const engineautoupdate = require('./lib/engineautoupdate');
 const exceptionfacts = require('./lib/exceptionfacts');
 const deferredhover = require('./lib/deferredhover');
@@ -279,7 +280,7 @@ function copyTree(src, dst) {
 // Returns { exe, refreshed, reason }. `exe` is '' only when there is nothing
 // runnable at all.
 function mirrorEngine(force) {
-  const source = (cfg().get('engineSource') || '').trim();
+  const source = installedengine.engineSourcePath((cfg().get('engineSource') || '').trim(), process.env.LOCALAPPDATA || '');
   if (!source || !fs.existsSync(source)) {
     return { exe: '', refreshed: false, reason: 'engine source not found at "' + source + '"' };
   }
@@ -368,7 +369,7 @@ function resolveExe() {
     log('dragLint.serverPath is set, running it as-is with no private copy: ' + override);
     return override;
   }
-  const source = (cfg().get('engineSource') || '').trim();
+  const source = installedengine.engineSourcePath((cfg().get('engineSource') || '').trim(), process.env.LOCALAPPDATA || '');
   const mode = cfg().get('engineUpdate') || 'onActivate';
   if (mode === 'off') {
     log('engineUpdate=off -- running the deployed engine directly. This session WILL lock ' + source);
@@ -936,7 +937,7 @@ let lastActivityMs = Date.now();
 function touchActivity() { lastActivityMs = Date.now(); }
 function startStaleNotice(context) {
   const minutes = Number(cfg().get('engineStaleNoticeMinutes')) || 0;
-  const source = (cfg().get('engineSource') || '').trim();
+  const source = installedengine.engineSourcePath((cfg().get('engineSource') || '').trim(), process.env.LOCALAPPDATA || '');
   if (minutes <= 0 || !source) return;
   if ((cfg().get('serverPath') || '').trim() || cfg().get('engineUpdate') === 'off') return;
   context.subscriptions.push(

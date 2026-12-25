@@ -59,6 +59,12 @@
 #ifndef VcRedistDir
   #error VcRedistDir is not defined -- build with installer\Build-Installer.ps1
 #endif
+#ifndef Vsix
+  #error Vsix is not defined -- build with installer\Build-Installer.ps1
+#endif
+#ifndef WebView2Setup
+  #error WebView2Setup is not defined -- build with installer\Build-Installer.ps1
+#endif
 
 ; INSTALLED LAYOUT V2, phase 4 (docs\superpowers\specs\2026-11-06-installed-layout-v2.md).
 ; ON by default since 2.1 (phase 5: the engine default is v2 too, DRAGLINT_LAYOUT=v1 is the way back):
@@ -112,19 +118,23 @@ RestartApplications=no
 
 [Types]
 Name: "full";   Description: "Full installation"
+Name: "norad";  Description: "No RAD Studio 13 (Delphi 5 to 12, VS Code, AI tools)"
 Name: "custom"; Description: "Custom installation"; Flags: iscustom
 
 [Components]
-Name: "core";      Description: "drag-lint engine, rules and tools"; Types: full custom; Flags: fixed
-Name: "convrules"; Description: "ConvRulesEditor (conversion rules editor)"; Types: full
-Name: "console";   Description: "DL Console (a window for every drag-lint command; Start menu entry)"; Types: full
-Name: "graph";     Description: "drag-lint-graph (call-graph tool)";          Types: full
-Name: "graphviz";  Description: "Graphviz dot (needed by the charts)";        Types: full
+Name: "core";      Description: "drag-lint engine, rules and tools"; Types: full norad custom; Flags: fixed
+Name: "convrules"; Description: "ConvRulesEditor (conversion rules editor)"; Types: full norad
+Name: "console";   Description: "DL Console (a window for every drag-lint command; Start menu entry)"; Types: full norad
+Name: "graph";     Description: "drag-lint-graph (call-graph tool)";          Types: full norad
+Name: "graphviz";  Description: "Graphviz dot (needed by the charts)";        Types: full norad
 Name: "plugin32";  Description: "IDE plugin for RAD Studio 13 (32-bit IDE)";  Types: full
 Name: "plugin64";  Description: "IDE plugin for RAD Studio 13 (64-bit IDE)";  Types: full
-Name: "yadf";      Description: "YADF formatter (YADF.exe + YADFSetup.exe)";  Types: full
+Name: "yadf";      Description: "YADF formatter (YADF.exe + YADFSetup.exe)";  Types: full norad
 Name: "yadfot32";  Description: "YADF IDE plugin (32-bit IDE)";               Types: full
 Name: "yadfot64";  Description: "YADF IDE plugin (64-bit IDE)";               Types: full
+
+Name: "vscode";    Description: "VS Code extension (installed when VS Code is found, else left as a .vsix file)"; Types: full norad
+Name: "webview2";  Description: "Microsoft Edge WebView2 Runtime for the chart window (only if missing; downloads from Microsoft)"; Types: full norad
 
 [Tasks]
 Name: "protocol"; Description: "Register draglint:// links (click a chart node to open the source in the IDE)"; Components: core
@@ -223,6 +233,10 @@ Source: "{#YadfDir}\Demo\Sample.pas"; DestDir: "{app}\yadf\x64\Demo"; Components
 ; ---- licences ---------------------------------------------------------------
 Source: "{#RepoRoot}\installer\licenses\*.txt"; DestDir: "{app}\licenses"; Components: core; Flags: ignoreversion
 Source: "{#YadfDir}\LICENSE"; DestDir: "{app}\licenses"; DestName: "YADF-LICENSE.txt"; Components: yadf; Flags: ignoreversion
+Source: "{#Vsix}"; DestDir: "{app}\vscode"; DestName: "drag-lint.vsix"; Components: vscode; Flags: ignoreversion
+; Microsoft's Evergreen Bootstrapper (signature checked by Build-Installer.ps1). Run only when no runtime is
+; there and the component is ticked: it downloads the runtime from Microsoft.
+Source: "{#WebView2Setup}"; DestDir: "{tmp}"; Components: webview2; Check: not HaveWebView2; Flags: deleteafterinstall
 
 [Icons]
 ; Start menu: Start > drag-lint > DL Console (DefaultGroupName; the group is removed with the last entry on uninstall)
@@ -249,6 +263,8 @@ Filename: "{app}\bin\drag-lint.exe"; Parameters: "manifest migrate --apply"; Sta
 Filename: "{app}\bin\drag-lint.exe"; Parameters: "protocol register --handler ""{app}\bin\drag-lint-open.exe"" --force"; StatusMsg: "Registering draglint:// ..."; Tasks: protocol; Check: RegisterProtocol; Flags: runhidden runasoriginaluser waituntilterminated
 Filename: "{app}\bin\drag-lint.exe"; Parameters: "mcp-config --all --engine ""{app}\bin\drag-lint.exe"""; StatusMsg: "Registering the MCP server ..."; Tasks: mcp; Flags: runhidden runasoriginaluser waituntilterminated
 Filename: "{app}\yadf\YADFSetup.exe"; Description: "Open YADFSetup to choose formatting settings"; Components: yadf; Flags: postinstall nowait skipifsilent unchecked runasoriginaluser
+
+Filename: "{tmp}\MicrosoftEdgeWebview2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "Installing the Microsoft Edge WebView2 Runtime (download from Microsoft) ..."; Components: webview2; Check: not HaveWebView2; Flags: waituntilterminated
 
 [UninstallRun]
 Filename: "{app}\bin\drag-lint.exe"; Parameters: "protocol unregister"; RunOnceId: "UnregisterProtocol"; Check: WeRegisteredProtocol; Flags: runhidden waituntilterminated
@@ -402,10 +418,100 @@ begin
   WizardForm.ComponentsList.ItemCaption[I]:= WizardForm.ComponentsList.ItemCaption[I] + ' -- ' + Why;
 end;
 
+{ ---- optional foreign parts ---------------------------------------------- }
+
+const
+  WebView2Client = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+
+function WebView2Version(Root: Integer; const Key: string): Boolean;
+var
+  Pv: string;
+begin
+  Result:= RegQueryStringValue(Root, Key, 'pv', Pv) and (Pv <> '') and (Pv <> '0.0.0.0');
+end;
+
+{ The two places Microsoft names for the Evergreen runtime (per machine, per user). }
+function HaveWebView2: Boolean;
+begin
+  Result:= WebView2Version(HKLM32, 'SOFTWARE\' + WebView2Client) or WebView2Version(HKCU, 'Software\' + WebView2Client);
+end;
+
+{ code.cmd of a user or a machine install of VS Code, '' when neither is there. }
+function VsCodeCmd: string;
+begin
+  Result:= ExpandConstant('{localappdata}\Programs\Microsoft VS Code\bin\code.cmd');
+  if FileExists(Result) then Exit;
+  Result:= ExpandConstant('{commonpf64}\Microsoft VS Code\bin\code.cmd');
+  if not FileExists(Result) then Result:= '';
+end;
+
+{ Parts drag-lint can use but the setup may not or does not install: named with the official page when missing. }
+function MissingParts(const NewLine: string): string;
+var
+  Dir: string;
+begin
+  Result:= '';
+  if not (FileExists(ExpandConstant('{sys}\fbclient.dll')) or RegKeyExists(HKLM64, 'SOFTWARE\Firebird Project\Firebird Server\Instances')) then
+    Result:= Result + '  Firebird client (only to read a live Firebird database): https://firebirdsql.org/en/server-packages/' + NewLine;
+  if not RegQueryStringValue(HKLM32, 'SOFTWARE\Borland\Database Engine', 'DLLPATH', Dir) then
+    Result:= Result + '  Borland Database Engine (only to read Paradox tables): from Embarcadero, with your RAD Studio licence' + NewLine;
+  if not RegKeyExists(HKLM64, 'SOFTWARE\GitForWindows') then
+    Result:= Result + '  Git (only for change history of a Git project): https://git-scm.com/download/win' + NewLine;
+  if Result <> '' then
+    Result:= 'Optional parts not found on this computer (not installed by this setup):' + NewLine + Result;
+end;
+
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo,
+  MemoGroupInfo, MemoTasksInfo: String): String;
+begin
+  Result:= MemoDirInfo + NewLine + NewLine + MemoTypeInfo + NewLine + NewLine + MemoComponentsInfo;
+  if MemoTasksInfo <> '' then Result:= Result + NewLine + NewLine + MemoTasksInfo;
+  Result:= Result + NewLine + NewLine + MissingParts(NewLine);
+end;
+
+{ First install on a machine without RAD Studio 13: preselect the matching type. A choice made before, or on
+  the command line, is never overridden. The index is the order of [Types]. }
+procedure InitializeWizard;
+begin
+  if Have32BitIde or Have64BitIde then Exit;
+  if (ExpandConstant('{param:TYPE}') <> '') or (ExpandConstant('{param:COMPONENTS}') <> '') then Exit;
+  if RegKeyExists(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' + ExpandConstant('{#emit SetupSetting("AppId")}') + '_is1') then Exit;
+  WizardForm.TypesCombo.ItemIndex:= 1;
+  WizardForm.TypesCombo.OnChange(WizardForm.TypesCombo);
+end;
+
+procedure InstallVsCodeExtension;
+var
+  Code, Vsix: string;
+  R: Integer;
+begin
+  Vsix:= ExpandConstant('{app}\vscode\drag-lint.vsix');
+  Code:= VsCodeCmd;
+  R:= -1;
+  if (Code <> '') and ExecAsOriginalUser(ExpandConstant('{cmd}'), '/c ""' + Code + '" --install-extension "' + Vsix + '""',
+    '', SW_HIDE, ewWaitUntilTerminated, R) and (R = 0) then
+  begin
+    RegWriteStringValue(HKCU, '{#InstKey}', 'VsCodeExtension', ExpandConstant('{app}'));
+    Exit;
+  end;
+  SuppressibleMsgBox('The VS Code extension was not installed (VS Code not found, or it reported an error).' + #13#10 +
+    'It is at ' + Vsix + #13#10 + 'In VS Code run "Extensions: Install from VSIX..." and pick that file.' + #13#10 +
+    'VS Code: https://code.visualstudio.com/download', mbInformation, MB_OK, IDOK);
+end;
+
+{ The VS Code extension reads this when its configured engine is not there. }
+procedure WriteInstalledEngine;
+begin
+  ForceDirectories(ExpandConstant('{localappdata}\drag-lint'));
+  SaveStringsToUTF8File(ExpandConstant('{localappdata}\drag-lint\installed-engine'), [ExpandConstant('{app}\bin\drag-lint.exe')], False);
+end;
+
 procedure CurPageChanged(CurPageID: Integer);
 begin
   if CurPageID = wpSelectComponents then
   begin
+    if HaveWebView2 then
+      DisableComponent('Microsoft Edge WebView2', 'already installed');
     if not Have32BitIde then
     begin
       DisableComponent('IDE plugin for RAD Studio 13 (32-bit', 'RAD Studio 13 not found');
@@ -544,6 +650,11 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep <> ssPostInstall then Exit;
+  WriteInstalledEngine;
+  if WizardIsComponentSelected('vscode') then InstallVsCodeExtension;
+  if not HaveWebView2 then
+    SuppressibleMsgBox('The Microsoft Edge WebView2 Runtime is not installed, so the chart window cannot open.' + #13#10 +
+      'https://developer.microsoft.com/microsoft-edge/webview2/', mbInformation, MB_OK, IDOK);
   if (WizardIsComponentSelected('plugin32') and InstallPlugin32) or (WizardIsComponentSelected('plugin64') and InstallPlugin64) then
     ClaimPathSetting('{#PlugKey}', 'ExePath', ExpandConstant('{app}\bin\drag-lint.exe'),
       'The drag-lint IDE plugin''s engine setting', 'PluginExePath');
@@ -689,9 +800,31 @@ begin
   RegDeleteValue(HKCU, '{#InstKey}', Marker);
 end;
 
+{ Undo what InstallVsCodeExtension and WriteInstalledEngine did, only where it was this install. }
+procedure ReleaseVsCode;
+var
+  By, Code: string;
+  Engine: TArrayOfString;
+  R: Integer;
+  Marker: string;
+begin
+  if RegQueryStringValue(HKCU, '{#InstKey}', 'VsCodeExtension', By) and (CompareText(By, ExpandConstant('{app}')) = 0) then
+  begin
+    Code:= VsCodeCmd;
+    if Code <> '' then
+      Exec(ExpandConstant('{cmd}'), '/c ""' + Code + '" --uninstall-extension drag-lint.drag-lint"', '', SW_HIDE, ewWaitUntilTerminated, R);
+    RegDeleteValue(HKCU, '{#InstKey}', 'VsCodeExtension');
+  end;
+  Marker:= ExpandConstant('{localappdata}\drag-lint\installed-engine');
+  if LoadStringsFromFile(Marker, Engine) and (GetArrayLength(Engine) > 0) and
+     (Pos(Lowercase(ExpandConstant('{app}\')), Lowercase(Engine[0])) > 0) then
+    DeleteFile(Marker);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then ReleaseBooks;
+  if CurUninstallStep = usUninstall then ReleaseVsCode;
   if CurUninstallStep <> usPostUninstall then Exit;
   ReleasePathSetting('{#PlugKey}', 'ExePath', 'PluginExePath');
   ReleasePathSetting('{#YadfKey}', 'ExePath', 'YadfExePath');

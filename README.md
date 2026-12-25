@@ -210,8 +210,9 @@ lookups). Produced by
 `drag-lint-setup-<version>.exe` on the [Releases page](https://github.com/Alexl-git/Delphi-RAG-Lint/releases)
 installs the engine with its rules and parser DLLs and, as ticked components, the
 DL Console, the conversion-rules editor, the call-graph tool, Graphviz, the RAD
-Studio 13 plugin and the YADF formatter, for you alone (no admin rights) or for all
-users. Its status is **experimental** until it has passed a clean-machine test.
+Studio 13 plugin, the VS Code extension, the WebView2 Runtime (when missing) and the
+YADF formatter, for you alone (no admin rights) or for all users. Without RAD Studio 13
+(Delphi 5 to 12, VS Code or AI tools only) pick the second selection type. Its status is **experimental** until it has passed a clean-machine test.
 The alternative is the zip `drag-lint-vX.Y.Z-win64.zip`: unzip it into an empty
 folder and keep the files together. The zip holds neither the IDE plugin nor
 Graphviz: both come with the setup (for Graphviz your own install also works, see
