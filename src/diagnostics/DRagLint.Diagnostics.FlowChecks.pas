@@ -5807,13 +5807,15 @@ end;
   or `TFoo.Create(<literals>)` -- the constructed type name (last segment,
   original case); '' otherwise. Arguments other than literals decline: a
   constructor handed an object may link the new instance into it
-  (`TNode.Create(Parent)`), which is ownership this check cannot see. }
+  (`TNode.Create(Parent)`), which is ownership this check cannot see. The object of `with TFoo.Create do` is not lost:
+  the body reaches it, a bare Free there frees it. }
 function SlDiscardedCreateType(const AItem: TTSNode; const ASrc: TBytes): string;
 var Inner, Ent, Args, A: TTSNode; I: Integer; T: string;
 begin
   Result := '';
   Inner := AItem;
   if (Inner.NodeType = 'statement') and (Inner.NamedChildCount > 0) then Inner := Inner.NamedChild(0);
+  if (not Inner.Parent.IsNull) and (Inner.Parent.NodeType = 'with') then Exit;
   Ent := Inner;
   if Inner.NodeType = 'exprCall' then
   begin

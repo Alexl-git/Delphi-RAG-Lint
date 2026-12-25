@@ -41,6 +41,12 @@ begin
   TKid.Create; // HIT
   TBackKid.Create(False);
   TCounted.Create;
+  with TKid.Create do
+  try
+    ClassName;
+  finally
+    Free;
+  end;
 end;
 
 end.
