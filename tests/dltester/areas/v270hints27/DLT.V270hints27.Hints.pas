@@ -39,7 +39,8 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Engine;
+  DLT.Engine,
+  DLT.WorkDir;
 
 const
   UNIT_TEXT = 'unit U1;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10;
@@ -52,13 +53,12 @@ end;
 
 procedure TDLTV270Hints27Test.Setup;
 begin
-  FWork:= TPath.Combine(TPath.GetTempPath, 'dlt-hints27-' + TPath.GetGUIDFileName);
-  TDirectory.CreateDirectory(FWork);
+  FWork:= TDLWorkDir.New('hints27');
 end;
 
 procedure TDLTV270Hints27Test.TearDown;
 begin
-  TDirectory.Delete(FWork, True);
+  TDLWorkDir.Drop(FWork);
 end;
 
 procedure TDLTV270Hints27Test.MakeProject;

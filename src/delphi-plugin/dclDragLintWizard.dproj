@@ -129,6 +129,7 @@
         <DCCReference Include="DragLint.Plugin.CommandSearch.pas"/>
         <DCCReference Include="DragLint.Plugin.CommandSearchForm.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.FormText.pas"/>
         <DCCReference Include="..\workspace\DRagLint.Workspace.Config.pas"/>
         <DCCReference Include="DragLint.Plugin.HoverTracker.pas"/>
         <DCCReference Include="DragLint.Plugin.AutoComplete.pas"/>

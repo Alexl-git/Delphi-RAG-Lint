@@ -65,6 +65,7 @@ uses
   System.IOUtils,
   DLT.Paths,
   DLT.Process,
+  DLT.WorkDir,
   DragLint.Plugin.ReportText;
 
 const
@@ -104,7 +105,7 @@ procedure TDLV270Idefix27AskTargetsTest.SetupFixture;
   end;
 
 begin
-  FRoot:= TPath.Combine(TPath.GetTempPath, 'idefix27-ask-' + TGUID.NewGuid.ToString);
+  FRoot:= TDLWorkDir.New('idefix27-ask');
   TDirectory.CreateDirectory(FRoot);
   Put('UOne.pas', UNIT_ONE);
   Put('UTwo.pas', UNIT_TWO);
@@ -119,7 +120,7 @@ end;
 
 procedure TDLV270Idefix27AskTargetsTest.TearDownFixture;
 begin
-  if TDirectory.Exists(FRoot) then TDirectory.Delete(FRoot, True);
+  TDLWorkDir.Drop(FRoot);
 end;
 
 function TDLV270Idefix27AskTargetsTest.Ask(const pQuestion, pTarget, pTo: string; out pExit: Integer): string;

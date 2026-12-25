@@ -37,7 +37,10 @@ TDLV270FpcRulesTest.SqlConstantAndCallersKeepInjections
 TDLV270FpcRulesTest.SqlConstantIsNoInput
 TDLV270FpcRulesTest.StringComparisonExactByDesign
 TDLV270FpcRulesTest.StringComparisonInTestUnit
-TDLV270RuleFaultsTest.CleanUnitExitsIncomplete
+@TDLV270RuleFaultsTest.CleanUnitExitsIncomplete
+	.checker
+	.rule of a group
+TDLV270RuleFaultsTest.FatalInAGroupStaysFatal
 @TDLV270RuleFaultsTest.FatalStaysFatal
 	.broken database
 	.cancel

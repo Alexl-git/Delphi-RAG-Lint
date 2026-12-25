@@ -26,6 +26,8 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - ORM units: tables and columns named with a reserved word of Delphi (`LABEL`, `TYPE`) or Firebird (`ORDER`, `DATE`) gave units that did not compile or SQL that failed. Delphi names get `&`, Firebird names double quotes; all other names are written as before. A column named `CREATE` is refused.
 
 ### Index and call resolution
+- **Forms saved in binary form are in the index now.** Old Delphi versions save a `.dfm` that way unless told otherwise; until now such a form had no rows, so its event handlers looked unused. Find callers, unused code, form wiring and the form rules see them. Places are the lines the IDE shows after View as Text. `rename` refuses, and names the file, when a binary form would need a change. A damaged form is named and the run goes on.
+- A form that is larger than the parse limit (2048 KB) only because of its pictures is indexed too.
 - More routines are known to change nothing outside themselves ("effect-free"), so rules that ask for it are surer: memory a routine allocates for itself, `Inc` / `SetLength` of a local, code in inactive `{$IF}` branches and the text of multi-line strings no longer count as an effect.
 - A field of a generic record or class has its real type at the place where it is used: `Pair.Value` of a `TPair<string, TFoo>` is a `TFoo`.
 - `with` over a type that is another name of a record finds the members of that record.
@@ -45,6 +47,8 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - `butterfly` with a bare name that several routines share names the candidates and ends with exit code 1, as `ask butterfly` does. Before, the first match was drawn, which could even be a field of that name.
 - `extract-superclass` refused a valid extraction when a moved method calls a routine that no index knows: the call was taken for a use of the first member of the class.
 - Language server: `draglint/usages` with scope `group` and no group in the request uses the group of the settings again; before, it said that no group file was given.
+- `menu-tree`, `menu-drift` and `butterfly` with `--json` answer in JSON; the switch was ignored.
+- With `--json`, the text of a usage error (`ERROR: --links ...`) goes to stderr; stdout holds a JSON document or nothing. The exit code is the same as before.
 
 ### Lint
 - **New rule `user-input-inside-transaction`, OFF by default**: `Application.ProcessMessages`, a message box or a modal form lets the user click while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. The open range follows the control flow, so a call after `Rollback` or `Commit` is no finding; code that never runs (`if False then`) and routines that run on a worker thread only are silent. The message shows the calls and where the transaction started. Runs in `lint-all`. Opt-in: nearly all findings on real code came from one program, so it is not measured widely enough to be on.
@@ -105,6 +109,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - Rules editor: the folder of the platform libraries is asked from the engine. Before, the editor looked in a fixed folder that exists only on the build machine, so on any other PC the type lists of the libraries stayed empty.
 - VS Code extension: `dragLint.engineSource` has no default any more (it named a folder of the build machine). The setup program writes the setting; without the setup, set it to the folder of the engine.
 - The engine, the rules editor, the documents and the rule files no longer hold folder names of the build machine. The parser libraries (`tree-sitter.dll`) still do; the names are never used.
+- The zip files hold the licence texts of the parts made by others (`licenses\`: tree-sitter and its Delphi and DFM grammars, the Delphi bindings, PCRE, and in the Win64 file WebView2) with `THIRD-PARTY-NOTICES.txt`. Before, only the setup had them. The notices now also name PCRE, DevExpress and EurekaLog, and the libraries that come with Graphviz, with the text of the LGPL. `WebView2-LICENSE.txt` moved into that folder.
 
 ### Charts and IDE plugin
 - A chart of a routine with a very long name failed with `Cannot create file` when the output folder was deep too; its files now get a shortened name. `compare` was the usual victim, because it adds a folder per run.
@@ -112,6 +117,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - When WebView2 is installed but does not start, the chart window shows the reason the viewer gives, and the chart opens in the browser.
 - The question for a target in the Reports menu, and three other dialogs, showed their text squeezed into a narrow column.
 - Reports on a unit that no index covers offer to register the active project and to build its index.
+- RAD Studio and DL Console could wait for ever for the end of a command that ran beside the language server: a program started at that moment held the output of the command open. A started program now inherits its own three handles only.
 - Dialogs of the plugin follow the resolution of the screen (150 % and more), also the refactoring, Find Command, report, class and column windows.
 - When several indexes cover the unit in the editor, the one of the active project is used.
 - **DL Console works beside any editor.** `dl-console --file <unit> --line <n> --column <n> --word <name>` opens it at the cursor of the editor that starts it, and a second start uses the open window; Settings has ready choices to open a finding in VS Code, RAD Studio or Notepad++. The wiki page "Using drag-lint without the Delphi IDE" shows the set-up, also for old Delphi versions; Delphi 5 itself was not tried.

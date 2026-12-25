@@ -197,7 +197,7 @@ begin
   Result:= nil;
   for var Skip: TRuleSkip in RuleSkips do
   begin
-    var Row: TJSONObject:= TJSONObject.Create;
+    var Row: TJSONObject:= TJSONObject.Create;  // dl:ok object-leak@8226 -- REVIEWED 2026-12-25: the row joins Result, which the caller owns
     Row.AddPair('rule', NOTICE_RULE_SKIPPED_ERROR);
     Row.AddPair('severity', 'warning');
     Row.AddPair('file_path', Skip.FilePath);

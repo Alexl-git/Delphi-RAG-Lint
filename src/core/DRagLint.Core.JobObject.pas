@@ -50,6 +50,18 @@ uses
 /// </remarks>
 procedure AssignToDragLintJob(AProcess: THandle);
 
+/// <summary>Starts a program that inherits its three standard handles and nothing else.</summary>
+/// <param name="pApp">lpApplicationName; nil = the first word of the command line.</param>
+/// <param name="pCmdLine">The command line, in a buffer that Windows may write to.</param>
+/// <param name="pFlags">Creation flags, such as CREATE_NO_WINDOW or CREATE_SUSPENDED.</param>
+/// <param name="pStartup">With STARTF_USESTDHANDLES. A handle may stand in it twice, be 0, or be not inheritable.</param>
+/// <param name="pProcess">The started process; the caller closes its two handles.</param>
+/// <returns>False when it did not start; GetLastError tells why.</returns>
+/// <remarks>Plain CreateProcess with bInheritHandles hands over EVERY inheritable handle of this process, also the write end of the pipe
+/// of a command that another thread runs at that moment. A child that lives on then keeps that pipe open, and the reader of that command
+/// waits for an end that does not come. So a program with several threads starts its long-lived children with this. Any thread.</remarks>
+function CreateProcessOwnHandles(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
+
 implementation
 
 var
@@ -80,6 +92,62 @@ begin
   Job:= EnsureJob;
   if Job = 0 then Exit;
   AssignProcessToJobObject(Job, AProcess); { best-effort }
+end;
+
+function CreateProcessOwnHandles(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
+const
+  ATTRIBUTE_HANDLE_LIST = $00020002; { PROC_THREAD_ATTRIBUTE_HANDLE_LIST, not declared by the RTL }
+type
+  TStartupInfoWithList = record
+    Info: TStartupInfoW;
+    List: PProcThreadAttributeList;
+  end;
+var
+  WithList: TStartupInfoWithList;
+  Handles : array[0..2] of THandle;
+  Count   : Integer;
+  Size    : NativeUInt;
+  Error   : DWORD;
+
+  { Windows refuses a list that holds a handle twice or one that cannot be inherited. }
+  procedure Add(pHandle: THandle);
+  var
+    Flags: DWORD;
+  begin
+    if (pHandle = 0) or (pHandle = INVALID_HANDLE_VALUE) or not GetHandleInformation(pHandle, Flags) or (Flags and HANDLE_FLAG_INHERIT = 0) then Exit;
+    for var I: Integer:= 0 to Count - 1 do
+      if Handles[I] = pHandle then Exit;
+    Handles[Count]:= pHandle;
+    Inc(Count);
+  end;
+
+begin
+  ZeroMemory(@pProcess, SizeOf(pProcess));
+  Count:= 0;
+  Add(pStartup.hStdInput);
+  Add(pStartup.hStdOutput);
+  Add(pStartup.hStdError);
+  if Count = 0 then Exit(CreateProcessW(pApp, pCmdLine, nil, nil, False, pFlags, nil, nil, pStartup, pProcess));
+  WithList.Info:= pStartup;
+  WithList.Info.cb:= SizeOf(WithList);
+  Size:= 0;
+  InitializeProcThreadAttributeList(PProcThreadAttributeList(nil), 1, 0, Size); { tells the size }
+  GetMem(WithList.List, Size);
+  try
+    Result:= InitializeProcThreadAttributeList(WithList.List, 1, 0, Size);
+    if Result then
+    begin
+      Result:= UpdateProcThreadAttribute(WithList.List, 0, ATTRIBUTE_HANDLE_LIST, @Handles, Count * SizeOf(THandle), nil, PSIZE_T(nil)^ { reserved: must be nil })
+        and CreateProcessW(pApp, pCmdLine, nil, nil, True, pFlags or EXTENDED_STARTUPINFO_PRESENT, nil, nil, WithList.Info, pProcess);
+      Error:= GetLastError; { before the clean-up, which can replace it }
+      DeleteProcThreadAttributeList(WithList.List);
+      SetLastError(Error);
+    end;
+  finally
+    Error:= GetLastError;
+    FreeMem(WithList.List);
+    SetLastError(Error);
+  end;
 end;
 
 { Intentionally NO finalization that closes GJob: closing it would kill the

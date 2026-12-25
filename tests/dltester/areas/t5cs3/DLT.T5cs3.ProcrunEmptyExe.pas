@@ -118,7 +118,7 @@ begin
   var Seen: string:= '';
   for var F: string in Files do
   begin
-    var N: Integer:= TRegEx.Matches(TFile.ReadAllText(F), '(?m)^(?!\s*(///|\{)).*\bCreateProcess[W]?\(').Count;
+    var N: Integer:= TRegEx.Matches(TFile.ReadAllText(F), '(?m)^(?!\s*(///|\{)).*\bCreateProcess(W|OwnHandles)?\(').Count;  // dl:ok regex-created-in-loop@3f2b -- REVIEWED 2026-12-25 INT27: a few dozen files in a test
     if N > 0 then
       Seen:= Seen + ' ' + TRegEx.Replace(TPath.GetFileNameWithoutExtension(F), '^DragLint\.Plugin\.', '') + '=' + IntToStr(N);
   end;

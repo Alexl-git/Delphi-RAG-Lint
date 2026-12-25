@@ -2,9 +2,9 @@ CONTROL the fixture names expectations	static+runtime	1
 RUN 1 exactly the EXPECT lines fire, with sub-kind and severity	static+runtime	1	
 RUN 1 the message names the field and the named-type fix	static+runtime	1	
 RUN 1 a public field and a section-less lead field say public (1.68 G-68)	static+runtime	1	
-RUN 2 no config: the rule ships OFF	static+runtime	1	
+RUN 2 no config: the rule ships ON	static+runtime	1	
 RUN 3 --rule: the same lines	static+runtime	1	
 RUN 4 index exits 0	static+runtime	1	
 RUN 4 lint-all --rule: the same lines	static+runtime	1	
 RUN 4 lint-all --enable: the same lines	static+runtime	1	
-RUN 4 plain lint-all: OFF	static+runtime	1	
+RUN 4 plain lint-all: the same lines	static+runtime	1	

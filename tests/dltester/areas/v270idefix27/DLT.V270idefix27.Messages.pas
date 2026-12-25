@@ -45,6 +45,7 @@ uses
   System.IOUtils,
   DLT.Paths,
   DLT.Process,
+  DLT.WorkDir,
   DRagLint.Index.Manifest,
   DRagLint.Index.ManifestWrite,
   DRagLint.Charts.AskVerb,
@@ -130,7 +131,7 @@ const
   PROJECT_TEXT = '<Project><PropertyGroup><MainSource>%0:s.dpr</MainSource></PropertyGroup><ItemGroup>' +
     '<DCCReference Include="Shop.pas"/></ItemGroup></Project>';
 begin
-  var Root: string:= TPath.Combine(TPath.GetTempPath, 'idefix27-ask-' + TGUID.NewGuid.ToString);
+  var Root: string:= TDLWorkDir.New('idefix27-ask');
   var Before: string:= GetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV);
   TDirectory.CreateDirectory(Root);
   try
@@ -160,7 +161,7 @@ begin
     Assert.Contains(Res.StdOut, 'Sell');
   finally
     SetEnvironmentVariable(PChar(TInstalledLayout.MANIFEST_ENV), if Before = '' then nil else PChar(Before));
-    TDirectory.Delete(Root, True);
+    TDLWorkDir.Drop(Root);
   end;
 end;
 
