@@ -1,0 +1,35 @@
+unit Vcl.StdCtrls;
+
+{ Stand-in for the VCL unit: just the declarations the rule examples need. }
+
+interface
+
+uses
+  System.Classes, Vcl.Controls;
+
+type
+  TCustomLabel = class(TControl)
+  end;
+
+  TLabel = class(TCustomLabel)
+  end;
+
+  TCustomEdit = class(TWinControl)
+  private
+    FText: string;
+  published
+    property Text: string read FText write FText;
+  end;
+
+  TEdit = class(TCustomEdit)
+  end;
+
+  TCustomButton = class(TWinControl)
+  end;
+
+  TButton = class(TCustomButton)
+  end;
+
+implementation
+
+end.

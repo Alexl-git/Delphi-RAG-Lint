@@ -90,10 +90,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckUndeclared(const AStore: ISymbolStore; const AFile: string): TArray<TLintFinding>;
+      /// <summary>Reports a "begin", "case", "try" or "asm" block without its "end", at the outermost block left open.</summary>
       /// <param name="AFile"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TLintFinding&gt; -- Observed: nil;
       /// [Finding].</returns>
-      /// <remarks>
+      /// <remarks>Only for a file whose tree has an error. One finding per file. In a unit, the "end." closes nothing except
+      /// the old "begin" initialization; so a last routine without its "end" is silent when another "end;" stands right
+      /// before its "begin" (a nested routine), because it then looks like that initialization.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.Check (DRagLint.Diagnostics.AstChecks.pas)</para>
       /// <para>Calls: Copy, Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, System.SysUtils.CharInSet/2, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
@@ -814,7 +817,8 @@ type
       /// <returns>Findings tagged 'format-argument-count', 'format-specifier-type-mismatch' and/or 'format-specifier-invalid'.</returns>
       /// <remarks>
       /// Severity error. Requires a literalString format + exprBrackets argument array;
-      /// skips silently otherwise. Variable arguments are not type-checked. Pure AST; no DB.
+      /// skips silently otherwise. A name is type-checked when the language server gave its type, or when it is a parameter
+      /// or local variable declared with a plain number or string type; a field or a function result needs the language server.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: CharInSet, Copy, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, Integer, LowerCase, NodeStr, Pos (+6 more)</para>
@@ -1176,6 +1180,8 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  System.Types, { TPoint }
+  DRagLint.Lint.QueryRules, { 2.8: DeclaredInRoutine -- the written type of a parameter or local }
   DRagLint.Core.Encoding, { TSourceFile }
   TreeSitterLib,
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
@@ -1595,34 +1601,40 @@ var
   I                : Integer     ;
   Len              : Integer     ;
   C                : Char        ;
-  Depth            : Integer     ;
+  Opened           : TArray<TPoint>;  { the open blocks, outermost first: X = column, Y = line }
+  InAsm            : Boolean     ;    { the innermost open block is an asm block: only its "end" counts }
+  IsUnit           : Boolean     ;
+  InitBlock        : Boolean     ;    { the outermost open "begin" can be the initialization of a unit }
+  FirstWord        : string      ;
+  LastWord         : string      ;
   InStr            : Boolean     ;
   InLineComment    : Boolean     ;
   InBraceCmt       : Boolean     ;
   InParenStarCmt   : Boolean     ;
   WordStart        : Integer     ;
   Word             : string      ;
-  LastUnmatchedLine: Integer     ;
-  LastUnmatchedCol : Integer     ;
   LineNum          : Integer     ;
-  ColNum           : Integer     ;
   LineStart        : Integer     ;
   Finding          : TLintFinding;
 begin
   Result:= nil;
   PF:= TAstParseCache.Get(AFile);
-  if PF.Tree = nil then Exit;
+  { 2.8 EXAMPLES28: a tree without an error has all its ends; the count below is only asked where the parser stumbled. }
+  if (PF.Tree = nil) or not PF.Tree.RootNode.HasError then Exit;
   SrcBytes:= PF.Src;
   Source:= TEncoding.UTF8.GetString(SrcBytes); { 1.52 BK-COLS2: Src is UTF-8 -- decoding it as ANSI counted bytes }
   Len:= Length(Source);
 
-  Depth            := 0;
+  Opened           := nil;
+  InAsm            := False;
+  IsUnit           := False;
+  InitBlock        := False;
+  FirstWord        := '';
+  LastWord         := '';
   InStr            := False;
   InLineComment    := False;
   InBraceCmt       := False;
   InParenStarCmt   := False;
-  LastUnmatchedLine:= 1;
-  LastUnmatchedCol := 1;
   LineNum          := 1;
   LineStart        := 1;
   I                := 1;
@@ -1721,40 +1733,50 @@ begin
       if (I <= Len) and not CharInSet(Source[I], [#0..#32, '(', ')', ',', ';', '.', '[', ']', ':', '=', '+', '-', '*', '/', '@', '^', '{', '}', #39]) then
         Continue;
 
-      if SameText(Word, 'begin') then
+      if FirstWord = '' then
       begin
-        Inc(Depth);
-        ColNum:= WordStart - LineStart + 1;
-        LastUnmatchedLine:= LineNum;
-        LastUnmatchedCol := ColNum;
-      end
-      else if SameText(Word, 'end') then
-      begin
-        if Depth > 0 then Dec(Depth)
-        else
-        begin
-          ColNum:= WordStart - LineStart + 1;
-          LastUnmatchedLine:= LineNum;
-          LastUnmatchedCol := ColNum;
-        end;
+        FirstWord:= Word;
+        IsUnit:= SameText(Word, 'unit');
       end;
+      { &End, Foo.End and the asm label @end are names }
+      var IsName: Boolean:= (WordStart > 1) and CharInSet(Source[WordStart - 1], ['&', '.', '@']);
+      if (not IsName) and SameText(Word, 'end') then
+      begin
+        if (I <= Len) and (Source[I] = '.') and ((I = Len) or not CharInSet(Source[I + 1], ['A'..'Z', 'a'..'z', '_', '&', '.'])) then
+        begin
+          { the end of the file: it closes the main block of a program, and in a unit only the old "begin" initialization }
+          if (Opened <> nil) and ((not IsUnit) or (InitBlock and (Length(Opened) = 1))) then Delete(Opened, High(Opened), 1);
+          Break;
+        end;
+        { an "end" outside a block closes a class or a record }
+        if Opened <> nil then Delete(Opened, High(Opened), 1);
+        InAsm:= False;
+      end
+      else if (not IsName) and (not InAsm) and (MatchText(Word, ['begin', 'asm']) or ((Opened <> nil) and MatchText(Word, ['case', 'try']))) then
+      begin
+        if Opened = nil then InitBlock:= MatchText(LastWord, ['end', 'implementation']);
+        Opened:= Opened + [TPoint.Create(WordStart - LineStart + 1, LineNum)];
+        InAsm:= SameText(Word, 'asm');
+      end;
+      LastWord:= Word;
       Continue;
     end; // if
 
     Inc(I);
   end; // while
 
-  if Depth <> 0 then
+  if Opened <> nil then
   begin
     Finding:= Default(TLintFinding);
     Finding.RuleId  := 'unbalanced-begin-end';
     Finding.Severity:= 'warning';
-    Finding.Message:= Format( 'Unbalanced begin/end: depth %d at end of file ' + '(last unmatched keyword near line %d)', [Depth, LastUnmatchedLine]);
+    Finding.Message:= Format('Unbalanced begin/end: %d "end" missing at the end of the file. The block that opens in line %d is not closed.',
+      [Length(Opened), Opened[0].Y]);
     Finding.FilePath := AFile;
-    Finding.StartLine:= LastUnmatchedLine;
-    Finding.StartCol := LastUnmatchedCol;
-    Finding.EndLine  := LastUnmatchedLine;
-    Finding.EndCol:= LastUnmatchedCol + 5;
+    Finding.StartLine:= Opened[0].Y;
+    Finding.StartCol := Opened[0].X;
+    Finding.EndLine  := Finding.StartLine;
+    Finding.EndCol   := Finding.StartCol + Length('begin');
     Result:= [Finding];
   end;
 end; // function
@@ -10164,6 +10186,12 @@ begin
   end;
 end; // function
 
+{ The type Format sees for a literal number: 5 and $FF are integers, 1.5 and 1E3 are not. }
+function NumberType(const AText: string): string;
+begin
+  Result:= if (not AText.StartsWith('$')) and (AText.IndexOfAny(['.', 'e', 'E']) >= 0) then 'Double' else 'Integer';
+end;
+
 class function TAstChecker.CheckFormatCall(const AFile: string; const AStore: ISymbolStore): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
@@ -10317,7 +10345,7 @@ var
     P, PE                    : TTSPoint;
     F                        : TLintFinding;
     K                        : Char    ;
-    IsNum, IsIntOnly, BadType: Boolean ;
+    IsNum, BadType           : Boolean ;
     IsComplex                : Boolean ;
     ElemType                 : string  ;
   begin
@@ -10361,19 +10389,21 @@ var
               F.EndCol := F.StartCol + 1;
               Findings.Add(F);
             end;
-            { type check (literal arguments only) -- skipped for complex formats }
+            { type check: literals, and names whose type is known -- skipped for complex formats }
             if not IsComplex then
             for J:= 0 to Length(Kinds) - 1 do
             begin
               if J >= Length(Elems) then Break;
               Elem:= Elems[J]; { comment-free, so specifier J lines up with argument J }
               K:= Kinds[J];
-              IsNum    := CharInSet(K, ['d', 'u', 'x', 'i', 'f', 'g', 'e', 'n']);
-              IsIntOnly:= CharInSet(K, ['d', 'u', 'x', 'i']);
+              IsNum:= CharInSet(K, ['d', 'u', 'x', 'i', 'f', 'g', 'e', 'n']);
               BadType:= False;
               if Elem.NodeType = 'literalString' then BadType:= IsNum
-              else if Elem.NodeType = 'literalNumber' then BadType:= IsIntOnly and NodeStr(Elem).Contains('.')
-              else if TypedTypeOfExpr(AStore, AFile, Elem, ElemType) then BadType:= FormatSpecRejects(ElemType, K); { 2.2 LSPS5 (R11) }
+              else if Elem.NodeType = 'literalNumber' then BadType:= FormatSpecRejects(NumberType(NodeStr(Elem)), K)
+              else if TypedTypeOfExpr(AStore, AFile, Elem, ElemType) then BadType:= FormatSpecRejects(ElemType, K) { 2.2 LSPS5 (R11) }
+              { 2.8 EXAMPLES28: without a language-server fact, the type written at the parameter or local }
+              else if (Elem.NodeType = 'identifier') and DeclaredInRoutine(PF.Tree.RootNode, Src, Elem.StartByte, NodeStr(Elem), ElemType) then
+                BadType:= FormatSpecRejects(ElemType, K);
               if BadType then
               begin
                 PE:= Elem.StartPoint;

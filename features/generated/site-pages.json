@@ -472,8 +472,8 @@
     "version": "2.4.0"
   },
   "features/explain.md": {
-    "hash": "2351ef71397a102e133ec1a119fb1f909d8f24684f38e7892ef40b55e532ac28",
-    "version": "2.4.0"
+    "hash": "fe615c2e74c52954660f7607a2446df84cae5e2792878030957216d9be9effc4",
+    "version": "2.6.0"
   },
   "features/explorer.md": {
     "hash": "3efe5e78397a4c8b88e3c2c4f269d8e613b9845adb8024ad52c9c1315cb27d17",
@@ -812,7 +812,7 @@
     "version": "2.6.0"
   },
   "features/lint-rules.md": {
-    "hash": "9b3308c3e114abb55e3bffa577280fa82b154e719579c68fee2846df9798278b",
+    "hash": "3a9673a77972b6d773acd8809a03e7a64251dabe3573ebe789593620ae076620",
     "version": "2.6.0"
   },
   "features/lint-tree.md": {
@@ -1396,8 +1396,8 @@
     "version": "2.6.0"
   },
   "features/typed-rules.md": {
-    "hash": "8e23a7ba6cd2795f7fc641b939de4a01514e2f7285e80225495a00d0006e432d",
-    "version": "2.5.0"
+    "hash": "f36aa6b9c4b25312e3f3efb0b1467bb82dfc07f238db0474a7b7de0d5b150775",
+    "version": "2.6.0"
   },
   "features/ui-theme-and-fonts.md": {
     "hash": "3678b0aff99af5832c15491320e05b58d6fe63d0847b53591dc24380659594f9",
