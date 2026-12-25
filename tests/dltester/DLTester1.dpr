@@ -40,6 +40,7 @@ uses
   DUnitX.Loggers.Xml.NUnit,
   DLT.Paths in 'common\DLT.Paths.pas',
   DLT.RuleCounts in 'common\DLT.RuleCounts.pas',
+  DLT.RuleBuckets in 'common\DLT.RuleBuckets.pas',
   DLT.Engine in 'common\DLT.Engine.pas',
   DLT.Process in 'common\DLT.Process.pas',
   DLT.EngineHost in 'common\DLT.EngineHost.pas',

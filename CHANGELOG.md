@@ -10,6 +10,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `cycles`, `find-deadcode`, `pp-profile` and `uses-report` answer `--json` (it was accepted and ignored). `impact`, `uses-audit`, `context`, `slice`, `surface`, `hover`, `typeat`, `wiring`, `graph`, `deps-report`, `export`, `uses-fix` and `compile-check` take `--json` for `--format json`.
 - `find-callees --json` rows also give `file` and `line` of the call. `resolve-dbs --project` for a project that is in no manifest section answers with a `drag-lint/resolve-dbs/1` document (exit 2 as before).
 
+### Repository
+- The test programs `ExtractMethodTests`, `RuleCatalogTests` and `SarifTests` are removed; each of their checks is a test of DLTester area `t5cs2`.
 ## v2.7.0 -- unreleased
 
 Extraction and resolution both change in 2.7: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
