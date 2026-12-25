@@ -39,6 +39,7 @@ function RunSiteVerb: Integer;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.SysUtils, DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- DRAGLINT_VERSION is the engine version the hub page names
   DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText, DRagLint.Charts.Tools,  // dl:ok uses-global-census@e3e3 -- REVIEWED v160 INT: the site verb needs one shared const of Charts.Tools; moving it is a refactor of its own
@@ -171,8 +172,8 @@ begin
   if Result <> CExitOk then
     Exit;
   if not FileExists(pArgs.DbPath) then
-    Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint index --project ' +
-      pArgs.Project + ', or pass --db' else '')));
+    Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint ' +
+      RenewIndexArgs(pArgs.DbPath, nil, '', pArgs.Project) + ', or pass --db' else '')));
   var Opts:= Default(TSiteOptions);
   Opts.DbPath:= pArgs.DbPath;
   Opts.OutDir:= pArgs.OutDir;

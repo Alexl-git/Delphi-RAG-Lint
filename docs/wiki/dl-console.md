@@ -186,3 +186,7 @@ Building it: `build\build_dl_console.bat` compiles, then runs the EurekaLog post
 `src\tools\dl-console\DRagLint.Console.Runner.pas` starts and cancels the engine without blocking the window,
 `DRagLint.Console.Model.pas` turns usage lines into fields and fields into a command line, and
 `DRagLint.Console.Engine.pas` finds the engine and reads `resolve-dbs`. Only the window needs the VCL.
+
+## Help on the command line
+
+`dl-console.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.

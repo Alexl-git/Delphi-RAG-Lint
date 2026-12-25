@@ -936,6 +936,8 @@ uses
   DRagLint.CLI.LibraryFresh in 'DRagLint.CLI.LibraryFresh.pas',
   DRagLint.CLI.HelpText in 'DRagLint.CLI.HelpText.pas',
   DRagLint.CLI.LibraryMarker in 'DRagLint.CLI.LibraryMarker.pas',
+  DRagLint.CLI.VerbHint in 'DRagLint.CLI.VerbHint.pas',
+  DRagLint.CLI.RenewHint in 'DRagLint.CLI.RenewHint.pas',
   DRagLint.CLI.Common in 'DRagLint.CLI.Common.pas',
   DRagLint.CLI.ConsumerDbs in 'DRagLint.CLI.ConsumerDbs.pas',
   DRagLint.CLI.StaleReindex in 'DRagLint.CLI.StaleReindex.pas',

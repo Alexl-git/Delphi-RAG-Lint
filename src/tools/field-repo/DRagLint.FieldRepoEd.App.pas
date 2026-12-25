@@ -27,6 +27,7 @@ uses
   Vcl.Dialogs,
   Winapi.Windows,
   DRagLint.UI.Theme,
+  DRagLint.UI.CmdHelp,
   DRagLint.FieldRepoEd.Form,
   DRagLint.FieldRepoEd.SelfTest;
 
@@ -116,8 +117,22 @@ begin
   end;
 end;
 
+{ The command line of --help; the name is the exe's, the two builds share this unit }
+function CmdSpec: TDLCmdSpec;
+begin
+  Result.Tool := ChangeFileExt(ExtractFileName(ParamStr(0)), '');
+  Result.ValueSwitches := [OPT_REPO, OPT_ENGINE, OPT_DFM, OPT_DB];
+  Result.FlagSwitches := [OPT_SELFTEST, OPT_RECONCILE];
+  Result.Help := 'Usage: ' + Result.Tool + ' [--repo <file.dlrepo>] [--reconcile] [--dfm <a.dfm>[;<b.dfm>]] [--db <index.sqlite>]' +
+    sLineBreak + '       [--engine <drag-lint.exe>]' + sLineBreak +
+    'The field repository editor. Without --repo it asks for the file.' + sLineBreak +
+    '  --reconcile       open the reconcile view' + sLineBreak + '  --selftest        check the editor itself and exit';
+end;
+
 function RunEditorApp: Integer;
 begin
+  if HandleCmdLine(CmdSpec, Result) then
+    Exit;
   Result := if HasArg(OPT_SELFTEST) then RunEditorSelfTest else RunEditor;
 end;
 

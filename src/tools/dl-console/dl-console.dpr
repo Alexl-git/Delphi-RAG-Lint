@@ -86,7 +86,9 @@ uses
   DRagLint.Console.Handover in 'DRagLint.Console.Handover.pas',
   DRagLint.Console.IndexWatch in 'DRagLint.Console.IndexWatch.pas',
   DRagLint.Console.Editors in 'DRagLint.Console.Editors.pas',
-  DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm};
+  DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm},
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas';
 
 {$R 'dl-console-app.res'}
 
