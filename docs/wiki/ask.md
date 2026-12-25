@@ -86,6 +86,9 @@ again about the one you pick. Overloads have one qualified name, so `who-calls` 
 answer for one of them; `butterfly` answers for the first. "is not in this index" and "symbol not found" mean that no symbol
 has the name.
 
+`ask implementors` refuses such a name with exit 1 like every question; the verb [`implementors`](interface-implementors) itself
+exits 2. The candidates are the same.
+
 ## How it answers
 
 All twenty-seven questions (`touches-tables`, `shown-where`, `deps`,

@@ -6,30 +6,14 @@ this, what breaks if I change it, which tests reach it, what does this form
 wire, where does this protocol command travel. **In RAD Studio, ask from
 drag-lint > Reports** with the caret on the symbol. Outside the IDE the
 questions are answered in-process by the engine (`drag-lint ask`) (see [Charts and the IDE](Charts-and-the-IDE)).
-The engine verb `drag-lint ask` ships; the full call design is below.
 
 drag-lint is not a model, and these charts are not drawn from prose. Every
 diagram comes from a FORMAL CALL -- a question id, a selection and parameters
 -- and every row in it is a fact from the index with a file and a line.
 
-## The call (design; see the ask page for the flags that ship)
+## The call
 
-```
-drag-lint ask --list --at <file.pas>:<line>:<col> --db <project.sqlite> --json
-drag-lint ask --question <id> --at <file.pas>:<line>:<col> --db <project.sqlite>
-              [--depth N] [--format svg|mermaid|json]
-```
-
-* `--list` resolves the selection and returns ONLY the questions valid for its
-  kind -- a method gets `butterfly`, `who-calls`, `effects`...; a unit gets
-  `deps` and `cycles`; a form class gets `lifecycle` and `event-wiring`. An
-  editor never hard-codes the menu; it asks and renders what comes back.
-* `--at` is a caret position, resolved exactly as
-  [Type at Cursor](Type-at-Cursor) (`typeat`) resolves one.
-* `--db` is the project index, as everywhere else -- and the platform library
-  index after it when an RTL/VCL ancestor or type should resolve.
-
-What runs TODAY -- the same questions by NAME, through the chart pipeline:
+A question id, the name of the selection, and the project's index:
 
 ```
 drag-lint ask <id> --target <Unit.TType.Member | Unit | project> --db <project.sqlite>
