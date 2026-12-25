@@ -13,6 +13,8 @@ uses
 const
   /// <summary>The line of Client that calls the library.</summary>
   CLIENT_BEEP = '  LibBeep(1); // client';
+  /// <summary>The line of Client that reads a variable of the library.</summary>
+  CLIENT_READ = '  if LibLevel > 0 then Exit; // client';
 
 type
   /// <summary>The fixture on the disk.</summary>
@@ -39,7 +41,7 @@ uses
 
 const
   LIB = 'unit uLib;'#10'interface'#10'procedure LibBeep(Count: Integer);'#10'function LibText(Value: Integer): string; overload;'#10
-    + 'function LibText(const Value: string): string; overload;'#10'implementation'#10'procedure LibBeep(Count: Integer);'#10'begin'#10'end;'#10
+    + 'function LibText(const Value: string): string; overload;'#10'var LibLevel: Integer;'#10'implementation'#10'procedure LibBeep(Count: Integer);'#10'begin'#10'end;'#10
     + 'function LibText(Value: Integer): string;'#10'begin'#10'  LibBeep(9); // library'#10'end;'#10
     + 'function LibText(const Value: string): string;'#10'begin'#10'end;'#10'end.'#10;
   SHARED = 'unit uShared;'#10'interface'#10'var Level: Integer;'#10'procedure Ping;'#10'procedure Twice;'#10'procedure Put(Value: Integer); overload;'#10
@@ -47,7 +49,7 @@ const
     + 'procedure Twice;'#10'begin'#10'  Ping;'#10'  Ping;'#10'end;'#10
     + 'procedure Put(Value: Integer);'#10'begin'#10'  Level := Value;'#10'end;'#10'procedure Put(const Value: string);'#10'begin'#10'end;'#10'end.'#10;
   CLIENT_MAIN = 'unit uMain;'#10'interface'#10'procedure Run;'#10'implementation'#10'uses uShared, uLib;'#10
-    + 'procedure Run;'#10'begin'#10'  Ping;'#10'  Put(1);'#10 + CLIENT_BEEP + #10'  LibText(''a'');'#10'end;'#10'end.'#10;
+    + 'procedure Run;'#10'begin'#10'  Ping;'#10'  Put(1);'#10 + CLIENT_BEEP + #10'  LibText(''a'');'#10 + CLIENT_READ + #10'  LibLevel := 2;'#10'end;'#10'end.'#10;
   SERVER_MAIN = 'unit uMain;'#10'interface'#10'procedure Run;'#10'procedure Serve;'#10'implementation'#10'uses uShared;'#10
     + 'procedure Run;'#10'begin'#10'end;'#10'procedure Serve;'#10'begin'#10'  Ping;'#10'  Put(''x'');'#10'  Run;'#10'end;'#10'end.'#10;
   TOOL_MAIN = 'unit uTool;'#10'interface'#10'procedure Ping;'#10'procedure Work;'#10'implementation'#10'uses uLib;'#10
@@ -68,6 +70,7 @@ begin
   Put('late\Late.dpr', 'program Late;'#10'begin'#10'end.'#10);
   Put('app.groupproj', '<Project><ItemGroup><Projects Include="client\Client.dpr"><Dependencies/></Projects>'#10
     + '<Projects Include="tool\Tool.dpr"/></ItemGroup></Project>'#10);
+  Put('part.groupproj', '<Project><ItemGroup><Projects Include="client\Client.dpr"/><Projects Include="late\Late.dpr"/></ItemGroup></Project>'#10);
   Manifest;
   Assert.AreEqual(0, TT4s1.Idx(Self, P('lib'), P('library-Win64-D13.sqlite')), 'library index');
   IndexProgram('Client');

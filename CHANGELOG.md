@@ -16,6 +16,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`impact --group <name|x.groupproj|all>`**: the levels of callers over all projects of a group in one list; a routine that two indexes hold counts once. `--all-projects` still prints one block for each section.
 - The MCP tools `find_callers` and `get_impact` take `group` and answer the same.
 - The manifest can name groups of projects: `"indexes": {"groups": {"app": ["Client", "Server"]}}`.
+- `usages --scope group` and the MCP tool `find_usages` name a project of the group that has no index, with the command that builds it. It was left out in silence.
+- `impact` prints `(-3)` for a level with fewer callers than the one before; it printed `(+-3)`.
+- The callers view shows `read` and `address` for uses of a library variable or routine; it said `call` for all of them but writes.
 
 ## v2.7.0 -- unreleased
 

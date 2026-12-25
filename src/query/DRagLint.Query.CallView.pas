@@ -427,7 +427,7 @@ begin
 end;
 
 
-{ Calls to a library symbol: the project's references that name it. }
+{ Uses of a library symbol: the project's references that name it. }
 procedure AddForeignCallers(const pSubject: TCallViewSubject; pRows: TRowList);
 begin
   var Decls: TArray<TSymbol>;
@@ -442,7 +442,7 @@ begin
         Names.Add(Ref.EnclosingSymbolId, Caller);
       end;
       var FileName:= pSubject.Home.GetFilePath(Ref.FileId);
-      var How:= if Ref.Kind = 'write' then 'write' else HOW_CALL;
+      var How:= ExternalHow(Ref.Kind, Ref.ExternalKind);
       pRows.Add(CallerKey(Ref.EnclosingSymbolId, FileName, How, ''), CallerName(Caller, FileName), pSubject.Home.DbPath, Ref.EnclosingSymbolId,
         FileName, Ref.StartLine, How, True, '');
     end;

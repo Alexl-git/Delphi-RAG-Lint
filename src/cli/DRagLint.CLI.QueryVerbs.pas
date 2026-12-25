@@ -3603,9 +3603,13 @@ begin
   if Scope <> usSymbol then QueryName:= Copy(QueryName, LastDelimiter('.', QueryName) + 1, MaxInt);
   var GroupNote: string;
   var ScanDbs: TArray<string>:= UsageScopeDbs(Scope, PathsToScan, AArgs.UsagesGroup, AArgs.CheckPlatform, GroupNote);
-  if GroupNote <> '' then Writeln(ErrOutput, 'usages: NOTE -- ', GroupNote);
+  if GroupNote <> '' then
+  begin
+    Writeln(ErrOutput, 'usages: NOTE -- ', GroupNote);
+    ScopeNote:= GroupNote; { a wide scope has no other note: the document says what it could not read, as the LSP does }
+  end;
   { The bare-name answer is the historical one: its note goes in the document, not on stderr. }
-  if (ScopeNote <> '') and HasPosition then Writeln(ErrOutput, 'usages: NOTE -- ', ScopeNote);
+  if (ScopeNote <> '') and HasPosition and (GroupNote = '') then Writeln(ErrOutput, 'usages: NOTE -- ', ScopeNote);
 
   JRoot:= TJSONObject.Create;
   JDecls := TJSONArray.Create; JReads := TJSONArray.Create;

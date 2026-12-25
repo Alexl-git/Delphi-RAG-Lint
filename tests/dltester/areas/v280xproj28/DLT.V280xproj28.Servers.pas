@@ -53,6 +53,14 @@ type
     [Test] procedure View_GroupCallers;
     /// <summary>From a call into a library: every project's callers of it.</summary>
     [Test] procedure View_LibraryCallers;
+    /// <summary>A variable of the library is read and written, not called.</summary>
+    [Test] procedure View_LibraryVariable;
+    /// <summary>One index: a level with fewer callers than the one before has a minus sign, not a plus and a minus.</summary>
+    [Test] procedure Impact_ShrinkingLevel;
+    /// <summary>usages over a project group names the project without an index, its repair, and says it in the JSON as well.</summary>
+    [Test] procedure Usages_MissingIndexIsSaid;
+    /// <summary>The same note in find_usages; a group with every index has none.</summary>
+    [Test] procedure Usages_McpSaysIt;
     /// <summary>A row no index knows is gone, and so is a database outside the group.</summary>
     [Test] procedure View_Gone;
   end;
@@ -225,6 +233,38 @@ begin
   var A:= Lsp('Client.sqlite', 'callViewGroup', Format('{"file":%s,"db":%s,"id":%s,"name":"uLib.LibBeep","group":"app"}',
     [TT4fRpc.JStr(FFx.P('client\uMain.pas')), TT4fRpc.JStr(Subject.GetValue<string>('db')), Subject.GetValue<string>('id')]));
   Assert.AreEqual('uMain.Run in Client;uTool.Work in Tool;', RowsOf(A.FindValue('rows')));
+end;
+
+procedure TDLTV280Xproj28ServersTest.View_LibraryVariable;
+begin
+  var Rows:= '';
+  for var Row in TJSONArray(View('client\uMain.pas', CLIENT_READ, 'LibLevel').FindValue('callers.rows')) do
+    Rows:= Rows + Format('%s %s;', [Row.GetValue<string>('name'), Row.GetValue<string>('how')]);
+  Assert.AreEqual('uMain.Run read;uMain.Run write;', Rows);
+end;
+
+procedure TDLTV280Xproj28ServersTest.Impact_ShrinkingLevel;
+begin
+  var Text:= FFx.Run(['impact', '--qname', 'uShared.Ping', '--db', FFx.P('Client.sqlite')]).Out;
+  Assert.Contains(Text, 'Depth 1:   2 callers in 2 units');
+  Assert.Contains(Text, 'Depth 2:   1 callers in 1 units (-1)');
+end;
+
+procedure TDLTV280Xproj28ServersTest.Usages_MissingIndexIsSaid;
+begin
+  var Answer:= FFx.Run(['usages', '--name', 'Ping', '--db', FFx.P('Client.sqlite'), '--scope', 'group', '--group', FFx.P('part.groupproj'), '--format', 'json']).Out;
+  Assert.Contains(Answer, 'Late: NOT INDEXED, no answer from it');
+  Assert.Contains(Answer, 'drag-lint index --project');
+  Assert.Contains(Answer, '"scope_note"');
+  Assert.DoesNotContain(FFx.Run(['usages', '--name', 'Ping', '--db', FFx.P('Client.sqlite'), '--scope', 'group', '--group', FFx.P('app.groupproj'), '--format', 'json']).Out,
+    'scope_note');
+end;
+
+procedure TDLTV280Xproj28ServersTest.Usages_McpSaysIt;
+begin
+  var Ask:= '{"name":"Ping","scope":"group","group":%s}';
+  Assert.Contains(Mcp('find_usages', Format(Ask, [TT4fRpc.JStr(FFx.P('part.groupproj'))])), 'Late: NOT INDEXED, no answer from it');
+  Assert.DoesNotContain(Mcp('find_usages', Format(Ask, [TT4fRpc.JStr(FFx.P('app.groupproj'))])), 'NOT INDEXED');
 end;
 
 procedure TDLTV280Xproj28ServersTest.View_Gone;

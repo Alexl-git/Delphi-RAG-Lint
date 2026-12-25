@@ -169,11 +169,12 @@ function BoundUsageRefs(const AStore: ISymbolStore; const ABinding: TUsageBindin
 /// <param name="AGroupFile">A .groupproj; read for usGroup only. '' = no group file.</param>
 /// <param name="APlatform">The platform for usEverywhere ('' = the manifest default).</param>
 /// <param name="ANote">Receives a one-line note when the set is narrower than
-/// asked (no group file, manifest unreadable); '' otherwise.</param>
+/// asked (no group file, manifest unreadable, a project of the group without an index: its name and
+/// the command that builds it); '' otherwise.</param>
 /// <returns>usSymbol / usProject: AProjectDbs WithoutLibraryDbs (1.52 INT8: a
 /// library-*.sqlite is not this project's index). usGroup: AProjectDbs plus the
 /// database of every project the group file lists (manifest owner first, else
-/// &lt;project folder&gt;\_D-RAG\&lt;base&gt;.sqlite) that exists. usEverywhere:
+/// &lt;project folder&gt;\_D-RAG\&lt;base&gt;.sqlite) that exists; ANote names the others. usEverywhere:
 /// AProjectDbs plus every existing database the manifest selects for the
 /// platform. Case-insensitive duplicates are dropped.</returns>
 /// <remarks>
@@ -362,19 +363,36 @@ begin
   AList:= AList + [Full];
 end;
 
-{ The index of one project of a group: the manifest's owner, else the conventional path. }
-function GroupMemberDb(const AManifest: TIndexManifest; AHaveManifest: Boolean; const AProject: string): string;
+function QuotedPath(const pPath: string): string;
 begin
-  Result:= '';
+  Result:= if pPath.Contains(' ') then '"' + pPath + '"' else pPath;
+end;
+
+procedure AddNote(var pNote: string; const pText: string);
+begin
+  pNote:= pNote + (if pNote = '' then '' else '; ') + pText;
+end;
+
+{ The index of one project of a group: the manifest's owner, else the conventional path. '' = it has none, which pNote then says. }
+function GroupMemberDb(const AManifest: TIndexManifest; AHaveManifest: Boolean; const AProject: string; var pNote: string): string;
+begin
+  var Conventional: string:= TPath.Combine(TPath.Combine(ExtractFilePath(AProject), DRAG_DIR),
+    ChangeFileExt(ExtractFileName(AProject), DB_EXT));
+  var Expected: string:= Conventional;
   if AHaveManifest then
   begin
     var Db: string;
     var Claimants: TArray<string>;
-    if (ResolveProjectDb(AManifest, AProject, Db, Claimants) = pdmUnique) and TFile.Exists(Db) then Exit(Db);
+    if ResolveProjectDb(AManifest, AProject, Db, Claimants) = pdmUnique then
+    begin
+      if TFile.Exists(Db) then Exit(Db);
+      Expected:= Db;
+    end;
   end;
-  var Conventional: string:= TPath.Combine(TPath.Combine(ExtractFilePath(AProject), DRAG_DIR),
-    ChangeFileExt(ExtractFileName(AProject), DB_EXT));
-  if TFile.Exists(Conventional) then Result:= Conventional;
+  if TFile.Exists(Conventional) then Exit(Conventional);
+  Result:= '';
+  AddNote(pNote, Format('%s: NOT INDEXED, no answer from it (repair: drag-lint index --project %s --db %s)',
+    [TPath.GetFileNameWithoutExtension(AProject), QuotedPath(AProject), QuotedPath(Expected)]));
 end;
 
 function UsageScopeDbs(AScope: TUsageScope; const AProjectDbs: TArray<string>;
@@ -406,7 +424,7 @@ begin
       ANote:= 'scope group: project group file not found: ' + AGroupFile;
       Exit;
     end;
-    for var Proj: string in GroupProjectFiles(AGroupFile) do AddUnique(Result, GroupMemberDb(Manifest, HaveManifest, Proj));
+    for var Proj: string in GroupProjectFiles(AGroupFile) do AddUnique(Result, GroupMemberDb(Manifest, HaveManifest, Proj, ANote));
     Exit;
   end;
 

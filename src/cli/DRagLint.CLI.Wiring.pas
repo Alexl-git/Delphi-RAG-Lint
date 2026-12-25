@@ -533,9 +533,10 @@ begin
     Prev:= 0;
     for L in Levels do
     begin
+      var Change: string:= (if L.CallerCount < Prev then '' else '+') + IntToStr(L.CallerCount - Prev); { the minus is the number's own }
       { 2.2 LSPS7P: callers reached through an lsp edge are counted, tagged }
       var LspNote: string:= if L.LspCallerCount > 0 then Format(' [lsp: %d]', [L.LspCallerCount]) else '';
-      if Prev > 0 then Writeln(Format('  Depth %d: %3d callers in %d units (+%d)%s', [L.Depth, L.CallerCount, L.UnitCount, L.CallerCount - Prev, LspNote]))
+      if Prev > 0 then Writeln(Format('  Depth %d: %3d callers in %d units (%s)%s', [L.Depth, L.CallerCount, L.UnitCount, Change, LspNote]))
       else Writeln(Format('  Depth %d: %3d callers in %d units%s', [L.Depth, L.CallerCount, L.UnitCount, LspNote]));
       Prev:= L.CallerCount;
     end;

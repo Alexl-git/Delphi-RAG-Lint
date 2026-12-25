@@ -63,6 +63,12 @@ function CallerSitesOf(const pStore: ISymbolStore; const pSymbol: TSymbol): TArr
 /// <returns>One site per place in the source, by file and line. The index holds the name only, not which overload.</returns>
 function ExternalCallerSitesOf(const pStore: ISymbolStore; const pQName: string): TArray<TCallerSite>;
 
+/// <summary>How a reference uses a symbol another index declares.</summary>
+/// <param name="pKind">Kind of the reference.</param>
+/// <param name="pExternalKind">What the index says of its target.</param>
+/// <returns>HOW_WRITE, HOW_ADDRESS, HOW_READ, or HOW_CALL for all others.</returns>
+function ExternalHow(const pKind, pExternalKind: string): string;
+
 /// <summary>Tells an index whose calls into libraries are bound from one that was built without the library.</summary>
 /// <param name="pStore">A project's index.</param>
 /// <returns>False: ExternalCallerSitesOf finds nothing there, which does not mean that nobody calls the library.</returns>
