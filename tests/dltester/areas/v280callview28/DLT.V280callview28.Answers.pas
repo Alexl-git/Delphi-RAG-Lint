@@ -35,6 +35,8 @@ type
     [Test] procedure Blank_IsTheRoutineAround;
     /// <summary>A called name means the called routine, not the one around it.</summary>
     [Test] procedure Call_IsTheCalledRoutine;
+    /// <summary>On an operator, a blank between two names or the dot of a call the position names nothing: the routine around.</summary>
+    [Test] procedure BetweenNames_IsTheRoutineAround;
     /// <summary>A local variable and a parameter mean the routine they are in.</summary>
     [Test] procedure Local_IsTheRoutineAround;
     /// <summary>A call through an interface is a caller of the implementing method and says through what.</summary>
@@ -182,6 +184,13 @@ begin
   Assert.AreEqual('uCore.Low', A.GetValue<string>('subject.name'));
   Assert.AreEqual('uCore.Middle call 2;uCore.TCircle.Draw call 1;', RowsOf(A, 'callers'));
   Assert.AreEqual(TT4s1.LineOf(FFx.Text('src\uCore.pas'), '  Low(2);'), A.GetValue<Integer>('callers.rows[0].line'), 'the first call');
+end;
+
+procedure TDLTV280CallView28AnswersTest.BetweenNames_IsTheRoutineAround;
+begin
+  Assert.AreEqual('uCore.Low', AskAt('src\uCore.pas', '  Mine := Factor;', ' :=').GetValue<string>('subject.name', '-'), 'blank');
+  Assert.AreEqual('uCore.Low', AskAt('src\uCore.pas', '  Mine := Factor;', ':=').GetValue<string>('subject.name', '-'), 'operator');
+  Assert.AreEqual('uCore.Paint', AskAt('src\uCore.pas', '  S.Draw;', '.').GetValue<string>('subject.name', '-'), 'dot');
 end;
 
 procedure TDLTV280CallView28AnswersTest.Local_IsTheRoutineAround;

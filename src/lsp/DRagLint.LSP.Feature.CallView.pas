@@ -85,9 +85,7 @@ begin
   begin
     var Line:= AParams.GetValue<Integer>('line', 0);
     var Col:= AParams.GetValue<Integer>('character', 0);
-    { between two names the server answers with the text of the whole statement }
-    var Ident:= ACtx.IdentifierAtPosition(AFile, Line, Col);
-    Subject:= CallViewSubjectAt(AStores, AFile, if IsValidIdent(Ident) then Ident else '', Line + 1, Col + 1);
+    Subject:= CallViewSubjectAt(AStores, AFile, ACtx.IdentifierAtPosition(AFile, Line, Col), Line + 1, Col + 1);
   end;
   Result:= CallViewAnswer(AStores, Subject);
   Result.AddPair('fileChanged', TJSONBool.Create(CallViewFileChanged(Subject.Home, AFile)));

@@ -11,6 +11,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lsp` answers four new requests: `draglint/callView`, `draglint/callViewLevel`, `draglint/callViewUses` and `draglint/callViewReach`.
 - Database modules, the engine calls of the converter editor and the jobs of a fresh library build no longer inherit pipes and log files that belong to another command.
 
+### Fixed
+- **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now.
+
 ## v2.7.0 -- unreleased
 
 Extraction and resolution both change in 2.7: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.

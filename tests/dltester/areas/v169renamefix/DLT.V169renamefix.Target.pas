@@ -46,6 +46,8 @@ type
     [Test] procedure T7_UnboundIsRefused;
     /// <summary>LSP rename and prepareRename on an unbound `Missing.DoIt` refuse; on TRfB's DoIt they edit TRfB's only.</summary>
     [Test] procedure T8_LspNeverRenamesAGuess;
+    /// <summary>prepareRename answers the range of the name for a caret on it and also for one right behind its last letter.</summary>
+    [Test] procedure T8b_CaretBehindTheName;
     /// <summary>The bare name the dialog falls back to changes nothing: the rename verb finds no symbol and lists candidates.</summary>
     [Test] procedure T9_BareNameRenamesNothing;
     /// <summary>Finding 2: the dialog's own Apply command line, run as built, is refused [no-library] without a library
@@ -231,6 +233,32 @@ begin
     Assert.IsNotNull(R.ErrorOf(ID_SECOND), 'rename on an unbound token is an error');
     Assert.Contains(R.ErrorOf(ID_SECOND).ToJSON, 'does not say which');
     Assert.IsFalse(R.IsNullResult(ID_THIRD), 'control: a bound token can be renamed');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure TDLV169RenameFixTargetTest.T8b_CaretBehindTheName;
+const
+  NAME = 'DoIt';
+begin
+  var Lines: TArray<string>:= TFile.ReadAllLines(FFx.P(MAIN));
+  var Uri: string:= 'file:///' + FFx.P(MAIN).Replace('\', '/');
+  var Own: Integer:= 0;
+  while not Lines[Own].Contains('Self.' + NAME) do
+  begin
+    Inc(Own);
+  end;
+  var At: Integer:= Lines[Own].IndexOf(NAME);
+  var R: TT4fRpcResult:= TT4fRpc.LspSession(TS2.Exe, FFx.Work, TT4fDb.Guard(FFx.Db),
+    [TT4fLspReq.Req('textDocument/prepareRename', TT4fRpc.PosParams(Uri, Own, At)),
+     TT4fLspReq.Req('textDocument/prepareRename', TT4fRpc.PosParams(Uri, Own, At + NAME.Length))], []);
+  try
+    for var Id: Integer in [ID_FIRST, ID_SECOND] do
+    begin
+      Assert.AreEqual(At, R.ResultOf(Id).GetValue<Integer>('range.start.character'), Format('start, request %d', [Id]));
+      Assert.AreEqual(At + NAME.Length, R.ResultOf(Id).GetValue<Integer>('range.end.character'), Format('end, request %d', [Id]));
+    end;
   finally
     R.Free;
   end;
