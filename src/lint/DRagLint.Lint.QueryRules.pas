@@ -954,6 +954,7 @@ uses
   , System.StrUtils        { IndexText -- capture-name lookup for sidecar fixes }
   , DRagLint.Lint.RuleCatalog { RegisterSidecarFixRule -- a rule with a "fix" key is fixable }
   , DRagLint.Lint.TargetCompiler { per-entry needs_compiler gate in AttachFix }
+  , DRagLint.Lint.RetiredRules { NoteRetiredRuleFiles: shipped rule files an older zip left behind }
   , System.Generics.Defaults { TComparer -- sorting that table by cost }
   , System.Math            { Min }
   , System.RegularExpressionsCore { ERegularExpressionError -- a bad rule regex }
@@ -4049,6 +4050,7 @@ var
 begin
   SetLength(Result, 0);
   if not TDirectory.Exists(ARulesDir) then Exit;
+  NoteRetiredRuleFiles(ARulesDir);
   Wall:= TStopwatch.StartNew;
   Files:= TDirectory.GetFiles(ARulesDir, '*.scm', TSearchOption.soAllDirectories);
   // Key = rule id + file name: one id may legitimately span several forms (hardcoded-credential

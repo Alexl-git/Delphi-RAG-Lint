@@ -1,0 +1,8 @@
+{
+  "id": "type-alias-not-distinct",
+  "category": "structure",
+  "severity": "hint",
+  "enabled": false,
+  "message": "This type is only an alias of the other type, so the two are interchangeable; write = type X for a distinct type.",
+  "warn_capture": "warn"
+}

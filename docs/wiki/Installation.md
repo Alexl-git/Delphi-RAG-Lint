@@ -33,6 +33,14 @@ first two.
 
 3. Optionally add the folder to `PATH`, or call the exe by full path.
 
+**Updating: unzip into an empty folder.** Unpacking over an older one keeps rule
+files that the newer version no longer ships, and every file in `rules\` is loaded,
+so their old reports come back. The engine names the retired shipped files it finds
+there, once per run, on stderr (never in `--json` output); it recognises them by
+name and content, so your own rule files are not listed, and it deletes nothing.
+Delete the named files by hand. The setup installer removes, itself, the ones an
+earlier setup installed.
+
 ### Two things that break a fresh install
 
 **`rules\` must sit beside the exe.** The `.scm` rules load from
