@@ -32,6 +32,18 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The VS Code extension finds the engine that the setup installed by itself when `dragLint.engineSource` names no file.
 - The setup ends its engine hold when it finishes, is cancelled or fails. The uninstaller stops the engines that run from its folder first, and removes nothing when one of them stays.
 
+### Charts and IDE plugin
+- Several charts can be open at once in several programs: every running viewer has a WebView2 folder of its own. Before, a second RAD Studio or the DL Console often got no chart. **Close RAD Studio and DL Console while you update**: a viewer of 2.6.0 or earlier that starts beside a new one can still be refused.
+- When WebView2 is installed but does not start, the chart window shows the reason the viewer gives, and the chart opens in the browser.
+- The question for a target in the Reports menu, and three other dialogs, showed their text squeezed into a narrow column.
+- Reports on a unit that no index covers offer to register the active project and to build its index.
+
+### Parallel runs and saved files
+- `index --all --jobs N` into an output folder that does not exist yet no longer loses a section when two processes make the folder at the same moment.
+- Settings and other JSON files are written to a temporary file first and then replaced, also when several processes save at once.
+- `typefacts` starts the type server again when it ends in the middle of a run.
+- The Paradox module works when the temp folder has a long path (the Borland Database Engine allows 126 characters for its net folder).
+
 ### Other
 - `--help`, `--version`, `info` and the about box describe the program as code intelligence for Delphi; the README says what it does and for whom.
 
