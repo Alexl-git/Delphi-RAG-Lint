@@ -2,7 +2,7 @@ program ToolFitHarness;
 { IDEDPI28 (2.8): the windows of the separate programs that are built in code (rules editor and its dialogs, field repository, project
   setup, the question of DL Console), laid out for 96, 120, 144 and 192 dpi in two fonts, then moved to a monitor with each of the
   other scalings. A dialog is opened by its own public call: a timer measures it while it is modal and closes it.
-  Args: <a folder without rule books>. One line "[PASS] id" or "[FAIL] id: faults" per check. }
+  Args: <a folder without rule books>; its name says the look: dark (Verdana 11) or light (Segoe UI 9). One line "[PASS] id" or "[FAIL] id: faults" per check. }
 {$APPTYPE CONSOLE}
 uses
   Winapi.Windows, Winapi.Messages, Winapi.CommCtrl,
@@ -324,8 +324,7 @@ begin
   Hook:= SetWindowsHookEx(WH_CALLWNDPROCRET, @WatchNew, 0, GetCurrentThreadId);
   Measurer:= TMeasurer.Create;
   try
-    All(dtmLight, 'Segoe UI', 9);
-    All(dtmDark, 'Verdana', 11);
+    if Folder.EndsWith('dark') then All(dtmDark, 'Verdana', 11) else All(dtmLight, 'Segoe UI', 9);
   except
     on E: Exception do Check('harness ran to its end', E.ClassName + ': ' + E.Message);
   end;

@@ -19,7 +19,9 @@ type
     /// <summary>The Charts tab.</summary>
     svChart,
     /// <summary>The Current file tab: the structure of a unit and everything around it.</summary>
-    svFile);
+    svFile,
+    /// <summary>A project page of the Charts tab; the console chooses where it is written.</summary>
+    svPage);
 
   /// <summary>The verdict on one command.</summary>
   TDLShowPlan = record
@@ -83,6 +85,9 @@ uses
 const
   VERB_ASK = 'ask';
   VERB_OUTLINE = 'outline';
+  VERB_SITE = 'site';
+  VERB_FONT_REPORT = 'font-report';
+  FLAG_ROOT = '--root';
   FLAG_DB = '--db';
   FLAG_PROJECT = '--project';
   FLAG_IN = '--in';
@@ -92,13 +97,14 @@ const
   FLAG_QUESTION = '--question';
   QUOTE = '"';
   { verbs that only read; a verb of two words is judged by its first word unless it is listed with both }
-  READ_VERBS: array[0..42] of string = ('ask', 'query', 'usages', 'outline', 'lint', 'lint-all', 'lint-project', 'impact',
+  READ_VERBS: array[0..45] of string = ('flow', 'font-report', 'site', 'ask', 'query', 'usages', 'outline', 'lint', 'lint-all', 'lint-project', 'impact',
     'implementors', 'wiring', 'surface', 'slice', 'context', 'typeat', 'hover', 'callgraph', 'reverse-calltree', 'butterfly',
     'find-callees', 'call-path', 'cycles', 'uses-audit', 'deps-report', 'communities', 'report', 'metrics', 'top', 'todos',
     'find-deadcode', 'find-unit', 'explain', 'info', 'schema', 'sql', 'helpers-of', 'doc-drift', 'check-init',
     'happens-before', 'exception-facts', 'ambiguous-calls', 'resolve-dbs', 'coverage', 'overview');
   { flags that choose what is read or how it is printed }
-  READ_FLAGS: array[0..62] of string = ('--name', '--qname', '--db', '--project', '--in', '--line', '--col', '--json',
+  READ_FLAGS: array[0..69] of string = ('--min-confidence', '--only-project', '--places', '--root', '--only', '--max-pages', '--full',
+    '--name', '--qname', '--db', '--project', '--in', '--line', '--col', '--json',
     '--format', '--text', '--any-order', '--substring', '--source', '--kind', '--limit', '--depth', '--direction',
     '--calls-only', '--resolved', '--exact', '--target', '--to', '--question', '--mode', '--cap', '--surface-cap',
     '--max-rows', '--control', '--server-db', '--sql-db', '--counterpart-db', '--library-db', '--coverage-db', '--since',
@@ -242,13 +248,22 @@ begin
   if Result.Refusal <> '' then
     Exit;
   IsAsk := SameText(Parts[0], VERB_ASK);
-  if (pDb <> '') and not HasFlag(Parts, FLAG_DB) and not HasFlag(Parts, FLAG_PROJECT) and not (IsAsk and HasFlag(Parts, FLAG_IN)) then
+  { font-report reads the files of a project; it has no --db }
+  if SameText(Parts[0], VERB_FONT_REPORT) then
+  begin
+    if (pProject <> '') and not HasFlag(Parts, FLAG_PROJECT) and not HasFlag(Parts, FLAG_ROOT) then
+      Parts := Parts + [FLAG_PROJECT, pProject];
+  end
+  else if (pDb <> '') and not HasFlag(Parts, FLAG_DB) and not HasFlag(Parts, FLAG_PROJECT) and not (IsAsk and HasFlag(Parts, FLAG_IN)) then
   begin
     Parts := Parts + [FLAG_DB, pDb];
     if IsAsk and (pProject <> '') then
       Parts := Parts + [FLAG_PROJECT, pProject];
   end;
-  if IsAsk then
+  { site needs an output folder; the Charts tab chooses one of its own, so nothing is written into the project }
+  if SameText(Parts[0], VERB_SITE) then
+    Result.View := svPage
+  else if IsAsk then
   begin
     Result.View := svChart;
     if not HasFlag(Parts, FLAG_PLAIN) then

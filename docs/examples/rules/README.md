@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 756. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 761. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -519,6 +519,10 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`control-fixed-bounds`](control-fixed-bounds.md) - Control bounds set to a fixed pixel value in code -- does not follow screen scaling
 * [`default-encoding-io`](default-encoding-io.md) - TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt
 * [`deprecated-rtl-function`](deprecated-rtl-function.md) - Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start.
+* [`font-is-optional-in-windows`](font-is-optional-in-windows.md) - A form or code names a font of an optional Windows feature (Meiryo, David, Arial Nova): a PC has it only for some languages
+* [`font-needs-office`](font-needs-office.md) - A form or code names a font that comes with Office or is one of its cloud fonts (Aptos, Garamond, Century Gothic): on a PC without Office another font is shown
+* [`font-needs-windows-11`](font-needs-windows-11.md) - A form or code names a font that is new in Windows 11 (Segoe UI Variable, Segoe Fluent Icons, Cascadia Code): on Windows 10 another font is shown and the layout changes
+* [`font-not-from-windows`](font-not-from-windows.md) - A form or code names a font that is in no list of Windows 10, Windows 11 or Office fonts: another maker's font, an own one or a typing error
 * [`gettickcount-wraparound`](gettickcount-wraparound.md) - GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calculations.
 * [`inline-assembly`](inline-assembly.md) - Inline asm block -- not portable across compilers/platforms; prefer Pascal where possible.
 * [`locale-sensitive-conversion`](locale-sensitive-conversion.md) - Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.
@@ -538,6 +542,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`disallowed-name`](disallowed-name.md) - Use of an identifier the project configuration disallows -- see the configured reason
 * [`disallowed-type`](disallowed-type.md) - Use of a type the project configuration disallows -- see the configured reason
 * [`file-header`](file-header.md) - File does not start with the configured header (lint config key header, else drag-lint-header.txt)
+* [`font-file-shipped`](font-file-shipped.md) - A font file is linked into the program ($R), loaded by it (AddFontResource) or installed by its setup script: a font that comes with Windows may not be redistributed, any other needs a licence that allows it
 * [`source-non-ascii`](source-non-ascii.md) - Source byte that is not 7-bit ASCII (policy for ASCII-only code bases), one finding per line, and a byte order mark
 
 ## project wide

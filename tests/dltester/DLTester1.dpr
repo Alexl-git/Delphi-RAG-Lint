@@ -729,6 +729,10 @@ uses
   DLT.Area.V270extr27 in 'areas\v270extr27\DLT.Area.V270extr27.pas',
   DLT.V270extr27.StoredFacts in 'areas\v270extr27\DLT.V270extr27.StoredFacts.pas',
   DLT.V270extr27.BinaryForms in 'areas\v270extr27\DLT.V270extr27.BinaryForms.pas',
+  DLT.Area.V280sibling28 in 'areas\v280sibling28\DLT.Area.V280sibling28.pas',
+  DLT.V280sibling28.DeclaredPeers in 'areas\v280sibling28\DLT.V280sibling28.DeclaredPeers.pas',
+  DLT.V280sibling28.Forms in 'areas\v280sibling28\DLT.V280sibling28.Forms.pas',
+  DLT.V280sibling28.CacheLimit in 'areas\v280sibling28\DLT.V280sibling28.CacheLimit.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
@@ -950,7 +954,10 @@ uses
   DragLint.Plugin.GridPropDiff.Form in '..\..\src\delphi-plugin\DragLint.Plugin.GridPropDiff.Form.pas' {GridPropDiffForm},
   DragLint.Plugin.WindowFit in '..\..\src\delphi-plugin\DragLint.Plugin.WindowFit.pas',
   DLT.Area.V280idedpi28 in 'areas\v280idedpi28\DLT.Area.V280idedpi28.pas',
+  DLT.Area.V280viewer28 in 'areas\v280viewer28\DLT.Area.V280viewer28.pas',
+  DLT.V280viewer28.Tests in 'areas\v280viewer28\DLT.V280viewer28.Tests.pas',
   DragLint.Plugin.DiagnoseText in '..\..\src\delphi-plugin\DragLint.Plugin.DiagnoseText.pas',
+  DragLint.Plugin.LibraryRebuild in '..\..\src\delphi-plugin\DragLint.Plugin.LibraryRebuild.pas',
   DLT.V280idedpi28.Windows in 'areas\v280idedpi28\DLT.V280idedpi28.Windows.pas',
   DLT.V280idedpi28.Diagnose in 'areas\v280idedpi28\DLT.V280idedpi28.Diagnose.pas',
   DLT.Area.V270idefix27 in 'areas\v270idefix27\DLT.Area.V270idefix27.pas',
@@ -1212,6 +1219,8 @@ uses
   DLT.V280xproj28.Callers in 'areas\v280xproj28\DLT.V280xproj28.Callers.pas',
   DLT.V280xproj28.Servers in 'areas\v280xproj28\DLT.V280xproj28.Servers.pas',
   DLT.Area.V270console27 in 'areas\v270console27\DLT.Area.V270console27.pas',
+  DLT.Area.V280demo28 in 'areas\v280demo28\DLT.Area.V280demo28.pas',
+  DLT.V280demo28.Show in 'areas\v280demo28\DLT.V280demo28.Show.pas',
   DLT.V270console27.Show in 'areas\v270console27\DLT.V270console27.Show.pas',
   DLT.V270console27.Rows in 'areas\v270console27\DLT.V270console27.Rows.pas',
   DLT.V270console27.Files in 'areas\v270console27\DLT.V270console27.Files.pas',
@@ -1355,7 +1364,9 @@ uses
   DLT.V280FontRepl28.Sample in 'areas\v280fontrepl28\DLT.V280FontRepl28.Sample.pas',
   DLT.V280FontRepl28.Replace in 'areas\v280fontrepl28\DLT.V280FontRepl28.Replace.pas',
   DLT.V280FontRepl28.Console in 'areas\v280fontrepl28\DLT.V280FontRepl28.Console.pas',
-  DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas';
+  DLT.Area.V280FontRepl28 in 'areas\v280fontrepl28\DLT.Area.V280FontRepl28.pas',
+  DLT.V280FontLic28.Rules in 'areas\v280fontlic28\DLT.V280FontLic28.Rules.pas',
+  DLT.Area.V280FontLic28 in 'areas\v280fontlic28\DLT.Area.V280FontLic28.pas';
 
 const
   EXIT_FAILED = 1;

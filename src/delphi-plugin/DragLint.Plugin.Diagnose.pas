@@ -742,9 +742,7 @@ begin
   else
     Add(Result, Line('Engine', 'UNAVAILABLE -- ' + Err, dsBad));
 
-  var EngineExe: string;
-  ResolveEngine(EngineExe);
-  Add(Result, LineOf(GraphViewerRow(GraphViewerExe, FindGraphViewer([ExtractFilePath(EngineExe)]))));
+  Add(Result, LineOf(GraphViewerRow(GraphViewerExe)));
 end;
 
 { ---- Connections ---- }
@@ -954,7 +952,7 @@ var
     Place.Db       := ADb;
     Place.IsLibrary:= AIsLibrary;
     Place.Platform := if ADb.ToLower.Contains('win64') then 'win64' else 'win32';
-    Place.InMenu   := not AIsLibrary and (ActiveDb <> '') and SameText(ADb, ActiveDb);
+    Place.InMenu   := if AIsLibrary then SameText(Place.Platform, GetActivePlatformForLibrary) else (ActiveDb <> '') and SameText(ADb, ActiveDb);
     Place.Project  := if Place.InMenu then ActiveProj else '';
     for var Row: TDiagRow in IndexStateRows(State, Place) do Add(Result, LineOf(Row));
   end;

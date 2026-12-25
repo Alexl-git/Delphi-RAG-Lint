@@ -20,6 +20,7 @@ A `handler-only` row (the form is opened by a timer, an action or other code wit
 - **popupForms**: a form declared in `<project folder>\_D-RAG\drag-lint-project.json` under `"popupForms"`.
 - **Class registries and factories**: the form class used as a metaclass VALUE anywhere in the project -- an element of a `TFormClass` array or list (`array[..] of TFormClass = (TfrmA, TfrmB)`, the ID picked by a slider or combo indexes it), an argument (`RegisterClass(TfrmX)`, `Registry.Add(ID, TfrmX)`, `ShowForm(TfrmX)`), the right side of `:=`, a `RegisterType<TfrmX>` / `Resolve<TfrmX>` generic argument (Spring4D).
 - **By name**: a string literal equal to the class name (`FindClass('TfrmX')`, `GetClass('TfrmX')`).
+- **Letter case and `with`** (2.8): Pascal names have no case, so `YZModemForm.ShowModal` opens `YZmodemForm`; a bare `ShowModal` / `Show` inside `with frmX do` opens `frmX`.
 - **The .dpr**: the main form, and a form the `.dpr` itself creates or shows (`TfrmSplash.Create`, `frmLogin.ShowModal`).
 
 A plain type use does not count as a caller: `AForm: TfrmX`, `Sender is TfrmX`, `TObjectList<TfrmX>`, the heritage `class(TfrmX)`.

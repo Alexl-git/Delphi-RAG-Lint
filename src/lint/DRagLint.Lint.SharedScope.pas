@@ -21,7 +21,7 @@ type
   /// <remarks>
   /// The caller owns the returned store's lifetime for the whole run.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.MakeSiblingStoreResolver (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintRun.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.LintRun.MakeSiblingStoreResolver (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiblingStoreResolver = reference to function(const AProjectName: string): ISymbolStore;
@@ -30,7 +30,7 @@ type
   /// <returns>Section names; empty when no manifest loads.</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.MakeSiblingProjectLister (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintRun.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.LintRun.MakeSiblingProjectLister (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiblingProjectLister = reference to function: TArray<string>;
@@ -52,7 +52,7 @@ type
   /// listing project was checked, fresh, and none uses it -- report. svUndecided: a listing
   /// project's index is missing, will not open or is stale -- do not report.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.Lint.UsesCertainty.TUsesCertainty.SiblingsKeep (DRagLint.Lint.UsesCertainty.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+1 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedVerdict = (svNotShared, svUsedElsewhere, svUnusedEverywhere, svUndecided);
@@ -72,8 +72,8 @@ type
   /// the freshness probe are cached per path / per project for the object's life.
   /// Not thread-safe; one per lint run.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.ReadNeverAssigned.pas) ?, declaration (DRagLint.Lint.UnusedGlobal.pas) ?, DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas) ?, DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.Lint.ProjectRules, DRagLint.Lint.ReadNeverAssigned, DRagLint.Lint.UnusedGlobal, DRagLint.V152.ATLB</para>
+  /// <para>Used by: declaration (DRagLint.Lint.ReadNeverAssigned.pas) ?, DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas) ?, DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.Lint.ProjectRules, DRagLint.Lint.ReadNeverAssigned, DRagLint.Lint.UnusedGlobal, DRagLint.Lint.UsesCertainty, DRagLint.V152.ATLB, DRagLint.V167.RCG4</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedScope = class
@@ -95,15 +95,15 @@ type
     /// FResolve(Trim(AName)).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.ReadMembers (DRagLint.Refactor.ExtractInterface.pas) ?, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Rows (DRagLint.Refactor.ExtractInterface.pas) ?, DRagLint.V164.DI.Project.TDiProject.Query (DRagLint.V164.DI.Project.pas) ? (+38 more)</para>
+    /// <para>Called from: DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas) ?, DRagLint.FormsMap.GenerateFormsCsvCore (DRagLint.FormsMap.pas) ?, DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas), DRagLint.MenuTree.Dfm.TDfmRootBuilder.Q (DRagLint.MenuTree.Dfm.pas) ? (+82 more)</para>
     /// <para>Calls: FResolve, System.SysUtils.Trim</para>
     /// <para>Reads: FResolve</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="System.SysUtils.Trim"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.AddsNoFile"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Destroy"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Open(const AName: string): ISymbolStore;
@@ -121,7 +121,7 @@ type
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.AddsNoFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsSelf(const ASibling: ISymbolStore): Boolean;
@@ -144,7 +144,7 @@ type
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.AddsNoFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsUsable(const AName: string; const ASibling: ISymbolStore): Boolean;
@@ -153,9 +153,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Lint.SharedScope.AnnounceUnindexedPeer, DRagLint.Lint.SharedScope.NoteScanWithheld, DRagLint.Lint.SharedScope.ScanPeersFor, DRagLint.Lint.SharedScope.TSharedScope.IsSelf, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.UnindexedPeerListing, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, FLister (+13 more)</para>
-    /// <para>Complexity: 19 (cyclomatic, outer body), 74 lines (full implementation)</para>
-    /// <para>Reads: FLister, FNamesOk, FNames, FStore, FListing, FWhyNot, FWhyProj   Writes: FNamesOk, FNames</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Lint.SharedScope.AnnounceUnindexedPeer, DRagLint.Lint.SharedScope.NoteScanWithheld, DRagLint.Lint.SharedScope.ScanPeersFor, DRagLint.Lint.SharedScope.TSharedScope.AddsNoFile, DRagLint.Lint.SharedScope.TSharedScope.IsSelf, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.UnindexedPeerListing, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+14 more)</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 82 lines (full implementation)</para>
+    /// <para>Reads: FStore, FLister, FNamesOk, FNames, FListing, FWhyNot, FWhyProj   Writes: FNamesOk, FNames</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
@@ -172,15 +172,15 @@ type
     /// <param name="ALister">Lists the manifest's section names; nil = header names only.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
-    /// <para>Writes: FStore, FResolve, FLister, FListing, FWhyNot, FUsable, FBlocked, FWhyProj</para>
+    /// <para>Writes: FStore, FResolve, FLister, FListing, FWhyNot, FUsable, FAddsNoFile, FBlocked (+1 more)</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.AddsNoFile"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Destroy"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Judge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore: ISymbolStore; const AResolve: TSiblingStoreResolver;
@@ -190,14 +190,14 @@ type
     /// Console processes: first writes one stderr line per listing project whose missing or stale index
     /// made verdicts svUndecided (how many, and the reindex command) -- a withheld finding is never silent.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Lint.SharedScope.AnnounceBlocked, DRagLint.Lint.SharedScope.AnnounceScanWithheld, System.Generics.Collections.TDictionary.GetEnumerator</para>
-    /// <para>Reads: FBlocked, FWhyProj, FUsable, FWhyNot, FListing</para>
+    /// <para>Calls: DRagLint.Lint.SharedScope.AnnounceBlocked, DRagLint.Lint.SharedScope.AnnounceScanWithheld, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext</para>
+    /// <para>Reads: FBlocked, FWhyProj, FUsable, FAddsNoFile, FWhyNot, FListing</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceBlocked"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceScanWithheld"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -210,17 +210,17 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: AUsed, DRagLint.Lint.SharedScope.TSharedScope.IsUsable, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.TSharedScope.ResolvePath, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.LowerCase/1</para>
+    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.Lint.UsesCertainty.TUsesCertainty.SiblingsKeep (DRagLint.Lint.UsesCertainty.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+1 more)</para>
+    /// <para>Calls: AUsed, DRagLint.Lint.SharedScope.NoteAsked, DRagLint.Lint.SharedScope.TSharedScope.IsUsable, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.TSharedScope.ResolvePath, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: svUndecided; svUnusedEverywhere</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 35 lines (full implementation)</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 37 lines (full implementation)</para>
     /// <para>Reads: FListing, FWhyNot, FBlocker, FWhyProj, FBlocked   Writes: FBlocker</para>
     /// <para>Mutates: AProjects (out)</para>
+    /// <seealso cref="DRagLint.Lint.SharedScope.NoteAsked"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Open"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.ResolvePath"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Judge(const AUnitPath: string; const AUsed: TSiblingUse; out AProjects: string): TSharedVerdict;
@@ -269,7 +269,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming (DRagLint.Lint.SharedScope.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Lint.SharedScope.TSiblingRefsByName.Load.AddRow, DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey, Pointer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Lint.SharedScope.TSiblingRefsByName.Load.AddRow, DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey, Pointer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey (+8 more)</para>
     /// <para>Reads: FByStore, FNames</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
@@ -288,14 +288,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.InitSections.CollectGlobalNeverFreed (DRagLint.Lint.InitSections.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.Create (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TObjectDictionary.Create/2</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.ToArray, System.Generics.Collections.TObjectDictionary.Create/2</para>
     /// <para>constructor</para>
     /// <para>Writes: FNames, FByStore, FLines</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TKeyCollection.ToArray"/>
     /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const ALowerNames: TArray<string>);
@@ -322,6 +322,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.SharedScope.TSiblingRefsByName.Load (DRagLint.Lint.SharedScope.pas)</para>
     /// <para>Calls: Copy, Pos, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
@@ -356,16 +357,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, Pointer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue</para>
-    /// <para>Returns: TFile.ReadAllLines(ASibling.GetFilePath(AFileId)); nil</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, Pointer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue</para>
+    /// <para>Returns: TSourceFile.ReadAllLines(ASibling.GetFilePath(AFileId)); nil</para>
     /// <para>Reads: FLines</para>
     /// <para>Catches: Exception (swallowed)</para>
-    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllLines"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LinesOf(const ASibling: ISymbolStore; AFileId: Int64): TArray<string>;
@@ -382,7 +382,7 @@ type
 /// whose finding was withheld for want of a fresh sibling index reads as "cannot judge", not
 /// "suppresses nothing" (DLOK-UNDECIDED).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V167.RCG4.TUnusedRun.UsedByOtherProject (DRagLint.V167.RCG4.pas)</para>
 /// <para>Calls: DRagLint.Lint.SharedScope.SiteKey, System.Generics.Collections.TDictionary.AddOrSetValue</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.SiteKey"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
@@ -390,11 +390,11 @@ type
 /// </remarks>
 procedure NoteUndecidedSite(const AFile: string; ALine: Integer; const ARule, AProject: string);
 
-/// <summary>Forgets every recorded site: a lint-all run starts with none, also in a process that ran one before.</summary>
+/// <summary>Forgets every recorded site and every other index asked: a lint-all run starts with none, also in a process that ran one before.</summary>
 /// <remarks>
 /// Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
 /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
@@ -406,10 +406,11 @@ procedure ResetUndecidedSites;
 /// <remarks>
 /// Thread-safe (a copy).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.SharedChecksWithheld (DRagLint.CLI.pas)</para>
-/// <para>Calls: System.Generics.Collections.TDictionary.GetValues</para>
+/// <para>Called from: DRagLint.CLI.LintRun.SharedChecksWithheld (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Calls: System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.ToArray</para>
 /// <para>Returns: GUndecided.Values.ToArray</para>
 /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TValueCollection.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UndecidedSites: TArray<TUndecidedSite>;
@@ -421,7 +422,7 @@ function UndecidedSites: TArray<TUndecidedSite>;
 /// <returns>True when the site's shared-scope verdict was undecided.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Lint.SharedScope.SiteKey, System.Generics.Collections.TDictionary.ContainsKey</para>
 /// <para>Returns: GUndecided.ContainsKey(SiteKey(AFile, ALine, ARule))</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.SiteKey"/>
@@ -429,6 +430,24 @@ function UndecidedSites: TArray<TUndecidedSite>;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsUndecidedSite(const AFile: string; ALine: Integer; const ARule: string): Boolean;
+
+/// <summary>Records the attempt to open another project's index, for OtherIndexNotes.</summary>
+/// <param name="AName">The project's name; case-insensitive.</param>
+/// <param name="ADb">The index file.</param>
+/// <param name="AOpened">False when the file exists and cannot be read as an index.</param>
+/// <remarks>
+/// Thread-safe. Kept until ResetUndecidedSites.
+/// </remarks>
+procedure NoteOtherIndex(const AName, ADb: string; AOpened: Boolean);
+
+/// <summary>Which other project indexes this run asked about shared units: one line that names each asked index, its answers
+/// "used there" and its file, and one line per index that is declared but could not be opened.</summary>
+/// <returns>The lines, sorted by name; nil when no index was asked and none failed to open.</returns>
+/// <remarks>
+/// Thread-safe. 2.8 SIBLING28: a finding that another project's use suppresses left no trace, and an unreadable index was
+/// skipped without a word.
+/// </remarks>
+function OtherIndexNotes: TArray<string>;
 
 type
   /// <summary>Which other PROGRAM lists a unit: the program files (.dpr, with their .dproj) found around one
@@ -461,24 +480,25 @@ type
 /// <remarks>A drive root is probed as 'C:\.git', never as the drive-relative 'C:.git' (2.4 GENPACWD24).</remarks>
 function RepoRootOf(const ADir: string): string;
 
-/// <summary>B16 (1.52 BK-XPROJ): adds the sibling indexes a run can find WITHOUT a manifest
+/// <summary>B16 (1.52 BK-XPROJ): adds the indexes of the projects in the same project group, which need no manifest
 /// section, so a unit another project compiles is judged there too.</summary>
 /// <param name="APrimaryDb">The run's --db ('' = the manifest picked it).</param>
 /// <param name="AProjectPath">The run's --project ('' when none).</param>
+/// <param name="AIndexedProject">The project file APrimaryDb was built from ('' = unknown); it stands in for a missing
+/// AProjectPath when APrimaryDb is a copy.</param>
 /// <param name="AIsCopy">True when APrimaryDb is not a DB the manifest registers.</param>
 /// <param name="ANameToDb">Lowercased project name -> DB path; an existing non-empty entry is
 /// never replaced.</param>
 /// <remarks>
-/// Two sources. (a) COPY: --db is a copy outside any `_D-RAG` folder -- every other
-/// `.sqlite` beside it is a candidate (a copy set keeps its peers together; v1511 F1 never
-/// opens a real DB from a copy run, and neither does this). (b) REAL: --db sits in its
-/// project's `_D-RAG` folder (or the run is not on a copy and names --project) -- every
-/// `.groupproj` in the project folder or up to two parents lists peer `.dproj` files, each
-/// one's index at `peer folder\_D-RAG\peer base name.sqlite` when that file exists. A
-/// candidate is only a candidate: TSharedScope still keeps a peer only when its index holds
-/// the unit's file, and judges only a fresh one. Reads directory listings and `.groupproj`
+/// Every `.groupproj` in the project folder or up to two parents lists peer `.dproj` files. Where a peer's index is looked
+/// for: (a) COPY, --db outside any `_D-RAG` folder: `peer base name.sqlite` beside the copy, never the peer's own index
+/// (v1511 F1). (b) REAL, --db in its project's `_D-RAG` folder, or a registered --db with --project:
+/// `peer folder\_D-RAG\peer base name.sqlite`. A candidate is only a candidate: TSharedScope still keeps a peer only when
+/// its index holds the unit's file, and judges only a fresh one. Reads directory listings and `.groupproj`
 /// text; opens no store. Exceptions from the file system are swallowed per entry.
-/// 1.52 BK-TAILS-ENG: a `.groupproj` peer whose index file does NOT exist is recorded as unindexed
+/// 2.8 SIBLING28: any other database beside a copy is NOT a peer. Until 2.7 each one was, so the findings of a project
+/// changed with the folder its index lay in. HeaderNamedCopy finds the one a dl:shared header names.
+/// 1.52 BK-TAILS-ENG: in case (b) a `.groupproj` peer whose index file does NOT exist is recorded as unindexed
 /// (its `.dproj` DCCReference entries and `.dpr` / `.dpk` `in '...'` paths are read); TSharedScope.Judge
 /// then answers svUndecided for every unit it lists and writes one stderr line per such peer.
 /// 1.52 TAILS-ENG2: the same for every unit in a folder the unindexed peer searches (its own folder and
@@ -486,19 +506,31 @@ function RepoRootOf(const ADir: string): string;
 /// 1.68 NOISE-2: also records the run's own project file, around which TSharedScope later scans for project
 /// files no manifest or group names (a copy run without a project path records none and scans nothing).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Lint.SharedScope.AddGroupPeers, DRagLint.Lint.SharedScope.AddPeer, DRagLint.Lint.SharedScope.GroupProjsIn, System.Generics.Collections.TDictionary.Clear, System.SysUtils.ChangeFileExt, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
-/// <para>Complexity: 20 (cyclomatic, outer body), 48 lines (full implementation)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.LoadSiblingNameToDb (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Calls: DRagLint.Lint.SharedScope.AddGroupPeers, DRagLint.Lint.SharedScope.GroupProjsIn, System.Generics.Collections.TDictionary.Clear, System.SysUtils.ChangeFileExt, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 45 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.AddGroupPeers"/>
-/// <seealso cref="DRagLint.Lint.SharedScope.AddPeer"/>
 /// <seealso cref="DRagLint.Lint.SharedScope.GroupProjsIn"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath: string; AIsCopy: Boolean;
+procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath, AIndexedProject: string; AIsCopy: Boolean;
   const ANameToDb: TDictionary<string, string>);
+
+/// <summary>Adds the project of an index the caller names itself (--shared-db).</summary>
+/// <param name="ANameToDb">Lowercased project name -> DB path; an existing non-empty entry is never replaced.</param>
+/// <param name="ADb">The index; its file name without extension is the project's name.</param>
+procedure AddNamedPeer(const ANameToDb: TDictionary<string, string>; const ADb: string);
+
+/// <summary>The index of the project a dl:shared header names, beside a copy of the run's own index.</summary>
+/// <param name="APrimaryDb">The run's --db.</param>
+/// <param name="AProjectName">The name as the header spells it.</param>
+/// <returns>`AProjectName.sqlite` in the folder of APrimaryDb when that file exists and is another one; '' otherwise, and
+/// always '' for a --db in a `_D-RAG` folder (that folder belongs to one project).</returns>
+function HeaderNamedCopy(const APrimaryDb, AProjectName: string): string;
 
 /// <summary>v158 RC-5: when a --db copy sits in a <c>_D-RAG</c> folder of a WORKTREE, finds the
 /// registered root it mirrors: the registered DB of the same file name whose path shares the
@@ -514,7 +546,7 @@ procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath: string; AIsCopy: Bo
 /// REV-157 nit 1: a plugin DB in a worktree saw no sibling, because a worktree never keeps
 /// the CLI's copy BESIDE it, so a shared unit (Core.Model) was judged by the plugin alone.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.LoadSiblingNameToDb (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 46 lines (full implementation)</para>
@@ -536,7 +568,7 @@ function WorktreeMirror(const APrimaryDb: string; const ARegistered: TArray<stri
 /// <remarks>
 /// Pure; the caller checks that the file exists.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.LoadSiblingNameToDb (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: Copy, System.StrUtils.StartsText, System.SysUtils.ExpandFileName, System.SysUtils.IncludeTrailingPathDelimiter</para>
 /// <para>Returns: ''; IncludeTrailingPathDelimiter(ACopyRoot) + Copy(Db, Length(Prefix) + 1, MaxInt)</para>
 /// <seealso cref="System.StrUtils.StartsText"/>
@@ -563,8 +595,19 @@ const
   { 1.52 TAILS-ENG2: GUnindexedPeerOf key prefix of a FOLDER an unindexed peer searches (vs a listed file) }
   SEARCH_DIR_KEY = 'dir:';
 
+type
+  /// <summary>What this run did with one other project's index.</summary>
+  TOtherIndex = record
+    Db       : string;
+    Opened   : Boolean;
+    Asked    : Boolean;
+    UsedThere: Integer;  { Judge verdicts svUsedElsewhere this index gave }
+  end;
+
 var
   GUndecided: TDictionary<string, TUndecidedSite>;
+  { 2.8 SIBLING28: lowercased project name -> its index in this run. Guarded by itself. }
+  GOtherIndex: TDictionary<string, TOtherIndex>;
   { 1.52 BK-TAILS-ENG: lowercased full unit path -> the .dproj of a .groupproj peer that LISTS the unit
     but has no index; rebuilt by every AddDiscoveredPeers. }
   GUnindexedPeerOf: TDictionary<string, string>;
@@ -608,6 +651,70 @@ begin
   finally
     TMonitor.Exit(GUndecided);
   end;
+  TMonitor.Enter(GOtherIndex);
+  try
+    GOtherIndex.Clear;
+  finally
+    TMonitor.Exit(GOtherIndex);
+  end;
+end;
+
+procedure NoteOtherIndex(const AName, ADb: string; AOpened: Boolean);
+var
+  Entry: TOtherIndex;
+begin
+  TMonitor.Enter(GOtherIndex);
+  try
+    if not GOtherIndex.TryGetValue(LowerCase(AName), Entry) then Entry:= Default(TOtherIndex);
+    Entry.Db    := ADb;
+    Entry.Opened:= AOpened;
+    GOtherIndex.AddOrSetValue(LowerCase(AName), Entry);
+  finally
+    TMonitor.Exit(GOtherIndex);
+  end;
+end;
+
+{ One verdict asked from the index of AName; AUsed = that project uses the symbol, so no finding is reported. }
+procedure NoteAsked(const AName: string; AUsed: Boolean);
+var
+  Entry: TOtherIndex;
+begin
+  TMonitor.Enter(GOtherIndex);
+  try
+    if not GOtherIndex.TryGetValue(LowerCase(AName), Entry) then Entry:= Default(TOtherIndex);
+    Entry.Opened:= True;
+    Entry.Asked := True;
+    if AUsed then Inc(Entry.UsedThere);
+    GOtherIndex.AddOrSetValue(LowerCase(AName), Entry);
+  finally
+    TMonitor.Exit(GOtherIndex);
+  end;
+end;
+
+function OtherIndexNotes: TArray<string>;
+var
+  Entry: TOtherIndex;
+begin
+  Result:= nil;
+  var Asked: TArray<string>:= nil;
+  TMonitor.Enter(GOtherIndex);
+  try
+    var Names: TArray<string>:= GOtherIndex.Keys.ToArray;
+    TArray.Sort<string>(Names);
+    for var Name: string in Names do
+    begin
+      if not GOtherIndex.TryGetValue(Name, Entry) then Continue;
+      if Entry.Asked then Asked:= Asked + [Format('%s (used there: %d) %s', [Name, Entry.UsedThere, Entry.Db])];
+      if not Entry.Opened then
+        Result:= Result + [Format('lint-all: note: the index of %s could not be opened: %s -- units it shares with this project were judged ' +
+          'without it; reindex %0:s, then lint again', [Name, Entry.Db])];
+    end;
+  finally
+    TMonitor.Exit(GOtherIndex);
+  end;
+  if Asked = nil then Exit;
+  Result:= [Format('lint-all: note: shared units were also judged by %d other %s: %s -- "used there" = a check that reports nothing because that ' +
+    'project uses the symbol', [Length(Asked), (if Length(Asked) = 1 then 'index' else 'indexes'), string.Join('; ', Asked)])] + Result;
 end;
 
 function UndecidedSites: TArray<TUndecidedSite>;
@@ -645,6 +752,22 @@ begin
   for var Known: string in ANameToDb.Values do  { a manifest section already opens this DB }
     if SameText(ExpandFileName(Known), ExpandFileName(ADb)) then Exit;
   ANameToDb.AddOrSetValue(LowerCase(AName), ADb);
+end;
+
+procedure AddNamedPeer(const ANameToDb: TDictionary<string, string>; const ADb: string);
+begin
+  AddPeer(ANameToDb, ChangeFileExt(ExtractFileName(ADb), ''), ADb);
+end;
+
+function HeaderNamedCopy(const APrimaryDb, AProjectName: string): string;
+begin
+  Result:= '';
+  var Name: string:= Trim(AProjectName);
+  if (APrimaryDb = '') or (Name = '') or not TPath.HasValidFileNameChars(Name, False) then Exit;
+  var Primary: string:= ExpandFileName(APrimaryDb);
+  if SameText(ExtractFileName(ExtractFileDir(Primary)), DRAG_DIR) then Exit;
+  var Db: string:= TPath.Combine(ExtractFilePath(Primary), Name + '.sqlite');
+  if TFile.Exists(Db) and not SameText(Db, Primary) then Result:= Db;
 end;
 
 { 1.52 BK-TAILS-ENG: records every unit the unindexed peer ADproj LISTS -- its .dproj DCCReference entries
@@ -1035,7 +1158,8 @@ begin
   end;
 end;
 
-procedure AddGroupPeers(const AGroupProj, AOwnBase, APrimary: string;
+{ ACopyDir: the folder of a --db copy, where the peers' copies lie beside it ('' = the peers' own indexes). }
+procedure AddGroupPeers(const AGroupProj, AOwnBase, APrimary, ACopyDir: string;
   const ANameToDb: TDictionary<string, string>);
 var
   Text: string;
@@ -1051,6 +1175,11 @@ begin
     if not SameText(ExtractFileExt(Peer), '.dproj') then Continue;
     var Base: string:= ChangeFileExt(ExtractFileName(Peer), '');
     if SameText(Base, AOwnBase) then Continue;
+    if ACopyDir <> '' then
+    begin
+      AddPeer(ANameToDb, Base, HeaderNamedCopy(APrimary, Base));
+      Continue;
+    end;
     var Db: string:= TPath.Combine(TPath.Combine(ExtractFilePath(Peer), DRAG_DIR), Base + '.sqlite');
     if SameText(Db, APrimary) then Continue;
     if not TFile.Exists(Db) then
@@ -1132,7 +1261,7 @@ begin
     Result:= IncludeTrailingPathDelimiter(ACopyRoot) + Copy(Db, Length(Prefix) + 1, MaxInt);
 end;
 
-procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath: string; AIsCopy: Boolean;
+procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath, AIndexedProject: string; AIsCopy: Boolean;
   const ANameToDb: TDictionary<string, string>);
 var
   Primary, DbDir, Dir, OwnBase: string;
@@ -1154,16 +1283,13 @@ begin
   Primary:= if APrimaryDb = '' then '' else ExpandFileName(APrimaryDb);
   DbDir  := if Primary = '' then '' else ExcludeTrailingPathDelimiter(ExtractFilePath(Primary));
   InDRag := (DbDir <> '') and SameText(ExtractFileName(DbDir), DRAG_DIR);
-  { (a) a copy set: the other DBs beside the copy }
-  if AIsCopy and (DbDir <> '') and not InDRag and TDirectory.Exists(DbDir) then
-    for var Db: string in TDirectory.GetFiles(DbDir, '*.sqlite') do
-      if not SameText(Db, Primary) then AddPeer(ANameToDb, ChangeFileExt(ExtractFileName(Db), ''), Db);
-  { (b) a real DB: the peers the project group lists }
-  if AIsCopy and not InDRag then Exit;
-  if AProjectPath <> '' then
+  { 2.8 SIBLING28: a copy asks the copies of its group peers, found beside it; no other file of that folder counts }
+  var CopyDir: string:= if AIsCopy and not InDRag then DbDir else '';
+  var Project: string:= if (AProjectPath = '') and (CopyDir <> '') then AIndexedProject else AProjectPath;
+  if Project <> '' then
   begin
-    Dir    := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(AProjectPath)));
-    OwnBase:= ChangeFileExt(ExtractFileName(AProjectPath), '');
+    Dir    := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(Project)));
+    OwnBase:= ChangeFileExt(ExtractFileName(Project), '');
   end
   else if InDRag then
   begin
@@ -1175,7 +1301,7 @@ begin
   begin
     if (Dir = '') or not TDirectory.Exists(Dir) then Break;
     for var G: string in GroupProjsIn(Dir) do
-      AddGroupPeers(G, OwnBase, Primary, ANameToDb);
+      AddGroupPeers(G, OwnBase, Primary, CopyDir, ANameToDb);
     var Up: string:= ExtractFileDir(Dir);
     if SameText(Up, Dir) then Break;
     Dir:= Up;
@@ -1294,11 +1420,13 @@ begin
   try
     Why:= '';
     WhyOf:= '';
+    var OwnTag: string:= if Assigned(FStore) then Trim(FStore.GetMetaValue(META_PROJECT_TAG)) else '';
     { 1. the header: a declared relationship, so an index that cannot answer blocks the verdict }
     for var N in TSharedUnit.ProjectsOf(APath) do
     begin
       if (Trim(N) = '') or Seen.ContainsKey(LowerCase(Trim(N))) then Continue;
       Seen.Add(LowerCase(Trim(N)), True);
+      if SameText(Trim(N), OwnTag) then Continue;  { 2.8 SIBLING28: the run's own project; a copy has no index of that name to open }
       St:= Open(N);
       if St = nil then
       begin
@@ -1395,7 +1523,9 @@ begin
       FBlocker := N;
       Exit(svUndecided);
     end;
-    if AUsed(St) then Exit(svUsedElsewhere);
+    var UsedThere: Boolean:= AUsed(St);
+    NoteAsked(N, UsedThere);
+    if UsedThere then Exit(svUsedElsewhere);
   end;
   Result:= svUnusedEverywhere;
 end;
@@ -1519,6 +1649,7 @@ end;
 
 initialization
   GUndecided:= TDictionary<string, TUndecidedSite>.Create;
+  GOtherIndex:= TDictionary<string, TOtherIndex>.Create;
   GUnindexedPeerOf:= TDictionary<string, string>.Create;
   GPeerAnnounced:= TDictionary<string, Boolean>.Create;
   GScannedRoots:= TDictionary<string, Boolean>.Create;
@@ -1529,6 +1660,7 @@ finalization
   GScannedRoots.Free;
   GPeerAnnounced.Free;
   GUnindexedPeerOf.Free;
+  GOtherIndex.Free;
   GUndecided.Free;
 
 end.
