@@ -231,6 +231,34 @@ implementation
 end.
 ```
 
+## font-file-shipped
+
+A font file is linked into the program ($R), loaded by it (AddFontResource) or installed by its setup script: a font that comes with Windows may not be redistributed, any other needs a licence that allows it
+
+The program brings a copy of a font that comes with Windows. Microsoft's font FAQ says that you may not redistribute the Windows fonts. Naming the installed font is fine, and it is on the PC already. This is not legal advice.
+
+Default: OFF, warning. The code uses `Winapi.Windows, System.SysUtils, Vcl.Graphics`.
+
+**Wrong**
+
+```pascal
+procedure UseReportFont(AFont: TFont);
+begin
+  if AddFontResource(PChar(ExtractFilePath(ParamStr(0)) + 'fonts\verdana.ttf')) = 0 then
+    RaiseLastOSError;
+  AFont.Name := 'Verdana';
+end;
+```
+
+**Right**
+
+```pascal
+procedure UseReportFont(AFont: TFont);
+begin
+  AFont.Name := 'Verdana';
+end;
+```
+
 ## source-non-ascii
 
 Source byte that is not 7-bit ASCII (policy for ASCII-only code bases), one finding per line, and a byte order mark

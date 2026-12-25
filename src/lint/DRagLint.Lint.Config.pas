@@ -41,6 +41,13 @@ const
   /// <summary>String option `accepted_time_source`: the time functions the project uses on purpose (a string, or an array of
   /// strings). Read by local-time-as-instant; "Now" in it accepts stored and sent local times.</summary>
   STROPT_TIME_SOURCE = 'accepted_time_source';
+  /// <summary>Option `lowest_windows`, 10 (default) or 11: the oldest Windows the program runs on. Read by the font rules.</summary>
+  STROPT_LOWEST_WINDOWS = 'lowest_windows';
+  /// <summary>Option `office_installed`, true or false (default): every PC has Microsoft Office. Read by the font rules.</summary>
+  STROPT_OFFICE_INSTALLED = 'office_installed';
+  /// <summary>Option `allowed_fonts` (a string or an array of strings): fonts and font files the project uses on purpose, such as
+  /// a font its setup installs; a * at the end is any rest. Read by the font rules.</summary>
+  STROPT_ALLOWED_FONTS = 'allowed_fonts';
   /// <summary>Prefix that marks a "disallowed"."names" entry as a form-file property policy
   /// (disallowed-dfm-property). Kept as the fallback of the dedicated key
   /// "disallowed"."dfm_properties" (INBOX-151 #3).</summary>
@@ -1862,13 +1869,15 @@ end;
 procedure TLintConfig.ApplyStringOptions(const AObj: TJSONObject);
 const
   { the top-level keys read as string options; one row per option }
-  STRING_OPTION_KEYS: array[0..1] of string = (STROPT_HEADER, STROPT_TIME_SOURCE);
+  STRING_OPTION_KEYS: array[0..4] of string = (STROPT_HEADER, STROPT_TIME_SOURCE, STROPT_LOWEST_WINDOWS, STROPT_OFFICE_INSTALLED, STROPT_ALLOWED_FONTS);
+  { the keys with a fixed set of values; a value outside it is an error, not a silent default }
+  FIXED_VALUES: array[0..1, 0..2] of string = ((STROPT_LOWEST_WINDOWS, '10', '11'), (STROPT_OFFICE_INSTALLED, 'true', 'false'));
 begin
   for var Key: string in STRING_OPTION_KEYS do
   begin
     var V: TJSONValue:= AObj.GetValue(Key);
     if V = nil then Continue;
-    if V is TJSONString then
+    if (V is TJSONString) or (((V is TJSONNumber) or (V is TJSONBool)) and MatchStr(Key, [STROPT_LOWEST_WINDOWS, STROPT_OFFICE_INSTALLED])) then
       SetStringOption(Key, V.Value)
     else if V is TJSONArray then
     begin
@@ -1884,6 +1893,9 @@ begin
     else
       raise ELintConfigError.CreateFmt('config: "%s" must be a string or an array of strings', [Key]);
   end;
+  for var I: Integer:= 0 to High(FIXED_VALUES) do
+    if HasStringOption(FIXED_VALUES[I, 0]) and not MatchText(StringOption(FIXED_VALUES[I, 0], ''), [FIXED_VALUES[I, 1], FIXED_VALUES[I, 2]]) then
+      raise ELintConfigError.CreateFmt('config: "%s" must be %s or %s', [FIXED_VALUES[I, 0], FIXED_VALUES[I, 1], FIXED_VALUES[I, 2]]);
 end;
 
 procedure TLintConfig.AddEnabled(const AIds: TArray<string>);

@@ -383,6 +383,9 @@ begin
 end;
 
 function ParseAskArgs(const pArgv: TArray<string>; out pArgs: TAskVerbArgs; out pError: string): Boolean;
+const
+  QUESTION_THREAD_MAP = 'thread-map';
+  TARGET_ALL          = 'project';
 var
   F: TAskFlag;
   N: Integer;
@@ -409,6 +412,9 @@ begin
     if pError <> '' then Exit(False);
     Inc(I);
   end;
+  { thread-map is a question about the project: without a target it means every thread entry }
+  var Id: string;
+  if (Trim(pArgs.Target) = '') and NormaliseAskQuestion(pArgs.Question, Id) and (Id = QUESTION_THREAD_MAP) then pArgs.Target:= TARGET_ALL;
   Result:= True;
 end;
 

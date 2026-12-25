@@ -33,6 +33,7 @@ uses
   , System.RegularExpressions
   , System.IOUtils
   , TreeSitter
+  , DRagLint.Core.Encoding
   , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.FixProof
@@ -869,7 +870,7 @@ begin
   begin
     Owner:= P.Store.GetSymbolById(S.ParentId);
     if (Owner.Id = 0) or not TFile.Exists(P.Store.GetFilePath(Owner.FileId)) then Exit(True);
-    Lines:= TFile.ReadAllLines(P.Store.GetFilePath(Owner.FileId));
+    Lines:= TSourceFile.ReadAllLines(P.Store.GetFilePath(Owner.FileId));
     if (Owner.StartLine < 1) or (Owner.StartLine > Length(Lines)) or TRegEx.IsMatch(Lines[Owner.StartLine - 1], '\bhelper\b', AF_NAMED) then Exit(True);  // dl:ok regex-created-in-loop@e1df -- REVIEWED 2026-12-25 FIXPROOF28: a handful of passes for one planned fix, and TRegEx keeps the pattern beside its use
   end;
   Result:= False;
@@ -1493,7 +1494,8 @@ begin
   Result:= '';
 end;
 
-function WhyPossible(const AFinding: TLintFinding): string;
+{ WhyPossible while every file it asks for can be read }
+function WhyNotProved(const AFinding: TLintFinding): string;
 var
   P     : TProof ;
   Rule  : string ;
@@ -1515,6 +1517,15 @@ begin
   else if Rule = RULE_CONST then Proved:= ArgumentStaysUnchanged(P, AFinding)
   else Proved:= ObjectIsNeverNeeded(P, AFinding);
   Result:= if Proved then '' else if P.Why <> '' then P.Why else 'it is not proved that nothing changes here';
+end;
+
+function WhyPossible(const AFinding: TLintFinding): string;
+begin
+  try
+    Result:= WhyNotProved(AFinding);
+  except
+    on E: ESourceUnreadable do Result:= 'a source file of the proof cannot be read: ' + E.Path;
+  end;
 end;
 
 end.

@@ -115,7 +115,7 @@ dl-console --project C:\Work\App.dproj --show "usages --name Post"
 
 Nobody clicks Run here, so only commands that read are run. The console has a list of verbs and a list of flags that only read; anything else
 (`--apply`, `--output`, `--open`, `--describe`, an unknown verb or flag) is **not run**: the line is put into the command box, the status
-line says why, and you decide. The line that runs is always shown. The database of the open project is added when the command names none.
+line says why, and you decide. The line that runs is always shown. The database of the open project is added when the command names none. `font-report` gets the open project instead, because it has no database. `site` is written by the console into its own temporary folder and shown in the **Charts** tab; nothing is written into the project. `flow`, `font-report` without `--output`, `site` and `query border-links` are run; `font-replace` never.
 
 ## Start it at the cursor of another editor
 

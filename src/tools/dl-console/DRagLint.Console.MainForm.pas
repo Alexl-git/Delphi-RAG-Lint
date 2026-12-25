@@ -704,6 +704,11 @@ begin
     pcMain.ActivePage := tsFile;
     FFileTab.ShowAt(TPath.GetFullPath(FlagValue(Plan.Args, '--in')), 0, 0, '');
   end
+  else if Plan.View = svPage then
+  begin
+    pcMain.ActivePage := tsCharts;
+    FChartsTab.RunPage(Plan.Args);
+  end
   else if Plan.View = svChart then
   begin
     pcMain.ActivePage := tsCharts;
