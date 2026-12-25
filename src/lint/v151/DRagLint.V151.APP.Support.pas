@@ -1500,6 +1500,8 @@ begin
   for UM in TRegEx.Matches(ASrc.Masked, '\buses\b([\s\S]*?);', [roIgnoreCase]) do Uses_:= Uses_ + ' ' + UM.Groups[1].Value;
   Gui:= TRegEx.IsMatch(Uses_, '\b(?:Vcl\.|FMX\.)?(?:Forms|Controls)\b', [roIgnoreCase]);
   if not Gui then Exit;
+  { 2.8 PREC28-B: a stream class of the unit has a method Write; neither its header nor a bare call is the console }
+  if TRegEx.IsMatch(ASrc.Masked, '\b(?:procedure|function)\s+(?:\w+\s*\.\s*)?Write(?:Ln)?\b', [roIgnoreCase]) then Exit;
   for M in TRegEx.Matches(ASrc.Masked, '(?<![\w\.])(?:System\.)?(Write|WriteLn)\s*\(\s*([^,\)]*)', [roIgnoreCase]) do
   begin
     FirstArg:= Trim(M.Groups[2].Value);

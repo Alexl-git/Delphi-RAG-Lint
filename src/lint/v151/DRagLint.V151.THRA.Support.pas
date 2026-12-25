@@ -1754,7 +1754,8 @@ begin
           if (AScan.L(Q) = Name) and (AScan.L(Q - 1) <> '.') then
           begin
             if AScan.L(Q + 1) = ':=' then Break;
-            if AScan.L(Q + 1) = '.' then
+            { 2.8 PREC28-B: T.Start and T.Resume in the two branches of an IFDEF start the thread once }
+            if (AScan.L(Q + 1) = '.') and (AScan.L(Q + 2) <> 'start') and (AScan.L(Q + 2) <> 'resume') then
             begin
               AOut.Add(ThrFinding(AScan, 'thread-use-after-free-on-terminate', APath, Q, Q + 2, 'warning',
                 Format('%s has FreeOnTerminate = True and was already started: it can free itself at any moment, so this access to %s may touch a freed object.',
@@ -1792,7 +1793,8 @@ begin
       while J < AScan.Count do
       begin
         W:= AScan.L(J);
-        if (AScan.Tok(J).Kind = ttkIdent) and InArr(W, SECTION_KWS) then Break;
+        { 2.8 PREC28-B: in a class the next visibility ends the section: 'class threadvar X: T; private var Y: ..' }
+        if (AScan.Tok(J).Kind = ttkIdent) and (InArr(W, SECTION_KWS) or InArr(W, ['strict', 'private', 'protected', 'public', 'published'])) then Break;
         Names.Clear;
         while (J < AScan.Count) and (AScan.Tok(J).Kind = ttkIdent) do
         begin

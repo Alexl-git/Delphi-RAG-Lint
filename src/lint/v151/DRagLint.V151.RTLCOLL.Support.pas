@@ -987,6 +987,9 @@ begin
       var ReWrite: TRegEx:= TRegEx.Create(Pfx + '(?:(' + WRITES + ')\s*\(|OpenKey\s*\([^;]*,\s*True\s*\))', [roIgnoreCase]);
       var W: TMatch:= ReWrite.Match(Body, M.Index - 1 + M.Length);
       if not W.Success then Continue;
+      { 2.8 PREC28-B: the object is rooted somewhere else before it writes }
+      var Again: TMatch:= TRegEx.Create(Pfx + 'RootKey\s*:=', [roIgnoreCase]).Match(Body, M.Index - 1 + M.Length);
+      if Again.Success and (Again.Index < W.Index) then Continue;
       var Off: Integer:= R.First + W.Index - 1;
       Result:= Result + [Hit(RULE_REG_HKLM, Off, W.Length,
         'Write below HKEY_LOCAL_MACHINE: it needs administrator rights and fails (or is virtualised) for a normal user -- write below HKEY_CURRENT_USER, or keep this in an installer / elevated helper')];

@@ -108,6 +108,7 @@ type
     HasVirtual : Boolean;                      { declares virtual / dynamic / abstract / message }
     HasNewInst : Boolean;                      { declares NewInstance }
     DeclRelease: Boolean;                      { declares _Release }
+    Twice      : Boolean;                      { another class of the unit has the same name }
     Fields     : TDictionary<string, string>;  { lower field -> type text }
     FieldRaw   : TDictionary<string, string>;  { lower field -> field as written }
     PrivMeths  : TDictionary<string, Boolean>; { lower method names declared private }
@@ -507,6 +508,9 @@ begin
           Break;
         end;
     end;
+  { 2.8 PREC28-B: two nested classes of one unit may share a name (the forward declaration of a class is not one) }
+  var Before: TTypClass;
+  C.Twice:= FClasses.TryGetValue(C.Name, Before) and (Before.Twice or (Before.Parent <> '') or (Before.Fields.Count > 0));
   FClasses.AddOrSetValue(C.Name, C);
 end;
 
@@ -896,6 +900,8 @@ begin
       if Args.IsNull or (Args.NamedChildCount <> 1) then Continue;
       T:= LeafType(NodeStr(Ent));
       if (T = 'tobject') or (TypeKind(T) <> 1) then Continue;
+      var Target: TTypClass;
+      if FClasses.TryGetValue(T, Target) and Target.Twice then Continue;
       if Locals = nil then Locals:= LocalTypes(ARoutine);
       S:= OperandType(ARoutine, Args.NamedChild(0), Locals);
       if (S = '') or (S = T) or (S = 'tobject') or (TypeKind(S) <> 1) then Continue;
