@@ -51,6 +51,9 @@ type
     [Test]
     [TestCaseProvider('DLTC4Checks')]
     procedure V280purity28LibraryCheck(const pId: string);
+    /// <summary>An incremental index follows a class operator and a default property whose effect changed in another unit:
+    /// no call edge names their users.</summary>
+    [Test] procedure V280purity28IncrementalFollowsUnseenCallees;
   end;
 
 implementation
@@ -156,6 +159,47 @@ end;
 procedure TDLTV280purity28HostileTest.V280purity28LibraryCheck(const pId: string);
 begin
   FRecs[Ord(hsLibrary)].AssertCheck(pId);
+end;
+
+procedure TDLTV280purity28HostileTest.V280purity28IncrementalFollowsUnseenCallees;
+const
+  CFillers = 12;
+  CT_OPS = 'unit OpsU;'#10'interface'#10'type'#10'  TNum = record'#10'    V: Integer;'#10 +
+    '    class operator Add(const A, B: TNum): TNum;'#10'  end;'#10'  TRow = class'#10'  private'#10'    FV: Integer;'#10 +
+    '    function GetCell(I: Integer): Integer;'#10'  public'#10'    property Cells[I: Integer]: Integer read GetCell; default;'#10 +
+    '  end;'#10'implementation'#10'var'#10'  GSeen: Integer;'#10'class operator TNum.Add(const A, B: TNum): TNum;'#10'begin'#10 +
+    '  %s'#10'  Result.V:= A.V + B.V;'#10'end;'#10'function TRow.GetCell(I: Integer): Integer;'#10'begin'#10'  %s'#10 +
+    '  Result:= FV + I;'#10'end;'#10'end.'#10;
+  CT_USER = 'unit UserU;'#10'interface'#10'uses'#10'  OpsU;'#10'function SumOf(const A, B: TNum): TNum;'#10 +
+    'function CellOf(ARow: TRow): Integer;'#10'function Plain(A: Integer): Integer;'#10'implementation'#10 +
+    'function SumOf(const A, B: TNum): TNum;'#10'begin'#10'  Result:= A + B;'#10'end;'#10 +
+    'function CellOf(ARow: TRow): Integer;'#10'begin'#10'  Result:= ARow[1];'#10'end;'#10 +
+    'function Plain(A: Integer): Integer;'#10'begin'#10'  Result:= A + 1;'#10'end;'#10'end.'#10;
+begin
+  var Fx: TC4Fx:= TC4Fx.Create('v280purity28i');
+  try
+    Fx.Put('src\UserU.pas', CT_USER);
+    { without more units one changed file is too large a part for a scoped run }
+    for var I: Integer:= 1 to CFillers do
+      Fx.Put(Format('src\Fill%d.pas', [I]), Format('unit Fill%0:d;'#10'interface'#10'function F%0:d(A: Integer): Integer;'#10 +
+        'implementation'#10'function F%0:d(A: Integer): Integer;'#10'begin'#10'  Result:= A + %0:d;'#10'end;'#10'end.'#10, [I]));
+    var Db: string:= Fx.P('i.sqlite');
+    var Free: TFunc<string>:= function: string
+      begin
+        Fx.Run(['index', Fx.P('src'), '--db', Db]);
+        var Q: TC4Res:= Fx.Run(['sql', '--db', Db, '--query', 'SELECT ''<'' || group_concat(s.name || ''='' || f.effect_free) || ''>'' AS r ' +
+          'FROM (SELECT * FROM symbols ORDER BY name) s JOIN symbol_facts f ON s.id = f.symbol_id WHERE s.name IN (''CellOf'', ''Plain'', ''SumOf'')']);
+        Result:= Copy(Q.Out, Pos('<', Q.Out), Pos('>', Q.Out) - Pos('<', Q.Out) + 1);
+      end;
+    Fx.Put('src\OpsU.pas', Format(CT_OPS, ['', '']));
+    Assert.AreEqual('<CellOf=1,Plain=1,SumOf=1>', Free(), 'pure operator and getter');
+    Fx.Put('src\OpsU.pas', Format(CT_OPS, ['Inc(GSeen);', 'Inc(GSeen);']));
+    Assert.AreEqual('<CellOf=0,Plain=1,SumOf=0>', Free(), 'both act now');
+    Fx.Put('src\OpsU.pas', Format(CT_OPS, ['', '']));
+    Assert.AreEqual('<CellOf=1,Plain=1,SumOf=1>', Free(), 'pure again');
+  finally
+    Fx.Free;
+  end;
 end;
 
 initialization

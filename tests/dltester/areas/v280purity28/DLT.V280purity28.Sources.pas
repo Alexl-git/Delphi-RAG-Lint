@@ -922,6 +922,7 @@ const
     'function RHostOwnParam(N: Integer): Integer;',
     'function ROwnRes(N: Integer): Integer;',
     'function RFor(const A: array of Integer): Integer;',
+    'function RTypeArg: Integer;',
     'function UInsert: Boolean;',
     'procedure Discards;',
     'var',
@@ -1118,6 +1119,10 @@ const
     '  Result:= 0;',
     '  for var I: Integer:= Low(A) to High(A) do Result:= Result + A[I];',
     'end;',
+    'function RTypeArg: Integer;',
+    'begin',
+    '  Result:= SizeOf(TSeekOrigin);',
+    'end;',
     'var',
     '  GList: TStringList;',
     'function UInsert: Boolean;',
@@ -1261,7 +1266,7 @@ const
     'WMark', 'WMarkDyn', 'WMarkRec', 'WMarkLen', 'WMarkInc', 'WMarkAddr', 'WBump', 'WAlias', 'WOwnVar',
     'WSetRes'];
   /// <summary>Routines of CT_FRAMES that stay effect-free.</summary>
-  CT_FRAMES_FREE: TArray<string> = ['RInhCopy', 'RCell', 'RArr', 'RText', 'RPlainOp', 'RHostList', 'ROwnRes', 'RFor', 'RLook', 'RShadow',
+  CT_FRAMES_FREE: TArray<string> = ['RInhCopy', 'RCell', 'RArr', 'RText', 'RPlainOp', 'RHostList', 'ROwnRes', 'RFor', 'RTypeArg', 'RLook', 'RShadow',
     'RSelfName'];
   /// <summary>Routines of CT_USES that must not be stored as effect-free.</summary>
   CT_USES_WRITE: TArray<string> = ['WLibBareDelete', 'WLibBareInsert', 'WLibBareCopy', 'WLibInsert', 'WLibItem', 'WLibLoud'];

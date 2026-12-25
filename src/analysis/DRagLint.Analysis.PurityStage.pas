@@ -144,6 +144,7 @@ uses
 
 const
   KIND_TEXT_TYPE      = 'type';
+  KIND_TEXT_PROPERTY  = 'property';
   /// <summary>PURITYRAISE25: the unit whose runtime / resource-cache helpers GlobalDropped knows by name.</summary>
   SYSTEM_UNIT         = 'System';
   /// <summary>How many unbound callee names the summary line lists.</summary>
@@ -179,6 +180,8 @@ const
   ENV_TEST_SEEDS_ONLY  = 'DRAGLINT_TEST_PURITY_SEEDS_ONLY';
   { schema_meta key: the stamp of the inputs no call-target scope describes (InputsStamp). }
   META_PURITY_INPUTS   = 'purity_inputs';
+  { schema_meta key, 2.8: the verdicts of the routines that are called without a ref (ImplicitStamp). }
+  META_PURITY_IMPLICIT = 'purity_implicit';
   { CollectContextSymbols: above this many enclosing-routine parents, read both kinds whole
     instead of one child query per parent. }
   CONTEXT_PARENTS_BULK = 2000;
@@ -205,6 +208,11 @@ const
   WITNESS_RAISES          = 'raises an exception';
   WITNESS_OUTER_FRAME     = ' (a variable of an enclosing routine)';
   CONFIDENCE_AMBIGUOUS    = 'ambiguous';
+  { The names a `class operator` can have. }
+  CLASS_OPERATORS: array[0..33] of string = ('Implicit', 'Explicit', 'Negative', 'Positive', 'Inc', 'Dec', 'LogicalNot', 'Trunc',
+    'Round', 'In', 'Equal', 'NotEqual', 'GreaterThan', 'GreaterThanOrEqual', 'LessThan', 'LessThanOrEqual', 'Add', 'Subtract',
+    'Multiply', 'Divide', 'IntDivide', 'Modulus', 'LeftShift', 'RightShift', 'LogicalAnd', 'LogicalOr', 'LogicalXor',
+    'BitwiseAnd', 'BitwiseOr', 'BitwiseXor', 'Initialize', 'Finalize', 'Assign', 'OnesComplement');
   /// <summary>PURITYG24B: the `?` witness of a routine whose only external surface is a read of the file system.</summary>
   WITNESS_FILE_READ       = 'reads file system';
   /// <summary>PURITYG24B: the stored touches value of a body that reaches the file system and nothing else.</summary>
@@ -350,6 +358,8 @@ type
     FContrib     : TArray<TArray<Boolean>>;    // CanonicalWitnesses: the use adds anything
     FRank        : TArray<Integer>;            // CanonicalWitnesses: distance to a source
     FInputsNow   : string;                     // InputsStamp of this run
+    FImplicitNow : string;                     // ImplicitStamp of this run
+    FForcedWhole : string;                     // 2.8: why this run may not take a scope; '' = it may
     FStats       : TPurityStats;
     FVisits      : Integer;
     FLexTicks    : Int64;
@@ -407,6 +417,7 @@ type
     procedure MarkEscaping(AIndex: Integer; const AName: string);
     procedure Load;
     function  InputsStamp: string;
+    function  ImplicitStamp: string;
     procedure DetermineScope;
     function  StoredSummary(AIndex: Integer): TEffectSummary;
     procedure ApplyUse(AIndex, AUse: Integer; var ASum: TEffectSummary; var AChanged: Boolean);
@@ -459,7 +470,10 @@ type
   public
     constructor Create(const AStore: ISymbolStore);
     destructor Destroy; override;
-    function Execute: TPurityStats;
+    { False = nothing was written: the scope was too small (ImplicitStamp), run again with ForcedWhole. }
+    function Execute: Boolean;
+    property ForcedWhole: string read FForcedWhole write FForcedWhole;
+    property Stats: TPurityStats read FStats;
   end;
 
 { -------------------------------------------------------------- small helpers }
@@ -879,7 +893,8 @@ begin
   if (FCtx[AIndex].ClassId = 0) or (Trim(ARef.ReceiverText) <> '') or not Assigned(TPurityStage.LibraryEffects) or
      not MatchText(ARef.NameText, CMethodNames) then Exit(False);
   var Target: string:= LibTargetOf(FRoutines[AIndex].Id, ARef);
-  Result:= (Target <> '') and not SameText(Target, SYSTEM_UNIT + '.' + ARef.NameText);
+  Result:= (Target <> '') and not SameText(Target, SYSTEM_UNIT + '.' + ARef.NameText) and
+    not StartsText(INTRINSIC_SYSTEM_PREFIX, Target);
 end;
 
 { ClassifyArgument against the caller's own names, plus one caller-side rule:
@@ -1074,6 +1089,35 @@ begin
     (if TPurityStage.LibraryEffectsTrustFree then 'trust' else 'shallow'));
 end;
 
+{ 2.8: THE CALLEES NO REF NAMES. A class operator (`A + B`) and the accessor behind `X[I]` have no call_edges row, so the
+  closure of DetermineScope cannot reach their users. The stamp holds each of them with its verdict: when a scoped run
+  ends with another one than the last run stored, the scope was too small and the pass runs again over everything
+  (TPurityStage.Run). Asked after FixPoint. }
+function TPurityRun.ImplicitStamp: string;
+var
+  Rows: TArray<string>;
+begin
+  Rows:= nil;
+  for var I: Integer:= 0 to High(FRoutines) do
+    if MatchText(FRoutines[I].Name, CLASS_OPERATORS) and (SymbolById(FRoutines[I].ParentId).Kind = skRecord) then
+      Rows:= Rows + [FRoutines[I].QualifiedName + FRoutines[I].Signature + '=' + FSummary[I].Encode];
+  for var P: TSymbol in FStore.FindSymbolsByKind(KIND_TEXT_PROPERTY, False, MaxInt) do
+    if ContainsText(P.Directives, 'indexed') and ContainsText(P.Directives, 'default') then
+    begin
+      var Row: string:= P.QualifiedName;
+      for var Accessor: string in ['read', 'write'] do
+      begin
+        var Index: Integer;
+        var Id: Int64:= AccessorOf(P.ParentId, P, Accessor);
+        Row:= Row + '|' + (if FIndexOf.TryGetValue(Id, Index) then FRoutines[Index].QualifiedName + '=' + FSummary[Index].Encode
+          else IntToStr(Min(Id, 1)));
+      end;
+      Rows:= Rows + [Row];
+    end;
+  TArray.Sort<string>(Rows, TStringComparer.Ordinal);
+  Result:= THashSHA1.GetHashString(string.Join(#10, Rows));
+end;
+
 { A heritage name reduced to what the scope names hold: the bare, lowercased
   type name -- no unit prefix ('Vcl.Forms.TForm'), no type arguments. }
 function BareTypeKey(const AName: string): string;
@@ -1165,6 +1209,11 @@ begin
   begin
     HasScope:= False;
     FScopeNote:= ENV_NO_SCOPED_PURITY + ' is set';
+  end;
+  if HasScope and (FForcedWhole <> '') then
+  begin
+    HasScope:= False;
+    FScopeNote:= FForcedWhole;
   end;
   if HasScope and (FStore.GetMetaValue(META_PURITY_INPUTS) <> FInputsNow) then
   begin
@@ -2365,18 +2414,13 @@ end;
 { 2.8: the class operators the record type AType declares in this index. `A + B`, `R:= 5` and a managed record going out
   of scope run them, and no ref names them. Library records are not looked at. }
 function TPurityRun.OperatorsOf(const AType: string): TArray<Int64>;
-const
-  COperators: array[0..33] of string = ('Implicit', 'Explicit', 'Negative', 'Positive', 'Inc', 'Dec', 'LogicalNot', 'Trunc',
-    'Round', 'In', 'Equal', 'NotEqual', 'GreaterThan', 'GreaterThanOrEqual', 'LessThan', 'LessThanOrEqual', 'Add', 'Subtract',
-    'Multiply', 'Divide', 'IntDivide', 'Modulus', 'LeftShift', 'RightShift', 'LogicalAnd', 'LogicalOr', 'LogicalXor',
-    'BitwiseAnd', 'BitwiseOr', 'BitwiseXor', 'Initialize', 'Finalize', 'Assign', 'OnesComplement');
 begin
   var Name: string:= PlainTypeName(AType);
   if Name = '' then Exit(nil);
   if FOperatorsOf.TryGetValue(Name, Result) then Exit;
   Result:= nil;
   for var T: TSymbol in FStore.FindSymbolsByNameOfKinds(Name, [skRecord]) do
-    for var Op: string in COperators do
+    for var Op: string in CLASS_OPERATORS do
       for var S: TSymbol in FStore.FindSymbolsByQualifiedName(T.QualifiedName + '.' + Op) do
       begin
         var Lines: TArray<string>;
@@ -2518,7 +2562,7 @@ begin
 end;
 
 { 2.8: a bare read that no index resolved and that is no name the routine or its class declares, no compiler constant, no
-  type (`TFoo.Create`, `TFoo(X)`, `X is TFoo`, `on E: TFoo`). }
+  type (`TFoo.Create`, `TFoo(X)`, `X is TFoo`, `on E: TFoo`, `Default(TFoo)`, `TList<TFoo>`). }
 function TPurityRun.MayBeUnknownCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>): Boolean;
 const
   CCompilerNames: array[0..6] of string = ('self', NAME_RESULT, 'nil', 'true', 'false', 'maxint', 'pi');
@@ -2533,7 +2577,9 @@ begin
   var After: string:= TrimLeft(Copy(Line, ARef.StartCol + Length(ARef.NameText), MaxInt));
   if (After <> '') and CharInSet(After[1], ['.', '(', '<']) and not StartsStr('<=', After) and not StartsStr('<>', After) then Exit(False);
   var Before: string:= ' ' + LowerCase(TrimRight(Copy(Line, 1, ARef.StartCol - 1)));
-  Result:= not (EndsStr(' is', Before) or EndsStr(' is not', Before) or EndsStr(' as', Before) or EndsStr(':', Before));
+  Result:= not (EndsStr(' is', Before) or EndsStr(' is not', Before) or EndsStr(' as', Before) or EndsStr(':', Before) or
+    (StartsStr('>', After) and MatchStr(Copy(Before, Length(Before), 1), ['<', ','])) or
+    TRegEx.IsMatch(Before, '\b(default|sizeof|typeinfo|high|low|gettypekind|istypeof|ismanagedtype)\s*\($'));
 end;
 
 { 2.8: `FOwner[1]` runs the getter of the default array property, `FOwner[1]:= 2` the setter; no ref names either. }
@@ -3656,6 +3702,7 @@ begin
   end;
   { The stamp the NEXT run compares before it takes a scope (InputsStamp). }
   if FStore.GetMetaValue(META_PURITY_INPUTS) <> FInputsNow then FStore.SetMetaValue(META_PURITY_INPUTS, FInputsNow);
+  if FStore.GetMetaValue(META_PURITY_IMPLICIT) <> FImplicitNow then FStore.SetMetaValue(META_PURITY_IMPLICIT, FImplicitNow);
 end;
 
 procedure TPurityRun.Report(ALoad, AScope, AScan, AFix, AWrite: Double);
@@ -3707,7 +3754,7 @@ begin
        FSymLookups, FSymMiss, FTkSym / TStopwatch.Frequency, FPreloadRows, FTkPreload / TStopwatch.Frequency]));
 end;
 
-function TPurityRun.Execute: TPurityStats;
+function TPurityRun.Execute: Boolean;
 var
   Sw                       : TStopwatch;
   TLoad, TScope, TScan, TFix, TWrite: Double;
@@ -3734,6 +3781,8 @@ begin
   Sw:= TStopwatch.StartNew;
   BeatStep('purity fixpoint');
   FixPoint;
+  FImplicitNow:= ImplicitStamp;
+  if FScoped and (FStore.GetMetaValue(META_PURITY_IMPLICIT) <> FImplicitNow) then Exit(False);
   CanonicalWitnesses;
   TFix:= SecondsOf(Sw);
   finally
@@ -3744,7 +3793,7 @@ begin
   WriteVerdicts;
   TWrite:= SecondsOf(Sw);
   Report(TLoad, TScope, TScan, TFix, TWrite);
-  Result:= FStats;
+  Result:= True;
 end;
 
 { -------------------------------------------------------------- TPurityStage }
@@ -3755,7 +3804,15 @@ var
 begin
   R:= TPurityRun.Create(AStore);
   try
-    Result:= R.Execute;
+    if R.Execute then Exit(R.Stats);
+  finally
+    R.Free;
+  end;
+  R:= TPurityRun.Create(AStore);
+  try
+    R.ForcedWhole:= 'the effect of a class operator or of a default property changed';
+    R.Execute;
+    Result:= R.Stats;
   finally
     R.Free;
   end;
