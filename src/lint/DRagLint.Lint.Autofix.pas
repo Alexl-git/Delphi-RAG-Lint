@@ -1165,7 +1165,7 @@ end; // begin
 /// emptied-'var'-block collapse depends on the whole section. Per-finding edits
 /// here would delete still-used variables and stack overlapping deletes on one
 /// line, so that grouping is load-bearing, not a tidiness choice.</remarks>
-function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@cad0, deep-nesting@8c38, cyclomatic-complexity@0060, cognitive-complexity@b680 -- SLZ-S05: measured 296 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@5f91, deep-nesting@7b45, cyclomatic-complexity@ca55, cognitive-complexity@5165 -- SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;

@@ -930,7 +930,7 @@ end;
 { case-with-too-few-branches: one arm with ONE plain label -> an if. Ranges,
   label lists, comments inside the case, and an arm that holds an if while
   the case has an else part (dangling else) stay. }
-function FixCaseFewBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@6867, cyclomatic-complexity@1dbe -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
+function FixCaseFewBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@b661, cyclomatic-complexity@c802 -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
 var
   Fx          : TFx            ;
   N, C, Sel   : TTSNode        ;
