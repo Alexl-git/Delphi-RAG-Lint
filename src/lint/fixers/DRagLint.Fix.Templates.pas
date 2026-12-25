@@ -47,7 +47,9 @@ implementation
 
 uses
   System.SysUtils
+  , System.RegularExpressions
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.FixProof
   ;
 
 { ---- redundant parentheses around an atomic replacement ---- }
@@ -130,6 +132,37 @@ begin
     OpensGrouping(ALine, AStart - 1);
 end;
 
+{ The text of the finding's span, lines joined with #10. }
+function SpanText(const AFinding: TLintFinding; ALines: TStringList): string;
+var
+  R: Integer;
+begin
+  if AFinding.StartLine = AFinding.EndLine then
+    Exit(Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, AFinding.EndCol - AFinding.StartCol));
+  Result:= Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, MaxInt);
+  for R:= AFinding.StartLine + 1 to AFinding.EndLine - 1 do Result:= Result + #10 + ALines[R - 1];  // dl:ok concat-in-loop@4143 -- REVIEWED 2026-12-25 CLAIMS27-B: the few lines of one statement
+  Result:= Result + #10 + Copy(ALines[AFinding.EndLine - 1], 1, AFinding.EndCol - 1);
+end;
+
+{ Is the next code behind the finding's span an `else`? Blanks and comments between them do not count. }
+function ElseFollows(const AFinding: TLintFinding; ALines: TStringList): Boolean;
+var
+  Rest: string ;
+  R   : Integer;
+begin
+  Rest:= Copy(ALines[AFinding.EndLine - 1], AFinding.EndCol, MaxInt);
+  R   := AFinding.EndLine;
+  repeat
+    Rest:= TrimLeft(TRegEx.Replace(Rest, '^\s*(//.*|\{[^}]*\}|\(\*.*?\*\))', ''));  // dl:ok regex-created-in-loop@2eee -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
+    if (Rest = '') and (R < ALines.Count) then
+    begin
+      Rest:= ALines[R];
+      Inc(R);
+    end
+    else if not TRegEx.IsMatch(Rest, '^(//|\{[^}]*\}|\(\*.*?\*\))') then Break;  // dl:ok regex-created-in-loop@8188 -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
+  until (Rest = '') and (R >= ALines.Count);
+  Result:= TRegEx.IsMatch(Rest, '^else\b', [roIgnoreCase]);
+end;
 { The edits for one finding that carries a sidecar fix: one edit, or none when
   the span is not in the file (a stale finding) or the fix cannot be placed
   safely. A single-line span with single-line replacement text becomes a
@@ -148,7 +181,9 @@ begin
   if AFinding.FixKind = lfkNone then Exit;
   if AFinding.FixKind = lfkDeleteStatement then
   begin
-    if DeleteStatement(AFinding, ALines, E) then Result:= [E];
+    var Why: string;
+    if not CallPartsRunNoCode(AFinding, Why) then NoteFixRefused(AFinding, Why)
+    else if DeleteStatement(AFinding, ALines, E) then Result:= [E];
     Exit;
   end;
   if (AFinding.StartLine < 1) or (AFinding.EndLine < AFinding.StartLine) or (AFinding.EndLine > ALines.Count) then Exit;
@@ -162,6 +197,8 @@ begin
   // already ends in one (collapsible-if over a begin/end body: the block node holds
   // `end;`) expanded to `end;;`. One terminator is meant; keep one.
   if NewText.EndsWith(';;') then SetLength(NewText, Length(NewText) - 1);
+  // 2.7 CLAIMS27-B: a terminator before an `else` does not compile (E2153)
+  if NewText.EndsWith(';') and ElseFollows(AFinding, ALines) then SetLength(NewText, Length(NewText) - 1);
   E:= Default(TTextEdit);
   E.FilePath:= AFinding.FilePath;
   if (AFinding.StartLine = AFinding.EndLine) and (not NewText.Contains(#10)) then
@@ -197,60 +234,6 @@ begin
 end;
 
 { ---- collapsible-if: carry the comment the template would drop (N31 F8) ---- }
-
-{ The text of the finding's span, lines joined with #10. }
-function SpanText(const AFinding: TLintFinding; ALines: TStringList): string;
-var
-  R: Integer;
-begin
-  if AFinding.StartLine = AFinding.EndLine then
-    Exit(Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, AFinding.EndCol - AFinding.StartCol));
-  Result:= Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, MaxInt);
-  for R:= AFinding.StartLine + 1 to AFinding.EndLine - 1 do Result:= Result + #10 + ALines[R - 1];
-  Result:= Result + #10 + Copy(ALines[AFinding.EndLine - 1], 1, AFinding.EndCol - 1);
-end;
-
-// The comments (line, brace and paren-star) of ASpan that ANew does not hold: a template rebuilds
-// the statement from its captures, so a comment between two captures is lost. String literals are
-// skipped; an unclosed comment or literal ends the scan.
-function LostComments(const ASpan, ANew: string): TArray<string>;
-var
-  I, J: Integer;
-  C   : string ;
-begin
-  Result:= nil;
-  I:= 1;
-  while I <= Length(ASpan) do
-  begin
-    if ASpan[I] = '''' then
-      J:= Pos('''', ASpan, I + 1)
-    else if Copy(ASpan, I, 2) = '//' then
-    begin
-      J:= Pos(#10, ASpan, I);
-      if J = 0 then J:= Length(ASpan) + 1;
-      Dec(J);
-    end
-    else if ASpan[I] = '{' then
-      J:= Pos('}', ASpan, I + 1)
-    else if Copy(ASpan, I, 2) = '(*' then
-    begin
-      J:= Pos('*)', ASpan, I + 2);
-      if J > 0 then Inc(J);
-    end
-    else
-    begin
-      Inc(I);
-      Continue;
-    end;
-    if J = 0 then Exit;
-    if ASpan[I] <> '''' then
-    begin
-      C:= TrimRight(Copy(ASpan, I, J - I + 1));
-      if not ANew.Contains(C) then Result:= Result + [C];
-    end;
-    I:= J + 1;
-  end;
-end;
 
 { collapsible-if: the sidecar template rebuilds `if A then if B then S` as `if (A) and (B) then S;` from
   its captures, so a comment between them -- the outer line's trailing `// dl:ok ...` marker above all --

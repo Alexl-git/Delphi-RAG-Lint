@@ -308,6 +308,15 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ByteCol(const AFile: string; ALine, ACharCol: Integer): Integer;
+    /// <summary>What the parse did NOT see in the lines ALine1..ALine2 of AFile: the code between conditional directives that this
+    /// build leaves out.</summary>
+    /// <param name="AFile">The file (Get's key).</param>
+    /// <param name="ALine1">First 1-based line.</param>
+    /// <param name="ALine2">Last 1-based line.</param>
+    /// <returns>The text of the inactive branches without the directives, trimmed; empty when there is none.</returns>
+    /// <remarks>2.7 CLAIMS27-B: a fix that deletes "unused" code asks this first, because another build may use it. Not
+    /// thread-safe (the cache is not).</remarks>
+    class function InactiveText(const AFile: string; ALine1, ALine2: Integer): string;
     /// <summary>Frees every cached tree and empties the cache. Call between files in a batch to bound
     /// memory, and once at the end of a single-file lint.</summary>
     /// <remarks>
@@ -329,7 +338,7 @@ type
 implementation
 
 uses
-  System.IOUtils, System.StrUtils, DRagLint.Core.Encoding,
+  System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.Encoding,
   DRagLint.Index.IncludeUses; { 150 EX3: MarkUsesListIncludes in ApplyPreprocess }
 
 threadvar
@@ -388,6 +397,36 @@ begin
   var PF: TParsedFile:= Get(AFile);
   if (PF.LineStarts = nil) or (ALine < 1) or (ALine > Length(PF.LineStarts)) then Exit;
   Result:= Utf8CharColToByteCol(PF.RawSrc, PF.LineStarts[ALine - 1], ACharCol);
+end;
+
+class function TAstParseCache.InactiveText(const AFile: string; ALine1, ALine2: Integer): string;
+const
+  LF_BYTE = 10;
+  BLANK   = 32;
+var
+  PF     : TParsedFile;
+  Hidden : TBytes     ;
+  Used   : Integer    ;
+  Line, I: Integer    ;
+begin
+  Result:= '';
+  PF:= Get(AFile);
+  if Length(PF.RawSrc) <> Length(PF.Src) then Exit;
+  SetLength(Hidden, Length(PF.RawSrc));
+  Used:= 0;
+  Line:= 1;
+  for I:= 0 to High(PF.RawSrc) do
+  begin
+    if Line >= ALine1 then
+    begin
+      Hidden[Used]:= if PF.RawSrc[I] <> PF.Src[I] then PF.RawSrc[I] else Byte(BLANK);
+      Inc(Used);
+    end;
+    if PF.RawSrc[I] = LF_BYTE then Inc(Line);
+    if Line > ALine2 then Break;
+  end;
+  { the directives are hidden from the parse too: they are no code }
+  Result:= Trim(TRegEx.Replace(TEncoding.UTF8.GetString(Hidden, 0, Used), '\{\$[^}]*\}|\(\*\$.*?\*\)', ' '));
 end;
 
 class function TAstParseCache.Get(const AFile: string): TParsedFile;

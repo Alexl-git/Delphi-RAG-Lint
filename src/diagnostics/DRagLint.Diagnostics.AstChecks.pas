@@ -2123,15 +2123,18 @@ var
     Result:= PosKey(Integer(N.StartPoint.Row) + 1, Integer(N.StartPoint.Column) + 1);
   end;
 
-  { Source row ARow (1-based) as text, without its line break. }
+  { Source row ARow (1-based) as text, without its line break: as it is on disk, so a conditional directive and the
+    branch this build leaves out count as other code of the row. }
   function SrcRow(ARow: Integer): string;
   const
     LF_BYTE = 10;
   var
-    S: Integer;
-    E: Integer;
-    R: Integer;
+    Src: TBytes ;
+    S  : Integer;
+    E  : Integer;
+    R  : Integer;
   begin
+    Src:= PF.RawSrc;
     S:= 0;
     for R:= 2 to ARow do
     begin
@@ -2252,7 +2255,8 @@ var
     After:= Line1;
     P    := EC;
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
-    if (P <= Length(After)) and (After[P] = ';') then Inc(P);
+    if (P <= Length(After)) and (After[P] = ';') then Inc(P)
+    else if (ADV.NodeType = 'declVar') and not TrimRight(Copy(After, 1, EC - 1)).EndsWith(';') then Exit(srcMultiRow);   { its semicolon stands behind a comment or a directive }
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
     if P > Length(After) then
       while (SC > 1) and CharInSet(After[SC - 1], [' ', #9]) do Dec(SC);   { it ended the row: no blanks stay behind }
@@ -2265,10 +2269,22 @@ var
     Result:= srcShared;
   end;
 
+  { Has the var section at child AIndex of ADefProc code in a conditional branch this build leaves out? The branch may
+    follow the last declaration, so the rows up to the next part of the routine count. }
+  function HidesDeclaration(const ADefProc: TTSNode; AIndex: Integer): Boolean;
+  var
+    First, Last: Integer;
+  begin
+    First:= Integer(ADefProc.NamedChild(AIndex).StartPoint.Row) + 1;
+    Last := if AIndex + 1 < ADefProc.NamedChildCount then Integer(ADefProc.NamedChild(AIndex + 1).StartPoint.Row) + 1
+      else Integer(ADefProc.NamedChild(AIndex).EndPoint.Row) + 1;
+    Result:= TAstParseCache.InactiveText(AFile, First, Last) <> '';
+  end;
+
   { One routine's own var sections. Mirrors CheckUnusedLocals: only declVars
     that are DIRECT children of the defProc, so a nested routine's sections are
     handled when the walk reaches that routine. }
-  procedure HandleProc(const ADefProc: TTSNode);  // dl:ok cognitive-complexity@e1e4 -- REVIEWED 2026-12-23 SELFLZ25: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure HandleProc(const ADefProc: TTSNode);  // dl:ok cognitive-complexity@556a -- REVIEWED 2026-12-23 SELFLZ25: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I         : Integer          ;
     J         : Integer          ;
@@ -2394,7 +2410,13 @@ var
           'var' before 'begin' is a compile error. If the keyword cannot be
           found, DROP this section's deletions: emitting them would be exactly
           the breakage this guard exists to prevent. }
-        if AnyDeleted and (not AnyKept) and InLineCut then
+        if AnyDeleted and (not AnyKept) and HidesDeclaration(ADefProc, I) then
+        begin
+          { the section holds a declaration of another build: it needs the keyword, this build must lose it }
+          Section.Clear;
+          SectFixed:= 0;
+        end
+        else if AnyDeleted and (not AnyKept) and InLineCut then
         begin
           { the section is dead, but a row of it was cut, not deleted: drop the
             cuts and delete the rows from the keyword to the last declaration
