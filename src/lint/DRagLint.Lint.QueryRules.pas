@@ -3084,8 +3084,10 @@ end;
   another unit, a with member) passes, so the rule keeps reporting what it reported before; the
   index oracle is not asked (it knows types, not whether a name is a constant). Malformed arguments
   pass, like every predicate here. }
+{ AInterface: a variable of the unit's own interface section counts as declared too. Only #declared-var? asks for it: the rules on
+  #not-declared-var? keep what they reported. }
 function EvalNotDeclaredVar(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
-  ACache: TDeclScopeCache): Boolean;
+  ACache: TDeclScopeCache; AInterface: Boolean = False): Boolean;
 const
   OP_CAPTURE = 2; // the operator + one capture
   CAP_ARG    = 1;
@@ -3104,6 +3106,9 @@ begin
   while not Cur.IsNull do
   begin
     if ACache.Find(Cur, ASource, Name, Node.StartByte, Ty) then Exit(False);
+    if AInterface and (Cur.NodeType = 'implementation') then
+      for var Kid: TTSNode in NamedChildrenOf(Cur.Parent) do
+        if (Kid.NodeType = 'interface') and ACache.Find(Kid, ASource, Name, Node.StartByte, Ty) then Exit(False);
     Cur:= Cur.Parent;
   end;
 end;
@@ -3597,7 +3602,7 @@ begin
   { (#declared-var? @cap) -- 2.8, the opposite: passes only for a variable the source declares around the use. A name nobody
     declares here (a property, a global of another unit) fails, so a rule stays silent where a write can run code. }
   if Op = 'declared-var?' then
-    Exit(not EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
+    Exit(not EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache, True));
   if Op = 'value-match?' then
     Exit(EvalValueMatch(AMatch, ASource, AArgs));
   if SameText(Op, 'in-scope-text?') or SameText(Op, 'not-in-scope-text?') then

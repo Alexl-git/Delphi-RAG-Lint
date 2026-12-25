@@ -1,8 +1,8 @@
 # Exit first in for-body (13), Break single-stmt while-body (17); nested-if Exit (26) NOT flagged.
-# FP-4: a loop whose first statement is a bare 'case' node, with Exit AFTER it (39), must NOT
-# fire -- the first statement is the case (35), not the Exit.
+# 2.7 CLAIMS27-B: a body that ENDS with an unconditional Exit / Break / raise, no Continue before it, runs at most once too:
+# the Exit (39) after the case fires, the case (35) does not.
 loop-executes-at-most-once 13
 loop-executes-at-most-once 17
 !loop-executes-at-most-once 26
 !loop-executes-at-most-once 35
-!loop-executes-at-most-once 39
+loop-executes-at-most-once 39
