@@ -10,14 +10,14 @@ uses
   System.Classes, System.SysUtils;
 
 type
-  TAfHolder = class
+  TAfMemo = class
   private
     FLines: TStringList;
   public
     property Lines: TStringList read FLines;
   end;
 
-procedure Fill(pHolder: TAfHolder);
+procedure Fill(pHolder: TAfMemo);
 var
   I: Integer;
 begin
@@ -30,7 +30,7 @@ begin
   end;
 end;
 
-procedure FillMore(pHolder: TAfHolder);
+procedure FillMore(pHolder: TAfMemo);
 var
   I: Integer;
 begin
@@ -49,9 +49,9 @@ end;
 
 procedure RunAll;
 var
-  H: TAfHolder;
+  H: TAfMemo;
 begin
-  H:= TAfHolder.Create;
+  H:= TAfMemo.Create;
   try
     Fill(H);
     FillMore(H);

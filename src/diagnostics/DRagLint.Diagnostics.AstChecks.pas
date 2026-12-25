@@ -3852,6 +3852,20 @@ var
     Result:= True;
   end;
 
+  { 2.8 PREC28-B: `with Message do F(TScrollCode(ScrollCode))`: the name may be a member of the with-expression, the file's
+    type map knows only the parameter of that name elsewhere in this unit. }
+  function InsideWithBody(const N: TTSNode): Boolean;
+  begin
+    var Up: TTSNode:= N;
+    Result:= False;
+    while not Up.IsNull and (Up.NodeType <> 'defProc') and not Result do
+    begin
+      Up:= Up.Parent;
+      Result:= not Up.IsNull and (Up.NodeType = 'with')
+        and (Up.ChildByField('body').IsNull or (N.StartByte >= Up.ChildByField('body').StartByte));
+    end;
+  end;
+
   { 1.45 lane la (rows 1, 18-20): the type of an operand. The declared type of a plain
     identifier (LookupType) answers first, exactly as before; an identifier that map cannot
     type (no declaration, or AMBIGUOUS) and every dotted chain or call (`Rec.Total`,
@@ -4450,6 +4464,7 @@ var
             if (A0.NodeType = 'identifier')
                and LookupType(A0, T)
                and SameText(Trim(T), En)
+               and not InsideWithBody(N)
                and not (FactTypeOf(A0, FactLeaf) and not SameText(FactLeaf, En)) then
             begin
               P:= Entity.StartPoint;

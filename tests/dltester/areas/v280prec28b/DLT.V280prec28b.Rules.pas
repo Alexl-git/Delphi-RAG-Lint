@@ -72,6 +72,7 @@ type
     [TestCase('sorted from an option, duplicates accepted', 'stringlist-unsorted,prec28b_small,uSortedNames.pas,1')]
     [TestCase('a record and an enum of one name', 'rtti-unavailable,prec28b_small,uSideView.pas,1')]
     [TestCase('with opens the record', 'read-never-assigned,prec28b_rna,uProfile.pas,3')]
+    [TestCase('cast inside a with', 'redundant-cast,prec28b_with,uWithCast.pas,1')]
     [TestCase('cast: two nested classes of one name', 'unrelated-class-cast,prec28b_small,uTwoMaps.pas,1')]
     [TestCase('parentheses: a comment after the bracket', 'redundant-parentheses,prec28b_mixed,uParens.pas,2')]
     [TestCase('result by name: a local spelled like the method', 'pascal-style-result,prec28b_mixed,uOwnName.pas,1')]
