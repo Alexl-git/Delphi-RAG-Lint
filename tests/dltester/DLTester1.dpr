@@ -1110,6 +1110,8 @@ uses
   DLT.V260newrule261.Rules in 'areas\v260newrule261\DLT.V260newrule261.Rules.pas',
   DLT.Area.V260newrule264 in 'areas\v260newrule264\DLT.Area.V260newrule264.pas',
   DLT.V260newrule264.Rules in 'areas\v260newrule264\DLT.V260newrule264.Rules.pas',
+  DLT.Area.V270newrule27b in 'areas\v270newrule27b\DLT.Area.V270newrule27b.pas',
+  DLT.V270newrule27b.Rules in 'areas\v270newrule27b\DLT.V270newrule27b.Rules.pas',
   DLT.Area.V260guidesk26 in 'areas\v260guidesk26\DLT.Area.V260guidesk26.pas',
   DLT.V260guidesk26.PoliteStop in 'areas\v260guidesk26\DLT.V260guidesk26.PoliteStop.pas',
   DLT.V260guidesk26.PrivateDesktop in 'areas\v260guidesk26\DLT.V260guidesk26.PrivateDesktop.pas',

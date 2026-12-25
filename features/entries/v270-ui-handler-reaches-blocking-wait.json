@@ -1,0 +1,30 @@
+{
+  "id": "v270-ui-handler-reaches-blocking-wait",
+  "title": "Blocking wait behind a form event lint rule (OFF)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.7.0",
+  "summary": "An opt-in rule: a form event reaches Sleep, WaitFor or a similar wait through other routines, so the window stands still",
+  "intro": "Read this to see which events and waits count, what stays silent, how the rule differs from blocking-call-in-main-thread and sleep-in-vcl, and why it ships OFF.",
+  "help": {
+    "what": "The lint rule `ui-handler-reaches-blocking-wait` (OFF, warning) reports an event of a form or frame that reaches `Sleep`, `WaitFor` or a similar wait through other routines, up to 6 calls deep. Waits under 50 ms, code given to a thread and locks are silent. The message shows the way from the event to the wait.",
+    "when": "Use it when users report that a window freezes and the event handler itself shows no wait.",
+    "example": "drag-lint lint-all --db App.sqlite --rule ui-handler-reaches-blocking-wait",
+    "flags": "--db names the project index and is required. --rule `<id>` limits the run to one rule and turns an OFF rule on. --disable `<id>` mutes it. --json prints the findings as JSON."
+  },
+  "wikiPage": "ui-handler-reaches-blocking-wait",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-24",
+    "by": "ENGINE",
+    "build": "2.6.0",
+    "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+  }
+}

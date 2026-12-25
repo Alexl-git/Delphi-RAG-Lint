@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.7.0 -- unreleased
+
+### Lint
+- **New rule `dialog-inside-transaction`, ON by default** (747 rules, 545 on by default): a message box, a modal form or `Application.ProcessMessages` runs while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. The open range follows the control flow, so a box after `Rollback` or `Commit` is no finding. The message shows the calls and where the transaction started. Runs in `lint-all`.
+- **New rule `ui-handler-reaches-blocking-wait`, OFF by default**: an event of a form reaches `Sleep`, `WaitFor` or a similar wait through other routines, up to 6 calls deep. The message shows the way from the event to the wait. 33 of 37 findings on real code were right, so it is opt-in.
+
 ## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
