@@ -123,7 +123,7 @@ begin
     var Cat: string:= TFile.ReadAllText(TPath.Combine(Repo, 'src\lint\DRagLint.Lint.RuleCatalog.pas'));
     FRec.Add(IDS[5], Cat.Contains('L.AddRange(GProviderRows);'), '');
     FRec.Add(IDS[6], S5Cx(Cat, 'function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;') and Cat.Contains('BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff'), '');
-    var Cli: string:= TFile.ReadAllText(TPath.Combine(Repo, 'src\cli\DRagLint.CLI.pas'));
+    var Cli: string:= TDLPaths.CliSource;
     FRec.Add(IDS[7], TRegEx.Matches(Cli, 'TV151Dispatch\.CheckFile\(').Count = 2, '');
     FRec.Add(IDS[8], TRegEx.Matches(Cli, 'TV151Dispatch\.CheckProject\(').Count = 1, '');
     var CliLines: TArray<string>:= Cli.Split([#10]);

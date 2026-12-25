@@ -968,6 +968,13 @@
         <DCCReference Include="DRagLint.CLI.Format.pas"/>
         <DCCReference Include="DRagLint.CLI.ConvertApplyJson.pas"/>
         <DCCReference Include="DRagLint.CLI.ConvertApply.pas"/>
+        <DCCReference Include="DRagLint.CLI.Support.pas"/>
+        <DCCReference Include="DRagLint.CLI.QueryVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
+        <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
+        <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.DocVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.OtherVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
