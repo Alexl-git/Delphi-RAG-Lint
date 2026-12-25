@@ -98,6 +98,72 @@ begin
 end;
 ```
 
+## hand-kept-loop-counter
+
+A counter raised by one on every pass of a for loop repeats the loop variable
+
+The second counter repeats the loop variable. It has to be initialised and raised by hand, and the two can drift apart.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+procedure Twice(const ASource: TArray<Integer>; var ATarget: TArray<Integer>);
+var
+  I, Used: Integer;
+begin
+  Used := 0;
+  for I := 0 to High(ASource) do
+  begin
+    ATarget[Used] := ASource[I] * 2;
+    Inc(Used);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure Twice(const ASource: TArray<Integer>; var ATarget: TArray<Integer>);
+var
+  I: Integer;
+begin
+  for I := 0 to High(ASource) do
+    ATarget[I] := ASource[I] * 2;
+end;
+```
+
+## hand-written-rtl-loop
+
+A loop that copies, clears, searches or repeats one element at a time where the RTL has one call
+
+A loop that builds a repeated character has to be read to be understood. StringOfChar says it in one call.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function Rule(AWidth: Integer): string;
+var
+  I: Integer;
+begin
+  Result := '';
+  for I := 1 to AWidth do
+    Result := Result + '-';
+end;
+```
+
+**Right**
+
+```pascal
+function Rule(AWidth: Integer): string;
+begin
+  Result := StringOfChar('-', AWidth);
+end;
+```
+
 ## ifthen-to-if-expression
 
 Both branches assign the same target -- Delphi 13 allows X := if C then A else B in one statement.
@@ -242,6 +308,62 @@ initialization
   RegisterClass(TStringList);
 end.
 ```
+
+## legacy-object-type
+
+object is the legacy Turbo Pascal object type; use a class or a record.
+
+The old object type has no reference semantics and no full support in newer language features. A record or a class does the job.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  TPoint3 = object
+    X, Y, Z: Integer;
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  TPoint3 = record
+    X, Y, Z: Integer;
+  end;
+```
+
+## legacy-stack-queue
+
+Non-generic stack or queue read through a cast
+
+The list returns a plain TObject. The cast is not checked, and a wrong item shows only when it is used.
+
+Default: OFF, hint. The code uses `System.Classes, System.Contnrs, System.Generics.Collections`.
+
+**Wrong**
+
+```pascal
+procedure Handle(AStack: TObjectStack);
+begin
+  Writeln(TStringList(AStack.Pop).Count);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Handle(AStack: TStack<TStringList>);
+begin
+  Writeln(AStack.Pop.Count);
+end;
+```
+
+**Delphi 5**
+
+Generics came with Delphi 2009; in Delphi 5 cast with as, which checks the class.
 
 ## legacy-tlist
 

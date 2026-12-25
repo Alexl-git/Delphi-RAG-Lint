@@ -208,6 +208,153 @@ end;
 
 Start came with Delphi 2010. In older versions Resume is correct for a thread that was created suspended.
 
+## gettickcount-wraparound
+
+GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calculations.
+
+GetTickCount starts again at zero after 49.7 days. A deadline computed with it then expires at once or never, on the server that has run longest.
+
+Default: ON, warning. The code uses `Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+function TimedOut(AStart, ATimeoutMs: Cardinal): Boolean;
+begin
+  Result := GetTickCount - AStart > ATimeoutMs;
+end;
+```
+
+**Right**
+
+```pascal
+function TimedOut(AStart, ATimeoutMs: UInt64): Boolean;
+begin
+  Result := GetTickCount64 - AStart > ATimeoutMs;
+end;
+```
+
+**Delphi 5**
+
+GetTickCount64 came with Delphi XE and needs Windows Vista. In Delphi 5 keep both values in Cardinal and compare the difference, never two absolute times.
+
+## inline-assembly
+
+Inline asm block -- not portable across compilers/platforms; prefer Pascal where possible.
+
+Assembler code runs on one processor only and has to be written again for Win64 and other targets.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function Twice(AValue: Integer): Integer;
+asm
+  add eax, eax
+end;
+```
+
+**Right**
+
+```pascal
+function Twice(AValue: Integer): Integer;
+begin
+  Result := AValue * 2;
+end;
+```
+
+## locale-sensitive-conversion
+
+Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.
+
+The decimal separator follows the Windows settings. A file written on one machine is then read wrongly, or not at all, on another.
+
+Default: ON, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function ParsePrice(const AText: string): Double;
+begin
+  Result := StrToFloat(AText);
+end;
+```
+
+**Right**
+
+```pascal
+function ParsePrice(const AText: string): Double;
+begin
+  Result := StrToFloat(AText, TFormatSettings.Invariant);
+end;
+```
+
+**Delphi 5**
+
+In Delphi 5 replace the point in the text with DecimalSeparator before the conversion.
+
+## nativeint-truncation
+
+NativeInt/pointer-sized value cast to a 32-bit integer type -- truncates on Win64
+
+On Win64 a NativeInt has 64 bits. The cast keeps 32 of them, and a large size or address comes out wrong.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+function BlockLength(ASize: NativeInt): Integer;
+begin
+  Result := Integer(ASize);
+end;
+```
+
+**Right**
+
+```pascal
+function BlockLength(ASize: NativeInt): NativeInt;
+begin
+  Result := ASize;
+end;
+```
+
+**Delphi 5**
+
+Delphi 5 is 32-bit only and has no NativeInt; keep such casts in one place for a later port.
+
+## pchar-arithmetic
+
+Pointer arithmetic on PChar -- unsafe and platform-specific (pointer size differs Win32/Win64). Use PChar\[N] or string APIs.
+
+Moving a pointer by hand has no bounds. One step too far reads memory that belongs to something else.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+function SecondChar(const AText: string): Char;
+var
+  P: PChar;
+begin
+  P := PChar(AText);
+  Result := (P + 1)^;
+end;
+```
+
+**Right**
+
+```pascal
+function SecondChar(const AText: string): Char;
+begin
+  Result := #0;
+  if Length(AText) >= 2 then
+    Result := AText[2];
+end;
+```
+
 ## registry-hklm-write
 
 Registry write below HKEY\_LOCAL\_MACHINE

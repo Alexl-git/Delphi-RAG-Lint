@@ -216,6 +216,174 @@ begin
 end;
 ```
 
+## high-coupling
+
+Class is coupled to too many other classes (CBO)
+
+A class that knows many other classes changes whenever one of them changes. It cannot be tested without building all of them.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+type
+  TOrderScreen = class
+  private
+    FCustomers: TCustomerStore;
+    FArticles: TArticleStore;
+    FPrices: TPriceList;
+    FTaxes: TTaxTable;
+    FPrinter: TInvoicePrinter;
+    FMailer: TMailer;
+    // ... more than twenty different classes in all
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  IOrderService = interface
+    procedure Place(ACustomerId, AArticleId: Integer);
+  end;
+
+  TOrderScreen = class
+  private
+    FOrders: IOrderService;
+  end;
+```
+
+## high-response
+
+Class response set is too large (RFC)
+
+The more routines a class can set off, the more paths a test has to cover and a reader has to follow.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+procedure TReportWindow.Refresh;
+begin
+  LoadData;
+  SortRows;
+  FilterRows;
+  ComputeTotals;
+  FormatCells;
+  DrawChart;
+  // ... more than fifty different methods and calls in one class
+end;
+```
+
+**Right**
+
+```pascal
+procedure TReportWindow.Refresh;
+begin
+  FData.Load;
+  FView.Show(FData);
+end;
+```
+
+## instability
+
+Class instability (I=Ce/(Ca+Ce)) is high -- unstable: depends on many, few depend on it
+
+A class that depends on many others and that nothing depends on changes whenever one of them changes.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TDashboard = class
+  private
+    FOrders: TOrderStore;
+    FUsers: TUserStore;
+    FMailer: TMailer;
+    FPrinter: TPrinter;
+    FCharts: TChartBuilder;
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  IDashboardData = interface
+    function Summary: string;
+  end;
+
+  TDashboard = class
+  private
+    FData: IDashboardData;
+  end;
+```
+
+## low-cohesion
+
+Class methods lack cohesion (LCOM4)
+
+The methods use separate fields and do not call each other. Two classes share one name, and every change to one touches the file of the other.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+type
+  TTools = class
+  private
+    FHits: Integer;
+    FTitle: string;
+  public
+    procedure Count;
+    procedure Rename(const ATitle: string);
+  end;
+
+procedure TTools.Count;
+begin
+  Inc(FHits);
+end;
+
+procedure TTools.Rename(const ATitle: string);
+begin
+  FTitle := ATitle;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  THitCounter = class
+  private
+    FHits: Integer;
+  public
+    procedure Count;
+  end;
+
+  TCaption = class
+  private
+    FTitle: string;
+  public
+    procedure Rename(const ATitle: string);
+  end;
+
+procedure THitCounter.Count;
+begin
+  Inc(FHits);
+end;
+
+procedure TCaption.Rename(const ATitle: string);
+begin
+  FTitle := ATitle;
+end;
+```
+
 ## too-many-children
 
 Class has too many direct subclasses (NOC)

@@ -1306,4 +1306,3925 @@ begin
 end;
 ```
 
+## filename-compare-case
+
+A file or path name is compared with = or \<>, which is case-sensitive although Windows file names are not (and the path form may differ by delimiter or relative parts). Compare with SameText (SameFileName where the unit is available) instead.
+
+Windows does not distinguish upper and lower case in file names, but = does. A file named CONFIG.INI is not recognised.
+
+Default: ON, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function IsSettingsFile(const APath: string): Boolean;
+begin
+  Result := ExtractFileName(APath) = 'config.ini';
+end;
+```
+
+**Right**
+
+```pascal
+function IsSettingsFile(const APath: string): Boolean;
+begin
+  Result := SameText(ExtractFileName(APath), 'config.ini');
+end;
+```
+
+## fillchar-args-swapped
+
+FillChar / FillMemory arguments swapped: the byte count stands in the place of the fill value, so only as many bytes as the value says are filled, none for 0 (CWE-665). Write FillChar(Buf, SizeOf(Buf), 0).
+
+The second argument of FillChar is the byte count and the third the fill value. Swapped, a count of zero bytes is filled and the buffer keeps its old content.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  THeader = record
+    Size: Integer;
+    Flags: Integer;
+  end;
+
+procedure ResetHeader(var AHeader: THeader);
+begin
+  FillChar(AHeader, 0, SizeOf(AHeader));
+end;
+```
+
+**Right**
+
+```pascal
+type
+  THeader = record
+    Size: Integer;
+    Flags: Integer;
+  end;
+
+procedure ResetHeader(var AHeader: THeader);
+begin
+  FillChar(AHeader, SizeOf(AHeader), 0);
+end;
+```
+
+## first-char-address
+
+@S\[1] on a string fails for an empty string (range check error under {$R+}, garbage without). Use PChar(S) or Pointer(S) and guard the empty case.
+
+An empty string has no first character. @AText[1] then raises a range error, or passes a bad address when range checking is off.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+function TextStart(const AText: string): PChar;
+begin
+  Result := @AText[1];
+end;
+```
+
+**Right**
+
+```pascal
+function TextStart(const AText: string): PChar;
+begin
+  Result := PChar(AText);
+end;
+```
+
+## fixed-array-counter-unchecked
+
+Step counter or copy of a count indexes a fixed-size array with no capacity check on any path -- the append overruns once the input outgrows the array
+
+Nothing stops the counter at the size of the array. The 101st value overwrites the memory behind it.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TLog = class
+  private
+    FItems: array[0..99] of Integer;
+  public
+    procedure Load(const AValues: TArray<Integer>);
+  end;
+
+procedure TLog.Load(const AValues: TArray<Integer>);
+var
+  Count: Integer;
+  Value: Integer;
+begin
+  Count := 0;
+  for Value in AValues do
+  begin
+    FItems[Count] := Value;
+    Inc(Count);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TLog = class
+  private
+    FItems: array[0..99] of Integer;
+  public
+    procedure Load(const AValues: TArray<Integer>);
+  end;
+
+procedure TLog.Load(const AValues: TArray<Integer>);
+var
+  Count: Integer;
+  Value: Integer;
+begin
+  Count := 0;
+  for Value in AValues do
+  begin
+    if Count > High(FItems) then
+      Break;
+    FItems[Count] := Value;
+    Inc(Count);
+  end;
+end;
+```
+
+## float-equality-comparison
+
+Floating-point value compared with =
+
+Most decimal fractions have no exact binary form. Two amounts that print the same can differ in the last bit, and = returns False.
+
+Default: ON, warning. The code uses `System.Math`.
+
+**Wrong**
+
+```pascal
+function IsPaidInFull(const APaid, ATotal: Double): Boolean;
+begin
+  if APaid = ATotal then
+    Exit(True);
+  Result := False;
+end;
+```
+
+**Right**
+
+```pascal
+function IsPaidInFull(const APaid, ATotal: Double): Boolean;
+begin
+  Result := SameValue(APaid, ATotal, 0.005);
+end;
+```
+
+## float-loop-counter
+
+A while / repeat loop that counts with a floating-point variable and a step with no exact binary value (0.1)
+
+0.1 has no exact binary value, so the steps add up to a little more or less than planned. The loop runs once too often or misses the last value.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+procedure PrintSteps;
+var
+  X: Double;
+begin
+  X := 0;
+  while X < 1 do
+  begin
+    Writeln(X:0:1);
+    X := X + 0.1;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrintSteps;
+var
+  I: Integer;
+begin
+  for I := 0 to 9 do
+    Writeln(I / 10:0:1);
+end;
+```
+
+## for-bound-modified-in-body
+
+For-loop bound or counter variable is modified in the body -- Delphi evaluates the bound once, so the change has no effect
+
+Delphi computes the end of a for loop once, before the first pass. Raising the bound inside the loop adds no passes, so the appended items are never handled.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure ExpandQueue(AQueue: TStrings);
+var
+  I, Last: Integer;
+begin
+  Last := AQueue.Count - 1;
+  for I := 0 to Last do
+    if AQueue[I].EndsWith('/') then
+    begin
+      AQueue.Add(AQueue[I] + 'index');
+      Last := Last + 1;
+    end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure ExpandQueue(AQueue: TStrings);
+var
+  I: Integer;
+begin
+  I := 0;
+  while I < AQueue.Count do
+  begin
+    if AQueue[I].EndsWith('/') then
+      AQueue.Add(AQueue[I] + 'index');
+    Inc(I);
+  end;
+end;
+```
+
+## for-reversed-bounds
+
+Ascending 'to' loop whose start is not below its end (for I := Count - 1 to 0, for I := 10 to 1) -- the body runs zero times or once; 'downto' was meant. OFF by default.
+
+An ascending loop from a high value to zero does not run at all. downto was meant.
+
+Default: OFF, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure RemoveAll(AList: TStrings);
+var
+  I: Integer;
+begin
+  for I := AList.Count - 1 to 0 do
+    AList.Delete(I);
+end;
+```
+
+**Right**
+
+```pascal
+procedure RemoveAll(AList: TStrings);
+var
+  I: Integer;
+begin
+  for I := AList.Count - 1 downto 0 do
+    AList.Delete(I);
+end;
+```
+
+## form-access-before-create
+
+The creation code of an auto-created form or data module reads the global variable of a module the .dpr creates later -- it is still nil
+
+The other form is created after this one. Its variable is still nil, and the program stops at start.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Main in 'Main.pas' {FormMain},
+  Data in 'Data.pas' {DataForm};
+
+begin
+  Application.CreateForm(TFormMain, FormMain);
+  Application.CreateForm(TDataForm, DataForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Main;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TFormMain = class(TForm)
+    procedure FormCreate(Sender: TObject);
+    procedure FormClick(Sender: TObject);
+  end;
+
+var
+  FormMain: TFormMain;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  Data;
+
+procedure TFormMain.FormCreate(Sender: TObject);
+begin
+  Caption := DataForm.Caption;
+end;
+
+procedure TFormMain.FormClick(Sender: TObject);
+begin
+  DataForm.Prepare;
+  DataForm.Show;
+end;
+
+end.
+```
+
+```dfm
+object FormMain: TFormMain
+  OnClick = FormClick
+  OnCreate = FormCreate
+end
+```
+
+```pascal
+unit Data;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TDataForm = class(TForm)
+  public
+    procedure Prepare;
+  end;
+
+var
+  DataForm: TDataForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TDataForm.Prepare;
+begin
+  Tag := 1;
+end;
+
+end.
+```
+
+```dfm
+object DataForm: TDataForm
+end
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Main in 'Main.pas' {FormMain},
+  Data in 'Data.pas' {DataForm};
+
+begin
+  Application.CreateForm(TFormMain, FormMain);
+  Application.CreateForm(TDataForm, DataForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Main;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TFormMain = class(TForm)
+    procedure FormCreate(Sender: TObject);
+    procedure FormClick(Sender: TObject);
+  end;
+
+var
+  FormMain: TFormMain;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  Data;
+
+procedure TFormMain.FormCreate(Sender: TObject);
+begin
+  Caption := 'Start';
+end;
+
+procedure TFormMain.FormClick(Sender: TObject);
+begin
+  DataForm.Prepare;
+  DataForm.Show;
+end;
+
+end.
+```
+
+```dfm
+object FormMain: TFormMain
+  OnClick = FormClick
+  OnCreate = FormCreate
+end
+```
+
+```pascal
+unit Data;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TDataForm = class(TForm)
+  public
+    procedure Prepare;
+  end;
+
+var
+  DataForm: TDataForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TDataForm.Prepare;
+begin
+  Tag := 1;
+end;
+
+end.
+```
+
+```dfm
+object DataForm: TDataForm
+end
+```
+
+## form-autocreate-and-manual
+
+The .dpr auto-creates a form and the code also assigns a new instance to the same global variable -- the first instance is orphaned
+
+The form created at start is lost when the variable is assigned again. It stays in memory, and two forms exist.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Main in 'Main.pas' {FormMain},
+  Data in 'Data.pas' {DataForm};
+
+begin
+  Application.CreateForm(TFormMain, FormMain);
+  Application.CreateForm(TDataForm, DataForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Main;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TFormMain = class(TForm)
+    procedure FormClick(Sender: TObject);
+  end;
+
+var
+  FormMain: TFormMain;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  Data;
+
+procedure TFormMain.FormClick(Sender: TObject);
+begin
+  DataForm := TDataForm.Create(Application);
+  DataForm.Prepare;
+  DataForm.Show;
+end;
+
+end.
+```
+
+```dfm
+object FormMain: TFormMain
+  OnClick = FormClick
+end
+```
+
+```pascal
+unit Data;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TDataForm = class(TForm)
+  public
+    procedure Prepare;
+  end;
+
+var
+  DataForm: TDataForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TDataForm.Prepare;
+begin
+  Tag := 1;
+end;
+
+end.
+```
+
+```dfm
+object DataForm: TDataForm
+end
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Main in 'Main.pas' {FormMain},
+  Data in 'Data.pas' {DataForm};
+
+begin
+  Application.CreateForm(TFormMain, FormMain);
+  Application.CreateForm(TDataForm, DataForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Main;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TFormMain = class(TForm)
+    procedure FormClick(Sender: TObject);
+  end;
+
+var
+  FormMain: TFormMain;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  Data;
+
+procedure TFormMain.FormClick(Sender: TObject);
+begin
+  DataForm.Prepare;
+  DataForm.Show;
+end;
+
+end.
+```
+
+```dfm
+object FormMain: TFormMain
+  OnClick = FormClick
+end
+```
+
+```pascal
+unit Data;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TDataForm = class(TForm)
+  public
+    procedure Prepare;
+  end;
+
+var
+  DataForm: TDataForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TDataForm.Prepare;
+begin
+  Tag := 1;
+end;
+
+end.
+```
+
+```dfm
+object DataForm: TDataForm
+end
+```
+
+## form-field-type-mismatch
+
+A published form field is declared with a class the form file's object of that name is not -- the field holds an object of another class
+
+The form file creates an object of one class and the field claims another. Calls through the field reach the wrong object.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Ex_form_field_type_mismatch;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TNameEdit = class(TEdit)
+  end;
+  TPriceEdit = class(TEdit)
+  end;
+
+  TSearch = class(TForm)
+    edtCode: TPriceEdit;
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object Search: TSearch
+  object edtCode: TNameEdit
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Ex_form_field_type_mismatch;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TNameEdit = class(TEdit)
+  end;
+  TPriceEdit = class(TEdit)
+  end;
+
+  TSearch = class(TForm)
+    edtCode: TNameEdit;
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object Search: TSearch
+  object edtCode: TNameEdit
+  end
+end
+```
+
+## form-field-without-object
+
+A published field of the form class has no object of that name in the form file -- it stays nil after the form loads
+
+Nothing assigns the field when the form loads. The first access through it raises an access violation.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Ex_form_field_without_object;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearch = class(TForm)
+    lblHint: TLabel;
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object Search: TSearch
+end
+```
+
+**Right**
+
+```pascal
+unit Ex_form_field_without_object;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearch = class(TForm)
+    lblHint: TLabel;
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object Search: TSearch
+  object lblHint: TLabel
+  end
+end
+```
+
+## form-object-without-field
+
+An object of the form file has no field in the form class -- code cannot reach it by name and the designer re-adds the field
+
+Code cannot use the object by name, and the designer offers to add the field again each time the form is opened.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Ex_form_object_without_field;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearch = class(TForm)
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object Search: TSearch
+  object lblHint: TLabel
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Ex_form_object_without_field;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearch = class(TForm)
+    lblHint: TLabel;
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object Search: TSearch
+  object lblHint: TLabel
+  end
+end
+```
+
+## form-resource-missing
+
+The unit declares the class of its form file but includes no form resource ({$R \*.dfm}) -- creating the form raises EResNotFound
+
+Without the resource line the form file is not linked in. Creating the form raises EResNotFound.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Ex_form_resource_missing;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearch = class(TForm)
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+end.
+```
+
+```dfm
+object Search: TSearch
+end
+```
+
+**Right**
+
+```pascal
+unit Ex_form_resource_missing;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearch = class(TForm)
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object Search: TSearch
+end
+```
+
+## format-argument-count
+
+Format() argument count does not match the specifiers
+
+The compiler does not check Format. A missing argument raises EConvertError when the line runs, often only in an error path that was never tested.
+
+Default: ON, error. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+function Summary(ALines: TStrings): string;
+begin
+  Result := Format('%d lines, first: %s', [ALines.Count]);
+end;
+```
+
+**Right**
+
+```pascal
+function Summary(ALines: TStrings): string;
+begin
+  Result := Format('%d lines, first: %s', [ALines.Count, ALines[0]]);
+end;
+```
+
+## format-specifier-invalid
+
+Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time
+
+The compiler does not check the format text. The call raises EConvertError when it runs.
+
+Default: OFF, error. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function Share(APercent: Integer): string;
+begin
+  Result := Format('%d%', [APercent]);
+end;
+```
+
+**Right**
+
+```pascal
+function Share(APercent: Integer): string;
+begin
+  Result := Format('%d%%', [APercent]);
+end;
+```
+
+## format-string-not-formatted
+
+Format string has no '%' specifier -- nothing is formatted; use the string directly or add the missing specifier.
+
+Without a placeholder Format drops the arguments. The user sees the text and never the value that was meant to be in it.
+
+Default: ON, info. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function MissingMessage(const AFileName: string): string;
+begin
+  Result := Format('File not found', [AFileName]);
+end;
+```
+
+**Right**
+
+```pascal
+function MissingMessage(const AFileName: string): string;
+begin
+  Result := Format('File not found: %s', [AFileName]);
+end;
+```
+
+## full-evaluation-defeats-guard
+
+Under $B+ the right side of and / or runs even when the left side was meant to protect it
+
+With complete Boolean evaluation both sides run. The nil check no longer protects the access beside it.
+
+Default: OFF, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+{$B+}
+function HasItems(AList: TStrings): Boolean;
+begin
+  Result := (AList <> nil) and (AList.Count > 0);
+end;
+```
+
+**Right**
+
+```pascal
+{$B-}
+function HasItems(AList: TStrings): Boolean;
+begin
+  Result := (AList <> nil) and (AList.Count > 0);
+end;
+```
+
+## function-name-reads-itself
+
+A function that assigns its own name reads it back: this is a recursive call, not the result
+
+On the right side of an assignment the function name can mean a call of the function. It then calls itself instead of reading the value built so far.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+function NextDepth: Integer;
+begin
+  NextDepth := 1;
+  NextDepth := NextDepth + 1;
+end;
+```
+
+**Right**
+
+```pascal
+function NextDepth: Integer;
+begin
+  Result := 1;
+  Result := Result + 1;
+end;
+```
+
+## getlasterror-after-other-call
+
+GetLastError or RaiseLastOSError in the failure path of a Win32 call, after another call that may have replaced the code (CloseHandle, ShowMessage, a logging routine): the wrong error is reported. Store GetLastError directly after the call that failed. Needs --db to judge the project's own routines
+
+Every API call may replace the last error code. After CloseHandle the message reports the wrong error, often "completed successfully".
+
+Default: ON, warning. The code uses `Winapi.Windows, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure ReadHeader(const AFileName: string; var ABuffer: array of Byte);
+var
+  H: THandle;
+  Count: DWORD;
+begin
+  H := CreateFile(PChar(AFileName), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
+  if H = INVALID_HANDLE_VALUE then
+    RaiseLastOSError;
+  if not ReadFile(H, ABuffer[0], Length(ABuffer), Count, nil) then
+  begin
+    CloseHandle(H);
+    RaiseLastOSError;
+  end;
+  CloseHandle(H);
+end;
+```
+
+**Right**
+
+```pascal
+procedure ReadHeader(const AFileName: string; var ABuffer: array of Byte);
+var
+  H: THandle;
+  Count: DWORD;
+begin
+  H := CreateFile(PChar(AFileName), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
+  if H = INVALID_HANDLE_VALUE then
+    RaiseLastOSError;
+  try
+    if not ReadFile(H, ABuffer[0], Length(ABuffer), Count, nil) then
+      RaiseLastOSError;
+  finally
+    CloseHandle(H);
+  end;
+end;
+```
+
+## global-form-variable
+
+Unit-level global variable of the form class type -- potential leak
+
+A form variable at unit level invites every unit to use the one instance. It stays behind after the form is freed, and nothing says who has to free it.
+
+Default: ON, warning. The code uses `Vcl.Forms`.
+
+**Wrong**
+
+```pascal
+unit Ex_global_form_variable;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TFormOptions = class(TForm)
+  end;
+
+var
+  OptionsForm: TFormOptions;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object FormOptions: TFormOptions
+end
+```
+
+**Right**
+
+```pascal
+unit Ex_global_form_variable;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TFormOptions = class(TForm)
+  end;
+
+procedure ShowOptions;
+
+implementation
+
+{$R *.dfm}
+
+procedure ShowOptions;
+var
+  Form: TFormOptions;
+begin
+  Form := TFormOptions.Create(nil);
+  try
+    Form.ShowModal;
+  finally
+    Form.Free;
+  end;
+end;
+
+end.
+```
+
+```dfm
+object FormOptions: TFormOptions
+end
+```
+
+## global-formatsettings-modified
+
+The process-wide FormatSettings (or one of the deprecated global format variables) is assigned: every thread and every later conversion sees the change. Keep a local TFormatSettings (TFormatSettings.Create / TFormatSettings.Invariant) and pass it to the conversion instead.
+
+FormatSettings is shared by the whole process. Changing it for one export changes the dates and numbers shown everywhere else, also in other threads.
+
+Default: ON, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function ExportValue(const AValue: Double): string;
+begin
+  FormatSettings.DecimalSeparator := '.';
+  Result := FloatToStr(AValue);
+end;
+```
+
+**Right**
+
+```pascal
+function ExportValue(const AValue: Double): string;
+var
+  Settings: TFormatSettings;
+begin
+  Settings := TFormatSettings.Invariant;
+  Result := FloatToStr(AValue, Settings);
+end;
+```
+
+**Delphi 5**
+
+TFormatSettings came with Delphi 7. In Delphi 5 convert with the process settings and replace the separator in the result string.
+
+## guid-on-generic-interface
+
+Generic interface carries a GUID -- all instantiations share it, so Supports / QueryInterface cannot tell them apart; drop the GUID or put it on a non-generic base interface.
+
+All instantiations of a generic interface get the same GUID. Supports cannot tell a validator of strings from one of numbers and returns the wrong one.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  IValidator<T> = interface
+    ['{8C0F4B2A-1D53-4E7B-9C64-2A7E5B3F1D90}']
+    function IsValid(const AValue: T): Boolean;
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  IValidator<T> = interface
+    function IsValid(const AValue: T): Boolean;
+  end;
+```
+
+## handler-type-never-raised
+
+Exception handler for a project type that nothing raises or builds
+
+The handler names an exception that no code raises. The special treatment never happens, and the real failure takes another path.
+
+Default: ON, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+type
+  EStockEmpty = class(Exception);
+
+procedure TakeItem(var AStock: Integer);
+begin
+  if AStock = 0 then
+    raise EAbort.Create('No stock');
+  Dec(AStock);
+end;
+
+procedure Order(var AStock: Integer);
+begin
+  try
+    TakeItem(AStock);
+  except
+    on EStockEmpty do
+      AStock := 10;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  EStockEmpty = class(Exception);
+
+procedure TakeItem(var AStock: Integer);
+begin
+  if AStock = 0 then
+    raise EStockEmpty.Create('No stock');
+  Dec(AStock);
+end;
+
+procedure Order(var AStock: Integer);
+begin
+  try
+    TakeItem(AStock);
+  except
+    on EStockEmpty do
+      AStock := 10;
+  end;
+end;
+```
+
+## hides-ancestor-virtual
+
+Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ancestors outside the project index are read from the platform library (1.68)
+
+Without override the method does not replace the virtual one. A call through the base class still runs the old code.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TShape = class
+  public
+    function Area: Double; virtual;
+  end;
+
+  TSquare = class(TShape)
+  protected
+    FSide: Double;
+  public
+    function Area: Double;
+  end;
+
+function TShape.Area: Double;
+begin
+  Result := 0;
+end;
+
+function TSquare.Area: Double;
+begin
+  Result := FSide * FSide;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TShape = class
+  public
+    function Area: Double; virtual;
+  end;
+
+  TSquare = class(TShape)
+  protected
+    FSide: Double;
+  public
+    function Area: Double; override;
+  end;
+
+function TShape.Area: Double;
+begin
+  Result := 0;
+end;
+
+function TSquare.Area: Double;
+begin
+  Result := FSide * FSide;
+end;
+```
+
+## hides-rtl-name
+
+Declaration named like a routine, type or constant of the System unit hides it
+
+A declaration with the name of a System routine hides it. Code further down calls the new one and looks as if it called the standard one.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+function Copy(const AText: string): string;
+begin
+  Result := AText;
+end;
+```
+
+**Right**
+
+```pascal
+function CopyText(const AText: string): string;
+begin
+  Result := AText;
+end;
+```
+
+## hresult-tested-wrongly
+
+An HRESULT cast to a Boolean (success reads as False), Failed / Succeeded given GetLastError (a Win32 code is never negative), or CoInitialize / CoInitializeEx / OleInitialize compared with S\_OK (S\_FALSE is a success too). Other comparisons with S\_OK are not reported
+
+S_OK is 0, so a Boolean cast reads success as False. The program reports an error exactly when the call worked.
+
+Default: ON, warning. The code uses `Winapi.Windows, Winapi.ActiveX`.
+
+**Wrong**
+
+```pascal
+function ComReady: Boolean;
+begin
+  Result := Boolean(CoInitialize(nil));
+end;
+```
+
+**Right**
+
+```pascal
+function ComReady: Boolean;
+begin
+  Result := Succeeded(CoInitialize(nil));
+end;
+```
+
+## ifthen-both-branches
+
+IfThen() evaluates both branches unconditionally -- side effects in either argument always execute. Use if/then/else instead.
+
+IfThen is a function, so both values are computed before it chooses. With an empty array the division runs anyway and raises.
+
+Default: ON, warning. The code uses `System.Math`.
+
+**Wrong**
+
+```pascal
+function Share(ATotal, ACount: Integer): Integer;
+begin
+  Result := IfThen(ACount = 0, 0, ATotal div ACount);
+end;
+```
+
+**Right**
+
+```pascal
+function Share(ATotal, ACount: Integer): Integer;
+begin
+  Result := 0;
+  if ACount <> 0 then
+    Result := ATotal div ACount;
+end;
+```
+
+## ignored-must-use-result
+
+The result of this call is its error report (False / 0 on failure) and is discarded -- test it, or raise via Win32Check / RaiseLastOSError.
+
+DeleteFile reports failure only through its result. Ignored, the program goes on as if the old file were gone.
+
+Default: ON, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure RemoveOldLog(const AFileName: string);
+begin
+  DeleteFile(AFileName);
+end;
+```
+
+**Right**
+
+```pascal
+procedure RemoveOldLog(const AFileName: string);
+begin
+  if not DeleteFile(AFileName) then
+    RaiseLastOSError;
+end;
+```
+
+## implicit-ansi-string-conversion
+
+A variable declared string / UnicodeString assigned to a name declared AnsiString / RawByteString / ShortString, or passed to such a value / const parameter of a routine of the same unit: the compiler converts to the ANSI code page and every character the page lacks becomes '?'. Needs --db; declared types only (bare identifiers, no inference); explicit casts are unicode-to-ansi-cast. Convert explicitly (UTF8Encode, TEncoding) or use one string type
+
+The assignment converts to the code page of the machine. Characters outside it are replaced by question marks.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+procedure Store(const AName: string);
+var
+  Field: AnsiString;
+begin
+  Field := AName;
+  Writeln(Field);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Store(const AName: string);
+var
+  Field: UTF8String;
+begin
+  Field := UTF8String(AName);
+  Writeln(string(Field));
+end;
+```
+
+## inconsistent-lock-protection
+
+A field written inside a TCriticalSection Enter / Leave (Acquire / Release) or TMonitor.Enter / Exit region in one method and written outside any such region in another method of the same class (per unit; constructors, destructors, AfterConstruction and BeforeDestruction not counted). Needs --db. Take the same lock on every write
+
+The field is protected in one method only. The other writes it while a thread is inside the lock.
+
+Default: OFF, warning. The code uses `System.SyncObjs`.
+
+**Wrong**
+
+```pascal
+type
+  THits = class
+  private
+    FLock: TCriticalSection;
+    FCount: Integer;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Add;
+    procedure Reset;
+  end;
+
+constructor THits.Create;
+begin
+  inherited Create;
+  FLock := TCriticalSection.Create;
+end;
+
+destructor THits.Destroy;
+begin
+  FLock.Free;
+  inherited;
+end;
+
+procedure THits.Add;
+begin
+  FLock.Enter;
+  try
+    Inc(FCount);
+  finally
+    FLock.Leave;
+  end;
+end;
+
+procedure THits.Reset;
+begin
+  FCount := 0;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  THits = class
+  private
+    FLock: TCriticalSection;
+    FCount: Integer;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Add;
+    procedure Reset;
+  end;
+
+constructor THits.Create;
+begin
+  inherited Create;
+  FLock := TCriticalSection.Create;
+end;
+
+destructor THits.Destroy;
+begin
+  FLock.Free;
+  inherited;
+end;
+
+procedure THits.Add;
+begin
+  FLock.Enter;
+  try
+    Inc(FCount);
+  finally
+    FLock.Leave;
+  end;
+end;
+
+procedure THits.Reset;
+begin
+  FLock.Enter;
+  try
+    FCount := 0;
+  finally
+    FLock.Leave;
+  end;
+end;
+```
+
+## index-before-bounds-check
+
+The element access comes before the test that bounds its index in this and/or chain -- put the bound test first (it short-circuits left to right).
+
+The element is read before the index is tested. At the end of the array the test comes too late.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+function IsZeroAt(const AValues: TArray<Integer>; AIndex: Integer): Boolean;
+begin
+  Result := (AValues[AIndex] = 0) and (AIndex < Length(AValues));
+end;
+```
+
+**Right**
+
+```pascal
+function IsZeroAt(const AValues: TArray<Integer>; AIndex: Integer): Boolean;
+begin
+  Result := (AIndex < Length(AValues)) and (AValues[AIndex] = 0);
+end;
+```
+
+## index-possibly-out-of-range
+
+Array index not proven within the array's range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort
+
+Nothing shows that the index lies inside the array. A wrong value from a caller reads other memory or raises.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+function DayName(ADay: Integer): string;
+const
+  NAMES: array[0..2] of string = ('Mon', 'Tue', 'Wed');
+begin
+  Result := NAMES[ADay];
+end;
+```
+
+**Right**
+
+```pascal
+function DayName(ADay: Integer): string;
+const
+  NAMES: array[0..2] of string = ('Mon', 'Tue', 'Wed');
+begin
+  if ADay < Low(NAMES) then
+    Exit('');
+  if ADay > High(NAMES) then
+    Exit('');
+  Result := NAMES[ADay];
+end;
+```
+
+## indexof-result-unchecked
+
+IndexOf/Pos result used directly as an index -- it is -1 (0 for Pos) when the item is absent; store it and test it first.
+
+IndexOf returns -1 when the item is missing. Using it as an index then raises a list error that does not say what was looked for.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+function ValueAfter(AList: TStrings; const AKey: string): string;
+begin
+  Result := AList[AList.IndexOf(AKey)];
+end;
+```
+
+**Right**
+
+```pascal
+function ValueAfter(AList: TStrings; const AKey: string): string;
+var
+  I: Integer;
+begin
+  I := AList.IndexOf(AKey);
+  Result := '';
+  if I >= 0 then
+    Result := AList[I];
+end;
+```
+
+## infinite-loop-no-exit
+
+Loop with a constant-true condition has no Exit/Break/raise -- it can never terminate
+
+Nothing leaves the loop, so the routine never returns and one processor core runs at full load.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure Drain(AQueue: TStrings);
+begin
+  while True do
+    if AQueue.Count > 0 then
+      AQueue.Delete(0);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Drain(AQueue: TStrings);
+begin
+  while AQueue.Count > 0 do
+    AQueue.Delete(0);
+end;
+```
+
+## inherited-called-twice
+
+The same inherited routine is called twice as a statement on one path of a method
+
+The base method runs twice. What it adds, sends or counts is then done twice.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TBase = class
+  protected
+    FSaves: Integer;
+  public
+    procedure Save; virtual;
+  end;
+
+  TOrder = class(TBase)
+  protected
+    FDirty: Boolean;
+  public
+    procedure Save; override;
+  end;
+
+procedure TBase.Save;
+begin
+  Inc(FSaves);
+end;
+
+procedure TOrder.Save;
+begin
+  inherited Save;
+  FDirty := False;
+  inherited Save;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TBase = class
+  protected
+    FSaves: Integer;
+  public
+    procedure Save; virtual;
+  end;
+
+  TOrder = class(TBase)
+  protected
+    FDirty: Boolean;
+  public
+    procedure Save; override;
+  end;
+
+procedure TBase.Save;
+begin
+  Inc(FSaves);
+end;
+
+procedure TOrder.Save;
+begin
+  inherited Save;
+  FDirty := False;
+end;
+```
+
+## inherited-form-handler-without-inherited
+
+An inherited form re-declares an event handler of its ancestor form under the same name without calling inherited -- the ancestor's handler no longer runs
+
+The new method replaces the handler of the ancestor form. What the ancestor prepared no longer happens.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit ChildView;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, BaseView;
+
+type
+  TChildForm = class(TBaseForm)
+    procedure FormCreate(Sender: TObject);
+  end;
+
+var
+  ChildForm: TChildForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TChildForm.FormCreate(Sender: TObject);
+begin
+  Color := 0;
+end;
+
+end.
+```
+
+```dfm
+inherited ChildForm: TChildForm
+  OnCreate = FormCreate
+end
+```
+
+```pascal
+unit BaseView;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TBaseForm = class(TForm)
+    procedure FormCreate(Sender: TObject);
+  end;
+
+var
+  BaseForm: TBaseForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TBaseForm.FormCreate(Sender: TObject);
+begin
+  Caption := 'ready';
+end;
+
+end.
+```
+
+```dfm
+object BaseForm: TBaseForm
+  OnCreate = FormCreate
+end
+```
+
+**Right**
+
+```pascal
+unit ChildView;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, BaseView;
+
+type
+  TChildForm = class(TBaseForm)
+    procedure FormCreate(Sender: TObject);
+  end;
+
+var
+  ChildForm: TChildForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TChildForm.FormCreate(Sender: TObject);
+begin
+  inherited;
+  Color := 0;
+end;
+
+end.
+```
+
+```dfm
+inherited ChildForm: TChildForm
+  OnCreate = FormCreate
+end
+```
+
+```pascal
+unit BaseView;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TBaseForm = class(TForm)
+    procedure FormCreate(Sender: TObject);
+  end;
+
+var
+  BaseForm: TBaseForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TBaseForm.FormCreate(Sender: TObject);
+begin
+  Caption := 'ready';
+end;
+
+end.
+```
+
+```dfm
+object BaseForm: TBaseForm
+  OnCreate = FormCreate
+end
+```
+
+## inherited-order
+
+Destructor calls inherited before freeing its members
+
+The base destructor runs first and takes apart what the members may still need. They are freed on a half destroyed object.
+
+Default: OFF, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TModel = class(TComponent)
+  private
+    FItems: TStringList;
+  public
+    destructor Destroy; override;
+  end;
+
+destructor TModel.Destroy;
+begin
+  inherited;
+  FItems.Free;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TModel = class(TComponent)
+  private
+    FItems: TStringList;
+  public
+    destructor Destroy; override;
+  end;
+
+destructor TModel.Destroy;
+begin
+  FItems.Free;
+  inherited;
+end;
+```
+
+## inherited-without-ancestor
+
+inherited in a method no ancestor declares
+
+No ancestor has this method, so inherited does nothing. The reader believes that base behaviour runs here.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TCounter = class
+  protected
+    FValue: Integer;
+  public
+    procedure Clear;
+  end;
+
+procedure TCounter.Clear;
+begin
+  inherited;
+  FValue := 0;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCounter = class
+  protected
+    FValue: Integer;
+  public
+    procedure Clear;
+  end;
+
+procedure TCounter.Clear;
+begin
+  FValue := 0;
+end;
+```
+
+## inherited-wrong-method
+
+Override calls inherited of a different method
+
+The override calls another method of the base class. The work of the base method is skipped and something else runs.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TBase = class
+  public
+    procedure Open; virtual;
+    procedure Close; virtual;
+  end;
+  TFile2 = class(TBase)
+  public
+    procedure Close; override;
+  end;
+
+procedure TBase.Open;
+begin
+  Writeln('open');
+end;
+
+procedure TBase.Close;
+begin
+  Writeln('close');
+end;
+
+procedure TFile2.Close;
+begin
+  inherited Open;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TBase = class
+  public
+    procedure Open; virtual;
+    procedure Close; virtual;
+  end;
+  TFile2 = class(TBase)
+  public
+    procedure Close; override;
+  end;
+
+procedure TBase.Open;
+begin
+  Writeln('open');
+end;
+
+procedure TBase.Close;
+begin
+  Writeln('close');
+end;
+
+procedure TFile2.Close;
+begin
+  inherited Close;
+  Writeln('file closed');
+end;
+```
+
+## inline-declaration-captured-by-anonymous
+
+An inline var declared directly in a loop body and named inside a later anonymous method of that body that outlives the iteration (assigned, added to a collection, passed to a constructor, TThread.Queue / CreateAnonymousThread, TTask.Run or an \*Async routine): all closures share the one variable (verified on Delphi 13). A callback the callee runs at once is not reported
+
+The closure keeps the variable, not the value of this pass. All stored procedures can see the value of the last pass.
+
+Default: OFF, warning. The code uses `System.SysUtils, System.Generics.Collections`.
+
+**Wrong**
+
+```pascal
+procedure Collect(AActions: TList<TProc>);
+begin
+  for var I := 1 to 3 do
+  begin
+    var Number: Integer := I;
+    AActions.Add(
+      procedure
+      begin
+        Writeln(Number);
+      end);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+function PrintAction(ANumber: Integer): TProc;
+begin
+  Result :=
+    procedure
+    begin
+      Writeln(ANumber);
+    end;
+end;
+
+procedure Collect(AActions: TList<TProc>);
+begin
+  for var I := 1 to 3 do
+    AActions.Add(PrintAction(I));
+end;
+```
+
+## integer-division-to-float
+
+Integer `div` assigned to a floating-point variable -- the fraction is lost before the assignment; use `/` if a real quotient was meant.
+
+div drops the fraction before the value reaches the floating-point variable.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+function Average(ASum, ACount: Integer): Double;
+var
+  Quotient: Double;
+begin
+  Quotient := ASum div ACount;
+  Result := Quotient;
+end;
+```
+
+**Right**
+
+```pascal
+function Average(ASum, ACount: Integer): Double;
+var
+  Quotient: Double;
+begin
+  Quotient := ASum / ACount;
+  Result := Quotient;
+end;
+```
+
+## interface-object-mixing-across-routines
+
+An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
+
+The routine takes the object as an interface and releases that reference when it returns, which destroys the object. The later Free frees it again.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  ILogger = interface
+    ['{4B1F6C3E-9A52-4E17-8D2B-6F0A1C7E5B93}']
+    procedure Log;
+  end;
+  TLogger = class(TInterfacedObject, ILogger)
+    procedure Log;
+  end;
+
+procedure TLogger.Log;
+begin
+  Writeln('x');
+end;
+
+procedure Consume(const ALogger: ILogger);
+begin
+  ALogger.Log;
+end;
+
+procedure Run;
+var
+  Logger: TLogger;
+begin
+  Logger := TLogger.Create;
+  try
+    Consume(Logger);
+  finally
+    Logger.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  ILogger = interface
+    ['{4B1F6C3E-9A52-4E17-8D2B-6F0A1C7E5B93}']
+    procedure Log;
+  end;
+  TLogger = class(TInterfacedObject, ILogger)
+    procedure Log;
+  end;
+
+procedure TLogger.Log;
+begin
+  Writeln('x');
+end;
+
+procedure Consume(const ALogger: ILogger);
+begin
+  ALogger.Log;
+end;
+
+procedure Run;
+var
+  Logger: ILogger;
+begin
+  Logger := TLogger.Create;
+  Consume(Logger);
+end;
+```
+
+## invalid-regex-literal
+
+Regular-expression literal does not compile -- the call will raise at run time
+
+The pattern is read at run time. An unclosed group raises an exception when the line runs.
+
+Default: ON, warning. The code uses `System.RegularExpressions`.
+
+**Wrong**
+
+```pascal
+function IsCode(const AText: string): Boolean;
+begin
+  Result := TRegEx.IsMatch(AText, '^([0-9]+$');
+end;
+```
+
+**Right**
+
+```pascal
+function IsCode(const AText: string): Boolean;
+begin
+  Result := TRegEx.IsMatch(AText, '^([0-9]+)$');
+end;
+```
+
+## label-accelerator-without-focuscontrol
+
+A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
+
+The underlined letter promises a shortcut. Without FocusControl pressing it does nothing.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+unit Ex_label_accelerator_without_focuscontrol;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearch = class(TForm)
+    lblName: TLabel;
+    edtName: TEdit;
+    procedure edtNameChange(Sender: TObject);
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+{$R *.dfm}
+
+procedure TSearch.edtNameChange(Sender: TObject);
+begin
+  Caption := edtName.Text;
+end;
+
+end.
+```
+
+```dfm
+object Search: TSearch
+  object lblName: TLabel
+    Caption = '&Name'
+  end
+  object edtName: TEdit
+    OnChange = edtNameChange
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Ex_label_accelerator_without_focuscontrol;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearch = class(TForm)
+    lblName: TLabel;
+    edtName: TEdit;
+    procedure edtNameChange(Sender: TObject);
+  end;
+
+var
+  Search: TSearch;
+
+implementation
+
+{$R *.dfm}
+
+procedure TSearch.edtNameChange(Sender: TObject);
+begin
+  Caption := edtName.Text;
+end;
+
+end.
+```
+
+```dfm
+object Search: TSearch
+  object lblName: TLabel
+    Caption = '&Name'
+    FocusControl = edtName
+  end
+  object edtName: TEdit
+    OnChange = edtNameChange
+  end
+end
+```
+
+## large-magic-number
+
+Integer literal -- consider naming the constant
+
+A large number without a name does not say what it limits or where else it is used.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function IsTooBig(ASize: Integer): Boolean;
+begin
+  Result := ASize > 50000;
+end;
+```
+
+**Right**
+
+```pascal
+const
+  MAX_ROWS = 50000;
+
+function IsTooBig(ASize: Integer): Boolean;
+begin
+  Result := ASize > MAX_ROWS;
+end;
+```
+
+## length-zero-compare
+
+Length(s) compared to 0 -- use s = '' / s \<> ''
+
+Comparing with the empty string says what is meant. A comparison of the length with zero makes the reader translate it back.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function IsBlank(const AName: string): Boolean;
+begin
+  Result := Length(AName) = 0;
+end;
+```
+
+**Right**
+
+```pascal
+function IsBlank(const AName: string): Boolean;
+begin
+  Result := AName = '';
+end;
+```
+
+## local-time-as-instant
+
+The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
+
+Local time jumps at the change to and from daylight saving time. Stored or sent, the same moment cannot be told apart.
+
+Default: OFF, hint. The code uses `System.DateUtils, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function Stamp: string;
+begin
+  Result := DateToISO8601(Now);
+end;
+```
+
+**Right**
+
+```pascal
+function Stamp: string;
+begin
+  Result := DateToISO8601(TTimeZone.Local.ToUniversalTime(Now));
+end;
+```
+
+## lock-empty-region
+
+A lock is taken and given back at once, with nothing in between. A destructor and a pair with a comment between the calls are not reported. Needs --db
+
+The lock is released before the work starts, so the work is not protected.
+
+Default: OFF, warning. The code uses `System.SyncObjs`.
+
+**Wrong**
+
+```pascal
+type
+  THits = class
+  private
+    FLock: TCriticalSection;
+    FCount: Integer;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Add;
+  end;
+
+constructor THits.Create;
+begin
+  inherited Create;
+  FLock := TCriticalSection.Create;
+end;
+
+destructor THits.Destroy;
+begin
+  FLock.Free;
+  inherited;
+end;
+
+procedure THits.Add;
+begin
+  TMonitor.Enter(FLock);
+  TMonitor.Exit(FLock);
+  Inc(FCount);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  THits = class
+  private
+    FLock: TCriticalSection;
+    FCount: Integer;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Add;
+  end;
+
+constructor THits.Create;
+begin
+  inherited Create;
+  FLock := TCriticalSection.Create;
+end;
+
+destructor THits.Destroy;
+begin
+  FLock.Free;
+  inherited;
+end;
+
+procedure THits.Add;
+begin
+  TMonitor.Enter(FLock);
+  try
+    Inc(FCount);
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+```
+
+## lock-on-shared-object
+
+Monitor taken on Self of a class other units can see: any caller holding the instance can take the same lock
+
+Anyone who holds the instance can lock it too. Code outside the class can then block or deadlock this method.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  THits = class
+  private
+    FCount: Integer;
+  public
+    procedure Add;
+  end;
+
+procedure THits.Add;
+begin
+  TMonitor.Enter(Self);
+  try
+    Inc(FCount);
+  finally
+    TMonitor.Exit(Self);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  THits = class
+  private
+    FCount: Integer;
+    FLock: TObject;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Add;
+  end;
+
+constructor THits.Create;
+begin
+  inherited Create;
+  FLock := TObject.Create;
+end;
+
+destructor THits.Destroy;
+begin
+  FLock.Free;
+  inherited;
+end;
+
+procedure THits.Add;
+begin
+  TMonitor.Enter(FLock);
+  try
+    Inc(FCount);
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+```
+
+## lock-on-unsuitable-object
+
+A lock is taken on a string, a class reference, the global Application or Screen, or on an object that only this call of the routine can see. Needs --db
+
+Each call creates its own list and locks that. No other thread ever waits, so the shared data is not protected at all.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TGuard = class
+  end;
+
+procedure Count(var AHits: Integer);
+var
+  Lock: TGuard;
+begin
+  Lock := TGuard.Create;
+  try
+    TMonitor.Enter(Lock);
+    try
+      Inc(AHits);
+    finally
+      TMonitor.Exit(Lock);
+    end;
+  finally
+    Lock.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TGuard = class
+  end;
+
+  TCounter = class
+  private
+    FLock: TGuard;
+    FHits: Integer;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Count;
+  end;
+
+constructor TCounter.Create;
+begin
+  inherited Create;
+  FLock := TGuard.Create;
+end;
+
+destructor TCounter.Destroy;
+begin
+  FLock.Free;
+  inherited;
+end;
+
+procedure TCounter.Count;
+begin
+  TMonitor.Enter(FLock);
+  try
+    Inc(FHits);
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+```
+
+## lock-order-inversion
+
+Two locks are taken in opposite order in two places (directly or through a call) -- two threads can deadlock
+
+One thread holds the first lock and waits for the second, another the other way round. Both wait forever, rarely and only under load.
+
+Default: ON, warning. The code uses `System.SyncObjs`.
+
+**Wrong**
+
+```pascal
+type
+  TBank = class
+  private
+    FAccounts, FJournal: TCriticalSection;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Book;
+    procedure Report;
+  end;
+
+constructor TBank.Create;
+begin
+  inherited Create;
+  FAccounts := TCriticalSection.Create;
+  FJournal := TCriticalSection.Create;
+end;
+
+destructor TBank.Destroy;
+begin
+  FJournal.Free;
+  FAccounts.Free;
+  inherited;
+end;
+
+procedure TBank.Book;
+begin
+  FAccounts.Enter;
+  try
+    FJournal.Enter;
+    try
+      Writeln('book');
+    finally
+      FJournal.Leave;
+    end;
+  finally
+    FAccounts.Leave;
+  end;
+end;
+
+procedure TBank.Report;
+begin
+  FJournal.Enter;
+  try
+    FAccounts.Enter;
+    try
+      Writeln('report');
+    finally
+      FAccounts.Leave;
+    end;
+  finally
+    FJournal.Leave;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TBank = class
+  private
+    FAccounts, FJournal: TCriticalSection;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Book;
+    procedure Report;
+  end;
+
+constructor TBank.Create;
+begin
+  inherited Create;
+  FAccounts := TCriticalSection.Create;
+  FJournal := TCriticalSection.Create;
+end;
+
+destructor TBank.Destroy;
+begin
+  FJournal.Free;
+  FAccounts.Free;
+  inherited;
+end;
+
+procedure TBank.Book;
+begin
+  FAccounts.Enter;
+  try
+    FJournal.Enter;
+    try
+      Writeln('book');
+    finally
+      FJournal.Leave;
+    end;
+  finally
+    FAccounts.Leave;
+  end;
+end;
+
+procedure TBank.Report;
+begin
+  FAccounts.Enter;
+  try
+    FJournal.Enter;
+    try
+      Writeln('report');
+    finally
+      FJournal.Leave;
+    end;
+  finally
+    FAccounts.Leave;
+  end;
+end;
+```
+
+## lock-record-copied
+
+A lock that is a record (TRTLCriticalSection, TSpinLock, TLightweightMREW, Spring Lock / ReadWriteLock) is assigned to another variable or passed by value: the copy protects nothing. Needs --db
+
+A lock record passed by value is a copy. The original stays free, and two threads run the protected code together.
+
+Default: ON, warning. The code uses `System.SyncObjs`.
+
+**Wrong**
+
+```pascal
+type
+  THits = class
+  private
+    FLock: TLightweightMREW;
+    FCount: Integer;
+  public
+    constructor Create;
+    procedure Reset;
+    procedure Count;
+  end;
+
+procedure AddOne(ALock: TLightweightMREW; var ACount: Integer);
+begin
+  ALock.BeginWrite;
+  try
+    Inc(ACount);
+  finally
+    ALock.EndWrite;
+  end;
+end;
+
+constructor THits.Create;
+begin
+  inherited Create;
+  FLock := Default(TLightweightMREW);
+end;
+
+procedure THits.Reset;
+begin
+  FCount := 0;
+end;
+
+procedure THits.Count;
+begin
+  AddOne(FLock, FCount);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  THits = class
+  private
+    FLock: TLightweightMREW;
+    FCount: Integer;
+  public
+    constructor Create;
+    procedure Reset;
+    procedure Count;
+  end;
+
+procedure AddOne(var ALock: TLightweightMREW; var ACount: Integer);
+begin
+  ALock.BeginWrite;
+  try
+    Inc(ACount);
+  finally
+    ALock.EndWrite;
+  end;
+end;
+
+constructor THits.Create;
+begin
+  inherited Create;
+  FLock := Default(TLightweightMREW);
+end;
+
+procedure THits.Reset;
+begin
+  FCount := 0;
+end;
+
+procedure THits.Count;
+begin
+  AddOne(FLock, FCount);
+end;
+```
+
+## lock-release-kind-mismatch
+
+A read lock is given back with the write release of the same read-write lock, or a write lock with the read release. Needs --db
+
+A read lock given back as a write lock leaves the lock in a wrong state. Later writers hang or get in while readers are still active.
+
+Default: ON, error. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+type
+  THits = class
+  private
+    FLock: TMultiReadExclusiveWriteSynchronizer;
+    FCount: Integer;
+  public
+    procedure Reset;
+    constructor Create;
+    destructor Destroy; override;
+    function Read: Integer;
+  end;
+
+constructor THits.Create;
+begin
+  inherited Create;
+  FLock := TMultiReadExclusiveWriteSynchronizer.Create;
+end;
+
+destructor THits.Destroy;
+begin
+  FLock.Free;
+  inherited;
+end;
+
+procedure THits.Reset;
+begin
+  FCount := 0;
+end;
+
+function THits.Read: Integer;
+begin
+  FLock.BeginRead;
+  try
+    Result := FCount;
+  finally
+    FLock.EndWrite;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  THits = class
+  private
+    FLock: TMultiReadExclusiveWriteSynchronizer;
+    FCount: Integer;
+  public
+    procedure Reset;
+    constructor Create;
+    destructor Destroy; override;
+    function Read: Integer;
+  end;
+
+constructor THits.Create;
+begin
+  inherited Create;
+  FLock := TMultiReadExclusiveWriteSynchronizer.Create;
+end;
+
+destructor THits.Destroy;
+begin
+  FLock.Free;
+  inherited;
+end;
+
+procedure THits.Reset;
+begin
+  FCount := 0;
+end;
+
+function THits.Read: Integer;
+begin
+  FLock.BeginRead;
+  try
+    Result := FCount;
+  finally
+    FLock.EndRead;
+  end;
+end;
+```
+
+## lock-taken-twice
+
+A TSpinLock or TLightweightMREW is taken again by the routine that holds it, directly or in a method of the same class it calls: the lock is not re-entrant and the thread waits for itself (CWE-764). Needs --db
+
+The lock is not re-entrant. The second request waits until the first is released, by the very thread that is waiting.
+
+Default: ON, error. The code uses `System.SyncObjs`.
+
+**Wrong**
+
+```pascal
+type
+  TTally = class
+  private
+    FLock: TLightweightMREW;
+    FCount: Integer;
+  public
+    constructor Create;
+    procedure Reset;
+    procedure Add;
+    procedure AddTwo;
+  end;
+
+constructor TTally.Create;
+begin
+  inherited Create;
+  FLock := Default(TLightweightMREW);
+end;
+
+procedure TTally.Reset;
+begin
+  FCount := 0;
+end;
+
+procedure TTally.Add;
+begin
+  FLock.BeginWrite;
+  try
+    Inc(FCount);
+  finally
+    FLock.EndWrite;
+  end;
+end;
+
+procedure TTally.AddTwo;
+begin
+  FLock.BeginWrite;
+  try
+    Add;
+    Add;
+  finally
+    FLock.EndWrite;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TTally = class
+  private
+    FLock: TLightweightMREW;
+    FCount: Integer;
+  public
+    constructor Create;
+    procedure Reset;
+    procedure Add;
+    procedure AddTwo;
+  end;
+
+constructor TTally.Create;
+begin
+  inherited Create;
+  FLock := Default(TLightweightMREW);
+end;
+
+procedure TTally.Reset;
+begin
+  FCount := 0;
+end;
+
+procedure TTally.Add;
+begin
+  FLock.BeginWrite;
+  try
+    Inc(FCount);
+  finally
+    FLock.EndWrite;
+  end;
+end;
+
+procedure TTally.AddTwo;
+begin
+  FLock.BeginWrite;
+  try
+    Inc(FCount, 2);
+  finally
+    FLock.EndWrite;
+  end;
+end;
+```
+
+## loop-condition-invariant
+
+Loop condition never changes inside the body -- the loop cannot end or never runs again
+
+The body never changes what the condition reads. The loop either does not start or does not end.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+procedure PrintCountdown(AStart: Integer);
+var
+  I, Printed: Integer;
+begin
+  I := AStart;
+  Printed := 0;
+  while I > 0 do
+    Inc(Printed);
+  Writeln(Printed);
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrintCountdown(AStart: Integer);
+var
+  I, Printed: Integer;
+begin
+  I := AStart;
+  Printed := 0;
+  while I > 0 do
+  begin
+    Inc(Printed);
+    Dec(I);
+  end;
+  Writeln(Printed);
+end;
+```
+
+## loop-executes-at-most-once
+
+Loop body starts with Exit/Break/raise -- runs at most once
+
+The body leaves the loop in its first statement, so only the first item is ever handled.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure ShowNames(AList: TStrings);
+var
+  I: Integer;
+begin
+  for I := 0 to AList.Count - 1 do
+  begin
+    Break;
+    Writeln(I, AList[I]);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure ShowNames(AList: TStrings);
+var
+  I: Integer;
+begin
+  for I := 0 to AList.Count - 1 do
+    Writeln(I, AList[I]);
+end;
+```
+
+## loop-index-exceeds-static-array
+
+A for loop whose constant bound runs past the declared bounds of a static array it indexes with the bare counter (X\[I])
+
+The array ends before the loop does. Without range checking the loop writes into the memory of other variables.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+procedure Clear;
+var
+  Slots: array[0..9] of Integer;
+  I: Integer;
+begin
+  for I := 0 to 10 do
+    Slots[I] := 0;
+  Writeln(Slots[0]);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Clear;
+var
+  Slots: array[0..9] of Integer;
+  I: Integer;
+begin
+  for I := Low(Slots) to High(Slots) do
+    Slots[I] := 0;
+  Writeln(Slots[0]);
+end;
+```
+
+## loop-off-by-one
+
+For-loop bound runs one past the last valid index (High/Length/Count used as an upper index, or counting down from the count).
+
+The last valid index is Count - 1. The first pass deletes past the end of the list and raises.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure RemoveAll(AList: TStrings);
+var
+  I: Integer;
+begin
+  for I := AList.Count downto 0 do
+    AList.Delete(I);
+end;
+```
+
+**Right**
+
+```pascal
+procedure RemoveAll(AList: TStrings);
+var
+  I: Integer;
+begin
+  for I := AList.Count - 1 downto 0 do
+    AList.Delete(I);
+end;
+```
+
+## loop-var-too-narrow
+
+For-loop counter is a small ordinal (Byte / Word / SmallInt ...) but the bound is a runtime count: the counter overflows once the collection is larger than its range (CWE-197). Declare it Integer.
+
+A Byte counts to 255. With a longer list the counter wraps or raises a range error.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure PrintAll(AList: TStrings);
+var
+  I: Byte;
+begin
+  for I := 0 to AList.Count - 1 do
+    Writeln(I, ': ', AList[I]);
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrintAll(AList: TStrings);
+var
+  I: Integer;
+begin
+  for I := 0 to AList.Count - 1 do
+    Writeln(I, ': ', AList[I]);
+end;
+```
+
+## lossy-cast
+
+Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)
+
+AnsiString can hold only the characters of one code page. All others turn into question marks, without any error.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function ToBytes(const AName: string): AnsiString;
+begin
+  Result := AnsiString(AName);
+end;
+```
+
+**Right**
+
+```pascal
+function ToBytes(const AName: string): UTF8String;
+begin
+  Result := UTF8String(AName);
+end;
+```
+
+## managed-type-raw-memory
+
+FillChar, Move or GetMem on a managed type
+
+FillChar overwrites the string pointer without releasing the string. The memory leaks, and copying such a record with Move later ends in an access violation.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TPerson = record
+    Name: string;
+    Age: Integer;
+  end;
+
+procedure Reset(var APerson: TPerson);
+begin
+  FillChar(APerson, SizeOf(APerson), 0);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TPerson = record
+    Name: string;
+    Age: Integer;
+  end;
+
+procedure Reset(var APerson: TPerson);
+begin
+  APerson := Default(TPerson);
+end;
+```
+
+**Delphi 5**
+
+Default came with Delphi 2009. In Delphi 5 call Finalize(APerson) before FillChar.
+
+## manual-rounding
+
+Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-up is intended.
+
+Trunc cuts towards zero. Adding 0.5 first rounds negative values the wrong way.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+function Cents(const AAmount: Double): Int64;
+begin
+  Result := Trunc(AAmount * 100 + 0.5);
+end;
+```
+
+**Right**
+
+```pascal
+function Cents(const AAmount: Double): Int64;
+begin
+  Result := Round(AAmount * 100);
+end;
+```
+
+## math-argument-out-of-domain
+
+Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it
+
+The function is not defined for this value, so the call raises an invalid operation at run time.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+function Scale: Double;
+begin
+  Result := Ln(0);
+end;
+```
+
+**Right**
+
+```pascal
+function Scale: Double;
+begin
+  Result := Ln(1);
+end;
+```
+
+## math-single-overload
+
+Power on all-Single variable arguments binds the Single overload; the result feeds a Double / Extended variable
+
+With Single arguments Power computes in Single. The Double result has only about seven correct digits.
+
+Default: OFF, warning. The code uses `System.Math`.
+
+**Wrong**
+
+```pascal
+procedure Growth(ARate, AYears: Single; var AResult: Double);
+var
+  Rate: Single;
+  Years: Single;
+begin
+  Rate := ARate;
+  Years := AYears;
+  AResult := Power(Rate, Years);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Growth(ARate, AYears: Single; var AResult: Double);
+var
+  Rate: Single;
+  Years: Single;
+begin
+  Rate := ARate;
+  Years := AYears;
+  AResult := Power(Double(Rate), Double(Years));
+end;
+```
+
+## member-hides-ancestor-member
+
+Field, method or property hides a member of the same name of an ancestor or of the class a helper extends
+
+The class now has two fields of the same name. Base class code writes one of them and new code reads the other.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  TShape = class
+  protected
+    FName: string;
+  end;
+  TSquare = class(TShape)
+  private
+    FName: string;
+  public
+    procedure Rename(const AName: string);
+    function Title: string;
+  end;
+
+procedure TSquare.Rename(const AName: string);
+begin
+  FName := AName;
+end;
+
+function TSquare.Title: string;
+begin
+  Result := FName;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TShape = class
+  protected
+    FName: string;
+  end;
+  TSquare = class(TShape)
+  public
+    procedure Rename(const AName: string);
+    function Title: string;
+  end;
+
+procedure TSquare.Rename(const AName: string);
+begin
+  FName := AName;
+end;
+
+function TSquare.Title: string;
+begin
+  Result := FName;
+end;
+```
+
+## memory-op-count-exceeds-buffer
+
+Move / CopyMemory / MoveMemory / FillChar with a byte count (a literal or SizeOf of a larger variable) larger than the destination buffer. Only variables of known size are judged: scalars and arrays with literal bounds
+
+The count is larger than the target. The bytes past the end overwrite other variables or the return address.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+procedure ClearHeader;
+var
+  Header: array[0..15] of Byte;
+begin
+  FillChar(Header, 32, 0);
+  Writeln(Header[0]);
+end;
+```
+
+**Right**
+
+```pascal
+procedure ClearHeader;
+var
+  Header: array[0..15] of Byte;
+begin
+  FillChar(Header, SizeOf(Header), 0);
+  Writeln(Header[0]);
+end;
+```
+
+## message-handler-without-inherited
+
+Message handler without inherited or default handler
+
+The handler replaces the work of the base class. The control then no longer does what it did with the message before.
+
+Default: ON, warning. The code uses `Winapi.Messages, Vcl.Controls`.
+
+**Wrong**
+
+```pascal
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure WMSize(var AMessage: TWMSize); message WM_SIZE;
+  end;
+
+procedure TBadge.WMSize(var AMessage: TWMSize);
+begin
+  Invalidate;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure WMSize(var AMessage: TWMSize); message WM_SIZE;
+  end;
+
+procedure TBadge.WMSize(var AMessage: TWMSize);
+begin
+  inherited;
+  Invalidate;
+end;
+```
+
+## min-max-constant-result
+
+Nested Min / Max with swapped bounds: the result is always the outer bound
+
+The bounds are swapped, so the result is always the same bound and the value is ignored.
+
+Default: ON, warning. The code uses `System.Math`.
+
+**Wrong**
+
+```pascal
+function ClampPercent(AValue: Integer): Integer;
+begin
+  Result := Min(Max(AValue, 100), 0);
+end;
+```
+
+**Right**
+
+```pascal
+function ClampPercent(AValue: Integer): Integer;
+begin
+  Result := Max(Min(AValue, 100), 0);
+end;
+```
+
+## misleading-indentation
+
+Statement is indented as if it were controlled by the preceding if/while/for but is not -- likely a missing begin/end
+
+Only the first statement belongs to the if. The second runs every time, although the layout says otherwise.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+procedure Close(AOpen: Boolean; var ACount: Integer);
+begin
+  if AOpen then
+    Writeln('closing');
+    Dec(ACount);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Close(AOpen: Boolean; var ACount: Integer);
+begin
+  if AOpen then
+  begin
+    Writeln('closing');
+    Dec(ACount);
+  end;
+end;
+```
+
+## missing-inherited-call
+
+Component hook override without inherited
+
+The hook of the base class does its own work, for example fixing up references after loading. Without inherited it is lost.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TPanelModel = class(TComponent)
+  protected
+    procedure Loaded; override;
+  end;
+
+procedure TPanelModel.Loaded;
+begin
+  Tag := 1;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TPanelModel = class(TComponent)
+  protected
+    procedure Loaded; override;
+  end;
+
+procedure TPanelModel.Loaded;
+begin
+  inherited;
+  Tag := 1;
+end;
+```
+
+## missing-inherited-ctor
+
+Constructor without an inherited call
+
+Without inherited the base class is never set up. Its fields stay nil, and the first method that uses them fails.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TNameList = class(TStringList)
+  public
+    constructor Create;
+  end;
+
+constructor TNameList.Create;
+begin
+  Sorted := True;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TNameList = class(TStringList)
+  public
+    constructor Create;
+  end;
+
+constructor TNameList.Create;
+begin
+  inherited Create;
+  Sorted := True;
+end;
+```
+
+## missing-inherited-dtor
+
+Destructor without an inherited call
+
+The base class never releases its own memory. Each destroyed object leaks it.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TNameList = class(TStringList)
+  private
+    FIndex: TStringList;
+  public
+    destructor Destroy; override;
+  end;
+
+destructor TNameList.Destroy;
+begin
+  FIndex.Free;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TNameList = class(TStringList)
+  private
+    FIndex: TStringList;
+  public
+    destructor Destroy; override;
+  end;
+
+destructor TNameList.Destroy;
+begin
+  FIndex.Free;
+  inherited;
+end;
+```
+
+## money-as-float
+
+Money amount held as floating point
+
+Floating-point types cannot hold 0.1 exactly. Sums of amounts drift by a cent, and totals no longer match.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TOrderLine = record
+    Price: Double;
+    Quantity: Integer;
+  end;
+
+function Total(const ALine: TOrderLine): Double;
+begin
+  Result := ALine.Price * ALine.Quantity;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TOrderLine = record
+    Price: Currency;
+    Quantity: Integer;
+  end;
+
+function Total(const ALine: TOrderLine): Currency;
+begin
+  Result := ALine.Price * ALine.Quantity;
+end;
+```
+
+## multiple-loop-jumps
+
+A loop with more than one Break or Continue (Sonar S135)
+
+Several jumps make it hard to see when a pass ends and when the loop does.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+procedure Show(const AValues: array of Integer);
+var
+  Value: Integer;
+begin
+  for Value in AValues do
+  begin
+    Write(Value);
+    if Value = 0 then
+      Continue;
+    if Value < 0 then
+      Break;
+    Writeln;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure Show(const AValues: array of Integer);
+var
+  Value: Integer;
+begin
+  for Value in AValues do
+  begin
+    Write(Value);
+    if Value < 0 then
+      Break;
+    if Value <> 0 then
+      Writeln;
+  end;
+end;
+```
+
+## mutable-dictionary-key
+
+Dictionary key whose GetHashCode reads a field that can change after the key was added
+
+The hash is computed when the key is added. After a change of the field the entry can no longer be found.
+
+Default: OFF, warning. The code uses `System.Generics.Collections`.
+
+**Wrong**
+
+```pascal
+type
+  TKey = class
+  private
+    FCode: Integer;
+  public
+    constructor Create(ACode: Integer);
+    function Equals(AObject: TObject): Boolean; override;
+    function GetHashCode: Integer; override;
+    property Code: Integer read FCode write FCode;
+  end;
+
+constructor TKey.Create(ACode: Integer);
+begin
+  inherited Create;
+  FCode := ACode;
+end;
+
+function TKey.Equals(AObject: TObject): Boolean;
+begin
+  Result := (AObject is TKey) and (TKey(AObject).FCode = FCode);
+end;
+
+function TKey.GetHashCode: Integer;
+begin
+  Result := FCode;
+end;
+
+function NewMap: TDictionary<TKey, string>;
+begin
+  Result := TDictionary<TKey, string>.Create;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TKey = class
+  private
+    FCode: Integer;
+  public
+    constructor Create(ACode: Integer);
+    function Equals(AObject: TObject): Boolean; override;
+    function GetHashCode: Integer; override;
+    property Code: Integer read FCode;
+  end;
+
+constructor TKey.Create(ACode: Integer);
+begin
+  inherited Create;
+  FCode := ACode;
+end;
+
+function TKey.Equals(AObject: TObject): Boolean;
+begin
+  Result := (AObject is TKey) and (TKey(AObject).FCode = FCode);
+end;
+
+function TKey.GetHashCode: Integer;
+begin
+  Result := FCode;
+end;
+
+function NewMap: TDictionary<TKey, string>;
+begin
+  Result := TDictionary<TKey, string>.Create;
+end;
+```
+
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

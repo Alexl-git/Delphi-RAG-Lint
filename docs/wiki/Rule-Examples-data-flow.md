@@ -162,6 +162,50 @@ begin
 end;
 ```
 
+## local-only-out-arg
+
+Local that only receives out arguments and is read nowhere; the out mode comes from the signature, or from the receiver's static type (ref\_types) on a method
+
+The variable receives a result that nothing reads. Either the result was forgotten or the call with it is not needed.
+
+Default: OFF, info. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure SplitName(const AFull: string; out AFirst: string; out ALast: string);
+begin
+  AFirst := AFull.Substring(0, 1);
+  ALast := AFull.Substring(1);
+end;
+
+function FirstName(const AFull: string): string;
+var
+  Last: string;
+begin
+  SplitName(AFull, Result, Last);
+end;
+```
+
+**Right**
+
+```pascal
+procedure SplitName(const AFull: string; out AFirst: string; out ALast: string);
+begin
+  AFirst := AFull.Substring(0, 1);
+  ALast := AFull.Substring(1);
+end;
+
+function Initials(const AFull: string): string;
+var
+  First: string;
+  Last: string;
+begin
+  SplitName(AFull, First, Last);
+  Result := First + Last;
+end;
+```
+
 ## loop-var-after-loop
 
 Loop variable used after the loop

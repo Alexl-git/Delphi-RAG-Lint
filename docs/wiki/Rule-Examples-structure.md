@@ -600,6 +600,646 @@ type
   end;
 ```
 
+## foreign-form-control-access
+
+Code reaches a control of another unit's form through its global variable (Form2.Edit1) -- the units are coupled to the form layout
+
+The caller depends on the layout of the other form. Renaming or replacing the control breaks code in another unit.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Options in 'Options.pas' {FormOptions},
+  Caller in 'Caller.pas';
+
+begin
+  Application.CreateForm(TFormOptions, FormOptions);
+  Show;
+  Application.Run;
+end.
+```
+
+```pascal
+unit Caller;
+
+interface
+
+procedure Show;
+
+implementation
+
+uses
+  Options;
+
+procedure Show;
+begin
+  FormOptions.edtName.Text := 'Ann';
+  FormOptions.Show;
+end;
+
+end.
+```
+
+```pascal
+unit Options;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TFormOptions = class(TForm)
+    edtName: TEdit;
+  public
+    procedure SetUserName(const AName: string);
+  end;
+
+var
+  FormOptions: TFormOptions;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormOptions.SetUserName(const AName: string);
+begin
+  edtName.Text := AName;
+end;
+
+end.
+```
+
+```dfm
+object FormOptions: TFormOptions
+  ClientHeight = 100
+  ClientWidth = 200
+  object edtName: TEdit
+  end
+end
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Options in 'Options.pas' {FormOptions},
+  Caller in 'Caller.pas';
+
+begin
+  Application.CreateForm(TFormOptions, FormOptions);
+  Show;
+  Application.Run;
+end.
+```
+
+```pascal
+unit Caller;
+
+interface
+
+procedure Show;
+
+implementation
+
+uses
+  Options;
+
+procedure Show;
+begin
+  FormOptions.SetUserName('Ann');
+  FormOptions.Show;
+end;
+
+end.
+```
+
+```pascal
+unit Options;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TFormOptions = class(TForm)
+    edtName: TEdit;
+  public
+    procedure SetUserName(const AName: string);
+  end;
+
+var
+  FormOptions: TFormOptions;
+
+implementation
+
+{$R *.dfm}
+
+procedure TFormOptions.SetUserName(const AName: string);
+begin
+  edtName.Text := AName;
+end;
+
+end.
+```
+
+```dfm
+object FormOptions: TFormOptions
+  ClientHeight = 100
+  ClientWidth = 200
+  object edtName: TEdit
+  end
+end
+```
+
+## goto-statement
+
+goto statement is generally considered harmful
+
+A jump leaves the reader to search for the label and to work out which statements were skipped. Loops and Exit say the same directly.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+function FirstNegative(const AValues: array of Integer): Integer;
+label
+  Found;
+var
+  I: Integer;
+begin
+  for I := 0 to High(AValues) do
+    if AValues[I] < 0 then
+      goto Found;
+  Exit(-1);
+Found:
+  Result := I;
+end;
+```
+
+**Right**
+
+```pascal
+function FirstNegative(const AValues: array of Integer): Integer;
+var
+  I: Integer;
+begin
+  for I := 0 to High(AValues) do
+    if AValues[I] < 0 then
+      Exit(I);
+  Result := -1;
+end;
+```
+
+## grouped-declaration
+
+Several names are declared in one declaration (A, B: T); declare each name on its own line.
+
+One line per name keeps changes small in version control and leaves room for a comment on each.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+procedure Swap(var ALeft, ARight: Integer);
+var
+  First, Second: Integer;
+begin
+  First := ALeft;
+  Second := ARight;
+  ALeft := Second;
+  ARight := First;
+end;
+```
+
+**Right**
+
+```pascal
+procedure Swap(var ALeft: Integer;
+  var ARight: Integer);
+var
+  First: Integer;
+  Second: Integer;
+begin
+  First := ALeft;
+  Second := ARight;
+  ALeft := Second;
+  ARight := First;
+end;
+```
+
+## implicit-package-import
+
+Package unit uses a project unit that is not in contains or a required package (W1033)
+
+The compiler takes a unit that the package does not list into it silently. Two packages that do the same cannot be loaded together.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+package Ex_implicit_package_import;
+
+requires
+  rtl;
+
+contains
+  Invoices in 'Invoices.pas';
+
+end.
+```
+
+```pascal
+unit Invoices;
+
+interface
+
+implementation
+
+uses
+  Totals;
+
+end.
+```
+
+```pascal
+unit Totals;
+
+interface
+
+implementation
+
+end.
+```
+
+**Right**
+
+```pascal
+package Ex_implicit_package_import;
+
+requires
+  rtl;
+
+contains
+  Invoices in 'Invoices.pas',
+  Totals in 'Totals.pas';
+
+end.
+```
+
+```pascal
+unit Invoices;
+
+interface
+
+implementation
+
+uses
+  Totals;
+
+end.
+```
+
+```pascal
+unit Totals;
+
+interface
+
+implementation
+
+end.
+```
+
+## inline-declaration-explicit-type
+
+Inline declaration without a written type (var X := ..., for var I := ..., for var S in ..., const C = ...): the type is inferred from the initializer -- write it (var X: Integer := 5) where the code style asks for explicit types.
+
+The reader has to look up what the function returns to know the type, and a change there silently changes this code.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+procedure Show(const AText: string);
+begin
+  var Count := Length(AText);
+  Writeln(Count);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Show(const AText: string);
+begin
+  var Count: Integer := Length(AText);
+  Writeln(Count);
+end;
+```
+
+**Delphi 5**
+
+Inline declarations came with Delphi 10.3; declare the variable in the var block.
+
+## interface-without-guid
+
+Interface declared without a GUID -- Supports / QueryInterface / 'as' cannot ask for it; add \['{...}'] (Ctrl+Shift+G in the IDE).
+
+Supports and the as operator need the GUID. Without it they cannot ask an object for this interface.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+type
+  IPrintable = interface
+    procedure Print;
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  IPrintable = interface
+    ['{3F7A1B62-8C4D-4E29-B5A0-91D6C2E8F043}']
+    procedure Print;
+  end;
+```
+
+## line-too-long
+
+Line longer than 1020 characters -- dcc64 compiles it only at some file offsets (F2069)
+
+Beyond 1023 characters the compiler stops with F2069, depending on where in the file the line happens to be. The same code then compiles one day and not the next.
+
+Default: ON, warning.
+
+**Wrong**
+
+```text
+  SQL := 'SELECT id, name, street, city, country, phone, mail ... (more than 1020 characters on one line)';
+```
+
+**Right**
+
+```text
+  SQL := 'SELECT id, name, street, city, country, phone, mail' +
+    ' FROM customers' +
+    ' WHERE active = 1';
+```
+
+## local-shadows-field
+
+Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes
+
+Inside the method the name means the local variable. The field keeps its old value, and the assignment looks as if it had set it.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+type
+  TAccount = class
+  private
+    Balance: Integer;
+  public
+    procedure Add(AAmount: Integer);
+  end;
+
+procedure TAccount.Add(AAmount: Integer);
+var
+  Balance: Integer;
+begin
+  Balance := AAmount;
+  Writeln(Balance);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TAccount = class
+  private
+    FBalance: Integer;
+  public
+    procedure Add(AAmount: Integer);
+  end;
+
+procedure TAccount.Add(AAmount: Integer);
+begin
+  Inc(FBalance, AAmount);
+  Writeln(FBalance);
+end;
+```
+
+## method-order
+
+Method bodies are not in the order of the class declaration
+
+Bodies in another order than the declarations make every search a scroll through the unit.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  TDoor = class
+  public
+    procedure Open;
+    procedure Close;
+  end;
+
+procedure TDoor.Close;
+begin
+  Writeln('close');
+end;
+
+procedure TDoor.Open;
+begin
+  Writeln('open');
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TDoor = class
+  public
+    procedure Open;
+    procedure Close;
+  end;
+
+procedure TDoor.Open;
+begin
+  Writeln('open');
+end;
+
+procedure TDoor.Close;
+begin
+  Writeln('close');
+end;
+```
+
+## mixed-case-hex
+
+Hex literal mixes upper- and lower-case digits -- pick one case so the value reads consistently.
+
+Mixed case makes a long hex value harder to compare with a documentation or another constant.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+const
+  COLOR_MASK = $00fFAa00;
+```
+
+**Right**
+
+```pascal
+const
+  COLOR_MASK = $00FFAA00;
+```
+
+## multiple-statements-per-line
+
+Two or more statements share one source line
+
+The second statement is easy to miss, and the debugger cannot stop on it alone.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+procedure Reset(var ACount, ASum: Integer);
+begin
+  ACount := 0; ASum := 0;
+end;
+```
+
+**Right**
+
+```pascal
+procedure Reset(var ACount, ASum: Integer);
+begin
+  ACount := 0;
+  ASum := 0;
+end;
+```
+
+## nested-with
+
+Nested with statement (scope highly ambiguous)
+
+Two with blocks make it impossible to see which object a name belongs to. A new property in either class silently changes the meaning.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TSize = class
+  public
+    Width: Integer;
+  end;
+  TBox = class
+  public
+    Size: TSize;
+    Count: Integer;
+  end;
+
+procedure Reset(ABox: TBox);
+begin
+  with ABox do
+    with Size do
+    begin
+      Width := 0;
+      Count := 0;
+    end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TSize = class
+  public
+    Width: Integer;
+  end;
+  TBox = class
+  public
+    Size: TSize;
+    Count: Integer;
+  end;
+
+procedure Reset(ABox: TBox);
+begin
+  ABox.Size.Width := 0;
+  ABox.Count := 0;
+end;
+```
+
+## public-field
+
+Public field on a class breaks encapsulation -- a read-only property already fronts it; keep the field private behind that property.
+
+Every caller can change the field, and the property that fronts it protects nothing.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+type
+  TAccount = class
+  public
+    FBalance: Integer;
+    property Balance: Integer read FBalance;
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  TAccount = class
+  private
+    FBalance: Integer;
+  public
+    procedure Deposit(AAmount: Integer);
+    property Balance: Integer read FBalance;
+  end;
+
+procedure TAccount.Deposit(AAmount: Integer);
+begin
+  Inc(FBalance, AAmount);
+end;
+```
+
 ## sql-select-star
 
 SELECT \* returns whatever columns the table has today -- name the columns you need.

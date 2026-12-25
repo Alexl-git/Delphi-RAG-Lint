@@ -347,6 +347,272 @@ begin
 end;
 ```
 
+## inline-on-large-routine
+
+inline on a long or try-containing routine -- the compiler will not inline it or code bloat outweighs the gain
+
+The compiler does not expand a routine with a try block. The directive promises a speed-up that never happens.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+function Sum(ACount: Integer): Integer; inline;
+var
+  I: Integer;
+begin
+  Result := 0;
+  try
+    for I := 1 to ACount do
+      Inc(Result, I);
+  finally
+    Writeln(Result);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+function Sum(ACount: Integer): Integer;
+var
+  I: Integer;
+begin
+  Result := 0;
+  try
+    for I := 1 to ACount do
+      Inc(Result, I);
+  finally
+    Writeln(Result);
+  end;
+end;
+```
+
+## large-stack-local
+
+Local variable is very large -- it can overflow the thread stack; allocate it on the heap
+
+A thread stack is small, 1 MB by default. A large local array overflows it, at once or only when the routine is called deeper.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function Checksum: Integer;
+var
+  Buffer: array[0..2000000] of Byte;
+  Value: Byte;
+begin
+  FillChar(Buffer, SizeOf(Buffer), 0);
+  Result := 0;
+  for Value in Buffer do
+    Inc(Result, Value);
+end;
+```
+
+**Right**
+
+```pascal
+const
+  BUFFER_SIZE = 2_000_000;
+
+function Checksum: Integer;
+var
+  Buffer: TArray<Byte>;
+  Value: Byte;
+begin
+  SetLength(Buffer, BUFFER_SIZE);
+  Result := 0;
+  for Value in Buffer do
+    Inc(Result, Value);
+end;
+```
+
+**Delphi 5**
+
+Delphi 5 has no for..in and no TArray; declare a named dynamic array type and use an index loop.
+
+## method-too-long
+
+Routine body is too long
+
+A routine that does not fit on the screen is read in pieces. Variables set at the top are forgotten at the bottom, and parts cannot be tested alone.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+procedure ProcessOrder(AOrder: TOrder);
+begin
+  // validate, twenty lines
+  // price, forty lines
+  // store, thirty lines
+  // print, fifty lines
+end;
+```
+
+**Right**
+
+```pascal
+procedure ProcessOrder(AOrder: TOrder);
+begin
+  Validate(AOrder);
+  Price(AOrder);
+  Store(AOrder);
+  Print(AOrder);
+end;
+```
+
+## missing-begin-update
+
+Items are added to a visual list in a loop without BeginUpdate; wrap the loop in BeginUpdate / try..finally EndUpdate to avoid a repaint per item.
+
+The list repaints after every item. With a few thousand items the window flickers and the loop takes many times longer.
+
+Default: ON, hint. The code uses `System.SysUtils, Vcl.StdCtrls`.
+
+**Wrong**
+
+```pascal
+procedure Fill(AList: TListBox);
+var
+  I: Integer;
+begin
+  for I := 1 to 1000 do
+    AList.Items.Add(IntToStr(I));
+end;
+```
+
+**Right**
+
+```pascal
+procedure Fill(AList: TListBox);
+var
+  I: Integer;
+begin
+  AList.Items.BeginUpdate;
+  try
+    for I := 1 to 1000 do
+      AList.Items.Add(IntToStr(I));
+  finally
+    AList.Items.EndUpdate;
+  end;
+end;
+```
+
+## nested-try-depth
+
+A try statement nested more than three deep inside other try statements: the 4th level reports (deeper ones do not repeat). Move the inner levels into their own routines
+
+Four try levels in one routine make it unclear which handler gets which exception and in which order the blocks run.
+
+Default: ON, hint. The code uses `System.Classes, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure CopyData;
+var
+  A, B, C: TStringList;
+begin
+  A := TStringList.Create;
+  try
+    B := TStringList.Create;
+    try
+      C := TStringList.Create;
+      try
+        try
+          A.Add('x');
+          B.Assign(A);
+          C.Assign(B);
+        except
+          on E: EListError do
+          begin
+            Writeln(E.Message);
+            raise;
+          end;
+        end;
+      finally
+        C.Free;
+      end;
+    finally
+      B.Free;
+    end;
+  finally
+    A.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure FillLists(ASource, ATarget, ACopy: TStrings);
+begin
+  ASource.Add('x');
+  ATarget.Assign(ASource);
+  ACopy.Assign(ATarget);
+end;
+
+procedure CopyData;
+var
+  A, B, C: TStringList;
+begin
+  B := nil;
+  C := nil;
+  A := TStringList.Create;
+  try
+    B := TStringList.Create;
+    C := TStringList.Create;
+    FillLists(A, B, C);
+  finally
+    C.Free;
+    B.Free;
+    A.Free;
+  end;
+end;
+```
+
+## nested-try-except
+
+try..except nested directly in the try body or the except handler of another try..except (Sonar S1141) -- move the inner one into its own routine so each routine handles one failure path. OFF by default: mostly style.
+
+Two levels of handlers make it hard to see which one catches what. A routine of its own gives the inner case a name.
+
+Default: OFF, info. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function ReadNumber(const AText, AFallback: string): Integer;
+begin
+  try
+    Result := StrToInt(AText);
+  except
+    on EConvertError do
+      try
+        Result := StrToInt(AFallback);
+      except
+        on EConvertError do
+          Result := 0;
+      end;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+function ReadNumber(const AText, AFallback: string): Integer;
+begin
+  if not TryStrToInt(AText, Result) then
+    Result := StrToIntDef(AFallback, 0);
+end;
+```
+
 ## routine-nesting-depth
 
 A routine nested inside more than max\_depth (2) routines, or a routine that directly nests more than max\_nested (6) routines. Anonymous methods and forward declarations are not counted. Move the helpers out

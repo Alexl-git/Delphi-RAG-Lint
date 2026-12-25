@@ -371,6 +371,630 @@ begin
 end;
 ```
 
+## free-then-nil-to-freeandnil
+
+X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.
+
+Two statements that belong together can be separated by a later edit. FreeAndNil states the intent in one call and clears the variable even if the destructor raises.
+
+Default: ON, hint. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure ReleaseCache(var ACache: TStringList);
+begin
+  ACache.Free;
+  ACache := nil;
+end;
+```
+
+**Right**
+
+```pascal
+procedure ReleaseCache(var ACache: TStringList);
+begin
+  FreeAndNil(ACache);
+end;
+```
+
+## loop-control-flag
+
+Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)
+
+A flag that only ends the loop has to be followed through condition and body. Break says where the loop ends.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+procedure FindFirst(const AValues: array of Integer);
+var
+  I: Integer;
+  Done: Boolean;
+begin
+  I := 0;
+  Done := False;
+  while (I <= High(AValues)) and not Done do
+  begin
+    if AValues[I] < 0 then
+      Done := True;
+    Inc(I);
+  end;
+  Writeln(I);
+end;
+```
+
+**Right**
+
+```pascal
+procedure FindFirst(const AValues: array of Integer);
+var
+  I: Integer;
+begin
+  I := 0;
+  while I <= High(AValues) do
+  begin
+    Inc(I);
+    if AValues[I - 1] < 0 then
+      Break;
+  end;
+  Writeln(I);
+end;
+```
+
+## magic-literal
+
+Unexplained numeric literal -- extract a named constant
+
+A number without a name does not say what it stands for, and a change has to find every copy of it.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function IsOverdue(ADays: Integer): Boolean;
+begin
+  Result := ADays > 30;
+end;
+```
+
+**Right**
+
+```pascal
+const
+  PAYMENT_TERM_DAYS = 30;
+
+function IsOverdue(ADays: Integer): Boolean;
+begin
+  Result := ADays > PAYMENT_TERM_DAYS;
+end;
+```
+
+## manual-inrange
+
+Two-sided inclusive bounds check on one value -- System.Math.InRange(X, A, B) states the intent and evaluates X once.
+
+Two comparisons repeat the value, and one of them is easy to get wrong. InRange states the intent.
+
+Default: ON, hint. The code uses `System.Math`.
+
+**Wrong**
+
+```pascal
+function IsPercent(AValue: Integer): Boolean;
+begin
+  Result := (AValue >= 0) and (AValue <= 100);
+end;
+```
+
+**Right**
+
+```pascal
+function IsPercent(AValue: Integer): Boolean;
+begin
+  Result := InRange(AValue, 0, 100);
+end;
+```
+
+## message-chain
+
+Message chain too long -- consider Hide Delegate
+
+The caller depends on every class along the chain. A change to any of them breaks this line, and a nil in the middle is hard to find.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+type
+  TCountry = class
+  public
+    Name: string;
+  end;
+  TCity = class
+  public
+    Country: TCountry;
+  end;
+  TAddress = class
+  public
+    City: TCity;
+  end;
+  TCustomer = class
+  public
+    Address: TAddress;
+  end;
+  TOrder = class
+  public
+    Customer: TCustomer;
+  end;
+
+function ShipTo(AOrder: TOrder): string;
+begin
+  Result := AOrder.Customer.Address.City.Country.Name;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCustomer = class
+  private
+    FCountryName: string;
+  public
+    property CountryName: string read FCountryName write FCountryName;
+  end;
+  TOrder = class
+  private
+    FCustomer: TCustomer;
+  public
+    property Customer: TCustomer read FCustomer write FCustomer;
+    function ShipToCountry: string;
+  end;
+
+function TOrder.ShipToCountry: string;
+begin
+  Result := FCustomer.CountryName;
+end;
+```
+
+## method-could-be-static
+
+Method never uses Self or any instance member (nested routines included) -- make it a class function or a free routine (not on an RTTI-attributed method such as a DUnitX \[Test])
+
+The method uses nothing of the object. As a class function it can be called without creating one, and it says so.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  TTax = class
+  public
+    function Gross(ANet: Integer): Integer;
+  end;
+
+function TTax.Gross(ANet: Integer): Integer;
+begin
+  Result := ANet * 2;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TTax = class
+  public
+    class function Gross(ANet: Integer): Integer; static;
+  end;
+
+class function TTax.Gross(ANet: Integer): Integer;
+begin
+  Result := ANet * 2;
+end;
+```
+
+## middle-man
+
+Class mostly delegates to one field -- Remove Middle Man (inline or expose the delegate)
+
+The class only passes calls on. Every new member of the worker needs another forwarding method.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TEngine = class
+  public
+    procedure Start;
+    procedure Stop;
+    procedure Reset;
+  end;
+  TCar = class
+  private
+    FEngine: TEngine;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Start;
+    procedure Stop;
+    procedure Reset;
+  end;
+
+procedure TEngine.Start;
+begin
+  Writeln('start');
+end;
+
+procedure TEngine.Stop;
+begin
+  Writeln('stop');
+end;
+
+procedure TEngine.Reset;
+begin
+  Writeln('reset');
+end;
+
+constructor TCar.Create;
+begin
+  inherited Create;
+  FEngine := TEngine.Create;
+end;
+
+destructor TCar.Destroy;
+begin
+  FEngine.Free;
+  inherited;
+end;
+
+procedure TCar.Start;
+begin
+  FEngine.Start;
+end;
+
+procedure TCar.Stop;
+begin
+  FEngine.Stop;
+end;
+
+procedure TCar.Reset;
+begin
+  FEngine.Reset;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TEngine = class
+  public
+    procedure Start;
+  end;
+  TCar = class
+  private
+    FEngine: TEngine;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    property Engine: TEngine read FEngine;
+  end;
+
+constructor TCar.Create;
+begin
+  inherited Create;
+  FEngine := TEngine.Create;
+end;
+
+destructor TCar.Destroy;
+begin
+  FEngine.Free;
+  inherited;
+end;
+
+procedure TEngine.Start;
+begin
+  Writeln('start');
+end;
+```
+
+## missing-begin-end
+
+The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch.
+
+A line added later under the if looks as if it belonged to it, but runs always.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+procedure Report(AError: Boolean);
+begin
+  if AError then
+    Writeln('error');
+end;
+```
+
+**Right**
+
+```pascal
+procedure Report(AError: Boolean);
+begin
+  if AError then
+  begin
+    Writeln('error');
+  end;
+end;
+```
+
+## missing-const-param
+
+Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (not on a method that may implement an interface method)
+
+A string passed by value costs a reference count and an exception frame on every call. const also tells the reader that it stays as it is.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+procedure Greet(AName: string);
+begin
+  Writeln('Hello ', AName);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Greet(const AName: string);
+begin
+  Writeln('Hello ', AName);
+end;
+```
+
+## mutable-global-variable
+
+Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported; a variable only one routine writes (a lazy singleton) is a hint
+
+Every unit can change the value at any time. A wrong value can come from anywhere, and tests and threads get in each other's way.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+var
+  RetryCount: Integer = 3;
+
+function MayRetry(AAttempt: Integer): Boolean;
+begin
+  Result := AAttempt < RetryCount;
+end;
+```
+
+**Right**
+
+```pascal
+const
+  RETRY_COUNT = 3;
+
+function MayRetry(AAttempt: Integer): Boolean;
+begin
+  Result := AAttempt < RETRY_COUNT;
+end;
+```
+
+## negated-condition-with-else
+
+`if not X then A else B` where the condition is one plain negation (no and / or / xor) and the else branch is not another if: write the positive condition and swap the branches
+
+The reader has to negate the condition in the head to know when the else branch runs.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+procedure Show(AFound: Boolean);
+begin
+  if not AFound then
+    Writeln('missing')
+  else
+    Writeln('found');
+end;
+```
+
+**Right**
+
+```pascal
+procedure Show(AFound: Boolean);
+begin
+  if AFound then
+    Writeln('found')
+  else
+    Writeln('missing');
+end;
+```
+
+## pascal-style-result
+
+A function sets its result by assigning to its own name (F := Expr) instead of Result := Expr. Silent for a recursive read of F on the right-hand side, under the X- switch, inside a nested routine, anonymous method or with body, and when the routine declares a Result of its own
+
+Assigning to the function name is the old form. It looks like a recursive call and cannot be read back.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+function Twice(AValue: Integer): Integer;
+begin
+  Twice := AValue * 2;
+end;
+```
+
+**Right**
+
+```pascal
+function Twice(AValue: Integer): Integer;
+begin
+  Result := AValue * 2;
+end;
+```
+
+**Delphi 5**
+
+Result exists since Delphi 1.
+
+## pos-for-contains
+
+Comparing Pos(...) with 0 or 1 is a substring test -- use Contains (Pos > 0 / \<> 0 / = 0) or StartsStr/StartsWith (Pos = 1).
+
+A comparison with zero hides the question. Contains asks it directly.
+
+Default: ON, hint. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function HasPath(const AName: string): Boolean;
+begin
+  Result := Pos('\', AName) > 0;
+end;
+```
+
+**Right**
+
+```pascal
+function HasPath(const AName: string): Boolean;
+begin
+  Result := AName.Contains('\');
+end;
+```
+
+**Delphi 5**
+
+String helpers came with Delphi XE3; keep Pos in older versions.
+
+## prefer-case
+
+An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly.
+
+A chain of comparisons with the same variable has to be read to the end to see that all branches belong together. case shows it, and the compiler rejects double values.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+type
+  TState = (stNew, stOpen, stClosed, stLocked);
+
+function Caption(AState: TState): string;
+begin
+  if AState = stNew then
+    Result := 'new'
+  else if AState = stOpen then
+    Result := 'open'
+  else if AState = stClosed then
+    Result := 'closed'
+  else
+    Result := '';
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TState = (stNew, stOpen, stClosed, stLocked);
+
+function Caption(AState: TState): string;
+begin
+  case AState of
+    stNew: Result := 'new';
+    stOpen: Result := 'open';
+    stClosed: Result := 'closed';
+  else
+    Result := '';
+  end;
+end;
+```
+
+## primitive-obsession
+
+A routine signature of four or more parameters, every one of a built-in simple type, three or more of the same type: the concept they carry wants its own record or class. Reported where the signature is declared, never on an override. OFF by default
+
+Several parameters of the same simple type are easy to pass in the wrong order, and the compiler cannot help.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function Volume(AWidth, AHeight, ADepth, AScale: Integer): Integer;
+begin
+  Result := AWidth * AHeight * ADepth * AScale;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TBox = record
+    Width: Integer;
+    Height: Integer;
+    Depth: Integer;
+  end;
+
+function Volume(const ABox: TBox; AScale: Integer): Integer;
+begin
+  Result := ABox.Width * ABox.Height * ABox.Depth * AScale;
+end;
+```
+
+## public-writable-field
+
+SUPERSEDED by public-field -- public class field, expose via a property instead
+
+Every caller can change the field at any time. A property can check the value or be made read-only later without breaking callers.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TAccount = class
+  public
+    Balance: Integer;
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  TAccount = class
+  private
+    FBalance: Integer;
+  public
+    property Balance: Integer read FBalance;
+  end;
+```
+
 ## redundant-begin-end
 
 begin..end around a single statement; the brackets can be removed.

@@ -693,6 +693,659 @@ begin
 end;
 ```
 
+## file-exists-toctou
+
+FileExists / DirectoryExists followed by opening the same path is a check-then-use race (CWE-367): open it inside try..except and handle EFOpenError instead.
+
+The file can be deleted, renamed or locked between the check and the open. The open then raises although the check said that all is well.
+
+Default: ON, hint. The code uses `System.SysUtils, System.Classes`.
+
+**Wrong**
+
+```pascal
+procedure LoadSettings(const AFileName: string; ALines: TStrings);
+begin
+  if FileExists(AFileName) then
+    ALines.LoadFromFile(AFileName, TEncoding.UTF8);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  ENoSettings = class(Exception);
+
+procedure LoadSettings(const AFileName: string; ALines: TStrings);
+begin
+  try
+    ALines.LoadFromFile(AFileName, TEncoding.UTF8);
+  except
+    on EFOpenError do
+      raise ENoSettings.Create('No settings file: ' + AFileName);
+  end;
+end;
+```
+
+## fixed-cipher-iv
+
+A constant initialisation vector (string literal, BytesOf of a literal or a name from a const section of the unit) passed to Cipher.Init(Key, Bits, IV), SetIV / InitIV or assigned to .IV, in a unit that mentions a cipher (CWE-329)
+
+With a constant initialisation vector the same text always encrypts to the same bytes. An observer sees which messages are equal and can attack their common beginning.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TCipher = class
+  public
+    procedure Init(const AKey: array of Byte; ABits: Integer; const AIV: string); virtual; abstract;
+  end;
+
+procedure StartEncryption(ACipher: TCipher; const AKey: array of Byte);
+begin
+  ACipher.Init(AKey, 256, 'abcdefgh12345678');
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCipher = class
+  public
+    procedure Init(const AKey: array of Byte; ABits: Integer; const AIV: string); virtual; abstract;
+  end;
+
+procedure StartEncryption(ACipher: TCipher; const AKey: array of Byte; const AFreshIV: string);
+begin
+  ACipher.Init(AKey, 256, AFreshIV);
+end;
+```
+
+## fixed-random-seed
+
+RandSeed set to a constant -- Random becomes predictable (CWE-336). Fine for tests/simulations; use Randomize (and a CSPRNG for secrets) otherwise.
+
+A constant seed gives the same sequence in every run. Whoever knows one run knows the codes of all others.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+procedure PrepareCodes;
+begin
+  RandSeed := 1;
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrepareCodes;
+begin
+  Randomize;
+end;
+```
+
+## hardcoded-absolute-path
+
+A hardcoded ABSOLUTE root -- a drive letter or a UNC lead. A COMPLETE path reaching a file/directory/ini/dataset-location sink reports at warning; a bare root at info; a literal reaching NO modelled sink at info, for review (a relative path and a bare file name + extension are allowed)
+
+A fixed drive and folder exist on the machine of the author. Elsewhere the call fails, or the program has no right to write there.
+
+Default: ON, info. The code uses `System.SysUtils, System.Classes, System.IOUtils`.
+
+**Wrong**
+
+```pascal
+procedure WriteReport(const AText: string);
+begin
+  TFile.WriteAllText('C:\Reports\summary.txt', AText, TEncoding.UTF8);
+end;
+```
+
+**Right**
+
+```pascal
+procedure WriteReport(const AFolder, AText: string);
+begin
+  TFile.WriteAllText(TPath.Combine(AFolder, 'summary.txt'), AText, TEncoding.UTF8);
+end;
+```
+
+## hardcoded-connection-string
+
+Hardcoded connection string -- embeds credentials / environment coupling (CWE-798); load it from config.
+
+A connection string in the source holds the server name and often the password. Everybody with the executable can read it, and moving the database needs a new build.
+
+Default: ON, warning. The code uses `FireDAC.Comp.Client`.
+
+**Wrong**
+
+```pascal
+procedure Connect(AConnection: TFDConnection);
+begin
+  AConnection.ConnectionString := 'DriverID=MSSQL;Server=db01;User_Name=app;Password=s3cret';
+  AConnection.Connected := True;
+end;
+```
+
+**Right**
+
+```pascal
+procedure Connect(AConnection: TFDConnection; const AConnectionString: string);
+begin
+  AConnection.ConnectionString := AConnectionString;
+  AConnection.Connected := True;
+end;
+```
+
+## hardcoded-credential
+
+Hardcoded credential -- a secret-like const is set to a string literal (CWE-798); load it from config/secret store.
+
+A password in the source can be read from the executable and from the version history. It cannot be changed without a new release.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TSettings = record
+    Password: string;
+  end;
+
+procedure FillDefaults(var ASettings: TSettings);
+begin
+  ASettings.Password := 'Summer2024!';
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TSettings = record
+    Password: string;
+  end;
+
+procedure FillDefaults(var ASettings: TSettings; const AStoredPassword: string);
+begin
+  ASettings.Password := AStoredPassword;
+end;
+```
+
+## hardcoded-crypto-key
+
+A literal (or a const bound to one) used as the key of an HMAC or of a DCP / Indy cipher: the key ships in the binary. IVs and keys from parameters, fields or calls are not reported
+
+A key in the source can be read from the executable. Everybody who has the program can sign messages.
+
+Default: OFF, warning. The code uses `System.Hash`.
+
+**Wrong**
+
+```pascal
+function Sign(const AText: string): string;
+begin
+  Result := THashSHA2.GetHMAC(AText, 'k9!mQ2#zT7pL');
+end;
+```
+
+**Right**
+
+```pascal
+function Sign(const AText, AKey: string): string;
+begin
+  Result := THashSHA2.GetHMAC(AText, AKey);
+end;
+```
+
+## hardcoded-ip-address
+
+Hardcoded IP address -- ties the code to one host/network; read it from config.
+
+An address in the source ties the program to one network. A new server or a test system needs a new build.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function ServerAddress: string;
+begin
+  Result := '192.168.10.25';
+end;
+```
+
+**Right**
+
+```pascal
+function ServerAddress(const AConfigured: string): string;
+begin
+  Result := AConfigured;
+end;
+```
+
+## homoglyph-identifier
+
+Identifier that mixes Latin letters with look-alike Cyrillic or Greek letters
+
+A Cyrillic letter looks exactly like a Latin one, but makes another name. A reader sees one variable where the compiler sees two.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+procedure Count;
+var
+  Total: Integer;
+begin
+  // The "o" in this name is the Cyrillic letter U+043E.
+  Total := 0;
+  Writeln(Total);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Count;
+var
+  Total: Integer;
+begin
+  Total := 0;
+  Writeln(Total);
+end;
+```
+
+## insecure-temp-file
+
+File written to a hardcoded temp path (\\Temp\\, C:\\Temp) -- predictable/insecure location
+
+A fixed name in a shared folder can be guessed. Another program can read the file or put its own content there first.
+
+Default: ON, warning. The code uses `System.SysUtils, System.Classes, System.IOUtils`.
+
+**Wrong**
+
+```pascal
+procedure Save(ALines: TStrings);
+begin
+  ALines.SaveToFile('C:\Temp\report.txt', TEncoding.UTF8);
+end;
+```
+
+**Right**
+
+```pascal
+procedure Save(ALines: TStrings);
+begin
+  ALines.SaveToFile(TPath.GetTempFileName, TEncoding.UTF8);
+end;
+```
+
+## invisible-char
+
+Invisible or zero-width character in the source text
+
+A zero-width character cannot be seen in the editor. Two texts look the same and compare as different.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+// The literal contains U+200B between the two words.
+const
+  TITLE = 'Order list';
+```
+
+**Right**
+
+```pascal
+const
+  TITLE = 'Order list';
+```
+
+## kdf-low-iterations
+
+PBKDF2 with fewer than 10000 iterations (CWE-916) is cheap to brute-force: use at least 600000 for PBKDF2-HMAC-SHA256, or a memory-hard KDF (bcrypt / scrypt / Argon2).
+
+Every guess of a password costs the attacker these iterations. With a few hundred, billions of guesses are cheap.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  TdxPBKDF2 = class
+    class function DeriveKey(const APassword, ASalt: string; AIterations, ALength: Integer): string; static;
+  end;
+
+class function TdxPBKDF2.DeriveKey(const APassword, ASalt: string; AIterations, ALength: Integer): string;
+begin
+  Result := Copy(APassword + ASalt, AIterations, ALength);
+end;
+
+function MakeKey(const APassword, ASalt: string): string;
+begin
+  Result := TdxPBKDF2.DeriveKey(APassword, ASalt, 1000, 32);
+end;
+```
+
+**Right**
+
+```pascal
+const
+  ITERATIONS = 600000;
+
+type
+  TdxPBKDF2 = class
+    class function DeriveKey(const APassword, ASalt: string; AIterations, ALength: Integer): string; static;
+  end;
+
+class function TdxPBKDF2.DeriveKey(const APassword, ASalt: string; AIterations, ALength: Integer): string;
+begin
+  Result := Copy(APassword + ASalt, AIterations, ALength);
+end;
+
+function MakeKey(const APassword, ASalt: string): string;
+begin
+  Result := TdxPBKDF2.DeriveKey(APassword, ASalt, ITERATIONS, 32);
+end;
+```
+
+## loadlibrary-relative-name
+
+LoadLibrary with a bare DLL name is searched for in the application/current directory (DLL hijack, CWE-427) -- load by full path (ExtractFilePath(ParamStr(0)) + name) or use a KnownDLL.
+
+Windows searches several folders for a bare DLL name. A file of that name placed in one of them is loaded and runs with the rights of your program.
+
+Default: ON, warning. The code uses `Winapi.Windows, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function LoadPlugin: HMODULE;
+begin
+  Result := LoadLibrary('plugin.dll');
+end;
+```
+
+**Right**
+
+```pascal
+function LoadPlugin: HMODULE;
+begin
+  Result := LoadLibrary(PChar(ExtractFilePath(ParamStr(0)) + 'plugin.dll'));
+end;
+```
+
+## named-pipe-default-security
+
+CreateNamedPipe with no security attributes, or with a nil security descriptor: the default one lets every user read the pipe (CWE-276). A pipe that is only inbound is a hint
+
+With no security attributes the pipe gets the default access list, which lets every user on the machine read it.
+
+Default: ON, warning. The code uses `Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+function OpenPipe: THandle;
+begin
+  Result := CreateNamedPipe('\\.\pipe\orders', PIPE_ACCESS_DUPLEX, PIPE_TYPE_BYTE,
+    1, 4096, 4096, 0, nil);
+end;
+```
+
+**Right**
+
+```pascal
+function OpenPipe(const ASecurity: TSecurityAttributes): THandle;
+begin
+  Result := CreateNamedPipe('\\.\pipe\orders', PIPE_ACCESS_DUPLEX, PIPE_TYPE_BYTE,
+    1, 4096, 4096, 0, @ASecurity);
+end;
+```
+
+## network-client-without-timeout
+
+Network client created without any timeout set -- a stalled peer blocks the caller indefinitely
+
+A server that stops answering keeps the calling thread waiting. In a service the threads run out one by one.
+
+Default: ON, warning. The code uses `System.Net.HttpClient`.
+
+**Wrong**
+
+```pascal
+function Fetch(const AUrl: string): string;
+var
+  Client: THTTPClient;
+begin
+  Client := THTTPClient.Create;
+  try
+    Result := Client.Get(AUrl).ContentAsString;
+  finally
+    Client.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+const
+  TIMEOUT_MS = 10000;
+
+function Fetch(const AUrl: string): string;
+var
+  Client: THTTPClient;
+begin
+  Client := THTTPClient.Create;
+  try
+    Client.ConnectionTimeout := TIMEOUT_MS;
+    Client.ResponseTimeout := TIMEOUT_MS;
+    Result := Client.Get(AUrl).ContentAsString;
+  finally
+    Client.Free;
+  end;
+end;
+```
+
+## password-hash-no-salt
+
+Password hashed without a salt (CWE-759) -- equal passwords give equal hashes and one rainbow table cracks them all; use a password KDF (PBKDF2, bcrypt, scrypt, Argon2) with a random per-user salt.
+
+Equal passwords give equal hashes, and one precomputed table cracks all of them.
+
+Default: ON, warning. The code uses `System.Hash`.
+
+**Wrong**
+
+```pascal
+function StoredHash(const APassword: string): string;
+begin
+  Result := THashSHA2.GetHashString(APassword);
+end;
+```
+
+**Right**
+
+```pascal
+function StoredHash(const APassword, ASalt: string): string;
+begin
+  Result := THashSHA2.GetHMAC(APassword, ASalt);
+end;
+```
+
+## path-traversal
+
+Concatenated path passed to a file API -- path traversal risk
+
+A name such as ..\..\secret.txt leaves the folder that was meant. Whoever chooses the name chooses the file.
+
+Default: ON, warning. The code uses `System.SysUtils, System.IOUtils`.
+
+**Wrong**
+
+```pascal
+function OpenDocument(const AName: string): THandle;
+begin
+  Result := FileOpen('docs\' + AName, fmOpenRead);
+end;
+```
+
+**Right**
+
+```pascal
+function OpenDocument(const AName: string): THandle;
+begin
+  Result := FileOpen(TPath.Combine('docs', ExtractFileName(AName)), fmOpenRead);
+end;
+```
+
+## predictable-cipher-iv
+
+Predictable initialisation vector (CWE-329) -- an IV filled from System.Random or reusing the key can be guessed, which breaks CBC / CTR / GCM; fill the IV from a CSPRNG (RAND\_bytes, BCryptGenRandom) per message.
+
+System.Random is a simple formula. Whoever sees a few values can compute the next vector and attack the encrypted data.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+procedure FillVector(var AIV: array of Byte);
+var
+  I: Integer;
+begin
+  for I := 0 to High(AIV) do
+    AIV[I] := Random(256);
+end;
+```
+
+**Right**
+
+```pascal
+unit Ex_predictable_cipher_iv;
+
+interface
+
+procedure FillVector(var AIV: array of Byte);
+
+implementation
+
+uses
+  System.SysUtils;
+
+function RandomBytes(var ABuffer: Byte; ACount: Integer): Integer; cdecl;
+  external 'libcrypto-3-x64.dll' name 'RAND_bytes';
+
+procedure FillVector(var AIV: array of Byte);
+begin
+  if RandomBytes(AIV[0], Length(AIV)) <> 1 then
+    raise EInvalidOpException.Create('No random data');
+end;
+
+end.
+```
+
+## privileged-action-without-check
+
+A privileged action named in the authorization block of the lint configuration is reached from an entry routine with none of the configured checks on the way (CWE-862). Needs --db and the configuration; reports nothing without them. lint-all only
+
+An action that only some users may run is reached without the check. Everybody who finds the menu item can run it.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```text
+procedure TAdminForm.DeleteClick(Sender: TObject);
+begin
+  DeleteCustomer(CurrentId);
+end;
+```
+
+**Right**
+
+```text
+procedure TAdminForm.DeleteClick(Sender: TObject);
+begin
+  CheckRight(rightDeleteCustomer);
+  DeleteCustomer(CurrentId);
+end;
+```
+
+## process-bare-exe-name
+
+Process started by a bare executable name (CWE-426) -- the PATH and the current directory are searched, so a planted program can run instead; pass a full path.
+
+Windows searches the current folder and the PATH for a bare name. A file of that name placed there runs instead of the intended program.
+
+Default: ON, warning. The code uses `Winapi.Windows, Winapi.ShellAPI, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure OpenEditor;
+begin
+  ShellExecute(0, 'open', 'notepad.exe', nil, nil, SW_SHOWNORMAL);
+end;
+```
+
+**Right**
+
+```pascal
+procedure OpenEditor;
+begin
+  ShellExecute(0, 'open', PChar(GetEnvironmentVariable('windir') + '\notepad.exe'), nil, nil, SW_SHOWNORMAL);
+end;
+```
+
+## random-without-randomize
+
+Random is used but the project never calls Randomize
+
+Without Randomize the sequence starts the same way in every run. The "random" value is the same after each start.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function Roll: Integer;
+begin
+  Result := Random(6) + 1;
+end;
+```
+
+**Right**
+
+```pascal
+function Roll: Integer;
+begin
+  Result := Random(6) + 1;
+end;
+
+procedure Start;
+begin
+  Randomize;
+end;
+```
+
 ## regex-redos-literal
 
 A literal regular expression with a repeated group that contains a repetition, or a repeated group with two identical alternatives (catastrophic backtracking, CWE-1333). Atomic groups and possessive quantifiers are exempt

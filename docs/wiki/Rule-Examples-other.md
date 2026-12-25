@@ -397,6 +397,184 @@ begin
 end;
 ```
 
+## halt-in-library
+
+Halt/ExitProcess in a unit ends the whole process from code no caller can see -- raise an exception or return an error and let the main program decide.
+
+Halt inside a unit ends the whole program from a place the caller cannot see. No caller can report the problem, save data or try something else.
+
+Default: ON, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure CheckConfig(const AFileName: string);
+begin
+  if not FileExists(AFileName) then
+    Halt(1);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  EConfigMissing = class(Exception);
+
+procedure CheckConfig(const AFileName: string);
+begin
+  if not FileExists(AFileName) then
+    raise EConfigMissing.Create('Missing configuration: ' + AFileName);
+end;
+```
+
+## hardcoded-string
+
+String literal with text for people in a statement: use a resourcestring
+
+Text inside a statement cannot be translated and is repeated wherever the same message is needed.
+
+Default: OFF, hint. The code uses `Vcl.Dialogs`.
+
+**Wrong**
+
+```pascal
+procedure Warn;
+begin
+  ShowMessage('The file could not be saved');
+end;
+```
+
+**Right**
+
+```pascal
+resourcestring
+  SSaveFailed = 'The file could not be saved';
+
+procedure Warn;
+begin
+  ShowMessage(SSaveFailed);
+end;
+```
+
+## inherited-bare
+
+Bare 'inherited' call - verify it invokes the intended ancestor method
+
+A bare inherited calls the method of the same name and signature, if there is one, and does nothing otherwise. After a rename in the base class it is silently empty.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+type
+  TBase = class
+  public
+    procedure Reset;
+  end;
+
+  TDevice = class(TBase)
+  protected
+    FCount: Integer;
+  public
+    procedure Reset;
+  end;
+
+procedure TBase.Reset;
+begin
+  Writeln('reset');
+end;
+
+procedure TDevice.Reset;
+begin
+  inherited;
+  FCount := 0;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TBase = class
+  public
+    procedure Reset;
+  end;
+
+  TDevice = class(TBase)
+  protected
+    FCount: Integer;
+  public
+    procedure Reset;
+  end;
+
+procedure TBase.Reset;
+begin
+  Writeln('reset');
+end;
+
+procedure TDevice.Reset;
+begin
+  inherited Reset;
+  FCount := 0;
+end;
+```
+
+## outputdebugstring
+
+OutputDebugString -- debug output left in code; remove it or guard with {$IFDEF DEBUG}.
+
+Debug output in a release reaches anyone who runs a debug viewer, and it costs time in a loop.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+unit Startup;
+
+interface
+
+procedure OpenSession;
+
+implementation
+
+uses
+  Winapi.Windows;
+
+procedure OpenSession;
+begin
+  OutputDebugString('session opened');
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Startup;
+
+interface
+
+procedure OpenSession;
+
+implementation
+
+uses
+  Winapi.Windows;
+
+procedure OpenSession;
+begin
+  {$IFDEF DEBUG}
+  OutputDebugString('session opened');
+  {$ENDIF}
+end;
+
+end.
+```
+
 ## report-memory-leaks-in-release
 
 ReportMemoryLeaksOnShutdown := True outside a positive DEBUG conditional ({$IFDEF DEBUG}, {$IFNDEF RELEASE}, {$IF DEFINED(DEBUG)}): the release build then shows the leak report to the customer. Guard it or assign DebugHook \<> 0

@@ -172,6 +172,278 @@ begin
 end;
 ```
 
+## hungarian-or-short-identifier
+
+Short or Hungarian-prefixed identifier
+
+A type prefix says what the variable holds, not what it is for, and goes stale when the type changes.
+
+Default: OFF, info. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+function Greeting(const AUser: string): string;
+var
+  strName: string;
+begin
+  strName := AUser.Trim;
+  Result := 'Hello ' + strName;
+end;
+```
+
+**Right**
+
+```pascal
+function Greeting(const AUser: string): string;
+var
+  Name: string;
+begin
+  Name := AUser.Trim;
+  Result := 'Hello ' + Name;
+end;
+```
+
+## identifier-case-mismatch
+
+A name is spelled in a different case from its declaration -- locals and parameters; with an index and the rule named (--rule, --enable) also every other name
+
+Delphi ignores case, readers and searches do not. A name spelled two ways looks like two names.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function Double(AValue: Integer): Integer;
+var
+  Total: Integer;
+begin
+  total := AValue * 2;
+  Result := total;
+end;
+```
+
+**Right**
+
+```pascal
+function Double(AValue: Integer): Integer;
+var
+  Total: Integer;
+begin
+  Total := AValue * 2;
+  Result := Total;
+end;
+```
+
+## is-prefix-not-boolean
+
+Routine named Is/Has/Can... does not return Boolean -- the name promises a yes/no answer.
+
+A name starting with Is asks a yes or no question. A caller does not expect a number.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function IsOpen(AHandle: Integer): Integer;
+begin
+  Result := AHandle;
+end;
+```
+
+**Right**
+
+```pascal
+function IsOpen(AHandle: Integer): Boolean;
+begin
+  Result := AHandle <> 0;
+end;
+```
+
+## local-field-prefix
+
+Local variable wears the field/param prefix
+
+By convention F marks a field and A a parameter. A local variable with that prefix makes the reader look for a field that does not exist.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function Total(const AValues: array of Integer): Integer;
+var
+  FSum, Value: Integer;
+begin
+  FSum := 0;
+  for Value in AValues do
+    Inc(FSum, Value);
+  Result := FSum;
+end;
+```
+
+**Right**
+
+```pascal
+function Total(const AValues: array of Integer): Integer;
+var
+  Sum, Value: Integer;
+begin
+  Sum := 0;
+  for Value in AValues do
+    Inc(Sum, Value);
+  Result := Sum;
+end;
+```
+
+**Delphi 5**
+
+for..in came with Delphi 2005; use an index loop before that.
+
+## local-var-casing
+
+Local variable name casing
+
+Delphi names are written in PascalCase. A name in lower case reads like a keyword or like code from another language.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function Area(AWidth, AHeight: Integer): Integer;
+var
+  result_value: Integer;
+begin
+  result_value := AWidth * AHeight;
+  Result := result_value;
+end;
+```
+
+**Right**
+
+```pascal
+function Area(AWidth, AHeight: Integer): Integer;
+var
+  ResultValue: Integer;
+begin
+  ResultValue := AWidth * AHeight;
+  Result := ResultValue;
+end;
+```
+
+## method-pascalcase
+
+Method/routine name casing
+
+Delphi routine names are written in PascalCase. Another style looks like code from a different library and is harder to search for.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function calc_total(ANet, ATax: Integer): Integer;
+begin
+  Result := ANet + ATax;
+end;
+```
+
+**Right**
+
+```pascal
+function CalcTotal(ANet, ATax: Integer): Integer;
+begin
+  Result := ANet + ATax;
+end;
+```
+
+## param-name-prefix
+
+Parameter name must carry one of the accepted prefixes (default p, A); a field-prefixed (F) parameter is always reported; Value, Source and Owner are exempt (param\_exempt)
+
+Without a prefix a parameter looks like a local variable or a field, and inside a method a property of the same name is easily hidden.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function Total(net, tax: Integer): Integer;
+begin
+  Result := net + tax;
+end;
+```
+
+**Right**
+
+```pascal
+function Total(ANet, ATax: Integer): Integer;
+begin
+  Result := ANet + ATax;
+end;
+```
+
+## property-accessor-name
+
+Property accessor is not named F\<Prop> / Get\<Prop> / Set\<Prop> -- the convention makes accessors findable
+
+A getter with the usual name is found at once. Another name makes the reader search for what the property reads.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TItem = class
+  private
+    FCaption: string;
+    function ReadTheCaption: string;
+  public
+    constructor Create(const ACaption: string);
+    property Caption: string read ReadTheCaption;
+  end;
+
+constructor TItem.Create(const ACaption: string);
+begin
+  inherited Create;
+  FCaption := ACaption;
+end;
+
+function TItem.ReadTheCaption: string;
+begin
+  Result := '[' + FCaption + ']';
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TItem = class
+  private
+    FCaption: string;
+    function GetCaption: string;
+  public
+    constructor Create(const ACaption: string);
+    property Caption: string read GetCaption;
+  end;
+
+constructor TItem.Create(const ACaption: string);
+begin
+  inherited Create;
+  FCaption := ACaption;
+end;
+
+function TItem.GetCaption: string;
+begin
+  Result := '[' + FCaption + ']';
+end;
+```
+
 ## reserved-word-casing
 
 Reserved words must be lowercase

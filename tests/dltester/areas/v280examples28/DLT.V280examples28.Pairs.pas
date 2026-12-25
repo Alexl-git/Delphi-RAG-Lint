@@ -100,6 +100,7 @@ uses
   DLT.Json,
   DLT.Paths,
   DLT.Process,
+  DLT.V280examples28.Repository,
   DLT.WorkDir;
 
 const
@@ -107,7 +108,7 @@ const
   WHOLE_PROGRAM: array[0..2] of string = ('unit-used-by-no-unit', 'unused-public-symbol', 'used-unit-not-resolvable');
   STUDIO = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';  { the installed Delphi, as in DLT.Fix.Common }
   COMPILE_TIMEOUT_MS = 240000;
-  WORKERS = 4;  { compilers at a time; more would starve the other test shards }
+  WORKERS = 2;  { compilers at a time; more would starve the other test shards }
   DB_NAME = 'example.sqlite';
   EXPLAINED = 'double-free';
   GOOD_FILE = '---~rule: a-rule~---~~# a-rule~~It matters.~~## Wrong~~```pascal~One;~```~~## Right~~```pascal~Two;~```~';
@@ -341,8 +342,9 @@ begin
     Main:= 'Example.dpr';
     TFile.WriteAllText(TPath.Combine(Folder, Main), 'program Example;'#13#10#13#10'uses' + Units + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
   end;
+  BuildExampleRepository(Folder);
   TDLEngine.Run(['index', '--project', TPath.Combine(Folder, Main), '--db', TPath.Combine(Folder, DB_NAME)], FWork);
-  var Args: TArray<string>:= ['lint-all', '--db', TPath.Combine(Folder, DB_NAME), '--json', '--library-db', 'none', '--config',
+  var Args: TArray<string>:= ['lint-all', '--db', TPath.Combine(Folder, DB_NAME), '--project', TPath.Combine(Folder, Main), '--json', '--library-db', 'none', '--config',
     ConfigFile(pExample), '--rules-dir', TDLPaths.Repo('rules')];
   var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args + ExtraRule(pExample), FWork).StdOut);
   Assert.IsTrue(Found.Parsed, 'lint-all gave no JSON for ' + pExample.Rule);

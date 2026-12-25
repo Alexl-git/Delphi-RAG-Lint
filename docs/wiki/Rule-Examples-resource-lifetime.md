@@ -772,6 +772,160 @@ begin
 end;
 ```
 
+## fresh-instance-as-argument
+
+Freshly created object passed to a parameter that the callee only reads (CWE-401)
+
+The object is created for the call and the routine only reads it. Nobody keeps a reference, so nobody can free it.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TNames = class
+  private
+    FCount: Integer;
+    FLast: string;
+  public
+    procedure Add(const AName: string);
+    property Count: Integer read FCount;
+    property Last: string read FLast;
+  end;
+
+procedure TNames.Add(const AName: string);
+begin
+  Inc(FCount);
+  FLast := AName;
+end;
+
+procedure Print(ANames: TNames);
+begin
+  Writeln(ANames.Count);
+end;
+
+procedure Run;
+begin
+  Print(TNames.Create);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TNames = class
+  private
+    FCount: Integer;
+    FLast: string;
+  public
+    procedure Add(const AName: string);
+    property Count: Integer read FCount;
+    property Last: string read FLast;
+  end;
+
+procedure TNames.Add(const AName: string);
+begin
+  Inc(FCount);
+  FLast := AName;
+end;
+
+procedure Print(ANames: TNames);
+begin
+  Writeln(ANames.Count);
+end;
+
+procedure Run;
+var
+  Names: TNames;
+begin
+  Names := TNames.Create;
+  try
+    Print(Names);
+  finally
+    Names.Free;
+  end;
+end;
+```
+
+## guarded-variable-reassigned
+
+The local variable a try .. finally frees is given another object inside the block: the first object is never freed, or the finally frees one the block did not create (CWE-401). Needs --db. Use a second variable
+
+The finally block frees only the object that the variable holds at the end. The first one is never freed.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  TNames = class
+  private
+    FCount: Integer;
+    FLast: string;
+  public
+    procedure Add(const AName: string);
+    property Count: Integer read FCount;
+    property Last: string read FLast;
+  end;
+
+procedure TNames.Add(const AName: string);
+begin
+  Inc(FCount);
+  FLast := AName;
+end;
+
+procedure Build;
+var
+  Names: TNames;
+begin
+  Names := TNames.Create;
+  try
+    Names.Add('a');
+    Names := TNames.Create;
+    Names.Add('b');
+  finally
+    Names.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TNames = class
+  private
+    FCount: Integer;
+    FLast: string;
+  public
+    procedure Add(const AName: string);
+    property Count: Integer read FCount;
+    property Last: string read FLast;
+  end;
+
+procedure TNames.Add(const AName: string);
+begin
+  Inc(FCount);
+  FLast := AName;
+end;
+
+procedure Build;
+var
+  Names: TNames;
+begin
+  Names := TNames.Create;
+  try
+    Names.Add('a');
+    Names.Add('b');
+  finally
+    Names.Free;
+  end;
+end;
+```
+
 ## handle-leak
 
 Windows handle is not closed
@@ -810,6 +964,130 @@ begin
       RaiseLastOSError;
   finally
     CloseHandle(Handle);
+  end;
+end;
+```
+
+## interface-object-mixing
+
+Object aliased into an interface AND manually freed in the same routine -- dual-handle double-free risk
+
+The interface releases the object when its last reference goes. A manual Free then destroys it a second time, or first.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  ILogger = interface
+    ['{4B1F6C3E-9A52-4E17-8D2B-6F0A1C7E5B93}']
+    procedure Log;
+  end;
+  TLogger = class(TInterfacedObject, ILogger)
+    procedure Log;
+  end;
+
+procedure TLogger.Log;
+begin
+  Writeln('x');
+end;
+
+procedure Run;
+var
+  Logger: TLogger;
+  Intf: ILogger;
+begin
+  Logger := TLogger.Create;
+  try
+    Intf := Logger;
+    Intf.Log;
+  finally
+    Logger.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  ILogger = interface
+    ['{4B1F6C3E-9A52-4E17-8D2B-6F0A1C7E5B93}']
+    procedure Log;
+  end;
+  TLogger = class(TInterfacedObject, ILogger)
+    procedure Log;
+  end;
+
+procedure TLogger.Log;
+begin
+  Writeln('x');
+end;
+
+procedure Run;
+var
+  Logger: ILogger;
+begin
+  Logger := TLogger.Create;
+  Logger.Log;
+end;
+```
+
+## interfaced-object-nil-leak
+
+Object reference of a TInterfacedObject descendant is set to nil while it holds a fresh instance -- an object reference holds no count, so nil releases nothing and the instance leaks
+
+An object reference does not count. Setting it to nil releases nothing, so the object is never destroyed.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  ILogger = interface
+    ['{4B1F6C3E-9A52-4E17-8D2B-6F0A1C7E5B93}']
+  end;
+  TLogger = class(TInterfacedObject, ILogger)
+  public
+    Level: Integer;
+  end;
+
+procedure Run;
+var
+  Logger: TLogger;
+begin
+  Logger := TLogger.Create;
+  try
+    Logger.Level := 1;
+  finally
+    Logger := nil;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  ILogger = interface
+    ['{4B1F6C3E-9A52-4E17-8D2B-6F0A1C7E5B93}']
+  end;
+  TLogger = class(TInterfacedObject, ILogger)
+  public
+    Level: Integer;
+  end;
+
+procedure Run;
+var
+  Logger: TLogger;
+begin
+  Logger := TLogger.Create;
+  try
+    Logger.Level := 1;
+  finally
+    Logger.Free;
   end;
 end;
 ```

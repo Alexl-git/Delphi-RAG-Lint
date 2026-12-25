@@ -166,6 +166,281 @@ object MainForm: TMainForm
 end
 ```
 
+## function-result-ignored
+
+Result of a same-unit function call is discarded
+
+The function only computes a value. Calling it without using the value does nothing, and the reader expects an effect.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function NextNumber(ANumber: Integer): Integer;
+begin
+  Result := ANumber + 1;
+end;
+
+procedure Advance(var ANumber: Integer);
+begin
+  NextNumber(ANumber);
+end;
+```
+
+**Right**
+
+```pascal
+function NextNumber(ANumber: Integer): Integer;
+begin
+  Result := ANumber + 1;
+end;
+
+procedure Advance(var ANumber: Integer);
+begin
+  ANumber := NextNumber(ANumber);
+end;
+```
+
+## hanging-handler
+
+Event-handler-shaped method bound in no form file and assigned or called nowhere in code
+
+The method looks like an event handler, but no event calls it. A button that lost its handler does nothing, and the code suggests that it works.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+unit Ex_hanging_handler;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearchForm = class(TForm)
+    btnClear: TButton;
+    procedure btnClearClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TSearchForm.btnClearClick(Sender: TObject);
+begin
+  Caption := 'Search';
+end;
+
+end.
+```
+
+```dfm
+object SearchForm: TSearchForm
+  object btnClear: TButton
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Ex_hanging_handler;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TSearchForm = class(TForm)
+    btnClear: TButton;
+    procedure btnClearClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TSearchForm.btnClearClick(Sender: TObject);
+begin
+  Caption := 'Search';
+end;
+
+end.
+```
+
+```dfm
+object SearchForm: TSearchForm
+  object btnClear: TButton
+    OnClick = btnClearClick
+  end
+end
+```
+
+## identical-then-else
+
+then and else branches are identical
+
+Both branches do the same, so the condition has no effect. Usually one branch was copied and not adapted.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+procedure AddShipping(AExpress: Boolean; var ATotal: Integer);
+begin
+  if AExpress then
+    Inc(ATotal, 5)
+  else
+    Inc(ATotal, 5);
+end;
+```
+
+**Right**
+
+```pascal
+procedure AddShipping(AExpress: Boolean; var ATotal: Integer);
+begin
+  if AExpress then
+    Inc(ATotal, 10)
+  else
+    Inc(ATotal, 5);
+end;
+```
+
+## identity-op
+
+Identity operation (x+0, x-0, x\*1, x div 1, x shl 0 ...) has no effect or is a constant -- drop it or write the intended value.
+
+Adding 0 or multiplying by 1 changes nothing. Often another value or constant was meant.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function Total(ANet, ATax: Integer): Integer;
+begin
+  Result := ANet + ATax * 1;
+end;
+```
+
+**Right**
+
+```pascal
+function Total(ANet, ATax: Integer): Integer;
+begin
+  Result := ANet + ATax;
+end;
+```
+
+## needless-exit
+
+Exit as the last statement of a routine does nothing -- remove it
+
+The routine ends there anyway. The reader looks for code after it that should be skipped.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+procedure Report(ACount: Integer);
+begin
+  Writeln(ACount);
+  Exit;
+end;
+```
+
+**Right**
+
+```pascal
+procedure Report(ACount: Integer);
+begin
+  Writeln(ACount);
+end;
+```
+
+## nonminimal-bool
+
+Negated comparison can be written without not: use \<> for not (A = B), = for not (A \<> B), A not in S for not (A in S).
+
+A negated comparison has to be turned around in the head. The direct operator says it at once.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+function IsOther(AId, ACurrent: Integer): Boolean;
+begin
+  Result := not (AId = ACurrent);
+end;
+```
+
+**Right**
+
+```pascal
+function IsOther(AId, ACurrent: Integer): Boolean;
+begin
+  Result := AId <> ACurrent;
+end;
+```
+
+## override-only-inherited
+
+Override that only calls inherited
+
+The override changes nothing. It has to be read, kept in step with the base class and stepped through while debugging.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+type
+  TBase = class
+  public
+    procedure Save; virtual;
+  end;
+  TOrder = class(TBase)
+  public
+    procedure Save; override;
+  end;
+
+procedure TBase.Save;
+begin
+  Writeln('saved');
+end;
+
+procedure TOrder.Save;
+begin
+  inherited;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TBase = class
+  public
+    procedure Save; virtual;
+  end;
+  TOrder = class(TBase)
+  end;
+
+procedure TBase.Save;
+begin
+  Writeln('saved');
+end;
+```
+
 ## redundant-as-tobject
 
 Redundant 'as TObject' cast - every Delphi object is already a TObject

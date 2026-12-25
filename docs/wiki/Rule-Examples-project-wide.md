@@ -1699,6 +1699,1420 @@ begin
 end;
 ```
 
+## finalization-after-dependency
+
+A finalization section reaches a global that a unit finalized earlier in the computed order tears down in its own finalization -- the read sees a freed object
+
+This unit is finalized after the report unit. Its call then reads a list that has already been freed.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Report in 'Report.pas',
+  Registry in 'Registry.pas';
+
+begin
+end.
+```
+
+```pascal
+unit Report;
+
+interface
+
+procedure Footer;
+
+implementation
+
+uses
+  System.Classes, Registry;
+
+var
+  Lines: TStringList;
+
+procedure Footer;
+begin
+  Writeln(Lines.Count);
+end;
+
+initialization
+  Lines := TStringList.Create;
+  Register;
+
+finalization
+  Lines.Free;
+
+end.
+```
+
+```pascal
+unit Registry;
+
+interface
+
+procedure Register;
+
+implementation
+
+uses
+  Report;
+
+procedure Register;
+begin
+  Writeln('registered');
+end;
+
+initialization
+
+finalization
+  Footer;
+
+end.
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Report in 'Report.pas',
+  Registry in 'Registry.pas';
+
+begin
+end.
+```
+
+```pascal
+unit Report;
+
+interface
+
+procedure Footer;
+
+implementation
+
+uses
+  System.Classes, Registry;
+
+var
+  Lines: TStringList;
+
+procedure Footer;
+begin
+  Writeln(Lines.Count);
+end;
+
+initialization
+  Lines := TStringList.Create;
+  Register;
+
+finalization
+  Lines.Free;
+
+end.
+```
+
+```pascal
+unit Registry;
+
+interface
+
+procedure Register;
+
+implementation
+
+procedure Register;
+begin
+  Writeln('registered');
+end;
+
+initialization
+
+finalization
+  Writeln('closed');
+
+end.
+```
+
+## form-no-ui-path
+
+A form of the program that no menu / click path from the main form reaches (forms-csv walker: unresolved). A form named in a class registry, factory or TFormClass array, looked up by name, declared in popupForms or shown from the .dpr is a possible caller and not reported; a form only a timer / action opens is not this rule. lint-all only
+
+No menu or button opens the form. It is created at every start and no user can ever see it.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Main in 'Main.pas' {FormMain},
+  About in 'About.pas' {AboutForm};
+
+begin
+  Application.CreateForm(TFormMain, FormMain);
+  Application.CreateForm(TAboutForm, AboutForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Main;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TFormMain = class(TForm)
+    btnAbout: TButton;
+    procedure btnAboutClick(Sender: TObject);
+  end;
+
+var
+  FormMain: TFormMain;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  About;
+
+procedure TFormMain.btnAboutClick(Sender: TObject);
+begin
+  AboutForm.Prepare;
+  Caption := 'About';
+end;
+
+end.
+```
+
+```dfm
+object FormMain: TFormMain
+  object btnAbout: TButton
+    OnClick = btnAboutClick
+  end
+end
+```
+
+```pascal
+unit About;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TAboutForm = class(TForm)
+  public
+    procedure Prepare;
+  end;
+
+var
+  AboutForm: TAboutForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TAboutForm.Prepare;
+begin
+  Tag := 1;
+end;
+
+end.
+```
+
+```dfm
+object AboutForm: TAboutForm
+end
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Main in 'Main.pas' {FormMain},
+  About in 'About.pas' {AboutForm};
+
+begin
+  Application.CreateForm(TFormMain, FormMain);
+  Application.CreateForm(TAboutForm, AboutForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Main;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TFormMain = class(TForm)
+    btnAbout: TButton;
+    procedure btnAboutClick(Sender: TObject);
+  end;
+
+var
+  FormMain: TFormMain;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  About;
+
+procedure TFormMain.btnAboutClick(Sender: TObject);
+begin
+  AboutForm.Prepare;
+  AboutForm.ShowModal;
+end;
+
+end.
+```
+
+```dfm
+object FormMain: TFormMain
+  object btnAbout: TButton
+    OnClick = btnAboutClick
+  end
+end
+```
+
+```pascal
+unit About;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TAboutForm = class(TForm)
+  public
+    procedure Prepare;
+  end;
+
+var
+  AboutForm: TAboutForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TAboutForm.Prepare;
+begin
+  Tag := 1;
+end;
+
+end.
+```
+
+```dfm
+object AboutForm: TAboutForm
+end
+```
+
+## global-only-uses-edge
+
+A global variable is the ONLY link from one unit to another -- relocating it (or injecting it, when it is interface-typed) deletes the uses edge
+
+One global variable is all that ties the two units together. Passing the value in removes the dependency, and the routine can be tested alone.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+unit Settings;
+
+interface
+
+var
+  RetryLimit: Integer = 3;
+
+implementation
+
+end.
+```
+
+```pascal
+unit Sender;
+
+interface
+
+function MayRetry(AAttempt: Integer): Boolean;
+
+implementation
+
+uses
+  Settings;
+
+function MayRetry(AAttempt: Integer): Boolean;
+begin
+  Result := AAttempt < RetryLimit;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+unit Sender;
+
+interface
+
+function MayRetry(AAttempt, ARetryLimit: Integer): Boolean;
+
+implementation
+
+function MayRetry(AAttempt, ARetryLimit: Integer): Boolean;
+begin
+  Result := AAttempt < ARetryLimit;
+end;
+
+end.
+```
+
+## global-set-in-initialization-never-freed
+
+A unit's initialization sets its own global to a new object and no source that names the variable frees it -- it lives to process exit and shows in every leak report
+
+The object lives until the process ends and shows up in every leak report. Real leaks are then hard to find among the expected ones.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit NameCache;
+
+interface
+
+type
+  TCache = class
+  end;
+
+var
+  Cache: TCache;
+
+implementation
+
+initialization
+  Cache := TCache.Create;
+end.
+```
+
+**Right**
+
+```pascal
+unit NameCache;
+
+interface
+
+type
+  TCache = class
+  end;
+
+var
+  Cache: TCache;
+
+implementation
+
+initialization
+  Cache := TCache.Create;
+
+finalization
+  Cache.Free;
+end.
+```
+
+## god-class
+
+Class has too many members/responsibilities
+
+A class that stores, calculates, prints and sends does too much. Every change touches it, and no part of it can be used or tested alone.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+type
+  TInvoiceManager = class
+  public
+    procedure LoadFromDatabase;
+    procedure SaveToDatabase;
+    procedure CalculateTaxes;
+    procedure ValidateCustomer;
+    procedure PrintInvoice;
+    procedure SendByMail;
+    procedure ExportToCsv;
+    // ... and thirty more methods, each with its own fields
+  end;
+```
+
+**Right**
+
+```pascal
+type
+  TInvoiceCalculator = class
+  public
+    procedure CalculateTaxes;
+  end;
+
+  TInvoiceStore = class
+  public
+    procedure Load;
+    procedure Save;
+  end;
+
+  TInvoiceSender = class
+  public
+    procedure SendByMail;
+  end;
+```
+
+## heavy-initialization
+
+An initialization section reaches the file system, the registry, the network, a database or a dialog -- it can fail or block before the application has an exception handler or a window
+
+Initialization runs before the program has a window or a handler. A failure there ends the start without a readable message.
+
+Default: ON, hint. The code uses `System.IOUtils`.
+
+**Wrong**
+
+```pascal
+unit LogSetup;
+
+interface
+
+implementation
+
+uses
+  System.IOUtils;
+
+initialization
+  TDirectory.CreateDirectory('logs');
+end.
+```
+
+**Right**
+
+```pascal
+unit LogSetup;
+
+interface
+
+procedure PrepareLog;
+
+implementation
+
+uses
+  System.IOUtils;
+
+procedure PrepareLog;
+begin
+  TDirectory.CreateDirectory('logs');
+end;
+
+end.
+```
+
+## ifdef-undefined-symbol
+
+IFDEF/IFNDEF/defined() tests a symbol no build of the project defines -- dead branch, usually a typo
+
+No build defines this symbol, so the branch is never compiled. Usually the name is mistyped.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+procedure Start;
+begin
+  {$IFDEF DEUBG}
+  Writeln('debug build');
+  {$ENDIF}
+end;
+```
+
+**Right**
+
+```pascal
+procedure Start;
+begin
+  {$IFDEF DEBUG}
+  Writeln('debug build');
+  {$ENDIF}
+end;
+```
+
+## init-order-hazard
+
+An initialization section reaches a global that a unit initializing later in the computed order sets in its own initialization -- works by accident in one uses order, reads an unset variable in another
+
+The two units use each other, and the value is set by the one that starts later. The log reads an empty folder.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Settings in 'Settings.pas',
+  Log in 'Log.pas';
+
+begin
+  Touch;
+end.
+```
+
+```pascal
+unit Settings;
+
+interface
+
+function Folder: string;
+
+implementation
+
+uses
+  Log;
+
+var
+  Path: string;
+
+function Folder: string;
+begin
+  Touch;
+  Result := Path;
+end;
+
+initialization
+  Path := 'data';
+
+end.
+```
+
+```pascal
+unit Log;
+
+interface
+
+procedure Touch;
+
+implementation
+
+uses
+  Settings;
+
+procedure Touch;
+begin
+  Writeln('log');
+end;
+
+initialization
+  Writeln(Folder);
+
+end.
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Settings in 'Settings.pas',
+  Log in 'Log.pas';
+
+begin
+  Touch;
+end.
+```
+
+```pascal
+unit Settings;
+
+interface
+
+function Folder: string;
+
+implementation
+
+var
+  Path: string;
+
+function Folder: string;
+begin
+  Result := Path;
+end;
+
+initialization
+  Path := 'data';
+
+end.
+```
+
+```pascal
+unit Log;
+
+interface
+
+procedure Touch;
+
+implementation
+
+uses
+  Settings;
+
+procedure Touch;
+begin
+  Writeln('log');
+end;
+
+initialization
+  Writeln(Folder);
+
+end.
+```
+
+## interface-holder-of-non-refcounted
+
+An interface variable is assigned a TComponent-like object: \_AddRef does nothing, so the holder keeps nothing alive and dangles once the owner frees the object; needs a 1.44 index (ref\_types)
+
+A component is not reference counted. The interface does not keep it alive and points to freed memory after the owner is gone.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  INamed = interface
+    ['{2C8E5A10-7B34-4D9F-A1C6-5E02B9D4F7A8}']
+  end;
+  TWidget = class(TComponent, INamed)
+  end;
+
+procedure Run;
+var
+  Owner: TComponent;
+  Named: INamed;
+begin
+  Owner := TComponent.Create(nil);
+  try
+    Named := TWidget.Create(Owner);
+  finally
+    Owner.Free;
+  end;
+  Writeln(Assigned(Named));
+end;
+```
+
+**Right**
+
+```pascal
+type
+  INamed = interface
+    ['{2C8E5A10-7B34-4D9F-A1C6-5E02B9D4F7A8}']
+  end;
+  TWidget = class(TComponent, INamed)
+  end;
+
+procedure Run;
+var
+  Owner: TComponent;
+  Widget: TWidget;
+begin
+  Owner := TComponent.Create(nil);
+  try
+    Widget := TWidget.Create(Owner);
+    Writeln(Widget.ComponentCount);
+  finally
+    Owner.Free;
+  end;
+end;
+```
+
+## interface-reference-cycle
+
+Interface reference cycle (ARC leak)
+
+Parent and child hold each other. Neither reference count reaches zero, so both stay in memory.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  IChild = interface;
+
+  IParent = interface
+    ['{9A1F3C22-4E7B-4D10-8B55-0C6E2A9D7F31}']
+    procedure Add(const AChild: IChild);
+  end;
+
+  IChild = interface
+    ['{6D0B8E47-1A2C-4F95-9E03-7B4C5D8A2E16}']
+  end;
+
+  TParent = class(TInterfacedObject, IParent)
+  private
+    FChild: IChild;
+  public
+    procedure Add(const AChild: IChild);
+  end;
+
+  TChild = class(TInterfacedObject, IChild)
+  private
+    FParent: IParent;
+  public
+    constructor Create(const AParent: IParent);
+  end;
+
+procedure TParent.Add(const AChild: IChild);
+begin
+  FChild := AChild;
+end;
+
+constructor TChild.Create(const AParent: IParent);
+begin
+  inherited Create;
+  FParent := AParent;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  IChild = interface;
+
+  IParent = interface
+    ['{9A1F3C22-4E7B-4D10-8B55-0C6E2A9D7F31}']
+    procedure Add(const AChild: IChild);
+  end;
+
+  IChild = interface
+    ['{6D0B8E47-1A2C-4F95-9E03-7B4C5D8A2E16}']
+  end;
+
+  TParent = class(TInterfacedObject, IParent)
+  private
+    FChild: IChild;
+  public
+    procedure Add(const AChild: IChild);
+  end;
+
+  TChild = class(TInterfacedObject, IChild)
+  private
+    [weak]
+    FParent: IParent;
+  public
+    constructor Create(const AParent: IParent);
+  end;
+
+procedure TParent.Add(const AChild: IChild);
+begin
+  FChild := AChild;
+end;
+
+constructor TChild.Create(const AParent: IParent);
+begin
+  inherited Create;
+  FParent := AParent;
+end;
+```
+
+## is-always-true
+
+x is T where the static type of x already descends from T: the test only asks whether x is nil; needs a 1.44 index (ref\_types)
+
+Every circle is a shape, so the test only asks whether the reference is nil. Probably another class was meant.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TShape = class
+  end;
+  TCircle = class(TShape)
+  end;
+
+function IsShape(ACircle: TCircle): Boolean;
+begin
+  Result := ACircle is TShape;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TShape = class
+  end;
+  TCircle = class(TShape)
+  end;
+
+function IsShape(ACircle: TCircle): Boolean;
+begin
+  Result := Assigned(ACircle);
+end;
+```
+
+## is-never-true
+
+x is T that no object can answer yes to: two classes where neither descends from the other, or a sealed class against an interface it does not implement; the branch is dead. Proof only: both ancestries followed to the end; needs a 1.44 index (ref\_types), and a 1.46 parse for sealed
+
+The two classes are unrelated, so no object is both. The branch behind the test never runs.
+
+Default: OFF, warning. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+type
+  IPrintable = interface
+    ['{7D2A9C41-3E58-4B0A-9F16-8C5D1E2B4A70}']
+    procedure Print;
+  end;
+  TInvoice = class sealed
+  end;
+
+function CanPrint(AInvoice: TInvoice): Boolean;
+begin
+  Result := AInvoice is IPrintable;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  IPrintable = interface
+    ['{7D2A9C41-3E58-4B0A-9F16-8C5D1E2B4A70}']
+    procedure Print;
+  end;
+  TInvoice = class sealed(TInterfacedObject, IPrintable)
+    procedure Print;
+  end;
+
+procedure TInvoice.Print;
+begin
+  Writeln('invoice');
+end;
+
+function CanPrint(AInvoice: TObject): Boolean;
+begin
+  Result := Supports(AInvoice, IPrintable);
+end;
+```
+
+## layering-violation
+
+Unit dependency crosses an architectural layer
+
+A lower layer that uses a form can no longer be built, tested or reused without the user interface.
+
+Default: ON, warning.
+
+**Wrong**
+
+```text
+unit OrderStore;        // data layer
+uses
+  OrderForm;            // user interface layer
+```
+
+**Right**
+
+```text
+unit OrderStore;        // data layer
+type
+  TOrderChanged = procedure(AOrderId: Integer) of object;
+// The form assigns the event; the data layer does not know the form.
+```
+
+## lookup-source-filtered
+
+A lookup field (a field-repository row with a DESTTABLE) takes its values from a dataset that may not hold every row of the table -- it has parameters, a master link, Filtered = True, a WHERE or a filter set in code, or the code proof is in doubt. DL never picks such a holder itself; the owner names it (the field's LookupDataSet or LOOKUP\_DATASET) and accepts the warning with a dl:ok lookup-source-filtered review on the field declaration (repo lookup-source prints the marker). OFF by default; needs the project index and a field repository (fieldRepository setting)
+
+A lookup field reads its choices from a dataset that shows only a part of the table. Stored values outside that part appear empty.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```sql
+SELECT ID, NAME FROM CUSTOMERS WHERE REGION = :REGION
+```
+
+**Right**
+
+```sql
+SELECT ID, NAME FROM CUSTOMERS
+```
+
+## member-could-be-private
+
+Public member is only referenced inside its own unit; it could be private
+
+A public member is a promise to other units. Nobody else uses this one, but everybody has to assume that somebody does.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+type
+  TCounter = class
+  public
+    procedure Check;
+    procedure Run;
+  end;
+
+procedure TCounter.Check;
+begin
+  Writeln('check');
+end;
+
+procedure TCounter.Run;
+begin
+  Check;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TCounter = class
+  private
+    procedure Check;
+  public
+    procedure Run;
+  end;
+
+procedure TCounter.Check;
+begin
+  Writeln('check');
+end;
+
+procedure TCounter.Run;
+begin
+  Check;
+end;
+```
+
+## nullable-read-as-value
+
+A nullable column read through AsInteger / AsFloat / AsDateTime / AsBoolean with no IsNull check in the routine: NULL reads as 0, False or 1899-12-30 (field repository)
+
+A NULL in the column is read as 0. A missing value and a real zero can no longer be told apart.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```text
+  Discount := Query.FieldByName('DISCOUNT').AsFloat;
+```
+
+**Right**
+
+```text
+  if Query.FieldByName('DISCOUNT').IsNull then
+    Discount := DefaultDiscount
+  else
+    Discount := Query.FieldByName('DISCOUNT').AsFloat;
+```
+
+## opaque-to-analysis
+
+A routine whose calls that do not provably leave the project are predominantly unresolvable -- impact analysis, call trees and dead-code detection are blind inside it. A fact about the limits of the index, not a defect; needs the library index
+
+When the target of most calls cannot be found, impact analysis and search for dead code are blind for this routine.
+
+Default: OFF, info.
+
+**Wrong**
+
+```text
+procedure Run(const AObject: Variant);
+begin
+  AObject.Prepare;
+  AObject.Execute;
+  AObject.Finish;
+end;
+```
+
+**Right**
+
+```text
+procedure Run(const AJob: IJob);
+begin
+  AJob.Prepare;
+  AJob.Execute;
+  AJob.Finish;
+end;
+```
+
+## override-changes-default-param
+
+An override, or the implementation of an interface method, declares another default value for a parameter -- the value a call passes then depends on the type of the variable
+
+The default comes from the declared type of the variable, not from the object. The same method then gets another value depending on how it is called.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  TBase = class
+  public
+    procedure Print(ACopies: Integer = 1); virtual;
+  end;
+  TLabel = class(TBase)
+  public
+    procedure Print(ACopies: Integer = 2); override;
+  end;
+
+procedure TBase.Print(ACopies: Integer);
+begin
+  Writeln(ACopies);
+end;
+
+procedure TLabel.Print(ACopies: Integer);
+begin
+  Writeln('label ', ACopies);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TBase = class
+  public
+    procedure Print(ACopies: Integer = 1); virtual;
+  end;
+  TLabel = class(TBase)
+  public
+    procedure Print(ACopies: Integer = 1); override;
+  end;
+
+procedure TBase.Print(ACopies: Integer);
+begin
+  Writeln(ACopies);
+end;
+
+procedure TLabel.Print(ACopies: Integer);
+begin
+  Writeln('label ', ACopies);
+end;
+```
+
+## param-type-mismatch
+
+A ParamByName accessor of another kind than the column the SQL binds the parameter to, or one that truncates the value it is given
+
+The parameter is set with an accessor of another type than the column. The value is converted, cut off or rejected by the database.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```text
+  Query.SQL.Text := 'UPDATE ORDERS SET TOTAL = :TOTAL';   // TOTAL NUMERIC(12,2)
+  Query.ParamByName('TOTAL').AsInteger := Trunc(Total);
+```
+
+**Right**
+
+```text
+  Query.SQL.Text := 'UPDATE ORDERS SET TOTAL = :TOTAL';
+  Query.ParamByName('TOTAL').AsCurrency := Total;
+```
+
+## parameter-type-too-wide
+
+A class-typed parameter whose routine uses only members an ancestor of the declared type already declares, proved by the narrow-param plan (not virtual, overloaded, published or an interface method; every use is a member read or call or a nil test): it could be declared as that ancestor, so callers are not tied to the wider type. Reports exactly the fixes of narrow-param --all --plan; the refusals are not findings. Skips library code, overrides, interface methods, published / form-bound handlers and routines taken as a method pointer. ON since 1.52, with an autofix through the compile gate; one dl:ok on the routine line reviews it
+
+The routine asks for more than it uses. Callers with another kind of list cannot use it.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TStore = class
+  private
+    FCount: Integer;
+  public
+    constructor Create(ACount: Integer);
+    property Count: Integer read FCount;
+  end;
+  TNamedStore = class(TStore)
+  private
+    FName: string;
+  public
+    property Name: string read FName write FName;
+  end;
+
+constructor TStore.Create(ACount: Integer);
+begin
+  inherited Create;
+  FCount := ACount;
+end;
+
+function Size(AStore: TNamedStore): Integer;
+begin
+  Result := AStore.Count;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TStore = class
+  private
+    FCount: Integer;
+  public
+    constructor Create(ACount: Integer);
+    property Count: Integer read FCount;
+  end;
+
+constructor TStore.Create(ACount: Integer);
+begin
+  inherited Create;
+  FCount := ACount;
+end;
+
+function Size(AStore: TStore): Integer;
+begin
+  Result := AStore.Count;
+end;
+```
+
+## platform-divergent-define
+
+A conditional symbol tested by IFDEF/IFNDEF/defined() is defined for one platform (Win32/Win64) of a config and not the other -- the two builds compile different code
+
+A symbol defined for one platform only makes the two builds compile different code. The difference shows on the platform nobody tests.
+
+Default: ON, warning.
+
+**Wrong**
+
+```text
+  <PropertyGroup Condition="'$(Platform)'=='Win32'">
+    <DCC_Define>USE_AUDIT;$(DCC_Define)</DCC_Define>
+  </PropertyGroup>
+```
+
+**Right**
+
+```text
+  <PropertyGroup Condition="'$(Base)'!=''">
+    <DCC_Define>USE_AUDIT;$(DCC_Define)</DCC_Define>
+  </PropertyGroup>
+```
+
+## property-getter-with-effect
+
+A property's read accessor is a method with a PROVEN self-field or global write (lazy initialisers and memos exempt) -- reading a property should not change state
+
+Reading a property changes the object. A debugger watch or a second read gives another result.
+
+Default: ON, info.
+
+**Wrong**
+
+```pascal
+type
+  TTicket = class
+  private
+    FNumber: Integer;
+    function GetNumber: Integer;
+  public
+    property Number: Integer read GetNumber;
+  end;
+
+function TTicket.GetNumber: Integer;
+begin
+  Inc(FNumber);
+  Result := FNumber;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TTicket = class
+  private
+    FNumber: Integer;
+  public
+    function TakeNumber: Integer;
+    property Number: Integer read FNumber;
+  end;
+
+function TTicket.TakeNumber: Integer;
+begin
+  Inc(FNumber);
+  Result := FNumber;
+end;
+```
+
+## query-name-with-effect
+
+A Get\*/Is\*/Has\*/Find\*/Can\*/Should\* function has a PROVEN escaping effect (writes a field, global state or frees storage) -- a question that also changes something
+
+A name that starts with Is promises a question. Calling it twice should not change anything.
+
+Default: OFF, info.
+
+**Wrong**
+
+```pascal
+type
+  TDoor = class
+  private
+    FChecks: Integer;
+    FOpen: Boolean;
+  public
+    procedure Open;
+    procedure Reset;
+    function IsOpen: Boolean;
+  end;
+
+procedure TDoor.Open;
+begin
+  FOpen := True;
+end;
+
+procedure TDoor.Reset;
+begin
+  FOpen := False;
+  FChecks := 0;
+end;
+
+function TDoor.IsOpen: Boolean;
+begin
+  Inc(FChecks);
+  Result := FOpen;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TDoor = class
+  private
+    FOpen: Boolean;
+  public
+    procedure Open;
+    procedure Reset;
+    function IsOpen: Boolean;
+  end;
+
+procedure TDoor.Open;
+begin
+  FOpen := True;
+end;
+
+procedure TDoor.Reset;
+begin
+  FOpen := False;
+end;
+
+function TDoor.IsOpen: Boolean;
+begin
+  Result := FOpen;
+end;
+```
+
+## quit-from-thread
+
+Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM\_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref\_types) and the library index
+
+PostQuitMessage ends the message loop of the calling thread only. Called in a task, the application keeps running.
+
+Default: OFF, warning. The code uses `System.SysUtils, System.Classes, System.Threading, Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+procedure StopLater(const AOnError: TProc<string>);
+begin
+  TTask.Run(
+    procedure
+    begin
+      try
+        PostQuitMessage(0);
+      except
+        on E: Exception do
+          AOnError(E.Message);
+      end;
+    end);
+end;
+```
+
+**Right**
+
+```pascal
+procedure StopLater(const AOnError: TProc<string>);
+begin
+  TTask.Run(
+    procedure
+    begin
+      try
+        TThread.Queue(nil,
+          procedure
+          begin
+            PostQuitMessage(0);
+          end);
+      except
+        on E: Exception do
+          AOnError(E.Message);
+      end;
+    end);
+end;
+```
+
 ## read-never-assigned
 
 A field or global variable is read but nothing in the project assigns or creates it -- every read sees 0 / nil / empty. Writes through a hard cast T(X).F, an out / var argument, SetLength / Inc, a property write accessor, with, @, an initialiser, absolute or an initialization section count; published, default-section (DFM-streamed) and record fields and typed constants are never reported

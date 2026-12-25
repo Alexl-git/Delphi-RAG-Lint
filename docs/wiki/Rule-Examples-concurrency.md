@@ -74,6 +74,72 @@ begin
 end;
 ```
 
+## monitor-wait-not-in-loop
+
+TMonitor.Wait or a TConditionVariableCS / TConditionVariableMutex WaitFor with no while / repeat around it: a spurious or timed-out wake-up goes on as if the condition held
+
+A wait can end without the awaited event, after a timeout or a spurious wake-up. The condition has to be tested again.
+
+Default: OFF, warning. The code uses `Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+type
+  TQueue = class
+  private
+    FCount: Integer;
+  public
+    procedure Clear;
+    procedure WaitForItem;
+  end;
+
+procedure TQueue.Clear;
+begin
+  FCount := 0;
+end;
+
+procedure TQueue.WaitForItem;
+begin
+  TMonitor.Enter(Self);
+  try
+    if FCount = 0 then
+      TMonitor.Wait(Self, INFINITE);
+  finally
+    TMonitor.Exit(Self);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TQueue = class
+  private
+    FCount: Integer;
+  public
+    procedure Clear;
+    procedure WaitForItem;
+  end;
+
+procedure TQueue.Clear;
+begin
+  FCount := 0;
+end;
+
+procedure TQueue.WaitForItem;
+begin
+  TMonitor.Enter(Self);
+  try
+    while FCount = 0 do
+      TMonitor.Wait(Self, INFINITE);
+  finally
+    TMonitor.Exit(Self);
+  end;
+end;
+```
+
 ## object-freed-while-task-runs
 
 A local object used by the code of a TTask or an anonymous thread is freed by the routine that started it, with no wait in between: the code can run after the Free (CWE-416). Needs --db
