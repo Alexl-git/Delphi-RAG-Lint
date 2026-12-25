@@ -27,7 +27,7 @@ type
 
   /// <summary>Answers which bodies of the unit a place of thread code calls.</summary>
   /// <remarks>Holds nodes of the parse cache: use it while the lint of the file runs. Not thread-safe.</remarks>
-  TThreadReach = class
+  TThreadReach = class  // dl:ok high-response@ee2c -- REVIEWED 2026-12-25 RULES29: one resolver for every form of a call, split into a method per form; the count is the index and tree reads they need
   strict private
     FCtx: TV151FileCtx;
     FFile: TThrbFile;
