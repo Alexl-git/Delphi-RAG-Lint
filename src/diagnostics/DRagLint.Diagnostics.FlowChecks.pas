@@ -7620,7 +7620,8 @@ var
             the caller before the call, so an unset one holds '' / nil, never garbage -- the same exemption
             function-result-not-set makes for a managed Result. }
           if (V.Kind = vkParamOut) and (not ExitVal.Must[I]) and (not TryFn)
-             and not IsManagedType(V.TypeText, AStore, AFileId) then
+             and not IsManagedType(V.TypeText, AStore, AFileId)
+             and not StartsAsEmptyArray(V.TypeText, AStore, ALibStore, AFileId) then
           begin
             { 2.8 PREC28-B: an untyped out parameter is a buffer; how much of it is filled is told by a count }
             if ExitVal.May[I] and (Trim(V.TypeText) = '') then Continue;
