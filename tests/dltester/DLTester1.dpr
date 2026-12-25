@@ -1241,7 +1241,9 @@ uses
   DLT.Area.V270newrulea in 'areas\v270newrulea\DLT.Area.V270newrulea.pas',
   DLT.V270newrulea.Rules in 'areas\v270newrulea\DLT.V270newrulea.Rules.pas',
   DLT.Area.V270claims27a in 'areas\v270claims27a\DLT.Area.V270claims27a.pas',
-  DLT.V270claims27a.Claims in 'areas\v270claims27a\DLT.V270claims27a.Claims.pas';
+  DLT.V270claims27a.Claims in 'areas\v270claims27a\DLT.V270claims27a.Claims.pas',
+  DLT.Area.V270Fonts27 in 'areas\v270fonts27\DLT.Area.V270Fonts27.pas',
+  DLT.V270Fonts27.Report in 'areas\v270fonts27\DLT.V270Fonts27.Report.pas';
 
 const
   EXIT_FAILED = 1;

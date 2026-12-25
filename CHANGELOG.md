@@ -10,6 +10,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Six more read-only MCP tools: `uses_audit`, `unit_cycles`, `call_tree`, `type_ancestors`, `helpers_of` and `happens_before`.
 - `mcp-config --home-dir <folder>` wins over the environment variable `CLAUDE_CONFIG_DIR`; it was ignored for Claude Code when the variable was set.
 - `ask` takes a bare routine or form name for `who-calls`, `what-it-calls`, `path`, `touches-tables` and `event-wiring`; a name that one symbol has read "is not in this index". A name of several symbols is refused with the candidates and their places. The case of a name no longer matters in any question that resolves a symbol.
+- **A file that another program holds open no longer ends a command or shortens an answer in silence.** Reading waits a moment and tries again. A source file that stays locked is named on stderr and in `--json`, and the rest is done; a locked settings file stops the run with `error[unreadable-settings]`, exit code 2, before anything is linted. In a sweep of 105 command lines with 7 kinds of locked files, 91 runs ended with an internal error before and 6 answered short without a word. **`index` gives exit code 2 (it was 3) when a file was locked.**
+- `register-project` works on a manifest that is empty or has no `indexes` part.
 
 ### Lint
 - **New rule `user-input-inside-transaction`, OFF by default**: `Application.ProcessMessages`, a message box or a modal form lets the user click while a FireDAC, IBX, dbExpress, ADO or BDE transaction is open, directly or up to 5 calls deep. The open range follows the control flow, so a call after `Rollback` or `Commit` is no finding; code that never runs (`if False then`) and routines that run on a worker thread only are silent. The message shows the calls and where the transaction started. Runs in `lint-all`. Opt-in: nearly all findings on real code came from one program, so it is not measured widely enough to be on.
@@ -30,6 +32,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `win64-pointer-cast` reports `Integer(AnObject)` as well.
 - `unsafe-typecast-without-is` (OFF by default): an `is` test counts for its own routine only. One `Sender is TButton` no longer silences the casts of every other handler in the unit.
 - Each claim about what the rules find is now proven by a test project of 76 claims with correct and incorrect code (`tests\lint-project\claims`), including the known misses.
+- `field-name-prefix` works again: a flag that was never set kept it silent on classes, so expect findings. `nil-comparison` skips a dynamic array and knows inline variables of every block; `middle-man` skips test classes; `local-var-casing` accepts `lName` in a unit that uses that prefix throughout.
+- `createprocess-unquoted-path`, `sql-injection-concat`, `speculative-generality` and `object-leak` report fewer correct lines; `object-leak` finds a base class again when an object is created in a `with`.
+
+### Reports
+- **New: `font-report` lists the fonts a project sets**, with the units, places, sizes and styles, and per unit its fonts. It reads text and binary `.dfm` files and the code, needs no index, and works for a project that has only a `.dpr`. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only. `--html` writes one page: select a font, then a unit, then a place to open the source. A font the source does not tell is listed as computed, copied or without a name. Not read: `CreateFont` calls and `.fmx` forms.
+- `sbom --fonts` lists the same fonts as external components: needed, not delivered. The document is then CycloneDX 1.7, because 1.6 has no field for it. drag-lint does not know the licence of a font.
 
 ### ORM generator
 - `repo update-orm` names every field that an `Initialize` it leaves as it is does not set: an object that is used again keeps the old value there. The written units and the exit codes are unchanged.
@@ -45,6 +53,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - When WebView2 is installed but does not start, the chart window shows the reason the viewer gives, and the chart opens in the browser.
 - The question for a target in the Reports menu, and three other dialogs, showed their text squeezed into a narrow column.
 - Reports on a unit that no index covers offer to register the active project and to build its index.
+- Dialogs of the plugin follow the resolution of the screen (150 % and more).
+- When several indexes cover the unit in the editor, the one of the active project is used.
+- **DL Console shows charts in its own window** (tab Charts), and the tab Current file gathers what the index knows of one unit. `dl-console --show "<command>"` lets another program show an answer there; only commands and flags that read are accepted.
 
 ### Parallel runs and saved files
 - `index --all --jobs N` into an output folder that does not exist yet no longer loses a section when two processes make the folder at the same moment.

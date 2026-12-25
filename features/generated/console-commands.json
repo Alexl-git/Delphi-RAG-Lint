@@ -11235,7 +11235,7 @@
       "about": "Writes a CycloneDX 1.6 JSON software bill of materials for a project from its index: the application, its library components and their dependencies",
       "wikiPage": "sbom",
       "usage": "sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]",
-      "summary": "[--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]\n[--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>]\nCycloneDX 1.6 JSON software bill of materials from the project index (source closure).\nOne component per unit group: every unit of the project index, each unit its uses rows reach in a\nlibrary index (transitively), and each used unit with no source. The catalogue\nrules\\sbom-libraries.json (edit it, or --catalogue) gives supplier, name, version, licence, purl;\na group with no row is listed with the supplier \"unknown supplier\", never dropped (NOTE on stderr).\nmetadata.component = the application; --app-version states its version, --exe adds the SHA-512 of\nthe delivered file. dependencies = uses edges between the groups. Read-only.\n--map reads a DETAILED linker map (DCC_MapFile=3, \"Detailed map of segments\") and marks every\ncomponent drag-lint:linked = yes|partial|no with one linkedUnit / notLinkedUnit per unit; a unit\nthe map does not name is reported as not linked, never dropped; units only the map names are\nlisted in the metadata. --bsi adds the BSI TR-03183-2 fields (--creator / --creator-email = the\nSBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be\nfilled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).\nLimits, stated in the document (compositions \"incomplete\", drag-lint:sbom:scope): runtime packages\nand DLLs are not listed. --library-db none = direct uses only.\n--vex reads {\"vulnerabilities\": [{\"id\", \"source\": {\"name\", \"url\"}, \"description\", \"routines\": [\"Unit.Routine\"]}]}\nand writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the\nroutine by name in the closure (own body excluded), or every reference sits in a library routine the\ncaller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not\nlink its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.\nExit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;\n2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.",
+      "summary": "[--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]\n[--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>] [--fonts]\nCycloneDX 1.6 JSON software bill of materials from the project index (source closure).\nOne component per unit group: every unit of the project index, each unit its uses rows reach in a\nlibrary index (transitively), and each used unit with no source. The catalogue\nrules\\sbom-libraries.json (edit it, or --catalogue) gives supplier, name, version, licence, purl;\na group with no row is listed with the supplier \"unknown supplier\", never dropped (NOTE on stderr).\nmetadata.component = the application; --app-version states its version, --exe adds the SHA-512 of\nthe delivered file. dependencies = uses edges between the groups. Read-only.\n--map reads a DETAILED linker map (DCC_MapFile=3, \"Detailed map of segments\") and marks every\ncomponent drag-lint:linked = yes|partial|no with one linkedUnit / notLinkedUnit per unit; a unit\nthe map does not name is reported as not linked, never dropped; units only the map names are\nlisted in the metadata. --bsi adds the BSI TR-03183-2 fields (--creator / --creator-email = the\nSBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be\nfilled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).\nLimits, stated in the document (compositions \"incomplete\", drag-lint:sbom:scope): runtime packages\nand DLLs are not listed. --library-db none = direct uses only.\n--vex reads {\"vulnerabilities\": [{\"id\", \"source\": {\"name\", \"url\"}, \"description\", \"routines\": [\"Unit.Routine\"]}]}\nand writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the\nroutine by name in the closure (own body excluded), or every reference sits in a library routine the\ncaller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not\nlink its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.\n--fonts lists each font the forms and the code set (font-report) as a component of type file with isExternal = true:\nthe application needs it and does not deliver it. isExternal exists from CycloneDX 1.7 on, so the document is then 1.7.\ndrag-lint does not know the licence of a font.\nExit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;\n2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.",
       "params": [
         {
           "name": "--project",
@@ -12789,6 +12789,65 @@
           "alternatives": [
             ["--json"],
             ["--format"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "font-report",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "font-report",
+      "title": "font-report",
+      "about": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through",
+      "wikiPage": "font-report",
+      "usage": "font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]",
+      "summary": "which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)\nReads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code\n(X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or\nwithout a name, never left out.\nOnly places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.\nMarks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.\n--project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.\n--places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:\nfont, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.\nNot read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.\nExit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "help": "the project whose own units and forms are read; a .dpr needs no .dproj.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--root",
+          "arg": "<folder>",
+          "help": "read every Delphi file below a folder instead of a project.",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--places",
+          "help": "text output: one line per place with path, line, component, size and style.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "write one page: fonts, their units and their places, with links to the source.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--root"]
           ]
         }
       ]
