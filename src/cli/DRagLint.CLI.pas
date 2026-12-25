@@ -162,12 +162,13 @@ const
   /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..130] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..131] of TEnvVarHelp = (
     (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
     (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
+    (Name: 'DRAGLINT_CMDHELP_BOX';                    Purpose: 'test hook: 1 = the setup and loader programs show their command help as a message box even when a console output is there'),
     (Name: 'DRAGLINT_COND_SEED';                      Purpose: 'index: 0 switches off the seed cache of the conditional library copies (a new index then parses and resolves every copy itself)'),
     (Name: 'DRAGLINT_CONTEXT_DEFAULTS';               Purpose: 'test hook: path of the central context-defaults file'),
     (Name: 'DRAGLINT_CYCLEFIX_ALL_CHILD';             Purpose: 'test hook (project under TEMP): the exe the cycle-fix --part all children run'),
