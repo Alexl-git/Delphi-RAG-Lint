@@ -977,7 +977,12 @@ uses
   DRagLint.Refactor.ExtractInterface.Units in '..\refactor\DRagLint.Refactor.ExtractInterface.Units.pas',
   DRagLint.Refactor.DmSplit in '..\refactor\DRagLint.Refactor.DmSplit.pas',
   DRagLint.Refactor.DmSplitApply in '..\refactor\DRagLint.Refactor.DmSplitApply.pas',
-  DRagLint.V260.CreateProcQuote in '..\lint\v260\DRagLint.V260.CreateProcQuote.pas';
+  DRagLint.V260.CreateProcQuote in '..\lint\v260\DRagLint.V260.CreateProcQuote.pas',
+  DRagLint.V270.ClassChain in '..\lint\v270\DRagLint.V270.ClassChain.pas',
+  DRagLint.V270.NilUse in '..\lint\v270\DRagLint.V270.NilUse.pas',
+  DRagLint.V270.PropertyFields in '..\lint\v270\DRagLint.V270.PropertyFields.pas',
+  DRagLint.V270.BareFree in '..\lint\v270\DRagLint.V270.BareFree.pas',
+  DRagLint.V270.MemberHides in '..\lint\v270\DRagLint.V270.MemberHides.pas';
 
 begin
   {$IFDEF DL_EUREKALOG}

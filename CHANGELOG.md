@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.7.0 -- unreleased
+
+### Lint
+- **Four new rules, all OFF by default** (749 rules, 544 on by default): `nil-then-used` (a variable used where it is nil on every path, such as `if X = nil then X.Run`), `property-reads-other-field` (`read FWidth write FHeight`), `bare-free-in-finally` (a `Free` without a receiver while a local object is left) and `member-hides-ancestor-member` (a field, method or property with the name of an inherited one).
+
 ## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.

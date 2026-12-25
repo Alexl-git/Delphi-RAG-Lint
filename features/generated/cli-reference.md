@@ -1765,6 +1765,7 @@ Described in:
 * [Bare re-raise and Equals overload lint rules (both OFF)](../../docs/wiki/reraise-and-equals-rules.md)
 * [Unquoted program path lint rule (OFF)](../../docs/wiki/createprocess-unquoted-path.md)
 * [Monitor on Self lint rule (OFF)](../../docs/wiki/lock-on-shared-object.md)
+* [Nil-use, property-field, bare-Free and hidden-member lint rules (all OFF)](../../docs/wiki/nil-use-and-hiding-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
