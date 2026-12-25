@@ -145,6 +145,7 @@ uses
   , DragLint.Plugin.DbResolver
   , DragLint.Plugin.LiveMetrics { the routine around the caret, for a routine question's target box }
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.Dialogs { IdePickFromList }
   ;
 
 const
@@ -674,11 +675,33 @@ begin
   GPickedIndex:= Result;
 end;
 
+{ The engine refused the question. When the typed name fits several symbols the user picks one and pAskAbout(name, picked) asks
+  again; every other refusal is shown. }
+procedure HandleRefusal(const pOutput: string; const pAskAbout: TProc<string, string>);
+var
+  Name  : string;
+  Places: TArray<string>;
+  More  : Integer;
+begin
+  var Names: TArray<string>:= AmbiguousTargetsOf(pOutput, Name, Places, More);
+  if Names = nil then
+  begin
+    IdeShowMessage(MSG_PREFIX + 'the question was refused.' + sLineBreak + sLineBreak + AskReportReason(pOutput));
+    Exit;
+  end;
+  var Prompt: string:= Format('%d symbols are named %s. Which one?', [Length(Names) + More, Name]);
+  if More > 0 then
+    Prompt:= Prompt + Format(' The first %d are listed; for another one, ask again with Class.Member as the target.', [Length(Names)]);
+  var Picked: Integer:= IdePickFromList('drag-lint Reports', Prompt, Places);
+  DebugLog(Format('Reports: "%s" names %d symbols -> pick %d', [Name, Length(Names) + More, Picked]));
+  if Picked >= 0 then pAskAbout(Name, Names[Picked]);
+end;
+
 { pPanelInFile <> '' = the run was asked without --open for the chart panel (its --in file); pRecentre = asked from
   the panel itself: the answer only navigates the panel (no text window, clipboard untouched). pAskOn runs the same question
-  again on the index chosen here. }
+  again on the index chosen here, pAskAbout about the symbol chosen here. }
 procedure HandleReportDone(const pQuestionId, pTarget: string; pExit: Integer; const pOutput, pPanelInFile: string;
-  pRecentre: Boolean; const pAskOn: TProc<string>);
+  pRecentre: Boolean; const pAskOn: TProc<string>; const pAskAbout: TProc<string, string>);
 var
   Text: string;
 begin
@@ -693,7 +716,7 @@ begin
         ShowReportText(Format('drag-lint report: %s -- %s', [pQuestionId, pTarget]), Text, ParseAskBundleDir(pOutput));
       end;
     ASK_EXIT_REFUSED:
-      IdeShowMessage(MSG_PREFIX + 'the question was refused.' + sLineBreak + sLineBreak + AskReportReason(pOutput));
+      HandleRefusal(pOutput, pAskAbout);
     ASK_EXIT_SETUP:
       begin
         var TooOld:= AskEngineTooOldMessage(pExit, pOutput);
@@ -744,6 +767,11 @@ begin
         procedure(ADb: string)
         begin
           StartReport(pQuestionId, pTarget, AskCmdLineOnIndex(pCmdLine, ADb), pPanelInFile, pRecentre);
+        end,
+        procedure(AName, APicked: string)
+        begin
+          StartReport(pQuestionId, if SameText(AName, pTarget) then APicked else pTarget,
+            AskCmdLineOnTarget(pCmdLine, AName, APicked), pPanelInFile, pRecentre);
         end);
     end,
     procedure

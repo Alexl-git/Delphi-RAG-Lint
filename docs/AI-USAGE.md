@@ -2204,6 +2204,9 @@ from drag-lint > Reports (caret -> typeat -> `drag-lint ask`); an agent uses the
 
     drag-lint ask round-trip --target frmBlueprint4.dxDBGrid1FtrsVNum --project C:\Projects\MyApp\CLIENT\MyApp.dproj
 
+`--target` takes a bare name (`Save`), `Class.Member` or the qualified name, in any case. When several symbols fit, the question
+is refused (exit 1) and stderr lists them, `Unit.Class.Member at File.pas:line`, with the total: ask again with one of these.
+
 Add `--mode data-flow` (1.69) when a person will look at the picture: the bundle's graph then shows only
 where the value goes; the text answer does not change.
 

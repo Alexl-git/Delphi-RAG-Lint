@@ -29,7 +29,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - `query find-callers` lists the .dfm events bound to a handler (`OnClick = Button1Click`), marked `[event-binding]`; in the plain form the total says how many of its rows they are. They are not calls: `--calls-only` leaves them out. `find_callers` of the MCP server lists them too and takes `calls_only`.
 - Six more read-only MCP tools: `uses_audit`, `unit_cycles`, `call_tree`, `type_ancestors`, `helpers_of` and `happens_before`.
 - `mcp-config --home-dir <folder>` wins over the environment variable `CLAUDE_CONFIG_DIR`; it was ignored for Claude Code when the variable was set.
-- `ask` takes a bare routine or form name for `who-calls`, `what-it-calls`, `path`, `touches-tables` and `event-wiring`; a name that one symbol has read "is not in this index". A name of several symbols is refused with the candidates and their places. The case of a name no longer matters in any question that resolves a symbol.
+- `ask` takes a bare routine or form name, or `Class.Member`, for `who-calls`, `what-it-calls`, `path`, `touches-tables` and `event-wiring`; a name that one symbol has read "is not in this index". A name of several symbols is refused with the candidates and their places. The case of a name no longer matters in any question that resolves a symbol.
 - **A file that another program holds open no longer ends a command or shortens an answer in silence.** Reading waits a moment and tries again. A source file that stays locked is named on stderr and in `--json`, and the rest is done; a locked settings file stops the run with `error[unreadable-settings]`, exit code 2, before anything is linted. In a sweep of 105 command lines with 7 kinds of locked files, 91 runs ended with an internal error before and 6 answered short without a word. **`index` gives exit code 2 (it was 3) when a file was locked.**
 - `register-project` works on a manifest that is empty or has no `indexes` part. It writes to the manifest that the engine reads, adds no second section for a project that has one, and its exit code is the same with `--json`.
 
@@ -55,6 +55,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - `unsafe-typecast-without-is` (OFF by default): an `is` test counts for its own routine only. One `Sender is TButton` no longer silences the casts of every other handler in the unit.
 - Each claim about what the rules find is now proven by a test project of 76 claims with correct and incorrect code (`tests\lint-project\claims`), including the known misses.
 - `field-name-prefix` works again: a flag that was never set kept it silent on classes, so expect findings. `nil-comparison` skips a dynamic array and knows inline variables of every block; `middle-man` skips test classes; `local-var-casing` accepts `lName` in a unit that uses that prefix throughout.
+- `side-effect-in-short-circuit`, `string-equality-comparison` and `sql-injection-concat` report far fewer correct lines: a function that only fetches a value, a comparison of closed codes and a text built from visible constants are no findings. SQL held in a multi-line string is read as text by every rule.
 - `createprocess-unquoted-path`, `sql-injection-concat`, `speculative-generality` and `object-leak` report fewer correct lines; `object-leak` finds a base class again when an object is created in a `with`.
 - A second claims project (`tests\lint-claims\b`, 121 cases in 500 marked lines) proves the rules of other everyday checks the same way.
 - `redundant-assigned-free`: also `if X <> nil then X.Free` and a `begin..end` around the free. `type-name-prefix`: also enumerations (`Color = (..)`; an all-capitals name from a C header is left alone). `nested-with`: also an inner `with` that is not the only statement of the outer one. `loop-executes-at-most-once`: also a body that ends with `Exit` / `Break` / `raise`.
@@ -76,6 +77,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - `uses-report`: a path with more than one trailing slash gave an empty unit name (found by our own `loop-executes-at-most-once`).
 
 ### ORM generator
+- **New options for the form of the object stream**, both opt-in: `--stream-form both|services|binary` (`services` sends objects with the binary `WriteTo` / `ReadFrom` in the data services only, `binary` also leaves out the older `Writer` / `Reader` streams; methods with hand code stay and are named) and `--base-units on`, which writes the small public base units the classes need. Without them the output is the same as in 2.6.0.
 - `repo update-orm` names every field that an `Initialize` it leaves as it is does not set: an object that is used again keeps the old value there. The written units and the exit codes are unchanged.
 
 ### Setup and rule files

@@ -32,7 +32,7 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | Flag | Meaning |
 |---|---|
 | `<question>` | The question id (any case; it is matched and lower-cased). `--question <id>` works too. |
-| `--target <T>` | What the question is about: a routine, field, form control, type, unit, table or column. Required. |
+| `--target <T>` | What the question is about: a routine, field, form control, type, unit, table or column. Required. A symbol may be written `Save`, `TOrder.Save` or `MyApp.Orders.TOrder.Save`, in any case; see [A name that fits several symbols](#a-name-that-fits-several-symbols). |
 | `--project <P.dproj>` | The project whose index answers, resolved with `resolve-dbs --project`. |
 | `--in <U.pas>` | Any unit or form of the project; resolved with `resolve-dbs --in`. When several indexes hold the unit, the one `report-pairs.json` pairs is taken; otherwise pass `--project`. |
 | `--db <index>` | The project index itself, skipping resolution (never its freshness check). |
@@ -70,6 +70,21 @@ Exit codes: 0 answered; 1 the question was refused (the reason is on stderr);
 or edit); 3 an index is stale -- stderr names it and prints the incremental
 reindex command (`index --project '<p>' --db '<db>'` or `index --all --only <Section>`). It never indexes anything itself. Every refusal line on stderr
 starts with `ask-report:`.
+
+## A name that fits several symbols
+
+A short name is used when one symbol has it, and the answer names that symbol in full. When several have it, nothing is
+guessed: the question is refused (exit 1) and the candidates are listed with file and line, the first six and the number of
+the others:
+
+```
+ask-report: Save is ambiguous -- 2 symbols share that name: MyApp.Orders.TOrder.Save at MyApp.Orders.pas:21; MyApp.Stock.TItem.Save at MyApp.Stock.pas:14. Pass a fully qualified name.
+```
+
+`--to` of the `path` question works the same way. In RAD Studio the Reports menu shows the candidates as a list and asks
+again about the one you pick. Overloads have one qualified name, so `who-calls` and `path` list them and cannot
+answer for one of them; `butterfly` answers for the first. "is not in this index" and "symbol not found" mean that no symbol
+has the name.
 
 ## How it answers
 

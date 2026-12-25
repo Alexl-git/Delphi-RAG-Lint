@@ -32,8 +32,8 @@
     "version": "2.4.0"
   },
   "features/ask.md": {
-    "hash": "a452fd9064988002d41a4eaecda89561ba3e0d255a1590b6c129bf1529410e86",
-    "version": "2.4.0"
+    "hash": "ad3a1d7d223f457c4776e8340dfe03183bc8230a958b502b7f5b2e9aab9bf767",
+    "version": "2.6.0"
   },
   "features/auto-document-whole-project.md": {
     "hash": "92d908770f2f31e78f4a57437bc6b81c3be14222673ea5268638526f05979ac8",
@@ -808,7 +808,7 @@
     "version": "2.6.0"
   },
   "features/lint-rules.md": {
-    "hash": "3be7889904433d8ac51cb0fa9ac86c683dd2e229fdf4d4808143124aacb0da74",
+    "hash": "9b3308c3e114abb55e3bffa577280fa82b154e719579c68fee2846df9798278b",
     "version": "2.6.0"
   },
   "features/lint-tree.md": {
