@@ -10683,7 +10683,7 @@ var
       if (T.Contains('raiseouterexception')) or (T.Contains('throwouterexception'))
          or (T.Contains('acquireexceptionobject')) then Exit(True);
       { 2.8 PREC28-B: RaiseStError(..), RaiseLastOSError, HandleError, the VCL idiom Error(SText): the name says what happens }
-      if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^(raise\w+|handle\w*error|error)$') then Exit(True);
+      if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^(raise(?!d$)\w+|handle\w*error|error)$') then Exit(True);
       { 2.8 PREC28-B: a message routine of the project: ShowErrorMessage(..), ShowErr.., Dlg.ShowMessageBox(..). }
       if (N.NodeType = 'identifier') and T.StartsWith('show') and (T.Contains('error') or T.Contains('message')) then Exit(True);
       { v(2026-08-13): a MODAL DIALOG carrying the exception is reporting, and it
