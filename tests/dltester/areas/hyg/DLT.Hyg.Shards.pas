@@ -28,6 +28,10 @@ type
     /// evidence folder of a red run. With no mode given the full run IS exe mode. Control: --engine-mode inproc keeps the old order.</summary>
     /// <remarks>1.69: before this nothing set DLTESTER_ENGINE_MODE, so P4 SKIPped in every battery.</remarks>
     [Test] procedure FullRunIsExeModeWithParityLast;
+    /// <summary>Shard timing (tests that measure seconds) is planned after every other shard and before parity, starts when the others have ended although
+    /// four may run at once, and is also last in a run of named categories. Control: the category that is named after it runs before it.</summary>
+    /// <remarks>2.8: the budget of the lint phases was red in every battery and green alone.</remarks>
+    [Test] procedure TimingRunsAlone;
     /// <summary>A full run told by DLTESTER_P4_RESULTS to use a file that exists reads it and leaves its bytes alone; shard parity gets it in a copy together with
     /// the evidence of the run. Control: a name that does not exist yet is where the run writes.</summary>
     /// <remarks>2.7: the run deleted that file at the start, so evidence the caller had collected was lost.</remarks>
@@ -168,6 +172,25 @@ begin
   for var S: string in DEAD_SHARDS do
     Assert.IsTrue(Text.IndexOf(PARITY_FAIL) > Text.IndexOf('[FAIL] ' + FAKE_TESTER + ' shard=' + S + ' '), 'parity ends after ' + S + '; ' + Text);
   Assert.IsTrue(Text.Contains('results and failures.log of this run: '), 'a red run keeps its results; ' + Text);
+end;
+
+procedure THygShardDeathTests.TimingRunsAlone;
+const
+  TIMING_PLAN = 'PLAN shard=timing';
+  FAIL_LINE = '[FAIL] ' + FAKE_TESTER + ' shard=';
+begin
+  // three attributes: by fixture count timing would be planned FIRST
+  var Root: string:= FakeTree('timing', ['fa', 'fb', 'timing', 'timing', 'timing', 'parity']);
+  var Plan: string:= RunFake(Root, ['--plan-only', '--engine-mode', 'exe']).Both;
+  Assert.IsTrue(Plan.IndexOf(TIMING_PLAN) > Plan.IndexOf('PLAN shard=uncategorised'), 'timing is planned after the others; ' + Plan);
+  Assert.IsTrue(Plan.IndexOf('PLAN shard=parity') > Plan.IndexOf(TIMING_PLAN), 'parity stays the last one; ' + Plan);
+  var Named: string:= RunFake(Root, ['--plan-only', '--engine-mode', 'exe', '--categories', 'timing,fa']).Both;
+  Assert.IsTrue(Named.IndexOf('PLAN shard=fa') >= 0, 'control: fa is planned; ' + Named);
+  Assert.IsTrue(Named.IndexOf(TIMING_PLAN) > Named.IndexOf('PLAN shard=fa'), 'last among named categories too; ' + Named);
+  var Text: string:= RunFake(Root, ['--no-build', '--shard-jobs', '4', '--engine-mode', 'exe']).Both;
+  for var S: string in DEAD_SHARDS do
+    Assert.IsTrue(Text.IndexOf(FAIL_LINE + 'timing ') > Text.IndexOf(FAIL_LINE + S + ' '), 'timing ends after ' + S + '; ' + Text);
+  Assert.IsTrue(Text.IndexOf(FAIL_LINE + 'parity ') > Text.IndexOf(FAIL_LINE + 'timing '), 'parity ends after timing; ' + Text);
 end;
 
 procedure THygShardDeathTests.GivenEvidenceIsNeverTouched;

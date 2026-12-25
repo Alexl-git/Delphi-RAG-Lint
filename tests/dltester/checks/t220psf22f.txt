@@ -39,10 +39,6 @@ TDLT220psf22fH2ExecSplitTest.SeparateStatementsStillSplit
 	.summary is the <param> text
 	.the parameter summary is NOT the routine summary
 	.the routine has a summary of its own
-@TDLT220psf22fLintPhaseBudgetTest.T1LintPhaseBudgetCheck
-	.budget: every phase <= 15 s, total <= 60 s
-	.control: a 0.0001 s threshold fails the same table
-	.the profile run printed [lint-phase] lines
 @TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck
 	.G6: H.Names().FLeaf has ONE member-access
 	.G6: the write form binds the field too

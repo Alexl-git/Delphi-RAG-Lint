@@ -94,9 +94,9 @@ begin
       LAllowed.TryGetValue(LowerCase(LName), LLimit);
       LAllowed.Remove(LowerCase(LName));
       if Length(LReads) = LLimit then Continue;
-      var LWhere: string:= '';
-      for var LLine: Integer in LReads do LWhere:= LWhere + ' ' + LLine.ToString;
-      LWrong.Add(Format('src\%s: %d direct reads, %d allowed; lines%s', [LName, Length(LReads), LLimit, LWhere]));
+      var LWhere: TArray<string>:= nil;
+      for var LLine: Integer in LReads do LWhere:= LWhere + [LLine.ToString];
+      LWrong.Add(Format('src\%s: %d direct reads, %d allowed; lines %s', [LName, Length(LReads), LLimit, string.Join(' ', LWhere)]));
     end;
     for var LGone: string in LAllowed.Keys do LWrong.Add('no such unit any more: ' + LGone);
     Assert.IsTrue(LUnits > MIN_UNITS, 'units scanned: ' + LUnits.ToString);
