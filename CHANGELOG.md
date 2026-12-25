@@ -91,6 +91,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - The setup ends its engine hold when it finishes, is cancelled or fails. The uninstaller stops the engines that run from its folder first, and removes nothing when one of them stays.
 
 ### Charts and IDE plugin
+- A chart of a routine with a very long name failed with `Cannot create file` when the output folder was deep too; its files now get a shortened name. `compare` was the usual victim, because it adds a folder per run.
 - Several charts can be open at once in several programs: every running viewer has a WebView2 folder of its own. Before, a second RAD Studio or the DL Console often got no chart. **Close RAD Studio and DL Console while you update**: a viewer of 2.6.0 or earlier that starts beside a new one can still be refused.
 - When WebView2 is installed but does not start, the chart window shows the reason the viewer gives, and the chart opens in the browser.
 - The question for a target in the Reports menu, and three other dialogs, showed their text squeezed into a narrow column.
