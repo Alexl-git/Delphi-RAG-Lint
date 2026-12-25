@@ -1235,6 +1235,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadTable(const pTableName: string);
+    /// <summary>EscapeKeywordColumns with the columns of the loaded table.</summary>
+    /// <param name="pCode">Generated lines, changed in place.</param>
+    procedure EscapeKeywords(pCode: TStrings);
     /// <summary>Writes a new interface unit (i&lt;T&gt;) and implementation unit (u&lt;T&gt;)
     /// for a table (TableTools GenerateNewTableObject).</summary>
     /// <param name="TableName0">Table name as stored.</param>
@@ -1887,6 +1890,7 @@ uses
   DRagLint.FieldRepo.FbTypes,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
+  DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
@@ -3914,6 +3918,7 @@ begin
     MarkWideDataClass(PasObject, 'Tmc' + TableId);
     CommentRegionOnlySections(PasObject);
     FinishUses(PasObject);
+    EscapeKeywords(InterfaceObject);
     FinishUses(InterfaceObject);
   finally
     Units.Free;
@@ -5872,7 +5877,7 @@ begin
       begin
         if I > 0 then
           SBKeys.Append(' AND ');
-        SBKeys.Append(Format(' (%s = :%s) ', [FKeyFields[I], GetFieldName(FKeyFields[I])]));
+        SBKeys.Append(Format(' (%s = :%s) ', [OrmSqlName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
       end;
       SBKeys.Append(' )');
     end;
@@ -5882,7 +5887,7 @@ begin
     begin
       if SBFields.Length > 1 then
         SBFields.Append(', ');
-      SBFields.Append(Format(' %s AS %s', [CurField.FIELD_NAME, CurField.GetCurrentFieldName]));
+      SBFields.Append(Format(' %s AS %s', [OrmSqlName(CurField.FIELD_NAME), OrmSqlName(CurField.GetCurrentFieldName)]));
     end;
     if SBFields.Length <= MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('     QRYLoad.SQL.Add(''%s'');', [SBFields.ToString]))
@@ -5892,7 +5897,7 @@ begin
       SectionCode.Add(Format('     var sTmp: string := %s;', [S]));
       SectionCode.Add('     QRYLoad.SQL.Add(sTmp);')
     end;
-    SectionCode.Add(Format('     QRYLoad.SQL.Add(''FROM %s'');', [TableName0]));
+    SectionCode.Add(Format('     QRYLoad.SQL.Add(''FROM %s'');', [OrmSqlName(TableName0)]));
     SectionCode.Add(Format('     QRYLoad.SQL.Add(''%s'');', [SBKeys.ToString]));
     SectionCode.Add('      QRYLoad.Prepare;');
   finally
@@ -6013,9 +6018,9 @@ begin
   Result:= False;
   for var Field: TOrmField in FFieldList do
   begin
-    var Name: string:= Field.FIELD_NAME;
+    var Name: string:= OrmSqlName(Field.FIELD_NAME);
     Result:= Result or (IsInstant(Field) and not IsKey(Field));
-    Sources:= Sources + [Format('CAST(:%s AS TYPE OF COLUMN %s.%s) AS %2:s', [Field.GetCurrentFieldName, pTable, Name])];
+    Sources:= Sources + [Format('CAST(:%s AS TYPE OF COLUMN %s.%s) AS %2:s', [Field.GetCurrentFieldName, OrmSqlName(pTable), Name])];
     if IsKey(Field) then
       Matches:= Matches + [Format('T.%0:s = N.%0:s', [Name])]
     else
@@ -6026,7 +6031,7 @@ begin
   Result:= Result and (Matches <> nil);
   if not Result then
     Exit;
-  pCode.Add(Format('    QRYSave.CommandText.Add(''MERGE INTO %s T USING (SELECT'');', [pTable]));
+  pCode.Add(Format('    QRYSave.CommandText.Add(''MERGE INTO %s T USING (SELECT'');', [OrmSqlName(pTable)]));
   AddList(Sources, ',');
   pCode.Add('    QRYSave.CommandText.Add(''FROM RDB$DATABASE) N ON'');');
   AddList(Matches, ' AND');
@@ -6062,7 +6067,7 @@ begin
       begin
         if I > 0 then
           SBKeys.Append(', ');
-        SBKeys.Append(FKeyFields[I]);
+        SBKeys.Append(OrmSqlName(FKeyFields[I]));
       end;
       SBKeys.Append(' )');
     end;
@@ -6073,13 +6078,13 @@ begin
         SBFields.Append(', ');
       if SBValues.Length > Length(VALUES_OPEN) then
         SBValues.Append(', ');
-      SBFields.Append(CurField.FIELD_NAME);
+      SBFields.Append(OrmSqlName(CurField.FIELD_NAME));
       SBValues.Append(':' + CurField.GetCurrentFieldName);
     end;
     SBFields.Append(')');
     SBValues.Append(')');
 
-    SectionCode.Add(Format('    QRYSave.CommandText.Add(''UPDATE OR INSERT INTO %s'');', [TableName0]));
+    SectionCode.Add(Format('    QRYSave.CommandText.Add(''UPDATE OR INSERT INTO %s'');', [OrmSqlName(TableName0)]));
     if SBFields.Length < MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('    QRYSave.CommandText.Add(''  %s'');', [SBFields.ToString]))
     else
@@ -6420,6 +6425,17 @@ begin
       for L:= 0 to pCode.Count - 1 do
         pCode[L]:= TRegEx.Replace(pCode[L], '(?<![.\w])' + LEGACY_PARAM_NAMES[I] + '\b', FParamNames[I], Options);
     end;
+  EscapeKeywords(pCode);
+end;
+
+procedure TOrmGenerator.EscapeKeywords(pCode: TStrings);
+var
+  Names: TArray<string>;
+begin
+  Names:= nil;
+  for var Field: TOrmField in FFieldList do
+    Names:= Names + [Field.GetCurrentFieldName];
+  EscapeKeywordColumns(pCode, Names);
 end;
 
 { 1.65 ORMT-A3: the offset of the line 'implementation'; behind the text when there is none. }
@@ -7520,12 +7536,12 @@ begin
   end;
 end;
 
-function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;
+{ the stored columns of a table that meet a condition in SQL }
+function ColumnsWhere(pRepo: TFDConnection; const pTable, pCondition: string): TArray<string>;
 const
-  SQL_TYPELESS =
+  SQL_COLUMNS =
     'SELECT FIELD_NAME FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ' +
-    'AND COALESCE(ISCALCULATED, 0) = 0 AND COALESCE(ISLOOKUP, 0) = 0 ' +
-    'AND (TRIM(COALESCE(VAR_TYPE, '''')) = '''' OR TRIM(COALESCE(FIELD_AS_TYPE, '''')) = '''') ORDER BY FIELD_NAME';
+    'AND COALESCE(ISCALCULATED, 0) = 0 AND COALESCE(ISLOOKUP, 0) = 0 AND (%s) ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
 begin
@@ -7533,7 +7549,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= pRepo;
-    Q.SQL.Text:= SQL_TYPELESS;
+    Q.SQL.Text:= Format(SQL_COLUMNS, [pCondition]);
     Q.ParamByName('T').AsString:= pTable;
     Q.Open;
     while not Q.Eof do
@@ -7546,17 +7562,30 @@ begin
   end;
 end;
 
+function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;
+begin
+  Result:= ColumnsWhere(pRepo, pTable, 'TRIM(COALESCE(VAR_TYPE, '''')) = '''' OR TRIM(COALESCE(FIELD_AS_TYPE, '''')) = ''''');
+end;
+
 function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;
 var
   Cols: TArray<string>;
   Note: string;
 begin
   Cols:= TypelessColumns(pRepo, pTable);
+  if Cols <> nil then
+    Note:= Format('%s: REFUSED, both units of %s are left unchanged: column %s has no VAR_TYPE / FIELD_AS_TYPE ' +
+      '(table %s; fill the repository row first)', [pUnitFile, pTable, Cols[0], pTable])
+  else
+  begin
+    { 2.7: a class cannot have a property and a constructor of one name (E2254), whatever is written before the name }
+    Cols:= ColumnsWhere(pRepo, pTable, 'UPPER(FIELD_NAME) = ''CREATE''');
+    Note:= Format('%0:s: REFUSED, no unit of %1:s is written: the column %1:s.CREATE would be a property with the name of the ' +
+      'constructor; give the column another name', [pUnitFile, pTable]);
+  end;
   Result:= Cols <> nil;
   if not Result then
     Exit;
-  Note:= Format('%s: REFUSED, both units of %s are left unchanged: column %s has no VAR_TYPE / FIELD_AS_TYPE ' +
-    '(table %s; fill the repository row first)', [pUnitFile, pTable, Cols[0], pTable]);
   if pSkipped = nil then
     raise EOrmGenError.Create(Note);
   pSkipped.Add(Note);

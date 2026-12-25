@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V270ormbin27.Sample,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V270ormbin27.Update;
+  DLT.V270ormbin27.Update,
+  DLT.V270ormbin27.Words;
 
 end.
