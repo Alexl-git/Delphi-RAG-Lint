@@ -1841,8 +1841,11 @@ var
 
   { AStmt runs only sometimes and does not fill AVar in every case: a test, a loop or a case arm between the filling
     statement and the guard. An if with else that names AVar as a target in both arms does fill it. }
-  function MaySkip(const AStmt: TTSNode): Boolean;
+  function MaySkip(const AStmt, AChild: TTSNode): Boolean;
   begin
+    { the condition itself always runs: if not Open(H) then Exit }
+    if (AStmt.NodeType.StartsWith('if') or (AStmt.NodeType = 'while')) and (AStmt.NamedChildCount > 1)
+       and (AChild.EndByte <= AStmt.NamedChild(1).EndByte) then Exit(False);
     Result := MatchStr(AStmt.NodeType, ['if', 'while', 'for', 'case']);
     if AStmt.NodeType = 'ifElse' then
       Result := TRegEx.Matches(NodeStr(AStmt, ASrc), '\b' + TRegEx.Escape(AVar) + '\s*:=', [roIgnoreCase]).Count < 2;
@@ -1888,7 +1891,7 @@ begin
            { 2.8 PREC28-B: the wider tokens (a comparison, a path, a case arm) ask for a filling the guard alone decides }
            and not (Skipped and TRegEx.IsMatch(Own, '[ .(]')) then
           Exit(True);
-        Skipped := Skipped or MaySkip(Cur.Parent);
+        Skipped := Skipped or MaySkip(Cur.Parent, Cur);
         Cur := Cur.Parent;
       end;
     end;
@@ -6907,11 +6910,12 @@ var
     F.EndLine := ALine;
     F.EndCol := F.StartCol + 1;
     { 2.8 PREC28-B: a finally part stands in the flow graph once per way that reaches it, so one read was reported once per
-      way. One read, one finding; where the ways differ the variable is assigned on one of them, so 'may be used' is the
+      way. One variable read in one statement, one finding; where the ways differ the variable is assigned on one of them, so 'may be used' is the
       true text. }
     if ARule = 'used-before-assignment' then
       for var K: Integer := Findings.Count - 1 downto 0 do
-        if (Findings[K].RuleId = ARule) and (Findings[K].StartLine = F.StartLine) and (Findings[K].StartCol = F.StartCol) then
+        if (Findings[K].RuleId = ARule) and (Findings[K].StartLine = F.StartLine) and (Findings[K].StartCol = F.StartCol)
+           and (Copy(Findings[K].Message, 1, Pos('" ', Findings[K].Message)) = Copy(F.Message, 1, Pos('" ', F.Message))) then
         begin
           if Findings[K].Message.Contains(' is used before ') then Findings[K] := F;
           Exit;

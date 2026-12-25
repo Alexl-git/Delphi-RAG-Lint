@@ -6,6 +6,7 @@ unit uTwoWays;
 interface
 
 function Measure(AQuick, ALong: Boolean): Integer;
+function Both(ALong: Boolean): Integer;
 
 implementation
 
@@ -27,6 +28,19 @@ begin
   finally
     Result := Weigh(Depth); // HIT
   end;
+end;
+
+{ two variables in one statement are two findings }
+function Both(ALong: Boolean): Integer;
+var
+  Depth, Width: Integer;
+begin
+  if ALong then
+  begin
+    Depth := 10;
+    Width := 4;
+  end;
+  Result := Depth * Width; // HIT // HIT
 end;
 
 end.

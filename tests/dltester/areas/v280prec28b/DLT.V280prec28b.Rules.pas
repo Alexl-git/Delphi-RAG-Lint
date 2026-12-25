@@ -30,6 +30,7 @@ type
     [TestCase('listed unit: a form nothing opens', 'unit-used-by-no-unit,prec28b_listed,uLonely.pas,1')]
     [TestCase('listed unit: start-up code of another processor', 'unit-used-by-no-unit,prec28b_listed,uOtherCpu.pas,0')]
     [TestCase('listed unit: nothing uses it', 'unit-used-by-no-unit,prec28b_listed,uPlain.pas,1')]
+    [TestCase('unit named without its scope', 'used-before-assignment,prec28b_uba,uShortUnit.pas,1')]
     [TestCase('min max: Result is a number too', 'manual-min-max,prec28b_minmax,uMinMaxResult.pas,3')]
     [TestCase('self assignment: a property runs its setter', 'self-assignment,prec28b_selfassign,uSelfAssign.pas,4')]
     [TestCase('size: a record of a C header is no interface', 'wrong-size-memory-op,prec28b_memop,uSize.pas,2')]
@@ -107,7 +108,7 @@ type
     [TestCase('untyped out filled through a cast', 'out-param-not-set,prec28b_small,uEnumNext.pas,1')]
     [TestCase('one comment above a group of switches', 'undocumented-check-suppression,prec28b_small,uSwitchedOff.pas,2')]
     [TestCase('set and read under the same test', 'used-before-assignment,prec28b_uba,uSameTest.pas,4')]
-    [TestCase('a finally reached two ways', 'used-before-assignment,prec28b_uba,uTwoWays.pas,1')]
+    [TestCase('a finally reached two ways', 'used-before-assignment,prec28b_uba,uTwoWays.pas,3')]
     [TestCase('EndPaint of an own BeginPaint', 'used-before-assignment,prec28b_uba,uPaint.pas,1')]
     [TestCase('a field named like the property', 'property-references-itself,prec28b_small,uOwnName.pas,1')]
     [TestCase('an ancestor with an empty Paint', 'missing-inherited-call,prec28b_small,uEmptyHook.pas,1')]
@@ -209,7 +210,8 @@ begin
     for var I: Integer:= 0 to High(Text) do
       if Text[I].Contains(HIT_MARK) then
       begin
-        Want:= Want + [(I + 1).ToString];
+        for var Twice: Integer:= 1 to High(Text[I].Split([HIT_MARK])) do { one mark per finding }
+          Want:= Want + [(I + 1).ToString];
         if Text[I].Contains(HINT_MARK) then Hints:= Hints + [(I + 1).ToString];
       end;
     Assert.AreEqual(pHits, Integer(Length(Want)), 'HIT marks in the fixture');
