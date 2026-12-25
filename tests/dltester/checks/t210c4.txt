@@ -1,0 +1,27 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLT210c4CsvDriverTestsTest.ControlAtFloorIsAccepted
+TDLT210c4CsvDriverTestsTest.ControlBelowFloorIsRejected
+TDLT210c4CsvDriverTestsTest.ControlFailIsRejected
+@TDLT210c4CsvDriverTestsTest.T210c4CsvDriverCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT210c4NodbErrorOnStderrTest.ExitTwoAndRefusalPrinted
+	.impact
+	.outline
+	.slice
+@TDLT210c4NodbErrorOnStderrTest.Finished
+	.impact
+	.outline
+	.slice
+@TDLT210c4NodbErrorOnStderrTest.RefusalOnStderr
+	.impact
+	.outline
+	.slice
+@TDLT210c4NodbErrorOnStderrTest.StdoutHasNoErrorLine
+	.impact
+	.outline
+	.slice

@@ -67,6 +67,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.StrUtils, System.Generics.Defaults;
 
 const
@@ -271,7 +272,7 @@ begin
   var Ids: TList<Integer>:= TList<Integer>.Create;
   try
     Query.Connection:= pConn;
-    TDirectory.CreateDirectory(pDir);
+    CreateFolderIfMissing(pDir);
     Result:= 0;
     for var Name: string in Names do
     begin
@@ -292,7 +293,7 @@ begin
     end;
     Ids.AddRange(ByCommunity.Keys);
     Ids.Sort;
-    if Ids.Count > 0 then TDirectory.CreateDirectory(TPath.Combine(pDir, COMMUNITY_DIR));
+    if Ids.Count > 0 then CreateFolderIfMissing(TPath.Combine(pDir, COMMUNITY_DIR));
     for var Id: Integer in Ids do
       TFile.WriteAllText(TPath.Combine(TPath.Combine(pDir, COMMUNITY_DIR), FIRST_COMMUNITY_DIR_NOTE + IntToStr(Id) + '.md'),
         CommunityIndexText(Id, ByCommunity[Id]), Utf8);

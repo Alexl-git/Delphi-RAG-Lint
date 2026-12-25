@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240FieldImportTest.H10DdlRegression
+TDLV240FieldImportTest.H11NoCredential
+TDLV240FieldImportTest.H1DryRunLiterals
+TDLV240FieldImportTest.H2ApplyRows
+TDLV240FieldImportTest.H3Idempotent
+TDLV240FieldImportTest.H4VanishedColumn
+TDLV240FieldImportTest.H5TableOwned
+TDLV240FieldImportTest.H6FirebirdRefused
+TDLV240FieldImportTest.H7NoFieldMetaRefused
+TDLV240FieldImportTest.H8Names
+TDLV240FieldImportTest.H9UnsupportedBlocked

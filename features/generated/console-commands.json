@@ -643,7 +643,7 @@
       "about": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
       "wikiPage": "query-find-callers",
       "usage": "query find-callers --name <callee-name> [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]",
-      "summary": "lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone\n2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number\n2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved",
+      "summary": "lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone\n2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number\n2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under \"dfm bindings:\" (--json \"mode\": \"event-binding\", \"confidence\": \"dfm\")\n2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved",
       "params": [
         {
           "name": "--name",
@@ -2353,7 +2353,7 @@
       "about": "Adds drag-lint serve to Claude Code, VS Code and Cursor MCP config: merged, backed up, idempotent, removable",
       "wikiPage": "Register-MCP-Server",
       "usage": "mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [--dry-run] [--name <n>] [--db <index>] [--engine <exe>] [--config-path <file>] [--json]",
-      "summary": "writes {\"type\":\"stdio\",\"command\":\"<engine>\",\"args\":[\"serve\"[,\"--db\",\"<index>\"]]} (+ \"env\":{} for Claude Code) into\n~\\.claude.json \"mcpServers\" / %APPDATA%\\Code\\User\\mcp.json \"servers\" / ~\\.cursor\\mcp.json \"mcpServers\": merged, backed up (<file>.bak-<stamp>), idempotent;\n--remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;\n--home-dir / --appdata-dir move where the default files are looked for (tests)",
+      "summary": "writes {\"type\":\"stdio\",\"command\":\"<engine>\",\"args\":[\"serve\"[,\"--db\",\"<index>\"]]} (+ \"env\":{} for Claude Code) into\n~\\.claude.json \"mcpServers\" / %APPDATA%\\Code\\User\\mcp.json \"servers\" / ~\\.cursor\\mcp.json \"mcpServers\": merged, backed up (<file>.bak-<stamp>), idempotent;\n--remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;\n--home-dir / --appdata-dir move where the default files are looked for (tests); a given --home-dir also wins over CLAUDE_CONFIG_DIR",
       "writes": true,
       "params": [
         {
@@ -6665,6 +6665,55 @@
       ]
     },
     {
+      "verb": "flow",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "flow",
+      "title": "flow",
+      "about": "Shows what can run after a routine, through calls, window messages, timers and event properties",
+      "wikiPage": "flow",
+      "usage": "flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json]",
+      "summary": "(what can run after a routine: calls, window messages, timers, event properties)\n2.7: each link has kind, file:line, condition, timer delay and confidence; \"?\" = the target is only known at run time; << repeated = shown in full above\nlow links are listed, not followed; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it",
+      "params": [
+        {
+          "name": "--from",
+          "arg": "<routine>",
+          "help": "the routine to start at.",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--to",
+          "arg": "<routine>",
+          "help": "print only the shortest way to this routine.",
+          "kind": "value"
+        },
+        {
+          "name": "--depth",
+          "arg": "N",
+          "help": "steps to follow; default 6, with --to 20.",
+          "kind": "int"
+        },
+        {
+          "name": "--only-project",
+          "help": "leave out library calls and messages without a handler in the project.",
+          "kind": "switch"
+        },
+        {
+          "name": "--db",
+          "arg": "PATH",
+          "help": "the index database to read.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON (schema flow/1).",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "callgraph",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",
@@ -8610,8 +8659,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-orm (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: RegisterComponents('Micronite', ...) over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
+      "usage": "repo gen-orm (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(2.7: --stream-form binary leaves out Writer / Reader and MStreams, --base-units on also writes the small public base units the classes need (binary form, no design-time pair); new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: RegisterComponents('Micronite', ...) over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
       "params": [
         {
           "name": "--repo",
@@ -8647,6 +8696,20 @@
           "arg": "\"<DOMAIN>:<key>=<Unit>.<Name>;...\"",
           "help": "2.6, opt-in, repeatable: how the ORM generators treat every column of one domain -- `<DOMAIN>:<key>=<Unit>.<Name>;...`. type + read + write + same (all four) give the property X a type of your own: read makes it from the stored value, write turns it back, same compares two of them; the field, the database and the binary streams keep the stored value, which the public property X_Stored shows. reset = the function that gives a new object its value, save = the routine (parameter, stored value) that binds the save parameter; same alone only changes the comparison of the generated tests. `<DOMAIN>:none` = plain on purpose. Without the option the saved bindings are used; a unit that carries a binding nobody declares is REFUSED, never reverted silently.",
           "kind": "value"
+        },
+        {
+          "name": "--stream-form",
+          "arg": "both|services|binary",
+          "help": "2.7: the stream form of the generated units. both (the default) writes the MStreams methods Writer / Reader beside the binary form, as before. services lets the data services send the object with WriteTo / ReadFrom in the binary form and takes their helper routines from uMicFieldHelpers. binary also leaves Writer / Reader out of the row classes, so nothing needs MStreams. With --save --apply it becomes the repository setting stream_form; both clears it.",
+          "kind": "enum",
+          "values": ["both", "services", "binary"]
+        },
+        {
+          "name": "--base-units",
+          "arg": "on|off",
+          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
         },
         {
           "name": "--save",
@@ -8718,8 +8781,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as another region of the table's i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\" (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
+      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as another region of the table's i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\" (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
       "params": [
         {
           "name": "--repo",
@@ -8780,6 +8843,20 @@
           "arg": "\"<DOMAIN>:<key>=<Unit>.<Name>;...\"",
           "help": "2.6, opt-in, repeatable: how the ORM generators treat every column of one domain -- `<DOMAIN>:<key>=<Unit>.<Name>;...`. type + read + write + same (all four) give the property X a type of your own: read makes it from the stored value, write turns it back, same compares two of them; the field, the database and the binary streams keep the stored value, which the public property X_Stored shows. reset = the function that gives a new object its value, save = the routine (parameter, stored value) that binds the save parameter; same alone only changes the comparison of the generated tests. `<DOMAIN>:none` = plain on purpose. Without the option the saved bindings are used; a unit that carries a binding nobody declares is REFUSED, never reverted silently.",
           "kind": "value"
+        },
+        {
+          "name": "--stream-form",
+          "arg": "both|services|binary",
+          "help": "2.7: the stream form of the generated units. both (the default) writes the MStreams methods Writer / Reader beside the binary form, as before. services lets the data services send the object with WriteTo / ReadFrom in the binary form and takes their helper routines from uMicFieldHelpers. binary also leaves Writer / Reader out of the row classes, so nothing needs MStreams. With --save --apply it becomes the repository setting stream_form; both clears it.",
+          "kind": "enum",
+          "values": ["both", "services", "binary"]
+        },
+        {
+          "name": "--base-units",
+          "arg": "on|off",
+          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
         },
         {
           "name": "--save",
@@ -8957,8 +9034,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-orm-tests (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--apply [--no-backup]]",
-      "summary": "(1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip (WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project's uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints 'add to project: <file>' per new unit; 'skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...' and 'skipped <file>: no SERVER Load test: <why>' (no key, or a key that is not an integer / string). Exit 1 without --tests-dir <existing folder> or for an unknown table.)",
+      "usage": "repo gen-orm-tests (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--apply [--no-backup]]",
+      "summary": "(2.7: --stream-form binary leaves the MStreams test out; 1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip (WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project's uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints 'add to project: <file>' per new unit; 'skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...' and 'skipped <file>: no SERVER Load test: <why>' (no key, or a key that is not an integer / string). Exit 1 without --tests-dir <existing folder> or for an unknown table.)",
       "params": [
         {
           "name": "--repo",
@@ -8996,6 +9073,20 @@
           "kind": "value"
         },
         {
+          "name": "--stream-form",
+          "arg": "both|services|binary",
+          "help": "2.7: the stream form of the generated units. both (the default) writes the MStreams methods Writer / Reader beside the binary form, as before. services lets the data services send the object with WriteTo / ReadFrom in the binary form and takes their helper routines from uMicFieldHelpers. binary also leaves Writer / Reader out of the row classes, so nothing needs MStreams. With --save --apply it becomes the repository setting stream_form; both clears it.",
+          "kind": "enum",
+          "values": ["both", "services", "binary"]
+        },
+        {
+          "name": "--base-units",
+          "arg": "on|off",
+          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
+        },
+        {
           "name": "--apply",
           "help": "write the change; without it the command is a dry run that prints what it would do and touches nothing.",
           "kind": "switch",
@@ -9025,8 +9116,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; was DIContainerConfig); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
+      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(2.7: --stream-form services|binary sends the object with WriteTo / ReadFrom; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; was DIContainerConfig); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
       "params": [
         {
           "name": "--repo",
@@ -9088,6 +9179,20 @@
           "arg": "\"<DOMAIN>:<key>=<Unit>.<Name>;...\"",
           "help": "2.6, opt-in, repeatable: how the ORM generators treat every column of one domain -- `<DOMAIN>:<key>=<Unit>.<Name>;...`. type + read + write + same (all four) give the property X a type of your own: read makes it from the stored value, write turns it back, same compares two of them; the field, the database and the binary streams keep the stored value, which the public property X_Stored shows. reset = the function that gives a new object its value, save = the routine (parameter, stored value) that binds the save parameter; same alone only changes the comparison of the generated tests. `<DOMAIN>:none` = plain on purpose. Without the option the saved bindings are used; a unit that carries a binding nobody declares is REFUSED, never reverted silently.",
           "kind": "value"
+        },
+        {
+          "name": "--stream-form",
+          "arg": "both|services|binary",
+          "help": "2.7: the stream form of the generated units. both (the default) writes the MStreams methods Writer / Reader beside the binary form, as before. services lets the data services send the object with WriteTo / ReadFrom in the binary form and takes their helper routines from uMicFieldHelpers. binary also leaves Writer / Reader out of the row classes, so nothing needs MStreams. With --save --apply it becomes the repository setting stream_form; both clears it.",
+          "kind": "enum",
+          "values": ["both", "services", "binary"]
+        },
+        {
+          "name": "--base-units",
+          "arg": "on|off",
+          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
         },
         {
           "name": "--save",
@@ -11235,7 +11340,7 @@
       "about": "Writes a CycloneDX 1.6 JSON software bill of materials for a project from its index: the application, its library components and their dependencies",
       "wikiPage": "sbom",
       "usage": "sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]",
-      "summary": "[--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]\n[--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>]\nCycloneDX 1.6 JSON software bill of materials from the project index (source closure).\nOne component per unit group: every unit of the project index, each unit its uses rows reach in a\nlibrary index (transitively), and each used unit with no source. The catalogue\nrules\\sbom-libraries.json (edit it, or --catalogue) gives supplier, name, version, licence, purl;\na group with no row is listed with the supplier \"unknown supplier\", never dropped (NOTE on stderr).\nmetadata.component = the application; --app-version states its version, --exe adds the SHA-512 of\nthe delivered file. dependencies = uses edges between the groups. Read-only.\n--map reads a DETAILED linker map (DCC_MapFile=3, \"Detailed map of segments\") and marks every\ncomponent drag-lint:linked = yes|partial|no with one linkedUnit / notLinkedUnit per unit; a unit\nthe map does not name is reported as not linked, never dropped; units only the map names are\nlisted in the metadata. --bsi adds the BSI TR-03183-2 fields (--creator / --creator-email = the\nSBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be\nfilled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).\nLimits, stated in the document (compositions \"incomplete\", drag-lint:sbom:scope): runtime packages\nand DLLs are not listed. --library-db none = direct uses only.\n--vex reads {\"vulnerabilities\": [{\"id\", \"source\": {\"name\", \"url\"}, \"description\", \"routines\": [\"Unit.Routine\"]}]}\nand writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the\nroutine by name in the closure (own body excluded), or every reference sits in a library routine the\ncaller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not\nlink its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.\nExit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;\n2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.",
+      "summary": "[--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]\n[--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>] [--fonts]\nCycloneDX 1.6 JSON software bill of materials from the project index (source closure).\nOne component per unit group: every unit of the project index, each unit its uses rows reach in a\nlibrary index (transitively), and each used unit with no source. The catalogue\nrules\\sbom-libraries.json (edit it, or --catalogue) gives supplier, name, version, licence, purl;\na group with no row is listed with the supplier \"unknown supplier\", never dropped (NOTE on stderr).\nmetadata.component = the application; --app-version states its version, --exe adds the SHA-512 of\nthe delivered file. dependencies = uses edges between the groups. Read-only.\n--map reads a DETAILED linker map (DCC_MapFile=3, \"Detailed map of segments\") and marks every\ncomponent drag-lint:linked = yes|partial|no with one linkedUnit / notLinkedUnit per unit; a unit\nthe map does not name is reported as not linked, never dropped; units only the map names are\nlisted in the metadata. --bsi adds the BSI TR-03183-2 fields (--creator / --creator-email = the\nSBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be\nfilled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).\nLimits, stated in the document (compositions \"incomplete\", drag-lint:sbom:scope): runtime packages\nand DLLs are not listed. --library-db none = direct uses only.\n--vex reads {\"vulnerabilities\": [{\"id\", \"source\": {\"name\", \"url\"}, \"description\", \"routines\": [\"Unit.Routine\"]}]}\nand writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the\nroutine by name in the closure (own body excluded), or every reference sits in a library routine the\ncaller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not\nlink its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.\n--fonts lists each font the forms and the code set (font-report) as a component of type file with isExternal = true:\nthe application needs it and does not deliver it. isExternal exists from CycloneDX 1.7 on, so the document is then 1.7.\ndrag-lint does not know the licence of a font.\nExit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;\n2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.",
       "params": [
         {
           "name": "--project",
@@ -11317,8 +11422,8 @@
       "title": "site",
       "about": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "wikiPage": "site",
-      "usage": "site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]",
-      "summary": "Static API reference site of one project index (offline HTML files, no server):\nindex.html = hub (unit / class tree + search over search-index.js); units\\<unit>.html and\ntypes\\<class>.html = one page per unit and per class / interface with its DocInsight text\n(summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:\nuses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to\nits page, the centre opens the declaration via draglint://). Per routine / property: callers\n(= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;\nper form: its .dfm event wiring (= wiring). Same index -> byte-identical files.\n--output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental\n(changed files only, unchanged charts reused, gone pages removed; --full lays out every chart\nagain). --max-pages N caps the pages (unit order); a cut name is not linked.\nNeeds Graphviz dot.exe (found as for ask). Read-only for the index.\nExit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,\nno --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.",
+      "usage": "site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]",
+      "summary": "Static API reference site of one project index (offline HTML files, no server):\nindex.html = hub (unit / class tree + search over search-index.js); units\\<unit>.html and\ntypes\\<class>.html = one page per unit and per class / interface with its DocInsight text\n(summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:\nuses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to\nits page, the centre opens the declaration via draglint://). Per routine / property: callers\n(= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;\nper form: its .dfm event wiring (= wiring). Same index -> byte-identical files.\n--output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental\n(changed files only, unchanged charts reused, gone pages removed; --full lays out every chart\nagain). --max-pages N caps the pages (unit order); a cut name is not linked.\n--source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their\nentries; a unit whose file changed after it was indexed is left out and counted.\nNeeds Graphviz dot.exe (found as for ask). Read-only for the index.\nExit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,\nno --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.",
       "writes": true,
       "params": [
         {
@@ -11353,6 +11458,11 @@
         {
           "name": "--full",
           "help": "do the complete job instead of the incremental one (slower, ignores cached results).",
+          "kind": "switch"
+        },
+        {
+          "name": "--source",
+          "help": "--source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their entries; a unit whose file changed after it was indexed is left out and counted.",
           "kind": "switch"
         }
       ],
@@ -12794,6 +12904,65 @@
       ]
     },
     {
+      "verb": "font-report",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "font-report",
+      "title": "font-report",
+      "about": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through",
+      "wikiPage": "font-report",
+      "usage": "font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]",
+      "summary": "which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)\nReads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code\n(X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or\nwithout a name, never left out.\nOnly places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.\nMarks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.\n--project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.\n--places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:\nfont, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.\nNot read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.\nExit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "help": "the project whose own units and forms are read; a .dpr needs no .dproj.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--root",
+          "arg": "<folder>",
+          "help": "read every Delphi file below a folder instead of a project.",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--places",
+          "help": "text output: one line per place with path, line, component, size and style.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        },
+        {
+          "name": "--html",
+          "help": "write one page: fonts, their units and their places, with links to the source.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--root"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "map-report",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",
@@ -13690,6 +13859,90 @@
           "alternatives": [
             ["--json"],
             ["--format"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "doc-coverage",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "doc-coverage",
+      "title": "doc-coverage",
+      "about": "Shows how much of the public surface has a doc comment, per unit and in total, and fails a build when a new public declaration has none",
+      "wikiPage": "doc-coverage",
+      "usage": "doc-coverage (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--under <pct>] [--missing] [--baseline <file.json>] [--write-baseline <file.json>] [--changed-since <rev>] [--fail-under <pct>] [--json]",
+      "summary": "see wiki page: doc-coverage",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the project index to read.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "the project whose index is read, instead of --db.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--unit",
+          "arg": "<name>",
+          "help": "only this unit.",
+          "kind": "value"
+        },
+        {
+          "name": "--under",
+          "arg": "<pct>",
+          "help": "only units below this percentage; the total stays the whole one.",
+          "kind": "value"
+        },
+        {
+          "name": "--missing",
+          "help": "also list every declaration without documentation.",
+          "kind": "switch"
+        },
+        {
+          "name": "--baseline",
+          "arg": "<file.json>",
+          "help": "exit 1 when a declaration without documentation is not in this file.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--write-baseline",
+          "arg": "<file.json>",
+          "help": "write the names without documentation to this file.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>",
+          "help": "exit 1 when a declaration on a line changed since this git or hg revision has no documentation.",
+          "kind": "value"
+        },
+        {
+          "name": "--fail-under",
+          "arg": "<pct>",
+          "help": "exit 1 when the total is below this percentage.",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
           ]
         }
       ]
@@ -15440,6 +15693,39 @@
             ["--verify-edits"],
             ["--verify-strict"]
           ]
+        }
+      ]
+    },
+    {
+      "verb": "lint-all",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint-all",
+      "title": "lint-all",
+      "about": "Lints every unit of a project index with the full rule set, including the project-wide rules a single-file lint cannot run",
+      "wikiPage": "lint-all",
+      "usage": "lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-unresolved]",
+      "summary": "(documentation rule, ON, warning: a cref in a doc comment names a type or member that neither the project index nor the library index declares)\nsee wiki page: doc-cref",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--library-db",
+          "arg": "<library.sqlite>",
+          "help": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2.",
+          "kind": "db"
+        },
+        {
+          "name": "--rule",
+          "arg": "doc-cref-unresolved",
+          "help": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules.",
+          "kind": "enum",
+          "values": ["doc-cref-unresolved"]
         }
       ]
     },

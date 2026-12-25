@@ -254,7 +254,7 @@ uses
   DRagLint.Index.Glob,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.Encoding, DRagLint.Core.FileTime,
-  DRagLint.Core.UsesInsert, { TUsesText.SameUnit -- the units a form sees in dfm-property-not-declared }
+  DRagLint.Lint.DfmLoad, { the three rules that ask whether TReader gets through a .dfm }  // dl:ok uses-global-census@2114 -- DFMVALUE27: the dispatcher names the rule id consts that travel with their collectors in DfmLoad
   DRagLint.Core.Versions, { CompareDottedVersions -- the resolver-version gate of InitSectionInfo (145 lane lf) }
   DRagLint.Report.CycleEdge, { BareUsesBinding / ProjectUnitScopes -- circular-uses binds a bare
                                uses name exactly as the cycles graph does (A3-b) }
@@ -267,6 +267,9 @@ uses
   DRagLint.Lint.ParamTooWide, { CollectParamTooWide -- 1.46 lane t4 } // dl:unit DRagLint.Lint.ParamTooWide accepted -- PARAM_TOO_WIDE_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectParamTooWide, the collector this unit calls
   DRagLint.Lint.InitSections, { the F2 section rules -- 1.44 lane rulesf2 } // dl:unit DRagLint.Lint.InitSections accepted -- the *_RULE ids are what the dispatch (WantRule / OptedIn) names; they travel with the collectors this unit calls
   DRagLint.Lint.FormatSettingsWrites, { CollectFormatSettingsNonAssignWrites -- v163 FP-TAIL163, X6-1 arm of global-formatsettings-modified }  // dl:ok uses-global-census@82b5 -- the dispatcher names the rule id const of the FP-TAIL163 rule unit it calls
+  DRagLint.V270.FieldNeverRead, { field-written-never-read -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@2763 -- the dispatcher names the rule id const of the rule unit it calls
+  DRagLint.V270.ResetMisses, { reset-misses-field -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@df15 -- the dispatcher names the rule id const of the rule unit it calls
+  DRagLint.V270.OverrideDefault, { override-changes-default-param -- 2.7 NEWRULE27-A }  // dl:ok uses-global-census@12d2 -- the dispatcher names the rule id const of the rule unit it calls
   DRagLint.Lint.DeclBody, { record / class / enum bodies and NormSig / ReferencedNames for duplicate-global-decl -- 1.69 EXT-FP }
   DRagLint.Lint.ReadNeverAssigned, { CollectReadNeverAssigned -- owner request #5b } // dl:unit DRagLint.Lint.ReadNeverAssigned accepted -- READ_NEVER_ASSIGNED_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectReadNeverAssigned, the collector this unit calls
   DRagLint.Lint.EffectRules, { the three B-EFFECT purity / ui_affinity readers }
@@ -1434,7 +1437,7 @@ begin
       var SL: TStringList:= TStringList.Create;
       try
         try
-          SL.LoadFromFile(RPath);
+          TSourceFile.LoadLines(SL, RPath);
         except  // dl:ok try-except-swallowed@69ff, bare-except@69ff -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
           Continue; { unreadable source acknowledges nothing and reports nothing }
         end;
@@ -2314,320 +2317,6 @@ end; // function
 /// Never raises. The heavy lifting is one SQL statement -- see
 /// ISymbolStore.FindGlobalOnlyUsesEdges.
 /// </remarks>
-{ dfm-property-not-declared (R1, PLAN-lint-tree section 4).
-
-  A .dfm sets a property that the component's class and its ancestors do not
-  declare. At runtime that is an obscure load failure or a silently dropped
-  setting, and nothing in the catalog covers it: the DFM and the class are
-  checked by two different tools that never meet.
-
-  THE POSITIVE CASE IS EASY AND IRRELEVANT. What decides whether this rule can
-  ship is the four ways it fires on CORRECT code, and the gates below exist
-  one per way:
-
-  (a) THE PROPERTY IS INHERITED. Most properties a .dfm sets are declared on an
-      ancestor, not on the component's own class -- Caption, Left, Font. A rule
-      that looks only at the immediate class reports nearly every form in the
-      corpus. Hence the full ancestor walk.
-
-  (b) AN ANCESTOR CANNOT BE RESOLVED. The chain is then UNKNOWN, not empty, and
-      the honest answer is silence. Treating unresolved as "no such property"
-      reports the entire VCL. `UnresolvedAncestorNames` IS this gate -- it
-      returns the names it could not resolve, and a non-empty answer means stop.
-      This is the single most important line in the rule.
-
-  (c) THE CLASS NAME NAMES ANOTHER CLASS. The .dfm's bare type token means the
-      class the FORM UNIT sees, so only a top-level class whose unit that .pas
-      uses (or the .pas itself) is a candidate; none, or more than one, is
-      silence. "The one class of that name in the index" was measured and
-      REFUTED (2.6 XFP26-1): TeeChart's TChart is in no index, so 180 rows of
-      one project were judged against the demo class dxFcEdit.TChart, and 156
-      TAction rows of another against a class NESTED in TdxRichEdit options.
-
-  (d) THE PROPERTY IS STREAMED BY HAND, not declared. `DefineProperties` calls
-      `Filer.DefineProperty('Name')` and the .dfm then sets `Name` exactly like
-      a real property, with no declaration anywhere. MEASURED, and it is the
-      whole volume: 321 findings on ORM3 CLIENT before this gate, 2 after, and
-      226 of the 321 were `Left`/`Top` -- which NEITHER `TComponent` NOR
-      `TPersistent` declares, because `TComponent.DefineProperties` streams
-      them for every non-visual component. `AddStreamedNames` reads the literal
-      names out of the body; its comment records why the class-level version of
-      this gate was refuted by measurement. A body that hands its filer to
-      another object (`Command.DefineProperties(AFiler)`, which is how a
-      TFDQuery streams ParamData) streams that object's names too, so the
-      resolved call is followed.
-
-  (e) AN ANCESTOR IS MIS-RESOLVED TO A RECORD. The index can bind a class's
-      ancestor name to a same-named record (measured: a routine-local record in
-      another unit, YADF 2026-11-03). A class cannot descend from a record, so
-      the chain is unknown and the rule stays silent, as for gate (b).
-
-  A DOTTED PROPERTY IS ITS FIRST SEGMENT. `Font.Style` sets Style on the object
-  held by the Font property; the class declares Font, not Font.Style. Checking
-  the whole dotted string would report every sub-object property in the corpus.
-
-  COLLECTION ITEMS NEED NO GATE, and that is a measurement rather than an
-  assumption: the DFM extractor emits `Columns = <item ... end>` as ONE
-  dfm-prop row whose value text happens to contain the item's properties. The
-  inner names never reach this rule as property names, so there is nothing to
-  suppress -- and the guard asserts that, because an implementation that split
-  the value text would reintroduce the problem.
-
-  MEMOISED PER CLASS SYMBOL, not per property. A form sets dozens of properties on a
-  handful of classes; resolving the chain once per class turns an O(properties)
-  walk into an O(classes) one. }
-function CollectDfmPropertyNotDeclared(const AStore, ALibStore: ISymbolStore): TArray<TLintFinding>;
-const
-  STREAMING_METHOD = 'DefineProperties';
-var
-  Findings: TList<TLintFinding>;
-  { '<store>:<symbolId>' -> the names the class and its resolved ancestors
-    declare. A nil list is a class the rule has decided to stay SILENT about;
-    the two states are deliberately distinguishable, because "no members" and
-    "do not ask" must not collapse into one answer. }
-  Memo    : TObjectDictionary<string, TStringList>;
-  { class name -> its Memo list (not owned), for the .dfm being read: a class
-    name means what THAT form's unit sees, so it is emptied per form. }
-  OfForm  : TDictionary<string, TStringList>;
-  { The units the form's .pas sees, itself first; see gate (c). }
-  Visible : TArray<string>;
-  { '<store>:<fileId>' -> every 'literal' row of that file, fetched once.
-    System.Classes.pas alone carries TComponent.DefineProperties, which is asked
-    for by practically every class in a form, so the fetch must not repeat. The
-    key carries the STORE because a file id is only unique within one database
-    and the project and library indexes are two. }
-  LitCache: TDictionary<string, TArray<TStringLiteral>>;
-
-  { The units the .pas beside ADfmPath sees; empty when it is not indexed, and
-    then no class can be identified. }
-  function UnitsSeenBy(const ADfmPath: string): TArray<string>;
-  begin
-    Result:= nil;
-    var PasPath: string:= ChangeFileExt(ADfmPath, '.pas');
-    var PasFid : Int64 := AStore.FindFileIdByPath(PasPath);
-    if PasFid <= 0 then Exit;
-    Result:= [ChangeFileExt(ExtractFileName(PasPath), '')];
-    for var U: TUnitUse in AStore.GetUnitUsesForFile(PasFid) do Result:= Result + [Trim(U.UnitName)];
-  end;
-
-  { Gate (c): how many top-level classes AName are visible to the form's unit in
-    AStore2; ASym is the last one. A .dfm is a VCL form, so for the short entry
-    `ActnList` the FMX unit of that name is no candidate. Only classes: streaming
-    writes the ClassName, never an alias. }
-  function ClassesSeen(const AStore2: ISymbolStore; const AName: string; out ASym: TSymbol): Integer;
-  const
-    FMX_SCOPE = 'FMX.';
-  begin
-    Result:= 0;
-    ASym  := Default(TSymbol);
-    if AStore2 = nil then Exit;
-    for var S: TSymbol in AStore2.FindSymbolsByNameOfKinds(AName, [skClass]) do
-    begin
-      var Owner: TSymbol:= AStore2.GetSymbolById(S.ParentId);
-      if (Owner.Kind <> skUnit) or StartsText(FMX_SCOPE, Owner.Name) then Continue;
-      for var U: string in Visible do
-        if TUsesText.SameUnit(U, Owner.Name) then
-        begin
-          Inc(Result);
-          ASym:= S;
-          Break;
-        end;
-    end;
-  end;
-  { Add the PSEUDO-properties a class streams by hand -- the literal names its
-    own DefineProperties body passes to Filer.DefineProperty. They are set in
-    the .dfm exactly like declared properties and appear in no declaration at
-    all, so without this the rule reports correct code.
-
-    THE VOLUME THIS ANSWERS: 226 of the 321 findings on ORM3 CLIENT were
-    `Left`/`Top`, which NEITHER TComponent NOR TPersistent declares --
-    TComponent.DefineProperties streams them for every non-visual component.
-
-    WHY THE NAMES AND NOT THE CLASS. "Silence a class whose chain declares
-    DefineProperties" was measured and REFUTED: it missed the 132 TOvcTC*
-    findings (no DefineProperties anywhere in their chain) and would have
-    silenced every visual control, since TControl, TWinControl, TCustomForm and
-    TDataModule all declare it. Reading the names keeps a class that streams
-    'Left' reportable for a name it neither declares nor streams.
-
-    WHY THE IMPL SPAN and not string_literals.symbol_id: for a .pas BODY literal
-    the stored symbol_id is the UNIT and owner_name is empty (SearchText,
-    Storage.SQLite.pas), so the owning routine is resolved live by line span --
-    the same way SearchText does it.
-
-    DELIBERATELY NO "empty body -> silence everything" fallback:
-    TPersistent.DefineProperties has an empty body and would re-open the whole
-    hole. A body that passes the name through a const still fires; that is left
-    to be handled on measurement rather than guessed at now.
-
-    ASeen holds the bodies already read: two objects may stream each other. }
-  procedure AddStreamedNames(const AOwner: TSymbol; const AUsed: ISymbolStore;
-    AIsLib: Boolean; AList: TStringList; ASeen: TList<Int64>);
-  var
-    Key : string                 ;
-    Lits: TArray<TStringLiteral> ;
-    Lit : TStringLiteral         ;
-  begin
-    if (AOwner.ImplStartLine <= 0) or ASeen.Contains(AOwner.Id) then Exit;
-    ASeen.Add(AOwner.Id);
-    Key:= (if AIsLib then 'l' else 'p') + ':' + IntToStr(AOwner.FileId);
-    if not LitCache.TryGetValue(Key, Lits) then
-    begin
-      Lits:= AUsed.GetLiteralsByKind(AOwner.FileId, 'literal');
-      LitCache.Add(Key, Lits);
-    end;
-    for Lit in Lits do
-      if InRange(Lit.StartLine, AOwner.ImplStartLine, AOwner.ImplEndLine)
-         and (Trim(Lit.Text) <> '') then
-        AList.Add(Trim(Lit.Text));
-    for var Edge: TCallEdge in AUsed.GetCallEdgesFromSymbol(AOwner.Id) do
-    begin
-      var Callee: TSymbol:= AUsed.GetSymbolById(Edge.TargetSymbolId);
-      if SameText(Callee.Name, STREAMING_METHOD) then AddStreamedNames(Callee, AUsed, AIsLib, AList, ASeen);
-    end;
-  end;
-
-  { The names ASym's chain declares or streams, or nil for an unknown chain. }
-  function ChainMembers(const ASym: TSymbol; const AUsed: ISymbolStore; AIsLib: Boolean): TStringList;
-  begin
-    { GATE (b), and the rule turns on it. A chain with an unresolvable link is
-      an UNKNOWN chain: the missing ancestor is exactly where the property
-      probably is. }
-    if Length(AUsed.UnresolvedAncestorNames(ASym.Name, ASym.FileId)) > 0 then Exit(nil);
-    var Chain: TArray<TTypeAncestor>:= AUsed.GetTransitiveAncestors(ASym.Id);
-    { GATE (e): a CLASS chain with a link resolved to a RECORD is a
-      mis-resolution, not a chain -- a class never descends from a record.
-      Measured 2026-11-03 on YADF: `TYadfOptionsFrame = class(TFrame)` had its
-      ancestor bound to the routine-local record YADF.Layout.ParseCaseArms.TFrame,
-      so the chain looked complete and Left/Top/Width/Height/TabOrder all fired.
-      Treated exactly like gate (b): the real ancestor is unknown, so silence. }
-    for var Link: TTypeAncestor in Chain do
-      if Link.Resolved and SameText(Link.Kind, 'record') then Exit(nil);
-
-    { GATE (a): the ancestors, not just the class. }
-    var Ids: TArray<Int64>:= [ASym.Id];
-    for var Anc: TTypeAncestor in Chain do
-      if Anc.Resolved and (Anc.SymbolId > 0) then Ids:= Ids + [Anc.SymbolId];
-    Result:= TStringList.Create;
-    var Seen: TList<Int64>:= TList<Int64>.Create;
-    try
-      Result.CaseSensitive:= False;
-      Result.Sorted       := True;
-      Result.Duplicates   := dupIgnore;
-      for var Id: Int64 in Ids do
-        for var Ch: TSymbol in AUsed.FindAllChildSymbols(Id) do
-          if Ch.Name <> '' then
-          begin
-            Result.Add(Ch.Name);
-            if SameText(Ch.Name, STREAMING_METHOD) then AddStreamedNames(Ch, AUsed, AIsLib, Result, Seen);
-          end;
-    finally
-      Seen.Free;
-    end;
-  end;
-
-  { Every member name of the class AClassName means in the current form, or nil
-    to mean "stay silent about this class". The project index first, the library
-    second: a form's own component classes are project-local, its VCL and
-    DevExpress classes are not. }
-  function MembersOf(const AClassName: string): TStringList;
-  var
-    Sym : TSymbol     ;
-    Used: ISymbolStore;
-  begin
-    if OfForm.TryGetValue(LowerCase(AClassName), Result) then Exit;
-    Result:= nil;
-    Used  := AStore;
-    var Hits: Integer:= ClassesSeen(AStore, AClassName, Sym);
-    if Hits = 0 then
-    begin
-      Used:= ALibStore;
-      Hits:= ClassesSeen(ALibStore, AClassName, Sym);
-    end;
-    if Hits = 1 then
-    begin
-      var Key: string:= (if Used = AStore then 'p' else 'l') + ':' + IntToStr(Sym.Id);
-      if not Memo.TryGetValue(Key, Result) then
-      begin
-        Result:= ChainMembers(Sym, Used, Used <> AStore);
-        Memo.Add(Key, Result);
-      end;
-    end;
-    OfForm.Add(LowerCase(AClassName), Result);
-  end;
-  { `Font.Style` -> `Font`. See the header. }
-  function HeadOf(const AProp: string): string;
-  var
-    P: Integer;
-  begin
-    P:= Pos('.', AProp);
-    if P > 0 then Result:= Copy(AProp, 1, P - 1) else Result:= AProp;  // dl:ok ifthen-to-if-expression@dac2 -- REVIEWED 2026-11-21 SLZ-S05: the autofix declined this shape (or its result would exceed dcc 1023-char line limit); branches are kept as statements, behaviour identical
-  end;
-
-var
-  Fid    : Int64            ;
-  Path   : string           ;
-  Lit    : TStringLiteral   ;
-  Comp   : TSymbol          ;
-  ClsName: string           ;
-  Members: TStringList      ;
-  Head   : string           ;
-begin
-  Findings:= TList<TLintFinding>.Create;
-  Memo    := TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
-  OfForm  := TDictionary<string, TStringList>.Create;
-  LitCache:= TDictionary<string, TArray<TStringLiteral>>.Create;
-  try
-    for Fid in AStore.GetAllFileIds do
-    begin
-      Path:= AStore.GetFilePath(Fid);
-      if not SameText(ExtractFileExt(Path), '.dfm') then Continue;
-      Visible:= UnitsSeenBy(Path);
-      OfForm.Clear;
-
-      for Lit in AStore.GetLiteralsByKind(Fid, 'dfm-prop') do
-      begin
-        if Lit.OwnerName = '' then Continue;
-        { The enclosing `object` block. Unresolved -> silent: without it there
-          is no class to check against. }
-        if Lit.SymbolId <= 0 then Continue;
-        Comp:= AStore.GetSymbolById(Lit.SymbolId);
-        if Comp.Id <> Lit.SymbolId then Continue;
-        { The DFM extractor stores the block's type on the symbol's Signature. }
-        ClsName:= Trim(Comp.Signature);
-        if ClsName = '' then Continue;
-
-        Members:= MembersOf(ClsName);
-        if Members = nil then Continue;   { gates (b) and (c) }
-
-        Head:= HeadOf(Lit.OwnerName);
-        if Head = '' then Continue;
-        if Members.IndexOf(Head) >= 0 then Continue;
-
-        var F: TLintFinding:= Default(TLintFinding);
-        F.RuleId   := 'dfm-property-not-declared';
-        F.Severity := 'warning';
-        F.FilePath := Path;
-        F.StartLine:= Lit.StartLine;
-        F.StartCol := Lit.StartCol;
-        F.EndLine  := Lit.EndLine;
-        F.EndCol   := Lit.EndCol;
-        F.Message  := Format('.dfm sets "%s" on %s: %s, but neither that class ' +
-                             'nor any of its ancestors declares it -- the form ' +
-                             'will fail to load or drop the setting',
-                             [Lit.OwnerName, Comp.Name, ClsName]);
-        Findings.Add(F);
-      end;
-    end;
-    Result:= Findings.ToArray;
-  finally
-    LitCache.Free;
-    OfForm  .Free;
-    Memo    .Free;
-    Findings.Free;
-  end;
-end;
-
 { ---- gap-rules wave, lane G8: dfm-event-handler-missing / dfm-password-edit-unmasked /
   uses-movable-to-implementation / virtual-never-overridden ---- }
 
@@ -3298,7 +2987,7 @@ var
     SL:= TStringList.Create;
     try
       try
-        SL.LoadFromFile(Dfm);
+        TSourceFile.LoadLines(SL, Dfm);
       except  // dl:ok bare-except@9e0f, try-except-swallowed@9e0f -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         { A .dfm that cannot be read demotes nothing. Silently: this runs on a
           handful of findings and a read error here is not the user's question. }
@@ -3372,7 +3061,7 @@ var
     Names:= TStringList.Create;
     try
       try
-        SL.LoadFromFile(Dfm);
+        TSourceFile.LoadLines(SL, Dfm);
       except  // dl:ok bare-except@f022, try-except-swallowed@f022 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         { A .dfm that cannot be read -- a binary TPF0 form included -- yields no
           members, exactly as it yielded no match before. }
@@ -5813,6 +5502,12 @@ begin
     if WantRule('dfm-property-not-declared') and OptedIn('dfm-property-not-declared') then
       for var Pf in CollectDfmPropertyNotDeclared(AStore, ALibraryStore) do Findings.Add(Pf);
     Lap('dfm-property-not-declared');
+    if WantRule(DFM_INVALID_PROPERTY_VALUE_RULE) and OptedIn('dfm-invalid-property-value') then
+      for var Vf in CollectDfmInvalidPropertyValue(AStore, ALibraryStore) do Findings.Add(Vf);
+    Lap(DFM_INVALID_PROPERTY_VALUE_RULE);
+    if WantRule(DFM_CLASS_NOT_COMPONENT_RULE) and OptedIn('dfm-class-not-component') then
+      for var Kf in CollectDfmClassNotComponent(AStore, ALibraryStore) do Findings.Add(Kf);
+    Lap(DFM_CLASS_NOT_COMPONENT_RULE);
 
     { dependent-project-not-recompiled (R2): opens SIBLING indexes, so it is
       gated the same way and for the same reason. }
@@ -5950,6 +5645,16 @@ begin
     if WantRule(READ_NEVER_ASSIGNED_RULE) and OptedIn(READ_NEVER_ASSIGNED_RULE) then
       for var Rn in CollectReadNeverAssigned(AStore, ALibraryStore, Shared) do Findings.Add(Rn);
     Lap('read-never-assigned');
+    { 2.7 NEWRULE27-A: three rules of src\lint\v270; one SQL prefilter each, then the source text of the suspects only. }
+    if WantRule(FIELD_WRITTEN_NEVER_READ_RULE) and OptedIn(FIELD_WRITTEN_NEVER_READ_RULE) then
+      Findings.AddRange(CollectFieldWrittenNeverRead(AStore, ALibraryStore));
+    Lap(FIELD_WRITTEN_NEVER_READ_RULE);
+    if WantRule(RESET_MISSES_FIELD_RULE) and OptedIn(RESET_MISSES_FIELD_RULE) then
+      Findings.AddRange(CollectResetMissesField(AStore, ALibraryStore));
+    Lap(RESET_MISSES_FIELD_RULE);
+    if WantRule(OVERRIDE_CHANGES_DEFAULT_RULE) and OptedIn(OVERRIDE_CHANGES_DEFAULT_RULE) then
+      Findings.AddRange(CollectOverrideChangesDefault(AStore, ALibraryStore));
+    Lap(OVERRIDE_CHANGES_DEFAULT_RULE);
     { global-formatsettings-modified, index arm (v163 FP-TAIL163): Inc / var-argument writes the .scm query cannot see;
       needs a 1.63 index (refs.access_mode), silent on an older one. }
     if WantRule(FORMATSETTINGS_MODIFIED_RULE) then
@@ -6562,10 +6267,11 @@ begin
   { Per the <remarks>Never raises</remarks> contract, a bad/unreadable config must
     NOT propagate -- log a single diagnostic line and return an empty result. }
   try
-    Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AConfigPath));
+    Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(AConfigPath));
   except // drag-lint:ignore try-except-swallowed (log-then-return-empty: honors the Never-raises contract)
     on E: Exception do
     begin
+      if E is ESettingsUnreadable then raise; { 2.7 LOCK27: locked is not bad; the layers are the user's settings }
       Writeln(ErrOutput, Format('[layering] skipping bad config %s: %s', [AConfigPath, E.Message]));
       Root.Free;
       Exit;

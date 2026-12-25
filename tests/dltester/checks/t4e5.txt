@@ -1,0 +1,313 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4e5ConvertLinkClassScopeTest.T1ConvertLinkClassScopeCheck
+	.A1 bare #convert TLabel -> TSolo in a Vcl.StdCtrls unit: the VCL-only path WordWrap validates (and the bare To is LibSolo.TSolo, not the nested one)
+	.A2 ... and the FMX-only path FmxOnly is REJECTED there
+	.A3 positive control: the same bare book in an FMX.StdCtrls unit validates FmxOnly
+	.F1 no .dproj, ambiguous bare TLabel, a .dfm form: inferred Vcl.StdCtrls.TLabel from the form file, converts, exit 0
+	.F2 ... the convert-class-inferred WARNING names the form-file evidence
+	.G1 convert-apply, two VCL declarers of TTwin, no uses / framework / .dfm-property evidence: REFUSED -- line, text, both candidates with why, what to do
+	.G1b ... text: the qualified lines are printed ready to paste, then the alternative
+	.G2 ... JSON: ok=false, refused=true, the reason names the candidates
+	.G2b ... JSON qualify_fixes[] is EXACTLY one refused fix with both suggestions (replacement, candidate, why, alternative)
+	.G3 convert-validate --from TLabel (no unit, bare book): refuses, exit 1, both candidates named, asks to qualify; never OK
+	.G4 convert-validate --from TLabel with a book that says #convert Vcl.StdCtrls.TLabel: the book's qualification settles it -- OK
+	.G4b ... and it is a REAL check, not a parse-only pass: the FMX-only FmxOnly is rejected under the same --from TLabel
+	.G5 convert-reemit --from TLabel (bare, ambiguous): refuses, exit 1, candidates named
+	.I1 (a) project framework: Q.dproj says VCL -- the bare TLabel converts as Vcl.StdCtrls.TLabel (WordWrap validates), exit 0
+	.I2 ... a WARNING names the inference and the line to paste; items[] kind convert-class-inferred
+	.I3 (b) .dfm evidence: Twin1 streams AOnly, which only Vcl.TwinA.TTwin declares -- inferred, converts, exit 0
+	.I4 POSITIVE CONTROL: a qualified #convert -- no inference warning, no refusal, qualify_fixes [] (present)
+	.I5 POSITIVE CONTROL: a bare #convert the unit's uses settle -- no inference, qualify_fixes []
+	.K info --json: capabilities.convert_qualify_fix is true
+	.N1 bare To TSolo is LibSolo.TSolo, never LibNest.TNestHost.TSolo: the nested-only NestFlag is REJECTED
+	.N2 convert-validate --to TSolo (bare): the lone UNIT-LEVEL TSolo, Wrap validates -- OK
+	.N2b ... a REAL check: the nested TSolo's NestFlag is rejected under --to TSolo
+	.P0 premise: FMX.StdCtrls.TLabel and the NESTED TLabel / TSolo are indexed before the classes a guess must not replace
+	.Q1 #convert FMX.StdCtrls.TLabel (in a Vcl unit): FmxOnly validates
+	.Q2 ... and the VCL-only WordWrap is REJECTED
+	.Q3 convert-validate --from FMX.StdCtrls.TLabel: FmxOnly validates (OK)
+	.Q4 convert-validate --from FMX.StdCtrls.TLabel: WordWrap rejected
+@TDLT4e5CyclefixB4Test.T1CyclefixB4Check
+	.accessor a0 planned (exit 0)
+	.accessor a1 no base-class refusal
+	.accessor a2 TOrder gets the base class TOrderBase
+	.accessor a3 the plan switches: function GetId: Integer; virtual; abstract;
+	.accessor a4 the plan switches: function GetId: Integer; override;
+	.accessorvirtual r1 TOrder gets no base class
+	.accessorvirtual r2 the plan names the accessor and its directive
+	.demo a0 planned (exit 0)
+	.demo a1 no base-class refusal
+	.demo a2 TOrder gets the base class TOrderBase
+	.demo a3 the plan switches: FOrders: TArray<TOrderBase>;
+	.list a0 planned (exit 0)
+	.list a1 no base-class refusal
+	.list a2 TOrder gets the base class TOrderBase
+	.list a3 the plan switches:     FList  : TList<TOrderBase>;
+	.list a4 the plan switches:   FList := TList<TOrderBase>.Create;
+	.list a5 the plan switches:   for var O: TOrderBase in FList do
+	.listfirst ctl the {BAD} marker is in Customers.pas
+	.listfirst r0 planned (exit 0)
+	.listfirst r1 TOrder is refused with base-class
+	.listfirst r2 the refusal names Customers.pas at the {BAD} line
+	.listfirst r3 the refusal says 'field `FList`'
+	.local a0 planned (exit 0)
+	.local a1 no base-class refusal
+	.local a2 TOrder gets the base class TOrderBase
+	.local a3 the plan switches:   LLast: TOrderBase;
+	.localcast ctl the {BAD} marker is in Customers.pas
+	.localcast r0 planned (exit 0)
+	.localcast r1 TOrder is refused with base-class
+	.localcast r2 the refusal names Customers.pas at the {BAD} line
+	.localcast r3 the refusal says 'local `LLast`'
+	.localfor a0 planned (exit 0)
+	.localfor a1 no base-class refusal
+	.localfor a2 TOrder gets the base class TOrderBase
+	.localfor a3 the plan switches:   for var O: TOrderBase in FOrders do
+	.localtest ctl the {BAD} marker is in Customers.pas
+	.localtest r0 planned (exit 0)
+	.localtest r1 TOrder is refused with base-class
+	.localtest r2 the refusal names Customers.pas at the {BAD} line
+	.localtest r3 the refusal says 'local `LLast`'
+	.plainfield a0 planned (exit 0)
+	.plainfield a1 no base-class refusal
+	.plainfield a2 TOrder gets the base class TOrderBase
+	.plainfield a3 the plan switches:     FLast  : TOrderBase;
+	.plainfield a4 the plan switches: AddOrder(const AOrder: TOrderBase)
+	.plainfieldcast ctl the {BAD} marker is in Customers.pas
+	.plainfieldcast r0 planned (exit 0)
+	.plainfieldcast r1 TOrder is refused with base-class
+	.plainfieldcast r2 the refusal names Customers.pas at the {BAD} line
+	.plainfieldcast r3 the refusal says 'field `FLast`'
+	.plainfieldfree a0 planned (exit 0)
+	.plainfieldfree a1 no base-class refusal
+	.plainfieldfree a2 TOrder gets the base class TOrderBase
+	.plainfieldfree a3 the plan switches:     FLast  : TOrderBase;
+	.plainfieldpub ctl the {BAD} marker is in Customers.pas
+	.plainfieldpub r0 planned (exit 0)
+	.plainfieldpub r1 TOrder is refused with base-class
+	.plainfieldpub r2 the refusal names Customers.pas at the {BAD} line
+	.plainfieldpub r3 the refusal says 'published'
+@TDLT4e5FormsmapMultidbTest.T1FormsmapMultidbCheck
+	.chain carries Plan caption
+	.client db indexed exits 0
+	.client-only shows PlanEditMulti with no caller
+	.common db indexed exits 0
+	.dbs built
+	.footer has forms-csv algorithm version
+	.forms-csv (multi-db, --out) exits 0
+	.multi-db PlanEditMulti traced, not unresolved
+	.multi-db resolves PlanEditMulti chain
+@TDLT4e5IfdefUndefinedSymbolTest.T1IfdefUndefinedSymbolCheck
+	.CONTROL: exactly 6 findings (the 4 typos + those two)
+	.CONTROL: without DEBUG in the .dproj, DEBUG fires (it is not compiler-predefined)
+	.CONTROL: without ifdef_allow, THIRDPARTY_VER7 fires
+	.NEGATIVE: BASEDEF is not reported
+	.NEGATIVE: CONSOLE is not reported
+	.NEGATIVE: CPUX64 is not reported
+	.NEGATIVE: DEBUG is not reported
+	.NEGATIVE: INCDEF is not reported
+	.NEGATIVE: INCOMMENT is not reported
+	.NEGATIVE: LATERDEF is not reported
+	.NEGATIVE: LOCALDEF is not reported
+	.NEGATIVE: MSWINDOWS is not reported
+	.NEGATIVE: ONLYBASE64 is not reported
+	.NEGATIVE: OnlyCfg2W32 is not reported
+	.NEGATIVE: THIRDPARTY_VER7 is not reported
+	.NEGATIVE: VER150 is not reported
+	.NEGATIVE: VER370 is not reported
+	.NEGATIVE: WIN32 is not reported
+	.NEGATIVE: WIN64 is not reported
+	.NEGATIVE: exactly 4 findings -- every legitimate definition is silent
+	.NEGATIVE: {$IFDEF EUREKALOG} in the .dpr (Base_Win32/Base_Win64 only) is silent
+	.NO PROJECT: 0 findings (EUREKALGO would fire if the gate were missing)
+	.POSITIVE: not Defined(TYPOO) fires (mixed-case defined)
+	.POSITIVE: the typo message suggests EUREKALOG (edit distance 2)
+	.POSITIVE: {$ELSEIF defined(ELSEIFTYPO)} fires on line 33
+	.POSITIVE: {$IF defined(NOPE)} fires on line 13
+	.POSITIVE: {$IFDEF EUREKALGO} fires on line 11
+	.lint-all: exactly 4 findings, all in U.pas
+@TDLT4e5IndexAllProjectVersionTest.T1IndexAllProjectVersionCheck
+	.1. ASSERT: --project 18.8 defines VER330 (RioOnly)
+	.1. ASSERT: ... and not VER370 (FlorenceOnly absent)
+	.1. index exits 0
+	.6. ASSERT: --project 20.5 on a Delphi 12 box defines VER370 (FlorenceOnly)
+	.6. ASSERT: pp-profile --dproj (20.5) says compilerversion=37 and ver370
+	.6. index exits 0
+	.7. ASSERT: pp-profile --dproj Rio (18.8) says compilerversion=33 and ver330, as index (block 1)
+	.7. CONTROL: pp-profile --target-compiler 37 still beats the ProjectVersion
+	.jobs=1 ASSERT: Bare under --target-compiler 10.3 gets VER330
+	.jobs=1 ASSERT: Flo (20.4) under --target-compiler 10.3 gets VER330
+	.jobs=1 ASSERT: section Flo (20.4) gets VER370
+	.jobs=1 ASSERT: section Rio (18.8) gets VER330
+	.jobs=1 CONTROL: section Bare (no ProjectVersion) keeps the installed 13
+	.jobs=1 index --all exits 0
+	.jobs=1 tc index --all exits 0
+	.jobs=2 ASSERT: Bare under --target-compiler 10.3 gets VER330
+	.jobs=2 ASSERT: Flo (20.4) under --target-compiler 10.3 gets VER330
+	.jobs=2 ASSERT: section Flo (20.4) gets VER370
+	.jobs=2 ASSERT: section Rio (18.8) gets VER330
+	.jobs=2 CONTROL: section Bare (no ProjectVersion) keeps the installed 13
+	.jobs=2 index --all exits 0
+	.jobs=2 tc index --all exits 0
+@TDLT4e5IndexStageListFactsInheritedTest.T1IndexStageListFactsInheritedCheck
+	.B-24 a following incremental index agrees (nothing left stale)
+	.B-24 reconcile --db heal -> WriteAdded writes inherited FBaseField
+	.B-24 reconcile --db heal -> WriteInherited keeps inherited FBaseField
+	.control: incremental index -> WriteAdded writes "FBaseField"
+	.control: incremental index -> WriteInherited writes "FOwn, FBaseField"
+	.one stage list: Stage(..'ancestry'..) occurs once in DRagLint.CLI.pas
+	.one stage list: Stage(..'facts-inherited'..) occurs once in DRagLint.CLI.pas
+	.rebuild -> same facts as incremental
+	.reconcile --db heal re-parsed the edited member (WriteAdded has a facts row)
+@TDLT4e5LintProjectScopeTest.T1LintProjectScopeCheck
+	.AppB scope drops UnitA
+	.AppB scope keeps UnitB
+	.bare run emitted parseable JSON
+	.bare run sees all four units
+	.control: text mode prints the scope summary
+	.scope summary stays out of the JSON and out of stderr under --json
+	.scoped run DROPS the other project's unit
+	.scoped run DROPS the unreferenced stray
+	.scoped run KEEPS the project member
+	.scoped run KEEPS the transitive dependency
+	.scoped run emitted parseable JSON
+	.scoping actually reduces the finding count
+	.unresolvable --project exits 2 (usage), not 0
+@TDLT4e5PlatformDivergentDefineTest.T1PlatformDivergentDefineCheck
+	(a) same define in both platform groups: 0
+	(b) define moved to Base: 0
+	(c) divergent but never tested (the RED project minus its IFDEF): 0
+	(d) divergent, tested, but the unit DEFINEs it: 0
+	(d2) divergent, tested, but the unit UNDEFs it: 0
+	(e) symbol in platform_divergent_allow (case-insensitive): 0
+	(f) no .dproj passed (the RED unit): 0
+	(g) a compiler built-in (CPUX86) in one platform group: 0
+	.CUSTOM: exactly 1 finding for PROF32, naming Profiling and Cfg_3_Win32
+	.DEFAULT ON: the rule runs with no --rule
+	.RED: anchored at the IFDEF, line 7
+	.RED: exactly 1 finding (one per symbol, not one per config)
+	.RED: message names the symbol, Base_Win32 and Win64
+	.RED: severity warning
+	.REPLACE: exactly 1 finding for SHARED, naming Debug
+	.lint-all: exactly 1 finding, in U.pas line 7
+@TDLT4e5PpDirectivesTest.T1PpDirectivesCheck
+	.a file with no directive has no rows
+	.ifdef-undefined-symbol : DRAGLINT_PP_TABLE=0 scans U.pas
+	.ifdef-undefined-symbol : U.pas read from the table
+	.ifdef-undefined-symbol : U2.pas (no rows) scanned
+	.ifdef-undefined-symbol : findings identical, table vs scan
+	.ifdef-undefined-symbol : the 4 expected findings at their line:col
+	.platform-divergent-define : DRAGLINT_PP_TABLE=0 scans U.pas
+	.platform-divergent-define : EUREKALOG at U.pas:6:1
+	.platform-divergent-define : U.pas read from the table
+	.platform-divergent-define : U2.pas (no rows) scanned
+	.platform-divergent-define : findings identical, table vs scan
+	.stale U.pas -> scan fallback, same findings
+	.table exists and U.pas has rows
+	.the 9 expected rows (directive, symbol, line, col, region, branch)
+@TDLT4e5ReconcileApplyRefusesIncTest.T1ReconcileApplyRefusesIncCheck
+	.1. the .dpr uses clause does NOT contain QDefs
+	.2. positive control: the genuine missing unit App.Helper IS added
+	.3. --apply names the refusal (`refused` in JSON)
+	.3b. the refusal names the include specifically
+	.4. the dry-run report still lists QDefs under missing
+	.5. re-running no longer reports App.Helper as missing
+@TDLT4e5ReconcileApplyWritesRelativePathsTest.T1ReconcileApplyWritesRelativePathsCheck
+	..dpr entry is relative, not absolute
+	..dpr entry walks up with ..\
+	..dpr now references uHelper
+	..dproj entry is relative, not absolute
+	..dproj now references uHelper
+	.a second run reports MISSING (0) -- the edit was understood
+	.both units are in the clause
+	.uHelper is inserted BEFORE uMain
+@TDLT4e5SharedUnitScopeTest.T1SharedUnitScopeCheck
+	.Beat (called only in P2) is NOT reported
+	.CTextOnly (no ref: named only in a directive of P2) is NOT reported
+	.GLive (written only in P2) is NOT reported
+	.POSITIVE CONTROL: CTextDead (only a comment of P2 names it) IS reported
+	.POSITIVE CONTROL: DeadBeat (dead in both) IS reported
+	.POSITIVE CONTROL: GDead (dead in both) IS reported
+	.POSITIVE CONTROL: a marker on a decided/no-finding line IS review-marker-unused
+	.fresh siblings: no withheld note (control)
+	.index P1.sqlite
+	.index P2.sqlite
+	.precondition: P2 lists the shared unit (one files row, same path)
+	.stale listing DB: DeadBeat is NOT reported (cannot prove it dead)
+	.stale listing DB: GDead is NOT reported
+	.stale listing DB: the withheld checks are SAID, naming P2
+	.undecided unused-global marker NOT reported unused
+	.undecided unused-public-symbol marker NOT reported unused
+@TDLT4e5UnitNotInDprQualifiedTest.T1UnitNotInDprQualifiedCheck
+	.App.Drift is NOT reported (it IS in the .dpr)
+	.EXACTLY two findings -- no direction gained a false positive
+	.FP-9: an unqualified .dpr name still matches a qualified reference
+	.Lib.Drift IS reported (it is in the .dproj, not the .dpr)
+	.a loose .pas NOT in the closure is NOT reported
+	.a unit in the closure but in NEITHER project file IS reported
+@TDLT4e5UsesFixJsonAndOnlyTest.T1UsesFixJsonAndOnlyCheck
+	.1a --format json emits a parseable document
+	.1b it declares its schema
+	.1c it names the unit and the project
+	.1d it reports applied=false on a dry run
+	.2a uMoveMe is offered as a move
+	.2b uDropMe is offered as a remove
+	.2c uKeepMe is NOT offered (referenced from the interface)
+	.3a --only still LISTS the deselected candidate
+	.3b and marks it deselected rather than skipped
+	.3c the selected candidate is NOT deselected
+	.3d the selection is echoed back
+	.3e positive control: no --only means nothing is deselected
+	.4a an unmatched selection is listed under unmatched
+	.4b and every real candidate is deselected
+	.5 "nothing to change" still emits JSON
+	.6a text mode prints no JSON
+	.6b text mode still names the candidates
+	.7a --apply with nothing to change still emits JSON
+	.7b and reports applied=false, because nothing was written
+	.7c and no .bak was left behind (the claim matches the disk)
+	.8 the counts object carries deselected
+	.9a the sweep says --only does not apply to it
+	.9b and says the same of --format json
+	.fixture indexed
+@TDLT4e5V1511ExtRefsTest.T1V1511ExtRefsCheck
+	.D1 message directive constant emits a bound read
+	.G1 generic constraint emits a bound type_use
+	.G2 generic implementation header emits its class qualifier
+	.G3 generic owner of a nested type emits owner and argument
+	.G4 type parameters emit no ref where they are declared
+	.H1 a member of a call result is bound and names its receiver ref
+	.H2 inherited X is bound to the ancestor member
+	.H3 for-in writes the loop variable and reads the collection
+	.H4 bare specifiers are bound property-spec refs
+	.H5 record-constant field names are bound record-field refs
+	.H6 a member of a subscripted receiver is bound through the element type
+	.H7 B01 a hard-cast receiver gives the static type and the receiver ref
+	.H8 no parse error in any fixture
+	.S1 dotted specifier roots are property-spec refs bound to the field
+	.S2 dotted specifier members are bound
+	.S3 a three-part specifier path binds every member
+	.S4 indexed specifier root is a bound property-spec ref
+	.S5 one ref per specifier token and kind
+	.T1 pointer base type emits a bound type_use
+	.T2 forward and inline pointer base types emit bound type_use refs
+@TDLT4e5V1521SmallsTest.T1V1521SmallsCheck
+	.1a hover md shows noreturn
+	.1b hover json facts carry noreturn
+	.1c control: Plain has no noreturn
+	.1d autodoc facts block shows noreturn
+	.2a --name Plain exit 0
+	.2b --name Plain lists uNr.Fail
+	.2c --qname unchanged: exit 0, lists uNr.Fail, no header
+	.2d ambiguous --name: both candidates headed
+	.2e ambiguous --name: both callees listed
+	.2f unknown --name exits 1 (not the usage error 2)
+	.2g neither --name nor --qname is still a usage error
+	.2h --help lists find-callees --name
+	.3a a phrase inside ONE literal matches
+	.3b documented limit: a phrase spanning two literals does not match
+	.3c --help states the one-literal limit
+	.4a uses-fix ran
+	.4b no draglint_usesfix* dir left in TEMP
+	.fixture indexed

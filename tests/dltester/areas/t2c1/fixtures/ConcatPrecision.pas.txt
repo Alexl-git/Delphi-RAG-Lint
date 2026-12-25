@@ -34,32 +34,32 @@ var
   j, k2: Integer;
 begin
   Acc := ''; U := ''; V := ''; W := '';
-  for j := 1 to 10 do
+  for j := 1 to 999 do
   begin
     T := 'row ';
     T := T + IntToStr(j);
     U := U + 'a';
     Writeln(T, U);
   end;
-  for j := 1 to 10 do
+  for j := 1 to 999 do
   begin
     W := W + 'c';
     Writeln(W);
     W := '';
   end;
-  for j := 1 to 10 do
+  for j := 1 to 999 do
   begin
     Acc := Acc + 'd';
     if j = 5 then Acc := '';
   end;
-  for j := 1 to 10 do
+  for j := 1 to 999 do
   begin
     T := T + 'e';
     T := Trim(T);
   end;
-  for j := 1 to 10 do
+  for j := 1 to 999 do
   begin
-    for k2 := 1 to 3 do V := V + 'f';
+    for k2 := 1 to 999 do V := V + 'f';
     Writeln(V);
     V := '';
   end;

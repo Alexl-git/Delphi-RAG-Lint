@@ -1,0 +1,192 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV170MergeCompletionTest.T1MergeCompletionCheck
+	(7) decoy FIx absent from the member list
+	.Content-Length is exact
+	.LspStubServer.exe built
+	.OFF (--db, no --merge-completion) = plain relay, byte for byte
+	.ON carries a drag-lint item (FIeld2|5)
+	.ON differs from the plain relay (positive control)
+	.bare "FI": FIx offered (the index and the tap serve it)
+	.bogus --db: ON = plain relay
+	.built the fixture index
+	.drag-lint item appended: FIeld2 under kind 5 (same label, other kind: legitimately twice)
+	.exactly one stderr line names the missing path
+	.exactly one stderr line, and it names the merge
+	.it was the budget that declined (stderr names it), not an empty contribution
+	.no duplicate (label, kind): FIrst|5 exactly once
+	.no duplicate pair anywhere
+	.ours empty: ON = plain relay
+	.over budget: ON = plain relay
+	.positive control: the good index still merges
+	.positive control: the index holds the decoy FIx
+	.positive control: the later request 7 in the same session still merges
+	.replies 5 and 6 relayed with theirs only (3 items each)
+	.reply for id 7 present
+	.theirs []: FIrst|5 and FIeld2|5 present
+	.theirs []: nothing but drag-lint items
+	.theirs first, in order
+	.theirs null: FIrst|5 and FIeld2|5 present
+	.theirs null: nothing but drag-lint items
+	.two position-less requests: no stderr line about them
+	.unowned file: LooseCount offered (StoresForFile, as plain lsp does)
+@TDLV170MergeDefinitionTest.T1MergeDefinitionCheck
+	.6b: references reply carries the use on line 13
+	.DelphiLSP's own capabilities kept
+	.LspStubServer.exe built
+	.OFF (--db, no --merge-definition) = plain relay, byte for byte
+	.ON differs from the plain relay (positive control)
+	.both present: ON = plain relay, byte for byte
+	.built the fixture index
+	.exactly ONE $/cancelRequest reached DelphiLSP (the one for hover id 10)
+	.exactly one reply for id 9
+	.positive control: the hover after them IS in the stub log
+	.positive control: the hover sent after them IS in the stub log
+	.positive control: the plain relay DOES forward references
+	.positive control: the plain relay forwards BOTH cancels
+	.references ABSENT from the stub log
+	.references IS in the stub log
+	.references answered by the proxy (absent from the stub log)
+	.references id 9 still answered exactly once
+	.references includeDeclaration: the declaration on line 7 too
+	.references reply carries the use on line 13
+	.referencesProvider added (true)
+	.referencesProvider false -> true
+	.the reply for id 9 is DelphiLSP's (error: not scripted)
+	.theirs []: Content-Length is exact
+	.theirs []: reply carries drag-lint's declaration of FIrst (Hx.pas line 7)
+	.theirs non-empty: ON = plain relay, byte for byte
+	.theirs null: Content-Length is exact
+	.theirs null: reply carries drag-lint's declaration of FIrst (Hx.pas line 7)
+	.workspace/symbol ABSENT from the stub log
+	.workspace/symbol forwarded (in the stub log): DelphiLSP advertised it
+	.workspace/symbol reply names TFoo
+	.workspaceSymbolProvider added (true)
+	.workspaceSymbolProvider {} kept as an object
+@TDLV170MergeHoverTest.T1MergeHoverCheck
+	.CONTROL: the plain relay forwards the stub's error reply for id 7
+	.Content-Length is exact
+	.DelphiLSP never saw draglint/deferHover nor the whole-step request
+	.LspStubServer.exe built
+	.MarkedString array: MarkupContent markdown = normalised theirs + separator + ours
+	.MarkedString object: no declaration link, forwarded unchanged
+	.MarkedString string: MarkupContent markdown = normalised theirs + separator + ours
+	.OFF (--db, no --merge-hover) = plain relay, byte for byte
+	.ON differs from the plain relay (positive control)
+	.all 56 hovers answered
+	.both position-less hovers got DelphiLSP's reply, unmerged
+	.built the fixture index
+	.control: the stub log saw the fast-step hover
+	.error + nothing of ours: ON = plain relay (the error as is)
+	.error + ours: a result (not an error) whose value is drag-lint's part
+	.error + ours: stderr names the error once
+	.fast step (id 7): a hover (not null) whose content is the placeholder alone
+	.fast step (id 7): the placeholder
+	.first hover: the placeholder
+	.it was the budget (stderr names it)
+	.kind is markdown and the value names FIrst
+	.neither: ON = plain relay
+	.neither: the result is null
+	.no over-budget line
+	.no reply unmerged (1.71: a hover is queued when its reply arrives, so a burst cannot overflow the queue)
+	.no separator: ours alone
+	.ours empty: ON = plain relay
+	.over budget: range kept
+	.over budget: value = theirs + separator + placeholder
+	.positive control: some hovers merged
+	.positive control: the later hover 7 in the same session still merges
+	.range kept
+	.reply for id 7 present
+	.second hover: theirs + separator + ours (from the cache, inside a 10 ms budget)
+	.two position-less hovers: no merge-hover stderr line
+	.value = theirs + separator + ours, exactly
+	.whole step (id 8): drag-lint's part
+	.whole step (id 8): exactly one reply, drag-lint's part alone
+@TDLV170MergeNavigationTest.T1MergeNavigationCheck
+	.Content-Length is exact
+	.DelphiLSP's own capabilities kept
+	.LspStubServer.exe built
+	.all present: ON = plain relay, byte for byte
+	.an options object ({}) is advertised: kept
+	.and not forwarded
+	.built the fixture index
+	.callHierarchy/incomingCalls: absent from the stub log
+	.callHierarchy/incomingCalls: exactly one reply
+	.callHierarchy/incomingCalls: same result as plain lsp
+	.callHierarchy/outgoingCalls: absent from the stub log
+	.callHierarchy/outgoingCalls: exactly one reply
+	.callHierarchy/outgoingCalls: same result as plain lsp
+	.callHierarchyProvider absent: added
+	.callHierarchyProvider added (true)
+	.documentHighlight answered here
+	.documentHighlight(Mid) has several occurrences
+	.documentHighlightProvider added (true)
+	.exactly ONE $/cancelRequest reached DelphiLSP
+	.foldingRange forwarded
+	.foldingRange forwarded: DelphiLSP's reply comes back
+	.foldingRange id 51 still answered exactly once
+	.foldingRange is not empty
+	.foldingRangeProvider NOT added
+	.foldingRangeProvider added (true)
+	.incomingCalls(Callee) names Caller
+	.nothing leaked from the capture: no reply with id 0
+	.positive control: the hover sent after them IS in the stub log
+	.positive control: the plain relay DOES forward them
+	.prepareCallHierarchy answers Callee
+	.prepareTypeHierarchy answers TMid
+	.prepareTypeHierarchy forwarded (a follow-up shares its provider)
+	.referencesProvider NOT added: that is --merge-definition's
+	.referencesProvider still added: its own contract
+	.subtypes(TMid) = []
+	.supertypes(TMid) = [TBase]
+	.textDocument/documentHighlight: absent from the stub log
+	.textDocument/documentHighlight: exactly one reply
+	.textDocument/documentHighlight: same result as plain lsp
+	.textDocument/foldingRange: absent from the stub log
+	.textDocument/foldingRange: exactly one reply
+	.textDocument/foldingRange: same result as plain lsp
+	.textDocument/prepareCallHierarchy: absent from the stub log
+	.textDocument/prepareCallHierarchy: exactly one reply
+	.textDocument/prepareCallHierarchy: same result as plain lsp
+	.textDocument/prepareTypeHierarchy: absent from the stub log
+	.textDocument/prepareTypeHierarchy: exactly one reply
+	.textDocument/prepareTypeHierarchy: same result as plain lsp
+	.textDocument/typeDefinition: absent from the stub log
+	.textDocument/typeDefinition: exactly one reply
+	.textDocument/typeDefinition: same result as plain lsp
+	.typeDefinition answered here (false was not advertised)
+	.typeDefinition answered once with []
+	.typeDefinition(Mid) lands on TMid's line
+	.typeDefinitionProvider added (true)
+	.typeDefinitionProvider false: replaced by true
+	.typeHierarchy/subtypes: absent from the stub log
+	.typeHierarchy/subtypes: exactly one reply
+	.typeHierarchy/subtypes: same result as plain lsp
+	.typeHierarchy/supertypes: absent from the stub log
+	.typeHierarchy/supertypes: exactly one reply
+	.typeHierarchy/supertypes: same result as plain lsp
+	.typeHierarchyProvider added (true)
+@TDLV170StubModesTest.T1StubModesCheck
+	.LspStubServer.exe built
+	.True + empty replacement relays the same bytes as merge OFF (no frame dropped)
+	.an unscripted request gets error -32601
+	.completion (Content-Type header FIRST) answered with the scripted result
+	.every response has a correct Content-Length
+	.exit code is the stub's 42, not 3 (Unknown argument)
+	.initialize answered with the scripted result
+	.merge ON relays the same bytes as merge OFF (frames intercepted, all declined)
+	.no preamble in scripted mode
+	.positive control: --merge-bogus IS rejected with 3
+	.positive control: no pushed bytes without the env var
+	.run_lsp_proxy_byte_identity_guard PASS
+	.run_lsp_proxy_lifecycle_guard PASS
+	.run_lsp_proxy_relay_guard PASS
+	.run_lsp_proxy_trace_guard PASS
+	.scripted mode exits 0 on stdin EOF
+	.the echoed hover frame came back
+	.the log lists a notification with a dash
+	.the log lists completion with its id
+	.the log lists initialize with its id
+	.the pushed bytes follow the preamble verbatim
+	.the relay still delivers the preamble with merge on
+	.three responses (initialized is a notification: dropped)

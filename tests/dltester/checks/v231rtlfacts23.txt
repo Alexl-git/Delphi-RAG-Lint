@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV231rtlfacts23LibFactsTest.V231rtlfacts23Check
+	.deep_effect_fires
+	.deep_fetch_no_gap
+	.deep_fetch_silent
+	.deep_unknown_stays_gap
+	.lib_deep_premise
+	.shallow_fetch_gap_fires

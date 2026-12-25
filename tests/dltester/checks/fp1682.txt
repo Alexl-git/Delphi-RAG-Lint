@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTFp1682TailsTest.T1Fp1682Check
+	.hid: fires for visible Paint
+	.hid: silent for private Draw
+	.hid: silent for private Render
+	.obr: NeverReadAfterwards says never read, not overwritten
+	.obr: NeverReadAfterwards still fires
+	.obr: OverwrittenPlain says overwritten

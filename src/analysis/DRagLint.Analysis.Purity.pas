@@ -325,6 +325,15 @@ function BodyEndsInRaise(const ALines: TArray<string>; AImplStart, AImplEnd: Int
 /// the purity stage drops the helper's 'g' at the call site and keeps its h, p&lt;k&gt; and '?'.</remarks>
 function IsRuntimeDataHelper(const AName: string): Boolean;
 
+/// <summary>2.7 EXTR27: whether this is a call of <c>System.SysUtils.BoolToStr</c> that cannot ask for the true / false
+/// words: the argument UseBoolStrs is left out or is the literal <c>False</c>.</summary>
+/// <param name="AQualifiedName">Qualified name of the routine called, any case.</param>
+/// <param name="AArgs">The texts of the arguments at the call.</param>
+/// <returns>True when the call answers '-1' or '0' and writes nothing.</returns>
+/// <remarks>With the words, BoolToStr fills the public lists TrueBoolStrs and FalseBoolStrs on first use, so the routine
+/// itself keeps its effects; the purity stage scores nothing for such a call. Anything else than the literal scores.</remarks>
+function IsPlainBoolToStr(const AQualifiedName: string; const AArgs: TArray<string>): Boolean;
+
 /// <summary>2.5 PURITYRAISE25: whether <c>AName</c>, declared in unit <c>System</c>, is part of the
 /// resource-string lookup whose module cache is a benign memo: <c>LoadResString</c>,
 /// <c>FindResourceHInstance</c>, <c>DelayLoadResourceModule</c>.</summary>
@@ -1017,6 +1026,12 @@ end;
 function IsResourceCacheRoutine(const AName: string): Boolean;
 begin
   Result:= InList(AName, RESOURCE_CACHE_NAMES);
+end;
+
+function IsPlainBoolToStr(const AQualifiedName: string; const AArgs: TArray<string>): Boolean;
+begin
+  Result:= SameText(AQualifiedName, 'System.SysUtils.BoolToStr') and
+    ((Length(AArgs) = 1) or ((Length(AArgs) = 2) and SameText(Trim(AArgs[1]), 'False')));
 end;
 
 function IsRuntimeErrorRoutine(const AName: string): Boolean;

@@ -1057,7 +1057,7 @@ var
   Bytes: TBytes;
 begin
   Bytes:= nil;
-  if TFile.Exists(APath) then Bytes:= TFile.ReadAllBytes(APath);
+  if TFile.Exists(APath) then Bytes:= TSourceFile.ReadAllBytes(APath);
   Result:= Decode(Bytes, AText);
 end;
 
@@ -1759,7 +1759,7 @@ begin
       R.Exists:= TFile.Exists(Pair.Key);
       if R.Exists then
       begin
-        R.OldBytes:= TFile.ReadAllBytes(Pair.Key);
+        R.OldBytes:= TSourceFile.ReadAllBytes(Pair.Key);
         { F8: decode by the file's BOM (none = ANSI, as before); the writer
           encodes back in the same encoding, BOM included. }
         R.Fmt    := TTextFileFormat.Decode(R.OldBytes, R.OldText);
@@ -1965,7 +1965,7 @@ begin
       var KeywordLine: Integer:= 0;
       if TFile.Exists(AInFile) then
       begin
-        var Raw: string:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(AInFile));
+        var Raw: string:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(AInFile));
         var SL: TStringList:= TStringList.Create;
         try
           SL.Text:= Raw;

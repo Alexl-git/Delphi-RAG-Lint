@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLExplorerMapTest.BackArrowAndTangle
+TDLExplorerMapTest.DeepFoldersReachEveryArea
+TDLExplorerMapTest.FlatProjectListsTheRest
+TDLExplorerMapTest.FolderArrowsAddUp
+TDLExplorerMapTest.GroupsAboveForty
+TDLExplorerMapTest.LayersFollowTheUses
+TDLExplorerPageTest.EditorChoiceNeedsPaths
+TDLExplorerPageTest.FullMapStartsWithTheStrongestArrows
+TDLExplorerPageTest.IndexDateInWords
+TDLExplorerPageTest.MapAddressesDiffer
+TDLExplorerPageTest.MapDrawsBoxesAndArrows
+TDLExplorerPageTest.NamesAreEscaped
+TDLExplorerPageTest.NoTourNoTab
+TDLExplorerPageTest.ScriptFindsItsElements
+TDLExplorerPageTest.WalkInTheBrowser
+TDLExplorerPageTest.WholeMapFitsOneScreen

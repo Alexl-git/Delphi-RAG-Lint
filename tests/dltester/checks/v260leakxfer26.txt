@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260LeakXfer26RulesTest.CallInArgument_Reported
+TDLV260LeakXfer26RulesTest.CreatedAgain_Reported
+TDLV260LeakXfer26RulesTest.ExitBeforeFree_Reported
+TDLV260LeakXfer26RulesTest.FreedInFinally_Silent
+TDLV260LeakXfer26RulesTest.FreedOnOnePath_Reported
+TDLV260LeakXfer26RulesTest.MemberFreed_Reported
+TDLV260LeakXfer26RulesTest.Overloaded_Reported
+TDLV260LeakXfer26RulesTest.ParameterReplaced_Reported
+TDLV260LeakXfer26RulesTest.RaiseBeforeFree_Reported
+TDLV260LeakXfer26RulesTest.SecondStatement_Reported
+TDLV260LeakXfer26RulesTest.StoredInField_Silent
+TDLV260LeakXfer26RulesTest.StoredInLocal_Reported
+TDLV260LeakXfer26RulesTest.Wrapped_Silent

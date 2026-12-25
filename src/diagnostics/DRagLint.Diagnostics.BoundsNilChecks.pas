@@ -155,8 +155,8 @@ type
     IsParam: Boolean;
     Ambig  : Boolean;  { the file declares the name with different shapes }
     Unsigned: Boolean; { 1.52.1 SLZ-RULE2: declared Cardinal / Word / Byte / UInt64 ... (never negative) }
-    TypeText: string;  { 2.4 IDXEVID24: the declared type, lower-cased and trimmed ('' when inferred) }
-    TypeMixed: Boolean; { 2.6: the file declares the name with different type texts (TypeText is the last one) }
+    TypeText: string;  { 2.4 IDXEVID24: the declared type, lower-cased and trimmed ('' when inferred or TypeMixed) }
+    TypeMixed: Boolean; { 2.6: the file declares the name with different type texts and none is known to be the one meant }
   end;
 
   { One assignment row of a copy-paste run. }
@@ -204,6 +204,28 @@ type
     FgnNode: TTSNode;           { the for loop ending at that bound (report site with no write) }
     Sentinel: Boolean;          { 1.52.1 SLZ-RULE2: a dominating guard excludes the not-found sentinel (`<> -1`, `>= 0`) }
     Foreign: Boolean;           { 1.52.3 IDXRANGE-TP: Info was read from the index (another unit's array) }
+    Stale  : TArray<TTSNode>;   { 2.7 FLOWSMALL27: the for loops over Idx whose undefined counter can reach the access }
+  end;
+
+  { 2.7 FLOWSMALL27: how a statement ends its list, if it does }
+  TStaleLeave = (slNone, slExit, slBreak, slContinue);
+
+  { One statement of a list, as the walk of an undefined for counter sees it: it leaves; it holds a Continue that the
+    counter reaches; it gives the counter a value of its own. }
+  TStaleStep = record
+    Node     : TTSNode;
+    Leave    : TStaleLeave;
+    Continues: Boolean;
+    Sets     : Boolean;
+  end;
+
+  { A place an undefined for counter gets to: the statements of the list Node between two bytes, or (Loop) the next
+    pass of the loop Node. }
+  TStaleWay = record
+    Node: TTSNode;
+    From: Cardinal;
+    UpTo: Cardinal;
+    Loop: Boolean;
   end;
 
   { fixed-array-counter-unchecked (2.4 IDXEVID24): the positive evidence an unproven access has, if any --
@@ -272,6 +294,11 @@ type
     FFile    : string;
     FFindings: TList<TLintFinding>;
     FGlobals : TDictionary<string, TDeclInfo>;
+    FOwned   : TObjectDictionary<string, TDictionary<string, TDeclInfo>>; { type ('' : the unit itself) -> its own fields and variables }
+    FParents : TDictionary<string, string>;       { class of this file -> its first ancestor }
+    FStaleSteps: TDictionary<string, TArray<TStaleStep>>; { 2.7 FLOWSMALL27: ListSteps per list and name }
+    FStaleWays : TDictionary<Cardinal, TArray<TStaleWay>>; { StaleWays per for loop }
+    FStaleLoops: TDictionary<string, TArray<TTSNode>>; { StaleLoops per access and name }
     FScopes  : TObjectList<TDictionary<string, TDeclInfo>>;
     FConsts  : TDictionary<string, Integer>;      { file-level integer consts with a literal value }
     FConstBad: TDictionary<string, Boolean>;      { const names declared twice with different values }
@@ -319,7 +346,6 @@ type
     FIsNested  : Boolean;                         { this run reads a called routine for another run: no further run is started }
     FEvidenceOn: Boolean;                         { 2.4 IDXEVID24: fixed-array-counter-unchecked is reported this run -- the sweep defers to it }
     FStepped   : TDictionary<string, Boolean>;    { SteppedInFile cache }
-    FLeaveDepth: Integer;                         { 2.4 T1c: IsLeaveStmt follows a same-file call one level only }
     FProver    : TRunProver;                      { 2.6: made on first use }
     FFactVisit : TDictionary<string, Integer>;    { 2.6 StoredLeast: routine + slot + terms -> the value being proven }
     procedure BuildArgModes;
@@ -349,7 +375,8 @@ type
     procedure NamesBefore(const ADecl, AType: TTSNode; AList: TList<string>);
     class procedure AddDecl(ADict: TDictionary<string, TDeclInfo>; const AName: string; const AInfo: TDeclInfo; AMergeAmbig: Boolean); static;
     procedure RecordDecl(const ADecl: TTSNode; ADict: TDictionary<string, TDeclInfo>; AMergeAmbig: Boolean);
-    procedure CollectGlobals(const N: TTSNode);
+    procedure CollectGlobals(const N: TTSNode; const AOwner: string = '');
+    function OwnDecl(const AName: string; out AInfo: TDeclInfo): Boolean;
     procedure CollectNamed(const N: TTSNode);
     function ConstValue(const AName: string; out AValue: Integer): Boolean;
     function BoundValue(const AToken: string; out AValue: Integer): Boolean;
@@ -391,6 +418,13 @@ type
     procedure WalkIdxWrites(const N, AForStart: TTSNode; AByName: TObjectDictionary<string, TList<TTSNode>>);
     function WriteKeeps(const ACtx: TIdxCtx; const W: TTSNode; ALower: Boolean): Boolean;
     function CaseOn(const ACase: TTSNode; const AIdx: string): Boolean;
+    function Overwrites(const N: TTSNode; const AIdx: string): Boolean;
+    function OverwrittenOnWay(const ARegion, ATarget: TTSNode; const AIdx: string): Boolean;
+    function ContinueReaches(const N: TTSNode; const AIdx: string): Boolean;
+    function ListSteps(const AList: TTSNode; const AIdx: string): TArray<TStaleStep>;
+    function StaleWays(const AFor: TTSNode; const AIdx: string): TArray<TStaleWay>;
+    function StaleLoops(const ACtx: TIdxCtx): TArray<TTSNode>;
+    class function StaleSince(const ACtx: TIdxCtx; AFrom: Cardinal): Boolean; static;
     function HoldsSince(const ACtx: TIdxCtx; AFrom: Cardinal): Boolean;
     function LeavesBefore(const W, AAccess: TTSNode; AFrom: Cardinal; ALoopLeave: Boolean): Boolean;
     class function ExclusiveBranches(const W, AAccess: TTSNode): Boolean; static;
@@ -640,6 +674,11 @@ begin
   FMinLen  := TDictionary<string, Integer>.Create;
   FFindings:= TList<TLintFinding>.Create;
   FGlobals := TDictionary<string, TDeclInfo>.Create;
+  FOwned   := TObjectDictionary<string, TDictionary<string, TDeclInfo>>.Create([doOwnsValues]);
+  FParents := TDictionary<string, string>.Create;
+  FStaleSteps:= TDictionary<string, TArray<TStaleStep>>.Create;
+  FStaleWays := TDictionary<Cardinal, TArray<TStaleWay>>.Create;
+  FStaleLoops:= TDictionary<string, TArray<TTSNode>>.Create;
   FScopes  := TObjectList<TDictionary<string, TDeclInfo>>.Create(True);
   FConsts  := TDictionary<string, Integer>.Create;
   FConstBad:= TDictionary<string, Boolean>.Create;
@@ -688,6 +727,11 @@ begin
   FConstBad.Free;
   FConsts.Free;
   FScopes.Free;
+  FStaleLoops.Free;
+  FStaleWays.Free;
+  FStaleSteps.Free;
+  FParents.Free;
+  FOwned.Free;
   FGlobals.Free;
   FFindings.Free;
   inherited Destroy;
@@ -961,6 +1005,8 @@ begin
   if AMergeAmbig and ADict.TryGetValue(AName, Old) then
   begin
     New.TypeMixed:= Old.TypeMixed or (Old.TypeText <> New.TypeText);
+    if New.TypeMixed then New.TypeText:= '';
+    New.Unsigned:= Old.Unsigned and New.Unsigned;
     if Old.Ambig or (Old.Kind <> New.Kind) or (Old.Lo <> New.Lo) or (Old.Hi <> New.Hi) then
     begin
       New.Kind := dkOther;
@@ -1012,11 +1058,19 @@ begin
   end;
 end;
 
-{ File-level view: every var / field / const declared OUTSIDE a routine. }
-procedure TBnRun.CollectGlobals(const N: TTSNode);
+{ A declared or qualified type name without its type parameters and blanks: `TList<T>.Add` -> `TList.Add`. }
+function TypePath(const AText: string): string;
+begin
+  Result:= TRegEx.Replace(TRegEx.Replace(AText, '<[^<>]*(<[^<>]*>[^<>]*)*>', ''), '\s+', '');
+end;
+
+{ File-level view: every var / field / const declared OUTSIDE a routine, in one table by name and in one per declaring
+  type (AOwner: its dotted path, '' at unit level). }
+procedure TBnRun.CollectGlobals(const N: TTSNode; const AOwner: string);
 var
-  T: string;
+  T, Owner: string;
   I: Integer;
+  Own: TDictionary<string, TDeclInfo>;
 begin
   if N.IsNull then Exit;
   T:= N.NodeType;
@@ -1024,9 +1078,63 @@ begin
   if (T = 'declVar') or (T = 'declField') or (T = 'declConst') then
   begin
     RecordDecl(N, FGlobals, True);
+    if not FOwned.TryGetValue(AOwner, Own) then
+    begin
+      Own:= TDictionary<string, TDeclInfo>.Create;
+      FOwned.Add(AOwner, Own);
+    end;
+    RecordDecl(N, Own, True);
     Exit;
   end;
-  for I:= 0 to N.ChildCount - 1 do CollectGlobals(N.Child(I));
+  Owner:= AOwner;
+  if T = 'declType' then
+  begin
+    Owner:= LowerCase(TypePath(Txt(N.ChildByField('name'))));
+    if AOwner <> '' then Owner:= AOwner + '.' + Owner;
+  end
+  else if (T = 'declClass') and (AOwner <> '') then
+    { the first typeref is the ancestor, later ones are interfaces (the `parent` field starts at the parenthesis) }
+    for I:= 0 to N.ChildCount - 1 do
+      if N.Child(I).NodeType = 'typeref' then
+      begin
+        FParents.AddOrSetValue(AOwner, LowerCase(TypePath(Txt(N.Child(I)))));
+        Break;
+      end;
+  for I:= 0 to N.ChildCount - 1 do CollectGlobals(N.Child(I), Owner);
+end;
+
+{ The declaration of AName the current routine means, among several of that name in the file: the field of the
+  routine's own class, else of its ancestors in this file, else the unit's variable. False when that is not certain:
+  an ancestor outside this file may declare the name too. }
+function TBnRun.OwnDecl(const AName: string; out AInfo: TDeclInfo): Boolean;
+var
+  P, Outer: TTSNode;
+  Own: TDictionary<string, TDeclInfo>;
+  Cls, Parent: string;
+  Seen: Integer;
+begin
+  AInfo:= Default(TDeclInfo);
+  Outer:= Default(TTSNode);
+  P:= FCurProc;
+  while not P.IsNull do
+  begin
+    if P.NodeType = 'defProc' then Outer:= P;
+    P:= P.Parent;
+  end;
+  if Outer.IsNull then Exit(False);
+  Cls:= LowerCase(TypePath(Txt(Outer.ChildByField('header').ChildByField('name'))));
+  Cls:= Copy(Cls, 1, LastDelimiter('.', Cls) - 1);
+  Seen:= 0;
+  while (Cls <> '') and (Cls <> 'tobject') and (Seen <= FParents.Count) do
+  begin
+    if FOwned.TryGetValue(Cls, Own) and Own.TryGetValue(AName, AInfo) then Exit(not AInfo.TypeMixed);
+    if not FParents.TryGetValue(Cls, Parent) then Parent:= '';
+    { a type this file declares without a parent ends the chain; an ancestor of another unit is not readable here }
+    if (Parent <> '') and (Parent <> 'tobject') and not FParents.ContainsKey(Parent) and not FOwned.ContainsKey(Parent) then Exit(False);
+    Cls:= Parent;
+    Inc(Seen);
+  end;
+  Result:= FOwned.TryGetValue('', Own) and Own.TryGetValue(AName, AInfo) and not AInfo.TypeMixed;
 end;
 
 { The locals and parameters of one routine. }
@@ -1083,10 +1191,18 @@ end;
 function TBnRun.Lookup(const AName: string; out AInfo: TDeclInfo): Boolean;
 var
   I: Integer;
+  Own: TDeclInfo;
 begin
   for I:= FScopes.Count - 1 downto 0 do
     if FScopes[I].TryGetValue(AName, AInfo) then Exit(True);
   Result:= FGlobals.TryGetValue(AName, AInfo);
+  { several declarations of the name: the type is the one this routine sees; the shape (Kind) stays merged }
+  if Result and AInfo.TypeMixed and OwnDecl(AName, Own) then
+  begin
+    AInfo.TypeText := Own.TypeText;
+    AInfo.Unsigned := Own.Unsigned;
+    AInfo.TypeMixed:= False;
+  end;
 end;
 
 { ---- constant-index-out-of-range ---------------------------------------- }
@@ -2602,6 +2718,289 @@ begin
     if not IsTrivia(ACase.NamedChild(I)) then Exit(BareIdent(ACase.NamedChild(I)) = AIdx);
 end;
 
+{ ---- the counter a for loop leaves undefined (2.7 FLOWSMALL27) ---- }
+
+{ N, once it has run, has given AIdx a value of its own: an assignment that does not read AIdx, or a call that may take
+  it by reference. An if / else does when both branches do; in a case, a try or a short-circuit any such write counts. }
+function TBnRun.Overwrites(const N: TTSNode; const AIdx: string): Boolean;  // dl:ok too-many-exit-points@3a01 -- FLOWSMALL27: one exit per node type, each a complete answer
+var
+  T: string;
+begin
+  if N.IsNull then Exit(False);
+  T:= N.NodeType;
+  if MatchStr(T, ['defProc', 'lambda']) then Exit(False);
+  if (T = 'assignment') and (AssignTarget(N) = AIdx) then Exit(not Mentions(N.ChildByField('rhs'), AIdx));
+  if (T = 'exprCall') and PassesByRef(N, AIdx) then Exit(True);
+  if MatchStr(T, ['if', 'while']) then Exit(Overwrites(N.ChildByField('condition'), AIdx));
+  if T = 'ifElse' then
+    Exit(Overwrites(N.ChildByField('condition'), AIdx)
+      or (Overwrites(N.ChildByField('then'), AIdx) and Overwrites(N.ChildByField('else'), AIdx)));
+  if T = 'for' then Exit(Overwrites(N.ChildByField('start').ChildByField('rhs'), AIdx) or Overwrites(N.ChildByField('end'), AIdx));
+  if T = 'foreach' then Exit(Overwrites(N.ChildByField('iterable'), AIdx));
+  Result:= False;
+  for var I: Integer:= 0 to N.ChildCount - 1 do
+    if Overwrites(N.Child(I), AIdx) then Exit(True);
+end;
+
+{ Every way from the start of ARegion to ATarget inside it gives AIdx a value of its own. }
+function TBnRun.OverwrittenOnWay(const ARegion, ATarget: TTSNode; const AIdx: string): Boolean;
+var
+  R, C, Next: TTSNode;
+begin
+  R:= ARegion;
+  while not R.IsNull do
+  begin
+    if R = ATarget then Break;
+    { a for loop over AIdx sets it for its own body }
+    if (R.NodeType = 'for') and (AssignTarget(R.ChildByField('start')) = AIdx) and NodeWithin(ATarget, R.ChildByField('body')) then Exit(True);
+    if (R.NodeType = 'foreach') and (BareIdent(R.ChildByField('iterator')) = AIdx) and NodeWithin(ATarget, R.ChildByField('body')) then Exit(True);
+    Next:= Default(TTSNode);
+    for var I: Integer:= 0 to R.ChildCount - 1 do
+    begin
+      C:= R.Child(I);
+      if NodeWithin(ATarget, C) then
+      begin
+        Next:= C;
+        Break;
+      end;
+      { the then branch does not run before the else branch, nor one arm of a case before another; a try part may stop
+        anywhere before its handler }
+      if (R.NodeType = 'ifElse') and (C = R.ChildByField('then')) then Continue;
+      if MatchStr(R.NodeType, ['case', 'try']) and MatchStr(C.NodeType, ['caseCase', 'statements', 'block']) then Continue;
+      if Overwrites(C, AIdx) then Exit(True);
+    end;
+    R:= Next;
+  end;
+  Result:= False;
+end;
+
+{ The statement N holds a `Continue` of the loop around N that is reached with AIdx not set again. }
+function TBnRun.ContinueReaches(const N: TTSNode; const AIdx: string): Boolean;
+
+  function Find(const Q: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if Q.IsNull or IsLoopNode(Q) or MatchStr(Q.NodeType, ['defProc', 'lambda']) then Exit;
+    if (Q.NamedChildCount = 0) and TRegEx.IsMatch(Txt(Q), '^\s*continue\b', [roIgnoreCase]) and not OverwrittenOnWay(N, Q, AIdx) then Exit(True);
+    for var I: Integer:= 0 to Q.ChildCount - 1 do
+      if Find(Q.Child(I)) then Exit(True);
+  end;
+
+begin
+  Result:= Find(N);
+end;
+
+{ The statements of the list AList, each with what the walk of StaleWays asks about it. Kept per list and name. }
+function TBnRun.ListSteps(const AList: TTSNode; const AIdx: string): TArray<TStaleStep>;
+const
+  NO_LEAVE: array[0..8] of string = ('if', 'ifElse', 'while', 'for', 'foreach', 'repeat', 'case', 'try', 'assignment');
+var
+  Key, Word: string;
+  Step: TStaleStep;
+  L: TList<TStaleStep>;
+begin
+  Key:= Format('%d:%d:%s', [AList.StartByte, AList.EndByte, AIdx]);
+  if FStaleSteps.TryGetValue(Key, Result) then Exit;
+  L:= TList<TStaleStep>.Create;
+  try
+    for var I: Integer:= 0 to AList.NamedChildCount - 1 do
+    begin
+      Step:= Default(TStaleStep);
+      Step.Node:= AList.NamedChild(I);
+      if IsTrivia(Step.Node) then Continue;
+      if (not MatchStr(Step.Node.NodeType, NO_LEAVE)) and IsLeaveStmt(Step.Node) then
+      begin
+        Word:= LowerCase(TrimLeft(Txt(Step.Node)));
+        Step.Leave:= if StartsStr('continue', Word) then slContinue else if StartsStr('break', Word) then slBreak else slExit;
+      end
+      else
+      begin
+        Step.Continues:= ContinueReaches(Step.Node, AIdx);
+        Step.Sets:= Overwrites(Step.Node, AIdx);
+      end;
+      L.Add(Step);
+    end;
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
+  FStaleSteps.Add(Key, Result);
+end;
+
+{ AFor runs over AIdx and leaves it undefined: where that value gets to before AIdx has a value of its own -- the
+  statements after the loop, and the next pass of the loops around it. None when AFor holds a Break (the counter is
+  defined after it); a try or the end of the routine ends the walk. Kept per loop. }
+function TBnRun.StaleWays(const AFor: TTSNode; const AIdx: string): TArray<TStaleWay>;
+var
+  C, P: TTSNode;
+  Ways: TArray<TStaleWay>;
+
+  { the innermost loop around N; null without one }
+  function LoopOf(const N: TTSNode): TTSNode;
+  begin
+    Result:= N.Parent;
+    while (not Result.IsNull) and not IsLoopNode(Result) do
+    begin
+      if MatchStr(Result.NodeType, ['defProc', 'lambda']) then Exit(Default(TTSNode));
+      Result:= Result.Parent;
+    end;
+  end;
+
+  procedure Add(const ANode: TTSNode; AFrom, ATo: Cardinal; ALoop: Boolean);
+  var
+    W: TStaleWay;
+  begin
+    W.Node:= ANode;
+    W.From:= AFrom;
+    W.UpTo:= ATo;
+    W.Loop:= ALoop;
+    Ways:= Ways + [W];
+  end;
+
+  procedure AddLoop(const ALoop: TTSNode);
+  begin
+    if not ALoop.IsNull then Add(ALoop, ALoop.StartByte, ALoop.EndByte, True);
+  end;
+
+  { the rest of the list P after C; False: the value goes no further that way. C: the node to climb on from }
+  function RestOfList: Boolean;
+  var
+    From: Cardinal;
+  begin
+    From:= C.EndByte;
+    for var S: TStaleStep in ListSteps(P, AIdx) do
+    begin
+      if S.Node.StartByte < From then Continue;
+      if S.Continues then AddLoop(LoopOf(S.Node));
+      if (S.Leave = slNone) and not S.Sets then Continue;
+      Add(P, From, S.Node.EndByte, False);
+      if S.Leave = slContinue then AddLoop(LoopOf(S.Node));
+      if S.Leave <> slBreak then Exit(False);
+      C:= LoopOf(S.Node);
+      Exit(not C.IsNull);
+    end;
+    Add(P, From, P.EndByte, False);
+    C:= P;
+    Result:= True;
+  end;
+
+begin
+  if FStaleWays.TryGetValue(AFor.StartByte, Result) then Exit;
+  Ways:= nil;
+  { `for var`: the counter is gone after the loop }
+  if (AFor.ChildByField('start').ChildByField('lhs').NodeType <> 'varAssignDef') and not Mentions(AFor.ChildByField('body'), 'break') then
+  begin
+    C:= AFor;
+    P:= C.Parent;
+    while (not P.IsNull) and not MatchStr(P.NodeType, ['defProc', 'lambda', 'try']) do
+    begin
+      if MatchStr(P.NodeType, ['block', 'statements']) then
+      begin
+        if not RestOfList then Break;
+      end
+      else
+      begin
+        if IsLoopNode(P) then AddLoop(P);
+        C:= P;
+      end;
+      P:= C.Parent;
+    end;
+  end;
+  Result:= Ways;
+  FStaleWays.Add(AFor.StartByte, Result);
+end;
+
+{ The for loops over ACtx.Idx whose undefined counter can reach the access: of those before it the nearest one, and
+  those that come round by a loop. Kept per access. }
+function TBnRun.StaleLoops(const ACtx: TIdxCtx): TArray<TTSNode>;
+var
+  Key: string;
+  P: TTSNode;
+  Evs: TArray<TTSNode>;
+  Known: TDictionary<string, Boolean>;
+
+  { the way AWay leads to the access }
+  function Reaches(const AWay: TStaleWay): Boolean;
+  var
+    S, Cond: TTSNode;
+    WayKey: string;
+  begin
+    if (ACtx.Access.StartByte < AWay.From) or (ACtx.Access.EndByte > AWay.UpTo) then Exit(False);
+    WayKey:= Format('%d:%d:%s', [AWay.Node.StartByte, AWay.Node.EndByte, BoolToStr(AWay.Loop, True)]);
+    if Known.TryGetValue(WayKey, Result) then Exit;
+    if not AWay.Loop then
+    begin
+      S:= ACtx.Access;
+      while not S.IsNull do
+      begin
+        if S.Parent = AWay.Node then Break;
+        S:= S.Parent;
+      end;
+      Result:= (not S.IsNull) and not OverwrittenOnWay(S, ACtx.Access, ACtx.Idx);
+    end
+    else if MatchStr(AWay.Node.NodeType, ['for', 'foreach']) then  { the header runs once }
+      Result:= NodeWithin(ACtx.Access, AWay.Node.ChildByField('body')) and not OverwrittenOnWay(AWay.Node, ACtx.Access, ACtx.Idx)
+    else
+    begin
+      Cond:= AWay.Node.ChildByField('condition');
+      Result:= ((AWay.Node.NodeType = 'repeat') and NodeWithin(ACtx.Access, Cond))
+        or (not ((AWay.Node.NodeType = 'repeat') and Overwrites(Cond, ACtx.Idx)) and not OverwrittenOnWay(AWay.Node, ACtx.Access, ACtx.Idx));
+    end;
+    Known.Add(WayKey, Result);
+  end;
+
+begin
+  Key:= Format('%d:%s', [ACtx.Access.StartByte, ACtx.Idx]);
+  if FStaleLoops.TryGetValue(Key, Result) then Exit;
+  Result:= nil;
+  { the body of a for loop over the index: that loop sets it }
+  P:= ACtx.Access;
+  while (not P.IsNull) and (P.NodeType <> 'defProc') do
+  begin
+    if (P.Parent.NodeType = 'for') and (AssignTarget(P.Parent.ChildByField('start')) = ACtx.Idx) and (P.Parent.ChildByField('body') = P) then
+    begin
+      FStaleLoops.Add(Key, nil);
+      Exit;
+    end;
+    P:= P.Parent;
+  end;
+  Evs:= EventsOf(ACtx.Idx);
+  Known:= TDictionary<string, Boolean>.Create;
+  try
+    var Before: Boolean:= False;
+    for var I: Integer:= High(Evs) downto 0 do
+    begin
+      if (Evs[I].NodeType <> 'for') or (Before and (Evs[I].StartByte < ACtx.Access.StartByte)) then Continue;
+      for var W: TStaleWay in StaleWays(Evs[I], ACtx.Idx) do
+        if Reaches(W) then
+        begin
+          Result:= Result + [Evs[I]];
+          if Evs[I].StartByte < ACtx.Access.StartByte then Before:= True;
+          Break;
+        end;
+    end;
+  finally
+    Known.Free;
+  end;
+  FStaleLoops.Add(Key, Result);
+end;
+{ An undefined counter can arrive at the access after AFrom: from a for loop between AFrom and the access, or by the
+  next pass of a loop that starts after AFrom. }
+class function TBnRun.StaleSince(const ACtx: TIdxCtx; AFrom: Cardinal): Boolean;
+var
+  L: TTSNode;
+begin
+  Result:= False;
+  for var F: TTSNode in ACtx.Stale do
+  begin
+    if (F.StartByte > AFrom) and (F.StartByte < ACtx.Access.StartByte) then Exit(True);
+    if F.StartByte < ACtx.Access.StartByte then Continue;
+    L:= F.Parent;
+    while (not L.IsNull) and not (IsLoopNode(L) and NodeWithin(ACtx.Access, L)) do L:= L.Parent;
+    if (not L.IsNull) and (L.StartByte > AFrom) then Exit(True);
+  end;
+end;
+
 { True when no write of ACtx.Idx starts strictly between AFrom and the access (a guard still holds).
   1.52 IDXRANGE3 (YADF.Layout:457): a write whose block then leaves -- Exit / raise, or Continue /
   Break of a loop around the access when the guard is inside that loop -- does not count, nor does one in
@@ -2610,6 +3009,7 @@ function TBnRun.HoldsSince(const ACtx: TIdxCtx; AFrom: Cardinal): Boolean;
 var
   W: TTSNode;
 begin
+  if StaleSince(ACtx, AFrom) then Exit(False);
   Result:= True;
   for W in ACtx.Writes do
     if (W.StartByte > AFrom) and (W.StartByte < ACtx.Access.StartByte) and not LeavesBefore(W, ACtx.Access, AFrom, True)
@@ -2716,7 +3116,8 @@ end;
 
 { Provenance: a side holds when every write that can REACH the access keeps it -- earlier writes,
   and later ones inside the outermost loop around it (they flow back on the next iteration).
-  Never for a parameter: its incoming value is unknown. }
+  Never for a parameter: its incoming value is unknown. Never when the undefined counter of a for loop over the index
+  can reach the access (ACtx.Stale): then only a guard tested after that loop proves a side. }
 procedure TBnRun.ProvenanceSides(var ACtx: TIdxCtx);
 var
   C, Outer, W: TTSNode;
@@ -2724,7 +3125,8 @@ var
 begin
   ACtx.Lo:= False;
   ACtx.Hi:= False;
-  if ACtx.IdxInfo.IsParam or (ACtx.Writes.Count = 0) then Exit;
+  ACtx.Stale:= StaleLoops(ACtx);
+  if ACtx.IdxInfo.IsParam or (ACtx.Writes.Count = 0) or (ACtx.Stale <> nil) then Exit;
   Outer:= Default(TTSNode);
   C:= ACtx.Access.Parent;
   while (not C.IsNull) and (C.NodeType <> 'defProc') and (C.NodeType <> 'lambda') do
@@ -3241,15 +3643,33 @@ end;
 
 { ---- index-possibly-out-of-range tier 1 (2.4 IDXEVID24) ------------------------------------------- }
 
-{ T1c: N is a call of a routine of this file whose body always leaves (ends in raise / Exit). One level:
-  the callee's own calls are not followed. }
+{ T1c: N is a call of a routine of this file that never returns: its body's last statement is a raise and it holds no
+  Exit -- an Exit of the callee ends the callee only, the caller goes on. One level: the callee's own calls are not
+  followed. }
 function TBnRun.RaisingCall(const N: TTSNode): Boolean;
 var
   M: TMatch;
-  Def: TTSNode;
+  Def, Body, Last: TTSNode;
+
+  { the last statement of a begin .. end, nested blocks opened }
+  function LastOf(const ABlock: TTSNode): TTSNode;
+  begin
+    Result:= ABlock;
+    while (not Result.IsNull) and MatchStr(Result.NodeType, ['block', 'statements']) do
+    begin
+      var Inner: TTSNode:= Default(TTSNode);
+      for var I: Integer:= Result.NamedChildCount - 1 downto 0 do
+        if not IsTrivia(Result.NamedChild(I)) then
+        begin
+          Inner:= Result.NamedChild(I);
+          Break;
+        end;
+      Result:= Inner;
+    end;
+  end;
+
 begin
   Result:= False;
-  if FLeaveDepth > 0 then Exit;
   M:= TRegEx.Match(LowerCase(Trim(Txt(N))), '^([a-z_]\w*)\s*(\(.*\))?\s*;?$', [roSingleLine]);
   if not M.Success or MatchText(M.Groups[1].Value, ['exit', 'continue', 'break', 'halt', 'abort']) then Exit;
   if FCallSites = nil then BuildCallIndex;
@@ -3259,12 +3679,9 @@ begin
     var From: Int64;
     Exit(TIndexFactText.NoReturn(StoreFacts(M.Groups[1].Value, -1, From)));
   end;
-  Inc(FLeaveDepth);
-  try
-    Result:= IsLeaveStmt(Def.ChildByField('body'));
-  finally
-    Dec(FLeaveDepth);
-  end;
+  Body:= Def.ChildByField('body');
+  Last:= LastOf(Body);
+  Result:= (not Last.IsNull) and (Last.NodeType = 'raise') and not Mentions(Body, 'exit');
 end;
 
 { T1b: N is an element of an integer array (an index map) `M[j]`. }
@@ -3674,7 +4091,17 @@ var
     N:= ValuePeeled(E);
     if N.IsNull then Exit(False);
     if EvalIndex(N, K) then Exit(ConstSide(K + AAdd, AQ));
-    if N.NodeType = 'identifier' then Exit(DeclaredSide(LowerCase(Txt(N)), AQ, AAdd));
+    if N.NodeType = 'identifier' then
+    begin
+      { a name of another routine has the type that routine's class gives it }
+      var Here: TTSNode:= FCurProc;
+      FCurProc:= EnclosingProc(N);
+      try
+        Exit(DeclaredSide(LowerCase(Txt(N)), AQ, AAdd));
+      finally
+        FCurProc:= Here;
+      end;
+    end;
     if (N.NodeType <> 'exprBinary') or not EvalIndex(ValuePeeled(N.ChildByField('rhs')), K) then Exit(False);
     if OperatorType(N) = 'kAdd' then Exit(ValueFits(N.ChildByField('lhs'), AAdd + K));
     Result:= (OperatorType(N) = 'kSub') and ValueFits(N.ChildByField('lhs'), AAdd - K);
@@ -3771,13 +4198,17 @@ begin
     ClimbGuards(ACtx);
     if ACtx.Silent or (ACtx.Lo and ACtx.Hi) then Exit;
     { 1.52.1 SLZ-RULE2 (D): a call-derived index behind a sentinel guard (CyclePlan.pas:2680) }
-    if ACtx.Sentinel and CallDerived(ACtx) then Exit;
-    if (not ACtx.Hi) and (OnePastWhile(ACtx) or CountInvariant(ACtx)) then ACtx.Hi:= True;
-    { 2.5 IDXGUARD25 (tier 2): a count read after its loop, twin loops, a dataset walk }
-    if (not ACtx.Hi) and (CountAfterLoop(ACtx) or TwinCountLoop(ACtx) or DatasetWalk(ACtx)) then ACtx.Hi:= True;
-    if ACtx.Lo and ACtx.Hi then Exit;
-    { 2.5 IDXMIDFP25: a binary search midpoint lies within the array on both sides }
-    if MidpointSearch(ACtx) then Exit;
+    { these read the writes only; an undefined counter is none (2.7 FLOWSMALL27) }
+    if ACtx.Stale = nil then
+    begin
+      if ACtx.Sentinel and CallDerived(ACtx) then Exit;
+      if (not ACtx.Hi) and (OnePastWhile(ACtx) or CountInvariant(ACtx)) then ACtx.Hi:= True;
+      { 2.5 IDXGUARD25 (tier 2): a count read after its loop, twin loops, a dataset walk }
+      if (not ACtx.Hi) and (CountAfterLoop(ACtx) or TwinCountLoop(ACtx) or DatasetWalk(ACtx)) then ACtx.Hi:= True;
+      if ACtx.Lo and ACtx.Hi then Exit;
+      { 2.5 IDXMIDFP25: a binary search midpoint lies within the array on both sides }
+      if MidpointSearch(ACtx) then Exit;
+    end;
     { 1.52 IDXRANGE3: the bounds the index's writes and guards give (index chains, a constant cap,
       a for counter copied out of its loop, a rounded float behind a range guard) }
     if (not ACtx.Lo) and BoundAt(ACtx.Idx, ACtx.Access, False, 0, V) and (not IsNeutralBound(V))
@@ -3795,9 +4226,9 @@ begin
     if (not ACtx.Lo) and AccessSide(ACtx, True) then ACtx.Lo:= True;
     if (not ACtx.Hi) and AccessSide(ACtx, False) then ACtx.Hi:= True;
     { 2.4 IDXEVID24 T1e: upper side proven against this array, lower side by the routine's contract }
-    if ACtx.Hi and (not ACtx.Lo) and (ACtx.FgnText = '') and LowerByContract(ACtx) then ACtx.Lo:= True;
+    if ACtx.Hi and (not ACtx.Lo) and (ACtx.FgnText = '') and (ACtx.Stale = nil) and LowerByContract(ACtx) then ACtx.Lo:= True;
     { 2.6 (tier 3): the same index was used on a list that checks it, or no write in any routine goes below }
-    if (not ACtx.Lo) and (ListTouched(ACtx) or LowerByWrites(ACtx)) then ACtx.Lo:= True;
+    if (not ACtx.Lo) and (ListTouched(ACtx) or ((ACtx.Stale = nil) and LowerByWrites(ACtx))) then ACtx.Lo:= True;
     if ACtx.Lo and ACtx.Hi then Exit;
     { 2.4 IDXEVID24: fixed-array-counter-unchecked -- positive evidence of an overrun; the sweep defers to it }
     if FTraceDepth = 0 then
@@ -4730,6 +5161,7 @@ function TBnRun.KeepsSince(const ACtx: TIdxCtx; AFrom: Cardinal; ALower: Boolean
 var
   W: TTSNode;
 begin
+  if StaleSince(ACtx, AFrom) then Exit(False);
   Result:= True;
   for W in ACtx.Writes do
     if (W.StartByte > AFrom) and (W.StartByte < ACtx.Access.StartByte) and not WriteKeeps(ACtx, W, ALower) then Exit(False);
@@ -7415,7 +7847,7 @@ begin
     Ctx.Writes:= Writes;
     ProvenanceSides(Ctx);
     ClimbGuards(Ctx);
-    if not Ctx.Hi then Ctx.Hi:= OnePastWhile(Ctx) or CountInvariant(Ctx);
+    if (not Ctx.Hi) and (Ctx.Stale = nil) then Ctx.Hi:= OnePastWhile(Ctx) or CountInvariant(Ctx);
     Result:= Ctx.Lo and Ctx.Hi;
   finally
     FAccess:= OldAccess;

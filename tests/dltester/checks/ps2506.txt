@@ -1,0 +1,93 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2506Perf3LibskipTest.TPs2506Perf3LibskipCheck
+	.H   LibSkipHarness.dpr builds (Win64)
+	.H   a shared unit owned by a library AND a project index -> not library
+	.H   all 9 cases ran and passed (got 9)
+	.H   an empty root entry is ignored
+	.H   empty path -> not library
+	.H   every owner a library index -> library
+	.H   file under the Studio root -> library
+	.H   harness exit code 0
+	.H   project file under no root, project owner -> not library
+	.H   project file, no roots, no owners -> not library
+	.H   root without trailing delimiter, other case -> library
+	.H   sibling folder sharing the root prefix -> not library
+	.S1  fire gate asks IsAnalysableFile(FilePath)
+	.S1  fire gate found
+	.S1b fire gate has no bare .pas extension test left
+	.S2  IsAnalysableFile asks IsLibrarySourceFile
+	.S3  worker skips a library-owned file before AggregateDiagnostics
+	.S4  TriggerDiagnosticsOnSave asks IsAnalysableFile(AFile) before the request
+	.S5  file-opened kick asks IsAnalysableFile(FileName)
+@TDLPs2506ThrsLockSitesTest.TPs2506ThrsLockSitesCheck
+	.--file equals the project answer (one file)
+	.--routine AThenB: 4 sites
+	.--routine NoLocks: 0 sites
+	.AThenB: 2 regions
+	.AThenB: inner region enter..leave
+	.AThenB: outer region enter..leave
+	.FLockA: one key in AThenB and BThenA
+	.FLockB: another key than FLockA
+	.HeldAt before the first enter: none
+	.HeldAt in an open region: FLockA
+	.HeldAt inside both: FLockA then FLockB
+	.NoLocks / NotLocks have no entry
+	.TMonitor.Enter(FGuard): one key in MonitorSite and MonitorTimeout
+	.TMonitor.Enter(Self): a self key
+	.TMonitor.Enter(pOther.FGuard): another key than FGuard
+	.Unbalanced: 1 open region to the end of the routine
+	.control: a changed expectation is reported
+	.driver builds (dcc64 -B)
+	.driver exit 0 (project)
+	.index ls-basic (exit 0)
+	.no site beyond the cases
+	.pOther.FLockA: another key than FLockA
+	.read-write: BeginRead / EndRead shared, BeginWrite / EndWrite not
+	.read-write: one key for both sides
+	.site A1-B-ENTER
+	.site A1-B-LEAVE
+	.site A1-ENTER
+	.site A1-LEAVE
+	.site B1-A-ACQUIRE
+	.site B1-A-RELEASE
+	.site B1-ACQUIRE
+	.site B1-RELEASE
+	.site DESC-ENTER
+	.site DESC-LEAVE
+	.site GLOBAL-ENTER
+	.site GLOBAL-LEAVE
+	.site LIST-LOCK
+	.site LIST-UNLOCK
+	.site LOCAL-ENTER
+	.site LOCAL-LEAVE
+	.site MON-ENTER
+	.site MON-EXIT
+	.site MONIDX-ENTER
+	.site MONIDX-EXIT
+	.site MONOTHER-ENTER
+	.site MONOTHER-EXIT
+	.site MONSELF-ENTER
+	.site MONSELF-EXIT
+	.site MONTIME-ENTER
+	.site MONTIME-EXIT
+	.site MUTEX-ACQUIRE
+	.site MUTEX-RELEASE
+	.site OTHER-ENTER
+	.site OTHER-LEAVE
+	.site PARAM-ENTER
+	.site PARAM-LEAVE
+	.site RW-BEGINREAD
+	.site RW-BEGINWRITE
+	.site RW-ENDREAD
+	.site RW-ENDWRITE
+	.site SELF-ENTER
+	.site SELF-LEAVE
+	.site SPIN-ENTER
+	.site SPIN-EXIT
+	.site TRY-ENTER
+	.site TRY-LEAVE
+	.site UNBAL-ENTER
+	.site WIN-ENTER
+	.site WIN-LEAVE
+	.two runs byte-identical

@@ -1,0 +1,20 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260callsonly26CallsOnlyTest.V260callsonly26Check
+	.flag_address_only_is_empty
+	.flag_dfm_component_gone
+	.flag_dfm_component_resolved
+	.flag_dfm_event_gone
+	.flag_json
+	.flag_qname
+	.flag_resolved_address_gone
+	.flag_resolved_json
+	.flag_text_address_gone
+	.index
+	.keep_dfm_form_call
+	.keep_resolved_call
+	.keep_text_call
+	.noflag_dfm_component
+	.noflag_dfm_event
+	.noflag_resolved
+	.noflag_text

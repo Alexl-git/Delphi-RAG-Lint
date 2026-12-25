@@ -1,0 +1,153 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4e1FieldrepoAlterTest.TT4e1FieldrepoAlterCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoBackupTest.TT4e1FieldrepoBackupCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoCsvTest.TT4e1FieldrepoCsvCheck
+	.exit 0 and fail=0
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoFbimportTest.TT4e1FieldrepoFbimportCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoLookupTierTest.TT4e1FieldrepoLookupTierCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoParamarrayTest.TT4e1FieldrepoParamarrayCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoRegenPlanTest.TT4e1FieldrepoRegenPlanCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoRegenProcTest.TT4e1FieldrepoRegenProcCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoRegenVerifyTest.TT4e1FieldrepoRegenVerifyCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoSchemaTest.TT4e1FieldrepoSchemaCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoSchemafactsTest.TT4e1FieldrepoSchemafactsCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoSeedTest.TT4e1FieldrepoSeedCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoSqlbackupTest.TT4e1FieldrepoSqlbackupCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1FieldrepoTextbackupTest.TT4e1FieldrepoTextbackupCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+TDLT4e1MsBuildHygieneTest.MsBuildLeavesNoWrapperBatInProjectFolder
+@TDLT4e1V151WantsTest.TT4e1V151WantsCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1V156BkzTest.TT4e1V156BkzCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1V156GcsTest.TT4e1V156GcsCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1V156UipTest.TT4e1V156UipCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1V160FrameGridmodelTest.TT4e1V160FrameGridmodelCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1V160FrreadGridreadTest.TT4e1V160FrreadGridreadCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1V161Frame2SchemaTest.TT4e1V161Frame2SchemaCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1V162GridpropTest.TT4e1V162GridpropCheck
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1V163RevmiscCyclefixSelfTest.T1RevmiscCheck
+	.C1 control: from the engine folder the dry run is exit 0 (the project builds)
+	.C1 control: no self-output hint
+	.S1 ... and says what to do (run from a copy)
+	.S1 exit 1, refused dirty-baseline (F2039 on the running exe)
+	.S1 the refusal names the cause: the output file is the drag-lint running this check
+	.S2 no source file written
+	.setup: demo indexed
+@TDLT4e1V163RgModelFacts8Test.TT4e1V163RgModelFacts8Check
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e1V163RgModelSchema8Test.TT4e1V163RgModelSchema8Check
+	.a summary line (the runner did not crash)
+	.exit 0 and fail=0
+	.no unexpected SKIP line
+	.the test exe exists
+	.the test runner builds (gated dcc)

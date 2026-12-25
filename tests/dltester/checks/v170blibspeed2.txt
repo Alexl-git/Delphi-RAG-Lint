@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170bIndexAllSeedTest.A1_FirstRunSavesTheSeed
+TDLV170bIndexAllSeedTest.A2_NewSectionIndexIsEqual
+TDLV170bIndexAllSeedTest.A3_ChangedLibraryRefusesTheSeed
+TDLV170bSweepTest.W1_ListedStatesEqualPerFileStates
+TDLV170bSweepTest.W2_ChangedStampIsConfirmedPerFile
+TDLV170bSweepTest.W3_SameSecondEditIsChangedBySize
+TDLV170bSymbolSqlTest.Q1_RowsEqualTheSingleScan
+TDLV170bSymbolSqlTest.Q2_PendingTrigramsFallBackToTheScan
+TDLV170bSymbolSqlTest.Q3_TiersInTheStatement

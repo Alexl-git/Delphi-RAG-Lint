@@ -41,7 +41,8 @@ unit DRagLint.Core.JsonFile;
 interface
 
 uses
-  System.JSON;
+  System.JSON,
+  System.SysUtils;
 
 /// <summary>Writes ARoot over APath: pretty-printed, UTF-8 with NO byte-order
 /// mark, swapped into place with one atomic filesystem operation.</summary>
@@ -52,8 +53,7 @@ uses
 /// caller cannot mistake a failed save for a successful one. The original file
 /// is left completely untouched in that case.</exception>
 /// <remarks>
-/// Not thread-safe against concurrent writers of the same path; the
-/// swap is atomic, so the loser simply overwrites rather than interleaving.
+/// Safe for parallel savers of one path (see WriteFileAtomic): the last one wins.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: [dclDragLintWizard,drag-lint]DRagLint.Core.ContextDefaults.MergeLibraryDefault (DRagLint.Core.ContextDefaults.pas), [drag-lint]DRagLint.Core.ContextDefaults.MigrateLegacyLibraryDefaults (DRagLint.Core.ContextDefaults.pas), [drag-lint]DRagLint.FieldRepo.BackupManifest.WriteManifest (DRagLint.FieldRepo.BackupManifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Save (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.SaveEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.DeleteNamingPreset (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.WriteNamingPreset (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.WriteMaxReturnCases (DragLint.Plugin.OptionsFrames.pas),
 /// [drag-lint]DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas)</para>
@@ -78,11 +78,20 @@ procedure WriteJsonFileAtomic(const APath: string; ARoot: TJSONObject);
 /// for a strict parser. ToJSON is safe, but it is one line.</remarks>
 function JsonDocText(const AValue: TJSONAncestor; AIndent: Integer = 2): string;  // dl:ok default-parameter@c527 -- REVIEWED 2026-12-24 SELFLZ26: two spaces is what every writer uses; the parameter exists for the rare other indent, an overload would be the same call
 
+/// <summary>Replaces APath with ABytes so that two savers at the same moment cannot take each other's file.</summary>
+/// <param name="APath">The file to replace. It need not already exist; its folder must.</param>
+/// <param name="ABytes">The whole new content.</param>
+/// <exception cref="EOSError">The swap failed (read-only target, or another program held it for more than 5 s); APath is
+/// untouched and no temporary file stays.</exception>
+/// <remarks>The content goes into a temporary file of its own beside APath (name with process id and a counter), then one
+/// MoveFileEx replaces APath, so APath is never missing and never partly written. Of parallel savers the last one wins.
+/// Thread-safe.</remarks>
+procedure WriteFileAtomic(const APath: string; const ABytes: TBytes);
+
 implementation
 
 uses
-  System.SysUtils
-  , System.IOUtils
+  System.IOUtils
   , Winapi.Windows   { MoveFileEx / MOVEFILE_REPLACE_EXISTING -- the atomic swap }
   ;
 
@@ -107,10 +116,36 @@ begin
   end;
 end;
 
+var
+  GTempCounter: Integer;
+
+procedure WriteFileAtomic(const APath: string; const ABytes: TBytes);
+const
+  WAIT_MS  = 5000; { another saver's rename or a reader holds the target for milliseconds }
+  RETRY_MS = 2;
+begin
+  var Tmp: string:= Format('%s.%x.%x.tmp', [APath, GetCurrentProcessId, AtomicIncrement(GTempCounter)]);
+  try
+    TFile.WriteAllBytes(Tmp, ABytes);
+    var Start: UInt64:= GetTickCount64;
+    while not MoveFileEx(PChar(Tmp), PChar(APath), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) do
+    begin
+      var Err: Cardinal:= GetLastError;
+      var Attr: Cardinal:= GetFileAttributes(PChar(APath));
+      var ReadOnly: Boolean:= (Attr <> INVALID_FILE_ATTRIBUTES) and ((Attr and FILE_ATTRIBUTE_READONLY) <> 0);
+      if ReadOnly or ((Err <> ERROR_ACCESS_DENIED) and (Err <> ERROR_SHARING_VIOLATION)) or (GetTickCount64 - Start > WAIT_MS) then
+        RaiseLastOSError(Integer(Err));
+      Sleep(RETRY_MS);
+    end;
+  except
+    System.SysUtils.DeleteFile(Tmp);
+    raise;
+  end; // try
+end;
+
 procedure WriteJsonFileAtomic(const APath: string; ARoot: TJSONObject);
 var
   JsonText: string;
-  TmpPath : string;
 begin
   if ARoot = nil then Exit;
 
@@ -149,16 +184,7 @@ begin
     accented path) still round-trips as UTF-8, while the ordinary all-ASCII
     manifest stays byte-for-byte plain ASCII, matching the file the user
     started with. }
-  TmpPath:= APath + '.tmp';
-  TFile.WriteAllBytes(TmpPath, TEncoding.UTF8.GetBytes(JsonText));
-  try
-    if not MoveFileEx(PChar(TmpPath), PChar(APath),
-                      MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
-      RaiseLastOSError;
-  except
-    if TFile.Exists(TmpPath) then TFile.Delete(TmpPath);  // dl:ok stat-gated-destructive@5d5d -- v167 LOOPZERO-DL: failure-path cleanup of OUR temp file before re-raise: a failed stat leaves a stray .tmp, it never deletes user data
-    raise;
-  end; // try
+  WriteFileAtomic(APath, TEncoding.UTF8.GetBytes(JsonText));
 end;
 
 end.

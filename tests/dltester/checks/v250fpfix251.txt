@@ -1,0 +1,33 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV250FpFix251Test.V250FpFix251Check
+	.fix01 ctor of class(TObject) without inherited: 0
+	.fix02 dtor of class(TInterfacedObject) without inherited: 0
+	.fix05 Break of a for loop INSIDE the finally: 0
+	.fix08 Q.Open('SELECT * FROM ' + T): 0
+	.fix10 Result:= A = B on two Double parameters: 0
+	.fix11 if Hi = Lo then Exit before / (Hi - Lo): 0
+	.fix12 TFile.GetLastWriteTimeUtc(P) <> Stamp: 0
+	.fix14 no-sink path const in a [TestFixture] unit: 0
+	.fix16 if FileExists then Append(T) else Rewrite(T): 0
+	.fix17 FileExists -> DeleteFile in a test unit: 0
+	.fix19 function opens its own Result: 0
+	.fix20 local TFDConnection.Open: 0
+	.fix21 local query Create / Open / finally Free (already silent on base): 0
+	.fix23 two identical bodies in an ORM-generated unit (already silent on base, Lint.GeneratedCode): 0
+	.fix25 index path T = 'exprParens' (lowerCamel token): 0
+	.fix26 index path A = '--no-reindex' / 'find_symbol' (flag / snake token): 0
+	.fix28 ShellExecute(0, nil, PChar(SaveDialog.FileName), nil, nil, 1): 0
+	.tp03 POSITIVE CONTROL: ctor of class(TComponent) without inherited: 1
+	.tp04 POSITIVE CONTROL: AfterConstruction of class(TInterfacedObject) without inherited: 1
+	.tp06 POSITIVE CONTROL: Exit in a finally: 1
+	.tp07 POSITIVE CONTROL: Break in a finally, loop OUTSIDE the try: 1
+	.tp09 POSITIVE CONTROL: AssignFile(F, Dir + Name): 1
+	.tp13 POSITIVE CONTROL: if X = 0.1 then: 1
+	.tp15 POSITIVE CONTROL: LoadFromFile('C:\Data\cfg.ini') in a plain unit: 1
+	.tp18 POSITIVE CONTROL: FileExists -> DeleteFile in a plain unit: 1
+	.tp22 POSITIVE CONTROL: local query Open, no Close / Free: 1
+	.tp24 POSITIVE CONTROL: the same two bodies in a hand-written unit: 1
+	.tp27 POSITIVE CONTROL: index path S = 'yes' and S = 'Alex': 2
+	.tp29 POSITIVE CONTROL: nil verb with runtime lpParameters: 1
+	.tp30 POSITIVE CONTROL: (V = LSL) or (V = USL) beside T:= V - LSL (no division): 2

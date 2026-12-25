@@ -14,6 +14,7 @@ program PipeModConformance;
   Exit: 0 every check passed (and at least one ran), 1 a check failed, 2 bad arguments / the suite could not start. }
 
 uses
+  DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,

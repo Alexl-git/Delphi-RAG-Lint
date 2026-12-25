@@ -27,8 +27,7 @@ autotest__run_deployed_engine_stage_guard	E worktree: a staged exe that differs 
 autotest__run_deployed_engine_stage_guard	F CONTROL: worktree with the build already staged -> nothing restaged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
 autotest__run_deployed_engine_stage_guard	G1 the build folder's drag-lint.json is NOT staged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
 autotest__run_deployed_engine_stage_guard	G2 worktree restage: exe replaced, dll-win64 manifest bytes unchanged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
-autotest__run_deployed_engine_stage_guard	D prepare_battery.ps1 calls the stage	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	auto 1.00
-autotest__run_docs_surface_harvest_lib	harvest lib present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_deployed_engine_stage_guard	D prepare_battery.ps1 calls the stage	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	none	2.6 merged: now H --keep-deployed-exe: a different engine in a worktree stays
 autotest__run_docs_surface_harvest_lib	Get-HelpVerbList sees a planted verb line and not a continuation	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	Get-CaptionKey folds && and ...	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	Test-CaptionKeyMatch accepts a doc prefix of a live caption	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
@@ -38,7 +37,7 @@ autotest__run_docs_surface_harvest_lib	a real caption is present	TDLT220psfhelpD
 autotest__run_docs_surface_harvest_lib	an invented caption is absent	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	a Reports catalog caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	a Cmd152 command-unit caption is present (Cmd.FixMarker)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
-autotest__run_docs_surface_harvest_lib	dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	dialog buttons harvested apart (Fix)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	and they are not main-menu captions (-ExcludeDialogButtons)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	menu items assigned with .Caption := still are (control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	synthetic: a TMenuItem caption stays a menu caption (positive control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
@@ -148,8 +147,6 @@ autotest__run_exe_freshness	CLI .dproj present	TDLT220psfhelpExeFreshnessGuardTe
 autotest__run_exe_freshness	search-path parse reads EVERY build configuration, not just the first (K5)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
 autotest__run_exe_freshness	source dirs read from the .dproj search path	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
 autotest__run_exe_freshness	newest source file located	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
-autotest__run_exe_freshness	a RunnerDefaultExe.ps1 call is an exe site naming this tree's dll-win64 exe (1.66 TAILS166)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
-autotest__run_exe_freshness	CONTROL: a RunnerDefaultExe.ps1 call inside a comment is not a site	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
 autotest__run_exe_freshness	a # inside a STRING LITERAL does not hide a following exe literal (K11)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
 autotest__run_exe_freshness	a # that really does start a comment still hides the rest of the line (K11)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
 autotest__run_exe_freshness	code before a trailing comment counts, the comment after it does not (K11)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
@@ -174,24 +171,17 @@ autotest__run_engine_companion_dlls_guard	exe alone FAILS (positive control)	TDL
 autotest__run_engine_companion_dlls_guard	message names tree-sitter and sqlite3	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	full copy minus tree-sitter DLLs FAILS (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	missing exe FAILS	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	no -RequireConfig: folder without drag-lint.json still passes (old behaviour kept)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	-RequireConfig: folder without drag-lint.json FAILS (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	-RequireConfig: folder with drag-lint.json passes	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	Assert-EngineCompanions -RequireConfig: exits non-zero without the config	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	exe alone: exit non-zero, loud, does not continue	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	no tree-sitter: exit non-zero, loud, does not continue	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	full copy: exit 0 and continues	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	exe alone: exit non-zero, loud, does not continue	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 lost, restored: now DLT.Dlbattery.Prepare EngineThatCannotStartStopsIt
+autotest__run_engine_companion_dlls_guard	no tree-sitter: exit non-zero, loud, does not continue	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 lost, restored: now DLT.Dlbattery.Prepare EngineThatCannotStartStopsIt
+autotest__run_engine_companion_dlls_guard	full copy: exit 0 and continues	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 lost, restored: now DLT.Dlbattery.Prepare EngineThatCannotStartStopsIt (control)
 autotest__run_engine_companion_dlls_guard	returns the copied exe path	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	copies DLLs, tool exes, castlib	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	copies rules\	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	skips *.bak*	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	copy passes the companion check	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	M5 default copy runs	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 default copy runs	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 lost, restored: now M5 default copy runs (same name)
 autotest__run_engine_companion_dlls_guard	M5 default copy has NO drag-lint.json (the planted manifest stays behind)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	M5 ... and still has the exe + companions	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	M5 positive control: -IncludeManifest <a manifest the caller wrote> puts THAT file beside the copy	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	M5 -IncludeManifest naming the SOURCE folder's own drag-lint.json is refused	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	M5 -IncludeManifest naming a third_party\dll-win*\drag-lint.json is refused	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 ... and still has the exe + companions	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 merged: now copy passes the companion check
 autotest__run_engine_companion_dlls_guard	SEM_FAILCRITICALERRORS set	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	SEM_NOOPENFILEERRORBOX set	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	stage-engine exit 0	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
@@ -203,12 +193,12 @@ autotest__run_engine_companion_dlls_guard	build_draglint_win64.bat stages the en
 autotest__run_engine_companion_dlls_guard	scanner flags a synthetic exe-alone copy (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	scanner accepts exe + dll copy	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	no script copies drag-lint.exe without DLLs	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	prepare_battery asserts companions + has -KeepDeployedExe	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	prepare_battery asserts companions + has -KeepDeployedExe	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 lost, restored: now DLT.Dlbattery.Prepare EngineThatCannotStartStopsIt; H --keep-deployed-exe
 autotest__run_engine_companion_dlls_guard	run_docs_sync_guard validates -Exe companions	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	lib\HermeticEngine.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	lib\DefaultEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	lib\FreshEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
-autotest__run_engine_companion_dlls_guard	lib\EngineCompanions.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	lib\HermeticEngine.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 lost, restored: now DLT.Dlbattery.Run RunnersHaveNoErrorBoxes
+autotest__run_engine_companion_dlls_guard	lib\DefaultEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 lost, restored: now DLT.Dlbattery.Run RunnersHaveNoErrorBoxes
+autotest__run_engine_companion_dlls_guard	lib\FreshEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 lost, restored: now DLT.Dlbattery.Run RunnersHaveNoErrorBoxes
+autotest__run_engine_companion_dlls_guard	lib\EngineCompanions.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	2.6 lost, restored: now DLT.Dlbattery.Run RunnersHaveNoErrorBoxes
 autotest__run_default_engine_fallback_guard	A cyclefix -Exe defaults fall back both ways	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
 autotest__run_default_engine_fallback_guard	B registry guard carries the fallback block	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
 autotest__run_default_engine_fallback_guard	B neither engine: GUARD BROKEN naming both paths, exit 1	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00

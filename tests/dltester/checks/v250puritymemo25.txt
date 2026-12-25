@@ -1,0 +1,37 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250puritymemo25MemoSentinelTest.V250puritymemo25Check
+	.index
+	.qne_global_singleton_other_fires
+	.qne_global_singleton_silent
+	.qne_tristate_other_write_fires
+	.qne_tristate_probe_silent
+	.sesc_buffer_refill_tp_fires
+	.sesc_global_counter_fires
+	.sesc_global_singleton_other_fires
+	.sesc_global_singleton_silent
+	.sesc_global_tristate_other_fires
+	.sesc_global_tristate_silent
+	.sesc_guard_of_other_var_fires
+	.sesc_interface_global_fires
+	.sesc_sentinel_const_silent
+	.sesc_tried_flag_other_object_fires
+	.sesc_tried_flag_silent
+	.sesc_tristate_other_write_fires
+	.sesc_tristate_probe_silent
+	.sesc_tristate_write_outside_fires
+	.sum_buffer_refill_tp_s
+	.sum_global_counter_outside_g
+	.sum_global_singleton_no_g
+	.sum_global_singleton_other_global_g
+	.sum_global_tristate_if_else_no_g
+	.sum_global_tristate_other_write_g
+	.sum_guard_of_other_var_s
+	.sum_interface_global_g
+	.sum_sentinel_const_no_s
+	.sum_tried_flag_other_object_s
+	.sum_tried_flag_reader_no_s
+	.sum_tristate_other_write_in_block_s
+	.sum_tristate_probe_no_s
+	.sum_tristate_write_outside_block_s
+	.sum_wrapper_inherits_no_s

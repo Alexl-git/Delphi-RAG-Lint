@@ -96,6 +96,7 @@ function CollectReadNeverAssigned(const AStore, ALibStore: ISymbolStore; const A
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Math
   , System.IOUtils
@@ -422,7 +423,7 @@ begin
   var Path: string:= FStore.GetFilePath(AFileId);
   if (Path <> '') and TFile.Exists(Path) then
     try
-      Result:= TSrcText.Create(TFile.ReadAllLines(Path));
+      Result:= TSrcText.Create(TSourceFile.ReadAllLines(Path));
     except
       on E: EInOutError do Result:= nil; { includes EFileNotFoundException }
       on E: EEncodingError do Result:= nil;
@@ -1205,6 +1206,8 @@ begin
           begin
             var Lc: string:= LowerCase(S.Name);
             if PropWrites.ContainsKey(Lc) then Continue;
+            { 2.7 LOCK27: the declaration text decides the exemptions; without it there is no finding }
+            if TSourceFile.WasUnreadable(AStore.GetFilePath(S.FileId)) then Continue;
             var IsField: Boolean:= S.Kind = skField;
             if not IsField and GlobalExempt(S) then Continue;
 

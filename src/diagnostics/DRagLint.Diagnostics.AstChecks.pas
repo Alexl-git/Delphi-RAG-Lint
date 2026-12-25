@@ -453,12 +453,9 @@ type
       /// <param name="ALibStore">Optional platform library index, consulted where AStore is silent.</param>
       /// <returns>'use-after-free' findings; empty if none.</returns>
       /// <remarks>
-      /// Block-scoped (siblings only, to keep false positives low): after a raw 'X.Free' it
-      /// flags a later 'X.&lt;member&gt;' access (incl. a second X.Free) until X is reassigned. FreeAndNil(X)
-      /// clears tracking (it nils X). 2.5 USEAFTERFREE25: a statement that passes X WHOLE to a var / out parameter
-      /// (LoadPlan(Id, X), per DRagLint.Analysis.Flow.Lattices.ForEachRebindingArg, the rule double-free uses) re-points
-      /// X like an assignment and clears tracking; a const / by-value / unresolvable callee does not. Pure AST + the
-      /// optional signature lookup. Never raises.
+      /// 2.7 RULEFIX27: the check lives in DRagLint.Diagnostics.FreedUse.CheckFreedUses, which follows a free out of a
+      /// try..finally, a begin..end and both branches of an if (it saw one statement list before). 2.5 USEAFTERFREE25: a
+      /// statement that passes X WHOLE to a var / out parameter re-points X like an assignment.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: CheckBlock, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUseAfterFree.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, FindUse, Integer, IsFreeAndNil, IsRawFree, LowerCase, NodeStr, Primary, SameText, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSTree.RootNode</para>
@@ -1179,14 +1176,15 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   TreeSitterLib,
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.TextBlocks,
   DRagLint.Diagnostics.TextOrigin, { FPFIX26-6: string comparisons that are exact by construction }
-  DRagLint.Analysis.Flow.Lattices, { ForEachRebindingArg, TParamModeLookup: the refill rule of use-after-free }
-  DRagLint.Diagnostics.FlowChecks, { MakeParamModeLookup }
+  DRagLint.Diagnostics.FreedUse, { 2.7 RULEFIX27: use-after-free }
+  DRagLint.Analysis.UnitNames, { 2.7 RULEFIX27: with-hides-outer-symbol }
   System.Math,
   System.Generics.Defaults,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
@@ -1359,7 +1357,7 @@ begin
   AllowPath:= TPath.Combine( TPath.GetDirectoryName(ParamStr(0)), 'rules\builtin-symbols.txt');
   if TFile.Exists(AllowPath) then
   begin
-    Lines:= TFile.ReadAllLines(AllowPath, TEncoding.ASCII);
+    Lines:= TSourceFile.ReadAllLines(AllowPath, TEncoding.ASCII);
     for Line in Lines do
     begin
       var Trimmed:= Trim(Line);
@@ -2210,7 +2208,8 @@ var
     ASection.Add(E2);
   end;
   { The text after node N on its last row, past an optional ';' and blanks:
-    that is free when it is empty or a comment (deleting the row loses no code). }
+    that is free when it is empty or a comment (deleting the row loses no code). Code after a brace comment
+    (`U: Integer; (* c *) K: Integer;`) and a comment that runs on to the next row are not free. }
   function TailIsFree(const N: TTSNode): Boolean;
   var
     After: string ;
@@ -2221,7 +2220,14 @@ var
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
     if (P <= Length(After)) and (After[P] = ';') then Inc(P);
     After:= Trim(Copy(After, P, MaxInt));
-    Result:= (After = '') or After.StartsWith('//') or After.StartsWith('{') or After.StartsWith('(*');
+    while After.StartsWith('{') or After.StartsWith('(*') do
+    begin
+      var Closer: string:= if After.StartsWith('{') then '}' else '*)';
+      P:= Pos(Closer, After);
+      if (P = 0) or After.StartsWith('{$') or After.StartsWith('(*$') then Exit(False);
+      After:= Trim(Copy(After, P + Length(Closer), MaxInt));
+    end;
+    Result:= (After = '') or After.StartsWith('//');
   end;
 
   { How a dead declaration ADV sits on its rows: alone (delete the rows),
@@ -2247,6 +2253,8 @@ var
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
     if (P <= Length(After)) and (After[P] = ';') then Inc(P);
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
+    if P > Length(After) then
+      while (SC > 1) and CharInSet(After[SC - 1], [' ', #9]) do Dec(SC);   { it ended the row: no blanks stay behind }
     AEdit.FilePath:= AFile;
     AEdit.Kind    := tekReplaceInLine;
     AEdit.Line    := Integer(ADV.StartPoint.Row) + 1;
@@ -2418,7 +2426,10 @@ var
               begin Covered:= True;
               Break; end;
             end;
-            if not Covered then
+            { `procedure B; var` on one row: only the keyword goes }
+            if not Covered and (SharedRowCut(KwVar, E) = srcShared) then
+              Section.Add(E)
+            else if not Covered then
               AddDeleteKeepingDlComment(Section, KwLine, KwLine, TAstParseCache.CharCol(AFile, KwVar.EndPoint) - 1);
           end;
         end;
@@ -2558,6 +2569,24 @@ var
     Result:= False;
     if Stmt.IsNull then Exit;
     if Stmt.NodeType = 'raise' then Exit(True);
+    { 2.7 RULEFIX27: a statement that holds statements leaves when what always runs in it leaves -- a begin..end, a
+      try..finally, an if with both branches. Only the bare Exit was known, so `begin Exit; end; Next;` was silent. }
+    if (Stmt.NodeType = 'block') or (Stmt.NodeType = 'statements') then
+    begin
+      for var I: Integer:= 0 to Stmt.NamedChildCount - 1 do
+      begin
+        if Stmt.NamedChild(I).NodeType = 'label' then Exit(False);
+        Result:= Result or IsTerminator(Stmt.NamedChild(I));
+      end;
+      Exit;
+    end;
+    if Stmt.NodeType = 'ifElse' then Exit(IsTerminator(Stmt.ChildByField('then')) and IsTerminator(Stmt.ChildByField('else')));
+    if Stmt.NodeType = 'try' then
+    begin
+      for var I: Integer:= 0 to Stmt.NamedChildCount - 1 do
+        if Stmt.NamedChild(I).NodeType = 'kFinally' then Exit(IsTerminator(Stmt.ChildByField('try')));
+      Exit;
+    end;
     if Stmt.NodeType <> 'statement' then Exit;
     if Stmt.NamedChildCount = 0 then Exit;
     Inner:= Stmt.NamedChild(0);
@@ -2598,7 +2627,7 @@ var
         Kids.Add(C);
       end;
       for I:= 0 to Kids.Count - 2 do
-        if IsTerminator(Kids[I]) then
+        if IsTerminator(Kids[I]) and (Kids[I + 1].NodeType <> 'label') then
         begin
           C:= Kids[I + 1];
           P:= C.StartPoint;
@@ -3350,6 +3379,13 @@ var
     Result:= if C <> tcUnknown then (C = tcPointer) else IsPointerType(T);
   end;
 
+  { 2.7: an operand that is an address by its form alone: `@X`, or a value cast to a pointer type, `PChar(S)`. }
+  function IsAddressOperand(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType = 'exprUnary' then Exit(N.ChildByField('operator').NodeType = 'kAt');
+    Result:= (N.NodeType = 'exprCall') and MatchText(NodeStr(N.ChildByField('entity')), ['Pointer', 'PChar', 'PWideChar', 'PAnsiChar', 'PByte']);
+  end;
+
   { Intrinsic string types by name (no store needed). ShortString[n] handled via
     the 'string[' prefix. }
   function IsStringType(const T: string): Boolean;
@@ -4051,7 +4087,7 @@ var
     Findings.Add(AFinding);
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@5c46, deep-nesting@77c1, cyclomatic-complexity@d28a, cognitive-complexity@785a -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@1cce, deep-nesting@77c1, cyclomatic-complexity@b144, cognitive-complexity@f854 -- REVIEWED 2026-12-24 CLAIMS27-A+B: win64-pointer-cast also takes a class instance, an address and a PChar; deferral stands; SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -4274,13 +4310,14 @@ var
           if (not Args.IsNull) and (Args.NamedChildCount >= 1) then
           begin
             A0:= Args.NamedChild(0);
-            if OperandType(A0, T) and TypeTextIsPointer(T) then
+            if IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
               F.RuleId  := 'win64-pointer-cast';
               F.Severity:= 'warning';
-              F.Message := Format('32-bit cast (%s) of pointer-typed %s -- truncates on Win64; use NativeInt/NativeUInt', [NodeStr(Entity), NodeStr(A0)]);
+              F.Message := Format('32-bit cast (%s) of %s %s -- truncates on Win64; use NativeInt/NativeUInt',
+                [NodeStr(Entity), if IsAddressOperand(A0) then 'address' else if TypeTextIsPointer(T) then 'pointer-typed' else 'object reference', NodeStr(A0)]);
               F.FilePath:= AFile;
               F.StartLine:= Integer(P.Row   ) + 1;
               F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
@@ -5770,170 +5807,11 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckUseAfterFree(const AFile: string; const AStore: ISymbolStore;  // dl:ok routine-nesting-depth@b475 -- REVIEWED 2026-12-23 INT25-B: the limit is passed only by the sum of two merged 2.5 lanes; each nested helper reads the locals of the walk, a split would pass them all as parameters
+class function TAstChecker.CheckUseAfterFree(const AFile: string; const AStore: ISymbolStore;
   const ALibStore: ISymbolStore): TArray<TLintFinding>;
-var
-  Src      : TBytes             ;
-  PF       : TParsedFile        ;
-  Findings : TList<TLintFinding>;
-  ParamMode: TParamModeLookup   ;
-
-  function NodeStr(const N: TTSNode): string;
-  var
-    S, E, L: Integer;
-  begin
-    Result:= '';
-    if N.IsNull then Exit;
-    S:= Integer(N.StartByte);
-    E:= Integer(N.EndByte);
-    L:= E - S;
-    if (L <= 0) or (S < 0) or (E > Length(Src)) then Exit;
-    Result:= TEncoding.UTF8.GetString(Src, S, L);
-  end;
-
-  { Unwrap a 'statement' wrapper to its primary expression. }
-  function Primary(const N: TTSNode): TTSNode;
-  begin
-    Result:= if (N.NodeType = 'statement') and (N.NamedChildCount > 0) then N.NamedChild(0) else N;
-  end;
-
-  { 'X.Free' -> X. }
-  function IsRawFree(const N: TTSNode; out AVar: string): Boolean;
-  var
-    L, R: TTSNode;
-  begin
-    Result:= False;
-    if N.NodeType <> 'exprDot' then Exit;
-    L:= N.ChildByField('lhs');
-    R:= N.ChildByField('rhs');
-    if (not L.IsNull) and (not R.IsNull) and (L.NodeType = 'identifier') and (R.NodeType = 'identifier') and SameText(NodeStr(R), 'Free') then
-    begin
-      AVar:= LowerCase(NodeStr(L));
-      Result:= True;
-    end;
-  end;
-
-  { 'FreeAndNil(X)' -> X. }
-  function IsFreeAndNil(const N: TTSNode; out AVar: string): Boolean;
-  var
-    Ent, Args, A0: TTSNode;
-  begin
-    Result:= False;
-    if N.NodeType <> 'exprCall' then Exit;
-    Ent:= N.ChildByField('entity');
-    if Ent.IsNull or (Ent.NodeType <> 'identifier') or not SameText(NodeStr(Ent), 'FreeAndNil') then Exit;
-    Args:= N.ChildByField('args');
-    if Args.IsNull or (Args.NamedChildCount < 1) then Exit;
-    A0:= Args.NamedChild(0);
-    if A0.NodeType = 'identifier' then begin AVar:= LowerCase(NodeStr(A0));
-    Result:= True; end;
-  end;
-
-  { Find an 'X.<member>' access where X is in AFreed; returns the node or null-via-found-flag. }
-  function FindUse(const N: TTSNode; AFreed: TDictionary<string, Boolean>; out AHit: TTSNode): Boolean;
-  var
-    I   : Integer;
-    L   : TTSNode;
-  begin
-    Result:= False;
-    if N.IsNull then Exit;
-    if N.NodeType = 'exprDot' then
-    begin
-      L:= N.ChildByField('lhs');
-      if (not L.IsNull) and (L.NodeType = 'identifier') and AFreed.ContainsKey(LowerCase(NodeStr(L))) then
-      begin
-        AHit:= N;
-        Exit(True);
-      end;
-    end;
-    for I:= 0 to N.ChildCount - 1 do
-      if FindUse(N.Child(I), AFreed, AHit) then Exit(True);
-  end;
-
-  procedure CheckBlock(const ABlock: TTSNode);
-  var
-    Freed: TDictionary<string, Boolean>;
-    I    : Integer    ;
-    Child: TTSNode    ;
-    Prim : TTSNode    ;
-    Hit  : TTSNode    ;
-    V    : string     ;
-    P    : TTSPoint   ;
-    F    : TLintFinding;
-  begin
-    Freed:= TDictionary<string, Boolean>.Create;
-    try
-      for I:= 0 to ABlock.NamedChildCount - 1 do
-      begin
-        Child:= ABlock.NamedChild(I);
-        if Child.IsNull or Child.NodeType.StartsWith('k') then Continue;
-        { step 1: any use of an already-freed var in this statement? }
-        if (Freed.Count > 0) and FindUse(Child, Freed, Hit) then
-        begin
-          P:= Hit.StartPoint;
-          F:= Default(TLintFinding);
-          F.RuleId  := 'use-after-free';
-          F.Severity:= 'warning';
-          F.Message := 'Use of an object after it was freed (dangling reference) -- nil it after Free, or use FreeAndNil';
-          F.FilePath:= AFile;
-          F.StartLine:= Integer(P.Row   ) + 1;
-          F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
-          F.EndLine:= F.StartLine;
-          F.EndCol := F.StartCol + 1;
-          Findings.Add(F);
-          if Findings.Count >= 200 then Break;  // dl:ok large-magic-number@d33b -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-        end;
-        { step 2: update the freed set for subsequent statements. 2.5 USEAFTERFREE25: first drop every freed var this
-          statement passes WHOLE to a var / out parameter -- the call re-points it, as X := ... does. }
-        if Freed.Count > 0 then
-          ForEachRebindingArg(Child, Src, ParamMode,
-            function(AId: TTSNode): Boolean
-            begin
-              Result:= Freed.ContainsKey(LowerCase(TEncoding.UTF8.GetString(Src, Integer(AId.StartByte), Integer(AId.EndByte) - Integer(AId.StartByte))));
-            end,
-            procedure(AId: TTSNode)
-            begin
-              Freed.Remove(LowerCase(TEncoding.UTF8.GetString(Src, Integer(AId.StartByte), Integer(AId.EndByte) - Integer(AId.StartByte))));
-            end);
-        Prim:= Primary(Child);
-        if (Child.NodeType = 'assignment') then
-        begin
-          var Lv: TTSNode:= Child.ChildByField('lhs');
-          if (not Lv.IsNull) and (Lv.NodeType = 'identifier') then Freed.Remove(LowerCase(NodeStr(Lv)));
-        end
-        else if IsFreeAndNil(Prim, V) then Freed.Remove(V)
-        else if IsRawFree(Prim, V) then Freed.AddOrSetValue(V, True);
-      end;
-    finally
-      Freed.Free;
-    end;
-  end;
-
-  procedure Visit(const N: TTSNode);
-  var
-    I: Integer;
-  begin
-    if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    if (N.NodeType = 'block') or (N.NodeType = 'statements') then CheckBlock(N);
-    for I:= 0 to N.ChildCount - 1 do Visit(N.Child(I));
-  end;
-
 begin
-  Result:= nil;
-  PF:= TAstParseCache.Get(AFile);
-  if PF.Tree = nil then Exit;
-  Src:= PF.Src;
-  ParamMode:= MakeParamModeLookup(AStore, ALibStore, Src);
-  Findings:= TList<TLintFinding>.Create;
-  try
-
-    Visit(PF.Tree.RootNode);
-    Result:= Findings.ToArray;
-  finally
-    Findings.Free;
-    ParamMode:= nil; { the lookup's closures hold AStore: drop them so an in-process host can release the index }
-  end;
-end; // function
+  Result:= CheckFreedUses(AFile, AStore, ALibStore);
+end;
 
 class function TAstChecker.CheckUiThread(const AFile: string): TArray<TLintFinding>;
 var
@@ -6207,7 +6085,7 @@ var
     RootName:= '';
     RootClass:= '';
     try
-      Lines:= TFile.ReadAllLines(ADfm, TEncoding.ANSI);
+      Lines:= TSourceFile.ReadAllLines(ADfm, TEncoding.ANSI);
     except  // dl:ok try-except-swallowed@b9b9 -- REVIEWED 2026-12-07 NOISEFIX-167: FAIL OPEN -- an unreadable .dfm leaves the root unknown and the rule behaves as before
       on E: EInOutError do Exit;
       on E: EFOpenError do Exit;
@@ -6306,6 +6184,8 @@ var
             leak (ORM3 noise audit: 14 of 15 findings). A second global of the form
             type still fires. }
           if (RootClass <> '') and SameText(VarName, RootName) then Continue;
+          { 2.7 LOCK27: the .dfm is there but could not be read, so nobody knows whether this is that variable }
+          if (RootClass = '') and TSourceFile.WasUnreadable(ChangeFileExt(AFile, '.dfm')) then Continue;
           P:= NameId.StartPoint;
           F:= Default(TLintFinding);
           F.RuleId  := 'global-form-variable';
@@ -6361,6 +6241,7 @@ type
       apart so with-hides-outer-symbol sees exactly the class-only surfaces it
       always did; only enum-read-inside-with reads it. }
     RecSurface: TStringList;
+    HideRec   : TStringList; // with-hides-outer-symbol: the members of a record target (2.7 RULEFIX27)
     WithByte  : Integer    ; // start byte of the with node that pushed this layer
   end;
 
@@ -6564,7 +6445,7 @@ var
     begin
       LinesRead:= True;
       try
-        if FileExists(AFile) then Lines:= TFile.ReadAllLines(AFile);
+        if FileExists(AFile) then Lines:= TSourceFile.ReadAllLines(AFile);
       except
         on EInOutError do Lines:= nil;
         on EEncodingError do Lines:= nil;
@@ -6746,6 +6627,7 @@ var
   SurfaceMemo: TObjectDictionary<string, TStringList>;
   Floor      : TStringList        ;
   EnumRefs   : TDictionary<string, TReference>; { 'line:col' -> ref; nil until first needed }
+  Names      : TUnitNames         ; { 2.7 RULEFIX27: the unit's variables, the locals of enclosing routines }
 
   function NodeStr(const ANode: TTSNode): string;
   var B: TBytes;
@@ -6852,6 +6734,88 @@ var
     Result:= L;
   end;
 
+  { 2.7 RULEFIX27: the members of a record target for with-hides-outer-symbol, or nil. Unlike RecordSurfaceOf it also asks
+    the library index (`with R do Left := 0` on a TRect inside a form is the textbook case) and is strict about names two
+    units share: the record of this file wins, else only a member ALL records of that name have counts. }
+  function HidingRecordSurface(const ARecName: string): TStringList;
+  var
+    Key : string     ;
+    Mine: TStringList;
+
+    procedure Take(const S: ISymbolStore);
+    begin
+      if not Assigned(S) or Assigned(Result) then Exit;
+      var Own: Boolean:= False;
+      for var Sy: TSymbol in S.FindSymbolsByExactName(ARecName) do Own:= Own or ((Sy.Kind = skRecord) and (S = AStore) and (Sy.FileId = AFileId));
+      for var Sy: TSymbol in S.FindSymbolsByExactName(ARecName) do
+      begin
+        if (Sy.Kind <> skRecord) or (Own and (Sy.FileId <> AFileId)) then Continue;
+        Mine:= TStringList.Create;
+        Mine.CaseSensitive:= False;
+        for var M: TSymbol in S.FindAllChildSymbols(Sy.Id) do
+          if (M.Kind in [skMethod, skProcedure, skFunction, skProperty, skField]) and (M.Name <> '')
+            and not (ContainsText(M.Modifiers, 'private') and not ((S = AStore) and (M.FileId = AFileId))) then Mine.Add(M.Name);
+        if Assigned(Result) then
+        begin
+          for var I: Integer:= Result.Count - 1 downto 0 do
+            if Mine.IndexOf(Result[I]) < 0 then Result.Delete(I);
+          Mine.Free;
+        end
+        else Result:= Mine;
+      end;
+    end;
+
+  begin
+    Result:= nil;
+    Key:= 'hiderec:' + LowerCase(ARecName);
+    if SurfaceMemo.TryGetValue(Key, Result) then Exit;
+    Result:= nil;
+    Take(AStore);
+    Take(ALibStore);
+    SurfaceMemo.AddOrSetValue(Key, Result);
+  end;
+
+  { 2.7 RULEFIX27: SurfaceOf holds the members of every library class of that name, so `Width` in `with ACanvas do` was read
+    as a member of the VCL canvas while only the FireMonkey and the WinUI one have it. True when no class of the frameworks
+    this file can mean has AName. Asked only for a use that would be reported. }
+  function OnlyForeignNamesakeHas(const AClassName, AName: string): Boolean;
+
+    function HasMember(const ASym: TSymbol): Boolean;
+    begin
+      for var M: TSymbol in ALibStore.FindAllChildSymbols(ASym.Id) do
+        if SameText(M.Name, AName) then Exit(True);
+      for var Anc: TTypeAncestor in ALibStore.GetTransitiveAncestors(ASym.Id) do
+      begin
+        if Anc.SymbolId <= 0 then Exit(True);   { an unresolved ancestor may have it }
+        for var M: TSymbol in ALibStore.FindAllChildSymbols(Anc.SymbolId) do
+          if SameText(M.Name, AName) then Exit(True);
+      end;
+      Result:= False;
+    end;
+
+  begin
+    Result:= False;
+    if not Assigned(ALibStore) then Exit;
+    if Assigned(AStore) then
+      for var Own: TSymbol in AStore.FindSymbolsByExactName(AClassName) do
+        if Own.Kind = skClass then Exit;
+    for var Sy: TSymbol in ALibStore.FindSymbolsByExactName(AClassName) do
+    begin
+      if Sy.Kind <> skClass then Continue;
+      var Foreign: Boolean:= False;
+      for var Prefix: string in ['FMX.', 'Winapi.Microsoft.UI.'] do
+        Foreign:= Foreign or (Sy.QualifiedName.StartsWith(Prefix, True) and not ContainsText(NodeStr(PF.Tree.RootNode), Prefix));
+      if Foreign then Continue;
+      if HasMember(Sy) then Exit(False);
+      Result:= True;
+    end;
+  end;
+  { The members a bare name in the body of ALayer can bind to; nil when its target could not be typed. }
+  function HidingSurface(const ALayer: TWithLayer): TStringList;
+  begin
+    Result:= if Assigned(ALayer.Surface) then ALayer.Surface else ALayer.HideRec;
+  end;
+
   { The ref the index recorded at this identifier, keyed by its 1-based
     position, when it is bound to a symbol. False when there is none -- which
     includes AFileId = 0 and an index that never saw this file. }
@@ -6928,7 +6892,7 @@ var
       end;
     end;
 
-    { The type a with-entity denotes, or '' for silence. Deliberately narrow: a
+    { The type a with-entity denotes, or '' for silence. 2.7 RULEFIX27: also a variable of this unit. Deliberately narrow: a
       routine local or parameter, a field of the enclosing class, an `as` cast,
       a constructor call, or a unit-level function with ONE indexed declaration. Anything else is not worth a guess -- and the
       per-ROUTINE decl map matters, not a file-wide one: a same-named local in
@@ -6968,6 +6932,7 @@ var
               FnType:= if Colon >= 0 then BareTypeName(Sy.Signature.Substring(Colon + 1)) else '';
             end;
           if FnCount = 1 then Exit(FnType);
+          if (FnCount = 0) and Names.IsUnitVar(Nm, E.StartByte) then Exit(BareTypeName(Names.UnitVars[Nm]));
         end;
         Exit('');
       end;
@@ -7092,7 +7057,7 @@ var
 
       Win:= -1;
       for I:= Layers.Count - 1 downto 0 do                      { innermost first }
-        if (Layers[I].Surface <> nil) and (Layers[I].Surface.IndexOf(Nm) >= 0) then
+        if Assigned(HidingSurface(Layers[I])) and (HidingSurface(Layers[I]).IndexOf(Nm) >= 0) then
         begin
           Win:= I;
           Break;
@@ -7101,7 +7066,7 @@ var
 
       Hid:= '';
       for I:= Win - 1 downto 0 do
-        if (Layers[I].Surface <> nil) and (Layers[I].Surface.IndexOf(Nm) >= 0) then
+        if Assigned(HidingSurface(Layers[I])) and (HidingSurface(Layers[I]).IndexOf(Nm) >= 0) then
         begin
           Hid:= Format('the outer with layer ''%s'' (%s)',
                        [Layers[I].EntityText, Layers[I].TypeName]);
@@ -7127,7 +7092,9 @@ var
           else
             Hid:= Format('%s.%s', [SelfClass, Nm]);
       end;
+      if (Hid = '') and Names.IsUnitVar(Nm, N.StartByte) then Hid:= 'the variable of this unit';   { 2.7 RULEFIX27 }
       if Hid = '' then Exit;                                    { silencer 3 }
+      if Assigned(Layers[Win].Surface) and OnlyForeignNamesakeHas(Layers[Win].TypeName, Nm) then Exit;
 
       { ONE finding per with block, at the first hiding use site (1.61 FP-WITH;
         1.60 reported once per identifier, which on ORM3's generated Assign
@@ -7190,6 +7157,7 @@ var
           if Lay.TypeName = '' then Lay.TypeName:= TypedEntityType(C);
           Lay.Surface:= if Lay.TypeName = '' then nil else SurfaceOf(Lay.TypeName);
           Lay.RecSurface:= nil;
+          Lay.HideRec   := if Assigned(Lay.Surface) or (Lay.TypeName = '') then nil else HidingRecordSurface(Lay.TypeName);
           Lay.WithByte  := Integer(N.StartByte);
           if (Lay.Surface = nil) and (Lay.TypeName <> '') then
             Lay.RecSurface:= RecordSurfaceOf(Lay.TypeName);
@@ -7234,6 +7202,10 @@ var
     HideIdx   := TDictionary<string, Integer>.Create;
     HideNames := TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
     try
+      { the locals of the routines around a nested one are outer declarations, and may be the with-target }
+      Names.AddLocals(ADefProc, LocalTypes);
+      for var Nested: string in LocalTypes.Keys do LocalNames.AddOrSetValue(Nested, True);
+      for var Nested: string in LocalTypes.Keys.ToArray do LocalTypes[Nested]:= BareTypeName(LocalTypes[Nested]);
       CollectDecls(ADefProc);
       SelfClass:= '';
       Hdr:= ADefProc.ChildByField('header');
@@ -7273,6 +7245,7 @@ begin
   SurfaceMemo:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
   Floor      := TStringList.Create;
   EnumRefs   := nil;
+  Names      := TUnitNames.Create(PF.Tree.RootNode, Src);
   try
     Floor.CaseSensitive:= False;
     for var S: string in CObjectMembers do Floor.Add(S);
@@ -7284,6 +7257,7 @@ begin
     VisitProcs(PF.Tree.RootNode);
     Result:= Findings.ToArray;
   finally
+    Names      .Free;
     EnumRefs   .Free;
     Floor      .Free;
     SurfaceMemo.Free;
@@ -10092,6 +10066,30 @@ var
     Result:= SameText(T, 'Exit') or SameText(T, 'Break');
   end;
 
+  { 2.7: True when a Continue anywhere in N can start another pass (a nested loop's own Continue counts too: the
+    check then stays silent on that loop). }
+  function HasContinue(const N: TTSNode): Boolean;
+  begin
+    if (N.NodeType = 'identifier') and SameText(NodeStr(N), 'Continue') then Exit(True);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if HasContinue(N.NamedChild(I)) then Exit(True);
+    Result:= False;
+  end;
+
+  { 2.7: the Exit / Break / raise that ends the begin..end body of a loop, so that no second pass starts; a null node
+    when there is none. Silent on `while True do begin .. Break; end` (a block with early ways out, written on
+    purpose) and on a body with a Continue. }
+  function LastLeavingStmt(const ALoop, ABody: TTSNode): TTSNode;
+  begin
+    Result:= Default(TTSNode);
+    if ABody.IsNull or (ABody.NodeType <> 'block') or SameText(NodeStr(ALoop.ChildByField('condition')), 'True') then Exit;
+    var Last: TTSNode:= Default(TTSNode);
+    for var I: Integer:= 0 to ABody.NamedChildCount - 1 do
+      if not ABody.NamedChild(I).NodeType.StartsWith('k') and (ABody.NamedChild(I).NodeType <> 'comment') then Last:= ABody.NamedChild(I);
+    if not Last.IsNull and (Last.NodeType = 'statement') and (Last.NamedChildCount >= 1) then Last:= Last.NamedChild(0);
+    if IsAtMostOnceExit(Last) and not HasContinue(ABody) then Result:= Last;
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I        : Integer ;
@@ -10117,6 +10115,24 @@ var
         F.EndLine:= F.StartLine;
         F.EndCol := F.StartCol + 1;
         Findings.Add(F);
+      end
+      else
+      begin
+        Fs:= LastLeavingStmt(N, Body);
+        if not Fs.IsNull then
+        begin
+          P:= Fs.StartPoint;
+          F:= Default(TLintFinding);
+          F.RuleId  := 'loop-executes-at-most-once';
+          F.Severity:= 'warning';
+          F.Message := 'Loop body always ends with Exit/Break/raise -- the loop runs at most once. Use an if, or fix the loop logic.';
+          F.FilePath:= AFile;
+          F.StartLine:= Integer(P.Row) + 1;
+          F.StartCol := TAstParseCache.CharCol(AFile, P);
+          F.EndLine:= F.StartLine;
+          F.EndCol := F.StartCol + 1;
+          Findings.Add(F);
+        end;
       end;
     end;
     for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
@@ -10244,9 +10260,14 @@ var
     P  : TTSPoint;
     F  : TLintFinding;
   begin
-    if AEnt.IsNull or (AEnt.NodeType <> 'identifier') then Exit;
+    if AEnt.IsNull then Exit;
     AI:= -1;
-    if SameText(NodeStr(AEnt), 'Format') or SameText(NodeStr(AEnt), 'WideFormat') then AI:= 0
+    if AEnt.NodeType = 'exprDot' then { 2.7: EFoo.CreateFmt(fmt, [..]) formats with the same routine }
+    begin
+      if SameText(NodeStr(AEnt.ChildByField('rhs')), 'CreateFmt') then AI:= 0;
+    end
+    else if AEnt.NodeType <> 'identifier' then Exit
+    else if SameText(NodeStr(AEnt), 'Format') or SameText(NodeStr(AEnt), 'WideFormat') then AI:= 0
     else if SameText(NodeStr(AEnt), 'FmtStr') then AI:= 1;
     if AI < 0 then Exit;
     if ACall.ChildByField('args').IsNull or (ACall.ChildByField('args').NamedChildCount <= AI) then Exit;

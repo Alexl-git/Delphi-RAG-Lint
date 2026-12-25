@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLAsyncProcV161GateTest.T1GateCheck
+	.G1a setup: the after-build parked
+	.G1b shutdown stops it: exit 1 (rolled back), not killed
+	.G1c the tree is byte-identical to before
+	.P1a setup: the after-build parked
+	.P1b shutdown stops it: exit 1 (rolled back), not killed
+	.P1c the tree is byte-identical to before
+	.S1 ControlChannelEnabledFor names 'lint --fix'
+TDLAsyncProcessTest.T1StartDoesNotBlockAndWaitForEnds
+TDLAsyncProcessTest.T2ExitCodeIsReported
+TDLAsyncProcessTest.T3OutputReadableWhileRunning
+TDLAsyncProcessTest.T4ChattyChildDoesNotStall
+TDLAsyncProcessTest.T5WaitOrKillKillsOnTimeout
+TDLAsyncProcessTest.T6KillTakesTheTree
+TDLAsyncProcessTest.T7DestroyKillsTheTree
+TDLAsyncProcessTest.T8MissingExeRaises
+TDLAsyncProcessTest.T9WaitForTimeoutLeavesChildRunning

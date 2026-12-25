@@ -1,0 +1,403 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs7DfmProperties151Test.T1DfmProperties151Check
+	.A0 index dfm-props-151 exits 0
+	.A1 uP151Main.dfm row count = expected
+	.A2 uP151Main.dfm rows equal expected-uP151Main.tsv
+	.A3 Windows-1252 caption decoded, character columns (1.52 BK-COLS2: was UTF-8 byte 26)
+	.A4 UTF-8-BOM caption decoded, character columns (1.52 BK-COLS2: was UTF-8 byte 26)
+	.A5 #nnn above $FFFF is a surrogate pair
+	.A6 every object_ordinal names a dfm_objects row; Action belongs to btnAct
+	.C1 a corrupted Caption row changes forms-csv (ReadCaption reads the table)
+	.C2 a corrupted Visible row changes forms-csv (DfmShownOnCreate reads the table)
+	.C3 a corrupted Action row changes forms-csv (ReadActionRef reads the table)
+	.D1 STALE edited .dfm read from the text
+	.D2 STALE output shows the edit and equals the text path
+	.ON1 dfm-props-151 forms-csv reads dfm_properties
+	.ON2 the fixture exercises all three readers on the table
+	.ON3 baseline: the text-scan captions of the Host form reach the csv (C1 / C3 can surface)
+	.dfm-nonascii ID forms-csv byte-identical ON vs OFF
+	.dfm-nonascii OFF1 the OFF run never reads dfm_properties
+	.dfm-nonascii forms-csv exits 0 on both paths
+	.dfm-nonascii index exits 0
+	.dfm-props-151 ID forms-csv byte-identical ON vs OFF
+	.dfm-props-151 OFF1 the OFF run never reads dfm_properties
+	.dfm-props-151 forms-csv exits 0 on both paths
+	.dispatch-forms ID forms-csv byte-identical ON vs OFF
+	.dispatch-forms OFF1 the OFF run never reads dfm_properties
+	.dispatch-forms forms-csv exits 0 on both paths
+	.dispatch-forms index exits 0
+	.formsmap ID forms-csv byte-identical ON vs OFF
+	.formsmap OFF1 the OFF run never reads dfm_properties
+	.formsmap forms-csv exits 0 on both paths
+	.formsmap index exits 0
+	.formsmap-scrub ID forms-csv byte-identical ON vs OFF
+	.formsmap-scrub OFF1 the OFF run never reads dfm_properties
+	.formsmap-scrub forms-csv exits 0 on both paths
+	.formsmap-scrub index exits 0
+	.formsmap-v4 ID forms-csv byte-identical ON vs OFF
+	.formsmap-v4 OFF1 the OFF run never reads dfm_properties
+	.formsmap-v4 forms-csv exits 0 on both paths
+	.formsmap-v4 index exits 0
+	.formsmap-v6 ID forms-csv byte-identical ON vs OFF
+	.formsmap-v6 ID menu-tree --with-dfm --format paths byte-identical ON vs OFF
+	.formsmap-v6 OFF1 the OFF run never reads dfm_properties
+	.formsmap-v6 forms-csv exits 0 on both paths
+	.formsmap-v6 index exits 0
+	.formsmap-v8 ID forms-csv byte-identical ON vs OFF
+	.formsmap-v8 ID menu-tree --with-dfm --format paths byte-identical ON vs OFF
+	.formsmap-v8 OFF1 the OFF run never reads dfm_properties
+	.formsmap-v8 forms-csv exits 0 on both paths
+	.formsmap-v8 index exits 0
+	.formsmap-v9 ID forms-csv byte-identical ON vs OFF
+	.formsmap-v9 ID menu-tree --with-dfm --format paths byte-identical ON vs OFF
+	.formsmap-v9 OFF1 the OFF run never reads dfm_properties
+	.formsmap-v9 forms-csv exits 0 on both paths
+	.formsmap-v9 index exits 0
+	.menutree ID forms-csv byte-identical ON vs OFF
+	.menutree ID menu-tree --with-dfm --format paths byte-identical ON vs OFF
+	.menutree OFF1 the OFF run never reads dfm_properties
+	.menutree forms-csv exits 0 on both paths
+	.menutree index exits 0
+@TDLT4fs7FormsCsvV10Test.T1FormsCsvV10Check
+	.4 data rows
+	.footer names algorithm v10 or later
+	.forms-csv exits 0
+	.frmA Confidence
+	.frmA Handler
+	.frmA How to open
+	.frmA Modal
+	.frmA Notes found by: index
+	.frmA Notes names the dispatch hop
+	.frmA Opened by
+	.frmC Confidence
+	.frmC Handler
+	.frmC How to open
+	.frmC Modal
+	.frmC Notes found by: index
+	.frmC Opened by
+	.frmD Confidence
+	.frmD Handler
+	.header is row 1
+	.index fixture exits 0
+@TDLT4fs7FormsCsvV6Test.T1FormsCsvV6Check
+	.20 data rows
+	.FORMS_CSV_ALGORITHM read from FormsMap.pas
+	.csv exists
+	.footer names the current algorithm
+	.forms-csv exits 0
+	.frmAfter6 Before you start
+	.frmAfter6 Opened by
+	.frmArchive6 Before you start
+	.frmArchive6 Modal
+	.frmBoth6 Modal
+	.frmBoth6 Notes
+	.frmCache6 Modal
+	.frmCache6 Notes
+	.frmEdit6 Before you start
+	.frmEdit6 Click
+	.frmEdit6 Confidence
+	.frmEdit6 Handler
+	.frmEdit6 How to open
+	.frmEdit6 Modal
+	.frmEdit6 Notes
+	.frmEdit6 Opened by
+	.frmEdit6 Other ways in
+	.frmGroupEdit6 Before you start
+	.frmGroupEdit6 Click
+	.frmGroupEdit6 Confidence
+	.frmGroupEdit6 Control type
+	.frmGroupEdit6 Handler
+	.frmGroupEdit6 How to open
+	.frmGroups6 Before you start
+	.frmGroups6 Click
+	.frmGroups6 Confidence
+	.frmGroups6 Control type
+	.frmGroups6 Handler
+	.frmGroups6 How to open
+	.frmGroups6 Modal
+	.frmGroups6 Notes
+	.frmGroups6 Opened by
+	.frmGroups6 Other ways in
+	.frmGroups6 Unit
+	.frmImport6 Before you start
+	.frmImport6 Handler
+	.frmImport6 How to open
+	.frmImport6 Modal
+	.frmImport6 Notes
+	.frmImport6 Opened by
+	.frmLog6 Click
+	.frmLog6 Confidence
+	.frmLog6 Control type
+	.frmLog6 Handler
+	.frmLog6 How to open
+	.frmLog6 Modal
+	.frmLog6 Opened by
+	.frmLonely6 Confidence
+	.frmLonely6 How to open
+	.frmLonely6 Notes
+	.frmMain6 Confidence
+	.frmMain6 How to open
+	.frmMdi6 Modal
+	.frmMdi6 Notes
+	.frmNag6 Click
+	.frmNag6 Confidence
+	.frmNag6 Handler
+	.frmNag6 How to open
+	.frmNag6 Modal
+	.frmNag6 Notes
+	.frmPanel6 Modal
+	.frmPanel6 Notes
+	.frmPopup6 Confidence
+	.frmPopup6 Notes
+	.frmReports6 Click
+	.frmReports6 Confidence
+	.frmReports6 Control type
+	.frmReports6 Handler
+	.frmReports6 How to open
+	.frmReports6 Modal
+	.frmSelf6 Modal
+	.frmSelf6 Notes
+	.frmSerial6 Before you start
+	.frmSerial6 Modal
+	.frmSerial6 Notes
+	.frmSerial6 Opened by
+	.frmWith6 Modal
+	.frmWith6 Notes
+	.frmWithOk6 Modal
+	.index fixture exits 0
+	.malformed json: CSV still has every row
+	.malformed json: forms-csv exits 0
+	.malformed json: frmPopup6 Notes
+	.malformed json: stderr line iff malformed
+	.no hard-coded popup form in src\forms
+	.no popupForms key: CSV still has every row
+	.no popupForms key: forms-csv exits 0
+	.no popupForms key: frmPopup6 Notes
+	.no popupForms key: stderr line iff malformed
+	.no row says ? without a reason
+	.popupForms: entry without form skipped on stderr
+	.popupForms: non-string form skipped on stderr
+	.positive control: Tester result blank on all rows
+	.positive control: a nested menu path is present
+	.rows are CRLF-terminated
+	.v6 header is row 1
+@TDLT4fs7FormsCsvV8Test.T1FormsCsvV8Check
+	.7 data rows
+	.footer names the current algorithm (>= 8)
+	.forms-csv exits 0
+	.frmDeep8 Confidence
+	.frmDeep8 How to open
+	.frmDesign8 Handler
+	.frmDesign8 How to open
+	.frmExport8 Confidence
+	.frmExport8 Handler
+	.frmExport8 How to open
+	.frmReports8 Click
+	.frmReports8 Confidence
+	.frmReports8 Control type
+	.frmReports8 Handler
+	.frmReports8 How to open
+	.frmReports8 Opened by
+	.frmSideChild8 Handler
+	.frmSideChild8 How to open
+	.header is row 1
+	.helper item: handler bound at the call site
+	.index fixture exits 0
+	.main mnuTools: Code &Reports, Helper Export, More
+	.menu-tree exits 0
+	.no external root named after the helper parameter
+	.side mnuTools: only Side Code
+	.two external roots mnuTools, keyed TClass.mnuTools (one per form, not merged)
+@TDLT4fs7FormsCsvV9Test.T1FormsCsvV9Check
+	.7 data rows
+	.footer names algorithm v9 or later (v10: dispatch launches)
+	.forms-csv exits 0
+	.frmA9 Control type
+	.frmA9 How to open
+	.frmB9 Control type
+	.frmB9 How to open
+	.frmC9 Click
+	.frmC9 Confidence
+	.frmC9 Control type
+	.frmC9 Handler
+	.frmC9 How to open
+	.frmD9 Handler
+	.frmD9 How to open
+	.frmE9 Handler
+	.frmE9 How to open
+	.frmF9 How to open
+	.header is row 1
+	.index fixture exits 0
+@TDLT4fs7GhostDfmOverlayTest.T1GhostDfmOverlayCheck
+	.A D0: no _D-RAG folder appeared beside the project
+	.A D: no file appeared under _D-RAG (an empty dir is tolerated)
+	.A D: real .dfm byte- and FILETIME-exact
+	.A D: real .pas byte- and FILETIME-exact
+	.A: no Error reported (if one appears the contract changed: update the plugin plan)
+	.B D0: no _D-RAG folder appeared beside the project
+	.B D: no file appeared under _D-RAG (an empty dir is tolerated)
+	.B D: real .dfm byte- and FILETIME-exact
+	.B D: real .pas byte- and FILETIME-exact
+	.B: an E2003 Undeclared identifier naming Edit1 is reported
+	.B: it is located in uForm.pas
+	.B: the compiler really ran on this fixture (a compiler hint is also present)
+	.C D0: no _D-RAG folder appeared beside the project
+	.C D: no file appeared under _D-RAG (an empty dir is tolerated)
+	.C D: real .dfm byte- and FILETIME-exact
+	.C D: real .pas byte- and FILETIME-exact
+	.C: no Error reported
+	.overlay dfm-only really lacks Edit1
+	.overlay pas-deleted really lacks the field but still reads Edit1.Text
+@TDLT4fs7GhostOwnershipTest.T1GhostOwnershipCheck
+	.a later edit SURVIVES
+	.it says out loud that it skipped
+	.journal cleared after a real restore
+	.overlay owned by us is restored to the original
+	.the pre-overlay original is kept, not thrown away
+	.the user save SURVIVES (file not reverted to the original)
+	.tokenless journal keeps the legacy restore behaviour
+@TDLT4fs7McpRenameRefusalsTest.T1McpRenameRefusalsCheck
+	.A index exits 0
+	.B index exits 0
+	.clean rename: no error
+	.clean rename: replied
+	.clean rename: returns edits
+	.conflict: applied=false
+	.conflict: error says cannot rename
+	.conflict: no edits
+	.conflict: replied
+	.include: applied=false
+	.include: error names body.inc
+	.include: replied
+@TDLT4fs7NeighborsGraphExportTest.T1NeighborsGraphExportCheck
+	.1 initialize carries instructions saying drag-lint first
+	.2a hop 1 holds the caller RunA and callee RunC
+	.2b the seed is at hop 0
+	.2c omitted is stated (0)
+	.2d unknown qname: empty neighbors
+	.2e hops 2 is a superset of hops 1
+	.3a graph --format json parses with edges
+	.3b json edge has from/to/weight
+	.3c graph --format html is a self-contained page
+	.3d unknown format still exits 2
+	.3e json edges go through JsonEscape
+	.CONTROL dot default starts with the generated comment and digraph
+@TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck
+	.TFmxHost3b.Thing does NOT expand the VCL TAmb3b ('Thing.MarkVcl3b' absent)
+	.TFmxHost3b.Thing expands the FMX TAmb3b ('Thing.MarkFmx3b' present)
+	.TVclHost3b.Thing does NOT expand the FMX TAmb3b ('Thing.MarkFmx3b' absent)
+	.TVclHost3b.Thing expands the VCL TAmb3b ('Thing.MarkVcl3b' present)
+	.TVclHost3b.Thing is class-typed (it must still be recursed into)
+	.TVclSysHost3b.Thing expands the System.* class ('Thing.SysMark3b' present)
+	.TVclSysHost3b.Thing is class-typed
+	.TZedRoot3b.Thing does NOT expand the FMX TAmb3b
+	.TZedRoot3b.Thing expands the VCL TAmb3b ('Thing.MarkVcl3b' present)
+	.TZedRootF3b.Thing does NOT expand the VCL TAmb3b
+	.TZedRootF3b.Thing expands the FMX TAmb3b ('Thing.MarkFmx3b' present) -- same root unit, opposite framework
+	.Vcl.* class does NOT recurse into the lone FMX.* class ('Thing.SoleMarkFmx3b' absent)
+	.Vcl.* class inherits its System.* ancestor's property across the alias edge
+	.and that inherited property is attributed to the System.* declarer
+	.bare property does NOT take its type from the lone FMX class across the alias edge
+	.bare property stays 'unknown' (a genuine decline, not a different guess)
+	.control: the SAME shape with a same-namespace lone candidate STILL expands
+	.control: the SAME shape with a same-namespace target STILL bridges the bare type
+	.fixture sanity: 'Thing' is inherited from Vcl.Mid3b.TVclMid3b (a DIFFERENT unit from the root)
+	.fixture sanity: 'Thing' is still emitted, typed as written
+	.fixture sanity: TFmxHost3b resolves as a class
+	.fixture sanity: TVclBare3b resolves as a class
+	.fixture sanity: TVclHost3b resolves as a class
+	.fixture sanity: TVclSoleHost3b resolves as a class
+	.fixture sanity: TVclSysDeriv3b resolves as a class
+	.fixture sanity: TVclSysHost3b resolves as a class
+	.fixture sanity: TZedRoot3b resolves as a class
+	.fixture sanity: TZedRootF3b resolves as a class
+	.fixture sanity: the bare 'BareMark3b' leaf is emitted at all
+	.index exits 0
+	.the refused leaf degrades to 'scalar', not to a fabricated type
+@TDLT4fs7QueryCaseInsensitiveTest.T1QueryCaseInsensitiveCheck
+	.'TFDRDBMSDATASET' finds it
+	.'TFDRDBMSDATASET' is reported as an EXACT match
+	.'TFDRDBMSDATASET' returns the SAME row
+	.'TFDRDBMSDataSet' finds it
+	.'TFDRDBMSDataSet' is reported as an EXACT match
+	.'TFDRDBMSDataSet' returns the SAME row
+	.'tFdRdBmSdAtAsEt' finds it
+	.'tFdRdBmSdAtAsEt' is reported as an EXACT match
+	.'tFdRdBmSdAtAsEt' returns the SAME row
+	.'tfdrdbmsdataset' finds it
+	.'tfdrdbmsdataset' is reported as an EXACT match
+	.'tfdrdbmsdataset' returns the SAME row
+	.--case-sensitive: a wrong-case spelling is NOT an exact match
+	.--case-sensitive: the exact spelling still matches EXACTLY
+	.--qname exact spelling
+	.--qname wrong-case type
+	.--qname wrong-case unit
+	.INBOX 2.10's exact reported query no longer returns []
+	.a genuinely absent name returns no rows at all
+	.asking for TSibling returns ONLY TSibling, not its lowercase sibling
+	.exactly one stored spelling of the class name
+	.exactly one symbols row carries it
+	.idx_symbols_name_nocase exists
+	.idx_symbols_qname_nocase exists
+	.index exits 0
+	.precondition: the DB holds BOTH spellings as distinct rows
+	.the EXACT lookup stays on the BINARY index (no SCAN)
+	.the NOCASE qname retry uses the NOCASE index (no SCAN)
+	.the NOCASE retry uses the NOCASE index (no SCAN)
+	.the exact spelling finds it
+	.the fuzzy row does NOT carry the requested spelling
+	.the fuzzy suggestion is labelled match_kind=fuzzy
+@TDLT4fs7ServeMultidbWarningGuardTest.T1ServeMultidbWarningGuardCheck
+	.a single --db produces no such warning
+	.and calls none of them ignored
+	.and it NAMES both databases
+	.the served list is emitted
+@TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check
+	.S1 ascii: one LF-terminated ASCII line, a JSON-RPC -32601 reply
+	.S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)
+	.S3 utf16: the same UTF-8 bytes as ascii (no re-encoding)
+	.S4 a UTF-8 request is decoded as UTF-8 (method name echoed intact)
+@TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck
+	.C1 a Win32-only library section does not leak into Win64
+	.C2 a name in project and library lists the project symbol first
+	.C3 ... and stderr says one other database is not served
+	.C3 another project's index in the manifest is not served
+	.M1 ... and still from the first (control)
+	.M1 find_symbol answers from the second --db
+	.M2 the second --db is not reported as ignored
+	.S0 find_symbol finds the project routine (control)
+	.S1 find_symbol finds the FIRST library section's routine
+	.S1/S2 ... each row names the file from ITS OWN database
+	.S2 find_symbol finds the SECOND library section's routine
+	.S3 get_symbol_doc answers from the second library
+	.S4 find_callers on a library routine lists the project call site (control)
+	.S5 ... and stderr names every served database
+	.S5 no "uses only the FIRST" note
+	.built fixture indexes
+@TDLT4fs7V1523Gh20Test.T1V1523Gh20Check
+	.MCP depth 2 levels equal the CLI impact levels (and there are 2)
+	.MCP get_impact TCircle.Draw depth 1 = 2 callers / 2 units
+	.MCP get_impact TSquare.Draw depth 1 = 1 caller / 1 unit
+	.MCP get_impact for a qname naming no symbol: isError true
+	.MCP get_impact unknown qname: no callers reported
+	.fixture indexed
+@TDLT4fs7V1523Gh21Test.T1V1523Gh21Check
+	.CLI wiring TFormA text: no FormB.dfm line
+	.CLI wiring TFormA: FormA, FormA2 (descendant), Orphan (unknown root) kept
+	.CLI wiring TFormA: FormB.dfm NOT listed
+	.CLI wiring TFormB: FormB and Orphan only (no FormA / FormA2)
+	.MCP get_wiring TFormA = CLI set
+	.MCP get_wiring TFormB = CLI set
+	.fixture indexed
+@TDLT4fs7V166TailsFTest.T1V166TailsFCheck
+	.MCP serve ended within 60 s
+	.N12 control: the server serves both databases
+	.N12 fixture uMcpOne indexed
+	.N12 fixture uMcpTwo indexed
+	.N12 receiver_type finds the site of EACH database (2 callers, one per database)
+	.N13 control: 1 region while the file is free
+	.N13 locked file: a warning names the file
+	.N13 locked file: exit 0 or 1, not a crash
+	.fixture indexed
+	.no exception

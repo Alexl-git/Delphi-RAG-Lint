@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250BoundfnTest.V250BoundfnCheck
+	.control: F6 a for loop shrinking A fires
+	.control: F7 a second write of Mid fires
+	.control: F8 Hi := High(A) + 1 fires
+	.exact findings: the F routines and nothing else
+	.fires: F1 SetLength at the loop end
+	.fires: F2 Delete at the loop end
+	.fires: F3 A := nil at the loop end
+	.fires: F4 a var-parameter call at the loop end
+	.fires: F5 a var-parameter call between the accesses
+	.silent: S1 the shrink after the loop
+	.silent: S2 a call taking A by value
+	.silent: S4 Lo := Mid + 2 / Hi := Mid stays within the bounds

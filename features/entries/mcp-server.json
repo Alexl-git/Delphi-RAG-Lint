@@ -5,10 +5,10 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.4.0-alpha",
-  "summary": "Exposes the index to MCP clients as 28 tools",
-  "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 28 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
+  "summary": "Exposes the index to MCP clients as 52 tools",
+  "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 52 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
   "help": {
-    "what": "`drag-lint serve --db <file.sqlite>` runs the MCP stdio server that lets an AI client query the index through 28 tools: find_symbol, find_usages, find_callers, find_callees, get_impact, get_neighbors, shortest_path, get_context_bundle, get_surface, get_slice, lint, run_ast_checks, rename_symbol (dry run), run_compile_check and the rest of the list. It opens every index read-only; an old schema is refused, never migrated, and a tool that fails answers with isError.",
+    "what": "`drag-lint serve --db <file.sqlite>` runs the MCP stdio server that lets an AI client query the index through 52 tools: find_symbol, find_usages, find_callers, find_callees, get_impact, get_neighbors, shortest_path, get_context_bundle, get_surface, get_slice, lint, run_ast_checks, rename_symbol (dry run), run_compile_check and the rest of the list. It opens every index read-only; an old schema is refused, never migrated, and a tool that fails answers with isError.",
     "when": "Use it when an AI assistant should answer questions about your Delphi code from the index instead of grepping and reading whole files. Register it in the clients with `drag-lint mcp-config --all`.",
     "example": "```text\ndrag-lint serve --db _D-RAG\\drag-lint.sqlite\n{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"drag-lint\",\"version\":\"2.3.0\"},\"instructions\":\"drag-lint first: ...\n```\n\nThe client starts this process (initialize reply shown, run on 2.3.0 over stdio, cut). It then calls tools such as `find_callers` with `{\"name\": \"ApplyEditsGated\"}`; run through the connected server it answered `DRagLint.CLI.DoMoveMember (src\\cli\\DRagLint.CLI.pas) [certain]` and four more callers, each with file:line and confidence.",
     "flags": "--db names an index and may be repeated, every one is opened (with none, the project index and every library section are used); --json prints JSON."
@@ -114,9 +114,9 @@
     "build": "1.32.0-alpha"
   },
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.3.0",
+    "build": "2.6.0",
     "surfaceHash": "a4781e8a835097bd16e4bb803f55c27775780a360dd0951e50bff309aa4973fa"
   }
 }

@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240xlsxw24ExcelWrite.BlobColumnIsRefused
+TDLV240xlsxw24ExcelWrite.CapsIncludeWriteNewAndFinish
+TDLV240xlsxw24ExcelWrite.DateSerialsAndRange
+TDLV240xlsxw24ExcelWrite.EscapesRoundTrip
+TDLV240xlsxw24ExcelWrite.FieldMetaMeasuresTextColumns
+TDLV240xlsxw24ExcelWrite.ForeignFolderIsRefused
+TDLV240xlsxw24ExcelWrite.FormulaLookingTextIsString
+TDLV240xlsxw24ExcelWrite.GoldenRowsReadBackEqualCsv
+TDLV240xlsxw24ExcelWrite.PrecisionLossIsText
+TDLV240xlsxw24ExcelWrite.ResumeAfterKillIsShaEqual
+TDLV240xlsxw24ExcelWrite.RowLimitIsELimit
+TDLV240xlsxw24ExcelWrite.SameRowsSameBytes
+TDLV240xlsxw24ExcelWrite.SheetNamesFollowTheRules

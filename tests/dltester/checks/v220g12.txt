@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220G12Test.DetailHoldsEverySymbolOfTheUnit
+TDLV220G12Test.OneSymbolUnitHasNoSubLayout
+TDLV220G12Test.RerunsAreByteEqual
+TDLV220G12Test.SymbolBudgetCapsTheDetail
+TDLV220G12Test.UsageErrorsAndHelp

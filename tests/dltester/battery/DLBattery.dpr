@@ -17,6 +17,7 @@ uses
   DLB.Report in 'DLB.Report.pas',
   DLB.Tiers in 'DLB.Tiers.pas',
   DLB.TestXml in 'DLB.TestXml.pas',
+  DLB.Checks in 'DLB.Checks.pas',
   DLB.Engine in 'DLB.Engine.pas',
   DLB.Build in 'DLB.Build.pas',
   DLB.Programs in 'DLB.Programs.pas',

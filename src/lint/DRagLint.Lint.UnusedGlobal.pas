@@ -86,6 +86,7 @@ function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedS
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
   , System.IOUtils
@@ -339,7 +340,7 @@ var
     Text: string;
   begin
     try
-      Text:= TFile.ReadAllText(APath, TEncoding.ANSI);
+      Text:= TSourceFile.ReadAllText(APath, TEncoding.ANSI);
     except   // dl:ok try-except-swallowed@d905 -- REVIEWED 2026-11-24 INT-W2: an unreadable file must keep every suspect silent, never abort the run
       on Exception do
       begin

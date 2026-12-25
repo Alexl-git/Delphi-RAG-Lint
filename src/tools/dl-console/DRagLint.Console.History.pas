@@ -76,6 +76,17 @@ function SetAlwaysRunWrites(const pJson: string; pOn: Boolean): string;
 
 procedure SaveOutput(const pFile, pText: string);
 
+/// <summary>The editor command line chosen on the Settings page.</summary>
+/// <param name="pJson">The state.</param>
+/// <returns>'' = the program Windows opens the file with.</returns>
+function EditorCommand(const pJson: string): string;
+
+/// <summary>Remembers the editor command line.</summary>
+/// <param name="pJson">The state so far.</param>
+/// <param name="pCommand">The command line; '' = the Windows default.</param>
+/// <returns>The new state; every other entry is kept.</returns>
+function SetEditorCommand(const pJson, pCommand: string): string;
+
 implementation
 
 uses
@@ -89,6 +100,7 @@ const
   KEY_PROJECTS = 'projects';
   KEY_RECENT = 'recent';
   KEY_ALWAYS_WRITES = 'alwaysRunWrites';
+  KEY_EDITOR = 'editor';
 
 function HistoryFile: string;
 begin
@@ -289,6 +301,33 @@ begin
   try
     State.RemovePair(KEY_ALWAYS_WRITES).Free;
     State.AddPair(KEY_ALWAYS_WRITES, TJSONBool.Create(pOn));
+    Result := State.ToJSON;
+  finally
+    State.Free;
+  end;
+end;
+
+function EditorCommand(const pJson: string): string;
+var
+  State: TJSONObject;
+begin
+  State := StateOf(pJson);
+  try
+    if not State.TryGetValue<string>(KEY_EDITOR, Result) then
+      Result := '';
+  finally
+    State.Free;
+  end;
+end;
+
+function SetEditorCommand(const pJson, pCommand: string): string;
+var
+  State: TJSONObject;
+begin
+  State := StateOf(pJson);
+  try
+    State.RemovePair(KEY_EDITOR).Free;
+    State.AddPair(KEY_EDITOR, pCommand);
     Result := State.ToJSON;
   finally
     State.Free;

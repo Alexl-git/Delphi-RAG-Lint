@@ -39,6 +39,10 @@ verb (`drag-lint ask`).
    Paste it above the declaration. It carries no `drag-lint:auto` marker, so
    Auto Document preserves it byte for byte.
 
+When several registered projects use the unit, the question is answered from the
+index of the active project. If the active project is not one of them, a small
+window lists the projects and you pick one.
+
 When the index is stale the menu says so and offers the incremental reindex
 command; when a question is refused (an ambiguous target, a missing index
 pair) the reason is shown. The menu runs `drag-lint ask` (described

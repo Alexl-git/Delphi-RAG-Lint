@@ -227,11 +227,7 @@ procedure TDLPs2509PipemodCancelTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   FKit:= TPmKit.Create('ps2509cancel');
-  if FKit.Missing <> '' then
-  begin
-    SkipAll(FRec, C_ID, 'needs an engine and the fake + csv modules; missing:' + FKit.Missing);
-    Exit;
-  end;
+  if FKit.Unusable(FRec, C_ID) then Exit;
   FConn:= FKit.WriteConn('conn.json', '{}');
   { slow_ms is per row: 55 rows ~ 35 s, so the job outlives two stop-now runs (each pays 2 s per busy foreign engine pipe) }
   FConnSlow:= FKit.WriteConn('conn-slow.json', '{"slow_ms":600}');

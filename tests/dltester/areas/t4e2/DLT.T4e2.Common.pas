@@ -78,8 +78,9 @@ type
     /// <param name="pExe">Exe.</param>
     /// <param name="pArgs">Arguments.</param>
     /// <param name="pWork">Scratch folder for the log.</param>
+    /// <param name="pTimeoutMs">The program is ended after this time.</param>
     /// <returns>Exit code and merged text in StdOut.</returns>
-    class function RunExe(const pExe: string; const pArgs: array of string; const pWork: string): TDLProcResult;
+    class function RunExe(const pExe: string; const pArgs: array of string; const pWork: string; pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult;
     /// <summary>Runs the engine of the lane (TDLPaths.EngineExe) with merged output.</summary>
     /// <param name="pArgs">Arguments (always with --db / --repo on scratch files).</param>
     /// <param name="pWork">Working folder.</param>
@@ -213,7 +214,7 @@ begin
   Result:= pSeq.Add(TFile.Exists(pExe), 'test exe not found: ' + pExe, True);
 end;
 
-class function TT4e2.RunExe(const pExe: string; const pArgs: array of string; const pWork: string): TDLProcResult;  // dl:ok duplicate-code@3732 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
+class function TT4e2.RunExe(const pExe: string; const pArgs: array of string; const pWork: string; pTimeoutMs: Cardinal): TDLProcResult;  // dl:ok duplicate-code@3732 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Log: string:= TPath.Combine(pWork, 't4e2_run.log');
   var Bat: string:= TPath.Combine(pWork, 't4e2_run.bat');
@@ -221,7 +222,7 @@ begin
   for var A: string in pArgs do
     Cmd:= Cmd + ' ' + TDLProcess.QuoteArg(A);
   TFile.WriteAllText(Bat, '@echo off'#13#10 + Cmd + ' > "' + Log + '" 2>&1'#13#10'exit /b %ERRORLEVEL%'#13#10, TEncoding.ASCII);
-  Result:= TDLProcess.Run('cmd.exe', ['/c', Bat], pWork);
+  Result:= TDLProcess.Run('cmd.exe', ['/c', Bat], pWork, pTimeoutMs);
   var Bytes: TBytes:= [];
   if TFile.Exists(Log) then
     Bytes:= TFile.ReadAllBytes(Log);

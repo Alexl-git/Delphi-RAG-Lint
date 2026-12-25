@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLExplorerAreasTest.EqualFolderNamesShowTheParent
+TDLExplorerAreasTest.EvenLinksAreNotTheSameTwoAreas
+TDLExplorerAreasTest.FlatFolderIsSplitByTopics
+TDLExplorerAreasTest.FolderOf60StaysFolderOf61IsSplit
+TDLExplorerAreasTest.HubDoesNotJoinGroups
+TDLExplorerAreasTest.LinkOrderAndPathsDoNotMatter
+TDLExplorerAreasTest.ModelIsConsistent
+TDLExplorerAreasTest.NothingToSplitKeepsTheFolder
+TDLExplorerAreasTest.SharedNamePartIsSkipped
+TDLExplorerAreasTest.SmallFolderJoinsItsParent
+TDLExplorerAreasTest.TopicEndsWithTheWord
+TDLExplorerAreasTest.TwoLinkedGroupsAreTwoAreas
+TDLExplorerStoreTest.FactsAreEmptyWithoutData
+TDLExplorerStoreTest.FactsOfTheShop
+TDLExplorerStoreTest.HeaderNoiseIsSkipped
+TDLExplorerStoreTest.LinksHoldResolvedCalls
+TDLExplorerStoreTest.OnlyTheMainClassSpeaks
+TDLExplorerStoreTest.OwnUnitsBeyondTheProgramFile
+TDLExplorerStoreTest.SummaryNamesItsSource
+TDLExplorerStoreTest.TableNamesItsUnits
+TDLExplorerStoreTest.WorkItemsAreCutOff

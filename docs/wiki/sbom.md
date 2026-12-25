@@ -14,7 +14,7 @@ This is the **v1 slice (1.56)**: the *source closure*. What it cannot see is lis
 drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]
                [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]
                [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]]
-               [--vex <vulnerabilities.json>]
+               [--vex <vulnerabilities.json>] [--fonts]
 ```
 
 * `--project` -- the project's `.dproj` (required). Its base name is the application's name.
@@ -27,7 +27,7 @@ drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.
 * `--library-db` -- a library index (repeatable). Default: the manifest's library index for the
   platform the project index was built for. `--library-db none` reads none.
 * `--catalogue` -- your own library catalogue. Default: `rules\sbom-libraries.json` beside the engine.
-* `--map`, `--bsi`, `--vex` -- see the sections below.
+* `--map`, `--bsi`, `--vex`, `--fonts` -- see the sections below.
 
 Index the project first (`drag-lint index --project <x.dproj>`): the document is exactly as
 current as the index.
@@ -203,6 +203,37 @@ name, like the routine itself, so the walk over-approximates too. After 500 rout
 The metadata names the input (`drag-lint:sbom:vex`) and the slice gains `+vex`; stderr counts the verdicts.
 Call sites are written relative to the project folder, or as the file name only -- no build-machine path
 goes into the document.
+
+## --fonts: fonts the application needs
+
+`--fonts` adds one component per font that the forms and the code of the project set, read by
+[font-report](font-report.md). An application asks Windows for a font by its name; the font itself is
+usually not part of the delivery.
+
+CycloneDX 1.7 has a member for that: `isExternal`, a component that is not part of the assembly but is
+expected to be provided by the environment. CycloneDX 1.6 has none, so the document is written as **1.7**
+when you give `--fonts` and stays 1.6 without it.
+
+```json
+{
+  "type": "file",
+  "bom-ref": "font:Verdana",
+  "name": "Verdana",
+  "scope": "required",
+  "isExternal": true,
+  "properties": [
+    { "name": "drag-lint:font", "value": "needed, not delivered; the licence is not known to drag-lint" },
+    { "name": "drag-lint:font:places", "value": "12" }
+  ]
+}
+```
+
+* CycloneDX has no component type for a font; its description of `file` components names fonts as an example.
+* Spellings that differ only in case or spaces are one component.
+* drag-lint does not know the licence of a font and writes none. If you do deliver a font file with the
+  application, "needed, not delivered" is wrong for it: check its licence and list it yourself.
+* A font that the code computes or copies cannot be listed. `drag-lint:sbom:fonts` in the metadata says how
+  many such places there are.
 
 ## Exit codes
 

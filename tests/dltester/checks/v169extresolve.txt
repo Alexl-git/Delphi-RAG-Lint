@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV169ExtresolveResolveExprTest.V169ExtresolveCheck
+	.x0 fixture indexed
+	.x1 positive control: an assigned Resolve is recorded
+	.x10 a Resolve in a while-condition is recorded
+	.x11 exactly one row per tagged site, none elsewhere
+	.x12 every row names its enclosing routine
+	.x13 di-resolve-unregistered fires on exactly the FIRE lines, once each (2)
+	.x2 positive control: a statement chain Resolve<I>.Run is recorded
+	.x3 a Resolve in an if-condition is recorded
+	.x4 a Resolve passed as an argument is recorded
+	.x5 a Resolve<I>.Member in a condition is recorded
+	.x6 a TryResolve in a condition is recorded
+	.x7 an inline var initialised by a Resolve is recorded
+	.x8 a Resolve<I>.Prop assignment target is recorded
+	.x9 a Resolve in an argument of an assignment rhs is recorded

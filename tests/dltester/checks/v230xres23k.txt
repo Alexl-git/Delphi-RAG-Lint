@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230xres23kTypeShadow.C1ProjectUsedLaterWinsGeneric
+TDLV230xres23kTypeShadow.C2ProjectUsedLaterTypesVariable
+TDLV230xres23kTypeShadow.C3ProjectTypeLacksLibraryMember
+TDLV230xres23kTypeShadow.C4OnlyLibraryUsed
+TDLV230xres23kTypeShadow.C5ProjectDefaultChainsToLibraryCompare
+TDLV230xres23kTypeShadow.G1CastPastPrivateProjectType
+TDLV230xres23kTypeShadow.G2CastWithoutProjectUnit
+TDLV230xres23kTypeShadow.Q1QualifierNamesLibraryUnit
+TDLV230xres23kTypeShadow.S1LibraryUsedLaterWinsGeneric
+TDLV230xres23kTypeShadow.S2LibraryUsedLaterTypesVariable
+TDLV230xres23kTypeShadow.S3HiddenProjectMemberUnbound

@@ -326,6 +326,7 @@ function RceCopy(const AText: string; const ASpan: TRceSpan): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
   , System.IOUtils
   , System.Math
@@ -582,7 +583,7 @@ begin
   Result := nil;
   var LPath: string := ChangeFileExt(AUnitPath, '.dfm');
   if not FileExists(LPath) then Exit;
-  var LLines: TArray<string> := TFile.ReadAllLines(LPath);
+  var LLines: TArray<string> := TSourceFile.ReadAllLines(LPath);
   if (Length(LLines) = 0) or not TRegEx.IsMatch(LLines[0], '^\s*(object|inherited|inline)\s', RX_OPTS) then Exit;
   var LDfm: TRceDfm := TRceDfm.Create;
   { compiled once per form, not once per line: a 940 KB form made the rule cost 1.4 s on regex compiles alone (1.69 BUDGET2) }

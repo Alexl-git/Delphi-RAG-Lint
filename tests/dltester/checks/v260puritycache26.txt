@@ -1,0 +1,35 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260puritycache26CacheShapesTest.V260puritycache26Check
+	.index
+	.sesc_early_exit_other_object_fires
+	.sesc_early_exit_silent
+	.sesc_latch_fires
+	.sesc_retry_probe_silent
+	.sesc_zero_sentinel_silent
+	.sum_countdown_s
+	.sum_creation_before_guard_s
+	.sum_early_exit_assigned_no_s
+	.sum_early_exit_cleared_s
+	.sum_early_exit_existing_object_s
+	.sum_early_exit_global_no_g
+	.sum_early_exit_global_other_write_g
+	.sum_early_exit_loop_s
+	.sum_early_exit_no_s
+	.sum_early_exit_other_field_s
+	.sum_early_exit_other_object_s
+	.sum_early_exit_param_s
+	.sum_guard_in_nested_routine_s
+	.sum_inverted_guard_s
+	.sum_latch_retry_s
+	.sum_latch_zero_s
+	.sum_other_guard_s
+	.sum_procedure_s
+	.sum_read_for_other_use_s
+	.sum_retry_other_write_s
+	.sum_retry_probe_no_s
+	.sum_step_from_old_value_s
+	.sum_two_guards_s
+	.sum_value_from_param_s
+	.sum_zero_plain_answer_no_s
+	.sum_zero_sentinel_no_s

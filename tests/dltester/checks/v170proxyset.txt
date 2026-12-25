@@ -1,0 +1,28 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170ProxySettingsFeedTest.F10_InitializeOptionsOfTheClient
+TDLV170ProxySettingsFeedTest.F11_TheLineIsNotRepeated
+TDLV170ProxySettingsFeedTest.F12_PathsAreDecoded
+TDLV170ProxySettingsFeedTest.F13_NoSearchPerKeystroke
+TDLV170ProxySettingsFeedTest.F1_SendsTheSettingsObject
+TDLV170ProxySettingsFeedTest.F2_OnceUntilTheFileChanges
+TDLV170ProxySettingsFeedTest.F3_AnUnlistedFileKeepsTheProject
+TDLV170ProxySettingsFeedTest.F4_AnUnlistedFirstFileTakesTheNearest
+TDLV170ProxySettingsFeedTest.F5_ASharedUnitDoesNotSwitch
+TDLV170ProxySettingsFeedTest.F6_AProjectFileNeedsItsOwn
+@TDLV170ProxySettingsFeedTest.F7_RefusesUnusableFiles
+	.another Studio
+	.broken
+	.no options
+	.no settings
+	.project gone
+TDLV170ProxySettingsFeedTest.F8_AnOlderFileIsUsedWithANote
+TDLV170ProxySettingsFeedTest.F9_OnlyTheUsersFileCounts
+TDLV170ProxySettingsLiveTest.L1_CompletionLikeStock
+TDLV170ProxySettingsLiveTest.L2_HoverAndDefinitionLikeStock
+TDLV170ProxySettingsLiveTest.L3_FollowsTheProjectOfTheFile
+TDLV170ProxySettingsLiveTest.L4_TheClientWins
+TDLV170ProxySettingsLiveTest.L5_NoFileIsAPlainRelay
+TDLV170ProxySettingsLiveTest.L6_AStaleFileIsAPlainRelay
+TDLV170ProxySettingsLiveTest.L7_CanBeSwitchedOff
+TDLV170ProxySettingsLiveTest.L8_MergeFlagsKeepTheNativeItems

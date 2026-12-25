@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171AllowHeaderTest.ForDoBeginBodyMarkerKept
+TDLV171AllowHeaderTest.ForDoBodyMarkerKept
+TDLV171AllowHeaderTest.WrappedStatementStillSupersedes
+TDLV171DocParamLineTest.AnchorsOnTheStaleParamLine
+TDLV171DocParamLineTest.OnlyTheStaleTagIsReported
+TDLV171RunFilterTest.EmptySelectsNothing
+TDLV171RunFilterTest.ExactAndNamespaceAreSelected
+TDLV171RunFilterTest.LongerUnitIsNotSelected
+TDLV171RunFilterTest.OwnFixtureIsSelected
+TDLV171RunFilterTest.StarSelectsByPrefix
+TDLV171SameNameGlobalTest.OtherUnitsVariableIsSilent
+TDLV171SameNameGlobalTest.SameUnitsVariableIsReported

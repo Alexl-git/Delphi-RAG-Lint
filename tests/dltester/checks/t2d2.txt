@@ -1,0 +1,35 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLT2d2CoverageTest.Copy_Excluded
+TDLT2d2CoverageTest.InA_IndexedByA
+TDLT2d2CoverageTest.InB_IndexedByB
+TDLT2d2CoverageTest.Unassigned_Flagged
+@TDLT2d2CyclefixPpRegionsIdentityTest.T2d2CyclefixPpRegionsIdentityCheck
+	.i-c1 plan stdout byte-identical: default (table) == scan
+	.i-g plan stdout byte-identical: default (table) == scan
+	.i-k1 plan stdout byte-identical: default (table) == scan
+	.i-m1 plan stdout byte-identical: default (table) == scan
+	.i-n1 plan stdout byte-identical: default (table) == scan
+	.i-n2 plan stdout byte-identical: default (table) == scan
+	.i-n4 plan stdout byte-identical: default (table) == scan
+	.o-c1 the default run prints no trace (stderr names no path)
+	.o-g the default run prints no trace (stderr names no path)
+	.o-k1 the default run prints no trace (stderr names no path)
+	.o-m1 the default run prints no trace (stderr names no path)
+	.o-n1 the default run prints no trace (stderr names no path)
+	.o-n2 the default run prints no trace (stderr names no path)
+	.o-n4 the default run prints no trace (stderr names no path)
+	.s-c1 control: DRAGLINT_CYCLES_PP=scan takes the brace scan
+	.s-g control: DRAGLINT_CYCLES_PP=scan takes the brace scan
+	.s-k1 control: DRAGLINT_CYCLES_PP=scan takes the brace scan
+	.s-m1 control: DRAGLINT_CYCLES_PP=scan takes the brace scan
+	.s-n1 control: DRAGLINT_CYCLES_PP=scan takes the brace scan
+	.s-n2 control: DRAGLINT_CYCLES_PP=scan takes the brace scan
+	.s-n4 control: DRAGLINT_CYCLES_PP=scan takes the brace scan
+	.t-c1 the table path ran (stderr names pp_regions for GuA.pas)
+	.t-g the table path ran (stderr names pp_regions for GuA.pas)
+	.t-k1 the table path ran (stderr names pp_regions for GuA.pas)
+	.t-m1 the table path ran (stderr names pp_regions for GuA.pas)
+	.t-n1 the table path ran (stderr names pp_regions for GuA.pas)
+	.t-n2 the table path ran (stderr names pp_regions for GuA.pas)
+	.t-n4 the table path ran (stderr names pp_regions for GuA.pas)

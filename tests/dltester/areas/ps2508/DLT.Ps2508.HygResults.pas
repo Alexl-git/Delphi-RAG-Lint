@@ -1,7 +1,7 @@
 unit DLT.Ps2508.HygResults;
 
 /// <summary>Twin of run_v166_DTEST_HYG_results.ps1 (1.66 DTEST-HYG, plan section 4 "Results"): every test that ran has exactly one results.tsv line and the RUN-END counts match the lines.</summary>
-/// <remarks>Same checks as the runner, one test each (4 plus the runner's final PASS line): a sandboxed CHILD run of this exe over the categories hyg,hygplant,selftest (DL_PS2508_RESULTS_INCLUDE overrides, the runner's -Include) with --xml, its lines in results.tsv (selected by the runId of its RUN-START line) checked against the NUnit XML test cases; then the same checker over three doctored copies of the lines (one test line dropped, one duplicated, the RUN-END total off by one) which must each report a problem (positive controls). A run whose XML holds no test case fails (vacuous). Category ps2508.</remarks>
+/// <remarks>Same checks as the runner, one test each (4 plus the runner's final PASS line): a sandboxed CHILD run of this exe over the categories hyg,hygplant,selftest,doccache,ported, the one of the growth twin (THygChild; DL_PS2508_RESULTS_INCLUDE names others for a run of its own) with --xml, its lines in results.tsv (selected by the runId of its RUN-START line) checked against the NUnit XML test cases; then the same checker over three doctored copies of the lines (one test line dropped, one duplicated, the RUN-END total off by one) which must each report a problem (positive controls). A run whose XML holds no test case fails (vacuous). Category ps2508.</remarks>
 
 interface
 
@@ -37,6 +37,7 @@ uses
   System.RegularExpressions,
   System.Generics.Collections,
   DLT.Process,
+  DLT.Ps2508.HygTempGrowth,
   DLT.Ps2508.Sandbox;
 
 const
@@ -46,7 +47,6 @@ const
   ID_OFF = 'control ''RUN-END total+1'' RED';
   ID_PASS = 'PASS (4 checks: run clean, 3 controls RED)';
   ENV_INCLUDE = 'DL_PS2508_RESULTS_INCLUDE';
-  DEFAULT_INCLUDE = 'hyg,hygplant,selftest';
   RUN_TIMEOUT_MS = 1_800_000;
   COL_RUNID = 1;
   COL_TEST = 4;
@@ -188,98 +188,105 @@ begin
   pRec.Add(pId, Length(R) > 0, if Length(R) > 0 then 'RED: ' + R[0] else 'stayed GREEN');
 end;
 
+{ A child run over other categories than the shared one. }
+function OwnRun(const pInclude: string): THygChildOutput;
+begin
+  Result:= Default(THygChildOutput);
+  var Sb: TPs2508Sandbox:= TPs2508Sandbox.Create('ps2508res');
+  try
+    Result.ExitCode:= Sb.Run(['--exitbehavior:Continue', '--xml:' + Sb.Xml, '--include:' + pInclude], [], RUN_TIMEOUT_MS).ExitCode;
+    if TFile.Exists(Sb.Xml) then Result.Xml:= TFile.ReadAllText(Sb.Xml, TEncoding.UTF8);
+    if TFile.Exists(Sb.Results) then Result.Results:= TFile.ReadAllText(Sb.Results, TEncoding.UTF8);
+  finally
+    Sb.Free;
+  end;
+end;
+
 procedure TDLPs2508HygResultsTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Inc_: string:= GetEnvironmentVariable(ENV_INCLUDE);
-  if Inc_ = '' then
-    Inc_:= DEFAULT_INCLUDE;
-  var Sb: TPs2508Sandbox:= TPs2508Sandbox.Create('ps2508res');
+  var Child: THygChildOutput:= if Inc_ = '' then THygChild.Shared else OwnRun(Inc_);
+  if (Child.Xml = '') or (Child.Results = '') then
+  begin
+    FRec.Add(ID_REAL, False, Format('exit %d, no XML or no results.tsv', [Child.ExitCode]));
+    Exit;
+  end;
+  var Keys: TArray<string>:= XmlKeys(Child.Xml);
+  var All: TList<string>:= TList<string>.Create;
+  var Lines: TList<string>:= TList<string>.Create;
   try
-    var P: TDLProcResult:= Sb.Run(['--exitbehavior:Continue', '--xml:' + Sb.Xml, '--include:' + Inc_], [], RUN_TIMEOUT_MS);
-    if not TFile.Exists(Sb.Xml) or not TFile.Exists(Sb.Results) then
+    var RunId: string:= '';
+    for var Line: string in Child.Results.Replace(#13, '').Split([#10]) do
     begin
-      FRec.Add(ID_REAL, False, Format('exit %d, no XML or no results.tsv', [P.ExitCode]));
-      Exit;
+      if Line = '' then
+        Continue;
+      All.Add(Line);
+      var C: TArray<string>:= Cols(Line);
+      if (Length(C) > COL_TEST) and (C[COL_TEST] = RUN_START) then
+        RunId:= C[COL_RUNID];
     end;
-    var Keys: TArray<string>:= XmlKeys(TFile.ReadAllText(Sb.Xml, TEncoding.UTF8));
-    var All: TList<string>:= TList<string>.Create;
-    var Lines: TList<string>:= TList<string>.Create;
-    try
-      var RunId: string:= '';
-      for var Line: string in TFile.ReadAllLines(Sb.Results, TEncoding.UTF8) do
-      begin
-        if Line = '' then
-          Continue;
-        All.Add(Line);
-        var C: TArray<string>:= Cols(Line);
-        if (Length(C) > COL_TEST) and (C[COL_TEST] = RUN_START) then
-          RunId:= C[COL_RUNID];
-      end;
-      for var Line: string in All do
-      begin
-        var C: TArray<string>:= Cols(Line);
-        if (Length(C) > COL_RUNID) and (C[COL_RUNID] = RunId) then
-          Lines.Add(Line);
-      end;
-      var Real: TArray<string>:= TestResultLines(Lines.ToArray, Keys);
-      var Ok: Boolean:= Length(Real) = 0;
-      var Detail: string:= string.Join('; ', Real);
-      if Length(Keys) = 0 then
-      begin
-        Ok:= False;
-        Detail:= 'the XML holds no test case (vacuous run)';
-      end;
-      FRec.Add(ID_REAL, Ok, Detail);
+    for var Line: string in All do
+    begin
+      var C: TArray<string>:= Cols(Line);
+      if (Length(C) > COL_RUNID) and (C[COL_RUNID] = RunId) then
+        Lines.Add(Line);
+    end;
+    var Real: TArray<string>:= TestResultLines(Lines.ToArray, Keys);
+    var Ok: Boolean:= Length(Real) = 0;
+    var Detail: string:= string.Join('; ', Real);
+    if Length(Keys) = 0 then
+    begin
+      Ok:= False;
+      Detail:= 'the XML holds no test case (vacuous run)';
+    end;
+    FRec.Add(ID_REAL, Ok, Detail);
 
-      var FirstTest: Integer:= -1;
-      for var I: Integer:= 0 to Lines.Count - 1 do
-        if not IsFrame(Cols(Lines[I])) then
-        begin
-          FirstTest:= I;
-          Break;
-        end;
-      if FirstTest < 0 then
+    var FirstTest: Integer:= -1;
+    for var I: Integer:= 0 to Lines.Count - 1 do
+      if not IsFrame(Cols(Lines[I])) then
       begin
-        FRec.Add(ID_DROP, False, 'the run has no test line to doctor');
-        FRec.Add(ID_DUP, False, 'the run has no test line to doctor');
-        FRec.Add(ID_OFF, False, 'the run has no test line to doctor');
-      end
-      else
-      begin
-        var Dropped: TList<string>:= TList<string>.Create;
-        var Dup: TList<string>:= TList<string>.Create;
-        var OffEnd: TList<string>:= TList<string>.Create;
-        try
-          var TotalRe: TRegEx:= TRegEx.Create('total=(\d+)');
-          for var Line: string in Lines do
-          begin
-            if Line <> Lines[FirstTest] then
-              Dropped.Add(Line);
-            Dup.Add(Line);
-            var C: TArray<string>:= Cols(Line);
-            var M: TMatch:= TotalRe.Match(Line);
-            if (Length(C) > COL_TEST) and (C[COL_TEST] = RUN_END) and M.Success then
-              OffEnd.Add(Line.Replace(M.Value, 'total=' + IntToStr(StrToInt(M.Groups[1].Value) + 1)))
-            else
-              OffEnd.Add(Line);
-          end;
-          Dup.Add(Lines[FirstTest]);
-          Control(FRec, ID_DROP, Dropped.ToArray, Keys);
-          Control(FRec, ID_DUP, Dup.ToArray, Keys);
-          Control(FRec, ID_OFF, OffEnd.ToArray, Keys);
-        finally
-          OffEnd.Free;
-          Dup.Free;
-          Dropped.Free;
-        end;
+        FirstTest:= I;
+        Break;
       end;
-    finally
-      Lines.Free;
-      All.Free;
+    if FirstTest < 0 then
+    begin
+      FRec.Add(ID_DROP, False, 'the run has no test line to doctor');
+      FRec.Add(ID_DUP, False, 'the run has no test line to doctor');
+      FRec.Add(ID_OFF, False, 'the run has no test line to doctor');
+    end
+    else
+    begin
+      var Dropped: TList<string>:= TList<string>.Create;
+      var Dup: TList<string>:= TList<string>.Create;
+      var OffEnd: TList<string>:= TList<string>.Create;
+      try
+        var TotalRe: TRegEx:= TRegEx.Create('total=(\d+)');
+        for var Line: string in Lines do
+        begin
+          if Line <> Lines[FirstTest] then
+            Dropped.Add(Line);
+          Dup.Add(Line);
+          var C: TArray<string>:= Cols(Line);
+          var M: TMatch:= TotalRe.Match(Line);
+          if (Length(C) > COL_TEST) and (C[COL_TEST] = RUN_END) and M.Success then
+            OffEnd.Add(Line.Replace(M.Value, 'total=' + IntToStr(StrToInt(M.Groups[1].Value) + 1)))
+          else
+            OffEnd.Add(Line);
+        end;
+        Dup.Add(Lines[FirstTest]);
+        Control(FRec, ID_DROP, Dropped.ToArray, Keys);
+        Control(FRec, ID_DUP, Dup.ToArray, Keys);
+        Control(FRec, ID_OFF, OffEnd.ToArray, Keys);
+      finally
+        OffEnd.Free;
+        Dup.Free;
+        Dropped.Free;
+      end;
     end;
   finally
-    Sb.Free;
+    Lines.Free;
+    All.Free;
   end;
   var Failed: string;
   var N: Integer:= FRec.Failures(Failed);

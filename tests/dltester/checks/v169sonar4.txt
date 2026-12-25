@@ -1,0 +1,36 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV169Sonar4ProjectTest.C1_LintConfigFile
+	.CleanEnv
+	.Dproj
+	.Ini
+	.Json
+TDLTV169Sonar4ProjectTest.C2_SeverityAndMessage
+TDLTV169Sonar4ProjectTest.C3_LintAllScansProjectFolder
+TDLTV169Sonar4ProjectTest.G1_SentNeverHandled
+TDLTV169Sonar4ProjectTest.G2_SilentWithoutCounterpart
+@TDLTV169Sonar4RulesTest.FiresOnMarkedLinesOnly
+	.CookieHttpOnly
+	.CookieSecure
+	.Cors
+	.FixedIv
+	.HashNoSalt
+	.RsaKey
+	.RsaPadding
+	.ServerHeader
+@TDLTV169Sonar4RulesTest.FixtureHasBothControls
+	.CookieHttpOnly
+	.CookieSecure
+	.Cors
+	.FixedIv
+	.HashNoSalt
+	.RsaKey
+	.RsaPadding
+	.ServerHeader
+@TDLTV169Sonar4RulesTest.InCatalogOnWithCwe
+	.CookieHttpOnly
+	.CookieSecure
+	.Cors
+	.HashNoSalt
+	.RsaPadding
+	.ServerHeader

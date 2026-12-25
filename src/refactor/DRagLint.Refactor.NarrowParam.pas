@@ -1209,7 +1209,7 @@ begin
     for var P in Paths do
     begin
       var Enc: TEncoding;
-      var Text:= DecodeSource(TFile.ReadAllBytes(P), Enc);
+      var Text:= DecodeSource(TSourceFile.ReadAllBytes(P), Enc);
       for var S in pPlan.Fixes do
         if SameText(S.FilePath, P) then RetypeHeaders(Text, S, pConn);
       var Lines:= TStringList.Create;
@@ -1318,7 +1318,7 @@ begin
   var Old:= TStringList.Create;
   var Work:= TStringList.Create;
   try
-    Old.Text:= DecodeSource(TFile.ReadAllBytes(pFilePath), Enc);
+    Old.Text:= DecodeSource(TSourceFile.ReadAllBytes(pFilePath), Enc);
     var Text:= Old.Text;
     try
       for var S in Sites do RetypeHeaders(Text, S, Conn);

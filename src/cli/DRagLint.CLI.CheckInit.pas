@@ -48,6 +48,7 @@ function RunCheckInit(const pTarget, pAt, pDbPath, pProject: string; pJson, pExp
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.SysUtils
 , System.IOUtils
 , DRagLint.Core.Interfaces
@@ -97,7 +98,7 @@ begin
   begin
     Writeln(ErrOutput, Format('ERROR: %s: the --db is at an OLD SCHEMA (v%d): %s', [VERB_NAME, Found, pDbPath]));
     Writeln(ErrOutput, '       A stale index is not authoritative. Nothing was answered.');
-    Writeln(ErrOutput, Format('       Migrate it: drag-lint index --project <x.dproj> --db "%s"', [pDbPath]));
+    Writeln(ErrOutput, '       Migrate it: drag-lint ' + RenewIndexArgs(pDbPath));
   end;
 end;
 

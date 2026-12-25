@@ -1,7 +1,7 @@
 unit LogicCases;
 
 { Fixture of lane EXPR: a line that must report ends in "// FIRE <rule>"; every other line must stay silent.
-  Never compiled; only indexed and linted. }
+  Never compiled; only indexed and linted. No Exit behind the conditions: it would decide the next line (2.7). }
 
 interface
 
@@ -20,32 +20,32 @@ var
 
 procedure Duplicates;
 begin
-  if (A = 1) or (A = 1) then Exit; // FIRE duplicate-logical-operand
-  if (A = 1) and (B = 2) and (a=1) then Exit; // FIRE duplicate-logical-operand
-  if Assigned(Q) or Assigned(Q) then Exit; // FIRE duplicate-logical-operand
-  if (A = 1) or (A = 2) then Exit;
-  if (A = 1) and (B = 1) then Exit;
-  if (Next(Q) = 1) or (Next(Q) = 1) then Exit;
-  if Next(Q) or Next(Q) then Exit;
-  if Flags and Flags then Exit;
+  if (A = 1) or (A = 1) then Inc(Other); // FIRE duplicate-logical-operand
+  if (A = 1) and (B = 2) and (a=1) then Inc(Other); // FIRE duplicate-logical-operand
+  if Assigned(Q) or Assigned(Q) then Inc(Other); // FIRE duplicate-logical-operand
+  if (A = 1) or (A = 2) then Inc(Other);
+  if (A = 1) and (B = 1) then Inc(Other);
+  if (Next(Q) = 1) or (Next(Q) = 1) then Inc(Other);
+  if Next(Q) or Next(Q) then Inc(Other);
+  if Flags and Flags then Inc(Other);
   Flag := ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z'));
-  if Map.TryGetValue(K, Cnt) and (Cnt = 1) and Map.TryGetValue(K, Cnt) and (Cnt = 1) then Exit;
-  if (A = 1) or (B = 1) or (A = 2) then Exit;
+  if Map.TryGetValue(K, Cnt) and (Cnt = 1) and Map.TryGetValue(K, Cnt) and (Cnt = 1) then Inc(Other);
+  if (A = 1) or (B = 1) or (A = 2) then Inc(Other);
 end;
 
 procedure Contradictions;
 begin
-  if (X > 5) and (X < 3) then Exit; // FIRE contradictory-condition
-  if (X = 1) and (X = 2) then Exit; // FIRE contradictory-condition
-  if (X > 3) and (X < 3) then Exit; // FIRE contradictory-condition
-  if (X = 1) and (X <> 1) then Exit; // FIRE contradictory-condition
-  if (5 < X) and (X < 3) then Exit; // FIRE contradictory-condition
-  if (X >= 3) and (X <= 3) then Exit;
-  if (X > 5) and (X < 6) then Exit;
-  if (X > 5) and (Y < 3) then Exit;
-  if (X > 5) or (X < 3) then Exit;
-  if (X > 5) and (Next(X) < 3) then Exit;
-  if (X = 1) and (X <> 2) then Exit;
+  if (X > 5) and (X < 3) then Inc(Other); // FIRE contradictory-condition
+  if (X = 1) and (X = 2) then Inc(Other); // FIRE contradictory-condition
+  if (X > 3) and (X < 3) then Inc(Other); // FIRE contradictory-condition
+  if (X = 1) and (X <> 1) then Inc(Other); // FIRE contradictory-condition
+  if (5 < X) and (X < 3) then Inc(Other); // FIRE contradictory-condition
+  if (X >= 3) and (X <= 3) then Inc(Other);
+  if (X > 5) and (X < 6) then Inc(Other);
+  if (X > 5) and (Y < 3) then Inc(Other);
+  if (X > 5) or (X < 3) then Inc(Other);
+  if (X > 5) and (Next(X) < 3) then Inc(Other);
+  if (X = 1) and (X <> 2) then Inc(Other);
 end;
 
 procedure Precedence;

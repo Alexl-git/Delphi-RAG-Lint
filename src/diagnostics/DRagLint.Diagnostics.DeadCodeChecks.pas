@@ -233,6 +233,7 @@ implementation
 uses
   DRagLint.Core.TextBlocks
   , System.RegularExpressions
+  , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
   , TreeSitter;
@@ -526,7 +527,7 @@ begin
   end;
 end;
 
-class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@886a, routine-nesting-depth@94e4, cyclomatic-complexity@e133 -- REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-21 v210 INTLINT: the nested routines are one-purpose checks sharing the enclosing routine state by closure; hoisting them would need that state passed around; REVIEWED 2026-12-21 v210 INTLINT: 9 parameters (grew by one); design-level, restructuring deferred; REVIEWED 2026-12-23 SELFLZ25: one gate per rule of the profile, then one pass each; every branch is a rule being on or off
+class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@886a, routine-nesting-depth@94e4, cyclomatic-complexity@f964 -- REVIEWED 2026-12-25 INT27: one more rule gate; REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-21 v210 INTLINT: the nested routines are one-purpose checks sharing the enclosing routine state by closure; hoisting them would need that state passed around; REVIEWED 2026-12-21 v210 INTLINT: 9 parameters (grew by one); design-level, restructuring deferred; REVIEWED 2026-12-23 SELFLZ25: one gate per rule of the profile, then one pass each; every branch is a rule being on or off
   AMaxBoolOps: Integer; AMaxUnitLines: Integer; AMaxChainHops: Integer; const AStore: ISymbolStore; AFileId: Int64;
   const ALibStore: ISymbolStore; ASkipEmptyBodyParams: Boolean; const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
 var
@@ -1955,6 +1956,16 @@ var
       if SubtreeHasNodeType(N.Child(I), AKind) then Exit(True);
   end;
 
+  { 2.7: True for `destructor Destroy; virtual;` (dynamic, abstract) of a CLASS: TObject.Destroy is virtual already, so a
+    second virtual one hides it and Free never reaches it. An old `object` type has no inherited Destroy. }
+  function HidesInheritedDestroy(const N: TTSNode): Boolean;
+  begin
+    if SubtreeHasNodeType(N, 'kOverride') then Exit(False);
+    var Up: TTSNode:= N.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'declClass') do Up:= Up.Parent;
+    Result:= (not Up.IsNull) and StartsText('class', Trim(NodeStr(Up)));
+  end;
+
   { True if AName looks like an exception class -- 'E'+Uppercase (EFoo) or ends
     with 'Exception'. Backs exception-constructed-but-not-raised. }
   function LooksLikeExceptionClass(const AName: string): Boolean;
@@ -2565,6 +2576,30 @@ var
       Result:= Result.NamedChild(0);
   end;
 
+  { 2.7: the constructors every exception class has; EMSAPI.CreateGroup(..) is an ordinary method. }
+  const
+    EXCEPTION_CTORS: array[0..7] of string = ('Create', 'CreateFmt', 'CreateRes', 'CreateResFmt', 'CreateHelp', 'CreateFmtHelp', 'CreateResHelp', 'CreateResFmtHelp');
+
+  { 2.7: the text identical-then-else compares for one branch: a begin..end around a single statement and the
+    closing ';' say nothing about what the branch does. A comment in the block is a second child and keeps the
+    begin..end, so `begin Work; end` with a remark stays different from a bare `Work`. }
+  function BranchText(const N: TTSNode): string;
+  begin
+    var Inner: TTSNode:= N;
+    if N.NodeType = 'block' then
+    begin
+      var Parts: Integer:= 0;
+      for var I: Integer:= 0 to N.NamedChildCount - 1 do
+        if not N.NamedChild(I).NodeType.StartsWith('k') then
+        begin
+          Inc(Parts);
+          Inner:= N.NamedChild(I);
+        end;
+      if Parts <> 1 then Inner:= N;
+    end;
+    Result:= NormaliseText(NodeStr(Inner)).TrimRight([';', ' ']);
+  end;
+
   { v0.75 #5: True if N is an assignment whose rhs is a constructor call --
     'TFoo.Create(...)' (exprCall whose entity is an exprDot '.Create') OR the
     paren-less 'TFoo.Create' (a bare exprDot '.Create'). }
@@ -2738,7 +2773,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@1b53, deep-nesting@ffbc, cyclomatic-complexity@5845, cognitive-complexity@0945 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@9825, deep-nesting@ffbc, cyclomatic-complexity@5845, cognitive-complexity@0945 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands; REVIEWED 2026-12-25 INT27: 649 lines in 2.7, same dispatch
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -2762,9 +2797,9 @@ var
       ElseNode:= N.ChildByField('else');
       if (not ThenNode.IsNull) and (not ElseNode.IsNull) then
       begin
-        ThenTxt:= NormaliseText(NodeStr(ThenNode));
-        ElseTxt:= NormaliseText(NodeStr(ElseNode));
-        if (ThenTxt <> '') and (ElseTxt <> '') and (ThenTxt = ElseTxt) then
+        ThenTxt:= BranchText(ThenNode);
+        ElseTxt:= BranchText(ElseNode);
+        if (ThenTxt <> '') and (ElseTxt <> '') and SamePascalText(ThenTxt, ElseTxt) then
           EmitAt(N, 'identical-then-else',
             'Both branches of this if-statement are identical');
       end;
@@ -3068,11 +3103,11 @@ var
         begin
           var Rhs: TTSNode:= Ent.ChildByField('rhs');
           var Lhs: TTSNode:= Ent.ChildByField('lhs');
-          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and SameText(Trim(NodeStr(Rhs)), 'Create')  // dl:ok boolean-expression-complexity@af99 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and MatchText(Trim(NodeStr(Rhs)), EXCEPTION_CTORS)  // dl:ok boolean-expression-complexity@c583 -- REVIEWED 2026-12-25 INT27: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
              and (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and IsExceptionClassName(NodeStr(Lhs)) then
             EmitAt(N, 'exception-constructed-but-not-raised',
-              Format('%s.Create(...) is constructed as a statement but never raised -- did you mean ''raise %s.Create(...)''?',
-                [Trim(NodeStr(Lhs)), Trim(NodeStr(Lhs))]), 'warning');
+              Format('%s(...) is constructed as a statement but never raised -- did you mean ''raise %s(...)''?',
+                [Trim(NodeStr(Ent)), Trim(NodeStr(Ent))]), 'warning');
         end;
       end;
     end;
@@ -3094,7 +3129,7 @@ var
       var NamedDestroy: Boolean:= (not NameN.IsNull) and (NameN.NodeType = 'identifier')
         and SameText(Trim(NodeStr(NameN)), 'Destroy');
       if NamedDestroy and SubtreeHasNodeType(N, 'kDestructor') and not SubtreeHasNodeType(N, 'kClass')
-         and not HasVirtOverrideAttr(N) then
+         and (not HasVirtOverrideAttr(N) or HidesInheritedDestroy(N)) then
         EmitAt(N, 'destructor-without-override',
           'Destructor is not declared ''override'' -- it hides the inherited destructor (objects leak). Add ''override''.');
     end;

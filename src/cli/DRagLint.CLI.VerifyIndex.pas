@@ -282,6 +282,7 @@ function RunVerifyIndexVerb(const pArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
     System.Classes
   , System.Generics.Collections
   , System.IOUtils
@@ -534,7 +535,7 @@ var
   Sett: TJSONValue;
 begin
   Result:= '';
-  Json:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pConfig, TEncoding.UTF8));
+  Json:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pConfig, TEncoding.UTF8));
   try
     if Json is not TJSONObject then Exit;
     Sett:= TJSONObject(Json).GetValue('settings');
@@ -656,7 +657,7 @@ begin
   if not pCache.TryGetValue(pRow.RefPath, Lines) then
   begin
     try
-      Lines:= TFile.ReadAllLines(pRow.RefPath);
+      Lines:= TSourceFile.ReadAllLines(pRow.RefPath);
     except
       on Exception do Lines:= nil;
     end;
@@ -685,7 +686,7 @@ begin
   Doc.AddPair('uri', pUri);
   Doc.AddPair('languageId', 'delphi');
   Doc.AddPair('version', TJSONNumber.Create(1));
-  Doc.AddPair('text', TFile.ReadAllText(pPath));
+  Doc.AddPair('text', TSourceFile.ReadAllText(pPath));
   Par:= TJSONObject.Create;
   Par.AddPair('textDocument', Doc);
   pClient.Notify('textDocument/didOpen', Par);

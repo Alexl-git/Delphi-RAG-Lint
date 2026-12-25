@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169ResB149Rb2Test.R149_P_Controls
+TDLV169ResB149Rb2Test.R149_X1_ClassConst
+TDLV169ResB149Rb2Test.R149_X4_LibraryValues
+TDLV169ResB150Rb2cTest.R150_P_Controls
+TDLV169ResB150Rb2cTest.R150_X10_UsesOrderBeatsSpelling
+TDLV169ResB150Rb2cTest.R150_X1_Routine
+TDLV169ResB150Rb2cTest.R150_X4_Values
+TDLV169ResBB1018B31Test.B31_P_Controls
+TDLV169ResBB1018B31Test.B31_X1_LibraryKinds
+TDLV169ResBB1018B31Test.B31_X6_QualifiedLibraryType
+TDLV169ResBCondOracleRestTest.CO_P_Controls
+TDLV169ResBCondOracleRestTest.CO_X1_BareInheritedReads
+TDLV169ResBCondOracleRestTest.CO_X3_DefaultPropertyAndNoLibraryName
+TDLV169ResBCopyConfTest.CC_P_Controls
+TDLV169ResBCopyConfTest.CC_X1_NoFitStaysCertain
+TDLV169ResBCopyPtrTest.CP_P_Controls
+TDLV169ResBCopyPtrTest.CP_X_BuiltinPointer

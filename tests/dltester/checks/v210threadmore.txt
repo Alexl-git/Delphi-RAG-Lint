@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV210ThreadMoreTest.T1ThreadCheck
+	.com-in-thread-without-coinitialize: exactly the marked lines report
+	.criticalsection-not-released without --db: only a receiver declared with a known lock type reports
+	.criticalsection-not-released: only a receiver with a lock type reports
+	.field-written-under-read-lock: exactly the marked lines report
+	.index of the fixtures exits 0
+	.lock-taken-twice: exactly the marked lines report
+	.object-freed-while-task-runs: exactly the marked lines report
+	.rules lists com-in-thread-without-coinitialize (concurrency, warning, enabled=true)
+	.rules lists field-written-under-read-lock (bug-patterns, error, enabled=false)
+	.rules lists lock-taken-twice (bug-patterns, error, enabled=true)
+	.rules lists object-freed-while-task-runs (concurrency, warning, enabled=true)
+	.rules lists shared-database-component-in-thread (concurrency, warning, enabled=false)
+	.rules lists task-synchronize-deadlock (concurrency, warning, enabled=false)
+	.rules lists thread-execute-called-directly (concurrency, warning, enabled=true)
+	.rules lists threadvar-set-in-initialization (concurrency, warning, enabled=false)
+	.shared-database-component-in-thread: exactly the marked lines report
+	.task-synchronize-deadlock: exactly the marked lines report
+	.thread-execute-called-directly: exactly the marked lines report
+	.threadvar-set-in-initialization: exactly the marked lines report
+	.without --db nothing reports

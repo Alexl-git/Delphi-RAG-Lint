@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV230fpfix23bRuleFpsTest.V230fpfix23bCheck
+	.index
+	.se_gapfirst_fires
+	.se_proven_fires
+	.seq_control
+	.seq_empty
+	.seq_nodetype

@@ -1,0 +1,30 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV220X8GenericMembers.ElementMemberBinds
+	.Spring IDictionary default indexer
+	.Spring IList default indexer
+	.Spring IList.First
+	.Spring IList.Last
+	.Spring TPair.Value of a for-in over Spring IDictionary
+	.TDictionary default indexer
+	.TDictionary.Items[]
+	.TList default indexer
+	.TList.First
+	.TList.Last
+	.TObjectDictionary default indexer
+	.TObjectList default indexer
+	.control: plain typed var
+	.for-in over Spring IDictionary.Values
+	.for-in over Spring IList
+	.for-in over TDictionary.Values
+	.for-in over TList
+	.generic method returning TList of its argument
+	.generic method type argument as result
+	.project generic function result T
+	.project generic property T
+	.typecast to a generic instance
+	.typecast to a generic instance, indexed
+@TDLV220X8GenericMembers.FluentChainBinds
+	.RegisterType<T>.AsSingleton
+	.RegisterType<T>.Implements<I>.AsSingletonPerThread
+TDLV220X8GenericMembers.UndeclaredElementMemberStaysUnbound

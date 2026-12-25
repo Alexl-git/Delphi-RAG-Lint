@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220LsplintLintEdgesTest.T1_NoFactsBannerOnly
+TDLV220LsplintLintEdgesTest.T2_LspFindingTagged
+TDLV220LsplintLintEdgesTest.T3_DlOnlyOnLintAndLintAll
+TDLV220LsplintLintEdgesTest.T4_BaselineComparesLikeWithLike
+TDLV220LsplintLintEdgesTest.T5_ChartsCensusAndDlOnly
+TDLV220LsplintLintEdgesTest.T6_PrReportPreviousModeGuard

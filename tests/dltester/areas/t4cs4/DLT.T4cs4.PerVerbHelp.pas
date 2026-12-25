@@ -43,7 +43,7 @@ const
   SHORT_FLAGS: array[0..1] of string = ('-h', '-?');
   CONTROL_VERBS: array[0..1] of string = ('query', 'lint');
   NEAR_MISS: array[0..4] of string = ('--helpme', '--h', '-help', '--help-me', '-hh');
-  BANNER = 'Delphi-RAG-Lint: symbol-aware index';
+  BANNER = 'Code intelligence for Delphi';
   ID_A0 = 'A0  `drag-lint --help` (no verb) exits 0';
   ID_A0B = 'A0b the no-verb banner carries the version header';
   ID_C_JSON = 'C   `lint --json --help` exits 0 (help wins mid-line)';

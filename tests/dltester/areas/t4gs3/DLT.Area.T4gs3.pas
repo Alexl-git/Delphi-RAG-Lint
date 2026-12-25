@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.T4gs3.RunFlagVerbMap,
-  DLT.T4gs3.DocsSyncGuard;
+  DLT.T4gs3.DocsSyncGuard,
+  DLT.T4gs3.WikiPictures;
 
 end.

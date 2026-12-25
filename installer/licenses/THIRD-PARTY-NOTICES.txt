@@ -1,0 +1,20 @@
+drag-lint setup -- parts made by others
+=======================================
+
+In the setup
+  tree-sitter, tree-sitter-delphi13, tree-sitter-dfm   MIT            tree-sitter*-LICENSE.txt
+  delphi-tree-sitter (bindings, compiled in)           see file       delphi-tree-sitter-LICENSE.txt
+  SQLite (sqlite3.dll)                                 public domain  https://www.sqlite.org/copyright.html
+  Microsoft Visual C++ runtime (vcruntime140.dll)      Visual Studio redistributable code
+  Microsoft WebView2 loader (WebView2Loader.dll)       BSD-style      WebView2-LICENSE.txt
+  Microsoft WebView2 Evergreen Bootstrapper            Microsoft, unchanged; packaging it is allowed by
+    https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution
+  Graphviz (dot.exe and its DLLs)                      EPL-2.0        graphviz-EPL-2.0.txt
+  YADF formatter and its IDE plugin                    MPL-2.0        YADF-LICENSE.txt
+  Node packages inside the VS Code extension           MIT / ISC      each package's licence file in the .vsix
+
+Not in the setup (bring your own; each is used only by the feature named)
+  RAD Studio and its Borland Database Engine           Embarcadero licence
+  Firebird client (fbclient.dll)                       https://firebirdsql.org/en/server-packages/
+  Visual Studio Code                                   https://code.visualstudio.com/download
+  Git, Mercurial                                       https://git-scm.com/download/win , https://www.mercurial-scm.org/downloads

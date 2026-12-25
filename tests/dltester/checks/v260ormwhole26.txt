@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260OrmHandCode.ControlStillDeclared
+TDLV260OrmHandCode.ExactlyTheMarkedLines
+TDLV260OrmHandCode.ExitCodeStays
+TDLV260OrmHandCode.HandMethodInTheClassUnit
+TDLV260OrmHandCode.JsonListsHandCode
+TDLV260OrmWholeSet.ControlKeptRegionWithoutTheChange
+TDLV260OrmWholeSet.ControlSaveRegionWhenNoColumnChanges
+TDLV260OrmWholeSet.ControlUnreadableUnitWhenNoColumnChanges
+TDLV260OrmWholeSet.JsonCountsTheSet
+TDLV260OrmWholeSet.KeptDeclaration
+TDLV260OrmWholeSet.KeptRegionThatNeedsTheChange
+TDLV260OrmWholeSet.KeptRegionWithoutTheNewColumn
+TDLV260OrmWholeSet.KeptSaveRegionAndNewParameter
+TDLV260OrmWholeSet.KeptSaveRegionOfTheChangedColumn
+TDLV260OrmWholeSet.LegacyExitCodes
+TDLV260OrmWholeSet.UnreadableUnitOfAChangedColumn
+TDLV260OrmWholeSet.WaysOut

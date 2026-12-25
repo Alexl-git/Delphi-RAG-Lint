@@ -1,0 +1,144 @@
+program Bytes;
+
+{ Writes the binary form of the sample rows, one file per row, and reads the files another build has written:
+    Bytes.exe <folder to write> [<folder to read>]
+  DLT.V270ormbin27.Sample builds it twice: against the units with both stream forms on the test base units, and against the units in
+  the binary form on the public base units. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils,
+  System.Classes,
+  System.IOUtils,
+  uMicBinaryStream,
+  iPARCEL,
+  uPARCEL,
+  SampleRows in 'SampleRows.pas';
+
+type
+  { BinWrite and BinRead are protected }
+  TAccess = class(TmcPARCEL);
+  TKind = (kFirst, kSecond, kThird);
+  TFill = procedure(const pRow: ImcPARCEL);
+
+procedure FillNothing(const pRow: ImcPARCEL);
+begin
+  { the defaults }
+end;
+
+const
+  NAMES: array [0 .. 4] of string = ('default', 'all', 'empty', 'longest', 'foreign');
+  FILLS: array [0 .. 4] of TFill = (FillNothing, FillAll, FillEmpty, FillLongest, FillForeign);
+
+var
+  Failed: Boolean;
+
+procedure Report(const pStep: string; pOk: Boolean);
+begin
+  Writeln(pStep, if pOk then ': ok' else ': FAILED');
+  Failed:= Failed or not pOk;
+end;
+
+procedure WriteRow(pIndex: Integer; const pFolder: string);
+var
+  Row: ImcPARCEL;
+  Item: TmcPARCEL;
+  Stream: TFileStream;
+  Writer: TMicBinaryWriter;
+begin
+  Item:= TmcPARCEL.Create(nil);
+  Row:= Item;
+  FILLS[pIndex](Row);
+  Stream:= TFileStream.Create(TPath.Combine(pFolder, NAMES[pIndex] + '.bin'), fmCreate);
+  Writer:= TMicBinaryWriter.Create(Stream);
+  try
+    TAccess(Item).BinWrite(Writer);
+  finally
+    Writer.Free;
+    Stream.Free;
+  end;
+end;
+
+procedure ReadRow(pIndex: Integer; const pFolder: string);
+var
+  Row, Expected: ImcPARCEL;
+  Item: TmcPARCEL;
+  Stream: TFileStream;
+  Reader: TMicBinaryReader;
+begin
+  Expected:= TmcPARCEL.Create(nil);
+  FILLS[pIndex](Expected);
+  Item:= TmcPARCEL.Create(nil);
+  Row:= Item;
+  FillAll(Row);
+  Stream:= TFileStream.Create(TPath.Combine(pFolder, NAMES[pIndex] + '.bin'), fmOpenRead);
+  Reader:= TMicBinaryReader.Create(Stream);
+  try
+    TAccess(Item).BinRead(Reader);
+    Report('read ' + NAMES[pIndex], (Differences(Expected, Row) = '') and (Stream.Position = Stream.Size));
+  finally
+    Reader.Free;
+    Stream.Free;
+  end;
+end;
+
+{ the calls no column of the sample makes: an enumeration and a stream }
+procedure Others;
+var
+  Stream, Data, Back: TMemoryStream;
+  Writer: TMicBinaryWriter;
+  Reader: TMicBinaryReader;
+  Refused: Boolean;
+begin
+  Stream:= TMemoryStream.Create;
+  Data:= TMemoryStream.Create;
+  Back:= TMemoryStream.Create;
+  Writer:= TMicBinaryWriter.Create(Stream);
+  Reader:= TMicBinaryReader.Create(Stream);
+  try
+    Data.Size:= 5;
+    FillChar(Data.Memory^, 5, 7);
+    Writer.Write(Byte(Ord(kThird)));
+    Writer.Write(Byte(3));
+    Writer.WriteStreamData(Data);
+    Writer.WriteStreamData(nil);
+    Stream.Position:= 0;
+    Report('enumeration', Reader.ReadEnumByte<TKind>('KIND') = kThird);
+    Refused:= False;
+    try
+      Reader.ReadEnumByte<TKind>('KIND');
+    except
+      on EMicStreamError do
+        Refused:= True;
+    end;
+    Report('no member', Refused);
+    Reader.ReadStreamData(Back, 'DATA');
+    Report('stream', (Back.Size = 5) and (Back.Position = 0) and CompareMem(Back.Memory, Data.Memory, 5));
+    Reader.ReadStreamData(Back, 'DATA');
+    Report('no stream', Back.Size = 0);
+  finally
+    Reader.Free;
+    Writer.Free;
+    Back.Free;
+    Data.Free;
+    Stream.Free;
+  end;
+end;
+
+begin
+  try
+    FormatSettings:= TFormatSettings.Invariant;
+    for var I: Integer:= 0 to High(NAMES) do
+      if ParamCount > 1 then
+        ReadRow(I, ParamStr(2))
+      else
+        WriteRow(I, ParamStr(1));
+    if ParamCount > 1 then
+      Others;
+  except
+    on E: Exception do
+      Report(E.ClassName + ' ' + E.Message, False);
+  end;
+  ExitCode:= Ord(Failed);
+end.

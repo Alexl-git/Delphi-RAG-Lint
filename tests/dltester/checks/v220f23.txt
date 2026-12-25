@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220f23ClassMemberTest.DelegateMethodGolden
+TDLV220f23ClassMemberTest.McpToolTakesToClass
+TDLV220f23ClassMemberTest.PullUpFieldAndPropertyGolden
+TDLV220f23ClassMemberTest.PullUpMethodGolden
+TDLV220f23ClassMemberTest.RefuseGenericClass
+TDLV220f23ClassMemberTest.RefuseOutsideRootsAndMissing
+TDLV220f23ClassMemberTest.RefusePublishedAndDfm
+TDLV220f23ClassMemberTest.RefuseSelfUse
+TDLV220f23ClassMemberTest.RefuseShapeAndRelation
+TDLV220f23ClassMemberTest.RefuseVirtualChain
+TDLV220f23ClassMemberTest.RefuseVisibility
+TDLV220f23ClassMemberTest.VerbApplyThroughTheCompileGate
+TDLV220f23ClassMemberTest.VerbApplyWithoutGate
+TDLV220f23ClassMemberTest.VerbPlanRefusePreviewUsage

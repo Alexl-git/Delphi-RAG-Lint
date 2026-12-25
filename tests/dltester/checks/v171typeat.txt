@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171TypeAtGuessTest.BoundNameIsNotAGuess
+TDLV171TypeAtGuessTest.BoundNameKeepsItsAnswer
+TDLV171TypeAtGuessTest.GenericReceiverKeepsItsType
+TDLV171TypeAtGuessTest.GenericVariableKeepsItsType
+TDLV171TypeAtGuessTest.HoverOfCopyIsSystems
+TDLV171TypeAtGuessTest.HoverSaysByNameOnly
+TDLV171TypeAtGuessTest.InheritedIsNotTheOwnMember
+@TDLV171TypeAtGuessTest.IntrinsicIsSystems
+	.Copy
+	.Exit
+	.Length
+	.MaxInt
+TDLV171TypeAtGuessTest.MemberOfATypedLocalKeepsItsAnswer
+TDLV171TypeAtGuessTest.ResultIsTheRoutinesOwn
+TDLV171TypeAtGuessTest.SeveralNameMatchesAreUnresolved
+TDLV171TypeAtGuessTest.SingleNameMatchIsMarked
+TDLV171TypeAtGuessTest.UnitLevelRoutineBeatsAMember

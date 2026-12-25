@@ -1,0 +1,35 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV240IdxEvidTest.ControlFires
+	.H1 dataset walk
+	.H2 step then write
+	.H3 for over another collection
+TDLV240IdxEvidTest.DefaultRunsEvidenceNotSweep
+TDLV240IdxEvidTest.GuardedShapesSilent
+TDLV240IdxEvidTest.MessageNamesBoundsAndFix
+@TDLV240IdxEvidTest.RealBugFires
+	.TP1 port append
+	.TP2 timer-loop append
+	.TP3 summed counter
+	.TP4 write after step
+	.TP5 count copy into 1-based array
+TDLV240IdxEvidTest.RealBugsOnlyFive
+TDLV240IdxEvidTest.RuleDefaults
+TDLV240IdxEvidTest.SweepAloneKeepsTheFive
+TDLV240IdxEvidTest.SweepDefersToEvidence
+TDLV240IdxEvidTest.SweepKeepsComparedIndex
+@TDLV240IdxTier1Test.ControlFires
+	.C1a lookup without test
+	.C1a2 idx > 0 on a non-derived index
+	.C1b map element without test
+	.C1c procedure that only logs
+	.C1d no assertion
+	.C1e minus-one write
+	.C1f two-statement accessor
+@TDLV240IdxTier1Test.GuardIsSilent
+	.T1a sentinel idx > 0
+	.T1b index-map element
+	.T1c noreturn Fail
+	.T1d asserted equal lengths
+	.T1e unwritten offset parameter
+	.T1f one-statement getter

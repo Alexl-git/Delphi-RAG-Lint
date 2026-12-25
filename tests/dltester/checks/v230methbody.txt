@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV230MethbodySameNameTest.V230MethbodyCheck
+	.x0 fixture indexed
+	.x1 positive control: method body first, the method body is enclosed by uMb2.THooks.Unhook
+	.x2 positive control: class declared first, both bodies enclosed (uMb3)
+	.x3 positive control: implementation-only free Hook and method Hook enclosed (uMb3)
+	.x4 EHook repro: the free body is enclosed by the free routine uMb1.Unhook
+	.x5 EHook repro: the method body is enclosed by uMb1.THooks.Unhook
+	.x6 method body first: the free body is enclosed by uMb2.Unhook
+	.x7 every tagged line holds exactly its row (8 = 8)
+	.x8 every Unhook / Hook routine has its own body range (8 routines, 8 distinct starts)

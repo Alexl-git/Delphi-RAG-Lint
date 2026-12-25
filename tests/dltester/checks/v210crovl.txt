@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210crovlPlanTest.AlreadyOverloaded
+TDLV210crovlPlanTest.PlanIsDeterministic
+TDLV210crovlPlanTest.RefuseAmbiguousCall
+TDLV210crovlPlanTest.RefuseBadTargetsAndRequests
+TDLV210crovlPlanTest.RefuseExternal
+TDLV210crovlPlanTest.RefuseInterfaceMethod
+TDLV210crovlPlanTest.RefuseMessageMethod
+TDLV210crovlPlanTest.RefuseOutsideRoots
+TDLV210crovlPlanTest.RefuseOverloadCollision
+TDLV210crovlPlanTest.RefuseOverrideFamily
+TDLV210crovlPlanTest.RefusePublishedMethod
+TDLV210crovlPlanTest.RefuseRebindUnresolvedAndSelfCall
+TDLV210crovlPlanTest.RefuseUnprovenConversion
+TDLV210crovlPlanTest.ShapeAFewerParameters
+TDLV210crovlPlanTest.ShapeBConvertingCall
+TDLV210crovlPlanTest.StaleFileRefuses
+TDLV210crovlPlanTest.UnitLevelRoutines

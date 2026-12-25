@@ -1,0 +1,85 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4bs3RequiredTextPrefilterTest.T1RequiredTextPrefilterCheck
+	.SANITY: gettickcount-wraparound produced at least one finding overall
+	.a comment/string mention yields no finding (the QUERY declines, not the filter)
+	.a file that never mentions it yields no finding
+	.the paren-LESS form is still reported (the only form ORM3 actually has)
+	.the parenthesised + UPPERCASE form is still reported (filter is case-insensitive)
+@TDLT4bs3SqlColumnPositionTest.T1SqlColumnPositionCheck
+	.AMOUNT at column 3
+	.AMOUNT at line 6
+	.ID (on the CREATE line -- the control) at column 24
+	.ID (on the CREATE line -- the control) at line 2
+	.NOTE_TEXT at column 5
+	.NOTE_TEXT at line 4
+	.REASON at column 3
+	.REASON at line 3
+	.TABLE at column 3
+	.TABLE at line 5
+	.all five columns indexed (PRIMARY KEY clause is not a column)
+	.fixture indexed
+@TDLT4bs3SqlJsonCapReportedTest.T1SqlJsonCapReportedCheck
+	.J1 JSON parses, exit 0 (non-empty answer)
+	.J1 default prints 200 rows
+	.J1 row_limit=200
+	.J1 stderr NOTE names the cap and the total
+	.J1 total_rows=1226
+	.J1 truncated=true
+	.J2 --limit 0 prints all 1226 rows
+	.J2 no NOTE on stderr
+	.J2 truncated=false, total_rows=1226
+	.J3 control: 150 rows, truncated=false
+	.J3 control: no NOTE on stderr
+	.J3 control: total_rows=150
+	.J4 text footer names the cap and the total
+	.J5 --output without --limit writes all 1226 rows
+	.J5 no NOTE on stderr
+	.J6 control: --output --limit 10 writes 10 rows, truncated, total 1226
+	.J6 control: and says so on stderr
+	.index exit 0
+@TDLT4bs3SqlQuotedIdentifiersTest.T1SqlQuotedIdentifiersCheck
+	.column IPCHART.ACTION present (case exact)
+	.column IPCHART.ACTION signature = 'D_INTEGER'
+	.column IPCHART.CHECKED present (case exact)
+	.column IPCHART.CHECKED signature = 'INTEGER'
+	.column IPCHART.CONSTRAINT_NAME present (case exact)
+	.column IPCHART.CONSTRAINT_NAME signature = 'D_FBNAME NOT NULL'
+	.column IPCHART.ID present (case exact)
+	.column IPCHART.ID signature = 'INTEGER NOT NULL'
+	.column IPCHART.Mixed Case present (case exact)
+	.column IPCHART.Mixed Case signature = 'VARCHAR(10)'
+	.column IPCHART.NAME present (case exact)
+	.column IPCHART.NAME signature = 'VARCHAR(20)'
+	.column IPCHART.Say"Hi present (case exact)
+	.column IPCHART.Say"Hi signature = 'INTEGER'
+	.column IPCHART.UNIQUE_FLAG present (case exact)
+	.column IPCHART.UNIQUE_FLAG signature = 'D_BOOLEAN'
+	.column Quoted_Tab.RECORDS present (case exact)
+	.column Quoted_Tab.RECORDS signature = 'INTEGER'
+	.column Quoted_Tab.TABLE present (case exact)
+	.column Quoted_Tab.TABLE signature = 'D_STRTAG15 NOT NULL'
+	.index exits 0
+	.no stored name keeps its quotes
+	.quoted table Quoted_Tab present, quotes stripped
+	.table IPCHART present
+	.table-level CONSTRAINT/UNIQUE/CHECK clauses still emit no column
+@TDLT4bs3UsesAuditIncludeAnchorTest.T1UsesAuditIncludeAnchorCheck
+	.LINT control: inline entry keeps its own coordinates (line 6, col 13)
+	.LINT include entry anchored at the {$I} directive (line 6, col 1)
+	.LINT include entry: exactly one finding in MvHost.pas
+	.V the fixture index was built
+	.VERB control: inline entry reports its own line 6
+	.VERB include entry: uses-audit reports line 6
+@TDLT4bs3UsesAuditIncludeSuffixTest.T1UsesAuditIncludeSuffixCheck
+	.V the fixture index was built
+	.control: inline entry has no include suffix
+	.include entry message ends with " (in include MvUses.inc, line 2)"
+	.include entry: one finding in MvHost.pas
+@TDLT4bs3UsesMovableMemberOnlyTest.T1UsesMovableMemberOnlyCheck
+	.exactly two movable findings
+	.index exits 0
+	.member-only: uK on uA.pas:6 is NOT movable
+	.member-only: unused-unit-in-uses owns uA.pas:6
+	.positive: uH on uQ.pas:6 is movable (helper member needs the unit in scope)
+	.positive: uK on uP.pas:6 is movable (TK named in the implementation)

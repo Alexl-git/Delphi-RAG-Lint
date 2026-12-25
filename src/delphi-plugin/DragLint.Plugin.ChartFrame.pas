@@ -3,7 +3,8 @@ unit DragLint.Plugin.ChartFrame;
 { drag-lint 1.60 (PLAN-160 item 2, G77 plan S2 items 2-4) -- the dockable "drag-lint Chart" window of the IDE plugin.
 
   WHAT IT DOES. An `ask` answer from the drag-lint > Reports menu opens here instead of the browser. The window hosts
-  drag-lint-view.exe (lane VIEWHOST, a Win64 WebView2 host) as a child window through TChartHostPanel
+  drag-lint-view.exe (lane VIEWHOST, a Win64 WebView2 host) as a child window through TChartView (DragLint.Plugin.ChartView,
+  2.7: tabs, status line, browser fallback; dl-console.exe uses the same class) and TChartHostPanel
   (DragLint.Plugin.ChartHost, the IDE-free half, driver-tested against a stub host). One host process per window;
   every further chart is a new TAB (Q-G77-5). The host has ONE WebView (VIEWHOST), so this frame owns the tab list
   (TChartTabs) and the page draws it as its tab strip (posted on every page "ready"); a tab click is a navigate, a
@@ -65,7 +66,6 @@ implementation
 
 uses
   Winapi.Windows
-  , Winapi.ShellAPI
   , System.SysUtils
   , System.Classes
   , System.IniFiles
@@ -79,6 +79,7 @@ uses
   , Vcl.Menus
   , DesignIntf  { TEditState / TEditAction }
   , ToolsAPI
+  , DragLint.Plugin.ChartView
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.LspClient
   ;
@@ -88,23 +89,10 @@ uses
 type
   TDragLintChartFrame = class(TCustomFrame)
   private
-    FStatus: TLabel;
-    FHost: TChartHostPanel;
-    FLaunchTimer: TTimer;
-    FTabs: TChartTabs;
-    FLaunchedBundle: string;  { the bundle on the host's command line }
+    FView: TChartView;
     FInFile: string;
-    FUnshown: TStringList;  { index.html of every bundle given since the last launch, until the host docks }
-    procedure HandleLaunchTimer(Sender: TObject);
-    procedure HandleEmbedded(Sender: TObject);
-    procedure HandleHostExit(Sender: TObject; pExitCode: Cardinal);
-    procedure HandleWindowRecreated(Sender: TObject);
-    procedure HandleChartEvent(Sender: TObject; const pEvent: TChartEvent);
-    procedure SetStatus(const pText: string);
-    procedure FallBackToBrowser;
-    procedure NavigateTo(const pBundle: string);
-    procedure PostTabs;
-    function ActiveBundle: string;
+    procedure OpenSource(const pFile: string; pLine: Integer);
+    procedure Recentre(const pQuestion, pTarget: string);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -138,7 +126,6 @@ const
   CHART_IDENTIFIER = 'DragLintChartDockable';
   CHART_CAPTION = 'drag-lint Chart';
   LOG_PREFIX = 'Chart: ';
-  LAUNCH_DELAY_MS = 50;
 
 var
   GChartDockable: INTACustomDockableForm = nil;
@@ -162,196 +149,47 @@ begin
   Result:= '';
 end;
 
-procedure OpenInBrowser(const pHtml: string);
-begin
-  if (pHtml <> '') and FileExists(pHtml) then
-    ShellExecute(0, 'open', PChar(pHtml), nil, nil, SW_SHOWNORMAL);
-end;
-
 { ---- frame ----------------------------------------------------------------- }
 
 constructor TDragLintChartFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  FUnshown:= TStringList.Create;
-  FTabs:= TChartTabs.Create;
-
-  FStatus:= TLabel.Create(Self);
-  FStatus.Parent:= Self;
-  FStatus.Align:= alTop;
-  FStatus.Alignment:= taCenter;
-  FStatus.WordWrap:= True;
-  FStatus.Caption:= 'Ask a question from drag-lint > Reports; its chart opens here.';
-
-  FHost:= TChartHostPanel.Create(Self);
-  FHost.Parent:= Self;
-  FHost.Align:= alClient;
-  FHost.OnEmbedded:= HandleEmbedded;
-  FHost.OnHostExit:= HandleHostExit;
-  FHost.OnWindowRecreated:= HandleWindowRecreated;
-  FHost.OnChartEvent:= HandleChartEvent;
-
-  { the launch waits one message turn: the panel needs a stable window handle to host the viewer (as GraphWindow) }
-  FLaunchTimer:= TTimer.Create(Self);
-  FLaunchTimer.Enabled:= False;
-  FLaunchTimer.Interval:= LAUNCH_DELAY_MS;
-  FLaunchTimer.OnTimer:= HandleLaunchTimer;
-
+  FView:= TChartView.Create(Self);
+  FView.Parent:= Self;
+  FView.Align:= alClient;
+  FView.Status:= 'Ask a question from drag-lint > Reports; its chart opens here.';
+  FView.OnFindHost:= FindViewHostExe;
+  FView.OnOpenSource:= OpenSource;
+  FView.OnRecentre:= Recentre;
+  FView.OnLog:=
+    procedure(const pText: string)
+    begin
+      DebugLog(LOG_PREFIX + pText);
+    end;
   GChartFrame:= Self;
 end;
 
 destructor TDragLintChartFrame.Destroy;
 begin
   if GChartFrame = Self then GChartFrame:= nil;
-  if FHost <> nil then FHost.KillHost;  { the panel does it too; explicit, so no host outlives the window }
-  FTabs.Free;
-  FUnshown.Free;
-  inherited Destroy;
-end;
-
-procedure TDragLintChartFrame.SetStatus(const pText: string);
-begin
-  FStatus.Caption:= pText;
-  FStatus.Visible:= pText <> '';
-end;
-
-function TDragLintChartFrame.ActiveBundle: string;
-begin
-  if not FTabs.Activate(FTabs.ActiveId, Result) then Result:= '';
-end;
-
-procedure TDragLintChartFrame.NavigateTo(const pBundle: string);
-begin
-  if FHost.Send(EncodeNavigate(pBundle)) then Exit;
-  DebugLog(LOG_PREFIX + 'the viewer did not take ' + pBundle + '; opened in the browser');
-  OpenInBrowser(BundleIndexHtml(pBundle));
-end;
-
-procedure TDragLintChartFrame.PostTabs;
-begin
-  FHost.Send(EncodePagePost(FTabs.TabsJson));
+  inherited Destroy;  { frees FView, which ends the viewer }
 end;
 
 procedure TDragLintChartFrame.ShowBundle(const pBundle, pTitle: string; pMode: TChartTabMode; const pInFile: string);
 begin
   if pInFile <> '' then FInFile:= pInFile;
-  if pMode = ctmCurrent then FTabs.ReplaceActive(pBundle, pTitle) else FTabs.Add(pBundle, pTitle);
-  case FHost.State of
-    chsIdle:
-      begin
-        FUnshown.Add(BundleIndexHtml(pBundle));
-        if not FLaunchTimer.Enabled then
-        begin
-          SetStatus('Starting the chart viewer...');
-          FLaunchTimer.Enabled:= True;
-        end;
-      end;
-    chsStarting:
-      FUnshown.Add(BundleIndexHtml(pBundle));  { HandleEmbedded navigates to the active tab once docked }
-    chsEmbedded:
-      NavigateTo(pBundle);
-  end;
+  FView.ShowBundle(pBundle, pTitle, pMode);
 end;
 
-procedure TDragLintChartFrame.HandleLaunchTimer(Sender: TObject);
-var
-  Exe: string;
+procedure TDragLintChartFrame.OpenSource(const pFile: string; pLine: Integer);
 begin
-  FLaunchTimer.Enabled:= False;
-  Exe:= FindViewHostExe;
-  if Exe = '' then
-  begin
-    SetStatus(VIEW_HOST_EXE + ' was not found beside the plugin or the engine; the chart opened in your browser.');
-    FallBackToBrowser;
-    Exit;
-  end;
-  FLaunchedBundle:= ActiveBundle;
-  DebugLog(LOG_PREFIX + 'launch ' + Exe + ' for ' + FLaunchedBundle);
-  if not FHost.Launch(Exe, FLaunchedBundle, GetCurrentProcessId) then
-  begin
-    SetStatus(Format('%s could not be started (error %d); the chart opened in your browser.',
-      [VIEW_HOST_EXE, FHost.LastLaunchError]));
-    FallBackToBrowser;
-  end;
+  if not SendOpenSource(pFile, pLine) then
+    DebugLog(Format(LOG_PREFIX + 'open %s:%d not delivered (open-source pipe not listening?)', [pFile, pLine]));
 end;
 
-procedure TDragLintChartFrame.HandleEmbedded(Sender: TObject);
+procedure TDragLintChartFrame.Recentre(const pQuestion, pTarget: string);
 begin
-  FUnshown.Clear;
-  SetStatus('');
-  DebugLog(LOG_PREFIX + 'viewer docked');
-  { a chart asked while the host was starting: show the active tab now (the strip follows on its "ready") }
-  var B: string:= ActiveBundle;
-  if (B <> '') and not SameText(B, FLaunchedBundle) then NavigateTo(B);
-end;
-
-procedure TDragLintChartFrame.FallBackToBrowser;
-begin
-  for var Html: string in FUnshown do OpenInBrowser(Html);
-  FUnshown.Clear;
-  FTabs.Free;  { those charts live in the browser now }
-  FTabs:= TChartTabs.Create;
-end;
-
-procedure TDragLintChartFrame.HandleHostExit(Sender: TObject; pExitCode: Cardinal);
-var
-  Kind: TViewHostExit;
-begin
-  Kind:= ClassifyViewHostExit(pExitCode);
-  DebugLog(Format(LOG_PREFIX + 'viewer ended, exit %d', [pExitCode]));
-  if FUnshown.Count > 0 then
-  begin
-    { it never docked: everything it was given goes to the browser }
-    SetStatus(ViewHostExitMessage(pExitCode));
-    if ViewHostExitFallsBack(Kind) then FallBackToBrowser else FUnshown.Clear;
-  end
-  else
-    SetStatus(if Kind = vheClosed then 'The chart viewer was closed; the next chart starts it again.'
-      else Format('The chart viewer ended (exit code %d); the next chart starts it again.', [pExitCode]));
-end;
-
-procedure TDragLintChartFrame.HandleWindowRecreated(Sender: TObject);
-begin
-  { a dock / undock / style change gave the panel a new window and closed the viewer with the old one: start it
-    again on the active tab; its page "ready" redraws the strip from FTabs }
-  var B: string:= ActiveBundle;
-  DebugLog(LOG_PREFIX + 'panel window recreated; restarting the viewer on ' + B);
-  if B = '' then Exit;
-  FUnshown.Add(BundleIndexHtml(B));
-  SetStatus('Restarting the chart viewer...');
-  FLaunchTimer.Enabled:= True;
-end;
-
-procedure TDragLintChartFrame.HandleChartEvent(Sender: TObject; const pEvent: TChartEvent);
-var
-  B: string;
-begin
-  case pEvent.Kind of
-    cekOpen:
-      if not SendOpenSource(pEvent.FileName, pEvent.Line) then
-        DebugLog(Format(LOG_PREFIX + 'open %s:%d not delivered (open-source pipe not listening?)',
-          [pEvent.FileName, pEvent.Line]));
-    cekRecentre:
-      begin
-        DebugLog(Format(LOG_PREFIX + 'recentre %s on %s', [pEvent.Question, pEvent.Target]));
-        if Assigned(GRecentre) then GRecentre(pEvent.Question, pEvent.Target, FInFile);
-      end;
-    cekTab:
-      if FTabs.Activate(pEvent.Id, B) then NavigateTo(B);
-    cekCloseTab:
-      if FTabs.Close(pEvent.Id, B) then
-      begin
-        if B <> '' then NavigateTo(B) else PostTabs;
-      end;
-    cekReady:
-      PostTabs;  { the page's listener is up: draw the strip }
-    cekLoaded:
-      if FTabs.ActivateByUrl(pEvent.Text) then PostTabs;  { back / forward may land on another tab's chart }
-    cekNavFail:
-      DebugLog(Format(LOG_PREFIX + 'navigation failed (status %d): %s', [pEvent.Status, pEvent.Text]));
-    cekHostError:
-      DebugLog(LOG_PREFIX + 'viewer refused a command: ' + pEvent.Text);
-  end;
+  if Assigned(GRecentre) then GRecentre(pQuestion, pTarget, FInFile);
 end;
 
 { ---- free watcher ----------------------------------------------------------- }
@@ -447,7 +285,7 @@ var
 begin
   if not Supports(BorlandIDEServices, INTAServices, NTA) then
   begin
-    OpenInBrowser(BundleIndexHtml(pBundle));
+    OpenPageInBrowser(BundleIndexHtml(pBundle));
     Exit;
   end;
   if not GChartRegistered then
@@ -470,7 +308,7 @@ begin
   if GChartFrame = nil then
   begin
     DebugLog(LOG_PREFIX + 'no chart frame after CreateDockableForm; opened in the browser');
-    OpenInBrowser(BundleIndexHtml(pBundle));
+    OpenPageInBrowser(BundleIndexHtml(pBundle));
     Exit;
   end;
   GChartFrame.ShowBundle(pBundle, pTitle, pMode, pInFile);

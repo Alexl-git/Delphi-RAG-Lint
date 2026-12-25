@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260OrmTzDdl26.AddedColumnKeepsZone
+TDLV260OrmTzDdl26.ColumnOfDomainKeepsZone
+TDLV260OrmTzDdl26.ControlMs1NoFalseWarning
+TDLV260OrmTzDdl26.ControlNothingUnknown
+TDLV260OrmTzDdl26.ControlWithoutZoneUnchanged
+TDLV260OrmTzDdl26.DirectColumnKeepsZone
+TDLV260OrmTzDdl26.DomainKeepsZone
+TDLV260OrmTzDdl26.RegenLoopIsStable
+TDLV260OrmTzDdl26.TimeKeepsZone
+TDLV260OrmTzDdl26.UnknownTypeWordsAreListed
+TDLV260OrmTzDdl26.WriterAndReaderAreStable

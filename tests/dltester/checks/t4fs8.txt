@@ -1,0 +1,458 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck
+	.N1 CONTROL: an OLDER stamp still gets the re-derive advice
+	.N1 a note about the resolver is printed
+	.N1 it calls the index NEWER
+	.N1 it does NOT advise re-deriving with --resolve-only
+	.R0 exit 0
+	.R0 no refusal
+	.R0 stamp unchanged
+	.R1 --force-reparse REFUSES (exit 2)
+	.R1 --force-reparse did NOT announce a re-derive
+	.R1 --force-reparse file byte-identical
+	.R1 --force-reparse names the database's resolver version
+	.R1 --force-reparse names the engine's resolver version
+	.R1 --force-reparse precondition: planted stamp is in the main file
+	.R1 --force-reparse says it refused
+	.R1 --force-reparse stamp still the NEWER one
+	.R1 --rebuild REFUSES (exit 2)
+	.R1 --rebuild did NOT announce a re-derive
+	.R1 --rebuild file byte-identical
+	.R1 --rebuild names the database's resolver version
+	.R1 --rebuild names the engine's resolver version
+	.R1 --rebuild precondition: planted stamp is in the main file
+	.R1 --rebuild says it refused
+	.R1 --rebuild stamp still the NEWER one
+	.R1 --resolve-only REFUSES (exit 2)
+	.R1 --resolve-only did NOT announce a re-derive
+	.R1 --resolve-only file byte-identical
+	.R1 --resolve-only names the database's resolver version
+	.R1 --resolve-only names the engine's resolver version
+	.R1 --resolve-only precondition: planted stamp is in the main file
+	.R1 --resolve-only says it refused
+	.R1 --resolve-only stamp still the NEWER one
+	.R1 REFUSES (exit 2)
+	.R1 did NOT announce a re-derive
+	.R1 file byte-identical
+	.R1 names the database's resolver version
+	.R1 names the engine's resolver version
+	.R1 precondition: planted stamp is in the main file
+	.R1 says it refused
+	.R1 stamp still the NEWER one
+	.R2 REFUSES (exit 2)
+	.R2 file byte-identical
+	.R2 precondition: a lexical trap exists in one direction or the other
+	.R3 exit 0
+	.R3 no refusal text
+	.R3 re-derive announced
+	.R3 stamp is now the engine version
+	.R4 exit 0
+	.R4 no refusal
+	.R4 stamp written
+	.R5 exits non-zero
+	.R5 file byte-identical
+	.R5 names both versions
+	.R5 precondition: the manifest section built
+	.R5 stamp still the NEWER one
+	.V0 info --json reports the resolver version
+	.V1 fixture index exits 0
+	.V2 fixture has NO pending -wal
+	.V3 fixture resolver stamp carries the engine resolver version
+@TDLT4fs8IndexNeverDowngradesTest.T1IndexNeverDowngradesCheck
+	.R0 exit 0
+	.R0 no re-parse announced
+	.R0 stamp unchanged
+	.R1 --force-reparse REFUSES (exit 2)
+	.R1 --force-reparse did NOT announce a re-parse
+	.R1 --force-reparse file byte-identical
+	.R1 --force-reparse names the database's version
+	.R1 --force-reparse names the engine's version
+	.R1 --force-reparse precondition: planted stamp is in the main file
+	.R1 --force-reparse says it refused
+	.R1 --force-reparse stamp still the NEWER one (refused, not 'nothing happened')
+	.R1 --rebuild REFUSES (exit 2)
+	.R1 --rebuild did NOT announce a re-parse
+	.R1 --rebuild file byte-identical
+	.R1 --rebuild names the database's version
+	.R1 --rebuild names the engine's version
+	.R1 --rebuild precondition: planted stamp is in the main file
+	.R1 --rebuild says it refused
+	.R1 --rebuild stamp still the NEWER one (refused, not 'nothing happened')
+	.R1 REFUSES (exit 2)
+	.R1 did NOT announce a re-parse
+	.R1 file byte-identical
+	.R1 names the database's version
+	.R1 names the engine's version
+	.R1 precondition: planted stamp is in the main file
+	.R1 says it refused
+	.R1 stamp still the NEWER one (refused, not 'nothing happened')
+	.R2 REFUSES (exit 2) -- a string comparison would have let this through
+	.R2 file byte-identical
+	.R2 precondition: found a version that sorts BELOW the engine as a string yet is numerically ABOVE it
+	.R2 stamp still the trap version
+	.R3 exit 0
+	.R3 no refusal text
+	.R3 re-parse announced
+	.R3 stamp is now the engine version (the write happened)
+	.R4 REFUSES (exit 2)
+	.R4 file byte-identical
+	.R4 names both schema versions
+	.R4 schema_version still the newer one
+	.R5 did NOT announce a re-parse
+	.R5 exits non-zero
+	.R5 file byte-identical
+	.R5 names both versions
+	.R5 precondition: the manifest section built
+	.R5 stamp still the NEWER one
+	.V0 info --json reports the extractor version
+	.V1 fixture index exits 0
+	.V2 fixture has NO pending -wal (checkpointed by the run)
+	.V3 fixture stamp carries the engine extractor version
+	.V4 fixture carries a numeric schema_version
+	.V5 fixture is POPULATED (files rows > 0), not merely present
+	.run_index_never_downgrades
+@TDLT4fs8InfoIndexNewerThanEngineTest.T1InfoNewerCheck
+	.CONTROL: an untouched index is current
+	.CONTROL: extractor OLDER than the engine is still reparse-owed
+	.CONTROL: resolver OLDER than the engine is still resolve-owed
+	.extractor NEWER than the engine -> verdict index-newer (not reparse-owed)
+	.extractor NEWER: indexer_newer=true, indexer_stale=false
+	.extractor NEWER: the remedy says to use a newer engine and does not advise a re-parse
+	.resolver NEWER than the engine -> verdict index-newer (not resolve-owed)
+	.resolver NEWER: resolver_newer=true, resolver_stale=false
+	.resolver NEWER: the remedy says to use a newer engine and never advises --resolve-only
+	.run_info_index_newer_than_engine
+@TDLT4fs8JsonErrorStdoutTest.T1JsonErrorCheck
+	.butterfly --format json: stdout empty or JSON
+	.call-path --json: stdout empty or JSON
+	.callgraph --json: stdout empty or JSON
+	.context --format json: stdout empty or JSON
+	.control: butterfly --format json still SAYS it on stderr
+	.control: call-path without --json still prints the diagnostic on stdout
+	.control: callgraph without --json still prints the diagnostic on stdout
+	.control: context --format json still SAYS it on stderr
+	.control: doc-drift without --json still prints the diagnostic on stdout
+	.control: find-callees without --json still prints the diagnostic on stdout
+	.control: find-unit, already in uses without the JSON flag still prints it on stdout
+	.control: find-unit, no --name without the JSON flag still prints it on stdout
+	.control: find-unit, unresolvable name without the JSON flag still prints it on stdout
+	.control: hover --format json still SAYS it on stderr
+	.control: impact, no --qname without the JSON flag still prints it on stdout
+	.control: lint, no path without the JSON flag still prints it on stdout
+	.control: lint, path missing without the JSON flag still prints it on stdout
+	.control: outline --format json on an indexed unit is non-empty JSON
+	.control: outline --json, file in no index without the JSON flag still prints it on stdout
+	.control: outline, file in no index without the JSON flag still prints it on stdout
+	.control: outline, no --in without the JSON flag still prints it on stdout
+	.control: proptree --format json still SAYS it on stderr
+	.control: proptree without --json still prints the diagnostic on stdout
+	.control: query type-usage, --in missing without the JSON flag still prints it on stdout
+	.control: query type-usage, --names-file missing without the JSON flag still prints it on stdout
+	.control: query type-usage, no --in without the JSON flag still prints it on stdout
+	.control: query type-usage, no --names without the JSON flag still prints it on stdout
+	.control: query unit-usage --json on an indexed unit is non-empty JSON
+	.control: query unit-usage, --in missing without the JSON flag still prints it on stdout
+	.control: query unit-usage, no --unit without the JSON flag still prints it on stdout
+	.control: query unit-usage, unit in no index without the JSON flag still prints it on stdout
+	.control: reverse-calltree --format json, not found without the JSON flag still prints it on stdout
+	.control: reverse-calltree --json, not found without the JSON flag still prints it on stdout
+	.control: reverse-calltree, no --qname without the JSON flag still prints it on stdout
+	.control: shared-unit, file missing without the JSON flag still prints it on stdout
+	.control: shared-unit, no --in without the JSON flag still prints it on stdout
+	.control: slice --format json still SAYS it on stderr
+	.control: surface --format json still SAYS it on stderr
+	.control: the JSON test rejects a planted plain-text line
+	.control: wiring, no --qname without the JSON flag still prints it on stdout
+	.doc-drift --json: stdout empty or JSON
+	.find-callees --json: stdout empty or JSON
+	.find-unit --json, already in uses: stdout is exactly [] and exit 0
+	.find-unit, already in uses --json: stdout empty or JSON
+	.find-unit, already in uses: the diagnostic is still SAID, on stderr
+	.find-unit, no --name --json: stdout empty or JSON
+	.find-unit, no --name: the diagnostic is still SAID, on stderr
+	.find-unit, unresolvable name --json: stdout empty or JSON
+	.find-unit, unresolvable name: the diagnostic is still SAID, on stderr
+	.fixture premise: the already-in-uses unit uses DRagLint.Hover.Renderer
+	.hover --format json: stdout empty or JSON
+	.impact, no --qname --format json: stdout empty or JSON
+	.impact, no --qname: the diagnostic is still SAID, on stderr
+	.lint, no path --json: stdout empty or JSON
+	.lint, no path: the diagnostic is still SAID, on stderr
+	.lint, path missing --json: stdout empty or JSON
+	.lint, path missing: the diagnostic is still SAID, on stderr
+	.outline --json prints what --format json prints (non-empty JSON)
+	.outline --json, file in no index --json: stdout empty or JSON
+	.outline --json, file in no index: the diagnostic is still SAID, on stderr
+	.outline, file in no index --format json: stdout empty or JSON
+	.outline, file in no index: the diagnostic is still SAID, on stderr
+	.outline, no --in --format json: stdout empty or JSON
+	.outline, no --in: the diagnostic is still SAID, on stderr
+	.proptree --format json: stdout empty or JSON
+	.proptree --json: stdout empty or JSON
+	.query type-usage, --in missing --json: stdout empty or JSON
+	.query type-usage, --in missing: the diagnostic is still SAID, on stderr
+	.query type-usage, --names-file missing --json: stdout empty or JSON
+	.query type-usage, --names-file missing: the diagnostic is still SAID, on stderr
+	.query type-usage, no --in --json: stdout empty or JSON
+	.query type-usage, no --in: the diagnostic is still SAID, on stderr
+	.query type-usage, no --names --json: stdout empty or JSON
+	.query type-usage, no --names: the diagnostic is still SAID, on stderr
+	.query unit-usage, --in missing --json: stdout empty or JSON
+	.query unit-usage, --in missing: the diagnostic is still SAID, on stderr
+	.query unit-usage, no --unit --json: stdout empty or JSON
+	.query unit-usage, no --unit: the diagnostic is still SAID, on stderr
+	.query unit-usage, unit in no index --json: stdout empty or JSON
+	.query unit-usage, unit in no index: the diagnostic is still SAID, on stderr
+	.reverse-calltree --format json, not found --format json: stdout empty or JSON
+	.reverse-calltree --format json, not found: the diagnostic is still SAID, on stderr
+	.reverse-calltree --json, not found --json: stdout empty or JSON
+	.reverse-calltree --json, not found: the diagnostic is still SAID, on stderr
+	.reverse-calltree, no --qname --json: stdout empty or JSON
+	.reverse-calltree, no --qname: the diagnostic is still SAID, on stderr
+	.reverse-calltree: unresolved qname exits 1 (not found), not 2
+	.shared-unit, file missing --json: stdout empty or JSON
+	.shared-unit, file missing: the diagnostic is still SAID, on stderr
+	.shared-unit, no --in --json: stdout empty or JSON
+	.shared-unit, no --in: the diagnostic is still SAID, on stderr
+	.slice --format json: stdout empty or JSON
+	.surface --format json: stdout empty or JSON
+	.wiring, no --qname --format json: stdout empty or JSON
+	.wiring, no --qname: the diagnostic is still SAID, on stderr
+@TDLT4fs8LintAllOutputJsonGuardTest.T1LintAllOutputCheck
+	.--json --output creates the file
+	.POSITIVE CONTROL: --json alone creates no file
+	.POSITIVE CONTROL: --json alone prints the array on stdout
+	.stdout is empty when --output is given
+	.text mode --output still writes the report file
+	.the file holds a parseable JSON document
+@TDLT4fs8LintConfigFileAnchorTest.T1ConfigAnchorCheck
+	.C1 a config beside the FILE is honoured from an unrelated cwd
+	.C2 CONTROL: with the config REMOVED, the same run reports the rule again
+	.C3 the config disables ONLY the rule it names
+@TDLT4fs8LintFileFlowMatchesLintallTest.T1FileFlowCheck
+	.lint <file> does not report the record local (needs the store)
+	.lint <file> still reports the genuinely unassigned local
+	.lint-all does not report the record local
+	.lint-all still reports the genuinely unassigned local
+	.the two verbs agree on the genuine defect
+	.the two verbs agree on the record local
+@TDLT4fs8LintOwnRootsTest.T1OwnRootsCheck
+	.POSITIVE CONTROL: the bare run produced findings at all
+	.clone found when included
+	.declared root included
+	.empty ownRoots exits 2
+	.empty ownRoots explains
+	.fixture indexed
+	.manifest fallback: --lint-third-party restores vendor sibling
+	.manifest fallback: skip line present
+	.manifest fallback: vendor sibling skipped
+	.manifest-fallback fixture indexed
+	.no clone across the boundary
+	.own-roots selftest
+	.scan excludes vendor
+	.skip NAMES the root
+	.skip block in REPORT FILE names the root
+	.skip line present
+	.skip line present in REPORT FILE
+	.store rule fires on our own dead export
+	.store rule fires on vendor when included
+	.store rule silent on vendor dead export
+	.third-party flag re-includes
+@TDLT4fs8LintProjectDbResolutionTest.T1ProjectDbResolutionCheck
+	.AppA index exists
+	.AppB auto-resolved count == explicit --db count
+	.AppB auto-resolved run is NOT empty
+	.AppB index exists
+	.AppB run drops UnitA
+	.AppB run keeps UnitB
+	.auto-resolved count == explicit --db count
+	.auto-resolved run emitted parseable JSON
+	.auto-resolved run is NOT empty
+	.auto-resolved run reports AppA's own units
+	.auto-resolved run reports nothing from the OTHER project
+	.banner reports a non-zero scanned-file count
+	.bare `lint <file>` emitted parseable JSON
+	.bare run does NOT match the wrong index
+	.bare run does not report a schema mismatch (i.e. it opened a current index)
+	.bare run finding count == explicit --db count
+	.fixture has UnitA.pas to lint
+	.reference (explicit --db) run is NOT empty (else the match is vacuous)
+	.reference run emitted parseable JSON
+	.reference run finds something (a 0 baseline proves nothing)
+	.the two indexes DO give different answers (case 4 can discriminate)
+@TDLT4fs8LintWalkScopeGuardTest.T1WalkScopeCheck
+	.4a LOCKED NON-MEMBER: the walk never opened it (no SKIP line)
+	.4b and the in-closure finding is still reported
+	.4c POSITIVE CONTROL: locking a MEMBER does produce a SKIP line
+	.EXPLICIT: and nothing is reported as skipped
+	.EXPLICIT: pointing at the very same file DOES offer the fix
+	.REPORT: and the skip is NAMED, not silent
+	.REPORT: the in-closure file IS still reported
+	.REPORT: the out-of-closure file is NOT reported
+	.SETUP: InClosure.pas IS in the compile closure
+	.SETUP: OutOfClosure.pas is NOT in the closure
+	.WALK: NO edit is produced for the out-of-closure unit
+	.WALK: an edit is still produced for the in-closure unit
+	.WALK: and it names the file it skipped
+	.WALK: the fixable count reflects the SCOPED set
+	.WALK: the skip is REPORTED, not silent
+@TDLT4fs8LintallExcludePathsTest.T1ExcludePathsCheck
+	.LIVE CONTROL: the owned pair still reports it in the same run
+	.LIVE CONTROL: the owned reader still reports it in the same run (global-only-uses-edge)
+	.LIVE CONTROL: the owned reader still reports it in the same run (uses-global-census)
+	.POSITIVE CONTROL: the vendored pair reports it when NOT excluded
+	.POSITIVE CONTROL: the vendored reader reports it when NOT excluded (global-only-uses-edge)
+	.POSITIVE CONTROL: the vendored reader reports it when NOT excluded (uses-global-census)
+	.no duplicate-global-decl survives against an excluded path
+	.no finding is reported against an excluded path
+	.no global-only-uses-edge survives against an excluded path
+	.no uses-global-census survives against an excluded path
+	.owned file still produces project-wide findings with exclude_paths set
+	.the run still says what it skipped
+	.uVendor is indexed (so excluding it is a real decision)
+	.vendored file produces project-wide findings when NOT excluded
+@TDLT4fs8LintallJsonStdoutCleanTest.T1JsonStdoutCheck
+	.control: text mode does not parse as JSON (the parse check can fail)
+	.control: text mode still reports progress on stderr
+	.lint <file> --json: stdout parses
+	.lint-all --db --json: merged streams parse as JSON
+	.lint-all --db --json: no 'lint-all:' text on stdout
+	.lint-all --db --json: stderr is empty on the success path
+	.lint-all --db --json: stdout has findings (control)
+	.lint-all --db --json: stdout non-empty
+	.lint-all --db --json: stdout parses as JSON
+	.lint-all --db --json: stdout starts with [ and ends with ]
+	.lint-all --format json: merged streams parse as JSON
+	.lint-all --format json: no 'lint-all:' text on stdout
+	.lint-all --format json: stderr is empty on the success path
+	.lint-all --format json: stdout has findings (control)
+	.lint-all --format json: stdout non-empty
+	.lint-all --format json: stdout parses as JSON
+	.lint-all --format json: stdout starts with [ and ends with ]
+	.lint-all --project --json: merged streams parse as JSON
+	.lint-all --project --json: no 'lint-all:' text on stdout
+	.lint-all --project --json: stderr is empty on the success path
+	.lint-all --project --json: stdout has findings (control)
+	.lint-all --project --json: stdout non-empty
+	.lint-all --project --json: stdout parses as JSON
+	.lint-all --project --json: stdout starts with [ and ends with ]
+	.lint-project --json: no 'lint-all:' text on stdout
+	.lint-project --json: stdout non-empty
+	.lint-project --json: stdout parses as JSON
+	.lint-project --json: stdout starts with [ and ends with ]
+@TDLT4fs8LintallReportInCwdGuardTest.T1ReportInCwdCheck
+	.R1 the report is in <temp>\drag-lint\reports\rep
+	.R2 nothing was written in the current directory
+	.R2b nothing was written beside the DB
+	.R3 CONTROL: --output writes exactly there
+	.R4 --report <path> writes exactly there
+@TDLT4fs8LintallUnanchoredNoteTest.T1UnanchoredNoteCheck
+	.A2: ad-hoc DB, project file here -- anchored to it: no unscoped NOTE
+	.A2: ad-hoc DB, project file here -- the outside file is skipped
+	.A: unanchored project DB -- NOTE names the --project remedy
+	.A: unanchored project DB -- NOTE says no ownership scoping
+	.B: with --project -- no unscoped NOTE
+	.B: with --project -- the outside file is skipped (scoping is live)
+	.C: folder-scan DB -- no unscoped NOTE
+@TDLT4fs8MarkerUnusedSharedClosureTest.T1SharedClosureCheck
+	.0. sanity: both DBs exist
+	.0b. sanity: duplicate-code fires on thing.pas under B (no marker yet)
+	.0c. sanity: a dl:ok duplicate-code marker was written
+	.1. sanity: under B the duplicate-code finding is suppressed (marker live, not reported unused)
+	.2. FIX: under A the shared-unit marker is NOT reported unused
+	.3. CONTROL: unshared solo.pas marker with no finding is still reported unused (A)
+	.4. CONTROL: AST-rule marker on a shared unit is still judged and reported unused (A)
+@TDLT4fs8MenuDriftAppTest.T1MenuDriftAppCheck
+	.baseline (app-menu implies --with-dfm): exit 0, 0/0/0
+	.caption change: exit 1, missing=1 with renamed?
+	.dynamic: exit 0, missing=0, dynamic-caption note
+	.entry deleted: exit 1, unregistered=1 (Main menu > Setup > Users)
+	.item linked 3x, QAT link unregistered: exactly that path
+	.moved: exit 1, moved=1, nothing else
+	.registry found at <project>\_D-RAG\menu-registry without --registry
+	.skeleton is an app-menu surface with the form
+	.surfaces of another form: all 12 live leaves unregistered, 12 missing
+	.unseeded registry: exit 0, 0/0/0
+@TDLT4fs8MenuDriftGuardTest.T1MenuDriftGuardCheck
+	.control 1: entry deleted -> exit 1, exactly one UNREGISTERED
+	.control 2: caption changed -> exit 1, exactly one MISSING with renamed?
+	.control 3: parent changed -> exit 1, exactly one MOVED
+	.control 4: helper renamed -> exit 0, no drift
+	.control 5: dynamic caption -> exit 0, missing=0, notes = baseline + 1
+	.negative control: unseeded -> exit 0, missing=0 unregistered=0 moved=0
+	.real: the plugin menu matches the registry (menu-drift exit 0)
+	.run_menu_drift_guard
+	.stale control: touched unit -> exit 3 + stale message
+@TDLT4fs8MenuTreeDxbarTest.T1MenuTreeCheck
+	.NOTE dynamic caption
+	.NOTE sub-item without traced items names 'Recent Views'
+	.NOTE unlinked bar item btnOrphan
+	.Pick Layout (field, filled in another method) is a submenu with Compact Layout
+	.Pick View (passed to AddViews) holds the caller class's Flat View, not TGridMenu9.AddViews
+	.Presets inserted at 0 into Bars[0], kind submenu, derived
+	.Setup submenu: item,separator,item (BeginGroup)
+	.TGridMenu9.popGridMenu children: item,separator,submenu
+	.TGridMenu9.popGridMenu: identPath = uGridPopups9.pas
+	.TTreeMenu9.popGridMenu children: item,submenu,header
+	.a .dfm changed since indexing -> exit 3, names the .dfm
+	.barHome children: header (TdxBarStatic), item
+	.barLists children: item,separator,item,item
+	.barLists root: form + identPath = the .dfm
+	.external roots: popGridMenu9 + one per class for the popGridMenu field (form links grafted)
+	.flag off: no dfm roots
+	.flag off: popGrid and barLists are external roots (form fields: keyed TfrmMain9.<field>)
+	.golden has rows
+	.json exits 0 and parses
+	.menu-tree --help lists --with-dfm
+	.menu-tree --with-dfm --format paths exits 0
+	.no external root left for the sub-item field
+	.paths equal expected-paths.txt cell by cell
+	.popGridMenu9 children: submenu,separator,item
+	.positive control: a one-cell golden edit is reported
+	.same-named handler resolves in the item's own class (TTreeMenu9.DoExport)
+	.the sub-item note fires once (not for Pick Layout / Pick View / Select Layout)
+@TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck
+	.K: "_comment" survives
+	.K: "scan" survives
+	.K: section "_note" survives
+	.K: settings.futureKnob survives
+	.N: no defaulted key is added
+	.N: settings.maxJobs keeps its value
+	.P: migrate-dbs --apply exit 0
+	.P: the DB moved to the project's _D-RAG folder
+	.P: the section's "db" key is gone (the migrated path DID change)
+	.fixture: the DB to migrate was built
+@TDLT4fs8NoEngineBesideBplTest.T1NoEngineCheck
+	.files scanned
+	.negative control: a REM/comment mentioning the path is not a copy
+	.no script stages an engine into a 32-bit engine location
+	.nothing auto-pulls an engine from a staging directory
+	.positive control: auto-pull detector fires
+	.positive control: stage-copy detector fires
+@TDLT4fs8NoPythonGuardTest.T1NoPythonCheck
+	.negative control: comment / message mentions are allowed
+	.no file invokes python
+	.positive control: "& python -c 1" is reported
+@TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck
+	.A0 the outside member is NOT skipped
+	.A1 the NOTE names the missing declaration
+	.A2 and says it is untracked / absent in a worktree
+	.A3 and names the DEFAULTED root
+	.A4 and the count outside it
+	.A5 U2 is linted
+	.B1 no ownRoots note
+	.B2 U2 is scanned now (unused-local on Idle)
+	.C1 names the defaulted root in one line
+	.C2 and not the loud form (nothing was skipped)
+@TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck
+	.POSITIVE CONTROL: own file still reported
+	.POSITIVE CONTROL: vendor finding exists when included
+	.excluding every own root exits 2
+	.fixture indexed
+	.no excludeRoots -> vendor linted
+	.no finding anchored under the excluded root
+	.non-array excludeRoots exits 2
+	.non-array excludeRoots explains
+	.skip block names vendor
+	.skip line present

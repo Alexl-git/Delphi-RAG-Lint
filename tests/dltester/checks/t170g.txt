@@ -1,0 +1,52 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170gIndexActiveConfigTest.T1ActiveConfigCheck
+	.a OnlyInDebug=1
+	.a OnlyInRelease=0
+	.a fingerprint cfg=debug limb
+	.b summary line
+	.c OnlyInDebug=0
+	.c OnlyInRelease=1
+	.c announces fingerprint change
+	.c limb cfg=release
+	.d OnlyInDebug=1
+	.d OnlyInRelease=0
+	.d limb cfg=debug
+	.d same fingerprint as a
+	.e folder fingerprint has NO cfg limb
+	.f OnlyInDebug=1
+	.f literal cfg=<json> limb
+	.f source=delphilsp
+	.g defs digest changed
+	.g re-parse announced
+@TDLT170gIndexAllNoPruneTest.T1NoPruneCheck
+	.1a. Member2 has symbols
+	.1a. both members indexed
+	.1a. initial index --all exits 0
+	.1b. index --all --no-prune exits 0
+	.1c. --no-prune KEPT the out-of-scope file
+	.1c. and its symbols
+	.1d. the run REPORTED the would-be removal (dry look)
+	.1e. Member1 is untouched
+	.2a. index --all --recompile exits 0
+	.2b. its symbols went with it
+	.2b. no orphaned symbols
+	.2b. without --no-prune the out-of-scope file IS evicted
+	.3a. Member2 is back in the section
+	.3b. parallel index --all --no-prune exits 0
+	.3c. the child honoured --no-prune
+@TDLT170gLintallRuleEnablesTest.T1RuleEnablesCheck
+	.C1 bare lint-all reports findings (the run is alive)
+	.C2 bare lint-all does NOT report magic-literal (it still ships OFF)
+	.C3 lint <file> --rule magic-literal reports it (the contract lint-all must match)
+	.D4a lint-all --rule magic-literal reports magic-literal
+	.D4b and reports NOTHING else
+	.D4c the same finding lines as lint <file> --rule magic-literal
+	.D4d lint-all --rule float-equality-comparison reports it
+	.D4e and reports nothing else (the bare run had other rules to leak)
+@TDLT170gLintallRuleListNarrowsTest.T1RuleListCheck
+	.C0 CONTROL: a bare run executes many project rules
+	.C1 CONTROL: one named rule runs
+	.C1 one named rule runs no other project rule
+	.L0 CONTROL: both named rules run
+	.L1 a two-rule list runs no unnamed project rule

@@ -66,6 +66,10 @@ uses
   , DRagLint.V230.NilNoLeave // dl:unit DRagLint.V230.NilNoLeave accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V260.BareReraise // dl:unit DRagLint.V260.BareReraise accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V260.EqualsOverload // dl:unit DRagLint.V260.EqualsOverload accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V270.NilUse // dl:unit DRagLint.V270.NilUse accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V270.PropertyFields // dl:unit DRagLint.V270.PropertyFields accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V270.BareFree // dl:unit DRagLint.V270.BareFree accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V270.MemberHides // dl:unit DRagLint.V270.MemberHides accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.LoopJumps  // dl:ok uses-global-census@2a7d -- REVIEWED 2026-12-20 INT21: the rule id constant is how each bug-shape unit registers, as for its siblings
   ;
 
@@ -128,6 +132,10 @@ begin
   Add(RULE_NIL_TEST_NO_LEAVE, CheckNilNoLeave, 'Reference tested for nil, the branch does not leave, and it is dereferenced after', False);
   Add(RULE_BARE_RERAISE_OUTSIDE, CheckBareReraise, 'Bare raise outside every except handler: no exception to re-raise, fails at run time', False);
   Add(RULE_EQUALS_OVERLOAD_NOT_OVERRIDE, CheckEqualsOverload, 'Equals(T) declared without an override of Equals(TObject): the RTL never calls it', False);
+  Add(RULE_NIL_THEN_USED, CheckNilUse, 'Reference used where it is nil on every path: after X:= nil, in the then branch of X = nil', False);
+  Add(RULE_PROPERTY_FIELD_MISMATCH, CheckPropertyFields, 'Property reads one field and writes another one that belongs to a different property', False);
+  Add(RULE_BARE_FREE_IN_FINALLY, CheckBareFree, 'Free without a receiver in a finally section frees Self, the local object of the method is left', False);
+  Add(RULE_MEMBER_HIDES, CheckMemberHides, 'Field, method or property hides a member of the same name of an ancestor or of the class a helper extends', False);
 end;
 
 class procedure TV210BugShapeRules.Catalog(const ADecls: TList<TV151RuleDecl>);

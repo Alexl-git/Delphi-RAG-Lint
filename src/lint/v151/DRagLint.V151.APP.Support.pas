@@ -607,6 +607,7 @@ function ProgramSrcHasConsole(const ASrc: TAppSrc; const ADproj, APlatform, ACon
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , DRagLint.Preprocess.Profile  // DprojGroupChain
   ;
@@ -620,7 +621,7 @@ const
 function ReadAppSource(const APath: string): string;
 begin
   try
-    Result:= TFile.ReadAllText(APath);
+    Result:= TSourceFile.ReadAllText(APath);
   except
     on Exception do Result:= '';  { unreadable file: nothing to lint }
   end;

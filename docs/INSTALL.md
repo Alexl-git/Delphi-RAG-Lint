@@ -1,6 +1,7 @@
 # drag-lint -- Install & Index Setup
 
-drag-lint is a Delphi-native code index + IDE plugin: symbol-exact search, Find
+Code intelligence for Delphi: explains, checks, documents and refactors your projects.
+It is a Delphi-native code index with an IDE plugin: symbol-exact search, Find
 Usages, hover/completion, diagnostics, and a graph viewer -- all over a local
 SQLite index, no cloud, no Python/Node at runtime.
 

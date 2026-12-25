@@ -32,6 +32,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   System.RegularExpressions, System.Math, DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text,
   DRagLint.Charts.Dot;
@@ -252,7 +253,7 @@ begin
         Csv.AppendLine(Format('%s,%d,%d,%s,%s,%s', [U.Name, U.Ca, U.Ce, Num(U.Instability), Num(U.Abstractness), Num(U.Distance)]));
       end;
       Sb.AppendLine('}');
-      TDirectory.CreateDirectory(pOutDir);
+      CreateFolderIfMissing(pOutDir);
       TFile.WriteAllText(TPath.Combine(pOutDir, 'main_sequence_metrics.csv'), Csv.ToString, TEncoding.UTF8);
       var Msgs: TArray<string>;
       Result.Layout:= DotLayout(pArgs.Dot, Sb.ToString, pOutDir, 'main_sequence', Msgs);

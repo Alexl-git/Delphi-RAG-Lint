@@ -46,6 +46,7 @@ function ProjectMemberFiles(const pProject: string): TArray<string>;  // dl:ok u
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
     System.SysUtils
   , System.Classes
   , System.Generics.Collections
@@ -226,7 +227,7 @@ var
 begin
   Result:= nil;
   Dir:= ExtractFilePath(ExpandFileName(pProject));
-  Text:= TFile.ReadAllText(pProject);
+  Text:= TSourceFile.ReadAllText(pProject);
   if SameText(ExtractFileExt(pProject), '.dproj') then
   begin
     Pat:= '<DCCReference\s+Include="([^"]+)"';
@@ -722,7 +723,7 @@ begin
       Continue;
     end;
     try
-      Text:= TFile.ReadAllText(Path);
+      Text:= TSourceFile.ReadAllText(Path);
       Lines:= Text.Replace(#13, '').Split([#10]);
     except
       on Exception do Lines:= nil;
@@ -871,7 +872,7 @@ begin
   { 2.3 TFLIBSITE23: a file outside the project folder is a library / third-party source and is asked (DelphiLSP opens it with the project search path); a non-member inside the folder is still a typo. }
   if not pMembers.ContainsKey(Full.ToLower) and Full.ToLower.StartsWith(pProjDir.ToLower) then Exit('not a member unit of the project: ' + Full);
   try
-    Src:= TFile.ReadAllText(Full).Replace(#13, '').Split([#10]);
+    Src:= TSourceFile.ReadAllText(Full).Replace(#13, '').Split([#10]);
   except
     on E2: Exception do Exit('cannot read ' + Full + ': ' + E2.Message);
   end;
@@ -900,7 +901,7 @@ begin
   if not TFile.Exists(pOpts.SitesFile) then
     raise ETypeFactsUsage.Create('--sites-file not found: ' + pOpts.SitesFile);
   try
-    Lines:= TFile.ReadAllLines(pOpts.SitesFile);
+    Lines:= TSourceFile.ReadAllLines(pOpts.SitesFile);
   except
     on E: Exception do Exception.RaiseOuterException(ETypeFactsUsage.Create('cannot read --sites-file ' + pOpts.SitesFile + ': ' + E.Message));
   end;

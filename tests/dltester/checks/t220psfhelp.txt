@@ -1,0 +1,227 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck
+	.A every -Exe default names an engine of this tree; one that honours DRAGLINT_EXE falls back to both
+	.B both present: deployed wins
+	.B neither engine: GUARD BROKEN naming both paths, exit 1
+	.B only Debug build: it is chosen
+	.B registry guard carries the fallback block
+@TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck
+	.A staged exe + dll + castlib + rules
+	.B CONTROL: an existing deployed exe is left alone
+	.C CONTROL: no build, nothing staged
+	.E worktree: a staged exe that differs from the build is replaced by the build, even when it is NEWER
+	.F CONTROL: worktree with the build already staged -> nothing restaged
+	.G1 the build folder's drag-lint.json is NOT staged
+	.G2 worktree restage: exe replaced, the tracked manifest kept aside byte for byte
+	.H --keep-deployed-exe: a different engine in a worktree stays
+	.I worktree: a build stamp written later is staged beside the same exe
+	.J1 a staged engine asked for a project of the tracked manifest does not find it
+	.J2 CONTROL: with the tracked manifest the same engine finds it
+	.J3 preparing again keeps the tracked text
+	.J4 CONTROL: the manifest of a main checkout stays as it is
+@TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck
+	.Get-CaptionKey folds && and ...
+	.Get-HelpVerbList sees a planted verb line and not a continuation
+	.POSITIVE CONTROL: the set comparison is equal for equal sets and names a seeded difference
+	.Test-CaptionKeyMatch accepts a doc prefix of a live caption
+	.Test-CaptionKeyMatch rejects an unrelated key
+	.a Cmd152 command-unit caption is present (Cmd.FixMarker)
+	.a Reports catalog caption is present
+	.a real caption is present
+	.an invented caption is absent
+	.and they are not main-menu captions (-ExcludeDialogButtons)
+	.both harvests are non-trivial (verbs >= 20, captions >= 40)
+	.dialog buttons harvested apart (OK, Fix, Cancel)
+	.docs-sync exemptions TSV carries verb rows (control: fails when a verb row is missing)
+	.docs-sync no longer defines its own Get-CaptionKey
+	.docs-sync uses the shared harvest
+	.featuregen dump-live succeeds
+	.help verbs: the guards' harvest == featuregen's
+	.live captions harvested (>= 40)
+	.menu captions: the guards' harvest == featuregen's
+	.menu items assigned with .Caption := still are (control)
+	.synthetic: TButton (multi-var decl), TBitBtn (inline var) and TSpeedButton (.Create) captions are dialog buttons
+	.synthetic: a TMenuItem caption stays a menu caption (positive control)
+	.synthetic: and none of them is a menu caption
+	.without -ExcludeDialogButtons the docs-sync harvest is unchanged (buttons included)
+@TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck
+	.A: ... and it PASSES
+	.A: clean CRLF tree has a bare-CR check
+	.A: guard exit 0 on the clean tree
+	.B: bare CR mid-line -> the check FAILS
+	.B: guard exit 1
+	.B: the offender is named
+	.C: trailing bare CR (last byte) -> the check FAILS
+	.D: tracked offender, -Repo without a trailing backslash -> FAILS
+	.E: the same tree given WITH a trailing backslash -> FAILS too
+@TDLT220psfhelpEncodingGuardPs51ParityTest.Ps51ParityCheck
+	.P1 same verdict
+	.P2 same number of files scanned
+@TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck
+	.M5 CONTROL: an engine without a manifest beside it is used where it is
+	.M5 default copy runs
+	.M5 the copy has NO drag-lint.json (the planted manifest stays behind)
+	.SEM_FAILCRITICALERRORS set
+	.SEM_NOOPENFILEERRORBOX set
+	.build_draglint_win64.bat stages the engine through stage-engine.ps1 (tool refresh rides on it)
+	.copies DLLs, tool exes, castlib
+	.copies rules\
+	.copy passes the companion check
+	.docs-sync exemptions TSV is present (control: fails when its verb rows are missing)
+	.drag-lint.exe itself staged
+	.exe alone FAILS (positive control)
+	.full copy minus tree-sitter DLLs FAILS (positive control)
+	.full folder passes
+	.message names tree-sitter and sqlite3
+	.missing exe FAILS
+	.newer deployed drag_lint_graph.exe NOT downgraded
+	.no script copies drag-lint.exe without DLLs
+	.returns the copied exe path
+	.scanner accepts exe + dll copy
+	.scanner flags a synthetic exe-alone copy (positive control)
+	.skips *.bak*
+	.stage-engine exit 0
+	.stale drag-lint-config.exe refreshed
+	.stale drag-lint-config.exe refreshed from src\config\Win64\<Config> by default (no -ToolsSourceDir)
+	.the docs-sync guard validates the companions of its engine
+@TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck
+	.A build-output exe -> True
+	.A casts.castlib staged
+	.A changed rule refreshed
+	.A orphan rule removed
+	.A rules mirror equals source set
+	.A sqlite3.dll staged
+	.A tree-sitter dll staged
+	.B control: stale copy differs from source before the call
+	.C decoy exe (not the build output) -> False
+	.C decoy neighbours untouched
+	.D second call is idempotent
+@TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck
+	.--help does not claim a status tick
+	.--help says the plugin will not respawn, and who does the killing
+	.--resume exits 0
+	.README.md: does not overstate the verb as 'stop its/their children'
+	.README.md: says the plugin will not respawn
+	.README.md: the ide-release description was found
+	.an EMPTY sentinel reports NOT held
+	.an EXPIRED sentinel reports NOT held
+	.an UNPARSEABLE sentinel reports NOT held
+	.an absurd --seconds is clamped to an hour, not honoured
+	.and it reports a plausible remaining time
+	.and it said the target was locked rather than failing silently
+	.and the expired sentinel is tidied away
+	.and the hold is gone
+	.clearing a hold that does not exist is a success
+	.docs\AI-USAGE.md: does not overstate the verb as 'stop its/their children'
+	.docs\AI-USAGE.md: says the plugin will not respawn
+	.docs\AI-USAGE.md: the ide-release description was found
+	.docs\wiki\ide-release.md: does not overstate the verb as 'stop its/their children'
+	.docs\wiki\ide-release.md: says the plugin will not respawn
+	.docs\wiki\ide-release.md: the ide-release description was found
+	.ide-release exits 0
+	.it did not try to launch a fresh file that is not an executable image
+	.it is under %LOCALAPPDATA%, not %TEMP%
+	.it staged the file once the lock was released
+	.negative control: --status can still report TRUE
+	.positive control: correct text still passes both
+	.positive control: text missing "respawn" is rejected
+	.positive control: the OLD wording is rejected
+	.runtime output does not claim a status tick
+	.runtime output names the refusal and the killer
+	.the --help line for ide-release exists
+	.the hold is then observable
+	.the recovery finished rather than hanging
+	.the recovery script is present
+	.the sentinel actually exists on disk
+	.the sentinel file is removed too
+	.with nothing set, --status reports NOT held
+@TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck
+	.CLI .dproj present
+	.CONTROL: a sibling directory sharing the main root as a PREFIX is not remapped (W1)
+	.CONTROL: dropping 5% of the covered runners from the live counts fails the 95% floor (and would still pass a 70% floor)
+	.CONTROL: in the main checkout itself (no main root) a rooted literal is unchanged (W1)
+	.CONTROL: the floor is 95% -- 94 covered of 100 fails it, 95 of 100 meets it (2.3 INT23B)
+	.CONTROL: the live counts WITHOUT the twinned runners fall below the floor (the twins carry the coverage, 2.3 INT23B)
+	.a # inside a STRING LITERAL does not hide a following exe literal (K11)
+	.a # that really does start a comment still hides the rest of the line (K11)
+	.a line marked "# exe-freshness: absent" yields an EXEMPT literal (B-33 #6)
+	.a rooted literal in the MAIN checkout resolves to THIS checkout's copy from a worktree (W1)
+	.at least 95% of runners contribute a RESOLVED exe site (coverage floor; runners retired into a DLTester twin count as covered)
+	.code before a trailing comment counts, the comment after it does not (K11)
+	.every extracted exe literal resolves to a concrete path
+	.newest source file located
+	.no other resolved exe target is missing or stale
+	.run from a worktree, no resolved target lies in the MAIN checkout (W1)
+	.runners enumerated
+	.runners resolve at least one exe target
+	.search-path parse reads EVERY build configuration, not just the first (K5)
+	.source dirs read from the .dproj search path
+	.src\cli\Win64\Debug\drag-lint.exe exists (canonical build output)
+	.src\cli\Win64\Debug\drag-lint.exe is not older than the newest source file
+	.the battery starts every runner with the REPO ROOT as CWD (what makes a bare relative exe literal resolve here) (K10)
+	.the marker exempts its own line only, not the next one (positive control, B-33 #6)
+	.the marker inside a STRING does not exempt (positive control, B-33 #6)
+	.third_party\dll-win64\drag-lint.exe exists (canonical build output)
+	.third_party\dll-win64\drag-lint.exe is not older than the newest source file
+TDLT220psfhelpExeStampTest.ChangedContentIsNamed
+TDLT220psfhelpExeStampTest.EngineBuildWritesTheStamp
+TDLT220psfhelpExeStampTest.MissingOutputFolderIsMade
+TDLT220psfhelpExeStampTest.NewerFileTimeIsNoChange
+TDLT220psfhelpExeStampTest.StampOfAnotherExeIsIgnored
+@TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck
+	.helper: ordinary exit code gives no hint (negative control)
+	.run_busy_beat_guard is retired with frozen labels, not lost
+	.run_config_defaults_source_named is retired with frozen labels, not lost
+	.run_config_rule_key_scope is retired with frozen labels, not lost
+	.run_context_type_surface is retired with frozen labels, not lost
+	.run_convert_apply_backup_set is retired with frozen labels, not lost
+	.run_dpr_uses_ignores_comments is retired with frozen labels, not lost
+	.run_enum_bare_read_scoped is retired with frozen labels, not lost
+	.run_enum_read_inside_with is retired with frozen labels, not lost
+	.run_enum_scoped_decline is retired with frozen labels, not lost
+	.run_exception_class_naming is retired with frozen labels, not lost
+	.run_exception_unit_writer is retired with frozen labels, not lost
+	.run_find_callers_callback_reach is retired with frozen labels, not lost
+	.run_generate_test_stub_guard is retired with frozen labels, not lost
+	.run_hover_bundle_guard is retired with frozen labels, not lost
+	.run_implicit_self_inherited_cross_unit is retired with frozen labels, not lost
+	.run_index_halfread_guard is retired with frozen labels, not lost
+	.run_json_stdout_parses_on_stale_index is retired with frozen labels, not lost
+	.run_lint_duplicate_global_decl is retired with frozen labels, not lost
+	.run_lint_global_only_uses_edge is retired with frozen labels, not lost
+	.run_lint_project_scope_active_config_guard is retired with frozen labels, not lost
+	.run_lint_rule_narrows_checkers is retired with frozen labels, not lost
+	.run_lint_uses_global_census is retired with frozen labels, not lost
+	.run_lint_walk_scope_guard is retired with frozen labels, not lost
+	.run_lintall_infers_project_for_unit_not_in_dpr is retired with frozen labels, not lost
+	.run_lintall_json_stdout_clean is retired with frozen labels, not lost
+	.run_lintall_rule_enables is retired with frozen labels, not lost
+	.run_lsp_c15_server_fixes_guard is retired with frozen labels, not lost
+	.run_lsp_c9_preprocess_guard is retired with frozen labels, not lost
+	.run_lsp_full_rules_guard is retired with frozen labels, not lost
+	.run_lsp_loose_open_scaling_guard is retired with frozen labels, not lost
+	.run_lsp_missing_uses_code_action_guard is retired with frozen labels, not lost
+	.run_lsp_remove_unused_imports_code_action_guard is retired with frozen labels, not lost
+	.run_lsp_semantic_tokens_guard is retired with frozen labels, not lost
+	.run_lsp_semantic_tokens_lone_cr_guard is retired with frozen labels, not lost
+	.run_menu_drift_app is retired with frozen labels, not lost
+	.run_menu_tree_dxbar is retired with frozen labels, not lost
+	.run_menu_tree_guard is retired with frozen labels, not lost
+	.run_menu_tree_tests is retired with frozen labels, not lost
+	.run_ownroots_default_note is retired with frozen labels, not lost
+	.run_query_callers_shared_guard is retired with frozen labels, not lost
+	.run_repo_ownroots_tracked is retired with frozen labels, not lost
+	.run_resolution_kind is retired with frozen labels, not lost
+	.run_schema is retired with frozen labels, not lost
+	.run_serve_multidb_warning_guard is retired with frozen labels, not lost
+	.run_text_query_adhoc_db is retired with frozen labels, not lost
+	.run_unit_missing_from_uses is retired with frozen labels, not lost
+	.run_unit_usage_degrades is retired with frozen labels, not lost
+	.run_unused_unit_enum_values is retired with frozen labels, not lost
+	.run_unused_unit_helpers is retired with frozen labels, not lost
+	.run_usages_field_access is retired with frozen labels, not lost
+	.run_wiki_blocks is retired with frozen labels, not lost
+	.run_with_hiding_rule is retired with frozen labels, not lost
+TDLT220psfhelpParadoxRunnerGateTest.DefaultIsTheLoader
+TDLT220psfhelpParadoxRunnerGateTest.SkipsWhileTheLoadRuns

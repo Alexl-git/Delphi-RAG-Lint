@@ -43,5 +43,9 @@ Every text run ends with one line: `fix: N certain (applied|dry run), M possible
 - `local-var-casing` accepts a trailing underscore (`Name_`, `Text_`): the casing is judged on the stem.
 - `manual-min-max` writes `System.Math.Min(A, B)` qualified, so a `Min` of the unit itself can never take the call.
 
+## What changed in the rules for 2.7
+- `nil-comparison` is silent when the operand is a dynamic array: there `= nil` is the test for empty.
+- `local-var-casing` accepts `lName` in a unit where at least three locals and three quarters of all of them wear the `l` prefix.
+
 ## Reaching it in the IDE
 Fix all in project and Fix all in unit run the same batch: possible and suggestion rows are listed, not written. Fix it on one finding is a request.

@@ -4,8 +4,8 @@ unit DLT.T220psfhelp.ExeFreshnessGuard;
 /// <remarks>Runner checks -> tests, 1:1 (26 ids; the runner prints the two canonical-exe freshness lines twice, the twin ANDs both into one id, and
 /// one extra id covers a resolved target outside the two canonical exes). Pure Delphi: the scan of tests\run_*.ps1 for quoted ...\drag-lint.exe
 /// literals (block and line comments stripped, '# exe-freshness: absent' exemption), the
-/// resolution against the runner dir / repo root / main-checkout remap (W1), the .dproj search-path union (K5), and the mtime comparison are ported
-/// from the runner. 2.3 PSFHELP5 ruling (controller): the coverage floor (95 % since 2.3 INT23B, two controls) counts runners retired into a DLTester twin (a parity row
+/// resolution against the runner dir / repo root / main-checkout remap (W1), and the .dproj search-path union (K5) are ported
+/// from the runner; since 2.7 the freshness is judged by content (TExeStamp), by file time only for an exe without a build stamp. 2.3 PSFHELP5 ruling (controller): the coverage floor (95 % since 2.3 INT23B, two controls) counts runners retired into a DLTester twin (a parity row
 /// autotest__run_X whose file is gone) in numerator and denominator, so retiring a runner no longer lowers it. The twin judges the repo it runs in
 /// (DLTESTER_REPO): a stale exe there is the failure the guard exists for. Category t220psfhelp.</remarks>
 
@@ -44,7 +44,8 @@ uses
   System.Classes,
   System.Generics.Collections,
   System.RegularExpressions,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.T220psfhelp.ExeStamp;
 
 type
   TExeSite = record
@@ -199,10 +200,6 @@ begin
   if not SameText(ExcludeTrailingPathDelimiter(Cand), ExcludeTrailingPathDelimiter(pRepo)) then Result:= ExcludeTrailingPathDelimiter(Cand);
 end;
 
-function IsOlder(const pExe: string; const pNewest: TDateTime): Boolean;
-begin
-  Result:= TFile.GetLastWriteTime(pExe) < pNewest;
-end;
 
 procedure TDLT220psfhelpExeFreshnessGuardTest.SetupFixture;  // dl:ok cyclomatic-complexity@405d -- flat sequence of independent assertions, no nesting; splitting would only scatter one check
 begin
@@ -236,11 +233,13 @@ begin
     var HasNewest: Boolean:= False;
     var Newest: TDateTime:= 0;
     var NewestFile: string:= '';
+    var Sources: TArray<string>:= nil;
     for var D: string in SrcDirs do
       for var F: string in TDirectory.GetFiles(D, '*', TSearchOption.soAllDirectories) do
       begin
         var Ext: string:= LowerCase(ExtractFileExt(F));
         if not ((Ext = '.pas') or (Ext = '.inc') or (Ext = '.dpr') or (Ext = '.dproj')) then Continue;
+        Sources:= Sources + [F];
         var Tm: TDateTime:= TFile.GetLastWriteTime(F);
         if not HasNewest or (Tm > Newest) then
         begin
@@ -368,7 +367,7 @@ begin
       for var Full: string in Targets.Values do
       begin
         var Rel: string:= (if Full.StartsWith(Repo, True) then Copy(Full, Length(Repo) + 2, MaxInt) else Full);
-        var Ok: Boolean:= TFile.Exists(Full) and (not HasNewest or not IsOlder(Full, Newest));
+        var Ok: Boolean:= TFile.Exists(Full) and (TExeStamp.StaleWhy(Full, Repo, Sources) = '');
         if SameText(Rel, REL_DBG) then OldDbg:= OldDbg and Ok
         else if SameText(Rel, REL_DEP) then OldDep:= OldDep and Ok
         else if not Ok then OtherBad:= OtherBad + ' ' + Rel;  // dl:ok concat-in-loop@e9d6 -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
@@ -378,10 +377,10 @@ begin
       var DepP: string:= TPath.Combine(Repo, REL_DEP);
       FRec.Add(ID_DBG_EX, TFile.Exists(DbgP), 'run build\build_draglint_win64.bat');
       FRec.Add(ID_DEP_EX, TFile.Exists(DepP), 'run build\build_draglint_win64.bat');
-      var DbgFresh: Boolean:= TFile.Exists(DbgP) and (not HasNewest or not IsOlder(DbgP, Newest));
-      var DepFresh: Boolean:= TFile.Exists(DepP) and (not HasNewest or not IsOlder(DepP, Newest));
-      FRec.Add(ID_DBG_OLD, OldDbg and DbgFresh, 'newer source: ' + NewestFile + ' -- rebuild (build\build_draglint_win64.bat)');
-      FRec.Add(ID_DEP_OLD, OldDep and DepFresh, 'newer source: ' + NewestFile + ' -- rebuild (build\build_draglint_win64.bat)');
+      var DbgWhy: string:= if TFile.Exists(DbgP) then TExeStamp.StaleWhy(DbgP, Repo, Sources) else 'no such file';
+      var DepWhy: string:= if TFile.Exists(DepP) then TExeStamp.StaleWhy(DepP, Repo, Sources) else 'no such file';
+      FRec.Add(ID_DBG_OLD, OldDbg and (DbgWhy = ''), DbgWhy + ' -- rebuild (build\build_draglint_win64.bat)');
+      FRec.Add(ID_DEP_OLD, OldDep and (DepWhy = ''), DepWhy + ' -- rebuild (build\build_draglint_win64.bat)');
     finally
       Live.Free;
       Targets.Free;

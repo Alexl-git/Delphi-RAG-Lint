@@ -151,7 +151,12 @@ begin
   Result:= (if pJ = nil then '<no status>' else 'held=' + C4Str(pJ, 'held') + ' owners=' + string.Join(',', OwnersOf(pJ)) + ' left=' + C4Str(pJ, 'seconds_left'));
 end;
 
-/// <summary>Starts an engine run on a thread, holds the bare file open (read, deny write) for a time, and returns the run's result.</summary>
+const
+  { the file stays held until the engine has answered: a Release engine gives up after about 3 s, a Debug engine after about 6 s }
+  HOLD_UNTIL_ANSWER = 0;
+  ANSWER_LIMIT_MS = 120000;
+
+/// <summary>Starts an engine run on a thread, holds the bare file open (read, deny write) for a time or until the engine has answered, and returns the run's result.</summary>
 function RunWhileReaderHolds(pEnv: THoldEnv; const pArgs: array of string; pHoldMs: Integer): TDLProcResult;
 begin
   var Args: TArray<string>:= nil;
@@ -165,7 +170,10 @@ begin
       Res:= pEnv.Run(Args);
     end);
   try
-    Sleep(pHoldMs);
+    if pHoldMs = HOLD_UNTIL_ANSWER then
+      T.Wait(ANSWER_LIMIT_MS)
+    else
+      Sleep(pHoldMs);
   finally
     Stream.Free;
   end;
@@ -278,7 +286,7 @@ begin
     end;
     Env.ClearHolds;
     Env.Run(['ide-release', '--seconds', '300', '--owner', 'hold-7']);
-    R:= RunWhileReaderHolds(Env, ['ide-release', '--resume', '--owner', 'hold-7'], 4000);  // dl:ok large-magic-number@a7e6, magic-literal@a7e6 -- REVIEWED 2026-12-04 DTEST2n: expected value copied from the runner check
+    R:= RunWhileReaderHolds(Env, ['ide-release', '--resume', '--owner', 'hold-7'], HOLD_UNTIL_ANSWER);
     FRec.Add('A7 a resume blocked past its retries reports failure', R.ExitCode <> 0, 'rc=' + IntToStr(R.ExitCode));
     S:= Env.Status;
     try
@@ -297,7 +305,7 @@ begin
     // A8 an owner SHORTENING its own longest hold while a reader blocks the bare file past the retries
     Env.ClearHolds;
     Env.Run(['ide-release', '--seconds', '300', '--owner', 'hold-8']);
-    R:= RunWhileReaderHolds(Env, ['ide-release', '--seconds', '60', '--owner', 'hold-8'], 4000);  // dl:ok magic-literal@34ed, large-magic-number@34ed -- REVIEWED 2026-12-04 DTEST2n: expected value copied from the runner check
+    R:= RunWhileReaderHolds(Env, ['ide-release', '--seconds', '60', '--owner', 'hold-8'], HOLD_UNTIL_ANSWER);
     FRec.Add('A8 a shortening hold blocked past its retries reports failure', R.ExitCode <> 0, 'rc=' + IntToStr(R.ExitCode));
     S:= Env.Status;
     try
@@ -315,7 +323,7 @@ begin
     // A8b a LENGTHENING hold blocked the same way also fails, and leaves no unowned hold either
     Env.Run(['ide-release', '--resume', '--all']);
     Env.Run(['ide-release', '--seconds', '60', '--owner', 'hold-8']);
-    R:= RunWhileReaderHolds(Env, ['ide-release', '--seconds', '300', '--owner', 'hold-8'], 4000);  // dl:ok magic-literal@b129, large-magic-number@b129 -- REVIEWED 2026-12-04 DTEST2n: expected value copied from the runner check
+    R:= RunWhileReaderHolds(Env, ['ide-release', '--seconds', '300', '--owner', 'hold-8'], HOLD_UNTIL_ANSWER);
     S:= Env.Status;
     try
       FRec.Add('A8b a blocked lengthening fails and adopts nothing', (R.ExitCode <> 0) and (S <> nil) and Has(OwnersOf(S), 'hold-8') and not Has(OwnersOf(S), 'unowned'), 'rc=' + IntToStr(R.ExitCode) + ' ' + Det(S));

@@ -1,0 +1,65 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLPs2602bBdeGateTest.TPs2602bInventsNoUser
+TDLPs2602bBdeGateTest.TPs2602bSees32BitUser
+TDLPs2602bDeepTempTest.DeepJobTempOpensAndLeavesNothing
+TDLPs2602bDeepTempTest.LongNetDirOfTheCallerIsRefusedWithTheLimit
+@TDLPs2602bFbRegenProfileTest.TPs2602bFbRegenProfileCheck
+	.PipeModFirebirdTests.exe builds
+	.at least 8 PROFILE lines
+	.both exes exist
+	.dl-data-firebird.exe builds
+	.each of the 4 build configurations printed its line twice
+	.no PROFILE line says FAILED
+@TDLPs2602bPipemodParadoxMemTest.TPs2602bPipemodParadoxMemCheck
+	.C-MEM generated BIG (2000000 rows)
+	.C-MEM module exit 0
+	.C-MEM peak working set < 64 MiB + 3 batches
+	.C-MEM peak working set measured (> 4 MiB: not a vacuous measurement)
+	.C-MEM read-end rows = R-frame rows = 2000000
+@TDLPs2602bPipemodParadoxTest.TPs2602bPipemodParadoxCheck
+	.BIGBLOB batch 0 blob 0: 5242880 bytes, bytes = the pattern
+	.BIGBLOB batch 0 blob 1: 70000 bytes, bytes = the pattern
+	.BIGBLOB generated (5 MiB + 70,000 bytes in row 1)
+	.BIGBLOB read: exit 0, frames only, read-end rows 3
+	.C-CRED canary password in no byte of stdout
+	.C-CRED canary password not on stderr
+	.C-RO fixture copy: same SHA-256 per file, no file came or went (after OOP + CLI)
+	.C-RO positive control: one flipped byte IS detected
+	.C-TMP BDE net file inside job.tmp_dir
+	.CLI --caps --json = hello caps
+	.CLI ALLTYPES.csv row 1 money / bcd / date / time / ts
+	.CLI CP866.csv holds the Cyrillic text as UTF-8
+	.CLI KEYLESS.csv = header + c,a,b in physical order (CORE dialect: every field quoted)
+	.CLI a password inside --conn is refused (exit 2)
+	.CLI export exit 1 (done with the W_FMTMEMO_RAW warning)
+	.CLI export into a non-empty folder is refused (exit 2)
+	.CLI export.json lists 3 tables, ALLTYPES 3 rows
+	.CLI list names ALLTYPES and KEYLESS
+	.HOLD helper holds ALLTYPES exclusively
+	.HOLD own net file: describe of the held directory = E_OPEN with BDE text, module alive (exit 0)
+	.HOLD shared netdir: another table of the directory still counts (3)
+	.HOLD shared netdir: the held table = E_OPEN with BDE text
+	.OOP PASSWD with a wrong password = E_OPEN (no prompt, module alive)
+	.OOP W_FMTMEMO_RAW warning sent
+	.OOP closed
+	.OOP count KEYLESS = 3
+	.OOP describe ALLTYPES 17 columns, key ID
+	.OOP exit 0 after close
+	.OOP hello caps = read order-by count-exact blob-stream field-meta (no write-new)
+	.OOP hello kind paradox, bitness 32
+	.OOP list-tables = 6 tables
+	.OOP open write-new = E_READ_ONLY
+	.OOP opened read-only
+	.OOP read ALLTYPES (batch_rows 2) = 3 rows in 2 batches
+	.OOP read CP866 = 2 rows
+	.OOP stdout holds frames only
+	.OOP write-begin on read = E_READ_ONLY
+	.PdxTests in-process: exit 0, at least 86 passed
+	.build PdxTests (Win32)
+	.build dl-data-paradox (Win32)
+	.committed fixture = fixture.json (SHA-256 per file)
+	.committed fixture holds no file the descriptor does not name
+	.module exe exists
+	.module exe is PE32 (machine i386)
+	.the script reached its end

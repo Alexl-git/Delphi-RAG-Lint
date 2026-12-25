@@ -67,6 +67,7 @@ function GenerateTeamSite(const pStore, pOutDir: string): TTeamSiteResult;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.Classes, System.IOUtils, System.StrUtils, System.Math, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Report.TeamBundle, DRagLint.Site.Html;  // dl:ok uses-global-census@d684 -- REVIEWED 2026-12-20 the extension belongs to the bundle format
 
@@ -961,7 +962,7 @@ begin
     if (Length(Old) = Length(Bytes)) and CompareMem(Pointer(Old), Pointer(Bytes), Length(Bytes)) then
       Exit;
   end;
-  TDirectory.CreateDirectory(ExtractFileDir(Path));
+  CreateFolderIfMissing(ExtractFileDir(Path));
   TFile.WriteAllBytes(Path, Bytes);
   Inc(FResult.Written);
 end;

@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230xres23eChainsTest.C1NamedPointerAndCallChainControl
+TDLV230xres23eChainsTest.K1AnonymousPointerSubscript
+TDLV230xres23eChainsTest.K2WithRoutineCalledWithArgs
+TDLV230xres23eChainsTest.N1OneCharLiteralIsNoString
+TDLV230xres23eChainsTest.N2LiteralOutOfIntegerRange
+TDLV230xres23eChainsTest.N3UndeclaredWithRoutine
+TDLV230xres23eChainsTest.V1InlineVarFromPointerSubscript
+TDLV230xres23eChainsTest.V2InlineVarFromElementField
+TDLV230xres23eChainsTest.V3InlineVarFromStringLiteral
+TDLV230xres23eChainsTest.V4InlineVarFromIntegerLiteral
+TDLV230xres23eLibHelpers.D1DottedHelperConstHead
+TDLV230xres23eLibHelpers.D2DottedAliasHead
+TDLV230xres23eLibHelpers.H1ProjectHelperLaterDeclines
+TDLV230xres23eLibHelpers.H2LibraryLaterStillBinds
+TDLV230xres23eLibHelpers.L1AliasHeadConst
+TDLV230xres23eLibHelpers.L2AliasTypedVariable
+TDLV230xres23eLibHelpers.N1MissingStepMemberStaysUnbound

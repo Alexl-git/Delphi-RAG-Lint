@@ -91,3 +91,39 @@ local `Pos` or `Str` is common and rarely harmful.
 
 Since 2.1 the default rule also reports two plain stores in a row to `Result` or to a `var` / `out` parameter
 (`Result:= 1; Result:= 2;`). It stays silent when the second value may raise or reads the variable.
+
+Since 2.7 it reports an object created twice before a `try` (`L := TBox.Create; L := TBox.Create; try .. finally L.Free; end;`):
+the first object is lost. Before, every assignment between a store and the `try` was skipped, one to the same variable
+included. `L := nil; L := TBox.Create;` inside an outer `try` whose handler reads `L` stays silent, because the constructor may
+raise.
+
+## use-after-free
+
+An object is used, or passed on, after it was freed and before the variable gets a new value. Since 2.7 the rule follows the
+statements in the order they run instead of one statement list at a time:
+
+* the free may stand in a `finally`, a nested `begin..end`, a nested `try`, or in every branch of an `if` or `case`;
+* `L.Free`, `L.Destroy`, `L.DisposeOf` and `FreeAndNil(L)` count; after `FreeAndNil` the message says the variable is nil;
+* a branch that leaves the routine does not count for the code after it, and `if Assigned(L)` or a new value ends the tracking.
+
+A free in only one branch stays silent, and so does a second `L.Free` in another block: that is `double-free`.
+
+## code-after-exit
+
+A statement that can never run because the one before it always leaves. Since 2.7 a `begin..end`, a `try..finally` and an `if`
+with both branches leaving count, not only a bare `Exit`, `raise`, `Break`, `Continue` or `Halt`. A label in between ends it.
+
+## comparison-same-operands
+
+`X = X`, `A.Left - A.Left`, `N div N`, `B and B`: both operands are the same stored value, so the result is constant or the
+operand itself, and one side was meant to be another name. Since 2.7 also for `<=`, `>=`, `-`, `/`, `div`, `mod`, `and`, `or`,
+`xor` and for dotted names. An operand must be a local, a parameter, a variable or a field of the unit, or a coordinate
+(`R.Left`). A function or a property may return two different values (`ReadByte - ReadByte`), so it is silent, and so are
+`X = X` and `X <> X` on a floating-point value, the test for NaN.
+
+## with-hides-outer-symbol
+
+A bare name inside `with` binds to a member of the target although the routine, its class or the unit has the same name. Since
+2.7 the target may be a record (`with R do Left := 0`), also one of the library, and the hidden name may be a variable
+of the unit or a local of the routine around a nested one. When two units declare a record of the same name, only the
+members both have count.

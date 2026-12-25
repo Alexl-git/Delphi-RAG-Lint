@@ -8,11 +8,7 @@ Answered in-process by the engine (`drag-lint ask`) (see [Charts and the IDE](Ch
 
 From RAD Studio: *drag-lint > Reports > Dependencies of this unit...* -- the prompt is pre-filled with the active unit (see [IDE Menu Reference](IDE-Menu-Reference#reports)).
 
-```
-drag-lint ask --question deps --at <file.pas>:<line>:<col> --db <project.sqlite>
-```
-
-The selection is the symbol under `--at` (resolved exactly as [Type at Cursor](Type-at-Cursor) resolves a caret). From a terminal, ask it by name:
+From a terminal, ask it by name:
 
 ```
 drag-lint ask deps --target DRagLint.Lint.Linter --db <project.sqlite>

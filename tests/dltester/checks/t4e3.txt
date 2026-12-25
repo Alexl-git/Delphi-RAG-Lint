@@ -1,0 +1,733 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4e3CalcgenTest.T4e3CalcgenCheck
+	.F0 engine exe present
+	.F1 Delphi toolchain present (rsvars.bat)
+	.K0 control: the untouched fixture compiles and runs without calculated values
+	.K1 dry run: one change, the plan line, nothing written, exit 0
+	.K10 --json: verb, plan, one change, mode dry-run, one inserted region
+	.K11a no --dfm: exit 2
+	.K11b a repository that does not exist: exit 1
+	.K12 an unassigned OnCalcFields is skipped and named, never created
+	.K2a --apply writes the unit and a backup
+	.K2b ONE region, volatile, no hash
+	.K2c the bodies in dependency order TOTAL, VAT, GROSS (the DFM says GROSS, VAT, TOTAL)
+	.K2d macros expanded to the field components
+	.K2e the hand code before the region is kept
+	.K2f 7-bit ASCII, CRLF only
+	.K3 FORM COMPILE: the generated handler compiles (dcc64) and computes in dependency order
+	.K4 a second run writes nothing
+	.K5a the hand edit inside is overwritten and counted
+	.K5b the hand code after the region survives
+	.K5c ... and the unit still compiles and runs
+	.K6 a cycle refuses the dataset and names it (exit 1), nothing written
+	.K7a control: gen-handlers writes its HASHED region where there is none
+	.K7b gen-calc converts it to volatile (reported)
+	.K8 gen-handlers SKIPS a handler with a volatile region: no second region, file untouched
+	.K9a a selection of another plan: exit 1, nothing written
+	.K9b a selection without the plan line: exit 2, nothing written
+	.K9c --dry-run wins over --select
+	.K9d the plan line and id 1 write the region
+	.U0 the unit tests build
+	.U1 unit tests (Summary pass>=1 fail=0, exit 0)
+@TDLT4e3ConstgenTest.T4e3ConstgenCheck
+	.A0 the test runner builds (build script present, BUILD_EXITCODE=0, no error)
+	.A0b the test exe exists
+	.A1 unit tests: SUMMARY present, fail=0, exit 0, no SKIP
+	.B0 engine exe present
+	.B0b Delphi toolchain present (rsvars.bat)
+	.B1.1 golden v1: restore into a temp repository
+	.B1.2 golden v1: gen-const writes the constant unit
+	.B1.2d golden v1: gen-const --datamodule writes the unit and the form
+	.B1.3 golden v1: two runs give identical bytes (unit, module, form)
+	.B1.4 golden v1: backup of the same repository
+	.B1.5 golden v1 dcc32: the probe compiles against the generated units
+	.B1.5 golden v1 dcc64: the probe compiles against the generated units
+	.B1.6 golden v1 dcc32: the probe ran (open, read only, same mark)
+	.B1.6 golden v1 dcc64: the probe ran (open, read only, same mark)
+	.B1.7 golden v1 dcc32: pre-filled table dump equals the backup of the four tables
+	.B1.7 golden v1 dcc64: pre-filled table dump equals the backup of the four tables
+	.B2.1 edge v1: restore into a temp repository
+	.B2.2 edge v1: gen-const writes the constant unit
+	.B2.2d edge v1: gen-const --datamodule writes the unit and the form
+	.B2.3 edge v1: two runs give identical bytes (unit, module, form)
+	.B2.4 edge v1: backup of the same repository
+	.B2.5 edge v1 dcc32: the probe compiles against the generated units
+	.B2.5 edge v1 dcc64: the probe compiles against the generated units
+	.B2.6 edge v1 dcc32: the probe ran (open, read only, same mark)
+	.B2.6 edge v1 dcc64: the probe ran (open, read only, same mark)
+	.B2.7 edge v1 dcc32: pre-filled table dump equals the backup of the four tables
+	.B2.7 edge v1 dcc64: pre-filled table dump equals the backup of the four tables
+	.B3.1 golden v2: restore into a temp repository
+	.B3.2 golden v2: gen-const writes the constant unit
+	.B3.2d golden v2: gen-const --datamodule writes the unit and the form
+	.B3.3 golden v2: two runs give identical bytes (unit, module, form)
+	.B3.4 golden v2: backup of the same repository
+	.B3.5 golden v2 dcc32: the probe compiles against the generated units
+	.B3.5 golden v2 dcc64: the probe compiles against the generated units
+	.B3.6 golden v2 dcc32: the probe ran (open, read only, same mark)
+	.B3.6 golden v2 dcc64: the probe ran (open, read only, same mark)
+	.B3.7 golden v2 dcc32: pre-filled table dump equals the backup of the four tables
+	.B3.7 golden v2 dcc64: pre-filled table dump equals the backup of the four tables
+	.C1 unknown --table exits 2
+	.C10 --datamodule not an identifier exits 2
+	.C11 --datamodule with --unit other than the file name exits 2
+	.C12 no refused data module call wrote a file
+	.C2 DL_META in --table exits 2
+	.C3 DL_GENERATORS in --table exits 2
+	.C4 --unit not an identifier exits 2
+	.C5 no --output exits 2
+	.C6 missing output folder exits 2
+	.C7 no refused call wrote a file
+	.C8 --dry-run exits 0, prints counts, writes nothing
+	.C9 --table subset (case-insensitive, comma list) emits only those tables
+	.D1 current: both units exit 0
+	.D10 neither --repo nor --project = 2
+	.D11 no --unit-file = 2
+	.D12 the check writes nothing (every file beside the unit and the repositories unchanged)
+	.D2 negative: a change in a table that is not generated stays 0
+	.D3 positive: one changed row = 1, names DL_FIELDS_INFO only (uFieldRegistry.pas)
+	.D3 positive: one changed row = 1, names DL_FIELDS_INFO only (uRegistryDm.pas)
+	.D4 regenerated: current again
+	.D5 an edited form = 1 and is named
+	.D6 missing unit file = 2
+	.D7 missing repository = 2
+	.D8 a file without a mark = 2
+	.D9 a repository that cannot be read = 2
+@TDLT4e3FieldrepoDfmreadTest.T4e3FieldrepoDfmreadCheck
+	.D10a both alternatives refused, one applied
+	.D10b an update without its row is refused, nothing written
+	.D11a a real column is not turned into a calc field
+	.D11a2 its body is not a checked change
+	.D11b a data field the schema does not have is blocked
+	.D11c the DFM wins on a hand-kept value, schema columns are not touched
+	.D11d a lookup key that is not the primary key is a warning
+	.D12 --json: one object, same counts
+	.D13a the data module of the second folder
+	.D13b unreadable DFMs of the folder are warnings
+	.D13c an unreadable DFM asked for exits 1 with its name
+	.D14a continued SQL and label
+	.D14b two components of one field: unchecked alternatives
+	.D14c an inline dataset is reported, its new field gives no change
+	.D14d a dataset without fields
+	.D14e lookup keys are columns, not the names the SQL gives them; a computed result is blocked
+	.D15a a failing change rolls the good one back
+	.D15b --select with --dry-run writes nothing
+	.D15c a hand-kept column the DFM does not state survives apply
+	.D15c0 the fixture was edited
+	.D15d a hand-kept value the DFM contradicts is replaced and logged
+	.D16a the four TField events
+	.D16b OnChange with the component itself
+	.D16c the DBTable column events, parameters renamed
+	.D16d a Clear branch
+	.D16e the event of an unbound column is reported, not stored; 1.71: a banded column's event goes to DL_LAYOUT_EVENTS (DBBanded) when its field has a row, else a warning
+	.D16f an event of a column whose field has no row is reported, no row is made for it
+	.D17a order, a field bound twice, an unbound column
+	.D17b banded view, data source of a data module
+	.D17c a join: the column the SQL names, a computed one without table
+	.D17d an unknown data source: stored without table, reported
+	.D17e a card view and an inherited view are reported, not stored
+	.D17f --dataset limits the views too
+	.D18a apply; check has no macro or cycle finding, and warns of grid columns without a field row
+	.D18b a second read has no change
+	.D18c two swapped columns: two updates of COLUMN_INDEX; a vanished column: an unchecked delete
+	.D18c0 the fixture blocks were found
+	.D18d apply leaves only the delete
+	.D18e the delete by its id
+	.D18f --dataset proposes no delete for other views
+	.D18g a stated Index moves the column, the others close up
+	.D18h an Index behind the columns read so far moves nothing
+	.D19 a schema-2 repository: run repo migrate first (exit 1)
+	.D1a kinds and table of a TTable
+	.D1b one-table SELECT; the computed column has no table column
+	.D1c a join is read per field (1.54.1 ORIGIN); a TFDMemTable with no table is a dataset HOME since 1.67 TT-1
+	.D1d totals, header, dry run, no byte written
+	.D1e inherited dataset and fields are reported, not guessed
+	.D20 ALIGNMENT: taCenter = 2, not stated = NULL
+	.D2a calc body with macros
+	.D2b internal-calc body holds only its own statement
+	.D2c IsNull travels with the insert
+	.D2d a calc field nobody assigns is reported
+	.D2e aggregate expression
+	.D3a lookup wiring, dataset of the form
+	.D3b lookup dataset of a data module in the folder
+	.D3c unresolved dataset and multi-field key BLOCKED
+	.D4a OnGetText stored in its column
+	.D4b an empty handler is reported
+	.D4c too long for its column BLOCKED
+	.D5 disagreeing datasets: OQ3 tie-break checks one caption, the other unchecked
+	.D6 a binary DFM gives the same output as its text form
+	.D7a --dataset reads one dataset
+	.D7b an unknown dataset exits 1
+	.D8 usage errors exit 2, --dry-run wins, nothing written
+	.D9a --apply writes the 18 checked changes, one log line each
+	.D9b repo check: kinds and macros consistent (only the blocked lookup is incomplete)
+	.D9c a second read: nothing checked is left
+	.F0 engine exe present
+	.U0 the unit tests build
+	.U1 unit tests (Summary pass>=1 fail=0, exit 0)
+@TDLT4e3FieldrepoDfmwriteTest.T4e3FieldrepoDfmwriteCheck
+	.R nolookupds.dlrepo restored
+	.R nv.dlrepo restored
+	.R wz.dlrepo restored
+	.R y.dlrepo restored
+	.R y2.dlrepo restored
+	.R z.dlrepo restored
+	.U0 the unit tests build
+	.U1 unit tests (Summary: pass=164 fail=0), none skipped
+	.W10a a lookup without its key field is refused, a usage error
+	.W10b an inherited field: only what it states changes
+	.W10c a SELECT alias: the column behind it
+	.W10d a join has no table
+	.W10e no field is added to an inherited dataset
+	.W10f a BDE dataset, no fieldrepo.bde setting: the column field and the calc field are planned
+	.W10g a column the SELECT does not return is not added
+	.W10h a selection needs a table
+	.W10i lookup wiring follows the repository
+	.W10j a changed kind is unchecked
+	.W10k a property the class does not have is blocked
+	.W10l a chosen kind change rewrites FieldKind and Calculated only
+	.W10m two datasets of the lookup table: the stored LOOKUP_DATASET is taken
+	.W10m2 without a stored LOOKUP_DATASET: two datasets named, not guessed (1.60 rule)
+	.W10n LF line ends and an ANSI byte stay
+	.W11 --json: one object, the same change set, the plan id
+	.W12a a lookup into a join is not rewired
+	.W12b nor is any part of its wiring
+	.W12c --apply leaves it alone
+	.W12d an inherited table that does not restate TableName
+	.W12e a data module of another folder
+	.W12f a dataset in a frame is found by its qualified name: no change
+	.W12g control: a current dataset that reads another table is rewired
+	.W12h a dataset inside a frame is no new target
+	.W12i an inherited lookup that states no wiring gets none
+	.W12j a query with parameters is no new target
+	.W12k nor is a dataset bound to a master
+	.W12l a current target with parameters stays, its wiring is not changed
+	.W12m a new lookup into a query with parameters is blocked
+	.W12n control: a colon in a SQL string or comment is no parameter
+	.W12o the same in a data module
+	.W12p a frame of a module
+	.W12q control: a plain dataset of a module
+	.W12r SQL set in code: a new lookup into it is blocked
+	.W12r SQL set in code: already wired there: unchecked with the reason
+	.W12r SQL set in code: no new target
+	.W12s a SELECT over two tables: a new lookup into it is blocked
+	.W12s a SELECT over two tables: already wired there: unchecked with the reason
+	.W12s a SELECT over two tables: no new target
+	.W12t an unreadable SELECT: a new lookup into it is blocked
+	.W12t an unreadable SELECT: already wired there: unchecked with the reason
+	.W12t an unreadable SELECT: no new target
+	.W12u Filtered: a new lookup into it is blocked
+	.W12u Filtered: already wired there: unchecked with the reason
+	.W12u Filtered: no new target
+	.W12v macros: a new lookup into it is blocked
+	.W12v macros: already wired there: unchecked with the reason
+	.W12v macros: no new target
+	.W12w a WHERE: a new lookup into it is blocked
+	.W12w a WHERE: already wired there: unchecked with the reason
+	.W12w a WHERE: no new target
+	.W12x a memory table: a new lookup into it is blocked
+	.W12x a memory table: already wired there: unchecked with the reason
+	.W12x a memory table: no new target
+	.W12y an inherited dataset: a new lookup into it is blocked
+	.W12y an inherited dataset: already wired there: unchecked with the reason
+	.W12y an inherited dataset: no new target
+	.W12z control: a table
+	.W12z control: a whole SELECT, a filter that is off
+	.W13a a column of a tree list binds NOTE (1.55: removed with it, run_v155_DFMWRITE2 E7), a grid QTY; OLDCOL is free
+	.W13b the result field of a lookup
+	.W13c DataField, IndexFieldNames, Expression, KeyFields, MasterFields, a SQL parameter, a grid column; Locate, Filter, IndexFieldNames, MasterFields and a string in the code that is a reference (FieldByName / Locate / a property of the list); not a word of any other string (ShowMessage), a caption, a selected column, the field of another dataset, a longer word
+	.W13d Q17: a caption (G1) and a word of a message (G1, G4) do not block; DataField (G2), FieldByName (G3) and FieldValues[] (G5) do
+	.W13e Q17 whole expression: Format inside Filter := (H1), the second literal of a concatenation (H2), ds[..] (H3), a const given to FieldByName (H4, typed H9), a SQL parameter in a later literal (H11), a nested argument (H12) BLOCK; a message with Format (H5), a caption (H6), a log line (H7), a set (H8), a const only shown (H10), a message before / after a Filter statement (H13, H14) do not
+	.W14a the same files and repository: the same plan id
+	.W14b another selection: --select and --apply --select are refused, nothing written
+	.W14b the form changed: --select and --apply --select are refused, nothing written
+	.W14b the repository changed, the change list did not: --select and --apply --select are refused, nothing written
+	.W14b the unit changed: --select and --apply --select are refused, nothing written
+	.W14c no plan line: a usage error, nothing written
+	.W14d control: the plan is the same again: written
+	.W15a the first persistent field is unchecked, with a warning
+	.W15b --apply writes nothing
+	.W15c control: --select writes it
+	.W15d control: the second one is checked
+	.W16a the new declaration goes outside $IFDEF
+	.W16b no safe place: blocked
+	.W17a one form given twice is planned once
+	.W17b two forms are both written
+	.W17c the second form cannot be written: the first one stays
+	.W18a one part alone is refused, the missing ids are named, nothing written
+	.W18b two of three are refused
+	.W18c control: all parts together are written
+	.W18d one blocked part blocks the whole wiring
+	.W19 Expression: control: deleting an unrelated field with it works
+	.W19 Expression: wiring to a deleted field is refused, nothing written
+	.W19 KeyFields: control: deleting an unrelated field with it works
+	.W19 KeyFields: wiring to a deleted field is refused, nothing written
+	.W19 a new lookup: control: deleting an unrelated field with it works
+	.W19 a new lookup: wiring to a deleted field is refused, nothing written
+	.W1a dry run without a selection: only property changes
+	.W1b a value the repository does not hold changes nothing (a new row's VISIBLE False included)
+	.W1c hiding a field is unchecked
+	.W1d no byte written, no backup
+	.W1e a graphical row whose column the form has: nothing planned, nothing to warn
+	.W20a the key and result field are written with the new dataset
+	.W20b a part that has no name blocks the wiring
+	.W20c the repository does not hold the result column: blocked
+	.W20d the same for a field of the form itself
+	.W2a a lookup pulls its key in, each kind has its class
+	.W2b a field that is not selected: delete, unchecked
+	.W2c a field the code uses cannot be removed
+	.W2d a field that would be removed gets no property change
+	.W2e all: every kind but the graphical one
+	.W3a --apply: one log line per checked change (6 properties, 9 fields)
+	.W3b the DFM is the golden one, byte for byte
+	.W3c the unit is the golden one, byte for byte
+	.W3d backups hold the old bytes
+	.W3e the unit: only declarations were added
+	.W3f the DFM: only the planned changes
+	.W4a read-dfm finds no difference in a field but the two part-B FIELD_PROPS (BlobType of DESCR, Size of PRICE: written by write-dfm from the type mapping, the repository holds no FIELD_PROPS for them; 1.67 TT-1), plus the two grid columns the repository never read
+	.W4b a second write has nothing to do and writes nothing
+	.W5 convert.exe: to binary and back gives the same text
+	.W6a control: the form loads before the write
+	.W6b the written form compiles and loads, every field is published
+	.W6c kinds and properties as Delphi sees them
+	.W6d the lookup works at run time
+	.W6e the graphical columns are still there
+	.W6f control: without the declarations the same DFM does not load
+	.W7a --select removes block and declaration, nothing else
+	.W7b the form without it loads
+	.W8a a binary DFM is refused and stays the same
+	.W8b no unit: no field is added, property changes stay possible
+	.W8c a unit that does not use Data.DB
+	.W8d a unit without the form class
+	.W8e a read-only unit: nothing is written, not even the DFM
+	.W9 usage errors exit 2, failures 1, --dry-run wins; nothing written
+@TDLT4e3FieldrepoHandlersTest.T4e3FieldrepoHandlersCheck
+	.G0 control: the untouched fixture runs without generated values
+	.G1 dry run: 5 regions planned, nothing written
+	.G10a a shared handler is refused and named (exit 1)
+	.G10b an event without handler is skipped
+	.G10c code the handler holds by hand is not generated
+	.G11 --json is one object with the same facts
+	.G12a no --dfm = 2
+	.G12b a missing repository = 1
+	.G12c an unknown dataset = 1
+	.G12d no unit beside the DFM = 1, none created
+	.G12e --dry-run wins over --apply
+	.G13 a handler that AfterScroll names too: refused, not filled
+	.G14a locked: named as not written, the other one as written, exit 1
+	.G14a readonly: named as not written, the other one as written, exit 1
+	.G14b locked: it is as it was, the other one is done
+	.G14b readonly: it is as it was, the other one is done
+	.G14c locked: no temporary file is left
+	.G14c readonly: no temporary file is left
+	.G14d locked: --json says the same
+	.G14d readonly: --json says the same
+	.G15 a form named twice is planned and written once
+	.G16a read-dfm proposes no body for generated code
+	.G16b ... and names the region it left out
+	.G16c repo check: no cycle and no macro finding for member macros
+	.G2 --apply writes one unit
+	.G3 dcc32: the generated unit compiles and runs
+	.G3 dcc64: the generated unit compiles and runs
+	.G4 outside the regions every byte is kept
+	.G4b the regions are the five expected ones
+	.G4c the copies in the comment and the string are there unchanged
+	.G4d 7-bit ASCII, CRLF only
+	.G5 a second run writes nothing
+	.G6a one region updated, four unchanged
+	.G6b hand code around it survives
+	.G6c compiles and runs with the new body
+	.G7a a hand-edited region is refused and named
+	.G7b ... also when the repository now says the same
+	.G7c two hand-edited regions, nothing else to do: file untouched
+	.G7d beside a hand-edited region another one is still written
+	.G8 an end marker that is commented out: refused, file untouched
+	.G9 ANSI text in the unit: refused, not one byte changed
+	.G9 UTF-8 text in the unit: refused, not one byte changed
+	.G9 a BOM: refused, unchanged
+	.M1 dry run; the hand-kept constant is noted
+	.M2a written; outside the region every byte is kept
+	.M2b dcc32: the unit compiles, the constants are there
+	.M2b dcc64: the unit compiles, the constants are there
+	.M3 a second run writes nothing
+	.M3b a changed length: updated, compiles, outside kept
+	.M4 a hand-edited region is refused, unchanged
+	.M5 not ASCII: refused, unchanged
+	.M6 no --code-dir = 2; a folder that is missing = 2; a named table without unit = 1
+	.M7 a table named twice: one unit, written
+	.M8 A$B,A_B: the unit of two tables is refused once, both are named, unchanged
+	.M8 A_B: the unit of two tables is refused once, both are named, unchanged
+	.N1 dry run: one region of one unit, nothing written
+	.N2a renamed: exactly the two markers, the comment stays
+	.N2b a second run writes nothing
+	.N2c gen-maxlen finds the renamed section 2; compiles
+	.N2d update-orm regenerates DLFR 2 exactly as DB-RAD 2; DLFR 2a stays
+	.N2e update-orm keeps a region with an unknown id as hand code, unchanged, exit 0
+	.N3 not ASCII: refused, unchanged
+	.N4 neither --code-dir nor --in = 2
+	.N5 a unit named twice is renamed and written once
+	.U0 the unit tests build
+	.U1 unit tests: SUMMARY pass=N fail=0 and exit 0
+@TDLT4e3FieldrepoLookupOrm3CacheTest.T4e3FieldrepoLookupOrm3CacheCheck
+	.--emit writes the generated server unit
+	.DLLookupCacheTests prints a summary line (private embedded Firebird 4)
+	.DLLookupCacheTests: 0 failed and exit 0 on the generated server unit
+	.LookupOrm3Tests builds (gated dcc)
+	.the server test project builds on the generated unit
+@TDLT4e3FieldrepoLookupOrm3CompileTest.T4e3FieldrepoLookupOrm3CompileCheck
+	.--emit writes the generated client, client interface and server units
+	.DLLookupLayerTests prints a summary line
+	.DLLookupLayerTests: 0 failed and exit 0 on the generated client unit
+	.LookupOrm3Tests SUMMARY fail=0 and exit 0
+	.LookupOrm3Tests builds (gated dcc)
+	.LookupOrm3Tests prints a SUMMARY line
+	.the client test project builds on the generated client unit
+	.the generated server unit built a test exe
+	.the server test project builds on the generated server unit
+@TDLT4e3FieldrepoOrmgenGoldenTest.T4e3FieldrepoOrmgenGoldenCheck
+	.ORMGEN DRIFT CONTROL: unlisted and stale drift both fail
+	.ORMGEN GOLDEN: text outside the DB-RAD regions unchanged (or SKIP without a connection / ORM3)
+	.ORMGEN UNIT: SUMMARY fail=0 and exit 0
+	.OrmGenTests builds (gated dcc)
+	.the test exe exists
+@TDLT4e3FieldrepoParamarrayGoldenTest.T4e3FieldrepoParamarrayGoldenCheck
+	.PARAMARRAY DRIFT CONTROL: unlisted and stale drift both fail
+	.PARAMARRAY GOLDEN: no unlisted drift and no stale known-drift entry
+	.gen-param-array --plan --json prints a JSON object
+	.the Loader2019 corpus exists
+	.the engine exe exists
+	.the known-drift file exists
+	.the known-drift file is well formed
+@TDLT4e3PipemodCoreTest.T4e3PipemodCoreCheck
+	.PipeModTests Win32 (checks, at least 147, 0 failed)
+	.PipeModTests Win64 (checks, at least 147, 0 failed)
+	.Win32 --caps --json equals the hello (kind, protocol, bitness, caps)
+	.Win32 POSITIVE CONTROL leak_password puts the canary on stderr
+	.Win32 POSITIVE CONTROL stdout_noise is detected as not-a-frame
+	.Win32 closed with stdin still open: the module exits by itself (exit 0 within 10 s)
+	.Win32 out-of-process: 7 tables, UNICODE 6 rows, BIGBLOB 5 rows
+	.Win32 out-of-process: exit 0, stdout is frames only
+	.Win32 out-of-process: hello kind fake, protocol 1, bitness
+	.Win32 out-of-process: the 5 MiB + 70000-byte blobs travel as 7 B frames of at most 1 MiB
+	.Win32 out-of-process: the password is in no byte of stdout or stderr
+	.Win64 --caps --json equals the hello (kind, protocol, bitness, caps)
+	.Win64 POSITIVE CONTROL leak_password puts the canary on stderr
+	.Win64 POSITIVE CONTROL stdout_noise is detected as not-a-frame
+	.Win64 closed with stdin still open: the module exits by itself (exit 0 within 10 s)
+	.Win64 out-of-process: 7 tables, UNICODE 6 rows, BIGBLOB 5 rows
+	.Win64 out-of-process: exit 0, stdout is frames only
+	.Win64 out-of-process: hello kind fake, protocol 1, bitness
+	.Win64 out-of-process: the 5 MiB + 70000-byte blobs travel as 7 B frames of at most 1 MiB
+	.Win64 out-of-process: the password is in no byte of stdout or stderr
+	.build PipeModTests Win32
+	.build PipeModTests Win64
+	.build dl-data-fake Win32
+	.build dl-data-fake Win64
+@TDLT4e3V155XtableTest.T4e3V155XtableCheck
+	.A0 CrossTableTests build
+	.A1 CrossTableTests SUMMARY fail=0
+	.B0 engine exe exists
+	.B1 repo init creates a current-schema (10) file with the three cross-table tables
+	.B10 v3 -> v12 apply: schema 12, the backup is the schema-3 text, check clean
+	.B11 a second migrate says already at schema 12
+	.B2 restore of the clean fixture
+	.B3 positive control: the IPCHART -> INSPRSLT -> MSCLIST fixture checks clean
+	.B4 backup of the restored #DLREPO 4 fixture differs only by the schema number and the empty trailers
+	.B5 the planted copy differs from the fixture (positive control of the plant)
+	.B6 the planted copy: exit 1, input-path-broken and input-alias-undeclared named
+	.B7 repo check --json lists both codes
+	.B8 a #DLREPO 3 backup into a missing file creates schema 3
+	.B9 v3 -> v12 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed
+	.C0 RelationGraphTests build
+	.C1 RelationGraphTests SUMMARY fail=0
+	.D1 two paths IPCHART -> MSCLIST: listed with aliases MSCLIST / MSCLIST_2, ambiguous, exit 0
+	.D10 usage: --depth 0 exits 2
+	.D11 MICRONITEV6A: 297 relations; pairs 274 / 1089 / 1653; more than one path 10 / 332 / 1165
+	.D12 the original repository is unchanged (size + mtime)
+	.D2 one path is taken: choice single
+	.D3 an FK onto a parent with no key is no edge: 0 paths, exit 1
+	.D4 roles: the stored IS_DEFAULT (renamed FOLDERS_CLOSER) decides
+	.D5 a confirmed FORM relation is an edge (XQ6)
+	.D6 depth limit: --depth 1 finds no 2-step path
+	.D7 --json: paths with alias, path and steps; choice ambiguous, chosen 0
+	.D8 --stats on the fixture: 7 edges, 2 not edges, depth 2 = 7 pairs / 2 ambiguous
+	.D9 usage: --from without --to exits 2
+	.E0 the X3 fixture schema seeds (FKs, keys, a keyless table, a 1:1 pair)
+	.E1 calc over IPCHART + MSCLIST: home IPCHART (the child end), foreign input as {{MSCLIST.DECIMALS}}
+	.E10 the FK steps the bindings use are inserted once each (2.3: created when a binding first uses the step)
+	.E11 summary line of the cross-table calc fields
+	.E12 AttachedTo (DFM) gives the source's table; a calc field of the memtable is read into it
+	.E13 AttachedTo chain of two memtables
+	.E14 an AttachedTo cycle is guarded and unresolved
+	.E15 literal AttachTable followed; the array form is a dataset HOME since 1.67 TT-1
+	.E16 CopyDataSet with a comment in the argument; a field written after the copy keeps no origin
+	.E17 CloneCursor of a join: the memtable is that join
+	.E18 Data :=, CopyData, AppendData, Self.CloneCursor
+	.E19 two different sources for one target: reported, never picked
+	.E2 the ON conditions choose the path through INSPRSLT (rule 2, form); checked
+	.E20 links summary line per source kind
+	.E21 --json: via of a dataset, totals.crossTable and totals.links
+	.E22 apply the checked changes: repo check is clean (inputs, FK relations, field rows agree)
+	.E23 three inputs and four FK relations stored; the offered FORM relation is not
+	.E24 a second read proposes no input or FK relation again (the stored binding, rule 1)
+	.E25 gen-handlers: a body with {{MSCLIST.DECIMALS}} is BLOCKED with the reason, no exception
+	.E26 write-dfm: inserting that field is BLOCKED with the reason, no macro exception
+	.E27 read-dfm and gen-handlers refuse schema 3 (run repo migrate)
+	.E28a control: the over-long field insert is blocked or unchecked, so its input is too
+	.E28b plain --apply of a plan with an unchecked field insert does not abort on its input
+	.E3 WHERE equalities between two FROM tables choose the path through IINSP
+	.E4 a WHERE with OR gives no condition: two paths, unresolved, never picked
+	.E5 an input that is a calc field of the home table stays {{DOUBLED}}; NOTATION is {{MSCLIST.NOTATION}}
+	.E6 a join on a parent key with no FK is OFFERED as a FORM relation (unchecked, XQ6); its input is unchecked
+	.E7 a join onto a keyless table: no child end, unresolved with the reason
+	.E8 a 1:1 pair: two child ends, unresolved (asked)
+	.E9 a table joined twice: unresolved, not merged
+@TDLT4e3V156GcppTest.T4e3V156GcppCheck
+	.E0 engine present
+	.E1 --list --json of the engine: the model reads the three views
+	.E2 --list --from V --json: the model reads the events, view and column ones
+	.E3 the dry run --json of the engine: the model reads the plan and writes its --select file
+	.E4 the --select run writes exactly the form the model planned: new columns in the DFM, a backup beside it
+	.E5 the written form COMPILES with DevExpress
+	.E6 the written form LOADS: the copied column exists on the banded view
+	.E7 one column event (the model's --from-column): a plan the model reads (the column already exists in the target)
+	.P0 the model runner builds
+	.P1 the model cases all pass
+@TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check
+	.D1 a dry run writes no byte
+	.I0 the read runs
+	.I1 an inherited dataset has the ancestor's table and fields
+	.I1b ... and no "its own properties are in the ancestor's DFM" for it
+	.I2 the SQL the descendant states wins
+	.I3 the calc body comes from the ancestor's unit
+	.I4a the event of an ancestor's field is read from the ancestor's unit
+	.I4b the event of an own field is read from the own unit
+	.I4c no handler is reported missing
+	.I5a an own dataset of the inherited module is read as before
+	.I5b an inherited module without an ancestor stays unresolved, with the reason
+	.I6 what was followed is a warning
+	.S1 the index has no dataset class list of its own
+	.S2 the index resolves through SourceOf and FieldSource of read-dfm
+	.S3 run_v156_CONI.ps1 passes, I7 included
+	.U0 the unit tests build
+	.U1 unit tests
+	.X0 the read runs
+	.X1 a memory table copied from a module of a subfolder gets its table
+	.X2 a lookup into the module of the subfolder gets its table
+	.X3 a form below the project file finds the module in a sibling folder
+	.X4a two DFMs of the used unit: unresolved, warned, not picked
+	.X4b a module whose unit the form does not use is not looked for
+	.X4c a used unit without a DFM
+	.X4d a folder whose name starts with __ is not searched (no second dmMod)
+	.X4e without a project file above it a form does not look into a sibling folder
+	.X4f ... but it does look into its own subfolders
+	.X5 links summary
+	.the engine exists
+@TDLT4e3V156GcwTest.T4e3V156GcwCheck
+	.E0 repository y restored
+	.E0 repository y2 restored
+	.E0 repository y3 restored
+	.E0 repository y4 restored
+	.E0 repository y5 restored
+	.E1a one change per column, the whole editor on one line, unchecked: the form does not load the class yet
+	.E1b the warning names the class and the unit that registers it
+	.E1c a row whose column the form lacks: a warning, no change; a row without an editor: nothing
+	.E1d a dry run writes no byte
+	.E2a --apply leaves the unchecked editors out
+	.E2b --select writes the one it names: after DataBinding, class first
+	.E2c nothing else in the DFM, the unit untouched
+	.E3a the unit uses cxCurrencyEdit and cxDropDownEdit: both changes are checked, no warning
+	.E3b --apply writes both: golden bytes of the two columns
+	.E3c nothing else in the DFM, the unit untouched, a backup of the DFM
+	.E4a a second plan reads the written file: nothing more to do for the editors
+	.E4b convert.exe: to binary and back gives the same text
+	.E5 the form compiles and loads: both columns have their editor class and its properties
+	.E6a the same class, other properties: old -> new, checked without the unit; the combo box is still unchecked
+	.E6b --apply replaces the stated lines, nothing else
+	.E7a the new column shows its editor; a warning names cxLabel
+	.E7b the block: binding, class, properties
+	.E7c a second plan has nothing to do for it
+	.E8a PROPERTIES with a line that is not a Properties line: BLOCKED
+	.E8b a column of a field the selection removes gets no editor
+	.E9a the column exists: one unchecked handler per missing event, no column insert
+	.E9b --apply never writes them
+	.E9c --select of one handler needs no column: the DFM assigns it, the unit declares and holds it
+	.E9d the assigned handler is not planned again; the other one still is
+	.F0 engine exe present
+	.U0 the unit tests build
+	.U1 unit tests (SUMMARY pass=27 fail=0), none skipped
+@TDLT4e3V160FrwriteTest.T4e3V160FrwriteCheck
+	.B0 the test runner builds (build script present, BUILD_EXITCODE=0, no error)
+	.B1 the test exe exists
+	.C0 the schema-6 repository of the fixture rows is made
+	.C1 dry run: exit 0, the plan line, 7 inserts (the stored PRICE column first), the dry-run line, no file changed
+	.C10 a second write has nothing to do
+	.C10b (1.65 FR165) --table ORDER_TOTALS: the internal-calc and the aggregate field are offered (2 changes, none blocked)
+	.C11 a banded view by --json: class, QTY new in Band2 col 1 with its Layout line, Band1 + Band2 added, nothing written
+	.C12 a layout view by --json: class, QTY new in lvOrdersGroup2, the group added; the draw entry gets its OnCustomDrawCell, nothing blocked
+	.C13 negative control: a schema-6 repository is refused for a banded view (exit 1, run repo migrate --apply), no file changed
+	.C14 control: the same schema-6 repository still serves a TDBGrid (exit 0)
+	.C15 --apply on the banded view writes the DFM and the unit
+	.C16 --apply on the layout view writes the DFM and the unit
+	.C17 a second write on the banded view has nothing to do
+	.C2 --json: one object; verb, mode dry-run, the same plan, 8 columns (1 existing + 7 new), the change set, not written
+	.C3 no --to: exit 2, nothing written
+	.C4 a view the form does not have: exit 1
+	.C5 a --select file without the plan line: exit 2, no file changed
+	.C6 --dry-run wins over --apply
+	.C7 --apply: 7 applied, the DFM and the unit written, a backup of each beside it
+	.C8 TDBGrid1 by --select all: mode select, 5 applied (the 2 unbound entries blocked), written
+	.C9 TDBGrid2 (no persistent columns): 6 applied, the remark says it showed every field before
+	.E0 the engine exists
+	.F1 control: the fixture form loads; 1 cxGrid column, DBGrid1 one column, DBGrid2 none
+	.F10 (1.62) the column the repository places in no band is placed in band 0 after the last column, has a band and is shown
+	.F10b control (the DevExpress fact): the same column with its Position lines taken out loads with no band and is not shown
+	.F2 the form the CLI wrote compiles and loads: 8 cxGrid columns, 6 in each TDBGrid
+	.F3 the existing column is as before (field, caption, width, editor)
+	.F4 the new columns: repository order, field, caption, width, the stored editor, published
+	.F5 the unbound entries: no field, the generated handlers are assigned and the text one RUNS
+	.F6 TDBGrid columns: the ID item kept, the new ones after it with caption and width
+	.F7 control: the banded / layout fixture form loads
+	.F8 the banded / layout form the CLI wrote compiles and loads
+	.F9 the layout view: QTY has its layout item in the new group lvOrdersGroup2, published
+	.G0 the four pinned golden files are present
+	.P1 DBGrid1 without --columns: the text is the 1.61 engine's (pinned golden) byte for byte; the JSON too apart from the three new keys
+	.P1 tvOrders without --columns: the text is the 1.61 engine's (pinned golden) byte for byte; the JSON too apart from the three new keys
+	.P11 the form with the property changes compiles and loads: tvOrdersQTY caption Qty, DBGrid1 item 0 title Id
+	.P11a --select all on DBGrid1 --columns ID: the inserts and the property row written
+	.P11a --select all on tvOrders --columns tvOrdersQTY: the inserts and the property row written
+	.P12 --columns naming a column the view lacks: exit 2, the message lists its columns
+	.P1c DBGrid1 positive control: a golden changed by one character is NOT equal to the engine output
+	.P1c tvOrders positive control: a golden changed by one character is NOT equal to the engine output
+	.P2 --columns tvOrdersQTY --json: the selection, one Caption row Quantity -> Qty (id 8, unchecked), dfmText of the column
+	.P2b --select the property row alone: applied 1, only the DFM written, Caption now Qty
+	.P9 --apply with --columns writes the 7 inserts only: the Caption stays Quantity
+	.P9a --dry-run still wins
+	.U1 unit tests: no SKIP line (a skipped check is a vanished regression pin)
+	.U2 unit tests: a SUMMARY line (the runner did not crash)
+	.U3 unit tests: exit 0 and fail=0
+@TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck
+	.C0 the schema-7 repository of the fixture rows is made
+	.C1 dry run: exit 0, the plan line, 5 changes / 2 blocked, the QTY handler, the PRICE remark, the dry-run line, no file changed
+	.C10 the banded view by --select all: layout DBBanded, mode select, 1 applied (OnGetCellHint), written
+	.C11 a second run adds nothing: only the 2 blocked changes, the new handlers reported as assigned, no file changed
+	.C12 a repository that does not exist: exit 1
+	.C13 the layout view: layout DBLayout, both items, 2 applied, OnCustomDrawCell generated
+	.C2 --json: one object; verb, mode dry-run, the same plan, layout, 3 handlers, 5 changes, not written
+	.C3 no --to: exit 2, nothing written
+	.C4 a view the form does not have: exit 1
+	.C5 a component that is no grid view: exit 1
+	.C6 a --select file without the plan line: exit 2, no file changed
+	.C7 a --select file naming a blocked id: exit 2, no file changed
+	.C8 --dry-run wins over --apply
+	.C9 --apply: 3 applied, the DFM and the unit written, a backup of each beside it
+	.F1 control: the fixture form loads; QTY has no handler, PRICE its hand-written one
+	.F2 the form the CLI wrote compiles and loads
+	.F3 QTY: the generated OnGetDisplayText RUNS (x -> <x>), OnCustomDrawCell assigned
+	.F4 NOTE: the generated OnGetDataText RUNS (abc -> ABC); the blocked OnFooBar left nothing
+	.F5 PRICE keeps its hand-written handler; ID (two bodies, blocked) has none
+	.F6 the banded column: the generated OnGetCellHint RUNS
+	.F7 the layout view: QTY OnCustomDrawCell assigned, NOTE's generated OnGetDataText RUNS (abc -> ABC)
+	.a SUMMARY line (the runner did not crash)
+	.no SKIP line
+	.the engine exists
+	.the test exe exists
+	.the test runner builds (gated dcc)
+	.unit tests: exit 0 and fail=0
+@TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck
+	.C0 the repository of the FDGP fixture rows is made
+	.C1 dry run, no --table: the table from DescribeKey, the FDGP class, 7 TFDGPGridColumn inserts (the stored PRICE column first), none blocked, nothing written
+	.C2 --json: class TFDGPGridTableView, table ORDERS, 8 columns, the text column has its handler, not written
+	.C3 a unit without System.Variants: the two handler columns are blocked naming it, the 5 others are not
+	.C4 --apply: 7 applied, the DFM and the unit written, a backup of each beside it
+	.C5 the written unit: TFDGPGridColumn fields, the macros in the provider dialect, no macro left
+	.C6 a second write has nothing to do
+	.F1 control: the fixture form loads; 1 FDGP column, 2 records attached, no handler ran
+	.F2 the form the CLI wrote compiles and loads: 8 columns
+	.F3 the existing column is as before (class, field, caption, width, editor)
+	.F4 the new columns: TFDGPGridColumn, field, caption, width, the stored editor (DL_GRID_COLUMNS row of fvOrders), published
+	.F5 the unbound columns: no field, their generated handlers are assigned
+	.F6 the generated OnGetDisplayText RUNS on the provider rows: NOTE/QTY of row 1 (n/12), the Null branch of row 2 (-)
+	.FDGridProvider sources are present
+	.U1 the unit tests pass (SUMMARY fail=0, exit 0)
+	.U2 the 27 FDGP cases ran and passed (PM1-PM14, FD1-FD13)
+	.the engine exists
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e3V163X6ReadersTest.T4e3V163X6ReadersCheck
+	.X6-1 positive control: reads-only copy -> proved
+	.X6-1 x61 Filtered is written -> doubt
+	.X6-2 BuildKey TABLE= -> parameter 0
+	.X6-2 BuildKey WHERE= -> parameter 1
+	.X6-2 BuildSql ' WHERE ' -> parameter 1
+	.X6-2 positive control: non-literal format -> doubt
+	.X6-3 positive control: foldable-only copy -> proved, four texts
+	.X6-3 x63 has unfoldable writes -> doubt
+	.X6-5 Q.Open(sql) at 30:5 -> 1
+	.X6-5 negative: no call at 29:3 -> doubt (never 0)
+	.X6-5 positive control: `Q.Open;` at 30:5 -> 0
+	.pre-1.63 (index of drag-lint.exe copy) argcount -> doubt
+	.pre-1.63 (index of drag-lint.exe copy) member -> doubt
+	.pre-1.63 (version gate) argcount -> doubt
+	.pre-1.63 (version gate) member -> doubt
+	.pre-1.63 (version gate) param -> doubt
+	.pre-1.63 (version gate) sqltext -> doubt
+	.the engine exists
+	.the test exe exists
+	.the test runner builds (gated dcc)
+@TDLT4e3V166Ormt2DTest.T4e3V166Ormt2DCheck
+	.A1 --fix-callers without --db: exit 1, names --db, nothing written
+	.A2 --fix-callers on another sub-verb (update-orm): exit 1, names upgrade-orm-headers
+	.A3 --fix-callers with a --db that does not exist: exit 1
+	.B1 without --fix-callers the hand unit is not planned; its five lines with an AssignI call are listed
+	.C1 CONTROL: upgrade without --fix-callers -> the hand unit no longer compiles (AssignI undeclared)
+	.D1 dry run exit 0, the hand unit is planned as changed
+	.D2 dry run diff: the three FIX calls become Assign
+	.D3 dry run names each rewritten call with its receiver type
+	.D4 dry run: the three KEEP calls are still listed as staying, the FIX ones are not
+	.D5 dry run writes nothing
+	.D6 --json: the hand unit carries caller_fixes (3)
+	.F0 fixture emitted
+	.F1 the index sees the typed AssignI calls of the hand unit (T14)
+	.N1 dry run: exit 0, the non-ASCII hand unit is REFUSED (above 127) and not planned
+	.N2 --apply: exit 1 (a refused unit fails the apply), the hand unit byte for byte (umlauts kept, no ?), no backup of it
+	.OrmGenTests builds (gated dcc)
+	.P1 apply exit 0, the hand unit written with a backup
+	.P2 apply: exactly the three FIX calls rewritten, every other byte kept (KEEP calls and TOtherCopier.AssignI intact)
+	.P3 apply: the pair converted (uORMFIX declares the overloaded Assign; uPLAINFIX keeps AssignI)
+	.P4 the applied code compiles
+	.P5 the applied program runs: all five hand checks pass (HAND 5)
+	.P6 a second --fix-callers --apply (same, now older index) changes nothing and lists no stale site
+	.S1 stale index (a line inserted): the hand unit is not planned as changed, each site is listed as stale
+	.the engine exists
+@TDLT4e3V166RgCLegacyTest.T4e3V166RgCLegacyCheck
+	.D1 seed-fb refuses a dialect 1 database with the plain reason
+	.D2 regen-plan refuses a dialect 1 source with the plain reason
+	.D3 POSITIVE CONTROL: the dialect 3 twin is NOT refused
+	.D4 regen-build refuses a dialect 1 source with the plain reason (exit 2)
+	.D5 regen-build created no target for the dialect 1 source
+	.E0 fixture holds a zero-length NOT NULL BLOB (no vacuous pass)
+	.E1 zero-length BLOB / string values stay zero-length, NULL stays NULL (isql)
+	.E2 POSITIVE CONTROL: the comparison reports a NULL-ed empty BLOB as different
+	.P RegenProcTests C1
+	.P RegenProcTests C2
+	.P RegenProcTests C3
+	.P RegenProcTests C4
+	.P RegenProcTests C5
+	.P RegenProcTests C6
+	.P RegenProcTests C7
+	.P RegenProcTests C8
+	.P RegenProcTests C9
+	.P RegenProcTests whole run fail=0
+	.RegenProcTests builds (gated dcc)
+	.U0 fixture holds 6 legacy UDFs (no vacuous pass)
+	.U1 seed-fb on the UDF fixture
+	.U2 regen-plan
+	.U3 70-procedural.sql declares the legacy UDFs
+	.U4 regen-build --apply exit 0 (built and verified)
+	.U5 target RDB$FUNCTION_ARGUMENTS shape equals the source (isql)
+	.U6 regen-verify on its own: exit 0
+	.U7 the source content is unchanged (UDF and BLOB shapes before = after)
+	.the engine exists
+	.the test exe exists

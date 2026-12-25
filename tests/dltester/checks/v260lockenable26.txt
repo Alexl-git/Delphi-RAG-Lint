@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260LockedFileTest.T1_LintAllJsonSkipsAndNames
+TDLV260LockedFileTest.T2_LintAllTextSummarySaysNotRead
+TDLV260LockedFileTest.T3_LintLockedFileExits2
+TDLV260LockedFileTest.T4_LintFolderJsonSkips
+TDLV260LockedFileTest.T5_NoFindingWithSkipIsNotClean
+TDLV260LockedFileTest.T6_NoticesFileNamesIt
+TDLV260LockedFileTest.T7_AllRulesSurvive
+TDLV260LockedFileTest.T8_UnlockedControl

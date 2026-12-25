@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2607aHermeticEngineGuardTest.T1HermeticEngineGuardCheck
+	.H1 no unreviewed guard relies on an absent manifest without Get-HermeticEngine
+	.H2 every reported guard is still flagged (list stays honest)
+	.H2c CONTROL a live reported guard that is no longer flagged is stale; a flagged one and a retired one are not
+	.N1 every runner named in the Reported list exists
+	.N2 every runner named in a skipped.lst exists
+	.N3 POSITIVE CONTROL a planted missing runner name is reported, a present one and a DLTester entry are not
+	.N4 no fixture comment names a retired runner as if it were live
+	.N5 POSITIVE CONTROL a planted bare dead runner name in a fixture comment is reported; a live one and a "retired runner" one are not
+	.P1 POSITIVE CONTROL fixture with -Exe and the phrase is flagged
+	.P2 CONTROL fixture without -Exe / without the phrase is not flagged
+@TDLPs2607aMarkerlessDprojPlatformTest.T1MarkerlessDprojPlatformCheck
+	.A: marker-less Win32-only .dproj -> platform=Win32
+	.A: owning .dproj found
+	.A: profile holds WIN32, not WIN64
+	.B control: a Win64 marker still decides -> platform=Win64
+	.C control: --platform win64 wins -> platform=Win64

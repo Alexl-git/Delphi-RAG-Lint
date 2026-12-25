@@ -52,6 +52,7 @@ function RunRepoSchemaVerb(const pSub, pPath, pConnection: string; pJson: Boolea
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -164,7 +165,7 @@ var
   VChange: TFrChange;
 begin
   if pSelectFile <> '' then
-    Exit(SelectChanges(pSet, TFile.ReadAllLines(pSelectFile)));
+    Exit(SelectChanges(pSet, TSourceFile.ReadAllLines(pSelectFile)));
   Result := nil;
   for VChange in pSet.Changes do
     if VChange.Checked and (VChange.Blocked = '') then

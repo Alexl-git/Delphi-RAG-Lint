@@ -232,6 +232,7 @@ function ResolveUsedUnit(const AUnitName: string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.TextBlocks;
 
 function NormUnit(const AName: string): string;
@@ -397,7 +398,7 @@ function ExtractUsesNames(const AProgramPath: string; out AUsesStartLine: Intege
 begin
   AUsesStartLine:= 1;
   if not TFile.Exists(AProgramPath) then Exit(nil);
-  Result:= ParseUsesFromContent(TFile.ReadAllText(AProgramPath), AUsesStartLine);
+  Result:= ParseUsesFromContent(TSourceFile.ReadAllText(AProgramPath), AUsesStartLine);
 end;
 
 function ReadDCCReferences(const ADprojPath: string): TArray<string>;
@@ -409,7 +410,7 @@ var
   Inc    : string       ;
 begin
   if not TFile.Exists(ADprojPath) then Exit(nil);
-  Content:= TFile.ReadAllText(ADprojPath);
+  Content:= TSourceFile.ReadAllText(ADprojPath);
   RE:= TRegEx.Create('<DCCReference\s+Include="([^"]+)"', [roIgnoreCase, roSingleLine]);
   List:= TList<string>.Create;
   try

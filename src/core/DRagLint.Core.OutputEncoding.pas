@@ -290,6 +290,7 @@ function LossyOutputWarning(pCount: Integer): string;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.Classes,
   System.SyncObjs
@@ -711,7 +712,7 @@ begin
   Folder:= ExtractFilePath(pPath);
   if (Folder <> '') and not TDirectory.Exists(Folder) then
   try
-    TDirectory.CreateDirectory(Folder);
+    CreateFolderIfMissing(Folder);
   except
     if not TDirectory.Exists(Folder) then raise; { a peer made it first: fine }
   end;

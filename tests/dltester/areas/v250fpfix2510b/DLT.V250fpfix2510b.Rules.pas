@@ -120,8 +120,8 @@ begin
       '    procedure A;', '    procedure B;', '    procedure C;', '  end;', 'implementation',
       'procedure TStrs.A; begin end;', 'procedure TStrs.B; begin end;', 'procedure TStrs.C; begin end;', 'end.']));
     FFx.Put(Name + '\' + Name + '.pas', TT45.Ln(['unit ' + Name + ';', 'interface', 'uses RtlLike;', 'type', '  TUser = class',
-      '  public', '    procedure Run;', '  end;', 'implementation', 'procedure TUser.Run;', 'var T: TStrs;', 'begin',
-      '  T:= TStrs.Create;', '  T.A;', '  T.B;', '  T.C;', 'end;', 'end.']));
+      '  public', '    procedure Run(T: TStrs);', '  end;', 'implementation', 'procedure TUser.Run(T: TStrs);', 'begin',
+      '  T.A;', '  T.B;', '  T.C;', 'end;', 'end.']));
     Assert.AreEqual(Kind, LintDir(Name, 'feature-envy'),
       if Kind = 0 then 'a class of the shipped RTL source is not an envy target' else 'control: the same class in a project folder fires');
   end;

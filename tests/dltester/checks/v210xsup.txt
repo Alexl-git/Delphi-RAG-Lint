@@ -1,0 +1,15 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210xsupPlanTest.GoldenThreeMemberPullUp
+TDLV210xsupPlanTest.PlanIsDeterministic
+TDLV210xsupPlanTest.RefuseBadRequestsAndTargets
+TDLV210xsupPlanTest.RefuseFormStreaming
+TDLV210xsupPlanTest.RefuseGenericClass
+TDLV210xsupPlanTest.RefuseInterfaceSplit
+TDLV210xsupPlanTest.RefuseNameTaken
+TDLV210xsupPlanTest.RefuseNamesOwnScope
+TDLV210xsupPlanTest.RefuseNestedClass
+TDLV210xsupPlanTest.RefusePrivateUsedByStaying
+TDLV210xsupPlanTest.RefuseReadsStayingMember
+TDLV210xsupPlanTest.RefuseSharedLine
+TDLV210xsupPlanTest.RefuseStaleFile

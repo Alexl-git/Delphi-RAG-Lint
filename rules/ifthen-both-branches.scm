@@ -40,12 +40,12 @@
 ;                BOTH branches non-literal is reported once, not twice.
 (
   (exprCall
-    entity: (identifier) @fn
+    entity: [(identifier) (exprDot)] @fn
     args: (exprArgs
       (_)
       (_) @b1
       (_) @b2)) @warn
-  (#eq? @fn "IfThen")
+  (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
   (#not-match? @b1 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil|(?-i:[a-z]{1,3}[A-Z][A-Za-z0-9_]*|[A-Z][A-Z0-9_]{2,}))$")
   (#not-oracle-via? @b1 "^(decl|inline)$")
   (#not-eq? @b1 @b2)
@@ -53,12 +53,12 @@
 
 (
   (exprCall
-    entity: (identifier) @fn
+    entity: [(identifier) (exprDot)] @fn
     args: (exprArgs
       (_)
       (_) @b1
       (_) @b2)) @warn
-  (#eq? @fn "IfThen")
+  (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
   (#match?     @b1 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil|(?-i:[a-z]{1,3}[A-Z][A-Za-z0-9_]*|[A-Z][A-Z0-9_]{2,}))$")
   (#not-match? @b2 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil|(?-i:[a-z]{1,3}[A-Z][A-Za-z0-9_]*|[A-Z][A-Z0-9_]{2,}))$")
   (#not-oracle-via? @b2 "^(decl|inline)$")
@@ -70,12 +70,12 @@
 ; which leaves A exactly as it was.
 (
   (exprCall
-    entity: (identifier) @fn
+    entity: [(identifier) (exprDot)] @fn
     args: (exprArgs
       (_)
       (_) @b1
       (_) @b2)) @warn
-  (#eq? @fn "IfThen")
+  (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
   (#oracle-via? @b1 "^(decl|inline)$")
   (#not-match? @b2 "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil|(?-i:[a-z]{1,3}[A-Z][A-Za-z0-9_]*|[A-Z][A-Z0-9_]{2,}))$")
   (#not-oracle-via? @b2 "^(decl|inline)$")
@@ -116,12 +116,12 @@
 ; away here (verified directly: see tests/lint/ifthen-both-branches.pas).
 (
   (exprCall
-    entity: (identifier) @fn
+    entity: [(identifier) (exprDot)] @fn
     args: (exprArgs
       . (_)
       . (_) @val
       (_)? @b2exists)) @warn
-  (#eq? @fn "IfThen")
+  (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
   (#eq? @b2exists "")
   (#not-match? @val "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil)$")
   (#not-oracle-via? @val "^(decl|inline)$")
@@ -133,12 +133,12 @@
 ; it drops the evaluation of C and of the second X.
 (
   (exprCall
-    entity: (identifier) @fn
+    entity: [(identifier) (exprDot)] @fn
     args: (exprArgs
       (_)
       (_) @same
       (_) @b2)) @warn
-  (#eq? @fn "IfThen")
+  (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
   (#eq? @same @b2)
   (#not-match? @same "(?i)^('.*'|-?[0-9]+(\\.[0-9]+)?|True|False|nil)$")
 )

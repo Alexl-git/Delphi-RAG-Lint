@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV210R22ConfirmTest.Always_CancelRemembersNothing
+TDLTV210R22ConfirmTest.Always_SkipsTheQuestion
+TDLTV210R22ConfirmTest.Always_SurvivesRestart
+TDLTV210R22ConfirmTest.Dialog_AsksAndCancelWritesNothing
+@TDLTV210R22ConfirmTest.Menu_EnterRunsTheHighlightedItem
+	.dark
+	.light
+TDLTV210R22ConfirmTest.Output_Utf8ShowsNonAscii
+TDLTV210R22ConfirmTest.Revoke_RestoresTheQuestion
+TDLTV210R22GuardsTest.Always_DamagedAsks
+TDLTV210R22GuardsTest.Always_DefaultSetRevoke
+TDLTV210R22GuardsTest.HelpGuard_RealRegistry
+TDLTV210R22GuardsTest.HelpGuard_ReportsNewGap
+TDLTV210R22GuardsTest.HelpGuard_ReportsStaleBaseline

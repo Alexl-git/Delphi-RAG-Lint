@@ -31,6 +31,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections,
   DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot,
   DRagLint.Charts.FormData, DRagLint.Charts.DataModule;
@@ -298,7 +299,7 @@ begin
     for var E in FEdges do
       Csv.Add(string.Join(',', [ROW_EDGE, E.Kind, CsvField(E.FromName), CsvField(E.ToName), '', CsvField(E.Detail),
         CsvField(FReport.Dfm.Path), IntToStr(E.Line)]));
-    TDirectory.CreateDirectory(FOutDir);
+    CreateFolderIfMissing(FOutDir);
     Csv.WriteBOM:= False;
     Csv.SaveToFile(TPath.Combine(FOutDir, CSV_NAME), TEncoding.UTF8);
   finally

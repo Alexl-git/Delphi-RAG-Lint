@@ -41,6 +41,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.Generics.Collections, System.Generics.Defaults,
   System.RegularExpressions,
   DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Charts.Source,
@@ -285,7 +286,7 @@ end;
 { PS :72-79: this run's own names and the names the bundler gives them in a bundle folder }
 procedure TRoundTripRun.RemoveOutputs;
 begin
-  ForceDirectories(FOutDir);  // dl:ok ignored-must-use-result@acc4 -- REVIEWED SLZ-S11 2026-11-22: best-effort: a failed ForceDirectories surfaces at the next file write with the path; a failed DeleteFile of a temp/pruned file is retried or harmless
+  TryCreateFolder(FOutDir);
   var Names: TArray<string>:= [FBase + TRACE_EXT, TRACE_BUNDLE_NAME];
   for var X in CHART_EXTS do
     Names:= Names + [FBase + '.' + X, GRAPH_PREFIX + X];

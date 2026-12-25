@@ -169,7 +169,7 @@ begin
 
     var Txt32: string:= TFile.ReadAllText(TDLPaths.Repo('third_party\dll-win32\drag-lint.json'), TEncoding.ASCII);
     FRec.Add(LabF1, Txt32.Contains(Template));
-    var Txt64: string:= TFile.ReadAllText(TDLPaths.Repo('third_party\dll-win64\drag-lint.json'), TEncoding.ASCII);
+    var Txt64: string:= TFile.ReadAllText(TDLPaths.CommittedManifest, TEncoding.ASCII);
     FRec.Add(LabF2, Txt64.Contains(Template));
   finally
     Fx.Free;

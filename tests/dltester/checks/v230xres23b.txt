@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230xres23bTest.A1UsedUnitOverloadJoinsTheSet
+TDLV230xres23bTest.A2TieAcrossUnitsIsAmbiguous
+TDLV230xres23bTest.AC1OwnOverloadStillWins
+TDLV230xres23bTest.AC2ProjectGenericOfSiteParamBinds
+TDLV230xres23bTest.AN1NonOverloadOwnRoutineHides
+TDLV230xres23bTest.AN2NonOverloadUsedRoutineStaysOut
+TDLV230xres23bTest.B1ComparerDefaultOfSiteParamBinds
+TDLV230xres23bTest.B2EqualityComparerDefaultOfSiteParamBinds
+TDLV230xres23bTest.BC1ConcreteInstanceBinds
+TDLV230xres23bTest.BC2CastOfSiteParamBinds
+TDLV230xres23bTest.BN1UndeclaredMemberStaysUnbound
+TDLV230xres23bTest.BN2BareParameterMemberStaysUnbound

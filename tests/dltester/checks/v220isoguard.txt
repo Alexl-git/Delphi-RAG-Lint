@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220IsoGuardTest.ControlBooleanFalseDoesNotIsolate
+TDLV220IsoGuardTest.ControlBooleanTrueIsSilent
+TDLV220IsoGuardTest.ControlDeployedLayoutStillWrites
+TDLV220IsoGuardTest.ControlExplicitDbStillWrites
+TDLV220IsoGuardTest.ControlInstalledLayoutStillWrites
+TDLV220IsoGuardTest.ControlIsolatedEngineIgnoresConfigDb
+TDLV220IsoGuardTest.MisplacedKeyWarnsAndIsolates
+TDLV220IsoGuardTest.StrayEngineRefusesConfigDbWrite
+TDLV220IsoGuardTest.StrayEngineStillReads
+TDLV220IsoGuardTest.StringKeyWarnsAndIsolates

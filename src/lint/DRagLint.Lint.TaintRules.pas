@@ -1418,7 +1418,7 @@ begin
       Missing:= Missing + IfThen(Missing <> '', ', ') + Fn;
       Continue;
     end;
-    Obj:= ParseObject(TFile.ReadAllText(TPath.Combine(Dir, Fn), TEncoding.UTF8), Fn);
+    Obj:= ParseObject(TSourceFile.ReadSettings(TPath.Combine(Dir, Fn)), Fn);
     try
       AppendEntries(Obj, Result, Disable, Fn);
     finally
@@ -1794,7 +1794,7 @@ begin
   if FLines.TryGetValue(K, Result) then Exit;
   Result:= nil;
   Path  := PathOf(AStore, AFileId);
-  if (Path <> '') and TFile.Exists(Path) and CanReadSource(Path) then Result:= TFile.ReadAllLines(Path);
+  if (Path <> '') and TFile.Exists(Path) and CanReadSource(Path) then Result:= TSourceFile.ReadAllLines(Path);
   FLines.Add(K, Result);
 end;
 

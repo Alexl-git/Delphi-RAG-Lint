@@ -819,6 +819,7 @@ function CycleCtorWide: Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils, System.StrUtils, System.RegularExpressions, System.Math, System.TypInfo,
   System.Generics.Defaults, System.Diagnostics,
   DRagLint.Convert.UnitRules, DRagLint.Report.CycleEdge,  // dl:unit DRagLint.Report.CycleEdge accepted -- 150 CY1 INT-E1b: the planner reads the edge scanner's unit-qualifier constant, one definition for both
@@ -1574,7 +1575,7 @@ var
 begin
   var Lines:= TStringList.Create;
   try
-    Lines.Text:= DecodeSource(TFile.ReadAllBytes(pPath), Enc);
+    Lines.Text:= DecodeSource(TSourceFile.ReadAllBytes(pPath), Enc);
     Result:= Lines.ToStringArray;
   finally
     Lines.Free;
@@ -7389,7 +7390,7 @@ var
 begin
   var Root:= if FProjectFid > 0 then ExtractFilePath(PathOf(FProjectFid)) else '';
   var UnitScopes:= EffectiveUnitScopes(if TFile.Exists(FProjectFile) and SameText(ExtractFileExt(FProjectFile), '.dproj')
-    then TFile.ReadAllText(FProjectFile) else '');
+    then TSourceFile.ReadAllText(FProjectFile) else '');
   for var I:= 0 to pEvals.Count - 1 do
   begin
     var Ev:= pEvals[I];

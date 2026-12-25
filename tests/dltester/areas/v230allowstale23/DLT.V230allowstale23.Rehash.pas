@@ -43,7 +43,7 @@ uses
 function TDLV230allowstale23RehashTest.Fixture(const pName, pLine20: string): string;
 begin
   FFx.Put(pName + '.pas', TT45.Ln(['unit ' + pName + ';', '', 'interface', '', 'procedure P;', '', 'implementation', '', 'uses', '  System.SysUtils;', '', 'procedure P;',
-    'var', '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 3 do', '  begin', pLine20, '', '  end;', 'end;', '', 'end.']));
+    'var', '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 999 do', '  begin', pLine20, '', '  end;', 'end;', '', 'end.']));
   Result:= FFx.P(pName + '.pas');
 end;
 

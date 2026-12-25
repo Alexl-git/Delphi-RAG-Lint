@@ -1,0 +1,278 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s1FoldFlowTest.T1FoldFlowCheck
+	.F1 LK-PROOF fallback shape (src_line = 0 OR ...) still finds it
+	.F1 LK-PROOF reader shape: src_line = mention line finds arg:Use for FQuery
+	.F1 S := FName; Take(S) -> field source at the READ position, via_local 1
+	.F1 Take(Self.FName) -> field source at FName position
+	.F1 Use(FQuery) -> field source at the read position
+	.F1 negative twin: Take(GVal) global source keeps src_line 0
+	.F1 no field source row keeps src_line 0
+	.F1 positive control: Take(GetName) ref source keeps its position
+	.F11 Fill(FCount) -> field FCount at position <- argout 0 of Fill
+	.F11 Fill(FInh) (ancestor's field) -> field FInh at position
+	.F11 Fill(HbG.GCount) qualified -> global GCount at position
+	.F11 Fill(Self.FAny) -> field FAny at position
+	.F11 a re-index re-derives the rows once (5, not 10)
+	.F11 negative twin: Fill(B.FCount) (another object) writes no field row
+	.F11 negative twin: Peek(FCount) (const) writes no row
+	.F11 positive control: Fill(GCount) bare -> global at position
+	.F11 the field rows carry the owning class TBar (owner_id)
+	.VU a single read is ONE row: no duplicate from the two HopSql arms
+	.VU positive control: two reads say 2 rows
+	.VU two hops, one per routine (Rows=2, Step1=2)
+	.VU value-use exits 0
+	.index f1 exits 0
+	.index f11 exits 0
+	.index vu exits 0
+@TDLT3s1FoldresLibreceiversTest.T1FoldresLibreceiversCheck
+	.NEGATIVE TWIN line 31: H.GL[0].Name (generic default property) stays unbound -- never LrLib.T.Name
+	.NEGATIVE TWIN line 32: DS.Fields[0].Missing (no such member) stays unbound
+	.NEGATIVE TWIN line 35: GL.GetEnumerator.Current.Name (Current: T) stays unbound
+	.NEGATIVE TWIN line 36: GL.Arr[0].Name (Arr: TArray<T>) stays unbound
+	.library stub indexes
+	.line 25: DS.Fields[0].AsString (member of a library type, then its default property) -> LrLib.TLrField.AsString
+	.line 26: AParams[0].AsString (a library-typed parameter, default property) -> LrLib.TLrParam.AsString
+	.line 27: AParams.Items[1].Name (indexed default property by name) -> LrLib.TLrParam.Name
+	.line 28: Comp.Components[0].Name (indexed, not default) -> LrLib.TLrComponent.Name
+	.line 29: DS.Arr[0].AsString (TArray<TLrField> member) -> LrLib.TLrField.AsString
+	.line 30: DS.Fields[0].DataSet.Fields[1].AsString (two subscripts) -> LrLib.TLrField.AsString
+	.line 30: the middle step DataSet binds to LrLib.TLrField.DataSet
+	.line 33: POSITIVE CONTROL: DS.FieldByName(..).AsString -> LrLib.TLrField.AsString
+	.line 34: GL.GetEnumerator.Index -> LrLib.TLrEnum.Index (a generic ARGUMENT does not block the step)
+	.project indexes against the stub library
+@TDLT3s1FpWith2Test.T1FpWith2Check
+	.m1 three hidden names: ONE finding
+	.m1b message names the other two
+	.m2 control: one name used twice: ONE finding
+	.m2b control: ... and no suffix
+	.m3 control: two hidden names: (+1 more: B)
+@TDLT3s1FpWith2bTest.T1FpWith2bCheck
+	.h1 C(Tab, Name, ftString, 4000) silent
+	.h10 FieldDefs.Add(Memo, ftMemo, 9000) silent
+	.h2 C(Tab, Note, ftString, 3000) silent
+	.h3 control: Pad(Buf, 4000) (no string arg) fires
+	.h4 control: X := Compute(5000) fires
+	.h5 control: if Check(7000) fires
+	.h6 control: Cache.Put(k, V, 43200) TTL fires
+	.h7 control: Sock.Connect(host, 8080) fires
+	.h8 control: Exec(sql, 3600) fires
+	.h9 row after then: C(Tab, Code, ftString, 2000) silent
+	.i1 default: cxGraphics silent (fixed cx/dx prefixes)
+	.i2 default control: tmsFoo fires
+	.i3 default control: UtilsX fires
+	.i4 key ["tms"]: tmsFoo silent
+	.i5 key ["tms"] replaces the default: cxGraphics fires
+	.i6 key ["tms"] control: UtilsX fires
+@TDLT3s1FpWith2cTest.T1FpWith2cCheck
+	.m1 hex $00FFFF80 silent
+	.m10 control: YIn := YIn + 29 fires
+	.m11 control: short hex $7E still fires (v161 FP-SCOPE)
+	.m2 15.9056225126211695515 (coefficient) silent
+	.m3 ReadInteger(sec, key, 37) default silent
+	.m4 AddBtn(66, Set R, ...) row helper silent
+	.m5 Lbl.Top := YIn + 13 (layout property) silent
+	.m6 Width := 900 + 7 (layout property) silent
+	.m7 control: Rect(R, 77) fires
+	.m8 control: Q * 0.375 fires
+	.m9 control: Pad(R, 91) fires
+	.s1 ReadBoolean keys silent
+	.s2 WriteBoolean keys silent
+	.s3 DbgLog text silent
+	.s4 Q.SQL.Add select-list silent
+	.s5 select-list "x AS y" outside SQL.Add silent
+	.s6 bind-parameter list silent
+	.s7 sTmp := select-list silent
+	.s8 control: Q.Execute text fires
+	.s9 control: ShowMessage fires
+@TDLT3s1FpdocTest.T1FpdocCheck
+	.D1+ CONTROL: GetOrphan (no property Orphan) still missing-doc
+	.D1+ CONTROL: the undocumented property Bare itself still missing-doc
+	.D1: GetBare (accessor of undocumented property) not missing-doc
+	.D1: SetBare (accessor of undocumented property) not missing-doc
+	.D1b: public GetHidden of a PROTECTED undocumented property still missing-doc (property never reported)
+	.D2: method-pascalcase IDE handler fixture (negatives + setPAR1 control)
+	.D3 CONTROL: unbound notBound(Sender: TObject) still method-pascalcase
+	.D3 SANITY: lint-all JSON parsed
+	.D3: DFM-bound handleClick (public section) not method-pascalcase
+	.SANITY: lint-all JSON parsed
+@TDLT3s1Fr3DescribeTest.T1Fr3DescribeCheck
+	.B1a control: the repository really holds CR in PROPERTIES (the backup escapes it as \r)
+	.B1b describe --json emits LF, never CR, inside PROPERTIES
+	.B3a schema-7 backup restores to schema 12 (describe says 12)
+	.B3b info reports schema 12 and the 7 -> 12 data is intact (11 field rows, 8 described FOLDERS fields)
+	.B3c control: the schema-6 fixture is not migrated by a restore
+	.C1 overlay changes CAPTION / WIDTH of QTY
+	.C2 overlay adds COLUMN_NAME / COLUMN_INDEX only to QTY
+	.C3 positive control: CREATED has no ALIGNMENT / EVENTS / PROPERTIES_CLASS, QTY has all three
+	.C4 OQ3: caption "Folder_Id" equals the field name case-insensitively -> source default
+	.C5 unbound field: offer unchecked, UNBOUND_KIND graphic
+	.C6 schema 4: no BADGE (no UNBOUND_KIND column), schema number 4
+	.C7 table matched case-insensitively, printed as stored
+	.E1 unknown table: exit 2, nearest names, stderr line, --json error object
+	.E2 no --table: exit 2
+	.E3 --form without --view: exit 2
+	.E4 unknown --kinds word: exit 2
+	.E5 missing repository: exit 1, error object
+	.E6 text mode: TABLE line, FIELD lines, REMARK line
+	.G s4-kinds-all
+	.G s4-kinds-table
+	.G s4-nooverlay
+	.G s4-overlay
+	.G s4-overlay-other
+	.G s4-plain
+	.G s6-kinds-all
+	.G s6-kinds-table
+	.G s6-nooverlay
+	.G s6-overlay
+	.G s6-overlay-other
+	.G s6-plain
+	.G s7-kinds-all
+	.G s7-kinds-table
+	.G s7-nooverlay
+	.G s7-overlay
+	.G s7-overlay-other
+	.G s7-plain
+	.R4 fixture schema 4 restores and backs up byte-equal
+	.R6 fixture schema 6 restores and backs up byte-equal
+	.R7 fixture schema 7 restores and backs up byte-equal
+@TDLT3s1Fr3menuTest.T1Fr3menuCheck
+	.M0 GridRepoModelTests builds
+	.M1 every case passes (C1-C6 included)
+	.S1 dpk lists Model and Form
+	.S2 dproj lists Model and Form
+	.S3 write-grid asks through ConfirmGridPropDiff
+	.S4 no selection -> PickGridColumns over the existing columns
+	.S5 dry run and apply run carry the same --columns
+	.S6 the lookup-source row is registered
+	.S7 lookup-source is a report: no --select, no --apply
+@TDLT3s1InheritdocTest.T1InheritdocCheck
+	.I1 <inheritdoc/> method: no doc-drift finding
+	.I2 CONTROL: a method that documents one param still reports the other two and the missing <returns>
+@TDLT3s1Orm3FillCaptionTest.T1Orm3FillCaptionCheck
+	.C1 a label = the field name (any case) is not stored
+	.C2 a ~ label is stored normalised
+	.C3 disagreeing datasets: the most stated caption checked, the other unchecked
+	.C3b apply writes the 5 checked changes
+	.C4 a real repository caption wins: unchecked update + warning
+	.C5 an empty repository caption takes the DFM label, checked
+	.C6 equal after normalising / equal = no change
+	.U0 the unit tests build
+	.U1 unit tests
+@TDLT3s1OwedfixTest.T1OwedfixCheck
+	.G1 ... OwLib is in the uses clause
+	.G1 ... through the compile gate (note on stderr)
+	.G1 find-unit on a project that does not build before: kept (exit 0)
+	.G2 ... tree byte-identical
+	.G2 find-unit, after-build broken (seam): exit 1, REFUSED (compile-error)
+	.G3 safe-delete through the gate: kept (exit 0), deleted
+	.G4 ... tree byte-identical
+	.G4 safe-delete, after-build broken (seam): exit 1, REFUSED (compile-error)
+	.M1 ... tree byte-identical
+	.M1 dirty project: applied=false, refused [dirty-baseline]
+	.M2 ... tree byte-identical
+	.M2 after-build broken (seam): applied=false, refused [compile-error]
+	.M3 control: a clean project: applied=true, the file holds LiveProc2
+	.M4 the guard can fail: the ungated seam writes the M2 request
+	.N1 ... file unchanged
+	.N1 ... says REFUSED (no-project)
+	.N1 find-unit --apply, no project: exit 2
+	.N2 control: --no-compile-gate writes the uses clause
+	.N3 ... file unchanged
+	.N3 safe-delete --apply, no project: exit 2, REFUSED (no-project)
+	.N4 control: --no-compile-gate deletes
+	.P1a unwith: the after-build parked
+	.P1b unwith: shutdown stops it, exit 1 (rolled back), not killed
+	.P1c unwith: tree byte-identical
+	.P2a find-unit: the after-build parked
+	.P2b find-unit: exit 1, not killed
+	.P2c find-unit: tree byte-identical
+	.P3a safe-delete: the after-build parked
+	.P3b safe-delete: exit 1, not killed
+	.P3c safe-delete: tree byte-identical
+	.R1 with inside DB-RAD: refused generated-region
+	.R2 with inside DLFR: refused generated-region
+	.R3 DB-RAD region inside the with body: refused generated-region
+	.R4 control: with in a region of another name stays a candidate
+	.R5 control: a plain with stays a candidate
+	.R6 lint --fix --fix-rule with-statement (the unwith route) refuses it too
+@TDLT3s1Perf3DocdriftMemoTest.T1Perf3DocdriftMemoCheck
+	.D1  CONTROL: the doc-drift phase ran ExistingDocFor
+	.D2  one file read for the unit's 3 documented decls
+	.SANITY: fixture indexed
+@TDLT3s1Perf3FaninScopeTest.T1Perf3FaninScopeCheck
+	.F1  CONTROL: THub reported with Ca 21
+	.F2  lint uHub.pas scans only classes that name THub
+	.F3  lint uEmpty.pas (no class) scans 0 source classes
+	.F3b lint uEmpty.pas reports no fan-in
+	.F4  lint-all scans every class
+	.F4b lint-all reports THub fan-in
+	.SANITY: fixture indexed
+@TDLT3s1Perf3PtwScopeTest.T1Perf3PtwScopeCheck
+	.P1  CONTROL: lint uA.pas reports UseA p (TDerived -> TBase)
+	.P2  lint uA.pas does not report UseB
+	.P2b lint uA.pas plans only uA's routines
+	.P3  lint-all reports UseA and UseB
+	.P3b lint-all plans every routine with a parameter
+	.SANITY: fixture indexed
+@TDLT3s1PerfHeavyInitTest.T1PerfHeavyInitCheck
+	.both indexes exit 0
+	.each library name read once: 1 read for 10 lookups
+	.negative control: uQuiet has no finding
+	.positive control: 10 findings, one per uInit unit, registry via uLibReg.LibOpen at the own call (10:3)
+	.profile line printed
+@TDLT3s1RevfixATest.T1RevfixACheck
+	.s5a 4x units cost < 5x time
+	.s5a sanity: every lowercase method reported (large)
+	.s5a sanity: every lowercase method reported (small)
+	.s5b CONTROL: unbound notBound reported
+	.s5b DFM-bound handleClick exempt
+@TDLT3s1SbomvexTest.T1SbomvexCheck
+	.M 0001 AcmeParse linked: still code_not_reachable; 0002 still in_triage
+	.M 0008 NoSrcVuln not linked: not_affected/code_not_present
+	.M 0009 a unit neither in the closure nor linked: not_affected/code_not_present
+	.M exit 0
+	.P0 exit 0, no vulnerabilities
+	.P1 0001 flips to in_triage, the AcmeUnused call site named
+	.P1 0004 (Recurse) stays not_affected
+	.P1 setup: indexed
+	.P2 a map that links NoSrcVuln / Missing.Vendor: 0008 and 0009 back to in_triage (no source to read)
+	.R1 an unknown member (a typo) is an error: exit 1, named, no document
+	.R2 no routines: exit 1
+	.R3 a routine without a unit part: exit 1
+	.R4 a missing --vex file: exit 1
+	.R5 --vex without a value: usage, exit 2
+	.V 0001 ParseUnsafe, called only from a unit OUTSIDE the closure: not_affected/code_not_reachable
+	.V 0001 affects the Acme component; source and description carried over
+	.V 0001 detail names the method and its blind spots
+	.V 0002 ParseSafe, called by AppMain: in_triage, the call site named
+	.V 0002 the call site is relative to the project folder: no build-machine path in the document
+	.V 0003 Inner, called inside the library by ParseSafe: in_triage (conservative)
+	.V 0004 Recurse, called only by itself: not_affected/code_not_reachable
+	.V 0005 Dump (unreferenced) + Load (called): in_triage -- one reachable routine decides
+	.V 0005 one drag-lint:vex:routine property per routine
+	.V 0006 TParser.Dump alone: not_affected/code_not_reachable
+	.V 0007 published OnLoaded (RTTI / form file reachable): in_triage, says published
+	.V 0008 a unit without source: in_triage, says no source
+	.V 0009 a unit in no closure, no --map: in_triage (never code_not_present without a map), affects the application
+	.V 0010 a routine the unit does not declare: in_triage, says not declared
+	.V 0014 GetSize, a property accessor: in_triage through its property-spec reference
+	.V 0022 TIdleEnum.MoveNext, an enumerator no for-in uses: in_triage by leaf name, the for-in site named (conservative)
+	.V CVE-TEST-0011 Render, virtual, no name reference: in_triage, says dispatch
+	.V CVE-TEST-0012 Paint, override, no name reference: in_triage, says dispatch
+	.V CVE-TEST-0013 Destroy, destructor (reached through Free), no name reference: in_triage, says destructor
+	.V CVE-TEST-0015 TVec.Add, class operator, no name reference: in_triage, says operator
+	.V CVE-TEST-0016 Exec, implements IExec, no name reference: in_triage, says interface
+	.V CVE-TEST-0017 WMPing, message handler, no name reference: in_triage, says dispatch
+	.V CVE-TEST-0018 Tick, dynamic, no name reference: in_triage, says dispatch
+	.V CVE-TEST-0019 TBagEnum.MoveNext, reached only by a for-in loop: in_triage through its implied reference
+	.V CVE-TEST-0020 TBag.GetEnumerator, reached only by a for-in loop: in_triage through its implied reference
+	.V CVE-TEST-0021 TRunner.Run, its type implements an interface no index declares, no name reference: in_triage, says interface no index
+	.V exit 0
+	.V metadata names the vex input file
+	.V no verdict other than not_affected / in_triage is ever written
+	.V one vulnerabilities entry per input row (22)
+	.V stderr NOTE counts the verdicts
+	.V stdout parses as JSON
+	.setup: library fixture indexed
+	.setup: project fixture indexed

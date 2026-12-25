@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV171ObrPathTest.V171ObrPathCheck
+	.LiveDefault
+	.NeverExclusive
+	.NeverLast
+	.NeverLastInLoop
+	.OverBothBranches
+	.OverCaseElse
+	.OverInTry
+	.OverInsideHandler
+	.OverRaiseGuard
+	.OverStraight
+	.SomeCaseNoElse
+	.SomeDefaults
+	.SomeGuardExit
+	.SomeLoopBody
+	.finding count

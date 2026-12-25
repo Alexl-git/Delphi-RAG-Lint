@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.Dlbattery.Checks,
   DLT.Dlbattery.Units,
   DLT.Dlbattery.Inputs,
   DLT.Dlbattery.Harvest,

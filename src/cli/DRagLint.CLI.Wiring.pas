@@ -144,6 +144,7 @@ function DoSurface(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Query.Implementors, DRagLint.CLI.GraphRender,
   DRagLint.Query.CrossImpact, DRagLint.Core.OutputEncoding, System.SysUtils, System.IOUtils,
@@ -360,7 +361,7 @@ begin
   var LoadErr:= '';
   try
     if AArgs.WorkspaceConfig <> '' then
-      Manifest:= TManifestIO.ParseText(TFile.ReadAllText(AArgs.WorkspaceConfig),
+      Manifest:= TManifestIO.ParseText(TSourceFile.ReadAllText(AArgs.WorkspaceConfig),
         ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig)))
     else
     begin

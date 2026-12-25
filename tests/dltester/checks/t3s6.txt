@@ -1,0 +1,278 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s6FormsmapDfmNavFactsTest.T1NavFactsCheck
+	.STALE edited .dfm read from text on the default path
+	.STALE output shows the edit and equals the text path
+	.U1 child form opened by the UTF-8-BOM menu path
+	.U2 action caption decoded from the UTF-8-BOM .dfm
+	.U3 menu-tree --with-dfm lists the UTF-8-BOM form menu
+	.dfm-nonascii ID forms-csv byte-identical ON vs OFF
+	.dfm-nonascii forms-csv exits 0 on both paths
+	.dfm-nonascii index exits 0
+	.dispatch-forms ID forms-csv byte-identical ON vs OFF
+	.dispatch-forms OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text
+	.dispatch-forms ON1 trees read from the table
+	.dispatch-forms forms-csv exits 0 on both paths
+	.dispatch-forms index exits 0
+	.forms-csv read .dfm trees in at least 7 fixture sets (not vacuous)
+	.formsmap ID forms-csv byte-identical ON vs OFF
+	.formsmap OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text
+	.formsmap ON1 trees read from the table
+	.formsmap forms-csv exits 0 on both paths
+	.formsmap index exits 0
+	.formsmap-scrub ID forms-csv byte-identical ON vs OFF
+	.formsmap-scrub OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text
+	.formsmap-scrub ON1 trees read from the table
+	.formsmap-scrub forms-csv exits 0 on both paths
+	.formsmap-scrub index exits 0
+	.formsmap-v4 ID forms-csv byte-identical ON vs OFF
+	.formsmap-v4 OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text
+	.formsmap-v4 ON1 trees read from the table
+	.formsmap-v4 forms-csv exits 0 on both paths
+	.formsmap-v4 index exits 0
+	.formsmap-v6 ID forms-csv byte-identical ON vs OFF
+	.formsmap-v6 ID menu-tree --with-dfm byte-identical ON vs OFF
+	.formsmap-v6 OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text
+	.formsmap-v6 ON1 menu-tree reads the table
+	.formsmap-v6 ON1 trees read from the table
+	.formsmap-v6 forms-csv exits 0 on both paths
+	.formsmap-v6 index exits 0
+	.formsmap-v8 ID forms-csv byte-identical ON vs OFF
+	.formsmap-v8 ID menu-tree --with-dfm byte-identical ON vs OFF
+	.formsmap-v8 OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text
+	.formsmap-v8 ON1 menu-tree reads the table
+	.formsmap-v8 ON1 trees read from the table
+	.formsmap-v8 forms-csv exits 0 on both paths
+	.formsmap-v8 index exits 0
+	.formsmap-v9 ID forms-csv byte-identical ON vs OFF
+	.formsmap-v9 ID menu-tree --with-dfm byte-identical ON vs OFF
+	.formsmap-v9 OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text
+	.formsmap-v9 ON1 menu-tree reads the table
+	.formsmap-v9 ON1 trees read from the table
+	.formsmap-v9 forms-csv exits 0 on both paths
+	.formsmap-v9 index exits 0
+	.menutree ID forms-csv byte-identical ON vs OFF
+	.menutree ID menu-tree --with-dfm byte-identical ON vs OFF
+	.menutree ON1 menu-tree reads the table
+	.menutree forms-csv exits 0 on both paths
+	.menutree index exits 0
+	.navfx ID forms-csv byte-identical ON vs OFF
+	.navfx ID menu-tree --with-dfm byte-identical ON vs OFF
+	.navfx OFF1 DRAGLINT_NO_FILE_FACTS=1 reads the text
+	.navfx ON1 menu-tree reads the table
+	.navfx ON1 trees read from the table
+	.navfx forms-csv exits 0 on both paths
+	.navfx index exits 0
+@TDLT3s6FormsmapTest.T1FormsmapCheck
+	.action-bound caption (Reports)
+	.action-bound handler
+	.backup copy excluded
+	.column header is row 1
+	.csv exists
+	.data module excluded
+	.forms-csv exits 0
+	.frmChild via named ctor
+	.frmEdit row present
+	.frmEdit via Lists > Edit Item
+	.frmList opened by helper
+	.frmList row present
+	.frmList via Lists
+	.frmMain is root
+	.frmMain row present
+	.index fixture exits 0
+	.keep-the-gap: handler-only
+	.no duplicate frmEdit
+	.no hang: forms-csv completed within 60 s
+	.provenance is footer (last row, in Notes col)
+	.root regression: frmEdit still reachable
+	.root regression: frmMain root
+	.row count is 7 forms + 1 header + 1 footer
+	.traced rows say so
+	.unreachable form
+	.v4: csv exists
+	.v4: footer/provenance line present
+	.v4: forms-csv exits 0
+	.v4: frmDirect4 via interface dispatch
+	.v4: frmHooked4 via interface dispatch + hook
+	.v4: header present
+	.v4: index fixture exits 0
+@TDLT3s6ForwardCalltreeTest.T1ForwardCalltreeCheck
+	.Drive callees include StepB
+	.StepB callees include StepA (2nd-level downward)
+	.callee node has line >= 1
+	.callee node has non-empty file (navigable)
+	.callee node has non-empty qname
+	.default (callers) still reverse-calltree/1
+	.default direction --json parses as JSON
+	.default direction exits 0
+	.default direction root.callers is EMPTY (proves default stayed callers, not callees)
+	.has root
+	.index exits 0
+	.reverse-calltree --direction callees --json parses as JSON
+	.reverse-calltree --direction callees exits 0
+	.root has >=1 callee node
+	.schema is reverse-calltree/1
+@TDLT3s6GrammarGapsJediTest.T1GapsJediCheck
+	.CONTROL: ordinary valid Delphi parses clean
+	.GAP 1: subrange bound `2..Succ(High(TDigitValue))` parses (JCL JclSysUtils)
+	.GAP 2: `inherited At(x)` -- at-soft-keyword as inherited method parses (JCL JclCLR)
+	.GAP 3: `Operator:` as a class field name parses (JVCL JvXmlDatabase)
+	.NEGATIVE CONTROL: invalid Delphi still reports syntax/parser errors
+@TDLT3s6GrammarLastFieldArrayTest.T1LastFieldCheck
+	.ASSERT lastArr: every field is a symbol
+	.ASSERT lastArrOnly: every field is a symbol
+	.ASSERT lastPackedArr: every field is a symbol
+	.ASSERT plainNoSemi: every field is a symbol
+	.ASSERT platformFirst: every field is a symbol
+	.ASSERT shortStr: every field is a symbol
+	.ASSERT shortStrArr: every field is a symbol
+	.ASSERT zero parser-error/syntax-error over the last-field set
+	.CONTROL broken twin raises parser-error/syntax-error
+	.index exits 0 (bad)
+	.index exits 0 (good)
+@TDLT3s6GrammarShapeAudit148Test.T1ShapeAuditCheck
+	.E1 RG_148.pas parses (no syntax-error / parser-error)
+	.E2 unused-private-member on the field before the last (positive control)
+	.E2 unused-private-member on the last no-semicolon `array of string` field
+@TDLT3s6IndexAllJobsSpawnsWorkersTest.T1JobsCheck
+	.REGRESSION: JobsProbeA matches the sequential index
+	.REGRESSION: JobsProbeB matches the sequential index
+	.REGRESSION: JobsProbeC matches the sequential index
+	.REGRESSION: more than one concurrent engine
+	.THE DEFECT: JobsProbeA matches the sequential index
+	.THE DEFECT: JobsProbeB matches the sequential index
+	.THE DEFECT: JobsProbeC matches the sequential index
+	.THE DEFECT: more than one concurrent engine
+	.and they are the probe sections only
+	.dry-run plans exactly 3 sections
+	.exactly 1 concurrent engine
+	.explicit --config run succeeded
+	.it went parallel (so the flag really had to travel)
+	.no parallel summary line
+	.no section was parsed under --config --resolve-only
+	.no section was parsed under --resolve-only
+	.no self-downgrade note
+	.parallel run succeeded
+	.resolve-only run succeeded
+	.resolve-only run with explicit --config succeeded
+	.sequential run succeeded
+	.the contrast is real: the same run without the flag DOES parse
+	.the parallel summary reports jobs=3
+	.the sequential run actually indexed something
+@TDLT3s6LintDirUnionParityTest.T1DirUnionCheck
+	.--rule exception-escapes-thread : dir = per-file sum (> 0)
+	.--rule nil-check-after-dereference : dir = per-file sum (> 0)
+	.--rule raise-in-destructor : dir = per-file sum (> 0)
+	.--rule try-except-swallowed : dir = per-file sum (> 0)
+	.--rule weak-hash-for-secret : dir = per-file sum (> 0)
+	.dir run adds nothing the per-file runs lack
+	.dir run has every per-file finding
+	.dir total = per-file total
+@TDLT3s6LintRuleCacheTest.T1RuleCacheCheck
+	.C0  CONTROL: --rule repeated-type-switch reports it (3 distinct routines)
+	.C0  CONTROL: lint-all reports circular-uses
+	.C0  CONTROL: lint-all reports duplicate-global-decl
+	.C0  CONTROL: lint-all reports enum-helper-separate-units
+	.C1  CONTROL: uCycA really carries a circular-uses finding
+	.C1  uCycA.pas -- cache-FILLING run == cache-off
+	.C1  uCycA.pas -- cached findings == cache-off findings
+	.C1  uCycB.pas -- cached findings == cache-off findings
+	.C1  uEnum.pas -- cached findings == cache-off findings
+	.C1  uG1.pas -- cached findings == cache-off findings
+	.C1  uG2.pas -- cached findings == cache-off findings
+	.C1  uHelp.pas -- cached findings == cache-off findings
+	.C1  uRts.pas -- cached findings == cache-off findings
+	.C10 --rule circular-uses on a full entry is a HIT
+	.C10 --rule on a cold cache answers correctly
+	.C10 ...and does NOT write a partial entry
+	.C11 ...and writes an entry that STILL holds circular-uses (carried) plus the two it computed
+	.C11 ...with correct findings
+	.C11 step 1: the entry holds circular-uses only
+	.C11 step 2: a run needing {enum, dup} is a MISS (lacks)
+	.C11 step 3: a default run is now a HIT
+	.C12 a run needing none of the cached rules writes no (empty) entry
+	.C13 ...and its cache file is NOT beside the --db
+	.C13 ...and the --library-db byte-identical
+	.C13 CONTROL: the two runs were a cache MISS then a HIT
+	.C13 SANITY: both index files hash
+	.C13 single-file lint leaves the --db byte-identical
+	.C2  ...and writes the cache
+	.C2  first run on an empty cache is a MISS
+	.C2  the next run is a HIT
+	.C3  ...and the broken cycle is GONE (no stale answer)
+	.C3  the lint after index --project is a HIT (the indexer warmed the cache)
+	.C4  ...and the cycle is BACK
+	.C4  after a one-file index the next run is a MISS
+	.C5  index --project reports that it WARMED the cache
+	.C6  the library index changing makes the next run a MISS
+	.C7  ...and the file is rewritten (next run hits)
+	.C7  ...with correct findings
+	.C7  a truncated cache file is a MISS, not an error
+	.C8  DRAGLINT_RULE_CACHE=0 writes nothing
+	.C9  ...and the cache still holds no repeated-type-switch row
+	.C9  dl:ok repeated-type-switch@hash is NOT reported unused/stale
+	.C9  the cache never holds a repeated-type-switch row (AC16)
+	.SANITY: library fixture indexed
+	.SANITY: one-file reindex restoring the cycle
+	.SANITY: project fixture indexed (index --project)
+	.SANITY: reindex after breaking the cycle
+	.SANITY: the engine proposes a hash for the rts marker
+@TDLT3s6V152BudgetTest.T1V152BudgetCheck
+	.B1 baseline has no rule-skipped-budget note
+	.B1 baseline has weak-cipher
+	.B1 baseline has writeln-in-gui-app
+	.B2 exactly one rule-skipped-budget note
+	.B2 note names the rule and the budget
+	.B2 note severity is info
+	.B2 overrunning rule is skipped for the file
+	.B2 positive control: the other rule of the same lane still reports
+	.B3 budget 0 = off: no note
+	.B3 budget 0 = off: writeln-in-gui-app reported
+	.B4 DRAGLINT_NO_BUDGET=1: no note
+	.B4 DRAGLINT_NO_BUDGET=1: writeln-in-gui-app reported
+	.B5 under the default budget: no note
+	.B5 under the default budget: writeln-in-gui-app reported
+	.B6 rule-skipped-budget is info / other / on
+	.B6 rules --json lists rule-skipped-budget
+	.B7 --no-budget: no note
+	.B7 --no-budget: writeln-in-gui-app reported
+	.B8 lint-all also reports the per-file note
+	.B8 lint-all summary names the skipped rule once
+	.P1 1900 KB unit gets one near-limit WARN line
+	.P2 1000 KB unit gets no WARN line
+	.P3 positive control: 2100 KB unit gets the SKIP line
+	.T1 TScan fixture findings unchanged (4, pinned from the pre-change engine)
+@TDLT3s6V152IntMenutreeCmd152Test.T1MenutreeCheck
+	.  handler of it ends in .InvokeCheckInit
+	.  handler of it ends in .InvokeMemTableFromCsv
+	.  handler of it ends in .InvokeOpenEditor
+	.  handler of it ends in .InvokeRefreshSchema
+	.  handler of it ends in .InvokeScopeEverywhere
+	.  handler of it ends in .InvokeScopeGroup
+	.  handler of it ends in .InvokeScopeProject
+	.  handler of it ends in .InvokeScopeSymbol
+	.control: static path present: drag-lint > Code Quality > Run Lint All (Full Report)...
+	.control: static path present: drag-lint > Find Usages...
+	.hidden row absent: Verify All Callers Pass an In-Range Index...
+	.index the plugin project
+	.json: 'Code Quality' keeps its static items AND gains the table rows
+	.json: drag-lint root parsed
+	.json: exactly one 'Analyze' submenu under drag-lint
+	.json: exactly one 'Code Quality' submenu under drag-lint
+	.json: exactly one 'Field Repository' submenu under drag-lint
+	.json: exactly one 'Find Usages' submenu under drag-lint
+	.menu-tree --format paths ran
+	.no <dynamic: Cmd.* / LevelName> row is left
+	.row: drag-lint > Analyze > Check Initialization of Identifier at Cursor...
+	.row: drag-lint > Code Quality > Disable Rule...
+	.row: drag-lint > Code Quality > Fix with drag-lint (finding at cursor)
+	.row: drag-lint > Field Repository > FDMemTable from CSV...
+	.row: drag-lint > Field Repository > Open Field Repository Editor...
+	.row: drag-lint > Field Repository > Refresh Schema from Database...
+	.row: drag-lint > Find Usages > Everywhere
+	.row: drag-lint > Find Usages > Group
+	.row: drag-lint > Find Usages > Project
+	.row: drag-lint > Find Usages > This symbol
+	.row: drag-lint > Refactor > Extract Constant (literal at cursor)...
+	.visible row present: Generate / Update ORM Source...
+	.visible row present: Param Array Assistant...

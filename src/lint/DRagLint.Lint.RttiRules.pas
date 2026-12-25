@@ -82,6 +82,7 @@ function CollectRttiUnavailable(const AStore: ISymbolStore; const ALibraryStore:
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
@@ -1108,7 +1109,7 @@ begin
     if not TFile.Exists(Path) then Continue;
     var Lines: TArray<string>;
     try
-      Lines:= TFile.ReadAllLines(Path);
+      Lines:= TSourceFile.ReadAllLines(Path);
     except  // dl:ok try-except-swallowed@665b -- REVIEWED 2026-11-11: an unreadable enum source judges nothing; the enum counts as having type info (silent, never a false finding)
       on EInOutError do Continue;
       on EEncodingError do Continue;
@@ -1281,7 +1282,7 @@ begin
       if not InList(LowerCase(ExtractFileExt(Path)), SOURCE_EXTS) or not TFile.Exists(Path) then Continue;
       var Text: string;
       try
-        Text:= TFile.ReadAllText(Path);
+        Text:= TSourceFile.ReadAllText(Path);
       except  // dl:ok try-except-swallowed@665b -- REVIEWED 2026-11-11: an unreadable source file is skipped, as the DocInsight remarks of CollectRttiUnavailable state
         on EInOutError do Continue;
         on EEncodingError do Continue;

@@ -1,0 +1,294 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4cs5RenameEncodingTest.T1RenameEncodingCheck
+	.A --apply bytes are exact
+	.A --apply exits 0
+	.A --json exits 0
+	.A --json has 3 edits
+	.A index exits 0
+	.A range #1 is the name
+	.A range #2 is the name
+	.A range #3 is the name
+	.B --apply bytes are exact
+	.B --apply exits 0
+	.B --json exits 0
+	.B --json has 3 edits
+	.B index exits 0
+	.B range #1 is the name
+	.B range #2 is the name
+	.B range #3 is the name
+	.C --apply bytes are exact
+	.C --apply exits 0
+	.C --json exits 0
+	.C --json has 3 edits
+	.C index exits 0
+	.C range #1 is the name
+	.C range #2 is the name
+	.C range #3 is the name
+	.U --apply bytes are exact
+	.U --apply exits 0
+	.U --json exits 0
+	.U --json has 3 edits
+	.U index exits 0
+	.U range #1 is the name
+	.U range #2 is the name
+	.U range #3 is the name
+	.U2 index exits 0
+	.U2 non-ASCII new name --apply bytes are exact
+	.U2 non-ASCII new name --apply exits 0
+@TDLT4cs5RenameImplheaderTest.T1ImplheaderCheck
+	.call site renamed to t.DoItNow
+	.db built
+	.implementation header renamed to TThing.DoItNow (the bug)
+	.index exits 0
+	.interface declaration renamed to DoItNow
+	.no stale TThing.DoIt impl header remains
+	.no stale interface "procedure DoIt;" decl remains
+	.no stale t.DoIt call site remains
+	.rename exits 0
+@TDLT4cs5RenameInactiveLocalTest.T1InactiveLocalCheck
+	.control: a unit-level variable stays refused [no-ref-occurrence]
+	.local via --kind symbol --qname: 5 edits incl. the inactive branch, no refusal
+	.local via --qname: 5 edits incl. the inactive branch, no refusal
+@TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck
+	.A --kind symbol --apply exits 2
+	.A --kind symbol --apply names body.inc
+	.A --kind symbol --apply says include
+	.A --kind symbol plan exits 2
+	.A --kind symbol plan names body.inc
+	.A --kind symbol plan says include
+	.A index exits 0
+	.A legacy --apply exits 2
+	.A legacy --apply names body.inc
+	.A legacy --apply says include
+	.A legacy --dry-run exits 2
+	.A legacy --dry-run names body.inc
+	.A legacy --dry-run says include
+	.A sources unchanged
+	.B declaration rewritten
+	.B index exits 0
+	.B legacy --apply exits 0
+	.C index exits 0
+	.C names shared\IncB.Uses.inc
+	.C rename of unit IncA exits 2
+	.C sources unchanged
+@TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck
+	.b1 LsE8.pas plan by character column: 4 edits, 0 undecided
+	.b1 LsE8.pas the column is the character's
+	.b1 LsEA.pas plan by character column: 4 edits, 0 undecided
+	.b1 LsEA.pas the column is the character's
+	.b2 LsE8.pas the byte column finds it too (a lint finding's)
+	.b2 LsEA.pas the byte column finds it too (a lint finding's)
+	.b3 LsE8.pas applies, exit 0
+	.b3 LsE8.pas encoding kept
+	.b3 LsE8.pas every site rewritten
+	.b3 LsEA.pas applies, exit 0
+	.b3 LsEA.pas encoding kept
+	.b3 LsEA.pas every site rewritten
+	.l1 --kind symbol: 4 edits, 0 undecided
+	.l2 --qname --dry-run: exit 0, 4 edits
+	.l2 --qname --dry-run: no refusal notes
+	.l3 --kind param: 4 edits, 0 undecided
+	.l3b --qname applies, exit 0
+	.l3b TA.Capt's own R untouched
+	.l3b the other unit untouched
+	.l3b the routine renamed
+	.l4 apply refuses, exit 2, bytes same
+	.l4 the routine already uses the new name: [capture-local]
+	.l5 declaration + header + 2 body sites, 0 undecided
+	.l5 the implementation header is an edit
+	.l6 TB.Go's header is not an edit
+	.l7 a field of the class named the new name, unused in the routine: 0 undecided
+	.l8 an include inside the routine: [no-ref-occurrence]
+	.l9 a unit-level symbol still answers for the other unit: [bare-unbound]
+	.s1 another class's method is not touched
+	.s1 own header and body are edits
+	.s1 the method's own declaration is an edit
+	.s1 the sibling overload is not touched
+	.s2 a free routine: its own forward header, not the overload's
+	.s3 a default value only in the declaration still matches
+	.s4 an implementation header with no list still finds the declaration
+	.s5 grouped and ungrouped lists match
+@TDLT4cs5RenameMissingDbExitTest.T1MissingDbCheck
+	.C1 CONTROL --kind symbol path: a missing DB exits 2
+	.T1 legacy --qname path: a missing DB exits 2
+	.T1b and says Database not found
+	.V the missing DB was not created
+@TDLT4cs5RenameNestedLocalTest.T1NestedLocalCheck
+	.a1 outer renamed
+	.a2 nested own R kept
+	.param n0 plan parsed
+	.param n1 no edit in a nested routine's own var R
+	.param n2 no edit in a nested routine's own const R
+	.param p1 POSITIVE CONTROL: every outer R use incl. nested UsesOuter edited (5 edits)
+	.param p2 header-arg shadowing holds (OwnArg R:= 9 untouched)
+	.symbol n0 plan parsed
+	.symbol n1 no edit in a nested routine's own var R
+	.symbol n2 no edit in a nested routine's own const R
+	.symbol p1 POSITIVE CONTROL: every outer R use incl. nested UsesOuter edited (5 edits)
+	.symbol p2 header-arg shadowing holds (OwnArg R:= 9 untouched)
+@TDLT4cs5RenameSameNameHandlersTest.T1SameNameCheck
+	.A index exits 0
+	.D index exits 0
+	.J index exits 0
+	.U Unit1.dfm binding rewritten
+	.U Unit1.dfm still LF-only
+	.U Unit1.pas keeps its UTF-8 BOM
+	.U Unit1.pas non-ASCII comment intact
+	.U Unit1.pas renamed
+	.U apply exits 0
+	.U index exits 0
+	.Unit1.dfm binding rewritten
+	.Unit1.pas decl renamed
+	.Unit1.pas impl renamed
+	.Unit2.dfm byte-identical
+	.Unit2.pas byte-identical
+	.Unit3.dfm binding rewritten
+	.Unit3.pas byte-identical
+	.Unit4.dfm byte-identical
+	.Unit4.pas byte-identical
+	.apply exits 0
+	.dry run does not name Unit2
+	.dry run does not name Unit4
+	.dry run exits 0
+	.dry run names Unit1.dfm
+	.dry run names Unit3.dfm
+	.dry run writes nothing
+	.json edit set is exact
+	.json exits 0
+	.json has no Unit2 edit
+	.json has no Unit4 edit
+@TDLT4cs5RenameUnresolvedByNameTest.T1UnresolvedCheck
+	.A Unit2.pas byte-identical
+	.A Unit3 unbound candidate kept
+	.A apply refuses (lane 144: exit 2, a candidate is not proved), naming it
+	.A nothing written: the bound call too
+	.J edit set is exact (no Unit3.pas:17, no Unit2)
+	.J json exits 0
+	.J note names the candidate (E5, wired in CLI)
+	.P edit set leaves the unbound ref out: no other bearer is no proof (lane 144)
+	.P still noted as refused
+	.precondition: Unit3.pas:16 A.Process is bound
+	.precondition: Unit3.pas:17 ExtThing.Process is unbound
+@TDLT4cs5RepoCliSchemaTest.T1RepoSchemaCheck
+	.C1 seed-fb --ddl without --apply is a dry run (exit 0, change lines, no byte written)
+	.C1b --dry-run wins over --apply (exit 0, no byte written)
+	.C2 seed-fb --ddl --apply writes the fields
+	.C3 seed-fb on a filled repository -> exit 1, nothing written
+	.C4 refresh dry run: the vanished column is a delete, (unchecked), counted in the header
+	.C5a refresh --apply keeps the vanished row
+	.C5b refresh --select <file> naming the delete removes the row
+	.C6 --select with an unknown id -> exit 2 (v2 design: usage error), nothing written
+	.C6b --json: stdout is exactly one JSON document, the dry-run notice goes to stderr
+	.C6c --json with --apply: stdout is one JSON document, the applied lines go to stderr
+	.C7 no source / two sources -> exit 1
+	.C8 a failed connect exits 1 and never echoes the Password
+	.C8b an error text holding the password is masked in any case
+	.C8c positive control: the same text shows when it is not the password
+	.C8d import-fb refuses ConnectionDef (exit 1, names the key, no password, file survives)
+	.C8d import-fb refuses ConnectionDefName (exit 1, names the key, no password, file survives)
+	.C8d import-fb refuses CreateDatabase (exit 1, names the key, no password, file survives)
+	.C8d import-fb refuses DropDatabase (exit 1, names the key, no password, file survives)
+	.C8d import-fb refuses OpenMode (exit 1, names the key, no password, file survives)
+	.C8d refresh-schema refuses ConnectionDef (exit 1, names the key, no password, file survives)
+	.C8d refresh-schema refuses ConnectionDefName (exit 1, names the key, no password, file survives)
+	.C8d refresh-schema refuses CreateDatabase (exit 1, names the key, no password, file survives)
+	.C8d refresh-schema refuses DropDatabase (exit 1, names the key, no password, file survives)
+	.C8d refresh-schema refuses OpenMode (exit 1, names the key, no password, file survives)
+	.C8d seed-fb refuses ConnectionDef (exit 1, names the key, no password, file survives)
+	.C8d seed-fb refuses ConnectionDefName (exit 1, names the key, no password, file survives)
+	.C8d seed-fb refuses CreateDatabase (exit 1, names the key, no password, file survives)
+	.C8d seed-fb refuses DropDatabase (exit 1, names the key, no password, file survives)
+	.C8d seed-fb refuses OpenMode (exit 1, names the key, no password, file survives)
+	.C8e fb-snapshot refuses DropDatabase (non-zero exit, names the key, no password, file survives)
+	.C9a resolve-dbs --project --json carries the manifest repository
+	.C9b resolve-dbs --project without a repository says `repo: none`
+@TDLT4cs5ResolutionKindTest.T1ResolutionKindCheck
+	.CONTROL external: same site without a library DB is name-only
+	.CONTROL name path Solo: an exact row AND a name-only row in one answer
+	.context json: caller_resolution counts exact >= 1 and name-only >= 1
+	.context markdown: a name-only caller is suffixed [name-only]
+	.external: a library-bound call is resolution=external
+	.find-callees external rows are resolution=external
+	.find-callees: resolved edges carry exact and ambiguous
+	.name path Missing: an undeclared callee is name-only
+	.name path Solo: json rows carry resolution
+	.name path text: totals line names the kinds
+	.resolved A_Predicate: a callback reach is name-only
+	.resolved Pick: literal-argument overload calls are exact, an unreadable-shape call stays ambiguous
+	.resolved Solo: one row, resolution=exact
+	.resolved Solo: resolution is the LAST key of the row
+	.resolved text: totals line names the kinds
+	.usages: calls rows carry exact and name-only
+@TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck
+	.DRAGLINT_RESOLVER_VERSION is declared
+	.baseline carries exactly ONE active line
+	.every manifest entry resolves to real source
+	.manifest is non-empty
+	.no resolve-vocabulary routine is unclassified
+	.resolve surface matches the baseline (unchanged, or changed AND the version bumped)
+	.resolver surface manifest exists
+@TDLT4cs5SleepInVclScopeTest.T1SleepInVclCheck
+	.a form unit with {$R *.dfm} fires
+	.headless DUnitX unit fires 0 times
+	.namespaced `uses Vcl.Forms` fires
+@TDLT4cs5V151CmpStoreRulesTest.T1CmpStoreCheck
+	.UCtor.pas: hides-ancestor-virtual fires at line 15
+	.UCtor.pas: hides-ancestor-virtual silent at line 20
+	.UCtor.pas: positive control -- with --disable hides-ancestor-virtual line 15 is gone
+	.UFreeNotify.pas: component-missing-free-notification fires at line 28
+	.UFreeNotify.pas: component-missing-free-notification silent at line 33
+	.UFreeNotify.pas: positive control -- with --disable component-missing-free-notification line 28 is gone
+	.UPalette.pas: component-palette-icon fires at line 26
+	.UPalette.pas: component-palette-icon silent at line 25
+	.UPalette.pas: positive control -- with --disable component-palette-icon line 26 is gone
+	.USupports.pas: interface-holder-of-non-refcounted fires at line 19
+	.USupports.pas: interface-holder-of-non-refcounted silent at line 21
+	.USupports.pas: interface-holder-of-non-refcounted silent at line 23
+	.USupports.pas: positive control -- with --disable interface-holder-of-non-refcounted line 19 is gone
+	.fixture folder indexed into a temp DB
+@TDLT4cs5V151DfmaFormRulesTest.T1DfmaCheck
+	.control: --disable removes foreign-form-control-access
+	.control: --disable removes form-access-before-create
+	.control: --disable removes form-autocreate-and-manual
+	.control: --disable removes it
+	.control: --disable removes it (orphan)
+	.default: foreign-form-control-access is ON by default (1.52 DEFAULTS)
+	.index inherit exit 0
+	.index proj exit 0
+	.lint-all: counts 1/1/1
+	.lint-all: foreign-form-control-access at UMain.pas:52
+	.lint-all: form-access-before-create at UMain.pas:30
+	.lint-all: form-autocreate-and-manual at UMain.pas:37
+	.lint-all: inherited-form-handler-without-inherited at UChildForm.pas:21
+	.lint-all: only that handler fires
+	.lint-all: unit-missing-from-uses at UOrphan.dfm:7
+	.lint: UMain.dfm reference to dmMain is covered by uses UDm
+	.lint: foreign-form-control-access at UMain.pas:52
+	.lint: form-access-before-create at UMain.pas:30
+	.lint: form-autocreate-and-manual at UMain.pas:37
+	.lint: inherited-form-handler-without-inherited at UChildForm.pas:21
+	.lint: one foreign-form-control-access
+	.lint: one form-access-before-create
+	.lint: one form-autocreate-and-manual
+	.lint: only that handler fires
+	.lint: unit-missing-from-uses at UOrphan.dfm:7
+@TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck
+	.BuiltinRegistry appends the provider rows
+	.CLI calls TV151Dispatch.CheckFile twice (lint, lint-all loop)
+	.CLI calls TV151Dispatch.CheckProject once (lint-all)
+	.OFF list is one function over core + provider rows
+	.V151Wanted is derived from TV151Dispatch.RuleIds
+	.all 33 scaffold units exist and are in dpr + dproj
+	.every v151 call is gated by TV151Dispatch.Wants or V151Wanted
+	.no duplicate rule id in the catalog
+	.rules default-on = ExpectOn
+	.rules fixable = ExpectFixable
+	.rules total = ExpectTotal
+@TDLT4cs5V151LibfxLibEffectsTest.T1LibEffectsCheck
+	.c1 OFF: Wrap is ? and side-effect-in-short-circuit is silent
+	.c2 ON: Wrap carries g, side-effect-in-short-circuit fires once at the AFlag and Wrap() line
+	.c3 ON: SumWrap is effect-free (deep library), CheckPure silent
+	.c4 ON: VirtWrap stays ? without g
+	.c5 ON: FreeWrap takes no h
+	.c6 ON: the stage reports the library call refs it took

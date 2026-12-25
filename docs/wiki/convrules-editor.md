@@ -42,3 +42,7 @@ The IDE plugin starts the editor with a conversion request (see above); the edit
 **Conversion > Convert... (the IDE plugin starts it with --convert-request FILE and probes --write-capabilities FILE)**
 1. Choose Conversion > Convert... (opens the Convert tab)
 2. Or start ConvRulesEditor.exe with `--convert-request FILE` to open it pre-filled from the IDE
+
+## Help on the command line
+
+`ConvRulesEditor.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.

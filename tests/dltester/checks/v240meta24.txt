@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240Meta24NoticesTest.M1_CircularUsesMessageNamesTheCycle
+TDLV240Meta24NoticesTest.M2_InstabilityMessageFollowsCa
+TDLV240Meta24NoticesTest.N1_LintEdgesLeavesTheArray
+TDLV240Meta24NoticesTest.N2_RuleSkippedBudgetLeavesTheArray
+TDLV240Meta24NoticesTest.N3_ThirdPartySkippedLeavesTheArray
+TDLV240Meta24NoticesTest.N4_NoticeIsNotCountedNorFailsTheRun
+TDLV240Meta24NoticesTest.N5_SarifCarriesNoticesAsNotifications
+TDLV240Meta24NoticesTest.N6_BaselineHoldsNoNoticeFingerprint
+TDLV240Meta24NoticesTest.N7_KindFieldOnlyOnNotices
+TDLV240Meta24NoticesTest.N8_RulesJsonCarriesNoticeFlag
+TDLV240Meta24NoticesTest.N9_StaleIndexIsANotice

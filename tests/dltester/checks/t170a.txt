@@ -1,0 +1,91 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170aFlowInlineVardefTest.T1InlineVardefCheck
+	.1. var P + out arg + for var P in: no finding
+	.2. var I + for var I :=: no finding
+	.3. var S + for var S in: no finding
+	.4. var I + var I := e in another block: no finding
+	.5. CONTROL: a section var read on an unassigned path still fires on line 15
+	.6. CONTROL: an inline initialiser that reads an unassigned local still fires for it
+@TDLT170aLibraryFreshTest.T1LibraryFreshCheck
+	.--fresh-into with two sections: exit 2
+	.--no-keep: no .before-fresh left
+	.RAM: too little for two -> one at a time, with a WARNING
+	.dry run: exit 0
+	.dry run: names live, new and old paths
+	.dry run: plans both platforms in parallel
+	.dry run: preflight verdicts (held, disk, RAM)
+	.dry run: verdict would run
+	.dry run: writes nothing
+	.failure: exit 1
+	.failure: old DB byte-identical and live
+	.failure: part-built .fresh kept for resume
+	.failure: summary says FAILED, old library untouched
+	.failure: the child was found mid-build
+	.fixture: old libraries built
+	.lock (dry run): would REFUSE, exit 2
+	.lock: exit 2
+	.lock: names ide-release and stop-now
+	.lock: nothing written, old DBs intact
+	.log: a new build starts its log empty (one BEGIN line), a resume appends (two)
+	.parallel: a progress line per platform (files done / total)
+	.parallel: both children started before either finished
+	.parallel: exit 0
+	.parallel: summary OK for both
+	.resume: old kept, no .fresh left
+	.resume: re-run exit 0 and swaps
+	.resume: the part-built file was resumed, not restarted
+	.sequential: exit 0
+	.sequential: says one at a time
+	.sequential: the second starts after the first finished
+	.swap: live is the new build (different bytes)
+	.swap: no .fresh DB left
+	.swap: old bytes kept as .before-fresh
+	.swap: the new library indexes all 6 units
+@TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck
+	.--disable <every default-on rule> reports nothing
+	.--disable <every default-on rule> skips the .scm pass (under 0.25 x the unflagged scm-rules)
+	.--disable <every default-on rule> skips the built-in checkers (under 0.25 x the unflagged built-in phases)
+	.--disable duplicate-code reports no clones
+	.--disable duplicate-code skips the clone pass (under 0.25 x the unflagged clone phase)
+	.--disable of a marked rule leaves the marker verdicts unchanged
+	.--disable pchar-arithmetic drops its findings
+	.--disable pchar-arithmetic keeps every other finding
+	.--disable raise-in-finally drops exactly its findings
+	.CONTROL: --rule duplicate-code reports the clones
+	.CONTROL: rules --json lists default-on rules
+	.CONTROL: the profile times the type-oracle lookup apart (scm-oracle)
+	.CONTROL: the unflagged run reports findings
+	.CONTROL: the unflagged run reports pchar-arithmetic
+	.CONTROL: the unflagged run reports the clones
+	.CONTROL: the unflagged run spends measurable time in scm-rules
+	.CONTROL: the unflagged run spends measurable time in the built-in checkers
+	.CONTROL: the unmarked fixture reports raise-in-finally
+@TDLT170aLspC15ServerFixesTest.T1C15Check
+	.SANITY: the stub child compiled
+	.both: --platform win32 forwarded
+	.both: --project forwarded as ONE argument (path with a space)
+	.both: the base argv is intact
+	.both: the stub child ran
+	.definition of Twice on the active call (line 19) finds line 7 or 11 -- POSITIVE CONTROL
+	.definition of Twice on the call AFTER the IFDEF block (line 31) finds line 7 or 11
+	.none: argv carries lint, the file, --json and the server --db -- POSITIVE CONTROL
+	.none: no --platform forwarded
+	.none: no --project forwarded
+	.none: the stub child ran -- POSITIVE CONTROL
+	.platform only: --platform forwarded
+	.platform only: no --project invented
+	.project only: --project forwarded
+	.project only: no --platform invented
+	.static: IdentifierAtPosition builds no TTSParser of its own
+	.static: IdentifierAtPosition has no tail-copy read callback
+	.static: IdentifierAtPosition parses through ParseDelphiUtf8 (directly or via IdentTreeFor)
+	.static: the IdentifierAtPosition body was found
+@TDLT170aLspProjectCreatedMidSessionTest.T1MidSessionCheck
+	.KEEP control: an existing project is found on both opens
+	.OWN control: first open -> a context notice, no project
+	.OWN: reopened after App.dproj appeared -> project App.dproj
+	.SAVE control: first open -> no project
+	.SAVE: saved (never closed) after proj3\Q.dproj appeared -> project Q.dproj
+	.SIB control: first open -> no project
+	.SIB: reopened after proj\P.dproj appeared -> project P.dproj

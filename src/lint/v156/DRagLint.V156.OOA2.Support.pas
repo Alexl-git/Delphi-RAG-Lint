@@ -63,6 +63,7 @@ function CheckHandlerNeverRaised(const ACtx: TV151FileCtx): TArray<TLintFinding>
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.IOUtils
   , System.StrUtils
@@ -105,7 +106,7 @@ var
 begin
   Result:= '';
   if (APath = '') or not TFile.Exists(APath) then Exit;
-  Bytes:= TFile.ReadAllBytes(APath);
+  Bytes:= TSourceFile.ReadAllBytes(APath);
   try
     Result:= TEncoding.UTF8.GetString(Bytes);
   except

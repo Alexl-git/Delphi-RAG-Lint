@@ -157,6 +157,7 @@ function RenderMoveMemberPlan(const pPlan: TMoveMemberPlan): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults, System.Math,
   FireDAC.Comp.Client,
@@ -189,7 +190,6 @@ type
   /// <summary>One unit file the plan reads or edits: its lines, section lines and uses rows.</summary>
   TUnitText = class
   public
-    FileId: Int64;
     Path: string;
     Name: string;
     Lines: TStringList;
@@ -197,7 +197,7 @@ type
     ImplLine: Integer;   // the 'implementation' line; 0 = none
     BodyAnchor: Integer; // the line a moved body goes above: 'initialization' / 'finalization', else the final 'end.'
     UsesRows: TArray<TUseRow>;
-    constructor Create(pFileId: Int64; const pPath: string);
+    constructor Create(const pPath: string);
     destructor Destroy; override;
     function Trimmed(pLine: Integer): string;
     function IsBlank(pLine: Integer): Boolean;
@@ -325,14 +325,13 @@ end;
 
 { TUnitText }
 
-constructor TUnitText.Create(pFileId: Int64; const pPath: string);
+constructor TUnitText.Create(const pPath: string);
 begin
   inherited Create;
-  FileId:= pFileId;
   Path:= pPath;
   Name:= ChangeFileExt(ExtractFileName(pPath), '');
   Lines:= TStringList.Create;
-  Lines.Text:= TFile.ReadAllText(pPath);
+  Lines.Text:= TSourceFile.ReadAllText(pPath);
   for var L:= 1 to Lines.Count do
   begin
     var W:= FirstWord(Trimmed(L));
@@ -438,7 +437,7 @@ begin
   end;
   if (Path = '') or not TFile.Exists(Path) then
     Refuse(mmrCallerOutsideIndex, '%s: the index names this file but it is not on disk', [ExtractFileName(Path)]);
-  Result:= TUnitText.Create(pFileId, Path);
+  Result:= TUnitText.Create(Path);
   FUnits.Add(pFileId, Result);
   var Rows: TArray<TUseRow>:= nil;
   Q:= Query('SELECT unit_name, section, start_line, COALESCE(end_line, 0), COALESCE(end_col, 0), ' +

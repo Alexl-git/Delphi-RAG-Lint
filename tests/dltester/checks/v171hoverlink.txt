@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171HoverLinkTest.AmbiguousLine
+TDLV171HoverLinkTest.CompanionStepUsesTheLink
+TDLV171HoverLinkTest.ImplementationLineMatches
+TDLV171HoverLinkTest.IsolatedEngineOpensNoForeignLibrary
+TDLV171HoverLinkTest.LinkBeatsTheIndexGuess
+TDLV171HoverLinkTest.MethodNamedLikeAnIntrinsic
+TDLV171HoverLinkTest.NoLink
+TDLV171HoverLinkTest.NoSymbolAtTheLine
+TDLV171HoverLinkTest.NullReplyKeepsOurs
+TDLV171HoverLinkTest.OneOverloadOnly
+TDLV171HoverLinkTest.RightSymbolStays
+TDLV171HoverLinkTest.ShownTextIsNotRepeated
+TDLV171HoverLinkTest.UnknownFile
+TDLV171HoverLinkTest.UnshownTextIsAppended

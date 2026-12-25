@@ -1,0 +1,52 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck
+	.OrmGenTests builds (gated dcc)
+	.Q160-8: gen-dataservice does not re-plan base units the index already holds
+	.S6: repo gen-orm / gen-dataservice with --db / --library-db write the units
+	.S6: the index-computed units lint clean too
+	.S6: the uses clauses computed with the index equal the ones without (no stray unit)
+	.S6: update-orm with the index removes the unused TableTools units and keeps a hand-written one
+	.S6: update-orm without an index leaves the uses clauses alone (control)
+	.a Win64 library DB is given and is not being re-parsed
+	.fixture emitted
+	.legacy: AssignI, the old with headers and the regenerated regions are there
+	.legacy: generated units compile
+	.legacy: the program passes
+	.lint control: dataset-open-without-close fires on LintBad.pas
+	.lint control: doc-placeholder fires on LintBad.pas
+	.lint control: duplicate-interface-guid fires on LintBad.pas
+	.lint control: field-name-prefix fires on LintBad.pas
+	.lint control: ifthen-to-if-expression fires on LintBad.pas
+	.lint control: is-not-operator fires on LintBad.pas
+	.lint control: locale-sensitive-conversion fires on LintBad.pas
+	.lint control: magic-literal fires on LintBad.pas
+	.lint control: markers stripped, uMicOrmRegister fires component-palette-icon (3: one per class, one line), uORMFIX no rtti-unavailable (v240: DefineProperties streams it) and no palette finding
+	.lint control: param-name-prefix fires on LintBad.pas
+	.lint control: property-accessor-name fires on LintBad.pas
+	.lint control: raise-bare-exception fires on LintBad.pas
+	.lint control: review-marker-unused fires on LintBad.pas
+	.lint control: too-many-exit-points fires on LintBad.pas
+	.lint control: unit-used-by-no-unit fires on LintBad.pas
+	.lint control: unused-local fires on LintBad.pas
+	.lint control: unused-unit-in-uses fires on LintBad.pas
+	.lint control: with-hides-outer-symbol fires on LintBad.pas
+	.lint control: with-statement fires on LintBad.pas
+	.lint new: every rule = 0 outside the open slices
+	.lint new: uORMFIX carries no rtti-unavailable marker (v240) and no palette marker, uMicOrmRegister the one component-palette-icon marker
+	.lint ran on the generated units
+	.new: generated units compile
+	.new: no compiler hint or warning in a generated unit
+	.new: no with statement in the full unit
+	.new: the design-time package dclMicOrm.dpk compiles
+	.new: the package imports no RTL / VCL / FireDAC unit implicitly (its requires cover them)
+	.new: the program passes
+	.new: the u unit declares no Register and calls no RegisterComponents
+	.old: generated units compile
+	.old: the program passes
+	.old: the with headers are there
+	.upgrade-order: the fixture units were turned into the old format (regions 16 - 19 removed)
+	.upgrade-order: the upgraded old units lint method-order = 0
+	.upgrade-order: update-orm gave the old unit its regions 17 / 19 again
+	.upgrade: legacy units + upgrade-orm-headers equal named\ (generated, pre-v2 names) byte for byte
+	.upgrade: update-orm and upgrade-orm-headers over the legacy units skipped nothing

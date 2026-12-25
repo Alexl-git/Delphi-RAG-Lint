@@ -324,6 +324,7 @@ function InitializesBefore(const AStore: ISymbolStore; const AProgram, AUnitA, A
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.StrUtils
   , System.Math
@@ -1012,7 +1013,7 @@ begin
   var Path: string:= FStore.GetFilePath(AFileId);
   if (Path <> '') and TFile.Exists(Path) then
     try
-      Result:= TFile.ReadAllLines(Path);
+      Result:= TSourceFile.ReadAllLines(Path);
     except
       on EInOutError do Result:= nil;
       on EEncodingError do Result:= nil;
@@ -1986,7 +1987,7 @@ begin
   var Path: string:= ALibrary.GetFilePath(ARoutine.FileId);
   if (ARoutine.ImplStartLine <= 0) or not TFile.Exists(Path) then Exit;
   try
-    var Lines: TArray<string>:= TFile.ReadAllLines(Path);
+    var Lines: TArray<string>:= TSourceFile.ReadAllLines(Path);
     Result:= string.Join(sLineBreak, Copy(Lines, ARoutine.ImplStartLine - 1, ARoutine.ImplEndLine - ARoutine.ImplStartLine + 1));
   except
     on EInOutError do Result:= '';
@@ -2227,7 +2228,7 @@ begin
     begin
       if Lines = nil then
         try
-          Lines:= TFile.ReadAllLines(AStore.GetFilePath(AFileId));
+          Lines:= TSourceFile.ReadAllLines(AStore.GetFilePath(AFileId));
         except
           on EInOutError do Lines:= nil;  { EFileNotFoundException / EDirectoryNotFoundException too }
         end;

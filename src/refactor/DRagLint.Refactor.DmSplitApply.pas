@@ -148,6 +148,7 @@ function DmSplitApplyGated(const pEdits: TDmSplitEditSet; const pGate: TGateRequ
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes, System.IOUtils, System.Hash, System.Math, System.DateUtils, System.StrUtils, System.RegularExpressions,
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Charts.Index, DRagLint.Charts.DataModule, DRagLint.FieldRepo.DfmWrite,
@@ -432,7 +433,7 @@ end;
 { a file's bytes, one character per byte }
 function ReadText(const pPath: string): string;
 begin
-  Result:= BytesText(TFile.ReadAllBytes(pPath));
+  Result:= BytesText(TSourceFile.ReadAllBytes(pPath));
 end;
 
 function TSplitBuilder.CurrentText(const pPath: string): string;
@@ -607,7 +608,7 @@ begin
   for var P: string in [FUnitPath, FDfmPath] do
   begin
     if not TFile.Exists(P) then Refuse(DMSPLIT_REFUSE_STALE_PLAN, P, NO_LINE, 'the file is gone since the index was made')
-    else if not SameAsIndexed(P, TFile.ReadAllBytes(P)) then
+    else if not SameAsIndexed(P, TSourceFile.ReadAllBytes(P)) then
       Refuse(DMSPLIT_REFUSE_STALE_PLAN, P, NO_LINE, 'the file changed since the index was made: reindex, then plan again');
   end;
 end;
@@ -728,7 +729,7 @@ begin
     if not SameText(ExtractFileExt(Pas), '.pas') or SameText(Pas, FUnitPath) then Continue;
     var Path: string:= ChangeFileExt(Pas, '.dfm');
     if not TFile.Exists(Path) then Continue;
-    var Raw: TBytes:= TFile.ReadAllBytes(Path);
+    var Raw: TBytes:= TSourceFile.ReadAllBytes(Path);
     var Doc: TSplitDfm;
     try
       Doc:= TSplitDfm.CreateAny(Raw, Path);
@@ -972,7 +973,7 @@ end;
 { the module's .dfm: the part's blocks out, into the new .dfm, staying names prefixed }
 procedure TSplitBuilder.SplitDfm;
 begin
-  var Raw: TBytes:= TFile.ReadAllBytes(FDfmPath);
+  var Raw: TBytes:= TSourceFile.ReadAllBytes(FDfmPath);
   var Doc: TSplitDfm:= nil;
   var NewDoc: TDfmDocument:= nil;
   try

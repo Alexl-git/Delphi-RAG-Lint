@@ -25,6 +25,7 @@ program IndexJobTests;
   separate unit precisely so the string can be asserted without an IDE. The
   IDE-bound half is the AfterSave wiring in SaveNotifier, which is O-block work. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.StrUtils,
   DRagLint.Core.EngineHold in '..\src\core\DRagLint.Core.EngineHold.pas',

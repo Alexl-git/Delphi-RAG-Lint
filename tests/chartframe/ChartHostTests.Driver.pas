@@ -49,6 +49,10 @@ type
     [Test] procedure BundlesBeforeEmbedArriveInOrder;
     [Test] procedure HostEventsArriveDecoded;
     [Test] procedure NoWebView2HostReportsExit3;
+    /// <summary>A viewer that docks and then cannot start WebView2: exit 4, and its reason stays readable until the next launch.</summary>
+    [Test] procedure FailedWebViewKeepsItsReason;
+    /// <summary>The chart view (IDE window and DL Console): a viewer that docks and then cannot start WebView2 hands its chart to the browser, and the status line ends with the viewer's own reason.</summary>
+    [Test] procedure ViewFallsBackWithTheReason;
     [Test] procedure FreeingThePanelClosesTheHost;
     [Test] procedure ShowBundleWithoutHostIsRefused;
     [Test] procedure RecreatedWindowRelaunchesTheHost;
@@ -56,6 +60,8 @@ type
     [Test] procedure RecreateAfterKillHostRelaunchesNothing;
     [Test] procedure RealHostDocksLoadsFollowsSizeAndNavigates;
     [Test] procedure RealHostWithoutRuntimeExits3;
+    /// <summary>The real viewer beside one that WebView2 will not share a folder with: exit 4, and the panel's text ends with the viewer's own reason.</summary>
+    [Test] procedure RealHostRefusedStartShowsItsReason;
   end;
 
 implementation
@@ -64,6 +70,7 @@ uses
   Winapi.Windows
   , System.IOUtils
   , System.Classes
+  , DragLint.Plugin.ChartView
   ;
 
 const
@@ -234,6 +241,35 @@ begin
   Assert.AreEqual(Cardinal(0), FPanel.HostProcessId);
 end;
 
+procedure TChartHostDriverTests.FailedWebViewKeepsItsReason;
+begin
+  LaunchAndEmbed(MakeBundle('exit4-bundle'));
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= FExitCode <> NO_EXIT end, WAIT_MS), 'exit seen');
+  Assert.AreEqual(Int64(VIEW_HOST_EXIT_WEBVIEW_FAILED), FExitCode);
+  Assert.AreEqual('stub: WebView2 did not start', FPanel.LastHostError);
+  LaunchAndEmbed(MakeBundle('b1'));
+  Assert.AreEqual('', FPanel.LastHostError, 'the next launch clears it');
+end;
+
+procedure TChartHostDriverTests.ViewFallsBackWithTheReason;
+var
+  View: TChartView;
+  Browsed: string;
+  Bundle: string;
+begin
+  Browsed:= '';
+  Bundle:= MakeBundle('exit4-bundle');
+  View:= TChartView.Create(FForm);
+  View.Parent:= FForm;
+  View.SetBounds(0, 0, PANEL_W, PANEL_H);
+  View.OnFindHost:= function: string begin Result:= StubExe end;
+  View.OnBrowse:= procedure(const pText: string) begin Browsed:= Browsed + pText end;
+  View.ShowBundle(Bundle, 'chart', ctmNew);
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= Browsed <> '' end, WAIT_MS), 'the chart went to the browser; log: ' + LogText);
+  Assert.AreEqual(TPath.Combine(Bundle, BUNDLE_INDEX_HTML), Browsed, 'once, and this chart');
+  Assert.EndsWith('stub: WebView2 did not start', View.Status, 'the status line gives the reason');
+end;
+
 procedure TChartHostDriverTests.FreeingThePanelClosesTheHost;
 var
   Pid: Cardinal;
@@ -393,6 +429,42 @@ begin
   Assert.IsTrue(WaitFor(function: Boolean begin Result:= FExitCode <> NO_EXIT end, WAIT_MS), 'exit seen');
   Assert.AreEqual(Int64(VIEW_HOST_EXIT_NO_WEBVIEW2), FExitCode);
   Assert.IsTrue(ViewHostExitFallsBack(ClassifyViewHostExit(Cardinal(FExitCode))), 'the frame falls back to the browser');
+end;
+
+procedure TChartHostDriverTests.RealHostRefusedStartShowsItsReason;
+const
+  FOLDER_ENV = 'WEBVIEW2_USER_DATA_FOLDER';  { WebView2's own variable; it wins over the folder per viewer }
+  ARGUMENTS_ENV = 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS';
+begin
+  var Exe: string:= RealHost;
+  if Exe = '' then
+  begin
+    Assert.Pass('skipped: DRAGLINT_CHART_REAL_HOST is not set');
+    Exit;
+  end;
+  FForm2:= TForm.CreateNew(nil);
+  FForm2.SetBounds(0, 0, PANEL_W, PANEL_H);
+  var First: TChartHostPanel:= TChartHostPanel.Create(FForm2);
+  First.Parent:= FForm2;
+  First.OnChartEvent:= HandleEvent;
+  FForm2.Show;
+  { WebView2 refuses a second browser with other arguments in one folder }
+  SetEnvironmentVariable(FOLDER_ENV, PChar(TPath.Combine(FWork, 'one')));
+  try
+    SetEnvironmentVariable(ARGUMENTS_ENV, '--lang=de');
+    Assert.IsTrue(First.Launch(Exe, MakeBundle('w1'), GetCurrentProcessId), 'launch of the first');
+    Assert.IsTrue(WaitFor(function: Boolean begin Result:= LoadedCount('w1') > 0 end, WAIT_MS * 3), 'the first shows its page');
+    SetEnvironmentVariable(ARGUMENTS_ENV, '--lang=fr');
+    Assert.IsTrue(FPanel.Launch(Exe, MakeBundle('w2'), GetCurrentProcessId), 'launch of the second');
+    Assert.IsTrue(WaitFor(function: Boolean begin Result:= FExitCode <> NO_EXIT end, WAIT_MS * 3), 'exit seen');
+  finally
+    SetEnvironmentVariable(ARGUMENTS_ENV, nil);
+    SetEnvironmentVariable(FOLDER_ENV, nil);
+  end;
+  Assert.AreEqual(Int64(VIEW_HOST_EXIT_WEBVIEW_FAILED), FExitCode, FPanel.LastHostError);
+  var Shown: string:= ViewHostExitMessage(Cardinal(FExitCode), FPanel.LastHostError);
+  Assert.Contains(Shown, 'The viewer says: WebView2 ');
+  Assert.Contains(Shown, 'is installed but did not start: 0x8');
 end;
 
 initialization

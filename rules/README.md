@@ -125,6 +125,10 @@ The runner evaluates these standard tree-sitter predicates:
 | `#not-test-double? @defProc` | **drag-lint's own (2.6):** false for a method in test code (DUnitX / DUnit in `uses`, or a `Test` / `Tests` folder) that is virtual / override or whose class lists an interface. |
 | `#not-conditional-body? @cap` | **drag-lint's own (2.6):** false when the text of the node, before inactive branches are blanked, holds `{$IF..}`. |
 | `#not-normal-inherited? @inherited` | **drag-lint's own (2.6):** false in a message method, a parameterless constructor, and an event handler of a unit that links a `.dfm`. |
+| `#not-fixed-length-loop? @assign` | **drag-lint's own (2.7):** false when the source fixes how often every loop around the assignment runs: an array constant of the unit, a bracket list, or two numbers at most 64 apart. |
+| `#not-test-tally? @assign` | **drag-lint's own (2.7):** false in test code (as `#not-test-double?`) when the assignment stands under an `if` of its loop: the list of failed items. |
+| `#not-test-program? @decl` | **drag-lint's own (2.7):** false in a program with `{$APPTYPE CONSOLE}` whose name begins or ends with the word Test or Tests. |
+| `#not-dynamic-array? @expr` | **drag-lint's own (2.7):** false when the value of the captured expression is known to be a dynamic array: a name, a member (`A.B`) or the call of either, whose type is written in scope or recorded in the index as `array of`, `TArray<..>`, `TBytes` or an alias of one. An unknown type passes, so without an index only a name declared in scope counts. Used by `nil-comparison`. |
 
 **Escaping in `#match?` regexes.** A backslash escape does not reliably survive the engine's predicate handling, so write a metacharacter as a one-member class instead: `[$]` for a dollar sign, `[[]` for `[` and `[]]` for `]` (see `rules\mixed-case-hex.scm`). A literal dot is `[.]`; `\\.` also works inside the `.scm` string, as in `ifthen-both-branches.scm`. A `.scm` string keeps only the escapes `\n \r \t \0 \\ \"`; any other `\w`, `\s`, `\d`, `\.` loses its backslash (the regex sees `w`), so write `\\w`. The loader warns on stderr (`RULE-LOAD-WARN <file>:<line>: rule "<id>": string escape ...`) for such an escape and for a `#match?` / `#declared-type?` regex that does not compile; a warned rule is dead or looser than written.
 
@@ -196,10 +200,10 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | `self-assignment` | warning | `X := X` is a no-op self-assignment -- likely a copy-paste error |
 | `with-multiple-items` | warning | `with A, B do` -- multiple objects make name resolution highly ambiguous |
 | `empty-loop-body` | warning | `while/for ... do ;` or `repeat until` with no body -- stray `;` or busy-wait |
-| `redundant-assigned-free` | info | `if Assigned(X) then X.Free` -- guard redundant (Free/FreeAndNil handle nil) |
+| `redundant-assigned-free` | info | `if Assigned(X) then X.Free`, `if X <> nil then X.Free` (2.7) -- guard redundant (Free/FreeAndNil handle nil) |
 | `sql-injection-concat` | warning | SQL string literal concatenated with a variable -- injection risk (CWE-89) |
 | `hardcoded-credential` | warning | secret-named variable OR const set to a string literal -- hardcoded credential (CWE-798) |
-| `comparison-same-operands` | warning | `X = X` / `X < X` -- both operands identical, result is constant (likely a typo) |
+| `comparison-same-operands` | warning | `X = X`, `X - X`, `X div X`, `X and X` -- both operands are the same variable or field, the result is constant or the operand itself (likely a typo); functions, properties and the NaN test are silent |
 | `division-by-zero-literal` | warning | Float division by a literal zero (`X / 0`, `X / 0.0`) -- always raises EZeroDivide; `div 0` / `mod 0` are compile errors (dcc E2098) and are not reported (1.51.1) |
 | `empty-case-branch` | info | `1: ;` -- case branch with a label but no statement |
 | `not-comparison-precedence` | warning | `not A = B` parses as `(not A) = B` -- write `not (A = B)` |
@@ -243,7 +247,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 |---------|----------|-------------|
 | `unsafe-shellexecute` | error | `WinExec`/`ShellExecute`/`CreateProcess` with a non-literal command (CWE-78) |
 | `path-traversal` | warning | concatenated path to `AssignFile`/`FileOpen`/`CreateFile`/`TFile.Open` (CWE-22) |
-| `loop-executes-at-most-once` | warning | `for`/`while`/`repeat` whose first body statement is `Exit`/`Break`/`raise` |
+| `loop-executes-at-most-once` | warning | `for`/`while`/`repeat` whose first body statement is `Exit`/`Break`/`raise`, or whose `begin..end` body always ends with one (2.7; silent with a `Continue` in the body and on `while True`) |
 | `format-argument-count` | error | `Format` specifier count != argument count |
 | `format-specifier-type-mismatch` | error | literal `Format` argument type incompatible with its specifier |
 | `format-specifier-invalid` | error | `Format`/`WideFormat`/`FmtStr` literal with a malformed conversion (`%q`, trailing `%`, `%-`, `%.d`): EConvertError at run time |
@@ -270,8 +274,8 @@ Pascal (`src/diagnostics/DRagLint.Diagnostics.AstChecks.pas`) and run from `drag
 - **`raise-in-finally`** (warning): a `raise` inside a `finally` masks the in-flight exception
   (walks the finally subtree, not descending into nested `try`).
 - **`code-after-exit`** (warning): unreachable statement directly after an unconditional
-  `Exit`/`raise`/`Break`/`Continue`/`Halt` (same statement list; a terminator nested in an if/case
-  does not flag code after the if/case).
+  `Exit`/`raise`/`Break`/`Continue`/`Halt` (also through a `begin..end`, a
+  `try..finally` or an `if` with both branches leaving; one leaving branch does not count).
 - **`missing-inherited-ctor`** / **`missing-inherited-dtor`** (warning): a constructor/destructor whose
   body never calls `inherited` (skips ancestor init/cleanup). Class ctors/dtors and asm bodies skipped.
 - **`control-flow-in-finally`** (warning): `Exit`/`Break`/`Continue`/`Halt` inside a `finally` block
@@ -293,10 +297,11 @@ Pascal (`src/diagnostics/DRagLint.Diagnostics.AstChecks.pas`) and run from `drag
   (correlates a literal `X.SQL.Text := '...'` with a later `X.Open`/`X.ExecSQL` on the same variable).
 - **`unprotected-object-free`** (warning): a locally-created object freed without `try-finally`
   (leaks if code between creation and `Free`/`FreeAndNil` raises).
-- **`use-after-free`** (warning): use of an object after a raw `X.Free` (dangling reference) before
-  `X` is reassigned (block-scoped; `FreeAndNil` clears tracking).
+- **`use-after-free`** (warning): use of an object after `X.Free`, `Destroy`, `DisposeOf` or `FreeAndNil(X)` before `X` is
+  reassigned; follows the free out of a `finally`, a nested block and branches that all free.
 - **`win64-pointer-cast`** (warning): a 32-bit cast (`Integer`/`Cardinal`/...) of a pointer-typed
-  value -- truncates on Win64; use `NativeInt`/`NativeUInt`.
+  value, of an address (`Integer(@X)`) or of a pointer cast (`Integer(PChar(S))`, 2.7) -- truncates on Win64;
+  use `NativeInt`/`NativeUInt`.
 - **`ui-access-in-thread`** (warning): VCL/FMX UI access (`.Caption :=`, `.SetFocus`, `.BringToFront`,
   `Application.ProcessMessages`, ...) in thread code the file itself proves: `Execute` of a class whose base chain
   in that file reaches a `*thread*` name, or a lambda passed to `TThread.CreateAnonymousThread`,
@@ -494,7 +499,7 @@ run on the `lint-all --db` / `lint-project --db` path (store-backed). All are `w
 | Rule id | Severity | Path | Description |
 |---------|----------|------|-------------|
 | `unused-parameter` | warning | `lint <file>` | Parameter declared but never read in the routine body. Guards: skips `override`, interface-impl, event-handler-shaped (first param is `Sender`), `message`, `assembler`, and `external` routines; skips `out`/`var` parameters. |
-| `identical-then-else` | warning | `lint <file>` | `if C then S1 else S2` where S1 and S2 are syntactically identical (normalized text). Real copy-paste bug -- result is the same regardless of the condition. |
+| `identical-then-else` | warning | `lint <file>` | `if C then S1 else S2` where S1 and S2 are syntactically identical (normalized text; a `begin..end` around one statement does not count, 2.7). Real copy-paste bug -- result is the same regardless of the condition. |
 | `referenced-never-set` | warning | `lint <file>` | A `private`/`strict private` class field with >= 1 read and 0 writes anywhere in the declaring unit. Field always holds its zero value. Guards: skips `published` fields, form/frame/`TComponent`-streamed classes, and fields with initializers. A write counts anywhere in the unit, including `Result.<field> := x` in a function returning the class (factory writes, 1.67). |
 | `unused-private-member` | warning | `lint-all --db` / `lint-project --db` | A `private`/`strict private` method, field, const, or nested type with zero references in the symbol index. Mirrors `unused-public-symbol` for private scope. Guards: skips published fields, RTTI/`{$M+}`-streamed members, and property accessor methods/fields. See Known limitations above for a residual intra-class FP. |
 | `unused-unit-in-uses` | warning | `lint-all --db` / `lint-project --db` | A unit in a `uses` clause with zero of its exported symbols referenced by the using unit. Conservative: skips plausible operator-overload / helper / side-effect-only units and a known allow-list. A unit used only for operator overloads or side effects without a referenced symbol may still be flagged; see Known limitations above. |

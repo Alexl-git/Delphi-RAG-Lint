@@ -1,0 +1,166 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2511cMultiProjectRenameTest.T1Ps2511cMprCheck
+	.A1 apply: MyConst declared once in uShared, on the declaration line
+	.A2 apply: uA, uB and uMid all read MyConst
+	.A3 apply: no My_Const left in shared, A, B or C
+	.A4 apply: twin\uShared.pas and uD byte-identical (Review Focus 2)
+	.A5 apply: rename-target counts match the real references (1 per project)
+	.D0 reset: two consts; OtherConst taken in B; const_case PascalCase only
+	.D1 batch: the free rename is applied in A, B and C
+	.D2 batch: the taken one is left untouched everywhere
+	.D3 batch: the drop is reported with the project (criterion 10)
+	.F1 fixture indexes (A, B, C via .dproj, D)
+	.F2 C (transitive, via DCC_UnitSearchPath) holds uShared -- else the FIXTURE is wrong
+	.F3 premise: My_Const is a const-casing finding on line 6
+	.K0 reset
+	.K1 0 owners + an unreadable DB: single fix writes nothing (8c, 9)
+	.K2 ... rename-unknown names BAD.sqlite and the refusal says ownership unknown
+	.L0 reset with a library section over shared\
+	.L1 a library owner refuses the rename, nothing written (8d)
+	.L2 ... and the reason names the library
+	.M0 reset
+	.M1 a manifest that did not fully load: single fix writes nothing (8b, 9)
+	.M2 ... and the refusal names the manifest problem
+	.MM0 reset
+	.MM1 preview: C is stale and names the member the index lacks (Ruling 12)
+	.MM2 ... does not block: the target is still planned apply
+	.MM3 ... and writes nothing: no source, not C.sqlite
+	.MM4 apply: C is reindexed
+	.MM5 ... uLate is rewritten
+	.MM6 ... and C counts both of its references
+	.N0 reset: default config (no brake)
+	.N1 batch preview with NO flag prints the plan for A, B and C
+	.N2 ... no opt-out note, the preview writes nothing, and it says what it will rename
+	.N3 --fix-naming is a no-op: the same plan
+	.N4 reset (autofix_off lists const-casing)
+	.N4b the brake: the note names autofix_off, no rename plan, nothing renamed
+	.N4c reset (default)
+	.N5 batch --fix --apply (no flag) renames in shared, uA, uB and uMid
+	.N6 reset (default)
+	.N7 single-project batch with --fix-naming: rename-local: 1 (the IDE's single-project confirm count)
+	.N8 ... and no rename-local line without --fix-naming (criterion 15)
+	.P1 preview: rename-owners: 3 of 4 indexes (8e)
+	.P2 preview: rename-project lines for A, B and C, preferred A first (criterion 2, 14)
+	.P3 preview: no rename-project line for D (twin, same unit name, other path: 8a)
+	.P4 preview: the plan names the new name and per-project refs (criterion 11, 14)
+	.P5 preview writes nothing
+	.P6 --json: the finding carries projects[] with name/index/refs (criterion 14)
+	.R0 reset
+	.R1 a stale owner is reindexed (rename-project: B index=reindexed)
+	.R2 ... and the apply is correct in uB at its NEW position
+	.RP1 preview: a stale owner is reported index=stale with its changed-file count (Ruling 12)
+	.RP2 ... the preview did not write B.sqlite (size+mtime, -wal/-shm)
+	.RP3 ... does not block: the target is still planned apply
+	.RP4 ... and writes no source file
+	.S0 reset: uB declares a global MyConst
+	.S1 the next candidate MY_CONST is chosen for ALL projects (Review Focus 1)
+	.S2 ... and written in shared, uA, uB and uMid; uB's own MyConst kept
+	.S3 reset: uB declares MyConst AND MY_CONST
+	.S4 single fix with every candidate taken in B writes nothing (criterion 9)
+	.S5 ... the LAST autofix line is the refusal and names project B
+	.TM0 reset with uMid using uShared AND uExtra (absent at index time)
+	.TM1 preview: C is stale and names the transitive unit the index lacks (Ruling 12)
+	.TM2 ... and writes nothing: no source, not C.sqlite
+	.TM3 apply: C is reindexed
+	.TM4 ... uExtra is rewritten; no My_Const left in uMid or uExtra
+	.TM5 ... and C counts both of its references
+	.TM6 ... re-indexed C holds no My_Const symbol or reference
+	.TM7 ... and project C COMPILES after the apply (dcc64, C.exe produced)
+	.U0 reset
+	.U1 single-project unit: NO rename- lines (criterion 15)
+	.U2 ... and today's autofix line shape
+	.V0 reset
+	.V1 two owners, both unverified: single fix writes nothing (criterion 9)
+	.V2 ... the target is reported dropped, not silently gone
+	.V3 ... and the last autofix line is the refusal
+	.V4 batch: the same target is listed dropped (criterion 10), nothing written
+	.W0 reset with a section E whose DB was never built
+	.W1 a single-project unit still fixes (no refusal)
+	.W2 ... and names the project with no index: rename-unindexed: E (<db>)
+	.W3 ... and is not rename-unknown
+	.W4 a shared unit: the rename still applies in A, B and C
+	.W5 ... rename-owners counts only real indexes (3 of 4)
+	.W6 ... and the missing DB was not created
+	.WD0 reset, then C.sqlite indexed from project A
+	.WD1 preview: C is unverified, the reason names the tag and the rebuild
+	.WD2 ... and the target is dropped for project C: unverified
+	.WD3 --apply writes nothing
+	.WD4 ... the last autofix line is the refusal naming project C
+	.WD5 ... and C.sqlite was not reindexed (size+mtime, -wal/-shm)
+	.X0 reset
+	.X1 an unreadable DB: nothing written (Review Focus 3)
+	.X2 ... rename-unknown names B.sqlite
+	.X3 ... and the refusal is the last autofix line
+	.Z1 the engine copy never loaded C:\Projects\.drag-lint.json
+	.Z2 the real Micronite2027.sqlite and DMTEST.sqlite were not touched (size+mtime)
+@TDLPs2511cUnwithTest.T1Ps2511cUnwithCheck
+	(a) --apply without --project -> exit 2
+	(a) --line without --in -> exit 2
+	(a) neither --plan nor --apply -> exit 2
+	(b) --plan writes nothing
+	(b) at least 17 distinct kinds
+	(b) line 100 refuses null-type
+	(b) line 111 refuses null-type
+	(b) line 129 refuses unresolved-ancestor
+	(b) line 142 refuses target-used-bare
+	(b) line 160 refuses target-used-bare
+	(b) line 170 refuses target-field-reassigned
+	(b) line 185 refuses target-field-reassigned
+	(b) line 192 refuses conditional-in-body
+	(b) line 204 refuses closure-conditional
+	(b) line 213 refuses anonymous-method
+	(b) line 221 refuses inline-decl
+	(b) line 234 refuses invisible-member
+	(b) line 241 refuses nested-type-member
+	(b) line 248 refuses inner-with-first
+	(b) line 34 refuses target-property-getter
+	(b) line 41 refuses target-indexer
+	(b) line 48 refuses target-call
+	(b) line 59 refuses target-call
+	(b) line 69 refuses target-constructor
+	(b) line 76 refuses multiple-targets
+	(b) line 83 refuses target-cast
+	(b) line 90 refuses cast-after-side-effect
+	(b) no candidate in UwRefused
+	(b) schema unwith/1
+	(b) the fixture states at least 20 refusals (the parse of its comments did not go vacuous)
+	(b) the fixture still states exactly the 22 refusal sites of the static label list
+	(c) Count prefixed, member of the ANCESTOR, not the local
+	(c) TObject.Free through the library is prefixed
+	(c) Tag prefixed (a property of the ancestor)
+	(c) Value prefixed, member, not the local
+	(c) Writeln stays bare
+	(c) a helper's member is prefixed
+	(c) a variant-part field is prefixed
+	(c) candidates: all but the outer of the nested pair
+	(c) the one refusal is inner-with-first
+	(d) --library-db none: a record target stays a candidate
+	(d) --library-db none: class targets refuse unresolved-ancestor
+	(e) control: the under-prefixed text builds and prints another number
+	(e) names the member -> the local
+	(e) refusal rebind-after (the build passed: the proof caught it)
+	(e) restored byte-identically
+	(e) under-prefixed: exit 1
+	(f) a project that does not build: dirty-baseline, nothing written
+	(f) a rewrite that does not compile: compile-error, exit 1
+	(f) rolled back byte-identically
+	(g) 7-bit ASCII
+	(g) CRLF only
+	(g) a block in a statement list is unwrapped
+	(g) a silent-rebind name carries its prefix
+	(g) applied, exit 0
+	(g) as-cast prefix has its parentheses
+	(g) no copy of the DB outlives the run
+	(g) one with left: the outer of the nested pair
+	(g) the after-proof compared refs
+	(g) the program prints exactly what it printed
+	(g) the then-branch kept its begin..end
+	(h) no with left
+	(h) outer prefix on the name the inner left bare
+	(h) the outer with applies after a reindex
+	(h) the program still prints exactly what it printed
+	(i) a file edited after the index refuses stale-file
+	(j) no log folder is left in C:\TEMP by this run
+	(k) the scope sees both forms of this run's folder and not a foreign run's
+	.baseline program runs

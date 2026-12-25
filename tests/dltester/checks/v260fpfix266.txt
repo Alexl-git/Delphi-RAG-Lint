@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV260FpFix266Test.ClosedCodeListIsSilent
+TDLTV260FpFix266Test.CommandsAndFirstUseAreSilent
+TDLTV260FpFix266Test.FeatureEnvyNeedsALead
+TDLTV260FpFix266Test.FoldedTextIsSilent
+TDLTV260FpFix266Test.GuidAndStampAreSilent
+TDLTV260FpFix266Test.InstabilityMessage
+TDLTV260FpFix266Test.LookAheadIsSilent
+TDLTV260FpFix266Test.NumberInAssertionIsSilent
+TDLTV260FpFix266Test.NumberInTestUnitIsSilent
+TDLTV260FpFix266Test.OnlyIdAliasesFire
+TDLTV260FpFix266Test.ScannerAndDefaultAreSilent
+TDLTV260FpFix266Test.TableRowsAreSilent

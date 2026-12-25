@@ -1,0 +1,215 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4cs6App2Test.T4cs6App2_Check
+	.c0 positive control: per-file rule fires on a direct dialog call
+	.c1 console: Hello (no dialog) is silent
+	.c2 console: ShowDone fires
+	.c3 console: WrapDone (transitive) fires
+	.c4 console: qualified UDialogs.ShowDone fires
+	.c5 console: exactly lines 10,11,12 (UOther.Hello does not leak)
+	.c6 gui: same calls are silent (twin of c2)
+	.c7 --rule reaches the cross-unit findings
+@TDLT4cs6AtlbTest.T4cs6Atlb_Check
+	.UOwn.pas: member-could-be-private fires at line 16
+	.UOwn.pas: member-could-be-private fires at line 17
+	.UOwn.pas: member-could-be-private silent at line 18
+	.UOwn.pas: member-could-be-private silent at line 19
+	.UOwn.pas: member-could-be-private silent at line 20
+	.UOwn.pas: member-could-be-private silent at line 21
+	.UOwn.pas: member-could-be-private silent at line 23
+	.UOwn.pas: member-could-be-private silent at line 26
+	.UShared.pas: member-could-be-private silent at line 13
+	.component ctor: hides-ancestor-virtual fires at line 22
+	.component ctor: positive control -- rule disabled, no finding
+	.component-create-without-override is NOT a catalog id (refused duplicate)
+	.control: UShared without dl:shared is reported
+	.control: UsedElsewhere reported once no other file references it
+	.debug-display-placeholder is a catalog id (1.52 BK-ATTRRULES, on the attributes fact; run_v152_BK-ATTRRULES.ps1)
+	.default OFF: no member-could-be-private finding without --rule
+	.fixture folder indexed
+@TDLT4cs6Defaults152Test.T4cs6Defaults_Check
+	.TLabel removed from list: Label1 fires
+	.default ON: dataset-edit-without-post
+	.default ON: foreign-form-control-access
+	.default ON: form-object-without-field
+	.list has TLabel: Label1 silent
+	.list has TLabel: dxBarButton2 (not listed) still fires (positive control)
+	.project exempt_classes tlabel (case-insensitive): Label1 silent
+	.project exempt_classes: dxBarButton2 fires
+	.use_default_list false: Label1 fires
+	.wildcard TdxBarB*: Label1 fires
+	.wildcard TdxBarB*: dxBarButton2 silent
+@TDLT4cs6DoclintMissingdocTest.T4cs6Doclint_Check
+	.B20: attribute argument is not a param
+	.R2+ CONTROL: PlainNoDoc still missing-doc
+	.R2a+ (1.62 FP-DOC): GetBare of an undocumented property is skipped, the property itself (line 25) still fires
+	.R2a: GetDocd not missing-doc
+	.R2a: SetDocd not missing-doc
+	.R2b: override Destroy not missing-doc
+	.R2c+ CONTROL: same-named handler in an unrelated unit (no .dfm) still missing-doc
+	.R2c: dfm-bound btnGoClick not missing-doc
+	.R7+ CONTROL: true orphan AGone still an error
+	.R7: grouped / var-prefixed tags raise nothing
+	.SANITY: lint-all JSON parsed
+@TDLT4cs6Gh14Test.T4cs6Gh14_Check
+	.TCircle.Draw: 2 callers in 2 units, exit 0
+	.TSquare.Draw: 1 caller in 1 unit
+	.agrees with find-callers --resolved (2 callers)
+	.fixture indexed
+	.json levels[0] = 2 callers / 2 units
+	.positive control: depth 2 reaches Client.Go (1 caller)
+	.unknown qname: exit 1, no caller count
+	.usages --width wide at TCircle.Draw: impact depth 1 = 2 callers
+@TDLT4cs6Gh15Test.T4cs6Gh15_Check
+	.TFormA.FormShow: FormA.dfm listed
+	.TFormA.FormShow: FormA2.dfm (descendant) listed
+	.TFormA.FormShow: FormB.dfm NOT listed
+	.TFormB.FormShow: FormB.dfm listed, FormA / FormA2 not
+	.control: unknown root class (Orphan.dfm) kept
+	.fixture indexed
+@TDLT4cs6Gh16Test.T4cs6Gh16_Check
+	.context BOM unit: e-acute is C3 A9
+	.context BOM unit: no BOM in output
+	.context BOM unit: not double-encoded
+	.control: cp1252 unit still prints C3 A9
+	.find-callers --context BOM unit: not double-encoded
+	.fixture indexed
+@TDLT4cs6Gh17Test.T4cs6Gh17_Check
+	.control: empty sql SELECT exits 0
+	.control: fast sql with rows exits 0
+	.control: find-callees with a callee: exit 0
+	.find-callees, no callee: exit 1
+	.fixture indexed
+	.sql time cap: exit 2
+@TDLT4cs6Gh19Test.T4cs6Gh19_Check
+	.control: depth 1 > 0
+	.control: narrow and wide agree on the row totals
+	.depth 1 callers <= 225 (no param / local callers)
+	.depth 2 callers <= 225
+	.fixture indexed
+@TDLT4cs6ProjUsesMovableNameCollisionTest.T4cs6ProjUmnc_Check
+	.index exits 0
+	.negative: uQcoll (shares only the parameter name V) silent
+	.negative: uRcoll (shares only the parameter name X) silent
+	.positive: uPlib (PProc called in the implementation) flagged
+@TDLT4cs6Q15renTest.T4cs6Q15_Check
+	.build\pack-lint-release.ps1 no longer calls shutdown verb
+	.build\pack-lint-release.ps1 uses stop-now
+	.build\stage-engine.ps1 no longer calls shutdown verb
+	.build\stage-engine.ps1 uses stop-now
+	.help does not list shutdown as a verb
+	.help lists stop-now
+	.neither says unknown command
+	.shutdown --dry-run (alias) exits 0
+	.stop-now --dry-run exits 0
+	.stop-now --help is the verb help
+@TDLT4cs6RenameB01CastTest.T4cs6RenameB01_Check
+	.b0 the plan is JSON
+	.b1 the 4 library-type casts are decided: no refusal on their lines
+	.b2 POSITIVE CONTROL: the routine call MakeCtl(...).Text still refuses [receiver-untyped]
+	.b3 the edits are the target's only (declaration, TToken / TTokenEx casts)
+	.b4 one undecided occurrence in all
+@TDLT4cs6UsesaudParityTest.T4cs6Usesaud_Check
+	.V the fixture index was built
+	.control: neither side flags PaA (PaHost names TPaA)
+	.control: the rule flags PaC (exports nothing PaHost names)
+	.verb and rule agree on the fixture
+	.verb flags PaB (only a MEMBER named Format; unbound Format call must not credit it)
+	.verb flags PaC
+@TDLT4cs6V151fT03T04Test.T4cs6T03T04_Check
+	.T03 fires for Label1
+	.T03 fires for dxBarButton2
+	.T03 positive control: rule disabled -> no finding
+	.T03 silent for dxBarButton1
+	.T03 silent for dxBarManager1
+	.T03 silent for dxLayoutItem1
+	.T04 fires on the lone Edit
+	.T04 positive control: rule disabled -> no finding
+	.T04 silent when posted in another routine
+@TDLT4cs6V151fY7CastTest.T4cs6Y7_Check
+	.fires at 16
+	.fixture indexed
+	.lint output is JSON
+	.positive control: --disable removes the findings
+	.silent at 17
+	.silent at 18
+	.silent at 20
+	.silent at 23
+@TDLT4cs6V166Ormt2BTest.T4cs6Ormt2B_Check
+	.M0 fixture: gen-orm + gen-dataservice wrote the four units, each printed a run line
+	.M1 adopt-regions --apply: run line, manifest under <repo folder>\dl-orm-runs, before/after sha256 per written file
+	.M2 verify-preserve --run <id>: adopt-regions changed nothing outside its regions
+	.M3 restore --run dry run: lists the files to restore, writes nothing
+	.M4 restore --run --apply: every unit byte-identical to its state before the run
+	.M5 a second restore: every file unchanged, exit 0
+	.M6 restore of the gen-orm run deletes the two units it created
+	.M7 a file edited after the run: REFUSED, kept, exit 1; the others restored
+	.M8 --no-manifest writes no run; --run-dir moves it; restore --run <manifest path> needs no --repo
+	.M9 --json plan of an --apply run carries run.id and run.manifest
+	.P1 region edit + inserted region + adopted markers + uses change: outside_changed=0, exit 0, uses +System.Classes named
+	.P2 positive control: one outside character -> uY outside_changed=1, line 19 named, exit 1
+	.P3 positive control: CRLF -> LF on one outside line is an outside change
+	.P4 a unit missing after the run fails; a new one is listed, not failed
+	.P5 --json: one document, units[] with outside_changed and uses, summary
+	.P6 --before / --after single files
+	.P7 usage: --after missing -> exit 2
+@TDLT4cs6V166Rce1Test.T4cs6Rce1_Check
+	.createprocess-unquoted-path (#19), dropped in 1.66, is a coded rule since 2.6 and OFF by default: rce1 draws none in a plain lint-all
+	.fires CryptoKey.pas:45 hardcoded-crypto-key
+	.fires CryptoKey.pas:46 hardcoded-crypto-key
+	.fires CryptoKey.pas:47 hardcoded-crypto-key
+	.fires CryptoKey.pas:48 hardcoded-crypto-key
+	.fires Inner.pas:24 raise-in-except-without-inner
+	.fires Inner.pas:31 raise-in-except-without-inner
+	.fires Redos.pas:17 regex-redos-literal
+	.fires Redos.pas:18 regex-redos-literal
+	.fires Redos.pas:35 regex-redos-literal
+	.fires Redos.pas:36 regex-redos-literal
+	.fires Redos.pas:37 regex-redos-literal
+	.fires Redos.pas:38 regex-redos-literal
+	.fires Redos.pas:39 regex-redos-literal
+	.fires Redos.pas:40 regex-redos-literal
+	.hardcoded-crypto-key has firing controls
+	.hardcoded-crypto-key is silent elsewhere (the near-miss and good control cases included)
+	.hardcoded-crypto-key is silent in a plain lint-all (OFF by default)
+	.raise-in-except-without-inner fires in a plain lint-all on exactly its FIRE lines (ON by default since 1.67)
+	.raise-in-except-without-inner has firing controls
+	.raise-in-except-without-inner is silent elsewhere (the near-miss and good control cases included)
+	.regex-redos-literal has firing controls
+	.regex-redos-literal is silent elsewhere (the near-miss and good control cases included)
+	.regex-redos-literal is silent in a plain lint-all (OFF by default)
+	.rules lists hardcoded-crypto-key as security warning, default_enabled=false
+	.rules lists raise-in-except-without-inner as bug-patterns hint, default_enabled=true
+	.rules lists regex-redos-literal as security warning, default_enabled=false
+@TDLT4cs6V166Rce2Test.T4cs6Rce2_Check
+	.double-checked-locking has firing controls
+	.double-checked-locking is silent elsewhere (the near-miss and good control cases included)
+	.double-checked-locking is silent in a plain lint-all (OFF by default)
+	.fires CalcForm.pas:26 oncalcfields-sets-datafield
+	.fires CalcForm.pas:27 oncalcfields-sets-datafield
+	.fires Capture.pas:22 task-captures-modified-local
+	.fires Dcl.pas:28 double-checked-locking
+	.fires Dcl.pas:43 double-checked-locking
+	.fires OnChange.pas:38 onchange-assigns-own-control
+	.fires OnChange.pas:66 onchange-assigns-own-control
+	.fires OnChange.pas:71 onchange-assigns-own-control
+	.fires OnChange.pas:76 onchange-assigns-own-control
+	.fires StreamPos.pas:19 stream-position-not-reset
+	.fires StreamPos.pas:28 stream-position-not-reset
+	.oncalcfields-sets-datafield has firing controls
+	.oncalcfields-sets-datafield is silent elsewhere (the near-miss and good control cases included)
+	.oncalcfields-sets-datafield is silent in a plain lint-all (OFF by default)
+	.onchange-assigns-own-control has firing controls
+	.onchange-assigns-own-control is silent elsewhere (the near-miss and good control cases included)
+	.onchange-assigns-own-control is silent in a plain lint-all (OFF by default)
+	.rules lists double-checked-locking as bug-patterns warning, default_enabled=false
+	.rules lists oncalcfields-sets-datafield as firedac warning, default_enabled=false
+	.rules lists onchange-assigns-own-control as bug-patterns warning, default_enabled=false
+	.rules lists stream-position-not-reset as bug-patterns warning, default_enabled=false
+	.rules lists task-captures-modified-local as bug-patterns warning, default_enabled=false
+	.stream-position-not-reset has firing controls
+	.stream-position-not-reset is silent elsewhere (the near-miss and good control cases included)
+	.stream-position-not-reset is silent in a plain lint-all (OFF by default)
+	.task-captures-modified-local has firing controls
+	.task-captures-modified-local is silent elsewhere (the near-miss and good control cases included)
+	.task-captures-modified-local is silent in a plain lint-all (OFF by default)

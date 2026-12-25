@@ -1,0 +1,183 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4gs3DocsSyncGuardTest.T1DocsSyncGuardCheck
+	.--help flag list parsed
+	.--help verb list parsed
+	.CLI dispatch source present
+	.CLI dispatch table parsed
+	.CONTROL A1 a planted em dash is seen, on the right line
+	.CONTROL A2 a pure-ASCII buffer is clean
+	.CONTROL D1 a planted near-duplicate verb line is flagged (and only it)
+	.CONTROL F1 a planted accepted flag is seen as undocumented
+	.CONTROL F2 a planted --help flag is seen as a phantom
+	.CONTROL F3 a planted prose flag is seen as not-in---help
+	.CONTROL F3s a flag inside a drag-lint-switch span is exempt, other lines are not
+	.CONTROL F3s negative: a drag-lint flag after the switch span on the same line is still checked
+	.CONTROL F3s the flags of tests\battery.bat are exempt, a flag behind its span or comment mark is not
+	.CONTROL F4 removing a promoted flag from the doc is detected
+	.CONTROL F5 a planted --help flag is seen as undocumented
+	.CONTROL S1 a synthetic subcommand is seen as UNDOCUMENTED
+	.CONTROL S2 a documented subcommand classifies as DOCUMENTED
+	.CONTROL S3 the derivation binds known subcommands to query
+	.F0 the deployed exe's --help matches PrintHelp in source
+	.F1 every accepted flag appears in --help (or is exempt)
+	.F1v every cross-cutting exemption is still in --help
+	.F1v every flag in a verb's own table is on that verb's help
+	.F1v the ask help block and its own --help were read
+	.F1v the data help block and its own --help were read
+	.F1v the happens-before help block and its own --help were read
+	.F1v the mcp-config help block and its own --help were read
+	.F1v the metrics help block and its own --help were read
+	.F1v the protocol help block and its own --help were read
+	.F1v the sbom help block and its own --help were read
+	.F1v the site help block and its own --help were read
+	.F1v the syntax-count help block and its own --help were read
+	.F1v the uses-recover help block and its own --help were read
+	.F1x every flag exemption is still accepted by the CLI
+	.F1y no flag exemption is an alias (aliases are listed in --help "Flag aliases:")
+	.F1y the alias table is read (else the next check is vacuous)
+	.F2 every --help flag is actually accepted
+	.F2x every structural flag's handler still exists in source
+	.F2x no flag exemption is now IN --help
+	.F3 every flag README.md names is in --help
+	.F3 every flag docs\AI-USAGE.md names is in --help
+	.F4 README.md names every flag --help promotes
+	.F4 docs\AI-USAGE.md names every flag --help promotes
+	.F4x every $FlagHelpOnlyOnPurpose entry is still promoted
+	.F5 README.md names EVERY flag in --help
+	.F5 docs\AI-USAGE.md names EVERY flag in --help
+	.IDE plugin command strings harvested
+	.INDEX-SCHEMA.md states a schema version
+	.INDEX-SCHEMA.md states the REAL schema version
+	.INDEXING-AND-DB-ARCHITECTURE.md banner is current
+	.INDEXING-AND-DB-ARCHITECTURE.md banner states a schema version
+	.POSITIVE CONTROL: a planted wrong version is detected
+	.README.md carries the table
+	.README.md lists every question --help does
+	.README.md lists no question --help omits
+	.SCHEMA_VERSION parsed from source
+	.absence-of-surface claims located
+	.builtin + external accounts for every rule
+	.check 10: every subcommand literal bound to a verb
+	.check 10: subcommand map derived
+	.check 7 has a verb list to work with
+	.check 9: --help flag set is populated
+	.check 9: README.md flag list parsed
+	.check 9: accepted-flag set is populated
+	.check 9: docs\AI-USAGE.md flag list parsed
+	.check 9: the ParseArgs span was located
+	.check 9: the PrintHelp span was located
+	.check 9: the ask verb's own flag table was read
+	.check 9: the data verb's own flag table was read
+	.check 9: the generated help unit is present
+	.check 9: the happens-before verb's own flag table was read
+	.check 9: the mcp-config verb's own flag table was read
+	.check 9: the metrics verb's own flag table was read
+	.check 9: the promoted set is a sane size
+	.check 9: the protocol verb's own flag table was read
+	.check 9: the sbom verb's own flag table was read
+	.check 9: the site verb's own flag table was read
+	.check 9: the syntax-count verb's own flag table was read
+	.check 9: the uses-recover verb's own flag table was read
+	.check 9: verb lines parsed for cross-cutting flags
+	.check 9b CONTROL: a planted CommandLineValue('--zz-planted-flag') is reported undocumented for gen-orm
+	.check 9b: every exemption is still read and still undocumented
+	.check 9b: every flag a repo verb reads via CommandLineValue is on that verb's --help block
+	.check 9b: the repo ORM verbs' CommandLineValue flags were derived
+	.claim pattern is live: N built-in
+	.claim pattern is live: N categories
+	.claim pattern is live: N enabled by default
+	.claim pattern is live: N external
+	.claim pattern is live: N fixable
+	.claim pattern is live: N rules
+	.docs to scan for DB paths located
+	.docs to scan for menu paths located
+	.docs to scan for stale claims located
+	.docs\AI-USAGE.md carries the table
+	.docs\AI-USAGE.md lists every question --help does
+	.docs\AI-USAGE.md lists no question --help omits
+	.docs\INDEX-SCHEMA.md present
+	.docs\INSTALL.md is 7-bit ASCII
+	.docs\INSTALL.md present
+	.engine companion DLLs beside -Exe
+	.engine exe present
+	.every $DuplicateHelpOnPurpose entry still duplicates
+	.every $HelpOnlyOnPurpose entry is still a --help verb
+	.every $NegativeClaimExemptions entry is still needed
+	.every $UndocumentedOnPurpose entry is still an accepted verb
+	.every --help verb is named in README.md
+	.every --help verb is named in docs\AI-USAGE.md
+	.every documented menu path names a caption that exists
+	.every stated rule count matches the live catalog
+	.every subcommand the CLI accepts is named in --help
+	.every verb --help advertises is still dispatched
+	.every verb the CLI accepts is listed in --help
+	.every verb the table recommends is accepted by the CLI
+	.live menu captions harvested
+	.live rule catalog read
+	.menu paths located in docs
+	.negative control: an invented caption is not
+	.negative control: an invented question is not in the set
+	.no $HelpOnlyOnPurpose entry is already in both docs
+	.no $UndocumentedOnPurpose entry has since been documented
+	.no doc calls a documented verb or flag undocumented
+	.no doc names a database in the dead shared-project layout
+	.no plugin-issued token is an accepted verb the source scan missed
+	.no verb has two near-identical --help lines
+	.plugin menu sources located
+	.positive control: a real caption is recognised
+	.positive control: an invented verb is reported absent from README.md
+	.positive control: an invented verb is reported absent from docs\AI-USAGE.md
+	.probe control: a known verb classifies as REAL
+	.probe control: a synthetic token classifies as NOT-A-VERB
+	.rule-count claims located
+	.schema source present
+	.shared-folder .sqlite references located
+	.the --help COMMON QUESTIONS block is present
+	.the --help table parsed
+@TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck
+	.CLI source present
+	.CONTROL a block that reads Args.Rule but does not refuse (no Exit(2)) still counts
+	.CONTROL a plain AArgs read IS found (else every absence below is vacuous)
+	.CONTROL an UNDOCUMENTED consumer of Args.Rule (no Exit(2)) still counts as a read
+	.CONTROL an alias on a verb line IS reported by the leak scan
+	.CONTROL an undocumented NON-alias flag is still counted after the fold
+	.CONTROL the alias token regex does not match a longer flag
+	.CONTROL the helper sees a plain Args.Rule read (else the absences below are vacuous)
+	.CONTROL the lexer preserves length, so offsets stay true
+	.CONTROL without the alias table the same alias IS a missing cell (the fold is what removes it)
+	.PLANT a read in an INACTIVE {$IFDEF WIN32} branch is dropped
+	.PLANT a read in the ACTIVE {$ELSE} branch survives
+	.PLANT a read inside a // line comment is not a read
+	.PLANT a read inside a string literal is not a read
+	.PLANT a read inside a { brace comment } is not a read
+	.PLANT a read inside an (* old comment *) is not a read
+	.PLANT a {$IFDEF} inside a STRING LITERAL opens no conditional
+	.PLANT an UNRULED {$IFDEF} keeps its branch (superset, not a silent drop)
+	.PLANT an `if Args.Rule... then begin .. Exit(2); end` block is refusal-only: no Args.Rule left
+	.PLANT an alias of a flag the line names is one option, not a second cell
+	.PLANT the helper leaves RuleConflict alone (it has its own refusal-only entry)
+	.PLANT the unruled directive is NAMED, not swallowed
+	.a branch GUARD read is not a field binding
+	.alias groups read from the parser (else the two-way check below is vacuous)
+	.alias table == the parser's alias groups (two-way)
+	.alias table present
+	.cross-verb flag set is exactly the pinned set (--db --dir --in --platform --project --target-compiler)
+	.engine exe present
+	.every alias is listed once in the --help "Flag aliases:" section, under its canonical flag
+	.flags that bind no TArgs field are named, not dropped
+	.gap has not grown past the recorded baseline (cells)
+	.gap has not grown past the recorded baseline (verbs)
+	.help: flag set parsed
+	.help: verb blocks parsed
+	.map: flags bound to a TArgs field
+	.map: routines with a body
+	.map: verbs derived from the dispatch chain
+	.multi-line dispatch arm resolves: index
+	.multi-line dispatch arm resolves: lsp
+	.multi-line dispatch arm resolves: resolve-dbs
+	.multi-line dispatch arm resolves: serve
+	.no --help line outside the alias section names an alias (canonical only)
+	.no qualified call is read as a call to the dispatcher Run
+TDLT4gs3WikiPicturesTest.ControlPlantedLinks
+TDLT4gs3WikiPicturesTest.EveryWikiPictureResolves

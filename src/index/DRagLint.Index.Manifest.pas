@@ -1320,6 +1320,8 @@ function GetManifestNumber(const AParent: TJSONObject; const AKey, AParentPath: 
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   Winapi.Windows           { SetEnvironmentVariable -- the migrate note's once-per-process-tree flag }
   , System.Win.Registry    { MachineManifestPaths: the IDE plugin's ExePath (read-only) }
   , DRagLint.Core.JsonFile   { WriteJsonFileAtomic -- pretty, no BOM, atomic }
@@ -1815,7 +1817,7 @@ begin
   Result:= nil;
   if (APath = '') or not TFile.Exists(APath) then Exit;
   try
-    var Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(APath));
+    var Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(APath));
     if Root is TJSONObject then Result:= TJSONObject(Root) else Root.Free;
   except
     on E: Exception do Result:= nil; // an unreadable manifest is reported by Load; the raw read answers "absent"
@@ -2014,7 +2016,7 @@ begin
   if Local = '' then Exit;
   try
     var Marker: string:= TPath.Combine(Local, 'drag-lint\migrate-noted.txt');
-    TDirectory.CreateDirectory(TPath.GetDirectoryName(Marker));
+    CreateFolderIfMissing(TPath.GetDirectoryName(Marker));
     TFile.AppendAllText(Marker, pExeManifest + sLineBreak);
   except // dl:ok try-except-swallowed@2bb3 -- REVIEWED 2026-12-23 MIGRATENOTE24: the marker is a convenience; a read-only profile only means the note repeats
     on E: Exception do Exit; // dl:ok catch-all-not-handled@ffe9 -- REVIEWED 2026-12-23 MIGRATENOTE24: best effort: a read-only profile just repeats the note
@@ -2035,7 +2037,7 @@ begin
   var Located:= TInstalledLayout.ManifestLocation(AEngineDir);
   if not Located.Exists then Exit;
   try
-    var Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Located.Path));
+    var Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(Located.Path));
     try
       var JSettings:= if Root is TJSONObject then TJSONObject(Root).GetValue('settings') else nil;
       var JKey:= if JSettings is TJSONObject then TJSONObject(JSettings).GetValue('ignoreLocalConfig') else nil;
@@ -2110,7 +2112,7 @@ begin
   begin
     var Manifest: TIndexManifest;
     try
-      Manifest:= ParseText(TFile.ReadAllText(M), ExtractFilePath(M));
+      Manifest:= ParseText(TSourceFile.ReadAllText(M), ExtractFilePath(M));
     except // dl:ok try-except-swallowed@5384 -- REVIEWED 2026-12-22 ISOWRITE24: an unreadable machine manifest names no DB (documented in ForeignDbOwner remarks)
       on E: Exception do Continue; // dl:ok catch-all-not-handled@bce9 -- REVIEWED 2026-12-22 ISOWRITE24: same: skip the unreadable manifest, the guard protects what parses
     end;
@@ -2209,7 +2211,7 @@ begin
   if Located.Exists then
   begin
     try
-      Content:= TFile.ReadAllText(GlobalPath);
+      Content:= TSourceFile.ReadAllText(GlobalPath);
       GlobalManifest:= ParseText(Content, Located.RootDir);
       HaveGlobal:= True;
     except
@@ -2238,7 +2240,7 @@ begin
   if LocalPath <> '' then
   begin
     try
-      Content:= TFile.ReadAllText(LocalPath);
+      Content:= TSourceFile.ReadAllText(LocalPath);
       LocalManifest:= ParseTextEx(Content, TPath.GetDirectoryName(LocalPath), LocalKeys);
       HaveLocal:= True;
     except

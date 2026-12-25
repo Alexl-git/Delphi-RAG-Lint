@@ -15,6 +15,7 @@ program ProcRunEmptyExeTests;
     5 the hook is told, once per refusal, and a hook that raises is dropped rather than
       failing the caller's spawn. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas', { v1.62 SHUTDOWN-AV }

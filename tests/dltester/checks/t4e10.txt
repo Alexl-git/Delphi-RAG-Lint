@@ -1,0 +1,742 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4e10ExtcatchUba1Test.TT4e10Uba1Check
+	.P1 Length(Syn) after the declaration reads the inline local Syn (line 23)
+	.P2 Write(A) after ; on the declaration line reads the inline local A
+	.P3 the next declaration reads Cnt, the inline local of line 26
+	.P4 Write(I) in the loop body reads the for-var I (line 35)
+	.P5 used-before-assignment still fires on Y (line 37, never assigned)
+	.X1 SYN inside var Syn:= Lines(SYN) reads the unit const SYN (line 11)
+	.X2 CNT on the initializers second line reads the unit const CNT (line 12)
+	.X3 to I in the for-var header reads the unit var I (line 14)
+	.X4 no used-before-assignment on the declarations of lines 23 / 26 / 35
+	.index built
+	.instrument: read refs read back (>= 8)
+@TDLT4e10R5NoreturnFallsTest.TT4e10R5Check
+	.F1 falls off once (W1080 shape)
+	.F2 falls off once (W1080 shape)
+	.F3 falls off once (W1080 shape)
+	.H1 NOHINT line has no finding (noreturn on the implementation header)
+	.S1 no falls-off finding where dcc64 is silent
+	.index exit 0
+	.markers read (3 FIRE, 1 NOHINT)
+TDLT4e10UsesFixLongTempTest.CheckUnitFailedDependencyIsNotClean
+TDLT4e10UsesFixLongTempTest.CutKeepsWhatIsWhole
+TDLT4e10UsesFixLongTempTest.FatalInBaselineMoveIsNotApplied
+TDLT4e10UsesFixLongTempTest.LongTempFailingMoveLeavesFileUnchanged
+TDLT4e10UsesFixLongTempTest.LongTempGoodMoveIsApplied
+TDLT4e10UsesFixLongTempTest.NonZeroExitIsNeverClean
+TDLT4e10UsesFixLongTempTest.NormalPrefixUnchanged
+TDLT4e10UsesFixLongTempTest.TruncatedPrefixParses
+TDLT4e10UsesFixLongTempTest.ZeroExitStaysClean
+@TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck
+	.g1 B breaks after, A alone passes: [compile-error] naming B, exit 1
+	.g1 rolled back: sources byte-identical
+	.g1 setup: B.sqlite does not exist
+	.g2 a note says B has no index
+	.g2 apply: exit 0
+	.g2 renamed in uShared and uA
+	.g2 the gate built both projects, naming B
+	.g3 --plan: exit 0, the also: line names B, nothing written
+	.g4 control: a unit only A compiles: renamed, exit 0, one project, B not named
+@TDLT4e10V156GcpcTest.TT4e10GcpcCheck
+	.A1 --apply writes the DFM and the unit with a backup of each; the new columns are in the DFM
+	.A2 a second copy writes nothing: only the 2 UNCHECKED changes are left, WRITTEN 0, no new backup
+	.A3 --apply --json: mode apply, applied > 0, written = 2 files, backups = 2 files that exist
+	.D1 default is a DRY RUN: plan text, the dry-run line, exit 0, no file touched
+	.D2 --json shape: plan, source, target, count, changes[], mode dry-run, applied 0, written [], backups []
+	.D3 --dry-run wins over --apply: nothing written
+	.E1 --event: a plan of ONE change, the view event
+	.E2 --event --apply: the target view has the handler, no column was added
+	.E3 --event with --from-column: an UNCHECKED update is not applied by default but is by all
+	.L1 --list names the three views and writes nothing
+	.L2 --list --from V --json: views[] and events[] with component, event, handler
+	.S1 a --select file without the # plan line: exit 2, nothing written
+	.S2 a --select file of ANOTHER plan: exit 1, nothing written
+	.S3 --select with the plan line writes exactly the named id
+	.S4 an unknown id in --select: exit 2, nothing written
+	.S5 a --select file that does not exist: exit 2
+	.X1 no --dfm: exit 2 with the flag named
+	.X2 no --to: exit 2
+	.X3 --from-column without --event: exit 2
+	.X4 a view the form does not have: exit 1, message names it, nothing written
+	.X5 source = target: exit 1
+	.X6 an event the source does not have: exit 1
+	.X7 a DFM that does not exist: exit 1 (a dry run of a good form is exit 0)
+	.X8 --unit that does not exist: exit 1
+@TDLT4e10V156PlugTest.TT4e10PlugCheck
+	.PlugPanelTests exits 0 and prints "N passed, 0 failed"
+	.PlugPanelTests.dpr builds
+	.allow: no finding on the line -> empty
+	.allow: not JSON -> empty
+	.allow: rule of the finding on line 13
+	.allow: second finding, line 20
+	.buffer: a row beyond the buffer reads as empty text and is new
+	.buffer: an edited unsaved line reads as new although the file on disk is unchanged
+	.buffer: no baseline file keeps every row
+	.buffer: only the edited line is new, the row 2 was never in the baseline, so it is new too
+	.buffer: the buffer wins over a changed file on disk; LF, indent and no final EOL are fine
+	.buffer: unedited buffer = saved text, the baselined row is dropped
+	.cache: a new mtime reloads the baseline
+	.cache: baselined row dropped
+	.cache: same path + mtime serves the parsed baseline (no re-read)
+	.caption applied
+	.caption no baseline
+	.caret: after outer
+	.caret: before any
+	.caret: inner wins
+	.caret: last body line
+	.caret: outer body
+	.cmd line
+	.dbs: all three kept
+	.dbs: label is the file name without extension
+	.dbs: no --db -> none
+	.dbs: project databases first in their order, library last
+	.engine baseline: applied
+	.engine baseline: baselined finding dropped, other rule kept
+	.engine baseline: same rule on another line text is new
+	.engine metrics: Classify has cyclomatic > 1
+	.engine metrics: caret in Classify body names it
+	.engine metrics: caret in Inner picks Inner, not Outer
+	.engine metrics: routine rows read
+	.index of the fixture exits 0 (runner exit 2 otherwise)
+	.keep rows: display order kept, dropped rows gone
+	.keep rows: nothing kept
+	.no baseline: all kept
+	.no baseline: state
+	.parity: buffer path gives the same answer as the disk path
+	.parity: disk path drops the two baselined duplicates, keeps the third
+	.parse: brace inside a stderr note skipped
+	.parse: not JSON
+	.parse: stderr prefix skipped
+	.path: default under _D-RAG
+	.path: nothing known
+	.path: setting wins
+	.qname: forward + impl rows of ONE symbol -> that name
+	.qname: no row -> empty
+	.qname: not JSON -> empty
+	.qname: one row -> its qualified name
+	.qname: two different symbols -> empty (ambiguous)
+	.row: columns
+	.row: forward at line suffix + place=
+	.row: header is not a row
+	.row: note is not a row
+	.row: place= after [impl]
+	.row: place= right after the location
+	.row: separator is not a row
+	.row: summary is not a row
+	.sql json: garbage is no answer
+	.sql json: no rows is still an answer
+	.sql json: rows parsed
+	.sql: _ and % in the text are escaped
+	.sql: a backslash never precedes a quote it could escape on the command line
+	.sql: anywhere pattern is %a%b%c%
+	.sql: blank text builds nothing
+	.sql: contains pattern is %abc%
+	.sql: no double quote survives
+	.sql: one letter is always starts-with
+	.sql: ranked before the limit
+	.sql: single quotes in the text come out doubled (even count)
+	.sql: starts pattern is abc%
+	.sql: word-start glob for OT
+	.text
+	.text: no routine
+	.the engine wrote a baseline
+	.the fixture produced a line finding (not unused-public-symbol)
+@TDLT4e10V156Sbom2Test.TT4e10Sbom2Check
+	.B --map still applies together with --bsi
+	.B Acme (no catalogue row): no supplier object invented, supplier / version / licence unfilled
+	.B RTL: no deployable file of its own: filename and hash are unfilled with the reason
+	.B RTL: supplier, version and licence filled from the catalogue, so NOT in the unfilled list
+	.B SBOM creator: metadata.authors name + email
+	.B SCHEMA valid against the vendored CycloneDX 1.6 schema
+	.B application licence is unfilled with a reason, none invented
+	.B application: SHA-512, version, filename / executable / archive / structured
+	.B exit 0
+	.B metadata names the profile
+	.B stderr summarises the unfilled fields
+	.B stdout parses as JSON
+	.B the unfilled count in the metadata equals the unfilled properties in the document
+	.B1 SCHEMA valid against the vendored CycloneDX 1.6 schema
+	.B1 exit 0, parses
+	.B1 without --app-version no version is invented
+	.B1 without --exe the application has no hash, and says why
+	.B2 without --creator the SBOM creator is unfilled, metadata.authors is absent
+	.B3 the plain document (no --bsi) has no bsi properties, and keeps the "unknown supplier" component
+	.B4 --creator without a value: usage, exit 2
+	.B4 --creator-email that is not an address: exit 2, named, no document
+	.B5 a --exe without an MZ header: filename and hash filled, executable / archive / structured NOT claimed
+	.B6 github/bitbucket purls are lowercase (purl spec: type, namespace and name)
+	.M Acme directory and the sourceless units: linked = no
+	.M RTL: partial; System + SysInit linked, System.FixRtl NOT linked
+	.M SCHEMA valid against the vendored CycloneDX 1.6 schema
+	.M Spring4D: linked = no, its unit listed as not linked, component kept
+	.M application: linked = yes, its three units linked, none not linked
+	.M exit 0
+	.M metadata names the map file and says MAP input was read
+	.M stderr NOTE counts the not-linked units
+	.M stdout parses as JSON
+	.M the document still says what the MAP cannot see (compositions incomplete)
+	.M the six components are all still there (nothing dropped)
+	.M units the MAP names that no indexed source reaches are listed (System.SysUtils); closure units are not
+	.M1 SharedUnit flips to not linked, the application to partial
+	.M1 exit 0, parses
+	.M1 setup: the lines of M=SharedUnit were removed
+	.M2 an extra M=AcmeGrid segment flips the Acme directory to partial
+	.M2 exit 0, parses
+	.M3 no --map: exit 0, no linked / notLinkedUnit property anywhere
+	.M4 --map without a value: usage, exit 2
+	.M4 a MAP that does not exist: exit 1, named, no document
+	.M4 a MAP without the detailed segment list: exit 1, says so, no document
+	.map: detailed segment list present, names AppMain / SharedUnit / SbomApp
+	.setup: library fixture indexed
+	.setup: project fixture indexed
+@TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck
+	.A: --apply reports 1 move
+	.A: AppMain is gone from the interface and present in the implementation uses
+	.A: dry run MOVES AppMain
+	.A: no skip line for AppMain
+	.A: the built Shop.exe runs
+	.A: the copy BUILDS with dcc64 (Shop.exe written)
+	.A: the written file is CRLF, 7-bit
+	.B: --apply reports 1 move
+	.B: AppMain is gone from the interface and present in the implementation uses
+	.B: dry run MOVES AppMain
+	.B: no skip line for AppMain
+	.B: the built Shop.exe runs
+	.B: the copy BUILDS with dcc64 (Shop.exe written)
+	.B: the written file is CRLF, 7-bit
+	.C: --apply reports 1 move
+	.C: AppMain is gone from the interface and present in the implementation uses
+	.C: dry run MOVES AppMain
+	.C: no skip line for AppMain
+	.C: the built Shop.exe runs
+	.C: the copy BUILDS with dcc64 (Shop.exe written)
+	.C: the written file is CRLF, 7-bit
+	.D: --apply reports 1 move
+	.D: AppMain is gone from the interface and present in the implementation uses
+	.D: dry run MOVES AppMain
+	.D: no skip line for AppMain
+	.D: the built Shop.exe runs
+	.D: the copy BUILDS with dcc64 (Shop.exe written)
+	.D: the written file is CRLF, 7-bit
+	.N: --apply left Orders.pas byte-identical
+	.N: CONTROL the edited copy builds as it stands (AppMain in the interface)
+	.N: the move is skipped
+	.N: the reason is not the entry shape
+	.N: the reason is the VERIFY half, with the compiler code
+	.S: --apply left Orders.pas byte-identical
+	.S: a commented entry line is skipped as "not a clean entry"
+	.S: and is not reported as a failed verify
+@TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck
+	.A: a row click is exactly one open message with that row's file + line
+	.A: and no draglint:// navigation reached the host
+	.A: close click posts close b
+	.A: driver ran to quit
+	.A: host tab list draws two tabs
+	.A: nodes[] count equals the page's draglint link count
+	.A: ready arrives (v1)
+	.A: recentre posts the row's qualified name and question from nodes[]
+	.A: resize 1 leaves no page scrollbar
+	.A: resize 1 re-fits the chart inside the view
+	.A: resize 2 leaves no page scrollbar
+	.A: resize 2 re-fits the chart inside the view
+	.A: tab click posts tab b
+	.A: the two sizes give two different views
+	.A: three probes answered
+	.B: bridge off -- no message, the click reaches the host as draglint://
+	.C: POSITIVE CONTROL -- the open check fails on a page whose open post is cut
+	.E: Ctrl+wheel zooms
+	.E: Fit whole shows the whole chart, nothing to scroll
+	.E: Fit width again
+	.E: a tall chart grows DOWN: vertical scroll in the view, none sideways, none on the page
+	.E: five probes answered
+	.E: opens in Fit width, labels at or above the floor
+	.E: the wheel scrolls down and does not zoom
+	.F: a chart wider than the view at the floor stops AT the floor and scrolls sideways (fallback)
+	.Z: the work folder is gone after the run (no TEMP leak)
+	.ask who-writes exits 0
+	.driver builds (dcc64)
+	.meta.json nodes[] present
+@TDLT4e10V160ViewhostTest.TT4e10ViewhostCheck
+	.C1 close command -> the host exits 0 while the parent lives
+	.H1 the host announces itself (attached, hwnd + pid)
+	.H10 the host follows a parent resize
+	.H11 navigate to a missing bundle is refused with an error event
+	.H12 the parent dies -> the host exits 0 within 5 s (no orphan)
+	.H12a every expect matched
+	.H2 docked: GetParent(host) = panel and the host fills the panel
+	.H3 the bundle loads (loaded event, file: URL of a.html)
+	.H4 the page ready message is relayed verbatim
+	.H5 a draglint:// click = ONE link message with its URI, no navigation
+	.H6 a bridge open message reaches the parent verbatim
+	.H7 post: parent -> page message arrives (echoed back)
+	.H8 recentre: navigate to a folder bundle loads its index.html
+	.H9 back returns to A, forward to B (WebView2 history)
+	.N1 a post before the WebView2 exists -> error event, then the bundle still loads
+	.P1 the watched process dies -> the host exits 0 within 5 s
+	.P2 control: with no --parent-pid the same host keeps running
+	.R1 DRAGLINT_VIEW_NO_RUNTIME=1 -> exit 3
+	.R2 no WebView2Loader.dll beside the exe -> exit 3
+	.S1 no --parent-pid: a foreign window's close is refused, the host answers on, the panel's close ends it
+	.S2 with --parent-pid: another window of the parent process is trusted (close taken, host exits 0)
+	.U1 no arguments -> exit 2
+	.U2 unknown argument -> exit 2
+	.U3 --bundle given twice -> exit 2
+	.U4 flag with no value -> exit 2
+	.U5 --parent-hwnd not a number -> exit 2
+	.U6 --parent-pid negative -> exit 2
+	.U7 bundle missing -> exit 2
+	.X1 control: a viewer this run did not start survives the run and its clean-up
+	.X2 a pid that is not a child of the driver is never adopted
+	.driver builds (dcc64)
+@TDLT4e10V163RgFibConsumerTest.TT4e10RgFibCheck
+	.A0 FibTests.dpr builds
+	.A1 unit tests: SUMMARY present, fail=0, exit 0
+	.B1 restore of the schema-8 fixture
+	.B2 backup gives the fixture back byte for byte bar #DLREPO 12, META_VALUE=12 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers
+	.B3 positive control: the fixture carries three FIB_VERSION lines
+	.C1 gen-fib-consumer writes 8 units + 4 forms (exit 0 each)
+	.C2 two runs give identical bytes (12 files)
+	.C3 every file is 7-bit ASCII with CRLF
+	.C4 repo check-const: every consumer is current
+	.C5 dcc32: the probe compiles against the 8 generated units
+	.C5 dcc64: the probe compiles against the 8 generated units
+	.C6 dcc32: the probe exits 0 (every self-check ok)
+	.C6 dcc64: the probe exits 0 (every self-check ok)
+	.C7 dcc32: probe output equals probe-expected.txt
+	.C7 dcc64: probe output equals probe-expected.txt
+	.D1 no --table -> exit 2
+	.D10 missing repository -> exit 1
+	.D2 DL_META (not a FIB$ table) -> exit 2
+	.D3 unknown table -> exit 2
+	.D4 bad --mode -> exit 2
+	.D5 --unit not an identifier -> exit 2
+	.D6 no --output -> exit 2
+	.D7 missing output folder -> exit 2
+	.D8 dfm with --unit other than the file name -> exit 2
+	.D9 no refused call wrote a file
+	.E0 the scratch FIB$ database exists
+	.E1 repo import-fb exits 0
+	.E2 DL_FIELDS_INFO T1|F1 FIB_VERSION=4
+	.E3 DL_FIELDS_INFO T1|F2 (FIB$VERSION NULL) has no FIB_VERSION
+	.E4 DL_DATASETS_INFO 1 FIB_VERSION=6
+	.E5 DL_ERROR_MESSAGES INTEG_1 FIB_VERSION=9
+	.E6 DL_ENUMVALUES imported (1 row)
+@TDLT4e10V166GateAProofTest.TT4e10GateACheck
+	.N1a exit 1
+	.N1b REFUSED (not-compiled) names the unit
+	.N1c A\GfUnit.pas byte-identical
+	.N1d B\GfDemo.dpr byte-identical
+	.N1e B\GfDemo.dpr last-write time kept (ms)
+	.P1a exit 0
+	.P1b proof line
+	.P1c line 27 rewritten
+	.P1d no proof line left
+	.P1e dpr byte-identical
+	.P1f build 2 counts no proof hint
+	.P2a exit 0
+	.P2b proved despite DCC_Hints=false
+	.P2c line 27 rewritten
+	.P2d no proof line left
+	.P3a exit 0
+	.P3b proved
+	.P3c BOM kept first
+	.P3d no proof line left
+	.P3e line 27 rewritten
+@TDLT4e10V166GateBRenameProofTest.TT4e10GateBCheck
+	.l1 LSP + renameCompileGate, stale index: error -32803 naming the compile gate
+	.l1 no source changed
+	.l1 the error names the file the build failed in (tree path, not the mirror)
+	.l1 the mirror is deleted
+	.l2 CONTROL: without the option the same rename replies a WorkspaceEdit
+	.l3 POSITIVE CONTROL: option on, valid rename: a WorkspaceEdit for uShared and uA
+	.l3 no source changed (the client applies the edit)
+	.l3 the mirror is deleted
+	.l3 the server says the gate proved it (stderr)
+	.l4 client project C never compiles the renamed units: -32803 naming not-compiled
+	.l4 no source changed
+	.m1 multi-project: exit 0, uB (compiled only by B) renamed
+	.m1 the proof counts uB from B's after-build: 3 files
+	.n1 NamingFix --project C: exit 1, not-compiled
+	.n1 uA byte-identical
+	.n2 POSITIVE CONTROL NamingFix --project A: exit 0, my_count renamed, proof line
+	.p1 --project C (never compiles the renamed units): exit 1, REFUSED not-compiled
+	.p1 rolled back: every source byte-identical
+	.p2 POSITIVE CONTROL --project A: exit 0, renamed
+	.p2 no proof directive left in a written file
+	.p2 the proof line names the 2 rewritten files
+@TDLT4e10V166OrmT2ATest.TT4e10OrmT2ACheck
+	.G1 region 18 sits in the protected section and declares both overrides
+	.G2a region 18 of BINALL = golden
+	.G2b region 19 of BINALL = golden
+	.G3 the enumeration is one byte: ToByte / ReadEnumByte<T>('X'), no FromByte, no WriteEnum / Int32 ReadEnum
+	.G4 BinRead mirrors BinWrite: the same 16 columns in the same order
+	.G5 region 19: no locals, no RTTI, no MStreams, no logging
+	.G6 uses uMicBinaryStream; EN gets the pair as well
+	.G7 TDate / TTime travel as a Double (the cast keeps clear of the WriteB / Write overloads of TDateTime)
+	.G8 a table without a stored column: both bodies say so (no empty stub for empty-procedure-body)
+	.R1a the generated units compile with the stubs
+	.R1b no compiler hint or warning in uBINALL / uEN
+	.R2 OrmBinRun: round trip, whole stream, in place, empty, truncated, one-byte enumeration, byte above High raises
+	.U1a update-orm inserts regions 18 / 19 with the gen-orm bodies, exit 0
+	.U1b ... and names uMicBinaryStream in the interface uses clause
+	.U1c removing the inserted lines gives the old unit back
+	.U2 a second update-orm writes nothing
+	.U3 a class with its own BinWrite / BinRead gets no region 18 / 19; the note says why
+	.U4 stale regions 18 / 19 are regenerated
+	.U5 an enumeration unit without 16 / 17 / 18 / 19 gets all four
+	.U6a a comment in the interface uses clause does not stop the insertion
+	.U6b a directive in that clause: no region 18 / 19, the note says why
+	.gen-orm wrote the units
+@TDLT4e10V166OrmT2CTest.TT4e10OrmT2CCheck
+	.A1 without --tests-dir: exit 1, the message names the flag
+	.A2 a dry run lists the four new units and writes nothing
+	.A3 --apply writes the four units and lists them under add to project
+	.A4 the BINALL test unit equals the golden file
+	.A5 FirstDiff and the control cover every column BinWrite writes, in its order
+	.A6 WEIRD: no unit, the skipped line names the column and its type
+	.A7 a second --apply writes nothing
+	.A8 the generated units are 7-bit ASCII with CRLF
+	.F1 regions 10 / 11 of uDT cast TDate / TTime to TDateTime
+	.R1a the generated units and test units compile with the stubs and DUnitX
+	.R1b no compiler hint or warning in the test units or uDT
+	.R2 every generated test passes (31) but the Component round trip of BINALL
+	.R3 a BinRead without its last column fails the filled round trip, naming TITLE
+@TDLT4e10V167Orm167T11Test.TT4e10Orm167T11Check
+	.R1a
+	.R1b
+	.R2
+	.R3a
+	.R3b
+	.R3c
+	.R3d
+	.S1
+	.S2a
+	.S3
+	.S4
+	.T1a
+	.T1b
+	.T2
+	.T3
+	.T4
+	.T5
+@TDLT4e10V167PipemodFbTest.TT4e10PipemodFbCheck
+	.PipeModFirebirdTests.exe builds
+	.a SUMMARY line exists (the runner did not crash)
+	.at least 25 PASS lines
+	.both exes exist
+	.control line: PASS F10b
+	.control line: PASS F13
+	.control line: PASS F8a
+	.control line: PASS F8b
+	.control line: PASS F8c
+	.control line: PASS F9
+	.control line: PASS T1
+	.control line: PASS T2
+	.control line: PASS T3
+	.control line: PASS T4 POSITIVE CONTROL
+	.control line: PASS T5
+	.dl-data-firebird.exe builds
+	.exit 0 and fail=0 in the SUMMARY line
+	.no dl-data-firebird process outlived the tests
+	.no section was skipped although Firebird 4 and the module are here
+@TDLT4e10V167Rcf1Test.TT4e10Rcf1Check
+	.contains-before-remove A rules --json fixable=true, default_enabled=false
+	.contains-before-remove B fires on before.pas
+	.contains-before-remove B without --enable: ON by default same findings / OFF silent
+	.contains-before-remove C exit 0
+	.contains-before-remove C no proof line left
+	.contains-before-remove C proof line
+	.contains-before-remove C unit byte-identical to after.pas
+	.contains-before-remove D rule silent on the fixed unit
+	.contains-before-remove D second --fix: exit 0, no byte changed
+	.contains-before-remove E decline.pas: no byte changed, no gate run
+	.contains-before-remove F gate refuses: exit 1, REFUSED (not-compiled)
+	.contains-before-remove F unit byte-identical after the refusal
+	.empty-argument-list A rules --json fixable=true, default_enabled=false
+	.empty-argument-list B fires on before.pas
+	.empty-argument-list B without --enable: ON by default same findings / OFF silent
+	.empty-argument-list C exit 0
+	.empty-argument-list C no proof line left
+	.empty-argument-list C proof line
+	.empty-argument-list C unit byte-identical to after.pas
+	.empty-argument-list D rule silent on the fixed unit
+	.empty-argument-list D second --fix: exit 0, no byte changed
+	.empty-argument-list E decline.pas: no byte changed, no gate run
+	.empty-argument-list F gate refuses: exit 1, REFUSED (not-compiled)
+	.empty-argument-list F unit byte-identical after the refusal
+	.explicit-tobject-inheritance A rules --json fixable=true, default_enabled=true
+	.explicit-tobject-inheritance B fires on before.pas
+	.explicit-tobject-inheritance B without --enable: ON by default same findings / OFF silent
+	.explicit-tobject-inheritance C exit 0
+	.explicit-tobject-inheritance C no proof line left
+	.explicit-tobject-inheritance C proof line
+	.explicit-tobject-inheritance C unit byte-identical to after.pas
+	.explicit-tobject-inheritance D rule silent on the fixed unit
+	.explicit-tobject-inheritance D second --fix: exit 0, no byte changed
+	.explicit-tobject-inheritance E decline.pas: no byte changed, no gate run
+	.explicit-tobject-inheritance F gate refuses: exit 1, REFUSED (not-compiled)
+	.explicit-tobject-inheritance F unit byte-identical after the refusal
+	.free-then-nil-to-freeandnil A rules --json fixable=true, default_enabled=true
+	.free-then-nil-to-freeandnil B fires on before.pas
+	.free-then-nil-to-freeandnil B without --enable: ON by default same findings / OFF silent
+	.free-then-nil-to-freeandnil C exit 0
+	.free-then-nil-to-freeandnil C no proof line left
+	.free-then-nil-to-freeandnil C proof line
+	.free-then-nil-to-freeandnil C unit byte-identical to after.pas
+	.free-then-nil-to-freeandnil D rule silent on the fixed unit
+	.free-then-nil-to-freeandnil D second --fix: exit 0, no byte changed
+	.free-then-nil-to-freeandnil E decline-property.pas: no byte changed, no gate run
+	.free-then-nil-to-freeandnil E decline.pas: no byte changed, no gate run
+	.free-then-nil-to-freeandnil F gate refuses: exit 1, REFUSED (not-compiled)
+	.free-then-nil-to-freeandnil F unit byte-identical after the refusal
+	.free-then-nil-to-freeandnil G gate refuses: exit 1, REFUSED (compile-error)
+	.free-then-nil-to-freeandnil G positive control: --no-compile-gate writes the breaking fix
+	.free-then-nil-to-freeandnil G refuse.pas fires
+	.free-then-nil-to-freeandnil G unit byte-identical after the refusal
+	.pascal-style-result A rules --json fixable=true, default_enabled=true
+	.pascal-style-result B fires on before.pas
+	.pascal-style-result B without --enable: ON by default same findings / OFF silent
+	.pascal-style-result C exit 0
+	.pascal-style-result C no proof line left
+	.pascal-style-result C proof line
+	.pascal-style-result C unit byte-identical to after.pas
+	.pascal-style-result D rule silent on the fixed unit
+	.pascal-style-result D second --fix: exit 0, no byte changed
+	.pascal-style-result E decline.pas: no byte changed, no gate run
+	.pascal-style-result F gate refuses: exit 1, REFUSED (not-compiled)
+	.pascal-style-result F unit byte-identical after the refusal
+	.use-last-element A rules --json fixable=true, default_enabled=true
+	.use-last-element B fires on before.pas
+	.use-last-element B without --enable: ON by default same findings / OFF silent
+	.use-last-element C exit 0
+	.use-last-element C no proof line left
+	.use-last-element C proof line
+	.use-last-element C unit byte-identical to after.pas
+	.use-last-element D rule silent on the fixed unit
+	.use-last-element D second --fix: exit 0, no byte changed
+	.use-last-element E decline.pas: no byte changed, no gate run
+	.use-last-element F gate refuses: exit 1, REFUSED (not-compiled)
+	.use-last-element F unit byte-identical after the refusal
+@TDLT4e10V167Rcf3Test.TT4e10Rcf3Check
+	.R EmptyUnit.pas consecutive-declaration-section: lines []
+	.R EmptyUnit.pas empty-declaration-section: lines [1]
+	.R EmptyUnit.pas legacy-initialization-section: lines []
+	.R EmptyUnit.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R EmptyUnit.pas uses-not-alphabetical: lines []
+	.R EmptyUnitAggregator.pas consecutive-declaration-section: lines []
+	.R EmptyUnitAggregator.pas empty-declaration-section: lines []
+	.R EmptyUnitAggregator.pas legacy-initialization-section: lines []
+	.R EmptyUnitAggregator.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R EmptyUnitAggregator.pas uses-not-alphabetical: lines []
+	.R EmptyUnitInclude.pas consecutive-declaration-section: lines []
+	.R EmptyUnitInclude.pas empty-declaration-section: lines []
+	.R EmptyUnitInclude.pas legacy-initialization-section: lines []
+	.R EmptyUnitInclude.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R EmptyUnitInclude.pas uses-not-alphabetical: lines []
+	.R EmptyUnitInit.pas consecutive-declaration-section: lines []
+	.R EmptyUnitInit.pas empty-declaration-section: lines []
+	.R EmptyUnitInit.pas legacy-initialization-section: lines []
+	.R EmptyUnitInit.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R EmptyUnitInit.pas uses-not-alphabetical: lines []
+	.R Sections.pas consecutive-declaration-section: lines [11,34,60,68]
+	.R Sections.pas empty-declaration-section: lines []
+	.R Sections.pas legacy-initialization-section: lines []
+	.R Sections.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R Sections.pas uses-not-alphabetical: lines []
+	.R UsesGroups.pas consecutive-declaration-section: lines []
+	.R UsesGroups.pas empty-declaration-section: lines []
+	.R UsesGroups.pas legacy-initialization-section: lines []
+	.R UsesGroups.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesGroups.pas uses-not-alphabetical: lines [20,25]
+	.R UsesOrder.pas consecutive-declaration-section: lines []
+	.R UsesOrder.pas empty-declaration-section: lines []
+	.R UsesOrder.pas legacy-initialization-section: lines []
+	.R UsesOrder.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesOrder.pas uses-not-alphabetical: lines [9,17]
+	.R UsesProgram.dpr consecutive-declaration-section: lines []
+	.R UsesProgram.dpr empty-declaration-section: lines []
+	.R UsesProgram.dpr legacy-initialization-section: lines []
+	.R UsesProgram.dpr plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesProgram.dpr uses-not-alphabetical: lines []
+	.R UsesSlip.pas (default threshold) consecutive-declaration-section: lines []
+	.R UsesSlip.pas (default threshold) empty-declaration-section: lines []
+	.R UsesSlip.pas (default threshold) legacy-initialization-section: lines []
+	.R UsesSlip.pas (default threshold) plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesSlip.pas (default threshold) uses-not-alphabetical: lines [16]
+	.R UsesSorted.pas consecutive-declaration-section: lines []
+	.R UsesSorted.pas empty-declaration-section: lines []
+	.R UsesSorted.pas legacy-initialization-section: lines []
+	.R UsesSorted.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesSorted.pas uses-not-alphabetical: lines []
+	.R UsesUnsorted.pas (default threshold) consecutive-declaration-section: lines []
+	.R UsesUnsorted.pas (default threshold) empty-declaration-section: lines []
+	.R UsesUnsorted.pas (default threshold) legacy-initialization-section: lines []
+	.R UsesUnsorted.pas (default threshold) plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesUnsorted.pas (default threshold) uses-not-alphabetical: lines []
+	.R UsesUnsorted.pas consecutive-declaration-section: lines []
+	.R UsesUnsorted.pas empty-declaration-section: lines []
+	.R UsesUnsorted.pas legacy-initialization-section: lines []
+	.R UsesUnsorted.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R UsesUnsorted.pas uses-not-alphabetical: lines [10,10,11]
+	.R empty-declaration-section.pas consecutive-declaration-section: lines []
+	.R empty-declaration-section.pas empty-declaration-section: lines [9,16,28,53,57]
+	.R empty-declaration-section.pas legacy-initialization-section: lines []
+	.R empty-declaration-section.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R empty-declaration-section.pas uses-not-alphabetical: lines []
+	.R legacy-initialization-section-empty.pas consecutive-declaration-section: lines []
+	.R legacy-initialization-section-empty.pas empty-declaration-section: lines []
+	.R legacy-initialization-section-empty.pas legacy-initialization-section: lines [7]
+	.R legacy-initialization-section-empty.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R legacy-initialization-section-empty.pas uses-not-alphabetical: lines []
+	.R legacy-initialization-section-good.pas consecutive-declaration-section: lines []
+	.R legacy-initialization-section-good.pas empty-declaration-section: lines []
+	.R legacy-initialization-section-good.pas legacy-initialization-section: lines []
+	.R legacy-initialization-section-good.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R legacy-initialization-section-good.pas uses-not-alphabetical: lines []
+	.R legacy-initialization-section.pas consecutive-declaration-section: lines []
+	.R legacy-initialization-section.pas empty-declaration-section: lines []
+	.R legacy-initialization-section.pas legacy-initialization-section: lines [15]
+	.R legacy-initialization-section.pas plain lint: the three ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)
+	.R legacy-initialization-section.pas uses-not-alphabetical: lines []
+	.consecutive-declaration-section A fix_manual_only=false
+	.consecutive-declaration-section A rules --json fixable=true, default_enabled=true
+	.consecutive-declaration-section B before.pas fires
+	.consecutive-declaration-section B before.pas without --enable (ON: same count / OFF: silent)
+	.consecutive-declaration-section C before.pas exit 0
+	.consecutive-declaration-section C before.pas no proof line left
+	.consecutive-declaration-section C before.pas proof line
+	.consecutive-declaration-section C before.pas unit byte-identical to after
+	.consecutive-declaration-section D before.pas rule silent on the fixed unit
+	.consecutive-declaration-section D before.pas second --fix: exit 0, no byte changed
+	.consecutive-declaration-section E decline.pas still fires
+	.consecutive-declaration-section E decline.pas: no byte changed, no gate run
+	.consecutive-declaration-section F gate refuses: exit 1, REFUSED (not-compiled)
+	.consecutive-declaration-section F unit byte-identical after the refusal
+	.empty-declaration-section A fix_manual_only=false
+	.empty-declaration-section A rules --json fixable=true, default_enabled=true
+	.empty-declaration-section B before.pas fires
+	.empty-declaration-section B before.pas without --enable (ON: same count / OFF: silent)
+	.empty-declaration-section C before.pas exit 0
+	.empty-declaration-section C before.pas no proof line left
+	.empty-declaration-section C before.pas proof line
+	.empty-declaration-section C before.pas unit byte-identical to after
+	.empty-declaration-section D before.pas rule silent on the fixed unit
+	.empty-declaration-section D before.pas second --fix: exit 0, no byte changed
+	.empty-declaration-section E decline.pas still fires
+	.empty-declaration-section E decline.pas: no byte changed, no gate run
+	.empty-declaration-section F gate refuses: exit 1, REFUSED (not-compiled)
+	.empty-declaration-section F unit byte-identical after the refusal
+	.legacy-initialization-section A fix_manual_only=false
+	.legacy-initialization-section A rules --json fixable=true, default_enabled=true
+	.legacy-initialization-section B before-empty.pas fires
+	.legacy-initialization-section B before-empty.pas without --enable (ON: same count / OFF: silent)
+	.legacy-initialization-section B before.pas fires
+	.legacy-initialization-section B before.pas without --enable (ON: same count / OFF: silent)
+	.legacy-initialization-section C before-empty.pas exit 0
+	.legacy-initialization-section C before-empty.pas no proof line left
+	.legacy-initialization-section C before-empty.pas proof line
+	.legacy-initialization-section C before-empty.pas unit byte-identical to after
+	.legacy-initialization-section C before.pas exit 0
+	.legacy-initialization-section C before.pas no proof line left
+	.legacy-initialization-section C before.pas proof line
+	.legacy-initialization-section C before.pas unit byte-identical to after
+	.legacy-initialization-section D before-empty.pas rule silent on the fixed unit
+	.legacy-initialization-section D before-empty.pas second --fix: exit 0, no byte changed
+	.legacy-initialization-section D before.pas rule silent on the fixed unit
+	.legacy-initialization-section D before.pas second --fix: exit 0, no byte changed
+	.legacy-initialization-section E decline-oneline.pas still fires
+	.legacy-initialization-section E decline-oneline.pas: no byte changed, no gate run
+	.legacy-initialization-section E decline.pas still fires
+	.legacy-initialization-section E decline.pas: no byte changed, no gate run
+	.legacy-initialization-section F gate refuses: exit 1, REFUSED (not-compiled)
+	.legacy-initialization-section F unit byte-identical after the refusal
+	.uses-not-alphabetical A fix_manual_only=true
+	.uses-not-alphabetical A rules --json fixable=true, default_enabled=false
+	.uses-not-alphabetical B before-oneline.pas fires
+	.uses-not-alphabetical B before-oneline.pas without --enable (ON: same count / OFF: silent)
+	.uses-not-alphabetical B before.pas fires
+	.uses-not-alphabetical B before.pas without --enable (ON: same count / OFF: silent)
+	.uses-not-alphabetical C before-oneline.pas exit 0
+	.uses-not-alphabetical C before-oneline.pas no proof line left
+	.uses-not-alphabetical C before-oneline.pas proof line
+	.uses-not-alphabetical C before-oneline.pas unit byte-identical to after
+	.uses-not-alphabetical C before.pas exit 0
+	.uses-not-alphabetical C before.pas no proof line left
+	.uses-not-alphabetical C before.pas proof line
+	.uses-not-alphabetical C before.pas unit byte-identical to after
+	.uses-not-alphabetical D before-oneline.pas rule silent on the fixed unit
+	.uses-not-alphabetical D before-oneline.pas second --fix: exit 0, no byte changed
+	.uses-not-alphabetical D before.pas rule silent on the fixed unit
+	.uses-not-alphabetical D before.pas second --fix: exit 0, no byte changed
+	.uses-not-alphabetical E decline.pas still fires
+	.uses-not-alphabetical E decline.pas: no byte changed, no gate run
+	.uses-not-alphabetical F gate refuses: exit 1, REFUSED (not-compiled)
+	.uses-not-alphabetical F unit byte-identical after the refusal
+	.uses-not-alphabetical G gate refuses: exit 1, REFUSED (compile-error)
+	.uses-not-alphabetical G positive control: --no-compile-gate writes the sort
+	.uses-not-alphabetical G positive control: refuse.pas linted without an index fires 1
+	.uses-not-alphabetical G refuse.pas silent with the index (both used units declare TThing)
+	.uses-not-alphabetical G unit byte-identical after the refusal
+	.uses-not-alphabetical H manual-only: a batch --fix without --fix-rule changes no byte
+@TDLT4e10V167Tt1Test.TT4e10Tt1Check
+	.B1
+	.B2
+	.B3
+	.T11
+	.T12a
+	.T12b
+	.T13a
+	.T13b
+	.T1a
+	.T1b
+	.T1c
+	.T1d
+	.T2a
+	.T2b
+	.T3
+	.T4a
+	.T4b
+	.T4c
+	.T5a
+	.T5b
+	.T6a
+	.T6b
+	.T7a
+	.T7b
+	.T8a
+	.T8b
+	.T8c
+	.T8d
+	.T9a
+	.T9b
+@TDLT4e10V167Tt2Test.TT4e10Tt2Check
+	.G1
+	.G10
+	.G11a
+	.G11b
+	.G12
+	.G13
+	.G2
+	.G3a
+	.G3b
+	.G3c
+	.G4
+	.G5
+	.G6
+	.G7a
+	.G7b
+	.G7c
+	.G7d
+	.G7e
+	.G7f
+	.G7g
+	.G7h
+	.G7i
+	.G8a
+	.G8b
+	.G9
+@TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck
+	.VerifyIndexTests builds (runner exit 2 otherwise)
+	.VerifyIndexTests exit 0 (runner exit 1 otherwise)

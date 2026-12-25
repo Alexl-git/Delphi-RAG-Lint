@@ -128,7 +128,7 @@ const
   SEVERITY_WARNING = 'warning';
   SEVERITY_HINT = 'hint';
   { OFF unless the config or --rule asks for them: computed only then }
-  OFF_RULES: array[0..4] of string = (RULE_VAR_UNWRITTEN, RULE_VALUE_SET, RULE_CONST_RETURN, RULE_FIELD_INIT, RULE_OVERLAY);
+  OFF_RULES: array[0..2] of string = (RULE_VALUE_SET, RULE_CONST_RETURN, RULE_OVERLAY);
 
 { The defaults follow "Measured" in docs\wiki\v154-flow-rules.md. }
 class procedure TV154FLOWRules.Catalog(const ADecls: TList<TV151RuleDecl>);

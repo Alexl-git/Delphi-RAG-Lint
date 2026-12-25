@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220d05DmSplitVerbTest.FormIsRefusedNotFailed
+TDLV220d05DmSplitVerbTest.JsonHasTheDocumentedShape
+TDLV220d05DmSplitVerbTest.JsonRefusalNamesTheSubjectAndLine
+TDLV220d05DmSplitVerbTest.McpPlanToolAnswersLikeTheCli
+TDLV220d05DmSplitVerbTest.NameFlagEqualsPositional
+TDLV220d05DmSplitVerbTest.OutputIsDeterministic
+TDLV220d05DmSplitVerbTest.RefusedPlansExitOneAndAreWritten
+TDLV220d05DmSplitVerbTest.TextEqualsTheGoldenPlan
+TDLV220d05DmSplitVerbTest.UnknownModuleAndUnknownFlag
+TDLV220d05DmSplitVerbTest.UsageErrorsExitTwo

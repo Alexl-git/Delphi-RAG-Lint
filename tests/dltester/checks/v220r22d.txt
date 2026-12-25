@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV220R22DListElement.ListElementMemberBinds
+	.bare First in a grandchild list class
+	.bare First in a list method
+	.bare Last in a list method
+	.bare Last in a nested routine of a list method
+	.control: IList field subscript
+	.control: Self.First
+	.control: bare Items[I]
+	.control: for var P in Self
+	.control: for var P in a TList local
+	.local named First shadows the ancestor
+	.own First method shadows the ancestor

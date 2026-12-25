@@ -1,0 +1,433 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4ds2FlowOutArgGateProfileTest.T1FlowGateCheck
+	.CONTROL --enable runs the out-aware liveness solve
+	.CONTROL --enable still reports local-only-out-arg
+	.CONTROL default reports neither OFF rule
+	.GATE default run skips the out-aware liveness solve
+	.index built
+	.profile printed the flow breakdown (--enable run)
+	.profile printed the flow breakdown (default run)
+@TDLT4ds2GainVerbTest.T1GainCheck
+	.T1 context appended exactly one usage line
+	.T1a the line has 6 tab-separated fields: iso, verb, db, tokens, units, bytes
+	.T1b verb = context, db tag = gain
+	.T1c tokens_returned > 0
+	.T1d bytes_avoided >= the target unit's size
+	.T1e units_avoided counts the target unit AND the caller unit (2)
+	.T1f 'query --name Save' appends one 'query' line
+	.T1f 'query --text zzgainphrase' appends one 'query' line
+	.T1f 'query find-callers --name' appends one 'find-callers' line
+	.T2 gain --json total: calls 3, tokens_returned 300, tokens_avoided 3000
+	.T2b ratio = tokens_avoided / tokens_returned = 10
+	.T2c by_verb context: 2 calls, 250 returned, 2500 avoided
+	.T2d by_day has 2 days: 2026-10-01 (2 calls) and 2026-10-02 (1 call)
+	.T2e --since 2026-10-02 keeps only the last line (1 call, 150 returned)
+	.T2f the text form has a TOTAL row with 3 calls, 300 returned, 3000 avoided
+	.T3 DRAGLINT_USAGE_LOG=0 writes no log line
+	.T3b POSITIVE CONTROL: the verb still answers with the log off
+	.T4 an unwritable log location leaves the exit code unchanged
+	.T4b POSITIVE CONTROL: and the verb still prints its bundle
+	.T5 missing log: gain --json total.calls = 0, exit 0
+	.V fixture index was built
+@TDLT4ds2GenericSymbolNamesTest.T1GenericCheck
+	.A1 gnB.TImport generic_params = "S: IUnknown; I: IUnknown" (as written)
+	.A1 gnB.TRepo generic_params = "T: class, constructor" (as written)
+	.A2 gnC.TRepoOfPlain (TRepo<TPlain>, 1 arg) -> gnB.TRepo (arity 1, constraint comma ignored)
+	.A3 gnC.TImportOfTwo (TImport<IUnknown, IUnknown>, 2 args) -> gnB.TImport (arity 2, ; separates groups)
+	.A4 control: gnC.TWrongArity (TImport<IUnknown>, 1 arg vs arity 2) stays UNRESOLVED
+	.B2 ancestors --json first hop carries type_args = TPlain
+	.D1 query --name "gn.Dotted.TDotted" returns the CLASS gn.Dotted.TDotted (per-segment fallback still reaches it)
+	.D1 query unit-usage --unit "gn.Dotted" resolves the UNIT by its verbatim dotted name: gnD.pas listed with exports_known:true and referenced:true
+	.G1 constraint kept as written: TObjectList generic_params = "T: class"
+	.G1 generic METHOD BindAs bare, generic_params = "T: TObject"
+	.G1 gnB.TList generic_params = T
+	.G1 gnB.TList qualified_name is bare
+	.G1 interface IRepo bare, generic_params = I
+	.G1 no symbol name still carries <
+	.G1 proc type TMapFn bare, generic_params = T
+	.G1 query --name TList --exact returns BOTH TList rows (bare name)
+	.G1 record TPair bare, generic_params = "K, V"
+	.G2 SendList overload pair still TWO rows with distinct signatures
+	.G2 TPlain generic_params is null/empty
+	.G3 gnA.TObjectList edge has NULL type args
+	.G3 gnB.TObjectList edge: ancestor_name=TList, ancestor_type_args=T
+	.G4 gnC.TWithArgs (TObjectList<TPlain>) -> gnB.TObjectList by arity
+	.G5/G9 gnC.TNoArgs (TObjectList, no args, two uses-named candidates) stays unresolved
+	.G6 gnB.TObjectList -> gnB.TList (not gnA.TList)
+	.G7 query --name "TList<T>" finds gnB.TList (arity-preferred)
+	.G8 ancestors climbs TWithArgs -> TObjectList<T: class> -> TList<T>
+	.G8 text table shows TPair<K, V>
+	.I1 gnB.TList.Add (procedure TList<T>.Add impl) has a non-null impl_start_line
+	.Q1 query --name "gnB.TBinder.BindAs<T>" returns the METHOD row (gnB.TBinder.BindAs), not the class
+	.Q1 query --name "gnB.TList<T>.Add" returns the METHOD gnB.TList.Add (per-segment strip), not the class
+	.Q2 query --name "gnB.TList<T>" still returns the class gnB.TList
+	.R2 query --name "TList<T>.Add" (no unit) returns the METHOD gnB.TList.Add via the by-name path, not the class
+	.control: TPair exists exactly once (delete it from the fixture and G1 goes red)
+	.index exits 0
+@TDLT4ds2GlyphVacuumTest.T1GlyphCheck
+	.E1 utf16 dfm: the file is parsed, its object row present
+	.E1 utf16 dfm: walk completes, skipped=0
+	.T1 bpp 24
+	.T1 bytes = payload length
+	.T1 component_class bare
+	.T1 component_name
+	.T1 dfm_path is the fixture
+	.T1 empty tree -> exit 0 and says 0 graphics
+	.T1 exit 0 on a completed walk
+	.T1 form_class
+	.T1 format bmp
+	.T1 height 32
+	.T1 image file exists
+	.T1 image file is the BARE image (BM first), not the wrapped payload
+	.T1 image_file names images\<sha>.bmp
+	.T1 instances.tsv written
+	.T1 missing root -> exit 2
+	.T1 no --root -> exit 2 with usage
+	.T1 object_path is dotted
+	.T1 palette_entries 0
+	.T1 pas_unit is the sibling
+	.T1 payload_sha is SHA-256 of the payload
+	.T1 property is the leaf path
+	.T1 summary line names the counts
+	.T1 surface=dfm
+	.T1 width 128
+	.T1 wrapper TBitmap
+	.T13 finding3: exactly one row from the cxImageList1 collection
+	.T13 finding3: no row property mentions Caption (no phantom blob)
+	.T13 finding3: the row is ImageInfo[0].Image.Data
+	.T14 finding1: append+db instances 3 across the merge
+	.T14 finding1: append+db runtime_refs stays 2 when the LAST append walks none of this class
+	.T15 finding2: dotted tree fallback count_prop/default/effective/inferred/agree
+	.T16 finding4: gallery.html is byte-identical across repeated runs
+	.T2 Btn1 agree Y
+	.T2 Btn1 count_effective 4 (no db: from the value)
+	.T2 Btn1 count_prop NumGlyphs
+	.T2 Btn1 count_value 4
+	.T2 Btn1 inferred_n 4 (128/32)
+	.T2 Btn1 inherited empty
+	.T2 Btn1 kind strip
+	.T2 Btn2 count_value 3 vs inferred 2 -> agree N
+	.T2 Btn2 form_class TFrmB
+	.T2 Btn2 inherited Y
+	.T2 TImageList image_file uses .bin
+	.T2 TImageList.Bitmap kind container, wrapper empty
+	.T2 cxImageList item kind container, format bmp
+	.T2 cxImageList item row property ImageInfo[0].Image.Data
+	.T2 cxImageList item shares Btn1 sha
+	.T2 dotted count_effective 2, inferred_n 2, agree Y
+	.T2 dotted count_prop keeps full dotted name OptionsImage.NumGlyphs
+	.T2 dotted count_value 2
+	.T2 icon has no count -> count_prop, agree, inferred_n empty
+	.T2 icon kind single
+	.T2 icon width/height 0 (not a BMP)
+	.T2 icon wrapper TIcon format ico
+	.T2 positive control: kind strip from inferred_n alone
+	.T2 positive control: no count property -> count_value, count_effective, agree EMPTY; inferred_n still 4
+	.T2 twelve rows
+	.T2c BtnIco image file is exactly the ICO (no 4-byte size assumed)
+	.T2c Png1 image file is exactly the PNG (image starts right after the class name)
+	.T2c Png1 wrapper TPngImage, format png
+	.T3 TSpeedButton not in this index -> class_unit empty, count_default empty
+	.T3 class_unit Abcbtn for TabcToggleBtn
+	.T3 count_default 1 (declared on the ancestor)
+	.T3 count_effective stays 4 when the value is present
+	.T3 db run exit 0
+	.T3 no value + declared default 1 -> count_effective 1, inferred 4, agree N, kind strip
+	.T4 TabcToggleBtn instances 2
+	.T4 classes.tsv written
+	.T4 count_default 1
+	.T4 count_props NumGlyphs
+	.T4 disagreements 1
+	.T4 distinct_payloads 2
+	.T4 eight classes
+	.T4 formats bmp:2
+	.T4 graphic_props Picture.Data
+	.T4 inferred_distribution 4:1;2:1
+	.T4 n_distribution 4:1;3:1
+	.T4 runtime_refs 2 (UsesBtn.pas touches Picture twice)
+	.T4 unresolved class -> runtime_refs empty
+	.T5 Btn1 strip has 3 separators at 32/64/96 px
+	.T5 caption carries N/inferred/agree
+	.T5 gallery references every image file and nothing else
+	.T5 gallery.html written
+	.T5 no script tag
+	.T5 one h2 per class
+	.T6 append of a second root adds its rows
+	.T6 append of the same root is idempotent
+	.T6 images dir holds one file per distinct sha (11)
+	.T6 merged classes.tsv counts both roots
+	.T6 without --append the file is REPLACED
+	.T7 binary .dfm decoded: one row, object_path BtnBin, count 4, 128x32
+	.T7 binary row keeps the ORIGINAL dfm_path
+	.T7 skipped.tsv exists even when empty (db run)
+	.T7 summary counts skipped=1 dfm=2
+	.T7 unparseable file listed in skipped.tsv with a reason
+	.T8 BitBtn1 count_value 2, inferred_n 2, agree Y, kind strip
+	.T8 BitBtn1 format bmp
+	.T8 BitBtn1 image file is the bare BMP (BM first), length = image length
+	.T8 BitBtn1 image_file .bmp
+	.T8 BitBtn1 width 64 height 32
+	.T8 BitBtn1 wrapper empty (no class-name preamble)
+	.T8 EmfCtl format emf
+	.T8 Fake1 format empty (NOT emf)
+	.T8 Fake1 image_file .bin
+	.T8 Svg1 format svg, wrapper empty
+	.T8 Svg1 image file text starts with <?xml
+	.T8 Svg1 image_file .svg
+	.T8 Svg1 kind single
+	.T8 Svg1 width/height 0 (not inferred for SVG)
+	.T9 Bare1 bpp 24
+	.T9 Bare1 format bmp
+	.T9 Bare1 image file is the exact bare BMP, same length as the source strip
+	.T9 Bare1 inferred_n 3 (96/32)
+	.T9 Bare1 width 96 height 32
+	.T9 Bare1 wrapper empty (bare, no preamble)
+	.T9 Coll1 format empty (falls through, not length-prefixed)
+	.T9 Coll1 image_file .bin
+	.T9 Coll1 wrapper empty (preamble also rejects it)
+@TDLT4ds2GrammarDirwordRemainderTest.T1DirwordCheck
+	.ASSERT clsCallconvLater: every directive-word name is a symbol
+	.ASSERT constCallconvLater: every directive-word name is a symbol
+	.ASSERT enumDirword: every directive-word name is a symbol
+	.ASSERT localVarDirword: every directive-word name is a symbol
+	.ASSERT outParam: every directive-word name is a symbol
+	.ASSERT paramDirword: every directive-word name is a symbol
+	.ASSERT propDirword: every directive-word name is a symbol
+	.ASSERT recCallconvLater: every directive-word name is a symbol
+	.ASSERT varCallconvLater: every directive-word name is a symbol
+	.ASSERT varLibraryHint: every directive-word name is a symbol
+	.ASSERT zero parser-error/syntax-error over the directive-word set
+	.CONTROL broken twin raises parser-error/syntax-error
+	.CONTROL clsCallconvLater: first name FA
+	.CONTROL constCallconvLater: first name A
+	.CONTROL enumDirword: first name TE
+	.CONTROL localVarDirword: first name Q
+	.CONTROL outParam: first name P
+	.CONTROL paramDirword: first name R
+	.CONTROL propDirword: first name GetX
+	.CONTROL recCallconvLater: first name A
+	.CONTROL varCallconvLater: first name A
+	.CONTROL varLibraryHint: first name C
+	.index exits 0 (bad)
+	.index exits 0 (good)
+@TDLT4ds2GrammarDllsStampGuardTest.T1StampCheck
+	.G1 stamp names all three DLLs
+	.G1 stamp recorded and equals the loaded DLLs
+	.G2 POSITIVE CONTROL: other dfm DLL -> differ true
+	.G2 text names DIFFERS + rebuild remedy
+	.G3 incremental run does not relabel (stamp still A's)
+	.G3 incremental run with B notes the difference
+	.G4 --rebuild with B stamps B
+	.G5 verdict not changed by the difference
+@TDLT4ds2GrammarExternalNoSemiTest.T1ExternalCheck
+	.ASSERT beforeAttr: every routine is a symbol
+	.ASSERT intfForm: every routine is a symbol
+	.ASSERT shlobj: every routine is a symbol
+	.ASSERT withSemi: every routine is a symbol
+	.ASSERT zero parser-error/syntax-error over the set
+	.CONTROL `external lib name` without an identifier or ; raises a finding
+	.CONTROL symbols query returned rows
+	.index exits 0 (bad)
+	.index exits 0 (good)
+@TDLT4ds2IdeMainthreadCliGuardTest.T1MainthreadCheck
+	.DragLint.Plugin.Diagnose within its spawn budget (0)
+	.DragLint.Plugin.Editor within its spawn budget (14)
+	.DragLint.Plugin.LintOptionsFrame within its spawn budget (0)
+	.DragLint.Plugin.Reports within its spawn budget (0)
+	.DragLint.Plugin.SearchForm within its spawn budget (0)
+	.DragLint.Plugin.StructureForm within its spawn budget (0)
+	.DragLint.Plugin.SymbolSearchForm within its spawn budget (0)
+	.DragLint.Plugin.UsagesForm within its spawn budget (0)
+	.DragLint.Plugin.UsesDepsFrame within its spawn budget (0)
+@TDLT4ds2IndexedReceiverMemberRefsTest.T1IndexedRefCheck
+	.... with receiver text S[First]
+	.A[I].IdxField:= 1 has ONE member-access ref
+	.A[I].IdxMethod(); is exactly one call
+	.A[I].IdxMethod; is exactly one call
+	.A[I].IdxSub.IdxLeaf: IdxLeaf has ONE member-access ref
+	.A[I].IdxSub.IdxLeaf: IdxSub has ONE member-access ref
+	.CONTROL: uIdxDead (imports uIdxHelp, names nothing) IS flagged
+	.CONTROL: uIdxLocal (helper on a local Char) is NOT flagged
+	.N:= A[0].IdxFn has ONE member-access ref
+	.R.IdxField keeps its member-access ref
+	.S[First].IdxBlank has ONE member-access ref
+	.S[First].IsWhiteSpace (the exact INBOX shape) has ONE member-access ref
+	.index exits 0
+	.local Char var C.IdxBlank has a member-access ref
+	.refs were read for the fixture (premise)
+	.uIdxIndexed (helper on S[First]) is NOT flagged
+	.uIdxLib: System.Character via S[First].IsWhiteSpace is NOT flagged
+@TDLT4ds2InstalledLayoutSqliteTest.T1SqliteCheck
+	.CONTROL without sqlite3.dll: index fails
+	.CONTROL without sqlite3.dll: info reports FTS5=False
+	.with sqlite3.dll: index exits 0
+	.with sqlite3.dll: info reports FTS5=True
+	.with sqlite3.dll: query finds the indexed symbol
+@TDLT4ds2InstalledLayoutV2GuardTest.T1LayoutCheck
+	.E1 explicit wins with the switch OFF
+	.E2 explicit wins over APPDATA in v2
+	.E3 a missing explicit file never falls through to another manifest
+	.E4 and it is named on stderr
+	.F1 --manifest beats DRAGLINT_MANIFEST
+	.F2 a real index --all --manifest reaches the section (children inherit it)
+	.M1 manifest where --json answers and creates nothing
+	.M2 nothing moved: the exe-side manifest is still there and answers once the switch is off
+	.O1 OFF: the exe-side manifest answers, APPDATA ignored
+	.O2 an unknown switch value stays OFF
+	.O3 OFF: the fatal log is beside the exe
+	.R1 the real manifest locations and fatal logs did not change
+	.S1 WorkDir accepted as scratch
+	.S2 positive control: the real APPDATA is refused
+	.V1 v2: APPDATA wins over the exe side
+	.V2 v2: a relative outDir resolves against the folder the file was FOUND in
+	.V2a where: origin appdata, layout v2, log + library dirs under LOCALAPPDATA
+	.V3 v2: the fatal log lands in LOCALAPPDATA\drag-lint\logs
+	.V4 v2: no APPDATA manifest falls back to the exe side
+	.W1 v2: register-project writes the APPDATA manifest
+	.W2 v2: register-project leaves the exe side alone
+@TDLT4ds2InstalledLayoutV2Phase2GuardTest.T1Phase2Check
+	.A0 baseline (layout OFF): both exe-side sections plan
+	.A1 migrate --apply (v2): exit 0, applied, roaming file written
+	.A2 the exe-side file is RENAMED to .migrated-<date>, byte-identical, not deleted
+	.A3 v2 after migrate: the ROAMING file answers with the same sections and every DB path unchanged
+	.A4 unknown keys survive and includes are absolute
+	.A5 a re-run has nothing to migrate (exit 0)
+	.A6 an existing roaming file is never overwritten (exit 2, target-exists; both files intact)
+	.C1 OFF: register-project with no manifest creates nothing
+	.C2 v2 dry run creates nothing
+	.C3 v2 --apply creates the roaming manifest with the section, nothing beside the exe
+	.D1 migrate without --apply plans (outcome migrated, applied false) and touches nothing
+	.D2 --apply with the layout OFF is refused (exit 2, layout-off) and touches nothing
+	.D3 --apply with an explicit manifest is refused (exit 2, explicit) and touches nothing
+	.L1 v2: a roaming manifest with no outDir puts DBs in LOCALAPPDATA\drag-lint\library
+	.L2 v2: an explicit manifest with no outDir keeps DBs beside itself
+	.N1 v2: %DLGUARD_OUT% in outDir expands
+	.N2 OFF: outDir stays literal (today's behaviour)
+	.N3 v2: an unset name stays literal
+	.R1 the real manifest locations did not change
+	.S1 WorkDir accepted as scratch
+	.S2 positive control: the real APPDATA is refused
+	.V1 DRAGLINT_LAYOUT=v1 is OFF: the roaming manifest is not read
+@TDLT4ds2JsonStdoutPureTest.T1JsonPureCheck
+	.J1 lint Foo.pas
+	.J10 resolve-dbs
+	.J11 usages
+	.J12 impact
+	.J13 outline
+	.J14 find-callees
+	.J15 info
+	.J16 reconcile-project P.dpr
+	.J2 lint-all
+	.J3 lint-project
+	.J4 query
+	.J5 query find-callers
+	.J6 query
+	.J7 rules
+	.J8 find-unit
+	.J9 context
+	.M1 lint Foo.pas
+	.M2 lint-all
+	.M3 lint-project
+	.M4 query
+	.M5 rules
+	.M6 lint Foo.pas
+	.positive control: at least 8 documents parsed
+@TDLT4ds2LintDeadIfdefTest.T1DeadIfdefCheck
+	.--no-preprocess brings the dead-branch finding BACK
+	.CONTROL: the same shape in ordinary LIVE code fires
+	.HAZARD: a finding inside a never-taken {$IFDEF} is NOT reported
+	.HAZARD: nor is one inside the not-taken half of an {$IFDEF}/{$ELSE}
+	.HAZARD: the TAKEN {$ELSE} branch IS linted
+	.POSITIVE CONTROL: that file did produce a finding
+	.a directive-free file lints identically with and without --no-preprocess
+	.and still reports the live one
+@TDLT4ds2LintDfmPropertyNotDeclaredTest.T1DfmPropCheck
+	.CONTROL the rule is reachable and produced at least one row
+	.NEG a DOTTED property is checked by its first segment only
+	.NEG a name streamed by an inherited DefineProperties is SILENT
+	.NEG a property inherited from an ancestor is SILENT
+	.NEG a property inside a collection item block is SILENT
+	.NEG an UNRESOLVED ancestor is SILENT, not treated as empty
+	.NEG an ancestor mis-resolved to a RECORD is SILENT, not an empty chain
+	.NEG the collection property itself is declared, so Columns is not reported
+	.POS a class WITH DefineProperties still reports a name it neither declares nor streams
+	.POS a literal OUTSIDE the DefineProperties span still FIRES
+	.POS an undeclared property is reported
+	.fixture indexed
+	.the rule is ON by default (owner ruling 2026-09-14)
+@TDLT4ds2LintDprParityTest.T1ParityCheck
+	.A1  per-file .dpr finding set equals lint-all
+	.A2  CONTROL: AST rules present (try-except-swallowed, write-only-local)
+	.A3  live dl:ok -> write-only-local suppressed, 0 review-marker-unused (per-file)
+	.A3b PARITY with the marker present
+	.A4  .dpk per-file: no AST findings (unchanged; lint-all does not scan .dpk)
+@TDLT4ds2LintDuplicateGlobalDeclTest.T1DupDeclCheck
+	.CAP: a name in 8 units is reported once
+	.CLASS MEMBER: a class const of the same name -> SILENT
+	.COPY: a - Copy.pas twin fabricates no duplicates
+	.NORMALIZATION: integer vs Integer is reported, NOT escalated
+	.POSITIVE CONTROL: the off run still produced other findings
+	.POSITIVE const: CDup is reported exactly once
+	.POSITIVE var: gDup is reported
+	.RECORD: a duplicated record is reported
+	.REGISTER: Delphi's registration protocol name -> SILENT
+	.ROUTINE: a duplicated top-level procedure is reported
+	.SECTION: interface in one unit, implementation in the other -> SILENT
+	.SINGLE DECL: a name declared once is never reported
+	.SPACING CONTROL: a REAL size difference still escalates
+	.SPACING: [1 .. 10] vs [1..10] is reported, NOT escalated
+	.TYPE: a duplicated array type is reported
+	.a disabling config reports nothing
+	.and DOES carry the differ escalation
+	.and a DIFFERING type declaration still escalates
+	.and does NOT carry the differ escalation
+	.and it says the kind is a const
+	.and it says the kind is a var
+	.and it still states the true unit count
+	.and says the declarations are identical
+	.and the finding names BOTH declaring sites
+	.and the message ELIDES the tail instead of printing every site
+	.both stay at warning -- the escalation is textual only
+	.the differing pair is reported
+	.the identical pair is reported
+@TDLT4ds2LintFileClassMetricsParityTest.T1MetricsCheck
+	.M1  lint-all: `dl:ok fan-in` on THub is NOT reported unused/stale on defaults
+	.M2  lint uHub.pas: the same marker is NOT reported unused/stale
+	.M3  the marker pins the metric: neither verb skips ComputeAllFanIn
+	.M3b CONTROL: fan-in itself is still NOT reported (the filter still drops it)
+	.P1  [--enable fan-in] uBase.pas -- class-metric findings == lint-all's, full tuples
+	.P1  [--enable fan-in] uEmpty.pas -- class-metric findings == lint-all's, full tuples
+	.P1  [--enable fan-in] uHub.pas -- class-metric findings == lint-all's, full tuples
+	.P1  [--enable fan-in] uKids.pas -- class-metric findings == lint-all's, full tuples
+	.P1  [--enable fan-in] uUsers.pas -- class-metric findings == lint-all's, full tuples
+	.P1  [defaults] uBase.pas -- class-metric findings == lint-all's, full tuples
+	.P1  [defaults] uEmpty.pas -- class-metric findings == lint-all's, full tuples
+	.P1  [defaults] uHub.pas -- class-metric findings == lint-all's, full tuples
+	.P1  [defaults] uKids.pas -- class-metric findings == lint-all's, full tuples
+	.P1  [defaults] uUsers.pas -- class-metric findings == lint-all's, full tuples
+	.P2  CONTROL [--enable fan-in]: lint-all reports fan-in on THub
+	.P2  CONTROL [defaults]: fan-in is NOT reported (it ships OFF)
+	.P2  CONTROL [defaults]: lint-all reports deep-inheritance
+	.P2  CONTROL [defaults]: lint-all reports too-many-children (children in another unit)
+	.P3  [--enable fan-in] uBase.pas -- per-class loop visits only this file's classes (10)
+	.P3  [--enable fan-in] uEmpty.pas -- per-class loop visits only this file's classes (0)
+	.P3  [--enable fan-in] uHub.pas -- per-class loop visits only this file's classes (1)
+	.P3  [--enable fan-in] uKids.pas -- per-class loop visits only this file's classes (11)
+	.P3  [--enable fan-in] uUsers.pas -- per-class loop visits only this file's classes (21)
+	.P3  [--enable fan-in]: lint-all's per-class loop visits every class (43)
+	.P3  [defaults] uBase.pas -- per-class loop visits only this file's classes (10)
+	.P3  [defaults] uEmpty.pas -- per-class loop visits only this file's classes (0)
+	.P3  [defaults] uHub.pas -- per-class loop visits only this file's classes (1)
+	.P3  [defaults] uKids.pas -- per-class loop visits only this file's classes (11)
+	.P3  [defaults] uUsers.pas -- per-class loop visits only this file's classes (21)
+	.P3  [defaults]: lint-all's per-class loop visits every class (43)
+	.P3b [--enable fan-in]: lint-all does NOT skip ComputeAllFanIn when fan-in is enabled
+	.P3b [defaults]: lint-all skips ComputeAllFanIn
+	.P4  --rule fan-in (OFF by default) still computes it: THub reported, Ca 21
+	.SANITY: fixture indexed with no errors
+	.SANITY: marker fixture re-indexed
+@TDLT4ds2LintFileDiscardedEffectFreeTest.T1DefrCheck
+	.c1 lint <file> --db reports discarded-effect-free-result once at the Twice(3); line
+	.c2 control: lint-all reports discarded-effect-free-result once
+	.c3 --disable discarded-effect-free-result silences it and other findings remain

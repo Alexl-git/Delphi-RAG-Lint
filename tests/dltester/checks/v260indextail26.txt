@@ -1,0 +1,30 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV260IndexTailTest.DofEdit_ReplacesOldSymbols
+TDLTV260IndexTailTest.DofEdit_WithDproj_ParsesNothing
+TDLTV260IndexTailTest.NewOutputFolder_Parallel_NoSectionFails
+TDLTV260IndexTailTest.OwnDb_Rebuild_StillClears
+TDLTV260IndexTailTest.SharedDb_PlainParallel_KeepsBothSections
+TDLTV260IndexTailTest.SharedDb_RebuildParallel_KeepsBothSections
+TDLTV260IndexTailTest.SharedDb_RebuildSequential_KeepsBothSections
+TDLTV260IndexTailTest.SharedDb_Rebuild_StillClearsOnce
+TDLTV260SharedCopiesTest.OwnDb_UnselectedCopy_StillEvicted
+TDLTV260SharedCopiesTest.SharedDb_KeepsTheOtherProjectsCopy
+TDLTV260SharedSectionsTest.Dedup_OtherDb_StillEvicts
+@TDLTV260SharedSectionsTest.Dedup_SameDb_KeepsTheOtherSectionsFiles
+	.Parallel
+	.Sequential
+@TDLTV260SharedSectionsTest.FailedSection_KeepsTheMark
+	.LastSequential
+	.MiddleParallel
+	.MiddleSequential
+TDLTV260SharedSectionsTest.PartialRebuild_OwnDb_Runs
+@TDLTV260SharedSectionsTest.PartialRebuild_SharedDb_IsRefused
+	.Parallel
+	.Sequential
+TDLTV260SharedSectionsTest.Projects_SameFolderSameDb_KeepBoth
+TDLTV260SharedSectionsTest.Rebuild_AllSectionsNamed_Runs
+@TDLTV260SharedSectionsTest.Rebuild_AllSucceed_ClearsTheMark
+	.Parallel
+	.Sequential
+TDLTV260SharedSectionsTest.SharedDb_StaleFile_StillEvicted

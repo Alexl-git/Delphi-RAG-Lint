@@ -43,6 +43,10 @@ type
     PlanOnly: Boolean;
     /// <summary>Print no line for a passed test.</summary>
     Quiet: Boolean;
+    /// <summary>Folder of the check lists; '' = TDLBChecks.Dir of Repo.</summary>
+    ChecksDir: string;
+    /// <summary>Write the check lists of the categories that run instead of comparing with them (DLB.Checks).</summary>
+    UpdateChecks: Boolean;
     /// <summary>Cap per shard in minutes; battery\shard-caps.tsv can raise it.</summary>
     TimeoutMin: Integer;
     /// <summary>Shards at a time.</summary>
@@ -60,6 +64,8 @@ type
     Name: string;  // dl:ok public-field@bc8e -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Filter arguments.</summary>
     Argv: TArray<string>;  // dl:ok public-field@cd34 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>The categories it runs whole; empty when only a part runs, then its checks are not compared with the lists.</summary>
+    Categories: TArray<string>;  // dl:ok public-field@e172 -- REVIEWED 2026-12-24 PARITY27: plain data carrier of the test driver, no invariant to guard
     /// <summary>Cap in minutes.</summary>
     CapMin: Integer;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Working folder.</summary>
@@ -100,16 +106,23 @@ type
     FMode: string;
     FWork: string;
     FP4File: string;
+    FP4Given: string;
     FP4Dir: string;
     FTesterExe: string;
     FOnTick: TProc<string>;
     procedure SetEnv(const pName, pValue: string);
     function AreasDir: string;
-    procedure AddShard(const pName, pFilter: string; pGui: Boolean);
+    procedure AddShard(const pName, pFilter: string; pGui: Boolean; const pCategories: TArray<string>);
     function PlanSharded: Integer;
     function PlanNarrowed: Integer;
     function PrepareEngine: Integer;
     procedure PrepareEvidence;
+    procedure JoinEvidence;
+    function ChecksDir: string;
+    procedure CompareChecks(pShard: TDLBShard);  // dl:ok feature-envy@0378 -- REVIEWED 2026-12-24 PARITY27: the run judges its shard; the shard stays a plain record of one process
+    procedure WriteList(const pCategory: string; const pNames: TArray<string>);
+    function UpdateLists: Integer;
+    procedure CheckGoneCategories(const pAll: TArray<string>);
     procedure RunShards;
     procedure Start(pShard: TDLBShard);
     procedure Reap(pShard: TDLBShard; pKilled: Boolean);
@@ -164,6 +177,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLB.Build,
+  DLB.Checks,
   DLB.Discover,  // dl:ok uses-global-census@f8e2 -- REVIEWED 2026-12-24 PSINFRA26: the unit owns these constants; a second copy would drift
   DLB.Engine,
   DLB.Inputs,
@@ -177,9 +191,12 @@ const
   EXIT_FATAL = 2;
   SLICE_MS = 500;
   MS_PER_MIN = 60_000;
+  LISTING_LIMIT_MS = 300_000;
   MS_PER_SEC = 1000;
   TAIL_LINES = 15;
   PARITY_SHARD = 'parity';
+  NO_CATEGORY = 'uncategorised';
+  GONE_SHARD = 'gone-categories';
   MODE_EXE = 'exe';
   MODE_INPROC = 'inproc';
   STATE_PASS = 'PASS';
@@ -329,11 +346,12 @@ begin
       end;
 end;
 
-procedure TDLBTesterRun.AddShard(const pName, pFilter: string; pGui: Boolean);  // dl:ok boolean-flag-parameter@fbaf -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (interactive shard, killed shard, EurekaLog, keep the exe, strict), not a mode of the code
+procedure TDLBTesterRun.AddShard(const pName, pFilter: string; pGui: Boolean; const pCategories: TArray<string>);  // dl:ok boolean-flag-parameter@c90b -- REVIEWED 2026-12-24 PARITY27: a fact of the one caller (interactive shard), not a mode of the code
 begin
   var S: TDLBShard:= TDLBShard.Create;
   FShards.Add(S);
   S.Name:= pName;
+  S.Categories:= pCategories;
   S.Argv:= [pFilter];
   if (pGui or MatchText(pName, FOpt.OwnStation) or MatchText('all', FOpt.OwnStation)) and not MatchText('none', FOpt.OwnStation) then
     S.Argv:= S.Argv + ['--own-station'];
@@ -348,17 +366,18 @@ begin
   for var C: string in FOpt.ExcludeCategories do
     if not MatchText(C, All) then Exit(Fatal('unknown category in --exclude-categories: ' + C));
   for var C: string in FOpt.Categories do
-    if not MatchText(C, All) then Exit(Fatal(Format('unknown category: %s (known: %s)', [C, string.Join(', ', All)])));
+    if not MatchText(C, All + [NO_CATEGORY]) then Exit(Fatal(Format('unknown category: %s (known: %s)', [C, string.Join(', ', All)])));
   var Gui: TArray<string>:= GuiCategories(AreasDir);
   var Full: Boolean:= Length(FOpt.Categories) = 0;
   FP4:= Full and (FMode = MODE_EXE);
   var Wanted: TArray<string>:= if Full then All else FOpt.Categories;
   for var C: string in Wanted do
-    if not MatchText(C, FOpt.ExcludeCategories) and not (FP4 and (C = PARITY_SHARD)) then AddShard(C, '--include:' + C, MatchText(C, Gui));
-  if Full then AddShard('uncategorised', '--exclude:' + string.Join(',', All), False);
+    if SameText(C, NO_CATEGORY) then AddShard(NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [NO_CATEGORY])
+    else if not MatchText(C, FOpt.ExcludeCategories) and not (FP4 and (C = PARITY_SHARD)) then AddShard(C, '--include:' + C, MatchText(C, Gui), [C]);
+  if Full then AddShard(NO_CATEGORY, '--exclude:' + string.Join(',', All), False, [NO_CATEGORY]);
   { P4 judges what every other shard wrote, so it is the last one }
   if FP4 and MatchText(PARITY_SHARD, All) and not MatchText(PARITY_SHARD, FOpt.ExcludeCategories) then
-    AddShard(PARITY_SHARD, '--include:' + PARITY_SHARD, False);
+    AddShard(PARITY_SHARD, '--include:' + PARITY_SHARD, False, [PARITY_SHARD]);
   for var C: string in FOpt.ExcludeCategories do Say(Format('NOT RUN category=%s (--exclude-categories)', [C]));
   Result:= GO_ON;
 end;
@@ -390,16 +409,18 @@ begin
   if FOpt.Run <> '' then Gui:= Gui or RunNamesGuiUnit(FOpt.Run, AreasDir);
   if Length(Cats) = 0 then
   begin
-    AddShard(FOpt.Run, '--run:' + FOpt.Run, Gui);
+    AddShard(FOpt.Run, '--run:' + FOpt.Run, Gui, nil);
     Exit;
   end;
-  AddShard(string.Join(',', Cats), '--include:' + string.Join(',', Cats), Gui);
+  AddShard(string.Join(',', Cats), '--include:' + string.Join(',', Cats), Gui, if FOpt.Run = '' then Cats else nil);
   if FOpt.Run <> '' then FShards[0].Argv:= FShards[0].Argv + ['--run:' + FOpt.Run];
 end;
 
 function TDLBTesterRun.MakePlan: Integer;  // dl:ok separate-query-from-modifier@6311 -- REVIEWED 2026-12-24 SELFLZ26: a step of the run: it does its work and answers with a count or whether to go on
 begin
   FMode:= ResolveMode(FOpt, GetEnvironmentVariable('DLTESTER_ENGINE_MODE'));
+  if FOpt.UpdateChecks and ((Length(FOpt.Include) > 0) or (FOpt.Run <> '')) then
+    Exit(Fatal('--update-checks writes one list per category: use --categories, not --include or --run'));
   if (FMode = MODE_INPROC) and (FOpt.Exe <> '') then
     Say('NOTE: --engine-mode inproc: --exe is not the engine of TDLEngine.Run, only of the process-route tests');
   SetEnv('DLTESTER_ENGINE_MODE', FMode);
@@ -437,16 +458,150 @@ procedure TDLBTesterRun.PrepareEvidence;
 begin
   if not FP4 then Exit;
   FP4File:= GetEnvironmentVariable('DLTESTER_P4_RESULTS');
-  if FP4File = '' then
+  { a file that is there is evidence the caller gives: it is read, never written or deleted }
+  if TFile.Exists(FP4File) then FP4Given:= FP4File;
+  if (FP4File = '') or (FP4Given <> '') then
   begin
     FP4Dir:= TPath.Combine(TPath.GetTempPath, Format('dltester-exe-%d', [GetCurrentProcessId]));
+    if TDirectory.Exists(FP4Dir) then TDirectory.Delete(FP4Dir, True); { left by a dead run that had this process id }
     TDirectory.CreateDirectory(FP4Dir);
     FP4File:= TPath.Combine(FP4Dir, 'results.tsv');
   end;
-  if TFile.Exists(FP4File) then TFile.Delete(FP4File); { evidence of another build is no evidence }  // dl:ok stat-gated-destructive@c15b -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
   SetEnv('DLTESTER_P4_RESULTS', FP4File);
   SetEnv('DLTESTER_RESULTS', FP4File);
+  if FP4Given <> '' then Say(Format('NOTE: DLTESTER_P4_RESULTS names a file that exists: %s is read as evidence and stays as it is', [FP4Given]));
   Say(Format('DLTESTER %s mode=exe P4 evidence: %s (shard %s runs last)', [FOpt.Tester, FP4File, PARITY_SHARD]));
+end;
+
+function TDLBTesterRun.ChecksDir: string;
+begin
+  Result:= if FOpt.ChecksDir <> '' then FOpt.ChecksDir else TDLBChecks.Dir(FOpt.Repo);
+end;
+
+{ P4 takes one file, and of two lines for a test the later one: first what the caller gave, then this run. The file of this run stays pure, the area
+  check counts what is in it. }
+procedure TDLBTesterRun.JoinEvidence;
+begin
+  if FP4Given = '' then Exit;
+  var Joined: string:= TPath.Combine(FP4Dir, 'evidence.tsv');
+  var Bytes: TBytes:= TFile.ReadAllBytes(FP4Given); { not TFile.Copy: a read-only file would stay read-only }
+  if TFile.Exists(FP4File) then Bytes:= Bytes + TEncoding.ASCII.GetBytes(sLineBreak) + TFile.ReadAllBytes(FP4File);
+  TFile.WriteAllBytes(Joined, Bytes);
+  SetEnv('DLTESTER_P4_RESULTS', Joined);
+end;
+
+{ A listed check without a result becomes a failed case of the shard; a check that is in no list is only named. }
+procedure TDLBTesterRun.CompareChecks(pShard: TDLBShard);
+begin
+  if (Length(pShard.Categories) = 0) or not TDirectory.Exists(ChecksDir) then Exit;
+  var Lists: TArray<TArray<string>>:= nil;
+  for var C: string in pShard.Categories do
+  begin
+    var F: string:= TDLBChecks.FileOf(ChecksDir, C);
+    if TFile.Exists(F) then Lists:= Lists + [TDLBChecks.Parse(TFile.ReadAllText(F, TEncoding.UTF8))];
+  end;
+  var Ran: TArray<string>:= nil;
+  for var C: TDLBTestCase in pShard.Cases do Ran:= Ran + [C.Name];
+  var D: TDLBCheckDiff:= TDLBChecks.Compare(TDLBChecks.Union(Lists), TDLBChecks.Keys(Ran));
+  for var N: string in D.Lost do
+  begin
+    var Gone: TDLBTestCase:= Default(TDLBTestCase);
+    Gone.Name:= N;
+    Gone.Verdict:= tvFail;
+    Gone.Outcome:= 'Lost';
+    Gone.Text:= 'this check is in the list of its category (tests\dltester\checks) and has no result: lost, renamed, or the tester is stale';
+    pShard.Cases:= pShard.Cases + [Gone];
+  end;
+  if Length(D.Unlisted) > 0 then
+    Say(Format('NOTE: %d check(s) of %s are in no list, so their loss would not be seen (first: %s); add them: DLBattery.exe run --update-checks --categories %s',
+      [Length(D.Unlisted), pShard.Name, D.Unlisted[0], pShard.Name]));
+end;
+
+{ Writes the list of a category; says what it adds and removes when there was one. }
+procedure TDLBTesterRun.WriteList(const pCategory: string; const pNames: TArray<string>);
+begin
+  var F: string:= TDLBChecks.FileOf(ChecksDir, pCategory);
+  var Old: string:= if TFile.Exists(F) then TFile.ReadAllText(F, TEncoding.UTF8) else '';
+  var Text: string:= TDLBChecks.Format(pNames);
+  if SameStr(Old, Text) then Exit;
+  var D: TDLBCheckDiff:= TDLBChecks.Compare(TDLBChecks.Parse(Old), TDLBChecks.Keys(pNames));
+  for var N: string in D.Lost do Say('CHECK REMOVED ' + N);
+  if Old <> '' then
+    for var N: string in D.Unlisted do Say('CHECK ADDED   ' + N);
+  TFile.WriteAllBytes(F, TEncoding.UTF8.GetBytes(Text));
+  Say(Format('CHECKS %s: %d listed, %d added, %d removed', [F, Length(pNames), Length(D.Unlisted), Length(D.Lost)]));
+end;
+
+{ The tester names its checks and runs none, so this needs no engine and no input. }
+function TDLBTesterRun.UpdateLists: Integer;
+begin
+  var Listing: string:= TPath.GetTempFileName;
+  var Names: TDictionary<string, TArray<string>>:= TDictionary<string, TArray<string>>.Create;
+  try
+    var Child: TDLBChild:= TDLBChild.Create;
+    try
+      Child.Start(FTesterExe, ['--list-checks', Listing], FOpt.Repo, '', '');
+      if not Child.Wait(LISTING_LIMIT_MS) then Exit(Fatal(FTesterExe + ' --list-checks did not end'));
+      if Child.ExitCode <> EXIT_GREEN then Exit(Fatal(Format('%s --list-checks: exit %d', [FTesterExe, Child.ExitCode])));
+    finally
+      Child.Free;
+    end;
+    for var Row: string in TFile.ReadAllLines(Listing, TEncoding.UTF8) do
+    begin
+      var Cut: Integer:= Row.IndexOf(#9);
+      if Cut < 0 then Continue;
+      var C: string:= Row.Substring(0, Cut).ToLower;
+      var Known: TArray<string>:= nil;
+      Names.TryGetValue(C, Known);
+      Names.AddOrSetValue(C, Known + [Row.Substring(Cut + 1)]);
+    end;
+    if Names.Count = 0 then Exit(Fatal(FTesterExe + ' --list-checks named no check'));
+    TDirectory.CreateDirectory(ChecksDir);
+    for var S: TDLBShard in FShards do
+    begin
+      var Mine: TArray<string>:= nil;
+      if Names.TryGetValue(S.Name.ToLower, Mine) then WriteList(S.Name, Mine);
+    end;
+    if Length(FOpt.Categories) = 0 then
+      for var F: string in TDirectory.GetFiles(ChecksDir, '*.txt') do
+        if not Names.ContainsKey(TPath.GetFileNameWithoutExtension(F).ToLower) then
+        begin
+          TFile.Delete(F);
+          Say('CHECKS REMOVED ' + F + ': no test has this category');
+        end;
+    Result:= EXIT_GREEN;
+  finally
+    Names.Free;
+    TFile.Delete(Listing);
+  end;
+end;
+{ A whole category that is gone has no shard which could miss its checks. }
+procedure TDLBTesterRun.CheckGoneCategories(const pAll: TArray<string>);
+begin
+  if not TDirectory.Exists(ChecksDir) then Exit;
+  var S: TDLBShard:= TDLBShard.Create;
+  try
+    S.Name:= GONE_SHARD;
+    S.State:= STATE_FAIL;
+    for var F: string in TDirectory.GetFiles(ChecksDir, '*.txt') do
+    begin
+      var C: string:= TPath.GetFileNameWithoutExtension(F);
+      if MatchText(C, pAll) or SameText(C, NO_CATEGORY) then Continue;
+      var Gone: TDLBTestCase:= Default(TDLBTestCase);
+      Gone.Name:= C;
+      Gone.Verdict:= tvFail;
+      Gone.Outcome:= 'Lost';
+      Gone.Text:= Format('%d listed check(s), but no unit declares this category: %s', [Length(TDLBChecks.Parse(TFile.ReadAllText(F, TEncoding.UTF8))), F]);
+      S.Cases:= S.Cases + [Gone];
+      Inc(S.Fail);
+      Say(Format('[FAIL] %s  %s: %s', [Gone.Name, Gone.Outcome, Gone.Text]));
+    end;
+    if S.Fail = 0 then Exit;
+    FShards.Add(S);
+    S:= nil;
+  finally
+    S.Free;
+  end;
 end;
 
 procedure TDLBTesterRun.Dead(pShard: TDLBShard; const pState, pWhy: string);
@@ -497,6 +652,7 @@ begin
   end;
   var Err: string:= TFile.ReadAllText(pShard.Log + '.err', TEncoding.UTF8);
   pShard.Cases:= TDLBTestXml.Cases(Xml, Err);
+  CompareChecks(pShard);
   for var C: TDLBTestCase in pShard.Cases do
     case C.Verdict of
       tvPass:
@@ -549,6 +705,7 @@ begin
       begin
         if FP4 and (Queue.Peek.Name = PARITY_SHARD) and (Running.Count > 0) then Break;
         var S: TDLBShard:= Queue.Dequeue;
+        if FP4 and (S.Name = PARITY_SHARD) then JoinEvidence;
         Start(S);
         if Assigned(S.Child) then Running.Add(S);
       end;
@@ -609,11 +766,13 @@ begin
   Tests:= 0;
   Pass:= 0;
   Skip:= 0;
+  var All: TArray<TDLBTestCase>:= nil;
   for var S: TDLBShard in FShards do
   begin
     Inc(Tests, S.Tests);
     Inc(Pass, S.Pass);
     Inc(Skip, S.Skip);
+    All:= All + S.Cases;
     var Died: Boolean:= (S.State = STATE_TIMEOUT) or ((S.State = STATE_FAIL) and (Length(S.Cases) = 0) and (S.Fail > 0) and (S.Name <> 'areareg'));
     Result:= Max(Result, if Died then EXIT_FATAL else if S.State = STATE_FAIL then EXIT_RED else EXIT_GREEN);
   end;
@@ -621,6 +780,12 @@ begin
     Say(Format('DLTESTER %s shard=all tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, Tests, Pass, Tests - Pass - Skip,
       TDLBReport.N1(FLoad.RunSeconds), Skip]));
   Say(Format('load: cpu %.0f %% (average of the whole run)', [Max(0.0, FLoad.RunPercent)]));
+  if not FOpt.Quiet then
+  begin
+    var Why: TArray<string>:= TDLBTestXml.SkipReasons(All);
+    if Length(Why) > 0 then Say('skipped, by reason (not a pass):');
+    for var L: string in Why do Say(L);
+  end;
   { a run that executed nothing is a broken filter, not a pass }
   if (Tests = 0) and FSharded then Say('FAIL: shard ''all'' selected no test')
   else if Tests = 0 then
@@ -656,6 +821,7 @@ begin
     if TDLBBuild.Build(B) <> EXIT_GREEN then Exit(Fatal(FOpt.Tester + ' did not build'));
   end;
   if not TFile.Exists(FTesterExe) then Exit(Fatal(FTesterExe + ' not found (run DLBattery.exe build)'));
+  if FOpt.UpdateChecks then Exit(UpdateLists);
   Result:= PrepareEngine;
   if Result <> GO_ON then Exit;
   UseDevGraphviz;
@@ -673,6 +839,7 @@ begin
     PrepareEvidence;
     RunShards;
     CheckAreas;
+    if FSharded and (Length(FOpt.Categories) = 0) then CheckGoneCategories(TDLBDiscover.Categories(AreasDir));
     Result:= Verdict;
   finally
     CleanUp(Result);  // dl:ok function-result-ignored@38d6 -- REVIEWED 2026-12-24 SELFLZ26: the clean-up / heartbeat runs for its effect here; other callers read the answer

@@ -65,6 +65,7 @@ function RunTestsVerb: Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Report.TestResults,
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Generics.Defaults,
   System.DateUtils,
@@ -347,7 +348,7 @@ begin
   var Path:= TestsSidecarPath(pDbPath);
   if not FileExists(Path) then
     Exit(False);
-  var Doc:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path, TEncoding.UTF8));
+  var Doc:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(Path, TEncoding.UTF8));
   try
     if (Doc is not TJSONObject) or (TJSONObject(Doc).GetValue<string>('schema', '') <> CSchema) then
       Exit(False);
@@ -629,7 +630,7 @@ begin
     var Why: string;
     var Text: string;
     try
-      Text:= TFile.ReadAllText(F);
+      Text:= TSourceFile.ReadAllText(F);
     except
       on E: Exception do
       begin

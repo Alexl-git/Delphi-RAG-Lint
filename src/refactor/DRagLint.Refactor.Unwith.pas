@@ -315,6 +315,7 @@ function UnwithProveFile(const pPlan: TUnwithFilePlan; const pDb, pLibDb: string
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.Classes, System.IOUtils, System.Math, System.StrUtils, System.Hash, System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
   TreeSitter,
@@ -1577,7 +1578,7 @@ begin
       RefuseAll(Withs, CUwStale, 'the file is not in this index');
       Exit;
     end;
-    var DiskBytes:= TFile.ReadAllBytes(FFile);
+    var DiskBytes:= TSourceFile.ReadAllBytes(FFile);
     var Sha:= THashSHA2.GetHashString(TEncoding.ANSI.GetString(DiskBytes));
     if not FStore.FileIsUpToDate(FFile, FileMTimeUnix(FFile), Sha) then
     begin
@@ -1790,7 +1791,7 @@ Req.NoBackup:= pOpts.NoBackup;
 Req.RsVars:= GRsVars;
 Dir:= FreshScratchName('_unwith');
 Req.LogDir:= Dir;
-TDirectory.CreateDirectory(Dir);
+CreateFolderIfMissing(Dir);
 for var P: TUnwithFilePlan in pPlans do
   if Length(P.NewBytes) > 0 then
   begin
@@ -1870,7 +1871,7 @@ end;
 function CopySourceFor(const pPlan: TUnwithFilePlan; const pDir: string): string;
 begin
   var Into:= TPath.Combine(pDir, CProofSrcDir);
-  TDirectory.CreateDirectory(Into);
+  CreateFolderIfMissing(Into);
   Result:= TPath.Combine(Into, ExtractFileName(pPlan.FilePath));
   TFile.WriteAllBytes(Result, pPlan.NewBytes);
   var Text:= TEncoding.ANSI.GetString(pPlan.NewBytes);
@@ -1900,7 +1901,7 @@ begin
   pDetail:= '';
   if Length(pPlan.NewBytes) = 0 then Exit;
   var Dir:= FreshScratchName('_unwithfix');
-  TDirectory.CreateDirectory(Dir);
+  CreateFolderIfMissing(Dir);
   var Log:= TPath.Combine(Dir, 'after-proof-index.log');
   Points:= 0;
   Rebinds:= nil;

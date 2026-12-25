@@ -159,6 +159,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.IOUtils,
   System.JSON,
@@ -297,7 +298,7 @@ begin
       raise TargetError(E_TARGET_NOT_JOB_OWNED, Format('folder %s is not empty and not owned by job %s',
         [PmAscii(FDir), PmAscii(pJobId)]));
   end;
-  TDirectory.CreateDirectory(PartDir);
+  CreateFolderIfMissing(PartDir);
   WriteDurable(VIdFile, TEncoding.ASCII.GetBytes(pJobId));
 end;
 

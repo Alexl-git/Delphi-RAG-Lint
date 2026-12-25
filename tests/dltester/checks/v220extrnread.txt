@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220extrnreadReadersTest.F0FixtureRowsAreStored
+TDLV220extrnreadReadersTest.FcIntrinsicKeepsBuiltInMode
+TDLV220extrnreadReadersTest.FcLibraryRoutineStillExternal
+TDLV220extrnreadReadersTest.FcNamespaceIsNameOnly
+TDLV220extrnreadReadersTest.HsIntrinsicNotAnExternalCall
+TDLV220extrnreadReadersTest.HsLibraryRoutineCounts
+TDLV220extrnreadReadersTest.RtIntrinsicNotUntypedCaller
+TDLV220extrnreadReadersTest.RtLibraryRoutineStillCounted
+TDLV220extrnreadReadersTest.RtNamespaceNotUntypedCaller
+TDLV220extrnreadReadersTest.TaIntrinsicNamesNoPseudoTarget
+TDLV220extrnreadReadersTest.TaLibraryRoutineStillBinds
+TDLV220extrnreadReadersTest.TaNamespaceNamesDottedName
+TDLV220extrnreadReadersTest.UsIntrinsicNoPseudoScope
+TDLV220extrnreadReadersTest.UsLibraryRoutineScope
+TDLV220extrnreadReadersTest.UsNamespaceCountsBothSpellings

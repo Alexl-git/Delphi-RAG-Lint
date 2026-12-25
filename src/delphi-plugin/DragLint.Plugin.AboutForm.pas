@@ -331,6 +331,8 @@ uses
   , DragLint.Plugin.Editor
   , Winapi.ShellAPI
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.Dialogs
+  , System.Math
   ;
 
 type
@@ -350,16 +352,6 @@ type
       procedure Click(Sender: TObject);
   end;
 
-  { Same problem for the report dialog's Copy button, which must capture the
-    report text: an anonymous method cannot be assigned to OnClick either. }
-  TDLTextCopier = class
-    strict private
-      FText: string;
-    public
-      constructor Create(const AText: string);
-      procedure Click(Sender: TObject);
-  end;
-
   { Carries which configuration fix a "Fix" button applies, and who to tell when
     it succeeds so the window can re-read itself. }
   TDLFixInvoker = class
@@ -375,6 +367,7 @@ var
   GAboutForm: TDragLintAboutForm = nil;
 
 const
+  { pixels at 96 dpi }
   MARGIN    = 12;
   LABEL_W   = 200;
   ROW_H     = 18;
@@ -382,6 +375,16 @@ const
   BTN_W     = 232;
   BTN_H     = 27;
   BTN_GAP   = 6;
+  INDENT    = 8;   { a row under its group title; also the room above the buttons }
+  HEAD_H    = 20;
+  RULE_W    = 880;
+  FIX_W     = 46;
+  STATUS_H  = 22;
+  BUTTONS_H = 106; { three rows of buttons }
+  FORM_W    = 1000;
+  FORM_H    = 720;
+  FORM_MIN_W = 660;
+  FORM_MIN_H = 440;
   { Help, articles and downloads live on the website; the About box points
     there so a user with a question has one place to start. }
   DL_WEBSITE_URL = 'https://www.delphi-rag-lint.com';
@@ -395,17 +398,6 @@ end;
 procedure TDLActionWrapper.Click(Sender: TObject);
 begin
   if Assigned(FProc) then FProc(Sender);
-end;
-
-constructor TDLTextCopier.Create(const AText: string);
-begin
-  inherited Create;
-  FText:= AText;
-end;
-
-procedure TDLTextCopier.Click(Sender: TObject);
-begin
-  Clipboard.AsText:= FText;
 end;
 
 constructor TDLFixInvoker.Create(AFix: TDiagFix; AOnFixed: TNotifyEvent);
@@ -450,69 +442,13 @@ end;
   copying it into an issue. }
 procedure ShowTextReport(const ACaption, AText: string);
 var
-  Dlg   : TForm       ;
-  Memo  : TMemo       ;
-  Bar   : TPanel      ;
-  BtnCp : TButton     ;
-  BtnCl : TButton     ;
-  Copier: TDLTextCopier;
+  Dlg: TForm;
 begin
-  Copier:= TDLTextCopier.Create(AText);
+  Dlg:= BuildTextDialog(ACaption, AText);
   try
-    Dlg:= TForm.CreateNew(nil);
-    try
-      Dlg.Caption    := ACaption;
-      Dlg.Width      := 1000;
-      Dlg.Height     := 660;
-      Dlg.Position   := poScreenCenter;
-      Dlg.BorderStyle:= bsSizeable;
-      ApplyIdeTheme(Dlg, TForm);
-
-      Bar:= TPanel.Create(Dlg);
-      Bar.Parent    := Dlg;
-      Bar.Align     := alBottom;
-      Bar.Height    := 40;
-      Bar.BevelOuter:= bvNone;
-
-      Memo:= TMemo.Create(Dlg);
-      Memo.Parent    := Dlg;
-      Memo.Align     := alClient;
-      Memo.ScrollBars:= ssBoth;
-      Memo.WordWrap  := False;
-      Memo.ReadOnly  := True;
-      if not ThemeCodeFont(Memo.Font, Dlg.CurrentPPI) then { the report is fixed-width text: the IDE editor font }
-      begin
-        Memo.Font.Name := 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
-        Memo.Font.Size := 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
-      end;
-      Memo.Color     := ThemedColor(clWindow);
-      Memo.Font.Color:= ThemedColor(clWindowText);
-      Memo.Text      := AText;
-
-      BtnCp:= TButton.Create(Dlg);
-      BtnCp.Parent := Bar;
-      BtnCp.Caption:= 'Copy to clipboard';
-      BtnCp.Left   := MARGIN;
-      BtnCp.Top    := 7;
-      BtnCp.Width  := 150;
-      BtnCp.OnClick:= Copier.Click;
-
-      BtnCl:= TButton.Create(Dlg);
-      BtnCl.Parent     := Bar;
-      BtnCl.Caption    := 'Close';
-      BtnCl.ModalResult:= mrOk;
-      BtnCl.Cancel     := True;
-      BtnCl.Default    := True;
-      BtnCl.Left       := MARGIN + 160;
-      BtnCl.Top        := 7;
-      BtnCl.Width      := 90;
-
-      Dlg.ShowModal;
-    finally
-      Dlg.Free;
-    end;
+    Dlg.ShowModal;
   finally
-    Copier.Free;
+    Dlg.Free;
   end;
 end;
 
@@ -520,15 +456,15 @@ end;
 
 constructor TDragLintAboutForm.Create(AOwner: TComponent);
 begin
-  { CreateNew, not Create: no .dfm exists for this form and none should. }
-  inherited CreateNew(AOwner);
+  { CreateScaledNew, not Create: no .dfm exists for this form and none should. }
+  inherited CreateScaledNew(AOwner); { CreateNew would stay at 96 dpi, see ThemeHook.NewScaledDialog }
   Caption    := 'drag-lint -- About and Status';
-  Width      := 1000;
-  Height     := 720;
+  Width      := ScaleValue(FORM_W);
+  Height     := Min(ScaleValue(FORM_H), Screen.WorkAreaHeight);
   Position   := poScreenCenter;
   BorderStyle:= bsSizeable;
-  Constraints.MinWidth := 660;
-  Constraints.MinHeight:= 440;
+  Constraints.MinWidth := ScaleValue(FORM_MIN_W);
+  Constraints.MinHeight:= ScaleValue(FORM_MIN_H);
 
   FWrappers:= TList.Create;
   FRowObjs := TList.Create;
@@ -536,14 +472,14 @@ begin
   FButtons:= TPanel.Create(Self);
   FButtons.Parent    := Self;
   FButtons.Align     := alBottom;
-  FButtons.Height    := 106;
+  FButtons.Height    := ScaleValue(BUTTONS_H);
   FButtons.BevelOuter:= bvNone;
 
   FStatusBar:= TLabel.Create(Self);
   FStatusBar.Parent := Self;
   FStatusBar.Align  := alBottom;
   FStatusBar.Layout := tlCenter;
-  FStatusBar.Height := 22;
+  FStatusBar.Height := ScaleValue(STATUS_H);
 
   FScroll:= TScrollBox.Create(Self);
   FScroll.Parent     := Self;
@@ -593,7 +529,7 @@ begin
     for I:= FRowObjs.Count - 1 downto 0 do TObject(FRowObjs[I]).Free;
     FRowObjs.Clear;
   end;
-  FNextTop:= MARGIN;
+  FNextTop:= ScaleValue(MARGIN);
 end;
 
 procedure TDragLintAboutForm.BuildContent;
@@ -618,35 +554,35 @@ procedure TDragLintAboutForm.RenderContent;
   begin
     Head:= TLabel.Create(Self);
     Head.Parent    := FScroll;
-    Head.Left      := MARGIN;
+    Head.Left      := ScaleValue(MARGIN);
     Head.Top       := FNextTop;
     Head.Caption   := ATitle;
     Head.Font.Style:= [fsBold];
     Head.Font.Size := Font.Size + 1; { one point above the IDE UI font, whatever it is }
-    Inc(FNextTop, 20);
+    Inc(FNextTop, ScaleValue(HEAD_H));
 
     Rule:= TShape.Create(Self);
     Rule.Parent   := FScroll;
-    Rule.Left     := MARGIN;
+    Rule.Left     := ScaleValue(MARGIN);
     Rule.Top      := FNextTop;
-    Rule.Width    := 880;
+    Rule.Width    := ScaleValue(RULE_W);
     Rule.Height   := 1;
     Rule.Pen.Color:= ThemedColor(clBtnShadow);
-    Inc(FNextTop, 8);
+    Inc(FNextTop, ScaleValue(INDENT));
 
     for L in ALines do
     begin
       Cap:= TLabel.Create(Self);
       Cap.Parent    := FScroll;
-      Cap.Left      := MARGIN + 8;
+      Cap.Left      := ScaleValue(MARGIN + INDENT);
       Cap.Top       := FNextTop;
-      Cap.Width     := LABEL_W;
+      Cap.Width     := ScaleValue(LABEL_W);
       Cap.Caption   := L.Caption;
       Cap.Font.Color:= ThemedColor(clGrayText);
 
       Val:= TLabel.Create(Self);
       Val.Parent  := FScroll;
-      Val.Left    := MARGIN + 8 + LABEL_W;
+      Val.Left    := ScaleValue(MARGIN + INDENT + LABEL_W);
       Val.Top     := FNextTop;
       Val.Caption := L.Value;
       { The colour IS the message. A status screen that renders a broken
@@ -672,10 +608,10 @@ procedure TDragLintAboutForm.RenderContent;
         var FixBtn: TButton:= TButton.Create(Self);
         FixBtn.Parent  := FScroll;
         FixBtn.Caption := 'Fix';
-        FixBtn.Width   := 46;
-        FixBtn.Height  := ROW_H;
+        FixBtn.Width   := ScaleValue(FIX_W);
+        FixBtn.Height  := ScaleValue(ROW_H);
         FixBtn.Top     := FNextTop - 2;
-        FixBtn.Left    := MARGIN + 8 + LABEL_W - 54;
+        FixBtn.Left    := ScaleValue(MARGIN + INDENT + LABEL_W - FIX_W - INDENT);
         FixBtn.Hint    := 'Correct this setting (shows the change before applying)';
         FixBtn.ShowHint:= True;
         var Inv: TDLFixInvoker:= TDLFixInvoker.Create(L.Fix, DoAfterFix);
@@ -683,9 +619,9 @@ procedure TDragLintAboutForm.RenderContent;
         FixBtn.OnClick := Inv.Click;
       end;
 
-      Inc(FNextTop, ROW_H);
+      Inc(FNextTop, ScaleValue(ROW_H));
     end;
-    Inc(FNextTop, GROUP_GAP);
+    Inc(FNextTop, ScaleValue(GROUP_GAP));
   end;
 
 var
@@ -698,7 +634,7 @@ begin
   try
     Web:= TLabel.Create(Self);
     Web.Parent    := FScroll;
-    Web.Left      := MARGIN;
+    Web.Left      := ScaleValue(MARGIN);
     Web.Top       := FNextTop;
     Web.Caption   := 'For help and additional information refer to: ' + DL_WEBSITE_URL;
     Web.Font.Color:= ThemedStatusColor(clHotLight);
@@ -707,7 +643,7 @@ begin
     Web.Hint      := 'Open ' + DL_WEBSITE_URL + ' in the browser';
     Web.ShowHint  := True;
     Web.OnClick   := DoOpenWebsite;
-    Inc(FNextTop, ROW_H + GROUP_GAP);
+    Inc(FNextTop, ScaleValue(ROW_H + GROUP_GAP));
 
     RenderGroup('Versions', DiagVersions);
     { Same author, same GitHub account, and this plugin already drives YADF --
@@ -751,20 +687,20 @@ procedure TDragLintAboutForm.AddButton(const ACaption: string; AHandler: TNotify
 var
   Btn: TButton;
 begin
-  if ALeft + BTN_W > FButtons.Width - MARGIN then
+  if ALeft + ScaleValue(BTN_W) > FButtons.Width - ScaleValue(MARGIN) then
   begin
-    ALeft:= MARGIN;
-    Inc(ATop, BTN_H + BTN_GAP);
+    ALeft:= ScaleValue(MARGIN);
+    Inc(ATop, ScaleValue(BTN_H + BTN_GAP));
   end;
   Btn:= TButton.Create(Self);
   Btn.Parent := FButtons;
   Btn.Caption:= ACaption;
   Btn.Left   := ALeft;
   Btn.Top    := ATop;
-  Btn.Width  := BTN_W;
-  Btn.Height := BTN_H;
+  Btn.Width  := ScaleValue(BTN_W);
+  Btn.Height := ScaleValue(BTN_H);
   Btn.OnClick:= AHandler;
-  Inc(ALeft, BTN_W + BTN_GAP);
+  Inc(ALeft, ScaleValue(BTN_W + BTN_GAP));
 end;
 
 procedure TDragLintAboutForm.AddProcButton(const ACaption: string; AProc: Pointer;
@@ -781,8 +717,8 @@ procedure TDragLintAboutForm.BuildButtons;
 var
   L, T: Integer;
 begin
-  L:= MARGIN;
-  T:= 8;
+  L:= ScaleValue(MARGIN);
+  T:= ScaleValue(INDENT);
   { This window's own actions first, then the seven moved off the
     "Diagnostics && Tests" menu section. Compile && Diagnose and Compile Buffer
     stayed on the menu -- they are daily actions, not diagnostics. }

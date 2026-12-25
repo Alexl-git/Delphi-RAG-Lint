@@ -106,6 +106,7 @@ function DoConvertApply(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, DRagLint.Core.FileTime, Winapi.Windows, System.SysUtils,
   System.Classes, System.IOUtils, DRagLint.Core.Versions, System.NetEncoding, System.JSON, System.StrUtils,
   System.DateUtils, System.Generics.Collections, System.Generics.Defaults, System.SyncObjs, System.Math,
@@ -285,13 +286,13 @@ begin
   Result:= nil;
   for var I: Integer:= 0 to High(AFiles) do
     try
-      if SameBytes(TFile.ReadAllBytes(AFiles[I]), AOriginals[I]) then Continue;
+      if SameBytes(TSourceFile.ReadAllBytes(AFiles[I]), AOriginals[I]) then Continue;
       if GetEnvironmentVariable(TEST_FAIL_ROLLBACK) = '1' then
         raise EInOutError.CreateFmt('%s=1: simulated restore failure', [TEST_FAIL_ROLLBACK]);  // dl:ok exception-as-loop-control@a93e -- REVIEWED 2026-12-20 INT21: deliberate test seam; DRAGLINT_TEST_FAIL_ROLLBACK makes the restore fail so the rollback-failed report can be tested, and the handler below turns it into that report
       var Bck: string:= BackupOf(AMappings, AFiles[I]);
-      Src:= if (Bck <> '') and TFile.Exists(Bck) then TFile.ReadAllBytes(Bck) else AOriginals[I];
+      Src:= if (Bck <> '') and TFile.Exists(Bck) then TSourceFile.ReadAllBytes(Bck) else AOriginals[I];
       TFile.WriteAllBytes(AFiles[I], Src);
-      if not SameBytes(TFile.ReadAllBytes(AFiles[I]), AOriginals[I]) then Result:= Result + [AFiles[I]];
+      if not SameBytes(TSourceFile.ReadAllBytes(AFiles[I]), AOriginals[I]) then Result:= Result + [AFiles[I]];
     except
       on Exception do Result:= Result + [AFiles[I]];
     end;
@@ -400,7 +401,7 @@ begin
       if SameText(E.FilePath, Path) and (E.Text <> '') then Values:= Values + [E.Text];
     if Length(Values) = 0 then Continue;
     var IsDfm: Boolean:= SameText(ExtractFileExt(Path), '.dfm');
-    var Bytes: TBytes:= TFile.ReadAllBytes(Path);
+    var Bytes: TBytes:= TSourceFile.ReadAllBytes(Path);
     if IsDfm and IsBinaryDfmFile(Bytes) then
     begin
       var It: TApplyItem:= Default(TApplyItem);
@@ -683,14 +684,14 @@ var
         stamps even when it carries no edit -- so a failed write rolls back }
       if not TouchedSet.ContainsKey(UnitPas) then TouchedFiles.Add(UnitPas);
       Originals:= nil;
-      for var F: string in TouchedFiles do Originals:= Originals + [TFile.ReadAllBytes(F)];
+      for var F: string in TouchedFiles do Originals:= Originals + [TSourceFile.ReadAllBytes(F)];
       try
         { 1.34.1 (E2): re-store each raised file as UTF-8 with a BOM first; the applier and
           the stamp below then keep that format. A binary .dfm is never rewritten. }
         for var RE: string in AArgs.RaiseEncoding do
           for var F: string in TouchedFiles do
-            if SameFilePath(RaiseEntryPath(RE), F) and not IsBinaryDfmFile(TFile.ReadAllBytes(F)) then
-              TFile.WriteAllBytes(F, RaiseBytesToUtf8Bom(TFile.ReadAllBytes(F)));
+            if SameFilePath(RaiseEntryPath(RE), F) and not IsBinaryDfmFile(TSourceFile.ReadAllBytes(F)) then
+              TFile.WriteAllBytes(F, RaiseBytesToUtf8Bom(TSourceFile.ReadAllBytes(F)));
         // 3. Perform the conversion write. AWriteBackups=False: our backup layer
         // (step 2) already backed up every touched file -- letting the applier
         // ALSO write its own .bak would double-backup.
@@ -1291,7 +1292,7 @@ begin
   end;
 
   try
-    RulesText:= TFile.ReadAllText(AArgs.RulesFile);
+    RulesText:= TSourceFile.ReadAllText(AArgs.RulesFile);
   except
     on Ex: Exception do
     begin

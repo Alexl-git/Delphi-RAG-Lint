@@ -7,6 +7,7 @@ program dl_data_firebird;
   The row code is copied from DRagLint.FieldRepo.RegenBuildFb (see PipeMod.Firebird.Driver). }
 
 uses
+  DRagLint.Core.DirWalk in '..\..\..\core\DRagLint.Core.DirWalk.pas',
   FireDAC.Stan.Def,
   FireDAC.Stan.Async,
   FireDAC.Stan.Pool,

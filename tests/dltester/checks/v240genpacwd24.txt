@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240genpacwd24GateRootTest.FindHgRootIgnoresTheCurrentFolder
+TDLV240genpacwd24GateRootTest.IsRepositoryRootIgnoresTheCurrentFolder
+TDLV240genpacwd24GateRootTest.RepoRootOfIgnoresTheCurrentFolder
+TDLV240genpacwd24GateRootTest.RootIgnoresACurrentFolderWithAGitMarker
+TDLV240genpacwd24GateRootTest.RootIsTheProjectFolderWithoutAnyRepository
+TDLV240genpacwd24GateRootTest.RootIsTheRepositoryAboveTheProject

@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169StoreReqFactsTest.R1_CtorClassAtSourcePosition
+TDLV169StoreReqFactsTest.R2_RegistryLiterals
+TDLV169StoreReqFactsTest.R3_FieldWriteRows
+TDLV169StoreReqFactsTest.R4_Control_BareHookEdge
+TDLV169StoreReqFactsTest.R4_UnitQualifiedHookEdge
+TDLV169StoreReqFactsTest.R4_UnitQualifiedHookReadBound
+@TDLV169StoreReqHookFormsTest.T1HookFormsCheck
+	.footer says forms-csv algorithm v12
+	.frmHkEd is PROVED through the hook
+	.frmHkEd path names the handler, the hook and its sole assignment
+	.frmHkVw is UNPROVED
+	.frmHkVw reason: hook assigned 2 times, both sites
+TDLV169StoreReqSetNullGuardTest.C1_PassKinds
+TDLV169StoreReqSetNullGuardTest.C2_RebindMoved
+TDLV169StoreReqSetNullGuardTest.C3_EveryTableCrossUnit
+TDLV169StoreReqSetNullGuardTest.S1_ScopedEqualsWhole

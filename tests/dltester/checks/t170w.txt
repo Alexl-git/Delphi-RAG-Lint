@@ -1,0 +1,45 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170wMcpContextCapTest.T1McpContextCapCheck
+	.C1 CONTROL no argument = the 20000 default, not reached by this type (no body_cap)
+	.C2 CONTROL max_body_tokens=0 is uncapped (no body_cap)
+	.M1 max_body_tokens=350 engages the cap (body_cap + omitted_bodies)
+	.M2 the tool schema advertises max_body_tokens
+	.V the fixture index was built
+@TDLT170wMcpExceptionFactsGuardTest.T1McpExceptionFactsGuardCheck
+	.M1 schema names target and name
+	.M1 tool count is 28
+	.M1 tools/list carries get_exception_facts
+	.M2 {target} == exception-facts --target --json
+	.M3 {name} == exception-facts --name --json
+	.M4 both selectors is an error
+	.M4 control: the target compare fails against the name text
+	.M4 no selector is an error
+	.M4 unknown routine: count 0, not an error
+	.control: the CLI answers (non-empty, count > 0)
+	.index exits 0
+@TDLT170wOutlineImplLinesTest.T1OutlineImplLinesCheck
+	.Bump impl_end_line=17
+	.Bump impl_start_line=14
+	.Bump line stays the declaration (8)
+	.Total impl_end_line=23
+	.Total impl_start_line=19
+	.class TBox end_line=10
+	.fixture indexed
+	.outline text: Bump row reads "8  [impl 14-17]"
+	.positive control: field FCount impl_start_line=0
+	.positive control: field row has no [impl tag
+	.positive control: query text for a field has no [impl tag
+	.query text: Total row carries [impl 19-23]
+@TDLT170wOutputLocationsTest.T1OutputLocationsCheck
+	.ASSERT: `path` is the full path of the caller file
+	.ASSERT: find_symbol returns path:line:col, as its description promises
+	.ASSERT: the row names (full path:declaration line)
+	.ASSERT: the text row prints (full path:site line)
+	.CONTROL: `file` is still the file NAME (the contract consumers diff on)
+	.CONTROL: `resolution` is still the LAST key and `path` sits before it
+	.CONTROL: the location sits BEFORE the [impl-only] suffix, which stays last before the place token
+	.find_symbol answered
+	.one resolved caller
+	.precondition: index exits 0
+	.the row is present

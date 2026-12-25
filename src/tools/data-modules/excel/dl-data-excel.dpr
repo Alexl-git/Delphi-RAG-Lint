@@ -9,6 +9,7 @@ program dl_data_excel;
   standalone CLI (--version / --help / --caps, list, describe, export -- the Excel-to-CSV tool). }
 
 uses
+  DRagLint.Core.DirWalk in '..\..\..\core\DRagLint.Core.DirWalk.pas',
   DRagLint.PipeMod.Protocol in '..\..\..\pipemod\DRagLint.PipeMod.Protocol.pas',
   DRagLint.PipeMod.Wire in '..\..\..\pipemod\DRagLint.PipeMod.Wire.pas',
   DRagLint.PipeMod.Driver in '..\..\..\pipemod\DRagLint.PipeMod.Driver.pas',

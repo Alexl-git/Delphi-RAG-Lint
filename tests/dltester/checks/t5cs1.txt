@@ -1,0 +1,188 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT5cs1ClosurePreprocessTest.T1ClosurePreprocessCheck
+	.DEFAULT (per-config): PosixOnly.pas is NOT discovered (inactive POSIX branch blanked)
+	.DEFAULT (per-config): Win64Only.pas IS discovered (active WIN64 branch survives)
+	.DEFAULT: selftest closure exited 0 (preprocess wired into the closure)
+	.NO-PREPROC (all-branch): PosixOnly.pas IS discovered (raw all-branch scan - old behaviour)
+	.NO-PREPROC (all-branch): Win64Only.pas IS discovered
+	.NO-PREPROC: selftest closure exited 0
+@TDLT5cs1DiagAskedResetWiringTest.T1DiagAskedResetWiringCheck
+	.POSITIVE CONTROL: removing the call makes this guard fail
+	.the client-construction block was located in Editor.pas
+	.the reset actually clears GDiagAskedFor
+	.the reset has an implementation
+	.the reset is called BEFORE a new LSP client is constructed
+	.the reset procedure is declared in the notifier unit
+@TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck
+	.FLspByFile is cleared by Clear
+	.FLspByFile is created
+	.FLspByFile is declared
+	.FLspByFile is freed
+	.GetForFile located
+	.TDragLintDiagProducer is declared
+	.Update takes a producer
+	.Update writes the LSP overlay when asked
+	.it consults the LSP overlay
+	.it decides on ContainsKey
+	.it does NOT gate the live set on a count
+	.the LSP handler publishes as dlpLsp
+	.the compiler overlay is still unioned in
+	.the live runner publishes as dlpLive
+	.the two producers use DIFFERENT tags
+@TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck
+	.DRAGLINT_VERSION located
+	.Editor.pas PLUGIN_VERSION = v + DRAGLINT_VERSION
+	.ExeResolver carries ENGINE_NOT_FOUND_MSG
+	.ExeResolver declares EngineExeOrEmpty
+	.ExeResolver declares RequireEngine
+	.UsagesForm.pas version literals = v + DRAGLINT_VERSION
+	.no raw DragLintExe call site outside ExeResolver.pas
+	.positive control: counter sees 2 raw calls, ignores comment/string mentions
+@TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck
+	.GATE: preprocessed errors <= raw errors
+	.PER-CONFIG: PosixOnlyProc is ABSENT from the preprocessed index (inactive branch blanked)
+	.PER-CONFIG: WinOnlyProc IS present in the preprocessed index (active branch survives)
+	.PREPROCESSED: index run produced a parseable progress line with an error count
+	.RAW: index run produced a parseable progress line with an error count
+	.offset-identity: preprocessed byte length == raw byte length
+	.preprocess-file: exited 0
+@TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck
+	.--include-mode off reports no site
+	.inactive-branch dead.inc gives no site
+	.one site reported
+	.plain run has no site lines
+	.plain run keeps offset identity
+	.positive control: HOST_FLAG changes the site MD5
+	.site MD5 = MD5 of the child output
+	.site byte count = child output
+	.site depth 0, line 7, col 3
+	.site path is live.inc
+	.with HOST_FLAG the site MD5 = that child output
+@TDLT5cs1IndexPreprocessTest.T1IndexPreprocessCheck
+	.DEFAULT (per-config): PosixOnlyProc is ABSENT (inactive POSIX branch blanked, not indexed)
+	.DEFAULT (per-config): WinOnlyProc IS present (active MSWINDOWS/WIN64 branch survives)
+	.DEFAULT: index run exited 0 (preprocess wired into the pipeline)
+	.NO-PREPROC (all-branch): PosixOnlyProc IS present (raw parse indexes both branches - old behaviour)
+	.NO-PREPROC (all-branch): WinOnlyProc IS present
+	.NO-PREPROC: index run exited 0
+@TDLT5cs1LiveLintFailureKeepsFindingsTest.T1LiveLintFailureKeepsFindingsCheck
+	.F1  a per-thread failure mark is declared
+	.F1  the LintExit < 0 branch sets it
+	.F2  runner thread located
+	.F2  the mark is cleared before AggregateDiagnostics
+	.F2  the mark is read into a captured local after it
+	.F3  the publish is guarded by the failed run
+@TDLT5cs1LspExeResolverWiringTest.T1LspExeResolverWiringCheck
+	.1. ExePath:= DragLintExe precedes the private win64 lookup
+	.2. the private lookup is only an else-fallback of the resolver
+	.3. the shared resolver reads the Settings override before the dll-win64 sibling
+	.4. positive control: with the resolver line removed the test reports it absent
+	.the server-spawn block was located in Editor.pas
+@TDLT5cs1MultilineStringTest.T1MultilineStringCheck
+	.After (the routine behind the IFDEF-bearing literal) has its body at line 36
+	.every LF preserved
+	.index exits 0
+	.offset identity: preprocess-file output length = input length
+	.the Page literal text is harvested (content kept)
+	.uMl lints with no syntax/parser error
+	.uPlain lints with no syntax/parser error
+	.uPlain preprocess-file output is byte-identical to the input
+@TDLT5cs1PluginBoundedWaitsTest.T1PluginBoundedWaitsCheck
+	.DragLint.Plugin.Editor.pas
+	.DragLint.Plugin.ProcRun.pas
+	.negative control
+	.positive control
+@TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck
+	.if_expr: ELSE branch blanked (Legacy absent)
+	.if_expr: IF THEN branch active (Modern present)
+	.if_expr: Length(output) == Length(input)
+	.nested_if: Length(output) == Length(input)
+	.nested_if: inner-B line blanked (InnerB absent)
+	.nested_if: inner-not-B active line present (InnerNotB)
+	.nested_if: no-A line blanked (NoA absent)
+	.nested_if: outer-A active line present (OuterA)
+	.simple_ifdef: ELSE directive blanked [78,85)
+	.simple_ifdef: ENDIF directive blanked [118,126)
+	.simple_ifdef: IFDEF WIN64 directive blanked [31,45)
+	.simple_ifdef: Length(output) == Length(input) [OFFSET-IDENTITY INVARIANT]
+	.simple_ifdef: Other text does NOT survive
+	.simple_ifdef: active branch line present
+	.simple_ifdef: inactive Other branch blanked (bytes 85..118 all space/LF)
+@TDLT5cs1RenameParamTest.T1RenameParamCheck
+	.... and writes nothing
+	.apply did NOT touch interface line is acceptable either way
+	.apply left the type Integer
+	.apply renamed body uses
+	.apply renamed the param decl
+	.apply without a project refuses [no-project]
+	.param dry-run hits multiple sites
+	.param dry-run renames Value->pValue
+@TDLT5cs1RenameSymbolTest.T1RenameSymbolCheck
+	.dry-run shows decl rename Foo->Bar
+	.dry-run shows the caller site
+	.json edit has line/col/old/new
+	.json edit set non-empty
+	.refuses reserved-word target
+@TDLT5cs1ReviewMarkerYadfTest.T1ReviewMarkerYadfCheck
+	.1 marker text survives YADF verbatim
+	.1b YADF actually reformatted the line
+	.2 hash still matches after YADF
+	.2b no stale hint after YADF
+	.3 still 7-bit ASCII
+	.clean before reformat
+	.drag-lint supplied a hash
+@TDLT5cs1RulesCliTestTest.T1RulesCliTestCheck
+	.canonical bucket list parsed from the dpr
+	.category filter naming mentions reserved-word-casing
+	.clippy builtin disallowed-method registered
+	.clippy builtin duplicate-unit-on-search-path registered
+	.clippy builtin index-loop-to-for-in registered
+	.clippy builtin loop-condition-invariant registered
+	.every rules --json category is canonical (off-list: )
+	.goto-statement present + scm
+	.json has rules array
+	.json rule count >= 100
+	.negated-condition-with-else is refactoring (sibling of use-last-element)
+	.policy + modernize categories exist
+	.sidecar category key is honoured (modernize)
+	.sidecar fix key makes the rule fixable
+	.sidecar without category falls back to other
+	.sidecar without fix key is not fixable
+	.summary has per-category
+	.summary total > 0
+	.text mode has a counts header
+	.too-many-parameters category complexity
+	.too-many-parameters has threshold=7
+	.too-many-parameters present
+	.too-many-parameters source builtin
+@TDLT5cs1TextindexTestsTest.T1TextindexTestsCheck
+	.any-order matches
+	.any-order neutralizes FTS5 operators (clean exit)
+	.no var/method Folder as a hit
+	.phrase finds .dfm caption
+	.phrase finds .pas const
+	.phrase finds .pas resourcestring
+	.phrase finds .sql exception
+	.phrase hits are message text only
+	.source filter dfm
+	.substring older matches Folder
+@TDLT5cs1UsagesFormBucketsTest.T1UsagesFormBucketsCheck
+	.ParseUsagesGrouped found
+	.every bucket the engine returns is rendered
+	.positive control: an unrendered bucket is reported
+	.the engine answered with array buckets
+@TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck
+	.C1 the unit is in the .dpk and the .dproj
+	.C2 four rows, captions in menu order
+	.C3 the ids sort in menu order (the table sorts by Id)
+	.C4 main menu: under drag-lint > Find Usages; editor: drag-lint > Find Usages
+	.C5 the four clicks ask the panel in symbol / project / group / everywhere
+	.E1 the editor menu nests an EditorParent row (own category + .Items)
+	.E2 the registry path names the editor submenu
+	.F1 the panel has the four-scope combo
+	.F2 the dock tab width switch is the scope switch
+	.F3 the CLI query passes --scope and the caret
+	.F4 the LSP query is scoped
+	.F5 Find Usages from the menu / Ctrl+Alt+F binds at the caret
+	.P0 the command table declares EditorParent

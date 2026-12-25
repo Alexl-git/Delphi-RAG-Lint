@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210f21VerbTest.ApplyThroughTheCompileGate
+TDLV210f21VerbTest.ApplyWithoutGateWritesThePlan
+TDLV210f21VerbTest.McpToolIsPlanOnly
+TDLV210f21VerbTest.PlanPrintsTheEnginePlan
+TDLV210f21VerbTest.PreviewJsonIsTheApplyBytes
+TDLV210f21VerbTest.RefusalExitsTwoWithTheCode
+TDLV210f21VerbTest.UnitQualifiedCallOfAnotherRoutineDoesNotRefuse
+TDLV210f21VerbTest.UsageErrorsExitTwo

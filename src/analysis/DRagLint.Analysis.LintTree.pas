@@ -190,6 +190,7 @@ function CompileFindingAnchor(const pOptions: TLintTreeOptions): string;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Analysis.SurfaceAdapters,
   DRagLint.Analysis.SurfaceFingerprint,
   Winapi.Windows,
@@ -912,7 +913,7 @@ begin
   end;
 
   try
-    Text:= TFile.ReadAllText(pPath, TEncoding.UTF8);
+    Text:= TSourceFile.ReadAllText(pPath, TEncoding.UTF8);
   except
     on E: Exception do
     begin
@@ -1172,7 +1173,7 @@ begin
     hashes are simply omitted, symmetrically, by passing no lines. }
   try
     ADiskLines:= ReadSourceLines(
-      EnsureUtf8Bytes(TFile.ReadAllBytes(pOptions.UnitPath)));
+      EnsureUtf8Bytes(TSourceFile.ReadAllBytes(pOptions.UnitPath)));
   except
     on E: Exception do
       { No disk text means no body hashes -- for BOTH sides, because the
@@ -1279,7 +1280,7 @@ begin
       Format('draglint_tree_%d_%d', [GetCurrentProcessId, GetTickCount64]));
     AShadowUsed:= ShadowDir;
     try
-      TDirectory.CreateDirectory(ShadowDir);
+      CreateFolderIfMissing(ShadowDir);
       { The edited unit, under its OWN file name, is the only thing staged. Its
         dependents are compiled from their real locations -- staging them too
         would hide a dependent that is itself unsaved, and tier 2 already marks
@@ -1585,7 +1586,7 @@ begin
   end;
 
   try
-    RawBytes:= EnsureUtf8Bytes(TFile.ReadAllBytes(SourcePath));
+    RawBytes:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(SourcePath));
   except
     on E: Exception do
     begin

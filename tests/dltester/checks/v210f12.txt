@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210f12ModelTest.AddBecomesAdd
+TDLV210f12ModelTest.FormAddQuotesTheArgument
+TDLV210f12ModelTest.FormLocksStartingRowsAndResets
+TDLV210f12ModelTest.FormRefusalInBanner
+TDLV210f12ModelTest.FormReorderRunsOrder
+TDLV210f12ModelTest.FormTwoChangesRunNothing
+TDLV210f12ModelTest.OnlyOneOperationAndValidAdd
+TDLV210f12ModelTest.ParsesSignatures
+TDLV210f12ModelTest.PicksTheRoutine
+TDLV210f12ModelTest.RemoveBecomesRemove
+TDLV210f12ModelTest.ReorderBecomesOrder
+TDLV210f12ModelTest.RowButtonsFollowTheOperation
+TDLV210f12PreviewTest.AddPreviewsHunksAndWritesNothing
+TDLV210f12PreviewTest.PreviewIsWhatApplyWrites
+TDLV210f12PreviewTest.RefusalIsAPreviewWithCode
+TDLV210f12PreviewTest.ReorderAndRemovePreview

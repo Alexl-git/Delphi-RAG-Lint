@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230Small23aTest.Document_WarnsThatLibraryDbIsIgnored
+TDLV230Small23aTest.LspStatsTool_IsListedWithAClosedSchema
+TDLV230Small23aTest.LspStatsTool_RefusesWhatItCannotAnswer
+TDLV230Small23aTest.LspStatsTool_ReportsAndWritesNothing
+TDLV230Small23aTest.ReadOnlyOpen_ReadOnlyAttributeIndex
+TDLV230Small23aTest.ReadOnlyOpen_WalIndexWithoutShm

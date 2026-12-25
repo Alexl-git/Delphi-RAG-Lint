@@ -16,6 +16,8 @@ unit DRagLint.Diagnostics.NamingChecks;
                             of Prefix_Name constants is exempt -- see ConstFamilyPrefix.
     local-var-casing      : local variable name must match LocalCase. 1-char
                             names (i, j, k) are EXEMPT -- see the emit site.
+                            lName is accepted in a unit whose locals wear the
+                            l prefix as a rule -- see DropHouseLocals.
     local-field-prefix    : local variable wears the field (or param) prefix,
                             so it reads as an object field and is not one.
                             Split out of local-var-casing 2026-08-10.
@@ -74,6 +76,8 @@ type
     /// component dump, since that is written into the implicit-first section.
     /// local-var-casing fires only for variables declared inside a defProc body
     /// (not unit-level var sections or class fields).
+    /// An l prefix (lName) is accepted in a unit where at least three locals and
+    /// three quarters of all of them wear it; another lower-case local still fires.
     /// const-casing is silent on two or more constants of the file that share a
     /// PascalCase prefix (InspStatus_Done, InspStatus_Failed) while const_case
     /// allows PascalCase; a lone Max_Items still fires. type-name-prefix accepts a
@@ -106,6 +110,10 @@ implementation
 uses
   TreeSitter,
   DRagLint.Diagnostics.ParseCache;
+
+const
+  LOCAL_CASE_MSG_START = 'Local variable "';
+  HOUSE_LOCAL_PREFIX   = 'l';
 
 { Returns True when AName carries APrefix (matched case-SENSITIVELY) followed
   by an uppercase letter. An empty APrefix always returns False (disables the
@@ -771,6 +779,8 @@ var
   ConstFamilies: TDictionary<string, string>;
   { const-casing: family prefix of a reported constant, by its Findings index. }
   ConstFamilyOf: TDictionary<Integer, string>;
+  HouseLocals  : Integer; { locals of the unit that wear the l prefix: lName }
+  OtherLocals  : Integer; { its other locals of two letters or more }
 
   function NodeStr(const N: TTSNode): string;
   var
@@ -878,6 +888,15 @@ var
     Result:= StartsText('record', S);
   end;
 
+  { 2.7: True when a declType declares an enumeration, `(clRed, clGreen)`. }
+  function TypeNodeIsEnum(const ATypeNode: TTSNode): Boolean;
+  begin
+    if ATypeNode.NodeType = 'declEnum' then Exit(True);
+    for var LIndex: Integer:= 0 to ATypeNode.NamedChildCount - 1 do
+      if ATypeNode.NamedChild(LIndex).NodeType = 'declEnum' then Exit(True);
+    Result:= False;
+  end;
+
   { True for a type name that mirrors an external C/Win32 header --
     ALL-CAPS with underscores (RM_PROCESS_INFO, LOGFONTW). Renaming these
     breaks the correspondence with the API they map, so the T-prefix
@@ -914,6 +933,19 @@ var
   begin
     for I:= Findings.Count - 1 downto 0 do
       if ConstFamilyOf.TryGetValue(I, Prefix) and (ConstFamilies[Prefix] = '') then Findings.Delete(I);
+  end;
+
+  { FPHARV27-B: the l prefix is the house style of a unit when at least three locals and three quarters of all of them
+    wear it: its lName findings go. One lStray among PascalCase names stays, and so does badName in the house unit. }
+  procedure DropHouseLocals;
+  const
+    MIN_HOUSE_LOCALS = 3;
+    OTHERS_PER_HOUSE = 3; { three house names for each other one = three quarters }
+  begin
+    if (HouseLocals < MIN_HOUSE_LOCALS) or (OtherLocals * OTHERS_PER_HOUSE > HouseLocals) then Exit;
+    for var I: Integer:= Findings.Count - 1 downto 0 do
+      if SameText(Findings[I].RuleId, 'local-var-casing') and StartsStr(LOCAL_CASE_MSG_START, Findings[I].Message)
+        and HasPrefix(Copy(Findings[I].Message, Length(LOCAL_CASE_MSG_START) + 1), HOUSE_LOCAL_PREFIX) then Findings.Delete(I);
   end;
 
   { Remember a const/var declaration for confusable-identifier. }
@@ -1435,6 +1467,11 @@ var
               EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Interface', TypeName, ANaming.InterfacePrefix));
           end
+          else if TypeNodeIsEnum(TypeNode) then
+          begin
+            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) and (UpperCase(TypeName) <> TypeName) { WSACOMPLETIONTYPE mirrors a C header } then
+              EmitAt(NameNode, 'type-name-prefix', TypePrefixFindingMessage('Enumeration', TypeName, ANaming.ClassPrefix));
+          end
           else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.PointerPrefix)))
             and not IsPointerNamedAfterTarget(TypeName, TypeNode) then EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Pointer type', TypeName, ANaming.PointerPrefix));
@@ -1809,6 +1846,8 @@ var
               local is reported ONLY as local-field-prefix, never also as a
               casing violation, so one declaration never draws two findings for
               what a reader will fix with one rename. }
+            if HasPrefix(VarName, HOUSE_LOCAL_PREFIX) then Inc(HouseLocals)
+            else if Length(CaseStem) > 1 then Inc(OtherLocals);
             if HasFieldPfx or HasParamPfx then
               EmitAt(VarNameId, 'local-field-prefix',
                 Format('Local variable "%s" carries the "%s" %s prefix -- that prefix is reserved for %s, so a local wearing it reads as one',
@@ -1818,7 +1857,7 @@ var
                    IfThen(HasFieldPfx, 'object fields', 'parameters')]))
             else if CasingBad then
               EmitAt(VarNameId, 'local-var-casing',
-                Format('Local variable "%s" should be %s', [VarName, ANaming.LocalCase]));
+                Format(LOCAL_CASE_MSG_START + '%s" should be %s', [VarName, ANaming.LocalCase]));
           end;
           EmitShortHungarian(VarNameId, VarName);
         end;
@@ -1849,12 +1888,16 @@ begin
   InExplicitSection         := False; { root and class-body level = implicit-first section }
   InPrivateSection          := False; { ... which is never private, so F is not required there }
   InProcBody                := False; { not inside a routine body at the root level }
+  InRecordDecl              := False;
+  HouseLocals               := 0;
+  OtherLocals               := 0;
   CurSectionSkipsMethodCase := False; { root-level routines are always checked }
   DfmLoaded := False;
   IsTypeLibraryUnit:= IsTypeLibraryImport(AFile, Src);
   try
     Visit(PF.Tree.RootNode);
     DropConstFamilies;
+    DropHouseLocals; { after DropConstFamilies, which goes by the index of a finding }
     Raw:= Findings.ToArray + ConfusableFindings(AFile, Decls.ToArray);
   finally
     Findings.Free;

@@ -1,0 +1,184 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170aiCyclefixHardcastMulticlassDccTest.T170aiCyclefixHardcastMulticlassDccCheck
+	.m1.0 the untouched copy builds, its stdout shows the case ran
+	.m1.1 planned by member hand-over, interfaces IDemoGageAuxSurface + IDemoGagePortSurface, no refusal
+	.m1.2 --fix --apply: exit 0, no refusal
+	.m1.3 the applied copy builds (independent msbuild); stdout + stderr byte-identical
+	.m1.4 the consumer code names no class of the edge
+	.m1.5 no cycle after a re-index
+	.m2.0 the untouched copy builds, its stdout shows the case ran
+	.m2.1 planned by member hand-over, interfaces IDemoGageAuxSurface + IDemoGagePortSurface, no refusal
+	.m2.2 --fix --apply: exit 0, no refusal
+	.m2.3 the applied copy builds (independent msbuild); stdout + stderr byte-identical
+	.m2.4 the consumer code names no class of the edge
+	.m2.5 no cycle after a re-index
+	.m3.0 the untouched copy builds, its stdout shows the case ran
+	.m3.1 planned by member hand-over, interfaces IDemoGagePortSurface, no refusal
+	.m3.2 --fix --apply: exit 0, no refusal
+	.m3.3 the applied copy builds (independent msbuild); stdout + stderr byte-identical
+	.m3.4 the consumer code names no class of the edge
+	.m3.5 no cycle after a re-index
+	.n1 a hard cast with no member after it still refuses (type-cast), nothing planned
+	.pc1a the applied copy holds an Aux Note getter
+	.pc1b the broken getter builds and its stdout DIFFERS
+@TDLT170aiCyclefixHubsurfaceDccTest.T170aiCyclefixHubsurfaceDccCheck
+	.a0 control: no bare use -> no AsForm on the surface, no P4 line
+	.a1 P4: Assigned(HubMainForm) -> Assigned(HubMainHub), 3 rewritten, the group breaks   (RED on 1.48.0: bare-use)
+	.a2.1 P4: 2 bare values through HubMainHubAsForm, AsForm: TComponent on the surface, the group breaks   (RED on 1.48.0: bare-use)
+	.a2.2 --apply with the bare uses: both copies build, stdout byte-identical (owner THubMain)
+	.a2.3 spoke C: Assigned(HubMainHub), HubMainHubAsForm twice, uses HubMain.Hub only; HubMain implements HubGetAsForm
+	.a2.4 no cycle after a re-index
+	.d1 default, a knot R3 refuses: no note, byte-identical to --no-hub-surface (its Fix it commands minus the flag)
+	.d2 default, a hub group R3 plans but cannot break (control: --hub-surface shows "the group stays"): the planner's plan, byte-identical to --no-hub-surface (its Fix it commands minus the flag)
+	.d3 --hub-surface with --no-hub-surface: exit 2
+	.d4 --plan --apply without --hub-surface writes nothing
+	.h0 control: --plan --no-hub-surface prints no R3 block, the planner's own plan
+	.h0b default: --plan asks R3 first -- the hub group gets R3 in place of Part A, and the way back is named   (RED on 1.50.0: the planner's plan)
+	.h1.1 exit 0
+	.h1.2 the R3 block names the surface
+	.h1.3 IHubMainHub in the new unit HubMain.Hub, global HubMainHub
+	.h1.4 4 members: Log read-only, Counter read/write, Note + Ready methods
+	.h1.5 3 spokes rewritten, 0 refused
+	.h1.6 3 edges cut
+	.h1.7 prediction: the group breaks
+	.h1.8 the interface text: property Log read-only, Counter read/write, Note with its default
+	.h1.9 dry run: nothing written
+	.h2.0 untouched copy builds
+	.h2.1 --apply: exit 0, written
+	.h2.2 the applied copy builds (independent msbuild)
+	.h2.3 stdout is byte-identical to the untouched build
+	.h2.4 HubSpokeB: receivers rewritten, comment and string literal untouched, uses HubMain.Hub only
+	.h2.5 HubSpokeC: a lower-case receiver is rewritten too
+	.h2.6 HubMain: heritage, interface uses, hand-over
+	.h2.7 backups written
+	.h2.8 HubSpokeA: Inc / Dec on an Integer field become assignments through the surface
+	.h3 no cycle after a re-index
+	.n1 with HubMainForm do refuses that spoke (with-member), 2 others rewritten, the group stays
+	.n1b FreeAndNil(HubMainForm): member-write, passed by reference
+	.n2 a write to a designer field: member-write
+	.n3 Inc(HubMainForm.Mark) on a Char: member-write, var parameter
+	.n5 an ancestor member (Tag): refused member-unsupported, only spoke A refused
+	.n6 a two-unit knot: not-hub-shaped (2 hubs), exit 1, nothing written
+	.p1 a spoke calling a hub routine: HubStamp inverted (R1), 3 cut, the group breaks   (RED on 1.48.0: kept by HubStamp)
+	.p2.1 --apply with the routine: exit 0, untouched + applied copies build
+	.p2.2 stdout byte-identical, the stamp still printed through the pointer
+	.p2.3 spoke C calls the pointer and uses HubMain.Hub only; HubMain assigns it in initialization
+	.p2.4 no cycle after a re-index
+	.p3 control: a call from the spoke's initialization keeps the edge (init-order), the group stays
+	.p4 control: a routine whose signature names a class of the cycle is refused signature-in-cycle and keeps its spoke's edge
+	.p5 with the library: TComponent.Tag (property, rw) and HasParent (method) are on the surface, 0 refused   (RED on 1.48.0: member-unsupported)
+	.p6 --apply with the ancestor members: both copies build, stdout byte-identical
+	.q1 --plan --hub-surface: the playbook header, the P1 hub block and R3 for the hub group, no Part A for it   (RED on 1.48.0: R3 only, no playbook)
+	.q2 control: a knot R3 refuses gets the note and the planner's own plan
+	.q3 --causes --format json --hub-surface: the fix object is R3's (part r3, available, 3 cut edges, its commands)   (RED on 1.48.0: exit 2)
+	.q4 control: without --hub-surface the fix object is the planner's (default unchanged)
+	.q5 --format json --hub-surface without --causes: exit 2
+@TDLT170aiCyclefixInstmethodDccTest.T170aiCyclefixInstmethodDccCheck
+	.0 the untouched copy builds
+	.1 the untouched program runs the DESCENDANT Reset and the override GetNamePath
+	.2 planned (exit 0) by member hand-over, the methods carried
+	.3 the follower applies cycle 1 (exit 0)
+	.4 the cycle is gone after a re-index
+	.5 the followed copy builds (BUILD_EXITCODE=0, no error E / fatal F)
+	.6 its stdout is byte-identical to the untouched build's (the override still runs)
+	.pc0 the interface line was removed
+	.pc1 it does NOT compile (the build check has teeth; Reset binds through the interface)
+@TDLT170aiCyclefixIntfMoveDownTest.T170aiCyclefixIntfMoveDownCheck
+	.code ctl the index records no use of BetaLimit in Alpha.pas
+	.code ctl the {BAD} marker is in Alpha.pas
+	.code indexed
+	.code r1 alpha -> beta is refused unresolved-edge
+	.code r2 the refusal names BetaLimit
+	.code r3 the refusal names line <line>
+	.comment d1 no unresolved-edge refusal
+	.comment d10 it prints what the untouched copy prints
+	.comment d2 no refusal at all
+	.comment d3 the plan says: **move** it from the interface uses to the implementation uses
+	.comment d4 the untouched copy builds
+	.comment d5 the follower applies cycle 1 (exit 0)
+	.comment d6 Alpha's interface uses no longer names Beta
+	.comment d7 Alpha's implementation uses Beta: True
+	.comment d8 an implementation-only group remains
+	.comment d9 the followed copy builds
+	.comment indexed
+	.comment-after indexed
+	.move d1 no unresolved-edge refusal
+	.move d10 it prints what the untouched copy prints
+	.move d2 no refusal at all
+	.move d3 the plan says: **move** it from the interface uses to the implementation uses
+	.move d4 the untouched copy builds
+	.move d5 the follower applies cycle 1 (exit 0)
+	.move d6 Alpha's interface uses no longer names Beta
+	.move d7 Alpha's implementation uses Beta: True
+	.move d8 an implementation-only group remains
+	.move d9 the followed copy builds
+	.move indexed
+	.move-after indexed
+	.remove d1 no unresolved-edge refusal
+	.remove d10 it prints what the untouched copy prints
+	.remove d2 no refusal at all
+	.remove d3 the plan says: **remove** it from the interface uses
+	.remove d4 the untouched copy builds
+	.remove d5 the follower applies cycle 1 (exit 0)
+	.remove d6 Alpha's interface uses no longer names Beta
+	.remove d7 Alpha's implementation uses Beta: False
+	.remove d8 no group remains
+	.remove d9 the followed copy builds
+	.remove indexed
+	.remove-after indexed
+@TDLT170aiCyclefixMetaclassValueDccTest.T170aiCyclefixMetaclassValueDccCheck
+	.k1 without the value use the plan cuts an edge and names no MvApp.pas:20 refusal
+	.k2 the value passed in MvApp's initialization: refused init-order, no metaclass hand-over
+	.m0.1 the untouched fixture builds
+	.m0.2 it prints [mv] TMvJob
+	.m1 cycles finds mvjob <-> mvapp
+	.m2.1 the plan cuts mvapp -> mvjob by metaclass hand-over
+	.m2.2 the leaf declares MvJobClass: TPersistentClass and uses System.Classes
+	.m3.1 --fix --apply: exit 0 (the dcc gate passed)
+	.m3.2 MvApp passes MvJobClass and no longer uses MvJob
+	.m3.3 the applied copy builds (independent msbuild)
+	.m3.4 stdout byte-identical to the untouched build
+	.m3.5 no cycle after a re-index
+	.pc1a it still compiles
+	.pc1b its stdout DIFFERS (the compare has teeth)
+@TDLT170aiCyclefixPartAllTest.T170aiCyclefixPartAllCheck
+	.a: Part B cuts demoaudit->democonfig
+	.a: cycles on the re-indexed DB: group 1 gone, 2 groups left
+	.a: cycles[] has 2 iterations
+	.a: document is cycle-fix/1, mode apply, part all
+	.a: every iteration wrote files, compiled ok and verified
+	.a: exit 0
+	.a: iteration 1 is Part A
+	.a: iteration 2 is Part B
+	.a: iterations = 2
+	.a: ok = true, exit_code 0
+	.b: exit 0, 1 iteration, verified
+	.c: exit 0, 1 iteration, verified
+	.c: final cycles prints "No circular unit dependencies found."
+	.d: SCORE: PASS 4/4
+	.d: iteration 1 of (a) wrote the same files as the single Part A apply
+	.d: setup: the Part A apply (one iteration) exit 0
+	.e: exit 2
+	.e: names --apply and the stale line numbers
+	.e: nothing written
+	.f: cycles[] holds the failing iteration only, rolled back
+	.f: exit 1
+	.f: refusal compile-error
+	.f: stopped says iteration 1 ended
+	.f: tree byte-identical
+	.g: cycles[0] verdict refused, nothing written
+	.g: exit 1
+	.g: tree byte-identical
+	.h: error says the loop could not continue
+	.h: exit 2, not the planted success
+	.h: no iteration was recorded from the stale file
+	.h: tree byte-identical
+	.i: cycles[] holds a synthetic refused entry with the refusal
+	.i: exit 1 (the child's code)
+	.j: error names the empty child
+	.j: exit 2
+	.k: exit 1
+	.k: stopped = no edge is cuttable, after 1 iteration
+	.k: the child got both --library-db and --rules-dir
+	.setup: demo indexed

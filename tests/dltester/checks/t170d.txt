@@ -1,0 +1,67 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170dBkCols2Test.T1BkCols2Check
+	.C (cp1252) deprecated-rtl-function line 40 at 38-54
+	.C (cp1252) deprecated-rtl-function line 41 at 32-48
+	.C (cp1252) empty-except line 34 at 13-19
+	.C (cp1252) empty-except line 35 at 7-13
+	.C (cp1252) multiple-statements-per-line line 32 at 17-25
+	.C (cp1252) multiple-statements-per-line line 33 at 11-19
+	.C (cp1252) raise-in-finally line 24 at 11-16
+	.C (cp1252) raise-in-finally line 28 at 5-10
+	.C (cp1252) unused-local line 18 at 9-16
+	.C (cp1252) unused-local line 19 at 3-10
+	.C (cp1252) used-before-assignment line 30 at 14
+	.C (cp1252) used-before-assignment line 31 at 8
+	.C (cp1252) with-statement line 30 at 9-25
+	.C (cp1252) with-statement line 31 at 3-19
+	.C (utf8) deprecated-rtl-function line 40 at 38-54
+	.C (utf8) deprecated-rtl-function line 41 at 32-48
+	.C (utf8) empty-except line 34 at 13-19
+	.C (utf8) empty-except line 35 at 7-13
+	.C (utf8) multiple-statements-per-line line 32 at 17-25
+	.C (utf8) multiple-statements-per-line line 33 at 11-19
+	.C (utf8) raise-in-finally line 24 at 11-16
+	.C (utf8) raise-in-finally line 28 at 5-10
+	.C (utf8) unused-local line 18 at 9-16
+	.C (utf8) unused-local line 19 at 3-10
+	.C (utf8) used-before-assignment line 30 at 14
+	.C (utf8) used-before-assignment line 31 at 8
+	.C (utf8) with-statement line 30 at 9-25
+	.C (utf8) with-statement line 31 at 3-19
+	.C0 (cp1252): lint --json answered
+	.C0 (utf8): lint --json answered
+	.D line 3 dfm-type at 20-26: TLabel after the non-ASCII object name
+	.D line 4 dfm-prop at 15-20: non-ASCII string value ends at its character column
+	.D line 6 dfm-type at 16-23: control: TButton on an ASCII line
+	.F deprecated-rtl-function: the non-ASCII line and its ASCII twin are both fixed
+	.F deprecated-rtl-function: the non-ASCII text survives
+	.F multiple-statements-per-line: the non-ASCII line and its ASCII twin are both fixed
+	.F multiple-statements-per-line: the non-ASCII text survives
+	.H1 the read after non-ASCII text (hoMain.pas:44) is at character column 15
+	.H2 @GCfg after non-ASCII text in a UTF-8 .dpr is an address-of writer at character column 17
+@TDLT170dOpaqueToAnalysisTest.T1OpaqueCheck
+	.control: the --library-db index stored external_target rows
+	.exactly three findings
+	.finding sits on the implementation line
+	.library index exits 0
+	.lint <file> --library-db: the same three findings
+	.message names the opaque calls
+	.message states the numbers (6 of 7)
+	.message states what is blind
+	.negative: OFF by default in a plain lint-all
+	.negative: every Quiet* routine silent
+	.negative: no library index -> silent
+	.positive: --enable turns it on
+	.positive: HitLocalInWith fires (project-typed local in a with, FP-F2)
+	.positive: TWorker.HitAtThreshold fires (3 of 5)
+	.positive: TWorker.HitOpaque fires
+	.project index exits 0
+	.severity is info
+	.stored external_target: HitOpaque + HitAtThreshold (a library-aware index types and resolves HitLocalInWith)
+@TDLT170dParseCacheProfileResolverTest.T1ProfileResolverCheck
+	.SETUP project index built
+	.a uUnit.pas: 0 parser-error (active Debug config)
+	.b uLoose.pas: >= 1 parser-error (POSITIVE CONTROL)
+	.c --no-preprocess: >= 1 parser-error (SETUP)
+	.d with-statement on line 26

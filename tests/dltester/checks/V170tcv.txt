@@ -1,0 +1,80 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV170tcvOutputFileEncodingTest.T1OutputFileEncodingCheck
+	.butterfly json --output [ascii] : 7-bit ASCII
+	.butterfly json --output [ascii] : carries the \uXXXX escape (positive control)
+	.butterfly json --output [ascii] : non-empty
+	.butterfly json --output [default] : 7-bit ASCII
+	.butterfly json --output [default] : carries the \uXXXX escape (positive control)
+	.butterfly json --output [default] : non-empty
+	.butterfly json --output [utf16] : UTF-16LE bytes of the name
+	.butterfly json --output [utf16] : no BOM
+	.butterfly json --output [utf16] : non-empty
+	.butterfly json --output [utf8] : UTF-8 bytes of the name
+	.butterfly json --output [utf8] : no BOM
+	.butterfly json --output [utf8] : no \uXXXX escape (negative control)
+	.butterfly json --output [utf8] : non-empty
+	.butterfly text --output [ascii] : 7-bit ASCII
+	.butterfly text --output [ascii] : carries the \uXXXX escape (positive control)
+	.butterfly text --output [ascii] : non-empty
+	.butterfly text --output [default] : 7-bit ASCII
+	.butterfly text --output [default] : carries the \uXXXX escape (positive control)
+	.butterfly text --output [default] : non-empty
+	.butterfly text --output [utf16] : UTF-16LE bytes of the name
+	.butterfly text --output [utf16] : no BOM
+	.butterfly text --output [utf16] : non-empty
+	.butterfly text --output [utf8] : UTF-8 bytes of the name
+	.butterfly text --output [utf8] : no BOM
+	.butterfly text --output [utf8] : no \uXXXX escape (negative control)
+	.butterfly text --output [utf8] : non-empty
+	.sql --output --output [ascii] : 7-bit ASCII
+	.sql --output --output [ascii] : carries the \uXXXX escape (positive control)
+	.sql --output --output [ascii] : non-empty
+	.sql --output --output [default] : 7-bit ASCII
+	.sql --output --output [default] : carries the \uXXXX escape (positive control)
+	.sql --output --output [default] : non-empty
+	.sql --output --output [utf16] : UTF-16LE bytes of the name
+	.sql --output --output [utf16] : no BOM
+	.sql --output --output [utf16] : non-empty
+	.sql --output --output [utf8] : UTF-8 bytes of the name
+	.sql --output --output [utf8] : no BOM
+	.sql --output --output [utf8] : no \uXXXX escape (negative control)
+	.sql --output --output [utf8] : non-empty
+@TDLV170tcvRecvProgramBlockTest.T1RecvProgramBlockCheck
+	.P1 App.dpr Application.Initialize -> external Vcl.Forms.TApplication.Initialize
+	.P2 App.dpr Application.Run -> external Vcl.Forms.TApplication.Run
+	.P3 uA.pas Application.Run -> external Vcl.Forms.TApplication.Run
+	.P4 CONTROL App.dpr MyApp.Run gets no library name
+	.P5 CONTROL App.dpr NoSuchHead.Run gets no library name
+	.V app index built
+	.V library index built
+	.V the sites were read
+@TDLV170tcvV166Gh30Test.T1Gh30Check
+	.control: TFoo.Bar --resolved answers 1, exit 0
+	.control: uncalled Lonely --resolved keeps the usages hint
+	.control: uncalled Lonely keeps the usages hint
+	.index exits 0
+	.unknown --json: stdout is []
+	.unknown Nope: exit 1
+	.unknown Nope: no usages --rw hint
+	.unknown Nope: says no symbol
+	.unknown TFoo.Barr --resolved: exit 1
+	.unknown TFoo.Barr --resolved: no usages --rw hint
+	.unknown TFoo.Barr --resolved: says no symbol
+	.unknown TFooo.Bar --resolved: exit 1
+	.unknown TFooo.Bar --resolved: no usages --rw hint
+	.unknown TFooo.Bar --resolved: says no symbol
+	.unknown TFooo.Bar: exit 1
+	.unknown TFooo.Bar: no usages --rw hint
+	.unknown TFooo.Bar: says no symbol
+@TDLV170tcvV167HostfixOptionalColumnsTest.T1HostfixOptionalColumnsCheck
+	.FindUsersOfUnit: unit-usage on the copy answers (no Field not found)
+	.GetUnitUsesForFile: find-unit on the copy answers (no Field not found)
+	.control: find-unit on the full index answers
+	.control: unit-usage on the full index lists PhA
+	.index exit 0
+	.the copy lost unit_uses.origin_path / include_line
+@TDLV170tcvV167Real167CaseRenameTest.T1Real167CaseRenameCheck
+	.C1 Station_Name -> STATION_NAME plans without "already exists"
+	.C2 positive control: Station_Name -> Other_Name (a different symbol) is refused
+	.C3 positive control: Station_Name -> OTHER_NAME (case-variant of a different symbol) is refused

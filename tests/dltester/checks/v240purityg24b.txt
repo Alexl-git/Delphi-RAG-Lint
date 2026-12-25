@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240purityg24bFileReadTest.V240purityg24bCheck
+	.index
+	.sesc_file_delete_fires
+	.sesc_file_query_silent
+	.sesc_file_readall_silent
+	.sesc_file_write_fires
+	.sesc_read_and_bump_fires
+	.sesc_rewrite_fires
+	.sesc_sql_read_silent
+	.sesc_stream_writer_fires
+	.sesc_text_reset_silent
+	.sum_file_delete_global
+	.sum_file_query_not_global
+	.sum_file_readall_not_global
+	.sum_file_write_global
+	.sum_read_and_bump_global
+	.sum_rewrite_global
+	.sum_sql_read_not_global
+	.sum_sysutils_deletefile_global
+	.sum_sysutils_forcedirectories_global
+	.sum_text_reset_not_global

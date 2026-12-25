@@ -1,0 +1,41 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240DesktopProfileTest.T1V240DesktopProfileCheck
+	.--taint-profile bogus: exit <> 0 and the error names the profile
+	.--taint-profile desktop: line 103 (FIRES) has 1 taint-command-injection
+	.--taint-profile desktop: line 108 (FIRES) has 1 taint-path-traversal
+	.--taint-profile desktop: line 40 (LOCAL) has 0 taint-command-injection
+	.--taint-profile desktop: line 48 (LOCAL) has 0 taint-command-injection
+	.--taint-profile desktop: line 56 (LOCAL) has 0 taint-command-injection
+	.--taint-profile desktop: line 64 (LOCAL) has 0 taint-command-injection
+	.--taint-profile desktop: line 72 (LOCAL) has 0 taint-command-injection
+	.--taint-profile desktop: line 77 (LOCAL) has 0 taint-command-injection
+	.--taint-profile desktop: line 82 (LOCAL) has 0 taint-path-traversal
+	.--taint-profile desktop: line 87 (LOCAL) has 0 taint-path-traversal
+	.--taint-profile desktop: line 95 (FIRES) has 1 taint-command-injection
+	.config desktop + --taint-profile strict: every LOCAL line fires again (the flag wins)
+	.config source row local + remote: exit <> 0 and the error names the row
+	.config taint.profile desktop: line 103 (FIRES) has 1 taint-command-injection
+	.config taint.profile desktop: line 108 (FIRES) has 1 taint-path-traversal
+	.config taint.profile desktop: line 40 (LOCAL) has 0 taint-command-injection
+	.config taint.profile desktop: line 48 (LOCAL) has 0 taint-command-injection
+	.config taint.profile desktop: line 56 (LOCAL) has 0 taint-command-injection
+	.config taint.profile desktop: line 64 (LOCAL) has 0 taint-command-injection
+	.config taint.profile desktop: line 72 (LOCAL) has 0 taint-command-injection
+	.config taint.profile desktop: line 77 (LOCAL) has 0 taint-command-injection
+	.config taint.profile desktop: line 82 (LOCAL) has 0 taint-path-traversal
+	.config taint.profile desktop: line 87 (LOCAL) has 0 taint-path-traversal
+	.config taint.profile desktop: line 95 (FIRES) has 1 taint-command-injection
+	.fixture index built
+	.fixture names 8 LOCAL and 3 FIRES lines
+	.strict (default): line 103 (FIRES) has 1 taint-command-injection
+	.strict (default): line 108 (FIRES) has 1 taint-path-traversal
+	.strict (default): line 40 (LOCAL) has 1 taint-command-injection
+	.strict (default): line 48 (LOCAL) has 1 taint-command-injection
+	.strict (default): line 56 (LOCAL) has 1 taint-command-injection
+	.strict (default): line 64 (LOCAL) has 1 taint-command-injection
+	.strict (default): line 72 (LOCAL) has 1 taint-command-injection
+	.strict (default): line 77 (LOCAL) has 1 taint-command-injection
+	.strict (default): line 82 (LOCAL) has 1 taint-path-traversal
+	.strict (default): line 87 (LOCAL) has 1 taint-path-traversal
+	.strict (default): line 95 (FIRES) has 1 taint-command-injection

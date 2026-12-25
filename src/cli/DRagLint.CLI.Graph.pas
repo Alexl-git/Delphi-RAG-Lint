@@ -95,6 +95,7 @@ function DoTodos(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
   System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils,
@@ -910,7 +911,7 @@ begin
     for FileName in Files do
     begin
       try
-        Lines:= TFile.ReadAllLines(FileName);
+        Lines:= TSourceFile.ReadAllLines(FileName);
       except  // dl:ok try-except-swallowed@69ff, bare-except@69ff -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
         Continue;
       end;

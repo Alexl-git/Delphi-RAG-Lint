@@ -1,0 +1,39 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTFp168FlowFpTest.T1Fp168FlowCheck
+	.idx: fires in MissedForeignFire
+	.idx: fires in OverReadFire
+	.idx: hint only in MapDomainHint
+	.idx: silent in CountInvariantSilent
+	.idx: silent in ExitCapSilent
+	.idx: silent in OverAllocSilent
+	.iof: fires in KeptThenDeleteFire
+	.iof: fires in KeptThenSubscriptFire
+	.iof: silent in KeptCheckedSilent
+	.iof: silent in KeptExitGuardSilent
+	.obr: fires in DefaultThenCaseElseFire
+	.obr: fires in DefaultThenIfElseFire
+	.obr: fires in DefaultThenNestedBothFire
+	.obr: fires in DefaultThenPlainFire
+	.obr: silent in DefaultThenCaseSilent
+	.obr: silent in DefaultThenEarlyReadSilent
+	.obr: silent in DefaultThenForSilent
+	.obr: silent in DefaultThenIfBlockSilent
+	.obr: silent in DefaultThenIfSilent
+	.obr: silent in DefaultThenNestedIfSilent
+	.obr: silent in DefaultThenTrySilent
+	.obr: silent in DefaultThenWhileSilent
+	.uba: fires in EnumCaseArmSkipsFire
+	.uba: fires in EnumCaseGapFire
+	.uba: fires in EnumCaseMissingFire
+	.uba: fires in EnumCaseRangeFire
+	.uba: fires in LoopFillOtherRangeFire
+	.uba: fires in LoopFillShadowFire
+	.uba: fires in NeverFilledFire
+	.uba: fires in ScalarFire
+	.uba: silent in EnumCaseFullSilent
+	.uba: silent in EnumCaseRaiseArmSilent
+	.uba: silent in EnumCaseScopedExitSilent
+	.uba: silent in LoopFillBlockSilent
+	.uba: silent in LoopFillNestedReadSilent
+	.uba: silent in LoopFillSilent

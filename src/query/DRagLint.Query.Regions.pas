@@ -162,6 +162,7 @@ function EnclosingRoutine(const ARegion: TRegionSpan; const ASymbols: TArray<TSy
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
     System.SysUtils
   , System.Classes
   , System.IOUtils
@@ -224,7 +225,7 @@ begin
   Result:= nil;
   if not TFile.Exists(AFileName) then Exit;
   try
-    Result:= FindRegions(TFile.ReadAllText(AFileName, TEncoding.Default));
+    Result:= FindRegions(TSourceFile.ReadAllText(AFileName, TEncoding.Default));
   except
     on E: Exception do
     begin
