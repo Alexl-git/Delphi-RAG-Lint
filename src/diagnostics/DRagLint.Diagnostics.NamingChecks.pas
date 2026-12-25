@@ -1001,7 +1001,7 @@ var
     tagPOINT, LPWSABUF), or the unit gives it the Delphi name in a second line (TWSAData = WSAData;). }
   function IsHeaderType(const AName: string): Boolean;
   begin
-    Result:= TRegEx.IsMatch(AName, '^(_[A-Za-z]|_*tag[A-Z]|LP[A-Z0-9]{2,}$)') or IsExternalSym(AName)
+    Result:= TRegEx.IsMatch(AName, '^(_+[A-Za-z]|_*tag[A-Z]|LP[A-Z0-9]{2,}$)') or IsExternalSym(AName)
       or TRegEx.IsMatch(TEncoding.ANSI.GetString(Src), '\b' + ANaming.ClassPrefix + '\w+\s*=\s*(type\s+)?' + TRegEx.Escape(AName) + '\s*;', [roIgnoreCase]);
   end;
 

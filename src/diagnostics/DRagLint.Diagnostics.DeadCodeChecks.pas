@@ -240,7 +240,7 @@ uses
 
 const
   { a routine body of one statement that raises, or calls a routine named Raise.. }
-  REFUSING_BODY_RX = '^begin\s*(raise\b[^;]*|(\w+\.)?Raise\w*\s*(\([^;]*\))?)\s*;?\s*end\s*;?\s*$';
+  REFUSING_BODY_RX = '^begin\s*(raise\b[^;]*|((\w+\.)?Raise\w*|Raise\w*\.\w+)\s*(\([^;]*\))?)\s*;?\s*end\s*;?\s*$';
   { commented-out-code (1.67 FP-F1): the start of a DB-RAD generator region, blanks removed (same reading as
     DRagLint.Lint.GeneratedCode). A routine holding one was written by the generator's template. }
   DB_RAD_REGION_MARK = '{$REGION''DB-RAD';
@@ -1656,7 +1656,8 @@ var
     var NameNode: TTSNode:= HdrNode.ChildByField('name');
     if not NameNode.IsNull then
     begin
-      FullName:= LowerCase(Trim(NodeStr(NameNode)));
+      { TBar.(* IFoo *)Started keeps a comment in its name node }
+      FullName:= LowerCase(Trim(TRegEx.Replace(NodeStr(NameNode), '\{[^}]*\}|\(\*[\s\S]*?\*\)', '')));
       DotPos:= LastDelimiter('.', FullName);
       BareName:= if DotPos > 0 then Copy(FullName, DotPos + 1, MaxInt) else FullName;
       if ContractMethods.ContainsKey(BareName) then Exit;
@@ -1720,6 +1721,8 @@ var
           if FANId.NodeType <> 'identifier' then Continue;
           if Integer(FANId.StartByte) >= FATyStart then Continue;
           if SameText(Trim(NodeStr(FANId)), 'Sender') then Exit;
+          { 2.8 PREC28-B: WorkBegin(ASender: TObject; ..) in the naming style of Indy }
+          if MatchText(Trim(NodeStr(FANId)), ['ASender', 'pSender']) and SameText(Trim(NodeStr(FATy)), 'TObject') then Exit;
           Break; { only check the first name identifier }
         end;
       end;
@@ -1782,6 +1785,10 @@ var
           if TRegEx.IsMatch(ParamName, '^[Aap]?(Dummy|Unused)', []) or SameText(ParamName, 'dummy') then Continue;
           { an asm block inside the body yields no identifiers: FLD X uses X }
           if TRegEx.IsMatch(NodeStr(BodyNode), '\basm\b[\s\S]*?\b' + ParamName + '\b', [roIgnoreCase]) then Continue;
+
+          { 2.8 PREC28-B: a branch of the body that this build leaves out reads it }
+          if TRegEx.IsMatch(TRegEx.Replace(TAstParseCache.InactiveText(AFile, Integer(ADefProc.StartPoint.Row) + 1, Integer(ADefProc.EndPoint.Row) + 1),
+            '//[^\r\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)', ' '), '\b' + ParamName + '\b', [roIgnoreCase]) then Continue;
 
           { Count = 1 means the name appears only in the header declaration (no
             uses in the body); count = 0 would be a grammar anomaly -- both are
