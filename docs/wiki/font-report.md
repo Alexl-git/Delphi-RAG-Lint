@@ -36,6 +36,20 @@ RAD Studio (or in VS Code, if you choose that at the top), and its text is the p
 page is also useful where no link works. RAD Studio opens a `.dfm` in the form designer, not at the line.
 The page is one file, fetches nothing, and follows the light or dark setting of your system.
 
+### In the DL Console
+
+The [DL Console](dl-console) shows the page in its window, for a Delphi 5 project too: open the project, go to the **Charts** tab,
+pick **Project: Fonts** and press **Show**. No index is needed. Select a font, then a unit; a click on a place opens the file.
+
+To land on the line, name your editor when you start the console:
+
+```
+dl-console.exe --project C:\Work\App.dpr --open-with "code -g {file}:{line}"
+```
+
+Without `--open-with` the file opens in the program Windows has for it, at the top. The line of a binary form is the line of its
+text form, so an editor that opens the binary file cannot show it.
+
 ## What is a place
 
 A place is where a font is **set**. A control with `ParentFont = True`, or an inherited control that takes

@@ -42,9 +42,10 @@ function ParseResultRows(const pText: string; out pSet: TDLResultSet): Boolean;
 /// <returns>The text from the first line that starts with '[' to the last ']'; '' when there is none.</returns>
 function JsonArrayIn(const pText: string): string;
 
-/// <summary>The page a graph --interactive run writes, so the console can open it.</summary>
+/// <summary>The page a graph --interactive or font-report --html run writes, so the console can open it.</summary>
 /// <param name="pArgs">The arguments after 'drag-lint', as the command box holds them.</param>
-/// <returns>The --output file of a graph command that has --interactive; '' for any other command or when no file is named.</returns>
+/// <returns>The --output file of a graph command that has --interactive, or of a font-report command that has --html; '' for any other
+/// command or when no file is named.</returns>
 /// <remarks>A path with spaces must be in double quotes, as the command box needs it anyway.</remarks>
 function GraphPageOf(const pArgs: string): string;
 
@@ -65,6 +66,8 @@ const
     ('types', 'type'), ('attributes', 'attribute'), ('events', 'event'), ('raises', 'raise'), ('handles', 'handle'), ('dfm_bindings', 'form'));
   VERB_GRAPH = 'graph';
   SWITCH_INTERACTIVE = '--interactive';
+  VERB_FONTS = 'font-report';
+  SWITCH_HTML = '--html';
   SWITCH_OUTPUT = '--output';
   FILE_KEYS: array[0..2] of string = ('path', 'file', 'file_path');  // find-callers has both: path is the full one, file the bare name
   LINE_KEYS: array[0..1] of string = ('start_line', 'line');
@@ -220,22 +223,29 @@ end;
 function GraphPageOf(const pArgs: string): string;
 var
   Tokens: TArray<string>;
+  PageSwitch: string;
   I: Integer;
-  Interactive: Boolean;
+  IsPage: Boolean;
 begin
   Result := '';
   Tokens := SplitArgs(pArgs);
-  if (Length(Tokens) = 0) or not SameText(Tokens[0], VERB_GRAPH) then
+  if Length(Tokens) = 0 then
     Exit;
-  Interactive := False;
+  if SameText(Tokens[0], VERB_GRAPH) then
+    PageSwitch := SWITCH_INTERACTIVE
+  else if SameText(Tokens[0], VERB_FONTS) then
+    PageSwitch := SWITCH_HTML
+  else
+    Exit;
+  IsPage := False;
   for I := 1 to High(Tokens) do
   begin
-    if SameText(Tokens[I], SWITCH_INTERACTIVE) then
-      Interactive := True
+    if SameText(Tokens[I], PageSwitch) then
+      IsPage := True
     else if SameText(Tokens[I], SWITCH_OUTPUT) and (I < High(Tokens)) then
       Result := Tokens[I + 1];
   end;
-  if not Interactive then
+  if not IsPage then
     Result := '';
 end;
 

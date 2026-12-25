@@ -352,7 +352,7 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "b1c524461bfdfe06a2b1528550e631f7140f8e21d918641aa6fd80e7428aa573",
+    "hash": "8abaefa72b25b4a39e796393c1d9f7ca0919ede1e7838b6d6b670aeee289fa43",
     "version": "2.6.0"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -576,7 +576,7 @@
     "version": "2.4.0"
   },
   "features/font-report.md": {
-    "hash": "ff888550e42de7092c4e2018ce72264331df7a3751d374920303ab1ca38a9a00",
+    "hash": "3ac994bb1827b5c998fb7482f94ab313c2d04148a7040020f40baaedd4ebab6f",
     "version": "2.6.0"
   },
   "features/form-no-ui-path.md": {
