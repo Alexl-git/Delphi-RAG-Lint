@@ -236,7 +236,7 @@ const
     '  for K:= 0 to High(pKeys) do',
     '    if (K <= High(pSet)) and not pSet[K] then',
     '      Missing:= Missing + [pKeys[K]];',
-    '  if Missing <> nil then',
+    '  if Assigned(Missing) then',
     '    raise EUndefinedKeyValue.Create(Format(''Key field(s) <%s> are not set. Cannot %s %s'',',
     '      [string.Join('', '', Missing), pWhat, FTableName]));',
     'end;',

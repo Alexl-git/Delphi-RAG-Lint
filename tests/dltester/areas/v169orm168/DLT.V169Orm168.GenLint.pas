@@ -78,7 +78,7 @@ type
     /// <summary>Owner ruling 1: param-name-prefix reports LintBad's `Obj` but none of the exempt names `Value`, `Source`
     /// and `Owner` LintBad also declares.</summary>
     [Test] procedure ParamNamePrefixSparesValueSourceOwner;
-    /// <summary>Owner ruling 6: every generated AssignTo copies through `var LDest:= Tmc<T>(pDest);` and no generated
+    /// <summary>Owner ruling 6: every generated AssignTo copies through `var LDest: Tmc<T>:= Tmc<T>(pDest);` and no generated
     /// unit holds a `with` statement.</summary>
     [Test] procedure AssignToCopiesThroughTypedLocal;
     /// <summary>v170 ORMGENLINT control: with the generator markers stripped, rtti-unavailable stays silent on uORMFIX (v240:
@@ -169,7 +169,7 @@ const
     '  GMissing:= GlobalContainer.Resolve<IDataService<ImcEMPTYFIX>>;'#13#10 +
     '  Writeln(Assigned(GService), Assigned(GObject), Assigned(GMissing));'#13#10'end.'#13#10;
   WITH_STATEMENT_RX = '(?im)^\s*with\s';
-  ASSIGNTO_LOCAL_RX = 'var LDest:= Tmc\w+\(pDest\);';
+  ASSIGNTO_LOCAL_RX = 'var LDest: Tmc\w+:= Tmc\w+\(pDest\);';
   COLUMN_COPY = ':= Self.f';
 
 function RunEngine(const pArgs: array of string; const pOutFile: string = ''): TDLProcResult;

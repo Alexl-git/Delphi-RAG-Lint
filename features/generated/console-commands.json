@@ -8446,7 +8446,7 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo seed-fb (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]",
+      "usage": "repo seed-fb (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]",
       "summary": "(fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)",
       "params": [
         {
@@ -8460,10 +8460,11 @@
         {
           "name": "--ddl",
           "arg": "<file.sql>[;...]",
-          "help": "DDL script file(s), separated by semicolons, run to create or refresh the schema.",
+          "help": "DDL script file(s), separated by semicolons; may be given more than once, every file is read (2.9).",
           "kind": "path-file",
           "required": true,
-          "alternative": true
+          "alternative": true,
+          "repeatable": true
         },
         {
           "name": "--repo",
@@ -8505,7 +8506,7 @@
           "required": true,
           "alternatives": [
             ["--connection"],
-            ["--ddl"]
+            ["--ddl", "--ddl"]
           ]
         },
         {
@@ -8531,7 +8532,7 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo refresh-schema (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]",
+      "usage": "repo refresh-schema (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...] [--ddl ...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]",
       "summary": "(re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)",
       "params": [
         {
@@ -8545,10 +8546,11 @@
         {
           "name": "--ddl",
           "arg": "<file.sql>[;...]",
-          "help": "DDL script file(s), separated by semicolons, run to create or refresh the schema.",
+          "help": "DDL script file(s), separated by semicolons; may be given more than once, every file is read (2.9).",
           "kind": "path-file",
           "required": true,
-          "alternative": true
+          "alternative": true,
+          "repeatable": true
         },
         {
           "name": "--repo",
@@ -8590,7 +8592,7 @@
           "required": true,
           "alternatives": [
             ["--connection"],
-            ["--ddl"]
+            ["--ddl", "--ddl"]
           ]
         },
         {

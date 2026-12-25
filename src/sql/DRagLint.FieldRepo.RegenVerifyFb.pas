@@ -135,6 +135,9 @@ const
   SQL_EXISTS = 'SELECT COUNT(*) FROM RDB$RELATIONS WHERE RDB$RELATION_NAME = :N';
   SLOT_COLUMNS = 1;
   SLOT_KEYS = 2;
+  { the none record of the table, and the condition of the rows left out of count and digest }
+  SLOT_NONE = 3;
+  SLOT_LEFT_OUT = 4;
   KIND_PK = 'PK';
   RELKIND_PERSISTENT = 'persistent';
 
@@ -183,7 +186,22 @@ begin
   Result := 'V' + IntToStr(Length(pField.AsString)) + ':' + pField.AsString;
 end;
 
-{ count + digest of one table; pSpec = [[table], columns, keys] }
+{ count of the rows a condition finds }
+function RowsWhere(pTransaction: TFDTransaction; const pTable, pCondition: string): Int64;
+var
+  VQuery: TFDQuery;
+begin
+  VQuery := NewQuery(pTransaction, 'SELECT COUNT(*) FROM ' + QuoteName(pTable) + ' WHERE ' + pCondition);
+  try
+    VQuery.Open;
+    Result := VQuery.Fields[0].AsLargeInt;
+    VQuery.Close;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+{ count + digest of one table; pSpec = [[table], columns, keys, none record or '', rows left out or ''] }
 function TableData(pTransaction: TFDTransaction; const pSpec: TArray<TArray<string>>): TRgTableData;
 var
   VQuery: TFDQuery;
@@ -199,7 +217,11 @@ begin
   SetLength(VCols, Length(pSpec[SLOT_COLUMNS]));
   for i := 0 to High(VCols) do
     VCols[i] := QuoteName(pSpec[SLOT_COLUMNS][i]);
+  if pSpec[SLOT_NONE][0] <> '' then
+    Result.NoneRows := RowsWhere(pTransaction, Result.Table, pSpec[SLOT_NONE][0]);
   VText := 'SELECT ' + (if Length(VCols) = 0 then '1' else string.Join(', ', VCols)) + ' FROM ' + QuoteName(Result.Table);
+  if pSpec[SLOT_LEFT_OUT][0] <> '' then
+    VText := VText + ' WHERE NOT (' + pSpec[SLOT_LEFT_OUT][0] + ')';
   if Length(pSpec[SLOT_KEYS]) > 0 then
   begin
     SetLength(VCols, Length(pSpec[SLOT_KEYS]));
@@ -400,6 +422,7 @@ var
   VLoad: TRgLoadEntry;
   VSrc, VTgt, VBoth, VKeys: TArray<string>;
   VName: string;
+  VNone: string;
 begin
   Result := nil;
   for VLoad in pLoads do
@@ -414,7 +437,25 @@ begin
     VKeys := PkOf(pTarget, VLoad.Table);
     if not AllIn(VKeys, VBoth) then
       VKeys := nil;
-    Result := Result + [[[VLoad.Table], VBoth, VKeys]];
+    { the source is asked for its none record only when it can have one }
+    VNone := if (VLoad.NoneKey <> '') and (VKeys <> nil) and (VLoad.From = RG_FROM_SOURCE) then VLoad.NoneKey else '';
+    Result := Result + [[[VLoad.Table], VBoth, VKeys, [VNone], ['']]];
+  end;
+end;
+
+{ the same for the target: its none record is counted, and left out of count and digest when the source has none }
+function TargetSpecs(const pSpecs: TArray<TArray<TArray<string>>>; const pLoads: TArray<TRgLoadEntry>;
+  const pSource: TRgDbFacts): TArray<TArray<TArray<string>>>;
+begin
+  SetLength(Result, Length(pSpecs));
+  for var i := 0 to High(pSpecs) do
+  begin
+    var VKey: string := pLoads[i].NoneKey;
+    var VOwn: string := VKey;
+    for var VData: TRgTableData in pSource.Data do
+      if (VData.Table = pLoads[i].Table) and (VData.NoneRows > 0) then
+        VOwn := '';
+    Result[i] := [pSpecs[i][0], pSpecs[i][SLOT_COLUMNS], pSpecs[i][SLOT_KEYS], [VKey], [VOwn]];
   end;
 end;
 
@@ -449,7 +490,7 @@ begin
       VTgtFacts.Schema := ReadSchema(VTarget);
       VSpecs := DigestSpecs(VLoads, VSrcFacts.Schema, VTgtFacts.Schema);
       VSrcFacts := ReadDbFacts(VSource, VSpecs);
-      VTgtFacts := ReadDbFacts(VTarget, VSpecs);
+      VTgtFacts := ReadDbFacts(VTarget, TargetSpecs(VSpecs, VLoads, VSrcFacts));
     finally
       VTarget.Free;
     end;

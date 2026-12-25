@@ -185,6 +185,7 @@ uses
   System.Generics.Collections,
   System.JSON,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-unit names (ORM_SERVER/CLIENT_BASE_UNIT) are one source the ORM generator and this unit share
+  DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmAdopt,
   DRagLint.FieldRepo.OrmPlanJson,
@@ -364,7 +365,7 @@ begin
     GenerateDIClientObjectStart(DITextClient);
     for T in Tables do
     begin
-      TblName:= T.Replace('$', '_');
+      TblName:= OrmIdentifier(T);
       { v162 ORMGEN5.2 D1: an untyped column refuses the table; it stays out of both DI lists }
       if RefuseTypeless(pRepo, T, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT, pSkipped) then
         Continue;

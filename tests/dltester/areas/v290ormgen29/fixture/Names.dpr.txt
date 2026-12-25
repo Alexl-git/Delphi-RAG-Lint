@@ -1,0 +1,212 @@
+program Names;
+
+{ saves, loads, copies and streams one row of each table of names.sql, whose names are no Delphi names or hide a name of the run-time library
+  Names.exe <fbclient.dll> <database file> <names.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, System.Rtti, System.TypInfo, System.DateUtils, Data.SqlTimSt, Data.FmtBcd, Vcl.Graphics,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage,
+  iHIDES, uHIDES, uHIDES_SERVER, iHIDES2, uHIDES2, uHIDES2_SERVER, iLENGTHS, uLENGTHS, uLENGTHS_SERVER, iPAIR, uPAIR, uPAIR_SERVER,
+  iOrder_line, uOrder_line, uOrder_line_SERVER, iZone_log, uZone_log, uZone_log_SERVER, iONE_BYTE, uONE_BYTE, uONE_BYTE_SERVER;
+
+var
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Rtti: TRttiContext;
+  Failed: Boolean;
+
+procedure Report(const pStep, pProblem: string);
+begin
+  Writeln(pStep, ': ', if pProblem = '' then 'ok' else 'FAILED ' + pProblem);
+  Failed:= Failed or (pProblem <> '');
+end;
+
+{ the columns of a row class: its own writable properties }
+function Columns(pRow: TObject): TArray<TRttiProperty>;
+begin
+  Result:= nil;
+  for var Prop: TRttiProperty in Rtti.GetType(pRow.ClassType).GetDeclaredProperties do
+    if Prop.IsWritable then
+      Result:= Result + [Prop];
+end;
+
+function Hex(pData: Pointer; pSize: Integer): string;
+begin
+  Result:= '';
+  for var I: Integer:= 0 to pSize - 1 do
+    Result:= Result + IntToHex(PByte(NativeInt(pData) + I)^, 2);
+end;
+
+function TextOf(pRow: TObject; pColumn: TRttiProperty): string;
+begin
+  var Value: TValue:= pColumn.GetValue(pRow);
+  case pColumn.PropertyType.TypeKind of
+    tkClass:
+      if Value.AsObject is TStrings then
+        Result:= TStrings(Value.AsObject).Text
+      else
+        Result:= Format('%d x %d', [(Value.AsObject as TPicture).Width, (Value.AsObject as TPicture).Height]);
+    tkDynArray: Result:= Hex(if Value.GetArrayLength = 0 then nil else Value.GetReferenceToRawArrayElement(0), Value.GetArrayLength);
+    tkRecord, tkMRecord: Result:= if Value.TypeInfo = TypeInfo(TBcd) then BcdToStr(Value.AsType<TBcd>) else Hex(Value.GetReferenceToRawData, Value.DataSize);
+    tkFloat: Result:= FloatToStrF(Value.AsExtended, ffFixed, 15, 6);
+  else
+    Result:= Value.ToString;
+  end;
+end;
+
+procedure Fill(pRow: TObject);
+const
+  FIRST = 40000;
+  MINUTES = 1440;
+  { a DATE column and a TIME column have the same type }
+  TIMES = ',TTIME,ENCODETIME,A_B_2,';
+  WIDTH = 3;
+begin
+  var Number: Integer:= 0;
+  for var Column: TRttiProperty in Columns(pRow) do
+  begin
+    Inc(Number);
+    var Handle: PTypeInfo:= Column.PropertyType.Handle;
+    if Handle = TypeInfo(string) then
+      Column.SetValue(pRow, 'v' + Number.ToString)
+    else if Handle = TypeInfo(Boolean) then
+      Column.SetValue(pRow, True)
+    else if Handle = TypeInfo(TDateTime) then
+      Column.SetValue(pRow, TValue.From<TDateTime>(if TIMES.Contains(',' + Column.Name + ',') then Number / MINUTES else FIRST + Number))
+    else if Handle = TypeInfo(TBytes) then
+      Column.SetValue(pRow, TValue.From<TBytes>([Number, 0, 255, 1, 2, 3, 4, 5]))
+    else if Handle = TypeInfo(TBcd) then
+      Column.SetValue(pRow, TValue.From<TBcd>(StrToBcd(Number.ToString + '.25', TFormatSettings.Invariant)))
+    else if Handle = TypeInfo(TSQLTimeStamp) then
+      Column.SetValue(pRow, TValue.From<TSQLTimeStamp>(DateTimeToSQLTimeStamp(FIRST + Number + 0.5)))
+    else if Handle = TypeInfo(TSQLTimeStampOffset) then
+      Column.SetValue(pRow, TValue.From<TSQLTimeStampOffset>(DateTimeToSQLTimeStampOffset(FIRST + Number + 0.5, 2, 0)))
+    else if Column.PropertyType.TypeKind = tkFloat then
+      Column.SetValue(pRow, TValue.FromVariant(Double(FIRST + Number)))
+    else if Column.PropertyType.TypeKind = tkClass then
+    begin
+      if Column.GetValue(pRow).AsObject is TStrings then
+        TStrings(Column.GetValue(pRow).AsObject).Text:= 'line ' + Number.ToString + sLineBreak + 'next'
+      else
+        (Column.GetValue(pRow).AsObject as TPicture).Bitmap.SetSize(WIDTH, WIDTH + 1);
+    end
+    else
+      Column.SetValue(pRow, TValue.FromOrdinal(Handle, 100 + Number));
+  end;
+end;
+
+{ '' = every column is equal; else the first that is not }
+function Difference(pRow, pOther: TObject): string;
+begin
+  Result:= '';
+  for var Column: TRttiProperty in Columns(pRow) do
+    if (Result = '') and (TextOf(pRow, Column) <> TextOf(pOther, Column)) then
+      Result:= Format('%s: %s <> %s', [Column.Name, TextOf(pRow, Column), TextOf(pOther, Column)]);
+end;
+
+procedure CopyColumns(pFrom, pInto: TObject; const pNames: string);
+begin
+  for var Column: TRttiProperty in Columns(pFrom) do
+    if (',' + pNames + ',').Contains(',' + Column.Name + ',') then
+      Column.SetValue(pInto, Column.GetValue(pFrom));
+end;
+
+type
+  TRowClass = class of TComponent;
+
+procedure Check(const pName, pKeys: string; pClass: TRowClass; const pSave, pLoad: TFunc<IMicObject, Boolean>);
+var
+  RowRef, CopyRef, LoadRef: IMicObject;
+begin
+  var Row: TComponent:= pClass.Create(nil);
+  Supports(Row, IMicObject, RowRef);
+  var Copied: TComponent:= pClass.Create(nil);
+  Supports(Copied, IMicObject, CopyRef);
+  Fill(Row);
+  Writeln(pName, ' columns ', Length(Columns(Row)));
+  var Stream: TMemoryStream:= TMemoryStream.Create;
+  try
+    Report(pName + ', written', RowRef.WriteTo(Stream).Msg);
+    Stream.Position:= 0;
+    Report(pName + ', read', CopyRef.ReadFrom(Stream).Msg + Difference(Row, Copied));
+    CopyRef:= nil;
+    Copied:= pClass.Create(nil);
+    Supports(Copied, IMicObject, CopyRef);
+    Stream.Clear;
+    Stream.WriteComponent(Row);
+    Stream.Position:= 0;
+    Stream.ReadComponent(Copied);
+    Report(pName + ', component', Difference(Row, Copied));
+  finally
+    Stream.Free;
+  end;
+  CopyRef:= nil;
+  Copied:= pClass.Create(nil);
+  Supports(Copied, IMicObject, CopyRef);
+  Copied.Assign(Row);
+  Report(pName + ', copied', Difference(Row, Copied));
+  Report(pName + ', saved', if pSave(RowRef) then '' else Log.TakeLastError);
+  Report(pName + ', saved again', if pSave(RowRef) then '' else Log.TakeLastError);
+  var Loaded: TComponent:= pClass.Create(nil);
+  Supports(Loaded, IMicObject, LoadRef);
+  CopyColumns(Row, Loaded, pKeys);
+  Report(pName + ', loaded', if pLoad(LoadRef) then Difference(Row, Loaded) else 'no row ' + Log.TakeLastError);
+end;
+
+procedure CheckAll;
+begin
+  var Hides: IDataService<ImcHIDES>:= TDataService_HIDES_SERVER.Create(Storage, LogRef);
+  Check('hides', 'ID', TmcHIDES, function(pRow: IMicObject): Boolean begin Result:= Hides.Save(pRow as ImcHIDES); end,
+    function(pRow: IMicObject): Boolean begin Result:= Hides.Load(pRow as ImcHIDES); end);
+  var Hides2: IDataService<ImcHIDES2>:= TDataService_HIDES2_SERVER.Create(Storage, LogRef);
+  Check('hides2', 'SETLENGTH', TmcHIDES2, function(pRow: IMicObject): Boolean begin Result:= Hides2.Save(pRow as ImcHIDES2); end,
+    function(pRow: IMicObject): Boolean begin Result:= Hides2.Load(pRow as ImcHIDES2); end);
+  var Lengths: IDataService<ImcLENGTHS>:= TDataService_LENGTHS_SERVER.Create(Storage, LogRef);
+  Check('lengths', 'LENGTH', TmcLENGTHS, function(pRow: IMicObject): Boolean begin Result:= Lengths.Save(pRow as ImcLENGTHS); end,
+    function(pRow: IMicObject): Boolean begin Result:= Lengths.Load(pRow as ImcLENGTHS); end);
+  var Pair: IDataService<ImcPAIR>:= TDataService_PAIR_SERVER.Create(Storage, LogRef);
+  Check('pair', 'X', TmcPAIR, function(pRow: IMicObject): Boolean begin Result:= Pair.Save(pRow as ImcPAIR); end,
+    function(pRow: IMicObject): Boolean begin Result:= Pair.Load(pRow as ImcPAIR); end);
+  var Line: IDataService<ImcOrder_line>:= TDataService_Order_line_SERVER.Create(Storage, LogRef);
+  Check('line', 'Id_no,Kind', TmcOrder_line, function(pRow: IMicObject): Boolean begin Result:= Line.Save(pRow as ImcOrder_line); end,
+    function(pRow: IMicObject): Boolean begin Result:= Line.Load(pRow as ImcOrder_line); end);
+  var Zone: IDataService<ImcZone_log>:= TDataService_Zone_log_SERVER.Create(Storage, LogRef);
+  Check('zone', 'Id', TmcZone_log, function(pRow: IMicObject): Boolean begin Result:= Zone.Save(pRow as ImcZone_log); end,
+    function(pRow: IMicObject): Boolean begin Result:= Zone.Load(pRow as ImcZone_log); end);
+  var OneByte: IDataService<ImcONE_BYTE>:= TDataService_ONE_BYTE_SERVER.Create(Storage, LogRef);
+  Check('one byte', 'K', TmcONE_BYTE, function(pRow: IMicObject): Boolean begin Result:= OneByte.Save(pRow as ImcONE_BYTE); end,
+    function(pRow: IMicObject): Boolean begin Result:= OneByte.Load(pRow as ImcONE_BYTE); end);
+end;
+
+begin
+  try
+    FormatSettings:= TFormatSettings.Invariant;
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    Connection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Storage:= TMicThreadStorage.Create(Connection);
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    CheckAll;
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Report('program', E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failed then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failed);
+end.

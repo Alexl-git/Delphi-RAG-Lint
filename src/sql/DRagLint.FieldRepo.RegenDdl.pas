@@ -72,6 +72,28 @@ function ByteLiteralModel(const pModel: TFbSchemaModel; out pChanges: TArray<str
 function BuildPhasedDdl(const pModel: TFbSchemaModel; pConstraintsLate: Boolean; const pRepoName: string;
   const pByteNotes: TArray<string>; const pNoneRecords: TArray<TNoneRecord> = nil): TArray<TRgDdlFile>;  // dl:ok default-parameter@d975 -- REVIEWED 2026-12-24 ORMNONE26: a trailing default keeps every earlier caller; nil means what they had
 
+type
+  /// <summary>One none record as regen-plan writes it (2.9).</summary>
+  TRgNoneInsert = record
+    /// <summary>The table, as the model spells it.</summary>
+    Table: string;
+    /// <summary>The condition that finds the record, e.g. "ID" = 0 AND "CODE" = 'N/A'.</summary>
+    KeyTest: string;
+    /// <summary>INSERT INTO .. SELECT .. FROM RDB$DATABASE WHERE NOT EXISTS (..): adds the record unless a loaded row has
+    /// its key.</summary>
+    Statement: string;
+  end;
+
+/// <summary>The none records for a database whose tables may be loaded already.</summary>
+/// <param name="pModel">regen-plan's TARGET model, after ByteLiteralModel.</param>
+/// <param name="pRecords">The none records in force.</param>
+/// <param name="pLeftOut">One line per record whose table is not in the model (its change was not selected, or the
+/// table is gone from the repository).</param>
+/// <returns>One entry per other record, in table order.</returns>
+/// <exception cref="ENoneRecordError">As BuildPhasedDdl, except for a table that is not in the model.</exception>
+function NoneRecordStatements(const pModel: TFbSchemaModel; const pRecords: TArray<TNoneRecord>;
+  out pLeftOut: TArray<string>): TArray<TRgNoneInsert>;
+
 implementation
 
 uses
@@ -370,11 +392,23 @@ begin
   end;
 end;
 
-{ the INSERT of one none record; pTable is the table as the model spells it }
-function NoneInsert(const pModel: TFbSchemaModel; const pRecord: TNoneRecord; const pTable: string): string;
+type
+  { the row of a none record, ready for an INSERT }
+  TNoneRow = record
+    { INSERT INTO "T" (columns) [OVERRIDING SYSTEM VALUE] }
+    Head: string;
+    { the values, comma separated }
+    Values: string;
+    { "K" = value AND .. }
+    KeyTest: string;
+  end;
+
+{ the row of one none record; pTable is the table as the model spells it }
+function NoneRow(const pModel: TFbSchemaModel; const pRecord: TNoneRecord; const pTable: string): TNoneRow;
 var
   VNames: TArray<string>;
   VValues: TArray<string>;
+  VTests: TArray<string>;
   VMissing: TArray<string>;
   VOverride: string;
 begin
@@ -397,13 +431,46 @@ begin
         RefuseNone(pTable, Format('the key column %s is %s; the key of a none record is 0 or ''N/A''', [VColumn.ColumnName, VValue]));
       if VColumn.Identity = fiAlways then
         VOverride := ' OVERRIDING SYSTEM VALUE';
+      if VIsKey then
+        VTests := VTests + [QuoteName(VColumn.ColumnName) + ' = ' + VValue];
       VNames := VNames + [QuoteName(VColumn.ColumnName)];
       VValues := VValues + [VValue];
     end;
   end;
   if VMissing <> nil then
     RefuseNone(pTable, 'NOT NULL column(s) without a value and without a default: ' + string.Join(', ', VMissing));
-  Result := Format('INSERT INTO %s (%s)%s VALUES (%s)', [QuoteName(pTable), string.Join(', ', VNames), VOverride, string.Join(', ', VValues)]);
+  Result.Head := Format('INSERT INTO %s (%s)%s', [QuoteName(pTable), string.Join(', ', VNames), VOverride]);
+  Result.Values := string.Join(', ', VValues);
+  Result.KeyTest := string.Join(' AND ', VTests);
+end;
+
+function NoneRecordStatements(const pModel: TFbSchemaModel; const pRecords: TArray<TNoneRecord>;
+  out pLeftOut: TArray<string>): TArray<TRgNoneInsert>;
+var
+  VInsert: TRgNoneInsert;
+begin
+  Result := nil;
+  pLeftOut := nil;
+  for var VTable: TFbTable in pModel.Tables do
+  begin
+    var VIndex: Integer := NoneRecordIndex(pRecords, VTable.Name);
+    if VIndex < 0 then
+      Continue;
+    var VRow: TNoneRow := NoneRow(pModel, pRecords[VIndex], VTable.Name);
+    VInsert.Table := VTable.Name;
+    VInsert.KeyTest := VRow.KeyTest;
+    VInsert.Statement := Format('%s SELECT %s FROM RDB$DATABASE WHERE NOT EXISTS (SELECT 1 FROM %s WHERE %s)', [VRow.Head, VRow.Values,
+      QuoteName(VTable.Name), VRow.KeyTest]);
+    Result := Result + [VInsert];
+  end;
+  for var VRecord: TNoneRecord in pRecords do
+  begin
+    var VFound: Boolean := False;
+    for VInsert in Result do
+      VFound := VFound or SameText(VInsert.Table, VRecord.Table);
+    if not VFound then
+      pLeftOut := pLeftOut + ['none record of ' + VRecord.Table + ': the new database has no such table'];
+  end;
 end;
 
 { one INSERT per record, in the order of the model's tables; a record whose table is not created is refused }
@@ -423,7 +490,10 @@ begin
   begin
     var VIndex: Integer := NoneRecordIndex(pRecords, VTable.Name);
     if VIndex >= 0 then
-      Result := Result + [NoneInsert(pModel, pRecords[VIndex], VTable.Name)];
+    begin
+      var VRow: TNoneRow := NoneRow(pModel, pRecords[VIndex], VTable.Name);
+      Result := Result + [Format('%s VALUES (%s)', [VRow.Head, VRow.Values])];
+    end;
   end;
 end;
 

@@ -100,6 +100,7 @@ type
   TOrmField = class
   private
     FFieldName: string;
+    FIdent: string;
     FVarType: string;
     FFieldAsType: string;
     FEnumType: string;
@@ -119,7 +120,7 @@ type
     function IsOctetsText: Boolean;
   public
     /// <summary>Builds a field from repository values.</summary>
-    /// <param name="pFieldName">FIELD_NAME, may contain '$'.</param>
+    /// <param name="pFieldName">FIELD_NAME, any name the database takes.</param>
     /// <param name="pVarType">VAR_TYPE (Delphi type of the property).</param>
     /// <param name="pFieldAsType">FIELD_AS_TYPE (TField accessor, e.g. AsInteger).</param>
     /// <param name="pEnumType">ENUMTYPE; used when pIsEnum is True.</param>
@@ -152,14 +153,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
-    /// <summary>FIELD_NAME with every '$' replaced by '_' (the Pascal identifier).</summary>
+    /// <summary>The column as a Delphi name: OrmColumnIdentifiers over the table (LoadTable), OrmIdentifier before that.</summary>
     /// <returns>The identifier form of the field name.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.EnumHandlerIdent (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitRowReads (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitSaveParams (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection1 (DRagLint.FieldRepo.OrmGen.pas) (+20 more)</para>
     /// <para>Calls: System.SysUtils.TStringHelper.Replace/2</para>
-    /// <para>Returns: FFieldName.Replace('$', '_')</para>
-    /// <para>Reads: FFieldName</para>
+    /// <para>Reads: FIdent</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.Create"/>
@@ -310,6 +310,8 @@ type
     FKeyGens: TList<string>;
     FHasGenerator: Boolean;
     FGenName: string;
+    { 2.9: the names came from a database, with its letters (DL_META schema_facts_version) }
+    FExactNames: Boolean;
     FLoadedTable: string;
     FGuidProvider: TFunc<TGUID>;
     FSaveForm: TOrmSaveForm;
@@ -634,7 +636,7 @@ type
     /// </remarks>
     function NewGuid: TGUID;
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
-    /// <returns><!-- drag-lint:auto -->string -- Observed: AName.Replace('$', '_').</returns>
+    /// <returns>OrmIdentifier(AName).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection17 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection19 (DRagLint.FieldRepo.OrmGen.pas) (+6 more)</para>
@@ -649,6 +651,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function GetFieldName(const AName: string): string; static;
+    /// <summary>The Delphi name of a column of the loaded table.</summary>
+    /// <param name="pColumn">FIELD_NAME.</param>
+    /// <returns>TOrmField.GetCurrentFieldName of that column; OrmIdentifier for a name the table does not have.</returns>
+    function FieldIdent(const pColumn: string): string;
+    /// <summary>Gives the loaded columns their Delphi names, all different.</summary>
+    procedure NameColumns;
     /// <param name="pKeyField"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->TOrmField -- Observed: F.</returns>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -1218,7 +1226,7 @@ type
     /// <summary>Loads the generator field list of one table (TableTools BuildFieldList):
     /// rows with FIELD_KIND = 1 ordered by FIELD_NAME, calculated and lookup rows left out;
     /// key fields = PRIMARY_KEY rows; a key with a SEQUENCE_NAME has generator
-    /// 'GEN_' + table + '_' + field.</summary>
+    /// 'GEN_' + table + '_' + field, or SEQUENCE_NAME itself when a name needs quotes (2.9).</summary>
     /// <param name="pTableName">Table name as stored in the repository.</param>
     /// <exception cref="EOrmGenError">The repository has no DL_FIELDS_INFO row at all for the table.</exception>
     /// <remarks>
@@ -1235,6 +1243,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadTable(const pTableName: string);
+    /// <summary>A name of the loaded table as it stands in SQL (2.9).</summary>
+    /// <param name="pName">The table or a column.</param>
+    /// <returns>OrmSqlName; small letters are kept with quotes only when the repository has captured the schema.</returns>
+    function SqlName(const pName: string): string;
     /// <summary>EscapeKeywordColumns with the columns of the loaded table.</summary>
     /// <param name="pCode">Generated lines, changed in place.</param>
     procedure EscapeKeywords(pCode: TStrings);
@@ -2743,6 +2755,7 @@ constructor TOrmField.Create(const pFieldName, pVarType, pFieldAsType, pEnumType
 begin
   inherited Create;
   FFieldName:= pFieldName;
+  FIdent:= OrmIdentifier(pFieldName);
   FVarType:= pVarType;
   FFieldAsType:= pFieldAsType;
   FEnumType:= pEnumType;
@@ -2764,7 +2777,7 @@ end;
 
 function TOrmField.GetCurrentFieldName: string;
 begin
-  Result:= FFieldName.Replace('$', '_');
+  Result:= FIdent;
 end;
 
 function TOrmField.IsOctetsText: Boolean;  // dl:ok method-order@aa72 -- REVIEWED 2026-12-24 SELFLZ26: beside the routines it works with
@@ -3011,7 +3024,7 @@ procedure TOrmGenerator.AddCheckedEnumRead(pCode: TStrings; const pIndent, pColu
 var
   Local: string;
 begin
-  Local:= 'Byte' + GetFieldName(pColumn);
+  Local:= 'Byte' + FieldIdent(pColumn);
   pCode.Add(Format('%svar %s: Byte:= %s;', [pIndent, Local, pSource]));
   pCode.Add(Format('%sif not (%s in [%s]) then', [pIndent, Local, ExplicitEnumBytes(pEnumType)]));
   pCode.Add(pIndent + '  ' + Format(ENUM_CHECK_RAISE, [FLoadedTable, pColumn, Local, pEnumType]));
@@ -3042,13 +3055,36 @@ end;
 
 class function TOrmGenerator.GetFieldName(const AName: string): string;
 begin
-  Result:= AName.Replace('$', '_');
+  Result:= OrmIdentifier(AName);
+end;
+
+function TOrmGenerator.FieldIdent(const pColumn: string): string;
+begin
+  for var Field: TOrmField in FFieldList do
+    if Field.FIELD_NAME = pColumn then
+      Exit(Field.GetCurrentFieldName);
+  Result:= OrmIdentifier(pColumn);
+end;
+
+procedure TOrmGenerator.NameColumns;
+var
+  Names: TArray<string>;
+begin
+  Names:= nil;
+  for var Field: TOrmField in FFieldList do
+    Names:= Names + [Field.FIELD_NAME];
+  Names:= OrmColumnIdentifiers(Names);
+  for var I: Integer:= 0 to High(Names) do
+    FFieldList[I].FIdent:= Names[I];
 end;
 
 function TOrmGenerator.LocateField(const pKeyField: string): TOrmField;
 var
   F: TOrmField;
 begin
+  for F in FFieldList do
+    if F.FIELD_NAME = pKeyField then
+      Exit(F);
   for F in FFieldList do
     if F.FIELD_NAME.ToLower = pKeyField.ToLower then
       Exit(F);
@@ -3092,6 +3128,11 @@ begin
   finally
     L.Free;
   end;
+end;
+
+function TOrmGenerator.SqlName(const pName: string): string;
+begin
+  Result:= OrmSqlName(pName, FExactNames);
 end;
 
 procedure TOrmGenerator.LoadTable(const pTableName: string);
@@ -3155,6 +3196,7 @@ begin
   FHasGenerator:= False;
   FGenName:= '';
   FLoadedTable:= pTableName;
+  FExactNames:= GetRepoMeta(FRepo, REPO_META_SCHEMA_FACTS_VERSION) <> '';
   if not FDomainBindsSet then
     DomainBinds:= LoadDomainBinds(FRepo);
   Q:= TFDQuery.Create(nil);
@@ -3190,7 +3232,9 @@ begin
         begin
           FKeyFields.Add(Field.FIELD_NAME);
           FKeyTypes.Add(Field.VAR_TYPE);
-          S:= 'GEN_' + pTableName + '_' + Field.GetCurrentFieldName;
+          { 2.9: a name that needs quotes: the sequence the repository has for the column, not one made of the two names }
+          S:= if IsPlainSqlName(pTableName, FExactNames) and IsPlainSqlName(Field.FIELD_NAME, FExactNames) then 'GEN_' + pTableName + '_' + Field.GetCurrentFieldName
+            else SqlName(Q.Fields[FC_SEQ].AsString.Trim);
           if Q.Fields[FC_SEQ].AsString.Trim <> '' then
           begin
             FKeyGens.Add(S);
@@ -3203,6 +3247,7 @@ begin
       end;
       Q.Next;
     end;
+    NameColumns;
   finally
     Q.Free;
   end;
@@ -3232,7 +3277,7 @@ begin
     Exit;
   end;
   FThin:= False;
-  TableId:= TableName0.Replace('$', '_');
+  TableId:= OrmIdentifier(TableName0);
   LoadTable(TableName0);
   UseFreshParamNames;
   UseFreshFieldNames;
@@ -3620,7 +3665,7 @@ var
   SectionCode : TStringList;
   Units       : TStringList;
 begin
-  TableId:= TableName0.Replace('$', '_');
+  TableId:= OrmIdentifier(TableName0);
   LoadTable(TableName0);
   UseFreshParamNames;
 
@@ -4292,13 +4337,13 @@ var
   ArgExpr   : string;
   FieldN    : string;
 begin
-  TableId:= TableName0.Replace('$', '_');
+  TableId:= OrmIdentifier(TableName0);
   FmtParts:= '';
   ArgParts:= '';
   for I:= 0 to FKeyFields.Count - 1 do
   begin
     CurField:= LocateField (FKeyFields[I]);
-    FieldN  := GetFieldName(FKeyFields[I]);
+    FieldN  := FieldIdent(FKeyFields[I]);
     if I > 0 then
     begin
       FmtParts:= FmtParts + '|';  // dl:ok concat-in-loop@15c6 -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
@@ -4349,7 +4394,7 @@ begin
   for var LItem in FKeyFields do
   begin
     CurField:= LocateField(LItem);
-    FieldN:= GetFieldName(LItem);
+    FieldN:= FieldIdent(LItem);
     AsType:= CurField.FIELD_AS_TYPE.ToLower;
     if MatchText(AsType, ['asinteger', 'assmallint', 'aslargeint']) then
     begin
@@ -4382,24 +4427,24 @@ end;
 
 procedure TOrmGenerator.GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);
 begin
-  EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Load', 'Obj.');
+  EmitClientKeyChecks(SectionCode, OrmIdentifier(TableName0), 'Load', 'Obj.');
 end; // procedure
 
 procedure TOrmGenerator.GenerateCLSectionSAVE(SectionCode: TStringList; const TableName0: string);
 begin
-  EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Save', 'Obj.');
+  EmitClientKeyChecks(SectionCode, OrmIdentifier(TableName0), 'Save', 'Obj.');
 end; // procedure
 
 procedure TOrmGenerator.GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);
 begin
-  EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Delete', 'A');
+  EmitClientKeyChecks(SectionCode, OrmIdentifier(TableName0), 'Delete', 'A');
 end; // procedure
 
 procedure TOrmGenerator.GenerateCLSectionNEXTID(SectionCode: TStringList; const TableName0: string; HasGenerator: Boolean; const GenName: string);
 var
   TableId: string;
 begin
-  TableId:= TableName0.Replace('$', '_');
+  TableId:= OrmIdentifier(TableName0);
   if HasGenerator and FThin then
     { v159 ORMGEN2 S4: the base class owns the pipe round trip }
     SectionCode.Add(Format('  Result := RequestNextID(''%s'');', [GenName]))
@@ -4517,6 +4562,14 @@ begin
     else Format('SetBytes(%s, Obj.%s);', [pParam, pName]);
 end;
 
+{ the statement that binds one byte. The project's Set1Byte makes the parameter ftBytes, right for BINARY(1); 2.9: FireDAC typed the
+  one of a VARBINARY / VARCHAR in OCTETS ftVarBytes (-338) and .Value keeps that. }
+function BindOneByte(pField: TOrmField; const pParam, pName: string): string;
+begin
+  Result:= if pField.Octets and FbIsVarying(pField.FbType) then Format('%s.Value:= TArray<Byte>.Create(Obj.%s);', [pParam, pName])
+    else Format('Set1Byte(%s, Obj.%s);', [pParam, pName]);
+end;
+
 { 2.6 INTORM26: the statement that binds a TBcd column. FireDAC types the parameter of a NUMERIC / DECIMAL of up to 9 digits
   ftCurrency, which .AsFMTBCD would change (-338). }
 function BindBcd(pField: TOrmField; const pParam, pName: string): string;  // dl:ok data-clump@2e46 -- REVIEWED 2026-12-24 SELFLZ26: field, name and parameter of one emitted line, shared by the small emitters of this method
@@ -4535,7 +4588,7 @@ begin
   if SameText(pField.VAR_TYPE, 'TBcd') then
     Result:= BindBcd(pField, pParam, pName)
   else if SameText(pField.VAR_TYPE, 'Byte') then
-    Result:= Format('Set1Byte(%s, Obj.%s);', [pParam, pName])
+    Result:= BindOneByte(pField, pParam, pName)
   else if SameText(pField.VAR_TYPE, 'TBytes') then
     Result:= BindByteArray(pField, pParam, pName);
 end;
@@ -4578,7 +4631,7 @@ begin
   Tests:= nil;
   for I:= 0 to FKeyFields.Count - 1 do
   begin
-    Name:= GetFieldName(FKeyFields[I]);
+    Name:= FieldIdent(FKeyFields[I]);
     Test:= KeySetTest(LocateField(FKeyFields[I]), Name, True);
     if Test <> '' then
     begin
@@ -4590,9 +4643,9 @@ begin
   for var LItem in FKeyFields do
   begin
     CurField:= LocateField(LItem);
-    Name:= GetFieldName(LItem);
+    Name:= FieldIdent(LItem);
     if CurField.ISENUM and SameText(EnumToStored(CurField), '.ToByte') then { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }
-      pCode.Add(Format('  Set1Byte(QRYLoad.ParamByName(''%s''), Obj.%s.ToByte);', [Name, Name]))
+      pCode.Add('  ' + BindOneByte(CurField, 'QRYLoad.ParamByName(''' + Name + ''')', Name + '.ToByte'))
     else if BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + Name + ''')', Name) <> '' then
       pCode.Add('  ' + BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + Name + ''')', Name))
     else
@@ -4641,7 +4694,7 @@ var
   TableId: string;
 begin
   Result:= OrmDefaultUnitMap;
-  TableId:= FLoadedTable.Replace('$', '_');
+  TableId:= OrmIdentifier(FLoadedTable);
   if TableId <> '' then
   begin
     Result.AddOrSetValue('Imc' + TableId, ORM_INTF_PREFIX + TableId);
@@ -4680,9 +4733,9 @@ var
   Drafts: TArray<TOrmRegionDraft>;
 begin
   FFormChanges:= nil;
-  ClassName0:= 'Tmc' + FLoadedTable.Replace('$', '_');
+  ClassName0:= 'Tmc' + OrmIdentifier(FLoadedTable);
   { the interface unit has no stream code; the type of a stream column there is a part of its regions }
-  if TRegEx.IsMatch(pText, '(?i)\bImc' + FLoadedTable.Replace('$', '_') + '\s*=\s*interface\b') then
+  if TRegEx.IsMatch(pText, '(?i)\bImc' + OrmIdentifier(FLoadedTable) + '\s*=\s*interface\b') then
     Exit;
   if not TRegEx.IsMatch(pText, '(?i)\b' + ClassName0 + '\s*=\s*class\b') then
   begin
@@ -4768,7 +4821,7 @@ var
   end;
 
 begin
-  TableId:= pTable.Replace('$', '_');
+  TableId:= OrmIdentifier(pTable);
   LoadTable(pTable);
   UseFreshParamNames;
   UseFreshFieldNames;
@@ -4833,7 +4886,7 @@ var
   procedure AddKeyParamDocs;
   begin
     for var LItem in FKeyFields do
-      pOut.Add(Format('    /// <param name="A%s">Key column %s.</param>', [GetFieldName(LItem), GetFieldName(LItem)]));
+      pOut.Add(Format('    /// <param name="A%s">Key column %s.</param>', [FieldIdent(LItem), FieldIdent(LItem)]));
   end;
 
   procedure Body(const pHeader, pRegion: string; const pAfter: string = '');
@@ -4852,7 +4905,7 @@ var
   end;
 
 begin
-  TableId:= pTable.Replace('$', '_');
+  TableId:= OrmIdentifier(pTable);
   LoadTable(pTable);
   UseFreshParamNames;
   FThin:= True;
@@ -5014,7 +5067,7 @@ begin
   for I:= 0 to FKeyFields.Count - 1 do
   begin
     CurField:= LocateField (FKeyFields[I]);
-    FieldN  := GetFieldName(FKeyFields[I]);
+    FieldN  := FieldIdent(FKeyFields[I]);
     if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') then
     begin
       ParamType:= 'Integer';
@@ -5088,7 +5141,7 @@ begin
     Exit;
   end;
   FThin:= False;
-  TableId:= TableName0.Replace('$', '_');
+  TableId:= OrmIdentifier(TableName0);
   LoadTable(TableName0);
   UseFreshParamNames;
   HasGenerator:= FHasGenerator;
@@ -5625,6 +5678,15 @@ begin
   end;
 end;
 
+{ the lines of pNew as the templates up to 2.8 wrote them, for the hand-code test of a region without a hash }
+function OldNilForm(const pNew: string): string;
+begin
+  Result:= TRegEx.Replace(pNew, '\b(?:System\.)?Assigned\(([\w.&]+)\) and\b', '($1 <> nil) and');
+  Result:= TRegEx.Replace(Result, '\bnot (?:System\.)?Assigned\(([\w.&]+)\)', '$1 = nil');
+  Result:= TRegEx.Replace(Result, '\b(?:System\.)?Assigned\(([\w.&]+)\)', '$1 <> nil');
+  Result:= TRegEx.Replace(Result, '(?m)^(\s*var L\w+): [\w.]+:=', '$1:=');
+end;
+
 procedure TOrmGenerator.GenerateSection3(SectionCode: TStringList);
 var
   CurField: TOrmField;
@@ -5732,7 +5794,7 @@ var
 begin
   { 'Self.' and the typed local name both objects: right with and without a 'with' around the region }
   if FFieldList.Count > 0 then
-    SectionCode.Add(Format('      var LSource:= Tmc%s(Source);', [GetFieldName(FLoadedTable)]));
+    SectionCode.Add(Format('      var LSource: Tmc%0:s:= Tmc%0:s(Source);', [GetFieldName(FLoadedTable)]));
   for CurField in FFieldList do
     if IsVarTypeCreatable(CurField.VAR_TYPE) then
       EmitOwnedCopy(SectionCode, CurField, '      ', 'Self.f' + CurField.GetCurrentFieldName, 'LSource.' + CurField.GetCurrentFieldName, 'LSource <> Self')
@@ -5753,14 +5815,14 @@ end;
 
 class procedure TOrmGenerator.EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
 begin
-  pCode.Add(Format('%sif (%s <> nil) and (%s) then', [pIndent, pDest, pGuard]));
+  pCode.Add(Format('%sif Assigned(%s) and (%s) then', [pIndent, pDest, pGuard]));
   if SameText(pField.VAR_TYPE, STPicture) then
   begin
     pCode.Add(pIndent + 'begin');
     pCode.Add(Format('%s  %s.Size:= 0;', [pIndent, pDest]));
-    pCode.Add(Format('%s  if %s <> nil then', [pIndent, pSource]));
+    pCode.Add(Format('%s  if Assigned(%s) then', [pIndent, pSource]));
     pCode.Add(pIndent + '  begin');
-    pCode.Add(Format('%s    var LPos:= %s.Position;', [pIndent, pSource]));
+    pCode.Add(Format('%s    var LPos: Int64:= %s.Position;', [pIndent, pSource]));
     pCode.Add(Format('%s    %s.CopyFrom(%s, 0);', [pIndent, pDest, pSource]));
     pCode.Add(Format('%s    %s.Position:= LPos;', [pIndent, pSource]));
     pCode.Add(Format('%s    %s.Position:= 0;', [pIndent, pDest]));
@@ -5769,7 +5831,7 @@ begin
   end
   else
   begin
-    pCode.Add(Format('%s  if %s <> nil then', [pIndent, pSource]));
+    pCode.Add(Format('%s  if Assigned(%s) then', [pIndent, pSource]));
     pCode.Add(Format('%s    %s.Assign(%s)', [pIndent, pDest, pSource]));
     pCode.Add(pIndent + '  else');
     { a TPicture has no Clear: it is emptied by dropping its graphic }
@@ -5788,14 +5850,14 @@ begin
     cannot take), not an access violation on the first column }
   if FFieldList.Count > 0 then
   begin
-    SectionCode.Add('    if Value = nil then');
+    SectionCode.Add('    if not Assigned(Value) then');
     SectionCode.Add(Format('      raise EConvertError.Create(''Tmc%s.Assign: the source row is nil'');', [GetFieldName(FLoadedTable)]));
   end;
   { an owned column: the content, not the other object's list; Value is an interface, so the alias test is by instance }
   for CurField in FFieldList do
     if IsVarTypeCreatable(CurField.VAR_TYPE) then
     begin
-      SectionCode.Add(Format('    var L%s:= Value.%s;', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('    var L%0:s: %1:s:= Value.%0:s;', [CurField.GetCurrentFieldName, CurField.VAR_TYPE]));
       EmitOwnedCopy(SectionCode, CurField, '    ', 'Self.f' + CurField.GetCurrentFieldName, 'L' + CurField.GetCurrentFieldName, Format('Self.f%s <> L%s', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
     end
     else
@@ -5810,7 +5872,7 @@ begin
   { see GenerateSection4 }
   HasOwned:= False;
   if FFieldList.Count > 0 then
-    SectionCode.Add(Format('      var LDest:= Tmc%s(Dest);', [GetFieldName(FLoadedTable)]));
+    SectionCode.Add(Format('      var LDest: Tmc%0:s:= Tmc%0:s(Dest);', [GetFieldName(FLoadedTable)]));
   for CurField in FFieldList do
     if IsVarTypeCreatable(CurField.VAR_TYPE) then
     begin
@@ -5907,7 +5969,7 @@ begin
       begin
         if I > 0 then
           SBKeys.Append(' AND ');
-        SBKeys.Append(Format(' (%s = :%s) ', [OrmSqlName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
+        SBKeys.Append(Format(' (%s = :%s) ', [SqlName(FKeyFields[I]), FieldIdent(FKeyFields[I])]));
       end;
       SBKeys.Append(' )');
     end;
@@ -5917,7 +5979,7 @@ begin
     begin
       if SBFields.Length > 1 then
         SBFields.Append(', ');
-      SBFields.Append(Format(' %s AS %s', [OrmSqlName(CurField.FIELD_NAME), OrmSqlName(CurField.GetCurrentFieldName)]));
+      SBFields.Append(Format(' %s AS %s', [SqlName(CurField.FIELD_NAME), SqlName(CurField.GetCurrentFieldName)]));
     end;
     if SBFields.Length <= MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('     QRYLoad.SQL.Add(''%s'');', [SBFields.ToString]))
@@ -5927,7 +5989,7 @@ begin
       SectionCode.Add(Format('     var sTmp: string := %s;', [S]));
       SectionCode.Add('     QRYLoad.SQL.Add(sTmp);')
     end;
-    SectionCode.Add(Format('     QRYLoad.SQL.Add(''FROM %s'');', [OrmSqlName(TableName0)]));
+    SectionCode.Add(Format('     QRYLoad.SQL.Add(''FROM %s'');', [SqlName(TableName0)]));
     SectionCode.Add(Format('     QRYLoad.SQL.Add(''%s'');', [SBKeys.ToString]));
     SectionCode.Add('      QRYLoad.Prepare;');
   finally
@@ -5960,19 +6022,19 @@ begin
         Continue;
       if SameText(CurField.VAR_TYPE, 'TBytes') then
       begin
-        SectionCode.Add(Format('      if Length(Obj.%s) = 0 then', [GetFieldName(FKeyFields[I])]));
-        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
+        SectionCode.Add(Format('      if Length(Obj.%s) = 0 then', [FieldIdent(FKeyFields[I])]));
+        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [FieldIdent(FKeyFields[I]), FieldIdent(FKeyFields[I])]));
       end
       else if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or
       (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') or (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') then
       begin
-        SectionCode.Add(Format('      if Obj.%s <= 0 then', [GetFieldName(FKeyFields[I])]));
-        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
+        SectionCode.Add(Format('      if Obj.%s <= 0 then', [FieldIdent(FKeyFields[I])]));
+        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [FieldIdent(FKeyFields[I]), FieldIdent(FKeyFields[I])]));
       end
       else if (CurField.FIELD_AS_TYPE.ToLower = 'asstring') or (CurField.FIELD_AS_TYPE.ToLower = 'aswidestring') then
       begin
-        SectionCode.Add(Format('      if Length(Trim(Obj.%s)) = 0 then', [GetFieldName(FKeyFields[I])]));
-        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
+        SectionCode.Add(Format('      if Length(Trim(Obj.%s)) = 0 then', [FieldIdent(FKeyFields[I])]));
+        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [FieldIdent(FKeyFields[I]), FieldIdent(FKeyFields[I])]));
       end;
     end; // for
     SectionCode.Add('      if STmp <> '''' then');
@@ -5981,16 +6043,16 @@ begin
     begin
       CurField:= LocateField(FKeyFields[I]);
       if CurField.ISENUM and SameText(EnumToStored(CurField), '.ToByte') then { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }
-        SectionCode.Add(Format('      Set1Byte(QRYLoad.ParamByName(''%s''), Obj.%s.ToByte);', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]))
+        SectionCode.Add('      ' + BindOneByte(CurField, 'QRYLoad.ParamByName(''' + FieldIdent(FKeyFields[I]) + ''')', FieldIdent(FKeyFields[I]) + '.ToByte'))
       else if CurField.ISENUM then
-        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s ;', [GetFieldName(FKeyFields[I]), ParamAccessor(CurField),
-          GetFieldName(FKeyFields[I]), EnumToStored(CurField)]))
-      else if BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + GetFieldName(FKeyFields[I]) + ''')', GetFieldName(FKeyFields[I])) <> '' then
-        SectionCode.Add('      ' + BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + GetFieldName(FKeyFields[I]) + ''')', GetFieldName(FKeyFields[I])))
+        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s ;', [FieldIdent(FKeyFields[I]), ParamAccessor(CurField),
+          FieldIdent(FKeyFields[I]), EnumToStored(CurField)]))
+      else if BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + FieldIdent(FKeyFields[I]) + ''')', FieldIdent(FKeyFields[I])) <> '' then
+        SectionCode.Add('      ' + BindKeyByType(CurField, 'QRYLoad.ParamByName(''' + FieldIdent(FKeyFields[I]) + ''')', FieldIdent(FKeyFields[I])))
       else
       begin
-        AddRangeCheck(SectionCode, CurField, '      ', GetFieldName(FKeyFields[I]));
-        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s ;', [GetFieldName(FKeyFields[I]), ParamAccessor(CurField), GetFieldName(FKeyFields[I])]))
+        AddRangeCheck(SectionCode, CurField, '      ', FieldIdent(FKeyFields[I]));
+        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s ;', [FieldIdent(FKeyFields[I]), ParamAccessor(CurField), FieldIdent(FKeyFields[I])]))
       end
     end;
   end; // if
@@ -6028,7 +6090,7 @@ const
 
   function IsKey(pField: TOrmField): Boolean;
   begin
-    Result:= IndexText(pField.FIELD_NAME, FKeyFields.ToArray) >= 0;
+    Result:= IndexStr(pField.FIELD_NAME, FKeyFields.ToArray) >= 0;
   end;
 
   function IsInstant(pField: TOrmField): Boolean;
@@ -6048,9 +6110,9 @@ begin
   Result:= False;
   for var Field: TOrmField in FFieldList do
   begin
-    var Name: string:= OrmSqlName(Field.FIELD_NAME);
+    var Name: string:= SqlName(Field.FIELD_NAME);
     Result:= Result or (IsInstant(Field) and not IsKey(Field));
-    Sources:= Sources + [Format('CAST(:%s AS TYPE OF COLUMN %s.%s) AS %2:s', [Field.GetCurrentFieldName, OrmSqlName(pTable), Name])];
+    Sources:= Sources + [Format('CAST(:%s AS TYPE OF COLUMN %s.%s) AS %2:s', [Field.GetCurrentFieldName, SqlName(pTable), Name])];
     if IsKey(Field) then
       Matches:= Matches + [Format('T.%0:s = N.%0:s', [Name])]
     else
@@ -6061,7 +6123,7 @@ begin
   Result:= Result and (Matches <> nil);
   if not Result then
     Exit;
-  pCode.Add(Format('    QRYSave.CommandText.Add(''MERGE INTO %s T USING (SELECT'');', [OrmSqlName(pTable)]));
+  pCode.Add(Format('    QRYSave.CommandText.Add(''MERGE INTO %s T USING (SELECT'');', [SqlName(pTable)]));
   AddList(Sources, ',');
   pCode.Add('    QRYSave.CommandText.Add(''FROM RDB$DATABASE) N ON'');');
   AddList(Matches, ' AND');
@@ -6097,7 +6159,7 @@ begin
       begin
         if I > 0 then
           SBKeys.Append(', ');
-        SBKeys.Append(OrmSqlName(FKeyFields[I]));
+        SBKeys.Append(SqlName(FKeyFields[I]));
       end;
       SBKeys.Append(' )');
     end;
@@ -6108,13 +6170,13 @@ begin
         SBFields.Append(', ');
       if SBValues.Length > Length(VALUES_OPEN) then
         SBValues.Append(', ');
-      SBFields.Append(OrmSqlName(CurField.FIELD_NAME));
+      SBFields.Append(SqlName(CurField.FIELD_NAME));
       SBValues.Append(':' + CurField.GetCurrentFieldName);
     end;
     SBFields.Append(')');
     SBValues.Append(')');
 
-    SectionCode.Add(Format('    QRYSave.CommandText.Add(''UPDATE OR INSERT INTO %s'');', [OrmSqlName(TableName0)]));
+    SectionCode.Add(Format('    QRYSave.CommandText.Add(''UPDATE OR INSERT INTO %s'');', [SqlName(TableName0)]));
     if SBFields.Length < MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('    QRYSave.CommandText.Add(''  %s'');', [SBFields.ToString]))
     else
@@ -6219,7 +6281,7 @@ begin
       { 2.5 ORMBINDTS25: a one-byte (BINARY(1)) enumeration takes Set1Byte in either save form -- the legacy
         '.AsByte:= Obj.X.ToByte' raises FireDAC [Stan]-19 on such a parameter; update-orm reads that old line as
         generator output (OrmLegacyForm 'enum-asbyte') and replaces it }
-      SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s.ToByte);', [I, CurField.GetCurrentFieldName]))
+      SectionCode.Add('      ' + BindOneByte(CurField, Format('QRYSave.Params[%d]', [I]), CurField.GetCurrentFieldName + '.ToByte'))
     else if CurField.Bind.SaveRef <> '' then
       { 2.6 ORMBIND26: the save routine of the column's domain, in either save form }
       SectionCode.Add(Format('      %s(QRYSave.Params[%d], Obj.%s);', [BindRefName(CurField.Bind.SaveRef), I, CurField.StoredName]))
@@ -6240,7 +6302,7 @@ begin
       SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStampOffset:= Obj.%s;', [I, CurField.StoredName]));
     end
     else if CurField.VAR_TYPE.ToUpper = 'BYTE' then
-      SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s);', [I, CurField.StoredName]))
+      SectionCode.Add('      ' + BindOneByte(CurField, Format('QRYSave.Params[%d]', [I]), CurField.StoredName))
     else if CurField.VAR_TYPE.ToUpper = 'TBYTES' then
       SectionCode.Add('      ' + BindByteArray(CurField, Format('QRYSave.Params[%d]', [I]), CurField.StoredName))
     else if CurField.VAR_TYPE.ToUpper = 'TSTRINGLIST' then
@@ -6270,7 +6332,7 @@ procedure TOrmGenerator.GenerateRegion(const pRegionId: string; pIsInterface: Bo
 var
   TableId: string;
 begin
-  TableId:= FLoadedTable.Replace('$', '_');
+  TableId:= OrmIdentifier(FLoadedTable);
   if pRegionId = '2' then
   begin
     if pIsInterface then
@@ -6410,8 +6472,8 @@ const
   FRESH_PARAM_NAMES: array [0 .. 5] of string = ('pObj', 'pSource', 'pDest', 'FQryLoad', 'FQrySave', 'FCmdNextID');
   PARAM_HEADER_PATTERNS: array [0 .. 5] of string = (
     '(?i)\bTDataService_\w+\.\w+\(\s*const\s+(\w+)\s*:\s*Imc\w+\s*\)',
-    '(?i)\bTmc\w+\.Assign\(\s*(\w+)\s*:\s*TPersistent\s*\)',
-    '(?i)\bTmc\w+\.AssignTo\(\s*(\w+)\s*:\s*TPersistent\s*\)',
+    '(?i)\bTmc\w+\.Assign\(\s*(\w+)\s*:\s*(?:System\.Classes\.)?TPersistent\s*\)',
+    '(?i)\bTmc\w+\.AssignTo\(\s*(\w+)\s*:\s*(?:System\.Classes\.)?TPersistent\s*\)',
     '(?im)^\s*(F?QRYLoad)\s*:\s*TFDQuery\b',
     '(?im)^\s*(F?QRYSave)\s*:\s*TFDCommand\b',
     '(?im)^\s*(F?CmdNextID)\s*:\s*TFDCommand\b');
@@ -6828,10 +6890,12 @@ var
     Foreign.Id:= pId;
     { 2.7: an older generator wrote a reserved word as it is, without '&' and quotes (they stand nowhere else in a region) }
     var Generated: TArray<string>:= [pNew, pNew.Replace('&', '').Replace('"', '')];
+    { 2.9: up to 2.8 regions 4 .. 7 compared with nil and left the type of a local variable out }
+    Generated:= Generated + [OldNilForm(pNew)];
     if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];
     { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
-    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, Generated, pTableName.Replace('$', '_'), Columns, (FSaveForm = osfLegacy) or (pId <> '9'));
+    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, Generated, OrmIdentifier(pTableName), Columns, (FSaveForm = osfLegacy) or (pId <> '9'));
     Result:= Foreign.Lines <> nil;
     if not Result then
       Exit;
@@ -7292,7 +7356,7 @@ begin
     for T in CheckedTables(Gen, pTables) do
     begin
       Gen.LoadTable(T);
-      Ident:= T.Replace('$', '_');
+      Ident:= OrmIdentifier(T);
       { TableTools would empty every region of such a table; update-orm leaves it alone }
       if Gen.FieldCount = 0 then
       begin
@@ -7369,7 +7433,7 @@ begin
   try
     for T in CheckedTables(pGen, pTables) do
     begin
-      Ident:= T.Replace('$', '_');
+      Ident:= OrmIdentifier(T);
       FileName:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
       IntfName:= TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT);
       if not (TFile.Exists(FileName) and TFile.Exists(IntfName)) then
@@ -7486,7 +7550,7 @@ begin
       PlanCallerFixes(pCallerSites, ConvertedAssignTables(Gen, pCodeDir, pTables), Texts, Fixes, pSkipped);
     for T in CheckedTables(Gen, pTables) do
     begin
-      Ident:= T.Replace('$', '_');
+      Ident:= OrmIdentifier(T);
       FileName:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
       if not TFile.Exists(FileName) then
       begin
@@ -7616,6 +7680,30 @@ begin
   Result:= ColumnsWhere(pRepo, pTable, 'TRIM(COALESCE(VAR_TYPE, '''')) = '''' OR TRIM(COALESCE(FIELD_AS_TYPE, '''')) = ''''');
 end;
 
+{ the sentence for a table whose name had to be changed for Delphi into the name of another table; '' = no such table }
+function SameIdentifier(pRepo: TFDConnection; const pTable: string): string;
+var
+  Q: TFDQuery;
+begin
+  Result:= '';
+  if OrmIdentifier(pTable) = pTable then
+    Exit;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pRepo;
+    Q.Open(SQL_TABLE_NAMES);
+    while not Q.Eof do
+    begin
+      var Other: string:= Q.Fields[0].AsString;
+      if (Other <> pTable) and SameText(OrmIdentifier(Other), OrmIdentifier(pTable)) then
+        Exit(Format('its class would have the name of the class of the table %s; give the table another name', [Other]));
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
 function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;
 var
   Cols: TArray<string>;
@@ -7628,9 +7716,14 @@ begin
   else
   begin
     { 2.7: a class cannot have a property and a constructor of one name (E2254), whatever is written before the name }
-    Cols:= ColumnsWhere(pRepo, pTable, 'UPPER(FIELD_NAME) = ''CREATE''');
-    Note:= Format('%0:s: REFUSED, no unit of %1:s is written: the column %1:s.CREATE would be a property with the name of the ' +
-      'constructor; give the column another name', [pUnitFile, pTable]);
+    { 2.9: nor can one be written for a name no Delphi name can be made of }
+    Note:= OrmNameProblem(pTable, ColumnsWhere(pRepo, pTable, '1 = 1'));
+    if Note = '' then
+      Note:= SameIdentifier(pRepo, pTable);
+    if Note = '' then
+      Exit(False);
+    Note:= Format('%s: REFUSED, no unit of %s is written: %s', [pUnitFile, pTable, Note]);
+    Cols:= [Note];
   end;
   Result:= Cols <> nil;
   if not Result then
@@ -7963,12 +8056,12 @@ begin
     for T in CheckedTables(Gen, pTables) do
     begin
       { v162 ORMGEN5.2 D1: a column with no type cannot be generated: refuse the table, name the column }
-      if RefuseTypeless(pRepo, T, ORM_INTF_PREFIX + T.Replace('$', '_') + ORM_FILE_EXT, pSkipped) then
+      if RefuseTypeless(pRepo, T, ORM_INTF_PREFIX + OrmIdentifier(T) + ORM_FILE_EXT, pSkipped) then
         Continue;
       Intf.Clear;
       Pas.Clear;
       Gen.GenerateNewTableObject(T, Intf, Pas);
-      Ident:= T.Replace('$', '_');
+      Ident:= OrmIdentifier(T);
       Pair:= [OrmPlanFile(TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT), Intf),
         OrmPlanFile(TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT), Pas)];
       { v161 ORMGEN4.2 / v169 ORM168 (OQ14): a fresh unit would drop a hand-written type the generated code names: warn, still plan }
