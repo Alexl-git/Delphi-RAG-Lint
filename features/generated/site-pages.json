@@ -120,7 +120,7 @@
     "version": "2.4.0"
   },
   "features/code-list.md": {
-    "hash": "3fe9391a72da612e97d4e6863efd991cb756e3d514efda25076f50dd7629d320",
+    "hash": "89d99cdf4a4e71928a12b1f319980d8a5430e1623cd70ca5171925b7e5b77481",
     "version": "2.6.0"
   },
   "features/codebase-health-report.md": {
@@ -1772,8 +1772,8 @@
     "version": "2.6.0"
   },
   "features/v240-stale-index-reindex.md": {
-    "hash": "cf390b4780d6ac04afa76711ca37eac755be6e957b324a1b0420a1a6bee9cbc7",
-    "version": "2.5.0"
+    "hash": "349d743592751f4ad5f3267184dfe25830c66cacede262e4d89719315a768dd1",
+    "version": "2.6.0"
   },
   "features/v240-superseded-rules.md": {
     "hash": "54cb1613e34cdaf6a146c57c26d1f216699d9b45cc88096b981213214728745d",

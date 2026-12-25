@@ -7,6 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Reports
 - **New command `code-list`**: ten lists of your own code to read before a clean-up, as text, JSON or one page with a filter. Among them: interface names that only their own unit uses, `var` parameters that could be `out` or `const`, routines with one call, conditional symbols and help contexts. DL Console: Charts tab, *Project: Code lists*.
+- `lint` and `lint-all` say on the error output **before** they refresh an outdated index that they do so, that `--no-reindex` skips it, and when every file is read again because an older engine built the index. Until now the line came after the wait and called that "incrementally".
 - New page [For users of Pascal Analyzer](docs/wiki/for-pascal-analyzer-users.md): which command answers the question of which report.
 
 ### Lint

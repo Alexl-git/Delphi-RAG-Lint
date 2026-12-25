@@ -3,6 +3,7 @@
 TDLTV280CodeListTest.HelpOfFormAndCode
 TDLTV280CodeListTest.NamesOfTheMarks
 TDLTV280CodeListTest.OneUnit
+TDLTV280CodeListTest.OutClearsManagedTypes
 TDLTV280CodeListTest.OutOrConst
 TDLTV280CodeListTest.PageAndText
 TDLTV280CodeListTest.PageInTheConsole

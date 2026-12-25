@@ -49,6 +49,9 @@ type
     /// <summary>The DL Console offers the page in its Charts tab, and knows the page of a typed command.</summary>
     [Test]
     procedure PageInTheConsole;
+    /// <summary>A row says when out would clear the value of the caller before the call, and when the type is not known.</summary>
+    [Test]
+    procedure OutClearsManagedTypes;
     /// <summary>--unit leaves the other units out.</summary>
     [Test]
     procedure OneUnit;
@@ -167,6 +170,17 @@ begin
   Assert.AreEqual('out', ValueOf('var-params', 'TRunner.Store', 'could_be'));
   Assert.AreEqual('const', ValueOf('var-params', 'ShowOnly', 'could_be'));
   Assert.AreEqual('pCount', ValueOf('var-params', 'ShowOnly', 'parameter'));
+end;
+
+procedure TDLTV280CodeListTest.OutClearsManagedTypes;
+const
+  CLEARS = 'out clears the caller''s value before the call';
+begin
+  for var Name: string in ['FillWhole', 'FillBoth', 'FillNamed', 'FillOuter', 'FillRun', 'FillParts', 'FillCells', 'FillAny'] do
+    Assert.AreEqual(CLEARS, ValueOf('var-params', Name, 'note'), Name);
+  for var Name: string in ['FillSpot', 'FillState', 'FillRunner', 'TRunner.Store', 'ShowOnly'] do
+    Assert.AreEqual('', ValueOf('var-params', Name, 'note'), Name);
+  Assert.AreEqual('type TSearchRec is not in this index: out may clear the caller''s value before the call', ValueOf('var-params', 'FillForeign', 'note'));
 end;
 
 procedure TDLTV280CodeListTest.StateOfConditionals;

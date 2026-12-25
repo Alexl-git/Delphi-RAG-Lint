@@ -1045,6 +1045,7 @@ uses
   DRagLint.Diagnostics.TestUnits in '..\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
   DRagLint.Core.FormText in '..\core\DRagLint.Core.FormText.pas',
   DRagLint.Analysis.OutParams in '..\analysis\DRagLint.Analysis.OutParams.pas',
+  DRagLint.Report.OutEffect in '..\report\DRagLint.Report.OutEffect.pas',
   DRagLint.Report.CodeLists in '..\report\DRagLint.Report.CodeLists.pas',
   DRagLint.Report.CodeListsHtml in '..\report\DRagLint.Report.CodeListsHtml.pas',
   DRagLint.CLI.CodeList in 'DRagLint.CLI.CodeList.pas';

@@ -100,6 +100,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.Config
   , DRagLint.Lint.IfdefUndefined
+  , DRagLint.Report.OutEffect
   , DRagLint.V151.Api
   , DRagLint.V154.FLOW
   , DRagLint.V154.FLOW.Support
@@ -255,7 +256,7 @@ type
     procedure ReadLiterals;
     procedure ReadHelp;
     procedure ReadVarParams;
-    procedure AddVarParam(const AFile: TCodeListRow; AFileId, ARoutineLine, ALine: Integer; const AName, ACouldBe: string);
+    procedure AddVarParam(const AFile: TCodeListRow; AFileId, ARoutineLine, ALine: Integer; const AName, ACouldBe, ANote: string);
     function IsFixed(ASymbolId: Int64): Boolean;
   public
     constructor Create(const ASource: TCodeListSource);
@@ -663,7 +664,7 @@ begin
   end;
 end;
 
-procedure TCodeListReader.AddVarParam(const AFile: TCodeListRow; AFileId, ARoutineLine, ALine: Integer; const AName, ACouldBe: string);
+procedure TCodeListReader.AddVarParam(const AFile: TCodeListRow; AFileId, ARoutineLine, ALine: Integer; const AName, ACouldBe, ANote: string);
 begin
   var LRoutine: TSymbol:= FSource.Store.FindEnclosingRoutineByImpl(AFileId, ARoutineLine);
   if (LRoutine.Id = 0) or ((ACouldBe = BE_OUT) and IsFixed(LRoutine.Id)) then Exit;
@@ -671,7 +672,7 @@ begin
   LRow.Line:= ALine;
   LRow.Name:= LRoutine.QualifiedName;
   LRow.Kind:= LRoutine.Kind.ToText;
-  LRow.Values:= [AName, ACouldBe];
+  LRow.Values:= [AName, ACouldBe, ANote];
   FRows.Add(LRow);
 end;
 
@@ -688,11 +689,12 @@ begin
       var LParsed: TParsedFile:= TAstParseCache.Get(LPath);
       if LParsed.Tree <> nil then
         for var LParam: TOutParam in OutParamCandidates(LParsed.Tree.RootNode, LParsed.Src) do
-          AddVarParam(LFile, LItem.I(C_FILE), LParam.RoutineLine, LParam.Line, LParam.Name, BE_OUT);
+          AddVarParam(LFile, LItem.I(C_FILE), LParam.RoutineLine, LParam.Line, LParam.Name, BE_OUT,
+            OutNote(FSource.Store, LParam.TypeText, LItem.I(C_FILE)));
       for var LFinding: TLintFinding in TV154FLOWRules.CheckFile(TV151FileCtx.Make(LPath, Default(TLintConfig), FSource.Store, LItem.I(C_FILE), nil,
         RULE_VAR_UNWRITTEN)) do
         if LFinding.RuleId = RULE_VAR_UNWRITTEN then
-          AddVarParam(LFile, LItem.I(C_FILE), LFinding.StartLine, LFinding.StartLine, LFinding.Message.Split(['"'])[1], BE_CONST);
+          AddVarParam(LFile, LItem.I(C_FILE), LFinding.StartLine, LFinding.StartLine, LFinding.Message.Split(['"'])[1], BE_CONST, '');
       TAstParseCache.Clear;
     end;
   finally
@@ -714,7 +716,7 @@ begin
       end;
     clVarParams:
       begin
-        Result.Columns:= ['parameter', COULD_BE];
+        Result.Columns:= ['parameter', COULD_BE, 'note'];
         ReadVarParams;
       end;
     clUsedOutside:

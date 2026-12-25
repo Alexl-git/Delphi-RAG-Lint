@@ -54,10 +54,11 @@ Two different results share this list; the column says which one it is.
 A parameter is left out when somebody else decides the declaration: virtual, overriding and message methods,
 methods of an interface, event handlers, exported routines, and routines whose address is taken.
 
-**Look at the type before you write `out`.** For a string, an interface or a dynamic array the caller clears
-the variable before the call. That is a real change if the routine is called just to release an interface, or
-if the caller passes the same variable as another parameter. For integers, enumerations and simple records
-`out` only tells the reader what the parameter is for.
+**Read the note of the row before you write `out`.** For a string, an interface, a dynamic array, a variant, or a
+record or array that holds one, the row says `out clears the caller's value before the call`. That is a real change
+if the routine is called just to release an interface, or if the caller passes the same variable as another
+parameter. If the type is not in the index the row says that `out` may do so. For a row without a note, such as an
+integer, `out` only tells the reader what the parameter is for.
 
 ## What to know before you act on a list
 

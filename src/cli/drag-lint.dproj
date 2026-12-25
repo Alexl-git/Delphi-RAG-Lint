@@ -754,6 +754,7 @@
         <DCCReference Include="DRagLint.CLI.DocCoverage.pas"/>
         <DCCReference Include="DRagLint.CLI.CodeList.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.OutParams.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.OutEffect.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.CodeLists.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.CodeListsHtml.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.DocCoverage.pas"/>

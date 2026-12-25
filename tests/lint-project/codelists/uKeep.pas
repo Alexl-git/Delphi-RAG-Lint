@@ -31,6 +31,19 @@ type
     procedure Refill(var pCount: Integer);
   end;
 
+  TNamed = record
+    Size: Integer;
+    Caption: string;
+  end;
+  TOuter = record
+    Inner: TNamed;
+  end;
+  TSpot = record
+    X, Y: Integer;
+  end;
+  TParts = TArray<string>;
+  TCells = array[0..1] of string;
+
   TRunner = class(TInterfacedObject, IRun) // NOT own-unit TRunner
   public
     procedure Refill(var pCount: Integer); // NOT var-params TRunner.Refill
@@ -46,6 +59,16 @@ function SharedHelper(pValue: Integer): Integer; // LIST used-outside SharedHelp
 procedure Twice; // LIST duplicate-names Twice
 procedure Plain; platform; // LIST marked Plain
 procedure FillWhole(var pText: string); // LIST var-params FillWhole
+procedure FillNamed(var pRow: TNamed); // LIST var-params FillNamed
+procedure FillOuter(var pRow: TOuter); // LIST var-params FillOuter
+procedure FillRun(var pRun: IRun); // LIST var-params FillRun
+procedure FillParts(var pParts: TParts); // LIST var-params FillParts
+procedure FillCells(var pCells: TCells); // LIST var-params FillCells
+procedure FillAny(var pAny: Variant); // LIST var-params FillAny
+procedure FillSpot(var pSpot: TSpot); // LIST var-params FillSpot
+procedure FillState(var pState: TSeenState); // LIST var-params FillState
+procedure FillRunner(var pRunner: TRunner); // LIST var-params FillRunner
+procedure FillForeign(var pRow: TSearchRec); // LIST var-params FillForeign
 procedure FillSome(var pText: string; pWhen: Boolean); // NOT var-params FillSome
 procedure FillBoth(var pText: string; pWhen: Boolean); // LIST var-params FillBoth
 procedure AddOne(var pCount: Integer); // NOT var-params AddOne
@@ -117,6 +140,56 @@ procedure FillWhole(var pText: string);
 begin
   pText := SGreeting;
   if Length(pText) > OWN_LIMIT then pText := '';
+end;
+
+procedure FillNamed(var pRow: TNamed);
+begin
+  pRow := Default(TNamed);
+end;
+
+procedure FillOuter(var pRow: TOuter);
+begin
+  pRow := Default(TOuter);
+end;
+
+procedure FillRun(var pRun: IRun);
+begin
+  pRun := nil;
+end;
+
+procedure FillParts(var pParts: TParts);
+begin
+  pParts := nil;
+end;
+
+procedure FillCells(var pCells: TCells);
+begin
+  pCells := Default(TCells);
+end;
+
+procedure FillAny(var pAny: Variant);
+begin
+  pAny := 1;
+end;
+
+procedure FillSpot(var pSpot: TSpot);
+begin
+  pSpot := Default(TSpot);
+end;
+
+procedure FillState(var pState: TSeenState);
+begin
+  pState := ssOpen;
+end;
+
+procedure FillRunner(var pRunner: TRunner);
+begin
+  pRunner := nil;
+end;
+
+procedure FillForeign(var pRow: TSearchRec);
+begin
+  pRow := Default(TSearchRec);
 end;
 
 procedure FillSome(var pText: string; pWhen: Boolean);

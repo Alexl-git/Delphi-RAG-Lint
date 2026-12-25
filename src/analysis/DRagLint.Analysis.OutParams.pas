@@ -16,6 +16,8 @@ type
   TOutParam = record
     /// <summary>The parameter as written.</summary>
     Name: string;
+    /// <summary>The type as written.</summary>
+    TypeText: string;
     /// <summary>1-based line of its declaration in the routine that has the body.</summary>
     Line: Integer;
     /// <summary>1-based line of the routine that has the body.</summary>
@@ -76,6 +78,7 @@ begin
       if not IsWritten(LCfg, LVars, ASrc, LSlot) then Continue;
       var LRow: TOutParam;
       LRow.Name:= LVar.Display;
+      LRow.TypeText:= LVar.TypeText;
       LRow.Line:= LVar.DeclLine;
       LRow.RoutineLine:= Integer(ARoutine.StartPoint.Row) + 1;
       AInto.Add(LRow);
