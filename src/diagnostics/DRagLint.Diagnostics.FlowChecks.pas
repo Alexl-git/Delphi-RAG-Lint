@@ -736,7 +736,7 @@ const
     Vector<T> = record private fData: TArray<T>. }
   function HoldsArraysOnly(const AIn: ISymbolStore; ARecordId: Int64): Boolean;
   begin
-    Result:= False;
+    Result:= True; { a record without fields has nothing to read }
     for var M: TSymbol in AIn.FindAllChildSymbols(ARecordId) do
     begin
       if M.Kind <> skField then Continue;
@@ -4764,17 +4764,21 @@ end;
 function TMethodArgModes.UnitRoutineMode(const AUnit, ARoutine: string; AIndex, AArgCount: Integer): TParamMode;
 begin
   Result:= pmUnknown;
+  var Clear: Boolean:= True;
   for var S: TSymbol in SymbolsOf(ARoutine) do
   begin
     if (AUnit <> '') and not SameText(S.QualifiedName, AUnit + '.' + ARoutine) then Continue;
     var PS: TArray<TParamPart>:= ParseSignatureParams(S.Signature);
     if (AArgCount <> Length(PS)) or (AIndex > High(PS)) then Continue;
+    { an untyped var parameter takes everything, so an overload of another type does not matter }
+    if (PS[AIndex].TypeText = '') and MatchText(PS[AIndex].Modifier, ['var', 'out']) then Exit(pmVar);
     var M: TParamMode:= if SameText(PS[AIndex].Modifier, 'var') then pmVar
       else if SameText(PS[AIndex].Modifier, 'out') then pmOut
       else pmUnknown;
-    if M = pmUnknown then Exit(pmUnknown);
+    Clear:= Clear and (M <> pmUnknown);
     Result:= M;
   end;
+  if not Clear then Result:= pmUnknown;
 end;
 
 function TMethodArgModes.ModeOfArg(const ACall: TTSNode; AIndex, AArgCount: Integer): TParamMode;
@@ -4878,6 +4882,12 @@ var
              and ARecMethodDef(AModes.TypeLeaf(Lhs), NodeStr(Rhs, ASrc));
   end;
 
+  { 2.8 PREC28-B: with Find.Range do First := 1: a record field opened by with is written there, as the local itself is. }
+  function IsWithTarget(const N: TTSNode): Boolean;
+  begin
+    Result:= not N.Parent.IsNull and (N.Parent.NodeType = 'with') and ArgIsOwnStorage(N) and ARecMethodDef(AModes.TypeLeaf(N), '');
+  end;
+
   procedure WalkCall(const N: TTSNode);
   begin
     if AsksForSize(N) then
@@ -4934,7 +4944,7 @@ var
     end;
     if K = 'exprDot' then
     begin
-      if IsMethodOfField(N) then Written:= True
+      if IsMethodOfField(N) or IsWithTarget(N) then Written:= True
       else Walk(N.ChildByField('lhs'), False);
       Exit; { the rhs is a member name }
     end;
@@ -4951,6 +4961,46 @@ begin
   Other  := False;
   Walk(AItem, False);
   Result:= Written and not Other;
+end;
+
+{ 2.8 PREC28-B: a statement above the read fills the local through a part of it: `Load(4, Head.Sign)`, `with Head.Range do`.
+  The lattice knows no such definition. The fill covers what follows it in its own statement list, nested statements
+  included; behind a test it covers that arm only, while a fill inside the test itself covers both. }
+function FilledThroughPart(const AItem, ARoutine: TTSNode; ARead: Integer; const ASrc: TBytes;
+  AVars: TRoutineVarTable; AModes: TMethodArgModes; const AStore: ISymbolStore; AFileId: Int64;
+  const ARecMethodDef: TRecordMethodDefPredicate): Boolean;
+
+  function EndOfList(const AFill: TTSNode): Cardinal;
+  begin
+    var Cur: TTSNode:= AFill;
+    while not Cur.Parent.IsNull and (Cur.StartByte <> ARoutine.StartByte) do
+    begin
+      var Up: TTSNode:= Cur.Parent;
+      if MatchStr(Up.NodeType, ['block', 'statements', 'try', 'caseCase']) then Exit(Up.EndByte);
+      if Up.NodeType.StartsWith('if') and (Up.NamedChildCount > 1) and (Cur.StartByte > Up.NamedChild(1).EndByte) then Exit(Cur.EndByte);
+      Cur:= Up;
+    end;
+    Result:= Cur.EndByte;
+  end;
+
+  function Fills(const N: TTSNode): Boolean;
+  begin
+    Result:= ((N.NodeType = 'exprCall') or ((N.NodeType = 'exprDot') and (N.Parent.NodeType = 'with')))
+      and (N.EndByte <= AItem.StartByte) and (EndOfList(N) >= AItem.EndByte)
+      and ReadIsTypedMethodWriteArg(N, ARead, ASrc, AVars, AModes, AStore, AFileId, ARecMethodDef);
+  end;
+
+  function Walk(const N: TTSNode): Boolean;
+  begin
+    if N.StartByte >= AItem.StartByte then Exit(False);
+    if Fills(N) then Exit(True);
+    Result:= False;
+    for var K: Integer:= 0 to N.NamedChildCount - 1 do
+      if Walk(N.NamedChild(K)) then Exit(True);
+  end;
+
+begin
+  Result:= Walk(ARoutine);
 end;
 
 type
@@ -6931,7 +6981,8 @@ end;
 function FillsArgument(const ACalleeName: string; AIndex: Integer): Boolean;
 begin
   Result := ((AIndex = 0) and SameText(ACalleeName, 'FillChar'))
-    or ((AIndex = 1) and (SameText(ACalleeName, 'Move') or SameText(ACalleeName, 'BlockRead')));
+    or ((AIndex = 1) and (SameText(ACalleeName, 'Move') or SameText(ACalleeName, 'BlockRead')))
+    or ((AIndex = 3) and SameText(ACalleeName, 'GetGlyphOutline')); { declared const, written all the same }
 end;
 
 { 2.8 PREC28-B: True when the platform library declares ATypeText as a record and nothing else, and -- with a member
@@ -7563,6 +7614,7 @@ var
                   if AStore <> nil then
                   begin
                     if MethodModes = nil then MethodModes := TMethodArgModes.Create(AStore, ALibStore, AFileId, PF.Src);
+                    if FilledThroughPart(It.Node, Cfg.RoutineNode, RIx, PF.Src, Vars, MethodModes, AStore, AFileId, RecMethodDef) then Continue;
                     if ReadIsTypedMethodWriteArg(It.Node, RIx, PF.Src, Vars, MethodModes, AStore, AFileId, RecMethodDef) then Continue;
                   end;
                   if CurMay[RIx] and ReadsOnlyFieldsAssignedEarlier(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
@@ -8518,8 +8570,9 @@ begin
         Result := False;
         if OracleHit(AStore.FlowOracles.RecDef, DK, Cached, Verifying) then Exit(Cached);
         if not Verifying then Miss := True;
-        { 2.8 PREC28-B: R.TryParse(S, R) on a plain number is a class function of its helper and does not read R }
-        if MatchText(AMemberName, ['Parse', 'TryParse']) and MatchText(Trim(ATypeText), ['Integer', 'Cardinal', 'Int64', 'UInt64',
+        { 2.8 PREC28-B: R.TryParse(S, R) on a plain number is a class function of its helper and does not read R; D.MaxValue
+          is a constant of the helper }
+        if MatchText(AMemberName, ['Parse', 'TryParse', 'MaxValue', 'MinValue', 'Epsilon', 'NaN', 'NegativeInfinity', 'PositiveInfinity']) and MatchText(Trim(ATypeText), ['Integer', 'Cardinal', 'Int64', 'UInt64',
              'Byte', 'Word', 'SmallInt', 'ShortInt', 'NativeInt', 'NativeUInt', 'Single', 'Double', 'Extended', 'Currency', 'Boolean']) then Exit(True);
         if not IsRecordType(ATypeText, AStore, AFileId) then
         begin

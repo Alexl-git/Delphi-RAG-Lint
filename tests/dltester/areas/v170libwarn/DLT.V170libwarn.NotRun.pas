@@ -188,7 +188,7 @@ procedure TDLV170LibWarnTest.NoLibraryTextSaysIt;
 begin
   Assert.Contains(FNoneText, ' -- no platform library: 2 rule(s) not run, ');
   Assert.IsFalse(FNoneText.Contains('NOT RUN: ' + GATED), 'the console names no rule: text consumers grep lines by rule id');
-  Assert.Contains(FReport, 'lint-all: note: no platform library: 2 rule(s) NOT RUN: ' + GATED + ', used-unit-not-resolvable');
+  Assert.Contains(FReport, 'lint-all: note: no platform library: 2 rule(s) NOT RUN: used-unit-not-resolvable, ' + GATED);
   Assert.IsTrue(FReport.Contains(RULE + ',') or FReport.Contains(RULE + ' --'), 'the degraded list names ' + RULE);
 end;
 

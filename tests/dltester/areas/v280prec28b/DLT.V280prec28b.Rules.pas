@@ -34,6 +34,7 @@ type
     [TestCase('size of a field, method of a field', 'used-before-assignment,prec28b_uba,uFieldCall.pas,3')]
     [TestCase('who takes a new object', 'object-leak,prec28b_owned,uKeepers.pas,3')]
     [TestCase('character array as an address', 'used-before-assignment,prec28b_uba,uApiText.pas,1')]
+    [TestCase('filled by an overload, a with or nobody', 'used-before-assignment,prec28b_uba,uFilledBy.pas,3')]
     [TestCase('unit named without its scope', 'used-before-assignment,prec28b_uba,uShortUnit.pas,1')]
     [TestCase('min max: Result is a number too', 'manual-min-max,prec28b_minmax,uMinMaxResult.pas,3')]
     [TestCase('self assignment: a property runs its setter', 'self-assignment,prec28b_selfassign,uSelfAssign.pas,4')]
