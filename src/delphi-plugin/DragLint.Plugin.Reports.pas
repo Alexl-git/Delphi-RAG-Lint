@@ -648,9 +648,6 @@ begin
   ShowChartBundle(Bundle, pQuestionId + ' ' + pTarget, if pRecentre then ctmCurrent else ctmNew, pInFile);
 end;
 
-procedure StartReport(const pQuestionId, pTarget, pCmdLine: string; const pPanelInFile: string = '';
-  pRecentre: Boolean = False); forward;
-
 { Several indexes cover the unit. The active project decides; when its index is not one of them, pKept (an earlier pick,
   '' = none) does, else the user picks. The question then runs again on the chosen index. '' = cancelled. }
 function ChooseCoveringIndex(const pIndexes: TArray<string>; const pKept: string): string;
@@ -680,10 +677,10 @@ begin
 end;
 
 { pPanelInFile <> '' = the run was asked without --open for the chart panel (its --in file); pRecentre = asked from
-  the panel itself: the answer only navigates the panel (no text window, clipboard untouched). pCmdLine is the run's own
-  command line, for a second run on the index chosen here. }
-procedure HandleReportDone(const pQuestionId, pTarget, pCmdLine: string; pExit: Integer; const pOutput, pPanelInFile: string;
-  pRecentre: Boolean);
+  the panel itself: the answer only navigates the panel (no text window, clipboard untouched). pAskOn runs the same question
+  again on the index chosen here. }
+procedure HandleReportDone(const pQuestionId, pTarget: string; pExit: Integer; const pOutput, pPanelInFile: string;
+  pRecentre: Boolean; const pAskOn: TProc<string>);
 var
   Text: string;
 begin
@@ -713,7 +710,7 @@ begin
           { a click in the chart panel stays on the index picked for the chart }
           var Db: string:= ChooseCoveringIndex(Covering, if pRecentre then GPickedIndex else '');
           DebugLog(Format('Reports: %d indexes cover the unit -> "%s"', [Length(Covering), Db]));
-          if Db <> '' then StartReport(pQuestionId, pTarget, AskCmdLineOnIndex(pCmdLine, Db), pPanelInFile, pRecentre);
+          if Db <> '' then pAskOn(Db);
         end
         else
           IdeShowMessage(MSG_PREFIX + 'setup problem -- the question could not be run, for this reason:' + sLineBreak + sLineBreak +
@@ -731,8 +728,8 @@ end;
   seconds and Cancel. Cancel kills THIS run's child only and shows nothing. The
   report's DB is held on the job queue for the run, so no reindex or lint-all on it
   STARTS under the report (one already running is not stopped). }
-procedure StartReport(const pQuestionId, pTarget, pCmdLine: string; const pPanelInFile: string;
-  pRecentre: Boolean);
+procedure StartReport(const pQuestionId, pTarget, pCmdLine: string; const pPanelInFile: string = '';
+  pRecentre: Boolean = False);
 var
   Db  : string;
   Form: TDragLintReportProgressForm;
@@ -745,7 +742,11 @@ begin
     procedure(AExit: Integer; const AOut: string)
     begin
       if Db <> '' then JobQueue.ReleaseDb(Db);
-      HandleReportDone(pQuestionId, pTarget, pCmdLine, AExit, AOut, pPanelInFile, pRecentre);
+      HandleReportDone(pQuestionId, pTarget, AExit, AOut, pPanelInFile, pRecentre,
+        procedure(ADb: string)
+        begin
+          StartReport(pQuestionId, pTarget, AskCmdLineOnIndex(pCmdLine, ADb), pPanelInFile, pRecentre);
+        end);
     end,
     procedure
     begin
