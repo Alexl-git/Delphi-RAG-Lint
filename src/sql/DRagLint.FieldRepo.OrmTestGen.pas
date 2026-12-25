@@ -72,6 +72,7 @@ function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pT
 implementation
 
 uses
+  DRagLint.FieldRepo.OrmNames,
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
@@ -778,13 +779,13 @@ begin
   for Field in pFields do
     if Field.Key then
     begin
-      Keys:= Keys + [Format('%s = :P%d', [Field.Column, Length(Keys)])];
+      Keys:= Keys + [Format('%s = :P%d', [OrmSqlName(Field.Column), Length(Keys)])];
       KeyArgs:= KeyArgs + ['pObj.' + Field.Name];
     end
     else if not Field.NotNull then
     begin
-      NullSets:= NullSets + [Field.Column + ' = NULL'];
-      NullTests:= NullTests + [Field.Column + ' IS NULL'];
+      NullSets:= NullSets + [OrmSqlName(Field.Column) + ' = NULL'];
+      NullTests:= NullTests + [OrmSqlName(Field.Column) + ' IS NULL'];
       NullNames:= NullNames + [Field.Column];
     end;
   Where:= ' WHERE ' + string.Join(' AND ', Keys);
@@ -813,11 +814,11 @@ begin
     Format('  { the row of the key %s.Fill sets: SQL_DELETE deletes it; NullSurvivesLoadSave sets the nullable', [Fix]),
     '    columns outside the key NULL (SQL_SET_NULL) and reads which of them still hold NULL (SQL_NULLS: one Boolean',
     '    per name of NULL_COLUMNS) }']);
-  AddSqlConst(pLines, 'SQL_DELETE', 'DELETE FROM ' + pTable + Where);
+  AddSqlConst(pLines, 'SQL_DELETE', 'DELETE FROM ' + OrmSqlName(pTable) + Where);
   if NullSets <> nil then
   begin
-    AddSqlConst(pLines, 'SQL_SET_NULL', 'UPDATE ' + pTable + ' SET ' + string.Join(', ', NullSets) + Where);
-    AddSqlConst(pLines, 'SQL_NULLS', 'SELECT ' + string.Join(', ', NullTests) + ' FROM ' + pTable + Where);
+    AddSqlConst(pLines, 'SQL_SET_NULL', 'UPDATE ' + OrmSqlName(pTable) + ' SET ' + string.Join(', ', NullSets) + Where);
+    AddSqlConst(pLines, 'SQL_NULLS', 'SELECT ' + string.Join(', ', NullTests) + ' FROM ' + OrmSqlName(pTable) + Where);
     AddNameArray(pLines, 'NULL_COLUMNS', NullNames);
   end;
   AddLines(pLines, ['', '{ deletes the row of the key of pObj }', Format('procedure DeleteRow(pObj: %s);', [ClassName0]), 'begin',
@@ -887,6 +888,7 @@ begin
       Gap:= ServerTestGap(Fields);
       Lines.Clear;
       GenerateOrmBinTest(T, Fields, Gap = '', ofoBinaryObjects in pForm, Lines);
+      Gen.EscapeKeywords(Lines);
       Result:= Result + [OrmPlanFile(FileName, Lines)];
       { 1.67 ORM167: the SERVER Load test of a keyed table }
       FileName:= TPath.Combine(pTestsDir, SERVER_TEST_UNIT_PREFIX + T.Replace('$', '_') + TEST_FILE_EXT);
@@ -897,6 +899,7 @@ begin
       end;
       Lines.Clear;
       GenerateServerTest(T, Fields, Lines);
+      Gen.EscapeKeywords(Lines);
       Result:= Result + [OrmPlanFile(FileName, Lines)];
     end;
   finally

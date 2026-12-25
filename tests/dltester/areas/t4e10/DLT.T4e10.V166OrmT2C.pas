@@ -51,7 +51,7 @@ const
   C_F1 = 'F1 regions 10 / 11 of uDT cast TDate / TTime to TDateTime';
   C_R1A = 'R1a the generated units and test units compile with the stubs and DUnitX';
   C_R1B = 'R1b no compiler hint or warning in the test units or uDT';
-  C_R2 = 'R2 every generated test passes (31) but the Component round trip of BINALL';
+  C_R2 = 'R2 every generated test passes (31), the Component round trip of BINALL too';
   C_R3 = 'R3 a BinRead without its last column fails the filled round trip, naming TITLE';
   STAMP = '2026-12-04T00:00:00Z';
   FIELD_ROWS = 24;
@@ -202,7 +202,7 @@ begin
   if TFile.Exists(Exe) then
   begin
     var Rn: TDLProcResult:= TDLProcess.Run(Exe, [], Bin);
-    pRec.Add(C_R2, C4Rx(Rn.Both, '(?m)^30 passed, 1 failed\r?$') and C4Rx(Rn.Both, '(?s)TOrmObjectBINALLTests\.ComponentRoundTrip.{0,400}?first column that differs: BLOB'),
+    pRec.Add(C_R2, C4Rx(Rn.Both, '(?m)^31 passed, 0 failed\r?$') and TT10.ReadText(TPath.Combine(pTd, 'Test.BinRoundTrip.BINALL.pas')).Contains('procedure ComponentRoundTrip'),
       TT4e10.Tail(Rn.Both, 6));  // dl:ok magic-literal@8b50 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   end
   else
