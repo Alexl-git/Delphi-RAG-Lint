@@ -80,6 +80,7 @@ type
     [TestCase('handed over when there is one', 'object-leak,prec28b_leak,uMadByKind.pas,1')]
     [TestCase('the constructor above is empty', 'missing-inherited-ctor,prec28b_ctor,uEmptyAbove.pas,1')]
     [TestCase('array type constructor', 'object-leak,prec28b_leak,uArrayMake.pas,1')]
+    [TestCase('files itself with its owner', 'object-leak,prec28b_leak,uSelfFiled.pas,1')]
     [TestCase('Self of a class helper', 'unrelated-class-cast,prec28b_typename,uHelperSelf.pas,1')]
     [TestCase('cast: two nested classes of one name', 'unrelated-class-cast,prec28b_small,uTwoMaps.pas,1')]
     [TestCase('parentheses: a comment after the bracket', 'redundant-parentheses,prec28b_mixed,uParens.pas,2')]

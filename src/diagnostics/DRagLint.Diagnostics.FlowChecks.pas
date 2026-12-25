@@ -1306,7 +1306,9 @@ begin
     project file id names nothing in it. }
   if not (AStore.IsDescendantOf(TypeName, 'TComponent', AFileId)
           or ((ALibStore <> nil) and ALibStore.IsDescendantOf(TypeName, 'TComponent', 0))
-          or DescendsViaSplitChain(TypeName, AStore, AFileId, ALibStore)) then
+          or DescendsViaSplitChain(TypeName, AStore, AFileId, ALibStore)
+          { 2.8 PREC28-B: a collection item is owned by the collection it is created with }
+          or AStore.IsDescendantOf(TypeName, 'TCollectionItem', AFileId)) then
   begin
     { 2.1 TAILS21A (F02): a type NEITHER store declares -- TPanel / TLabel with no
       library index attached -- cannot be proven a TComponent, and it cannot be
@@ -2919,6 +2921,35 @@ begin
   Nm    := LowerCase(Trim(AName));
   if Nm <> '' then Walk(AProc);
   Result := Found;
+end;
+
+{ 2.8 PREC28-B: a constructor of ATypeName, or of a project class above it, puts the new object into its owner:
+  `AOwner.Add(Self)`, `FList.InsertItem(0, Self)`. Read in the source of the constructors, so it is asked last. }
+function ConstructorRegistersSelf(const ATypeName: string; const AStore: ISymbolStore): Boolean;
+const
+  PUTS_SELF = '\b(Add|Insert|Append|Register|Attach)\w*\s*\(([^()]*,)?\s*Self\s*[,)]';
+
+  function InSource(const AClass: TSymbol): Boolean;
+  begin
+    Result := False;
+    var Path: string := AStore.GetFilePath(AClass.FileId);
+    if not TFile.Exists(Path) then Exit;
+    var Text: string := TFile.ReadAllText(Path, TEncoding.ANSI);
+    for var M: TMatch in TRegEx.Matches(Text, '^[ \t]*constructor\s+' + TRegEx.Escape(AClass.Name) + '(?:<[^>]*>)?\.[\s\S]*?^end;',
+      [roIgnoreCase, roMultiLine]) do
+      if TRegEx.IsMatch(M.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);
+  end;
+
+begin
+  Result := False;
+  if AStore = nil then Exit;
+  for var Cls: TSymbol in AStore.FindSymbolsByExactName(ATypeName) do
+    if Cls.Kind = skClass then
+    begin
+      if InSource(Cls) then Exit(True);
+      for var Up: TTypeAncestor in AStore.GetTransitiveAncestors(Cls.Id) do
+        if Up.Resolved and SameText(Up.Kind, 'class') and InSource(AStore.GetSymbolById(Up.SymbolId)) then Exit(True);
+    end;
 end;
 
 { 2.8 PREC28-B: `X := nil; case K of 1: X := TA.Create; 2: X := TB.Create end; if X <> nil then List.Add(X)`. The object
@@ -7902,7 +7933,8 @@ var
                and not HandedToJsonOwner(AProc, Vars, Vars.Get(I).Name, PF.Src)
                and not HandedOverWhenAssigned(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
                { its only open path is the exception before a hand-over that always disposes of it }
-               and not OpenOnlyBeforeTransferringTry(Cfg, Vars, I, EscAna, NamedProcsOf(PF.Tree.RootNode, PF.Src), PF.Src) then
+               and not OpenOnlyBeforeTransferringTry(Cfg, Vars, I, EscAna, NamedProcsOf(PF.Tree.RootNode, PF.Src), PF.Src)
+               and not ConstructorRegistersSelf(CreateType[I], AStore) then
               Emit('object-leak', 'info',
                 Format('Object "%s" may be leaked: created but not freed or transferred on some path.',
                   [Vars.Get(I).Name]), CreateRow[I], CreateCol[I]);
