@@ -2536,7 +2536,7 @@ end;
 
 ## waitfor-synchronize-deadlock
 
-The main thread (form, frame or data module method, DFM event handler) calls WaitFor / Free / FreeAndNil / Destroy on a thread whose Execute reaches Synchronize over resolved calls -- deadlock; a WaitFor blocking-call-in-main-thread reports is left to it; lint-all only
+A wait for a thread that calls Synchronize where nothing serves it: WaitForSingleObject on the main thread, or WaitFor in a worker that holds a lock the main thread waits for; lint-all only
 
 WaitFor blocks the main thread, and the thread waits for the main thread to run its Synchronize. Neither goes on.
 

@@ -159,7 +159,7 @@ Rules, autofix, suppression markers and project-wide checks.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 298 | 48 |
+| bug-patterns | 299 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 13 | 3 |

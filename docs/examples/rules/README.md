@@ -304,7 +304,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`variant-record-punning`](variant-record-punning.md) - A field of a variant record read through the variable, field or Self that last wrote ANOTHER branch of the same variant part (on some path of the routine): the branches share storage, so the read reinterprets the bytes written -- type punning; needs the index (variant\_path, 1.63)
 * [`virtual-method-in-constructor`](virtual-method-in-constructor.md) - Virtual/dynamic method called from a constructor
 * [`wait-while-holding-lock`](wait-while-holding-lock.md) - Blocking call (Synchronize, WaitFor, Sleep, SendMessage, dialog) while a lock is held -- risk of deadlock
-* [`waitfor-synchronize-deadlock`](waitfor-synchronize-deadlock.md) - The main thread (form, frame or data module method, DFM event handler) calls WaitFor / Free / FreeAndNil / Destroy on a thread whose Execute reaches Synchronize over resolved calls -- deadlock; a WaitFor blocking-call-in-main-thread reports is left to it; lint-all only
+* [`waitfor-synchronize-deadlock`](waitfor-synchronize-deadlock.md) - A wait for a thread that calls Synchronize where nothing serves it: WaitForSingleObject on the main thread, or WaitFor in a worker that holds a lock the main thread waits for; lint-all only
 * [`warnings-off-not-restored`](warnings-off-not-restored.md) - Warnings switched off and never switched back on in the file
 * [`with-hides-outer-symbol`](with-hides-outer-symbol.md) - A bare name inside a with body binds to the with-target while an outer scope declares the same name -- the compiler never warns
 * [`write-to-read-only-open`](write-to-read-only-open.md) - Write to a file or a registry key that was opened for reading only
