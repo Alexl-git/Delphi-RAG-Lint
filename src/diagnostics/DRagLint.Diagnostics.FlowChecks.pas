@@ -6612,6 +6612,18 @@ var
               and not SameText(Trim(NodeStr(ASecond.ChildByField('rhs'), PF.Src)), ASegs[0]);
   end;
 
+  { 2.8 PREC28-B: 'Query.Filtered := False; Query.Filtered := True' switches a property off and on again to run its setter.
+    The index answers by the bare name, so a property can look like a field here; an F name is one. }
+  function SlSwitchedAgain(const ASegs: TArray<string>; const AFirst, ASecond: TTSNode): Boolean;
+  begin
+    var Name: string := Trim(NodeStr(AFirst.ChildByField('lhs'), PF.Src));
+    Name := Name.Substring(Name.LastIndexOf('.') + 1);
+    if (Length(ASegs) < 2) or (Length(Name) > 1) and (Name[1] = 'F') and CharInSet(Name[2], ['A'..'Z']) then Exit(False);
+    var One: string := LowerCase(Trim(NodeStr(AFirst.ChildByField('rhs'), PF.Src)));
+    var Two: string := LowerCase(Trim(NodeStr(ASecond.ChildByField('rhs'), PF.Src)));
+    Result := (One <> Two) and MatchStr(One, ['true', 'false']) and MatchStr(Two, ['true', 'false']);
+  end;
+
   { True when ATypeName (as written) is a class whose discarded construction is
     a certain leak: a class (not a record / interface), and not one whose
     lifetime is managed elsewhere -- a thread (the self-freeing idiom), a
@@ -6709,7 +6721,7 @@ var
           P2 := SlPathSegments(A2.ChildByField('lhs'), PF.Src);
           if (Length(P1) > 0) and (string.Join('.', P1) = string.Join('.', P2))
              and SlPlainValue(A2.ChildByField('rhs'), PF.Src, AVars)
-             and (SlMemberPathOk(P1, AVars) or SlCallerVisible(P1, A1, A2, AVars)) then
+             and (SlMemberPathOk(P1, AVars) or SlCallerVisible(P1, A1, A2, AVars)) and not SlSwitchedAgain(P1, A1, A2) then
             Emit('overwrite-before-read', 'warning',
               Format(if Length(P1) = 1 then 'Assignment to "%s" is overwritten before it is read (dead store).'
                 else 'Member "%s" is assigned again on the next line before the first value is read (dead store).',

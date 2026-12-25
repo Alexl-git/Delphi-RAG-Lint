@@ -809,6 +809,7 @@ implementation
 uses
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , DRagLint.Diagnostics.AstChecks { TAstChecker.CheckMissingInherited }
+  , System.RegularExpressions
   , System.StrUtils
   ;
 
@@ -1667,6 +1668,9 @@ begin
   if (not AInfo.IsMessage) or (AInfo.MessageId = '') then Exit;
   if not (StartsText('wm_', AInfo.MessageId) or StartsText('cm_', AInfo.MessageId)
           or StartsText('cn_', AInfo.MessageId)) then Exit;
+  { 2.8 PREC28-B: a private message, WM_USER + n or a constant of the unit made of it, has no default processing }
+  if TRegEx.IsMatch(AInfo.MessageId, '^wm_(user|app)\b', [roIgnoreCase]) then Exit;
+  if TRegEx.IsMatch(TEncoding.UTF8.GetString(FSrc), '\b' + TRegEx.Escape(AInfo.MessageId) + '\s*=\s*\(?\s*wm_(user|app)\b', [roIgnoreCase]) then Exit;
   Body:= ADef.ChildByField('body');
   if Body.IsNull or (Body.NodeType <> 'block') then Exit;
   Stmts:= BodyStatements(Body);
