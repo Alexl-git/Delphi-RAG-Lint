@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
-  DLT.V280flow28.LifeCycle;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V280flow28.LifeCycle,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V280flow28.Deadlock;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

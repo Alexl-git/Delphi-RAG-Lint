@@ -549,6 +549,9 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.CallPaths.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.WorkerCode.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.TxDialog.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.UiStarts.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.LockPlaces.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.MainDeadlock.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.UiWait.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.PathRules.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.ClassChain.pas"/>

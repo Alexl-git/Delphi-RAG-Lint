@@ -133,7 +133,7 @@ const
     (Id: 'fld_any_none'; From: 'uFields.TfrmFields.WriteAnyNone'; Must: 'WriteAnyNone  uFields'; MustNot: LIBRARY_LINK),
     (Id: 'post_next'; From: 'uFields.TfrmFields.MoveEdited'; Must: '(?s)Next / BeforePost -> uFields\.TfrmFields\.qryItemsBeforePost .*  medium  \(when the row was changed\).*Next / AfterPost -> '; MustNot: 'low'),
     (Id: 'post_saved'; From: 'uFields.TfrmFields.MoveSaved'; Must: 'Post / BeforePost -> '; MustNot: 'Next / BeforePost'),
-    (Id: 'post_first'; From: 'uFields.TfrmFields.MoveFirst'; Must: '(?s)candidates, not sure:.*First / BeforePost -> uFields\.TfrmFields\.qryItemsBeforePost .*  low  \(when a row is still being edited\)'; MustNot: 'Next / BeforePost'),
+    (Id: 'post_first'; From: 'uFields.TfrmFields.MoveFirst'; Must: '(?s)candidates, not sure:.*First / BeforePost -> uFields\.TfrmFields\.qryItemsBeforePost .*  low  \(a guess: only when a row is still being edited\)'; MustNot: 'Next / BeforePost'),
     (Id: 'post_close'; From: 'uFields.TfrmFields.CloseEdited'; Must: 'Close / BeforeCancel -> uFields\.TfrmFields\.qryItemsBeforeCancel .*  low '; MustNot: 'Close / BeforePost'),
     (Id: 'post_append'; From: 'uFields.TfrmFields.AppendTwo'; Must: 'Append / BeforePost -> uFields\.TfrmFields\.qryItemsBeforePost .*  medium  \(when the row was changed\)'; MustNot: ''),
     (Id: 'size_form'; From: 'uFields.TfrmFields.Widen'; Must: 'form    Width / OnResize -> uFields\.TfrmFields\.FormResize .*  medium  \(when its size changes\)'; MustNot: 'pnlSide'),

@@ -30,7 +30,7 @@ apart. A timer is found by the class that holds it, not by its name alone. Binar
 limit of the indexer, are read from disk.
 
 A dataset saves by itself when it leaves a row that is being edited. Where the routine calls `Edit` or `Append` before, the
-link is `medium`; where the row may only be in edit state from elsewhere, the first move gets a `low` candidate. `Close` never
+link is `medium`; where the row may only be in edit state from elsewhere, the first move gets a `low` candidate, marked `a guess`. `Close` never
 saves: it is a `low` candidate for `BeforeCancel`. Only persistent fields, the ones in the form file, have handlers.
 
 ## Reading the answer

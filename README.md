@@ -16,7 +16,7 @@
 > or "I wish it could...".
 
 **Code intelligence for Delphi: explains, checks, documents and refactors your projects.**
-It keeps an index of your code (760 lint rules, 546 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
+It keeps an index of your code (761 lint rules, 546 on by default, 166 auto-fixable), and AI assistants and the IDE ask that index instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1057,7 +1057,7 @@ step 3), or build it from source:
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 23 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 43 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 167 (+ 760 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 167 (+ 761 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 17 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 31 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1275,7 +1275,7 @@ Win64 build.
 
 #### Lint
 
-**760 rules across 22 categories -- 603 built-in + 157 external `.scm`, 546
+**761 rules across 22 categories -- 604 built-in + 157 external `.scm`, 546
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1616,10 +1616,10 @@ CLI-only verbs).
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 | `repair_order` | Where to start with many lint findings (optional `findings`, `top`, `in`, `since`, `coverage_db`): the JSON of `metrics --repair-order --json` |
 
-### Lint rule pack (760 rules)
+### Lint rule pack (761 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **760 rules across 22 categories -- 603
+external `.scm`). Today: **761 rules across 22 categories -- 604
 built-in and 157 external `.scm`, 546 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
@@ -1668,6 +1668,7 @@ Counts above are the live catalog (`drag-lint rules --json`). New ids, with cate
 | `noreturn-contract` | bug-patterns / warning, ON | Code after a call to a noreturn routine, or a routine that never returns and is not declared noreturn |
 | `user-input-inside-transaction` | bug-patterns / warning, OFF | `Application.ProcessMessages`, a message box or a modal form lets the user click while a database transaction is open, directly or up to 5 calls deep (`lint-all` only) |
 | `ui-handler-reaches-blocking-wait` | bug-patterns / warning, OFF | A form event reaches `Sleep`, `WaitFor` or a similar wait through other routines, up to 6 calls deep (`lint-all` only) |
+| `main-thread-deadlock` | bug-patterns / warning, OFF | The main thread waits for a lock or a thread, and the worker that keeps it needs the main thread first (`Synchronize`, `SendMessage`); both ways of calls are named (`lint-all` only) |
 | `lock-order-inversion` | bug-patterns / warning, ON | Two locks are taken in opposite order in two places (directly or through a call, 4 calls deep) -- two threads can deadlock (`lint-all` only) |
 | `container-items-leak` | resource-lifetime / warning, ON | Objects added to a container that does not own them are never freed |
 | `class-passed-as-interface` | resource-lifetime / warning, OFF | Object of a reference-counted class passed to an interface parameter |

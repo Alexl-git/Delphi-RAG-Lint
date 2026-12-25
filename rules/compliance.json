@@ -395,6 +395,7 @@
   "lossy-cast": {"cwe": ["CWE-681"], "weak": ["CWE-681"]},
   "low-cohesion": {},
   "magic-literal": {"cwe": ["CWE-1106"]},
+  "main-thread-deadlock": {"cwe": ["CWE-833"]},
   "managed-result-read-first": {"cwe": ["CWE-457"], "weak": ["CWE-457"]},
   "managed-type-raw-memory": {"cwe": ["CWE-665"], "weak": ["CWE-665"]},
   "manual-inrange": {},

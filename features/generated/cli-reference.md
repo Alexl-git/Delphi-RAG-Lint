@@ -1990,6 +1990,7 @@ Described in:
 * [Reset that leaves a field out (lint rule, OFF)](../../docs/wiki/reset-misses-field.md)
 * [Blocking wait behind a form event lint rule (OFF)](../../docs/wiki/ui-handler-reaches-blocking-wait.md)
 * [User input inside a transaction lint rule](../../docs/wiki/user-input-inside-transaction.md)
+* [Deadlock with the main thread lint rule (OFF)](../../docs/wiki/main-thread-deadlock.md)
 
 ### lint-project
 
