@@ -16,6 +16,7 @@ uses
   System.IOUtils,
   System.StrUtils,
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.Lineage in '..\..\src\sql\DRagLint.FieldRepo.Lineage.pas';
 
 var

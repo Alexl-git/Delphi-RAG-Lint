@@ -18,6 +18,7 @@ uses
   DRagLint.Lint.Baseline,
   DragLint.Plugin.DiagnosticCache in '..\src\delphi-plugin\DragLint.Plugin.DiagnosticCache.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
   DragLint.Plugin.NewFindings in '..\src\delphi-plugin\DragLint.Plugin.NewFindings.pas',
   DragLint.Plugin.SymbolRow in '..\src\delphi-plugin\DragLint.Plugin.SymbolRow.pas',
   DragLint.Plugin.LiveMetrics in '..\src\delphi-plugin\DragLint.Plugin.LiveMetrics.pas';
