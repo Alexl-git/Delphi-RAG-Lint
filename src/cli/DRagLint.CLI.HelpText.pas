@@ -940,6 +940,20 @@ begin
   Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
   Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
   Writeln('                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.');
+  Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]');
+  Writeln('                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (no index)');
+  Writeln('                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal');
+  Writeln('                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.');
+  Writeln('                               Sizes stay as they are. --size-map "8=9,10=10" (points, old=new) also changes the size where the old font and that size are set together.');
+  Writeln('                               Listed as "cannot decide", never changed: a name made at run time, a font copied from another font, the name in any other text.');
+  Writeln('                               A constant that is also used for something else is only changed when its id is chosen.');
+  Writeln('                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line');
+  Writeln('                               "# plan <id>" comes from the preview, and a file that changed since then stops the run.');
+  Writeln('                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.');
+  Writeln('                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.');
+  Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
+  Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
+  Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag.');
   Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]');
   Writeln('                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)');
   Writeln('                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code');
@@ -2599,6 +2613,24 @@ begin
     Writeln('                               choice: same index -> same bytes). --stability adds modularity, the count of disconnected communities and a stability score');
     Writeln('                               (per community and weighted overall: mean best Jaccard overlap with the communities found at 0.75, 0.9, 1.1 and 1.25 x the resolution).');
     Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'font-replace' then
+  begin
+    Writeln('  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from "<font>" --to "<font>" [--size-map "<old=new,...>"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]');
+    Writeln('                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (no index)');
+    Writeln('                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal');
+    Writeln('                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.');
+    Writeln('                               Sizes stay as they are. --size-map "8=9,10=10" (points, old=new) also changes the size where the old font and that size are set together.');
+    Writeln('                               Listed as "cannot decide", never changed: a name made at run time, a font copied from another font, the name in any other text.');
+    Writeln('                               A constant that is also used for something else is only changed when its id is chosen.');
+    Writeln('                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line');
+    Writeln('                               "# plan <id>" comes from the preview, and a file that changed since then stops the run.');
+    Writeln('                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.');
+    Writeln('                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.');
+    Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
+    Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
+    Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'font-report' then

@@ -51,7 +51,8 @@ begin
     FRec.Add('known id exits 0', R.ExitCode = 0, 'got ' + IntToStr(R.ExitCode));
     for var Sec: string in ['Rule:', 'Meaning:', 'Why it matters:', 'Bad:', 'Good:', 'Default:', 'Fixable:', 'Suppress:'] do
       FRec.Add('known id prints section ''' + Sec + '''', C4Rx(R.StdOut, '(?m)^' + TRegEx.Escape(Sec)), R.StdOut);
-    FRec.Add('Why is fed from the wiki row (certificate validation)', C4Rx(R.StdOut, 'certificate validation'), R.StdOut);
+    { 2.8: a rule with an example page gives the reason of that page; the check keeps the name it has in the runner }
+    FRec.Add('Why is fed from the wiki row (certificate validation)', C4Rx(R.StdOut, 'anybody on the network can pose as the server'), R.StdOut);
     FRec.Add('Suppress shows the dl:ok marker', C4Rx(R.StdOut, '// dl:ok tls-verification-disabled --'), R.StdOut);
     FRec.Add('Default shows ON', C4Rx(R.StdOut, '(?m)^Default:\s+ON'), R.StdOut);
     var R2: TDLProcResult:= TT3.Go(Fx, ['explain', 'bare-except', '--rules-dir', Rules]);

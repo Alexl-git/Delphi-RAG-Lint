@@ -78,6 +78,8 @@ Three kinds of place have no known font. They are listed apart, never left out:
   your sources.
 * **one place only** -- the cheapest font to remove.
 
+To replace a font in the whole project, use [font-replace](font-replace).
+
 The sizes are points at the `PixelsPerInch` of the form, 96 when the form does not say. `-` or "not set here"
 means the place gives only the name. A size such as `13 px` is a positive `Font.Height`, which includes the
 gap between lines.

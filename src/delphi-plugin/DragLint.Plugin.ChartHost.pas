@@ -71,7 +71,7 @@ type
 
   /// <summary>Kind of a host -> plugin message.</summary>
   TChartEventKind = (cekNone, cekOpen, cekRecentre, cekTab, cekCloseTab, cekReady, cekAttached, cekLoaded,
-    cekNavFail, cekHostError);
+    cekNavFail, cekHostError, cekReplaceFonts);
 
   /// <summary>One host -> plugin message, decoded.</summary>
   TChartEvent = record
@@ -95,6 +95,10 @@ type
     Text: string;
     /// <summary>cekNavFail: the WebView2 status.</summary>
     Status: Integer;
+    /// <summary>cekReplaceFonts: the plan the page shows.</summary>
+    Plan: string;
+    /// <summary>cekReplaceFonts: the ids of the ticked places.</summary>
+    Ids: TArray<string>;
   end;
 
   /// <summary>One tab of the panel.</summary>
@@ -551,6 +555,20 @@ begin
   Result:= pEvent.Kind <> cekNone;
 end;
 
+{ The ticked places of a font-replace page; an id that is no text makes the message invalid. }
+procedure DecodeReplaceFonts(pObj: TJSONObject; var pEvent: TChartEvent);
+begin
+  var Ids: TJSONArray;
+  pEvent.Plan:= JsonStr(pObj, 'plan');
+  if (pEvent.Plan = '') or not pObj.TryGetValue<TJSONArray>('ids', Ids) or (Ids.Count = 0) then Exit;
+  for var Item in Ids do
+  begin
+    if Item is not TJSONString then Exit;
+    pEvent.Ids:= pEvent.Ids + [Item.Value];
+  end;
+  pEvent.Kind:= cekReplaceFonts;
+end;
+
 function DecodeChartEvent(const pJson: string; out pEvent: TChartEvent): Boolean;
 var
   V: TJSONValue;
@@ -588,6 +606,7 @@ begin
         E.Text:= JsonStr(O, 'bundle');
         E.Kind:= cekReady;
       end
+      else if Kind = 'replace-fonts' then DecodeReplaceFonts(O, E)
       else if Kind = 'host' then DecodeHostEvent(O, E);
     end;
   finally

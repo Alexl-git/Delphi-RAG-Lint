@@ -29,7 +29,7 @@ type
     /// <exception cref="EOSError">The browser does not listen (yet).</exception>
     constructor Create(const pFolder: string);
     destructor Destroy; override;
-    /// <summary>Clicks the first row or link whose text starts with pText; one in a closed row is not found.</summary>
+    /// <summary>Clicks the first row, link, button or label whose text starts with pText; one in a closed row is not found.</summary>
     /// <param name="pText">The start of its text.</param>
     /// <returns>False when the page shows no such row or link; nothing was clicked then.</returns>
     function Click(const pText: string): Boolean;
@@ -55,7 +55,7 @@ const
   UTF8_FRAGMENT = 3;
   BUFFER_SIZE = 65536;
   TIMEOUT_MS = 10000;
-  CLICK_SCRIPT = '(()=>{const e=[...document.querySelectorAll("summary,a")].find(x=>x.checkVisibility()&&x.textContent.trim().startsWith("%s"));' +
+  CLICK_SCRIPT = '(()=>{const e=[...document.querySelectorAll("summary,a,button,label")].find(x=>x.checkVisibility()&&x.textContent.trim().startsWith("%s"));' +
     'if(!e)return false;e.click();return true;})()';
 
 function WinHttpOpen(pAgent: PWideChar; pAccess: DWORD; pProxy, pBypass: PWideChar; pFlags: DWORD): Pointer; stdcall; external WINHTTP;

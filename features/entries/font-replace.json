@@ -1,0 +1,101 @@
+{
+  "id": "font-replace",
+  "title": "font-replace",
+  "group": "refactoring",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.8.0",
+  "summary": "Replaces one font by another in all forms and code of a project, with a preview of every place, backups, and all files or none",
+  "intro": "Use this when an application has too many fonts, or a font must go. font-replace reads text and binary .dfm files and the code, needs no index, and shows every place before it writes. It changes a font where it is set, tells you which inherited forms and frames follow, and lists what it cannot decide. Sizes stay unless you say otherwise.",
+  "help": {
+    "what": "`drag-lint font-replace --project <x.dproj> --from \"Arial\" --to \"Segoe UI\"` shows every place that sets the old font, with file, line, old and new value. With `--apply` it writes them: all files or none, with a backup beside each. A binary form stays binary, and each file keeps its encoding and line ends.",
+    "when": "Use it after `font-report` has shown a font you do not want any more.",
+    "example": "```text\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\"\ndrag-lint font-replace --project App.dpr --from \"Arial\" --to \"Segoe UI\" --apply\n```\n\nThe first command shows the places and writes nothing; the second one writes them. In the DL Console, pick **Project: Replace a font** on the Charts tab to tick the places.",
+    "flags": "`--from` and `--to` name the fonts. Sizes stay; `--size-map \"8=9\"` changes them. `--select <file>` changes only the places you chose. `--include-alike` also takes other spellings. `--apply` writes. `--json`, `--preview-json` or `--html` choose another format."
+  },
+  "wikiPage": "font-replace",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "font-replace",
+      "usage": "drag-lint font-replace (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]",
+      "flags": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "summary": "the project whose own units and forms are changed; a .dpr needs no .dproj."
+        },
+        {
+          "name": "--root",
+          "arg": "<folder>",
+          "summary": "every Delphi file below a folder instead of a project."
+        },
+        {
+          "name": "--from",
+          "arg": "\"<font>\"",
+          "summary": "the font to replace, spelled as in the sources."
+        },
+        {
+          "name": "--to",
+          "arg": "\"<font>\"",
+          "summary": "the new font, at most 31 characters."
+        },
+        {
+          "name": "--size-map",
+          "arg": "\"<old=new,...>\"",
+          "summary": "also change sizes, in points; without it every place keeps its size."
+        },
+        {
+          "name": "--include-alike",
+          "summary": "also replace spellings of the old font that differ in case or spaces only."
+        },
+        {
+          "name": "--select",
+          "arg": "<file>",
+          "summary": "change exactly the places whose ids are in the file; it needs the \"# plan\" line of the preview."
+        },
+        {
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
+        },
+        {
+          "name": "--json",
+          "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--preview-json",
+          "summary": "print the changed lines as a refactor-preview/1 document."
+        },
+        {
+          "name": "--html",
+          "summary": "write one page with a check box per place."
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "summary": "write to a file instead of stdout."
+        }
+      ],
+      "helpOrder": 142,
+      "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--apply] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag."]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I replace a font in the whole application?",
+      "command": "drag-lint font-replace --project <App.dproj> --from \"<old>\" --to \"<new>\"   (a preview; add --apply to write)"
+    },
+    {
+      "ask": "Which places must I look at myself when a font goes?",
+      "command": "drag-lint font-replace --project <App.dproj> --from \"<old>\" --to \"<new>\"   (the list \"cannot decide\")"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-25",
+    "by": "ENGINE",
+    "build": "2.7.0",
+    "surfaceHash": "85dda70a5572b3236165ef19605cedc687c8a6d057fa07cf4dea932fbf26d97c"
+  }
+}

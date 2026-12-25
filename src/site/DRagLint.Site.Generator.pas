@@ -75,7 +75,7 @@ type
   /// <summary>What a run wrote.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.GenerateSite (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Execute (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.WriteWiki (DRagLint.Site.Generator.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.GenerateSite (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Execute (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.WriteSource (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.WriteWiki (DRagLint.Site.Generator.pas) ?</para>
   /// <para>Used in units: DRagLint.Site.Generator</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -167,6 +167,7 @@ const
 
   SITE_CSS =
     '  main.site{display:block;}' + LF +
+    '  main.site,.crumbs{overflow-wrap:anywhere;}' + LF +
     '  .site h2{font-size:16px;margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px;}' + LF +
     '  .site .stage{flex:none;margin:8px 0;}' + LF +
     '  .site .zview{flex:none;height:56vh;}' + LF +
@@ -205,7 +206,6 @@ const
     '  main.wiki{padding-bottom:40px;}' + LF +
     '  .crumbs{display:flex;flex-wrap:wrap;gap:2px 6px;}' + LF +
     '  .crumbs .side{margin-left:auto;display:flex;flex-wrap:wrap;gap:2px 16px;}' + LF +
-    '  .crumbs,.site{overflow-wrap:anywhere;}' + LF +
     '  .lead{font-size:16px;max-width:80ch;margin:10px 0;}' + LF +
     '  .why{max-width:80ch;margin:6px 0;}' + LF +
     '  .go{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px;}' + LF +
