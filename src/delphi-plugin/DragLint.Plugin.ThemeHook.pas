@@ -128,11 +128,24 @@ function IdeInputBox(const pCaption, pPrompt, pDefault: string): string;
 /// <returns>The 0-based index of the choice pressed, or -1 on Cancel / Esc.</returns>
 function IdeChoiceDlg(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string): Integer;
 
+/// <summary>An empty dialog window for the resolution of its screen, with the IDE font, centred, not themed yet.</summary>
+/// <param name="pOwner">The owner; nil = the caller frees it.</param>
+/// <param name="pCaption">Window caption.</param>
+/// <param name="pStyle">bsDialog or bsSizeable; set here because a later change alters the client size.</param>
+/// <param name="pWidth">Client width in pixels at 96 dpi.</param>
+/// <param name="pHeight">Client height in pixels at 96 dpi; 0 = the caller sets ClientHeight after the layout.</param>
+/// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+/// <returns>The form. Every measure put on it goes through its ScaleValue; call ThemeForm once the controls exist.</returns>
+/// <remarks>Uses CreateScaledNew: a form built with CreateNew stays at 96 dpi for good, where ScaleValue changes nothing, while
+/// ThemeForm gives it the IDE font at the resolution of the screen. Main thread only.</remarks>
+function NewScaledDialog(pOwner: TComponent; const pCaption: string; pStyle: TFormBorderStyle; pWidth, pHeight: Integer;
+  pPPI: Integer = 0): TForm;
+
 /// <summary>Builds the window of IdeInputQuery, themed, without showing it.</summary>
 /// <param name="pCaption">Window caption.</param>
 /// <param name="pPrompt">Label text; a leading #31 masks the edit.</param>
 /// <param name="pValue">The initial text.</param>
-/// <param name="pPPI">Pixels per inch to lay out for; 0 = the form's own (the IDE's screen).</param>
+/// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
 /// <returns>The dialog; its ActiveControl is the TEdit. The caller frees it.</returns>
 /// <remarks>Every control lies inside the client area and the edit fills its width, whatever the length of the prompt. Public
 /// so that a test can lay it out at several resolutions. Main thread only.</remarks>
@@ -144,7 +157,7 @@ function BuildInputDialog(const pCaption, pPrompt, pValue: string; pPPI: Integer
 /// <param name="pText">Explanation under the title.</param>
 /// <param name="pChoices">Button captions, in order.</param>
 /// <param name="pHints">One hint per choice; missing entries show none.</param>
-/// <param name="pPPI">Pixels per inch to lay out for; 0 = the form's own (the IDE's screen).</param>
+/// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
 /// <returns>The dialog. The caller frees it.</returns>
 /// <remarks>Every control lies inside the client area; the texts use its full width. Main thread only.</remarks>
 function BuildChoiceDialog(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string; pPPI: Integer = 0): TForm;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-24 IDEFIX27: public for the layout tests (area v270idefix27)
@@ -312,16 +325,17 @@ begin
   pTop:= Result.Top + Result.Height + pDlg.ScaleValue(BUTTON_GAP);
 end;
 
-{ An empty dialog window at pPPI (0 = the screen's), with the IDE font: every control sizes from that font, so it goes in first. }
-function NewDialog(const pCaption: string; pPPI: Integer): TForm;
+{ The font goes in first: every control sizes from it. }
+function NewScaledDialog(pOwner: TComponent; const pCaption: string; pStyle: TFormBorderStyle; pWidth, pHeight: Integer;
+  pPPI: Integer): TForm;
 begin
-  Result:= TForm.CreateNew(nil); // theme-ok: BuildInputDialog / BuildChoiceDialog theme the form once its controls exist
-  if pPPI > 0 then Result.ScaleForPPI(pPPI);
+  Result:= TForm.CreateScaledNew(pOwner, pPPI); // theme-ok: the callers theme the form once its controls exist
   Result.Caption:= pCaption;
-  Result.BorderStyle:= bsDialog;
+  Result.BorderStyle:= pStyle;
   Result.Position:= poScreenCenter;
   ThemeUiFont(Result.Font, if pPPI > 0 then pPPI else Result.CurrentPPI);
-  Result.ClientWidth:= Result.ScaleValue(INPUT_WIDTH);
+  Result.ClientWidth:= Result.ScaleValue(pWidth);
+  if pHeight > 0 then Result.ClientHeight:= Result.ScaleValue(pHeight);
 end;
 
 function BuildInputDialog(const pCaption, pPrompt, pValue: string; pPPI: Integer): TForm;
@@ -334,7 +348,7 @@ var
   Top   : Integer;
 begin
   Masked:= pPrompt.StartsWith(MASK_PREFIX);
-  Dlg:= NewDialog(pCaption, pPPI);
+  Dlg:= NewScaledDialog(nil, pCaption, bsDialog, INPUT_WIDTH, 0, pPPI);
   try
     Top:= Dlg.ScaleValue(INPUT_MARGIN);
     AddWrapLabel(Dlg, if Masked then pPrompt.Substring(1) else pPrompt, Top, []);
@@ -396,7 +410,7 @@ var
   Top   : Integer;
   Button: TButton;
 begin
-  Dlg:= NewDialog(pCaption, pPPI);
+  Dlg:= NewScaledDialog(nil, pCaption, bsDialog, INPUT_WIDTH, 0, pPPI);
   try
     Top:= Dlg.ScaleValue(INPUT_MARGIN);
     AddWrapLabel(Dlg, pTitle, Top, [fsBold]);

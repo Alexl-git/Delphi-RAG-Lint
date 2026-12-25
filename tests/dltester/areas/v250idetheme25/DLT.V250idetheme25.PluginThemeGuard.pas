@@ -3,7 +3,7 @@ unit DLT.V250idetheme25.PluginThemeGuard;
 /// <summary>Every IDE plugin window follows the IDE theme and fonts (IDETHEME25, 2.5): a source guard over src\delphi-plugin.</summary>
 /// <remarks>No engine call: reads the plugin's .pas and .dfm files of this tree. A line carrying "theme-ok:" (with a
 /// reason) is exempt. Category v250idetheme25. Checks: every TForm / TCustomForm class of the plugin is passed to
-/// ApplyIdeTheme / ThemeForm; every TForm.CreateNew dialog is themed before its routine ends; no raw VCL / native
+/// ApplyIdeTheme / ThemeForm; every TForm.CreateNew / CreateScaledNew / NewScaledDialog dialog is themed before its routine ends; no raw VCL / native
 /// message, input or task dialog; no fixed font name or literal size; no hard-coded colour.</remarks>
 
 interface
@@ -159,7 +159,7 @@ type
 class function TRx.Make: TRx;
 begin
   Result.FormClass:= TRegEx.Create('^\s*(T\w+)\s*=\s*class\((TForm|TCustomForm)\)\s*(?!;)');
-  Result.CreateNew:= TRegEx.Create('(\w+)\s*:=\s*TForm\.CreateNew\(');
+  Result.CreateNew:= TRegEx.Create('(\w+)\s*:=\s*(TForm\.Create(Scaled)?New|NewScaledDialog)\(');
   Result.RawDialog:= TRegEx.Create(CRawDialog);
   Result.FixedFont:= TRegEx.Create(CFixedFont);
   Result.FontRef:= TRegEx.Create('\bFont\.');

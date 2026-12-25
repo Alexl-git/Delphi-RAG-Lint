@@ -842,6 +842,7 @@ uses
   , DragLint.Plugin.Bookmarks // dl:unit DragLint.Plugin.Bookmarks accepted -- GBookmarkNavigate / GBookmarkPick are the hooks this unit assigns at wizard init, the GButterflyNav pattern
   , DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit; a second copy here is what let it drift (see StructureForm)
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.Dialogs
   ;
 
 { ---- PluginBuildTag ---- }
@@ -6803,71 +6804,6 @@ begin
     end,
     nil, nil, nil);
 end;
-{ Modal single-choice picker built at runtime (no .dfm -- avoids the design-time
-  EResNotFound trap). Shows AItems in a listbox; returns the chosen 0-based index
-  or -1 if cancelled. Double-click or OK confirms. Used by Go-to-Definition when a
-  symbol has more than one definition (e.g. the string helper ToUpper vs the
-  System.Character overloads). }
-function DLPickFromList(const ACaption, APrompt: string; const AItems: array of string): Integer;
-var
-  Frm  : TForm    ;
-  Lbl  : TLabel   ;
-  Lst  : TListBox ;
-  BtnOK: TButton  ;
-  BtnNo: TButton  ;
-  i    : Integer  ;
-begin
-  Result:= -1;
-  Frm:= TForm.CreateNew(nil);
-  try
-    Frm.Caption   := ACaption;
-    Frm.Position  := poScreenCenter;
-    Frm.BorderStyle:= bsDialog;
-    Frm.ClientWidth := 640;
-    Frm.ClientHeight:= 320;
-
-    Lbl:= TLabel.Create(Frm);
-    Lbl.Parent  := Frm;
-    Lbl.Left    := 12;
-    Lbl.Top     := 10;
-    Lbl.Caption := APrompt;
-
-    Lst:= TListBox.Create(Frm);
-    Lst.Parent  := Frm;
-    Lst.Left    := 12;
-    Lst.Top     := 32;
-    Lst.Width   := Frm.ClientWidth  - 24;
-    Lst.Height  := Frm.ClientHeight - 32 - 48;
-    Lst.Anchors := [akLeft, akTop, akRight, akBottom];
-    for i:= 0 to High(AItems) do Lst.Items.Add(AItems[i]);
-    if Lst.Items.Count > 0 then Lst.ItemIndex:= 0;
-
-    BtnOK:= TButton.Create(Frm);
-    BtnOK.Parent  := Frm;
-    BtnOK.Caption := 'Go To';
-    BtnOK.Default := True;
-    BtnOK.ModalResult:= mrOk;
-    BtnOK.Width   := 90;
-    BtnOK.Top     := Frm.ClientHeight - 38;
-    BtnOK.Left    := Frm.ClientWidth  - 2 * 90 - 24;
-    BtnOK.Anchors := [akRight, akBottom];
-
-    BtnNo:= TButton.Create(Frm);
-    BtnNo.Parent  := Frm;
-    BtnNo.Caption := 'Cancel';
-    BtnNo.Cancel  := True;
-    BtnNo.ModalResult:= mrCancel;
-    BtnNo.Width   := 90;
-    BtnNo.Top     := Frm.ClientHeight - 38;
-    BtnNo.Left    := Frm.ClientWidth  - 90 - 12;
-    BtnNo.Anchors := [akRight, akBottom];
-
-    ThemeForm(Frm, TForm);
-    if (Frm.ShowModal = mrOk) and (Lst.ItemIndex >= 0) then Result:= Lst.ItemIndex;
-  finally
-    Frm.Free;
-  end;
-end;
 
 { Navigate to one LSP Location (uri + range/start) from the definition array. }
 procedure DLGotoLocation(const ALoc: TJSONObject);
@@ -6954,7 +6890,7 @@ begin
           Labels[i]:= Format('%s  (line %d)', [ExtractFileName(DefPath), DefLn]);
         end;
 
-        Chosen:= DLPickFromList('drag-lint: Go To Definition',
+        Chosen:= IdePickFromList('drag-lint: Go To Definition',
           Format('%d definitions found -- choose one:', [Arr.Count]), Labels);
         if Chosen >= 0 then DLGotoLocation(Arr.Items[Chosen] as TJSONObject);
       end);
@@ -8509,7 +8445,7 @@ begin
   DragLint.Plugin.Bookmarks.GBookmarkPick:=
     function(ACaption, APrompt: string; AItems: TArray<string>): Integer
     begin
-      Result:= DLPickFromList(ACaption, APrompt, AItems);
+      Result:= IdePickFromList(ACaption, APrompt, AItems);
     end;
   { Session 78: the job queue now DEFERS heavy jobs while `ide-release` holds
     the engine, and says so once per deferral episode. It reports through a

@@ -56,7 +56,7 @@ const
   ID_INV = 'an invented caption is absent';
   ID_REP = 'a Reports catalog caption is present';
   ID_CMD = 'a Cmd152 command-unit caption is present (Cmd.FixMarker)';
-  ID_DLG = 'dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)';
+  ID_DLG = 'dialog buttons harvested apart (OK, Fix, Cancel)';
   ID_NOTMAIN = 'and they are not main-menu captions (-ExcludeDialogButtons)';
   ID_CTL = 'menu items assigned with .Caption := still are (control)';
   ID_S1 = 'synthetic: a TMenuItem caption stays a menu caption (positive control)';
@@ -73,7 +73,7 @@ const
   ID_CAPEQ = 'menu captions: the guards'' harvest == featuregen''s';
   SKIP_FG = 'SKIP: src\tools\featuregen\featuregen.exe is not built (FEATUREGEN_EXE overrides)';
   SEP = #9;
-  DLG_WANT: array[0..3] of string = ('Go To', 'Fix', 'Cancel', 'Copy to clipboard');
+  DLG_WANT: array[0..2] of string = ('OK', 'Fix', 'Cancel');
   FG_MIN_VERBS = 20;
   MIN_CAPS = 40;
   PROBE_PAS = 'procedure P;'#13#10'var'#13#10'  MiZz: TMenuItem;'#13#10'  BtnZz, BtnZz2: TButton;'#13#10'begin'#13#10
