@@ -53,6 +53,110 @@ begin
 end;
 ```
 
+## class-passed-as-interface
+
+Object of a reference-counted class passed to an interface parameter
+
+A const parameter does not count the reference. The new object has a count of 0: it is never freed, or already freed after the first use inside. A variable of the interface type counts correctly.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+type
+  IJob = interface
+    ['{D2A4B6C8-1E3F-4A5B-8C7D-9E0F1A2B3C01}']
+    procedure Execute;
+  end;
+
+  TJob = class(TInterfacedObject, IJob)
+  public
+    procedure Execute;
+  end;
+
+procedure TJob.Execute;
+begin
+  Writeln('done');
+end;
+
+procedure Run(const AJob: IJob);
+begin
+  AJob.Execute;
+end;
+
+procedure RunOnce;
+begin
+  Run(TJob.Create);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  IJob = interface
+    ['{D2A4B6C8-1E3F-4A5B-8C7D-9E0F1A2B3C01}']
+    procedure Execute;
+  end;
+
+  TJob = class(TInterfacedObject, IJob)
+  public
+    procedure Execute;
+  end;
+
+procedure TJob.Execute;
+begin
+  Writeln('done');
+end;
+
+procedure Run(const AJob: IJob);
+begin
+  AJob.Execute;
+end;
+
+procedure RunOnce;
+var
+  Job: IJob;
+begin
+  Job := TJob.Create;
+  Run(Job);
+end;
+```
+
+## com-string-ownership
+
+SysFreeString on a Delphi string, or SysAllocString copied into one
+
+Delphi frees a WideString itself. SysFreeString frees it a second time, and the program crashes later in another place.
+
+Default: OFF, warning. The code uses `Winapi.ActiveX`.
+
+**Wrong**
+
+```pascal
+procedure PrintTitle(const ATitle: WideString);
+var
+  Title: WideString;
+begin
+  Title := ATitle + '!';
+  Writeln(Title);
+  SysFreeString(PWideChar(Title));
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrintTitle(const ATitle: WideString);
+var
+  Title: WideString;
+begin
+  Title := ATitle + '!';
+  Writeln(Title);
+end;
+```
+
 ## container-items-leak
 
 Objects added to a container that does not own them are never freed
@@ -452,6 +556,69 @@ procedure TCart.Reload(const AFileName: string);
 begin
   FItems.Clear;
   FItems.LoadFromFile(AFileName, TEncoding.UTF8);
+end;
+```
+
+## field-ownership-unclear
+
+Field created by the class, never freed by it and handed out -- ownership unclear
+
+Who frees the list? The class does not, and the caller cannot know that he should. Either the class owns it and frees it, or the name says that the caller gets a new object.
+
+Default: OFF, hint. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TReport = class
+  strict private
+    FLines: TStringList;
+  public
+    constructor Create;
+    function Lines: TStringList;
+  end;
+
+constructor TReport.Create;
+begin
+  inherited;
+  FLines := TStringList.Create;
+end;
+
+function TReport.Lines: TStringList;
+begin
+  Result := FLines;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TReport = class
+  strict private
+    FLines: TStringList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function Lines: TStrings;
+  end;
+
+constructor TReport.Create;
+begin
+  inherited;
+  FLines := TStringList.Create;
+end;
+
+destructor TReport.Destroy;
+begin
+  FLines.Free;
+  inherited;
+end;
+
+function TReport.Lines: TStrings;
+begin
+  Result := FLines;
 end;
 ```
 

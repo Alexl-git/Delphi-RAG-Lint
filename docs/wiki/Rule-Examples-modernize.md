@@ -2,6 +2,102 @@
 
 All groups: [Rule examples](Rule-Examples).
 
+## argument-equals-default
+
+The last arguments of a call repeat the default values of their parameters
+
+The parameter has this value anyway. The reader wonders what False means here and why somebody wrote it.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+procedure PrintPage(ANumber: Integer; ALandscape: Boolean = False);
+begin
+  Writeln(ANumber, ALandscape);
+end;
+
+procedure PrintFirstPage;
+begin
+  PrintPage(1, False);
+end;
+```
+
+**Right**
+
+```pascal
+procedure PrintPage(ANumber: Integer; ALandscape: Boolean = False);
+begin
+  Writeln(ANumber, ALandscape);
+end;
+
+procedure PrintFirstPage;
+begin
+  PrintPage(1);
+end;
+```
+
+## comparison-plus-one
+
+X >= Y + 1 on whole numbers is X > Y
+
+"At least one more than the limit" is a long way to say "more than the limit". At the largest number the addition even overflows.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function IsOverLimit(ACount, ALimit: Integer): Boolean;
+begin
+  Result := ACount >= ALimit + 1;
+end;
+```
+
+**Right**
+
+```pascal
+function IsOverLimit(ACount, ALimit: Integer): Boolean;
+begin
+  Result := ACount > ALimit;
+end;
+```
+
+## exception-create-format
+
+E.Create(Format(..)) is E.CreateFmt(..)
+
+CreateFmt does both in one step and is what every Delphi developer expects to read.
+
+Default: OFF, hint. The code uses `System.SysUtils`.
+
+**Wrong**
+
+```pascal
+type
+  EOrderError = class(Exception);
+
+procedure CheckAmount(AAmount: Integer);
+begin
+  if AAmount <= 0 then
+    raise EOrderError.Create(Format('Not a valid amount: %d', [AAmount]));
+end;
+```
+
+**Right**
+
+```pascal
+type
+  EOrderError = class(Exception);
+
+procedure CheckAmount(AAmount: Integer);
+begin
+  if AAmount <= 0 then
+    raise EOrderError.CreateFmt('Not a valid amount: %d', [AAmount]);
+end;
+```
+
 ## ifthen-to-if-expression
 
 Both branches assign the same target -- Delphi 13 allows X := if C then A else B in one statement.

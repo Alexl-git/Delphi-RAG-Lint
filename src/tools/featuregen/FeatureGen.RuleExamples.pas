@@ -27,6 +27,8 @@ type
   TExampleBlock = record
     /// <summary>The fence language: pascal, dfm, sql, ini or text.</summary>
     Lang: string;
+    /// <summary>The file name after the language (```text Shapes.inc); '' = the name follows from the unit.</summary>
+    FileName: string;
     /// <summary>The code, LF line ends, no trailing line end.</summary>
     Text: string;
   end;
@@ -49,6 +51,8 @@ type
     WrongNoCompile: string;
     /// <summary>Why the test cannot lint the example (it would need 1500 lines, or a file that is no text); '' = it is linted.</summary>
     NoProof: string;
+    /// <summary>The lint configuration the example is checked with, JSON; '' = the defaults.</summary>
+    Config: string;
     /// <summary>The blocks of the section Wrong.</summary>
     Wrong: TArray<TExampleBlock>;
     /// <summary>The blocks of the section Right.</summary>
@@ -93,6 +97,12 @@ function UnitOfSnippet(const pCode, pUnitName: string; const pUnits: TArray<stri
 /// <param name="pWrong">True: the wrong version; False: the right one.</param>
 /// <returns>One file per block. A snippet becomes the unit Ex_&lt;rule&gt;, "-" as "_"; a form gets the name of the unit before it.</returns>
 function ExampleSources(const pExample: TRuleExample; pWrong: Boolean): TArray<TExampleSource>;
+
+/// <summary>True when the files of the example need a folder of their own: they carry unit names of their own, which other
+/// examples may use too, or the example is a project or has a lint configuration.</summary>
+/// <param name="pExample">The example.</param>
+/// <returns>False when both versions are one snippet unit with a name no other example has.</returns>
+function ExampleStandsAlone(const pExample: TRuleExample): Boolean;
 
 /// <summary>Renders README.md of the collection, the wiki pages and rules\rule-examples.jsonl.</summary>
 /// <param name="pRepo">Repository root.</param>
@@ -183,6 +193,8 @@ begin
       pExample.ProjectScope := True
     else if lKey = 'no-compile' then
       pExample.NoCompile := lValue
+    else if lKey = 'config' then
+      pExample.Config := lValue
     else if lKey = 'no-proof' then
       pExample.NoProof := lValue
     else if lKey = 'wrong-no-compile' then
@@ -200,6 +212,7 @@ end;
 function BlocksOf(const pBody, pRule, pSection: string): TArray<TExampleBlock>;
 var
   lLine: string;
+  lWords: TArray<string>;
   lOpen: Boolean;
   lBlock: TExampleBlock;
 begin
@@ -219,7 +232,9 @@ begin
       lBlock.Text := lBlock.Text + lLine + #10
     else if lLine.StartsWith(FENCE) then
     begin
-      lBlock.Lang := Copy(lLine, Length(FENCE) + 1, MaxInt);
+      lWords := Copy(lLine, Length(FENCE) + 1, MaxInt).Split([' ']);
+      lBlock.Lang := if Length(lWords) > 0 then lWords[0] else '';
+      lBlock.FileName := if Length(lWords) > 1 then lWords[1] else '';
       lBlock.Text := '';
       if not MatchStr(lBlock.Lang, ['pascal', 'dfm', 'sql', 'ini', 'text']) then
         raise EFeatureGen.CreateFmt('%s: unknown block language "%s"', [pRule, lBlock.Lang]);
@@ -343,7 +358,10 @@ begin
       '(': Inc(lDepth);
       ')': Dec(lDepth);
       ';': if lDepth = 0 then
-             Exit(Copy(lRest, 1, lI));
+           begin
+             lRest := Copy(lRest, 1, lI) + Copy(lRest, lI + 1, MaxInt).Split([#13])[0];
+             Exit(if ContainsText(lRest, ' external ') then '' else lRest);
+           end;
     end;
 end;
 
@@ -399,9 +417,30 @@ begin
       lSource.FileName := lName + (if FirstWord(lBlock.Text) = 'program' then '.dpr' else '.pas');
     end
     else
+    begin
+      { a form alone: the linter and the compiler reach it through a unit }
+      if (lBlock.Lang = 'dfm') and (Length(Result) = 0) then
+      begin
+        lSource.Text := UnitOfSnippet('unit ' + lName + ';'#10#10'interface'#10#10'implementation'#10#10'{$R *.dfm}'#10#10'end.', lName, nil);
+        lSource.FileName := lName + '.pas';
+        Result := [lSource];
+        lSource.Text := lBlock.Text.Replace(#10, CRLF) + CRLF;
+      end;
       lSource.FileName := lName + '.' + lBlock.Lang;
+    end;
+    if lBlock.FileName <> '' then
+      lSource.FileName := lBlock.FileName;
     Result := Result + [lSource];
   end;
+end;
+
+function ExampleStandsAlone(const pExample: TRuleExample): Boolean;
+var
+  lSource: TExampleSource;
+begin
+  Result := pExample.ProjectScope or (pExample.Config <> '');
+  for lSource in ExampleSources(pExample, True) + ExampleSources(pExample, False) do
+    Result := Result or not lSource.FileName.StartsWith('Ex_');
 end;
 
 { ---- the data file ---- }
@@ -414,7 +453,7 @@ var
 begin
   lTexts := nil;
   for lBlock in pBlocks do
-    lTexts := lTexts + [(if lBlock.Lang = 'pascal' then '' else '// ' + lBlock.Lang + ':'#10) + lBlock.Text];
+    lTexts := lTexts + [(if lBlock.Lang = 'pascal' then '' else '// ' + (if lBlock.FileName = '' then lBlock.Lang else lBlock.FileName) + ':'#10) + lBlock.Text];
   Result := string.Join(#10#10, lTexts);
 end;
 
@@ -428,6 +467,8 @@ begin
   begin
     lItem := TJSONObject.Create;
     lItem.AddPair('lang', lBlock.Lang);
+    if lBlock.FileName <> '' then
+      lItem.AddPair('file', lBlock.FileName);
     lItem.AddPair('text', lBlock.Text);
     Result.AddElement(lItem);
   end;
@@ -444,7 +485,7 @@ begin
     lRow.AddPair('title', pRule.GetValue<string>('title'));
     lRow.AddPair('severity', pRule.GetValue<string>('default_severity'));
     lRow.AddPair('default_enabled', TJSONBool.Create(pRule.GetValue<Boolean>('default_enabled')));
-    lRow.AddPair('why', pExample.Why);
+    lRow.AddPair('why', pExample.Why + (if pExample.Config = '' then '' else ' Checked with this lint configuration: `' + pExample.Config + '`.'));
     lRow.AddPair('units', string.Join(', ', pExample.Units));
     lRow.AddPair('wrong', PlainText(pExample.Wrong));
     lRow.AddPair('right', PlainText(pExample.Right));

@@ -36,9 +36,12 @@ from it the README of this folder, the wiki pages `Rule-Examples*`, the website 
 | `no-compile: <why>` | neither version compiles here, for example because it needs a third-party library |
 | `wrong-no-compile: <why>` | only the wrong version does not compile, for example because newer compilers refuse it |
 | `no-proof: <why>` | the test cannot check the pair with the rule: it would need 1500 lines, a binary file or a build. Only then |
+| `config: <JSON>` | the lint configuration for the example: a rule that is silent without a policy, or a lower limit that keeps the example short |
 
 ## The code
 
+* A block may carry a file name: ` ```text Shapes.inc `. Several units, a form or an include file make one example together;
+  a form gets the name of the unit before it, and a form alone gets an empty unit. Such an example is compiled by itself, so its unit names need not be unique.
 * About 15 lines. Realistic, with neutral names; no code from other projects.
 * The wrong version is what people really write. The right version is what a good Delphi developer would write, not the
   shortest text that keeps the rule quiet.

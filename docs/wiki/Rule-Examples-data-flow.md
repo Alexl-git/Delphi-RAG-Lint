@@ -2,6 +2,85 @@
 
 All groups: [Rule examples](Rule-Examples).
 
+## constant-return
+
+Function whose every assignment to Result is the same literal
+
+Both ways give the same answer. One of them should say no; the caller believes that the empty order was saved.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+function SaveOrder(ALineCount: Integer): Boolean;
+begin
+  if ALineCount = 0 then
+    Exit(True);
+  Writeln('saved');
+  Result := True;
+end;
+```
+
+**Right**
+
+```pascal
+function SaveOrder(ALineCount: Integer): Boolean;
+begin
+  if ALineCount = 0 then
+    Exit(False);
+  Writeln('saved');
+  Result := True;
+end;
+```
+
+**Delphi 5**
+
+Exit with a value came with Delphi 2009. Write `Result := False; Exit;`.
+
+## dead-store-before-out-arg
+
+Value overwritten by an out argument before it is read; the out mode comes from the signature, or from the receiver's static type (ref\_types) on a method
+
+An out parameter is always written by the routine. The 5 is never seen by anybody, though the reader believes that it is the default.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+procedure ReadLimit(out ALimit: Integer);
+begin
+  ALimit := 3;
+end;
+
+function CurrentLimit: Integer;
+var
+  Limit: Integer;
+begin
+  Limit := 5;
+  ReadLimit(Limit);
+  Result := Limit;
+end;
+```
+
+**Right**
+
+```pascal
+procedure ReadLimit(out ALimit: Integer);
+begin
+  ALimit := 3;
+end;
+
+function CurrentLimit: Integer;
+var
+  Limit: Integer;
+begin
+  ReadLimit(Limit);
+  Result := Limit;
+end;
+```
+
 ## double-free
 
 Object freed twice on a path with no reassignment between (double free)
