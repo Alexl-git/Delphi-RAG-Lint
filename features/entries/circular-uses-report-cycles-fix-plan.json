@@ -26,6 +26,10 @@
       "usage": "drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
       "flags": [
         {
+          "name": "--json",
+          "summary": "print the cycles as JSON (schema drag-lint/cycles/1)."
+        },
+        {
           "name": "--db",
           "arg": "<file.sqlite>",
           "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."

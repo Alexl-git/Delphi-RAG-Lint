@@ -15,6 +15,8 @@ const
   HANDOVER_ID = $444C4331;
   /// <summary>The window property that marks an open DL Console.</summary>
   WINDOW_MARK = 'DragLint.Console.Window';
+  /// <summary>The Parameters line of Tools > Configure Tools. Tried by the owner in Delphi 5: $EDNAME stands without quotes.</summary>
+  TOOLS_MENU_PARAMETERS = '--file $EDNAME --word "$CURTOKEN"';
 
 type
   /// <summary>One request.</summary>
@@ -31,6 +33,8 @@ type
     Word: string;
     /// <summary>A drag-lint command to show; '' = none.</summary>
     Show: string;
+    /// <summary>The whole command line as it arrived, when its --file names no existing file; '' else.</summary>
+    Received: string;
     /// <summary>Whether there is anything to show. A project alone is no request: a plain start opens a window of its own.</summary>
     /// <returns>True with a file or a command.</returns>
     function Any: Boolean;
@@ -41,6 +45,16 @@ type
 /// <returns>The request. --file with a relative path is taken from the current folder. A --word that is no identifier (an old IDE
 /// passes whatever stands at the cursor) is dropped.</returns>
 function RequestFrom(const pParams: TArray<string>): TDLRequest;
+
+/// <summary>The request of a raw command line.</summary>
+/// <param name="pLine">The line with the program name.</param>
+/// <returns>As RequestFrom, with Received filled when the file is not there.</returns>
+function RequestOfLine(const pLine: string): TDLRequest;
+
+/// <summary>What the window says about a --file it cannot read.</summary>
+/// <param name="pRequest">A request with Received.</param>
+/// <returns>The file it looked for, the command line as it arrived, and the parameter line that works.</returns>
+function UnreadableFileLines(const pRequest: TDLRequest): TArray<string>;
 
 /// <summary>Packs a request for the message.</summary>
 /// <param name="pRequest">The request.</param>
@@ -74,7 +88,8 @@ uses
   System.StrUtils,
   System.SysUtils,
   Winapi.Messages,
-  DRagLint.Console.Show;
+  DRagLint.Console.Show,
+  DRagLint.Core.EditorArgs;
 
 const
   MAX_BYTES = 65536;
@@ -86,6 +101,8 @@ const
   SWITCH_COLUMN = '--column';
   SWITCH_WORD = '--word';
   SWITCH_SHOW = '--show';
+  { only in the message between two consoles; the command line gate refuses it }
+  SWITCH_RECEIVED = '--received';
 
 function TDLRequest.Any: Boolean;
 begin
@@ -106,7 +123,7 @@ function FullPath(const pFile: string): string;
 begin
   Result := pFile;
   if (pFile <> '') and TPath.HasValidPathChars(pFile, False) then
-    Result := TPath.GetFullPath(pFile);
+    Result := LongFileName(pFile);
 end;
 
 function RequestFrom(const pParams: TArray<string>): TDLRequest;
@@ -129,14 +146,29 @@ begin
     else if SameText(pParams[I - 1], SWITCH_WORD) and IsName(Value) then
       Result.Word := Value
     else if SameText(pParams[I - 1], SWITCH_SHOW) then
-      Result.Show := Value;
+      Result.Show := Value
+    else if SameText(pParams[I - 1], SWITCH_RECEIVED) then
+      Result.Received := Value;
   end;
+end;
+
+function RequestOfLine(const pLine: string): TDLRequest;
+begin
+  Result := RequestFrom(ParamsOf(pLine));
+  Result.Received := if (Result.FileName <> '') and not FileExists(Result.FileName) then pLine else '';
+end;
+
+function UnreadableFileLines(const pRequest: TDLRequest): TArray<string>;
+begin
+  Result := ['file not found: ' + pRequest.FileName, 'received: ' + pRequest.Received,
+    'Parameters in Tools > Configure Tools: ' + TOOLS_MENU_PARAMETERS];
 end;
 
 function PackRequest(const pRequest: TDLRequest): string;
 begin
   Result := string.Join(#0, [SWITCH_PROJECT, pRequest.Project, SWITCH_FILE, pRequest.FileName, SWITCH_LINE, pRequest.Line.ToString,
-    SWITCH_COLUMN, pRequest.Column.ToString, SWITCH_WORD, pRequest.Word, SWITCH_SHOW, pRequest.Show]);
+    SWITCH_COLUMN, pRequest.Column.ToString, SWITCH_WORD, pRequest.Word, SWITCH_SHOW, pRequest.Show,
+    SWITCH_RECEIVED, pRequest.Received]);
 end;
 
 function UnpackRequest(const pData: TCopyDataStruct; out pRequest: TDLRequest): Boolean;
@@ -184,7 +216,7 @@ begin
   Params := StartParams;
   if MatchText(SWITCH_NEW_WINDOW, Params) then
     Exit;
-  Request := RequestFrom(Params);
+  Request := RequestOfLine(string(GetCommandLine));
   Window := 0;
   if Request.Any then
     EnumWindows(@FindMarked, LPARAM(@Window));

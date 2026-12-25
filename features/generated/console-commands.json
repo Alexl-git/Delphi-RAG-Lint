@@ -3681,6 +3681,7 @@
         },
         {
           "name": "--json",
+          "help": "print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output.",
           "kind": "switch"
         }
       ]
@@ -5826,6 +5827,7 @@
         },
         {
           "name": "--json",
+          "help": "print the candidates as JSON (schema drag-lint/find-deadcode/1) instead of the text list.",
           "kind": "switch"
         }
       ]
@@ -6234,6 +6236,7 @@
         },
         {
           "name": "--json",
+          "help": "print the cycles as JSON (schema drag-lint/cycles/1).",
           "kind": "switch"
         },
         {
@@ -6444,6 +6447,7 @@
         },
         {
           "name": "--json",
+          "help": "print the findings as a JSON array, as --format json does.",
           "kind": "switch"
         }
       ]
@@ -7634,6 +7638,7 @@
         },
         {
           "name": "--json",
+          "help": "print the define profile as JSON (schema drag-lint/pp-profile/1) instead of one symbol per line.",
           "kind": "switch"
         }
       ]

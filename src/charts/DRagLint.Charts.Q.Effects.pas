@@ -170,6 +170,11 @@ begin
       E.Kind:= 's';
       E.Text:= 'writes fields of its own instance';
     end
+    else if Tok = 'o' then
+    begin
+      E.Kind:= 'o';
+      E.Text:= 'writes a variable of the routine it is nested in';
+    end
     else if TRegEx.IsMatch(Tok, '^p\d+$') then
     begin
       var K:= StrToInt(Copy(Tok, 2, MaxInt));

@@ -72,6 +72,14 @@ function ByteLiteralModel(const pModel: TFbSchemaModel; out pChanges: TArray<str
 function BuildPhasedDdl(const pModel: TFbSchemaModel; pConstraintsLate: Boolean; const pRepoName: string;
   const pByteNotes: TArray<string>; const pNoneRecords: TArray<TNoneRecord> = nil): TArray<TRgDdlFile>;  // dl:ok default-parameter@d975 -- REVIEWED 2026-12-24 ORMNONE26: a trailing default keeps every earlier caller; nil means what they had
 
+/// <summary>The none records whose own foreign key finds no none record in the parent table.</summary>
+/// <param name="pModel">The model BuildPhasedDdl gets; only read. Call this before BuildPhasedDdl.</param>
+/// <param name="pRecords">The none records in force (MergeNoneRecords).</param>
+/// <returns>One sentence per key, naming child, parent and key; nil when every key is met. A key with a NULL column
+/// is not checked by Firebird and gives none.</returns>
+/// <remarks>A warning, not a refusal: the load between phase 2 and 3 may bring the parent row.</remarks>
+function NoneRecordGaps(const pModel: TFbSchemaModel; const pRecords: TArray<TNoneRecord>): TArray<string>;
+
 implementation
 
 uses
@@ -424,6 +432,35 @@ begin
     var VIndex: Integer := NoneRecordIndex(pRecords, VTable.Name);
     if VIndex >= 0 then
       Result := Result + [NoneInsert(pModel, pRecords[VIndex], VTable.Name)];
+  end;
+end;
+
+function NoneRecordGaps(const pModel: TFbSchemaModel; const pRecords: TArray<TNoneRecord>): TArray<string>;
+
+  { True when the INSERT gives every column of the key a value: a key with a NULL column is not checked }
+  function KeyIsSet(const pKey: TFbConstraint; const pRecord: TNoneRecord): Boolean;
+  begin
+    Result := True;
+    for var VColumn: TFbColumn in TableColumns(pModel, pKey.TableName, False) do
+      if MatchText(VColumn.ColumnName, pKey.Columns) then
+      begin
+        var VValue: string := NoneValue(pModel, pRecord, VColumn);
+        if (VValue = '') or SameText(VValue, NULL_WORD) then
+          Exit(False);
+      end;
+  end;
+
+begin
+  Result := nil;
+  for var VKey: TFbConstraint in pModel.Constraints do
+  begin
+    if VKey.Kind <> KIND_FK then
+      Continue;
+    var VChild: Integer := NoneRecordIndex(pRecords, VKey.TableName);
+    if (VChild < 0) or (NoneRecordIndex(pRecords, VKey.RefTable) >= 0) or not KeyIsSet(VKey, pRecords[VChild]) then
+      Continue;
+    Result := Result + [Format('the none record of %s points to %s through the foreign key %s, and %s has no none record: ' +
+      'phase 3 stops at this key unless the load brings that row', [VKey.TableName, VKey.RefTable, VKey.Name, VKey.RefTable])];
   end;
 end;
 

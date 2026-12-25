@@ -65,6 +65,9 @@ graphify: 21 node(s), 62 link(s); no link for 0 unresolved call(s), ...
  "level":"symbol", ... "relations":{"imports":31,"inherits":0,"contains":10,"method":0,"calls":21, ...
 ```
 
+The line `no link for N unresolved call(s), N library call(s)` counts the calls that have no routine node to point to.
+Library calls without parentheses (`D := TStringList.Create;`) are in it since 2.8, so the number is higher than before.
+
 **graphml** -- GraphML 1.0 of the unit graph for Gephi, yEd and Cytoscape: node keys `kind`, `file`, `line`,
 `community`; edge keys `weight`, `provenance`, `confidence`.
 
