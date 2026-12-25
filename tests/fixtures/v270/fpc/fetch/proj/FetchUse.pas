@@ -12,6 +12,46 @@ function Judge(const AItems: TArray<string>; AStore: TLibStore; AReady: Boolean)
 
 implementation
 
+uses
+  System.Generics.Collections;
+
+var
+  GSeen: TDictionary<string, Integer>;
+
+function LongestTold(const AItems: TArray<string>; out ALongest: Integer): Boolean;
+begin
+  ALongest:= 0;
+  for var S: string in AItems do
+    if Length(S) > ALongest then ALongest:= Length(S);
+  Writeln('longest: ', ALongest);
+  Result:= ALongest > 0;
+end;
+
+function LongestNoted(const AItems: TArray<string>; out ALongest: Integer): Boolean;
+begin
+  ALongest:= 0;
+  for var S: string in AItems do
+  begin
+    if Length(S) > ALongest then ALongest:= Length(S);
+    GSeen.AddOrSetValue(S, ALongest);
+  end;
+  Result:= ALongest > 0;
+end;
+
+procedure NoteIt(const AName: string; ASize: Integer);
+begin
+  GSeen.AddOrSetValue(AName, ASize);
+end;
+
+function LongestLogged(const AItems: TArray<string>; out ALongest: Integer): Boolean;
+begin
+  ALongest:= 0;
+  for var S: string in AItems do
+    if Length(S) > ALongest then ALongest:= Length(S);
+  NoteIt('longest', ALongest);
+  Result:= ALongest > 0;
+end;
+
 function LongestOf(const AItems: TArray<string>; out ALongest: Integer): Boolean;
 begin
   ALongest:= 0;
@@ -64,9 +104,41 @@ end;
 
 function Judge(const AItems: TArray<string>; AStore: TLibStore; AReady: Boolean): Integer;
 var
-  N: Integer;
+  N, Hits: Integer;
+  Names: TList<string>;
+
+  function Counted(out ALongest: Integer): Boolean;
+  begin
+    ALongest:= 0;
+    for var S: string in AItems do
+      if Length(S) > ALongest then
+      begin
+        ALongest:= Length(S);
+        Hits:= Hits + 1;
+      end;
+    Result:= ALongest > 0;
+  end;
+
+  function Listed(out ALongest: Integer): Boolean;
+  begin
+    ALongest:= 0;
+    for var S: string in AItems do
+    begin
+      if Length(S) > ALongest then ALongest:= Length(S);
+      Names.Add(S);
+    end;
+    Result:= ALongest > 0;
+  end;
+
 begin
   Result:= 0;
+  Hits:= 0;
+  Names:= nil;
+  if AReady and LongestTold(AItems, N) then Result:= N;  // FIRE side-effect-in-short-circuit
+  if AReady and LongestNoted(AItems, N) then Result:= N;  // FIRE side-effect-in-short-circuit
+  if AReady and Counted(N) then Result:= N + Hits;  // not reported, by 2.6.0 neither: the index holds no fact about the captured Hits
+  if AReady and LongestLogged(AItems, N) then Result:= N;  // FIRE side-effect-in-short-circuit
+  if AReady and Listed(N) then Result:= N;  // FIRE side-effect-in-short-circuit
   if AReady and LongestOf(AItems, N) then Result:= N;  // NEAR-MISS: only fetches a value
   if AReady and SizeOfNew(AItems, N) then Result:= N;  // NEAR-MISS: frees only the store it made
   if AReady and AddSizes(AItems, N) then Result:= N;  // FIRE side-effect-in-short-circuit

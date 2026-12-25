@@ -73,8 +73,8 @@ type
     [Test] procedure RepeatedLiteralInTestUnit;
     /// <summary>Control: the same text six times in a product unit is reported.</summary>
     [Test] procedure RepeatedLiteralInProductUnit;
-    /// <summary>Marked lines of FetchUse.pas: the callee that frees only its own store is silent (RED on the base); one that frees
-    /// its parameter and one that calls a virtual library routine are reported.</summary>
+    /// <summary>Marked lines of FetchUse.pas: the callee that frees only its own store is silent (RED on the base); one that
+    /// frees its parameter, calls a virtual library routine, prints, or fills a container it did not make is reported.</summary>
     [Test] procedure FetchThroughOutParameter;
   end;
 
@@ -82,6 +82,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Generics.Collections,
   System.IOUtils,
   System.RegularExpressions,
   DLT.Paths,
@@ -261,6 +262,7 @@ begin
   var Got: TArray<Integer>:= nil;
   for var F: TTwinFind in TT3.Finds(FFx, ['lint-all', '--db', Db, '--library-db', Lib, '--rule', RULE_SHORT]) do
     if SameText(F.Rule, RULE_SHORT) then Got:= Got + [F.Line];
+  TArray.Sort<Integer>(Got); { the rule reports routine by routine, not from top to bottom }
   Assert.AreEqual(TT6Rcg.Show(Want), TT6Rcg.Show(Got));
 end;
 

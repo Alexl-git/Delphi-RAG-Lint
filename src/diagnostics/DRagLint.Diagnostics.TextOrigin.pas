@@ -7,7 +7,8 @@ unit DRagLint.Diagnostics.TextOrigin;
     - when the literal is a command-line switch (`'--width'`);
     - when a value is told apart by a closed list of codes: compared in this unit with two or more different literals that
       are all lower case or all upper case, and not read from a control, a dataset field, a file or the command line. The
-      result of a routine of this unit is such a value too (`Tok(I) = 'in'`, `Tok(I + 1) = 'exit'`);
+      result of a routine of this unit is such a value too (`Tok(I) = 'in'`, `Tok(I + 1) = 'exit'`),
+      unless that routine cuts a piece out of a text and does not fold it;
     - when a text is compared with its own folded form (`S = S.ToLower` asks whether S is in lower case);
     - in a test unit, which states the exact text it expects.
   Everything else is left to the rule: two variables, one literal alone, a literal in mixed case. }
@@ -138,6 +139,9 @@ const
   { text typed, stored or sent by somebody else: a member that hands out such a text, or a call that reads it }
   OUTSIDE_TEXT = '(?i)\b(Text|Caption|AsString|AsWideString|AsAnsiString|AsVariant|DisplayText|EditText|EditValue|Value|ParamStr|' +
     'CmdLine|ReadString|ReadLn|ReadLine|ReadAllText|ReadToEnd|GetEnvironmentVariable|InputBox|Lines|Strings)\b';
+  { cuts a piece out of a longer text and keeps its letter case, unless the same routine folds it }
+  CUT_TEXT = '(?i)(\b(Copy|LeftStr|RightStr|MidStr)\s*\(|\.(SubString|Split)\b)';
+  FOLDS_TEXT = '(?i)\b(\w*(Lower|Upper)Case|To(Lower|Upper)\w*)\b';
   SWITCH_LITERAL = '^''-{1,2}[a-z][a-z0-9]*(-[a-z0-9]+)*''$';
 
 constructor TTextOrigin.TRoutine.Create(const ANode: TTSNode);
@@ -529,16 +533,21 @@ begin
 end;
 
 { True when the operand, something assigned to the variable it names, or the routine of this unit it calls reads text the
-  program did not make. }
+  program did not make, or when that routine cuts a piece out of a text and leaves its letter case as it was. }
 function TTextOrigin.FromOutside(const ANode: TTSNode): Boolean;
 var
   LSame: TList<TRoutine>;
 begin
   var LOutside: TRegEx:= TRegEx.Create(OUTSIDE_TEXT);
+  var LCuts: TRegEx:= TRegEx.Create(CUT_TEXT);
+  var LFolds: TRegEx:= TRegEx.Create(FOLDS_TEXT);
   Result:= LOutside.IsMatch(Text(ANode));
   if (not Result) and (ANode.NodeType = N_CALL) and FByName.TryGetValue(Leaf(ANode.ChildByField('entity')), LSame) then
     for var LCallee: TRoutine in LSame do
-      if LOutside.IsMatch(Text(LCallee.Node)) then Exit(True);
+    begin
+      var LBody: string:= Text(LCallee.Node);
+      if LOutside.IsMatch(LBody) or (LCuts.IsMatch(LBody) and not LFolds.IsMatch(LBody)) then Exit(True);
+    end;
   if Result or (ANode.NodeType <> N_IDENT) then Exit;
   var LRoutine: TRoutine:= DeclaredIn(ANode);
   if not Assigned(LRoutine) then Exit;
