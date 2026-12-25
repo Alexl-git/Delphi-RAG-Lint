@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V270idefix27.Register,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-24 IDEFIX27: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V270idefix27.Messages,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-24 IDEFIX27: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V270idefix27.Dialogs;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-24 IDEFIX27: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 

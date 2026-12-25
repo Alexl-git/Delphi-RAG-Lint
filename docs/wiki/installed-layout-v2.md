@@ -88,7 +88,9 @@ BPL-side copy is not touched (the plugin moves in phase 3).
 ## In layout v2 (the default)
 
 - `register-project` and the manifest-rewriting verbs write the file the lookup answered. When no
-  manifest exists anywhere, `register-project --apply` creates `%APPDATA%\drag-lint\drag-lint.json`.
+  manifest exists anywhere, `register-project --apply` creates `%APPDATA%\drag-lint\drag-lint.json`. A manifest
+  that holds only settings, or an empty file, gets the missing `indexes` / `sections`; a file that is not valid JSON is
+  refused by name and stays as it is.
 - `%NAME%` references in `outDir` expand (an unset name, a lone `%` and `%%` stay literal). With the
   flat layout (`v1`) `outDir` is literal, as before.
 - A manifest read from `%APPDATA%\drag-lint` with no `outDir` puts DBs in
