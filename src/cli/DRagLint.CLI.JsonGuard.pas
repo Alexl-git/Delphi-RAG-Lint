@@ -4,6 +4,7 @@ unit DRagLint.CLI.JsonGuard;
   document, whatever the verb does. The one place that holds it: stdout is kept in a temporary file until the command ends.
     * it is one document           -> written as it is;
     * lines for a person around it -> the lines go to stderr, the document to stdout;
+    * the answer went to --output  -> stdout stays EMPTY, the lines ("written to ..") go to stderr;
     * no document, exit 0 or 1     -> drag-lint/not-found/1 when the verb said on stderr why it has no answer (the
       answer of "nothing found"), else drag-lint/cli-result/1 with the lines in "lines";
     * no document, exit 2 and up   -> a usage error, a refusal, a fatal: the lines go to stderr and stdout stays EMPTY,
@@ -46,6 +47,7 @@ var
   GHeldBuffer: TBytes;
   GRealOutput: TTextRec;
   GRealHandle: THandle;
+  GStarted   : TDateTime;
 
 function WantsJson: Boolean;
 begin
@@ -64,6 +66,7 @@ procedure BeginJsonGuard;
 begin
   ClearLastCliError;
   if (GHeldFile <> '') or not WantsJson then Exit;
+  GStarted:= Now;
   GHeldFile:= TPath.GetTempFileName;
   Flush(Output);
   Move(TTextRec(Output), GRealOutput, SizeOf(TTextRec));
@@ -175,6 +178,25 @@ begin
     Doc.Free;
   end;
 end;
+{ True when this run wrote what --output (--out, --report) names: the answer is there, not on stdout. A file an earlier
+  run left does not count. }
+function AnswerWentToFile: Boolean;
+const
+  STAMP_SLACK = 2 / SecsPerDay; { file times are coarser than Now }
+begin
+  Result:= False;
+  for var I:= 1 to ParamCount - 1 do
+    if MatchText(ParamStr(I), ['--output', '--out', '--report']) then
+    begin
+      var Target: string:= ParamStr(I + 1);
+      var Written: TDateTime;
+      if TFile.Exists(Target) then Written:= TFile.GetLastWriteTime(Target)
+      else if TDirectory.Exists(Target) then Written:= TDirectory.GetLastWriteTime(Target)
+      else Continue;
+      if Written >= GStarted - STAMP_SLACK then Exit(True);
+    end;
+end;
+
 function EndJsonGuard(pCode: Integer): Integer;
 begin
   Result:= pCode;
@@ -201,8 +223,8 @@ begin
         Writeln(Text.Substring(Start, Len));
       end;
     end
-    else if pCode in [0, 1] then Writeln(FallbackDocument(Text, pCode))
-    else WriteNotes(Text); { a refused run: stdout stays empty }
+    else if (pCode in [0, 1]) and not AnswerWentToFile then Writeln(FallbackDocument(Text, pCode))
+    else WriteNotes(Text); { a refused run, or the answer is in the --output file: stdout stays empty }
     Flush(Output);
   except
     on E: EInOutError do

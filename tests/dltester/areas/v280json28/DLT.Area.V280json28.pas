@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
-  DLT.V280json28.Stdout;  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V280json28.Stdout,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V280json28.Documents;  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
