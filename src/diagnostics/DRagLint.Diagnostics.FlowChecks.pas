@@ -4286,7 +4286,8 @@ type
       function ScopedDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean;
         out AOwners, AClosure: TArray<string>): Boolean;
       function MethodMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;
-      { 2.8 PREC28-B: `GR32_Math.SinCos(A, P.Y, P.X)`: the mode by the routines of that name in the unit AUnit. }
+      { 2.8 PREC28-B: `GR32_Math.SinCos(A, P.Y, P.X)`: the mode by the routines of that name in the unit AUnit; without
+        a unit every declaration of the name with that many parameters has to agree. }
       function UnitRoutineMode(const AUnit, ARoutine: string; AIndex, AArgCount: Integer): TParamMode;
     public
       /// <summary>Opens the unit's refs; costs one query.</summary>
@@ -4608,7 +4609,7 @@ begin
   Result:= pmUnknown;
   for var S: TSymbol in SymbolsOf(ARoutine) do
   begin
-    if not SameText(S.QualifiedName, AUnit + '.' + ARoutine) then Continue;
+    if (AUnit <> '') and not SameText(S.QualifiedName, AUnit + '.' + ARoutine) then Continue;
     var PS: TArray<TParamPart>:= ParseSignatureParams(S.Signature);
     if (AArgCount <> Length(PS)) or (AIndex > High(PS)) then Continue;
     var M: TParamMode:= if SameText(PS[AIndex].Modifier, 'var') then pmVar
@@ -4625,6 +4626,7 @@ var
 begin
   Result:= pmUnknown;
   var Ent: TTSNode:= ACall.ChildByField('entity');
+  if not Ent.IsNull and (Ent.NodeType = 'identifier') then Exit(UnitRoutineMode('', NodeStr(Ent, FSrc), AIndex, AArgCount));
   if Ent.IsNull or (Ent.NodeType <> 'exprDot') then Exit;
   var Member: TTSNode:= Ent.ChildByField('rhs');
   if Member.IsNull or (Member.NodeType <> 'identifier') then Exit;

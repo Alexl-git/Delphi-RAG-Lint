@@ -19,7 +19,9 @@ function Changed(ACount: Integer): Integer;
 function OtherTest(ACount: Integer): Integer;
 function InnerTest(ACount: Integer; AMore: Boolean): Integer;
 function ThroughUnitName(AAngle: Double): Double;
-procedure Turn(const AAngle: Double; out ASin, ACos: Double);
+procedure Turn(const AAngle: Double; out ASin, ACos: Double); overload;
+procedure Turn(const AAngle, ARadius: Double; out ASin, ACos: Double); overload;
+function ByCount(AAngle: Double): Double;
 
 implementation
 
@@ -114,6 +116,20 @@ procedure Turn(const AAngle: Double; out ASin, ACos: Double);
 begin
   ASin := AAngle;
   ACos := 1 - AAngle;
+end;
+
+procedure Turn(const AAngle, ARadius: Double; out ASin, ACos: Double);
+begin
+  ASin := AAngle * ARadius;
+  ACos := 1 - ASin;
+end;
+
+function ByCount(AAngle: Double): Double;
+var
+  P: TPoint2;
+begin
+  Turn(AAngle, P.Y, P.X);
+  Result := P.X + P.Y;
 end;
 
 function ThroughUnitName(AAngle: Double): Double;
