@@ -124,7 +124,7 @@ type
   TInlineScan = record
     Text: string;
     At: Integer;
-    From: Integer;
+    Unwritten: Integer;
     { the line of the file at At }
     Line: Integer;
     Depth: Integer;
@@ -135,6 +135,7 @@ type
     Missing: array[TPairSign] of Boolean;
     function Has(const pSign: string): Boolean;
     procedure FindCode;
+    procedure PassRun;
     function IsBlank(pAt: Integer): Boolean;
     function IsLetter(pAt: Integer): Boolean;
     function Closer(pSign: TPairSign): Integer;
@@ -165,7 +166,6 @@ type
     procedure Row(const pLine: TGuideLine; const pTag: string; pCells: Integer);
     procedure Inlines(const pText: string; pLine, pDepth: Integer; pLinks: Boolean);
     procedure Flush(var pScan: TInlineScan; pNext: Integer);
-    procedure PassRun(var pScan: TInlineScan);
     function CodeSpan(var pScan: TInlineScan): Boolean;
     function LineEnd(var pScan: TInlineScan): Boolean;
     function Escaped(var pScan: TInlineScan): Boolean;
@@ -292,6 +292,14 @@ end;
 function TInlineScan.Has(const pSign: string): Boolean;
 begin
   Result:= string.CompareOrdinal(Text, At, pSign, 0, Length(pSign)) = 0;
+end;
+
+{ a run of equal signs that opens nothing is text, all of it }
+procedure TInlineScan.PassRun;
+begin
+  var Sign:= Text.Chars[At];
+  while (At < Length(Text)) and (Text.Chars[At] = Sign) do
+    Inc(At);
 end;
 
 { a code span ends at the next run of as many backticks }
@@ -495,20 +503,12 @@ end;
 { writes what was read since the last call and goes on at pNext; what lies between the two is counted, not written }
 procedure TGuideReader.Flush(var pScan: TInlineScan; pNext: Integer);
 begin
-  Say(pScan.Text.Substring(pScan.From, pScan.At - pScan.From));
+  Say(pScan.Text.Substring(pScan.Unwritten, pScan.At - pScan.Unwritten));
   for var I:= pScan.At to pNext - 1 do
     if pScan.Text.Chars[I] = LF then
       Inc(pScan.Line);
   pScan.At:= pNext;
-  pScan.From:= pNext;
-end;
-
-{ a run of equal signs that opens nothing is text, all of it }
-procedure TGuideReader.PassRun(var pScan: TInlineScan);
-begin
-  var Sign:= pScan.Text.Chars[pScan.At];
-  while (pScan.At < Length(pScan.Text)) and (pScan.Text.Chars[pScan.At] = Sign) do
-    Inc(pScan.At);
+  pScan.Unwritten:= pNext;
 end;
 
 { each of the next functions reads what may start at the place and answers whether it was there }
@@ -535,7 +535,8 @@ end;
 { two blanks at the end of a line break it }
 function TGuideReader.LineEnd(var pScan: TInlineScan): Boolean;
 begin
-  if (pScan.At - Length(HARD_BREAK) >= pScan.From) and (string.CompareOrdinal(pScan.Text, pScan.At - Length(HARD_BREAK), HARD_BREAK, 0, Length(HARD_BREAK)) = 0) then
+  if (pScan.At - Length(HARD_BREAK) >= pScan.Unwritten) and
+    (string.CompareOrdinal(pScan.Text, pScan.At - Length(HARD_BREAK), HARD_BREAK, 0, Length(HARD_BREAK)) = 0) then
   begin
     Flush(pScan, pScan.At);
     FOut.Append('<br>');
@@ -706,7 +707,7 @@ begin
     if IsRead then
       Continue;
     if IsRun then
-      PassRun(Scan)
+      Scan.PassRun
     else
       Inc(Scan.At);
   end;

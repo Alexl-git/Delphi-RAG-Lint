@@ -50,6 +50,7 @@ type
       FNames: TList<string>;
       FUnitFiles: TDictionary<string, string>;
       FUnitNames: TList<string>;
+    function TryEntry(const pName, pKey: string; var pTarget: TGuideTarget): Boolean;
     function IsKnown(const pName: string): Boolean;
     procedure ReadUnits;
   public
@@ -92,7 +93,7 @@ function ParameterTypes(const pSignature: string): string;
 implementation
 
 uses
-  System.Math, System.StrUtils, System.Generics.Defaults, DRagLint.Core.Encoding, DRagLint.Doc.Cref, DRagLint.Query.Regions,
+  System.Math, System.StrUtils, FireDAC.Stan.Param, DRagLint.Core.Encoding, DRagLint.Doc.Cref, DRagLint.Query.Regions,
   DRagLint.Storage.SQLite;
 
 const
@@ -201,10 +202,7 @@ begin
       begin
         { a list of types only: Load(Integer, string); an untyped parameter stands for itself }
         var Words:= Part.Trim.Split([' '], TStringSplitOptions.ExcludeEmpty);
-        if (Length(Words) > 1) and MatchText(Words[0], MODES) then
-          TypeText:= ''
-        else
-          TypeText:= string.Join(';', SplitOutside(Part, ','));
+        TypeText:= if (Length(Words) > 1) and MatchText(Words[0], MODES) then '' else string.Join(';', SplitOutside(Part, ','));
       end;
       TypeText:= SplitOutside(TypeText, '=')[0].Replace(' ', '').ToLowerInvariant;
       if (TypeText = '') and (Part.Trim = '') then
@@ -296,6 +294,22 @@ begin
   end;
 end;
 
+{ an entry of its own; with parameters written, the overload that has them }
+function TGuideNames.TryEntry(const pName, pKey: string; var pTarget: TGuideTarget): Boolean;
+begin
+  var Same: TList<TOverload>;
+  Result:= not pName.Contains('(');
+  if Result or not FOverloads.TryGetValue(pKey, Same) then
+    Exit;
+  var Wanted:= ParameterTypes(pName);
+  for var One in Same do
+    if One.Types = Wanted then
+    begin
+      pTarget.Url:= One.Url;
+      Exit(True);
+    end;
+end;
+
 function TGuideNames.TryFind(const pName: string; out pTarget: TGuideTarget): Boolean;
 begin
   pTarget:= Default(TGuideTarget);
@@ -304,20 +318,7 @@ begin
     Exit(False);
   var Key:= Name.ToLowerInvariant;
   if FTargets.TryGetValue(Key, pTarget) then
-  begin
-    var Same: TList<TOverload>;
-    if not pName.Contains('(') then
-      Exit(True);
-    var Wanted:= ParameterTypes(pName);
-    if FOverloads.TryGetValue(Key, Same) then
-      for var One in Same do
-        if One.Types = Wanted then
-        begin
-          pTarget.Url:= One.Url;
-          Exit(True);
-        end;
-    Exit(False);
-  end;
+    Exit(TryEntry(pName, Key, pTarget));
   if not Name.Contains('.') then
   begin
     pTarget.Page:= FModel.ResolvePage(Name, '');

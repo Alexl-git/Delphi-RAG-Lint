@@ -158,7 +158,8 @@ begin
   Assert.Contains(FFx.Text('s\units\Store.Orders.html'), 'mentioned in</span> <a href="../guides/packing.html">How to pack</a></p>');
   Assert.IsTrue(TRegEx.IsMatch(FFx.Text('s\index.html'), '(?s)id="guides".*start\.html.*packing\.html.*admin_backup\.html.*id="tree"'));
   Assert.AreEqual(0, Site('plain', []).Code);
-  Assert.DoesNotContain(Tree('plain'), 'guide');
+  { the scratch folder has the word in its name, so not just the word }
+  Assert.IsFalse(TRegEx.IsMatch(Tree('plain'), 'guides[/\\]|mentioned in|\.guide\b|id="guides"|with guide pages'), 'a site without guides is as before');
 end;
 
 procedure TDLGuideSiteTest.SearchFindsGuides;
@@ -308,7 +309,9 @@ begin
   FFx.Put('guides\bad.md', BAD);
   FFx.Put('guides\guides.json', '[{"file": "start.md", "title": "</title><script>document.title=\"RUN\"</script>"}]');
   Write('s');
-  Assert.DoesNotContain(Tree('s'), '<script>document');
+  { every page: the title of the guide stands on the hub, the class page and its neighbours too; in the search data it is a string }
+  for var F in TDirectory.GetFiles(FFx.P('s'), '*.html', TSearchOption.soAllDirectories) do
+    Assert.IsFalse(TRegEx.IsMatch(TFile.ReadAllText(F), '<script>|<img|<[^>]*\son\w+='), F);
   for var F in TDirectory.GetFiles(FFx.P('s\guides')) do
   begin
     var Html:= TFile.ReadAllText(F);

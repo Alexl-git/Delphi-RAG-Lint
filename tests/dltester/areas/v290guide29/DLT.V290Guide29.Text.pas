@@ -42,6 +42,11 @@ type
 /// <param name="pWhat">Names the case in the message.</param>
 procedure AssertOnlyOwnMarkup(const pHtml, pWhat: string);
 
+/// <summary>The first element or address in HTML that a guide page does not write itself.</summary>
+/// <param name="pHtml">The article of a guide page.</param>
+/// <returns>The tag or attribute; '' when there is none.</returns>
+function ForeignMarkup(const pHtml: string): string;
+
 implementation
 
 uses
@@ -52,16 +57,24 @@ uses
 const
   SOON_MS = 20000;  { the machine may be busy; without a limit in the reader these take minutes }
 
-procedure AssertOnlyOwnMarkup(const pHtml, pWhat: string);
+function ForeignMarkup(const pHtml: string): string;
 const
   OWN_TAG = '^</?(?:article|h[2-6]|p|br|hr|pre|code|strong|em|del|ul|ol|li|blockquote|table|tr|th|td|a|figure|figcaption)' +
     '(?: (?:id|class|href|rel|start)="[^"<>]*")*>$';
   OWN_ADDRESS = '^(?:https?://|mailto:|draglint://open\?|\.\./(?:units|types|guides)/[^:]*$|#g-|[A-Za-z0-9._-]+\.html(?:#g-.*)?$)';
 begin
   for var Tag in TRegEx.Matches(pHtml, '<[^>]*>?') do
-    Assert.IsTrue(TRegEx.IsMatch(Tag.Value, OWN_TAG), pWhat + ': ' + Tag.Value);
+    if not TRegEx.IsMatch(Tag.Value, OWN_TAG) then
+      Exit(Tag.Value);
   for var Href in TRegEx.Matches(pHtml, 'href="([^"]*)"') do
-    Assert.IsTrue(TRegEx.IsMatch(Href.Groups[1].Value, OWN_ADDRESS, [roIgnoreCase]), pWhat + ': ' + Href.Value);
+    if not TRegEx.IsMatch(Href.Groups[1].Value, OWN_ADDRESS, [roIgnoreCase]) then
+      Exit(Href.Value);
+  Result:= '';
+end;
+
+procedure AssertOnlyOwnMarkup(const pHtml, pWhat: string);
+begin
+  Assert.AreEqual('', ForeignMarkup(pHtml), pWhat);
 end;
 
 { answers every name and web address, and writes the line into the link }
@@ -130,8 +143,8 @@ begin
   Assert.AreEqual('<p><a href="https://a.b/(c)?1">see <strong>it</strong></a></p>', Html('[see **it**](https://a.b/(c) "title")'));
   Assert.AreEqual('<p><a href="https://a.b?1">https://a.b</a></p>', Html('<https://a.b>'));
   Assert.AreEqual('<p><code>[[U.T]]</code></p>', Html('`[[U.T]]`'));
-  Assert.AreEqual('<table><tr><th>a</th><th>b</th></tr><tr><td><a href="n.html#g-3">t</a></td><td></td></tr></table>',
-    Html('a|b'#10'-|-'#10'[[U\|t]]|'#10).Replace('<td></td><td></td>', '<td></td>'));
+  Assert.AreEqual('<table><tr><th>a</th><th>b</th></tr><tr><td><a href="n.html#g-3">t</a></td></tr></table>',
+    Html('a|b'#10'-|-'#10'[[U\|t]]|'#10), 'a short row stays short');
 end;
 
 procedure TDLGuideTextTest.NoAnswerNoLink;
@@ -192,8 +205,9 @@ begin
   for var S in TEXTS do
     AssertOnlyOwnMarkup(Html(S), S);
   { the check itself sees what it looks for }
-  Assert.WillRaise(procedure begin AssertOnlyOwnMarkup('<p onclick="x">', 'control'); end, ETestFailure);
-  Assert.WillRaise(procedure begin AssertOnlyOwnMarkup('<a href="javascript:x">', 'control'); end, ETestFailure);
+  Assert.AreEqual('<p onclick="x">', ForeignMarkup('<p onclick="x">'));
+  Assert.AreEqual('href="javascript:x"', ForeignMarkup('<a href="javascript:x">'));
+  Assert.AreEqual('<script>', ForeignMarkup('<p>a</p><script>'));
   Assert.AreEqual('<p>[image: a plan]</p>', Html('![a plan](https://evil.example/track.png)'));
 end;
 

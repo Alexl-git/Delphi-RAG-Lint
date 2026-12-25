@@ -114,7 +114,7 @@ function CheckGuides(const pDbPath, pDir: string; out pCount: Integer): TArray<s
 implementation
 
 uses
-  System.Classes, System.IOUtils, System.JSON, System.RegularExpressions, System.Generics.Defaults, DRagLint.Charts.Text,
+  Winapi.Windows, System.IOUtils, System.JSON, System.RegularExpressions, System.Generics.Defaults, DRagLint.Charts.Text,
   DRagLint.Explorer.Readme, DRagLint.Site.Html;
 
 const
@@ -220,7 +220,7 @@ begin
   begin
     var Name:= ExtractFileName(D);
     { a link to a folder may lead round in a circle or out of the project }
-    if not Name.StartsWith('.') and (TFileAttribute.faReparsePoint not in TDirectory.GetAttributes(D)) then
+    if not Name.StartsWith('.') and (GetFileAttributes(PChar(D)) and FILE_ATTRIBUTE_REPARSE_POINT = 0) then
       ReadFolder(D, pPrefix + Name + '/');
   end;
 end;
