@@ -2221,6 +2221,13 @@ begin
   Lhs := ANode.ChildByField('lhs');
   if Lhs.IsNull then Exit;
   Cast := if Lhs.NodeType = 'exprDot' then Lhs.ChildByField('lhs') else Lhs;
+  { 2.8 PREC28-B: `TSlots(AElements)[I] := V` fills an untyped parameter; there is no other way to write one }
+  if (Lhs.NodeType = 'exprSubscript') and (Lhs.NamedChildCount > 0) and (Lhs.NamedChild(0).NodeType = 'exprCall') then
+  begin
+    Result := LeftmostBaseVar(CastOperand(Lhs.NamedChild(0)), ASrc, AVars);
+    if (Result >= 0) and (Trim(AVars.Get(Result).TypeText) <> '') then Result := -1;
+    Exit;
+  end;
   if Cast.IsNull or (Cast.NodeType <> 'exprCall') then Exit;
   if Lhs.NodeType = 'exprDot' then
   begin

@@ -1645,6 +1645,35 @@ begin
   if P > 0 then Result := Copy(Result, 1, P - 1);
 end;
 
+{ 2.8 PREC28-B: the names a guard token looks at; every one must keep its value for two equal tokens to mean the same. }
+function GuardNames(const AToken: string): TArray<string>;
+const
+  GUARD_WORDS: array[0..9] of string = ('and', 'or', 'xor', 'not', 'in', 'nil', 'true', 'false', 'div', 'mod');
+begin
+  Result := nil;
+  for var M: TMatch in TRegEx.Matches(AToken, '[a-z_][\w.]*') do
+    if not MatchText(M.Value, GUARD_WORDS) then Result := Result + [M.Value];
+end;
+
+{ 2.8 PREC28-B: a condition without a call, as text (`(akind=ktwo)`, `aonand(acount>3)`): two equal texts give the same
+  answer while its names keep their values. A cursor test (Q.Eof) changes by itself, so it is refused; '' then. }
+function PlainConditionText(const ACond: TTSNode; const ASrc: TBytes): string;
+
+  function HasCall(const N: TTSNode): Boolean;
+  begin
+    if (N.NodeType = 'exprCall') or (N.NodeType = 'exprDeref') or (N.NodeType = 'exprSubscript') then Exit(True);
+    Result := False;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if HasCall(N.NamedChild(K)) then Exit(True);
+  end;
+
+begin
+  Result := '';
+  if ACond.IsNull or HasCall(ACond) then Exit;
+  Result := Trim(TRegEx.Replace(LowerCase(NodeStr(ACond, ASrc)), '\s+', ' '));
+  if TRegEx.IsMatch(Result, '\.(eof|bof|state|modified|terminated|count|position)\b|[{/]') then Result := '';
+end;
+
 function GuardToken(const AIf, AChild: TTSNode; const ASrc: TBytes): string;
 var
   I, CondIx, ThenIx, ElseIx: Integer;
@@ -1704,21 +1733,29 @@ begin
   if (ElseIx >= 0) and (ElseIx < AIf.ChildCount) then
     InElse := (AChild.StartByte >= AIf.Child(ElseIx).StartByte)
           and (AChild.EndByte   <= AIf.Child(ElseIx).EndByte  );
-  { `not P` is still refused. Handling it would mean flipping the sign, which is
-    correct in principle, but the node name for a unary `not` is unverified here
-    and this repo has now guessed a grammar node name wrong five times. The
-    measured defect does not need it -- DataCopy's predicate is a bare
-    identifier -- so it stays out until someone dumps the real shape.
-
-    The two refusals are one test, and neither arm falls out as Result = '',
+  { The two refusals are one test, and neither arm falls out as Result = '',
     rather than as a third Exit: this routine is a guard-clause chain already
     sitting at the too-many-exit-points limit, and adding polarity must not
     spend the budget. }
   Cond := AIf.Child(CondIx);
+  { 2.8 PREC28-B: (C) is C, and `not C` is C with the arms changed over }
+  while not Cond.IsNull do
+    if (Cond.NodeType = 'exprParens') and (Cond.NamedChildCount = 1) then
+      Cond := Cond.NamedChild(0)
+    else if (Cond.NodeType = 'exprUnary') and TRegEx.IsMatch(NodeStr(Cond, ASrc), '^not\b', [roIgnoreCase]) then
+    begin
+      Cond := Cond.NamedChild(Cond.NamedChildCount - 1);
+      var Swapped: Boolean := InThen;
+      InThen := InElse;
+      InElse := Swapped;
+    end
+    else
+      Break;
   var Pred: string := NilComparePredicate(Cond, ASrc);
   if (Pred = '') and (not Cond.IsNull) and (Cond.NodeType = 'identifier') then
     Pred := LowerCase(Trim(NodeStr(Cond, ASrc)));
-  if Pred = '' then Exit; { compound / call / not }
+  if (Pred = '') and not Cond.IsNull then Pred := PlainConditionText(Cond, ASrc);
+  if Pred = '' then Exit; { a call }
   if      InThen then Result := '+' + Pred
   else if InElse then Result := '-' + Pred;
 end;
@@ -1776,6 +1813,13 @@ var
   Own  : string ;
   Cur  : TTSNode;
 
+  function Rewritten(const AToken: string): Boolean;
+  begin
+    Result := False;
+    for var Nm: string in GuardNames(AToken) do
+      if AssignedInRange(ARoutine, ASrc, Nm, Integer(ANode.EndByte), AReadStart) then Exit(True);
+  end;
+
   { ANode fills AVar: it assigns it, or it is a call that is handed the bare name (a by-value argument is a read of
     its own and reported there; the caller asks only for a variable that some path does fill). }
   function Fills: Boolean;
@@ -1811,7 +1855,7 @@ begin
       begin
         Own := if Integer(Cur.Parent.EndByte) <= AReadStart then GuardToken(Cur.Parent, Cur, ASrc) else '';
         if (Own <> '') and (AGuards.IndexOf(Own) >= 0)
-           and not AssignedInRange(ARoutine, ASrc, GuardVarOf(Own), Integer(ANode.EndByte), AReadStart) then
+           and not Rewritten(Own) then
           Exit(True);
         Cur := Cur.Parent;
       end;
@@ -3214,7 +3258,8 @@ end;
   case / try, inside another loop, in the other branch or in a nested routine is
   not) --, whose bound is High( or Length( OF AName ITSELF (a bound over another array may be an
   empty range, so nothing would have been stored) or, v160 FP-ORM3, of another STATIC array this
-  routine declares with AName's own static index range (see SameStaticRange; 1.68 FP168-FLOW: or the
+  routine declares with AName's own static index range, or whose ends are two numbers or the ends of a for
+  statement around the read (2.8 PREC28-B) (see SameStaticRange; 1.68 FP168-FLOW: or the
   unit declares, when the routine has no declaration of that name), and whose body holds, as one of its own top-level statements
   and before any Break / Continue / Exit, an assignment whose target is an element of AName (AName[..]);
   a store under an if / case or behind a jump may be skipped and stays reported. A read with no such store anywhere before it, a store
@@ -3341,6 +3386,48 @@ var
     Result := (Own <> '') and (Bound = Own);
   end;
 
+  { 2.8 PREC28-B: the two ends of a for statement, lower-cased, the smaller one first (`downto` swapped); '' for a
+    for..in. Two loops with the same ends run equally often: nothing filled means nothing read. }
+  function EndsOf(const AFor: TTSNode): string;
+  var
+    I: Integer;
+    C: TTSNode;
+    A: string;
+    B: string;
+  begin
+    Result := '';
+    A := '';
+    B := '';
+    for I := 0 to AFor.NamedChildCount - 1 do
+    begin
+      C := AFor.NamedChild(I);
+      if C = AFor.ChildByField('body') then Break;
+      if TRegEx.IsMatch(C.NodeType, '^(k[A-Z]|comment)') then Continue;
+      if C = AFor.ChildByField('start') then
+      begin
+        if C.NodeType <> 'assignment' then Exit;
+        A := TRegEx.Replace(LowerCase(NodeStr(C.ChildByField('rhs'), ASrc)), '\s+', '');
+      end
+      else if A <> '' then B := B + TRegEx.Replace(LowerCase(NodeStr(C, ASrc)), '\s+', '');
+    end;
+    if (A = '') or (B = '') then Exit;
+    Result := if TRegEx.IsMatch(NodeStr(AFor, ASrc), '^[^;]*?\bdownto\b', [roIgnoreCase]) then B + '..' + A else A + '..' + B;
+  end;
+
+  { 2.8 PREC28-B: a for statement around the read, inside the routine, has the ends AEnds }
+  function ReadInLoopOver(const AEnds: string): Boolean;
+  var
+    N: TTSNode;
+  begin
+    Result := False;
+    N := AItem;
+    while not N.IsNull and not (N = ARoutine) do
+    begin
+      if (N.NodeType = 'for') and (EndsOf(N) = AEnds) then Exit(True);
+      N := N.Parent;
+    end;
+  end;
+
   { True when N, run to its end, has stored the elements: the sized for statement itself, or a bare
     begin..end / statement list holding one as its own member. }
   function Fills(const N: TTSNode): Boolean;
@@ -3366,6 +3453,11 @@ var
         { sized only by the very array that is read: a bound over ANOTHER (dynamic / open) array may be an empty range }
         if TRegEx.IsMatch(Bound, '(high|length)\(' + TRegEx.Escape(LowerCase(AName)) + '\)') then Sized := True
         else if SameStaticRange(Bound) then Sized := True;
+      end;
+      if not Sized then
+      begin
+        var Ends: string := EndsOf(N);
+        Sized := (Ends <> '') and (TRegEx.IsMatch(Ends, '^\d+\.\.\d+$') or ReadInLoopOver(Ends));
       end;
       Exit(Sized and StoresElement(BodyN));
     end;
@@ -4163,6 +4255,8 @@ type
       function ScopedDeclaration(const ATypeLeaf: string; out AIsRecord: Boolean;
         out AOwners, AClosure: TArray<string>): Boolean;
       function MethodMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;
+      { 2.8 PREC28-B: `GR32_Math.SinCos(A, P.Y, P.X)`: the mode by the routines of that name in the unit AUnit. }
+      function UnitRoutineMode(const AUnit, ARoutine: string; AIndex, AArgCount: Integer): TParamMode;
     public
       /// <summary>Opens the unit's refs; costs one query.</summary>
       /// <param name="AStore">The project index; nil or not SQLite makes every answer pmUnknown.</param>
@@ -4478,6 +4572,22 @@ begin
   if Any then Result:= Seen;
 end;
 
+function TMethodArgModes.UnitRoutineMode(const AUnit, ARoutine: string; AIndex, AArgCount: Integer): TParamMode;
+begin
+  Result:= pmUnknown;
+  for var S: TSymbol in SymbolsOf(ARoutine) do
+  begin
+    if not SameText(S.QualifiedName, AUnit + '.' + ARoutine) then Continue;
+    var PS: TArray<TParamPart>:= ParseSignatureParams(S.Signature);
+    if (AArgCount <> Length(PS)) or (AIndex > High(PS)) then Continue;
+    var M: TParamMode:= if SameText(PS[AIndex].Modifier, 'var') then pmVar
+      else if SameText(PS[AIndex].Modifier, 'out') then pmOut
+      else pmUnknown;
+    if M = pmUnknown then Exit(pmUnknown);
+    Result:= M;
+  end;
+end;
+
 function TMethodArgModes.ModeOfArg(const ACall: TTSNode; AIndex, AArgCount: Integer): TParamMode;
 var
   Leaf: string;
@@ -4494,7 +4604,8 @@ begin
     if Up.NodeType = 'with' then Exit;
     Up:= Up.Parent;
   end;
-  if not FReader.TypeLeafOf(Ent.ChildByField('lhs'), Leaf) then Exit;
+  if not FReader.TypeLeafOf(Ent.ChildByField('lhs'), Leaf) then
+    Exit(UnitRoutineMode(Trim(NodeStr(Ent.ChildByField('lhs'), FSrc)), NodeStr(Member, FSrc), AIndex, AArgCount));
   { Raw spelling in the key: FindSymbolsByExactName is byte-exact first, as for the ParamMd key. }
   var Key: string:= Leaf + '.' + NodeStr(Member, FSrc) + '#' + IntToStr(AIndex) + '/' + IntToStr(AArgCount);
   if FMemo.TryGetValue(Key, Result) then Exit;
@@ -7511,6 +7622,8 @@ var
           if (V.Kind = vkParamOut) and (not ExitVal.Must[I]) and (not TryFn)
              and not IsManagedType(V.TypeText, AStore, AFileId) then
           begin
+            { 2.8 PREC28-B: an untyped out parameter is a buffer; how much of it is filled is told by a count }
+            if ExitVal.May[I] and (Trim(V.TypeText) = '') then Continue;
             { May arm only: a parameter NO path assigns stays reported, whatever the function returns. }
             if ExitVal.May[I] and UnsetOnlyWhenFalse(Cfg, PF.Src, Vars, I, RecMethodDef, ParamMode) then Continue;
             if ExitVal.May[I] then

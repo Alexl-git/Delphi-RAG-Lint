@@ -4248,8 +4248,8 @@ var
     (`FTree.FLock := True`, `Inc(Conn.FCount)`), a descendant (`FClosed := True` in a class that has no field of that
     name) or a unit routine inside `with`. ProcessDefProcs sees only the methods of the declaring class; this walk
     credits the rest. A bare name in a method of a class that declares the field is that class's own and is left to
-    ProcessDefProcs. A qualified target is credited to every class of the unit with that field: which one is meant
-    needs types, and a missed report is better than a wrong one. }
+    ProcessDefProcs. A qualified target is credited to the declared class of its receiver when that is a class of the
+    unit with the field, else to every class of the unit with that field: which one is meant needs types, and a missed report is better than a wrong one. }
   procedure CreditForeignWrites(const ANode: TTSNode; AClassMap: TDictionary<string, Integer>;
     AWriteMaps: TArray<TDictionary<string, Integer>>; AFieldMaps: TArray<TDictionary<string, Boolean>>; AOwner, AResult: Integer);
 
@@ -4271,6 +4271,34 @@ var
         end;
     end;
 
+    { `pNode.FParent`: the class of the unit pNode is declared as in the routine around ADot; -1 when it is not one. }
+    function ClassOfReceiver(const ADot: TTSNode): Integer;
+    begin
+      Result:= -1;
+      var Rec: TTSNode:= ADot.ChildByField('lhs');
+      if Rec.IsNull or (Rec.NodeType <> 'identifier') then Exit;
+      var Routine: TTSNode:= ADot;
+      while not Routine.IsNull and (Routine.NodeType <> 'defProc') do Routine:= Routine.Parent;
+      if Routine.IsNull then Exit;
+      var Hit: TMatch:= TRegEx.Match(NodeStr(Routine), '\b' + TRegEx.Escape(Trim(NodeStr(Rec))) + '\b(?:\s*,\s*\w+)*\s*:\s*(\w+)\s*[;)=]', [roIgnoreCase]);
+      if not Hit.Success or not AClassMap.TryGetValue(LowerCase(Hit.Groups[1].Value), Result) then Exit(-1);
+      if not AFieldMaps[Result].ContainsKey(LhsMemberIdent(ADot)) then Result:= -1;
+    end;
+
+    procedure CreditMember(const ADot: TTSNode);
+    begin
+      var Field: string:= LhsMemberIdent(ADot);
+      var Target: Integer:= ClassOfReceiver(ADot);
+      if Target < 0 then
+        CreditAll(Field)
+      else
+      begin
+        var Cnt: Integer:= 0;
+        AWriteMaps[Target].TryGetValue(Field, Cnt);
+        AWriteMaps[Target].AddOrSetValue(Field, Cnt + 1);
+      end;
+    end;
+
     { Every member name on the way of the target: `A.FB.FC[I] := V` writes into FB as well as FC. }
     procedure CreditTarget(const ATarget: TTSNode);
     begin
@@ -4285,7 +4313,7 @@ var
         end;
         if Cur.NodeType = 'exprDot' then
         begin
-          if not IsOwnResultField(Cur) then CreditAll(LhsMemberIdent(Cur));
+          if not IsOwnResultField(Cur) then CreditMember(Cur);
           Cur:= Cur.ChildByField('lhs');
         end
         else if Cur.NamedChildCount > 0 then
