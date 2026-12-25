@@ -108,6 +108,8 @@ type
     /// <param name="pPage">The .html file.</param>
     /// <param name="pTitle">The tab title.</param>
     procedure ShowPage(const pPage, pTitle: string);
+    /// <summary>Draws the chart on screen again.</summary>
+    procedure RefreshShown;
     /// <summary>A path of drag-lint-view.exe that wins over the one beside the console or the engine (--view-host).</summary>
     property ViewHostHint: string read FViewHostHint write FViewHostHint;
     /// <summary>The file Save as writes; '' (the default) asks the user with a save dialog.</summary>
@@ -688,6 +690,12 @@ begin
     Start(FRetryArgs, FRetryPage, FRetryMode)
   else if ShownArgs <> '' then
     Start(ShownArgs, if AskQuestionOf(ShownArgs) <> '' then '' else ShownPage, ctmCurrent);
+end;
+
+procedure TDLChartsTab.RefreshShown;
+begin
+  if FRefresh.Enabled then
+    RefreshClick(FRefresh);
 end;
 
 procedure TDLChartsTab.ReindexClick(pSender: TObject);

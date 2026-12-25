@@ -29,6 +29,8 @@ type
     flCallees,
     /// <summary>The units the file uses.</summary>
     flUses,
+    /// <summary>The used units that are not needed, or could move to the implementation section.</summary>
+    flUsesAudit,
     /// <summary>The lint findings of the file.</summary>
     flFindings);
 
@@ -92,7 +94,8 @@ type
     /// <param name="pFile">The unit.</param>
     /// <param name="pLine">1-based line; 0 = the unit as a whole.</param>
     /// <param name="pColumn">1-based column; 0 = unknown: the routine or type around the line is the symbol.</param>
-    /// <param name="pWord">The word at the cursor, asked by name when the column binds no symbol; '' = none.</param>
+    /// <param name="pWord">The word at the cursor; without a column it is looked for in the line. It is asked by name when no symbol is bound
+    /// there; '' = none.</param>
     procedure ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord: string);
     /// <summary>Asks everything on screen again, after the index has changed.</summary>
     procedure Reload;
@@ -123,8 +126,8 @@ const
   SYMBOL_W = 320;
   FILTER_W = 200;
   STRUCTURE_W = 380;
-  TITLES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'Findings');
-  NAMES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'Findings');
+  TITLES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'Uses audit', 'Findings');
+  NAMES: array[TDLFileList] of string = ('Usages', 'Callers', 'Callees', 'Uses', 'UsesAudit', 'Findings');
 
 constructor TDLFileTab.CreateIn(pParent: TWinControl);
 begin
@@ -220,7 +223,7 @@ begin
   FFile := AddEdit('edtFile', '&File', Bar, FILE_W);
   AddButton('btnFileBrowse', 'Bro&wse...', Bar, BrowseClick);
   FLine := AddEdit('edtFileLine', '&Line', Bar, NUMBER_W);
-  FColumn := AddEdit('edtFileColumn', 'Colum&n', Bar, NUMBER_W);
+  FColumn := AddEdit('edtFileColumn', 'Colu&mn', Bar, NUMBER_W);
   AddButton('btnFileShow', '&Show', Bar, ShowClick);
 
   Bar := AddBar('pnlFileSymbol');
@@ -333,6 +336,15 @@ begin
 end;
 
 { A list whose command failed or gave no list shows its reason as its only row: an empty list would say "none". }
+{ The rows of uses-audit name a line but not the file: it is the one that was asked about. }
+procedure InFile(var pSet: TDLResultSet; const pFile: string);
+var
+  I: Integer;
+begin
+  for I := 0 to High(pSet.Rows) do
+    pSet.Rows[I].FileName := pFile;
+end;
+
 procedure TDLFileTab.FillList(pList: TDLFileList; const pArgs: string);
 begin
   FPages.Pages[Ord(pList)].Caption := TITLES[pList] + ' ...';
@@ -343,6 +355,8 @@ begin
       Known: Boolean;
     begin
       Known := if pList = flUses then SqlRows(pText, CurrentFile, Rows) else ParseResultRows(pText, Rows);
+      if Known and (pList = flUsesAudit) then
+        InFile(Rows, CurrentFile);
       if Known then
         ShowRows(pList, Rows, pArgs)
       else
@@ -375,6 +389,20 @@ begin
   FillList(flCallees, 'find-callees --qname ' + QuoteArg(pSymbol) + IndexArgs + ' --json');
 end;
 
+{ An old IDE hands over the line and the word, not the column. }
+function ColumnInFile(const pFile: string; pLine: Integer; const pWord: string): Integer;
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.LoadFromFile(pFile);
+    Result := if (pLine > 0) and (pLine <= Lines.Count) then ColumnOfWord(Lines[pLine - 1], pWord) else 0;
+  finally
+    Lines.Free;
+  end;
+end;
+
 { The symbol under the cursor: what the position binds, else the word by its name. }
 procedure TDLFileTab.ShowPosition(const pWord: string);
 begin
@@ -391,11 +419,13 @@ end;
 procedure TDLFileTab.ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord: string);
 var
   Args: string;
+  Column: Integer;
 begin
   FPick.Enabled := False;
   FFile.Text := pFile;
   FLine.Text := if pLine > 0 then pLine.ToString else '';
-  FColumn.Text := if pColumn > 0 then pColumn.ToString else '';
+  Column := if (pColumn > 0) or not TFile.Exists(pFile) then pColumn else ColumnInFile(pFile, pLine, pWord);
+  FColumn.Text := if Column > 0 then Column.ToString else '';
   FSymbol.Text := pWord;
   if (FEngine = '') or not TFile.Exists(pFile) then
   begin
@@ -427,12 +457,13 @@ begin
       finally
         FFilling := False;
       end;
-      if (pLine > 0) and (pColumn > 0) then
+      if (pLine > 0) and (Column > 0) then
         ShowPosition(pWord)
       else
         ShowSymbol(if pWord <> '' then pWord else SymbolAtLine(pText, pLine));
     end);
   FillList(flUses, 'sql --query ' + QuoteArg(UsesQuery(pFile)) + IndexArgs + ' --json');
+  FillList(flUsesAudit, 'uses-audit ' + QuoteArg(pFile) + IndexArgs + ' --format json');
   FillList(flFindings, 'lint ' + QuoteArg(pFile) + IndexArgs + ' --json');
 end;
 

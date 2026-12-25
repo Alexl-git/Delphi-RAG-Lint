@@ -82,11 +82,16 @@ uses
   DRagLint.Console.FileFacts in 'DRagLint.Console.FileFacts.pas',
   DRagLint.Console.RowView in 'DRagLint.Console.RowView.pas',
   DRagLint.Console.FileTab in 'DRagLint.Console.FileTab.pas',
+  DRagLint.Console.Handover in 'DRagLint.Console.Handover.pas',
+  DRagLint.Console.IndexWatch in 'DRagLint.Console.IndexWatch.pas',
+  DRagLint.Console.Editors in 'DRagLint.Console.Editors.pas',
   DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm};
 
 {$R 'dl-console-app.res'}
 
 begin
+  if HandOverToOpenWindow then
+    Exit; { the open window shows it }
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the first form }
