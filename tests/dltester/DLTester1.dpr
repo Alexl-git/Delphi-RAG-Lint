@@ -1200,6 +1200,8 @@ uses
   DLT.V280xproj28.Callers in 'areas\v280xproj28\DLT.V280xproj28.Callers.pas',
   DLT.V280xproj28.Servers in 'areas\v280xproj28\DLT.V280xproj28.Servers.pas',
   DLT.Area.V270console27 in 'areas\v270console27\DLT.Area.V270console27.pas',
+  DLT.Area.V280demo28 in 'areas\v280demo28\DLT.Area.V280demo28.pas',
+  DLT.V280demo28.Show in 'areas\v280demo28\DLT.V280demo28.Show.pas',
   DLT.V270console27.Show in 'areas\v270console27\DLT.V270console27.Show.pas',
   DLT.V270console27.Rows in 'areas\v270console27\DLT.V270console27.Rows.pas',
   DLT.V270console27.Files in 'areas\v270console27\DLT.V270console27.Files.pas',
