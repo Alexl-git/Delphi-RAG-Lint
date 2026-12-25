@@ -7,6 +7,9 @@ interface
 implementation
 
 uses
-  DLT.V270instdoc27.RetiredRules;
+  DLT.V270instdoc27.RetiredRules,
+  DLT.V270instdoc27.SetupStop,
+  DLT.V270instdoc27.AskBareName,
+  DLT.V270instdoc27.ZipInstall;
 
 end.

@@ -213,7 +213,9 @@ DL Console, the conversion-rules editor, the call-graph tool, Graphviz, the RAD
 Studio 13 plugin and the YADF formatter, for you alone (no admin rights) or for all
 users. Its status is **experimental** until it has passed a clean-machine test.
 The alternative is the zip `drag-lint-vX.Y.Z-win64.zip`: unzip it into an empty
-folder and keep the files together. What the setup changes and what uninstall
+folder and keep the files together. The zip holds neither the IDE plugin nor
+Graphviz: both come with the setup (for Graphviz your own install also works, see
+[Where the charts find Graphviz](docs/wiki/Chart-Graphviz-Lookup.md)). What the setup changes and what uninstall
 undoes: [Setup installer](docs/wiki/Setup-Installer.md).
 
 ### Common questions -> command
@@ -428,7 +430,7 @@ exporters, so one `--db` list works across verbs: a block written by
 
 ### First install and updates: the library re-index
 
-After the first install, and after any update that bumps the extractor (1.52.1 is one: extractor 1.42.0-alpha), drag-lint re-indexes the platform libraries (Win32 and Win64) in the background. Measured on 1.52 this takes about 2.5 hours per platform and uses a lot of CPU, but the machine stays usable. Later indexing is incremental.
+After the first install, and after any update that bumps the extractor (1.52.1 is one: extractor 1.42.0-alpha), drag-lint re-indexes the platform libraries (Win32 and Win64) in the background. Measured with 2.6.0 on a fast development machine that was busy with other work: about 46 minutes per library, both side by side. It uses a lot of CPU, but the machine stays usable. Later indexing is incremental.
 
 ### Indexing the Delphi RTL/VCL libraries
 
@@ -955,11 +957,14 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 
 ### RAD Studio 13 plugin
 
+The release zips do not hold the plugin. Either run the setup installer
+`drag-lint-setup-<version>.exe`, which installs and registers it (then skip to
+step 3), or build it from source:
+
 1. Build the BPL:
    ```
    msbuild src/delphi-plugin/dclDragLintWizard.dproj /p:Platform=Win64 /p:Config=Debug
    ```
-   Or download `dclDragLintWizard.bpl` from the latest GitHub release.
 2. In RAD Studio: **Component > Install Packages > Add** -- browse to the BPL.
 3. Restart RAD Studio.
 4. The **Tools > drag-lint** menu now has 12+ entries. Settings live under

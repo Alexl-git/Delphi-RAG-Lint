@@ -720,7 +720,7 @@
     "version": "2.4.0"
   },
   "features/installation.md": {
-    "hash": "784c429b14775a27fc9c128933c57c9aeea22e94cb83d936e2e091fa5d6d7670",
+    "hash": "c80a3c502e02270f0711a0d892dbbb017f1e0a28d04af8481865639e3319249b",
     "version": "2.6.0"
   },
   "features/installed-layout-v2.md": {
@@ -1228,7 +1228,7 @@
     "version": "2.4.0"
   },
   "features/setup-installer.md": {
-    "hash": "4c9328cf345004e4e09b19207438bbf5fb9a8933147c4c3cb87539bc54c749c8",
+    "hash": "540d58401c5b520ed5a80c2d1c659e0490517eab89c7103ed1046c34022d2c35",
     "version": "2.6.0"
   },
   "features/shared-unit.md": {
