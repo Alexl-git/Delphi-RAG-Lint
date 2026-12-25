@@ -743,7 +743,7 @@ begin
   Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
   Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
-  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]');
+  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]');
   Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
   Writeln('                               index.html = hub (unit / class tree + search over search-index.js); units\<unit>.html and');
   Writeln('                               types\<class>.html = one page per unit and per class / interface with its DocInsight text');
@@ -755,6 +755,8 @@ begin
   Writeln('                               --output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental');
   Writeln('                               (changed files only, unchanged charts reused, gone pages removed; --full lays out every chart');
   Writeln('                               again). --max-pages N caps the pages (unit order); a cut name is not linked.');
+  Writeln('                               --source adds source\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their');
+  Writeln('                               entries; a unit whose file changed after it was indexed is left out and counted.');
   Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
   Writeln('                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
   Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');
@@ -2338,7 +2340,7 @@ begin
   end;
   if pVerb = 'site' then
   begin
-    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]');
+    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]');
     Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
     Writeln('                               index.html = hub (unit / class tree + search over search-index.js); units\<unit>.html and');
     Writeln('                               types\<class>.html = one page per unit and per class / interface with its DocInsight text');
@@ -2350,6 +2352,8 @@ begin
     Writeln('                               --output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental');
     Writeln('                               (changed files only, unchanged charts reused, gone pages removed; --full lays out every chart');
     Writeln('                               again). --max-pages N caps the pages (unit order); a cut name is not linked.');
+    Writeln('                               --source adds source\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their');
+    Writeln('                               entries; a unit whose file changed after it was indexed is left out and counted.');
     Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
     Writeln('                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
     Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');

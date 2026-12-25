@@ -10,6 +10,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **New verb `doc-coverage`**: how much of the public surface has a doc comment, per unit and in total, as text or JSON. `--write-baseline` records the declarations without one, `--baseline` fails a build only for new ones, `--changed-since <rev>` does the same from git or hg. A comment that holds only generated text does not count. Page: [doc-coverage](docs/wiki/doc-coverage.md).
 - **Inherited documentation**: an override or the implementation of an interface method without a text of its own shows the text of its base, marked with the name of the base, on the pages of `site`, in the tooltips, in `hover` and in `get_symbol_doc`.
 - **`site` shows how a routine is used**: up to three real call sites per routine and property, as whole statements with caller, file and line.
+- **`site --source`**: a page with the highlighted source text of each unit, an anchor per line and the names linked to their entries. Off by default; without it nothing changes in size.
 
 ## v2.6.0 -- 2026-12-24
 

@@ -360,7 +360,7 @@ begin
   FAt:= 1;
   FOut.Append('<span id="L').Append(FNumber).Append('">');
   while FAt <= Length(FLine) do
-    case FState of  // dl:ok repeated-type-switch -- REVIEWED 2026-12-25: the other FState fields belong to other classes with other types
+    case FState of  // dl:ok repeated-type-switch@d348 -- REVIEWED 2026-12-25: the other FState fields belong to other classes with other types
       ssBrace: Block('}', FAt);
       ssParen: Block('*)', FAt);
       ssText:
