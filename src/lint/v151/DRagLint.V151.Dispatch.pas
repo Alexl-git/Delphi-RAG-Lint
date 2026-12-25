@@ -540,11 +540,36 @@ begin
   end;
 end;
 
-{ An index too old for a rule stops the run: without the findings of that rule the report would look clean. }
+{ The rules of one lane, as its catalog declares them. }
+function RulesOfLane(const ALane: string): string;
+begin
+  Result:= '';  { '-': the file could not be read, so no lane had a turn }
+  if ALane = '-' then Exit('the rules that read raw bytes');
+  var L: TList<TV151RuleDecl>:= TList<TV151RuleDecl>.Create;
+  try
+    for var E: TLaneEntry in GLanes do
+      if SameText(E.Name, ALane) then E.Catalog(L);
+    var Ids: TArray<string>:= nil;
+    for var D: TV151RuleDecl in L do Ids:= Ids + [D.Id];
+    Result:= string.Join(', ', Ids);
+  finally
+    L.Free;
+  end;
+end;
+
+{ Test hook: DRAGLINT_TEST_FAULT=<lane> makes the per-file check of that lane raise. }
+procedure RaiseTestFault(const ALane: string);
+begin
+  if SameText(GetEnvironmentVariable('DRAGLINT_TEST_FAULT'), ALane) then raise EInvalidOpException.Create('test fault in ' + ALane);
+end;
+
+{ One lane raised: the other rules go on, and the note names every rule whose findings are missing. An index too old for a
+  rule stops the run: without the findings of that rule the report would look clean. }
 procedure LaneFailed(const ALane, AWhere, APath: string; E: Exception);
 begin
   if E is EIndexTooOld then raise EIndexTooOld.Create(E.Message, EIndexTooOld(E).SqlError);
-  Writeln(ErrOutput, Format('v151 lane %s: %s skipped for %s (%s: %s)', [ALane, AWhere, ExtractFileName(APath), E.ClassName, E.Message]));
+  Writeln(ErrOutput, Format('drag-lint: note: not run on %s because one of them failed: %s (%s %s, %s: %s). All other rules ran.',
+    [ExtractFileName(APath), RulesOfLane(ALane), ALane, AWhere, E.ClassName, E.Message]));
 end;
 
 { 1.52 BUDGET: one lane call under the per-rule budget. Skips the call when the lane key
@@ -658,6 +683,7 @@ begin
     begin
       var T0: Int64:= LaneStamp;
       try
+        RaiseTestFault(E.Name);
         Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnFile(ACtx); end);
       except
         on X: Exception do LaneFailed(E.Name, 'CheckFile', ACtx.Path, X);

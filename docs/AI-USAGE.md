@@ -150,6 +150,8 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > (a too-old index still ends it). The test seam `internal-test-crash` is not a catalogue rule: it is absent from
 > `rules --json`, the rule counts and every `--enable` sweep, and runs (one deliberate access violation, then that
 > skip line) only while env `DRAGLINT_TEST_FAULT` is set. Never set it outside a test.
+> A per-file rule that raises stops only its own small rule group: stderr says `drag-lint: note: not run on <file> because one
+> of them failed: <rule ids> (...)`, every other rule reports as usual, and the exit code does not change.
 >
 > Engine isolation (1.70): `"isolated": true` at the top of the engine's own `drag-lint.json`
 > (beside the exe) is the FULL switch -- no walked-up `.drag-lint.json` AND no `%APPDATA%`
