@@ -10,6 +10,7 @@ unit uSwitchedOff;
 interface
 
 function Sum(A, B: Integer): Integer;
+function Both(A, B: Integer): Integer;
 
 implementation
 
@@ -17,6 +18,12 @@ function Sum(A, B: Integer): Integer;
 begin
   Result := A;
   {$Q-} Result := Result + B * Length('// HIT');
+end;
+
+function Both(A, B: Integer): Integer;
+begin
+  Result := A;
+  {$Q-}{$R-} Result := Result + B * Length('// HIT');
 end;
 
 end.
