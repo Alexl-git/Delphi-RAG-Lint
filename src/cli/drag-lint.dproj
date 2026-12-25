@@ -752,6 +752,11 @@
         <DCCReference Include="DRagLint.CLI.Sbom.pas"/>
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
+        <DCCReference Include="DRagLint.CLI.FontReport.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.Fonts.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontsInstalled.pas"/>
         <DCCReference Include="DRagLint.CLI.ChangedSince.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.XCONST.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V152.PTW.pas"/>

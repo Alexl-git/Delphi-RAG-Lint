@@ -719,7 +719,7 @@ begin
   Writeln('  drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm] [--table <T,...>] [--apply [--no-backup]] [--json]   (writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm also the implementation units, refused with exit 1 when --client-dir is in \COMMON\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)');
   Writeln('  drag-lint sbom               --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]');
   Writeln('                               [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]');
-  Writeln('                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>]');
+  Writeln('                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>] [--fonts]');
   Writeln('                               CycloneDX 1.6 JSON software bill of materials from the project index (source closure).');
   Writeln('                               One component per unit group: every unit of the project index, each unit its uses rows reach in a');
   Writeln('                               library index (transitively), and each used unit with no source. The catalogue');
@@ -740,6 +740,9 @@ begin
   Writeln('                               routine by name in the closure (own body excluded), or every reference sits in a library routine the');
   Writeln('                               caller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not');
   Writeln('                               link its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.');
+  Writeln('                               --fonts lists each font the forms and the code set (font-report) as a component of type file with isExternal = true:');
+  Writeln('                               the application needs it and does not deliver it. isExternal exists from CycloneDX 1.7 on, so the document is then 1.7.');
+  Writeln('                               drag-lint does not know the licence of a font.');
   Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
   Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
@@ -901,6 +904,18 @@ begin
   Writeln('                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =');
   Writeln('                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.');
   Writeln('                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.');
+  Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]');
+  Writeln('                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)');
+  Writeln('                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code');
+  Writeln('                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or');
+  Writeln('                               without a name, never left out.');
+  Writeln('                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.');
+  Writeln('                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.');
+  Writeln('                               --project reads the project''s own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.');
+  Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
+  Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
+  Writeln('                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.');
+  Writeln('                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.');
   Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
   Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
   Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
@@ -2307,7 +2322,7 @@ begin
   begin
     Writeln('  drag-lint sbom               --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]');
     Writeln('                               [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]');
-    Writeln('                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>]');
+    Writeln('                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>] [--fonts]');
     Writeln('                               CycloneDX 1.6 JSON software bill of materials from the project index (source closure).');
     Writeln('                               One component per unit group: every unit of the project index, each unit its uses rows reach in a');
     Writeln('                               library index (transitively), and each used unit with no source. The catalogue');
@@ -2328,6 +2343,9 @@ begin
     Writeln('                               routine by name in the closure (own body excluded), or every reference sits in a library routine the');
     Writeln('                               caller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not');
     Writeln('                               link its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.');
+    Writeln('                               --fonts lists each font the forms and the code set (font-report) as a component of type file with isExternal = true:');
+    Writeln('                               the application needs it and does not deliver it. isExternal exists from CycloneDX 1.7 on, so the document is then 1.7.');
+    Writeln('                               drag-lint does not know the licence of a font.');
     Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
     Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
     Exit;
@@ -2497,6 +2515,22 @@ begin
     Writeln('                               choice: same index -> same bytes). --stability adds modularity, the count of disconnected communities and a stability score');
     Writeln('                               (per community and weighted overall: mean best Jaccard overlap with the communities found at 0.75, 0.9, 1.1 and 1.25 x the resolution).');
     Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'font-report' then
+  begin
+    Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]');
+    Writeln('                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)');
+    Writeln('                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code');
+    Writeln('                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or');
+    Writeln('                               without a name, never left out.');
+    Writeln('                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.');
+    Writeln('                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.');
+    Writeln('                               --project reads the project''s own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.');
+    Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
+    Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
+    Writeln('                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.');
+    Writeln('                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'map-report' then

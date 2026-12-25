@@ -1202,7 +1202,9 @@ uses
   DLT.V260doctwice26.ApplyTwice in 'areas\v260doctwice26\DLT.V260doctwice26.ApplyTwice.pas',
   DLT.V260doctwice26.StaleTags in 'areas\v260doctwice26\DLT.V260doctwice26.StaleTags.pas',
   DLT.Area.V260lineshift26 in 'areas\v260lineshift26\DLT.Area.V260lineshift26.pas',
-  DLT.V260lineshift26.LineNumbers in 'areas\v260lineshift26\DLT.V260lineshift26.LineNumbers.pas';
+  DLT.V260lineshift26.LineNumbers in 'areas\v260lineshift26\DLT.V260lineshift26.LineNumbers.pas',
+  DLT.Area.V270Fonts27 in 'areas\v270fonts27\DLT.Area.V270Fonts27.pas',
+  DLT.V270Fonts27.Report in 'areas\v270fonts27\DLT.V270Fonts27.Report.pas';
 
 const
   EXIT_FAILED = 1;

@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.7.0 -- unreleased
+
+### Reports and charts
+- **New: `font-report` lists the fonts a project sets**, with the units, places, sizes and styles, and per unit its fonts. It reads text and binary `.dfm` files and the code, needs no index, and works for a project that has only a `.dpr`. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only. `--html` writes one page: select a font, then a unit, then a place to open the source. A font the source does not tell is listed as computed, copied or without a name. Not read: `CreateFont` calls and `.fmx` forms.
+- `sbom --fonts` lists the same fonts as external components: needed, not delivered. The document is then CycloneDX 1.7, because 1.6 has no field for it. drag-lint does not know the licence of a font.
+
 ## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
