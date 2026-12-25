@@ -1434,6 +1434,8 @@ begin
   try
     TDLTemp.BeginRun;
     RedirectPluginLogs(GetEnvironmentVariable(DLT_PLUGIN_LOG_ENV));
+    { the plugin units log their own end after the root is gone; a folder below a file cannot be made, so it stays gone }
+    TDLTemp.AfterEnd:= procedure begin RedirectPluginLogs(ParamStr(0) + '\none'); end;
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }
