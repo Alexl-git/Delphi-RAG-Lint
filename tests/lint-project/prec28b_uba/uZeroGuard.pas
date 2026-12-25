@@ -11,6 +11,7 @@ type
 
 procedure PaintOwn(AWindow, AContext: Integer);
 procedure PaintOther(AWindow, AContext: Integer);
+function Hue(ARed, AMax, ADelta: Integer): Integer;
 
 implementation
 
@@ -35,6 +36,20 @@ begin
     OpenPaint(AWindow, Paint);
   if AContext <> 0 then
     ClosePaint(AWindow, Paint); // HIT
+end;
+
+function Hue(ARed, AMax, ADelta: Integer): Integer;
+var
+  Value: Integer;
+begin
+  if ADelta = 0 then
+    Value := 0
+  else
+  begin
+    if ARed = AMax then
+      Value := 6 div ADelta;
+    Result := Value; // HIT
+  end;
 end;
 
 end.

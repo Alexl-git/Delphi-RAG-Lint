@@ -74,7 +74,7 @@ type
     [TestCase('with opens the record', 'read-never-assigned,prec28b_rna,uProfile.pas,3')]
     [TestCase('cast inside a with', 'redundant-cast,prec28b_with,uWithCast.pas,1')]
     [TestCase('with on an array element', 'used-before-assignment,prec28b_uba,uWithSlot.pas,1')]
-    [TestCase('one number tested twice', 'used-before-assignment,prec28b_uba,uZeroGuard.pas,1')]
+    [TestCase('one number tested twice', 'used-before-assignment,prec28b_uba,uZeroGuard.pas,2')]
     [TestCase('for goes on from the variable', 'self-assignment,prec28b_selfassign,uForFrom.pas,1')]
     [TestCase('method asked for by an interface', 'unused-private-member,prec28b_privmem,uDropSource.pas,1')]
     [TestCase('handed over when there is one', 'object-leak,prec28b_leak,uMadByKind.pas,1')]

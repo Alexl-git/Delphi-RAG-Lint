@@ -1772,8 +1772,9 @@ end;
 function AssignedUnderSameGuard(const ANode, ARoutine: TTSNode; const ASrc: TBytes;
   const AVar: string; AReadStart: Integer; AGuards: TList<string>): Boolean;
 var
-  I    : Integer    ;
-  Own  : TList<string>;
+  I    : Integer;
+  Own  : string ;
+  Cur  : TTSNode;
 
   { ANode fills AVar: it assigns it, or it is a call that is handed the bare name (a by-value argument is a read of
     its own and reported there; the caller asks only for a variable that some path does fill). }
@@ -1799,23 +1800,20 @@ begin
   begin
     if (Integer(ANode.EndByte) <= AReadStart) and Fills then
     begin
-      Own := TList<string>.Create;
-      try
-        CollectGuardTokens(ANode, ARoutine, ASrc, Own);
-        for var LItem in Own do
-          { The token match must keep the SIGN -- an assignment in the then arm
-            does not excuse a read in the else arm -- while AssignedInRange asks
-            about the predicate VARIABLE and must be handed the bare name with
-            the sign stripped. Passing the token there would look for a local
-            literally called '+lwasnew', never find one, and silently disable the
-            "was the predicate rewritten in between?" safety check that makes
-            this suppression sound. }
-          if (AGuards.IndexOf(LItem) >= 0)
-             and (not AssignedInRange(ARoutine, ASrc, GuardVarOf(LItem),
-                                      Integer(ANode.EndByte), AReadStart)) then
-            Exit(True);
-      finally
-        Own.Free;
+      { 2.8 PREC28-B: only a guard that ENDS above the read pairs with a guard of the read. One if around both says
+        nothing: if S <> 0 then begin if R = M then H := 1; Use(H) end.
+        The token match must keep the SIGN -- an assignment in the then arm does not excuse a read in the else arm --
+        while AssignedInRange asks about the predicate VARIABLE and must be handed the bare name with the sign
+        stripped. Passing the token there would look for a local literally called '+lwasnew', never find one, and
+        silently disable the "was the predicate rewritten in between?" safety check that makes this suppression sound. }
+      Cur := ANode;
+      while not Cur.Parent.IsNull and (Cur.StartByte <> ARoutine.StartByte) do
+      begin
+        Own := if Integer(Cur.Parent.EndByte) <= AReadStart then GuardToken(Cur.Parent, Cur, ASrc) else '';
+        if (Own <> '') and (AGuards.IndexOf(Own) >= 0)
+           and not AssignedInRange(ARoutine, ASrc, GuardVarOf(Own), Integer(ANode.EndByte), AReadStart) then
+          Exit(True);
+        Cur := Cur.Parent;
       end;
     end;
   end;
