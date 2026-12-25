@@ -1,0 +1,77 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV290IndexRuleLintTest.Baseline_OnlyNewRows
+TDLV290IndexRuleLintTest.Catalog_ExplainSarif
+TDLV290IndexRuleLintTest.Failure_NeverStopsTheRun
+TDLV290IndexRuleLintTest.Limits_AreSaid
+TDLV290IndexRuleLintTest.Lint_OneFile
+TDLV290IndexRuleLintTest.Lsp_PublishesTheRow
+TDLV290IndexRuleLintTest.Marker_SilencesAndGoesUnused
+TDLV290IndexRuleLintTest.Rows_AreFindings
+TDLV290IndexRuleLintTest.RulesDir_AndProjectWins
+@TDLV290IndexRuleLintTest.Sample_FindsItsCase
+	.caller
+	.layer
+	.members
+	.query
+	.table
+TDLV290IndexRuleLintTest.Switches
+TDLV290RuleFileTest.File_DeepNesting
+@TDLV290RuleFileTest.File_IsRefused
+	.array
+	.both
+	.device
+	.drive
+	.id-path
+	.id-taken
+	.no-id
+	.no-json
+	.other-type
+	.severity
+	.slash
+	.stream
+	.timeout
+	.twice
+	.typo
+	.up
+TDLV290RuleFileTest.File_SqlBesideIt
+TDLV290RuleFileTest.File_TooLarge
+TDLV290RuleFileTest.Message_IsCleaned
+@TDLV290RuleFileTest.Needs_AreNamed
+	.schema
+	.table
+TDLV290RuleFileTest.Rows_AreCapped
+TDLV290RuleFileTest.Rows_OutsideTheIndexAreLeftOut
+@TDLV290RuleFileTest.Statement_IsRefused
+	.attach
+	.attach-comment
+	.begin
+	.dbstat
+	.empty
+	.explain
+	.extension
+	.fsdir
+	.huge-value
+	.no-file
+	.no-line
+	.pragma
+	.pragma-count
+	.pragma-table
+	.randomblob
+	.readfile
+	.two
+	.unknown-function
+	.update
+	.vacuum-into
+	.with-delete
+	.with-insert
+	.writefile
+	.wrong-table
+TDLV290RuleFileTest.Statement_WithoutEndIsStopped
+@TDLV290RuleFileTest.Statement_Works
+	.json
+	.match
+	.semicolon
+	.window
+	.with
+TDLV290RuleFileTest.Usage_Refusals
