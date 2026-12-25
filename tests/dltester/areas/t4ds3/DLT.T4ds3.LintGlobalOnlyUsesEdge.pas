@@ -132,7 +132,7 @@ begin
     FRec.Add('QUESTION 4 PIN: a datamodule that merely HAS a method still demotes', TT43.Rx(Join(Dfm), 'design time'), 'TdmFix now declares DoThing; counting methods would make the demotion arm dead code');
     FRec.Add('an explicit "disabled" entry reports nothing', not TT43.Rx(OffOut, 'global-only-uses-edge'));
     FRec.Add('POSITIVE CONTROL: the off run still produced other findings', TT43.Rx(OffOut, ':\d+:\d+'), 'a silent run would pass the check above for the wrong reason');
-    FRec.Add('ON BY DEFAULT: an EMPTY config still reports the rule', TT43.Rx(DefOut, 'global-only-uses-edge'), 'owner ruling 2026-08-30 (e989ce4). Without this the off-switch check above passes when the default silently flips back');
+    FRec.Add('OFF BY DEFAULT since 2.8: an EMPTY config is silent', not TT43.Rx(DefOut, 'global-only-uses-edge'), '8 of 20 findings read in the source were right; a rule is on from 90 of 100');
   finally
     Fx.Free;
   end;
@@ -186,7 +186,7 @@ initialization
     'QUESTION 4 PIN: a datamodule that merely HAS a method still demotes',
     'an explicit "disabled" entry reports nothing',
     'POSITIVE CONTROL: the off run still produced other findings',
-    'ON BY DEFAULT: an EMPTY config still reports the rule']);
+    'OFF BY DEFAULT since 2.8: an EMPTY config is silent']);
   TDUnitX.RegisterTestFixture(TDLT4ds3LintGlobalOnlyUsesEdgeTest);
 
 end.

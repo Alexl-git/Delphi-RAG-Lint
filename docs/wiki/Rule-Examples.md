@@ -82,7 +82,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 756. A 
 * [`empty-except`](Rule-Examples-bug-patterns-e-m#empty-except) - Empty except block silently swallows every exception -- log it or re-raise.
 * [`empty-finally`](Rule-Examples-bug-patterns-e-m#empty-finally) - Empty finally block does nothing -- remove it, or release the resource it was meant to free.
 * [`empty-loop-body`](Rule-Examples-bug-patterns-e-m#empty-loop-body) - Empty loop body -- a stray ';' after 'do', or a busy-wait that should sleep/yield.
-* [`empty-on-handler`](Rule-Examples-bug-patterns-e-m#empty-on-handler) - Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise.
+* [`empty-on-handler`](Rule-Examples-bug-patterns-e-m#empty-on-handler) - Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with the reason.
 * [`empty-procedure-body`](Rule-Examples-bug-patterns-e-m#empty-procedure-body) - Empty procedure/function body
 * [`enum-bare-read-scoped`](Rule-Examples-bug-patterns-e-m#enum-bare-read-scoped) - A bare name spelled like a value of a visible $SCOPEDENUMS ON enum -- warning when it binds to another symbol of that name and the types say the enum may be meant (that symbol, or the site target, is of the enum type), hint when it stays unbound and nothing else carries the name (E2003); write TEnum.Value
 * [`enum-explicit-values-no-rtti`](Rule-Examples-bug-patterns-e-m#enum-explicit-values-no-rtti) - An enum declaration whose explicit values are not the natural ordinals 0..n ((Elem1 = -2, Elem2 = 0) or (a = 1, b)): the enum carries no RTTI, so GetEnumName, TValue, published properties and streaming cannot use it. OFF by default

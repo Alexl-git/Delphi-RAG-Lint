@@ -9303,6 +9303,23 @@ var
     a UNC share. 'C:\Temp\log.txt' and '\\server\share' qualify; 'C:' and 'C:\'
     do not -- they name a device, and the thing that breaks on another machine
     is the PLACE. Drives the severity split in Report. }
+  { 2.8: a literal that reaches no file operation is judged by its text alone. The prefix \\?\ of long names, a text that starts
+    with // (XPath, a comment that is written) and a bare drive root (the dummy of SHGetFileInfo) name no place. }
+  function NamesOwnPlace(const AText: string): Boolean;
+  const
+    BARE_ROOT = 3; { C:\ }
+  begin
+    Result:= not (AText.StartsWith('//') or AText.StartsWith('\\?\')
+      or ((Length(AText) = BARE_ROOT) and (AText[2] = ':')));
+  end;
+
+  { SHGetFileInfo with SHGFI_USEFILEATTRIBUTES reads no file: the path is a dummy that carries an extension. }
+  function AsksByExtension(const ALiteral: TTSNode): Boolean;
+  begin
+    var Args: TTSNode:= ALiteral.Parent;
+    Result:= (Args.NodeType = 'exprArgs') and ContainsText(NodeStr(Args), 'SHGFI_USEFILEATTRIBUTES');
+  end;
+
   function IsCompleteAbsolute(const AText: string): Boolean;
   begin
     Result:= False;
@@ -10000,7 +10017,8 @@ var
       may be several statements later, and the sink-anchored pass is what
       populates Seen. Reporting here would race that and duplicate every
       literal the warning tier is about to claim. }
-    if (N.NodeType = 'literalString') and (IsPathPortion(UnquoteLiteral(NodeStr(N)))) then Orphans.Add(N);
+    if (N.NodeType = 'literalString') and (IsPathPortion(UnquoteLiteral(NodeStr(N))))
+      and NamesOwnPlace(UnquoteLiteral(NodeStr(N))) and not AsksByExtension(N) then Orphans.Add(N);
 
     if N.NodeType = 'exprCall' then
     begin

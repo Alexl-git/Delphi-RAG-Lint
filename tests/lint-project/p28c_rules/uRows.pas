@@ -14,8 +14,38 @@ type
 function Glue(const pParts: TParts): Cardinal;
 function Low8(pVersion: Cardinal): Cardinal;
 function Corner(pX, pY, pWidth: Integer): Integer;
+function LowCode(pCode: Cardinal): Cardinal;
+function ThirdOctet(const pParts: TParts): Byte;
+procedure StartValues(pSeed: Cardinal; var pFirst, pSecond, pThird: Cardinal);
+function Unmoved(pTop: Cardinal): Cardinal;
 
 implementation
+
+const
+  CODE_MASK = $FFFFFF;
+  PRIME = 2654435761;
+
+function LowCode(pCode: Cardinal): Cardinal;
+begin
+  Result := (pCode and CODE_MASK) shr 0;
+end;
+
+function ThirdOctet(const pParts: TParts): Byte;
+begin
+  Result := Byte((pParts[1] shr 2) or (pParts[2] shr 0));
+end;
+
+procedure StartValues(pSeed: Cardinal; var pFirst, pSecond, pThird: Cardinal);
+begin
+  pFirst := pSeed + PRIME;
+  pSecond := pSeed + 0;
+  pThird := pSeed - PRIME;
+end;
+
+function Unmoved(pTop: Cardinal): Cardinal;
+begin
+  Result := pTop shr 0; // HIT
+end;
 
 function Glue(const pParts: TParts): Cardinal;
 begin

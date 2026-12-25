@@ -335,6 +335,13 @@ type
     class procedure ReleaseThread;
   end;
 
+/// <summary>How many conditional directives ($IF, $IFDEF, $IFNDEF, $IFOPT) opened in a stretch of source are still open at its end.</summary>
+/// <param name="ARaw">The bytes as they are on disk (TParsedFile.RawSrc); Src holds no directives.</param>
+/// <param name="AFrom">Byte offset where the stretch starts, counted from 0.</param>
+/// <param name="ATo">Byte offset behind its last byte.</param>
+/// <returns>Openings minus endings; 0 or less when the end of the stretch stands under no directive opened in it.</returns>
+function OpenDirectives(const ARaw: TBytes; AFrom, ATo: Integer): Integer;
+
 implementation
 
 uses
@@ -380,6 +387,16 @@ begin
   finally
     L.Free;
   end;
+end;
+
+function OpenDirectives(const ARaw: TBytes; AFrom, ATo: Integer): Integer;
+const
+  DIRECTIVE_RE = '\{\$(IF|IFDEF|IFNDEF|IFOPT|ENDIF|IFEND)\b';
+begin
+  Result:= 0;
+  for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(ARaw, AFrom, ATo - AFrom), DIRECTIVE_RE, [roIgnoreCase]) do
+    if MatchText(M.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Result)
+    else Inc(Result);
 end;
 
 class function TAstParseCache.CharCol(const AFile: string; const APoint: TTSPoint): Integer;

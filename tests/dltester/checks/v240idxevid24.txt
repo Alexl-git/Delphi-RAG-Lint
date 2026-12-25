@@ -4,7 +4,7 @@
 	.H1 dataset walk
 	.H2 step then write
 	.H3 for over another collection
-TDLV240IdxEvidTest.DefaultRunsEvidenceNotSweep
+TDLV240IdxEvidTest.DefaultRunsNeither
 TDLV240IdxEvidTest.GuardedShapesSilent
 TDLV240IdxEvidTest.MessageNamesBoundsAndFix
 @TDLV240IdxEvidTest.RealBugFires

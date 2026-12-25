@@ -1,4 +1,4 @@
-; 2.8: silent for a virtual method, a method of a class with an interface, and a body that a comment explains.
+; 2.8: silent for a virtual method and a method of a class with an interface. A plain comment above it does not silence it.
 ; Empty procedure/function bodies are usually dead code or forgotten stubs.
 ; Matches defProc whose body text is just 'begin ... end' with no statements.
 ; NOTE: uses #match? on the body text. The pattern tolerates optional whitespace

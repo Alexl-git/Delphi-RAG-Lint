@@ -1,6 +1,6 @@
 ---
 rule: high-response
-no-proof: a class would need more than 50 methods and called routines
+no-proof: a class would need more than 100 methods and called routines
 no-compile: the called routines are not declared
 ---
 

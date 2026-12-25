@@ -8,7 +8,7 @@ Empty case branch -- the label has no statement (forgotten body, or add a commen
 
 Is nothing to do for a lost parcel, or did somebody forget it? The reader cannot know. If it is meant, say so.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -173,7 +173,7 @@ end;
 
 ## empty-on-handler
 
-Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise.
+Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with the reason.
 
 The handler catches the error and tells nobody. The user works on with an empty list and saves it over the good file.
 
@@ -1402,7 +1402,7 @@ Step counter or copy of a count indexes a fixed-size array with no capacity chec
 
 Nothing stops the counter at the size of the array. The 101st value overwrites the memory behind it.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -2818,7 +2818,7 @@ The result of this call is its error report (False / 0 on failure) and is discar
 
 DeleteFile reports failure only through its result. Ignored, the program goes on as if the old file were gone.
 
-Default: ON, warning. The code uses `System.SysUtils`.
+Default: OFF, warning. The code uses `System.SysUtils`.
 
 **Wrong**
 
@@ -3741,7 +3741,7 @@ Integer literal -- consider naming the constant
 
 A large number without a name does not say what it limits or where else it is used.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -4630,7 +4630,7 @@ Ansi-narrowing cast of a Unicode string -- characters outside the code page are 
 
 AnsiString can hold only the characters of one code page. All others turn into question marks, without any error.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

@@ -743,7 +743,7 @@ Case label is a literal -- consider naming the constant
 
 What is status 2? Nobody knows without the database manual, and a new status is easily forgotten. An enumeration names the values.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -960,7 +960,7 @@ Comparing ClassName (or ClassNameIs) to a string literal is fragile -- use 'is' 
 
 The text matches only this very class. A descendant of TButton is not found, and neither is anything after the class was renamed; the compiler cannot help with a text.
 
-Default: ON, warning. The code uses `Vcl.Controls, Vcl.StdCtrls`.
+Default: OFF, warning. The code uses `Vcl.Controls, Vcl.StdCtrls`.
 
 **Wrong**
 

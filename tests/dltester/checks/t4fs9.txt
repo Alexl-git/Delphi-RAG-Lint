@@ -370,6 +370,7 @@
 	.A1 cross-unit duplicate GUID is reported (exactly one, on the second unit)
 	.A2 dual+dispinterface in one file is not reported
 	.A3 unique GUID is not reported
+	.A4 one COM interface described by two units is not reported
 @TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck
 	.C1 .dfm parse-error DIAG prints the character column 19 (byte column 22)
 	.C2 invisible-char after U+1F600 is at UTF-16 column 6

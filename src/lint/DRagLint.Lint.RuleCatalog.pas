@@ -142,7 +142,9 @@ const
     { 2.4 IDXEVID24 (owner O-FP8): the proof-failure sweep is OFF; fixed-array-counter-unchecked reports by evidence }
     'index-possibly-out-of-range',
     { STYLEDEFAULTS25 (2.5, owner ruling 2026-12-23): style opinions, opt-in; a house profile may enable them }
-    'property-accessor-name', 'method-could-be-static'];
+    'property-accessor-name', 'method-could-be-static',
+    { 2.8: fewer than 90 of 100 findings are right and useful, 20 read in the source for each rule }
+    'const-casing', 'local-var-casing', 'global-only-uses-edge', 'duplicate-global-decl', 'lossy-cast', 'fixed-array-counter-unchecked'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (DLTester DLT.T4as5.V152Idxrange3) }
@@ -545,14 +547,62 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  DEFAULT_REASONS: array[0..13] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..29] of TDefaultReason = (
+    (Id: 'const-casing';
+     Why: 'OFF since 2.8: 31450 findings in 26 code bases, 2 of 20 read in the source are right and useful; ' +
+       'a naming style; the names of system headers and prefixes such as sTitle are written so on purpose'),
+    (Id: 'local-var-casing';
+     Why: 'OFF since 2.8: 30209 findings in 26 code bases, 3 of 20 read in the source are right and useful; ' +
+       'a naming style; the names are short or carry a prefix on purpose'),
+    (Id: 'assert-call';
+     Why: 'OFF since 2.8: 2720 findings in 26 code bases, 1 of 20 read in the source are right and useful; ' +
+       'the message of a failed Assert names the file and the line already'),
+    (Id: 'empty-case-branch';
+     Why: 'OFF since 2.8: 427 findings in 26 code bases, 0 of 20 read in the source are right and useful; ' +
+       'an empty branch lists a value that needs no action'),
+    (Id: 'inherited-bare';
+     Why: 'OFF since 2.8: 1100 findings in 26 code bases, 0 of 24 read in the source are right and useful; ' +
+       'inherited; without a name passes the same parameters and is the usual form'),
+    (Id: 'global-only-uses-edge';
+     Why: 'OFF since 2.8: 141 findings in 26 code bases, 8 of 20 read in the source are right and useful; ' +
+       'the type of the variable is declared in the same unit, so moving the variable alone removes nothing'),
+    (Id: 'duplicate-global-decl';
+     Why: 'OFF since 2.8: 14758 findings in 26 code bases, 12 of 20 read in the source are right and useful; ' +
+       'names passed on from another unit, constants of the same value and the message numbers of the VCL'),
+    (Id: 'gettickcount-wraparound';
+     Why: 'OFF since 2.8: 197 findings in 26 code bases, 6 of 20 read in the source are right and useful; ' +
+       'a difference of two readings is right after the counter starts again, unless overflow checks are on'),
+    (Id: 'ignored-must-use-result';
+     Why: 'OFF since 2.8: 386 findings in 26 code bases, 8 of 20 read in the source are right and useful; ' +
+       'SetEvent, a deleted temporary file and Supports with a result variable need no test'),
+    (Id: 'lossy-cast';
+     Why: 'OFF since 2.8: 334 findings in 26 code bases, 7 of 20 read in the source are right and useful; ' +
+       'the text is ASCII by its nature: a host name, a thread name, an identifier'),
+    (Id: 'locale-sensitive-conversion';
+     Why: 'OFF since 2.8: 639 findings in 26 code bases, 5 of 20 read in the source are right and useful; ' +
+       'the text is shown to the user, who wants his own format'),
+    (Id: 'case-magic-numbers';
+     Why: 'OFF since 2.8: 4061 findings in 26 code bases, 8 of 20 read in the source are right and useful; ' +
+       'the label is the number itself: a digit, a bit count, a code page, a version'),
+    (Id: 'large-magic-number';
+     Why: 'OFF since 2.8: 9304 findings in 26 code bases, 18 of 30 read in the source are right and useful; ' +
+       'tables, bit positions of algorithms, dates and limits of tests'),
+    (Id: 'fixed-array-counter-unchecked';
+     Why: 'OFF since 2.8: 40 findings in 26 code bases, 11 of 20 read in the source are right and useful; ' +
+       'the loop ends by its arithmetic or by a test after the step'),
+    (Id: 'form-no-ui-path';
+     Why: 'OFF since 2.8: 22 findings in 26 code bases, 4 of 22 read in the source are right and useful; ' +
+       'forms of test programs, packages and services that share the unit'),
+    (Id: 'classname-string-compare';
+     Why: 'OFF since 2.8: 52 findings in 26 code bases, 8 of 20 read in the source are right and useful; ' +
+       'a plug-in or a converter must not link the class it asks for'),
     (Id: 'property-accessor-name';
      Why: 'OFF since 2.5 (STYLEDEFAULTS25, owner ruling 2026-12-23): a naming-style opinion; enable with --enable property-accessor-name or a house profile'),
     (Id: 'method-could-be-static';
      Why: 'OFF since 2.5 (STYLEDEFAULTS25, owner ruling 2026-12-23): a refactoring-style opinion; enable with --enable method-could-be-static or a house profile'),
     (Id: 'index-possibly-out-of-range';
      Why: 'OFF since 2.4 (IDXEVID24, owner O-FP8): 562 findings on the four FPMEAS corpora, 5 of 61 judged true; ' +
-       'the ON rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence'),
+       'the rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence'),
     (Id: 'sql-select-star';
      Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on a client, its server and YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
     (Id: 'processmessages-in-handler';
@@ -765,7 +815,7 @@ begin
     B('repeated-else-if-condition',    'bug-patterns', 'warning', 'The same condition repeats in an if/else-if chain -- the later branch is unreachable');
     B('property-references-itself',    'bug-patterns', 'warning', 'A property''s read/write accessor is the property itself -- infinite recursion');
     B('exhaustive-enum-case',          'bug-patterns', 'warning', 'case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)', False); { OFF by default -- a case handling a subset with no else is common; opt in via "enabled" }
-    B('lossy-cast',                    'bug-patterns', 'info',    'Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)');
+    B('lossy-cast',                    'bug-patterns', 'info',    'Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)', False);
 
     { --- resource-lifetime --- }
     B('freeandnil-on-interface',       'resource-lifetime', 'warning', 'FreeAndNil on an interface reference');
@@ -887,12 +937,12 @@ begin
        MkParam('param_hungarian','string','allowed')]);
     B('method-pascalcase',   'naming', 'info', 'Method/routine name casing', True,
       [MkParam('method_case','string','PascalCase')]);
-    B('const-casing',        'naming', 'info', 'Constant name casing', True,
+    B('const-casing',        'naming', 'info', 'Constant name casing', False,
       [MkParam('const_case','stringlist','PascalCase,UPPER_CASE')]);
     { 2026-10-13: two unit/class-level consts or vars that differ only by
       underscores (StationType_Operator / StationTypeOperator). }
     B('confusable-identifier', 'naming', 'warning', 'Two declarations differ only by underscores', True);
-    B('local-var-casing',    'naming', 'info', 'Local variable name casing', True,
+    B('local-var-casing',    'naming', 'info', 'Local variable name casing', False,
       [MkParam('local_case','string','PascalCase')]);
     { Split out of local-var-casing (2026-08-10). Casing is high-noise and this
       is high-signal, so they are separately tunable: a local named FName reads
@@ -995,7 +1045,7 @@ begin
     B('interface-reference-cycle','project-wide','warning','Interface reference cycle (ARC leak)');
     B('circular-uses',         'project-wide', 'warning', 'Circular unit dependency (a uses-graph cycle among project units)');
     B('cycle-participant-unit', 'project-wide', 'info', 'This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`', True); { NR-C1, 2026-09-28. OFF by default until its corpus count is audited; OptedIn-gated in TProjectLintRules.Run. circular-uses anchors ONE finding per cycle at its alphabetically-first unit, so a per-file lint of any other member said nothing -- this is the view an editor needs for the open file. A projection of the same Tarjan pass (CollectCircularUsesDetailed), so the two can never disagree }
-    B('global-only-uses-edge', 'project-wide', 'info',    'A global variable is the ONLY link from one unit to another -- relocating it (or injecting it, when it is interface-typed) deletes the uses edge', True); { ON by default since 2026-08-30 on the owner's ruling: the house standard is every rule ON unless it would flood, and this one does not -- measured 8 / 21 / 0 findings on ORM3 client / server / this repo. Still gated on OptedIn in TProjectLintRules.Run, because it is a full refs scan (0.92 s on a 144 MB index) and post-hoc filtering would hide that cost; the gate now defaults to KEEPING it. }
+    B('global-only-uses-edge', 'project-wide', 'info',    'A global variable is the ONLY link from one unit to another -- relocating it (or injecting it, when it is interface-typed) deletes the uses edge', False); { OFF since 2.8 (8 of 20 right); was ON by default since 2026-08-30 on the owner's ruling: the house standard is every rule ON unless it would flood, and this one does not -- measured 8 / 21 / 0 findings on ORM3 client / server / this repo. Still gated on OptedIn in TProjectLintRules.Run, because it is a full refs scan (0.92 s on a 144 MB index) and post-hoc filtering would hide that cost; the gate now defaults to KEEPING it. }
     B('with-hides-outer-symbol', 'bug-patterns', 'warning', 'A bare name inside a with body binds to the with-target while an outer scope declares the same name -- the compiler never warns'); { ON by default on the owner's explicit ruling 2026-08-30 ("Even 1 out of 100 might be really useful. I did spend a lot of time few months ago exactly because of such an error"), which WITHDREW the plan's 300-finding volume gate. The PRECISION gate stayed: the rule is silent whenever the with-target type, the member surface or the outer declaration cannot be proven, and TObject members are excluded on both sides }
     B('enum-read-inside-with', 'bug-patterns', 'warning', 'A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, drag-lint''s index records the enum value'); { ON by default (2026-09-23, INBOX-lint-rules-from-new-facts section 1).
       SINCE RESOLVER 1.8.0 the index models with scope and binds such a read to the member whenever it can type the with-target, so this rule reports only the RESIDUAL: a with-target the resolver cannot type (a library class, an ambiguous type name) but this rule can, through its by-name surfaces over the project AND library indexes. It cannot flood: it needs BOTH a same-named member on a with-target AND the index's own binding of that exact identifier to an enum_value -- the bare "enum read inside a with-bearing routine" population (178 sites on ORM3 CLIENT) is silent by construction, and so are scoped-enum and library enum values the index never bound. Every finding is a real name collision the compiler resolves silently. Emitted by TAstChecker.CheckWithHiding, sharing its with-target surfaces. }
@@ -1016,7 +1066,7 @@ begin
     B('dfm-property-not-declared', 'project-wide', 'warning', 'A .dfm sets a property that the component''s class and its ancestors do not declare, or declare without publishing it -- the form fails to load or silently drops the setting', True); { OFF by default until R3 audits the volume on ORM3 CLIENT. THREE gates keep it off correct code and each one matters more than the positive case: a full ancestor walk (most .dfm properties are inherited), SILENCE when any ancestor is unresolvable (an unknown chain is where the property probably is -- treating it as absent reports the whole VCL), and SILENCE on an ambiguous class name. Collection item rows need no gate: the extractor emits the whole <item ... end> value as ONE dfm-prop row, so the inner names never arrive as property names }
     B('dfm-invalid-property-value', 'project-wide', 'warning', 'A .dfm gives an enumeration, Boolean or set property a value that the property''s type does not have -- the form fails to load', False);
     B('dfm-class-not-component', 'project-wide', 'warning', 'A .dfm object names a class that is no component or that does not exist -- the form fails to load', False);
-    B('duplicate-global-decl', 'project-wide', 'warning', 'The same name is declared at interface unit level in two or more units -- const, var, type, record, class, interface, enum or routine -- so which one compiles depends on uses order; or a project global that ALSO exists in a library unit the declaring file uses (masking an RTL name -- almost always a naming error; no autofix, a refactoring tool knows which one you meant)'); { ON by default and NOT OptedIn-gated, unlike its sibling above: symbols-only, no refs join, measured 0.05 s on a 144 MB index, 11 findings on ORM3 and 0 on this repo. Owner's own named mistake class }
+    B('duplicate-global-decl', 'project-wide', 'warning', 'The same name is declared at interface unit level in two or more units -- const, var, type, record, class, interface, enum or routine -- so which one compiles depends on uses order; or a project global that ALSO exists in a library unit the declaring file uses (masking an RTL name -- almost always a naming error; no autofix, a refactoring tool knows which one you meant)', False); { OFF since 2.8 (12 of 20 right); NOT OptedIn-gated, unlike its sibling above: symbols-only, no refs join, measured 0.05 s on a 144 MB index, 11 findings on ORM3 and 0 on this repo. Owner's own named mistake class }
     B('uses-global-census', 'project-wide', 'info', 'How many of a used unit''s globals and consts this unit actually draws, against how many that unit declares -- acknowledge a travels-together pair with // dl:unit <unit> accepted', True); { ON by default since 2026-08-30 on the owner's ruling (see global-only-uses-edge above). A census rather than a defect report, but a small one -- and `// dl:census-ok <unit>` is the acknowledgement path for a pair that legitimately travels together. Still gated on OptedIn in TProjectLintRules.Run for its cost (1.26 s full refs scan); the gate now defaults to KEEPING it. }
     B('enum-helper-separate-units', 'project-wide', 'warning', 'Enum helper (record/class helper) is declared in a different unit than its target enum -- consider co-locating'); { ON by default (explicit user decision, enum-helper-generator milestone 2026-07-07) -- diverges from the recent OFF-by-default convention for advisory rules; whole-DB helper edge (type_helpers, v15) via ISymbolStore.FindHelpersOfTypeSymbol (symbol-identity match, Task 9b), no heritage string-parsing }
     B('enum-ordinal-persisted', 'project-wide', 'warning', 'An enum whose ordinal crosses a stream / pipe / dataset / registry boundary (an ordinal cast TEnum(x) or Ord(v) in a routine that also calls a sink from rules\enum-persist-sinks.txt) has values with implicit ordinals -- inserting or reordering a value silently changes stored data; pin each value (= N)'); { ON by default (owner ruling 2026-10-25, lane X6): 3 findings on ORM3, 0 on DataCopy; fully pinned enums never fire }
@@ -1103,7 +1153,7 @@ begin
     { --- metrics (CK class metrics; v0.78) --- }
     B('too-many-children', 'metrics', 'info', 'Class has too many direct subclasses (NOC)', True, [MkParam('threshold','int','10')]);
     B('deep-inheritance', 'metrics', 'info', 'Class inheritance is too deep (DIT)', True, [MkParam('threshold','int','6')]);
-    B('high-response', 'metrics', 'info', 'Class response set is too large (RFC)', True, [MkParam('threshold','int','50')]);
+    B('high-response', 'metrics', 'info', 'Class response set is too large (RFC)', True, [MkParam('threshold','int','100')]);
     B('high-coupling', 'metrics', 'info', 'Class is coupled to too many other classes (CBO)', True, [MkParam('threshold','int','20')]);
     B('low-cohesion', 'metrics', 'info', 'Class methods lack cohesion (LCOM4)', True, [MkParam('threshold','int','26')]);
     { v0.81 coupling metrics -- OFF by default. fan-out aliases high-coupling/CBO
@@ -1153,7 +1203,7 @@ begin
     B('copy-paste-assignment', 'bug-patterns', 'hint', 'Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo; silent when the source''s type (a record or class of the unit without ancestor) has no member of the left-hand name', False);
     B('index-possibly-out-of-range', 'bug-patterns', 'warning', 'Array index not proven within the array''s range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort', False,
       [MkParam('exception_class', 'string', 'EArgumentOutOfRangeException')]);
-    B('fixed-array-counter-unchecked', 'bug-patterns', 'warning', 'Step counter or copy of a count indexes a fixed-size array with no capacity check on any path -- the append overruns once the input outgrows the array');
+    B('fixed-array-counter-unchecked', 'bug-patterns', 'warning', 'Step counter or copy of a count indexes a fixed-size array with no capacity check on any path -- the append overruns once the input outgrows the array', False);
     B('exception-escapes-thread', 'bug-patterns', 'warning', 'Thread body has no top-level try..except -- an unhandled exception silently ends the thread');
     B('raise-in-destructor', 'bug-patterns', 'warning', 'raise inside a destructor -- an exception during cleanup aborts the rest of the teardown and leaks');
     B('network-client-without-timeout', 'security', 'warning', 'Network client created without any timeout set -- a stalled peer blocks the caller indefinitely');

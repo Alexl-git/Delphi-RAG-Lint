@@ -1,6 +1,7 @@
 {
   "id": "assert-call",
   "severity": "info",
+  "enabled": false,
   "message": "Assert without a message argument -- add a second argument describing the failure.",
   "warn_capture": "warn"
 }

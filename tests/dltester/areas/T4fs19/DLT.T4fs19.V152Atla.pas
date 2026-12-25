@@ -156,13 +156,19 @@ begin
 
     // 4. implicit-package-import in a package whose units sit one folder below the .dpk
     Fx.Put('pkg\AtlaPkg.dpk', 'package AtlaPkg;'#10'requires'#10'  rtl;'#10'contains'#10'  AtlaA in ''src\AtlaA.pas'';'#10'end.'#10);
-    Fx.Put('pkg\src\AtlaA.pas', 'unit AtlaA;'#10'interface'#10'uses'#10'  System.SysUtils,'#10'  AtlaB;'#10'implementation'#10'end.'#10);
+    Fx.Put('pkg\src\AtlaA.pas', 'unit AtlaA;'#10'interface'#10'uses'#10'  System.SysUtils,'#10'  AtlaB'#10'  {$IFDEF MSWINDOWS}, AtlaC{$ENDIF};'#10'implementation'#10'end.'#10);  // 2.8: a use under a directive is not reported
     Fx.Put('pkg\src\AtlaB.pas', 'unit AtlaB;'#10'interface'#10'implementation'#10'end.'#10);
+    Fx.Put('pkg\src\AtlaC.pas', 'unit AtlaC;'#10'interface'#10'implementation'#10'end.'#10);
     Fx.Put('none.json', '{ }');
     var G: TArray<Integer>:= LintLines(Fx, Fx.P('pkg\src\AtlaA.pas'), Fx.P('none.json'), CRuleImplicit);
     FRec.Add('implicit-package-import: AtlaB (line 5) reported from the parent-folder package', (Length(G) = 1) and (G[0] = CImplicitLine), 'lines=' + TT3.Show(G));
     G:= LintLines(Fx, Fx.P('pkg\src\AtlaB.pas'), Fx.P('none.json'), CRuleImplicit);
     FRec.Add('implicit-package-import: a unit outside contains is not checked', Length(G) = 0, 'lines=' + TT3.Show(G));
+
+    // 2.8: the package of a newer compiler version beside it has the used unit, so the older one is only out of date
+    Fx.Put('pkg\AtlaPkgNew.dpk', 'package AtlaPkgNew;'#10'requires'#10'  rtl;'#10'contains'#10'  AtlaA in ''src\AtlaA.pas'','#10'  AtlaB in ''src\AtlaB.pas'';'#10'end.'#10);
+    G:= LintLines(Fx, Fx.P('pkg\src\AtlaA.pas'), Fx.P('none.json'), CRuleImplicit);
+    FRec.Add('implicit-package-import: silent when a package beside it has the unit', Length(G) = 0, 'lines=' + TT3.Show(G));
   finally
     Fx.Free;
   end;
@@ -185,7 +191,8 @@ initialization
     'contract glob: TOrderList (line 11) reported', 'contract glob: exception class and class reference not reported',
     'contract glob: a non-matching glob stays silent', 'suffix unit + matching glob: reported once (got 1)',
     'implicit-package-import: AtlaB (line 5) reported from the parent-folder package',
-    'implicit-package-import: a unit outside contains is not checked']);
+    'implicit-package-import: a unit outside contains is not checked',
+    'implicit-package-import: silent when a package beside it has the unit']);
   TDUnitX.RegisterTestFixture(TDLT4fs19V152AtlaTest);
 
 end.

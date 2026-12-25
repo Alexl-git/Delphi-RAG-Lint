@@ -112,7 +112,13 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.local-field-prefix
 	.local-shadows-field
 	.loop counter: length of a short string
+	.guid: the safecall twin, an id of the system
+	.default value: public property, constant, parameter, function
+	.same branches: empty ones, one under a directive
+	.absolute path: prefix, XPath, bare drive
+	.asm: both processors in one block
 	.loop-condition-invariant
 	.loop-var-after-loop: counter of an anonymous method
 	.loop-var-too-narrow
 	.nesting: for..in is a level
+TDLTV280Prec28ATest.RulesBelowNinetyAreOff

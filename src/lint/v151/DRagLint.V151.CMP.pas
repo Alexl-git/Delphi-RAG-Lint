@@ -255,6 +255,7 @@ type
   strict private
     FCtx     : TV151FileCtx;
     FSrc     : TBytes;
+    FText    : string; { FSrc as text, filled when IsSameValue needs it }
     FRaw     : TBytes;
     FRoot    : TTSNode;
     FClasses : TObjectDictionary<string, TCmpClass>;
@@ -286,6 +287,7 @@ type
     function AssignKey(const ALhs: TTSNode): string;
     function LastParam(const ADef: TTSNode): string;
     function LitKey(const N: TTSNode): string;
+    function IsSameValue(const ADefault, AValue: string; const ACtor: TTSNode): Boolean;
     procedure AddIdents(const N: TTSNode; AOut: TDictionary<string, Boolean>);
     procedure Reach(const ACls: string; const ADef: TTSNode; ADepth: Integer; AOut, AVisited: TDictionary<string, Boolean>);
     function ReachSet(const ACls: string; const ADef: TTSNode): TDictionary<string, Boolean>;
@@ -772,7 +774,29 @@ procedure TCmpRun.CheckDefaultMismatch;
 begin
   for var C: TCmpClass in FClasses.Values do
     for var P: TCmpProp in C.Props do
-      if not P.DefaultNode.IsNull then CheckDefaultOfProp(C, P);
+      if P.IsPublished and not P.DefaultNode.IsNull then CheckDefaultOfProp(C, P);  { 2.8: only a published property is stored }
+end;
+
+{ ADefault and AValue are keys of LitKey. Two names are the same value when a constant of this unit stands for the other one,
+  and nothing is known about the value when AValue is a parameter or a function of this unit. }
+function TCmpRun.IsSameValue(const ADefault, AValue: string; const ACtor: TTSNode): Boolean;
+const
+  KEY_NAME = 'i:';
+
+  function Resolved(const AName: string): string;
+  begin
+    var M: TMatch:= TRegEx.Match(FText, '^\s*' + AName + '\s*(?::[^=;]+)?=\s*(\w+)\s*;', [roIgnoreCase, roMultiLine]);
+    Result:= if M.Success then LowerCase(M.Groups[1].Value) else AName;
+  end;
+
+begin
+  if not StartsStr(KEY_NAME, ADefault) then Exit(False);
+  var Default_: string:= Copy(ADefault, Length(KEY_NAME) + 1);
+  var Value   : string:= Copy(AValue, Length(KEY_NAME) + 1);
+  if FText = '' then FText:= TEncoding.ANSI.GetString(FSrc);
+  Result:= (Resolved(Default_) = Resolved(Value))
+    or TRegEx.IsMatch(FText, '\bfunction\s+(\w+\.)?' + Value + '\b', [roIgnoreCase])
+    or TRegEx.IsMatch(Txt(ACtor.ChildByField('header')), '\b' + Value + '\b\s*[,:]', [roIgnoreCase]);
 end;
 
 procedure TCmpRun.CheckDefaultOfProp(const AClass: TCmpClass; const AProp: TCmpProp);
@@ -802,7 +826,7 @@ begin
       end;
       if Last.IsNull then Continue;
       V:= LitKey(Last.ChildByField('rhs'));
-      if (V = '') or (Copy(V, 1, 2) <> Copy(Def, 1, 2)) or (V = Def) then Continue;
+      if (V = '') or (Copy(V, 1, 2) <> Copy(Def, 1, 2)) or (V = Def) or IsSameValue(Def, V, D) then Continue;
       Emit(CMP_DEFAULT_MISMATCH_RULE, SEV_WARNING,
         Format('Property %s declares default %s, but the constructor sets %s (line %d): the form designer skips storing ' +
           'the default, so a form that kept %s loads %s. Make the default and the constructor agree',

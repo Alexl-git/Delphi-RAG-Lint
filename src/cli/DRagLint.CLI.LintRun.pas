@@ -8514,7 +8514,7 @@ begin
       conflating them is what would put an expensive rule back behind an opt-in
       nobody sets. }
     var OptIn: TArray<string>:= nil;
-    if Cfg.ShouldKeep('global-only-uses-edge', False) then
+    if Cfg.ShouldKeep('global-only-uses-edge', True) then
       OptIn:= OptIn + ['global-only-uses-edge'];
     if Cfg.ShouldKeep('uses-global-census', False) then
       OptIn:= OptIn + ['uses-global-census'];
@@ -9289,7 +9289,7 @@ begin
       the rule would silently report nothing, which is precisely the divergence
       the sibling-resolver comment above exists to prevent. }
     var OptIn2: TArray<string>:= nil;
-    if LoadLintConfig(AArgs).ShouldKeep('global-only-uses-edge', False) then
+    if LoadLintConfig(AArgs).ShouldKeep('global-only-uses-edge', True) then
       OptIn2:= OptIn2 + ['global-only-uses-edge'];
     if LoadLintConfig(AArgs).ShouldKeep('uses-global-census', False) then
       OptIn2:= OptIn2 + ['uses-global-census'];

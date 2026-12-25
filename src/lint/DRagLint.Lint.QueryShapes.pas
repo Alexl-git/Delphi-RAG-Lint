@@ -87,13 +87,13 @@ function IsConsoleTestProgram(const ASource: TBytes): Boolean;
 /// <returns>True when the form is proven; False for a form this unit does not know, so that the rule reports.</returns>
 /// <remarks><list type="bullet">
 /// <item>leaves-loop: ANode = a counting or for-in loop; every Delete / Remove / Add on its container is followed by a statement that leaves the loop.</item>
-/// <item>explained-empty: ANode = the keyword before an empty block; a conditional directive or a comment with a reason follows it (a dl:ok marker is no reason), the else keeps the next else for the outer if, or the if only clears IOResult.</item>
+/// <item>explained-empty: ANode = the keyword before an empty block; a conditional directive follows it (a comment is no reason to be silent), the else keeps the next else for the outer if, or the if only clears IOResult.</item>
 /// <item>restored-below: ANode = a check-switching directive; the unit switches the same check back later, or it stands between PUSHOPT and POPOPT.</item>
 /// <item>aligned-row: ANode = an operation with a neutral number; the same operation with another number stands in the same routine or constant section.</item>
 /// <item>proven-length: ANode = an address of the first character of AOther; the routine fixed or tested the length of AOther before.</item>
 /// <item>same-test: ANode = a call; a condition around it, or a leaving test before it, makes the same call or asks Exists / Contains with the same arguments.</item>
 /// <item>drains: ANode = the do of a while loop; the condition itself does the work, and the next statement is not indented under the loop.</item>
-/// <item>empty-by-contract: ANode = a method with an empty body; it is virtual, its class implements an interface, or a comment above it explains it.</item>
+/// <item>empty-by-contract: ANode = a method with an empty body; it is virtual, or its class implements an interface.</item>
 /// <item>names-itself: ANode = a string constant whose text is the end of its own name AOther, an HTTP header name or a name in the registry.</item>
 /// <item>ends-in-raise: ANode = the statements of a handler; the last one is a plain raise.</item>
 /// <item>short-text: ANode = a loop counter; the bound AOther is the length of a short string.</item>
@@ -588,9 +588,8 @@ function IsExplainedEmpty(const AKeyword: TTSNode; const ARawSource: TBytes): Bo
 const
   LOOK_AHEAD = 400;
 begin
-  { a comment counts when it holds a word (initials of an author are none), unless it is the dl:ok marker of this very finding }
-  Result:= TRegEx.IsMatch(Slice(ARawSource, Integer(AKeyword.EndByte), Integer(AKeyword.EndByte) + LOOK_AHEAD),
-    '^\s*(begin\b\s*)?((\{|\(\*)\$IF|(//+|\{|\(\*)(?!\$)(?!\s*dl:ok\b)[^\r\n]*?(?-i:[a-z]{3}))', [roIgnoreCase]);
+  { only a conditional directive: a plain comment silences nothing, a wanted empty block has a dl:ok marker with its reason }
+  Result:= TRegEx.IsMatch(Slice(ARawSource, Integer(AKeyword.EndByte), Integer(AKeyword.EndByte) + LOOK_AHEAD), '^\s*(begin\b\s*)?(\{|\(\*)\$IF', [roIgnoreCase]);
   { else directly before the else of the outer if: without it that one would belong to the inner if }
   if not Result then
     Result:= (AKeyword.NodeType = 'kElse') and
@@ -619,7 +618,7 @@ end;
 
 { X + 0 beside X + 4, or as an argument beside X + Width: the neutral number keeps the row readable. 1 shl 0 is the first bit of a mask, FIRST + 0 in a
   constant the first of a numbered list (8 * 1 in one a written-out sum), Patch shl 0 beside Minor shl 12 the lowest part of a
-  number put together, (V shr 0) and $FF its lowest byte. }
+  number put together, (V shr 0) and $FF or (V and $3F) shr 0 its lowest one, V3 := Seed + 0 beside V2 := Seed + PRIME a start value. }
 function IsAlignedRow(const AOperation: TTSNode; const ASource: TBytes): Boolean;
 const
   MASK_AHEAD = 20;
@@ -642,7 +641,12 @@ begin
   Result:= TRegEx.IsMatch(Around, '(?<![\w.])' + TRegEx.Escape(Left) + TRegEx.Escape(Op) + OtherNumber);
   if Result then Exit;
   if (Op = '+') and (AOperation.Parent.NodeType = 'exprArgs') then Exit(TRegEx.IsMatch(Around, '(?<![\w.])' + TRegEx.Escape(Left) + TRegEx.Escape(Op) + '[a-z_(]'));
-  if Op = 'shl' then Exit(TRegEx.IsMatch(Around, '[\w)\]]shl(?:0*[1-9]|\$0*[1-9a-f])'));
+  if (Op = '+') and TRegEx.IsMatch(Around, ':=' + TRegEx.Escape(Left) + '\+[a-z_(]') then
+    Exit(TRegEx.IsMatch(Around, ':=' + TRegEx.Escape(Left) + '\+0'));
+  if (Op = 'shr') and Left.StartsWith('(') and Left.Contains('and') then Exit(True);
+  if (Op = 'shl') or (Op = 'shr') then
+    Result:= TRegEx.IsMatch(Around, '[\w)\]]' + Op + '(?:0*[1-9]|\$0*[1-9a-f])');
+  if Result then Exit;
   Result:= (Op = 'shr') and TRegEx.IsMatch(Slice(ASource, Integer(AOperation.EndByte), Integer(AOperation.EndByte) + MASK_AHEAD), '^\s*\)\s*and\s*\$', [roIgnoreCase]);
 end;
 
@@ -715,9 +719,8 @@ begin
 end;
 
 function IsEmptyByContract(const ADef: TTSNode; const ASource: TBytes): Boolean;
-const
-  LOOK_BACK = 400;
 begin
+  Result:= False;
   if InInterfaceClass(ADef, ASource) then Exit(True);
   var Method: string:= LeafOf(TextOf(ADef.ChildByField('header').ChildByField(FIELD_NAME), ASource));
   var Body: TTSNode:= ClassBodyOf(ADef, ASource);
@@ -733,11 +736,6 @@ begin
       Decls.Free;
     end;
   end;
-  { the line above the routine, or between its header and begin, is a comment of three words or more }
-  var Before: Integer:= Max(0, Integer(ADef.StartByte) - LOOK_BACK);
-  var Reason: string:= '((?<!/)//(?!/)|\{(?!\$)|\(\*(?!\$))[^\r\n]*?[A-Za-z]{2,}[^\r\n]+?\s[A-Za-z]{2,}[^\r\n]*?\s[A-Za-z]{2,}[^\r\n]*';
-  Result:= TRegEx.IsMatch(Slice(ASource, Before, Integer(ADef.StartByte)), Reason + '\r?\n[ \t]*$')
-    or TRegEx.IsMatch(TextOf(ADef, ASource), Reason + '\s*\bbegin\b', [roIgnoreCase]);
 end;
 
 { except FOpen := False; raise; end -- cleans up and passes the exception on. }

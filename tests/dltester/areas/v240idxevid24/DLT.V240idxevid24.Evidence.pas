@@ -1,6 +1,6 @@
 unit DLT.V240idxevid24.Evidence;
 
-/// <summary>fixed-array-counter-unchecked (2.4, ON by default): a step counter (E1) or a copy of a count
+/// <summary>fixed-array-counter-unchecked (2.4, OFF by default since 2.8): a step counter (E1) or a copy of a count
 /// (E2) indexing a FIXED-SIZE array with no capacity test on any path is reported at the access. The five
 /// real overruns of the 2.4 sample fire (uIdxEvidReal.pas); three more positive controls fire; eleven
 /// guarded / out-of-scope shapes stay silent (uIdxEvidControls.pas). From 2.4 index-possibly-out-of-range is
@@ -39,9 +39,9 @@ type
     procedure ControlFires(const pMarker: string);
     /// <summary>The controls unit yields only the three H findings: S1..S11 are silent.</summary>
     [Test] procedure GuardedShapesSilent;
-    /// <summary>A default lint (no --rule) runs the evidence rule and not the sweep.</summary>
-    [Test] procedure DefaultRunsEvidenceNotSweep;
-    /// <summary>rules --json: the evidence rule is ON by default, the sweep OFF.</summary>
+    /// <summary>A default lint (no --rule) runs neither the evidence rule nor the sweep.</summary>
+    [Test] procedure DefaultRunsNeither;
+    /// <summary>rules --json: both rules are OFF by default.</summary>
     [Test] procedure RuleDefaults;
     /// <summary>Both on: the sweep does not double-report the five accesses.</summary>
     [Test] procedure SweepDefersToEvidence;
@@ -96,10 +96,10 @@ begin
   Assert.AreEqual(CTRL_HITS, TIdxEvidKit.CountRule(RULE_EVID, LAll), 'only H1..H3; S1..S11 silent');
 end;
 
-procedure TDLV240IdxEvidTest.DefaultRunsEvidenceNotSweep;
+procedure TDLV240IdxEvidTest.DefaultRunsNeither;
 begin
   var LAll: TArray<TIdxFind>:= TIdxEvidKit.Lint(REAL_UNIT, []);
-  Assert.AreEqual(REAL_COUNT, TIdxEvidKit.CountRule(RULE_EVID, LAll), 'evidence rule ON by default');
+  Assert.AreEqual(0, TIdxEvidKit.CountRule(RULE_EVID, LAll), 'evidence rule OFF by default since 2.8 (11 of 20 findings right)');
   Assert.AreEqual(0, TIdxEvidKit.CountRule(RULE_SWEEP, LAll), 'sweep OFF by default');
 end;
 
@@ -117,7 +117,7 @@ begin
   var LDir: string:= TDLWorkDir.New('v240idxevid24');
   try
     var LRun: TDLRunResult:= TDLEngine.Run(['rules', '--json'], LDir);
-    Assert.IsTrue(DefaultIs(LRun.StdOut, RULE_EVID, True), RULE_EVID + ' ON by default');
+    Assert.IsTrue(DefaultIs(LRun.StdOut, RULE_EVID, False), RULE_EVID + ' OFF by default since 2.8');
     Assert.IsTrue(DefaultIs(LRun.StdOut, RULE_SWEEP, False), RULE_SWEEP + ' OFF by default');
   finally
     TDLWorkDir.Drop(LDir);
@@ -126,7 +126,7 @@ end;
 
 procedure TDLV240IdxEvidTest.SweepDefersToEvidence;
 begin
-  var LAll: TArray<TIdxFind>:= TIdxEvidKit.Lint(REAL_UNIT, ['--enable', RULE_SWEEP]);
+  var LAll: TArray<TIdxFind>:= TIdxEvidKit.Lint(REAL_UNIT, ['--enable', RULE_SWEEP + ',' + RULE_EVID]);
   Assert.AreEqual(REAL_COUNT, TIdxEvidKit.CountRule(RULE_EVID, LAll), 'evidence rule reports the five');
   Assert.AreEqual(0, TIdxEvidKit.CountRule(RULE_SWEEP, LAll), 'the sweep does not report them again');
 end;
