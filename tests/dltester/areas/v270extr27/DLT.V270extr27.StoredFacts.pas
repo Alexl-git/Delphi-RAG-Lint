@@ -5,9 +5,10 @@ unit DLT.V270extr27.StoredFacts;
 /// routine. (3) A for variable left undefined by its loop is still read when Continue, Break or Exit jumps over the
 /// write that follows. (4) A `with` target whose declared type is an alias opens the scope of the aliased type, one of an inline record type its fields.
 /// (5) A bare call through a field, variable or parameter of procedural type is a read of it, without a call edge.
-/// (6) The text of a multi-line string is no code of the routine. (7) The first-use fill of the true / false words in
-/// System.SysUtils is no global state; the same shape in another unit is. (8) A member typed by a type parameter of its class has, at
-/// a reference, the type argument of the receiver.</summary>
+/// (6) The text of a multi-line string is no code of the routine. (7) BoolToStr fills public lists with the
+/// true / false words on first use; a call that cannot ask for the words does not. (8) A member typed by a type parameter of its class has, at
+/// a reference, the type argument of the receiver. (9) A routine that calls what a procedural field, property, variable or
+/// parameter holds is never effect-free.</summary>
 /// <remarks>Category v270extr27. Every positive check has a control of the other direction.</remarks>
 
 interface
@@ -782,19 +783,117 @@ end;
 
 const
   { check id, qualified routine, effect-free? }
-  CT_PURE: array[0..5] of array[0..2] of string = (
+  CT_PURE: array[0..20] of array[0..2] of string = (
     ('text_block_with', 'FxText.WithText', '1'),
     ('text_block_asm', 'FxText.AsmText', '1'),
     ('text_block_after', 'FxText.WriteAfter', '0'),
-    ('fill_words', 'FxText.Words', '1'),
-    ('fill_other_unit', 'FxText.OtherWords', '0'),
-    ('fill_itself', 'System.SysUtils.VerifyBoolStrArray', '0'));
+    ('words_left_out', 'FxText.Words', '1'),
+    ('words_false', 'FxText.WordsFalse', '1'),
+    ('words_true', 'FxText.WordsTrue', '0'),
+    ('words_variable', 'FxText.WordsAsked', '0'),
+    ('words_itself', 'System.SysUtils.BoolToStr', '0'),
+    ('words_fill', 'System.SysUtils.VerifyBoolStrArray', '0'),
+    ('words_other_unit', 'FxText.OtherWords', '0'),
+    ('proc_field', 'FxProc.TRunner.FieldCall', '0'),
+    ('proc_field_if', 'FxProc.TRunner.FieldCallInIf', '0'),
+    ('proc_field_bare', 'FxProc.TRunner.FieldNoParens', '0'),
+    ('proc_property', 'FxProc.TRunner.PropCall', '0'),
+    ('proc_record', 'FxProc.TRunner.RecordFieldCall', '0'),
+    ('proc_other_object', 'FxProc.TRunner.OtherCall', '0'),
+    ('proc_param', 'FxProc.ParamCall', '0'),
+    ('proc_local', 'FxProc.LocalCall', '0'),
+    ('proc_global', 'FxProc.GlobalCall', '0'),
+    ('proc_reference', 'FxProc.FillCall', '0'),
+    ('proc_not_called', 'FxProc.TRunner.IsSet', '1'));
+  CT_PROC_UNIT = '''
+    unit FxProc;
+    interface
+    type
+      TWant = function(AId: Integer): Boolean of object;
+      TNote = procedure;
+      TFill = reference to procedure(var A: Integer);
+      THooks = record
+        Want: TWant;
+      end;
+      TRunner = class
+        FWants: TWant;
+        FNote: TNote;
+        FHooks: THooks;
+        property Want: TWant read FWants;
+        function FieldCall(AId: Integer): Boolean;
+        function FieldCallInIf(AId: Integer): Boolean;
+        function PropCall(AId: Integer): Boolean;
+        procedure FieldNoParens;
+        procedure RecordFieldCall(AId: Integer);
+        procedure OtherCall(AOther: TRunner);
+        function IsSet: Boolean;
+      end;
+    var
+      GNote: TNote;
+    procedure ParamCall(ANote: TNote);
+    procedure LocalCall;
+    procedure GlobalCall;
+    procedure FillCall(const AFill: TFill);
+    implementation
+    function TRunner.FieldCall(AId: Integer): Boolean;
+    begin
+      Result:= FWants(AId);
+    end;
+    function TRunner.FieldCallInIf(AId: Integer): Boolean;
+    begin
+      Result:= False;
+      if Assigned(FWants) and FWants(AId) then Result:= True;
+    end;
+    function TRunner.PropCall(AId: Integer): Boolean;
+    begin
+      Result:= Want(AId);
+    end;
+    procedure TRunner.FieldNoParens;
+    begin
+      FNote;
+    end;
+    procedure TRunner.RecordFieldCall(AId: Integer);
+    begin
+      FHooks.Want(AId);
+    end;
+    procedure TRunner.OtherCall(AOther: TRunner);
+    begin
+      AOther.FNote();
+    end;
+    function TRunner.IsSet: Boolean;
+    begin
+      Result:= Assigned(FNote);
+    end;
+    procedure ParamCall(ANote: TNote);
+    begin
+      ANote();
+    end;
+    procedure LocalCall;
+    var
+      N: TNote;
+    begin
+      N:= GNote;
+      N();
+    end;
+    procedure GlobalCall;
+    begin
+      GNote();
+    end;
+    procedure FillCall(const AFill: TFill);
+    var
+      L: Integer;
+    begin
+      L:= 0;
+      AFill(L);
+    end;
+    end.
+    ''';
   CT_SYSUTILS_UNIT = '''
     unit System.SysUtils;
     interface
     var
       TrueBoolStrs: array of string;
-    function BoolToStr(B: Boolean): string;
+    function BoolToStr(B: Boolean; UseBoolStrs: Boolean = False): string;
     implementation
     procedure VerifyBoolStrArray;
     begin
@@ -804,11 +903,14 @@ const
         TrueBoolStrs[0]:= 'True';
       end;
     end;
-    function BoolToStr(B: Boolean): string;
+    function BoolToStr(B: Boolean; UseBoolStrs: Boolean = False): string;
     begin
-      VerifyBoolStrArray;
-      Result:= '';
-      if B then Result:= TrueBoolStrs[0];
+      Result:= '0';
+      if UseBoolStrs then
+      begin
+        VerifyBoolStrArray;
+        Result:= TrueBoolStrs[0];
+      end;
     end;
     end.
     ''';
@@ -836,6 +938,9 @@ const
     function AsmText: string;
     function WriteAfter: string;
     function Words(B: Boolean): string;
+    function WordsFalse(B: Boolean): string;
+    function WordsTrue(B: Boolean): string;
+    function WordsAsked(B, AWords: Boolean): string;
     function OtherWords: Integer;
     var
       GCount: Integer;
@@ -866,6 +971,18 @@ const
     function Words(B: Boolean): string;
     begin
       Result:= BoolToStr(B);
+    end;
+    function WordsFalse(B: Boolean): string;
+    begin
+      Result:= BoolToStr(B, False);
+    end;
+    function WordsTrue(B: Boolean): string;
+    begin
+      Result:= BoolToStr(B, True);
+    end;
+    function WordsAsked(B, AWords: Boolean): string;
+    begin
+      Result:= BoolToStr(B, AWords);
     end;
     function OtherWords: Integer;
     begin
@@ -1046,6 +1163,7 @@ begin
     Fx.Put('src\FxOther.pas', CT_OTHER_UNIT);
     Fx.Put('src\FxText.pas', CT_TEXT_UNIT);
     Fx.Put('src\FxGen.pas', CT_GEN_UNIT);
+    Fx.Put('src\FxProc.pas', CT_PROC_UNIT);
     var Db: string:= Fx.P('fx.sqlite');
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep', '--library-db', 'none']);
     FRec.Add('indexed', R.Code = 0, 'exit=' + IntToStr(R.Code));

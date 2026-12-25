@@ -2157,6 +2157,15 @@ begin
   end;
 end;
 
+{ EXTR27: the call ARef of AQName is a BoolToStr that cannot touch the lists of the true / false words: it has no effect. }
+function IsPlainWordCall(const AQName: string; const ARef: TReference; const ALines: TArray<string>): Boolean;
+begin
+  if not EndsText('.BoolToStr', AQName) then Exit(False);
+  var Args: TArray<string>;
+  Result:= LexCallArguments(ALines, ARef.StartLine, ARef.StartCol + Length(ARef.NameText), Args);
+  if Result then Result:= IsPlainBoolToStr(AQName, Args);
+end;
+
 { A call ref (or a paren-less member-access ref) bound by call_edges. }
 procedure TPurityRun.BoundCall(AIndex: Integer; const ARef: TReference; ATargetId: Int64; const ALines: TArray<string>;
   var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
@@ -2167,7 +2176,7 @@ var
 begin
   T:= SymbolById(ATargetId);
   if T.Kind in CAST_KINDS then Exit;   { TFoo(X): a cast, not a call }
-  if IsDefaultFillRoutine(T.QualifiedName) then Exit;   { EXTR27: only fills in what is empty }
+  if IsPlainWordCall(T.QualifiedName, ARef, ALines) then Exit;
   if (T.Kind not in ROUTINE_KINDS) then
   begin
     ASum.AddFlag(efUnknown, 'calls ' + ARef.NameText + ' (' + WITNESS_NOT_ROUTINE + ')', AChanged);
@@ -2303,6 +2312,7 @@ var
 begin
   var Target: string:= LibTargetOf(FRoutines[AIndex].Id, ARef);
   if Target = '' then Exit(False);
+  if IsPlainWordCall(Target, ARef, ALines) then Exit(True);
   var C: TLibCallee:= LibCallee(Target);
   Result:= C.Usable;
   if not Result then Exit;

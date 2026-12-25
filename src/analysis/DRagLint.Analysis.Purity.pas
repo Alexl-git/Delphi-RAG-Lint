@@ -325,13 +325,14 @@ function BodyEndsInRaise(const ALines: TArray<string>; AImplStart, AImplEnd: Int
 /// the purity stage drops the helper's 'g' at the call site and keeps its h, p&lt;k&gt; and '?'.</remarks>
 function IsRuntimeDataHelper(const AName: string): Boolean;
 
-/// <summary>2.7 EXTR27: whether <c>AQualifiedName</c> is the routine that fills the empty lists of the true / false words
-/// with their defaults on first use: <c>System.SysUtils.VerifyBoolStrArray</c>.</summary>
-/// <param name="AQualifiedName">Qualified name, any case.</param>
-/// <returns>True for exactly that name.</returns>
-/// <remarks>It writes only a list that is empty, always the same words, so a second call changes nothing. The purity stage
-/// skips a call of it: BoolToStr, TStringBuilder.Append(Boolean) and string.Join write no program state.</remarks>
-function IsDefaultFillRoutine(const AQualifiedName: string): Boolean;
+/// <summary>2.7 EXTR27: whether this is a call of <c>System.SysUtils.BoolToStr</c> that cannot ask for the true / false
+/// words: the argument UseBoolStrs is left out or is the literal <c>False</c>.</summary>
+/// <param name="AQualifiedName">Qualified name of the routine called, any case.</param>
+/// <param name="AArgs">The texts of the arguments at the call.</param>
+/// <returns>True when the call answers '-1' or '0' and writes nothing.</returns>
+/// <remarks>With the words, BoolToStr fills the public lists TrueBoolStrs and FalseBoolStrs on first use, so the routine
+/// itself keeps its effects; the purity stage scores nothing for such a call. Anything else than the literal scores.</remarks>
+function IsPlainBoolToStr(const AQualifiedName: string; const AArgs: TArray<string>): Boolean;
 
 /// <summary>2.5 PURITYRAISE25: whether <c>AName</c>, declared in unit <c>System</c>, is part of the
 /// resource-string lookup whose module cache is a benign memo: <c>LoadResString</c>,
@@ -1027,9 +1028,10 @@ begin
   Result:= InList(AName, RESOURCE_CACHE_NAMES);
 end;
 
-function IsDefaultFillRoutine(const AQualifiedName: string): Boolean;
+function IsPlainBoolToStr(const AQualifiedName: string; const AArgs: TArray<string>): Boolean;
 begin
-  Result:= SameText(AQualifiedName, 'System.SysUtils.VerifyBoolStrArray');
+  Result:= SameText(AQualifiedName, 'System.SysUtils.BoolToStr') and
+    ((Length(AArgs) = 1) or ((Length(AArgs) = 2) and SameText(Trim(AArgs[1]), 'False')));
 end;
 
 function IsRuntimeErrorRoutine(const AName: string): Boolean;
