@@ -177,6 +177,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.TargetCompiler.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Baseline.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.QueryRules.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.RetiredRules.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.QueryShapes.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Linter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ExceptionNaming.pas"/>

@@ -205,6 +205,17 @@ lookups). Produced by
 
 ## Quick start
 
+### Install: the setup or the zip
+
+`drag-lint-setup-<version>.exe` on the [Releases page](https://github.com/Alexl-git/Delphi-RAG-Lint/releases)
+installs the engine with its rules and parser DLLs and, as ticked components, the
+DL Console, the conversion-rules editor, the call-graph tool, Graphviz, the RAD
+Studio 13 plugin and the YADF formatter, for you alone (no admin rights) or for all
+users. Its status is **experimental** until it has passed a clean-machine test.
+The alternative is the zip `drag-lint-vX.Y.Z-win64.zip`: unzip it into an empty
+folder and keep the files together. What the setup changes and what uninstall
+undoes: [Setup installer](docs/wiki/Setup-Installer.md).
+
 ### Common questions -> command
 
 The fastest command for each question people actually ask. This table is also the

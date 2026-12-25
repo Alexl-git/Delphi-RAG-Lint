@@ -143,6 +143,7 @@ uses
   DRagLint.Lint.TargetCompiler in '..\lint\DRagLint.Lint.TargetCompiler.pas',
   DRagLint.Lint.Baseline in '..\lint\DRagLint.Lint.Baseline.pas',
   DRagLint.Lint.QueryRules in '..\lint\DRagLint.Lint.QueryRules.pas',
+  DRagLint.Lint.RetiredRules in '..\lint\DRagLint.Lint.RetiredRules.pas',
   DRagLint.Lint.QueryShapes in '..\lint\DRagLint.Lint.QueryShapes.pas',
   DRagLint.Lint.Linter in '..\lint\DRagLint.Lint.Linter.pas',
   DRagLint.Lint.ExceptionNaming in '..\lint\DRagLint.Lint.ExceptionNaming.pas',
