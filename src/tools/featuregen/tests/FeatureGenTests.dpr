@@ -19,6 +19,7 @@ uses
   , FeatureGen.Live in '..\FeatureGen.Live.pas'
   , FeatureGen.SiteFormat in '..\FeatureGen.SiteFormat.pas'
   , FeatureGen.Markdown in '..\FeatureGen.Markdown.pas'
+  , FeatureGen.RuleExamples in '..\FeatureGen.RuleExamples.pas'
   , FeatureGen.Site in '..\FeatureGen.Site.pas'
   , FeatureGen.HelpImport in '..\FeatureGen.HelpImport.pas'
   , FeatureGen.HelpText in '..\FeatureGen.HelpText.pas'

@@ -697,6 +697,7 @@ const
   NODE_DOT    = 'exprDot';
   NODE_SUB    = 'exprSubscript';
   NODE_EACH   = 'foreach';
+  PAIR_VALUE  = 'value';
   NODE_WITH   = 'with';
   EXPR_PREFIX = 'expr';
   { a parent that takes the container itself: an assignment, a with, a call or a member of a wrapped value }
@@ -1364,7 +1365,11 @@ begin
   P:= N.Parent;
   if P.IsNull or MatchStr(P.NodeType, DECL_NODES) or (P.NodeType = NODE_EACH) then Exit;
   if (P.NodeType = NODE_ASSIGN) and SameNode(P.ChildByField(FIELD_LHS), N) then Exit;
-  ClassifyItem(N);
+  { 2.8: for Pair in Dictionary do Pair.Value.Free: the item is Pair.Value }
+  if (P.NodeType = NODE_DOT) and SameNode(P.ChildByField(FIELD_LHS), N) and (LowerText(P.ChildByField(FIELD_RHS)) = PAIR_VALUE) then
+    ClassifyItem(P)
+  else
+    ClassifyItem(N);
 end;
 
 { Every use of the container and of the item locals in the routine, nested routines included. }

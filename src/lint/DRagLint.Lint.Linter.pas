@@ -437,6 +437,13 @@ function LinterParseCount: Int64;
 /// </remarks>
 function NormalizeExcMessage(const AMsg: string): string;
 
+/// <summary>The dfm-hardcoded-credential findings of one text form file: a password property, or a 'Password=..' text in a
+/// parameter list or connection string.</summary>
+/// <param name="AFilePath">Full path of the .dfm; read from disk.</param>
+/// <returns>Findings located in the form file; nil for a binary form or one without such a value.</returns>
+/// <remarks>`lint X.dfm` runs the same check on its own tree; this is the entry for the form of a unit (lint X.pas, a folder, lint-all).</remarks>
+function DfmCredentialFindings(const AFilePath: string): TArray<TLintFinding>;
+
 implementation
 
 uses
@@ -985,6 +992,26 @@ begin
   if (Length(Result) >= 2) and (Result[1] = '''') and (Result[Length(Result)] = '''') then Result:= Copy(Result, 2, Length(Result) - 2);
 end; // function
 
+{ Lower-case names the loop itself changes: the targets of its assignments (a for loop's start is one) and the
+  variable of a for .. in. }
+procedure CollectLoopNames(const ANode: TTSNode; const ASource: TBytes; ANames: TStrings);
+begin
+  if ANode.IsNull then Exit;
+  if ANode.NodeType = 'assignment' then ANames.Add(LowerCase(Trim(NodeText(ANode.ChildByField('lhs'), ASource))));
+  if ANode.NodeType = 'foreach' then ANames.Add(LowerCase(Trim(NodeText(ANode.ChildByField('iterator'), ASource))));
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CollectLoopNames(ANode.NamedChild(I), ASource, ANames);
+end;
+
+{ True when the expression names one of ANames. }
+function MentionsName(const ANode: TTSNode; const ASource: TBytes; ANames: TStrings): Boolean;
+begin
+  if ANode.IsNull then Exit(False);
+  if (ANode.NodeType = 'identifier') and (ANames.IndexOf(LowerCase(NodeText(ANode, ASource))) >= 0) then Exit(True);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if MentionsName(ANode.NamedChild(I), ASource, ANames) then Exit(True);
+  Result:= False;
+end;
+
 procedure CollectFieldByNameCalls(const ANode: TTSNode; const ASource: TBytes; ACalls: TList<TTSNode>);
 var
   I: Integer;
@@ -1020,6 +1047,11 @@ begin
     if Oracle <> nil then
       for I:= Calls.Count - 1 downto 0 do
         if ReceiverProvenOtherClass(Oracle, Calls[I].ChildByField('entity').ChildByField('lhs'), ASource, ['TDataSet']) then Calls.Delete(I);
+    { 2.8: a field name that changes with the loop (Names[I], a loop variable) leaves nothing to hoist }
+    CollectLoopNames(ALoop, ASource, Names);
+    for I:= Calls.Count - 1 downto 0 do
+      if MentionsName(Calls[I].ChildByField('args'), ASource, Names) then Calls.Delete(I);
+    Names.Clear;
     if Calls.Count = 0 then Exit;
 
     Names.Sorted    := True    ;
@@ -1265,61 +1297,91 @@ begin
   Result:=
     (Seg = 'password') or (Seg = 'passwd') or (Seg = 'pwd') or  // dl:ok boolean-expression-complexity@56a9 -- REVIEWED 2026-11-21 SLZ-S05: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     (Seg = 'secret') or (Seg = 'apikey') or (Seg = 'privatekey') or
-    (Seg = 'passphrase') or (Seg = 'connectionpassword');
+    (Seg = 'passphrase') or (Seg = 'connectionpassword') or (Seg = 'encryptedpassword'); { encrypted with the key of the component library }
 end; // function
 
-procedure CheckDfmCredentials(const ARoot: TTSNode; const ASource: TBytes; const AFilePath: string; AFindings: TList<TLintFinding>);
+{ 'Password=x' as an item of a parameter list, or inside a connection string. The name must open the item or follow a ';'. }
+function HoldsPasswordPair(const AText: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(AText, '(^|;)\s*(password|passwd|pwd)\s*=\s*[^;\s]', [roIgnoreCase]);
+end;
 
-  procedure Visit(const N: TTSNode);
-  var
-    I        : Integer     ;
-    Child    : TTSNode     ;
-    NameNode : TTSNode     ;
-    ValueNode: TTSNode     ;
-    PropName : string      ;
-    Secret   : string      ;
-    F        : TLintFinding;
-    P        : TTSPoint    ;
+procedure CheckDfmCredentials(const ARoot: TTSNode; const ASource: TBytes; const AFilePath: string; AFindings: TList<TLintFinding>);
+const
+  MAX_FINDINGS = 100; { of one form file }
+
+  procedure Report(const N: TTSNode; const AMessage: string);
   begin
-    if N.IsNull or (AFindings.Count >= 100) then Exit;  // dl:ok magic-literal@49dd -- REVIEWED 2026-11-21 SLZ-S05: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    var P: TTSPoint:= N.StartPoint;
+    var F: TLintFinding:= Default(TLintFinding);
+    F.RuleId   := 'dfm-hardcoded-credential';
+    F.Severity := 'warning';
+    F.Message  := AMessage;
+    F.FilePath := AFilePath;
+    F.StartLine:= Integer(P.Row) + 1;
+    F.StartCol := Utf8ByteColToCharCol(ASource, N.StartByte, P.Column) + 1; { 1.52 BK-COLS2: character column }
+    F.EndLine  := F.StartLine;
+    F.EndCol   := F.StartCol + 1;
+    AFindings.Add(F);
+  end;
+
+  { AProp = the property the node belongs to, '' above the first one }
+  procedure Visit(const N: TTSNode; const AProp: string);
+  begin
+    if N.IsNull or (AFindings.Count >= MAX_FINDINGS) then Exit;
+    var Prop: string:= AProp;
     if N.NodeType = 'property' then
     begin
-      NameNode := N.ChildByField('name' );
-      ValueNode:= N.ChildByField('value');
-      if (not NameNode.IsNull) and (not ValueNode.IsNull) and (ValueNode.NodeType = 'string') then
+      Prop:= NodeText(N.ChildByField('name'), ASource);
+      var Value: TTSNode:= N.ChildByField('value');
+      if (not Value.IsNull) and (Value.NodeType = 'string') and IsCredentialPropName(Prop) then
       begin
-        PropName:= NodeText(NameNode, ASource);
-        if IsCredentialPropName(PropName) then
-        begin
-          Secret:= DfmDecodeStringValue(ValueNode, ASource);
-          if Trim(Secret) <> '' then
-          begin
-            P:= N.StartPoint;
-            F:= Default(TLintFinding);
-            F.RuleId  := 'dfm-hardcoded-credential';
-            F.Severity:= 'warning';
-            F.Message := Format('Hardcoded credential in DFM: property "%s" assigns a literal string; move secrets out of the form resource', [PropName]);
-            F.FilePath:= AFilePath;
-            F.StartLine:= Integer(P.Row   ) + 1;
-            F.StartCol := Utf8ByteColToCharCol(ASource, N.StartByte, P.Column) + 1; { 1.52 BK-COLS2: character column }
-            F.EndLine  := F.StartLine;
-            F.EndCol   := F.StartCol + 1;
-            AFindings.Add(F);
-          end;
-        end;
+        if Trim(DfmDecodeStringValue(Value, ASource)) <> '' then
+          Report(N, Format('Hardcoded credential in DFM: property "%s" assigns a literal string; move secrets out of the form resource', [Prop]));
+        Exit;
       end;
-    end;
-    for I:= 0 to N.NamedChildCount - 1 do
+    end
+    else if (N.NodeType = 'string') and HoldsPasswordPair(DfmDecodeStringValue(N, ASource)) then
     begin
-      Child:= N.NamedChild(I);
-      if not Child.IsNull then Visit(Child);
+      Report(N, Format('Hardcoded credential in DFM: a text of "%s" holds a password; move secrets out of the form resource', [Prop]));
+      Exit;
     end;
-  end; // procedure
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I), Prop);
+  end;
 
 begin
-  Visit(ARoot);
-end; // procedure
+  Visit(ARoot, '');
+end;
 
+function DfmCredentialFindings(const AFilePath: string): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var Raw: TBytes:= ReadFormBytes(AFilePath);
+  if IsBinaryForm(Raw) then Exit;  { damaged }
+  var Source: TBytes:= EnsureUtf8Bytes(Raw);
+  { most forms hold no such word: they are not parsed }
+  if not TRegEx.IsMatch(TEncoding.UTF8.GetString(Source), 'passw|pwd|secret|apikey|privatekey|passphrase', [roIgnoreCase]) then Exit;
+  var Parser: TTSParser:= TTSParser.Create;
+  try
+    Parser.Language:= tree_sitter_dfm;
+    var Tree: TTSTree:= Parser.Parse(
+      function(AByteIndex: UInt32; APosition: TTSPoint; var ABytesRead: UInt32): TBytes
+      begin
+        Result:= Copy(Source, Integer(AByteIndex), Length(Source));
+        ABytesRead:= Length(Result);
+      end, TTSInputEncoding.TSInputEncodingUTF8);
+    var Found: TList<TLintFinding>:= TList<TLintFinding>.Create;
+    try
+      if Tree <> nil then CheckDfmCredentials(Tree.RootNode, Source, AFilePath, Found);
+      Result:= Found.ToArray;
+    finally
+      Found.Free;
+      Tree.Free;
+    end;
+  finally
+    Parser.Free;
+  end;
+end;
 { TLinter }
 
 constructor TLinter.Create(const ARulesDir: string);

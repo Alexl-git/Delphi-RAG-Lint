@@ -38,8 +38,7 @@ uses
   DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.JSON, System.Generics.Collections,
   System.Generics.Defaults, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot,
-  DRagLint.Charts.Process, DRagLint.Query.Metrics, DRagLint.Core.Notices,
-  DRagLint.Storage.FileMembership { DlOnlyActive: the child lint-all inherits --dl-only };
+  DRagLint.Query.Metrics, DRagLint.Core.Notices, DRagLint.Report.FindingsSource;
 
 const
   DEFAULT_CAP = 60;
@@ -55,8 +54,6 @@ const
   RANK_INFO = 1;
   RANK_WARNING = 2;
   RANK_ERROR = 3;
-  LINT_TIMEOUT_MS = 30 * 60 * 1000;
-  LINT_EXIT_FINDINGS = 1;
   BASE_NAME = 'findings_map';
   CSV_NAME = 'findings_map.csv';
   CSV_HEADER = 'unit,lines,findings,errors,warnings,infos,hints,density,worst,new,fixed,band,top_rules';
@@ -221,47 +218,32 @@ begin
   inherited;
 end;
 
-// the parsed array; the caller owns it. Anything else is freed here and refused.
-function ParseFindings(const pText, pWhat: string): TJSONArray;
-begin
-  var Value:= TJSONObject.ParseJSONValue(pText);
-  if Value is TJSONArray then
-    Exit(TJSONArray(Value));
-  Value.Free;
-  raise EChartsQuestion.Create('findings-map: ' + pWhat + ' is not a lint-all --json findings array ' +
-    '(a bare JSON array of {rule, severity, file_path, ...}); write one with: drag-lint lint-all --db <idx> --json > f.json');
-end;
-
-class function TFindingsMap.ReadDocument(const pPath: string): TJSONArray;
+class function TFindingsMap.ReadDocument(const pPath: string): TJSONArray;  // dl:ok function-result-not-set@fb15 -- RISK28: Exception.RaiseOuterException always raises, so no path returns without a result
 begin
   if not TFile.Exists(pPath) then
     raise EChartsQuestion.CreateFmt('findings-map: cannot read the findings document "%s" (no such file). ' +
       'Pass --target project to lint now, or a file written by lint-all --json.', [pPath]);
-  var Text:= TFile.ReadAllText(pPath, TEncoding.UTF8);
-  Result:= ParseFindings(Text.Trim, pPath);
-end;
-
-function TFindingsMap.RunLintAll: TJSONArray;
-var
-  Run: TProcessResult;
-begin
-  var Line:= QuoteArg(ParamStr(0)) + ' lint-all --db ' + QuoteArg(FArgs.GuardedDb) + ' --json';
-  if DlOnlyActive then
-  begin
-    Line:= Line + ' --dl-only'; { 2.4: the map of an ask --dl-only reads no DelphiLSP data either }
+  try
+    Result:= ReadFindingsDocument(pPath);
+  except
+    on E: EFindingsSource do
+      Exception.RaiseOuterException(EChartsQuestion.Create('findings-map: ' + E.Message));
   end;
-  if not RunCapture(Line, '', LINT_TIMEOUT_MS, Run) then
-    raise EChartsQuestion.Create('findings-map: cannot start lint-all: ' + Line);
-  if Run.TimedOut or ((Run.ExitCode <> 0) and (Run.ExitCode <> LINT_EXIT_FINDINGS)) then
-    raise EChartsQuestion.CreateFmt('findings-map: lint-all did not run (exit %d%s): %s',
-      [Run.ExitCode, if Run.TimedOut then ', timed out' else '', Run.StdErr.Trim]);
-  var Text:= Run.StdOut;
-  var At:= Text.IndexOf('[');
-  if At < 0 then
-    raise EChartsQuestion.Create('findings-map: lint-all wrote no findings array: ' + Text.Trim);
-  Result:= ParseFindings(Text.Substring(At), 'the lint-all output');
 end;
 
+function TFindingsMap.RunLintAll: TJSONArray;  // dl:ok function-result-not-set@24a2 -- RISK28: Exception.RaiseOuterException always raises, so no path returns without a result
+var
+  Said: string;
+begin
+  try
+    Result:= RunLintAllFindings(FArgs.GuardedDb, '', Said);
+  except
+    on E: EFindingsSource do
+      Exception.RaiseOuterException(EChartsQuestion.Create('findings-map: ' + E.Message));
+  end;
+  if Said <> '' then
+    FSource:= FSource + ', which skipped a rule on a file';
+end;
 procedure TFindingsMap.LoadUnits;
 begin
   var Report:= LoadMetrics(FArgs.GuardedDb, DefaultMetricsOptions);

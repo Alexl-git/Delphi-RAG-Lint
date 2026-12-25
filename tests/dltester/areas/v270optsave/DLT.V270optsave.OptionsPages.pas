@@ -47,7 +47,7 @@ const
   CATALOG    = 'tests\autotest\fixtures\plugui\rules-sample.json';
   PLUGIN_SRC = 'src\delphi-plugin';
   HARNESS    = 'OptionsPagesHarness';
-  CASES      = 63;
+  CASES      = 70;
   TAIL_LINES = 15;
   RUN_MS     = 180000;
   PAGES: array[0..1] of string = ('DragLint.Plugin.LintOptionsFrame', 'DragLint.Plugin.OptionsFrames');
@@ -62,9 +62,10 @@ begin
   var Projects: string:= TPath.Combine(Work, 'projects');
   for var Dir: string in [Pub, OutDir, Projects] do TDirectory.CreateDirectory(Dir);
   var Plug: string:= TDLPaths.Repo(PLUGIN_SRC);
+  var PrivatePart: TRegEx:= TRegEx.Create('(?m)^  private\r?$');
   for var Page: string in PAGES do
     TFile.WriteAllText(TPath.Combine(Pub, Page + '.pas'),
-      TRegEx.Replace(TFile.ReadAllText(TPath.Combine(Plug, Page + '.pas'), TEncoding.ANSI), '(?m)^  private\r?$', '  public'), TEncoding.ASCII);
+      PrivatePart.Replace(TFile.ReadAllText(TPath.Combine(Plug, Page + '.pas'), TEncoding.ANSI), '  public'), TEncoding.ASCII);
   TFile.Copy(TPath.Combine(Plug, PAGES[1] + '.dfm'), TPath.Combine(Pub, PAGES[1] + '.dfm'), True);
   var S: string:= TDLPaths.Repo('src');
   var Units: string:= Pub + ';' + Plug + ';' + TDLPaths.Repo('tests\autotest\fixtures\plugui\stub') + ';' + S + '\core;' + S + '\lint;' +
@@ -88,9 +89,9 @@ end;
 procedure TDLV270OptionsPagesTest.EveryCasePasses;
 begin
   if not TT4eDcc.Available then Assert.Pass('SKIP: RAD Studio is not installed');
-  var Failing: string:= '';
-  for var Hit: TMatch in TRegEx.Matches(FOutput, '(?m)^\[FAIL\][^\r\n]*') do Failing:= Failing + Hit.Value + sLineBreak;
-  Assert.AreEqual('', Failing);
+  var Failing: TArray<string>:= nil;
+  for var Hit: TMatch in TRegEx.Matches(FOutput, '(?m)^\[FAIL\][^\r\n]*') do Failing:= Failing + [Hit.Value];
+  Assert.AreEqual('', string.Join(sLineBreak, Failing));
   Assert.AreEqual(CASES, TRegEx.Matches(FOutput, '(?m)^\[PASS\]').Count, 'cases that passed; exit ' + FExit.ToString + '; ' + FOutput);
 end;
 

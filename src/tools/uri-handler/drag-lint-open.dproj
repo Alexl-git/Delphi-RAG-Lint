@@ -53,6 +53,8 @@
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.DragLintUri.pas"/>
         <DCCReference Include="DragLint.Open.Main.pas"/>
+        <DCCReference Include="..\..\common\DRagLint.UI.CmdHelp.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.Model.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

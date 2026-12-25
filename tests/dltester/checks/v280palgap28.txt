@@ -1,0 +1,22 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV280CodeListTest.HelpOfFormAndCode
+TDLTV280CodeListTest.NamesOfTheMarks
+TDLTV280CodeListTest.OneUnit
+TDLTV280CodeListTest.OutClearsManagedTypes
+TDLTV280CodeListTest.OutOrConst
+TDLTV280CodeListTest.PageAndText
+TDLTV280CodeListTest.PageInTheConsole
+TDLTV280CodeListTest.StateOfConditionals
+TDLTV280CodeListTest.WrongCommandLines
+TDLTV280PalGapTest.ComparedBooleans
+TDLTV280PalGapTest.DroppedRtlResult
+TDLTV280PalGapTest.FieldWithoutVisibility
+TDLTV280PalGapTest.ForwardOfARoutine
+TDLTV280PalGapTest.HelperHidesVirtual
+TDLTV280PalGapTest.IndexAfterSetLength
+TDLTV280PalGapTest.LocalHidesProperty
+TDLTV280PalGapTest.NewRulesAreOff
+TDLTV280PalGapTest.RecursionOnEveryBranch
+TDLTV280PalGapTest.StartValueLost
+TDLTV280PalGapTest.TabGoesBack

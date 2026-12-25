@@ -263,7 +263,7 @@ begin
   else
     Report('other');
   end;
-  case pKind of //~V:few-cases
+  case pKind of //~N:few-cases
     1, 2, 5: begin
       Work;
       Report('multi');

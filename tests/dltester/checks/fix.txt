@@ -33,6 +33,7 @@ TDLFixAppliedAccountingTest.PreviewNotApplied
 @TDLFixDeclinesTest.DeclineCase
 	.bare-except/keep
 	.bare-except/nosysutils
+	.begin-end-pair-not-in-finally/transaction
 	.case-with-too-few-branches/keep
 	.code-after-exit/comment
 	.code-after-exit/keep

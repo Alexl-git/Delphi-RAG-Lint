@@ -181,6 +181,7 @@ implementation
 uses
   DRagLint.Core.Encoding  { 1.52 EXTGAPS2: Utf8ByteColToCharCol -- index columns are character columns }
   , DRagLint.Parser.TreeErrors
+  , DRagLint.Parser.ValueUses
   , DRagLint.Doc.SymbolFacts; { 1.67 L6-SQLJOIN: HarvestJoinedSqlTexts -- shares the D18 SQL.Add run rule; 1.69 HarvestNameRefArgs }
 
 { 1.52 EXTGAPS2: the 1-based CHARACTER column of ANode's start / end. tree-sitter reports byte columns, so
@@ -7001,6 +7002,7 @@ begin
       V163.Free;
     end;
     Result.CallArgCounts:= State.ArgCounts.ToArray; { 1.63 X6-5 }
+    if EmitUsageRefs then Result.ValueUses:= HarvestValueUses(Root, Source); { 2.8: a shallow scan has no read references to explain }
     Result.Symbols    := State.Symbols    .ToArray;
     Result.References := State.References .ToArray;
     Result.UsesEntries:= State.UsesEntries.ToArray;

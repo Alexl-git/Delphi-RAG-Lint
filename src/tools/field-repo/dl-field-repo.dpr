@@ -37,7 +37,8 @@ uses
   DRagLint.FieldRepoEd.Reconcile in 'DRagLint.FieldRepoEd.Reconcile.pas',
   DRagLint.FieldRepoEd.Form in 'DRagLint.FieldRepoEd.Form.pas',
   DRagLint.FieldRepoEd.SelfTest in 'DRagLint.FieldRepoEd.SelfTest.pas',
-  DRagLint.FieldRepoEd.App in 'DRagLint.FieldRepoEd.App.pas';
+  DRagLint.FieldRepoEd.App in 'DRagLint.FieldRepoEd.App.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\sql\DRagLint.FieldRepo.Kinds.pas';
 
 begin
   Halt(RunEditorApp);

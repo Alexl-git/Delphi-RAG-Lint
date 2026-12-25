@@ -368,6 +368,7 @@ implementation
 uses
   System.Math,
   System.StrUtils,
+  DRagLint.Core.JobObject,
   DRagLint.Core.Model,
   DRagLint.PipeMod.ModuleMain;
 
@@ -704,8 +705,8 @@ begin
     VStartup.hStdError := VErrWrite;
     VCommand := '"' + FExe + '"';
     UniqueString(VCommand);
-    if not CreateProcess(PChar(FExe), PChar(VCommand), nil, nil, True, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil,
-      VStartup, VInfo) then
+    { Its own three handles only: several modules live side by side, and one must not hold the pipe ends of another. }
+    if not CreateProcessOwnHandles(PChar(FExe), PChar(VCommand), CREATE_NO_WINDOW or CREATE_SUSPENDED, VStartup, VInfo) then
       raise EPipeModError.CreateCode(E_MODULE_DIED, Format('module %s could not start (%s): %s', [FKind,
         SysErrorMessage(GetLastError), FExe]));
     FProcess := VInfo.hProcess;

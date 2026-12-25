@@ -54,7 +54,7 @@
         }
       ],
       "helpOrder": 48,
-      "help": ["  drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>]   (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)"]
+      "help": ["  drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] [--json]   (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)"]
     }
   ],
   "audience": "both",
@@ -69,9 +69,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "afc13cbba541c0ce9d159b0010daef7018426e2b740bbf5f4b3061f1693cb50f"
+    "build": "2.6.0",
+    "surfaceHash": "dbf6df828221f96ddf6f5dbf587357eac43508efe8d84abec90bc877f8385fb7"
   }
 }

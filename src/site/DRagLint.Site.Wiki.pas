@@ -42,8 +42,6 @@ type
     Chart: TSiteChart;
     /// <summary>HTML after the chart.</summary>
     Body: string;
-    /// <summary>True puts the search box of the hub above Intro; the hits take the place of the content.</summary>
-    HasSearch: Boolean;
   end;
 
   /// <summary>Gives the generator the pages and links that turn the reference site into a wiki.</summary>

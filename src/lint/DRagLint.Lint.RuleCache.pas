@@ -44,8 +44,8 @@ type
   /// <remarks>
   /// Two keys are the same only when all three parts are identical.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.RuleCache.pas) ?, DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.RuleCache</para>
+  /// <para>Used by: declaration (DRagLint.Lint.RuleCache.pas) ?, DRagLint.CLI.IndexRun.WarmRuleCache (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.CLI.LintRun, DRagLint.Lint.RuleCache</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRuleCacheKey = record
@@ -63,7 +63,7 @@ type
     /// <returns>The key. Never raises; an unreadable file contributes '-'.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.IndexRun.WarmRuleCache (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: DRagLint.Lint.RuleCache.IndexSig, DRagLint.Lint.RuleCache.StatSig, ParamStr</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.RuleCache.IndexSig"/>
@@ -77,7 +77,7 @@ type
     /// <returns>True on an exact match.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.IndexRun.WarmRuleCache (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Returns: (Engine = AOther.Engine) and (Project = AOther.Project) and (LibraryDb = AOther.LibraryDb)</para>
     /// <para>Reads: Engine, Project, LibraryDb</para>
     /// <para>Effect-free (proven)</para>
@@ -91,8 +91,8 @@ type
   /// over the WHOLE project index.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.RuleCache.pas) ?, [drag-lint]DRagLint.CLI.ComputeRuleCacheEntry (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.WholeGraphProvider (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.RuleCache.TRuleCache.Save (DRagLint.Lint.RuleCache.pas) ?, [drag-lint]DRagLint.Lint.RuleCache.TRuleCache.TryLoad (DRagLint.Lint.RuleCache.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.RuleCache</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Support.pas) ?, [drag-lint]declaration (DRagLint.Lint.RuleCache.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.WarmRuleCache (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.WholeGraphProvider (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.Support.ComputeRuleCacheEntry (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Lint.RuleCache.TRuleCache.Save (DRagLint.Lint.RuleCache.pas) ?, [drag-lint]DRagLint.Lint.RuleCache.TRuleCache.TryLoad (DRagLint.Lint.RuleCache.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.Lint.RuleCache</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRuleCacheEntry = record
@@ -107,7 +107,7 @@ type
     /// <returns>True when held.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: System.StrUtils.MatchText</para>
     /// <para>Returns: MatchText(ARuleId, RuleIds)</para>
     /// <para>Reads: RuleIds</para>
@@ -121,7 +121,7 @@ type
     /// <returns>The findings; empty when none or not held.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WholeGraphProvider (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.WholeGraphProvider (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Reads: Findings</para>
     /// <seealso cref="System.SysUtils.SameText"/>
@@ -137,8 +137,8 @@ type
   /// %LOCALAPPDATA%\drag-lint\cache. DRAGLINT_RULE_CACHE=0 turns the cache off for
   /// readers and writers alike.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Common.AcquireIndexLock (DRagLint.CLI.Common.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCacheAfterIndex (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.Common</para>
+  /// <para>Used by: DRagLint.CLI.Common.AcquireIndexLock (DRagLint.CLI.Common.pas), DRagLint.CLI.IndexRun.WarmRuleCache (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.WarmRuleCacheAfterIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoWarmRuleCache (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Common, DRagLint.CLI.IndexRun, DRagLint.CLI.LintRun, DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRuleCache = class
@@ -147,7 +147,7 @@ type
     /// <returns>Whether the cache may be read or written.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCacheAfterIndex (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.IndexRun.WarmRuleCache (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.WarmRuleCacheAfterIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: System.SysUtils.GetEnvironmentVariable</para>
     /// <para>Returns: GetEnvironmentVariable('DRAGLINT_RULE_CACHE') &lt;&gt; '0'</para>
     /// <para>Directives: static</para>
@@ -185,7 +185,7 @@ type
     /// Never raises: a missing, truncated or malformed file is a miss. An entry read counts as new again (2.8): its
     /// last-write time is moved to now when it is more than a day old.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: Default, DRagLint.Lint.RuleCache.FindingFromJson, DRagLint.Lint.RuleCache.MarkUsed, DRagLint.Lint.RuleCache.TRuleCache.PathFor, System.JSON.TJSONAncestor.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Returns: False; True</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -208,18 +208,18 @@ type
     /// <returns>True when the entry is on disk. Never raises.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ResolveRuleCacheEntry (DRagLint.CLI.pas), DRagLint.CLI.WarmRuleCache (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DeleteFile, DRagLint.Lint.RuleCache.FindingToJson, DRagLint.Lint.RuleCache.SweepOldEntries, DRagLint.Lint.RuleCache.TRuleCache.PathFor, MoveFileEx, PChar, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0 (+7 more)</para>
+    /// <para>Called from: DRagLint.CLI.IndexRun.WarmRuleCache (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: DeleteFile, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Lint.RuleCache.FindingToJson, DRagLint.Lint.RuleCache.SweepOldEntries, DRagLint.Lint.RuleCache.TRuleCache.PathFor, MoveFileEx, PChar, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement (+8 more)</para>
     /// <para>Returns: False; True</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Mutates: AWhy (out)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.FindingToJson"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.SweepOldEntries"/>
     /// <seealso cref="DRagLint.Lint.RuleCache.TRuleCache.PathFor"/>
     /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
-    /// <seealso cref="System.JSON.TJSONArray.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Save(const AProjectDb: string; const AEntry: TRuleCacheEntry; out AWhy: string): Boolean; static;
@@ -231,7 +231,7 @@ type
     /// WriteAllText and the rename, leaving rules-&lt;hash&gt;.json.tmp-&lt;pid&gt;. A file whose pid is still a live process
     /// is left alone (a running writer owns it); so is this process's own. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Common.AcquireIndexLock (DRagLint.CLI.Common.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Common.AcquireIndexLock (DRagLint.CLI.Common.pas), DRagLint.CLI.OtherVerbs.DoWarmRuleCache (DRagLint.CLI.OtherVerbs.pas)</para>
     /// <para>Calls: Cardinal, CloseHandle, Copy, DeleteFile, DRagLint.Lint.RuleCache.TRuleCache.PathFor, OpenProcess, PChar, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.StrToIntDef, WaitForSingleObject</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>

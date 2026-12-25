@@ -1,7 +1,7 @@
 unit DLT.T220psf22f.LintPhaseBudget;
 
 /// <summary>Twin of run_v1511_lint_phase_budget.ps1: no lint phase of a big unit may dominate (15 s per phase, 60 s total), and a 0.0001 s threshold must trip on the very same [lint-phase] table (the check can fail).</summary>
-/// <remarks>The runner SKIPped (exit 77) without a big project index (DL_V1511_DB), so it guarded nothing here. The twin indexes a copy of src\storage\DRagLint.Storage.SQLite.pas into a scratch DB itself, lints a second copy of that unit against it with DRAGLINT_PROFILE=1 and reads the [lint-phase] table from stderr. One test per Check of the runner (same ids). The scenario runs once in SetupFixture. Category t220psf22f.</remarks>
+/// <remarks>Category timing: the shard of that name runs when no other one does, the limits are seconds. The runner SKIPped (exit 77) without a big project index (DL_V1511_DB), so it guarded nothing here. The twin indexes a copy of src\storage\DRagLint.Storage.SQLite.pas into a scratch DB itself, lints a second copy of that unit against it with DRAGLINT_PROFILE=1 and reads the [lint-phase] table from stderr. One test per Check of the runner (same ids). The scenario runs once in SetupFixture. Category t220psf22f.</remarks>
 
 interface
 
@@ -12,7 +12,7 @@ uses
 type
   /// <summary>run_v1511_lint_phase_budget.ps1 twin.</summary>
   [TestFixture]
-  [Category('t220psf22f')]
+  [Category('timing')]
   TDLT220psf22fLintPhaseBudgetTest = class
   strict private
     FRec: TC4Rec;

@@ -1,6 +1,7 @@
 unit uDlData;
 
-{ v165 RC-B fixture: data-module side of waitfor-synchronize-deadlock. A line marked FIRE must report, every other line stays silent. }
+{ v165 RC-B fixture: data-module side of waitfor-synchronize-deadlock. All lines stay silent: TThread.WaitFor on the main thread
+  serves Synchronize, and Free calls WaitFor. }
 
 interface
 
@@ -20,9 +21,9 @@ implementation
 
 procedure TdmDlData.StopAll;
 begin
-  FWorker.WaitFor; // FIRE waitfor-synchronize-deadlock
+  FWorker.WaitFor;
   FQueued.WaitFor;
-  FWorker.Destroy; // FIRE waitfor-synchronize-deadlock
+  FWorker.Destroy;
 end;
 
 end.

@@ -206,7 +206,7 @@ begin
   pRec.Add(WIRING[7], Of_.Contains('DLOpenHelpUrl(DLHelpAllUrl(DLNormaliseHelpRoot(FEdHelpRoot.Text)));'));
   var Sbw: string:= Src(pPlugin, 'DragLint.Plugin.StatusBar.pas');
   var Atl: string:= TRegEx.Match(Sbw, 'procedure TDragLintStatusBar\.ApplyTaskLines[\s\S]*?\r?\nend;').Value;
-  pRec.Add(WIRING[8], Atl.Contains('DLQueueLines(AState)') and Atl.Contains('STRIP_ROW_HEIGHT + Length(Lines) *') and
+  pRec.Add(WIRING[8], Atl.Contains('DLQueueLines(AState)') and Atl.Contains('ScaleValue(STRIP_ROW_HEIGHT) + Length(Lines) *') and
     Sbw.Contains('ApplyTaskLines(AState);'));
   var Init: string:= TRegEx.Match(Df, 'procedure TDragLintDockFrame\.HandleInitTimer[\s\S]*?end; // procedure').Value;
   pRec.Add(WIRING[9], Init.Contains('HookDockFormKeys;') and Df.Contains('FPrevFormKeyDown(Sender, Key, Shift)') and

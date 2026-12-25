@@ -17,6 +17,20 @@ type
   /// <summary>What an assignment says about the font.</summary>
   TFontCodeKind = (fckNamed, fckComputed, fckCopied);
 
+  /// <summary>A stretch of a code file: where the text of a value stands.</summary>
+  TFontSpan = record
+    /// <summary>The full path of the file.</summary>
+    Path: string;
+    /// <summary>1-based character position in the text the unit was created with.</summary>
+    Start: Integer;
+    /// <summary>Number of characters.</summary>
+    Count: Integer;
+    /// <summary>1-based line.</summary>
+    Line: Integer;
+    /// <summary>The constant whose declaration holds the value; '' for a value written in the statement itself.</summary>
+    ConstName: string;
+  end;
+
   /// <summary>One statement that sets a font.</summary>
   TFontCodePlace = record
     /// <summary>What it says about the font.</summary>
@@ -31,6 +45,11 @@ type
     Text: string;
     /// <summary>1-based line of the assignment.</summary>
     Line: Integer;
+    /// <summary>Where the name is written: the literal, or every declaration of the one constant. Empty when the name is not
+    /// known, or joined from a constant and something else.</summary>
+    Spans: TArray<TFontSpan>;
+    /// <summary>Position of the constant in the statement; 0 = no constant.</summary>
+    ConstPos: Integer;
   end;
 
   /// <summary>The kinds of Pascal token this reader tells apart.</summary>
@@ -44,6 +63,8 @@ type
     Text: string;
     /// <summary>1-based line.</summary>
     Line: Integer;
+    /// <summary>1-based character position.</summary>
+    Start: Integer;
   end;
 
   TFontConstants = class;
@@ -56,6 +77,8 @@ type
       Value: string;
       Typed: Boolean;
       Known: Boolean; { False: declared twice with different values }
+      Spans: TArray<TFontSpan>; { the value of each declaration }
+      NameStarts: TArray<Integer>;
     end;
     TWithRegion = record
       First, Last: Integer;
@@ -70,6 +93,9 @@ type
     FHidden: TDictionary<string, Boolean>;
     FAssigned: TDictionary<string, Boolean>;
     FWiths: TList<TWithRegion>;
+    FParents: TDictionary<string, string>;
+    function SpanOf(pFirst, pLast: Integer; const pConstName: string): TFontSpan;
+    procedure ReadClass(pIndex: Integer);
     function Tok(pIndex: Integer): string;
     function IsWord(pIndex: Integer): Boolean;
     function Text(pFirst, pLast: Integer): string;
@@ -98,6 +124,22 @@ type
     /// <param name="pConstants">The constants of all files that were read; not owned.</param>
     /// <returns>The places.</returns>
     function FontPlaces(const pConstants: TFontConstants): TArray<TFontCodePlace>;
+    /// <summary>The string literals of the file, each as one token.</summary>
+    /// <param name="pValue">The decoded text to look for, compared exactly.</param>
+    /// <returns>Their places, in file order.</returns>
+    function LiteralsOf(const pValue: string): TArray<TFontSpan>;
+    /// <summary>The first ancestor of a class this file declares.</summary>
+    /// <param name="pClass">The class, without case.</param>
+    /// <param name="pParent">Receives the ancestor as written, without a unit name; '' for a class without one.</param>
+    /// <returns>False when the file does not declare the class.</returns>
+    function ClassParent(const pClass: string; out pParent: string): Boolean;
+    /// <summary>The classes this file declares, in lower case.</summary>
+    /// <returns>The names, in no order.</returns>
+    function ClassNames: TArray<string>;
+    /// <summary>Does the file name a unit in its uses clauses?</summary>
+    /// <param name="pUnit">The unit name, without case.</param>
+    /// <returns>True when it does.</returns>
+    function UsesUnit(const pUnit: string): Boolean;
     /// <summary>The full path of the file.</summary>
     property Path: string read FPath;
   end;
@@ -116,7 +158,21 @@ type
     /// <param name="pName">The constant.</param>
     /// <param name="pValue">Receives the value.</param>
     /// <returns>False when the name is not exactly one string constant for that file.</returns>
-    function Find(const pFrom: TFontCodeUnit; const pQualifier, pName: string; out pValue: string): Boolean;
+    function Find(const pFrom: TFontCodeUnit; const pQualifier, pName: string; out pValue: string): Boolean; overload;
+    /// <summary>As the other Find; it also gives the declarations the value comes from.</summary>
+    /// <param name="pFrom">The file with the reference.</param>
+    /// <param name="pQualifier">The unit name before the constant in lower case, or ''.</param>
+    /// <param name="pName">The constant.</param>
+    /// <param name="pValue">Receives the value.</param>
+    /// <param name="pSpans">Receives the value of every declaration; more than one when a conditional directive or two used
+    /// units declare it with the same text.</param>
+    /// <returns>False when the name is not exactly one string constant for that file.</returns>
+    function Find(const pFrom: TFontCodeUnit; const pQualifier, pName: string; out pValue: string; out pSpans: TArray<TFontSpan>): Boolean; overload;
+    /// <summary>Every place that names a constant, in all files that can see it.</summary>
+    /// <param name="pDecl">The declaration, as Find gives it.</param>
+    /// <returns>The places. A file that also has a variable or parameter of that name is counted in: which of the two is
+    /// meant is not decided here.</returns>
+    function UsesOf(const pDecl: TFontSpan): TArray<TFontSpan>;
   end;
 
 /// <summary>Decodes a Delphi string literal: quoted parts, #nn characters and + between them.</summary>
@@ -226,6 +282,7 @@ begin
   Token.Kind:= pKind;
   Token.Text:= Copy(FText, pStart, FPos - pStart);
   Token.Line:= pLine;
+  Token.Start:= pStart;
   FTokens.Add(Token);
 end;
 
@@ -338,12 +395,14 @@ begin
   FHidden:= TDictionary<string, Boolean>.Create;
   FAssigned:= TDictionary<string, Boolean>.Create;
   FWiths:= TList<TWithRegion>.Create;
+  FParents:= TDictionary<string, string>.Create;
   FTokens:= TFontLexer.Run(pText);
   ReadDeclarations;
 end;
 
 destructor TFontCodeUnit.Destroy;
 begin
+  FParents.Free;
   FWiths.Free;
   FAssigned.Free;
   FHidden.Free;
@@ -360,6 +419,62 @@ end;
 function TFontCodeUnit.IsWord(pIndex: Integer): Boolean;
 begin
   Result:= InRange(pIndex, 0, High(FTokens)) and (FTokens[pIndex].Kind = ftkWord);
+end;
+
+function TFontCodeUnit.SpanOf(pFirst, pLast: Integer; const pConstName: string): TFontSpan;
+begin
+  Result.Path:= FPath;
+  Result.Start:= FTokens[pFirst].Start;
+  Result.Count:= FTokens[pLast].Start + Length(FTokens[pLast].Text) - Result.Start;
+  Result.Line:= FTokens[pFirst].Line;
+  Result.ConstName:= pConstName;
+end;
+
+function TFontCodeUnit.LiteralsOf(const pValue: string): TArray<TFontSpan>;
+begin
+  Result:= nil;
+  for var I:= 0 to High(FTokens) do
+  begin
+    var Value: string;
+    if (FTokens[I].Kind = ftkString) and DecodeStringLiteral(FTokens[I].Text, Value) and (Value = pValue) then
+      Result:= Result + [SpanOf(I, I, '')];
+  end;
+end;
+
+{ `TName = class [abstract | sealed] [(TParent, IFace)]`; pIndex is `class`. A forward declaration and `class of` declare nothing. }
+procedure TFontCodeUnit.ReadClass(pIndex: Integer);
+begin
+  if (Tok(pIndex - 1) <> '=') or not IsWord(pIndex - DOT_STEP) then
+    Exit;
+  var At:= pIndex + 1;
+  if MatchText(Tok(At), ['abstract', 'sealed']) then
+    Inc(At);
+  if MatchText(Tok(At), [';', 'of']) then
+    Exit;
+  var Parent:= '';
+  if Tok(At) = '(' then
+  begin
+    Inc(At);
+    while IsWord(At) and (Tok(At + 1) = '.') do
+      Inc(At, DOT_STEP);
+    Parent:= Tok(At);
+  end;
+  FParents.AddOrSetValue(LowerCase(Tok(pIndex - DOT_STEP)), Parent);
+end;
+
+function TFontCodeUnit.ClassParent(const pClass: string; out pParent: string): Boolean;
+begin
+  Result:= FParents.TryGetValue(LowerCase(pClass), pParent);
+end;
+
+function TFontCodeUnit.ClassNames: TArray<string>;
+begin
+  Result:= FParents.Keys.ToArray;
+end;
+
+function TFontCodeUnit.UsesUnit(const pUnit: string): Boolean;
+begin
+  Result:= FUses.ContainsKey(LowerCase(pUnit));
 end;
 
 { The code of a token range on one line, spaced only where two words or signs need it. }
@@ -405,10 +520,18 @@ begin
     while (At <= High(FTokens)) and (Tok(At) <> '=') and (Tok(At) <> ';') do
       Inc(At);
   Inc(At);
+  var ValueAt:= At;
   Item.Known:= LiteralAt(At, Item.Value) and (Tok(At) = ';');
+  if Item.Known then
+    Item.Spans:= [SpanOf(ValueAt, At - 1, Tok(pIndex))];
+  Item.NameStarts:= [FTokens[pIndex].Start];
   var Prior: TConstant;
   if FConstants.TryGetValue(Name, Prior) then
+  begin
     Item.Known:= Item.Known and Prior.Known and (Prior.Value = Item.Value);
+    Item.Spans:= Prior.Spans + Item.Spans;
+    Item.NameStarts:= Prior.NameStarts + Item.NameStarts;
+  end;
   FConstants.AddOrSetValue(Name, Item);
   var Depth:= 0;
   while (At <= High(FTokens)) and ((Tok(At) <> ';') or (Depth > 0)) do
@@ -469,6 +592,8 @@ begin
       end
     else if Word = 'with' then
       ReadWith(I)
+    else if Word = 'class' then
+      ReadClass(I)
     else if Word = ':' then
       HideNames(I)
     else if (Word = ASSIGN_SIGN) and IsWord(I - 1) and (Tok(I - 2) <> '.') then
@@ -600,8 +725,12 @@ begin
   end;
   var Value:= '';
   var At:= pFirst;
+  var Parts:= 0;
+  var ConstSpans: TArray<TFontSpan>:= nil;
+  var ConstPos:= 0;
   while At <= Last do
   begin
+    Inc(Parts);
     var Part: string;
     if FTokens[At].Kind = ftkString then
     begin
@@ -613,8 +742,9 @@ begin
       var First:= At;
       while IsWord(At) and (Tok(At + 1) = '.') do
         Inc(At, DOT_STEP);
-      if not (IsWord(At) and pConstants.Find(Self, LowerCase(Text(First, At - DOT_STEP)), Tok(At), Part)) then
+      if not (IsWord(At) and pConstants.Find(Self, LowerCase(Text(First, At - DOT_STEP)), Tok(At), Part, ConstSpans)) then
         Exit;
+      ConstPos:= FTokens[At].Start;
     end;
     Value:= Value + Part;  // dl:ok concat-in-loop@53e5 -- 2026-12-24 FONTS27: a few short parts of one literal or expression
     Inc(At);
@@ -627,6 +757,11 @@ begin
   pPlace.Kind:= fckNamed;
   pPlace.Font:= Value;
   pPlace.Text:= '';
+  pPlace.ConstPos:= ConstPos;
+  if ConstPos = 0 then
+    pPlace.Spans:= [SpanOf(pFirst, Last, '')]
+  else if Parts = 1 then
+    pPlace.Spans:= ConstSpans;
 end;
 
 { pIndex is `:=`. }
@@ -725,6 +860,38 @@ end;
 
 function TFontConstants.Find(const pFrom: TFontCodeUnit; const pQualifier, pName: string; out pValue: string): Boolean;
 begin
+  var Spans: TArray<TFontSpan>;
+  Result:= Find(pFrom, pQualifier, pName, pValue, Spans);
+end;
+
+function TFontConstants.UsesOf(const pDecl: TFontSpan): TArray<TFontSpan>;
+begin
+  Result:= nil;
+  var DeclUnit:= ChangeFileExt(ExtractFileName(pDecl.Path), '');
+  var InInclude:= SameText(ExtractFileExt(pDecl.Path), '.inc');
+  for var CodeUnit in FUnits do
+  begin
+    if not (SameText(CodeUnit.Path, pDecl.Path) or InInclude or CodeUnit.UsesUnit(DeclUnit)) then
+      Continue;
+    var Own: TFontCodeUnit.TConstant;
+    var HasOwn:= CodeUnit.FConstants.TryGetValue(LowerCase(pDecl.ConstName), Own);
+    for var I:= 0 to High(CodeUnit.FTokens) do
+    begin
+      if not CodeUnit.IsWord(I) or not SameText(CodeUnit.Tok(I), pDecl.ConstName) then
+        Continue;
+      { the word after a dot is a member of something else, unless the unit name stands before it }
+      if (CodeUnit.Tok(I - 1) = '.') and not EndsText('.' + CodeUnit.Tok(I - DOT_STEP), '.' + DeclUnit) then
+        Continue;
+      if HasOwn and (TArray.IndexOf<Integer>(Own.NameStarts, CodeUnit.FTokens[I].Start) >= 0) then
+        Continue;
+      Result:= Result + [CodeUnit.SpanOf(I, I, pDecl.ConstName)];
+    end;
+  end;
+end;
+
+function TFontConstants.Find(const pFrom: TFontCodeUnit; const pQualifier, pName: string; out pValue: string; out pSpans: TArray<TFontSpan>): Boolean;
+begin
+  pSpans:= nil;
   pValue:= '';
   Result:= False;
   var Name:= LowerCase(pName);
@@ -734,6 +901,7 @@ begin
   if (pQualifier = '') and pFrom.FConstants.TryGetValue(Name, Found) then
   begin
     pValue:= Found.Value;
+    pSpans:= Found.Spans;
     Exit(Found.Known and not (Found.Typed and pFrom.FAssigned.ContainsKey(Name)));
   end;
   for var Other in FUnits do
@@ -747,6 +915,7 @@ begin
       Found.Typed and (pFrom.FAssigned.ContainsKey(Name) or Other.FAssigned.ContainsKey(Name)) then
       Exit(False);
     pValue:= Found.Value;
+    pSpans:= pSpans + Found.Spans;
     Result:= True;
   end;
 end;

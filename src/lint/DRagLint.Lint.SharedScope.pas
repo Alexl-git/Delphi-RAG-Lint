@@ -21,7 +21,7 @@ type
   /// <remarks>
   /// The caller owns the returned store's lifetime for the whole run.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.MakeSiblingStoreResolver (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintRun.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.LintRun.MakeSiblingStoreResolver (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiblingStoreResolver = reference to function(const AProjectName: string): ISymbolStore;
@@ -30,7 +30,7 @@ type
   /// <returns>Section names; empty when no manifest loads.</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.MakeSiblingProjectLister (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintRun.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.LintRun.MakeSiblingProjectLister (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiblingProjectLister = reference to function: TArray<string>;
@@ -95,7 +95,7 @@ type
     /// FResolve(Trim(AName)).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas) ?, DRagLint.FormsMap.GenerateFormsCsvCore (DRagLint.FormsMap.pas) ?, DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas), DRagLint.MenuTree.Dfm.TDfmRootBuilder.Q (DRagLint.MenuTree.Dfm.pas) ? (+77 more)</para>
+    /// <para>Called from: DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas) ?, DRagLint.FormsMap.GenerateFormsCsvCore (DRagLint.FormsMap.pas) ?, DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas), DRagLint.MenuTree.Dfm.TDfmRootBuilder.Q (DRagLint.MenuTree.Dfm.pas) ? (+82 more)</para>
     /// <para>Calls: FResolve, System.SysUtils.Trim</para>
     /// <para>Reads: FResolve</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -357,16 +357,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, Pointer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue</para>
-    /// <para>Returns: TFile.ReadAllLines(ASibling.GetFilePath(AFileId)); nil</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, Pointer, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue</para>
+    /// <para>Returns: TSourceFile.ReadAllLines(ASibling.GetFilePath(AFileId)); nil</para>
     /// <para>Reads: FLines</para>
     /// <para>Catches: Exception (swallowed)</para>
-    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllLines"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LinesOf(const ASibling: ISymbolStore; AFileId: Int64): TArray<string>;
@@ -395,7 +394,7 @@ procedure NoteUndecidedSite(const AFile: string; ALine: Integer; const ARule, AP
 /// <remarks>
 /// Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
 /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
@@ -407,7 +406,7 @@ procedure ResetUndecidedSites;
 /// <remarks>
 /// Thread-safe (a copy).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.SharedChecksWithheld (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.SharedChecksWithheld (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.ToArray</para>
 /// <para>Returns: GUndecided.Values.ToArray</para>
 /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
@@ -423,7 +422,7 @@ function UndecidedSites: TArray<TUndecidedSite>;
 /// <returns>True when the site's shared-scope verdict was undecided.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Lint.SharedScope.SiteKey, System.Generics.Collections.TDictionary.ContainsKey</para>
 /// <para>Returns: GUndecided.ContainsKey(SiteKey(AFile, ALine, ARule))</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.SiteKey"/>
@@ -507,7 +506,7 @@ function RepoRootOf(const ADir: string): string;
 /// 1.68 NOISE-2: also records the run's own project file, around which TSharedScope later scans for project
 /// files no manifest or group names (a copy run without a project path records none and scans nothing).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.LoadSiblingNameToDb (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Lint.SharedScope.AddGroupPeers, DRagLint.Lint.SharedScope.GroupProjsIn, System.Generics.Collections.TDictionary.Clear, System.SysUtils.ChangeFileExt, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 45 lines (full implementation)</para>
 /// <para>Touches: file system</para>
@@ -547,7 +546,7 @@ function HeaderNamedCopy(const APrimaryDb, AProjectName: string): string;
 /// REV-157 nit 1: a plugin DB in a worktree saw no sibling, because a worktree never keeps
 /// the CLI's copy BESIDE it, so a shared unit (Core.Model) was judged by the plugin alone.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.LoadSiblingNameToDb (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: False</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 46 lines (full implementation)</para>
@@ -569,7 +568,7 @@ function WorktreeMirror(const APrimaryDb: string; const ARegistered: TArray<stri
 /// <remarks>
 /// Pure; the caller checks that the file exists.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.LoadSiblingNameToDb (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: Copy, System.StrUtils.StartsText, System.SysUtils.ExpandFileName, System.SysUtils.IncludeTrailingPathDelimiter</para>
 /// <para>Returns: ''; IncludeTrailingPathDelimiter(ACopyRoot) + Copy(Db, Length(Prefix) + 1, MaxInt)</para>
 /// <seealso cref="System.StrUtils.StartsText"/>

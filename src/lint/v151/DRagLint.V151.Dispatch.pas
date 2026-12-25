@@ -456,7 +456,7 @@ begin
     Lane('RCC',      TV165RCCRules.Catalog, TV165RCCRules.CheckFile, TV165RCCRules.CheckDfm, TV165RCCRules.CheckRawBytes, TV165RCCRules.CheckProject),
     Lane('RCE1',     TV166RCE1Rules.Catalog, TV166RCE1Rules.CheckFile, TV166RCE1Rules.CheckDfm, TV166RCE1Rules.CheckRawBytes, TV166RCE1Rules.CheckProject),
     Lane('RCE2',     TV166RCE2Rules.Catalog, TV166RCE2Rules.CheckFile, TV166RCE2Rules.CheckDfm, TV166RCE2Rules.CheckRawBytes, TV166RCE2Rules.CheckProject),
-    Lane('RCB',      TV165RCBRules.Catalog, TV165RCBRules.CheckFile, TV165RCBRules.CheckDfm, TV165RCBRules.CheckRawBytes, TV165RCBRules.CheckProject),
+    Lane('RCB',      TV165RCBRules.Catalog, TV165RCBRules.CheckFile, TV165RCBRules.CheckDfm, TV165RCBRules.CheckRawBytes, NoProjectCheck),
     Lane('RCD',      TV165RCDRules.Catalog, TV165RCDRules.CheckFile, TV165RCDRules.CheckDfm, TV165RCDRules.CheckRawBytes, TV165RCDRules.CheckProject),
     Lane('SONAR2',   TV165Sonar2Rules.Catalog, TV165Sonar2Rules.CheckFile, TV165Sonar2Rules.CheckDfm, TV165Sonar2Rules.CheckRawBytes, TV165Sonar2Rules.CheckProject),
     Lane('ENUMRULES', TV165EnumRules.Catalog, TV165EnumRules.CheckFile, TV165EnumRules.CheckDfm, TV165EnumRules.CheckRawBytes, TV165EnumRules.CheckProject),
@@ -502,7 +502,8 @@ begin
     Lane('SECFILES', TV210SecretFilesRules.Catalog, TV210SecretFilesRules.CheckFile, NoFileCheck, NoBytesCheck, TV210SecretFilesRules.CheckProject),
     // 2.3 LABELFOCUS23: label-accelerator-without-focuscontrol (form file only).
     Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
-    // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait (project-wide, over resolved calls).
+    // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait; 2.8: main-thread-deadlock and
+    // waitfor-synchronize-deadlock (project-wide, over resolved calls).
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),

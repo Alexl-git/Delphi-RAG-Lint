@@ -16,7 +16,10 @@ uses
   uMicObjectBase,
   iORDERS,
   uORDERS,
-  uORDERS_SERVER;
+  uORDERS_SERVER,
+  IuMicObject in 'IuMicObject.pas',
+  MStreams in 'MStreams.pas',
+  uMicBinaryStream in 'uMicBinaryStream.pas';
 
 type
   TOrdersAccess = class(TmcORDERS);

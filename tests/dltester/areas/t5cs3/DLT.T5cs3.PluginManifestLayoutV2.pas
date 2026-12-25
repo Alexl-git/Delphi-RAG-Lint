@@ -189,7 +189,7 @@ begin
   var Dpk: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\dclDragLintWizard.dpk'));
   Check('ManifestPathBesideEngine asks the resolver', C4Rx(Db, '(?s)function ManifestPathBesideEngine: string;\s+begin\s+Result:= PluginManifestIn\('));
   Check('TryLoadManifest parses against the resolver RootDir',
-    C4Rx(Db, '(?s)function TryLoadManifest.{0,900}?PluginManifestIn\(.{0,600}?ParseText\(Content, Located\.RootDir\)'));
+    C4Rx(Db, '(?s)function TryLoadManifest.{0,900}?PluginManifestIn\(.{0,600}?ReadManifestFile\(Located\.Path, Located\.RootDir, '));
   Check('ManifestLibraryDbFor probes PluginManifestCandidates', C4Rx(Db, '(?s)function ManifestLibraryDbFor.{0,2500}?Manifests:= PluginManifestCandidates\('));
   Check('ManifestLibraryDbFor reads outDir like the engine', C4Rx(Db, '(?s)function ManifestLibraryDbFor.{0,4000}?OutDir:= PluginLibraryOutDir\(OutDir, MPath\)'));
   Check('ManifestPathForWrite asks the write target',

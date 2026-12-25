@@ -14,6 +14,11 @@ interface
 uses
   DragLint.Plugin.DiagnosticCache;
 
+const
+  /// <summary>What a lint command of the IDE adds: the refresh of a stale index may take 10 minutes, also when every file is read
+  /// again. What is read stays; NotReindexedNotice says what remains.</summary>
+  REINDEX_LIMIT_ARG = ' --reindex-limit 600';
+
 type
   /// <summary>What a `lint --fix` PREVIEW (no --apply) says about a naming
   /// rename in a unit that several project indexes own (spec criteria 16-19).</summary>
@@ -287,6 +292,11 @@ function DiagSetSignature(const ADiags: TArray<TDragLintDiagnostic>): Cardinal;
 /// </remarks>
 function AutofixSummary(const AOutput: string): string;
 
+/// <summary>The engine's notice that a lint run could not bring its index up to date first.</summary>
+/// <param name="pOutput">Full stdout+stderr of a `lint` / `lint-all` run.</param>
+/// <returns>The notice from 'stale-index' to the end of its line (what is read, what remains), or '' when the index was up to date
+/// or was refreshed.</returns>
+function NotReindexedNotice(const pOutput: string): string;
 /// <summary>The naming rules the engine reports as fixable but not opted in.</summary>
 /// <param name="AOutput">Full stdout+stderr of a `lint --fix` run.</param>
 /// <returns>The engine's list, e.g. 'const-casing, type-name-prefix', or ''.</returns>
@@ -587,6 +597,20 @@ begin
   E:= Result.IndexOfAny([#13, #10]);
   if E >= 0 then Result:= Result.Substring(0, E);
   Result:= Result.Trim;
+end;
+
+function NotReindexedNotice(const pOutput: string): string;
+const
+  TAG = 'drag-lint: notice: ';
+  STALE = 'stale-index -- ';
+  NOT_DONE = 'NOT reindexed';
+begin
+  Result:= '';
+  { anywhere in a line, as AutofixSummary: stdout and stderr share one pipe }
+  var P: Integer:= pOutput.LastIndexOf(TAG + STALE);
+  if P < 0 then Exit;
+  var Notice: string:= pOutput.Substring(P + Length(TAG)).Split([#13, #10])[0];
+  if Notice.Contains(NOT_DONE) then Result:= Notice;
 end;
 
 function AutofixOptOutRules(const AOutput: string): string;

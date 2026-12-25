@@ -130,7 +130,8 @@ implementation
 uses
   System.Math,
   System.Types,
-  DragLint.Plugin.ThemeHook;
+  DragLint.Plugin.ThemeHook,
+  DragLint.Plugin.WindowFit;
 
 { ---- TDragLintSignatureForm ---- }
 
@@ -151,11 +152,7 @@ begin
   FLabel.Parent:= Self;
   FLabel.Align := alClient;
   FLabel.Layout:= tlCenter;
-  if not ThemeCodeFont(FLabel.Font, CurrentPPI) then { a signature is code: the IDE editor font }
-  begin
-    FLabel.Font.Name:= 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FLabel.Font.Size:= 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
-  end;
+  SetCodeFont(FLabel.Font, PixelsPerInch); { a signature is code: the IDE editor font }
   FLabel.Color   := Color;
   FLabel.AutoSize:= False;
 
@@ -213,8 +210,6 @@ begin
 end;
 
 procedure TDragLintSignatureForm.ShowSignature(X, Y: Integer; const ASigLabel: string; AActiveParam: Integer);
-var
-  MonR: TRect;
 begin
   { Show full signature; active-parameter indicator in the caption }
   if AActiveParam >= 0 then Caption:= 'arg ' + IntToStr(AActiveParam + 1)
@@ -222,14 +217,7 @@ begin
 
   SetSignature(ASigLabel);
 
-  Left:= X;
-  Top := Y;
-  { Clamp to work area }
-  if SystemParametersInfo(SPI_GETWORKAREA, 0, @MonR, 0) then
-  begin
-    Left:= Max(MonR.Left, Min(X, MonR.Right - Width));
-    Top := Max(MonR.Top, Min(Y, MonR.Bottom - Height));
-  end;
+  BoundsRect:= PopupBounds(Point(X, Y), Width, Height, WorkAreaAt(Point(X, Y)));
 
   FCloseTimer.Enabled:= True;
   Show;
@@ -241,7 +229,7 @@ procedure ShowDragLintSignature(const ASigLabel: string; AActiveParam: Integer; 
 var
   Form: TDragLintSignatureForm;
 begin
-  Form:= TDragLintSignatureForm.CreateHint(Application);
+  Form:= TDragLintSignatureForm.CreateHint(Application, PPIAt(Point(AScreenX, AScreenY)));
   Form.ShowSignature(AScreenX, AScreenY, ASigLabel, AActiveParam);
 end;
 

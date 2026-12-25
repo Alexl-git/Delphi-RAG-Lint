@@ -124,6 +124,8 @@ type
     DlOnly       : Boolean;
     /// <summary>--help / -h.</summary>
     Help         : Boolean;
+    /// <summary>2.8 ASK28 --json: stdout is one drag-lint/ask/1 document for exit 0 and 1; nothing for 2 and 3.</summary>
+    Json         : Boolean;
   end;
 
   /// <summary>Receives one output line (no line end).</summary>
@@ -259,6 +261,8 @@ uses
   , DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Index.Freshness
   , DRagLint.Core.CliError  // dl:unit DRagLint.Core.CliError accepted -- the stale-index reason constant travels with CliErrorLine, which formats it
   , DRagLint.Charts.DocInsight, DRagLint.Charts.Render
+  , DRagLint.Charts.AskJson { 2.8 ASK28: ask --json }
+  , DRagLint.Charts.Overload { 2.8 ASK28: the note about one overload of several }
   , DRagLint.Charts.Question
   , DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Pairs, DRagLint.Charts.Tools
   , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: --dl-only and the edge census line every chart run prints }
@@ -274,6 +278,7 @@ const
   Q_FEEDS_FROM = 'feeds-from';
   Q_CROSSES = 'crosses-boundary';
   Q_PATH = 'path';
+  NOTE_TAG = 'note -- ';
 
 type
   { Every refusal: the exit code travels with the message, as Ask-Report's Stop-Ask. The pairing
@@ -299,10 +304,12 @@ begin
     '         [--since <rev|YYYY-MM-DD>] [--min-support N]   (change-coupling: the history read, and the least shared commits of a pair)',
     '         [--coverage-db <idx>]   (risk: the index that holds import-coverage / import-tests, the test project''s)',
     '         [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--dl-only]',
-    '         [--describe] [--describe-dry-run]   (an opt-in, labelled AI paragraph beside the chart; off unless aiDescribe.enabled; see drag-lint describe)',
+    '         [--json] [--describe] [--describe-dry-run]   (an opt-in, labelled AI paragraph beside the chart; off unless aiDescribe.enabled; see drag-lint describe)',
     '  <question>: ' + string.Join(', ', QuestionIds),
     '  --question <id>: the same as the positional <question>.',
     '  Default output: the DocInsight /// <remarks> block; --plain: the plain answer (header, COMMAND, BUNDLE, INDEX, text).',
+    '  who-calls, what-it-calls, path: name one overload as Unit.Class.Method(Integer) or Unit.Class.Method@<line>.',
+    '  --json: one drag-lint/ask/1 document on stdout for exit 0 and 1 (found false + message); nothing for 2 and 3.',
     '  Exit: 0 answered, 1 refused, 2 usage/setup, 3 stale index (stderr names the reindex command).'];
 end;
 
@@ -312,14 +319,14 @@ type
   { Every flag `ask` takes; FLAG_NAMES spells them. }
   TAskFlag = (afQuestion, afTarget, afTo, afProject, afIn, afDb, afServerDb, afSqlDb, afCounterpartDb, afControl,
     afMode, afDepth, afCap, afSurfaceCap, afMaxRows, afSince, afMinSupport, afCoverageDb, afOutRoot, afPairsFile, afAllowStale, afPlain, afOpen,
-    afDescribe, afDescribeDryRun, afResolveOnly, afHelp, afHelpShort);
+    afDescribe, afDescribeDryRun, afResolveOnly, afJson, afHelp, afHelpShort);
 
 const
   FLAG_NAMES: array[TAskFlag] of string = ('--question', '--target', '--to', '--project', '--in', '--db', '--server-db',
     '--sql-db', '--counterpart-db', '--control', '--mode', '--depth', '--cap', '--surface-cap', '--max-rows', '--since', '--min-support', '--coverage-db', '--out-root',
-    '--pairs-file', '--allow-stale', '--plain', '--open', '--describe', '--describe-dry-run', '--resolve-only', '--help', '-h');
+    '--pairs-file', '--allow-stale', '--plain', '--open', '--describe', '--describe-dry-run', '--resolve-only', '--json', '--help', '-h');
   INT_FLAGS = [afDepth, afCap, afSurfaceCap, afMaxRows, afMinSupport];
-  SWITCH_FLAGS = [afAllowStale, afPlain, afOpen, afDescribe, afDescribeDryRun, afResolveOnly, afHelp, afHelpShort];
+  SWITCH_FLAGS = [afAllowStale, afPlain, afOpen, afDescribe, afDescribeDryRun, afResolveOnly, afJson, afHelp, afHelpShort];
 
 function FindFlag(const pText: string; out pFlag: TAskFlag): Boolean;
 begin
@@ -342,6 +349,7 @@ begin
     afDescribe   : pArgs.Describe:= True;
     afDescribeDryRun: pArgs.DescribeDryRun:= True;
     afResolveOnly: pArgs.ResolveOnly:= True;
+    afJson       : pArgs.Json:= True;
   else
     pArgs.Help:= True;
   end;
@@ -766,6 +774,12 @@ begin
   var Prod:= Producer.Produce(AskCommandOf(R.Args), Opts);
   if not Prod.Ok then
     raise EAskStop.CreateCode(if Prod.ExitCode = ASK_VERB_EXIT_ANSWERED then ASK_VERB_EXIT_REFUSED else Prod.ExitCode, Prod.Reason);
+  if MatchStr(Id, ['who-calls', 'what-it-calls', Q_PATH]) then
+    for var Typed: string in TArray<string>.Create(pArgs.Target, if Id = Q_PATH then pArgs.ToRoutine else '') do
+    begin
+      var Note:= OverloadNote(R.Args.DbPath, Typed, Id = 'who-calls');
+      if Note <> '' then pErr(ASK_VERB_ERR_PREFIX + NOTE_TAG + Note);
+    end;
   if pArgs.Open and (Prod.BundlePath <> '') and TFile.Exists(TPath.Combine(Prod.BundlePath, SHELL_HTML)) then
     OpenInBrowser(TPath.Combine(Prod.BundlePath, SHELL_HTML));
   var Shown:= if (Id = Q_PATH) and (pArgs.ToRoutine <> '') then pArgs.Target + ' -> ' + pArgs.ToRoutine else pArgs.Target;
@@ -816,6 +830,37 @@ begin
   SetDlOnlyEdges(False); { 2.2 LSPLINT: an in-process host's next run starts with every edge }
 end;
 
+{ 2.8 ASK28 --json: the run's stdout lines become the document; stderr stays as in text mode. }
+function RunAskAsJson(const pArgs: TAskVerbArgs): Integer;
+begin
+  var Doc:= Default(TAskDocument);
+  var Answer: TArray<string>:= nil;
+  var Refusal: TArray<string>:= nil;
+  Result:= RunAsk(pArgs, nil,
+    procedure(const pLine: string)
+    begin
+      Answer:= Answer + [pLine];
+    end,
+    procedure(const pLine: string)
+    begin
+      Writeln(ErrOutput, pLine);
+      if pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then Doc.Notes:= Doc.Notes + [pLine.Substring(Length(ASK_VERB_ERR_PREFIX))];
+      { the refusal is the line with the prefix and, when it has more than one, the lines after it }
+      if pLine.StartsWith(ASK_VERB_ERR_PREFIX) and not pLine.StartsWith(ASK_VERB_ERR_PREFIX + NOTE_TAG) then
+        Refusal:= [pLine.Substring(Length(ASK_VERB_ERR_PREFIX))]
+      else if Length(Refusal) > 0 then
+        Refusal:= Refusal + [pLine];
+    end);
+  if Result not in [ASK_VERB_EXIT_ANSWERED, ASK_VERB_EXIT_REFUSED] then Exit;
+  Doc.Question:= pArgs.Question;
+  Doc.Target:= pArgs.Target;
+  Doc.ToRoutine:= pArgs.ToRoutine;
+  Doc.ExitCode:= Result;
+  Doc.Answer:= Answer;
+  if Result = ASK_VERB_EXIT_REFUSED then Doc.Message:= string.Join(CRLF, Refusal);
+  Writeln(AskDocumentText(Doc));
+end;
+
 function RunAskVerbFromCommandLine: Integer;
 var
   Args : TAskVerbArgs;
@@ -829,6 +874,7 @@ begin
     for var L in AskUsage do Writeln(ErrOutput, L);
     Exit(ASK_VERB_EXIT_SETUP);
   end;
+  if Args.Json and not Args.Help then Exit(RunAskAsJson(Args));
   Result:= RunAsk(Args, nil,
     procedure(const pLine: string)
     begin

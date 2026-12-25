@@ -1,0 +1,31 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV280FontReplaceConsoleTest.Bridge_Message
+TDLV280FontReplaceConsoleTest.Gui_AsksForBothFonts
+TDLV280FontReplaceConsoleTest.Gui_ReplaceSelected
+TDLV280FontReplaceTest.AlikeSpelling
+TDLV280FontReplaceTest.BinaryFormStaysBinary
+TDLV280FontReplaceTest.CannotDecide
+TDLV280FontReplaceTest.ChangedBinaryFormLoads
+TDLV280FontReplaceTest.CharsetWarning
+TDLV280FontReplaceTest.ClippedText
+TDLV280FontReplaceTest.CommentStays
+TDLV280FontReplaceTest.ConstantUsedElsewhereIsHeldBack
+TDLV280FontReplaceTest.ConstantWithUsers
+TDLV280FontReplaceTest.DamagedFormIsNamed
+TDLV280FontReplaceTest.Frames
+TDLV280FontReplaceTest.GlyphWarning
+TDLV280FontReplaceTest.HeldFileStopsAll
+TDLV280FontReplaceTest.InheritedForms
+TDLV280FontReplaceTest.LineEndsStay
+TDLV280FontReplaceTest.OldBinaryFormIsChanged
+TDLV280FontReplaceTest.Page
+TDLV280FontReplaceTest.PreviewJson
+TDLV280FontReplaceTest.PreviewWritesNothing
+TDLV280FontReplaceTest.ReadOnlyFileStopsAll
+TDLV280FontReplaceTest.Selection
+TDLV280FontReplaceTest.SizeMap
+TDLV280FontReplaceTest.SpecialNames
+TDLV280FontReplaceTest.TextFormKeepsOtherBytes
+TDLV280FontReplaceTest.UsageErrors
+TDLV280FontReplaceTest.Utf8UnitStays

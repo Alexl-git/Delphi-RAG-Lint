@@ -294,6 +294,8 @@ type
   TVcsCommit = record
     /// <summary>The tool's full hexadecimal id.</summary>
     Id: string;
+    /// <summary>The commit time in seconds since 1970, UTC.</summary>
+    TimeUnix: Int64;
     /// <summary>The files, in the order the tool listed them.</summary>
     Files: TArray<TVcsCommitFile>;
   end;
@@ -918,13 +920,14 @@ end;
 { the commit log (G-46) }
 
 const
-  GIT_LOG = GIT_BASE + 'log --no-merges --no-renames --name-status --no-color --format=@@%%H %s';
-  HG_LOG = 'hg log -r "%s and not merge()" --template "@@{node}\n{file_mods %% ''M {file}\n''}' +
+  GIT_LOG = GIT_BASE + 'log --no-merges --no-renames --name-status --no-color --format="@@%%H %%ct" %s';
+  HG_LOG = 'hg log -r "%s and not merge()" --template "@@{node} {date|hgdate}\n{file_mods %% ''M {file}\n''}' +
     '{file_adds %% ''A {file}\n''}{file_dels %% ''D {file}\n''}"';
   DATE_LENGTH = 10;
   DAY_DASH_1 = 5; { the dashes of YYYY-MM-DD }
   DAY_DASH_2 = 8;
   COMMIT_MARK = '@@';
+  COMMIT_HEAD_PARTS = 2; { the id and the time }
   ENTRY_MIN_LENGTH = 3; { 'A x': the status, one separator, a name }
   ENTRY_PATH_AT = 3;
   REFUSAL_SHOWN = 60;
@@ -938,7 +941,7 @@ begin
       if (K <> DAY_DASH_1) and (K <> DAY_DASH_2) and not CharInSet(pText[K], ['0'..'9']) then Exit(False);
 end;
 
-/// <summary>Reads the '@@id' blocks and their 'S path' lines (S = A, M or D; one tab or space after it).</summary>
+/// <summary>Reads the '@@id time' blocks and their 'S path' lines (S = A, M or D; one tab or space after it).</summary>
 function ReadLogText(const pCopy: TVcsWorkingCopy; const pText: string; out pCommits: TArray<TVcsCommit>;
   out pRefusal: string): Boolean;
 begin
@@ -964,7 +967,14 @@ begin
         end;
         Files.Clear;
         Open:= True;
-        Current.Id:= Copy(Row, Length(COMMIT_MARK) + 1, MaxInt);
+        { '@@<id> <seconds>'; hg adds its time zone after them }
+        var Head: TArray<string>:= Copy(Row, Length(COMMIT_MARK) + 1, MaxInt).Split([' ']);
+        Current.Id:= Head[0];
+        if (Length(Head) < COMMIT_HEAD_PARTS) or not TryStrToInt64(Head[1], Current.TimeUnix) then
+        begin
+          pRefusal:= Format('the %s log gave no time for a commit at "%s"', [VcsKindName(pCopy.Kind), Copy(Row, 1, REFUSAL_SHOWN)]);
+          Exit(False);
+        end;
       end
       else if Open and (Length(Row) >= ENTRY_MIN_LENGTH) and CharInSet(Row[1], ['A', 'M', 'D'])
         and CharInSet(Row[2], [#9, ' ']) then

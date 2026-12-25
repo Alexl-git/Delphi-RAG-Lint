@@ -15,7 +15,8 @@ uses
   DRagLint.PipeMod.Driver in '..\..\..\pipemod\DRagLint.PipeMod.Driver.pas',
   DRagLint.PipeMod.CsvText in '..\..\..\pipemod\DRagLint.PipeMod.CsvText.pas',
   DRagLint.PipeMod.ModuleMain in '..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
-  PipeMod.Csv.Driver in 'PipeMod.Csv.Driver.pas';
+  PipeMod.Csv.Driver in 'PipeMod.Csv.Driver.pas',
+  DRagLint.Core.Model in '..\..\..\core\DRagLint.Core.Model.pas';
 
 begin
   ExitCode := RunModule(CsvDriverFactory());

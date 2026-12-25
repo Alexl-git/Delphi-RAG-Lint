@@ -773,6 +773,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DragLint.Plugin.EditorPopup,
   System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Core.UsesInsert          { TUsesSection: the unit-missing-from-uses quick-fix }
@@ -803,6 +804,7 @@ uses
   , DragLint.Plugin.DockForm
   , DragLint.Plugin.Help           { DLOpenHelp -- every Help item opens a registry id }
   , DragLint.Plugin.GraphWindow
+  , DragLint.Plugin.CallViewWindow
   , DragLint.Plugin.ChartFrame     { UnregisterDragLintChart -- teardown beside the Graph window }
   , DragLint.Plugin.ChartHost      { TChartTabMode of ShowChartBundle (1.69 SHOW-GRAPH) }
   , DRagLint.Core.ThreadJoin       { v1.62 SHUTDOWN-AV: abandon trace + teardown summary } // dl:unit DRagLint.Core.ThreadJoin accepted -- GThreadJoinTrace is the unit's one host hook, set here beside GGhostTextTrace
@@ -825,7 +827,7 @@ uses
   , DragLint.Plugin.RefactorDialog
   , DragLint.Plugin.FieldToPropertyModel  // dl:ok uses-global-census@ae11 -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
   , DragLint.Plugin.CliAsync
-  , DragLint.Plugin.SymbolRow
+  , DragLint.Plugin.SymbolRow, DragLint.Plugin.DiagList { NotReindexedNotice, REINDEX_LIMIT_ARG }
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.CommandSearch
@@ -917,13 +919,9 @@ var
   when the user can act on it, to the IDE Messages pane, where the LSP diagnostics go too (DragLint.Plugin.LspNotices
   decides). No modal box: it arrives from a background save, and stacked modal boxes over a closing IDE crashed it
   once. Runs on the LSP reader thread; the decision and the pane line on the main thread. }
-procedure ShowServerMessage(const AMethod: string; AParams: TJSONValue);
+procedure ShowServerText(const AMethod: string; AShowType: Integer; const AText: string);
 begin
-  if AParams is not TJSONObject then Exit;
-  var ShowText: string := '';
-  var ShowType: Integer:= 0;
-  (AParams as TJSONObject).TryGetValue<string>('message', ShowText);
-  (AParams as TJSONObject).TryGetValue<Integer>('type', ShowType);
+  var ShowText: string:= AText;
   QueueOwned(
     procedure
     var
@@ -931,13 +929,23 @@ begin
     begin
       var Client: TDragLintLspClient:= CurrentLspClient; { never starts one }
       var ServedProject: string:= if Assigned(Client) then Client.ProjectFile else '';
-      var Route: TDLLspMessageRoute:= GServerNotices.Route(ServedProject, AMethod, ShowType, ShowText);
+      var Route: TDLLspMessageRoute:= GServerNotices.Route(ServedProject, AMethod, AShowType, ShowText);
       if Route = lmrNone then Exit;
       DebugLog('LSP ' + AMethod.Replace('window/', '') + ': ' + ShowText);
       if (Route <> lmrPane) or not Supports(BorlandIDEServices, IOTAMessageServices, MS) then Exit;
       MS.AddTitleMessage(LspPaneText(ShowText));
       DebugLog('Messages pane: ' + LspPaneText(ShowText));
     end);
+end;
+
+procedure ShowServerMessage(const AMethod: string; AParams: TJSONValue);
+begin
+  if AParams is not TJSONObject then Exit;
+  var ShowText: string := '';
+  var ShowType: Integer:= 0;
+  (AParams as TJSONObject).TryGetValue<string>('message', ShowText);
+  (AParams as TJSONObject).TryGetValue<Integer>('type', ShowType);
+  ShowServerText(AMethod, ShowType, ShowText);
 end;
 
 procedure HandleNotification(const AMethod: string; AParams: TJSONValue);
@@ -1084,6 +1092,7 @@ var
   { v0.43: the dedicated Graph dockable window's View > Tool Windows entry --
     same IDE-owned-menu caveat, tracked + freed the same way. }
   GGraphToolWinItem: TMenuItem = nil;
+  GCallViewToolWinItem: TMenuItem = nil;
   { Session 27: the plugin's root menu item, retained so its caption can carry a
     live health indicator. TMenuItem.Caption is writable at runtime, costs
     nothing, and is visible without opening anything -- which a modal that fires
@@ -1525,7 +1534,7 @@ const
   { callerCounts on a big library unit can take minutes; the lens gives up
     after this and the file is not asked again (CodeLensCache). }
   CALLER_COUNTS_TIMEOUT_MS     = 8000;
-  { Async popups open this far below the pointer, like every other popup here. }
+  { Async popups open this far below the pointer, like every other popup here (96 dpi). }
   POPUP_BELOW_CURSOR_PX        = 20;
 
 { v0.40.5: TDragLintLspClient answers with the FULL JSON-RPC envelope (jsonrpc,
@@ -2545,17 +2554,17 @@ begin
       Callers:= FetchHoverCallers(ExePath, SymName, DbList);
       DLT('hover', Format('sym="%s" dbs=%d callers=%d hdr="%s" bodyLen=%d', [SymName, Length(DbList), Length(Callers), Header, Length(HoverText)]));
       CloseDragLintHover;
-      GetCursorPos(P);
+      P:= EditorPopupPoint(POPUP_BELOW_CURSOR_PX);
       QName:= ExtractHoverQname(RawMarkdown);
       if (QName <> '') and FetchHoverModel(ExePath, QName, DbList, Model) then
       begin
         DLT('hover', Format('structured qname="%s" params=%d returns=%d ret="%s"', [Model.QualifiedName, Length(Model.Params), Length(Model.Returns), Model.ReturnType]));
-        ShowDragLintHover(Model, Callers, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        ShowDragLintHover(Model, Callers, P.X, P.Y);
       end
       else
       begin
         DLT('hover', Format('string-fallback qname="%s"', [QName]));
-        ShowDragLintHover(Header, HoverText, Callers, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        ShowDragLintHover(Header, HoverText, Callers, P.X, P.Y);
       end;
     end) = 0 then SetDragLintNote('drag-lint: hover not sent -- engine not ready');
 end; // procedure
@@ -2621,7 +2630,7 @@ begin
           end;
       end;
       CloseDragLintHover;
-      GetCursorPos(P);
+      P:= EditorPopupPoint(POPUP_BELOW_CURSOR_PX);
       { The clipboard copy is part of the contract: a popup too transient to
         screenshot can still be pasted back into a bug report. }
       try
@@ -2634,13 +2643,13 @@ begin
       begin
         DLT('hover', Format('bundle structured qname="%s" params=%d returns=%d callers=%d',
           [AModel.QualifiedName, Length(AModel.Params), Length(AModel.Returns), Length(ACallers)]));
-        ShowDragLintHover(AModel, ACallers, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        ShowDragLintHover(AModel, ACallers, P.X, P.Y);
       end
       else
       begin
         { An intrinsic: markdown but no indexed symbol. }
         DLT('hover', Format('bundle string-fallback qname="%s"', [AQName]));
-        ShowDragLintHover(ExtractHoverHeader(AMarkdown), StripFirstHeaderLine(AMarkdown), ACallers, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        ShowDragLintHover(ExtractHoverHeader(AMarkdown), StripFirstHeaderLine(AMarkdown), ACallers, P.X, P.Y);
       end;
     end) <> 0 then Exit;
 
@@ -2807,9 +2816,9 @@ begin
         { auto-trigger: never pop an empty list. }
         if ASilent and (Items.Count = 0) then Exit;
 
-        GetCursorPos(P);
+        P:= EditorPopupPoint(POPUP_BELOW_CURSOR_PX);
         ShowDragLintCompletion(
-          Items, P.X, P.Y + POPUP_BELOW_CURSOR_PX,
+          Items, P.X, P.Y,
           procedure(const ATxt: string)
           begin
             InsertCompletionAtCursor(ATxt);
@@ -2897,8 +2906,8 @@ begin
           Exit;
         end;
 
-        GetCursorPos(P);
-        ShowDragLintSignature(SigLabel, ActiveParam, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        P:= EditorPopupPoint(POPUP_BELOW_CURSOR_PX);
+        ShowDragLintSignature(SigLabel, ActiveParam, P.X, P.Y);
       end);
   finally
     Params.Free;
@@ -5245,6 +5254,11 @@ begin
   ShowDragLintGraph;
 end;
 
+procedure InvokeCallView(Sender: TObject);
+begin
+  ShowDragLintCallView;
+end;
+
 { ============================================================================
   v0.46: surface the analysis/refactor/export CLI commands on the menu.
   Shared helpers keep each handler tiny: resolve the engine, run a command,
@@ -7292,7 +7306,14 @@ begin
 
   Db:= '';
   var Claimants: TArray<string>:= nil;
-  case ManifestDbForProject(Proj, Db, Claimants) of
+  var Unread: string:= '';
+  var Match: TProjectDbMatch:= ManifestDbForProject(Proj, Db, Claimants, Unread);
+  if Unread <> '' then
+  begin
+    IdeShowMessage('drag-lint: nothing was rebuilt.'#13#10#13#10 + Unread + #13#10#13#10'Try again when the file can be read.');
+    Exit;
+  end;
+  case Match of
     pdmUnique: ; { fall through to the rebuild }
     pdmAmbiguous:
       begin
@@ -7675,7 +7696,7 @@ begin
     Finish(Rule);
     Exit;
   end;
-  GEditorCommandRun.Start(Format('"%s" lint "%s" --json --db "%s"', [DLExe64, LFile, LDb]), ALLOW_LINT_STALL_MS,
+  GEditorCommandRun.Start(Format('"%s" lint "%s" --json --db "%s"%s', [DLExe64, LFile, LDb, REINDEX_LIMIT_ARG]), ALLOW_LINT_STALL_MS,
     procedure(AExitCode: Integer; const AOutput: string)
     begin
       Finish(RuleAtLineFromLintJson(AOutput, LLine + 1));
@@ -8028,6 +8049,7 @@ begin
     Cmd:= Format('"%s" lint-all --db "%s" --db "%s" --project "%s" --out "%s"', [DLExe64, Db, LibDb, Proj, OutPath])
   else
     Cmd:= Format('"%s" lint-all --db "%s" --project "%s" --out "%s"', [DLExe64, Db, Proj, OutPath]);
+  Cmd:= Cmd + REINDEX_LIMIT_ARG;
   DLT('menu', 'enqueue(lint-all): ' + Cmd);
   { v0.65.1: enqueue on the R2 job queue (serialized with reindex / forms-csv);
     the drag-lint dock status bar shows live % while it runs. The queue parses
@@ -8062,7 +8084,11 @@ begin
       Summary:= Trim(AOut);
       if Summary <> '' then Summary:= Trim(Copy(Summary, LastDelimiter(#10, Summary) + 1, MaxInt));
       if Supports(BorlandIDEServices, IOTAMessageServices, MsgSvc) then
+      begin
+        var Unread: string:= NotReindexedNotice(AOut);
+        if Unread <> '' then MsgSvc.AddTitleMessage('drag-lint: ' + Unread);
         MsgSvc.AddTitleMessage('drag-lint ' + Summary);
+      end;
     end;
   JobQueue.Enqueue(LJob);
 end;
@@ -8158,6 +8184,7 @@ begin
     a separator so the everyday items aren't lost among them. }
   AddWrappedItem(RootMenu, 'drag-lint Panel (dockable)', InvokeDockPanel  );
   AddWrappedItem(RootMenu, 'drag-lint Graph (dockable)', InvokeGraphWindow);
+  AddWrappedItem(RootMenu, 'drag-lint Callers (dockable)', InvokeCallView);
   AddSeparator(RootMenu);
   AddWrappedItem(RootMenu, 'Hover at Cursor'            , InvokeHover           );
   AddWrappedItem(RootMenu, 'Go to Definition'           , InvokeGoToDefinition  );
@@ -8387,6 +8414,7 @@ begin
   begin
     RemoveChildrenByCaption(ToolWin, 'drag-lint'      );
     RemoveChildrenByCaption(ToolWin, 'drag-lint Graph');
+    RemoveChildrenByCaption(ToolWin, 'drag-lint Callers');
     GDockToolWinItem:= TMenuItem.Create(ToolWin);
     GDockToolWinItem.Caption:= 'drag-lint';
     var DockWrap: TMenuActionWrapper:= TMenuActionWrapper.Create(InvokeDockPanel);
@@ -8401,6 +8429,13 @@ begin
     GWrappers.Add(GraphWrap);
     GGraphToolWinItem.OnClick:= GraphWrap.HandleClick;
     ToolWin.Add(GGraphToolWinItem);
+
+    GCallViewToolWinItem:= TMenuItem.Create(ToolWin);
+    GCallViewToolWinItem.Caption:= 'drag-lint Callers';
+    var CallViewWrap: TMenuActionWrapper:= TMenuActionWrapper.Create(InvokeCallView);
+    GWrappers.Add(CallViewWrap);
+    GCallViewToolWinItem.OnClick:= CallViewWrap.HandleClick;
+    ToolWin.Add(GCallViewToolWinItem);
   end; // if
 
   RegisterProjectNotifier;
@@ -8477,6 +8512,12 @@ begin
     procedure(pLine: string)
     begin
       DLT('engine', 'stderr: ' + pLine);
+    end;
+  { LOCK28: a source file the engine could not read is a line in the Messages pane, once per project, never a finding }
+  DragLint.Plugin.ProcRun.GUnreadFileHook:=
+    procedure(pPath, pReason: string)
+    begin
+      ShowServerText(LSP_METHOD_SHOW_MESSAGE, LSP_MESSAGE_TYPE_WARNING, 'drag-lint: ' + pReason);
     end;
   { v0.47: auto-compile the UNSAVED buffer when editing goes idle (AutoCompileBuffer),
     so compiler errors on unsaved code appear without saving or the menu. The runner
@@ -8597,6 +8638,8 @@ begin
     terminates the embedded drag_lint_graph.exe before the BPL unloads. }
         TDStep('-> UnregisterDragLintGraph');
         try UnregisterDragLintGraph; except end;
+        TDStep('-> UnregisterDragLintCallView');
+        UnregisterDragLintCallView;
         TDStep('-> UnregisterDragLintChart');
         try UnregisterDragLintChart; except end;  // dl:ok empty-except@88df, try-except-swallowed@88df -- teardown mirrors UnregisterDragLintGraph: a failing dockable unregistration must not stop the plugin shutdown
         TDStep('-> StopHoverTracker (NO try/except)');
@@ -8654,6 +8697,7 @@ begin
         ShutdownConvertLaunch;
         FreeAndNil(GDockToolWinItem );
         FreeAndNil(GGraphToolWinItem);
+        FreeAndNil(GCallViewToolWinItem);
         { Wrappers hold the OnClick method pointers; free them before the menu items }
         FreeAndNil(GWrappers );
         FreeAndNil(GMenuItems);

@@ -1,6 +1,6 @@
 # DLTester known issues at the 2.7 freeze (INT27)
 
-Status: DRAFT. Opened from KNOWN-ISSUES-2.6 with its open rows; a row goes to the first table when the lane that fixes it is merged. The numbers of the final battery are added before the freeze.
+Status: final battery of 2026-12-25 on the Release engine 2.7.0 (SHA256 2C587845...): 49651 tests, 49438 pass, 12 fail, 201 skip; the Paradox runner 49 of 49; 12 script runners pass; parity 68 of 68. Of the 12 reds 4 were green when repeated alone (load, or data modules not staged), 2 are repaired after it (an outdated test, a doubled line in a rule file), 6 have a row below. Rows opened from KNOWN-ISSUES-2.6; a row stands in the first table when its fix is merged.
 
 Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, OPEN.
 
@@ -27,6 +27,8 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | T4fs19 YadfMirror; v169allowfix ReviewMarkerMirrorIdentical (the same copy). | XTEAM | Copy ReviewMarker.pas to the YADF repository again. |
 | v169int T2PlainWriteIsReported. `thread-writes-global-unlocked` misses a plain write that is reached through three calls (Execute, PumpFramed, DrainFramed). Red since 2.2. | DESIGN | Engine: follow the calls of the thread routine further. |
 | T4fs19 VscodeInstalled. | OWNER | The engine copy of the installed VS Code extension is 1.70.0: reload the window. |
+| v260guidesk26 OwnStation_HoldsTheProgramsOfTheDriver and, in most runs, VclProgram_ClosesAndLeavesNoAtom. Edge, WebView2 and a monitor program keep the unnamed window station alive since the sign-in, so it never becomes empty; about 2490 names of killed programs are in it, and a new program that gets a used process id leaves the old name behind. Table listed before and after 6 runs: new names only from the test that kills on purpose. | ENV | Sign out and in. A station with a name needs administrator rights. |
+| `areareg` in a battery that is run in parts names the areas of the other parts, and v210celog, whose tests run under v170console. | BYDESIGN | None. |
 | t220psfhelp ExeFreshness (2: the exe in third_party\dll-win64 and the one in src\cli). | BYDESIGN | The check compares file times. dll-win64 holds the previous release until the deploy; the exe in src\cli is older than sources that a later checkout wrote again. |
 | t170i `a foreign-target closure writes nothing under the temp folder` and t4ds7 `outline of an indexed path made no temp DB`, only with a test engine that carries EurekaLog (every `-NoStage` build): EurekaLog itself writes four files to the temp folder at start. | BYDESIGN | Build the engine for the final battery with `DL_ENGINE_EL=0`. |
 | A test with an embedded Firebird (seen: v260ormsave26, 5 reds) fails with "Timeout when waiting callback from other process" while other Firebird processes start or end. Firebird keeps one user mapping per machine (C:\ProgramData\firebird\fb13_user_mapping); a private lock folder does not separate it (KNOWN-ISSUES-2.2). | ENV | Repeat the area alone; v260ormsave26 is then green (9 of 9). |
@@ -59,5 +61,6 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | The field repository commands and the GUI tools (dl-console, view host, URI handler, LSP switch, rule editor, field repository editor) still make folders with TDirectory.CreateDirectory / ForceDirectories: two processes that make the same new folder at the same moment can lose one of them. | DESIGN | Use CreateFolderIfMissing there too and add them to the `hyg` guard. |
 | A Paradox data module that is killed while it works in its short folder (only with a deep temp folder) leaves `dlpdx-*` under the local application data. | DESIGN | Sweep old `dlpdx-*` folders at the next open. |
 | Programs that list their units one by one are kept in step by hand: no test builds all of them, only packing does. | DESIGN | Unit-list guard over all programs. |
+| The Lint Options tab cannot keep settings that it does not show (saved naming presets, members of a named profile such as `exclude_paths`): it names them and asks before Save. | DESIGN | Answer No and edit the file by hand. Planned for 2.8. |
 | `lint-all --json` prints no progress; the plain form does. A long run looks as if it hung. | DESIGN | Progress on stderr for `--json` too. |
 | The `Used by` / `Called from` facts inside doc comments still name `DRagLint.CLI.pas` for routines that moved to its seven new units. | DESIGN | `document-all` over the engine sources. |

@@ -40,7 +40,11 @@ uses
   DRagLint.FieldRepo.FbImport,
   DRagLint.FieldRepo.TextBackup,
   DRagLint.FieldRepo.ConstDataModule,
-  DRagLint.FieldRepo.FibConsumer;
+  DRagLint.FieldRepo.FibConsumer,
+  DRagLint.FieldRepo.ConstGen in '..\..\..\..\src\sql\DRagLint.FieldRepo.ConstGen.pas',
+  DRagLint.FieldRepo.ConstMark in '..\..\..\..\src\sql\DRagLint.FieldRepo.ConstMark.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas';
 
 const
   FIB_VER_A = 42;

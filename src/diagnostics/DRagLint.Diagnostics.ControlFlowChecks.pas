@@ -56,6 +56,8 @@ implementation
 
 uses
   System.SysUtils
+  , System.Math
+  , System.StrUtils
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
@@ -63,6 +65,9 @@ uses
   ;
 
 const
+  QUALIFIED_EXIT  = 'system.exit';
+  QUALIFIED_BREAK = 'system.break';
+
   { RTL routines whose arguments are read, never written: passing a local to one of
     these does not count as a possible modification (loop-condition-invariant). }
   PURE_ARG_ROUTINES: array[0..16] of string = (
@@ -86,7 +91,11 @@ type
     FFindings : TList<TLintFinding>;
     FLocals   : TDictionary<string, Boolean>;
     FNested   : Boolean;
+    FLeavingIsFine: Boolean; { CheckFor: a change directly before Break / Exit is no change of the running loop }
     FProcCount: TDictionary<string, Integer>;
+    FOverloads: TDictionary<string, Boolean>;  { last name part of every routine declared with overload }
+    FSelfMin  : Integer;                       { arguments the routine under unconditional-recursion needs .. }
+    FSelfMax  : Integer;                       { .. and takes }
     function Txt(const N: TTSNode): string;
     class function IsTrivia(const N: TTSNode): Boolean; static;
     class function IsLoop(const N: TTSNode): Boolean; static;
@@ -100,6 +109,7 @@ type
     function RootIdent(const N: TTSNode): string;
     function MentionsAny(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
     function BodyModifies(const N: TTSNode; ANames: TDictionary<string, Boolean>; AStrictCalls: Boolean): Boolean;
+    function LeavesNext(const N: TTSNode): Boolean;
     function BodyIncDec(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
     function IsPureCondCall(const N: TTSNode): Boolean;
     function CollectCondIdents(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
@@ -116,6 +126,11 @@ type
     function BranchLeaves(const ABranch: TTSNode): Boolean;
     function ChainArmsLeave(const N: TTSNode): Boolean;
     procedure CheckIfElse(const N: TTSNode);
+    function ListCallsSelf(const N: TTSNode; const AName: string; AIsFunc: Boolean): TTSNode;
+    function StatementCallsSelf(const S: TTSNode; const AName: string; AIsFunc: Boolean; out AStop: Boolean): TTSNode;
+    function TakesArguments(ACount: Integer): Boolean;
+    procedure CountParameters(const AHeader: TTSNode);
+    function HasInnerNamed(const ANode: TTSNode; const AName: string): Boolean;
     procedure CheckProc(const N: TTSNode);
     procedure Visit(const N: TTSNode);
   public
@@ -132,10 +147,12 @@ begin
   FFindings := TList<TLintFinding>.Create;
   FLocals   := TDictionary<string, Boolean>.Create;
   FProcCount:= TDictionary<string, Integer>.Create;
+  FOverloads:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TCfRun.Destroy;
 begin
+  FOverloads.Free;
   FProcCount.Free;
   FLocals.Free;
   FFindings.Free;
@@ -272,6 +289,9 @@ begin
     Cn:= CallNameOf(N);
     if (Cn = 'exit') or (Cn = 'halt') or (Cn = 'abort') or (Cn = 'runerror') or (Cn = 'exitprocess') then
       Exit(True);
+    { 2.8: the qualified form, needed where the class has an Exit method of its own }
+    Cn:= LowerCase(Copy(TrimLeft(Txt(N)), 1, Length(QUALIFIED_BREAK)));
+    if (Copy(Cn, 1, Length(QUALIFIED_EXIT)) = QUALIFIED_EXIT) or ((Cn = QUALIFIED_BREAK) and (AInner = 0)) then Exit(True);
   end;
   Inner:= AInner;
   if IsLoop(N) then Inc(Inner);
@@ -329,7 +349,7 @@ begin
   if T = 'asm' then Exit(True);
   if T = 'assignment' then
   begin
-    if ANames.ContainsKey(RootIdent(N.ChildByField('lhs'))) then Exit(True);
+    if ANames.ContainsKey(RootIdent(N.ChildByField('lhs'))) and not (FLeavingIsFine and LeavesNext(N)) then Exit(True);
   end
   else if T = 'foreach' then
   begin
@@ -368,6 +388,28 @@ begin
     if BodyModifies(N.NamedChild(I), ANames, AStrictCalls) then Exit(True);
 end;
 
+{ 2.8, for-bound-modified-in-body: the statement N stands in is followed by one that leaves the loop (Break, Exit, raise). }
+function TCfRun.LeavesNext(const N: TTSNode): Boolean;
+var
+  Stmt, Up, Next: TTSNode;
+  I             : Integer;
+  Seen          : Boolean;
+begin
+  Result:= False;
+  Stmt:= N;
+  if (not Stmt.Parent.IsNull) and (Stmt.Parent.NodeType = 'statement') then Stmt:= Stmt.Parent;
+  Up:= Stmt.Parent;
+  if Up.IsNull then Exit;
+  Seen:= False;
+  for I:= 0 to Up.NamedChildCount - 1 do
+  begin
+    Next:= Up.NamedChild(I);
+    if Seen and not IsTrivia(Next) then
+      Exit((Next.NodeType = 'raise') or BareWord(Next, 'Break') or BareWord(Next, 'Exit') or (CallNameOf(Next) = 'exit'));
+    if Next = Stmt then Seen:= True;
+  end;
+end;
+
 { True when the code under N holds Inc / Dec / Include / Exclude whose first argument is one of ANames. }
 function TCfRun.BodyIncDec(const N: TTSNode; ANames: TDictionary<string, Boolean>): Boolean;
 var
@@ -382,7 +424,7 @@ begin
   begin
     Args:= N.NamedChild(0).ChildByField('args');
     if (not Args.IsNull) and (Args.NamedChildCount > 0)
-       and ANames.ContainsKey(RootIdent(Args.NamedChild(0))) then Exit(True);
+       and ANames.ContainsKey(RootIdent(Args.NamedChild(0))) and not (FLeavingIsFine and LeavesNext(N)) then Exit(True);
   end;
   for I:= 0 to N.NamedChildCount - 1 do
     if BodyIncDec(N.NamedChild(I), ANames) then Exit(True);
@@ -478,6 +520,11 @@ var
   M   : string;
   Cnt : Integer;
 begin
+  if (N.NodeType = 'declProc') and ContainsText(Txt(N), 'overload') then
+  begin
+    ProcKey(N, M);
+    FOverloads.AddOrSetValue(M, True);
+  end;
   if N.NodeType = 'defProc' then
   begin
     Key:= ProcKey(N.ChildByField('header'), M);
@@ -513,14 +560,16 @@ begin
   if N.NodeType = 'exprArgNamed' then Exit(ExprCallsSelf(ArgValueNode(N), AName, AIsFunc));  // the label is not a read
   if N.NodeType = 'identifier' then
   begin
-    if AIsFunc and (LowerCase(Trim(Txt(N))) = AName) then Exit(N);
+    if AIsFunc and TakesArguments(0) and (LowerCase(Trim(Txt(N))) = AName) then Exit(N);
     Exit;
   end;
   if N.NodeType = 'exprCall' then
   begin
     Ent:= N.ChildByField('entity');
-    if (not Ent.IsNull) and (Ent.NodeType = 'identifier') and (LowerCase(Trim(Txt(Ent))) = AName) then Exit(N);
-    if (not Ent.IsNull) and (Ent.NodeType = 'exprDot')
+    R:= N.ChildByField('args');
+    var LFits: Boolean:= TakesArguments(if R.IsNull then 0 else R.NamedChildCount);
+    if LFits and (not Ent.IsNull) and (Ent.NodeType = 'identifier') and (LowerCase(Trim(Txt(Ent))) = AName) then Exit(N);
+    if LFits and (not Ent.IsNull) and (Ent.NodeType = 'exprDot')
        and SameText(Trim(Txt(Ent.ChildByField('lhs'))), 'Self')
        and (LowerCase(Trim(Txt(Ent.ChildByField('rhs')))) = AName) then Exit(N);
     Result:= ExprCallsSelf(N.ChildByField('args'), AName, AIsFunc);
@@ -531,6 +580,8 @@ begin
     Op:= LowerCase(Trim(Txt(N.ChildByField('operator'))));
     if (Op = 'and') or (Op = 'or') then Exit;
   end
+  else if (N.NodeType = 'exprUnary') and (N.ChildByField('operator').NodeType = 'kAt') then
+    Exit  { the address of the routine }
   else if (N.NodeType <> 'exprUnary') and (N.NodeType <> 'exprParens') and (N.NodeType <> 'exprArgs') then
     Exit;
   for I:= 0 to N.NamedChildCount - 1 do
@@ -636,11 +687,13 @@ begin
       for Nm in Bounds.Keys do Names.AddOrSetValue(Nm, True);
     { Same shape as the invariant rule: assignments, address-of, with. A call that merely
       receives the name is NOT a finding here (Inc / Dec are handled below). }
+    FLeavingIsFine:= True;
     if (Names.Count > 0) and (BodyModifies(Body, Names, False) or BodyIncDec(Body, Names)) then
       EmitAt(N, 'for-bound-modified-in-body',
         'The for-loop variable or its upper/lower bound is changed in the body -- the bounds are evaluated once, so the change does not alter the iteration count',
         'warning');
   finally
+    FLeavingIsFine:= False;
     Bounds.Free;
     Names.Free;
   end;
@@ -713,10 +766,118 @@ begin
   end;
 end;
 
+{ The self-call that every run of the statement list N makes; a null node when a run can end or leave without one. }
+function TCfRun.ListCallsSelf(const N: TTSNode; const AName: string; AIsFunc: Boolean): TTSNode;
+var
+  L   : TList<TTSNode>;
+  S   : TTSNode;
+  Stop: Boolean;
+begin
+  Result:= Default(TTSNode);
+  L:= TList<TTSNode>.Create;
+  try
+    Stmts(N, L);
+    for S in L do
+    begin
+      Result:= StatementCallsSelf(S, AName, AIsFunc, Stop);
+      if Stop or not Result.IsNull then Exit;
+    end;
+  finally
+    L.Free;
+  end;
+end;
+
+{ The self-call that every run of the statement S makes. AStop: the statements after S may not run, or cannot be judged.
+  2.8 PALGAP28: both branches of an if..else, the body of a try, the condition, and statements after an if, case or loop that cannot
+  leave the routine; before, the first statement that was no plain call or assignment ended the search. }
+function TCfRun.StatementCallsSelf(const S: TTSNode; const AName: string; AIsFunc: Boolean; out AStop: Boolean): TTSNode;  // dl:ok too-many-exit-points@3dfe -- REVIEWED 2026-12-25 PALGAP28: one exit per kind of statement; a result variable would only hide which kind ended the search
+var
+  C, Other: TTSNode;
+begin
+  Result:= Default(TTSNode);
+  AStop := False;
+  if S.NodeType = 'assignment' then Exit(ExprCallsSelf(S.ChildByField('rhs'), AName, AIsFunc));
+  if MatchStr(S.NodeType, ['block', 'statements']) then
+  begin
+    Result:= ListCallsSelf(S, AName, AIsFunc);
+    AStop := HasExit(S, 0);
+    Exit;
+  end;
+  if (S.NodeType = 'statement') and (S.NamedChildCount > 0) then
+  begin
+    C:= S.NamedChild(0);
+    if (not AIsFunc) and TakesArguments(0) and (C.NodeType = 'identifier') and (LowerCase(Trim(Txt(C))) = AName) then Exit(C);
+    if (not AIsFunc) and TakesArguments(0) and (C.NodeType = 'exprDot') and SameText(Trim(Txt(C.ChildByField('lhs'))), 'Self')
+       and (LowerCase(Trim(Txt(C.ChildByField('rhs')))) = AName) then Exit(C);
+    AStop := IsExitStmt(S);
+    Exit(ExprCallsSelf(C, AName, AIsFunc));
+  end;
+  if MatchStr(S.NodeType, ['if', 'ifElse']) then
+  begin
+    Result:= ExprCallsSelf(S.ChildByField('condition'), AName, AIsFunc);
+    if (not Result.IsNull) or (S.NodeType = 'if') then
+    begin
+      AStop:= HasExit(S, 0);
+      Exit;
+    end;
+    Result:= ListCallsSelf(S.ChildByField('then'), AName, AIsFunc);
+    Other := ListCallsSelf(S.ChildByField('else'), AName, AIsFunc);
+    if Result.IsNull or Other.IsNull then Result:= Default(TTSNode);
+    AStop:= HasExit(S, 0);
+    Exit;
+  end;
+  if S.NodeType = 'try' then Result:= ListCallsSelf(S.ChildByField('try'), AName, AIsFunc);
+  AStop:= HasExit(S, 0) or not (IsLoop(S) or MatchStr(S.NodeType, ['try', 'case']));
+end;
+
+{ True when a call with ACount arguments fits the routine under check; a routine of another unit can have the same name. }
+function TCfRun.TakesArguments(ACount: Integer): Boolean;
+begin
+  Result:= InRange(ACount, FSelfMin, FSelfMax);
+end;
+
+procedure TCfRun.CountParameters(const AHeader: TTSNode);
+var
+  Args, Arg: TTSNode;
+  I, J, Names: Integer;
+begin
+  FSelfMin:= 0;
+  FSelfMax:= 0;
+  Args:= AHeader.ChildByField('args');
+  if Args.IsNull then Exit;
+  for I:= 0 to Args.NamedChildCount - 1 do
+  begin
+    Arg:= Args.NamedChild(I);
+    if Arg.NodeType <> 'declArg' then Continue;
+    Names:= 0;
+    for J:= 0 to Arg.NamedChildCount - 1 do
+      if Arg.NamedChild(J).NodeType = 'identifier' then Inc(Names);
+    Inc(FSelfMax, Names);
+    if Arg.ChildByField('defaultValue').IsNull then Inc(FSelfMin, Names);
+  end;
+end;
+
+{ True when a routine nested in ANode has the name AName: a call of that name reaches the nested one. }
+function TCfRun.HasInnerNamed(const ANode: TTSNode; const AName: string): Boolean;
+var
+  I: Integer;
+  C: TTSNode;
+  M: string;
+begin
+  Result:= False;
+  for I:= 0 to ANode.NamedChildCount - 1 do
+  begin
+    C:= ANode.NamedChild(I);
+    if C.NodeType <> 'defProc' then Continue;
+    ProcKey(C.ChildByField('header'), M);
+    if (M = AName) or HasInnerNamed(C, AName) then Exit(True);
+  end;
+end;
+
 { redundant-continue-exit (routine part) and unconditional-recursion. }
 procedure TCfRun.CheckProc(const N: TTSNode);
 var
-  Header, Body, Hit, S, C: TTSNode;
+  Header, Body, Hit      : TTSNode;
   Key, Method            : string;
   IsFunc                 : Boolean;
   L                      : TList<TTSNode>;
@@ -736,28 +897,11 @@ begin
 
     Key:= ProcKey(Header, Method);
     if (Key = '') or (not FProcCount.TryGetValue(Key, Cnt)) or (Cnt <> 1) then Exit;
+    { an overload, a local, a parameter or a nested routine with the name of the routine: the name does not mean this routine }
+    if FOverloads.ContainsKey(Method) or FLocals.ContainsKey(Method) or HasInnerNamed(N, Method) then Exit;
     IsFunc:= (not Header.IsNull) and (not Header.ChildByField('type').IsNull);
-    Hit:= Default(TTSNode);
-    for S in L do
-    begin
-      if (S.NodeType = 'statement') and (S.NamedChildCount > 0) then
-      begin
-        C:= S.NamedChild(0);
-        if (C.NodeType = 'identifier') and (not IsFunc) and (LowerCase(Trim(Txt(C))) = Method) then
-          Hit:= C
-        else if (C.NodeType = 'exprDot') and SameText(Trim(Txt(C.ChildByField('lhs'))), 'Self')
-                and (LowerCase(Trim(Txt(C.ChildByField('rhs')))) = Method) and (not IsFunc) then
-          Hit:= C
-        else if IsExitStmt(S) then Break
-        else
-          Hit:= ExprCallsSelf(C, Method, IsFunc);
-      end
-      else if S.NodeType = 'assignment' then
-        Hit:= ExprCallsSelf(S.ChildByField('rhs'), Method, IsFunc)
-      else
-        Break;
-      if not Hit.IsNull then Break;
-    end;
+    CountParameters(Header);
+    Hit:= ListCallsSelf(Body, Method, IsFunc);
     if not Hit.IsNull then
       EmitAt(Hit, 'unconditional-recursion',
         Format('"%s" calls itself on every path through its body -- the recursion has no base case', [Method]),

@@ -50,6 +50,7 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--allow-stale` | Answer from a stale index anyway, with a note on stderr. |
 | `--plain` | Print the plain answer instead of the DocInsight block. |
 | `--open` | Open the bundle's `index.html` in the browser. |
+| `--json` | stdout is one `drag-lint/ask/1` document: `question`, `target`, `to`, `found`, `exit_code`, `message`, `notes`, `answer` (the lines the text answer prints). Exit 0 answered, exit 1 refused or nothing found (`found` false, `message` says why). A usage or setup error (2) and a stale index (3) print nothing on stdout; stderr says why. |
 | `--resolve-only` | Print the indexes it would read (`PROJECT`, `SERVER`, `SQL`, `COUNTERPART` lines) and stop. |
 
 ## What comes back
@@ -82,8 +83,18 @@ ask-report: Save is ambiguous -- 2 symbols share that name: MyApp.Orders.TOrder.
 ```
 
 `--to` of the `path` question works the same way. In RAD Studio the Reports menu shows the candidates as a list and asks
-again about the one you pick. Overloads have one qualified name, so `who-calls` and `path` list them and cannot
-answer for one of them; `butterfly` answers for the first. "is not in this index" and "symbol not found" mean that no symbol
+again about the one you pick. Overloads have one qualified name. `who-calls`, `what-it-calls` and `path` (`--target` and
+`--to`) refuse the bare name and list them; name one by its parameter types or by its declaration or implementation line:
+
+```
+drag-lint ask who-calls --target "MyApp.Orders.TOrder.Save(Integer, string)" --db <index>
+drag-lint ask who-calls --target "MyApp.Orders.TOrder.Save()" --db <index>
+drag-lint ask who-calls --target MyApp.Orders.TOrder.Save@42 --db <index>      (or @MyApp.Orders.pas:42)
+```
+
+stderr then says `ask-report: note -- ... names N routines; this answer is for ... only` (with `--json` also in `notes`).
+For `who-calls` the calls the index matched by name alone are counted for the name, over all of them. `butterfly` answers
+for the first. "is not in this index" and "symbol not found" mean that no symbol
 has the name.
 
 `ask implementors` refuses such a name with exit 1 like every question; the verb [`implementors`](interface-implementors) itself

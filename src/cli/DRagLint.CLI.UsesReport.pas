@@ -448,7 +448,21 @@ begin
     end;
     WriteOutputFile(AArgs.Output, CsvOut.ToString);
 
-    Writeln(Format('uses-report: %d source units, %d rows written to %s', [SourceCount, RowCount, AArgs.Output]));
+    if AArgs.AsJson then { 2.8 JSON28 }
+    begin
+      var Doc: TJSONObject:= TJSONObject.Create;
+      try
+        Doc.AddPair('schema', 'drag-lint/uses-report/1');
+        Doc.AddPair('output', AArgs.Output);
+        Doc.AddPair('source_units', TJSONNumber.Create(SourceCount));
+        Doc.AddPair('rows_written', TJSONNumber.Create(RowCount));
+        Writeln(Doc.ToJSON);
+      finally
+        Doc.Free;
+      end;
+    end
+    else
+      Writeln(Format('uses-report: %d source units, %d rows written to %s', [SourceCount, RowCount, AArgs.Output]));
   finally
     if CsvOut       <> nil then CsvOut      .Free;
     if Edges        <> nil then Edges       .Free;

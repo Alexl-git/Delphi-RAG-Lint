@@ -14,6 +14,8 @@ const
   AI_PAGE_DEFAULT_ENDPOINT = 'http://localhost:11434/v1';
   /// <summary>The environment variable of the organisation kill switch (value 0 disables the layer).</summary>
   AI_PAGE_KILL_SWITCH_ENV = 'DRAGLINT_AI_DESCRIBE';
+  /// <summary>The member of settings.json that holds the settings of the page.</summary>
+  AI_SETTINGS_KEY = 'aiDescribe';
   /// <summary>The one-line privacy statement the page shows beside the switch.</summary>
   AI_PAGE_PRIVACY_SENTENCE = 'Only qualified names, unit names, relative file paths, line numbers and counts of the chart '
     + 'are sent -- never source text, comments, SQL, DFM values, absolute paths or the index. Off by default; the text '
@@ -120,7 +122,7 @@ uses
   System.SysUtils, System.IOUtils, System.JSON, System.StrUtils, DragLint.Plugin.CmdQuote;
 
 const
-  SECTION_KEY = 'aiDescribe';
+  SECTION_KEY = AI_SETTINGS_KEY;
   EXIT_KEY_STORED = 0;
   EXIT_NO_KEY = 1;
   DEFAULT_MAX_TOKENS = 400;

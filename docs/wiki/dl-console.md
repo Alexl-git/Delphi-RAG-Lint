@@ -57,7 +57,7 @@ The **Settings** tab (also **Options > Settings...**) holds the same switch, tic
 
 The engine's output is shown as UTF-8: add `--output-encoding utf8` to a command to see non-ASCII text (the default output is ASCII).
 
-A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>` or a `font-report ... --html --output <file>` run that ended with exit 0 the console shows the page in the **Charts** tab.
+A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>`, a `font-report ... --html --output <file>`, a `metrics --repair-order --html --output <file>` or a `code-list ... --html --output <file>` run that ended with exit 0 the console shows the page in the **Charts** tab.
 
 ## Charts
 
@@ -65,8 +65,8 @@ The **Charts** tab shows inside the window what the IDE plugin shows in its [dra
 same viewer, `drag-lint-view.exe`.
 
 1. Open a project; its index is what the chart is drawn from.
-2. **Question**: the same list as the plugin's Reports menu ([Diagrams and Charts](Diagrams-and-Charts) explains each one), and five
-   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the reference site, and the [fonts](font-report) of the project. The fonts page is read from the files: it needs no index.
+2. **Question**: the same list as the plugin's Reports menu ([Diagrams and Charts](Diagrams-and-Charts) explains each one), and eight
+   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the [repair order](repair-order) (where to start with many findings; it runs lint-all, so it takes a while), the reference site, the [fonts](font-report) of the project, [Replace a font](font-replace), where you tick places and press **Replace selected**, and the [code lists](code-list). The two font pages are read from the files: they need no index.
 3. **Target**: the full name of the routine, field, type, unit or table, for example `Orders.TOrder.Post`. A project question needs none;
    *Call path* asks for a second routine.
 4. **Show**, or Enter in the target. The exact command line stands above the chart and the text answer below it.
@@ -77,7 +77,7 @@ same viewer, `drag-lint-view.exe`.
 | recentre in the chart | asks the same question about that symbol, in the same tab of the chart |
 | **Back**, **Forward** | walk through the charts you have seen |
 | **Refresh** | draws the chart on screen again, after you have edited and reindexed |
-| **Save as...** | the picture as `.svg`, `.png` or `.pdf`, or the page as `.html`. The unit graph, the explorer and the fonts are pages without a picture: `.html` only |
+| **Save as...** | the picture as `.svg`, `.png` or `.pdf`, or the page as `.html`. The unit graph, the explorer, the repair order and the fonts are pages without a picture: `.html` only |
 | **Browser** | opens the page in the default browser |
 | **Reindex** | appears when the index is older than the source: brings the index of this project up to date and asks again |
 
@@ -96,8 +96,8 @@ The **Current file** tab shows one unit and one place in it, the way the IDE plu
 
 | list | shows |
 |---|---|
+| **Calls** | who calls it (a tree that opens level by level), what it calls, where it is used, and which form events and tests reach it. The same view as in RAD Studio: [drag-lint Callers](drag-lint-Callers-dockable). One click opens the line; **Pin** keeps the symbol |
 | **Usages** | every use of the symbol, with its kind (read, write, call, declaration) |
-| **Callers**, **Callees** | who calls it, and what it calls |
 | **Uses** | the units this file uses, interface and implementation |
 | **Uses audit** | units this file uses but does not need, or could name in the implementation section |
 | **Findings** | the lint findings of this file |

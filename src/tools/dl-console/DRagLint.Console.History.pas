@@ -9,6 +9,9 @@ unit DRagLint.Console.History;
 
 interface
 
+uses
+  System.SysUtils;
+
 const
   /// <summary>Commands kept per project.</summary>
   MAX_HISTORY = 20;
@@ -16,13 +19,20 @@ const
   /// <summary>Projects kept in the recent list.</summary>
   MAX_RECENT = 20;
 
+type
+  /// <summary>The state file holds something else than a state.</summary>
+  EDLHistoryDamaged = class(Exception);
+
 /// <summary>Where the console keeps its state.</summary>
 /// <returns>%LOCALAPPDATA%\DragLint\console-history.json.</returns>
 function HistoryFile: string;
 
 /// <summary>Reads the state file.</summary>
 /// <param name="pFile">The file.</param>
-/// <returns>Its text; '' when it is missing or unreadable.</returns>
+/// <returns>Its text; '' when it is missing.</returns>
+/// <exception cref="ESettingsUnreadable">Another program holds the file.</exception>
+/// <exception cref="EDLHistoryDamaged">It is not empty and holds no JSON object.</exception>
+/// <remarks>After an exception the caller must not write the file: it does not know what is in it.</remarks>
 function LoadHistory(const pFile: string): string;
 
 /// <summary>Writes the state file, creating its folder.</summary>
@@ -93,7 +103,7 @@ uses
   System.Generics.Collections,
   System.IOUtils,
   System.JSON,
-  System.SysUtils;
+  DRagLint.Core.Encoding; { TSourceFile }
 
 const
   KEY_LAST = 'last';
@@ -108,15 +118,21 @@ begin
 end;
 
 function LoadHistory(const pFile: string): string;
+var
+  LState: TJSONValue;
 begin
   Result := '';
   if not TFile.Exists(pFile) then
     Exit;
+  Result := TSourceFile.ReadSettings(pFile);
+  LState := nil;
+  if Trim(Result) <> '' then
   try
-    Result := TFile.ReadAllText(pFile, TEncoding.UTF8);
-  except
-    on EInOutError do
-      Result := '';  // locked or unreadable: start empty
+    LState := TJSONObject.ParseJSONValue(Result);  { nil for a syntax error }
+    if LState is not TJSONObject then
+      raise EDLHistoryDamaged.Create(pFile + ' is damaged. Delete it to start a new history.');
+  finally
+    LState.Free;
   end;
 end;
 

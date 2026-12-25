@@ -134,6 +134,7 @@ begin
     'Data-aware control does not suit the type of the persistent field it is bound to'));
   ADecls.Add(V151Rule(RULE_REQUIRED, 'bug-patterns', 'warning',
     'Required persistent field has no visible data-aware control'));
+  ADecls.Add(V151Host(RULE_CREDENTIAL)); { the rule of lint X.dfm, here for the form of a unit: lint X.pas, a folder, lint-all }
   ADecls.Add(V151Rule(RULE_DISALLOW, 'policy', 'warning',
     'Form-file property forbidden by the project policy table (disallowed.dfm_properties, or disallowed.names entries starting dfm:)'));
 end;

@@ -44,7 +44,8 @@ uses
   System.RegularExpressions, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Charts.Question,
   DRagLint.Charts.Index, // dl:unit DRagLint.Charts.Index accepted -- the SQL text escaper, the name sort and the multi-row query travel with TChartsIndex, so the refusal texts and the sort order cannot drift from the other questions
-  DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Charts.PsSort;
+  DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Charts.PsSort,
+  DRagLint.Charts.Overload; { 2.8 ASK28: Name(types) / Name@line }
 
 const
   END_BORDER = '#0F766E';
@@ -307,19 +308,17 @@ end;
 
 /// <summary>The engine's call-path walk, in-process: ONE shortest path from A to B over the resolved call_edges.</summary>
 /// <param name="pStore">An open read-only symbol store.</param>
-/// <param name="pFrom">Routine A (exact name, else qualified name).</param>
-/// <param name="pTo">Routine B.</param>
+/// <param name="pFromIds">The symbol ids of routine A.</param>
+/// <param name="pToIds">The symbol ids of routine B.</param>
 /// <param name="pMaxDepth">The depth cap: nodes at this depth are not expanded.</param>
 /// <returns>The qualified names from A to B; empty when no path exists within pMaxDepth.</returns>
 /// <remarks>Mirror of DRagLint.CLI.pas DoCallPath, line for line: multi-source seed in FromIds
 /// order, a source that is itself a target is the length-0 path, BFS in edge order skipping
 /// unresolved targets and visited ids, the FIRST hit ends the walk.</remarks>
-function EnginePath(const pStore: ISymbolStore; const pFrom, pTo: string; pMaxDepth: Integer): TArray<string>;
+function EnginePath(const pStore: ISymbolStore; const pFromIds, pToIds: TArray<Int64>; pMaxDepth: Integer): TArray<string>;
 begin
   Result:= [];
-  var FromIds:= ResolveEndpointIds(pStore, pFrom);
-  var ToIds:= ResolveEndpointIds(pStore, pTo);
-  if (Length(FromIds) = 0) or (Length(ToIds) = 0) then
+  if (Length(pFromIds) = 0) or (Length(pToIds) = 0) then
     Exit;
   var ToSet:= TDictionary<Int64, Boolean>.Create;
   var Visited:= TDictionary<Int64, Boolean>.Create;
@@ -327,11 +326,11 @@ begin
   var Depths:= TDictionary<Int64, Integer>.Create;
   var Frontier:= TQueue<Int64>.Create;
   try
-    for var T in ToIds do
+    for var T in pToIds do
       ToSet.AddOrSetValue(T, True);
     var Found:= False;
     var Hit: Int64:= 0;
-    for var Cur in FromIds do
+    for var Cur in pFromIds do
       if not Visited.ContainsKey(Cur) then
       begin
         Visited.Add(Cur, True);
@@ -409,24 +408,53 @@ begin
       for var R in Cand do
         Parts:= Parts + [Format('%s @%s:%d', [R.S('kind'), FileNameOf(R.S('path')), R.I('line')])];
       var More:= if Cand.Count >= CAND_LIMIT then '+' else '';
+      var Overloads: TArray<TOverloadPick>:= OverloadsOf(pIndex, pQ);
       raise EChartsQuestion.Create(Format('%s names %d%s symbols (an overload or a duplicate declaration): %s. ', [pQ, Cand.Count, More, string.Join(', ', Parts)]) +
-        'path needs each end to be exactly ONE routine, and overloads share their qualified name, so no spelling picks one -- ' +
-        Format('ask butterfly or who-calls on %s instead, or start / end the path at a routine next to it.', [pQ]));
+        'path needs each end to be exactly ONE routine, and overloads share their qualified name. ' +
+        if Length(Overloads) > 1 then OverloadHint(pQ, Overloads)
+        else Format('ask butterfly or who-calls on %s instead, or start / end the path at a routine next to it.', [pQ]));
     end;
   finally
     Cand.Free;
   end;
 end;
 
-// the WITH RECURSIVE prefix of PS 90-96, ending in a line break (the PS here-string)
-function CtePrefix(const pFrom, pTo: string; pL: Integer): string;
+type
+  { 2.8 ASK28: one end of the path. Id 0 = every symbol of the qualified name (CheckEnd left exactly one). }
+  TPathEnd = record
+    Name: string;
+    Id: Int64;
+    function Ids(const pStore: ISymbolStore): TArray<Int64>;
+    function SqlWhere: string;
+  end;
+
+function TPathEnd.Ids(const pStore: ISymbolStore): TArray<Int64>;
 begin
-  var Fq:= TChartsIndex.SqlText(pFrom);
-  var Tq:= TChartsIndex.SqlText(pTo);
+  if Id > 0 then Result:= [Id]
+  else Result:= ResolveEndpointIds(pStore, Name);
+end;
+
+function TPathEnd.SqlWhere: string;
+begin
+  Result:= if Id > 0 then 'id = ' + IntToStr(Id) else 'qualified_name = ''' + TChartsIndex.SqlText(Name) + '''';
+end;
+
+function SelectEnd(const pIndex: TChartsIndex; const pTyped: string): TPathEnd;
+begin
+  var Selector: string;
+  SplitOverloadSelector(pTyped, Result.Name, Selector);
+  Result.Id:= 0;
+  if Selector <> '' then Result.Id:= PickOverload(pIndex, Result.Name, Selector).Id
+  else CheckEnd(pIndex, Result.Name);
+end;
+
+// the WITH RECURSIVE prefix of PS 90-96, ending in a line break (the PS here-string)
+function CtePrefix(const pFrom, pTo: TPathEnd; pL: Integer): string;
+begin
   Result:= 'WITH RECURSIVE' + sLineBreak +
     ' e(src, dst) AS (SELECT DISTINCT r.enclosing_symbol_id, ce.target_symbol_id FROM call_edges ce JOIN refs r ON r.id = ce.ref_id WHERE r.enclosing_symbol_id IS NOT NULL),' + sLineBreak +
-    Format(' fw(id, d) AS (SELECT id, 0 FROM symbols WHERE qualified_name = ''%s'' UNION SELECT e.dst, fw.d + 1 FROM fw JOIN e ON e.src = fw.id WHERE fw.d < %d),', [Fq, pL]) + sLineBreak +
-    Format(' bw(id, d) AS (SELECT id, 0 FROM symbols WHERE qualified_name = ''%s'' UNION SELECT e.src, bw.d + 1 FROM bw JOIN e ON e.dst = bw.id WHERE bw.d < %d),', [Tq, pL]) + sLineBreak +
+    Format(' fw(id, d) AS (SELECT id, 0 FROM symbols WHERE %s UNION SELECT e.dst, fw.d + 1 FROM fw JOIN e ON e.src = fw.id WHERE fw.d < %d),', [pFrom.SqlWhere, pL]) + sLineBreak +
+    Format(' bw(id, d) AS (SELECT id, 0 FROM symbols WHERE %s UNION SELECT e.src, bw.d + 1 FROM bw JOIN e ON e.dst = bw.id WHERE bw.d < %d),', [pTo.SqlWhere, pL]) + sLineBreak +
     ' da(id, d) AS (SELECT id, MIN(d) FROM fw GROUP BY id),' + sLineBreak +
     ' db(id, d) AS (SELECT id, MIN(d) FROM bw GROUP BY id)' + sLineBreak;
 end;
@@ -444,10 +472,10 @@ begin
 end;
 
 // SQL's own shortest distance A -> B must be call-path's L (PS 107-114)
-procedure CheckDistance(const pIndex: TChartsIndex; const pFrom, pTo: string; pL: Integer);
+procedure CheckDistance(const pIndex: TChartsIndex; const pFrom, pTo: TPathEnd; pL: Integer);
 begin
   var Rows:= pIndex.Query(CtePrefix(pFrom, pTo, pL) +
-    'SELECT MIN(fw.d) AS dmin FROM fw WHERE fw.id IN (SELECT id FROM symbols WHERE qualified_name = ''' + TChartsIndex.SqlText(pTo) + ''')');
+    'SELECT MIN(fw.d) AS dmin FROM fw WHERE fw.id IN (SELECT id FROM symbols WHERE ' + pTo.SqlWhere + ')');
   try
     var IsNull:= (Rows.Count = 0) or (Rows[0].S('dmin') = '');
     if IsNull or (Rows[0].I('dmin') <> pL) then
@@ -649,11 +677,13 @@ begin
     { ---- 0. the selection ---- }
     if SameText(From, ToQ) then
       raise EChartsQuestion.CreateFmt('path: name two different routines -- -From and -To are both %s', [From]);
-    CheckEnd(Index, From);
-    CheckEnd(Index, ToQ);
+    var FromEnd:= SelectEnd(Index, From);
+    var ToEnd:= SelectEnd(Index, ToQ);
+    if (FromEnd.Id > 0) and (FromEnd.Id = ToEnd.Id) then
+      raise EChartsQuestion.CreateFmt('path: name two different routines -- -From and -To are both %s', [From]);
 
     { ---- 1. the engine decides: found, and how long ---- }
-    var EnginePathNames:= EnginePath(Store, From, ToQ, PATH_MAX_DEPTH);
+    var EnginePathNames:= EnginePath(Store, FromEnd.Ids(Store), ToEnd.Ids(Store), PATH_MAX_DEPTH);
     if Length(EnginePathNames) = 0 then
       raise EChartsQuestion.CreateFmt('no call path from %s to %s within %d calls (engine call-path, found:false). ' +
         'call-path walks the resolved call_edges only, so a call the index matched by name alone is not followed.', [From, ToQ, PATH_MAX_DEPTH]);
@@ -662,12 +692,12 @@ begin
       raise EChartsQuestion.CreateFmt('call-path returned a path of %d routine(s) for two different routines -- engine defect', [Length(EnginePathNames)]);
 
     { ---- 2. every shortest path, over the same call_edges ---- }
-    var SiteRows:= Index.AllRows(CtePrefix(From, ToQ, L) + SiteSelect(L), 'hop, src, dst, src_id, dst_id, line, ref_id');
+    var SiteRows:= Index.AllRows(CtePrefix(FromEnd, ToEnd, L) + SiteSelect(L), 'hop, src, dst, src_id, dst_id, line, ref_id');
     try
       if SiteRows.Count = 0 then
         raise EChartsQuestion.CreateFmt('call-path found a %d-call path but call_edges hold no call on any shortest path -- ' +
           'the two disagree (engine defect; nothing drawn)', [L]);
-      CheckDistance(Index, From, ToQ, L);
+      CheckDistance(Index, FromEnd, ToEnd, L);
       Graph:= TPathGraph.Create(L, pArgs.Cap);
       for var R in SiteRows do
         Graph.AddRow(R);
@@ -696,7 +726,7 @@ begin
 
       { ---- 5. lay out ---- }
       var Msgs: TArray<string>;
-      var Base:= TRegEx.Replace('path_' + LastSegment(From) + '__' + LastSegment(ToQ), '[^A-Za-z0-9_]', '_');
+      var Base:= TRegEx.Replace('path_' + LastSegment(FromEnd.Name) + '__' + LastSegment(ToEnd.Name), '[^A-Za-z0-9_]', '_');
       Result.Layout:= DotLayout(pArgs.Dot, Sb.ToString, pOutDir, Base, Msgs);
       Result.LeftCount:= Graph.Total;
       Result.RightCount:= L;

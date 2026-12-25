@@ -82,7 +82,7 @@ type
     /// `caller_line`. 0 when unknown.</remarks>
     CallSiteLine: Integer;
     /// <summary>Id of the symbol whose body contains this reference; 0 at unit
-    /// level. Filled by NameCallersForName only.</summary>
+    /// level. Filled by NameCallersForName, and on the rows of a resolved or an interface caller.</summary>
     /// <remarks>The scoping key for a PARAMETER or LOCAL, which cannot be
     /// referenced outside the routine that declares it. Without it a usage list
     /// gathered by bare name sweeps in every same-named parameter in the index
@@ -898,6 +898,7 @@ begin
   Result.TargetQName := ATargetQName      ;
   Result.EdgeKind    := ARC.EdgeKind      ;  { 1.68: '' for a call }
   Result.ResolvedBy  := ARC.ResolvedBy    ;  { 2.2 LSPS7P: '' for a DL edge }
+  Result.EnclosingSymbolId:= ARC.EnclosingSymbolId;
   { Line is the caller SYMBOL's own start line (routine-granular; the CLI's
     caller_line, omitted when the enclosing symbol is unknown). The site
     is CallSiteLine above. }

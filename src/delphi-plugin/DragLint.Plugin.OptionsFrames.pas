@@ -31,6 +31,7 @@ uses
   , Vcl.Samples.Spin
   , DragLint.Plugin.Settings
   , DragLint.Plugin.SettingsStamp
+  , DragLint.Plugin.UnreadStrip
   ;
 
 type
@@ -46,6 +47,11 @@ type
   TDLPageFrame = class(TFrame)
   private
     FFilePartDeclined: Boolean; { the user closes the dialog without saving the values of the file }
+    FFilePartAgreed  : Boolean; { the user has said that the values another program changed may be replaced }
+    FUnread          : TUnreadStrip;
+    procedure TryAgainClick(Sender: TObject);
+    { FStamp of the file as it is now. }
+    procedure TakeStamp;
   protected
     FSettings: TDragLintSettings;
     /// <summary>The settings file as it was when Load read it. Only for a page that keeps values in a file.</summary>
@@ -56,6 +62,18 @@ type
     /// <summary>Has the user changed a value that belongs into the settings file?</summary>
     /// <returns>False here.</returns>
     function FilePartEdited: Boolean; virtual;
+    /// <summary>The top-level members of that file that this page shows and writes.</summary>
+    /// <returns>Their names; nil here.</returns>
+    function FilePartKeys: TArray<string>; virtual;
+    /// <summary>Reads the values of the settings file into the controls and switches those controls on or off.</summary>
+    /// <param name="pReadable">False = the file could not be read: show the defaults, let nobody edit them.</param>
+    /// <remarks>Called by ReadFilePart, which has taken FStamp before.</remarks>
+    procedure ShowFilePart(pReadable: Boolean); virtual;
+    /// <summary>Loads the part of the page that lives in a file: stamp, values, and the strip when it could not be read.</summary>
+    /// <remarks>Load calls it, and so does the button "Try again". Nothing happens on a page without a file.</remarks>
+    procedure ReadFilePart;
+    /// <summary>After a save: the file as it is now is the one the page shows.</summary>
+    procedure FilePartSaved;
     /// <summary>For Save: is there something to write into the settings file, and may it be written?</summary>
     /// <returns>True = write. False when nothing was changed, when the user closed without saving, or after a message
     /// that says why the file is not written.</returns>
@@ -68,7 +86,8 @@ type
     /// <param name="pText">The question.</param>
     /// <returns>True for Yes.</returns>
     /// <remarks>Virtual as TellUser.</remarks>
-    function AskUser(const pText: string): Boolean; virtual;    /// <summary>Create this page's controls (code-built, no .dfm). Called once.</summary>
+    function AskUser(const pText: string): Boolean; virtual;
+    /// <summary>Create this page's controls (code-built, no .dfm). Called once.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.OptionsFrames.TDLPageFrame.Create (DragLint.Plugin.OptionsFrames.pas)</para>
@@ -494,7 +513,14 @@ type
     function FilePartPath: string; override;
     /// <summary>Is the number another one than Load showed?</summary>
     /// <returns>True when it was changed.</returns>
-    function FilePartEdited: Boolean; override;    /// <remarks>
+    function FilePartEdited: Boolean; override;
+    /// <summary>The member the number is in.</summary>
+    /// <returns>docs.</returns>
+    function FilePartKeys: TArray<string>; override;
+    /// <summary>Shows docs.max_return_cases.</summary>
+    /// <param name="pReadable">False switches the field off.</param>
+    procedure ShowFilePart(pReadable: Boolean); override;
+    /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: DragLint.Plugin.OptionsFrames.DLNewCheck, DragLint.Plugin.OptionsFrames.DLNewGroup, DragLint.Plugin.OptionsFrames.DLNewLabel</para>
     /// <para>Overrides: DragLint.Plugin.OptionsFrames.TDLPageFrame.BuildControls</para>
@@ -654,6 +680,41 @@ constructor TDLPageFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
   BuildControls;
+  FUnread:= TUnreadStrip.CreateIn(Self, TryAgainClick);
+end;
+
+procedure TDLPageFrame.TryAgainClick(Sender: TObject);
+begin
+  ReadFilePart;
+end;
+
+procedure TDLPageFrame.TakeStamp;
+begin
+  FStamp:= TSettingsStamp.Take(FilePartPath, FilePartKeys);
+  FUnread.Tell(FStamp.WhyNotShown);
+end;
+
+procedure TDLPageFrame.ReadFilePart;
+begin
+  if FilePartPath = '' then Exit;
+  TakeStamp; { before the values, see TSettingsStamp }
+  ShowFilePart(FStamp.ShowsTheFile);
+end;
+
+procedure TDLPageFrame.FilePartSaved;
+begin
+  FFilePartAgreed:= False;
+  TakeStamp;
+end;
+
+procedure TDLPageFrame.ShowFilePart(pReadable: Boolean);
+begin
+  { no file here }
+end;
+
+function TDLPageFrame.FilePartKeys: TArray<string>;
+begin
+  Result:= nil;
 end;
 
 function TDLPageFrame.FilePartPath: string;
@@ -679,11 +740,18 @@ end;
 function TDLPageFrame.MayClose: Boolean;
 begin
   FFilePartDeclined:= False;
+  FFilePartAgreed:= False;
   if not FilePartEdited then Exit(True);
-  var Why: string:= FStamp.WhyNotToSave(FilePartPath);
-  Result:= (Why = '') or AskUser('drag-lint: a changed value cannot be saved.' + sLineBreak + sLineBreak + Why + sLineBreak + sLineBreak +
+  var Why: string;
+  var Verdict: TSaveVerdict:= FStamp.Judge(FilePartPath, Why);
+  if Verdict = svAsk then
+  begin
+    FFilePartAgreed:= AskUser('drag-lint: ' + ReplaceQuestion(Why));
+    Exit(FFilePartAgreed);
+  end;
+  Result:= (Verdict = svWrite) or AskUser('drag-lint: a changed value cannot be saved.' + sLineBreak + sLineBreak + Why + sLineBreak + sLineBreak +
     'Close without saving the values of this file? All other settings are saved. Open the page again to see the present state of the file.');
-  FFilePartDeclined:= Result and (Why <> '');
+  FFilePartDeclined:= Result and (Verdict = svRefuse);
 end;
 
 function TDLPageFrame.MayWriteFile: Boolean;
@@ -693,15 +761,17 @@ begin
     FFilePartDeclined:= False;
     Exit(False);
   end;
-  var Why: string:= FStamp.WhyNotToSave(FilePartPath);
-  Result:= Why = '';
-  if not Result then TellUser(NotSavedText(Why, 'What you typed stays on this page. Open the page again (DL Console: Reload) to see the present state.'));
+  var Why: string;
+  var Verdict: TSaveVerdict:= FStamp.Judge(FilePartPath, Why);
+  Result:= (Verdict = svWrite) or (Verdict = svAsk) and (FFilePartAgreed or AskUser(ReplaceQuestion(Why)));
+  if Verdict = svRefuse then TellUser(NotSavedText(Why, 'What you typed stays on this page. Open the page again (DL Console: Reload) to see the present state.'));
 end;
 
 procedure TDLPageFrame.Load;
 begin
   FSettings:= LoadSettings;
   LoadControls;
+  ReadFilePart;
 end;
 
 procedure TDLPageFrame.Save;
@@ -1292,12 +1362,19 @@ end;
 
 procedure TDLLinterOptionsFrame.Load;
 begin
-  inherited Load; { registry checkboxes via LoadControls }
-  FStamp:= TSettingsStamp.Take(ManifestPathForWrite); { before the read, see TSettingsStamp }
+  inherited Load; { registry checkboxes via LoadControls, then ShowFilePart }
+end;
+
+procedure TDLLinterOptionsFrame.ShowFilePart(pReadable: Boolean);
+begin
   FReadMaxReturnCases:= ReadMaxReturnCases;
   FEdMaxReturnCases.Value:= FReadMaxReturnCases;
-  FEdMaxReturnCases.Enabled:= FStamp.ShowsTheFile;
-  FGrpDocs.Caption:= if FStamp.ShowsTheFile then DOC_GROUP_CAPTION else 'Doc generation: drag-lint.json could not be read';
+  FEdMaxReturnCases.Enabled:= pReadable;
+end;
+
+function TDLLinterOptionsFrame.FilePartKeys: TArray<string>;
+begin
+  Result:= ['docs'];
 end;
 
 function TDLLinterOptionsFrame.FilePartPath: string;
@@ -1315,7 +1392,7 @@ begin
   if not MayWriteFile then Exit;
   WriteMaxReturnCases(FEdMaxReturnCases.Value);
   FReadMaxReturnCases:= FEdMaxReturnCases.Value;
-  FStamp:= TSettingsStamp.Take(ManifestPathForWrite);
+  FilePartSaved;
 end;
 
 procedure TDLLinterOptionsFrame.Save;

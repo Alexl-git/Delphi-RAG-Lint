@@ -24,7 +24,7 @@ implementation
 
 function TShop.Price(const AKey: string): Integer;
 begin
-  Result := FPrices[AKey]; // MUST-FIRE alias type
+  Result := 2 * FPrices[AKey]; // MUST-FIRE alias type
 end;
 
 function TShop.SafePrice(const AKey: string): Integer;
@@ -37,7 +37,7 @@ end;
 
 function TShop.Owner(const AKey: string): TObject;
 begin
-  Result := FOwners.Items[AKey]; // MUST-FIRE Items form
+  Fill; Result := FOwners.Items[AKey]; // MUST-FIRE Items form
 end;
 
 procedure TShop.Fill;

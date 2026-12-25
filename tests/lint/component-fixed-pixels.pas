@@ -34,7 +34,7 @@ begin
   Canvas.TextOut(ScaleValue(4), ScaleValue(2), 'x'); { (-) }
   Canvas.MoveTo(0, 1); { (-) }
   Canvas.LineTo(Width div 2, Height div 2); { (-) }
-  Canvas.Rectangle(R.Left + 3, R.Top, R.Right, R.Bottom); { (+) }
+  Canvas.Rectangle(R.Left + 12, R.Top, R.Right, R.Bottom); { (+) }
   Canvas.Draw(MulDiv(8, CurrentPPI, 96), 0, FBmp); { (-) }
   Canvas.Ellipse(0, 0, 2 * Width, Height); { (-) }
   FImages.Draw(Canvas, 0, 0, 5); { (-) }

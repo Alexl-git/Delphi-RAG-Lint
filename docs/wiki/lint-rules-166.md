@@ -36,7 +36,7 @@ risky fixer (`lint --fix --fix-rule stream-position-not-reset`).
 | `negated-condition-with-else` | style | hint | ON | file | `if not X then A else B` with one plain negation and a non-if else |
 | `rsa-key-too-short` | security | warning | ON | file | an RSA key size below 2048 (CWE-326) |
 | `fixed-cipher-iv` | security | warning | ON | file | a constant initialisation vector (CWE-329) |
-| `cookie-without-secure` | security | warning | ON | file | a cookie created without Secure / HttpOnly (CWE-614, CWE-1004) |
+| `cookie-without-secure` | security | warning | ON | file | a cookie created without Secure / HttpOnly (CWE-614, CWE-1004); a cookie that a client received (`AddServerCookie`) is not one |
 
 The two DI rules are also on the [di-container-rules](di-container-rules.md) page. Measured on copies
 of a large application's server and client indexes: the ON rules found 0.

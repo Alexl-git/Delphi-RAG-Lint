@@ -80,7 +80,18 @@ uses
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ManifestDbForProject(const AProjectFile: string; out ADb: string;
-  out AClaimants: TArray<string>): TProjectDbMatch;
+  out AClaimants: TArray<string>): TProjectDbMatch; overload;
+
+/// <summary>ManifestDbForProject for a caller that writes or offers to change the settings.</summary>
+/// <param name="AProjectFile">The .dproj.</param>
+/// <param name="ADb">The database of the one section that names the project.</param>
+/// <param name="AClaimants">The sections that claim it.</param>
+/// <param name="AUnread">Not '' = drag-lint.json could not be read (IndexJob.ReadManifestFile): the result pdmNone then says
+/// nothing about the project, and the caller must neither choose another index nor offer to register it.</param>
+/// <returns>As ManifestDbForProject.</returns>
+/// <remarks>The reason is also one line in the Messages window. Main thread not needed.</remarks>
+function ManifestDbForProject(const AProjectFile: string; out ADb: string;
+  out AClaimants: TArray<string>; out AUnread: string): TProjectDbMatch; overload;
 
 { v(project-scoped): the ordered DB list a READER should open for AEditorFile with
   AActiveProjectFile active -- the active project's section DB first, then the
@@ -153,7 +164,13 @@ function ManifestPathBesideEngine: string;
 /// <seealso cref="DragLint.Plugin.DbResolver.TryLoadManifest"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ManifestDbForFile(const AFilePath: string): string;
+function ManifestDbForFile(const AFilePath: string): string; overload;
+
+/// <summary>ManifestDbForFile for a caller that writes to the index.</summary>
+/// <param name="AFilePath">A source or project file.</param>
+/// <param name="AUnread">Not '' = drag-lint.json could not be read; the caller must not write to another index then.</param>
+/// <returns>As ManifestDbForFile.</returns>
+function ManifestDbForFile(const AFilePath: string; out AUnread: string): string; overload;
 
 { Returns the absolute path to the .dproj that owns the file currently
   active in the editor. Walks up the directory tree from the file's
@@ -395,6 +412,8 @@ uses
   , DRagLint.Core.ContextDefaults
   , DragLint.Plugin.ManifestPaths { layout v2 phase 3: every manifest lookup }
   , DragLint.Plugin.ReferenceDb
+  , DragLint.Plugin.ProcRun { GUnreadFileHook }
+  , DragLint.Plugin.SettingsStamp
   ;
 
 function ActiveProjectWriteDb(out AProjectFile, AWhy: string): string;
@@ -402,58 +421,57 @@ var
   OwnerDb  : string;
   Claimants: TArray<string>;
   Match    : TProjectDbMatch;
+  Unread   : string;
 begin
   AProjectFile:= GetActiveProjectFilePath;
   OwnerDb     := '';
+  Unread      := '';
   Match       := pdmNone;
-  if AProjectFile <> '' then Match:= ManifestDbForProject(AProjectFile, OwnerDb, Claimants);
+  if AProjectFile <> '' then Match:= ManifestDbForProject(AProjectFile, OwnerDb, Claimants, Unread);
   Result:= ReindexTargetDb(AProjectFile, Match, OwnerDb, AWhy);
+  if Unread <> '' then AWhy:= Unread;
 end; // function
 function ManifestPathBesideEngine: string;
 begin
   Result:= PluginManifestIn(ExtractFilePath(GetModuleName(HInstance))).Path;
 end;
 
-{ Loads + parses the manifest beside the BPL. Returns False when it is absent or
-  unparseable -- never raises, and never silently: the telemetry line is the only
-  place the reason survives, because a design-time package has nowhere to print.
-  Every caller treats False as "no owner could be established", which is the safe
-  reading on both the read and the write path. }
-function TryLoadManifest(out AManifest: TIndexManifest): Boolean;
-var
-  MPath  : string;
-  Content: string;
-  Located: TManifestLocation;
+{ One line in the Messages window (once per project and text) and one in the plugin log. }
+procedure TellUnread(const pPath, pUnread: string);
 begin
-  Result   := False;
-  AManifest:= Default(TIndexManifest);
-  Located  := PluginManifestIn(ExtractFilePath(GetModuleName(HInstance)));
-  MPath    := Located.Path;
-  if not TFile.Exists(MPath) then
-  begin
-    DLT('dbresolve', 'NO MANIFEST at ' + MPath);
-    Exit;
-  end;
-  try
-    Content  := TSourceFile.ReadAllText(MPath);
-    AManifest:= TManifestIO.ParseText(Content, Located.RootDir);
-    Result   := True;
-  except
-    on E: Exception do
-      DLT('dbresolve', Format('manifest UNREADABLE (%s): %s: %s', [MPath, E.ClassName, E.Message]));
-  end; // try
-end; // function
+  DLT('dbresolve', 'manifest UNREADABLE: ' + pUnread);
+  if Assigned(GUnreadFileHook) then GUnreadFileHook(pPath, 'index settings: ' + pUnread + ' No index is chosen from them until they can be read.');
+end;
+
+{ Loads + parses the manifest beside the BPL. Returns False when it is absent or
+  could not be read -- never raises, and never silently. AUnread tells the two
+  apart: '' = there is none, else why it could not be read (LOCK28). }
+function TryLoadManifest(out AManifest: TIndexManifest; out AUnread: string): Boolean;
+begin
+  var Located: TManifestLocation:= PluginManifestIn(ExtractFilePath(GetModuleName(HInstance)));
+  Result:= ReadManifestFile(Located.Path, Located.RootDir, AManifest, AUnread);
+  if AUnread <> '' then TellUnread(Located.Path, AUnread)
+  else if not Result then DLT('dbresolve', 'NO MANIFEST at ' + Located.Path);
+end;
 
 function ManifestDbForProject(const AProjectFile: string; out ADb: string;
   out AClaimants: TArray<string>): TProjectDbMatch;
+begin
+  var Unread: string:= '';
+  Result:= ManifestDbForProject(AProjectFile, ADb, AClaimants, Unread);
+end;
+
+function ManifestDbForProject(const AProjectFile: string; out ADb: string;
+  out AClaimants: TArray<string>; out AUnread: string): TProjectDbMatch;
 var
   Manifest: TIndexManifest;
 begin
+  AUnread   := '';
   ADb       := '';
   AClaimants:= nil;
   Result    := pdmNone;
   if AProjectFile = '' then Exit;
-  if not TryLoadManifest(Manifest) then Exit;
+  if not TryLoadManifest(Manifest, AUnread) then Exit;
 
   Result:= ResolveProjectDb(Manifest, AProjectFile, ADb, AClaimants);
   DLT('dbresolve', Format('project resolve: %s -> match=%d db=%s claimants=%d',
@@ -465,17 +483,25 @@ var
   Manifest: TIndexManifest;
 begin
   Result:= nil;
-  if not TryLoadManifest(Manifest) then Exit;
+  var Unread: string:= '';
+  if not TryLoadManifest(Manifest, Unread) then Exit;
   Result:= ResolveReadDbs(Manifest, AActiveProjectFile, AEditorFile);
   DLT('dbresolve', Format('read resolve: proj=%s file=%s -> %d db(s)',
                           [ExtractFileName(AActiveProjectFile), ExtractFileName(AEditorFile), Length(Result)]));
 end; // function
 
 function ManifestDbForFile(const AFilePath: string): string;
+begin
+  var Unread: string:= '';
+  Result:= ManifestDbForFile(AFilePath, Unread);
+end;
+
+function ManifestDbForFile(const AFilePath: string; out AUnread: string): string;
 var
   Manifest: TIndexManifest;
 begin
   Result:= '';
+  AUnread:= '';
   if AFilePath = '' then Exit;
 
   { v(project-scoped): when handed a PROJECT FILE, the manifest can answer
@@ -494,7 +520,8 @@ begin
   begin
     var PDb: string:= '';
     var PClaimants: TArray<string>:= nil;
-    if ManifestDbForProject(AFilePath, PDb, PClaimants) = pdmUnique then Exit(PDb);
+    if ManifestDbForProject(AFilePath, PDb, PClaimants, AUnread) = pdmUnique then Exit(PDb);
+    if AUnread <> '' then Exit;
   end;
 
   { The folder walk itself now lives in DRagLint.Index.Manifest.ResolveFolderDb.
@@ -502,7 +529,7 @@ begin
     logic the engine already had, which is how the two drifted into disagreeing
     about which section covers a file. One implementation, and it is the one the
     headless tests exercise. }
-  if not TryLoadManifest(Manifest) then Exit;
+  if not TryLoadManifest(Manifest, AUnread) then Exit;
   Result:= ResolveFolderDb(Manifest, AFilePath);
 end; // function
 
@@ -699,6 +726,15 @@ var
     ADeclined:= ADeclined + AWhy;
   end;
 
+  { LOCK28: held or damaged. The next candidate is still asked, but not in silence. }
+  procedure DeclineUnread(const AError: string);
+  begin
+    var Unread: string:= TSettingsStamp.Take(MPath, nil).WhyNotShown;
+    if Unread = '' then Unread:= MPath + ' could not be read: ' + AError;
+    Decline(Unread);
+    TellUnread(MPath, Unread);
+  end;
+
 begin
   Result   := '';
   AReason  := '';
@@ -720,6 +756,11 @@ begin
       Content:= TSourceFile.ReadAllText(MPath);
       OutDir := '';
       RootVal:= TJSONObject.ParseJSONValue(Content);
+      if (RootVal = nil) and (Content.Trim <> '') then
+      begin
+        DeclineUnread('it is not valid JSON.');
+        Continue;
+      end;
       if RootVal is TJSONObject then
       try
         IdxVal:= TJSONObject(RootVal).GetValue('indexes');
@@ -758,7 +799,7 @@ begin
       end;
       Decline(Format('outDir %s has no library-%s-D13.sqlite (nor the legacy library-%s.sqlite)', [OutDir, LibPlat, LibPlat]));
     except
-      on E: Exception do Decline(Format('%s reading %s: %s', [E.ClassName, MPath, E.Message]));
+      on E: Exception do DeclineUnread(E.Message);
     end; // try
   end; // for
 end; // function

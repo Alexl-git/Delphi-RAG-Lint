@@ -117,6 +117,7 @@ procedure InvokeReportQuestionAt(Sender: TObject; pIndex: Integer);
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
   , System.Generics.Collections
@@ -383,20 +384,13 @@ begin
 end;
 
 function ReadFirstLine(const pFile: string): string;
-var
-  R: TStreamReader;
 begin
   Result:= '';
   if not FileExists(pFile) then Exit;
   try
-    R:= TStreamReader.Create(pFile, TEncoding.ANSI, False);
-    try
-      Result:= R.ReadLine;
-    finally
-      R.Free;
-    end;
+    Result:= TSourceFile.ReadAllText(pFile, TEncoding.ANSI).Split([#10], 2)[0].TrimRight;
   except
-    on EStreamError do Result:= ''; { an unreadable DFM only means no rewrite }
+    on EInOutError do Result:= ''; { an unreadable DFM only means no rewrite }
     on EEncodingError do Result:= '';
   end;
 end;
