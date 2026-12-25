@@ -84,6 +84,7 @@ uses
   , DRagLint.CLI.ConsumerDbs { ResolveConsumerDbs + platform detection + project index auto-create (v1511 SPLIT) }
   , DRagLint.CLI.Export { export / top / import-log / query hints verbs (v1511 SPLIT) }
   , DRagLint.CLI.Wiring { wiring / implementors / impact / surface verbs (v1511 SPLIT) }
+  , DRagLint.CLI.GroupQuery { find-callers --group }
   , DRagLint.CLI.Support;
 function ResolveFrameworkContextDb(const AArgs: TArgs; const APathsToScan: TArray<string>): string; forward;
 
@@ -2336,6 +2337,7 @@ begin
     if Hint <> '' then Writeln(Hint);
     Exit(2);
   end;
+  if AArgs.UsagesGroup <> '' then Exit(DoQueryInGroup(AArgs));
   if not ExplicitDbsExist(AArgs, 'query') then Exit(2);
   // v0.57 Task 8: text-content search routes to its own handler.
   if AArgs.TextQuery <> '' then Exit(DoQueryText(AArgs));
@@ -3601,9 +3603,13 @@ begin
   if Scope <> usSymbol then QueryName:= Copy(QueryName, LastDelimiter('.', QueryName) + 1, MaxInt);
   var GroupNote: string;
   var ScanDbs: TArray<string>:= UsageScopeDbs(Scope, PathsToScan, AArgs.UsagesGroup, AArgs.CheckPlatform, GroupNote);
-  if GroupNote <> '' then Writeln(ErrOutput, 'usages: NOTE -- ', GroupNote);
+  if GroupNote <> '' then
+  begin
+    Writeln(ErrOutput, 'usages: NOTE -- ', GroupNote);
+    ScopeNote:= GroupNote; { a wide scope has no other note: the document says what it could not read, as the LSP does }
+  end;
   { The bare-name answer is the historical one: its note goes in the document, not on stderr. }
-  if (ScopeNote <> '') and HasPosition then Writeln(ErrOutput, 'usages: NOTE -- ', ScopeNote);
+  if (ScopeNote <> '') and HasPosition and (GroupNote = '') then Writeln(ErrOutput, 'usages: NOTE -- ', ScopeNote);
 
   JRoot:= TJSONObject.Create;
   JDecls := TJSONArray.Create; JReads := TJSONArray.Create;

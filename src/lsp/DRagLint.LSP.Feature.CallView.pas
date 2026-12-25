@@ -9,6 +9,8 @@ unit DRagLint.LSP.Feature.CallView;
   callViewLevel {file, db, id, name, direction: "callers" | "callees"}: one more level of the tree. "gone": true when the
                 index was rebuilt and no longer knows the symbol.
   callViewUses  {file, db, id, name}: every use.
+  callViewGroup {file, db, id, name, group}: its callers in every project of the group. callView names the group ("group") when
+                the manifest has one with this project; asked when the user opens it, it reads every index of the group.
   callViewReach {file, db, id, name}: form events and tests that reach it, changed files. Both can be slower than the first
                 answer; the client asks them after it, one at a time, so that a hover gets its turn between them. *)
 
@@ -24,7 +26,7 @@ type
   TLspCallViewFeature = class(TLspFeature)
   public
     /// <summary>The methods this feature answers.</summary>
-    /// <returns>callView, callViewLevel, callViewUses, callViewReach.</returns>
+    /// <returns>callView, callViewLevel, callViewUses, callViewReach, callViewGroup.</returns>
     class function Methods: TArray<string>; override;
     /// <summary>Advertises nothing: only our own clients ask.</summary>
     /// <param name="ACaps">initialize.result.capabilities under construction.</param>
@@ -42,16 +44,24 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.Classes,
   DRagLint.Core.Encoding,
   DRagLint.Core.Interfaces,
   DRagLint.Core.LiveDocs,
-  DRagLint.Query.CallView;
+  DRagLint.Index.Manifest,
+  DRagLint.Index.ProjectGroup,
+  DRagLint.Query.CallView,
+  DRagLint.Query.GroupCallers,
+  DRagLint.Storage.SQLite;
 
 const
   VIEW_METHOD = 'draglint/callView';
   LEVEL_METHOD = 'draglint/callViewLevel';
   USES_METHOD = 'draglint/callViewUses';
   REACH_METHOD = 'draglint/callViewReach';
+  GROUP_METHOD = 'draglint/callViewGroup';
+  { the view asks at each rest of the cursor; the manifest is read again after this time }
+  GROUP_NAME_MS = 10000;
   { the server's index of one file that no project owns: it cannot say who calls anything }
   SINGLE_FILE_INDEX = 'drag-lint-lsp-ephem-';
 
@@ -76,6 +86,53 @@ begin
   Result:= CallViewSubjectOf(AStores, AParams.GetValue<string>('db', ''), AParams.GetValue<Int64>('id', 0), AParams.GetValue<string>('name', ''));
 end;
 
+var
+  { the last index asked about, and its group }
+  GroupDb: string;
+  GroupName: string;
+  GroupReadAt: UInt64;
+
+function GroupNameOf(const AHome: ISymbolStore): string;
+begin
+  if AHome = nil then
+    Exit('');
+  if (GroupReadAt = 0) or not SameText(GroupDb, AHome.DbPath) or (TThread.GetTickCount64 - GroupReadAt > GROUP_NAME_MS) then
+  begin
+    var Manifest: TIndexManifest;
+    GroupName:= if LoadGroupManifest('', Manifest) = '' then GroupOfIndex(Manifest, AHome.DbPath) else '';
+    GroupDb:= AHome.DbPath;
+    GroupReadAt:= TThread.GetTickCount64;
+  end;
+  Result:= GroupName;
+end;
+
+{ nil: the manifest has no such group, or no index knows the row any more. }
+function GroupResult(const AStores: TArray<ISymbolStore>; const AParams: TJSONObject): TJSONObject;
+begin
+  var Manifest: TIndexManifest;
+  if LoadGroupManifest('', Manifest) <> '' then
+    Exit(nil);
+  var Group:= ResolveProjectGroup(Manifest, AParams.GetValue<string>('group', ''), '', '');
+  if Group.Error <> '' then
+    Exit(nil);
+  var Stores:= AStores;
+  { a row of another project of the group }
+  var Db:= AParams.GetValue<string>('db', '');
+  for var Member in Group.Members do
+    if (Member.DbPath <> '') and SameText(Member.DbPath, Db) and TFile.Exists(Db) then
+      Stores:= Stores + [TSQLiteSymbolStore.Create(Db, {AReadOnly=}True) as ISymbolStore];
+  var Subject:= RowSubject(Stores, AParams);
+  if Subject.State <> cvsFound then
+    Exit(nil);
+  Result:= GroupCallersToView(BuildGroupCallers(Group, QuestionAbout(Subject), nil));
+end;
+
+function GoneResult: TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('gone', TJSONTrue.Create);
+end;
+
 function ViewResult(const ACtx: ILspServerContext; const AStores: TArray<ISymbolStore>; const AFile: string; const AParams: TJSONObject): TJSONObject;
 begin
   var Subject: TCallViewSubject;
@@ -92,6 +149,9 @@ begin
     Subject:= CallViewSubjectAt(AStores, AFile, ACtx.IdentifierAtPosition(AFile, Line, Col), Line + 1, Col + 1);
   end;
   Result:= CallViewAnswer(AStores, Subject);
+  var Group:= GroupNameOf(Subject.Home);
+  if Group <> '' then
+    Result.AddPair('group', Group);
   Result.AddPair('fileChanged', TJSONBool.Create(CallViewFileChanged(Subject.Home, AFile)));
   Result.AddPair('unsaved', TJSONBool.Create(HasUnsavedText(AFile)));
 end;
@@ -100,10 +160,7 @@ function RowResult(const AStores: TArray<ISymbolStore>; const AMethod: string; c
 begin
   var Subject:= RowSubject(AStores, AParams);
   if Subject.State <> cvsFound then
-  begin
-    Result:= TJSONObject.Create;
-    Result.AddPair('gone', TJSONTrue.Create);
-  end
+    Result:= GoneResult
   else if AMethod = USES_METHOD then
     Result:= CallViewUses(Subject)
   else if AMethod = REACH_METHOD then
@@ -114,7 +171,7 @@ end;
 
 class function TLspCallViewFeature.Methods: TArray<string>;
 begin
-  Result:= [VIEW_METHOD, LEVEL_METHOD, USES_METHOD, REACH_METHOD];
+  Result:= [VIEW_METHOD, LEVEL_METHOD, USES_METHOD, REACH_METHOD, GROUP_METHOD];
 end;
 
 class procedure TLspCallViewFeature.AddCapabilities(ACaps: TJSONObject);
@@ -136,6 +193,12 @@ begin
   end
   else if AMethod = VIEW_METHOD then
     Answer:= ViewResult(ACtx, Stores, FileName, AParams)
+  else if AMethod = GROUP_METHOD then
+  begin
+    Answer:= GroupResult(Stores, AParams);
+    if Answer = nil then
+      Answer:= GoneResult;
+  end
   else
     Answer:= RowResult(Stores, AMethod, AParams);
   ACtx.Reply(AId, Answer);

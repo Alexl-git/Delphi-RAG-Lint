@@ -278,6 +278,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 | Which unit declares `X`? | `drag-lint find-unit --name X --in <U.pas> --db <db>` |
 | Where is `X`, what is its signature? | `drag-lint query --name X --db <db>` |
 | Who calls `X`? | `drag-lint query find-callers --name X --db <db>` |
+| Who calls `X` in all my projects? | `drag-lint query find-callers --qname Unit.X --group all` |
 | Change `X` without reading the file | `drag-lint context --task "modify <Unit.TType.X>" --db <db> --format markdown` |
 | Is unit `U` part of project `P`? | `drag-lint query --name U --db <P.sqlite> --exact` |
 | What are the members of a type? | `drag-lint surface --qname <Unit.TType> --db <db>` |
@@ -1557,7 +1558,7 @@ CLI-only verbs).
 | `get_symbol_doc` | Structured DocInsight comment for a qualified symbol -- summary, params, returns, exceptions, since, deprecated, raw block; a method without a text of its own answers with that of the nearest base (`doc_source` = `inherited`, `inherited_from`); `project_notes` + `conditional_divergence` when the loaded indexes compile the unit differently |
 | `find_by_doc_tag` | Symbols tagged `deprecated`, or carrying a `since` annotation |
 | `find_undocumented` | Symbols with no doc comment; filter by `kind` / `public_only` |
-| `get_impact` | Transitive blast radius of a symbol: callers/units affected, per depth level |
+| `get_impact` | Transitive blast radius of a symbol: callers/units affected, per depth level; `group` asks several projects at once, and so it does for `find_callers` (2.8) |
 | `get_neighbors` | Call-graph neighbourhood of a symbol within 1..3 hops (callers and callees), capped at 200 rows with the omitted count stated |
 | `shortest_path` | Fewest-hop call path from one routine to another (`from` / `to`, bare or qualified; `max_depth` 1..20, `calls_only`): the same path as `call-path --json`, `found` false with an empty path when none exists |
 | `god_nodes` | The god nodes: the routines (`level` unit: the units) whose degree is far above the rest, most connected first, with fan-in, fan-out and role; `limit` 1..200, `omitted` stated: the rows of `report --json` |

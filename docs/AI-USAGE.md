@@ -77,6 +77,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 | Which unit declares `X`? | `drag-lint find-unit --name X --in <U.pas> --db <db>` |
 | Where is `X`, what is its signature? | `drag-lint query --name X --db <db>` |
 | Who calls `X`? | `drag-lint query find-callers --name X --db <db>` |
+| Who calls `X` in all my projects? | `drag-lint query find-callers --qname Unit.X --group all` (`X` may be an RTL / VCL routine; or a group of the manifest, or a .groupproj; 2.8) |
 | Change `X` without reading the file | `drag-lint context --task "modify <Unit.TType.X>" --db <db> --format markdown` |
 | Is unit `U` part of project `P`? | `drag-lint query --name U --db <P.sqlite> --exact` |
 | What are the members of a type? | `drag-lint surface --qname <Unit.TType> --db <db>` |
@@ -1744,7 +1745,7 @@ of the CLI -- exactly **44 tools**:
 | `find_by_doc_tag` | symbols carrying a given doc tag |
 | `find_undocumented` | public symbols with no doc comment |
 | `get_symbol_doc` | doc comment for a symbol; a method without a text of its own answers with that of the nearest base (`doc_source` = `inherited`, `inherited_from`); `project_notes` + `conditional_divergence` when the loaded indexes compile its unit differently |
-| `get_impact` | transitive caller impact |
+| `get_impact` | transitive caller impact; `group` (a group of the manifest, a .groupproj, or `all`) asks several projects at once, as `impact --group`; `find_callers` takes the same `group` (2.8) |
 | `get_neighbors` | call-graph neighbourhood within 1..3 hops (callers + callees), <= 200 rows, omitted count stated |
 | `shortest_path` | fewest-hop call path from `from` to `to` (same walk and answer as `call-path --json`); `found` false = no path within `max_depth` |
 | `get_exception_facts` | raise / re-raise / handler sites with their exception type, by routine (`target`) or type (`name`); same JSON as `exception-facts --json` |

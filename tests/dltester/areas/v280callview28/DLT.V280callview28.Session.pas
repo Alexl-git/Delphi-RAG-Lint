@@ -49,6 +49,8 @@ type
     [Test] procedure Ambiguous_Candidates;
     /// <summary>A level is asked for once, when it is opened; a routine above itself has none.</summary>
     [Test] procedure Expand_OneLevel;
+    /// <summary>A project in a group: a branch that asks when it is opened, rows with their projects, and what could not answer.</summary>
+    [Test] procedure Group_AskedWhenOpened;
     /// <summary>A row the rebuilt index does not know says so.</summary>
     [Test] procedure Expand_Gone;
     /// <summary>Changed file, unsaved text, changed files, a search cut short.</summary>
@@ -280,6 +282,27 @@ begin
   FSession.Expand(Node.Children[1]);
   FEngine.Answer('callViewLevel', NO_ROWS);
   Assert.AreEqual('Callers: none found in this index', Node.Children[1].Children[0].Text);
+end;
+
+procedure TDLTV280CallView28SessionTest.Group_AskedWhenOpened;
+begin
+  ShowMiddle;
+  Assert.IsNull(Section(csGroup), 'the manifest has no group with this project');
+  FSession.Refresh;
+  Pass(1);
+  FEngine.Answer('callView', MIDDLE.Substring(0, MIDDLE.Length - 1) + ',"group":"app"}');
+  var Node:= Section(csGroup);
+  Assert.AreEqual('Callers in all projects of the group app ...', Node.Text);
+  Assert.AreEqual(0, FEngine.Count('callViewGroup'));
+  FSession.Expand(Node);
+  Assert.Contains(FEngine.LastParams('callViewGroup'), '"id":7,"name":"uCore.Middle","group":"app"');
+  FEngine.Answer('callViewGroup', '{"group":"app","total":1,"unbound":0,"notes":["Late [project]: NOT INDEXED"],"rows":[{"name":"uSrv.Run","id":5,'
+    + '"db":"s.sqlite","file":"C:\\w\\uSrv.pas","line":4,"how":"call","sure":true,"via":"","sites":1,"indexes":["Server","Tool"]}]}');
+  Assert.AreEqual('Callers in all projects of the group (1)', Node.Text);
+  Assert.AreEqual('uSrv.Run (in Server, Tool)   uSrv.pas:4', Node.Children[0].Text);
+  Assert.AreEqual('Incomplete: Late [project]: NOT INDEXED', Node.Children[1].Text);
+  FSession.Expand(Node.Children[0]);
+  Assert.Contains(FEngine.LastParams('callViewGroup'), '"db":"s.sqlite","id":5');
 end;
 
 procedure TDLTV280CallView28SessionTest.Expand_Gone;

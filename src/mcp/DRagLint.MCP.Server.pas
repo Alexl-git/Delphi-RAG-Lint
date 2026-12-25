@@ -635,6 +635,7 @@ uses
 , DRagLint.Query.HappensBefore { check_init (1.52 HBSOLVER): CheckInit, the solver }
   , DRagLint.Query.Callers   { Gitea #31: the CLI's resolved callers and name filters }
   , DRagLint.Index.Freshness { Gitea #34: the freshness note of the store a tool reads }
+  , DRagLint.Query.GroupMcp { find_callers / get_impact with group }
   , DRagLint.Query.UsageScope { find_usages (1.52 FUSCOPE): the four scopes, shared with the CLI and the LSP }
   , DRagLint.Query.CallPath { shortest_path (1.69 GRAPHIFY-5): the call-path walk, shared with the CLI }
   , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file another program holds is named in the answer }
@@ -1043,6 +1044,7 @@ begin
         + 'source lines.',
       '{"type":"object","properties":{' + '"name":{"type":"string","description":"Callee/handler name"},'
         + '"context":{"type":"integer","description":"Number of surrounding source lines to include (optional, default 0)"},'
+        + '"group":{"type":"string","description":"Optional: ask several projects at once: a group of the manifest (indexes.groups), a .groupproj, or all; the answer names the index of each row and every index that could not answer (CLI --group)"},'
         + '"receiver_type":{"type":"string","description":"Optional: keep only the call sites whose receiver''s static type matches this type name, qualified name or * / ? mask (case-insensitive), like query find-callers --receiver-type"},'
         + '"dl_only":{"type":"boolean","description":"Optional: answer from the reproducible DL edges alone, hiding call edges bound from DelphiLSP type facts (CLI --dl-only)"},'
         + '"calls_only":{"type":"boolean","description":"Optional: list calls only, without address-of sites, [callback] rows and .dfm bindings (CLI --calls-only); no effect with receiver_type"}' + '},"required":["name"],"additionalProperties":false}'
@@ -1091,6 +1093,7 @@ begin
         + 'refs table. Input: qualified name (last segment used for lookup) and ' + 'optional depth (default 3).',
       '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
         + '"depth":{"type":"integer","description":"Maximum recursion depth (optional, default 3)"},'
+        + '"group":{"type":"string","description":"Optional: ask several projects at once: a group of the manifest (indexes.groups), a .groupproj, or all; the answer names the index of each row and every index that could not answer (CLI --group)"},'
         + '"dl_only":{"type":"boolean","description":"Optional: answer from the reproducible DL edges alone, hiding call edges bound from DelphiLSP type facts (CLI --dl-only)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"required":["qname"]}'));
 
@@ -1874,6 +1877,8 @@ begin
       Symbols:= FindSymbolsInAll(Name, QName, FIND_SYMBOL_FUZZY_CAP, SymFiles); { v151 SERVE: every served DB }
       ResultText:= FormatSymbols(Symbols, SymFiles);
     end // if
+    else if ((ToolName = 'find_callers') or (ToolName = 'get_impact')) and (Args.GetValue<string>('group', '') <> '') then
+      ResultText:= GroupToolText(ToolName, Args)
     else if ToolName = 'find_callers' then
     begin
       if FStore = nil then

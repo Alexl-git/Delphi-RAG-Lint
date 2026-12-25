@@ -210,6 +210,16 @@ type
     Studio: string;
   end; // record
 
+  /// <summary>A named set of sections that one question can be asked over: a client, its server and their tools.</summary>
+  /// <remarks>Manifest key "indexes.groups": {"app": ["Client", "Server"]}. A name that is no section is kept: the question that reads
+  /// the group says so (DRagLint.Index.ProjectGroup), and indexing is not stopped by it.</remarks>
+  TIndexGroup = record
+    /// <summary>The name `--group` takes.</summary>
+    Name: string;
+    /// <summary>Section names.</summary>
+    Sections: TArray<string>;
+  end;
+
   /// <summary>Complete parsed and merged manifest for a drag-lint installation.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -242,6 +252,8 @@ type
     Docs: TDocSettings;
     /// <summary>Ordered list of index sections.</summary>
     Sections: TArray<TIndexSection>;
+    /// <summary>The named project groups, in file order. They belong to the "indexes" block and come from the same file as Sections.</summary>
+    Groups: TArray<TIndexGroup>;
     /// <summary>Why TManifestIO.Load could not parse a config file it found, as
     /// '&lt;file&gt;: &lt;message&gt;' (several joined by '; '); '' when every file
     /// it found parsed. Never set by ParseText/ParseTextEx, which raise instead.</summary>
@@ -1606,6 +1618,21 @@ end;
 {  TManifestIO.ParseTextEx                                                 }
 { ---------------------------------------------------------------------- }
 
+function ParseGroups(const pGroups: TJSONObject): TArray<TIndexGroup>;
+begin
+  Result:= nil;
+  if pGroups = nil then
+    Exit;
+  for var Pair in pGroups do
+  begin
+    var Group: TIndexGroup;
+    Group.Name:= Pair.JsonString.Value;
+    var Names:= GetManifestArray(pGroups, Group.Name, 'indexes.groups');
+    Group.Sections:= if Names = nil then nil else JsonStrArr(Names);
+    Result:= Result + [Group];
+  end;
+end;
+
 class function TManifestIO.ParseTextEx(const AJson, ARootDir: string; out ASettingsKeys: TSettingsKeySet): TIndexManifest;
 var
   RootVal  : TJSONValue ;
@@ -1788,6 +1815,7 @@ begin
         for I:= 0 to JSections.Count - 1 do
           if JSections.Items[I] is TJSONObject then Result.Sections[I]:= ParseSection(TJSONObject(JSections.Items[I]), Format('indexes.sections[%d]', [I]));
       end;
+      Result.Groups:= ParseGroups(GetManifestObject(JIndexes, 'groups', 'indexes'));
     end; // if
     if Result.OutDir = '' then Result.OutDir:= TInstalledLayout.DefaultOutDir(ARootDir);
   finally
@@ -2262,6 +2290,7 @@ begin
       Result.OutDir       := LocalManifest.OutDir;
       Result.GlobalExclude:= LocalManifest.GlobalExclude;
       Result.Sections     := LocalManifest.Sections;
+      Result.Groups       := LocalManifest.Groups;
       { Once per process tree: index --all --jobs sets SHADOW_NOTED_ENV before it spawns its
         workers, which reload this same pair of files. }
       if IsConsole and (GetEnvironmentVariable(SHADOW_NOTED_ENV) = '') and FirstLoadWarning('shadow:' + LocalPath) then
@@ -2528,6 +2557,18 @@ begin
     if Sec.LibraryResolve then JSecObj.AddPair('libraryResolve', TJSONBool.Create(True));
     if Sec.Studio <> '' then JSecObj.AddPair('studio', Sec.Studio);
   end; // for
+
+  if AManifest.Groups <> nil then
+  begin
+    var JGroups:= TJSONObject.Create;
+    JIndexes.AddPair('groups', JGroups);
+    for var Group in AManifest.Groups do
+    begin
+      var JNames:= TJSONArray.Create;
+      for S in Group.Sections do JNames.Add(S);
+      JGroups.AddPair(Group.Name, JNames);
+    end;
+  end;
 end; // function
 
 { ---------------------------------------------------------------------- }

@@ -44,6 +44,8 @@ type
   TCallViewSection = (
     /// <summary>Who calls, reads or writes it.</summary>
     csCallers,
+    /// <summary>Who calls, reads or writes it in every project of the group; only when the manifest has a group with this project.</summary>
+    csGroup,
     /// <summary>What it calls.</summary>
     csCallees,
     /// <summary>Every place it is named at.</summary>
@@ -95,6 +97,8 @@ type
     Via: string;
     /// <summary>The number of places.</summary>
     Sites: Integer;
+    /// <summary>In a group: the projects that hold the caller; else ''.</summary>
+    Projects: string;
   end;
 
   /// <summary>A node of the tree. Owns its children.</summary>
@@ -188,6 +192,7 @@ type
     FSubject: TCallViewRow;
     FSubjectFile: string;
     FStamp: string;
+    FGroup: string;
     FOpenedFile: string;
     FOpenedLine: Integer;
     procedure Changed(pNode: TCallViewNode);
@@ -265,9 +270,13 @@ const
   LEVEL_METHOD = 'draglint/callViewLevel';
   USES_METHOD = 'draglint/callViewUses';
   REACH_METHOD = 'draglint/callViewReach';
+  GROUP_METHOD = 'draglint/callViewGroup';
+  { a branch whose rows have callers or callees of their own }
+  TREE_SECTIONS = [csCallers, csGroup, csCallees];
+  CALLER_SECTIONS = [csCallers, csGroup];
   RETRY_MS = 500;
-  SECTION_TITLES: array[TCallViewSection] of string = ('Callers', 'Calls', 'Used at', 'Form events that reach it', 'Tests that reach it');
-  EMPTY_TITLES: array[TCallViewSection] of string = ('Callers: none found in this index', 'Calls: nothing',
+  SECTION_TITLES: array[TCallViewSection] of string = ('Callers', 'Callers in all projects of the group', 'Calls', 'Used at', 'Form events that reach it', 'Tests that reach it');
+  EMPTY_TITLES: array[TCallViewSection] of string = ('Callers: none found in this index', 'Callers in all projects of the group: none found', 'Calls: nothing',
     'Used at: nowhere in this index', 'Form events that reach it: none found', 'Tests that reach it: none found');
   GAP = '   ';
   HOW_ADDRESS = 'address';
@@ -296,7 +305,7 @@ begin
     var Hops:= StrToIntDef(pRow.Via, 0);
     Exit(if Hops = 0 then 'directly' else Counted(Hops, 'call away', 'calls away'));
   end;
-  if (pRow.How = HOW_ADDRESS) and (pSection <> csCallers) then
+  if (pRow.How = HOW_ADDRESS) and (pSection not in CALLER_SECTIONS) then
     Exit('only its address is taken');
   var At: Integer:= IndexStr(pRow.How, HOW_NAMES);
   Result:= if At < 0 then pRow.How else HOW_TEXTS[At];
@@ -316,6 +325,8 @@ begin
     Parts:= Parts + ['through ' + pRow.Via];
   if not pRow.Sure then
     Parts:= Parts + ['possible, one of several targets'];
+  if pRow.Projects <> '' then
+    Parts:= Parts + ['in ' + pRow.Projects];
   var Details: string:= string.Join(', ', Parts);
   Result:= pRow.Name + (if Details = '' then '' else ' (' + Details + ')') + GAP + PlaceText(pRow);
 end;
@@ -331,6 +342,11 @@ begin
   Result.Sure:= pObject.GetValue<Boolean>('sure', True);
   Result.Via:= pObject.GetValue<string>('via', '');
   Result.Sites:= pObject.GetValue<Integer>('sites', 1);
+  Result.Projects:= '';
+  var Indexes:= pObject.FindValue('indexes');
+  if Indexes is TJSONArray then
+    for var Item in TJSONArray(Indexes) do
+      Result.Projects:= Result.Projects + (if Result.Projects = '' then '' else ', ') + Item.Value;
 end;
 
 function SameSymbol(const pLeft, pRight: TCallViewRow): Boolean;
@@ -407,7 +423,7 @@ begin
     begin
       var Child:= pNode.AddChild(cnRow);
       Child.SetRow(ReadRow(Item));
-      if (pNode.Section in [csCallers, csCallees]) and (Child.Row.Id > 0) then
+      if (pNode.Section in TREE_SECTIONS) and (Child.Row.Id > 0) then
       begin
         if Child.IsRecursive or SameSymbol(Child.Row, pSubject) then
           Child.SetText(Child.Text + GAP + '(calls itself in a circle)')
@@ -420,8 +436,12 @@ begin
     pNode.AddMessage(Format('%d more are not shown', [pNode.FTotal - pNode.Children.Count]));
   var Unbound:= pList.GetValue<Integer>('unbound', 0);
   if Unbound > 0 then
-    pNode.AddMessage(if pNode.Section = csCallers then Counted(Unbound, 'call of this name', 'calls of this name') + ' could not be tied to a routine'
+    pNode.AddMessage(if pNode.Section in CALLER_SECTIONS then Counted(Unbound, 'call of this name', 'calls of this name') + ' could not be tied to a routine'
       else Counted(Unbound, 'call', 'calls') + ' could not be tied to a routine');
+  var Notes:= pList.FindValue('notes');
+  if Notes is TJSONArray then
+    for var Note in TJSONArray(Notes) do
+      pNode.AddMessage('Incomplete: ' + Note.Value);
   if pNode.Kind <> cnSection then
   begin
     if pNode.Children.Count = 0 then
@@ -749,6 +769,7 @@ begin
     Exit; { the cursor moved inside the same routine: the tree stays as the user opened it }
   end;
   FStamp:= Stamp;
+  FGroup:= pAnswer.GetValue<string>('group', '');
   ShowNothing(Subject.Name + Json.GetValue<string>('signature', '') + GAP + Json.GetValue<string>('kind', '') + ', ' + PlaceText(Subject), '');
   FSubject:= Subject;
   FSubjectFile:= FAsked.FileName;
@@ -759,11 +780,19 @@ begin
     begin
       Continue; { a type has no callers, a variable calls nothing }
     end;
+    if (Section = csGroup) and ((FGroup = '') or not Assigned(pAnswer.FindValue('callers'))) then
+      Continue;
     var Node:= TCallViewNode.Create(cnSection, Section, nil);
     FNodes.Add(Node);
     if Section in [csCallers, csCallees] then
     begin
       FillNode(Node, List, FSubject)
+    end
+    else if Section = csGroup then
+    begin
+      { reads every index of the group: asked when the user opens it }
+      Node.FLoad:= clClosed;
+      Node.SetText(Format('%s %s ...', [SECTION_TITLES[Section], FGroup]));
     end
     else
     begin
@@ -856,10 +885,13 @@ end;
 procedure TCallViewSession.AskLevel(pNode: TCallViewNode);
 begin
   var Id:= 0;
-  var Params:= RowParams(pNode.Row);
+  var Params:= RowParams(if pNode.Kind = cnSection then FSubject else pNode.Row);
   try
-    Params.AddPair('direction', if pNode.Section = csCallees then 'callees' else 'callers');
-    Id:= if not FEngine.Ready then 0 else FEngine.Send(LEVEL_METHOD, Params, procedure(pAnswer: TJSONValue)
+    if pNode.Section = csGroup then
+      Params.AddPair('group', FGroup)
+    else
+      Params.AddPair('direction', if pNode.Section = csCallees then 'callees' else 'callers');
+    Id:= if not FEngine.Ready then 0 else FEngine.Send(if pNode.Section = csGroup then GROUP_METHOD else LEVEL_METHOD, Params, procedure(pAnswer: TJSONValue)
       begin
         FLevels.Remove(Id);
         if Assigned(pAnswer) and not pAnswer.GetValue<Boolean>('gone', False) then
