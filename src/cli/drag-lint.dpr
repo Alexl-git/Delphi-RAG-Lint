@@ -859,6 +859,7 @@ uses
   DRagLint.Doc.Harvest in '..\doc\DRagLint.Doc.Harvest.pas',
   DRagLint.Doc.Regions in '..\doc\DRagLint.Doc.Regions.pas',
   DRagLint.Doc.SharedFacts in '..\doc\DRagLint.Doc.SharedFacts.pas',
+  DRagLint.Doc.BareCalls in '..\doc\DRagLint.Doc.BareCalls.pas',
   DRagLint.Doc.ProjectTags in '..\doc\DRagLint.Doc.ProjectTags.pas',
   DRagLint.Doc.SharedWiring in '..\doc\DRagLint.Doc.SharedWiring.pas',
   DRagLint.Doc.Strip in '..\doc\DRagLint.Doc.Strip.pas',
