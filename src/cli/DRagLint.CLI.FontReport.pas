@@ -251,6 +251,7 @@ function FontJson(const pFont: TFontRow): TJSONObject;
 begin
   Result:= TJSONObject.Create;
   Result.AddPair('name', pFont.Name).AddPair('units', TJSONNumber.Create(pFont.Units)).AddPair('places', TJSONNumber.Create(Length(pFont.PlaceNos)));
+  Result.AddPair('origin', pFont.OriginKey).AddPair('origin_text', pFont.Origin);
   Result.AddPair('installed', TJSONBool.Create(pFont.Installed)).AddPair('substitute', pFont.Substitute);
   Result.AddPair('alike', TextsJson(pFont.Alike)).AddPair('one_place', TJSONBool.Create(Length(pFont.PlaceNos) = 1));
   var Sizes:= TJSONArray.Create;
@@ -336,10 +337,10 @@ begin
     SB.AppendFormat('read: %d code file(s), %d form(s), %d of them binary', [pReport.UnitsRead, pReport.FormsRead, pReport.BinaryForms]).AppendLine;
     SB.AppendFormat('fonts: %d   places: %d   units: %d', [Length(pReport.Fonts), pReport.CountOf(fpkNamed), Length(pReport.Units)]).AppendLine;
     SB.AppendLine('(only places that set a font are counted; a control that takes the font of its parent or ancestor form is not one)').AppendLine;
-    SB.AppendLine(' units places  font').AppendLine;
+    SB.AppendLine(' units places  font                              comes from').AppendLine;
     for var Font in pReport.Fonts do
     begin
-      SB.AppendFormat('%6d %6d  %s%s', [Font.Units, Length(Font.PlaceNos), Font.Name, FontMarks(Font)]).AppendLine;
+      SB.AppendFormat('%6d %6d  %-32s  %s%s', [Font.Units, Length(Font.PlaceNos), Font.Name, Font.Origin, FontMarks(Font)]).AppendLine;
       SB.Append(' ', 15).Append('size style: ').AppendLine(SizesLine(Font));  { 15: the two number columns above }
       if pPlaces then
         for var No in Font.PlaceNos do
