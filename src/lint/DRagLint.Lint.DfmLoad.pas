@@ -444,6 +444,18 @@ var
     Result:= (ASym.Id = ARow.SymbolId) and (ASym.Kind = skClass);
   end;
 
+  { 2.8: AWanted names another class than the one the index bound: `TGrid = class(Vcl.Grids.TGrid)` is bound to itself, and
+    `TNames = class(Vcl.Grids.TGrid)` to a TGrid of the project, for the index does not hold the library class. }
+  function IsMisbound(const AWanted: string; const ASym: TSymbol): Boolean;
+  begin
+    if ANode.Store <> FStore then Exit(False);
+    if ASym.Id = ANode.Sym.Id then Exit(True);
+    var Dot: Integer:= LastDelimiter('.', AWanted);
+    if Dot = 0 then Exit(False);
+    var Owner: TSymbol:= ANode.Store.GetSymbolById(ASym.ParentId);
+    Result:= (Owner.Kind = skUnit) and not TUsesText.SameUnit(Copy(AWanted, 1, Dot - 1), Owner.Name);
+  end;
+
 begin
   Rows:= nil;
   Next:= 0;
@@ -457,9 +469,12 @@ begin
       At  := if Rows = nil then -1 else 0;
     end;
     ANode.Broken:= True;
-    if At < 0 then Exit;
+    { 2.8: the index keeps no row for a class it bound to itself: such a parent is looked up by its written name. }
+    if (At < 0) and (ANode.Store <> FStore) then Exit;
+    var Row: TTypeAncestor:= Default(TTypeAncestor);
+    if At >= 0 then Row:= Rows[At];
+    if At < 0 then Row.Name:= Wanted;
     Next:= At + 1;
-    var Row: TTypeAncestor:= Rows[At];
     var P  : TClassNode:= nil;
     var Sym: TSymbol;
     var IsNew: Boolean:= False;
@@ -467,6 +482,10 @@ begin
     begin
       ANode.Broken:= not SameText(Row.Kind, 'interface');   { class(IFoo): the class part is TObject }
       if not ANode.Broken or not ParentSym(Row, Sym) then Exit;
+    end;
+    if Row.Resolved and IsMisbound(Wanted, Sym) then P:= ClassSeen(Wanted, UnitsOf(ANode.Store, ANode.Sym.FileId))
+    else if Row.Resolved then
+    begin
       IsNew:= not FNodes.TryGetValue(KeyOf(ANode.Store, Sym.Id), P);
       if IsNew then P:= NewNode(ANode.Store, Sym);
     end

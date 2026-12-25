@@ -112,6 +112,7 @@ type
     [TestCase('type: field nested in its dataset', 'dfm-control-field-type-mismatch,uNested.dfm,47')]
     [TestCase('required: field nested in its dataset', 'dfm-required-field-without-control,uNested.dfm,20')]
     [TestCase('declared property: ancestors in the library, an interposer class', 'dfm-property-not-declared,uInterposer.dfm,8-12')]
+    [TestCase('declared property: an unknown one on the interposer itself', 'dfm-property-not-declared,uOwnGrid.dfm,5')]
     [TestCase('credential: lint-all reads the form of a unit', 'dfm-hardcoded-credential,uConn.dfm,5-9-14')]
     procedure FormLines(const pRule, pFile, pLines: string);
     /// <summary>dfm-hardcoded-credential answers the same for the form, its unit and its folder, each place once.</summary>
