@@ -37,7 +37,7 @@ autotest__run_docs_surface_harvest_lib	a real caption is present	TDLT220psfhelpD
 autotest__run_docs_surface_harvest_lib	an invented caption is absent	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	a Reports catalog caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	a Cmd152 command-unit caption is present (Cmd.FixMarker)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
-autotest__run_docs_surface_harvest_lib	dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
+autotest__run_docs_surface_harvest_lib	dialog buttons harvested apart (OK, Fix, Cancel)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	and they are not main-menu captions (-ExcludeDialogButtons)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	menu items assigned with .Caption := still are (control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00
 autotest__run_docs_surface_harvest_lib	synthetic: a TMenuItem caption stays a menu caption (positive control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	none	auto 1.00

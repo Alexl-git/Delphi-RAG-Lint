@@ -1,7 +1,7 @@
 unit DLT.V270idefix27.Dialogs;
 
-/// <summary>Layout of the plugin's code-built dialogs (IDEFIX27, 2.7): DragLint.Plugin.ThemeHook builds the target prompt and the
-/// choice dialog at 96, 144 and 192 dpi, with the fonts of a light and of a dark IDE.</summary>
+/// <summary>Layout of the plugin's code-built dialogs (IDEFIX27, 2.7): DragLint.Plugin.ThemeHook, .Dialogs, .GridPropDiff.Form and
+/// .ReportProgress build them at 96, 144 and 192 dpi, with the fonts of a light and of a dark IDE.</summary>
 /// <remarks>2.6.0 put word-wrapped, auto-sized labels on the form while their caption was empty: the label shrank to one blank, the
 /// later caption wrapped after every word, and the edit and the buttons took their places from that width. No window is shown and
 /// no engine runs. Category v270idefix27.</remarks>
@@ -37,12 +37,25 @@ type
     [TestCase('192 light', '192,False')]
     [TestCase('192 dark', '192,True')]
     procedure ChoiceDialogFits(pPPI: Integer; pDark: Boolean);
+    /// <summary>The pick list, the text report, the rule overrides, Symbol Search with its mode box, the column picker and the report
+    /// progress window: inside the client area, nothing covered, buttons and texts as high as their font needs.</summary>
+    [Test]
+    [TestCase('96 light', '96,False')]
+    [TestCase('96 dark', '96,True')]
+    [TestCase('144 light', '144,False')]
+    [TestCase('144 dark', '144,True')]
+    [TestCase('192 light', '192,False')]
+    [TestCase('192 dark', '192,True')]
+    procedure CodeBuiltDialogsFit(pPPI: Integer; pDark: Boolean);
     /// <summary>A leading #31 masks the edit and is not part of the label.</summary>
     [Test] procedure MaskedPromptHidesTheText;
     /// <summary>POSITIVE CONTROL: the layout check reports a control outside the client area and two that overlap.</summary>
     [Test] procedure ControlCheckSeesAFault;
     /// <summary>No word-wrapped label of the plugin gets its caption while it still auto-sizes from an empty one.</summary>
     [Test] procedure NoWrapLabelSizedBeforeItsCaption;
+    /// <summary>The dialogs of this fixture are made for the resolution of their screen: a form built with CreateNew stays at 96 dpi,
+    /// where ScaleValue changes nothing, while the IDE font comes in at the real one.</summary>
+    [Test] procedure DialogsStartAtTheScreenResolution;
   end;
 
 implementation
@@ -59,6 +72,9 @@ uses
   Vcl.Forms,
   Vcl.StdCtrls,
   DLT.Paths,
+  DragLint.Plugin.Dialogs,
+  DragLint.Plugin.GridPropDiff.Form,
+  DragLint.Plugin.ReportProgress,
   DragLint.Plugin.ThemeHook;
 
 const
@@ -169,6 +185,80 @@ begin
   end;
 end;
 
+// '' when the dialog fits, is pWidth wide at 96 dpi, and its buttons and single-line controls are high enough for its font.
+function DialogFault(pDlg: TForm; pWidth, pPPI: Integer): string;
+begin
+  Result:= LayoutFault(pDlg);
+  if Abs(pDlg.ClientWidth - (pWidth * pPPI div BASE_PPI)) > 1 then
+    Result:= Result + Format(' client width %d at %d dpi', [pDlg.ClientWidth, pPPI]);
+  pDlg.Canvas.Font:= pDlg.Font;
+  var TextHeight: Integer:= pDlg.Canvas.TextHeight('Cg');
+  for var I: Integer:= 0 to pDlg.ControlCount - 1 do
+  begin
+    var Control: TControl:= pDlg.Controls[I];
+    if Control.Height < TextHeight then
+      Result:= Result + Format(' %s is %d px high, its text %d', [Control.ClassName, Control.Height, TextHeight]);
+    if (Control is TButton) and (Control.Width <= pDlg.Canvas.TextWidth(TButton(Control).Caption)) then
+      Result:= Result + ' too narrow: ' + TButton(Control).Caption;
+  end;
+end;
+
+procedure TDLV270Idefix27DialogsTest.CodeBuiltDialogsFit(pPPI: Integer; pDark: Boolean);
+const
+  LONG_PROMPT = 'TShopOrderCalculationService.CalculateDiscount is declared in more than one place. Choose the declaration to open: ' +
+    'the list shows the unit and the line of each one, in the order of the uses clause.';
+  NO_WORK = 'cmd.exe /c exit 0';
+  STALL_MS = 5000;
+var
+  List  : TListBox;
+  Button: TButton;
+begin
+  InstallTheme(pDark);
+  var Dlg: TForm:= BuildPickListDialog('drag-lint: Go To Definition', LONG_PROMPT, ['Shop.Orders.pas:12', 'Shop.Tax.pas:7'], pPPI);
+  try
+    Assert.AreEqual('', DialogFault(Dlg, 640, pPPI), 'pick list');
+    Assert.AreEqual(0, (Dlg.ActiveControl as TListBox).ItemIndex, 'the first line is selected');
+  finally
+    Dlg.Free;
+  end;
+  Dlg:= BuildTextDialog('drag-lint: report', LONG_PROMPT, pPPI);
+  try
+    Assert.AreEqual('', DialogFault(Dlg, 984, pPPI), 'text report');
+  finally
+    Dlg.Free;
+  end;
+  Dlg:= BuildListActionDialog(nil, 'drag-lint rule overrides', 'Revert', List, Button, pPPI);
+  try
+    Assert.AreEqual('', DialogFault(Dlg, 560, pPPI), 'rule overrides');
+    Assert.IsTrue((List.Parent = Dlg) and (Button.Caption = 'Revert'));
+  finally
+    Dlg.Free;
+  end;
+  var Search: TSymbolSearchWindow:= BuildSymbolSearchWindow(pPPI);
+  try
+    var Mode: TComboBox:= TComboBox.Create(Search.Form);
+    Mode.Parent:= Search.Form;
+    PlaceBesideEdit(Search.Edit, Mode);
+    Assert.AreEqual('', DialogFault(Search.Form, 604, pPPI), 'Symbol Search');
+    Assert.AreEqual(240 * pPPI div BASE_PPI, Integer(Search.List.Columns[0].Width), 'the name column');
+  finally
+    Search.Form.Free;
+  end;
+  Dlg:= BuildGridColumnPicker(['NAME', 'PRICE'], pPPI);
+  try
+    Assert.AreEqual('', DialogFault(Dlg, 320, pPPI), 'column picker');
+  finally
+    Dlg.Free;
+  end;
+  Dlg:= TDragLintReportProgressForm.CreateRun(nil, 'Report butterfly -- Company.Product.Orders.TOrderCalculationService.CalculateDiscount',
+    NO_WORK, STALL_MS, nil, nil, pPPI);
+  try
+    Assert.AreEqual('', DialogFault(Dlg, 460, pPPI), 'report progress');
+  finally
+    Dlg.Free;
+  end;
+end;
+
 procedure TDLV270Idefix27DialogsTest.MaskedPromptHidesTheText;
 begin
   var Dlg: TForm:= BuildInputDialog('drag-lint', #31'API key:', '');
@@ -222,6 +312,27 @@ begin
     end;
   end;
   Assert.IsTrue(Wrapped >= 8, Format('CONTROL: the scan saw %d word-wrapped labels', [Wrapped]));
+  Assert.AreEqual('', Faults);
+end;
+
+procedure TDLV270Idefix27DialogsTest.DialogsStartAtTheScreenResolution;
+const
+  DIALOG_UNITS: array[0..7] of string = ('ThemeHook', 'Dialogs', 'Editor', 'GridPropDiff.Form', 'ReportProgress', 'AboutForm', 'LintOptionsFrame',
+    'SymbolSearchForm');
+begin
+  var Unscaled: TRegEx:= TRegEx.Create('(?m)^.*(:= TForm\.Create(New)?\(|^constructor TDragLint\w+Form\.\w+\((?s:.{0,400}?)inherited CreateNew\().*$');
+  var RawPixels: TRegEx:= TRegEx.Create('(?m)^.*\.(Client|Min)?(Width|Height|Left|Top)\s*:=\s*(\d{2,}|[A-Z]+_[A-Z_]+|MARGIN)\b.*$');
+  Assert.IsTrue(Unscaled.IsMatch('  F:= TForm.CreateNew(nil);') and RawPixels.IsMatch('  Bar.Height    := 40;'), 'CONTROL');
+  var Faults: string:= '';
+  for var Name: string in DIALOG_UNITS do
+  begin
+    var Path: string:= TPath.Combine(TDLPaths.RepoRoot, 'src\delphi-plugin\DragLint.Plugin.' + Name + '.pas');
+    if not TFile.Exists(Path) then Continue;
+    var Text: string:= TFile.ReadAllText(Path, TEncoding.ANSI);
+    for var M: TMatch in Unscaled.Matches(Text) do Faults:= Faults + Name + ': ' + M.Value.Trim + sLineBreak;
+    if Name.EndsWith('Form') and (Name <> 'GridPropDiff.Form') then
+      for var M: TMatch in RawPixels.Matches(Text) do Faults:= Faults + Name + ': ' + M.Value.Trim + sLineBreak;
+  end;
   Assert.AreEqual('', Faults);
 end;
 

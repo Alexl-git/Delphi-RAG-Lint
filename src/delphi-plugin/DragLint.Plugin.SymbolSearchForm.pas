@@ -64,14 +64,14 @@ uses
   , DragLint.Plugin.HoverForm
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.Settings
+  , DragLint.Plugin.Dialogs
   ; { OpenSourceAt }
 
 { ---- TSymbolSearchForm ---- }
 
 const
   SYMBOL_SEARCH_STALL_MS = 15000;
-  MODE_BOX_W   = 130;
-  MODE_BOX_GAP = 4;
+  EMBEDDED_STATUS_H = 18;  { pixels at 96 dpi }
 
 type
   TSymbolItem = record
@@ -186,11 +186,7 @@ begin
     FMode.Top  := FEdit.Top + FEdit.Height;
   end
   else
-  begin
-    FEdit.Width:= FEdit.Width - MODE_BOX_W - MODE_BOX_GAP;
-    FMode.SetBounds(FEdit.Left + FEdit.Width + MODE_BOX_GAP, FEdit.Top, MODE_BOX_W, FEdit.Height);  // dl:ok control-fixed-bounds@6447 -- REVIEWED 2026-12-17 NITS: one-off placement of the selector beside the edit; both controls are anchored
-    FMode.Anchors:= [akTop, akRight];
-  end;
+    PlaceBesideEdit(FEdit, FMode);
   FMode.OnChange:= ModeChanged;
 end;
 
@@ -376,81 +372,16 @@ end;
 
 function ShowSymbolSearch(const AExePath, ADbPath: string): string;
 var
-  Form     : TForm               ;
-  Edit     : TEdit               ;
-  List     : TListView           ;
-  LblStatus: TLabel              ;
-  Handler  : TSymbolSearchHandler;
-  Col      : TListColumn         ;
-const
-  FORM_W = 620;
-  FORM_H = 480;
-  MARGIN = 8;
-  EDIT_H = 24;
-  STAT_H = 20;
+  Win    : TSymbolSearchWindow ;
+  Handler: TSymbolSearchHandler;
 begin
   Result:= '';
-  Form:= TForm.Create(nil);
+  Win:= BuildSymbolSearchWindow;
   try
-    Form.Caption    := 'drag-lint Symbol Search';
-    Form.BorderStyle:= bsDialog;
-    Form.Position   := poScreenCenter;
-    Form.Width      := FORM_W;
-    Form.Height     := FORM_H;
-    Form.KeyPreview := True;
-
-    Edit:= TEdit.Create(Form);
-    Edit.Parent:= Form;
-    Edit.Left  := MARGIN;
-    Edit.Top   := MARGIN;
-    Edit.Width:= FORM_W - MARGIN * 2 - 16;
-    Edit.Height:= EDIT_H;
-    Edit.Anchors:= [akLeft, akTop, akRight];
-    Edit.TextHint:= 'Type symbol name...';
-
-    List:= TListView.Create(Form);
-    List.Parent:= Form;
-    List.Left  := MARGIN;
-    List.Top:= MARGIN + EDIT_H + 6;
-    List.Width:= FORM_W - MARGIN * 2 - 16;
-    List.Height:= FORM_H - MARGIN * 3 - EDIT_H - STAT_H - 32;
-    List.Anchors:= [akLeft, akTop, akRight, akBottom];
-    List.ViewStyle    := vsReport;
-    List.ReadOnly     := True;
-    List.FullDrag     := False;
-    List.HideSelection:= False;
-    List.RowSelect    := True;
-
-    Col:= List.Columns.Add;
-    Col.Caption:= 'Qualified Name';
-    Col.Width  := 240;
-
-    Col:= List.Columns.Add;
-    Col.Caption:= 'Kind';
-    Col.Width  := 80;
-
-    Col:= List.Columns.Add;
-    Col.Caption:= 'Location';
-    Col.Width  := 200;
-
-    Col:= List.Columns.Add;
-    Col.Caption:= 'Index';
-    Col.Width  := 110;
-
-    LblStatus:= TLabel.Create(Form);
-    LblStatus.Parent:= Form;
-    LblStatus.Left  := MARGIN;
-    LblStatus.Top:= FORM_H - STAT_H - MARGIN - 16;
-    LblStatus.Width:= FORM_W - MARGIN * 2 - 16;
-    LblStatus.Anchors:= [akLeft, akBottom, akRight];
-    LblStatus.Caption := 'Type to search...';
-    LblStatus.AutoSize:= False;
-
-    Handler:= TSymbolSearchHandler.Create(Form, Form, Edit, List, LblStatus, AExePath, ADbPath);
-
-    if Form.ShowModal = mrOk then Result:= Handler.GetResult;
+    Handler:= TSymbolSearchHandler.Create(Win.Form, Win.Form, Win.Edit, Win.List, Win.Status, AExePath, ADbPath);
+    if Win.Form.ShowModal = mrOk then Result:= Handler.GetResult;
   finally
-    Form.Free;
+    Win.Form.Free;
   end; // try
 end; // function
 
@@ -462,7 +393,6 @@ var
   List     : TListView           ;
   LblStatus: TLabel              ;
   Handler  : TSymbolSearchHandler;
-  Col      : TListColumn         ;
 begin
   Edit:= TEdit.Create(AOwner);
   Edit.Parent  := AParent;
@@ -475,7 +405,7 @@ begin
   LblStatus.Layout  := tlCenter;
   LblStatus.Caption := 'Type to search...';
   LblStatus.AutoSize:= False;
-  LblStatus.Height  := 18;
+  LblStatus.Height  := LblStatus.ScaleValue(EMBEDDED_STATUS_H);
 
   List:= TListView.Create(AOwner);
   List.Parent       := AParent;
@@ -485,18 +415,7 @@ begin
   List.HideSelection:= False;
   List.RowSelect    := True;
 
-  Col:= List.Columns.Add;
-  Col.Caption:= 'Qualified Name';
-  Col.Width  := 240;
-  Col:= List.Columns.Add;
-  Col.Caption:= 'Kind';
-  Col.Width  := 80;
-  Col:= List.Columns.Add;
-  Col.Caption:= 'Location';
-  Col.Width  := 200;
-  Col:= List.Columns.Add;
-  Col.Caption:= 'Index';
-  Col.Width  := 110;
+  AddSymbolColumns(List);
 
   { Owner = AOwner so the handler lives as long as the dock frame. FForm = nil
     (no modal host); double-click opens the source via OpenSourceAt. }

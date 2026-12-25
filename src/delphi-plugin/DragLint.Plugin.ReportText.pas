@@ -469,6 +469,25 @@ function AskEngineTooOldMessage(pExit: Integer; const pOutput: string): string;
 /// <remarks>The engine's advice is a command line, so the plugin offers the same remedy itself (Reports.OfferIndexForFile).</remarks>
 function UnindexedFileOf(const pOutput: string): string;
 
+/// <summary>The indexes `drag-lint ask` lists when more than one covers the unit and it cannot choose.</summary>
+/// <param name="pOutput">The captured stdout+stderr of a run that exited 2.</param>
+/// <returns>The index files of the 'N indexes cover ...' reason, in order; nil for every other setup problem.</returns>
+/// <remarks>The engine then asks for --project on the command line; the plugin decides with ActiveIndexAmong or asks the user, and runs
+/// the question again (AskCmdLineOnIndex).</remarks>
+function CoveringIndexesOf(const pOutput: string): TArray<string>;
+
+/// <summary>The index of the active project, when it is one of those that cover the unit.</summary>
+/// <param name="pIndexes">What CoveringIndexesOf returned.</param>
+/// <param name="pActiveDb">The index of the active project; '' = there is none.</param>
+/// <returns>That entry of pIndexes; '' = the active project does not decide it.</returns>
+function ActiveIndexAmong(const pIndexes: TArray<string>; const pActiveDb: string): string;
+
+/// <summary>The same question on one chosen index.</summary>
+/// <param name="pCmdLine">A command line of BuildAskCmdLine.</param>
+/// <param name="pDb">The index file.</param>
+/// <returns>pCmdLine with --db added.</returns>
+function AskCmdLineOnIndex(const pCmdLine, pDb: string): string;
+
 /// <summary>Says that no index covers a unit.</summary>
 /// <param name="pFile">The unit; only its file name is shown.</param>
 /// <returns>One sentence.</returns>
@@ -738,6 +757,27 @@ function UnindexedFileOf(const pOutput: string): string;
 begin
   var M: TMatch:= TRegEx.Match(AskReportReason(pOutput), '^no index covers (.+?) \(resolve-dbs --in');
   Result:= if M.Success then M.Groups[1].Value else '';
+end;
+
+function CoveringIndexesOf(const pOutput: string): TArray<string>;
+begin
+  { the unit's own path holds a ': ' never, a drive letter's colon has no blank after it; a path may hold ', ' }
+  var M: TMatch:= TRegEx.Match(AskReportReason(pOutput), '^\d+ indexes cover .+?: (.+) -- pass --project');
+  if not M.Success then Exit(nil);
+  Result:= TRegEx.Split(M.Groups[1].Value, '(?<=\.sqlite), ', [roIgnoreCase]);
+end;
+
+function ActiveIndexAmong(const pIndexes: TArray<string>; const pActiveDb: string): string;
+begin
+  Result:= '';
+  if pActiveDb = '' then Exit;
+  for var Db: string in pIndexes do
+    if SameFileName(ExpandFileName(Db), ExpandFileName(pActiveDb)) then Exit(Db);
+end;
+
+function AskCmdLineOnIndex(const pCmdLine, pDb: string): string;
+begin
+  Result:= pCmdLine + ' --db ' + QuoteCmdArgAlways(pDb);
 end;
 
 function NoIndexSentence(const pFile: string): string;
