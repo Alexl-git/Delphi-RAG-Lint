@@ -862,6 +862,14 @@ begin
   end;
 end;
 
+{ Can AValue be an index? A larger number (MaxInt, a mask) is no index, and sums with it leave the range of an Integer. }
+function IsIndexSize(AValue: Integer): Boolean;
+const
+  MAX_INDEX_VALUE = 999_999_999;  { also the longest literal EvalIndex reads: nine digits }
+begin
+  Result:= InRange(AValue, -MAX_INDEX_VALUE, MAX_INDEX_VALUE);
+end;
+
 { An array bound token: a decimal literal, or a file-level integer const (a named bound). }
 function TBnRun.BoundValue(const AToken: string; out AValue: Integer): Boolean;
 var
@@ -873,7 +881,11 @@ begin
   if Neg then Delete(Tok, 1, 1);
   Result:= TryStrToInt(Tok, AValue);
   if (not Result) and FConsts.TryGetValue(Tok, AValue) and (not FConstBad.ContainsKey(Tok)) then Result:= True;
-  if Result and Neg then AValue:= -AValue;
+  if Result and Neg then
+  begin
+    Result:= AValue <> Low(Integer);
+    if Result then AValue:= -AValue;
+  end;
 end;
 
 { File-level consts with an integer literal value and type aliases of string / array[lo..hi]: the
@@ -948,7 +960,7 @@ begin
   if N.NodeType = 'literalNumber' then
     Exit(TRegEx.IsMatch(Txt(N), '^-?\d{1,9}$') and TryStrToInt(Txt(N), AValue));
   if N.NodeType = 'identifier' then
-    Exit(ConstValue(LowerCase(Txt(N)), AValue));
+    Exit(ConstValue(LowerCase(Txt(N)), AValue) and IsIndexSize(AValue));
   if (N.NodeType = 'exprParens') and (N.NamedChildCount = 1) then
     Exit(EvalIndex(N.NamedChild(0), AValue));
   if N.NodeType = 'exprUnary' then
@@ -963,7 +975,7 @@ begin
     if ((Op <> 'kAdd') and (Op <> 'kSub')) or (not EvalIndex(N.ChildByField('lhs'), A))
        or (not EvalIndex(N.ChildByField('rhs'), B)) then Exit;
     if Op = 'kAdd' then AValue:= A + B else AValue:= A - B;  // dl:ok ifthen-to-if-expression@191a -- REVIEWED 2026-11-14 v151 INT: classic if/else kept in a lane unit written before the ternary sweep
-    Result:= True;
+    Result:= IsIndexSize(AValue);
   end;
 end;
 

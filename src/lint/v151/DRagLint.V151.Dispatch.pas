@@ -211,6 +211,7 @@ type
 implementation
 
 uses
+  System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Generics.Collections
   , System.Generics.Defaults
@@ -552,11 +553,45 @@ begin
   end;
 end;
 
-{ An index too old for a rule stops the run: without the findings of that rule the report would look clean. }
+{ The rules of one lane, as its catalog declares them. }
+function RulesOf(const ALane: TLaneEntry): TArray<string>;
+begin
+  Result:= nil;
+  var L: TList<TV151RuleDecl>:= TList<TV151RuleDecl>.Create;
+  try
+    ALane.Catalog(L);
+    for var D: TV151RuleDecl in L do Result:= Result + [D.Id];
+  finally
+    L.Free;
+  end;
+end;
+
+{ The rules of the lane of that name, for a note. }
+function RulesOfLane(const ALane: string): string;
+begin
+  Result:= '';
+  if ALane = '-' then Exit('the rules that read raw bytes');  { the file could not be read, so no lane had a turn }
+  for var E: TLaneEntry in GLanes do
+    if SameText(E.Name, ALane) then Exit(string.Join(', ', RulesOf(E)));
+end;
+
+{ Test hook: DRAGLINT_TEST_FAULT=<lane> makes every per-file check of that lane raise, =<rule id> only the ones that run this
+  rule. ARule is the rule of a second run, '' in the first one, which runs them all. }
+procedure RaiseTestFault(const ALane: TLaneEntry; const ARule: string);
+begin
+  var Asked: string:= GetEnvironmentVariable('DRAGLINT_TEST_FAULT');
+  if Asked = '' then Exit;
+  if SameText(Asked, ALane.Name) or SameText(Asked, ARule) or ((ARule = '') and MatchText(Asked, RulesOf(ALane))) then
+    raise EInvalidOpException.Create('test fault in ' + Asked);
+end;
+
+{ One lane raised: the other rules go on, and the note names every rule whose findings are missing. An index too old for a
+  rule stops the run: without the findings of that rule the report would look clean. }
 procedure LaneFailed(const ALane, AWhere, APath: string; E: Exception);
 begin
   if E is EIndexTooOld then raise EIndexTooOld.Create(E.Message, EIndexTooOld(E).SqlError);
-  Writeln(ErrOutput, Format('v151 lane %s: %s skipped for %s (%s: %s)', [ALane, AWhere, ExtractFileName(APath), E.ClassName, E.Message]));
+  Writeln(ErrOutput, Format('drag-lint: note: not run on %s because one of them failed: %s (%s %s, %s: %s). All other rules ran.',
+    [ExtractFileName(APath), RulesOfLane(ALane), ALane, AWhere, E.ClassName, E.Message]));
 end;
 
 { The rules of a group that raised, one at a time: the rule that raises is named, the others keep their findings. A group that
@@ -565,20 +600,13 @@ function RetryLane(const ALane: TLaneEntry; const AWhere, APath: string; ACause:
   const ARun: TFunc<string, TArray<TLintFinding>>): TArray<TLintFinding>;
 begin
   if ACause is EIndexTooOld then LaneFailed(ALane.Name, AWhere, APath, ACause);
-  var Ids: TArray<string>:= nil;
-  var Decls: TList<TV151RuleDecl>:= TList<TV151RuleDecl>.Create;
-  try
-    ALane.Catalog(Decls);
-    for var D: TV151RuleDecl in Decls do Ids:= Ids + [D.Id];
-  finally
-    Decls.Free;
-  end;
+  var Ids: TArray<string>:= RulesOf(ALane);
   var Notes: TArray<string>:= nil;
   Result:= TV151Dispatch.RuleByRule(Ids, ARun,
     procedure(AId: string; AFail: Exception)
     begin
       if AFail is EIndexTooOld then LaneFailed(ALane.Name, AWhere, APath, AFail);
-      Notes:= Notes + [Format('rule %s: skipped for %s (%s: %s); the other rules of its group ran', [AId, ExtractFileName(APath), AFail.ClassName, AFail.Message])];
+      Notes:= Notes + [Format('drag-lint: note: rule %s: skipped for %s (%s: %s); the other rules of its group ran', [AId, ExtractFileName(APath), AFail.ClassName, AFail.Message])];
     end);
   if Length(Notes) = Length(Ids) then
     LaneFailed(ALane.Name, AWhere, APath, ACause)
@@ -719,10 +747,11 @@ begin
     begin
       var T0: Int64:= LaneStamp;
       try
+        RaiseTestFault(E, '');
         Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnFile(ACtx); end);
       except
         on X: Exception do Result:= Result + RetryLane(E, 'CheckFile', ACtx.Path, X, function(AId: string): TArray<TLintFinding>
-          begin Result:= Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnFile(OnlyRule(ACtx, AId)); end); end);
+          begin Result:= Budgeted(E.Name, function: TArray<TLintFinding> begin RaiseTestFault(E, AId); Result:= E.OnFile(OnlyRule(ACtx, AId)); end); end);
       end;
       ChargeLane(GFileCost, E.Name, T0);
     end;
