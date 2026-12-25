@@ -262,7 +262,7 @@ begin
   Result:= TDictionary<string, string>.Create;
   if (CfgPath = '') or not TFile.Exists(CfgPath) then Exit;
   try
-    JVal:= TJSONObject.ParseJSONValue(TFile.ReadAllText(CfgPath));
+    JVal:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(CfgPath));
     try
       if (JVal is not TJSONObject) then
         raise EJSONException.Create('the file is not a JSON object');

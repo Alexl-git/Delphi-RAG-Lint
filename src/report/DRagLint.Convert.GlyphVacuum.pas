@@ -116,6 +116,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils,
   System.Hash,
   System.StrUtils,
@@ -567,7 +568,7 @@ var
 begin
   Inc(AState.Summary.DfmFiles);
   try
-    Bytes:= TFile.ReadAllBytes(APath);
+    Bytes:= TSourceFile.ReadAllBytes(APath);
     // FilerSignature (TPF0) means the file is a compiled binary .dfm --
     // convert it in memory; otherwise it is already a text .dfm (decoded per TTextFileFormat).
     if not BinaryDfmToText(Bytes, Text) then
@@ -949,7 +950,7 @@ var
   end;
 begin
   if not TFile.Exists(APath) then Exit;
-  Lines:= TFile.ReadAllLines(APath, TEncoding.UTF8);
+  Lines:= TSourceFile.ReadAllLines(APath, TEncoding.UTF8);
   if Length(Lines) = 0 then Exit;
   Hdr := Lines[0].Split([#9]);
   Cols:= TDictionary<string, Integer>.Create;

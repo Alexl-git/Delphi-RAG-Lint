@@ -1176,6 +1176,7 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   TreeSitterLib,
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
@@ -1355,7 +1356,7 @@ begin
   AllowPath:= TPath.Combine( TPath.GetDirectoryName(ParamStr(0)), 'rules\builtin-symbols.txt');
   if TFile.Exists(AllowPath) then
   begin
-    Lines:= TFile.ReadAllLines(AllowPath, TEncoding.ASCII);
+    Lines:= TSourceFile.ReadAllLines(AllowPath, TEncoding.ASCII);
     for Line in Lines do
     begin
       var Trimmed:= Trim(Line);
@@ -6063,7 +6064,7 @@ var
     RootName:= '';
     RootClass:= '';
     try
-      Lines:= TFile.ReadAllLines(ADfm, TEncoding.ANSI);
+      Lines:= TSourceFile.ReadAllLines(ADfm, TEncoding.ANSI);
     except  // dl:ok try-except-swallowed@b9b9 -- REVIEWED 2026-12-07 NOISEFIX-167: FAIL OPEN -- an unreadable .dfm leaves the root unknown and the rule behaves as before
       on E: EInOutError do Exit;
       on E: EFOpenError do Exit;
@@ -6162,6 +6163,8 @@ var
             leak (ORM3 noise audit: 14 of 15 findings). A second global of the form
             type still fires. }
           if (RootClass <> '') and SameText(VarName, RootName) then Continue;
+          { 2.7 LOCK27: the .dfm is there but could not be read, so nobody knows whether this is that variable }
+          if (RootClass = '') and TSourceFile.WasUnreadable(ChangeFileExt(AFile, '.dfm')) then Continue;
           P:= NameId.StartPoint;
           F:= Default(TLintFinding);
           F.RuleId  := 'global-form-variable';
@@ -6421,7 +6424,7 @@ var
     begin
       LinesRead:= True;
       try
-        if FileExists(AFile) then Lines:= TFile.ReadAllLines(AFile);
+        if FileExists(AFile) then Lines:= TSourceFile.ReadAllLines(AFile);
       except
         on EInOutError do Lines:= nil;
         on EEncodingError do Lines:= nil;

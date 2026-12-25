@@ -290,6 +290,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile;
 
 const
@@ -321,7 +322,7 @@ begin
   if not ACache.TryGetValue(AFile, Lines) then
   begin
     if TFile.Exists(AFile) then
-      Lines:= TFile.ReadAllLines(AFile, TEncoding.UTF8)
+      Lines:= TSourceFile.ReadAllLines(AFile, TEncoding.UTF8)
     else
       Lines:= [];
     ACache.Add(AFile, Lines);
@@ -470,7 +471,7 @@ begin
   AInfo:= Default(TBaselineInfo);
   AInfo.FactsCoverage:= -1;
   if not TFile.Exists(APath) then Exit(nil);
-  var Root: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(APath, TEncoding.UTF8));
+  var Root: TJSONValue:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(APath));
   try
     if Root is not TJSONObject then Exit(nil);
     AInfo.Version:= Root.GetValue<Integer>(KEY_VERSION, 1);

@@ -29,6 +29,7 @@ function RunRepoImportFieldsVerb(const pPath: string; pJson: Boolean): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.JSON,
@@ -124,7 +125,7 @@ begin
       pError := 'connection file not found: ' + VFile;
       Exit(False);
     end;
-    VText := TEncoding.UTF8.GetString(TFile.ReadAllBytes(VFile));
+    VText := TEncoding.UTF8.GetString(TSourceFile.ReadAllBytes(VFile));
     if VText.StartsWith(#$FEFF) then
       Delete(VText, 1, 1);
   end
@@ -232,7 +233,7 @@ end;
 function ChosenChanges(const pSet: TFrChangeSet; const pSelectFile: string): TArray<TFrChange>;
 begin
   if pSelectFile <> '' then
-    Exit(SelectChanges(pSet, TFile.ReadAllLines(pSelectFile)));
+    Exit(SelectChanges(pSet, TSourceFile.ReadAllLines(pSelectFile)));
   Result := nil;
   for var VChange in pSet.Changes do
     if VChange.Checked and (VChange.Blocked = '') then

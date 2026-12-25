@@ -482,6 +482,7 @@ function DeclTypeOf(const APath: string; ALine: Integer; const AName: string): s
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.IOUtils
   , System.StrUtils
@@ -942,7 +943,7 @@ var
     if not Cache.TryGetValue(APath, Result) then
     begin
       Result:= TStringList.Create;
-      if TFile.Exists(APath) then Result.Text:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath));
+      if TFile.Exists(APath) then Result.Text:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
       Cache.Add(APath, Result);
     end;
   end;

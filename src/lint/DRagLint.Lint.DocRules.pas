@@ -294,6 +294,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Diagnostics, { TStopwatch -- DRAGLINT_PROFILE doc-drift attribution }
   System.Math,        { Min -- the stale-callee note }
   System.StrUtils,    { MatchText -- LINTFIX22 rule-narrowed repair }
@@ -454,7 +455,7 @@ begin
   Lines:= TStringList.Create;
   try
     try
-      Lines.LoadFromFile(AFilePath);
+      TSourceFile.LoadLines(Lines, AFilePath);
     except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-16: tolerant probe by contract; an unreadable file means no override can be proven, so the routine is not skipped (never an error)
       Exit;
     end;

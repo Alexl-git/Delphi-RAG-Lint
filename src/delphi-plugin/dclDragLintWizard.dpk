@@ -91,6 +91,7 @@ contains
   DragLint.Plugin.SymbolSearchForm in 'DragLint.Plugin.SymbolSearchForm.pas',
   DragLint.Plugin.CommandSearch in 'DragLint.Plugin.CommandSearch.pas',
   DragLint.Plugin.CommandSearchForm in 'DragLint.Plugin.CommandSearchForm.pas',
+  DRagLint.Core.Encoding in '..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Workspace.Config in '..\workspace\DRagLint.Workspace.Config.pas',
   DragLint.Plugin.HoverTracker in 'DragLint.Plugin.HoverTracker.pas',
   DragLint.Plugin.AutoComplete in 'DragLint.Plugin.AutoComplete.pas',

@@ -178,6 +178,14 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > These answer `0` even when empty: `usages`, `outline`, `ambiguous-calls`, `query name-like|type-usage|unit-usage`, and `sql` (zero rows is exit `0`, owner ruling 1.52 -- the one exception to the grep convention among the query verbs).
 > `lint` / `lint-all` use the opposite polarity: `1` = findings survived (see `--fail-on`).
 > A source file that exists but cannot be opened (locked by another process, no access) is skipped and named on stderr (`drag-lint: notice: unreadable-files -- SKIP <path>: ...`; notice row `unreadable-files`); the other files are linted, and a run that would exit 0 exits 2.
+>
+> From 2.7 this holds for every command. The engine waits up to half a second for a locked file (one second for a settings file, three seconds in one run), then:
+>
+> - Commands that answer over many files (`lint`, `lint-all`, `lint-project`, `query`, `usages`, `syntax-count`, `todos`, `metrics`, the `bookmarks` list) go on without the file. It is named on stderr and in the `--json` document: an `unreadable-files` row at the end of an array, the member `unreadable_files` in an object. The exit code is not 0.
+> - Commands that need the file (one routine, a rename, a project's settings, `index`) stop with `error[unreadable-file]: ...` (one JSON object on stderr under `--json`) and exit 2.
+> - A settings file that cannot be read (`drag-lint-lint.json`, a baseline, a rule file, `drag-lint-project.json`) stops the run with `error[unreadable-settings]: ...` and exit 2. Nothing is linted with other settings than yours.
+>
+> Under `--json` stdout holds the document only: lines for a person (`ERROR: ...`, `Database not found ...`) go to stderr. The exit code did not change.
 
 
 **The traps, because each one turns a correct command into a silent zero:**

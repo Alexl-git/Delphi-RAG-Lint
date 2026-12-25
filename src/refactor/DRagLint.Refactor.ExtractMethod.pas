@@ -291,6 +291,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
   DRagLint.Core.DirWalk,
   DRagLint.Analysis.Liveness,
@@ -2009,7 +2010,7 @@ function ProjectNamesUnit(const pDproj, pFileName: string): Boolean;
 begin
   Result:= False;
   for var F in [pDproj, ChangeFileExt(pDproj, '.dpr'), ChangeFileExt(pDproj, '.dpk')] do
-    if TFile.Exists(F) and ProjectTextNamesUnit(TFile.ReadAllText(F), pFileName) then Exit(True);
+    if TFile.Exists(F) and ProjectTextNamesUnit(TSourceFile.ReadAllText(F), pFileName) then Exit(True);
 end;
 
 { The nearest .dproj naming pFile, walking up from its folder to the root. '' when none; pAmbiguousDir = the first

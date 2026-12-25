@@ -58,6 +58,7 @@ function RunRepoGridCopyVerb(const pSub, pPath: string; pJson: Boolean): Integer
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -141,12 +142,12 @@ begin
     raise EGridCopyError.Create('the DFM does not exist: ' + pOptions.DfmFile);
   Result:= Default(TGridCopyForm);
   Result.DfmFile:= ExpandFileName(pOptions.DfmFile);
-  Result.DfmBytes:= TFile.ReadAllBytes(Result.DfmFile);
+  Result.DfmBytes:= TSourceFile.ReadAllBytes(Result.DfmFile);
   VUnit:= if pOptions.UnitFile <> '' then ExpandFileName(pOptions.UnitFile) else ChangeFileExt(Result.DfmFile, '.pas');
   if TFile.Exists(VUnit) then
   begin
     Result.UnitFile:= VUnit;
-    Result.UnitBytes:= TFile.ReadAllBytes(VUnit);
+    Result.UnitBytes:= TSourceFile.ReadAllBytes(VUnit);
   end
   else if pOptions.UnitFile <> '' then
     raise EGridCopyError.Create('the unit does not exist: ' + pOptions.UnitFile);
@@ -168,7 +169,7 @@ var
   VLines: TArray<string>;
 begin
   if pSelectFile = '' then Exit(GridCopyDefaultIds(pPlan));
-  VLines:= TFile.ReadAllLines(pSelectFile);
+  VLines:= TSourceFile.ReadAllLines(pSelectFile);
   CheckPlanLine(VLines);
   Result:= SelectGridCopy(pPlan, VLines);
 end;

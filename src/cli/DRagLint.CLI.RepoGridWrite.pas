@@ -69,6 +69,7 @@ function RunRepoGridWriteVerb(const pSub, pPath: string; pJson: Boolean): Intege
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -160,12 +161,12 @@ begin
     raise EGridWriteError.Create('the DFM does not exist: ' + pOptions.DfmFile);
   Result := Default(TGridCopyForm);
   Result.DfmFile := ExpandFileName(pOptions.DfmFile);
-  Result.DfmBytes := TFile.ReadAllBytes(Result.DfmFile);
+  Result.DfmBytes := TSourceFile.ReadAllBytes(Result.DfmFile);
   VUnit := if pOptions.UnitFile <> '' then ExpandFileName(pOptions.UnitFile) else ChangeFileExt(Result.DfmFile, '.pas');
   if TFile.Exists(VUnit) then
   begin
     Result.UnitFile := VUnit;
-    Result.UnitBytes := TFile.ReadAllBytes(VUnit);
+    Result.UnitBytes := TSourceFile.ReadAllBytes(VUnit);
   end
   else if pOptions.UnitFile <> '' then
     raise EGridWriteError.Create('the unit does not exist: ' + pOptions.UnitFile);
@@ -233,7 +234,7 @@ var
 begin
   if pSelectFile = '' then
     Exit(GridWriteDefaultIds(pPlan));
-  VLines := TFile.ReadAllLines(pSelectFile);
+  VLines := TSourceFile.ReadAllLines(pSelectFile);
   for VLine in VLines do
     if Trim(VLine).StartsWith(PLAN_MARK, True) then
       Exit(SelectGridWrite(pPlan, VLines));

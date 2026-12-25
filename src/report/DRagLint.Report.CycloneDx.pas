@@ -361,6 +361,7 @@ function BuildCycloneDx(const pModel: TSbomModel; const pCatalogue: TSbomCatalog
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.IOUtils, System.Masks, System.RegularExpressions,
   System.Generics.Defaults;
 
@@ -609,7 +610,7 @@ begin
   end;
   LRoot:= nil;
   try
-    LRoot:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
+    LRoot:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pPath, TEncoding.UTF8));
   except
     on E: Exception do
       pError:= E.Message;

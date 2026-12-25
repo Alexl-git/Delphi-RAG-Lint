@@ -84,6 +84,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.RegularExpressions
   , System.StrUtils
@@ -138,7 +139,7 @@ function ReadLinesOf(const APath: string): TArray<string>;
 begin
   Result:= nil;
   try
-    if TFile.Exists(APath) then Result:= TFile.ReadAllLines(APath);
+    if TFile.Exists(APath) then Result:= TSourceFile.ReadAllLines(APath);
   except
     on Exception do
     Result:= nil;
@@ -256,7 +257,7 @@ begin
       begin
         LinesTried:= True;
         try
-          if TFile.Exists(APath) then Lines:= TFile.ReadAllLines(APath);
+          if TFile.Exists(APath) then Lines:= TSourceFile.ReadAllLines(APath);
         except
           on Exception do
           Lines:= nil;

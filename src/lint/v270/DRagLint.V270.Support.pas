@@ -127,6 +127,7 @@ uses
   , System.StrUtils
   , System.Variants
   , FireDAC.Stan.Param  { expands the inline TFDParam setters (removing it gives H2443) }
+  , DRagLint.Core.Encoding { TSourceFile }
   , DRagLint.Storage.SQLite
   , DRagLint.V151.RTLCOLL.Support
   ;
@@ -166,7 +167,7 @@ begin
   inherited Create;
   if not TFile.Exists(APath) then Exit;
   try
-    Text:= TFile.ReadAllText(APath, TEncoding.ANSI);
+    Text:= TSourceFile.ReadAllText(APath, TEncoding.ANSI);
   except  // dl:ok try-except-swallowed@66ef -- REVIEWED 2026-12-24 NEWRULE27-A: a source that cannot be read leaves Readable False, and the rule stays silent
     on EStreamError do Exit;   { locked or gone: Readable stays False, every rule here then stays silent }
     on EInOutError do Exit;

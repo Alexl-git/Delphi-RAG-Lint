@@ -929,6 +929,7 @@
         <DCCReference Include="DRagLint.CLI.Common.pas"/>
         <DCCReference Include="DRagLint.CLI.ConsumerDbs.pas"/>
         <DCCReference Include="DRagLint.CLI.StaleReindex.pas"/>
+        <DCCReference Include="DRagLint.CLI.Unreadable.pas"/>
         <DCCReference Include="DRagLint.CLI.Convert.pas"/>
         <DCCReference Include="DRagLint.CLI.Compare.pas"/>
         <DCCReference Include="DRagLint.CLI.MigrateDbs.pas"/>

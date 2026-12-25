@@ -116,6 +116,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , DRagLint.V152.DOCPOL.Support
   ;
@@ -161,7 +162,7 @@ function IsGeneratedUnit(const pPath: string): Boolean;
 begin
   Result:= False;
   try
-    var Txt: string:= TFile.ReadAllText(pPath);
+    var Txt: string:= TSourceFile.ReadAllText(pPath);
     Result:= Txt.Contains('{$REGION ''DB-RAD') or Txt.Contains('{$REGION ''DLFR');
   except
     on Exception do Result:= False;

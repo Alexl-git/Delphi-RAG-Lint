@@ -124,6 +124,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.StrUtils,
   System.Generics.Collections,
@@ -165,7 +166,7 @@ begin
     ARoot.AddPair('schema', TJSONNumber.Create(DEFAULTS_SCHEMA));
     Exit(True);
   end;
-  V := TJSONObject.ParseJSONValue(TFile.ReadAllText(AFile, TEncoding.UTF8));
+  V := TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(AFile, TEncoding.UTF8));
   if V is TJSONObject then
     ARoot := TJSONObject(V)
   else

@@ -20,6 +20,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Hash,
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SyncObjs,
   System.Generics.Collections;
 
@@ -57,7 +58,7 @@ var
 begin
   Result := '';
   try
-    Bytes := TFile.ReadAllBytes(pFile);
+    Bytes := TSourceFile.ReadAllBytes(pFile);
   except
     on E: Exception do
     begin

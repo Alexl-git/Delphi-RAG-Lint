@@ -53,6 +53,7 @@ function RunRepoCalcGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -139,7 +140,7 @@ var
 begin
   if pSelectFile = '' then
     Exit(CalcGenDefaultIds(pPlan));
-  VLines := TFile.ReadAllLines(pSelectFile);
+  VLines := TSourceFile.ReadAllLines(pSelectFile);
   for VLine in VLines do
     if Trim(VLine).StartsWith(PLAN_MARK, True) then
       Exit(SelectCalcGen(pPlan, VLines));

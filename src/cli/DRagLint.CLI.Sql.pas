@@ -55,6 +55,7 @@ function DoSql(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
   System.NetEncoding, System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
@@ -244,7 +245,7 @@ begin
       Writeln(ErrOutput, 'ERROR: query file not found: ', AArgs.InFile);
       Exit(2);
     end;
-    SqlText:= TFile.ReadAllText(AArgs.InFile);
+    SqlText:= TSourceFile.ReadAllText(AArgs.InFile);
   end;
   if Trim(SqlText) = '' then
   begin

@@ -431,7 +431,7 @@ begin
     Writeln(ErrOutput, 'menu-tree: need --project <X.dproj>');
     Exit(2);
   end;
-  Fmt:= if AArgs.Format = '' then 'text' else LowerCase(AArgs.Format);
+  Fmt:= if AArgs.Format <> '' then LowerCase(AArgs.Format) else if AArgs.AsJson then 'json' else 'text'; { 2.7 LOCK27: --json printed text }
   if (Fmt <> 'text') and (Fmt <> 'json') and (Fmt <> 'paths') then
   begin
     Writeln(ErrOutput, 'menu-tree: --format must be text, json or paths');
@@ -508,7 +508,7 @@ begin
     Writeln(ErrOutput, 'menu-drift: need --project <X.dproj> and --registry <features dir> (or a <project>\_D-RAG\menu-registry folder)');
     Exit(2);
   end;
-  Fmt:= if AArgs.Format = '' then 'text' else LowerCase(AArgs.Format);
+  Fmt:= if AArgs.Format <> '' then LowerCase(AArgs.Format) else if AArgs.AsJson then 'json' else 'text'; { 2.7 LOCK27: --json printed text }
   if (Fmt <> 'text') and (Fmt <> 'json') then
   begin
     Writeln(ErrOutput, 'menu-drift: --format must be text or json');

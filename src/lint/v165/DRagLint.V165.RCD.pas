@@ -176,6 +176,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
   , System.IOUtils
   , System.RegularExpressions
@@ -334,7 +335,7 @@ end;
 { The DFM text as ANSI, a UTF-8 BOM stripped (an IDE-saved text DFM may carry one; left in, it hides the root object line). }
 function ReadDfmText(const APath: string): string;
 begin
-  var LBytes: TBytes:= TFile.ReadAllBytes(APath);
+  var LBytes: TBytes:= TSourceFile.ReadAllBytes(APath);
   var LSkip: Integer:= 0;
   if (Length(LBytes) >= UTF8_BOM_LEN) and (LBytes[0] = BOM_B0) and (LBytes[1] = BOM_B1) and (LBytes[2] = BOM_B2) then LSkip:= UTF8_BOM_LEN;
   Result:= TEncoding.ANSI.GetString(LBytes, LSkip, Length(LBytes) - LSkip);

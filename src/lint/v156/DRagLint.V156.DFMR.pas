@@ -128,6 +128,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , DRagLint.Lint.RuleCatalog
   , DRagLint.V151.DFMB.Support
@@ -181,7 +182,7 @@ begin
   if not (WantsGod or WantsOverlap) then Exit;
   var Model: TDfmModel;
   try
-    Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(TFile.ReadAllBytes(ACtx.DfmPath)));
+    Model:= TDfmModel.Parse(TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(ACtx.DfmPath)));
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-27 v156 DFM-R: an unreadable form file keeps both rules silent: no finding beats a false finding
     Exit;
   end;

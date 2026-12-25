@@ -333,6 +333,9 @@ function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>)
 
 implementation
 
+uses
+  DRagLint.Core.Encoding; { TSourceFile }
+
 const
   // Built-in stale base-name glob patterns (case-insensitive via TGlob.Matches).
   // Note: date-stamp detection (_YYYYMMDD) is handled separately by TRegEx
@@ -384,7 +387,7 @@ begin
   Result:= '';
   if TFile.Exists(ADprojPath) then
   begin
-    MainM:= TRegEx.Match(TFile.ReadAllText(ADprojPath), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
+    MainM:= TRegEx.Match(TSourceFile.ReadAllText(ADprojPath), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
     if MainM.Success then
     begin
       Result:= TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ADprojPath), MainM.Groups[1].Value));
@@ -474,7 +477,7 @@ var
 begin
   if not TFile.Exists(ADprPath) then Exit;
   BaseDir:= TPath.GetDirectoryName(TPath.GetFullPath(ADprPath));
-  Content:= TFile.ReadAllText(ADprPath);
+  Content:= TSourceFile.ReadAllText(ADprPath);
 
   Re:= TRegEx.Create('\buses\b', [roIgnoreCase]);
   UsesMatch:= Re.Match(Content);
@@ -566,7 +569,7 @@ var
 begin
   if not TFile.Exists(ADprojPath) then Exit;
   BaseDir:= TPath.GetDirectoryName(TPath.GetFullPath(ADprojPath));
-  Content:= TFile.ReadAllText(ADprojPath);
+  Content:= TSourceFile.ReadAllText(ADprojPath);
 
   Pat:= '<DCCReference\s+Include="([^"]+\.pas)"';
   Matches:= TRegEx.Matches(Content, Pat, [roIgnoreCase]);
@@ -866,7 +869,7 @@ var
 begin
   Result:= False;
   if Length(AMissing) = 0 then Exit;
-  Content:= TFile.ReadAllText(ADprPath);
+  Content:= TSourceFile.ReadAllText(ADprPath);
 
   // Blank comments/strings first; all position searches work on the blanked
   // copy, then applied to the original (identical byte-length).
@@ -959,7 +962,7 @@ var
 begin
   Result:= False;
   if Length(AMissing) = 0 then Exit;
-  Content:= TFile.ReadAllText(ADprojPath);
+  Content:= TSourceFile.ReadAllText(ADprojPath);
 
   // Build the snippet of new <DCCReference> lines (one per missing item,
   // only those not already present).

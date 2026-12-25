@@ -81,6 +81,7 @@ function FindConfigAbove(const pDir: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils,
   System.Classes,
@@ -208,7 +209,7 @@ function LoadConfigJson(const pPath: string; out pMessage: string): TJSONObject;
 begin
   pMessage:= '';
   if not TFile.Exists(pPath) then Exit(TJSONObject.Create);
-  var Parsed: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath));
+  var Parsed: TJSONValue:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pPath));
   if Parsed is TJSONObject then Exit(TJSONObject(Parsed));
   Parsed.Free;
   pMessage:= Format('%s is not a JSON object; fix it by hand first (nothing was written).', [pPath]);
@@ -439,7 +440,7 @@ begin
   if (pReq.FileName = '') or (pReq.Line <= 0) then
     Exit(Outcome(EXIT_USAGE, '', 'line scope needs --in <Unit.pas> and --line <N>.'));
   if not TFile.Exists(pReq.FileName) then Exit(Outcome(EXIT_USAGE, '', 'File not found: ' + pReq.FileName));
-  var Fmt: TTextFileFormat:= TTextFileFormat.Decode(TFile.ReadAllBytes(pReq.FileName), Raw);
+  var Fmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(pReq.FileName), Raw);
   var Lines: TArray<string>:= Raw.Replace(#13#10, #10).Split([#10]);
   if pReq.Line > Length(Lines) then
     Exit(Outcome(EXIT_USAGE, pReq.FileName, Format('Line %d is past the end of %s', [pReq.Line, pReq.FileName])));

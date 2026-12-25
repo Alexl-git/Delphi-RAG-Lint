@@ -95,6 +95,7 @@ function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string; var pWa
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -213,7 +214,7 @@ end;
 
 function ChosenChanges(const pPlan: TFrGridReadPlan; const pSelectFile: string): TArray<TFrChange>;
 begin
-  Result := if pSelectFile = '' then GridReadDefaultChanges(pPlan) else SelectGridRead(pPlan, TFile.ReadAllLines(pSelectFile));
+  Result := if pSelectFile = '' then GridReadDefaultChanges(pPlan) else SelectGridRead(pPlan, TSourceFile.ReadAllLines(pSelectFile));
 end;
 
 function BackupRepository(const pPath: string): string;
@@ -393,7 +394,7 @@ begin
   VDfm := ExpandFileName(pOptions.DfmFile);
   if not TFile.Exists(VDfm) then
     raise EFrGridReadError.Create('the DFM does not exist: ' + VDfm);
-  VForm := ReadGridForm(TFile.ReadAllBytes(VDfm), VDfm, pOptions.ViewName);
+  VForm := ReadGridForm(TSourceFile.ReadAllBytes(VDfm), VDfm, pOptions.ViewName);
   if (pOptions.UnitFile <> '') and not TFile.Exists(pOptions.UnitFile) then
     raise EFrGridReadError.Create('the unit does not exist: ' + pOptions.UnitFile);
   ReadViewEventCode(VForm, if pOptions.UnitFile <> '' then ExpandFileName(pOptions.UnitFile) else ChangeFileExt(VDfm, '.pas'));

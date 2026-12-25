@@ -54,6 +54,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -186,7 +187,7 @@ var
   VBytes: TBytes;
 begin
   VBytes := TEncoding.ASCII.GetBytes(pText);
-  Result := not (TFile.Exists(pFile) and SameBytes(TFile.ReadAllBytes(pFile), VBytes));
+  Result := not (TFile.Exists(pFile) and SameBytes(TSourceFile.ReadAllBytes(pFile), VBytes));
   if Result and not pDry then TFile.WriteAllBytes(pFile, VBytes);
 end;
 

@@ -210,6 +210,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.IOUtils,
   System.JSON   ;   { SysUtils comes from the interface uses }
@@ -391,7 +392,7 @@ begin
       for var i:= 0 to High(Copies) do
       begin
         Current:= Copies[i];
-        NewTexts[i]:= AppendSectionToText(if Current = Created then '' else TFile.ReadAllText(Current), SectionOb);
+        NewTexts[i]:= AppendSectionToText(if Current = Created then '' else TSourceFile.ReadAllText(Current), SectionOb);
       end;
     except
       on E: Exception do
@@ -512,7 +513,7 @@ begin
     Result.RenamedTo:= Stem + '-' + IntToStr(N);
   end;
   try
-    Result.Json:= RebasedManifestText(TFile.ReadAllText(Result.Source), AEngineDir);
+    Result.Json:= RebasedManifestText(TSourceFile.ReadAllText(Result.Source), AEngineDir);
   except
     on E: Exception do
     begin

@@ -82,6 +82,7 @@ function ReadLinkerMap(const pPath: string; const pUnits: TStrings; out pError: 
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.IOUtils, System.Generics.Collections, System.Generics.Defaults;
 
 const
@@ -125,7 +126,7 @@ begin
     pError:= 'map file not found: ' + pPath;
     Exit(False);
   end;
-  LLines:= TFile.ReadAllLines(pPath, TEncoding.ANSI);
+  LLines:= TSourceFile.ReadAllLines(pPath, TEncoding.ANSI);
   LInDetail:= False;
   LIndex:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
   try

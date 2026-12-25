@@ -169,6 +169,7 @@ function DocNames(const pLine: string): TArray<TDocName>;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.NetEncoding,
   System.IOUtils,
@@ -470,7 +471,7 @@ begin
       Inc(FSkipped);
       Continue;
     end;
-    var Bytes: TBytes:= TFile.ReadAllBytes(Full);
+    var Bytes: TBytes:= TSourceFile.ReadAllBytes(Full);
     var Path: string:= (if Full.StartsWith(Base, True) then Full.Substring(Length(Base)) else Full).Replace(PathDelim, '/');
     if SameText(ExtractFileExt(Full), PDF_EXTENSION) then
     begin

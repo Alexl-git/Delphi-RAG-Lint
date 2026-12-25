@@ -732,6 +732,7 @@ function ParamModeAt(const ASig: string; AIndex: Integer): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes, { 2.1 N27: TThread -- the thread a use-directions run belongs to }
   System.IOUtils,
   System.Math,
@@ -1454,7 +1455,7 @@ function ReadLinesOrNothing(const APath: string): TArray<string>;
 begin
   Result:= nil;
   try
-    if TFile.Exists(APath) then Result:= TFile.ReadAllLines(APath);
+    if TFile.Exists(APath) then Result:= TSourceFile.ReadAllLines(APath);
   except
     on E: EInOutError do Result:= nil; { the bound sites stand without the accessor names }
     on E: EEncodingError do Result:= nil;

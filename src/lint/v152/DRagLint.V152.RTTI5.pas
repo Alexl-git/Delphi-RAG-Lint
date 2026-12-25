@@ -117,6 +117,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Lint.RttiRules
   , DRagLint.V152.RTTI5.Support
   ;
@@ -134,7 +135,7 @@ begin
   if not SameText(ExtractFileExt(ACtx.Path), '.pas') or not TFile.Exists(ACtx.Path) then Exit;
   var Text: string;
   try
-    Text:= TFile.ReadAllText(ACtx.Path);
+    Text:= TSourceFile.ReadAllText(ACtx.Path);
   except  // dl:ok try-except-swallowed@0290 -- REVIEWED 2026-11-17 v152 RTTI5: an unreadable file is skipped, as in CollectRttiUnavailable
     on EInOutError do Exit;
     on EEncodingError do Exit;

@@ -63,6 +63,7 @@ function RunSbomVerb: Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, System.StrUtils, FireDAC.Comp.Client, FireDAC.Stan.Param,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
@@ -456,7 +457,7 @@ procedure TSbomRun.ReadMembers;
 var
   LMatch: TMatch;
 begin
-  for LMatch in TRegEx.Matches(TFile.ReadAllText(FOpts.Project), CDprojMemberPattern, [roIgnoreCase]) do
+  for LMatch in TRegEx.Matches(TSourceFile.ReadAllText(FOpts.Project), CDprojMemberPattern, [roIgnoreCase]) do
     FMembers.AddOrSetValue(LowerCase(ExpandFileName(FProjectDir + LMatch.Groups[1].Value)), True);
 end;
 
@@ -1242,7 +1243,7 @@ begin
     pError:= '--vex file not found: ' + pPath;
     Exit(False);
   end;
-  LRoot:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
+  LRoot:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pPath, TEncoding.UTF8));
   try
     LList:= if LRoot is TJSONObject then TJSONObject(LRoot).GetValue(CVexRoot) else nil;
     if LList is not TJSONArray then

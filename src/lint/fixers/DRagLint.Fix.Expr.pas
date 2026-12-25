@@ -45,6 +45,7 @@ interface
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
   , System.StrUtils
@@ -694,7 +695,7 @@ begin
   AFixed:= 0;
   Lines:= TStringList.Create;
   try
-    Lines.LoadFromFile(APath);
+    TSourceFile.LoadLines(Lines, APath);
     { a unit declaring its own SameValue hides System.Math's: the rewrite would call the wrong overload set }
     if TRegEx.IsMatch(Lines.Text, '^\s*(?:function|procedure)\s+SameValue\b', [roIgnoreCase, roMultiLine]) then Exit;
     for F in AFindings do

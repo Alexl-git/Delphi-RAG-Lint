@@ -37,6 +37,7 @@ uses
   , System.RegularExpressions
   , System.Generics.Collections
   , TreeSitter
+  , DRagLint.Core.Encoding { TryReadSourceBytes }
   , DRagLint.V270.ClassChain
   ;
 
@@ -331,8 +332,9 @@ begin
   var LFile: Int64:= if AMethod.ImplFileId > 0 then AMethod.ImplFileId else AMethod.FileId;
   if AMethod.ImplStartLine <= 0 then Exit(False);
   var LPath: string:= AClass.Store.GetFilePath(LFile);
-  if not TFile.Exists(LPath) then Exit(True);
-  var LLines: TArray<string>:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(LPath)).Split([#10]);
+  var LBytes: TBytes;
+  if not TFile.Exists(LPath) or not TryReadSourceBytes(LPath, LBytes) then Exit(True);
+  var LLines: TArray<string>:= TEncoding.ANSI.GetString(LBytes).Split([#10]);
   var LBody: string:= '';
   for var I: Integer:= AMethod.ImplStartLine - 1 to AMethod.ImplEndLine - 1 do
     if I <= High(LLines) then LBody:= LBody + LLines[I] + #10;
