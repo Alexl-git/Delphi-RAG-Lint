@@ -6,7 +6,7 @@
   "status": "experimental",
   "since": "1.70.0-alpha",
   "summary": "Runs every drag-lint command from a stand-alone window, without the IDE plugin",
-  "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages, with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, usages, callers, callees, uses and findings of one unit. With --show another program puts the answer of a command that only reads on the screen.",
+  "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages, with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, usages, callers, callees, uses and findings of one unit. --show, --file and --line let another program show an answer or a place in the open window.",
   "help": {
     "what": "`dl-console.exe` is a stand-alone window that runs every drag-lint command without the IDE plugin. You open a project, it finds the index database, lists every command of the engine in use with one field per parameter, runs the one you pick and shows its output. A Charts tab draws the same charts as the IDE plugin, a Current file tab shows the structure and the findings of one unit and who uses the symbol at a line. It has pages for the engine settings and the IDE options.",
     "when": "Use it when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) or do not want to type command lines. It is also the quickest way to try a verb and see which flags it takes.",
@@ -29,6 +29,9 @@
     },
     {
       "ask": "How do I see the structure, usages, callers and findings of a unit without the IDE plugin?"
+    },
+    {
+      "ask": "How do I open the DL Console at the cursor from an old Delphi, VS Code or Claude Code?"
     }
   ],
   "notes": "Built by build\\build_dl_console.bat; shipped in the win64 release zip and the installer (component console, Start menu entry) as of 1.70 (the entry's since stays at the last CHANGELOG heading until 1.70 has one), together with features\\generated\\console-commands.json.",

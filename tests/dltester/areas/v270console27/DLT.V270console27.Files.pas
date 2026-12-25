@@ -26,6 +26,8 @@ type
     [Test] procedure Uses_QuotesThePath;
     /// <summary>bound of a usages answer; '' when there is none.</summary>
     [Test] procedure Bound_Symbol;
+    /// <summary>The first whole word counts, in any case.</summary>
+    [Test] procedure Word_Column;
     /// <summary>The nearest index above a file is used; two in one folder are no answer.</summary>
     [Test] procedure Near_OneIndexOrNone;
   end;
@@ -131,6 +133,14 @@ begin
   Assert.AreEqual('U.TShape.Draw', BoundSymbol('{ "name": "Draw", "bound": "U.TShape.Draw" }'));
   Assert.AreEqual('', BoundSymbol('{ "name": "Draw" }'));
   Assert.AreEqual('', BoundSymbol('ERROR: no such file'));
+end;
+
+procedure TDLTV270Console27FactsTest.Word_Column;
+begin
+  Assert.AreEqual(10, ColumnOfWord('  Moved; move(X);', 'Move'), 'not inside Moved');
+  Assert.AreEqual(1, ColumnOfWord('Move', 'Move'), 'the whole line');
+  Assert.AreEqual(0, ColumnOfWord('  Moved;', 'Move'));
+  Assert.AreEqual(0, ColumnOfWord('  X;', ''));
 end;
 
 procedure TDLTV270Console27FactsTest.Near_OneIndexOrNone;

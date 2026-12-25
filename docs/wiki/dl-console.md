@@ -116,6 +116,33 @@ Nobody clicks Run here, so only commands that read are run. The console has a li
 (`--apply`, `--output`, `--open`, `--describe`, an unknown verb or flag) is **not run**: the line is put into the command box, the status
 line says why, and you decide. The line that runs is always shown. The database of the open project is added when the command names none.
 
+## Start it at the cursor of another editor
+
+`dl-console --file <unit> --line <n>` opens the Current file tab at that place. The console finds the project from the index that holds
+the file, so an editor needs to know nothing else. When a console window is already open, the new start hands the place (or the `--show`
+command) to it and ends; `--new-window` opens a second one. Only the project, the file, the place and the command are handed over, never
+an engine or an editor. [Using drag-lint without the Delphi IDE](Using-drag-lint-without-the-Delphi-IDE) shows the settings for an old
+Delphi, VS Code and Claude Code.
+
+## Open source lines in your editor
+
+**Settings > Double click on a row opens** lists the editors found on this machine; the choice is remembered.
+
+| editor | command line |
+|---|---|
+| Windows default (no line) | the program Windows opens the file with |
+| Visual Studio Code | `Code.exe -g "{file}:{line}"` |
+| RAD Studio with the drag-lint plugin | `drag-lint-open.exe "draglint://open?file={fileurl}&line={line}"` |
+| Notepad++ | `notepad++.exe -n{line} "{file}"` |
+
+For any other editor start the console with `--open-with`: `{file}`, `{line}` and `{fileurl}` (the file encoded for a link) are filled in.
+It wins over the choice in Settings for that window.
+
+## When the index changes
+
+The console watches the index of the open project. When it has changed, a button **The index has changed. Refresh what is shown (F5)**
+appears at the bottom; nothing is loaded before you press it. A command that writes is never run again by a refresh.
+
 ## Where the commands come from
 
 The list and the fields are read from `console-commands.json` beside the engine (generated from the feature

@@ -15,7 +15,8 @@ uses
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.StdCtrls,
-  DragLint.Plugin.OptionsFrames;
+  DragLint.Plugin.OptionsFrames,
+  DRagLint.Console.Editors;
 
 type
   TDLPageFrameClass = class of TDLPageFrame;
@@ -31,9 +32,13 @@ type
     FLinter: TDLLinterOptionsFrame;
     FEditorPage: TDLEditorOptionsFrame;
     FAsk: TCheckBox;
+    FEditor: TComboBox;
+    FEditors: TArray<TDLEditor>;
+    FOnEditorChanged: TGetStrProc;
     function AddPage(const pName: string; pClass: TDLPageFrameClass): TDLPageFrame;
     function GetAskBeforeWrites: Boolean;
     procedure SetAskBeforeWrites(pValue: Boolean);
+    procedure EditorPicked(pSender: TObject);
     procedure AskClick(pSender: TObject);
     procedure SaveClick(pSender: TObject);
     procedure RevertClick(pSender: TObject);
@@ -57,6 +62,12 @@ type
     /// <summary>True when the console asks before a command that changes files.</summary>
     /// <remarks>Setting it does not raise OnAskChanged; a click of the user does.</remarks>
     property AskBeforeWrites: Boolean read GetAskBeforeWrites write SetAskBeforeWrites;
+    /// <summary>Fills the list of editors a double click on a row can open.</summary>
+    /// <param name="pEditors">The editors, at least one.</param>
+    /// <param name="pCommand">The one in use; a command line that is none of them (--open-with, an editor that is gone) is listed as itself.</param>
+    procedure ShowEditors(const pEditors: TArray<TDLEditor>; const pCommand: string);
+    /// <summary>Raised with the command line when the user picks an editor.</summary>
+    property OnEditorChanged: TGetStrProc read FOnEditorChanged write FOnEditorChanged;
     /// <summary>Raised when the user ticks or unticks the box; AskBeforeWrites is already the new value.</summary>
     property OnAskChanged: TNotifyEvent read FOnAskChanged write FOnAskChanged;
   end;
@@ -68,7 +79,10 @@ uses
 
 const
   GAP = 8;
-  GROUP_H = 48;
+  GROUP_H = 84;
+  EDITOR_TOP = 48;
+  EDITOR_W = 420;
+  EDITOR_LABEL_W = 190;
   BAR_H = 40;
   BTN_W = 150;
   BTN_H = 26;
@@ -82,6 +96,7 @@ var
   LGroupConsole: TGroupBox;
   LSave: TButton;
   LRevert: TButton;
+  LEditorTitle: TLabel;
 begin
   inherited Create(pParent);
   Parent := pParent;
@@ -101,6 +116,17 @@ begin
   FAsk.SetBounds(ScaleValue(GAP), ScaleValue(ASK_TOP), ScaleValue(ASK_W), ScaleValue(ASK_H));
   FAsk.Checked := True;
   FAsk.OnClick := AskClick;
+  LEditorTitle := TLabel.Create(Self);
+  LEditorTitle.Caption := '&Double click on a row opens';
+  LEditorTitle.Parent := LGroupConsole;
+  LEditorTitle.SetBounds(ScaleValue(GAP), ScaleValue(EDITOR_TOP + GAP div 2), ScaleValue(EDITOR_LABEL_W), ScaleValue(ASK_H));
+  FEditor := TComboBox.Create(Self);
+  FEditor.Name := 'cboEditor';
+  FEditor.Style := csDropDownList;
+  FEditor.Parent := LGroupConsole;
+  FEditor.SetBounds(ScaleValue(GAP + EDITOR_LABEL_W), ScaleValue(EDITOR_TOP), ScaleValue(EDITOR_W), FEditor.Height);
+  FEditor.OnChange := EditorPicked;
+  LEditorTitle.FocusControl := FEditor;
   Bar := TPanel.Create(Self);
   Bar.Name := 'pnlSettingsBar';
   Bar.Parent := Self;
@@ -193,6 +219,38 @@ begin
   finally
     FAsk.OnClick := Was;
   end;
+end;
+
+procedure TDLSettingsTab.ShowEditors(const pEditors: TArray<TDLEditor>; const pCommand: string);
+var
+  Editor, Other: TDLEditor;
+begin
+  FEditors := pEditors;
+  FEditor.Items.BeginUpdate;
+  try
+    FEditor.Items.Clear;
+    for Editor in FEditors do
+      FEditor.Items.Add(Editor.Name);
+    FEditor.ItemIndex := -1;
+    for Editor in FEditors do
+      if Editor.Command = pCommand then
+        FEditor.ItemIndex := FEditor.Items.IndexOf(Editor.Name);
+    if FEditor.ItemIndex < 0 then
+    begin
+      Other.Name := pCommand;
+      Other.Command := pCommand;
+      FEditors := FEditors + [Other];
+      FEditor.ItemIndex := FEditor.Items.Add(pCommand);
+    end;
+  finally
+    FEditor.Items.EndUpdate;
+  end;
+end;
+
+procedure TDLSettingsTab.EditorPicked(pSender: TObject);
+begin
+  if Assigned(FOnEditorChanged) and (FEditor.ItemIndex >= 0) then
+    FOnEditorChanged(FEditors[FEditor.ItemIndex].Command);
 end;
 
 procedure TDLSettingsTab.AskClick(pSender: TObject);

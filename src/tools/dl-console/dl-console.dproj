@@ -127,7 +127,11 @@
         <DCCReference Include="DRagLint.Console.FileFacts.pas"/>
         <DCCReference Include="DRagLint.Console.RowView.pas"/>
         <DCCReference Include="DRagLint.Console.FileTab.pas"/>
+        <DCCReference Include="DRagLint.Console.Handover.pas"/>
+        <DCCReference Include="DRagLint.Console.IndexWatch.pas"/>
+        <DCCReference Include="DRagLint.Console.Editors.pas"/>
         <DCCReference Include="DRagLint.Console.MainForm.pas">
+
             <Form>DLConsoleForm</Form>
         </DCCReference>
         <BuildConfiguration Include="Base">

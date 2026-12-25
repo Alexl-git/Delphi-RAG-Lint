@@ -92,7 +92,8 @@ type
     /// <param name="pFile">The unit.</param>
     /// <param name="pLine">1-based line; 0 = the unit as a whole.</param>
     /// <param name="pColumn">1-based column; 0 = unknown: the routine or type around the line is the symbol.</param>
-    /// <param name="pWord">The word at the cursor, asked by name when the column binds no symbol; '' = none.</param>
+    /// <param name="pWord">The word at the cursor; without a column it is looked for in the line. It is asked by name when no symbol is bound
+    /// there; '' = none.</param>
     procedure ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord: string);
     /// <summary>Asks everything on screen again, after the index has changed.</summary>
     procedure Reload;
@@ -375,6 +376,20 @@ begin
   FillList(flCallees, 'find-callees --qname ' + QuoteArg(pSymbol) + IndexArgs + ' --json');
 end;
 
+{ An old IDE hands over the line and the word, not the column. }
+function ColumnInFile(const pFile: string; pLine: Integer; const pWord: string): Integer;
+var
+  Lines: TStringList;
+begin
+  Lines := TStringList.Create;
+  try
+    Lines.LoadFromFile(pFile);
+    Result := if (pLine > 0) and (pLine <= Lines.Count) then ColumnOfWord(Lines[pLine - 1], pWord) else 0;
+  finally
+    Lines.Free;
+  end;
+end;
+
 { The symbol under the cursor: what the position binds, else the word by its name. }
 procedure TDLFileTab.ShowPosition(const pWord: string);
 begin
@@ -391,11 +406,13 @@ end;
 procedure TDLFileTab.ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord: string);
 var
   Args: string;
+  Column: Integer;
 begin
   FPick.Enabled := False;
   FFile.Text := pFile;
   FLine.Text := if pLine > 0 then pLine.ToString else '';
-  FColumn.Text := if pColumn > 0 then pColumn.ToString else '';
+  Column := if (pColumn > 0) or not TFile.Exists(pFile) then pColumn else ColumnInFile(pFile, pLine, pWord);
+  FColumn.Text := if Column > 0 then Column.ToString else '';
   FSymbol.Text := pWord;
   if (FEngine = '') or not TFile.Exists(pFile) then
   begin
@@ -427,7 +444,7 @@ begin
       finally
         FFilling := False;
       end;
-      if (pLine > 0) and (pColumn > 0) then
+      if (pLine > 0) and (Column > 0) then
         ShowPosition(pWord)
       else
         ShowSymbol(if pWord <> '' then pWord else SymbolAtLine(pText, pLine));
