@@ -1263,6 +1263,13 @@ type
       /// </remarks>
       procedure BindRefStream(const AUniverse, AKind, ASuffix: string;
         ABind: TRefBindFn; out ACandidates, ABound: Int64);
+      /// <summary>2.7 EXTR27: a bare call whose name is bound to a value (`FWants(ARule)`, FWants a field, variable, local,
+      /// parameter, property or typed constant of procedural type) reads that value: its refs row gets access_mode 'read'.
+      /// The row stays a `call` and gets no call edge, for the routine it reaches is not known.</summary>
+      /// <param name="ASuffix">Scope of the pass as SQL that starts with ' AND ', or ''; built by the caller, never user text.</param>
+      /// <remarks>`Obj.FWants(ARule)` is left alone: the member-access row at the same place already holds the read. A row whose
+      /// name is no value any more loses the mark.</remarks>
+      procedure MarkValueCallReads(const ASuffix: string);
       /// <summary>X6 / gap G1 (2026-10-25): the calls stage's EIGHTH stream. Offers
       /// every still-unbound `call` ref spelled like an indexed enum type -- a hard
       /// cast `TEnum(x)` -- to TCallResolver.ResolveEnumCast and sets
@@ -27065,6 +27072,19 @@ begin
   BindRefStream(CAST_UNIVERSE, REF_KIND_CALL, Suffix, AResolver.ResolveEnumCast, ACandidates, ABound);
 end;
 
+{ 2.7 EXTR27. The contract lives on the declaration. }
+procedure TSQLiteSymbolStore.MarkValueCallReads(const ASuffix: string);
+const
+  CALLS = 'refs.kind = ''' + REF_KIND_CALL + '''';
+begin
+  { a binding of an earlier run may have changed: the name can be a routine now }
+  FConn.ExecSQL('UPDATE refs SET access_mode = NULL WHERE ' + CALLS + ' AND refs.access_mode IS NOT NULL' + ASuffix);  // dl:ok sql-injection-concat@da69 -- EXTR27: ASuffix is the scope SQL the resolve pass built (a temp-table subquery and the stale prescan), never user text
+  FConn.ExecSQL('UPDATE refs SET access_mode = ''' + REF_ACCESS_READ + ''' WHERE ' + CALLS +  // dl:ok sql-injection-concat@aed9 -- EXTR27: ASuffix is the scope SQL the resolve pass built (a temp-table subquery and the stale prescan), never user text
+    ' AND refs.symbol_id IS NOT NULL AND COALESCE(refs.receiver_text, '''') = '''' ' +
+    'AND (SELECT s.kind FROM symbols s WHERE s.id = refs.symbol_id) IN ' +
+    '(''field'', ''var'', ''local_var'', ''param'', ''property'', ''const'')' + ASuffix);
+end;
+
 { GAP-CALLERS: the type-name read stream. The contract lives on the declaration. }
 procedure TSQLiteSymbolStore.ResolveTypeReadRefs(AResolver: TCallResolver;
   const AScopeWhere, AStaleWhere: string; out ACandidates, ABound: Int64);
@@ -28701,6 +28721,7 @@ begin
         FConn.ExecSQL('UPDATE refs SET symbol_id = (SELECT r2.symbol_id FROM refs r2 WHERE r2.file_id = refs.file_id ' +
           'AND r2.start_line = refs.start_line AND r2.start_col = refs.start_col AND r2.kind IN (''read'', ''member-access'') ' +
           'AND r2.symbol_id IS NOT NULL ORDER BY r2.id LIMIT 1) WHERE refs.kind = ''' + REF_KIND_WRITE_THROUGH + '''' + WtSuffix);
+        MarkValueCallReads(WtSuffix); { 2.7 EXTR27 }
       end;
       { 150-RS2 (2): after every member_accesses writer, before the derived streams. }
       var ArgCandidates, ArgStored: Int64;

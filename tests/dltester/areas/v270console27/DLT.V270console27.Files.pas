@@ -26,6 +26,8 @@ type
     [Test] procedure Uses_QuotesThePath;
     /// <summary>bound of a usages answer; '' when there is none.</summary>
     [Test] procedure Bound_Symbol;
+    /// <summary>The first whole word counts, in any case.</summary>
+    [Test] procedure Word_Column;
     /// <summary>The nearest index above a file is used; two in one folder are no answer.</summary>
     [Test] procedure Near_OneIndexOrNone;
   end;
@@ -133,6 +135,14 @@ begin
   Assert.AreEqual('', BoundSymbol('ERROR: no such file'));
 end;
 
+procedure TDLTV270Console27FactsTest.Word_Column;
+begin
+  Assert.AreEqual(10, ColumnOfWord('  Moved; move(X);', 'Move'), 'not inside Moved');
+  Assert.AreEqual(1, ColumnOfWord('Move', 'Move'), 'the whole line');
+  Assert.AreEqual(0, ColumnOfWord('  Moved;', 'Move'));
+  Assert.AreEqual(0, ColumnOfWord('  X;', ''));
+end;
+
 procedure TDLTV270Console27FactsTest.Near_OneIndexOrNone;
 var
   Root: string;
@@ -164,8 +174,9 @@ begin
   FExe := DlConsoleExe;
   FWork := TPath.Combine(TDLTemp.NewTestDir('V270Console27', 'file'), 'a b');
   TDirectory.CreateDirectory(FWork);
-  TFile.WriteAllText(Scratch('Small.dpr'), 'program Small;'#13#10'uses uSmall in ''uSmall.pas'';'#13#10'begin'#13#10'  SmallHello;'#13#10'end.'#13#10);
-  TFile.WriteAllText(Scratch('uSmall.pas'), 'unit uSmall;'#13#10'interface'#13#10'uses SysUtils;'#13#10'type'#13#10'  TShape = class'#13#10
+  TFile.WriteAllText(Scratch('Small.dpr'), 'program Small;'#13#10'uses uSmall in ''uSmall.pas'', uSpare in ''uSpare.pas'';'#13#10'begin'#13#10'  SmallHello;'#13#10'end.'#13#10);
+  TFile.WriteAllText(Scratch('uSpare.pas'), 'unit uSpare;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+  TFile.WriteAllText(Scratch('uSmall.pas'), 'unit uSmall;'#13#10'interface'#13#10'uses SysUtils, uSpare;'#13#10'type'#13#10'  TShape = class'#13#10
     + '    procedure Draw;'#13#10'    procedure Move;'#13#10'  end;'#13#10'procedure SmallHello;'#13#10'implementation'#13#10
     + 'procedure TShape.Draw;'#13#10'begin'#13#10'  Move;'#13#10'end;'#13#10'procedure TShape.Move;'#13#10'begin'#13#10'end;'#13#10
     + 'procedure SmallHello;'#13#10'var S: TShape;'#13#10'begin'#13#10'  S := TShape.Create;'#13#10'  S.Draw;'#13#10'end;'#13#10'end.'#13#10);
@@ -185,7 +196,8 @@ begin
       try
         Assert.IsTrue(App.WaitText('lblStatus', 'uSmall.pas: ready'), App.Text('lblStatus'));
         Assert.IsTrue(App.Shown('pnlFile'), 'the Current file tab is in front');
-        Assert.AreEqual(1, App.ViewCount('lvFileUses'), 'SysUtils');
+        Assert.AreEqual(2, App.ViewCount('lvFileUses'), 'SysUtils and uSpare');
+        Assert.AreEqual(1, App.ViewCount('lvFileUsesAudit'), 'uSpare is not needed');
         Assert.IsTrue(App.ViewCount('lvFileStructure') >= 5, 'unit, class, two methods, a routine');
         Assert.IsTrue(App.ViewCount('lvFileFindings') > 1, 'the object is never freed');
         App.SetText('edtFileFilter', 'no such text');

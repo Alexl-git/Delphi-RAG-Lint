@@ -12,6 +12,8 @@ program drag_lint_view;
   injects drag-lint-view.eof with ecc32 --el_alter_exe (without that step such an exe does not start). }
 
 uses
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   {$IFDEF DL_EUREKALOG}
   EMemLeaks,
   EResLeaks,

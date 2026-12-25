@@ -1,0 +1,6 @@
+{ "naming": { "short_identifier_check": "true" },
+  "disallowed": {
+  "types": [ { "name": "TThreadList", "reason": "claim fixture" } ],
+  "methods": [ { "name": "Sleep", "reason": "claim fixture" } ],
+  "names": [ { "name": "OLD_LIMIT", "reason": "claim fixture" }, { "name": "soEnd", "reason": "claim fixture" },
+    { "name": "FLegacyMode", "reason": "claim fixture" }, { "name": "LegacyMode", "reason": "claim fixture" } ] } }

@@ -87,7 +87,7 @@ type
   end;
 
   { One unit's walk; one routine at a time. }
-  TNilWalk = class
+  TNilWalk = class  // dl:ok high-response@4dd0 -- REVIEWED 2026-12-25 INT27: one walk with one method per kind of node; a split only moves the calls
   strict private
     FUnit    : TBugShapeUnit;
     FChains  : TClassChain;
@@ -335,9 +335,7 @@ begin
   var LBytes: TBytes;
   if not TFile.Exists(LPath) or not TryReadSourceBytes(LPath, LBytes) then Exit(True);
   var LLines: TArray<string>:= TEncoding.ANSI.GetString(LBytes).Split([#10]);
-  var LBody: string:= '';
-  for var I: Integer:= AMethod.ImplStartLine - 1 to AMethod.ImplEndLine - 1 do
-    if I <= High(LLines) then LBody:= LBody + LLines[I] + #10;
+  var LBody: string:= string.Join(#10, Copy(LLines, AMethod.ImplStartLine - 1, AMethod.ImplEndLine - AMethod.ImplStartLine + 1)) + #10;
   Result:= TRegEx.IsMatch(LBody, RE_SELF_TEST);
 end;
 

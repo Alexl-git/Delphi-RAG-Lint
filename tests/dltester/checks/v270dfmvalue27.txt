@@ -1,0 +1,54 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV270DfmLoadTest.V270DfmLoadCheck
+	.class: exact count
+	.class: reported BadInline
+	.class: reported BadItemClass
+	.class: reported BadNoClass
+	.class: silent OkBroken
+	.class: silent OkComp
+	.class: silent OkForeign
+	.class: silent OkRegisteredAlias
+	.class: silent OkTwoClasses
+	.class: silent OkTypeAlias
+	.library index exit 0
+	.project index exit 0
+	.property: exact count
+	.property: reported BadBesideHelper
+	.property: reported BadPrivate
+	.property: reported BadProtected
+	.property: reported BadPublic
+	.property: silent OkHelperPrefix
+	.property: silent OkHiddenAgain
+	.property: silent OkOtherBranch
+	.property: silent OkRedeclared
+	.property: silent OkStreamedPublic
+	.property: silent OkUnknownPublic
+	.property: silent OkUnlabelled
+	.the two new rules are OFF by default
+	.value: exact count
+	.value: reported BadAlias
+	.value: reported BadBool
+	.value: reported BadEnum
+	.value: reported BadInherited
+	.value: reported BadNumber
+	.value: reported BadPath
+	.value: reported BadRoot
+	.value: reported BadSet
+	.value: silent OkAliasType
+	.value: silent OkCase
+	.value: silent OkEmptySet
+	.value: silent OkEnum
+	.value: silent OkHoles
+	.value: silent OkInt
+	.value: silent OkItems
+	.value: silent OkNestedInAncestor
+	.value: silent OkOtherBranchValue
+	.value: silent OkRange
+	.value: silent OkRestated
+	.value: silent OkSet
+	.value: silent OkStale
+	.value: silent OkStreamed
+	.value: silent OkTwoTypes
+	.value: silent OkUnknownChain
+	.value: silent OkValueAlias

@@ -29,6 +29,7 @@ uses
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.Editor,
   DragLint.Plugin.DbResolver,
+  DragLint.Plugin.Dialogs,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.ExtractInterfaceModel,
@@ -41,13 +42,6 @@ const
   RUN_TIMEOUT_MS = 60000;
   { The engine's text is shown in a message box, so only its head. }
   OUTPUT_SHOW_MAX = 1200;
-  PICKER_WIDTH = 360;
-  PICKER_HEIGHT = 300;
-  PICKER_MARGIN = 12;
-  PICKER_BUTTON_W = 80;
-  PICKER_BUTTON_H = 26;
-  { the design resolution the PICKER_* sizes are written for }
-  DESIGN_PPI = 96;
 
 { The caret's file and 1-based line in the top editor; False when no editor is open. }
 function CaretLine(out pFileName: string; out pLine: Integer): Boolean;
@@ -89,56 +83,24 @@ begin
     end).Start;
 end;
 
-{ A design-time size scaled to the monitor the form is on. }
-function Sc(pForm: TForm; pValue: Integer): Integer;
-begin
-  Result:= MulDiv(pValue, pForm.CurrentPPI, DESIGN_PPI);
-end;
-
 { The class picker: a modal check list. Returns the checked class names; empty when cancelled or none checked. }
 function PickClasses(const pRows: TArray<TEiClassRow>): TArray<string>;
 var
-  Form: TForm;
-  List: TCheckListBox;
+  Dlg: TForm;
 begin
   Result:= nil;
-  Form:= TForm.CreateNew(nil);
+  var Names: TArray<string>:= [];
+  for var R: TEiClassRow in pRows do Names:= Names + [R.Name];
+  Dlg:= BuildCheckListDialog('drag-lint: Extract Interface -- classes',
+    'Classes of this unit (several: one interface for the common members):', Names);
   try
-    Form.Caption:= 'drag-lint: Extract Interface -- classes';
-    Form.BorderStyle:= bsDialog;
-    Form.Position:= poScreenCenter;
-    Form.ClientWidth:= Sc(Form, PICKER_WIDTH);
-    Form.ClientHeight:= Sc(Form, PICKER_HEIGHT);
-    var Hint: TLabel:= TLabel.Create(Form);
-    Hint.Parent:= Form;
-    Hint.SetBounds(Sc(Form, PICKER_MARGIN), Sc(Form, PICKER_MARGIN), Sc(Form, PICKER_WIDTH - 2 * PICKER_MARGIN),
-      Sc(Form, PICKER_BUTTON_H));
-    Hint.Caption:= 'Classes of this unit (several: one interface for the common members):';
-    List:= TCheckListBox.Create(Form);
-    List.Parent:= Form;
-    List.SetBounds(Sc(Form, PICKER_MARGIN), Sc(Form, PICKER_MARGIN + PICKER_BUTTON_H), Sc(Form, PICKER_WIDTH - 2 * PICKER_MARGIN),
-      Sc(Form, PICKER_HEIGHT - 2 * PICKER_MARGIN - 2 * PICKER_BUTTON_H - PICKER_MARGIN));
-    for var R: TEiClassRow in pRows do List.Checked[List.Items.Add(R.Name)]:= R.Checked;
-    var Ok: TButton:= TButton.Create(Form);
-    Ok.Parent:= Form;
-    Ok.Caption:= 'OK';
-    Ok.Default:= True;
-    Ok.ModalResult:= mrOk;
-    Ok.SetBounds(Sc(Form, PICKER_WIDTH - 2 * PICKER_BUTTON_W - 2 * PICKER_MARGIN),
-      Sc(Form, PICKER_HEIGHT - PICKER_MARGIN - PICKER_BUTTON_H), Sc(Form, PICKER_BUTTON_W), Sc(Form, PICKER_BUTTON_H));
-    var Cancel: TButton:= TButton.Create(Form);
-    Cancel.Parent:= Form;
-    Cancel.Caption:= 'Cancel';
-    Cancel.Cancel:= True;
-    Cancel.ModalResult:= mrCancel;
-    Cancel.SetBounds(Sc(Form, PICKER_WIDTH - PICKER_BUTTON_W - PICKER_MARGIN),
-      Sc(Form, PICKER_HEIGHT - PICKER_MARGIN - PICKER_BUTTON_H), Sc(Form, PICKER_BUTTON_W), Sc(Form, PICKER_BUTTON_H));
-    ThemeForm(Form, TForm);
-    if Form.ShowModal <> mrOk then Exit;
-    for var I: Integer:= 0 to List.Items.Count - 1 do
-      if List.Checked[I] then Result:= Result + [List.Items[I]];
+    var List: TCheckListBox:= Dlg.ActiveControl as TCheckListBox; { read now: a click on OK makes the button the active control }
+    for var I: Integer:= 0 to High(pRows) do List.Checked[I]:= pRows[I].Checked;
+    if Dlg.ShowModal <> mrOk then Exit;
+    for var I: Integer:= 0 to High(Names) do
+      if List.Checked[I] then Result:= Result + [Names[I]];
   finally
-    Form.Free;
+    Dlg.Free;
   end;
 end;
 

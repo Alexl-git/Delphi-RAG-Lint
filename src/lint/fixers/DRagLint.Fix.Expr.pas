@@ -984,7 +984,8 @@ end;
   is unwrapped -- the `try`, `finally` and `end;` lines are deleted and the body stays. The nearest
   `try` line with the finding's indent must be reached through strictly deeper lines only; the line
   before `try` must end a statement (`;`) or open a block (`begin`), so a `try` that is the body of
-  `if .. then` / `else` / `do` is left alone; the last body line must end in `;`. }
+  `if .. then` / `else` / `do` is left alone; the last body line must end in `;`; a comment on one of the three
+  lines keeps them. }
 function FixEmptyFinally(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@9f67 -- REVIEWED 2026-12-23 SELFLZ25: a fixer declines (Exit) on every source shape it was not written for; guard clauses by design
 var
   Line  : string;
@@ -1012,6 +1013,11 @@ begin
     end;
   end;
   if (TryAt < 2) or (TryAt >= AFinding.StartLine - 1) then Exit;
+  if (ALines[TryAt - 1] + Line + ALines[AFinding.StartLine]).Contains('//') then
+  begin
+    NoteFixRefused(AFinding, 'a comment on the try, finally or end line would be lost');
+    Exit;
+  end;
   Prev:= Trim(ALines[TryAt - 2]);
   if not (Prev.EndsWith(';') or SameText(Prev, 'begin')) then Exit;
   Body:= Trim(ALines[AFinding.StartLine - 2]);

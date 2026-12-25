@@ -58,6 +58,9 @@ type
     /// <summary>find-callees --json: each row keeps its fields and says the file and line of the call.</summary>
     [Test]
     procedure FindCalleesRowsHaveFileAndLine;
+    /// <summary>lint-all --json writes the same progress lines to stderr as the plain form; stdout stays one document.</summary>
+    [Test]
+    procedure LintAllJsonShowsProgress;
     /// <summary>resolve-dbs --project of a project no manifest section includes: one document that says so.</summary>
     [Test]
     procedure ResolveDbsAnswersForAnUnknownProject;
@@ -68,6 +71,7 @@ implementation
 uses
   System.SysUtils,
   System.JSON,
+  System.RegularExpressions,
   System.IOUtils,
   DLT.Engine,
   DLT.WorkDir;
@@ -78,7 +82,8 @@ const
   PING_CALL_LINE  = 21;  // "total:= Ping" in the staged uA.pas
 
   { Every verb and subverb of --help, plus the ones dispatch takes without a --help line. }
-  ALL_VERBS: array[0..177] of string = (
+  ALL_VERBS: array[0..179] of string = (
+    'font-report --project {dpr}', 'doc-coverage --db {db}',
     'ai-credential status', 'ai-credential set', 'allow', 'ambiguous-calls', 'arch-diagram', 'ask', 'bench-context',
     'bookmarks', 'bookmarks-restore', 'bookmarks-strip', 'butterfly', 'call-path', 'callgraph', 'change-signature',
     'check-ast', 'check-init', 'check-unit', 'communities', 'compare', 'compile-check', 'context', 'convert-apply',
@@ -106,13 +111,15 @@ const
     'workspace add', 'workspace index', 'workspace status');
 
   { Required arguments left out: each refuses before it reads or writes anything. }
-  MISSING_ARG: array[0..30] of string = (
+  MISSING_ARG: array[0..32] of string = (
+    'font-report', 'doc-coverage',
     'query', 'query find-callers', 'usages', 'outline', 'context', 'sql', 'explain', 'find-unit', 'safe-delete',
     'rename', 'extract-method', 'move-member', 'create-enum-helper', 'implementors', 'uses-audit', 'uses-fix',
     'convert-apply', 'slice', 'impact', 'surface', 'helpers-of', 'doc-drift', 'find-callees', 'call-path',
     'callgraph', 'exception-facts', 'typeat', 'hover', 'uses-report', 'check-ast', 'preprocess-file');
 
-  SUCCESS: array[0..81] of string = (
+  SUCCESS: array[0..83] of string = (
+    'font-report --project {dpr}', 'doc-coverage --db {db}',
     'query --name TAlpha --db {db}', 'query --qname uA.TAlpha --db {db}', 'query --text total --db {db}',
     'query find-callers --name Ping --db {db}', 'query --kind class --all --db {db}',
     'query --name-like Alp --db {db}', 'query ancestors --name TAlpha --db {db}',
@@ -349,6 +356,15 @@ begin
   finally
     Doc.Free;
   end;
+end;
+
+procedure TDLV280json28Test.LintAllJsonShowsProgress;
+begin
+  var Run: TDLRunResult:= TDLEngine.Run(Expand('lint-all --db {db} --json'), FW.Dir);
+  var Schema: string;
+  Assert.AreEqual('', NotOneDocument(Run.StdOut, Schema));
+  Assert.IsTrue(TRegEx.IsMatch(Run.StdErr, 'lint-all: \[\d+/\d+\] \d+% '), 'no per-file progress: ' + Run.StdErr);
+  Assert.IsTrue(TRegEx.IsMatch(Run.StdErr, 'lint-all: \d+% project-rules'), 'no tail progress: ' + Run.StdErr);
 end;
 
 procedure TDLV280json28Test.FindCalleesRowsHaveFileAndLine;

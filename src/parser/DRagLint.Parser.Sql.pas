@@ -108,18 +108,16 @@ type
     Symbols   : TList<TSymbol>       ;
     References: TList<TReference>    ;
     Literals  : TList<TStringLiteral>;
-    SourceText: string               ;
-    constructor Create(const AText: string);
+    constructor Create;
     destructor Destroy; override;
     function AddSymbol(AKind: TSymbolKind; const AName, AQName: string; AParentIdx: Integer; AStartLine, AStartCol, AEndLine,
       AEndCol: Integer; const ASignature: string = ''): Integer;
     procedure AddRef(const AKind, ANameText: string; AStartLine, AStartCol, AEndLine, AEndCol: Integer);
   end;
 
-constructor TSqlState.Create(const AText: string);
+constructor TSqlState.Create;
 begin
   inherited Create;
-  SourceText:= AText;
   Symbols   := TList<TSymbol        >.Create;
   References:= TList<TReference     >.Create;
   Literals  := TList<TStringLiteral >.Create;
@@ -494,7 +492,7 @@ begin
     SQL is the same. UTF-8 decoder handles ASCII transparently. }
   Cleaned:= StripCommentsAndStrings(Raw);
 
-  State:= TSqlState.Create(Raw);
+  State:= TSqlState.Create;
   try
     { D19: the table name may be a QUOTED identifier ("Name", "" escaping a
       quote); StoredIdent strips it to the Firebird stored form below. }

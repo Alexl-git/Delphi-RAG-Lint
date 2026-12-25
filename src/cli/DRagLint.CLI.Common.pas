@@ -1415,6 +1415,7 @@ function FirstProjectDb(const AArgs: TArgs; const ADbs: TArray<string>): string;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding, DRagLint.Core.CliError,
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
@@ -1667,7 +1668,7 @@ begin
   ScanType:= '';
   if AStore <> nil then ScanType:= AStore.GetMetaValue(SCAN_TYPE_KEY);
   Suffix:= if AResolveOnly then ' --resolve-only' else '';
-  Result:= if SameText(ScanType, SCAN_TYPE_PROJECT) then Format('index --project <file.dproj> --db "%s"%s', [ADbPath, Suffix]) else Format('index <dir> --db "%s"%s', [ADbPath, Suffix]);
+  Result:= RenewIndexArgs(ADbPath, AStore, Suffix);
 end;
 
 const
@@ -1742,57 +1743,17 @@ begin
   var ScanType: string:= AStore.GetMetaValue(SCAN_TYPE_KEY);
   var OutOfClosure: Integer:= StrToIntDef(AStore.GetMetaValue(OUT_OF_CLOSURE_KEY), 0);
 
-  if (Rep.Verdict = fvStale) and SameText(ScanType, SCAN_TYPE_PROJECT) then
-  begin
-    var Extra: string:= '';
-    if Length(Rep.Examples) > 0 then Extra:= ' e.g. ' + TPath.GetFileName(Rep.Examples[0]);
+  Note:= StaleIndexNote(Rep, AStore, ADbPath);
+  if Note <> '' then Writeln(ErrOutput, Note);
+
+  { A project index can hold rows outside the compile closure: index --project never visits them, so they can
+    neither be refreshed nor evicted by it (INBOX-project-db-permanently-stale; Gitea drag-lint#8). Only a
+    --rebuild clears them, and the note says so whether or not anything changed. }
+  if (OutOfClosure > 0) and SameText(ScanType, SCAN_TYPE_PROJECT) then
     Writeln(ErrOutput, Format(
-      'drag-lint: note: %d of %d indexed file(s) changed since this index was built%s.' +
-      ' Answers may be stale -- this is a PROJECT index, so refresh it with:' +
-      ' drag-lint index --project <file.dproj> --db %s   (or: drag-lint index --all --only <Section>)',
-      [Rep.Changed, Rep.Checked, Extra, ADbPath]));
-
-    { THE ADVICE ABOVE CAN BE IMPOSSIBLE TO FOLLOW, AND SAYING SO IS THE POINT.
-
-      A project DB can hold rows that are NOT project members -- historically
-      from a folder target aimed at a project DB, which widened the scope
-      permanently. index --project walks the compile closure, so it never
-      visits those rows and can never refresh them; and EvictOutOfScopeFiles is
-      bounded to ProjectScopeRoots, so it never removes them either. They are
-      immortal, they are counted by the freshness sweep above, and following
-      the note's own instruction does NOTHING -- which is exactly the reported
-      symptom (INBOX-project-db-permanently-stale, defect 1: 81 of 199 rows on
-      this repo's own self-index).
-
-      A standing note nobody can clear is worse than no note: it trains the
-      reader to skim every freshness warning, including the ones that matter.
-      So when the DB knows it has such rows, the note names the only remedy
-      that actually works for them. }
-    if OutOfClosure > 0 then
-      Writeln(ErrOutput, Format(
-        'drag-lint: note: %d of those indexed file(s) lie OUTSIDE this project''s compile closure.' +
-        ' They are not project members, so index --project never visits them and CANNOT clear this note.' +
-        ' If the changed file(s) are among them, rebuild the scope: drag-lint index --project <file.dproj> --db %s --rebuild',
-        [OutOfClosure, ADbPath]));
-  end
-  else
-  begin
-    Note:= FreshnessNote(Rep, ADbPath);
-    if Note <> '' then Writeln(ErrOutput, Note);
-
-    { A CURRENT INDEX CAN STILL ANSWER WITH ROWS THAT ARE NOT THE PROJECT'S
-      (Gitea drag-lint#8). The rows outside the closure are not stale when no
-      file changed, so the note above stays silent -- and they still take part
-      in every answer: a .dpr copied from another folder counted as one more
-      unit-usage user, a deleted unit that every `uses` resolved to. index
-      --project reports the count on every run, but whoever only QUERIES never
-      sees that output. The database knows; the reader must too. }
-    if (OutOfClosure > 0) and SameText(ScanType, SCAN_TYPE_PROJECT) then
-      Writeln(ErrOutput, Format(
-        'drag-lint: note: %d indexed file(s) lie OUTSIDE this project''s compile closure and may appear in answers.' +
-        ' index --project never evicts them; drop them with: drag-lint index --project <file.dproj> --db %s --rebuild',
-        [OutOfClosure, ADbPath]));
-  end;
+      'drag-lint: note: %d indexed file(s) lie OUTSIDE this project''s compile closure and may appear in answers.' +
+      ' An incremental run never refreshes or evicts them; drop them with: drag-lint %s',
+      [OutOfClosure, RenewIndexArgs(ADbPath, AStore, ' --rebuild')]));
 
   { THE RESOLVE PASS IS A SECOND FRESHNESS QUESTION, AND IT HAD NO VOICE.
     ProbeIndexFreshness answers "was this DB parsed by the current parser?" and
@@ -1905,7 +1866,7 @@ begin
   if Why = '' then Exit;
   GIncompleteNoted:= GIncompleteNoted + Key + ';';
   Writeln(ErrOutput, Format('NOTE: %s is INCOMPLETE -- %s; answers are short until an index run completes it: ' +
-    'drag-lint index --project <file.dproj> --db "%s"', [ADbPath, Why, ADbPath]));
+    'drag-lint %s', [ADbPath, Why, RenewIndexArgs(ADbPath, AStore)]));
   Flush(ErrOutput);
 end;
 
@@ -2106,7 +2067,7 @@ begin
       Writeln(ErrOutput, '       An explicit --db must be an existing index. Nothing was answered.');
     end;
     Writeln(ErrOutput, '       Find it:  drag-lint resolve-dbs --project <x.dproj>   (or --in <x.pas>)');
-    Writeln(ErrOutput, Format('       Build it: drag-lint index --project <x.dproj> --db "%s"', [Shown]));
+    Writeln(ErrOutput, '       Build it: drag-lint ' + RenewIndexArgs(Shown));
   end;
   if not Result then Flush(ErrOutput);
 end;
@@ -2135,7 +2096,7 @@ begin
   if not Result then Exit; { manifest-resolved: a stale sibling is not what was asked for }
   Writeln(ErrOutput, Format('ERROR: %s: the explicit --db is at an OLD SCHEMA: %s', [AVerb, ADbPath]));
   Writeln(ErrOutput, '       A stale index is not authoritative. Nothing was answered.');
-  Writeln(ErrOutput, Format('       Migrate it: drag-lint index --project <x.dproj> --db "%s"   (project index)', [ADbPath]));
+  Writeln(ErrOutput, '       Migrate it: drag-lint ' + RenewIndexArgs(ADbPath) + '   (project index)');
   Writeln(ErrOutput, Format('               or: drag-lint index <dir> --db "%s"                 (library index)', [ADbPath]));
   Flush(ErrOutput);
 end;
@@ -2352,8 +2313,8 @@ begin
   if not CreateProcess(nil, PChar(Cmd), nil, nil, False, CREATE_NO_WINDOW, nil, nil, SI, PI) then  // dl:ok unsafe-shellexecute@d2cc -- REVIEWED 2026-11-19 SLZ-MARK: spawns this executable's own ParamStr(0)
   begin
     ARx.Status:= 'failed';
-    ARx.Reason:= Format('could not start the re-index (%s) -- run: drag-lint index --project "%s" --db "%s"',
-      [SysErrorMessage(GetLastError), ARx.Project, ARx.Db]);
+    ARx.Reason:= Format('could not start the re-index (%s) -- run: drag-lint %s',
+      [SysErrorMessage(GetLastError), RenewIndexArgs(ARx.Db, nil, '', ARx.Project)]);
     Exit;
   end;
   ExitCode:= 0;
@@ -2376,15 +2337,15 @@ begin
   if WaitRes <> WAIT_OBJECT_0 then
   begin
     ARx.Status:= 'failed';
-    ARx.Reason:= Format('%s -- the child was terminated; run: drag-lint index --project "%s" --db "%s"',
+    ARx.Reason:= Format('%s -- the child was terminated; run: drag-lint %s',
       [if WaitRes = WAIT_TIMEOUT then Format('index did not finish within %d s', [ARx.Ms div MS_PER_SECOND])
-       else 'waiting for the index failed (' + WaitErr + ')', ARx.Project, ARx.Db]);
+       else 'waiting for the index failed (' + WaitErr + ')', RenewIndexArgs(ARx.Db, nil, '', ARx.Project)]);
   end
   else if ExitCode = 0 then ARx.Status:= 'done'
   else
   begin
     ARx.Status:= 'failed';
-    ARx.Reason:= Format('index exited %d -- run: drag-lint index --project "%s" --db "%s"', [ExitCode, ARx.Project, ARx.Db]);
+    ARx.Reason:= Format('index exited %d -- run: drag-lint %s', [ExitCode, RenewIndexArgs(ARx.Db, nil, '', ARx.Project)]);
   end;
 end;
 

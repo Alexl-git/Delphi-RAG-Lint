@@ -42,6 +42,7 @@ as the index.
 | `index.html` | the hub: every unit, its classes and interfaces under it, with their one-line summary; a search box over every page and member |
 | `units\<Unit>.html` | one unit: its DocInsight text, the uses chart, uses (interface / implementation), used by, its classes, and every interface-section declaration with its doc and depth facts |
 | `types\<Unit.TClass>.html` | one class or interface: its DocInsight text, the inheritance chart, ancestors, descendants, every non-private member with its declaration, doc and depth facts, its .dfm event wiring (a form), the tables its members touch, and the collaboration chart |
+| `source\<Unit>.html` | only with `--source`: the highlighted source text of a unit |
 | `site.css`, `viewer.js` | the shared chart viewer v1 (the same script as `ask` bundles and the IDE chart panel) and the site styles |
 | `search-index.js`, `search-index.json` | the search index: one row per page and per listed member (name, qualified name, kind, link, summary) |
 | `.drag-lint-site` | the marker that lets a later run replace the generated files |
@@ -56,12 +57,46 @@ documents the name -- a qualified name, a name of the same unit, or a short name
 page carries. A name with no page stays code. The `drag-lint:auto` markers are dropped; the
 generated lines between them (called from, calls, used by) are shown as written.
 
+A method **without a text of its own** -- an override or the implementation of an interface method that has no comment, only
+generated lines, or `<inheritdoc/>` -- shows the text of the nearest base that has one, under the line *Documentation inherited
+from* with a link to it. The overridden method is asked before the interface methods, then their bases. The generated lines stay
+those of the method itself. `drag-lint hover`, the tooltips of the editor and the MCP tool `get_symbol_doc` do the same
+(`(inherited from <name>)` at the end of the summary; `doc_source` = `inherited` with `inherited_from`). A base outside the
+project, such as a class of the RTL, is not in the project index and is not asked.
+
 Private and strict-private members are not listed; a type page says how many it left out.
+
+## Source pages
+
+With `--source` every unit also has a page with its whole source text: highlighted, with line numbers, and an anchor per line
+(`source\uOrders.html#L120`), so a colleague without the IDE can follow a link to a line. A name that the index resolves links
+to its entry in the reference; one without an entry there (a private member, a routine of the implementation section) links to its
+line in the source. Locals and parameters are not linked. Each entry of the reference has a *source* link to its line.
+
+**The folder then holds the complete source text of the project.** Publish it, or give it away, only when that text may be public; a
+site made without `--source` holds declarations, comments and short call examples.
+
+The pages are plain files without a script. They are off by default because they carry the source and cost space:
+
+| project | without | with `--source` |
+|---|---|---|
+| drag-lint, 914 units | 65 MB | 171 MB |
+| JVCL, 2541 units | 159 MB | 268 MB |
+
+The run takes about as long as without them: the charts are most of the work.
+
+A unit whose file is gone or changed after it was indexed gets no source page, because the line numbers of the index belong to the
+older text; the run says how many. Reindex first. A later run without `--source` removes the folder `source`; a folder of that name
+that the site did not make is refused.
 
 ## Depth facts on every member (1.61)
 
 Under the doc of each listed routine and property:
 
+* **how it is used** -- up to three real statements that call the routine or use the property, with the calling routine, file and
+  line. One per unit comes first, the unit that declares it last. Not shown: the same statement twice, one over five lines, and a
+  call that may also mean another routine. The text is read from the source file, and only when the file is still the one that was
+  indexed. So the pages hold lines of your source: keep that in mind when you give a site to somebody else.
 * **called from** -- every resolved call site: the calling routine (a link to its block) and the
   `file.pas:line` of the call (opens in the IDE). These are exactly the rows of
   `drag-lint query find-callers --resolved --name <Name>` whose `target_qname` is this member,
@@ -118,7 +153,7 @@ folder (a regression test checks exactly that).
 
 ## Deterministic output
 
-The same index gives the same bytes: pages are read in name order, the charts are laid out
+The same index and the same source files give the same bytes: pages are read in name order, the charts are laid out
 from DOT text built in that order, and no page holds a time, a run path or a random id. Run it
 twice and compare the folders -- they are identical (a regression test does
 exactly that). A re-published folder therefore only differs where the index differs.

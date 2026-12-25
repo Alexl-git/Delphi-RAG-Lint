@@ -209,7 +209,7 @@ begin
     for var Bad: string in ['abc', '-1'] do
     begin
       var R: TDLProcResult:= TT45.Go(Fx, ['check-init', 'fpProps.TSelfSet.FName', '--db', Dbs['fields-property'], '--json', '--max-seconds', Bad]);
-      FRec.Add('H3 --max-seconds ' + Bad + ' is a usage error', (R.ExitCode = 2) and (R.StdOut.Trim = ''), 'exit=' + IntToStr(R.ExitCode));
+      FRec.Add('H3 --max-seconds ' + Bad + ' is a usage error', (R.ExitCode = 2) and R.StdOut.Trim.StartsWith('{"schema":"drag-lint/cli-error/1"'), 'exit=' + IntToStr(R.ExitCode));  // 2.8 JSON28
     end;
     var Help: string:= TT45.Go(Fx, ['--help']).Both;
     var Lines: Integer:= 0;

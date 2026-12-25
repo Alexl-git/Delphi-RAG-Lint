@@ -89,6 +89,8 @@ function Run: Integer;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
+  DRagLint.CLI.VerbHint,
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime,
   Winapi.Windows
@@ -96,6 +98,7 @@ uses
   , DRagLint.Lint.Supersede { 2.4 MARKSUP24: DropSupersededTwins before the marker pass }
   , DRagLint.Lint.MarkerUnion { lint-all --shared-db: the marker evidence of several project indexes }  // dl:ok uses-global-census@bdba -- MARKER_ACCOUNT_ENV is the one name parent and child share; the const is the contract
   , DRagLint.Core.CliError
+  , DRagLint.Core.TextBlocks { HideTextBlockLines -- the marker walk of ApplyLineMarkers }
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
 , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Lint.MarkerHash { MarkerVerdict / ExpectedHash -- ApplyLineMarkers: versioned routine-metric markers (v1511 Y4) }
@@ -113,8 +116,10 @@ uses
   , DRagLint.Charts.TestShow { v210 N21: context's coverage / test-result line }
   , DRagLint.CLI.CoverageVerb { v210 N24: coverage verb: own flags, read-only }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
+  , DRagLint.CLI.FontReport { v270 FONTS27: font-report verb: own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
+  , DRagLint.CLI.DocCoverage
   , DRagLint.CLI.Explorer { v200 EXPLFRAME: explorer verb: own flags }
   , DRagLint.CLI.Communities, DRagLint.Graph.Community { v210 G01: communities verb + report section }
   , DRagLint.CLI.TeamExport { team-export verb: the bundle of a lint-all run }
@@ -1177,7 +1182,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -2358,6 +2363,8 @@ begin
     else if (Result.Command = 'repo') and (A = '--tests-dir') and (i < ParamCount) then Inc(i) { 1.66 ORMT2-C: gen-orm-tests, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--timestamp-bind') and (i < ParamCount) then Inc(i) { 2.5 ORMBINDTS25 }
     else if (Result.Command = 'repo') and (A = '--domain-bind') and (i < ParamCount) then Inc(i) { 2.6 ORMBIND26: repeatable, read by CLI.Repo with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--stream-form') and (i < ParamCount) then Inc(i) { 2.7 ORMBIN27: read by CLI.Repo, as the next one }
+    else if (Result.Command = 'repo') and (A = '--base-units') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);
@@ -4645,8 +4652,7 @@ begin
   Writeln(ErrOutput, 'the database''s own scope -- silently, and until the next section rebuild.');
   Writeln(ErrOutput, '');
   Writeln(ErrOutput, 'Use instead:');
-  Writeln(ErrOutput, '  drag-lint index --project <file.dproj> --db ' + ADbPath);
-  Writeln(ErrOutput, '  drag-lint index --all --only <Section>');
+  Writeln(ErrOutput, '  drag-lint ' + RenewIndexArgs(ADbPath));
 end;
 
 { 1.70 FIXR1 test seams of a failed index --all section (ReleaseFailedSection). }
@@ -7230,32 +7236,6 @@ begin
     if not (L.StartsWith('v=') or L.StartsWith('schema=') or (L = FP_LIMB_MIXED)) then Result:= Result + L + ';';
 end;
 
-{ The project files a project index may have been built from, the likeliest first: for the .dpr / .dpk it
-  holds (the one its project_tag names; the .dproj itself is not a row) the .dproj beside it, then the
-  file itself; else a .dproj of that name in the folder of an indexed file (a MainSource not named like
-  its .dproj is no row either); else the .dproj at the database's proper place. Empty = none is on disk. }
-function ProjectFilesOfStore(const AStore: ISymbolStore; const ADbPath: string): TArray<string>;
-begin
-  Result:= nil;
-  var Tag: string:= Trim(AStore.GetMetaValue(PROJECT_TAG_KEY));
-  for var FS: TFileStamp in AStore.GetAllFileStamps do
-    if MatchText(ExtractFileExt(FS.Path), ['.dproj', '.dpr', '.dpk']) and
-       ((Tag = '') or SameText(Tag, SanitizeProjectTag(TPath.GetFileNameWithoutExtension(FS.Path)))) then
-      for var Candidate: string in [ChangeFileExt(FS.Path, '.dproj'), FS.Path] do
-        if TFile.Exists(Candidate) and not MatchText(Candidate, Result) then Result:= Result + [Candidate];
-  if (Length(Result) = 0) and (Tag <> '') then
-  begin
-    var Folders: TArray<string>:= nil;
-    for var FS: TFileStamp in AStore.GetAllFileStamps do
-      if not MatchText(ExtractFileDir(FS.Path), Folders) then Folders:= Folders + [ExtractFileDir(FS.Path)];
-    for var Folder: string in Folders do
-      if TDirectory.Exists(Folder) then
-        for var Candidate: string in TDirectory.GetFiles(Folder, '*.dproj') do
-          if SameText(Tag, SanitizeProjectTag(TPath.GetFileNameWithoutExtension(Candidate))) then Result:= Result + [Candidate];
-  end;
-  if (Length(Result) = 0) and (ProjectOfDb(ADbPath) <> '') then Result:= [ProjectOfDb(ADbPath)];
-end;
-
 { 1.54.1 CONSOLE: does the program this run lints for have a console? AProjectPath (--project) names it, else
   the project index does (its project_tag: a folder or library index names no program). The answer is computed
   at the first call and kept for the run. }
@@ -7868,7 +7848,7 @@ begin
   if (Refusal <> '') and not AArgs.ResolveOnly then
   begin
     Writeln(ErrOutput, 'ERROR: index: refusing to index one file into the project index ', ResolvedDb, ': ', Refusal, '.');
-    Writeln(ErrOutput, '       Nothing was parsed. Run: drag-lint index --project <file.dproj> --db "', ResolvedDb, '"');
+    Writeln(ErrOutput, '       Nothing was parsed. Run: drag-lint ', RenewIndexArgs(ResolvedDb));
     Exit(2);
   end;
   Indexer.SetPreprocess(not NoPp, IdxBuild.Profile, IndexProfileDigest(IdxBuild)); { 1.67 COND-EXT: file_build.profile_digest }
@@ -8280,7 +8260,7 @@ begin
     if (DbScanType = '') and (not DbWasEmpty) then
       Writeln(ErrOutput, 'NOTE: this database records no scan_type (it predates the stamp), so a '
                        + 'folder scan cannot be refused on evidence. If it is a PROJECT index, stop '
-                       + 'and re-run as `index --project <file.dproj> --db <db>` or '
+                       + 'and re-run as `index --project <file.dproj|.dpr|.dpk> --db <db>` or '
                        + '`index --all --only <Section>` -- a folder walk would add every loose .pas '
                        + 'beneath the folder and then adopt that widened set as the scope.');
   end;
@@ -11177,6 +11157,15 @@ var
   end; // procedure
 
 begin
+  { a typing error is answered before any database is looked for }
+  if not MatchText(AArgs.SubCommand, ['', 'ancestors', 'descendants', 'find', 'find-callers', 'hints', 'implementors', 'regions', 'type-usage', 'typecat', 'unit-usage']) then
+  begin
+    Writeln('ERROR: unknown query subcommand: ', AArgs.SubCommand);
+    var Typed: string:= AArgs.SubCommand; { through a local: featuregen takes a routine handed SubCommand for a sub-verb dispatcher }
+    var Hint: string:= TopVerbHint(Typed);
+    if Hint <> '' then Writeln(Hint);
+    Exit(2);
+  end;
   if not ExplicitDbsExist(AArgs, 'query') then Exit(2);
   // v0.57 Task 8: text-content search routes to its own handler.
   if AArgs.TextQuery <> '' then Exit(DoQueryText(AArgs));
@@ -11227,7 +11216,7 @@ begin
   if (Length(AArgs.DbPaths) = 0) and (Length(PathsToScan) > 0) and not AnyDbSchemaCurrent(PathsToScan) then
   begin
     Writeln(ErrOutput, 'ERROR: query: every database the manifest resolved is at an OLD SCHEMA -- nothing was answered.');
-    Writeln(ErrOutput, '       Migrate them: drag-lint index --project <x.dproj> --db <db> (project index)');
+    Writeln(ErrOutput, '       Migrate them: drag-lint index --all (manifest indexes) or index --project <file.dproj|.dpr|.dpk> --db <db>');
     Writeln(ErrOutput, '                 or: drag-lint index <dir> --db <db>              (library index)');
     Exit(2);
   end;
@@ -11732,12 +11721,6 @@ begin
     else Writeln(Format('%s: %s', [AArgs.Name, Cat]));
     Exit(0);
   end; // if
-
-  if AArgs.SubCommand <> '' then
-  begin
-    Writeln('ERROR: unknown query subcommand: ', AArgs.SubCommand);
-    Exit(2);
-  end;
 
   { `query --kind <k> --all` (2026-09-28, INBOX-2026-09-24-converter-to-engine-
     list-units-and-object-leak #1): EVERY symbol of one kind -- no name, no doc
@@ -13784,7 +13767,7 @@ begin
               the unambiguous case: a KNOWN rule id with an ALL-ZERO hash. Prose
               quotes a realistic hash (`bare-except@7f3a`) or a placeholder id
               (`<rule-id>`), and neither passes both tests. }
-            for M in TReviewMarkers.EmbeddedMarkers(Lines[LN - 1], (LN <= Length(InBlock)) and InBlock[LN - 1]) do
+            for M in TReviewMarkers.EmbeddedMarkers(HideTextBlockLines(Lines)[LN - 1], (LN <= Length(InBlock)) and InBlock[LN - 1]) do
               if TReviewMarkers.IsPlaceholderHash(M.Hash) and IsKnownRule(M.RuleId) then
                 EmitHint(SF, LN, 'review-marker-placeholder-hash',
                   Format('dl:ok for "%s" sits in a block or doc comment and carries the placeholder @%s -- only a ' +
@@ -14202,9 +14185,7 @@ begin
   { 2.4 FPFIX24-5B: --taint-profile is the LAST taint override, so it beats the config's taint.profile both ways;
     an unknown name raises ELintConfigError in TTaintRules.LoadConfig }
   if AArgs.TaintProfile <> '' then
-  begin
     Result.TaintJson:= Result.TaintJson + ['{"profile":"' + DRagLint.Core.Model.JsonEscape(AArgs.TaintProfile) + '"}'];
-  end;
   if ProjSettings <> nil then Result.ApplyProjectSettings(ProjSettings.AsBool('taint.envSource'));
   finally
     ProjSettings.Free;
@@ -16203,6 +16184,7 @@ begin
     if AutofixTargetSkipped > 0 then
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) skipped (target-compiler) -- the fix emits syntax newer than %s; the finding stays.',
         [AutofixTargetSkipped, CompilerDisplayName(ActiveTargetCompiler)]));
+    for var Refusal: string in AutofixRefusals do Writeln(ErrOutput, 'drag-lint: ' + Refusal);
     SetAutofixStore(nil);
     SetFixWithLibrary(nil);
     SetPtwFixLibrary(nil);
@@ -17123,9 +17105,9 @@ const
     'used-before-assignment', 'not-assigned-interface', 'double-free', 'function-result-not-set',
     'out-param-not-set', 'overwrite-before-read', 'write-only-local', 'split-variable',
     'loop-var-after-loop', 'object-leak', 'local-only-out-arg', 'dead-store-before-out-arg');
-  LINT_GATE_PROJECT_RULES: array[0..55] of string = (
+  LINT_GATE_PROJECT_RULES: array[0..57] of string = (
     'unused-public-symbol', 'unused-private-member', 'circular-uses', 'cycle-participant-unit', 'global-only-uses-edge',
-    'dfm-property-not-declared', 'dependent-project-not-recompiled', 'duplicate-global-decl',
+    'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'dependent-project-not-recompiled', 'duplicate-global-decl',
     'uses-global-census', 'discarded-effect-free-result', 'query-name-with-effect',
     'assert-with-side-effect', 'enum-helper-separate-units', 'repeated-type-switch',
     'unused-unit-in-uses', 'god-class', 'enum-ordinal-persisted', 'duplicate-unit-on-search-path',
@@ -17143,8 +17125,8 @@ const
     cannot be judged unused there (LintUnjudgedMarkerRules). Pinned against the
     OptedIn('<id>') calls in DRagLint.Lint.ProjectRules.pas by
     DLTester DLT.T4cs3.MarkerUnusedOptinGatedRules. }
-  PROJECT_RULES_OPTIN_GATED: array[0..40] of string = (
-    'global-only-uses-edge', 'uses-global-census', 'dfm-property-not-declared',
+  PROJECT_RULES_OPTIN_GATED: array[0..42] of string = (
+    'global-only-uses-edge', 'uses-global-census', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component',
     'dependent-project-not-recompiled', 'discarded-effect-free-result', 'cycle-participant-unit',
     'query-name-with-effect', 'assert-with-side-effect', 'virtual-never-overridden',
     'unused-enum-value', 'unused-global', 'read-never-assigned',
@@ -17159,6 +17141,7 @@ const
     -- so the IDE gutter and lint-all agree. Every other PROJECT_RULES_OPTIN_GATED
     id ships OFF and runs on this verb when --rule names it or the config / --enable turns it on (1.61).
     DLTester DLT.T4ds2.LintFileDiscardedEffectFree. }
+  DFM_LOAD_RULES: array[0..1] of string = ('dfm-invalid-property-value', 'dfm-class-not-component');  { 2.7: gated, OFF }
   LINT_FILE_OPTIN_ON: array[0..6] of string = ('discarded-effect-free-result', 'is-always-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast');
   { The store rules of lane B-EFFECT and 1.42 (DRagLint.Lint.EffectRules). Only side-effect-in-short-circuit ships OFF (1.43, owner Q3); the loops below pass that per id. }
   LANE_BEFFECT_RULES: array[0..3] of string = (
@@ -17924,6 +17907,7 @@ begin
   AddAll(['unit-used-by-no-unit', 'unused-global', 'unused-public-symbol', 'taint-command-injection', 'taint-deserialization',
     'taint-format-string', 'taint-html-output', 'taint-log', 'taint-mail-header', 'taint-open-redirect', 'taint-path-traversal',
     'taint-regex-injection', 'taint-sql-injection', 'taint-ssrf', 'taint-weak-crypto']);
+  AddAll(LintAllOnlyRules);
   AddAll([SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]);   { 1.53 FR-LINT: silent without a field repository }
   if not (AStoreSeen and LintFileRunsDocRules(AArgs)) then
   begin
@@ -21680,9 +21664,9 @@ begin
   Result:= (Why <> '') and AArgs.Apply;
   if Why <> '' then
     Writeln(ErrOutput, Format('doc: %s -- %s is running or did not finish, so callers, reads and exceptions may be missing from the facts.%s ' +
-      'If no index run is at work on it, finish it: drag-lint index --project <file.dproj> --db "%s" ' +
+      'If no index run is at work on it, finish it: drag-lint %s ' +
       '(a project index), drag-lint index <folder> (a folder index), or drag-lint index <file> --rebuild (a one-file index).',
-      [(if Result then 'REFUSED' else 'WARN'), Why, (if Result then ' NOTHING was written.' else ''), AArgs.DbPath]));
+      [(if Result then 'REFUSED' else 'WARN'), Why, (if Result then ' NOTHING was written.' else ''), RenewIndexArgs(AArgs.DbPath)]));
 end;
 
 // v(PHASE A2 + ruling D-2): the doc verbs' recovery step when the applier's
@@ -21783,8 +21767,8 @@ begin
     Named:= Named + (if Named = '' then '' else ', ') + AStale[I];
   Writeln(ErrOutput, Format('doc: REFUSED -- %d file(s) this run reads facts from changed since it was indexed (%s). ' +
     'Their line numbers no longer match the text, so exception and call facts would cite the wrong routines. ' +
-    'NOTHING was rendered or written. Reindex first: drag-lint index --project <file.dproj> --db %s',
-    [Length(AStale), Named, ADbPath]));
+    'NOTHING was rendered or written. Reindex first: drag-lint %s',
+    [Length(AStale), Named, RenewIndexArgs(ADbPath)]));
   Result:= 1;
 end;
 
@@ -21834,8 +21818,8 @@ begin
     if DoIndexForDoc(AArgs, IndexArgs) = 0 then Continue;
     ARefused:= AArgs.Apply and not AArgs.DocStrip;
     Writeln(ErrOutput, Format('doc: %s -- the rescan of %s FAILED; the facts stored for it do not match the source.%s',
-      [(if ARefused then 'REFUSED' else 'WARN'), F, (if ARefused then ' NOTHING was written. Reindex first: drag-lint index --project ' +
-       '<file.dproj> --db "' + AArgs.DbPath + '"' else '')]));
+      [(if ARefused then 'REFUSED' else 'WARN'), F, (if ARefused then ' NOTHING was written. Reindex first: drag-lint ' +
+       RenewIndexArgs(AArgs.DbPath) else '')]));
   end;
   var Ok: Boolean;
   var Fresh: ISymbolStore:= OpenReadOnlyStore(AArgs.DbPath, Ok);
@@ -22086,8 +22070,8 @@ begin
       Named:= Named + (if Named = '' then '' else ', ') + AStaleSrc[I];
     Writeln(ErrOutput, Format('doc: WARN -- %d file(s) this run reads facts from changed since it was indexed (%s). ' +
       'This PREVIEW may cite the wrong routines; --apply refuses until the index is fresh: ' +
-      'drag-lint index --project <file.dproj> --db %s (or --apply --reindex).',
-      [Length(AStaleSrc), Named, AArgs.DbPath]));
+      'drag-lint %s (or --apply --reindex).',
+      [Length(AStaleSrc), Named, RenewIndexArgs(AArgs.DbPath)]));
   end;
   Applied:= AArgs.Apply and (Length(ARes.Edits) > 0);
   // v(PHASE A2): the batch paths compute every edit from ONE snapshot, so a
@@ -24044,8 +24028,8 @@ const
   { FED: the collector runs without the library, but every subject only the library can classify (a form that
     descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
     "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
-  LIBRARY_FED_RULES: array[0..29] of string = (
-    'global-only-uses-edge', 'dfm-property-not-declared', 'read-never-assigned', 'heavy-initialization',
+  LIBRARY_FED_RULES: array[0..31] of string = (
+    'global-only-uses-edge', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'read-never-assigned', 'heavy-initialization',
     'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
     'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'quit-from-thread',
@@ -24310,34 +24294,14 @@ begin
   end;
 end;
 
-{ The reindex command the naming autofix prints when the index is stale for
-  the target file. ALWAYS a project-form command, never `index <dir> --db`: a
-  folder target against a project DB adds every loose .pas under the folder and
-  adopts that widened set as the DB's scope, permanently (repo CLAUDE.md).
-
-  The project file: --project; else the manifest section that owns ADbPath;
-  else the _D-RAG convention, <dir>\_D-RAG\<base>.sqlite -> <dir>\<base>.dproj
-  or .dpr (unlike IfdefProjectFile, a bare .dpr is a valid --project target
-  here). The first candidate that exists on disk wins. With none, the manifest
-  form `index --all --only <Section>` is named instead. }
+{ The reindex command the naming autofix prints when the index is stale for the target file: a project form
+  or the manifest section, never `index <dir> --db` against a project DB (RenewIndexArgs). --project first,
+  else the manifest's project file, else the _D-RAG convention. }
 function NamingReindexHint(const AArgs: TArgs; const ADbPath: string): string;
-var
-  AnchorDir: string;
-  Cands    : TArray<string>;
 begin
-  Cands:= [AArgs.ProjectPath];
-  if ADbPath <> '' then
-  begin
-    Cands:= Cands + [ManifestProjectFileForDb(ADbPath)];
-    AnchorDir:= AnchorDirForDb(ADbPath);
-    if AnchorDir <> '' then
-      for var Ext: string in ['.dproj', '.dpr'] do
-        Cands:= Cands + [TPath.Combine(AnchorDir, ChangeFileExt(ExtractFileName(ADbPath), Ext))];
-  end;
-  for var C: string in Cands do
-    if (C <> '') and TFile.Exists(C) then
-      Exit(Format('drag-lint index --project "%s" --db "%s"', [ExpandFileName(C), ExpandFileName(ADbPath)]));
-  Result:= Format('drag-lint index --all --only <Section> (the manifest section that owns "%s")', [ADbPath]);
+  var Project: string:= AArgs.ProjectPath;
+  if (Project = '') and (ADbPath <> '') then Project:= ManifestProjectFileForDb(ADbPath);
+  Result:= 'drag-lint ' + RenewIndexArgs(ADbPath, nil, '', Project);
 end;
 
 { The project folder a lint run is anchored to: --project when given, else the
@@ -25268,7 +25232,7 @@ var
     Pct: Integer;
   begin
     Prof.Phase(AName);
-    if AArgs.Quiet or IsMachineReadableOutput(AArgs) then Exit;
+    if AArgs.Quiet or SameText(AArgs.Format, 'sarif') then Exit; { 2.8 JSON28: stderr, so --json shows it too }
     Inc(TailPhase);
     { Ceiling division so the FIRST phase already moves the bar off the scan
       ceiling; the last lands on 99. 100 is reserved for "finished". }
@@ -25692,7 +25656,7 @@ begin
       BeatProgress(FileIdx + 1, Length(FilePaths)); { 1.40 heartbeat }
       try
         { Progress output (throttled by percentage) }
-        if (not AArgs.Quiet) and (not IsMachineReadableOutput(AArgs)) then
+        if (not AArgs.Quiet) and (not SameText(AArgs.Format, 'sarif')) then
         begin
           { Scaled to LINTALL_SCAN_PCT, not 100: the scan is not the whole run,
             and reporting 100 here is what made the bar sit still. }
@@ -26115,6 +26079,7 @@ begin
       and looks exactly like a rule that found nothing. }
     if Cfg.ShouldKeep('dfm-property-not-declared', {ADefaultDisabled=}False) then
       OptIn:= OptIn + ['dfm-property-not-declared'];
+    for var Dl in DFM_LOAD_RULES do if Cfg.ShouldKeep(Dl, {ADefaultDisabled=}True) then OptIn:= OptIn + [Dl];
     if Cfg.ShouldKeep('dependent-project-not-recompiled', {ADefaultDisabled=}False) then
       OptIn:= OptIn + ['dependent-project-not-recompiled'];
     { Purity v2 (spec section 14). ADefaultDisabled=True, unlike the four above:
@@ -26846,6 +26811,7 @@ begin
       OptIn2:= OptIn2 + ['uses-global-census'];
     if LoadLintConfig(AArgs).ShouldKeep('dfm-property-not-declared', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['dfm-property-not-declared'];
+    for var Dl in DFM_LOAD_RULES do if LoadLintConfig(AArgs).ShouldKeep(Dl, {ADefaultDisabled=}True) then OptIn2:= OptIn2 + [Dl];
     if LoadLintConfig(AArgs).ShouldKeep('dependent-project-not-recompiled', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['dependent-project-not-recompiled'];
     { Purity v2 (spec section 14) -- see DoLintAll for why these two pass True
@@ -32512,6 +32478,9 @@ begin
       var Arr: TJSONArray:= TJSONArray.Create;
       for var W: string in Res.Written do Arr.Add(W);
       O.AddPair('manifests', Arr);
+      var Others: TJSONArray:= TJSONArray.Create;
+      for var N: string in Res.NotRead do Others.Add(N);
+      O.AddPair('notRead', Others);
       var Cl: TJSONArray:= TJSONArray.Create;
       for var C: string in Res.Claimants do Cl.Add(C);
       O.AddPair('claimants', Cl);
@@ -32519,9 +32488,6 @@ begin
     finally
       O.Free;
     end;
-    { The refusal is an EXIT CODE in JSON mode too: a caller that reads only
-      the code must not take an unparsed manifest for a registration. }
-    if Res.Outcome = roManifestUnparsed then Exit(2);
   end
   else
   begin
@@ -32531,6 +32497,10 @@ begin
           if AArgs.Apply then Writeln('registered section "', Res.Section, '"')
           else Writeln('WOULD register section "', Res.Section, '"  (dry run -- pass --apply to write)');
           for var W: string in Res.Written do Writeln('  manifest: ', W);
+          for var N: string in Res.NotRead do
+            Writeln('  not read: ', N, '  (beside another copy of drag-lint; left as it is, its projects are not taken over)');
+          if (Length(Res.NotRead) > 0) and not AArgs.Apply then
+            Writeln('  To take its projects over instead, run "drag-lint manifest migrate --apply" with that copy first.');
           Writeln;
           Writeln(Res.Json);
           if AArgs.Apply then
@@ -32548,21 +32518,15 @@ begin
         begin
           Writeln(ErrOutput, 'REFUSED: ', Res.Message);
           for var C: string in Res.Claimants do Writeln(ErrOutput, '  section: ', C);
-          Exit(1);
         end;
       roManifestUnparsed:
-        begin
-          ReportManifestRefusal('register-project', Res.Message);
-          Exit(2);
-        end;
+        ReportManifestRefusal('register-project', Res.Message);
     else
-      begin
-        Writeln(ErrOutput, 'FAILED: ', Res.Message);
-        Exit(1);
-      end;
+      Writeln(ErrOutput, 'FAILED: ', Res.Message);
     end;
   end;
-  Result:= 0;
+  { One rule for both forms: a caller that reads only the code must not take a refusal for a registration. }
+  Result:= RegisterExitCode(Res.Outcome);
 end;
 
 { C8: the exact command that builds the missing index AMissing. A manifest section whose
@@ -32911,7 +32875,11 @@ begin
   if not TFile.Exists(ConfigPath) then begin Writeln(ErrOutput, 'selftest dbselect: config not found: ', ConfigPath); Exit(2); end;
 
   Platform:= AArgs.CheckPlatform;
-  if Platform = '' then begin Writeln(ErrOutput, 'selftest dbselect requires --platform <p>'); Exit(2); end;
+  if Platform = '' then
+  begin
+    Writeln(ErrOutput, 'selftest dbselect requires --platform <p>');
+    Exit(2);
+  end;
 
   var Content:= TSourceFile.ReadAllText(ConfigPath);
   var RootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
@@ -33625,7 +33593,10 @@ begin
   end;
 
   if Length(TDirectory.GetFiles(ExtractFilePath(Path), ExtractFileName(Path) + '.*.tmp')) > 0 then
-    begin Writeln('SAVEATOMIC-FAIL: leftover .tmp file after a failed save'); Exit; end;
+    begin
+      Writeln('SAVEATOMIC-FAIL: leftover .tmp file after a failed save');
+      Exit;
+    end;
 
   After:= TSourceFile.ReadAllText(Path);
   if After <> Before then
@@ -35444,6 +35415,7 @@ begin
   SetTargetCompilerVersion(CompilerVersionOfStudioRoot(TStudioEnv.RootOrEmpty));
   try
     Args:= ParseArgs; { a statement of its own: a raising ParseArgs must leave Args.Command (see MakeConsumerDbResolver) }
+    UseHintManifest(Args.WorkspaceConfig); { --config: the re-index hints name that manifest }
     Args:= JsonAliasArgs(Args); { 2.8 JSON28: --json for the verbs that knew only --format json }
     pCommand:= Args.Command;
     BeginReadWatch(Args); { 2.7 LOCK27; Run ends it }
@@ -35661,9 +35633,11 @@ begin
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
     else if Args.Command = 'import-tests'      then Result:= RunImportTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
     else if Args.Command = 'tests'             then Result:= RunTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
+    else if Args.Command = 'doc-coverage'      then Result:= RunDocCoverageVerb
     else if Args.Command = 'coverage'          then Result:= RunCoverageGateVerb { v210 N24: own flags, DRagLint.CLI.CoverageVerb }
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
+    else if Args.Command = 'font-report'       then Result:= RunFontReportVerb { v270 FONTS27 }
     else if Args.Command = 'map-report'        then Result:= RunMapReportVerb { v169 MAPREPORT (G-49b): own flags, DRagLint.CLI.MapReport }
     else if Args.Command = 'happens-before'    then Result:= RunHappensBeforeVerb { v156 W2FRAME: own flags, DRagLint.CLI.HappensBefore (lane HB4) }
     else if Args.Command = 'migrate-reports'   then Result:= RunMigrateReportsVerb { literal: the docs-sync guard reads the dispatch by literal; = MIGRATE_REPORTS_VERB. v156 QE-3: own flags, DRagLint.CLI.MigrateReports }
@@ -35965,11 +35939,12 @@ begin
       end;
     end // if
     else begin
-      WriteCliError(CLI_ERR_UNKNOWN_VERB, 'unknown command: ' + Args.Command, Args.AsJson, 'verb', Args.Command);
+      var Meant: string:= QuerySubHint(Args.Command);
+      WriteCliError(CLI_ERR_UNKNOWN_VERB, 'unknown command: ' + Args.Command + (if Meant <> '' then ' -- ' + Meant else ''), Args.AsJson, 'verb', Args.Command);
       if not Args.AsJson then
       begin
         Writeln(ErrOutput, 'ERROR: unknown command: ', Args.Command);
-        PrintHelp;
+        if Meant <> '' then Writeln(ErrOutput, Meant) else PrintHelp;
       end;
       Result:= 2;
     end;

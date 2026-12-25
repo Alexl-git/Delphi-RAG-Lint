@@ -39,6 +39,7 @@ function RunSiteVerb: Integer;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.SysUtils, DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- DRAGLINT_VERSION is the engine version the hub page names
   DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText, DRagLint.Charts.Tools,  // dl:ok uses-global-census@e3e3 -- REVIEWED v160 INT: the site verb needs one shared const of Charts.Tools; moving it is a refactor of its own
@@ -51,14 +52,14 @@ const
   CExitUsage = 2;
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
-  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]';
+  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source]';
 
 type
-  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull);
+  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource);
 
 const
   SITE_FLAG_NAMES: array[TSiteFlag] of string = ('--db', '--project', '--output', '--out', '--max-pages', '--help',
-    '--output-encoding', '--full');
+    '--output-encoding', '--full', '--source');
   SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding];
 
 type
@@ -67,6 +68,7 @@ type
     MaxPages: Integer;
     ShowHelp: Boolean;
     Full: Boolean;
+    Source: Boolean;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -133,6 +135,7 @@ begin
         end;
       sfHelp: pArgs.ShowHelp:= True;
       sfFull: pArgs.Full:= True;
+      sfSource: pArgs.Source:= True;
       sfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
     end;
     Inc(I);
@@ -171,14 +174,15 @@ begin
   if Result <> CExitOk then
     Exit;
   if not FileExists(pArgs.DbPath) then
-    Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint index --project ' +
-      pArgs.Project + ', or pass --db' else '')));
+    Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint ' +
+      RenewIndexArgs(pArgs.DbPath, nil, '', pArgs.Project) + ', or pass --db' else '')));
   var Opts:= Default(TSiteOptions);
   Opts.DbPath:= pArgs.DbPath;
   Opts.OutDir:= pArgs.OutDir;
   Opts.MaxPages:= pArgs.MaxPages;
   Opts.EngineVersion:= DRAGLINT_VERSION;
   Opts.Full:= pArgs.Full;
+  Opts.Source:= pArgs.Source;
   try
     Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
   except
@@ -189,6 +193,9 @@ begin
     var R:= GenerateSite(Opts);
     Writeln(Format('%s: %d page(s) (%d unit, %d class / interface), %d chart(s) written to %s', [CVerb, R.Pages,
       R.UnitPages, R.TypePages, R.Charts, pArgs.OutDir]));
+    if pArgs.Source then
+      Writeln(Format('%s: %d source page(s); %d unit(s) without one (the file is gone or changed after it was indexed)', [CVerb,
+        R.SourcePages, R.UnitPages - R.SourcePages]));
     if R.TotalPages > R.Pages then
       Writeln(Format('%s: --max-pages %d: %d of %d page(s) written; names without a page are not linked', [CVerb,
         pArgs.MaxPages, R.Pages, R.TotalPages]));

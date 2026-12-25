@@ -143,10 +143,16 @@ end;
 function FixInheritedWithoutAncestor(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   E: TTextEdit;
+  LWhy: string;
 begin
   Result:= nil;
   if not InRange(AFinding.StartLine, 1, ALines.Count) then Exit;
   if not SameText(Trim(ALines[AFinding.StartLine - 1]), 'inherited;') then Exit;
+  if not StatementCanGo(ALines, AFinding.StartLine, Length(LeadingBlanks(ALines[AFinding.StartLine - 1])) + 1, LWhy) then
+  begin
+    NoteFixRefused(AFinding, LWhy);
+    Exit;
+  end;
   E:= NewEdit(AFinding, tekDeleteLines, AFinding.StartLine);
   E.EndLine:= AFinding.StartLine;
   Result:= [E];
@@ -192,7 +198,7 @@ function FixRedundantFieldInit(const AFinding: TLintFinding; ALines: TStringList
 var
   LAt, LCtor, I, LDepth: Integer;
   M: TMatch;
-  LClass: string;
+  LWhy, LClass: string;
   E: TTextEdit;
 begin
   Result:= nil;
@@ -200,7 +206,11 @@ begin
   if not InRange(LAt, 2, ALines.Count) then Exit;
   M:= TRegEx.Match(ALines[LAt - 1], RX_ASSIGN, [roIgnoreCase]);
   if not M.Success then Exit;
-  if TRegEx.IsMatch(ALines[LAt - 2], RX_HEAD, [roIgnoreCase]) then Exit;  { a one-statement branch body }
+  if not StatementCanGo(ALines, LAt, Length(LeadingBlanks(ALines[LAt - 1])) + 1, LWhy) then  { a one-statement branch body }
+  begin
+    NoteFixRefused(AFinding, LWhy);
+    Exit;
+  end;
   { walk up to the constructor header; no other routine header may come first }
   LCtor:= 0;
   for I:= LAt - 2 downto 0 do

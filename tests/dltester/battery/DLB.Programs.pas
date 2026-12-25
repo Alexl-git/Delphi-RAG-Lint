@@ -12,9 +12,10 @@ type
     Name: string;
     /// <summary>The exe, below the repo root.</summary>
     Exe: string;
-    /// <summary>The batch file, below the repo root.</summary>
+    /// <summary>The batch file or the .dproj (Win64 Debug), below the repo root.</summary>
     Bat: string;
-    /// <summary>Environment variable: 1 = prepare has built the exe, so nobody builds it again. The batch file reads it too.</summary>
+    /// <summary>Environment variable: 1 = prepare has built the exe, so nobody builds it again. The batch file reads it too. '' = no test builds the
+    /// exe itself, and it carries no EurekaLog.</summary>
     Flag: string;
     /// <summary>The line the batch file ends with after a good build.</summary>
     Done: string;
@@ -26,6 +27,10 @@ type
     /// <summary>drag-lint-view.exe, Win64 Debug.</summary>
     /// <returns>The program.</returns>
     class function ViewHost: TDLBProgram; static;
+    /// <summary>The other window programs: settings, project setup, rule editor, field repository, link handler.</summary>
+    /// <param name="pDevExpress">False leaves out the field repository editor with the DevExpress grid.</param>
+    /// <returns>The programs; Flag is empty.</returns>
+    class function Tools(pDevExpress: Boolean): TArray<TDLBProgram>; static;
     /// <summary>Whether a build of these programs uses EurekaLog, by the rule of the batch files.</summary>
     /// <returns>DL_EUREKALOG=1, or DL_EUREKALOG not set and ecc32.exe installed.</returns>
     class function WantsEurekaLog: Boolean; static;
@@ -77,6 +82,30 @@ begin
   Result.Sources:= ['src\tools\view-host', 'src\common', 'src\core'];
 end;
 
+class function TDLBProgram.Tools(pDevExpress: Boolean): TArray<TDLBProgram>;
+
+  function Tool(const pExe, pBat: string; const pSources: array of string): TDLBProgram;
+  begin
+    Result:= Default(TDLBProgram);
+    Result.Name:= ExtractFileName(pExe);
+    Result.Exe:= pExe;
+    Result.Bat:= pBat;
+    Result.Sources:= ['src\common', 'src\core'];
+    for var S: string in pSources do Result.Sources:= Result.Sources + [S];
+  end;
+
+const
+  FIELD_REPO = 'src\tools\field-repo';
+begin
+  Result:= [
+    Tool('src\config\Win64\Debug\drag-lint-config.exe', 'src\config\drag-lint-config.dproj', ['src\config']),
+    Tool('src\tools\project-setup\dl-project-setup.exe', 'src\tools\project-setup\build.bat', ['src\tools\project-setup']),
+    Tool('src\tools\convrules-editor\ConvRulesEditor.exe', 'build\_build_convrules_editor_local.bat', ['src\tools\convrules-editor']),
+    Tool('src\tools\uri-handler\Win64\Debug\drag-lint-open.exe', 'src\tools\uri-handler\drag-lint-open.dproj', ['src\tools\uri-handler']),
+    Tool(FIELD_REPO + '\dl-field-repo-std.exe', 'build\_build_field_repo_std_local.bat', [FIELD_REPO, 'src\sql'])];
+  if pDevExpress then Result:= Result + [Tool(FIELD_REPO + '\dl-field-repo.exe', 'build\_build_field_repo_local.bat', [FIELD_REPO, 'src\sql'])];
+end;
+
 class function TDLBProgram.WantsEurekaLog: Boolean;
 begin
   var V: string:= GetEnvironmentVariable(EL_VAR);
@@ -105,7 +134,7 @@ begin
         if MatchText(ExtractFileExt(F), SOURCE_EXTS) then Files:= Files + [F];
   for var F: string in Files do
     if TFile.Exists(F) and (TFile.GetLastWriteTimeUtc(F) > Time) then Exit(Format('%s is older than %s', [Name, F]));
-  Result:= if WantsEurekaLog and not TDLBEngine.HasEurekaLogOptions(Built) then Name + ' has no EurekaLog options (its build was cut off)' else '';
+  Result:= if (Flag <> '') and WantsEurekaLog and not TDLBEngine.HasEurekaLogOptions(Built) then Name + ' has no EurekaLog options (its build was cut off)' else '';
 end;
 
 end.

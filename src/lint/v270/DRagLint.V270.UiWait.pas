@@ -52,7 +52,7 @@ uses
   , TreeSitter
   , DRagLint.Storage.SQLite
   , DRagLint.V151.CMP.Support
-  , DRagLint.V210.Ast
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   ;
 
 const

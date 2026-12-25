@@ -768,7 +768,7 @@ begin
     var Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= Conn;
-      Q.SQL.Text:= 'SELECT kind FROM symbols WHERE name = :n COLLATE NOCASE AND kind IN (' + CTypeKinds + ') LIMIT 1'; // dl:ok sql-injection-concat@62ce -- every concatenated part is a constant of this unit; the names are parameters
+      Q.SQL.Text:= 'SELECT kind FROM symbols WHERE name = :n COLLATE NOCASE AND kind IN (' + CTypeKinds + ') LIMIT 1';
       Q.ParamByName('n').AsWideString:= pName;
       Q.Open;
       if not Q.Eof then
@@ -853,12 +853,12 @@ end;
 
 function TProver.LibHasUnitLevel(const pName: string): Boolean;
 begin
-  Result:= LibAny('SELECT 1 FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE s.name = :n COLLATE NOCASE AND p.kind = ''' + CKindUnit + ''' LIMIT 1', pName); // dl:ok sql-injection-concat@fe89 -- every concatenated part is a constant of this unit; the names are parameters
+  Result:= LibAny('SELECT 1 FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE s.name = :n COLLATE NOCASE AND p.kind = ''' + CKindUnit + ''' LIMIT 1', pName);
 end;
 
 function TProver.LibHasMember(const pName: string): Boolean;
 begin
-  Result:= LibAny('SELECT 1 FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE s.name = :n COLLATE NOCASE AND p.kind IN (' + CTypeKinds + ') LIMIT 1', pName); // dl:ok sql-injection-concat@216c -- every concatenated part is a constant of this unit; the names are parameters
+  Result:= LibAny('SELECT 1 FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE s.name = :n COLLATE NOCASE AND p.kind IN (' + CTypeKinds + ') LIMIT 1', pName);
 end;
 
 function TProver.LibHasQName(const pQName: string): Boolean;
@@ -1376,7 +1376,7 @@ begin
     var Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= FConn;
-      Q.SQL.Text:= 'SELECT parent_id, start_line, end_line FROM symbols WHERE file_id = :f AND kind = ''' + CKindProperty + ''''; // dl:ok sql-injection-concat@45a4 -- every concatenated part is a constant of this unit; the names are parameters
+      Q.SQL.Text:= 'SELECT parent_id, start_line, end_line FROM symbols WHERE file_id = :f AND kind = ''' + CKindProperty + '''';
       Q.ParamByName('f').AsLargeInt:= pFileId;
       Q.Open;
       while not Q.Eof do
@@ -2069,7 +2069,7 @@ begin
   pKind:= '';
   pWhy := '';
   if (Length(ReadSyms('name = :n COLLATE NOCASE AND kind IN (' + CRoutineKinds + ')', pType)) > 0)
-    or LibAny('SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND kind IN (' + CRoutineKinds + ') LIMIT 1', pType) then // dl:ok sql-injection-concat@8081 -- every concatenated part is a constant of this unit; the name is a parameter
+    or LibAny('SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND kind IN (' + CRoutineKinds + ') LIMIT 1', pType) then
   begin
     pKind:= CRefuseReceiverUntyped;
     pWhy := Format('the receiver "%s(...)" may call a routine named %s, whose result type the index does not hold', [pType, pType]);
@@ -2909,7 +2909,7 @@ begin
           if not Q.Eof then Fid:= Q.Fields[0].AsLargeInt;
           Q.Close;
           { the local's symbol: the row the declaration identifier sits on }
-          Q.SQL.Text:= 'SELECT id FROM symbols WHERE file_id = :f AND name = :n COLLATE NOCASE AND kind IN (' + CNotLocal + ') AND start_line = :l'; // dl:ok sql-injection-concat@864f -- every concatenated part is a constant of this unit; the names are parameters
+          Q.SQL.Text:= 'SELECT id FROM symbols WHERE file_id = :f AND name = :n COLLATE NOCASE AND kind IN (' + CNotLocal + ') AND start_line = :l';
           Q.ParamByName('f').AsLargeInt:= Fid;
           Q.ParamByName('n').AsWideString:= WithSites[0].OldName;
           Q.ParamByName('l').AsInteger:= pLine;
@@ -2918,7 +2918,7 @@ begin
           Q.Next;
           if not Q.Eof then Target:= 0; { two on the line: no identity }
           Q.Close;
-          Q.SQL.Text:= 'SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND kind NOT IN (' + CNotLocal + ') LIMIT 1'; // dl:ok sql-injection-concat@9cf7 -- every concatenated part is a constant of this unit; the names are parameters
+          Q.SQL.Text:= 'SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND kind NOT IN (' + CNotLocal + ') LIMIT 1';
           Q.ParamByName('n').AsWideString:= pNewName;
           Q.Open;
           MemberNew:= not Q.Eof;

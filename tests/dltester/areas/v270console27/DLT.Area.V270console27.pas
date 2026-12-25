@@ -12,6 +12,7 @@ uses
   DLT.V270console27.Show,
   DLT.V270console27.Rows,
   DLT.V270console27.Files,
+  DLT.V270console27.Requests,
   DLT.V270console27.Charts;
 
 end.

@@ -54,6 +54,7 @@ and for reads inside a nested routine or an anonymous method.
 ## warnings-off-not-restored (hint, bug-patterns)
 
 A `{$WARNINGS OFF}` (or `(*$WARNINGS OFF*)`) with no `{$WARNINGS ON}` after it in the file hides every warning after it.
+Since 2.7 `{$HINTS OFF}` without `{$HINTS ON}` is reported the same way.
 Reported at the directive. Silent when the switch is restored later in the same file (also in another conditional
 branch), when only the final `end.` follows it, for directives in strings and comments, and for include files (they are
 not linted on their own). Library units are not told apart: add them to the lint exclusions.
