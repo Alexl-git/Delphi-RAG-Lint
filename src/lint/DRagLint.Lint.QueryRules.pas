@@ -2884,7 +2884,9 @@ end;
 { The declarations among the direct children of AScope, in child order.
   Var sections (`declVars` > `declVar`) count wherever they sit; a routine's
   header contributes its `declArgs`; inline vars (`varDef`, and the
-  `varAssignDef` lhs of an `assignment`) count only inside a `block`, tagged
+  `varAssignDef` lhs of an `assignment`) count only inside a `block` or a
+  `statements` list (try, finally, except, repeat), or straight under a `case`
+  or `exceptionElse` (their else arm has no node of its own), tagged
   IsInline with the END of the statement that declares them. A nested
   routine is a child of its parent's `defProc`, but its own locals are never
   visited here: they are not in scope for the parent. }
@@ -2897,7 +2899,7 @@ var
   Kind   : string ;
 begin
   Result:= TDictionary<string, TArray<TScopeDecl>>.Create;
-  IsBlock:= AScope.NodeType = 'block';
+  IsBlock:= MatchStr(AScope.NodeType, ['block', 'statements', 'case', 'exceptionElse']);
   for Child in NamedChildrenOf(AScope) do
   begin
     Kind:= Child.NodeType;

@@ -44,10 +44,11 @@ const
   EOL = #13#10;
 
   { A line ending in S:x must be silent, one ending in F:x must fire. }
-  NIL_SILENT: array[0..10] of string = ('param', 'open element', 'local', 'field', 'member of a record', 'alias', 'alias of an alias',
-    'library alias', 'call', 'inline var', 'Result');
-  NIL_FIRES: array[0..7] of string = ('object', 'interface', 'pointer', 'event', 'field object', 'call of an object',
-    'object behind an array name', 'name of an array and of a class');
+  NIL_SILENT: array[0..16] of string = ('param', 'open element', 'local', 'field', 'member of a record', 'alias', 'alias of an alias',
+    'library alias', 'call', 'inline var', 'Result', 'array of a try', 'array of a finally', 'array of an except', 'array of a repeat',
+    'array of a case else', 'array of an exception else');
+  NIL_FIRES: array[0..8] of string = ('object', 'interface', 'pointer', 'event', 'field object', 'call of an object',
+    'object behind an array name', 'object of a try behind an array name', 'name of an array and of a class');
 
   NIL_UNIT =
     'unit uNil;' + EOL +
@@ -117,6 +118,38 @@ const
     '    if Rows = nil then Writeln(18); // F:object behind an array name' + EOL +
     '  end;' + EOL +
     '  if Both = nil then Writeln(19); // F:name of an array and of a class' + EOL +
+    '  try' + EOL +
+    '    var Obj: TArray<string> := Names();' + EOL +
+    '    if Obj = nil then Writeln(20); // S:array of a try' + EOL +
+    '  finally' + EOL +
+    '    var Obj: TArray<string> := Names();' + EOL +
+    '    if Obj = nil then Writeln(21); // S:array of a finally' + EOL +
+    '  end;' + EOL +
+    '  try' + EOL +
+    '    var Rows: TObject := FOwner;' + EOL +
+    '    if Rows = nil then Writeln(22); // F:object of a try behind an array name' + EOL +
+    '  except' + EOL +
+    '    var Obj: TArray<string> := Names();' + EOL +
+    '    if Obj = nil then Writeln(23); // S:array of an except' + EOL +
+    '  end;' + EOL +
+    '  repeat' + EOL +
+    '    var Obj: TArray<string> := Names();' + EOL +
+    '    if Obj = nil then Writeln(24); // S:array of a repeat' + EOL +
+    '  until True;' + EOL +
+    '  case Length(pList) of' + EOL +
+    '    1: Writeln(25);' + EOL +
+    '  else' + EOL +
+    '    var Obj: TArray<string> := Names();' + EOL +
+    '    if Obj = nil then Writeln(26); // S:array of a case else' + EOL +
+    '  end;' + EOL +
+    '  try' + EOL +
+    '    Writeln(27);' + EOL +
+    '  except' + EOL +
+    '    on E: EAbort do Writeln(28);' + EOL +
+    '  else' + EOL +
+    '    var Obj: TArray<string> := Names();' + EOL +
+    '    if Obj = nil then Writeln(29); // S:array of an exception else' + EOL +
+    '  end;' + EOL +
     'end;' + EOL +
     'end.' + EOL;
 
