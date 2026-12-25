@@ -202,7 +202,7 @@ Each has a TDD fixture under `tests/lint/` verified by the DLTester area `lint` 
 | `redundant-assigned-free` | info | `if Assigned(X) then X.Free` -- guard redundant (Free/FreeAndNil handle nil) |
 | `sql-injection-concat` | warning | SQL string literal concatenated with a variable -- injection risk (CWE-89) |
 | `hardcoded-credential` | warning | secret-named variable OR const set to a string literal -- hardcoded credential (CWE-798) |
-| `comparison-same-operands` | warning | `X = X` / `X < X` -- both operands identical, result is constant (likely a typo) |
+| `comparison-same-operands` | warning | `X = X`, `X - X`, `X div X`, `X and X` -- both operands are the same variable or field, the result is constant or the operand itself (likely a typo); functions, properties and the NaN test are silent |
 | `division-by-zero-literal` | warning | Float division by a literal zero (`X / 0`, `X / 0.0`) -- always raises EZeroDivide; `div 0` / `mod 0` are compile errors (dcc E2098) and are not reported (1.51.1) |
 | `empty-case-branch` | info | `1: ;` -- case branch with a label but no statement |
 | `not-comparison-precedence` | warning | `not A = B` parses as `(not A) = B` -- write `not (A = B)` |
@@ -273,8 +273,8 @@ Pascal (`src/diagnostics/DRagLint.Diagnostics.AstChecks.pas`) and run from `drag
 - **`raise-in-finally`** (warning): a `raise` inside a `finally` masks the in-flight exception
   (walks the finally subtree, not descending into nested `try`).
 - **`code-after-exit`** (warning): unreachable statement directly after an unconditional
-  `Exit`/`raise`/`Break`/`Continue`/`Halt` (same statement list; a terminator nested in an if/case
-  does not flag code after the if/case).
+  `Exit`/`raise`/`Break`/`Continue`/`Halt` (also through a `begin..end`, a
+  `try..finally` or an `if` with both branches leaving; one leaving branch does not count).
 - **`missing-inherited-ctor`** / **`missing-inherited-dtor`** (warning): a constructor/destructor whose
   body never calls `inherited` (skips ancestor init/cleanup). Class ctors/dtors and asm bodies skipped.
 - **`control-flow-in-finally`** (warning): `Exit`/`Break`/`Continue`/`Halt` inside a `finally` block
@@ -296,8 +296,8 @@ Pascal (`src/diagnostics/DRagLint.Diagnostics.AstChecks.pas`) and run from `drag
   (correlates a literal `X.SQL.Text := '...'` with a later `X.Open`/`X.ExecSQL` on the same variable).
 - **`unprotected-object-free`** (warning): a locally-created object freed without `try-finally`
   (leaks if code between creation and `Free`/`FreeAndNil` raises).
-- **`use-after-free`** (warning): use of an object after a raw `X.Free` (dangling reference) before
-  `X` is reassigned (block-scoped; `FreeAndNil` clears tracking).
+- **`use-after-free`** (warning): use of an object after `X.Free`, `Destroy`, `DisposeOf` or `FreeAndNil(X)` before `X` is
+  reassigned; follows the free out of a `finally`, a nested block and branches that all free.
 - **`win64-pointer-cast`** (warning): a 32-bit cast (`Integer`/`Cardinal`/...) of a pointer-typed
   value -- truncates on Win64; use `NativeInt`/`NativeUInt`.
 - **`ui-access-in-thread`** (warning): VCL/FMX UI access (`.Caption :=`, `.SetFocus`, `.BringToFront`,

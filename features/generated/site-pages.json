@@ -316,8 +316,8 @@
     "version": "2.5.0"
   },
   "features/data-shape-rules.md": {
-    "hash": "02720c047896c31d72664936feb66bd74cfd5aea2c87c7e64dc4377c5f6bae10",
-    "version": "2.4.0"
+    "hash": "802d2a3c9d771d2643f2c0cf0b5c6be7d7ef0fb54f6846822da627fe64288320",
+    "version": "2.6.0"
   },
   "features/datamodule-form-global.md": {
     "hash": "52157adad6f862a51eb36585a78d6859cfe4d1498053ee940fc24caba3c85236",
@@ -1588,8 +1588,8 @@
     "version": "2.5.0"
   },
   "features/v154-expr-rules.md": {
-    "hash": "ed25e3fe9c3c7f006c3a4972818a8113b2e29f9a63930652a31f6cb03b588c8b",
-    "version": "2.5.0"
+    "hash": "39e22e4742360437dee5cf3bee5773a9e19dd62fe2b2766bcdc07495468afd3d",
+    "version": "2.6.0"
   },
   "features/v154-flow-rules.md": {
     "hash": "eeba2a182f944c7ef95d2207be6373b13265c403e32c03f43db9c23850c0691f",

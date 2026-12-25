@@ -4671,6 +4671,41 @@ begin
   end;
 end;
 
+{ 2.7 RULEFIX27: True when ANext, a statement between the store AAsg and the try the caller looks for, assigns AName as a
+  whole. The handler of that try then sees ANext's value, never AAsg's, so it cannot be what keeps AAsg alive.
+
+  WHY: both guards below skipped EVERY assignment on the way to the try, one to the very same name included, so
+  `L := TBox.Create; L := TBox.Create; try .. finally L.Free; end;` -- the textbook leak -- was silent.
+
+  A plain value (nil, a constant) stays protected when a try AROUND the store names the variable in its handler: between
+  `L := nil; L := TBox.Create;` the constructor can raise, and that handler then reads the nil. An object made by the first
+  store is lost on the normal way whatever the handler does. }
+function EndsStoreRun(const AAsg, ANext: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+var
+  Lhs  : TTSNode;
+  Outer: TTSNode;
+begin
+  if ANext.NodeType <> 'assignment' then Exit(False);
+  Lhs := ANext.ChildByField('lhs');
+  if Lhs.IsNull or (Lhs.NodeType <> 'identifier') or not SameText(Trim(NodeStr(Lhs, ASrc)), Trim(AName)) then Exit(False);
+  Result := True;
+  if AAsg.ChildByField('rhs').NodeType.StartsWith('exprDot') or AAsg.ChildByField('rhs').NodeType.StartsWith('exprCall') then Exit;
+  Outer := AAsg.Parent;
+  while (not Outer.IsNull) and (Outer.NodeType <> 'defProc') and (Outer.NodeType <> 'lambda') do
+  begin
+    if Outer.NodeType = 'try' then
+    begin
+      var InHandler: Boolean := False;
+      for var I: Integer := 0 to Outer.NamedChildCount - 1 do
+      begin
+        if (Outer.NamedChild(I).NodeType = 'kExcept') or (Outer.NamedChild(I).NodeType = 'kFinally') then InHandler := True
+        else if InHandler and ContainsWholeIdent(LowerCase(NodeStr(Outer.NamedChild(I), ASrc)), LowerCase(Trim(AName))) then Exit(False);
+      end;
+    end;
+    Outer := Outer.Parent;
+  end;
+end;
+
 { True when the store AAsg is the (possibly not last) member of a run of
   assignments immediately preceding a `try` whose except/finally MENTIONS AName.
 
@@ -4810,6 +4845,7 @@ begin
   while (not Cur.IsNull) and (Guard < MAX_SIBLINGS_TO_TRY) and ((Cur.NodeType = 'assignment')
     or ((Cur.NodeType <> 'try') and not ContainsWholeIdent(LowerCase(NodeStr(Cur, ASrc)), Nm))) do
   begin
+    if EndsStoreRun(AAsg, Cur, Nm, ASrc) then Exit;
     Cur := Unwrap(Cur.NextNamedSibling);
     Inc(Guard);
   end;
@@ -5018,6 +5054,7 @@ begin
   Guard := 0;
   while (not Cur.IsNull) and ((Cur.NodeType = 'assignment') or (Cur.NodeType = 'comment')) and (Guard < 64) do  // dl:ok magic-literal@cfc8 -- REVIEWED 2026-11-21 SLZ-S04: literal 64; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
   begin
+    if EndsStoreRun(AAsg, Cur, Nm, ASrc) then Exit;
     Cur := Unwrap(Cur.NextNamedSibling);
     Inc(Guard);
   end;

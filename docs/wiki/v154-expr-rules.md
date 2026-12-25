@@ -25,7 +25,18 @@ different operands.
 `(X > 5) and (X < 3)`, `(X = 1) and (X = 2)`, `(X = 1) and (X <> 1)`: comparisons of one variable with literals in one
 `and` chain that cannot all hold, so the whole chain is always False. The variable is a name or a dotted name, the literal a
 number (also `$FF`, negative, left of the operator). Intervals are judged over the reals, so `(X > 5) and (X < 6)` stays
-silent although no integer fits. Silent for `or`, for two variables, and for a call on either side.
+silent although no integer fits. Silent for two variables and for a call on either side.
+
+Since 2.7 the rule also reports:
+
+* an `or` chain that is always True: `(X <> 1) or (X <> 2)`, `(X < 5) or (X > 3)`, `(K <> kRed) or (K <> kBlue)`;
+* an `and` chain over enumeration values, Booleans and strings: `(K = kRed) and (K = kBlue)`, `B and not B`;
+* a test an earlier one has already decided: the second test in `if X > 5 then .. else if X > 10 then ..` is always False,
+  the inner one in `if X = 1 then if X = 2 then ..` too, and so is a repeated `if B then .. if not B` inside its own branch.
+
+The earlier test counts only while nothing can have changed the variable: an assignment, a `var` / `out` argument, a loop
+around it, a label, or, for a field or a unit variable, any call in between ends it. A last `else if` that is always True and
+has no `else` behind it, or one that only raises, is silent: it documents the remaining case.
 
 ## boolean-comparison-precedence (warning, bug-patterns)
 
