@@ -51,6 +51,19 @@ the method by-value arm of `used-before-assignment` reports nothing.
 and `Assigned(P)` count as well as a Boolean and `nil`, and one `if` around both the assignment and the read proves nothing,
 so the read below an inner `if` is reported.
 
+## What fills a record or an array (2.8)
+
+A record and a static array are filled in many ways that are no assignment. `used-before-assignment` counts these as a filling
+of the local, for the statement and for all that follows it in the same statement list:
+
+* a part of it in a `var` or `out` argument, or in an argument whose mode the index cannot tell: `Load(4, Head.Sign)`,
+  `Recv(Buf[0], N)`. A parameter known to take its value (`Keep(Head)`) still reports the local;
+* `with Head.Range do First := 1;`, a method of the record or of a record inside it, `FillChar`, `Move` into it;
+* its address: `@Head`, and `Item.pszText := Buffer` for a character array;
+* `High(X)`, `Low(X)`, `SizeOf(X)` read nothing, nor does `X.MaxValue` on a number;
+* a record without fields has nothing to read, and `X: T absolute Self` is no storage of the routine at all.
+
+The price: a wrong value that goes to a routine the index does not know stays unreported.
 ## Limits
 
 An `out` is taken at its word: a callee that reads what it was handed is not seen. A by-value call still

@@ -4425,8 +4425,7 @@ var
             if OperandType(A0, T) then
             begin
               var Tl: string:= LowerCase(Trim(T));
-              if ((Tl = 'nativeint') or (Tl = 'nativeuint') or (Tl = 'intptr') or (Tl = 'uintptr')  // dl:ok boolean-expression-complexity@740b -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-                 or (Tl = 'ptrint') or (Tl = 'ptruint')) and not InNarrowBranch(PF.RawSrc, N.StartByte) then
+              if MatchStr(Tl, ['nativeint', 'nativeuint', 'intptr', 'uintptr', 'ptrint', 'ptruint']) and not InNarrowBranch(PF.RawSrc, N.StartByte) then
               begin
                 P:= Entity.StartPoint;
                 F:= Default(TLintFinding);

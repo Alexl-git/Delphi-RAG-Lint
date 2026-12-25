@@ -17,4 +17,5 @@ implementation
 
 initialization
   RegisterClass(TPicker);
+  TPageFactory.Create(TPicker, 'Picker');
 end.

@@ -700,7 +700,8 @@ begin
 end;
 
 { 2.8 PREC28-B: the library's declarations of ALeaf that the file AFileId can see: with more than one, those of the units
-  it uses (Doors for Vendor.Doors too); all of them when no used unit declares the name. }
+  it uses (Doors for Vendor.Doors too); all of them when no used unit declares the name or a used unit only repeats it
+  (TRect = System.Types.TRect in Winapi.Windows). }
 function LibraryDeclarations(const ALibStore, AStore: ISymbolStore; AFileId: Int64; const ALeaf: string): TArray<TSymbol>;
 begin
   Result := nil;
@@ -715,6 +716,7 @@ begin
     for var U: TUnitUse in UsedUnits do
       if Home.EndsWith('.' + LowerCase(U.UnitName)) then
       begin
+        if (S.Kind = skTypeAlias) and SameText(Copy(S.Signature, LastDelimiter('.', S.Signature) + 1, MaxInt), ALeaf) then Exit;
         Seen := Seen + [S];
         Break;
       end;
@@ -3074,7 +3076,7 @@ begin
 end;
 
 { 2.8 PREC28-B: `X.Free; X := nil`, `ApiBufferFree(X); X := nil`: nobody reads the nil, it keeps the dangling pointer from
-  a later reader. }
+  a later reader. A nil that the next store replaces on every way protects nobody and stays a finding. }
 function ForgetsWhatWasFreed(const AStore: TTSNode; const AVar: string; const ASrc: TBytes): Boolean;
 const
   FREES = '(\w*(free|release|dispose|destroy|close)\w*\s*\(([^();]*,)?\s*{X}\s*\)|\b{X}\.(Free|DisposeOf|Destroy|Close)\s*(\(\s*\))?)\s*;?\s*$';
@@ -4765,6 +4767,7 @@ function TMethodArgModes.UnitRoutineMode(const AUnit, ARoutine: string; AIndex, 
 begin
   Result:= pmUnknown;
   var Clear: Boolean:= True;
+  var Any: Boolean:= False;
   for var S: TSymbol in SymbolsOf(ARoutine) do
   begin
     if (AUnit <> '') and not SameText(S.QualifiedName, AUnit + '.' + ARoutine) then Continue;
@@ -4774,8 +4777,10 @@ begin
     if (PS[AIndex].TypeText = '') and MatchText(PS[AIndex].Modifier, ['var', 'out']) then Exit(pmVar);
     var M: TParamMode:= if SameText(PS[AIndex].Modifier, 'var') then pmVar
       else if SameText(PS[AIndex].Modifier, 'out') then pmOut
+      else if ByValueParamReadsItsArgument(PS[AIndex].TypeText) then pmConst
       else pmUnknown;
-    Clear:= Clear and (M <> pmUnknown);
+    Clear:= Clear and (M <> pmUnknown) and (not Any or (M = Result));
+    Any:= True;
     Result:= M;
   end;
   if not Clear then Result:= pmUnknown;
@@ -4840,6 +4845,11 @@ var
              and (AVars.IndexOfAt(LowerCase(NodeStr(N, ASrc)), Integer(N.StartByte)) = ARead);
   end;
 
+  function IsStoredRecord(const ATypeText: string): Boolean;
+  begin
+    Result:= IsRecordType(ATypeText, AStore, AFileId) or ARecMethodDef(ATypeText, '');
+  end;
+
   function ArgIsOwnStorage(const AArg: TTSNode): Boolean;
   var
     TypeText: string;
@@ -4849,7 +4859,14 @@ var
                IsTheLocal(AArg.ChildByField('entity')) and AModes.IsStaticArrayType(TypeText)
              else
                (AArg.NodeType = 'exprDot') and IsTheLocal(AArg.ChildByField('lhs'))
-               and (AArg.ChildByField('rhs').NodeType = 'identifier') and IsRecordType(TypeText, AStore, AFileId);
+               and (AArg.ChildByField('rhs').NodeType = 'identifier') and IsStoredRecord(TypeText);
+  end;
+
+  { 2.8 PREC28-B: the local as a whole, when its storage is the value: a record or a static array. The API takes the
+    address of either, whatever its header says. }
+  function ArgIsWholeStorage(const AArg: TTSNode): Boolean;
+  begin
+    Result:= IsTheLocal(AArg) and (AModes.IsStaticArrayType(AVars.Get(ARead).TypeText) or IsStoredRecord(AVars.Get(ARead).TypeText));
   end;
 
   procedure Walk(const N: TTSNode; AAfterDot: Boolean); forward;
@@ -4861,14 +4878,14 @@ var
     var Lhs: TTSNode:= N.ChildByField('lhs');
     Result:= IsTheLocal(N.ChildByField('rhs')) and TRegEx.IsMatch(AVars.Get(ARead).TypeText, '^\s*array\s*\[[^\]]*\]\s*of\s+(Wide|Ansi)?Char\b', [roIgnoreCase])
              and not Lhs.IsNull and (MatchText(AModes.TypeLeaf(Lhs), ['PChar', 'PWideChar', 'PAnsiChar', 'LPWSTR', 'LPSTR', 'LPTSTR', 'LPCWSTR', 'LPCSTR'])
-               or TRegEx.IsMatch(NodeStr(Lhs, ASrc), '\.(lp|psz|pwsz|pch)\w+$'));
+               or TRegEx.IsMatch(NodeStr(Lhs, ASrc), '\.(lp|psz|pwsz|pch|dwTypeData)\w*$'));
   end;
 
   { 2.8 PREC28-B: High(Temp.R), SizeOf(Temp.R): the compiler answers, the variable is not read. }
   function AsksForSize(const N: TTSNode): Boolean;
   begin
     var Args: TTSNode:= N.ChildByField('args');
-    Result:= not Args.IsNull and (Args.NamedChildCount = 1) and ArgIsOwnStorage(Args.NamedChild(0))
+    Result:= not Args.IsNull and (Args.NamedChildCount = 1) and (ArgIsOwnStorage(Args.NamedChild(0)) or IsTheLocal(Args.NamedChild(0)))
              and MatchText(NodeStr(N.ChildByField('entity'), ASrc), ['High', 'Low', 'SizeOf']);
   end;
 
@@ -4885,7 +4902,16 @@ var
   { 2.8 PREC28-B: with Find.Range do First := 1: a record field opened by with is written there, as the local itself is. }
   function IsWithTarget(const N: TTSNode): Boolean;
   begin
-    Result:= not N.Parent.IsNull and (N.Parent.NodeType = 'with') and ArgIsOwnStorage(N) and ARecMethodDef(AModes.TypeLeaf(N), '');
+    Result:= not N.Parent.IsNull and (N.Parent.NodeType = 'with') and ArgIsOwnStorage(N)
+      and ((AModes.TypeLeaf(N) = '') or ARecMethodDef(AModes.TypeLeaf(N), ''));
+  end;
+
+  { 2.8 PREC28-B: no signature says it (untyped parameters, overloads), the name does: Move(Key[0], ..), Write(Buf[0], 4). }
+  function ReadsByName(const ACall: TTSNode; AIndex: Integer): Boolean;
+  begin
+    var Name: string:= NodeStr(ACall.ChildByField('entity'), ASrc);
+    Name:= Copy(Name, LastDelimiter('.', Name) + 1, MaxInt);
+    Result:= (SameText(Name, 'Move') and (AIndex = 0)) or StartsText('Write', Name) or StartsText('Send', Name);
   end;
 
   procedure WalkCall(const N: TTSNode);
@@ -4903,8 +4929,9 @@ var
     for var I: Integer := 0 to Count - 1 do
     begin
       var Arg: TTSNode:= Args.NamedChild(I);
-      if Positional and ArgIsOwnStorage(Arg)
-         and (AModes.ModeOfArg(N, I, Count) in [pmVar, pmOut]) then
+      { 2.8 PREC28-B: an unknown mode proves no read; by value is known as pmConst }
+      if not ReadsByName(N, I) and ((ArgIsOwnStorage(Arg) and (not Positional or (AModes.ModeOfArg(N, I, Count) <> pmConst)))
+        or (ArgIsWholeStorage(Arg) and (not Positional or (AModes.ModeOfArg(N, I, Count) = pmUnknown)))) then
       begin
         Written:= True;
         { The index expressions of `Buf[...]` are still reads; a record field has none. }
@@ -4963,7 +4990,19 @@ begin
   Result:= Written and not Other;
 end;
 
-{ 2.8 PREC28-B: a statement above the read fills the local through a part of it: `Load(4, Head.Sign)`, `with Head.Range do`.
+{ 2.8 PREC28-B: `on E: Exception do Log(E)` in a routine that also has a local E: the handler's own variable is read. }
+function NamedByHandler(const AItem: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  var Up: TTSNode:= AItem;
+  while not Up.IsNull do
+  begin
+    if (Up.NodeType = 'exceptionHandler') and TRegEx.IsMatch(NodeStr(Up, ASrc), '^on\s+' + TRegEx.Escape(AName) + '\s*:', [roIgnoreCase]) then Exit(True);
+    Up:= Up.Parent;
+  end;
+end;
+
+{ 2.8 PREC28-B: a statement above the read fills the local through a part of it or takes its address: `Load(4, Head.Sign)`, `with Head.Range do`, `Item.pszText := Buffer`.
   The lattice knows no such definition. The fill covers what follows it in its own statement list, nested statements
   included; behind a test it covers that arm only, while a fill inside the test itself covers both. }
 function FilledThroughPart(const AItem, ARoutine: TTSNode; ARead: Integer; const ASrc: TBytes;
@@ -4985,7 +5024,7 @@ function FilledThroughPart(const AItem, ARoutine: TTSNode; ARead: Integer; const
 
   function Fills(const N: TTSNode): Boolean;
   begin
-    Result:= ((N.NodeType = 'exprCall') or ((N.NodeType = 'exprDot') and (N.Parent.NodeType = 'with')))
+    Result:= (MatchStr(N.NodeType, ['exprCall', 'assignment']) or ((N.NodeType = 'exprDot') and (N.Parent.NodeType = 'with')))
       and (N.EndByte <= AItem.StartByte) and (EndOfList(N) >= AItem.EndByte)
       and ReadIsTypedMethodWriteArg(N, ARead, ASrc, AVars, AModes, AStore, AFileId, ARecMethodDef);
   end;
@@ -7610,6 +7649,7 @@ var
                   if CurMay[RIx] and StoredFirstInTry(It.Node, Cfg.RoutineNode, V.Name, PF.Src, Vars) then Continue;
                   if CurMay[RIx] and ReadFollowsElementWrite(It.Node, Cfg.RoutineNode, V.Name, V.TypeText, PF.Src) then Continue;
                   if CurMay[RIx] and ReadIsAfterExhaustiveEnumCase(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
+                  if NamedByHandler(It.Node, V.Name, PF.Src) then Continue;
                   if ReadIsStreamFillArg(It.Node, V.Name, PF.Src) or ReadClosesPaint(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if AStore <> nil then
                   begin
@@ -8020,7 +8060,7 @@ var
                     where the value is needed: silent. }
                   var Fate: TDeadStoreFate:= DeadStoreFate(Cfg, PF.Src, Vars, B, I, Tgt);
                   if (Fate <> dsfStoredOnSomeWays) and not StoredForTheCompiler(It.Node, PF.Src)
-                     and not ForgetsWhatWasFreed(It.Node, Vars.Get(Tgt).Name, PF.Src) then
+                     and ((Fate = dsfStoredOnAllWays) or not ForgetsWhatWasFreed(It.Node, Vars.Get(Tgt).Name, PF.Src)) then
                     Emit('overwrite-before-read', 'warning',
                       Format('Assignment to %s"%s" is %s (dead store).',
                         [if Vars.Get(Tgt).Kind = vkParamValue then 'value parameter ' else '',

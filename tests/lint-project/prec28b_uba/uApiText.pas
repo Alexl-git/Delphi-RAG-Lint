@@ -10,6 +10,8 @@ uses
 
 function NameOf(ADoor: THandle): string;
 function Joined: string;
+function Picked(ADoor: THandle): string;
+function Sized(ASource: PWideChar): string;
 procedure Paint(AIndex: Integer);
 procedure PaintOne;
 function TitleOf(ACount: Integer): string;
@@ -33,6 +35,29 @@ var
   Buffer: array[0..255] of Char;
 begin
   Result := Buffer; // HIT
+end;
+
+{ the address went to the API with the record, the call fills the array }
+function Picked(ADoor: THandle): string;
+var
+  Item: TDoorItem;
+  Buffer: array[0..255] of Char;
+begin
+  Item.Mask := 1;
+  Item.pszText := Buffer;
+  if AskTheDoor(ADoor, Item) then
+    Result := Buffer;
+end;
+
+function TextFrom(ADest: PWideChar; ASize: Integer; ASource: PWideChar): Integer; stdcall; external 'texts.dll';
+
+{ High is answered by the compiler }
+function Sized(ASource: PWideChar): string;
+var
+  Buffer: array[0..255] of Char;
+begin
+  TextFrom(Buffer, High(Buffer), ASource);
+  Result := Buffer;
 end;
 
 procedure Paint(AIndex: Integer);

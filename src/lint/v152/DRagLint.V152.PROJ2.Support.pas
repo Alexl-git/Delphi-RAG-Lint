@@ -172,6 +172,19 @@ begin
     and TRegEx.IsMatch(WithoutComments(TFile.ReadAllText(APasPath)), '(?im)^\s*initialization\b');
 end;
 
+{ 2.8 PREC28-B: the start-up code of a form unit does more than RegisterClass: a property page makes its factory there. A
+  registered class nobody names stays unreachable. }
+function StartsMoreThanItsClass(const APasPath: string): Boolean;
+const
+  START_UP = '(?ims)^\s*initialization\b(.*?)^\s*(finalization\b|end\.)';
+  OWN_CLASS = '(?i)\bRegisterClass(es|Alias)?\s*\([^)]*\)\s*;?';
+begin
+  Result:= False;
+  if not TFile.Exists(APasPath) then Exit;
+  var M: TMatch:= TRegEx.Match(WithoutComments(TFile.ReadAllText(APasPath)), START_UP);
+  Result:= M.Success and (Trim(TRegEx.Replace(M.Groups[1].Value, OWN_CLASS, '')) <> '');
+end;
+
 function MakeFinding(const APath: string; ALine: Integer; const AUnit, AProgram: string; AIsForm: Boolean): TLintFinding;
 begin
   Result:= Default(TLintFinding);
@@ -262,8 +275,7 @@ begin
             is linked -- the .dpr listing IS its use (DL noise audit 12/12 FP, e.g.
             tests\charts\ChartsTests.ProducerDelphi.pas). }
           if HasTestFixtureAttribute(AStore, UnitId) then Continue;
-          { 2.8 PREC28-B: a form unit too -- a property page or a docked form registers its class there. }
-          if HasInit or StartsElsewhere(UnitPath) then Continue;
+          if if FormPath = '' then HasInit or StartsElsewhere(UnitPath) else StartsMoreThanItsClass(UnitPath) then Continue;
           if FormPath = '' then
           begin
             if RegistersInContainer(AStore, UnitId, Classes) then Continue;

@@ -2,6 +2,9 @@ unit Vendor.Doors;
 
 interface
 
+uses
+  Vendor.Frame;
+
 const
   DOORS_NEW = 2;
 
@@ -13,6 +16,8 @@ type
   end;
 
   TDoorName = type string;
+
+  TDoorFrame = Vendor.Frame.TDoorFrame;
 
   TDoorColour = record
     Red, Blue: Byte;

@@ -2077,7 +2077,8 @@ var
     type subtree (AType). A non-zero count means an accessor (read/write) names the
     property itself -> infinite recursion. Backs property-references-itself.
     2.8 PREC28-B: `read FACL.Start` names a field of FACL that is spelled like the property, so only the first name of a
-    dotted accessor counts. }  function IdentSelfRefCount(const N: TTSNode; const AName: string;
+    dotted accessor counts. }
+  function IdentSelfRefCount(const N: TTSNode; const AName: string;
     ANameStart: Integer; const AType: TTSNode): Integer;
   var I: Integer;
 
@@ -4251,7 +4252,7 @@ var
     ProcessDefProcs. A qualified target is credited to the declared class of its receiver when that is a class of the
     unit with the field, else to every class of the unit with that field: which one is meant needs types, and a missed report is better than a wrong one. }
   procedure CreditForeignWrites(const ANode: TTSNode; AClassMap: TDictionary<string, Integer>;
-    AWriteMaps: TArray<TDictionary<string, Integer>>; AFieldMaps: TArray<TDictionary<string, Boolean>>; AOwner, AResult: Integer);
+    const AWriteMaps: TArray<TDictionary<string, Integer>>; const AFieldMaps: TArray<TDictionary<string, Boolean>>; AOwner, AResult: Integer);
 
     { `Result.FKind := x` with the field in the class the function returns: CreditResultFieldWrites knows whose it is. }
     function IsOwnResultField(const ADot: TTSNode): Boolean;

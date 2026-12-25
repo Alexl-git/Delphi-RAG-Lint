@@ -1558,10 +1558,13 @@ var
     be a local or a PARAMETER, and a parameter is admitted deliberately: the
     storage really is shared, and a parameter is assigned on entry, so aliasing
     to it removes a false positive rather than creating a false negative. }
-  function AbsoluteTargetIdx(const ADeclVar: TTSNode; var ALimit: Integer): Integer;
+  { AForeign: there is an `absolute`, but its target is no variable of this routine (Self, a field, a global). Such a name
+    is storage of somebody else, so no lattice may track it (2.8 PREC28-B). }
+  function AbsoluteTargetIdx(const ADeclVar: TTSNode; var ALimit: Integer; out AForeign: Boolean): Integer;
   var K: Integer; C, Abs_, Tgt: TTSNode;
   begin
     Result := -1;
+    AForeign := False;
     Abs_ := Default(TTSNode);
     Tgt := Default(TTSNode);
     for K := 0 to ADeclVar.ChildCount - 1 do
@@ -1575,8 +1578,8 @@ var
       an untyped or unusually-shaped declaration would take the target itself
       for a declared name. }
     if Integer(Abs_.StartByte) < ALimit then ALimit := Integer(Abs_.StartByte);
-    if Tgt.IsNull then Exit;
-    Result := Tbl.IndexOfAt(LowerCase(NodeStr(Tgt, ASrc)), Integer(Tgt.StartByte));
+    if not Tgt.IsNull then Result := Tbl.IndexOfAt(LowerCase(NodeStr(Tgt, ASrc)), Integer(Tgt.StartByte));
+    AForeign := Result < 0;
   end;
 
   procedure AddDeclVars(const ASection: TTSNode);
@@ -1591,7 +1594,9 @@ var
       TypeStart := MaxInt;
       if not TypeNode.IsNull then TypeStart := Integer(TypeNode.StartByte);
       NameLimit := TypeStart;
-      AbsIdx := AbsoluteTargetIdx(DV, NameLimit);
+      var Foreign: Boolean;
+      AbsIdx := AbsoluteTargetIdx(DV, NameLimit, Foreign);
+      if Foreign then Continue;
       for J := 0 to DV.NamedChildCount - 1 do
       begin
         NameId := DV.NamedChild(J);

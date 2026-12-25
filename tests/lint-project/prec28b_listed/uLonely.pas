@@ -1,6 +1,6 @@
 unit uLonely; // HIT
 
-{ PREC28-B: a form unit only the program lists. }
+{ PREC28-B: a form unit only the program lists; nobody asks for the class it registers. }
 
 interface
 
@@ -14,5 +14,8 @@ type
 implementation
 
 {$R *.dfm}
+
+initialization
+  RegisterClass(TLonely);
 
 end.

@@ -6,7 +6,7 @@ unit uFilledBy;
 interface
 
 uses
-  Winapi.Windows;
+  Winapi.Windows, Vendor.Doors;
 
 type
   TNothing = record
@@ -35,7 +35,14 @@ type
     procedure Store;
     function SignWhen(ACount: Integer): Integer;
     function WidthOf(ADC: HDC): Integer;
+    function HeightOf(ATop: Integer): Integer;
+    function LowPart: Integer;
+    function Guarded(AIndex: Integer): Integer;
+    function Named(AIndex: Integer): Integer;
   end;
+
+var
+  LastRange: TRange;
 
 implementation
 
@@ -128,6 +135,55 @@ var
 begin
   GetGlyphOutline(ADC, 65, GGO_METRICS, Metrics, 0, nil, Default(TMat2));
   Result := Metrics.gmCellIncX;
+end;
+
+{ Vendor.Doors only repeats the name: TDoorFrame = Vendor.Frame.TDoorFrame }
+function TLoader.HeightOf(ATop: Integer): Integer;
+var
+  Clip: TDoorFrame;
+begin
+  with Clip do
+  begin
+    Top := ATop;
+    if Top < 0 then
+      Top := 0;
+    Bottom := Top + 4;
+  end;
+  Result := Clip.Bottom - Clip.Top;
+end;
+
+{ nothing says what these two do with their argument, so nothing is proven }
+function TLoader.Named(AIndex: Integer): Integer;
+var
+  Head: THead;
+  Name: array[0..15] of AnsiChar;
+begin
+  AskTheHost(Name, SizeOf(Name));
+  AskTheDevice(AIndex, Head.Range);
+  Result := Head.Range.Last + Ord(Name[0]);
+end;
+
+{ the E of the handler is not the local E }
+function TLoader.Guarded(AIndex: Integer): Integer;
+var
+  E: TLoader;
+begin
+  Result := 0;
+  try
+    AskTheDevice(AIndex, Result);
+    E := Self;
+    Result := E.SignOf;
+  except
+    on E: TObject do
+      Beep(Length(E.ClassName), 10);
+  end;
+end;
+
+function TLoader.LowPart: Integer;
+var
+  Part: Integer absolute LastRange;
+begin
+  Result := Part + 1;
 end;
 
 end.
