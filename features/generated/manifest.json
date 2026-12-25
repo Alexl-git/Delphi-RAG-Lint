@@ -9567,6 +9567,48 @@
       }
     },
     {
+      "id": "v270-field-written-never-read",
+      "title": "Field written but never read (lint rule)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Project-wide lint rule: a private class field that is assigned but that nothing reads",
+      "intro": "Read this to see which fields field-written-never-read judges, what it leaves out, and how equal fields of generated classes become one finding.",
+      "help": {
+        "what": "The lint rule `field-written-never-read` (ON, hint) reports a private field, or a field of an implementation-section class, that the code assigns but never reads. Five or more classes with an equal field are one finding with a count. It has no automatic fix.",
+        "when": "Run it to find leftovers of deleted code and reads that were forgotten.",
+        "example": "drag-lint lint-all --db demo.sqlite --rule field-written-never-read",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "field-written-never-read",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule field-written-never-read"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which fields are set but never used?",
+          "command": "drag-lint lint-all --db <db> --rule field-written-never-read"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-24",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+      }
+    },
+    {
       "id": "finalization-after-dependency",
       "title": "Finalization reaching a unit already finalized (lint rule)",
       "group": "linting",
@@ -17941,6 +17983,48 @@
       }
     },
     {
+      "id": "v270-override-changes-default-param",
+      "title": "Override with another default value (lint rule, OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "An opt-in project-wide rule: an override or interface implementation with another default parameter value",
+      "intro": "Read this to see how override-changes-default-param compares default values, and why it ships OFF.",
+      "help": {
+        "what": "The lint rule `override-changes-default-param` (OFF, warning) reports an override, or the implementation of an interface method, whose default parameter value differs from the one of the method it replaces. It compares values, not text. It has no automatic fix.",
+        "when": "Run it when a call without the last argument acts differently through a base class variable.",
+        "example": "drag-lint lint-all --db demo.sqlite --rule override-changes-default-param",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "override-changes-default-param",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule override-changes-default-param"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Does an override change a default parameter value?",
+          "command": "drag-lint lint-all --db <db> --rule override-changes-default-param"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-24",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+      }
+    },
+    {
       "id": "parameter-type-too-wide",
       "title": "Parameter type too wide (lint rule)",
       "group": "linting",
@@ -18575,6 +18659,48 @@
         "by": "ENGINE",
         "build": "2.4.0",
         "surfaceHash": "229e058d9cc088420cae5a6a4f3978daf67b815c330c5f746be8604d03701022"
+      }
+    },
+    {
+      "id": "v270-reset-misses-field",
+      "title": "Reset that leaves a field out (lint rule, OFF)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "An opt-in project-wide rule: a Clear, Reset or Initialize that sets most fields of its class but not all",
+      "intro": "Read this to see when reset-misses-field reports, what counts as set, and why it ships OFF.",
+      "help": {
+        "what": "The lint rule `reset-misses-field` (OFF, warning) reports a parameterless Clear, Reset or Initialize that sets at least 70 % of the fields of its class to fixed values and leaves out one that other code changes. It has no automatic fix.",
+        "when": "Run it when an object that is used again shows a value from its last use.",
+        "example": "drag-lint lint-all --db demo.sqlite --rule reset-misses-field",
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "reset-misses-field",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule reset-misses-field"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Does my Clear method reset every field?",
+          "command": "drag-lint lint-all --db <db> --rule reset-misses-field"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-24",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
       }
     },
     {
@@ -20711,7 +20837,7 @@
       "help": {
         "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row.",
         "when": "Use it when an all-rules run reported the same field twice, when a `dl:ok` marker did not silence the second row, or when a tool needs to know which rule wins.",
-        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (751 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
+        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (754 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
         "flags": "--json prints the rule table as JSON; each row has superseded_by when the rule is superseded, and notice: true for a run notice rather than a finding rule."
       },
       "wikiPage": "superseded-rules",
@@ -20868,7 +20994,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n751 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n754 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -48538,6 +48664,26 @@
         "wikiAnchor": "field-ownership-unclear"
       },
       {
+        "id": "rule.field-written-never-read",
+        "title": "field-written-never-read",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A private field (or any field of an implementation-section class) is assigned but nothing reads it -- the value is stored for nobody; eq... (project-wide, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule field-written-never-read"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "field-written-never-read"
+      },
+      {
         "id": "rule.field-written-under-read-lock",
         "title": "field-written-under-read-lock",
         "group": "linting",
@@ -52858,6 +53004,26 @@
         "wikiAnchor": "overflow-test-after-arithmetic"
       },
       {
+        "id": "rule.override-changes-default-param",
+        "title": "override-changes-default-param",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An override, or the implementation of an interface method, declares another default value for a parameter -- the value a call passes... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule override-changes-default-param"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "override-changes-default-param"
+      },
+      {
         "id": "rule.override-only-inherited",
         "title": "override-only-inherited",
         "group": "linting",
@@ -54656,6 +54822,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "reserved-word-identifier"
+      },
+      {
+        "id": "rule.reset-misses-field",
+        "title": "reset-misses-field",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A parameterless Clear / Reset / Initialize sets most fields of its class to fixed values but leaves one out that other code changes -... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule reset-misses-field"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "reset-misses-field"
       },
       {
         "id": "rule.review-marker-malformed",
