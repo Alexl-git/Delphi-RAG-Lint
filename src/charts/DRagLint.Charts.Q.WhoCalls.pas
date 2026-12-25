@@ -29,7 +29,7 @@ unit DRagLint.Charts.Q.WhoCalls;
 
   REFUSALS (D3, E6). Unknown target: 'symbol not found: <target>' (the verb's own line; the
   PS message names a process this port never starts). A target resolving to more than one
-  symbol: '<target> resolves to N symbols in this index -- name one qualified routine' (the
+  symbol: '<target> is ambiguous -- N symbols share that name: ...' (the
   PS dies on an [int] cast). Zero rows and the flatten mismatch are the PS text verbatim, and
   zero rows differ per direction: callers '<target> has 0 callers in call_edges (node_count
   N). If it is an event handler the caller is the DFM -- ask event-wiring instead.', callees
@@ -347,8 +347,7 @@ begin
     if Length(RootIds) = 0 then
       raise EChartsQuestion.CreateFmt('symbol not found: %s', [pArgs.Target]);
     if Length(RootIds) > 1 then
-      raise EChartsQuestion.CreateFmt('%s resolves to %d symbols in this index -- name one qualified routine',
-        [pArgs.Target, Length(RootIds)]);
+      raise EChartsQuestion.Create(Index.SharedNameText(pArgs.Target));
     var Opts:= Default(TRCallOptions);
     Opts.Depth:= pArgs.Depth;
     var Tree:= if pCallees then BuildForwardCallTree(Store, RootIds[0], Opts) else BuildReverseCallTree(Store, RootIds[0], Opts);
