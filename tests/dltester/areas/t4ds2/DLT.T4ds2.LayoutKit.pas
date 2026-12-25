@@ -84,10 +84,16 @@ type
     /// <param name="pPath">The path to judge.</param>
     /// <returns>True when acceptable as scratch.</returns>
     class function ScratchOk(const pPath: string): Boolean;
-    /// <summary>The runners' real-location fingerprint: the stamps (length/last write) of the real APPDATA manifest, the real fatal log and the engine folder's fatal log and manifest, joined with '|'. Read-only.</summary>
+    /// <summary>The number of lines of a log that contain pMark; 0 without the file. Other engines may write to the log meanwhile.</summary>
+    /// <param name="pPath">The log.</param>
+    /// <param name="pMark">The text that only the runs of one test write.</param>
+    /// <returns>The count.</returns>
+    class function MarkedLines(const pPath, pMark: string): Integer;
+    /// <summary>The real-location fingerprint: the stamps (length/last write) of the real APPDATA manifest and the engine folder's manifest, and how many lines of the real fatal log and the engine folder's fatal log carry pMark, joined with '|'. Lines of other engines and tests do not count. Read-only.</summary>
     /// <param name="pExeDir">The folder of the lane engine.</param>
+    /// <param name="pMark">The text that only the runs of this test write.</param>
     /// <returns>The joined stamps.</returns>
-    function Fingerprint(const pExeDir: string): string;
+    function Fingerprint(const pExeDir, pMark: string): string;
     /// <summary>The runners' S1 / S2 checks: the work folder is accepted as scratch, and the real APPDATA is refused (positive control).</summary>
     /// <param name="pRec">The recorder.</param>
     /// <param name="pWork">The fixture work folder.</param>
@@ -227,12 +233,27 @@ begin
       Exit(False);
   Result:= StartsText(Root, Full) and (Full.Length > Root.Length);
 end;
-function TLay.Fingerprint(const pExeDir: string): string;
+class function TLay.MarkedLines(const pPath, pMark: string): Integer;
+begin
+  Result:= 0;
+  if not TFile.Exists(pPath) then Exit;
+  var Log: TStreamReader:= TStreamReader.Create(TFileStream.Create(pPath, fmOpenRead or fmShareDenyNone));
+  try
+    Log.OwnStream;
+    while not Log.EndOfStream do
+      if ContainsText(Log.ReadLine, pMark) then Inc(Result);
+  finally
+    Log.Free;
+  end;
+end;
+
+function TLay.Fingerprint(const pExeDir, pMark: string): string;
 begin
   Result:= '';
-  for var P: string in [TPath.Combine(RealAppData, 'drag-lint\drag-lint.json'), TPath.Combine(RealLocal, 'drag-lint\logs\drag-lint-fatal.log'),
-    TPath.Combine(pExeDir, 'drag-lint-fatal.log'), TPath.Combine(pExeDir, 'drag-lint.json')] do
+  for var P: string in [TPath.Combine(RealAppData, 'drag-lint\drag-lint.json'), TPath.Combine(pExeDir, 'drag-lint.json')] do
     Result:= Result + Stamp(P) + '|';
+  for var P: string in [TPath.Combine(RealLocal, 'drag-lint\logs\drag-lint-fatal.log'), TPath.Combine(pExeDir, 'drag-lint-fatal.log')] do
+    Result:= Result + MarkedLines(P, pMark).ToString + '|';
 end;
 
 procedure TLay.ScratchChecks(pRec: TC4Rec; const pWork, pId1, pId2: string);
