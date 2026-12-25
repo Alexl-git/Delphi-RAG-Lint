@@ -608,6 +608,8 @@ begin
     for var Row in pReport.Indexes do
     begin
       var Gap:= GapText(pReport, Row);
+      if Row.Member.Remark <> '' then
+        Text.AppendLine(Format('  %s: %s', [Row.Member.Name, Row.Member.Remark]));
       Text.AppendLine(Format('  %s: %s', [Row.Member.Name, if Gap = '' then 'answered' else Gap]));
       if Row.Repair <> '' then
         Text.AppendLine('    repair: ' + Row.Repair);

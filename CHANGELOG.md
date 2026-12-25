@@ -19,6 +19,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`query border-links --group <name|x.groupproj|all>`: links over a process border.** Which program sends a command constant, which one handles it, and which commands have only one side. The constants are named with `--qname`, or declared in the manifest under `indexes.protocols` with the way they travel. MCP tool: `border_links`. It needs an index that 2.8 has built.
 - The manifest can name groups of projects: `"indexes": {"groups": {"app": ["Client", "Server"]}}`.
 - `usages --scope group` and the MCP tool `find_usages` name a project of the group that has no index, with the command that builds it. It was left out in silence.
+- `usages --scope everywhere`, `find_usages` and the language server name every index of the manifest that nobody has built, with the command that builds it. `find_usages` and the language server also name an index they cannot read. They were left out in silence.
+- A group question says when the manifest has no library for the asked platform, and when several sections name one project of a `.groupproj`.
 - `impact` prints `(-3)` for a level with fewer callers than the one before; it printed `(+-3)`.
 - The callers view shows `read` and `address` for uses of a library variable or routine; it said `call` for all of them but writes.
 

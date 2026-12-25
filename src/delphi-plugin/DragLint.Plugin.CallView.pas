@@ -781,9 +781,7 @@ begin
       Continue; { a type has no callers, a variable calls nothing }
     end;
     if (Section = csGroup) and ((FGroup = '') or not Assigned(pAnswer.FindValue('callers'))) then
-    begin
       Continue;
-    end;
     var Node:= TCallViewNode.Create(cnSection, Section, nil);
     FNodes.Add(Node);
     if Section in [csCallers, csCallees] then

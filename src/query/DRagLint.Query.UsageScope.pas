@@ -176,7 +176,7 @@ function BoundUsageRefs(const AStore: ISymbolStore; const ABinding: TUsageBindin
 /// database of every project the group file lists (manifest owner first, else
 /// &lt;project folder&gt;\_D-RAG\&lt;base&gt;.sqlite) that exists; ANote names the others. usEverywhere:
 /// AProjectDbs plus every existing database the manifest selects for the
-/// platform. Case-insensitive duplicates are dropped.</returns>
+/// platform; ANote names those nobody has built. Case-insensitive duplicates are dropped.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
@@ -194,6 +194,11 @@ function BoundUsageRefs(const AStore: ISymbolStore; const ABinding: TUsageBindin
 /// </remarks>
 function UsageScopeDbs(AScope: TUsageScope; const AProjectDbs: TArray<string>;
   const AGroupFile, APlatform: string; out ANote: string): TArray<string>;
+
+/// <summary>Adds to a scope's note that an index exists and could not be read.</summary>
+/// <param name="pNote">UsageScopeDbs's note, or ''.</param>
+/// <param name="pDbPath">The index the caller could not open.</param>
+procedure AddUnreadIndex(var pNote: string; const pDbPath: string);
 
 /// <summary>Is APath a platform LIBRARY index (file name library-&lt;platform&gt;.sqlite,
 /// the convention the LSP's caller scoping has always used)?</summary>
@@ -383,16 +388,37 @@ begin
   begin
     var Db: string;
     var Claimants: TArray<string>;
-    if ResolveProjectDb(AManifest, AProject, Db, Claimants) = pdmUnique then
+    var Match: TProjectDbMatch:= ResolveProjectDb(AManifest, AProject, Db, Claimants);
+    if Match = pdmUnique then
     begin
       if TFile.Exists(Db) then Exit(Db);
       Expected:= Db;
     end;
+    if Match = pdmAmbiguous then AddNote(pNote, TPath.GetFileNameWithoutExtension(AProject) + ': ' + SeveralSectionsText(Claimants));
   end;
   if TFile.Exists(Conventional) then Exit(Conventional);
   Result:= '';
   AddNote(pNote, Format('%s: NOT INDEXED, no answer from it (repair: drag-lint index --project %s --db %s)',
     [TPath.GetFileNameWithoutExtension(AProject), QuotedPath(AProject), QuotedPath(Expected)]));
+end;
+
+procedure AddUnreadIndex(var pNote: string; const pDbPath: string);
+begin
+  AddNote(pNote, Format('%s: NOT READ, no answer from it (damaged, or of another version: %s)', [TPath.GetFileNameWithoutExtension(pDbPath), pDbPath]));
+end;
+
+{ An index the manifest names and nobody has built. }
+procedure AddMissingIndex(var pNote: string; const pProjects: TProjectGroup; const pDbPath: string);
+begin
+  var Name: string:= TPath.GetFileNameWithoutExtension(pDbPath);
+  var Repair: string:= 'drag-lint index --all';
+  for var Member: TGroupMember in pProjects.Members do
+    if SameText(Member.DbPath, ExpandFileName(pDbPath)) then
+    begin
+      Name:= Member.Name;
+      Repair:= Member.Repair;
+    end;
+  AddNote(pNote, Format('%s: NOT INDEXED, no answer from it (repair: %s)', [Name, Repair]));
 end;
 
 function UsageScopeDbs(AScope: TUsageScope; const AProjectDbs: TArray<string>;
@@ -432,11 +458,17 @@ begin
   if not HaveManifest then Exit;
   var Platform: string:= if APlatform <> '' then APlatform else Manifest.Settings.DefaultPlatform;
   var Resolver: TProjectResolver:= TProjectResolver.Create;
+  var Missing: TArray<string>:= nil;
   try
-    for var Db: string in TDbSelect.Resolve(Manifest, Platform, Resolver, True) do AddUnique(Result, Db);
+    for var Db: string in TDbSelect.Resolve(Manifest, Platform, Resolver, False) do
+      if TFile.Exists(Db) then AddUnique(Result, Db)
+      else AddUnique(Missing, Db);
   finally
     Resolver.Free;
   end;
+  if Missing = nil then Exit;
+  var Projects: TProjectGroup:= ResolveProjectGroup(Manifest, GROUP_OF_ALL, Platform, '');
+  for var Db: string in Missing do AddMissingIndex(ANote, Projects, Db);
 end;
 
 function IsLibraryDbPath(const APath: string): Boolean;
