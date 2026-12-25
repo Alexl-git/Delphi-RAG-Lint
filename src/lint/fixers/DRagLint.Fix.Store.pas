@@ -86,7 +86,7 @@ end;
 { The implementation body of AType.AName: header line .. its column-1 `end;`.
   False when the header is missing or ambiguous (overloads), when a column-1
   routine header or a conditional directive sits inside the span, or when no
-  column-1 `end;` closes it. }
+  column-1 `end;` closes it, or when other code follows on the line of that `end;`. }
 function FindBody(ALines: TStrings; const AType, AName: string; out AFirst, ALast: Integer): Boolean;
 var
   HeaderRx: string;
@@ -119,7 +119,11 @@ begin
     var S: string:= ALines[I - 1];
     if TRegEx.IsMatch(S, '^(' + CRoutineKw + '|operator|initialization|finalization|end\.)\b', [roIgnoreCase]) then Break;
     if Trim(S).StartsWith('{$') then Exit;
-    if TRegEx.IsMatch(S, '^end\s*;', [roIgnoreCase]) then ALast:= I;
+    if TRegEx.IsMatch(S, '^end\s*;', [roIgnoreCase]) then
+    begin
+      if not TRegEx.IsMatch(S, '^end\s*;\s*(//.*)?$', [roIgnoreCase]) then Exit(False);   { other code after the `end;` }
+      ALast:= I;
+    end;
   end;
   Result:= ALast > 0;
 end;
@@ -128,7 +132,8 @@ end;
   for a method, its implementation body. Declines on anything but a
   one-name field line or a one-line method declaration without overload. }
 { A one-line method declaration of AName that this fixer may delete: balanced
-  parentheses, ends in ';', no overload / abstract / external / static / inline. }
+  parentheses, ends in ';', no overload / abstract / external / static / inline, and nothing but directives after its
+  own ';' (`procedure Dead; procedure Alive;` is two declarations). }
 function IsDeletableMethodDecl(const ALine, AName: string): Boolean;
 var
   M   : TMatch;
@@ -138,7 +143,7 @@ begin
   if not M.Success or not SameText(M.Groups['name'].Value, AName) then Exit(False);
   Tail:= M.Groups['tail'].Value;
   Result:= (Tail.CountChar('(') = Tail.CountChar(')'))
-    and Trim(TRegEx.Replace(Tail, '//.*$', '')).EndsWith(';')
+    and TRegEx.IsMatch(TRegEx.Replace(Tail, '//.*$', ''), '^\s*(\([^)]*\)\s*)?(:\s*[^;:]+)?;(\s*\w+\s*;)*\s*$')
     and not TRegEx.IsMatch(Tail, '\b(overload|abstract|external|static|inline)\b', [roIgnoreCase]);
 end;
 
@@ -170,9 +175,8 @@ begin
 end;
 
 { discarded-effect-free-result: delete the call line. Declines when the line
-  is not exactly the call, and when the previous code line ends in a word
-  that makes this line a lone dependent statement (then / else / do / a case
-  label) -- deleting it would hand that slot to the NEXT statement. }
+  is not exactly the call, and when the call is the one statement of a
+  branch (StatementCanGo). }
 function FixDiscardedEffectFree(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   M: TMatch;
@@ -181,12 +185,11 @@ begin
   if (AFinding.SymbolName = '') or (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   M:= TRegEx.Match(ALines[AFinding.StartLine - 1], '^\s*((?:[A-Za-z_]\w*\.)*)([A-Za-z_]\w*)\s*(\(.*\))?\s*;?\s*$');
   if not M.Success or not SameText(M.Groups[2].Value, AFinding.SymbolName) then Exit;
-  for var I:= AFinding.StartLine - 1 downto 1 do
+  var Why: string;
+  if not StatementCanGo(ALines, AFinding.StartLine, Length(ALines[AFinding.StartLine - 1]) - Length(TrimLeft(ALines[AFinding.StartLine - 1])) + 1, Why) then
   begin
-    var Prev: string:= Trim(TRegEx.Replace(ALines[I - 1], '//.*$', ''));
-    if Prev = '' then Continue;
-    if TRegEx.IsMatch(Prev, '(\b(then|else|do|of)|:)$', [roIgnoreCase]) then Exit;
-    Break;
+    NoteFixRefused(AFinding, Why);
+    Exit;
   end;
   Result:= [DeleteLines(AFinding.FilePath, AFinding.StartLine, AFinding.StartLine)];
 end;

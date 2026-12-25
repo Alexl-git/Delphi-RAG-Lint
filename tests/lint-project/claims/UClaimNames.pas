@@ -16,7 +16,7 @@ type
     X, Y: Integer;
   end;
 
-  ShapeKind = (skRound, skSquare); // SILENT type-prefix type-name-prefix
+  ShapeKind = (skRound, skSquare); // HIT type-prefix type-name-prefix
 
   TShapeGood = class // OK type-prefix
   private

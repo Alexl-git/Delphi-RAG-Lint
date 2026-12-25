@@ -7,10 +7,11 @@
 ; ONLY argument is a plain <control>.Caption / <control>.Text property chain parses text the user sees in his own
 ; locale, so the global settings are the correct ones. A call with any other argument (a variable, a
 ; concatenation, a call, another property) still fires. Pinned by DLTester area v230debtriage23.
+; 2.7: any letter case, and the unit-qualified call (System.SysUtils.DateToStr).
 ((exprCall
-  entity: (identifier) @callee
+  entity: [(identifier) (exprDot)] @callee
   args: (exprArgs) @args) @warn
-  (#any-of? @callee "StrToFloat" "FloatToStr" "StrToDate" "DateToStr" "StrToDateTime" "DateTimeToStr" "StrToTime" "TimeToStr" "StrToCurr" "CurrToStr")
+  (#match? @callee "^(?i)((System\\.)?SysUtils\\.)?(StrToFloat|FloatToStr|StrToDate|DateToStr|StrToDateTime|DateTimeToStr|StrToTime|TimeToStr|StrToCurr|CurrToStr)$")
   (#not-match? @args ",")
   (#not-match? @args "(?i)^\\(?\\s*[A-Za-z_][A-Za-z_0-9]*(\\.[A-Za-z_][A-Za-z_0-9]*)*\\.(caption|text)\\s*\\)?$"))
 ; v151 WID-SCM: Format('...%f...', [..]) without a TFormatSettings (the 3-argument

@@ -5,6 +5,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.7.0 -- unreleased
 
+### Fixed
+**`--fix` could delete code that had nothing to do with the finding.** Three fixes removed whole lines: `self-assignment` (since 0.71.0), `unused-local` (since 1.2.2) and `unused-private-member` (since 1.38.0) also deleted other code on the same line, and after `then`, `else` or `do` that changes what the program does, also when it still compiles. `empty-finally` (since 1.51) lost comments. **If you applied these fixes, compare the changed units with their `.bak` files or with your version history.**
+
+- **The fix of `self-assignment` deleted the whole line, with every other statement on it.** `X:= X; Save;` lost `Save`, and `if A then X:= X;` lost the `if`, so the next statement could move into its place. Present since 0.71.0. The build check of `--fix --apply` refuses only what does not compile, and what was left often did compile. Now the statement alone goes, a comment on the line stays, and the finding is left alone, with the reason on the error output, where it is the only statement after `then`, `else`, `do` or a `case` label, where its line carries a `dl:ok` review, or where it spans lines it shares with other code.
+- `unused-local` (since 1.2.2): `U: Integer; { note } K: Integer;` lost `K`, and `procedure B; var` lost the procedure header when all its locals were unused.
+- `unused-private-member` (since 1.38.0): with two declarations on a line (`procedure Dead; procedure Alive;`) both were deleted, and a routine that starts on the line of the deleted method's `end;` went with it. Both are left alone now; `unused-public-symbol` shares the check.
+- `empty-finally` (since 1.51): a comment on the `try` or `end` line was lost. Such a block is left alone now.
+- Every other fix that deletes lines was checked for the same fault: two statements on a line, a single-line `if`, a `case` branch, a trailing comment (`tests\autofix\v270-linedel`, 24 rules, each compiled and run before and after).
+
 ### Command line and MCP server
 - `query find-callers` lists the .dfm events bound to a handler (`OnClick = Button1Click`), marked `[event-binding]`; in the plain form the total says how many of its rows they are. They are not calls: `--calls-only` leaves them out. `find_callers` of the MCP server lists them too and takes `calls_only`.
 - Six more read-only MCP tools: `uses_audit`, `unit_cycles`, `call_tree`, `type_ancestors`, `helpers_of` and `happens_before`.
@@ -35,10 +44,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Each claim about what the rules find is now proven by a test project of 76 claims with correct and incorrect code (`tests\lint-project\claims`), including the known misses.
 - `field-name-prefix` works again: a flag that was never set kept it silent on classes, so expect findings. `nil-comparison` skips a dynamic array and knows inline variables of every block; `middle-man` skips test classes; `local-var-casing` accepts `lName` in a unit that uses that prefix throughout.
 - `createprocess-unquoted-path`, `sql-injection-concat`, `speculative-generality` and `object-leak` report fewer correct lines; `object-leak` finds a base class again when an object is created in a `with`.
+- A second claims project (`tests\lint-claims\b`, 121 cases in 500 marked lines) proves the rules of other everyday checks the same way.
+- `redundant-assigned-free`: also `if X <> nil then X.Free` and a `begin..end` around the free. `type-name-prefix`: also enumerations (`Color = (..)`; an all-capitals name from a C header is left alone). `nested-with`: also an inner `with` that is not the only statement of the outer one. `loop-executes-at-most-once`: also a body that ends with `Exit` / `Break` / `raise`.
+- `win64-pointer-cast`: also `Integer(@X)` and `Integer(PChar(S))`. `char-to-pchar`: also `PChar(S[1])`. `cast-before-free` (OFF by default): also `FreeAndNil(TFoo(X))`.
+- `exception-constructed-but-not-raised`: also `EFoo.CreateFmt(..)`. `format-specifier-invalid`: also `CreateFmt`. `raise-bare-exception`, `locale-sensitive-conversion`, `ifthen-both-branches`: also with the unit name in front (`System.SysUtils.Exception`).
+- `destructor-without-override`: also `destructor Destroy; virtual;`. `override-only-inherited`: also `Result:= inherited F(..)`. `identical-then-else`: a `begin..end` around one statement does not hide the match. `assert-call`: a comma inside the condition is not a message.
+- `warnings-off-not-restored`: also `{$HINTS OFF}`. `form-resource-missing`: also FireMonkey forms. `disallowed-name`: also `Self.Name`. `empty-except` and `empty-finally`: also a lone `;`.
 
 ### Reports
 - **New: `font-report` lists the fonts a project sets**, with the units, places, sizes and styles, and per unit its fonts. It reads text and binary `.dfm` files and the code, needs no index, and works for a project that has only a `.dpr`. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only. `--html` writes one page: select a font, then a unit, then a place to open the source. A font the source does not tell is listed as computed, copied or without a name. Not read: `CreateFont` calls and `.fmx` forms.
 - `sbom --fonts` lists the same fonts as external components: needed, not delivered. The document is then CycloneDX 1.7, because 1.6 has no field for it. drag-lint does not know the licence of a font.
+- `uses-report`: a path with more than one trailing slash gave an empty unit name (found by our own `loop-executes-at-most-once`).
 
 ### ORM generator
 - `repo update-orm` names every field that an `Initialize` it leaves as it is does not set: an object that is used again keeps the old value there. The written units and the exit codes are unchanged.
