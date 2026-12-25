@@ -58,5 +58,6 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 |---|---|---|
 | The field repository commands and the GUI tools (dl-console, view host, URI handler, LSP switch, rule editor, field repository editor) still make folders with TDirectory.CreateDirectory / ForceDirectories: two processes that make the same new folder at the same moment can lose one of them. | DESIGN | Use CreateFolderIfMissing there too and add them to the `hyg` guard. |
 | A Paradox data module that is killed while it works in its short folder (only with a deep temp folder) leaves `dlpdx-*` under the local application data. | DESIGN | Sweep old `dlpdx-*` folders at the next open. |
+| Programs that list their units one by one are kept in step by hand: no test builds all of them, only packing does. | DESIGN | Unit-list guard over all programs. |
 | `lint-all --json` prints no progress; the plain form does. A long run looks as if it hung. | DESIGN | Progress on stderr for `--json` too. |
 | The `Used by` / `Called from` facts inside doc comments still name `DRagLint.CLI.pas` for routines that moved to its seven new units. | DESIGN | `document-all` over the engine sources. |
