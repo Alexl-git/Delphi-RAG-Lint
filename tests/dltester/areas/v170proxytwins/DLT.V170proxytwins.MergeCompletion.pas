@@ -155,10 +155,13 @@ begin
   Result:= True;
 end;
 
-// The stderr lines (CR LF split) of a run.
+// The stderr lines (CR LF split) of a run, without the note every verb prints for a --db that is not there.
 function ErrLines(const pRun: TDLProxyRun): TArray<string>;
 begin
-  Result:= TRegEx.Split(pRun.ErrText, '\r?\n');
+  Result:= nil;
+  for var L: string in TRegEx.Split(pRun.ErrText, '\r?\n') do
+    if not L.TrimLeft.StartsWith('NOTE: --db does not exist') then
+      Result:= Result + [L];
 end;
 
 procedure TDLV170MergeCompletionTest.SetupFixture;  // dl:ok cyclomatic-complexity@39a9 -- REVIEWED 2026-12-18 PROXYTWINS: a twin runs its runner script top to bottom in one SetupFixture so the check order and the shared session state stay 1:1 with the runner; splitting would scatter that order
@@ -257,7 +260,7 @@ begin
     var E6: TArray<string>:= nil;
     for var L: string in ErrLines(R6) do
       if (L.Trim <> '') and not SameText(L.Trim, 'STUB-STDERR-LINE') and
-        not TRegEx.IsMatch(L, 'control channel listening|no project settings sent to DelphiLSP|^\s*NOTE: --db does not exist', [roIgnoreCase]) then
+        not TRegEx.IsMatch(L, 'control channel listening|no project settings sent to DelphiLSP', [roIgnoreCase]) then
         E6:= E6 + [L];
     C.Check(ID_6B, (Length(E6) = 1) and TRegEx.IsMatch(E6[0], 'merge disabled', [roIgnoreCase]), Format('lines=%d err=%s', [Length(E6), R6.ErrText]));
     // (7) the decoy surfaces for a bare identifier
