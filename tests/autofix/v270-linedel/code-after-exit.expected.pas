@@ -36,6 +36,7 @@ begin
   case X of
     1: begin
       Exit;
+      Writeln('dead'); // a note
     end;
   end;
   Writeln('d');

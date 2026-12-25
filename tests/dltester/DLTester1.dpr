@@ -1125,6 +1125,7 @@ uses
   DLT.V260newrule263.Rules in 'areas\v260newrule263\DLT.V260newrule263.Rules.pas',
   DLT.Area.V270claims27b in 'areas\v270claims27b\DLT.Area.V270claims27b.pas',
   DLT.V270claims27b.Claims in 'areas\v270claims27b\DLT.V270claims27b.Claims.pas',
+  DLT.V270claims27b.FixCoverage in 'areas\v270claims27b\DLT.V270claims27b.FixCoverage.pas',
   DLT.V270claims27b.LineDelete in 'areas\v270claims27b\DLT.V270claims27b.LineDelete.pas',
   DLT.V270claims27b.UsesReportStem in 'areas\v270claims27b\DLT.V270claims27b.UsesReportStem.pas',
   DLT.Area.V260ifacecycleqname26 in 'areas\v260ifacecycleqname26\DLT.Area.V260ifacecycleqname26.pas',

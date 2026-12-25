@@ -329,6 +329,13 @@ function AutofixRefusals: TArray<string>;
 /// <remarks>Does nothing outside BuildAutofixEdits (the IDE's light bulb asks the fixers directly).</remarks>
 procedure NoteFixRefused(const AFinding: TLintFinding; const AReason: string);
 
+/// <summary>The comments and directives of ASpan that ANew does not hold, in their order.</summary>
+/// <param name="ASpan">The text an edit takes out, lines joined with #10.</param>
+/// <param name="ANew">The text it puts in.</param>
+/// <returns>Each lost one from its opener to its closer; a line comment to the end of its line.</returns>
+/// <remarks>String literals are skipped; an unclosed comment or literal ends the scan. Pure.</remarks>
+function LostComments(const ASpan, ANew: string): TArray<string>;
+
 /// <summary>Whether the statement starting at (ALine, ACol) may be deleted without handing its place to the next
 /// one: it must follow a `;` or a word that opens a statement list (begin, try, repeat, except, finally). After
 /// then / else / do / a case label it is the ONE statement of that branch, and what follows it would move in.</summary>
@@ -518,7 +525,9 @@ uses
   , System.Generics.Defaults
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.Diagnostics.ParseCache
+  , TreeSitter                   { TTSNode -- RoutineRows }
   , DRagLint.Lint.QueryRules     { DeclaredTypeAt -- DeclTypeOf }
+  , DRagLint.Lint.FixProof       { SelfAssignmentIsPlain }
   , DRagLint.Lint.RuleCatalog    { IsSidecarFixRule -- a sidecar "fix" key makes a rule fixable }
   , DRagLint.Lint.TargetCompiler { RegisterFixer's ANeedsCompiler gate }
   ;
@@ -781,14 +790,162 @@ begin
   Result:= IsLegacyFixRule(ARuleId) or Fixers.ContainsKey(ARuleId) or IsSidecarFixRule(ARuleId, Risky);
 end;
 
+// The comments (line, brace and paren-star) of ASpan that ANew does not hold: a template rebuilds
+// the statement from its captures, so a comment between two captures is lost. String literals are
+// skipped; an unclosed comment or literal ends the scan.
+function LostComments(const ASpan, ANew: string): TArray<string>;
+var
+  I, J: Integer;
+  C   : string ;
+begin
+  Result:= nil;
+  I:= 1;
+  while I <= Length(ASpan) do
+  begin
+    if ASpan[I] = '''' then
+      J:= Pos('''', ASpan, I + 1)
+    else if Copy(ASpan, I, 2) = '//' then
+    begin
+      J:= Pos(#10, ASpan, I);
+      if J = 0 then J:= Length(ASpan) + 1;
+      Dec(J);
+    end
+    else if ASpan[I] = '{' then
+      J:= Pos('}', ASpan, I + 1)
+    else if Copy(ASpan, I, 2) = '(*' then
+    begin
+      J:= Pos('*)', ASpan, I + 2);
+      if J > 0 then Inc(J);
+    end
+    else
+    begin
+      Inc(I);
+      Continue;
+    end;
+    if J = 0 then Exit;
+    if ASpan[I] <> '''' then
+    begin
+      C:= TrimRight(Copy(ASpan, I, J - I + 1));
+      if not ANew.Contains(C) then Result:= Result + [C];
+    end;
+    I:= J + 1;
+  end;
+end;
+
+{ AText without the parts AParts. }
+function TextWithout(const AText: string; const AParts: TArray<string>): string;
+begin
+  Result:= AText;
+  for var P: string in AParts do Result:= Result.Replace(P, '');
+end;
+
+{ 2.7 CLAIMS27-B: does the fix take text along that nobody asked it to delete? A conditional directive always counts. A
+  comment counts when the edits write code in the place of code; a fix that only deletes removes the comment of what it
+  deletes, and one that only touches comments is about them. }
+function FixLosesText(const AEdits: TArray<TTextEdit>; ALines: TStrings; out AReason: string): Boolean;
+var
+  Taken   : TArray<string>;
+  Replaced: TArray<string>;
+  Added   : TArray<string>;
+  Old     : TArray<string>;
+  Written : string        ;
+  Line    : string        ;
+begin
+  Taken   := nil;
+  Replaced:= nil;
+  Added   := nil;
+  AReason:= '';
+  for var E: TTextEdit in AEdits do
+  begin
+    Added:= Added + [E.Text];
+    Old  := nil;
+    if (E.Line < 1) or (E.Line > ALines.Count) then Continue;
+    if E.Kind = tekReplaceInLine then
+      Old:= [Copy(ALines[E.Line - 1], E.Col, E.EndCol - E.Col)]
+    else if E.Kind in [tekDeleteLines, tekReplaceLines] then
+      for var L: Integer:= E.Line to Min(Max(E.Line, E.EndLine), ALines.Count) do Old:= Old + [ALines[L - 1]];
+    Taken:= Taken + Old;
+    if E.Text <> '' then Replaced:= Replaced + Old;
+  end;
+  Written:= string.Join(#10, Added);
+  for Line in LostComments(string.Join(#10, Taken), Written) do
+    if TRegEx.IsMatch(Line, '^(\{|\(\*)\$(if|else|end)', [roIgnoreCase]) then  // dl:ok regex-created-in-loop@3b86 -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
+      AReason:= 'a conditional directive stands in the code it rewrites'
+    else if (AReason = '') and string.Join(#10, Replaced).Contains(Line) and (Trim(TextWithout(Written, LostComments(Written, ''))) <> '') then
+      AReason:= 'the comment `' + Trim(Line) + '` would vanish';
+  Result:= AReason <> '';
+end;
+
+{ The first and last 1-based line of the routine that holds line ALine of AFile, the innermost one; False outside a routine. }
+function RoutineRows(const AFile: string; ALine: Integer; out AFirst, ALast: Integer): Boolean;
+
+  procedure Visit(const N: TTSNode);
+  var
+    I: Integer;
+  begin
+    if N.IsNull or (Integer(N.StartPoint.Row) + 1 > ALine) or (Integer(N.EndPoint.Row) + 1 < ALine) then Exit;
+    if N.NodeType = 'defProc' then
+    begin
+      AFirst:= Integer(N.StartPoint.Row) + 1;
+      ALast := Integer(N.EndPoint.Row) + 1;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
+  end;
+
+var
+  PF: TParsedFile;
+begin
+  AFirst:= 0;
+  ALast := 0;
+  PF:= TAstParseCache.Get(AFile);
+  if PF.Tree <> nil then Visit(PF.Tree.RootNode);
+  Result:= AFirst > 0;
+end;
+
+{ 2.7 CLAIMS27-B: the lint sees one build. Does another build of the routine need what the fix of AFinding deletes?
+  A name must not stand in a branch this build leaves out; an Exit / Continue must have no such branch behind it, and an
+  overwritten value no conditional directive at all behind it (the overwrite itself may be conditional). }
+function OtherBuildNeeds(const AFinding: TLintFinding; ALines: TStrings; out AReason: string): Boolean;
+const
+  NAME_RULES: array[0..2] of string = ('unused-local', 'write-only-local', 'index-loop-to-for-in');
+  TAIL_RULES: array[0..3] of string = ('needless-exit', 'redundant-continue-exit', 'overwrite-before-read',
+    'dead-store-before-out-arg');
+var
+  First, Last: Integer;
+  M          : TMatch ;
+begin
+  AReason:= '';
+  Result := False;
+  if not (MatchText(AFinding.RuleId, NAME_RULES) or MatchText(AFinding.RuleId, TAIL_RULES)) then Exit;
+  if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
+  if not RoutineRows(AFinding.FilePath, AFinding.StartLine, First, Last) then Exit;
+  if MatchText(AFinding.RuleId, NAME_RULES) then
+  begin
+    M:= TRegEx.Match(Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, MaxInt), '^(?:for\s+(?:var\s+)?)?([A-Za-z_]\w*)', [roIgnoreCase]);
+    if M.Success and TRegEx.IsMatch(TAstParseCache.InactiveText(AFinding.FilePath, First, Last),
+      '\b' + M.Groups[1].Value + '\b', [roIgnoreCase]) then
+      AReason:= Format('a conditional branch this build leaves out uses `%s`', [M.Groups[1].Value]);
+  end
+  else if TAstParseCache.InactiveText(AFinding.FilePath, AFinding.StartLine, Last) <> '' then
+    AReason:= 'the routine goes on in a conditional branch this build leaves out'
+  else if MatchText(AFinding.RuleId, ['overwrite-before-read', 'dead-store-before-out-arg']) then
+    for var I: Integer:= AFinding.StartLine to Min(Last, ALines.Count) do
+      if TRegEx.IsMatch(ALines[I - 1], '(\{|\(\*)\$(if|else)', [roIgnoreCase]) then  // dl:ok regex-created-in-loop@27a4 -- REVIEWED 2026-12-25 CLAIMS27-B: runs per fix, not per line of a project
+        AReason:= 'a conditional directive follows; another build may read the value';
+  Result:= AReason <> '';
+end;
+
 function BuildBufferFixEdits(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
-  R: TRegisteredFixer;
+  R  : TRegisteredFixer;
+  Why: string          ;
 begin
   Result:= nil;
   if IsLegacyFixRule(AFinding.RuleId) or not Fixers.TryGetValue(AFinding.RuleId, R) then Exit;
   if (not Assigned(R.Finding)) or R.Risky or IsGatedByTarget(R.NeedsCompiler, ActiveTargetCompiler) then Exit;
+  if OtherBuildNeeds(AFinding, ALines, Why) then Exit;
   Result:= R.Finding(AFinding, ALines);
+  if FixLosesText(Result, ALines, Why) then Result:= nil;
 end;
 
 { The NAMING fixes. Each rewrites a declaration and every use the index knows
@@ -951,7 +1108,7 @@ end; // begin
 /// emptied-'var'-block collapse depends on the whole section. Per-finding edits
 /// here would delete still-used variables and stack overlapping deletes on one
 /// line, so that grouping is load-bearing, not a tidiness choice.</remarks>
-function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@6cfd, deep-nesting@8c38, cyclomatic-complexity@37f2, cognitive-complexity@c732 -- SLZ-S05: measured 296 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@cad0, deep-nesting@8c38, cyclomatic-complexity@0060, cognitive-complexity@b680 -- SLZ-S05: measured 296 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;
@@ -963,6 +1120,9 @@ var
   { autofix wave A0: (file=unit) pairs a sidecar fix needs in the uses clause }
   UsesWanted: TStringList                ;
   UsesDone  : TStringList                ;
+  { AFindings without those another build of the routine still needs }
+  Findings  : TArray<TLintFinding>       ;
+  Why       : string                     ;
 
   { Records one in-line replacement of F's span [F.StartCol, AEndCol) with AText and counts it as fixable.
     The eleven single-line fixes below all ended in this same ten-line block (duplicate-code). }
@@ -1000,13 +1160,20 @@ begin
   UsesWanted:= TStringList.Create;
   UsesDone  := TStringList.Create;
   try
+    Findings:= nil;
     for F in AFindings do
+      if OtherBuildNeeds(F, LinesFor(F.FilePath), Why) then NoteFixRefused(F, Why)
+      else Findings:= Findings + [F];
+    for F in Findings do
     begin
       var OwnFrom: Integer:= Length(Result);   { this finding's edits start here -- stamped below }
       if SameText(F.RuleId, 'self-assignment') then
       begin
-        { until 2.6.0 this deleted the whole line(s), with every other statement on them }
-        if DeleteStatement(F, LinesFor(F.FilePath), E) then
+        { until 2.6.0 this deleted the whole line(s), with every other statement on them; RowCount:= RowCount on a property
+          runs its setter, so only a target proved to be plain storage goes }
+        var NotPlain: string;
+        if not SelfAssignmentIsPlain(F, NotPlain) then NoteFixRefused(F, NotPlain)
+        else if DeleteStatement(F, LinesFor(F.FilePath), E) then
         begin
           Result:= Result + [E];
           Inc(AFixableCount);
@@ -1360,6 +1527,11 @@ begin
         end
         else if (F.FixKind <> lfkNone) and Assigned(GSidecarFixer) then
           RegEdits:= GSidecarFixer(F, LinesFor(F.FilePath));
+        if FixLosesText(RegEdits, LinesFor(F.FilePath), Why) then
+        begin
+          NoteFixRefused(F, Why);
+          RegEdits:= nil;
+        end;
         if Length(RegEdits) > 0 then
         begin
           Insert(RegEdits, Result, Length(Result));   { append }
@@ -1382,14 +1554,14 @@ begin
       overlap. Driven off the AST in TAstChecker, next to the check itself. }
     var ULFiles: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
     try
-      for F in AFindings do
+      for F in Findings do
         if SameText(F.RuleId, 'unused-local') and (F.FilePath <> '') then
           ULFiles.AddOrSetValue(F.FilePath, True);
       for var ULPath: string in ULFiles.Keys do
       begin
         var ULFixed: Integer:= 0;
         var ULEdits: TArray<TTextEdit>:=
-          DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits(ULPath, AFindings, ULFixed);
+          DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits(ULPath, Findings, ULFixed);
         if Length(ULEdits) > 0 then
         begin
           Result:= Result + ULEdits;
@@ -1413,12 +1585,12 @@ begin
       end;
       var FxFiles: TStringList:= TStringList.Create(dupIgnore, True, False);
       try
-        for F in AFindings do
+        for F in Findings do
           if SameText(F.RuleId, FxPair.Key) and (F.FilePath <> '') then FxFiles.Add(F.FilePath);
         for var FxPath: string in FxFiles do
         begin
           var FxFixed: Integer:= 0;
-          var FxEdits: TArray<TTextEdit>:= FxPair.Value.PerFile(FxPath, AFindings, FxFixed);
+          var FxEdits: TArray<TTextEdit>:= FxPair.Value.PerFile(FxPath, Findings, FxFixed);
           if Length(FxEdits) > 0 then
           begin
             Insert(FxEdits, Result, Length(Result));    { append }
@@ -1602,6 +1774,7 @@ var
   Tail       : Integer;
   Before     : string ;
   After      : string ;
+  Span       : string ;
   Lead       : Integer;
 begin
   AEdit:= Default(TTextEdit);
@@ -1619,6 +1792,21 @@ begin
   if not StatementCanGo(ALines, AFinding.StartLine, AFinding.StartCol, Why) then
   begin
     NoteFixRefused(AFinding, Why);
+    Exit;
+  end;
+  // another build may complete the statement: `X:= X {$IFDEF A} + 1 {$ENDIF};`
+  Span:= Copy(First, AFinding.StartCol, if AFinding.StartLine = AFinding.EndLine then Tail - AFinding.StartCol else MaxInt);
+  for var I: Integer:= AFinding.StartLine + 1 to AFinding.EndLine do Span:= Span + ' ' + ALines[I - 1];  // dl:ok concat-in-loop@84a2 -- REVIEWED 2026-12-25 CLAIMS27-B: the few lines of one statement
+  if not Copy(Last, 1, Tail - 1).EndsWith(';') then
+  begin
+    var Next: Integer:= AFinding.EndLine;
+    while (Next < ALines.Count) and (Trim(ALines[Next]) = '') do Inc(Next);
+    var Follow: string:= if (Trim(After) = '') and (Next < ALines.Count) then ALines[Next] else After;
+    if TRegEx.IsMatch(Follow, '^\s*(\{|\(\*)\$if', [roIgnoreCase]) then Span:= Span + Follow;
+  end;
+  if Span.Contains('{$') or Span.Contains('(*$') then
+  begin
+    NoteFixRefused(AFinding, 'a conditional directive stands inside the statement');
     Exit;
   end;
   if TRegEx.IsMatch(Before + After, 'dl:ok\b', [roIgnoreCase]) then
