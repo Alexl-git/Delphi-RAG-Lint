@@ -8,7 +8,7 @@
   "summary": "lint / lint-all keep run notices out of the --json and SARIF findings; --notices-file writes them, rules --json flags them with notice true",
   "intro": "Read this when a --json array or SARIF result list held rows that are not findings, when a script counts findings, or when you need the run's own remarks (skipped rules, call-edge census, stale index) in one file.",
   "help": {
-    "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2. This row is in the `--json` array too, because the findings are incomplete without that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2; nothing is linted with other settings.",
+    "what": "`lint` and `lint-all` keep the run's own remarks (rules skipped, no platform library, a stale index) out of the findings. The `--json` array and the SARIF results hold findings only, so a script that counts them counts real findings. `--notices-file <path>` writes the remarks to a separate JSON file, each row marked `\"kind\": \"notice\"`, even when there are none. One notice id is `unreadable-files`: `lint` or `lint-all` could not open a source file (locked, no access), skipped it and named it on stderr, one row per file; a run that would exit 0 then exits 2. This row is in the `--json` array too, because the findings are incomplete without that file. A settings file that cannot be read ends the run with `error[unreadable-settings]` and exit 2; nothing is linted with other settings. Another id is `rule-skipped-error`: a rule raised an exception, so its findings for that unit are missing; it follows the same rules (named on stderr, a row in the `--json` array, exit 2 instead of 0).",
     "when": "Use it when a script or CI job counts findings and must not count notes, or when you want the run's remarks in one file. `drag-lint rules --json` marks each notice rule with `\"notice\": true`. `--notices-in-findings` brings back the old shape, with the notices mixed into the findings; it will be removed in a later release.",
     "example": "```text\ndrag-lint lint-all --db demo.sqlite --json --notices-file notices.json --quiet\n```\n\nprints the findings as JSON and writes notices.json, a JSON array whose first row here is `{\"rule\": \"library-rules-not-run\", \"severity\": \"info\", ...}` with the full message.",
     "flags": "`--notices-file <path>` writes the notice rows. --notices-in-findings puts them back into the --json findings (will be removed in a later release). --json and --format sarif print findings only."
@@ -59,6 +59,6 @@
     "date": "2026-12-25",
     "by": "ENGINE",
     "build": "2.6.0",
-    "surfaceHash": "cbc2a2abd3c73560b165a2b7acf61b852a2e168229fcd320de5691aecce0fdb4"
+    "surfaceHash": "82281e1c4e89a8e10b645163728ec65014c051e78080843b909336752bece6b0"
   }
 }

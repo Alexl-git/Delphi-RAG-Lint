@@ -34,7 +34,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.RegularExpressions, System.StrUtils,
   System.Generics.Collections, System.Math,
-  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix,
+  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix, DRagLint.Lint.FixProof,
   DRagLint.Lint.SharedUnit, DRagLint.Fix.ProjectWide,
   DRagLint.Doc.Harvest; { IsBannerSlashLine }
 
@@ -189,6 +189,14 @@ begin
   M:= TRegEx.Match(ALines[AFinding.StartLine - 1], '^\s*((?:[A-Za-z_]\w*\.)*)([A-Za-z_]\w*)\s*(\(.*\))?\s*;?\s*$');
   if not M.Success or not SameText(M.Groups[2].Value, AFinding.SymbolName) then Exit;
   var Why: string;
+  { the called routine is free of effects; its receiver and its arguments may not be }
+  var Call: TLintFinding:= AFinding;
+  Call.StartCol:= Length(ALines[Call.StartLine - 1]) - Length(TrimLeft(ALines[Call.StartLine - 1])) + 1;
+  if not CallPartsRunNoCode(Call, Why) then
+  begin
+    NoteFixRefused(AFinding, Why);
+    Exit;
+  end;
   if not StatementCanGo(ALines, AFinding.StartLine, Length(ALines[AFinding.StartLine - 1]) - Length(TrimLeft(ALines[AFinding.StartLine - 1])) + 1, Why) then
   begin
     NoteFixRefused(AFinding, Why);
@@ -423,7 +431,7 @@ begin
       Hit:= S;
     end;
   if (Hits <> 1) or (Hit.ImplEndLine < Hit.ImplStartLine) or (Hit.ImplEndLine > ALines.Count) then Exit;
-  if not TRegEx.IsMatch(ALines[Hit.ImplEndLine - 1], '^\s*end\s*;', [roIgnoreCase]) then Exit;
+  if not TRegEx.IsMatch(ALines[Hit.ImplEndLine - 1], '^\s*end\s*;\s*(//.*)?$', [roIgnoreCase]) then Exit;   { code or a directive behind the `end;` would go with it }
   for var I:= Hit.ImplStartLine to Hit.ImplEndLine do
     if Trim(ALines[I - 1]).StartsWith('{$') then Exit;
   if not IsDeletableRoutine(Store, Hit, AFinding.FilePath, ALines) then Exit;

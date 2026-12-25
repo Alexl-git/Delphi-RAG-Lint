@@ -957,6 +957,11 @@ begin
   Check('platform.libdbs.both.count', Length(dboth) = 2);
   Check('platform.libdbs.both.order', (dboth[0] = 'C:\Lib\library-Win32.sqlite') and (dboth[1] = 'C:\Lib\library-Win64.sqlite'));
 
+  // 2.7: the library folder comes from the engine's resolve-dbs answer, not from a path of the build machine.
+  Check('platform.libdir.found', LibDirFromEngine('app\App.sqlite'#13#10'idx\library-Win64-D13.sqlite'#13#10) = 'idx');
+  Check('platform.libdir.none' , LibDirFromEngine('app\App.sqlite'#13#10'library-of-forms\Forms.sqlite') = '');
+  Check('platform.libdir.empty', LibDirFromEngine('') = '');
+
   // COND-LIBVER: the -D13 name wins when it exists, the legacy name is the fallback.
   // Temp dir only -- never the real C:\Projects\.drag-lint.
   TmpDir:= TPath.Combine(TPath.GetTempPath, 'convlib-' + TGUID.NewGuid.ToString);

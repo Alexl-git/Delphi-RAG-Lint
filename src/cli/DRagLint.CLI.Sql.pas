@@ -140,7 +140,8 @@ begin
   begin
     Mark:= '"' + ARowsMark + '"';
     At:= Pos(Mark, AEnvelope);
-    Assert(At > 0, 'sql: the rows mark is missing from the JSON envelope');
+    { no Assert: the compiler would put the path of this file into the program }
+    if At <= 0 then raise EAssertionFailed.Create('sql: the rows mark is missing from the JSON envelope');
     Before:= Copy(AEnvelope, 1, At - 1);
     After:= Copy(AEnvelope, At + Length(Mark), MaxInt);
   end;

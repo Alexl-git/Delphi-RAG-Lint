@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.V270fpc.RuleFaults,
   DLT.V270fpc.Rules;
 
 end.

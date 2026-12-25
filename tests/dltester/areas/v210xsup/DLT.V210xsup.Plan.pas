@@ -40,7 +40,8 @@ type
     /// <summary>Two plans of the same request render byte-equal.</summary>
     [Test] procedure PlanIsDeterministic;
     /// <summary>RED-first anchor. A pulled method that reads a field that stays refuses and names both; so does a
-    /// pulled property whose accessor is a field that stays. Control: pulling the field too is planned.</summary>
+    /// pulled property whose accessor is a field that stays. Control: pulling the field too is planned, and so is Lone:
+    /// it calls a routine no index knows, which is no use of the first member of the class (2.7).</summary>
     [Test] procedure RefuseReadsStayingMember;
     /// <summary>A pulled private field, and a pulled strict private field, used by a method that stays refuse.
     /// Control: pulling the user too is planned.</summary>

@@ -1235,6 +1235,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadTable(const pTableName: string);
+    /// <summary>EscapeKeywordColumns with the columns of the loaded table.</summary>
+    /// <param name="pCode">Generated lines, changed in place.</param>
+    procedure EscapeKeywords(pCode: TStrings);
     /// <summary>Writes a new interface unit (i&lt;T&gt;) and implementation unit (u&lt;T&gt;)
     /// for a table (TableTools GenerateNewTableObject).</summary>
     /// <param name="TableName0">Table name as stored.</param>
@@ -1887,6 +1890,7 @@ uses
   DRagLint.FieldRepo.FbTypes,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
+  DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
@@ -2399,6 +2403,13 @@ begin
   Result:= not pField.ISENUM and (pField.Bind.Converted or MatchText(pField.VAR_TYPE, ['TBcd', 'TSQLTimeStamp', 'TSQLTimeStampOffset']));
 end;
 
+{ 2.7: a column whose value TWriter.WriteComponent leaves out without a word: a record, a dynamic array (TBytes) and a stream
+  object, which is no TPersistent. Regions 16 / 17 write its content as binary data }
+function IsDataColumn(pField: TOrmField): Boolean;
+begin
+  Result:= IsRecordColumn(pField) or not pField.ISENUM and MatchText(pField.VAR_TYPE, ['TBytes', STPicture]);
+end;
+
 { v170 ORMGENLINT: pLine with a generator review marker for pRule appended. The hash is the lint checker's own
   (TReviewMarkers.HashLine of the line without the comment), so the marker verifies on the line as emitted and goes
   stale when the line is edited by hand; regenerate to re-check. Used only where the unit's shape cannot avoid the
@@ -2411,14 +2422,14 @@ begin
     'to re-check): ' + pWhy;
 end;
 
-{ 1.67 L2C T-12: True when regions 16 / 17 have something to stream (an enumeration or a record column) }
+{ 1.67 L2C T-12: True when regions 16 / 17 have something to stream (an enumeration, a record, bytes or a stream object) }
 function HasHandStreamed(pFields: TObjectList<TOrmField>): Boolean;
 var
   F: TOrmField;
 begin
   Result:= False;
   for F in pFields do
-    if F.ISENUM or IsRecordColumn(F) then
+    if F.ISENUM or IsDataColumn(F) then
       Exit(True);
 end;
 
@@ -3914,6 +3925,7 @@ begin
     MarkWideDataClass(PasObject, 'Tmc' + TableId);
     CommentRegionOnlySections(PasObject);
     FinishUses(PasObject);
+    EscapeKeywords(InterfaceObject);
     FinishUses(InterfaceObject);
   finally
     Units.Free;
@@ -3959,7 +3971,7 @@ begin
       pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [EnumHandlerIdent(FFieldList, CurField)]));
     end
-    else if IsRecordColumn(CurField) then
+    else if IsDataColumn(CurField) then
     begin
       pCode.Add(Format('     procedure Read%sData(pStream: TStream);', [EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add(Format('     procedure Write%sData(pStream: TStream);', [EnumHandlerIdent(FFieldList, CurField)]));
@@ -3983,27 +3995,42 @@ begin
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%1:sByte, Write%1:sByte, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
     end
-    else if IsRecordColumn(CurField) then
+    else if IsDataColumn(CurField) then
     begin
       { 1.67 L2C T-12 (rtti-unavailable): TWriter.WriteComponent skips a published record property, so its value is
-        lost from a component stream; it travels as the record's bytes (fixed size, no locale) }
+        lost from a component stream; it travels as the record's bytes (fixed size, no locale). 2.7: so do the bytes of a
+        TBytes and the content of a stream object }
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(Format('  pFiler.DefineBinaryProperty(''%sData'', Read%1:sData, Write%1:sData, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
     end;
   pCode.Add('end;');
   for CurField in FFieldList do
-    if IsRecordColumn(CurField) then
+    if IsDataColumn(CurField) then
     begin
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(' ');
       pCode.Add(Format('procedure %s.Read%sData(pStream: TStream);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
-      pCode.Add(Format('  pStream.ReadBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
+      { the reader hands over a stream that holds the data of this column alone }
+      if SameText(CurField.VAR_TYPE, 'TBytes') then
+      begin
+        pCode.Add(Format('  SetLength(f%s, pStream.Size);', [Name]));
+        pCode.Add(Format('  pStream.ReadBuffer(f%0:s, Length(f%0:s));', [Name]));
+      end
+      else if SameText(CurField.VAR_TYPE, STPicture) then
+        pCode.Add(Format('  f%s.LoadFromStream(pStream);', [Name]))
+      else
+        pCode.Add(Format('  pStream.ReadBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
       pCode.Add('end;');
       pCode.Add(' ');
       pCode.Add(Format('procedure %s.Write%sData(pStream: TStream);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
-      pCode.Add(Format('  pStream.WriteBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
+      if SameText(CurField.VAR_TYPE, 'TBytes') then
+        pCode.Add(Format('  pStream.WriteBuffer(f%0:s, Length(f%0:s));', [Name]))
+      else if SameText(CurField.VAR_TYPE, STPicture) then
+        pCode.Add(Format('  f%s.SaveToStream(pStream);', [Name]))
+      else
+        pCode.Add(Format('  pStream.WriteBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
       pCode.Add('end;');
     end
     else if CurField.ISENUM then
@@ -4418,7 +4445,12 @@ begin
   for CurField in FFieldList do
   begin
     if CurField.VAR_TYPE = STPicture then
-      pCode.Add(Format('      TBlobField(QRYLoad.Fields[%d]).SaveToStream(Obj.%s);', [I, CurField.GetCurrentFieldName]))
+    begin
+      { SaveToStream writes over the start of the stream: the rest of a longer old value would stay }
+      pCode.Add(Format('      Obj.%s.Size:= 0;', [CurField.GetCurrentFieldName]));
+      pCode.Add(Format('      TBlobField(QRYLoad.Fields[%d]).SaveToStream(Obj.%s);', [I, CurField.GetCurrentFieldName]));
+      pCode.Add(Format('      Obj.%s.Position:= 0;', [CurField.GetCurrentFieldName]));
+    end
     else if CurField.ISENUM then
     begin
       if (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') and (ExplicitEnumBytes(CurField.ENUMTYPE) <> '') then
@@ -4649,6 +4681,9 @@ var
 begin
   FFormChanges:= nil;
   ClassName0:= 'Tmc' + FLoadedTable.Replace('$', '_');
+  { the interface unit has no stream code; the type of a stream column there is a part of its regions }
+  if TRegEx.IsMatch(pText, '(?i)\bImc' + FLoadedTable.Replace('$', '_') + '\s*=\s*interface\b') then
+    Exit;
   if not TRegEx.IsMatch(pText, '(?i)\b' + ClassName0 + '\s*=\s*class\b') then
   begin
     if ofoBinaryServices in FForm then
@@ -5872,7 +5907,7 @@ begin
       begin
         if I > 0 then
           SBKeys.Append(' AND ');
-        SBKeys.Append(Format(' (%s = :%s) ', [FKeyFields[I], GetFieldName(FKeyFields[I])]));
+        SBKeys.Append(Format(' (%s = :%s) ', [OrmSqlName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
       end;
       SBKeys.Append(' )');
     end;
@@ -5882,7 +5917,7 @@ begin
     begin
       if SBFields.Length > 1 then
         SBFields.Append(', ');
-      SBFields.Append(Format(' %s AS %s', [CurField.FIELD_NAME, CurField.GetCurrentFieldName]));
+      SBFields.Append(Format(' %s AS %s', [OrmSqlName(CurField.FIELD_NAME), OrmSqlName(CurField.GetCurrentFieldName)]));
     end;
     if SBFields.Length <= MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('     QRYLoad.SQL.Add(''%s'');', [SBFields.ToString]))
@@ -5892,7 +5927,7 @@ begin
       SectionCode.Add(Format('     var sTmp: string := %s;', [S]));
       SectionCode.Add('     QRYLoad.SQL.Add(sTmp);')
     end;
-    SectionCode.Add(Format('     QRYLoad.SQL.Add(''FROM %s'');', [TableName0]));
+    SectionCode.Add(Format('     QRYLoad.SQL.Add(''FROM %s'');', [OrmSqlName(TableName0)]));
     SectionCode.Add(Format('     QRYLoad.SQL.Add(''%s'');', [SBKeys.ToString]));
     SectionCode.Add('      QRYLoad.Prepare;');
   finally
@@ -6013,9 +6048,9 @@ begin
   Result:= False;
   for var Field: TOrmField in FFieldList do
   begin
-    var Name: string:= Field.FIELD_NAME;
+    var Name: string:= OrmSqlName(Field.FIELD_NAME);
     Result:= Result or (IsInstant(Field) and not IsKey(Field));
-    Sources:= Sources + [Format('CAST(:%s AS TYPE OF COLUMN %s.%s) AS %2:s', [Field.GetCurrentFieldName, pTable, Name])];
+    Sources:= Sources + [Format('CAST(:%s AS TYPE OF COLUMN %s.%s) AS %2:s', [Field.GetCurrentFieldName, OrmSqlName(pTable), Name])];
     if IsKey(Field) then
       Matches:= Matches + [Format('T.%0:s = N.%0:s', [Name])]
     else
@@ -6026,7 +6061,7 @@ begin
   Result:= Result and (Matches <> nil);
   if not Result then
     Exit;
-  pCode.Add(Format('    QRYSave.CommandText.Add(''MERGE INTO %s T USING (SELECT'');', [pTable]));
+  pCode.Add(Format('    QRYSave.CommandText.Add(''MERGE INTO %s T USING (SELECT'');', [OrmSqlName(pTable)]));
   AddList(Sources, ',');
   pCode.Add('    QRYSave.CommandText.Add(''FROM RDB$DATABASE) N ON'');');
   AddList(Matches, ' AND');
@@ -6062,7 +6097,7 @@ begin
       begin
         if I > 0 then
           SBKeys.Append(', ');
-        SBKeys.Append(FKeyFields[I]);
+        SBKeys.Append(OrmSqlName(FKeyFields[I]));
       end;
       SBKeys.Append(' )');
     end;
@@ -6073,13 +6108,13 @@ begin
         SBFields.Append(', ');
       if SBValues.Length > Length(VALUES_OPEN) then
         SBValues.Append(', ');
-      SBFields.Append(CurField.FIELD_NAME);
+      SBFields.Append(OrmSqlName(CurField.FIELD_NAME));
       SBValues.Append(':' + CurField.GetCurrentFieldName);
     end;
     SBFields.Append(')');
     SBValues.Append(')');
 
-    SectionCode.Add(Format('    QRYSave.CommandText.Add(''UPDATE OR INSERT INTO %s'');', [TableName0]));
+    SectionCode.Add(Format('    QRYSave.CommandText.Add(''UPDATE OR INSERT INTO %s'');', [OrmSqlName(TableName0)]));
     if SBFields.Length < MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('    QRYSave.CommandText.Add(''  %s'');', [SBFields.ToString]))
     else
@@ -6170,7 +6205,13 @@ begin
   for CurField in FFieldList do
   begin
     if CurField.VAR_TYPE = STPicture then
-      SectionCode.Add(Format('      TBlobField(QRYSave.Params[%d]).LoadFromStream(Obj.%s);', [I, CurField.GetCurrentFieldName]))
+    begin
+      { 2.7: a parameter is no TField -- the cast to TBlobField of 2.6 made Save fail with an access violation. An empty stream is
+        what Load makes of NULL }
+      if not CurField.NotNull then
+        SectionCode.Add(Format('      if Obj.%s.Size = 0 then QRYSave.Params[%d].Clear else', [CurField.GetCurrentFieldName, I]));
+      SectionCode.Add(Format('      QRYSave.Params[%0:d].LoadFromStream(Obj.%1:s, QRYSave.Params[%0:d].DataType);', [I, CurField.GetCurrentFieldName]));
+    end
     else if CurField.ISENUM and (EnumToStored(CurField) = '.ToInteger') then
       { 1.65 ORMT-A1 (E2b): a SMALLINT / INTEGER enumeration column takes its integer, as its row read does }
       SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.ToInteger ;', [I, ParamAccessor(CurField), CurField.GetCurrentFieldName]))
@@ -6420,6 +6461,17 @@ begin
       for L:= 0 to pCode.Count - 1 do
         pCode[L]:= TRegEx.Replace(pCode[L], '(?<![.\w])' + LEGACY_PARAM_NAMES[I] + '\b', FParamNames[I], Options);
     end;
+  EscapeKeywords(pCode);
+end;
+
+procedure TOrmGenerator.EscapeKeywords(pCode: TStrings);
+var
+  Names: TArray<string>;
+begin
+  Names:= nil;
+  for var Field: TOrmField in FFieldList do
+    Names:= Names + [Field.GetCurrentFieldName];
+  EscapeKeywordColumns(pCode, Names);
 end;
 
 { 1.65 ORMT-A3: the offset of the line 'implementation'; behind the text when there is none. }
@@ -6751,6 +6803,18 @@ var
   Kept: Integer;
   Body, OldBody, Text, Note: string;
 
+  { 2.7: the columns only regions 16 / 17 would write and no DefineProperty call of the unit names, for the note that the unit
+    cannot take those regions; '' = none. The binary reader (region 19) names every column too, that is no component stream }
+  function LostColumns: string;
+  begin
+    Result:= '';
+    for var Field: TOrmField in FFieldList do
+      if IsDataColumn(Field) and not TRegEx.IsMatch(pText, '(?i)\bDefine(?:Binary)?Property\s*\(\s*''' +
+        TRegEx.Escape(Field.GetCurrentFieldName) + '(?:Data|Byte)?''') then
+        Result:= Result + (if Result = '' then '; NOT in the component stream (write them in your DefineProperties): ' else ', ') +
+          pTableName + '.' + Field.FIELD_NAME;
+  end;
+
   { 1.66 ORMT2-E (ORM redo T3, owner rule 1.55): an unhashed region whose body holds lines no generator form writes is
     hand code in a legacy region -- kept and listed like a hand-edited one; legacy-form differences are no hand code }
   function KeepsForeign(const pId, pOld, pNew: string): Boolean;
@@ -6762,7 +6826,8 @@ var
     for var Field in FFieldList do
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
-    var Generated: TArray<string>:= [pNew];
+    { 2.7: an older generator wrote a reserved word as it is, without '&' and quotes (they stand nowhere else in a region) }
+    var Generated: TArray<string>:= [pNew, pNew.Replace('&', '').Replace('"', '')];
     if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];
     { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
@@ -6802,7 +6867,7 @@ begin
   begin
     Text:= InsertByteStreamRegions(pText, Note);
     if Note <> '' then
-      FStreamNotes:= [Note];
+      FStreamNotes:= [Note + LostColumns];
   end;
   FNoByteStream:= FStreamNotes <> nil;
   { 1.66 ORMT2-A: regions 18 / 19 (BinWrite / BinRead) for every table; their note never turns the byte stream off }
@@ -7520,12 +7585,12 @@ begin
   end;
 end;
 
-function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;
+{ the stored columns of a table that meet a condition in SQL }
+function ColumnsWhere(pRepo: TFDConnection; const pTable, pCondition: string): TArray<string>;
 const
-  SQL_TYPELESS =
+  SQL_COLUMNS =
     'SELECT FIELD_NAME FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ' +
-    'AND COALESCE(ISCALCULATED, 0) = 0 AND COALESCE(ISLOOKUP, 0) = 0 ' +
-    'AND (TRIM(COALESCE(VAR_TYPE, '''')) = '''' OR TRIM(COALESCE(FIELD_AS_TYPE, '''')) = '''') ORDER BY FIELD_NAME';
+    'AND COALESCE(ISCALCULATED, 0) = 0 AND COALESCE(ISLOOKUP, 0) = 0 AND (%s) ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
 begin
@@ -7533,7 +7598,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= pRepo;
-    Q.SQL.Text:= SQL_TYPELESS;
+    Q.SQL.Text:= Format(SQL_COLUMNS, [pCondition]);
     Q.ParamByName('T').AsString:= pTable;
     Q.Open;
     while not Q.Eof do
@@ -7546,17 +7611,30 @@ begin
   end;
 end;
 
+function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;
+begin
+  Result:= ColumnsWhere(pRepo, pTable, 'TRIM(COALESCE(VAR_TYPE, '''')) = '''' OR TRIM(COALESCE(FIELD_AS_TYPE, '''')) = ''''');
+end;
+
 function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;
 var
   Cols: TArray<string>;
   Note: string;
 begin
   Cols:= TypelessColumns(pRepo, pTable);
+  if Cols <> nil then
+    Note:= Format('%s: REFUSED, both units of %s are left unchanged: column %s has no VAR_TYPE / FIELD_AS_TYPE ' +
+      '(table %s; fill the repository row first)', [pUnitFile, pTable, Cols[0], pTable])
+  else
+  begin
+    { 2.7: a class cannot have a property and a constructor of one name (E2254), whatever is written before the name }
+    Cols:= ColumnsWhere(pRepo, pTable, 'UPPER(FIELD_NAME) = ''CREATE''');
+    Note:= Format('%0:s: REFUSED, no unit of %1:s is written: the column %1:s.CREATE would be a property with the name of the ' +
+      'constructor; give the column another name', [pUnitFile, pTable]);
+  end;
   Result:= Cols <> nil;
   if not Result then
     Exit;
-  Note:= Format('%s: REFUSED, both units of %s are left unchanged: column %s has no VAR_TYPE / FIELD_AS_TYPE ' +
-    '(table %s; fill the repository row first)', [pUnitFile, pTable, Cols[0], pTable]);
   if pSkipped = nil then
     raise EOrmGenError.Create(Note);
   pSkipped.Add(Note);

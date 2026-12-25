@@ -3951,7 +3951,7 @@ begin
       except
         on Exception do AJson:= '';   { an unreadable result is a failed run: the caller keeps the subset }
       end;
-      Result:= (Code <= 1) and AJson.TrimLeft.StartsWith('[');
+      Result:= (Code <= LINT_EXIT_INCOMPLETE) and AJson.TrimLeft.StartsWith('['); { 2 with an array: not complete, a notice row says why (2.7) }
     finally
       FFullLock.Enter;
       try

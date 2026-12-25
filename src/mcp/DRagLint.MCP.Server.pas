@@ -613,6 +613,7 @@ uses
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
   DRagLint.Core.Notices,
+  DRagLint.Lint.RuleGuard,
   Winapi.Windows
   , DRagLint.Index.LibraryOracle { 1.69 CTXLIB1: get_context_bundle binds the served libraries by default }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
@@ -1941,6 +1942,7 @@ begin
         Exit;
       end;
       LintPath:= Args.GetValue('path').Value;
+      ForgetRuleSkips;
       if TFile.Exists(LintPath) then Findings:= FLinter.LintFile(LintPath)
       else if TDirectory.Exists(LintPath) then Findings:= FLinter.LintFolder(LintPath, True)
       else
@@ -1948,7 +1950,7 @@ begin
         SendError(AId, -32602, 'lint path does not exist');
         Exit;
       end;
-      ResultText:= FormatFindings(Findings);
+      ResultText:= FormatFindings(Findings + RuleSkipFindings); { 2.7: a rule that raised is named under notices }
     end // if
     else if ToolName = 'get_symbol_doc' then
     begin
@@ -2531,6 +2533,7 @@ begin
         Exit;
       end;
       var AstStore:= ResolveStore(Args);
+      ForgetRuleSkips;
       var AstFindings:= TAstChecker.Check(AstStore, AstTarget);
       var AstParts: TArray<string>;
       SetLength(AstParts, Length(AstFindings));
@@ -2541,7 +2544,10 @@ begin
         AstParts[AstIdx]:= '{"file":"' + JsonEscape(AF.FilePath) + '"' + ',"line":' + IntToStr(AF.StartLine) + ',"col":' + IntToStr(AF.StartCol) +
         ',"severity":"' + JsonEscape(AF.Severity) + '"' + ',"rule":"' + JsonEscape(AF.RuleId) + '"' + ',"message":"' + JsonEscape(AF.Message) + '"' + '}';
       end;
-      ResultText:= '{"findings":[' + string.Join(',', AstParts) + ']' + ',"count":' + IntToStr(Length(AstFindings)) + '}';
+      var SkippedMember: string:= ''; { 2.7: a check that raised }
+      for var Skip: TRuleSkip in RuleSkips do SkippedMember:= SkippedMember + (if SkippedMember = '' then '' else ',') + '"' + JsonEscape(Skip.Text) + '"';
+      if SkippedMember <> '' then SkippedMember:= ',"skipped":[' + SkippedMember + ']';
+      ResultText:= '{"findings":[' + string.Join(',', AstParts) + ']' + ',"count":' + IntToStr(Length(AstFindings)) + SkippedMember + '}';
     end // if
     else if ToolName = 'run_compile_check' then
     begin

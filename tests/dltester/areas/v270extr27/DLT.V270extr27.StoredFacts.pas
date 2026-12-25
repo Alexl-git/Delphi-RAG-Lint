@@ -8,7 +8,8 @@ unit DLT.V270extr27.StoredFacts;
 /// (6) The text of a multi-line string is no code of the routine. (7) BoolToStr fills public lists with the
 /// true / false words on first use; a call that cannot ask for the words does not. (8) A member typed by a type parameter of its class has, at
 /// a reference, the type argument of the receiver. (9) A routine that calls what a procedural field, property, variable or
-/// parameter holds is never effect-free.</summary>
+/// parameter holds is never effect-free. (10) Nor is one that calls what an expression yields: an array element, a call
+/// result, a cast, a pointer target. (11) A local declared `absolute` on another variable is that variable for writes.</summary>
 /// <remarks>Category v270extr27. Every positive check has a control of the other direction.</remarks>
 
 interface
@@ -783,7 +784,7 @@ end;
 
 const
   { check id, qualified routine, effect-free? }
-  CT_PURE: array[0..20] of array[0..2] of string = (
+  CT_PURE: array[0..52] of array[0..2] of string = (
     ('text_block_with', 'FxText.WithText', '1'),
     ('text_block_asm', 'FxText.AsmText', '1'),
     ('text_block_after', 'FxText.WriteAfter', '0'),
@@ -804,7 +805,39 @@ const
     ('proc_local', 'FxProc.LocalCall', '0'),
     ('proc_global', 'FxProc.GlobalCall', '0'),
     ('proc_reference', 'FxProc.FillCall', '0'),
-    ('proc_not_called', 'FxProc.TRunner.IsSet', '1'));
+    ('proc_not_called', 'FxProc.TRunner.IsSet', '1'),
+    ('call_element', 'FxReach.ElementCall', '0'),
+    ('call_element_bare', 'FxReach.ElementBare', '0'),
+    ('call_result', 'FxReach.ResultCall', '0'),
+    ('call_cast', 'FxReach.CastCall', '0'),
+    ('call_hard_cast', 'FxReach.HardCastCall', '0'),
+    ('call_pointer', 'FxReach.PointerCall', '0'),
+    ('call_nested', 'FxReach.NestedOnly', '1'),
+    ('call_not_parens', 'FxReach.JustParens', '1'),
+    ('call_not_element', 'FxReach.ReadElement', '1'),
+    ('call_not_type', 'FxReach.ShortText', '1'),
+    ('call_element_branch', 'FxReach.ElementBranch', '0'),
+    ('call_element_else', 'FxReach.ElementElse', '0'),
+    ('call_not_if_value', 'FxReach.IfValue', '1'),
+    ('call_not_if_nested', 'FxReach.IfNested', '1'),
+    ('call_not_if_argument', 'FxReach.IfArgument', '1'),
+    ('abs_global', 'FxReach.AbsGlobal', '0'),
+    ('abs_global_inc', 'FxReach.AbsGlobalInc', '0'),
+    ('abs_global_fill', 'FxReach.AbsGlobalFill', '0'),
+    ('abs_global_arg', 'FxReach.AbsGlobalArg', '0'),
+    ('abs_global_element', 'FxReach.AbsGlobalElement', '0'),
+    ('abs_global_member', 'FxReach.AbsGlobalMember', '0'),
+    ('abs_unit_global', 'FxReach.AbsUnitGlobal', '0'),
+    ('abs_twice', 'FxReach.AbsTwice', '0'),
+    ('abs_field', 'FxReach.TOver.AbsField', '0'),
+    ('abs_field_inc', 'FxReach.TOver.AbsFieldInc', '0'),
+    ('abs_self_field', 'FxReach.TOver.AbsSelfField', '0'),
+    ('abs_var_param', 'FxReach.AbsVarParam', '0'),
+    ('abs_var_param_inc', 'FxReach.AbsVarParamInc', '0'),
+    ('abs_own_local', 'FxReach.AbsOwnLocal', '1'),
+    ('abs_value_param', 'FxReach.AbsValueParam', '1'),
+    ('abs_result', 'FxReach.AbsResult', '1'),
+    ('abs_read_only', 'FxReach.AbsReadOnly', '1'));
   CT_PROC_UNIT = '''
     unit FxProc;
     interface
@@ -885,6 +918,257 @@ const
     begin
       L:= 0;
       AFill(L);
+    end;
+    end.
+    ''';
+  CT_REACH_UNIT = '''
+    unit FxReach;
+    interface
+    type
+      TFunc = function(A: Integer): Integer;
+      TNote = procedure;
+      PNote = ^TNote;
+      TPart = record
+        Low: Word;
+        High: Word;
+      end;
+      TOver = class
+        FCount: Integer;
+        procedure AbsField;
+        procedure AbsFieldInc;
+        procedure AbsSelfField;
+      end;
+    var
+      GCount: Integer;
+      GFunc: TFunc;
+    procedure Bump(var A: Integer);
+    function GetFunc: TFunc;
+    function ElementCall(const AList: array of TFunc): Integer;
+    procedure ElementBare(const AList: array of TNote);
+    function ResultCall: Integer;
+    function CastCall(A: Pointer): Integer;
+    function HardCastCall(A: Pointer): Integer;
+    procedure PointerCall(A: PNote);
+    function NestedOnly: Integer;
+    function JustParens(A, B: Integer): Integer;
+    function ReadElement(const AList: array of Integer): Integer;
+    function ShortText: Integer;
+    procedure ElementBranch(const AList: array of TNote; A: Boolean);
+    procedure ElementElse(const AList: array of TNote; A: Integer);
+    function IfValue(const AList: array of Integer; A: Boolean): Integer;
+    function IfNested(const AList: array of Integer; A: Integer): Integer;
+    function IfArgument(const AList: array of Integer; A: Boolean): Integer;
+    procedure AbsGlobal;
+    procedure AbsGlobalInc;
+    procedure AbsGlobalFill;
+    procedure AbsGlobalArg;
+    procedure AbsGlobalElement;
+    procedure AbsGlobalMember;
+    procedure AbsUnitGlobal;
+    procedure AbsTwice;
+    procedure AbsVarParam(var A: Integer);
+    procedure AbsVarParamInc(var A: Integer);
+    function AbsOwnLocal: Integer;
+    function AbsValueParam(A: Integer): Integer;
+    function AbsResult: Integer;
+    function AbsReadOnly: Integer;
+    implementation
+    procedure Bump(var A: Integer);
+    begin
+      A:= A + 1;
+    end;
+    function GetFunc: TFunc;
+    begin
+      Result:= nil;
+    end;
+    function ElementCall(const AList: array of TFunc): Integer;
+    begin
+      Result:= AList[1](2);
+    end;
+    procedure ElementBare(const AList: array of TNote);
+    begin
+      AList[1];
+    end;
+    function ResultCall: Integer;
+    begin
+      Result:= GetFunc()(2);
+    end;
+    function CastCall(A: Pointer): Integer;
+    begin
+      Result:= (TFunc(A))(2);
+    end;
+    function HardCastCall(A: Pointer): Integer;
+    begin
+      Result:= TFunc(A)(2);
+    end;
+    procedure PointerCall(A: PNote);
+    begin
+      A^();
+    end;
+    function NestedOnly: Integer;
+      procedure Inner(const AList: array of TNote);
+      begin
+        AList[0]();
+      end;
+    begin
+      Result:= 1;
+    end;
+    function JustParens(A, B: Integer): Integer;
+    const
+      CPairs: array[0..1, 0..1] of Integer = ((1, 2), (3, 4));
+    begin
+      Result:= ((A + B) * (A - B)) + CPairs[0][1];
+      if (A > B) and (B > 0) then Result:= (Result) - (A);
+    end;
+    function ReadElement(const AList: array of Integer): Integer;
+    begin
+      Result:= AList[0];
+      if Result > 0 then Result:= -AList[1];
+    end;
+    function ShortText: Integer;
+    var
+      S: string[10];
+      P: ^Integer;
+    begin
+      S:= '';
+      P:= nil;
+      Result:= Length(S);
+    end;
+    procedure ElementBranch(const AList: array of TNote; A: Boolean);
+    begin
+      if A then AList[1];
+    end;
+    procedure ElementElse(const AList: array of TNote; A: Integer);
+    var
+      N: Integer;
+    begin
+      if A = 1 then N:= 1
+      else if A = 2 then N:= if A > 0 then 3 else 4
+      else AList[0];
+    end;
+    function IfValue(const AList: array of Integer; A: Boolean): Integer;
+    begin
+      Result:= if A then AList[0] else AList[1];
+    end;
+    function IfNested(const AList: array of Integer; A: Integer): Integer;
+    begin
+      if A > 5 then Result:= 1
+      else Result:= if A = 1 then AList[0] else if A = 2 then AList[1] else if A = 3 then 0 else AList[2];
+    end;
+    function IfArgument(const AList: array of Integer; A: Boolean): Integer;
+    begin
+      Result:= Abs(if A then AList[0] else AList[1]);
+      if A then Exit(if Result > 0 then AList[1] else AList[0]);
+    end;
+    procedure AbsGlobal;
+    var
+      L: Integer absolute GCount;
+    begin
+      L:= 1;
+    end;
+    procedure AbsGlobalInc;
+    var
+      L: Integer absolute GCount;
+    begin
+      Inc(L);
+    end;
+    procedure AbsGlobalFill;
+    var
+      L: array[0..3] of Byte absolute GCount;
+    begin
+      FillChar(L, 4, 0);
+    end;
+    procedure AbsGlobalArg;
+    var
+      L: Integer absolute GCount;
+    begin
+      Bump(L);
+    end;
+    procedure AbsGlobalElement;
+    var
+      L: array[0..3] of Byte absolute GCount;
+    begin
+      L[0]:= 1;
+    end;
+    procedure AbsGlobalMember;
+    var
+      L: TPart absolute GCount;
+    begin
+      L.Low:= 1;
+    end;
+    procedure AbsUnitGlobal;
+    var
+      L: Integer absolute FxReach.GCount;
+    begin
+      L:= 1;
+    end;
+    procedure AbsTwice;
+    var
+      L: Integer absolute GCount;
+      M: Integer absolute L;
+    begin
+      M:= 1;
+    end;
+    procedure TOver.AbsField;
+    var
+      L: Integer absolute FCount;
+    begin
+      L:= 1;
+    end;
+    procedure TOver.AbsFieldInc;
+    var
+      L: Integer absolute FCount;
+    begin
+      Inc(L);
+    end;
+    procedure TOver.AbsSelfField;
+    var
+      L: Integer absolute Self.FCount;
+    begin
+      L:= 1;
+    end;
+    procedure AbsVarParam(var A: Integer);
+    var
+      L: Integer absolute A;
+    begin
+      L:= 1;
+    end;
+    procedure AbsVarParamInc(var A: Integer);
+    var
+      L: Integer absolute A;
+    begin
+      Inc(L);
+    end;
+    function AbsOwnLocal: Integer;
+    var
+      N: Integer;
+      L: array[0..3] of Byte absolute N;
+    begin
+      N:= 0;
+      FillChar(L, 4, 1);
+      L[0]:= 2;
+      Result:= N;
+    end;
+    function AbsValueParam(A: Integer): Integer;
+    var
+      L: Integer absolute A;
+    begin
+      L:= L + 1;
+      Inc(L);
+      Result:= A;
+    end;
+    function AbsResult: Integer;
+    var
+      L: Integer absolute Result;
+    begin
+      L:= 1;
+      Inc(L);
+    end;
+    function AbsReadOnly: Integer;
+    var
+      L: Integer absolute GCount;
+    begin
+      Result:= L + 1;
     end;
     end.
     ''';
@@ -1164,6 +1448,7 @@ begin
     Fx.Put('src\FxText.pas', CT_TEXT_UNIT);
     Fx.Put('src\FxGen.pas', CT_GEN_UNIT);
     Fx.Put('src\FxProc.pas', CT_PROC_UNIT);
+    Fx.Put('src\FxReach.pas', CT_REACH_UNIT);
     var Db: string:= Fx.P('fx.sqlite');
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep', '--library-db', 'none']);
     FRec.Add('indexed', R.Code = 0, 'exit=' + IntToStr(R.Code));

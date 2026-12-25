@@ -3030,9 +3030,8 @@ begin
       begin
         lIsWiki := lT.Where.StartsWith('docs\wiki\');
         lScope := (if lIsWiki then lPage else lId);
-        lVerbs := lOwn;
-        if lIsWiki then
-          lPageVerbs.TryGetValue(LowerCase(lPage), lVerbs);
+        if not lIsWiki or not lPageVerbs.TryGetValue(LowerCase(lPage), lVerbs) then
+          lVerbs := lOwn;
         if FBlocks <> nil then
           ReportDocs('C1', lScope, FlagProblems(lId, lT.Where, lT.Text, FBlocks, lVerbs));
         if FSrc <> '' then

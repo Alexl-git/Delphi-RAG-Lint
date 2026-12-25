@@ -358,8 +358,22 @@ Outcome:= Row.WriteTo(Stream);                        // the length of the body,
 empty text in a column whose default is another one. A complete program with a value of every column type is in
 `tests\dltester\areas\v270ormbin27\fixture` (`sample.sql`, `Sample.dpr.txt`, `SampleRows.pas.txt`).
 
-A column whose name is a reserved word of Delphi (`LABEL`, `TYPE`) makes a unit that does not compile: name it
-differently.
+### Names that are reserved words, bytes and streams (2.7)
+
+A table or a column may have the name of a reserved word. Where Delphi reserves it (`LABEL`, `TYPE`, `STRING`), the units
+write `&` before it, and so does your code: `Row.&LABEL:= 'x'`. Where Firebird reserves it (`ORDER`, `DATE`, `VALUE`,
+`GROUP`), the SQL has the name in double quotes, spelled as in the repository. All other names are written as before. One
+name is refused: a column `CREATE` would be a property with the name of the constructor.
+
+`TStream.WriteComponent` leaves out a property that holds bytes (`TBytes`) or a stream object, and says nothing. The units
+now write and read these columns in `DefineProperties` (regions 16 / 17), as they do time stamps and enumerations; run
+`update-orm` once to give the regions to older units. A class with a `DefineProperties` of its own keeps it, and the run
+names the columns it has to write itself.
+
+A stream column (type `TABZMemoryStream` in the repository, `TMemoryStream` with `--stream-form binary`) is saved with
+`TFDParam.LoadFromStream`; until 2.6 its `Save` ended in an access violation. An empty stream is saved as NULL where the column
+allows NULL.
+
 ### Round-trip tests: `repo gen-orm-tests` (1.66)
 
 `drag-lint repo gen-orm-tests --repo <r> --tests-dir <folder> [--table A,B] [--apply] [--no-backup]` writes one DUnitX

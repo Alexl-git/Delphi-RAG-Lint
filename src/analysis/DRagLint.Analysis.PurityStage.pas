@@ -200,6 +200,7 @@ const
   WITNESS_SHALLOW         = 'no usage facts (shallow parse)';
   /// <summary>EFFFREE26: the `?` witness of a routine with an inline assembler block; nothing in it is read.</summary>
   WITNESS_ASM             = 'inline assembler (not analysed)';
+  WITNESS_EXPRESSION_CALL = 'calls what an expression yields (target not followed)';
   /// <summary>PURITYG24B: the `?` witness of a routine whose only external surface is a read of the file system.</summary>
   WITNESS_FILE_READ       = 'reads file system';
   /// <summary>PURITYG24B: the stored touches value of a body that reaches the file system and nothing else.</summary>
@@ -317,6 +318,7 @@ type
     FReach       : TDictionary<string, TReach>;              // NameKey(routine, local) -> the foreign memory it can point into
     FAddressed   : TDictionary<string, Boolean>;             // NameKey(routine, name) of its own storage passed as `@Name`
     FCopiedRefs  : TDictionary<string, Boolean>;             // NameKey(routine, param) of a by-value pointer / array / object parameter
+    FOverlaid    : TDictionary<string, string>;              // NameKey(routine, local) -> the name it is declared `absolute` on
     FTypeClasses : TDictionary<string, TTypeClass>;          // lowercased type name -> TypeClassOf
     FCastNames   : TDictionary<string, Boolean>;             // lowercased name -> IsCastName
     FLazyRegions : TDictionary<string, TPair<Integer, Integer>>;   // PURITYLAZY25: the routine being scanned: lazily created own field (lower) -> its creation block's first / last line
@@ -400,6 +402,7 @@ type
     procedure CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     procedure CollectSentinelGlobals(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     function  IsOwnImplGlobal(AIndex: Integer; const ARef: TReference): Boolean;  // dl:ok query-name-with-effect@5e36 -- REVIEWED 2026-12-23 PURITYMEMO25: its only effect is SymbolById's lookup cache and profiling counters, which every classifier in this class shares
+    procedure OverlaidWrite(AIndex: Integer; const AName, ATarget: string; var ASum: TEffectSummary; var AChanged: Boolean);
     procedure NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
     function  KeepEagerFields(AIndex: Integer; const ALines: TArray<string>; const ANames: TArray<string>): TArray<string>;
     function  InLazyRegion(const AText: string; ALine: Integer): Boolean;
@@ -487,6 +490,7 @@ begin
   FReach      := TDictionary<string, TReach>.Create;
   FAddressed  := TDictionary<string, Boolean>.Create;
   FCopiedRefs := TDictionary<string, Boolean>.Create;
+  FOverlaid   := TDictionary<string, string>.Create;
   FTypeClasses:= TDictionary<string, TTypeClass>.Create;
   FCastNames  := TDictionary<string, Boolean>.Create;
   FEmptySet   := NewSet;
@@ -498,6 +502,7 @@ begin
   FProcTypes := nil;
   FCastNames.Free;
   FTypeClasses.Free;
+  FOverlaid.Free;
   FCopiedRefs.Free;
   FAddressed.Free;
   FReach.Free;
@@ -822,12 +827,20 @@ begin
   { A by-value scalar is the routine's own copy: Inc(AIdx) reaches nothing of the caller's. }
   if (Result.Cls = acParam) and IsByValueScalarParam(FRoutines[AIndex].Signature, Result.ParamOrdinal) then
     Result.Cls:= acLocal;
+  { EXTR27: a local declared `absolute` on a variable that is not the routine's own is that variable }
+  if (Result.Cls <> acLocal) or (FOverlaid.Count = 0) then Exit;
+  var Target: string;
+  if not FOverlaid.TryGetValue(NameKey(FRoutines[AIndex].Id, Result.Text), Target) then Exit;
+  var On: TArgInfo:= ClassifyName(AIndex, Target);
+  if On.Cls <> acLocal then Result:= On;
 end;
 
 { EFFFREE26: the argument of an intrinsic that writes the variable passed to it. `Inc(P)` steps the routine's own copy
   of a by-value P, whatever P points to; `Inc(P^)` writes what it points to. }
 function TPurityRun.ClassifyVariable(AIndex: Integer; const AText: string): TArgInfo;
 begin
+  var Target: string;
+  if FOverlaid.TryGetValue(NameKey(FRoutines[AIndex].Id, LowerKey(Trim(AText))), Target) then Exit(ClassifyVariable(AIndex, Target));
   Result:= ClassifyName(AIndex, AText);
   if (Result.Cls = acParam) and FCopiedRefs.ContainsKey(NameKey(FRoutines[AIndex].Id, Result.Text)) then Result.Cls:= acLocal
   { `New(P)` sets the local P itself, whoever else holds what P pointed to }
@@ -1849,6 +1862,20 @@ begin
   Result:= False;
 end;
 
+{ EXTR27: `L:= X` with `L: T absolute Y` writes Y. }
+procedure TPurityRun.OverlaidWrite(AIndex: Integer; const AName, ATarget: string; var ASum: TEffectSummary; var AChanged: Boolean);
+begin
+  var Place: TArgInfo:= ClassifyVariable(AIndex, ATarget);
+  if Place.Cls = acLocal then Exit;
+  var Witness: string:= 'writes ' + AName + ' (absolute ' + ATarget + ')';
+  case Place.Cls of
+    acSelfOrField: ASum.AddFlag(efSelfFields, Witness, AChanged);
+    acParam      : ASum.AddParam(Place.ParamOrdinal, Witness, AChanged);
+  else
+    ASum.AddFlag(efGlobal, Witness, AChanged);
+  end;
+end;
+
 procedure TPurityRun.NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
 var
   Key: string;
@@ -1862,6 +1889,12 @@ begin
   end;
   Key:= LowerKey(ARef.NameText);
   if Key = NAME_RESULT then Exit;
+  var Target: string;
+  if FOverlaid.TryGetValue(NameKey(FRoutines[AIndex].Id, Key), Target) then
+  begin
+    OverlaidWrite(AIndex, ARef.NameText, Target, ASum, AChanged);
+    Exit;
+  end;
   if FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) or FCtx[AIndex].Fields.ContainsKey(Key) then Exit;
   if IsResultByName(AIndex, Key) then Exit;
   if IsEnclosingFrameParam(AIndex, Key) then Exit;
@@ -2747,6 +2780,8 @@ procedure TPurityRun.CollectReach(AIndex: Integer; const ALines: TArray<string>)
   end;
 begin
   if FRoutines[AIndex].ImplStartLine <= 0 then Exit;
+  for var O: TPair<string, string> in BodyOf(FRoutines[AIndex], ALines).Overlays do
+    FOverlaid.AddOrSetValue(NameKey(FRoutines[AIndex].Id, O.Key), O.Value);
   for var N: string in FCtx[AIndex].Locals.Keys do Keep(N);
   if FRoutines[AIndex].Kind in [skFunction, skMethod] then Keep(NAME_RESULT);
   for var P: TPair<string, Integer> in FCtx[AIndex].Params do
@@ -2760,12 +2795,13 @@ begin
     if NameInfo(FRoutines[AIndex], N).Kind = nkValue then FAddressed.AddOrSetValue(NameKey(FRoutines[AIndex].Id, N), True);
 end;
 
-{ The writes through a pointer, an array or a cast, and inline assembler. }
+{ The writes through a pointer, an array or a cast, inline assembler, and the calls through an expression. }
 procedure TPurityRun.AddPointerWrites(AIndex: Integer; const ALines: TArray<string>; var ASum: TEffectSummary; var AChanged: Boolean);
 begin
   if FRoutines[AIndex].ImplStartLine <= 0 then Exit;
   var Body: TPointerBody:= BodyOf(FRoutines[AIndex], ALines);
   if Length(Body.AsmBlocks) > 0 then ASum.AddFlag(efUnknown, WITNESS_ASM, AChanged);
+  if Body.CallsExpression then ASum.AddFlag(efUnknown, WITNESS_EXPRESSION_CALL, AChanged);
   for var W: TPointerWrite in Body.PointerWrites do
   begin
     for var K: Integer in W.Reach.Params do

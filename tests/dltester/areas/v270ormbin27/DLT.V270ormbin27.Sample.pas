@@ -22,8 +22,6 @@ type
     FFx: TC4Fx;
     FSetupError: string;
     procedure Engine(const pSub: string; const pExtra: TArray<string>);
-    function Compile(pBits: Integer; const pProgram, pUnits, pOut: string): string;
-    function Start(const pOut, pProgram: string; const pArgs: TArray<string>): string;
   public
     /// <summary>Runs the four commands of the sample and generates the same tables with both stream forms.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -50,25 +48,19 @@ implementation
 uses
   System.IOUtils,
   System.RegularExpressions,
-  Winapi.Windows,
   DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common,
-  DLT.T4e.Dcc;
+  DLT.V270ormbin27.Common;
 
 const
   FIXTURE = 'tests\dltester\areas\v270ormbin27\fixture\';
   STUB_DIR = 'tests\fieldrepo\ormgen';
-  BDS_BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\';
   SCHEMA = 'sample.sql';
   REPO = 'sample.dlrepo';
   BINARY_DIR = 'orm';
   BOTH_DIR = 'both';
-  WIN32_BITS = 32;
-  WIN64_BITS = 64;
   MSG_LEN = 1500;
-  RUN_TIMEOUT_MS = 120000;
-  BUILD_TIMEOUT_MS = 600000;
   ROW_NAMES: array [0 .. 4] of string = ('default', 'all', 'empty', 'longest', 'foreign');
 
 procedure TDLV270OrmBinSample.Engine(const pSub: string; const pExtra: TArray<string>);
@@ -103,75 +95,43 @@ begin
   FreeAndNil(FFx);
 end;
 
-{ '' = compiled into the folder pOut, else the error lines }
-function TDLV270OrmBinSample.Compile(pBits: Integer; const pProgram, pUnits, pOut: string): string;
-begin
-  Assert.AreEqual('', FSetupError, 'setup');
-  var Exe: string:= Format('%sdcc%d.exe', [BDS_BIN, pBits]);
-  Assert.IsTrue(TFile.Exists(Exe), 'environment: no compiler ' + Exe);
-  TDirectory.CreateDirectory(FFx.P(pOut));
-  var Held: IT4eSlot:= TT4eDcc.Slot; // dl:ok write-only-local@8871 -- REVIEWED 2026-12-24 v270 ORMBIN27: the reference is the held gate slot
-  var R: TDLProcResult:= TDLProcess.Run(Exe, ['-Q', '-B', '-CC', '-NSSystem;System.Win;Winapi;Vcl;Data;FireDAC;Xml', '-U' + pUnits,
-    '-NU' + FFx.P(pOut), '-E' + FFx.P(pOut), pProgram + '.dpr'], FFx.Work, BUILD_TIMEOUT_MS);
-  Held:= nil;
-  Result:= '';
-  if R.ExitCode <> 0 then
-    for var M: TMatch in TRegEx.Matches(R.Both, '(?m)^.*(?:Error|Fatal):.*$') do
-      Result:= Result + M.Value.Trim + ' | ';
-  if (R.ExitCode <> 0) and (Result = '') then
-    Result:= Copy(R.Both, 1, MSG_LEN);
-end;
-
-function TDLV270OrmBinSample.Start(const pOut, pProgram: string; const pArgs: TArray<string>): string;
-begin
-  var R: TDLProcResult:= TDLProcess.Run(FFx.P(pOut + '\' + pProgram + '.exe'), pArgs, FFx.Work, RUN_TIMEOUT_MS);
-  Result:= Copy(R.Both, 1, MSG_LEN);
-  Assert.AreEqual(0, R.ExitCode, Result);
-end;
-
 procedure TDLV270OrmBinSample.ProgramSavesAndLoads;
 const
   STEPS: array [0 .. 3] of string = ('all types', 'empty', 'longest', 'foreign');
 begin
-  Assert.AreEqual('', Compile(WIN64_BITS, 'Sample', FFx.P(BINARY_DIR), 'out64'));
-  var Embed: string:= TT4eDcc.FirebirdEmbed(FFx.P('fb'));
-  if Embed = '' then
-    Assert.Pass('SKIP: no Firebird 4 installed');
-  var SavedFb: string:= GetEnvironmentVariable('FIREBIRD');
-  SetEnvironmentVariable('FIREBIRD', PChar(Embed));
-  try
-    var Output: string:= Start('out64', 'Sample', [TPath.Combine(Embed, 'fbclient.dll'), FFx.P('sample.fdb'), FFx.P(SCHEMA)]);
-    for var Step: string in STEPS do
-      for var Part: string in ['stream', 'saved', 'loaded'] do
-        Assert.Contains(Output, Step + ', ' + Part + ': ok');
-    for var Line: string in ['carrier: ok', 'null, loaded: ok', 'null, stream: ok', 'cut stream: ok', 'ALL OK'] do
-      Assert.Contains(Output, Line);
-  finally
-    SetEnvironmentVariable('FIREBIRD', if SavedFb = '' then nil else PChar(SavedFb));
-  end;
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.AreEqual('', CompileProgram(FFx, WIN64_BITS, 'Sample', FFx.P(BINARY_DIR), 'out64'));
+  var Output: string:= StartOnFirebird(FFx, 'out64', 'Sample', SCHEMA);
+  for var Step: string in STEPS do
+    for var Part: string in ['stream', 'saved', 'loaded'] do
+      Assert.Contains(Output, Step + ', ' + Part + ': ok');
+  for var Line: string in ['carrier: ok', 'null, loaded: ok', 'null, stream: ok', 'cut stream: ok', 'ALL OK'] do
+    Assert.Contains(Output, Line);
 end;
 
 procedure TDLV270OrmBinSample.CompilesForWin32;
 begin
-  Assert.AreEqual('', Compile(WIN32_BITS, 'Sample', FFx.P(BINARY_DIR), 'out32'));
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.AreEqual('', CompileProgram(FFx, WIN32_BITS, 'Sample', FFx.P(BINARY_DIR), 'out32'));
 end;
 
 procedure TDLV270OrmBinSample.BytesAreThoseOfBothForms;
 begin
-  Assert.AreEqual('', Compile(WIN64_BITS, 'Bytes', FFx.P(BINARY_DIR), 'bytesnew'));
-  Assert.AreEqual('', Compile(WIN64_BITS, 'Bytes', FFx.P(BOTH_DIR) + ';' + TDLPaths.Repo(STUB_DIR), 'bytesold'));
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.AreEqual('', CompileProgram(FFx, WIN64_BITS, 'Bytes', FFx.P(BINARY_DIR), 'bytesnew'));
+  Assert.AreEqual('', CompileProgram(FFx, WIN64_BITS, 'Bytes', FFx.P(BOTH_DIR) + ';' + TDLPaths.Repo(STUB_DIR), 'bytesold'));
   { control: the older units do have both forms }
   Assert.Contains(FFx.Text(BOTH_DIR + '\uPARCEL.PAS'), 'function TmcPARCEL.Writer(');
-  Start('bytesnew', 'Bytes', [FFx.P('bytesnew')]);
-  Start('bytesold', 'Bytes', [FFx.P('bytesold')]);
+  StartProgram(FFx, 'bytesnew', 'Bytes', [FFx.P('bytesnew')]);
+  StartProgram(FFx, 'bytesold', 'Bytes', [FFx.P('bytesold')]);
   for var Name: string in ROW_NAMES do
   begin
     var Written: TBytes:= TFile.ReadAllBytes(FFx.P('bytesnew\' + Name + '.bin'));
     Assert.IsTrue(Length(Written) > 0, Name + ' is empty');
     Assert.AreEqual(TEncoding.ANSI.GetString(TFile.ReadAllBytes(FFx.P('bytesold\' + Name + '.bin'))), TEncoding.ANSI.GetString(Written), False, Name);
   end;
-  Start('bytesnew', 'Bytes', ['-', FFx.P('bytesold')]);
-  Start('bytesold', 'Bytes', ['-', FFx.P('bytesnew')]);
+  StartProgram(FFx, 'bytesnew', 'Bytes', ['-', FFx.P('bytesold')]);
+  StartProgram(FFx, 'bytesold', 'Bytes', ['-', FFx.P('bytesnew')]);
 end;
 
 procedure TDLV270OrmBinSample.NothingInternal;

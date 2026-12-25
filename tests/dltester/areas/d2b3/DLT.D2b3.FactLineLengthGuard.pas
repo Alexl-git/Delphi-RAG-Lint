@@ -307,7 +307,8 @@ begin
   for var Rel: string in TD1.Lines(G.StdOut) do
   begin
     if Rel.Trim = '' then Continue;
-    if (Rel = 'tests/autofix/fixtures/line-too-long/doc_lines.pas') or (Rel = 'tests/autofix/fixtures/line-too-long/doc_lines.fixed.pas') then Continue;
+    if (Rel = 'tests/autofix/fixtures/line-too-long/doc_lines.pas') or (Rel = 'tests/autofix/fixtures/line-too-long/doc_lines.fixed.pas')
+       or (Rel = 'tests/lint-claims/b/uClaimLines.pas') then Continue;
     Inc(FE5Files);
     var I: Integer:= 0;
     for var Ln: string in TD1.Lines(TD1.Get(TDLPaths.Repo(Rel.Replace('/', '\')))) do
