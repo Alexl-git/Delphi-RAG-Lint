@@ -4445,7 +4445,12 @@ begin
   for CurField in FFieldList do
   begin
     if CurField.VAR_TYPE = STPicture then
-      pCode.Add(Format('      TBlobField(QRYLoad.Fields[%d]).SaveToStream(Obj.%s);', [I, CurField.GetCurrentFieldName]))
+    begin
+      { SaveToStream writes over the start of the stream: the rest of a longer old value would stay }
+      pCode.Add(Format('      Obj.%s.Size:= 0;', [CurField.GetCurrentFieldName]));
+      pCode.Add(Format('      TBlobField(QRYLoad.Fields[%d]).SaveToStream(Obj.%s);', [I, CurField.GetCurrentFieldName]));
+      pCode.Add(Format('      Obj.%s.Position:= 0;', [CurField.GetCurrentFieldName]));
+    end
     else if CurField.ISENUM then
     begin
       if (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') and (ExplicitEnumBytes(CurField.ENUMTYPE) <> '') then
@@ -6200,7 +6205,13 @@ begin
   for CurField in FFieldList do
   begin
     if CurField.VAR_TYPE = STPicture then
-      SectionCode.Add(Format('      TBlobField(QRYSave.Params[%d]).LoadFromStream(Obj.%s);', [I, CurField.GetCurrentFieldName]))
+    begin
+      { 2.7: a parameter is no TField -- the cast to TBlobField of 2.6 made Save fail with an access violation. An empty stream is
+        what Load makes of NULL }
+      if not CurField.NotNull then
+        SectionCode.Add(Format('      if Obj.%s.Size = 0 then QRYSave.Params[%d].Clear else', [CurField.GetCurrentFieldName, I]));
+      SectionCode.Add(Format('      QRYSave.Params[%0:d].LoadFromStream(Obj.%1:s, QRYSave.Params[%0:d].DataType);', [I, CurField.GetCurrentFieldName]));
+    end
     else if CurField.ISENUM and (EnumToStored(CurField) = '.ToInteger') then
       { 1.65 ORMT-A1 (E2b): a SMALLINT / INTEGER enumeration column takes its integer, as its row read does }
       SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.ToInteger ;', [I, ParamAccessor(CurField), CurField.GetCurrentFieldName]))
