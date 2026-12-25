@@ -633,6 +633,8 @@ end;
 const
   DIRECTIVE_OPEN      = #123'$';
   DIRECTIVE_FRAME_LEN = 3;
+  STAR_DIRECTIVE_OPEN      = '(*$'; // the same directive in its paren-asterisk spelling
+  STAR_DIRECTIVE_FRAME_LEN = 5;
 
 // Lane INC2: the long names of the switch directives {$IFOPT} can test, and
 // the letter each one sets ({$RANGECHECKS ON} = {$R+}). Parallel arrays.
@@ -1101,7 +1103,9 @@ begin
     begin
       // Lane INC2: a passthrough directive may be a compiler switch ({$R-}).
       if (Length(C.Value) > DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(DIRECTIVE_OPEN) and EffectivelyActive then
-        ApplySwitchText(Copy(C.Value, Length(DIRECTIVE_OPEN) + 1, Length(C.Value) - DIRECTIVE_FRAME_LEN), ASwitches);
+        ApplySwitchText(Copy(C.Value, Length(DIRECTIVE_OPEN) + 1, Length(C.Value) - DIRECTIVE_FRAME_LEN), ASwitches)
+      else if (Length(C.Value) > STAR_DIRECTIVE_FRAME_LEN) and C.Value.StartsWith(STAR_DIRECTIVE_OPEN) and EffectivelyActive then
+        ApplySwitchText(Copy(C.Value, Length(STAR_DIRECTIVE_OPEN) + 1, Length(C.Value) - STAR_DIRECTIVE_FRAME_LEN), ASwitches);
       // Lane INC3: only ACTIVE text declares anything an IF can see.
       if EffectivelyActive then ACtx.Scanner.Feed(C.Value);
       BlankifyOrEmit(C.SrcStart, C.SrcEnd);

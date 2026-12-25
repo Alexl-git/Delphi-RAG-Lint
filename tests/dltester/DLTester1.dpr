@@ -1322,6 +1322,8 @@ uses
   FeatureGen.RuleExamples in '..\..\src\tools\featuregen\FeatureGen.RuleExamples.pas',
   DLT.Area.V280examples28 in 'areas\v280examples28\DLT.Area.V280examples28.pas',
   DLT.V280examples28.Pairs in 'areas\v280examples28\DLT.V280examples28.Pairs.pas',
+  DLT.Area.V280inbox28 in 'areas\v280inbox28\DLT.Area.V280inbox28.pas',
+  DLT.V280inbox28.StarDirectives in 'areas\v280inbox28\DLT.V280inbox28.StarDirectives.pas',
   DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
   DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
