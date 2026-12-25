@@ -1,7 +1,7 @@
 unit DLT.T5cs4.V160Chartframe;
 
 /// <summary>Twin of tests\plugin\run_v160_chartframe.ps1: the 22 pure cases of tests\chartframe\ChartHostTests.Cases (ported verbatim apart from the fixture name and the t5cs4 category), linked in-process over src\delphi-plugin\DragLint.Plugin.ChartHost.pas -- the viewer host command line, the BUNDLE line, the WM_COPYDATA JSON both ways, tabs, exit codes.</summary>
-/// <remarks>25 tests: the 22 pure cases in-process, plus three checks of the runner's own steps run as a child build (TDLT5cs4ChartHostDriverTests): StubViewHost.dpr + ChartHostTests.dpr build with dcc64 (the 11 ChartHostTests.Driver cases, TChartHostPanel against the stub host, run inside that child exe -- 2 are real-host cases that report 'skipped' without a host exe, as in the runner), the child's summary is exit 0 with at least 33 passed and 0 failed, and no StubViewHost process is left. Category t5cs4.</remarks>
+/// <remarks>25 tests: the 22 pure cases in-process, plus three checks of the runner's own steps run as a child build (TDLT5cs4ChartHostDriverTests): StubViewHost.dpr + ChartHostTests.dpr build with dcc64 (the 13 ChartHostTests.Driver cases, TChartHostPanel against the stub host, run inside that child exe -- 3 of them against the built drag-lint-view.exe), the child's summary is exit 0 with at least 35 passed and 0 failed, and no StubViewHost process is left. Category t5cs4.</remarks>
 
 { DragLint.Plugin.ChartHost, the IDE-free half of the drag-lint Chart panel (1.60 CHARTFRAME): the host command line
   (CONTRACTS.md section 2), the BUNDLE line of an ask answer, the WM_COPYDATA JSON of section 2.1 both ways (as
@@ -44,7 +44,7 @@ type
     [Test] procedure OpenSourceMessageShape;
   end;
 
-  /// <summary>The runner's own steps: build the stub host and the DUnitX test exe with dcc64, run it (TChartHostPanel against StubViewHost.exe: the Driver cases), require the 33-test summary and no stub host left.</summary>
+  /// <summary>The runner's own steps: build the stub host and the DUnitX test exe with dcc64, run it (TChartHostPanel against StubViewHost.exe: the Driver cases), require the 35-test summary and no stub host left.</summary>
   [TestFixture]
   [Category('t5cs4')]
   TDLT5cs4ChartHostDriverTests = class
@@ -62,7 +62,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>The runner's compile step: stub host and test exe both build.</summary>
     [Test] procedure StubAndTestsBuild;
-    /// <summary>The runner's result steps: exit 0, summary with at least 33 passed and 0 failed.</summary>
+    /// <summary>The runner's result steps: exit 0, summary with at least 35 passed and 0 failed.</summary>
     [Test] procedure DriverCasesAllPass;
     /// <summary>The runner's last step: no StubViewHost process is left running.</summary>
     [Test] procedure NoStubHostLeft;
@@ -76,7 +76,9 @@ uses
   System.RegularExpressions,
   DLT.Paths,
   DLT.Process,
+  DLT.T4e.BuiltExes,
   DLT.Temp,
+  DRagLint.ViewHost.UserData,
   System.SysUtils
   , System.JSON
   , DragLint.Plugin.ChartHost
@@ -411,7 +413,8 @@ const
   DUNITX_LIB = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\lib\win64\release';  // dl:ok hardcoded-absolute-path@6be2 -- REVIEWED 2026-12-23 PS25-10: the runner's -U path for the DUnitX units
   BUILD_TIMEOUT_MS = 300000;
   RUN_TIMEOUT_MS = 300000;
-  MIN_PASSED = 34;  { the runner's pin: 22 pure + 11 driver cases, + 1 driver case of 2.7 }
+  MIN_PASSED = 35;  { the runner's pin: 22 pure + 11 driver cases, + 2 driver cases of 2.7 }
+  REAL_HOST_ENV = 'DRAGLINT_CHART_REAL_HOST';
 
 function CountStubHosts: Integer;
 begin
@@ -454,9 +457,16 @@ begin
   begin
     Exit;
   end;
-  Winapi.Windows.SetEnvironmentVariable('DRAGLINT_CHART_REAL_HOST', '');  { the real-host cases report 'skipped', as the runner without -HostExe }
+  { the real-host cases run the built viewer, in a WebView2 folder of the test }
+  var Host: string:= TPath.Combine(FWork, 'drag-lint-view.exe');
+  TFile.Copy(ViewHostExe, Host);
+  TFile.Copy(TDLPaths.Repo('third_party\webview2\x64\WebView2Loader.dll'), TPath.Combine(FWork, 'WebView2Loader.dll'));
+  Winapi.Windows.SetEnvironmentVariable(REAL_HOST_ENV, PChar(Host));
+  Winapi.Windows.SetEnvironmentVariable(ENV_VIEW_USER_DATA, PChar(TPath.Combine(FWork, 'webview2')));
   var Before: Integer:= CountStubHosts;
   var R: TDLProcResult:= TDLProcess.Run(Exe, [], FWork, RUN_TIMEOUT_MS);
+  Winapi.Windows.SetEnvironmentVariable(REAL_HOST_ENV, nil);
+  Winapi.Windows.SetEnvironmentVariable(ENV_VIEW_USER_DATA, nil);
   FRunCode:= R.ExitCode;
   FRunOut:= R.Both;
   FLeft:= CountStubHosts - Before;
@@ -477,9 +487,9 @@ end;
 
 procedure TDLT5cs4ChartHostDriverTests.DriverCasesAllPass;
 begin
-  Assert.AreEqual(0, FRunCode, 'ChartHostTests.exe exit code');
+  Assert.AreEqual(0, FRunCode, 'ChartHostTests.exe exit code: ' + FRunOut);
   var M: TMatch:= TRegEx.Match(FRunOut, '(\d+) passed, 0 failed');
-  Assert.IsTrue(M.Success, 'no pass/fail summary in the output');
+  Assert.IsTrue(M.Success, 'no pass/fail summary in the output: ' + FRunOut);
   Assert.IsTrue(StrToInt(M.Groups[1].Value) >= MIN_PASSED, 'only ' + M.Groups[1].Value + ' tests ran (expected ' + IntToStr(MIN_PASSED) + ')');
 end;
 
