@@ -594,6 +594,7 @@ uses
   , System.Math
   , System.IOUtils
   , DRagLint.Core.DirWalk
+  , DRagLint.Core.JsonFile
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- DRAG_HOME_DIR is the name of the project anchor folder (_D-RAG) that holds drag-lint-project.json; one definition keeps this path in step with the anchor lookup everywhere else
   , DRagLint.Project.OwnRoots
   ;
@@ -1091,7 +1092,7 @@ end;
 procedure TProjectSettings.WriteRoot(pLocal: Boolean);
 var
   Sb: TStringBuilder;
-  Target, Tmp: string;
+  Target: string;
   Existed: Boolean;
 begin
   Target:= FileFor(pLocal);
@@ -1101,10 +1102,7 @@ begin
     WriteJson(RootFor(pLocal), 0, Sb);
     Sb.Append(CRLF);
     CreateFolderIfMissing(ExtractFileDir(Target));
-    Tmp:= Target + '.tmp';
-    TFile.WriteAllText(Tmp, Sb.ToString, TEncoding.ASCII);
-    if Existed then TFile.Delete(Target);
-    TFile.Move(Tmp, Target);
+    WriteFileAtomic(Target, TEncoding.ASCII.GetBytes(Sb.ToString));
   finally
     Sb.Free;
   end;

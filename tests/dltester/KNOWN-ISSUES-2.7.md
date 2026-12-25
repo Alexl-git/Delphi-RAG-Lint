@@ -47,3 +47,11 @@ Classes as in KNOWN-ISSUES-2.5: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER.
 | Loading a NULL text or VARBINARY and saving it stores an empty value instead of NULL, as for every string column. | BYDESIGN | A decision on NULL semantics of the generated units. |
 | `repo ddl --none-record`: a none record whose own foreign key points to a parent without a none record gets no warning; phase 3 then fails and names the key. | DESIGN | Add a none record for that parent too. |
 | `repo regen-plan` and `repo regen-build` write no none records; only `repo ddl` does. | DESIGN | Run `repo ddl` for them. |
+
+## Carried to 2.8 (RACE27)
+
+| What | Class | Next step |
+|---|---|---|
+| The field repository commands and the GUI tools (dl-console, view host, URI handler, LSP switch, rule editor, field repository editor) still make folders with TDirectory.CreateDirectory / ForceDirectories: two processes that make the same new folder at the same moment can lose one of them. | DESIGN | Use CreateFolderIfMissing there too and add them to the `hyg` guard. |
+| A Paradox data module that is killed while it works in its short folder (only with a deep temp folder) leaves `dlpdx-*` under the local application data. | DESIGN | Sweep old `dlpdx-*` folders at the next open. |
+| t4e2 FeaturegenTests `a summary line (the runner did not crash)` with exit=-1 on a loaded machine: the program needs about 150 to 500 s for this one fixture and the tester ends a child after 600 s. Seen in a 4-shard run at full CPU; alone 197 of 197 (same sources, and on 9d0e3b2f5). | LOAD | Run the area alone; give this twin a longer limit. |

@@ -67,6 +67,11 @@ type
     /// <summary>No unit that parallel processes run makes a folder with TDirectory.CreateDirectory or ForceDirectories: both
     /// fail when another process creates a level at the same moment. DRagLint.Core.DirWalk is the one place that may.</summary>
     [Test] procedure NoRacyFolderCreationInParallelCode;
+    /// <summary>16 writers save one JSON file with WriteJsonFileAtomic at once: no save fails, the file is at no moment
+    /// missing, it parses afterwards and no temporary file stays.</summary>
+    [Test] procedure ParallelJsonSavesNeverLoseTheFile;
+    /// <summary>The same for the project settings file (16 TProjectSettings over one anchor, SetValue).</summary>
+    [Test] procedure ParallelSettingsSavesNeverLoseTheFile;
   end;
 
   /// <summary>A folder TDLWorkDir.Drop cannot delete is reported, never silent (1.66 TAILS166-D).</summary>
@@ -93,6 +98,9 @@ uses
   System.SyncObjs,
   System.IOUtils,
   System.RegularExpressions,
+  System.JSON,
+  DRagLint.Core.JsonFile,
+  DRagLint.Project.Settings,
   DRagLint.Core.DirWalk,
   DLT.Paths,
   DLT.Temp,
@@ -428,6 +436,117 @@ begin
     end;
   Assert.IsTrue(Length(Files) > MIN_FILES, 'the scan found the sources');
   Assert.AreEqual(0, Integer(Length(Hits)), Format('%d racy folder creations: %s', [Length(Hits), string.Join(' ', Hits)]));
+end;
+
+const
+  SAVE_THREADS = 16;
+  SAVES_PER_THREAD = 25;
+
+/// <summary>SAVE_THREADS threads released together each run pSave(thread, round) SAVES_PER_THREAD times, while one more
+/// thread looks whether pTarget is there; then asserts no save raised, pTarget was never missing, is a JSON object and
+/// has no temporary file beside it.</summary>
+procedure RaceSaves(const pTarget: string; const pSave: TProc<Integer, Integer>);
+begin
+  var Errors: TArray<string>:= nil;
+  var Missing: Integer:= 0;
+  var Done: Boolean:= False;
+  var Lock: TObject:= TObject.Create;
+  var Go: TEvent:= TEvent.Create(nil, True, False, '');
+  var Threads: TArray<TThread>:= nil;
+  var Watch: TThread:= nil;
+  var Save: TProc<Integer, Integer>:= pSave;
+  var Target: string:= pTarget;
+  try
+    var MakeWriter: TFunc<Integer, TThread>:= function(pIndex: Integer): TThread
+      begin
+        Result:= TThread.CreateAnonymousThread(procedure
+          begin
+            Go.WaitFor(INFINITE);
+            for var R: Integer:= 1 to SAVES_PER_THREAD do
+              try
+                Save(pIndex, R);
+              except  // dl:ok try-except-swallowed@959e -- REVIEWED 2026-12-24 RACE27: not swallowed: the text is recorded and asserted empty
+                on E: Exception do
+                begin
+                  TMonitor.Enter(Lock);
+                  try
+                    Errors:= Errors + [E.ClassName + ': ' + E.Message];
+                  finally
+                    TMonitor.Exit(Lock);
+                  end;
+                end;
+              end;
+          end);
+        Result.FreeOnTerminate:= False;
+      end;
+    for var I: Integer:= 0 to SAVE_THREADS - 1 do Threads:= Threads + [MakeWriter(I)];
+    Watch:= TThread.CreateAnonymousThread(procedure
+      begin
+        try
+          while not Done do
+            if not TFile.Exists(Target) then AtomicIncrement(Missing);
+        except
+          on E: Exception do Errors:= Errors + ['watcher: ' + E.ClassName + ': ' + E.Message];  { read after WaitFor, asserted empty }
+        end;
+      end);
+    Watch.FreeOnTerminate:= False;
+    for var T: TThread in Threads do T.Start;
+    Watch.Start;
+    Go.SetEvent;
+    for var T: TThread in Threads do T.WaitFor;
+    Done:= True;
+    Watch.WaitFor;
+  finally
+    for var T: TThread in Threads do T.Free;
+    Watch.Free;
+    Go.Free;
+    Lock.Free;
+  end;
+  Assert.AreEqual(0, Integer(Length(Errors)), Format('%d of %d saves raised; first: %s',
+    [Length(Errors), SAVE_THREADS * SAVES_PER_THREAD, if Length(Errors) > 0 then Errors[0] else '']));
+  Assert.AreEqual(0, Missing, 'moments at which the file did not exist');
+  var V: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pTarget));
+  try
+    Assert.IsTrue(V is TJSONObject, 'the file is a whole JSON object');
+  finally
+    V.Free;
+  end;
+  Assert.AreEqual(0, Integer(Length(TDirectory.GetFiles(ExtractFilePath(pTarget), '*.tmp'))), 'temporary files left');
+end;
+
+procedure THygEnsureDirTests.ParallelJsonSavesNeverLoseTheFile;
+begin
+  var Target: string:= TPath.Combine(TDLTemp.NewTestDir('HygTemp', 'jsonsave'), 'doc.json');
+  TFile.WriteAllText(Target, '{}');
+  RaceSaves(Target, procedure(pThread, pRound: Integer)
+    begin
+      var O: TJSONObject:= TJSONObject.Create;
+      try
+        O.AddPair('writer', TJSONNumber.Create(pThread * SAVES_PER_THREAD + pRound));
+        WriteJsonFileAtomic(Target, O);
+      finally
+        O.Free;
+      end;
+    end);
+end;
+
+procedure THygEnsureDirTests.ParallelSettingsSavesNeverLoseTheFile;
+begin
+  var Anchor: string:= TDLTemp.NewTestDir('HygTemp', 'setsave');
+  var Stores: TArray<TProjectSettings>:= nil;
+  try
+    Stores:= [TProjectSettings.Create(Anchor)];
+    Stores[0].SetValue('reportsDir', 'start', False);
+    while Length(Stores) < SAVE_THREADS do Stores:= Stores + [TProjectSettings.Create(Anchor)];
+    var Target: string:= TPath.Combine(Anchor, '_D-RAG\drag-lint-project.json');
+    Assert.IsTrue(TFile.Exists(Target), 'the settings file of the first save');
+    RaceSaves(Target, procedure(pThread, pRound: Integer)
+      begin
+        Stores[pThread].SetValue('reportsDir', Format('r%d-%d', [pThread, pRound]), False);
+      end);
+  finally
+    for var S: TProjectSettings in Stores do S.Free;
+  end;
 end;
 
 procedure THygUndeletedTests.DropReportsHeldFolder;

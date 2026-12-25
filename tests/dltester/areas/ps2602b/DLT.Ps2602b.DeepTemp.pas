@@ -42,7 +42,7 @@ const
 begin
   Result:= pBase;
   while pLen - Length(Result) > PART + 1 do
-    Result:= Result + '\' + StringOfChar('a', PART);  // dl:ok concat-in-loop -- REVIEWED 2026-12-24 RACE27: a handful of path levels
+    Result:= Result + '\' + StringOfChar('a', PART);  // dl:ok concat-in-loop@2b23 -- REVIEWED 2026-12-24 RACE27: a handful of path levels
   Result:= Result + '\' + StringOfChar('b', pLen - Length(Result) - 1);
   TDirectory.CreateDirectory(Result);
 end;
@@ -75,7 +75,7 @@ begin
     var Deep: string:= DeepDir(Work, DEEP_LEN);
     var Before: Integer:= ShortFolders;
     var Run: TPdxRun:= TPdxRun.Create(Module.Path, Work, [TPdx.Hello,
-      TPdx.Open('{"directory":' + TPdx.Quote(Data) + '}', 'deep', Deep), '{"t":"list-tables"}', '{"t":"close"}']);  // dl:ok path-traversal -- REVIEWED 2026-12-24 RACE27: a JSON message; its paths are the test's own scratch folders
+      TPdx.Open('{"directory":' + TPdx.Quote(Data) + '}', 'deep', Deep), '{"t":"list-tables"}', '{"t":"close"}']);  // dl:ok path-traversal@0490 -- REVIEWED 2026-12-24 RACE27: a JSON message; its paths are the test's own scratch folders
     try
       Assert.IsTrue(Assigned(Run.Msg('opened')) and Assigned(Run.Msg('tables')), Run.Dump);
     finally

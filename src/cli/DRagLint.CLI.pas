@@ -33576,7 +33576,7 @@ begin
     TFile.SetAttributes(Path, []);
   end;
 
-  if TFile.Exists(Path + '.tmp') then
+  if Length(TDirectory.GetFiles(ExtractFilePath(Path), ExtractFileName(Path) + '.*.tmp')) > 0 then
     begin Writeln('SAVEATOMIC-FAIL: leftover .tmp file after a failed save'); Exit; end;
 
   After:= TFile.ReadAllText(Path);
