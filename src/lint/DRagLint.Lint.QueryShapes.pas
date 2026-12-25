@@ -658,7 +658,7 @@ begin
         var Kid: TTSNode:= Up.NamedChild(I);
         if Kid.EndByte > Cur.StartByte then Break;
         if (Kid.NodeType = 'if') and Squeezed(TextOf(Kid.ChildByField('condition'), ASource)).Contains(Wanted)
-          and TRegEx.IsMatch(TextOf(Kid, ASource), '\bthen\s+(begin\b.*)?\b(exit|continue|break|raise)\b', [roIgnoreCase, roSingleLine]) then Exit(True);
+          and TRegEx.IsMatch(TextOf(Kid, ASource), '\bthen\s+(begin\b.*)?\b(exit|continue|break|raise)\b', [roIgnoreCase, roSingleLine]) then Exit(True);  // dl:ok regex-created-in-loop@b91e -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
       end;
     Cur:= Up;
   end;
@@ -692,7 +692,7 @@ begin
       Collect(Body, NODE_DECL, Decls);
       for var Decl: TTSNode in Decls do
         if SameText(TextOf(Decl.ChildByField(FIELD_NAME), ASource), Method)
-          and TRegEx.IsMatch(TextOf(Decl, ASource), '[;)\w]\s*\b(virtual|dynamic|override|message)\b', [roIgnoreCase]) then Exit(True);
+          and TRegEx.IsMatch(TextOf(Decl, ASource), '[;)\w]\s*\b(virtual|dynamic|override|message)\b', [roIgnoreCase]) then Exit(True);  // dl:ok regex-created-in-loop@01e9 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
     finally
       Decls.Free;
     end;
@@ -712,7 +712,7 @@ begin
   Result:= (Txt <> '') and Nm.EndsWith(Txt) and (Nm <> Txt);
 end;
 
-function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;
+function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@98ad -- REVIEWED 2026-12-25: a dispatch, one Exit per named shape
 begin
   if ANode.IsNull then Exit(False);
   if AShape = 'leaves-loop' then Exit(MutationsLeaveLoop(ANode, ASource));

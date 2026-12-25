@@ -6544,6 +6544,21 @@ var
   { AFree stands in the except part of a try whose try part frees the variable once, as its last statement: when that
     free has run, nothing is left in the try part that could raise into the except part. }
   function FreedOnlyLastInTry(const AFree: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; AVar: Integer): Boolean;
+
+    { Does the last statement of APart free AVar, and no statement before it? }
+    function OnlyLastFrees(const APart: TTSNode): Boolean;
+    begin
+      var Last: TTSNode := Default(TTSNode);
+      var Kind: TFreeKind;
+      for var K: Integer := 0 to APart.NamedChildCount - 1 do
+        if APart.NamedChild(K).NodeType <> 'comment' then
+        begin
+          if (not Last.IsNull) and (DetectFreedVarKind(Last, ASrc, AVars, Kind) = AVar) then Exit(False);
+          Last := APart.NamedChild(K);
+        end;
+      Result := (not Last.IsNull) and (DetectFreedVarKind(Last, ASrc, AVars, Kind) = AVar);
+    end;
+
   begin
     Result := False;
     var Child: TTSNode := AFree;
@@ -6556,19 +6571,7 @@ var
         var InExcept: Boolean := False;
         for var K: Integer := 0 to Up.ChildCount - 1 do
           if (Up.Child(K).NodeType = 'kExcept') and (Child.StartByte >= Up.Child(K).EndByte) then InExcept := True;
-        if InExcept and not Part.IsNull then
-        begin
-          var Last: TTSNode := Default(TTSNode);
-          for var K: Integer := 0 to Part.NamedChildCount - 1 do
-            if Part.NamedChild(K).NodeType <> 'comment' then
-            begin
-              var Kind: TFreeKind;
-              if (not Last.IsNull) and (DetectFreedVarKind(Last, ASrc, AVars, Kind) = AVar) then Exit(False);
-              Last := Part.NamedChild(K);
-            end;
-          var LastKind: TFreeKind;
-          Exit((not Last.IsNull) and (DetectFreedVarKind(Last, ASrc, AVars, LastKind) = AVar));
-        end;
+        if InExcept and not Part.IsNull then Exit(OnlyLastFrees(Part));
       end;
       Child := Up;
       Up := Up.Parent;

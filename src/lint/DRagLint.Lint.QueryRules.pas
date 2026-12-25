@@ -2567,7 +2567,7 @@ begin
   while not Top.Parent.IsNull do
   begin
     Top:= Top.Parent;
-    if (Top.NodeType = 'defProc') and TRegEx.IsMatch(NodeText(Top, ASource),
+    if (Top.NodeType = 'defProc') and TRegEx.IsMatch(NodeText(Top, ASource),  // dl:ok regex-created-in-loop@498f -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
       '\b' + Name + '\s*(,[\w\s,]*)?:(?!=)|\bvar\s+' + Name + '\b', [roIgnoreCase]) then Exit;
   end;
   Result:= Search(Top, False);

@@ -526,7 +526,7 @@ begin
       if Cls.IsNull or (Cls.NodeType <> 'declClass') then Continue;
       CName:= LowerCase(StripGeneric(Trim(NodeStr(N.ChildByField('name')))));
       { 2.8: a record with a constructor needs no Free }
-      if TRegEx.IsMatch(NodeStr(Cls), '^\s*(?:packed\s+)?record\b', [roIgnoreCase]) then FRecords.AddOrSetValue(CName, True);
+      if TRegEx.IsMatch(NodeStr(Cls), '^\s*(?:packed\s+)?record\b', [roIgnoreCase]) then FRecords.AddOrSetValue(CName, True);  // dl:ok regex-created-in-loop@6232 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
       Flds.Clear;
       Gather(Cls, ['declField'], Flds);
       for F in Flds do

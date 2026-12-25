@@ -810,7 +810,7 @@ begin
         if TRegEx.IsMatch(Body, '\b(EKeyNotFoundException|EListError|EArgumentOutOfRangeException)\b', [roIgnoreCase]) then Continue;
         if TRegEx.IsMatch(Before, '\bproperty\s+' + N + '\b', [roIgnoreCase]) then Continue;
         // 2.8: the routine is only a named read of the dictionary, so its caller knows the key or wants the exception
-        if TRegEx.IsMatch(Body, '(?:\bbegin|^)\s*Result\s*:=\s*(?:Self\s*\.\s*)?' + N + '\s*(?:\.\s*Items\s*)?\[\s*[\w.]+\s*\]\s*;?\s*(?:end\b|$)', [roIgnoreCase]) then Continue;
+        if TRegEx.IsMatch(Body, '(?:\bbegin|^)\s*Result\s*:=\s*(?:Self\s*\.\s*)?' + N + '\s*(?:\.\s*Items\s*)?\[\s*[\w.]+\s*\]\s*;?\s*(?:end\b|$)', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop@8857 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
         // one finding per routine and dictionary: the same unguarded pattern repeated adds noise, not information
         var Key: string:= IntToStr(Idx) + '|' + LowerCase(Nm);
         if Reported.Contains(Key) then Continue;

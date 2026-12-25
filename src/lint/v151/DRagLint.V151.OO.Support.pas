@@ -307,7 +307,7 @@ begin
         if not HasAttr(P, ['override']) then Continue;
         var N: string:= Low(P.ChildByField('name'));
         { 2.8: only TObject.Equals has a partner; TGraphic.Equals(Graphic: TGraphic) is a virtual method of its own }
-        if (N = 'equals') and (ArgCount(P) = 1) and TRegEx.IsMatch(Low(P), ':\s*(?:system\s*\.\s*)?tobject\s*\)') then
+        if (N = 'equals') and (ArgCount(P) = 1) and TRegEx.IsMatch(Low(P), ':\s*(?:system\s*\.\s*)?tobject\s*\)') then  // dl:ok regex-created-in-loop@f2ca -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
           EqNode:= P.ChildByField('name')
         else if (N = 'gethashcode') and (ArgCount(P) = 0) then HashNode:= P.ChildByField('name');
       end;

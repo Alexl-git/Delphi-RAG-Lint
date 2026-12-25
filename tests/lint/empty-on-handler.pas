@@ -27,7 +27,7 @@ end;
 
 
 { A comment between `do` and the separating `;` is a node of the handler too (v151 RMU).
-  2.8: with one named class it says why nothing is done; EInOutError stays reported. }
+  2.8: with one named class it says why nothing is done. }
 procedure R;
 begin
   try

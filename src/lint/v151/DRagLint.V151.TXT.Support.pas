@@ -230,7 +230,7 @@ const
   HEAD_SIZE = 512;
 begin
   Result:= SameText(ExtractFileExt(AFilePath), '.dfm') and
-    (Pos(MARK, TEncoding.ANSI.GetString(AUtf8, 0, if Length(AUtf8) < HEAD_SIZE then Length(AUtf8) else HEAD_SIZE)) > 0) and
+    TEncoding.ANSI.GetString(AUtf8, 0, if Length(AUtf8) < HEAD_SIZE then Length(AUtf8) else HEAD_SIZE).Contains(MARK) and
     (Length(AUtf8) > 0) and not CharInSet(Char(AUtf8[0]), ['o', 'O', 'i', 'I', ' ']);
 end;
 

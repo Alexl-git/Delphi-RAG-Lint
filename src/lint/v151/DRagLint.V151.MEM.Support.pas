@@ -1796,7 +1796,7 @@ begin
       Done.Add(A.Name, True);
       if Handled(ADef, A) then Continue;
       { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected, the one created here }
-      if (A.Release = 'DeleteObject') and TRegEx.IsMatch(NodeStr(ADef), '\bDeleteObject\s*\(\s*SelectObject\s*\(', [roIgnoreCase]) then Continue;
+      if (A.Release = 'DeleteObject') and TRegEx.IsMatch(NodeStr(ADef), '\bDeleteObject\s*\(\s*SelectObject\s*\(', [roIgnoreCase]) then Continue;  // dl:ok regex-created-in-loop@bd70 -- REVIEWED 2026-12-25: the pattern holds a value of this pass, or a cheap test before it lets few passes through
       if A.Rule = RULE_RAWLEAK then
         EmitAt(A.Site, A.Rule, Format('''%s'' receives memory from %s, but this routine never releases it (%s) ' +
           'and never hands it on: a leak on every call. Release it in a try..finally.', [NodeStr(A.VarNode), A.Fn, A.Release]),

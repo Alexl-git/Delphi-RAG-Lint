@@ -2533,7 +2533,7 @@ var
     var FromLibrary: TArray<TSymbol>:= nil;
     for var OpenName: string in Open do
     begin
-      if TRegEx.IsMatch(OpenName, '(?:^|\.)I[A-Z]\w*$') then Continue;
+      if TRegEx.IsMatch(OpenName, '(?:^|\.)I[A-Z]\w*$') then Continue;  // dl:ok regex-created-in-loop@d0c8 -- REVIEWED 2026-12-25: a class has a handful of open ancestors
       var LibClass: TSymbol;
       if AIsLib or not IsLibraryClass(Copy(OpenName, LastDelimiter('.', OpenName) + 1, MaxInt), ASym.FileId, LibClass) then Exit(nil);
       FromLibrary:= FromLibrary + [LibClass];

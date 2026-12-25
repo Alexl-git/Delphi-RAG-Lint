@@ -248,7 +248,7 @@ const
   RULE_TYPEMISM  = 'dfm-control-field-type-mismatch';
   RULE_REQUIRED  = 'dfm-required-field-without-control';  // dl:ok duplicate-global-decl@ca32 -- v167 LOOPZERO-DL: RULE_REQUIRED is a per-rule-family constant: each lane support unit names its own rule id
   RULE_DISALLOW  = 'disallowed-dfm-property';
-  RULE_CREDENTIAL = 'dfm-hardcoded-credential';
+  RULE_CREDENTIAL = 'dfm-hardcoded-credential';  // dl:ok hardcoded-credential@65ed -- REVIEWED 2026-12-25: the id of a rule, no secret
   /// <summary>First bytes of a binary form file; such a file is not read.</summary>
   BINARY_FORM_MAGIC = 'TPF0';
 
@@ -567,7 +567,7 @@ end;
 function KindMismatch(AField: TFldKind; ACtl: TCtlKind): Boolean;
 begin
   case AField of
-    fkBlob:            Result:= not (ACtl in [ckImage, ckMemo]); { a TBlobField holds text as well }
+    fkBlob:            Result:= ACtl not in [ckImage, ckMemo]; { a TBlobField holds text as well }
     fkGraphic:         Result:= ACtl <> ckImage;
     fkBool:            Result:= ACtl in [ckEdit, ckNumeric, ckDate, ckImage, ckMemo];
     fkNum:             Result:= ACtl in [ckImage, ckDate];
