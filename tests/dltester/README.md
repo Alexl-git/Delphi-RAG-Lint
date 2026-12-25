@@ -73,7 +73,7 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
 
 `areas\selftest\DLT.SelfTest.AreaReg.pas` (category selftest): an area folder that declares a fixture must have its `DLT.Area.*` unit listed in `DLTester1.dpr`; every fixture unit of an area folder must be named in its area unit; and in a full run (no filter, exe mode) every area folder must have run at least one test, unless `AREAREG-ALLOW.tsv` lists it with a reason. Without these a folder or fixture that is not wired in is silently found 0 times. Data-only folders (PARITY.tsv ...) are not areas.
 
-**Test projects.** `areas\v280testprojects` compiles every tracked test `.dpr` / `.dpk` (below a `tests` folder, fixtures and areas excluded) with all source folders on the unit path. A project that cannot compile there needs a line `project<TAB>reason` in its `NOT-BUILT.tsv`; a listed one that compiles again fails too.
+**Test projects.** `areas\v280testprojects` compiles every tracked test `.dpr` / `.dpk` (below a `tests` folder, fixtures and areas excluded) with all source folders on the unit path. A project that cannot compile there needs a line `project<TAB>reason` in its `NOT-BUILT.tsv`; a listed one that compiles again fails too. The same area (`UnitLists`) requires every program and package outside fixture data to list, in its `.dpr` / `.dpk` (and in a `.dproj` that lists units), every repository unit it reaches through uses; exceptions: `UNITS-ALLOW.tsv`. It reads text only and counts every conditional branch. `tests\battery.bat unit-lists --apply` writes the missing entries (same code, `common\DLT.UnitLists.pas`), so after a merge that conflicts in unit lists take either side and run it again.
 
 ## The lists of check names
 

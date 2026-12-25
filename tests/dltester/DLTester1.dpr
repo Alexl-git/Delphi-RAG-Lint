@@ -52,6 +52,7 @@ uses
   DLT.RunLogger in 'common\DLT.RunLogger.pas',
   DLT.NameFilter in 'common\DLT.NameFilter.pas',
   DLT.RunFilter in 'common\DLT.RunFilter.pas',
+  DLT.UnitLists in 'common\DLT.UnitLists.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
   DLT.Area.Ported in 'areas\ported\DLT.Area.Ported.pas',

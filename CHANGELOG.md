@@ -12,6 +12,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Repository
 - The test programs `ExtractMethodTests`, `RuleCatalogTests` and `SarifTests` are removed; each of their checks is a test of DLTester area `t5cs2`.
+- Every program and package now lists every repository unit it uses; area `v280testprojects` checks it (exceptions with a reason in `UNITS-ALLOW.tsv`).
 ## v2.7.0 -- unreleased
 
 Extraction and resolution both change in 2.7: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
