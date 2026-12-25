@@ -114,7 +114,8 @@ const
     'gehalt', 'balance', 'saldo', 'money', 'geld', 'wage', 'lohn', 'fee', 'gebuehr', 'invoice', 'rechnung',
     'vat', 'mwst', 'tax', 'steuer', 'revenue', 'umsatz', 'discount', 'rabatt', 'skonto', 'payment', 'zahlung',
     'currency');
-  NOT_MONEY_TOKENS: array[0..16] of string = ('percent', 'pct', 'prozent', 'rate', 'factor', 'faktor',
+  { x .. sat: the amount of a drawing on an axis or of a colour part; estimated: the cost unit of a query plan (PREC28-B) }
+  NOT_MONEY_TOKENS: array[0..27] of string = ('x', 'y', 'z', 'ax', 'ay', 'az', 'as', 'al', 'hue', 'sat', 'estimated', 'percent', 'pct', 'prozent', 'rate', 'factor', 'faktor',
     'ratio', 'count', 'anzahl', 'index', 'id', 'nr', 'number', 'type', 'scale', 'zoom', 'blur');
   FLOAT_TYPES: array[0..5] of string = ('double', 'single', 'extended', 'real', 'real48', 'comp');
   SAFE_CONVENTIONS: array[0..4] of string = ('stdcall', 'cdecl', 'safecall', 'winapi', 'pascal');
