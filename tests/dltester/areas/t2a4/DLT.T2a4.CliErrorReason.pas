@@ -2,7 +2,7 @@ unit DLT.T2a4.CliErrorReason;
 
 /// <summary>Every ambiguous CLI exit also says WHY (owner ruling 2026-10-25, A14): unknown-verb (exit 2), unknown-flag
 /// (exit 3) and stale-index (exit 3, also for `ask` and `compare`) each carry an `error[reason]:` stderr line, or with
-/// --json a JSON object on stderr and (2.8) a drag-lint/cli-error/1 document on stdout; valid calls carry no reason (positive controls).</summary>
+/// --json a JSON object on stderr with stdout empty; valid calls carry no reason (positive controls).</summary>
 /// <remarks>Twin of tests\autotest\run_cli_error_reason.ps1 (17 checks -> 17 tests, same expectations; fixtures
 /// tests\fixtures\menutree and tests\fixtures\compare-verb). The ask / compare calls set DRAGLINT_ASK_REPORT to a missing
 /// script (restored after), so no PowerShell fallback can answer instead of the engine. Category t2a4.</remarks>
@@ -36,17 +36,17 @@ type
     [Test] procedure ControlVersion;
     /// <summary>unknown verb, text: exit 2, error[unknown-verb]: first token.</summary>
     [Test] procedure UnknownVerbText;
-    /// <summary>unknown verb, --json: exit 2, JSON error=unknown-verb verb=..., stdout one cli-error document.</summary>
+    /// <summary>unknown verb, --json: exit 2, JSON error=unknown-verb verb=..., stdout empty.</summary>
     [Test] procedure UnknownVerbJson;
     /// <summary>unknown flag, text: exit 3, error[unknown-flag]: first token.</summary>
     [Test] procedure UnknownFlagText;
-    /// <summary>unknown flag, --json: exit 3, JSON error=unknown-flag flag=..., stdout one cli-error document.</summary>
+    /// <summary>unknown flag, --json: exit 3, JSON error=unknown-flag flag=..., stdout empty.</summary>
     [Test] procedure UnknownFlagJson;
     /// <summary>control: menu-tree on a fresh index exits 0, no reason.</summary>
     [Test] procedure ControlMenuTreeFresh;
     /// <summary>stale index, text: exit 3, error[stale-index]: first token.</summary>
     [Test] procedure StaleIndexText;
-    /// <summary>stale index, --json: exit 3, JSON error=stale-index, stdout one cli-error document.</summary>
+    /// <summary>stale index, --json: exit 3, JSON error=stale-index, stdout empty.</summary>
     [Test] procedure StaleIndexJson;
     /// <summary>control: ask on a fresh index exits 0, no error[ token.</summary>
     [Test] procedure ControlAskFresh;
@@ -156,17 +156,11 @@ begin
   Assert.IsTrue((FVerbText.ExitCode = EXIT_USAGE) and TT2a.Matches(FVerbText.StdErr, '^error\[unknown-verb\]: .*nosuchverb-a14'), 'exit=' + FVerbText.ExitCode.ToString + ' ' + FVerbText.StdErr);
 end;
 
-{ 2.8 JSON28: under --json stdout is one drag-lint/cli-error/1 document naming the same reason (before: empty). }
-function IsErrorDocument(const pStdOut, pReason: string): Boolean;
-begin
-  Result:= pStdOut.Trim.StartsWith('{"schema":"drag-lint/cli-error/1"') and pStdOut.Contains('"error":"' + pReason + '"');
-end;
-
 procedure TDLT2a4CliErrorReasonTest.UnknownVerbJson;
 begin
   var J: TJSONObject:= ErrObj(FVerbJson.StdErr);
   Assert.IsTrue((FVerbJson.ExitCode = EXIT_USAGE) and (J <> nil) and (TT2a.Str(J, 'error') = 'unknown-verb') and (TT2a.Str(J, 'verb') = 'nosuchverb-a14') and
-    IsErrorDocument(FVerbJson.StdOut, 'unknown-verb'), 'exit=' + FVerbJson.ExitCode.ToString + ' ' + FVerbJson.StdErr);
+    (FVerbJson.StdOut.Trim = ''), 'exit=' + FVerbJson.ExitCode.ToString + ' ' + FVerbJson.StdErr);
 end;
 
 procedure TDLT2a4CliErrorReasonTest.UnknownFlagText;
@@ -178,7 +172,7 @@ procedure TDLT2a4CliErrorReasonTest.UnknownFlagJson;
 begin
   var J: TJSONObject:= ErrObj(FFlagJson.StdErr);
   Assert.IsTrue((FFlagJson.ExitCode = EXIT_FATAL) and (J <> nil) and (TT2a.Str(J, 'error') = 'unknown-flag') and (TT2a.Str(J, 'flag') = '--no-such-flag-a14') and
-    IsErrorDocument(FFlagJson.StdOut, 'unknown-flag'), 'exit=' + FFlagJson.ExitCode.ToString + ' ' + FFlagJson.StdErr);
+    (FFlagJson.StdOut.Trim = ''), 'exit=' + FFlagJson.ExitCode.ToString + ' ' + FFlagJson.StdErr);
 end;
 
 procedure TDLT2a4CliErrorReasonTest.ControlMenuTreeFresh;
@@ -194,7 +188,7 @@ end;
 procedure TDLT2a4CliErrorReasonTest.StaleIndexJson;
 begin
   var J: TJSONObject:= ErrObj(FMtStaleJson.StdErr);
-  Assert.IsTrue((FMtStaleJson.ExitCode = EXIT_FATAL) and (J <> nil) and (TT2a.Str(J, 'error') = 'stale-index') and IsErrorDocument(FMtStaleJson.StdOut, 'stale-index'),
+  Assert.IsTrue((FMtStaleJson.ExitCode = EXIT_FATAL) and (J <> nil) and (TT2a.Str(J, 'error') = 'stale-index') and (FMtStaleJson.StdOut.Trim = ''),
     'exit=' + FMtStaleJson.ExitCode.ToString + ' ' + FMtStaleJson.StdErr);
 end;
 

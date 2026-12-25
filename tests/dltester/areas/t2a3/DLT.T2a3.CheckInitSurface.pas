@@ -1,7 +1,7 @@
 unit DLT.T2a3.CheckInitSurface;
 
 /// <summary>`check-init`: the verb surface and the answer contract (lane HBSKEL, 1.52): usage errors exit 2 with
-/// stderr and (2.8) a cli-error document on stdout, a valid question answers exit 0/1 with ONE JSON document carrying every top-level key of
+/// stderr and EMPTY stdout, a valid question answers exit 0/1 with ONE JSON document carrying every top-level key of
 /// spec 2.1, --at is echoed as the judged use with reason codes from the closed list, the text output has the
 /// verdict / target / limits lines (and `roots` only with --explain), and three controls fail on a broken input.</summary>
 /// <remarks>Twin of tests\autotest\run_check_init_surface.ps1 (38 checks -> 38 tests, same expectations; the seven
@@ -47,7 +47,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>The index exits 0.</summary>
     [Test] procedure IndexExitsZero;
-    /// <summary>A: seven usage errors exit 2, message on stderr, one cli-error document on stdout.</summary>
+    /// <summary>A: seven usage errors exit 2, message on stderr, nothing on stdout.</summary>
     /// <param name="pCase">Index of the usage case.</param>
     [Test]
     [TestCase('no target and no --at', '0')]
@@ -257,12 +257,6 @@ begin
   Assert.AreEqual(0, FIndexCode, 'index exit');
 end;
 
-{ 2.8 JSON28: under --json a refused run writes one drag-lint/cli-error/1 document (before: nothing). }
-function IsErrorDocument(const pStdOut: string): Boolean;
-begin
-  Result:= pStdOut.Trim.StartsWith('{"schema":"drag-lint/cli-error/1"');
-end;
-
 procedure TDLT2a3CheckInitSurfaceTest.UsageErrorExitsTwo(pCase: Integer);
 var
   O, E: string;
@@ -274,7 +268,7 @@ begin
     ['HbCfg.GCount', '--at', 'HbCfg.pas:x:3', '--db', FDb, '--json'], ['HbCfg.GCount', '--max-routines', '-5', '--db', FDb, '--json'],
     ['HbCfg.GCount', '--max-routines', 'many', '--db', FDb, '--json']];
   Code:= RunVerb(Cases[pCase], O, E);
-  Assert.IsTrue((Code = 2) and (E.Trim <> '') and IsErrorDocument(O), Format('exit=%d out=[%s] err=[%s]', [Code, O, E.Trim]));
+  Assert.IsTrue((Code = 2) and (E.Trim <> '') and (O.Trim = ''), Format('exit=%d out=[%s] err=[%s]', [Code, O, E.Trim]));
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.UsageNoDbResolvesExitsTwo;
@@ -282,7 +276,7 @@ var
   O, E: string;
 begin
   var Code: Integer:= RunVerb(['HbCfg.GCount', '--json'], O, E);
-  Assert.IsTrue((Code = 2) and IsErrorDocument(O), Format('exit=%d err=[%s]', [Code, E.Trim]));
+  Assert.IsTrue((Code = 2) and (O.Trim = ''), Format('exit=%d err=[%s]', [Code, E.Trim]));
 end;
 
 procedure TDLT2a3CheckInitSurfaceTest.AnswerExitIsZeroOrOne;

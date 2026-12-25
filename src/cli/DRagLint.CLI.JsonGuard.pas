@@ -1,14 +1,15 @@
 unit DRagLint.CLI.JsonGuard;
 
-{ 2.8 JSON28: under --json (also --preview-json, --format json|sarif) stdout is exactly one JSON document, whatever the verb
-  does. The one place that holds it: stdout is kept in a temporary file until the command ends.
+{ 2.8 JSON28: under --json (also --preview-json, --format json|sarif) an answering run's stdout is exactly one JSON
+  document, whatever the verb does. The one place that holds it: stdout is kept in a temporary file until the command ends.
     * it is one document           -> written as it is;
     * lines for a person around it -> the lines go to stderr, the document to stdout;
     * no document, exit 0 or 1     -> drag-lint/not-found/1 when the verb said on stderr why it has no answer (the
       answer of "nothing found"), else drag-lint/cli-result/1 with the lines in "lines";
-    * no document, exit 2 and up   -> drag-lint/cli-error/1 (a usage error, a refusal, a fatal).
-  The two fallback documents are a safety net for errors: a verb that answers must write its own document, and the test
-  (area v280json28) fails an answering run that got one of them. }
+    * no document, exit 2 and up   -> a usage error, a refusal, a fatal: the lines go to stderr and stdout stays EMPTY,
+      as in 2.7. A verb that writes its own document with such an exit code keeps it (the rows above).
+  cli-result is a safety net: a verb that answers must write its own document, and the test (area v280json28) fails an
+  answering run that got it. }
 
 interface
 
@@ -17,7 +18,7 @@ interface
 /// InstallOutputEncoding and before anything is written; EndJsonGuard must follow in every case.</remarks>
 procedure BeginJsonGuard;
 
-/// <summary>Writes the held stdout as one JSON document and gives stdout back.</summary>
+/// <summary>Writes the held stdout -- one JSON document, or nothing for a refused run -- and gives stdout back.</summary>
 /// <param name="pCode">The command's exit code.</param>
 /// <returns>pCode, or 3 when stdout was closed by its reader.</returns>
 /// <remarks>Harmless without BeginJsonGuard. Call after EndReadWatch, which writes into the held stdout.</remarks>
@@ -36,9 +37,7 @@ uses
 
 const
   HELD_BUFFER   = 65536;
-  EXIT_REFUSED  = 2;
   EXIT_FATAL    = 3;
-  SCHEMA_ERROR  = 'drag-lint/cli-error/1';
   SCHEMA_RESULT = 'drag-lint/cli-result/1';
   SCHEMA_NOT_FOUND = 'drag-lint/not-found/1';
 
@@ -161,19 +160,12 @@ function FallbackDocument(const pText: string; pCode: Integer): string;
 begin
   var Doc: TJSONObject:= TJSONObject.Create;
   try
-    var Failed: Boolean:= (pCode <> 0) and (pCode <> 1);
     { exit 0 / 1 with a message a verb wrote instead of an answer: "nothing found" }
-    var NotFound: Boolean:= not Failed and (LastCliErrorMessage <> '') and (LastCliErrorReason = '');
-    Doc.AddPair('schema', if Failed then SCHEMA_ERROR else if NotFound then SCHEMA_NOT_FOUND else SCHEMA_RESULT);
+    var NotFound: Boolean:= (LastCliErrorMessage <> '') and (LastCliErrorReason = '');
+    Doc.AddPair('schema', if NotFound then SCHEMA_NOT_FOUND else SCHEMA_RESULT);
     if NotFound then Doc.AddPair('message', LastCliErrorMessage);
     Doc.AddPair('command', ParamStr(1));
     Doc.AddPair('exit_code', TJSONNumber.Create(pCode));
-    if Failed then
-    begin
-      Doc.AddPair('error', if LastCliErrorReason <> '' then LastCliErrorReason else if pCode = EXIT_REFUSED then 'refused' else 'failed');
-      Doc.AddPair('message', if LastCliErrorMessage <> '' then LastCliErrorMessage
-        else 'The command gave no answer; stderr and "lines" say why.');
-    end;
     var Lines: TJSONArray:= TJSONArray.Create;
     Doc.AddPair('lines', Lines);
     for var Line: string in pText.Split([#10]) do
@@ -183,7 +175,6 @@ begin
     Doc.Free;
   end;
 end;
-
 function EndJsonGuard(pCode: Integer): Integer;
 begin
   Result:= pCode;
@@ -210,8 +201,8 @@ begin
         Writeln(Text.Substring(Start, Len));
       end;
     end
-    else
-      Writeln(FallbackDocument(Text, pCode));
+    else if pCode in [0, 1] then Writeln(FallbackDocument(Text, pCode))
+    else WriteNotes(Text); { a refused run: stdout stays empty }
     Flush(Output);
   except
     on E: EInOutError do

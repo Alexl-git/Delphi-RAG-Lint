@@ -1,7 +1,7 @@
 # JSON output
 
 Under `--json` (also `--preview-json` and `--format json|sarif`) the stdout of every verb is exactly one JSON document:
-on success, when nothing is found and on a usage error. Notes and progress go to stderr. `lsp` and `serve` are not
+on success and when nothing is found. Notes and progress go to stderr. A usage error or a refusal (exit 2 and up) leaves stdout empty, the message on stderr and the exit code. `lsp` and `serve` are not
 affected, their stdout is the protocol.
 
 ## Documents a verb writes when it has no answer of its own
@@ -9,7 +9,6 @@ affected, their stdout is the protocol.
 | schema | when | members |
 |---|---|---|
 | `drag-lint/not-found/1` | nothing found (exit 0 or 1) | `command`, `exit_code`, `message`, `lines` |
-| `drag-lint/cli-error/1` | usage error, refusal (exit 2 and up) | `command`, `exit_code`, `error`, `message`, `lines` |
 | `drag-lint/cli-result/1` | a text answer (exit 0 or 1) | `command`, `exit_code`, `lines` |
 
 ## Schema names

@@ -120,7 +120,7 @@ begin
     Ask(['--name', 'TuC', '--in', UC, '--json', '--no-create']);
     FRec.Add('C1 no DB: exit 2', Code = 2, 'exit=' + IntToStr(Code) + ' err=' + Err);
     FRec.Add('C2 prints the create command', Rx(Err, 'index --project') and Rx(Err, 'AppC\.dpr') and Rx(Err, '_D-RAG.AppC\.sqlite'), 'err=' + Err);
-    FRec.Add('C3 stdout holds the error document only', Out.StartsWith('{"schema":"drag-lint/cli-error/1"'), 'out=' + Out);
+    FRec.Add('C3 stdout stays empty (it is the document)', Out = '', 'out=' + Out);
 
     Ask(['--name', 'TuD', '--in', UD]);
     FRec.Add('D1 two projects: exit 2', Code = 2, 'exit=' + IntToStr(Code));
@@ -169,7 +169,7 @@ end;
 
 initialization
   TC4Registry.Add('T1UsagesProjectContextCheck', ['A1 exit 0', 'A2 answers from the project DB', 'A3 stderr names the project and DB', 'B project in an ancestor folder',
-    'C1 no DB: exit 2', 'C2 prints the create command', 'C3 stdout holds the error document only', 'D1 two projects: exit 2', 'D2 both named',
+    'C1 no DB: exit 2', 'C2 prints the create command', 'C3 stdout stays empty (it is the document)', 'D1 two projects: exit 2', 'D2 both named',
     'E1 library unit: exit 0', 'E2 library DB answers', 'E3 stderr says library + assumed platform', 'F1 non-library use: exit 2', 'F2 names the unit, not the library one',
     'F3 asks for the project', 'J library source under an unindexed project: library answers', 'K a unit the library holds is not asked about what it uses',
     'G no --in, no --db: exit 2', 'H1 explicit --db wins', 'H2 no context note', 'I missing file: exit 2']);

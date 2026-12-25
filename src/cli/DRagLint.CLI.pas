@@ -381,7 +381,7 @@ begin
   Writeln('  Repair what the linter can repair     drag-lint lint-all --db <db> --fix          (preview)');
   Writeln('                                        drag-lint lint-all --db <db> --fix --apply (write)');
   Writeln('');
-  Writeln('  Under --json stdout is exactly one JSON document -- success, nothing found or usage error; notes go to');
+  Writeln('  Under --json stdout is exactly one JSON document -- success and nothing found (a usage error leaves it empty); notes to');
   Writeln('  stderr (2.8). cycles, find-deadcode, pp-profile and uses-report take --json too.');
   Writeln('  Add --json to any query for machine-readable output. A "note: N of M indexed file(s)');
   Writeln('  changed since this index was built" line means REINDEX FIRST -- the answer may be stale.');

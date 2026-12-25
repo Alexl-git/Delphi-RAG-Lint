@@ -1,9 +1,9 @@
 unit DLT.V280json28.Stdout;
 
-/// <summary>2.8 JSON28: every verb and subverb that accepts --json answers with exactly one JSON document on stdout --
-/// on success, on "nothing found" and on a usage error. The RAW stdout is checked, nothing is sliced out of it.
-/// An answering run (success, nothing found) must have written its own document: the two safety-net documents of
-/// DRagLint.CLI.JsonGuard (drag-lint/cli-result/1, drag-lint/cli-error/1) fail it. A usage error may get either form.</summary>
+/// <summary>2.8 JSON28: every verb and subverb that accepts --json answers with exactly one JSON document on stdout
+/// on success and on "nothing found"; a usage error leaves stdout EMPTY, says why on stderr and keeps its exit code, as
+/// in 2.7. The RAW stdout is checked, nothing is sliced out of it. An answering run must have written its own
+/// document: the safety-net document of DRagLint.CLI.JsonGuard (drag-lint/cli-result/1) fails it.</summary>
 /// <remarks>A form is one command line; the tables below are the list of forms. {db}, {pas}, {dpr}, {dproj}, {dir} and
 /// {work} are replaced with the fixture's paths. Verbs that change the machine (stop-now, ide-release, mcp-config,
 /// protocol register ..) appear only with an unknown flag, which ParseArgs refuses before the verb runs.
@@ -23,7 +23,10 @@ type
     FW: TD4Fx;
     function Expand(const pForm: string): TArray<string>;
     /// <summary>Runs the forms and returns one line per form that failed.</summary>
-    function Failures(const pForms: array of string; const pSuffix: string; pOwnDocument: Boolean): string;
+    function Failures(const pForms: array of string; const pSuffix: string): string;
+    /// <summary>Runs the forms as usage errors and returns one line per form that did not keep stdout empty, say why
+    /// on stderr and exit with pExit (0: the exit code of the same form without --json, which is 2 or 3).</summary>
+    function UsageFailures(const pForms: array of string; const pSuffix: string; pExit: Integer): string;
   public
     /// <summary>Stages a two-unit project with a dependency cycle, a `with` and an unused private method.</summary>
     [SetupFixture]
@@ -33,10 +36,10 @@ type
     procedure TearDownFixture;
     /// <summary>An unknown flag, every verb and subverb.</summary>
     [Test]
-    procedure UnknownFlagIsOneDocument;
+    procedure UnknownFlagKeepsStdoutEmpty;
     /// <summary>A missing required argument, the verbs that do nothing without one.</summary>
     [Test]
-    procedure MissingArgumentIsOneDocument;
+    procedure MissingArgumentKeepsStdoutEmpty;
     /// <summary>A successful run writes its own document.</summary>
     [Test]
     procedure SuccessIsOneDocument;
@@ -70,6 +73,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.JSON,
   System.RegularExpressions,
   System.IOUtils,
@@ -77,9 +81,16 @@ uses
   DLT.WorkDir;
 
 const
+  EXIT_USAGE_ERROR      = 2;  // the lowest exit code of a refused command line
+  EXIT_BAD_COMMAND_LINE = 3;  // an unknown flag
   SHOWN_CHARS     = 80;  // of a stdout quoted in a failure
   SHOWN_DOC_CHARS = 200;
   PING_CALL_LINE  = 21;  // "total:= Ping" in the staged uA.pas
+
+  { verbs that read their own command line: they refuse an unknown flag with exit 2, as in 2.7, not ParseArgs' 3 }
+  OWN_PARSER_FORMS: array[0..9] of string = (
+    'ai-credential status', 'ai-credential set', 'ask', 'describe', 'init', 'mcp-config', 'migrate-reports',
+    'protocol status', 'protocol register', 'protocol unregister');
 
   { Every verb and subverb of --help, plus the ones dispatch takes without a --help line. }
   ALL_VERBS: array[0..179] of string = (
@@ -214,7 +225,7 @@ begin
     else Word:= Word + C;
 end;
 
-function TDLV280json28Test.Failures(const pForms: array of string; const pSuffix: string; pOwnDocument: Boolean): string;
+function TDLV280json28Test.Failures(const pForms: array of string; const pSuffix: string): string;
 begin
   Result:= '';
   var Bad: Integer:= 0;
@@ -223,12 +234,32 @@ begin
     var Run: TDLRunResult:= TDLEngine.Run(Expand(Form + ' --json' + pSuffix), FW.Dir);
     var Schema: string;
     var Why: string:= NotOneDocument(Run.StdOut, Schema);
-    if (Why = '') and pOwnDocument and ((Schema = 'drag-lint/cli-result/1') or (Schema = 'drag-lint/cli-error/1')) then
+    if (Why = '') and (Schema = 'drag-lint/cli-result/1') then
       Why:= 'no document of its own (' + Schema + '): ' + Run.StdOut.Trim.Substring(0, SHOWN_DOC_CHARS);
     if Why <> '' then
     begin
       Inc(Bad);
       Result:= Result + #10 + Format('  %s [exit %d] %s', [Form, Run.ExitCode, Why.Replace(#13, ' ').Replace(#10, ' ')]);
+    end;
+  end;
+  if Bad > 0 then Result:= Format('%d of %d forms failed:', [Bad, Length(pForms)]) + Result;
+end;
+
+function TDLV280json28Test.UsageFailures(const pForms: array of string; const pSuffix: string; pExit: Integer): string;
+begin
+  Result:= '';
+  var Bad: Integer:= 0;
+  for var Form: string in pForms do
+  begin
+    var Run: TDLRunResult:= TDLEngine.Run(Expand(Form + ' --json' + pSuffix), FW.Dir);
+    var Want: Integer:= pExit;
+    if (pExit <> 0) and MatchStr(Form, OWN_PARSER_FORMS) then Want:= EXIT_USAGE_ERROR;
+    if Want = 0 then Want:= TDLEngine.Run(Expand(Form + pSuffix), FW.Dir).ExitCode;
+    if (Run.StdOut.Trim <> '') or (Run.StdErr.Trim = '') or (Run.ExitCode <> Want) or (Run.ExitCode < EXIT_USAGE_ERROR) then
+    begin
+      Inc(Bad);
+      Result:= Result + #10 + Format('  %s [exit %d, want %d] out=%s err=%s', [Form, Run.ExitCode, Want,
+        Copy(Run.StdOut.Trim.Replace(#13, ' ').Replace(#10, ' '), 1, SHOWN_CHARS), Copy(Run.StdErr.Trim.Replace(#13, ' ').Replace(#10, ' '), 1, SHOWN_CHARS)]);
     end;
   end;
   if Bad > 0 then Result:= Format('%d of %d forms failed:', [Bad, Length(pForms)]) + Result;
@@ -290,27 +321,26 @@ begin
   TDLWorkDir.Drop(FW.Work);
 end;
 
-procedure TDLV280json28Test.UnknownFlagIsOneDocument;
+procedure TDLV280json28Test.UnknownFlagKeepsStdoutEmpty;
 begin
-  var Failed: string:= Failures(ALL_VERBS, ' --no-such-flag', False);
+  var Failed: string:= UsageFailures(ALL_VERBS, ' --no-such-flag', EXIT_BAD_COMMAND_LINE);
   Assert.AreEqual('', Failed, Failed);
 end;
 
-procedure TDLV280json28Test.MissingArgumentIsOneDocument;
+procedure TDLV280json28Test.MissingArgumentKeepsStdoutEmpty;
 begin
-  var Failed: string:= Failures(MISSING_ARG, '', False);
+  var Failed: string:= UsageFailures(MISSING_ARG, '', 0);
   Assert.AreEqual('', Failed, Failed);
 end;
-
 procedure TDLV280json28Test.SuccessIsOneDocument;
 begin
-  var Failed: string:= Failures(SUCCESS, '', True);
+  var Failed: string:= Failures(SUCCESS, '');
   Assert.AreEqual('', Failed, Failed);
 end;
 
 procedure TDLV280json28Test.NothingFoundIsOneDocument;
 begin
-  var Failed: string:= Failures(NOTHING_FOUND, '', True);
+  var Failed: string:= Failures(NOTHING_FOUND, '');
   Assert.AreEqual('', Failed, Failed);
 end;
 

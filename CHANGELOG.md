@@ -6,7 +6,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.8.0 -- unreleased
 
 ### Command line
-- Under `--json` stdout is exactly one JSON document for every verb: on success, when nothing is found and on a usage error (before: a usage error left stdout empty, and `index` or `convert-apply` could put text before the document). Scripts that read an empty stdout as "failed" must read the exit code instead.
+- Under `--json` stdout is exactly one JSON document for every verb on success and when nothing is found (before: `index` or `convert-apply` could put text before the document, and some verbs wrote none). A usage error or a refusal keeps stdout empty, the message on stderr and the exit code, as in 2.7. `lint-all --json` shows its progress on stderr.
 - `cycles`, `find-deadcode`, `pp-profile` and `uses-report` answer `--json` (it was accepted and ignored). `impact`, `uses-audit`, `context`, `slice`, `surface`, `hover`, `typeat`, `wiring`, `graph`, `deps-report`, `export`, `uses-fix` and `compile-check` take `--json` for `--format json`.
 - `find-callees --json` rows also give `file` and `line` of the call. `resolve-dbs --project` for a project that is in no manifest section answers with a `drag-lint/resolve-dbs/1` document (exit 2 as before).
 

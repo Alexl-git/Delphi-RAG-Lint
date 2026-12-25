@@ -91,7 +91,7 @@ begin
   try
     Writeln(pDoc.ToJSON);
   finally
-    pDoc.Free;  // dl:ok free-of-parameter -- ownership is handed over, see above
+    pDoc.Free;  // dl:ok free-of-parameter@e503 -- ownership is handed over, see above
   end;
 end;
 
