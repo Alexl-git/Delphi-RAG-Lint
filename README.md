@@ -279,6 +279,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 | Where is `X`, what is its signature? | `drag-lint query --name X --db <db>` |
 | Who calls `X`? | `drag-lint query find-callers --name X --db <db>` |
 | Who calls `X` in all my projects? | `drag-lint query find-callers --qname Unit.X --group all` |
+| Which program handles the command this one sends? | `drag-lint query border-links --group app --name cmdLoad` ([more](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/query-border-links); `--candidates` finds likely constants) |
 | Change `X` without reading the file | `drag-lint context --task "modify <Unit.TType.X>" --db <db> --format markdown` |
 | Is unit `U` part of project `P`? | `drag-lint query --name U --db <P.sqlite> --exact` |
 | What are the members of a type? | `drag-lint surface --qname <Unit.TType> --db <db>` |

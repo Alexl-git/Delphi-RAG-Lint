@@ -1,8 +1,11 @@
 # Links over a process border -- proposal
 
 State: rule 1 is built for 2.8 as `query border-links` and the MCP tool `border_links` (way B, in a table of its own, `value_uses`; page
-`docs/wiki/query-border-links.md`). The manifest key is `indexes.protocols`. Open: the branches "Sent by" and "Handled by" of the callers view,
-and the check on a second application. The text below is the proposal as it was accepted. Question: a client sends a command, another program handles it. No call leads from one to the other,
+`docs/wiki/query-border-links.md`). The manifest key is `indexes.protocols`. The branches "Sent by"
+and "Handled by" of the callers view and `--candidates` are built too. Three more groups of real programs were tried. None has a protocol of
+constants: one pair writes a handshake number as a literal and raw data, one uses window messages whose number each side declares for itself, and one repeats the numbers of the server in a unit of
+their own. So the proof on a second application is an example in the tests (`v280borderui28`, WM_COPYDATA numbers with `if` and a dictionary).
+The text below is the proposal as it was accepted. Question: a client sends a command, another program handles it. No call leads from one to the other,
 so the callers view ends there. Which of these links can be proved from the source, and what are they worth?
 
 ## What was measured

@@ -2522,7 +2522,7 @@ drag-lint query hints --db <file.sqlite> [--name <code>] [--rule <severity>]
 drag-lint query find [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs] [--kind K] [--name N] [--unit U] [--public] [--db ...]
 drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags] (alias of the implementors verb; --name is accepted for --target)
 drag-lint query ancestors --name <type> [--of <ancestor>] [--db ...] [--json] (transitive class/interface hierarchy)
-drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]
+drag-lint query border-links [--candidates] --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]
 drag-lint query descendants --of <ancestor> [--db ...] [--json] (the REVERSE of ancestors: every CLASS descending from <ancestor>, across all scanned DBs. Derived INTERFACES are deliberately excluded -- this backs the conversion editor's class pickers. exit 1 = no such ancestor)
 drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]
 drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]
@@ -2558,6 +2558,7 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--group` | `<name\|x.groupproj\|all>` | the projects to ask: a group of the manifest, a .groupproj, or all project sections. |  |
 | `--qname` | `<protocol\|Unit.TEnum\|Unit.PREFIX*>` | a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols. |  |
 | `--only` | `<states>` | comma list of linked, no-handler, no-sender, same-side, unused; default all but unused. |  |
+| `--candidates` |  | list likely protocols, with the evidence and the line for the manifest, instead of links; not with --qname, --name or --only. |  |
 | `--platform` | `win32\|win64` | the platform of a .groupproj member. |  |
 | `--config` | `<manifest>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 | `--calls-only` |  | list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved). |  |
