@@ -51,6 +51,16 @@ function RunsNoCode(const AFile: string; const ASource: TBytes; const ANode: TTS
 /// <remarks>Says nothing about the called routine. The RTL functions in PURE_RTL count as code-free in an argument.</remarks>
 function CallPartsRunNoCode(const AFinding: TLintFinding; out AReason: string): Boolean;
 
+/// <summary>Does `D.TryGetValue(K, V)` leave the program as `if D.ContainsKey(K) then V:= D[K]` did, also when the key is
+/// missing?</summary>
+/// <param name="AFinding">The finding that starts at the `if`.</param>
+/// <param name="AReason">What differs, or is not known; '' when nothing does.</param>
+/// <returns>True only when proved: D and K run no code, V is plain storage of the dictionary's own value type, and its old value does
+/// not matter -- the statement before the `if` sets V to the default of its type, or V is a local of the routine that nobody reads
+/// after the `if` before it is written again.</returns>
+/// <remarks>TryGetValue sets V to the default of its type when the key is missing; the original kept the old value.</remarks>
+function TryGetValueKeepsMeaning(const AFinding: TLintFinding; out AReason: string): Boolean;
+
 implementation
 
 uses
@@ -99,6 +109,7 @@ type
     function Txt(const N: TTSNode): string;
     function Symbol(const N: TTSNode; out ASymbol: TSymbol): Boolean;
     function InMethod(const N: TTSNode): Boolean;
+    function ResultType(const N: TTSNode; out AType: string): Boolean;
     function UseOf(const AType: string; ADepth: Integer = 0): TTypeUse;
     function Name(const N: TTSNode; out AType: string; AConst: Boolean): Boolean;
     function Storage(const N: TTSNode; out AType: string; AConst: Boolean = False): Boolean;
@@ -225,6 +236,24 @@ begin
   Result:= False;
 end;
 
+{ the result type of the function around N; False outside of one }
+function TProof.ResultType(const N: TTSNode; out AType: string): Boolean;
+var
+  Cur, Hdr: TTSNode;
+begin
+  AType:= '';
+  Cur:= N.Parent;
+  while not Cur.IsNull and (Cur.NodeType <> 'defProc') do
+  begin
+    if Cur.NodeType = 'lambda' then Exit(False);
+    Cur:= Cur.Parent;
+  end;
+  if Cur.IsNull then Exit(False);
+  Hdr:= Cur.ChildByField('header');
+  if not Hdr.IsNull then AType:= NormType(Txt(Hdr.ChildByField('type')));
+  Result:= AType <> '';
+end;
+
 { What storing, copying or releasing a value of AType (normalised) can run. tuUnknown: neither the list nor the index knows it. }
 function TProof.UseOf(const AType: string; ADepth: Integer): TTypeUse;
 var
@@ -274,6 +303,7 @@ begin
   AType:= '';
   Nm:= Txt(N);
   if InWithBody(N) then Exit(Fail(Format('%s stands inside a with statement', [Nm])));
+  if SameText(Nm, 'Result') and ResultType(N, AType) then Exit(True);
   if DeclaredInRoutine(Root, Src, N.StartByte, Nm, AType) then
   begin
     AType:= NormType(AType);
@@ -441,6 +471,221 @@ begin
     Result:= if N.IsNull then P.Fail('no assignment starts here') else P.Storage(N.ChildByField('lhs'), Ty);
     if Result and (P.UseOf(Ty) = tuRecordOperator) then Result:= P.Fail('its type is a record with class operators');
   end;
+  AReason:= if Result then '' else P.Why;
+end;
+
+{ every identifier AName under N }
+procedure CollectName(const AProof: TProof; const N: TTSNode; const AName: string; var AHits: TArray<TTSNode>);
+begin
+  if N.IsNull then Exit;
+  if (N.NodeType = 'identifier') and SameText(AProof.Txt(N), AName) then AHits:= AHits + [N];
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectName(AProof, N.NamedChild(I), AName, AHits);
+end;
+
+function Mentions(const AProof: TProof; const N: TTSNode; const AName: string): Boolean;
+var
+  Hits: TArray<TTSNode>;
+begin
+  Hits:= nil;
+  CollectName(AProof, N, AName, Hits);
+  Result:= Length(Hits) > 0;
+end;
+
+{ N writes the plain name AName and does not read it }
+function WritesOnly(const AProof: TProof; const N: TTSNode; const AName: string): Boolean;
+begin
+  Result:= (not N.IsNull) and (N.NodeType = 'assignment') and (N.ChildByField('operator').NodeType = 'kAssign')
+    and (N.ChildByField('lhs').NodeType = 'identifier') and SameText(AProof.Txt(N.ChildByField('lhs')), AName)
+    and not Mentions(AProof, N.ChildByField('rhs'), AName);
+end;
+
+{ the first statement of a begin..end block, or N itself }
+function FirstStatement(const N: TTSNode): TTSNode;
+begin
+  Result:= N;
+  if N.IsNull or (N.NodeType <> 'block') then Exit;
+  Result:= Default(TTSNode);
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    if not MatchStr(N.NamedChild(I).NodeType, ['comment', 'pp', 'kBegin']) then Exit(N.NamedChild(I));
+end;
+
+{ Nobody reads the old value of AName behind the `if` AIf: it is a local of the innermost routine, no nested routine or anonymous
+  method names it, no loop around the `if` names it outside of the `if`, and each statement behind the `if` that names it writes it first. }
+function OldValueUnread(var AProof: TProof; const AIf: TTSNode; const AName: string): Boolean;
+var
+  Body, Def, Up, N, Loop: TTSNode        ;
+  Hits                  : TArray<TTSNode>;
+  Owned                 : Boolean        ;
+
+  { the statements behind AFrom in its list, up to the first one that writes AName for sure }
+  function RestIsSafe(const AFrom: TTSNode; out AWritten: Boolean): Boolean;
+  begin
+    AWritten:= False;
+    for var I: Integer:= 0 to AFrom.Parent.NamedChildCount - 1 do
+    begin
+      var S: TTSNode:= AFrom.Parent.NamedChild(I);
+      if (S.StartByte < AFrom.EndByte) or not Mentions(AProof, S, AName) then Continue;
+      if WritesOnly(AProof, S, AName) then
+      begin
+        AWritten:= True;
+        Exit(True);
+      end;
+      { `if C then begin X:= ..; .. X .. end;` reads its own value }
+      if not ((S.NodeType = 'if') and (not Mentions(AProof, S.ChildByField('condition'), AName))
+        and WritesOnly(AProof, FirstStatement(S.ChildByField('then')), AName)) then Exit(False);
+    end;
+    Result:= True;
+  end;
+
+begin
+  Def:= AIf.Parent;
+  Body:= AIf;
+  while (not Def.IsNull) and (Def.NodeType <> 'defProc') do
+  begin
+    if Def.NodeType = 'lambda' then Exit(AProof.Fail('it stands in an anonymous method'));
+    Body:= Def;
+    Def:= Def.Parent;
+  end;
+  if Def.IsNull then Exit(AProof.Fail('it stands in no routine'));
+  if TRegEx.IsMatch(AProof.Txt(Body), '\bgoto\b', [roIgnoreCase]) then Exit(AProof.Fail('the routine has a goto'));
+  if TRegEx.IsMatch(TAstParseCache.InactiveText(AProof.Path, Integer(Def.StartPoint.Row) + 1, Integer(Def.EndPoint.Row) + 1),
+    '\b' + AName + '\b', [roIgnoreCase]) then
+    Exit(AProof.Fail(Format('a conditional branch this build leaves out uses %s', [AName])));
+  Hits:= nil;
+  CollectName(AProof, Def, AName, Hits);
+  Owned:= False;
+  Loop:= Default(TTSNode);
+  Up:= AIf.Parent;
+  while Up.StartByte > Body.StartByte do
+  begin
+    if MatchStr(Up.NodeType, ['for', 'foreach', 'while', 'repeat']) then Loop:= Up;
+    Up:= Up.Parent;
+  end;
+  for N in Hits do
+  begin
+    if (N.StartByte < Body.StartByte) or (N.StartByte >= Body.EndByte) then
+    begin
+      { outside of the body only its own declaration }
+      if (N.Parent.NodeType = 'declVar') and (N.Parent.Parent.Parent.StartByte = Def.StartByte) and (N.Parent.Parent.Parent.NodeType = 'defProc') then
+        Owned:= True
+      else
+        Exit(AProof.Fail(Format('%s keeps its old value when the key is missing, and other code can read it', [AName])));
+      Continue;
+    end;
+    Up:= N.Parent;
+    while Up.StartByte > Body.StartByte do
+    begin
+      if MatchStr(Up.NodeType, ['lambda', 'with']) then Exit(AProof.Fail(Format('%s is used in a shape that is not proved', [AName])));
+      Up:= Up.Parent;
+    end;
+    if MatchStr(N.Parent.NodeType, ['varDef', 'varAssignDef']) then Owned:= True;
+    if (N.Parent.NodeType = 'exprUnary') and AProof.Txt(N.Parent).StartsWith('@') then
+      Exit(AProof.Fail(Format('the address of %s is taken', [AName])));
+    if (not Loop.IsNull) and (N.StartByte >= Loop.StartByte) and (N.StartByte < Loop.EndByte)
+      and ((N.StartByte < AIf.StartByte) or (N.StartByte >= AIf.EndByte)) then
+      Exit(AProof.Fail(Format('%s keeps its old value when the key is missing, and the next pass of the loop can read it', [AName])));
+  end;
+  if not Owned then Exit(AProof.Fail(Format('%s keeps its old value when the key is missing, and it is no local of the routine', [AName])));
+  { outward: behind the `if` in its own list, then behind each statement that holds that list }
+  Up:= AIf;
+  while Up.StartByte > Body.StartByte do
+  begin
+    if MatchStr(Up.Parent.NodeType, ['block', 'statements']) then
+    begin
+      var Written: Boolean;
+      if not RestIsSafe(Up, Written) then
+        Exit(AProof.Fail(Format('%s keeps its old value when the key is missing, and code behind the if reads it', [AName])));
+      { an exception or an exit may skip the write: a try around it is not proved }
+      if Written and (Up.Parent.StartByte = Body.StartByte) then Exit(True);
+    end
+    { the other branches of an if or a case do not run after this one; an except or finally part does }
+    else if not MatchStr(Up.Parent.NodeType, ['ifElse', 'case', 'caseCase']) then
+      for N in Hits do
+        if (N.StartByte >= Up.EndByte) and (N.StartByte < Up.Parent.EndByte) then
+          Exit(AProof.Fail(Format('%s keeps its old value when the key is missing, and code behind the if reads it', [AName])));
+    Up:= Up.Parent;
+  end;
+  Result:= True;
+end;
+
+{ the statement right before the `if` sets AName to the value TryGetValue gives it when the key is missing }
+function IsDefaultBefore(var AProof: TProof; const AIf: TTSNode; const AName: string): Boolean;
+var
+  Prev: TTSNode;
+  Rhs : TTSNode;
+begin
+  Prev:= Default(TTSNode);
+  if MatchStr(AIf.Parent.NodeType, ['block', 'statements']) then
+    for var I: Integer:= 0 to AIf.Parent.NamedChildCount - 1 do
+    begin
+      if AIf.Parent.NamedChild(I).StartByte >= AIf.StartByte then Break;
+      if AIf.Parent.NamedChild(I).NodeType <> 'comment' then Prev:= AIf.Parent.NamedChild(I);
+    end;
+  Result:= WritesOnly(AProof, Prev, AName);
+  if not Result then Exit;
+  Rhs:= Prev.ChildByField('rhs');
+  Result:= MatchText(AProof.Txt(Rhs), ['nil', '0', '0.0', '''''', 'False'])
+    and (Trim(TAstParseCache.InactiveText(AProof.Path, Integer(Prev.StartPoint.Row) + 1, Integer(AIf.StartPoint.Row) + 1)) = '');
+end;
+
+{ the value type in the declaration `TDictionary<K, V>` (normalised), '' for any other type }
+function DictionaryValueType(const AType: string): string;
+var
+  M    : TMatch ;
+  Depth: Integer;
+begin
+  Result:= '';
+  M:= TRegEx.Match(AType, '^(?:system\.generics\.collections\.)?t(?:object)?dictionary<(.*)>$');
+  if not M.Success then Exit;
+  Depth:= 0;
+  var Args: string:= M.Groups[1].Value;
+  for var I: Integer:= 1 to Length(Args) do
+    case Args[I] of
+      '<', '(', '[': Inc(Depth);
+      '>', ')', ']': Dec(Depth);
+      ',': if Depth = 0 then Exit(Copy(Args, I + 1, MaxInt));
+      else { part of a name }
+    end;
+end;
+
+function TryGetValueKeepsMeaning(const AFinding: TLintFinding; out AReason: string): Boolean;
+var
+  P                    : TProof ;
+  IfN, Cond, Dict, Key : TTSNode;
+  Store, Target        : TTSNode;
+  DictType, VarType, Nm: string ;
+
+  function Prove: Boolean;
+  begin
+    IfN:= NodeOfFinding(P, AFinding, 'if');
+    if IfN.IsNull then Exit(P.Fail('no if statement starts here'));
+    Cond:= IfN.ChildByField('condition');
+    Store:= FirstStatement(IfN.ChildByField('then'));
+    if Cond.IsNull or (Cond.NodeType <> 'exprCall') or (Cond.ChildByField('entity').NodeType <> 'exprDot') or Store.IsNull
+      or (Store.NodeType <> 'assignment') then Exit(P.Fail('the shape is not proved'));
+    Dict:= Cond.ChildByField('entity').ChildByField('lhs');
+    Key:= Cond.ChildByField('args');
+    Target:= Store.ChildByField('lhs');
+    if not (P.Storage(Dict, DictType) and P.Expr(Key) and P.Storage(Target, VarType)) then Exit(False);
+    if Target.NodeType <> 'identifier' then Exit(P.Fail('the target is no plain name'));
+    Nm:= P.Txt(Target);
+    if Mentions(P, Cond, Nm) then Exit(P.Fail(Format('%s is part of the condition', [Nm])));
+    if DictionaryValueType(DictType) <> VarType then
+      Exit(P.Fail(Format('the type of %s is not proved to be the value type of the dictionary, which TryGetValue needs', [Nm])));
+    case P.UseOf(VarType) of
+      tuPlain    : Result:= True;
+      tuInterface: Result:= True;
+      else Result:= P.Fail(Format('its type %s is not known, or has class operators', [VarType]));
+    end;
+    if not Result then Exit;
+    if IsDefaultBefore(P, IfN, Nm) then Exit(True);
+    { a missing key would release the old interface earlier }
+    if P.UseOf(VarType) <> tuPlain then Exit(P.Fail(Format('%s keeps its old value when the key is missing', [Nm])));
+    Result:= OldValueUnread(P, IfN, Nm);
+  end;
+
+begin
+  Result:= P.Open(AFinding.FilePath) and Prove;
   AReason:= if Result then '' else P.Why;
 end;
 

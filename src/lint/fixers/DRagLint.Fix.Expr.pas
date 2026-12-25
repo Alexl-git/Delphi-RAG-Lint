@@ -54,6 +54,7 @@ uses
   , DRagLint.Core.Interfaces
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.FixProof
   , DRagLint.Fix.Templates
   ;
 
@@ -816,7 +817,8 @@ end;
 
 { double-dictionary-lookup: `if D.ContainsKey(K) then V := D[K];` -> `D.TryGetValue(K, V);`, and for a
   begin..end body whose FIRST statement is `V := D[K];` the header becomes `if D.TryGetValue(K, V) then`
-  and that statement is deleted. Any other shape stays. }
+  and that statement is deleted. Any other shape stays, and so does every site where the old value of V counts
+  when the key is missing (TryGetValueKeepsMeaning). }
 function FixDoubleDictionary(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 const
   HEADER = '^if\s+(' + IDENT_RE + '(?:\.' + IDENT_RE + ')*)\.ContainsKey\s*\(\s*(' + IDENT_RE + '(?:\.' + IDENT_RE +
@@ -847,6 +849,13 @@ begin
   Rest:= Copy(Line, AFinding.StartCol, MaxInt);
   Head:= TRegEx.Match(Rest, HEADER, [roIgnoreCase]);
   if not Head.Success then Exit;
+  { TryGetValue sets V to the default of its type when the key is missing; the original kept the old value }
+  var Why: string;
+  if not TryGetValueKeepsMeaning(AFinding, Why) then
+  begin
+    NoteFixRefused(AFinding, Why);
+    Exit;
+  end;
   Recv:= Head.Groups[1].Value;
   Key := Head.Groups[2].Value;
   Stmt:= Trim(Head.Groups[SEARCH_LINE_GROUP].Value);
