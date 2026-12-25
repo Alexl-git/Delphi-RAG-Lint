@@ -32,6 +32,8 @@ type
     [Test] procedure LegendExplainsEdgeStyles;
     /// <summary>A call tree node's Confidence reaches its edge.</summary>
     [Test] procedure CallTreeCarriesConfidence;
+    /// <summary>SetRoot makes its id a node: a root nobody added is drawn as the root, first, in an empty chart and in one with nodes; without a root none is marked.</summary>
+    [Test] procedure RootIsAlwaysANode;
   end;
 
 implementation
@@ -166,6 +168,29 @@ begin
   finally
     G.Free;
   end;
+end;
+
+procedure TDLV169ChartConfDotWriterTest.RootIsAlwaysANode;
+const
+  MARK = 'penwidth=3';
+
+  function Drawn(const pNode, pRoot: string): string;
+  begin
+    var G:= TDotGraph.Create('T');
+    try
+      if pNode <> '' then G.AddNode(pNode);
+      if pRoot <> '' then G.SetRoot(pRoot);
+      Result:= G.Render;
+    finally
+      G.Free;
+    end;
+  end;
+
+begin
+  Assert.Contains(Drawn('', 'New'), MARK);
+  var Both: string:= Drawn('Other', 'New');
+  Assert.IsTrue((Both.IndexOf('"New"') > 0) and (Both.IndexOf('"New"') < Both.IndexOf(MARK)) and (Both.IndexOf(MARK) < Both.IndexOf('"Other"')), Both);
+  Assert.DoesNotContain(Drawn('Other', ''), MARK);
 end;
 
 initialization

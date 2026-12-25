@@ -1,18 +1,38 @@
-drag-lint setup -- parts made by others
-=======================================
+drag-lint -- parts made by others
+=================================
 
-In the setup
-  tree-sitter, tree-sitter-delphi13, tree-sitter-dfm   MIT            tree-sitter*-LICENSE.txt
-  delphi-tree-sitter (bindings, compiled in)           see file       delphi-tree-sitter-LICENSE.txt
-  SQLite (sqlite3.dll)                                 public domain  https://www.sqlite.org/copyright.html
-  Microsoft Visual C++ runtime (vcruntime140.dll)      Visual Studio redistributable code
-  Microsoft WebView2 loader (WebView2Loader.dll)       BSD-style      WebView2-LICENSE.txt
-  Microsoft WebView2 Evergreen Bootstrapper            Microsoft, unchanged; packaging it is allowed by
+In the setup. The zip files hold the parts marked * and no others.
+* tree-sitter, tree-sitter-delphi13, tree-sitter-dfm   MIT            tree-sitter*-LICENSE.txt
+* delphi-tree-sitter (bindings, compiled in)           MIT            delphi-tree-sitter-LICENSE.txt
+* SQLite 3.45.3 (sqlite3.dll)                          public domain  https://www.sqlite.org/copyright.html
+* PCRE (regular expressions, compiled in with Delphi)  BSD            pcre-LICENSE.txt
+* Delphi run-time libraries, FireDAC (compiled in)     Embarcadero, compiled form
+* DevExpress VCL controls (compiled into               Developer Express, compiled form
+    dl-field-repo.exe; not in dl-field-repo-std.exe)
+* EurekaLog (error reports, compiled into              Neos Eureka, compiled form
+    dl-console.exe and drag-lint-view.exe)
+* Microsoft Visual C++ runtime (vcruntime140.dll)      Visual Studio redistributable code
+* Microsoft WebView2 loader 1.0.2903.40                BSD-style      WebView2-LICENSE.txt
+    (WebView2Loader.dll)
+  Microsoft WebView2 Evergreen Bootstrapper 1.3.331.7  Microsoft, unchanged; packaging it is allowed by
     https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution
-  Graphviz (dot.exe and its DLLs)                      EPL-2.0        graphviz-EPL-2.0.txt
+  Graphviz 16.1.0 (dot.exe and its DLLs), unchanged    EPL-2.0        graphviz-EPL-2.0.txt
+    source: https://graphviz.org/download/source/ ; the libraries it brings are listed below
   YADF formatter and its IDE plugin                    MPL-2.0        YADF-LICENSE.txt
+    source: https://github.com/Alexl-git/YADF
   Node packages inside the VS Code extension           MIT / ISC      each package's licence file in the .vsix
 
+Libraries inside the Graphviz folder, as the Graphviz project ships them for Windows, unchanged
+  GLib (glib, gio, gmodule, gobject), Pango (pango*), FriBidi, libiconv, libintl, ANN, GTS
+                                                       LGPL           LGPL-2.1.txt
+  cairo                                                LGPL-2.1 or MPL-1.1
+  These are separate DLLs: each one can be replaced by a build of your own. Source: the page of each project,
+  https://gitlab.gnome.org/GNOME/glib , https://gitlab.gnome.org/GNOME/pango , https://github.com/fribidi/fribidi ,
+  https://www.gnu.org/software/libiconv/ , https://www.gnu.org/software/gettext/ ,
+  https://www.cs.umd.edu/~mount/ANN/ , https://gts.sourceforge.net/ , https://www.cairographics.org/
+  brotli, bzip2, Expat, Fontconfig, FreeType, GD, HarfBuzz, libffi, libjpeg-turbo, liblzma, libpng, libtiff,
+  libwebp, PCRE2, pixman, Tcl, zlib                    permissive (MIT, BSD, zlib and similar)
+  Microsoft Visual C++ runtime (msvcp140*, vcruntime140*, concrt140)   Visual Studio redistributable code
 Not in the setup (bring your own; each is used only by the feature named)
   RAD Studio and its Borland Database Engine           Embarcadero licence
   Firebird client (fbclient.dll)                       https://firebirdsql.org/en/server-packages/

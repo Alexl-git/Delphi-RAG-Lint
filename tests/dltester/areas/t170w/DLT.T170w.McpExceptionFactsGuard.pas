@@ -1,7 +1,7 @@
 unit DLT.T170w.McpExceptionFactsGuard;
 
 /// <summary>Twin of run_mcp_exception_facts_guard.ps1 (editor programme P1): the MCP tool get_exception_facts on tests\fixtures\raise-handle-types.
-/// M1: tools/list carries it with a target / name schema and the list has exactly 21 tools; M2: {target: TypeFacts.Stamp} returns text byte-identical
+/// M1: tools/list carries it with a target / name schema and the list holds the tools of the feature registry, no more and no less; M2: {target: TypeFacts.Stamp} returns text byte-identical
 /// to `exception-facts --target TypeFacts.Stamp --json`; M3: {name: ELocal} likewise; M4: the target compare fails against the name text, neither
 /// selector and both selectors are errors, an unknown routine answers count 0.</summary>
 /// <remarks>All 11 checks of the runner, one test case each (the ids are the runner's messages, with the expected tool count 21 written out). The
@@ -37,6 +37,9 @@ implementation
 uses
   System.SysUtils,
   System.JSON,
+  System.IOUtils,
+  System.Generics.Collections,
+  DLT.Paths,
   DLT.T3s1.Common,
   DLT.T4f.Common,
   DLT.T4fs7.Common;
@@ -48,7 +51,36 @@ const
   CIdNone = 5;
   CIdBoth = 6;
   CIdUnknown = 7;
-  CExpectedTools = 51;  // 2.7 MCPCLI27: uses_audit, unit_cycles, call_tree, type_ancestors, helpers_of, happens_before; 2.3 SMALL23A: lsp_stats is the 45th (the pin read 43 while the engine already listed 44: datamodule_split_plan / _preview); INT21: live tools/list count (id text "28" kept for the parity labels); 1.52: check_init is the 20th tool; 1.69: shortest_path is the 21st; 2.1: the 7 of DRagLint.MCP.CliTools
+  C_COUNT = 'M1 tool count is that of the feature registry, name by name';
+
+/// <summary>The names that only one of the two holds: the answer of tools/list and the mcp surfaces of the feature registry (features\generated\manifest.json).</summary>
+/// <param name="pTools">The tools array of tools/list.</param>
+/// <returns>'' when both hold the same names, each once.</returns>
+function ToolDrift(const pTools: TArray<TJSONValue>): string;
+begin
+  var Drift: TArray<string>:= nil;
+  var Registered: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var Manifest: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(TDLPaths.Repo('features\generated\manifest.json')), False, True);
+  try
+    for var Entry: TJSONValue in Manifest.GetValue<TJSONArray>('entries') do
+      for var Surface: TJSONValue in Entry.GetValue<TJSONArray>('surfaces') do
+        if Surface.GetValue<string>('type', '') = 'mcp' then
+          Registered.AddOrSetValue(Surface.GetValue<string>('tool'), True);
+    for var Tool: TJSONValue in pTools do
+    begin
+      var Name: string:= Tool.GetValue<string>('name', '');
+      if not Registered.ContainsKey(Name) then
+        Drift:= Drift + ['not registered or listed twice: ' + Name];
+      Registered.Remove(Name);
+    end;
+    for var Missing: string in Registered.Keys do
+      Drift:= Drift + ['not listed: ' + Missing];
+  finally
+    Manifest.Free;
+    Registered.Free;
+  end;
+  Result:= string.Join('; ', Drift);
+end;
 
 /// <summary>The `count` member of a facts answer (0 when the text is not a JSON object).</summary>
 function FactsCount(const pText: string): Integer;
@@ -111,7 +143,7 @@ begin
       FRec.Add('M1 tools/list carries get_exception_facts', Found <> nil);
       FRec.Add('M1 schema names target and name', (Found <> nil) and (Found.FindValue('inputSchema.properties.target') <> nil) and
         (Found.FindValue('inputSchema.properties.name') <> nil));
-      FRec.Add('M1 tool count is 28', Length(Tools) = CExpectedTools, 'count=' + IntToStr(Length(Tools)));
+      FRec.Add(C_COUNT, (Length(Tools) > 0) and (ToolDrift(Tools) = ''), 'count=' + IntToStr(Length(Tools)) + ' ' + ToolDrift(Tools));
       var TxtT: string:= TT4s7.ToolText(R, CIdTarget).Trim;
       var TxtN: string:= TT4s7.ToolText(R, CIdName).Trim;
       FRec.Add('M2 {target} == exception-facts --target --json', (TxtT <> '') and (TxtT = CliT), 'mcp=' + TxtT);
@@ -149,7 +181,7 @@ initialization
     'control: the CLI answers (non-empty, count > 0)',
     'M1 tools/list carries get_exception_facts',
     'M1 schema names target and name',
-    'M1 tool count is 28',
+    C_COUNT,
     'M2 {target} == exception-facts --target --json',
     'M3 {name} == exception-facts --name --json',
     'M4 control: the target compare fails against the name text',

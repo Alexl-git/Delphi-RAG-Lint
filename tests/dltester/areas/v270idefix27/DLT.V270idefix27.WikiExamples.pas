@@ -44,6 +44,7 @@ uses
   System.Generics.Collections,
   DLT.Paths,
   DLT.Process,
+  DLT.WorkDir,
   DRagLint.Charts.AskVerb;
 
 const
@@ -87,7 +88,7 @@ begin
   end;
   if not MatchStr(Args[0], RUN_VERBS) then
     Exit('this test does not run the verb ' + Args[0] + '; see RUN_VERBS');
-  var Dir: string:= TPath.Combine(TPath.GetTempPath, 'idefix27-wiki-' + TGUID.NewGuid.ToString);
+  var Dir: string:= TDLWorkDir.New('idefix27-wiki');
   TDirectory.CreateDirectory(Dir);
   try
     { a placeholder becomes a file name that is not there: <p.sqlite> -> p.sqlite }
@@ -96,7 +97,7 @@ begin
     var M: TMatch:= TRegEx.Match(Res.StdErr, '"?error"?[:\[]\s*"?unknown-(?:flag|verb).*');
     if M.Success then Result:= M.Value;
   finally
-    TDirectory.Delete(Dir, True);
+    TDLWorkDir.Drop(Dir);
   end;
 end;
 

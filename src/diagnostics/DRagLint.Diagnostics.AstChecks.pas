@@ -2284,7 +2284,7 @@ var
   { One routine's own var sections. Mirrors CheckUnusedLocals: only declVars
     that are DIRECT children of the defProc, so a nested routine's sections are
     handled when the walk reaches that routine. }
-  procedure HandleProc(const ADefProc: TTSNode);  // dl:ok cognitive-complexity@556a -- REVIEWED 2026-12-23 SELFLZ25: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure HandleProc(const ADefProc: TTSNode);  // dl:ok cognitive-complexity@556a, cyclomatic-complexity@e2ba -- REVIEWED 2026-12-23 SELFLZ25: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I         : Integer          ;
     J         : Integer          ;

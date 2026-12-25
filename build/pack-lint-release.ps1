@@ -401,8 +401,18 @@ foreach ($plat in 'win64','win32') {
   # index that points at folders they do not have. The editor rebuilds it for the
   # real folder on the first "Rescan rules"; an absent index is the correct state.
 
+  # The licence texts of the parts made by others that this archive holds (the setup has the same folder).
+  New-Item -ItemType Directory -Path (Join-Path $stg "licenses") -Force | Out-Null
+  Copy-Item (Join-Path $repo "installer\licenses\THIRD-PARTY-NOTICES.txt") (Join-Path $stg "licenses")
+  Copy-Item (Join-Path $repo "installer\licenses\tree-sitter-LICENSE.txt") (Join-Path $stg "licenses")
+  Copy-Item (Join-Path $repo "installer\licenses\tree-sitter-delphi13-LICENSE.txt") (Join-Path $stg "licenses")
+  Copy-Item (Join-Path $repo "installer\licenses\tree-sitter-dfm-LICENSE.txt") (Join-Path $stg "licenses")
+  Copy-Item (Join-Path $repo "installer\licenses\delphi-tree-sitter-LICENSE.txt") (Join-Path $stg "licenses")
+  Copy-Item (Join-Path $repo "installer\licenses\pcre-LICENSE.txt") (Join-Path $stg "licenses")
+
   if ($plat -eq 'win64') {
     Copy-Item (Join-Path $BinRoot "src\tools\convrules-editor\ConvRulesEditor.exe") $stg
+    Copy-Item (Join-Path $repo "installer\licenses\WebView2-LICENSE.txt") (Join-Path $stg "licenses")
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\drag-lint-switch.exe") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\view-host\Win64\Debug\drag-lint-view.exe") $stg
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\dl-console.exe") $stg
@@ -414,7 +424,6 @@ foreach ($plat in 'win64','win32') {
     Copy-Item $(if ($graphSrc.Abs) { $graphSrc.Abs } else { Join-Path $BinRoot $graphSrc.Rel }) $stg
     Copy-Item (Join-Path $repo "features\generated\console-commands.json") $stg
     Copy-Item (Join-Path $repo "third_party\webview2\x64\WebView2Loader.dll") $stg
-    Copy-Item (Join-Path $repo "installer\licenses\WebView2-LICENSE.txt") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\field-repo\dl-field-repo.exe") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\field-repo\dl-field-repo-std.exe") $stg
     if (@(Add-VcRuntime -Stage $stg -Arch 'x64' -RedistDir $VcRedistX64).Count -gt 0) { Write-Host "  C runtime: the tools needed more DLLs, added" }
