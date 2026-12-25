@@ -1403,6 +1403,10 @@
           "usage": "drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|Debug] [--in <file.pas> [--db <file.sqlite>]] (diagnostic: print the resolved define profile, one symbol per line; --in prints the profile of the owning project's active build)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the define profile as JSON (schema drag-lint/pp-profile/1) instead of one symbol per line."
+            },
+            {
               "name": "--dproj",
               "arg": "PATH",
               "summary": "the .dproj file of the project."
@@ -24408,11 +24412,11 @@
       "status": "shipped",
       "since": "1.16.0-alpha",
       "summary": "The purity analysis writes a short token string for every routine it judges -- symbolfacts.effectsummary in the index",
-      "intro": "Read this when hover or ask effects shows a short effect string and you need to decode it. Tokens include g (touches global or external state, including SQL), h (frees heap it did not allocate), s (writes its own instance fields), p`<k`> (writes through parameter k, counted from 0) and ? (not proven: something could not be bound, which is not an effect).",
+      "intro": "Read this when hover or ask effects shows a short effect string and you need to decode it. Tokens include g (touches global or external state, including SQL), h (frees heap it did not allocate), s (writes its own instance fields), o (writes a variable of the routine it is nested in), p`<k`> (writes through parameter k, counted from 0) and ? (not proven: something could not be bound, which is not an effect).",
       "help": {
-        "what": "The menu item drag-lint > Help > Effect Summary Legend opens a short table that decodes the effect string the purity analysis stores for every routine (symbolfacts.effectsummary in the index): g for global or external state including SQL, h for heap it did not allocate, s for its own instance fields, p`<k>` for a write through parameter k counted from 0, and ? for not proven.",
+        "what": "The menu item drag-lint > Help > Effect Summary Legend opens a short table that decodes the effect string the purity analysis stores for every routine (symbolfacts.effectsummary in the index): g for global or external state including SQL, h for heap it did not allocate, s for its own instance fields, o for a variable of the enclosing routine, p`<k>` for a write through parameter k counted from 0, and ? for not proven.",
         "when": "Open it when hover or `drag-lint ask effects` shows a string like `gs p1` and you do not know what it says about the routine, or when a purity-based lint finding names a token you need to read.",
-        "example": "In the IDE choose drag-lint > Help > Effect Summary Legend. Then hover a routine in the editor: an effect string `s p0` reads as 'writes its own fields and writes through the first parameter', and `?` on the end means one call inside could not be bound, which is not an effect."
+        "example": "In the IDE choose drag-lint > Help > Effect Summary Legend. Then hover a routine in the editor: an effect string `s p0` reads as 'writes its own fields and writes through the first parameter', and `?` on the end means it is not proven: a call inside could not be bound, or the routine raises."
       },
       "wikiPage": "Effect-Summary-Legend",
       "surfaces": [
@@ -24423,20 +24427,20 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Help > Effect Summary Legend",
-          "steps": ["Choose drag-lint > Help > Effect Summary Legend", "Look up the token (g, h, s, `p<k>`) shown by hover or ask effects"]
+          "steps": ["Choose drag-lint > Help > Effect Summary Legend", "Look up the token (g, h, s, o, `p<k>`) shown by hover or ask effects"]
         }
       ],
       "audience": "both",
       "questions": [
         {
-          "ask": "What do the letters g, h, s and `p<k>` in an effect string mean?",
+          "ask": "What do the letters g, h, s, o and `p<k>` in an effect string mean?",
           "command": "drag-lint > Help > Effect Summary Legend"
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.7.0",
         "surfaceHash": "8045f775e8faaa3b74463426a51c151f170d9d102a792668c3542c2fe1b16813"
       }
     },
@@ -27639,6 +27643,10 @@
           "usage": "drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json] (interface->impl moves + unused units)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the findings as a JSON array, as --format json does."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -29687,6 +29695,10 @@
           "usage": "drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the cycles as JSON (schema drag-lint/cycles/1)."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -31244,6 +31256,10 @@
           "verb": "find-deadcode",
           "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]",
           "flags": [
+            {
+              "name": "--json",
+              "summary": "print the candidates as JSON (schema drag-lint/find-deadcode/1) instead of the text list."
+            },
             {
               "name": "--kind",
               "summary": "limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...)."
@@ -33593,6 +33609,10 @@
           "verb": "uses-report",
           "usage": "drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)",
           "flags": [
+            {
+              "name": "--json",
+              "summary": "print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output."
+            },
             {
               "name": "--output",
               "arg": "<out.csv>",

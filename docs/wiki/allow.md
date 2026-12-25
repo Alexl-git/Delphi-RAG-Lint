@@ -17,6 +17,9 @@ drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason "<text
 usage banner, this is a dry run without `--apply`: "record a dl:ok review of
 ONE finding; dry-run without --apply".
 
+A review of a block comment of several lines (`commented-out-code`) also counts when it stands behind the closing `}` or
+`*)` (2.8). Before, only the first line of the comment was read, where no review fits.
+
 ## Reaching it in the IDE
 
 Reachable in the IDE through the Structure form's right-click menu -- see

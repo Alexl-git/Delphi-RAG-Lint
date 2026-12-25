@@ -168,7 +168,7 @@ procedure AddCycleHubJson(const pReport: TCycleHubReport; const pGroup: TJSONObj
 implementation
 
 uses
-  System.Generics.Defaults, DRagLint.Core.Model;
+  System.Generics.Defaults, DRagLint.Core.Model, DRagLint.Index.CallSites;
 
 const
   CMembersInText = 6;  { member names named on the text line; JSON carries them all }
@@ -206,6 +206,7 @@ type
     FSymMember: TDictionary<Int64, Boolean>;    { declared inside a type (field, method, property) }
     FRefsOf  : TDictionary<string, TArray<TReference>>;
     FWeight  : TDictionary<string, Integer>;    { 'a->b' -> refs crossing the edge }
+    FStore   : ISymbolStore;
     function TargetUnit(const pRef: TReference; out pUnit: string): Boolean;
     procedure LoadEdges;
     procedure LoadSymbolsAndRefs(const pStore: ISymbolStore);
@@ -339,6 +340,7 @@ begin
   inherited Create;
   FGroup:= pGroup;
   FGraph:= pGraph;
+  FStore:= pStore;
   FSymUnit  := TDictionary<Int64, string>.Create;
   FSymKind  := TDictionary<Int64, TSymbolKind>.Create;
   FSymName  := TDictionary<Int64, string>.Create;
@@ -531,6 +533,9 @@ begin
   Result:= Default(TCycleHubOut);
   OutUnits:= TDictionary<string, Boolean>.Create;
   try
+    var Fid: Int64;
+    var Bare: TArray<Int64>:= nil;  { N := Obj.Count; calls the method too }
+    if FGraph.UnitFid.TryGetValue(pHub, Fid) then Bare:= CallsWithoutParenthesesInFile(FStore, Fid);
     for var R in FRefsOf[pHub] do
     begin
       if not (TargetUnit(R, T) and (T <> pHub)) then Continue;
@@ -539,7 +544,7 @@ begin
         skClass      : if SameText(R.Kind, 'read') then Inc(Result.Construction);
         skConstructor: Inc(Result.Construction);
         skVarDecl    : if SameText(R.Kind, 'write') then Inc(Result.VarWrite) else Inc(Result.VarRead);
-        skMethod     : if SameText(R.Kind, 'call') then Inc(Result.MethodCall);
+        skMethod     : if SameText(R.Kind, 'call') or HoldsRef(Bare, R.Id) then Inc(Result.MethodCall);
       end;
     end;
     Result.Units:= OutUnits.Count;

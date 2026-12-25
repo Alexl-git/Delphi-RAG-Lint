@@ -37,6 +37,7 @@ uses
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
   DRagLint.Core.Encoding in '..\..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.EditorArgs in '..\..\core\DRagLint.Core.EditorArgs.pas',
   DRagLint.Core.FormText in '..\..\core\DRagLint.Core.FormText.pas',
   DRagLint.Core.ThreadJoin in '..\..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.OutputEncoding in '..\..\core\DRagLint.Core.OutputEncoding.pas',
@@ -120,26 +121,24 @@ uses
 
 {$R 'dl-console-app.res'}
 
-const
-  { the second line of ValueSwitches from '--file' on: start at the cursor of another editor }
-  VALUE_SWITCHES: array[0..13] of string = ('--engine', '--project', '--state', '--save-to', '--commands', '--url-log',
-    '--open-log', '--open-with', '--show', '--view-host', '--error-log-dir', '--file', '--line', '--word');
 begin
   var Spec: TDLCmdSpec;
   Spec.Tool := 'dl-console';
-  Spec.ValueSwitches := ['--column'];
-  for var S: string in VALUE_SWITCHES do
-    Spec.ValueSwitches := Spec.ValueSwitches + [S];
-  Spec.FlagSwitches := ['--test-names', '--test-raise', '--new-window'];
+  Spec.ValueSwitches := CONSOLE_VALUE_SWITCHES;
+  Spec.FlagSwitches := CONSOLE_FLAG_SWITCHES;
   Spec.Help := 'Usage: dl-console [--project <App.dproj>] [--engine <drag-lint.exe>] [--show "<command>"]' + sLineBreak +
     'A window for every drag-lint command.' + sLineBreak +
     '  --state <file>    where the window keeps its history' + sLineBreak +
     '  --save-to <file>  the file "Save" writes without asking' + sLineBreak +
     '  --open-with <cmd> editor for a double-clicked row, e.g. "code -g {file}:{line}"' + sLineBreak +
-    '  --view-host <exe> the chart viewer';
+    '  --view-host <exe> the chart viewer' + sLineBreak +
+    '  --file <unit>     start at a place of another editor, with --word <name> or --line <n> [--column <n>].' + sLineBreak +
+    '                    In Delphi 5, Tools > Configure Tools, Parameters: ' + TOOLS_MENU_PARAMETERS;
   var Code: Integer;
-  if HandleCmdLine(Spec, Code) then
+  var Text: string;
+  if EvaluateCmdLine(Spec, Copy(StartParams, 1), Text, Code) then { StartParams: repaired, so a cut path is no unknown switch }
   begin
+    ShowCmdText(Spec.Tool, Text, Code <> DL_CMD_EXIT_OK);
     ExitCode := Code;
     Exit;
   end;

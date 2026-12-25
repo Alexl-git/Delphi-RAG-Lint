@@ -46,6 +46,9 @@ writes the present spelling, once; a second run changes nothing.
 - `<seealso>` links that differ only in which members of the same class fill the free places of the list.
   A link to a member that no longer exists is reported.
 - `Calls: Foo` where the engine now writes `Calls: uMath.Foo`. A callee the routine does not call is reported.
+- A `Calls:` line without a library routine that the code calls without parentheses (`T := Now;`). The engine writes
+  such a name since 2.8. It is not reported either when the block has the name and this index was built without the
+  platform library.
 - A block without the `Effect-free (proven)` line. A block that has the line on a routine that is no longer
   effect-free is reported.
 

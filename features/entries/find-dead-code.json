@@ -26,6 +26,10 @@
       "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]",
       "flags": [
         {
+          "name": "--json",
+          "summary": "print the candidates as JSON (schema drag-lint/find-deadcode/1) instead of the text list."
+        },
+        {
           "name": "--kind",
           "summary": "limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...)."
         },

@@ -16,7 +16,7 @@
 field setter = s	static+runtime	1	
 D12. free function assigning its own name: proven	static+runtime	1	
 D12. method assigning its own name: proven	static+runtime	1	
-D12. nested routine assigning the OUTER function's name: proven	static+runtime	1	
+D12. nested routine assigning the OUTER function's name: o	static+runtime	1	
 D12. the outer function, judged through Fill: proven	static+runtime	1	
 D12-control. own-name write plus a global write: g, witness names GLast	static+runtime	1	
 8. mutually recursive pair with no effect: both proven	static+runtime	1	

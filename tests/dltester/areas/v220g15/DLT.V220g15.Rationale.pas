@@ -321,7 +321,8 @@ begin
   var B: Integer:= R.Out.IndexOf('[');
   Assert.IsTrue(B >= 0, 'lint-all printed no JSON array: ' + R.Out);
   var Got: TList<Integer>:= TList<Integer>.Create;
-  var Arr: TJSONValue:= TJSONObject.ParseJSONValue(R.Out.Substring(B, R.Out.LastIndexOf(']') - B + 1));
+  { the array ends on a line of its own; a progress line of a slow run, 'lint-all: [1/2] ..', may follow it }
+  var Arr: TJSONValue:= TJSONObject.ParseJSONValue(R.Out.Substring(B, R.Out.LastIndexOf(#10']') - B + 2));
   Assert.IsNotNull(Arr, 'lint-all JSON did not parse: ' + R.Out);
   try
     for var F: TJSONValue in Arr as TJSONArray do

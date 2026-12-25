@@ -902,8 +902,8 @@ function IsProvenFreeCall(const ARef: TReference): Boolean;
 var
   BSum: TEffectSummary;
 begin
-  Result:= IsPurityAxiom(ARef.NameText) or IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) or
-    (BuiltinSummary(ARef.NameText, BSum) and BSum.IsEffectFree);
+  Result:= IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) or (IsIntrinsicReceiver(ARef.ReceiverText) and
+    (IsPurityAxiom(ARef.NameText) or (BuiltinSummary(ARef.NameText, BSum) and BSum.IsEffectFree)));
 end;
 
 { 2.7: a library call that leaves nothing behind although no purity fact says so: a for-in loop steps an enumerator it
@@ -1907,8 +1907,8 @@ begin
     { a call on a type name (a constructor, a class function) writes no field of ours }
     if SameText(R.ReceiverTypeText, CStringHelper) or SameText(TargetRoot(R.ReceiverTypeText), Root) then Continue;
     var BSum: TEffectSummary;
-    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) or
-       (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Continue;
+    if IsReadOnlyFactCall(R.NameText, R.ReceiverText) or (IsIntrinsicReceiver(R.ReceiverText) and
+       (IsPurityAxiom(R.NameText) or (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree))) then Continue;
     Exit;
   end;
   Result:= True;
@@ -1973,8 +1973,8 @@ begin
   for var R in FStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
   begin
     var BSum: TEffectSummary;
-    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
-    if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;
+    if (IsIntrinsicReceiver(R.ReceiverText) and IsPurityAxiom(R.NameText)) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
+    if not (IsIntrinsicReceiver(R.ReceiverText) and BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;
   end;
   Result:= True;
 end;
@@ -2014,8 +2014,8 @@ begin
   for var R in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
   begin
     var BSum: TEffectSummary;
-    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
-    if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit(False);
+    if (IsIntrinsicReceiver(R.ReceiverText) and IsPurityAxiom(R.NameText)) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
+    if not (IsIntrinsicReceiver(R.ReceiverText) and BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit(False);
   end;
 end;
 

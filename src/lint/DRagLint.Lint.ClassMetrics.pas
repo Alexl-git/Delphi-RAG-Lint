@@ -84,6 +84,7 @@ uses
   DRagLint.Diagnostics.ParseCache,
   System.Math,
   DRagLint.Core.ForwardStub, { PairForwardStubs -- BuildInventory }
+  DRagLint.Index.CallSites,  { which refs are calls }
   DRagLint.Lint.AncestorNotInProject { IsDesignerFormClass -- high-response (NOISEFIX-167) }
   ;
 
@@ -137,7 +138,7 @@ type
     Refs       : TArray<TReference>; { GetReferencesFromFile, unchanged }
     TypeUseIdx : TArray<Integer>   ; { indices of kind 'type_use' with a NameText }
     TypeUseLow : TArray<string>    ; { LowerCase(NameText) of each TypeUseIdx entry }
-    CallIdx    : TArray<Integer>   ; { indices of kind REF_KIND_CALL with a NameText }
+    CallIdx    : TArray<Integer>   ; { indices of the calls with a NameText: with and without parentheses }
     CallLow    : TArray<string>    ; { LowerCase(NameText) of each CallIdx entry }
   end;
 
@@ -372,6 +373,7 @@ var
     Result:= TFileRefs.Create;
     Caches.Refs.Add(AFileId, Result);
     Result.Refs:= AStore.GetReferencesFromFile(AFileId);
+    var BareCalls: TArray<Int64>:= CallsWithoutParenthesesInFile(AStore, AFileId); { `N := FList.Count;` where Count is a method }
     var NT: Integer:= 0;
     var NC: Integer:= 0;
     SetLength(Result.TypeUseIdx, Length(Result.Refs));
@@ -387,7 +389,7 @@ var
         Result.TypeUseLow[NT]:= LowerCase(Result.Refs[I].NameText);
         Inc(NT);
       end
-      else if SameText(Result.Refs[I].Kind, REF_KIND_CALL) then
+      else if SameText(Result.Refs[I].Kind, REF_KIND_CALL) or HoldsRef(BareCalls, Result.Refs[I].Id) then
       begin
         Result.CallIdx[NC]:= I;
         Result.CallLow[NC]:= LowerCase(Result.Refs[I].NameText);
@@ -629,9 +631,8 @@ var
     Called:= TDictionary<string, Boolean>.Create;
     try
       FileRefs:= GetFileRefs(AInfo.FileId);
-      { v(ADP3 T3i review round 2): REF_KIND_CALL, not a literal -- same "what kind
-        is a call" question the shared declaration owns. N25: CallIdx is the call
-        refs with a NameText, already filtered by GetFileRefs. }
+      { N25: CallIdx is the calls with a NameText, already filtered by GetFileRefs. A property read is none, also
+        when a getter runs for it. }
       for var K:= 0 to High(FileRefs.CallIdx) do
         if EnclosedByOwnMethod(AInfo, FileRefs.Refs[FileRefs.CallIdx[K]].EnclosingSymbolId) then
           Called.AddOrSetValue(FileRefs.CallLow[K], True);

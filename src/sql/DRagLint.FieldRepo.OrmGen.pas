@@ -1903,7 +1903,8 @@ uses
   System.RegularExpressions,
   System.Generics.Defaults,
   Data.DB,
-  FireDAC.Stan.Param;
+  FireDAC.Stan.Param,
+  DRagLint.Core.DirWalk;
 
 const
   STPicture = 'TABZMemoryStream';
@@ -8067,7 +8068,7 @@ begin
       Continue;
     if pBackup and TFile.Exists(C.FileName) then
       BackupFile(C.FileName);
-    TDirectory.CreateDirectory(ExtractFilePath(C.FileName));
+    CreateFolderIfMissing(ExtractFilePath(C.FileName));
     WriteFileThroughTemp(C.FileName, TEncoding.ASCII.GetBytes(C.NewText));
     Inc(Result);
   end;

@@ -55,6 +55,7 @@ Never open a real DB with a writer to "look": copy it first, or use the read-onl
   * 1.56 per-file facts (additive, probed): `symbol_extras`, `ds_field_accesses`, `loop_facts`, `call_literal_args`; derived: `indirect_edges`
   * 1.56 caption concepts (additive, probed; only `index --project`): `repo_copy`, `concept_fields`, `concept_texts` (+ FTS5 `concept_texts_fts`), `concept_links`
   * 2.6 column `symbol_facts.index_facts`
+  * 2.8 value uses (additive, probed): `value_uses`
   * 1.56 columns on existing tables: `data_flows.val_class`, `symbol_facts.must_writes`
 
 ### ER diagram
@@ -239,6 +240,12 @@ symbols (set null)` (getter/setter method, which ALSO earns a `call_edges` row),
 `accessor_kind TEXT` (`field` when the accessor is the backing field; `var-arg` / `out-arg` on an accessor-less read row whose member is passed as a var / out argument -- a write in effect, mode stays `read` so every mode reader is unchanged (150 RS2); NULL otherwise),
 `receiver_type_symbol_id INTEGER FK symbols (set null)`. Indexes on `member_symbol_id`,
 `accessor_symbol_id`.
+
+### value_uses
+What each name in a Delphi source is read for (2.8). `file_id INTEGER FK files (cascade)`, `line`, `col` (the place of the
+name, as in `refs`), `use_kind INTEGER` (ordinal of `TValueUse` in `DRagLint.Core.Model`), `site_line`, `site_col` (the name
+or operator that uses the value). PK `(file_id, line, col)`, no rowid. Written with the other per-file facts; empty for a file of a
+shallow scan and for an index an older engine made.
 
 ### dispatch_edges
 Derived, wiped and rebuilt by the dispatch pass. PK `(base_symbol_id, impl_symbol_id)`, both

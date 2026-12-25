@@ -103,6 +103,7 @@ uses
   System.Generics.Collections,
   System.IOUtils,
   System.JSON,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding; { TSourceFile }
 
 const
@@ -138,7 +139,7 @@ end;
 
 procedure SaveHistory(const pFile, pJson: string);
 begin
-  TDirectory.CreateDirectory(TPath.GetDirectoryName(pFile));
+  CreateFolderIfMissing(TPath.GetDirectoryName(pFile));
   TFile.WriteAllText(pFile, pJson, TEncoding.UTF8);
 end;
 
@@ -352,7 +353,7 @@ end;
 
 procedure SaveOutput(const pFile, pText: string);
 begin
-  TDirectory.CreateDirectory(TPath.GetDirectoryName(pFile));
+  CreateFolderIfMissing(TPath.GetDirectoryName(pFile));
   TFile.WriteAllText(pFile, pText, TEncoding.UTF8);
 end;
 

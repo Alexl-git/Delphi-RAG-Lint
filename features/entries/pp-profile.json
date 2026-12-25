@@ -21,6 +21,10 @@
       "usage": "drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|Debug] [--in <file.pas> [--db <file.sqlite>]] (diagnostic: print the resolved define profile, one symbol per line; --in prints the profile of the owning project's active build)",
       "flags": [
         {
+          "name": "--json",
+          "summary": "print the define profile as JSON (schema drag-lint/pp-profile/1) instead of one symbol per line."
+        },
+        {
           "name": "--dproj",
           "arg": "PATH",
           "summary": "the .dproj file of the project."
