@@ -413,7 +413,7 @@ end;
 
 class function TR4Checks.Strip(const AText: string): string;
 begin
-  var LChars := HideTextBlocks(AText).ToCharArray;
+  var LChars: TArray<Char>:= HideTextBlocks(AText).ToCharArray;
   var I := 0;
   var LLen := Length(LChars);
   while I < LLen do

@@ -840,7 +840,7 @@ end;
 function LockKey(const AFile: TThrbFile; const ACall: TTSNode; const AName: string): string;
 begin
   var Leaf: string:= ThrbLeaf(AName);
-  Result:= if Leaf = AName then '' else Copy(AName, 1, Length(AName) - Length(Leaf) - 1);
+  Result:= if Length(Leaf) = Length(AName) then '' else Copy(AName, 1, Length(AName) - Length(Leaf) - 1);
   if not (Result.EndsWith(MONITOR_CLASS) or AName.EndsWith(CS_API_SUFFIX)) then Exit;
   var Args: TTSNode:= ACall.ChildByField('args');
   if (not Args.IsNull) and (Args.NamedChildCount > 0) then Result:= AFile.Canon(Args.NamedChild(0));

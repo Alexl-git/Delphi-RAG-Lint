@@ -534,15 +534,15 @@ function TTextOrigin.FromOutside(const ANode: TTSNode): Boolean;
 var
   LSame: TList<TRoutine>;
 begin
-  Result:= TRegEx.IsMatch(Text(ANode), OUTSIDE_TEXT);
+  var LOutside: TRegEx:= TRegEx.Create(OUTSIDE_TEXT);
+  Result:= LOutside.IsMatch(Text(ANode));
   if (not Result) and (ANode.NodeType = N_CALL) and FByName.TryGetValue(Leaf(ANode.ChildByField('entity')), LSame) then
     for var LCallee: TRoutine in LSame do
-      if TRegEx.IsMatch(Text(LCallee.Node), OUTSIDE_TEXT) then Exit(True);
+      if LOutside.IsMatch(Text(LCallee.Node)) then Exit(True);
   if Result or (ANode.NodeType <> N_IDENT) then Exit;
   var LRoutine: TRoutine:= DeclaredIn(ANode);
   if not Assigned(LRoutine) then Exit;
   var LName: string:= Low(ANode);
-  var LOutside: TRegEx:= TRegEx.Create(OUTSIDE_TEXT);
   for var LWrite: TTSNode in LRoutine.Writes do
   begin
     var LTarget: TTSNode:= LWrite.ChildByField('lhs');

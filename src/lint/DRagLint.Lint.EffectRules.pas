@@ -951,8 +951,10 @@ begin
   for var PIdx: Integer in AWritten do
     OnlyOut:= OnlyOut and SignatureParam(ASym.Signature, PIdx, P) and SameText(P.Mode, 'out');
   for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
-    if (not R.ExternalTarget.IsEmpty) and not (IsProvenFreeCall(R) or IsRegexMatchCall(R) or
-       (OnlyOut and (IsLibraryReadCall(R) or FreesOwnLocal(AStore, ASym, R)))) then Exit(True);
+  begin
+    if R.ExternalTarget.IsEmpty or IsProvenFreeCall(R) or IsRegexMatchCall(R) then Continue;
+    if not (OnlyOut and (IsLibraryReadCall(R) or FreesOwnLocal(AStore, ASym, R))) then Exit(True);
+  end;
 end;
 
 function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;

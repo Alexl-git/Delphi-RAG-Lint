@@ -15,8 +15,7 @@ function IsTestSource(const ASource: string): Boolean;
 implementation
 
 uses
-  System.SysUtils
-  , System.StrUtils
+  System.StrUtils
   , System.RegularExpressions
   ;
 
