@@ -288,19 +288,14 @@ begin
   Result:= FVarAt.TryGetValue(LowerCase(AName), At) and (At < AAt);
 end;
 
-function TUnitNames.RunsCode(const AName: string): Boolean;
-begin
-  Result:= FProps.ContainsKey(LowerCase(AName)) or FRoutines.ContainsKey(LowerCase(AName));
-end;
-
-function TUnitNames.FieldType(const AName: string): string;
-begin
-  if not FFields.TryGetValue(LowerCase(AName), Result) then Result:= '';
-end;
-
 function TUnitNames.IsPlainField(const AName: string): Boolean;
 begin
   Result:= FFields.ContainsKey(LowerCase(AName)) and not RunsCode(AName);
+end;
+
+function TUnitNames.RunsCode(const AName: string): Boolean;
+begin
+  Result:= FProps.ContainsKey(LowerCase(AName)) or FRoutines.ContainsKey(LowerCase(AName));
 end;
 
 function TUnitNames.RoutineWrites(const ARoutine, AName: string): Boolean;
@@ -338,6 +333,11 @@ begin
   while (not Outer.IsNull) and (Outer.NodeType <> 'defProc') and (Outer.NodeType <> 'lambda') do Outer:= Outer.Parent;
   if not Outer.IsNull then AddLocals(Outer, AInto);
   Collect(ARoutine);
+end;
+
+function TUnitNames.FieldType(const AName: string): string;
+begin
+  if not FFields.TryGetValue(LowerCase(AName), Result) then Result:= '';
 end;
 
 end.

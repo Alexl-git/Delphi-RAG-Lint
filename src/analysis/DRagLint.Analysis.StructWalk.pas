@@ -19,7 +19,7 @@ type
   /// at every branch. A loop is walked once, from a state that has already lost everything the loop may write; frees or
   /// facts of a loop body do not leave it, except those of a repeat body without a jump. Nested routines are not entered
   /// (they are no statements); an anonymous method is part of its leaf. Not thread-safe; one instance per routine.</remarks>
-  TStructWalk<S> = class abstract
+  TStructWalk<S> = class abstract  // dl:ok high-response@758c -- REVIEWED 2026-12-24 RULEFIX27: one walk over every statement kind; the count is its virtual methods
   strict private
     procedure List(const AParent: TTSNode; AFrom: Integer; const AStopAt: string; var AState: S; var AFalls: Boolean);
     function OnlyRaises(const ANode: TTSNode): Boolean;
@@ -273,7 +273,7 @@ begin
   Result:= True;
   Cond:= ANode.ChildByField('condition');
   Body:= ANode.ChildByField('body');
-  if AKind = 'for' then
+  if AKind = 'for' then  // dl:ok used-as-enum@5d79 -- REVIEWED 2026-12-24 RULEFIX27: a node type of the grammar
   begin
     Leaf(ANode.ChildByField('start'), AState);
     if not ANode.ChildByField('end').IsNull then Leaf(ANode.ChildByField('end'), AState);
