@@ -1403,6 +1403,10 @@
           "usage": "drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|Debug] [--in <file.pas> [--db <file.sqlite>]] (diagnostic: print the resolved define profile, one symbol per line; --in prints the profile of the owning project's active build)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the define profile as JSON (schema drag-lint/pp-profile/1) instead of one symbol per line."
+            },
+            {
               "name": "--dproj",
               "arg": "PATH",
               "summary": "the .dproj file of the project."
@@ -27563,6 +27567,10 @@
           "usage": "drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json] (interface->impl moves + unused units)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the findings as a JSON array, as --format json does."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -29611,6 +29619,10 @@
           "usage": "drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the cycles as JSON (schema drag-lint/cycles/1)."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -31168,6 +31180,10 @@
           "verb": "find-deadcode",
           "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]",
           "flags": [
+            {
+              "name": "--json",
+              "summary": "print the candidates as JSON (schema drag-lint/find-deadcode/1) instead of the text list."
+            },
             {
               "name": "--kind",
               "summary": "limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...)."
@@ -33513,6 +33529,10 @@
           "verb": "uses-report",
           "usage": "drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)",
           "flags": [
+            {
+              "name": "--json",
+              "summary": "print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output."
+            },
             {
               "name": "--output",
               "arg": "<out.csv>",

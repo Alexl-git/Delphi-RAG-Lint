@@ -3,6 +3,7 @@ ask [ask]|<question>
 check-ast [run-ast-checks]|<file>
 check-init [check-init]|<QName>
 check-unit [add-missing-units-to-uses-whole-unit]|<unit.pas>
+code-list [code-list]|<list>|all
 compile-check [compile-check]|<target.dproj|.pas>
 datamodule report [datamodule-report]|<module>
 datamodule split [datamodule-split]|<module>
