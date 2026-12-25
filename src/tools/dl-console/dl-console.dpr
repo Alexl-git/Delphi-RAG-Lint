@@ -36,6 +36,7 @@ uses
   {$ENDIF DL_EUREKALOG}
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
+  DRagLint.Core.Encoding in '..\..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.ThreadJoin in '..\..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.OutputEncoding in '..\..\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
