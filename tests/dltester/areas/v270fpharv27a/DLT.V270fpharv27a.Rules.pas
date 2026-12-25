@@ -21,7 +21,7 @@ type
     /// <param name="pFile">Fixture file name.</param>
     /// <param name="pHits">Expected number of HIT lines, so that an unmarked fixture cannot pass by accident.</param>
     [Test]
-    [TestCase('concat: a loop the source bounds is silent', 'concat-in-loop,fph27a_concat,uConcatFixed.pas,4')]
+    [TestCase('concat: a loop the source bounds is silent', 'concat-in-loop,fph27a_concat,uConcatFixed.pas,5')]
     [TestCase('concat: failed rows of a test are silent', 'concat-in-loop,fph27a_concat,uConcatInTest.pas,1')]
     [TestCase('concat: the same code in production', 'concat-in-loop,fph27a_concat,uConcatInCode.pas,2')]
     [TestCase('dpr: console test program is silent', 'dpr-declares-routine,fph27a_dpr,ParserTests.dpr,0')]

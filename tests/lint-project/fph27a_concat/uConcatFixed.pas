@@ -12,6 +12,7 @@ function InlineList: string;
 function FreshPerLine(const pLines: TArray<string>): string;
 function ManyTimes: string;
 function FixedInsideOpen(const pLines: TArray<string>): string;
+function ThreeTimesPerLine(const pLines: TArray<string>): string;
 function OpenArray(const pNames: array of string): string;
 function LocalHidesConst: string;
 function LocalConst: string;
@@ -88,6 +89,17 @@ begin
   for L in pLines do
     for var N: string in NAMES do
       Result:= Result + N + L; // HIT
+end;
+
+function ThreeTimesPerLine(const pLines: TArray<string>): string;
+var
+  I: Integer;
+  L: string;
+begin
+  Result:= '';
+  for L in pLines do
+    for I:= 1 to 3 do
+      Result:= Result + L; // HIT
 end;
 
 function OpenArray(const pNames: array of string): string;
