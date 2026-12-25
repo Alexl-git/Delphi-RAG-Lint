@@ -49,6 +49,7 @@ uses
   , Vcl.Controls
   , Vcl.StdCtrls
   , Vcl.ExtCtrls
+  , DRagLint.Core.JobObject
   , DragLint.Plugin.Dialogs
   , DragLint.Plugin.ThemeHook
   ;
@@ -120,7 +121,7 @@ begin
     Cmd:= pCmdLine;
     UniqueString(Cmd);
     { lpApplicationName is the resolved engine exe; the page validates the one free-text argument (IsSafeEndpoint) and quotes it }
-    if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then Exit;
+    if not CreateProcessOwnHandles(PChar(pExe), PChar(Cmd), CREATE_NO_WINDOW, SI, PI) then Exit;
     try
       CloseHandle(InRead);
       InRead:= 0;

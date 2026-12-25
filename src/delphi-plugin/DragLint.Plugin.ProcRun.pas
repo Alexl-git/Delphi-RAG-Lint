@@ -318,6 +318,7 @@ implementation
 
 uses
   System.Math, System.Generics.Collections, System.Classes, System.RegularExpressions,
+  DRagLint.Core.JobObject,
   DRagLint.Core.ThreadJoin, { v1.62 SHUTDOWN-AV: JoinOrPin }
   DRagLint.Core.ControlChannel; // dl:unit DRagLint.Core.ControlChannel accepted -- lane X-BT: a graceful cancel sends the channel's own `shutdown` (ControlRequest, ControlPipeNameFor, CONTROL_MSG_SHUTDOWN); the wire stays defined in one unit
 
@@ -882,8 +883,7 @@ begin
     WideCmd:= ACmdLine;
     UniqueString(WideCmd);
     { Suspended, so the child cannot spawn anything before it is in the job. }
-    if not CreateProcessW(nil, PWideChar(WideCmd), nil, nil, True, ACreationFlags or CREATE_SUSPENDED,  // dl:ok taint-command-injection@9e69 -- REVIEWED 2026-12-21 TAINT23: no shell (lpApplicationName nil, argv only); the command line runs the drag-lint engine on text the same user typed into its own process (dl-console -engine switch, IDE search box), no privilege boundary; QuoteArg-quoted arguments are cleared by the argv sanitiser
-                          nil, nil, SI, PI) then
+    if not CreateProcessOwnHandles(nil, PWideChar(WideCmd), ACreationFlags or CREATE_SUSPENDED, SI, PI) then
     begin
       CloseHandle(WritePipe);
       if ErrWrite <> 0 then CloseHandle(ErrWrite);

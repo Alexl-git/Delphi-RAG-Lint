@@ -1053,6 +1053,7 @@ uses
   DLT.V260atassign26.StoreThroughAt in 'areas\v260atassign26\DLT.V260atassign26.StoreThroughAt.pas',
   DLT.Area.V250lspstderr25 in 'areas\v250lspstderr25\DLT.Area.V250lspstderr25.pas',
   DLT.V250lspstderr25.Fixes in 'areas\v250lspstderr25\DLT.V250lspstderr25.Fixes.pas',
+  DLT.V250lspstderr25.Inherit in 'areas\v250lspstderr25\DLT.V250lspstderr25.Inherit.pas',
   DragLint.Plugin.LspNotices in '..\..\src\delphi-plugin\DragLint.Plugin.LspNotices.pas',
   DLT.Area.V250showmsg25 in 'areas\v250showmsg25\DLT.Area.V250showmsg25.pas',
   DLT.V250showmsg25.Notices in 'areas\v250showmsg25\DLT.V250showmsg25.Notices.pas',

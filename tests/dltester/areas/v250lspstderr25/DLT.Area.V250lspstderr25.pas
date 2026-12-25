@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.V250lspstderr25.Inherit,
   DLT.V250lspstderr25.Fixes;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-23 LSPSTDERR25: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

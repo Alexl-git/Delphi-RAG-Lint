@@ -61,7 +61,7 @@ type
 const
   FixtureSource = 'unit Fixture;'#13#10#13#10'interface'#13#10#13#10'type'#13#10'  TFoo = class'#13#10'  private'#13#10'    FLast: string;'#13#10'  public'#13#10'    function Greet: string;'#13#10 +
     '    procedure DoWork;'#13#10'  end;'#13#10#13#10'implementation'#13#10#13#10'function TFoo.Greet: string;'#13#10'begin'#13#10'  Result := ''hello world from fixture'';'#13#10'end;'#13#10#13#10 +
-    'procedure TFoo.DoWork;'#13#10'begin'#13#10'  FLast := Greet;'#13#10'end;'#13#10#13#10'end.';
+    'procedure TFoo.DoWork;'#13#10'begin'#13#10'  if FLast = '''' then FLast := Greet;'#13#10'end;'#13#10#13#10'end.';
   V12Sql = 'CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);'#13#10 +
     'INSERT INTO schema_meta(key, value) VALUES (''schema_version'', ''12'');'#13#10 +
     'CREATE TABLE files (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE,'#13#10'  mtime_unix INTEGER NOT NULL, sha256 TEXT NOT NULL,'#13#10'  parsed_at INTEGER NOT NULL, language TEXT NOT NULL);'#13#10 +
