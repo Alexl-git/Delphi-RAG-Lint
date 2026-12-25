@@ -15,6 +15,7 @@ function SameKind(AKind: TKind; AExtra: Boolean): Integer;
 function BothSame(ACount: Integer; AOn: Boolean): Integer;
 function Opposite(AOn: Boolean): Integer;
 function SameArm(AKind: Integer): Integer;
+function WhileSame(AItem: TObject): Integer;
 function Changed(ACount: Integer): Integer;
 function OtherTest(ACount: Integer): Integer;
 function InnerTest(ACount: Integer; AMore: Boolean): Integer;
@@ -74,6 +75,20 @@ begin
   case AKind of
     1: Result := Handle + 1;
     3: Result := Weight + 1; // HIT
+  end;
+end;
+
+function WhileSame(AItem: TObject): Integer;
+var
+  Handle: Integer;
+begin
+  Result := 0;
+  if Assigned(AItem) then
+    Handle := 5;
+  while Assigned(AItem) do
+  begin
+    Result := Result + Handle;
+    AItem := nil;
   end;
 end;
 

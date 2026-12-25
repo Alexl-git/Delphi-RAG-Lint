@@ -1710,8 +1710,9 @@ begin
     whole fix. Because this widens a SUPPRESSION (removes findings), it was
     gated on measurement: see the widening note in
     run_flow_same_predicate_guard.ps1 for the counts and the per-site check. }
+  { 2.8 PREC28-B: `if Assigned(N) then R := ..; while Assigned(N) do Use(R)`: the body of a while runs under its test }
   if (AIf.NodeType <> 'if') and (AIf.NodeType <> 'exprIf')
-     and (AIf.NodeType <> 'ifElse') then Exit;
+     and (AIf.NodeType <> 'ifElse') and (AIf.NodeType <> 'while') then Exit;
   { Children are POSITIONAL (kIf, cond, kThen, then, kElse, else) -- exprIf
     exposes no 'then'/'else' fields, which is why this indexes rather than
     calling ChildByField. Same lesson as MaxNest in AstChecks. }
@@ -1721,8 +1722,8 @@ begin
   for I := 0 to AIf.ChildCount - 1 do
   begin
     C := AIf.Child(I);
-    if      C.NodeType = 'kIf'   then CondIx := I + 1
-    else if C.NodeType = 'kThen' then ThenIx := I + 1
+    if      (C.NodeType = 'kIf') or (C.NodeType = 'kWhile') then CondIx := I + 1
+    else if (C.NodeType = 'kThen') or (C.NodeType = 'kDo') then ThenIx := I + 1
     else if C.NodeType = 'kElse' then ElseIx := I + 1;
   end;
   if (CondIx < 0) or (ThenIx < 0) or (CondIx >= AIf.ChildCount) or (ThenIx >= AIf.ChildCount) then Exit;
