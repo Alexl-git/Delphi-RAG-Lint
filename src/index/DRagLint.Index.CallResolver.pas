@@ -14686,20 +14686,17 @@ var
 begin
   if (AEdge.ExternalTarget = '') or (AEdge.ExternalKind <> '') or not SameText(ARef.Kind, 'member-access') then Exit;
   var Lines: TStringList:= LinesOf(ARef.FileId);
-  if (Lines = nil) or FileIsStale(ARef.FileId) or (ARef.StartLine < 1) or (ARef.StartLine > Lines.Count) then Exit;
+  if not Assigned(Lines) or FileIsStale(ARef.FileId) or (ARef.StartLine < 1) or (ARef.StartLine > Lines.Count) then Exit;
   var After: string:= Copy(Lines[ARef.StartLine - 1], ARef.StartCol + Length(ARef.NameText), MaxInt);
   if TrimLeft(After).StartsWith('(') then Exit;
   var Forms: TArray<string>:= FOracle.BoundRoutineForms(AEdge.ExternalTarget, Kind);
   if Length(Forms) = 0 then Exit;
-  if TrimLeft(After).StartsWith('<') and TRegEx.IsMatch(After, GENERIC_CALL) then
-  begin
-    { `TArray.Sort<Integer>(Rest)`: the parser gives a call with type arguments no `call` row }
-    AEdge.ExternalKind:= EXTERNAL_KIND_PARENLESS_CALL;
-    Exit;
-  end;
+  { `TArray.Sort<Integer>(Rest)`: the parser gives a call with type arguments no `call` row }
+  var IsGenericCall: Boolean:= TrimLeft(After).StartsWith('<') and TRegEx.IsMatch(After, GENERIC_CALL);
   var RetType: string:= SignatureReturnType(Forms[0]);
-  var IsValue: Boolean:= ParenlessIsProcValue(ARef, Lines, ARef.ReceiverText, RetType, if RetType <> '' then pvaEvery else pvaAny);
-  var Runs: Boolean:= Kind in [skConstructor, skDestructor];
+  var IsValue: Boolean:= not IsGenericCall and
+    ParenlessIsProcValue(ARef, Lines, ARef.ReceiverText, RetType, if RetType <> '' then pvaEvery else pvaAny);
+  var Runs: Boolean:= IsGenericCall or (Kind in [skConstructor, skDestructor]);
   if not IsValue and not Runs and (RetType <> '') then
   begin
     { a function of the library: only the type of the target tells a call from the function itself }
