@@ -16,6 +16,8 @@ uses
   , Vcl.Themes
   , Vcl.Styles
   , DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas'
+  , DragLint.Plugin.ThemeHook in '..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas'
+  , DragLint.Plugin.WindowFit in '..\..\delphi-plugin\DragLint.Plugin.WindowFit.pas'
   , ConvRules.Theme in 'ConvRules.Theme.pas'
   , ConvRules.Model in 'ConvRules.Model.pas'
   , ConvRules.TextEncoding in 'ConvRules.TextEncoding.pas'
@@ -79,6 +81,8 @@ uses
   , ConvRules.MembersPanel in 'ConvRules.MembersPanel.pas'
   , ConvRules.MainForm in 'ConvRules.MainForm.pas'
   ;
+
+{$R '..\..\common\DRagLint.UI.Dpi.res'}
 
 { VCL styles (Windows11 Modern Light / Dark): linked by the shared DRagLint.UI.Theme
   (src\common\DRagLint.UI.Styles.res, 2.5 EXETHEME25). This program no longer links

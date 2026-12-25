@@ -61,6 +61,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   System.StrUtils
   , Vcl.Controls
@@ -73,7 +74,10 @@ const
   MARGIN      = 12;
   LABEL_H     = 20;
   ROW_H       = 30;
+  CHECK_H     = 17;
+  CHECK_EXTRA_H = 2;
   EDIT_LEFT   = 110;
+  LABEL_GAP   = 4; // between a label and its edit
   INNER_W     = DLG_W - MARGIN - MARGIN;
   MEMBER_TOP  = 12;
   OLD_TOP     = 42;
@@ -100,7 +104,7 @@ var
   LForm: TMigrateForm;
 begin
   APick:= Default(TMigratePick);
-  LForm:= TMigrateForm.CreateNew(AOwner);
+  LForm:= TMigrateForm.CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(LForm);
   try
     LForm.FCheck:= ACheck;
@@ -123,11 +127,11 @@ begin
   Result:= TLabel.Create(Self);
   Result.Parent  := Self;
   Result.Name    := AName;
-  Result.Left    := MARGIN;
-  Result.Top     := ATop;
+  Result.Left    := ScaleToFont(Self, MARGIN);
+  Result.Top     := ScaleToFont(Self, ATop);
   Result.AutoSize:= False;
-  Result.Width   := INNER_W;
-  Result.Height  := LABEL_H;
+  Result.Width   := ScaleToFont(Self, INNER_W);
+  Result.Height  := ScaleToFont(Self, LABEL_H);
   Result.Caption := ACaption;
 end;
 
@@ -137,9 +141,9 @@ begin
   Result.Parent := Self;
   Result.Name   := AName;
   Result.Caption:= ACaption;
-  Result.Width  := BTN_W;
-  Result.Left   := ALeft;
-  Result.Top    := BTN_TOP;
+  Result.Width  := ScaleToFont(Self, BTN_W);
+  Result.Left   := ScaleToFont(Self, ALeft);
+  Result.Top    := ScaleToFont(Self, BTN_TOP);
 end;
 
 procedure TMigrateForm.Build(const AMember, ADetail, ABlockText: string; AOldEditable: Boolean; ASelectedCount: Integer);
@@ -149,20 +153,20 @@ begin
   Caption     := if AOldEditable then 'Add #migrate' else 'Migrate ' + AMember;
   BorderStyle := bsDialog;
   Position    := poOwnerFormCenter;
-  ClientWidth := DLG_W;
-  ClientHeight:= DLG_H;
+  ClientWidth := ScaleToFont(Self, DLG_W);
+  ClientHeight:= ScaleToFont(Self, DLG_H);
   KeyPreview  := True;
 
   NewLabel('LblMember', if ADetail <> '' then ADetail else AMember, MEMBER_TOP);
   LLbl:= NewLabel('', 'Member:', OLD_TOP);
-  LLbl.Width:= EDIT_LEFT - MARGIN;
+  LLbl.Width:= ScaleToFont(Self, EDIT_LEFT - MARGIN - LABEL_GAP);
   FEdOld:= TEdit.Create(Self);
   FEdOld.Parent  := Self;
   FEdOld.Name    := 'EdOld';
   FEdOld.Text    := AMember;
-  FEdOld.Left    := EDIT_LEFT;
-  FEdOld.Top     := OLD_TOP;
-  FEdOld.Width   := DLG_W - EDIT_LEFT - MARGIN;
+  FEdOld.Left    := ScaleToFont(Self, EDIT_LEFT);
+  FEdOld.Top     := ScaleToFont(Self, OLD_TOP);
+  FEdOld.Width   := ScaleToFont(Self, DLG_W - EDIT_LEFT - MARGIN);
   FEdOld.ReadOnly:= not AOldEditable;
   FEdOld.OnChange:= Changed;
 
@@ -170,28 +174,29 @@ begin
   FRbRename.Parent := Self;
   FRbRename.Name   := 'RbRename';
   FRbRename.Caption:= 'Rename to';
-  FRbRename.Left   := MARGIN;
-  FRbRename.Top    := RENAME_TOP;
-  FRbRename.Width  := EDIT_LEFT - MARGIN;
+  FRbRename.Left   := ScaleToFont(Self, MARGIN);
+  FRbRename.Top    := ScaleToFont(Self, RENAME_TOP);
+  FRbRename.Width  := ScaleToFont(Self, EDIT_LEFT - MARGIN - LABEL_GAP);
+  FRbRename.Height := FitHeight(FRbRename, CHECK_H, CHECK_EXTRA_H);
   FRbRename.Checked:= True;
   FRbRename.OnClick:= Changed;
   FEdNew:= TEdit.Create(Self);
   FEdNew.Parent  := Self;
   FEdNew.Name    := 'EdNew';
   FEdNew.Text    := '';
-  FEdNew.Left    := EDIT_LEFT;
-  FEdNew.Top     := RENAME_TOP;
-  FEdNew.Width   := DLG_W - EDIT_LEFT - MARGIN;
+  FEdNew.Left    := ScaleToFont(Self, EDIT_LEFT);
+  FEdNew.Top     := ScaleToFont(Self, RENAME_TOP);
+  FEdNew.Width   := ScaleToFont(Self, DLG_W - EDIT_LEFT - MARGIN);
   FEdNew.OnChange:= Changed;
 
   FRbBreak:= TRadioButton.Create(Self);
   FRbBreak.Parent := Self;
   FRbBreak.Name   := 'RbBreak';
   FRbBreak.Caption:= BREAK_CAPTION;
-  FRbBreak.Left   := MARGIN;
-  FRbBreak.Top    := BREAK_TOP;
-  FRbBreak.Width  := INNER_W;
-  FRbBreak.Height := ROW_H;
+  FRbBreak.Left   := ScaleToFont(Self, MARGIN);
+  FRbBreak.Top    := ScaleToFont(Self, BREAK_TOP);
+  FRbBreak.Width  := ScaleToFont(Self, INNER_W);
+  FRbBreak.Height := ScaleToFont(Self, ROW_H);
   FRbBreak.OnClick:= Changed;
 
   // D5 = B: one click writes DL_NONE for every selected row (the host loops, ApplyBreakToRows).
@@ -199,9 +204,10 @@ begin
   FCbAll.Parent := Self;
   FCbAll.Name   := 'CbAllSelected';
   FCbAll.Caption:= Format(ALL_CAPTION_FMT, [ASelectedCount]);
-  FCbAll.Left   := MARGIN;
-  FCbAll.Top    := ALL_TOP;
-  FCbAll.Width  := INNER_W;
+  FCbAll.Left   := ScaleToFont(Self, MARGIN);
+  FCbAll.Top    := ScaleToFont(Self, ALL_TOP);
+  FCbAll.Width  := ScaleToFont(Self, INNER_W);
+  FCbAll.Height := FitHeight(FCbAll, CHECK_H, CHECK_EXTRA_H);
   FCbAll.Visible:= ASelectedCount >= BULK_MIN;
   FCbAll.OnClick:= Changed;
 

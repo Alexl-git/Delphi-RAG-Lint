@@ -453,6 +453,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   ConvRules.InputGate; // gateleak: RunNativeDialog, the re-entrancy guard of the curation file dialogs
 
@@ -474,12 +475,12 @@ var
   Btn : TButton;
   S   : string ;
 begin
-  F:= TForm.CreateNew(AOwner);
+  F:= TForm.CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(F);
   try
     F.Caption    := ACaption;
-    F.Width      := 760;
-    F.Height     := 480;
+    F.Width      := ScaleToFont(F, 760);
+    F.Height     := ScaleToFont(F, 480);
     F.Position   := poOwnerFormCenter;
     F.BorderStyle:= bsSizeable;
 
@@ -493,8 +494,7 @@ begin
     Memo.ReadOnly  := True;
     Memo.ScrollBars:= ssBoth;
     Memo.WordWrap  := False;
-    TDLTheme.ApplyCodeFont(Memo.Font);
-    Memo.Font.Size:= 9;
+    TDLTheme.ApplyCodeFont(Memo.Font, Memo.CurrentPPI, 9);
     for S in ALines do
       Memo.Lines.Add(S);
 
@@ -521,24 +521,24 @@ var
 begin
   Result:= False;
   ARes:= nil;
-  F:= TForm.CreateNew(AOwner);
+  F:= TForm.CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(F);
   try
     F.Caption:= 'Resolve conflicts -- ' + AIncomingName;
-    F.Width      := 820;
-    F.Height     := 420;
+    F.Width      := ScaleToFont(F, 820);
+    F.Height     := ScaleToFont(F, 420);
     F.Position   := poOwnerFormCenter;
     F.BorderStyle:= bsSizeable;
 
     Btm:= TPanel.Create(F);
-    Btm.Parent:= F; Btm.Align:= alBottom; Btm.Height:= 40; Btm.BevelOuter:= bvNone;
+    Btm.Parent:= F; Btm.Align:= alBottom; Btm.Height:= ScaleToFont(F, 40); Btm.BevelOuter:= bvNone;
 
     BtnOK:= TButton.Create(F);
-    BtnOK.Parent:= Btm; BtnOK.SetBounds(8, 6, 90, 25);
+    BtnOK.Parent:= Btm; PlaceAt(BtnOK, 8, 6, 90, 25);
     BtnOK.Caption:= 'OK'; BtnOK.ModalResult:= mrOk; BtnOK.Default:= True;
 
     BtnCancel:= TButton.Create(F);
-    BtnCancel.Parent:= Btm; BtnCancel.SetBounds(104, 6, 90, 25);
+    BtnCancel.Parent:= Btm; PlaceAt(BtnCancel, 104, 6, 90, 25);
     BtnCancel.Caption:= 'Cancel'; BtnCancel.ModalResult:= mrCancel; BtnCancel.Cancel:= True;
 
     LV:= TListView.Create(F);
@@ -547,9 +547,9 @@ begin
     LV.Checkboxes:= True;
     LV.RowSelect := True;
     LV.ReadOnly  := True;
-    LV.Columns.Add.Caption:= 'Target'         ; LV.Columns[0].Width:= 240;
-    LV.Columns.Add.Caption:= 'Keep (existing)'; LV.Columns[1].Width:= 260;
-    LV.Columns.Add.Caption:= 'Take (incoming)'; LV.Columns[2].Width:= 260;
+    LV.Columns.Add.Caption:= 'Target'         ; LV.Columns[0].Width:= ScaleToFont(F, 240);
+    LV.Columns.Add.Caption:= 'Keep (existing)'; LV.Columns[1].Width:= ScaleToFont(F, 260);
+    LV.Columns.Add.Caption:= 'Take (incoming)'; LV.Columns[2].Width:= ScaleToFont(F, 260);
 
     // One row per maConflict item, IN PLAN ORDER -- this order is what ApplyMerge's
     // "indexed by conflict ordinal" means, so a row's position IS its ordinal.
@@ -583,7 +583,7 @@ end; // function
 
 constructor TCurationForm.Create(AOwner: TComponent);
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(Self);
   FSet:= TWorkingSet.Create;
   FTouched:= TDictionary<string, Boolean>.Create;
@@ -627,8 +627,8 @@ var
   Top: TPanel;
 begin
   Caption    := 'Curate rule-books';
-  Width      := 1100;
-  Height     := 640;
+  Width      := ScaleToFont(Self, 1100);
+  Height     := ScaleToFont(Self, 640);
   Position   := poOwnerFormCenter;
   BorderStyle:= bsSizeable;
 
@@ -638,43 +638,43 @@ begin
   FStatus.SimpleText := 'Add the rule-books that belong to this conversion.';
 
   Top:= TPanel.Create(Self);
-  Top.Parent:= Self; Top.Align:= alTop; Top.Height:= 72; Top.BevelOuter:= bvNone;
+  Top.Parent:= Self; Top.Align:= alTop; Top.Height:= ScaleToFont(Self, 72); Top.BevelOuter:= bvNone;
 
   // row 1 -- working-set management
   var B: TButton:= TButton.Create(Self);
-  B.Parent:= Top; B.SetBounds(8, 6, 90, 25);
+  B.Parent:= Top; PlaceAt(B, 8, 6, 90, 25);
   B.Caption:= 'Add file...'; B.OnClick:= DoAddFile;
   B:= TButton.Create(Self);
-  B.Parent:= Top; B.SetBounds(104, 6, 80, 25);
+  B.Parent:= Top; PlaceAt(B, 104, 6, 80, 25);
   B.Caption:= 'Remove'; B.OnClick:= DoRemoveFile;
   B:= TButton.Create(Self);
-  B.Parent:= Top; B.SetBounds(190, 6, 80, 25);
+  B.Parent:= Top; PlaceAt(B, 190, 6, 80, 25);
   B.Caption:= 'Move up'; B.OnClick:= DoMoveUp;
   B:= TButton.Create(Self);
-  B.Parent:= Top; B.SetBounds(276, 6, 90, 25);
+  B.Parent:= Top; PlaceAt(B, 276, 6, 90, 25);
   B.Caption:= 'Move down'; B.OnClick:= DoMoveDown;
   var L: TLabel:= TLabel.Create(Self);
-  L.Parent:= Top; L.SetBounds(376, 11, 600, 15);
+  L.Parent:= Top; PlaceAt(L, 376, 11, 600, 15);
   L.Caption:= 'Order = composition precedence: the file nearest the top wins every '
     + 'link collision.';
 
   // row 2 -- block operations
   FBtnSplit:= TButton.Create(Self);
-  FBtnSplit.Parent:= Top; FBtnSplit.SetBounds(8, 38, 90, 25);
+  FBtnSplit.Parent:= Top; PlaceAt(FBtnSplit, 8, 38, 90, 25);
   FBtnSplit.Caption:= 'Split...'; FBtnSplit.OnClick:= DoSplit;
   FBtnSplit.Hint    := 'Move the checked blocks OUT of this file into another';
   FBtnSplit.ShowHint:= True;
 
   FBtnDelete:= TButton.Create(Self);
-  FBtnDelete.Parent:= Top; FBtnDelete.SetBounds(104, 38, 90, 25);
+  FBtnDelete.Parent:= Top; PlaceAt(FBtnDelete, 104, 38, 90, 25);
   FBtnDelete.Caption:= 'Delete'; FBtnDelete.OnClick:= DoDelete;
 
   FBtnMerge:= TButton.Create(Self);
-  FBtnMerge.Parent:= Top; FBtnMerge.SetBounds(210, 38, 110, 25);
+  FBtnMerge.Parent:= Top; PlaceAt(FBtnMerge, 210, 38, 110, 25);
   FBtnMerge.Caption:= 'Merge from...'; FBtnMerge.OnClick:= DoMerge;
 
   FBtnCompose:= TButton.Create(Self);
-  FBtnCompose.Parent:= Top; FBtnCompose.SetBounds(326, 38, 110, 25);
+  FBtnCompose.Parent:= Top; PlaceAt(FBtnCompose, 326, 38, 110, 25);
   FBtnCompose.Caption:= 'Compose...'; FBtnCompose.OnClick:= DoCompose;
   FBtnCompose.Hint:= 'Fold the working set into ONE .rules file for --rules. '
     + 'With blocks checked, only those rules -- plus every file''s header and '
@@ -682,31 +682,31 @@ begin
   FBtnCompose.ShowHint:= True;
 
   FBtnByType:= TButton.Create(Self);
-  FBtnByType.Parent:= Top; FBtnByType.SetBounds(452, 38, 150, 25);
+  FBtnByType.Parent:= Top; PlaceAt(FBtnByType, 452, 38, 150, 25);
   FBtnByType.Caption := 'Select by form types';
   FBtnByType.OnClick := DoSelectByType;
   FBtnByType.ShowHint:= True;
 
   FBtnByTag:= TButton.Create(Self);
-  FBtnByTag.Parent:= Top; FBtnByTag.SetBounds(608, 38, 110, 25);
+  FBtnByTag.Parent:= Top; PlaceAt(FBtnByTag, 608, 38, 110, 25);
   FBtnByTag.Caption := 'Select by tag...';
   FBtnByTag.OnClick := DoSelectByTag;
   FBtnByTag.Hint    := 'Check every rule in the set carrying a #tag you name';
   FBtnByTag.ShowHint:= True;
 
   FBtnClearSel:= TButton.Create(Self);
-  FBtnClearSel.Parent:= Top; FBtnClearSel.SetBounds(724, 38, 110, 25);
+  FBtnClearSel.Parent:= Top; PlaceAt(FBtnClearSel, 724, 38, 110, 25);
   FBtnClearSel.Caption := 'Clear selection';
   FBtnClearSel.OnClick := DoClearSelection;
   FBtnClearSel.Hint    := 'Uncheck every rule in every file of the working set';
   FBtnClearSel.ShowHint:= True;
 
   B:= TButton.Create(Self);
-  B.Parent:= Top; B.SetBounds(840, 38, 80, 25);
+  B.Parent:= Top; PlaceAt(B, 840, 38, 80, 25);
   B.Caption:= 'Close'; B.ModalResult:= mrOk;
 
   FFiles:= TListBox.Create(Self);
-  FFiles.Parent:= Self; FFiles.Align:= alTop; FFiles.Height:= 96;
+  FFiles.Parent:= Self; FFiles.Align:= alTop; FFiles.Height:= ScaleToFont(Self, 96);
   FFiles.OnClick:= FFilesClick;
 
   FBlocks:= TListView.Create(Self);
@@ -716,10 +716,10 @@ begin
   FBlocks.RowSelect := True;
   FBlocks.ReadOnly  := True;
   FBlocks.OnChange  := BlocksChange;
-  FBlocks.Columns.Add.Caption:= 'File' ; FBlocks.Columns[0].Width:= 200;
-  FBlocks.Columns.Add.Caption:= 'Kind' ; FBlocks.Columns[1].Width:= 70;
-  FBlocks.Columns.Add.Caption:= 'Block'; FBlocks.Columns[2].Width:= 620;
-  FBlocks.Columns.Add.Caption:= 'Lines'; FBlocks.Columns[3].Width:= 80;
+  FBlocks.Columns.Add.Caption:= 'File' ; FBlocks.Columns[0].Width:= ScaleToFont(Self, 200);
+  FBlocks.Columns.Add.Caption:= 'Kind' ; FBlocks.Columns[1].Width:= ScaleToFont(Self, 70);
+  FBlocks.Columns.Add.Caption:= 'Block'; FBlocks.Columns[2].Width:= ScaleToFont(Self, 620);
+  FBlocks.Columns.Add.Caption:= 'Lines'; FBlocks.Columns[3].Width:= ScaleToFont(Self, 80);
 
   // TLabel is a TGraphicControl, so no style hook reaches it: without Transparent it
   // fills its rectangle with the light clBtnFace its parent's PROPERTY resolves to

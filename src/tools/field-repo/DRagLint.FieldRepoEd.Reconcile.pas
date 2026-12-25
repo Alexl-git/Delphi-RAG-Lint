@@ -98,6 +98,7 @@ implementation
 
 uses
   System.IOUtils,
+  DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme,
   System.JSON,
   System.UITypes,
@@ -145,8 +146,8 @@ begin
   Btn := TButton.Create(FBar);  // dl:ok object-leak@bae3 -- owned by the toolbar panel, freed with the tab
   Btn.Parent := FBar;
   Btn.Caption := pCaption;
-  Btn.SetBounds(FBar.ScaleValue(BTN_GAP + pIndex * BTN_WIDTH), FBar.ScaleValue(BTN_GAP + pRow * ROW_HEIGHT),
-    FBar.ScaleValue(BTN_WIDTH - BTN_GAP), FBar.ScaleValue(BTN_HEIGHT));
+  Btn.SetBounds(ScaleToFont(FBar, BTN_GAP + pIndex * BTN_WIDTH), ScaleToFont(FBar, BTN_GAP + pRow * ROW_HEIGHT),
+    ScaleToFont(FBar, BTN_WIDTH - BTN_GAP), ScaleToFont(FBar, BTN_HEIGHT));
   Btn.OnClick := pHandler;
 end;
 
@@ -160,7 +161,7 @@ begin
   FBar := TPanel.Create(Self);
   FBar.Parent := pSheet;
   FBar.Align := alTop;
-  FBar.Height := FBar.ScaleValue(BAR_HEIGHT);
+  FBar.Height := ScaleToFont(FBar, BAR_HEIGHT);
   FBar.BevelOuter := bvNone;
   AddButton('DFMs...', 0, 0, DfmsClick);
   AddButton('Index...', 0, 1, IndexClick);
@@ -168,8 +169,8 @@ begin
   FShowAgree := TCheckBox.Create(FBar);
   FShowAgree.Parent := FBar;
   FShowAgree.Caption := 'Show agree';
-  FShowAgree.SetBounds(FBar.ScaleValue(BTN_GAP + AGREE_SLOT * BTN_WIDTH), FBar.ScaleValue(BTN_GAP),
-    FBar.ScaleValue(AGREE_WIDTH), FBar.ScaleValue(BTN_HEIGHT));
+  FShowAgree.SetBounds(ScaleToFont(FBar, BTN_GAP + AGREE_SLOT * BTN_WIDTH), ScaleToFont(FBar, BTN_GAP),
+    ScaleToFont(FBar, AGREE_WIDTH), ScaleToFont(FBar, BTN_HEIGHT));
   AddButton('Use value', 1, 0, UseClick);
   AddButton('Type a value...', 1, 1, TypeClick);
   AddButton('Keep current', 1, 2, KeepClick);
@@ -182,17 +183,17 @@ begin
   FBanner.Align := alTop;
   FBanner.Top := FBar.Height;
   FBanner.AutoSize := False;
-  FBanner.Height := FBar.ScaleValue(BANNER_HEIGHT);
+  FBanner.Height := ScaleToFont(FBar, BANNER_HEIGHT);
   FBanner.ShowAccelChar := False;
   AltsPanel := TPanel.Create(Self);
   AltsPanel.Parent := pSheet;
   AltsPanel.Align := alBottom;
-  AltsPanel.Height := FBar.ScaleValue(ALTS_HEIGHT);
+  AltsPanel.Height := ScaleToFont(FBar, ALTS_HEIGHT);
   AltsPanel.BevelOuter := bvNone;
   Split := TSplitter.Create(Self);  // dl:ok object-leak@2621 -- REVIEWED 2026-12-12 TT-RECON-VIEW: owned by the view (Self), freed with its tab sheet
   Split.Parent := pSheet;
   Split.Align := alBottom;
-  Split.Height := FBar.ScaleValue(SPLIT_HEIGHT);
+  Split.Height := ScaleToFont(FBar, SPLIT_HEIGHT);
   AltsGrid := CreateRepoViewGrid(Self, AltsPanel, FModel.AltsSource);
   AltsGrid.HideColumn('KEY');
   AltsGrid.OnDblClick := UseClick;

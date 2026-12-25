@@ -129,7 +129,7 @@ constructor TViewHostForm.CreateHost(const pArgs: TViewHostArgs);
 var
   ParentTid, ParentPid: DWORD;
 begin
-  CreateNew(nil);
+  CreateScaledNew(nil, 0);
   TDLTheme.ApplyToForm(Self); { EXETHEME25 }
   FArgs := pArgs;
   FParent := HWND(pArgs.ParentHwnd);
@@ -161,7 +161,7 @@ begin
   else
   begin
     Caption := TOP_LEVEL_CAPTION;
-    SetBounds(TOP_LEVEL_LEFT, TOP_LEVEL_TOP, TOP_LEVEL_WIDTH, TOP_LEVEL_HEIGHT);
+    SetBounds(ScaleValue(TOP_LEVEL_LEFT), ScaleValue(TOP_LEVEL_TOP), ScaleValue(TOP_LEVEL_WIDTH), ScaleValue(TOP_LEVEL_HEIGHT));
   end;
   FWatch := TTimer.Create(Self);
   FWatch.Interval := WATCH_INTERVAL_MS;

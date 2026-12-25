@@ -700,7 +700,7 @@
     "version": "2.7.0"
   },
   "features/ide-theme-and-fonts.md": {
-    "hash": "48e3a904baec3ec79f0b01908664cd24bb01efa14ea8288212eefc76253e0b6f",
+    "hash": "4cc6f2c46f3c40569dd78c1168da7a7fd96e316406eec0785523738b10c84b87",
     "version": "2.7.0"
   },
   "features/identifier-case-mismatch.md": {
@@ -1424,7 +1424,7 @@
     "version": "2.7.0"
   },
   "features/ui-theme-and-fonts.md": {
-    "hash": "dd45601f4efdb2e98b32f70ccf812552dc2e7ee72c2c21f895920d5900e7835b",
+    "hash": "fa2677524ce9be271a73b6927a5814f63d0b5e013ed777c4ee227e44105aa078",
     "version": "2.7.0"
   },
   "features/unit-missing-from-uses.md": {

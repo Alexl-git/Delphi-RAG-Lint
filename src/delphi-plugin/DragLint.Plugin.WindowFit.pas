@@ -125,10 +125,25 @@ function FitWidth(pControl: TControl; const pTexts: array of string; pMin, pExtr
 /// <returns>Pixels at the resolution of the control.</returns>
 function FitHeight(pControl: TControl; pMin, pExtra: Integer): Integer;
 
+/// <summary>A measure of a layout with fixed places, for the resolution and the font the window has: a dialog unit.</summary>
+/// <param name="pControl">The window, or a control on it or owned by it (a page is built before it gets its parent).</param>
+/// <param name="pPixels">The measure in pixels at 96 dpi with Segoe UI 9.</param>
+/// <returns>Pixels; never less than ScaleValue gives.</returns>
+function ScaleToFont(pControl: TControl; pPixels: Integer): Integer;
+
+/// <summary>Puts a control on its fixed place, each measure through ScaleToFont.</summary>
+/// <param name="pControl">The control, already on its parent.</param>
+/// <param name="pLeft">Left edge at 96 dpi.</param>
+/// <param name="pTop">Top edge at 96 dpi.</param>
+/// <param name="pWidth">Width at 96 dpi.</param>
+/// <param name="pHeight">Height at 96 dpi.</param>
+procedure PlaceAt(pControl: TControl; pLeft, pTop, pWidth, pHeight: Integer);
+
 implementation
 
 uses
-  System.Math
+  System.Classes
+  , System.Math
   , DragLint.Plugin.ThemeHook
   ;
 
@@ -242,6 +257,34 @@ end;
 function FitHeight(pControl: TControl; pMin, pExtra: Integer): Integer;
 begin
   Result:= Max(pControl.ScaleValue(pMin), LineHeight(TControlAccess(pControl).Font) + pControl.ScaleValue(pExtra));
+end;
+
+function FormOf(pControl: TControl): TCustomForm;
+begin
+  Result:= GetParentForm(pControl);
+  var Owner: TComponent:= pControl;
+  while not Assigned(Result) and Assigned(Owner) do
+  begin
+    if Owner is TCustomForm then Result:= TCustomForm(Owner);
+    Owner:= Owner.Owner;
+  end;
+end;
+
+function ScaleToFont(pControl: TControl; pPixels: Integer): Integer;
+const
+  { SAMPLE_WIDTH: in Segoe UI 9 at 96 dpi, the font fixed layouts are drawn for }
+  SAMPLE       = 'The quick brown fox jumps over the lazy dog';
+  SAMPLE_WIDTH = 237;
+begin
+  var Form: TCustomForm:= FormOf(pControl);
+  Result:= pControl.ScaleValue(pPixels);
+  if not Assigned(Form) then Exit;
+  Result:= Max(Form.ScaleValue(pPixels), MulDiv(pPixels, WidestText(TControlAccess(Form).Font, [SAMPLE]), SAMPLE_WIDTH));
+end;
+
+procedure PlaceAt(pControl: TControl; pLeft, pTop, pWidth, pHeight: Integer);
+begin
+  pControl.SetBounds(ScaleToFont(pControl, pLeft), ScaleToFont(pControl, pTop), ScaleToFont(pControl, pWidth), ScaleToFont(pControl, pHeight));
 end;
 
 { ---- TIdeHintWindow ---- }
