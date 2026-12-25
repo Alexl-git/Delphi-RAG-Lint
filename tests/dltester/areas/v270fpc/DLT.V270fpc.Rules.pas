@@ -63,6 +63,9 @@ type
     /// <summary>Marked lines of SqlConst.pas: a constant of the file spliced into a statement is silent (RED on the base), a
     /// variable or parameter is reported, also behind a constant.</summary>
     [Test] procedure SqlConstantIsNoInput;
+    /// <summary>SqlConstCallers.pas: every FIRE line reports (a constant that is written, belongs to another routine or to a class,
+    /// or a parameter one caller fills from outside), no NEAR-MISS line does. A MAY-DROP line is left open.</summary>
+    [Test] procedure SqlConstantAndCallersKeepInjections;
     /// <summary>`lint FILE` does not call a marker unused when only lint-all evaluates its rule (RED on the base); lint-all does, and
     /// `lint FILE` still judges the marker of a rule it runs.</summary>
     [Test] procedure MarkerOfLintAllRuleIsLeftToLintAll;
@@ -179,6 +182,22 @@ end;
 procedure TDLV270FpcRulesTest.SqlConstantIsNoInput;
 begin
   CheckMarked('SqlConst', RULE_SQL);
+end;
+
+procedure TDLV270FpcRulesTest.SqlConstantAndCallersKeepInjections;
+const
+  CUnit = 'SqlConstCallers';
+begin
+  var Text: string:= TFile.ReadAllText(TDLPaths.Repo(FIX_DIR + CUnit + '.pas'));
+  var Lines: TArray<string>:= Text.Split([#10]);
+  var Want: TArray<Integer>:= nil;
+  for var I: Integer:= 0 to High(Lines) do
+    if Lines[I].Contains('// FIRE ' + RULE_SQL) then Want:= Want + [I + 1];
+  Assert.IsTrue(Length(Want) > 0, 'the fixture marks no FIRE line');
+  var Got: TArray<Integer>:= nil;
+  for var Line: Integer in Findings(CUnit, Text, RULE_SQL) do
+    if not Lines[Line - 1].Contains('// MAY-DROP') then Got:= Got + [Line];
+  Assert.AreEqual(TT6Rcg.Show(Want), TT6Rcg.Show(Got));
 end;
 
 procedure TDLV270FpcRulesTest.MarkerOfLintAllRuleIsLeftToLintAll;
