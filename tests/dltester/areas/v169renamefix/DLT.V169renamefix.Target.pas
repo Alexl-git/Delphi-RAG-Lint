@@ -48,6 +48,8 @@ type
     [Test] procedure T8_LspNeverRenamesAGuess;
     /// <summary>prepareRename answers the range of the name for a caret on it and also for one right behind its last letter.</summary>
     [Test] procedure T8b_CaretBehindTheName;
+    /// <summary>One column further, behind the semicolon at the end of the line, the caret names nothing: typeat, prepareRename and rename agree.</summary>
+    [Test] procedure T8c_CaretBehindTheSemicolon;
     /// <summary>The bare name the dialog falls back to changes nothing: the rename verb finds no symbol and lists candidates.</summary>
     [Test] procedure T9_BareNameRenamesNothing;
     /// <summary>Finding 2: the dialog's own Apply command line, run as built, is refused [no-library] without a library
@@ -246,9 +248,7 @@ begin
   var Uri: string:= 'file:///' + FFx.P(MAIN).Replace('\', '/');
   var Own: Integer:= 0;
   while not Lines[Own].Contains('Self.' + NAME) do
-  begin
     Inc(Own);
-  end;
   var At: Integer:= Lines[Own].IndexOf(NAME);
   var R: TT4fRpcResult:= TT4fRpc.LspSession(TS2.Exe, FFx.Work, TT4fDb.Guard(FFx.Db),
     [TT4fLspReq.Req('textDocument/prepareRename', TT4fRpc.PosParams(Uri, Own, At)),
@@ -262,6 +262,30 @@ begin
   finally
     R.Free;
   end;
+end;
+
+procedure TDLV169RenameFixTargetTest.T8c_CaretBehindTheSemicolon;
+const
+  CALL = 'Self.DoIt;';
+begin
+  var Lines: TArray<string>:= TFile.ReadAllLines(FFx.P(MAIN));
+  var Own: Integer:= 0;
+  while not Lines[Own].EndsWith(CALL) do
+    Inc(Own);
+  var Behind: Integer:= Lines[Own].Length;
+  var At: string:= TT4fRpc.PosParams('file:///' + FFx.P(MAIN).Replace('\', '/'), Own, Behind);
+  var R: TT4fRpcResult:= TT4fRpc.LspSession(TS2.Exe, FFx.Work, TT4fDb.Guard(FFx.Db),
+    [TT4fLspReq.Req('textDocument/prepareRename', At),
+     TT4fLspReq.Req('textDocument/rename', At.Substring(0, At.Length - 1) + ',"newName":"RunIt"}')], []);
+  try
+    Assert.IsTrue(R.IsNullResult(ID_FIRST), 'prepareRename');
+    Assert.IsNotNull(R.ErrorOf(ID_SECOND), 'rename');
+    Assert.Contains(R.ErrorOf(ID_SECOND).ToJSON, 'no identifier at this position');
+  finally
+    R.Free;
+  end;
+  var Ran: string:= TT3.Go(FFx, ['typeat', Format('%s:%d:%d', [FFx.P(MAIN), Own + 1, Behind + 1]), '--db', FFx.Db, '--format', 'json']).Both;
+  Assert.Contains(Ran, 'no identifier at this position', 'typeat');
 end;
 
 procedure TDLV169RenameFixTargetTest.T9_BareNameRenamesNothing;

@@ -12,7 +12,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Database modules, the engine calls of the converter editor and the jobs of a fresh library build no longer inherit pipes and log files that belong to another command.
 
 ### Fixed
-- **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now.
+- **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now. One column further, behind a semicolon at the end of the line, Rename changed the name before it; now it says that there is no identifier.
 
 ## v2.7.0 -- unreleased
 
