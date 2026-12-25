@@ -10757,8 +10757,9 @@ var
         T:= LowerCase(NodeStr(N));
         if (T.Contains('.message')) or (T.Contains('.classname')) then Exit(True);
       end;
-      { 2.8 PREC28-B: Caption := SInvalidImage: the user reads it on the form }
-      if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^([\w.]+\.)?(Caption|SimpleText)$', [roIgnoreCase]) then Exit(True);
+      { 2.8 PREC28-B: Caption := SInvalidImage: the user reads it on the form. One bare word, 'error', or '' tells nothing }
+      if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^([\w.]+\.)?(Caption|SimpleText)$', [roIgnoreCase])
+        and not TRegEx.IsMatch(Trim(NodeStr(N.ChildByField('rhs'))), '^''\S*''$') then Exit(True);
       { 2.8 PREC28-B: FErrorMessage := E.Message keeps the text in a field of the object }
       if (not Lhs.IsNull) and TRegEx.IsMatch(Trim(NodeStr(Lhs)), '^F[A-Z]\w*$') and LowerCase(NodeStr(N)).Contains('.message') then Exit(True);
     end;
@@ -12981,9 +12982,11 @@ var
   begin
     if N.IsNull or (N.NodeType = 'block') then Exit;
     for var I: Integer:= 0 to N.NamedChildCount - 1 do
-      if N.NamedChild(I).NodeType = 'defProc' then Continue
-      else if not MatchStr(N.NodeType, ['declArg', 'declVar']) then DropOwnNames(N.NamedChild(I), ASet)
-      else if N.NamedChild(I).NodeType = 'identifier' then ASet.Remove(LowerCase(NodeStr(N.NamedChild(I))));
+      if MatchStr(N.NodeType, ['declArg', 'declVar']) then
+      begin
+        if N.NamedChild(I).NodeType = 'identifier' then ASet.Remove(LowerCase(NodeStr(N.NamedChild(I))));
+      end
+      else if N.NamedChild(I).NodeType <> 'defProc' then DropOwnNames(N.NamedChild(I), ASet);
   end;
 
   { Pass 2: walk constructor implementations, resolve their class's virtual set. }
