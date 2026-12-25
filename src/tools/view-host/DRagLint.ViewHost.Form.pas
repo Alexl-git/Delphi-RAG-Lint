@@ -5,12 +5,14 @@ unit DRagLint.ViewHost.Form;
   the page bridge (DRagLint.ViewHost.Bridge) to the parent. Built in code (CreateNew): no .dfm.
   Host rules of spec 3.3 (docs\superpowers\specs\2026-11-28-g77-g78-shared-chart-viewer-design.md) apply:
   no ExecuteScript callback overload, every reaction to a WebView2 event deferred with TThread.ForceQueue,
-  a cancelled navigation's NavigationCompleted ignored, UserDataFolder under %LOCALAPPDATA%\drag-lint\. }
+  a cancelled navigation's NavigationCompleted ignored, UserDataFolder under %LOCALAPPDATA%\drag-lint\, one per running
+  viewer (DRagLint.ViewHost.UserData). }
 
 interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.Classes, Vcl.Forms, Vcl.ExtCtrls, Vcl.Edge, Winapi.WebView2,
+  DRagLint.ViewHost.UserData,
   DRagLint.ViewHost.Args; // dl:unit DRagLint.ViewHost.Args accepted
 
 type
@@ -24,6 +26,7 @@ type
     FParent: HWND;
     FParentProcess: THandle;
     FWeb: TEdgeBrowser;
+    FUserData: TUserDataSlot;
     FWatch: TTimer;
     FWinEventHook: THandle;
     FHostExitCode: Integer;
@@ -49,7 +52,7 @@ type
     /// <summary>Called by the out-of-context WinEvent hook when the parent window moved or was resized.</summary>
     /// <param name="pHwnd">The window that changed.</param>
     procedure ParentLocationChanged(pHwnd: HWND);
-    /// <summary>The process exit code once the message loop ended: VIEW_EXIT_OK, or VIEW_EXIT_NO_RUNTIME when
+    /// <summary>The process exit code once the message loop ended: VIEW_EXIT_OK, or VIEW_EXIT_WEBVIEW_FAILED when
     /// the WebView could not be created.</summary>
     property HostExitCode: Integer read FHostExitCode;
   end;
@@ -57,15 +60,16 @@ type
 implementation
 
 uses
-  Winapi.ActiveX, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge, DRagLint.UI.Theme;
+  Winapi.ActiveX, Winapi.EdgeUtils, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge, DRagLint.UI.Theme;
 
 const
+  LEFTOVER_PASSES = 3;
+  LEFTOVER_PAUSE_MS = 5000;
   WATCH_INTERVAL_MS = 1000;
   TOP_LEVEL_LEFT = 60;
   TOP_LEVEL_TOP = 60;
   TOP_LEVEL_WIDTH = 1200;
   TOP_LEVEL_HEIGHT = 850;
-  USER_DATA_SUBDIR = 'drag-lint\view-host.WebView2';
   DRAGLINT_SCHEME = 'draglint:';
   TOP_LEVEL_CAPTION = 'drag-lint view';
 
@@ -76,6 +80,37 @@ var
 procedure Later(const pProc: TThreadProcedure);
 begin
   TThread.ForceQueue(nil, pProc);
+end;
+
+{ The folders of killed viewers; a file task, so it does not hold up the page. More than one pass: helper processes of a browser that
+  was just killed hold files for some seconds. }
+procedure StartRemovingLeftovers;
+begin
+  TThread.CreateAnonymousThread(  // dl:ok exception-escapes-thread -- REVIEWED 2026-12-24 VIEWER27: TUserDataSlot handles the file errors itself
+    procedure
+    var
+      Pass: Integer;
+    begin
+      for Pass := 1 to LEFTOVER_PASSES do
+      begin
+        TUserDataSlot.RemoveLeftovers(UserDataBase);
+        Sleep(LEFTOVER_PAUSE_MS);
+      end;
+    end).Start;
+end;
+
+{ '' never comes here: RunViewHost has asked for the version before it made this window }
+function WebView2Version: string;
+var
+  Version: PWideChar;
+begin
+  Result := '';
+  Version := nil;
+  if Succeeded(GetAvailableCoreWebView2BrowserVersionString(nil, Version)) and (Version <> nil) then
+  begin
+    Result := Version;
+    CoTaskMemFree(Version);
+  end;
 end;
 
 procedure ParentWinEvent(pHook: THandle; pEvent: DWORD; pHwnd: HWND; pObject, pChild: Longint;
@@ -99,7 +134,8 @@ begin
   FWeb := TEdgeBrowser.Create(Self);
   FWeb.Parent := Self;
   FWeb.Align := alClient;
-  FWeb.UserDataFolder := IncludeTrailingPathDelimiter(GetEnvironmentVariable('LOCALAPPDATA')) + USER_DATA_SUBDIR;
+  FUserData := TUserDataSlot.Create(UserDataBase);
+  FWeb.UserDataFolder := FUserData.Folder;
   FWeb.OnCreateWebViewCompleted := WebCreated;
   FWeb.OnNavigationStarting := WebNavStart;
   FWeb.OnNavigationCompleted := WebNavDone;
@@ -138,6 +174,7 @@ begin
   if FParentProcess <> 0 then
     CloseHandle(FParentProcess);
   inherited Destroy;
+  FUserData.Free; { after the WebView, which the inherited part closes }
 end;
 
 procedure TViewHostForm.Quit(pCode: Integer);
@@ -191,8 +228,8 @@ procedure TViewHostForm.WebCreated(Sender: TCustomEdgeBrowser; AResult: HResult)
 begin
   if Failed(AResult) then
   begin
-    SendToParent(HostEventJson('error', ['text', Format('WebView2 creation failed hr=0x%.8x', [AResult])]));
-    Later(procedure begin Quit(VIEW_EXIT_NO_RUNTIME); end);
+    SendToParent(HostEventJson('error', ['text', WebViewFailureText(WebView2Version, AResult)]));
+    Later(procedure begin Quit(VIEW_EXIT_WEBVIEW_FAILED); end);
     Exit;
   end;
   { EXETHEME25: the page's prefers-color-scheme follows the host mode (--theme or the Windows app mode) }
@@ -203,6 +240,7 @@ begin
       else COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT);
   var Url := BundleFileUrl(FArgs.BundleFile);
   Later(procedure begin FWeb.Navigate(Url); end);
+  StartRemovingLeftovers;
 end;
 
 { spec 3.2 safety net: a draglint: navigation (an old bundle, or a page with no bridge) is cancelled and

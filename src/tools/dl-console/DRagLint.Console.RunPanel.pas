@@ -85,6 +85,7 @@ type
     FKnownReason: string;
     FSaveTarget: string;
     FOnCommandRun: TGetStrProc;
+    FOnPage: TGetStrProc;
     FAlwaysRunWrites: Boolean;
     FOnAlwaysRunChanged: TNotifyEvent;
     FRaw: string;
@@ -104,6 +105,10 @@ type
   public
     /// <summary>Ends the engine run, if one is open.</summary>
     destructor Destroy; override;
+    /// <summary>Puts a command into the command line and runs it, as a click on Run does.</summary>
+    /// <param name="pText">The command line; a command that writes still asks first.</param>
+    /// <returns>False when another command runs or no engine is set; the command line is unchanged then.</returns>
+    function RunText(const pText: string): Boolean;
     /// <summary>The engine every command runs on; '' keeps Run off.</summary>
     property Engine: string read FEngine write SetEngine;
     /// <summary>The command line as shown: 'drag-lint' and the arguments.</summary>
@@ -114,6 +119,8 @@ type
     property History: TArray<string> write SetHistory;  // dl:ok write-only-property@c87b -- REVIEWED 2026-12-18 CONSOLELINT: deliberate: the caller only pushes the history in; the panel owns what it shows
     /// <summary>Raised with the command line when a run starts (after the question of a writing command was answered yes).</summary>
     property OnCommandRun: TGetStrProc read FOnCommandRun write FOnCommandRun;
+    /// <summary>Raised with the page a graph --interactive run wrote. Not set = the page opens in the browser.</summary>
+    property OnPage: TGetStrProc read FOnPage write FOnPage;
     /// <summary>True = the user said "Always run without asking": a writing command runs without the question.
     /// False (the default) = it asks. The owner of the setting (the main window) stores it and can revoke it here.</summary>
     property AlwaysRunWrites: Boolean read FAlwaysRunWrites write FAlwaysRunWrites;
@@ -241,6 +248,15 @@ begin
   UpdateButtons;
 end;
 
+function TDLRunPanel.RunText(const pText: string): Boolean;
+begin
+  Result := (FRun = nil) and (FEngine <> '');
+  if not Result then
+    Exit;
+  edtCommand.Text := pText;
+  btnRunClick(btnRun);
+end;
+
 procedure TDLRunPanel.RememberReason(const pCommandText, pReason: string);
 begin
   FKnownText := pCommandText;
@@ -350,7 +366,7 @@ begin
   ShowResults;
   if (Page <> '') and FileExists(Page) then
   begin
-    OpenAt(Page, 0);
+    if Assigned(FOnPage) then FOnPage(Page) else OpenPage(Page);
     Outcome := Outcome + ', opened ' + Page;
   end;
   UpdateButtons;

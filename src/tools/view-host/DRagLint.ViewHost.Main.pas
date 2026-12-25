@@ -19,8 +19,8 @@ const
 /// <returns>The process exit code: 0 = closed normally or parent gone (also when --parent-hwnd names no window
 /// at start-up: the parent frame closed or was recreated before the host started; nothing is shown, v240 VIEWEL24); 2 = usage (unknown / repeated /
 /// missing flag, bad number, bundle missing); 3 = WebView2Loader.dll not beside the exe, the WebView2
-/// runtime not installed, the WebView could not be created, or ENV_VIEW_NO_RUNTIME = '1'. On 2 and 3 no
-/// window is shown.</returns>
+/// runtime not installed, or ENV_VIEW_NO_RUNTIME = '1'; 4 = the runtime is installed but the WebView did not start, the
+/// parent got the reason as an 'error' event. On 2 and 3 no window is shown.</returns>
 /// <remarks>GUI subsystem: writes nothing to stdout or stderr. The loader is never taken from PATH (spec
 /// 3.3 rule 3): an explicit path beside the exe is loaded or nothing.</remarks>
 function RunViewHost: Integer;

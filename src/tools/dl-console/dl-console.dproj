@@ -109,11 +109,24 @@
         </DCCReference>
         <DCCReference Include="DRagLint.Console.Results.pas"/>
         <DCCReference Include="DRagLint.Console.OpenAt.pas"/>
+        <DCCReference Include="..\..\charts\DRagLint.Charts.DocInsight.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ReportText.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ChartHost.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ChartView.pas"/>
+        <DCCReference Include="DRagLint.Console.Show.pas"/>
+        <DCCReference Include="DRagLint.Console.ChartsTab.pas"/>
         <DCCReference Include="DRagLint.Console.RunPanel.pas">
             <Form>DLRunPanel</Form>
             <FormType>dfm</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="DRagLint.Console.Question.pas"/>
+        <DCCReference Include="DRagLint.Console.FileFacts.pas"/>
+        <DCCReference Include="DRagLint.Console.RowView.pas"/>
+        <DCCReference Include="DRagLint.Console.FileTab.pas"/>
         <DCCReference Include="DRagLint.Console.MainForm.pas">
             <Form>DLConsoleForm</Form>
         </DCCReference>
