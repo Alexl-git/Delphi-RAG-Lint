@@ -2344,7 +2344,7 @@ begin
   Watch:= TStopwatch.StartNew;
   UniqueString(Cmd);
   { suspended until it is in the job: it ends with this process then, also when that is killed, and never holds the index alone }
-  if not CreateProcess(nil, PChar(Cmd), nil, nil, False, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil, SI, PI) then  // dl:ok unsafe-shellexecute@d2cc -- REVIEWED 2026-11-19 SLZ-MARK: spawns this executable's own ParamStr(0)
+  if not CreateProcess(nil, PChar(Cmd), nil, nil, False, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil, SI, PI) then  // dl:ok unsafe-shellexecute@6874 -- REVIEWED 2026-12-25 PALGAP28: spawns this executable's own ParamStr(0)
   begin
     ARx.Status:= 'failed';
     ARx.Reason:= Format('could not start the re-index (%s) -- run: drag-lint %s',
