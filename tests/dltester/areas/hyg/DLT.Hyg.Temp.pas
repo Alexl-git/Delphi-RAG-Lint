@@ -485,7 +485,7 @@ begin
         try
           while not Done do
             if not TFile.Exists(Target) then AtomicIncrement(Missing);
-        except
+        except  // dl:ok try-except-swallowed@4f26 -- REVIEWED 2026-12-24 RACE27: not swallowed: the text goes into Errors, which is asserted empty
           on E: Exception do Errors:= Errors + ['watcher: ' + E.ClassName + ': ' + E.Message];  { read after WaitFor, asserted empty }
         end;
       end);
