@@ -1,7 +1,7 @@
 {
   "product": "2.6.0",
-  "extractor": "2.6.0",
-  "resolver": "2.6.0",
+  "extractor": "2.7.0",
+  "resolver": "2.7.0",
   "schema": 30,
   "groups": [
     {
@@ -56168,7 +56168,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "UTF-8 text in a unit without a byte order mark or {$CODEPAGE UTF8}: dcc reads it in the ANSI code page and string literals compile ga... (bug-patterns, warning)",
+        "summary": "UTF-8 text in a unit without a byte order mark: dcc reads it in the ANSI code page and string literals compile garbled (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
