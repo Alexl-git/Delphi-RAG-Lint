@@ -84,6 +84,7 @@ uses
   , DRagLint.CLI.ConsumerDbs { ResolveConsumerDbs + platform detection + project index auto-create (v1511 SPLIT) }
   , DRagLint.CLI.Export { export / top / import-log / query hints verbs (v1511 SPLIT) }
   , DRagLint.CLI.Wiring { wiring / implementors / impact / surface verbs (v1511 SPLIT) }
+  , DRagLint.CLI.GroupQuery { find-callers --group }
   , DRagLint.CLI.Support;
 function ResolveFrameworkContextDb(const AArgs: TArgs; const APathsToScan: TArray<string>): string; forward;
 
@@ -2336,6 +2337,7 @@ begin
     if Hint <> '' then Writeln(Hint);
     Exit(2);
   end;
+  if AArgs.UsagesGroup <> '' then Exit(DoQueryInGroup(AArgs));
   if not ExplicitDbsExist(AArgs, 'query') then Exit(2);
   // v0.57 Task 8: text-content search routes to its own handler.
   if AArgs.TextQuery <> '' then Exit(DoQueryText(AArgs));

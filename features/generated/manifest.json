@@ -4453,7 +4453,7 @@
       "summary": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
       "intro": "Read this to see who calls a routine. Give it the bare member name; with --resolved it keeps only precise, resolved callers and also shows who reads or writes a property or field. With `--receiver-type <mask>` (1.65) it keeps only the call sites whose receiver's static type matches, library-bound sites included; the MCP find_callers tool takes receiver_type.",
       "help": {
-        "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. A site that takes the routine's address (`P := Handler`, `@Handler`) and does not call it is marked `[address]`; `--calls-only` leaves those sites out. A `.dfm` event or component binding is not a call: an event row is marked `[event-binding]`, and `--resolved` lists bindings under `dfm bindings:`. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers` (with `calls_only`), which lists the same bindings.",
+        "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. A site that takes the routine's address (`P := Handler`, `@Handler`) and does not call it is marked `[address]`; `--calls-only` leaves those sites out. A `.dfm` event or component binding is not a call: an event row is marked `[event-binding]`, and `--resolved` lists bindings under `dfm bindings:`. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers` (with `calls_only`), which lists the same bindings. With `--group <name|x.groupproj|all>` (2.8) one question is put to the indexes of several projects and to the platform library: who calls a routine of a shared unit in every program that contains it, or who calls an RTL, VCL or third-party routine.",
         "when": "Use it before you change a routine's signature or behaviour, to see every place that would feel it. Give the bare name (`Post`), not `TOrder.Post`; use `--qname Unit.TClass.Method` for one exact routine.",
         "example": "```text\ndrag-lint query find-callers --name NoDbResolved --resolved --db src\\cli\\_D-RAG\\drag-lint.sqlite --context 2\n  DRagLint.CLI.Common.NoDbResolved:\n    DRagLint.CLI.DoCheckAst  (...\\src\\cli\\DRagLint.CLI.pas, in DoCheckAst)  [certain]\n    DRagLint.CLI.DoContext  (...\\src\\cli\\DRagLint.CLI.pas, in DoContext)  [certain]\n```\n\nprints each caller with file, line and how certain the link is, followed by the source lines around the call (shortened here).",
         "flags": "`--name <callee>` or `--qname <Unit.TClass.Method>` (the same as `--resolved`); `--resolved` precise callers only; `--calls-only` calls only (no address site, `.dfm` binding or `[callback]` row); `--receiver-type <type|qname|mask>`; `--context N` lines of source; `--dl-only` answers from the reproducible DL edges alone; `--db` and `--json`."
@@ -4501,6 +4501,36 @@
               "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
             },
             {
+              "name": "--group",
+              "arg": "<name|x.groupproj|all>",
+              "summary": "ask the indexes of a group of projects together: a group of the manifest, a .groupproj, or all project sections; each row names its indexes."
+            },
+            {
+              "name": "--in",
+              "arg": "<file>",
+              "summary": "with --group: ask about the symbol at --line and --col of this file."
+            },
+            {
+              "name": "--line",
+              "arg": "N",
+              "summary": "line of the place, counted from 1."
+            },
+            {
+              "name": "--col",
+              "arg": "N",
+              "summary": "column of the place, counted from 1."
+            },
+            {
+              "name": "--platform",
+              "arg": "win32|win64",
+              "summary": "with --group: the platform whose library is asked."
+            },
+            {
+              "name": "--config",
+              "arg": "<manifest>",
+              "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
+            },
+            {
               "name": "--receiver-type",
               "arg": "<type|qname|mask>",
               "summary": "only calls whose receiver has this type (type name, qualified name or mask)."
@@ -4515,7 +4545,7 @@
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under \"dfm bindings:\" (--json \"mode\": \"event-binding\", \"confidence\": \"dfm\")", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under \"dfm bindings:\" (--json \"mode\": \"event-binding\", \"confidence\": \"dfm\")", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query find-callers --group <name|x.groupproj|all> (--name <n> | --qname <Q> | --in <file> --line N --col N) [--platform win32|win64] [--config <manifest>] [--calls-only] [--json]", "                               2.8: one answer over the indexes of several projects and the platform library. name = a group of the manifest: \"indexes\": {\"groups\": {\"app\": [\"Client\", \"Server\"]}}; all = every project section", "                               a caller row names every index that holds it; a symbol or caller that several indexes hold counts once; a library routine (RTL, VCL, third party) is answered with its declaration and the callers of every project", "                               --in/--line/--col: the symbol at that place, a call or a declaration; an index that is missing, stale, older than the engine or built without the library is said with its repair, and the answer is marked INCOMPLETE", "                               --json: {group, platform, complete, notice, indexes[], targets[{name, signature, file, line, declaredIn[], callers{total, rows[]}}]}; exit 0 found, 1 not found, 2 no such group or --db given", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -4533,14 +4563,18 @@
         {
           "ask": "Only the precise, resolved callers?",
           "command": "drag-lint query find-callers --name <callee-name> --resolved --db <db>"
+        },
+        {
+          "ask": "Who calls this routine in all my projects?",
+          "command": "drag-lint query find-callers --qname <Unit.TClass.Method> --group all"
         }
       ],
       "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
-        "surfaceHash": "c955930ba1870a2dfcdc3f0a1970c02795fc40f9573f04f0a2ed364ff386d2d7"
+        "surfaceHash": "d7d2983939d09f08e7367b21c71e8953d7d5a62d2ed36ed7893ec330f29dbfb7"
       }
     },
     {

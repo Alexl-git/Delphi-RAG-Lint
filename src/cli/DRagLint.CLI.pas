@@ -341,6 +341,7 @@ begin
   Writeln('         (resolve-dbs --platform win64) -- a project DB holds only that project''s units.');
   Writeln('  Where is X, what is its signature?    drag-lint query --name X --db <db>');
   Writeln('  Who calls X?                          drag-lint query find-callers --name X --db <db>');
+  Writeln('  Who calls X in all my projects?       drag-lint query find-callers --qname Unit.X --group all');
   Writeln('       ^ plain form: the BARE member name (--name Bar; --name TFoo.Bar matches nothing there).');
   Writeln('         --resolved --name TClass.Method (or --qname Unit.TClass.Method) narrows to ONE class;');
   Writeln('         --resolved --name Bar lists the callers of EVERY Bar in the project.');
@@ -1015,7 +1016,7 @@ begin
       Inc(i);
       Result.UsagesScope:= ParamStr(i);
     end
-    else if (A = '--group') and (Result.Command = 'usages') and (i < ParamCount) then
+    else if (A = '--group') and MatchText(Result.Command, ['usages', 'query']) and (i < ParamCount) then
     begin
       Inc(i);
       Result.UsagesGroup:= ParamStr(i);

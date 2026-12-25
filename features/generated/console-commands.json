@@ -808,6 +808,99 @@
       ]
     },
     {
+      "verb": "query find-callers",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query-find-callers",
+      "title": "query find-callers",
+      "about": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
+      "wikiPage": "query-find-callers",
+      "usage": "query find-callers --group <name|x.groupproj|all> (--name <n> | --qname <Q> | --in <file> --line N --col N) [--platform win32|win64] [--config <manifest>] [--calls-only] [--json]",
+      "summary": "2.8: one answer over the indexes of several projects and the platform library. name = a group of the manifest: \"indexes\": {\"groups\": {\"app\": [\"Client\", \"Server\"]}}; all = every project section\na caller row names every index that holds it; a symbol or caller that several indexes hold counts once; a library routine (RTL, VCL, third party) is answered with its declaration and the callers of every project\n--in/--line/--col: the symbol at that place, a call or a declaration; an index that is missing, stale, older than the engine or built without the library is said with its repair, and the answer is marked INCOMPLETE\n--json: {group, platform, complete, notice, indexes[], targets[{name, signature, file, line, declaredIn[], callers{total, rows[]}}]}; exit 0 found, 1 not found, 2 no such group or --db given",
+      "params": [
+        {
+          "name": "--group",
+          "arg": "<name|x.groupproj|all>",
+          "help": "ask the indexes of a group of projects together: a group of the manifest, a .groupproj, or all project sections; each row names its indexes.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--name",
+          "arg": "<n>",
+          "help": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate.",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--qname",
+          "arg": "<Q>",
+          "help": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not.",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--in",
+          "arg": "<file>",
+          "help": "--in/--line/--col: the symbol at that place, a call or a declaration; an index that is missing, stale, older than the engine or built without the library is said with its repair, and the answer is marked INCOMPLETE",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--line",
+          "arg": "N",
+          "help": "line of the place, counted from 1.",
+          "kind": "int",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--col",
+          "arg": "N",
+          "help": "column of the place, counted from 1.",
+          "kind": "int",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--platform",
+          "arg": "win32|win64",
+          "help": "with --group: the platform whose library is asked.",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--config",
+          "arg": "<manifest>",
+          "help": "configuration file (JSON) that replaces the default one found next to the project or the exe.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--calls-only",
+          "help": "list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved).",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "--json: {group, platform, complete, notice, indexes[], targets[{name, signature, file, line, declaredIn[], callers{total, rows[]}}]}; exit 0 found, 1 not found, 2 no such group or --db given",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--name"],
+            ["--qname"],
+            ["--in", "--line", "--col"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "query",
       "group": "Search and navigation",
       "groupId": "search-navigation",

@@ -1,0 +1,734 @@
+unit DRagLint.Query.GroupCallers;
+
+/// <summary>Who uses one symbol in every project of a group, in one answer: each row names the indexes that hold it.</summary>
+/// <remarks>What makes two rows one. A symbol is the same in two indexes when its full name, its signature and its source file are the same:
+/// a shared unit compiled into a client and a server is one symbol, two units of one name in two folders are two. A caller is the same when
+/// its file, its name and its signature are the same; its places are not added up. A library says where a symbol is declared, never who calls
+/// it. An index that is missing, unreadable, out of date or written by an older drag-lint is named, and IsComplete is False.
+/// Opens every index read-only.</remarks>
+
+interface
+
+uses
+  System.JSON,
+  DRagLint.Core.Interfaces,
+  DRagLint.Index.ProjectGroup;
+
+type
+  /// <summary>How one index of the group answered.</summary>
+  TGroupIndexState = (
+    /// <summary>It was asked.</summary>
+    gisAnswered,
+    /// <summary>The name is no section of the manifest.</summary>
+    gisUnknownSection,
+    /// <summary>There is no index file.</summary>
+    gisNotIndexed,
+    /// <summary>An index this engine does not read any more.</summary>
+    gisOldSchema,
+    /// <summary>Not an index, or damaged.</summary>
+    gisUnreadable);
+
+  /// <summary>What the question is about.</summary>
+  TGroupQuestion = record
+    /// <summary>A full name (Unit.TType.Member), a part of it (TType.Member), or a bare name.</summary>
+    Name: string;
+    /// <summary>A place instead of a name: the file, full path; ''.</summary>
+    FilePath: string;
+    /// <summary>1-based line of the place.</summary>
+    Line: Integer;
+    /// <summary>1-based column; 0 = the routine around the line.</summary>
+    Col: Integer;
+    /// <summary>Leave out addresses and form events.</summary>
+    CallsOnly: Boolean;
+  end;
+
+  /// <summary>One index and its share of the answer.</summary>
+  TGroupIndexRow = record
+    /// <summary>The member of the group.</summary>
+    Member: TGroupMember;
+    State: TGroupIndexState;
+    /// <summary>Why it did not answer; ''.</summary>
+    Reason: string;
+    /// <summary>Indexed files that differ from the disk.</summary>
+    StaleFiles: Integer;
+    /// <summary>An older drag-lint wrote it: links can be missing.</summary>
+    IsOlder: Boolean;
+    /// <summary>It declares the symbol (for a project: the unit is compiled into it).</summary>
+    IsDeclaring: Boolean;
+    /// <summary>Different callers.</summary>
+    Callers: Integer;
+    /// <summary>The question is about a library symbol, and this index was built without the library: it cannot say who calls it.</summary>
+    IsWithoutLibrary: Boolean;
+    /// <summary>The command that renews it; '' = nothing to repair.</summary>
+    Repair: string;
+    /// <summary>Calls of the bare name that no resolver could tie to anything; counted when Callers is 0.</summary>
+    Unbound: Integer;
+    /// <summary>True when it answered from the source as it is on the disk, with every link this engine knows.</summary>
+    /// <returns>False makes the whole answer incomplete.</returns>
+    function IsComplete: Boolean;
+  end;
+
+  /// <summary>One symbol the question means.</summary>
+  TGroupTarget = record
+    QName: string;
+    Signature: string;
+    Kind: string;
+    FilePath: string;
+    /// <summary>1-based line of the declaration.</summary>
+    Line: Integer;
+    /// <summary>Names of the indexes that declare it.</summary>
+    DeclaredIn: TArray<string>;
+    /// <summary>1, or the number of overloads a library declares: a project's index does not hold which of them a call means.</summary>
+    Overloads: Integer;
+  end;
+
+  /// <summary>One caller.</summary>
+  TGroupCaller = record
+    /// <summary>Position in Targets.</summary>
+    Target: Integer;
+    Caller: string;
+    FilePath: string;
+    /// <summary>1-based line of its first place.</summary>
+    Line: Integer;
+    /// <summary>Places, in the index that holds most of them.</summary>
+    Sites: Integer;
+    /// <summary>call, address, event, read, write; access = a library property or field, read or written.</summary>
+    How: string;
+    Sure: Boolean;
+    /// <summary>The interface method it goes through; ''.</summary>
+    Via: string;
+    /// <summary>Names of the indexes that hold it.</summary>
+    Indexes: TArray<string>;
+    /// <summary>The first of them, and the caller's id there; 0 = no routine.</summary>
+    DbPath: string;
+    Id: Int64;
+  end;
+
+  /// <summary>The answer.</summary>
+  TGroupCallersReport = record
+    Group: string;
+    /// <summary>What was asked, for the texts.</summary>
+    Asked: string;
+    /// <summary>Why nothing was looked for (nothing at that place, too many symbols of the name); ''.</summary>
+    Notice: string;
+    Targets: TArray<TGroupTarget>;
+    /// <summary>By target, file and line.</summary>
+    Callers: TArray<TGroupCaller>;
+    Indexes: TArray<TGroupIndexRow>;
+    /// <summary>True when every index answered from the source as it is on the disk.</summary>
+    /// <returns>False as soon as one is missing, out of date or older. True says nothing about a project outside the group.</returns>
+    function IsComplete: Boolean;
+  end;
+
+  /// <summary>Opens an index for reading.</summary>
+  /// <param name="pDbPath">Full path of an existing file.</param>
+  /// <returns>The store; an exception makes the index "unreadable".</returns>
+  TGroupStoreOpener = reference to function(const pDbPath: string): ISymbolStore;
+
+const
+  /// <summary>Symbols of one name that are answered; above that a fuller name is asked for.</summary>
+  GROUP_TARGETS_MAX = 40;
+
+/// <summary>Asks every index of a group about one symbol.</summary>
+/// <param name="pGroup">A group without Error.</param>
+/// <param name="pQuestion">The name or the place.</param>
+/// <param name="pOpen">Opens an index; nil = a new read-only store for each.</param>
+/// <returns>Rows for every member, answered or not. A bare name means the projects' symbols of that name; the library's only when no
+/// project declares one.</returns>
+function BuildGroupCallers(const pGroup: TProjectGroup; const pQuestion: TGroupQuestion; const pOpen: TGroupStoreOpener): TGroupCallersReport;
+
+/// <summary>The answer as JSON.</summary>
+/// <param name="pReport">The answer.</param>
+/// <returns>A new object the caller owns: group, asked, complete, notice, targets [{name, signature, kind, file, line, overloads, declaredIn,
+/// callers {total, rows [{name, file, line, sites, how, sure, via, indexes, db, id}]}}], indexes [{name, kind, db, state, reason, repair,
+/// staleFiles, olderIndex, declares, callers, unbound, withoutLibrary}].</returns>
+function GroupCallersToJson(const pReport: TGroupCallersReport): TJSONObject;
+
+/// <summary>The answer as text; it ends in a line that says how many indexes answered.</summary>
+/// <param name="pReport">The answer.</param>
+/// <returns>Lines ending in CRLF.</returns>
+function GroupCallersToText(const pReport: TGroupCallersReport): string;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.StrUtils,
+  System.Generics.Collections,
+  System.Generics.Defaults,
+  DRagLint.Core.Model,
+  DRagLint.Core.Versions,
+  DRagLint.Index.Freshness,
+  DRagLint.Query.CallerSites,
+  DRagLint.Query.CallView,
+  DRagLint.Query.UsageScope,
+  DRagLint.Storage.IndexAge,
+  DRagLint.Storage.Schema,
+  DRagLint.Storage.SQLite;
+
+const
+  STATE_NAMES: array[TGroupIndexState] of string = ('answered', 'unknown-section', 'not-indexed', 'old-schema', 'unreadable');
+  STATE_TEXTS: array[TGroupIndexState] of string = ('', 'NOT IN THE MANIFEST', 'NOT INDEXED', 'INDEX TOO OLD', 'UNREADABLE');
+  HOW_ACCESS = 'access';
+  SCHEMA_KEY = 'schema_version';
+
+type
+  { Collects the answer; one instance per question. }
+  TGroupAsker = class  // dl:ok high-response@7fb5 -- one question over several indexes: the calls are the reads of one answer, each step is a method of its own
+  strict private
+    FReport: TGroupCallersReport;
+    FQuestion: TGroupQuestion;
+    FStores: TArray<ISymbolStore>;
+    FTargetByKey: TDictionary<string, Integer>;
+    FLibraryTargets: TDictionary<Integer, Boolean>;
+    FDeclared: TArray<TArray<TPair<Integer, TSymbol>>>;
+    FCallers: TList<TGroupCaller>;
+    FCallerByKey: TDictionary<string, Integer>;
+    FSignatures: TDictionary<string, string>;
+    { the symbol at the place of the question }
+    FExact: TSymbol;
+    FExactFile: string;
+    procedure OpenIndex(pIndex: Integer; const pOpen: TGroupStoreOpener);
+    procedure ReadPlace;
+    procedure AddTarget(pIndex: Integer; const pSymbol: TSymbol);
+    procedure AddDeclarations(pIsLibrary: Boolean);
+    procedure AddSites(pIndex, pTarget: Integer; const pSites: TArray<TCallerSite>; pIsSureTarget: Boolean);
+    procedure AskProject(pIndex: Integer);
+    function SignatureOf(pIndex: Integer; pId: Int64): string;
+    function ExternalTargetOf(const pQName: string; out pIsOnly: Boolean): Integer;
+    procedure SortCallers;
+    function RepairOf(const pRow: TGroupIndexRow): string;
+    function IsWanted(pIndex: Integer; const pSymbol: TSymbol): Boolean;
+    function SymbolsNamed(pIndex: Integer): TArray<TSymbol>;
+  public
+    constructor Create(const pGroup: TProjectGroup; const pQuestion: TGroupQuestion);
+    destructor Destroy; override;
+    function Ask(const pOpen: TGroupStoreOpener): TGroupCallersReport;
+  end;
+
+function PathKey(const pPath: string): string;
+begin
+  Result:= ExpandFileName(pPath).ToLower;
+end;
+
+constructor TGroupAsker.Create(const pGroup: TProjectGroup; const pQuestion: TGroupQuestion);
+begin
+  inherited Create;
+  FQuestion:= pQuestion;
+  FReport.Group:= pGroup.Name;
+  FReport.Asked:= if pQuestion.FilePath = '' then pQuestion.Name else Format('%s:%d:%d', [pQuestion.FilePath, pQuestion.Line, pQuestion.Col]);
+  SetLength(FReport.Indexes, Length(pGroup.Members));
+  for var I:= 0 to High(pGroup.Members) do
+    FReport.Indexes[I].Member:= pGroup.Members[I];
+  SetLength(FStores, Length(pGroup.Members));
+  SetLength(FDeclared, Length(pGroup.Members));
+  FTargetByKey:= TDictionary<string, Integer>.Create;
+  FLibraryTargets:= TDictionary<Integer, Boolean>.Create;
+  FCallers:= TList<TGroupCaller>.Create;
+  FCallerByKey:= TDictionary<string, Integer>.Create;
+  FSignatures:= TDictionary<string, string>.Create;
+end;
+
+destructor TGroupAsker.Destroy;
+begin
+  FSignatures.Free;
+  FCallerByKey.Free;
+  FCallers.Free;
+  FLibraryTargets.Free;
+  FTargetByKey.Free;
+  inherited;
+end;
+
+procedure TGroupAsker.OpenIndex(pIndex: Integer; const pOpen: TGroupStoreOpener);
+begin
+  var DbPath:= FReport.Indexes[pIndex].Member.DbPath;
+  if FReport.Indexes[pIndex].Member.Problem <> '' then
+  begin
+    FReport.Indexes[pIndex].State:= gisUnknownSection;
+    FReport.Indexes[pIndex].Reason:= FReport.Indexes[pIndex].Member.Problem;
+    Exit;
+  end;
+  if not FileExists(DbPath) then
+  begin
+    FReport.Indexes[pIndex].State:= gisNotIndexed;
+    Exit;
+  end;
+  try
+    var Store: ISymbolStore:= if Assigned(pOpen) then pOpen(DbPath) else (TSQLiteSymbolStore.Create(DbPath, {AReadOnly=}True) as ISymbolStore);
+    var Schema, Expected: Integer;
+    Store.IsSchemaCurrent(Schema, Expected);
+    if not IsSchemaReadable(Schema) then
+    begin
+      FReport.Indexes[pIndex].State:= gisOldSchema;
+      FReport.Indexes[pIndex].Reason:= Format('index schema %d, this engine reads %d and later', [Schema, SCHEMA_READ_MIN]);
+      Exit;
+    end;
+    FReport.Indexes[pIndex].IsOlder:= IsOlderIndex(StrToIntDef(Store.GetMetaValue(SCHEMA_KEY), 0), Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY));
+    { the library's files change with an installation, not with an edit }
+    if not FReport.Indexes[pIndex].Member.IsLibrary then
+      FReport.Indexes[pIndex].StaleFiles:= ProbeIndexFreshness(Store, 0).Changed;
+    FStores[pIndex]:= Store;
+  except
+    on E: Exception do
+    begin
+      FReport.Indexes[pIndex].State:= gisUnreadable;
+      FReport.Indexes[pIndex].Reason:= E.Message;
+    end;
+  end;
+end;
+
+{ What the place means; the name of it becomes the question. }
+procedure TGroupAsker.ReadPlace;
+begin
+  var Stores: TArray<ISymbolStore>:= nil;
+  for var IsLibrary in [False, True] do
+    for var I:= 0 to High(FStores) do
+      if (FStores[I] <> nil) and (FReport.Indexes[I].Member.IsLibrary = IsLibrary) then
+        Stores:= Stores + [FStores[I]];
+  var Word:= if FQuestion.Col > 0 then IdentifierAtFilePosition(FQuestion.FilePath, FQuestion.Line, FQuestion.Col) else '';
+  var Subject:= CallViewSubjectAt(Stores, FQuestion.FilePath, Word, FQuestion.Line, FQuestion.Col);
+  case Subject.State of
+    cvsFound:
+      begin
+        FQuestion.Name:= Subject.Found.Symbol.QualifiedName;
+        FExact:= Subject.Found.Symbol;
+        if Subject.Found.Store <> nil then
+          FExactFile:= PathKey(Subject.Found.Store.GetFilePath(FExact.FileId));
+      end;
+    cvsAmbiguous: FReport.Notice:= Format('%d symbols are named %s and nothing at this place decides between them', [Subject.CandidateCount, Word]);
+    cvsNotIndexed: FReport.Notice:= 'no index of the group holds this file';
+  else
+    FReport.Notice:= 'this place names nothing of the index and lies in no routine';
+  end;
+end;
+
+function TGroupAsker.SymbolsNamed(pIndex: Integer): TArray<TSymbol>;
+begin
+  Result:= FStores[pIndex].FindSymbolsByQualifiedName(FQuestion.Name);
+  if (Result <> nil) or (FExact.QualifiedName <> '') then
+    Exit;
+  var Bare:= FQuestion.Name.Substring(FQuestion.Name.LastIndexOf('.') + 1);
+  for var Symbol in FStores[pIndex].FindSymbolsByNameAnyCase(Bare) do
+    if SameText(Bare, FQuestion.Name) or EndsText('.' + FQuestion.Name, Symbol.QualifiedName) then
+      Result:= Result + [Symbol];
+end;
+
+function TGroupAsker.IsWanted(pIndex: Integer; const pSymbol: TSymbol): Boolean;
+begin
+  if pSymbol.Kind not in ROUTINE_KINDS + VALUE_KINDS then
+    Exit(False);
+  Result:= (FExactFile = '') or ((PathKey(FStores[pIndex].GetFilePath(pSymbol.FileId)) = FExactFile) and
+    (FReport.Indexes[pIndex].Member.IsLibrary or (pSymbol.Signature = FExact.Signature)));
+end;
+
+procedure TGroupAsker.AddTarget(pIndex: Integer; const pSymbol: TSymbol);
+begin
+  var Member:= FReport.Indexes[pIndex].Member;
+  var FilePath:= ExpandFileName(FStores[pIndex].GetFilePath(pSymbol.FileId));
+  var NameKey:= (FilePath + '|' + pSymbol.QualifiedName).ToLower;
+  var Key:= if Member.IsLibrary then NameKey else NameKey + '|' + pSymbol.Signature.ToLower;
+  var At:= -1;
+  if Member.IsLibrary then
+    { the unit is compiled into a project of the group as well: its symbols are there already, one per overload }
+    for var T:= 0 to High(FReport.Targets) do
+      if SameText(FReport.Targets[T].FilePath, FilePath) and SameText(FReport.Targets[T].QName, pSymbol.QualifiedName) and
+        not FTargetByKey.ContainsKey(NameKey) then
+      begin
+        FLibraryTargets.AddOrSetValue(T, True);
+        if not MatchText(Member.Name, FReport.Targets[T].DeclaredIn) then
+          FReport.Targets[T].DeclaredIn:= FReport.Targets[T].DeclaredIn + [Member.Name];
+        At:= T;
+      end;
+  if At >= 0 then
+    Exit;
+  if FTargetByKey.TryGetValue(Key, At) then
+  begin
+    if Member.IsLibrary then
+      Inc(FReport.Targets[At].Overloads)
+    else if not MatchText(Member.Name, FReport.Targets[At].DeclaredIn) then
+      FReport.Targets[At].DeclaredIn:= FReport.Targets[At].DeclaredIn + [Member.Name];
+  end
+  else
+  begin
+    var Target:= Default(TGroupTarget);
+    Target.QName:= pSymbol.QualifiedName;
+    Target.Signature:= pSymbol.Signature;
+    Target.Kind:= pSymbol.Kind.ToText;
+    Target.FilePath:= FilePath;
+    Target.Line:= pSymbol.StartLine;
+    Target.DeclaredIn:= [Member.Name];
+    Target.Overloads:= 1;
+    At:= Length(FReport.Targets);
+    FReport.Targets:= FReport.Targets + [Target];
+    FTargetByKey.Add(Key, At);
+    if Member.IsLibrary then
+      FLibraryTargets.Add(At, True);
+  end;
+  if not Member.IsLibrary then
+    FDeclared[pIndex]:= FDeclared[pIndex] + [TPair<Integer, TSymbol>.Create(At, pSymbol)];
+end;
+
+procedure TGroupAsker.AddDeclarations(pIsLibrary: Boolean);
+begin
+  for var I:= 0 to High(FStores) do
+    if (FStores[I] <> nil) and (FReport.Indexes[I].Member.IsLibrary = pIsLibrary) then
+      for var Symbol in SymbolsNamed(I) do
+        if IsWanted(I, Symbol) then
+        begin
+          FReport.Indexes[I].IsDeclaring:= True;
+          AddTarget(I, Symbol);
+        end;
+end;
+
+function TGroupAsker.SignatureOf(pIndex: Integer; pId: Int64): string;
+begin
+  Result:= '';
+  if pId <= 0 then
+    Exit;
+  var Key:= Format('%d|%d', [pIndex, pId]);
+  if FSignatures.TryGetValue(Key, Result) then
+    Exit;
+  Result:= FStores[pIndex].GetSymbolById(pId).Signature.ToLower;
+  FSignatures.Add(Key, Result);
+end;
+
+procedure TGroupAsker.AddSites(pIndex, pTarget: Integer; const pSites: TArray<TCallerSite>; pIsSureTarget: Boolean);
+begin
+  var Name:= FReport.Indexes[pIndex].Member.Name;
+  var CountHere:= TDictionary<Integer, Integer>.Create;
+  try
+    for var Site in pSites do
+    begin
+      if FQuestion.CallsOnly and MatchStr(Site.How, [HOW_ADDRESS, HOW_EVENT]) then
+        Continue;
+      var FilePath:= ExpandFileName(Site.FilePath);
+      var Key:= Format('%d|%s|%s|%s|%s|%s', [pTarget, FilePath.ToLower, Site.Caller.ToLower, SignatureOf(pIndex, Site.EnclosingId), Site.How, Site.Via.ToLower]);
+      var At: Integer;
+      if not FCallerByKey.TryGetValue(Key, At) then
+      begin
+        var Row:= Default(TGroupCaller);
+        Row.Target:= pTarget;
+        Row.Caller:= Site.Caller;
+        Row.FilePath:= FilePath;
+        Row.Line:= Site.Line;
+        Row.How:= Site.How;
+        Row.Sure:= Site.Sure and pIsSureTarget;
+        Row.Via:= Site.Via;
+        Row.DbPath:= FReport.Indexes[pIndex].Member.DbPath;
+        Row.Id:= Site.EnclosingId;
+        At:= FCallers.Add(Row);
+        FCallerByKey.Add(Key, At);
+      end;
+      var Here:= 0;
+      CountHere.TryGetValue(At, Here);
+      CountHere.AddOrSetValue(At, Here + 1);
+    end;
+    for var Pair in CountHere do
+    begin
+      var Row:= FCallers[Pair.Key];
+      if Row.Sites < Pair.Value then
+        Row.Sites:= Pair.Value;
+      if not MatchText(Name, Row.Indexes) then
+      begin
+        Row.Indexes:= Row.Indexes + [Name];
+        Inc(FReport.Indexes[pIndex].Callers);
+      end;
+      FCallers[Pair.Key]:= Row;
+    end;
+  finally
+    CountHere.Free;
+  end;
+end;
+
+{ The target a project's library reference means: the one the library declares, else any of the name. }
+function TGroupAsker.ExternalTargetOf(const pQName: string; out pIsOnly: Boolean): Integer;
+begin
+  Result:= -1;
+  var Matches:= 0;
+  for var WantLibrary in [True, False] do
+    if Result < 0 then
+      for var T:= 0 to High(FReport.Targets) do
+        if SameText(FReport.Targets[T].QName, pQName) and (FLibraryTargets.ContainsKey(T) or not WantLibrary) then
+        begin
+          Inc(Matches);
+          if Result < 0 then
+            Result:= T;
+        end;
+  pIsOnly:= Matches = 1;
+end;
+
+procedure TGroupAsker.AskProject(pIndex: Integer);
+begin
+  for var Declared in FDeclared[pIndex] do
+    AddSites(pIndex, Declared.Key, CallerSitesOf(FStores[pIndex], Declared.Value), True);
+
+  var Asked: TArray<string>:= nil;
+  for var Target in FReport.Targets do
+    if not MatchText(Target.QName, Asked) then
+    begin
+      Asked:= Asked + [Target.QName];
+      var IsOnly: Boolean;
+      var At:= ExternalTargetOf(Target.QName, IsOnly);
+      var Sites:= ExternalCallerSitesOf(FStores[pIndex], Target.QName);  // dl:ok query-in-loop@5e74 -- one query for each full name asked about, nearly always one name
+      { the index does not say whether a library property is read or written }
+      if not MatchText(FReport.Targets[At].Kind, ['procedure', 'function', 'method', 'constructor', 'destructor']) then
+        for var S:= 0 to High(Sites) do
+          if Sites[S].How = HOW_CALL then
+            Sites[S].How:= HOW_ACCESS;
+      AddSites(pIndex, At, Sites, IsOnly);
+    end;
+
+  if ((FLibraryTargets.Count > 0) or (FExact.QualifiedName <> '') and (FExact.Id = 0)) and not IsBoundToLibrary(FStores[pIndex]) and
+    not FReport.Indexes[pIndex].IsDeclaring then
+  begin
+    FReport.Indexes[pIndex].IsWithoutLibrary:= True;
+    FReport.Indexes[pIndex].Unbound:= UnboundPlacesOf(FStores[pIndex], FReport.Targets[0].QName.Substring(FReport.Targets[0].QName.LastIndexOf('.') + 1));
+  end
+  else if FReport.Indexes[pIndex].Callers = 0 then
+    for var Declared in FDeclared[pIndex] do
+      if Declared.Value.Kind in ROUTINE_KINDS then
+        Inc(FReport.Indexes[pIndex].Unbound, Length(FStores[pIndex].FindUnresolvedNameCallers(Declared.Value.Name, True, Declared.Value.FileId,
+          FStores[pIndex].GetSymbolById(Declared.Value.ParentId).Name)));
+end;
+
+procedure TGroupAsker.SortCallers;
+begin
+  FCallers.Sort(TComparer<TGroupCaller>.Construct(
+    function(const pLeft, pRight: TGroupCaller): Integer
+    begin
+      Result:= pLeft.Target - pRight.Target;
+      if Result = 0 then
+        Result:= CompareText(pLeft.FilePath, pRight.FilePath);
+      if Result = 0 then
+        Result:= pLeft.Line - pRight.Line;
+      if Result = 0 then
+        Result:= CompareText(pLeft.Caller + pLeft.How + pLeft.Via, pRight.Caller + pRight.How + pRight.Via);
+    end));
+end;
+
+function TGroupAsker.RepairOf(const pRow: TGroupIndexRow): string;
+begin
+  Result:= pRow.Member.Repair;
+  if not pRow.IsWithoutLibrary or (pRow.Member.ProjectFile = '') then
+    Exit;
+  for var Row in FReport.Indexes do
+    if Row.Member.IsLibrary and (Row.State = gisAnswered) then
+      Exit(Format('drag-lint index --project "%s" --db "%s" --library-db "%s"', [pRow.Member.ProjectFile, pRow.Member.DbPath, Row.Member.DbPath]));
+end;
+
+function TGroupAsker.Ask(const pOpen: TGroupStoreOpener): TGroupCallersReport;
+begin
+  for var I:= 0 to High(FStores) do
+    OpenIndex(I, pOpen);
+  if FQuestion.FilePath <> '' then
+    ReadPlace;
+  if FReport.Notice = '' then
+  begin
+    AddDeclarations(False);
+    if FQuestion.Name.Contains('.') or (FReport.Targets = nil) then
+      AddDeclarations(True);
+    { a library symbol that no open index declares is still known by its full name }
+    if (FReport.Targets = nil) and (FExact.QualifiedName <> '') and (FExact.Id = 0) then
+    begin
+      var Target:= Default(TGroupTarget);
+      Target.QName:= FExact.QualifiedName;
+      Target.Kind:= FExact.Kind.ToText;
+      Target.Overloads:= 1;
+      FReport.Targets:= [Target];
+    end;
+    if Length(FReport.Targets) > GROUP_TARGETS_MAX then
+    begin
+      FReport.Notice:= Format('%d symbols are named %s: ask with a fuller name (Unit.TType.Member)', [Length(FReport.Targets), FQuestion.Name]);
+      FReport.Targets:= Copy(FReport.Targets, 0, GROUP_TARGETS_MAX);
+    end
+    else
+      for var I:= 0 to High(FStores) do
+        if (FStores[I] <> nil) and not FReport.Indexes[I].Member.IsLibrary then
+          AskProject(I);
+  end;
+  SortCallers;
+  FReport.Callers:= FCallers.ToArray;
+  for var I:= 0 to High(FReport.Indexes) do
+    if not FReport.Indexes[I].IsComplete then
+      FReport.Indexes[I].Repair:= RepairOf(FReport.Indexes[I]);
+  Result:= FReport;
+end;
+
+function BuildGroupCallers(const pGroup: TProjectGroup; const pQuestion: TGroupQuestion; const pOpen: TGroupStoreOpener): TGroupCallersReport;
+begin
+  var Asker:= TGroupAsker.Create(pGroup, pQuestion);
+  try
+    Result:= Asker.Ask(pOpen);
+  finally
+    Asker.Free;
+  end;
+end;
+
+function TGroupIndexRow.IsComplete: Boolean;
+begin
+  Result:= (State = gisAnswered) and (StaleFiles = 0) and not IsOlder and not IsWithoutLibrary;
+end;
+
+function TGroupCallersReport.IsComplete: Boolean;
+begin
+  for var Row in Indexes do
+    if not Row.IsComplete then
+      Exit(False);
+  Result:= True;
+end;
+
+function NamesJson(const pNames: TArray<string>): TJSONArray;
+begin
+  Result:= TJSONArray.Create;
+  for var Name in pNames do
+    Result.Add(Name);
+end;
+
+function CallersJson(const pReport: TGroupCallersReport; pTarget: Integer): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  var Rows:= TJSONArray.Create;
+  for var Caller in pReport.Callers do
+    if Caller.Target = pTarget then
+    begin
+      var Row:= TJSONObject.Create;
+      Rows.AddElement(Row);
+      Row.AddPair('name', Caller.Caller);
+      Row.AddPair('file', Caller.FilePath);
+      Row.AddPair('line', TJSONNumber.Create(Caller.Line));
+      Row.AddPair('sites', TJSONNumber.Create(Caller.Sites));
+      Row.AddPair('how', Caller.How);
+      Row.AddPair('sure', TJSONBool.Create(Caller.Sure));
+      Row.AddPair('via', Caller.Via);
+      Row.AddPair('indexes', NamesJson(Caller.Indexes));
+      Row.AddPair('db', Caller.DbPath);
+      Row.AddPair('id', TJSONNumber.Create(Caller.Id));
+    end;
+  Result.AddPair('total', TJSONNumber.Create(Rows.Count));
+  Result.AddPair('rows', Rows);
+end;
+
+function IndexKind(const pMember: TGroupMember): string;
+begin
+  Result:= if pMember.IsLibrary then 'library' else 'project';
+end;
+
+function GroupCallersToJson(const pReport: TGroupCallersReport): TJSONObject;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair('group', pReport.Group);
+  Result.AddPair('asked', pReport.Asked);
+  Result.AddPair('complete', TJSONBool.Create(pReport.IsComplete));
+  Result.AddPair('notice', pReport.Notice);
+  var Targets:= TJSONArray.Create;
+  Result.AddPair('targets', Targets);
+  for var T:= 0 to High(pReport.Targets) do
+  begin
+    var Target:= TJSONObject.Create;
+    Targets.AddElement(Target);
+    Target.AddPair('name', pReport.Targets[T].QName);
+    Target.AddPair('signature', pReport.Targets[T].Signature);
+    Target.AddPair('kind', pReport.Targets[T].Kind);
+    Target.AddPair('file', pReport.Targets[T].FilePath);
+    Target.AddPair('line', TJSONNumber.Create(pReport.Targets[T].Line));
+    Target.AddPair('overloads', TJSONNumber.Create(pReport.Targets[T].Overloads));
+    Target.AddPair('declaredIn', NamesJson(pReport.Targets[T].DeclaredIn));
+    Target.AddPair('callers', CallersJson(pReport, T));
+  end;
+  var Indexes:= TJSONArray.Create;
+  Result.AddPair('indexes', Indexes);
+  for var Row in pReport.Indexes do
+  begin
+    var Index:= TJSONObject.Create;
+    Indexes.AddElement(Index);
+    Index.AddPair('name', Row.Member.Name);
+    Index.AddPair('kind', IndexKind(Row.Member));
+    Index.AddPair('db', Row.Member.DbPath);
+    Index.AddPair('state', STATE_NAMES[Row.State]);
+    Index.AddPair('reason', Row.Reason);
+    Index.AddPair('repair', Row.Repair);
+    Index.AddPair('staleFiles', TJSONNumber.Create(Row.StaleFiles));
+    Index.AddPair('olderIndex', TJSONBool.Create(Row.IsOlder));
+    Index.AddPair('declares', TJSONBool.Create(Row.IsDeclaring));
+    if Row.Member.IsLibrary then
+      Continue;
+    Index.AddPair('callers', TJSONNumber.Create(Row.Callers));
+    Index.AddPair('unbound', TJSONNumber.Create(Row.Unbound));
+    Index.AddPair('withoutLibrary', TJSONBool.Create(Row.IsWithoutLibrary));
+  end;
+end;
+
+{ A property's signature is its bare type. }
+function SignatureText(const pSignature: string): string;
+begin
+  Result:= if (pSignature = '') or CharInSet(pSignature[1], ['(', ':', '[']) then pSignature else ': ' + pSignature;
+end;
+
+function CallerLine(const pCaller: TGroupCaller): string;
+begin
+  Result:= Format('    %s  (%s:%d)  [%s%s]', [pCaller.Caller, pCaller.FilePath, pCaller.Line, if pCaller.How = HOW_CALL then '' else pCaller.How + ', ',
+    if pCaller.Sure then 'certain' else 'ambiguous']);
+  if pCaller.Sites > 1 then
+    Result:= Result + Format('  %d places', [pCaller.Sites]);
+  if pCaller.Via <> '' then
+    Result:= Result + '  via ' + pCaller.Via;
+  Result:= Result + '  in ' + string.Join(', ', pCaller.Indexes);
+end;
+
+function IndexLine(const pRow: TGroupIndexRow): string;
+begin
+  Result:= Format('  %s [%s]: ', [pRow.Member.Name, IndexKind(pRow.Member)]);
+  if pRow.State <> gisAnswered then
+    Exit(Result + STATE_TEXTS[pRow.State] + (if pRow.Reason = '' then '' else ' (' + pRow.Reason + ')') + ', no answer from it');
+  if pRow.Member.IsLibrary then
+    Result:= Result + (if pRow.IsDeclaring then 'declares it' else 'does not declare it')
+  else
+    Result:= Result + Format('%d caller(s)%s', [pRow.Callers, if pRow.IsDeclaring then ', holds the unit' else '']);
+  if pRow.IsWithoutLibrary then
+    Result:= Result + Format('; BUILT WITHOUT THE LIBRARY: it cannot say who calls a library, %d place(s) use that name', [pRow.Unbound])
+  else if pRow.Unbound > 0 then
+    Result:= Result + Format('; %d call(s) of that name are tied to no symbol', [pRow.Unbound]);
+  if pRow.StaleFiles > 0 then
+    Result:= Result + Format('; STALE: %d file(s) changed since it was built', [pRow.StaleFiles]);
+  if pRow.IsOlder then
+    Result:= Result + '; OLDER: built by an older drag-lint, links can be missing';
+end;
+
+function GroupCallersToText(const pReport: TGroupCallersReport): string;
+begin
+  var Text:= TStringBuilder.Create;
+  try
+    Text.AppendLine(Format('%s  (group %s)', [pReport.Asked, pReport.Group]));
+    if pReport.Notice <> '' then
+      Text.AppendLine('  ' + pReport.Notice)
+    else if pReport.Targets = nil then
+      Text.AppendLine('  no routine, property, field, variable or constant of this name in the group');
+    for var T:= 0 to High(pReport.Targets) do
+    begin
+      var Target:= pReport.Targets[T];
+      Text.AppendLine(Format('  %s%s  (%s:%d)  declared in %s%s', [Target.QName, SignatureText(Target.Signature), Target.FilePath, Target.Line,
+        string.Join(', ', Target.DeclaredIn), if Target.Overloads > 1 then Format('; %d overloads, a call does not say which', [Target.Overloads]) else '']));
+      for var Caller in pReport.Callers do
+        if Caller.Target = T then
+          Text.AppendLine(CallerLine(Caller));
+    end;
+    Text.AppendLine(Format('%d caller(s)', [Length(pReport.Callers)]));
+    Text.AppendLine('Indexes:');
+    var Answered:= 0;
+    for var Row in pReport.Indexes do
+    begin
+      if Row.State = gisAnswered then
+        Inc(Answered);
+      Text.AppendLine(IndexLine(Row));
+      if Row.Repair <> '' then
+        Text.AppendLine('    repair: ' + Row.Repair);
+    end;
+    Text.AppendLine(Format('%d of %d index(es) answered.%s', [Answered, Length(pReport.Indexes),
+      if pReport.IsComplete then '' else ' INCOMPLETE: repair the indexes marked above and ask again.']));
+    Result:= Text.ToString;
+  finally
+    Text.Free;
+  end;
+end;
+
+end.

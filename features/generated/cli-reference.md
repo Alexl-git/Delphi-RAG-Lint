@@ -2497,11 +2497,16 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--context` | `N` | number of context lines shown around each hit. |  |
 | `--resolved` |  | precise callers via resolved call_edges (grouped by target, certain\|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read\|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha) |  |
 | `--qname` | `<Unit.TClass.Method>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
+| `--group` | `<name\|x.groupproj\|all>` | ask the indexes of a group of projects together: a group of the manifest, a .groupproj, or all project sections; each row names its indexes. |  |
+| `--in` | `<file>` | with --group: ask about the symbol at --line and --col of this file. |  |
+| `--line` | `N` | line of the place, counted from 1. |  |
+| `--col` | `N` | column of the place, counted from 1. |  |
+| `--platform` | `win32\|win64` | with --group: the platform whose library is asked. |  |
+| `--config` | `<manifest>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 | `--receiver-type` | `<type\|qname\|mask>` | only calls whose receiver has this type (type name, qualified name or mask). |  |
 | `--all` |  | process every project or section of the manifest instead of one. |  |
 | `--no-create` |  | do not create the index when it is missing; report instead. |  |
 | `--project` | `<x.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
-| `--in` | `<path\|tail\|mask>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
 | `--region` | `<id\|key\|mask>` | the region to select: an id, a key or a mask. |  |
 | `--list` |  | list the available entries and exit; nothing else runs. |  |
 | `--text` | `"<phrase>"` | phrase searched for in messages, captions and SQL error strings. |  |

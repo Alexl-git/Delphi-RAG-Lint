@@ -1,0 +1,207 @@
+unit DRagLint.Index.ProjectGroup;
+
+/// <summary>Which indexes answer for a named group of projects.</summary>
+/// <remarks>A group is written in the manifest ("indexes": {"groups": {"app": ["Client", "Server"]}}), is a .groupproj file, or is the word
+/// `all` (every project section). A member without an index stays in the list with the command that builds it, so that no answer over a
+/// group is shorter without saying so. The indexes of the platform library come with every group: they say where a library symbol is
+/// declared, never who calls it.</remarks>
+
+interface
+
+uses
+  DRagLint.Index.Manifest;
+
+const
+  /// <summary>The group of every project section; a group of that name in the manifest wins.</summary>
+  GROUP_OF_ALL = 'all';
+
+type
+  /// <summary>One index of a group.</summary>
+  TGroupMember = record
+    /// <summary>The section name (several, comma separated, when they share an index), or the project's name for a .groupproj.</summary>
+    Name: string;
+    /// <summary>Full path of the index; '' when Problem is set.</summary>
+    DbPath: string;
+    /// <summary>The project file it is the index of; '' for a folder and a library.</summary>
+    ProjectFile: string;
+    /// <summary>True for a platform library: it answers declarations only.</summary>
+    IsLibrary: Boolean;
+    /// <summary>Why no index is known for the name; ''.</summary>
+    Problem: string;
+    /// <summary>The command that builds or renews the index; '' when none is known.</summary>
+    Repair: string;
+  end;
+
+  /// <summary>A group with its indexes.</summary>
+  TProjectGroup = record
+    /// <summary>The name as asked.</summary>
+    Name: string;
+    /// <summary>Projects in the order of the group, then the libraries.</summary>
+    Members: TArray<TGroupMember>;
+    /// <summary>Why there is no such group; then Members is empty.</summary>
+    Error: string;
+  end;
+
+/// <summary>The project files a .groupproj lists.</summary>
+/// <param name="pGroupFile">Path of the .groupproj.</param>
+/// <returns>Full paths in file order; empty when the file does not exist.</returns>
+function GroupProjectFiles(const pGroupFile: string): TArray<string>;
+
+/// <summary>Finds a group and the index of each member.</summary>
+/// <param name="pManifest">The manifest in force.</param>
+/// <param name="pGroup">A group name (any case), the path of a .groupproj, or `all`.</param>
+/// <param name="pPlatform">The platform of the library; '' = the manifest's default.</param>
+/// <param name="pConfigPath">The --config the user gave, repeated in the repair commands; ''.</param>
+/// <returns>The members; Error names the known groups when pGroup is none of them. Nothing is opened: a DbPath may not exist.</returns>
+function ResolveProjectGroup(const pManifest: TIndexManifest; const pGroup, pPlatform, pConfigPath: string): TProjectGroup;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.IOUtils,
+  System.RegularExpressions,
+  DRagLint.Core.Encoding,
+  DRagLint.Index.Plan,
+  DRagLint.Project.Resolver;
+
+const
+  GROUP_FILE_EXT = '.groupproj';
+
+function GroupProjectFiles(const pGroupFile: string): TArray<string>;
+begin
+  Result:= nil;
+  if (pGroupFile = '') or not TFile.Exists(pGroupFile) then
+    Exit;
+  var Dir:= ExtractFilePath(ExpandFileName(pGroupFile));
+  for var Match in TRegEx.Matches(TSourceFile.ReadAllText(pGroupFile), '<Projects\s+Include="([^"]+)"', [roIgnoreCase]) do
+    Result:= Result + [ExpandFileName(TPath.Combine(Dir, Match.Groups[1].Value))];
+end;
+
+function Quoted(const pText: string): string;
+begin
+  Result:= if pText.Contains(' ') then '"' + pText + '"' else pText;
+end;
+
+function SectionMember(const pItem: TPlanSection; const pConfigPath: string): TGroupMember;
+begin
+  Result:= Default(TGroupMember);
+  Result.Name:= pItem.Name;
+  Result.DbPath:= ExpandFileName(pItem.DbPath);
+  Result.IsLibrary:= pItem.Mode = smLibrary;
+  if (pItem.Mode = smClosure) and (pItem.Roots <> nil) then
+    Result.ProjectFile:= pItem.Roots[0];
+  Result.Repair:= 'drag-lint index --all --only ' + Quoted(pItem.Name);
+  if pItem.Platform <> '' then
+    Result.Repair:= Result.Repair + ' --platform ' + pItem.Platform;
+  if pConfigPath <> '' then
+    Result.Repair:= Result.Repair + ' --config ' + Quoted(ExpandFileName(pConfigPath));
+end;
+
+{ Two names of one index are one member. }
+procedure AddMember(var pGroup: TProjectGroup; const pMember: TGroupMember);
+begin
+  for var I:= 0 to High(pGroup.Members) do
+    if (pMember.DbPath <> '') and SameText(pGroup.Members[I].DbPath, pMember.DbPath) then
+    begin
+      if not SameText(pGroup.Members[I].Name, pMember.Name) then
+        pGroup.Members[I].Name:= pGroup.Members[I].Name + ', ' + pMember.Name;
+      Exit;
+    end;
+  pGroup.Members:= pGroup.Members + [pMember];
+end;
+
+procedure AddSection(var pGroup: TProjectGroup; const pPlan: TIndexPlan; const pName, pConfigPath: string);
+begin
+  for var Item in pPlan.Items do
+    if SameText(Item.Name, pName) then
+    begin
+      if Item.Mode <> smLibrary then
+        AddMember(pGroup, SectionMember(Item, pConfigPath));
+      Exit;
+    end;
+  var Unknown:= Default(TGroupMember);
+  Unknown.Name:= pName;
+  Unknown.Problem:= 'the manifest has no section of this name';
+  pGroup.Members:= pGroup.Members + [Unknown];
+end;
+
+{ A project of a .groupproj: the section that owns it, else the index beside it. }
+procedure AddProjectFile(var pGroup: TProjectGroup; const pManifest: TIndexManifest; const pPlan: TIndexPlan; const pProject, pConfigPath: string);
+begin
+  var Db: string;
+  var Claimants: TArray<string>;
+  if ResolveProjectDb(pManifest, pProject, Db, Claimants) = pdmUnique then
+    for var Item in pPlan.Items do
+      if SameText(ExpandFileName(Item.DbPath), ExpandFileName(Db)) then
+      begin
+        AddMember(pGroup, SectionMember(Item, pConfigPath));
+        Exit;
+      end;
+  var Member:= Default(TGroupMember);
+  Member.Name:= TPath.GetFileNameWithoutExtension(pProject);
+  Member.ProjectFile:= pProject;
+  Member.DbPath:= TPath.Combine(ExtractFilePath(pProject), '_D-RAG\' + Member.Name + '.sqlite');
+  Member.Repair:= Format('drag-lint index --project %s --db %s', [Quoted(pProject), Quoted(Member.DbPath)]);
+  AddMember(pGroup, Member);
+end;
+
+function UnknownGroupText(const pManifest: TIndexManifest; const pGroup: string): string;
+begin
+  var Names: TArray<string>:= nil;
+  for var Group in pManifest.Groups do
+    Names:= Names + [Group.Name];
+  Result:= Format('no project group "%s": known are %s (every project section) and any .groupproj file. A group is written in the manifest: ' +
+    '"indexes": {"groups": {"app": ["Client", "Server"]}}', [pGroup, string.Join(', ', Names + [GROUP_OF_ALL])]);
+end;
+
+function ResolveProjectGroup(const pManifest: TIndexManifest; const pGroup, pPlatform, pConfigPath: string): TProjectGroup;
+begin
+  Result:= Default(TProjectGroup);
+  Result.Name:= pGroup;
+  var Plan: TIndexPlan;
+  var Resolver:= TProjectResolver.Create;
+  try
+    Plan:= ResolvePlan(pManifest, [if pPlatform <> '' then pPlatform else pManifest.Settings.DefaultPlatform], Resolver);
+  finally
+    Resolver.Free;
+  end;
+
+  var IsKnown:= False;
+  if SameText(TPath.GetExtension(pGroup), GROUP_FILE_EXT) then
+  begin
+    IsKnown:= TFile.Exists(pGroup);
+    if not IsKnown then
+      Result.Error:= 'project group file not found: ' + pGroup;
+    for var Project in GroupProjectFiles(pGroup) do
+      AddProjectFile(Result, pManifest, Plan, Project, pConfigPath);
+  end
+  else
+  begin
+    for var Group in pManifest.Groups do
+      if SameText(Group.Name, pGroup) and not IsKnown then
+      begin
+        IsKnown:= True;
+        for var Name in Group.Sections do
+          AddSection(Result, Plan, Name, pConfigPath);
+      end;
+    if not IsKnown and SameText(pGroup, GROUP_OF_ALL) then
+    begin
+      IsKnown:= True;
+      for var Item in Plan.Items do
+        if Item.Mode = smClosure then
+          AddMember(Result, SectionMember(Item, pConfigPath));
+    end;
+    if not IsKnown then
+      Result.Error:= UnknownGroupText(pManifest, pGroup);
+  end;
+  if IsKnown and (Result.Members = nil) then
+    Result.Error:= Format('project group "%s" names no project', [pGroup]);
+  if Result.Error <> '' then
+    Exit;
+  for var Item in Plan.Items do
+    if Item.Mode = smLibrary then
+      AddMember(Result, SectionMember(Item, pConfigPath));
+end;
+
+end.

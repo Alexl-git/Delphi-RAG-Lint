@@ -133,24 +133,18 @@ uses
   DRagLint.Core.Versions,
   DRagLint.Index.Freshness,
   DRagLint.Query.Callers,
+  DRagLint.Query.CallerSites,
   DRagLint.Query.CallerWalk,
   DRagLint.Query.DfmRefs,
   DRagLint.Query.UsageScope,
   DRagLint.Resolver.TypeAt,
-  DRagLint.Storage.IndexAge,
-  DRagLint.Storage.SQLite;
+  DRagLint.Storage.IndexAge;
 
 const
   SCHEMA_KEY = 'schema_version';
   STATE_NAMES: array[TCallViewState] of string = ('found', 'ambiguous', 'none', 'not-indexed');
-  ROUTINE_KINDS = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
-  VALUE_KINDS = [skProperty, skField, skVarDecl, skConstDecl, skEnumValue];
   LOCAL_KINDS = [skLocalVar, skParam];
-  HOW_CALL = 'call';
-  HOW_ADDRESS = 'address';
-  HOW_EVENT = 'event';
   SURE = 'certain';
-  AMBIGUOUS_CONFIDENCE = 'ambiguous';
 
 type
   { Rows of one list: the same routine (or place) once, with its number of sites. }
@@ -229,10 +223,6 @@ begin
   FRows.Clear;
 end;
 
-function ConnectionOf(const pStore: ISymbolStore): TFDConnection;
-begin
-  Result:= if pStore is TSQLiteSymbolStore then (pStore as TSQLiteSymbolStore).GetConnection else nil;
-end;
 
 function Placed(const pSymbol: TSymbol; const pStore: ISymbolStore): TCallViewSymbol;
 begin
@@ -436,10 +426,6 @@ begin
   Result:= if pQName <> '' then pQName else TPath.GetFileNameWithoutExtension(pFile);
 end;
 
-function HowOf(const pMode, pEdgeKind: string): string;
-begin
-  Result:= if pEdgeKind <> '' then HOW_ADDRESS else if pMode <> '' then pMode else HOW_CALL;
-end;
 
 { Calls to a library symbol: the project's references that name it. }
 procedure AddForeignCallers(const pSubject: TCallViewSubject; pRows: TRowList);
@@ -476,22 +462,9 @@ begin
     end;
     var Store:= pSubject.Found.Store;
     var Symbol:= pSubject.Found.Symbol;
-    for var Caller in Store.FindResolvedCallers(Symbol.Id) do
-    begin
-      var How:= HowOf(Caller.Mode, Caller.EdgeKind);
-      Rows.Add(CallerKey(Caller.EnclosingSymbolId, Caller.FullPath, How, ''), CallerName(Caller.EnclosingQName, Caller.FullPath), Store.DbPath,
-        Caller.EnclosingSymbolId, Caller.FullPath, Caller.CallSiteLine, How, Caller.Confidence = SURE, '');
-    end;
-    if Symbol.Kind in ROUTINE_KINDS then
-    begin
-      for var Row in DispatchCallersOf(Store, Symbol.Id) do
-        Rows.Add(CallerKey(Row.EnclosingSymbolId, Row.FullPath, HOW_CALL, Row.Via), CallerName(Row.CallerQName, Row.FullPath), Store.DbPath,
-          Row.EnclosingSymbolId, Row.FullPath, Row.CallSiteLine, HOW_CALL, (Row.Confidence = SURE) and (Row.ViaEdge <> AMBIGUOUS_CONFIDENCE), Row.Via);
-      if (Symbol.Kind = skMethod) and (ConnectionOf(Store) <> nil) then
-        for var Binding in DfmEventBindingsOf(ConnectionOf(Store), Symbol.QualifiedName) do
-          Rows.Add(Format('%s|%d', [Binding.FilePath, Binding.Line]), Format('%s.%s.%s', [Binding.TargetRoot, Binding.ObjectName, Binding.PropName]),
-            Store.DbPath, 0, Binding.FilePath, Binding.Line, HOW_EVENT, True, '');
-    end;
+    for var Site in CallerSitesOf(Store, Symbol) do
+      Rows.Add(if Site.How = HOW_EVENT then Format('%s|%d', [Site.FilePath, Site.Line]) else CallerKey(Site.EnclosingId, Site.FilePath, Site.How, Site.Via),
+        Site.Caller, Store.DbPath, Site.EnclosingId, Site.FilePath, Site.Line, Site.How, Site.Sure, Site.Via);
     { "none" is said together with the calls of that name that no resolver could tie to anything }
     Result:= Rows.ToJson(if (Symbol.Kind in ROUTINE_KINDS) and Rows.IsEmpty then Length(Store.FindUnresolvedNameCallers(Symbol.Name, True,
       Symbol.FileId, Store.GetSymbolById(Symbol.ParentId).Name)) else 0);
@@ -544,7 +517,7 @@ begin
       if not Lines.TryGetValue(Edge.RefId, Call.Line) then
         Call.Line:= 0;
       Call.TargetId:= Edge.TargetSymbolId;
-      Call.How:= HowOf('', Edge.EdgeKind);
+      Call.How:= if Edge.EdgeKind <> '' then HOW_ADDRESS else HOW_CALL;
       Call.Sure:= Edge.Confidence = SURE;
       Calls.Add(Call);
     end;

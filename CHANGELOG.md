@@ -10,6 +10,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - DL Console has the same view: page **Calls** of the Current file tab. It replaces the pages Callers and Callees.
 - `lsp` answers four new requests: `draglint/callView`, `draglint/callViewLevel`, `draglint/callViewUses` and `draglint/callViewReach`.
 
+### Command line
+- **`query find-callers --group <name|x.groupproj|all>`: one question over several projects.** Who calls this routine of a shared unit in the client, the server and the tools, and who calls this RTL, VCL or third-party routine in all of them. Each row names the indexes that hold it, a caller that two indexes hold counts once, and an index that is missing, stale or built without the library is said, with the command that repairs it. `--in`, `--line` and `--col` ask about the symbol at a place, so a call leads to its declaration in the library.
+- The manifest can name groups of projects: `"indexes": {"groups": {"app": ["Client", "Server"]}}`.
+
 ## v2.7.0 -- unreleased
 
 Extraction and resolution both change in 2.7: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.

@@ -243,11 +243,11 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils,
-  System.RegularExpressions,
   System.StrUtils,
   DRagLint.Query.Callers,
   DRagLint.Resolver.TypeAt,
   DRagLint.Index.Manifest,
+  DRagLint.Index.ProjectGroup,
   DRagLint.Index.DbSelect,
   DRagLint.Project.Resolver;
 
@@ -352,16 +352,6 @@ begin
   Result:= UsageRefsForName(AStore, QName, ADecls);
 end;
 
-{ The project files a .groupproj lists, absolute, in file order; empty when the file is missing. }
-function GroupProjectFiles(const AGroupFile: string): TArray<string>;
-begin
-  Result:= nil;
-  if (AGroupFile = '') or not TFile.Exists(AGroupFile) then Exit;
-  var Dir: string:= ExtractFilePath(ExpandFileName(AGroupFile));
-  var Text: string:= TSourceFile.ReadAllText(AGroupFile);
-  for var M: TMatch in TRegEx.Matches(Text, '<Projects\s+Include="([^"]+)"', [roIgnoreCase]) do
-    Result:= Result + [ExpandFileName(TPath.Combine(Dir, M.Groups[1].Value))];
-end;
 
 procedure AddUnique(var AList: TArray<string>; const APath: string);
 begin
