@@ -231,7 +231,8 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  DRagLint.Core.TextBlocks
+  , System.RegularExpressions
   , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
@@ -526,7 +527,7 @@ begin
   end;
 end;
 
-class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@886a, routine-nesting-depth@94e4, cyclomatic-complexity@e133 -- REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-21 v210 INTLINT: the nested routines are one-purpose checks sharing the enclosing routine state by closure; hoisting them would need that state passed around; REVIEWED 2026-12-21 v210 INTLINT: 9 parameters (grew by one); design-level, restructuring deferred; REVIEWED 2026-12-23 SELFLZ25: one gate per rule of the profile, then one pass each; every branch is a rule being on or off
+class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@886a, routine-nesting-depth@94e4, cyclomatic-complexity@f964 -- REVIEWED 2026-12-25 INT27: one more rule gate; REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-21 v210 INTLINT: the nested routines are one-purpose checks sharing the enclosing routine state by closure; hoisting them would need that state passed around; REVIEWED 2026-12-21 v210 INTLINT: 9 parameters (grew by one); design-level, restructuring deferred; REVIEWED 2026-12-23 SELFLZ25: one gate per rule of the profile, then one pass each; every branch is a rule being on or off
   AMaxBoolOps: Integer; AMaxUnitLines: Integer; AMaxChainHops: Integer; const AStore: ISymbolStore; AFileId: Int64;
   const ALibStore: ISymbolStore; ASkipEmptyBodyParams: Boolean; const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
 var
@@ -2772,7 +2773,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@1b53, deep-nesting@ffbc, cyclomatic-complexity@5845, cognitive-complexity@0945 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@9825, deep-nesting@ffbc, cyclomatic-complexity@5845, cognitive-complexity@0945 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands; REVIEWED 2026-12-25 INT27: 649 lines in 2.7, same dispatch
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -3102,7 +3103,7 @@ var
         begin
           var Rhs: TTSNode:= Ent.ChildByField('rhs');
           var Lhs: TTSNode:= Ent.ChildByField('lhs');
-          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and MatchText(Trim(NodeStr(Rhs)), EXCEPTION_CTORS)  // dl:ok boolean-expression-complexity@af99 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and MatchText(Trim(NodeStr(Rhs)), EXCEPTION_CTORS)  // dl:ok boolean-expression-complexity@c583 -- REVIEWED 2026-12-25 INT27: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
              and (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and IsExceptionClassName(NodeStr(Lhs)) then
             EmitAt(N, 'exception-constructed-but-not-raised',
               Format('%s(...) is constructed as a statement but never raised -- did you mean ''raise %s(...)''?',
@@ -4352,7 +4353,7 @@ begin
       that cries wolf about ordinary comments would be turned off. }
     if W[dcDocOrphanBlock] then
     begin
-      var Txt  : string          := TEncoding.UTF8.GetString(Src);
+      var Txt  : string          := HideTextBlocks(TEncoding.UTF8.GetString(Src));
       var SLine: TArray<string>  := Txt.Split([#13#10, #10]);
       var PrevB: Integer         := -1;
       for var LI:= 0 to High(SLine) do

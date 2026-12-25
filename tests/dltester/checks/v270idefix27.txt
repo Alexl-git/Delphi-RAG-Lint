@@ -25,6 +25,13 @@ TDLV270Idefix27DialogsTest.DialogsStartAtTheScreenResolution
 	.96 light
 TDLV270Idefix27DialogsTest.MaskedPromptHidesTheText
 TDLV270Idefix27DialogsTest.NoWrapLabelSizedBeforeItsCaption
+@TDLV270Idefix27DialogsTest.ToolWindowsFit
+	.144 dark
+	.144 light
+	.192 dark
+	.192 light
+	.96 dark
+	.96 light
 TDLV270Idefix27MessagesTest.ActiveProjectDecides
 TDLV270Idefix27MessagesTest.CoveringIndexesAreReadFromTheEngineText
 TDLV270Idefix27MessagesTest.EndedAfterShowing
@@ -35,6 +42,9 @@ TDLV270Idefix27MessagesTest.FailedStartSaysCauseAndRemedy
 TDLV270Idefix27MessagesTest.IdeQuestionsNeedNoCommandLine
 TDLV270Idefix27MessagesTest.ReasonOnlyWhereItBelongs
 TDLV270Idefix27MessagesTest.UnindexedFileIsReadFromTheEngineText
+TDLV270Idefix27RegisterTest.AMirrorGetsNoSecondSection
+TDLV270Idefix27RegisterTest.ANeighbourFolderIsLeftAlone
+TDLV270Idefix27RegisterTest.AProjectSideListGetsTheSection
 TDLV270Idefix27RegisterTest.BrokenFileIsRefusedUntouched
 TDLV270Idefix27RegisterTest.DryRunWritesNothingAndTwiceIsOnce
 @TDLV270Idefix27RegisterTest.MissingListIsCreated
@@ -45,3 +55,4 @@ TDLV270Idefix27RegisterTest.DryRunWritesNothingAndTwiceIsOnce
 	.settings only
 TDLV270Idefix27RegisterTest.NoManifestAtAll
 TDLV270Idefix27RegisterTest.OneBadCopyKeepsBoth
+TDLV270Idefix27RegisterTest.TheExitCodeIsTheSameWithJson

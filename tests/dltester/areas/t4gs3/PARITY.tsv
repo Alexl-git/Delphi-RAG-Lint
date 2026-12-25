@@ -156,6 +156,6 @@ autotest__run_flag_verb_map	alias groups read from the parser (else the two-way 
 autotest__run_flag_verb_map	alias table == the parser's alias groups (two-way)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
 autotest__run_flag_verb_map	no --help line outside the alias section names an alias (canonical only)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
 autotest__run_flag_verb_map	every alias is listed once in the --help "Flag aliases:" section, under its canonical flag	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
-autotest__run_flag_verb_map	cross-verb flag set is exactly the pinned set (--db --dir --in --platform --project --target-compiler)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
+autotest__run_flag_verb_map	cross-verb flag set is exactly the pinned set (--config --db --dir --in --platform --project --target-compiler)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
 autotest__run_flag_verb_map	gap has not grown past the recorded baseline (cells)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check
 autotest__run_flag_verb_map	gap has not grown past the recorded baseline (verbs)	TDLT4gs3RunFlagVerbMapTest.T1RunFlagVerbMapCheck	exe	check-for-check

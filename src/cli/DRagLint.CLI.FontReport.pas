@@ -28,7 +28,7 @@ function RunFontReportVerb: Integer;
 /// <param name="pProject">An existing .dproj, .dpr or .dpk. A .dpr needs no .dproj.</param>
 /// <returns>The report over the project's own units, the units they use from its folders and search path, and the .dfm beside
 /// each unit. Library units are left out.</returns>
-/// <exception cref="Exception">Raised when the project file cannot be read.</exception>
+/// <remarks>A project file that cannot be read raises the exception of the reader.</remarks>
 function ReadProjectFonts(const pProject: string): TFontReport;
 
 implementation

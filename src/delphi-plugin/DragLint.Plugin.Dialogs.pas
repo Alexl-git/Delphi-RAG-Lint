@@ -2,7 +2,7 @@ unit DragLint.Plugin.Dialogs;
 
 { IDEFIX27 (2.7): the windows of small plugin dialogs, built in code at the resolution of the screen. ToolsAPI-free like
   DragLint.Plugin.ThemeHook, so the layout tests can build them at 96, 144 and 192 dpi; the units that show them (Editor, AboutForm,
-  LintOptionsFrame, SymbolSearchForm) use ToolsAPI and keep the behaviour. }
+  LintOptionsFrame, SymbolSearchForm, AiDescribeIde, Cmd.ExtractInterface) use ToolsAPI and keep the behaviour. }
 
 interface
 
@@ -44,6 +44,14 @@ function IdePickFromList(const pCaption, pPrompt: string; const pItems: array of
 /// <returns>The dialog; until it is shown its ActiveControl is the TListBox. The caller frees it.</returns>
 function BuildPickListDialog(const pCaption, pPrompt: string; const pItems: array of string; pPPI: Integer = 0): TForm;  // dl:ok unused-public-symbol@2a5e -- REVIEWED 2026-12-24 IDEFIX27: public for the layout tests (area v270idefix27)
 
+/// <summary>Builds a dialog with a text, a list of check boxes, OK and Cancel, themed, without showing it.</summary>
+/// <param name="pCaption">Window caption; short, the window is narrow.</param>
+/// <param name="pPrompt">The text above the list; wraps.</param>
+/// <param name="pItems">The lines, none ticked.</param>
+/// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+/// <returns>The dialog; until it is shown its ActiveControl is the TCheckListBox. The caller frees it.</returns>
+function BuildCheckListDialog(const pCaption, pPrompt: string; const pItems: array of string; pPPI: Integer = 0): TForm;
+
 /// <summary>Builds a read-only text window with Copy to clipboard and Close, themed, without showing it.</summary>
 /// <param name="pCaption">Window caption.</param>
 /// <param name="pText">The text, shown in the code font of the IDE.</param>
@@ -84,6 +92,7 @@ uses
   System.SysUtils
   , System.Math
   , System.UITypes
+  , Vcl.CheckLst
   , Vcl.Clipbrd
   , Vcl.Graphics
   , DragLint.Plugin.ThemeHook
@@ -97,6 +106,8 @@ const
   COPY_WIDTH     = 150;
   PICK_WIDTH     = 640;
   PICK_HEIGHT    = 320;
+  CHECK_WIDTH    = 360;
+  CHECK_HEIGHT   = 360;
   TEXT_WIDTH     = 984;
   TEXT_HEIGHT    = 620;
   ACTION_WIDTH   = 560;
@@ -110,6 +121,8 @@ const
   FALLBACK_CODE_SIZE = 9;
 
 type
+  TListClass = class of TCustomListBox;
+
   { The Copy button of BuildTextDialog; the window owns it. }
   TTextCopier = class(TComponent)
   strict private
@@ -163,13 +176,15 @@ begin
   pControl.Anchors:= [akLeft, akTop, akRight, akBottom];
 end;
 
-function BuildPickListDialog(const pCaption, pPrompt: string; const pItems: array of string; pPPI: Integer): TForm;
+{ A text, a list of the given class with pItems, OK and Cancel; themed, the list is the ActiveControl. }
+function BuildListDialog(pListClass: TListClass; const pCaption, pPrompt: string; const pItems: array of string;
+  pWidth, pHeight, pPPI: Integer): TForm;
 var
   Dlg   : TForm;
   Prompt: TLabel;
-  List  : TListBox;
+  List  : TCustomListBox;
 begin
-  Dlg:= NewScaledDialog(nil, pCaption, bsDialog, PICK_WIDTH, PICK_HEIGHT, pPPI);
+  Dlg:= NewScaledDialog(nil, pCaption, bsDialog, pWidth, pHeight, pPPI);
   try
     var Margin: Integer:= Dlg.ScaleValue(DLG_GAP);
     var Right: Integer:= Dlg.ClientWidth - Margin;
@@ -180,12 +195,11 @@ begin
     Prompt.Caption:= pPrompt;
     Prompt.SetBounds(Margin, Margin, Dlg.ClientWidth - (2 * Margin), Prompt.Height);
     Prompt.WordWrap:= True;
-    List:= TListBox.Create(Dlg);  // dl:ok object-leak@1bd2 -- REVIEWED 2026-12-24 IDEFIX27: owned by the dialog, which the caller frees
+    List:= pListClass.Create(Dlg);  // dl:ok object-leak@2b35 -- REVIEWED 2026-12-25 IDEFIX27: owned by the dialog, which the caller frees
     List.Parent:= Dlg;
     FillAboveButtons(Dlg, List, Prompt.Top + Prompt.Height + Margin);
     for var Item: string in pItems do List.Items.Add(Item);
     if List.Items.Count > 0 then List.ItemIndex:= 0;
-    List.OnDblClick:= TListAccept.Create(Dlg).Accept;
     Dlg.ActiveControl:= List;
     ThemeForm(Dlg, TForm);
   except
@@ -193,6 +207,17 @@ begin
     raise;
   end;
   Result:= Dlg;
+end;
+
+function BuildPickListDialog(const pCaption, pPrompt: string; const pItems: array of string; pPPI: Integer): TForm;
+begin
+  Result:= BuildListDialog(TListBox, pCaption, pPrompt, pItems, PICK_WIDTH, PICK_HEIGHT, pPPI);
+  (Result.ActiveControl as TListBox).OnDblClick:= TListAccept.Create(Result).Accept;
+end;
+
+function BuildCheckListDialog(const pCaption, pPrompt: string; const pItems: array of string; pPPI: Integer): TForm;
+begin
+  Result:= BuildListDialog(TCheckListBox, pCaption, pPrompt, pItems, CHECK_WIDTH, CHECK_HEIGHT, pPPI);
 end;
 
 function IdePickFromList(const pCaption, pPrompt: string; const pItems: array of string): Integer;

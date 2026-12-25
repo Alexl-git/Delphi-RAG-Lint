@@ -45,7 +45,7 @@ uses
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Analysis.StructWalk
   , DRagLint.Analysis.UnitNames
-  , DRagLint.V154.EXPR.Support
+  , DRagLint.V154.EXPR.Support  // dl:unit DRagLint.V154.EXPR.Support accepted -- the lane's Support unit holds the rule ids
   ;
 
 const

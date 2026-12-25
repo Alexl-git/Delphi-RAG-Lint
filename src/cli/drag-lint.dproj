@@ -161,6 +161,14 @@
         <DCCReference Include="..\query\DRagLint.Query.IdentWords.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Callers.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallPath.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Types.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Scope.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Messages.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Forms.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Events.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Walk.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Text.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.UsesPath.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.UsageScope.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.ExceptionFacts.pas"/>
@@ -195,6 +203,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.SchemaRules.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UsesInsert.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DfmLoad.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.TextBlocks.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.MissingUses.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedEnumValue.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedGlobal.pas"/>
@@ -327,6 +336,7 @@
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.LifetimeShapeChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.CloneChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ParseCache.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.TestUnits.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.TextOrigin.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Cfg.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.DataFlow.pas"/>
@@ -422,6 +432,8 @@
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V151.Legacy.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.UNCONN.Support.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.UNCONN.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.Cref.pas"/>
+        <DCCReference Include="..\lint\v270\DRagLint.V270.DocCref.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.DOCPOL.Support.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.DOCPOL.pas"/>
         <DCCReference Include="..\lint\v152\DRagLint.V152.XCONST.Support.pas"/>
@@ -737,6 +749,10 @@
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Hotspots.pas"/>
         <DCCReference Include="DRagLint.CLI.Metrics.pas"/>
         <DCCReference Include="DRagLint.CLI.Site.pas"/>
+        <DCCReference Include="DRagLint.CLI.DocCoverage.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.DocCoverage.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.OwnText.pas"/>
+        <DCCReference Include="..\doc\DRagLint.Doc.FromBase.pas"/>
         <DCCReference Include="DRagLint.CLI.DataModule.pas"/>
         <DCCReference Include="DRagLint.CLI.DataModuleSplit.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.DataModule.pas"/>
@@ -753,6 +769,8 @@
         <DCCReference Include="..\site\DRagLint.Site.Generator.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Html.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Model.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.Source.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.SourcePages.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Chart.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Explorer.pas"/>
@@ -835,6 +853,8 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUnitSet.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUses.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmStreamForm.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPublicBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmHeaders.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DataServiceGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Kinds.pas"/>
@@ -935,6 +955,8 @@
         <DCCReference Include="DRagLint.CLI.LibraryFresh.pas"/>
         <DCCReference Include="DRagLint.CLI.HelpText.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryMarker.pas"/>
+        <DCCReference Include="DRagLint.CLI.VerbHint.pas"/>
+        <DCCReference Include="DRagLint.CLI.RenewHint.pas"/>
         <DCCReference Include="DRagLint.CLI.Common.pas"/>
         <DCCReference Include="DRagLint.CLI.ConsumerDbs.pas"/>
         <DCCReference Include="DRagLint.CLI.StaleReindex.pas"/>
@@ -953,10 +975,18 @@
         <DCCReference Include="DRagLint.CLI.Graph.pas"/>
         <DCCReference Include="DRagLint.CLI.Hover.pas"/>
         <DCCReference Include="DRagLint.CLI.CallGraph.pas"/>
+        <DCCReference Include="DRagLint.CLI.Flow.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiring.pas"/>
         <DCCReference Include="DRagLint.CLI.Format.pas"/>
         <DCCReference Include="DRagLint.CLI.ConvertApplyJson.pas"/>
         <DCCReference Include="DRagLint.CLI.ConvertApply.pas"/>
+        <DCCReference Include="DRagLint.CLI.Support.pas"/>
+        <DCCReference Include="DRagLint.CLI.QueryVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
+        <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
+        <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.DocVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.OtherVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>

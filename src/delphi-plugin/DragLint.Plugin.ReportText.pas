@@ -488,6 +488,22 @@ function ActiveIndexAmong(const pIndexes: TArray<string>; const pActiveDb: strin
 /// <returns>pCmdLine with --db added.</returns>
 function AskCmdLineOnIndex(const pCmdLine, pDb: string): string;
 
+/// <summary>The name `drag-lint ask` refused because several symbols carry it.</summary>
+/// <param name="pOutput">The captured stdout+stderr of a run that exited 1.</param>
+/// <param name="pName">The name as the user typed it: the target, or the second routine of a path question.</param>
+/// <param name="pPlaces">Unit.Class.Member with file and line, one per symbol the engine lists.</param>
+/// <param name="pMore">How many more there are that it does not list.</param>
+/// <returns>The qualified names, in the order of pPlaces; nil for every other refusal, and when all of them are one and the same
+/// name (overloads), since asking again could not tell them apart.</returns>
+function AmbiguousTargetsOf(const pOutput: string; out pName: string; out pPlaces: TArray<string>; out pMore: Integer): TArray<string>;
+
+/// <summary>The same question about the symbol the user picked.</summary>
+/// <param name="pCmdLine">A command line of BuildAskCmdLine.</param>
+/// <param name="pName">What AmbiguousTargetsOf returned in pName.</param>
+/// <param name="pPicked">The qualified name that replaces it.</param>
+/// <returns>pCmdLine with that value of --target or --to replaced.</returns>
+function AskCmdLineOnTarget(const pCmdLine, pName, pPicked: string): string;
+
 /// <summary>Says that no index covers a unit.</summary>
 /// <param name="pFile">The unit; only its file name is shown.</param>
 /// <returns>One sentence.</returns>
@@ -778,6 +794,39 @@ end;
 function AskCmdLineOnIndex(const pCmdLine, pDb: string): string;
 begin
   Result:= pCmdLine + ' --db ' + QuoteCmdArgAlways(pDb);
+end;
+
+function AmbiguousTargetsOf(const pOutput: string; out pName: string; out pPlaces: TArray<string>; out pMore: Integer): TArray<string>;
+const
+  REST_GROUP = 4;
+begin
+  Result:= nil;
+  pName:= '';
+  pPlaces:= nil;
+  pMore:= 0;
+  var M: TMatch:= TRegEx.Match(AskReportReason(pOutput),
+    '^(.+?) is ambiguous -- (\d+) symbols share that name: (.+?)(?:; \+(\d+) more)?\. (?:Pass|They) ');
+  if not M.Success then Exit;
+  pName:= M.Groups[1].Value;
+  { the collection ends at the last group that took part in the match }
+  if M.Groups.Count > REST_GROUP then pMore:= StrToIntDef(M.Groups[REST_GROUP].Value, 0);
+  pPlaces:= TRegEx.Split(M.Groups[3].Value, '; ');
+  var OneName: Boolean:= True;
+  { 'Unit.Class<T> at File.pas:12': the qualified name of the index has no generic parameters }
+  var Tail: TRegEx:= TRegEx.Create('(<.*>)? at .+:\d+$');
+  for var Place: string in pPlaces do
+  begin
+    Result:= Result + [Tail.Replace(Place, '')];
+    OneName:= OneName and SameText(Result[0], Result[High(Result)]);
+  end;
+  if OneName then Result:= nil;
+end;
+
+function AskCmdLineOnTarget(const pCmdLine, pName, pPicked: string): string;
+begin
+  Result:= pCmdLine;
+  for var Flag: string in TArray<string>.Create(' --target ', ' --to ') do
+    Result:= StringReplace(Result, Flag + QuoteCmdArgAlways(pName) + ' ', Flag + QuoteCmdArgAlways(pPicked) + ' ', [rfIgnoreCase]);
 end;
 
 function NoIndexSentence(const pFile: string): string;

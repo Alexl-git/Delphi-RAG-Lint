@@ -8,11 +8,7 @@ Answered in-process by the engine (`drag-lint ask`) (see [Charts and the IDE](Ch
 
 From RAD Studio: *drag-lint > Reports > Circular unit dependencies...* -- no selection needed (see [IDE Menu Reference](IDE-Menu-Reference#reports)).
 
-```
-drag-lint ask --question cycles --at <Project.dpr>:1:1 --db <project.sqlite>
-```
-
-The selection is the symbol under `--at` (resolved exactly as [Type at Cursor](Type-at-Cursor) resolves a caret). From a terminal, ask it by name:
+From a terminal, ask it by name:
 
 ```
 drag-lint ask cycles --target project --db <project.sqlite>

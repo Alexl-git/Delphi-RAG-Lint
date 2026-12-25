@@ -31,8 +31,8 @@ implementation
 uses
   DRagLint.Storage.SQLite
   , DRagLint.V270.CallPaths
-  , DRagLint.V270.TxDialog
-  , DRagLint.V270.UiWait
+  , DRagLint.V270.TxDialog  // dl:unit DRagLint.V270.TxDialog accepted -- registers that unit's rule by its id
+  , DRagLint.V270.UiWait  // dl:unit DRagLint.V270.UiWait accepted -- registers that unit's rule by its id
   ;
 
 const

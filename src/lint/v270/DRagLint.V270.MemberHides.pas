@@ -133,15 +133,17 @@ begin
   var LFrom: Integer:= Pos('(', LText);
   var LTo: Integer:= LastDelimiter(')', LText);
   if (LFrom = 0) or (LTo < LFrom) then Exit;
+  var LTypes: TArray<string>:= [];
   for var LGroup: string in Copy(LText, LFrom + 1, LTo - LFrom - 1).Split([';']) do
   begin
     var LColon: Integer:= Pos(':', LGroup + ':');
     var LType: string:= Copy(LGroup, LColon + 1, MaxInt);
     LType:= Copy(LType, 1, Pos('=', LType + '=') - 1).Replace(' ', '');
-    Result:= Result + LType + ';';
+    LTypes:= LTypes + [LType + ';'];
     for var LChar: Char in Copy(LGroup, 1, LColon - 1) do
-      if LChar = ',' then Result:= Result + LType + ';';
+      if LChar = ',' then LTypes:= LTypes + [LType + ';'];
   end;
+  Result:= string.Join('', LTypes);
 end;
 
 { A function or a property of another type, or a method with other parameters, is a typed view of the hidden one and meant to be. }

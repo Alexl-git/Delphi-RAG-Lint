@@ -493,6 +493,13 @@ function DefaultReasonFor(const AId: string): string;
 /// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
 function SupersedingRuleOf(const ARuleId: string): string;
 
+/// <summary>The rules only `lint-all` evaluates: their provider answers for the whole project, never for one file.</summary>
+/// <returns>Rule ids, lower case. A `lint FILE` run cannot tell whether a dl:ok marker for one of them is still needed, so it
+/// must not call such a marker unused; `lint-all` judges it.</returns>
+/// <remarks>Rules the command line gates itself (documentation, taint, opt-in project rules) are not listed: see
+/// LintUnjudgedMarkerRules. Pure; thread-safe.</remarks>
+function LintAllOnlyRules: TArray<string>;
+
 /// <summary>Adds rule rows that TRuleCatalog.BuiltinRegistry appends after its own.</summary>
 /// <param name="ARows">Catalog rows; Source should be 'builtin'. A row whose
 /// DefaultEnabled is False joins BUILTIN_RULES_OFF_BY_DEFAULT.</param>
@@ -602,6 +609,17 @@ begin
   Result:= '';
   for var S: TRuleSupersession in RULE_SUPERSEDED_BY do
     if SameText(S.OldId, ARuleId) then Exit(S.NewId);
+end;
+
+function LintAllOnlyRules: TArray<string>;
+begin
+  Result:= ['ambiguous-unit-reference', 'datamodule-component-unused', 'datamodule-too-large', 'datamodule-ui-unit-in-uses',
+    'dataset-shared-by-unrelated-forms', 'dfm-component-unused', 'di-build-missing', 'di-captive-dependency',
+    'di-duplicate-registration', 'di-impl-not-implementing', 'di-per-thread-in-task', 'di-registered-never-resolved',
+    'di-registration-unreachable', 'di-resolve-in-hot-handler', 'di-resolve-unregistered', 'duplicate-interface-guid',
+    'form-no-ui-path', 'implicit-package-import', 'lock-order-inversion', 'member-could-be-private',
+    'privileged-action-without-check', 'random-without-randomize', 'repeated-string-literal', 'sent-not-handled',
+    'ui-call-in-console-or-service', 'ui-call-reachable-in-console-or-service', 'waitfor-synchronize-deadlock'];
 end;
 
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);

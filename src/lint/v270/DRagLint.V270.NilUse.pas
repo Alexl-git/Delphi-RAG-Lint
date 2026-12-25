@@ -87,7 +87,7 @@ type
   end;
 
   { One unit's walk; one routine at a time. }
-  TNilWalk = class
+  TNilWalk = class  // dl:ok high-response@4dd0 -- REVIEWED 2026-12-25 INT27: one walk with one method per kind of node; a split only moves the calls
   strict private
     FUnit    : TBugShapeUnit;
     FChains  : TClassChain;
@@ -187,6 +187,7 @@ end;
 { True when ANode holds a break or continue, of this loop or an inner one. }
 function HasJump(AUnit: TBugShapeUnit; const ANode: TTSNode): Boolean;
 begin
+  if ANode.IsNull then Exit(False);  // `repeat until X;` has no body
   if (ANode.NodeType = N_IDENT) and MatchStr(AUnit.Key(ANode), ['break', 'continue']) then Exit(True);
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
     if HasJump(AUnit, ANode.NamedChild(I)) then Exit(True);
@@ -335,9 +336,7 @@ begin
   var LBytes: TBytes;
   if not TFile.Exists(LPath) or not TryReadSourceBytes(LPath, LBytes) then Exit(True);
   var LLines: TArray<string>:= TEncoding.ANSI.GetString(LBytes).Split([#10]);
-  var LBody: string:= '';
-  for var I: Integer:= AMethod.ImplStartLine - 1 to AMethod.ImplEndLine - 1 do
-    if I <= High(LLines) then LBody:= LBody + LLines[I] + #10;
+  var LBody: string:= string.Join(#10, Copy(LLines, AMethod.ImplStartLine - 1, AMethod.ImplEndLine - AMethod.ImplStartLine + 1)) + #10;
   Result:= TRegEx.IsMatch(LBody, RE_SELF_TEST);
 end;
 

@@ -81,3 +81,7 @@ plugin and for other editors.
 ## Related
 * [Charts and the IDE](Charts-and-the-IDE): asking chart questions and reading the answers.
 * [drag-lint Graph (dockable)](drag-lint-Graph-dockable): the older Skia graph viewer, unchanged.
+
+## Help on the command line
+
+`drag-lint-view.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box. When the viewer is embedded (`--parent-hwnd`), a usage error shows nothing; the exit code says it.

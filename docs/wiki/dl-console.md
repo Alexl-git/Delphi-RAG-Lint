@@ -57,7 +57,7 @@ The **Settings** tab (also **Options > Settings...**) holds the same switch, tic
 
 The engine's output is shown as UTF-8: add `--output-encoding utf8` to a command to see non-ASCII text (the default output is ASCII).
 
-A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>` run that ended with exit 0 the console shows the page in the **Charts** tab.
+A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>` or a `font-report ... --html --output <file>` run that ended with exit 0 the console shows the page in the **Charts** tab.
 
 ## Charts
 
@@ -65,8 +65,8 @@ The **Charts** tab shows inside the window what the IDE plugin shows in its [dra
 same viewer, `drag-lint-view.exe`.
 
 1. Open a project; its index is what the chart is drawn from.
-2. **Question**: the same list as the plugin's Reports menu ([Diagrams and Charts](Diagrams-and-Charts) explains each one), and four
-   project pages: the interactive unit graph, the project explorer, the health report with its folder map, and the reference site.
+2. **Question**: the same list as the plugin's Reports menu ([Diagrams and Charts](Diagrams-and-Charts) explains each one), and five
+   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the reference site, and the [fonts](font-report) of the project. The fonts page is read from the files: it needs no index.
 3. **Target**: the full name of the routine, field, type, unit or table, for example `Orders.TOrder.Post`. A project question needs none;
    *Call path* asks for a second routine.
 4. **Show**, or Enter in the target. The exact command line stands above the chart and the text answer below it.
@@ -77,7 +77,7 @@ same viewer, `drag-lint-view.exe`.
 | recentre in the chart | asks the same question about that symbol, in the same tab of the chart |
 | **Back**, **Forward** | walk through the charts you have seen |
 | **Refresh** | draws the chart on screen again, after you have edited and reindexed |
-| **Save as...** | the picture as `.svg`, `.png` or `.pdf`, or the page as `.html`. The unit graph and the explorer are pages without a picture: `.html` only |
+| **Save as...** | the picture as `.svg`, `.png` or `.pdf`, or the page as `.html`. The unit graph, the explorer and the fonts are pages without a picture: `.html` only |
 | **Browser** | opens the page in the default browser |
 | **Reindex** | appears when the index is older than the source: brings the index of this project up to date and asks again |
 
@@ -186,3 +186,7 @@ Building it: `build\build_dl_console.bat` compiles, then runs the EurekaLog post
 `src\tools\dl-console\DRagLint.Console.Runner.pas` starts and cancels the engine without blocking the window,
 `DRagLint.Console.Model.pas` turns usage lines into fields and fields into a command line, and
 `DRagLint.Console.Engine.pas` finds the engine and reads `resolve-dbs`. Only the window needs the VCL.
+
+## Help on the command line
+
+`dl-console.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.

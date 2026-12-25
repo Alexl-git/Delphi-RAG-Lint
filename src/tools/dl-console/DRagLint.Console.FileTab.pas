@@ -113,6 +113,7 @@ implementation
 uses
   System.IOUtils,
   Vcl.Dialogs,
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Console.FileFacts,
   DRagLint.Console.Model,
   DRagLint.Console.OpenAt;
@@ -407,7 +408,7 @@ var
 begin
   Lines := TStringList.Create;
   try
-    Lines.LoadFromFile(pFile);
+    TSourceFile.LoadLines(Lines, pFile);
     Result := if (pLine > 0) and (pLine <= Lines.Count) then ColumnOfWord(Lines[pLine - 1], pWord) else 0;
   finally
     Lines.Free;
