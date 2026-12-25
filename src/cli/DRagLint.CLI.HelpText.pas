@@ -130,6 +130,7 @@ begin
   Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]');
   Writeln('                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries "resolved_by": "lsp"; --dl-only answers from the reproducible DL edges alone');
   Writeln('                               2.6: a site that takes the routine''s address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json "edge": "address"); the total names their number');
+  Writeln('                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under "dfm bindings:" (--json "mode": "event-binding", "confidence": "dfm")');
   Writeln('                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved');
   Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
   Writeln('  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]');
@@ -316,7 +317,7 @@ begin
   Writeln('                               writes {"type":"stdio","command":"<engine>","args":["serve"[,"--db","<index>"]]} (+ "env":{} for Claude Code) into');
   Writeln('                               ~\.claude.json "mcpServers" / %APPDATA%\Code\User\mcp.json "servers" / ~\.cursor\mcp.json "mcpServers": merged, backed up (<file>.bak-<stamp>), idempotent;');
   Writeln('                               --remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;');
-  Writeln('                               --home-dir / --appdata-dir move where the default files are looked for (tests)');
+  Writeln('                               --home-dir / --appdata-dir move where the default files are looked for (tests); a given --home-dir also wins over CLAUDE_CONFIG_DIR');
   Writeln('  drag-lint protocol register [--handler <drag-lint-open.exe>] [--dry-run] [--force]   (HKCU\Software\Classes\draglint -> the handler; --force accepts a *-wt\ path or replaces a foreign registration)');
   Writeln('  drag-lint protocol unregister [--dry-run] [--force]   (removes the key when it is ours or the legacy PowerShell one; foreign needs --force)');
   Writeln('  drag-lint protocol status [--json]   (prints the registered command and ours|legacy-powershell|foreign|none; exit 0 only when ours)');
@@ -1262,6 +1263,7 @@ begin
     Writeln('  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]');
     Writeln('                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries "resolved_by": "lsp"; --dl-only answers from the reproducible DL edges alone');
     Writeln('                               2.6: a site that takes the routine''s address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json "edge": "address"); the total names their number');
+    Writeln('                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under "dfm bindings:" (--json "mode": "event-binding", "confidence": "dfm")');
     Writeln('                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved');
     Writeln('  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)');
     Writeln('  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]');
@@ -1519,7 +1521,7 @@ begin
     Writeln('                               writes {"type":"stdio","command":"<engine>","args":["serve"[,"--db","<index>"]]} (+ "env":{} for Claude Code) into');
     Writeln('                               ~\.claude.json "mcpServers" / %APPDATA%\Code\User\mcp.json "servers" / ~\.cursor\mcp.json "mcpServers": merged, backed up (<file>.bak-<stamp>), idempotent;');
     Writeln('                               --remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;');
-    Writeln('                               --home-dir / --appdata-dir move where the default files are looked for (tests)');
+    Writeln('                               --home-dir / --appdata-dir move where the default files are looked for (tests); a given --home-dir also wins over CLAUDE_CONFIG_DIR');
     Exit;
   end;
   if pVerb = 'protocol' then

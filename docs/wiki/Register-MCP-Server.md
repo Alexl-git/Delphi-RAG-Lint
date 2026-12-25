@@ -15,7 +15,7 @@ drag-lint mcp-config --all --remove
 * `--claude-code` -- user scope, the top-level `mcpServers` of `~\.claude.json`, by file edit (the verb never runs the `claude` CLI).
 * `--vscode` -- `servers` in `%APPDATA%\Code\User\mcp.json`.
 * `--cursor` -- `mcpServers` in `~\.cursor\mcp.json` (same entry as VS Code, no `env`); counts as installed with a `~\.cursor` folder or an existing `mcp.json`.
-* `--all` -- all three; a client that is not installed is skipped. Claude Code counts as installed with a `~\.claude` folder, an existing `CLAUDE_CONFIG_DIR` or an existing `.claude.json`; VS Code with `%APPDATA%\Code\User`.
+* `--all` -- all three; a client that is not installed is skipped. Claude Code counts as installed with a `~\.claude` folder, an existing `CLAUDE_CONFIG_DIR` or an existing `.claude.json` (with `--home-dir` the variable is not read: the given folder wins); VS Code with `%APPDATA%\Code\User`.
 
 ## What it writes
 

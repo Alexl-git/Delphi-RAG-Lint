@@ -5,7 +5,7 @@ unit DLT.T4fs18.McpConfigVerb;
 /// add beside another server (numbers' text and the LF style kept, backup bytes, no .tmp- left), unchanged on a second run, --dry-run, update of an entry with a user env
 /// (values masked as ***, the secret never reaches stdout or stderr in text, --json and --dry-run), remove and absent, refusals that write nothing (not ours, comments,
 /// trailing commas, invalid JSON, wrong container, top-level array), foreign HTTP entries with tokens never printed, headers and string env masked, CRLF stays CRLF,
-/// a BOM input leaves no BOM, --all with no client installed, the .claude folder, CLAUDE_CONFIG_DIR winning over --home-dir, Cursor (absent skipped, present added,
+/// a BOM input leaves no BOM, --all with no client installed, the .claude folder, CLAUDE_CONFIG_DIR winning over the user profile (2.7: an explicit --home-dir wins over it), Cursor (absent skipped, present added,
 /// unchanged, --remove --dry-run, --remove --json), the default engine path, the --json shape, the golden PARITY-ACTION / PARITY-TREE pair of every case (the Action
 /// words and the parsed tree the retired Set-DragLintMcpConfig.ps1 produced) and the fingerprints of the real client files before and after.</summary>
 /// <remarks>Twin of run_mcp_config_verb.ps1, check for check (the same labels, multiplicities and golden pairs). THE REAL FILES ARE NEVER TOUCHED: every engine run goes
@@ -351,7 +351,12 @@ begin
     if (S = '--claude-code') or (S = '--vscode') or (S = '--cursor') or (S = '--all') then
       Inc(Targets);
   var UsageCase: Boolean:= (Targets = 0) or (TArray.IndexOf<string>(A, '--bogus') >= 0);
-  if not (HasPath or HasDirs or UsageCase) then
+  { 2.7: the CLAUDE_CONFIG_DIR case runs without --home-dir; only Claude Code, with the variable AND the user profile
+    both redirected into the scratch folder }
+  var Redirected: Boolean:= (Targets = 1) and (TArray.IndexOf<string>(A, '--claude-code') >= 0)
+    and GetEnvironmentVariable('CLAUDE_CONFIG_DIR').ToLower.StartsWith(FWork.ToLower)
+    and GetEnvironmentVariable('USERPROFILE').ToLower.StartsWith(FWork.ToLower);
+  if not (HasPath or HasDirs or UsageCase or Redirected) then
     raise EInvalidOpException.Create('GUARD BUG: engine run without --config-path or scratch dirs: ' + TTwinKit.Join(A));
   for var Flag: string in ['--config-path', '--home-dir', '--appdata-dir'] do
   begin
@@ -694,14 +699,17 @@ begin
   Parity('MC-DOTCLAUDE', R, 'added,skipped,skipped', TPath.Combine(Eh, '.claude.json'), True, Expected('empty-object.claude.expected.json'));
   var CcdE: string:= TPath.Combine(FWork, 'e-ccd');
   TDirectory.CreateDirectory(CcdE);
+  var Profile: string:= GetEnvironmentVariable('USERPROFILE');
   try
     SetEnvironmentVariable('CLAUDE_CONFIG_DIR', PChar(CcdE));
-    R:= Invoke(['--claude-code', '--home-dir', TPath.Combine(FWork, 'none-home'), '--appdata-dir', Ea, '--engine', FEng]);
+    SetEnvironmentVariable('USERPROFILE', PChar(TPath.Combine(FWork, 'none-home')));
+    R:= Invoke(['--claude-code', '--appdata-dir', Ea, '--engine', FEng]);
     FRec.Add('MC-CCD', (R.Code = 0) and R.Out_.ToLower.Contains(('Path  : ' + TPath.Combine(CcdE, '.claude.json')).ToLower) and TFile.Exists(TPath.Combine(CcdE, '.claude.json')),
       'exit=' + IntToStr(R.Code) + ' ' + R.Err);
     Parity('MC-CCD', R, 'added', TPath.Combine(CcdE, '.claude.json'), True, Expected('empty-object.claude.expected.json'));
   finally
     SetEnvironmentVariable('CLAUDE_CONFIG_DIR', nil);
+    SetEnvironmentVariable('USERPROFILE', PChar(Profile));
   end;
 end;
 

@@ -11354,6 +11354,7 @@ begin
             .dfm files (DataSet = dmMain.qryCust). Not a call: a row of its own, confidence / resolution dfm. }
           var DeclFiles: TArray<string>:= nil;
           for var DeclSym: TSymbol in Store.FindSymbolsByExactName(AArgs.Name) do DeclFiles:= DeclFiles + [Store.GetFilePath(DeclSym.FileId)];
+          ResDfm:= ResDfm + DfmEventBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name); { 2.7 MCPCLI27: a handler's .dfm bindings }  // dl:ok query-in-loop@33ec -- REVIEWED 2026-12-24 MCPCLI27: one call per database of the scope (a handful), each a DIFFERENT store
           if Length(DeclFiles) > 0 then ResDfm:= ResDfm + DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, DeclFiles);  // dl:ok query-in-loop@c301 -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store, scoped to the declarations of that store
         end; // for DbPath
         if AArgs.CallsOnly then ResDfm:= nil; { 2.6 CALLSONLY26: a .dfm binding is no call }
@@ -11369,7 +11370,7 @@ begin
             JObj.AddPair('confidence'  , DFM_BINDING_CONFIDENCE);
             JObj.AddPair('target_qname', B.TargetRoot + '.' + B.TargetName);
             JObj.AddPair('line'        , TJSONNumber.Create(B.Line));
-            JObj.AddPair('mode'        , DFM_BINDING_MODE);
+            JObj.AddPair('mode'        , if B.IsEvent then DFM_EVENT_KIND else DFM_BINDING_MODE);
             JObj.AddPair('path'        , B.FilePath);
             JObj.AddPair('resolution'  , DFM_BINDING_CONFIDENCE);
             JOut.AddElement(JObj);
@@ -11377,7 +11378,7 @@ begin
           else
           begin
             if DfmIdx = 0 then Writeln('  dfm bindings:');
-            Writeln(Format('    %s.%s = %s  (%s:%d)  [%s]', [Caller, B.PropName, B.ValueText, B.FilePath, B.Line, DFM_BINDING_CONFIDENCE]));
+            Writeln('    ' + DfmBindingText(B));
           end;
         end;
         if AArgs.AsJson then Writeln(JsonDocText(JOut))
@@ -11405,6 +11406,7 @@ begin
       under --json when no store had a hit. }
     var TotalRefs:= 0;
     var AddressSites: Integer:= 0; { 2.6 ADDREDGE26: rows of TotalRefs that take the address }
+    var EventSites: Integer:= 0; { 2.7 MCPCLI27: rows of TotalRefs that are .dfm event bindings }
     var RefFiles: TArray<string>:= nil;
     var PlainDfm: TArray<TDfmBinding>:= nil; { v167 DATAMOD-2 }
     var RefTally: TResolutionTally:= Default(TResolutionTally);
@@ -11464,7 +11466,8 @@ begin
           begin
             Writeln(Format('%s:%d:%d  %s%s%s%s%s', [Store.GetFilePath(Rf.FileId), Rf.StartLine, Rf.StartCol, Rf.NameText, ResolutionSuffix(Rf.Resolution), EdgeKindSuffix(Rf.EdgeKind), LspSuffix(Rf.ResolvedBy),
               if SameText(Rf.Kind, 'write') or SameText(Rf.Kind, 'read') then '  [' + LowerCase(Rf.Kind) + ']'
-              else if MatchText(Rf.AccessMode, ['read', 'write', 'readwrite', 'var']) then '  [' + LowerCase(Rf.AccessMode) + ']' else '']));
+              else if MatchText(Rf.AccessMode, ['read', 'write', 'readwrite', 'var']) then '  [' + LowerCase(Rf.AccessMode) + ']'
+              else if SameText(Rf.Kind, DFM_EVENT_KIND) then '  [' + DFM_EVENT_KIND + ']' else '']));
             if Rf.ContextText <> '' then Writeln('  ' + StringReplace(Rf.ContextText, sLineBreak, sLineBreak + '  ', [rfReplaceAll]));
             RefTally.Add(Rf.Resolution);
           end;
@@ -11473,6 +11476,7 @@ begin
         begin
           RefFiles:= RefFiles + [Store.GetFilePath(Rf.FileId)];
           if Rf.EdgeKind <> '' then Inc(AddressSites);
+          if SameText(Rf.Kind, DFM_EVENT_KIND) then Inc(EventSites);
         end;
         { v167 DATAMOD-2: the .dfm properties that bind a component of that name (DataSet = dmMain.qryCust), every
           component so named (the plain form is name-based); kind dfm_binding, after the code rows. }
@@ -11500,8 +11504,9 @@ begin
       if AArgs.AsJson then Writeln(JsonDocText(JRefs))
       else
       begin
-        Writeln(Format('%d caller(s)%s%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else ''),
-          (if AddressSites > 0 then Format(', address sites, not calls: %d', [AddressSites]) else '')]));
+        Writeln(Format('%d caller(s)%s%s%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else ''),
+          (if AddressSites > 0 then Format(', address sites, not calls: %d', [AddressSites]) else ''),
+          (if EventSites > 0 then Format(', .dfm event bindings, not calls: %d', [EventSites]) else '')]));
         if Length(PlainDfm) > 0 then
         begin
           Writeln(Format('dfm bindings: %d in %d .dfm file(s)', [Length(PlainDfm), Length(DfmBindingFiles(PlainDfm))]));
@@ -11635,7 +11640,7 @@ begin
       Exit(0);
     end; // for DbPath
 
-    if AArgs.AsJson then Writeln(Format('{"name":"%s","ancestors":[]}', [JsonEscape(AArgs.Name)]))
+    if AArgs.AsJson then Writeln(Format('{"name":"%s","ancestors":[]}', [DRagLint.Core.Model.JsonEscape(AArgs.Name)]))
     else Writeln('type not found: ', AArgs.Name);
     Exit(1);
   end; // if
@@ -14188,7 +14193,7 @@ begin
     an unknown name raises ELintConfigError in TTaintRules.LoadConfig }
   if AArgs.TaintProfile <> '' then
   begin
-    Result.TaintJson:= Result.TaintJson + ['{"profile":"' + JsonEscape(AArgs.TaintProfile) + '"}'];
+    Result.TaintJson:= Result.TaintJson + ['{"profile":"' + DRagLint.Core.Model.JsonEscape(AArgs.TaintProfile) + '"}'];
   end;
   if ProjSettings <> nil then Result.ApplyProjectSettings(ProjSettings.AsBool('taint.envSource'));
   finally
@@ -27562,7 +27567,7 @@ begin
         FilePath:= F.RawPath;
         Sb.Append(Format(
             '{"file":"%s","line":%d,"col":%d,' + '"severity":"%s","code":"%s","message":"%s"}',
-            [JsonEscape(FilePath), F.LineNo, F.ColNo, JsonEscape(F.Severity), JsonEscape(F.Code), JsonEscape(F.Message)]));
+            [DRagLint.Core.Model.JsonEscape(FilePath), F.LineNo, F.ColNo, DRagLint.Core.Model.JsonEscape(F.Severity), DRagLint.Core.Model.JsonEscape(F.Code), DRagLint.Core.Model.JsonEscape(F.Message)]));
       end;
       Sb.Append(']');
       Writeln(Sb.ToString);
@@ -28248,7 +28253,7 @@ begin
           FilePath:= F.RawPath;
           Sb.Append(Format(
               '{"file":"%s","line":%d,"col":%d,' + '"severity":"%s","code":"%s","message":"%s"}',
-              [JsonEscape(FilePath), F.LineNo, F.ColNo, JsonEscape(F.Severity), JsonEscape(F.Code), JsonEscape(F.Message)]));
+              [DRagLint.Core.Model.JsonEscape(FilePath), F.LineNo, F.ColNo, DRagLint.Core.Model.JsonEscape(F.Severity), DRagLint.Core.Model.JsonEscape(F.Code), DRagLint.Core.Model.JsonEscape(F.Message)]));
         end;
         Sb.Append(']');
         Writeln(Sb.ToString);
@@ -28683,7 +28688,7 @@ begin
       First:= False;
       Sb.Append(Format(
           '{"file":"%s","line":%d,"col":%d,"severity":"%s","code":"%s",' + '"message":"%s","fix":"%s","addUnit":"%s"}',
-          [JsonEscape(Disp), F.LineNo, F.ColNo, JsonEscape(F.Severity), JsonEscape(F.Code), JsonEscape(F.Message + Note), JsonEscape(Note), JsonEscape(AddUnit)]));
+          [DRagLint.Core.Model.JsonEscape(Disp), F.LineNo, F.ColNo, DRagLint.Core.Model.JsonEscape(F.Severity), DRagLint.Core.Model.JsonEscape(F.Code), DRagLint.Core.Model.JsonEscape(F.Message + Note), DRagLint.Core.Model.JsonEscape(Note), DRagLint.Core.Model.JsonEscape(AddUnit)]));
     end; // for
     Sb.Append(']');
 

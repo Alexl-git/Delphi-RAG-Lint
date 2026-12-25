@@ -641,24 +641,6 @@ const
 
   EMPTY_OWNROOTS_MSG = 'ownRoots: an empty list would make the project own nothing and report a clean project; unset it instead';
 
-function JsonEscape(const pText: string): string;
-var
-  C: Char;
-  Sb: TStringBuilder;
-begin
-  Sb:= TStringBuilder.Create;
-  try
-    for C in pText do
-      if C = '"' then Sb.Append('\"')
-      else if C = '\' then Sb.Append('\\')
-      else if (Ord(C) < CHAR_MIN_PRINT) or (Ord(C) > CHAR_MAX_PRINT) then Sb.Append('\u').Append(IntToHex(Ord(C), HEX_WIDTH))
-      else Sb.Append(C);
-    Result:= Sb.ToString;
-  finally
-    Sb.Free;
-  end;
-end;
-
 function IsScalar(pV: TJSONValue): Boolean;
 begin
   Result:= not ((pV is TJSONObject) or (pV is TJSONArray));
@@ -796,7 +778,7 @@ begin
     for I:= 0 to Obj.Count - 1 do
     begin
       if not Compact then pSb.Append(' ', (pIndent + 1) * INDENT_WIDTH);
-      pSb.Append('"').Append(JsonEscape(Obj.Pairs[I].JsonString.Value)).Append('":');
+      pSb.Append('"').Append(DRagLint.Core.Model.JsonEscape(Obj.Pairs[I].JsonString.Value, {AAsciiOnly=}True)).Append('":');
       if not Compact then pSb.Append(' ');
       WriteJson(Obj.Pairs[I].JsonValue, ChildIndent, pSb);
       if I < Obj.Count - 1 then pSb.Append(',');
@@ -833,7 +815,7 @@ begin
     pSb.Append(']');
   end
   else if pV is TJSONNumber then pSb.Append(TJSONNumber(pV).ToString)
-  else if pV is TJSONString then pSb.Append('"').Append(JsonEscape(TJSONString(pV).Value)).Append('"')
+  else if pV is TJSONString then pSb.Append('"').Append(DRagLint.Core.Model.JsonEscape(TJSONString(pV).Value, {AAsciiOnly=}True)).Append('"')
   else if pV is TJSONBool then pSb.Append(IfThen(TJSONBool(pV).AsBoolean, 'true', 'false'))
   else pSb.Append('null');
 end;
