@@ -51,7 +51,7 @@ const
   EXT_PAS = '.pas';
   EXT_DFM = '.dfm';
   EVENT_PREFIX = 'On';
-  STATE_PROPS: array[0..1] of string = ('Enabled', 'Interval');
+  STATE_PROPS: array[0..2] of string = ('Enabled', 'Interval', 'DataSet');
   SQL_INDEXED = 'SELECT DISTINCT f.path FROM files f JOIN dfm_objects o ON o.file_id = f.id';
 
 procedure ReadForm(const APath: string; ARows: TList<TFlowFormProp>; var ARoots: TArray<string>);
@@ -76,7 +76,7 @@ begin
   ARoots:= ARoots + [LRow.RootClass];
   for var LProp: TDfmPropertyRow in ExtractDfmPropertyRowsFromBytes(LBytes) do
   begin
-    if (LProp.ObjectOrdinal < 0) or not (StartsStr(EVENT_PREFIX, LProp.Name) or MatchText(LProp.Name, STATE_PROPS)) then Continue;
+    if (LProp.ObjectOrdinal < 0) or not (StartsStr(EVENT_PREFIX, LProp.Name) or StartsStr('Before', LProp.Name) or StartsStr('After', LProp.Name) or MatchText(LProp.Name, STATE_PROPS)) then Continue;
     LRow.ObjectName:= LForm.DfmObjects[LProp.ObjectOrdinal].Name;
     LRow.Name:= LProp.Name;
     LRow.Value:= LProp.ValueText;

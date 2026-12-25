@@ -166,6 +166,8 @@
         <DCCReference Include="..\query\DRagLint.Query.Flow.Messages.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Forms.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Events.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.LifeCycle.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Flow.Route.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Walk.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Text.pas"/>

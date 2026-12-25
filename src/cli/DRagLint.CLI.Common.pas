@@ -211,6 +211,8 @@ type
     DlOnly        : Boolean; // 2.2 LSPS7P: --dl-only -- read verbs answer from DL edges alone (lsp edges hidden)
     CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges; 2.6 find-callers lists calls only
     OnlyProject   : Boolean; // 2.7 FLOW28: --only-project -- flow leaves out library calls and messages without a handler
+    MinConfidence : string ; // 2.8 FLOW28: flow --min-confidence high|medium|low
+    RunTimeLinks  : Boolean; // 2.8 FLOW28: call-path --run-time -- messages, timers, events, forms, threads and datasets count as steps
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
     ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>
     RegionFilter  : string ; // 1.65 ORMQ165 (T13): query regions --region <id or mask>

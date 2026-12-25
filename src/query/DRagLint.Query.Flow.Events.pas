@@ -28,6 +28,10 @@ type
   /// <summary>Gives a link the place and the condition of a node.</summary>
   TFlowBase = reference to function(AKind: TFlowKind; const ANode: TTSNode): TFlowLink;
 
+  /// <summary>What a look for the handler of one event found.</summary>
+  /// <remarks>feNone: the component is known and has no such handler. feUnknown: the component is only known at run time.</remarks>
+  TFlowEventFound = (feAdded, feNone, feUnknown);
+
   /// <summary>Finds what timers and event properties run.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them.</remarks>
   TFlowEvents = class  // dl:ok high-response@5e3b -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
@@ -61,6 +65,12 @@ type
       Prop: string;
       Value: string;
     end;
+    { A data source and the dataset its form file names. }
+    TSourceRow = record
+      ClassId: Int64;
+      Name: string;
+      DataSet: string;
+    end;
     { The statements of one routine on one timer, in source order. }
     TTimerUse = class
       Part: TPart;
@@ -83,9 +93,12 @@ type
     FUnindexed: TArray<TFlowFormProp>;
     FForms: TDictionary<string, TArray<TFormRow>>;
     FRoots: TList<Int64>;                                    // classes whose form file is in the index
+    FNames: TDictionary<string, Boolean>;                    // events with a handler: 'afterpost'
+    FSources: TArray<TSourceRow>;
     class procedure Put(AMap: TObjectDictionary<string, TList<TBinding>>; const AKey: string; const ABinding: TBinding); static;
     procedure LoadBindings;
     procedure LoadUnindexed;
+    procedure LoadSources;
     function ValueOf(ARoutine: TPathRoutine; const ANode: TTSNode; out AValue: Int64): Boolean;
     function PartOf(ARoutine: TPathRoutine; const ANode: TTSNode; AHops: Integer): TPart;
     function PartOfName(ARoutine: TPathRoutine; const ANode: TTSNode; const AName: string; AHops: Integer): TPart;
@@ -93,6 +106,8 @@ type
     function Related(const APart: TPart; const ABinding: TBinding; ARoutine: TPathRoutine): Boolean;
     procedure AddHandlers(ARoutine: TPathRoutine; const APart: TPart; const AEvent: string; const ABase: TFlowLink;
       ALinks: TList<TFlowLink>);
+    function AddKnown(ARoutine: TPathRoutine; const APart: TPart; const AEvent: string; const ABase: TFlowLink;
+      ALinks: TList<TFlowLink>): Boolean;
     procedure AddList(const ABase: TFlowLink; const AIds: TArray<Int64>; AConfidence: TFlowConfidence; const ANote: string;
       ALinks: TList<TFlowLink>);
     function IsTimer(ARoutine: TPathRoutine; const APart: TPart): Boolean;
@@ -111,6 +126,36 @@ type
     /// <param name="ABase">Fills place and condition of a link.</param>
     /// <param name="ALinks">Receives the links.</param>
     procedure AddTimers(ARoutine: TPathRoutine; const ABase: TFlowBase; ALinks: TList<TFlowLink>);
+    /// <summary>Adds the handlers of one event of a component.</summary>
+    /// <param name="ARoutine">The routine that names the component.</param>
+    /// <param name="AComponent">The expression that names it.</param>
+    /// <param name="AEvent">The event: AfterPost.</param>
+    /// <param name="ABase">A link with everything but the target; the confidence is not raised.</param>
+    /// <param name="ALinks">Receives the links.</param>
+    /// <returns>What was found; nothing is added for feNone and feUnknown.</returns>
+    function AddEvent(ARoutine: TPathRoutine; const AComponent: TTSNode; const AEvent: string; const ABase: TFlowLink;
+      ALinks: TList<TFlowLink>): TFlowEventFound;
+    /// <summary>Adds the handler a form file gives an event of the form itself.</summary>
+    /// <param name="AClassId">The form class; the form files of its ancestors count too.</param>
+    /// <param name="AEvent">The event: OnShow.</param>
+    /// <param name="AIsExact">The object is of this class; else the handlers of descendants are candidates.</param>
+    /// <param name="ABase">A link with everything but the target.</param>
+    /// <param name="ALinks">Receives the links.</param>
+    /// <returns>False when the class and its ancestors have none.</returns>
+    function AddFormEvent(AClassId: Int64; const AEvent: string; AIsExact: Boolean; const ABase: TFlowLink;
+      ALinks: TList<TFlowLink>): Boolean;
+    /// <summary>Adds the handlers of the data sources of a dataset.</summary>
+    /// <param name="ARoutine">The routine that names the dataset.</param>
+    /// <param name="ADataSet">The expression that names it.</param>
+    /// <param name="AEvent">OnDataChange or OnStateChange.</param>
+    /// <param name="ABase">A link whose Via is the action: Open.</param>
+    /// <param name="ALinks">Receives the links.</param>
+    procedure AddSourceEvents(ARoutine: TPathRoutine; const ADataSet: TTSNode; const AEvent: string; const ABase: TFlowLink;
+      ALinks: TList<TFlowLink>);
+    /// <summary>Whether any component of the project has a handler for an event.</summary>
+    /// <param name="AEvent">The event, any case.</param>
+    /// <returns>True when a form file or an assignment in code gives one.</returns>
+    function IsUsed(const AEvent: string): Boolean;
     /// <summary>Adds the links of a call through an event property or a procedural variable.</summary>
     /// <param name="ARoutine">The routine that calls.</param>
     /// <param name="ACall">The call; one that is bound to a project routine is not looked at.</param>
@@ -139,6 +184,7 @@ const
   P_ENABLED = 'Enabled';
   P_INTERVAL = 'Interval';
   P_ONTIMER = 'OnTimer';
+  P_DATASET = 'DataSet';
   TIMER_PROPS: array[0..2] of string = (P_ENABLED, P_INTERVAL, P_ONTIMER);
   EVENT_PREFIX = 'On';
   FIELD_PREFIX = 'f';
@@ -159,6 +205,9 @@ const
     'COALESCE((SELECT o.class_name FROM dfm_objects o WHERE o.file_id = e.bind_file_id ORDER BY o.ordinal LIMIT 1), ''''), ' +
     'COALESCE((SELECT o.name FROM dfm_objects o WHERE o.file_id = e.bind_file_id ORDER BY o.ordinal LIMIT 1), '''') ' +
     'FROM indirect_edges e JOIN symbols t ON t.id = e.target_symbol_id WHERE e.via_text <> '''' ORDER BY e.id';
+  SQL_SOURCES =
+    'SELECT (SELECT r.class_name FROM dfm_objects r WHERE r.file_id = o.file_id ORDER BY r.ordinal LIMIT 1), o.name, p.value_text ' +
+    'FROM dfm_properties p JOIN dfm_objects o ON o.file_id = p.file_id AND o.ordinal = p.object_ordinal WHERE p.name = ''DataSet''';
   SQL_ROOTS = 'SELECT class_name FROM dfm_objects WHERE ordinal = 0';
   SQL_FORM_TIMER =
     'SELECT (SELECT r.class_name FROM dfm_objects r WHERE r.file_id = o.file_id ORDER BY r.ordinal LIMIT 1), ' +
@@ -179,6 +228,11 @@ const
   NOTE_ASSIGNED = 'candidate: assigned to %s in code';
   NOTE_SEVERAL = 'one of %d handlers assigned to it';
   NOTE_MORE = '%d more handlers';
+  VIA_SOURCE = '%s / %s.%s';
+  { the events of a dataset that do not begin with On }
+  DATA_EVENTS: array[0..19] of string = ('BeforeOpen', 'AfterOpen', 'BeforeClose', 'AfterClose', 'BeforeInsert', 'AfterInsert', 'BeforeEdit',
+    'AfterEdit', 'BeforePost', 'AfterPost', 'BeforeCancel', 'AfterCancel', 'BeforeDelete', 'AfterDelete', 'BeforeScroll', 'AfterScroll',
+    'BeforeRefresh', 'AfterRefresh', 'BeforeExecute', 'AfterExecute');
 
 constructor TFlowEvents.Create(AScope: TFlowScope);
 begin
@@ -190,6 +244,7 @@ begin
   FEvents:= TObjectDictionary<string, TList<TBinding>>.Create([doOwnsValues]);
   FForms:= TDictionary<string, TArray<TFormRow>>.Create;
   FRoots:= TList<Int64>.Create;
+  FNames:= TDictionary<string, Boolean>.Create;
   PathQuery(FPaths.Ctx, SQL_ROOTS,
     procedure(ARow: TArray<string>)
     begin
@@ -197,10 +252,12 @@ begin
     end);
   if FPaths.Ctx.Store.HasIndirectEdges then LoadBindings;
   LoadUnindexed;
+  LoadSources;
 end;
 
 destructor TFlowEvents.Destroy;
 begin
+  FNames.Free;
   FRoots.Free;
   FForms.Free;
   FEvents.Free;
@@ -235,6 +292,7 @@ begin
       LBinding.FileId:= StrToInt64(ARow[4]);
       LBinding.Line:= StrToInt(ARow[5]);
       LBinding.RootClass:= if LBinding.IsForm then FScope.TypeNamed(ARow[6], 0).ClassId else 0;
+      FNames.AddOrSetValue(LParts[High(LParts)], True);
       if Length(LParts) > 1 then Put(FBindings, LParts[High(LParts) - 1] + DOT + LParts[High(LParts)], LBinding);
       if LBinding.IsForm and (Length(LParts) > 1) and SameText(LParts[High(LParts) - 1], ARow[7]) then Put(FBindings, KEY_ROOT + LParts[High(LParts)], LBinding);
       if not LBinding.IsForm then Put(FEvents, LParts[High(LParts)], LBinding);
@@ -255,12 +313,36 @@ begin
     LBinding:= Default(TBinding);
     LBinding.IsForm:= True;
     LBinding.RootClass:= FScope.TypeNamed(LProp.RootClass, 0).ClassId;
-    if not FScope.FindMember(LBinding.RootClass, LProp.Value, LMember) then Continue;
+    if not StartsStr(EVENT_PREFIX, LProp.Name) and not MatchText(LProp.Name, DATA_EVENTS) or
+      not FScope.FindMember(LBinding.RootClass, LProp.Value, LMember) then Continue;
+    FNames.AddOrSetValue(LowerCase(LProp.Name), True);
     LBinding.TargetId:= LMember.Id;
     LBinding.TargetClass:= LMember.ClassId;
     Put(FBindings, LowerCase(LProp.ObjectName + DOT + LProp.Name), LBinding);
     if SameText(LProp.ObjectName, LProp.RootName) then Put(FBindings, KEY_ROOT + LowerCase(LProp.Name), LBinding);
   end;
+end;
+
+procedure TFlowEvents.LoadSources;
+var
+  LRow: TSourceRow;
+begin
+  PathQuery(FPaths.Ctx, SQL_SOURCES,
+    procedure(ARow: TArray<string>)
+    begin
+      LRow.ClassId:= FScope.TypeNamed(ARow[0], 0).ClassId;
+      LRow.Name:= ARow[1];
+      LRow.DataSet:= ARow[2];
+      FSources:= FSources + [LRow];
+    end);
+  for var LProp: TFlowFormProp in FUnindexed do
+    if SameText(LProp.Name, P_DATASET) then
+    begin
+      LRow.ClassId:= FScope.TypeNamed(LProp.RootClass, 0).ClassId;
+      LRow.Name:= LProp.ObjectName;
+      LRow.DataSet:= LProp.Value;
+      FSources:= FSources + [LRow];
+    end;
 end;
 
 function TFlowEvents.NameOf(ARoutineId: Int64): string;
@@ -471,6 +553,7 @@ begin
       LLink.TargetId:= 0;
       LLink.Target:= '';
       LLink.Confidence:= fcUnknown;
+      LLink.IsRest:= True;
       LLink.Note:= Format(NOTE_MORE, [Length(AIds) - FLOW_MAX_CANDIDATES]);
     end;
     ALinks.Add(LLink);
@@ -490,8 +573,8 @@ begin
     if EndsText(LEnd, FScope.OutsideOf(APart.OwnerId)) then Result:= Format(NOTE_NO_FORM, [FScope.ClassName(APart.OwnerId), AEvent]);
 end;
 
-procedure TFlowEvents.AddHandlers(ARoutine: TPathRoutine; const APart: TPart; const AEvent: string; const ABase: TFlowLink;
-  ALinks: TList<TFlowLink>);
+function TFlowEvents.AddKnown(ARoutine: TPathRoutine; const APart: TPart; const AEvent: string; const ABase: TFlowLink;
+  ALinks: TList<TFlowLink>): Boolean;
 var
   LList: TList<TBinding>;
 begin
@@ -520,11 +603,75 @@ begin
     AddList(ABase, LMain, if APart.Sure and (ABase.Confidence = fcHigh) then fcHigh else if ABase.Confidence = fcLow then fcLow else fcMedium, '', ALinks)
   else AddList(ABase, LMain, if ABase.Confidence = fcLow then fcLow else fcMedium, Format(NOTE_SEVERAL, [Length(LMain)]), ALinks);
   AddList(ABase, LBelow, fcLow, NOTE_BELOW, ALinks);
-  if (LMain <> nil) or (LBelow <> nil) then Exit;
+  Result:= (LMain <> nil) or (LBelow <> nil);
+end;
+
+procedure TFlowEvents.AddHandlers(ARoutine: TPathRoutine; const APart: TPart; const AEvent: string; const ABase: TFlowLink;
+  ALinks: TList<TFlowLink>);
+begin
+  if AddKnown(ARoutine, APart, AEvent, ABase, ALinks) then Exit;
   var LLink: TFlowLink:= ABase;
   LLink.Confidence:= fcUnknown;
   LLink.Note:= MissingNote(APart, AEvent);
   ALinks.Add(LLink);
+end;
+
+function TFlowEvents.IsUsed(const AEvent: string): Boolean;
+begin
+  Result:= FNames.ContainsKey(LowerCase(AEvent));
+end;
+
+function TFlowEvents.AddEvent(ARoutine: TPathRoutine; const AComponent: TTSNode; const AEvent: string; const ABase: TFlowLink;
+  ALinks: TList<TFlowLink>): TFlowEventFound;
+begin
+  var LPart: TPart:= PartOf(ARoutine, AComponent, 0);
+  if not LPart.Known then Exit(feUnknown);
+  Result:= if AddKnown(ARoutine, LPart, AEvent, ABase, ALinks) then feAdded else feNone;
+end;
+
+function TFlowEvents.AddFormEvent(AClassId: Int64; const AEvent: string; AIsExact: Boolean; const ABase: TFlowLink;
+  ALinks: TList<TFlowLink>): Boolean;
+var
+  LList: TList<TBinding>;
+begin
+  Result:= False;
+  if not FBindings.TryGetValue(KEY_ROOT + LowerCase(AEvent), LList) then Exit;
+  { an inherited form file only holds what differs: the nearest class wins }
+  for var LClass: Int64 in FScope.ChainOf(AClassId) do
+    for var LBinding: TBinding in LList do
+      if not Result and (LBinding.RootClass = LClass) then
+      begin
+        AddList(ABase, [LBinding.TargetId], ABase.Confidence, '', ALinks);
+        Result:= True;
+      end;
+  if AIsExact then Exit;
+  var LBelow: TArray<Int64>:= nil;
+  for var LBinding: TBinding in LList do
+    if (LBinding.RootClass <> AClassId) and FScope.DescendsFrom(LBinding.RootClass, AClassId) and not TArray.Contains<Int64>(LBelow, LBinding.TargetId) then
+      LBelow:= LBelow + [LBinding.TargetId];
+  AddList(ABase, LBelow, fcLow, NOTE_BELOW, ALinks);
+end;
+
+{ `DataSet = qryOrders` in the form file of the dataset, `DataSet = dmData.qryOrders` in another one. }
+procedure TFlowEvents.AddSourceEvents(ARoutine: TPathRoutine; const ADataSet: TTSNode; const AEvent: string; const ABase: TFlowLink;
+  ALinks: TList<TFlowLink>);
+var
+  LList: TList<TBinding>;
+begin
+  var LPart: TPart:= PartOf(ARoutine, ADataSet, 0);
+  if not LPart.Known or (LPart.OwnerId = 0) then Exit;
+  for var LSource: TSourceRow in FSources do
+  begin
+    var LDot: Integer:= LSource.DataSet.LastIndexOf(DOT);
+    if not SameText(LSource.DataSet.Substring(LDot + 1), LPart.Name) then Continue;
+    var LOwner: Int64:= if LDot < 0 then LSource.ClassId else FScope.GlobalClass(LSource.DataSet.Substring(0, LDot));
+    if not (FScope.DescendsFrom(LPart.OwnerId, LOwner) or FScope.DescendsFrom(LOwner, LPart.OwnerId)) then Continue;
+    if not FBindings.TryGetValue(LowerCase(LSource.Name + DOT + AEvent), LList) then Continue;
+    var LLink: TFlowLink:= ABase;
+    LLink.Via:= Format(VIA_SOURCE, [ABase.Via, LSource.Name, AEvent]);
+    for var LBinding: TBinding in LList do
+      if LBinding.RootClass = LSource.ClassId then AddList(LLink, [LBinding.TargetId], LLink.Confidence, '', ALinks);
+  end;
 end;
 
 function TFlowEvents.IsTimer(ARoutine: TPathRoutine; const APart: TPart): Boolean;

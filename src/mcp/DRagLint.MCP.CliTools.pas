@@ -273,12 +273,12 @@ const
        + 'or site:file:line. Give a and b, or preset. Returns the JSON of drag-lint happens-before --json.'),
     (Name: T_FLOW; Verb: 'flow';
      Help: 'USE FOR "what can run after routine X", also when no direct call leads there: calls, PostMessage / SendMessage / Perform to message '
-       + 'methods, timers to their OnTimer handler, event properties. READ-ONLY, computed on demand. Each link has kind, file, line, confidence, '
+       + 'methods, timers to their OnTimer handler, event properties, form, thread and dataset events. READ-ONLY, computed on demand. Each link has kind, file, line, confidence, '
        + 'the condition around it and the timer delay; a target only known at run time is listed as unknown. With to: the shortest way there. '
        + 'Returns the JSON of drag-lint flow --json (schema flow/1).')
   );
 
-  ARGS: array[0..88] of TArgSpec = (
+  ARGS: array[0..89] of TArgSpec = (
     (Tool: T_USES_AUDIT; Name: 'in'; Switch: POSITIONAL; Kind: akText; Required: True; Help: 'The source file whose uses clauses are checked'),
     (Tool: T_CALL_TREE; Name: A_QNAME; Switch: '--qname'; Kind: akText; Required: True; Help: 'Qualified routine name (e.g. Unit.TClass.Method)'),
     (Tool: T_CALL_TREE; Name: 'direction'; Switch: '--direction'; Kind: akText; Choices: 'callers,callees'; Help: 'callers or callees (optional, default callees)'),
@@ -293,6 +293,7 @@ const
     (Tool: T_FLOW; Name: 'to'; Switch: '--to'; Kind: akText; Help: 'Only the shortest way to this routine (optional)'),
     (Tool: T_FLOW; Name: 'depth'; Switch: '--depth'; Kind: akLine; Help: 'Steps to follow (optional, default 6; with to 20)'),
     (Tool: T_FLOW; Name: 'only_project'; Switch: '--only-project'; Kind: akFlag; Help: 'Leave out library calls and messages without a handler (optional)'),
+    (Tool: T_FLOW; Name: 'min_confidence'; Switch: '--min-confidence'; Kind: akText; Choices: 'high,medium,low'; Help: 'Lowest confidence to list; medium leaves out the candidates (optional, default low)'),
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),

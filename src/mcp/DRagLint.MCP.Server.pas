@@ -633,6 +633,7 @@ uses
   , DRagLint.Query.Callers   { Gitea #31: the CLI's resolved callers and name filters }
   , DRagLint.Index.Freshness { Gitea #34: the freshness note of the store a tool reads }
   , DRagLint.Query.UsageScope { find_usages (1.52 FUSCOPE): the four scopes, shared with the CLI and the LSP }
+  , DRagLint.Query.Flow.Route { 2.8 FLOW28: run_time of shortest_path and get_neighbors }
   , DRagLint.Query.CallPath { shortest_path (1.69 GRAPHIFY-5): the call-path walk, shared with the CLI }
   , DRagLint.MCP.CliTools { 2.1 MCPTOOLS: the tools that are a command-line verb (find_unit, search_text, outline ...) }
   , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }  // dl:ok uses-global-census@3e8b -- REVIEWED 2026-12-21 G05: GRAPH_TOOL_MAX_ROWS, the row cap the tool unit owns and the tool descriptions state
@@ -755,10 +756,11 @@ const
 /// <param name="AStore">The store to read; must not be nil.</param>
 /// <param name="AQName">Qualified symbol name; an unknown name yields an empty list.</param>
 /// <param name="AHops">Hop radius, already clamped to 1..NEIGHBOR_MAX_HOPS.</param>
+/// <param name="ARunTime">True adds run_time_links: what the symbol starts without a direct call.</param>
 /// <returns>{"qname":..,"hops":N,"neighbors":[{"qname":..,"hop":N}],"omitted":N}; sorted by hop then name,
 /// capped at NEIGHBOR_MAX_ROWS with "omitted" the count dropped by the cap.</returns>
 /// <remarks>Read-only. Wraps ISymbolStore.FindSymbolsWithinHops (callers and callees alike).</remarks>
-function NeighborsText(const AStore: ISymbolStore; const AQName: string; AHops: Integer): string;
+function NeighborsText(const AStore: ISymbolStore; const AQName: string; AHops: Integer; ARunTime: Boolean): string;
 var
   Seeds: TArray<TSymbol>;
   Rows : TList<TSymbolHop>;
@@ -804,6 +806,12 @@ begin
         Arr.AddElement(Item);
       end;
       Obj.AddPair('omitted', TJSONNumber.Create(Max(Rows.Count - NEIGHBOR_MAX_ROWS, 0)));
+      if ARunTime then
+      begin
+        var SeedIds: TArray<Int64>:= nil;
+        for S in Seeds do SeedIds:= SeedIds + [S.Id];
+        Obj.AddPair('run_time_links', FlowNeighborsJson(AStore, SeedIds, AHops));
+      end;
       Result:= Obj.ToJSON;
     finally
       Obj.Free;
@@ -821,12 +829,13 @@ end; // function
 /// <param name="ATo">Target routine, a bare or a qualified name.</param>
 /// <param name="AMaxDepth">Hop cap, already clamped to 1..CALL_PATH_DEFAULT_DEPTH.</param>
 /// <param name="ACallsOnly">True drops address-of edges (call-path --calls-only).</param>
+/// <param name="ARunTime">True counts messages, timers, events, forms, threads and datasets as steps and adds links.</param>
 /// <returns>{"from":..,"to":..,"found":B,"hops":N,"path":[qname,..]}; found false = an empty path and hops -1
 /// (no path within the cap is an answer, not an error).</returns>
 /// <exception cref="Exception">Raised when AFrom or ATo names no symbol; HandleToolsCall answers it as isError.</exception>
 /// <remarks>Read-only.</remarks>
 function ShortestPathText(const AStore: ISymbolStore; const AFrom, ATo: string; AMaxDepth: Integer;
-  ACallsOnly: Boolean): string;
+  ACallsOnly, ARunTime: Boolean): string;
 begin
   var FromIds: TArray<Int64>:= ResolveCallPathEndpoint(AStore, AFrom);
   if Length(FromIds) = 0 then
@@ -834,17 +843,21 @@ begin
   var ToIds: TArray<Int64>:= ResolveCallPathEndpoint(AStore, ATo);
   if Length(ToIds) = 0 then
     raise Exception.CreateFmt('shortest_path: symbol not found: %s', [ATo]);  // dl:ok raise-bare-exception@cfd9 -- HandleToolsCall's contract: every tool failure raises Exception and is mapped to an isError answer (GitHub #20)
-  var Path: TArray<Int64>:= FindShortestCallPath(AStore, FromIds, ToIds, AMaxDepth, ACallsOnly);
+  var Route: TFlowRoute;
+  if ARunTime then Route:= FindFlowRoute(AStore, FromIds, ToIds, AMaxDepth)
+  else
+    for var Id: Int64 in FindShortestCallPath(AStore, FromIds, ToIds, AMaxDepth, ACallsOnly) do
+      Route.Names:= Route.Names + [AStore.GetSymbolById(Id).QualifiedName];
   var Obj: TJSONObject:= TJSONObject.Create;
   try
     var Arr: TJSONArray:= TJSONArray.Create;
     Obj.AddPair('from', AFrom);
     Obj.AddPair('to', ATo);
-    Obj.AddPair('found', TJSONBool.Create(Length(Path) > 0));
-    Obj.AddPair('hops', TJSONNumber.Create(Length(Path) - 1));
+    Obj.AddPair('found', TJSONBool.Create(Length(Route.Names) > 0));
+    Obj.AddPair('hops', TJSONNumber.Create(Length(Route.Names) - 1));
     Obj.AddPair('path', Arr);
-    for var Id: Int64 in Path do
-      Arr.Add(AStore.GetSymbolById(Id).QualifiedName);
+    for var Name: string in Route.Names do Arr.Add(Name);
+    if ARunTime then Obj.AddPair('links', Route.LinksJson);
     Result:= Obj.ToJSON;
   finally
     Obj.Free;
@@ -1092,6 +1105,7 @@ begin
         + 'with the number omitted by that cap stated.',
       '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
         + '"hops":{"type":"integer","description":"Hop radius 1..3 (optional, default 1)"},'
+        + '"run_time":{"type":"boolean","description":"Add run_time_links: what the symbol starts by messages, timers, events, forms, threads and datasets (optional, default false)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"required":["qname"]}'));
 
   { 1.69 GRAPHIFY-5: the fewest-hop call path, the same walk as the CLI `call-path`. }
@@ -1103,6 +1117,7 @@ begin
         + '"to":{"type":"string","description":"Target routine, bare or qualified name"},'
         + '"max_depth":{"type":"integer","description":"Hop cap 1..20 (optional, default 20)"},'
         + '"calls_only":{"type":"boolean","description":"Walk call edges only, not address-of edges (optional, default false)"},'
+        + '"run_time":{"type":"boolean","description":"Count messages, timers, events, forms, threads and datasets as steps too and add links (optional, default false; wins over calls_only)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"required":["from","to"]}'));
 
   { 2.1 G05: the graph tools, the same answers as `report --json` and `communities --json`. }
@@ -2068,7 +2083,8 @@ begin
       end;
       var NbHops:= 1;
       if Args.GetValue('hops') <> nil then NbHops:= StrToIntDef(Args.GetValue('hops').Value, 1);
-      ResultText:= NeighborsText(NbStore, NbQName, Min(Max(NbHops, 1), NEIGHBOR_MAX_HOPS));
+      ResultText:= NeighborsText(NbStore, NbQName, Min(Max(NbHops, 1), NEIGHBOR_MAX_HOPS),
+        (Args.GetValue('run_time') <> nil) and SameText(Args.GetValue('run_time').Value, 'true'));
     end // if
     else if ToolName = 'shortest_path' then
     begin
@@ -2091,7 +2107,8 @@ begin
       if Args.GetValue('max_depth') <> nil then
         SpDepth:= StrToIntDef(Args.GetValue('max_depth').Value, CALL_PATH_DEFAULT_DEPTH);
       var SpCallsOnly:= (Args.GetValue('calls_only') <> nil) and SameText(Args.GetValue('calls_only').Value, 'true');
-      ResultText:= ShortestPathText(SpStore, SpFrom, SpTo, Min(Max(SpDepth, 1), CALL_PATH_DEFAULT_DEPTH), SpCallsOnly);
+      ResultText:= ShortestPathText(SpStore, SpFrom, SpTo, Min(Max(SpDepth, 1), CALL_PATH_DEFAULT_DEPTH), SpCallsOnly,
+        (Args.GetValue('run_time') <> nil) and SameText(Args.GetValue('run_time').Value, 'true'));
     end // if
     else if (ToolName = 'god_nodes') or (ToolName = 'get_community') or (ToolName = 'graph_stats') then
     begin

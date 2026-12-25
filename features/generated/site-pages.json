@@ -76,8 +76,8 @@
     "version": "2.4.0"
   },
   "features/call-path.md": {
-    "hash": "e55b233867c2446f4887f6245a4c3798eb96d9c039edbeb4a8706450cb04663a",
-    "version": "2.4.0"
+    "hash": "681fbdfccde2e6a2e82cf0b15db23d90ff663d5b7d3d1eae294802903fd24c5b",
+    "version": "2.6.0"
   },
   "features/callgraph.md": {
     "hash": "9220aef956df43cb30dc8e2d89feccf795dd0ee177bf2666f59c74c306ccfa7c",
@@ -576,7 +576,7 @@
     "version": "2.4.0"
   },
   "features/flow.md": {
-    "hash": "71156cff5d6196bf5058be3e3edd9f32aca697239e70ca6f799ad75bcd074e07",
+    "hash": "7007de750ba73ce3919df5fc791bae2bb1738151d32e796cc22d06ea9715321f",
     "version": "2.6.0"
   },
   "features/form-no-ui-path.md": {

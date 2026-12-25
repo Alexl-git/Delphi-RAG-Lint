@@ -220,7 +220,7 @@ Described in:
 Finds the shortest resolved call path from one symbol to another.
 
 ```text
-drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)
+drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--run-time] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -229,6 +229,7 @@ drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] 
 | `--to` | `<B>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
 | `--max-depth` | `N` | deepest level followed. |  |
 | `--calls-only` |  | follow call edges only; ignore the type and uses edges. |  |
+| `--run-time` |  | count run-time links as steps too: messages, timers, events, forms, threads, datasets (see flow). Not with --calls-only. |  |
 | `--uses` |  | follow uses-clause edges as well. |  |
 | `--db` | `PATH` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
@@ -1139,10 +1140,10 @@ Described in [find-unit](../../docs/wiki/find-unit.md).
 
 ### flow
 
-Shows what can run after a routine, through calls, window messages, timers and event properties.
+Shows what can run after a routine, through calls, messages, timers, events, forms, threads and datasets.
 
 ```text
-drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties; exit 1 = no way to --to)
+drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json] (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events; exit 1 = no way to --to)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1150,6 +1151,7 @@ drag-lint flow --from <routine> [--to <routine>] [--depth N] [--only-project] --
 | `--from` | `<routine>` | the routine to start at. |  |
 | `--to` | `<routine>` | print only the shortest way to this routine. |  |
 | `--depth` | `N` | steps to follow; default 6, with --to 20. |  |
+| `--min-confidence` | `high\|medium\|low` | lowest confidence to list; medium leaves out the candidates. Default low. A target only known at run time is always listed. |  |
 | `--only-project` |  | leave out library calls and messages without a handler in the project. |  |
 | `--db` | `PATH` | the index database to read. |  |
 | `--json` |  | print the result as JSON (schema flow/1). |  |

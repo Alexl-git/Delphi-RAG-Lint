@@ -18,6 +18,7 @@ uses
   , DRagLint.Query.Flow.Scope
   , DRagLint.Query.Flow.Messages
   , DRagLint.Query.Flow.Events
+  , DRagLint.Query.Flow.LifeCycle
   ;
 
 type
@@ -67,6 +68,7 @@ type
     FScope: TFlowScope;
     FMessages: TFlowMessages;
     FEvents: TFlowEvents;
+    FLifeCycle: TFlowLifeCycle;
     FRoutines: TObjectDictionary<Int64, TFlowRoutine>;
     FBelow: TObjectDictionary<Int64, TList<Int64>>;     // a method -> its overrides and implementations
     FNames: TDictionary<string, Integer>;               // lower-case bare name -> number of project routines
@@ -165,6 +167,7 @@ begin
   FScope:= TFlowScope.Create(FPaths);
   FMessages:= TFlowMessages.Create(FScope);
   FEvents:= TFlowEvents.Create(FScope);
+  FLifeCycle:= TFlowLifeCycle.Create(FScope, FEvents);
   FRoutines:= TObjectDictionary<Int64, TFlowRoutine>.Create([doOwnsValues]);
   FBelow:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FNames:= TDictionary<string, Integer>.Create;
@@ -176,6 +179,7 @@ begin
   FNames.Free;
   FBelow.Free;
   FRoutines.Free;
+  FLifeCycle.Free;
   FEvents.Free;
   FMessages.Free;
   FScope.Free;
@@ -310,6 +314,7 @@ begin
       LLink.TargetId:= 0;
       LLink.Target:= '';
       LLink.Confidence:= fcUnknown;
+      LLink.IsRest:= True;
       LLink.Note:= Format('%d more overrides or implementations', [Length(LBelow) - FLOW_MAX_CANDIDATES]);
       ALinks.Add(LLink);
       Exit;
@@ -323,7 +328,12 @@ procedure TFlowGraph.AddCall(ARoutine: TPathRoutine; const ANode: TPathNode; con
 begin
   var LCall: TPathCall:= ARoutine.Calls[ANode.Call];
   var LBase: TFlowLink:= BaseOf(ARoutine, fkCall, ANode.Node);
-  if ANode.InLambda then LBase.Note:= NOTE_LAMBDA;
+  if ANode.InLambda then
+  begin
+    var LHandover: TFlowHandover:= FLifeCycle.HandoverAround(ARoutine, ANode.Node);
+    if LHandover = fhElsewhere then LBase.Note:= NOTE_LAMBDA
+    else TFlowLifeCycle.Mark(LHandover, LBase);
+  end;
   if LCall.TargetId <> 0 then
   begin
     AddTarget(LBase, LCall.TargetId, not SameText(LCall.Receiver, WORD_INHERITED), ALinks);
@@ -393,6 +403,13 @@ begin
     LLink.Confidence:= fcMedium;
     LLink.Via:= FScope.Text(ARoutine, LUp.ChildByField(V210_F_ENTITY));
     LLink.Note:= NOTE_CALLBACK;
+    var LHandover: TFlowHandover:= FLifeCycle.Handover(ARoutine, LUp);
+    if LHandover <> fhElsewhere then
+    begin
+      LLink.Kind:= fkThread;
+      LLink.Confidence:= fcHigh;
+      TFlowLifeCycle.Mark(LHandover, LLink);
+    end;
     AddTarget(LLink, LEdge.TargetId, False, ALinks);
   end;
 end;
@@ -501,7 +518,16 @@ begin
   try
     var LOutside: TFlowOutside:= Default(TFlowOutside);
     var LEdges: TArray<TEdge>:= EdgesOf(AId);
-    for var LNode: TPathNode in FPaths.NodesOf(LRoutine) do AddCall(LRoutine, LNode, LEdges, LLinks, LOutside);
+    var LTarget: TFlowTarget:=
+      procedure(const ABase: TFlowLink; ATargetId: Int64; AWithOverrides: Boolean)
+      begin
+        AddTarget(ABase, ATargetId, AWithOverrides, LLinks);
+      end;
+    for var LNode: TPathNode in FPaths.NodesOf(LRoutine) do
+    begin
+      AddCall(LRoutine, LNode, LEdges, LLinks, LOutside);
+      FLifeCycle.AddCall(LRoutine, LRoutine.Calls[LNode.Call], LNode, BaseOf(LRoutine, fkCall, LNode.Node), LLinks, LTarget);
+    end;
     AddCallbacks(LRoutine, LEdges, LLinks);
     AddAccessors(LRoutine, LLinks);
     AddInherited(LRoutine, LLinks);
@@ -510,6 +536,11 @@ begin
       begin
         Result:= BaseOf(LRoutine, AKind, ANode);
       end, LLinks);
+    FLifeCycle.AddAssignments(LRoutine,
+      function(AKind: TFlowKind; const ANode: TTSNode): TFlowLink
+      begin
+        Result:= BaseOf(LRoutine, AKind, ANode);
+      end, LLinks, LTarget);
     Result.Links:= Tidy(LLinks);
     Result.Outside:= LOutside;
   finally
