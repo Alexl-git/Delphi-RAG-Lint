@@ -84,6 +84,7 @@ uses
   DRagLint.Core.Indexer in '..\core\DRagLint.Core.Indexer.pas',
   DRagLint.Core.JsonFile in '..\core\DRagLint.Core.JsonFile.pas',
   DRagLint.Core.ContextDefaults in '..\core\DRagLint.Core.ContextDefaults.pas',
+  DRagLint.Core.ReparseEstimate in '..\core\DRagLint.Core.ReparseEstimate.pas',
   DRagLint.Project.ContextFile in '..\core\DRagLint.Project.ContextFile.pas',
   DRagLint.Core.LintBudget in '..\core\DRagLint.Core.LintBudget.pas',
   DRagLint.Core.Notices in '..\core\DRagLint.Core.Notices.pas',
