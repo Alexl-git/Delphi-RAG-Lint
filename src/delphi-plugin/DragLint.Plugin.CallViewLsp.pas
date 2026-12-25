@@ -59,9 +59,9 @@ end;
 function TCallViewLspEngine.Current: TDragLintLspClient;
 begin
   Result:= FClient();
-  if (Result <> nil) and (Result.State <> dlsConnected) then
+  if Assigned(Result) and (Result.State <> dlsConnected) then
     Result:= nil;
-  if (Result <> nil) and (Result.StartedAt <> FSeenStart) then
+  if Assigned(Result) and (Result.StartedAt <> FSeenStart) then  // dl:ok float-equality-comparison@a436 -- REVIEWED 2026-12-25 CALLVIEW28: a stamp that is copied, never calculated: any difference means another start
   begin
     FSeenStart:= Result.StartedAt;
     Inc(FSerial);
@@ -70,7 +70,8 @@ end;
 
 function TCallViewLspEngine.Ready: Boolean;
 begin
-  Result:= Current <> nil;
+  var Client:= Current;
+  Result:= Assigned(Client);
 end;
 
 function TCallViewLspEngine.WhyNot: string;
@@ -86,7 +87,7 @@ end;
 function TCallViewLspEngine.Send(const pMethod: string; pParams: TJSONObject; const pOnAnswer: TProc<TJSONValue>): Integer;
 begin
   var Client:= Current;
-  if Client = nil then
+  if not Assigned(Client) then
     Exit(0);
   var OnAnswer:= pOnAnswer;
   Result:= Client.RequestAsync(pMethod, pParams, LATE_MS, procedure(pId: Integer; pStatus: TDLLspReplyStatus; pReply: TJSONValue)
@@ -102,7 +103,7 @@ end;
 procedure TCallViewLspEngine.Cancel(pId: Integer);
 begin
   var Client:= Current;
-  if Client <> nil then
+  if Assigned(Client) then
     Client.CancelRequest(pId);
 end;
 

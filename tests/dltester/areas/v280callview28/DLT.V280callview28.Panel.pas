@@ -84,6 +84,8 @@ const
   LONG_NOTICE = '"fileChanged":true';
   NARROW = 300;
   TEXT_PAD = 8;
+  AFTER_REST_MS = 200;
+  BUTTON_WIDTH_MIN = 70;
   WAIT_MS = 60000;
   DB_FILE = '_D-RAG\Small.sqlite';
 
@@ -97,7 +99,7 @@ type
     Opened: string;
     constructor Create(pPPI: Integer = USER_DEFAULT_SCREEN_DPI);
     destructor Destroy; override;
-    procedure Pump(pMs: Cardinal);
+    class procedure Pump(pMs: Cardinal);
     procedure ShowMiddle(const pJson: string = MIDDLE);
     function Tree: TTreeView;
     function Named(const pName: string): TWinControl;
@@ -109,8 +111,8 @@ begin
   inherited Create;
   Engine:= TFakeEngine.Create;
   Form:= TForm.CreateNew(nil);
-  Form.ClientWidth:= NARROW;
-  Form.ClientHeight:= NARROW;
+  Form.ClientWidth:= NARROW;  // dl:ok control-fixed-bounds@f60e -- REVIEWED 2026-12-25 CALLVIEW28: the narrow window in pixels is what the test measures; it is scaled a few lines below
+  Form.ClientHeight:= NARROW;  // dl:ok control-fixed-bounds@9161 -- REVIEWED 2026-12-25 CALLVIEW28: the narrow window in pixels is what the test measures; it is scaled a few lines below
   Panel:= TCallViewPanel.CreateIn(Form, Engine);
   Panel.OnOpen:= procedure(const pFile: string; pLine: Integer)
     begin
@@ -129,19 +131,19 @@ begin
   inherited;
 end;
 
-procedure TBench.Pump(pMs: Cardinal);
+class procedure TBench.Pump(pMs: Cardinal);
 begin
   var Until_:= GetTickCount64 + pMs;
   repeat
-    Application.ProcessMessages;
-    Sleep(5);
+    Application.ProcessMessages;  // dl:ok processmessages-in-loop@6635 -- REVIEWED 2026-12-25 CALLVIEW28: the test plays the message loop of the program; nothing else runs in it
+    Sleep(5);  // dl:ok sleep-in-vcl@365e -- REVIEWED 2026-12-25 CALLVIEW28: a test waits here for a time limit or another process; there is no user at this window
   until GetTickCount64 >= Until_;
 end;
 
 procedure TBench.ShowMiddle(const pJson: string);
 begin
   Panel.Session.MoveTo('C:\w\uCore.pas', 32, 1);
-  Pump(CALL_VIEW_REST_MS + 200);
+  Pump(CALL_VIEW_REST_MS + AFTER_REST_MS);
   Engine.Answer('callView', pJson);
   Engine.Answer('callViewUses', NO_ROWS);
   Engine.Answer('callViewReach', REACHED);
@@ -178,7 +180,7 @@ begin
     end);
 end;
 
-function TextWidthOf(pControl: TControl; pFont: TFont; const pText: string): Integer;
+function TextWidthOf(pFont: TFont; const pText: string): Integer;
 begin
   var Bitmap:= Vcl.Graphics.TBitmap.Create;
   try
@@ -195,11 +197,11 @@ begin
     begin
       pBench.ShowMiddle(MIDDLE.Replace('"fileChanged":false', LONG_NOTICE));
       pBench.Pump(50);
-      Assert.IsTrue(pBench.Named('btnCallViewPin').Width >= MulDiv(70, pPPI, USER_DEFAULT_SCREEN_DPI), 'control: the controls are scaled');
+      Assert.IsTrue(pBench.Named('btnCallViewPin').Width >= MulDiv(BUTTON_WIDTH_MIN, pPPI, USER_DEFAULT_SCREEN_DPI), 'control: the controls are scaled');
       for var Name in ['btnCallViewPin', 'btnCallViewRefresh'] do
       begin
         var Button:= pBench.Named(Name) as TButton;
-        Assert.IsTrue(TextWidthOf(Button, Button.Font, 'Refresh') + MulDiv(TEXT_PAD, pPPI, USER_DEFAULT_SCREEN_DPI) <= Button.Width, Name + ' text');
+        Assert.IsTrue(TextWidthOf(Button.Font, 'Refresh') + MulDiv(TEXT_PAD, pPPI, USER_DEFAULT_SCREEN_DPI) <= Button.Width, Name + ' text');
         Assert.IsTrue(Abs(Button.Font.Height) + TEXT_PAD <= Button.Height, Name + ' height');
         Assert.IsTrue(Button.Parent.ClientRect.Contains(Button.BoundsRect), Name + ' inside');
       end;
@@ -288,8 +290,10 @@ begin
   OnBench(USER_DEFAULT_SCREEN_DPI, procedure(pBench: TBench)
     begin
       for var I:= 0 to pBench.Panel.ComponentCount - 1 do
+      begin
         if pBench.Panel.Components[I] is TWinControl then
           Assert.IsTrue(pBench.Panel.Components[I].Name <> '', pBench.Panel.Components[I].ClassName + ' has a name');
+      end;
       Assert.IsTrue(pBench.Tree.Color < 0, 'a system colour, which a theme maps');
       Assert.IsTrue(pBench.Tree.Font.Color < 0, 'its text too');
     end);
@@ -346,7 +350,7 @@ begin
   repeat
     if TFile.Exists(pFile) and TFile.ReadAllText(pFile).Contains(pPart) then
       Exit(True);
-    Sleep(100);
+    Sleep(100);  // dl:ok sleep-in-vcl@f48a -- REVIEWED 2026-12-25 CALLVIEW28: a test waits here for a time limit or another process; there is no user at this window
   until GetTickCount64 > Until_;
   Result:= False;
 end;

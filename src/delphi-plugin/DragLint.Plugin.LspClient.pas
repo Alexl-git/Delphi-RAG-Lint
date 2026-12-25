@@ -1308,45 +1308,6 @@ begin
   Result:= Start(AExePath, nil);
 end;
 
-{ Starts the engine with its three pipe ends and NO other handle. Plain inheritance hands over every inheritable handle of this process,
-  also the write end of the pipe of a command that runs at the same moment on another thread. This process lives long, so that
-  command would never see the end of its output. }
-function StartEngineProcess(pCmdLine: PWideChar; const pInfo: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
-const
-  ATTRIBUTE_HANDLE_LIST = $00020002; { PROC_THREAD_ATTRIBUTE_HANDLE_LIST, not declared by the RTL }
-type
-  TStartupInfoWithList = record
-    Info: TStartupInfoW;
-    List: PProcThreadAttributeList;
-  end;
-var
-  WithList: TStartupInfoWithList;
-  Handles: array[0..2] of THandle;
-  Size: SIZE_T;
-begin
-  ZeroMemory(@pProcess, SizeOf(pProcess));
-  Handles[0]:= pInfo.hStdInput;
-  Handles[1]:= pInfo.hStdOutput;
-  Handles[2]:= pInfo.hStdError;
-  WithList.Info:= pInfo;
-  WithList.Info.cb:= SizeOf(WithList);
-  Size:= 0;
-  InitializeProcThreadAttributeList(PProcThreadAttributeList(nil), 1, 0, Size); { answers the size }
-  GetMem(WithList.List, Size);
-  try
-    if not InitializeProcThreadAttributeList(WithList.List, 1, 0, Size) then
-      Exit(False);
-    try
-      Result:= UpdateProcThreadAttribute(WithList.List, 0, ATTRIBUTE_HANDLE_LIST, @Handles, SizeOf(Handles), nil, PSIZE_T(nil)^ { reserved: must be nil })
-        and CreateProcessW(nil, pCmdLine, nil, nil, True, CREATE_NO_WINDOW or EXTENDED_STARTUPINFO_PRESENT, nil, nil, WithList.Info, pProcess);
-    finally
-      DeleteProcThreadAttributeList(WithList.List);
-    end;
-  finally
-    FreeMem(WithList.List);
-  end;
-end;
-
 function TDragLintLspClient.Start(const AExePath: string; const ADbPaths: TArray<string>): Boolean;
 var
   SA       : TSecurityAttributes;
@@ -1432,7 +1393,7 @@ begin
   SetLength(CmdLineW, Length(CmdLine) + 1);
   Move(PChar(CmdLine)^, CmdLineW[0], (Length(CmdLine) + 1) * SizeOf(WideChar));
 
-  if not StartEngineProcess(@CmdLineW[0], SI, PI) then
+  if not CreateProcessOwnHandles(nil, @CmdLineW[0], CREATE_NO_WINDOW, SI, PI) then
   begin
     LastErr:= GetLastError;
     DebugLog('Start: CreateProcessW FAILED, GetLastError=' + IntToStr(LastErr));

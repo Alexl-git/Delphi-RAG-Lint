@@ -16,14 +16,14 @@ uses
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.StdCtrls,
-  DragLint.Plugin.ChartHost,
-  DragLint.Plugin.ChartView,
-  DRagLint.Console.Runner;
+  DRagLint.Console.Runner,
+  DragLint.Plugin.ChartHost,  // dl:ok uses-global-census@a625 -- REVIEWED 2026-12-25 CONSOLE27: types and routines of ChartHost are used; the census counts globals only
+  DragLint.Plugin.ChartView;
 
 type
   /// <summary>The panel that fills the Charts tab sheet.</summary>
   /// <remarks>Owns the engine run in progress and the viewer; freeing the tab ends both.</remarks>
-  TDLChartsTab = class(TPanel)
+  TDLChartsTab = class(TPanel)  // dl:ok god-class@1680, high-response@1680 -- REVIEWED 2026-12-25 CONSOLE27: one tab: a field per control it builds in code, and one handler per button; CONSOLE27: one tab: a handler per button
   strict private
     FEngine: string;
     FProject: string;
@@ -125,7 +125,7 @@ type
 /// <param name="pTarget">The file the user chose.</param>
 /// <returns>For .svg, .png and .pdf the picture beside the page (graph.svg ...); for .html the page itself; '' when there is no
 /// such file: a page that is not a chart (unit graph, explorer) has no picture.</returns>
-function ChartFileFor(const pPage, pTarget: string): string;
+function ChartFileFor(const pPage, pTarget: string): string;  // dl:ok unused-public-symbol@6d30 -- REVIEWED 2026-12-25 CONSOLE27: called by the tests, which this index does not hold
 
 implementation
 
@@ -212,7 +212,7 @@ end;
 destructor TDLChartsTab.Destroy;
 begin
   FreeAndNil(FRun);
-  inherited; { frees the view, which may still report a page }
+  inherited; { frees the view, which may still report a page }  // dl:ok inherited-order@246d -- REVIEWED 2026-12-25 CONSOLE27: the view that inherited frees may still report a page, so the page list goes after it
   FreeAndNil(FPageArgs);
 end;
 
@@ -268,13 +268,13 @@ begin
   FQuestion.Style := csDropDownList;
   FQuestion.DropDownCount := DROP_ROWS;
   FQuestion.OnChange := QuestionPicked;
-  AddLabel('&Question', Ask, FQuestion);
+  AddLabel('&Question', Ask, FQuestion);  // dl:ok function-result-ignored@810f -- REVIEWED 2026-12-25 CONSOLE27: the form owns the label
   PlaceInBar(FQuestion, Ask, ScaleValue(COMBO_W), ScaleValue(GAP));
   FTarget := TEdit.Create(Self);
   FTarget.Name := 'edtChartTarget';
   FTarget.Text := '';
   FTarget.OnKeyPress := TargetKey;
-  AddLabel('&Target', Ask, FTarget);
+  AddLabel('&Target', Ask, FTarget);  // dl:ok function-result-ignored@bf1c -- REVIEWED 2026-12-25 CONSOLE27: the form owns the label
   PlaceInBar(FTarget, Ask, ScaleValue(EDIT_W), ScaleValue(GAP));
   FTo := TEdit.Create(Self);
   FTo.Name := 'edtChartTo';
@@ -411,7 +411,7 @@ procedure TDLChartsTab.UpdateButtons;
 var
   Idle: Boolean;
 begin
-  Idle := FRun = nil;
+  Idle := FRun = nil;  // dl:ok replace-temp-with-query@495a -- REVIEWED 2026-12-25 CONSOLE27: a named local reads better than four comparisons
   FShow.Enabled := Idle and (FEngine <> '');
   FCancel.Enabled := not Idle;
   FBack.Enabled := FView.ShownPage <> '';
@@ -583,7 +583,7 @@ begin
   UpdateButtons;
 end;
 
-procedure TDLChartsTab.Finished(pExit: Integer; pCancelled: Boolean);
+procedure TDLChartsTab.Finished(pExit: Integer; pCancelled: Boolean);  // dl:ok boolean-flag-parameter@c64e -- REVIEWED 2026-12-25 CONSOLE27: how the run ended is data, not a mode
 var
   WasReindex: Boolean;
   Commands: TArray<TReindexCommand>;

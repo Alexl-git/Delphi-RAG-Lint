@@ -75,7 +75,7 @@ begin
           Count:= IDS_PER_QUERY;
         Q.SQL.Text:= 'SELECT DISTINCT r.enclosing_symbol_id FROM call_edges ce JOIN refs r ON r.id = ce.ref_id WHERE ce.target_symbol_id IN (' +
           IdList(Frontier, First, Count) + ') AND r.enclosing_symbol_id IS NOT NULL ORDER BY r.enclosing_symbol_id';
-        Q.Open;
+        Q.Open;  // dl:ok query-in-loop@225d -- REVIEWED 2026-12-25 CALLVIEW28: a walk level by level: each query needs the ids that the one before it found
         while not Q.Eof do
         begin
           var Id:= Q.Fields[0].AsLargeInt;

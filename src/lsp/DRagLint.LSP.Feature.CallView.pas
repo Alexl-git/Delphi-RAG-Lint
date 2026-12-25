@@ -69,8 +69,10 @@ function ProjectStores(const ACtx: ILspServerContext; const AFile: string): TArr
 begin
   Result:= nil;
   for var Store in ACtx.StoresForFile(AFile) do
+  begin
     if not TPath.GetFileName(Store.DbPath).StartsWith(SINGLE_FILE_INDEX, True) then
       Result:= Result + [Store];
+  end;
 end;
 
 function HasUnsavedText(const AFile: string): Boolean;
@@ -134,17 +136,17 @@ end;
 function ViewResult(const ACtx: ILspServerContext; const AStores: TArray<ISymbolStore>; const AFile: string; const AParams: TJSONObject): TJSONObject;
 begin
   var Subject: TCallViewSubject;
-  if AParams.GetValue('db') <> nil then
+  if Assigned(AParams.GetValue('db')) then
     Subject:= RowSubject(AStores, AParams)
-  else if AParams.GetValue('name') <> nil then
+  else if Assigned(AParams.GetValue('name')) then
+  begin
     Subject:= CallViewSubjectNamed(AStores, AParams.GetValue<string>('name', ''))
+  end
   else
   begin
     var Line:= AParams.GetValue<Integer>('line', 0);
     var Col:= AParams.GetValue<Integer>('character', 0);
-    { between two names the server answers with the text of the whole statement }
-    var Ident:= ACtx.IdentifierAtPosition(AFile, Line, Col);
-    Subject:= CallViewSubjectAt(AStores, AFile, if IsValidIdent(Ident) then Ident else '', Line + 1, Col + 1);
+    Subject:= CallViewSubjectAt(AStores, AFile, ACtx.IdentifierAtPosition(AFile, Line, Col), Line + 1, Col + 1);
   end;
   Result:= CallViewAnswer(AStores, Subject);
   var Group:= GroupNameOf(Subject.Home);
@@ -174,16 +176,17 @@ end;
 
 class procedure TLspCallViewFeature.AddCapabilities(ACaps: TJSONObject);
 begin
+  { not announced: the view asks, and says so when the engine refuses }
 end;
 
 procedure TLspCallViewFeature.Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject);
 begin
-  if AId = nil then
+  if not Assigned(AId) then
     Exit;
   var Answer: TJSONObject;
-  var FileName:= if AParams = nil then '' else AParams.GetValue<string>('file', '');
+  var FileName:= if not Assigned(AParams) then '' else AParams.GetValue<string>('file', '');
   var Stores:= ProjectStores(ACtx, FileName);
-  if (AParams = nil) or (Stores = nil) then
+  if (not Assigned(AParams)) or (not Assigned(Stores)) then
   begin
     Answer:= TJSONObject.Create;
     Answer.AddPair('state', 'no-index');

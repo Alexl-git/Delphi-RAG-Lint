@@ -36,7 +36,7 @@ type
 /// <summary>Size and time of an index and of its write-ahead log.</summary>
 /// <param name="pDb">The index file.</param>
 /// <returns>A text that changes when rows are written; a log that is empty or missing counts the same, so reading changes nothing.</returns>
-function IndexStamp(const pDb: string): string;
+function IndexStamp(const pDb: string): string;  // dl:ok unused-public-symbol@7216 -- REVIEWED 2026-12-25 CONSOLE27: called by the tests, which this index does not hold
 
 implementation
 
@@ -71,12 +71,12 @@ begin
   FDb := pDb;
   FOnChange := pOnChange;
   Seen;
-  Change := FindFirstChangeNotification(PChar(TPath.GetDirectoryName(pDb)), False, FILE_NOTIFY_CHANGE_LAST_WRITE or FILE_NOTIFY_CHANGE_SIZE);
+  Change := FindFirstChangeNotification(PChar(TPath.GetDirectoryName(pDb)), False, FILE_NOTIFY_CHANGE_LAST_WRITE or FILE_NOTIFY_CHANGE_SIZE);  // dl:ok handle-leak@699e -- REVIEWED 2026-12-25 CONSOLE27: Wait closes it in its finally, on the thread that uses it
   if Change = INVALID_HANDLE_VALUE then
     Exit; { no such folder, or a drive that cannot report: the Refresh buttons still work }
   FStop := CreateEvent(nil, True, False, nil);
   FThread := TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-25 CONSOLE27: Wait calls Windows functions only and queues Look to the main thread
     begin
       Wait(Change);
     end);
@@ -88,7 +88,7 @@ destructor TDLIndexWatch.Destroy;
 begin
   if FThread <> nil then
   begin
-    SetEvent(FStop);
+    SetEvent(FStop);  // dl:ok ignored-must-use-result@131c -- REVIEWED 2026-12-25 CONSOLE27: an event this object made and still owns
     FThread.WaitFor;
     TThread.RemoveQueuedEvents(FThread);
     FThread.Free;
@@ -129,7 +129,7 @@ end;
 
 procedure TDLIndexWatch.Look;
 begin
-  if IndexStamp(FDb) <> FSeen then
+  if Assigned(FOnChange) and (IndexStamp(FDb) <> FSeen) then
     FOnChange(Self);
 end;
 

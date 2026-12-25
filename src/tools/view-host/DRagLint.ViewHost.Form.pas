@@ -86,15 +86,15 @@ end;
   was just killed hold files for some seconds. }
 procedure StartRemovingLeftovers;
 begin
-  TThread.CreateAnonymousThread(  // dl:ok exception-escapes-thread -- REVIEWED 2026-12-24 VIEWER27: TUserDataSlot handles the file errors itself
-    procedure
+  TThread.CreateAnonymousThread(
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-25 CONSOLE27: TUserDataSlot handles the file errors itself
     var
       Pass: Integer;
     begin
-      for Pass := 1 to LEFTOVER_PASSES do
+      for Pass := 1 to LEFTOVER_PASSES do  // dl:ok unused-loop-variable@feb7 -- REVIEWED 2026-12-25 CONSOLE27: repeats the pass, the number is not needed
       begin
         TUserDataSlot.RemoveLeftovers(UserDataBase);
-        Sleep(LEFTOVER_PAUSE_MS);
+        TThread.Sleep(LEFTOVER_PAUSE_MS);
       end;
     end).Start;
 end;

@@ -116,9 +116,10 @@ begin
   var Files: TArray<string>:= TDirectory.GetFiles(SrcDir, 'DragLint.Plugin.*.pas');
   TArray.Sort<string>(Files, TIStringComparer.Ordinal);
   var Seen: string:= '';
+  var Site: TRegEx:= TRegEx.Create('(?m)^(?!\s*(///|\{)).*\bCreateProcess(W|OwnHandles)?\(');
   for var F: string in Files do
   begin
-    var N: Integer:= TRegEx.Matches(TFile.ReadAllText(F), '(?m)^(?!\s*(///|\{)).*\bCreateProcess[W]?\(').Count;
+    var N: Integer:= Site.Matches(TFile.ReadAllText(F)).Count;
     if N > 0 then
       Seen:= Seen + ' ' + TRegEx.Replace(TPath.GetFileNameWithoutExtension(F), '^DragLint\.Plugin\.', '') + '=' + IntToStr(N);
   end;

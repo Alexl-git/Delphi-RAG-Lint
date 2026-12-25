@@ -116,9 +116,12 @@ begin
       begin
         Result:= TestIds.ContainsKey(pId);
       end, Dist);
-    for var P in Dist do
+    for var P: TPair<Int64, Integer> in Dist do
+    begin
       if (P.Value > 0) and TestIds.ContainsKey(P.Key) then
-        Hits.Add(P.Key, P.Value);    var Reached:= 0;
+        Hits.Add(P.Key, P.Value);
+    end;
+    var Reached: Integer:= 0;
     for var P in Dist do
       if (P.Key <> 0) and (P.Value > 0) then
         Inc(Reached);

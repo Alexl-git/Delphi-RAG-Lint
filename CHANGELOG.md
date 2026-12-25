@@ -10,6 +10,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - DL Console has the same view: page **Calls** of the Current file tab. It replaces the pages Callers and Callees.
 - **The callers view looks into the other projects.** When the manifest has a group with the project, the branch "Callers in all projects of the group" lists who calls the symbol in each of them, also when it is an RTL, VCL or third-party routine. Each row names its projects.
 - `lsp` answers five new requests: `draglint/callView`, `draglint/callViewLevel`, `draglint/callViewUses`, `draglint/callViewReach` and `draglint/callViewGroup`.
+- Database modules, the engine calls of the converter editor and the jobs of a fresh library build no longer inherit pipes and log files that belong to another command.
 
 ### Command line
 - **`query find-callers --group <name|x.groupproj|all>`: one question over several projects.** Who calls this routine of a shared unit in the client, the server and the tools, and who calls this RTL, VCL or third-party routine in all of them. Each row names the indexes that hold it, a caller that two indexes hold counts once, and an index that is missing, stale or built without the library is said, with the command that repairs it. `--in`, `--line` and `--col` ask about the symbol at a place, so a call leads to its declaration in the library.
@@ -19,6 +20,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `usages --scope group` and the MCP tool `find_usages` name a project of the group that has no index, with the command that builds it. It was left out in silence.
 - `impact` prints `(-3)` for a level with fewer callers than the one before; it printed `(+-3)`.
 - The callers view shows `read` and `address` for uses of a library variable or routine; it said `call` for all of them but writes.
+
+### Fixed
+- **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now. One column further, behind a semicolon at the end of the line, Rename changed the name before it; now it says that there is no identifier.
 
 ## v2.7.0 -- unreleased
 
@@ -108,6 +112,7 @@ Extraction and resolution both change in 2.7: the first `index` run after the up
 - The setup ends its engine hold when it finishes, is cancelled or fails. The uninstaller stops the engines that run from its folder first, and removes nothing when one of them stays.
 
 ### Charts and IDE plugin
+- A chart of a routine with a very long name failed with `Cannot create file` when the output folder was deep too; its files now get a shortened name. `compare` was the usual victim, because it adds a folder per run.
 - Several charts can be open at once in several programs: every running viewer has a WebView2 folder of its own. Before, a second RAD Studio or the DL Console often got no chart. **Close RAD Studio and DL Console while you update**: a viewer of 2.6.0 or earlier that starts beside a new one can still be refused.
 - When WebView2 is installed but does not start, the chart window shows the reason the viewer gives, and the chart opens in the browser.
 - The question for a target in the Reports menu, and three other dialogs, showed their text squeezed into a narrow column.

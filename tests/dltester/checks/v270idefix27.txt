@@ -1,5 +1,29 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV270Idefix27AskTargetsTest.OneHitIsUsed
+	.butterfly
+	.change-impact Class.Member
+	.event-wiring
+	.path, both ends
+	.touches-tables
+	.what-it-calls
+	.who-calls Class.Member
+	.who-calls bare
+	.who-calls lower case
+	.who-writes Class.Member
+TDLV270Idefix27AskTargetsTest.OverloadsAreListed
+TDLV270Idefix27AskTargetsTest.PickedNameReplacesTheTypedOne
+TDLV270Idefix27AskTargetsTest.PluginReadsTheCandidates
+@TDLV270Idefix27AskTargetsTest.SeveralHitsAreListed
+	.butterfly
+	.effects
+	.implementors
+	.path, end
+	.path, start
+	.touches-tables
+	.what-it-calls
+	.who-calls
+TDLV270Idefix27AskTargetsTest.UnknownNameIsNotInTheIndex
 @TDLV270Idefix27DialogsTest.ChoiceDialogFits
 	.144 dark
 	.144 light
@@ -56,3 +80,12 @@ TDLV270Idefix27RegisterTest.DryRunWritesNothingAndTwiceIsOnce
 TDLV270Idefix27RegisterTest.NoManifestAtAll
 TDLV270Idefix27RegisterTest.OneBadCopyKeepsBoth
 TDLV270Idefix27RegisterTest.TheExitCodeIsTheSameWithJson
+TDLV270Idefix27WikiExamplesTest.EveryAskExampleIsAccepted
+@TDLV270Idefix27WikiExamplesTest.TheCheckSeesAFault
+	.a verb this check does not run
+	.no such flag elsewhere
+	.no such flag of ask
+	.no such question
+	.no target
+	.redirection
+	.usage notation

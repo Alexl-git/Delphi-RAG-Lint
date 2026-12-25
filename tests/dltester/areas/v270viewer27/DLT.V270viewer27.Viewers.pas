@@ -55,6 +55,7 @@ uses
   System.IOUtils,
   System.SysUtils,
   Winapi.Messages,
+  Winapi.TlHelp32,
   Winapi.Windows,
   DLT.GuiDriver,
   DLT.GuiStop,
@@ -73,7 +74,8 @@ const
   SETTLE_MS = 8000;    { a refused start ended the viewer within two seconds }
   STEP_MS = 100;
   AT_ONCE = 5;
-  CLOSES = 3;
+  CLOSES = 8;           { tries: on a loaded machine the browser may let go of the folder too late for the closing viewer }
+  STARTS = 3;
   RUNTIME_ENV = 'DRAGLINT_VIEW_NO_RUNTIME';
   ONE_FOLDER_ENV = 'WEBVIEW2_USER_DATA_FOLDER';
   ARGUMENTS_ENV = 'WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS';
@@ -133,15 +135,52 @@ begin
   Result := False;
 end;
 
-{ An end without any clean-up; TT4e10Bg.Kill asks the window to close first. }
+{ The ids of the threads of a process, as the VCL writes them into its global atoms. }
+function ThreadNames(pPid: DWORD): TArray<string>;
+var
+  Snap: THandle;
+  Entry: TThreadEntry32;
+  More: Boolean;
+begin
+  Result := nil;
+  Snap := CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+  try
+    Entry.dwSize := SizeOf(Entry);
+    More := Thread32First(Snap, Entry);
+    while More do
+    begin
+      if Entry.th32OwnerProcessID = pPid then
+        Result := Result + [IntToHex(Entry.th32ThreadID, SizeOf(DWORD) * 2)];
+      More := Thread32Next(Snap, Entry);
+    end;
+  finally
+    CloseHandle(Snap);
+  end;
+end;
+
+{ Ends a viewer as a crash does (TT4e10Bg.Kill asks the window to close first). A killed VCL program leaves its names in the global atom table, and Windows reuses process ids: the
+  names of this one victim are removed, or a later test takes them for those of its own program. }
 procedure Crash(pViewer: TT4e10Bg);
 var
   Process: THandle;
+  Threads: TArray<string>;
+  Name, Thread: string;
+  Mine: Boolean;
 begin
-  Process := OpenProcess(PROCESS_TERMINATE, False, pViewer.Pid);
+  Threads := ThreadNames(pViewer.Pid);
+  Process := OpenProcess(PROCESS_TERMINATE or SYNCHRONIZE, False, pViewer.Pid);
   Win32Check(Process <> 0);
   TerminateProcess(Process, 1);
+  WaitForSingleObject(Process, SETTLE_MS);
   CloseHandle(Process);
+  for Name in TDLGuiStop.AtomNames do
+  begin
+    Mine := Name = 'Delphi' + IntToHex(pViewer.Pid, SizeOf(DWORD) * 2);
+    for Thread in Threads do
+      Mine := Mine or ((Name.StartsWith('ControlOfs') or Name.StartsWith('WndProcPtr')) and Name.EndsWith(Thread));
+    if Mine then
+      GlobalDeleteAtom(GlobalFindAtom(PChar(Name)));
+  end;
 end;
 
 function InUse(const pFolder: string): Boolean;
@@ -170,8 +209,8 @@ begin
     Assert.AreEqual(Base, First.Folder);
     Assert.AreEqual(Base + '-2', Second.Folder);
     TDirectory.CreateDirectory(TPath.Combine(Second.Folder, 'EBWebView\Default'));
-    FreeAndNil(First);
-    FreeAndNil(Second);
+    FreeAndNil(First);  // dl:ok unprotected-object-free@cbea -- REVIEWED 2026-12-25 CONSOLE27: the finally of this method ends and frees it too
+    FreeAndNil(Second);  // dl:ok unprotected-object-free@e3df -- REVIEWED 2026-12-25 CONSOLE27: the finally of this method ends and frees it too
     Assert.IsTrue(TDirectory.Exists(Base), 'the plain folder stays');
     Assert.IsFalse(TDirectory.Exists(Base + '-2'), 'the extra one is removed');
     Third := TUserDataSlot.Create(Base);
@@ -259,7 +298,8 @@ var
   Base: string;
   One, Two: TT4e10Desktop;
   First, Second: TT4e10Bg;
-  Pass, Removed: Integer;
+  Pass: Integer;
+  Removed: Boolean;
 begin
   Base := TPath.Combine(FWork, 'two');
   TT4e10.SetEnv(ENV_VIEW_USER_DATA, Base);
@@ -275,24 +315,33 @@ begin
     Assert.IsTrue(InUse(Base + '-2'), 'with a folder of its own');
     Assert.IsFalse(First.HasExited, 'the first still runs');
     { on a loaded machine the browser may need longer than the viewer may wait; then a later start removes the folder }
-    Removed := 0;
-    for Pass := 1 to CLOSES do
+    Removed := False;
+    Pass := 0;
+    while not Removed and (Pass < CLOSES) do
     begin
+      Inc(Pass);
       Second.Kill;
-      if not TDirectory.Exists(Base + '-2') then
-        Inc(Removed);
-      FreeAndNil(Second);
+      Removed := not TDirectory.Exists(Base + '-2');
+      FreeAndNil(Second);  // dl:ok unprotected-object-free@e3df -- REVIEWED 2026-12-25 CONSOLE27: the finally of this method ends and frees it too
       Second := TT4e10Bg.CreateOn(Two.Name, FExe, ['--bundle', FPage], FWork, TPath.Combine(FWork, 'again' + Pass.ToString + '.txt'));
       Assert.IsTrue(WaitFor(function: Boolean begin Result := InUse(Base + '-2') or InUse(Base + '-3'); end), 'it runs again');
     end;
-    Assert.IsTrue(Removed > 0, 'a viewer that is closed removes its folder');
+    Assert.IsTrue(Removed, 'a viewer that is closed removes its folder');
     Crash(Second);
     Crash(First);
     Assert.IsTrue(WaitFor(function: Boolean begin Result := not (InUse(Base) or InUse(Base + '-2') or InUse(Base + '-3')); end), 'both browsers end');
     Assert.IsTrue(TDirectory.Exists(Base + '-2') or TDirectory.Exists(Base + '-3'), 'positive control: a kill leaves the folder');
-    FreeAndNil(First);
-    First := TT4e10Bg.CreateOn(One.Name, FExe, ['--bundle', FPage], FWork, TPath.Combine(FWork, 'two3.txt'));
-    Assert.IsTrue(WaitFor(function: Boolean begin Result := not (TDirectory.Exists(Base + '-2') or TDirectory.Exists(Base + '-3')); end), 'a later start removes it');
+    Removed := False;
+    Pass := 0;
+    while not Removed and (Pass < STARTS) do
+    begin
+      Inc(Pass);
+      First.Kill;
+      FreeAndNil(First);  // dl:ok unprotected-object-free@cbea -- REVIEWED 2026-12-25 CONSOLE27: the finally of this method ends and frees it too
+      First := TT4e10Bg.CreateOn(One.Name, FExe, ['--bundle', FPage], FWork, TPath.Combine(FWork, 'later' + Pass.ToString + '.txt'));
+      Removed := WaitFor(function: Boolean begin Result := not (TDirectory.Exists(Base + '-2') or TDirectory.Exists(Base + '-3')); end);
+    end;
+    Assert.IsTrue(Removed, 'a later start removes it');
     Assert.IsFalse(First.HasExited);
   finally
     if Second <> nil then

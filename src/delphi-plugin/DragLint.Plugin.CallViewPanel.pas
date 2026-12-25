@@ -25,7 +25,7 @@ type
 
   /// <summary>The panel.</summary>
   /// <remarks>Main thread only.</remarks>
-  TCallViewPanel = class(TPanel)
+  TCallViewPanel = class(TPanel)  // dl:ok high-response@d8f0 -- REVIEWED 2026-12-25 CALLVIEW28: a panel that builds its controls in code; most calls are VCL property setters
   strict private
     FSession: TCallViewSession;
     FHead: TPanel;
@@ -124,7 +124,7 @@ end;
 
 destructor TCallViewPanel.Destroy;
 begin
-  if FTimer <> nil then
+  if Assigned(FTimer) then
     FTimer.Enabled:= False;
   FreeAndNil(FSession);
   inherited;
@@ -224,7 +224,7 @@ end;
 procedure TCallViewPanel.Resize;
 begin
   inherited;
-  if FNotice <> nil then
+  if Assigned(FNotice) then
     FitNotice;
 end;
 
@@ -295,7 +295,7 @@ end;
 function TCallViewPanel.TreeNodeOf(pNode: TCallViewNode): TTreeNode;
 begin
   Result:= FTree.Items.GetFirstNode;
-  while (Result <> nil) and (Result.Data <> pNode) do
+  while Assigned(Result) and (Result.Data <> pNode) do
     Result:= Result.GetNext;
 end;
 
@@ -303,13 +303,13 @@ procedure TCallViewPanel.SessionChanged(pNode: TCallViewNode);
 begin
   if FShownVersion <> FSession.TreeVersion then
     ShowTree;
-  if pNode = nil then
+  if not Assigned(pNode) then
   begin
     ShowHead;
     Exit;
   end;
   var Shown:= TreeNodeOf(pNode);
-  if Shown = nil then
+  if not Assigned(Shown) then
     Exit;
   FPressed:= nil;
   FTree.Items.BeginUpdate;
@@ -343,7 +343,7 @@ end;
 { A click opens the place; on a candidate it chooses the symbol. }
 procedure TCallViewPanel.Act(pTreeNode: TTreeNode);
 begin
-  if pTreeNode = nil then
+  if not Assigned(pTreeNode) then
     Exit;
   var Node:= TCallViewNode(pTreeNode.Data);
   if Node.Kind = cnCandidate then
@@ -392,13 +392,13 @@ end;
 
 procedure TCallViewPanel.RootItemClick(pSender: TObject);
 begin
-  if FTree.Selected <> nil then
+  if Assigned(FTree.Selected) then
     FSession.ShowNode(TCallViewNode(FTree.Selected.Data));
 end;
 
 procedure TCallViewPanel.CopyItemClick(pSender: TObject);
 begin
-  if FTree.Selected <> nil then
+  if Assigned(FTree.Selected) then
     Clipboard.AsText:= FTree.Selected.Text;
 end;
 
@@ -406,9 +406,9 @@ end;
 function TCallViewPanel.IsOnScreen: Boolean;
 begin
   var Control: TWinControl:= Self;
-  while (Control <> nil) and Control.Showing do
+  while Assigned(Control) and Control.Showing do
     Control:= Control.Parent;
-  Result:= Control = nil;
+  Result:= not Assigned(Control);
 end;
 
 procedure TCallViewPanel.TimerTick(pSender: TObject);

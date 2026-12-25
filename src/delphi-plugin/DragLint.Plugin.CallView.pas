@@ -152,7 +152,7 @@ type
   TCallViewChange = reference to procedure(pNode: TCallViewNode);
 
   /// <summary>One callers view: follows a cursor, asks the engine, keeps the tree.</summary>
-  TCallViewSession = class
+  TCallViewSession = class  // dl:ok high-response@3c6f, god-class@3c6f -- REVIEWED 2026-12-25 CALLVIEW28: one session object owns the place, the questions and the tree; splitting it would share its state
   strict private type
     TQuestionKind = (qkNone, qkPlace, qkName, qkSymbol);
 
@@ -260,13 +260,10 @@ type
     property OnChange: TCallViewChange read FOnChange write FOnChange;
   end;
 
-/// <summary>What a row says in the tree.</summary>
-/// <param name="pRow">The row.</param>
-/// <param name="pSection">The branch it stands in.</param>
-/// <returns>Name, what is particular about it, and the place.</returns>
-function CallViewRowText(const pRow: TCallViewRow; pSection: TCallViewSection): string;
-
 implementation
+
+uses
+  System.StrUtils;
 
 const
   VIEW_METHOD = 'draglint/callView';
@@ -282,6 +279,9 @@ const
   EMPTY_TITLES: array[TCallViewSection] of string = ('Callers: none found in this index', 'Callers in all projects of the group: none found', 'Calls: nothing',
     'Used at: nowhere in this index', 'Form events that reach it: none found', 'Tests that reach it: none found');
   GAP = '   ';
+  HOW_ADDRESS = 'address';
+  HOW_NAMES: array[0..4] of string = ('call', HOW_ADDRESS, 'read', 'write', 'event');
+  HOW_TEXTS: array[0..4] of string = ('', 'takes its address', 'reads it', 'writes it', 'form event');
 
 function Counted(pCount: Integer; const pOne, pMany: string): string;
 begin
@@ -305,25 +305,20 @@ begin
     var Hops:= StrToIntDef(pRow.Via, 0);
     Exit(if Hops = 0 then 'directly' else Counted(Hops, 'call away', 'calls away'));
   end;
-  if pRow.How = 'call' then
-    Result:= ''
-  else if pRow.How = 'address' then
-    Result:= if pSection in CALLER_SECTIONS then 'takes its address' else 'only its address is taken'
-  else if pRow.How = 'read' then
-    Result:= 'reads it'
-  else if pRow.How = 'write' then
-    Result:= 'writes it'
-  else if pRow.How = 'event' then
-    Result:= 'form event'
-  else
-    Result:= pRow.How;
+  if (pRow.How = HOW_ADDRESS) and (pSection not in CALLER_SECTIONS) then
+    Exit('only its address is taken');
+  var At: Integer:= IndexStr(pRow.How, HOW_NAMES);
+  Result:= if At < 0 then pRow.How else HOW_TEXTS[At];
 end;
+
+{ What a row says in the tree: name, what is particular about it, and the place. }
 
 function CallViewRowText(const pRow: TCallViewRow; pSection: TCallViewSection): string;
 begin
   if pSection = csUses then
     Exit(PlaceText(pRow) + GAP + pRow.How);
-  var Parts: TArray<string>:= [HowText(pRow, pSection)];
+  var How: string:= HowText(pRow, pSection);
+  var Parts: TArray<string>:= if How = '' then nil else [How];
   if pRow.Sites > 1 then
     Parts:= Parts + [Counted(pRow.Sites, 'place', 'places')];
   if (pRow.Via <> '') and (pSection not in [csEvents, csTests]) then
@@ -332,10 +327,7 @@ begin
     Parts:= Parts + ['possible, one of several targets'];
   if pRow.Projects <> '' then
     Parts:= Parts + ['in ' + pRow.Projects];
-  var Details:= '';
-  for var Part in Parts do
-    if Part <> '' then
-      Details:= Details + (if Details = '' then '' else ', ') + Part;
+  var Details: string:= string.Join(', ', Parts);
   Result:= pRow.Name + (if Details = '' then '' else ' (' + Details + ')') + GAP + PlaceText(pRow);
 end;
 
@@ -409,7 +401,7 @@ end;
 function TCallViewNode.IsRecursive: Boolean;
 begin
   var Above:= FParent;
-  while Above <> nil do
+  while Assigned(Above) do
   begin
     if (Above.Kind = cnRow) and SameSymbol(Above.Row, FRow) then
       Exit(True);
@@ -426,16 +418,20 @@ begin
   pNode.FTotal:= pList.GetValue<Integer>('total', 0);
   var Rows:= pList.FindValue('rows');
   if Rows is TJSONArray then
+  begin
     for var Item in TJSONArray(Rows) do
     begin
       var Child:= pNode.AddChild(cnRow);
       Child.SetRow(ReadRow(Item));
       if (pNode.Section in TREE_SECTIONS) and (Child.Row.Id > 0) then
+      begin
         if Child.IsRecursive or SameSymbol(Child.Row, pSubject) then
           Child.SetText(Child.Text + GAP + '(calls itself in a circle)')
         else
           Child.FLoad:= clClosed;
+      end;
     end;
+  end;
   if pNode.FTotal > pNode.Children.Count then
     pNode.AddMessage(Format('%d more are not shown', [pNode.FTotal - pNode.Children.Count]));
   var Unbound:= pList.GetValue<Integer>('unbound', 0);
@@ -496,8 +492,10 @@ begin
     Exit('Looking up ' + (if FAsked.Kind = qkPlace then Format('%s:%d', [FileNameOf(FAsked.FileName), FAsked.Line]) else FAsked.Name) + ' ...');
   Result:= FMessage;
   for var Part in [FAgeNote, FPlaceNote, FReachNote] do
+  begin
     if Part <> '' then
       Result:= Result + (if Result = '' then '' else ' ') + Part;
+  end;
 end;
 
 procedure TCallViewSession.Queue(const pQuestion: TQuestion; pRestMs: Cardinal);
@@ -544,7 +542,7 @@ end;
 
 procedure TCallViewSession.ShowNode(pNode: TCallViewNode);
 begin
-  if (pNode = nil) or (pNode.Kind not in [cnRow, cnCandidate]) or (pNode.Row.Id <= 0) then
+  if (not Assigned(pNode)) or (pNode.Kind not in [cnRow, cnCandidate]) or (pNode.Row.Id <= 0) then
     Exit;
   var Question:= Default(TQuestion);
   Question.Kind:= qkSymbol;
@@ -603,7 +601,9 @@ begin
   if FWaiting and (pNow >= FDueAt) then
   begin
     if FEngine.Ready then
+    begin
       SendView
+    end
     else
     begin
       FDueAt:= pNow + RETRY_MS;
@@ -713,7 +713,7 @@ begin
   FSlow:= False;
   FPlaceNote:= '';
   FAgeNote:= '';
-  if pAnswer = nil then
+  if not Assigned(pAnswer) then
   begin
     ShowNothing('No answer', 'The engine did not understand the question: it is older than this view.');
     Changed(nil);
@@ -765,7 +765,9 @@ begin
   var Subject:= ReadRow(Json);
   var Stamp:= pAnswer.GetValue<string>('stamp', '');
   if not FFresh and (FSubject.Name <> '') and SameSymbol(Subject, FSubject) and (Stamp = FStamp) then
+  begin
     Exit; { the cursor moved inside the same routine: the tree stays as the user opened it }
+  end;
   FStamp:= Stamp;
   FGroup:= pAnswer.GetValue<string>('group', '');
   ShowNothing(Subject.Name + Json.GetValue<string>('signature', '') + GAP + Json.GetValue<string>('kind', '') + ', ' + PlaceText(Subject), '');
@@ -774,14 +776,20 @@ begin
   for var Section:= Low(TCallViewSection) to High(TCallViewSection) do
   begin
     var List:= if Section = csCallers then pAnswer.FindValue('callers') else pAnswer.FindValue('callees');
-    if (Section in [csCallers, csCallees]) and (List = nil) then
+    if (Section in [csCallers, csCallees]) and (not Assigned(List)) then
+    begin
       Continue; { a type has no callers, a variable calls nothing }
-    if (Section = csGroup) and ((FGroup = '') or (pAnswer.FindValue('callers') = nil)) then
+    end;
+    if (Section = csGroup) and ((FGroup = '') or not Assigned(pAnswer.FindValue('callers'))) then
+    begin
       Continue;
+    end;
     var Node:= TCallViewNode.Create(cnSection, Section, nil);
     FNodes.Add(Node);
     if Section in [csCallers, csCallees] then
+    begin
       FillNode(Node, List, FSubject)
+    end
     else if Section = csGroup then
     begin
       { reads every index of the group: asked when the user opens it }
@@ -800,16 +808,18 @@ end;
 function TCallViewSession.SectionNode(pSection: TCallViewSection): TCallViewNode;
 begin
   for var Node in FNodes do
+  begin
     if (Node.Kind = cnSection) and (Node.Section = pSection) then
       Exit(Node);
+  end;
   Result:= nil;
 end;
 
 procedure FillSection(pNode: TCallViewNode; pAnswer, pList: TJSONValue; const pSubject: TCallViewRow);
 begin
-  if pNode = nil then
+  if not Assigned(pNode) then
     Exit;
-  if (pAnswer <> nil) and (pList <> nil) then
+  if Assigned(pAnswer) and Assigned(pList) then
   begin
     FillNode(pNode, pList, pSubject);
     Exit;
@@ -843,10 +853,10 @@ begin
       begin
         FDetailId:= 0;
         for var Section in [csEvents, csTests] do
-          FillSection(SectionNode(Section), pAnswer, if pAnswer = nil then nil else pAnswer.FindValue(if Section = csEvents then 'events'
+          FillSection(SectionNode(Section), pAnswer, if not Assigned(pAnswer) then nil else pAnswer.FindValue(if Section = csEvents then 'events'
             else 'tests'), FSubject);
         FReachNote:= '';
-        if pAnswer <> nil then
+        if Assigned(pAnswer) then
         begin
           if not pAnswer.GetValue<Boolean>('testsKnown', True) then
             SectionNode(csTests).SetText('Tests that reach it: this index holds no tests');
@@ -867,7 +877,7 @@ end;
 
 procedure TCallViewSession.Expand(pNode: TCallViewNode);
 begin
-  if (pNode <> nil) and (pNode.Load = clClosed) then
+  if Assigned(pNode) and (pNode.Load = clClosed) then
   begin
     pNode.FLoad:= clLoading;
     AskLevel(pNode);
@@ -886,12 +896,14 @@ begin
     Id:= if not FEngine.Ready then 0 else FEngine.Send(if pNode.Section = csGroup then GROUP_METHOD else LEVEL_METHOD, Params, procedure(pAnswer: TJSONValue)
       begin
         FLevels.Remove(Id);
-        if (pAnswer <> nil) and not pAnswer.GetValue<Boolean>('gone', False) then
+        if Assigned(pAnswer) and not pAnswer.GetValue<Boolean>('gone', False) then
+        begin
           FillNode(pNode, pAnswer, FSubject)
+        end
         else
         begin
           pNode.FLoad:= clLoaded;
-          pNode.AddMessage(if pAnswer = nil then 'no answer' else 'The index was built again and does not know this row any more. Refresh the view.');
+          pNode.AddMessage(if not Assigned(pAnswer) then 'no answer' else 'The index was built again and does not know this row any more. Refresh the view.');
         end;
         Changed(pNode);
       end);
@@ -904,7 +916,9 @@ begin
     FLevels.Add(Id, pNode);
   end
   else
+  begin
     pNode.FLoad:= clClosed; { the next click tries again }
+  end;
 end;
 
 end.

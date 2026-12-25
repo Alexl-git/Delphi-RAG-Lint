@@ -35,6 +35,8 @@ type
     [Test] procedure Blank_IsTheRoutineAround;
     /// <summary>A called name means the called routine, not the one around it.</summary>
     [Test] procedure Call_IsTheCalledRoutine;
+    /// <summary>On an operator, a blank between two names or the dot of a call the position names nothing: the routine around.</summary>
+    [Test] procedure BetweenNames_IsTheRoutineAround;
     /// <summary>A local variable and a parameter mean the routine they are in.</summary>
     [Test] procedure Local_IsTheRoutineAround;
     /// <summary>A call through an interface is a caller of the implementing method and says through what.</summary>
@@ -111,12 +113,13 @@ const
 { 'name how sites;...' of a list }
 function RowsOf(const pAnswer: TJSONValue; const pList: string): string;
 begin
-  Result:= '';
   var Rows:= pAnswer.FindValue(if pList = '' then 'rows' else pList + '.rows');
-  if Rows = nil then
+  if not Assigned(Rows) then
     Exit('<no list>');
+  var Texts: TArray<string>:= nil;
   for var Row in TJSONArray(Rows) do
-    Result:= Result + Format('%s %s %s;', [Row.GetValue<string>('name'), Row.GetValue<string>('how'), Row.GetValue<string>('sites')]);
+    Texts:= Texts + [Format('%s %s %s;', [Row.GetValue<string>('name'), Row.GetValue<string>('how'), Row.GetValue<string>('sites')])];
+  Result:= string.Join('', Texts);
 end;
 
 function TDLTV280CallView28AnswersTest.Ask(const pMethod, pParams: string): TJSONValue;
@@ -182,6 +185,13 @@ begin
   Assert.AreEqual('uCore.Low', A.GetValue<string>('subject.name'));
   Assert.AreEqual('uCore.Middle call 2;uCore.TCircle.Draw call 1;', RowsOf(A, 'callers'));
   Assert.AreEqual(TT4s1.LineOf(FFx.Text('src\uCore.pas'), '  Low(2);'), A.GetValue<Integer>('callers.rows[0].line'), 'the first call');
+end;
+
+procedure TDLTV280CallView28AnswersTest.BetweenNames_IsTheRoutineAround;
+begin
+  Assert.AreEqual('uCore.Low', AskAt('src\uCore.pas', '  Mine := Factor;', ' :=').GetValue<string>('subject.name', '-'), 'blank');
+  Assert.AreEqual('uCore.Low', AskAt('src\uCore.pas', '  Mine := Factor;', ':=').GetValue<string>('subject.name', '-'), 'operator');
+  Assert.AreEqual('uCore.Paint', AskAt('src\uCore.pas', '  S.Draw;', '.').GetValue<string>('subject.name', '-'), 'dot');
 end;
 
 procedure TDLTV280CallView28AnswersTest.Local_IsTheRoutineAround;
@@ -314,7 +324,7 @@ begin
       TT4fRpc.JStr(FFx.Text('src\uCore.pas') + (if Edited then '// more' else ''))])), TT4fLspReq.Req(VIEW,
       Format('{"file":%s,"name":"Middle"}', [TT4fRpc.JStr(Path)]))], []);
     var A:= FAnswer.ResultOf(ID);
-    if A = nil then
+    if not Assigned(A) then
       A:= FAnswer.ResultOf(ID + 1);
     Assert.IsNotNull(A, 'not answered');
     Assert.AreEqual(Edited, A.GetValue<Boolean>('unsaved'));

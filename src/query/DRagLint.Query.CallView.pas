@@ -178,7 +178,7 @@ begin
   inherited;
 end;
 
-procedure TRowList.Add(const pKey, pName, pDb: string; pId: Int64; const pFile: string; pLine: Integer; const pHow: string; pSure: Boolean;
+procedure TRowList.Add(const pKey, pName, pDb: string; pId: Int64; const pFile: string; pLine: Integer; const pHow: string; pSure: Boolean;  // dl:ok too-many-parameters@c4c8 -- REVIEWED 2026-12-25 CALLVIEW28: the parameters are the fields of one row of the answer; a private class of this unit
   const pVia: string);
 begin
   var Sites:= 0;
@@ -260,9 +260,11 @@ begin
   begin
     var Symbols:= if pName.Contains('.') then Store.FindSymbolsByQualifiedName(pName) else Store.FindSymbolsByNameAnyCase(pName);
     for var Symbol in Symbols do
+    begin
       if Symbol.Kind not in LOCAL_KINDS then
         Result:= Result + [Placed(Symbol, Store)];
-    if Result <> nil then
+    end;
+    if Assigned(Result) then
       Exit;
   end;
 end;
@@ -281,12 +283,14 @@ end;
 function ExternalSubject(const pSubject: TCallViewSubject; const pStores: TArray<ISymbolStore>; const pQName: string): TCallViewSubject;
 begin
   for var Store in pStores do
+  begin
     if Store <> pSubject.Home then
     begin
       var Declared:= Store.FindSymbolsByQualifiedName(pQName);
-      if Declared <> nil then
+      if Assigned(Declared) then
         Exit(FoundSubject(pSubject, Declared[0], Store));
     end;
+  end;
   var Unknown:= Default(TSymbol);
   Unknown.QualifiedName:= pQName;
   Unknown.Name:= pQName.Substring(pQName.LastIndexOf('.') + 1);
@@ -318,9 +322,11 @@ begin
   Result.State:= cvsNotIndexed;
   Result.Word:= pWord;
   for var Store in pStores do
-    if (Result.Home = nil) and (Store.FindFileIdByPath(pFile) > 0) then
+  begin
+    if (not Assigned(Result.Home)) and (Store.FindFileIdByPath(pFile) > 0) then
       Result.Home:= Store;
-  if Result.Home = nil then
+  end;
+  if not Assigned(Result.Home) then
     Exit;
   if pWord = '' then
     Exit(AroundSubject(Result, pFile, pLine));
@@ -334,8 +340,8 @@ begin
 
   { 2. what the scope rules say, as the hover does; a symbol found by its name alone is no answer here }
   var At:= TTypeAtResolver.Resolve(pStores, pFile, pLine, pCol);
-  if At.HasResolved and (At.Resolved.Id > 0) and not At.OwnerTypeFallback and not At.ByNameOnly and not At.Ambiguous
-    and SameText(At.Resolved.Name, pWord) and (At.ResolvedStoreIndex >= 0) and (At.ResolvedStoreIndex <= High(pStores)) then
+  var IsCertain: Boolean:= At.HasResolved and (At.Resolved.Id > 0) and not At.OwnerTypeFallback and not At.ByNameOnly and not At.Ambiguous;
+  if IsCertain and SameText(At.Resolved.Name, pWord) and (At.ResolvedStoreIndex >= 0) and (At.ResolvedStoreIndex <= High(pStores)) then
     Exit(if At.Resolved.Kind in LOCAL_KINDS then AroundSubject(Result, pFile, pLine)
       else FoundSubject(Result, At.Resolved, pStores[At.ResolvedStoreIndex]));
 
@@ -367,6 +373,7 @@ begin
   if pDb = '' then
     Exit(ExternalSubject(Result, pStores, pQName));
   for var Store in pStores do
+  begin
     if SameText(Store.DbPath, pDb) then
     begin
       var Symbol:= Store.GetSymbolById(pId);
@@ -376,11 +383,12 @@ begin
       if Length(Named) = 1 then
         Exit(FoundSubject(Result, Named[0], Store));
     end;
+  end;
 end;
 
 procedure PlaceOf(const pFound: TCallViewSymbol; out pFile: string; out pLine: Integer);
 begin
-  pFile:= if pFound.Store = nil then '' else pFound.Store.GetFilePath(pFound.Symbol.FileId);
+  pFile:= if not Assigned(pFound.Store) then '' else pFound.Store.GetFilePath(pFound.Symbol.FileId);
   pLine:= if pFound.Symbol.ImplStartLine > 0 then pFound.Symbol.ImplStartLine else pFound.Symbol.StartLine;
 end;
 
@@ -392,7 +400,7 @@ begin
   Result:= TJSONObject.Create;
   Result.AddPair('name', pFound.Symbol.QualifiedName);
   Result.AddPair('id', TJSONNumber.Create(pFound.Symbol.Id));
-  Result.AddPair('db', if pFound.Store = nil then '' else pFound.Store.DbPath);
+  Result.AddPair('db', if not Assigned(pFound.Store) then '' else pFound.Store.DbPath);
   Result.AddPair('kind', pFound.Symbol.Kind.ToText);
   Result.AddPair('signature', pFound.Symbol.Signature);
   Result.AddPair('file', FileName);
@@ -402,7 +410,7 @@ end;
 { True when the symbol is declared in another index than the one its callers are looked for in. }
 function IsForeign(const pSubject: TCallViewSubject): Boolean;
 begin
-  Result:= (pSubject.Found.Store = nil) or (pSubject.Found.Store <> pSubject.Home);
+  Result:= (not Assigned(pSubject.Found.Store)) or (pSubject.Found.Store <> pSubject.Home);
 end;
 
 function BindingOf(const pSubject: TCallViewSubject): TUsageBinding;
@@ -476,7 +484,7 @@ end;
 { Line of every reference in a routine. }
 procedure LoadRefLines(pConn: TFDConnection; pEnclosingId: Int64; pLines: TDictionary<Int64, Integer>);
 begin
-  if pConn = nil then
+  if not Assigned(pConn) then
     Exit;
   var Q:= TFDQuery.Create(nil);
   try
@@ -525,6 +533,7 @@ begin
     Call.How:= HOW_CALL;
     Call.Sure:= True;
     for var Ref in pStore.GetUnresolvedCallsFromSymbol(pId) do
+    begin
       if Ref.ExternalTarget = '' then
         Inc(pUnbound)
       else if Ref.ExternalKind <> EXTERNAL_KIND_INTRINSIC then
@@ -533,6 +542,7 @@ begin
         Call.External:= Ref.ExternalTarget;
         Calls.Add(Call);
       end;
+    end;
     Calls.Sort(TComparer<TCallOut>.Construct(function(const pLeft, pRight: TCallOut): Integer
       begin
         Result:= pLeft.Line - pRight.Line;
@@ -554,7 +564,8 @@ begin
   var Known:= TDictionary<string, TCallViewSymbol>.Create;
   try
     var Unbound:= 0;
-    if pSubject.Found.Store <> nil then
+    if Assigned(pSubject.Found.Store) then
+    begin
       for var Call in CallsOut(pSubject.Found.Store, pSubject.Found.Symbol.Id, Unbound) do
       begin
         var Key:= if Call.TargetId > 0 then Call.TargetId.ToString else Call.External;
@@ -568,9 +579,10 @@ begin
         var FileName: string;
         var Line: Integer;
         PlaceOf(Target, FileName, Line);
-        Rows.Add(Key + '|' + Call.How, Target.Symbol.QualifiedName, if Target.Store = nil then '' else Target.Store.DbPath, Target.Symbol.Id,
+        Rows.Add(Key + '|' + Call.How, Target.Symbol.QualifiedName, if not Assigned(Target.Store) then '' else Target.Store.DbPath, Target.Symbol.Id,
           FileName, Line, Call.How, Call.Sure, '');
       end;
+    end;
     Result:= Rows.ToJson(Unbound);
   finally
     Known.Free;
@@ -583,8 +595,8 @@ begin
   Result:= TJSONObject.Create;
   Result.AddPair('state', STATE_NAMES[pSubject.State]);
   Result.AddPair('word', pSubject.Word);
-  Result.AddPair('stamp', if pSubject.Home = nil then '' else pSubject.Home.GetMetaValue(INDEXED_AT_KEY));
-  Result.AddPair('olderIndex', TJSONBool.Create((pSubject.Home <> nil)
+  Result.AddPair('stamp', if not Assigned(pSubject.Home) then '' else pSubject.Home.GetMetaValue(INDEXED_AT_KEY));
+  Result.AddPair('olderIndex', TJSONBool.Create((Assigned(pSubject.Home))
     and IsOlderIndex(StrToIntDef(pSubject.Home.GetMetaValue(SCHEMA_KEY), 0), pSubject.Home.GetMetaValue(INDEXER_FINGERPRINT_META_KEY))));
   case pSubject.State of
     cvsAmbiguous:
@@ -652,8 +664,10 @@ function WalkSeeds(const pFound: TCallViewSymbol): TArray<Int64>;
 begin
   Result:= [pFound.Symbol.Id];
   if pFound.Symbol.Kind not in ROUTINE_KINDS + VALUE_KINDS then
+  begin
     for var Member in pFound.Store.FindAllChildSymbols(pFound.Symbol.Id) do
       Result:= Result + [Member.Id];
+  end;
 end;
 
 function HopsOf(const pHops: TDictionary<Int64, Integer>): TArray<TPair<Int64, Integer>>;
@@ -716,7 +730,7 @@ begin
   FCheckedAt:= 0;
   FDbPath:= pStore.DbPath;
   FStamp:= Stamp;
-  if ConnectionOf(pStore) = nil then
+  if not Assigned(ConnectionOf(pStore)) then
     Exit;
   LoadTestMethodIds(ConnectionOf(pStore), TestIds);
   LoadHandlerNames(ConnectionOf(pStore), Handlers);
@@ -751,9 +765,11 @@ begin
       pTests.Add(Pair.Key.ToString, Symbol.QualifiedName, pStore.DbPath, Pair.Key, FileName, Line, 'test', True, Pair.Value.ToString);
     end
     else if (Symbol.Kind = skMethod) and GFacts.Handlers.ContainsKey(Symbol.Name.ToLower) then
+    begin
       for var Binding in DfmEventBindingsOf(ConnectionOf(pStore), Symbol.QualifiedName) do
         pEvents.Add(Format('%s|%d', [Binding.FilePath, Binding.Line]), Format('%s.%s.%s', [Binding.TargetRoot, Binding.ObjectName,
           Binding.PropName]), pStore.DbPath, 0, Binding.FilePath, Binding.Line, HOW_EVENT, True, Pair.Value.ToString);
+    end;
   end;
 end;
 function CallViewUses(const pSubject: TCallViewSubject): TJSONObject;
@@ -764,7 +780,7 @@ end;
 function CallViewReach(const pSubject: TCallViewSubject): TJSONObject;
 begin
   Result:= TJSONObject.Create;
-  if GFacts = nil then
+  if not Assigned(GFacts) then
     GFacts:= TIndexFacts.Create;
   GFacts.LoadFor(pSubject.Home);
   var Complete:= True;
@@ -772,7 +788,7 @@ begin
   var Tests:= TRowList.Create;
   var Reached:= TDictionary<Int64, Integer>.Create;
   try
-    if not IsForeign(pSubject) and (ConnectionOf(pSubject.Home) <> nil) then
+    if not IsForeign(pSubject) and Assigned(ConnectionOf(pSubject.Home)) then
     begin
       Complete:= WalkCallers(ConnectionOf(pSubject.Home), WalkSeeds(pSubject.Found), CALLER_WALK_DEPTH, CALL_VIEW_WALK_MAX,
         function(pId: Int64): Boolean
@@ -795,7 +811,7 @@ end;
 function CallViewFileChanged(const pStore: ISymbolStore; const pFile: string): Boolean;
 begin
   var OnDisk: Int64;
-  Result:= (pStore <> nil) and TryGetFileMTimeUnix(pFile, OnDisk) and (pStore.GetFileMTime(pStore.FindFileIdByPath(pFile)) <> OnDisk);
+  Result:= Assigned(pStore) and TryGetFileMTimeUnix(pFile, OnDisk) and (pStore.GetFileMTime(pStore.FindFileIdByPath(pFile)) <> OnDisk);
 end;
 
 initialization

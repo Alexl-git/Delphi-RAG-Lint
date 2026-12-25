@@ -54,7 +54,7 @@ end;
 
 procedure TDLCallViewServer.Restart;
 begin
-  if FClient <> nil then
+  if Assigned(FClient) then
     FClient.Stop;
   FreeAndNil(FClient);
   FRetryAt := 0;
@@ -75,12 +75,12 @@ var
 begin
   if (FEngine = '') or (FDb = '') then
     Exit(nil);
-  if (FClient <> nil) and (EngineIsHeld(SecondsLeft) or not FClient.IsAlive or FClient.IsStuck) then
+  if Assigned(FClient) and (EngineIsHeld(SecondsLeft) or not FClient.IsAlive or FClient.IsStuck) then
   begin
     Restart;
     FRetryAt := GetTickCount64 + RETRY_MS;
   end;
-  if (FClient = nil) and (GetTickCount64 >= FRetryAt) and not EngineIsHeld(SecondsLeft) then
+  if (not Assigned(FClient)) and (GetTickCount64 >= FRetryAt) and not EngineIsHeld(SecondsLeft) then
   begin
     FRetryAt := GetTickCount64 + RETRY_MS;
     FClient := TDragLintLspClient.Create;

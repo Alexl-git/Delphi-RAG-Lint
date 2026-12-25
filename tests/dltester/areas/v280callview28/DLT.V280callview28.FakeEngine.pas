@@ -27,11 +27,11 @@ type
   TFakeEngine = class(TInterfacedObject, ICallViewEngine)
   public
     /// <summary>What was sent, in order.</summary>
-    Sent: TList<TFakeQuestion>;
+    Sent: TList<TFakeQuestion>;  // dl:ok public-field@eb05 -- REVIEWED 2026-12-25 CALLVIEW28: a recorder for tests: the tests set and read it directly, there is no rule to keep
     /// <summary>What Ready answers.</summary>
-    IsReady: Boolean;
+    IsReady: Boolean;  // dl:ok public-field@7792 -- REVIEWED 2026-12-25 CALLVIEW28: a recorder for tests: the tests set and read it directly, there is no rule to keep
     /// <summary>What Serial answers.</summary>
-    Starts: Integer;
+    Starts: Integer;  // dl:ok public-field@0b7d -- REVIEWED 2026-12-25 CALLVIEW28: a recorder for tests: the tests set and read it directly, there is no rule to keep
     /// <summary>A ready engine.</summary>
     constructor Create;
     /// <summary>Frees the list.</summary>
@@ -127,6 +127,7 @@ end;
 procedure TFakeEngine.Answer(const pMethod, pJson: string);
 begin
   for var I:= Sent.Count - 1 downto 0 do
+  begin
     if Sent[I].Method.EndsWith(pMethod) then
     begin
       if Sent[I].Cancelled then
@@ -139,23 +140,28 @@ begin
       end;
       Exit;
     end;
-  raise Exception.Create('nobody asked ' + pMethod);
+  end;
+  raise EInvalidOpException.Create('nobody asked ' + pMethod);
 end;
 
 function TFakeEngine.Count(const pMethod: string): Integer;
 begin
   Result:= 0;
   for var Question in Sent do
+  begin
     if Question.Method.EndsWith(pMethod) then
       Inc(Result);
+  end;
 end;
 
 function TFakeEngine.LastParams(const pMethod: string): string;
 begin
   Result:= '';
   for var Question in Sent do
+  begin
     if Question.Method.EndsWith(pMethod) then
       Result:= Question.Params;
+  end;
 end;
 
 end.
