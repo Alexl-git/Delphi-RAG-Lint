@@ -27,8 +27,9 @@ const
   /// TT-1, REPO_SCHEMA_VERSION_HOMES) the table DL_DATASET_HOMES; version 10 (1.69, TT-RECON-ENG,
   /// REPO_SCHEMA_VERSION_PROVENANCE) the table DL_FIELD_PROVENANCE; version 11 (1.69, TT-DFM-EVENTS,
   /// REPO_SCHEMA_VERSION_VIEW_EVENTS) the table DL_GRID_VIEW_EVENTS; version 12 (1.71, REPO_SCHEMA_VERSION_ORIGINS) the table
-  /// DL_DATASET_ORIGINS and DL_FIELDS_INFO.DESTTABLE with 68 characters instead of 35.</summary>
-  REPO_SCHEMA_VERSION = 12;
+  /// DL_DATASET_ORIGINS and DL_FIELDS_INFO.DESTTABLE with 68 characters instead of 35; version 13 (2.9,
+  /// REPO_SCHEMA_VERSION_EVENT_SIDES) the table DL_EVENT_SIDES.</summary>
+  REPO_SCHEMA_VERSION = 13;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -250,6 +251,20 @@ const
   REPO_COL_FILL_UNIT = 'FILL_UNIT';
   REPO_COL_FILL_ROUTINE = 'FILL_ROUTINE';
   REPO_COL_NOTE = 'NOTE';
+  /// <summary>Schema 13 (2.9, FEV29-A): DL_EVENT_SIDES. A reader compares RepoSchemaVersion with it before it names that table;
+  /// a 12 file migrates by CREATE TABLE and by the rows the rule gives.</summary>
+  REPO_SCHEMA_VERSION_EVENT_SIDES = 13;
+  /// <summary>Name of the event side table (schema 13): one row per event with stored code -- which side runs it
+  /// (DRagLint.FieldRepo.EventSide).</summary>
+  REPO_TABLE_EVENT_SIDES = 'DL_EVENT_SIDES';
+  /// <summary>DL_EVENT_SIDES columns beside EVENT_NAME: the key (OWNER_NAME = table or form, ITEM_NAME = field or view,
+  /// SCOPE = Field, a layout type or View), the side (client, server, both), who said so (derived, set) and why.</summary>
+  REPO_COL_OWNER_NAME = 'OWNER_NAME';
+  REPO_COL_ITEM_NAME = 'ITEM_NAME';
+  REPO_COL_SCOPE = 'SCOPE';
+  REPO_COL_SIDE = 'SIDE';
+  REPO_COL_SIDE_SOURCE = 'SIDE_SOURCE';
+  REPO_COL_REASON = 'REASON';
 
 type
   /// <summary>Number of rows each data step of a migration changes.</summary>
@@ -388,7 +403,7 @@ function RepoTables: TArray<TRepoTable>;
 /// appended to DL_GRID_COLUMNS, then DL_GRID_CONTAINERS; v8 (contract C3, REPO_SCHEMA_VERSION_REGEN) = the tables of v7
 /// with the schema-8 columns appended to DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES, DL_DOMAINS,
 /// DL_CONSTRAINTS and DL_GENERATORS, then DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS and DL_ENUM_TYPES; v9 adds
-/// DL_DATASET_HOMES, v10 DL_FIELD_PROVENANCE, v11 DL_GRID_VIEW_EVENTS, v12 DL_DATASET_ORIGINS (and widens DESTTABLE).
+/// DL_DATASET_HOMES, v10 DL_FIELD_PROVENANCE, v11 DL_GRID_VIEW_EVENTS, v12 DL_DATASET_ORIGINS (and widens DESTTABLE), v13 DL_EVENT_SIDES.
 /// RepoTables is RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
 /// <param name="pVersion">1 to REPO_SCHEMA_VERSION.</param>
 /// <returns>A fresh array of table descriptions.</returns>
@@ -700,13 +715,17 @@ const
   DEST_TABLE_LEN_11 = 35; // DL_FIELDS_INFO.DESTTABLE up to schema 11; from 12 TABLE_NAME_LEN (a dataset home name)
   PATTERN_LEN = 20; // schema 12
   ROUTINE_LEN = 255;
+  { DL_EVENT_SIDES, schema 13; its key: OWNER_NAME, ITEM_NAME, SCOPE, EVENT_NAME }
+  SIDE_LEN = 10;
+  EVENT_SIDES_PK_SCOPE = 3;
+  EVENT_SIDES_PK_EVENT = 4;
   { Tables a seed or an import of the field registry never writes. }
-  SIDE_TABLES: array[0..19] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
+  SIDE_TABLES: array[0..20] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
     REPO_TABLE_DOMAINS, REPO_TABLE_CONSTRAINTS, REPO_TABLE_CONSTRAINT_COLUMNS, REPO_TABLE_GENERATORS,
     REPO_TABLE_GRID_COLUMNS, REPO_TABLE_RELATIONS, REPO_TABLE_RELATION_COLUMNS, REPO_TABLE_FIELD_INPUTS,
     REPO_TABLE_GRID_CONTAINERS, REPO_TABLE_TABLES_INFO, REPO_TABLE_INDICES, REPO_TABLE_INDEX_SEGMENTS,
     REPO_TABLE_ENUM_TYPES, REPO_TABLE_DATASET_HOMES, REPO_TABLE_FIELD_PROVENANCE,
-    REPO_TABLE_GRID_VIEW_EVENTS, REPO_TABLE_DATASET_ORIGINS);
+    REPO_TABLE_GRID_VIEW_EVENTS, REPO_TABLE_DATASET_ORIGINS, REPO_TABLE_EVENT_SIDES);
   META_SCHEMA_VERSION = 'schema_version';
   WHERE_CALC = ' WHERE "ISCALCULATED" = 1 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1)';
   WHERE_ALIGNMENT = ' WHERE "ALIGNMENT" = -2';
@@ -1024,6 +1043,19 @@ begin
     Txt(REPO_COL_NOTE)]);
 end;
 
+{ Schema 13 (2.9): which side runs a stored event. The owner is a table, or the form of a grid view event. }
+function EventSidesTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_EVENT_SIDES, '', [
+    Str(REPO_COL_OWNER_NAME, COMPONENT_NAME_LEN, True, 1),
+    Str(REPO_COL_ITEM_NAME, COMPONENT_NAME_LEN, True, 2),
+    Str(REPO_COL_SCOPE, IDENT_LEN, True, EVENT_SIDES_PK_SCOPE),
+    Str(REPO_COL_EVENT_NAME, IDENT_LEN, True, EVENT_SIDES_PK_EVENT),
+    Str(REPO_COL_SIDE, SIDE_LEN, True),
+    Str(REPO_COL_SIDE_SOURCE, SIDE_LEN, True),
+    Str(REPO_COL_REASON, ROUTINE_LEN)]);
+end;
+
 function LayoutEventsTable: TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_LAYOUT_EVENTS, '', [
@@ -1146,6 +1178,8 @@ begin
     Result := Result + [GridViewEventsTable];
   if pVersion >= REPO_SCHEMA_VERSION_ORIGINS then
     Result := Result + [DatasetOriginsTable];
+  if pVersion >= REPO_SCHEMA_VERSION_EVENT_SIDES then
+    Result := Result + [EventSidesTable];
 end;
 
 function RepoTables: TArray<TRepoTable>;

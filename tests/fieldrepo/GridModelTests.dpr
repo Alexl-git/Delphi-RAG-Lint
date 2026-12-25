@@ -38,6 +38,7 @@ uses
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.TextBackup in '..\..\src\sql\DRagLint.FieldRepo.TextBackup.pas',
   DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.FieldRepo.EventSide in '..\..\src\sql\DRagLint.FieldRepo.EventSide.pas',
   DRagLint.FieldRepo.Migrate in '..\..\src\sql\DRagLint.FieldRepo.Migrate.pas',
   DRagLint.FieldRepo.GridModel in '..\..\src\sql\DRagLint.FieldRepo.GridModel.pas';
 
@@ -193,13 +194,13 @@ begin
   end;
   vRes := MigrateRepository(vPath, False);
   Check('M2 v5 -> v7 dry run plan: the schema-6 and schema-7 columns in two tables, the schema-7 CREATE', vRes.Plan =
-    Pin12('v5 -> v7: add DL_FIELDS_INFO.UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, ' +
+    Pin13('v5 -> v7: add DL_FIELDS_INFO.UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, ' +
     'create DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, user_version 7'), vRes.Plan);
   vRes := MigrateRepository(vPath, True);
   Check('M3 v5 -> v7 apply', vRes.Applied);
   vConn := OpenRepository(vPath, False);
   try
-    Check('M4 migrated: user_version 12, DL_META 12', (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and (GetRepoMeta(vConn, 'schema_version') = IntToStr(REPO_SCHEMA_VERSION)));
+    Check('M4 migrated: user_version 13, DL_META 13', (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and (GetRepoMeta(vConn, 'schema_version') = IntToStr(REPO_SCHEMA_VERSION)));
     var vCols := LoadGridColumns(vConn, FORM, '');
     var vEntries := LoadUnboundEntries(vConn, TABLE);
     Check('M5 the pre-6 rows read: view class TcxGridDBTableView, NULL UNBOUND_KIND = graphic, column unbound graphic',
@@ -371,7 +372,7 @@ begin
     vConn.Free;
   end;
   vText := TFile.ReadAllText(vPath + '.txt');
-  Check('B1 the backup is #DLREPO 12 and holds the new cells', vText.StartsWith('#DLREPO 12') and vText.Contains('CAPTION=Qty') and
+  Check('B1 the backup is #DLREPO 13 and holds the new cells', vText.StartsWith('#DLREPO 13') and vText.Contains('CAPTION=Qty') and
     vText.Contains('WIDTH=70') and vText.Contains('UNBOUND_KIND=text') and vText.Contains('VIEW_CLASS=TcxGridDBTableView'));
   vRestored := NewPath;
   CreateRepository(vRestored, REPO_SCHEMA_VERSION);

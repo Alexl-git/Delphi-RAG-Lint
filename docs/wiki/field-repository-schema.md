@@ -1,13 +1,13 @@
-# Field repository schema (schema 12)
+# Field repository schema (schema 13)
 
 Reference for the SQLite file of the field repository (`repo init` creates it; default `<project folder>\_DL-REPO\<project base name>.dlrepo`, or the file named with `--repo`; path resolution in [[field-repository]]). The layout is internal: read and write it with the `repo` verbs (CLI or MCP), not with your own SQL. What drag-lint promises about it and what it does not is in the Stability section of the README; this page only describes what is there. The same page for the project index database is [[Index-DB-Schema]]. How the verbs use the tables is in [[field-repository]].
 
-* **Version.** `PRAGMA user_version` and `DL_META.schema_version` hold the schema number, 12 in 2.0 (`REPO_SCHEMA_VERSION` in `src\sql\DRagLint.FieldRepo.Schema.pas`). `repo migrate` raises an older file step by step (`repo migrate`; without `--apply` it prints the plan). The oldest file the engine opens is schema 1. `SQLite application_id` is `DLFR`.
-* **What each version added.** 2 (1.53): `DL_FIELDS_INFO.CALC_BODY`, `DL_LAYOUT_EVENTS`, `DL_EXCEPTIONS` and the schema-fact tables. 3 (1.54): the event columns of `DL_FIELDS_INFO` and `DL_GRID_COLUMNS`. 4 (1.55): `DL_RELATIONS`, `DL_RELATION_COLUMNS`, `DL_FIELD_INPUTS`. 5 (1.56): editor and note columns. 6 (1.60): grid column caption, width, events, view class. 7 (1.61): `DL_GRID_CONTAINERS` and the layout columns. 8 (1.63): the regeneration facts (`DL_DOMAINS`, `DL_CONSTRAINTS`, ..., the schema-8 columns of `DL_FIELDS_INFO`). 9 (1.67): `DL_DATASET_HOMES`. 10 (1.69): `DL_FIELD_PROVENANCE`. 11 (1.69): `DL_GRID_VIEW_EVENTS`. 12 (2.0): `DL_DATASET_ORIGINS` and `DL_FIELDS_INFO.DESTTABLE` widened from 35 to 68 characters.
+* **Version.** `PRAGMA user_version` and `DL_META.schema_version` hold the schema number, 13 in 2.9 (`REPO_SCHEMA_VERSION` in `src\sql\DRagLint.FieldRepo.Schema.pas`). `repo migrate` raises an older file step by step (`repo migrate`; without `--apply` it prints the plan). The oldest file the engine opens is schema 1. `SQLite application_id` is `DLFR`.
+* **What each version added.** 2 (1.53): `DL_FIELDS_INFO.CALC_BODY`, `DL_LAYOUT_EVENTS`, `DL_EXCEPTIONS` and the schema-fact tables. 3 (1.54): the event columns of `DL_FIELDS_INFO` and `DL_GRID_COLUMNS`. 4 (1.55): `DL_RELATIONS`, `DL_RELATION_COLUMNS`, `DL_FIELD_INPUTS`. 5 (1.56): editor and note columns. 6 (1.60): grid column caption, width, events, view class. 7 (1.61): `DL_GRID_CONTAINERS` and the layout columns. 8 (1.63): the regeneration facts (`DL_DOMAINS`, `DL_CONSTRAINTS`, ..., the schema-8 columns of `DL_FIELDS_INFO`). 9 (1.67): `DL_DATASET_HOMES`. 10 (1.69): `DL_FIELD_PROVENANCE`. 11 (1.69): `DL_GRID_VIEW_EVENTS`. 12 (2.0): `DL_DATASET_ORIGINS` and `DL_FIELDS_INFO.DESTTABLE` widened from 35 to 68 characters. 13 (2.9): `DL_EVENT_SIDES`.
 * **Types.** TEXT columns hold UTF-8 text of any length; `VARCHAR(n)` is a TEXT with a length check (a longer value is refused); BOOLEAN is 0 / 1. Key columns are NOT NULL; `NULL` in any other column means "not stated". Names of tables and columns of the described database (Firebird) are stored in capitals.
 * **Who fills what.** `repo init` creates every table empty. `repo import-fb`, `repo seed-fb` and `repo refresh-schema` fill the Firebird side (`DL_FIELDS_INFO`, `DL_DATASETS_INFO`, `DL_ERROR_MESSAGES`, `DL_ENUMVALUES` and the schema-8 tables). `repo read-dfm` and `repo read-grid` fill the form side (`DL_GRID_COLUMNS`, `DL_GRID_CONTAINERS`, `DL_GRID_VIEW_EVENTS`, `DL_LAYOUT_EVENTS`, `DL_FIELD_INPUTS`, `DL_RELATIONS`, `DL_DATASET_HOMES`, `DL_DATASET_ORIGINS`). `repo reconcile --apply` writes `DL_FIELD_PROVENANCE`. `DL_EXCEPTIONS` rows are the lint exceptions described in [[field-repository]] (Lint exceptions). `DL_META` is written by every verb that stamps the file.
 
-Tables, 24 in all. Every row below is `column | type | meaning`; the key of the table is named under its heading.
+Tables, 25 in all. Every row below is `column | type | meaning`; the key of the table is named under its heading.
 
 ### DL_META
 Key: `META_KEY`. Key / value facts about the file.
@@ -373,6 +373,19 @@ Key: `(HOME_NAME, POSITION)`. One row per place that fills a dataset home (schem
 | FILL_UNIT | VARCHAR(255) | unit of the routine that fills it |
 | FILL_ROUTINE | VARCHAR(255) | the routine that fills it |
 | NOTE | TEXT | why the source is unknown, or which caller or other dataset it was traced through |
+
+### DL_EVENT_SIDES
+Key: `(OWNER_NAME, ITEM_NAME, SCOPE, EVENT_NAME)`. One row per stored event: which side runs it (schema 13, [[repo-event-side]]). A `derived` row can be older than the event.
+
+| column | type | meaning |
+|---|---|---|
+| OWNER_NAME | VARCHAR(128) | the table; for a grid view event the form |
+| ITEM_NAME | VARCHAR(128) | the field; for a grid view event the view |
+| SCOPE | VARCHAR(63) | `Field`, the layout type of a `DL_LAYOUT_EVENTS` row, or `View` |
+| EVENT_NAME | VARCHAR(63) | the event; `OnCalcFields` for `CALC_BODY` |
+| SIDE | VARCHAR(10) | `client`, `server` or `both` |
+| SIDE_SOURCE | VARCHAR(10) | `derived` (by the rule) or `set` (by hand) |
+| REASON | VARCHAR(255) | why the rule gave this side; empty for a side set by hand |
 
 ### DL_FIELD_PROVENANCE
 Key: `(TABLE_NAME, FIELD_NAME, PROPERTY)`. One row per reconciled field property: the winner `repo reconcile --apply` wrote, where it came from and who decided (schema 10). A row makes the repository the source of that property.

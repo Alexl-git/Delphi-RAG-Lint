@@ -192,7 +192,7 @@ begin
     and vTabs[6].FindColumn('REASON', vCol) and vCol.NotNull and (vCol.PkOrder = 0));
   Check('12f RepoTablesFor(1) keeps 40 columns without CALC_BODY (positive control against 12c)',
     (Length(RepoTablesFor(1)[1].Columns) = 40) and not RepoTablesFor(1)[1].FindColumn('CALC_BODY', vCol));
-  Check('12g RepoTablesFor(13) raises ERepoError (1.71: the range ends at 12, LOOKUPCACHE)', RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
+  Check('12g RepoTablesFor(14) raises ERepoError (2.9: the range ends at 13, FEV29-A)', RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
   Check('12g2 schema 9 adds exactly DL_DATASET_HOMES, last; schema 8 has no such table (1.67, TT-1)',
     (Length(RepoTablesFor(9)) = Length(RepoTablesFor(8)) + 1) and (RepoTablesFor(9)[High(RepoTablesFor(9))].Name = 'DL_DATASET_HOMES')
     and (RepoTablesFor(8)[High(RepoTablesFor(8))].Name = 'DL_ENUM_TYPES'));
@@ -205,6 +205,8 @@ begin
     (Length(RepoTablesFor(12)) = Length(RepoTablesFor(11)) + 1) and (RepoTablesFor(12)[High(RepoTablesFor(12))].Name = 'DL_DATASET_ORIGINS')
     and RepoTablesFor(11)[1].FindColumn('DESTTABLE', vCol) and (vCol.MaxLen = 35) and RepoTablesFor(12)[1].FindColumn('DESTTABLE', vCol)
     and (vCol.MaxLen = 68));
+  Check('12g6 schema 13 adds exactly DL_EVENT_SIDES, last; schema 12 has no such table (2.9, FEV29-A)',
+    (Length(RepoTablesFor(13)) = Length(RepoTablesFor(12)) + 1) and (RepoTablesFor(13)[High(RepoTablesFor(13))].Name = 'DL_EVENT_SIDES'));
   Check('12h FindRepoTable finds a schema-2 table', FindRepoTable('dl_exceptions', vTab));
 
   vFile := NewPath('v2new');
@@ -231,7 +233,7 @@ begin
   finally
     vV1.Free;
   end;
-  Check('14e CreateRepository version 13 raises ERepoError (1.71: schema 12 = LOOKUPCACHE is the last defined)',
+  Check('14e CreateRepository version 14 raises ERepoError (2.9: schema 13 = FEV29-A is the last defined)',
     RaisedClass(procedure begin CreateRepository(NewPath('v13'), REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
 
   vRaw := RawConn(vFile, 'ReadWrite');
