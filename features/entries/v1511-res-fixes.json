@@ -10,7 +10,7 @@
   "help": {
     "what": "The resolve pass of `drag-lint index` now binds three more kinds of library reference: bare reads of library variables (`Application`), paren-less calls of library functions, and members called on a library function's result (`Printer.Canvas`). `refs.external_kind` marks a read as parenless-call or proc-value, and `drag-lint usages` shows the library target.",
     "when": "Read it when `usages` shows a library name such as Application as name-only, or when a paren-less call of a library function is missing from caller or purity answers.",
-    "example": "```text\ndrag-lint index --project App.dproj --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite\ndrag-lint usages --name Application --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win32-D13.sqlite --json\n```\n\nThe usages now carry an external target instead of staying name-only.",
+    "example": "```text\ndrag-lint index --project App.dproj --db _D-RAG\\App.sqlite --library-db C:\\drag-lint-index\\library-Win32-D13.sqlite\ndrag-lint usages --name Application --db _D-RAG\\App.sqlite --library-db C:\\drag-lint-index\\library-Win32-D13.sqlite --json\n```\n\nThe usages now carry an external target instead of staying name-only.",
     "flags": "--library-db names the platform library the bindings come from (without it the library names stay unbound); --db the project index; usages: --json, --scope, --limit."
   },
   "wikiPage": "library-first-resolve",

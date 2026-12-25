@@ -136,8 +136,8 @@
       "properties": {
         "dragLint.engineSource": {
           "type": "string",
-          "default": "C:\\Projects\\Delphi-RAG-lint\\third_party\\dll-win64\\drag-lint.exe",
-          "markdownDescription": "The deployed engine this extension MIRRORS FROM -- the same binary the Delphi IDE loads. VS Code does not run it directly (see `#dragLint.engineUpdate#`); it copies it, because a running language server holds an execute lock on its own image, and that lock is what makes `build_draglint_win64.bat` fail to stage a fresh build."
+          "default": "",
+          "markdownDescription": "Empty = the engine that drag-lint-setup installed; otherwise the full path of a `drag-lint.exe`. The deployed engine this extension MIRRORS FROM -- the same binary the Delphi IDE loads. VS Code does not run it directly (see `#dragLint.engineUpdate#`); it copies it, because a running language server holds an execute lock on its own image, and that lock is what makes `build_draglint_win64.bat` fail to stage a fresh build."
         },
         "dragLint.engineUpdate": {
           "type": "string",

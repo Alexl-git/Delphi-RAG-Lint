@@ -601,7 +601,7 @@ why the vendor reFind books live in `convrules\vendor\` and contribute nothing.
 A clean corpus reports:
 
 ```
-12 conversion(s) catalogued from C:\Projects\Delphi-RAG-lint\convrules\.
+12 conversion(s) catalogued from C:\drag-lint\convrules\.
 ```
 
 and a corpus with the same type ruled twice reports both sites and the remedy:

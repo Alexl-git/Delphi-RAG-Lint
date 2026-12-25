@@ -13,11 +13,9 @@ indexes the CLI and the Delphi IDE plugin use.
 
 ## Requirements
 
-A built drag-lint engine on the machine. By default the extension mirrors from:
-
-```
-C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe
-```
+The drag-lint engine on the machine. By default the extension uses the one that
+`drag-lint-setup` installed. For an engine from a zip or from a source checkout, set
+`dragLint.engineSource` to the full path of its `drag-lint.exe`.
 
 Databases are auto-selected from the `drag-lint.json` manifest beside that exe,
 so the extension follows whatever the manifest currently says -- including
@@ -53,7 +51,7 @@ rebuild, the copy is stale until you reload the window** or run
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `dragLint.engineSource` | the deployed `drag-lint.exe` | The binary the private copy MIRRORS FROM |
+| `dragLint.engineSource` | empty: the engine of the setup | The binary the private copy MIRRORS FROM |
 | `dragLint.engineUpdate` | `onActivate` | When the copy is refreshed: `onActivate`, `manual`, or `off` |
 | `dragLint.engineStaleAction` | `notify` | What to do when a newer deployed engine exists: `notify` (notice + button, never swaps) or `auto` (opt-in, see below) |
 | `dragLint.engineUpdateIdleMinutes` | `5` | Idle minutes before `auto` may swap |

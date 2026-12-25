@@ -32,7 +32,7 @@
 	.an invented caption is absent
 	.and they are not main-menu captions (-ExcludeDialogButtons)
 	.both harvests are non-trivial (verbs >= 20, captions >= 40)
-	.dialog buttons harvested apart (Fix)
+	.dialog buttons harvested apart (OK, Fix, Cancel)
 	.docs-sync exemptions TSV carries verb rows (control: fails when a verb row is missing)
 	.docs-sync no longer defines its own Get-CaptionKey
 	.docs-sync uses the shared harvest

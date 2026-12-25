@@ -1447,7 +1447,8 @@ begin
     Mark:= '"' + Mark + '"';
     Before:= JsonDocText(AEnvelope, JSON_INDENT);
     At:= Pos(Mark, Before);
-    Assert(At > 0, 'the rows mark is missing from the JSON envelope');
+    { no Assert: the compiler would put the path of this file into the program }
+    if At <= 0 then raise EAssertionFailed.Create('the rows mark is missing from the JSON envelope');
     After:= Copy(Before, At + Length(Mark), MaxInt);
     SetLength(Before, At - 1);
   end
