@@ -125,6 +125,9 @@ The runner evaluates these standard tree-sitter predicates:
 | `#not-test-double? @defProc` | **drag-lint's own (2.6):** false for a method in test code (DUnitX / DUnit in `uses`, or a `Test` / `Tests` folder) that is virtual / override or whose class lists an interface. |
 | `#not-conditional-body? @cap` | **drag-lint's own (2.6):** false when the text of the node, before inactive branches are blanked, holds `{$IF..}`. |
 | `#not-normal-inherited? @inherited` | **drag-lint's own (2.6):** false in a message method, a parameterless constructor, and an event handler of a unit that links a `.dfm`. |
+| `#not-fixed-length-loop? @assign` | **drag-lint's own (2.7):** false when the source fixes how often every loop around the assignment runs: an array constant of the unit, a bracket list, or two numbers at most 64 apart. |
+| `#not-test-tally? @assign` | **drag-lint's own (2.7):** false in test code (as `#not-test-double?`) when the assignment stands under an `if` of its loop: the list of failed items. |
+| `#not-test-program? @decl` | **drag-lint's own (2.7):** false in a program with `{$APPTYPE CONSOLE}` whose name begins or ends with the word Test or Tests. |
 
 **Escaping in `#match?` regexes.** A backslash escape does not reliably survive the engine's predicate handling, so write a metacharacter as a one-member class instead: `[$]` for a dollar sign, `[[]` for `[` and `[]]` for `]` (see `rules\mixed-case-hex.scm`). A literal dot is `[.]`; `\\.` also works inside the `.scm` string, as in `ifthen-both-branches.scm`. A `.scm` string keeps only the escapes `\n \r \t \0 \\ \"`; any other `\w`, `\s`, `\d`, `\.` loses its backslash (the regex sees `w`), so write `\\w`. The loader warns on stderr (`RULE-LOAD-WARN <file>:<line>: rule "<id>": string escape ...`) for such an escape and for a `#match?` / `#declared-type?` regex that does not compile; a warned rule is dead or looser than written.
 

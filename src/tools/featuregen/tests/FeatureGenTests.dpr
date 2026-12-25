@@ -867,7 +867,7 @@ begin
 end;
 
 { An experimental entry may have no since: the site builds, its leaf has no since line, and What's new (grouped by version) leaves it out. }
-procedure TestEntryWithoutSince;  // dl:ok dpr-declares-routine@1cd6 -- REVIEWED 2026-12-20: every test of this runner is a routine of the program file
+procedure TestEntryWithoutSince;
 var
   lRepo, lOut, lMsg, lLeaf, lNew: string;
 begin
@@ -4684,7 +4684,7 @@ end;
 
 { CachedRegEx (lane 1.69 FGTEST-HANG): the options are part of the key, a cached pattern answers like a fresh one
   on a second subject, and a pattern that does not compile raises on every use (never a cached silent no-match). }
-procedure TestRegexCache;  // dl:ok dpr-declares-routine@cf21 -- REVIEWED 2026-12-13: every test of this runner is a routine of the program file
+procedure TestRegexCache;
 var
   lRaised: Integer;
   i: Integer;

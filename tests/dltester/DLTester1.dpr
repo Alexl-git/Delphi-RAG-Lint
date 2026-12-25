@@ -1093,6 +1093,8 @@ uses
   DLT.Area.V260regexgrp26 in 'areas\v260regexgrp26\DLT.Area.V260regexgrp26.pas',
   DLT.V260regexgrp26.Groups in 'areas\v260regexgrp26\DLT.V260regexgrp26.Groups.pas',
   DLT.Area.V260newrule263 in 'areas\v260newrule263\DLT.Area.V260newrule263.pas',
+  DLT.Area.V270fpharv27a in 'areas\v270fpharv27a\DLT.Area.V270fpharv27a.pas',
+  DLT.V270fpharv27a.Rules in 'areas\v270fpharv27a\DLT.V270fpharv27a.Rules.pas',
   DLT.V260newrule263.Rules in 'areas\v260newrule263\DLT.V260newrule263.Rules.pas',
   DLT.Area.V260ifacecycleqname26 in 'areas\v260ifacecycleqname26\DLT.Area.V260ifacecycleqname26.pas',
   DLT.V260ifacecycleqname26.Cycle in 'areas\v260ifacecycleqname26\DLT.V260ifacecycleqname26.Cycle.pas',

@@ -1117,6 +1117,65 @@ begin
   end;
 end;
 
+{ FPHARV27-A (2.7): a routine handed over as an ARGUMENT and run by the callee raises through ASym like a direct
+  call: RunLive(Rec, Script), whose body calls its parameter. The walk above follows calls only, so the documented
+  exception of Script read as never raised. Accepted when all three are on record: ASym takes the address of the
+  routine; that name stands in the argument list of a call, not right of an assignment (an event handler raises
+  later, to somebody else); and a routine ASym calls at or before that line calls a parameter of its own. The routine
+  itself is then asked as any other callee is: its contract, its own raises, its callees. }
+function CallbackArgumentRaises(const AStore: ISymbolStore; const ASym: TSymbol; const ATypeName: string): Boolean;
+
+  { the last character before column ACol of line ALine that is no blank; #0 at the start of the file }
+  function CharBefore(const ALines: TArray<string>; ALine, ACol: Integer): Char;
+  begin
+    var Head: string:= TrimRight(Copy(ALines[ALine - 1], 1, ACol - 1));
+    var Row: Integer:= ALine - 1;
+    while (Head = '') and (Row > 0) do
+    begin
+      Dec(Row);
+      Head:= TrimRight(ALines[Row]);
+    end;
+    Result:= if Head = '' then #0 else Head[Length(Head)];
+  end;
+
+  { True when the body of ACallee calls one of its own parameters }
+  function RunsAParameter(ACallee: Int64): Boolean;
+  begin
+    Result:= False;
+    for var R: TReference in UnresolvedCallsOf(AStore, ACallee) do
+      if AStore.FindChildSymbolByName(ACallee, R.NameText).Kind = skParam then Exit(True);
+  end;
+
+begin
+  Result:= False;
+  var Edges: TArray<TCallEdge>:= AStore.GetCallEdgesFromSymbol(ASym.Id);
+  var Runs: Boolean:= False;
+  for var E: TCallEdge in CallEdgesOnly(Edges) do
+    if (E.TargetSymbolId > 0) and RunsAParameter(E.TargetSymbolId) then
+    begin
+      Runs:= True;
+      Break;
+    end;
+  if not Runs then Exit;
+  var BodyFile: Int64:= if ASym.ImplFileId > 0 then ASym.ImplFileId else ASym.FileId;
+  var Lines: TArray<string>:= FileLinesCached(AStore.GetFilePath(BodyFile));
+  for var E: TCallEdge in Edges do
+  begin
+    if (E.EdgeKind <> CALL_EDGE_KIND_ADDRESS) or (E.TargetSymbolId <= 0) then Continue;
+    var Target: TSymbol:= SymbolOf(AStore, E.TargetSymbolId);
+    for var R: TReference in AStore.FindRefsNamingInFiles([BodyFile], [LowerCase(Target.Name)]) do
+    begin
+      if (R.EnclosingSymbolId <> ASym.Id) or not InRange(R.StartLine, 1, Length(Lines)) then Continue;
+      if not CharInSet(CharBefore(Lines, R.StartLine, R.StartCol), ['(', ',']) then Continue;
+      if CalleeContractDeclares(AStore, Target.Id, ATypeName) then Exit(True);
+      if NamesClass(TDocFactsBuilder.MineRaises(AStore, Target), ATypeName) then Exit(True);
+      var Inner: TArray<TCallEdge>:= nil;
+      var Loaded: Boolean:= False;
+      if CalleeRaisesType(AStore, Target, ATypeName, Inner, Loaded) then Exit(True);
+    end;
+  end;
+end;
+
 { C9 (1.44): a call into the RTL has no call_edges row, so the walk above never
   sees it, and `Ini.WriteString` read as "never raises EIniFileException" while
   TIniFile.WriteString raises exactly that. The library index holds the body.
@@ -2323,6 +2382,8 @@ begin
           end;
         if (not Raised)
           and CalleeRaisesType(AStore, ASym, DE.TypeName, XEdges, XEdgesLoaded) then
+          Raised:= True;
+        if (not Raised) and CallbackArgumentRaises(AStore, ASym, DE.TypeName) then
           Raised:= True;
         if not Raised then
         begin
