@@ -768,7 +768,7 @@
     "version": "2.4.0"
   },
   "features/json-stdout.md": {
-    "hash": "13ada23e7cd7a504760aca4f391115428e11dff7f9bccdc317d75eae4c1c59b2",
+    "hash": "1237c643421d0372c1851150eaccc97cc1806bbcf7df4e617a71785208fd974d",
     "version": "2.7.0"
   },
   "features/lazy-init.md": {
