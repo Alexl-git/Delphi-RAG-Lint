@@ -61,6 +61,7 @@ implementation
 
 uses
   System.Classes
+  , System.RegularExpressions
   , System.StrUtils
   , TreeSitter
   , DRagLint.Core.Interfaces
@@ -905,6 +906,9 @@ begin
       if Locals = nil then Locals:= LocalTypes(ARoutine);
       S:= OperandType(ARoutine, Args.NamedChild(0), Locals);
       if (S = '') or (S = T) or (S = 'tobject') or (TypeKind(S) <> 1) then Continue;
+      { 2.8 PREC28-B: in a class helper Self is the object of the helped class, the helper itself is no ancestor of it }
+      if SameText(Trim(NodeStr(Args.NamedChild(0))), 'Self')
+         and TRegEx.IsMatch(TEncoding.UTF8.GetString(FSrc), '\b' + S + '\b\s*=\s*class\s+helper\b', [roIgnoreCase]) then Continue;
       if (Related(S, T) <> 0) or (Related(T, S) <> 0) then Continue;
       if IsHackOf(T, S) or IsHackOf(S, T) then Continue;
       if IsGuardedByIs(N, Args.NamedChild(0), T) then Continue;

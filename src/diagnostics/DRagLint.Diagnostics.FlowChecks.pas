@@ -1065,11 +1065,16 @@ begin
   begin
     if Store = nil then Continue;
     Syms:= Store.FindSymbolsByExactName(Head);
-    if Length(Syms) = 0 then Continue;
-    Result:= False;
+    { 2.8 PREC28-B: a parameter or a field spelled like the type says nothing about the type; `Buf := TBytes.Create(1, 2)` makes
+      a dynamic array }
+    var Known: Boolean:= False;
     for S in Syms do
-      if S.Kind in [skInterface, skRecord] then Result:= True;
-    Exit;
+    begin
+      Known:= Known or (S.Kind in [skInterface, skRecord, skClass, skTypeAlias, skEnum]);
+      Result:= Result or (S.Kind in [skInterface, skRecord])
+        or ((S.Kind = skTypeAlias) and TRegEx.IsMatch(S.Signature, '^\s*(array\b|TArray\s*<)', [roIgnoreCase]));
+    end;
+    if Known then Exit;
   end;
 
   { Fallback: RTL/third-party value types the index does not cover, plus the
@@ -2914,6 +2919,53 @@ begin
   Nm    := LowerCase(Trim(AName));
   if Nm <> '' then Walk(AProc);
   Result := Found;
+end;
+
+{ 2.8 PREC28-B: `X := nil; case K of 1: X := TA.Create; 2: X := TB.Create end; if X <> nil then List.Add(X)`. The object
+  leaves the routine whenever there is one; the path past the test has none. The test must stand below the creation in a
+  statement list that also holds the creation, and its then arm must free the object, store it or hand it to a call. }
+function HandedOverWhenAssigned(const AProc: TTSNode; const AName: string; const ASrc: TBytes; ACreateLine: Integer): Boolean;
+
+  function IsName(const N: TTSNode): Boolean;
+  begin
+    Result := (N.NodeType = 'identifier') and SameText(NodeStr(N, ASrc), AName);
+  end;
+
+  function LetsGo(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType = 'assignment' then Exit(IsName(N.ChildByField('rhs')));
+    if N.NodeType = 'exprDot' then Exit(IsName(N.ChildByField('lhs')) and SameText(NodeStr(N.ChildByField('rhs'), ASrc), 'Free'));
+    if N.NodeType = 'exprCall' then
+    begin
+      var Args: TTSNode := N.ChildByField('args');
+      if not Args.IsNull then
+        for var K: Integer := 0 to Args.NamedChildCount - 1 do
+          if IsName(Args.NamedChild(K)) then Exit(True);
+    end;
+    Result := False;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if LetsGo(N.NamedChild(K)) then Exit(True);
+  end;
+
+  function TestsAndGoes(const AIf: TTSNode): Boolean;
+  begin
+    var Cond: string := LowerCase(NodeStr(AIf.ChildByField('condition'), ASrc)).Replace(' ', '');
+    var Nm: string := LowerCase(AName);
+    Result := ((Cond = Nm + '<>nil') or (Cond = 'assigned(' + Nm + ')'))
+      and (Integer(AIf.StartPoint.Row) + 1 > ACreateLine) and (Integer(AIf.Parent.StartPoint.Row) + 1 <= ACreateLine)
+      and LetsGo(AIf.ChildByField('then'));
+  end;
+
+  function Walk(const N: TTSNode): Boolean;
+  begin
+    if ((N.NodeType = 'if') or (N.NodeType = 'ifElse')) and TestsAndGoes(N) then Exit(True);
+    Result := False;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if Walk(N.NamedChild(K)) then Exit(True);
+  end;
+
+begin
+  Result := Walk(AProc);
 end;
 
 { True when the routine hands local AName to a DOCUMENTED OWNING ADDER of the
@@ -7848,6 +7900,7 @@ var
                and not FreedInFinallyBlock(AProc, Vars.Get(I).Name, PF.Src, OwnsOracle)
                { handed to a documented owning JSON adder -- see HandedToJsonOwner }
                and not HandedToJsonOwner(AProc, Vars, Vars.Get(I).Name, PF.Src)
+               and not HandedOverWhenAssigned(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
                { its only open path is the exception before a hand-over that always disposes of it }
                and not OpenOnlyBeforeTransferringTry(Cfg, Vars, I, EscAna, NamedProcsOf(PF.Tree.RootNode, PF.Src), PF.Src) then
               Emit('object-leak', 'info',

@@ -92,6 +92,7 @@ type
     FStore   : ISymbolStore;
     FLib     : ISymbolStore;
     FFileId  : Int64;
+    FTexts   : TDictionary<string, string>; { path -> text, see UnitText }
     FFindings: TList<TLintFinding>;
     FClasses : TObjectDictionary<string, TExcClassInfo>;
     FWants   : TFunc<string, Boolean>;
@@ -718,6 +719,8 @@ type
     /// <param name="AKind">skConstructor or skDestructor.</param>
     /// <param name="AHook">AfterConstruction or BeforeDestruction to ask for that method instead; '' otherwise.</param>
     /// <returns>1 yes, 0 no (the chain ends in TObject), -1 an ancestor is not indexed.</returns>
+    { the text of a file of AStore, read once for the run; '' when it cannot be read }
+    function UnitText(const AStore: ISymbolStore; AFileId: Int64): string;
     function StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
     /// <summary>Does class AName (project index first, then the library) or a class above it declare one?</summary>
     /// <param name="AName">Class name, any case, without generic arguments.</param>
@@ -809,6 +812,7 @@ implementation
 uses
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , DRagLint.Diagnostics.AstChecks { TAstChecker.CheckMissingInherited }
+  , System.IOUtils
   , System.RegularExpressions
   , System.StrUtils
   ;
@@ -875,10 +879,12 @@ begin
   FWants   := AWants;
   FFindings:= TList<TLintFinding>.Create;
   FClasses := TObjectDictionary<string, TExcClassInfo>.Create([doOwnsValues]);
+  FTexts   := TDictionary<string, string>.Create;
 end;
 
 destructor TExcRun.Destroy;
 begin
+  FTexts.Free;
   FClasses.Free;
   FFindings.Free;
   inherited Destroy;
@@ -1793,13 +1799,34 @@ begin
     'warning');
 end;
 
+{ 2.8 PREC28-B: every body AText holds for AClass.AName does nothing (`begin end`, or only `inherited`): a descendant that does
+  not call it skips nothing. }
+function HasEmptyBody(const AText, AClass, AName: string): Boolean;
+const
+  BLANK = '(?:\s|//[^\n]*|\{[^}]*\})*';
+begin
+  var Head: string:= '^[ \t]*(?:constructor|destructor)\s+' + TRegEx.Escape(AClass) + '(?:<[^>]*>)?\.' + TRegEx.Escape(AName) + '\b';
+  var Bodies: Integer:= TRegEx.Matches(AText, Head, [roIgnoreCase, roMultiLine]).Count;
+  Result:= (Bodies > 0) and (Bodies = TRegEx.Matches(AText, Head + '\s*(?:\([^)]*\))?\s*;' + BLANK + 'begin' + BLANK
+    + '(?:inherited\b[^;]*;' + BLANK + ')?end\s*;', [roIgnoreCase, roMultiLine]).Count);
+end;
+
+function TExcRun.UnitText(const AStore: ISymbolStore; AFileId: Int64): string;
+begin
+  var Path: string:= AStore.GetFilePath(AFileId);
+  if FTexts.TryGetValue(Path, Result) then Exit;
+  Result:= if TFile.Exists(Path) then TFile.ReadAllText(Path, TEncoding.ANSI) else '';
+  FTexts.Add(Path, Result);
+end;
+
 function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
 
   function Declares(const AIn: ISymbolStore; AClassId: Int64): Boolean;
   begin
     Result:= False;
     for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
-      if (if AHook = '' then Mem.Kind = AKind else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract') then Exit(True);
+      if (if AHook = '' then Mem.Kind = AKind else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
+         and not ((AHook = '') and HasEmptyBody(UnitText(AIn, Mem.FileId), AIn.GetSymbolById(AClassId).Name, Mem.Name)) then Exit(True);
   end;
 
 begin
@@ -1813,6 +1840,8 @@ begin
       if SameText(Anc.Kind, 'class') and Declares(AStore, Anc.SymbolId) then Exit(1);
       Continue;
     end;
+    { behind the first name of the list stand interfaces, which hold no code (TSpecification<T> = class(TInterfacedObject, Predicate<T>)) }
+    if Anc.Ordinal > 0 then Continue;
     { a name the project index only knows by name: its class is in the library }
     var Above: Integer:= if (FLib = nil) or (AStore = FLib) then -1 else StoreLifeFrom(Anc.Name, AKind, AHook);
     if Above > 0 then Exit(1);
@@ -1847,11 +1876,13 @@ begin
   for var Depth: Integer:= 1 to MAX_CHAIN do
   begin
     if (Length(Cls.Parents) = 0) or SameText(Cls.Parents[0], ROOT_CLASS) then Exit(0);
+    if (AHook = '') and SameText(Cls.Parents[0], 'TInterfacedObject') then Exit(0); { it declares no constructor, its Destroy is TObject's }
     var Par: string:= Cls.Parents[0];
     if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind, AHook));
     if (AHook <> '') and Cls.Methods.ContainsKey(LowerCase(AHook)) then Exit(1);
     for var MI: TExcMethodInfo in Cls.Methods.Values do
-      if (AHook = '') and if AKind = skConstructor then MI.IsConstructor else MI.IsDestructor then Exit(1);
+      if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor else MI.IsDestructor)
+         and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, MI.Name) then Exit(1);
   end;
   Result:= -1;
 end;

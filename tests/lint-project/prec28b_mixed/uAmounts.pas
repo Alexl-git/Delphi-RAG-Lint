@@ -6,7 +6,7 @@ interface
 
 procedure Resize(const AScaleAmount: Double; ABlurAmount: Single);
 procedure Pay(const AInvoiceAmount: Double); // HIT
-procedure Mix(AXAmount, ASAmount: Double; AEstimatedCost: Double);
+procedure Mix(AXAmount, ASAmount: Double; AEstimatedCost, ADiffuseAmount: Double);
 
 implementation
 
@@ -18,7 +18,7 @@ procedure Pay(const AInvoiceAmount: Double); // HIT
 begin
 end;
 
-procedure Mix(AXAmount, ASAmount: Double; AEstimatedCost: Double);
+procedure Mix(AXAmount, ASAmount: Double; AEstimatedCost, ADiffuseAmount: Double);
 begin
 end;
 

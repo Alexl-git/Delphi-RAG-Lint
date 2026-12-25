@@ -25,6 +25,7 @@ implementation
 constructor TLibWithCtor.Create;
 begin
   inherited Create;
+  Writeln('ready');
 end;
 
 end.
