@@ -773,7 +773,7 @@ begin
     B('unprotected-object-free',       'resource-lifetime', 'warning', 'Object created + freed without try-finally');
     B('use-after-free',                'resource-lifetime', 'warning', 'Object used after it was freed (Free, Destroy, DisposeOf, FreeAndNil)');
     B('destructor-without-override',   'resource-lifetime', 'warning', 'Destructor not declared ''override'' -- hides the inherited destructor (leak)');
-    B('create-inside-try',             'resource-lifetime', 'warning', 'Object constructed as the first statement inside its try..finally -- construct before the try');
+    B('create-inside-try',             'resource-lifetime', 'warning', 'Object constructed inside the try..finally that frees it, with no value before -- construct before the try');
     B('abstract-method-instantiation', 'resource-lifetime', 'warning', 'TFoo.Create on a class with an unimplemented abstract method -- raises EAbstractError (store-backed)');
 
     { --- security --- }

@@ -20,7 +20,8 @@ are off and are chosen with `--rule <id>` or the `enabled` list of the lint conf
 * **loop-off-by-one** -- for-loop bounds one past the valid range: `to High(X) + 1`,
   `to X.Count + 1`, `Low(X) to Length(X)`, and counting down from the count
   (`X.Count downto 0`, `Length(X) downto 0`). The companion `off-by-one-count` covers
-  `0 to X.Count`. `Length(S) downto 1` over a string is correct and is not reported.
+  `0 to X.Count`. Also `I := 0; while I <= List.Count do` when the body reads `List[I]`.
+  `Length(S) downto 1` over a string is correct and is not reported.
 
 ## Off by default
 * **missing-begin-end** -- the body of if / else / for / while / for-in / with is a single

@@ -571,6 +571,7 @@
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontSettings.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontRules.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.FontFiles.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.SilentShapes.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>

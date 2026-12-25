@@ -76,6 +76,7 @@ const
   SIZE_16                  = 16;
   STRING_OPEN              = 'string[';
   BYTES_MAX                = High(Int64) div 4;
+  MAX_CONST_DEPTH          = 16;
 
 { Byte size of a scalar element type by lower-cased name; BYTES_UNKNOWN for a
   name the checker does not know (records, classes, aliases) -- under-reporting
@@ -98,22 +99,66 @@ begin
     Result:= BYTES_UNKNOWN;
 end;
 
+{ Position of the last `+` / `-` (ASum) or `*` between two operands of AText outside brackets; 0 when there is none. }
+function LastOperator(const AText: string; ASum: Boolean): Integer;
+var
+  I, Depth: Integer;
+begin
+  Depth:= 0;
+  for I:= Length(AText) downto 2 do
+    case AText[I] of
+      ')': Inc(Depth);
+      '(': Dec(Depth);
+      '+', '-': if ASum and (Depth = 0) and not CharInSet(AText[I - 1], ['+', '-', '*', '(']) then Exit(I);
+      '*': if (not ASum) and (Depth = 0) then Exit(I);
+    end;
+  Result:= 0;
+end;
+
+{ Value of an array bound (whitespace removed, lower-cased): a literal in any spelling (1_000, $FF), a constant of
+  this unit, and sums, differences and products of them. AConsts maps a constant's name to the text of its value.
+  False for everything else, and for a value outside the Integer range. ADepth ends a constant that names itself. }
+function BoundValue(const AText: string; AConsts: TDictionary<string, string>; ADepth: Integer; out AValue: Int64): Boolean;
+var
+  Left, Right: Int64;
+  P: Integer;
+  Named: string;
+begin
+  AValue:= 0;
+  if (AText = '') or (ADepth <= 0) then Exit(False);
+  P:= LastOperator(AText, True);
+  if P = 0 then P:= LastOperator(AText, False);
+  if P > 0 then
+  begin
+    Result:= BoundValue(Copy(AText, 1, P - 1), AConsts, ADepth - 1, Left) and BoundValue(Copy(AText, P + 1, MaxInt), AConsts, ADepth - 1, Right);
+    if not Result then Exit;
+    AValue:= if AText[P] = '+' then Left + Right else if AText[P] = '-' then Left - Right else Left * Right;
+  end
+  else if (AText[1] = '(') and EndsStr(')', AText) then
+    Result:= BoundValue(Copy(AText, 2, Length(AText) - 2), AConsts, ADepth - 1, AValue)
+  else if CharInSet(AText[1], ['0'..'9', '$', '%', '-', '+']) then
+    Result:= TryStrToInt64(StringReplace(AText, '_', '', [rfReplaceAll]), AValue)
+  else
+    Result:= AConsts.TryGetValue(AText, Named) and BoundValue(Named, AConsts, ADepth - 1, AValue);
+  Result:= Result and (AValue >= Low(Integer)) and (AValue < High(Integer));
+end;
+
 { Element count of a dimension list `lo..hi,lo..hi` (whitespace removed); -1 when
-  a bound is not a plain integer literal, BYTES_MAX on overflow. }
-function DimCount(const ADims: string): Int64;
+  the value of a bound is not known, BYTES_MAX on overflow. }
+function DimCount(const ADims: string; AConsts: TDictionary<string, string>): Int64;
 var
   D: string;
-  P, Lo, Hi: Integer;
+  P: Integer;
+  Lo, Hi: Int64;
   Q: Int64;  { -1..2147483646 holds more than an Integer counts }
 begin
   Result:= 1;
   for D in SplitString(ADims, ',') do
   begin
     P:= Pos('..', D);
-    Lo:= StrToIntDef(Copy(D, 1, P - 1), MaxInt);
-    Hi:= StrToIntDef(Copy(D, P + 2, MaxInt), MaxInt);
-    if (P = 0) or (Lo = MaxInt) or (Hi = MaxInt) or (Hi < Lo) then Exit(-1);
-    Q:= Int64(Hi) - Lo + 1;
+    if (P = 0) or not BoundValue(Copy(D, 1, P - 1), AConsts, MAX_CONST_DEPTH, Lo)
+      or not BoundValue(Copy(D, P + 2, MaxInt), AConsts, MAX_CONST_DEPTH, Hi) or (Hi < Lo) then Exit(-1);
+    Q:= Hi - Lo + 1;
     if Result > BYTES_MAX div Q then Exit(BYTES_MAX);
     Result:= Result * Q;
   end;
@@ -121,18 +166,16 @@ end;
 
 { Static byte size of a type text (whitespace already removed, lower-cased):
   `string[N]`, `shortstring`, `array[lo..hi,...]of Elem` (nested allowed) or a
-  scalar. Returns -1 when a bound is not a plain integer literal. }
-function TypeBytes(const AText: string): Int64;
+  scalar. Returns -1 when the value of a bound is not known. }
+function TypeBytes(const AText: string; AConsts: TDictionary<string, string>): Int64;
 var
   Dims: string;
   P: Integer;
   Count, ElemBytes: Int64;
 begin
   if StartsStr(STRING_OPEN, AText) and EndsStr(']', AText) then
-  begin
-    Result:= StrToIntDef(Copy(AText, Length(STRING_OPEN) + 1, Length(AText) - Length(STRING_OPEN) - 1), -1);
-    if Result >= 0 then Inc(Result);
-  end
+    Result:= if BoundValue(Copy(AText, Length(STRING_OPEN) + 1, Length(AText) - Length(STRING_OPEN) - 1), AConsts, MAX_CONST_DEPTH, Count)
+      and (Count >= 0) then Count + 1 else -1
   else if AText = 'shortstring' then
     Result:= SHORTSTRING_BYTES
   else if StartsStr('array[', AText) or StartsStr('packedarray[', AText) then
@@ -143,8 +186,8 @@ begin
     ElemBytes:= -1;
     if P > 0 then
     begin
-      Count:= DimCount(Copy(Dims, 1, P - 1));
-      ElemBytes:= TypeBytes(Copy(Dims, P + Length(']of'), MaxInt));
+      Count:= DimCount(Copy(Dims, 1, P - 1), AConsts);
+      ElemBytes:= TypeBytes(Copy(Dims, P + Length(']of'), MaxInt), AConsts);
     end;
     if (Count < 0) or (ElemBytes < 0) then
       Result:= -1
@@ -163,6 +206,7 @@ var
   Findings   : TList<TLintFinding>         ;
   InlineNames: TDictionary<string, Boolean>;
   DefCounts  : TDictionary<string, Integer>;
+  ConstTexts : TDictionary<string, string> ;
   StackMax   : Int64                       ;
   BoolMax    : Integer                     ;
   InlineMax  : Integer                     ;
@@ -258,6 +302,23 @@ var
     for I:= 0 to Integer(N.NamedChildCount) - 1 do CollectInline(N.NamedChild(I));
   end;
 
+  { The value text of every constant of the unit; '' for a name that is declared twice. }
+  procedure CollectConsts(const N: TTSNode);
+  var
+    I  : Integer;
+    Key: string;
+    V  : TTSNode;
+  begin
+    if N.NodeType = 'declConst' then
+    begin
+      Key:= CompactType(N.NamedChild(0));
+      V:= N.NamedChild(N.NamedChildCount - 1);
+      if ConstTexts.ContainsKey(Key) or (V.NodeType <> 'defaultValue') then ConstTexts.AddOrSetValue(Key, '')
+      else ConstTexts.Add(Key, CompactType(V).TrimLeft(['=']));
+    end;
+    for I:= 0 to Integer(N.NamedChildCount) - 1 do CollectConsts(N.NamedChild(I));
+  end;
+
   procedure CheckVar(const N: TTSNode);
   var
     TypeN, IdN: TTSNode;
@@ -266,7 +327,7 @@ var
   begin
     TypeN:= N.ChildByField('type');
     if TypeN.IsNull then Exit;
-    Bytes:= TypeBytes(CompactType(TypeN));
+    Bytes:= TypeBytes(CompactType(TypeN), ConstTexts);
     if Bytes <= StackMax then Exit;
     for I:= 0 to Integer(N.NamedChildCount) - 1 do
     begin
@@ -372,11 +433,14 @@ begin
   Findings:= TList<TLintFinding>.Create;
   InlineNames:= TDictionary<string, Boolean>.Create;
   DefCounts:= TDictionary<string, Integer>.Create;
+  ConstTexts:= TDictionary<string, string>.Create;
   try
+    CollectConsts(PF.Tree.RootNode);
     CollectInline(PF.Tree.RootNode);
     Visit(PF.Tree.RootNode, False);
     Result:= Findings.ToArray;
   finally
+    ConstTexts.Free;
     DefCounts.Free;
     InlineNames.Free;
     Findings.Free;
