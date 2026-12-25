@@ -103,50 +103,50 @@ end;
 
 procedure TDLV270FontConsoleTest.ClickThePlaces;
 begin
-  var App:= TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', TPath.Combine(FBase, 'click.json'),
-    '--project', FProject, '--view-host', FView, '--open-with',
-    'cmd.exe /d /c >>' + TPath.Combine(FBase, 'editor.txt') + ' echo {file}:{line}']);
-  try
-    Assert.IsTrue(App.WaitText('lblStatus', 'project opened'), App.Text('lblStatus'));
-    App.SelectCombo('cboChartQuestion', QUESTION);
-    Assert.IsFalse(App.Enabled('edtChartTarget'), 'a project page needs no target');
-    App.Click('btnChartShow');
-    Assert.IsTrue(WaitFor(function: Boolean begin Result:= App.Enabled('btnChartBack'); end),
-      'the page is shown: ' + App.Text('lblStatus') + ' / ' + App.Text('memChartAnswer'));
-    Assert.Contains(App.Text('edtChartCommand'), '--project');
-    Assert.IsFalse(App.Text('edtChartCommand').Contains('--db'), 'read from the files: ' + App.Text('edtChartCommand'));
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App:= TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', TPath.Combine(FBase, 'click.json'),
+        '--project', FProject, '--view-host', FView, '--open-with',
+        'cmd.exe /d /c >>' + TPath.Combine(FBase, 'editor.txt') + ' echo {file}:{line}']);
+      try
+        Assert.IsTrue(App.WaitText('lblStatus', 'project opened'), App.Text('lblStatus'));
+        App.SelectCombo('cboChartQuestion', QUESTION);
+        Assert.IsFalse(App.Enabled('edtChartTarget'), 'a project page needs no target');
+        App.Click('btnChartShow');
+        Assert.IsTrue(WaitFor(function: Boolean begin Result:= App.Enabled('btnChartBack'); end),
+          'the page is shown: ' + App.Text('lblStatus') + ' / ' + App.Text('memChartAnswer'));
+        Assert.Contains(App.Text('edtChartCommand'), '--project');
+        Assert.IsFalse(App.Text('edtChartCommand').Contains('--db'), 'read from the files: ' + App.Text('edtChartCommand'));
 
-    var Page:= TDLPageClick.Create(TPath.Combine(FBase, BROWSER_FOLDER));
-    try
-      Assert.IsFalse(Page.Click('uOrder.dfm:'), 'control: a closed font shows no place');
-      Assert.IsTrue(Page.Click('Verdana'), 'the font');
-      Assert.IsTrue(WaitFor(function: Boolean begin Result:= Page.Click('uOrder'); end), 'its unit');
-      Assert.AreEqual('', EditorLog, 'control: nothing was opened so far');
-      for var Place in ['uOrder.dfm:' + FORM_LINE.ToString, 'uOrder.pas:' + CODE_LINE.ToString] do
-      begin
-        var Link:= Place;
-        var Expected:= TPath.Combine(FWork, Link);
-        Assert.IsTrue(WaitFor(function: Boolean begin Result:= Page.Click(Link); end), 'the link ' + Link);
-        Assert.IsTrue(WaitFor(function: Boolean begin Result:= ContainsText(EditorLog, Expected); end),
-          Expected + ' <> ' + EditorLog + ' / ' + App.Text('lblStatus'));
+        var Page:= TDLPageClick.Create(TPath.Combine(FBase, BROWSER_FOLDER));
+        try
+          Assert.IsFalse(Page.Click('uOrder.dfm:'), 'control: a closed font shows no place');
+          Assert.IsTrue(Page.Click('Verdana'), 'the font');
+          Assert.IsTrue(WaitFor(function: Boolean begin Result:= Page.Click('uOrder'); end), 'its unit');
+          Assert.AreEqual('', EditorLog, 'control: nothing was opened so far');
+          for var Place in ['uOrder.dfm:' + FORM_LINE.ToString, 'uOrder.pas:' + CODE_LINE.ToString] do
+          begin
+            var Link:= Place;
+            var Expected:= TPath.Combine(FWork, Link);
+            Assert.IsTrue(WaitFor(function: Boolean begin Result:= Page.Click(Link); end), 'the link ' + Link);
+            Assert.IsTrue(WaitFor(function: Boolean begin Result:= ContainsText(EditorLog, Expected); end),
+              Expected + ' <> ' + EditorLog + ' / ' + App.Text('lblStatus'));
+          end;
+        finally
+          Page.Free;
+        end;
+      finally
+        App.Free;
       end;
-    finally
-      Page.Free;
-    end;
-  finally
-    App.Free;
-  end;
+    end);
 end;
 
 procedure TDLV270FontConsoleTest.Gui_ClickOnAPlaceOpensTheLine;
 begin
   TDLPageClick.PrepareBrowser(TPath.Combine(FBase, BROWSER_FOLDER)); { reaches the viewer through the console }
   try
-    TDLGuiApp.OnOwnDesktop(
-      procedure
-      begin
-        ClickThePlaces;
-      end);
+    ClickThePlaces;
   finally
     TDLPageClick.PrepareBrowser('');
   end;
