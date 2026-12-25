@@ -120,7 +120,7 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding, System.IOUtils
+  DRagLint.Core.Encoding, System.IOUtils, System.RegularExpressions
   , DRagLint.V151.Dfm.Common
   , DRagLint.V151.DFMA.Support
   , DRagLint.V152.UNCONN.Support
@@ -159,6 +159,16 @@ begin
   else SetLength(Result, ANames.Count);
 end;
 
+/// 2.8 PREC28-B: the code reaches the control without its name: a TUpDown is bound to it, or the unit walks
+/// Controls[] / Components[] and asks for its class.
+function IsReachedOtherwise(const AUnitText: string; const ANode: TDfmNode; const ALines: TArray<string>): Boolean;
+begin
+  for var Line: string in ALines do
+    if SameText(Trim(Line), 'Associate = ' + ANode.Name) then Exit(True);
+  Result:= TRegEx.IsMatch(AUnitText, '\b(Controls|Components)\s*\[', [roIgnoreCase])
+    and TRegEx.IsMatch(AUnitText, '\bis\s+' + TRegEx.Escape(ANode.CompClass) + '\b', [roIgnoreCase]);
+end;
+
 /// unconnected-control: candidates are the form's own default-event controls that are
 /// not wired in the .dfm; a candidate is silent when its name occurs in the unit text
 /// beyond its field declaration, or (index available) is referenced anywhere -- by its field
@@ -183,6 +193,7 @@ begin
       var FieldIdx: Integer:= if ACls >= 0 then U.Classes[ACls].FieldIndex(N.Name) else -1;
       var Baseline: Integer:= if FieldIdx >= 0 then 1 else 0;
       if UcIdentCount(ACounts, N.Name) > Baseline then Continue;
+      if IsReachedOtherwise(UnitText(U), N, Lines) then Continue;
       Cand.Add(I);
       Names.Add(N.Name);
     end;

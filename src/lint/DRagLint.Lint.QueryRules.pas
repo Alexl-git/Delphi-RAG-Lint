@@ -1710,7 +1710,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..39] of string = (
+  KNOWN_PREDICATES: array[0..40] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1718,7 +1718,7 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
-    'not-dynamic-array?');
+    'not-dynamic-array?', 'not-in-closure?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3523,6 +3523,20 @@ begin
   Result:= Hit <> ANegate;
 end;
 
+{ (#not-in-closure? @cap) -- 2.8 PREC28-B. Passes when @cap stands in no anonymous method: the caller that gets such a body
+  decides on which thread it runs (Parallel.Async, TTask.Run, CreateAnonymousThread). }
+function EvalNotInClosure(const AMatch: TTSQueryMatch; const AArgs: TArray<TPredicateArg>): Boolean;
+begin
+  Result:= True;
+  if (Length(AArgs) < 2) or not AArgs[1].IsCapture then Exit;
+  var Up: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
+  while not Up.IsNull do
+  begin
+    if Up.NodeType = 'lambda' then Exit(False);
+    Up:= Up.Parent;
+  end;
+end;
+
 { (#declared-class-descends? @cls "TForm" "TFrame") / (#not-declared-class-descends? @cls "TForm" "TFrame")
   -- DEBTAIL24. @cls is a declClass; its own name is the name of the declType that holds it. The positive
   form passes only when the oracle PROVES that class descends from at least one named ancestor, following
@@ -3753,6 +3767,7 @@ begin
     Exit(EvalNotInReceiverText(AMatch, ASource, AArgs));
   if MatchStr(Op, SHAPE_PREDICATES) then
     Exit(EvalShape(AMatch, ASource, AArgs, ACache, Op));
+  if Op = 'not-in-closure?' then Exit(EvalNotInClosure(AMatch, AArgs));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
   if (Op = 'declared-class-descends?') or (Op = 'not-declared-class-descends?') then

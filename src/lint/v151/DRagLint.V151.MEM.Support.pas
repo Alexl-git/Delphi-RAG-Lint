@@ -1359,11 +1359,20 @@ begin
   if AName = 'getmem' then
   begin
     var After: string:= Beside(True);
-    Exit(StartsStr('fillchar(' + AVar + '^,', After) or StartsStr('zeromemory(' + AVar + ',', After));
+    if StartsStr('fillchar(' + AVar + '^,', After) or StartsStr('zeromemory(' + AVar + ',', After) then Exit(True);
+    { 2.8 PREC28-B: GetMem(Rec, ..); ..; Pointer(Rec.Name) := nil: the fields are set up by hand }
+    var S: TTSNode:= N;
+    while not S.IsNull and (S.NodeType <> 'statement') do S:= S.Parent;
+    while not S.IsNull do
+    begin
+      S:= S.NextNamedSibling;
+      if not S.IsNull and StartsStr('pointer(' + AVar + '.', LowerText(S)) then Exit(True);
+    end;
+    Exit(False);
   end;
   if not MatchStr(AName, ['fillchar', 'zeromemory']) then Exit(False);
   var Before: string:= Beside(False);
-  Result:= StartsStr('getmem(' + AVar + ',', Before) or StartsStr(AVar + ':=allocmem(', Before) or StartsStr(AVar + ':=getmemory(', Before);
+  Result:= StartsStr('getmem(' + AVar + ',', Before) or StartsStr('new(' + AVar + ')', Before) or StartsStr(AVar + ':=allocmem(', Before) or StartsStr(AVar + ':=getmemory(', Before);
 end;
 
 { PREC28-B: N clears AVar with zeros before any other statement of the routine names it, outside a loop, and AVar is a
@@ -1472,6 +1481,9 @@ begin
     else Continue;
     if (X = '') or not IsManagedType(X, 0) then Continue;
     if RoutineHasCallOn(R, ['initialize', 'finalize'], LowerCase(NodeStr(V))) then Continue;
+    { 2.8 PREC28-B: an open array parameter stands for its elements, not for a reference to them }
+    if IsIdent(A) and not R.IsNull and TRegEx.IsMatch(NodeStr(R.ChildByField('header')), '\b' + NodeStr(V) + '\b[\w\s,]*:\s*array\s+of\b', [roIgnoreCase])
+       and not IsManagedType(Copy(X, Length('arrayof') + 1), 0) then Continue;
     if IsFreshBlockPair(N, AName, LowerCase(NodeStr(V))) then Continue;
     if IsFirstTouch(N, R, AName, LowerCase(NodeStr(V))) then Continue;
     EmitAt(N, RULE_MANAGED, Format('%s on ''%s'' of type %s, which holds strings, interfaces or dynamic arrays: ' +
