@@ -116,6 +116,10 @@ type
     function OpenOf(AClose: Integer): Integer;
     function GenericEnd(AOpen: Integer): Integer;
     function Info(const AKey: string): TNameInfo;
+    function OverlayAt(AIndex: Integer; out AName: string): Boolean;
+    function IfOfBranch(ABranch: Integer): Integer;
+    function StartsStatement(AIndex: Integer): Boolean;
+    function ElementStatement(ALast: Integer): Boolean;
     function InSkippedLines(ALine: Integer): Boolean;
     procedure AddSource(const AName: string; AFirst, ALast: Integer; AElement: Boolean);
     procedure Tokenise(const ALines: TArray<string>; AFrom, ATo: Integer);
@@ -146,6 +150,16 @@ type
     /// <summary>The lines of the inline assembler blocks of the routine itself, nested routines left out.</summary>
     /// <returns>One range per <c>asm</c> .. <c>end</c>.</returns>
     function AsmBlocks: TArray<TLineRange>;
+    /// <summary>Whether the routine itself calls what an expression yields: an array element (<c>F[1](X)</c>, the
+    /// statement <c>F[1];</c>), a call result (<c>G()()</c>), a cast (<c>(X as T)()</c>, <c>T(X)()</c>) or a pointer
+    /// target (<c>P^()</c>).</summary>
+    /// <returns>False for a call by name or through a member. An element read as a value without parentheses
+    /// (<c>X:= F[1]</c>) is not seen as a call.</returns>
+    function CallsExpression: Boolean;
+    /// <summary>The locals of the routine itself that lie on another variable: <c>X: T absolute Y</c>.</summary>
+    /// <returns>Pairs of the lowercased name and the lowercased first word of what it lies on, a chain followed to its
+    /// end; nested routines left out.</returns>
+    function Overlays: TArray<TPair<string, string>>;
     /// <summary>The names whose own address is taken: <c>@X</c>, not <c>@X[1]</c> or <c>@X.F</c>.</summary>
     /// <returns>Lowercased names; one may occur more than once.</returns>
     function AddressedNames: TArray<string>;
@@ -192,6 +206,8 @@ const
   TOK_DOT      = '.';
   TOK_COLON    = ':';
   TOK_COMMA    = ',';
+  TOK_SEMICOLON= ';';
+  WORD_ABSOLUTE= 'absolute';
   WORD_ASM     = 'asm';
   WORD_ELSE    = 'else';
   WORD_FOR     = 'for';
@@ -554,12 +570,10 @@ begin
     if FToks[I].Text = WORD_FOR then CollectForIn(I)
     else if FToks[I].Text = WORD_SETLENGTH then CollectOwned(I, FResized)
     else if MatchStr(FToks[I].Text, ['new', 'getmem']) then CollectOwned(I, FAllotted)
-    else if (FToks[I].Text = 'absolute') and (Tok(I + 1) <> '') then
+    else if FToks[I].Text = WORD_ABSOLUTE then
     begin
-      { `B: array[0..3] of Byte absolute D`: B is D }
-      var C: Integer:= I - 1;
-      while (C > 0) and not MatchStr(Tok(C), [TOK_COLON, ';']) do Dec(C);
-      if IsWordAt(C - 1) then FAbsolute.AddOrSetValue(Tok(C - 1), Tok(I + 1));
+      var Name: string;
+      if OverlayAt(I, Name) then FAbsolute.AddOrSetValue(Name, Tok(I + 1));
     end
     else if FToks[I].Text = TOK_ASSIGN then
     begin
@@ -586,6 +600,87 @@ begin
       end;
     end;
   end;
+end;
+
+{ The name declared by the `absolute` at AIndex: `B: array[0..3] of Byte absolute D` -> B. }
+function TPointerBody.OverlayAt(AIndex: Integer; out AName: string): Boolean;
+begin
+  var C: Integer:= AIndex - 1;
+  while (C > 0) and not MatchStr(Tok(C), [TOK_COLON, TOK_SEMICOLON]) do Dec(C);
+  Result:= IsWordAt(C - 1) and (Tok(AIndex + 1) <> '');
+  AName:= if Result then Tok(C - 1) else '';
+end;
+
+function TPointerBody.Overlays: TArray<TPair<string, string>>;
+begin
+  Result:= nil;
+  for var I: Integer:= 0 to High(FToks) do
+  begin
+    var Name: string;
+    if (FToks[I].Text <> WORD_ABSOLUTE) or InSkippedLines(FToks[I].Line) or not OverlayAt(I, Name) then Continue;
+    var Target: string:= Tok(I + 1);
+    { only an earlier variable can be named, so a chain ends }
+    for var P: TPair<string, string> in Result do
+      if P.Key = Target then Target:= P.Value;
+    if Target <> Name then Result:= Result + [TPair<string, string>.Create(Name, Target)];
+  end;
+end;
+
+{ The `if` that the `then` or `else` at ABranch belongs to; -1 when none is found. }
+function TPointerBody.IfOfBranch(ABranch: Integer): Integer;
+begin
+  Result:= ABranch;
+  var Elses: Integer:= 0;
+  while (Result >= 0) and ((Tok(Result) <> WORD_THEN) or (Elses > 0)) do
+  begin
+    if Tok(Result) = WORD_ELSE then Inc(Elses);
+    Dec(Result);
+    if Tok(Result) = WORD_THEN then Dec(Elses);
+  end;
+  var Thens: Integer:= 0;
+  while Result >= 0 do
+  begin
+    if Tok(Result) = WORD_THEN then Inc(Thens)
+    else if Tok(Result) = WORD_IF then Dec(Thens);
+    if Thens = 0 then Exit;
+    Dec(Result);
+  end;
+end;
+
+{ Whether a statement starts at AIndex. A branch of `X:= if C then A else B` is an expression: a `then` or `else` before
+  AIndex counts only when its `if` starts a statement itself. }
+function TPointerBody.StartsStatement(AIndex: Integer): Boolean;
+begin
+  var I: Integer:= AIndex;
+  while (I > 0) and MatchStr(Tok(I - 1), [WORD_THEN, WORD_ELSE]) do I:= IfOfBranch(I - 1);
+  Result:= (I > 0) and (MatchStr(Tok(I - 1), START_WORDS) or MatchStr(Tok(I - 1), [TOK_SEMICOLON, TOK_COLON]));
+end;
+
+{ `F[1];` / `P^;`: a designator that ends at ALast in an index or a dereference and is a whole statement. Only a call
+  can be one; `S: string[10];` is a declaration. }
+function TPointerBody.ElementStatement(ALast: Integer): Boolean;
+begin
+  Result:= False;
+  if not MatchStr(Tok(ALast), [TOK_SUB_END, TOK_DEREF]) or not MatchStr(Tok(ALast + 1), [TOK_SEMICOLON, 'end', WORD_ELSE, 'until']) then
+    Exit;
+  var I: Integer:= ALast;
+  while (I > 0) and (ClosesAt(I) or IsWordAt(I) or MatchStr(Tok(I), [TOK_DOT, TOK_DEREF])) do
+  begin
+    if ClosesAt(I) then I:= OpenOf(I)
+    else if IsWordAt(I) and (Tok(I - 1) <> TOK_DOT) then Break;
+    Dec(I);
+  end;
+  Result:= IsWordAt(I) and (Tok(I) <> 'string') and StartsStatement(I);
+end;
+
+function TPointerBody.CallsExpression: Boolean;
+begin
+  for var I: Integer:= 1 to High(FToks) do
+  begin
+    var Yields: Boolean:= (Tok(I) = TOK_OPEN) and MatchStr(Tok(I - 1), [TOK_CLOSE, TOK_SUB_END, TOK_DEREF]);
+    if (Yields or ElementStatement(I)) and not InSkippedLines(FToks[I].Line) then Exit(True);
+  end;
+  Result:= False;
 end;
 
 function TPointerBody.AsmBlocks: TArray<TLineRange>;
@@ -644,11 +739,14 @@ end;
 
 { --------------------------------------------------------- what is reached }
 
-{ The caller's answer, an `absolute` name taken as the name it lies on. }
+{ The caller's answer, an `absolute` name taken as the name it lies on, through a chain of them. }
 function TPointerBody.Info(const AKey: string): TNameInfo;
 begin
+  var Key: string:= AKey;
   var Target: string;
-  Result:= FLookup(if FAbsolute.TryGetValue(AKey, Target) then Target else AKey);
+  for var Hop: Integer:= 1 to FAbsolute.Count do
+    if FAbsolute.TryGetValue(Key, Target) then Key:= Target;
+  Result:= FLookup(Key);
 end;
 
 procedure TPointerBody.Seed(const AKey: string; const AReach: TReach);
