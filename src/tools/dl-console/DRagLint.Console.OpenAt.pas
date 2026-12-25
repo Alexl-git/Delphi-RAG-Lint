@@ -35,7 +35,7 @@ procedure SetOpenCommand(const pCommand: string);
 /// <param name="pFile">Full path of the file.</param>
 /// <param name="pLine">1-based line.</param>
 /// <returns>The line to start.</returns>
-function EditorCommandLine(const pCommand, pFile: string; pLine: Integer): string;
+function EditorCommandLine(const pCommand, pFile: string; pLine: Integer): string;  // dl:ok unused-public-symbol@35e2 -- REVIEWED 2026-12-25 CONSOLE27: called by the tests, which this index does not hold
 
 implementation
 

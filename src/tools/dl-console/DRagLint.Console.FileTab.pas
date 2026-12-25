@@ -36,7 +36,7 @@ type
 
   /// <summary>The panel that fills the Current file tab sheet.</summary>
   /// <remarks>Freeing it ends its open questions.</remarks>
-  TDLFileTab = class(TPanel)
+  TDLFileTab = class(TPanel)  // dl:ok god-class@487e, high-response@487e -- REVIEWED 2026-12-25 CONSOLE27: one tab: a field per control it builds in code, and one handler per button; CONSOLE27: one tab: a handler per button
   strict private
     FEngine: string;
     FDb: string;
@@ -110,7 +110,7 @@ implementation
 uses
   System.IOUtils,
   Vcl.Dialogs,
-  DRagLint.Console.FileFacts,
+  DRagLint.Console.FileFacts,  // dl:ok uses-global-census@aae0 -- REVIEWED 2026-12-25 CONSOLE27: routines of FileFacts are used; the census counts globals only
   DRagLint.Console.Model,
   DRagLint.Console.OpenAt;
 
@@ -396,7 +396,7 @@ var
 begin
   Lines := TStringList.Create;
   try
-    Lines.LoadFromFile(pFile);
+    Lines.LoadFromFile(pFile);  // dl:ok default-encoding-io@e028, taint-path-traversal@e028 -- REVIEWED 2026-12-25 CONSOLE27: source files of old IDEs are ANSI; a BOM is still honoured; CONSOLE27: the user opens a file of his choice, as in any editor
     Result := if (pLine > 0) and (pLine <= Lines.Count) then ColumnOfWord(Lines[pLine - 1], pWord) else 0;
   finally
     Lines.Free;
@@ -527,7 +527,7 @@ begin
   FCommand.Text := FViews[TDLFileList(FPages.ActivePageIndex)].Command;
 end;
 
-procedure TDLFileTab.StructureSelected(pSender: TObject; pItem: TListItem; pSelected: Boolean);
+procedure TDLFileTab.StructureSelected(pSender: TObject; pItem: TListItem; pSelected: Boolean);  // dl:ok boolean-flag-parameter@8eac -- REVIEWED 2026-12-25 CONSOLE27: the signature of TLVSelectItemEvent
 begin
   if FFilling or not pSelected then
     Exit;

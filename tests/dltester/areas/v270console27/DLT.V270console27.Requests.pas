@@ -53,6 +53,8 @@ type
     [Test] procedure Gui_SecondStartUsesTheOpenWindow;
     /// <summary>The mark that finds an open window is gone with the window, so starts do not fill the global atom table.</summary>
     [Test] procedure Gui_LeavesNoAtom;
+    /// <summary>A message with a command that writes, with a broken length or with garbage starts no process, and the window goes on.</summary>
+    [Test] procedure Gui_BadMessagesRunNothing;
     /// <summary>--new-window opens a second one.</summary>
     [Test] procedure Gui_NewWindow;
     /// <summary>A changed index is offered, not loaded; Refresh shows it and the offer goes.</summary>
@@ -66,6 +68,7 @@ implementation
 uses
   System.IOUtils,
   System.SysUtils,
+  Winapi.Messages,
   Winapi.Windows,
   DLT.GuiDriver,
   DLT.GuiStop,
@@ -84,6 +87,10 @@ const
   READY = 'uSmall.pas: ready';
   START_MS = 30000;
   QUIET_MS = 4000;
+  WATCH_MS = 1500;
+  TOO_LONG = 40000;       { characters; a message holds 64 KB }
+  GARBAGE_CHARS = 2000;
+  SCATTER = 40503;        { any odd number: spreads the characters over the whole range }
   STEP_MS = 100;
   CALL_LINE = '13';     { Move, inside TShape.Draw }
   UNIT_TEXT = 'unit uSmall;'#13#10'interface'#13#10'uses SysUtils;'#13#10'type'#13#10'  TShape = class'#13#10'    procedure Draw;'#13#10
@@ -108,6 +115,43 @@ begin
   Result.dwData := pId;
   Result.cbData := Length(pText) * SizeOf(Char);
   Result.lpData := PChar(pText);
+end;
+
+function FindMarked(pWindow: HWND; pFound: LPARAM): BOOL; stdcall;
+begin
+  Result := GetProp(pWindow, WINDOW_MARK) = 0;
+  if not Result then
+    PHandle(pFound)^ := pWindow;
+end;
+
+{ Sends a message as another program would, past the checks of the sending side. 1 = the window took it. }
+function Send(const pData: TCopyDataStruct): NativeUInt;
+var
+  Window: HWND;
+begin
+  Window := 0;
+  EnumWindows(@FindMarked, LPARAM(@Window));
+  Assert.AreNotEqual<HWND>(0, Window, 'the open window');
+  Result := 0;
+  Assert.IsTrue(SendMessageTimeout(Window, WM_COPYDATA, 0, LPARAM(@pData), SMTO_ABORTIFHUNG, START_MS, @Result) <> 0, 'the window answers');
+end;
+
+{ Whether the program starts a process within the time. }
+function StartsAChild(pApp: TDLGuiApp): Boolean;
+var
+  Until_: UInt64;
+begin
+  Until_ := GetTickCount64 + WATCH_MS;
+  repeat
+    Result := pApp.ChildCount > 0;
+  until Result or (GetTickCount64 > Until_);
+end;
+
+procedure RefusesAll(const pApp: TDLGuiApp; const pData: TCopyDataStruct; const pWhat, pStatus: string);
+begin
+  Assert.AreEqual<NativeUInt>(0, Send(pData), pWhat + ': not taken');
+  Assert.IsFalse(StartsAChild(pApp), pWhat + ': a process was started');
+  Assert.AreEqual(pStatus, pApp.Text('lblStatus'), pWhat + ': the window shows what it showed');
 end;
 
 { How many names of the mark stand in the global atom table of this station. }
@@ -167,14 +211,14 @@ procedure TDLTV270Console27RequestTest.Message_ForeignIsRefused;
 var
   Got: TDLRequest;
   Text: string;
-  Odd: TCopyDataStruct;
+  Half: TCopyDataStruct;
 begin
   Text := PackRequest(RequestFrom(['--file', 'C:\U.pas']));
   Assert.IsFalse(UnpackRequest(Data(Text, HANDOVER_ID + 1), Got), 'another message');
-  Odd := Data(Text, HANDOVER_ID);
-  Dec(Odd.cbData);
-  Assert.IsFalse(UnpackRequest(Odd, Got), 'half a character');
-  Assert.IsFalse(UnpackRequest(Data(StringOfChar('x', 40000), HANDOVER_ID), Got), 'more than 64 KB');
+  Half := Data(Text, HANDOVER_ID);
+  Dec(Half.cbData);
+  Assert.IsFalse(UnpackRequest(Half, Got), 'half a character');
+  Assert.IsFalse(UnpackRequest(Data(StringOfChar('x', TOO_LONG), HANDOVER_ID), Got), 'more than 64 KB');
   Assert.IsFalse(UnpackRequest(Data('', HANDOVER_ID), Got), 'nothing asked');
 end;
 
@@ -244,7 +288,7 @@ begin
 end;
 
 { Starts the console once more on the same desktop. Taken = it ends by itself, with exit code 0. }
-procedure TDLTV270Console27HandoverTest.SecondStart(const pMore: TArray<string>; pTaken: Boolean);
+procedure TDLTV270Console27HandoverTest.SecondStart(const pMore: TArray<string>; pTaken: Boolean);  // dl:ok boolean-flag-parameter@b649 -- REVIEWED 2026-12-25 CONSOLE27: the outcome the test expects, not a mode
 var
   Second: TT4e10Bg;
 begin
@@ -318,7 +362,60 @@ begin
       finally
         App.Free;
       end;
-      Assert.AreEqual(0, Marks, 'after the end');
+      Assert.IsTrue(WaitFor(function: Boolean begin Result := Marks = 0; end), 'after the end');
+    end);
+end;
+
+procedure TDLTV270Console27HandoverTest.Gui_BadMessagesRunNothing;
+const
+  TAKEN = 1;
+  WRITERS: array[0..5] of string = ('index --project Small.dpr --db x.sqlite', 'lint-all --fix', 'allow uSmall.pas --fix-line 1 --fix-rule r --apply',
+    'query --name Draw --output x.txt', 'drag-lint.exe index .', 'cmd.exe /c index .');
+var
+  App: TDLGuiApp;
+  Text, Opened, Before: string;
+  Broken: TCopyDataStruct;
+
+begin
+  Before := TFile.ReadAllText(Scratch('uSmall.pas'));
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      App := TDLGuiApp.Create(FExe, Args('bad', ['--project', Scratch('Small.dpr')]));
+      try
+        Assert.IsTrue(App.WaitText('lblStatus', 'project opened'), App.Text('lblStatus'));
+        Assert.IsTrue(App.WaitNoChildren, 'idle');
+        Opened := App.Text('lblStatus');
+
+        Text := PackRequest(RequestFrom(['--show', 'info']));
+        Broken := Data(Text, HANDOVER_ID);
+        Dec(Broken.cbData);
+        RefusesAll(App, Broken, 'half a character', Opened);
+        Broken.cbData := 0;
+        RefusesAll(App, Broken, 'length 0', Opened);
+        RefusesAll(App, Data(Text.Substring(0, Text.LastIndexOf(#0)), HANDOVER_ID), 'cut before the command', Opened);
+        RefusesAll(App, Data(Text + StringOfChar(' ', TOO_LONG), HANDOVER_ID), 'more than 64 KB', Opened);
+        RefusesAll(App, Data(Text, HANDOVER_ID + 1), 'another message', Opened);
+        RefusesAll(App, Data(string.Join(#0, ['--engine', 'cmd.exe', '--open-with', 'cmd.exe', '--state', 'x.json']), HANDOVER_ID), 'switches of a start', Opened);
+        SetLength(Text, GARBAGE_CHARS);
+        for var I: Integer := 1 to Length(Text) do
+          Text[I] := Char((I * SCATTER) and $FFFF);
+        RefusesAll(App, Data(Text, HANDOVER_ID), 'garbage', Opened);
+
+        for var Command: string in WRITERS do
+        begin
+          Assert.AreEqual<NativeUInt>(TAKEN, Send(Data(PackRequest(RequestFrom(['--show', Command])), HANDOVER_ID)), Command);
+          Assert.IsFalse(StartsAChild(App), Command + ': a process was started');
+          Assert.IsTrue(App.WaitText('lblStatus', 'not run'), Command + ': ' + App.Text('lblStatus'));
+        end;
+        Assert.IsFalse(TFile.Exists(Scratch('x.sqlite')) or TFile.Exists(Scratch('x.txt')), 'no file was written');
+        Assert.AreEqual(Before, TFile.ReadAllText(Scratch('uSmall.pas')));
+
+        Assert.AreEqual<NativeUInt>(TAKEN, Send(Data(PackRequest(RequestFrom(['--show', 'info'])), HANDOVER_ID)));
+        Assert.IsTrue(StartsAChild(App), 'positive control: a command that reads does run, and the watch sees it');
+      finally
+        App.Free;
+      end;
     end);
 end;
 

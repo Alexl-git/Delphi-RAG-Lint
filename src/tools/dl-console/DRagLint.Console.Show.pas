@@ -151,7 +151,7 @@ var
 begin
   Result := '';
   for Part in pParts do
-    Result := Result + (if Result = '' then '' else ' ') + QuoteArg(Part);
+    Result := Result + (if Result = '' then '' else ' ') + QuoteArg(Part);  // dl:ok concat-in-loop@a251 -- REVIEWED 2026-12-25 CONSOLE27: the few words of one command line
 end;
 
 function FlagName(const pPart: string): string;
@@ -179,7 +179,7 @@ begin
   for I := 0 to High(Parts) do
     if SameText(Parts[I], pFlag) then
       Exit(if I < High(Parts) then Parts[I + 1] else '')
-    else if SameText(FlagName(Parts[I]), pFlag) then
+    else if SameText(FlagName(Parts[I]), pFlag) then  // dl:ok else-after-exit@a378 -- REVIEWED 2026-12-25 CONSOLE27: one statement per part; without the else the loop needs a block
       Exit(Parts[I].Substring(Length(pFlag) + 1));
 end;
 
@@ -195,7 +195,7 @@ begin
       Parts[I + 1] := pValue;
       Exit(JoinArgs(Parts));
     end
-    else if SameText(FlagName(Parts[I]), pFlag) then
+    else if SameText(FlagName(Parts[I]), pFlag) then  // dl:ok else-after-exit@a378 -- REVIEWED 2026-12-25 CONSOLE27: one statement per part; without the else the loop needs a block
     begin
       Parts[I] := pFlag + '=' + pValue;
       Exit(JoinArgs(Parts));
@@ -226,7 +226,7 @@ begin
   for Part in pParts do
     if Part.Contains(QUOTE) then
       Exit('a value must not contain a double quote')
-    else if (FlagName(Part) <> '') and not OneOf(FlagName(Part), READ_FLAGS) then
+    else if (FlagName(Part) <> '') and not OneOf(FlagName(Part), READ_FLAGS) then  // dl:ok else-after-exit@d896 -- REVIEWED 2026-12-25 CONSOLE27: one statement per part; without the else the loop needs a block
       Exit(Format('the flag %s is not on the list of flags that only read', [FlagName(Part)]));
   Result := '';
 end;

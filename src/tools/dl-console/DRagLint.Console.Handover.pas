@@ -45,7 +45,7 @@ function RequestFrom(const pParams: TArray<string>): TDLRequest;
 /// <summary>Packs a request for the message.</summary>
 /// <param name="pRequest">The request.</param>
 /// <returns>Its parameters, separated by #0.</returns>
-function PackRequest(const pRequest: TDLRequest): string;
+function PackRequest(const pRequest: TDLRequest): string;  // dl:ok unused-public-symbol@13d3 -- REVIEWED 2026-12-25 CONSOLE27: called by the tests, which this index does not hold
 
 /// <summary>Reads a message.</summary>
 /// <param name="pData">The WM_COPYDATA structure.</param>

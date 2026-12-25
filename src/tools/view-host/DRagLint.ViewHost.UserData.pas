@@ -76,7 +76,7 @@ var
 begin
   Lock := CreateFile(PChar(pFolder + BROWSER_LOCK), GENERIC_READ or GENERIC_WRITE, 0, nil, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
   if Lock = INVALID_HANDLE_VALUE then
-    Exit(not (GetLastError in [ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND]));
+    Exit(GetLastError not in [ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND]);
   CloseHandle(Lock);
   Result := False;
 end;

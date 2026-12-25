@@ -149,7 +149,7 @@ begin
         end;
       end);
   finally
-    pBody.Free;
+    pBody.Free;  // dl:ok free-of-parameter@447c -- REVIEWED 2026-12-25 CONSOLE27: the method is given the closure to run and to drop
   end;
 end;
 
