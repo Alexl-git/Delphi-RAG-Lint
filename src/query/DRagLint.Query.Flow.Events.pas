@@ -32,6 +32,18 @@ type
   /// <remarks>feNone: the component is known and has no such handler. feUnknown: the component is only known at run time.</remarks>
   TFlowEventFound = (feAdded, feNone, feUnknown);
 
+  /// <summary>A dataset field as the source names it.</summary>
+  TFlowFieldRef = record
+    /// <summary>The field component; null when it is named by its dataset.</summary>
+    Component: TTSNode;
+    /// <summary>The dataset; null for a component.</summary>
+    DataSet: TTSNode;
+    /// <summary>The name in `FieldByName('Name')`; '' when it is no constant.</summary>
+    FieldName: string;
+    /// <summary>The expression that gives the name.</summary>
+    Shown: string;
+  end;
+
   /// <summary>Finds what timers and event properties run.</summary>
   /// <remarks>Not thread-safe. Reads the index and the sources, never writes them.</remarks>
   TFlowEvents = class  // dl:ok high-response@5e3b -- REVIEWED 2026-12-25 FLOW28: one lookup with its caches; a split only moves the calls
@@ -71,6 +83,14 @@ type
       Name: string;
       DataSet: string;
     end;
+    { A field component of a form file. }
+    TFieldRow = record
+      ClassId: Int64;
+      Name: string;
+      ClassName: string;
+      DataSet: string;
+      FieldName: string;
+    end;
     { The statements of one routine on one timer, in source order. }
     TTimerUse = class
       Part: TPart;
@@ -95,10 +115,22 @@ type
     FRoots: TList<Int64>;                                    // classes whose form file is in the index
     FNames: TDictionary<string, Boolean>;                    // events with a handler: 'afterpost'
     FSources: TArray<TSourceRow>;
+    FFields: TArray<TFieldRow>;
+    FHasFields: Boolean;
     class procedure Put(AMap: TObjectDictionary<string, TList<TBinding>>; const AKey: string; const ABinding: TBinding); static;
     procedure LoadBindings;
     procedure LoadUnindexed;
     procedure LoadSources;
+    procedure LoadFields;
+    procedure AddSources(const APart: TPart; const AEvent: string; const ABase: TFlowLink; ALinks: TList<TFlowLink>);
+    function HandlerOf(const ARow: TFieldRow; const AEvent: string): Int64;
+    function IsFieldClass(const ATypeName: string): Boolean;
+    function IsCalculating(const ADataSet: TPart; ARoutineId: Int64): Boolean;
+    function HoldsRow(const APart: TPart; const ARow: TFieldRow; const AName: string): Boolean;
+    function AddComponentField(ARoutine: TPathRoutine; const AField: TTSNode; const AEvents: TArray<string>; const ABase: TFlowLink;
+      ALinks: TList<TFlowLink>; out ADataSet: TPart): TFlowEventFound;
+    function AddNamedField(ARoutine: TPathRoutine; const AField: TFlowFieldRef; const AEvents: TArray<string>; const ABase: TFlowLink;
+      ALinks: TList<TFlowLink>; out ADataSet: TPart): TFlowEventFound;
     function ValueOf(ARoutine: TPathRoutine; const ANode: TTSNode; out AValue: Int64): Boolean;
     function PartOf(ARoutine: TPathRoutine; const ANode: TTSNode; AHops: Integer): TPart;
     function PartOfName(ARoutine: TPathRoutine; const ANode: TTSNode; const AName: string; AHops: Integer): TPart;
@@ -152,6 +184,16 @@ type
     /// <param name="ALinks">Receives the links.</param>
     procedure AddSourceEvents(ARoutine: TPathRoutine; const ADataSet: TTSNode; const AEvent: string; const ABase: TFlowLink;
       ALinks: TList<TFlowLink>);
+    /// <summary>Adds the handlers of some events of a dataset field.</summary>
+    /// <param name="ARoutine">The routine that names the field.</param>
+    /// <param name="AField">The field.</param>
+    /// <param name="AEvents">OnValidate, OnChange, OnSetText or OnGetText, in the order they run.</param>
+    /// <param name="AIsWrite">True adds what the changed value runs in the dataset and its data sources.</param>
+    /// <param name="ABase">A link whose Via is the action: AsFloat.</param>
+    /// <param name="ALinks">Receives the links; one line for a field that is only known at run time.</param>
+    /// <returns>feNone when the project gives the field none of these events.</returns>
+    function AddFieldEvents(ARoutine: TPathRoutine; const AField: TFlowFieldRef; const AEvents: TArray<string>; AIsWrite: Boolean;
+      const ABase: TFlowLink; ALinks: TList<TFlowLink>): TFlowEventFound;
     /// <summary>Whether any component of the project has a handler for an event.</summary>
     /// <param name="AEvent">The event, any case.</param>
     /// <returns>True when a form file or an assignment in code gives one.</returns>
@@ -208,6 +250,18 @@ const
   SQL_SOURCES =
     'SELECT (SELECT r.class_name FROM dfm_objects r WHERE r.file_id = o.file_id ORDER BY r.ordinal LIMIT 1), o.name, p.value_text ' +
     'FROM dfm_properties p JOIN dfm_objects o ON o.file_id = p.file_id AND o.ordinal = p.object_ordinal WHERE p.name = ''DataSet''';
+  FIELD_CLASS_END = 'Field';
+  FIELD_CLASS = 'TField';
+  P_FIELD_NAME = 'FieldName';
+  E_DATA_CHANGE = 'OnDataChange';
+  E_CALC_FIELDS = 'OnCalcFields';
+  NOTE_AUTO_CALC = 'when AutoCalcFields is on';
+  NOTE_FIELD = 'the field is only known at run time: %s';
+  NOTE_DATASET = 'the dataset is only known at run time: %s';
+  SQL_FIELDS =
+    'SELECT (SELECT r.class_name FROM dfm_objects r WHERE r.file_id = o.file_id ORDER BY r.ordinal LIMIT 1), o.name, o.parent_name, p.value_text, o.class_name ' +
+    'FROM dfm_properties p JOIN dfm_objects o ON o.file_id = p.file_id AND o.ordinal = p.object_ordinal ' +
+    'WHERE p.name = ''FieldName'' AND o.class_name LIKE ''%Field''';
   SQL_ROOTS = 'SELECT class_name FROM dfm_objects WHERE ordinal = 0';
   SQL_FORM_TIMER =
     'SELECT (SELECT r.class_name FROM dfm_objects r WHERE r.file_id = o.file_id ORDER BY r.ordinal LIMIT 1), ' +
@@ -229,6 +283,7 @@ const
   NOTE_SEVERAL = 'one of %d handlers assigned to it';
   NOTE_MORE = '%d more handlers';
   VIA_SOURCE = '%s / %s.%s';
+  VIA_EVENT = '%s / %s';
   { the events of a dataset that do not begin with On }
   DATA_EVENTS: array[0..19] of string = ('BeforeOpen', 'AfterOpen', 'BeforeClose', 'AfterClose', 'BeforeInsert', 'AfterInsert', 'BeforeEdit',
     'AfterEdit', 'BeforePost', 'AfterPost', 'BeforeCancel', 'AfterCancel', 'BeforeDelete', 'AfterDelete', 'BeforeScroll', 'AfterScroll',
@@ -655,23 +710,179 @@ end;
 { `DataSet = qryOrders` in the form file of the dataset, `DataSet = dmData.qryOrders` in another one. }
 procedure TFlowEvents.AddSourceEvents(ARoutine: TPathRoutine; const ADataSet: TTSNode; const AEvent: string; const ABase: TFlowLink;
   ALinks: TList<TFlowLink>);
+begin
+  AddSources(PartOf(ARoutine, ADataSet, 0), AEvent, ABase, ALinks);
+end;
+
+procedure TFlowEvents.AddSources(const APart: TPart; const AEvent: string; const ABase: TFlowLink; ALinks: TList<TFlowLink>);
 var
   LList: TList<TBinding>;
 begin
-  var LPart: TPart:= PartOf(ARoutine, ADataSet, 0);
-  if not LPart.Known or (LPart.OwnerId = 0) then Exit;
+  if not APart.Known or (APart.OwnerId = 0) then Exit;
   for var LSource: TSourceRow in FSources do
   begin
     var LDot: Integer:= LSource.DataSet.LastIndexOf(DOT);
-    if not SameText(LSource.DataSet.Substring(LDot + 1), LPart.Name) then Continue;
+    if not SameText(LSource.DataSet.Substring(LDot + 1), APart.Name) then Continue;
     var LOwner: Int64:= if LDot < 0 then LSource.ClassId else FScope.GlobalClass(LSource.DataSet.Substring(0, LDot));
-    if not (FScope.DescendsFrom(LPart.OwnerId, LOwner) or FScope.DescendsFrom(LOwner, LPart.OwnerId)) then Continue;
+    if not (FScope.DescendsFrom(APart.OwnerId, LOwner) or FScope.DescendsFrom(LOwner, APart.OwnerId)) then Continue;
     if not FBindings.TryGetValue(LowerCase(LSource.Name + DOT + AEvent), LList) then Continue;
     var LLink: TFlowLink:= ABase;
     LLink.Via:= Format(VIA_SOURCE, [ABase.Via, LSource.Name, AEvent]);
     for var LBinding: TBinding in LList do
       if LBinding.RootClass = LSource.ClassId then AddList(LLink, [LBinding.TargetId], LLink.Confidence, '', ALinks);
   end;
+end;
+
+procedure TFlowEvents.LoadFields;
+var
+  LRow: TFieldRow;
+begin
+  if FHasFields then Exit;
+  FHasFields:= True;
+  PathQuery(FPaths.Ctx, SQL_FIELDS,
+    procedure(ARow: TArray<string>)
+    begin
+      LRow.ClassId:= FScope.TypeNamed(ARow[0], 0).ClassId;
+      LRow.Name:= ARow[1];
+      LRow.DataSet:= ARow[2];
+      LRow.FieldName:= ARow[3];
+      LRow.ClassName:= ARow[4];
+      FFields:= FFields + [LRow];
+    end);
+  for var LProp: TFlowFormProp in FUnindexed do
+    if SameText(LProp.Name, P_FIELD_NAME) and EndsText(FIELD_CLASS_END, LProp.ClassName) then
+    begin
+      LRow.ClassId:= FScope.TypeNamed(LProp.RootClass, 0).ClassId;
+      LRow.Name:= LProp.ObjectName;
+      LRow.DataSet:= LProp.ParentName;
+      LRow.FieldName:= LProp.Value;
+      LRow.ClassName:= LProp.ClassName;
+      FFields:= FFields + [LRow];
+    end;
+end;
+
+{ The handler the form file gives a field; 0 = none. }
+function TFlowEvents.HandlerOf(const ARow: TFieldRow; const AEvent: string): Int64;
+var
+  LList: TList<TBinding>;
+begin
+  Result:= 0;
+  if not FBindings.TryGetValue(LowerCase(ARow.Name + DOT + AEvent), LList) then Exit;
+  for var LBinding: TBinding in LList do
+    if LBinding.IsForm and (LBinding.RootClass = ARow.ClassId) then Exit(LBinding.TargetId);
+end;
+
+{ TOvcSimpleField ends with Field as well, but is an edit control: a class counts when a form file has a field of it. }
+function TFlowEvents.IsFieldClass(const ATypeName: string): Boolean;
+begin
+  Result:= SameText(ATypeName, FIELD_CLASS);
+  for var LRow: TFieldRow in FFields do
+    if SameText(LRow.ClassName, ATypeName) then Exit(True);
+end;
+
+{ The routine is OnCalcFields of the dataset: in that state a field value raises no event. }
+function TFlowEvents.IsCalculating(const ADataSet: TPart; ARoutineId: Int64): Boolean;
+var
+  LList: TList<TBinding>;
+begin
+  Result:= False;
+  if not FBindings.TryGetValue(LowerCase(ADataSet.Name + DOT + E_CALC_FIELDS), LList) then Exit;
+  for var LBinding: TBinding in LList do
+    if LBinding.TargetId = ARoutineId then Exit(True);
+end;
+
+{ Whether a component named AName in the form of a field row is this one. }
+function TFlowEvents.HoldsRow(const APart: TPart; const ARow: TFieldRow; const AName: string): Boolean;
+begin
+  Result:= SameText(APart.Name, AName) and (FScope.DescendsFrom(APart.OwnerId, ARow.ClassId) or FScope.DescendsFrom(ARow.ClassId, APart.OwnerId));
+end;
+
+{ qryItemsAmount.AsFloat }
+function TFlowEvents.AddComponentField(ARoutine: TPathRoutine; const AField: TTSNode; const AEvents: TArray<string>; const ABase: TFlowLink;
+  ALinks: TList<TFlowLink>; out ADataSet: TPart): TFlowEventFound;
+begin
+  ADataSet:= Default(TPart);
+  Result:= feNone;
+  var LPart: TPart:= PartOf(ARoutine, AField, 0);
+  if not IsFieldClass(LPart.TypeName) then Exit;
+  if LPart.Known then
+  begin
+    for var LEvent: string in AEvents do
+    begin
+      var LLink: TFlowLink:= ABase;
+      LLink.Via:= Format(VIA_EVENT, [ABase.Via, LEvent]);
+      if AddKnown(ARoutine, LPart, LEvent, LLink, ALinks) then Result:= feAdded;
+    end;
+    for var LRow: TFieldRow in FFields do
+      if HoldsRow(LPart, LRow, LRow.Name) then
+      begin
+        ADataSet:= LPart;
+        ADataSet.Name:= LRow.DataSet;
+        Exit;
+      end;
+    Exit;
+  end;
+  for var LRow: TFieldRow in FFields do
+    for var LEvent: string in AEvents do
+      if HandlerOf(LRow, LEvent) <> 0 then
+      begin
+        var LLink: TFlowLink:= ABase;
+        LLink.Confidence:= fcUnknown;
+        LLink.Note:= Format(NOTE_FIELD, [LPart.Shown]);
+        ALinks.Add(LLink);
+        Exit(feUnknown);
+      end;
+end;
+
+{ qryItems.FieldByName('Amount') }
+function TFlowEvents.AddNamedField(ARoutine: TPathRoutine; const AField: TFlowFieldRef; const AEvents: TArray<string>; const ABase: TFlowLink;
+  ALinks: TList<TFlowLink>; out ADataSet: TPart): TFlowEventFound;
+begin
+  ADataSet:= PartOf(ARoutine, AField.DataSet, 0);
+  Result:= feNone;
+  for var LEvent: string in AEvents do
+    for var LRow: TFieldRow in FFields do
+    begin
+      if ADataSet.Known and not HoldsRow(ADataSet, LRow, LRow.DataSet) or
+        (AField.FieldName <> '') and not SameText(LRow.FieldName, AField.FieldName) then Continue;
+      var LHandler: Int64:= HandlerOf(LRow, LEvent);
+      if LHandler = 0 then Continue;
+      var LLink: TFlowLink:= ABase;
+      if ADataSet.Known and (AField.FieldName <> '') then
+      begin
+        LLink.Via:= Format(VIA_EVENT, [ABase.Via, LEvent]);
+        AddList(LLink, [LHandler], if ADataSet.Sure then ABase.Confidence else fcMedium, ABase.Note, ALinks);
+        Result:= feAdded;
+        Break;
+      end;
+      LLink.Confidence:= fcUnknown;
+      LLink.Note:= if ADataSet.Known then Format(NOTE_FIELD, [AField.Shown]) else Format(NOTE_DATASET, [ADataSet.Shown]);
+      ALinks.Add(LLink);
+      Exit(feUnknown);
+    end;
+end;
+
+function TFlowEvents.AddFieldEvents(ARoutine: TPathRoutine; const AField: TFlowFieldRef; const AEvents: TArray<string>; AIsWrite: Boolean;
+  const ABase: TFlowLink; ALinks: TList<TFlowLink>): TFlowEventFound;
+var
+  LDataSet: TPart;
+begin
+  LoadFields;
+  var LCount: Integer:= ALinks.Count;
+  Result:= if AField.DataSet.IsNull then AddComponentField(ARoutine, AField.Component, AEvents, ABase, ALinks, LDataSet)
+    else AddNamedField(ARoutine, AField, AEvents, ABase, ALinks, LDataSet);
+  if not AIsWrite or not LDataSet.Known then Exit;
+  if IsCalculating(LDataSet, ARoutine.Id) then
+  begin
+    ALinks.DeleteRange(LCount, ALinks.Count - LCount);
+    Exit(feNone);
+  end;
+  var LLink: TFlowLink:= ABase;
+  LLink.Via:= Format(VIA_EVENT, [ABase.Via, E_CALC_FIELDS]);
+  LLink.Confidence:= fcMedium;
+  LLink.Note:= NOTE_AUTO_CALC;
+  AddKnown(ARoutine, LDataSet, E_CALC_FIELDS, LLink, ALinks);
+  AddSources(LDataSet, E_DATA_CHANGE, ABase, ALinks);
 end;
 
 function TFlowEvents.IsTimer(ARoutine: TPathRoutine; const APart: TPart): Boolean;

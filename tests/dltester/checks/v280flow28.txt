@@ -16,6 +16,28 @@
 	.data_stream
 	.data_unknown
 	.data_with
+	.exec_event
+	.exec_none
+	.fld_any_name
+	.fld_any_none
+	.fld_any_set
+	.fld_by_name
+	.fld_calc
+	.fld_clear
+	.fld_display
+	.fld_edit_control
+	.fld_in_calc
+	.fld_indexed
+	.fld_other
+	.fld_param
+	.fld_plain
+	.fld_read
+	.fld_source
+	.fld_spin
+	.fld_text
+	.fld_value
+	.fld_with
+	.fld_write
 	.form_base_local
 	.form_below
 	.form_close_self
@@ -60,6 +82,20 @@
 	.path_json
 	.path_none
 	.path_with
+	.post_append
+	.post_browsing
+	.post_case
+	.post_case_arms
+	.post_close
+	.post_either
+	.post_either_2
+	.post_first
+	.post_next
+	.post_saved
+	.size_align
+	.size_bounds
+	.size_form
+	.size_plain
 	.thread_free
 	.thread_other_resume
 	.thread_own_start

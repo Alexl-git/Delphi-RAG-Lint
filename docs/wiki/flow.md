@@ -19,11 +19,19 @@ and the exit code is 2. The verb only reads: the index and the sources.
 | `form` | `TfrmA.Create`, `Application.CreateForm`, `Show`, `ShowModal`, `Visible:= True`, `Hide`, `Close`, `ModalResult:= mrOk`, `Free`, `Release` | `OnCreate`, `OnShow`, `OnActivate`, `OnCloseQuery`, `OnClose`, `OnHide`, `OnDestroy`, the destructor, and the form's own `DoShow`, `Loaded` and the like |
 | `thread` | `TWorker.Create(False)`, `Resume`, `Start`, `Synchronize`, `Queue` | `Execute`, the method that is handed over, `OnTerminate` |
 | `data` | `Open`, `Active:= True`, `Close`, `Next`, `Locate`, `Edit`, `Append`, `Post`, `Cancel`, `Delete`, `Refresh` | `BeforeOpen`, `AfterScroll`, `OnNewRecord`, `AfterPost` .., and `OnDataChange` and `OnStateChange` of the data sources |
+| `data` | a value for a field: `qryAAmount.AsFloat:= 1`, `qryA.FieldByName('Amount').AsFloat:= 1`, `qryA['Amount']:= 1`, `Clear` | `OnValidate`, `OnChange`, `OnCalcFields`, `OnDataChange` of the data sources; for `Text:=` the `OnSetText` handler; for reading `Text` or `DisplayText` `OnGetText` |
+| `data` | `Next`, `First`, `Locate`, `Append`, `Refresh` .. while a row is being edited | `BeforePost` and `AfterPost` (the row was changed), `BeforeCancel` and `AfterCancel` (it was not) |
+| `data` | `ExecSQL`, `ExecProc`, `Execute` | `BeforeExecute`, `AfterExecute` where the dataset has them; else nothing |
+| `form`, `event` | `Width`, `Height`, `ClientWidth`, `ClientHeight`, `Align`, `BoundsRect`, `SetBounds` of a form or component with an `OnResize` handler | `OnResize`, as `medium`: only `when its size changes` |
 
 A message number is compared by value: `wm_User+6`, `WM_USER + 6` and `$406` are one message. The window decides the class:
 `Handle` is the object itself, `frmMain.Handle` is the class of `frmMain`. So two forms that both use `WM_USER+6` are kept
 apart. A timer is found by the class that holds it, not by its name alone. Binary form files, and form files over the size
 limit of the indexer, are read from disk.
+
+A dataset saves by itself when it leaves a row that is being edited. Where the routine calls `Edit` or `Append` before, the
+link is `medium`; where the row may only be in edit state from elsewhere, the first move gets a `low` candidate. `Close` never
+saves: it is a `low` candidate for `BeforeCancel`. Only persistent fields, the ones in the form file, have handlers.
 
 ## Reading the answer
 ```
@@ -57,9 +65,10 @@ places where the trail was lost are then listed.
 The MCP tool `flow` returns the same.
 
 ## What it does not follow
-Messages sent by Windows or by a library, what a user does while a modal form is open, `OnResize` and `OnPaint`, events of
-fields (`OnChange`, `OnValidate`), `ExecSQL`, the action linked to a button that is clicked in code, a form created through
-a class variable, and the `Post` that a dataset does by itself when it leaves a changed row. A `WndProc` that handles a message
+Messages sent by Windows or by a library, what a user does while a modal form is open, `OnPaint`, the action linked to a
+button that is clicked in code, and a form created through a class variable. Of `OnResize`: controls that change size only
+because their parent did. Of the `Post` a dataset does by itself: a row edited in one turn of a loop and left in the next, or
+edited in another routine (the `low` candidate only). A `WndProc` that handles a message
 is only looked at in the class of the window.
 
 ## The same links in the path tools

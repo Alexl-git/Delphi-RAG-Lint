@@ -108,11 +108,49 @@ const
 
   MORE: array[0..5] of TLinkCase = (
     (Id: 'data_code'; From: 'uData.TdmData.PostCode'; Must: 'data    Post / AfterPost -> uData\.TdmData\.HandlePost '; MustNot: 'qryOrders'),
-    (Id: 'data_move'; From: 'uData.TdmData.MoveOrders'; Must: 'Next / AfterScroll -> uData\.TdmData\.qryOrdersAfterScroll .*while not qryOrders\.EOF'; MustNot: 'Post|Open'),
+    (Id: 'data_move'; From: 'uData.TdmData.MoveOrders'; Must: 'Next / AfterScroll -> uData\.TdmData\.qryOrdersAfterScroll .*while not qryOrders\.EOF'; MustNot: 'Post .*(medium|high)|Open'),
     (Id: 'data_remote'; From: 'OpenRemote'; Must: 'Open / BeforeOpen -> uData\.TdmData\.qryOrdersBeforeOpen '; MustNot: 'low'),
     (Id: 'data_stream'; From: 'uData.TdmData.CloseFile'; Must: 'CloseFile  uData'; MustNot: LIBRARY_LINK + '|->'),
     (Id: 'click'; From: 'ClickRun'; Must: '(?m)^  event   Click / OnClick -> uShell\.TfrmShell\.btnRunClick  uShell\.pas:\d+  \[line \d+\]'; MustNot: 'low|medium'),
     (Id: 'action'; From: 'RunAction'; Must: 'event   Execute / OnExecute -> uShell\.TfrmShell\.actPrintExecute '; MustNot: 'btnRun'));
+
+  FIELDS: array[0..35] of TLinkCase = (
+    (Id: 'fld_write'; From: 'uFields.TfrmFields.WriteField'; Must: '(?s)data    AsFloat / OnValidate -> uFields\.TfrmFields\.qryItemsAmountValidate .*AsFloat / OnChange -> uFields\.TfrmFields\.qryItemsAmountChange '; MustNot: 'NoteChange|low|\?'),
+    (Id: 'fld_source'; From: 'uFields.TfrmFields.WriteField'; Must: 'data    AsFloat / dsItems\.OnDataChange -> uFields\.TfrmFields\.dsItemsDataChange '; MustNot: ''),
+    (Id: 'fld_value'; From: 'uFields.TfrmFields.WriteValue'; Must: 'Value / OnChange -> uFields\.TfrmFields\.qryItemsAmountChange '; MustNot: 'low'),
+    (Id: 'fld_by_name'; From: 'uFields.TfrmFields.WriteByName'; Must: 'AsFloat / OnChange -> uFields\.TfrmFields\.qryItemsAmountChange '; MustNot: 'low|NoteChange'),
+    (Id: 'fld_indexed'; From: 'uFields.TfrmFields.WriteIndexed'; Must: 'OnChange -> uFields\.TfrmFields\.qryItemsAmountChange '; MustNot: 'low|NoteChange'),
+    (Id: 'fld_with'; From: 'uFields.TfrmFields.WriteWith'; Must: 'AsInteger / OnValidate -> uFields\.TfrmFields\.qryItemsAmountValidate '; MustNot: 'low|NoteChange'),
+    (Id: 'fld_clear'; From: 'uFields.TfrmFields.ClearField'; Must: 'Clear / OnChange -> uFields\.TfrmFields\.qryItemsAmountChange '; MustNot: 'low'),
+    (Id: 'fld_plain'; From: 'uFields.TfrmFields.WritePlain'; Must: 'dsItems\.OnDataChange'; MustNot: 'AmountChange|NoteChange|Validate|\?'),
+    (Id: 'fld_other'; From: 'uFields.TfrmFields.WriteOther'; Must: 'dsItems\.OnDataChange'; MustNot: 'AmountChange|NoteChange|Validate|\?'),
+    (Id: 'fld_spin'; From: 'uFields.TfrmFields.WriteSpin'; Must: 'WriteSpin  uFields'; MustNot: LIBRARY_LINK),
+    (Id: 'fld_read'; From: 'uFields.TfrmFields.ReadField'; Must: 'ReadField  uFields'; MustNot: LIBRARY_LINK),
+    (Id: 'fld_text'; From: 'uFields.TfrmFields.WriteText'; Must: 'data    Text / OnSetText -> uFields\.TfrmFields\.qryItemsNoteSetText '; MustNot: 'NoteChange|low'),
+    (Id: 'fld_display'; From: 'uFields.TfrmFields.ReadText'; Must: 'data    DisplayText / OnGetText -> uFields\.TfrmFields\.qryItemsNoteGetText '; MustNot: 'SetText|NoteChange'),
+    (Id: 'fld_any_name'; From: 'uFields.TfrmFields.WriteAnyName'; Must: 'data    AsFloat -> \?  \[line \d+\]  \(the field is only known at run time: AName\)'; MustNot: 'AmountChange'),
+    (Id: 'fld_any_set'; From: 'uFields.TfrmFields.WriteAnySet'; Must: 'data    AsFloat -> \?  \[line \d+\]  \(the dataset is only known at run time: ADataSet\)'; MustNot: 'AmountChange'),
+    (Id: 'fld_any_none'; From: 'uFields.TfrmFields.WriteAnyNone'; Must: 'WriteAnyNone  uFields'; MustNot: LIBRARY_LINK),
+    (Id: 'post_next'; From: 'uFields.TfrmFields.MoveEdited'; Must: '(?s)Next / BeforePost -> uFields\.TfrmFields\.qryItemsBeforePost .*  medium  \(when the row was changed\).*Next / AfterPost -> '; MustNot: 'low'),
+    (Id: 'post_saved'; From: 'uFields.TfrmFields.MoveSaved'; Must: 'Post / BeforePost -> '; MustNot: 'Next / BeforePost'),
+    (Id: 'post_first'; From: 'uFields.TfrmFields.MoveFirst'; Must: '(?s)candidates, not sure:.*First / BeforePost -> uFields\.TfrmFields\.qryItemsBeforePost .*  low  \(when a row is still being edited\)'; MustNot: 'Next / BeforePost'),
+    (Id: 'post_close'; From: 'uFields.TfrmFields.CloseEdited'; Must: 'Close / BeforeCancel -> uFields\.TfrmFields\.qryItemsBeforeCancel .*  low '; MustNot: 'Close / BeforePost'),
+    (Id: 'post_append'; From: 'uFields.TfrmFields.AppendTwo'; Must: 'Append / BeforePost -> uFields\.TfrmFields\.qryItemsBeforePost .*  medium  \(when the row was changed\)'; MustNot: ''),
+    (Id: 'size_form'; From: 'uFields.TfrmFields.Widen'; Must: 'form    Width / OnResize -> uFields\.TfrmFields\.FormResize .*  medium  \(when its size changes\)'; MustNot: 'pnlSide'),
+    (Id: 'size_align'; From: 'uFields.TfrmFields.AlignSide'; Must: 'event   Align / OnResize -> uFields\.TfrmFields\.pnlSideResize .*  medium  \(when its size changes\)'; MustNot: 'FormResize'),
+    (Id: 'size_bounds'; From: 'uFields.TfrmFields.BoundSide'; Must: 'event   SetBounds / OnResize -> uFields\.TfrmFields\.pnlSideResize '; MustNot: 'FormResize'),
+    (Id: 'size_plain'; From: 'uFields.TfrmFields.WidenPlain'; Must: 'WidenPlain  uFields'; MustNot: LIBRARY_LINK + '|event '),
+    (Id: 'exec_none'; From: 'uFields.TfrmFields.RunPlain'; Must: 'RunPlain  uFields'; MustNot: LIBRARY_LINK + '|\?'),
+    (Id: 'exec_event'; From: 'uFields.TfrmFields.RunDone'; Must: 'data    ExecSQL / AfterExecute -> uFields\.TfrmFields\.qryDoneAfterExecute '; MustNot: 'low'),
+    (Id: 'fld_edit_control'; From: 'uFields.TfrmFields.SetEdit'; Must: 'SetEdit  uFields'; MustNot: LIBRARY_LINK),
+    (Id: 'post_case_arms'; From: 'uFields.TfrmFields.SaveByKind'; Must: 'Post / BeforePost -> '; MustNot: 'when the row was changed|when nothing was changed'),
+    (Id: 'fld_in_calc'; From: 'uFields.TfrmFields.CalcItems'; Must: 'CalcItems  uFields'; MustNot: LIBRARY_LINK),
+    (Id: 'fld_calc'; From: 'uFields.TfrmFields.WritePlain'; Must: 'data    AsFloat / OnCalcFields -> uFields\.TfrmFields\.CalcItems .*  medium  \(when AutoCalcFields is on\)'; MustNot: 'AmountChange'),
+    (Id: 'fld_param'; From: 'uFields.TfrmFields.SetParam'; Must: 'SetParam  uFields'; MustNot: LIBRARY_LINK + '|\?'),
+    (Id: 'post_browsing'; From: 'uFields.TfrmFields.AddWhenBrowsing'; Must: 'AddWhenBrowsing  uFields'; MustNot: 'BeforePost|AfterPost'),
+    (Id: 'post_either'; From: 'uFields.TfrmFields.EditOrAppend'; Must: 'Post / BeforePost -> '; MustNot: 'medium  \(when the row was changed\)|Edit / BeforePost'),
+    (Id: 'post_either_2'; From: 'uFields.TfrmFields.AppendOrEdit'; Must: 'Post / BeforePost -> '; MustNot: 'Append / BeforePost.*medium|Append / BeforeCancel'),
+    (Id: 'post_case'; From: 'uFields.TfrmFields.CaseEdit'; Must: 'Post / BeforePost -> '; MustNot: 'Append / BeforePost.*medium|Append / BeforeCancel'));
 
   { a project whose index holds the library unit as well }
   WITH_LIB: array[0..4] of TLinkCase = (
@@ -144,6 +182,7 @@ procedure TDLTV280flow28Test.CheckLinks(const pFx: TC4Fx; const pDb: string);
 begin
   for var C: TLinkCase in CASES do CheckOne(C);
   for var C: TLinkCase in MORE do CheckOne(C);
+  for var C: TLinkCase in FIELDS do CheckOne(C);
 end;
 
 procedure TDLTV280flow28Test.CheckWithLibrary(const pFx: TC4Fx; const pFrom: string);
@@ -261,6 +300,7 @@ begin
     'mcp_min_confidence'];
   for var C: TLinkCase in CASES do Result:= Result + [C.Id];
   for var C: TLinkCase in MORE do Result:= Result + [C.Id];
+  for var C: TLinkCase in FIELDS do Result:= Result + [C.Id];
   for var C: TLinkCase in WITH_LIB do Result:= Result + [C.Id];
 end;
 

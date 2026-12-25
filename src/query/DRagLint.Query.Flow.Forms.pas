@@ -18,6 +18,10 @@ type
     RootName: string;
     /// <summary>The component; the form itself when equal to RootName.</summary>
     ObjectName: string;
+    /// <summary>Class of the component.</summary>
+    ClassName: string;
+    /// <summary>The component it stands in: the dataset of a field.</summary>
+    ParentName: string;
     /// <summary>OnClick, Enabled, Interval ..</summary>
     Name: string;
     /// <summary>The value as written: the handler of an event.</summary>
@@ -51,7 +55,7 @@ const
   EXT_PAS = '.pas';
   EXT_DFM = '.dfm';
   EVENT_PREFIX = 'On';
-  STATE_PROPS: array[0..2] of string = ('Enabled', 'Interval', 'DataSet');
+  STATE_PROPS: array[0..3] of string = ('Enabled', 'Interval', 'DataSet', 'FieldName');
   SQL_INDEXED = 'SELECT DISTINCT f.path FROM files f JOIN dfm_objects o ON o.file_id = f.id';
 
 procedure ReadForm(const APath: string; ARows: TList<TFlowFormProp>; var ARoots: TArray<string>);
@@ -78,6 +82,8 @@ begin
   begin
     if (LProp.ObjectOrdinal < 0) or not (StartsStr(EVENT_PREFIX, LProp.Name) or StartsStr('Before', LProp.Name) or StartsStr('After', LProp.Name) or MatchText(LProp.Name, STATE_PROPS)) then Continue;
     LRow.ObjectName:= LForm.DfmObjects[LProp.ObjectOrdinal].Name;
+    LRow.ClassName:= LForm.DfmObjects[LProp.ObjectOrdinal].ClassName;
+    LRow.ParentName:= LForm.DfmObjects[LProp.ObjectOrdinal].ParentName;
     LRow.Name:= LProp.Name;
     LRow.Value:= LProp.ValueText;
     ARows.Add(LRow);

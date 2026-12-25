@@ -7,6 +7,7 @@ uses
   uDialogEx in 'uDialogEx.pas' {frmDialogEx},
   uPlain in 'uPlain.pas' {frmPlain},
   uData in 'uData.pas' {dmData: TDataModule},
+  uFields in 'uFields.pas' {frmFields},
   uWorker in 'uWorker.pas',
   uLog in 'uLog.pas';
 

@@ -19,6 +19,7 @@ uses
   , DRagLint.Query.Flow.Messages
   , DRagLint.Query.Flow.Events
   , DRagLint.Query.Flow.LifeCycle
+  , DRagLint.Query.Flow.Fields
   ;
 
 type
@@ -69,6 +70,7 @@ type
     FMessages: TFlowMessages;
     FEvents: TFlowEvents;
     FLifeCycle: TFlowLifeCycle;
+    FFields: TFlowFields;
     FRoutines: TObjectDictionary<Int64, TFlowRoutine>;
     FBelow: TObjectDictionary<Int64, TList<Int64>>;     // a method -> its overrides and implementations
     FNames: TDictionary<string, Integer>;               // lower-case bare name -> number of project routines
@@ -168,6 +170,7 @@ begin
   FMessages:= TFlowMessages.Create(FScope);
   FEvents:= TFlowEvents.Create(FScope);
   FLifeCycle:= TFlowLifeCycle.Create(FScope, FEvents);
+  FFields:= TFlowFields.Create(FScope, FEvents, FLifeCycle);
   FRoutines:= TObjectDictionary<Int64, TFlowRoutine>.Create([doOwnsValues]);
   FBelow:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FNames:= TDictionary<string, Integer>.Create;
@@ -179,6 +182,7 @@ begin
   FNames.Free;
   FBelow.Free;
   FRoutines.Free;
+  FFields.Free;
   FLifeCycle.Free;
   FEvents.Free;
   FMessages.Free;
@@ -527,20 +531,20 @@ begin
     begin
       AddCall(LRoutine, LNode, LEdges, LLinks, LOutside);
       FLifeCycle.AddCall(LRoutine, LRoutine.Calls[LNode.Call], LNode, BaseOf(LRoutine, fkCall, LNode.Node), LLinks, LTarget);
+      FFields.AddCall(LRoutine, LRoutine.Calls[LNode.Call], LNode, BaseOf(LRoutine, fkData, LNode.Node), LLinks);
     end;
+    var LBase: TFlowBase:=
+      function(AKind: TFlowKind; const ANode: TTSNode): TFlowLink
+      begin
+        Result:= BaseOf(LRoutine, AKind, ANode);
+      end;
     AddCallbacks(LRoutine, LEdges, LLinks);
     AddAccessors(LRoutine, LLinks);
     AddInherited(LRoutine, LLinks);
-    FEvents.AddTimers(LRoutine,
-      function(AKind: TFlowKind; const ANode: TTSNode): TFlowLink
-      begin
-        Result:= BaseOf(LRoutine, AKind, ANode);
-      end, LLinks);
-    FLifeCycle.AddAssignments(LRoutine,
-      function(AKind: TFlowKind; const ANode: TTSNode): TFlowLink
-      begin
-        Result:= BaseOf(LRoutine, AKind, ANode);
-      end, LLinks, LTarget);
+    FEvents.AddTimers(LRoutine, LBase, LLinks);
+    FLifeCycle.AddImplicitPosts(LRoutine, LBase, LLinks, LTarget);
+    FLifeCycle.AddAssignments(LRoutine, LBase, LLinks, LTarget);
+    FFields.AddLinks(LRoutine, LBase, LLinks);
     Result.Links:= Tidy(LLinks);
     Result.Outside:= LOutside;
   finally

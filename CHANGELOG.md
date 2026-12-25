@@ -7,6 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Command line and MCP server
 - `flow` follows what a library call runs in the project: the events and the destructor of a form (`Show`, `ShowModal`, `Close`, `Free` ..), `Execute`, `Synchronize`, `Queue` and `OnTerminate` of a thread, the events of a dataset and its data sources, `Button1.Click` and `Action1.Execute`. New option `--min-confidence high|medium|low`; guesses now stand apart under `candidates, not sure:`. In the JSON a thread method is `kind: thread` (it was `event`), and a guess has `candidate: true`.
+- `flow` also follows a value given to a dataset field (`OnValidate`, `OnChange`, `OnSetText`, `OnGetText`, `OnCalcFields`), the `Post` or `Cancel` a dataset does by itself when it leaves a row that is being edited, `BeforeExecute` / `AfterExecute` of `ExecSQL`, and `OnResize` after `Width`, `Height`, `Align` or `SetBounds`. A field that is only known at run time is shown as `?`.
 - `call-path --run-time`, and `run_time` of the MCP tools `shortest_path` and `get_neighbors`, count these links too. Without the option the answers do not change.
 
 ## v2.7.0 -- unreleased
