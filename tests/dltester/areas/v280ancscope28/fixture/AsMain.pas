@@ -45,6 +45,11 @@ type
   TOwn = class(TOwnBase)
   end;
 
+  TOneLine = class end;
+
+  TFromOneLine = class(TOneLine)
+  end;
+
 implementation
 
 uses

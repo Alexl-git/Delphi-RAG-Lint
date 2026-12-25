@@ -23,6 +23,9 @@ type
   THidden = class
   end;
 
+  TOneLine = class
+  end;
+
 implementation
 
 end.

@@ -2,7 +2,7 @@ unit DLT.V280ancscope28.Ancestors;
 
 /// <summary>2.8 SILENT28. `class(TForm)` in a unit that uses Vcl.Forms is no child of a TForm in a unit it never names, even
 /// when that is the only TForm of the index; and `TButton = class(Vcl.StdCtrls.TButton)` is not its own ancestor.</summary>
-/// <remarks>RED on 2.7.0: form, own_name, wrong_unit, one_of_two, hidden, too_early, other_switch, late_form and late_own_name. Category v280ancscope28.</remarks>
+/// <remarks>RED on 2.7.0: form, own_name, one_line_base, wrong_unit, one_of_two, hidden, too_early, other_switch, late_form and late_own_name. Category v280ancscope28.</remarks>
 
 interface
 
@@ -71,6 +71,7 @@ begin
     CheckStored('own_name', 'AsMain.TButton', OPEN_ENTRY);
     CheckStored('same_unit', 'AsMain.TFlatButton', 'AsMain.TButton');
     CheckStored('own_base', 'AsMain.TOwn', 'AsMain.TOwnBase');
+    CheckStored('one_line_base', 'AsMain.TFromOneLine', 'AsMain.TOneLine');
     CheckStored('short_unit_name', 'AsMain.TShortName', 'Ns.AsBase.TBase');
     CheckStored('qualified', 'AsMain.TQualified', 'Ns.AsBase.TBase');
     CheckStored('wrong_unit', 'AsMain.TWrongUnit', OPEN_ENTRY);
@@ -105,7 +106,8 @@ end;
 
 initialization
   TC4Registry.Add('V280ancscope28Check', [
-    'form', 'own_name', 'same_unit', 'own_base', 'short_unit_name', 'qualified', 'wrong_unit', 'nested', 'alias', 'one_of_two', 'hidden',
+    'form', 'own_name', 'same_unit', 'own_base', 'one_line_base', 'short_unit_name', 'qualified', 'wrong_unit', 'nested', 'alias', 'one_of_two', 'hidden',
     'too_early', 'private_uses', 'unknown_unit', 'switched_off', 'other_switch', 'late_form', 'late_own_name', 'late_own_base']);
+  TDUnitX.RegisterTestFixture(TDLTV280ancscope28Test);
 
 end.

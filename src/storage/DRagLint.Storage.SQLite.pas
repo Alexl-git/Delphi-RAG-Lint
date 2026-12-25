@@ -23183,6 +23183,15 @@ begin
   end;
 end;
 
+{ ATypes without the forward declarations: a one-line row without heritage whose definition follows in the same file. }
+function WithoutForwardRows(const ATypes: TArray<TSymbol>): TArray<TSymbol>;
+begin
+  var Twin: TArray<Integer>:= PairForwardStubs(ATypes, nil);
+  Result:= nil;
+  for var Row: Integer:= 0 to High(ATypes) do
+    if (Twin[Row] < 0) or (ATypes[Row].EndLine > ATypes[Row].StartLine) then Result:= Result + [ATypes[Row]];
+end;
+
 function TSQLiteSymbolStore.AncestorScope: TAncestorScope;
 begin
   if FAncestorScope = nil then FAncestorScope:= TAncestorScope.Create(FConn);
@@ -23271,10 +23280,12 @@ var
         Types:= Types + [S];
     if Length(Types) = 0 then Exit;
     // drop forward-decl stubs when a real class/interface body of the name exists.
+    // 2.8: for an ancestor only a stub whose body stands in the same file goes (WithoutForwardRows).
+    if ASite.SymbolId > 0 then Types:= WithoutForwardRows(Types);
     HasBody:= False;
     for S in Types do
       if (S.Kind in [skClass, skInterface]) and not IsStub(S) then HasBody:= True;
-    if HasBody then
+    if HasBody and (ASite.SymbolId <= 0) then
     begin
       var Kept: TArray<TSymbol>;
       SetLength(Kept, 0);
@@ -25978,21 +25989,15 @@ begin
       makes a same-file ancestor look like TWO in-scope candidates, so the
       unambiguous-resolution rule below bails and the ancestry edge is lost.
       Keep a lone stub (no body indexed) so a purely-external class still has a
-      by-name row. }
+      by-name row. 2.8: the real definition must stand in the same file; the body of another unit's
+      class took away 'TBase = class end;' before, which has the shape of a stub. }
     for var Cl in NameToCands.Values do
       if Cl.Count > 1 then
       begin
-        var HasBody:= False;
-        for var CI:= 0 to Cl.Count - 1 do
-          if not ((Cl[CI].Heritage.Trim = '') and (Cl[CI].EndLine <= Cl[CI].StartLine)) then
-          begin
-            HasBody:= True;
-            Break;
-          end;
-        if HasBody then
-          for var CI:= Cl.Count - 1 downto 0 do
-            if (Cl[CI].Heritage.Trim = '') and (Cl[CI].EndLine <= Cl[CI].StartLine) then
-              Cl.Delete(CI);
+        var Real: TArray<TSymbol>:= WithoutForwardRows(Cl.ToArray);
+        if Length(Real) = Cl.Count then Continue;
+        Cl.Clear;
+        Cl.AddRange(Real);
       end;
     { 2. per-file SCOPE FACTS. Deliberately TEXTUAL, and deliberately the same
       two queries LoadScopeNames runs per file at query time -- the file's own
