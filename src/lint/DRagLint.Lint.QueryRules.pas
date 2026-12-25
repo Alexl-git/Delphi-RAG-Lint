@@ -2601,7 +2601,7 @@ type
       function ClassDescends(const AClassLeaf, AAncestorLeaf: string): Boolean;
       function IsMetaclass(const ALeaf: string): Boolean;
       function IsProjectConstant(const AName: string): Boolean;
-      function IsDynamicArray(const ALeaf: string): Boolean;
+      function IsDynamicArray(const ALeaf: string): Boolean;  // dl:ok query-name-with-effect@572e -- REVIEWED 2026-12-24 FPHARV27-B: the only effect is opening the library index on the first question, like IsMetaclass and ClassDescends
   end;
 
 constructor TStoreTypeOracle.Create(const AStore: ISymbolStore; AFileId: Int64; const ALib: ISymbolStore; const AOpener: TFunc<ISymbolStore>);
@@ -2743,7 +2743,7 @@ const
   DYN_ARRAY_TYPE_RX = '^(packed)?arrayof|^(System\.)?TArray(<|$)|^(System\.)?(SysUtils\.)?TBytes$';
   MAX_ARRAY_ALIAS_HOPS = 4;
 
-function TStoreTypeOracle.IsDynamicArray(const ALeaf: string): Boolean;  // dl:ok query-name-with-effect@b3e7 -- REVIEWED 2026-12-24 FPHARV27-B: the only effect is opening the library index on the first question, like IsMetaclass and ClassDescends
+function TStoreTypeOracle.IsDynamicArray(const ALeaf: string): Boolean;
 
   { Every type named AName leads to a dynamic array, and there is one. }
   function Leads(const AName: string; AHops: Integer): Boolean;
