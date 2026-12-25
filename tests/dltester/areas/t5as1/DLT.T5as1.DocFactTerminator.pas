@@ -204,10 +204,10 @@ begin
   Result:= if M.Success then M.Groups[1].Value else '(none)';
 end;
 
-/// <summary>The doc-drift --json lines of a symbol joined with a space and trimmed.</summary>
+/// <summary>The doc-drift --json findings of a symbol joined with a space; '' when it has none.</summary>
 function DriftOf(const pW, pQ: string): string;
 begin
-  Result:= string.Join(' ', TD1.Lines(TD1.Spawn(['doc-drift', '--qname', pQ, '--db', pW + '\f.sqlite', '--json'], pW).StdOut)).Trim;
+  Result:= string.Join(' ', DriftFindingLines(TD1.Spawn(['doc-drift', '--qname', pQ, '--db', pW + '\f.sqlite', '--json'], pW).StdOut)).Trim;
 end;
 
 procedure TDLT5as1DocFactTerminatorTest.SetupFixture;

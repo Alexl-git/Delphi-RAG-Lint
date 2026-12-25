@@ -252,6 +252,7 @@
         <DCCReference Include="..\project\DRagLint.Project.OwnRoots.pas"/>
         <DCCReference Include="..\project\DRagLint.Project.Settings.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.pas"/>
+        <DCCReference Include="..\forms\DRagLint.FormsMap.Spelling.pas"/>
         <DCCReference Include="..\forms\DRagLint.FormsMap.Dfm.pas"/>
         <DCCReference Include="..\forms\DRagLint.MenuTree.pas"/>
         <DCCReference Include="..\forms\DRagLint.MenuTree.Dfm.pas"/>
@@ -567,6 +568,9 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.BareFree.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.MemberHides.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.DroppedRtl.pas"/>
+        <DCCReference Include="..\lint\v280\DRagLint.V280.FontSettings.pas"/>
+        <DCCReference Include="..\lint\v280\DRagLint.V280.FontRules.pas"/>
+        <DCCReference Include="..\lint\v280\DRagLint.V280.FontFiles.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>
@@ -841,6 +845,9 @@
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsInstalled.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontList.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontOrigin.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontFile.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReplace.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormTree.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DfmValueEdit.pas"/>
@@ -1063,6 +1070,7 @@
     <DCCReference Include="..\project\DRagLint.Project.CondSelect.pas"/>
     <DCCReference Include="..\project\DRagLint.Project.CondSeed.pas"/>
     <DCCReference Include="..\core\DRagLint.Core.ContextDefaults.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.ReparseEstimate.pas"/>
     <DCCReference Include="..\core\DRagLint.Project.ContextFile.pas"/>
     <DCCReference Include="..\project\DRagLint.Project.Facts.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Diff.pas"/>

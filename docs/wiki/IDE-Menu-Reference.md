@@ -210,6 +210,7 @@ job; ask again when it finishes.
 | Item | What it does |
 |---|---|
 | **Rebuild Index for This Project** | **Destructive by design.** Clears this project's index and re-parses its whole compile closure. Named "Rebuild", not "Reindex", so it cannot be confused with an incremental refresh. |
+| **Rebuild Library Index** | Asks first and names the expected time (up to an hour), then reads the library index of the active platform again as a queued job. See [[Rebuild-Library-Index]]. |
 | **Show Resolved DBs (debug)...** | Which databases this project resolves to. The first thing to check when results come from somewhere unexpected. |
 | **Library Drift Check...** | Compares the library index against the current Library/Browsing paths and reports what has moved -- run it after a third-party suite update. |
 | **Shrink Index (purge locals)...** | Size escape hatch: drops local-variable and parameter symbols and vacuums the index (`purge-locals`). The call graph is unchanged; the next index run restores the rows. Runs as a queued job with the LSP stopped. |

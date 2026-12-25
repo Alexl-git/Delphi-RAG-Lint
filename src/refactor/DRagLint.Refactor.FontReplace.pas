@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.DfmWrite; // dl:unit DRagLint.FieldRepo.DfmWrite accepted -- the output record and the all-or-nothing writer the repository verbs use
+  DRagLint.FieldRepo.DfmWrite; // the output record and the all-or-nothing writer the repository verbs use
 
 type
   /// <summary>One size to replace, in points.</summary>
@@ -159,7 +159,7 @@ uses
 , DRagLint.Core.Encoding
 , DRagLint.Refactor.DfmValueEdit
 , DRagLint.Refactor.FontFacts
-, DRagLint.Refactor.TextEdit // dl:unit DRagLint.Refactor.TextEdit accepted -- TTextFileFormat keeps the encoding of a code file
+, DRagLint.Refactor.TextEdit // TTextFileFormat keeps the encoding of a code file
 , DRagLint.Report.FontCode
 , DRagLint.Report.Fonts
 , DRagLint.Report.FontsInstalled

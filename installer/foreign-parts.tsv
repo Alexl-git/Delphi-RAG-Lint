@@ -65,3 +65,7 @@ res.exe	example	example or test text, no real program
 s.exe	example	example or test text, no real program
 t.exe	example	example or test text, no real program
 x.dll	example	example or test text, no real program
+rstrtmgr.dll	windows	part of Windows (Restart Manager), names the program that holds a file
+libcrypto-3-x64.dll	example	declared in the example code of a lint rule
+plugin.dll	example	named in the example code of a lint rule
+report.exe	example	named in the example code of a lint rule

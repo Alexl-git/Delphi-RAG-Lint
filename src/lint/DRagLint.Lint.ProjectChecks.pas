@@ -108,7 +108,7 @@ type
       /// of the project. Look-alike guarded: a qualified name whose first part is also declared
       /// as an identifier in the using file (`Cfg: TRec; Cfg.Value`) is that identifier, not the
       /// unit. Text scan with comments blanked (string literals too for link 2, kept for link 3); all
-      /// conditional branches are read on purpose. Binary .dfm files are skipped. Touches the
+      /// conditional branches are read on purpose. Damaged binary .dfm files are skipped. Touches the
       /// file system; no DB access; thread-safe.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas)</para>

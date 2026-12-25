@@ -167,7 +167,7 @@
 	.B QTY, CITY unchanged
 	.B parses
 	.case-insensitive, duplicates folded
-	.missing index -> exit 1, no stdout
+	.missing index -> exit 2, no stdout
 	.no --fields -> exit 2
 	.no use -> {"usage":[]}
 	.plain text: ID: dfm, grid, code

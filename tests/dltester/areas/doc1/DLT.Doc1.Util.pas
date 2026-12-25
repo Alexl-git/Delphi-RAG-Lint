@@ -140,6 +140,7 @@ uses
   System.Hash,
   System.RegularExpressions,
   DLT.FX,
+  DLT.Json,
   DLT.Paths,
   DLT.WorkDir;
 
@@ -227,7 +228,7 @@ begin
   var Args: TArray<string>:= ['doc-drift', '--qname', pQname, '--db', pDb, '--json'];
   if pLibDb <> '' then Args:= Args + ['--library-db', pLibDb];
   var R: TDLProcResult:= Spawn(Args, pWork);
-  for var L: string in Lines(R.StdOut) do
+  for var L: string in DriftFindingLines(R.StdOut) do
   begin
     var T: string:= L.Trim;
     if not T.StartsWith('{') then Continue;

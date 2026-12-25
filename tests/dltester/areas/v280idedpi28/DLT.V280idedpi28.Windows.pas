@@ -27,7 +27,9 @@ type
   var
     FPlugin: TRun;
     FTools : TRun;
+    FToolsDark: TRun;
     function BuildAndRun(const pHarness, pWork, pUnits, pOptions, pArg: string): TRun;
+    procedure RunHarness(const pHarness, pWork, pArg: string; var pRun: TRun);
     procedure CheckRun(const pRun: TRun; pCases: Integer);
   public
     /// <summary>Compiles the two harnesses once and runs them.</summary>
@@ -37,7 +39,12 @@ type
     /// <summary>Every case of the plugin windows passes, and none was left out.</summary>
     [Test] procedure EveryWindowFits;
     /// <summary>The same for the windows of the separate programs; each starts at the resolution of its monitor.</summary>
-    [Test] procedure EveryToolWindowFits;
+    /// <param name="pDark">False: Segoe UI 9 in light colours; True: Verdana 11 in dark colours. Each is a run of its own: both
+    /// together need nearly the time limit of one run.</param>
+    [Test]
+    [TestCase('light', 'False')]
+    [TestCase('dark', 'True')]
+    procedure EveryToolWindowFits(pDark: Boolean);
     /// <summary>Each program with such windows tells Windows that it scales itself; else Windows stretches its picture.</summary>
     [Test] procedure EveryToolScalesItself;
     /// <summary>A pop-up lies in the work area of its monitor, also left of or above the main one; a too large one is made smaller.</summary>
@@ -80,7 +87,10 @@ const
   HARNESS    = 'WindowFitHarness';
   CASES      = 122;
   TOOL_HARNESS = 'ToolFitHarness';
-  TOOL_CASES = 448;
+  { the harness takes the look from the name of its folder; the cases are those of one look }
+  LIGHT      = 'light';
+  DARK       = 'dark';
+  TOOL_CASES = 224;
   TAIL_LINES = 15;
   RUN_MS     = 300000;
 
@@ -101,9 +111,12 @@ begin
   FPlugin:= BuildAndRun(HARNESS, TPath.Combine(Work, 'h'), Pub + ';' + Units, '-LUdesignide ', TDLPaths.Repo(CATALOG));
   var Tools: string:= TDLPaths.Repo(TOOLS_SRC) + '\';
   var Books: string:= TPath.Combine(Work, 'books');
-  TDirectory.CreateDirectory(Books);
+  TDirectory.CreateDirectory(TPath.Combine(Books, LIGHT));
+  TDirectory.CreateDirectory(TPath.Combine(Books, DARK));
   FTools:= BuildAndRun(TOOL_HARNESS, TPath.Combine(Work, 't'),
-    Tools + 'convrules-editor;' + Tools + 'field-repo;' + Tools + 'project-setup;' + Tools + 'dl-console;' + Units, '', Books);
+    Tools + 'convrules-editor;' + Tools + 'field-repo;' + Tools + 'project-setup;' + Tools + 'dl-console;' + Units, '', TPath.Combine(Books, LIGHT));
+  FToolsDark:= FTools;
+  if FTools.Built then RunHarness(TOOL_HARNESS, TPath.Combine(Work, 't'), TPath.Combine(Books, DARK), FToolsDark);
 end;
 
 function TDLV280Idedpi28WindowsTest.BuildAndRun(const pHarness, pWork, pUnits, pOptions, pArg: string): TRun;
@@ -115,10 +128,14 @@ begin
     pWork + '" -N0"' + pWork + '" ' + pHarness + '.dpr']);
   Result.Build:= TT4e9.Tail(B.StdOut, TAIL_LINES);
   Result.Built:= TT4e9.BuildOk(B);
-  if not Result.Built then Exit;
+  if Result.Built then RunHarness(pHarness, pWork, pArg, Result);
+end;
+
+procedure TDLV280Idedpi28WindowsTest.RunHarness(const pHarness, pWork, pArg: string; var pRun: TRun);
+begin
   var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(pWork, pHarness + '.exe'), [pArg], pWork, RUN_MS);
-  Result.Output:= R.Both;
-  Result.Code:= R.ExitCode;
+  pRun.Output:= R.Both;
+  pRun.Code:= R.ExitCode;
 end;
 
 procedure TDLV280Idedpi28WindowsTest.HarnessBuilds;
@@ -142,9 +159,9 @@ begin
   CheckRun(FPlugin, CASES);
 end;
 
-procedure TDLV280Idedpi28WindowsTest.EveryToolWindowFits;
+procedure TDLV280Idedpi28WindowsTest.EveryToolWindowFits(pDark: Boolean);
 begin
-  CheckRun(FTools, TOOL_CASES);
+  CheckRun(if pDark then FToolsDark else FTools, TOOL_CASES);
 end;
 
 procedure TDLV280Idedpi28WindowsTest.EveryToolScalesItself;

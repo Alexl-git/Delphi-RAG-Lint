@@ -299,6 +299,8 @@ uses
   , DRagLint.V210.ThreadRules
   , DRagLint.V210.LockRules
   , DRagLint.V210.SecretFiles
+  , DRagLint.V280.FontRules
+  , DRagLint.V280.FontFiles
   , DRagLint.V230.LabelFocus
   , DRagLint.V270.PathRules
   , DRagLint.V200.RuleSec2
@@ -500,6 +502,9 @@ begin
     Lane('LOCKS',    TV210LockRules.Catalog, TV210LockRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     // 2.1 N41: secrets by key name in config files (project-wide) and secret reads with no decryption (per file); both OFF.
     Lane('SECFILES', TV210SecretFilesRules.Catalog, TV210SecretFilesRules.CheckFile, NoFileCheck, NoBytesCheck, TV210SecretFilesRules.CheckProject),
+    // 2.8 FONTLIC28: fonts a PC may not have (form and code), and font files that go out with the program (also setup scripts); all OFF.
+    Lane('FONTS',    TV280FontRules.Catalog, TV280FontRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('FONTFILES', TV280FontFileRules.Catalog, TV280FontFileRules.CheckFile, NoFileCheck, NoBytesCheck, TV280FontFileRules.CheckProject),
     // 2.3 LABELFOCUS23: label-accelerator-without-focuscontrol (form file only).
     Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
     // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait; 2.8: main-thread-deadlock and

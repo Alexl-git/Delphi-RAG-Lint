@@ -1823,7 +1823,7 @@ Tainted data reaches a process launch sink -- a catalogued source flows across r
 
 The text comes from outside and becomes part of a command line. A caller who writes "x & del *.*" runs two commands. For a list of files no other program is needed.
 
-Default: ON, error. The code uses `Winapi.Windows, Winapi.ShellAPI, System.IOUtils`.
+Default: OFF, error. The code uses `Winapi.Windows, Winapi.ShellAPI, System.IOUtils`.
 
 **Wrong**
 
@@ -2033,7 +2033,7 @@ Tainted data reaches a file-system path sink -- a catalogued source flows across
 
 The name comes from the request. With "..\..\" in it the caller reads files outside the folder.
 
-Default: ON, warning. The code uses `Web.HTTPApp, System.SysUtils, System.Classes, System.IOUtils`.
+Default: OFF, warning. The code uses `Web.HTTPApp, System.SysUtils, System.Classes, System.IOUtils`.
 
 **Wrong**
 

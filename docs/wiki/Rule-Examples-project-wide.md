@@ -3033,7 +3033,7 @@ A class-typed parameter whose routine uses only members an ancestor of the decla
 
 The routine asks for more than it uses. Callers with another kind of list cannot use it.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -3119,7 +3119,7 @@ A property's read accessor is a method with a PROVEN self-field or global write 
 
 Reading a property changes the object. A debugger watch or a second read gives another result.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -5660,7 +5660,7 @@ Virtual method with no override anywhere in the project -- the virtual dispatch 
 
 A virtual method that nothing overrides costs an indirect call and tells the reader to look for overrides.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 

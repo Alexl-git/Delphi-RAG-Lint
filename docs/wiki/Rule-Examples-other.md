@@ -527,7 +527,7 @@ OutputDebugString -- debug output left in code; remove it or guard with {$IFDEF 
 
 Debug output in a release reaches anyone who runs a debug viewer, and it costs time in a loop.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -691,7 +691,7 @@ Direct WriteLn call -- consider a logger.
 
 Writeln in application code is usually a debug line that was left in. A logger can be switched off and keeps the time.
 
-Default: ON, info. The code uses `System.SysUtils`.
+Default: OFF, info. The code uses `System.SysUtils`.
 
 **Wrong**
 
