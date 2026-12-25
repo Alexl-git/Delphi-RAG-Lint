@@ -10,6 +10,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `flow` also follows a value given to a dataset field (`OnValidate`, `OnChange`, `OnSetText`, `OnGetText`, `OnCalcFields`), the `Post` or `Cancel` a dataset does by itself when it leaves a row that is being edited, `BeforeExecute` / `AfterExecute` of `ExecSQL`, and `OnResize` after `Width`, `Height`, `Align` or `SetBounds`. A field that is only known at run time is shown as `?`.
 - `call-path --run-time`, and `run_time` of the MCP tools `shortest_path` and `get_neighbors`, count these links too. Without the option the answers do not change.
 
+### Lint rules
+- **New rule `main-thread-deadlock` (OFF): a proven deadlock between the main thread and a worker.** The main thread waits for a lock, or with `WaitForSingleObject` for the end of a thread, and the worker that keeps it calls `Synchronize`, or sends a message to a form, first. The message names both ways of calls and the places. Two locks that only share a name stay silent. On about 30 project indexes it gave one finding, which was right; that is too little data to turn it on by default.
+- `waitfor-synchronize-deadlock` (OFF) no longer reports `TThread.WaitFor` and `Free` on the main thread: the run-time library serves `Synchronize` while it waits there. It now reports `WaitForSingleObject` on the handle of such a thread, and `WaitFor` in a worker that holds a lock the main thread waits for.
+
 ## v2.7.0 -- unreleased
 
 Extraction and resolution both change in 2.7: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.

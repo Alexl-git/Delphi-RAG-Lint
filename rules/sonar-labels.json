@@ -395,6 +395,7 @@
   "lossy-cast": {"type": "reliability"},
   "low-cohesion": {"type": "maintainability"},
   "magic-literal": {"type": "reliability"},
+  "main-thread-deadlock": {"type": "reliability"},
   "managed-result-read-first": {"type": "reliability"},
   "managed-type-raw-memory": {"type": "reliability"},
   "manual-inrange": {"type": "maintainability"},

@@ -1,5 +1,36 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV280DeadlockTest.DeadlockCheck
+	.dead_index
+	.dead_off_by_default
+	.fire_Api
+	.fire_Callback
+	.fire_Deep
+	.fire_Field
+	.fire_Guarded
+	.fire_List
+	.fire_Monitor
+	.fire_Plain
+	.fire_Static
+	.fire_Thread
+	.fire_Wrapped
+	.silent_Aware
+	.silent_Branch
+	.silent_Idle
+	.silent_Joined
+	.silent_Local
+	.silent_MonitorTimed
+	.silent_NeverMade
+	.silent_Objects
+	.silent_Other
+	.silent_Posted
+	.silent_Queued
+	.silent_Released
+	.silent_SameName
+	.silent_Sibling
+	.silent_Timed
+	.silent_Tried
+	.silent_Unwrapped
 @TDLTV280flow28Test.V280flow28Check
 	.action
 	.click
