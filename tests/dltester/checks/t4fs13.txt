@@ -219,12 +219,14 @@
 	.U3 CONTROL: a neighbouring form that does not name the handler does not block the rename (.pas renamed, own .dfm untouched)
 	.catalog read
 @TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck
+	.control: a source path inside a program is found
 	.control: reported as e-mail address -- write to someone@company.com
 	.control: reported as password -- User=SYSDBA;Password=s3cret
 	.control: reported as private database file -- ORM3-Interfaces.sqlite
 	.control: reported as private database file -- Verified against MICRONITEV6A.FDB
 	.control: reported as private database file -- wrote into Micronite2027.sqlite
 	.control: reported as private project path -- "db": "C:\\Projects\\.drag-lint\\library-Win64.sqlite"
+	.control: reported as private project path -- "default": "C:\\Projects\\Delphi-RAG-lint\\third_party\\dll-win64\\drag-lint.exe"
 	.control: reported as private project path -- file: C:/Projects/SomeTool/uA.pas
 	.control: reported as private project path -- index --project C:\Projects\DB\X\CLIENT\App.dproj
 	.control: reported as user / machine name -- copy to HTRTEST
@@ -239,6 +241,7 @@
 	.control: silent -- Password=...;DriverID=FB
 	.control: silent -- a `.fdb` file
 	.no private path / database / machine name in * shipped text files
+	.the engine holds no source path and no developer path of the machine that built it
 	.the list holds CHANGELOG.md
 	.the list holds INSTALL.md
 	.the list holds README.md

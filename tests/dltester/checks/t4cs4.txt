@@ -145,9 +145,9 @@
 	.3. the note is whole and precedes the first stdout line
 	.4. unit-usage prints the note too
 	.5. CONTROL: stdout has the answer and no note text
-	.6. CONTROL: the stale "of those" sentence is printed
-	.6b. CONTROL: and the current-index sentence is NOT added to it
-	.6c. the stale "of those" note is one whole line before the results (#27)
+	.6. a stale index gets the stale note and the out-of-closure note
+	.6b. CONTROL: the out-of-closure note comes once
+	.6c. on a stale index the note is one whole line before the results (#27)
 	.7. CONTROL: no out-of-closure note
 	.8. CONTROL: after --rebuild the note is gone
 	.rebuild: exit 0

@@ -1,5 +1,6 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV270Console27ChartsTest.Gui_ChartThatDoesNotCome
 TDLTV270Console27ChartsTest.Gui_FailedWebViewFallsBackToTheBrowser
 TDLTV270Console27ChartsTest.Gui_GraphPageOpensInTheTab
 TDLTV270Console27ChartsTest.Gui_NoRuntimeFallsBackToTheBrowser
@@ -19,6 +20,7 @@ TDLTV270Console27FactsTest.Sql_Rows
 TDLTV270Console27FactsTest.Uses_QuotesThePath
 TDLTV270Console27FactsTest.Word_Column
 TDLTV270Console27FileTest.Gui_UnitAndSymbol
+TDLTV270Console27HandoverTest.Gui_BadMessagesRunNothing
 TDLTV270Console27HandoverTest.Gui_ChangedIndexIsOffered
 TDLTV270Console27HandoverTest.Gui_EditorIsRemembered
 TDLTV270Console27HandoverTest.Gui_FileFindsItsProject

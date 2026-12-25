@@ -34,6 +34,7 @@ TDLFixAppliedAccountingTest.PreviewNotApplied
 	.bare-except/keep
 	.bare-except/nosysutils
 	.case-with-too-few-branches/keep
+	.code-after-exit/comment
 	.code-after-exit/keep
 	.create-inside-try/keep
 	.criticalsection-not-released/keep
@@ -99,6 +100,7 @@ TDLFixFindUnitTest.UnresolvedExitsOne
 	.collapsible-if/begin_end_body
 	.collection-modified-in-loop/forward
 	.commented-out-code/basic
+	.compare-result-equals-literal/basic
 	.constructor-call-on-instance/basic
 	.copy-paste-assignment/basic
 	.create-inside-try/basic
@@ -120,6 +122,7 @@ TDLFixFindUnitTest.UnresolvedExitsOne
 	.field-by-name-in-loop/basic
 	.field-created-not-freed/dtor
 	.field-free-without-nil/basic
+	.fillchar-args-swapped/basic
 	.firedac-open-execsql-mismatch/basic
 	.float-equality-comparison/aliasmath
 	.float-equality-comparison/basic

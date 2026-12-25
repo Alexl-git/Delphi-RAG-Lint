@@ -4,32 +4,99 @@ TDLTV270Claims27BTest.IndexedLintFindsTheClaims
 TDLTV270Claims27BTest.LibraryLintFindsTheClaims
 TDLTV270Claims27BTest.PlainLintFindsTheClaims
 TDLTV270Claims27BTest.TableAndMarksAgree
+TFixCoverageTest.ARuleWithoutProofIsNamed
+TFixCoverageTest.EveryFixableRuleIsProven
+TFixCoverageTest.LineDeletingFixesAreRun
+TFixCoverageTest.TableRowsHold
 @TLineDeleteTest.FixKeepsOtherCode
+	.boolean-assign-if
 	.case-same-branches
 	.code-after-exit
+	.code-after-exit~ifdef
+	.collapsible-if
+	.collection-modified-in-loop
 	.commented-out-code
 	.consecutive-declaration-section
+	.contains-before-remove
+	.dead-store-before-out-arg
+	.dead-store-before-out-arg~code
 	.discarded-effect-free-result
+	.discarded-effect-free-result~code
+	.doc-orphan-block
+	.doc-param-not-in-signature
 	.double-dictionary-lookup
+	.double-dictionary-lookup~missing
 	.duplicate-exception-handler
+	.else-after-exit
+	.empty-conditional
 	.empty-declaration-section
 	.empty-finally
+	.empty-procedure-body
+	.free-then-nil-to-freeandnil
+	.identical-then-else
+	.identical-then-else~code
+	.ifthen-to-if-expression
+	.index-loop-to-for-in
 	.inherited-without-ancestor
+	.inline-on-large-routine
+	.is-always-true
 	.legacy-initialization-section
 	.needless-exit
+	.needless-exit~ifdef
+	.nested-with
 	.outputdebugstring
+	.outputdebugstring~code
 	.overwrite-before-read
+	.overwrite-before-read~code
+	.overwrite-before-read~ifdef
+	.redundant-begin-end
 	.redundant-continue-exit
+	.redundant-continue-exit~ifdef
 	.redundant-field-init
+	.repeated-else-if-condition
+	.review-marker-unused
 	.self-assignment
+	.self-assignment~ifdef
+	.self-assignment~property
 	.superfluous-semicolon
 	.trivial-accessor
 	.unneeded-forward-declaration
 	.unused-global
+	.unused-global~ifdef
 	.unused-local
+	.unused-local~ifdef
 	.unused-private-member
+	.unused-private-member~ifdef
+	.unused-public-symbol
+	.unused-unit-in-uses~comma-first
+	.unused-unit-in-uses~comma-first-last
+	.unused-unit-in-uses~comment-before-last
+	.unused-unit-in-uses~comments
+	.unused-unit-in-uses~first
+	.unused-unit-in-uses~first-one-line
+	.unused-unit-in-uses~ifdef-around
+	.unused-unit-in-uses~ifdef-inside
+	.unused-unit-in-uses~ifdef-last
+	.unused-unit-in-uses~ifdef-lines
+	.unused-unit-in-uses~ifdef-semicolon
+	.unused-unit-in-uses~ifdef-used
+	.unused-unit-in-uses~last
+	.unused-unit-in-uses~last-one-line
+	.unused-unit-in-uses~middle
+	.unused-unit-in-uses~only
+	.unused-unit-in-uses~only-comment
+	.unused-unit-in-uses~only-interface
+	.unused-unit-in-uses~only-one-line
+	.unused-unit-in-uses~program-order
+	.unused-unit-in-uses~two-on-a-line
+	.with-hides-outer-symbol
+	.with-statement
 	.write-only-local
+	.write-only-local~code
+	.write-only-local~ifdef
 TLineDeleteTest.RefusalSaysWhy
+TLineDeleteTest.SelfAssignmentOfAPropertyStays
+TLineDeleteTest.WithoutAnIndexOnlyLocalsAreProved
 @TUsesReportStemTest.Stem
 	.dotted unit
 	.file

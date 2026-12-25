@@ -1,12 +1,72 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV270extr27BinaryFormsTest.V270extr27FormCheck
+	.binary_again_skipped
+	.binary_indexed
+	.binary_is_binary
+	.bytes_are_no_text
+	.caller_line_shown
+	.caller_named
+	.cut_named
+	.cut_no_rows
+	.cut_run_goes_on
+	.findings_same
+	.handler_not_unused
+	.large_pictures_read
+	.large_pictures_same_places
+	.large_text_named
+	.rename_bytes_kept
+	.rename_child_bytes_kept
+	.rename_child_named
+	.rename_refused
+	.same_objects
+	.same_properties
+	.same_refs
+	.same_symbols
+	.same_texts
+	.same_tree
+	.same_tree_values
+	.text_indexed
+	.unused_same
 @TDLTV270extr27StoredFactsTest.V270extr27Check
+	.abs_field
+	.abs_field_inc
+	.abs_global
+	.abs_global_arg
+	.abs_global_element
+	.abs_global_fill
+	.abs_global_inc
+	.abs_global_member
+	.abs_own_local
+	.abs_read_only
+	.abs_result
+	.abs_self_field
+	.abs_twice
+	.abs_unit_global
+	.abs_value_param
+	.abs_var_param
+	.abs_var_param_inc
+	.call_cast
+	.call_element
+	.call_element_bare
+	.call_element_branch
+	.call_element_else
 	.call_field
 	.call_field_now_method
+	.call_hard_cast
 	.call_local
 	.call_method
+	.call_nested
+	.call_not_element
+	.call_not_if_argument
+	.call_not_if_nested
+	.call_not_if_value
+	.call_not_parens
+	.call_not_type
 	.call_other
 	.call_param
+	.call_pointer
+	.call_result
 	.call_unknown
 	.call_var
 	.effect_LAsmInactive
