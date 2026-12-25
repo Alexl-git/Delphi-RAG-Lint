@@ -34,6 +34,10 @@ const
   /// <summary>possible_reason: the result can differ from the old code's for some input -- a repair changes it on purpose (a bound,
   /// an exception, the time of a release), a rewrite is not proved to keep it at this place.</summary>
   REASON_RESULT_MAY_DIFFER = 'result-may-differ';
+  /// <summary>possible_reason: the fix deletes a comment of several lines. The program stays the same; the text may be kept on purpose.</summary>
+  REASON_TEXT_MAY_BE_WANTED = 'text-may-be-wanted';
+  /// <summary>The rule whose blocks of several lines are possible / text-may-be-wanted; its comments of one line are certain.</summary>
+  RULE_COMMENTED_OUT = 'commented-out-code';
   /// <summary>Said by every door that writes or offers, on request, a fix that is not certain.</summary>
   POSSIBLE_FIX_NOTE = ' (possible fix: the result can change for some input)';
   /// <summary>rules --json fix_tier: a batch writes the fix wherever its fixer makes one.</summary>
@@ -220,6 +224,7 @@ uses
   , System.RegularExpressions
   , DRagLint.Core.Encoding
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.CommentBlock
   , DRagLint.Lint.FixProof
   , DRagLint.Lint.FixPlace
   ;
@@ -605,6 +610,13 @@ begin
     else if Name = '' then Result:= ''
     else if InStringLiteral(Name) then Result:= REASON_NAME_IN_STRING
     else if NamedByCounterpart(Name) then Result:= REASON_CROSS_PROJECT_REFERENCED;
+  end
+  else if SameText(AFinding.RuleId, RULE_COMMENTED_OUT) then
+  begin
+    var Kept: string:= WhyBlockIsKept(AFinding, LinesOf(AFinding.FilePath));
+    if Kept = '' then Exit;
+    Result:= REASON_TEXT_MAY_BE_WANTED;
+    FNotWritten.Add(AFinding, Kept);
   end
   else
   begin

@@ -152,8 +152,8 @@ begin
   FPvBakB:= TFile.Exists(FB + '.bak');
 
   ResetFixture;
-  FJson:= TFix.Rows(TDLEngine.Run(['lint-all', '--db', FDb, '--fix', '--json', '--disable', DISABLED, '--output', FReport],
-    FWork).StdOut);
+  TDLEngine.Run(['lint-all', '--db', FDb, '--fix', '--json', '--disable', DISABLED, '--output', FReport], FWork);
+  FJson:= TFix.Rows(TFile.ReadAllText(FReport));
   FJsonKeepsA:= TFile.ReadAllText(FA).Contains('((A + B))');
   FJsonKeepsB:= TRegEx.IsMatch(TFile.ReadAllText(FB), '(?m)^\s*Y := Y;\s*$');
 

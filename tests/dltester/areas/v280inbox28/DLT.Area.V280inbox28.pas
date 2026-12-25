@@ -8,6 +8,10 @@ interface
 implementation
 
 uses
-  DLT.V280inbox28.StarDirectives;
+  DLT.V280inbox28.StarDirectives,
+  DLT.V280inbox28.CommentBlock,
+  DLT.V280inbox28.GroupUsages,
+  DLT.V280inbox28.ToolsMenu,
+  DLT.V280inbox28.Points;
 
 end.

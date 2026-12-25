@@ -174,6 +174,7 @@
         <DCCReference Include="..\query\DRagLint.Query.Flow.Walk.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Flow.Text.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.UsesPath.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.UnfinishedIndex.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.UsageScope.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.ExceptionFacts.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Implementors.pas"/>
@@ -233,6 +234,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.FixProof.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixPlace.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixUsesOrder.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.CommentBlock.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixPlaceNotes.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixScope.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixTier.pas"/>

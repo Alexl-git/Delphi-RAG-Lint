@@ -24,6 +24,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Database modules, the engine calls of the converter editor and the jobs of a fresh library build no longer inherit pipes and log files that belong to another command.
 
 ### Command line and MCP server
+- `usages` over a group or everywhere names an index that no run has completed (`UNFINISHED`) in the note of the answer (`scope_note` in `--json`), so the IDE and the MCP server show it too.
+- `repo ddl` warns when a none record points to a parent without a none record (`none_record_gaps` in `--json`).
+- `resolve-dbs --project` for a project outside the manifest names the index beside the project, or the command that builds it. Exit code 2 as before.
+- `--in` / `--file` join a path that a blank cut into several arguments. `dl-console --file` also reads a path in doubled quotes, with a stray quote or as a short 8.3 name; when it cannot read the file it shows the command line as it arrived and the right parameter line.
 - **Changes that scripts will notice:** `doc-drift --json` writes one `drag-lint/doc-drift/1` document with the findings as objects (it was one object per line); with `--json` and `--output`, `--out` or `--report` stdout stays empty when the file was written; `repo field-usage` without a usable index ends with exit code 2 and an empty stdout (it was 1).
 - **New command `font-replace`: replaces one font by another in all forms (`.dfm`, text and binary) and code of a project.** It shows every place first and writes only with `--apply`: all files or none, with a backup of each. Inherited forms and frames that follow, or that keep a font of their own, are named. What the source does not decide is listed and never changed. Sizes stay; `--size-map` changes them.
 - `lint-all --project` lints a program without units; it refused it before. A program that names a unit file that is missing is still refused.
@@ -67,6 +71,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The rule cache keeps the 500 entries used last and none older than 30 days.
 
 ### Lint
+- `--fix-rule commented-out-code` also deletes a comment of several lines when every line is code. A plain `--fix --apply` leaves it and lists it as possible; prose, a licence, a doc comment, a conditional or another comment inside stay in every case.
 - **`explain` shows a wrong and a right example for every rule**, and a form for Delphi 5 where it differs. The collection is `docs/examples/rules`, the wiki pages *Rule examples* and `rules/rule-examples.jsonl`.
 - `unbalanced-begin-end` finds one missing `end` and points at the block that is not closed; before, the final `end.` hid it.
 - **New rule `rtl-result-discarded`, OFF by default**: `Trim(S);`, `S.Replace('a', 'b');` or `IncDay(D);` as a statement returns the new value and leaves the variable as it is; the message shows the assignment. With an index it knows the date functions of libraries too (`JvJCLUtils.IncDay(D, 1);`). 14 findings in 8 code bases, all real errors, but of 3 causes only: too few to switch it on for everybody.
@@ -103,6 +108,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `waitfor-synchronize-deadlock` (OFF) no longer reports `TThread.WaitFor` and `Free` on the main thread: the run-time library serves `Synchronize` while it waits there. It now reports `WaitForSingleObject` on the handle of such a thread, and `WaitFor` in a worker that holds a lock the main thread waits for.
 
 ### Fixed
+- `lint-all --fix --json --output <file>` writes the list of repairs to the file.
+- A `dl:ok commented-out-code` behind the end of a block comment of several lines counts.
+- `repo seed-fb` accepts a domain that several scripts declare alike, and names file, line and domain when the declarations differ.
+- The Paradox module removes the short work folders (`dlpdx-*`) that killed modules left behind, when they are older than a day and not in use.
+- Repository commands, the DL Console and the rules editor no longer fail when another process creates the same folder at the same moment.
+- The parameter line for the Tools menu of Delphi 5 is `--file $EDNAME --word "$CURTOKEN"`, without quotes around `$EDNAME`.
 - `redundant-assigned-free` removed the nil test before a `Free` that a class helper declares; such a `Free` also runs for nil (wrong in 2.7.0). The fix is written only when no class helper in the project or the library index has a `Free`. It and `nil-comparison` are also held back where a unit declares its own `FreeAndNil` or `Assigned`.
 - `--fix` gives a reason for every fix it does not write. "Certain" means proved: where a used unit is in no index, a unit could declare its own `Assigned`, so the fix of `nil-comparison` stays possible there; `--fix-rule nil-comparison` writes it.
 - "Effect-free" (hover, `ask`, the rules that build on it) is said only when it is proved. A routine that raises, writes a variable of the routine it is nested in, inserts into or deletes from a field (`FItems.Insert`), runs a class operator or default property with an effect, or reads a name nobody resolved is no longer called effect-free. A saved index keeps the old facts until it is read again.
