@@ -110,6 +110,14 @@ begin
   Result.AddPair('caller_fixes', VFixes);
   for VEntry in pChange.CallerFixes do
     VFixes.Add(VEntry);
+  { 2.7 ORMBIN27: only a run with --stream-form has it }
+  if pChange.FormChanges <> nil then
+  begin
+    var VForm: TJSONArray := TJSONArray.Create;
+    Result.AddPair('stream_form', VForm);
+    for VEntry in pChange.FormChanges do
+      VForm.Add(VEntry);
+  end;
   if pWithDiff then
     Result.AddPair('diff', OrmChangeDiff(pChange));
 end;
