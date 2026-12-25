@@ -11,6 +11,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `mcp-config --home-dir <folder>` wins over the environment variable `CLAUDE_CONFIG_DIR`; it was ignored for Claude Code when the variable was set.
 - `ask` takes a bare routine or form name for `who-calls`, `what-it-calls`, `path`, `touches-tables` and `event-wiring`; a name that one symbol has read "is not in this index". A name of several symbols is refused with the candidates and their places. The case of a name no longer matters in any question that resolves a symbol.
 
+### ORM generator
+- `repo update-orm` names every field that an `Initialize` it leaves as it is does not set: an object that is used again keeps the old value there. The written units and the exit codes are unchanged.
+
 ### Setup and rule files
 - The engine names rule files that an older drag-lint shipped and this one does not, when they are still in `rules\` (a zip unpacked over an older folder). One line on stderr per folder and run; nothing is skipped or deleted.
 - The setup ends its engine hold when it finishes, is cancelled or fails. The uninstaller stops the engines that run from its folder first, and removes nothing when one of them stays.
