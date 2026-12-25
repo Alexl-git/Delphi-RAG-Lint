@@ -308,7 +308,7 @@
     "version": "2.3.0"
   },
   "features/data-clump.md": {
-    "hash": "48887b45ed604d5c4c0193356e2e3b6fe108d0c1113cb4c0437a83da8a53bd68",
+    "hash": "75b79a5eb6f00ce9ec17a75410f187b2831ed2a7407f98b290dc60553cf000a4",
     "version": "2.6.0"
   },
   "features/data-modules.md": {
@@ -772,7 +772,7 @@
     "version": "2.5.0"
   },
   "features/lint-repair-time.md": {
-    "hash": "d59b6a97adb360b130a8fe0cee9282daf35a661fdd4bfc619516a1ba1809b8e0",
+    "hash": "7402377bc7ae31c464f5ae8bcd944797b5b6b3a50d5fd298398bf44306015b19",
     "version": "2.6.0"
   },
   "features/lint-rules-165.md": {
@@ -1280,7 +1280,7 @@
     "version": "2.5.0"
   },
   "features/speculative-generality.md": {
-    "hash": "068be750e2927076674ef6829287842ef25f5ea5897398a59984d8089095fc9b",
+    "hash": "21bb038d3bbaeb31de475b8d06b30b6db4ad17689109c314b933cae0a5a74d45",
     "version": "2.6.0"
   },
   "features/sql-injection-format.md": {

@@ -8,8 +8,12 @@ uses
   System.SysUtils;
 
 type
-  EFamily = class(Exception);
+  EFamily = class(Exception); // HIT
   EFamilyMember = class(EFamily);
+  ECaught = class(Exception);
+  ECaughtMember = class(ECaught);
+  ERaised = class(Exception);
+  ERaisedMember = class(ERaised);
   TPlainBase = class // HIT
   end;
   TPlainHeir = class(TPlainBase)
@@ -30,7 +34,7 @@ type
   end;
   IApart = interface // HIT
   end;
-  IDeep = interface
+  IDeep = interface // HIT
   end;
   TDeepBase = class(TInterfacedPersistentLike, IDeep)
   end;
@@ -38,10 +42,19 @@ type
   end;
   TDeepB = class(TDeepBase)
   end;
+  IDeepHeld = interface
+  end;
+  TDeepHeldBase = class(TInterfacedPersistentLike, IDeepHeld)
+  end;
+  TDeepHeldA = class(TDeepHeldBase)
+  end;
+  TDeepHeldB = class(TDeepHeldBase)
+  end;
 
 function NewHandle: IHandle;
 function NewNoCount: INoCount;
 function NewApart: IApart;
+procedure TakeDeep(const pDeep: IDeepHeld);
 
 implementation
 
@@ -61,6 +74,15 @@ end;
 function NewApart: IApart;
 begin
   Result:= TApart.Create;
+end;
+
+procedure TakeDeep(const pDeep: IDeepHeld);
+begin
+  try
+    if pDeep = nil then raise ERaised.Create('none');
+  except
+    on E: ECaught do Exit;
+  end;
 end;
 
 end.

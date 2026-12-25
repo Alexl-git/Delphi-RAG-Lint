@@ -26,12 +26,12 @@ Limits, stated: only ancestor references the index resolved are counted, so a he
 
 Silent: an interface whose ancestor interface has other implementing classes in the project (one contract per entity is a family; since 2.6 the ancestor may be declared in a unit of a package the project requires), and an interface a Spring4D container registers or resolves.
 
-Silent since 2.7:
-* an exception class: its base is what a caller names in `on E: EBase do`;
+Silent since 2.7, each only when code other than the heir's own declaration names the base type:
+* an exception class that is raised or caught: its base is what a caller names in `on E: EBase do`;
 * an interface whose one direct implementor has descendants: they implement it too, so there are several;
-* an interface that some declaration holds and whose one implementor is a `TInterfacedObject` of the same unit: it is there for the reference count, and inlining it would mean freeing the object by hand.
+* an interface whose one implementor is a `TInterfacedObject` of the same unit: it is there for the reference count, and inlining it would mean freeing the object by hand.
 
-Still reported: an interface nothing holds, an interface declared in another unit than its implementor, and one whose implementor is not reference-counted.
+Still reported: an exception base that is neither raised nor caught, an interface nothing holds (also when its implementor has descendants), an interface declared in another unit than its implementor, and one whose implementor is not reference-counted.
 
 ## Estimated repair time (G-52)
 `lint-all` prints one extra line after its summary (text output only; never under `--json`, `--format json` or SARIF):

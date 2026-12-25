@@ -31,9 +31,9 @@ type
     /// TInterfacedObject heir stay silent.</summary>
     [Test]
     procedure LostObjectWithAncestorInUnit;
-    /// <summary>speculative-generality is silent for an exception base, a reference-counted handle in use and an interface
-    /// whose implementor has heirs; a plain base, an interface nothing holds, one with no reference count and one
-    /// implemented in another unit are reported.</summary>
+    /// <summary>speculative-generality is silent for an exception base that is raised or caught, a reference-counted handle
+    /// in use and a used interface whose implementor has heirs; a plain base, an exception base or interface nothing names,
+    /// one with no reference count and one implemented in another unit are reported.</summary>
     [Test]
     procedure SingleHeirExemptions;
   end;
