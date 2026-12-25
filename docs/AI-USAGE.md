@@ -102,6 +102,8 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > or give it a private manifest section via --config. Reads of the main checkout
 > (the folder the manifest section names) resolve normally.
 
+> Since 2.8 every verb given a `--db` that is not there also writes a stderr line with the path and `resolve-dbs`; a placeholder (`<db>`) exits 2; `link-orm`, `import-log` and `reconcile-project` no longer make an empty database there.
+>
 > **Pass only databases `resolve-dbs` printed.** An explicit `--db` that does not
 > exist is exit 2, never a narrower answer: the verb names the path and its
 > position on stderr and returns nothing. Match on the EXIT CODE, not the prose.

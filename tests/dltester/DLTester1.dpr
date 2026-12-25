@@ -661,6 +661,7 @@ uses
   DLT.Area.V280ask28 in 'areas\v280ask28\DLT.Area.V280ask28.pas',
   DLT.V280ask28.Fixture in 'areas\v280ask28\DLT.V280ask28.Fixture.pas',
   DLT.V280ask28.AskJson in 'areas\v280ask28\DLT.V280ask28.AskJson.pas',
+  DLT.V280ask28.DbArg in 'areas\v280ask28\DLT.V280ask28.DbArg.pas',
   DLT.V280ask28.ExitCodes in 'areas\v280ask28\DLT.V280ask28.ExitCodes.pas',
   DLT.V280ask28.Overloads in 'areas\v280ask28\DLT.V280ask28.Overloads.pas',
   DLT.Area.V280json28 in 'areas\v280json28\DLT.Area.V280json28.pas',

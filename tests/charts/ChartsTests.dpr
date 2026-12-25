@@ -155,6 +155,7 @@ uses
   DRagLint.Analysis.Purity in '..\..\src\analysis\DRagLint.Analysis.Purity.pas',
   DRagLint.Analysis.StructWalk in '..\..\src\analysis\DRagLint.Analysis.StructWalk.pas',
   DRagLint.Analysis.UnitNames in '..\..\src\analysis\DRagLint.Analysis.UnitNames.pas',
+  DRagLint.CLI.DbArg in '..\..\src\cli\DRagLint.CLI.DbArg.pas',
   DRagLint.CLI.Common in '..\..\src\cli\DRagLint.CLI.Common.pas',
   DRagLint.CLI.EdgeMode in '..\..\src\cli\DRagLint.CLI.EdgeMode.pas',
   DRagLint.CLI.HelpText in '..\..\src\cli\DRagLint.CLI.HelpText.pas',

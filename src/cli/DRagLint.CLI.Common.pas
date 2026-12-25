@@ -1416,6 +1416,7 @@ function FirstProjectDb(const AArgs: TArgs; const ADbs: TArray<string>): string;
 implementation
 
 uses
+  DRagLint.CLI.DbArg, { 2.8 ASK28: DbHintWritten }
   DRagLint.CLI.RenewHint,
   DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding, DRagLint.Core.CliError,
@@ -2067,7 +2068,7 @@ begin
         [AVerb, I + 1, Length(AArgs.DbPaths), Shown]));
       Writeln(ErrOutput, '       An explicit --db must be an existing index. Nothing was answered.');
     end;
-    Writeln(ErrOutput, '       Find it:  drag-lint resolve-dbs --project <x.dproj>   (or --in <x.pas>)');
+    if not DbHintWritten then Writeln(ErrOutput, '       Find it:  drag-lint resolve-dbs --project <x.dproj>   (or --in <x.pas>)');
     Writeln(ErrOutput, '       Build it: drag-lint ' + RenewIndexArgs(Shown));
   end;
   if not Result then Flush(ErrOutput);

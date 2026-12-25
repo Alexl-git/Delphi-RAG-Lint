@@ -25,6 +25,7 @@ implementation
 uses
   DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
   DRagLint.CLI.JsonAnswers { 2.8 JSON28: --json aliases },
+  DRagLint.CLI.DbArg { 2.8 ASK28: a --db that is not there },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.CLI.RenewHint
   , DRagLint.CLI.VerbHint
@@ -429,6 +430,8 @@ begin
   Writeln('  indistinguishable from a complete one, which is how a conversion rule gets');
   Writeln('  validated against a corpus smaller than you asked for. Manifest-resolved runs');
   Writeln('  (no --db) are unaffected: absent files are dropped there before the verb runs.');
+  Writeln('  A --db that is not there is named on stderr with resolve-dbs; no verb makes a database at');
+  Writeln('  such a path (only index and the verbs that build one), and a placeholder like <db> exits 2.');
   Writeln('  AN EXPLICIT --db MUST ALSO BE AT THE CURRENT SCHEMA. A database that exists but');
   Writeln('  was written by an older build cannot answer, so naming one is refused the same');
   Writeln('  way (exit 2, reason and both migrate commands on stderr) instead of being');
@@ -2479,6 +2482,7 @@ begin
     UseHintManifest(Args.WorkspaceConfig); { --config: the re-index hints name that manifest }
     Args:= JsonAliasArgs(Args); { 2.8 JSON28: --json for the verbs that knew only --format json }
     pCommand:= Args.Command;
+    if DbArgRefused(Args.Command) then Exit(2); { 2.8 ASK28 }
     BeginReadWatch(Args); { 2.7 LOCK27; Run ends it }
     if not ApplyPreprocessCompilerVersion(Args) then Exit(2);
     SetRunTargetCompilerArg(Args.TargetCompiler);

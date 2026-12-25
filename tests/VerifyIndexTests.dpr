@@ -20,6 +20,7 @@ uses
   DRagLint.Charts.Process in '..\src\charts\DRagLint.Charts.Process.pas',
   DRagLint.Charts.Text in '..\src\charts\DRagLint.Charts.Text.pas',
   DRagLint.Charts.Tools in '..\src\charts\DRagLint.Charts.Tools.pas',
+  DRagLint.CLI.DbArg in '..\src\cli\DRagLint.CLI.DbArg.pas',
   DRagLint.CLI.Common in '..\src\cli\DRagLint.CLI.Common.pas',
   DRagLint.CLI.ConsumerDbs in '..\src\cli\DRagLint.CLI.ConsumerDbs.pas',
   DRagLint.CLI.Coverage in '..\src\cli\DRagLint.CLI.Coverage.pas',

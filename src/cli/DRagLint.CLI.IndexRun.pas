@@ -6331,6 +6331,8 @@ begin
       if (DbParentDir <> '') and (not TDirectory.Exists(DbParentDir)) then
         // Error to stderr so a --json run's stdout stays one valid JSON object.
         Writeln(ErrOutput, 'reconcile-project: --db parent directory missing, skipping coherence phase: ', DbParentDir)
+      else if not TFile.Exists(CohDbPath) then { 2.8 ASK28: never an empty index at a wrong path }
+        Writeln(ErrOutput, 'reconcile-project: --db does not exist, skipping coherence phase: ', CohDbPath)
       else
       begin
         // Migrate bootstraps a missing DB file -- acceptable; reconcile's job is
