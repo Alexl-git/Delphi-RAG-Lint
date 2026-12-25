@@ -3,11 +3,12 @@ unit DLT.V280examples28.Pairs;
 /// <summary>Proves the example collection docs\examples\rules: the wrong version of each rule is reported by that rule and by no
 /// other, the right version by none, and both compile.</summary>
 /// <remarks><para>A snippet becomes a unit (FeatureGen.RuleExamples.ExampleSources) and is linted alone, without an index. An
-/// example with "scope: project" gets a project and an index of its own and is linted with lint-all. The rules of the default
+/// example with "scope: project" is indexed as a project, together with others where no file name occurs twice, and linted
+/// with lint-all; one that is not clean there is linted again by itself. The rules of the default
 /// set run, and for an example of an OFF rule that rule as well. A rule that rightly reports the wrong version too stands in
 /// the header line "also", and must report it.</para>
 /// <para>An example calls nothing and nobody calls it, so the two whole-program rules in WHOLE_PROGRAM are not counted in a
-/// project run. No library index is used: an example must not depend on one.</para>
+/// project run. The library index is a stand-in from tests\fixtures\v280examples28\library, and only for an example that asks for it.</para>
 /// <para>missing.txt holds the rules without an example; a new rule needs an example, or this area turns red. Category
 /// v280examples28.</para></remarks>
 
@@ -28,6 +29,7 @@ type
     FWork    : string;
     FComplaints: string;  { what the compiler says about the examples that stand alone }
     FExamples: TArray<TRuleExample>;
+    FGroups  : TArray<TArray<TRuleExample>>;  { the examples that share a project }
     FEnabled : TDictionary<string, Boolean>;         { rule id -> ON by default }
     FReports : TDictionary<string, TArray<string>>;  { side + rule id -> the rules that report it }
     FCompiler: string;
@@ -37,7 +39,8 @@ type
     procedure KeepReports(const pExample: TRuleExample; pWrong: Boolean; const pRules: TArray<string>);
     procedure LintAlone(pExample: TRuleExample);
     class function SharesProject(const pExample: TRuleExample): Boolean;
-    procedure LintTogether(pWrong: Boolean);
+    procedure FillGroups;
+    procedure LintTogether(pGroup: Integer; pWrong: Boolean);
     procedure LintFolder(pWrong: Boolean; const pExtraRules: string);
     procedure LintWithConfig(const pExample: TRuleExample; pWrong: Boolean);
     function ExtraRule(const pExample: TRuleExample): TArray<string>;
@@ -135,6 +138,14 @@ begin
     Result:= Result or not (Source.FileName.StartsWith('Ex_') and Source.FileName.EndsWith('.pas'));
 end;
 
+{ True: one of the names stands in the list, whose items are enclosed in '|'. }
+function ContainsAny(const pList: string; const pNames: TArray<string>): Boolean;
+begin
+  Result:= False;
+  for var Name: string in pNames do
+    Result:= Result or pList.Contains('|' + Name + '|');
+end;
+
 { The member entries of the units that a program names with their file. }
 function MembersOf(const pProgram: string): string;
 begin
@@ -172,6 +183,7 @@ begin
   TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
   FExamples:= LoadRuleExamples(TDLPaths.RepoRoot);
   ReadCatalogue;
+  FillGroups;
 
   for var Wrong: Boolean:= False to True do
   begin
@@ -185,62 +197,82 @@ begin
         OffRules:= OffRules + ',' + Example.Rule;
     end;
     LintFolder(Wrong, OffRules.TrimLeft([',']));
-    LintTogether(Wrong);
+    for var Group: Integer:= 0 to High(FGroups) do
+      LintTogether(Group, Wrong);
   end;
   for var Example: TRuleExample in FExamples do  { one after the other: the engine runs in this process }
     LintAlone(Example);
 end;
 
-/// <summary>True: a project-scope example of one snippet unit without a configuration; it is indexed together with the others of its kind.</summary>
+/// <summary>True: a project-scope example without a configuration, a program or a repository; it is indexed together with others.</summary>
 class function TDLTV280ExamplesTest.SharesProject(const pExample: TRuleExample): Boolean;
 begin
-  Result:= pExample.ProjectScope and (pExample.NoProof = '') and (pExample.Config = '') and not pExample.UsesLibrary;
-  for var Wrong: Boolean:= False to True do
+  Result:= pExample.ProjectScope and (pExample.NoProof = '') and (pExample.Config = '');
+  for var Source: TExampleSource in ExampleSources(pExample, True) + ExampleSources(pExample, False) do
+    Result:= Result and MatchStr(TPath.GetExtension(Source.FileName), ['.pas', '.dfm', '.inc']);
+end;
+
+/// <summary>Sorts the examples that can share a project into groups in which no file name occurs twice.</summary>
+procedure TDLTV280ExamplesTest.FillGroups;
+begin
+  var Names: TArray<string>:= nil;  { per group: the file names in it, between '|' }
+  for var Example: TRuleExample in FExamples do
   begin
-    var Sources: TArray<TExampleSource>:= ExampleSources(pExample, Wrong);
-    Result:= Result and (Length(Sources) = 1) and Sources[0].FileName.StartsWith('Ex_') and Sources[0].FileName.EndsWith('.pas');
+    if not SharesProject(Example) then Continue;
+    var Own: TArray<string>:= nil;
+    for var Source: TExampleSource in ExampleSources(Example, True) + ExampleSources(Example, False) do
+      Own:= Own + [Source.FileName.ToLower];
+    var Group: Integer:= 0;
+    while (Group < Length(Names)) and ((FGroups[Group][0].UsesLibrary <> Example.UsesLibrary) or ContainsAny(Names[Group], Own)) do
+      Inc(Group);
+    if Group = Length(Names) then
+    begin
+      Names:= Names + ['|'];
+      FGroups:= FGroups + [nil];
+    end;
+    Names[Group]:= Names[Group] + string.Join('|', Own) + '|';
+    FGroups[Group]:= FGroups[Group] + [Example];
   end;
 end;
 
-/// <summary>Indexes one side of the examples that can share a project as one project, and lints it once.</summary>
-/// <remarks>Saves minutes: the start of an index run costs far more than one small unit. An example that is not clean
-/// in the company of the others is linted again by itself, and only that run counts.</remarks>
-procedure TDLTV280ExamplesTest.LintTogether(pWrong: Boolean);
+/// <summary>Indexes one side of a group of examples as one project, and lints it once.</summary>
+/// <remarks>Saves most of the time: the start of an index run costs far more than one small unit. An example that is not
+/// clean in the company of the others is linted again by itself, and only that run counts.</remarks>
+procedure TDLTV280ExamplesTest.LintTogether(pGroup: Integer; pWrong: Boolean);
 begin
-  var Units: string:= '';
+  var Units: TArray<string>:= nil;
   var OffRules: string:= '';
-  for var Example: TRuleExample in FExamples do
-    if SharesProject(Example) then
-    begin
-      var FileName: string:= ExampleSources(Example, pWrong)[0].FileName;
-      Units:= Units + (if Units = '' then '' else ',') + #13#10'  ' + TPath.GetFileNameWithoutExtension(FileName) + ' in '''
-        + TPath.Combine(FolderOf(FWork, Example, pWrong), FileName) + '''';
-      if ExtraRule(Example) <> nil then OffRules:= OffRules + ',' + Example.Rule;
-    end;
-  if Units = '' then Exit;
-  var Folder: string:= TPath.Combine(FWork, 'together ' + SideName(pWrong));
+  for var Example: TRuleExample in FGroups[pGroup] do
+  begin
+    for var Source: TExampleSource in ExampleSources(Example, pWrong) do
+      if Source.FileName.EndsWith('.pas') then
+        Units:= Units + [#13#10'  ' + TPath.GetFileNameWithoutExtension(Source.FileName) + ' in '''
+          + TPath.Combine(FolderOf(FWork, Example, pWrong), Source.FileName) + ''''];
+    if ExtraRule(Example) <> nil then OffRules:= OffRules + ',' + Example.Rule;
+  end;
+  var Folder: string:= TPath.Combine(FWork, 'together ' + pGroup.ToString + ' ' + SideName(pWrong));
   TDirectory.CreateDirectory(Folder);
   var Main: string:= TPath.Combine(Folder, 'Together.dpr');
   var Db: string:= TPath.Combine(Folder, DB_NAME);
-  TFile.WriteAllText(Main, 'program Together;'#13#10#13#10'uses' + Units + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
+  TFile.WriteAllText(Main, 'program Together;'#13#10#13#10'uses' + string.Join(',', Units) + ';'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
   TDLEngine.Run(['index', '--project', Main, '--db', Db], FWork);
-  var Args: TArray<string>:= ['lint-all', '--db', Db, '--json', '--library-db', 'none', '--config',
-    TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
+  var LibDb: string:= 'none';
+  if FGroups[pGroup][0].UsesLibrary then LibDb:= LibraryIndex;
+  var Args: TArray<string>:= ['lint-all', '--db', Db, '--json', '--library-db', LibDb,
+    '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')];
   if OffRules <> '' then Args:= Args + ['--enable', OffRules.Substring(1)];
   var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args, FWork).StdOut);
   Assert.IsTrue(Found.Parsed, 'lint-all of the shared project gave no JSON');
-  for var Example: TRuleExample in FExamples do
-    if SharesProject(Example) then
-    begin
-      var Path: string:= TPath.Combine(FolderOf(FWork, Example, pWrong), ExampleSources(Example, pWrong)[0].FileName);
-      var Rules: TArray<string>:= nil;
-      for var Item: TDLFinding in Found.Items do
-        if SameText(Item.FilePath.Replace('/', '\'), Path) and ((Item.Rule = Example.Rule) or not MatchStr(Item.Rule, WHOLE_PROGRAM)) then
-          Rules:= Rules + [Item.Rule];
-      KeepReports(Example, pWrong, Rules);
-    end;
+  for var Example: TRuleExample in FGroups[pGroup] do
+  begin
+    var Path: string:= FolderOf(FWork, Example, pWrong) + '\';
+    var Rules: TArray<string>:= nil;
+    for var Item: TDLFinding in Found.Items do
+      if StartsText(Path, Item.FilePath.Replace('/', '\')) and ((Item.Rule = Example.Rule) or not MatchStr(Item.Rule, WHOLE_PROGRAM)) then
+        Rules:= Rules + [Item.Rule];
+    KeepReports(Example, pWrong, Rules);
+  end;
 end;
-
 /// <summary>Lints both sides of an example that needs a run of its own; the others were linted together.</summary>
 procedure TDLTV280ExamplesTest.LintAlone(pExample: TRuleExample);
 begin
@@ -383,11 +415,14 @@ begin
   TDirectory.CreateDirectory(TPath.GetDirectoryName(Db));
   var LibDb: string:= if pExample.UsesLibrary then LibraryIndex else 'none';
   TDLEngine.Run(['index', '--project', TPath.Combine(Folder, Project), '--db', Db, '--library-db', LibDb], FWork);
-  var Args: TArray<string>:= ['lint-all', '--db', Db, '--project', TPath.Combine(Folder, Project), '--json', '--library-db', LibDb, '--config', ConfigFile(pExample),
-    '--rules-dir', TDLPaths.Repo('rules')];
+  var Args: TArray<string>:= ['lint-all', '--db', Db, '--json', '--library-db', LibDb, '--config', ConfigFile(pExample), '--rules-dir',
+    TDLPaths.Repo('rules')];
+  { only an example that is about the program: with --project, lint-all says nothing about configuration files, and it refuses
+    a program without units }
+  if (Main <> 'Example.dpr') and (Members <> '') then Args:= Args + ['--project', TPath.Combine(Folder, Project)];
   var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(Args + ExtraRule(pExample), FWork).StdOut);
-  Assert.IsTrue(Found.Parsed, 'lint-all gave no JSON for ' + pExample.Rule);
   var Rules: TArray<string>:= nil;
+  if not Found.Parsed then Rules:= ['lint-all without a result'];
   for var Item: TDLFinding in Found.Items do
     if (Item.Rule = pExample.Rule) or not MatchStr(Item.Rule, WHOLE_PROGRAM) then Rules:= Rules + [Item.Rule];
   KeepReports(pExample, pWrong, Rules);
