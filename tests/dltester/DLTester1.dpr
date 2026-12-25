@@ -1113,6 +1113,8 @@ uses
   DLT.Area.V260guidesk26 in 'areas\v260guidesk26\DLT.Area.V260guidesk26.pas',
   DLT.V260guidesk26.PoliteStop in 'areas\v260guidesk26\DLT.V260guidesk26.PoliteStop.pas',
   DLT.V260guidesk26.PrivateDesktop in 'areas\v260guidesk26\DLT.V260guidesk26.PrivateDesktop.pas',
+  DLT.Area.V270viewer27 in 'areas\v270viewer27\DLT.Area.V270viewer27.pas',
+  DLT.V270viewer27.Viewers in 'areas\v270viewer27\DLT.V270viewer27.Viewers.pas',
   DLT.FbScratch in 'common\DLT.FbScratch.pas',
   DLT.Area.Ps2602a in 'areas\ps2602a\DLT.Area.Ps2602a.pas',
   DLT.Ps2602a.Common in 'areas\ps2602a\DLT.Ps2602a.Common.pas',

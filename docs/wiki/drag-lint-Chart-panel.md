@@ -46,12 +46,21 @@ only when your Graphviz ships fontconfig (Graphviz 16 for Windows does) and you 
   did before 1.60.
 * The WebView2 Runtime or the loader DLL is missing (the viewer exits with code 3): the window says what to
   install, and the chart opens in the browser.
+* (2.7) The runtime is installed, but WebView2 refuses to start (the viewer exits with code 4). Before it ends it
+  tells its parent why, in one line: `WebView2 <version> is installed but did not start: 0x<code> <Windows text>`.
 * The viewer does not dock within 15 seconds, or refuses its command line: the window says so, and the chart
   opens in the browser.
 
 ## Closing the IDE
 The viewer ends with the window. It is also started inside the plugin's kill-on-close job and watches the IDE
 process, so a crashed or killed IDE leaves no `drag-lint-view.exe` behind.
+
+## Several viewers at once
+(2.7) Two IDEs, or the IDE and the DL Console, can show charts at the same time. Each running viewer has its own
+WebView2 folder: the first uses `%LOCALAPPDATA%\drag-lint\view-host.WebView2`, which stays, the next ones
+`view-host.WebView2-2`, `-3` and so on. These are removed when their viewer closes; what a crash left is removed the
+next time a viewer starts. Up to 2.6 all viewers shared one folder, and a second one could end with code 3 although the
+runtime was installed. Set `DRAGLINT_VIEW_USER_DATA` to use another folder.
 
 ## Who can drive the viewer
 (1.61) The viewer obeys navigate / back / forward / post / close only from the window it docked into, or from window of the IDE process that started it. A message from any other program is refused.
