@@ -11,6 +11,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `unused-private-member` (since 1.38.0): with two declarations on a line (`procedure Dead; procedure Alive;`) both were deleted, and a routine that starts on the line of the deleted method's `end;` went with it. Both are left alone now; `unused-public-symbol` shares the check.
 - `empty-finally` (since 1.51): a comment on the `try` or `end` line was lost. Such a block is left alone now.
 - Every other fix that deletes lines was checked for the same fault: two statements on a line, a single-line `if`, a `case` branch, a trailing comment (`tests\autofix\v270-linedel`, 24 rules, each compiled and run before and after).
+- `uses-report`: a path with more than one trailing slash gave an empty unit name (found by our own `loop-executes-at-most-once`).
 
 ### Lint
 - **Three rules that were listed as ON never ran unless you named them.** Since 1.67 the catalogue showed `var-param-never-written`, `redundant-field-init` and `variant-in-loop` as ON, but a second default inside the check kept them off; the same was true for the inline field types of `rtti-unavailable`. They are reported now: 8, 45 and 24 new hints on three large projects. `var-param-never-written` skips a text file, which the compiler accepts as a `var` parameter only. `identifier-case-mismatch` still reads names from the index only when you name it; its title now says so.
