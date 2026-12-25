@@ -9,7 +9,9 @@ unit DRagLint.Lint.RuleGuard;
 interface
 
 uses
-  System.SysUtils, System.JSON, DRagLint.Core.Model;
+  System.JSON,
+  System.SysUtils,
+  DRagLint.Core.Model;
 
 type
   /// <summary>One rule, or the smallest group that runs together, that raised.</summary>
@@ -161,7 +163,8 @@ begin
   GLock.Enter;
   try
     for var Known: TRuleSkip in GSkips do
-      if SameText(Known.FilePath, AFile) and (Known.Text = Skip.Text) then Exit;
+      if SameText(Known.FilePath, AFile) and SameText(Known.Reason, Skip.Reason)
+        and SameText(string.Join(',', Known.RuleIds), string.Join(',', Skip.RuleIds)) then Exit;
     GSkips:= GSkips + [Skip];
     Writeln(ErrOutput, Skip.Text);
   finally
@@ -280,13 +283,13 @@ function IsStoreFault(const AError: EFDDBEngineException): Boolean;
 begin
   Result:= AError.Kind = ekServerGone;
   for var I: Integer:= 0 to AError.ErrorCount - 1 do
-    if Byte(AError.Errors[I].ErrorCode and PRIMARY_CODE) in STORE_FAULTS then Exit(True);
+    if Byte(AError[I].ErrorCode and PRIMARY_CODE) in STORE_FAULTS then Exit(True);
 end;
 
 class function TRuleGuard.MustPass(const AError: Exception; const AFile: string): Boolean;
 begin
   if AError is ESourceUnreadable then
-    Exit((AError is ESettingsUnreadable) or ((AFile <> '') and SameText(ExpandFileName(EInOutError(AError).Path), ExpandFileName(AFile))));
+    Exit((AError is ESettingsUnreadable) or ((AFile <> '') and SameText(ExpandFileName(ESourceUnreadable(AError).Path), ExpandFileName(AFile))));
   if AError is EFDDBEngineException then Exit(IsStoreFault(EFDDBEngineException(AError)));
   Result:= (AError is EOutOfMemory) or (AError is EStackOverflow) or (AError is EControlC) or (AError is EAbort) or (AError is EIndexTooOld);
 end;
@@ -297,19 +300,14 @@ const
   TEXT_OF = 'the planted fault of %s';
 begin
   var Msg: string:= Format(TEXT_OF, [ARule]);
-  case IndexText(AClass, ['EOutOfMemory', 'EAbort', 'ESettingsUnreadable', 'ESourceUnreadable', 'EFDDBEngineException']) of
-    0: Result:= EOutOfMemory.Create(Msg);
-    1: Result:= EAbort.Create(Msg);
-    2: Result:= ESettingsUnreadable.Create(Msg, 'planted.json');
-    3: Result:= ESourceUnreadable.Create(Msg, 'planted.pas');
-    4:
-      begin
-        Result:= EFDDBEngineException.Create(0, Msg);
-        EFDDBEngineException(Result).AppendError(0, SQLITE_CORRUPT, Msg, '', ekOther, -1, -1);
-      end;
-  else
-    Result:= EInvalidOpException.Create(Msg);
-  end;
+  if SameText(AClass, EOutOfMemory.ClassName) then Exit(EOutOfMemory.Create(Msg));
+  if SameText(AClass, EAbort.ClassName) then Exit(EAbort.Create(Msg));
+  if SameText(AClass, ESettingsUnreadable.ClassName) then Exit(ESettingsUnreadable.Create(Msg, 'planted.json'));
+  if SameText(AClass, ESourceUnreadable.ClassName) then Exit(ESourceUnreadable.Create(Msg, 'planted.pas'));
+  if not SameText(AClass, EFDDBEngineException.ClassName) then Exit(EInvalidOpException.Create(Msg));
+  var Broken: EFDDBEngineException:= EFDDBEngineException.Create(0, Msg);
+  Broken.AppendError(0, SQLITE_CORRUPT, Msg, '', ekOther, -1, -1);
+  Result:= Broken;
 end;
 
 class procedure TRuleGuard.TestFault(const ARules: array of string);

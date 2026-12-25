@@ -37,3 +37,23 @@ TDLV270FpcRulesTest.SqlConstantAndCallersKeepInjections
 TDLV270FpcRulesTest.SqlConstantIsNoInput
 TDLV270FpcRulesTest.StringComparisonExactByDesign
 TDLV270FpcRulesTest.StringComparisonInTestUnit
+TDLV270RuleFaultsTest.CleanUnitExitsIncomplete
+@TDLV270RuleFaultsTest.FatalStaysFatal
+	.broken database
+	.cancel
+	.memory
+	.settings
+@TDLV270RuleFaultsTest.LintAllLosesOnlyThatRule
+	.checker
+	.project phase
+	.project rule
+	.query
+@TDLV270RuleFaultsTest.LintLosesOnlyThatRule
+	.checker
+	.later checker
+	.query
+TDLV270RuleFaultsTest.LintProjectGoesOn
+TDLV270RuleFaultsTest.LspNamesTheRule
+TDLV270RuleFaultsTest.McpNamesTheRule
+TDLV270RuleFaultsTest.SummaryCountsFailures
+TDLV270RuleFaultsTest.TwoFailingRulesAreBothNamed

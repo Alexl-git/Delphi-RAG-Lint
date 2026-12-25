@@ -8233,7 +8233,7 @@ begin
       except
         on E: EIndexTooOld do raise; { every file would be skipped for it: say it once and report nothing }
         on ESettingsUnreadable do raise; { an ESourceUnreadable, but it ends the run }
-        on ESourceUnreadable do ; { 2.7 LOCK27: the reader has named the file }  // dl:ok empty-on-handler -- REVIEWED 2026-12-25 FPHARV27-C: the shared reader has already named the file and set the exit code
+        on ESourceUnreadable do ; { 2.7 LOCK27: the reader has named the file }  // dl:ok empty-on-handler@b304 -- REVIEWED 2026-12-25: the shared reader has already named the file and set the exit code
         on E: Exception do NoteRuleSkipped(['every rule'], PasPath, E); { outside every gate: the file has no findings at all }
       end; // try
       { Free cached tree for this file before moving to the next }
