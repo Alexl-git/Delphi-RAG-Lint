@@ -6212,7 +6212,7 @@
       "title": "Uses Audit -- interface->impl moves + unused (this unit)",
       "about": "For one unit, reports which uses entries could move from the interface section to implementation, and which are unused entirely",
       "wikiPage": "Uses-Audit-interface-impl-moves-unused-this-unit",
-      "usage": "uses-audit <unit.pas> --db <file.sqlite> [--format json|text]",
+      "usage": "uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json]",
       "summary": "(interface->impl moves + unused units)",
       "params": [
         {
@@ -6234,6 +6234,10 @@
           "help": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text.",
           "kind": "enum",
           "values": ["json", "text"]
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
         }
       ]
     },
