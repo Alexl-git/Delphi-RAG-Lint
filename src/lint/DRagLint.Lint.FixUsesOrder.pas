@@ -33,6 +33,7 @@ uses
   , System.RegularExpressions
   , System.Generics.Collections
   , System.IOUtils
+  , DRagLint.Core.Encoding
   , DRagLint.Core.Interfaces
   , DRagLint.Lint.FixProof
   ;
@@ -74,6 +75,11 @@ end;
 function WithoutComments(const AText: string): string;
 begin
   Result:= TRegEx.Replace(AText, '''[^''\r\n]*''|//[^\r\n]*|\{(?!\$)[^}]*\}|\(\*(?!\$)[\s\S]*?\*\)', ' ');
+end;
+
+function PlainSource(const APath: string): string;
+begin
+  Result:= WithoutComments(TSourceFile.ReadAllText(APath));
 end;
 
 { Does a uses clause hold a condition or an include, or stand in a conditional part? AText: without comments. }
@@ -190,7 +196,7 @@ begin
       Why:= Format('the source of the unit %s is not there', [AName]);
       Exit(False);
     end;
-    FPlain.Add(Path, WithoutComments(TFile.ReadAllText(Path)));
+    FPlain.Add(Path, PlainSource(Path));
   end;
   if UsesClauseIsConditional(FPlain[Path]) then
   begin
@@ -250,10 +256,10 @@ var
   Home                   : ISymbolStore;
 begin
   if (StoreOfUnit(AStore, AMoved, Path) <> AStore) or not TFile.Exists(Path) then Exit(Format('%s is no unit of the project', [AMoved]));
-  Text:= WithoutComments(TFile.ReadAllText(Path));
+  Text:= PlainSource(Path);
   if TRegEx.IsMatch(Text, 'helper\s+for\b|\{\$IF', [roIgnoreCase]) then
     Exit(Format('%s declares a helper or depends on a condition, so the names it brings are not known', [AMoved]));
-  Text:= WithoutComments(TFile.ReadAllText(AHost));
+  Text:= PlainSource(AHost);
   Head:= Copy(Text, 1, TRegEx.Match(Text, '\bimplementation\b', [roIgnoreCase]).Index);
   Words:= TDictionary<string, Boolean>.Create;
   Names:= TDictionary<string, Boolean>.Create;
@@ -270,7 +276,7 @@ begin
       if Home = nil then Exit(Format('the names of the unit %s are not known', [Unt]));
       { a branch this build leaves out may declare more than the index holds }
       if (Home = AStore) and not TFile.Exists(Other) then Exit(Format('the source of the unit %s is not there', [Unt]));
-      Text:= if Home = AStore then WithoutComments(TFile.ReadAllText(Other)) else '';
+      Text:= if Home = AStore then PlainSource(Other) else '';
       var Open: Boolean:= TRegEx.IsMatch(Text, '\{\$IF', [roIgnoreCase]);  // dl:ok regex-created-in-loop@61be -- REVIEWED 2026-12-25 FIXPROOF28: a handful of passes for one planned fix, and TRegEx keeps the pattern beside its use
       for var Name: string in Names.Keys do
       begin
@@ -302,7 +308,7 @@ begin
   for var F: TLintFinding in GRun do
     if SameText(F.RuleId, RULE_UNUSED) then
       Exit('this run may also take unused units away, which changes what the others bring in; fix ' + RULE_UNUSED + ' first');
-  if UsesClauseIsConditional(WithoutComments(TFile.ReadAllText(AFinding.FilePath))) then
+  if UsesClauseIsConditional(PlainSource(AFinding.FilePath)) then
     Exit('the uses clause depends on a condition or an include file');
   Moved:= Default(TUnitUse);
   Before:= nil;
