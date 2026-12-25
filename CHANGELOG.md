@@ -11,6 +11,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `unused-private-member` (since 1.38.0): with two declarations on a line (`procedure Dead; procedure Alive;`) both were deleted, and a routine that starts on the line of the deleted method's `end;` went with it. Both are left alone now; `unused-public-symbol` shares the check.
 - `empty-finally` (since 1.51): a comment on the `try` or `end` line was lost. Such a block is left alone now.
 - Every other fix that deletes lines was checked for the same fault: two statements on a line, a single-line `if`, a `case` branch, a trailing comment (`tests\autofix\v270-linedel`, 24 rules, each compiled and run before and after).
+
+### Reports
 - `uses-report`: a path with more than one trailing slash gave an empty unit name (found by our own `loop-executes-at-most-once`).
 
 ### Lint
