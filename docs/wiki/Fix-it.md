@@ -34,6 +34,15 @@ either (a stale owning index is reported `index=stale`, not reindexed). With
 Only rules marked fixable can be auto-fixed. `drag-lint rules --json`
 reports a `fixable` field per rule; 166 of the 745 rules are fixable.
 
+## When a statement is not deleted
+
+A fix that deletes a statement deletes that statement only; other code and
+comments on its line stay. The finding is left alone when the deletion would
+change the code around it: the statement is the only one after `then`, `else`,
+`do` or a `case` label, its line carries a `dl:ok` review, or it spans lines it
+shares with other code. The run says so on the error output:
+`Unit1.pas:42 self-assignment not fixed: it is the one statement after ...`.
+
 ## Unused units (`unused-unit-in-uses`)
 
 "Fix it" on an `unused-unit-in-uses` finding does not use `lint --fix`. It

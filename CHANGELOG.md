@@ -5,6 +5,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.7.0 -- unreleased
 
+### Fixes that lost code
+- **The fix of `self-assignment` deleted the whole line, with every other statement on it.** `X:= X; Save;` lost `Save`, and `if A then X:= X;` lost the `if`, so the next statement could move into its place. Present since 0.71.0. The build check of `--fix --apply` refuses only what does not compile, and what was left often did compile. Now the statement alone goes, a comment on the line stays, and the finding is left alone, with the reason on the error output, where it is the only statement after `then`, `else`, `do` or a `case` label, where its line carries a `dl:ok` review, or where it spans lines it shares with other code.
+- `unused-local` (since 1.2.2): `U: Integer; { note } K: Integer;` lost `K`, and `procedure B; var` lost the procedure header when all its locals were unused.
+- `unused-private-member` (since 1.38.0): with two declarations on a line (`procedure Dead; procedure Alive;`) both were deleted, and a routine that starts on the line of the deleted method's `end;` went with it. Both are left alone now; `unused-public-symbol` shares the check.
+- `empty-finally` (since 1.51): a comment on the `try` or `end` line was lost. Such a block is left alone now.
+- Every other fix that deletes lines was checked for the same fault: two statements on a line, a single-line `if`, a `case` branch, a trailing comment (`tests\autofix\v270-linedel`, 24 rules, each compiled and run before and after).
+
 ### Lint
 - **Five rules that were listed as ON never ran unless you named them.** Since 1.67 the catalogue showed `var-param-never-written`, `redundant-field-init` and `variant-in-loop` as ON, but a second default inside the check kept them off; the same was true for the inline field types of `rtti-unavailable` and for the names `identifier-case-mismatch` reads from the index. They are reported now. Expect new hints and infos; `identifier-case-mismatch` adds the most (about 750 on a project of 600 units) and can be fixed automatically or turned off.
 - More everyday spellings of the same defect are found: an empty `begin end` as the body of a loop, a `case` branch, an `on` handler, an `else` or a `finally` block; `True = X`; `A[I]:= A[I]` and `P.FCount:= P.FCount`; `if..else` with `begin..end` around a single `True` / `False` assignment; an empty parameter list in a declaration (`empty-argument-list`, OFF by default); two branches that differ only in the case of names (`identical-then-else`).

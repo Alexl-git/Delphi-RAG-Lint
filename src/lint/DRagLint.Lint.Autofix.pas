@@ -317,6 +317,30 @@ function IsFixOptIn(const ARuleId: string): Boolean;
 /// </remarks>
 function AutofixTargetSkipped: Integer;
 
+/// <summary>The findings the LAST BuildAutofixEdits left alone because deleting their statement would have changed the
+/// code around it, one line of text each: file, line, rule and why.</summary>
+/// <returns>nil when nothing was refused; at most 20 lines, a last one then counts the rest.</returns>
+/// <remarks>Process-wide; read right after BuildAutofixEdits.</remarks>
+function AutofixRefusals: TArray<string>;
+
+/// <summary>Records why a fixer returned no edit for AFinding (see AutofixRefusals).</summary>
+/// <param name="AFinding">The finding that stays.</param>
+/// <param name="AReason">Why, as the end of a sentence.</param>
+/// <remarks>Does nothing outside BuildAutofixEdits (the IDE's light bulb asks the fixers directly).</remarks>
+procedure NoteFixRefused(const AFinding: TLintFinding; const AReason: string);
+
+/// <summary>Whether the statement starting at (ALine, ACol) may be deleted without handing its place to the next
+/// one: it must follow a `;` or a word that opens a statement list (begin, try, repeat, except, finally). After
+/// then / else / do / a case label it is the ONE statement of that branch, and what follows it would move in.</summary>
+/// <param name="ALines">The file, one string per line; read only.</param>
+/// <param name="ALine">1-based line of the statement.</param>
+/// <param name="ACol">1-based column of its first character.</param>
+/// <param name="AReason">Out: why not, '' when it may.</param>
+/// <returns>True when a deletion leaves the code around it as it was.</returns>
+/// <remarks>Reads the text from the top of the file and skips comments and strings, so a comment between `then` and the
+/// statement does not hide the `then`. An {$ELSE} between the two answers False: the other branch is not judged.</remarks>
+function StatementCanGo(ALines: TStrings; ALine, ACol: Integer; out AReason: string): Boolean;
+
 /// <summary>Installs THE generic sidecar fixer: the builder for every finding
 /// whose rule's .json carries a "fix" key (TLintFinding.FixKind).</summary>
 /// <param name="AFixer">The builder; DRagLint.Fix.Templates installs its own
@@ -386,8 +410,10 @@ function WrapInTryFinally(const APath: string; ALines: TStrings; AFirstLine, ALa
 /// <param name="ALines">The finding's file.</param>
 /// <param name="AEdit">Out: a tekDeleteLines or guarded tekReplaceInLine edit.</param>
 /// <returns>False when the span is not a whole statement this helper can
-/// remove safely (a multi-line span that shares a line with other code).</returns>
+/// remove safely: a multi-line span that shares a line with other code, the one statement of a branch
+/// (StatementCanGo), or a line that carries a dl:ok review. The reason goes to NoteFixRefused.</returns>
 /// <remarks>
+/// A comment on the line stays, on a line of its own when nothing else is left.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.DeclParity.FixNeedlessExit (DRagLint.Fix.DeclParity.pas), DRagLint.Fix.Templates.BuildSidecarFixEdits (DRagLint.Fix.Templates.pas)</para>
 /// <para>Calls: Copy, Default, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.CharInSet/2, System.SysUtils.Trim</para>
@@ -514,6 +540,12 @@ var
   GFixStore: ISymbolStore;
   { findings the last BuildAutofixEdits skipped for the target compiler }
   GTargetSkipped: Integer;
+  { why the last BuildAutofixEdits left findings alone; filled only while it runs }
+  GRefusals: TArray<string>;
+  GNoteRefusals: Boolean;
+
+const
+  REFUSALS_SHOWN = 20;
 
 { The line span an edit occupies, for DeferConflictingFixes. In-line replaces
   and inserts occupy one line; an insert after line L sits between L and L+1. }
@@ -630,6 +662,18 @@ end;
 function AutofixTargetSkipped: Integer;
 begin
   Result:= GTargetSkipped;
+end;
+
+function AutofixRefusals: TArray<string>;
+begin
+  if Length(GRefusals) <= REFUSALS_SHOWN then Exit(GRefusals);
+  Result:= Copy(GRefusals, 0, REFUSALS_SHOWN) + [Format('... and %d more not fixed for the same kind of reason', [Length(GRefusals) - REFUSALS_SHOWN])];
+end;
+
+procedure NoteFixRefused(const AFinding: TLintFinding; const AReason: string);
+begin
+  if GNoteRefusals then
+    GRefusals:= GRefusals + [Format('%s:%d %s not fixed: %s', [AFinding.FilePath, AFinding.StartLine, AFinding.RuleId, AReason])];
 end;
 
 procedure RegisterFixer(const ARuleId: string; const AFixer: TFindingFixer; ARisky: Boolean; ANeedsCompiler: Integer);
@@ -881,7 +925,7 @@ end; // begin
 /// <summary>Builds the quick-fix text edits for the subset of AFindings whose
 /// rule has a registered autofix (the FIXABLE_RULE_IDS set). Mechanical, no
 /// type info:
-///   self-assignment       -> delete the offending statement line(s);
+///   self-assignment       -> delete the statement (DeleteStatement), never other code on its line;
 ///   redundant-parentheses -> strip the outer '(' ')' of the flagged span;
 ///   redundant-cast        -> no edit here: the gated path (DRagLint.Refactor.RedundantCast);
 ///   redundant-not-not     -> strip the two leading 'not' keywords;
@@ -910,7 +954,6 @@ function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCo
 var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;
-  EndL : Integer                         ;
   Cache: TDictionary<string, TStringList>;
   SL   : TStringList                     ;
   Ln   : string                          ;
@@ -950,6 +993,8 @@ begin
   Result:= nil;
   AFixableCount:= 0;
   GTargetSkipped:= 0;
+  GRefusals:= nil;
+  GNoteRefusals:= True;
   Cache:= TDictionary<string, TStringList>.Create;
   UsesWanted:= TStringList.Create;
   UsesDone  := TStringList.Create;
@@ -959,15 +1004,12 @@ begin
       var OwnFrom: Integer:= Length(Result);   { this finding's edits start here -- stamped below }
       if SameText(F.RuleId, 'self-assignment') then
       begin
-        EndL:= F.EndLine;
-        if EndL < F.StartLine then EndL:= F.StartLine;
-        E:= Default(TTextEdit);
-        E.FilePath:= F.FilePath;
-        E.Kind:= tekDeleteLines;
-        E.Line:= F.StartLine;
-        E.EndLine:= EndL;
-        Result:= Result + [E];
-        Inc(AFixableCount);
+        { until 2.6.0 this deleted the whole line(s), with every other statement on them }
+        if DeleteStatement(F, LinesFor(F.FilePath), E) then
+        begin
+          Result:= Result + [E];
+          Inc(AFixableCount);
+        end;
       end
       else if SameText(F.RuleId, 'redundant-parentheses') and (F.StartLine = F.EndLine) and (F.EndCol > F.StartCol) then
       begin
@@ -1398,6 +1440,7 @@ begin
         Result:= Result + [UE];
     end;
   finally
+    GNoteRefusals:= False;
     for SL in Cache.Values do SL.Free;
     Cache.Free;
     UsesWanted.Free;
@@ -1437,8 +1480,123 @@ begin
   end;
 end;
 
+{ The last code token before (ALine, ACol), lower-cased: a word, one character, ':=' for an assignment sign and a quote
+  for a string; '' at the top of the file. AOtherBranch: an $ELSE directive stands between that token and the position. }
+function CodeTokenBefore(ALines: TStrings; ALine, ACol: Integer; out AOtherBranch: Boolean): string;
+type
+  TInside = (inCode, inBrace, inParen, inText);
+const
+  BLANKS = [#0..' '];
+  WORD_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
+  TEXT_QUOTE = '''''''';   { opens and closes a multi-line string }
+var
+  Inside : TInside;
+  S, Tok : string ;
+  L, P, Q: Integer;
+
+  procedure Token(const AText: string);
+  begin
+    Tok:= AText;
+    AOtherBranch:= False;
+  end;
+
+  { the comment body at P: the mark of an $ELSE / $ELSEIF }
+  procedure SeeDirective(AFrom: Integer);
+  begin
+    if StartsText('$ELSE', Copy(S, AFrom, MaxInt)) then AOtherBranch:= True;
+  end;
+
+begin
+  Tok:= '';
+  AOtherBranch:= False;
+  Inside:= inCode;
+  for L:= 1 to Min(ALine, ALines.Count) do
+  begin
+    S:= ALines[L - 1];
+    if L = ALine then S:= Copy(S, 1, ACol - 1);
+    P:= 1;
+    while P <= Length(S) do
+      case Inside of
+        inBrace, inParen:
+          begin
+            Q:= Pos(if Inside = inBrace then '}' else '*)', S, P);
+            if Q = 0 then Break;
+            P:= Q + (if Inside = inBrace then 1 else 2);
+            Inside:= inCode;
+          end;
+        inText:
+          begin
+            if not TrimLeft(S).StartsWith(TEXT_QUOTE) then Break;
+            P:= Pos(TEXT_QUOTE, S) + Length(TEXT_QUOTE);
+            Inside:= inCode;
+          end;
+      else
+        if CharInSet(S[P], BLANKS) then Inc(P)
+        else if (S[P] = '/') and (Copy(S, P + 1, 1) = '/') then Break
+        else if S[P] = '{' then
+        begin
+          SeeDirective(P + 1);
+          Inside:= inBrace;
+          Inc(P);
+        end
+        else if (S[P] = '(') and (Copy(S, P + 1, 1) = '*') then
+        begin
+          SeeDirective(P + 2);
+          Inside:= inParen;
+          Inc(P, 2);
+        end
+        else if S[P] = '''' then
+        begin
+          Token('''');
+          if TrimRight(Copy(S, P, MaxInt)) = TEXT_QUOTE then
+          begin
+            Inside:= inText;
+            Break;
+          end;
+          Q:= Pos('''', S, P + 1);
+          if Q = 0 then Break;   { a doubled quote reads as two strings in a row: the same token }
+          P:= Q + 1;
+        end
+        else if CharInSet(S[P], WORD_CHARS) then
+        begin
+          Q:= P;
+          while (Q <= Length(S)) and CharInSet(S[Q], WORD_CHARS) do Inc(Q);
+          { &begin is a name, not the word }
+          Token((if Tok = '&' then '&' else '') + LowerCase(Copy(S, P, Q - P)));
+          P:= Q;
+        end
+        else if (S[P] = ':') and (Copy(S, P + 1, 1) = '=') then
+        begin
+          Token(':=');
+          Inc(P, 2);
+        end
+        else
+        begin
+          Token(S[P]);
+          Inc(P);
+        end;
+      end;
+  end;
+  Result:= Tok;
+end;
+
+function StatementCanGo(ALines: TStrings; ALine, ACol: Integer; out AReason: string): Boolean;
+var
+  Before     : string ;
+  OtherBranch: Boolean;
+begin
+  Before:= CodeTokenBefore(ALines, ALine, ACol, OtherBranch);
+  AReason:= '';
+  if not MatchStr(Before, [';', 'begin', 'try', 'repeat', 'except', 'finally', 'initialization', 'finalization']) then
+    AReason:= Format('it is the one statement after `%s`; without it the next statement would take its place', [Before])
+  else if OtherBranch then
+    AReason:= 'an {$ELSE} stands before it';
+  Result:= AReason = '';
+end;
+
 function DeleteStatement(const AFinding: TLintFinding; ALines: TStrings; out AEdit: TTextEdit): Boolean;
 var
+  Why        : string ;
   First, Last: string ;
   Tail       : Integer;
   Before     : string ;
@@ -1457,6 +1615,16 @@ begin
   if (Tail <= Length(Last)) and (Last[Tail] = ';') then Inc(Tail) else Tail:= AFinding.EndCol;
   Before:= Copy(First, 1, AFinding.StartCol - 1);
   After := Copy(Last, Tail, MaxInt);
+  if not StatementCanGo(ALines, AFinding.StartLine, AFinding.StartCol, Why) then
+  begin
+    NoteFixRefused(AFinding, Why);
+    Exit;
+  end;
+  if TRegEx.IsMatch(Before + After, 'dl:ok\b', [roIgnoreCase]) then
+  begin
+    NoteFixRefused(AFinding, 'its line carries a dl:ok review, which would move to other code');
+    Exit;
+  end;
   AEdit.FilePath:= AFinding.FilePath;
   if (Trim(Before) = '') and (Trim(After) = '') then
   begin
@@ -1466,12 +1634,19 @@ begin
     AEdit.EndLine   := AFinding.EndLine;
     Exit(True);
   end;
-  if AFinding.StartLine <> AFinding.EndLine then Exit;   { shares a line with other code: decline }
+  if AFinding.StartLine <> AFinding.EndLine then
+  begin
+    NoteFixRefused(AFinding, 'it spans lines and shares one of them with other code or a comment');
+    Exit;
+  end;
   { a statement that ENDS its line takes the blanks before it along, so
     `X := 1; Foo;` becomes `X := 1;`, not `X := 1; ` }
   Lead:= AFinding.StartCol;
   if Trim(After) = '' then
-    while (Lead > 1) and CharInSet(First[Lead - 1], [' ', #9]) do Dec(Lead);
+    while (Lead > 1) and CharInSet(First[Lead - 1], [' ', #9]) do Dec(Lead)
+  { and one between two others takes the blanks after it, so what follows keeps the indent or the one blank }
+  else if (Lead = 1) or CharInSet(First[Lead - 1], [' ', #9]) then
+    while (Tail <= Length(First)) and CharInSet(First[Tail], [' ', #9]) do Inc(Tail);
   AEdit.Kind      := tekReplaceInLine;
   AEdit.Line      := AFinding.StartLine;
   AEdit.Col       := Lead;

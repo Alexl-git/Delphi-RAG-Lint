@@ -16188,6 +16188,7 @@ begin
     if AutofixTargetSkipped > 0 then
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) skipped (target-compiler) -- the fix emits syntax newer than %s; the finding stays.',
         [AutofixTargetSkipped, CompilerDisplayName(ActiveTargetCompiler)]));
+    for var Refusal: string in AutofixRefusals do Writeln(ErrOutput, 'drag-lint: ' + Refusal);
     SetAutofixStore(nil);
     SetFixWithLibrary(nil);
     SetPtwFixLibrary(nil);

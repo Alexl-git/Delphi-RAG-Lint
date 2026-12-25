@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
-  DLT.V270claims27b.Claims;
+  DLT.V270claims27b.Claims,
+  DLT.V270claims27b.LineDelete;
 
 end.

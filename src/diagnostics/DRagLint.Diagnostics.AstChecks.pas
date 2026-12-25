@@ -2209,7 +2209,8 @@ var
     ASection.Add(E2);
   end;
   { The text after node N on its last row, past an optional ';' and blanks:
-    that is free when it is empty or a comment (deleting the row loses no code). }
+    that is free when it is empty or a comment (deleting the row loses no code). Code after a brace comment
+    (`U: Integer; (* c *) K: Integer;`) and a comment that runs on to the next row are not free. }
   function TailIsFree(const N: TTSNode): Boolean;
   var
     After: string ;
@@ -2220,7 +2221,14 @@ var
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
     if (P <= Length(After)) and (After[P] = ';') then Inc(P);
     After:= Trim(Copy(After, P, MaxInt));
-    Result:= (After = '') or After.StartsWith('//') or After.StartsWith('{') or After.StartsWith('(*');
+    while After.StartsWith('{') or After.StartsWith('(*') do
+    begin
+      var Closer: string:= if After.StartsWith('{') then '}' else '*)';
+      P:= Pos(Closer, After);
+      if (P = 0) or After.StartsWith('{$') or After.StartsWith('(*$') then Exit(False);
+      After:= Trim(Copy(After, P + Length(Closer), MaxInt));
+    end;
+    Result:= (After = '') or After.StartsWith('//');
   end;
 
   { How a dead declaration ADV sits on its rows: alone (delete the rows),
@@ -2246,6 +2254,8 @@ var
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
     if (P <= Length(After)) and (After[P] = ';') then Inc(P);
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
+    if P > Length(After) then
+      while (SC > 1) and CharInSet(After[SC - 1], [' ', #9]) do Dec(SC);   { it ended the row: no blanks stay behind }
     AEdit.FilePath:= AFile;
     AEdit.Kind    := tekReplaceInLine;
     AEdit.Line    := Integer(ADV.StartPoint.Row) + 1;
@@ -2417,7 +2427,10 @@ var
               begin Covered:= True;
               Break; end;
             end;
-            if not Covered then
+            { `procedure B; var` on one row: only the keyword goes }
+            if not Covered and (SharedRowCut(KwVar, E) = srcShared) then
+              Section.Add(E)
+            else if not Covered then
               AddDeleteKeepingDlComment(Section, KwLine, KwLine, TAstParseCache.CharCol(AFile, KwVar.EndPoint) - 1);
           end;
         end;
