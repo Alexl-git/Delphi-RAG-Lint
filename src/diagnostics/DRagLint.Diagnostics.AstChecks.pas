@@ -6108,7 +6108,7 @@ var
     RootName:= '';
     RootClass:= '';
     try
-      Lines:= TSourceFile.ReadAllLines(ADfm, TEncoding.ANSI);
+      Lines:= ReadSourceFileLines(ADfm);
     except  // dl:ok try-except-swallowed@b9b9 -- REVIEWED 2026-12-07 NOISEFIX-167: FAIL OPEN -- an unreadable .dfm leaves the root unknown and the rule behaves as before
       on E: EInOutError do Exit;
       on E: EFOpenError do Exit;

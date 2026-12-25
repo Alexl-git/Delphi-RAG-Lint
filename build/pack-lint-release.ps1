@@ -403,16 +403,11 @@ foreach ($plat in 'win64','win32') {
 
   # The licence texts of the parts made by others that this archive holds (the setup has the same folder).
   New-Item -ItemType Directory -Path (Join-Path $stg "licenses") -Force | Out-Null
-  Copy-Item (Join-Path $repo "installer\licenses\THIRD-PARTY-NOTICES.txt") (Join-Path $stg "licenses")
-  Copy-Item (Join-Path $repo "installer\licenses\tree-sitter-LICENSE.txt") (Join-Path $stg "licenses")
-  Copy-Item (Join-Path $repo "installer\licenses\tree-sitter-delphi13-LICENSE.txt") (Join-Path $stg "licenses")
-  Copy-Item (Join-Path $repo "installer\licenses\tree-sitter-dfm-LICENSE.txt") (Join-Path $stg "licenses")
-  Copy-Item (Join-Path $repo "installer\licenses\delphi-tree-sitter-LICENSE.txt") (Join-Path $stg "licenses")
-  Copy-Item (Join-Path $repo "installer\licenses\pcre-LICENSE.txt") (Join-Path $stg "licenses")
+  # The whole folder, as the setup takes it: a new text cannot be left out.
+  Copy-Item (Join-Path $repo "installer\licenses\*.txt") (Join-Path $stg "licenses")
 
   if ($plat -eq 'win64') {
     Copy-Item (Join-Path $BinRoot "src\tools\convrules-editor\ConvRulesEditor.exe") $stg
-    Copy-Item (Join-Path $repo "installer\licenses\WebView2-LICENSE.txt") (Join-Path $stg "licenses")
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\drag-lint-switch.exe") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\view-host\Win64\Debug\drag-lint-view.exe") $stg
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\dl-console.exe") $stg

@@ -160,7 +160,7 @@ begin
   Result:= Default(TAnswer);
   var LSource: TCodeListSource;
   LSource.Store:= TSQLiteSymbolStore.CreateReadable(LDb);
-  var LKeep: IInterface:= LSource.Store; // dl:ok write-only-local -- the interface owns the store and frees it at the end of the routine
+  var LKeep: IInterface:= LSource.Store; // dl:ok write-only-local@6055 -- the interface owns the store and frees it at the end of the routine
   LSource.Own:= TOwnRoots.Load(AnchorDirForDb(LDb));
   if LSource.Own.Error <> '' then raise ECodeListUsage.Create(LSource.Own.Error);
   LSource.ProjectFile:= ProjectFileOf(AOptions, LDb);

@@ -84,7 +84,7 @@ const
   GROUP_CLASS  = 3;
 
 { dfm-password-edit-unmasked: one inserted property line directly under the `object` header.
-  A binary .dfm never produced a finding, so every file seen here is text. Idempotent: a second
+  A binary .dfm has no line that starts with `object`, so nothing is inserted there. Idempotent: a second
   run finds the property in place, so the rule no longer fires. }
 function FixPasswordEdit(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var

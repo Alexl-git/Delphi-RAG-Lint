@@ -121,7 +121,6 @@ const
   COULD_BE  = 'could_be';
   BE_OUT    = 'out';
   BE_CONST  = 'const';
-  NO_LINE   = 0;
 
   { the declarations of the interface section that stand in no type }
   SQL_TOP = 'FROM symbols s JOIN symbols u ON u.id = s.parent_id AND u.kind = ''unit'' JOIN files f ON f.id = s.file_id ' +
@@ -238,7 +237,7 @@ type
     function Rings: TArray<TArray<Integer>>;
   end;
 
-  TCodeListReader = class // dl:ok high-response -- one short method per list over one open index; a split would open the index and the parse cache more than once
+  TCodeListReader = class // dl:ok high-response@0d86 -- one short method per list over one open index; a split would open the index and the parse cache more than once
   strict private
     FSource: TCodeListSource;
     FIndex: TChartsIndex;

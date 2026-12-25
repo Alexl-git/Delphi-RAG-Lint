@@ -390,7 +390,11 @@ const
     field or property starts at its name or keyword), DECLAREDIF26 (what a project index answers to $IF Declared(X)),
     LINESHIFT26 (a directive over several lines keeps its line ends, so the lines after it count right) and KNOWN26 (parse
     errors at any depth; file writers are file effects). EFFFREE26 and the resolver group below ride the same re-parse. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.6.0';
+    { 2.6.0 -> 2.7.0 (2026-12-25, INT27: ONE bump for the 2.7 lanes, with DRAGLINT_RESOLVER_VERSION 2.7.0; no schema version
+      change): EXTR27 (a form saved in binary form, and a form over the size limit only by its pictures, have the rows of their
+      text form; a routine value that is a bare statement is a read) and LOCK27 (a file held open by another program is tried
+      again, then named). The resolver group below rides the same re-parse. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.7.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -720,7 +724,10 @@ const
     (@G := @X writes G), ADDREDGE26 (address sites; a bare function passed to an overload set follows the compiler), the overload
     pick compares result types instead of texts, PURITYFILEAGE26 and PURITYCACHE26 (FileAge and probe caches), EFFFREE26
     (a write through a pointer, array or cast and asm are effects). }
-  DRAGLINT_RESOLVER_VERSION = '2.6.0';
+    { 2.6.0 -> 2.7.0 (2026-12-25, INT27, ONE bump for the 2.7 resolver group, riding the 2.7.0 extractor bump): EXTR27 (fields of
+      a generic record or class have the type of the place that uses them; WITH over an alias of a record; what counts as an
+      effect: own memory, Inc and SetLength of a local, calls through array elements, absolute locals). }
+  DRAGLINT_RESOLVER_VERSION = '2.7.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

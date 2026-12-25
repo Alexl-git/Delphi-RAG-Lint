@@ -34,6 +34,10 @@ key header; `EXAMPLE` and a repeated-character dummy are placeholders) applied t
   (before 1.69 this answered `parser-error`).
 * `drag-lint lint-all --db <db>` -- every config file directly in a folder of the walked sources or of `--project`
   (not recursive).
+* With `--project` only the files that belong to the project are reported: those in the folder of the project file or below
+  it, unless the folder holds another project file or the file is named after another project (`Other.dproj`, `Other.ini`).
+  A note says how many findings of other files were left out. (Up to 2.6 a run with `--project` reported none at all. The
+  same holds for the SQL rules in `.sql` scripts beside the sources.)
 
 One finding per line, column 1, warning, CWE-798. A config file has no comment syntax for `dl:ok`: move the secret
 out, or accept the finding with `--baseline`.

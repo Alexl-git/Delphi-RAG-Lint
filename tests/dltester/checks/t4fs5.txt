@@ -363,4 +363,5 @@
 	.L1 default (scope symbol): references at A.Run = the A.Run call only
 	.L2 draglint/usages with a position: scope symbol, TAlpha.Run, 1 call
 	.L3 draglint/usages scope project: 2 declarations, 3 calls
+	.L4 draglint/usages scope group without a group: the configured one
 	.P0 usagesScope=project: references = all three Run calls

@@ -9,7 +9,7 @@ A8 the generated units are 7-bit ASCII with CRLF	static+runtime	1
 F1 regions 10 / 11 of uDT cast TDate / TTime to TDateTime	static+runtime	1	
 R1a the generated units and test units compile with the stubs and DUnitX	static+runtime	1	
 R1b no compiler hint or warning in the test units or uDT	static+runtime	1	
-R2 every generated test passes (31) but the Component round trip of BINALL	static+runtime	1	
+R2 every generated test passes (31), the Component round trip of BINALL too	static+runtime	1	
 R2 OrmBinTestsRun built	static	1	SKIP-ARM not printed in the seed run
 R3 a BinRead without its last column fails the filled round trip, naming TITLE	static+runtime	1	
 R3 the mutant was built	static	1	SKIP-ARM not printed in the seed run
