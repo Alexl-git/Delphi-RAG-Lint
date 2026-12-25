@@ -17,7 +17,7 @@ type
   strict private
     FFx: TC4Fx;
     FSetupError: string;
-    function Seed(const pName, pScript: string): string;
+    procedure Seed(const pName, pScript: string);
     procedure Units(const pRepo, pDir: string; const pExtra: TArray<string>);
   public
     /// <summary>Generates the units of words.sql.</summary>
@@ -33,6 +33,9 @@ type
     [Test] procedure EveryUseIsWritten;
     /// <summary>update-orm changes nothing in the units it has just written.</summary>
     [Test] procedure UpdateChangesNothing;
+    /// <summary>Units of an older generator, whose names stand bare in regions without a hash, are brought up to date: those lines are no
+    /// hand code.</summary>
+    [Test] procedure OldBareNamesAreUpdated;
     /// <summary>A column CREATE cannot be a property beside the constructor: the table is refused with the name of the column.</summary>
     [Test] procedure CreateIsRefused;
   end;
@@ -40,7 +43,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.RegularExpressions, DLT.Paths, DLT.Process, DLT.T3s1.Common, DLT.V270ormbin27.Common;
+  System.IOUtils, System.RegularExpressions, System.SysUtils, DLT.Paths, DLT.Process, DLT.T3s1.Common, DLT.V270ormbin27.Common;
 
 const
   FIXTURE = 'tests\dltester\areas\v270ormbin27\fixture\';
@@ -50,10 +53,10 @@ const
   BOTH_DIR = 'both';
   MSG_LEN = 1500;
 
-function TDLV270OrmWords.Seed(const pName, pScript: string): string;
+procedure TDLV270OrmWords.Seed(const pName, pScript: string);
 begin
-  Result:= FFx.P(pName);
-  for var Args: TArray<string> in [['repo', 'init', '--repo', Result], ['repo', 'seed-fb', '--repo', Result, '--ddl', FFx.P(pScript), '--apply']] do
+  var RepoFile: string:= FFx.P(pName);
+  for var Args: TArray<string> in [['repo', 'init', '--repo', RepoFile], ['repo', 'seed-fb', '--repo', RepoFile, '--ddl', FFx.P(pScript), '--apply']] do
   begin
     var R: TDLProcResult:= TT3.Go(FFx, Args);
     Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
@@ -128,14 +131,17 @@ var
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   Count:= 0;
+  var Bare: TRegEx:= TRegEx.Create(PAT_BARE);
+  var Needless: TRegEx:= TRegEx.Create(PAT_NEEDLESS);
+  var Literals: TRegEx:= TRegEx.Create('''[^''\r\n]*''');
+  var BareSql: TRegEx:= TRegEx.Create(PAT_BARE_SQL);
   for var FileName: string in TDirectory.GetFiles(FFx.P(BOTH_DIR), '*GROUP*.pas') + TDirectory.GetFiles(FFx.P(BINARY_DIR), '*GROUP*.pas') do
   begin
     var Text: string:= TFile.ReadAllText(FileName);
-    var Bare: TMatch:= TRegEx.Match(Text, PAT_BARE);
-    Assert.IsFalse(Bare.Success, TPath.GetFileName(FileName) + ': ' + Bare.Value);
-    Assert.IsFalse(TRegEx.IsMatch(Text, PAT_NEEDLESS), TPath.GetFileName(FileName) + ': ' + TRegEx.Match(Text, PAT_NEEDLESS).Value);
-    for var Literal: TMatch in TRegEx.Matches(Text, '''[^''\r\n]*''') do
-      Assert.IsFalse(TRegEx.IsMatch(Literal.Value, PAT_BARE_SQL), TPath.GetFileName(FileName) + ': ' + Literal.Value);
+    for var Found: TMatch in [Bare.Match(Text), Needless.Match(Text)] do
+      Assert.IsFalse(Found.Success, TPath.GetFileName(FileName) + ': ' + Found.Value);
+    for var Literal: TMatch in Literals.Matches(Text) do
+      Assert.IsFalse(BareSql.IsMatch(Literal.Value), TPath.GetFileName(FileName) + ': ' + Literal.Value);
     Inc(Count);
   end;
   { i, u, client, server, two tests; i, u, server }
@@ -153,8 +159,29 @@ begin
       Args:= Args + ['--base-units', 'on'];
     var R: TDLProcResult:= TT3.Go(FFx, Args);
     Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, MSG_LEN));
-    Assert.IsTrue(TRegEx.IsMatch(R.Both, '\b0 changed, [68] unchanged\b'), Copy(R.Both, Length(R.Both) - MSG_LEN, MSG_LEN));
+    Assert.IsTrue(R.Both.Contains(Format(' 0 changed, %d unchanged', [if Dir = BINARY_DIR then 6 else 8])), Copy(R.Both, Length(R.Both) - MSG_LEN, MSG_LEN));
   end;
+end;
+
+procedure TDLV270OrmWords.OldBareNamesAreUpdated;
+const
+  UNITS_OF_GROUP: array [0 .. 2] of string = ('iGROUP.PAS', 'uGROUP.PAS', 'uGROUP_SERVER.PAS');
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  TDirectory.Copy(FFx.P(BOTH_DIR), FFx.P('bare'));
+  var Hashes: TRegEx:= TRegEx.Create(' hash=[0-9a-f]+');
+  var Quoted: TRegEx:= TRegEx.Create('"([A-Z]+)"');
+  for var Name: string in UNITS_OF_GROUP do
+  begin
+    var Fresh: string:= FFx.Text(BOTH_DIR + '\' + Name);
+    var Bare: string:= Quoted.Replace(Hashes.Replace(Fresh, ''), '$1').Replace('&', '');
+    Assert.AreNotEqual(Fresh, Bare, Name);
+    TFile.WriteAllText(FFx.P('bare\' + Name), Bare, TEncoding.ASCII);
+  end;
+  var R: TDLProcResult:= TT3.Go(FFx, ['repo', 'update-orm', '--repo', FFx.P(REPO), '--code-dir', FFx.P('bare'), '--server-dir', FFx.P('bare'),
+    '--table', 'GROUP', '--apply']);
+  for var Name: string in UNITS_OF_GROUP do
+    Assert.AreEqual(FFx.Text(BOTH_DIR + '\' + Name), FFx.Text('bare\' + Name), False, Name + ': ' + Copy(R.Both, 1, MSG_LEN));
 end;
 
 procedure TDLV270OrmWords.CreateIsRefused;

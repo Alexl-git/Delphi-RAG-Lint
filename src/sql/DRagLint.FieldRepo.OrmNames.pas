@@ -85,7 +85,9 @@ const
   SYSTEM_NAMES: array [0 .. 4] of string = ('TRUE', 'FALSE', 'BOOLEAN', 'DOUBLE', 'INTEGER');
   PAT_SYSTEM = '(?<![\w&.])(?<!property )(?<!\): )()(%s)\b';
 var
-  Columns, Prefixed, Hidden: TArray<string>;
+  Columns: TArray<string>;
+  Prefixed: TArray<string>;
+  Hidden: TArray<string>;
 begin
   Columns:= nil;
   Prefixed:= nil;

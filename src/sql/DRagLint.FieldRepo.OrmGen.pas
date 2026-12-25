@@ -6778,7 +6778,8 @@ var
     for var Field in FFieldList do
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
-    var Generated: TArray<string>:= [pNew];
+    { 2.7: an older generator wrote a reserved word as it is, without '&' and quotes (they stand nowhere else in a region) }
+    var Generated: TArray<string>:= [pNew, pNew.Replace('&', '').Replace('"', '')];
     if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];
     { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
