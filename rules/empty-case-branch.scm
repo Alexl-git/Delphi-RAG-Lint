@@ -4,3 +4,8 @@
 ((caseCase
   (caseLabel) @warn
   .))
+; 2.7 CLAIMS27-A: '1: begin end;' is the same empty branch; a comment inside the block keeps it silent.
+((caseCase
+  (caseLabel) @warn
+  .
+  (block (kBegin) . (kEnd))))

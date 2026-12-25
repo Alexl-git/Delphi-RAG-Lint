@@ -119,6 +119,7 @@ uses
   DRagLint.Core.ControlChannel in '..\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.UsageLog in '..\core\DRagLint.Core.UsageLog.pas',
   DRagLint.Core.OutputEncoding in '..\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.PascalText in '..\core\DRagLint.Core.PascalText.pas',
   DRagLint.Core.FileTime in '..\core\DRagLint.Core.FileTime.pas',
   DRagLint.Core.DirWalk in '..\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Parser.DocComments in '..\parser\DRagLint.Parser.DocComments.pas',

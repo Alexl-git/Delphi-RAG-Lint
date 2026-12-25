@@ -949,6 +949,7 @@ uses
   , DRagLint.Storage.SQLite { TSQLiteSymbolStore -- the connection behind ISymbolStore }
   , DRagLint.Lint.RefTypeRules { TExprTypeReader -- ancestry for the class oracle }
   , DRagLint.Lint.QueryShapes { the structural questions behind EvalShape }
+  , DRagLint.Core.PascalText { SamePascalText -- #eq? / #any-of? compare names as the compiler does, without case }
   , System.Diagnostics       { TStopwatch -- the per-rule .scm timing below }
   , System.Threading        { TParallel.For -- the loader compiles the .scm queries in parallel }
   , System.StrUtils        { IndexText -- capture-name lookup for sidecar fixes }
@@ -3459,7 +3460,7 @@ begin
     for i:= 2 to Length(AArgs) - 1 do
     begin
       Other:= if AArgs[i].IsCapture then ResolveCaptureText(AMatch, AArgs[i].CaptureIndex, ASource) else AArgs[i].StringValue;
-      if FirstText <> Other then
+      if not SamePascalText(FirstText, Other) then
       begin
         Result:= False;
         Break;
@@ -3492,7 +3493,7 @@ begin
     FirstText:= ResolveCaptureText(AMatch, AArgs[1].CaptureIndex, ASource);
     Result:= False;
     for i:= 2 to Length(AArgs) - 1 do
-      if (not AArgs[i].IsCapture) and (AArgs[i].StringValue = FirstText) then
+      if (not AArgs[i].IsCapture) and SamePascalText(AArgs[i].StringValue, FirstText) then
       begin
         Result:= True;
         Break;

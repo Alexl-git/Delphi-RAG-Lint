@@ -3,6 +3,23 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.7.0 -- unreleased
+
+### Lint
+- **Five rules that were listed as ON never ran unless you named them.** Since 1.67 the catalogue showed `var-param-never-written`, `redundant-field-init` and `variant-in-loop` as ON, but a second default inside the check kept them off; the same was true for the inline field types of `rtti-unavailable` and for the names `identifier-case-mismatch` reads from the index. They are reported now. Expect new hints and infos; `identifier-case-mismatch` adds the most (about 750 on a project of 600 units) and can be fixed automatically or turned off.
+- More everyday spellings of the same defect are found: an empty `begin end` as the body of a loop, a `case` branch, an `on` handler, an `else` or a `finally` block; `True = X`; `A[I]:= A[I]` and `P.FCount:= P.FCount`; `if..else` with `begin..end` around a single `True` / `False` assignment; an empty parameter list in a declaration (`empty-argument-list`, OFF by default); two branches that differ only in the case of names (`identical-then-else`).
+- Rules written as queries compare names without case, as the compiler does: `format(..)` and `assert(..)` are treated like `Format(..)` and `Assert(..)`. `locale-sensitive-conversion` and `assert-call` report more on code in lower case. String literals are still compared with case.
+- `loop-var-after-loop`: a loop counter passed to a value or `const` parameter after the loop is a read and is reported. Needs the index.
+- `win64-pointer-cast` reports `Integer(AnObject)` as well.
+- `unsafe-typecast-without-is` (OFF by default): an `is` test counts for its own routine only. One `Sender is TButton` no longer silences the casts of every other handler in the unit.
+- Each claim about what the rules find is now proven by a test project of 76 claims with correct and incorrect code (`tests\lint-project\claims`), including the known misses.
+- A second claims project (`tests\lint-claims\b`, 121 cases in 500 marked lines) proves the rules of other everyday checks the same way.
+- `redundant-assigned-free`: also `if X <> nil then X.Free` and a `begin..end` around the free. `type-name-prefix`: also enumerations (`Color = (..)`; an all-capitals name from a C header is left alone). `nested-with`: also an inner `with` that is not the only statement of the outer one. `loop-executes-at-most-once`: also a body that ends with `Exit` / `Break` / `raise`.
+- `win64-pointer-cast`: also `Integer(@X)` and `Integer(PChar(S))`. `char-to-pchar`: also `PChar(S[1])`. `cast-before-free` (OFF by default): also `FreeAndNil(TFoo(X))`.
+- `exception-constructed-but-not-raised`: also `EFoo.CreateFmt(..)`. `format-specifier-invalid`: also `CreateFmt`. `raise-bare-exception`, `locale-sensitive-conversion`, `ifthen-both-branches`: also with the unit name in front (`System.SysUtils.Exception`).
+- `destructor-without-override`: also `destructor Destroy; virtual;`. `override-only-inherited`: also `Result:= inherited F(..)`. `identical-then-else`: a `begin..end` around one statement does not hide the match. `assert-call`: a comma inside the condition is not a message.
+- `warnings-off-not-restored`: also `{$HINTS OFF}`. `form-resource-missing`: also FireMonkey forms. `disallowed-name`: also `Self.Name`. `empty-except` and `empty-finally`: also a lone `;`.
+
 ## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.

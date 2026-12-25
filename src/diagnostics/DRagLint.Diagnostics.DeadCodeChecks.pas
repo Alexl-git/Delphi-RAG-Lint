@@ -232,6 +232,7 @@ implementation
 
 uses
   System.RegularExpressions
+  , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Lint.RefTypeRules
   , TreeSitter;
@@ -2574,6 +2575,10 @@ var
       Result:= Result.NamedChild(0);
   end;
 
+  { 2.7: the constructors every exception class has; EMSAPI.CreateGroup(..) is an ordinary method. }
+  const
+    EXCEPTION_CTORS: array[0..7] of string = ('Create', 'CreateFmt', 'CreateRes', 'CreateResFmt', 'CreateHelp', 'CreateFmtHelp', 'CreateResHelp', 'CreateResFmtHelp');
+
   { 2.7: the text identical-then-else compares for one branch: a begin..end around a single statement and the
     closing ';' say nothing about what the branch does. A comment in the block is a second child and keeps the
     begin..end, so `begin Work; end` with a remark stays different from a bare `Work`. }
@@ -2793,7 +2798,7 @@ var
       begin
         ThenTxt:= BranchText(ThenNode);
         ElseTxt:= BranchText(ElseNode);
-        if (ThenTxt <> '') and (ElseTxt <> '') and (ThenTxt = ElseTxt) then
+        if (ThenTxt <> '') and (ElseTxt <> '') and SamePascalText(ThenTxt, ElseTxt) then
           EmitAt(N, 'identical-then-else',
             'Both branches of this if-statement are identical');
       end;
@@ -3097,7 +3102,7 @@ var
         begin
           var Rhs: TTSNode:= Ent.ChildByField('rhs');
           var Lhs: TTSNode:= Ent.ChildByField('lhs');
-          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and StartsText('Create', Trim(NodeStr(Rhs))) { 2.7: CreateFmt, CreateRes .. too }  // dl:ok boolean-expression-complexity@af99 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if (not Rhs.IsNull) and (Rhs.NodeType = 'identifier') and MatchText(Trim(NodeStr(Rhs)), EXCEPTION_CTORS)  // dl:ok boolean-expression-complexity@af99 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
              and (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and IsExceptionClassName(NodeStr(Lhs)) then
             EmitAt(N, 'exception-constructed-but-not-raised',
               Format('%s(...) is constructed as a statement but never raised -- did you mean ''raise %s(...)''?',

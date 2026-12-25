@@ -20,6 +20,8 @@ type
     function IsEmpty: Boolean;
   end;
 
+  APICODES = (acFirst, acLast); //~N:enum-name
+
   TOldPoint = packed object //~V:object-type
     X, Y: Integer;
   end;
@@ -32,6 +34,7 @@ type
     FQueue: TThreadList; //~V:forbidden-type
   public
     procedure Run(pSize: NativeInt; pList: TStringList);
+    procedure CreateGroup;
     procedure run_twice; //~V:routine-name
     property Last: Integer read FFirst;
     property LegacyMode: Boolean read FLegacyMode;
@@ -61,6 +64,11 @@ begin
   Result:= pA + pB + pC + pD + pE + pF + pG + pH + pI + pJ;
 end;
 
+procedure TMore.CreateGroup;
+begin
+  Inc(FFirst);
+end;
+
 procedure TMore.run_twice;
 begin
   Inc(FFirst, Self.Last); //~N:forbidden-property
@@ -71,8 +79,11 @@ var
   itemIndex: Integer; //~V:local-name
   Jobs: TList<TProc>;
   Small: Integer; //~N:local-name
+  EMSAPI: TMore;
 begin
   FQueue:= nil;
+  EMSAPI:= Self;
+  EMSAPI.CreateGroup; //~N:missing-raise
   FLegacyMode:= not FLegacyMode; //~V:forbidden-field
   if Self.LegacyMode then //~V:forbidden-property
     Inc(FFirst, FILE_LIMIT); //~N:forbidden-constant

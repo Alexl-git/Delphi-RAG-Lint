@@ -93,7 +93,7 @@ var
 begin
   Total:= FCount;
   Total:= Total; //~T:self-assignment
-  FCount:= Self.FCount; //~V:self-assignment
+  FCount:= Self.FCount; //~G:self-assignment
   pOther.FCount:= pOther.FCount; //~V:self-assignment
   FName:= fname; //~V:self-assignment
   FCount:= pOther.FCount; //~N:self-assignment

@@ -8,6 +8,8 @@
 ; comments follow 'do'. Spelled out because '(comment)+' between two anchors
 ; matched only a single comment in this engine (measured, v151 RMU).
 ((exceptionHandler (kDo) @warn .))
+; 2.7 CLAIMS27-A: 'on E: X do begin end;'. A comment inside the block keeps it silent.
+((exceptionHandler (kDo) @warn . (block (kBegin) . (kEnd))))
 ((exceptionHandler (kDo) @warn . (comment) .))
 ((exceptionHandler (kDo) @warn . (comment) . (comment) .))
 ((exceptionHandler (kDo) @warn . (comment) . (comment) . (comment) .))

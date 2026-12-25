@@ -1,6 +1,6 @@
 # Identifier case mismatch (`identifier-case-mismatch`)
 
-A name is spelled in a different case from its declaration. Delphi does not care, so this is a readability rule, and also a way to catch code that was never read after a rename. OFF by default.
+A name is spelled in a different case from its declaration. Delphi does not care, so this is a readability rule, and also a way to catch code that was never read after a rename. ON by default (info) since 1.67.
 
 ## Running it
 ```
@@ -10,7 +10,7 @@ drag-lint lint-all --db <project.sqlite> --rule identifier-case-mismatch
 
 ## What it covers
 - Locals and parameters, from the syntax tree, so no index is needed.
-- With an index: every ref the resolver bound to a project symbol (methods, properties, routines), across units.
+- With an index (since 2.7 also without naming the rule): every ref the resolver bound to a project symbol (methods, properties, routines), across units.
 
 One finding per spelling per routine for locals, and one per spelling per symbol per file for bound refs, so a legacy file does not produce one line per use.
 

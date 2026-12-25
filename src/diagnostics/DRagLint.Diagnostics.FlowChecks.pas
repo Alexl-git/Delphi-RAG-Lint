@@ -7361,10 +7361,12 @@ var
                   end;
                   Reads.Clear;
                   CallDefs.Clear;
+                  { 2.7 CLAIMS27-A: ParamMode knows a by-value / const parameter, so Show(I) after the loop is a read
+                    too; a callee it cannot resolve stays a possible assignment (the CallDefs test below). }
                   if It.Node.NodeType = 'assignment' then
-                    CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs)
+                    CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs, nil, ParamMode)
                   else
-                    CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs);
+                    CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs, nil, ParamMode);
                   if Reads.IndexOf(Idx) >= 0 then { a genuine value read of the stale counter }
                   begin
                     ROW := Integer(It.Node.StartPoint.Row) + 1;

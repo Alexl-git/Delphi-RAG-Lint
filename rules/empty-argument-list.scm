@@ -16,6 +16,7 @@
 ; P3 is also silent when the routine text before the call declares the callee with a type (`Name: T` / `A, Name: T`): a
 ; parameter of an anonymous method or an inline var that declared-type? does not see (K4 on DL: 5 of 12 findings). That
 ; also covers a function's recursive `F()` inside `function F: T` (there `F` alone is the result variable).
+;   P5 (2.7 CLAIMS27-A) a routine DECLARED with an empty list, 'procedure Foo();' -- reported, no fix.
 ; Calls with arguments never match (`!args`); a call on a call result (`GetF()()`) has an exprCall entity
 ; and matches nothing.
 ((statement (exprCall entity: (inherited) @safe !args) @warn))
@@ -23,3 +24,4 @@
 ((exprCall entity: (exprDot rhs: (identifier) @ctor) @safe !args) @warn (#match? @ctor "^(?i)Create$"))
 ((exprCall entity: (identifier) @fn !args) @warn (#not-declared-type? @fn ".") (#not-match? @fn "^(F|On)[A-Z]") (#not-parent? @warn "exprCall" "entity"))
 ((exprCall entity: (exprDot rhs: (identifier) @m) !args) @warn (#not-match? @m "^(?i)Create$") (#not-match? @m "^(F|On)[A-Z]") (#not-parent? @warn "exprCall" "entity"))
+((declProc args: (declArgs) @warn) (#match? @warn "^[(][[:space:]]*[)]$"))
