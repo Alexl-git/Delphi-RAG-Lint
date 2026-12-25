@@ -370,7 +370,8 @@ end;
   parameter of an enclosing routine has the same name. }
 function IsArrayConst(const ANode: TTSNode; const ASource: TBytes; const AName: string): Boolean;
 const
-  ARRAY_TYPE = '^\s*array\b';
+  ANY_TYPE = '^type';           { the word 'type' stands before the text, so an untyped inline variable counts too }
+  ARRAY_TYPE = '^type\s+array\b';
 
   function Declares(const ADecl: TTSNode): Boolean;
   begin
@@ -386,12 +387,13 @@ const
   function AnyDeclares(const ARoot: TTSNode; const AKinds: array of string; const ATypePattern: string): Boolean;
   begin
     Result:= False;
+    var TypeText: TRegEx:= TRegEx.Create(ATypePattern, [roIgnoreCase]);
     var Found: TList<TTSNode>:= TList<TTSNode>.Create;
     try
       for var Kind: string in AKinds do
         for var I: Integer:= 0 to ARoot.NamedChildCount - 1 do Collect(ARoot.NamedChild(I), Kind, Found); { a child: Collect does not enter a routine }
       for var Decl: TTSNode in Found do
-        if Declares(Decl) and ((ATypePattern = '') or TRegEx.IsMatch(TextOf(Decl.ChildByField('type'), ASource), ATypePattern, [roIgnoreCase])) then Exit(True);
+        if Declares(Decl) and TypeText.IsMatch('type ' + TextOf(Decl.ChildByField('type'), ASource)) then Exit(True);
     finally
       Found.Free;
     end;
@@ -402,8 +404,8 @@ begin
   var Routine: TTSNode:= RoutineOf(ANode);
   while not Routine.IsNull do
   begin
-    if AnyDeclares(Routine, ['declVar', 'declArg', 'varDef', 'varAssignDef'], '') then Exit(False);
-    if AnyDeclares(Routine, ['declConst'], '') then Exit(AnyDeclares(Routine, ['declConst'], ARRAY_TYPE));
+    if AnyDeclares(Routine, ['declVar', 'declArg', 'varDef', 'varAssignDef'], ANY_TYPE) then Exit(False);
+    if AnyDeclares(Routine, ['declConst'], ANY_TYPE) then Exit(AnyDeclares(Routine, ['declConst'], ARRAY_TYPE));
     Routine:= RoutineOf(Routine);
   end;
   while not Root.Parent.IsNull do Root:= Root.Parent;
@@ -426,22 +428,23 @@ begin
   var First: Integer;
   var Last: Integer;
   if TryStrToInt(Ends[0], First) and TryStrToInt(Ends[1], Last) then Exit(Abs(Int64(Last) - First) <= MAX_SPAN);
-  var Lo: TMatch:= TRegEx.Match(Ends[0], '^(?:low|high)\s*\(\s*(\w+)\s*\)$', [roIgnoreCase]);
-  var Hi: TMatch:= TRegEx.Match(Ends[1], '^(?:low|high)\s*\(\s*(\w+)\s*\)$', [roIgnoreCase]);
-  Result:= Lo.Success and Hi.Success and SameText(Lo.Groups[1].Value, Hi.Groups[1].Value)
-    and IsArrayConst(ALoop, ASource, Lo.Groups[1].Value);
+  var FirstCall: TMatch:= TRegEx.Match(Ends[0], '^(?:low|high)\s*\(\s*(\w+)\s*\)$', [roIgnoreCase]);
+  var LastCall: TMatch:= TRegEx.Match(Ends[1], '^(?:low|high)\s*\(\s*(\w+)\s*\)$', [roIgnoreCase]);
+  Result:= FirstCall.Success and LastCall.Success and SameText(FirstCall.Groups[1].Value, LastCall.Groups[1].Value)
+    and IsArrayConst(ALoop, ASource, FirstCall.Groups[1].Value);
 end;
 
 { True when a statement of AList before AStmt gives AName a new value that does not read the old one. }
 function StartsAnew(const AList, AStmt: TTSNode; const ASource: TBytes; const AName: string): Boolean;
 begin
   Result:= False;
-  var Fresh: string:= '^\s*(?:var\s+' + TRegEx.Escape(AName) + '\b|' + TRegEx.Escape(AName) + '\s*:=)(?!.*\b' + TRegEx.Escape(AName) + '\b)';
+  var Fresh: TRegEx:= TRegEx.Create('^\s*(?:var\s+' + TRegEx.Escape(AName) + '\b|' + TRegEx.Escape(AName) + '\s*:=)(?!.*\b' + TRegEx.Escape(AName) + '\b)',
+    [roIgnoreCase, roSingleLine]);
   for var I: Integer:= 0 to AList.NamedChildCount - 1 do
   begin
     var Kid: TTSNode:= AList.NamedChild(I);
     if Kid.StartByte >= AStmt.StartByte then Exit;
-    if TRegEx.IsMatch(TextOf(Kid, ASource), Fresh, [roIgnoreCase, roSingleLine]) then Exit(True);
+    if Fresh.IsMatch(TextOf(Kid, ASource)) then Exit(True);
   end;
 end;
 

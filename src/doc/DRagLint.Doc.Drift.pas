@@ -1123,7 +1123,7 @@ end;
   routine; that name stands in the argument list of a call, not right of an assignment (an event handler raises
   later, to somebody else); and a routine ASym calls at or before that line calls a parameter of its own. The routine
   itself is then asked as any other callee is: its contract, its own raises, its callees. }
-function CallbackArgumentRaises(const AStore: ISymbolStore; const ASym: TSymbol; const ATypeName: string): Boolean;
+function CallbackArgumentRaises(const AStore: ISymbolStore; const ASym: TSymbol; const ATypeName: string): Boolean;  // dl:ok data-clump@7ea3 -- REVIEWED 2026-12-24 FPHARV27-A: store, routine and type name are the question every callee check of this unit is asked
 
   { the last character before column ACol of line ALine that is no blank; #0 at the start of the file }
   function CharBefore(const ALines: TArray<string>; ALine, ACol: Integer): Char;
@@ -1132,7 +1132,7 @@ function CallbackArgumentRaises(const AStore: ISymbolStore; const ASym: TSymbol;
     var Row: Integer:= ALine - 1;
     while (Head = '') and (Row > 0) do
     begin
-      Dec(Row);
+      Dec(Row);  // dl:ok index-possibly-out-of-range@a818 -- REVIEWED 2026-12-24 FPHARV27-A: the loop condition Row > 0 stands before the Dec, so Row stays in 0..ALine - 2
       Head:= TrimRight(ALines[Row]);
     end;
     Result:= if Head = '' then #0 else Head[Length(Head)];
@@ -2383,7 +2383,7 @@ begin
         if (not Raised)
           and CalleeRaisesType(AStore, ASym, DE.TypeName, XEdges, XEdgesLoaded) then
           Raised:= True;
-        if (not Raised) and CallbackArgumentRaises(AStore, ASym, DE.TypeName) then
+        if (not Raised) and CallbackArgumentRaises(AStore, ASym, DE.TypeName) then  // dl:ok side-effect-in-short-circuit@a339 -- REVIEWED 2026-12-24 FPHARV27-A: the effect is the file line cache; the last question is asked only when the earlier ones said no
           Raised:= True;
         if not Raised then
         begin

@@ -401,7 +401,7 @@ type
     function NameType(const AName: TTSNode; out AWidth: Integer; out ALeaf: string): Boolean;
     function SourceIsPlainValue(const AName: TTSNode): Boolean;
     function TypedIsPlainValue(const AName: TTSNode): Boolean;
-    function IsContainerCount(const AName: TTSNode): Boolean;
+    function IsContainerCount(const AName: TTSNode): Boolean;  // dl:ok query-name-with-effect@80db -- REVIEWED 2026-12-24 FPHARV27-A: the effect is the column cache of CharCol
     procedure CheckAssign(const ANode: TTSNode);
     procedure Walk(const ANode: TTSNode);
   public
@@ -522,7 +522,7 @@ begin
   if not HasBothSides then Exit;
   var Narrows: Boolean:= NameType(LhsN, LW, LLeaf) and SourceIsPlainValue(RhsN) and NameType(RhsN, RW, RLeaf) and (RW > LW);
   if not Narrows then Exit;
-  if MatchText(LLeaf, ['Integer', 'LongInt', 'FixedInt']) and SameText(RLeaf, 'NativeInt') and IsContainerCount(RhsN) then Exit;
+  if MatchText(LLeaf, ['Integer', 'LongInt', 'FixedInt']) and SameText(RLeaf, 'NativeInt') and IsContainerCount(RhsN) then Exit;  // dl:ok side-effect-in-short-circuit@35e4 -- REVIEWED 2026-12-24 FPHARV27-A: the effect is the column cache of CharCol
   var F: TLintFinding:= Default(TLintFinding);
   F.RuleId   := RULE_ASSIGNMENT_NARROWS;
   F.Severity := SEVERITY_WARNING;

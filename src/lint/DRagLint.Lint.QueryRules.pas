@@ -3427,9 +3427,9 @@ begin
          and (InInterfaceClass(Node, ASource) or InVirtualMethod(Node.ChildByField('body'), ASource));
     3: Harmless:= HoldsConditionalDirective(Node, ACache.RawSource); // dl:ok case-magic-numbers@61bf -- REVIEWED 2026-12-24 FPMERGE26: index into SHAPE_PREDICATES, named there
     4: Harmless:= BareInheritedIsNormal(Node, ASource);              // dl:ok case-magic-numbers@41b2 -- REVIEWED 2026-12-24 FPMERGE26: index into SHAPE_PREDICATES, named there
-    5: Harmless:= RunsFixedTimes(Node, ASource);
-    6: Harmless:= CollectsOnlyMatches(Node) and IsTestCode(ASource, ACache.FilePath);
-    7: Harmless:= IsConsoleTestProgram(ASource);
+    5: Harmless:= RunsFixedTimes(Node, ASource);                                       // dl:ok case-magic-numbers@312d -- REVIEWED 2026-12-24 FPHARV27-A: index into SHAPE_PREDICATES, named there
+    6: Harmless:= CollectsOnlyMatches(Node) and IsTestCode(ASource, ACache.FilePath); // dl:ok case-magic-numbers@9552 -- REVIEWED 2026-12-24 FPHARV27-A: index into SHAPE_PREDICATES, named there
+    7: Harmless:= IsConsoleTestProgram(ASource);                                       // dl:ok case-magic-numbers@c5e7 -- REVIEWED 2026-12-24 FPHARV27-A: index into SHAPE_PREDICATES, named there
     else Harmless:= False;
   end;
   Result:= not Harmless;

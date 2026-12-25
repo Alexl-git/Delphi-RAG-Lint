@@ -93,7 +93,7 @@ procedure TDLMiscMarkerMisplacedTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New('markermisplaced');
   var Src: string:= TMisc.Crlf(['unit Wrapped;', '', 'interface', '', 'implementation', '', 'uses', '  System.SysUtils;', '',
-    'procedure Accumulate;', 'var', '  S: string;', '  I: Integer;', 'begin', '  S := '''';', '  for I := 0 to 10 do',
+    'procedure Accumulate;', 'var', '  S: string;', '  I: Integer;', 'begin', '  S := '''';', '  for I := 0 to 1000 do',
     '    S := S +', '         IntToStr(I);', '  Writeln(S);', 'end;', '', 'end.']);
   var F: string:= TPath.Combine(FWork, 'Wrapped.pas');
   TMisc.Put(F, Src);

@@ -130,7 +130,7 @@ begin
   end;
 end;
 
-{ FPHARV27-A (2.7): per 1-based line of pText, True on the header of a routine whose lines, up to its nd; at
+{ FPHARV27-A (2.7): per 1-based line of pText, True on the header of a routine whose lines, up to its `end;` at
   the left margin, touch a row of pRows. A clone that starts there is the generator's method, not the reader's: ORM3's 785
   duplicate-code findings after update-orm all started at such a header. A routine without a region stays reported. }
 function RoutineShells(const pText: string; const pRows: TArray<Boolean>): TArray<Boolean>;
@@ -139,11 +139,13 @@ const
 begin
   var Lines: TArray<string>:= pText.Split([#10]);
   SetLength(Result, Length(Lines) + 1);
+  var Opens: TRegEx:= TRegEx.Create(HEADER_PATTERN, [roIgnoreCase]);
+  var Closes: TRegEx:= TRegEx.Create('^(implementation|initialization|finalization|type|end[;.])', [roIgnoreCase]);
   var Header: Integer:= 0;
-  for var I: Integer:= 1 to Length(Lines) do
+  for var I: Integer:= 1 to Min(Length(Lines), High(pRows)) do
   begin
-    if TRegEx.IsMatch(Lines[I - 1], HEADER_PATTERN, [roIgnoreCase]) then Header:= I
-    else if TRegEx.IsMatch(Lines[I - 1], '^(implementation|initialization|finalization|type|end[;.])', [roIgnoreCase]) then Header:= 0;
+    if Opens.IsMatch(Lines[I - 1]) then Header:= I
+    else if Closes.IsMatch(Lines[I - 1]) then Header:= 0;
     if pRows[I] and (Header > 0) and (Header < I) then Result[Header]:= True;
   end;
 end;
