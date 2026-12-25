@@ -4329,8 +4329,9 @@ var
     var Lines: TArray<string>:= LinesOf(AStore.GetFilePath(ASym.FileId));
     if (ASym.ImplStartLine <= 0) or (ASym.ImplEndLine > Length(Lines)) then Exit(False);
     var Body: string:= string.Join(sLineBreak, Copy(Lines, ASym.ImplStartLine - 1, ASym.ImplEndLine - ASym.ImplStartLine + 1));
+    Body:= TRegEx.Replace(Body, '\{\$IFDEF[^}]*\}\s*inline\s*;\s*\{\$ENDIF[^}]*\}', '', [roIgnoreCase]); { a directive only, the body is the same }
     Result:= TRegEx.IsMatch(Body, '\{\$IF|\.\s*(?:Insert|Add|AddObject|Delete|Remove|Clear)\s*(?:\(|;)', [roIgnoreCase])
-      or (ASym.IsVirtual and TRegEx.IsMatch(Body, '\bbegin\s*(?:Result\s*:=\s*(?:True|False|nil|0|'''')\s*;?\s*)?end\b', [roIgnoreCase]));
+      or (ASym.IsVirtual and TRegEx.IsMatch(Body, '\bbegin\s*(?:Result\s*:=\s*(?:True|False|nil|-?\d+|'''')\s*;?\s*)?end\b', [roIgnoreCase]));
   end;
 
   function MayActUnseen(const ASym: TSymbol): Boolean;

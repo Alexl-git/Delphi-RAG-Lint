@@ -315,7 +315,7 @@ const
   RX_CONST_SECTION = '(?is)\bconst\b((?:\s*\w+\s*(?::[^=;]+?)?=[^;]*;)+)';
   RX_CONST_NAME = '(?m)(\w+)\s*(?::[^=;]+?)?=';
   RX_ROUTINE_HEADER = '(?im)^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor)\b';
-  RX_COOKIE_ADD = '(?i)\bCookies\s*\.\s*Add\w*|\bTIdCookie\s*\.\s*Create\b|\bTIdServerCookie\s*\.\s*Create\b|\bTCookie\s*\.\s*Create\b';
+  RX_COOKIE_ADD = '(?i)\bCookies\s*\.\s*Add(?!Client)\w*|\bTIdCookie\s*\.\s*Create\b|\bTIdServerCookie\s*\.\s*Create\b|\bTCookie\s*\.\s*Create\b';
   RX_IF_NOT = '(?is)^if\s+not\b';
   RX_BEGIN_END_BLOCK = '(?is)^begin\b(.*)\bend$';
   RX_LONE_INHERITED = '(?is)^inherited\b[^;]*$';
@@ -615,10 +615,11 @@ begin
   var LReported := TDictionary<Integer, Boolean>.Create;
   var LIdx := TLineIndex.Create(AText);
   try
+    var LOwnClass := TRegEx.IsMatch(LStripped, '(?i)\bTCookie\s*=\s*class\b');
     for var LAdd: TMatch in TRegEx.Matches(LStripped, RX_COOKIE_ADD) do
     begin
-      { 2.8: a unit that declares TCookie itself (rich text) means its own class; constructor TIdCookie.Create adds nothing }
-      if StartsText('TCookie', LAdd.Value) and TRegEx.IsMatch(LStripped, '(?i)\bTCookie\s*=\s*class\b') then Continue;
+      { 2.8: LOwnClass: the unit declares TCookie itself (rich text); constructor TIdCookie.Create adds nothing }
+      if LOwnClass and StartsText('TCookie', LAdd.Value) then Continue;
       if EndsText('constructor', TrimRight(Copy(LStripped, 1, LAdd.Index - 1))) then Continue;
       var LFrom := 1;
       var LTo := Length(LStripped) + 1;

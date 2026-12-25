@@ -38,11 +38,18 @@ begin
   Result := pValue * 2;
 end;
 
+function Later(const pValue: Double): Double;
+{$IFDEF USE_INLINE} inline; {$ENDIF}
+begin
+  Result := pValue + 1;
+end;
+
 function TNetPort.Ready: Boolean;
 begin
   inherited Ready;
   Keep(Self);
   Twice(3); // HIT
+  Later(1.5); // HIT
   Result := False;
 end;
 

@@ -3,11 +3,20 @@ unit uSession;
 interface
 
 uses
-  Web.HTTPApp;
+  Web.HTTPApp, IdCustomHTTPServer;
+
+type
+  TRequestInfo = TIdHTTPRequestInfo;
 
 procedure Start(pResponse: TWebResponse);
+procedure ReadThem(pRequest: TRequestInfo);
 
 implementation
+
+procedure ReadThem(pRequest: TRequestInfo);
+begin
+  pRequest.Cookies.AddClientCookies(pRequest.RawCookies);
+end;
 
 procedure Start(pResponse: TWebResponse);
 var
