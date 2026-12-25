@@ -702,6 +702,8 @@ begin
 end;
 
 procedure TOOScan.CheckEventCall(const ARoot: TTSNode; const AClasses: TList<TTSNode>);
+const
+  EVENT_FIELD = 'fon';
 var
   Procedural: TStringList;
   Infos     : TObjectDictionary<string, TOOEvClass>;
@@ -811,6 +813,8 @@ begin
                   Guarded:= True;
               { 2.8: the constructor of the class sets the field to a handler: the call has one }
               for var A: string in Pair.Value do Guarded:= Guarded or SetInConstructor(Low(NameN.ChildByField('lhs')), A);
+              { 2.8: if HasDrawCellHandler then FOnDrawCell(..): the test has a name }
+              for var A: string in Pair.Value do Guarded:= Guarded or (StartsStr(EVENT_FIELD, A) and ContainsStr(Flat, 'has' + Copy(A, Length(EVENT_FIELD) + 1, MaxInt)));
               var EvName: string:= Txt(if C.NodeType = 'identifier' then C else C.ChildByField('entity'));
               if not Guarded then
                 Add(EVENT_CALL_RULE, 'warning', Format('Event %s is called without checking that a handler is '

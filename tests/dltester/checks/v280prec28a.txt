@@ -7,6 +7,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.required: field nested in its dataset
 	.type: field nested in its dataset
 @TDLTV280Prec28ATest.HitLinesOnly
+	.abstract method: a class helper
 	.abstract-method-instantiation
 	.abstract-method-instantiation (uCreateOther)
 	.abstract-method-not-overridden
@@ -48,15 +49,18 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.empty-loop-body
 	.empty-on-handler
 	.empty-procedure-body
+	.encoding: a cast to a picture type
 	.enum-bare-read-scoped
 	.equals: a virtual Equals with its own parameter type
 	.evaluation-order-dependence: named harmless shapes
+	.event call: a guard function named Has..Handler
 	.event-call-without-assigned
 	.exception-escapes-thread: named harmless shapes
 	.field-by-name-in-loop: named harmless shapes
 	.field-created-not-freed: named harmless shapes
 	.filename-compare-case
 	.first-char-address
+	.float equality: a value that means none
 	.float-equality-comparison
 	.for-bound-modified-in-body
 	.format-argument-count
@@ -78,6 +82,7 @@ TDLTV280Prec28ATest.CredentialInEveryScope
 	.infinite-loop-no-exit
 	.inherited-called-twice
 	.inherited-wrong-method
+	.inherited: the own method is called as well
 	.integer-division-to-float
 	.interface-reference-cycle
 	.is-always-true

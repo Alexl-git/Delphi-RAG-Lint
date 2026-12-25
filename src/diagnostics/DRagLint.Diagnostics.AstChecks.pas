@@ -3830,6 +3830,14 @@ var
     Result:= True;
   end;
 
+  { 2.8: a value that says 'none' (NullDate, NoValue, InvalidNumber, -1): it is stored and compared, never computed. }
+  function OperandIsMarkValue(const N: TTSNode): Boolean;
+  begin
+    if N.IsNull then Exit(False);
+    var Txt: string:= Trim(NodeStr(N));
+    Result:= (Txt = '-1') or TRegEx.IsMatch(Txt, '^(?:\w+\.)?(?:Null|No|None|Empty|Invalid|Undefined|Unassigned)(?:Date|Time|DateTime|Value|Number|Double|Float|Real|Currency)?$');
+  end;
+
   { 2.5 FPFIX25-1: a float = / <> whose exactness is the point, three shapes:
     (a) the routine IS the equality primitive: `Result:= A = B` where A and B are both parameters of the
         enclosing routine (AP_FP_Eq, C_Equal) -- its callers are where tolerance belongs. 2.6 FPFIX26-2: the old
@@ -4183,6 +4191,7 @@ var
         if (OperandIsFloat(L) or OperandIsFloat(R))
            and not (OperandIsStringLiteral(L) or OperandIsStringLiteral(R))
            and not (OperandIsZeroLiteral(L) or OperandIsZeroLiteral(R))
+           and not (OperandIsMarkValue(L) or OperandIsMarkValue(R))
            and not FloatEqIsExactByDesign(N, L, R) then
         begin
           P:= N.StartPoint;
@@ -11834,8 +11843,8 @@ var
         ReleasedInFinally:= TDictionary<string, Boolean> .Create;
         try
           WalkBody(Body, False);
-          { 2.8: Lock / BeginRead / TryEnter of a wrapper class only acquires; its partner method releases }
-          if TRegEx.IsMatch(NodeStr(N.ChildByField('header')), '^[^(:;]*\b\w*(lock|enter|acquire|begin(read|write|update)?)\w*\s*[(:;]', [roIgnoreCase])
+          { 2.8: Lock / BeginRead / TryEnter, or the constructor of a guard class, only acquires; its partner method releases }
+          if TRegEx.IsMatch(NodeStr(N.ChildByField('header')), '^(?:\s*constructor\b|[^(:;]*\b\w*(lock|enter|acquire|begin(read|write|update)?)\w*\s*[(:;])', [roIgnoreCase])
              and not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]) then Acquired.Clear;
           for Pair in Acquired do
             if not ReleasedInFinally.ContainsKey(Pair.Key) then

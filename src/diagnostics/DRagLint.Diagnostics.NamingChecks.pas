@@ -1852,7 +1852,7 @@ var
             { 2.8: a word or field name in capitals (FIELDNAME, FTRID) starts with an F, it wears no prefix; and the p of
               pBuff: Pointer / pItem: PItem says pointer, not parameter. }
             if (Length(VarName) >= MIN_CAPS_WORD) and (VarName = UpperCase(VarName)) then HasFieldPfx:= False;
-            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|(?i:pointer)$)') then HasParamPfx:= False;
+            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|(?i:pointer)$)') then HasParamPfx:= False;  // dl:ok regex-created-in-loop@7dda -- REVIEWED 2026-12-25: only a name with the p prefix reaches it
             { Prefix first, and the two are mutually exclusive: an F-prefixed
               local is reported ONLY as local-field-prefix, never also as a
               casing violation, so one declaration never draws two findings for

@@ -103,6 +103,19 @@ type
     [TestCase('loop-var-after-loop: counter of an anonymous method', 'loop-var-after-loop,p28c_rules,uCounter.pas,1')]
     [TestCase('equals: a virtual Equals with its own parameter type', 'equals-without-gethashcode,p28c_rules,uSame.pas,1')]
     [TestCase('format: declared parameters and literal numbers', 'format-specifier-type-mismatch,p28c_rules,uSpecifiers.pas,4')]
+    [TestCase('event call: a guard function named Has..Handler', 'event-call-without-assigned,p28c_rules,uHandlers.pas,1')]
+    [TestCase('float equality: a value that means none', 'float-equality-comparison,p28c_rules,uSentinel.pas,1')]
+    [TestCase('encoding: a cast to a picture type', 'default-encoding-io,p28c_rules,uPicture.pas,1')]
+    [TestCase('inherited: the own method is called as well', 'inherited-wrong-method,p28c_rules,uOverrides.pas,1')]
+    [TestCase('abstract method: a class helper', 'abstract-method-not-overridden,p28c_rules,uHelper.pas,1')]
+    [TestCase('boolean expression: arithmetic on bits', 'boolean-expression-complexity,p28c_rules,uBits.pas,1')]
+    [TestCase('for bound: the address of storage behind a pointer', 'for-bound-modified-in-body,p28c_rules,uBounds.pas,1')]
+    [TestCase('discarded result: a container changes, an empty hook', 'discarded-effect-free-result,p28c_rules,uHooks.pas,1')]
+    [TestCase('address of a local: a typed constant, the head of a list', 'address-of-local-returned,p28c_rules,uAddress.pas,1')]
+    [TestCase('const string: the own Insert of a class', 'const-string-param-mutated,p28c_rules,uProps.pas,1')]
+    [TestCase('cookie: an own class TCookie', 'cookie-without-secure,p28c_rules,uRich.pas,0')]
+    [TestCase('cookie: a response cookie', 'cookie-without-secure,p28c_rules,uSession.pas,1')]
+    [TestCase('critical section: the constructor of a guard', 'criticalsection-not-released,p28c_rules,uGuard.pas,1')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
     /// <summary>The finding lines of a rule in a form file.</summary>
     /// <param name="pRule">Rule id.</param>

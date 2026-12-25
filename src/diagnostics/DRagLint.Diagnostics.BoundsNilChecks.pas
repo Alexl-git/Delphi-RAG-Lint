@@ -300,6 +300,8 @@ type
     FStaleWays : TDictionary<Cardinal, TArray<TStaleWay>>; { StaleWays per for loop }
     FStaleLoops: TDictionary<string, TArray<TTSNode>>; { StaleLoops per access and name }
     FScopes  : TObjectList<TDictionary<string, TDeclInfo>>;
+    FProcHead  : string;  { text of the function being checked, up to its body }
+    FLastResult: Integer; { byte offset of the last statement when that one sets Result; 0 = it does not }
     FConsts  : TDictionary<string, Integer>;      { file-level integer consts with a literal value }
     FConstBad: TDictionary<string, Boolean>;      { const names declared twice with different values }
     FAliases : TDictionary<string, TDeclInfo>;    { file-level type aliases of a string or array[lo..hi] }
@@ -1233,7 +1235,9 @@ var
   Info: TDeclInfo;
 begin
   Name:= BareIdent(N.ChildByField('operand'));
-  Result:= (Name <> '') and ALocals.TryGetValue(Name, Info) and not Info.ByRef;
+  { 2.8: a typed constant of the routine is static storage; it outlives the call }
+  Result:= (Name <> '') and ALocals.TryGetValue(Name, Info) and (not Info.ByRef)
+    and not TRegEx.IsMatch(FProcHead, '\bconst\b(?:(?!\b(?:var|begin)\b).)*?\b' + TRegEx.Escape(Name) + '\s*:', [roIgnoreCase, roSingleLine]);
 end;
 
 { True when N is `PChar(L)` / `Pointer(L)` ... of a string or static-array routine-owned local. }
@@ -1280,7 +1284,8 @@ begin
   if T = 'assignment' then
   begin
     Lhs:= N.ChildByField('lhs');
-    if (BareIdent(Lhs) = 'result') and AddressTarget(N.ChildByField('rhs'), ALocals) then
+    { 2.8: the last statement of the function gives Result its value, so an earlier address is a help value (the head of a list) }
+    if (BareIdent(Lhs) = 'result') and (Integer(N.EndByte) >= FLastResult) and AddressTarget(N.ChildByField('rhs'), ALocals) then
       EmitAt(N, RULE_ADDR_LOCAL,
         'Address of a local variable or by-value parameter is returned -- it dangles once the routine exits', 'warning');
   end
@@ -1306,7 +1311,12 @@ begin
   { 2.8: a string result copies the characters behind the pointer }
   if TRegEx.IsMatch(Trim(Txt(AProc.ChildByField('header').ChildByField('type'))), '^((ansi|wide|unicode|rawbyte|utf8)?string)$', [roIgnoreCase]) then Exit;
   Locals:= FScopes[FScopes.Count - 1];
-  ScanReturns(AProc.ChildByField('body'), Locals);
+  var Body: TTSNode:= AProc.ChildByField('body');
+  if Body.IsNull then Exit;
+  FProcHead:= Copy(Txt(AProc), 1, Length(Txt(AProc)) - Length(Txt(Body)));
+  var Last: TMatch:= TRegEx.Match(Txt(Body), '\bResult\s*:=[^;]*;?\s*end\s*;?\s*$', [roIgnoreCase]);
+  FLastResult:= if Last.Success then Integer(Body.EndByte) - Last.Length else 0;
+  ScanReturns(Body, Locals);
 end;
 
 { ---- nil-check-after-dereference ---------------------------------------- }

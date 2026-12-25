@@ -617,6 +617,9 @@ begin
   try
     for var LAdd: TMatch in TRegEx.Matches(LStripped, RX_COOKIE_ADD) do
     begin
+      { 2.8: a unit that declares TCookie itself (rich text) means its own class; constructor TIdCookie.Create adds nothing }
+      if StartsText('TCookie', LAdd.Value) and TRegEx.IsMatch(LStripped, '(?i)\bTCookie\s*=\s*class\b') then Continue;
+      if EndsText('constructor', TrimRight(Copy(LStripped, 1, LAdd.Index - 1))) then Continue;
       var LFrom := 1;
       var LTo := Length(LStripped) + 1;
       for var LHead: TMatch in LHeaders do

@@ -4322,11 +4322,22 @@ var
   { 2.8: ASym may act in a way its facts do not show: a nested routine writes variables of its host, a pointer or
     untyped parameter is a door to foreign memory, and Inc or Delete is the System routine when a method of that name is
     not what the caller means. }
+  { 2.8: what the text of the routine tells: it changes a container through a member call, the compiler chooses between two
+    bodies (IFDEF), or it is the empty hook of a virtual method (Result := True), which an override calls by habit. }
+  function BodyTells(const ASym: TSymbol): Boolean;
+  begin
+    var Lines: TArray<string>:= LinesOf(AStore.GetFilePath(ASym.FileId));
+    if (ASym.ImplStartLine <= 0) or (ASym.ImplEndLine > Length(Lines)) then Exit(False);
+    var Body: string:= string.Join(sLineBreak, Copy(Lines, ASym.ImplStartLine - 1, ASym.ImplEndLine - ASym.ImplStartLine + 1));
+    Result:= TRegEx.IsMatch(Body, '\{\$IF|\.\s*(?:Insert|Add|AddObject|Delete|Remove|Clear)\s*(?:\(|;)', [roIgnoreCase])
+      or (ASym.IsVirtual and TRegEx.IsMatch(Body, '\bbegin\s*(?:Result\s*:=\s*(?:True|False|nil|0|'''')\s*;?\s*)?end\b', [roIgnoreCase]));
+  end;
+
   function MayActUnseen(const ASym: TSymbol): Boolean;
   const
     SYSTEM_NAMES: array[0..7] of string = ('Inc', 'Dec', 'Insert', 'Delete', 'Include', 'Exclude', 'New', 'Dispose');
   begin
-    if MatchText(ASym.Name, SYSTEM_NAMES) then Exit(True);
+    if MatchText(ASym.Name, SYSTEM_NAMES) or BodyTells(ASym) then Exit(True);
     if TRegEx.IsMatch(ASym.Signature, ':\s*(?:P[A-Z]\w*|Pointer|\^\w+)\s*[;)=]') then Exit(True);
     if (ASym.ParentId > 0) and
       (AStore.GetSymbolById(ASym.ParentId).Kind in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Exit(True);
