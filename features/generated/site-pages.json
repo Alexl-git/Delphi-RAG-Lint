@@ -1728,8 +1728,8 @@
     "version": "2.5.0"
   },
   "features/v169-rch2-rules.md": {
-    "hash": "1fcfac3954093381c98c428a0a41fdfa09e145c07996b956ea8ba706b17d242b",
-    "version": "2.6.0"
+    "hash": "14e68d464f6c1e06ecbd5a11adeb11323cecfc6eeeb73aa996f6c0a8b11f3160",
+    "version": "2.7.0"
   },
   "features/v169-sonar-3.md": {
     "hash": "62600ccaedd5ab92dad1c3455b63a72ee7f3149a55576ee7f6258b3306e1ab98",
@@ -1824,8 +1824,8 @@
     "version": "2.6.0"
   },
   "features/v270-nil-use-and-hiding-rules.md": {
-    "hash": "7b9860a35f38dd07c07f8bdfbfdc70501db8b06dfb4171470b5abc19aa005333",
-    "version": "2.6.0"
+    "hash": "7e912ccbbde8962bdd732c265bc814895754b7a5cfdfc131917843ae4533a2fd",
+    "version": "2.7.0"
   },
   "features/v270-override-changes-default-param.md": {
     "hash": "9a6c636565890306640ba4111499d50c0d91c8fd9a6f6ed285c7b7ddb5f92026",
@@ -1848,7 +1848,7 @@
     "version": "2.7.0"
   },
   "features/v280-rtl-result-discarded.md": {
-    "hash": "bf97cd7e8936f5b2f4b4a1dd611fb173fb32aceaeba6f9585ad97b4142a975cb",
+    "hash": "3636bbc48bb1a84887316cb143523da1372295e554da8a9dada41d64219f936e",
     "version": "2.7.0"
   },
   "features/verify-before-write.md": {

@@ -4782,7 +4782,7 @@ end;
 
 ## member-hides-ancestor-member
 
-Field, method or property hides a member of the same name of an ancestor or of the class a helper extends
+Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends
 
 The class now has two fields of the same name. Base class code writes one of them and new code reads the other.
 

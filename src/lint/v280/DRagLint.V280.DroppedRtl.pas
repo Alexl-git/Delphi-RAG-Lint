@@ -22,7 +22,8 @@ const
 /// (StrToInt, StrToDate).</returns>
 /// <remarks>Needs no index; with one, a routine of the project that has the name of the RTL function silences the call. A date function
 /// (IncDay, IncHour, DateOf ..) of the project or a library is reported when every routine of that name in the index is a function that
-/// takes its arguments by value and returns a TDateTime.</remarks>
+/// takes its arguments by value and returns a TDateTime. Any other function of a library is reported when the library index proves that
+/// it only returns a value (IsProvenLibraryFunction).</remarks>
 function CheckDroppedRtl(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 
 implementation
@@ -30,7 +31,9 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
+  , System.RegularExpressions
   , TreeSitter
+  , DRagLint.V290.LibraryProof
   ;
 
 const
@@ -115,6 +118,13 @@ begin
     and not OnlyReturnsDate(AUnit, Result) then Result:= '';
 end;
 
+{ The type of the first parameter when the function also returns it: the caller probably wants the variable changed. }
+function ReturnsFirstType(const ASignature: string): Boolean;
+begin
+  var LMatch: TMatch:= TRegEx.Match(ASignature, '(?i)^\s*\((?:const\s+)?\w+[^:;)]*:\s*([\w.]+)[^)]*\)\s*:\s*([\w.]+)\s*$');
+  Result:= LMatch.Success and SameText(LMatch.Groups[1].Value, LMatch.Groups[2].Value);
+end;
+
 function ChangerText(AUnit: TBugShapeUnit; const AName, ATarget, ACall: TTSNode): string;
 begin
   Result:= Format(MSG_CHANGER, [AUnit.Text(AName), AUnit.Text(ATarget), AUnit.Text(ACall)]);
@@ -130,6 +140,10 @@ begin
     var LTarget: TTSNode:= TBugShapeUnit.Arg(AExpr, 0);
     if MatchStr(LName, CHANGERS) and MatchStr(LTarget.NodeType, [N_IDENT, N_DOT]) then Exit(ChangerText(AUnit, AExpr.ChildByField(F_ENTITY), LTarget, AExpr));
     if MatchStr(LName, CHANGERS) or MatchStr(LName, READERS) then Exit(Format(MSG_READER, [AUnit.Text(AExpr.ChildByField(F_ENTITY))]));
+    var LFunction: TSymbol;
+    if IsProvenLibraryFunction(AUnit, AExpr, LFunction) then
+      Exit(if ReturnsFirstType(LFunction.Signature) and MatchStr(LTarget.NodeType, [N_IDENT, N_DOT]) then ChangerText(AUnit, AExpr.ChildByField(F_ENTITY), LTarget, AExpr)
+        else Format(MSG_READER, [AUnit.Text(AExpr.ChildByField(F_ENTITY))]));
   end;
   var LDot: TTSNode:= if AExpr.NodeType = N_CALL then AExpr.ChildByField(F_ENTITY) else AExpr;
   if LDot.IsNull or (LDot.NodeType <> N_DOT) or not MatchStr(AUnit.Key(LDot.ChildByField(F_RHS)), HELPERS) then Exit;

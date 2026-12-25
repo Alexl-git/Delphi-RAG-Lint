@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 754. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -175,7 +175,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A 
 * [`manual-rounding`](Rule-Examples-bug-patterns-e-m#manual-rounding) - Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-up is intended.
 * [`math-argument-out-of-domain`](Rule-Examples-bug-patterns-e-m#math-argument-out-of-domain) - Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it
 * [`math-single-overload`](Rule-Examples-bug-patterns-e-m#math-single-overload) - Power on all-Single variable arguments binds the Single overload; the result feeds a Double / Extended variable
-* [`member-hides-ancestor-member`](Rule-Examples-bug-patterns-e-m#member-hides-ancestor-member) - Field, method or property hides a member of the same name of an ancestor or of the class a helper extends
+* [`member-hides-ancestor-member`](Rule-Examples-bug-patterns-e-m#member-hides-ancestor-member) - Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends
 * [`memory-op-count-exceeds-buffer`](Rule-Examples-bug-patterns-e-m#memory-op-count-exceeds-buffer) - Move / CopyMemory / MoveMemory / FillChar with a byte count (a literal or SizeOf of a larger variable) larger than the destination buffer. Only variables of known size are judged: scalars and arrays with literal bounds
 * [`message-handler-without-inherited`](Rule-Examples-bug-patterns-e-m#message-handler-without-inherited) - Message handler without inherited or default handler
 * [`min-max-constant-result`](Rule-Examples-bug-patterns-e-m#min-max-constant-result) - Nested Min / Max with swapped bounds: the result is always the outer bound
@@ -236,6 +236,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A 
 * [`replace-without-effect`](Rule-Examples-bug-patterns-n-r#replace-without-effect) - Replacement with an empty pattern, or of a text by itself: the result is the input
 * [`reraise-loses-stack`](Rule-Examples-bug-patterns-n-r#reraise-loses-stack) - 'raise E;' resets the stack trace -- use a bare 'raise;' to re-raise and preserve the original origin.
 * [`reserved-word-identifier`](Rule-Examples-bug-patterns-n-r#reserved-word-identifier) - Reserved word used as a variable, field, parameter, constant or type name (dcc E2029)
+* [`rtl-result-discarded`](Rule-Examples-bug-patterns-n-r#rtl-result-discarded) - Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 ## bug patterns, S-Z
 
@@ -282,7 +283,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A 
 * [`thread-start-in-constructor`](Rule-Examples-bug-patterns-s-z#thread-start-in-constructor) - Start or Resume called inside a constructor of a TThread descendant -- Execute runs before a descendant's constructor finishes; inherited Create(False) alone is safe (AfterConstruction starts it); needs an index
 * [`thread-unsafe-increment`](Rule-Examples-bug-patterns-s-z#thread-unsafe-increment) - Thread code increments a global or class var without a lock -- concurrent Inc/Dec lose updates; use TInterlocked
 * [`thread-use-after-free-on-terminate`](Rule-Examples-bug-patterns-s-z#thread-use-after-free-on-terminate) - Thread used after Start although it frees itself on termination
-* [`thread-writes-global-unlocked`](Rule-Examples-bug-patterns-s-z#thread-writes-global-unlocked) - A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches over bare-name or Self. calls, with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
+* [`thread-writes-global-unlocked`](Rule-Examples-bug-patterns-s-z#thread-writes-global-unlocked) - A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches (plain, Self and inherited calls, objects of the unit, overrides, nested routines), with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
 * [`threadvar-managed`](Rule-Examples-bug-patterns-s-z#threadvar-managed) - threadvar of a managed type is never finalized
 * [`transaction-without-rollback`](Rule-Examples-bug-patterns-s-z#transaction-without-rollback) - Transaction is started and committed but never rolled back
 * [`try-except-swallowed`](Rule-Examples-bug-patterns-s-z#try-except-swallowed) - try..except swallows the exception (no raise/log)

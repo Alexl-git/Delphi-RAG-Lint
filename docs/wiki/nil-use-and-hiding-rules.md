@@ -75,8 +75,27 @@ TBase  = class  public Count: Integer; end;
 TChild = class(TBase)  public Count: Integer; end;    // two fields: which one is used depends on the reference
 ```
 
-The rule reports a field, a method or a property that has the name of a visible member of an ancestor, or
-of the class a `class helper` extends. It needs an index; ancestors in the platform library are followed.
+Class members are compared too since 2.9: class variables, constants, class methods and class properties.
+
+```pascal
+TStock = class  public class var Total: Integer; const Limit = 5; procedure Check; end;
+TShop  = class(TStock)  public class var Total: Integer; const Limit = 7; end;
+
+procedure TStock.Check;
+begin
+  if Total > Limit then ..             // a TShop too compares TStock.Total with 5
+end;
+```
+
+Right: one class variable in the ancestor, and a virtual class function for a limit that differs:
+
+```pascal
+TStock = class  public class var Total: Integer; class function Limit: Integer; virtual; procedure Check; end;
+TShop  = class(TStock)  public class function Limit: Integer; override; end;
+```
+
+The rule reports a field, a variable, a constant, a method or a property that has the name of a visible member of an
+ancestor, or of the class a `class helper` extends. It needs an index; ancestors in the platform library are followed.
 
 Silent:
 

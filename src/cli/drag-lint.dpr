@@ -1079,6 +1079,8 @@ uses
   DRagLint.V270.MemberHides in '..\lint\v270\DRagLint.V270.MemberHides.pas',
   DRagLint.V280.StartValue in '..\lint\v280\DRagLint.V280.StartValue.pas',
   DRagLint.V280.DroppedRtl in '..\lint\v280\DRagLint.V280.DroppedRtl.pas',
+  DRagLint.V290.ThreadReach in '..\lint\v290\DRagLint.V290.ThreadReach.pas',
+  DRagLint.V290.LibraryProof in '..\lint\v290\DRagLint.V290.LibraryProof.pas',
   DRagLint.Core.TextBlocks in '..\core\DRagLint.Core.TextBlocks.pas',
   DRagLint.Diagnostics.TestUnits in '..\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
   DRagLint.Core.FormText in '..\core\DRagLint.Core.FormText.pas',

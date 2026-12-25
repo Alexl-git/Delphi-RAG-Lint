@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 753. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 754. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -177,7 +177,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`manual-rounding`](manual-rounding.md) - Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-up is intended.
 * [`math-argument-out-of-domain`](math-argument-out-of-domain.md) - Sqrt, Ln, Log10, ArcSin and similar with a constant argument the function is not defined for, also through a local that always holds it
 * [`math-single-overload`](math-single-overload.md) - Power on all-Single variable arguments binds the Single overload; the result feeds a Double / Extended variable
-* [`member-hides-ancestor-member`](member-hides-ancestor-member.md) - Field, method or property hides a member of the same name of an ancestor or of the class a helper extends
+* [`member-hides-ancestor-member`](member-hides-ancestor-member.md) - Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends
 * [`memory-op-count-exceeds-buffer`](memory-op-count-exceeds-buffer.md) - Move / CopyMemory / MoveMemory / FillChar with a byte count (a literal or SizeOf of a larger variable) larger than the destination buffer. Only variables of known size are judged: scalars and arrays with literal bounds
 * [`message-handler-without-inherited`](message-handler-without-inherited.md) - Message handler without inherited or default handler
 * [`min-max-constant-result`](min-max-constant-result.md) - Nested Min / Max with swapped bounds: the result is always the outer bound
@@ -238,6 +238,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`replace-without-effect`](replace-without-effect.md) - Replacement with an empty pattern, or of a text by itself: the result is the input
 * [`reraise-loses-stack`](reraise-loses-stack.md) - 'raise E;' resets the stack trace -- use a bare 'raise;' to re-raise and preserve the original origin.
 * [`reserved-word-identifier`](reserved-word-identifier.md) - Reserved word used as a variable, field, parameter, constant or type name (dcc E2029)
+* [`rtl-result-discarded`](rtl-result-discarded.md) - Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..);
 
 ## bug patterns, S-Z
 
@@ -284,7 +285,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`thread-start-in-constructor`](thread-start-in-constructor.md) - Start or Resume called inside a constructor of a TThread descendant -- Execute runs before a descendant's constructor finishes; inherited Create(False) alone is safe (AfterConstruction starts it); needs an index
 * [`thread-unsafe-increment`](thread-unsafe-increment.md) - Thread code increments a global or class var without a lock -- concurrent Inc/Dec lose updates; use TInterlocked
 * [`thread-use-after-free-on-terminate`](thread-use-after-free-on-terminate.md) - Thread used after Start although it frees itself on termination
-* [`thread-writes-global-unlocked`](thread-writes-global-unlocked.md) - A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches over bare-name or Self. calls, with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
+* [`thread-writes-global-unlocked`](thread-writes-global-unlocked.md) - A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches (plain, Self and inherited calls, objects of the unit, overrides, nested routines), with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
 * [`threadvar-managed`](threadvar-managed.md) - threadvar of a managed type is never finalized
 * [`transaction-without-rollback`](transaction-without-rollback.md) - Transaction is started and committed but never rolled back
 * [`try-except-swallowed`](try-except-swallowed.md) - try..except swallows the exception (no raise/log)

@@ -6,5 +6,4 @@ dfm-invalid-property-value
 dfm-tab-order-not-visual
 doc-cref-unresolved
 main-thread-deadlock
-rtl-result-discarded
 start-value-lost-in-trygetvalue

@@ -45,12 +45,14 @@ const
   N_PROC = 'declProc';
   N_PROP = 'declProp';
   N_FIELD = 'declField';
+  { one declaration line of a class var or class const part: class var A, B: Integer; }
+  STATIC_NODES: array[0..1] of string = ('declVar', 'declConst');
   N_IDENT = 'identifier';
   F_TYPE = 'type';
   F_NAME = 'name';
   COM_MEMBERS: array[0..2] of string = ('queryinterface', '_addref', '_release');
   EXEMPT_DIRECTIVES: array[0..4] of string = ('kOverride', 'kReintroduce', 'kOverload', 'kMessage', 'kAbstract');
-  MEMBER_KINDS = [skField, skMethod, skProperty];
+  MEMBER_KINDS = [skField, skMethod, skProperty, skVarDecl, skConstDecl];
   MSG_HIDES = '%0:s %1:s hides the %2:s of the same name of %3:s: which one runs depends on the type of the reference';
 
 type
@@ -103,11 +105,13 @@ begin
   begin
     var LChild: TTSNode:= AScope.NamedChild(I);
     var LKind: string:= LChild.NodeType;
-    if LKind = 'declSection' then Result:= Result + MembersOf(LChild)
-    else if LKind = N_FIELD then
+    if MatchStr(LKind, ['declSection', 'declVars', 'declConsts']) then Result:= Result + MembersOf(LChild)
+    else if (LKind = N_FIELD) or MatchStr(LKind, STATIC_NODES) then
     begin
+      { a constant can name another one in its value: only the names before the type or value }
       for var J: Integer:= 0 to LChild.NamedChildCount - 1 do
-        if LChild.NamedChild(J).NodeType = N_IDENT then Result:= Result + [NewMember(LChild.NamedChild(J), LChild, 'Field')];
+        if LChild.NamedChild(J).NodeType <> N_IDENT then Break
+        else Result:= Result + [NewMember(LChild.NamedChild(J), LChild, if LKind = N_FIELD then 'Field' else if LKind = 'declVar' then 'Variable' else 'Constant')];
     end
     else if (LKind = N_PROC) and IsPlainMethod(LChild) then Result:= Result + [NewMember(LChild.ChildByField(F_NAME), LChild, 'Method')]
     else if (LKind = N_PROP) and not LChild.ChildByField(F_TYPE).IsNull then
@@ -149,7 +153,7 @@ end;
 { A function or a property of another type, or a method with other parameters, is a typed view of the hidden one and meant to be. }
 function IsTypedView(AUnit: TBugShapeUnit; const AMember: TMember; const AHidden: TSymbol): Boolean;
 begin
-  if (AMember.Decl.NodeType = N_FIELD) or (AHidden.Kind = skField) then Exit(False);
+  if (AMember.Decl.NodeType = N_FIELD) or MatchStr(AMember.Decl.NodeType, STATIC_NODES) or (AHidden.Kind in [skField, skVarDecl, skConstDecl]) then Exit(False);
   if not SameText(AUnit.Key(AMember.Decl.ChildByField(F_TYPE)), SignatureType(AHidden).Replace(' ', '')) then Exit(True);
   if (AMember.Decl.NodeType = N_PROP) and (AHidden.Kind = skProperty) and (AMember.Decl.ChildByField('args').IsNull = ContainsText(AHidden.Directives, 'indexed')) then Exit(True);
   Result:= (AMember.Decl.NodeType = N_PROC) and (AHidden.Kind = skMethod)
@@ -165,9 +169,9 @@ function HasOwnAccessor(AUnit: TBugShapeUnit; const ABody, AProp: TTSNode): Bool
     for var I: Integer:= 0 to AScope.NamedChildCount - 1 do
     begin
       var LChild: TTSNode:= AScope.NamedChild(I);
-      if (LChild.NodeType = 'declSection') and Declares(LChild, AName) then Exit(True);
+      if MatchStr(LChild.NodeType, ['declSection', 'declVars']) and Declares(LChild, AName) then Exit(True);
       if (LChild.NodeType = N_PROC) and (AUnit.Key(LChild.ChildByField(F_NAME)) = AName) then Exit(not HasDirective(LChild, ['kOverride']));
-      if LChild.NodeType = N_FIELD then
+      if MatchStr(LChild.NodeType, [N_FIELD, 'declVar']) then
         for var J: Integer:= 0 to LChild.NamedChildCount - 1 do
           if (LChild.NamedChild(J).NodeType = N_IDENT) and (AUnit.Key(LChild.NamedChild(J)) = AName) then Exit(True);
     end;
