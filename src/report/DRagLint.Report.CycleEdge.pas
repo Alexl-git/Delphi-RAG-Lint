@@ -1246,6 +1246,7 @@ function IsBuiltinTypeName(const pName: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.StrUtils, System.Classes, System.RegularExpressions, System.Math,
   System.Generics.Defaults, System.Hash, System.IOUtils, DRagLint.Lint.InitSections;
 
@@ -4751,7 +4752,7 @@ function DeclaredVisibility(const pOwner: TStoredType; const pSym: TSymbol): str
 begin
   var Path:= pOwner.Store.GetFilePath(pOwner.Sym.FileId);
   if not TFile.Exists(Path) then Exit('');
-  var Lines:= TFile.ReadAllLines(Path);
+  var Lines:= TSourceFile.ReadAllLines(Path);
   Result:= 'public';
   for var L:= Min(pSym.StartLine, Length(Lines)) - 1 downto pOwner.Sym.StartLine do
   begin
@@ -4767,7 +4768,7 @@ begin
   Result:= '';
   var Path:= pMember.Typed.Store.GetFilePath(pMember.Typed.Sym.FileId);
   if not TFile.Exists(Path) then Exit('its library source cannot be read, so its declaration cannot be checked');
-  var Lines:= TFile.ReadAllLines(Path);
+  var Lines:= TSourceFile.ReadAllLines(Path);
   var Line := pMember.TypedSym.StartLine;
   if InRange(Line, 1, Length(Lines)) and TRegEx.IsMatch(BareCode(Lines[Line - 1]), '\bproperty\s+' + TRegEx.Escape(pName) +
     '\s*\[', [roIgnoreCase]) then Result:= 'it is an indexed property';
@@ -5672,7 +5673,7 @@ begin
     begin
       var Path:= StringReplace(pStore.GetFilePath(Fid), '/', '\', [rfReplaceAll]);
       if not MatchText(ExtractFileExt(Path), ['.dpr', '.dpk']) then Continue;
-      if TFile.Exists(ChangeFileExt(Path, '.dproj')) then Text:= TFile.ReadAllText(ChangeFileExt(Path, '.dproj'));
+      if TFile.Exists(ChangeFileExt(Path, '.dproj')) then Text:= TSourceFile.ReadAllText(ChangeFileExt(Path, '.dproj'));
       Break;
     end;
   Result:= EffectiveUnitScopes(Text);

@@ -256,6 +256,16 @@ begin
   TPart(P^).Run; // HIT
 end;
 
+{ a loop without a body stopped the whole check of the unit }
+procedure EmptyLoops;
+var
+  L: TPart;
+begin
+  repeat until GValue > 1;
+  L:= nil;
+  L.Run; // HIT
+end;
+
 procedure Shared;
 var
   L: TPart;

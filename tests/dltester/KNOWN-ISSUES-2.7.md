@@ -14,6 +14,10 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | The first `index --all --jobs N` into an output folder that did not exist could lose a section (t4fS10 F1, t4e5). | Folders are made by one routine that accepts a folder another process makes at the same moment; used by every unit that parallel runs use. |
 | `typefacts` did not restart a type server that ended in the middle of a run while its process still counted as running (v220lsps1t). | A broken pipe is a lost server. |
 | The Paradox module could not open a session when the temp folder of the job was deep (BDE: "Directory is controlled by other .NET file"). | Above 126 characters for its own folder the module works in a short folder under the local application data and removes it; a longer `netdir` of the caller is refused with a message. |
+| Three routines of the run-time library lost the "effect-free" result without need: NewStr (2) and GetTlsSize. | Memory that a routine allocates for itself is its own. |
+| `lint` and `lint-all` ended with FATAL when another program held `drag-lint-lint.json` open without read sharing. | The settings are read again after a short wait; a file that stays locked ends the run with exit 2 and its name, nothing is linted. |
+| DRagLint.CLI.pas was at 94 % of the largest file the engine parses (2048 KB). | Split into eight units without a change of the code; the largest one, DRagLint.CLI.LintRun.pas, is at 27 %. |
+| A rule that raised on a unit silenced every rule of its group for that unit. | The group runs again rule by rule; only the failing rule has no findings, and stderr names it. The older checks outside the groups still lose the rest of the unit in `lint-all`. |
 
 ## Not run or red for a known reason
 
@@ -33,11 +37,9 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | A routine that lazily creates a unit-level object and then adds to it has no `g` witness. Never stored effect-free. | DESIGN | Do not treat the creation as a memo when the same routine writes through the object. |
 | LspClient.pas is at the unit-too-large limit (2000 lines). | DESIGN | Split. |
 | One call that 2.5.0 bound is unbound in 2.6, on each platform: `CircleClock` inside `with FClockRect do` in the archived JVCL unit `JvxClock.pas` (line 544). 2.5.0 bound it to `TJvxClock.CircleClock`, which reads right. | OPEN | Found when the library indexes were compared (945 more bindings on Win64, 477 on Win32). |
-| DRagLint.CLI.pas is at 94 % of the largest file the engine parses (2048 KB): 1,968,612 of 2,097,152 bytes. | DESIGN | Split in 2.7; do not let it grow. |
-| `lint` and `lint-all` end with FATAL when another program holds `drag-lint-lint.json` open without read sharing. | DESIGN | Read the settings file with a retry. |
 | `lint-all --fix --json --output FILE` ignores `--output` without a message. | DESIGN | Open. |
 | `used-before-assignment` reports two shapes that are right: a variable set in a loop from 1 to a constant (the loop always runs), and a record whose field is filled through an `out` argument. | DESIGN | Open. |
-| Six routines of the run-time library lost the "effect-free" result without need: NewStr (2), GetTlsSize, Max, TMarshal.UnsafeAddrOf, _WStrToPWChar. | DESIGN | The safe direction: nothing is called effect-free that is not. |
+| A call through an element of an array of routines (`FList[1]()`) and `Inc` of a local declared `absolute` on a global are called effect-free; both have an effect. Also in 2.6. | OPEN | Follow-up of the effect-free work, before the 2.7 freeze. |
 
 ## Known limits of the ORM generator
 
@@ -56,3 +58,5 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 |---|---|---|
 | The field repository commands and the GUI tools (dl-console, view host, URI handler, LSP switch, rule editor, field repository editor) still make folders with TDirectory.CreateDirectory / ForceDirectories: two processes that make the same new folder at the same moment can lose one of them. | DESIGN | Use CreateFolderIfMissing there too and add them to the `hyg` guard. |
 | A Paradox data module that is killed while it works in its short folder (only with a deep temp folder) leaves `dlpdx-*` under the local application data. | DESIGN | Sweep old `dlpdx-*` folders at the next open. |
+| `lint-all --json` prints no progress; the plain form does. A long run looks as if it hung. | DESIGN | Progress on stderr for `--json` too. |
+| The `Used by` / `Called from` facts inside doc comments still name `DRagLint.CLI.pas` for routines that moved to its seven new units. | DESIGN | `document-all` over the engine sources. |

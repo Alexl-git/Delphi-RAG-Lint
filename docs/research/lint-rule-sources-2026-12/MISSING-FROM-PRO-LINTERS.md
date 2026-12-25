@@ -12,7 +12,7 @@ Since the 2026-11-23 doc: latest source tree listing unchanged in size (about 15
 | TabulationCharacter | tab-character | text |
 | TrailingWhitespace | trailing-whitespace | text |
 | TrailingCommaArgumentList | trailing-comma-argument-list | AST |
-| ExplicitTObjectInheritance | explicit-tobject-inheritance | AST |
+| ExplicitTObjectInheritance | none: it asks to write the ancestor, `explicit-tobject-inheritance` asks to leave it out | AST |
 | LegacyInitializationSection | legacy-initialization-section | AST |
 | ObjectType | legacy-object-type | AST |
 | RoutineNestingDepth, TooManyNestedRoutines | routine-nesting-depth | AST |

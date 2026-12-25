@@ -82,6 +82,7 @@ type
     Section  : string          ; { the section name added or found      }
     Claimants: TArray<string>  ; { for roAlreadyOwned / roAmbiguous     }
     Written  : TArray<string>  ; { manifest paths written (or would be) }
+    NotRead  : TArray<string>  ; { a drag-lint.json beside another copy of the engine; this engine does not read it, it stays as it is }
     Json     : string          ; { the section object, for --dry-run    }
     Message  : string          ;
   end;
@@ -104,7 +105,10 @@ type
 /// TManifestIO.Load could not parse a manifest it found. A manifest without an
 /// "indexes" object or a "sections" array, or an empty file, gets them; a copy
 /// that cannot take the section is named in Message (roFailed) and no copy is
-/// written, dry run alike. Not thread-safe; call
+/// written, dry run alike. The file written is the one TManifestIO.Load takes the
+/// sections from; with layout v2 and none yet, the roaming one is created, and a
+/// file beside another copy of the engine is only named in NotRead. A copy that
+/// already lists the project gets no second section. Not thread-safe; call
 /// from one thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoRegisterProject (DRagLint.CLI.pas)</para>
@@ -122,6 +126,11 @@ type
 /// </remarks>
 function RegisterProjectSection(const AEngineDir, AProjectFile, AName: string;
   AApply: Boolean): TRegisterResult;
+
+/// <summary>The exit code of `register-project` for an outcome, with and without --json.</summary>
+/// <param name="AOutcome">What RegisterProjectSection reported.</param>
+/// <returns>0: registered, would register, or registered before; 2: a manifest that could not be parsed; 1: anything else.</returns>
+function RegisterExitCode(AOutcome: TRegisterOutcome): Integer;
 
 /// <summary>Every drag-lint.json that a normal install loads: the one beside the
 /// engine plus the one beside the design-time BPL.</summary>
@@ -210,6 +219,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.IOUtils,
   System.JSON   ;   { SysUtils comes from the interface uses }
@@ -299,6 +309,65 @@ begin
   end;
 end;
 
+function RegisterExitCode(AOutcome: TRegisterOutcome): Integer;
+const
+  EXIT_REFUSED = 1;
+  EXIT_UNPARSED = 2;
+begin
+  case AOutcome of
+    roAdded, roAlreadyOwned: Result:= 0;
+    roManifestUnparsed     : Result:= EXIT_UNPARSED;
+  else
+    Result:= EXIT_REFUSED;
+  end;
+end;
+
+{ The project-side .drag-lint.json when its "indexes" block replaces the global
+  one in TManifestIO.Load; '' otherwise. Called after a Load without LoadError. }
+function LocalSectionsFile(const AEngineDir, AProjectDir: string): string;
+begin
+  Result:= TManifestIO.LocalConfigPath(AEngineDir, AProjectDir);
+  if Result = '' then Exit;
+  var Keys: TSettingsKeySet;
+  TManifestIO.ParseTextEx(TSourceFile.ReadAllText(Result), TPath.GetDirectoryName(Result), Keys);
+  if skIndexes not in Keys then Result:= '';
+end;
+
+{ The files a new section goes to: the one this engine takes its sections from
+  and, for a manifest beside the engine, its mirrors. ACreated is the one that
+  does not exist yet. [] = no file this engine reads and none it may create. }
+function SectionTargets(const AEngineDir, AProjectDir: string; out ACreated: string; out ANotRead: TArray<string>): TArray<string>;
+begin
+  ACreated:= '';
+  ANotRead:= [];
+  var Local: string:= LocalSectionsFile(AEngineDir, AProjectDir);
+  if Local <> '' then
+  begin
+    Result:= [Local];
+    Exit;
+  end;
+  Result:= FindManifestCopies(AEngineDir);
+  var Target: string:= TInstalledLayout.WriteTarget(AEngineDir);
+  if TFile.Exists(Target) then Exit;
+  { What the walk found belongs to other copies of the engine. }
+  ANotRead:= Result;
+  Result:= [];
+  if TInstalledLayout.Enabled and SameText(Target, TInstalledLayout.AppDataManifestFor(GetEnvironmentVariable('APPDATA'))) then
+  begin
+    ACreated:= Target;
+    Result:= [Target];
+  end;
+end;
+
+{ True when the manifest text already holds a section for the project. }
+function ListsProject(const AText, AManifestDir, AProjectFile: string): Boolean;
+begin
+  if Trim(AText) = '' then Exit(False);
+  var Db: string;
+  var Owners: TArray<string>;
+  Result:= ResolveProjectDb(TManifestIO.ParseText(AText, AManifestDir), AProjectFile, Db, Owners) <> pdmNone;
+end;
+
 function RegisterProjectSection(const AEngineDir, AProjectFile, AName: string;
   AApply: Boolean): TRegisterResult;
 var
@@ -350,25 +419,14 @@ begin
     value Default(TRegisterResult) left there; only "nobody owns it yet" goes on. }
   if Result.Outcome <> roAdded then Exit;
 
-  Copies:= FindManifestCopies(AEngineDir);
-  { Layout v2, phase 2: with no manifest anywhere, the roaming file is created
-    (WriteTarget names it only when the layout is on and nothing exists). }
-  var Created:= '';
+  var Created: string;
+  Copies:= SectionTargets(AEngineDir, TPath.GetDirectoryName(ProjAbs), Created, Result.NotRead);
   if Length(Copies) = 0 then
   begin
-    var Target:= TInstalledLayout.WriteTarget(AEngineDir);
-    if TInstalledLayout.Enabled and (Target <> '') and not TFile.Exists(Target) and
-      SameText(Target, TInstalledLayout.AppDataManifestFor(GetEnvironmentVariable('APPDATA'))) then
-    begin
-      Created:= Target;
-      Copies := [Target];
-    end
-    else
-    begin
-      Result.Outcome:= roNoManifest;
-      Result.Message:= 'no drag-lint.json found at or beside ' + AEngineDir;
-      Exit;
-    end;
+    Result.Outcome:= roNoManifest;
+    Result.Message:= 'no drag-lint.json found that this engine reads; it looks for ' + TInstalledLayout.WriteTarget(AEngineDir) +
+      (if Length(Result.NotRead) = 0 then '' else '; not read: ' + string.Join(', ', Result.NotRead));
+    Exit;
   end;
 
   SecName:= AName;
@@ -378,26 +436,27 @@ begin
   try
     Result.Section:= SecName;
     Result.Json   := SectionOb.Format(2);
-    Result.Written:= Copies;
-
     { ALL copies or none: build every new text first, and only then write. A
       half-applied registration leaves the IDE and the CLI disagreeing about
       which projects exist, which is harder to notice than an outright failure.
       The dry run builds them too, so it never promises what --apply refuses. }
-    var NewTexts: TArray<string>;
-    SetLength(NewTexts, Length(Copies));
+    var NewTexts: TArray<string>:= [];
     var Current: string:= '';
     try
       for var i:= 0 to High(Copies) do
       begin
         Current:= Copies[i];
-        NewTexts[i]:= AppendSectionToText(if Current = Created then '' else TFile.ReadAllText(Current), SectionOb);
+        var OldText: string:= if SameText(Current, Created) then '' else TSourceFile.ReadAllText(Current);
+        if ListsProject(OldText, TPath.GetDirectoryName(Current), ProjAbs) then Continue;
+        NewTexts:= NewTexts + [AppendSectionToText(OldText, SectionOb)];
+        Result.Written:= Result.Written + [Current];
       end;
     except
       on E: Exception do
       begin
         Result.Outcome:= roFailed;
         Result.Message:= 'nothing written: ' + Current + ': ' + E.Message;
+        Result.Written:= [];
         Exit;
       end;
     end;
@@ -411,8 +470,8 @@ begin
     end;
 
     if Created <> '' then TDirectory.CreateDirectory(ExtractFileDir(Created));
-    for var i:= 0 to High(Copies) do
-      TFile.WriteAllText(Copies[i], NewTexts[i], TEncoding.UTF8);
+    for var i: Integer:= 0 to High(NewTexts) do
+      TFile.WriteAllText(Result.Written[i], NewTexts[i], TEncoding.UTF8);
 
     Result.Outcome:= roAdded;
     Result.Message:= if Created = '' then 'section added' else 'section added; created ' + Created;
@@ -512,7 +571,7 @@ begin
     Result.RenamedTo:= Stem + '-' + IntToStr(N);
   end;
   try
-    Result.Json:= RebasedManifestText(TFile.ReadAllText(Result.Source), AEngineDir);
+    Result.Json:= RebasedManifestText(TSourceFile.ReadAllText(Result.Source), AEngineDir);
   except
     on E: Exception do
     begin

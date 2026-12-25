@@ -54,6 +54,9 @@ uses
 
 const
   SettleMs = 6000;  // 3 s lost the first opens to the project files under a battery's load (the runner's own value)
+  ContextLimitMs = 120000;  { no wait for a notice lasts longer; a missing one then fails its check }
+  FIRST_OPENS = 4;
+  PROJECTS_MADE = 3;
   ExitWaitMs = 60000;
   FrameWaitMs = 60000;
   DrainSliceMs = 200;
@@ -91,6 +94,20 @@ var
       if F <> nil then
         Frames.Add(F);
     end;
+  end;
+
+  /// SettleMs is too short on a busy machine: a project file made before the server resolved the first open answers that open. So wait for the notices.
+  procedure DrainUntilContexts(pCount: Integer);
+  begin
+    var Sw: TStopwatch:= TStopwatch.StartNew;
+    var Seen: Integer:= 0;
+    repeat
+      Drain(SettleMs);
+      Seen:= 0;
+      for var F: TJSONObject in Frames do
+        if F.GetValue<string>('method', '') = 'draglint/context' then
+          Inc(Seen);
+    until (Seen >= pCount) or (Sw.ElapsedMilliseconds > ContextLimitMs);
   end;
 
   procedure Send(const pMethod, pParams: string);
@@ -143,7 +160,7 @@ begin
     OpenDoc(Sib);
     OpenDoc(Kept);
     OpenDoc(Sav);
-    Drain(SettleMs);  // the first opens are answered before the project files appear
+    DrainUntilContexts(FIRST_OPENS);  // the first opens are answered before the project files appear
     TL170.WriteAscii(TPath.Combine(R, 'app\App.dproj'), DprojText('uLoose.pas'));
     TL170.WriteAscii(TPath.Combine(R, 'proj\P.dproj'), DprojText('..\app2\uLoose2.pas'));
     TL170.WriteAscii(TPath.Combine(R, 'proj3\Q.dproj'), DprojText('..\app3\uLoose3.pas'));
@@ -154,7 +171,7 @@ begin
     OpenDoc(Sib);
     OpenDoc(Kept);
     DocNote('textDocument/didSave', Sav);  // still open: no didClose cleared its memo
-    Drain(SettleMs);  // let the save-triggered re-resolve answer before shutdown
+    DrainUntilContexts(FIRST_OPENS + PROJECTS_MADE);  // let the save-triggered re-resolve answer before shutdown
     Pipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(99, 'shutdown', '{}')));  // dl:ok large-magic-number@aac0 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
     Send('exit', '{}');
     Pipe.CloseStdIn;

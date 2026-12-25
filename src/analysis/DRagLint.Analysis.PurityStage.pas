@@ -126,6 +126,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.Model,
   DRagLint.Analysis.Purity,
   DRagLint.Analysis.PointerReach,
@@ -138,6 +139,7 @@ uses
   System.Hash,
   DRagLint.Core.ControlChannel, { BeatStep / BeatProgress: the stage's progress }
   DRagLint.Core.FileTime,
+  DRagLint.Core.TextBlocks,
   DRagLint.Index.LibraryOracle; { EXTERNAL_KIND_PARENLESS_CALL (1.51.1 B04) }
 
 const
@@ -681,13 +683,39 @@ begin
     end;
 end;
 
+{ Empties the lines between the directives of each inactive branch: the index holds no reference from there, so an asm
+  block, a `with` or a write read there would belong to no build of this index. The lines keep their numbers. A
+  directive that ends on a later line keeps those lines, or its comment would never close. }
+procedure BlankInactiveLines(const ARegions: TArray<TPpRegionRow>; var ALines: TArray<string>);
+begin
+  for var R: TPpRegionRow in ARegions do
+  begin
+    if R.Active or (R.StartLine < 1) or (R.EndLine > Length(ALines)) then Continue;
+    var First: Integer:= R.StartLine;   { 1-based line of the directive, then of its end }
+    var Open: Integer:= Max(ALines[First - 1].LastIndexOf('{$'), ALines[First - 1].LastIndexOf('(*$'));
+    if Open < 0 then Continue;
+    var IsBrace: Boolean:= ALines[First - 1].Chars[Open] = '{';
+    var Closer: string:= if IsBrace then '}' else '*)';
+    if ALines[First - 1].IndexOf(Closer, Open) < 0 then
+    begin
+      Inc(First);
+      while (First < R.EndLine) and not ALines[First - 1].Contains(Closer) do Inc(First);
+    end;
+    for var L: Integer:= First + 1 to R.EndLine - 1 do ALines[L - 1]:= '';
+  end;
+end;
+
 { Reads one indexed file's lines. False when it cannot be read -- the caller
   decides what that means (the scan treats it as stale; the lexer as unlexable). }
 function TPurityRun.ReadFileLines(AFileId: Int64; out ALines: TArray<string>): Boolean;
 begin
   ALines:= nil;
   try
-    ALines:= TFile.ReadAllLines(FStore.GetFilePath(AFileId), TEncoding.ANSI);
+    var Path: string:= FStore.GetFilePath(AFileId);
+    ALines:= TSourceFile.ReadAllLines(Path, TEncoding.ANSI);
+    ALines:= HideTextBlockLines(ALines); { the text of a multi-line string is no code }
+    { an include file has one answer per host: read whole }
+    if not SameText(ExtractFileExt(Path), '.inc') then BlankInactiveLines(FStore.GetPpRegions(AFileId), ALines);
     Result:= True;
   except
     { Both callers have a defined answer for "could not read" -- the scan treats
@@ -801,7 +829,9 @@ end;
 function TPurityRun.ClassifyVariable(AIndex: Integer; const AText: string): TArgInfo;
 begin
   Result:= ClassifyName(AIndex, AText);
-  if (Result.Cls = acParam) and FCopiedRefs.ContainsKey(NameKey(FRoutines[AIndex].Id, Result.Text)) then Result.Cls:= acLocal;
+  if (Result.Cls = acParam) and FCopiedRefs.ContainsKey(NameKey(FRoutines[AIndex].Id, Result.Text)) then Result.Cls:= acLocal
+  { `New(P)` sets the local P itself, whoever else holds what P pointed to }
+  else if (Result.Cls = acUnknown) and FCtx[AIndex].Locals.ContainsKey(LowerKey(Trim(AText))) then Result.Cls:= acLocal;
 end;
 
 { EFFFREE26: ClassifyName, then a local reference is what it was assigned from (`L:= P; Fill(L)` fills P's buffer), and
@@ -2128,6 +2158,15 @@ begin
   end;
 end;
 
+{ EXTR27: the call ARef of AQName is a BoolToStr that cannot touch the lists of the true / false words: it has no effect. }
+function IsPlainWordCall(const AQName: string; const ARef: TReference; const ALines: TArray<string>): Boolean;
+begin
+  if not EndsText('.BoolToStr', AQName) then Exit(False);
+  var Args: TArray<string>;
+  Result:= LexCallArguments(ALines, ARef.StartLine, ARef.StartCol + Length(ARef.NameText), Args);
+  if Result then Result:= IsPlainBoolToStr(AQName, Args);
+end;
+
 { A call ref (or a paren-less member-access ref) bound by call_edges. }
 procedure TPurityRun.BoundCall(AIndex: Integer; const ARef: TReference; ATargetId: Int64; const ALines: TArray<string>;
   var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
@@ -2138,6 +2177,7 @@ var
 begin
   T:= SymbolById(ATargetId);
   if T.Kind in CAST_KINDS then Exit;   { TFoo(X): a cast, not a call }
+  if IsPlainWordCall(T.QualifiedName, ARef, ALines) then Exit;
   if (T.Kind not in ROUTINE_KINDS) then
   begin
     ASum.AddFlag(efUnknown, 'calls ' + ARef.NameText + ' (' + WITNESS_NOT_ROUTINE + ')', AChanged);
@@ -2273,6 +2313,7 @@ var
 begin
   var Target: string:= LibTargetOf(FRoutines[AIndex].Id, ARef);
   if Target = '' then Exit(False);
+  if IsPlainWordCall(Target, ARef, ALines) then Exit(True);
   var C: TLibCallee:= LibCallee(Target);
   Result:= C.Usable;
   if not Result then Exit;

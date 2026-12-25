@@ -8,11 +8,7 @@ Answered in-process by the engine (`drag-lint ask`) (see [Charts and the IDE](Ch
 
 From RAD Studio: *drag-lint > Reports > Which exceptions escape this routine...* -- put the caret on the selection first (see [IDE Menu Reference](IDE-Menu-Reference#reports)).
 
-```
-drag-lint ask --question exception-paths --at <file.pas>:<line>:<col> --db <project.sqlite>
-```
-
-The selection is the routine under `--at` (resolved exactly as [Type at Cursor](Type-at-Cursor) resolves a caret). From a terminal, ask it by name:
+From a terminal, ask it by name:
 
 ```
 drag-lint ask exception-paths --target <Unit.Class.Method> --db <project.sqlite> [--depth 3] [--cap N]

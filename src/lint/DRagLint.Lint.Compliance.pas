@@ -268,6 +268,7 @@ function IsMisraId(const AId: string): Boolean;  // dl:ok unused-public-symbol@1
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils, System.JSON, System.RegularExpressions;
 
 const
@@ -360,7 +361,7 @@ var
 begin
   Path:= TPath.Combine(ADir, 'sonar-labels.json');
   if not TFile.Exists(Path) then Exit;
-  Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path, TEncoding.UTF8));
+  Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
   try
     if Root is not TJSONObject then
       raise EComplianceError.Create('sonar-labels.json: top level is not an object');
@@ -430,7 +431,7 @@ begin
       Result.FMissing:= True;
       Exit;
     end;
-    Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Path, TEncoding.UTF8));
+    Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
     try
       if Root is not TJSONObject then
         raise EComplianceError.Create('compliance.json: top level is not an object');

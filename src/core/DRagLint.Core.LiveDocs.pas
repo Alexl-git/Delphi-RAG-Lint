@@ -317,7 +317,7 @@ begin
     Exit;
   end;
   if TFile.Exists(APath) then
-    Result:= TFile.ReadAllBytes(APath);
+    Result:= TSourceFile.ReadAllBytes(APath);
 end;
 
 end.

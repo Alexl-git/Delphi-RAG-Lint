@@ -53,7 +53,10 @@ type
 /// <param name="pArgs">The question, resolved: full index path, effective caps, dot.exe.</param>
 /// <returns>The plain answer and the bundle folder.</returns>
 /// <exception cref="EChartsQuestion">The question is not ported.</exception>
+/// <exception cref="EChartsIndex">The target names several symbols; the text lists them with file and line.</exception>
 /// <remarks>
+/// A bare name or a Class.Member is replaced by the one qualified name it stands for, so the bundle, its command line and the
+/// chart name the same symbol.
 /// Any exception the emitter raises is a refusal and propagates unchanged; a bundle
 /// folder this call created is removed again when it is still empty. Not thread-safe while
 /// pArgs.AllowLiveDb is set: the clone-guard override is a process environment variable.
@@ -208,6 +211,7 @@ uses
   DRagLint.Core.FileTime,
   Winapi.Windows, System.Classes, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, DRagLint.Charts.Text
+  , DRagLint.Charts.Index // dl:unit DRagLint.Charts.Index accepted -- QualifiedTarget turns a typed name into the qualified one before any question reads it
   , DRagLint.Charts.Viewer // dl:unit DRagLint.Charts.Viewer accepted -- the viewer css/js/version consts are one versioned source that HTML_TEMPLATE inlines; Ask reads all three
   , DRagLint.Charts.Facts // dl:unit DRagLint.Charts.Facts accepted -- the facts.json packet of the chart this bundle holds is built from the same graph.dot and viewer nodes written here
   , DRagLint.Charts.Tools // dl:unit DRagLint.Charts.Tools accepted -- the clone-guard override's variable name travels with the guard (CloneDb) that reads it
@@ -844,17 +848,20 @@ begin
   Result:= Length(TDirectory.GetFileSystemEntries(pDir)) = 0;
 end;
 
-{ Runs the emitter with the clone-guard override Ask-Report sets around the bundler,
+{ Runs pWork with the clone-guard override Ask-Report sets around the bundler, when pAllow says so,
   restoring the variable exactly (absent stays absent). }
-function RunEmitter(const pEmitter: TChartEmitter; const pArgs: TQuestionArgs; const pDir: string): TChartResult;
+procedure WithLiveDb(pAllow: Boolean; const pWork: TProc);
 begin
-  if not pArgs.AllowLiveDb then
-    Exit(pEmitter(pArgs, pDir));
+  if not pAllow then
+  begin
+    pWork();
+    Exit;
+  end;
   var Had:= GetEnvironmentVariable(ALLOW_LIVE_DB_ENV_VAR) <> '';
   var Prev:= GetEnvironmentVariable(ALLOW_LIVE_DB_ENV_VAR);
   Winapi.Windows.SetEnvironmentVariable(PChar(ALLOW_LIVE_DB_ENV_VAR), PChar('1'));
   try
-    Result:= pEmitter(pArgs, pDir);
+    pWork();
   finally
     if Had then
       Winapi.Windows.SetEnvironmentVariable(PChar(ALLOW_LIVE_DB_ENV_VAR), PChar(Prev))
@@ -890,13 +897,44 @@ begin
   TFile.WriteAllBytes(TPath.Combine(pDir, FACTS_JSON), TEncoding.ASCII.GetBytes(Result));
 end;
 
-function AskChartQuestion(const pArgs: TQuestionArgs): TAskAnswer;
-var  Emitter: TChartEmitter;
+{ The questions that look their routine or form up by its qualified name; the others find a bare name themselves. }
+function QualifiedKinds(const pQuestion: string): TArray<string>;
+begin
+  Result:= nil;
+  if MatchText(pQuestion, ['butterfly', 'who-calls', 'what-it-calls', PATH_QUESTION, 'touches-tables']) then
+    Result:= ['method', 'procedure', 'function', 'constructor', 'destructor']
+  else if SameText(pQuestion, 'event-wiring') then
+    Result:= ['class'];
+end;
+
+{ pArgs with the target (and the far end of a path) spelled as its qualified name, so the bundle, its command line and the chart
+  name one symbol. Raises EChartsIndex with the candidates when a name fits several. }
+function WithQualifiedTargets(const pArgs: TQuestionArgs): TQuestionArgs;
+begin
+  Result:= pArgs;
+  var Kinds:= QualifiedKinds(pArgs.Question);
+  if Kinds = nil then
+    Exit;
+  var Index:= TChartsIndex.Create(pArgs.GuardedDb);
+  try
+    Result.Target:= Index.QualifiedTarget(pArgs.Target, Kinds);
+    Result.Command.Args:= Copy(pArgs.Command.Args);
+    for var K:= 0 to High(Result.Command.Args) do
+      if SameText(Result.Command.Args[K].Name, 'Target') then
+        Result.Command.Args[K].Value:= Result.Target
+      else if SameText(Result.Command.Args[K].Name, 'To') and (Trim(Result.Command.Args[K].Value) <> '') then
+        Result.Command.Args[K].Value:= Index.QualifiedTarget(Result.Command.Args[K].Value, Kinds);
+  finally
+    Index.Free;
+  end;
+end;
+
+{ One answer for arguments whose target is final. }
+function DrawAnswer(const pArgs: TQuestionArgs; const pEmitter: TChartEmitter): TAskAnswer;
+var
   Chart  : TChartResult;
   LeftLabel, RightLabel: string;
 begin
-  if not FindChartQuestion(pArgs.Question, Emitter) then
-    raise EChartsQuestion.CreateFmt('%s is not ported to Delphi', [pArgs.Question]);
   QuestionVocab(pArgs.Question, LeftLabel, RightLabel);
   { New-DiagramArtifact's slug: the target, then '.<Control>' when one is given; path names TWO routines, so its slug
     is the last two segments of each (Class_Method__Class_Method) }
@@ -907,7 +945,11 @@ begin
   var DirWasNew:= not TDirectory.Exists(Dir);
   TryCreateFolder(Dir);
   try
-    Chart:= RunEmitter(Emitter, pArgs, Dir);
+    WithLiveDb(pArgs.AllowLiveDb,
+      procedure
+      begin
+        Chart:= pEmitter(pArgs, Dir);
+      end);
   except
     if DirWasNew and TDirectory.Exists(Dir) and IsEmptyDir(Dir) then
       TDirectory.Delete(Dir);
@@ -966,6 +1008,21 @@ begin
     DotLines:= TFile.ReadAllLines(DotPath, TEncoding.UTF8);
   Result.Lines:= Lines + DotAnswerRows(DotLines, Regenerate, pArgs.MaxRows, DotPath, ShellPath);
   Result.BundleDir:= Dir;
+end;
+
+function AskChartQuestion(const pArgs: TQuestionArgs): TAskAnswer;
+var
+  Emitter: TChartEmitter;
+  Final  : TQuestionArgs;
+begin
+  if not FindChartQuestion(pArgs.Question, Emitter) then
+    raise EChartsQuestion.CreateFmt('%s is not ported to Delphi', [pArgs.Question]);
+  WithLiveDb(pArgs.AllowLiveDb,
+    procedure
+    begin
+      Final:= WithQualifiedTargets(pArgs);
+    end);
+  Result:= DrawAnswer(Final, Emitter);
 end;
 
 end.

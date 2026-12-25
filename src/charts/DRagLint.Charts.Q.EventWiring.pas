@@ -105,7 +105,6 @@ begin
   var LeftPort:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
   var RightPort:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
   try
-    Form:= Index.QualifiedTarget(Form, ['class']); { a bare form class; a .dfm root object has kind form }
     { ---- Q1: the handler facts ---- }
     Rows:= [];
     var Q:= Index.Query(

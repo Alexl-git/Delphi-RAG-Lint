@@ -1,7 +1,5 @@
 {
   "captions": {
-    "drag-lint: Extract Interface -- classes": "structural: class picker dialog of Refactor > Extract Interface (2.1 F08); its steps are on the extract-interface entry, no feature of its own",
-    "Classes of this unit (several: one interface for the common members):": "structural: class picker dialog of Refactor > Extract Interface (2.1 F08); its steps are on the extract-interface entry, no feature of its own",
     "-": "structural: submenu container, section header, report group header or dialog caption -- seeded 2026-10-05, no feature of its own; delete this line when it gains one",
     "Asking the engine...": "structural: transient status line while an About / Diagnose / Uses and Deps request runs off the main thread (1.42 IDE-MAINTHREAD-CLI); no feature of its own",
     "All resolved components look healthy.": "structural: submenu container, section header, report group header or dialog caption -- seeded 2026-10-05, no feature of its own; delete this line when it gains one",

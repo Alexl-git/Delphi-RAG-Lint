@@ -111,7 +111,7 @@ begin
   end;
   Result:= False;
 end;
-{ `equal to I`, `I + 2`, `I - 1` for known distances, `I + (start of K) - (start of I)` otherwise. }
+{ `equal to I`, `I + 2`, `I - 1` for known distances an Integer holds, `I + (start of K) - (start of I)` otherwise. }
 function Distance(AUnit: TBugShapeUnit; const ALoopVar: string; const ACounterStart, ALoopStart: TTSNode): string;
 var
   LCounter: Extended;
@@ -119,7 +119,7 @@ var
 begin
   var LKnown: Boolean:= AUnit.ConstValue(ACounterStart, LCounter) and AUnit.ConstValue(ALoopStart, LLoop);
   if (AUnit.Key(ACounterStart) = AUnit.Key(ALoopStart)) or (LKnown and SameValue(LCounter, LLoop)) then Exit('equal to ' + ALoopVar);
-  if not LKnown then Exit(Format('%s + (%s) - (%s)', [ALoopVar, AUnit.Text(ACounterStart), AUnit.Text(ALoopStart)]));
+  if not LKnown or (Abs(LCounter - LLoop) > MaxInt) then Exit(Format('%s + (%s) - (%s)', [ALoopVar, AUnit.Text(ACounterStart), AUnit.Text(ALoopStart)]));
   Result:= Format('%s %s %d', [ALoopVar, if LCounter > LLoop then '+' else '-', Abs(Round(LCounter - LLoop))]);
 end;
 

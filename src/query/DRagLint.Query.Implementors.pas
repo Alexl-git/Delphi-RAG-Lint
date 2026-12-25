@@ -732,10 +732,12 @@ begin
   if Length(Hits) <> 1 then
   begin
     var Names: TArray<string>:= [];
-    for var H in Hits do Names:= Names + [H.QualifiedName];
+    for var H in Hits do
+      Names:= Names + [Format('%s at %s:%d', [H.QualifiedName, ExtractFileName(pStore.GetFilePath(H.FileId)), H.StartLine])];
     raise EImplementorsTarget.CreateFor(if Length(Hits) = 0
       then pTarget + ': no interface, interface member, class or class method of that name in this index'
-      else pTarget + ' is ambiguous -- qualify it: ' + string.Join(', ', Names), Length(Hits) > 1);
+      else Format('%s is ambiguous -- %d symbols share that name: %s. Pass a fully qualified name.',
+        [pTarget, Length(Hits), string.Join('; ', Names)]), Length(Hits) > 1);
   end;
   var T:= Hits[0];
   var Ctx:= TCtx.Create(pStore);

@@ -473,7 +473,7 @@ begin
   AText:= '';
   ACharCol:= ACol;
   if (ALine < 1) or (ACol < 1) or not TFile.Exists(AFile) then Exit(False);
-  var Src: TBytes:= EnsureUtf8Bytes(TFile.ReadAllBytes(AFile));
+  var Src: TBytes:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile));
   var Start: Integer:= 0;
   var Ln: Integer:= 1;
   while (Ln < ALine) and (Start < Length(Src)) do

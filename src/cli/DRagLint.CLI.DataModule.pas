@@ -55,6 +55,7 @@ function RunDataModuleVerb: Integer;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   DRagLint.Core.JsonFile, { JsonDocText }
   System.SysUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, DRagLint.Core.Interfaces,
@@ -661,8 +662,8 @@ begin
   Result:= ResolveDb(pArgs);
   if Result <> CExitOk then Exit;
   if not FileExists(pArgs.DbPath) then
-    Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint index --project ' +
-      pArgs.Project + ', or pass --db' else '')));
+    Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint ' +
+      RenewIndexArgs(pArgs.DbPath, nil, '', pArgs.Project) + ', or pass --db' else '')));
   var RoOk: Boolean;
   var Store: ISymbolStore:= OpenReadOnlyStore(pArgs.DbPath, RoOk);
   if (not RoOk) or (Store = nil) then Exit(Fail('cannot read the index ' + pArgs.DbPath + ' (stale schema? reindex it)'));

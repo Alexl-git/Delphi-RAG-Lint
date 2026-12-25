@@ -163,7 +163,7 @@ function CmpFinding(const AFile, ARule, ASeverity, AMessage: string; const AFrom
 /// <summary>The value of a numeric literal as written in Delphi (decimal, $hex, with a sign).</summary>
 /// <param name="AText">Literal text, e.g. `-5`, `$00FF8000`, `16`.</param>
 /// <param name="AValue">Out: the value.</param>
-/// <returns>False for a real number or anything that is not an integer literal.</returns>
+/// <returns>False for a real number, a number outside Int64 or anything that is not an integer literal.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyNumber (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V151.CMP.TCmpRun.CheckPaintRoutines (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.FixedValue (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.HasFixedLiteral (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.LitKey (DRagLint.V151.CMP.pas) (+7 more)</para>
@@ -246,6 +246,7 @@ procedure CmpCollectClasses(const ASrc: TBytes; const ARoot: TTSNode; AClasses: 
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , System.Classes
   , System.StrUtils
@@ -347,7 +348,10 @@ begin
       if not CharInSet(Ch, ['0'..'9']) then Exit(False);
     Result:= TryStrToInt64(S, AValue);
   end;
-  if Result and Neg then AValue:= -AValue;
+  if not Result then Exit;
+  { $8000000000000000 and above come back below zero: such a number has no Int64, only its smallest negative has }
+  if AValue < 0 then Result:= Neg and (AValue = Low(Int64))
+  else if Neg then AValue:= -AValue;
 end;
 
 function CmpIsKnownComponent(const ALeaf: string): Boolean;
@@ -438,7 +442,7 @@ begin
   Result:= nil;
   var Lines: TStringList:= TStringList.Create;
   try
-    Lines.LoadFromFile(APath);
+    TSourceFile.LoadLines(Lines, APath);
     for var L: string in Lines do
     begin
       var Parts: TArray<string>:= Trim(L).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
@@ -456,7 +460,7 @@ begin
   try
     if not TFile.Exists(APath) then Exit;
     if SameText(ExtractFileExt(APath), '.rc') then Exit(ResNamesOfScript(APath));
-    Result:= ResNamesOfBinary(TFile.ReadAllBytes(APath));
+    Result:= ResNamesOfBinary(TSourceFile.ReadAllBytes(APath));
   except
     on EInOutError do Result:= nil;
     on EFOpenError do Result:= nil;

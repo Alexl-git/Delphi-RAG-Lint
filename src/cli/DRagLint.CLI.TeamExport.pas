@@ -90,6 +90,7 @@ function BundleFindings(const pRun: TTeamExportRun): TArray<TTeamFinding>;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils, System.Types,
   System.Generics.Collections,
   DRagLint.Lint.Baseline, DRagLint.Lint.ReviewMarker, DRagLint.Query.Vcs, DRagLint.Query.Metrics,
@@ -156,7 +157,7 @@ begin
     var Files:= TDirectory.GetFiles(pRun.RulesDir, RULE_FILES);
     TArray.Sort<string>(Files);
     for var FileName in Files do
-      Parts:= Parts + #10 + LowerCase(ExtractFileName(FileName)) + #10 + TFile.ReadAllText(FileName).Replace(#13, '');
+      Parts:= Parts + #10 + LowerCase(ExtractFileName(FileName)) + #10 + TSourceFile.ReadAllText(FileName).Replace(#13, '');
   end;
   Result:= Digest(Parts);
 end;

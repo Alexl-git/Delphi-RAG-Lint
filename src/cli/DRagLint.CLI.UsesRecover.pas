@@ -41,6 +41,7 @@ function RunUsesRecoverVerb: Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Generics.Collections,
   System.Generics.Defaults, System.RegularExpressions, FireDAC.Comp.Client,
   DRagLint.Core.CliError, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.CLI.HelpText, DRagLint.CLI.Common, DRagLint.Index.UsesRecoverWrite; // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
@@ -441,7 +442,7 @@ begin
       Exit(False);
     end;
     { Every DCC_UnitAlias of the .dproj, conditions ignored (the union), then the targets' defaults. }
-    for LMatch in TRegEx.Matches(TFile.ReadAllText(Opts.Project), CDprojAliasPattern, [roIgnoreCase]) do
+    for LMatch in TRegEx.Matches(TSourceFile.ReadAllText(Opts.Project), CDprojAliasPattern, [roIgnoreCase]) do
       AddAliases(LMatch.Groups[1].Value, FAliases);
     AddAliases(DEFAULT_UNIT_ALIASES, FAliases);
   end;
@@ -467,7 +468,7 @@ begin
       pError:= 'map file not found: ' + Opts.MapPath;
       Exit(False);
     end;
-    FMapOrder:= ParseMapUnits(TFile.ReadAllText(Opts.MapPath));
+    FMapOrder:= ParseMapUnits(TSourceFile.ReadAllText(Opts.MapPath));
     for LName in FMapOrder do
       FMap.AddOrSetValue(LowerCase(LName), True);
   end;
@@ -528,7 +529,7 @@ begin
     while LQueue.Count > 0 do
     begin
       LUnit:= LQueue.Dequeue;
-      for LInc in ParseHppIncludes(TFile.ReadAllText(LUnit.Header)) do
+      for LInc in ParseHppIncludes(TSourceFile.ReadAllText(LUnit.Header)) do
       begin
         if IsImplicitUnit(LInc) or SameText(LInc, LUnit.Name) then
           Continue;

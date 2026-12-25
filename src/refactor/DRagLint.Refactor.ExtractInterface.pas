@@ -114,6 +114,7 @@ function RunExtractInterface(const pStore: ISymbolStore; const pLibraries: TArra
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, System.Hash,
   System.Generics.Collections, Winapi.Windows,
@@ -1103,7 +1104,7 @@ begin
   if NewDpr <> Dpr.Text then FPlan.Files:= FPlan.Files + [DprFile];
   if not SameText(ExtractFileExt(Proj), '.dproj') then Exit;
   var DprojEnc: TEncoding;
-  var Dproj:= DecodeSource(TFile.ReadAllBytes(Proj), DprojEnc);
+  var Dproj:= DecodeSource(TSourceFile.ReadAllBytes(Proj), DprojEnc);
   var NewDproj: string;
   if not AddDprojReference(Dproj, ExtractRelativePath(ExtractFilePath(Proj), FPlan.OwnUnitPath), EolOf(Dproj), NewDproj) then
   begin
@@ -1458,7 +1459,7 @@ begin
   Result:= '';
   if not TFile.Exists(pProject) then Exit;
   if not SameText(ExtractFileExt(pProject), '.dproj') then Exit(pProject);
-  var M:= TRegEx.Match(TFile.ReadAllText(pProject), '<MainSource>\s*([^<]*?\.\w+)\s*</MainSource>', [roIgnoreCase]);
+  var M:= TRegEx.Match(TSourceFile.ReadAllText(pProject), '<MainSource>\s*([^<]*?\.\w+)\s*</MainSource>', [roIgnoreCase]);
   if M.Success then Result:= ExpandFileName(TPath.Combine(ExtractFilePath(pProject), M.Groups[1].Value));
 end;
 

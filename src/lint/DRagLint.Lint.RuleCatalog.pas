@@ -493,6 +493,13 @@ function DefaultReasonFor(const AId: string): string;
 /// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
 function SupersedingRuleOf(const ARuleId: string): string;
 
+/// <summary>The rules only `lint-all` evaluates: their provider answers for the whole project, never for one file.</summary>
+/// <returns>Rule ids, lower case. A `lint FILE` run cannot tell whether a dl:ok marker for one of them is still needed, so it
+/// must not call such a marker unused; `lint-all` judges it.</returns>
+/// <remarks>Rules the command line gates itself (documentation, taint, opt-in project rules) are not listed: see
+/// LintUnjudgedMarkerRules. Pure; thread-safe.</remarks>
+function LintAllOnlyRules: TArray<string>;
+
 /// <summary>Adds rule rows that TRuleCatalog.BuiltinRegistry appends after its own.</summary>
 /// <param name="ARows">Catalog rows; Source should be 'builtin'. A row whose
 /// DefaultEnabled is False joins BUILTIN_RULES_OFF_BY_DEFAULT.</param>
@@ -510,6 +517,7 @@ procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Lint.MarkerHash; { ExpectedHash: MarkerExpectedHash delegates (v1511 Y4); it never calls back }
 
 var
@@ -601,6 +609,17 @@ begin
   Result:= '';
   for var S: TRuleSupersession in RULE_SUPERSEDED_BY do
     if SameText(S.OldId, ARuleId) then Exit(S.NewId);
+end;
+
+function LintAllOnlyRules: TArray<string>;
+begin
+  Result:= ['ambiguous-unit-reference', 'datamodule-component-unused', 'datamodule-too-large', 'datamodule-ui-unit-in-uses',
+    'dataset-shared-by-unrelated-forms', 'dfm-component-unused', 'di-build-missing', 'di-captive-dependency',
+    'di-duplicate-registration', 'di-impl-not-implementing', 'di-per-thread-in-task', 'di-registered-never-resolved',
+    'di-registration-unreachable', 'di-resolve-in-hot-handler', 'di-resolve-unregistered', 'duplicate-interface-guid',
+    'form-no-ui-path', 'implicit-package-import', 'lock-order-inversion', 'member-could-be-private',
+    'privileged-action-without-check', 'random-without-randomize', 'repeated-string-literal', 'sent-not-handled',
+    'ui-call-in-console-or-service', 'ui-call-reachable-in-console-or-service', 'waitfor-synchronize-deadlock'];
 end;
 
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
@@ -994,7 +1013,9 @@ begin
          -- silent on an index parsed before that fact existed. Emitted by
          TAstChecker.CheckEnumBareReadScoped. }
     B('dependent-project-not-recompiled', 'project-wide', 'warning', 'A dl:shared unit was changed after another project that also compiles it last built -- that project still holds object code for the older text', True); { OFF by default until R3 audits the volume. TWO DELIBERATE DIVERGENCES FROM docs\INDEX-SCHEMA.md:174, both to be KEPT and neither to be "fixed" to match the doc: (1) staleness compares against the CURRENT DISK mtime, not the stored mtime_unix, because the stored one is only as fresh as the last index and would call a just-edited file current; (2) a NULL last_compiled_unix is SILENT, not stale -- NULL means never compiled through refresh-findings, which is every file in a fresh checkout, and reporting them all would flood a new clone with findings about work nobody has done yet }
-    B('dfm-property-not-declared', 'project-wide', 'warning', 'A .dfm sets a property that the component''s class and its ancestors do not declare -- the form fails to load or silently drops the setting', True); { OFF by default until R3 audits the volume on ORM3 CLIENT. THREE gates keep it off correct code and each one matters more than the positive case: a full ancestor walk (most .dfm properties are inherited), SILENCE when any ancestor is unresolvable (an unknown chain is where the property probably is -- treating it as absent reports the whole VCL), and SILENCE on an ambiguous class name. Collection item rows need no gate: the extractor emits the whole <item ... end> value as ONE dfm-prop row, so the inner names never arrive as property names }
+    B('dfm-property-not-declared', 'project-wide', 'warning', 'A .dfm sets a property that the component''s class and its ancestors do not declare, or declare without publishing it -- the form fails to load or silently drops the setting', True); { OFF by default until R3 audits the volume on ORM3 CLIENT. THREE gates keep it off correct code and each one matters more than the positive case: a full ancestor walk (most .dfm properties are inherited), SILENCE when any ancestor is unresolvable (an unknown chain is where the property probably is -- treating it as absent reports the whole VCL), and SILENCE on an ambiguous class name. Collection item rows need no gate: the extractor emits the whole <item ... end> value as ONE dfm-prop row, so the inner names never arrive as property names }
+    B('dfm-invalid-property-value', 'project-wide', 'warning', 'A .dfm gives an enumeration, Boolean or set property a value that the property''s type does not have -- the form fails to load', False);
+    B('dfm-class-not-component', 'project-wide', 'warning', 'A .dfm object names a class that is no component or that does not exist -- the form fails to load', False);
     B('duplicate-global-decl', 'project-wide', 'warning', 'The same name is declared at interface unit level in two or more units -- const, var, type, record, class, interface, enum or routine -- so which one compiles depends on uses order; or a project global that ALSO exists in a library unit the declaring file uses (masking an RTL name -- almost always a naming error; no autofix, a refactoring tool knows which one you meant)'); { ON by default and NOT OptedIn-gated, unlike its sibling above: symbols-only, no refs join, measured 0.05 s on a 144 MB index, 11 findings on ORM3 and 0 on this repo. Owner's own named mistake class }
     B('uses-global-census', 'project-wide', 'info', 'How many of a used unit''s globals and consts this unit actually draws, against how many that unit declares -- acknowledge a travels-together pair with // dl:unit <unit> accepted', True); { ON by default since 2026-08-30 on the owner's ruling (see global-only-uses-edge above). A census rather than a defect report, but a small one -- and `// dl:census-ok <unit>` is the acknowledgement path for a pair that legitimately travels together. Still gated on OptedIn in TProjectLintRules.Run for its cost (1.26 s full refs scan); the gate now defaults to KEEPING it. }
     B('enum-helper-separate-units', 'project-wide', 'warning', 'Enum helper (record/class helper) is declared in a different unit than its target enum -- consider co-locating'); { ON by default (explicit user decision, enum-helper-generator milestone 2026-07-07) -- diverges from the recent OFF-by-default convention for advisory rules; whole-DB helper edge (type_helpers, v15) via ISymbolStore.FindHelpersOfTypeSymbol (symbol-identity match, Task 9b), no heritage string-parsing }
@@ -1261,7 +1282,7 @@ begin
       begin
         if SameText(TPath.GetFileName(F), 'compliance.json') then Continue; { label data, not a rule sidecar }
         Raw:= '';  // dl:ok overwrite-before-read@e9fe -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-        try Raw:= TFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;  // dl:ok try-except-swallowed@264e, bare-except@264e -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
+        try Raw:= TSourceFile.ReadAllText(F, TEncoding.UTF8); except Continue; end;  // dl:ok try-except-swallowed@6341, bare-except@6341 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently; LOCK27: best-effort listing; the reader names the file
         Root:= TJSONObject.ParseJSONValue(Raw);
         if (Root is not TJSONObject) then begin Root.Free;
         Continue; end;

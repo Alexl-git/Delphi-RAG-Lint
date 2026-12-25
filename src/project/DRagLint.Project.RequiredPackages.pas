@@ -63,6 +63,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.IOUtils
   , System.RegularExpressions
@@ -87,7 +88,7 @@ begin
   Result:= '';
   if (AFile = '') or not TFile.Exists(AFile) then Exit;
   try
-    Result:= TFile.ReadAllText(AFile);
+    Result:= TSourceFile.ReadAllText(AFile);
   except  // dl:ok try-except-swallowed@2bb3 -- REVIEWED 2026-12-24 FPFIX26-3: by contract: an unreadable file contributes no package, no unit and no type
     on E: Exception do Exit;  // dl:ok catch-all-not-handled@ffe9 -- REVIEWED 2026-12-24 FPFIX26-3: same contract: a lint run goes on without the file
   end;

@@ -1,0 +1,214 @@
+program Sample;
+
+{ Saves and loads rows of the table PARCEL of sample.sql through the units drag-lint has generated from it, and sends each row
+  through a stream.
+
+    drag-lint repo init --repo sample.dlrepo
+    drag-lint repo seed-fb --ddl sample.sql --repo sample.dlrepo --apply
+    drag-lint repo gen-orm --repo sample.dlrepo --code-dir orm --base-units on --save --apply
+    drag-lint repo gen-dataservice --repo sample.dlrepo --server-dir orm --code-dir orm --apply
+
+  Sample.exe <fbclient.dll> <database file> <sample.sql>    creates the database when it does not exist }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils,
+  System.Classes,
+  System.IOUtils,
+  FireDAC.Stan.Def,
+  FireDAC.Stan.Async,
+  FireDAC.Phys.FB,
+  FireDAC.Phys.FBDef,
+  FireDAC.ConsoleUI.Wait,
+  FireDAC.DApt,
+  FireDAC.Comp.Client,
+  IuMicObject,
+  iLoggingServiceP,
+  iCARRIER,
+  iPARCEL,
+  uCARRIER,
+  uCARRIER_SERVER,
+  uMicStreamTypes,
+  uMicThreadStorage,
+  uPARCEL,
+  uPARCEL_SERVER,
+  SampleRows in 'SampleRows.pas';
+
+type
+  { what sets the columns of a row }
+  TFill = reference to procedure(const pRow: ImcPARCEL);
+
+var
+  Link: TFDPhysFBDriverLink;
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failed: Boolean;
+
+procedure Report(const pStep, pProblem: string);
+begin
+  Writeln(pStep, ': ', if pProblem = '' then 'ok' else 'FAILED ' + pProblem);
+  Failed:= Failed or (pProblem <> '');
+end;
+
+{ a copy through a stream, read over a row that has other values }
+function StreamCopy(const pRow, pInto: ImcPARCEL): string;
+var
+  Stream: TMemoryStream;
+  Outcome: TMicStreamResult;
+begin
+  Stream:= TMemoryStream.Create;
+  try
+    Outcome:= pRow.WriteTo(Stream);
+    if not Outcome.Ok then
+      Exit('WriteTo: ' + Outcome.Msg);
+    Stream.Position:= 0;
+    Outcome:= pInto.ReadFrom(Stream);
+    if not Outcome.Ok then
+      Exit('ReadFrom: ' + Outcome.Msg);
+    Result:= Differences(pRow, pInto);
+    if Stream.Position <> Stream.Size then
+      Result:= Result + ' [bytes left over]';
+  finally
+    Stream.Free;
+  end;
+end;
+
+{ sends the row through a stream, saves it and loads it, each time into an object that holds another row }
+procedure Check(const pName: string; pKey: Integer; const pFill: TFill);
+var
+  Row, Loaded: ImcPARCEL;
+  Service: IDataService<ImcPARCEL>;
+  Problem: string;
+begin
+  Row:= TmcPARCEL.Create(nil);
+  pFill(Row);
+  Row.PARCEL_ID:= pKey;
+  Loaded:= TmcPARCEL.Create(nil);
+  FillAll(Loaded);
+  Report(pName + ', stream', StreamCopy(Row, Loaded));
+  Service:= TDataService_PARCEL_SERVER.Create(Storage, LogRef);
+  Problem:= if Service.Save(Row) then '' else 'Save: ' + Log.TakeLastError;
+  Report(pName + ', saved', Problem);
+  FillAll(Loaded);
+  Loaded.PARCEL_ID:= pKey;
+  if Problem = '' then
+    Problem:= if Service.Load(Loaded) then Differences(Row, Loaded) else 'Load: ' + Log.TakeLastError;
+  Report(pName + ', loaded', Problem);
+end;
+
+{ a row whose nullable columns are all NULL loads as the defaults of the class }
+procedure CheckNull;
+var
+  Row, Fresh: ImcPARCEL;
+  Service: IDataService<ImcPARCEL>;
+begin
+  Connection.ExecSQL('INSERT INTO PARCEL (PARCEL_ID) VALUES (90)');
+  Row:= TmcPARCEL.Create(nil);
+  FillAll(Row);
+  Row.PARCEL_ID:= 90;
+  Fresh:= TmcPARCEL.Create(nil);
+  Service:= TDataService_PARCEL_SERVER.Create(Storage, LogRef);
+  Report('null, loaded', if Service.Load(Row) then Differences(Fresh, Row) else 'Load: ' + Log.TakeLastError);
+  Report('null, stream', StreamCopy(Row, Fresh));
+end;
+
+{ a stream that ends too early, at whatever byte, is refused and leaves the defaults, never a part of a row }
+procedure CheckCut;
+var
+  Whole, Part: TMemoryStream;
+  Row, Target, Fresh: ImcPARCEL;
+  Clean, Problem: string;
+begin
+  Row:= TmcPARCEL.Create(nil);
+  FillAll(Row);
+  Fresh:= TmcPARCEL.Create(nil);
+  Clean:= Dump(Fresh);
+  Problem:= '';
+  Whole:= TMemoryStream.Create;
+  Part:= TMemoryStream.Create;
+  try
+    Row.WriteTo(Whole);
+    for var Size: Integer:= 0 to Integer(Whole.Size) - 1 do
+    begin
+      Part.Size:= 0;
+      Part.WriteBuffer(Whole.Memory^, Size);
+      Part.Position:= 0;
+      Target:= TmcPARCEL.Create(nil);
+      FillAll(Target);
+      if Target.ReadFrom(Part).Ok or (Dump(Target) <> Clean) then
+        Problem:= Problem + ' ' + Size.ToString;
+    end;
+  finally
+    Part.Free;
+    Whole.Free;
+  end;
+  Report('cut stream', Problem);
+end;
+
+procedure CheckCarrier;
+var
+  Carrier, Loaded: ImcCARRIER;
+  Service: IDataService<ImcCARRIER>;
+begin
+  Carrier:= TmcCARRIER.Create(nil);
+  Carrier.CARRIER_ID:= 7;
+  Carrier.CARRIER_NAME:= 'Example Post';
+  Carrier.IS_ACTIVE:= True;
+  Service:= TDataService_CARRIER_SERVER.Create(Storage, LogRef);
+  Loaded:= TmcCARRIER.Create(nil);
+  Loaded.CARRIER_ID:= 7;
+  if Service.Save(Carrier) and Service.Load(Loaded) then
+    Report('carrier', if (Loaded.CARRIER_NAME = 'Example Post') and Loaded.IS_ACTIVE then '' else 'another row')
+  else
+    Report('carrier', Log.TakeLastError);
+end;
+
+procedure Connect(const pLibrary, pDatabase, pSchema: string);
+var
+  IsNew: Boolean;
+begin
+  IsNew:= not TFile.Exists(pDatabase);
+  Link:= TFDPhysFBDriverLink.Create(nil);
+  Link.VendorLib:= pLibrary;
+  Connection:= TFDConnection.Create(nil);
+  Connection.LoginPrompt:= False;
+  Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + pDatabase + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+    'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384';
+  if IsNew then
+    Connection.Params.Add('OpenMode=Create');
+  Connection.Open;
+  if IsNew then
+    for var Statement: string in TFile.ReadAllText(pSchema).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+  Storage:= TMicThreadStorage.Create(Connection);
+end;
+
+begin
+  try
+    if ParamCount <> 3 then
+      raise Exception.Create('Sample.exe <fbclient.dll> <database file> <sample.sql>');
+    FormatSettings:= TFormatSettings.Invariant;
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    Connect(ParamStr(1), ParamStr(2), ParamStr(3));
+    CheckCarrier;
+    Check('all types', 1, FillAll);
+    Check('empty', 2, FillEmpty);
+    Check('longest', 3, FillLongest);
+    Check('foreign', 4, FillForeign);
+    CheckNull;
+    CheckCut;
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Report('program', E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failed then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failed);
+end.

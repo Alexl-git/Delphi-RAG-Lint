@@ -5,6 +5,8 @@ program dl_project_setup;
   (/smoke: open the form, then close; the theme switches: DRagLint.UI.Theme) }
 
 uses
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   Vcl.Forms,
   System.SysUtils, System.IOUtils,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
@@ -21,6 +23,19 @@ var
 {$R 'dl-project-setup.res'}
 
 begin
+  var Spec: TDLCmdSpec;
+  Spec.Tool := 'dl-project-setup';
+  Spec.ValueSwitches := nil;
+  Spec.FlagSwitches := ['/smoke'];
+  Spec.Help := 'Usage: dl-project-setup [<context.json>] [/smoke]' + sLineBreak +
+    'The project setup window; the IDE plugin passes the context file.' + sLineBreak +
+    '  /smoke            open the window, note it in a file and close';
+  var Code: Integer;
+  if HandleCmdLine(Spec, Code) then
+  begin
+    ExitCode := Code;
+    Exit;
+  end;
   gFile := '';
   gSmoke := False;
   gSkip := 0;

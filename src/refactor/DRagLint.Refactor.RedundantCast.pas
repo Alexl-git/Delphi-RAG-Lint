@@ -1627,7 +1627,7 @@ begin
     for var P in Paths do
     begin
       var Enc: TEncoding;
-      var Text:= DecodeSource(TFile.ReadAllBytes(P), Enc);
+      var Text:= DecodeSource(TSourceFile.ReadAllBytes(P), Enc);
       var Offs: TArray<Integer>:= [1];
       for var I:= 1 to Length(Text) do
         if Text[I] = #10 then Offs:= Offs + [I + 1];

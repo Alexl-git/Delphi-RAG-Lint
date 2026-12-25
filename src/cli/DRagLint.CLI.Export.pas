@@ -87,6 +87,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime, Winapi.Windows, DRagLint.Core.OutputEncoding, Winapi.ShellAPI, System.SysUtils,
   System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
@@ -354,7 +355,7 @@ begin
   Cfg:= nil;
   try
     try
-      Body:= TFile.ReadAllText(ObsCfg, TEncoding.UTF8);
+      Body:= TSourceFile.ReadAllText(ObsCfg, TEncoding.UTF8);
       Cfg:= TJSONObject.ParseJSONValue(Body) as TJSONObject;
     except  // dl:ok bare-except@daad -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
       Cfg:= nil;
@@ -749,7 +750,7 @@ begin
     FileQ.Params.ParamByName('p2').DataType:= ftString;
 
     ImportedAt:= NowUnixUtc;
-    Lines:= TFile.ReadAllLines(LogPath);
+    Lines:= TSourceFile.ReadAllLines(LogPath);
     Count      := 0;
     Skipped    := 0;
     MatchedFile:= 0;

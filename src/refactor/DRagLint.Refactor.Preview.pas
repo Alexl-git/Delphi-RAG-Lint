@@ -258,6 +258,7 @@ function DfmBinaryText(const pBytes: TBytes): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   System.Classes, System.JSON, System.IOUtils, System.Math, System.Generics.Collections;
 
@@ -687,7 +688,7 @@ begin
     pPreview.Refuse(PREVIEW_REFUSE_MISSING_FILE, Format('%s does not exist', [pPath]));
     Exit;
   end;
-  var OldText:= PreviewTextOf(pPath, TFile.ReadAllBytes(pPath), OldEnc);
+  var OldText:= PreviewTextOf(pPath, TSourceFile.ReadAllBytes(pPath), OldEnc);
   var NewText:= PreviewTextOf(pPath, pNewBytes, NewEnc);
   AddFile(pPreview, pPath, if NewEnc = PREVIEW_ENCODING_BINARY_DFM then NewEnc else OldEnc, OldText, NewText);
 end;

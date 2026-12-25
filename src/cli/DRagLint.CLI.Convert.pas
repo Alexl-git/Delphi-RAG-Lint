@@ -273,6 +273,7 @@ function ProgressJsonStr(const S: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
   System.IOUtils, System.NetEncoding, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.Diagnostics, System.SyncObjs, System.Math, Data.DB, FireDAC.Stan.Async, FireDAC.Stan.Param,
@@ -310,7 +311,7 @@ begin
       Exit;
     end;
     try
-      Book:= ParseConversionRules(TFile.ReadAllText(AArgs.RulesFile));
+      Book:= ParseConversionRules(TSourceFile.ReadAllText(AArgs.RulesFile));
     except
       on Ex: Exception do
       begin
@@ -841,7 +842,7 @@ begin
   end;
 
   try
-    RulesText:= TFile.ReadAllText(AArgs.RulesFile);
+    RulesText:= TSourceFile.ReadAllText(AArgs.RulesFile);
   except
     on Ex: Exception do
     begin
@@ -1014,8 +1015,8 @@ begin
   end;
 
   try
-    BlockText:= TFile.ReadAllText(AArgs.FromBlockFile);
-    RulesText:= TFile.ReadAllText(AArgs.RulesFile);
+    BlockText:= TSourceFile.ReadAllText(AArgs.FromBlockFile);
+    RulesText:= TSourceFile.ReadAllText(AArgs.RulesFile);
   except
     on Ex: Exception do
     begin

@@ -86,6 +86,7 @@ function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArr
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.Classes
   , System.IOUtils
   , System.StrUtils
@@ -669,11 +670,11 @@ end;
   Another PROJECT's index is refused by the index verb itself, before it writes. }
 procedure CheckReindexTarget(const pDb, pProject: string);
 const
-  REBUILD = '%s. Run it from a command line: drag-lint index --project "%s" --db "%s"';
+  REBUILD = '%s. Run it from a command line: drag-lint %s';
 var
   Info: TJSONValue;
 begin
-  if not TFile.Exists(pDb) then raise ECliToolError.CreateFmt(REBUILD, ['there is no index ' + pDb + ' yet', pProject, pDb]);
+  if not TFile.Exists(pDb) then raise ECliToolError.CreateFmt(REBUILD, ['there is no index ' + pDb + ' yet', RenewIndexArgs(pDb, nil, '', pProject)]);
   var Status: TProcessResult:= RunVerb('info --json --db ' + Quoted(pDb), READ_TIMEOUT_MS);
   var Verdict: string:= '';
   Info:= TJSONObject.ParseJSONValue(Status.StdOut);
@@ -683,7 +684,7 @@ begin
     Info.Free;
   end;
   if not MatchStr(Verdict, ['current', 'files-changed', 'resolve-owed', 'library-resolve-owed', 'incomplete']) then
-    raise ECliToolError.CreateFmt(REBUILD, ['the index needs more than an incremental run (' + Verdict + ')', pProject, pDb]);
+    raise ECliToolError.CreateFmt(REBUILD, ['the index needs more than an incremental run (' + Verdict + ')', RenewIndexArgs(pDb, nil, '', pProject)]);
   var Store: ISymbolStore:= TSQLiteSymbolStore.Create(pDb, {AReadOnly=}True);
   if not SameText(Store.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_PROJECT) then
     raise ECliToolError.Create(pDb + ' is not a project index; indexing a project into it would replace what it holds');

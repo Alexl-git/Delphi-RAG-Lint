@@ -38,6 +38,7 @@ function DoCompare(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   Winapi.Windows, DRagLint.Core.CliError, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections, System.SyncObjs,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Charts.ReportHeader,
@@ -63,7 +64,7 @@ const
 
 function CompareReadText(const APath: string): string;
 begin
-  var Bytes:= TFile.ReadAllBytes(APath);
+  var Bytes:= TSourceFile.ReadAllBytes(APath);
   var Enc: TEncoding:= TEncoding.UTF8;
   var Skip:= TEncoding.GetBufferEncoding(Bytes, Enc, TEncoding.UTF8);
   Result:= Enc.GetString(Bytes, Skip, Length(Bytes) - Skip);

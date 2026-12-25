@@ -144,6 +144,7 @@ function TypedCoverageLine(const pIndexDb: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
     System.Classes
   , System.Generics.Collections
   , System.Generics.Defaults
@@ -192,7 +193,7 @@ var
   Sett: TJSONValue;
 begin
   Result:= '';
-  Json:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pConfig, TEncoding.UTF8));
+  Json:= TJSONObject.ParseJSONValue(TSourceFile.ReadAllText(pConfig, TEncoding.UTF8));
   try
     if Json is not TJSONObject then Exit;
     Sett:= TJSONObject(Json).GetValue('settings');

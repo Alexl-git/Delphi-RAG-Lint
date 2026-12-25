@@ -56,6 +56,7 @@ function RunRepoDfmWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.Classes,
@@ -272,7 +273,7 @@ var
 begin
   if pSelectFile <> '' then
   begin
-    VLines := TFile.ReadAllLines(pSelectFile);
+    VLines := TSourceFile.ReadAllLines(pSelectFile);
     CheckPlanLine(VLines, pPlan.PlanId);
     Exit(SelectChanges(pPlan.ChangeSet, VLines));
   end;

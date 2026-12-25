@@ -44,6 +44,7 @@ function RunGenParamArray(const pProject, pInFile: string; pJson: Boolean): Inte
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -289,7 +290,7 @@ begin
     pU.Error:= 'no DFM: ' + pU.DfmPath;
     Exit;
   end;
-  Bytes:= TFile.ReadAllBytes(pU.DfmPath);
+  Bytes:= TSourceFile.ReadAllBytes(pU.DfmPath);
   if (Length(Bytes) >= Length(BINARY_MAGIC)) and (Bytes[0] = Ord('T')) and (Bytes[1] = Ord('P'))
      and (Bytes[2] = Ord('F')) and (Bytes[3] = Ord('0')) then
   begin

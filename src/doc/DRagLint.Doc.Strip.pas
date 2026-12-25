@@ -186,6 +186,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
   System.IOUtils, System.StrUtils,
   DRagLint.Doc.Regions, // dl:unit DRagLint.Doc.Regions accepted -- AUTO_BEGIN/AUTO_END/AUTO_MARK are the managed-block fence TDocRegions writes and parses; every reader and writer of a block must share them (B-33 item 1)
@@ -570,7 +571,7 @@ var
 begin
   Result:= TFile.Exists(AFilePath);
   if not Result then Exit;
-  Content:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(AFilePath));
+  Content:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(AFilePath));
   ALines.Text:= Content;
 end;
 

@@ -667,6 +667,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.StrUtils
   , System.IOUtils
   , System.Generics.Defaults
@@ -799,7 +800,7 @@ var
   Head: TBytes;
 begin
   if not TFile.Exists(APath) then Exit;
-  Head:= TFile.ReadAllBytes(APath);
+  Head:= TSourceFile.ReadAllBytes(APath);
   // A binary .dfm starts with the TPF0 signature; it has no text tree to read.
   if (Length(Head) >= Length(BINARY_DFM_SIGNATURE)) and (TEncoding.ANSI.GetString(Head, 0, Length(BINARY_DFM_SIGNATURE)) = BINARY_DFM_SIGNATURE) then Exit;
   LoadFromLines(DfmNavLinesFromBytes(Head));

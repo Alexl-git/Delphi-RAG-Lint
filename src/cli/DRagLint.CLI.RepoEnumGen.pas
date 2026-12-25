@@ -59,6 +59,7 @@ function RunRepoEnumGenVerb(const pSub, pRepo, pProject, pConnection, pInFile, p
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
   , System.IOUtils
@@ -151,9 +152,9 @@ begin
     if TDirectory.Exists(LPath) then
     begin
       for var LFile: string in TDirectory.GetFiles(LPath, '*.pas', TSearchOption.soAllDirectories) do
-        Add(TFile.ReadAllText(LFile));
+        Add(TSourceFile.ReadAllText(LFile));
     end
-    else if FileExists(LPath) then Add(TFile.ReadAllText(LPath))
+    else if FileExists(LPath) then Add(TSourceFile.ReadAllText(LPath))
     else raise EInOutError.Create('no such legacy source: ' + LPath);
   Result:= LNames;
 end;
@@ -187,7 +188,7 @@ begin
     Exit(EXIT_FAIL);
   end;
   try
-    LJson:= if pInFile <> '' then TFile.ReadAllText(pInFile, TEncoding.UTF8) else CollectJson(pRepo, pConnection, LDbs);
+    LJson:= if pInFile <> '' then TSourceFile.ReadAllText(pInFile, TEncoding.UTF8) else CollectJson(pRepo, pConnection, LDbs);
     LPlan:= TEnumGen.Plan(LJson, LegacyTypeNames);
   except
     on E: Exception do

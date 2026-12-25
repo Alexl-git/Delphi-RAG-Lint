@@ -1150,7 +1150,7 @@ var
   Parsed: TParseResult;
 begin
   Result:= Default(TSchemaForm);
-  Bytes := TFile.ReadAllBytes(ADfm);
+  Bytes := TSourceFile.ReadAllBytes(ADfm);
   if (Length(Bytes) = 0) or (Bytes[0] = BINARY_DFM_BYTE) or (Bytes[0] = Ord('T')) then Exit;
   Bytes := EnsureUtf8Bytes(Bytes);
   Parser:= TDFMParser.Create;

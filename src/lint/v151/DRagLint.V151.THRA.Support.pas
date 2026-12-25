@@ -631,7 +631,9 @@ procedure ThrCheckFreeAndNilOnFreeOnTerminate(const AScan: TThrScan; const APath
 implementation
 
 uses
-  System.Character
+  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.TextBlocks
+  , System.Character
   , System.IOUtils
   ;
 
@@ -816,7 +818,7 @@ begin
   FThreadMemo:= TDictionary<string, Boolean>.Create;
   FStore     := AStore;
   FFileId    := AFileId;
-  FToks      := Tokenize(ASource);
+  FToks      := Tokenize(HideTextBlocks(ASource));
   Parse;
 end;
 
@@ -1848,7 +1850,7 @@ begin
     for var Dpk: string in Dpks do
     begin
       try
-        Txt:= LowerCase(TFile.ReadAllText(Dpk));
+        Txt:= LowerCase(TSourceFile.ReadAllText(Dpk));
       except  // dl:ok bare-except@69ff, try-except-swallowed@69ff -- REVIEWED 2026-11-13 v151 THR-A: an unreadable or unlistable file means no package or source facts, so no finding is the right result
         Continue;
       end;

@@ -87,8 +87,9 @@ BPL-side copy is not touched (the plugin moves in phase 3).
 
 ## In layout v2 (the default)
 
-- `register-project` and the manifest-rewriting verbs write the file the lookup answered. When no
-  manifest exists anywhere, `register-project --apply` creates `%APPDATA%\drag-lint\drag-lint.json`. A manifest
+- `register-project` and the manifest-rewriting verbs write the file the lookup answered. When no manifest exists, `register-project --apply` creates `%APPDATA%\drag-lint\drag-lint.json`. A `drag-lint.json`
+  in a folder beside the engine's (an older version unpacked there) is not read by this engine: the command names it and
+  leaves it alone; `manifest migrate --apply`, run with that copy, takes its projects over. A manifest
   that holds only settings, or an empty file, gets the missing `indexes` / `sections`; a file that is not valid JSON is
   refused by name and stays as it is.
 - `%NAME%` references in `outDir` expand (an unset name, a lone `%` and `%%` stay literal). With the

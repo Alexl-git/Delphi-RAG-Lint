@@ -53,7 +53,8 @@ function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer):
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.RegularExpressions, System.Generics.Collections;
+  DRagLint.Core.Encoding, { TSourceFile }
+  System.SysUtils, System.StrUtils, System.Math, System.SyncObjs, System.RegularExpressions, System.Generics.Collections;
 
 const
   SIZE_RULES: array[0..8] of string = ('too-many-bool-fields', 'cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
@@ -162,7 +163,7 @@ begin
   Result.Exists:= Exists;
   if Exists then
   try
-    var Text: string:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(pFileName));
+    var Text: string:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(pFileName));
     Result.Marked:= HasGeneratorMarker(Text);
     if Result.Marked then
     begin

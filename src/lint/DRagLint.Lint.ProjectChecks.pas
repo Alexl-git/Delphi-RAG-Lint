@@ -157,6 +157,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   FireDAC.Comp.Client
   , DRagLint.Project.TargetStudio { ResolveTargetStudio: the project's Delphi, for the .dcu search (GH #13) }
   , DRagLint.Storage.FileMembership { ConnectReadOnly: the shared reader open }
@@ -235,7 +236,6 @@ begin
   DCCStemSet := TDictionary<string, string>.Create;
   UsesStemSet:= TDictionary<string, string>.Create;
   try
-    DCCRefs    := ReadDCCReferences     (ADprojPath);
     ProgramPath:= FindSiblingProgramFile(ADprojPath);
     if ProgramPath = '' then
     begin
@@ -249,6 +249,9 @@ begin
       Findings.Add(Finding);
       Exit(Findings.ToArray);
     end;
+    { 2.7 LOCK27: a list that was not read proves no unit missing }
+    if not (CanReadSource(ADprojPath) and CanReadSource(ProgramPath)) then Exit(nil);
+    DCCRefs    := ReadDCCReferences(ADprojPath);
     ProgramUses:= ExtractUsesNames(ProgramPath, UsesLine);
 
     { The stem fallback exists for ONE case: a LEGACY UNQUALIFIED name on one
@@ -445,7 +448,7 @@ type
 function ReadTextOrEmpty(const APath: string): string;
 begin
   try
-    Result:= TFile.ReadAllText(APath);
+    Result:= TSourceFile.ReadAllText(APath);
   except
     on E: Exception do Result:= ''; // advisory scan: an unreadable, locked or vanished file has no links
   end;

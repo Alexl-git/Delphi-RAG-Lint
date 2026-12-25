@@ -102,6 +102,7 @@ function DoMenuDrift(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  System.StrUtils,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.CliError,
   DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
@@ -248,6 +249,13 @@ var
   FileCount   : Integer      ;
   EntryDb     : string       ;
 begin
+  { a typing error is answered before the workspace file is looked for }
+  if not MatchText(AArgs.SubCommand, ['', 'add', 'index', 'status']) then
+  begin
+    Writeln('ERROR: unknown workspace subcommand: ', AArgs.SubCommand);
+    Writeln('Available: index, status, add');
+    Exit(2);
+  end;
   // --- Locate workspace config ---
   CfgPath:= AArgs.WorkspaceConfig;
   if CfgPath = '' then
@@ -308,12 +316,6 @@ begin
   end; // if
 
   // --- workspace index ---
-  if (AArgs.SubCommand <> 'index') and (AArgs.SubCommand <> '') then
-  begin
-    Writeln('ERROR: unknown workspace subcommand: ', AArgs.SubCommand);
-    Writeln('Available: index, status, add');
-    Exit   (2                              );
-  end;
 
   Cfg:= TWorkspaceConfigIO.LoadFromFile(CfgPath);
   SharedDbPath:= TPath.Combine(Cfg.RootDir, Cfg.SharedDb);
@@ -431,7 +433,7 @@ begin
     Writeln(ErrOutput, 'menu-tree: need --project <X.dproj>');
     Exit(2);
   end;
-  Fmt:= if AArgs.Format = '' then 'text' else LowerCase(AArgs.Format);
+  Fmt:= if AArgs.Format <> '' then LowerCase(AArgs.Format) else if AArgs.AsJson then 'json' else 'text'; { 2.7 LOCK27: --json printed text }
   if (Fmt <> 'text') and (Fmt <> 'json') and (Fmt <> 'paths') then
   begin
     Writeln(ErrOutput, 'menu-tree: --format must be text, json or paths');
@@ -508,7 +510,7 @@ begin
     Writeln(ErrOutput, 'menu-drift: need --project <X.dproj> and --registry <features dir> (or a <project>\_D-RAG\menu-registry folder)');
     Exit(2);
   end;
-  Fmt:= if AArgs.Format = '' then 'text' else LowerCase(AArgs.Format);
+  Fmt:= if AArgs.Format <> '' then LowerCase(AArgs.Format) else if AArgs.AsJson then 'json' else 'text'; { 2.7 LOCK27: --json printed text }
   if (Fmt <> 'text') and (Fmt <> 'json') then
   begin
     Writeln(ErrOutput, 'menu-drift: --format must be text or json');

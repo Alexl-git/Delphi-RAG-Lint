@@ -410,7 +410,7 @@ begin
   var C: TPasClass:= AUnit.Classes[ACls];
   Result:= [MakeFinding(RULE_RESOURCE_MISSING, ACtx.Path, C.Line, C.Col, SEV_WARNING,
     Format('%s is the root class of %s but the unit includes no form resource -- creating it with Create(Owner) '
-      + 'raises EResNotFound. Add {$R *.dfm} after "implementation".', [C.Name, TPath.GetFileName(ADfm.Path)]))];
+      + 'raises EResNotFound. Add {$R *%s} after "implementation".', [C.Name, TPath.GetFileName(ADfm.Path), LowerCase(TPath.GetExtension(ADfm.Path))]))];
 end;
 
 { ---------------------------------------------------------------------------
@@ -983,6 +983,22 @@ begin
   end;
 end;
 
+{ 2.7: form-resource-missing of a FireMonkey unit. The other form rules read .dfm files only, so this one opens the
+  sibling .fmx itself, and only when there is no .dfm. }
+function CheckFmxResource(const ACtx: TV151FileCtx): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  if (ACtx.DfmPath <> '') or not SameText(TPath.GetExtension(ACtx.Path), '.pas') then Exit;
+  var FmxPath: string:= TPath.ChangeExtension(ACtx.Path, '.fmx');
+  if not TFile.Exists(FmxPath) then Exit;
+  var Fmx: TDfmDoc:= LoadDfm(FmxPath);
+  if Fmx.IsEmpty then Exit;
+  var U: TPasUnit:= LoadPas(ACtx.Path);
+  if not U.Ok then Exit;
+  var Cls: Integer:= RootClassIndex(U, Fmx);
+  if Cls >= 0 then Result:= CheckResourceMissing(ACtx, U, Fmx, Cls);
+end;
+
 class function TV151DFMARules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 var
   Dpr: TDprInfo;
@@ -990,6 +1006,7 @@ begin
   Result:= nil;
   var WantDpr: Boolean:= ACtx.Wants(RULE_AUTOCREATE_AND_MANUAL) or ACtx.Wants(RULE_ACCESS_BEFORE_CREATE);
   var WantForeign: Boolean:= ACtx.Wants(RULE_FOREIGN_FORM_ACCESS);
+  if ACtx.Wants(RULE_RESOURCE_MISSING) then Result:= CheckFmxResource(ACtx);
   if not (WantDpr or WantForeign) then Exit;
   if not SameText(TPath.GetExtension(ACtx.Path), '.pas') then Exit;
   var U: TPasUnit:= LoadPas(ACtx.Path);

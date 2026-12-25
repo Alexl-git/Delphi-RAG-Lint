@@ -48,6 +48,7 @@ function RunHappensBeforeVerb: Integer;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   System.SysUtils
 , System.IOUtils
 , DRagLint.Core.CliError // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
@@ -161,7 +162,7 @@ begin
   begin
     Writeln(ErrOutput, Format('ERROR: %s: the --db is at an OLD SCHEMA (v%d): %s', [VERB_NAME, Found, pDbPath]));
     Writeln(ErrOutput, '       A stale index is not authoritative. Nothing was answered.');
-    Writeln(ErrOutput, Format('       Migrate it: drag-lint index --project <x.dproj> --db "%s"', [pDbPath]));
+    Writeln(ErrOutput, '       Migrate it: drag-lint ' + RenewIndexArgs(pDbPath));
   end;
 end;
 

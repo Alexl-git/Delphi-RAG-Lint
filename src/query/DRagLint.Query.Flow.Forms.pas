@@ -61,7 +61,7 @@ begin
   var LBytes: TBytes;
   var LForm: TParseResult;
   try
-    LBytes:= TFile.ReadAllBytes(APath);
+    LBytes:= TSourceFile.ReadAllBytes(APath);
     if LBytes = nil then Exit;
     LBytes:= if IsBinaryDfmBytes(APath, LBytes) then TEncoding.UTF8.GetBytes(DfmBinaryText(LBytes)) else EnsureUtf8Bytes(LBytes);
     var LParser: IParser:= TDFMParser.Create;

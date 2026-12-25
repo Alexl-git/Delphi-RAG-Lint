@@ -57,6 +57,7 @@ function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintF
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
@@ -117,7 +118,7 @@ begin
   begin
     var Path: string:= AStore.GetFilePath(Ref.FileId);
     if (Path = '') or not TFile.Exists(Path) then Continue;
-    var Lines: TArray<string>:= TFile.ReadAllLines(Path);
+    var Lines: TArray<string>:= TSourceFile.ReadAllLines(Path);
     if (Ref.StartLine < 1) or (Ref.StartLine > Length(Lines)) then Continue;
     for var Marker in CONTAINER_MARKERS do
       if Lines[Ref.StartLine - 1].Contains(Marker) then Exit(True);
@@ -130,7 +131,7 @@ function HeritageEndLine(const ASite: TMetricSite): Integer;
 begin
   Result:= ASite.Line;
   if not TFile.Exists(ASite.FilePath) then Exit;
-  var Lines: TArray<string>:= TFile.ReadAllLines(ASite.FilePath);  // dl:ok taint-path-traversal@e0e1 -- REVIEWED 2026-12-24 RULETAILS27: the path is a source file the project index recorded, read only
+  var Lines: TArray<string>:= ReadSourceFileLines(ASite.FilePath);  // dl:ok taint-path-traversal@e0e1 -- REVIEWED 2026-12-24 RULETAILS27: the path is a source file the project index recorded, read only
   while (Result < Length(Lines)) and not Lines[Result - 1].Contains(')') do Inc(Result);
 end;
 

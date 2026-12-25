@@ -564,7 +564,7 @@ begin
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AHostFile);
     PpOpts.SearchPaths:= ASearchPaths;
-    Preprocess(NormalizeLoneCR(EnsureUtf8Bytes(TFile.ReadAllBytes(AHostFile))), PpOpts, Result);
+    Preprocess(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AHostFile))), PpOpts, Result);
   except
     on E: Exception do Result:= nil;
   end;
@@ -581,7 +581,7 @@ begin
     PpOpts.Profile    := ProfileFor(AFile);
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AFile);
-    PreprocessReport(NormalizeLoneCR(EnsureUtf8Bytes(TFile.ReadAllBytes(AFile))), PpOpts, Report);
+    PreprocessReport(NormalizeLoneCR(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFile))), PpOpts, Report);
     Result:= Report.Unresolved;
   except // fail-open by contract: an unreadable file reports no directive
     on E: Exception do Result:= nil;

@@ -1176,10 +1176,12 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   TreeSitterLib,
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,
+  DRagLint.Core.TextBlocks,
   DRagLint.Diagnostics.TextOrigin, { FPFIX26-6: string comparisons that are exact by construction }
   DRagLint.Diagnostics.FreedUse, { 2.7 RULEFIX27: use-after-free }
   DRagLint.Analysis.UnitNames, { 2.7 RULEFIX27: with-hides-outer-symbol }
@@ -1355,7 +1357,7 @@ begin
   AllowPath:= TPath.Combine( TPath.GetDirectoryName(ParamStr(0)), 'rules\builtin-symbols.txt');
   if TFile.Exists(AllowPath) then
   begin
-    Lines:= TFile.ReadAllLines(AllowPath, TEncoding.ASCII);
+    Lines:= TSourceFile.ReadAllLines(AllowPath, TEncoding.ASCII);
     for Line in Lines do
     begin
       var Trimmed:= Trim(Line);
@@ -1530,7 +1532,7 @@ begin
   { Comments and string literals blanked to spaces -- same length, same line
     breaks, so the line/column arithmetic below is unaffected. Without this the
     regex reads prose as code; see MaskCommentsAndStrings. }
-  Source:= MaskCommentsAndStrings(TEncoding.UTF8.GetString(SrcBytes)); { 1.52 BK-COLS2: Src is UTF-8 -- decoding it as ANSI counted bytes }
+  Source:= MaskCommentsAndStrings(HideTextBlocks(TEncoding.UTF8.GetString(SrcBytes))); { 1.52 BK-COLS2: Src is UTF-8 -- decoding it as ANSI counted bytes }
 
   Findings:= TList<TLintFinding>.Create;
   Seen:= TDictionary<string, Boolean>.Create;
@@ -2206,7 +2208,8 @@ var
     ASection.Add(E2);
   end;
   { The text after node N on its last row, past an optional ';' and blanks:
-    that is free when it is empty or a comment (deleting the row loses no code). }
+    that is free when it is empty or a comment (deleting the row loses no code). Code after a brace comment
+    (`U: Integer; (* c *) K: Integer;`) and a comment that runs on to the next row are not free. }
   function TailIsFree(const N: TTSNode): Boolean;
   var
     After: string ;
@@ -2217,7 +2220,14 @@ var
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
     if (P <= Length(After)) and (After[P] = ';') then Inc(P);
     After:= Trim(Copy(After, P, MaxInt));
-    Result:= (After = '') or After.StartsWith('//') or After.StartsWith('{') or After.StartsWith('(*');
+    while After.StartsWith('{') or After.StartsWith('(*') do
+    begin
+      var Closer: string:= if After.StartsWith('{') then '}' else '*)';
+      P:= Pos(Closer, After);
+      if (P = 0) or After.StartsWith('{$') or After.StartsWith('(*$') then Exit(False);
+      After:= Trim(Copy(After, P + Length(Closer), MaxInt));
+    end;
+    Result:= (After = '') or After.StartsWith('//');
   end;
 
   { How a dead declaration ADV sits on its rows: alone (delete the rows),
@@ -2243,6 +2253,8 @@ var
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
     if (P <= Length(After)) and (After[P] = ';') then Inc(P);
     while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
+    if P > Length(After) then
+      while (SC > 1) and CharInSet(After[SC - 1], [' ', #9]) do Dec(SC);   { it ended the row: no blanks stay behind }
     AEdit.FilePath:= AFile;
     AEdit.Kind    := tekReplaceInLine;
     AEdit.Line    := Integer(ADV.StartPoint.Row) + 1;
@@ -2414,7 +2426,10 @@ var
               begin Covered:= True;
               Break; end;
             end;
-            if not Covered then
+            { `procedure B; var` on one row: only the keyword goes }
+            if not Covered and (SharedRowCut(KwVar, E) = srcShared) then
+              Section.Add(E)
+            else if not Covered then
               AddDeleteKeepingDlComment(Section, KwLine, KwLine, TAstParseCache.CharCol(AFile, KwVar.EndPoint) - 1);
           end;
         end;
@@ -3364,6 +3379,13 @@ var
     Result:= if C <> tcUnknown then (C = tcPointer) else IsPointerType(T);
   end;
 
+  { 2.7: an operand that is an address by its form alone: `@X`, or a value cast to a pointer type, `PChar(S)`. }
+  function IsAddressOperand(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType = 'exprUnary' then Exit(N.ChildByField('operator').NodeType = 'kAt');
+    Result:= (N.NodeType = 'exprCall') and MatchText(NodeStr(N.ChildByField('entity')), ['Pointer', 'PChar', 'PWideChar', 'PAnsiChar', 'PByte']);
+  end;
+
   { Intrinsic string types by name (no store needed). ShortString[n] handled via
     the 'string[' prefix. }
   function IsStringType(const T: string): Boolean;
@@ -4065,7 +4087,7 @@ var
     Findings.Add(AFinding);
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@1cce, deep-nesting@77c1, cyclomatic-complexity@172a, cognitive-complexity@d45a -- REVIEWED 2026-12-24 CLAIMS27-A: win64-pointer-cast also takes a class instance (one condition); deferral stands; SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@1cce, deep-nesting@77c1, cyclomatic-complexity@b144, cognitive-complexity@f854 -- REVIEWED 2026-12-24 CLAIMS27-A+B: win64-pointer-cast also takes a class instance, an address and a PChar; deferral stands; SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-24 SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -4288,14 +4310,14 @@ var
           if (not Args.IsNull) and (Args.NamedChildCount >= 1) then
           begin
             A0:= Args.NamedChild(0);
-            if OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject')) then
+            if IsAddressOperand(A0) or (OperandType(A0, T) and (TypeTextIsPointer(T) or (CatOf(T) = tcClass) or SameText(Trim(T), 'TObject'))) then
             begin
               P:= Entity.StartPoint;
               F:= Default(TLintFinding);
               F.RuleId  := 'win64-pointer-cast';
               F.Severity:= 'warning';
               F.Message := Format('32-bit cast (%s) of %s %s -- truncates on Win64; use NativeInt/NativeUInt',
-                [NodeStr(Entity), if TypeTextIsPointer(T) then 'pointer-typed' else 'object reference', NodeStr(A0)]);
+                [NodeStr(Entity), if IsAddressOperand(A0) then 'address' else if TypeTextIsPointer(T) then 'pointer-typed' else 'object reference', NodeStr(A0)]);
               F.FilePath:= AFile;
               F.StartLine:= Integer(P.Row   ) + 1;
               F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
@@ -6063,7 +6085,7 @@ var
     RootName:= '';
     RootClass:= '';
     try
-      Lines:= TFile.ReadAllLines(ADfm, TEncoding.ANSI);
+      Lines:= TSourceFile.ReadAllLines(ADfm, TEncoding.ANSI);
     except  // dl:ok try-except-swallowed@b9b9 -- REVIEWED 2026-12-07 NOISEFIX-167: FAIL OPEN -- an unreadable .dfm leaves the root unknown and the rule behaves as before
       on E: EInOutError do Exit;
       on E: EFOpenError do Exit;
@@ -6162,6 +6184,8 @@ var
             leak (ORM3 noise audit: 14 of 15 findings). A second global of the form
             type still fires. }
           if (RootClass <> '') and SameText(VarName, RootName) then Continue;
+          { 2.7 LOCK27: the .dfm is there but could not be read, so nobody knows whether this is that variable }
+          if (RootClass = '') and TSourceFile.WasUnreadable(ChangeFileExt(AFile, '.dfm')) then Continue;
           P:= NameId.StartPoint;
           F:= Default(TLintFinding);
           F.RuleId  := 'global-form-variable';
@@ -6421,7 +6445,7 @@ var
     begin
       LinesRead:= True;
       try
-        if FileExists(AFile) then Lines:= TFile.ReadAllLines(AFile);
+        if FileExists(AFile) then Lines:= TSourceFile.ReadAllLines(AFile);
       except
         on EInOutError do Lines:= nil;
         on EEncodingError do Lines:= nil;
@@ -10042,6 +10066,30 @@ var
     Result:= SameText(T, 'Exit') or SameText(T, 'Break');
   end;
 
+  { 2.7: True when a Continue anywhere in N can start another pass (a nested loop's own Continue counts too: the
+    check then stays silent on that loop). }
+  function HasContinue(const N: TTSNode): Boolean;
+  begin
+    if (N.NodeType = 'identifier') and SameText(NodeStr(N), 'Continue') then Exit(True);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if HasContinue(N.NamedChild(I)) then Exit(True);
+    Result:= False;
+  end;
+
+  { 2.7: the Exit / Break / raise that ends the begin..end body of a loop, so that no second pass starts; a null node
+    when there is none. Silent on `while True do begin .. Break; end` (a block with early ways out, written on
+    purpose) and on a body with a Continue. }
+  function LastLeavingStmt(const ALoop, ABody: TTSNode): TTSNode;
+  begin
+    Result:= Default(TTSNode);
+    if ABody.IsNull or (ABody.NodeType <> 'block') or SameText(NodeStr(ALoop.ChildByField('condition')), 'True') then Exit;
+    var Last: TTSNode:= Default(TTSNode);
+    for var I: Integer:= 0 to ABody.NamedChildCount - 1 do
+      if not ABody.NamedChild(I).NodeType.StartsWith('k') and (ABody.NamedChild(I).NodeType <> 'comment') then Last:= ABody.NamedChild(I);
+    if not Last.IsNull and (Last.NodeType = 'statement') and (Last.NamedChildCount >= 1) then Last:= Last.NamedChild(0);
+    if IsAtMostOnceExit(Last) and not HasContinue(ABody) then Result:= Last;
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I        : Integer ;
@@ -10067,6 +10115,24 @@ var
         F.EndLine:= F.StartLine;
         F.EndCol := F.StartCol + 1;
         Findings.Add(F);
+      end
+      else
+      begin
+        Fs:= LastLeavingStmt(N, Body);
+        if not Fs.IsNull then
+        begin
+          P:= Fs.StartPoint;
+          F:= Default(TLintFinding);
+          F.RuleId  := 'loop-executes-at-most-once';
+          F.Severity:= 'warning';
+          F.Message := 'Loop body always ends with Exit/Break/raise -- the loop runs at most once. Use an if, or fix the loop logic.';
+          F.FilePath:= AFile;
+          F.StartLine:= Integer(P.Row) + 1;
+          F.StartCol := TAstParseCache.CharCol(AFile, P);
+          F.EndLine:= F.StartLine;
+          F.EndCol := F.StartCol + 1;
+          Findings.Add(F);
+        end;
       end;
     end;
     for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
@@ -10194,9 +10260,14 @@ var
     P  : TTSPoint;
     F  : TLintFinding;
   begin
-    if AEnt.IsNull or (AEnt.NodeType <> 'identifier') then Exit;
+    if AEnt.IsNull then Exit;
     AI:= -1;
-    if SameText(NodeStr(AEnt), 'Format') or SameText(NodeStr(AEnt), 'WideFormat') then AI:= 0
+    if AEnt.NodeType = 'exprDot' then { 2.7: EFoo.CreateFmt(fmt, [..]) formats with the same routine }
+    begin
+      if SameText(NodeStr(AEnt.ChildByField('rhs')), 'CreateFmt') then AI:= 0;
+    end
+    else if AEnt.NodeType <> 'identifier' then Exit
+    else if SameText(NodeStr(AEnt), 'Format') or SameText(NodeStr(AEnt), 'WideFormat') then AI:= 0
     else if SameText(NodeStr(AEnt), 'FmtStr') then AI:= 1;
     if AI < 0 then Exit;
     if ACall.ChildByField('args').IsNull or (ACall.ChildByField('args').NamedChildCount <= AI) then Exit;

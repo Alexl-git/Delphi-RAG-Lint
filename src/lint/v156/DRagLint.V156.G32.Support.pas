@@ -63,6 +63,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
   , System.IOUtils
   , System.StrUtils
@@ -160,7 +161,7 @@ begin
   if (AStore = nil) or (AFileId = 0) or not TFile.Exists(APath) then Exit;
   var Lines: TArray<string>;
   try
-    Lines:= TFile.ReadAllLines(APath);
+    Lines:= TSourceFile.ReadAllLines(APath);
   except  // dl:ok try-except-swallowed@a25a -- REVIEWED v156 G32: an unreadable file proves nothing; the rule stays silent
     on Exception do Exit;
   end;

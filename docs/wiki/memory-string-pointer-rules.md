@@ -7,7 +7,7 @@ stays silent. Run them with `drag-lint lint <file>` or `drag-lint lint-all --db 
 
 | Rule | Default | Reports |
 |---|---|---|
-| `char-to-pchar` | ON | `PChar(C)` / `PWideChar(W)` / `PAnsiChar(A)` on a variable declared `Char` / `WideChar` / `AnsiChar`: the character code becomes the address. dcc reports nothing for it |
+| `char-to-pchar` | ON | `PChar(C)` / `PWideChar(W)` / `PAnsiChar(A)` on a variable declared `Char` / `WideChar` / `AnsiChar`, or on one character of a string, `PChar(S[1])` (2.7): the character code becomes the address. dcc reports nothing for it |
 | `first-char-address` | ON | `@S[1]` / `@S[Low(S)]` on a long string (fails for an empty string). ShortString and static arrays are exempt |
 | `pchar-of-temporary` | ON | `PChar` of a concatenation with a literal or of a string-function result (IntToStr, Format, ExtractFilePath ...) that is STORED by an assignment or POSTED (PostMessage family). Passed straight to a synchronous call it is silent |
 | `createprocess-readonly-commandline` | ON | The command-line argument of CreateProcess(W) / ..AsUser / ..WithTokenW / ..WithLogonW may be read-only: a literal, a const, `'lit' + X`, a by-value / const string parameter, or a local last assigned one of those without `UniqueString`. The Ansi version is exempt |

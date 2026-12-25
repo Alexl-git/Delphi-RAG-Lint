@@ -98,6 +98,7 @@ function RunVerifyEditVerb(const pArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
     Winapi.Windows
   , System.SysUtils
   , System.Classes
@@ -314,7 +315,7 @@ begin
     if not TFile.Exists(Path) then Continue;
     var Hit: Boolean:= False;
     try
-      var Source: string:= TFile.ReadAllText(Path);
+      var Source: string:= TSourceFile.ReadAllText(Path);
       var Named: Boolean:= False;
       for var N in Names do Named:= Named or ContainsText(Source, N);
       if Named then
@@ -451,7 +452,7 @@ begin
     var Db: string:= IndexOf(pOpts, pConfig);
     if Db = '' then
     begin
-      pReport.Reasons.Add('no index of the project' + INDIRECT + ' (drag-lint index --project ' + ChangeFileExt(pConfig.ProjectFile, '.dproj') + ')');
+      pReport.Reasons.Add('no index of the project' + INDIRECT + ' (drag-lint index --project "' + pConfig.ProjectFile + '")');
       Exit(Found);
     end;
     var Index: TChartsIndex:= TChartsIndex.Create(Db);
@@ -532,7 +533,7 @@ begin
     var T: TEditText;
     T.FileName:= Path;
     try
-      T.Text:= TFile.ReadAllText(Path);
+      T.Text:= TSourceFile.ReadAllText(Path);
       Texts:= Texts + [T];
     except
       on E: Exception do pReport.Skip([Path], 'it cannot be read: ' + E.Message);
@@ -585,7 +586,7 @@ begin
   if Config = nil then Exit;
   var Edited: TEditText;
   Edited.FileName:= pReport.FileName;
-  Edited.Text:= TFile.ReadAllText(Source);
+  Edited.Text:= TSourceFile.ReadAllText(Source);
   var T0: UInt64:= GetTickCount64;
   var Answer: TEditResult:= FSession.Check([Edited], FOpts.TimeoutMs)[0];
   pReport.UnitMs:= Int64(GetTickCount64 - T0);

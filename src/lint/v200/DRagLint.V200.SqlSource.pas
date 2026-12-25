@@ -540,7 +540,7 @@ end;
 function ReadDfmSqlTexts(const ADfm: string): TArray<TSqlSourceText>;
 begin
   Result:= nil;
-  var Bytes: TBytes:= TFile.ReadAllBytes(ADfm);
+  var Bytes: TBytes:= TSourceFile.ReadAllBytes(ADfm);
   if (Length(Bytes) = 0) or (Bytes[0] = BINARY_DFM_BYTE) or (Bytes[0] = Ord('T')) then Exit;
   var Rows: TArray<TDfmPropertyRow>:= ExtractDfmPropertyRowsFromBytes(EnsureUtf8Bytes(Bytes));
   for var I: Integer:= 0 to High(Rows) do

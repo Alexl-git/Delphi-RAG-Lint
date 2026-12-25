@@ -231,6 +231,7 @@ function MethodBody(const ASource, AMethod: string): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.StrUtils
   , System.Character
   , System.Math
@@ -388,7 +389,7 @@ begin
   Result:= '';
   if (APath = '') or not TFile.Exists(APath) then Exit;
   try
-    Result:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath));
+    Result:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
   except  // dl:ok bare-except@86a2 -- REVIEWED 2026-11-24 v154 DFM: an unreadable source keeps the code-dependent rules silent; no finding beats a false finding
     Result:= '';
   end;

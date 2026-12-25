@@ -366,6 +366,7 @@ function LegacyProjectDefines(const AProgramFile: string): TArray<string>;
 implementation
 
 uses
+  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.StrUtils,
   System.IOUtils,
@@ -871,7 +872,7 @@ end;
 function LegacyFileLines(const APath: string): TArray<string>;
 begin
   try
-    Result := TFile.ReadAllLines(APath);
+    Result := TSourceFile.ReadAllLines(APath);
   except
     on Exception do Result := nil; // dl:ok catch-all-not-handled@b89c -- REVIEWED 2026-12-23 DOFDEFINES26: contract is never-raises; an unreadable .cfg / .dof is treated as absent
   end;
@@ -950,7 +951,7 @@ begin
     begin
       Content := '';
       try
-        Content := TFile.ReadAllText(ADprojPath);
+        Content := TSourceFile.ReadAllText(ADprojPath);
       except  // dl:ok bare-except@6eed -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
         Content := ''; // unparseable/unreadable -> builtins only (no raise)
       end;

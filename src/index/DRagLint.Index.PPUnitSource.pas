@@ -552,7 +552,7 @@ begin
       Opts.IncludeMode:= 'defines-only';
       Opts.BaseDir    := TPath.GetDirectoryName(APath);
       Opts.SearchPaths:= FSearchPaths;
-      PreprocessReport(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)), Opts, Report);
+      PreprocessReport(EnsureUtf8Bytes(TSourceFile.ReadAllBytes(APath)), Opts, Report);
       for var D: TPPDecl in Report.Exported do
         Result.AddOrSetValue(LowerCase(D.Name), D);
     except // dl:ok try-except-swallowed@e22c -- REVIEWED 2026-10-27 an unreadable unit declares nothing we can see; its names surface as pp-unresolved-if

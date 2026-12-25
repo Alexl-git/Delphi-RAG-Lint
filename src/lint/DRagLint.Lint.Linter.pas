@@ -674,16 +674,53 @@ begin
     if SqlDeclaresVariable(N.Child(I), AName, ASrc) then Exit(True);
 end;
 
+{ True when the constant declaration N can be meant at AUse: an inline const in its statement list, a const section in the
+  routine around AUse, or one at unit level. A constant of a class, or of another routine, says nothing about the name here. }
+function SqlConstIsVisible(const N, AUse: TTSNode): Boolean;
+begin
+  if N.NodeType = 'constInline' then Exit(SqlInlineCovers(N, AUse));
+  var Up: TTSNode:= N.Parent;
+  while not Up.IsNull do
+  begin
+    if Up.NodeType = 'declType' then Exit(False);
+    if Up.NodeType = 'defProc' then Exit((Up.StartByte <= AUse.StartByte) and (Up.EndByte >= AUse.EndByte));
+    Up:= Up.Parent;
+  end;
+  Result:= True;
+end;
+
+{ True when the file under N declares a constant called AName that is visible at AUse. }
+function SqlDeclaresConst(const N, AUse: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if MatchStr(N.NodeType, ['declConst', 'constInline']) and SqlDeclNames(N, AName, ASrc) and SqlConstIsVisible(N, AUse) then Exit(True);
+  for var I: Integer:= 0 to N.ChildCount - 1 do
+    if SqlDeclaresConst(N.Child(I), AUse, AName, ASrc) then Exit(True);
+end;
+
+{ True when the file under N assigns to AName or takes its address: a typed constant under $J+ is a variable in all but name. }
+function SqlIsWritten(const N: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if (N.NodeType = 'assignment') and SqlTargets(N.ChildByField('lhs'), AName, ASrc) then Exit(True);
+  if (N.NodeType <> 'declArg') and SqlUnseenWrite(N, AName, ASrc) then Exit(True);
+  for var I: Integer:= 0 to N.ChildCount - 1 do
+    if SqlIsWritten(N.Child(I), AName, ASrc) then Exit(True);
+end;
+
 { 2.5 FPFIX25-5 / SQLINJNEG25: True for the name of a declared string constant: ALL CAPS with an underscore (SQL_TAIL,
-  MIC_NONE_DATE_SQL), the Delphi convention, unless the file declares a variable, parameter or field of that name. }
+  MIC_NONE_DATE_SQL), the Delphi convention, or (2.7) any constant this file declares where N can see it (cTail, CIsFts);
+  never when the file writes the name or declares a variable, parameter or field of that name. }
 function SqlIsNamedConst(const ARoot, N: TTSNode; const ASrc: TBytes): Boolean;
 const
   CONST_NAME_RX = '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$';
 begin
   var Name: string:= SqlNodeText(N, ASrc);
-  Result:= TRegEx.IsMatch(Name, CONST_NAME_RX) and not SqlDeclaresVariable(ARoot, Name, ASrc);
+  Result:= (TRegEx.IsMatch(Name, CONST_NAME_RX) or SqlDeclaresConst(ARoot, N, Name, ASrc))
+    and not (SqlDeclaresVariable(ARoot, Name, ASrc) or SqlIsWritten(ARoot, Name, ASrc));
 end;
-
 { True for a call that quotes its argument or prints a number: the text it returns cannot end a value early. }
 function SqlIsSanitised(const N: TTSNode; const ASrc: TBytes): Boolean;
 begin
@@ -1444,7 +1481,7 @@ begin
     // v0.86 (Task 3): transcode ANSI/UTF-16 sources to valid UTF-8 before the
     // parse/slice pipeline (both assume UTF-8). This is the direct lint/lint-all
     // path; without it a valid CP1252 file (SOFTWID class) errored here.
-    var RawBytes: TBytes:= TFile.ReadAllBytes(AFilePath);
+    var RawBytes: TBytes:= TSourceFile.ReadAllBytes(AFilePath);
     { B30: a binary .dfm (resource header FF 0A 00, or a bare TPF0 stream) holds no text for the DFM grammar;
       say so instead of a bogus 1:1 parse error (same signature test as DRagLint.Parser.DFM.IsBinaryDfmBytes). }
     if SameText(ExtractFileExt(AFilePath), '.dfm') and IsBinaryFormBytes(RawBytes) then
@@ -1626,7 +1663,7 @@ begin
   Parser:= nil;
   try
     try
-      Source:= EnsureUtf8Bytes(TFile.ReadAllBytes(AFilePath));
+      Source:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(AFilePath));
       var ColSource: TBytes:= Source; { 1.52 BK-TAILS-ENG: columns are counted before blanking }
       Source:= TAstParseCache.ApplyPreprocess(Source, AFilePath);
       Parser:= TTSParser.Create;
@@ -1841,7 +1878,10 @@ begin
           PartArr:= CheckFileImpl(F);
           for P in PartArr do All.Add(P);
         except
-          on E: Exception do Writeln(Format('  SKIP %s: %s: %s', [F, E.ClassName, E.Message]));
+          on ESourceUnreadable do ; { 2.7 LOCK27: the reader has named it }  // dl:ok empty-on-handler@b304 -- REVIEWED 2026-12-24 LOCK27: the shared reader has already named the file
+          { stdout is the --json document (and the transport of the MCP server) }
+          on E: Exception do
+            if not TSourceFile.Report(F, E.ClassName + ': ' + E.Message) then Writeln(ErrOutput, Format('  SKIP %s: %s: %s', [F, E.ClassName, E.Message]));
         end;
       end;
     end;

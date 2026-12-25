@@ -1020,7 +1020,7 @@ begin
     end;
     { Atomic: hold every file's original bytes, restore all of them if a write fails. }
     for TE in TEs do
-      if not Orig.ContainsKey(TE.FilePath) then Orig.Add(TE.FilePath, TFile.ReadAllBytes(TE.FilePath));
+      if not Orig.ContainsKey(TE.FilePath) then Orig.Add(TE.FilePath, TSourceFile.ReadAllBytes(TE.FilePath));
     try
       Result:= TTextEditApplier.Apply(TEs.ToArray, AWriteBackups);
     except
@@ -1593,9 +1593,13 @@ begin
   Hits:= TStringList.Create;
   try
     for Stamp in AStore.GetAllFileStamps do
-      if SameText(ExtractFileExt(Stamp.Path), '.inc') and FileExists(Stamp.Path)
-        and IdentOccursIn(ReadSourceFileText(Stamp.Path), ShortName) then
-        Hits.Add(Stamp.Path);
+      if SameText(ExtractFileExt(Stamp.Path), '.inc') and FileExists(Stamp.Path) then
+      begin
+        var IncBytes: TBytes;
+        if not TryReadSourceBytes(Stamp.Path, IncBytes) then { 2.7 LOCK27: unread is not unused }
+          Exit(Format('the include file %s cannot be read, so a use of "%s" in it cannot be ruled out.', [Stamp.Path, ShortName]));
+        if IdentOccursIn(TEncoding.UTF8.GetString(EnsureUtf8Bytes(IncBytes)), ShortName) then Hits.Add(Stamp.Path);
+      end;
     // N-06: a uses entry inside an include is a unit_uses row of its HOST with
     // origin_path set -- authoritative even for an .inc the index keeps no files
     // row for (one found by the near-search the closure resolver does not do).
@@ -1629,7 +1633,7 @@ begin
   if IsDeclaredInRoutine(AStore, AQName) then Exit; { no form can name a routine's local }
   DfmPath:= ChangeFileExt(AStore.GetFilePath(Syms[0].FileId), '.dfm');
   if not FileExists(DfmPath) then Exit;
-  Bytes:= TFile.ReadAllBytes(DfmPath);
+  Bytes:= TSourceFile.ReadAllBytes(DfmPath);
   if not IsBinaryDfm(Bytes) then Exit;
   if FindIdentFrom(TEncoding.ANSI.GetString(Bytes), ShortName, 1) = 0 then Exit;
   Result:= Format('%s is a binary .dfm that contains "%s" -- rename only rewrites ' +
@@ -1768,7 +1772,7 @@ begin
         DfmPath:= ChangeFileExt(AStore.GetFilePath(Cand.FileId), '.dfm');
         if Seen.ContainsKey(UpperCase(DfmPath)) or not FileExists(DfmPath) then Continue;
         Seen.Add(UpperCase(DfmPath), True);
-        Bytes:= TFile.ReadAllBytes(DfmPath);
+        Bytes:= TSourceFile.ReadAllBytes(DfmPath);
         if IsBinaryDfm(Bytes) then
         begin
           if FindIdentFrom(TEncoding.ANSI.GetString(Bytes), ShortName, 1) > 0 then
