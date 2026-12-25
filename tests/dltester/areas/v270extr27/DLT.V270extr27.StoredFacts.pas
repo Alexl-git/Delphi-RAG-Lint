@@ -1,9 +1,10 @@
 unit DLT.V270extr27.StoredFacts;
 
-/// <summary>2.7 EXTR27: four stored facts. (1) A write through a pointer that New / GetMem has just set is a write of
+/// <summary>2.7 EXTR27: five stored facts. (1) A write through a pointer that New / GetMem has just set is a write of
 /// the routine's own memory. (2) Text of an inactive conditional branch, an asm block above all, says nothing about a
 /// routine. (3) A for variable left undefined by its loop is still read when Continue, Break or Exit jumps over the
-/// write that follows. (4) A `with` target whose declared type is an alias opens the scope of the aliased type, one of an inline record type its fields.</summary>
+/// write that follows. (4) A `with` target whose declared type is an alias opens the scope of the aliased type, one of an inline record type its fields.
+/// (5) A bare call through a field, variable or parameter of procedural type is a read of it, without a call edge.</summary>
 /// <remarks>Category v270extr27. Every positive check has a control of the other direction.</remarks>
 
 interface
@@ -657,6 +658,125 @@ const
     end.
     ''';
 
+const
+  { check id, routine, name, wanted 'kind:mode:edges' rows in order of kind }
+  CT_CALLS: array[0..6] of array[0..3] of string = (
+    ('call_field', 'TUser.ViaField', 'FWants', 'call:read:0'),
+    ('call_param', 'TUser.ViaParam', 'AWants', 'call:read:0'),
+    ('call_var', 'TUser.ViaVar', 'GWants', 'call:read:0'),
+    ('call_local', 'TUser.ViaLocal', 'LWants', 'call:read:0 write::0'),
+    ('call_other', 'TUser.ViaOther', 'FWants', 'call::0 member-access:read:0'),
+    ('call_method', 'TUser.ViaMethod', 'Plain', 'call::1'),
+    ('call_unknown', 'TUser.ViaUnknown', 'Lost', 'call::0'));
+  CT_BASE_UNIT = '''
+    unit FxBase;
+    interface
+    type
+      TWants = function(A: Integer): Boolean of object;
+      TBase = class
+      public
+        FWants: TWants;
+        function Plain(A: Integer): Boolean;
+      end;
+    var
+      GWants: function(A: Integer): Boolean;
+    implementation
+    function TBase.Plain(A: Integer): Boolean;
+    begin
+      Result:= A > 1;
+    end;
+    end.
+    ''';
+  { the field is a method now; the unit that calls it is unchanged }
+  CT_BASE_LATER = '''
+    unit FxBase;
+    interface
+    type
+      TWants = function(A: Integer): Boolean of object;
+      TBase = class
+      public
+        function FWants(A: Integer): Boolean;
+        function Plain(A: Integer): Boolean;
+      end;
+    var
+      GWants: function(A: Integer): Boolean;
+    implementation
+    function TBase.FWants(A: Integer): Boolean;
+    begin
+      Result:= A > 2;
+    end;
+    function TBase.Plain(A: Integer): Boolean;
+    begin
+      Result:= A > 1;
+    end;
+    end.
+    ''';
+  CT_USER_UNIT = '''
+    unit FxUser;
+    interface
+    uses FxBase;
+    type
+      TUser = class(TBase)
+        function ViaField: Boolean;
+        function ViaParam(AWants: TWants): Boolean;
+        function ViaVar: Boolean;
+        function ViaLocal: Boolean;
+        function ViaOther(AOther: TBase): Boolean;
+        function ViaMethod: Boolean;
+        function ViaUnknown: Boolean;
+      end;
+    implementation
+    function TUser.ViaField: Boolean;
+    begin
+      Result:= FWants(1);
+    end;
+    function TUser.ViaParam(AWants: TWants): Boolean;
+    begin
+      Result:= AWants(1);
+    end;
+    function TUser.ViaVar: Boolean;
+    begin
+      Result:= GWants(1);
+    end;
+    function TUser.ViaLocal: Boolean;
+    var
+      LWants: TWants;
+    begin
+      LWants:= Plain;
+      Result:= LWants(1);
+    end;
+    function TUser.ViaOther(AOther: TBase): Boolean;
+    begin
+      Result:= AOther.FWants(1);
+    end;
+    function TUser.ViaMethod: Boolean;
+    begin
+      Result:= Plain(1);
+    end;
+    function TUser.ViaUnknown: Boolean;
+    begin
+      Result:= Lost(1);
+    end;
+    end.
+    ''';
+
+function CallRows(AFx: TC4Fx; const ADb, ARoutine, AName: string): string;
+begin
+  Result:= string.Join(' ', TT2f.Col0(AFx, ADb,
+    'select r.kind || '':'' || ifnull(r.access_mode, '''') || '':'' || (select count(*) from call_edges c where c.ref_id = r.id) ' +
+    'from refs r join symbols e on e.id = r.enclosing_symbol_id where e.qualified_name = ''FxUser.' + ARoutine +
+    ''' and r.name_text = ''' + AName + ''' order by r.kind'));
+end;
+
+procedure ReadCalls(ARec: TC4Rec; AFx: TC4Fx; const ADb: string);
+begin
+  for var I: Integer:= Low(CT_CALLS) to High(CT_CALLS) do
+  begin
+    var Got: string:= CallRows(AFx, ADb, CT_CALLS[I][1], CT_CALLS[I][2]);
+    ARec.Add(CT_CALLS[I][0], Got = CT_CALLS[I][3], Got);
+  end;
+end;
+
 procedure ReadEffects(ARec: TC4Rec; AFx: TC4Fx; const ADb: string);
 begin
   for var I: Integer:= Low(CT_EFFECTS) to High(CT_EFFECTS) do
@@ -705,6 +825,8 @@ begin
   for var I: Integer:= Low(CT_EFFECTS) to High(CT_EFFECTS) do Result:= Result + ['effect_' + CT_EFFECTS[I][0]];
   for var I: Integer:= Low(CT_LEAST) to High(CT_LEAST) do Result:= Result + ['least_' + CT_LEAST[I][0]];
   for var I: Integer:= Low(CT_BINDS) to High(CT_BINDS) do Result:= Result + [CT_BINDS[I][0]];
+  for var I: Integer:= Low(CT_CALLS) to High(CT_CALLS) do Result:= Result + [CT_CALLS[I][0]];
+  Result:= Result + ['call_field_now_method'];
 end;
 
 procedure TDLTV270extr27StoredFactsTest.SetupFixture;
@@ -717,12 +839,19 @@ begin
     Fx.Put('src\FxTypes.pas', CT_TYPES_UNIT);
     Fx.Put('src\FxAlias.pas', CT_ALIAS_UNIT);
     Fx.Put('src\FxUse.pas', CT_USE_UNIT);
+    Fx.Put('src\FxBase.pas', CT_BASE_UNIT);
+    Fx.Put('src\FxUser.pas', CT_USER_UNIT);
     var Db: string:= Fx.P('fx.sqlite');
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep', '--library-db', 'none']);
     FRec.Add('indexed', R.Code = 0, 'exit=' + IntToStr(R.Code));
     ReadEffects(FRec, Fx, Db);
     ReadLeast(FRec, Fx, Db);
     ReadBinds(FRec, Fx, Db);
+    ReadCalls(FRec, Fx, Db);
+    Fx.Put('src\FxBase.pas', CT_BASE_LATER);
+    R:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep', '--library-db', 'none']);
+    var Later: string:= CallRows(Fx, Db, 'TUser.ViaField', 'FWants');
+    FRec.Add('call_field_now_method', (R.Code = 0) and (Later = 'call::1'), Later);
   finally
     Fx.Free;
   end;
