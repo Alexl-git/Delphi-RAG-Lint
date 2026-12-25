@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV260IntOrmAllTypes.ControlThirtyOneTypes
+TDLV260IntOrmAllTypes.CurrentForm
+TDLV260IntOrmAllTypes.LegacyForm
+TDLV260IntOrmImport.BoundDurationSurvivesImport
+TDLV260IntOrmImport.BoundInstantSurvivesImport
+TDLV260IntOrmImport.ControlNoDomainNoWarning
+TDLV260IntOrmImport.MisfitDomainIsClearedAndNamed
+TDLV260IntOrmUnits.BoundDateKeepsTheValueForm
+TDLV260IntOrmUnits.CopyInAWithBlockIsNoReset
+TDLV260IntOrmUnits.KeptRegionNamesTheDomainOption
+TDLV260IntOrmUnits.RefreshWarnsAboutABoundDomain

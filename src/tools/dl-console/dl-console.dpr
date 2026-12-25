@@ -9,6 +9,8 @@ program dl_console;
   instead of the one beside the engine, addresses of the "?" buttons written to a file instead of opening a browser).
   --open-with "<cmd FILE LINE>" (FILE and LINE written as placeholders in curly braces) is the editor a double click on a row of a --json list opens (default: the shells open verb, no line);
   --open-log <file> appends file:line there instead (GUI tests).
+  --show "<drag-lint command>" runs a command that only reads and shows its answer in the right tab (DRagLint.Console.Show);
+  --view-host <drag-lint-view.exe> takes that chart viewer instead of the one beside the console or the engine.
   --test-names marks every control with the window property 'dl:<name>' for the GUI tests; it also turns the EurekaLog
   error dialog off (the report is written, the process ends with exit code 3).
   Error reports (EurekaLog, DRagLint.Console.ErrorReport): %LOCALAPPDATA%\drag-lint\logs\dl-console-<yyyymmdd>.el, or the folder of
@@ -21,6 +23,7 @@ program dl_console;
   It is NOT called dl-console.res: msbuild writes a file of that name itself on every build. }
 
 uses
+  DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
   {$IFDEF DL_EUREKALOG}
   EMemLeaks,
   EResLeaks,
@@ -33,6 +36,7 @@ uses
   {$ENDIF DL_EUREKALOG}
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
+  DRagLint.Core.Encoding in '..\..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.ThreadJoin in '..\..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.OutputEncoding in '..\..\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
@@ -65,12 +69,54 @@ uses
   DRagLint.Console.ParamForm in 'DRagLint.Console.ParamForm.pas' {DLParamForm: TFrame},
   DRagLint.Console.RunPanel in 'DRagLint.Console.RunPanel.pas' {DLRunPanel: TFrame},
   DRagLint.Console.Results in 'DRagLint.Console.Results.pas',
+  DRagLint.Charts.DocInsight in '..\..\charts\DRagLint.Charts.DocInsight.pas',
+  DragLint.Plugin.CmdQuote in '..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas',
+  DragLint.Plugin.ThemeHook in '..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DragLint.Plugin.OpenSourcePath in '..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas',
+  DragLint.Plugin.ReportText in '..\..\delphi-plugin\DragLint.Plugin.ReportText.pas',
+  DragLint.Plugin.ChartHost in '..\..\delphi-plugin\DragLint.Plugin.ChartHost.pas',
+  DragLint.Plugin.ChartView in '..\..\delphi-plugin\DragLint.Plugin.ChartView.pas',
   DRagLint.Console.OpenAt in 'DRagLint.Console.OpenAt.pas',
-  DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm};
+  DRagLint.Console.Show in 'DRagLint.Console.Show.pas',
+  DRagLint.Console.ChartsTab in 'DRagLint.Console.ChartsTab.pas',
+  DRagLint.Console.Question in 'DRagLint.Console.Question.pas',
+  DRagLint.Console.FileFacts in 'DRagLint.Console.FileFacts.pas',
+  DRagLint.Console.RowView in 'DRagLint.Console.RowView.pas',
+  DRagLint.Console.FileTab in 'DRagLint.Console.FileTab.pas',
+  DRagLint.Console.Handover in 'DRagLint.Console.Handover.pas',
+  DRagLint.Console.IndexWatch in 'DRagLint.Console.IndexWatch.pas',
+  DRagLint.Console.Editors in 'DRagLint.Console.Editors.pas',
+  DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm},
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas';
 
 {$R 'dl-console-app.res'}
 
+const
+  { the second line of ValueSwitches from '--file' on: start at the cursor of another editor }
+  VALUE_SWITCHES: array[0..13] of string = ('--engine', '--project', '--state', '--save-to', '--commands', '--url-log',
+    '--open-log', '--open-with', '--show', '--view-host', '--error-log-dir', '--file', '--line', '--word');
 begin
+  var Spec: TDLCmdSpec;
+  Spec.Tool := 'dl-console';
+  Spec.ValueSwitches := ['--column'];
+  for var S: string in VALUE_SWITCHES do
+    Spec.ValueSwitches := Spec.ValueSwitches + [S];
+  Spec.FlagSwitches := ['--test-names', '--test-raise', '--new-window'];
+  Spec.Help := 'Usage: dl-console [--project <App.dproj>] [--engine <drag-lint.exe>] [--show "<command>"]' + sLineBreak +
+    'A window for every drag-lint command.' + sLineBreak +
+    '  --state <file>    where the window keeps its history' + sLineBreak +
+    '  --save-to <file>  the file "Save" writes without asking' + sLineBreak +
+    '  --open-with <cmd> editor for a double-clicked row, e.g. "code -g {file}:{line}"' + sLineBreak +
+    '  --view-host <exe> the chart viewer';
+  var Code: Integer;
+  if HandleCmdLine(Spec, Code) then
+  begin
+    ExitCode := Code;
+    Exit;
+  end;
+  if HandOverToOpenWindow then
+    Exit; { the open window shows it }
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the first form }

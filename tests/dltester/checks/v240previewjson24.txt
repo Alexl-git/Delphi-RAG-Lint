@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240previewjson24Test.ApplyCmdSwapsTheFlag
+TDLV240previewjson24Test.PossibleFixIsANoteWithItsTier
+TDLV240previewjson24Test.PreviewHunkIsTheCertainEditOnly
+TDLV240previewjson24Test.PreviewIsRefactorPreviewDocument
+TDLV240previewjson24Test.PreviewNeedsFix
+TDLV240previewjson24Test.PreviewRefusesApply
+TDLV240previewjson24Test.PreviewWritesNothing
+TDLV240previewjson24Test.WithFixerProofRunsTheEngine

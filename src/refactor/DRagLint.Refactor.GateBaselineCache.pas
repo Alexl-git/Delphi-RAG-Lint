@@ -326,7 +326,7 @@ begin
       Items.AddElement(O);
     end;
     try
-      if not ForceDirectories(ExtractFilePath(pCacheFile)) then Exit;
+      if not TryCreateFolder(ExtractFilePath(pCacheFile)) then Exit;
       var Tmp:= pCacheFile + '.' + IntToStr(GetCurrentProcessId) + '.tmp';
       TFile.WriteAllText(Tmp, Root.ToJSON, TEncoding.UTF8);
       System.SysUtils.DeleteFile(pCacheFile);  // an absent entry is the normal case; the move below reports a real failure

@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV270NewRuleATest.DefaultState
+	.field
+	.override
+	.reset
+TDLTV270NewRuleATest.EqualFieldsAreOneFinding
+TDLTV270NewRuleATest.FieldNeverReadHitLinesOnly
+@TDLTV270NewRuleATest.OldIndexSaysSo
+	.field
+	.reset
+TDLTV270NewRuleATest.OverrideDefaultHitLinesOnly
+TDLTV270NewRuleATest.OverrideDefaultReadsTheLibrary
+TDLTV270NewRuleATest.ResetMessageNamesTheField
+TDLTV270NewRuleATest.ResetMissesHitLinesOnly
+TDLTV270NewRuleATest.WithoutIndexSaysSo

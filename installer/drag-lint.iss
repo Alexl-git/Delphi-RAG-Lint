@@ -59,6 +59,12 @@
 #ifndef VcRedistDir
   #error VcRedistDir is not defined -- build with installer\Build-Installer.ps1
 #endif
+#ifndef Vsix
+  #error Vsix is not defined -- build with installer\Build-Installer.ps1
+#endif
+#ifndef WebView2Setup
+  #error WebView2Setup is not defined -- build with installer\Build-Installer.ps1
+#endif
 
 ; INSTALLED LAYOUT V2, phase 4 (docs\superpowers\specs\2026-11-06-installed-layout-v2.md).
 ; ON by default since 2.1 (phase 5: the engine default is v2 too, DRAGLINT_LAYOUT=v1 is the way back):
@@ -76,12 +82,15 @@
 #define PlugKey "Software\drag-lint\DelphiPlugin"
 #define InstKey "Software\drag-lint\Installer"
 #define YadfKey "Software\YADF"
+; the name of the engine hold setup and uninstall place (ide-release --owner): ending it never ends another owner's
+#define HoldOwner "drag-lint-setup"
 
 [Setup]
 AppId={{6E0A3C52-3D7B-4C1E-9B0D-7F2A4D8E5C11}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
+AppComments=Code intelligence for Delphi: explains, checks, documents and refactors your projects.
 VersionInfoVersion={#NumericVersion}
 VersionInfoProductVersion={#NumericVersion}
 VersionInfoTextVersion={#AppVersion}
@@ -110,19 +119,23 @@ RestartApplications=no
 
 [Types]
 Name: "full";   Description: "Full installation"
+Name: "norad";  Description: "No RAD Studio 13 (Delphi 5 to 12, VS Code, AI tools)"
 Name: "custom"; Description: "Custom installation"; Flags: iscustom
 
 [Components]
-Name: "core";      Description: "drag-lint engine, rules and tools"; Types: full custom; Flags: fixed
-Name: "convrules"; Description: "ConvRulesEditor (conversion rules editor)"; Types: full
-Name: "console";   Description: "DL Console (a window for every drag-lint command; Start menu entry)"; Types: full
-Name: "graph";     Description: "drag-lint-graph (call-graph tool)";          Types: full
-Name: "graphviz";  Description: "Graphviz dot (needed by the charts)";        Types: full
+Name: "core";      Description: "drag-lint engine, rules and tools"; Types: full norad custom; Flags: fixed
+Name: "convrules"; Description: "ConvRulesEditor (conversion rules editor)"; Types: full norad
+Name: "console";   Description: "DL Console (a window for every drag-lint command; Start menu entry)"; Types: full norad
+Name: "graph";     Description: "drag-lint-graph (call-graph tool)";          Types: full norad
+Name: "graphviz";  Description: "Graphviz dot (needed by the charts)";        Types: full norad
 Name: "plugin32";  Description: "IDE plugin for RAD Studio 13 (32-bit IDE)";  Types: full
 Name: "plugin64";  Description: "IDE plugin for RAD Studio 13 (64-bit IDE)";  Types: full
-Name: "yadf";      Description: "YADF formatter (YADF.exe + YADFSetup.exe)";  Types: full
+Name: "yadf";      Description: "YADF formatter (YADF.exe + YADFSetup.exe)";  Types: full norad
 Name: "yadfot32";  Description: "YADF IDE plugin (32-bit IDE)";               Types: full
 Name: "yadfot64";  Description: "YADF IDE plugin (64-bit IDE)";               Types: full
+
+Name: "vscode";    Description: "VS Code extension (installed when VS Code is found, else left as a .vsix file)"; Types: full norad
+Name: "webview2";  Description: "Microsoft Edge WebView2 Runtime for the chart window (only if missing; downloads from Microsoft)"; Types: full norad
 
 [Tasks]
 Name: "protocol"; Description: "Register draglint:// links (click a chart node to open the source in the IDE)"; Components: core
@@ -134,6 +147,9 @@ Name: "mcp";      Description: "Register drag-lint as an MCP server for Claude C
 ; folder may hold the user's own rules. DLT.T4e4.ReleasePackPayloadGuard names a missing line.
 Type: files; Name: "{app}\bin\rules\type-alias-not-distinct.json"
 Type: files; Name: "{app}\bin\rules\type-alias-not-distinct.scm"
+; compiled in since 1.56; the setups of 1.38 to 1.55 installed these two
+Type: files; Name: "{app}\bin\rules\fresh-instance-as-argument.json"
+Type: files; Name: "{app}\bin\rules\fresh-instance-as-argument.scm"
 
 [Files]
 ; ---- core: the engine and what it loads at start-up -------------------------
@@ -218,6 +234,10 @@ Source: "{#YadfDir}\Demo\Sample.pas"; DestDir: "{app}\yadf\x64\Demo"; Components
 ; ---- licences ---------------------------------------------------------------
 Source: "{#RepoRoot}\installer\licenses\*.txt"; DestDir: "{app}\licenses"; Components: core; Flags: ignoreversion
 Source: "{#YadfDir}\LICENSE"; DestDir: "{app}\licenses"; DestName: "YADF-LICENSE.txt"; Components: yadf; Flags: ignoreversion
+Source: "{#Vsix}"; DestDir: "{app}\vscode"; DestName: "drag-lint.vsix"; Components: vscode; Flags: ignoreversion
+; Microsoft's Evergreen Bootstrapper (signature checked by Build-Installer.ps1). Run only when no runtime is
+; there and the component is ticked: it downloads the runtime from Microsoft.
+Source: "{#WebView2Setup}"; DestDir: "{tmp}"; Components: webview2; Check: not HaveWebView2; Flags: deleteafterinstall
 
 [Icons]
 ; Start menu: Start > drag-lint > DL Console (DefaultGroupName; the group is removed with the last entry on uninstall)
@@ -244,6 +264,8 @@ Filename: "{app}\bin\drag-lint.exe"; Parameters: "manifest migrate --apply"; Sta
 Filename: "{app}\bin\drag-lint.exe"; Parameters: "protocol register --handler ""{app}\bin\drag-lint-open.exe"" --force"; StatusMsg: "Registering draglint:// ..."; Tasks: protocol; Check: RegisterProtocol; Flags: runhidden runasoriginaluser waituntilterminated
 Filename: "{app}\bin\drag-lint.exe"; Parameters: "mcp-config --all --engine ""{app}\bin\drag-lint.exe"""; StatusMsg: "Registering the MCP server ..."; Tasks: mcp; Flags: runhidden runasoriginaluser waituntilterminated
 Filename: "{app}\yadf\YADFSetup.exe"; Description: "Open YADFSetup to choose formatting settings"; Components: yadf; Flags: postinstall nowait skipifsilent unchecked runasoriginaluser
+
+Filename: "{tmp}\MicrosoftEdgeWebview2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "Installing the Microsoft Edge WebView2 Runtime (download from Microsoft) ..."; Components: webview2; Check: not HaveWebView2; Flags: waituntilterminated
 
 [UninstallRun]
 Filename: "{app}\bin\drag-lint.exe"; Parameters: "protocol unregister"; RunOnceId: "UnregisterProtocol"; Check: WeRegisteredProtocol; Flags: runhidden waituntilterminated
@@ -397,10 +419,100 @@ begin
   WizardForm.ComponentsList.ItemCaption[I]:= WizardForm.ComponentsList.ItemCaption[I] + ' -- ' + Why;
 end;
 
+{ ---- optional foreign parts ---------------------------------------------- }
+
+const
+  WebView2Client = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+
+function WebView2Version(Root: Integer; const Key: string): Boolean;
+var
+  Pv: string;
+begin
+  Result:= RegQueryStringValue(Root, Key, 'pv', Pv) and (Pv <> '') and (Pv <> '0.0.0.0');
+end;
+
+{ The two places Microsoft names for the Evergreen runtime (per machine, per user). }
+function HaveWebView2: Boolean;
+begin
+  Result:= WebView2Version(HKLM32, 'SOFTWARE\' + WebView2Client) or WebView2Version(HKCU, 'Software\' + WebView2Client);
+end;
+
+{ code.cmd of a user or a machine install of VS Code, '' when neither is there. }
+function VsCodeCmd: string;
+begin
+  Result:= ExpandConstant('{localappdata}\Programs\Microsoft VS Code\bin\code.cmd');
+  if FileExists(Result) then Exit;
+  Result:= ExpandConstant('{commonpf64}\Microsoft VS Code\bin\code.cmd');
+  if not FileExists(Result) then Result:= '';
+end;
+
+{ Parts drag-lint can use but the setup may not or does not install: named with the official page when missing. }
+function MissingParts(const NewLine: string): string;
+var
+  Dir: string;
+begin
+  Result:= '';
+  if not (FileExists(ExpandConstant('{sys}\fbclient.dll')) or RegKeyExists(HKLM64, 'SOFTWARE\Firebird Project\Firebird Server\Instances')) then
+    Result:= Result + '  Firebird client (only to read a live Firebird database): https://firebirdsql.org/en/server-packages/' + NewLine;
+  if not RegQueryStringValue(HKLM32, 'SOFTWARE\Borland\Database Engine', 'DLLPATH', Dir) then
+    Result:= Result + '  Borland Database Engine (only to read Paradox tables): from Embarcadero, with your RAD Studio licence' + NewLine;
+  if not RegKeyExists(HKLM64, 'SOFTWARE\GitForWindows') then
+    Result:= Result + '  Git (only for change history of a Git project): https://git-scm.com/download/win' + NewLine;
+  if Result <> '' then
+    Result:= 'Optional parts not found on this computer (not installed by this setup):' + NewLine + Result;
+end;
+
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo,
+  MemoGroupInfo, MemoTasksInfo: String): String;
+begin
+  Result:= MemoDirInfo + NewLine + NewLine + MemoTypeInfo + NewLine + NewLine + MemoComponentsInfo;
+  if MemoTasksInfo <> '' then Result:= Result + NewLine + NewLine + MemoTasksInfo;
+  Result:= Result + NewLine + NewLine + MissingParts(NewLine);
+end;
+
+{ First install on a machine without RAD Studio 13: preselect the matching type. A choice made before, or on
+  the command line, is never overridden. The index is the order of [Types]. }
+procedure InitializeWizard;
+begin
+  if Have32BitIde or Have64BitIde then Exit;
+  if (ExpandConstant('{param:TYPE}') <> '') or (ExpandConstant('{param:COMPONENTS}') <> '') then Exit;
+  if RegKeyExists(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' + ExpandConstant('{#emit SetupSetting("AppId")}') + '_is1') then Exit;
+  WizardForm.TypesCombo.ItemIndex:= 1;
+  WizardForm.TypesCombo.OnChange(WizardForm.TypesCombo);
+end;
+
+procedure InstallVsCodeExtension;
+var
+  Code, Vsix: string;
+  R: Integer;
+begin
+  Vsix:= ExpandConstant('{app}\vscode\drag-lint.vsix');
+  Code:= VsCodeCmd;
+  R:= -1;
+  if (Code <> '') and ExecAsOriginalUser(ExpandConstant('{cmd}'), '/c ""' + Code + '" --install-extension "' + Vsix + '""',
+    '', SW_HIDE, ewWaitUntilTerminated, R) and (R = 0) then
+  begin
+    RegWriteStringValue(HKCU, '{#InstKey}', 'VsCodeExtension', ExpandConstant('{app}'));
+    Exit;
+  end;
+  SuppressibleMsgBox('The VS Code extension was not installed (VS Code not found, or it reported an error).' + #13#10 +
+    'It is at ' + Vsix + #13#10 + 'In VS Code run "Extensions: Install from VSIX..." and pick that file.' + #13#10 +
+    'VS Code: https://code.visualstudio.com/download', mbInformation, MB_OK, IDOK);
+end;
+
+{ The VS Code extension reads this when its configured engine is not there. }
+procedure WriteInstalledEngine;
+begin
+  ForceDirectories(ExpandConstant('{localappdata}\drag-lint'));
+  SaveStringsToUTF8File(ExpandConstant('{localappdata}\drag-lint\installed-engine'), [ExpandConstant('{app}\bin\drag-lint.exe')], False);
+end;
+
 procedure CurPageChanged(CurPageID: Integer);
 begin
   if CurPageID = wpSelectComponents then
   begin
+    if HaveWebView2 then
+      DisableComponent('Microsoft Edge WebView2', 'already installed');
     if not Have32BitIde then
     begin
       DisableComponent('IDE plugin for RAD Studio 13 (32-bit', 'RAD Studio 13 not found');
@@ -450,7 +562,29 @@ end;
   installed engine older than 2.6 knows no --exe-dir, and the request on the channel is the
   one it already answers. It needs only the files extracted below. Whatever does not comply
   is left to CloseApplications (Restart Manager), the last resort. A missing old engine, or
-  one older than the channel, is simply a no-op. NEVER an unscoped stop here. }
+  one older than the channel, is simply a no-op. NEVER an unscoped stop here.
+  The hold is the setup's own (--owner): DeinitializeSetup ends it, also after a cancel or a failure. }
+var
+  HoldPlaced: Boolean;
+
+{ Ends the hold setup or uninstall placed; other owners' holds stay. A process that dies without
+  coming here leaves a hold that lapses by itself (900 s). }
+procedure ReleaseHold;
+var
+  Engine: String;
+  Rc: Integer;
+begin
+  if not HoldPlaced then Exit;
+  Engine:= ExpandConstant('{tmp}\drag-lint.exe');
+  if Exec(Engine, 'ide-release --resume --owner {#HoldOwner}', '', SW_HIDE, ewWaitUntilTerminated, Rc) then
+  begin
+    HoldPlaced:= False;
+    Log('engine hold ended, exit code ' + IntToStr(Rc));
+  end
+  else
+    Log('the engine hold could not be ended, it lapses by itself: ' + SysErrorMessage(Rc));
+end;
+
 procedure StopRunningEngines;
 var
   Old: String;
@@ -458,13 +592,14 @@ var
 begin
   Old:= ExpandConstant('{app}\bin\drag-lint.exe');
   if not FileExists(Old) then Exit;
-  Exec(Old, 'ide-release --seconds 900', '', SW_HIDE, ewWaitUntilTerminated, Rc);
   try
     ExtractTemporaryFile('drag-lint.exe');
     ExtractTemporaryFile('tree-sitter.dll');
     ExtractTemporaryFile('tree-sitter-delphi13.dll');
     ExtractTemporaryFile('tree-sitter-dfm.dll');
     ExtractTemporaryFile('vcruntime140.dll');
+    HoldPlaced:= Exec(ExpandConstant('{tmp}\drag-lint.exe'), 'ide-release --seconds 900 --owner {#HoldOwner}', '',
+      SW_HIDE, ewWaitUntilTerminated, Rc);
     if not Exec(ExpandConstant('{tmp}\drag-lint.exe'), 'stop-now --exe-dir "' + ExpandConstant('{app}\bin') + '" --wait 30',
       '', SW_HIDE, ewWaitUntilTerminated, Rc) then
       Log('stop-now could not be started: ' + SysErrorMessage(Rc))
@@ -481,6 +616,12 @@ begin
   if (WizardIsComponentSelected('plugin32') or WizardIsComponentSelected('plugin64') or
       WizardIsComponentSelected('yadfot32') or WizardIsComponentSelected('yadfot64')) and IdeRunning then
     Result:= 'RAD Studio is running. Close it first: it keeps the plugin BPL loaded and locked.';
+end;
+
+{ Called by Inno on every way out of setup: finished, cancelled or failed. }
+procedure DeinitializeSetup;
+begin
+  ReleaseHold;
 end;
 
 { ---- settings that point at us (ask before replacing someone else's) ----- }
@@ -510,6 +651,11 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep <> ssPostInstall then Exit;
+  WriteInstalledEngine;
+  if WizardIsComponentSelected('vscode') then InstallVsCodeExtension;
+  if not HaveWebView2 then
+    SuppressibleMsgBox('The Microsoft Edge WebView2 Runtime is not installed, so the chart window cannot open.' + #13#10 +
+      'https://developer.microsoft.com/microsoft-edge/webview2/', mbInformation, MB_OK, IDOK);
   if (WizardIsComponentSelected('plugin32') and InstallPlugin32) or (WizardIsComponentSelected('plugin64') and InstallPlugin64) then
     ClaimPathSetting('{#PlugKey}', 'ExePath', ExpandConstant('{app}\bin\drag-lint.exe'),
       'The drag-lint IDE plugin''s engine setting', 'PluginExePath');
@@ -555,14 +701,85 @@ begin
   ReleaseBook('convrules\vendor\FireDAC_Rename_Units.rules', '{#GetSHA256OfFile(Books + "\vendor\FireDAC_Rename_Units.rules")}');
 end;
 
+{ Asks the engines running from this install's bin folder to stand down, before any file is removed. The
+  request comes from a copy in the temporary folder, which also ends the hold after the files are gone. }
+procedure StopInstalledEngines;
+var
+  Names: array[0..4] of String;
+  I, Rc: Integer;
+  Engine: String;
+begin
+  Names[0]:= 'drag-lint.exe';
+  Names[1]:= 'tree-sitter.dll';
+  Names[2]:= 'tree-sitter-delphi13.dll';
+  Names[3]:= 'tree-sitter-dfm.dll';
+  Names[4]:= 'vcruntime140.dll';
+  Engine:= ExpandConstant('{tmp}\drag-lint.exe');
+  for I:= 0 to 4 do
+    if not CopyFile(ExpandConstant('{app}\bin\') + Names[I], ExpandConstant('{tmp}\') + Names[I], False) then
+      Log('could not copy ' + Names[I] + ' to the temporary folder');
+  if not FileExists(Engine) then Exit;
+  HoldPlaced:= Exec(Engine, 'ide-release --seconds 900 --owner {#HoldOwner}', '', SW_HIDE, ewWaitUntilTerminated, Rc);
+  if Exec(Engine, 'stop-now --exe-dir "' + ExpandConstant('{app}\bin') + '" --wait 30', '', SW_HIDE, ewWaitUntilTerminated, Rc) then
+    Log('stop-now ended with exit code ' + IntToStr(Rc))
+  else
+    Log('stop-now could not be started: ' + SysErrorMessage(Rc));
+end;
+
+{ The programs whose exe lies under Dir, one "name (pid n)" line each; empty when none, or when Windows
+  cannot be asked. It also sees what stop-now cannot reach: serve (MCP), the editor, the console. }
+function ProcessesFrom(const Dir: string): string;
+var
+  Wmi, Svc, Procs, Proc: Variant;
+  Like: String;
+  I: Integer;
+begin
+  Result:= '';
+  Like:= AddBackslash(Dir);
+  StringChangeEx(Like, '[', '[[]', True);
+  StringChangeEx(Like, '\', '\\', True);
+  StringChangeEx(Like, '''', '\''', True);
+  try
+    Wmi:= CreateOleObject('WbemScripting.SWbemLocator');
+    Svc:= Wmi.ConnectServer('.', 'root\CIMV2');
+    Procs:= Svc.ExecQuery('SELECT Name, ProcessId FROM Win32_Process WHERE ExecutablePath LIKE ''' + Like + '%''');
+    for I:= 0 to Procs.Count - 1 do
+    begin
+      Proc:= Procs.ItemIndex(I);
+      Result:= Result + Proc.Name + ' (pid ' + IntToStr(Proc.ProcessId) + ')' + #13#10;
+    end;
+  except
+    Log('the running programs could not be listed: ' + GetExceptionMessage);
+  end;
+end;
+
+{ Returning False here removes nothing: better than a folder that is left half full. }
 function InitializeUninstall: Boolean;
+var
+  Left: String;
 begin
   Result:= True;
   if IdeRunning then
   begin
-    MsgBox('RAD Studio is running. Close it first: it keeps the plugin BPL loaded and locked.', mbError, MB_OK);
+    SuppressibleMsgBox('RAD Studio is running. Close it first: it keeps the plugin BPL loaded and locked.', mbError, MB_OK, IDOK);
+    Result:= False;
+    Exit;
+  end;
+  StopInstalledEngines;
+  Left:= ProcessesFrom(ExpandConstant('{app}\bin'));
+  if Left <> '' then
+  begin
+    Log('uninstall refused, still running from this install: ' + Left);
+    SuppressibleMsgBox('These programs still run from this installation and could not be stopped:' + #13#10#13#10 +
+      Left + #13#10 + 'Close them and run uninstall again. Nothing was removed.', mbError, MB_OK, IDOK);
+    ReleaseHold;
     Result:= False;
   end;
+end;
+
+procedure DeinitializeUninstall;
+begin
+  ReleaseHold;
 end;
 
 function WeRegisteredProtocol: Boolean;
@@ -584,9 +801,31 @@ begin
   RegDeleteValue(HKCU, '{#InstKey}', Marker);
 end;
 
+{ Undo what InstallVsCodeExtension and WriteInstalledEngine did, only where it was this install. }
+procedure ReleaseVsCode;
+var
+  By, Code: string;
+  Engine: TArrayOfString;
+  R: Integer;
+  Marker: string;
+begin
+  if RegQueryStringValue(HKCU, '{#InstKey}', 'VsCodeExtension', By) and (CompareText(By, ExpandConstant('{app}')) = 0) then
+  begin
+    Code:= VsCodeCmd;
+    if Code <> '' then
+      Exec(ExpandConstant('{cmd}'), '/c ""' + Code + '" --uninstall-extension drag-lint.drag-lint"', '', SW_HIDE, ewWaitUntilTerminated, R);
+    RegDeleteValue(HKCU, '{#InstKey}', 'VsCodeExtension');
+  end;
+  Marker:= ExpandConstant('{localappdata}\drag-lint\installed-engine');
+  if LoadStringsFromFile(Marker, Engine) and (GetArrayLength(Engine) > 0) and
+     (Pos(Lowercase(ExpandConstant('{app}\')), Lowercase(Engine[0])) > 0) then
+    DeleteFile(Marker);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then ReleaseBooks;
+  if CurUninstallStep = usUninstall then ReleaseVsCode;
   if CurUninstallStep <> usPostUninstall then Exit;
   ReleasePathSetting('{#PlugKey}', 'ExePath', 'PluginExePath');
   ReleasePathSetting('{#YadfKey}', 'ExePath', 'YadfExePath');

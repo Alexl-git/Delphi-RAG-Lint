@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260ifacecycleqname26CycleTest.V260ifacecycleqname26Check
+	.chain: a chain that does not close is silent
+	.decoy: a same-named interface of an unused unit adds no pair
+	.dup_class: TLink of uDupA and TLink of uDupB each report their pair
+	.index exits 0
+	.pair_and_ring: a pair and the ring that shares its edge are two findings
+	.pair_ctl: the pair message and place are unchanged
+	.quad_units: a ring of four over two units is reported once
+	.tri: a ring of three is reported once, at the lowest name, in holding order
+	.tri_weak: one [weak] field opens the ring
+	.twin_units: two units with the same class and interface names report one pair each, none across

@@ -82,6 +82,7 @@ implementation
 uses
   System.Math
   , System.RegularExpressions
+  , DRagLint.Core.TextBlocks
   ;
 
 const
@@ -105,7 +106,8 @@ var
 begin
   N:= Length(ASrc);
   SetLength(Buf, N);
-  for I:= 0 to N - 1 do Buf[I]:= ASrc[I + 1];
+  var Src: string:= HideTextBlocks(ASrc);
+  for I:= 0 to N - 1 do Buf[I]:= Src[I + 1];
   I:= 0;
   while I < N do
   begin

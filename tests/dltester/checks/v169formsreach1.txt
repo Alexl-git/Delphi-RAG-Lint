@@ -1,0 +1,39 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV169FormsReach1ProofTest.T1FormsReachCheck
+	.--unproved file header
+	.--unproved lists no form (every launch proved)
+	.5 data rows
+	.compare reads the extended header as a forms CSV
+	.dispatch-forms: 4 data rows
+	.dpr reader skips commented-out CreateForm statements
+	.existing columns unchanged: frmDirect How to open
+	.existing columns unchanged: frmMeta Confidence
+	.footer stays in the Notes column
+	.forms-csv --unproved exits 0
+	.forms-csv dispatch-forms exits 0
+	.frmA (interface dispatch) is UNPROVED with a dispatch reason
+	.frmAuto has no unproved reason
+	.frmAuto is PROVED
+	.frmAuto is reached from frmMain, not taken as the root
+	.frmAuto proved path names its evidence
+	.frmC (class literal hand-over) is PROVED
+	.frmD (class literal through a local) is PROVED
+	.frmDirect has no unproved reason
+	.frmDirect is PROVED
+	.frmDirect proved path names its evidence
+	.frmMain has no unproved reason
+	.frmMain is PROVED
+	.frmMain of dispatch-forms is PROVED by its CreateForm
+	.frmMain proved path names its evidence
+	.frmMeta has no unproved reason
+	.frmMeta is PROVED
+	.frmMeta proved path names its evidence
+	.frmReport has no unproved reason
+	.frmReport is PROVED
+	.frmReport proved path names its evidence
+	.header keeps the 14 columns and appends the 3 proof columns
+	.index dispatch-forms exits 0
+	.index forms-reach exits 0
+	.root auto-detected as the first CreateForm (frmMain is the main form)
+	.stderr summary counts 5 proved, 0 unproved

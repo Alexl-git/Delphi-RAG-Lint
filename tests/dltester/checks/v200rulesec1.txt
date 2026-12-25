@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV200Rulesec1Test.ExposureNamesCwe
+	.Exception
+	.File
+	.Log
+@TDLV200Rulesec1Test.MarkedLines
+	.Exposure
+	.SqlMacro
+	.UrlAndHeader
+TDLV200Rulesec1Test.MessageHidesTheValue

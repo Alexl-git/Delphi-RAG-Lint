@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240clibugs24eCliTest.Find_Controls_UnfilteredListsAll_UnknownNameNone
+TDLV240clibugs24eCliTest.Find_DocContains_Kind_Narrows
+TDLV240clibugs24eCliTest.Find_DocTag_Name_Narrows
+TDLV240clibugs24eCliTest.ReasonUnreviewed_BadPin_FallsBackToSystemDate
+TDLV240clibugs24eCliTest.ReasonUnreviewed_PinnedToday_IsDeterministic

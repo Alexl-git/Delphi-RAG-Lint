@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210F07RefactorMenuOrderTest.FieldToPropertyPreviewKeepsBufferOnCancel
+TDLV210F07RefactorMenuOrderTest.OldEnumHelperItemRetiredAndNewOneVisible
+TDLV210F07RefactorMenuOrderTest.OldSafeDeleteItemStaysRetired
+TDLV210F07RefactorMenuOrderTest.OrderCheckRejectsAWrongOrder
+TDLV210F07RefactorMenuOrderTest.RefactorAfterCaptionsAreAChain
+TDLV210F07RefactorMenuOrderTest.RefactorSubmenuFollowsOwnerOrder

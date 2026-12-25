@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLExplorerWikiTest.EveryLinkLeadsSomewhere
+TDLExplorerWikiTest.ExitCodes
+TDLExplorerWikiTest.ForeignAreasFolderIsKept
+TDLExplorerWikiTest.MapAndPagesLinkBothWays
+TDLExplorerWikiTest.NumbersAreMeasured
+TDLExplorerWikiTest.OverviewAndAreaPages
+TDLExplorerWikiTest.PlainSiteAndWikiTakeTurns
+TDLExplorerWikiTest.SecondRunWritesChangedFilesOnly
+TDLExplorerWikiTest.TextsAreEscaped
+TDLExplorerWikiTest.UnitPageShowsHeaderComment

@@ -1,0 +1,55 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV250FpFix255Test.V250FpFix255Check
+	.ctl ip7 FileVer is a version: 0
+	.ctl pt2 Open(SELECT .. + T) is SQL: 0
+	.ctl sc10 only constants: 0
+	.ctl sc11 literals and constants: 0
+	.ctl sc12 every part sanitised: 0
+	.ctl sc15 a number first, then a project quoting call: 0
+	.ctl sc9 only literals: 0
+	.ctl sf4 Format: constants, literals and quoted parts only: 0
+	.fix cs1 notes prose SERVER=not walked: ..: 0
+	.fix cs2 Server=LOCALHOST in a DUnitX test unit: 0
+	.fix hc1 const KEY_SECRET = 'password' names a JSON key: 0
+	.fix ip1 loopback 127.0.0.1 is no host: 0
+	.fix ip2 assignment to FileVersion is a version, not an address: 0
+	.fix ip3 argument of CheckVersion(..) is a version: 0
+	.fix lk1 LIKE '%.pas' is an extension suffix filter: 0
+	.fix np1 CreateNamedPipe(.., nil) in a DUnitX test unit: 0
+	.fix pw1 empty Password beside OSAuthent = Yes (trusted login): 0
+	.fix rs1 RandSeed in a DUnitX test unit: 0
+	.fix sc1 ALL_CAPS named constant spliced into SQL: 0
+	.fix ts1 identifier through the quote-doubling QuoteRepoIdent is not tainted SQL: 0
+	.fix ts3 Format(%d) of the CLI argument prints digits, not SQL text: 0
+	.fix wd1 NULL DACL of an anonymous CreatePipe: 0
+	.neg cs4 a prose Server value does not clean the Password beside it: 1
+	.neg ip5 Server only ends in ver, it is no version: 1
+	.neg ip6 ConnectServer(..) is no version call: 1
+	.neg pt1 folder Update\ + name is a path: 1
+	.neg sc13 a quoted value first does not clean the variable after it: 1
+	.neg sc14 a number first does not clean the property three parts on: 1
+	.neg sc3 a constant does not clean the variable after it: 1
+	.neg sc4 the variable last of five parts, SQL.Text: 1
+	.neg sc5 the variable between two constants, SQL.Add: 1
+	.neg sc6 a constant does not clean a property after it: 1
+	.neg sc7 the variable in brackets after a constant: 1
+	.neg sc8 a parameter spelled like a constant is no constant: 1
+	.neg sf1 Format argument: a quoted part does not clean the variable after it: 1
+	.neg sf2 Format argument: a literal does not clean the variable after it: 1
+	.neg sf3 Format: a constant argument does not clean the next one: 1
+	.neg ts6 QuoteBoth quotes one parameter and splices the other raw: the CLI argument still fires: 1
+	.neg ts7 QuoteRepoIdent(pTable) + pTable: the quoted part does not clean the raw one: 1
+	.tp cs3 POSITIVE CONTROL: Password=hunter2 in a plain unit still fires: 1
+	.tp hc2 POSITIVE CONTROL: APP_ADMIN_PASSWORD = 'masterkey' still fires: 1
+	.tp ip4 POSITIVE CONTROL: Host:= 10.1.2.3 still fires: 1
+	.tp lk2 POSITIVE CONTROL: LIKE '%smith%' still fires: 1
+	.tp np2 POSITIVE CONTROL: the same call in a plain unit still fires: 1
+	.tp pw2 POSITIVE CONTROL: empty Password with no OSAuthent still fires: 1
+	.tp pw3 POSITIVE CONTROL: OSAuthent in ANOTHER routine does not excuse this one: 1
+	.tp rs2 POSITIVE CONTROL: RandSeed in a plain unit still fires: 1
+	.tp sc2 POSITIVE CONTROL: a variable spliced into WHERE still fires: 1
+	.tp ts2 POSITIVE CONTROL: the raw CLI argument spliced into SQL still fires: 1
+	.tp ts4 POSITIVE CONTROL: Format(%s) of the CLI argument still fires: 1
+	.tp ts5 POSITIVE CONTROL: Format(%d.%s) with the CLI argument also in the %s slot still fires: 1
+	.tp wd2 POSITIVE CONTROL: NULL DACL beside a named mutex still fires: 1

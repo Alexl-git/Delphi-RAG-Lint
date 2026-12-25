@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220r22cChainTypesTest.C1ClassChainControls
+TDLV220r22cChainTypesTest.C2LibHelperChainControl
+TDLV220r22cChainTypesTest.N1MixedResultOverloadStaysUnbound
+TDLV220r22cChainTypesTest.N2UndeclaredHelperMemberStaysUnbound
+TDLV220r22cChainTypesTest.R10LibForInOverLibraryChain
+TDLV220r22cChainTypesTest.R11LibInlineCastHelperChain
+TDLV220r22cChainTypesTest.R12LibOverloadChain
+TDLV220r22cChainTypesTest.R1HelperResultChain
+TDLV220r22cChainTypesTest.R2CallThenHelperChain
+TDLV220r22cChainTypesTest.R3InlineFunctionResult
+TDLV220r22cChainTypesTest.R4SameResultOverloadChain
+TDLV220r22cChainTypesTest.R5InlineUnitQualifiedFunction
+TDLV220r22cChainTypesTest.R6LowHighEnumHelper
+TDLV220r22cChainTypesTest.R7CopyResultHelper
+TDLV220r22cChainTypesTest.R8InlineCastHelperChain
+TDLV220r22cChainTypesTest.R9LibCopyTrim

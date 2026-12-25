@@ -67,10 +67,10 @@ overloaded name is not followed). A write is `G := ..` or the first argument of 
 The message prints the call path.
 
 Silent on purpose: `Inc` / `Dec` / `G := G + e` (that is `thread-unsafe-increment`), a write inside an anonymous method
-(`Synchronize` / `Queue` / task bodies), under `with`, or of a name a local, parameter or field hides; every routine
-that takes a lock (`Enter`, `Acquire`, `Lock`, `LockList`, `BeginWrite`, `TryEnter`, `EnterCriticalSection`, ..) and
-every routine reached through one; a method passed by name to `Synchronize`; a class whose `TThread` ancestry the index
-cannot prove.
+(`Synchronize` / `Queue` / task bodies), under `with`, or of a name a local, parameter or field hides; a write and a
+call between a lock (`Enter`, `Acquire`, `Lock`, `LockList`, `BeginWrite`, `TryEnter`, `EnterCriticalSection`, ..) and the
+last release of the same lock in the routine; a method passed by name to `Synchronize`; a class whose `TThread` ancestry
+the index cannot prove. A lock the routine takes later, or has given back, guards nothing: that write is reported.
 
 Not seen (first cut): `TTask` / anonymous-thread bodies, routines of other units, writes through a pointer or a
 `var` parameter, a variable of another unit.

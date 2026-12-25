@@ -1,0 +1,286 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT5as1AdjacentDeclsTest.Check
+	.A: doc block present directly above ProcA
+	.A: doc carries "Doc for A." summary
+	.B: doc block (if any) does NOT carry "Doc for A." (no cross-contamination)
+	.C: doc block present directly above ProcC (legit 1-blank-line gap)
+	.C: doc carries "Doc for C." summary
+	.ProcA interface decl still present (not eaten by the collision)
+	.ProcB interface decl still present
+	.ProcC interface decl still present
+	.document --apply #1 exits 0
+	.exactly ONE occurrence of "Doc for A." in the whole file (no duplication)
+	.exactly ONE occurrence of "Doc for C." in the whole file
+	.idempotent: file byte-identical after reindex + 2nd apply
+	.index exits 0
+	.procedure ProcA; appears exactly twice (interface + impl, not eaten)
+@TDLT5as1DocDriftRuleTest.Check
+	.... at ERROR severity
+	.2nd --fix is byte-identical (idempotent)
+	.Lookup: no fixable drift remains (ddValueButNoReturns was resolved by the mined-return fix)
+	.fix refreshed Lookup's managed facts block
+	.follow-up fix: F has no fixable drift remaining either (ddParamMissing is report-only)
+	.follow-up fix: F is completely untouched (no fixable signal at all)
+	.follow-up fix: Old param is NOT flagged (F is never regenerated)
+	.follow-up fix: ddParamMissing on F still reported (report-only, not silenced)
+	.lint-all emits at least one doc-drift finding
+	.preserved Old param keeps its hand prose
+	.renamed param Old prose is PRESERVED (F untouched)
+	.renamed-param report-only signal survives (not auto-fixed)
+	.reports the missing param for sig param New (still reported, just not fixable)
+	.reports the never-raised exception cref EFoo
+	.reports the renamed param Old as doc-param-not-in-signature
+	.reports the spurious returns on procedure P
+	.v(ADP3 T3): fix does NOT add a param New stub anywhere (nothing to say)
+@TDLT5as1DocDriftWindowMarkerTest.Check
+	.CASE-CONFIDENCE a confidence-only difference with a hidden loss is NOT fixable
+	.CASE-CONFIDENCE a confidence-only difference with a hidden loss is not reported (2.4 O-FP1)
+	.CASE-CONFIDENCE no not-auto-fixed refusal (nothing reported)
+	.CASE-HIDDEN-LOSS a shrunken hidden window is NOT fixable
+	.CASE-HIDDEN-LOSS a shrunken hidden window is not reported (2.4 O-FP1)
+	.CASE-HIDDEN-LOSS no not-auto-fixed refusal (nothing reported)
+	.CASE-PUSHED-OUT a pushed-out window with a hidden loss is NOT fixable
+	.CASE-PUSHED-OUT a pushed-out window with a hidden loss is not reported (2.4 O-FP1)
+	.CASE-PUSHED-OUT no not-auto-fixed refusal (nothing reported)
+	.CASE-SHIFT a shifted window is FIXABLE
+	.CASE-SHIFT a shifted window is reported
+	.CASE-SHIFT no not-auto-fixed refusal
+	.CASE-STORE-ORDER a store-order window with a hidden loss is NOT fixable
+	.CASE-STORE-ORDER a store-order window with a hidden loss is not reported (2.4 O-FP1)
+	.CASE-STORE-ORDER no not-auto-fixed refusal (nothing reported)
+	.CASE-UNWINDOWED a window that closed on a visible drop is FIXABLE
+	.CASE-UNWINDOWED a window that closed on a visible drop is reported
+	.CASE-UNWINDOWED no not-auto-fixed refusal
+	.CASE-WINDOW a grown window is FIXABLE
+	.CASE-WINDOW a grown window is reported
+	.CASE-WINDOW no not-auto-fixed refusal
+	.CONTROL-FOREIGN no not-auto-fixed refusal (nothing reported)
+	.CONTROL-FOREIGN the foreign window is NOT fixable
+	.CONTROL-FOREIGN the foreign window is not reported (2.4 O-FP1: the index cannot vouch)
+	.FIX --fix --apply closed Target5 window on U2..U6
+	.FIX --fix --apply kept GoFlat stored window
+	.FIX --fix --apply kept GoMixed stored window
+	.FIX --fix --apply kept Target4 hidden window
+	.FIX --fix --apply kept Target6 stored window
+	.FIX --fix --apply kept the foreign entry in Target2 block
+	.FIX --fix --apply rewrote Target window to (+2 more)
+	.FIX --fix --apply shifted Target3 window to S1..S5 (+2 more)
+	.FIXTURE: GoFlat engine list is whole and marks A2 unverified
+	.FIXTURE: GoMixed engine window is K1..K5 (+1 more), unverified A1 hidden
+	.FIXTURE: Target block carries a (+1 more) window
+	.FIXTURE: Target3 fresh window shifted to S5 (+2 more)
+	.FIXTURE: Target3 stored window ends at S6 (+1 more)
+	.FIXTURE: Target4 engine-written block is un-windowed
+	.FIXTURE: Target5 fresh render is un-windowed and ends at U6
+	.FIXTURE: Target5 stored window ends at U5 (+1 more)
+	.FIXTURE: Target6 fresh window is P1..P5 (+1 more)
+	.FIXTURE: Target6 stored window ends at P6 (+2 more)
+	.FIXTURE: the foreign window landed in Target2 block
+	.FIXTURE: the fresh render carries (+2 more)
+	.FIXTURE: the fresh render keeps C5 as the last visible entry
+	.FIXTURE: the hidden window landed in Target4 block
+	.FIXTURE: the plain-A2 window landed in GoFlat block
+	.FIXTURE: the store-order window landed in GoMixed block
+	.setup: fact blocks written
+	.setup: project index built
+	.setup: reindexed after the new caller
+@TDLT5as1DocExceptionCrefTest.Check
+	....and it carries the engine ownership marker
+	....and the mined raise message is carried
+	.CONTROL: EAlpha/EBeta (still raised) keep their tags
+	.CONTROL: Quiet (raises nothing) gains no exception tag
+	.CONTROL: the hand-written EAlreadyDocumented tag still survives phase 2
+	.Fresh gets exception cref EFreshError
+	.HandDoc does NOT get a second, engine-generated tag for the same cref
+	.HandDoc keeps its hand-written description verbatim
+	.IDEMPOTENT: reindex + a second --apply is byte-identical
+	.PHASE 2 SETUP: the raise really is gone from the body
+	.TwoKinds gets a tag for EAlpha
+	.TwoKinds gets a tag for EBeta
+	.document --apply exits 0
+	.every emitted /// line is 7-bit ASCII
+	.index exits 0
+	.no "Raises:" fact line survives anywhere in the file
+	.the engine-generated exception cref EFreshError is REMOVED
+	.the hand-written tag gains NO ownership marker
+@TDLT5as1DocExceptionMessageTest.Check
+	.CONTROL: and it reports the real message, not the re-raise
+	.CONTROL: the same shape WITH a real raise does emit its exception
+	.Format(...) message captures the format STRING (formatted %s)
+	.InComments emits NO exception tag at all
+	.NoRaise emits NO exception tag (and calls no RESOLVABLE raiser)
+	.POSITIVE CONTROL: SameLine produced an exception cref="Exception"
+	.WRAPPED message is captured (literal on a LATER line than the raise)
+	.a routine whose only raise is a re-raise emits NO exception cref
+	.and it does not adopt the handler's on E: Exception class
+	.both messages of the same class are present
+	.brace-commented raise does NOT appear
+	.concatenated message captures the FIRST literal only, trimmed (head)
+	.concatenated message does NOT invent the runtime value
+	.doc-drift still answers for this fixture
+	.fixture indexed
+	.line-commented raise does NOT appear
+	.same-line message is captured
+	.they are joined into ONE exception cref tag, not two
+@TDLT5as1DocExceptionTransitiveTest.Check
+	.CONTROL-1: StillWrong -- ddExceptionNotRaised for ENever STILL reported
+	.CONTROL-2: AncestorCref -- ancestor cref STILL reported (no subtype match)
+	.CONTROL-3: Unresolved -- unresolved callee STILL reports EFoo (fail-safe)
+	.CONTROL-4: FourHops -- four-hop raise STILL reported (depth bound holds)
+	.CONTROL-5: Ping -- Ping/Pong cycle raises nothing, ENever STILL reported
+	.CONTROL-6: OsNone -- no raiser call, EOSError STILL reported
+	.CONTROL-7: AbortCref -- Abort is not in the table, EAbort STILL reported
+	.CONTROL-8: TShadow.Run -- resolved same-name member, EOSError STILL reported
+	.OS SANITY: engine produces findings for the OS fixture
+	.RED-A: Go -- no ddExceptionNotRaised (singular delegates to the raising overload)
+	.RED-B: ViaHelper -- no ddExceptionNotRaised (helper raises EBoom)
+	.RED-C: TwoHops -- no ddExceptionNotRaised (raise two hops down, within the bound)
+	.RED-D: ThreeHops -- no ddExceptionNotRaised (raise exactly three hops down)
+	.RED-E: OsBare -- RaiseLastOSError justifies cref EOSError
+	.RED-F: OsQualified -- System.SysUtils.RaiseLastOSError justifies it
+	.RED-G: OsWin32 -- Win32Check justifies it
+	.RED-H: OsCheck -- CheckOSError justifies it
+	.SANITY: engine produces findings for this fixture
+	.WRITER-1: document adds exception cref EOSError for a Win32Check caller
+	.WRITER-C1: document adds NO EAbort cref for an Abort caller
+	.WRITER-C2: the AbortWriter render is not empty (probe is live)
+@TDLT5as1DocExceptionTransitiveWriterTest.Check
+	.1 NoDocDelegates gets an EBoom tag attributed to its callee
+	.10a the via tag is GONE once the callee stops raising
+	.10b NoDocOwnAndVia keeps its OWN message through the reap
+	.11 a dry run after renaming the callee re-attributes the via
+	.12 a second --apply leaves the file byte-identical
+	.13a ViaHelper keeps the human sentence verbatim
+	.13b and did NOT stamp it as engine-owned
+	.13c StillWrong is STILL reported (the rule was not weakened)
+	.2a HelperRaise still carries its OWN message, unattributed
+	.2b NoDocOwnAndVia puts its OWN message first, then the via
+	.3 NoDocTwoHops gets NO tag (one hop is the bound, both sides)
+	.4 NoDocRtlOnly gets NO tag (unresolved callee is not evidence)
+	.5 NoDocRecursive is exactly its own message, with no self-attribution
+	.6 NoDocMulti gets EBoom then EOther, each via its own callee
+	.7 NoDocTwoVia lists its callees in name order, not edge-row order
+	.8 NoDocFanOut names three callees then counts the rest
+	.9a the tag assertion 1 wanted is actually IN the file
+	.9b doc-drift does not report the tag the writer just wrote
+	.fixture indexed
+@TDLT5as1DocExtendTest.Check
+	.apply: reports extended
+	.inserted: managed facts block with Called from: doc_extend.UseCompute
+	.multi-line prose: "/// First remark line." survives on its own line
+	.multi-line prose: "/// Second remark line." survives on its own line
+	.preserved: hand param "Real param desc." verbatim (no AUTO_MARK)
+	.preserved: hand summary "Real prose." verbatim
+	.structure: exactly one remarks open tag (prose + facts share one block)
+	.v(PHASE A3, D-3): ADDED -- param Y gets an engine-marked tag with an empty body
+@TDLT5as1DocFactTerminatorTest.Check
+	.A1 the second apply reports nothing to document for Zed.Types.pas
+	.A1/C3 Echo.Client.pas is BYTE-IDENTICAL after a reindexed second apply
+	.A1/C3 Zed.Types.pas is BYTE-IDENTICAL after a reindexed second apply
+	.A2 TInner Used in units does not duplicate the unit name
+	.A2 no seealso is swallowed inside TInner's para after apply 2
+	.A3 CONTROL: TInner Used by: still names Create, Ping and Pong
+	.A3 CONTROL: TInner Used in units: line is exactly Zed.Types
+	.A3 CONTROL: TInner fence still carries all four standalone seealso lines
+	.A4 doc-drift calls a corrupted block FIXABLE
+	.A4 the apply REPAIRS the corrupted block
+	.A4 the checker is quiet after the repair
+	.A4 the repaired line is exactly Used in units: Zed.Types
+	.B5 after the apply, TInner's block is GONE
+	.B5 after the apply, TRep's block is GONE
+	.B5 decayed NESTED type is removed
+	.B5 decayed RECORD is removed
+	.B6 CONTROL: after the apply, TMode's block is GONE
+	.B6 CONTROL: decayed ENUM is removed (the reap path is alive)
+	.B7 doc-drift REPORTS the phantom block on the nested type
+	.B7 doc-drift calls the nested phantom block fixable
+	.B7 doc-drift calls the record phantom block fixable
+	.B7 the checker agrees after the apply: no stale-block finding for TRep
+	.B8 CONTROL: a PLAUSIBLE foreign entry is still preserved
+	.B8b CONTROL: an OVERLOAD-disambiguated foreign entry survives
+	.B8b CONTROL: an escaped GENERIC foreign entry survives
+	.C1 TRep Used by: is canonical on apply 1 (declaration before Echo.Client.Note)
+	.C2 TMode Used by: is canonical on apply 1
+	.C4 CONTROL: TRep Used by: still has exactly 3 entries (declaration, Note, Probe)
+	.C4 CONTROL: TRep Used in units: still names both units
+	.C8 CONTROL: TWide truncated list is still W1..W5 (+4 more)
+	.D10 Gamma's fence Called from: names exactly the real caller
+	.D10 no fact line in Gamma's fence contains a backtick
+	.D11 CONTROL: Gamma's hand-written summary survives byte-identical
+	.D11 CONTROL: exactly one AUTO_BEGIN/AUTO_END pair was added to Gamma
+	.D12 and the file is at a fixed point on the next apply
+	.D12 the junk entry is DROPPED, not preserved as a foreign entry
+	.D9 the human prose line is byte-identical after apply 1
+	.DECAY SANITY: no ref anywhere still names TInner, TRep or TMode
+	.R1 Echo.Client.pas without a reindex is REFUSED (exit 1)
+	.R1 the refusal names the changed callee file Zed.Types.pas
+	.R1 the refused run wrote nothing
+	.SEED SANITY: the corrupted shape really is in the file
+	.SEED SANITY: the foreign entry really is in the file
+	.SEED SANITY: the junk line really is inside the fence
+	.all five fixture blocks were written
+	.apply 1 exits 0 (Echo.Client.pas, after the reindex)
+	.apply 1 exits 0 (Zed.Types.pas)
+@TDLT5as1DocOmitEmptyElementsTest.Check
+	.Frozen's unmarked empty summary is gone
+	.a hand-written summary with real prose survives verbatim
+	.a param that HAS a description is not reported
+	.a param the SOURCE describes gets a tag WITH its text
+	.a param with a genuinely empty body is reported at WARNING
+	.its undescribed neighbour AOther STILL gets a tag (structure mirrors the signature)
+	.no "has no param tag" drift -- the documenter wrote every tag
+	.no TODO placeholder was substituted for an omitted element
+	.no empty returns anywhere
+	.no empty summary anywhere
+	.once settled, further index+apply passes are byte-identical
+@TDLT5as1DocOrphanBlockTest.Check
+	.a single block is silent
+	.a stacked pair is reported
+	.a stacked pair with DIFFERING content is reported
+	.it anchors on the FIRST block -- the one to delete
+	.two blocks with their own declarations are silent
+@TDLT5as1DocP2CoveredTest.Check
+	.Covered by does NOT include ScanHelper -- a non-test helper inside a *Test-named unit (B10)
+	.Covered by does NOT include the non-test caller UseTargetDirectly
+	.Covered by is exactly {coveredtest.TTargetTests.TestTarget, coveredfixture.TLegacyCase.CheckTarget}
+	.Target decl found
+	.Target has a Covered by: line
+	.Target has a managed block (AUTO_BEGIN)
+	.UseTargetDirectly decl found
+	.UseTargetDirectly has NO Covered by line (nothing calls it)
+	.UseTargetDirectly has a managed block (via its own Calls: fact)
+	.document --apply #1 exits 0
+	.idempotent: file byte-identical after reindex + 2nd apply
+	.index exits 0
+@TDLT5as1DocP2HoverTest.Check
+	.CONSISTENCY (ADP3): doc and hover show the SAME Mutates: text
+	.CONSISTENCY (ADP3): hover carries a Mutates: line
+	.CONSISTENCY (ADP3): the doc block carries a Mutates: line
+	.CONSISTENCY LOCK: Complexity line identical in doc block and hover md
+	.CONSISTENCY LOCK: Reads/Writes line identical in doc block and hover md
+	.Echo hover (json) exits 0
+	.Echo hover (md) exits 0
+	.Echo hover (plain) exits 0
+	.T1: hover json never leaks the AUTO_MARK ownership token
+	.T1: hover json summary is empty after stripping (was ONLY the marker)
+	.T1: hover md never leaks the AUTO_MARK ownership token
+	.T1: hover md shows the cleaned Returns line
+	.T1: hover plain never leaks the AUTO_MARK ownership token
+	.T1: hover plain shows the cleaned Returns line
+	.T3: hover md shows the doc-derived param row (name + type, no marker)
+	.T3: hover plain NOW shows the doc-derived param row (name + type)
+	.TBusy.Complex has a managed block (AUTO_BEGIN)
+	.doc block Reads/Writes is exactly Reads: FCount   Writes: FCount
+	.doc block has a Complexity: line
+	.document --apply exits 0
+	.hover (post-document) exits 0
+	.hover (pre-document) exits 0
+	.hover (pre-document) shows a Complexity: line
+	.hover (pre-document) shows a Reads: ... Writes: ... line
+	.hover Complexity M lines > 0
+	.hover Complexity N >= 10 (docs.complexity_min default)
+	.hover Complexity line has the N (cyclomatic, outer body), M lines (full implementation) shape
+	.index exits 0
+	.reindex + re-hover: Complexity line unchanged
+	.reindex + re-hover: Reads/Writes line unchanged

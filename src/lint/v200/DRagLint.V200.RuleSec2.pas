@@ -613,7 +613,7 @@ function TSec2AllocRun.IsLimit(const ANode: TTSNode; const AKey: string): Boolea
   function IsTrivial(const APart: TTSNode): Boolean;
   begin
     var LValue: Int64;
-    Result:= CmpIntLiteral(Squeezed(FSrc, Unwrap(APart)), LValue) and (Abs(LValue) <= MAX_TRIVIAL_LIMIT);
+    Result:= CmpIntLiteral(Squeezed(FSrc, Unwrap(APart)), LValue) and (LValue >= -MAX_TRIVIAL_LIMIT) and (LValue <= MAX_TRIVIAL_LIMIT);
   end;
 
   function CallGets: Boolean;

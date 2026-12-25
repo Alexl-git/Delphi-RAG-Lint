@@ -1,0 +1,43 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169Orm168GenLint.AssignToCopiesThroughTypedLocal
+@TDLV169Orm168GenLint.ControlFiresOnLintBad
+	.commented-out-code
+	.doc-placeholder
+	.is-not-operator
+	.magic-literal
+	.multiple-statements-per-line
+	.param-name-prefix
+	.property-accessor-name
+	.raise-bare-exception
+	.unused-local
+	.unused-unit-in-uses
+	.with-hides-outer-symbol
+	.with-statement
+@TDLV169Orm168GenLint.DiProjectIndexedUnit
+	.DIContainerConfig_Client
+	.uDIContainerConfig
+	.uMicClientDataService
+	.uMicServerDataService
+	.uMicStreamFields
+TDLV169Orm168GenLint.DiUnitsHaveNoFinding
+TDLV169Orm168GenLint.GeneratorMarkersAreNotVacuous
+TDLV169Orm168GenLint.LintSawGeneratedUnits
+TDLV169Orm168GenLint.NoFindingOfAnyRule
+TDLV169Orm168GenLint.ParamNamePrefixSparesValueSourceOwner
+TDLV169Orm168GenLint.RegisteredDataServiceResolveIsClean
+TDLV169Orm168GenLint.RegistrationReachedFromStartUp
+TDLV169Orm168GenLint.RegistrationUnreachableWithoutCall
+@TDLV169Orm168GenLint.RuleIsZeroOnGeneratedUnits
+	.commented-out-code
+	.doc-placeholder
+	.is-not-operator
+	.magic-literal
+	.multiple-statements-per-line
+	.property-accessor-name
+	.raise-bare-exception
+	.unused-local
+	.unused-unit-in-uses
+	.with-hides-outer-symbol
+	.with-statement
+TDLV169Orm168GenLint.UnregisteredDataServiceResolveFires

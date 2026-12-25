@@ -42,6 +42,7 @@ program JobQueueHoldTests;
   machine held: every hold is released in a finally, and the run ends with an
   unconditional release. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,

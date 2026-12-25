@@ -1,0 +1,38 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV260IndexRunMarkTest.T1IndexRunMarkCheck
+	.M1 control: a completed index is not reported by info, query, lint, lint-all
+	.M10 the language server says it (window/showMessage, shown by the plugin)
+	.M11 a run over one file does not clear the mark
+	.M12 the same command, run to its end, clears it for every reader
+	.M13 a run killed while linking is marked too
+	.M14 control: the MCP server and the language server are silent on the completed index
+	.M15 a project run that is killed names the project command and its exact total
+	.M16 a project run to its end clears it
+	.M17 control: a completed library is READY for a project run
+	.M18 a library whose incremental run was killed is NOT READY, with the reason
+	.M19 ... and READY again after the run to its end
+	.M2 control: an index without the mark (before 2.6) is not reported
+	.M3 the run was alive when it was killed in the walk
+	.M4 info --json: verdict incomplete, incomplete true, how many files of how many
+	.M5 info text says INCOMPLETE and gives the command
+	.M6 query says it
+	.M7 lint says it
+	.M8 lint-all says it
+	.M9 the MCP server says it
+@TDLV260StageScopeTest.T1StageScopeCheck
+	.S1 both engine copies index
+	.S10 the index run of the other folder goes on
+	.S11 ... finishes, exit 0, with every file
+	.S12 ... and its database is not reported as incomplete
+	.S13 the database of the stopped run is reported as incomplete, with its counts
+	.S14 the installer asks only the engines of its own folder, with the new engine, never all
+	.S15 the files the installer extracts are enough to list the engine of one folder
+	.S2 a dry run with --exe-dir lists the engine of that folder
+	.S3 ... and not the one of the other folder
+	.S4 a missing folder is refused, exit 2
+	.S5 an empty folder name is refused
+	.S6 --all together with --exe-dir is refused, exit 2
+	.S7 both engines still run after the refusals
+	.S8 stage-engine.ps1 stages into the folder of the second engine
+	.S9 the engine of that folder stood down cleanly, exit 4

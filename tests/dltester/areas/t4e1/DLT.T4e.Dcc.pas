@@ -131,6 +131,20 @@ type
     /// <exception cref="ET4eDcc">The gate could not be entered.</exception>
     class function GatedRun(const pExe: string; const pArgs: array of string; const pWorkDir: string;
       pTimeoutMs: Cardinal = T4E_BUILD_TIMEOUT_MS): TDLProcResult;  // dl:ok default-parameter@b78d -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
+    /// <summary>True when a compiler that failed did not say why, so it did not fail: something outside ended it.</summary>
+    /// <param name="pExitCode">Exit code of dcc32 / dcc64.</param>
+    /// <param name="pOutput">All it wrote.</param>
+    /// <returns>True for an exit code other than 0 and no line with Error or Fatal. A compile ended by `taskkill /F` looks like that: exit 1 and
+    /// only the hints written so far.</returns>
+    class function EndedFromOutside(pExitCode: Integer; const pOutput: string): Boolean;
+    /// <summary>Runs a compiler, and once more when it was ended from outside; does not enter the gate.</summary>
+    /// <param name="pExe">dcc32.exe or dcc64.exe.</param>
+    /// <param name="pArgs">Arguments.</param>
+    /// <param name="pWorkDir">Working folder.</param>
+    /// <param name="pTimeoutMs">Hard limit of one run.</param>
+    /// <returns>The last result; when the second run was ended from outside too, its StdErr says so.</returns>
+    /// <remarks>2.6: a test that expects a compile error was red twice with exit code 1 and no message. A compiler that failed is never run again.</remarks>
+    class function RunCompiler(const pExe: string; const pArgs: array of string; const pWorkDir: string; pTimeoutMs: Cardinal): TDLProcResult;
     /// <summary>A private embedded Firebird 4 : client + engine copied into pTarget,
     /// firebird.conf with Providers = Engine13, so only local files can be opened.</summary>
     /// <param name="pTarget">Folder to create.</param>
@@ -666,6 +680,22 @@ begin
   var Held: IT4eSlot:= Slot(False); // dl:ok write-only-local@138e -- REVIEWED 2026-12-06 DTEST4E: the reference IS the held gate slot; dropping it releases the slot
   Result:= TDLProcess.Run(pExe, pArgs, pWorkDir, pTimeoutMs);
   Held:= nil;
+end;
+
+class function TT4eDcc.EndedFromOutside(pExitCode: Integer; const pOutput: string): Boolean;
+begin
+  Result:= (pExitCode <> 0) and not TRegEx.IsMatch(pOutput, '\b(Error|Fatal)\b');
+end;
+
+class function TT4eDcc.RunCompiler(const pExe: string; const pArgs: array of string; const pWorkDir: string; pTimeoutMs: Cardinal): TDLProcResult;
+const
+  ENDED = 'the compiler was ended from outside, twice: exit code %d and no error message (another process on this machine kills compilers?)';
+begin
+  Result:= TDLProcess.Run(pExe, pArgs, pWorkDir, pTimeoutMs);
+  if Result.TimedOut or not EndedFromOutside(Result.ExitCode, Result.Both) then Exit;
+  Result:= TDLProcess.Run(pExe, pArgs, pWorkDir, pTimeoutMs);
+  if not Result.TimedOut and EndedFromOutside(Result.ExitCode, Result.Both) then
+    Result.StdErr:= Result.StdErr + sLineBreak + Format(ENDED, [Result.ExitCode]);
 end;
 
 class function TT4eDcc.FirebirdEmbed(const pTarget: string): string;

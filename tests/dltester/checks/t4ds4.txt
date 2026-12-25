@@ -1,0 +1,290 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4ds4LintTreeTest.T1TreeCheck
+	.ARGS a missing --unit exits 2
+	.ARGS the message goes to STDERR
+	.GATE an ambiguous name is suppressed
+	.GATE routine findings are UNAFFECTED by a name collision
+	.GATE the const finding is gone
+	.GATE the suppression is COUNTED, not silent
+	.NEG implementation-only edit -> changed=false
+	.NEG implementation-only edit -> no findings
+	.NEG unchanged buffer -> changed=false
+	.NEG unchanged buffer -> closure NOT computed
+	.NEG unchanged buffer -> no findings
+	.POS a MEMBER-ACCESS reference is reported
+	.POS a call-kind reference is reported
+	.POS a read-kind (const) reference is reported
+	.POS removing interface symbols -> changed=true
+	.POS the closure names the one dependent
+	.POS three interface symbols are listed as removed
+	.PREMISE: lint-all reports nothing about the broken references
+	.STAMP a foreign baseline is refused
+	.STAMP a refused run reports no findings
+	.STAMP refusing is exit 0, not an error
+	.baseline carries both version stamps
+	.baseline has NO UTF-8 BOM
+	.baseline symbols carry index ids
+	.baseline written
+	.engine present
+	.fixture indexed
+	.the delta arrays do NOT collide with the changed boolean
+@TDLT4ds4LintUsesGlobalCensusTest.T1CensusCheck
+	.// dl:unit <unit> accepted -> suppressed
+	.CASE-INSENSITIVE unit match -> suppressed
+	.DATAMODULE provider -> still reported
+	.FORM provider -> SILENT
+	.NOT IN USES: reported at the comment line
+	.ON BY DEFAULT: an EMPTY config still reports the rule
+	.ON THE LINE ABOVE the entry -> suppressed
+	.POSITIVE CONTROL: the off run still produced other findings
+	.POSITIVE CONTROL: the old dl:census-ok spelling still suppresses
+	.POSITIVE CONTROL: the unacknowledged reader still reports in the same run
+	.POSITIVE: uReaderPos -> uProvider is reported once
+	.TRAILING on the uses entry -> suppressed
+	.ZERO CENSUS: a reader that draws only a TYPE is silent
+	.ZERO CENSUS: an ack on a unit nothing is drawn from is reported
+	.a name declared in two units is attributed to neither -> SILENT
+	.an explicit "disabled" entry reports nothing
+	.and it counts 2 variables and 1 const
+	.and it is anchored at the uses line, not line 1
+	.and it names all three drawn symbols
+	.and it says nothing is drawn from it
+	.and it says the unit is not in the uses clause
+	.and it shows the ratio -- 1 var drawn of the 2 declared
+	.and that reader still reports its real uProvider census
+	.and the datamodule edge names its DFM object count
+	.and the real census finding still fires for that reader
+	.and uP2 on the SAME line is still reported
+	.the acknowledged unit uP1 is suppressed
+	.the message states what the used unit DECLARES
+@TDLT4ds4MagicCommentBoundariesTest.T1MagicCheck
+	.fixture yields 3 must-fire and 4 must-not-fire comments
+	.line 11 silent -- BUG_DROPPED_INCLUDE_DIRECTIVE is a test case name
+	.line 13 silent -- built with DEBUG symbols
+	.line 15 silent -- nothing of interest on this line
+	.line 3 fires -- TODO: a genuine marker
+	.line 5 fires -- FIXME: still broken
+	.line 7 fires -- BUG: this one is a real marker word
+	.line 9 silent -- DEBUG_MODE is a compile-time flag
+@TDLT4ds4ManualFreshnessGuardTest.T1FreshCheck
+	.builder script present
+	.drag-lint-manual.docx exists
+	.drag-lint-manual.docx is not older than the wiki
+	.drag-lint-manual.pdf exists
+	.drag-lint-manual.pdf is not older than the wiki
+	.positive control: a page newer than the manual is detected as stale
+	.wiki directory present
+	.wiki pages located
+@TDLT4ds4ManualInrangeCharTest.T1InRangeCheck
+	.G1 Char var, literal bounds
+	.G2 indexed string char
+	.G3 two Char ranges or-ed
+	.G4 #nn char literals
+	.P1 Integer range -> fires
+	.P2 Byte range -> fires
+	.P3 Double range -> fires
+	.all routine headers located
+@TDLT4ds4NamingPresetsRoundtripTest.T1PresetCheck
+	.delete: no presets remain
+	.delete: sibling "profiles" key still preserved
+	.delete: sibling "rules" key still preserved
+	.exactly one saved preset
+	.fixture seeded: profiles present
+	.fixture seeded: rules present
+	.overwrite-by-name: still exactly one preset (no duplicate)
+	.overwrite-by-name: values updated ("A")
+	.overwrite: sibling "rules" key still preserved
+	.preset name survives ("My")
+	.sibling "profiles" key preserved
+	.sibling "rules" key preserved
+	.values.class_prefix survives ("T")
+	.values.exception_prefix survives ("E")
+	.values.field_prefix survives ("F")
+	.values.interface_prefix survives ("I")
+	.values.local_case survives
+	.values.method_case survives
+	.values.param_prefix survives ("p")
+	.values.pointer_prefix survives ("P")
+@TDLT4ds4ProjectContextGuardTest.T1CtxCheck
+	.--check --json prints the context
+	.--check fresh exits 0
+	.--check with another config is stale (exit 1)
+	.--out writes elsewhere
+	..dpr context never stale
+	..dpr with --platform/--config writes
+	..dpr without .dproj exits 2 with hint
+	.Debug has DEBUG (positive control)
+	.Release has RELEASE
+	.Release lacks DEBUG
+	.Win32 lacks WIN64
+	.Win64 has WIN64
+	.context file exists
+	.missing file -> exit 1 saying missing
+	.no BOM
+	.schema 1
+	.touched .dproj -> stale exit 1 with reason
+	.write exits 0
+@TDLT4ds4ProjectRulesProfileLapsTest.T1LapCheck
+	.'(untimed remainder)' row
+	.lap row '(referenced-id/name sets)'
+	.lap row 'ancestor-not-in-project'
+	.lap row 'datamodule-form-global'
+	.lap row 'dependent-project-not-recomp'
+	.lap row 'dfm-event-handler-missing'
+	.lap row 'dfm-password-edit-unmasked'
+	.lap row 'dfm-property-not-declared'
+	.lap row 'duplicate-unit-on-search-path'
+	.lap row 'enum-ordinal-persisted'
+	.lap row 'finalization-after-dependency'
+	.lap row 'global-set-in-init-never-freed'
+	.lap row 'heavy-initialization'
+	.lap row 'init-order-hazard'
+	.lap row 'opaque-to-analysis'
+	.lap row 'parameter-type-too-wide'
+	.lap row 'read-never-assigned'
+	.lap row 'ref-type rules (F1)'
+	.lap row 'unused-enum-value'
+	.lap row 'unused-global'
+	.lap row 'uses-movable-to-implementation'
+	.lap row 'virtual-never-overridden'
+	.remainder >= 0 (the laps do not overlap the old counters)
+	.the profile prints the project-rules breakdown
+@TDLT4ds4ReportEncodingTest.T1EncCheck
+	.lint-all wrote the report
+	.no rule file carries a non-ASCII character
+	.the fixture really did fire writeln-in-source
+	.the report has no BOM
+	.the report is 7-bit ASCII
+@TDLT4ds4RuleCacheWarmBackgroundTest.T1WarmCheck
+	.B0 default: warmed in the run, nothing in the background
+	.B1 --rule-cache-warm background: says it is warming in the background, with a pid
+	.B10 a process of another program under the recorded pid is left running
+	.B11 ... and --rule-cache-warm off still wins over it
+	.B11 DRAGLINT_RULE_CACHE_WARM=Background: the run warms in the background
+	.B12 DRAGLINT_RULE_CACHE_WARM=later: exit 2, naming the variable
+	.B13 control: index --all --jobs 1 --rule-cache-warm background warms in the background
+	.B13 index --all --jobs 2 --rule-cache-warm background: the section child warms in the background too
+	.B14 a warm started by the 8.3 short path stops the previous warm (long-path image)
+	.B2 the background warm wrote the cache entry and exited
+	.B3 the next lint is a HIT
+	.B4 --rule-cache-warm off: says it did not warm, starts nothing
+	.B4 ... and no cache entry appears
+	.B5 --rule-cache-warm wait: warmed in the run
+	.B6 --rule-cache-warm later: exit 2, naming the modes
+	.B7 warm-rule-cache --db: exit 0, warmed
+	.B8 warm-rule-cache without --db: exit 2
+	.B9 ... and the marker is gone once the warm finished
+	.B9 the previous warm of the same database (same engine image) is stopped
+	.SANITY: library fixture indexed
+	.SANITY: project fixture indexed
+@TDLT4ds4RuleFilterScopeTest.T1ScopeCheck
+	.a query-rule id is accepted by --rule
+	.an unknown rule still exits 2
+	.every id returned under --rule write-only-local IS write-only-local
+	.filtering to a built-in does NOT leak query-rule findings
+	.filtering to a query rule returns ONLY that rule
+	.fixture yields a QUERY-rule finding (bare-except) with no filter
+	.the known-rules list includes BUILT-IN rules
+	.the known-rules list includes QUERY rules
+	.the known-rules list is bigger than the old hand-kept built-in list (~90)
+@TDLT4ds4RuleFixturePositiveControlTest.T1FixtureCheck
+	.P0 CONTROL: fixtures parsed
+	.P0 CONTROL: rule catalogue parsed
+	.P1 POSITIVE CONTROL: a fake id is neither allowlisted nor pending
+	.P1 POSITIVE CONTROL: a fake id without a fixture is rejected
+	.P2 POSITIVE CONTROL: the loop flags a fake catalogue id
+	.P3 every rule has a fixture with >= 1 hit and >= 1 non-hit (or is allowlisted/pending)
+	.P4 no allowlisted id has a fixture any more (the list only shrinks)
+	.P5 every allowlisted id is a real catalogue rule
+	.P6 POSITIVE CONTROL: a mapping to a missing runner is rejected
+	.P6 POSITIVE CONTROL: a runner without the marker is rejected
+	.P6 every mapped id is a real catalogue rule
+	.P6 every mapped own-runner exists, names its id and has a positive-control marker
+@TDLT4ds4RuleRepeatedRefusedTest.T1RuleCheck
+	.A1 exit 2
+	.A2 names both ids
+	.A3 does not lint (no finding line)
+	.B1 unused-local reported
+	.C1 not refused, finding reported
+@TDLT4ds4ScratchDirsArePerRunTest.T1ScratchCheck
+	.every planted fixed shape is flagged
+	.no planted safe shape is flagged
+	.no run_*.ps1 names a fixed scratch path under a temp root
+	.the runner scan found runners at all (vacuity)
+@TDLT4ds4SharedUnitMarkerTest.T1MarkerCheck
+	.D26: ...and the file now reads as shared
+	.D26: ...the marker LEADS the existing comment, whose text is preserved
+	.D26: // note: // dl:shared prose above the unit line is not a marker
+	.D26: a marker added to a unit line that already has a comment parses back
+	.D26: a second project lands before the note and parses back
+	.D26: dl:shared after a second // in a line comment is not a marker
+	.D26: dl:shared in header brace-comment PROSE is not a marker
+	.D26: dl:shared in star-paren comment prose is not a marker
+	.D26: dl:shared mid-way through a line comment is not a marker
+	.D26: the pre-D26 writer shape (// note // dl:shared A) reads as NOT shared
+	.a marker below the interface line is out of scope
+	.a marker inside a block comment is a marker
+	.a missing --in prints usage and exits non-zero
+	.a missing file is a non-zero exit, not a crash
+	.a second apply of the same project is a no-op
+	.adding a listed project is a no-op
+	.adding a listed project reports was_added:false
+	.an unmarked unit gets a marker
+	.appending inside a block comment keeps the terminator
+	.apply appends in written order
+	.apply keeps the file 7-bit ASCII
+	.apply keeps the file CRLF
+	.apply preserves the unit declaration
+	.apply writes the new project
+	.dl:shared in a string literal is not a marker
+	.dry-run does not write
+	.dry-run reports applied:false
+	.dry-run still reports what it would produce
+	.marked unit is shared
+	.marker is found below a line-1 block comment
+	.projects parse below a line-1 block comment
+	.projects parse in written order
+	.the appended project parses back
+	.the closing brace is not a project name
+	.the new marker lands on the unit line
+	.unmarked unit is not shared
+@TDLT4ds4ShellexecFixedSchemeTest.T1SchemeCheck
+	.'cmd.exe /c ' + data (line 37) STILL fires
+	.a bare variable (line 30) is now silent
+	.all six fixture call sites located
+	.file:// + data (line 25) is now silent
+	.https:// concatenated inline (line 18)
+	.obsidian:// via a local (line 13)
+	.reassigned after a safe value (line 45) is now silent
+@TDLT4ds4ShellexecPrecisionTest.T1PrecisionCheck
+	.SafeOpenFolder is SILENT
+	.SafeOpenFolderExplore is SILENT
+	.SafeOpenWithLiteralParams is SILENT
+	.UnsafeInterpreter is an ERROR
+	.UnsafeRunAsVerb is an ERROR
+	.UnsafeRuntimeParameters is an ERROR
+	.UnsafeVariableVerb is an ERROR
+	.UnsafeWinExecConcat is an ERROR
+	.all 5 are errors
+	.and it says WHY, not the generic non-literal message
+	.and nothing is downgraded to a warning
+	.exactly 5 findings -- 3 benign opens silent
+@TDLT4ds4SignatureExcludesCommentsTest.T1SigCheck
+	.BlockCommented: signature carries no comment
+	.LineCommented: signature carries no comment
+	.MethodWithBlock: signature carries no comment
+	.MethodWithComment: signature carries no comment
+	.array const value carries no trailing line comment
+	.hover LineCommented shows no dl:ok
+	.positive control: default value kept (pB: Integer = 3)
+	.procedural-type signature carries no inline block comment
+	.symbols rows found for the 7 fixture symbols
+@TDLT4ds4SignedLiteralTypeGuardTest.T1SignedCheck
+	.1. SANITY: the index exists
+	.1b. SANITY: the no-space form was ALWAYS typed
+	.2. `= - 1` infers Integer
+	.3. `= - 1.5` infers Extended
+	.4. POSITIVE CONTROL: `= - $1E5` is Integer, not Extended
+	.5. POSITIVE CONTROL: `not True` stays untyped
+	.6. POSITIVE CONTROL: `1 + 1` stays untyped

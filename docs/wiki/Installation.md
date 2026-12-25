@@ -33,6 +33,14 @@ first two.
 
 3. Optionally add the folder to `PATH`, or call the exe by full path.
 
+**Updating: unzip into an empty folder.** Unpacking over an older one keeps rule
+files that the newer version no longer ships, and every file in `rules\` is loaded,
+so their old reports come back. The engine names the retired shipped files it finds
+there, once per run, on stderr (never in `--json` output); it recognises them by
+name and content, so your own rule files are not listed, and it deletes nothing.
+Delete the named files by hand. The setup installer removes, itself, the ones an
+earlier setup installed.
+
 ### Two things that break a fresh install
 
 **`rules\` must sit beside the exe.** The `.scm` rules load from
@@ -57,9 +65,9 @@ Win32 parser DLLs on `PATH` dies at process start with `0xC000007B`
 
 ## First library index (heavy CPU, one-time)
 
-After the first install, DL builds the platform library index in the background: it parses every RTL, VCL, FireDAC and component unit on your library and browsing paths. This is heavy, CPU-bound work. On our development machine it took about 2.5 hours for Win32 and about 2.6 hours for Win64; yours may be faster or slower. Windows stays usable meanwhile, just busy. It is a one-time cost. Afterwards DL indexes incrementally and only re-reads the units that changed. An update that changes how DL reads source code rebuilds the library index once more; the release notes say when that applies.
+After the first install, DL builds the platform library index in the background: it parses every RTL, VCL, FireDAC and component unit on your library and browsing paths. This is heavy, CPU-bound work. Measured with 2.6.0 on a fast development machine that was busy with other work: about 46 minutes per library, Win32 and Win64 side by side. Yours may be faster or slower. Windows stays usable meanwhile, just busy. It is a one-time cost. Afterwards DL indexes incrementally and only re-reads the units that changed. An update that changes how DL reads source code rebuilds the library index once more; the release notes say when that applies.
 
-You can also build or rebuild it yourself, one platform at a time (`drag-lint index --all --only Library --platform win64`). Tip: Win32 and Win64 use separate databases, so you can run the two builds in parallel in two terminals (about 5.5 GB of memory for both on our machine), and building into a fresh, empty file is faster than re-parsing the old one (on our machine about 1 h 55 min per platform instead of about 2.5 hours). The full how-to, with the commands and how to keep or restore the old copy, is in [Maintenance](Maintenance.md), section "Platform library indexes". From 1.68, `drag-lint index --all --fresh` rebuilds every platform library from scratch, in parallel, in one command. [Step-by-step page on the website](https://www.delphi-rag-lint.com/products/dl/library-indexes/).
+You can also build or rebuild it yourself, one platform at a time (`drag-lint index --all --only Library --platform win64`). Tip: Win32 and Win64 use separate databases, so you can run the two builds in parallel in two terminals (about 5.5 GB of memory for both on our machine), and building into a fresh, empty file is faster than re-parsing the old one. The full how-to, with the commands and how to keep or restore the old copy, is in [Maintenance](Maintenance.md), section "Platform library indexes". From 1.68, `drag-lint index --all --fresh` rebuilds every platform library from scratch, in parallel, in one command. [Step-by-step page on the website](https://www.delphi-rag-lint.com/products/dl/library-indexes/).
 
 ## 2. Build your first index
 
@@ -77,6 +85,11 @@ see [Maintenance](Maintenance#the-manifest).
 ---
 
 ## 3. RAD Studio plugin
+
+**Zip users:** neither release zip holds the IDE plugin or Graphviz. The
+[Setup installer](Setup-Installer.md) installs both; for Graphviz your own install
+also works ([Where the charts find Graphviz](Chart-Graphviz-Lookup.md)). Building the
+plugin from source is the other way.
 
 The plugin is a design-time package, `dclDragLintWizard.bpl`. It adds a top-level
 **`drag-lint`** menu to the IDE menu bar (falling back to *Tools* if the main

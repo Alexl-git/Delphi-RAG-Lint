@@ -201,7 +201,8 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  DRagLint.Core.TextBlocks
+  , System.RegularExpressions
   , System.StrUtils
   , System.Math
   , DRagLint.Diagnostics.ParseCache
@@ -238,7 +239,7 @@ function MaskCode(const AText: string): string;
   end;
 
 begin
-  Result:= AText;
+  Result:= HideTextBlocks(AText);
   var I: Integer:= 1;
   var LLen: Integer:= Length(Result);
   while I <= LLen do
@@ -355,11 +356,12 @@ begin
   begin
     var M: TMatch:= TRegEx.Match(T, '^array\[(-?\d+)\.\.(-?\d+)\]of(.+)$');
     var LElem: Int64;
-    Result:= M.Success and KnownSize(M.Groups[3].Value, LElem);
+    var LLow, LHigh: Integer;
+    Result:= M.Success and TryStrToInt(M.Groups[1].Value, LLow) and TryStrToInt(M.Groups[2].Value, LHigh) and KnownSize(M.Groups[3].Value, LElem);
     if Result then
     begin
-      var LCount: Int64:= StrToInt64(M.Groups[2].Value) - StrToInt64(M.Groups[1].Value) + 1;
-      Result:= LCount > 0;
+      var LCount: Int64:= Int64(LHigh) - LLow + 1;
+      Result:= (LCount > 0) and (LElem <= High(Int64) div LCount);
       if Result then ASize:= LCount * LElem;
     end;
   end;

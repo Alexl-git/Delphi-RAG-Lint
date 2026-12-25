@@ -75,6 +75,7 @@ function DoMigrateDbs(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Core.Model, Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
@@ -341,7 +342,7 @@ begin
           Conn.Free;
         end;
 
-        TDirectory.CreateDirectory(ExtractFileDir(Dst));
+        CreateFolderIfMissing(ExtractFileDir(Dst));
         MoveDbSet(Src, Dst);
 
         { Review finding 1 (critical, round 2): the database IS at Dst the

@@ -1,0 +1,275 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s10V165OrmqTest.T1OrmqCheck
+	.--list names uOrmq.UseAll
+	.--region 'DB-RAD 2' (bare file name) gives 1 region
+	.3 regions
+	.MCP find_callers receiver_type TGen* gives 2 sites
+	.TGen* exit 0
+	.TGen* keeps 2 sites
+	.TGen* sites are lines 40,41
+	.TGenBar receiver still resolves to TGenFoo.Assign
+	.UseAll is in the region by its implementation
+	.app indexed with --library-db
+	.caller_qname is uOrmq.UseAll
+	.control: 3 resolved Assign sites unfiltered
+	.control: the library site counts as other-type for a different mask
+	.control: unknown region id gives [] and exit 1
+	.fixture indexed
+	.library row: target uOrmqLib.TLibList.Assign, confidence external, line 10, caller uOrmqApp.Go
+	.library-bound L.Assign kept once
+	.no match: [] and exit 1
+	.no symbols array without --list
+	.qualified mask uOrmq.TGenBar keeps 1 site
+	.receiver_type is TGenFoo then TGenBar
+	.region 1 (whole routine) has no inside key
+	.region 1 holds 1 symbol (TGenFoo.Assign impl; param left out)
+	.region 1: id, key, span 21-25
+	.region 2 (listed third, regions open in file order) holds 1 symbol (UseAll impl; locals left out)
+	.region 3 (body fragment) holds 0 symbols, inside uOrmq.THand.Assign
+	.regions exit 0
+	.text --list row for TGenFoo.Assign
+	.text row for THand (case-insensitive mask) at line 42
+	.text row for region 1
+	.text total counts the 2 other-type sites
+	.text total line
+	.text total line names the mask
+@TDLT3s10V165OrmtA1Test.T1OrmtA1Check
+	.D1 _SERVER: STATUS loaded with FromByte(Get1Byte), saved as Set1Byte + ToByte
+	.D2 _SERVER: KIND (SMALLINT) loaded with FromInteger, saved as AsSmallInt + ToInteger
+	.D3 --save-form current: STATUS Set1Byte + ToByte, KIND AsSmallInt + ToInteger
+	.G1 region 3 sets each enumeration to Low(T)
+	.G2 region 2: each enumeration property is stored False, NOTE is not
+	.G3a region 16 declares DefineProperties and one Read/Write pair per enumeration
+	.G3b region 17 defines each enumeration as its byte
+	.G3c region 16 sits in the protected section of the class
+	.G4 control: PLAIN has no region 16 / 17, no DefineProperties, no stored False
+	.R1a the generated units compile with the stubs
+	.R1b no compiler hint or warning in uORDERS / uORDERS_SERVER
+	.R1c OrmEnumRun: Initialize Low(T), stream by byte, round trip
+	.U1 update-orm regenerates stale regions 3 / 16 / 17, exit 0
+	.U2 a second update-orm writes nothing
+	.gen-orm wrote the units
+@TDLT3s10V165OrmtA2Test.T1OrmtA2Check
+	.A10 region 11 reads the list into a temporary and assigns it
+	.A11 region 11 reads the enumeration into its field, only when the read succeeded
+	.A13 region 3 resets every column (one line each)
+	.A14 region 3: no StrToDateTime for a zero time
+	.A15 base Load: Result:= not IsEmpty; the row is read only when there is one
+	.A16 EK region 8K: no Ord(..) > 0 test on the enumeration key
+	.A5 SetNOTES copies the content (Assign / Clear), never the pointer
+	.A7a SetRAW takes a copy of the array
+	.A7b region 10 writes the byte count before the bytes
+	.A7c region 11 reads the byte count, then that many bytes (no fixed 144)
+	.A9a regions 14 / 15 create and free the TPicture
+	.A9b SetPIC assigns into the own picture
+	.A9c regions 4 / 5 / 6 copy the picture by content
+	.R1a the generated units compile with the stubs (object units and the _SERVER units)
+	.R1b no compiler hint or warning in the generated units
+	.R1c OrmTemplateRun: setters, stream round trip, Initialize
+	.U1 update-orm regenerates the stale regions as gen-orm writes them, exit 0
+	.U2 a second update-orm writes nothing
+	.gen-orm wrote the units
+@TDLT3s10V165OrmtA3Test.T1OrmtA3Check
+	.C1 control: PLAIN gets no region 16 / 17, no DefineProperties, no stored False
+	.D1 DLFR markers: the inserted regions are spelled DLFR 16 / DLFR 17
+	.F1 fallback: no AssignTo anchor -> no region inserted, no stored False, a note names the reason
+	.H1 own DefineProperties: no region inserted, no stored False, a note names it
+	.L0 the legacy fixture has no region 16 / 17, no hash, no stored False
+	.R1 the updated legacy unit compiles; OrmEnumRun streams each enumeration as its byte and round-trips
+	.R2 the fallback unit compiles and its enumerations still round-trip (streamed by identifier)
+	.S1 update-orm on a folder with no uMicStreamFields.pas writes it (the gen-orm helper, byte for byte)
+	.S2 a folder WITH a uMicStreamFields.pas: update-orm leaves it untouched (hash unchanged, no duplicate)
+	.T1 Initialize closed by end; // procedure: regions 16 / 17 inserted, stored False written
+	.U1 update-orm --apply on the legacy unit exits 0
+	.U2 stored False is written only together with regions 16 / 17 (the gen-orm bodies)
+	.U3a region 16 follows the AssignTo declaration in the protected section
+	.U3b region 17 follows the end of the AssignTo body (region 6)
+	.U4 strip identity: the result minus regions 16 / 17 is the gen-orm unit minus regions 16 / 17
+	.U5 the i unit is unchanged
+	.U6 a second update-orm writes nothing
+@TDLT3s10V165OrmtBTest.T1OrmtBCheck
+	.A0 fixture: gen-orm + gen-dataservice wrote the four units
+	.A1 dry run: exit 0, adopt lines listed (server Create among them), summary, nothing written
+	.A10 a member inside a hand region is not adopted (listed), the others are
+	.A11a positive control: the runner hash of the fresh Create body = its marker hash
+	.A11b --include-edited: Create adopted, marker hash = the generated hash, not its own body, listed hand-edited
+	.A11c a second --include-edited run changes nothing
+	.A11d update-orm keeps the edited adopted region (hand code to it): exit 0, the hand line still there
+	.A2 --apply: exit 0, marker lines removed = the old bytes, every unit
+	.A2b written units: 7-bit ASCII, CRLF only, every adopted start marker hashed and paired
+	.A2c positive control: the strip helper sees a one-character change
+	.A2d the server class declaration and Create are adopted; a routine holding DB-RAD 8 is adopted whole
+	.A3 a second --apply changes nothing
+	.A4 a hand-edited Create is kept and listed, the other members are adopted
+	.A5 update-orm after adopt-regions: exit 0, no REFUSED, every adopted marker kept
+	.A6a untrusted markers, dry run: REFUSED listed, exit 0, nothing written
+	.A6b --apply: exit 1, the refused unit unchanged, the server unit written
+	.A7a adopt-regions --json: one document, verb, apply=false, units with adopted / kept, summary, nothing written
+	.A7b update-orm --json (T7 plan): one document with units (kind, regions, uses), skipped and a summary
+	.A7c --json with a refused unit: skipped[] names it refused, summary.refused = 1
+	.A7d fresh units: no generated member is listed as kept (members inside numbered regions are silent)
+	.A8 an LF unit: adopted, no CR written, strip gives the old bytes
+	.A9 a unit with a byte above 127: REFUSED, unchanged, exit 1
+@TDLT3s10V165OrmtT3Test.T1OrmtT3Check
+	.A0 fixture: gen-orm + gen-dataservice wrote the four units
+	.L0 fixture: the legacy shapes are in the unit
+	.L1 a legacy Create is adopted, its legacy forms listed
+	.L10 --json: adopted[].legacy_forms lists the forms for the legacy Create, [] for a strict member
+	.L2 a legacy class declaration is adopted (autodoc lines, inject attribute, Obj parameter)
+	.L3 positive control: a legacy Create with a real code change is kept
+	.L4 positive control: a legacy declaration with a hand doc line is kept
+	.L5 pThreadStorage declared, ThreadStorage used: no rename, Create kept
+	.L6 end; // hand fix is a difference: Create kept
+	.L7 a string in another case is a difference: Create kept
+	.L8a --apply: both legacy members adopted, strip = the old bytes, CRLF + ASCII, paired
+	.L8b the marker hash is the legacy body's own (reads intact, not hand-edited)
+	.L8c update-orm after it: exit 0, no REFUSED, both adopted markers kept
+	.L9 a second --apply changes nothing
+@TDLT3s10V165OrmtcEnumBytetagTest.T1OrmtcCheck
+	.H-0 the planner harness compiles
+	.H-1 the harness passed (no FAIL line, PASS summary)
+	.V-1 default selection: exit 1 (drop-old-column BLOCKED), no --repo needed
+	.V-10 no --in: exit 2
+	.V-11 an input that is not enum-candidates/1: exit 2
+	.V-12 refusals: only report.txt is written, no alter.sql / rollback.sql, and the exit is non-zero
+	.V-2 alter.sql, rollback.sql, report.txt written
+	.V-3 the script carries the CASE map and no DROP of the old column
+	.V-4 the report is printed with its summary line
+	.V-5 --select ids takes the BLOCKED drops: exit 0, DROP + rename in the script
+	.V-6 --select <file> gives the same script as the id list
+	.V-7 --apply is refused (exit 2), nothing written
+	.V-8 --connection is refused (exit 2), nothing written
+	.V-9 an unmapped database value: exit 2, REFUSED in the report
+@TDLT3s10V165RcaLoopfixTest.T1LoopfixCheck
+	.b is now Integer
+	.dry run flags the fix risky
+	.dry run proposes exactly one edit
+	.i, j: Byte untouched (shared declaration declined)
+	.ml: Byte untouched (passed as an argument on a continuation line)
+	.nx: Byte untouched (passed as an argument beside a nested call)
+	.only the declined loops still report (4)
+	.rule fires on all five routines before the fix (6 loops)
+	.second --fix applies nothing
+	.w: Word untouched (passed to a call declined)
+@TDLT3s10V165RcaTest.T1RcaCheck
+	.fires MemCount.pas:27 memory-op-count-exceeds-buffer
+	.fires MemCount.pas:28 memory-op-count-exceeds-buffer
+	.fires MemCount.pas:30 memory-op-count-exceeds-buffer
+	.fires MemCount.pas:31 memory-op-count-exceeds-buffer
+	.fires SqlAdd.pas:31 sql-add-without-clear
+	.memory-op-count-exceeds-buffer fires in a plain lint-all (ON by default)
+	.memory-op-count-exceeds-buffer has firing controls
+	.memory-op-count-exceeds-buffer is silent elsewhere (the near-miss and good control cases included)
+	.rules lists memory-op-count-exceeds-buffer as a bug-patterns warning, default_enabled=True
+	.rules lists sql-add-without-clear as a bug-patterns warning, default_enabled=False
+	.sql-add-without-clear has firing controls
+	.sql-add-without-clear is silent elsewhere (the near-miss and good control cases included)
+	.sql-add-without-clear is silent in a plain lint-all (OFF by default)
+@TDLT3s10V165RcbTest.T1RcbCheck
+	.fires ThrCfg.pas:54 thread-configured-after-start
+	.fires ThrCfg.pas:55 thread-configured-after-start
+	.fires ThrCfg.pas:63 thread-configured-after-start
+	.fires ThrCfg.pas:73 thread-configured-after-start
+	.fires ThrCtor.pas:53 thread-start-in-constructor
+	.fires ThrCtor.pas:60 thread-start-in-constructor
+	.fires ThrCtor.pas:68 thread-start-in-constructor
+	.fires uDlData.pas:23 waitfor-synchronize-deadlock
+	.fires uDlData.pas:25 waitfor-synchronize-deadlock
+	.fires uDlMain.pas:35 waitfor-synchronize-deadlock
+	.fires uDlMain.pas:36 waitfor-synchronize-deadlock
+	.fires uDlMain.pas:44 waitfor-synchronize-deadlock
+	.rules lists thread-configured-after-start as a bug-patterns warning, default_enabled=True
+	.rules lists thread-start-in-constructor as a bug-patterns warning, default_enabled=True
+	.rules lists waitfor-synchronize-deadlock as a bug-patterns warning, default_enabled=False
+	.thread-configured-after-start fires in a plain lint-all (ON by default)
+	.thread-configured-after-start has firing controls
+	.thread-configured-after-start is silent elsewhere (the near-miss and good control cases included)
+	.thread-configured-after-start is silent when the index does not know the classes
+	.thread-start-in-constructor fires in a plain lint-all (ON by default)
+	.thread-start-in-constructor has firing controls
+	.thread-start-in-constructor is silent elsewhere (the near-miss and good control cases included)
+	.thread-start-in-constructor is silent when the index does not know the classes
+	.waitfor-synchronize-deadlock has firing controls
+	.waitfor-synchronize-deadlock is silent elsewhere (the near-miss and good control cases included)
+	.waitfor-synchronize-deadlock is silent in a plain lint-all (OFF by default)
+@TDLT3s10V165RccTest.T1RccCheck
+	.assign-override-unsafe-cast fires in a plain lint-all (ON by default)
+	.assign-override-unsafe-cast has firing controls
+	.assign-override-unsafe-cast is silent elsewhere (the near-miss and good control cases included)
+	.fires AssignOv.pas:69 assign-override-unsafe-cast
+	.fires AssignOv.pas:72 assign-override-unsafe-cast
+	.fires AssignOv.pas:79 assign-override-unsafe-cast
+	.rules lists assign-override-unsafe-cast as a bug-patterns warning, default_enabled=True
+@TDLT3s10V165RcdTest.T1RcdCheck
+	.dry run flags the fix risky
+	.dry run proposes exactly one edit
+	.fires FocusBom.pas:30 setfocus-in-formcreate
+	.fires FocusForm.pas:30 setfocus-in-formcreate
+	.fires LoopIdx.pas:25 loop-index-exceeds-static-array
+	.fires LoopIdx.pas:28 loop-index-exceeds-static-array
+	.fires LoopIdx.pas:31 loop-index-exceeds-static-array
+	.loop-index-exceeds-static-array fires in a plain lint-all (ON by default)
+	.loop-index-exceeds-static-array has firing controls
+	.loop-index-exceeds-static-array is silent elsewhere (the near-miss and good control cases included)
+	.rule fires once on FocusForm.pas before the fix
+	.rules lists loop-index-exceeds-static-array as a bug-patterns warning, default_enabled=true
+	.rules lists setfocus-in-formcreate as a ui warning, default_enabled=true
+	.rules lists shift-count-out-of-range as a bug-patterns warning, default_enabled=true
+	.rules lists sizeof-managed-type as a bug-patterns warning, default_enabled=true
+	.second --fix applies nothing
+	.setfocus-in-formcreate fires in a plain lint-all (ON by default)
+	.setfocus-in-formcreate has firing controls
+	.setfocus-in-formcreate is silent elsewhere (the near-miss and good control cases included)
+	.the FormShow call and the unbound TOther call are untouched
+	.the OnCreate call became ActiveControl := Edit1;
+	.the rule is silent after the fix
+@TDLT3s10V165S2aSonar2Test.T1S2aCheck
+	.catch-all-not-handled has firing controls
+	.catch-all-not-handled is silent elsewhere (Sonar2Neg control cases included)
+	.catch-all-not-handled is silent in a plain lint-all (OFF by default)
+	.fires Sonar2Pos.pas:15 secret-literal-value
+	.fires Sonar2Pos.pas:16 secret-literal-value
+	.fires Sonar2Pos.pas:17 secret-literal-value
+	.fires Sonar2Pos.pas:18 secret-literal-value
+	.fires Sonar2Pos.pas:19 secret-literal-value
+	.fires Sonar2Pos.pas:20 secret-literal-value
+	.fires Sonar2Pos.pas:21 secret-literal-value
+	.fires Sonar2Pos.pas:28 catch-all-not-handled
+	.fires Sonar2Pos.pas:34 catch-all-not-handled
+	.fires Sonar2Pos.pas:40 catch-all-not-handled
+	.fires Sonar2Pos.pas:49 catch-all-not-handled
+	.rules lists catch-all-not-handled as a bug-patterns warning, default enabled = False
+	.rules lists secret-literal-value as a security warning, default enabled = True
+	.secret-literal-value fires in a plain lint-all (ON by default)
+	.secret-literal-value has firing controls
+	.secret-literal-value is silent elsewhere (Sonar2Neg control cases included)
+@TDLT3s10V165S2bDivzflowTest.T1S2bCheck
+	.division-by-zero-flow has firing controls
+	.division-by-zero-flow is silent elsewhere (DivZeroNeg control cases included)
+	.division-by-zero-flow is silent in a plain lint-all (OFF by default)
+	.division-by-zero-flow is silent on every DivZeroNeg control
+	.fires DivZeroPos.pas:25 division-by-zero-flow
+	.fires DivZeroPos.pas:36 division-by-zero-flow
+	.fires DivZeroPos.pas:42 division-by-zero-flow
+	.fires DivZeroPos.pas:57 division-by-zero-flow
+	.fires DivZeroPos.pas:65 division-by-zero-flow
+	.fires DivZeroPos.pas:74 division-by-zero-flow
+	.fires DivZeroPos.pas:84 division-by-zero-flow
+	.lint <file> --rule division-by-zero-flow reports the same 7 lines
+	.rules lists division-by-zero-flow as a bug-patterns warning, default enabled = False
+@TDLT3s10V165W2OrphanOwnerPerfTest.T1W2Check
+	.GR11 class range ends with the orphan body
+	.GR11 orphan member parented to its class
+	.orphan after an alias keeps its field at unit level
+	.orphan owner lookup not quadratic (slow/fast < 1.5)
+@TDLT3s10V165X11NestedIncludeTest.T1X11Check
+	.X11 nested uses-list include yields Types
+	.X11 nested-include host symbols equal the inline twin
+	.X11 uNestBody.pas no parse error through a nested include
+	.X11 uNestExpr.W survives the nested expression include
+	.X11 uNestExpr.pas no parse error through a nested include
+	.X11 uNestUses.pas no parse error through a nested include
+	.positive control: depth-0 include symbols equal the inline twin
+	.positive control: depth-0 uses-list include yields Types
+	.reference: inline hosts parse-errors=0

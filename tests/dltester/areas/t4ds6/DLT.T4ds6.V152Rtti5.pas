@@ -1,6 +1,6 @@
 unit DLT.T4ds6.V152Rtti5;
 
-/// <summary>Twin of run_v152_RTTI5.ps1: rtti-unavailable sub-kind anonymous-field-type -- exactly the lines tagged EXPECT carry one warning finding (message starts "anonymous-field-type:"), the rule ships OFF without a config, --rule counts as opting in, and the project path (lint-all --rule / --enable / plain) agrees.</summary>
+/// <summary>Twin of run_v152_RTTI5.ps1: rtti-unavailable sub-kind anonymous-field-type -- exactly the lines tagged EXPECT carry one warning finding (message starts "anonymous-field-type:"), the rule ships ON without a config (catalogue since 1.67, really run unasked since 2.7), and the project path (lint-all --rule / --enable / plain) agrees.</summary>
 /// <remarks>All 10 checks (1:1). Fixture tests\lint\rtti-unavailable.pas and its config, linted in place with the repository root as the working directory (as the runner's Set-Location); RUN 4 indexes a one-unit copy into a scratch DB. Hermetic engine (no machine drag-lint.json), as the runner's Get-HermeticEngine. Spawned engine, stdout only. Category t4ds6.</remarks>
 
 interface
@@ -110,7 +110,7 @@ begin
         end;
       FRec.Add('RUN 1 a public field and a section-less lead field say public (1.68 G-68)', (PubOpen = 1) and (PubLead = 1), Format('open=%d lead=%d', [PubOpen, PubLead]));
       var R2: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', Fixture], True);
-      FRec.Add('RUN 2 no config: the rule ships OFF', RuleCount(R2) = 0, IntToStr(RuleCount(R2)) + ' finding(s)');
+      FRec.Add('RUN 2 no config: the rule ships ON', KeysOf(R2) = W, IntToStr(RuleCount(R2)) + ' finding(s)');
       var R3: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', Fixture, '--rule', CRule], True);
       FRec.Add('RUN 3 --rule: the same lines', KeysOf(R3) = W, 'got ' + IntToStr(RuleCount(R3)));
       var Txt: string:= TFile.ReadAllText(Fixture, TEncoding.ASCII).Replace('unit rtti-unavailable;', 'unit uRttiAnon;');
@@ -122,7 +122,7 @@ begin
       var R5: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Db, '--library-db', 'none', '--enable', CRule, '--format', 'json'], True);
       FRec.Add('RUN 4 lint-all --enable: the same lines', KeysOf(R5) = W, 'got ' + IntToStr(RuleCount(R5)));
       var R6: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Db, '--library-db', 'none', '--format', 'json'], True);
-      FRec.Add('RUN 4 plain lint-all: OFF', RuleCount(R6) = 0, IntToStr(RuleCount(R6)) + ' finding(s)');
+      FRec.Add('RUN 4 plain lint-all: the same lines', KeysOf(R6) = W, IntToStr(RuleCount(R6)) + ' finding(s)');
     finally
       Want.Free;
     end;
@@ -146,12 +146,12 @@ initialization
     'RUN 1 exactly the EXPECT lines fire, with sub-kind and severity',
     'RUN 1 the message names the field and the named-type fix',
     'RUN 1 a public field and a section-less lead field say public (1.68 G-68)',
-    'RUN 2 no config: the rule ships OFF',
+    'RUN 2 no config: the rule ships ON',
     'RUN 3 --rule: the same lines',
     'RUN 4 index exits 0',
     'RUN 4 lint-all --rule: the same lines',
     'RUN 4 lint-all --enable: the same lines',
-    'RUN 4 plain lint-all: OFF']);
+    'RUN 4 plain lint-all: the same lines']);
   TDUnitX.RegisterTestFixture(TDLT4ds6V152Rtti5Test);
 
 end.

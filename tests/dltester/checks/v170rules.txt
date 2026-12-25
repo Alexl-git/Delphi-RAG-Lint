@@ -1,0 +1,41 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV170CycleBaselineTest.BaselinedCycleIsNotNew
+	.first unit
+	.second unit
+	.third unit
+@TDLV170CycleBaselineTest.LaterCycleIsNew
+	.first unit
+	.second unit
+@TDLV170GeneratedClassesTest.GeneratedObjectIsSilent
+	.TOvcTabPage
+	.TcxGridInplaceEditFormGroup
+	.TcxGridInplaceEditFormLayoutItem
+	.TcxGridTableRowLayoutGroup
+	.TcxGridTableRowLayoutItem
+TDLV170GeneratedClassesTest.OrdinaryControlIsReported
+TDLV170LibraryInstanceTest.GlobalHolderIsReported
+TDLV170LibraryInstanceTest.MethodsOfOneClassAreReported
+TDLV170LibraryInstanceTest.PassedObjectIsReported
+TDLV170LibraryInstanceTest.ProjectClassKeepsTheWideWalk
+TDLV170LibraryInstanceTest.ProjectFieldHolderIsReported
+TDLV170LibraryInstanceTest.SameNamedFieldOfAnotherClassIsSilent
+TDLV170LibraryInstanceTest.SameRoutineIsReported
+TDLV170LibraryInstanceTest.SiblingCalleesAreReported
+TDLV170LibraryInstanceTest.UnrelatedReaderIsSilent
+TDLV170LibraryInstanceTest.UntouchedGlobalIsSilent
+TDLV170RuleFlagTest.ExternalOffSilentByDefault
+@TDLV170RuleFlagTest.LintAllSingleRuleReports
+	.BuiltinOff
+	.BuiltinOn
+	.ExternalOff
+	.ExternalOffBuiltinList
+	.ExternalOn
+	.ExternalOn2
+@TDLV170RuleFlagTest.LintSingleRuleReports
+	.BuiltinOff
+	.BuiltinOn
+	.ExternalOff
+	.ExternalOffBuiltinList
+	.ExternalOn
+	.ExternalOn2

@@ -1,0 +1,13 @@
+claim	kind	rule	file	lines
+accelerator-twice	HIT	dfm-conflicting-accelerator	UClaimForm.dfm	85,176
+accelerator-twice	OK	dfm-conflicting-accelerator	UClaimForm.dfm	77,93,102
+shortcut-twice	HIT	dfm-conflicting-shortcut	UClaimForm.dfm	172,182
+shortcut-twice	OK	dfm-conflicting-shortcut	UClaimForm.dfm	187
+hint-never-shown	HIT	dfm-hint-inactive	UClaimForm.dfm	125,135
+hint-never-shown	OK	dfm-hint-inactive	UClaimForm.dfm	155
+controls-overlap	HIT	dfm-control-overlap	UClaimForm.dfm	52,73,114
+controls-overlap	OK	dfm-control-overlap	UClaimForm.dfm	45,59,98
+label-without-target	HIT	label-accelerator-without-focuscontrol	UClaimForm.dfm	13,20,27
+label-without-target	OK	label-accelerator-without-focuscontrol	UClaimForm.dfm	34,41
+control-without-use	HIT	unconnected-control	UClaimForm.pas	10,11,35
+control-without-use	OK	unconnected-control	UClaimForm.pas	12,13

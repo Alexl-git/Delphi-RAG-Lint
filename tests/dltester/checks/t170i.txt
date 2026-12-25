@@ -1,0 +1,165 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT170iFpBatch2Test.T1FpBatchCheck
+	.CONTROL: TPlainArr (builtin element type, same text) still says identical
+	.CONTROL: TSizeArr (1..10 against 1..20) still says DECLARATIONS DIFFER
+	.FWrittenInP2 (written only in sibling P2) is NOT reported
+	.GWrittenInP2 (written only in sibling P2) is NOT reported
+	.POSITIVE CONTROL: GNeverWritten (written in no project) IS reported
+	.POSITIVE CONTROL: field FNeverWritten IS reported
+	.TRecDiff (another member type per unit) says DECLARATIONS DIFFER, never identical
+	.TTableDiff (names TRecDiff, Z14_MAX) says DECLARATIONS DIFFER, never identical
+	.TTableDiff is still reported
+	.class 2 scratch index built
+	.class 6 scratch index built
+	.dataset-open-without-close (lint <file> with the index) (fires exactly on the TP lines)
+	.index P1
+	.index P2
+	.sql-injection-concat (fires exactly on the TP lines)
+	.used-before-assignment arrays (fires exactly on the TP lines)
+@TDLT170iLibPlatformTest.T1LibPlatCheck
+	.1. dproj says Win64 -> library-Win64 is opened
+	.1. the CWD/manifest-default library-Win32 is NOT opened
+	.2. second run (DB stamp plat=win64) -> library-Win64
+	.2b. --all --dry-run prints the library line with platform and state
+	.3. explicit --platform Win32 wins -> library-Win32
+	.both library fixtures indexed
+@TDLT170iLibShareTest.T1LibShareCheck
+	.P1 positive control: a planted -wal is seen by the side-file probe
+	.P2 positive control: a touched copy is seen by the mtime probe
+	.P3 positive control: without the library TLibCls is not answered place=library
+	.P4 positive control: without the library find-unit does not resolve it
+	.SANITY: fixture library indexed
+	.SANITY: no side file beside the library before the run
+	.V1 index --project: exit in (0)
+	.V1 index --project: library length + mtime unchanged
+	.V1 index --project: library still ReadOnly
+	.V1 index --project: no -wal / -shm / -journal beside the library
+	.V1 index --project: no open/write error
+	.V1: the library is attached
+	.V2 lint: exit in (0,1)
+	.V2 lint: library length + mtime unchanged
+	.V2 lint: library still ReadOnly
+	.V2 lint: no -wal / -shm / -journal beside the library
+	.V2 lint: no open/write error
+	.V3 lint-all: exit in (0,1)
+	.V3 lint-all: library length + mtime unchanged
+	.V3 lint-all: library still ReadOnly
+	.V3 lint-all: no -wal / -shm / -journal beside the library
+	.V3 lint-all: no open/write error
+	.V4 query: exit in (0)
+	.V4 query: library length + mtime unchanged
+	.V4 query: library still ReadOnly
+	.V4 query: no -wal / -shm / -journal beside the library
+	.V4 query: no open/write error
+	.V4: TLibCls answered from the library
+	.V5 find-unit: exit in (0)
+	.V5 find-unit: library length + mtime unchanged
+	.V5 find-unit: library still ReadOnly
+	.V5 find-unit: no -wal / -shm / -journal beside the library
+	.V5 find-unit: no open/write error
+	.V5: the declaring unit comes from the library
+	.V6 context: exit in (0)
+	.V6 context: library length + mtime unchanged
+	.V6 context: library still ReadOnly
+	.V6 context: no -wal / -shm / -journal beside the library
+	.V6 context: no open/write error
+@TDLT170iProjectClosureTest.T1ClosureCheck
+	.App.dpr is indexed
+	.FormUnit.dfm is indexed
+	.FormUnit.pas is indexed
+	.Loose.pas is NOT indexed
+	.Member1.pas is indexed
+	.Member2.pas is indexed
+	.Solo.dpr IS in the index
+	.Solo.dpr IS in the index when reached via Solo.dproj
+	.a .dproj with an empty closure exits 2
+	.a MISSING project file fails its section and says NOT FOUND
+	.a dead section makes the RUN exit non-zero
+	.a manifest section over a single-file program exits 0
+	.a single-file program (library uses only) exits 0
+	.an ERROR line names the project file
+	.both arms resolve the SAME scope
+	.index --all (smClosure section) exits 0
+	.index --project exits 0
+	.no indexed file lies outside the project tree
+	.section: App.dpr is indexed
+	.section: FormUnit.dfm is indexed
+	.section: Loose.pas is NOT indexed
+	.section: Solo.dpr IS in the index
+	.the .dproj shape of a single-file program exits 0
+	.the HEALTHY section still indexed its files
+	.the dead section reports FAILED, not a small file count
+	.the dead section wrote no source rows
+	.the failing section and its project file are named in the output
+	.the guarded run wrote ZERO files rows
+@TDLT170iTargetBdsLibPathTest.T1LibPathCheck
+	.$(BDS) expanded to 20.0's root: its own source stays out
+	.--all --jobs prints the section's Studio
+	.--jobs: the 10.3 section indexed the library-only unit
+	.--jobs: the Delphi 13 section did not
+	.--json summary carries the same facts
+	.--rebuild removes them
+	.--target-compiler 13 on a 10.3 project: the Delphi 13 closure
+	.Delphi 12: 23.0's copy of uLibOnly
+	.ProjectVersion 14.4: no library-path note
+	.ProjectVersion 14.4: the index still ran
+	.ProjectVersion 20.5 = no ProjectVersion, byte for byte
+	.a dry run lists the same closure
+	.a folder Delphi 13's library DB covers stays out
+	.a folder leaving the path keeps its rows until --rebuild (the documented files > walked state)
+	.a foreign-target closure writes nothing under the temp folder
+	.a library-only unit named by the .dpr itself is reached
+	.a project-relative reference is listed once
+	.a real path in double quotes is still used
+	.after the path change, no source touched: indexed
+	.an unexpanded macro is an absent folder, as ever, not a warning
+	.and 37.0 for the Delphi 13 section
+	.and is not warned about
+	.and it holds the project's own unit (the comparison is not of two empties)
+	.and its own use uLibDeep.pas
+	.and no library-only unit
+	.and no temp-project path leaked into the closure
+	.and not 20.0's
+	.and the caller that was already stored now resolves
+	.and the tail copy is not added beside it
+	.and the tail copy stays out
+	.and through it its own use
+	.bad library entries: index exits 0
+	.before: not indexed
+	.control: that closure did reach the library-only unit
+	.control: with PUBLIC elsewhere the same project keeps the unit
+	.each unusable entry is named, once, in a warning
+	.exactly one note line
+	.find-callers --resolved lists the caller
+	.its own use uLibDeep.pas is indexed too (the walk continues through the tail)
+	.less-than: check-unit does not die on the text
+	.less-than: check-unit reached the compiler
+	.less-than: control, the library-only unit behind it is reached through the tail
+	.less-than: control, the real in-clause unit is indexed
+	.less-than: foreign target, index exits 0
+	.less-than: no exception reached the run
+	.next-line: check-unit does not die on the text
+	.next-line: check-unit reached the compiler
+	.next-line: control, the library-only unit behind it is reached through the tail
+	.next-line: control, the real in-clause unit is indexed
+	.next-line: foreign target, index exits 0
+	.next-line: no exception reached the run
+	.no ProjectVersion: no library-path note
+	.no ProjectVersion: the index still ran
+	.no fallback note when the key is installed
+	.no rsvars.bat: PUBLIC\Documents\Embarcadero\Studio\<key> is the library root
+	.reconcile-project --json carries the fallback note
+	.reconcile-project --json names the Studio it read
+	.reconcile-project does not report uLibOnly MISSING
+	.rsvars.bat names it: the unit under its Lib folder is reached
+	.the dry-run JSON carries the fallback note
+	.the dry-run JSON names 20.0 for the 10.3 section
+	.the fallback closure has no library-only unit (as today)
+	.the note names requested and used
+	.the project search path wins over the tail
+	.the run says which Studio it read
+	.the unit's own folder wins over the tail
+	.uLibOnly.pas is in the closure
+	.uLibOnly.pas is indexed
+	.unit-not-in-dpr does not flag the library-only unit

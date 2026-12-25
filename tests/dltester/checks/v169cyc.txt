@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169CyclefixWithBodyTest.C5_DcuOnlyTypeStillRefused
+TDLV169CyclefixWithBodyTest.C5_SystemAliasUInt32
+TDLV169CyclefixWithBodyTest.C5_SystemGenericArray
+TDLV169CyclefixWithBodyTest.C5_SystemTDate
+TDLV169CyclefixWithBodyTest.C8_EventAssignedConsumerMethod
+TDLV169CyclefixWithBodyTest.C8_EventAssignedNil
+TDLV169CyclefixWithBodyTest.C8_EventAssignedTargetMethodRefused

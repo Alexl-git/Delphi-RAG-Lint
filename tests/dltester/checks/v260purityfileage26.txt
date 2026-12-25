@@ -1,0 +1,28 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260purityfileage26LazyImportTest.V260purityfileage26Check
+	.index
+	.sesc_other_write_fires
+	.sesc_scan_is_current_silent
+	.sesc_unit_global_writer_fires
+	.sum_block_form_no_g
+	.sum_block_form_stays_unproven
+	.sum_cleared_g
+	.sum_computed_name_g
+	.sum_else_branch_g
+	.sum_guard_of_other_var_g
+	.sum_interface_var_g
+	.sum_loads_library_g
+	.sum_nested_import_no_g
+	.sum_nested_import_stays_unproven
+	.sum_nil_form_no_g
+	.sum_no_guard_g
+	.sum_other_write_in_block_g
+	.sum_passed_on_g
+	.sum_plain_call_g
+	.sum_scan_is_current_no_g
+	.sum_scan_is_current_stays_unproven
+	.sum_symlink_no_g
+	.sum_symlink_then_set_attributes_g
+	.sum_symlink_then_set_time_g
+	.sum_unit_global_writer_g

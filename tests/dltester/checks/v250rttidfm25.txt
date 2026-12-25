@@ -1,0 +1,6 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV250Rttidfm25Test.V250Rttidfm25Check
+	.rd1 class with Writer + Reader that a .dfm instantiates: the record property fires (1)
+	.rd2 class with Writer + Reader whose descendant a .dfm instantiates: fires (1)
+	.rd3 CONTROL (FPFIX25-7): the same class in no .dfm stays silent (0)

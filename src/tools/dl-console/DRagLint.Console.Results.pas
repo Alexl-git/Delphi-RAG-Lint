@@ -37,9 +37,15 @@ function IsListVerb(const pArgs: string): Boolean;
 /// <returns>True when an array of objects was found (it may hold no rows).</returns>
 function ParseResultRows(const pText: string; out pSet: TDLResultSet): Boolean;
 
-/// <summary>The page a graph --interactive run writes, so the console can open it.</summary>
+/// <summary>The JSON array of an engine answer.</summary>
+/// <param name="pText">The whole answer, notices included.</param>
+/// <returns>The text from the first line that starts with '[' to the last ']'; '' when there is none.</returns>
+function JsonArrayIn(const pText: string): string;
+
+/// <summary>The page a graph --interactive or font-report --html run writes, so the console can open it.</summary>
 /// <param name="pArgs">The arguments after 'drag-lint', as the command box holds them.</param>
-/// <returns>The --output file of a graph command that has --interactive; '' for any other command or when no file is named.</returns>
+/// <returns>The --output file of a graph command that has --interactive, or of a font-report command that has --html; '' for any other
+/// command or when no file is named.</returns>
 /// <remarks>A path with spaces must be in double quotes, as the command box needs it anyway.</remarks>
 function GraphPageOf(const pArgs: string): string;
 
@@ -52,12 +58,18 @@ uses
 
 const
   LIST_VERBS: array[0..5] of string = ('query', 'lint', 'lint-all', 'usages', 'impact', 'communities');
-  CELL_KEYS: array[0..12] of string = ('rule', 'severity', 'kind', 'id', 'size', 'cohesion', 'qualified_name', 'name', 'name_text', 'label', 'message', 'resolution', 'place');
+  CELL_KEYS: array[0..18] of string = ('unit', 'verdict', 'section', 'rule', 'severity', 'caller_qname', 'target_qname', 'kind', 'id', 'size', 'cohesion', 'qualified_name', 'qname', 'name', 'name_text', 'label', 'message', 'resolution', 'place');
   KEY_COMMUNITIES = 'communities';
+  KEY_DECLARATIONS = 'declarations';
+  { the lists of a usages answer and the word a row shows for each }
+  USAGE_LISTS: array[0..9, 0..1] of string = ((KEY_DECLARATIONS, 'declaration'), ('reads', 'read'), ('writes', 'write'), ('calls', 'call'),
+    ('types', 'type'), ('attributes', 'attribute'), ('events', 'event'), ('raises', 'raise'), ('handles', 'handle'), ('dfm_bindings', 'form'));
   VERB_GRAPH = 'graph';
   SWITCH_INTERACTIVE = '--interactive';
+  VERB_FONTS = 'font-report';
+  SWITCH_HTML = '--html';
   SWITCH_OUTPUT = '--output';
-  FILE_KEYS: array[0..2] of string = ('file', 'file_path', 'path');
+  FILE_KEYS: array[0..2] of string = ('path', 'file', 'file_path');  // find-callers has both: path is the full one, file the bare name
   LINE_KEYS: array[0..1] of string = ('start_line', 'line');
   SWITCH_JSON = '--json';
   TAIL_COLUMNS = 2;  // File and Line close every row
@@ -86,8 +98,34 @@ begin
   end;
 end;
 
-{ The communities answer is one object (schema communities/1); its rows are the array under 'communities'. }
-function CommunitiesArray(const pText: string): string;
+{ The usages answer is one object with a list per kind of use: one array, where every use names its kind. }
+function UsagesArray(const pAnswer: TJSONObject): string;
+var
+  I: Integer;
+  All, List: TJSONArray;
+  Use: TJSONValue;
+  Row: TJSONObject;
+begin
+  All := TJSONArray.Create;
+  try
+    for I := Low(USAGE_LISTS) to High(USAGE_LISTS) do
+      if pAnswer.TryGetValue<TJSONArray>(USAGE_LISTS[I, 0], List) then
+        for Use in List do
+          if Use is TJSONObject then
+          begin
+            Row := TJSONObject(Use.Clone);
+            Row.RemovePair('kind').Free;  { a declaration has one of its own: method, class }
+            Row.AddPair('kind', USAGE_LISTS[I, 1]);
+            All.AddElement(Row);
+          end;
+    Result := All.ToJSON;
+  finally
+    All.Free;
+  end;
+end;
+
+{ An answer that is one object: communities/1 keeps its rows under 'communities', usages has a list per kind. '' for any other. }
+function ObjectRows(const pText: string): string;
 var
   First: Integer;
   Doc: TJSONValue;
@@ -103,18 +141,20 @@ begin
     begin
       Items := TJSONObject(Doc).GetValue(KEY_COMMUNITIES);
       if Items is TJSONArray then
-        Result := Items.ToJSON;
+        Result := Items.ToJSON
+      else if TJSONObject(Doc).GetValue(KEY_DECLARATIONS) is TJSONArray then
+        Result := UsagesArray(TJSONObject(Doc));
     end;
   finally
     Doc.Free;
   end;
 end;
 
-function FindArray(const pText: string): string;
+function JsonArrayIn(const pText: string): string;
 var
   First, Last: Integer;
 begin
-  Result := CommunitiesArray(pText);
+  Result := ObjectRows(pText);
   if Result <> '' then
     Exit;
   First := 0;
@@ -183,22 +223,29 @@ end;
 function GraphPageOf(const pArgs: string): string;
 var
   Tokens: TArray<string>;
+  PageSwitch: string;
   I: Integer;
-  Interactive: Boolean;
+  IsPage: Boolean;
 begin
   Result := '';
   Tokens := SplitArgs(pArgs);
-  if (Length(Tokens) = 0) or not SameText(Tokens[0], VERB_GRAPH) then
+  if Length(Tokens) = 0 then
     Exit;
-  Interactive := False;
+  if SameText(Tokens[0], VERB_GRAPH) then
+    PageSwitch := SWITCH_INTERACTIVE
+  else if SameText(Tokens[0], VERB_FONTS) then
+    PageSwitch := SWITCH_HTML
+  else
+    Exit;
+  IsPage := False;
   for I := 1 to High(Tokens) do
   begin
-    if SameText(Tokens[I], SWITCH_INTERACTIVE) then
-      Interactive := True
+    if SameText(Tokens[I], PageSwitch) then
+      IsPage := True
     else if SameText(Tokens[I], SWITCH_OUTPUT) and (I < High(Tokens)) then
       Result := Tokens[I + 1];
   end;
-  if not Interactive then
+  if not IsPage then
     Result := '';
 end;
 
@@ -214,7 +261,7 @@ var
   Row: TDLResultRow;
 begin
   pSet := Default(TDLResultSet);
-  Doc := TJSONObject.ParseJSONValue(FindArray(pText));
+  Doc := TJSONObject.ParseJSONValue(JsonArrayIn(pText));
   try
     Result := Doc is TJSONArray;
     if not Result then

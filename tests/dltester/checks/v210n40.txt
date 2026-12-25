@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210n40LayoutDefaultTest.ExeSideManifestGetsMigrateNote
+TDLV210n40LayoutDefaultTest.IsolatedHasNoNote
+TDLV210n40LayoutDefaultTest.NoteMovesNothing
+TDLV210n40LayoutDefaultTest.UnknownValueIsNotV2
+TDLV210n40LayoutDefaultTest.UnsetIsV2AndRoamingWins
+TDLV210n40LayoutDefaultTest.V1HasNoNote
+TDLV210n40LayoutDefaultTest.V1KeepsExeSide
+TDLV210n40LayoutDefaultTest.WhereReportsPending

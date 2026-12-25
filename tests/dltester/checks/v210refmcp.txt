@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210RefMcpTest.ApplyArgument_IsRefused
+TDLV210RefMcpTest.CreateEnumHelper_SameAsCli
+TDLV210RefMcpTest.ExtractInterface_Classes_ReachTheVerb
+TDLV210RefMcpTest.ExtractInterface_OwnUnit_IsAUnitName
+TDLV210RefMcpTest.ExtractInterface_SameAsCli
+TDLV210RefMcpTest.ExtractMethod_SameAsCli
+TDLV210RefMcpTest.LazyInit_SameAsCli
+TDLV210RefMcpTest.MissingArgument_IsRefused
+TDLV210RefMcpTest.NarrowParam_SameAsCli
+TDLV210RefMcpTest.PlanAndProject_AreRefused
+TDLV210RefMcpTest.PlanTools_LeaveTheSourcesUnchanged
+TDLV210RefMcpTest.SafeDelete_SameAsCli
+TDLV210RefMcpTest.ToolsList_HasThePlanTools
+TDLV210RefMcpTest.Unwith_SameAsCli

@@ -133,8 +133,7 @@ class function TV156OOB2Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintF
 begin
   Result:= nil;
   if ACtx.Wants(RULE_DUNITX_ATTRIBUTE_HYGIENE) then Result:= Result + TOob2Dunitx.Check(ACtx);
-  { OFF unless the config or --rule asks for it: computed only then }
-  if ACtx.Wants(RULE_VARIANT_IN_LOOP) and (SameText(ACtx.NarrowRule, RULE_VARIANT_IN_LOOP) or ACtx.Cfg.ShouldKeep(RULE_VARIANT_IN_LOOP, True)) then
+  if ACtx.Wants(RULE_VARIANT_IN_LOOP) and (SameText(ACtx.NarrowRule, RULE_VARIANT_IN_LOOP) or ACtx.Cfg.ShouldKeep(RULE_VARIANT_IN_LOOP, False)) then
     Result:= Result + TOob2Variant.Check(ACtx);
 end;
 

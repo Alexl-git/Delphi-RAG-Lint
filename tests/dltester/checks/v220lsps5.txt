@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220TypedRules2Test.CoverageLineCountsStaleAndMissing
+TDLV220TypedRules2Test.FormatSpecTable
+TDLV220TypedRules2Test.LintAllMarkedLinesOnly
+TDLV220TypedRules2Test.LintFileMarkedLinesOnly
+TDLV220TypedRules2Test.NewRulesOffByDefault
+TDLV220TypedRules2Test.NoSidecarOnlyPlainLines
+TDLV220TypedRules2Test.ParamNarrowingTable
+TDLV220TypedRules2Test.RulesSiteClass

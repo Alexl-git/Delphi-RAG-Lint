@@ -779,6 +779,7 @@ uses
   
   , DRagLint.Core.JsonFile    { WriteJsonFileAtomic -- pretty, no BOM, atomic }
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.Dialogs
   ;
 
 { ============================================================
@@ -1256,15 +1257,6 @@ end;
 { B44: the modal list of the active config's rule_overrides entries (Disable Rule... in
   the editor writes them) with a Revert button. Revert removes the entry from the file,
   reloads the config and redraws the rules list; unsaved toggles are kept. }
-const
-  ODG_GAP     = 8 ;   { overrides dialog: outer margin }
-  ODG_BTN_W   = 80;   { button width }
-  ODG_BTN_H   = 24;   { button height }
-  ODG_BTN_Y   = 32;   { button row: distance of its top from the bottom }
-  ODG_BTN_X2  = 88;   { Close: distance of its left from the right edge }
-  ODG_BTN_X1  = 176;  { Revert: distance of its left from the right edge }
-  ODG_LIST_B  = 48;   { list: height taken by the button row }
-
 type
   TOverridesDialog = class(TComponent)
   private
@@ -1275,39 +1267,20 @@ type
     procedure Fill;
     procedure RevertClick(Sender: TObject);
   public
-    constructor Create(AFrame: TLintOptionsFrame; ADlg: TForm); reintroduce;
+    constructor Create(AFrame: TLintOptionsFrame; ADlg: TForm; AList: TListBox; ARevert: TButton); reintroduce;
     destructor Destroy; override;
   end;
 
-constructor TOverridesDialog.Create(AFrame: TLintOptionsFrame; ADlg: TForm);
-var
-  BtnShut: TButton;
+constructor TOverridesDialog.Create(AFrame: TLintOptionsFrame; ADlg: TForm; AList: TListBox; ARevert: TButton);
 begin
   inherited Create(ADlg);
-  FFrame:= AFrame;
-  FIds  := TList<string>.Create;
-
-  BtnShut:= TButton.Create(ADlg);
-  BtnShut.Parent     := ADlg;
-  BtnShut.Caption    := 'Close';
-  BtnShut.ModalResult:= mrCancel;
-  BtnShut.Cancel     := True;
-  BtnShut.SetBounds(ADlg.ClientWidth - ODG_BTN_X2, ADlg.ClientHeight - ODG_BTN_Y, ODG_BTN_W, ODG_BTN_H);
-  BtnShut.Anchors    := [akRight, akBottom];
-
-  FBtnRev:= TButton.Create(ADlg);
-  FBtnRev.Parent  := ADlg;
-  FBtnRev.Caption := 'Revert';
+  FFrame := AFrame;
+  FIds   := TList<string>.Create;
+  FLst   := AList;
+  FBtnRev:= ARevert;
   FBtnRev.Hint    := 'Remove the selected override from the config: the rule runs again';
   FBtnRev.ShowHint:= True;
-  FBtnRev.SetBounds(ADlg.ClientWidth - ODG_BTN_X1, ADlg.ClientHeight - ODG_BTN_Y, ODG_BTN_W, ODG_BTN_H);
-  FBtnRev.Anchors := [akRight, akBottom];
   FBtnRev.OnClick := RevertClick;
-
-  FLst:= TListBox.Create(ADlg);
-  FLst.Parent := ADlg;
-  FLst.SetBounds(ODG_GAP, ODG_GAP, ADlg.ClientWidth - ODG_GAP * 2, ADlg.ClientHeight - ODG_LIST_B);
-  FLst.Anchors:= [akLeft, akTop, akRight, akBottom];
   Fill;
 end;
 
@@ -1349,21 +1322,18 @@ end;
 
 procedure TLintOptionsFrame.ShowOverridesDialog;
 var
-  Dlg: TForm;
+  Dlg   : TForm;
+  List  : TListBox;
+  Revert: TButton;
 begin
   if CfgPath = '' then
   begin
     IdeShowMessage('drag-lint: no active project, so there is no config to list.');
     Exit;
   end;
-  Dlg:= TForm.CreateNew(Self);
+  Dlg:= BuildListActionDialog(Self, 'drag-lint rule overrides', 'Revert', List, Revert);
   try
-    Dlg.Caption     := 'drag-lint rule overrides';
-    Dlg.Position    := poScreenCenter;
-    Dlg.BorderStyle := bsSizeable;
-    Dlg.ClientWidth := 560;
-    Dlg.ClientHeight:= 280;
-    TOverridesDialog.Create(Self, Dlg);
+    TOverridesDialog.Create(Self, Dlg, List, Revert);
     ThemeForm(Dlg, TForm);
     Dlg.ShowModal;
   finally

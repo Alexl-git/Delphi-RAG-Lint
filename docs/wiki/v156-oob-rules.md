@@ -1,7 +1,7 @@
 # Class and literal hygiene rules (OO-B, 1.56)
 
 Four checks (the first two read the project index). `field-could-be-local` and `repeated-string-literal` are OFF by default: name
-them with `--rule` or enable them in the lint config. variant-in-loop is OFF too; dunitx-attribute-hygiene is ON.
+them with `--rule` or enable them in the lint config. variant-in-loop (since 2.7 also when it is not named) and dunitx-attribute-hygiene are ON.
 
 ```
 drag-lint lint <unit.pas> --rule field-could-be-local --db <project.sqlite>
@@ -24,8 +24,8 @@ looks at source order only).
 
 The same string literal of 9 or more characters typed at 5 or more sites of the project. One finding per text, at its first
 site (file path order, then line), naming the count. Only plain literals count: constants, resource strings and format
-strings are other kinds. Units whose file name contains `test` are neither counted nor reported. Needs the project index
-(`lint-all`).
+strings are other kinds. Test units are neither counted nor reported: units whose file name contains `test`, and units
+that use `DUnitX.TestFramework` / `TestFramework` or declare a `[TestFixture]`. Needs the project index (`lint-all`).
 
 ## dunitx-attribute-hygiene (warning, bug-patterns, ON)
 
@@ -36,7 +36,7 @@ Silent without an index. Reports three things on a class carrying `[TestFixture]
 2. `[Ignore]` or `[Ignore('')]` on the fixture or one of its methods (no reason).
 3. `[Setup]`, `[TearDown]`, `[SetupFixture]` or `[TearDownFixture]` on two methods of one fixture, reported on the later one.
 
-## variant-in-loop (hint, refactoring, OFF)
+## variant-in-loop (hint, refactoring, ON)
 
 No index needed. Reports an assignment inside a for, for-in, while or repeat loop whose right side does `+ - * / div mod`
 on a direct operand declared Variant or OleVariant (late-bound calls). Parameters, locals, inline vars and the function

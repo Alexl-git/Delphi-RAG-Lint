@@ -37,6 +37,10 @@ for good. An exclude never drops a compile-closure unit.
 ## Reaching it in the IDE
 drag-lint > Index & Maintenance > Rebuild Index for This Project
 
+A project that is not registered with drag-lint yet (it is in no manifest) is registered first: a box names the project
+and the manifest, and nothing is written before you answer Yes. Since 2.7 a question from drag-lint > Reports about a
+unit that no index covers offers the same step; ask the question again when the index is built.
+
 ## What it needs
 The `--db` flag is optional -- drag-lint auto-resolves the project's index
 when omitted. An index must still exist.

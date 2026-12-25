@@ -118,6 +118,7 @@ function PmConnSecrets(const pConn: TJSONObject): TArray<string>;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.IOUtils,
   System.Math,
@@ -189,7 +190,6 @@ type
     FHooks: IPipeModFaultHooks;
     FContext: TPmContext;
     FContextRef: IPipeModContext;
-    FInput: TStream;
     FOutput: TStream;
     FReader: TPipeModFrameReader;
     FWriter: TPipeModFrameWriter;
@@ -351,7 +351,6 @@ constructor TPmSession.Create(const pFactory: TPipeModDriverFactory; const pInpu
 begin
   inherited Create;
   FFactory := pFactory;
-  FInput := pInput;
   FOutput := pOutput;
   FLog := pLog;
   FLastBatch := -1;
@@ -1288,7 +1287,7 @@ begin
     if VTables = nil then
       for var VTable in pDriver.ListTables do
         VTables := VTables + [VTable.Name];
-    TDirectory.CreateDirectory(VOutDir);
+    CreateFolderIfMissing(VOutDir);
     Result := PM_EXIT_OK;
     VRoot := TJSONObject.Create;
     try

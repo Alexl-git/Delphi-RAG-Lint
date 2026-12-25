@@ -1,0 +1,5 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230G4LibDeclTest.L1_LibraryAnswersLikeTheCompiler
+TDLV230G4LibDeclTest.L2_FolderWithoutSystemKeepsNoEvidence
+TDLV230G4LibDeclTest.L3_LibraryMissProvesOnlyAbsence

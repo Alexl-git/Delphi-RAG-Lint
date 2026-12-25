@@ -123,6 +123,7 @@ function MigrateLegacyLibraryDefaults(const AFile: string; out ANotices: TArray<
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.StrUtils,
@@ -199,7 +200,7 @@ begin
     if SameText(Old, ALibraryDb) then Exit;
     Entry.RemovePair('libraryDb').Free;
     Entry.AddPair('libraryDb', ALibraryDb);
-    TDirectory.CreateDirectory(ExtractFileDir(AFile));
+    CreateFolderIfMissing(ExtractFileDir(AFile));
     WriteJsonFileAtomic(AFile, Root);
     Result := True;
   finally

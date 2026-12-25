@@ -493,6 +493,13 @@ function DefaultReasonFor(const AId: string): string;
 /// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
 function SupersedingRuleOf(const ARuleId: string): string;
 
+/// <summary>The rules only `lint-all` evaluates: their provider answers for the whole project, never for one file.</summary>
+/// <returns>Rule ids, lower case. A `lint FILE` run cannot tell whether a dl:ok marker for one of them is still needed, so it
+/// must not call such a marker unused; `lint-all` judges it.</returns>
+/// <remarks>Rules the command line gates itself (documentation, taint, opt-in project rules) are not listed: see
+/// LintUnjudgedMarkerRules. Pure; thread-safe.</remarks>
+function LintAllOnlyRules: TArray<string>;
+
 /// <summary>Adds rule rows that TRuleCatalog.BuiltinRegistry appends after its own.</summary>
 /// <param name="ARows">Catalog rows; Source should be 'builtin'. A row whose
 /// DefaultEnabled is False joins BUILTIN_RULES_OFF_BY_DEFAULT.</param>
@@ -602,6 +609,17 @@ begin
   Result:= '';
   for var S: TRuleSupersession in RULE_SUPERSEDED_BY do
     if SameText(S.OldId, ARuleId) then Exit(S.NewId);
+end;
+
+function LintAllOnlyRules: TArray<string>;
+begin
+  Result:= ['ambiguous-unit-reference', 'datamodule-component-unused', 'datamodule-too-large', 'datamodule-ui-unit-in-uses',
+    'dataset-shared-by-unrelated-forms', 'dfm-component-unused', 'di-build-missing', 'di-captive-dependency',
+    'di-duplicate-registration', 'di-impl-not-implementing', 'di-per-thread-in-task', 'di-registered-never-resolved',
+    'di-registration-unreachable', 'di-resolve-in-hot-handler', 'di-resolve-unregistered', 'duplicate-interface-guid',
+    'form-no-ui-path', 'implicit-package-import', 'lock-order-inversion', 'member-could-be-private',
+    'privileged-action-without-check', 'random-without-randomize', 'repeated-string-literal', 'sent-not-handled',
+    'ui-call-in-console-or-service', 'ui-call-reachable-in-console-or-service', 'waitfor-synchronize-deadlock'];
 end;
 
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
@@ -725,7 +743,7 @@ begin
     B('syntax-error',                  'bug-patterns', 'error',   'Source has a syntax error');
     B('unbalanced-begin-end',          'bug-patterns', 'warning', 'Unbalanced begin/end');
     B('raise-in-finally',              'bug-patterns', 'warning', 'raise inside a finally block masks the in-flight exception');
-    B('code-after-exit',               'bug-patterns', 'warning', 'Unreachable code after Exit/raise/Break/Continue/Halt');
+    B('code-after-exit',               'bug-patterns', 'warning', 'Unreachable code after a statement that always leaves (Exit/raise/Break/Continue/Halt)');
     B('control-flow-in-finally',       'bug-patterns', 'warning', 'Exit/Break/Continue/Halt inside a finally block');
     B('missing-inherited-ctor',        'bug-patterns', 'warning', 'Constructor without an inherited call');
     B('missing-inherited-dtor',        'bug-patterns', 'warning', 'Destructor without an inherited call');
@@ -753,7 +771,7 @@ begin
     B('freeandnil-on-interface',       'resource-lifetime', 'warning', 'FreeAndNil on an interface reference');
     B('interface-object-mixing',       'resource-lifetime', 'info',    'Object aliased into an interface AND manually freed in the same routine -- dual-handle double-free risk', False); { OFF by default -- first-cut same-routine heuristic; opt in via "enabled" }
     B('unprotected-object-free',       'resource-lifetime', 'warning', 'Object created + freed without try-finally');
-    B('use-after-free',                'resource-lifetime', 'warning', 'Object used after X.Free');
+    B('use-after-free',                'resource-lifetime', 'warning', 'Object used after it was freed (Free, Destroy, DisposeOf, FreeAndNil)');
     B('destructor-without-override',   'resource-lifetime', 'warning', 'Destructor not declared ''override'' -- hides the inherited destructor (leak)');
     B('create-inside-try',             'resource-lifetime', 'warning', 'Object constructed as the first statement inside its try..finally -- construct before the try');
     B('abstract-method-instantiation', 'resource-lifetime', 'warning', 'TFoo.Create on a class with an unimplemented abstract method -- raises EAbstractError (store-backed)');
@@ -995,7 +1013,9 @@ begin
          -- silent on an index parsed before that fact existed. Emitted by
          TAstChecker.CheckEnumBareReadScoped. }
     B('dependent-project-not-recompiled', 'project-wide', 'warning', 'A dl:shared unit was changed after another project that also compiles it last built -- that project still holds object code for the older text', True); { OFF by default until R3 audits the volume. TWO DELIBERATE DIVERGENCES FROM docs\INDEX-SCHEMA.md:174, both to be KEPT and neither to be "fixed" to match the doc: (1) staleness compares against the CURRENT DISK mtime, not the stored mtime_unix, because the stored one is only as fresh as the last index and would call a just-edited file current; (2) a NULL last_compiled_unix is SILENT, not stale -- NULL means never compiled through refresh-findings, which is every file in a fresh checkout, and reporting them all would flood a new clone with findings about work nobody has done yet }
-    B('dfm-property-not-declared', 'project-wide', 'warning', 'A .dfm sets a property that the component''s class and its ancestors do not declare -- the form fails to load or silently drops the setting', True); { OFF by default until R3 audits the volume on ORM3 CLIENT. THREE gates keep it off correct code and each one matters more than the positive case: a full ancestor walk (most .dfm properties are inherited), SILENCE when any ancestor is unresolvable (an unknown chain is where the property probably is -- treating it as absent reports the whole VCL), and SILENCE on an ambiguous class name. Collection item rows need no gate: the extractor emits the whole <item ... end> value as ONE dfm-prop row, so the inner names never arrive as property names }
+    B('dfm-property-not-declared', 'project-wide', 'warning', 'A .dfm sets a property that the component''s class and its ancestors do not declare, or declare without publishing it -- the form fails to load or silently drops the setting', True); { OFF by default until R3 audits the volume on ORM3 CLIENT. THREE gates keep it off correct code and each one matters more than the positive case: a full ancestor walk (most .dfm properties are inherited), SILENCE when any ancestor is unresolvable (an unknown chain is where the property probably is -- treating it as absent reports the whole VCL), and SILENCE on an ambiguous class name. Collection item rows need no gate: the extractor emits the whole <item ... end> value as ONE dfm-prop row, so the inner names never arrive as property names }
+    B('dfm-invalid-property-value', 'project-wide', 'warning', 'A .dfm gives an enumeration, Boolean or set property a value that the property''s type does not have -- the form fails to load', False);
+    B('dfm-class-not-component', 'project-wide', 'warning', 'A .dfm object names a class that is no component or that does not exist -- the form fails to load', False);
     B('duplicate-global-decl', 'project-wide', 'warning', 'The same name is declared at interface unit level in two or more units -- const, var, type, record, class, interface, enum or routine -- so which one compiles depends on uses order; or a project global that ALSO exists in a library unit the declaring file uses (masking an RTL name -- almost always a naming error; no autofix, a refactoring tool knows which one you meant)'); { ON by default and NOT OptedIn-gated, unlike its sibling above: symbols-only, no refs join, measured 0.05 s on a 144 MB index, 11 findings on ORM3 and 0 on this repo. Owner's own named mistake class }
     B('uses-global-census', 'project-wide', 'info', 'How many of a used unit''s globals and consts this unit actually draws, against how many that unit declares -- acknowledge a travels-together pair with // dl:unit <unit> accepted', True); { ON by default since 2026-08-30 on the owner's ruling (see global-only-uses-edge above). A census rather than a defect report, but a small one -- and `// dl:census-ok <unit>` is the acknowledgement path for a pair that legitimately travels together. Still gated on OptedIn in TProjectLintRules.Run for its cost (1.26 s full refs scan); the gate now defaults to KEEPING it. }
     B('enum-helper-separate-units', 'project-wide', 'warning', 'Enum helper (record/class helper) is declared in a different unit than its target enum -- consider co-locating'); { ON by default (explicit user decision, enum-helper-generator milestone 2026-07-07) -- diverges from the recent OFF-by-default convention for advisory rules; whole-DB helper edge (type_helpers, v15) via ISymbolStore.FindHelpersOfTypeSymbol (symbol-identity match, Task 9b), no heritage string-parsing }
@@ -1007,6 +1027,10 @@ begin
     B('unused-enum-value', 'project-wide', 'hint', 'An enum value nothing in the project names, in an enum type with no implicit use (Low/High, Succ/Pred, casts, Ord, RTTI, a streamed property) -- one finding per value, the decision per type. A filler value named for its own ordinal (Dummy0 at 0) is exempt; one dl:ok on the TYPE line reviews every value'); { ON by default (ENUMRULES 2026-10-28, owner): B-ENUM measured 0 on ORM3 CLIENT and the engine tree (every candidate type has a real implicit use); filler padding and type-level dl:ok keep the owner's DB-ordinal enums silent }
     { --- owner request #5b (1.40 lane flow) --- }
     B('read-never-assigned', 'project-wide', 'warning', 'A field or global variable is read but nothing in the project assigns or creates it -- every read sees 0 / nil / empty. Writes through a hard cast T(X).F, an out / var argument, SetLength / Inc, a property write accessor, with, @, an initialiser, absolute or an initialization section count; published, default-section (DFM-streamed) and record fields and typed constants are never reported'); { ON by default (1.40 lane flow, 2026-11-01): 0 findings on the engine src\cli, DataCopy, Loader2025, YADF, MigrationAssistant and TableTools indexes -- the raw candidates are all DFM-streamed, initialised or written through TInterlocked / an indexer }
+    { --- 2.7 lane NEWRULE27-A: project rules over reads, writes and declarations of the whole index --- }
+    B('field-written-never-read', 'project-wide', 'hint', 'A private field (or any field of an implementation-section class) is assigned but nothing reads it -- the value is stored for nobody; equal fields of 5 or more classes are one finding with a count', True);
+    B('reset-misses-field', 'project-wide', 'warning', 'A parameterless Clear / Reset / Initialize sets most fields of its class to fixed values but leaves one out that other code changes -- the old value survives the reset', False);
+    B('override-changes-default-param', 'project-wide', 'warning', 'An override, or the implementation of an interface method, declares another default value for a parameter -- the value a call passes then depends on the type of the variable', False);
     { --- lane FR-LINT (1.53, spec 2026-11-22-field-repository-v2-design.md section 6) --- ON by default
       (owner Q23 D). Schema facts come from the FIELD REPOSITORY (FR-3), never the index; without a
       repository, or with one that holds no schema facts, both are silent. Emitted by
@@ -1148,7 +1172,7 @@ begin
     { 1.42 lane ruleset: the old ROADMAP candidates. All OFF. }
     B('stream-buffer-after-free', 'resource-lifetime', 'warning', 'Pointer into a memory stream buffer (S.Memory, @S.Bytes[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent', False);
     B('interfaced-object-nil-leak', 'resource-lifetime', 'warning', 'Object reference of a TInterfacedObject descendant is set to nil while it holds a fresh instance -- an object reference holds no count, so nil releases nothing and the instance leaks', False);
-    B('identifier-case-mismatch', 'naming', 'info', 'A name is spelled in a different case from its declaration -- locals and parameters from the AST, bound refs from the index', True);
+    B('identifier-case-mismatch', 'naming', 'info', 'A name is spelled in a different case from its declaration -- locals and parameters; with an index and the rule named (--rule, --enable) also every other name', True);
     B('datamodule-form-global', 'project-wide', 'hint', 'A unit declaring a TDataModule descendant reaches another unit''s global form variable -- the data layer now needs that form to exist', True);
     B('parameter-type-too-wide', 'project-wide', 'warning', 'A class-typed parameter whose routine uses only members an ancestor of the declared type already declares, proved by the narrow-param plan (not virtual, overloaded, published or an interface method; every use is a member read or call or a nil test): it could be declared as that ancestor, so callers are not tied to the wider type. Reports exactly the fixes of narrow-param --all --plan; the refusals are not findings. Skips library code, overrides, interface methods, published / form-bound handlers and routines taken as a method pointer. ON since 1.52, with an autofix through the compile gate; one dl:ok on the routine line reviews it');
     B('global-set-in-initialization-never-freed', 'project-wide', 'hint', 'A unit''s initialization sets its own global to a new object and no source that names the variable frees it -- it lives to process exit and shows in every leak report');

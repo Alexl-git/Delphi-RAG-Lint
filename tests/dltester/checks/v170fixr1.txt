@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170Fixr1Test.R1_P1_UnusedAliasStaysUnbound
+TDLV170Fixr1Test.R1_P2_UsedAliasBinds
+TDLV170Fixr1Test.R1_P3_UnseenCastStaysUnbound
+TDLV170Fixr1Test.R1_X1_ForwardCastBinds
+TDLV170Fixr1Test.R1_X2_FreeEdges
+TDLV170Fixr1Test.R1_X3_OverloadChoice
+TDLV170Fixr1Test.R1_X4_UnresolvedUsesCast
+TDLV170QueryReuseTest.Q1_X1_CounterBounded
+TDLV170SectionFailTest.S1_P1_RaiseExitsNonZero
+TDLV170SectionFailTest.S1_X1_HungCloseStillExits

@@ -1,0 +1,266 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4cs4OverwriteBeforeReadTryHandlerTest.T1TryHandlerCheck
+	.CONTROL: the no-branch shape stays silent (it was never broken)
+	.POSITIVE CONTROL: a genuine dead store in a try body IS still reported
+	.REGRESSION CONTROL: no phantom double-free from the inlined finally
+	.a store read ONLY by the except handler is NOT reported (lopened)
+	.control: both fixtures parsed with no errors
+	.control: the rule ran and still reports something
+	.the same, for a second local in the same block (lwritten)
+@TDLT4cs4PackReleaseWwwDependencyTest.T1PackWwwCheck
+	.A1 missing index.json: exit 1
+	.A2 refuses and names the full path
+	.A3 refuses before the featuregen gate
+	.B1 control: with index.json the WWW check passes
+	.B2 control: the run reaches the next step (featuregen gate)
+@TDLT4cs4ParenlessChainBindTest.T1ChainBindCheck
+	.ViaBare binds H.Get.Next
+	.ViaBare types H.Get.Next
+	.ViaDefaulted binds FW.Defaulted.Run
+	.ViaDottedType binds uChainB.TThing.Make
+	.ViaEmptyCall binds H.Get.Next
+	.ViaEmptyCall types H.Get.Next
+	.ViaField binds FW.Next.Run
+	.ViaFieldWins binds FH.Sibling.Run
+	.ViaFill binds H.Get.Next
+	.ViaFill binds H.Get.Next.Fill
+	.ViaFill types H.Get.Next
+	.ViaHead binds Get.Next.Run
+	.ViaLost declines FW.Lost.Run
+	.ViaNameIsAType binds H.TGet.Run
+	.ViaNeedsArg declines FW.NeedsArg.Run
+	.ViaOverload binds FW.Over.Run
+	.ViaOverride binds FK.Virt.Run
+	.ViaParens binds H.Get().Next
+	.ViaParens types H.Get().Next
+	.ViaProc declines FW.Proc.Run
+	.ViaTwo binds H.Get.Next
+	.ViaTwo binds H.Get.Next.Next
+	.ViaTwo types H.Get.Next
+	.ViaTwo types H.Get.Next.Next
+	.ViaWith binds Get.Next.Run
+	.index ran
+	.rows read
+@TDLT4cs4ParseImplementationLineTest.T1ImplLineCheck
+	.IncA.pas implementation_line = 12
+	.IncB.pas implementation_line = 10
+	.IncUses.dpr implementation_line = 0
+	.positive control: IncA.pas own uses IncB, implementation, line 15
+@TDLT4cs4PerVerbHelpTest.T1PerVerbHelpCheck
+	.A   `document --help` exits 0
+	.A   `document --help` prints a 'drag-lint document' usage line
+	.A   `index --help` exits 0
+	.A   `index --help` prints a 'drag-lint index' usage line
+	.A   `lint --help` exits 0
+	.A   `lint --help` prints a 'drag-lint lint' usage line
+	.A   `lint-all --help` exits 0
+	.A   `lint-all --help` prints a 'drag-lint lint-all' usage line
+	.A   `outline --help` exits 0
+	.A   `outline --help` prints a 'drag-lint outline' usage line
+	.A   `query --help` exits 0
+	.A   `query --help` prints a 'drag-lint query' usage line
+	.A   `resolve-dbs --help` exits 0
+	.A   `resolve-dbs --help` prints a 'drag-lint resolve-dbs' usage line
+	.A   `rules --help` exits 0
+	.A   `rules --help` prints a 'drag-lint rules' usage line
+	.A   `usages --help` exits 0
+	.A   `usages --help` prints a 'drag-lint usages' usage line
+	.A0  `drag-lint --help` (no verb) exits 0
+	.A0b the no-verb banner carries the version header
+	.B   `index -?` exits 0
+	.B   `index -?` is NOT taken as a positional path
+	.B   `index -h` exits 0
+	.B   `index -h` is NOT taken as a positional path
+	.B   `lint -?` exits 0
+	.B   `lint -?` is NOT taken as a positional path
+	.B   `lint -h` exits 0
+	.B   `lint -h` is NOT taken as a positional path
+	.B   `query -?` exits 0
+	.B   `query -?` is NOT taken as a positional path
+	.B   `query -h` exits 0
+	.B   `query -h` is NOT taken as a positional path
+	.C   `lint --json --help` exits 0 (help wins mid-line)
+	.C   `query find-callers --help` exits 0 (after a subcommand)
+	.C1  `lint --zzz-not-a-flag` STILL fails (exit <> 0)
+	.C1  `lint --zzz-not-a-flag` STILL names the unknown argument
+	.C1  `query --zzz-not-a-flag` STILL fails (exit <> 0)
+	.C1  `query --zzz-not-a-flag` STILL names the unknown argument
+	.C2  `rules --h` does NOT print the help banner
+	.C2  `rules --help-me` does NOT print the help banner
+	.C2  `rules --helpme` does NOT print the help banner
+	.C2  `rules -help` does NOT print the help banner
+	.C2  `rules -hh` does NOT print the help banner
+	.C3  an unknown VERB still exits 2
+	.C3  an unknown VERB still says so
+@TDLT4cs4ProptreeFieldsTest.T1ProptreeFieldsCheck
+	.--min-visibility public: --format json parses as JSON
+	.--min-visibility public: exits 0
+	.--min-visibility published: excludes FBtn (published-section FIELD still barred)
+	.--min-visibility published: excludes FThing
+	.--min-visibility published: excludes KMax
+	.--min-visibility published: exits 0
+	.--min-visibility published: no member_kind=field leaves
+	.FBtn.member_kind == 'field'
+	.FBtn.visibility == 'published' (real, unclamped)
+	.FThing.is_writable == true
+	.FThing.member_kind == 'field'
+	.KMax.is_writable == false
+	.KMax.member_kind == 'field'
+	.excludes 'FPrivate'
+	.has 'FBtn'
+	.has 'FThing'
+	.has 'KMax'
+	.index exits 0
+@TDLT4cs4ProptreeScopeRuleTest.T1ScopeRuleCheck
+	.TRoot1.Marker is NOT the decoy 'TMark1Decoy'
+	.TRoot1.Marker resolves to same-unit 'TMark1Same'
+	.TRoot2.Marker is NOT the decoy 'TMark2Decoy'
+	.TRoot2.Marker resolves to used-unit 'TMark2Real'
+	.TRoot3.Marker is NOT 'TMarkA3' (would be an array-order guess)
+	.TRoot3.Marker is NOT 'TMarkB3' (would be an array-order guess)
+	.TRoot3.Marker stays 'unknown' (genuine decline)
+	.TRoot4.Marker is NOT 'TMarkA4'
+	.TRoot4.Marker is NOT 'TMarkB4'
+	.TRoot4.Marker stays 'unknown' (genuine decline)
+	.TRoot5.Marker is NOT 'TMarkOther5' (no wildcard fallback)
+	.TRoot5.Marker stays 'unknown' (genuine decline)
+	.TRoot7.Marker is NOT 'unknown' (rule 3 must actually decide, not just decline)
+	.TRoot7.Marker is NOT the FMX decoy 'TMarkFmx7'
+	.TRoot7.Marker resolves to the Vcl candidate 'TMarkVcl7'
+	.index exits 0
+@TDLT4cs4QueryListKindTest.T1ListKindCheck
+	.--json parses and lists all 250 units
+	.and lists no unit rows
+	.exits 0
+	.fixture indexed
+	.query --all WITHOUT --kind exits 2 and names --kind
+	.query --kind class --all lists TListMe
+	.query --kind unit WITHOUT --all still exits 2 asking for --name
+	.text lists all 250 units (more than sql's 200-row default)
+	.the DOCUMENTED unit LU001 is listed (not the --no-docs filter)
+@TDLT4cs4QueryNotesOutOfClosureTest.T1NotesCheck
+	.1. the out-of-closure note is printed on a current index
+	.2. it names exactly P2's two rows
+	.3. the note is whole and precedes the first stdout line
+	.4. unit-usage prints the note too
+	.5. CONTROL: stdout has the answer and no note text
+	.6. CONTROL: the stale "of those" sentence is printed
+	.6b. CONTROL: and the current-index sentence is NOT added to it
+	.6c. the stale "of those" note is one whole line before the results (#27)
+	.7. CONTROL: no out-of-closure note
+	.8. CONTROL: after --rebuild the note is gone
+	.rebuild: exit 0
+	.seed: P1 again stamps out_of_closure_count
+	.seed: P1 indexes
+	.seed: P2 indexes
+@TDLT4cs4QueryTextNearTest.T1TextNearCheck
+	.--hops 1: Seed + A
+	.--hops 2: Seed, A, B
+	.--hops 3: Seed, A, B, D
+	.--hops 4 exits 2
+	.--hops 4 refusal text
+	.--hops-uses adds U
+	.--near Missing exits 2
+	.--near Missing names the symbol
+	.--near-boost keeps all 6
+	.--near-boost prints hop=
+	.--near-boost puts Seed, A first
+	.callees direction too: seed D --hops 1 = D + B
+	.default hops is 2
+	.no --near: all 6 rows
+@TDLT4cs4QueryTextShortLiteralTest.T1ShortLiteralCheck
+	.--kind comment: 5 rows, all comments
+	.--limit 3 returns the null literal
+	.--substring 'null' returns the literal
+	.unlimited: 5 comments + 1 literal = 6 rows
+@TDLT4cs4QueryTypeUsageTest.T1TypeUsageCheck
+	.--names-file is read (and # / blank lines skipped)
+	.JSON output parses
+	.a type named only in a COMMENT is not reported
+	.a type named only in a STRING LITERAL is not reported
+	.a type never mentioned at all is not reported
+	.construction contributes a member-access kind
+	.construction is a reference
+	.declaration is a reference
+	.inheritance is a reference
+	.missing --in exits 2
+	.missing --names exits 2
+	.stdout is the JSON document and nothing else
+	.text output marks the referenced one
+	.text output states the name-keyed limitation
+@TDLT4cs4QueryUnitUsageTest.T1UnitUsageCheck
+	.a name in a COMMENT or STRING LITERAL is NOT a reference
+	.and it saw the same export surface
+	.index exits 0
+	.uDead references NONE of uLib's exports
+	.uLib exports were discovered at all (total > 1)
+	.uUser references at least one uLib export
+@TDLT4cs4ReadonlyThenWriterSameProcessTest.T1ReadonlyThenWriterCheck
+	.POSITIVE CONTROL: the run really edited the source
+	.a second run exits 0
+	.a second run is a no-op (the reindex left the index fresh)
+	.document --project --apply --reindex exits 0
+	.no "readonly database" error
+	.setup: project index built
+	.the index is still WAL (header byte 18 = 2)
+	.the managed block was written
+@TDLT4cs4RedcastDprTest.T1RedcastDprCheck
+	.C1 control: the markers hold FIX and REFUSE overloaded-operand
+	.D0 the dry run exits 0
+	.D1 every .dpr cast line gets the marked outcome (GxOv(1) is REFUSE overloaded-operand)
+	.I1 index of the fixture exits 0
+	.I2 index of the generated unit exits 0
+	.S1 the .dpr GxOv bodies are two symbols, both parented to the program
+	.S2 impl-only overload twins IOv are two symbols
+	.S3 a forward declaration + its body stay ONE symbol (Fw)
+	.S4 interface declarations + their bodies stay one symbol each (IntOnly 1, IntOv 2)
+	.S5 a free Nest after a nested Nest is its own symbol (parents: routine + unit)
+@TDLT4cs4RedcastLibraryIdentityTest.T1RedcastLibCheck
+	.A1 the lint rule reports the var-parameter library cast (OperatorList.pas:380 shape)
+	.D1 every marked line gets its outcome with the library
+	.I1 the stand-in library indexes
+	.I2 the project indexes
+	.L1 control: without the library the class cast is refused type-not-indexed
+	.L2 control: a name two library units declare stays refused
+	.L3 control: the markers hold FIX, NONE and REFUSE
+	.L4 control: the comparer sees a dropped fix
+	.L5 control: without the library an intrinsic cast (Integer) stays refused type-not-indexed
+@TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck
+	.control: a stale plan directory is exit 2 with its own reason
+	.missing databases: a reason, no FATAL
+	.missing databases: exit 2
+	.missing source and target named alike: exit 2, no FATAL
+	.regen-plan exits 0
+	.repo init exits 0
+	.seed-fb --ddl exits 0
+@TDLT4cs4ReleaseShipsWikiGuideGuardTest.T1WikiGuideCheck
+	.control: installer ships the guide fails when the line is removed
+	.control: pack copies the guide into the zip fails when the line is removed
+	.installer ships the guide
+	.pack copies the guide into the zip
+	.source docs\wiki\Wiki-Blocks-Authoring.md exists
+@TDLT4cs4RenameDfmSkippedTest.T1RenameDfmCheck
+	.--apply leaves Unit4.dfm (unindexed) as it was
+	.--apply refuses (lane 144: a form that no longer loads is no compile error), exit 2, naming [dfm-not-rewritten]
+	.--apply wrote nothing: Unit6.dfm as it was
+	.--json CONTROL no note for Unit5.dfm (unrelated form)
+	.--json CONTROL no note for Unit6.dfm (indexed text, rewritten)
+	.--json exits 0
+	.--json notes Unit3.dfm (binary descendant form)
+	.--json notes Unit4.dfm (not in the index)
+	.--json rewrites Unit6.dfm (indexed descendant)
+	.--json stdout is still a bare edit array
+	.CONTROL Helper rename exits 0
+	.CONTROL Helper rename: no note
+	.dry run CONTROL no note for Unit5.dfm (unrelated form)
+	.dry run CONTROL no note for Unit6.dfm (indexed text, rewritten)
+	.dry run exits 0
+	.dry run notes Unit3.dfm (binary descendant form)
+	.dry run notes Unit4.dfm (not in the index)
+	.index exits 0
+	.legacy CONTROL no note for Unit5.dfm (unrelated form)
+	.legacy CONTROL no note for Unit6.dfm (indexed text, rewritten)
+	.legacy exits 0
+	.legacy notes Unit3.dfm (binary descendant form)
+	.legacy notes Unit4.dfm (not in the index)

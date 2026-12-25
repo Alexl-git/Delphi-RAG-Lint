@@ -1,0 +1,219 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT2n1FpNoiseTest.N4FpNoiseCheck
+	.1 deep-nesting fires on the unmarked probe (positive control)
+	.2 legacy @8, measures 6, header unchanged: suppressed, no stale, one hint
+	.3 legacy @5, measures 6 (growth): stale
+	.4 legacy @8 over a different header: stale
+	.5 legacy @6, measures 6: suppressed (unchanged behaviour)
+@TDLT2n1FpOrm3Test.N5FpOrm3Check
+	.CONTROL: TPPlainArr (^TPlainArr, builtin element type) still says identical
+	.TPTableDiff (^TTableDiff, which names the uncompared TRecDiff) is reported and NOT called identical
+	.TTableDiff (names TRecDiff directly, another body per unit) says DECLARATIONS DIFFER since 1.69 EXT-FP
+	.hardcoded-connection-string (fires exactly on the TP lines)
+	.shape 3 scratch index built
+	.sql-injection-concat (fires exactly on the TP lines)
+	.used-before-assignment (fires exactly on the TP lines)
+@TDLT2n1FrmenuTest.N2FrmenuCheck
+	.P1 read-dfm plans a delete for a cx column removed from the DFM
+	.P1c RED: the P1 predicate is false for the UNedited DFM (no NOTE delete)
+	.P2 read-dfm plans an update for a changed binding
+	.P2c RED: the P2 predicate is false for the UNedited DFM (no QTY2 update)
+	.P3 a row that loses its binding is cleared (update to empty)
+	.P4 a read-grid-owned row keeps its cells when the column reads unbound
+	.P4c RED: the P4 predicate matches (>= 1) on a read-dfm-only repository
+	.S0 repo init
+	.S1 read-dfm pass 1 apply exit 0
+	.S1 read-dfm pass 1 dry run exit 0
+	.S2 read-grid pass 1 apply exit 0
+	.S2 read-grid pass 1 dry run exit 0
+	.S2 read-grid pass 1 plans no delete of rows read-dfm stored
+	.S3 read-dfm pass 2 plans ZERO changes after read-grid
+	.S4 no unchecked delete of the other verb's rows
+	.S4 read-grid pass 2 plans ZERO changes after read-dfm
+	.S5 read-grid first apply exit 0
+	.S6 read-dfm after read-grid plans no delete of grid rows
+	.S7 read-grid after read-dfm (this order) plans ZERO changes
+	.S8 read-dfm pass 2 (this order) plans ZERO changes
+@TDLT2n1FrreadTest.N1FrreadCheck
+	.C0 repo init
+	.C1 banded view = exit 0
+	.C1 missing DFM = exit 1
+	.C1 no --dfm = exit 2
+	.C1 unknown view = exit 1
+	.C2 IMG unbound graphic
+	.C2 QTY column cells
+	.C2 QTY editor
+	.C2 QTY events
+	.C2 STATUS unbound text
+	.C2 TDBGrid
+	.C2 banded view no longer warned
+	.C2 change set dfm-to-repo, 10 changes
+	.C2 dfm absolute
+	.C2 dry run exit 0
+	.C2 nothing applied
+	.C2 one JSON object
+	.C2 plan id
+	.C2 repository untouched by the dry run
+	.C2 three views (1.61: the banded view is read)
+	.C2 tvOrders / DBGrid1 present
+	.C2 tvOrders class / dataset / table
+	.C2 tvOrders four columns
+	.C2 two unbound entries
+	.C2 verb / mode / form
+	.C3 --select of another plan = exit 2
+	.C3 missing --select file = exit 2
+	.C3 repository untouched
+	.C4 --dry-run wins over --apply
+	.C5 applied 10, written, mode apply
+	.C5 apply exit 0
+	.C5 one backup that exists
+	.C5 repository changed
+	.C6 second read: no change
+	.C7 text: view line, plan line, dry-run line
+@TDLT2n1HoldOwnersTest.O3HoldOwnersCheck
+	.A1 build-1's resume leaves reparse-1's hold
+	.A1 the last owner resumes: not held, no bare file left
+	.A1 two owned holds are written
+	.A2 a 1.58 hold survives an owned hold and its resume
+	.A2 status names it the unowned hold
+	.A3 after the owner resumes, the shorter 1.58 hold is still there
+	.A3 the bare file is one deadline, the longest live one
+	.A4 a bare --resume leaves an owned hold
+	.A4 and the bare file now carries the owned deadline
+	.A5 --resume --all clears every hold
+	.A6 an invalid --owner is refused
+	.A6 positive control: a valid --owner is accepted
+	.A7 a resume blocked past its retries reports failure
+	.A7 a resume while a reader holds the bare file briefly retries and lands
+	.A7 after the failed resume the owner still holds (nothing half-applied)
+	.A7 the retried resume clears the hold (no unowned adoption)
+	.A8 a shortening hold blocked past its retries reports failure
+	.A8 after the failed shortening the owner holds its OLD deadline, nothing unowned
+	.A8 the retried shortening lands: one owner, the short deadline, in the bare file too
+	.A8b a blocked lengthening fails and adopts nothing
+	.engine exe found
+TDLT2n1IntStageResumeGuardTest.PositiveControlMutantFails
+TDLT2n1IntStageResumeGuardTest.ResumeOnRecoveryPathOnly
+@TDLT2n1LintcliTest.N3LintcliCheck
+	.BACKCOMPAT old RELATIVE-path baseline still matches lint <rel>
+	.BACKCOMPAT old absolute-path baseline still matches in lint-all
+	.BACKCOMPAT old baseline matches lint <full path>
+	.CONTROL an unrelated baseline leaves all findings
+	.CONTROL lint finds findings
+	.CONTROL lint-all finds findings
+	.CONTROL no flag: both stale markers reported
+	.T2 index
+	.index
+	.lint <full path> honours lint-all baseline
+	.lint <full path> honours rel baseline
+	.lint <rel> honours lint-all baseline
+	.lint <rel> honours rel baseline (same spelling)
+	.lint-all honours all baseline
+	.lint-all honours rel baseline for the findings lint wrote
+	.relative baseline file written
+	.since HEAD: only the marker on the changed line
+@TDLT2n1RcWorktreePeersTest.N8WorktreePeersCheck
+	.0. sanity: both registered DBs exist in their _D-RAG folders
+	.A1. registered: ONLY_B (named by SecB) is not reported
+	.A2. registered: NOBODY is reported (positive control)
+	.B1. worktree copy: ONLY_B is not reported (judged by the worktree copy of SecB)
+	.B2. worktree copy: NOBODY is still reported
+	.B3. the sibling is remapped to the worktree copy
+	.B4. no trace line opens or runs a registered R\ DB
+	.C1. no worktree copy of the sibling: remapped to (none)
+@TDLT2n1ResolvePurityChainTest.N6PurityChainCheck
+	.c1 ChainBump carries no s
+	.c1 the continued-chain .Bump has no external_target
+	.c2 positive control: DirectBump carries s
+	.c2 the bare Bump binds externally to TLibCcList.Bump
+@TDLT2n1Vcs1Test.N7Vcs1Check
+	.git --project from a foreign folder finds the working copy
+	.git CONTROL no flag = all six routines
+	.git a folder with both .git and .hg: exit 2, the tool is not chosen
+	.git a revision that cannot be passed on: exit 2, refused
+	.git index of the working copy
+	.git no version control (foreign folder, no --project): exit 2 with the reason
+	.git since BASE = the committed, the pending, the untracked and the renamed
+	.git since BASE by a 12-digit id = the same
+	.git since the tip = only what is not committed
+	.git text run prints the note with the counts
+	.git text run: the note counts the two findings on unchanged lines
+	.git unknown revision: exit 2
+	.git unknown revision: named as such, nothing on stdout
+	.hg --project from a foreign folder finds the working copy
+	.hg CONTROL no flag = all six routines
+	.hg a folder with both .git and .hg: exit 2, the tool is not chosen
+	.hg a revision that cannot be passed on: exit 2, refused
+	.hg a revset naming two changesets: exit 2, not the first one
+	.hg index of the working copy
+	.hg no version control (foreign folder, no --project): exit 2 with the reason
+	.hg since BASE = the committed, the pending, the untracked and the renamed
+	.hg since BASE by a 12-digit id = the same
+	.hg since the tip = only what is not committed
+	.hg text run prints the note with the counts
+	.hg text run: the note counts the two findings on unchanged lines
+	.hg unknown revision: exit 2
+	.hg unknown revision: named as such, nothing on stdout
+@TDLT2n1ViewerTest.N9ViewerCheck
+	.7-bit ASCII page script and style
+	.DOC-R1 kept: without a host the click is not cancelled
+	.POSITIVE CONTROL: page embeds the chart svg and its draglint links
+	.POSITIVE CONTROL: the nodes check fails on a page whose node list is cut
+	.a routine row resolves to its qualified name and recentres as butterfly
+	.ask who-writes exits 0
+	.back and forward buttons
+	.bridge message open with file + line
+	.bridge message ready (v1)
+	.bridge message recentre
+	.dot.exe present
+	.fills its host and re-fits on resize (spec 3.4.1)
+	.fixture indexed
+	.host detection
+	.meta.json nodes[] = one per svg draglint link, same list inline in the page
+	.meta.json viewer = 1
+	.old keys survive (question, regenerate)
+	.page script parses (node --check)
+	.page written
+	.recentre button
+	.recentre posts the node's target, not an SVG title
+	.tab strip in the page (host sends tabs; page posts tab / close)
+	.the target row (a field, like the chart's target) keeps the chart's question
+@TDLT2n1W2frameGuardTest.O2W2frameCheck
+	.control: 'QuestionIds no longer reads the rows' makes the guard FAIL with question-reader:QuestionIds
+	.control: 'one TArgs field removed' makes the guard FAIL with targs-field:ChangedSince
+	.control: 'one chart question row removed' makes the guard FAIL with question-row:control-flow
+	.control: 'one dpr entry removed' makes the guard FAIL with dpr:DRagLint.CLI.Sbom
+	.control: 'one dproj entry removed' makes the guard FAIL with dproj:DRagLint.Query.Vcs
+	.control: 'one stub file deleted' makes the guard FAIL with file:DRagLint.FieldRepo.Lineage
+	.control: 'one stub renamed inside' makes the guard FAIL with unit-name:DRagLint.Charts.Q.Sequence
+	.control: 'one verb dispatch line removed' makes the guard FAIL with cli-dispatch:metrics x0
+	.control: 'one verb function renamed' makes the guard FAIL with verb-function:RunMetricsVerb
+	.control: 'one verb out of the self-parsing list' makes the guard FAIL with cli-selfparsing:sbom
+	.control: 'one verb unit out of the uses clause' makes the guard FAIL with cli-uses:HappensBefore
+	.control: 'the --changed-since arm removed' makes the guard FAIL with cli-flag-arm:--changed-since
+	.control: 'the --place arm fills nothing' makes the guard FAIL with cli-flag-arm:--place
+	.control: 'the lint-all filter call removed' makes the guard FAIL with lintall-call:KeepFindingsChangedSince
+	.control: 'the lint-all pre-check call removed' makes the guard FAIL with lintall-call:CheckChangedSince
+	.control: the unbroken copy passes
+	.the tranche-2 scaffold holds
+@TDLT2n1WikigenTest.O1WikigenCheck
+	.A0 restore the fixture repository
+	.A1 no --out = exit 2
+	.A1b the canonical --output spelling works as --out does
+	.A2 run exits 0, 2 written
+	.A3 note: no project index
+	.A4 pages: CUSTOMER.md and ORDERS.md
+	.A5 caption heading, anchor and entity
+	.A6 CRLF only (no bare LF)
+	.A7 dl:wiki block with TABLE.FIELD alias
+	.A8 fields sorted: CITY before ID before NAME
+	.A9 summary prose printed
+	.B1 second run: 0 written, 2 unchanged
+	.B2 --per-field: CUSTOMER.CITY.md exists, table page links it
+	.B3 --per-field: table page has no field section (positive control: default page has)
+	.B4 --table narrows to ORDERS.md only
+	.B5 --dry-run writes nothing, reports 2
+	.C1 stale generated page listed, never deleted
+	.C2 hand-written page and live pages are not stale (positive control: C1)
+	.D3 no project sections without --db (positive control: D1)

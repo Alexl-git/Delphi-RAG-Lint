@@ -765,6 +765,7 @@ procedure CloseGateStandDown;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   System.IOUtils, System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math,
   System.Generics.Collections,
@@ -1004,7 +1005,7 @@ begin
     SA.nLength:= SizeOf(SA);
     SA.lpSecurityDescriptor:= nil;
     SA.bInheritHandle:= True;
-    ForceDirectories(ExtractFilePath(pOutFile));  // dl:ok ignored-must-use-result@93bb -- moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
+    TryCreateFolder(ExtractFilePath(pOutFile));
     Output:= CreateFile(PChar(pOutFile), GENERIC_WRITE, FILE_SHARE_READ, @SA, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
     if Output = INVALID_HANDLE_VALUE then RaiseLastOSError;
     SI.dwFlags   := SI.dwFlags or STARTF_USESTDHANDLES;
@@ -1091,7 +1092,7 @@ begin
     Project:= ChangeFileExt(Project, '.dproj');
   var Log:= ExpandFileName(pLogPath);
   var Bat:= ChangeFileExt(Log, '.bat');
-  ForceDirectories(ExtractFilePath(Log));  // dl:ok ignored-must-use-result@50ff -- REVIEWED 2026-12-23 SELFLZ24: moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
+  TryCreateFolder(ExtractFilePath(Log));
   System.SysUtils.DeleteFile(Log); // a stale log of an earlier run must not be read as this one's; absent = fine
   TFile.WriteAllText(Bat, string.Join(#13#10, [
     '@echo off',
@@ -1367,7 +1368,7 @@ begin
   end;
   if Length(Missing) = 0 then Exit;
   pTx.CreatedDirs:= pTx.CreatedDirs + Missing;
-  ForceDirectories(pDir);  // dl:ok ignored-must-use-result@9e30 -- moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
+  TryCreateFolder(pDir);
 end;
 
 // The backups of pChanged (NextBackupName siblings) and the recovery.txt block, before any write. 2.2 D07: the block

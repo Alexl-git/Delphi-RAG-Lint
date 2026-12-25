@@ -33,6 +33,7 @@ program ProcRunJobsTests;
   then held open by handle, so its PID cannot be reused under the liveness
   check. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,

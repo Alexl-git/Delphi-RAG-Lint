@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171DefaultsOnTest.CatalogueRowsMatch
+TDLV171DefaultsOnTest.ConsecutiveFiresWithoutEnable
+TDLV171DefaultsOnTest.EmptyFiresWithoutEnable
+TDLV171DefaultsOnTest.LegacyInitFiresWithoutEnable
+TDLV171DefaultsOnTest.UsesNotAlphabeticalStaysOff
+TDLV171DmGlobalHintTest.CatalogueRowIsHint
+TDLV171DmGlobalHintTest.DefaultExitStaysOne
+TDLV171DmGlobalHintTest.FailOnHintStillFails
+TDLV171DmGlobalHintTest.FailOnWarningNoLongerFails
+TDLV171DmGlobalHintTest.PlainLintAllReportsAHint

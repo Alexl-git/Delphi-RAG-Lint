@@ -595,6 +595,7 @@ uses
   , System.Math
   , System.IOUtils
   , DRagLint.Core.DirWalk
+  , DRagLint.Core.JsonFile
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- DRAG_HOME_DIR is the name of the project anchor folder (_D-RAG) that holds drag-lint-project.json; one definition keeps this path in step with the anchor lookup everywhere else
   , DRagLint.Project.OwnRoots
   ;
@@ -641,24 +642,6 @@ const
   );
 
   EMPTY_OWNROOTS_MSG = 'ownRoots: an empty list would make the project own nothing and report a clean project; unset it instead';
-
-function JsonEscape(const pText: string): string;
-var
-  C: Char;
-  Sb: TStringBuilder;
-begin
-  Sb:= TStringBuilder.Create;
-  try
-    for C in pText do
-      if C = '"' then Sb.Append('\"')
-      else if C = '\' then Sb.Append('\\')
-      else if (Ord(C) < CHAR_MIN_PRINT) or (Ord(C) > CHAR_MAX_PRINT) then Sb.Append('\u').Append(IntToHex(Ord(C), HEX_WIDTH))
-      else Sb.Append(C);
-    Result:= Sb.ToString;
-  finally
-    Sb.Free;
-  end;
-end;
 
 function IsScalar(pV: TJSONValue): Boolean;
 begin
@@ -797,7 +780,7 @@ begin
     for I:= 0 to Obj.Count - 1 do
     begin
       if not Compact then pSb.Append(' ', (pIndent + 1) * INDENT_WIDTH);
-      pSb.Append('"').Append(JsonEscape(Obj.Pairs[I].JsonString.Value)).Append('":');
+      pSb.Append('"').Append(DRagLint.Core.Model.JsonEscape(Obj.Pairs[I].JsonString.Value, {AAsciiOnly=}True)).Append('":');
       if not Compact then pSb.Append(' ');
       WriteJson(Obj.Pairs[I].JsonValue, ChildIndent, pSb);
       if I < Obj.Count - 1 then pSb.Append(',');
@@ -834,7 +817,7 @@ begin
     pSb.Append(']');
   end
   else if pV is TJSONNumber then pSb.Append(TJSONNumber(pV).ToString)
-  else if pV is TJSONString then pSb.Append('"').Append(JsonEscape(TJSONString(pV).Value)).Append('"')
+  else if pV is TJSONString then pSb.Append('"').Append(DRagLint.Core.Model.JsonEscape(TJSONString(pV).Value, {AAsciiOnly=}True)).Append('"')
   else if pV is TJSONBool then pSb.Append(IfThen(TJSONBool(pV).AsBoolean, 'true', 'false'))
   else pSb.Append('null');
 end;
@@ -1092,7 +1075,7 @@ end;
 procedure TProjectSettings.WriteRoot(pLocal: Boolean);
 var
   Sb: TStringBuilder;
-  Target, Tmp: string;
+  Target: string;
   Existed: Boolean;
 begin
   Target:= FileFor(pLocal);
@@ -1101,11 +1084,8 @@ begin
   try
     WriteJson(RootFor(pLocal), 0, Sb);
     Sb.Append(CRLF);
-    TDirectory.CreateDirectory(ExtractFileDir(Target));
-    Tmp:= Target + '.tmp';
-    TFile.WriteAllText(Tmp, Sb.ToString, TEncoding.ASCII);
-    if Existed then TFile.Delete(Target);
-    TFile.Move(Tmp, Target);
+    CreateFolderIfMissing(ExtractFileDir(Target));
+    WriteFileAtomic(Target, TEncoding.ASCII.GetBytes(Sb.ToString));
   finally
     Sb.Free;
   end;

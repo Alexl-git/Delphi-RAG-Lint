@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220CopySelBuildStateFreeTest.B1_FreshIndexAfterBuildEqualsClean
+TDLV220CopySelBuildStateFreeTest.B2_IncrementalAfterBuildEqualsClean
+TDLV220CopySelBuildStateFreeTest.B3_TouchedFilesAreNotStale
+TDLV220CopySelBuildStateFreeTest.C1_CleanIndexHoldsTheCopy
+TDLV220CopySelBuildStateFreeTest.P1_ChangedIncludeIsStale
+TDLV220CopySelLookupContextTest.L1_LookupAloneCopiesNothing
+TDLV220CopySelLookupContextTest.L2_RealDefineDifferenceStillCopies

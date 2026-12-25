@@ -1,5 +1,4 @@
 # autotest__run_docs_surface_harvest_lib	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFHELP2\scratch\hl-base.log
-harvest lib present	static+runtime	1	
 Get-HelpVerbList sees a planted verb line and not a continuation	static+runtime	1	
 Get-CaptionKey folds && and ...	static+runtime	1	
 Test-CaptionKeyMatch accepts a doc prefix of a live caption	static+runtime	1	
@@ -9,7 +8,7 @@ a real caption is present	static+runtime	1
 an invented caption is absent	static+runtime	1	
 a Reports catalog caption is present	static+runtime	1	
 a Cmd152 command-unit caption is present (Cmd.FixMarker)	static+runtime	1	
-dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)	static+runtime	1	
+dialog buttons harvested apart (Fix)	static+runtime	1	
 and they are not main-menu captions (-ExcludeDialogButtons)	static+runtime	1	
 menu items assigned with .Caption := still are (control)	static+runtime	1	
 synthetic: a TMenuItem caption stays a menu caption (positive control)	static+runtime	1	

@@ -10,6 +10,7 @@ program CsvDriverTests;
   Arg 1: a NEW scratch root (created, deleted at the end). }
 
 uses
+  DRagLint.Core.DirWalk in '..\..\..\..\core\DRagLint.Core.DirWalk.pas',
   Winapi.Windows,
   System.SysUtils,
   System.Classes,

@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2513LintDependentProjectTest.TPs2513DependentCheck
+	.CONTROL a stamped fixture produces at least one row
+	.NEG a NULL stamp (never compiled) is SILENT, not stale
+	.POS a project that compiled BEFORE the edit is reported
+	.POS it fires against the CURRENT DISK mtime, with A's index deliberately stale
+	.all three fixture projects indexed
+	.the finding CLEARS once that project is rebuilt
+	.the fixture reached the state under test (ProjB carries a stamp)
+	.the rule is ON by default -- no --enable needed (owner ruling 2026-09-14)

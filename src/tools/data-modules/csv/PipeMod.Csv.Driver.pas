@@ -44,6 +44,7 @@ function CsvDriverFactory: TPipeModDriverFactory;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
@@ -382,7 +383,7 @@ begin
       raise CsvError(E_TARGET_NOT_JOB_OWNED, Format('directory %s is not empty and not owned by job %s',
         [PmAscii(FDir), PmAscii(pJob.Id)]));
   end;
-  TDirectory.CreateDirectory(JobDir);
+  CreateFolderIfMissing(JobDir);
   WriteDurable(VIdFile, TEncoding.ASCII.GetBytes(pJob.Id));
 end;
 

@@ -1,0 +1,18 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV1691DelphiSwitchTest.S10_SecondOnKeepsTheMemory
+TDLV1691DelphiSwitchTest.S11_ProfileName
+TDLV1691DelphiSwitchTest.S1_OnSelectsTheServerForPascal
+@TDLV1691DelphiSwitchTest.S2_OffRestoresTheValue
+	.another server
+	.empty
+	.stock
+TDLV1691DelphiSwitchTest.S3_OffRestoresAbsence
+TDLV1691DelphiSwitchTest.S4_StatusSaysWhatIsActive
+TDLV1691DelphiSwitchTest.S5_OnCompletesARegisteredEntry
+TDLV1691DelphiSwitchTest.S6_OffKeepsALaterChoice
+TDLV1691DelphiSwitchTest.S7_OffWithoutMemoryGivesStock
+TDLV1691DelphiSwitchTest.S8_OnWithoutEditorOptionsFails
+TDLV1691DelphiSwitchTest.S9_BackupRestoresTheOnState
+TDLV1691HoldNoteTest.H1_TextIsTheDocumentedOne
+TDLV1691HoldNoteTest.H2_BothPlacesUseIt

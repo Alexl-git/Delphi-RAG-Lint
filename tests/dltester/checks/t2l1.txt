@@ -1,0 +1,228 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT2l1G51Test.L1G51Check
+	.PC-1 raised
+	.PC-2 comparer
+	.PC-3 no import
+	.PC-4 refused
+	.import --in
+	.import counts
+	.import exit
+	.risk exit
+	.risk meta
+	.risk table
+	.sidecar
+	.text unmatched
+	.unmatched file
+	.unmatched records
+@TDLT2l1G62rTest.L1G62rCheck
+	.c1
+	.c2
+	.c3
+	.c4
+	.c5
+	.c6
+	.c7
+	.c8
+	.c9
+	.p0
+@TDLT2l1Gcr3Test.L1Gcr3Check
+	.A0
+	.A1
+	.A2
+	.D1
+	.L1
+	.S0
+	.S1
+	.S2
+	.S3
+	.S4
+	.W0
+	.W1
+	.W2
+@TDLT2l1GlyphTest.L1GlyphCheck
+	.G1 info
+	.G2 help apply
+	.G3 help validate
+	.G4 readme
+	.G5 ai-usage
+	.G6 registry
+	.G7 wiki
+	.G8 control
+@TDLT2l1Hb4Test.L1Hb4Check
+	.C1
+	.C2
+	.C3
+	.D1
+	.I0
+	.P1
+	.P1b
+	.P2
+	.P2b
+	.P3
+	.P3b
+	.S0
+	.S1
+	.S2
+	.S3
+	.T1
+	.T2
+	.T3
+	.V1
+	.W1
+	.W1b
+	.W2
+	.W3
+	.W3b
+	.W4
+	.W5
+	.W6
+	.W7
+	.W8
+	.X1
+	.X2
+	.X3
+	.X4
+	.X5
+	.X6
+	.X7
+	.X8
+@TDLT2l1Hb5Test.L1Hb5Check
+	.F1
+	.F1b
+	.F2
+	.F3
+	.F4
+	.F4b
+	.F5
+	.K1
+	.K1b
+	.K2
+	.K2b
+	.O1
+	.O2
+	.O3
+	.O4
+	.O5
+	.O6
+	.O7
+	.O8
+	.R1
+	.R1b
+	.R2
+	.R3
+	.R4
+	.R5
+	.R6
+	.R7
+	.R8
+	.R9
+	.T1
+	.V1
+	.V2
+@TDLT2l1Hb6Test.L1Hb6Check
+	.F1
+	.F2
+	.F3
+	.F4
+	.F5
+	.F6
+	.F7
+	.L1
+	.L2
+	.L3
+	.L4
+	.L5
+	.U1
+	.U10
+	.U11
+	.U12
+	.U12b
+	.U2
+	.U3
+	.U4
+	.U5
+	.U6
+	.U6b
+	.U7
+	.U8
+	.U9
+	.V1
+	.X1
+	.X2
+	.X3
+	.X4
+	.X5
+@TDLT2l1IdxuTest.L1IdxuCheck
+	.control narrow
+	.find-callers read
+	.find-callers write
+	.indexed
+	.outline text
+	.region1
+	.region2
+	.regions
+	.sql ampersand
+	.usages wide
+@TDLT2l1LeakfpTest.L1LeakfpCheck
+	.controls
+	.fires
+	.index exit 0
+	.silent
+@TDLT2l1Lin2Test.L1Lin2Check
+	.A0
+	.A1
+	.A2
+	.A3
+	.A4
+	.A5
+	.A6
+	.A7
+	.A8
+	.A9
+	.B1
+	.B2
+	.B3a
+	.B3b
+	.B3c
+	.B4
+	.B5
+	.B6
+	.C1
+	.C2
+	.D1
+	.D2
+	.E1
+	.N1
+	.S0
+	.S1
+	.W1
+@TDLT2l1Lin3Test.L1Lin3Check
+	.G-S
+	.G0
+	.G1
+	.G2
+	.Q1
+	.Q1j
+	.Q2
+	.R1
+	.R2
+	.R3
+	.R4
+	.S0
+	.S1
+@TDLT2l1MemaTest.L1MemaCheck
+	.catalog
+	.controls
+	.default on
+	.disable
+	.fires 1
+	.fires 2
+	.fires 3
+	.fires 4
+	.fires 5
+	.fires 6
+	.no-index same
+	.no-index user silent
+	.once
+	.silent

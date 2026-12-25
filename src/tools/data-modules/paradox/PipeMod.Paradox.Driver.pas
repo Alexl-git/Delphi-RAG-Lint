@@ -49,6 +49,7 @@ function ParadoxDriverFactory(const pBdeKey: string = PDX_BDE_KEY): TPipeModDriv
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.Classes,
   System.IOUtils,
@@ -76,6 +77,11 @@ const
   PRIVATE_SUBDIR = 'bde-private';
   NET_SUBDIR = 'bde-net';
   OWN_TMP_PREFIX = 'dl-data-paradox-';
+  SHORT_PREFIX = 'dlpdx-';
+  SHORT_TAG_LEN = 8;
+  { the longest folder name the BDE takes for its net file (measured: 126 opens, 127 fails with 'Directory is controlled by
+    other .NET file'); the private folder takes more, but one rule keeps both }
+  BDE_DIR_MAX = 126;
   MS_PER_DAY = 86_400_000;
   UNITS_PER_MS = 10;
   MONEY_SCALE = 4;
@@ -136,6 +142,7 @@ type
     FDirectory: string;
     FTmpDir: string;
     FOwnTmpDir: Boolean;
+    FShortDir: string;
     FCodepage: Integer;
     FLangDriver: string;
     FLdCodepages: TDictionary<string, Integer>;
@@ -161,6 +168,7 @@ type
     procedure ReleaseRowBlobs;
     procedure CloseRead;
     procedure DropOwnTmpDir;
+    procedure DropFolder(const pDir: string);
   public
     constructor Create(const pContext: IPipeModContext; const pBdeKey: string);
     destructor Destroy; override;
@@ -326,6 +334,16 @@ begin
     raise EPipeModError.CreateCode(E_PROTOCOL, 'paradox: no open connection');
 end;
 
+{ A folder for the BDE's own files when the job's temp folder is too deep for it: under the user's local application data,
+  else under ProgramData. Not created here. }
+function ShortBdeDir: string;
+begin
+  var VName: string := SHORT_PREFIX + Copy(TGUID.NewGuid.ToString, 2, SHORT_TAG_LEN);
+  Result := TPath.Combine(GetEnvironmentVariable('LOCALAPPDATA'), VName);
+  if (GetEnvironmentVariable('LOCALAPPDATA') = '') or (Length(TPath.Combine(Result, PRIVATE_SUBDIR)) > BDE_DIR_MAX) then
+    Result := TPath.Combine(GetEnvironmentVariable('ProgramData'), VName);
+end;
+
 function TParadoxDriver.Open(const pConn: TJSONObject; pWrite: Boolean; const pJob: TPipeModJob): TPipeModOpenInfo;
 var
   VDll, VMissing, VNetDir, VPassword: string;
@@ -349,19 +367,29 @@ begin
   VPassword := PmStr(pConn, CONN_PASSWORD);
   if (VNetDir <> '') and not TDirectory.Exists(VNetDir) then
     raise EPipeModError.CreateCode(E_OPEN, Format('paradox netdir not found: %s', [PmAscii(VNetDir)]));
+  if Length(ExcludeTrailingPathDelimiter(VNetDir)) > BDE_DIR_MAX then
+    raise EPipeModError.CreateCode(E_OPEN, Format('paradox netdir is longer than %d characters, the BDE cannot use it: %s',
+      [BDE_DIR_MAX, PmAscii(VNetDir)]));
   FOwnTmpDir := pJob.TmpDir = '';
   FTmpDir := if FOwnTmpDir then TPath.Combine(TPath.GetTempPath, OWN_TMP_PREFIX + TGUID.NewGuid.ToString)
     else pJob.TmpDir;
-  TDirectory.CreateDirectory(TPath.Combine(FTmpDir, PRIVATE_SUBDIR));
+  CreateFolderIfMissing(FTmpDir);  { the own temp folder exists while the connection is open, wherever the BDE works }
+  var VWorkDir: string := FTmpDir;
+  if Length(TPath.Combine(FTmpDir, PRIVATE_SUBDIR)) > BDE_DIR_MAX then
+  begin
+    FShortDir := ShortBdeDir;
+    VWorkDir := FShortDir;
+  end;
+  CreateFolderIfMissing(TPath.Combine(VWorkDir, PRIVATE_SUBDIR));
   if VNetDir = '' then
   begin
-    VNetDir := TPath.Combine(FTmpDir, NET_SUBDIR);
-    TDirectory.CreateDirectory(VNetDir);
+    VNetDir := TPath.Combine(VWorkDir, NET_SUBDIR);
+    CreateFolderIfMissing(VNetDir);
   end;
   FSession := TSession.Create(nil);
   try
     FSession.SessionName := SESSION_PREFIX + TGUID.NewGuid.ToString;
-    FSession.PrivateDir := TPath.Combine(FTmpDir, PRIVATE_SUBDIR);
+    FSession.PrivateDir := TPath.Combine(VWorkDir, PRIVATE_SUBDIR);
     FSession.NetFileDir := VNetDir;
     FSession.OnPassword := SessionPassword;
     FSession.Open; // dl:ok dataset-open-without-close@5486 -- the session lives from Open to Close of the connection (Close frees it); the except below frees it on a failed open
@@ -933,16 +961,24 @@ begin
   raise ReadOnlyKind;
 end;
 
-procedure TParadoxDriver.DropOwnTmpDir;
+procedure TParadoxDriver.DropFolder(const pDir: string);
 begin
-  if FOwnTmpDir and (FTmpDir <> '') and TDirectory.Exists(FTmpDir) then
+  if (pDir <> '') and TDirectory.Exists(pDir) then
     try
-      TDirectory.Delete(FTmpDir, True);
+      TDirectory.Delete(pDir, True);
     except
       on E: Exception do
-        FContext.Log(Format('paradox: could not delete the temp folder %s: %s', [FTmpDir, PmAscii(E.Message)]));
+        FContext.Log(Format('paradox: could not delete the temp folder %s: %s', [pDir, PmAscii(E.Message)]));
     end;
+end;
+
+procedure TParadoxDriver.DropOwnTmpDir;
+begin
+  if FOwnTmpDir then
+    DropFolder(FTmpDir);
+  DropFolder(FShortDir);
   FTmpDir := '';
+  FShortDir := '';
   FOwnTmpDir := False;
 end;
 

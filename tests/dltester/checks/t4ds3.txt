@@ -1,0 +1,242 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4ds3FpActiveFieldTest.T1FpActiveFieldCheck
+	.a TFDQuery local set Active := True without Close is still reported
+	.a plain Active field on a class declared in the file is not a dataset
+@TDLT4ds3FpLoopvarForinTest.T1FpLoopvarForinCheck
+	.a for-in that re-binds the counter: no finding in its body or nested header
+	.the counter read after the counted loop with no re-binding is still reported
+	.the counter read after the re-binding for-in has ENDED is still reported
+@TDLT4ds3FpMagicDefaultsTableTest.T1FpMagicDefaultsTableCheck
+	.a literal that is only PART of a field assignment rhs is still reported
+	.a literal that is the whole rhs of a named-field assignment (defaults table)
+	.the same literal assigned to a plain local is still reported
+@TDLT4ds3FpObrSelfReadTest.T1FpObrSelfReadCheck
+	.a store overwritten without being read is still reported
+	.a store whose value the next store reads on its rhs is not a dead store
+@TDLT4ds3FpParensGenericCallTest.T1FpParensGenericCallCheck
+	(pL) = '''' is still reported
+	.lA > (lB), a real comparison, is still reported
+	.the argument list of a generic call inside an expression is not reported
+@TDLT4ds3FpRnsOtherInstanceTest.T1FpRnsOtherInstanceCheck
+	.TNode.FNever, read and never written, is still reported
+	.TNode.FParent written via a parameter of the same class is not reported
+	.TNode.FSibling written via a local of the same class is not reported
+	.TOther.FParent, written only through a TNode receiver, is still reported
+@TDLT4ds3FpRnsPropertyWriteTest.T1FpRnsPropertyWriteCheck
+	.FLazy behind `write SetLazy` (setter never assigns) is still reported
+	.FMenus behind `write FMenus` is not reported
+	.FRoOnly behind a read-only property is still reported
+	.FSet behind `write SetSet` (setter assigns) is not reported
+@TDLT4ds3FpSizedPlusOneTest.T1FpSizedPlusOneCheck
+	.a +1 sizing of a DIFFERENT array does not excuse the loop
+	.a loop to Length(pA) over a table sized Length(pA) + 1 is in bounds
+	.a loop to Length(pA) with no +1 sizing is still reported
+@TDLT4ds3LintFileScopedLoopParityTest.T1LintFileScopedLoopParityCheck
+	.P1  Proj.dpr -- per-file loop findings == lint-all's, full tuples
+	.P1  uGod.pas -- per-file loop findings == lint-all's, full tuples
+	.P1  uLib.pas -- per-file loop findings == lint-all's, full tuples
+	.P1  uMain.pas -- per-file loop findings == lint-all's, full tuples
+	.P1  uUser.pas -- per-file loop findings == lint-all's, full tuples
+	.P2  CONTROL: lint-all reports god-class on the fixture
+	.P2  CONTROL: lint-all reports unused-private-member on the fixture
+	.P2  CONTROL: lint-all reports unused-public-symbol on the fixture
+	.P2  CONTROL: lint-all reports unused-unit-in-uses on the fixture
+	.P3  single-file lint visits exactly 1 file in the per-file loop
+	.P3b CONTROL: lint-all still visits every file
+	.P4  --rule unused-unit-in-uses composes with the scoping (uGod only, not uLib)
+	.SANITY: fixture indexed with no errors
+@TDLT4ds3LintGlobalOnlyUsesEdgeTest.T1LintGlobalOnlyUsesEdgeCheck
+	.AMBIGUITY: the name is declared in a third unit -> SILENT
+	.CODE LINK: a form MEMBER touched in code -> SILENT
+	.CTOR: the used unit's constructor is not an import -> reported
+	.DATA       (member is a TDataSet descendant) is NOT demoted
+	.DATA       (member is a TDataSet descendant) is still reported
+	.E-KILL: a real importable second link on an ambiguous name -> SILENT
+	.FIELD: a class field of the used unit -> reported
+	.INTERFACE ARM: the interface-carried edge is reported
+	.MEMBER METHOD: a method of the used unit's class -> reported
+	.METHOD     (event binding, not a resource) is NOT demoted
+	.METHOD     (event binding, not a resource) is still reported
+	.MIXED      (module also holds a dataset) is NOT demoted
+	.MIXED      (module also holds a dataset) is still reported
+	.MIXED: one interface + one Boolean is reported
+	.ON BY DEFAULT: an EMPTY config still reports the rule
+	.PARAM: a parameter of a routine in the used unit -> reported
+	.POSITIVE CONTROL: the off run still produced other findings
+	.POSITIVE: uReaderA -> uGlobalsB is reported
+	.QUESTION 4 PIN: a datamodule that merely HAS a method still demotes
+	.SECOND LINK: a type reference too -> SILENT
+	.SELF-DECLARED: the reader declares ResetAll itself -> reported
+	.SHADOW: the reader declares the name itself -> SILENT
+	.UNRESOLVED (type declared nowhere) is NOT demoted
+	.UNRESOLVED (type declared nowhere) is still reported
+	.WRONG RECEIVER: FGrid.RefreshView is TLocalGrid's -> reported
+	.a Boolean-carried edge NEVER says inject
+	.an explicit "disabled" entry reports nothing
+	.and MIXED does NOT say inject
+	.and carries NO design-time annotation
+	.and it does offer injecting
+	.and it is annotated as re-created at design time
+	.and it names the type as the reason injection applies
+	.the .dfm-linked reader is still reported
+	.the advice offers RELOCATING, not only injecting
+	.the behavioural note names the cure (a container), not deletion
+	.the finding names the carrying global
+	.the finding names the declaring unit
+	.the twin WITHOUT a .dfm link is reported
+@TDLT4ds3LintNoteNotInterleavedTest.T1LintNoteNotInterleavedCheck
+	.1. the no-index note is one whole line
+	.2. every finding line starts with <file>:<line>:<col>
+	.3. the project-rules note is one whole line
+	.4. CONTROL: stdout alone has the findings and no note
+	.5. CONTROL: --quiet prints no note
+@TDLT4ds3LintProjectNoteTest.T1LintProjectNoteCheck
+	.V2 POSITIVE CONTROL the rule ran and reported a unit-not-in-dpr finding
+	.no false "no index covers this file" claim
+	.the note says it was a project-level run
+@TDLT4ds3LintRuleCacheStoreRulesTest.T1LintRuleCacheStoreRulesCheck
+	.C0  cache off writes nothing
+	.C0  positive control: enum-ordinal-persisted fires with the cache off
+	.C1  parity: cache off == filling run
+	.C1  parity: cache off == hit
+	.C2  one cache file written
+	.C2  the cache holds dfm-event-handler-missing
+	.C2  the cache holds enum-ordinal-persisted
+	.C3  second run is a rule-cache HIT
+	.C4  cached run == live run after the edit (no stale entry)
+	.C4  pinned enums: enum-ordinal-persisted gone with the cache off (control)
+	.index exits 0
+@TDLT4ds3LintRuleHelpTest.T1LintRuleHelpCheck
+	.1 catalog is real
+	.2a lint --project --rule help: exit 0
+	.2b no catalog rule omitted
+	.3 project-level rules apart, before the rest
+	.4 lint <file> --rule help
+	.5 lint-project --rule help
+	.6 --json rules[] = catalog
+	.7a lint: unknown rule exit 2
+	.7b lint-project: unknown rule exit 2
+	.8 every rule lint-project names is accepted
+@TDLT4ds3LintRuleListGuardTest.T1LintRuleListGuardCheck
+	.control: --enable finds both
+	.control: OFF rules silent by default
+	.item1: --rule on OFF rule returns it
+	.item2: --disable still wins
+	.item2: --rule a,b returns both
+	.item2: list excludes a third OFF rule
+	.item2: unknown id in list exits 2
+	.unknown single id exits 2
+@TDLT4ds3LintRuleNarrowsCheckersTest.T1LintRuleNarrowsCheckersCheck
+	.D0 CONTROL: the rule catalogue parsed
+	.D1 LINT_GATE_CLASS_METRICS emit sites found
+	.D1 LINT_GATE_CLASS_METRICS parsed from CLI.pas
+	.D1 LINT_GATE_DEAD_CODE emit sites found
+	.D1 LINT_GATE_DEAD_CODE parsed from CLI.pas
+	.D1 LINT_GATE_FLOW emit sites found
+	.D1 LINT_GATE_FLOW parsed from CLI.pas
+	.D1 LINT_GATE_NAMING emit sites found
+	.D1 LINT_GATE_NAMING parsed from CLI.pas
+	.D1 LINT_GATE_PROJECT_RULES emit sites found
+	.D1 LINT_GATE_PROJECT_RULES parsed from CLI.pas
+	.D1 LINT_GATE_TAINT emit sites found
+	.D1 LINT_GATE_TAINT parsed from CLI.pas
+	.D1 LINT_GATE_TYPE_AWARE emit sites found
+	.D1 LINT_GATE_TYPE_AWARE parsed from CLI.pas
+	.D2 LINT_GATE_CLASS_METRICS carries every id its checker emits
+	.D2 LINT_GATE_DEAD_CODE carries every id its checker emits
+	.D2 LINT_GATE_FLOW carries every id its checker emits
+	.D2 LINT_GATE_NAMING carries every id its checker emits
+	.D2 LINT_GATE_PROJECT_RULES carries every id its checker emits
+	.D2 LINT_GATE_TAINT carries every id its checker emits
+	.D2 LINT_GATE_TYPE_AWARE carries every id its checker emits
+	.D3 LINT_GATE_CLASS_METRICS names no id its checker never emits
+	.D3 LINT_GATE_DEAD_CODE names no id its checker never emits
+	.D3 LINT_GATE_FLOW names no id its checker never emits
+	.D3 LINT_GATE_NAMING names no id its checker never emits
+	.D3 LINT_GATE_PROJECT_RULES names no id its checker never emits
+	.D3 LINT_GATE_TAINT names no id its checker never emits
+	.D3 LINT_GATE_TYPE_AWARE names no id its checker never emits
+	.G1 lint --rule local-field-prefix reports FCount
+	.L0 CONTROL: a bare lint-all enters the project pass
+	.L0 CONTROL: a bare lint-all runs many .scm rules
+	.L1 lint-all --rule unused-local does NOT enter the project pass
+	.L2 and runs NO .scm query
+	.L3 and still reports unused-local
+	.L4 lint-all --rule <an .scm rule> runs exactly that one query
+	.L5 lint-all --rule unused-public-symbol DOES enter the project pass
+	.L6 and reports its finding
+	.M0 FIXTURE: allow wrote a live marker
+	.P0 CONTROL: a bare run enters the project pass (breakdown printed)
+	.P1 --rule unused-local does NOT enter the whole-store project pass
+	.P2 and still reports its own finding
+	.R0 CONTROL: a bare lint is silent about the live marker
+	.R1 lint --rule review-marker-unused does NOT call the live marker unused
+	.R2 lint-all --rule review-marker-unused does NOT call the live marker unused
+	.T0 CONTROL: a bare run enters class-metrics
+	.T0 CONTROL: a bare run enters flow
+	.T0 CONTROL: a bare run enters project-rules
+	.T0 CONTROL: a bare run enters type-aware
+	.T0 CONTROL: a bare run enters used-unit-resolvable
+	.T0 CONTROL: a bare run enters with-hiding
+	.T1 --rule unused-local skips class-metrics
+	.T1 --rule unused-local skips flow
+	.T1 --rule unused-local skips library-store
+	.T1 --rule unused-local skips project-rules
+	.T1 --rule unused-local skips type-aware
+	.T1 --rule unused-local skips used-unit-resolvable
+	.T1 --rule unused-local skips with-hiding
+	.T1 and still reports unused-local
+	.T2 --rule fan-out enters class-metrics
+	.T2 --rule fan-out enters nothing else
+	.T2 --rule float-equality-comparison enters nothing else
+	.T2 --rule float-equality-comparison enters type-aware
+	.T2 --rule float-equality-comparison still reports its finding
+	.T2 --rule string-equality-comparison enters nothing else
+	.T2 --rule string-equality-comparison enters type-aware
+	.T2 --rule unused-public-symbol enters nothing else
+	.T2 --rule unused-public-symbol enters project-rules
+	.T2 --rule unused-public-symbol still reports its finding
+	.T2 --rule used-before-assignment enters flow
+	.T2 --rule used-before-assignment enters nothing else
+	.T2 --rule used-before-assignment still reports its finding
+	.T2 --rule used-unit-not-resolvable enters nothing else
+	.T2 --rule used-unit-not-resolvable enters used-unit-resolvable
+	.T2 --rule with-hides-outer-symbol enters nothing else
+	.T2 --rule with-hides-outer-symbol enters with-hiding
+@TDLT4ds3LintStage1StoreParityTest.T1LintStage1StoreParityCheck
+	.A1  store-backed `lint <file> --db` does NOT report the E-prefixed exception class
+	.A2  CONTROL: the same run still reports the genuinely mis-prefixed class
+	.A3  PARITY: lint-all agrees -- silent on EFoo, reports Foo
+	.A4  store-free `lint <file>` does NOT report EFoo (fallback recognizes Exception name)
+	.A5  CONTROL: store-free still reports EBar (E-prefix without exception ancestor)
+	.SANITY: fixture indexed with no errors
+	.SANITY: the per-file verb actually resolved the store for this file
+@TDLT4ds3LintStaleNoteTest.T1LintStaleNoteCheck
+	.A0 fixture: the fresh index has a call edge
+	.A1 fresh DB: lint-all ran
+	.A2 fresh DB: no note
+	.B1 touched, edges intact
+	.B2 touched, edges intact: no false note
+	.C0 the resolve pass withheld the stale file: 0 edges
+	.C1 the note names exactly one file (UC.pas makes no call)
+	.C2 the note says what to do
+	.D1 reindex: edges are back
+	.D2 reindex: the note is gone
+	.E1 --json: the note is on stderr
+	.E2 --json: stdout carries no note
+@TDLT4ds3LintStandInForTest.T1LintStandInForCheck
+	.B0  ANTI-VACUITY: the real store-backed run produces findings to compare
+	.B1  the real file, store-backed, is SILENT about the record local
+	.B2  CONTROL: the same text at a temp path, WITHOUT --stand-in-for, differs
+	.B3  --stand-in-for reproduces the real file findings EXACTLY
+	.B4  no output line names the snapshot path
+	.B5  the store resolved for the stand-in identity (store=True, fid<>0)
+	.B6  a forward-slash --stand-in-for does NOT write to the real source file
+	.B6b CONTROL: that same forward-slash run still produced the findings
+	.B7  no finding MESSAGE names the materialised stand-in directory
+	.B8  CONTROL: the stand-in run produced findings (it really materialised)
+	.B8  the run's OWN stand-in directory is gone after it exits
+	.B9  a DEAD owner's stand-in directory is swept
+	.B9b CONTROL: a LIVE process's stand-in directory is kept
+	.SANITY: fixture indexed with no errors

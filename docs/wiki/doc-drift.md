@@ -32,6 +32,10 @@ only by a free routine of a unit the calling file uses (or System / SysInit). On
 silences the finding: with no library, or a callee the library does not hold, it
 stands. A class the project itself declares is never asked about.
 
+A routine handed over as an argument counts like a callee when the called routine runs one of its parameters (2.7):
+in `RunLive(Rec, Script)`, where `RunLive` calls its parameter, an exception of `Script` passes through the caller. An
+event handler that is only assigned (`OnRun:= Script`), or a routine that keeps the parameter, does not count.
+
 ## A comment that is only a summary (2.6)
 A parameter without a `<param>` tag, or a function without `<returns>`, is drift only when the comment
 documents parameters at all: at least one `<param>` tag (for `<returns>`, also an empty `<returns>` tag). A comment that

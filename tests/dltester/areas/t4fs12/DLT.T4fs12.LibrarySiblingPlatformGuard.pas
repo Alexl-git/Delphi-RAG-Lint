@@ -311,7 +311,7 @@ begin
   FRec:= TC4Rec.Create;
   var Registered: TArray<string>:= RegisteredPlatforms;
   FRec.Add(LabRegistry, Length(Registered) >= MinPlatforms, IntToStr(Length(Registered)) + ': ' + string.Join(', ', Registered));
-  var Config: string:= TDLPaths.Repo('third_party\dll-win64\drag-lint.json');
+  var Config: string:= TDLPaths.CommittedManifest;
   if not TFile.Exists(Config) then
     raise EFileNotFoundException.Create('FATAL: manifest not found: ' + Config);
   var Sections: TObjectList<TSection>:= ParseSections(TH12.Out(TT3.HermeticExe, ['index', '--all', '--config', Config, '--dry-run'], ''));

@@ -102,6 +102,8 @@ function DoMenuDrift(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  System.StrUtils,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.CliError,
   DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
@@ -247,6 +249,13 @@ var
   FileCount   : Integer      ;
   EntryDb     : string       ;
 begin
+  { a typing error is answered before the workspace file is looked for }
+  if not MatchText(AArgs.SubCommand, ['', 'add', 'index', 'status']) then
+  begin
+    Writeln('ERROR: unknown workspace subcommand: ', AArgs.SubCommand);
+    Writeln('Available: index, status, add');
+    Exit(2);
+  end;
   // --- Locate workspace config ---
   CfgPath:= AArgs.WorkspaceConfig;
   if CfgPath = '' then
@@ -307,12 +316,6 @@ begin
   end; // if
 
   // --- workspace index ---
-  if (AArgs.SubCommand <> 'index') and (AArgs.SubCommand <> '') then
-  begin
-    Writeln('ERROR: unknown workspace subcommand: ', AArgs.SubCommand);
-    Writeln('Available: index, status, add');
-    Exit   (2                              );
-  end;
 
   Cfg:= TWorkspaceConfigIO.LoadFromFile(CfgPath);
   SharedDbPath:= TPath.Combine(Cfg.RootDir, Cfg.SharedDb);
@@ -335,7 +338,7 @@ begin
     Writeln(Format('[%s]', [P.Path]));
 
     { the _D-RAG folder of a project's own index may not exist yet }
-    if not (WorkspaceEntryDb(SharedDbPath, AbsProjPath, P, EntryDb) and ForceDirectories(ExtractFileDir(EntryDb))) then
+    if not (WorkspaceEntryDb(SharedDbPath, AbsProjPath, P, EntryDb) and TryCreateFolder(ExtractFileDir(EntryDb))) then
     begin
       Writeln(Format('WARNING: no index chosen or its folder not created for: %s', [P.Path]));
       Continue;

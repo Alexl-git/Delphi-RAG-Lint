@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV169OrderIndependenceTest.D1_SameOrderTwiceIdentical
+TDLV169OrderIndependenceTest.D2_IndexOrderIdentical
+TDLV169OrderIndependenceTest.D3_ReverseIndexOrderIdentical
+TDLV169OrderIndependenceTest.D4_FixturesExerciseCapAndGate
+TDLV169SolverOrderTest.C1_VisitsPerBlockBounded
+TDLV169SolverOrderTest.C2_IndexVisitBudget
+TDLV169SolverOrderTest.C3_FlowRowsWritten
+TDLV169SolverOrderTest.C4_PumpJournalCondPinned

@@ -137,13 +137,15 @@ uses
   , DragLint.Plugin.ReportProgress
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.Theme
-  , DragLint.Plugin.Fonts
   , DragLint.Plugin.LspClient
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ChartHost
   , DragLint.Plugin.ChartFrame
+  , DRagLint.Index.Manifest { TProjectDbMatch }
+  , DragLint.Plugin.DbResolver
   , DragLint.Plugin.LiveMetrics { the routine around the caret, for a routine question's target box }
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.Dialogs { IdePickFromList }
   ;
 
 const
@@ -163,7 +165,8 @@ const
   WIN_HEIGHT = 460;
   BAR_HEIGHT = 38;
   BTN_WIDTH = 90;
-  GAP = 6;
+  WIDE_BTN_WIDTH = 110;
+  BTN_GAP = 6;
   DEFAULT_FONT_NAME = 'Consolas';
   DEFAULT_FONT_SIZE = 9;
   AI_PANEL_HEIGHT = 150;
@@ -200,34 +203,34 @@ var
 constructor TDragLintReportTextForm.CreateReport(AOwner: TComponent; const ACaption, AText: string; const ABundle: string);
 var
   Bar     : TPanel;
-  FontName: string;
-  FontSize: Integer;
 
   function AddButton(const pCaption: string; pClick: TNotifyEvent): TButton;
   begin
     Result:= TButton.Create(Self);
     Result.Parent:= Bar;
     Result.Caption:= pCaption;
-    Result.Width:= BTN_WIDTH;
+    Result.Width:= ScaleValue(BTN_WIDTH);
     Result.Align:= alRight;
     Result.AlignWithMargins:= True;
-    Result.Margins.SetBounds(GAP, GAP, GAP, GAP);
+    var Gap: Integer:= ScaleValue(BTN_GAP);
+    Result.Margins.SetBounds(Gap, Gap, Gap, Gap);
     Result.OnClick:= pClick;
   end;
 
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner);
+  ThemeUiFont(Font, CurrentPPI);
   if GReportTexts <> nil then GReportTexts.Add(Self);
   Caption:= ACaption;
   BorderStyle:= bsSizeToolWin;
   Position:= poScreenCenter;
-  Width:= WIN_WIDTH;
-  Height:= WIN_HEIGHT;
+  ClientWidth:= ScaleValue(WIN_WIDTH);
+  ClientHeight:= ScaleValue(WIN_HEIGHT);
 
   Bar:= TPanel.Create(Self);
   Bar.Parent:= Self;
   Bar.Align:= alBottom;
-  Bar.Height:= BAR_HEIGHT;
+  Bar.Height:= ScaleValue(BAR_HEIGHT);
   Bar.BevelOuter:= bvNone;
   { alRight stacks right-to-left in creation order: Close ends up rightmost }
   AddButton('Close', HandleClose).Cancel:= True;
@@ -235,17 +238,17 @@ begin
   FBundle:= ABundle;
   { Describe (AI)... shows only when the page enabled it, no kill switch is set, and the answer has a chart bundle }
   FBtnCopyAi:= AddButton('Copy AI text', HandleCopyAi);
-  FBtnCopyAi.Width:= BTN_WIDTH + 20;
+  FBtnCopyAi.Width:= ScaleValue(WIDE_BTN_WIDTH);
   FBtnCopyAi.Visible:= False;
   FBtnDescribe:= AddButton(AI_DESCRIBE_BUTTON_CAPTION, HandleDescribe);
-  FBtnDescribe.Width:= BTN_WIDTH + 20;
+  FBtnDescribe.Width:= ScaleValue(WIDE_BTN_WIDTH);
   FBtnDescribe.Visible:= AiDescribeButtonVisible(LoadAiPageSettings(AiSettingsFilePath(GetEnvironmentVariable('APPDATA'))),
     AiDescribePolicyOff(GetEnvironmentVariable(AI_PAGE_KILL_SWITCH_ENV)), FBundle);
   if FBundle <> '' then RememberLastBundle(FBundle);
   FAiPanel:= TPanel.Create(Self);
   FAiPanel.Parent:= Self;
   FAiPanel.Align:= alBottom;
-  FAiPanel.Height:= AI_PANEL_HEIGHT;  // dl:ok control-fixed-bounds@7970 -- REVIEWED 2026-12-21 AIDESC4: fixed-height memo panel of the Reports result window, which has a fixed size
+  FAiPanel.Height:= ScaleValue(AI_PANEL_HEIGHT);
   FAiPanel.BevelOuter:= bvNone;
   FAiPanel.Visible:= False;
   FAiLabel:= TLabel.Create(Self);
@@ -265,13 +268,11 @@ begin
   FMemo.ReadOnly:= True;
   FMemo.WordWrap:= False;
   FMemo.ScrollBars:= ssBoth;
-  if not GetIdeEditorFont(FontName, FontSize) then
+  if not ThemeCodeFont(FMemo.Font, CurrentPPI) then
   begin
-    FontName:= DEFAULT_FONT_NAME;
-    FontSize:= DEFAULT_FONT_SIZE;
+    FMemo.Font.Name:= DEFAULT_FONT_NAME;  // theme-ok: fallback with no editor font
+    FMemo.Font.Size:= DEFAULT_FONT_SIZE;  // theme-ok: size of the fallback font above
   end;
-  FMemo.Font.Name:= FontName;
-  FMemo.Font.Size:= FontSize;
   FMemo.Lines.Text:= AText;
 
   ApplyIdeTheme(Self, TDragLintReportTextForm);
@@ -424,6 +425,8 @@ var
   { The caret's typeat in flight; a newer report question supersedes it. Main thread
     only; freed at unit finalization, which abandons the run. }
   GCaretRun: TCliRunSlot = nil;
+  { The index the user picked last when several cover a unit (ChooseCoveringIndex). }
+  GPickedIndex: string = '';
   { The metrics run that finds the routine around the caret (1.70); same lifetime as GCaretRun. }
   GRoutineRun: TCliRunSlot = nil;
 
@@ -610,6 +613,27 @@ begin
     else JobQueue.Enqueue(SectionReindexJob(Exe, Cmd.Section));
 end;
 
+{ No index covers pFile, the unit the question was asked from. An IDE user has no command line for the engine's advice, so the
+  active project is named and the Rebuild Index action is offered; that one asks before it registers a project. }
+procedure OfferIndexForFile(const pFile: string);
+var
+  Db       : string;
+  Claimants: TArray<string>;
+begin
+  var Project: string:= GetActiveProjectFilePath;
+  DebugLog(Format('Reports: no index covers %s (active project "%s")', [pFile, Project]));
+  if Project = '' then
+  begin
+    IdeShowMessage(MSG_PREFIX + NoIndexSentence(pFile) + sLineBreak + sLineBreak +
+      'Open the project that uses this unit, then ask the question again.');
+    Exit;
+  end;
+  if ManifestDbForProject(Project, Db, Claimants) <> pdmUnique then
+    RebuildActiveProjectIndex(NoIndexSentence(pFile))
+  else if IdeMessageDlg(MSG_PREFIX + NotInProjectIndexQuestion(pFile, Project), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    RebuildActiveProjectIndex;
+end;
+
 { 1.60 CHARTFRAME: the answer's bundle into the drag-lint Chart panel -- a menu click as a new tab, a recentre as a
   navigation of the active tab (so back returns to the chart before). }
 procedure ShowAnswerInPanel(const pQuestionId, pTarget, pOutput, pInFile: string; pRecentre: Boolean);
@@ -623,10 +647,61 @@ begin
   ShowChartBundle(Bundle, pQuestionId + ' ' + pTarget, if pRecentre then ctmCurrent else ctmNew, pInFile);
 end;
 
+{ Several indexes cover the unit. The active project decides; when its index is not one of them, pKept (an earlier pick,
+  '' = none) does, else the user picks. The question then runs again on the chosen index. '' = cancelled. }
+function ChooseCoveringIndex(const pIndexes: TArray<string>; const pKept: string): string;
+const
+  { every button has a hint line under it: more would not fit a small screen }
+  MAX_CHOICES = 8;
+var
+  Db       : string;
+  Claimants: TArray<string>;
+  Names    : TArray<string>;
+begin
+  if ManifestDbForProject(GetActiveProjectFilePath, Db, Claimants) <> pdmUnique then Db:= '';
+  Result:= ActiveIndexAmong(pIndexes, Db);
+  if Result = '' then Result:= ActiveIndexAmong(pIndexes, pKept);
+  if Result <> '' then Exit;
+  Names:= nil;
+  var Shown: TArray<string>:= Copy(pIndexes, 0, MAX_CHOICES);
+  for var Index: string in Shown do Names:= Names + [ChangeFileExt(ExtractFileName(Index), '')];
+  var Text: string:= 'The question reads one project index. The active project is not one of the projects that use this unit; ' +
+    'make one of them the active project and you are not asked again.';
+  if Length(pIndexes) > MAX_CHOICES then
+    Text:= Text + Format(' The first %d of %d are shown.', [MAX_CHOICES, Length(pIndexes)]);
+  var Picked: Integer:= IdeChoiceDlg('drag-lint Reports', 'Several projects use this unit. Answer for which one?', Text, Names, Shown);
+  if Picked < 0 then Exit;
+  Result:= Shown[Picked];
+  GPickedIndex:= Result;
+end;
+
+{ The engine refused the question. When the typed name fits several symbols the user picks one and pAskAbout(name, picked) asks
+  again; every other refusal is shown. }
+procedure HandleRefusal(const pOutput: string; const pAskAbout: TProc<string, string>);
+var
+  Name  : string;
+  Places: TArray<string>;
+  More  : Integer;
+begin
+  var Names: TArray<string>:= AmbiguousTargetsOf(pOutput, Name, Places, More);
+  if Names = nil then
+  begin
+    IdeShowMessage(MSG_PREFIX + 'the question was refused.' + sLineBreak + sLineBreak + AskReportReason(pOutput));
+    Exit;
+  end;
+  var Prompt: string:= Format('%d symbols are named %s. Which one?', [Length(Names) + More, Name]);
+  if More > 0 then
+    Prompt:= Prompt + Format(' The first %d are listed; for another one, ask again with Class.Member as the target.', [Length(Names)]);
+  var Picked: Integer:= IdePickFromList('drag-lint Reports', Prompt, Places);
+  DebugLog(Format('Reports: "%s" names %d symbols -> pick %d', [Name, Length(Names) + More, Picked]));
+  if Picked >= 0 then pAskAbout(Name, Names[Picked]);
+end;
+
 { pPanelInFile <> '' = the run was asked without --open for the chart panel (its --in file); pRecentre = asked from
-  the panel itself: the answer only navigates the panel (no text window, clipboard untouched). }
+  the panel itself: the answer only navigates the panel (no text window, clipboard untouched). pAskOn runs the same question
+  again on the index chosen here, pAskAbout about the symbol chosen here. }
 procedure HandleReportDone(const pQuestionId, pTarget: string; pExit: Integer; const pOutput, pPanelInFile: string;
-  pRecentre: Boolean);
+  pRecentre: Boolean; const pAskOn: TProc<string>; const pAskAbout: TProc<string, string>);
 var
   Text: string;
 begin
@@ -641,12 +716,23 @@ begin
         ShowReportText(Format('drag-lint report: %s -- %s', [pQuestionId, pTarget]), Text, ParseAskBundleDir(pOutput));
       end;
     ASK_EXIT_REFUSED:
-      IdeShowMessage(MSG_PREFIX + 'the question was refused.' + sLineBreak + sLineBreak + AskReportReason(pOutput));
+      HandleRefusal(pOutput, pAskAbout);
     ASK_EXIT_SETUP:
       begin
         var TooOld:= AskEngineTooOldMessage(pExit, pOutput);
+        var Unindexed:= UnindexedFileOf(pOutput);
+        var Covering: TArray<string>:= CoveringIndexesOf(pOutput);
         if TooOld <> '' then
           IdeShowMessage(MSG_PREFIX + TooOld)
+        else if Unindexed <> '' then
+          OfferIndexForFile(Unindexed)
+        else if Length(Covering) > 0 then
+        begin
+          { a click in the chart panel stays on the index picked for the chart }
+          var Db: string:= ChooseCoveringIndex(Covering, if pRecentre then GPickedIndex else '');
+          DebugLog(Format('Reports: %d indexes cover the unit -> "%s"', [Length(Covering), Db]));
+          if Db <> '' then pAskOn(Db);
+        end
         else
           IdeShowMessage(MSG_PREFIX + 'setup problem -- the question could not be run, for this reason:' + sLineBreak + sLineBreak +
                       AskReportReason(pOutput));
@@ -677,7 +763,16 @@ begin
     procedure(AExit: Integer; const AOut: string)
     begin
       if Db <> '' then JobQueue.ReleaseDb(Db);
-      HandleReportDone(pQuestionId, pTarget, AExit, AOut, pPanelInFile, pRecentre);
+      HandleReportDone(pQuestionId, pTarget, AExit, AOut, pPanelInFile, pRecentre,
+        procedure(ADb: string)
+        begin
+          StartReport(pQuestionId, pTarget, AskCmdLineOnIndex(pCmdLine, ADb), pPanelInFile, pRecentre);
+        end,
+        procedure(AName, APicked: string)
+        begin
+          StartReport(pQuestionId, if SameText(AName, pTarget) then APicked else pTarget,
+            AskCmdLineOnTarget(pCmdLine, AName, APicked), pPanelInFile, pRecentre);
+        end);
     end,
     procedure
     begin

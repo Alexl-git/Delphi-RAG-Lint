@@ -1,0 +1,248 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s2FoldresSubscriptTest.T1FoldresSubscriptCheck
+	.AArr[I] at line 18 typed FsTypes.TFoo, with its id
+	.AArr[I] at line 22 typed FsTypes.TFoo, with its id
+	.ABox[I] at line 19 typed FsTypes.TFoo, with its id
+	.AObjs[I] at line 23 typed TObject by text (library type, no id)
+	.Items[I] at line 21 typed FsTypes.TFoo, with its id
+	.List[I] at line 20 typed FsTypes.TFoo, with its id
+	.NEGATIVE TWIN: TBar(AArr[I]) at line 22 is silent (a downcast)
+	.NEGATIVE TWIN: TFoo(AObjs[I]) at line 23 is silent (element TObject)
+	.POSITIVE CONTROL: TFoo(ABox.Head) at line 24 fires (ref_types path)
+	.index exits 0
+	.no row for a ref without a subscript (I, F, ABox.Head)
+	.no row outside the subscript sites of FsUse
+	.redundant-cast fires on the subscript operand at line 18
+	.redundant-cast fires on the subscript operand at line 19
+	.redundant-cast fires on the subscript operand at line 20
+	.redundant-cast fires on the subscript operand at line 21
+	.table ref_subscript_types exists
+@TDLT3s2FoldstoreBigunitTest.T1FoldstoreBigunitCheck
+	.T1 parse scaling x4 classes -> time ratio <= MaxScale (10)
+	.T3 in-place / fresh facts-put <= MaxInPlace (3.0), instrument present, in-place path taken
+	.T4 data_flows in-place = fresh (all columns)
+	.T4 symbol_facts in-place = fresh (all columns)
+	.T4 symbols in-place = fresh (all columns)
+	.T5 inherited write survives the in-place re-emit (SetIt writes_fields names fx)
+@TDLT3s2FpTailFactsTest.T1FpTailFactsCheck
+	.C1: find-callers tags the Inc site [readwrite]
+	.C2: find-callers tags the var-argument site [var]
+	.C3 CONTROL: the read site keeps [read]
+	.G SANITY: lint-all JSON parsed and the .scm arm still fires on FormatSettings.X :=
+	.G1: Inc(FormatSettings.DecimalSeparator) reported (access_mode readwrite)
+	.G2: TakeVar(FormatSettings.DecimalSeparator) reported (access_mode var)
+	.G3 NEG: reads (lines 25 / 26) stay silent
+	.G4 NEG: @FormatSettings.X (addr) stays silent
+	.G5 CONTROL: line 54 IS a var-mode FormatSettings member access (only the shadow check silences it)
+	.G5 NEG: a LOCAL named FormatSettings passed as var stays silent
+	.P0: pre-1.63 DB (built by -OldExe): lint-all stops with the older-index sentence, exit 2 (2.0 UPGRADE20)
+@TDLT3s2FpTailTest.T1FpTailCheck
+	.D SANITY: lint-all JSON parsed
+	.D1: AfterScroll-bound qryafterScroll not method-pascalcase
+	.D2: BeforePost-bound checkBeforePost not method-pascalcase
+	.D3 CONTROL: afterward named by non-event property Afterward still fires
+	.D4 CONTROL: unbound notBound still fires
+	.H: hardcoded-string v163 fixtures (excl negatives + pos controls)
+@TDLT3s2LintBugsTest.T1LintBugsCheck
+	.fires Marker.pas:7 review-marker-unused
+	.fires RecParams.pas:37 value-param-assigned
+	.fires RecParams.pas:42 value-param-assigned
+	.fires RecParams.pas:77 missing-const-param
+	.fires RecParams.pas:82 missing-const-param
+	.lint verb reports the dead marker on the /// line
+	.missing-const-param has firing controls
+	.missing-const-param is silent elsewhere
+	.review-marker-unused has firing controls
+	.review-marker-unused is silent elsewhere
+	.used marker on a /// line suppresses its finding
+	.value-param-assigned has firing controls
+	.value-param-assigned is silent elsewhere
+@TDLT3s2LkProofTest.T1LkProofCheck
+	.K5 route: ITEMS not in the region -> not served
+	.K5 route: UNITS in DL-LOOKUP-TABLES -> proved
+	.K5 route: missing unit -> unknown
+	.K5 route: no region -> unknown, never proved (the table text alone is not a proof)
+	.K5 route: the region lists CODES, UNITS
+	.K5 route: unterminated region -> unknown
+	.K5 verb: --form + --server-unit (UNITS listed): server: route for UNITS proved
+	.K5 verb: --json carries lookups[0].server.route = proved
+	.K5 verb: --server-unit with --tables is refused (exit 1)
+	.K5 verb: --table ITEMS (not listed): server: route for ITEMS not served
+	.K5 verb: no region: server: route for UNITS not known -- <reason>, exit 0
+	.K5 verb: without --server-unit no server line (control)
+	.K6 verb: UNITS read through if X.Filtered resolves PROVED end to end
+	.NO-INDEX GOLDEN control: a one-byte change is detected
+	.NO-INDEX GOLDEN: --json output identical to 1.62.0-alpha (paths / date normalised)
+	.NO-INDEX GOLDEN: text output byte-identical to 1.62.0-alpha
+	.V163 K5 ITEMS: dmA (before the form) beats dmB (after it): PROVED dmA.qryItems, checked
+	.V163 K5 twin TWINS: dmA and dmC both before the form: RANKED 2 equal candidates
+	.V163 X6-1 Mentions qryUnits: Filtered with access read
+	.V163 X6-1 UNITS (if qryUnits.Filtered): PROVED
+	.V163 X6-1 pre-1.63 index: UNITS stays FILTERED (doubt kept)
+	.V163 X6-1 twin UNITW (qryUnitW.Filtered := True): FILTERED
+	.V163 X6-1 version gate closed: UNITS stays FILTERED
+	.V163 X6-2 CODES: FMTCodes (LoadOne, roles proved, empty where) PROVED
+	.V163 X6-2 pre-1.63 index: CODES RANKED (roles guessed)
+	.V163 X6-2 twin CODEG: FMTCodeG (LoadTwo, payload built by Build) RANKED, roles guessed
+	.V163 X6-3 CUSTOMER (SQL.Text := the same unfiltered SELECT): PROVED
+	.V163 X6-3 pre-1.63 index: CUSTOMER stays RANKED
+	.V163 X6-3 twin CUSTF (SQL.Text := GetSql, not foldable): RANKED
+	.V163 X6-3 twin CUSTW (SQL.Text := a SELECT with WHERE): FILTERED
+	.V163 X6-3 version gate closed: CUSTOMER stays RANKED
+	.V163 X6-5 OPENS (Open( over two lines): RANKED
+	.V163 X6-5 pre-1.63 index: OPENS RANKED (the line read sees the open parenthesis)
+	.V163 X6-5 twin OPENZ (Open;): PROVED
+	.unit checks: SUMMARY fail=0 and exit 0
+	.unit checks: the 1.63 / K5 checks ran (24 PASS)
+@TDLT3s2LkmenuTest.T1LkmenuCheck
+	.M0 model tests build
+	.M1 model cases pass, TestLookupSource ran
+	.S1 dialog has the Lookup source column
+	.S2 dialog hint carries the tier row
+	.S3 the cells carry Source in the column order
+	.S4 lookup-source run before the dialog
+	.S5 the run is a report: no --apply, no --select
+	.S6 settings page names fieldrepo.lookup.tier
+	.S7 repo-lookup-source.md has Tiers
+	.S8 field-repository-forms.md has Tiers
+	.S9 dpk still lists FieldSelectDialog and Model
+@TDLT3s2P1GuardDriftTest.T1P1GuardCheck
+	.case A (positive control): unmodified copy PASSes the drift check
+	.case B: an unlisted PutV163Foo writer FAILs the drift check
+@TDLT3s2Q2rules2Test.T1Q2rules2Check
+	.--enable reports exactly the FIRE lines of the three rules
+	.M1 Add: halstead_routines 1, volume 24, difficulty 2.5, effort 60 (positive control: not null)
+	.M10 --halstead --level unit: every Halstead member on the unit and total rows, unit measured
+	.M2 Twice: volume 17*log2(13), difficulty 7.875, effort D*V
+	.M3 maintainability = max(0, (171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100 / 171), in 0..100
+	.M4 unit row: volume sum, difficulty max, maintainability mean, maintainability_min lowest
+	.M5 total row counts every measured routine
+	.M6 text: the maintainability line and the mi column
+	.M7 a file gone from disk leaves its routines unmeasured (null, halstead_routines 0)
+	.M8 default --json: no halstead_* / maintainability member on any row (rows present, Add row present)
+	.M9 default text: fan_out is the last number column, no maintainability line
+	.derived-variable has firing controls
+	.derived-variable is silent elsewhere (SmellNeg near misses included)
+	.fires SmellNeg.pas:12 primitive-obsession
+	.fires SmellPos.pas:14 derived-variable
+	.fires SmellPos.pas:22 primitive-obsession
+	.fires SmellPos.pas:25 primitive-obsession
+	.fires SmellPos.pas:29 primitive-obsession
+	.fires SmellPos.pas:58 replace-temp-with-query
+	.fires SmellPos.pas:67 replace-temp-with-query
+	.metrics --json answers
+	.no smell rule fires without --rule / --enable (the plain run did report other rules)
+	.primitive-obsession has firing controls
+	.primitive-obsession is silent elsewhere (SmellNeg near misses included)
+	.replace-temp-with-query has firing controls
+	.replace-temp-with-query is silent elsewhere (SmellNeg near misses included)
+	.rules lists derived-variable as a refactoring hint, OFF by default
+	.rules lists primitive-obsession as a refactoring hint, OFF by default
+	.rules lists replace-temp-with-query as a refactoring hint, OFF by default
+@TDLT3s2Site2DepthTest.T1Site2Check
+	.7-bit ASCII output
+	.B1 POSITIVE CONTROL: find-callers names 2 callers of TStore.Load
+	.B1 TStore.Load callers on the page = find-callers --resolved (caller + site line)
+	.B1 TStore.Load impact on the page = impact --format json levels
+	.B1 a caller links to its own member block
+	.B1 after the edit: callers still equal find-callers (moved line)
+	.B1 unit-level MakeStore callers on the unit page = find-callers
+	.B2 --full lays out every chart again
+	.B2 POSITIVE CONTROL: an unchanged re-run rewrites 0 pages and lays out 0 charts
+	.B2 POSITIVE CONTROL: the tree comparer sees a one-byte change
+	.B2 SiteFar and SiteForm pages untouched (bytes and write time)
+	.B2 a page of a symbol that no longer exists is removed
+	.B2 exactly the edited unit's pages and its direct neighbours changed
+	.B2 incremental after one edited unit: 3 pages rewritten (count from the summary)
+	.B2 the incremental tree is byte-identical to a fresh full run
+	.B2 unchanged re-run: every page keeps its bytes and its write time
+	.DFM: the form page wiring list = wiring --qname (handler, dfm, line)
+	.DFM: the handler names its event (symbol fact)
+	.POSITIVE CONTROL: a class with no DFM has no wiring list
+	.POSITIVE CONTROL: a project unit on the same side (SiteCore) stays amber
+	.POSITIVE CONTROL: a routine without SQL shows no tables row
+	.POSITIVE CONTROL: an uncalled routine says so and lists no caller / impact
+	.POSITIVE CONTROL: the focus node of the type page is not grey
+	.POSITIVE CONTROL: the outside unit keeps its known prefix in the tooltip
+	.a routine nobody calls but one: Save lists exactly TRunner.Run
+	.collaboration: TRunner has a TStore (private field FStore counts)
+	.collaboration: TStore is held by TRunner and TSiteForm (chart links)
+	.edited unit reindexed
+	.first run: 9 pages written, 0 unchanged, 13 charts laid out (unit 1 chart, type 2)
+	.fixture indexed
+	.outside: a unit outside the project (Vcl.Forms) is drawn grey
+	.outside: an ancestor of unknown kind has no "?" prefix in its tooltip
+	.outside: an ancestor outside the project (TForm) is drawn grey
+	.private Normalize is not listed (its caller Load is not shown twice)
+	.site exits 0
+	.tables: Load reads CUSTOMERS
+	.tables: Save writes ORDERS
+	.tables: the type page sums its members (reads CUSTOMERS, writes ORDERS)
+	.type page: two charts (inheritance + collaboration)
+	.unit page: still one chart
+@TDLT3s2SitePerfTest.T1SitePerfCheck
+	.P1 profile line reports the distinct symbols read
+	.P2 control: TStore page lists callers and impact rows
+	.P2 positive control: the cache read at least one symbol and at most the 40 the fixture can hold
+	.fixture indexed
+	.site exits 0
+@TDLT3s2T6aRenameElementTest.T1T6aCheck
+	.A1 17 L[i].X is an edit of TFoo.X
+	.A1 17 L[i].X is not refused
+	.I1 the fixture indexes
+	.J1 both plans parse as JSON
+	.N1 18 M[i].X is neither edit nor refusal of TFoo.X
+	.N2 18 M[i].X is an edit of TBar.X, 17 is not
+	.N3 19 V[i].X (Variant) stays refused receiver-untyped
+	.PC 21 F.X is an edit of TFoo.X
+@TDLT3s2T6bRedcastLibTest.T1T6bCheck
+	.D1 21 TLibStrings(FMemo.Lines) is a fix
+	.D2 22 TLibComp(Owner) is a fix
+	.I1 the stand-in library indexes
+	.I2 the project indexes
+	.L1 control: --library-db none fixes neither 21 nor 22
+	.N1 23 TLibStringList(FMemo.Lines) (down-cast) is no fix
+	.N2 24 TLibMemo(FMemo.Owner) is no fix
+	.N3 25 TLibStrings(FMemo) is no fix
+	.PC 20 TLibStrings(S) is a fix
+@TDLT3s2VrecVariantPathTest.T1VrecCheck
+	.N no row uVrec.TMix.P
+	.N no row uVrec.TPlain.Radius
+	.N no row uVrec.TPlain.Width
+	.N no row uVrec.TShape.Id
+	.N uVrec.Show.AShape row with variant_path NULL
+	.N uVrec.TShape.Kind row with variant_path NULL
+	.P2 uVrec.TBox.Pt.X variant_part 0 (no branch of its own record scope)
+	.P2 uVrec.TBox.Pt.Y variant_part 0 (no branch of its own record scope)
+	.P3 no row with variant_part > 0 lacks a path
+	.P3 rows with a path exist
+	.P3 variant_part > 0 iff last step numeric, and equal
+	.index exit 0
+	.path uVrec.TBox.Pair = 2
+	.path uVrec.TBox.Pair.Hi = 2/Pair/2
+	.path uVrec.TBox.Pair.Lo = 2/Pair/1
+	.path uVrec.TBox.Pt = 3
+	.path uVrec.TBox.Pt.X = 3/Pt
+	.path uVrec.TBox.Pt.Y = 3/Pt
+	.path uVrec.TBox.Raw = 1
+	.path uVrec.TMix.A = 1
+	.path uVrec.TMix.B = 2
+	.path uVrec.TMix.P.PHi = P/2
+	.path uVrec.TMix.P.PLo = P/1
+	.path uVrec.TShape.Height = 1
+	.path uVrec.TShape.Inner = 2/3
+	.path uVrec.TShape.Outer = 2/4
+	.path uVrec.TShape.Radius = 2
+	.path uVrec.TShape.Side = 5
+	.path uVrec.TShape.Sub = 2
+	.path uVrec.TShape.Width = 1
+@TDLT3s2X1KeptUpdateTest.T1X1Check
+	.T1 position-moving in-place ratio <= MaxRatio (2.0)
+	.T1b extra emit cost per rewritten symbol <= MaxMsPerRow (0.5 ms)
+	.T2 call_edges in-place = fresh (all columns)
+	.T2 call_literal_args in-place = fresh (all columns)
+	.T2 refs in-place = fresh (all columns)
+	.T2 symbol_extras in-place = fresh (all columns)
+	.T2 symbols in-place = fresh (all columns)
+	.positive control: trailing-comment in-place ratio <= MaxRatio (2.0)

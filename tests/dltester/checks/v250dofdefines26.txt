@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV250DofDefinesTest.Cfg_DefinesSelectTheParseableBranch
+TDLTV250DofDefinesTest.Cfg_WinsOverDof
+TDLTV250DofDefinesTest.Dof_ConditionalsUsedWithoutCfg
+TDLTV250DofDefinesTest.Dproj_WinsOverLegacyFiles
+TDLTV250DofDefinesTest.NoLegacyFile_KeepsWalkBuild

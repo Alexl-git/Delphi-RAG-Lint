@@ -57,6 +57,27 @@ function HoldsConditionalDirective(const ANode: TTSNode; const ARawSource: TByte
 /// <remarks>The class declaration is looked up in the same file; one matching overload is enough.</remarks>
 function BareInheritedIsNormal(const ANode: TTSNode; const ASource: TBytes): Boolean;
 
+/// <summary>Whether an appending assignment runs a number of times that the source text fixes.</summary>
+/// <param name="AAssign">The assignment `X := X + Y`.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <returns>True when every loop around it, up to the statement that starts X anew or to the routine, runs over a constant
+/// array of this unit (for-in, or Low..High), over a bracket list, or between two numbers no more than 64 apart.</returns>
+/// <remarks>while / repeat, an array variable, an open array parameter, a constant of another unit, or a local that hides the
+/// constant answers False. Pure.</remarks>
+function RunsFixedTimes(const AAssign: TTSNode; const ASource: TBytes): Boolean;
+
+/// <summary>Whether an appending assignment stands under an `if` inside its loop: it collects the items that match.</summary>
+/// <param name="AAssign">The assignment `X := X + Y`.</param>
+/// <returns>True when an if / if-else lies between the assignment and the nearest loop of the same routine.</returns>
+/// <remarks>Asked for test code only, where the matching items are the failed checks of a message. Pure.</remarks>
+function CollectsOnlyMatches(const AAssign: TTSNode): Boolean;
+
+/// <summary>Whether a program file is a console test program by its own name and directive.</summary>
+/// <param name="ASource">UTF-8 bytes of the program file.</param>
+/// <returns>True when it has {$APPTYPE CONSOLE} and the word Test or Tests opens or ends its program name (`ParserTests`,
+/// `TestParser`, `parser_test`); `Contest` and `Latest` are other words.</returns>
+function IsConsoleTestProgram(const ASource: TBytes): Boolean;
+
 implementation
 
 uses
@@ -71,6 +92,7 @@ const
   NODE_ARM    = 'caseCase';
   NODE_DOT    = 'exprDot';
   NODE_IDENT  = 'identifier';
+  NODE_FOREACH= 'foreach';
   FIELD_NAME  = 'name';
   LAST_MONTH  = 12;
   LAST_WEEKDAY= 7;
@@ -340,6 +362,130 @@ begin
   finally
     Decls.Free;
   end;
+end;
+
+{ ---- concat-in-loop, dpr-declares-routine (2.7 FPHARV27-A) ---- }
+
+{ True when AName, read at ANode, is an array constant of this unit: declared `const X: array.. = (..)`, and no variable or
+  parameter of an enclosing routine has the same name. }
+function IsArrayConst(const ANode: TTSNode; const ASource: TBytes; const AName: string): Boolean;
+const
+  ANY_TYPE = '^type';           { the word 'type' stands before the text, so an untyped inline variable counts too }
+  ARRAY_TYPE = '^type\s+array\b';
+
+  function Declares(const ADecl: TTSNode): Boolean;
+  begin
+    Result:= False;
+    for var I: Integer:= 0 to ADecl.NamedChildCount - 1 do
+    begin
+      var Kid: TTSNode:= ADecl.NamedChild(I);
+      if Kid.NodeType = 'type' then Exit;
+      if (Kid.NodeType = NODE_IDENT) and SameText(TextOf(Kid, ASource), AName) then Exit(True);
+    end;
+  end;
+
+  function AnyDeclares(const ARoot: TTSNode; const AKinds: array of string; const ATypePattern: string): Boolean;
+  begin
+    Result:= False;
+    var TypeText: TRegEx:= TRegEx.Create(ATypePattern, [roIgnoreCase]);
+    var Found: TList<TTSNode>:= TList<TTSNode>.Create;
+    try
+      for var Kind: string in AKinds do
+        for var I: Integer:= 0 to ARoot.NamedChildCount - 1 do Collect(ARoot.NamedChild(I), Kind, Found); { a child: Collect does not enter a routine }
+      for var Decl: TTSNode in Found do
+        if Declares(Decl) and TypeText.IsMatch('type ' + TextOf(Decl.ChildByField('type'), ASource)) then Exit(True);
+    finally
+      Found.Free;
+    end;
+  end;
+
+begin
+  var Root: TTSNode:= ANode;
+  var Routine: TTSNode:= RoutineOf(ANode);
+  while not Routine.IsNull do
+  begin
+    if AnyDeclares(Routine, ['declVar', 'declArg', 'varDef', 'varAssignDef'], ANY_TYPE) then Exit(False);
+    if AnyDeclares(Routine, ['declConst'], ANY_TYPE) then Exit(AnyDeclares(Routine, ['declConst'], ARRAY_TYPE));
+    Routine:= RoutineOf(Routine);
+  end;
+  while not Root.Parent.IsNull do Root:= Root.Parent;
+  Result:= AnyDeclares(Root, ['declConst'], ARRAY_TYPE);
+end;
+
+{ True when the header of ALoop (a for or foreach node) fixes how often it runs. }
+function LoopIsFixed(const ALoop: TTSNode; const ASource: TBytes): Boolean;
+const
+  MAX_SPAN = 64; { a number range up to this is a handful of digits or columns, not data }
+begin
+  if ALoop.NodeType = NODE_FOREACH then
+  begin
+    var Items: TTSNode:= ALoop.ChildByField('iterable');
+    if Items.IsNull then Exit(False);
+    if Items.NodeType = NODE_IDENT then Exit(IsArrayConst(ALoop, ASource, TextOf(Items, ASource)));
+    Exit((Items.NodeType <> 'exprBinary') and TextOf(Items, ASource).StartsWith('['));
+  end;
+  var Ends: TArray<string>:= [Trim(TextOf(ALoop.ChildByField('start').ChildByField('rhs'), ASource)), Trim(TextOf(ALoop.ChildByField('end'), ASource))];
+  var First: Integer;
+  var Last: Integer;
+  if TryStrToInt(Ends[0], First) and TryStrToInt(Ends[1], Last) then Exit(Abs(Int64(Last) - First) <= MAX_SPAN);
+  var FirstCall: TMatch:= TRegEx.Match(Ends[0], '^(?:low|high)\s*\(\s*(\w+)\s*\)$', [roIgnoreCase]);
+  var LastCall: TMatch:= TRegEx.Match(Ends[1], '^(?:low|high)\s*\(\s*(\w+)\s*\)$', [roIgnoreCase]);
+  Result:= FirstCall.Success and LastCall.Success and SameText(FirstCall.Groups[1].Value, LastCall.Groups[1].Value)
+    and IsArrayConst(ALoop, ASource, FirstCall.Groups[1].Value);
+end;
+
+{ True when a statement of AList before AStmt gives AName a new value that does not read the old one. }
+function StartsAnew(const AList, AStmt: TTSNode; const ASource: TBytes; const AName: string): Boolean;
+begin
+  Result:= False;
+  var Fresh: TRegEx:= TRegEx.Create('^\s*(?:var\s+' + TRegEx.Escape(AName) + '\b|' + TRegEx.Escape(AName) + '\s*:=)(?!.*\b' + TRegEx.Escape(AName) + '\b)',
+    [roIgnoreCase, roSingleLine]);
+  for var I: Integer:= 0 to AList.NamedChildCount - 1 do
+  begin
+    var Kid: TTSNode:= AList.NamedChild(I);
+    if Kid.StartByte >= AStmt.StartByte then Exit;
+    if Fresh.IsMatch(TextOf(Kid, ASource)) then Exit(True);
+  end;
+end;
+
+function RunsFixedTimes(const AAssign: TTSNode; const ASource: TBytes): Boolean;
+begin
+  Result:= False; { no loop seen yet }
+  var Name: string:= TextOf(AAssign.ChildByField('lhs'), ASource);
+  var Cur: TTSNode:= AAssign;
+  while not Cur.Parent.IsNull do
+  begin
+    var Up: TTSNode:= Cur.Parent;
+    if MatchStr(Up.NodeType, ['while', 'repeat', 'lambda']) then Exit(False);
+    if Up.NodeType = NODE_DEF then Exit;
+    if MatchStr(Up.NodeType, ['for', NODE_FOREACH]) then
+    begin
+      if not LoopIsFixed(Up, ASource) then Exit(False);
+      Result:= True;
+    end
+    else if Result and MatchStr(Up.NodeType, ['block', 'statements']) and StartsAnew(Up, Cur, ASource, Name) then Exit;
+    Cur:= Up;
+  end;
+end;
+
+function CollectsOnlyMatches(const AAssign: TTSNode): Boolean;
+begin
+  Result:= False;
+  var Up: TTSNode:= AAssign.Parent;
+  while (not Up.IsNull) and not MatchStr(Up.NodeType, ['for', NODE_FOREACH, 'while', 'repeat', 'lambda', NODE_DEF]) do
+  begin
+    if MatchStr(Up.NodeType, ['if', 'ifElse']) then Exit(True);
+    Up:= Up.Parent;
+  end;
+end;
+
+function IsConsoleTestProgram(const ASource: TBytes): Boolean;
+begin
+  var Txt: string:= TEncoding.UTF8.GetString(ASource);
+  var Head: TMatch:= TRegEx.Match(Txt, '^\s*program\s+([\w.]+)\s*[;(]', [roIgnoreCase, roMultiLine]);
+  { case-sensitive on purpose: the capital or the underscore is what makes Test a word of the name }
+  Result:= Head.Success and TRegEx.IsMatch(Head.Groups[1].Value, '^[Tt]ests?(?![a-z])|(?<![A-Z])Tests?$|_tests?$')
+    and TRegEx.IsMatch(Txt, '\{\$APPTYPE\s+CONSOLE\s*\}', [roIgnoreCase]);
 end;
 
 end.

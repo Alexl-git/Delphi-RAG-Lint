@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV240IdxFlagsTest.IdxFlagsCheck
+	.D1
+	.D2
+	.D3
+	.D4
+	.D5
+	.E1
+	.E2
+	.E3
+	.E4

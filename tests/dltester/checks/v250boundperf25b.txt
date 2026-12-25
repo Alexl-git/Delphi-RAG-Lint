@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250Boundperf25bTest.V250Boundperf25bCheck
+	.ctl: callers guarded by Exit / raise are silent
+	.ctl: unguarded and half-guarded callers report
+	.index of the fixtures exits 0
+	.vi: finishes within bound
+	.vi: the finding, unchanged

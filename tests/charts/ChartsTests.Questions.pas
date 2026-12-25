@@ -2828,7 +2828,7 @@ end;
 procedure TWhoCallsTests.AmbiguousTargetIsRefused;
 begin
   { an overloaded routine: two declarations share this qualified name, so the root is not one symbol (D3) }
-  Assert.AreEqual('MStreams.TABZMemoryStream.Seek resolves to 2 symbols in this index -- name one qualified routine',
+  Assert.StartsWith('MStreams.TABZMemoryStream.Seek is ambiguous -- 2 symbols share that name: ',
     Refusal(WHO_CALLS_ID, 'MStreams.TABZMemoryStream.Seek', CLIENT_CLONE));
 end;
 

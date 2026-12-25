@@ -1,0 +1,642 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4fs16DanglingElseTest.T1S16DanglingElseCheck
+	.Bad: no used-before-assignment (out arg in the inner condition dominates both branches)
+	.Good: no used-before-assignment (the begin..end shape still works)
+	.Unsafe: the rule STILL FIRES on a genuinely unassigned read
+@TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck
+	.C1 both sides classified the same * files
+	.C2 control *: ERR on A, OK on B
+	.C3 no regression: files B fails that A parsed = *
+	.SKIP: manual A/B harness, pass -BaseDll <A\tree-sitter-dfm.dll>
+@TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck
+	.T-only #default exit 0
+	.T-only #default keeps the linked Text = 'Hi'
+	.T-only #default reports nothing superseded
+	.T-only #default still fires (Enabled = False)
+	.absent-source #default exit 0
+	.absent-source #default fires (Text = 'Zzz')
+	.absent-source #default reports nothing superseded
+	.binary same-type copied
+	.collection items unchanged (Name A)
+	.collection relocate Note recorded
+	.collection relocate exit 0
+	.contained child NOT in ownedParts
+	.contained child kept
+	.default Enabled = False emitted
+	.default-superseded carries the #default rule line (3)
+	.default-superseded carries the ignored default value
+	.default-superseded carries the value that WON
+	.default-superseded does NOT write the #default value into the DFM
+	.default-superseded exit 0
+	.default-superseded keeps the SOURCE value Text = 'Hi'
+	.default-superseded names the T path
+	.default-superseded records exactly one superseded #default
+	.diverge-dedup: CONTROL -- the note still fires and names Guarded
+	.diverge-dedup: Guarded is named exactly ONCE although three #links name it
+	.diverge-identity: CONTROL -- the note still names Guarded
+	.diverge-identity: Name is not listed
+	.diverge-identity: the event OnPing is not listed
+	.dotted control exit 0
+	.dotted control: no classless object header was emitted
+	.dotted control: nothing reported superseded
+	.dotted control: the #default fires (Size = 99)
+	.dotted control: the intermediates appear as a DOTTED path
+	.dotted default-superseded exit 0
+	.dotted: exactly one superseded #default
+	.dotted: the #default 99 is NOT written
+	.dotted: the carried Size = 12 survives
+	.dotted: the report carries the value that won (12)
+	.dotted: the report names the FULL dotted path
+	.enum-cast exit 0
+	.enum-cast-else exit 0
+	.enum-cast-else: nothing reported unmapped
+	.enum-cast-else: the fallback member is written (xmC)
+	.enum-cast-unknown exit 0
+	.enum-cast-unknown: an unknown cast passes the value through verbatim
+	.enum-cast-unknown: and reports nothing unmapped
+	.enum-cast-unmapped exit 0
+	.enum-cast-unmapped: NOTHING is written for the untranslatable value
+	.enum-cast-unmapped: it carries the #link rule line (2)
+	.enum-cast-unmapped: it is REPORTED, not dropped in silence
+	.enum-cast-unmapped: the report names the cast and the offending value
+	.enum-cast: nothing reported unmapped
+	.enum-cast: the SOURCE member name is not copied through
+	.enum-cast: the value is translated to the TARGET member (xmB)
+	.explicit-emit exit 0
+	.explicit-emit: written even though it equals T's own default
+	.ignore: TabOrder NOT in dropped
+	.ignore: TabOrder in ignored
+	.index exits 0
+	.link-default exit 0
+	.link-default: F's resolved default is written (Mode2 = dmA)
+	.link-default: T's OWN default is NOT what lands (not dmC)
+	.link-default: the blanket divergence warning is GONE
+	.link-default: the report names source, target and value
+	.link-default: the resolution is reported
+	.mapping #else emits the fallback value Mode2 = nmDefault
+	.mapping #else exit 0
+	.mapping #else reports nothing NOT-applied
+	.mapping #when consumes the F leaf (no bare Mode =)
+	.mapping #when emits the mapped value Mode2 = nmB
+	.mapping #when exit 0
+	.mapping #when reports nothing NOT-applied
+	.mapping absent-source does NOT fire the #else
+	.mapping absent-source exit 0
+	.mapping absent-source records a mappingNote
+	.mapping absent-source reports nothing NOT-applied
+	.mapping unmatched emits NO invented Mode2
+	.mapping unmatched exit 0
+	.mapping unmatched notApplied carries the #apply rule line (4)
+	.mapping unmatched notApplied carries the source path
+	.mapping unmatched notApplied carries the unmatched value
+	.mapping unmatched records notApplied naming the mapping
+	.moved-depth Created lists Style.Active.Font
+	.moved-depth DISCRIMINATION the root header is still CLASSED
+	.moved-depth Size = 12 present
+	.moved-depth emits NO classless object header
+	.moved-depth exit 0
+	.moved-depth writes the DOTTED path Style.Active.Font.Size
+	.no #convert error names header
+	.no #convert exit 1
+	.no args exit 2
+	.no-default-clause exit 0
+	.no-default-clause: NOTHING is invented for Plain2
+	.no-default-clause: the absent-source note still fires, and says why
+	.owned-part exit 0
+	.owned-part-no-rule in ownedParts
+	.owned-part-with-rule does NOT emit parent target TToC for the part
+	.owned-part-with-rule does NOT leave unconverted TOldCol2
+	.owned-part-with-rule emits OWN target TNewCol2
+	.owned-part-with-rule exit 0
+	.owned-part-with-rule keeps Width = 5
+	.owned-part: CONTROL -- the parent's own default still resolves (Mode2 = dmA)
+	.owned-part: a part-only target is NOT written onto the parent (TToD has no Shown)
+	.owned-part: the PARENT's property is NOT injected into the part
+	.owned-part: the part block was located
+	.owned-part: the part does NOT get a value resolved from the PARENT's tree
+	.owned-part: the part keeps its own streamed Width = 5
+	.remove-beats-default exit 0
+	.remove-beats-default: the removed property is not resurrected
+	.rename T class TToC
+	.rename emits Text = 'Hi'
+	.rename exit 0
+	.round-trip exit 0
+	.round-trip keeps Caption
+	.round-trip keeps nested Font/Size
+	.set-default exit 0
+	.set-default: the whole set literal is emitted, not a truncated prefix
+	.sparse mapping exit 0
+	.sparse mapping: no absent-source note is reported
+	.sparse mapping: the #when fires on the resolved default (Mode2 = dmB)
+	.stored-veto exit 0
+	.stored-veto: it is REPORTED as unresolved rather than dropped in silence
+	.stored-veto: nothing is carried for a conditionally-stored source
+	.unmapped Hint in dropped
+	.unresolved-note exit 0
+	.unresolved-note: nothing is invented for Plain2
+	.unresolved-note: the note names the offending property
+@TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check
+	.CONTROL: ElseArm STILL fires (else arm of an ifElse node is guarded by the NEGATION)
+	.CONTROL: FlagReassigned STILL fires (predicate rewritten between the two guards)
+	.CONTROL: NotPredicate STILL fires (`if not P` is not the same predicate)
+	.CONTROL: TrueUnassigned STILL fires (rule not switched off)
+	.CONTROL: WitnessUnpaired STILL fires (differing predicates are not correlated)
+	.SANITY: all eight anchor lines were located
+	.SANITY: the fixture produces used-before-assignment findings at all
+	.SANITY: the linter ran
+	.SamePredicate: read under the SAME bare predicate is SILENT
+	.SamePredicateAsgIfElse: ASSIGNMENT in the THEN arm of if..then..ELSE, read under same predicate, is SILENT
+	.SamePredicateIfElse: read in the THEN arm of if..then..ELSE, same predicate, is SILENT
+@TDLT4fs16FlowStorePrecisionTest.T1S16FlowStoreCheck
+	.TTimer.Create(Self) is OWNED, not a leak (line *)
+	.TTimer.Create(nil) IS a leak (line *)
+	.all three fixture statements located
+	.both indexes built
+	.short-circuited read after an out-def is NOT reported (line *)
+@TDLT4fs16FusageTest.T1FusageS16Check
+	.A CITY = lookup
+	.A ID = dfm,grid,code
+	.A NOPE (unused) omitted
+	.A QTY = code
+	.A exit 0
+	.A field names upper-case, only usage key
+	.A one line
+	.A parses as JSON with a usage array
+	.B ID = dfm only (code + grid dropped)
+	.B QTY, CITY unchanged
+	.B parses
+	.case-insensitive, duplicates folded
+	.missing index -> exit 1, no stdout
+	.no --fields -> exit 2
+	.no use -> {"usage":[]}
+	.plain text: ID: dfm, grid, code
+	.sub-verb list names field-usage
+@TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck
+	.CHAIN S12: the edit applies
+	.CHAIN S13: the edit applies
+	.CHAIN S14: the edit applies
+	.CHAIN S3: the edit applies
+	.CHAIN S6: the edit applies
+	.CHAIN S9: the edit applies
+	.CHAIN after REVERT: cumulative reuse = full reindex (0 diff rows)
+	.CHAIN after S12: cumulative reuse = full reindex (0 diff rows)
+	.CHAIN after S13: cumulative reuse = full reindex (0 diff rows)
+	.CHAIN after S14: cumulative reuse = full reindex (0 diff rows)
+	.CHAIN after S3: cumulative reuse = full reindex (0 diff rows)
+	.CHAIN after S6: cumulative reuse = full reindex (0 diff rows)
+	.CHAIN after S9: cumulative reuse = full reindex (0 diff rows)
+	.HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: A8 the hatch keeps no id (delete + insert)
+	.HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: A8 the hatch prints no reuse line
+	.HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: reuse = 1.52 delete + insert (0 diff rows)
+	.HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: reuse incremental = full reindex (0 diff rows)
+	.HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: run R took the SCOPED path
+	.HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: the edit applies
+	.POSITIVE CONTROL (A5): the NO_FP seam shows diff rows on at least one fingerprint-only edit (2 of 2)
+	.R3: incremental = full reindex (0 diff rows)
+	.R3: no row of the untouched caller, no ORM link and no ancestor edge names the re-issued id
+	.R3: the highest symbol id of the base is uZLast.ZLast
+	.R3: the id was handed out again in the same run (else this proves nothing)
+	.R3: the run took the SCOPED path
+	.R5: the edit applies
+	.R5: the rolled-back file kept its symbols, ids, foreign refs and call edges byte for byte; no FK violation
+	.R5: the run after the failed one = full reindex (0 diff rows)
+	.R5: the write of uChain failed and was reported (else nothing rolled back)
+	.S1 blank line at the top of a leaf unit: A1 every symbol id of the file kept
+	.S1 blank line at the top of a leaf unit: A9 shape -- 0 changed / added / removed, 0 names in the name scope
+	.S1 blank line at the top of a leaf unit: reuse = 1.52 delete + insert (0 diff rows)
+	.S1 blank line at the top of a leaf unit: reuse incremental = full reindex (0 diff rows)
+	.S1 blank line at the top of a leaf unit: run R took the SCOPED path
+	.S1 blank line at the top of a leaf unit: the edit applies
+	.S10a edit of an include host: reuse = 1.52 delete + insert (0 diff rows)
+	.S10a edit of an include host: reuse incremental = full reindex (0 diff rows)
+	.S10a edit of an include host: run R took the SCOPED path
+	.S10a edit of an include host: the edit applies
+	.S10b edit of the include: reuse = 1.52 delete + insert (0 diff rows)
+	.S10b edit of the include: reuse incremental = full reindex (0 diff rows)
+	.S10b edit of the include: run R took the SCOPED path
+	.S10b edit of the include: the edit applies
+	.S11 blank line over a redeclared property Foo;: reuse = 1.52 delete + insert (0 diff rows)
+	.S11 blank line over a redeclared property Foo;: reuse incremental = full reindex (0 diff rows)
+	.S11 blank line over a redeclared property Foo;: run R took the SCOPED path
+	.S11 blank line over a redeclared property Foo;: the edit applies
+	.S12 enum value added: reuse = 1.52 delete + insert (0 diff rows)
+	.S12 enum value added: reuse incremental = full reindex (0 diff rows)
+	.S12 enum value added: run R took the SCOPED path
+	.S12 enum value added: the edit applies
+	.S13 routine deleted whose callers stay: reuse = 1.52 delete + insert (0 diff rows)
+	.S13 routine deleted whose callers stay: reuse incremental = full reindex (0 diff rows)
+	.S13 routine deleted whose callers stay: run R took the SCOPED path
+	.S13 routine deleted whose callers stay: the edit applies
+	.S14 hub body-only edit: A1 every symbol id of the file kept
+	.S14 hub body-only edit: A9 shape -- 0 changed / added / removed, 0 names in the name scope
+	.S14 hub body-only edit: reuse = 1.52 delete + insert (0 diff rows)
+	.S14 hub body-only edit: reuse incremental = full reindex (0 diff rows)
+	.S14 hub body-only edit: run R took the SCOPED path
+	.S14 hub body-only edit: the edit applies
+	.S15 class ancestor changed under K.Method: POSITIVE CONTROL compared
+	.S15 class ancestor changed under K.Method: reuse incremental = full reindex (0 diff rows)
+	.S15 class ancestor changed under K.Method: run R took the SCOPED path
+	.S15 class ancestor changed under K.Method: the edit applies
+	.S16 head of a 12-hop receiver chain changes type: reuse incremental = full reindex (0 diff rows)
+	.S16 head of a 12-hop receiver chain changes type: run R took the SCOPED path
+	.S16 head of a 12-hop receiver chain changes type: the edit applies
+	.S17 field type change under an inline var, a with, an overload argument: reuse incremental = full reindex (0 diff rows)
+	.S17 field type change under an inline var, a with, an overload argument: run R took the SCOPED path
+	.S17 field type change under an inline var, a with, an overload argument: the edit applies
+	.S17 field type change under an inline var, a with, an overload argument: the log says /by typed use in [1-9]/
+	.S18 function result change under an inline var: reuse incremental = full reindex (0 diff rows)
+	.S18 function result change under an inline var: run R took the SCOPED path
+	.S18 function result change under an inline var: the edit applies
+	.S19 ancestor changed, both ancestors in the file: reuse = 1.52 delete + insert (0 diff rows)
+	.S19 ancestor changed, both ancestors in the file: reuse incremental = full reindex (0 diff rows)
+	.S19 ancestor changed, both ancestors in the file: run R took the SCOPED path
+	.S19 ancestor changed, both ancestors in the file: the edit applies
+	.S2 body-only edit of a routine another unit calls: A1 every symbol id of the file kept
+	.S2 body-only edit of a routine another unit calls: A9 shape -- 0 changed / added / removed, 0 names in the name scope
+	.S2 body-only edit of a routine another unit calls: reuse = 1.52 delete + insert (0 diff rows)
+	.S2 body-only edit of a routine another unit calls: reuse incremental = full reindex (0 diff rows)
+	.S2 body-only edit of a routine another unit calls: run R took the SCOPED path
+	.S2 body-only edit of a routine another unit calls: the edit applies
+	.S20 class helper retargeted: reuse = 1.52 delete + insert (0 diff rows)
+	.S20 class helper retargeted: reuse incremental = full reindex (0 diff rows)
+	.S20 class helper retargeted: run R took the SCOPED path
+	.S20 class helper retargeted: the edit applies
+	.S21 type alias retargeted: reuse = 1.52 delete + insert (0 diff rows)
+	.S21 type alias retargeted: reuse incremental = full reindex (0 diff rows)
+	.S21 type alias retargeted: run R took the SCOPED path
+	.S21 type alias retargeted: the edit applies
+	.S22 added field hides an inherited one: reuse incremental = full reindex (0 diff rows)
+	.S22 added field hides an inherited one: run R took the SCOPED path
+	.S22 added field hides an inherited one: the edit applies
+	.S22 added field hides an inherited one: the log says /follow-up pass 1/
+	.S23 field with a common name added: 1 name(s) in the name scope (no closure over names)
+	.S23 field with a common name added: reuse = 1.52 delete + insert (0 diff rows)
+	.S23 field with a common name added: reuse incremental = full reindex (0 diff rows)
+	.S23 field with a common name added: run R took the SCOPED path
+	.S23 field with a common name added: the edit applies
+	.S3 overload inserted before a called overload: reuse = 1.52 delete + insert (0 diff rows)
+	.S3 overload inserted before a called overload: reuse incremental = full reindex (0 diff rows)
+	.S3 overload inserted before a called overload: run R took the SCOPED path
+	.S3 overload inserted before a called overload: the edit applies
+	.S4 parameter type change of a called routine: reuse = 1.52 delete + insert (0 diff rows)
+	.S4 parameter type change of a called routine: reuse incremental = full reindex (0 diff rows)
+	.S4 parameter type change of a called routine: run R took the SCOPED path
+	.S4 parameter type change of a called routine: the edit applies
+	.S5 field type change under X.Field.Method: reuse = 1.52 delete + insert (0 diff rows)
+	.S5 field type change under X.Field.Method: reuse incremental = full reindex (0 diff rows)
+	.S5 field type change under X.Field.Method: run R took the SCOPED path
+	.S5 field type change under X.Field.Method: the edit applies
+	.S6 property accessor renamed: reuse = 1.52 delete + insert (0 diff rows)
+	.S6 property accessor renamed: reuse incremental = full reindex (0 diff rows)
+	.S6 property accessor renamed: run R took the SCOPED path
+	.S6 property accessor renamed: the edit applies
+	.S6b property type change under X.P.Method: POSITIVE CONTROL compared
+	.S6b property type change under X.P.Method: reuse = 1.52 delete + insert (0 diff rows)
+	.S6b property type change under X.P.Method: reuse incremental = full reindex (0 diff rows)
+	.S6b property type change under X.P.Method: run R took the SCOPED path
+	.S6b property type change under X.P.Method: the edit applies
+	.S7 routine renamed that other units call: reuse = 1.52 delete + insert (0 diff rows)
+	.S7 routine renamed that other units call: reuse incremental = full reindex (0 diff rows)
+	.S7 routine renamed that other units call: run R took the SCOPED path
+	.S7 routine renamed that other units call: the edit applies
+	.S8 type withdrawn: reuse incremental = full reindex (0 diff rows)
+	.S8 type withdrawn: run R took the SCOPED path
+	.S8 type withdrawn: the edit applies
+	.S9 type added with an ancestor in another unit: reuse = 1.52 delete + insert (0 diff rows)
+	.S9 type added with an ancestor in another unit: reuse incremental = full reindex (0 diff rows)
+	.S9 type added with an ancestor in another unit: run R took the SCOPED path
+	.S9 type added with an ancestor in another unit: the edit applies
+	.SANITY: the fixture base index holds call edges (an empty A/B proves nothing)
+@TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check
+	....and NOT to the free ulcaller.Emit
+	....and the edge is certain
+	....and the overload choice is certain
+	....and the used unit's Both does NOT also bind
+	.DOTTED F.ExportedHelper does NOT bind to the free routine
+	.METHOD -> free routine in the same unit (the 520 bucket)
+	.Scaled(1) binds to the 1-argument overload
+	.bare Emit in TFoo.Run -> the METHOD, not the free routine
+	.free -> INTERFACE routine of a USED unit
+	.free -> free routine in the SAME unit
+	.implementation-section routine of ANOTHER unit does NOT bind
+	.index exits 0
+	.no call edge outside the expected set (no widening)
+	.own unit wins over a used unit (Both)
+	.routine of a NOT-USED unit does NOT bind
+	.same-unit IMPLEMENTATION-section routine still resolves
+@TDLT4fs16UqRefsTest.T1S16UqRefsCheck
+	.1 an assignment rhs records a ref (GHook := Alpha.Beta.Tools.Hooked)
+	.2 a call ARGUMENT records a ref (Register(Alpha.Beta.Tools.Passed))
+	.3 an OPERAND records a ref (N := Alpha.Beta.Tools.Valued * 2)
+	.4 and the ref is NOT recorded as a call
+	.5 NEGATIVE CONTROL: a routine nobody references stays at zero refs
+	.6 find-callers resolves all three qualified call sites
+	.fixture indexed
+@TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck
+	.GATE: library DB from an older resolver -> unknown -> plain INFO, never WARNING
+	.SLZ-RULE1 POSITIVE CONTROL: an ordinary unused unit with an initialization section (uRegInit) IS still reported
+	.SLZ-RULE1: allow-listed registration unit (FireDAC.Stan.*) is NOT reported even though unreferenced
+	.active section (calls RegisterThing) stays INFO and NAMES the callee
+	.idle section (only GFlag := False) -> WARNING, dead import
+	.no library DB: no section finding, no crash
+	.section + finalization stays plain INFO (control: not everything downgraded)
+	.setup: copy stamped with the older resolver
+	.the rule fires for all three units (control: not vacuous)
+@TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check
+	.I incremental index exit 0
+	.M ... the migration kept refs / call_edges / symbols
+	.M ... the table is present, schema_version 26 or newer
+	.M index into the v25 copy: exit 0
+	.M re-resolve of the migrated copy: exit 0
+	.M read-only find-callers --resolved on the v25 copy answers
+	.M read-only find-callers on the v25 copy answers (no AV, no refusal)
+	.M read-only usages on the v25 copy answers
+	.M the copy was made (no table, stamp <= 25)
+	.M the read-only verbs did not migrate the copy
+	.R ... as exact (bound per host), not name-only
+	.R control: usages --name PhS.SOnly lists its single-host site once
+	.R control: usages --name PhU.UProc lists the agreeing site ONCE (no double count)
+	.R find-callers --name Emit lists the include site once
+	.R find-callers --resolved lists the include site for BOTH Emit declarations
+	.R usages --name PhA.Clash lists the include call site
+	.R usages --name PhA.Emit lists the include call site
+	.R usages --name PhB.Emit lists the include call site
+	.R usages --name PhU.Clash lists the include call site
+	.S schema_version is 26 or newer
+	.S the index has ref_host_bindings
+	.fresh A UProc has NO row (the ref carries the one binding)
+	.fresh A UProc keeps refs.symbol_id (hosts agree)
+	.fresh A every row belongs to a ref that is unbound on the ref
+	.fresh B Clash, host PhA -> PhA.Clash
+	.fresh B Clash, host PhB -> PhU.pas:6
+	.fresh B Emit keeps refs.symbol_id NULL (hosts differ)
+	.fresh B Emit, host PhA -> PhA.Emit
+	.fresh B Emit, host PhB -> PhB.Emit
+	.fresh B FCount write, host PhA -> PhA TWork.FCount
+	.fresh B FCount write, host PhB -> PhB TWork.FCount
+	.fresh B Helper (Self call in the include method body), host PhA -> PhA TWork.Helper
+	.fresh B Helper, host PhB -> PhB TWork.Helper
+	.fresh B cLimit read (unit const), host PhA.pas -> its own const
+	.fresh B cLimit read (unit const), host PhB.pas -> its own const
+	.fresh B gTotal write (unit var), host PhA.pas -> its own var
+	.fresh B gTotal write (unit var), host PhB.pas -> its own var
+	.fresh B header qualifier TWork, host PhA -> PhA.TWork
+	.fresh B header qualifier TWork, host PhB -> PhB.TWork
+	.fresh C SOnly (single host) is bound on the ref
+	.fresh C every row's host is PhA or PhB
+	.fresh C no row names a dead symbol
+	.fresh C the single-host include writes no row
+	.incremental A UProc has NO row (the ref carries the one binding)
+	.incremental A UProc keeps refs.symbol_id (hosts agree)
+	.incremental A every row belongs to a ref that is unbound on the ref
+	.incremental B Clash, host PhA -> PhA.Clash
+	.incremental B Clash, host PhB -> PhB.pas:18
+	.incremental B Emit keeps refs.symbol_id NULL (hosts differ)
+	.incremental B Emit, host PhA -> PhA.Emit
+	.incremental B Emit, host PhB -> PhB.Emit
+	.incremental B FCount write, host PhA -> PhA TWork.FCount
+	.incremental B FCount write, host PhB -> PhB TWork.FCount
+	.incremental B Helper (Self call in the include method body), host PhA -> PhA TWork.Helper
+	.incremental B Helper, host PhB -> PhB TWork.Helper
+	.incremental B cLimit read (unit const), host PhA.pas -> its own const
+	.incremental B cLimit read (unit const), host PhB.pas -> its own const
+	.incremental B gTotal write (unit var), host PhA.pas -> its own var
+	.incremental B gTotal write (unit var), host PhB.pas -> its own var
+	.incremental B header qualifier TWork, host PhA -> PhA.TWork
+	.incremental B header qualifier TWork, host PhB -> PhB.TWork
+	.incremental C SOnly (single host) is bound on the ref
+	.incremental C every row's host is PhA or PhB
+	.incremental C no row names a dead symbol
+	.incremental C the single-host include writes no row
+	.index exit 0
+	.migrated A UProc has NO row (the ref carries the one binding)
+	.migrated A UProc keeps refs.symbol_id (hosts agree)
+	.migrated A every row belongs to a ref that is unbound on the ref
+	.migrated B Clash, host PhA -> PhA.Clash
+	.migrated B Clash, host PhB -> PhU.pas:6
+	.migrated B Emit keeps refs.symbol_id NULL (hosts differ)
+	.migrated B Emit, host PhA -> PhA.Emit
+	.migrated B Emit, host PhB -> PhB.Emit
+	.migrated B FCount write, host PhA -> PhA TWork.FCount
+	.migrated B FCount write, host PhB -> PhB TWork.FCount
+	.migrated B Helper (Self call in the include method body), host PhA -> PhA TWork.Helper
+	.migrated B Helper, host PhB -> PhB TWork.Helper
+	.migrated B cLimit read (unit const), host PhA.pas -> its own const
+	.migrated B cLimit read (unit const), host PhB.pas -> its own const
+	.migrated B gTotal write (unit var), host PhA.pas -> its own var
+	.migrated B gTotal write (unit var), host PhB.pas -> its own var
+	.migrated B header qualifier TWork, host PhA -> PhA.TWork
+	.migrated B header qualifier TWork, host PhB -> PhB.TWork
+	.migrated C SOnly (single host) is bound on the ref
+	.migrated C every row's host is PhA or PhB
+	.migrated C no row names a dead symbol
+	.migrated C the single-host include writes no row
+@TDLT4fs16V1522IncrppIncrementalTest.T1V1522IncrppIncrementalS16Check
+	.create an include the host could not resolve: POSITIVE CONTROL -- the edit changes the full index
+	.create an include the host could not resolve: incremental = full index (0 diff rows)
+	.create an include the host could not resolve: the incremental run still skipped unaffected hosts (up-to-date=<*>)
+	.edit a constant another unit's IF reads: POSITIVE CONTROL -- the edit changes the full index
+	.edit a constant another unit's IF reads: incremental = full index (0 diff rows)
+	.edit a constant another unit's IF reads: the incremental run still skipped unaffected hosts (up-to-date=<*>)
+	.nothing changed: the incremental run leaves the database as it was (0 diff rows)
+	.nothing changed: the incremental run skips the unchanged hosts (up-to-date=<*>)
+	.the base index ran
+@TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check
+	.INCR-BASEFIELD: a base class gains a field a descendant in an unchanged file writes: POSITIVE CONTROL -- the edit changes the full index
+	.INCR-BASEFIELD: a base class gains a field a descendant in an unchanged file writes: POSITIVE CONTROL -- the full index lists Extra in Work's writes_fields
+	.INCR-BASEFIELD: a base class gains a field a descendant in an unchanged file writes: incremental = full index (0 diff rows)
+	.INCR-BASEFIELD: a base class gains a field a descendant in an unchanged file writes: the incremental run still skipped unaffected hosts (up-to-date=<*>)
+	.INCRPP-LIMITS: a constant read through another unit's constant changes: POSITIVE CONTROL -- the edit changes the full index
+	.INCRPP-LIMITS: a constant read through another unit's constant changes: incremental = full index (0 diff rows)
+	.INCRPP-LIMITS: a constant read through another unit's constant changes: the incremental run still skipped unaffected hosts (up-to-date=<*>)
+	.INCRPP-LIMITS: the missing include appears in a near-search subfolder: POSITIVE CONTROL -- the edit changes the full index
+	.INCRPP-LIMITS: the missing include appears in a near-search subfolder: incremental = full index (0 diff rows)
+	.INCRPP-LIMITS: the missing include appears in a near-search subfolder: the incremental run still skipped unaffected hosts (up-to-date=<*>)
+	.SANITY: Work does not list Extra as a field before the edit
+	.nothing changed: the incremental run leaves the database as it was (0 diff rows)
+	.nothing changed: the incremental run skips the unchanged hosts (up-to-date=<*>)
+	.the base index ran
+@TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck
+	.G1 CGlob refs
+	.L1 Available type text
+	.L1 MAXCOLUMNCOUNT refs
+	.L2 B type text
+	.L2 CLoc refs
+	.L3 CLocArr refs
+	.L3 TElem refs
+	.L4 TElem refs
+	.L4 TEnumQ refs
+	.L5 CLocStr refs
+	.L7 CInl refs
+	.L7 TElem refs
+	.L8 CCase refs
+	.N1 an inline record of a local adds only its member, under the local (1.68 EXT168-PARSE2)
+	.N2 (N1) is still an enumeration
+	.P0 control: the fixture is indexed
+	.P1 parse-errors=0
+	.T1 TPlain type text
+	.T1/T13/T14/T15 a literal-only subrange emits no ref
+	.T10 CSetT refs
+	.T10 TSetT type text
+	.T11 CRecF refs
+	.T11 F type text
+	.T12 CNeg refs
+	.T12 TNeg type text
+	.T13 TNegL type text
+	.T14 TChr type text
+	.T15 TChrN type text
+	.T16 TEnumQ refs
+	.T16 TQual type text
+	.T16 qA refs
+	.T16 qB refs
+	.T17 CRecS refs
+	.T17 S type text
+	.T18 CEl refs
+	.T18 CIx refs
+	.T18 TArr type text
+	.T2 CMul refs
+	.T2 TMul type text
+	.T3 CHi refs
+	.T3 CLo refs
+	.T3 TLow type text
+	.T4 CShl refs
+	.T4 TShl type text
+	.T5 CAnd refs
+	.T5 TAnd type text
+	.T6 COr refs
+	.T6 TOr type text
+	.T7 CXor refs
+	.T7 TXor type text
+	.T8 CMod refs
+	.T8 CParen refs
+	.T8 TDivM type text
+	.T9 High refs
+	.T9 TCall type text
+@TDLT4fs16V153SymidFkClassesTest.T1S16SymidFkCheck
+	.POSITIVE CONTROL: dropping '*' from the list is reported
+	.SANITY: the fixture indexed into a fresh database
+	.SANITY: the schema holds symbol-id columns (*)
+	.every symbol-id column is classified E/R/D/P (* columns)
+	.no classified column is missing from the schema
+	.the SYMBOL_ID_COLUMN_CLASSES const is present in DRagLint.Storage.SQLite.pas
+@TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck
+	.S1a the in-place full re-parse fills in one pass
+	.S1b search rows, FTS5 content and triggers equal a fresh build
+	.S2a the fill is held complete but uncommitted
+	.S2b a reader beside it sees no half index (all rows with their FTS5 entry, or none)
+	.S2c query --concept beside it answers (0) or says not ready (3)
+	.S2d the next run completes the fill: equal to a fresh build
+	.S2e a run after that writes no search row
+	.S3a a one-file edit patches its own rows and rebuilds nothing
+	.S3b the search tables equal a fresh build of the edited sources
+	.S4a control: one changed row changes the dump
+	.S4b control: a search row missing behind the index breaks the integrity check
+	.ST1 a fresh index records no tiny row count for an FTS5 data table
+	.ST2 the planner seeks in symbol_search_fts_data
+	.ST3 control: a recorded count of 2 makes the planner scan
+	.ST4 the next writer heals a database that carries the count 2
+	.control: the fixture indexes
+	.control: the fresh build is complete (1200 documented routines, FTS5 intact)
+@TDLT4fs16V156Fb2Test.T1V156Fb2S16Check
+	.A1 the writers of GTotal are the var arguments of the two Fill calls
+	.A2 the uses are `Seen := GTotal` and `Show(GTotal)`
+	.A3 GTotal is SET
+	.BASE FList with --max-routines 2 is a budget answer without the lane
+	.BASE GTotal events differ without the lane (a value row read as an argument row)
+	.BASE uFb2Ind.GCfg1 is not SET without the lane
+	.BASE uFb2Ind.GCfg4 is not SET without the lane
+	.BASE uFb2Ind.GCfg6 is not SET without the lane
+	.D0 two rows (src_kind dsfield / except, source named GTotal, val_class empty) written into the copy
+	.D1 a dsfield / except source named like the target is no argument event: writers unchanged
+	.D2 uses unchanged
+	.F1 FList with --max-routines 2: SET
+	.F1 one flow graph only: the constructor (Init is proven by its fact, no other method has a writer)
+	.F2 not a budget answer
+	.F2 twin FCount (conditional writer): MAY-BE-UNSET + ctor-misses-field
+	.I1 callback argument called after the write: SET
+	.I1 the SET names what it relied on (relied-on-indirect-edges)
+	.I2 judged through the slot call, not as an escaped root
+	.I2 twin (callback runs before the write): MAY-BE-UNSET
+	.I3 the answer says why the edge was not enough
+	.I3 twin (slot copied away): MAY-BE-UNSET + escaped-routine
+	.I4 the SET names what it relied on (relied-on-indirect-edges)
+	.I4 unit-level procedural variable: SET
+	.I5 the answer says why (no indirect-call edge)
+	.I5 twin (no edge for the binding): MAY-BE-UNSET + escaped-routine
+	.I6 event property over a field: SET
+	.I6 the SET names what it relied on (relied-on-indirect-edges)
+	.I7 a use proven inside its own routine relies on no edge: SET without relied-on-indirect-edges
+	.V1 indirect_edges holds the edges of UseCfg1 / UseCfg4 / Tick
+	.V2 no edge for the two-line binding of UseCfg5 (the I5 twin stands on it)
+	.V3 must_writes of TFbBig.Init is FList
+	.V4 must_writes of TFbBig.InitMaybe is empty (conditional write)
+	.V5 data_flows holds a VALUE arg row for GTotal (val_class <> empty)
+	.index of the fixture exits 0
+@TDLT4fs16V156FixrbTest.T1S16FixrbCheck
+	.C index exits 0
+	.C-KEEP FSelf.Total (field of type TOrderA): value row, val_class currency
+	.C-KEEP bare CharLength (the unit function): value row, val_class int
+	.C-KEEP bare Total inside a TOrderA method: value row, val_class currency
+	.C-KEEP pOrder.Total (TOrderA declares Total: Currency): value row, val_class currency
+	.C-KEEP the local GRate: string has no class
+	.C-KEEP the local GRate: string: POSITIVE CONTROL -- the parameter reaches the sink through it
+	.C-KEEP the unit variable GRate: Currency keeps its class beside a local GRate: string elsewhere
+	.C-OWN TOrderA.FCode: Integer: POSITIVE CONTROL -- the pre-1.56 field row is kept
+	.C-OWN TOrderA.FCode: Integer: a value row of ITS class (int), though TOrderB.FCode is a string
+	.C-OWN TOrderB.FCode: string: the field row exists and has no class
+	.C-WRONG FOther.Total (field of type TOther): POSITIVE CONTROL -- the pre-1.56 ref row exists
+	.C-WRONG FOther.Total gets NO class
+	.C-WRONG pOther.Total (a string property of TOther): POSITIVE CONTROL -- the receiver row exists
+	.C-WRONG pOther.Total gets NO class from TOrderA.Total: Currency
+	.C-WRONG pRec.CharLength (a string record field): POSITIVE CONTROL -- the receiver row exists
+	.C-WRONG pRec.CharLength gets NO class from the unit function CharLength: Integer
+	.C0 fixture markers found (fixture input)
+	.I0 a new DB has the index after its first index run (POSITIVE CONTROL)
+	.I1 the index is dropped (fixture input: a DB of an older engine)
+	.I2 a writable open that is no index run (test-store-freshness) exits 0 and does NOT build it
+	.I3 the next index run builds it
+	.M index exits 0
+	.M0 the three units have ONE length (fixture input: same shape, same ranges)
+	.M1 uExcAA: the handler row names EFooErr (POSITIVE CONTROL: except rows exist)
+	.M2 uExcBB: the handler row names EBarErr, not the class of the unit walked before it
+	.M3 uExcCC: the handler row names EQuxErr
+@TDLT4fs16WikigenTest.T1S16WikigenCheck
+	.A0 restore the fixture repository
+	.A1 no --out = exit 2
+	.A1b the canonical --output spelling works as --out does
+	.A2 run exits 0, 2 written
+	.A3 note: no project index
+	.A4 pages: CUSTOMER.md and ORDERS.md
+	.A5 caption heading, anchor and entity
+	.A6 CRLF only (no bare LF)
+	.A7 dl:wiki block with TABLE.FIELD alias
+	.A8 fields sorted: CITY before ID before NAME
+	.A9 summary prose printed
+	.B1 second run: 0 written, 2 unchanged
+	.B2 --per-field: CUSTOMER.CITY.md exists, table page links it
+	.B3 --per-field: table page has no field section (positive control: default page has)
+	.B4 --table narrows to ORDERS.md only
+	.B5 --dry-run writes nothing, reports 2
+	.C1 stale generated page listed, never deleted
+	.C2 hand-written page and live pages are not stale (positive control: C1)
+	.D1 shown / edited / code / by-name sections
+	.D2 also shown as (project text) and older-copy note
+	.D3 no project sections without --db (positive control: D1)
+	.D4 file names only, no folder
+@TDLT4fs16WithExtRefsTest.T1S16WithExtCheck
+	.CONTROL: a global read outside any with is recorded
+	.CONTROL: call entity in slot 1 already recurses
+	.CONTROL: entity slot 1 is not DOUBLE-emitted
+	.CONTROL: entity slot 1 is recorded
+	.CONTROL: subscript entity in slot 2 already recurses
+	.CONTROL: that name IS otherwise reachable (EntityTwo, read in MakeBox)
+	.CONTROL: the same const read normally IS recorded
+	.CONTROL: the same shape in the TAKEN branch fires
+	.HAZARD: bare identifier in entity slot 2 is recorded
+	.HAZARD: the library-expression const is recorded
+	.HAZARD: the name-expression const is recorded
+	.a with-entity is not a call site
+	.an identifier in a never-taken branch yields NO ref
+	.external libexpr const is not a call site
+	.external name const is not a call site

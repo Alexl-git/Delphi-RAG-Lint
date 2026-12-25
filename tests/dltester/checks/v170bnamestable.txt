@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170bNamesTableTest.N1_FreshIndexHoldsEveryDistinctName
+TDLV170bNamesTableTest.N2_ReindexKeepsTheNamesExact
+TDLV170bNamesTableTest.N3_WriterOpenAddsTheTableToAnOlderIndex
+TDLV170bNamesTableTest.N4_IndexWithoutTheTableTakesTheFallback
+TDLV170bNamesTableTest.N5_NamesInTheStatement
+TDLV170bNamesTableTest.N6_FullStartsWithSkipsTheContainsTiers
+TDLV170bNamesTableTest.N7_ForeignWriterIsNoticed

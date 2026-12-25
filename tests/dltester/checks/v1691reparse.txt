@@ -1,0 +1,7 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV1691ReparseLeftoverTest.ControlStaleMarkerIsLeftover
+TDLTV1691ReparseLeftoverTest.LeftoverRefusedExit5
+TDLTV1691ReparseLeftoverTest.RefusalNamesTheFile
+TDLTV1691ReparseLeftoverTest.RefusalTouchesNothing
+TDLTV1691ReparseLeftoverTest.StateNoneAndLeftoverAndResume

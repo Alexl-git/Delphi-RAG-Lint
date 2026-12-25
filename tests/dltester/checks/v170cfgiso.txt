@@ -1,0 +1,9 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV170CfgIsoTest.ConfiguredStudioBeatsDproj
+TDLV170CfgIsoTest.ControlDprojTargetPicksItsStudio
+TDLV170CfgIsoTest.ControlLayoutV2PicksAppData
+TDLV170CfgIsoTest.ControlLoadsLocalDefaults
+TDLV170CfgIsoTest.DefaultIsNewestInstalled
+TDLV170CfgIsoTest.IsolatedExeDirBeatsAppData
+TDLV170CfgIsoTest.IsolatedSkipsLocalDefaults

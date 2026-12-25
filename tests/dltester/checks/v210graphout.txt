@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210GraphifyTest.ANameMatchMakesNoLink
+TDLV210GraphifyTest.EveryFileFollowsTheFormat
+TDLV210GraphifyTest.IntrinsicCallsAreNotCounted
+TDLV210GraphifyTest.MembersAreAsked
+TDLV210GraphifyTest.NameKeepsTheLinksOfTheMatch
+TDLV210GraphifyTest.OtherFormatsSayWhatBacksAnEdge
+TDLV210GraphifyTest.PathsAreRelativeToTheRoot
+TDLV210GraphifyTest.ReportLiesBesideTheGraph
+TDLV210GraphifyTest.ResolvedFactsMakeTheLinks
+TDLV210GraphifyTest.SameSourcesSameBytes
+TDLV210GraphifyTest.SymbolsHangUnderTheirOwner
+TDLV210GraphifyTest.TextIsEscaped
+TDLV210GraphifyTest.TheFormatCheckCanFail
+TDLV210GraphifyTest.UnitLevelHoldsFilesOnly
+TDLV210GraphifyTest.WrongUsageIsRefused

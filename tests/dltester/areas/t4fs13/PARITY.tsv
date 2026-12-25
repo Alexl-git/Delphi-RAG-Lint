@@ -52,8 +52,7 @@ autotest__run_typeat_index_first	AaTool.TTool.Application still indexed	TDLT4fs1
 autotest__run_typeat_index_first	typeat on a library-bound ref names Vcl.Forms.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
 autotest__run_typeat_index_first	typeat on a library-bound ref does NOT name AaTool.TTool.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
 autotest__run_typeat_index_first	usages --name Vcl.Forms.Application counts the library-bound read	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
-autotest__run_v1523_workdir_cleanup	W1 -Keep drops library-copy.sqlite, keeps the rest	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
-autotest__run_v1523_workdir_cleanup	W2 plain Remove-WorkDir removes the dir	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
+autotest__run_v1523_workdir_cleanup	W2 plain Remove-WorkDir removes the dir	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	2.6 merged: now THygUndeletedTests.DropReportsHeldFolder
 autotest__run_v1523_workdir_cleanup	W3 sweep removes the dead runner pid dir (count 1), not another pid	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
 autotest__run_v1523_workdir_cleanup	W4 real runner ran (PASS or SKIP) and left no new library-copy.sqlite	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
 autotest__run_proptree_progress	fx the fixture index was built	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check

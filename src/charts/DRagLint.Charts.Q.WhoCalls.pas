@@ -29,7 +29,7 @@ unit DRagLint.Charts.Q.WhoCalls;
 
   REFUSALS (D3, E6). Unknown target: 'symbol not found: <target>' (the verb's own line; the
   PS message names a process this port never starts). A target resolving to more than one
-  symbol: '<target> resolves to N symbols in this index -- name one qualified routine' (the
+  symbol: '<target> is ambiguous -- N symbols share that name: ...' (the
   PS dies on an [int] cast). Zero rows and the flatten mismatch are the PS text verbatim, and
   zero rows differ per direction: callers '<target> has 0 callers in call_edges (node_count
   N). If it is an event handler the caller is the DFM -- ask event-wiring instead.', callees
@@ -347,8 +347,7 @@ begin
     if Length(RootIds) = 0 then
       raise EChartsQuestion.CreateFmt('symbol not found: %s', [pArgs.Target]);
     if Length(RootIds) > 1 then
-      raise EChartsQuestion.CreateFmt('%s resolves to %d symbols in this index -- name one qualified routine',
-        [pArgs.Target, Length(RootIds)]);
+      raise EChartsQuestion.Create(Index.SharedNameText(pArgs.Target));
     var Opts:= Default(TRCallOptions);
     Opts.Depth:= pArgs.Depth;
     var Tree:= if pCallees then BuildForwardCallTree(Store, RootIds[0], Opts) else BuildReverseCallTree(Store, RootIds[0], Opts);
@@ -374,7 +373,9 @@ begin
     end;
 
     { ---- 2. the focus line ---- }
-    var Loc:= Index.SymbolLocation(pArgs.Target);
+    { a bare or differently cased target resolved above: from here on the symbol's own qualified name }
+    var Focus: string:= Tree.Root.QName;
+    var Loc: TSymbolLocation:= Index.SymbolLocation(Focus);
     var FocusFile:= Loc.Path;
 
     { ---- 3. the NAME bucket, counted always walking callers; not run walking callees ---- }
@@ -382,7 +383,7 @@ begin
     var NameOnly:= 0;
     if not pCallees then
     begin
-      var Parts:= pArgs.Target.Split(['.']);
+      var Parts: TArray<string>:= Focus.Split(['.']);
       var Bare:= Parts[High(Parts)];
       NameRows:= CollapseRefsAtSameSite(DropRefsThatCannotBeCallers(Store, Store.FindCallersByName(Bare)));
       var Seen:= TDictionary<string, Boolean>.Create;
@@ -432,7 +433,7 @@ begin
           PortOf[G.Rows[K].Idx]:= Ports[K];
       end;
 
-      AddFocus(Sb, pArgs.Target, FocusFile, Loc.FocusLine);
+      AddFocus(Sb, Focus, FocusFile, Loc.FocusLine);
 
       Sb.AppendLine('');
       for var R in Rows do
@@ -452,7 +453,7 @@ begin
       { ---- 5. lay out ---- }
       var Msgs: TArray<string>;
       { the two directions must not share a base name inside one pOutDir }
-      var Base:= TRegEx.Replace(pArgs.Target, '[^A-Za-z0-9]', '_') + (if pCallees then '_callees' else '');
+      var Base: string:= TRegEx.Replace(Focus, '[^A-Za-z0-9]', '_') + (if pCallees then '_callees' else '');
       Result.Layout:= DotLayout(pArgs.Dot, Sb.ToString, pOutDir, Base, Msgs);
     finally
       Sb.Free;

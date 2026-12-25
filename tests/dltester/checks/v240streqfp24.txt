@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240streqfp24StreqTest.V240streqfp24Check
+	.index
+	.nt_control
+	.nt_inline
+	.nt_kind_control
+	.nt_local
+	.nt_member
+	.nt_param

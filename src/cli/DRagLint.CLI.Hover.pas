@@ -53,7 +53,8 @@ uses
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, System.SysUtils, System.IOUtils,
   System.NetEncoding, System.DateUtils, System.Generics.Collections, FireDAC.Stan.Async, FireDAC.DApt,
   DRagLint.Core.Interfaces, Vcl.Graphics, DRagLint.Hover.Renderer, DRagLint.Hover.Contrast,
-  DRagLint.Query.HoverModel, System.Diagnostics, System.RegularExpressions, DRagLint.Doc.Facts;
+  DRagLint.Query.HoverModel, System.Diagnostics, System.RegularExpressions, DRagLint.Doc.Facts,
+  DRagLint.Doc.FromBase;
 
 // --- hover ------------------------------------------------------------------
 
@@ -174,7 +175,7 @@ begin
   end;
   if not PickHoverOverload(AArgs, Syms) then Exit(1);
 
-  Doc:= Store.GetSymbolDoc(Syms[0].Id);
+  Doc:= HoverDoc(Store, Syms[0].Id);
   { v0.43: no doc comment is no longer fatal -- the renderer still shows the
     qualified name + an IDE-style Parameters block parsed from the signature,
     which is exactly what the LSP hover does. }

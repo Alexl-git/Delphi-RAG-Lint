@@ -1,0 +1,43 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV270FpHarvB27.V270FpHarvB27Check
+	.NEG local-var-casing: array
+	.NEG local-var-casing: boolean
+	.NEG local-var-casing: short
+	.NEG local-var-casing: string
+	.NEG local-var-casing: two in one declaration
+	.NEG middle-man: a [TestFixture] class
+	.NEG nil-comparison: Result
+	.NEG nil-comparison: alias
+	.NEG nil-comparison: alias of an alias
+	.NEG nil-comparison: array of a case else
+	.NEG nil-comparison: array of a finally
+	.NEG nil-comparison: array of a repeat
+	.NEG nil-comparison: array of a try
+	.NEG nil-comparison: array of an except
+	.NEG nil-comparison: array of an exception else
+	.NEG nil-comparison: call
+	.NEG nil-comparison: field
+	.NEG nil-comparison: inline var
+	.NEG nil-comparison: library alias
+	.NEG nil-comparison: local
+	.NEG nil-comparison: member of a record
+	.NEG nil-comparison: open element
+	.NEG nil-comparison: param
+	.PC field-name-prefix: a private class field without F
+	.PC local-var-casing: badName in the house unit
+	.PC local-var-casing: lStray in a PascalCase unit
+	.PC local-var-casing: words that start with l
+	.PC middle-man: the same class with another attribute
+	.PC middle-man: the same class without the attribute
+	.PC nil-comparison: call of an object
+	.PC nil-comparison: event
+	.PC nil-comparison: field object
+	.PC nil-comparison: interface
+	.PC nil-comparison: name of an array and of a class
+	.PC nil-comparison: object
+	.PC nil-comparison: object behind an array name
+	.PC nil-comparison: object of a try behind an array name
+	.PC nil-comparison: pointer
+	.library index exit 0
+	.project index exit 0

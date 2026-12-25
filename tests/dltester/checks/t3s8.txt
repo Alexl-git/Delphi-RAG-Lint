@@ -1,0 +1,437 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s8JsonStdoutStaleIndexTest.T1JsonStaleCheck
+	.CONTROL: a fresh index prints no staleness note
+	.CONTROL: and NOT on stdout
+	.CONTROL: the edited index IS stale -- the note is on STDERR
+	.FRESH butterfly: envelope carries stale + stale_files
+	.FRESH butterfly: stale = False
+	.FRESH butterfly: stale_files agrees with stale
+	.FRESH butterfly: stdout is non-empty
+	.FRESH butterfly: stdout parses as ONE JSON document
+	.FRESH call-path: stdout is non-empty
+	.FRESH call-path: stdout parses as ONE JSON document
+	.FRESH callgraph: envelope carries stale + stale_files
+	.FRESH callgraph: stale = False
+	.FRESH callgraph: stale_files agrees with stale
+	.FRESH callgraph: stdout is non-empty
+	.FRESH callgraph: stdout parses as ONE JSON document
+	.FRESH context: stdout is non-empty
+	.FRESH context: stdout parses as ONE JSON document
+	.FRESH cycles: stdout is non-empty
+	.FRESH cycles: stdout parses as ONE JSON document
+	.FRESH deps-report: envelope carries stale + stale_files
+	.FRESH deps-report: stale = False
+	.FRESH deps-report: stale_files agrees with stale
+	.FRESH deps-report: stdout is non-empty
+	.FRESH deps-report: stdout parses as ONE JSON document
+	.FRESH find-callees: stdout is non-empty
+	.FRESH find-callees: stdout parses as ONE JSON document
+	.FRESH find-callers: stdout is non-empty
+	.FRESH find-callers: stdout parses as ONE JSON document
+	.FRESH hover: stdout is non-empty
+	.FRESH hover: stdout parses as ONE JSON document
+	.FRESH impact: stdout is non-empty
+	.FRESH impact: stdout parses as ONE JSON document
+	.FRESH info: stdout is non-empty
+	.FRESH info: stdout parses as ONE JSON document
+	.FRESH lint-all: stdout is non-empty
+	.FRESH lint-all: stdout parses as ONE JSON document
+	.FRESH lint: stdout is non-empty
+	.FRESH lint: stdout parses as ONE JSON document
+	.FRESH outline: stdout is non-empty
+	.FRESH outline: stdout parses as ONE JSON document
+	.FRESH query --name: stdout is non-empty
+	.FRESH query --name: stdout parses as ONE JSON document
+	.FRESH query --text: stdout is non-empty
+	.FRESH query --text: stdout parses as ONE JSON document
+	.FRESH reverse-calltree: envelope carries stale + stale_files
+	.FRESH reverse-calltree: stale = False
+	.FRESH reverse-calltree: stale_files agrees with stale
+	.FRESH reverse-calltree: stdout is non-empty
+	.FRESH reverse-calltree: stdout parses as ONE JSON document
+	.FRESH schema: envelope carries stale + stale_files
+	.FRESH schema: stale = False
+	.FRESH schema: stale_files agrees with stale
+	.FRESH schema: stdout is non-empty
+	.FRESH schema: stdout parses as ONE JSON document
+	.FRESH sql: envelope carries stale + stale_files
+	.FRESH sql: stale = False
+	.FRESH sql: stale_files agrees with stale
+	.FRESH sql: stdout is non-empty
+	.FRESH sql: stdout parses as ONE JSON document
+	.FRESH surface: stdout is non-empty
+	.FRESH surface: stdout parses as ONE JSON document
+	.FRESH top: stdout is non-empty
+	.FRESH top: stdout parses as ONE JSON document
+	.FRESH usages: stdout is non-empty
+	.FRESH usages: stdout parses as ONE JSON document
+	.FRESH wiring: stdout is non-empty
+	.FRESH wiring: stdout parses as ONE JSON document
+	.STALE butterfly: envelope carries stale + stale_files
+	.STALE butterfly: stale = True
+	.STALE butterfly: stale_files agrees with stale
+	.STALE butterfly: stdout is non-empty
+	.STALE butterfly: stdout parses as ONE JSON document
+	.STALE call-path: stdout is non-empty
+	.STALE call-path: stdout parses as ONE JSON document
+	.STALE callgraph: envelope carries stale + stale_files
+	.STALE callgraph: stale = True
+	.STALE callgraph: stale_files agrees with stale
+	.STALE callgraph: stdout is non-empty
+	.STALE callgraph: stdout parses as ONE JSON document
+	.STALE context: stdout is non-empty
+	.STALE context: stdout parses as ONE JSON document
+	.STALE cycles: stdout is non-empty
+	.STALE cycles: stdout parses as ONE JSON document
+	.STALE deps-report: envelope carries stale + stale_files
+	.STALE deps-report: stale = True
+	.STALE deps-report: stale_files agrees with stale
+	.STALE deps-report: stdout is non-empty
+	.STALE deps-report: stdout parses as ONE JSON document
+	.STALE find-callees: stdout is non-empty
+	.STALE find-callees: stdout parses as ONE JSON document
+	.STALE find-callers: stdout is non-empty
+	.STALE find-callers: stdout parses as ONE JSON document
+	.STALE hover: stdout is non-empty
+	.STALE hover: stdout parses as ONE JSON document
+	.STALE impact: stdout is non-empty
+	.STALE impact: stdout parses as ONE JSON document
+	.STALE info: stdout is non-empty
+	.STALE info: stdout parses as ONE JSON document
+	.STALE lint-all: stdout is non-empty
+	.STALE lint-all: stdout parses as ONE JSON document
+	.STALE lint: stdout is non-empty
+	.STALE lint: stdout parses as ONE JSON document
+	.STALE outline: stdout is non-empty
+	.STALE outline: stdout parses as ONE JSON document
+	.STALE query --name: stdout is non-empty
+	.STALE query --name: stdout parses as ONE JSON document
+	.STALE query --text: stdout is non-empty
+	.STALE query --text: stdout parses as ONE JSON document
+	.STALE reverse-calltree: envelope carries stale + stale_files
+	.STALE reverse-calltree: stale = True
+	.STALE reverse-calltree: stale_files agrees with stale
+	.STALE reverse-calltree: stdout is non-empty
+	.STALE reverse-calltree: stdout parses as ONE JSON document
+	.STALE schema: envelope carries stale + stale_files
+	.STALE schema: stale = True
+	.STALE schema: stale_files agrees with stale
+	.STALE schema: stdout is non-empty
+	.STALE schema: stdout parses as ONE JSON document
+	.STALE sql: envelope carries stale + stale_files
+	.STALE sql: stale = True
+	.STALE sql: stale_files agrees with stale
+	.STALE sql: stdout is non-empty
+	.STALE sql: stdout parses as ONE JSON document
+	.STALE surface: stdout is non-empty
+	.STALE surface: stdout parses as ONE JSON document
+	.STALE top: stdout is non-empty
+	.STALE top: stdout parses as ONE JSON document
+	.STALE usages: stdout is non-empty
+	.STALE usages: stdout parses as ONE JSON document
+	.STALE wiring: stdout is non-empty
+	.STALE wiring: stdout parses as ONE JSON document
+@TDLT3s8LibraryAncestryRulesTest.T1AncestryCheck
+	.[CTOR] constructor-call-on-instance lint <file> --rule with library
+	.[CTOR] constructor-call-on-instance lint-all --library-db none (control)
+	.[CTOR] constructor-call-on-instance lint-all with library
+	.[CTOR] the two runs differ
+	.[DDL] double-dictionary-lookup lint <file> --rule with library
+	.[DDL] double-dictionary-lookup lint-all --library-db none (control)
+	.[DDL] double-dictionary-lookup lint-all with library
+	.[DDL] the two runs differ
+	.[DS] dataset-open-without-close lint <file> --rule with library
+	.[DS] dataset-open-without-close lint-all --library-db none (control)
+	.[DS] dataset-open-without-close lint-all with library
+	.[DS] the two runs differ
+	.[ENC] default-encoding-io lint <file> --rule with library
+	.[ENC] default-encoding-io lint-all --library-db none (control)
+	.[ENC] default-encoding-io lint-all with library
+	.[ENC] the two runs differ
+	.[EXC] exception-constructed-but-not-raised lint <file> --rule with library
+	.[EXC] exception-constructed-but-not-raised lint-all --library-db none (control)
+	.[EXC] exception-constructed-but-not-raised lint-all with library
+	.[EXC] the two runs differ
+	.[FBN] field-by-name-in-loop lint <file> --rule with library
+	.[FBN] field-by-name-in-loop lint-all --library-db none (control)
+	.[FBN] field-by-name-in-loop lint-all with library
+	.[FBN] the two runs differ
+	.[LOCK] the two runs differ
+	.[LOCK] wait-while-holding-lock lint <file> --rule with library
+	.[LOCK] wait-while-holding-lock lint-all --library-db none (control)
+	.[LOCK] wait-while-holding-lock lint-all with library
+	.[MIX] interface-object-mixing lint <file> --rule with library
+	.[MIX] interface-object-mixing lint-all --library-db none (control)
+	.[MIX] interface-object-mixing lint-all with library
+	.[MIX] the two runs differ
+	.[NET] network-client-without-timeout lint <file> --rule with library
+	.[NET] network-client-without-timeout lint-all --library-db none (control)
+	.[NET] network-client-without-timeout lint-all with library
+	.[NET] the two runs differ
+	.[SLEEP] sleep-in-vcl lint <file> --rule with library
+	.[SLEEP] sleep-in-vcl lint-all --library-db none (control)
+	.[SLEEP] sleep-in-vcl lint-all with library
+	.[SLEEP] the two runs differ
+	.[THREAD] exception-escapes-thread lint <file> --rule with library
+	.[THREAD] exception-escapes-thread lint-all --library-db none (control)
+	.[THREAD] exception-escapes-thread lint-all with library
+	.[THREAD] the two runs differ
+	.[UBA] the two runs differ
+	.[UBA] used-before-assignment lint <file> --rule with library
+	.[UBA] used-before-assignment lint-all --library-db none (control)
+	.[UBA] used-before-assignment lint-all with library
+	.[UI] the two runs differ
+	.[UI] ui-access-in-thread-typed lint <file> --rule with library
+	.[UI] ui-access-in-thread-typed lint-all --library-db none (control)
+	.[UI] ui-access-in-thread-typed lint-all with library
+	.a named library that does not exist refuses (exit 2)
+	.both indexes built
+	.lint-all with none answered
+	.lint-all with the library answered
+	.the refusal names the path
+@TDLT3s8LintCircularUsesPerFileTest.T1CircularCheck
+	.a: exactly 1 finding
+	.a: file_path = DemoUIConnect.pas
+	.a: fix_hint names the unit
+	.a: fix_hint without --project carries the placeholder and the db
+	.a: lint <file> TEXT output carries the fix pointer for this unit
+	.a: rule = circular-uses, severity warning
+	.a: start_line 43 (DemoGagePort in the implementation uses), start_col 1
+	.a: text output has the one-line finding at :43:1
+	.a: the same message lint-all prints for the cycle, up to the fix pointer
+	.a: with --project the fix_hint names it
+	.a: with --project the message fix pointer names it and the unit
+	.b: ... at start_line 56 (DemoUIConnect in its implementation uses)
+	.b: ... fix_hint --unit demogageport
+	.b: DemoGagePort.pas: exactly 1 finding
+	.c: DemoBlueprint.Interfaces.pas -> 0 findings
+	.cut: SANITY the 10 units indexed with 0 errors
+	.d: DemoGagePort cycle at start_line 56 (the line lint DemoGagePort.pas reports), start_col 1
+	.d: PARITY lint DemoAudit.pas reports the anchor at the lint-all line
+	.d: PARITY lint DemoBlueprint.pas reports the anchor at the lint-all line
+	.d: PARITY lint DemoGagePort.pas reports the anchor at the lint-all line
+	.d: anchored at DemoAudit / DemoBlueprint / DemoGagePort
+	.d: lint-all --project: the fix pointer names that project
+	.d: lint-all TEXT output carries the fix pointer
+	.d: lint-all message ends with the fix pointer (placeholder project, anchor stem)
+	.d: lint-all prints 3 circular-uses findings
+	.d: no anchor left on the unit header :1:1
+	.d: no fix_hint on a lint-all finding
+	.demo: SANITY the 10 units indexed with 0 errors
+	.e: circular-uses listed, fixable = false
+	.f: CONTROL the untouched 4-unit cycle still reports on DemoAudit.pas
+	.f: DemoUIConnect.pas in the cut copy -> 0 findings
+	.f: SANITY the hand cut changed DemoUIConnect.pas
+	.g: DefA.pas: exactly 1 circular-uses finding
+	.g: DefA.pas: fix_hint --unit defa
+	.g: DefA.pas: on its uses entry, line 15
+	.g: DefB.pas: exactly 1 circular-uses finding
+	.g: DefB.pas: fix_hint --unit defb
+	.g: DefB.pas: on its uses entry, line 16
+	.g: SANITY incuses indexed with 0 errors
+	.h: POSITIVE CONTROL lint DemoAudit.pas (another cycle) still -> 1 finding
+	.h: SANITY allow wrote the marker on DemoGagePort.pas:56
+	.h: lint DemoGagePort.pas (the anchor) -> 0 findings
+	.h: lint DemoUIConnect.pas (same cycle, not the anchor) -> 0 findings
+	.h: lint-all: POSITIVE CONTROL the two unreviewed cycles still report
+	.h: lint-all: the marker is neither unused nor stale
+	.h: lint-all: the reviewed 2-unit cycle is gone
+	.rev: SANITY the 10 units indexed with 0 errors
+@TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck
+	.K0 fixture variants differ from the backup
+	.K1 repository restored
+	.K2 link-orm linked the ORM fields
+	.T10a missing repository: exactly one stderr line
+	.T10b missing repository: stdout has no notice and parses as JSON
+	.T10c lint-all missing repository: one stderr line, none on stdout
+	.T10d no fieldRepository: no stderr notice at all (silent control)
+	.T10e positive control: present repository prints the banner on stderr only
+	.T1a DIMABBR_MAXLEN 35 vs domain 10 fires
+	.T1b DIMNAME_MAXLEN 35 = 35 silent
+	.T1c NOPE_MAXLEN silent
+	.T1d lower-case orders_note_maxlen fires
+	.T1e CFG_ITEM_CODE_MAXLEN -> CFG$ITEM fires
+	.T1f non-MAXLEN constant silent
+	.T2a 21-char literal into NOTE fires
+	.T2b 20-char literal silent
+	.T3a Copy(.., DIMNAME_MAXLEN) into DIMABBR fires
+	.T3b Copy(.., 10) into DIMABBR silent
+	.T3c Copy(.., 35) into DIMNAME silent
+	.T3d tDIMABBR local silent (FR-6)
+	.T3e FieldByName(NOTE).Size := 30 fires
+	.T3f FieldByName(NOTE).Size := 20 silent
+	.T3g qryOrdersNOTE.AsString := Copy(.., 25) fires
+	.T3h qryFree (no table) silent
+	.T3i DFM qryOrdersNOTE Size = 25 fires
+	.T3j DFM qryListDIMNAME default 20 vs 35 fires
+	.T3k DFM tblOrdersNOTE default 20 silent
+	.T3l DFM qryFreeNOTE (no table) silent
+	.T3m exactly 10 schema findings
+	.T4a banner printed exactly once
+	.T4b no fieldRepository -> 0 schema findings
+	.T4c no fieldRepository -> no banner
+	.T4d no fieldRepository -> lint-all still ran
+	.T4e repository without schema facts -> 0 schema findings
+	.T4f repository without schema facts -> no banner
+	.T5a exception removes the ORDERS.NOTE length-bound findings
+	.T5b DIMABBR / DIMNAME length-bound findings stay
+	.T5c NOTE maxlen-drift findings stay (other rule)
+	.T6a lint uBounds.pas reports its 2 schema findings
+	.T6b lint <file> prints the banner once
+	.T7a local dataset of a known name silent
+	.T7b parameter named like a const silent
+	.T7c property with a setter silent
+	.T7d form dataset from another unit fires
+	.T8 configured but missing repository is named once
+	.T9 a line edited since the index is not judged by its old position
+@TDLT3s8MarkerSharedUnionTest.T1SharedUnionCheck
+	.0. sanity: both DBs exist
+	.0b. sanity: duplicate-code fires on drift.pas under B
+	.0b. sanity: duplicate-code fires on thing.pas under B
+	.0c. sanity: a dl:ok duplicate-code marker was written on drift.pas
+	.0c. sanity: a dl:ok duplicate-code marker was written on thing.pas
+	.0d. sanity: duplicate-code does NOT fire on thing/drift under A
+	.1. one DB keeps the skip: aonly.pas not reported unused
+	.1. one DB keeps the skip: drift.pas not reported unused
+	.1. one DB keeps the skip: gone.pas not reported unused
+	.1. one DB keeps the skip: thing.pas not reported unused
+	.1. one DB keeps the skip: triple.pas not reported unused
+	.10. a --shared-db that does not exist refuses (exit 2, named)
+	.10b. a peer that cannot run is no evidence: gone.pas stays skipped
+	.10c. ...and the run says so
+	.11. --json: stdout stays one document and carries the verdict
+	.12. --shared-db on another verb refuses instead of being ignored
+	.13. no account temp file left behind
+	.14. manifest-resolved peers: gone.pas reported unused with no --shared-db
+	.14b. manifest-resolved peers: thing.pas live under SecB, not unused
+	.14c. manifest-resolved peers: drift.pas stale under SecB
+	.14d. manifest-resolved peers: triple.pas (SecC unresolvable) stays skipped
+	.14e. manifest-resolved peers: aonly.pas stays skipped
+	.14f. the run names the peers it resolved
+	.1b. --db A --db B is NOT a union (second slot = library): gone.pas stays skipped
+	.1c. one DB: drift.pas is not called stale (A has no finding)
+	.2. POSITIVE CONTROL: a marker no DB produces a finding for IS reported unused
+	.3. a marker live only under the peer is NOT reported unused
+	.4. a marker stale under the peer IS reported stale
+	.4b. ...and not also unused (the peer did produce the finding)
+	.5. fewer DBs than dl:shared lists: triple.pas stays skipped
+	.6. the peer does not scan aonly.pas: it stays skipped
+	.7. CONTROL: unshared solo.pas marker still reported unused
+	.7b. CONTROL: AST-rule marker on a shared unit still reported unused
+	.7c. the run names what it judged and left
+	.8. from the other side: gone.pas reported unused
+	.8b. from the other side: thing.pas live here, not unused
+	.8c. from the other side: the finding itself stays suppressed
+	.9. the primary as its own peer is not a second witness: gone.pas stays skipped
+@TDLT3s8RepoCliAlterTest.T1AlterCheck
+	.A1a no --table -> exit 1
+	.A1b no --direction -> exit 1
+	.A1c another direction -> exit 1
+	.A1d no --connection -> exit 1
+	.A1e no repository -> exit 1
+	.A2 an error text holding the password is masked
+	.A2c positive control: the same text shows when it is not the password
+	.A3 the --connection keys are checked before anything is opened, the repository included
+	.L0 scratch database and repository
+	.L0b the repository wants something else
+	.L1 an unchanged table = 0 changes, exit 0
+	.L10 an empty --select -> refused, nothing written
+	.L10b an empty --hook -> exit 1, nothing written
+	.L10c a flag in the place of a value -> exit 1
+	.L10d positive control: the change was there to apply; what was left out is named
+	.L2 dry run: DDL, a blocked reason, the dependent of an unchecked widening, exit 0, the database unchanged
+	.L2b --dry-run wins over --apply
+	.L2c --select without --apply writes nothing
+	.L3 --json: one object with direction, ddl, blocked; no password
+	.L4 --apply applies the checked change only
+	.L4b a second dry run no longer lists it
+	.L5 a blocked id is refused, nothing written
+	.L6a --safe-path offers the change unchecked, the pre-scans ran
+	.L6b --apply alone does not take it
+	.L6c --apply --select converts it, position and values kept
+	.L6d --order moves the column
+	.L6e --apply --select without the plan line of the dry run -> exit 1, nothing written
+	.L6f the plan line of another plan -> exit 1, nothing written
+	.L7 --hook micronite adds its notes; an unknown hook -> exit 1
+	.L8 OpenMode / DropDatabase in --connection -> exit 1, the database is still there
+	.L9 spaced lower-case DropDatabase and a line break in --connection -> exit 1 (shared FbConnString), the database is still there
+	.R7a all applies the rest and leaves the drop
+	.R7b the drop by its own id
+	.R8 --select takes the widening of a column a view uses; the view still answers; --verify quick
+	.R9a no usable backup folder -> exit 1, nothing changed
+	.R9b a bad --verify value -> exit 1, nothing changed
+	.R9c another machine -> exit 1 before anything is opened, no password
+	.R9d a list of backups that cannot be read -> exit 1, nothing changed, the file kept
+	.R9e --apply made one verified, recorded backup and printed the total
+	.R9f only the backup is left: the temporary database is gone
+	.R9g nothing to apply: no backup
+	.R9h a failing restore test -> exit 1, nothing changed, the backup recorded as failed
+	.R9i the temporary database is gone
+	.R9j the table changed while the backup was made -> exit 1, nothing applied, the backup and the total are named
+	.R9n no backup was made by dry runs
+TDLT3s8ScopedCallsAllTablesGuardTest.SizeSignIgnoredRealSizeReported
+@TDLT3s8ScopedCallsAllTablesGuardTest.T1ScopedCallsCheck
+	.N1: no-write run with the library takes the SCOPED pass
+	.N2: all tables identical (after == before)
+	.N3: all tables identical (scoped == whole)
+	.T1 CONTROL: the 2-file change takes the SCOPED pass
+	.T2: all tables identical (scoped == whole)
+	.T3 POSITIVE CONTROL: the whole run holds uUser call edges whose receiver type is uEdit.TEditThing
+	.T4 POSITIVE CONTROL: the whole run stores the uUser SetIt(Thing.FCount) site as var-arg
+@TDLT3s8StoreTestsTest.T1StoreCase
+	.abstract-method
+	.circular-uses
+	.ck-fan-coupling
+	.ck-instability
+	.deep-inheritance
+	.deep-inheritance-cycle
+	.duplicate-code
+	.feature-envy
+	.high-coupling
+	.high-response
+	.low-cohesion
+	.low-cohesion-nested
+	.middle-man
+	.record-method-call-def
+	.repeated-type-switch
+	.smoke-objleak
+	.too-many-children
+@TDLT3s8V151TxtCharsTest.T1TxtCharsCheck
+	.BOM + invalid byte E9 -> control-char line 4
+	.TAB, FF and a trailing Ctrl-Z are not control-char
+	.UTF-16 BE file: no invisible-char for the byte order mark
+	.UTF-16 LE file: a real U+200B is still invisible-char line 4
+	.UTF-16 LE file: no control-char
+	.UTF-16 LE file: no invisible-char for the byte order mark
+	.a Ctrl-Z in the middle is control-char
+	.bidi-control fires at line 4 col 4
+	.bidi-control found in the sibling .dfm (line 2)
+	.bidi-control: --disable removes it (positive control)
+	.bidi-control: 2 marks on one line = 2 findings
+	.bidi-control: only that rule
+	.binary .dfm (TPF0) is skipped
+	.control-char fires on NUL at line 4 col 13
+	.control-char: --disable removes it
+	.e-acute (valid UTF-8, no BOM) triggers none of the three
+	.file-header: --disable removes it (positive control)
+	.file-header: OFF by default
+	.file-header: different second line -> line 2
+	.file-header: matching header (trailing blanks ignored) is clean
+	.file-header: missing header -> line 1
+	.file-header: no template file -> silent
+	.invisible-char fires at line 4 col 13
+	.invisible-char: --disable removes it
+	.leading BOM is fine, a second FEFF is reported
+	.no BOM, byte E9 = legacy ANSI -> no control-char
+	.probe: json carries rule/start_line
+	.source-non-ascii fires on a cp1252 byte at line 4 col 14
+	.source-non-ascii: OFF by default
+	.source-non-ascii: a 7-bit ASCII file is clean
+	.source-non-ascii: a byte order mark is reported at 1:1
+	.source-utf8-without-bom fires at line 4 col 14
+	.source-utf8-without-bom: --disable removes it (positive control)
+	.source-utf8-without-bom: silent for a cp1252 file
+	.source-utf8-without-bom: silent under {$CODEPAGE UTF8}
+	.source-utf8-without-bom: silent when the UTF-8 text is only in a comment
+	.source-utf8-without-bom: silent with a UTF-8 BOM

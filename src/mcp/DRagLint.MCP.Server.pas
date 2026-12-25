@@ -84,7 +84,7 @@ type
       /// <param name="ADbPath"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''; FProbeNote;
-      /// FreshnessNote(Rep, ADbPath).</returns>
+      /// StaleIndexNote(Rep, AStore, ADbPath).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.ResolveStore (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.StoreForQName (DRagLint.MCP.Server.pas)</para>
@@ -135,7 +135,8 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FormatReferences"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FindCallersText(const AName: string; AContext: Integer): string;
+      function FindCallersText(const AName: string; AContext: Integer; ACallsOnly: Boolean): string;
+      function DfmCallerSection(const AName: string): string;
       /// <summary>1.65 ORMQ165 (T14): the find_callers answer with receiver_type -- the call sites of AName whose
       /// receiver's static type matches AMask, one line each, then a total line (as query find-callers --receiver-type).</summary>
       /// <param name="AName">Bare routine name.</param>
@@ -607,6 +608,7 @@ type
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
@@ -614,6 +616,8 @@ uses
   Winapi.Windows
   , DRagLint.Index.LibraryOracle { 1.69 CTXLIB1: get_context_bundle binds the served libraries by default }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
+  , DRagLint.Query.DfmRefs { 2.7 MCPCLI27: find_callers lists the .dfm bindings }
+  , FireDAC.Comp.Client
   , DRagLint.Query.ProjectNotes { 1.67 COND-DOC: get_symbol_doc lists every build's notes + the divergence line }
   , System.Math
   , System.StrUtils
@@ -636,6 +640,7 @@ uses
   , DRagLint.Core.Encoding { ESourceUnreadable }
   , DRagLint.MCP.CliTools { 2.1 MCPTOOLS: the tools that are a command-line verb (find_unit, search_text, outline ...) }
   , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }  // dl:ok uses-global-census@3e8b -- REVIEWED 2026-12-21 G05: GRAPH_TOOL_MAX_ROWS, the row cap the tool unit owns and the tool descriptions state
+  , DRagLint.Doc.FromBase { get_symbol_doc: the text of the base }
   , DRagLint.Query.HandlerNotes { get_symbol_doc (1.69 FPORM-B): the note of an undocumented form handler }
   ;
 
@@ -747,7 +752,8 @@ const
     + 'find_callees. What a change breaks: get_impact, get_neighbors. Before editing X: get_context_bundle. Which unit to '
     + 'add to uses: find_unit. Message, caption or SQL text: search_text. What a file contains: outline. Who uses a '
     + 'unit: get_unit_usage. To see what a refactoring would change without changing it: safe_delete, extract_method, '
-    + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, move_member, create_overload, extract_superclass (plan only, they never write). How to cut a data module into smaller ones (plan only): datamodule_split_plan, and the edits of one part: datamodule_split_preview. Where DL binds fewer calls than DelphiLSP, and where the two disagree (read-only, writes nothing): lsp_stats. If an answer looks short or empty, or carries a note that files changed, the index may be '
+    + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, move_member, create_overload, extract_superclass (plan only, they never write). How to cut a data module into smaller ones (plan only): datamodule_split_plan, and the edits of one part: datamodule_split_preview. Where DL binds fewer calls than DelphiLSP, and where the two disagree (read-only, writes nothing): lsp_stats. Uses entries that can move or go: uses_audit; circular units: unit_cycles; a '
+    + 'multi-level call tree: call_tree; what a type descends from: type_ancestors; who helps a type: helpers_of; did A happen before B: happens_before; what can run after a routine, through messages and timers too: flow. If an answer looks short or empty, or carries a note that files changed, the index may be '
     + 'stale: ask index_status, call reindex with the .dproj (it writes the index, never a source file), then ask again '
     + 'rather than falling back to grep silently. Never open the .sqlite file yourself: these tools and the drag-lint '
     + 'command line are the supported ways to read it.';
@@ -1030,13 +1036,15 @@ begin
       'find_callers', 'USE FOR "who calls Y" -- pass the BARE member name (Bar, not TFoo.Bar). '
         + 'Find the callers of a method/event-handler (bare or qualified name), resolved through the '
         + 'call graph like `query find-callers --resolved`: one row per caller with file:line and confidence; a '
-        + 'routine passed as a value is marked [callback] [address]. Only when nothing resolves does it fall back to '
+        + 'routine passed as a value is marked [callback] [address]; .dfm event and component bindings are listed apart, '
+        + 'not as calls (calls_only leaves all of those out). Only when nothing resolves does it fall back to '
         + 'references by name (said so; may include homonyms). When context > 0 each result includes surrounding '
         + 'source lines.',
       '{"type":"object","properties":{' + '"name":{"type":"string","description":"Callee/handler name"},'
         + '"context":{"type":"integer","description":"Number of surrounding source lines to include (optional, default 0)"},'
         + '"receiver_type":{"type":"string","description":"Optional: keep only the call sites whose receiver''s static type matches this type name, qualified name or * / ? mask (case-insensitive), like query find-callers --receiver-type"},'
-        + '"dl_only":{"type":"boolean","description":"Optional: answer from the reproducible DL edges alone, hiding call edges bound from DelphiLSP type facts (CLI --dl-only)"}' + '},"required":["name"],"additionalProperties":false}'
+        + '"dl_only":{"type":"boolean","description":"Optional: answer from the reproducible DL edges alone, hiding call edges bound from DelphiLSP type facts (CLI --dl-only)"},'
+        + '"calls_only":{"type":"boolean","description":"Optional: list calls only, without address-of sites, [callback] rows and .dfm bindings (CLI --calls-only); no effect with receiver_type"}' + '},"required":["name"],"additionalProperties":false}'
     ));
 
   Tools.AddElement(ToolDescriptor(
@@ -1253,6 +1261,14 @@ begin
   Tools.AddElement(ToolDescriptor('datamodule_split_plan'));
   Tools.AddElement(ToolDescriptor('datamodule_split_preview'));
   Tools.AddElement(ToolDescriptor('lsp_stats')); { 2.3 SMALL23A: read-only, runs lsp-stats --no-record }
+  { 2.7 MCPCLI27: read-only verbs }
+  Tools.AddElement(ToolDescriptor('uses_audit'));
+  Tools.AddElement(ToolDescriptor('unit_cycles'));
+  Tools.AddElement(ToolDescriptor('call_tree'));
+  Tools.AddElement(ToolDescriptor('type_ancestors'));
+  Tools.AddElement(ToolDescriptor('helpers_of'));
+  Tools.AddElement(ToolDescriptor('happens_before'));
+  Tools.AddElement(ToolDescriptor('flow'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);
@@ -1420,8 +1436,8 @@ begin
   if not IsSchemaReadable(Found) then // 150 SC: the schema read gate
   begin
     AError:= Format('index schema v%d < v%d in %s: the index was built by an older drag-lint -- nothing was answered. Update it: ' +
-      '"drag-lint index --project <file.dproj> --db <db>" for a project index, or ' +
-      '"drag-lint index <dir> --db <db>" for a library index', [Found, SCHEMA_READ_MIN, ADbPath]);
+      '"drag-lint %s" for a project index, or ' +
+      '"drag-lint index <dir> --db <db>" for a library index', [Found, SCHEMA_READ_MIN, ADbPath, RenewIndexArgs(ADbPath)]);
     Result:= nil;
   end;
 end;
@@ -1450,7 +1466,7 @@ begin
   AStore.IsSchemaCurrent(StoredSchema, EngineSchema);
   var Built: string:= AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY);
   if IsOlderIndex(StoredSchema, Built) then Result:= 'drag-lint: note: ' + OlderIndexSentence(ADbPath, StoredSchema, Built, AStore.GetMetaValue('scan_type'), OLDER_INDEX_ANSWERS)
-  else if Rep.Verdict = fvStale then Result:= FreshnessNote(Rep, ADbPath);
+  else if Rep.Verdict = fvStale then Result:= StaleIndexNote(Rep, AStore, ADbPath);
   { 2.6: first, because it is the stronger statement: files or edges are missing, not just old }
   var RunNote: string:= IndexRunNote(ADbPath, AStore.GetMetaValue(INDEX_RUN_STATE_META_KEY));
   if RunNote <> '' then Result:= 'drag-lint: note: ' + RunNote + (if Result = '' then '' else sLineBreak + Result);
@@ -1488,7 +1504,23 @@ begin
   end;
 end;
 
-function TMCPServer.FindCallersText(const AName: string; AContext: Integer): string;
+{ 2.7 MCPCLI27: the .dfm rows of `query find-callers --resolved`: the handler's event bindings, then the properties
+  naming a component of that name. '' when there is none or the store is not the SQLite project store. }
+function TMCPServer.DfmCallerSection(const AName: string): string;
+begin
+  Result:= '';
+  if (FStore as TObject) is not TSQLiteSymbolStore then Exit;
+  var Conn: TFDConnection:= (FStore as TSQLiteSymbolStore).GetConnection;
+  var Rows: TArray<TDfmBinding>:= DfmEventBindingsOf(Conn, AName);
+  var DeclFiles: TArray<string>:= nil;
+  for var Decl: TSymbol in FStore.FindSymbolsByExactName(AName) do DeclFiles:= DeclFiles + [FStore.GetFilePath(Decl.FileId)];
+  if Length(DeclFiles) > 0 then Rows:= Rows + DfmBindingsOf(Conn, AName, DeclFiles);
+  if Length(Rows) = 0 then Exit;
+  Result:= sLineBreak + 'dfm bindings (not calls):';
+  for var B: TDfmBinding in Rows do Result:= Result + sLineBreak + '  ' + DfmBindingText(B);  // dl:ok concat-in-loop@9462 -- REVIEWED 2026-12-24 MCPCLI27: a handful of .dfm bindings of one name
+end;
+
+function TMCPServer.FindCallersText(const AName: string; AContext: Integer; ACallsOnly: Boolean): string;
 var
   Sb     : TStringBuilder;
   LastSeg: string;
@@ -1523,8 +1555,18 @@ begin
   finally
     LocalTarget.Free;
   end;
-  Rows:= Routines;
-  if Length(Rows) > 0 then
+  var Dfm: string:= if ACallsOnly then '' else DfmCallerSection(AName);
+  { The by-name fallback below is for an index that binds NOTHING: a .dfm binding alone, with no code reference, is
+    answered as "0 callers" plus the binding, like the command line. }
+  var Resolved: Boolean:= Length(Routines) > 0;
+  if (not Resolved) and (Dfm <> '') then
+  begin
+    Resolved:= True;
+    for var Ref: TReference in DropRefsThatCannotBeCallers(FStore, FStore.FindCallersByName(LastSeg)) do
+      if Ref.Kind <> DFM_EVENT_KIND then Resolved:= False;
+  end;
+  Rows:= CallRowsOnly(Routines, ACallsOnly);
+  if Resolved then
   begin
     if AContext > 0 then
     begin
@@ -1541,7 +1583,7 @@ begin
             Kept:= Kept + [Ref];
         if Length(Kept) > 0 then
           Exit(FormatReferencesWithContext(Kept) + sLineBreak +
-            Format('%d caller(s), resolved through the call graph.', [Length(Rows)]));
+            Format('%d caller(s), resolved through the call graph.', [Length(Rows)]) + Dfm);
       finally
         Sites.Free;
       end;
@@ -1562,7 +1604,7 @@ begin
           Sb.AppendLine(Format('  %s  (%s)  [%s]%s', [Row.CallerQName, Where, Tag, (if Row.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
         end;
       end;
-      Sb.Append(Format('%d caller(s), resolved through the call graph.', [Length(Rows)]));
+      Sb.Append(Format('%d caller(s), resolved through the call graph.', [Length(Rows)])).Append(Dfm);
       Result:= Sb.ToString;
     finally
       Sb.Free;
@@ -1574,9 +1616,9 @@ begin
     be a name match: it can still hold homonyms. }
   var Refs: TArray<TReference>;
   Refs:= if AContext > 0 then FStore.FindCallersByNameWithContext(LastSeg, AContext) else FStore.FindCallersByName(LastSeg);
-  Refs:= CollapseRefsAtSameSite(DropRefsThatCannotBeCallers(FStore, Refs));
+  Refs:= CallRefsOnly(CollapseRefsAtSameSite(DropRefsThatCannotBeCallers(FStore, Refs)), ACallsOnly);
   Result:= 'No caller resolved through the call graph; references by NAME (may include homonyms):' + sLineBreak;
-  Result:= Result + (if AContext > 0 then FormatReferencesWithContext(Refs) else FormatReferences(Refs));
+  Result:= Result + (if AContext > 0 then FormatReferencesWithContext(Refs) else FormatReferences(Refs)) + Dfm;
 end;
 
 function TMCPServer.NoStoreMessage: string;
@@ -1649,7 +1691,8 @@ begin
     Parts[I]:= '{"file":"' + JsonEscape(FilePath) + '"' + ',"line":' + IntToStr(ARefs[I].StartLine) + ',"col":' + IntToStr(ARefs[I].StartCol) +
     ',"context":"' + JsonEscape(ARefs[I].ContextText) + '"' +
     (if ARefs[I].EdgeKind <> '' then ',"edge":"' + JsonEscape(ARefs[I].EdgeKind) + '"' else '') +
-    (if ARefs[I].ResolvedBy <> '' then ',"resolved_by":"' + JsonEscape(ARefs[I].ResolvedBy) + '"' else '') + '}';  { 2.2 LSPS7P }
+    (if ARefs[I].ResolvedBy <> '' then ',"resolved_by":"' + JsonEscape(ARefs[I].ResolvedBy) + '"' else '') +  { 2.2 LSPS7P }
+    (if ARefs[I].Kind = DFM_EVENT_KIND then ',"kind":"' + DFM_EVENT_KIND + '"' else '') + '}';
   end;
   Result:= '{"callers":[' + string.Join(',', Parts) + ']}';
 end; // function
@@ -1849,7 +1892,7 @@ begin
       if Args.GetValue('context') <> nil then CtxLines:= StrToIntDef(Args.GetValue('context').Value, 0);
       { 1.65 ORMQ165 (T14): receiver_type -> the same rows as query find-callers --receiver-type. }
       var RcvMask: string:= if Args.GetValue('receiver_type') <> nil then Args.GetValue('receiver_type').Value else '';
-      ResultText:= if RcvMask <> '' then ReceiverCallersText(Name, RcvMask) else FindCallersText(Name, CtxLines);
+      ResultText:= if RcvMask <> '' then ReceiverCallersText(Name, RcvMask) else FindCallersText(Name, CtxLines, (Args.GetValue('calls_only') is TJSONBool) and TJSONBool(Args.GetValue('calls_only')).AsBoolean);
     end // if
     else if ToolName = 'find_usages' then
     begin
@@ -1926,7 +1969,8 @@ begin
       if Length(SymsForDoc) = 0 then ResultText:= '{"error":"symbol not found","qname":"' + JsonEscape(QNameVal) + '"}'
       else
       begin
-        var DocResult:= CallStore.GetSymbolDoc(SymsForDoc[0].Id);
+        var Shown: TShownDoc:= ShownDoc(CallStore, SymsForDoc[0].Id);
+        var DocResult:= Shown.Doc;
         { 1.69 FPORM-B: an undocumented form handler answers with its handler-notes line. }
         var DocFromNote: Boolean:= False;
         if not DocResult.HasContent then
@@ -1949,6 +1993,8 @@ begin
         begin
           ResultText:= FormatDocAsJson(SymsForDoc[0].QualifiedName, DocResult);
           if DocFromNote then ResultText:= Copy(ResultText, 1, Length(ResultText) - 1) + ',"doc_source":"handler-notes"}';
+          if Shown.InheritedFrom <> '' then
+            ResultText:= Copy(ResultText, 1, Length(ResultText) - 1) + ',"doc_source":"inherited","inherited_from":"' + JsonEscape(Shown.InheritedFrom) + '"}';
           if DocNotes.Diverges then
           begin
             FillBuildFacts(DocNotes, 0);

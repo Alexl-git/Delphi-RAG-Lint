@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240SubdirRebuildTest.C1_LibraryHoldsBothSubfolders
+TDLV240SubdirRebuildTest.G1_WholeRootRebuildStillRuns
+TDLV240SubdirRebuildTest.G2_ForceReparseKeepsRowsOutside
+TDLV240SubdirRebuildTest.G3_SubfolderRebuildIntoNewDbRuns
+TDLV240SubdirRebuildTest.P1_ProjectRebuildStillClearsEverything
+TDLV240SubdirRebuildTest.R1_SubfolderRebuildIsRefusedAndKeepsRowsOutside
+TDLV240SubdirRebuildTest.R2_FileRebuildIsRefused
+TDLV240SubdirRebuildTest.R3_RefusalNamesTheAlternative

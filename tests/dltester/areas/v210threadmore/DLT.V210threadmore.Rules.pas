@@ -14,7 +14,7 @@ uses
 type
   /// <summary>Thread rule checks.</summary>
   [TestFixture]
-  [Category('v210threadmore,v210threadmore2')]
+  [Category('v210threadmore')]
   TDLV210ThreadMoreTest = class
   strict private
     FRec: TC4Rec;

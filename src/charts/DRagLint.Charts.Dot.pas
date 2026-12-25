@@ -336,6 +336,7 @@ function UseDotFontCache(const pDotExe, pRoot: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows, System.IOUtils, System.RegularExpressions, System.Character, System.StrUtils, System.Math,
   System.Generics.Collections, DRagLint.Charts.Text, DRagLint.Charts.Process;
 
@@ -580,7 +581,7 @@ end;
 function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessages: TArray<string>): TDotLayout;
 begin
   UseDotFontCache(pDotExe, '');
-  ForceDirectories(pOutDir);  // dl:ok ignored-must-use-result@3db3 -- REVIEWED SLZ-S11 2026-11-22: best-effort: a failed ForceDirectories surfaces at the next file write with the path; a failed DeleteFile of a temp/pruned file is retried or harmless
+  TryCreateFolder(pOutDir);
   Result.Dot:= TPath.Combine(pOutDir, pBase + '.dot');
   Result.Svg:= TPath.Combine(pOutDir, pBase + '.svg');
   Result.Plain:= TPath.Combine(pOutDir, pBase + '.plain');
@@ -784,7 +785,7 @@ function WriteFontConf(const pRoot, pConf, pText: string): Boolean;
 begin
   Result:= True;
   try
-    ForceDirectories(pRoot);  // dl:ok ignored-must-use-result@e266 -- REVIEWED G77S5 2026-12-01: a failed ForceDirectories surfaces at the write just below, which is caught and turns the cache off
+    TryCreateFolder(pRoot);
     if not FileExists(pConf) or (TFile.ReadAllText(pConf, TEncoding.ASCII) <> pText) then
       TFile.WriteAllText(pConf, pText, TEncoding.ASCII);
   except

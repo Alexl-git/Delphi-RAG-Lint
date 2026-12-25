@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV172PortableFingerprintTest.BaselineDoesNotRenumberSarif
+@TDLV172PortableFingerprintTest.BaselineOfOneFolderHoldsTheOther
+	.project folder
+	.repository
+TDLV172PortableFingerprintTest.LintFileWithoutIndexHonoursTheBaseline
+TDLV172PortableFingerprintTest.NewFindingIsStillReported
+@TDLV172PortableFingerprintTest.SarifFingerprintsAgree
+	.project folder
+	.repository
+TDLV172PortableFingerprintTest.TwoFindingsNeverShareOne
+TDLV172PortableFingerprintTest.Version1BaselineStillWorks

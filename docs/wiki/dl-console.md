@@ -23,9 +23,11 @@ src\tools\dl-console\Win64\Debug\dl-console.exe --engine <folder>\drag-lint.exe 
 |---|---|
 | `--project <file>` | open this `.dproj`, `.dpr` or `.dpk` at once |
 | `--engine <drag-lint.exe>` | use this engine; a path that does not exist is an error, never replaced by another engine |
+| `--show "<drag-lint command>"` | run a command that only reads and show its answer in the right tab, see [Show this](#show-this-from-another-program) |
+| `--view-host <drag-lint-view.exe>` | use this chart viewer; without it the console takes the one beside itself, then the one beside the engine |
 | `--test-names` | mark every control with a window property for GUI tests |
 | `--open-with "<command>"` | the editor a double-clicked result row opens, with `{file}` and `{line}`, e.g. `--open-with "code -g {file}:{line}"`; without it the file opens with its Windows program (no line) |
-| `--open-log <file>` | for GUI tests: a double-clicked row appends `file:line` to this file and starts nothing |
+| `--open-log <file>` | for GUI tests: a double-clicked row, a source line clicked in a chart and a page for the browser are appended as `file:line` to this file, and nothing starts |
 
 Without `--engine` the console looks for `drag-lint.exe` in its own folder, then in the sibling
 folder `dll-win64`. It never searches `PATH`: an old engine found there would answer, and wrongly.
@@ -55,7 +57,92 @@ The **Settings** tab (also **Options > Settings...**) holds the same switch, tic
 
 The engine's output is shown as UTF-8: add `--output-encoding utf8` to a command to see non-ASCII text (the default output is ASCII).
 
-A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>` run that ended with exit 0 the console opens the file in the default browser.
+A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>` or a `font-report ... --html --output <file>` run that ended with exit 0 the console shows the page in the **Charts** tab.
+
+## Charts
+
+The **Charts** tab shows inside the window what the IDE plugin shows in its [drag-lint Chart panel](drag-lint-Chart-panel). It is the
+same viewer, `drag-lint-view.exe`.
+
+1. Open a project; its index is what the chart is drawn from.
+2. **Question**: the same list as the plugin's Reports menu ([Diagrams and Charts](Diagrams-and-Charts) explains each one), and five
+   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the reference site, and the [fonts](font-report) of the project. The fonts page is read from the files: it needs no index.
+3. **Target**: the full name of the routine, field, type, unit or table, for example `Orders.TOrder.Post`. A project question needs none;
+   *Call path* asks for a second routine.
+4. **Show**, or Enter in the target. The exact command line stands above the chart and the text answer below it.
+
+| in the tab | does |
+|---|---|
+| click a row of the chart | opens that source line in your editor (`--open-with`) |
+| recentre in the chart | asks the same question about that symbol, in the same tab of the chart |
+| **Back**, **Forward** | walk through the charts you have seen |
+| **Refresh** | draws the chart on screen again, after you have edited and reindexed |
+| **Save as...** | the picture as `.svg`, `.png` or `.pdf`, or the page as `.html`. The unit graph, the explorer and the fonts are pages without a picture: `.html` only |
+| **Browser** | opens the page in the default browser |
+| **Reindex** | appears when the index is older than the source: brings the index of this project up to date and asks again |
+
+The pictures need Graphviz, the window needs the Microsoft Edge WebView2 Runtime. Without the runtime, or without `drag-lint-view.exe`, the
+chart opens in the default browser and the tab says why; Save as works all the same.
+
+## Current file
+
+The **Current file** tab shows one unit and one place in it, the way the IDE plugin's panes do.
+
+1. Type the unit, or **Browse...**, and if you like a line and a column. **Show**, or Enter.
+2. On the left stands the structure of the unit: its types, routines and their lines. Type in **Filter** to see only the rows that contain
+   the text, in the structure and in every list.
+3. The tabs on the right are about the symbol: the one at line and column, else the routine or type around the line. Pick a row of the
+   structure, or type a name into **Symbol** and press **Ask**, to ask about another one.
+
+| list | shows |
+|---|---|
+| **Usages** | every use of the symbol, with its kind (read, write, call, declaration) |
+| **Callers**, **Callees** | who calls it, and what it calls |
+| **Uses** | the units this file uses, interface and implementation |
+| **Uses audit** | units this file uses but does not need, or could name in the implementation section |
+| **Findings** | the lint findings of this file |
+
+Enter or a double click opens the line in your editor. Ctrl+C copies the selected row. **Chart** draws who calls the symbol and what it
+calls (*butterfly*) in the Charts tab. Everything comes from the index of the open project: reindex after you have changed the source.
+
+`dl-console --show "<drag-lint command>"` runs one command and shows its answer: a chart for `ask`, a list for `query`, `usages`, `lint`,
+`lint-all`, `impact` and `communities`, text for the rest.
+
+```
+dl-console --project C:\Work\App.dproj --show "ask butterfly --target Orders.TOrder.Post"
+dl-console --project C:\Work\App.dproj --show "usages --name Post"
+```
+
+Nobody clicks Run here, so only commands that read are run. The console has a list of verbs and a list of flags that only read; anything else
+(`--apply`, `--output`, `--open`, `--describe`, an unknown verb or flag) is **not run**: the line is put into the command box, the status
+line says why, and you decide. The line that runs is always shown. The database of the open project is added when the command names none.
+
+## Start it at the cursor of another editor
+
+`dl-console --file <unit> --line <n>` opens the Current file tab at that place. The console finds the project from the index that holds
+the file, so an editor needs to know nothing else. When a console window is already open, the new start hands the place (or the `--show`
+command) to it and ends; `--new-window` opens a second one. Only the project, the file, the place and the command are handed over, never
+an engine or an editor. [Using drag-lint without the Delphi IDE](Using-drag-lint-without-the-Delphi-IDE) shows the settings for an old
+Delphi, VS Code and Claude Code.
+
+## Open source lines in your editor
+
+**Settings > Double click on a row opens** lists the editors found on this machine; the choice is remembered.
+
+| editor | command line |
+|---|---|
+| Windows default (no line) | the program Windows opens the file with |
+| Visual Studio Code | `Code.exe -g "{file}:{line}"` |
+| RAD Studio with the drag-lint plugin | `drag-lint-open.exe "draglint://open?file={fileurl}&line={line}"` |
+| Notepad++ | `notepad++.exe -n{line} "{file}"` |
+
+For any other editor start the console with `--open-with`: `{file}`, `{line}` and `{fileurl}` (the file encoded for a link) are filled in.
+It wins over the choice in Settings for that window.
+
+## When the index changes
+
+The console watches the index of the open project. When it has changed, a button **The index has changed. Refresh what is shown (F5)**
+appears at the bottom; nothing is loaded before you press it. A command that writes is never run again by a refresh.
 
 ## Where the commands come from
 
@@ -99,3 +186,7 @@ Building it: `build\build_dl_console.bat` compiles, then runs the EurekaLog post
 `src\tools\dl-console\DRagLint.Console.Runner.pas` starts and cancels the engine without blocking the window,
 `DRagLint.Console.Model.pas` turns usage lines into fields and fields into a command line, and
 `DRagLint.Console.Engine.pas` finds the engine and reads `resolve-dbs`. Only the window needs the VCL.
+
+## Help on the command line
+
+`dl-console.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.

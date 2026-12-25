@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV171lintspeedChildListsTest.FreedTreeIsForgotten
+TDLTV171lintspeedChildListsTest.SameNodeAsNative
+TDLTV171lintspeedChildListsTest.ThreadsDoNotShareLists
+TDLTV171lintspeedChildListsTest.WideNodeIsLinear
+@TDLTV171lintspeedQueryFilterTest.RegexNeeds
+	.POSIX class
+	.back-reference
+	.class splits a run
+	.counted atom
+	.inline flags
+	.look-ahead
+	.non-capturing group
+	.one open branch
+	.one short branch
+	.optional group ignored
+	.optional letter ignored
+	.plus keeps its letter
+	.set
+	.word
+TDLTV171lintspeedQueryFilterTest.ShippedRulesReportTheSame
+TDLTV171lintspeedQueryFilterTest.TextIndexAnswers

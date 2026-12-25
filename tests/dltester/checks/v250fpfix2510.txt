@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV250FpFix2510Test.DataClumpScalarAndNodeShapes
+TDLV250FpFix2510Test.DerivedVariableCopyIsSilent
+TDLV250FpFix2510Test.FeatureEnvyTestMethodIsSilent
+TDLV250FpFix2510Test.GlobalRegExIsSilent
+TDLV250FpFix2510Test.IfdefOffSwitchIsSilent
+TDLV250FpFix2510Test.LowCohesionFormIsSilent
+TDLV250FpFix2510Test.MiddleManAdapterIsSilent
+TDLV250FpFix2510Test.RepeatedLiteralSqlIsSilent
+TDLV250FpFix2510Test.TooManyChildrenFormBaseIsSilent
+TDLV250FpFix2510Test.UnusedEnumCollapsesLargeTypes

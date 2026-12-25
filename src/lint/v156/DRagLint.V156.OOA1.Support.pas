@@ -48,8 +48,9 @@ function CheckAmbiguousUnitReference(const ACtx: TV151ProjectCtx): TArray<TLintF
 /// <remarks>
 /// Judged only when both sides are a plain name, a member name or a call of one, both types are integer
 /// types of known width and the right is wider. Silent for a constant, an explicit cast, a masked or computed
-/// value, an overloaded routine, anything inside `with`, and a line that already carries an imported compiler
-/// finding.
+/// value, an overloaded routine, anything inside `with`, a line that already carries an imported compiler
+/// finding, and the count or index of a System.Generics.Collections container read into an Integer (NativeInt since
+/// Delphi 12; more than 2^31 elements do not fit in memory).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.OOA1.TV156OOA1Rules.CheckFile (DRagLint.V156.OOA1.pas)</para>
 /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V156.OOA1.Support.TNarrowScan.Create, DRagLint.V156.OOA1.Support.TNarrowScan.Run</para>
@@ -400,6 +401,7 @@ type
     function NameType(const AName: TTSNode; out AWidth: Integer; out ALeaf: string): Boolean;
     function SourceIsPlainValue(const AName: TTSNode): Boolean;
     function TypedIsPlainValue(const AName: TTSNode): Boolean;
+    function IsContainerCount(const AName: TTSNode): Boolean;  // dl:ok query-name-with-effect@80db -- REVIEWED 2026-12-24 FPHARV27-A: the effect is the column cache of CharCol
     procedure CheckAssign(const ANode: TTSNode);
     procedure Walk(const ANode: TTSNode);
   public
@@ -488,6 +490,22 @@ begin
   Result:= True;
 end;
 
+{ 2.7 FPHARV27-A: the value is a number of elements or an element index of a System.Generics.Collections container. They
+  became NativeInt in Delphi 12 while every caller keeps an Integer; a container of 2^31 elements needs at least 2 GB
+  for its slots alone. The caller asks only for a 32-bit signed target: a Word or a Cardinal (IndexOf answers -1) does
+  lose values. }
+function TNarrowScan.IsContainerCount(const AName: TTSNode): Boolean;
+const
+  CONTAINERS = 'System.Generics.Collections.';
+begin
+  Result:= False;
+  if not MatchText(Text(AName), ['Count', 'IndexOf', 'LastIndexOf', 'Add']) then Exit;
+  var R: TReference:= FCtx.Store.FindReferenceAt(FCtx.FileId, Integer(AName.StartPoint.Row) + 1,
+    TAstParseCache.CharCol(FPath, AName.StartPoint));
+  if R.SymbolId <= 0 then Exit(StartsText(CONTAINERS, R.ExternalTarget));
+  Result:= StartsText(CONTAINERS, FCtx.Store.GetSymbolById(R.SymbolId).QualifiedName);
+end;
+
 procedure TNarrowScan.CheckAssign(const ANode: TTSNode);
 var
   LW, RW: Integer;
@@ -504,6 +522,7 @@ begin
   if not HasBothSides then Exit;
   var Narrows: Boolean:= NameType(LhsN, LW, LLeaf) and SourceIsPlainValue(RhsN) and NameType(RhsN, RW, RLeaf) and (RW > LW);
   if not Narrows then Exit;
+  if MatchText(LLeaf, ['Integer', 'LongInt', 'FixedInt']) and SameText(RLeaf, 'NativeInt') and IsContainerCount(RhsN) then Exit;  // dl:ok side-effect-in-short-circuit@35e4 -- REVIEWED 2026-12-24 FPHARV27-A: the effect is the column cache of CharCol
   var F: TLintFinding:= Default(TLintFinding);
   F.RuleId   := RULE_ASSIGNMENT_NARROWS;
   F.Severity := SEVERITY_WARNING;

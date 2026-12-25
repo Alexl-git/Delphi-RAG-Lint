@@ -48,6 +48,8 @@ const
   VIEW_HOST_EXIT_USAGE = 2;
   /// <summary>Host exit code: the WebView2 runtime or WebView2Loader.dll is missing.</summary>
   VIEW_HOST_EXIT_NO_WEBVIEW2 = 3;
+  /// <summary>Host exit code: the WebView2 runtime is installed but did not start; an "error" event with the reason came before.</summary>
+  VIEW_HOST_EXIT_WEBVIEW_FAILED = 4;
   /// <summary>Pseudo exit code the panel reports when the host ran but never docked (it is then killed).</summary>
   VIEW_HOST_EXIT_EMBED_TIMEOUT = Cardinal($FFFFFFFE);
   /// <summary>The page file of a bundle folder.</summary>
@@ -61,7 +63,7 @@ const
 
 type
   /// <summary>What a host exit code means for the panel.</summary>
-  TViewHostExit = (vheClosed, vheNotImplemented, vheUsage, vheNoWebView2, vheEmbedTimeout, vheOther);
+  TViewHostExit = (vheClosed, vheNotImplemented, vheUsage, vheNoWebView2, vheWebViewFailed, vheEmbedTimeout, vheOther);
 
   /// <summary>Where a bundle opens: a new tab (a menu click), or the active tab (a recentre: a navigation, kept in
   /// the WebView2 history so back returns to the chart before).</summary>
@@ -176,6 +178,7 @@ type
     FPending: TStringList;
     FEvents: TList<TChartEvent>;
     FLastLaunchError: Cardinal;
+    FLastHostError: string;
     FOnChartEvent: TChartEventHandler;
     FOnHostExit: TChartHostExitHandler;
     FOnEmbedded: TNotifyEvent;
@@ -231,6 +234,8 @@ type
     property State: TChartHostState read FState;
     /// <summary>GetLastError of the last failed Launch.</summary>
     property LastLaunchError: Cardinal read FLastLaunchError;
+    /// <summary>The text of the last "error" event of the current or last host; '' when it sent none. Launch clears it.</summary>
+    property LastHostError: string read FLastHostError;
     /// <summary>How long a started host may take to dock before it is killed (default 15000 ms).</summary>
     property EmbedTimeoutMs: Cardinal read FEmbedTimeoutMs write FEmbedTimeoutMs;
     /// <summary>A decoded host message (open, recentre, tab, close, ready, loaded, navfail, error).</summary>
@@ -304,7 +309,7 @@ function DecodeChartEvent(const pJson: string; out pEvent: TChartEvent): Boolean
 
 /// <summary>Classifies a host exit code.</summary>
 /// <param name="pExitCode">The process exit code, or VIEW_HOST_EXIT_EMBED_TIMEOUT.</param>
-/// <returns>0 vheClosed, 1 vheNotImplemented, 2 vheUsage, 3 vheNoWebView2, the timeout code vheEmbedTimeout,
+/// <returns>0 vheClosed, 1 vheNotImplemented, 2 vheUsage, 3 vheNoWebView2, 4 vheWebViewFailed, the timeout code vheEmbedTimeout,
 /// anything else vheOther.</returns>
 function ClassifyViewHostExit(pExitCode: Cardinal): TViewHostExit;
 
@@ -313,10 +318,23 @@ function ClassifyViewHostExit(pExitCode: Cardinal): TViewHostExit;
 /// <returns>False for vheClosed; True for every failure.</returns>
 function ViewHostExitFallsBack(pKind: TViewHostExit): Boolean;
 
-/// <summary>The panel's status text for a host exit.</summary>
+/// <summary>Whether a host with this exit never showed a page although it may have docked (WebView2 starts after docking).</summary>
+/// <param name="pKind">The classified exit.</param>
+/// <returns>True for vheNoWebView2 and vheWebViewFailed.</returns>
+function ViewHostShowedNoPage(pKind: TViewHostExit): Boolean;
+
+/// <summary>The panel's status text for a host that ended before it showed its chart.</summary>
 /// <param name="pExitCode">The process exit code.</param>
-/// <returns>One sentence naming the cause; vheNoWebView2 says to install the Microsoft Edge WebView2 Runtime.</returns>
-function ViewHostExitMessage(pExitCode: Cardinal): string;
+/// <param name="pReason">The viewer's own reason (TChartHostPanel.LastHostError); '' when it gave none.</param>
+/// <returns>What happened, what to do, and that the chart opened in the browser. vheNoWebView2 says to install the Microsoft Edge
+/// WebView2 Runtime. pReason is added for vheNoWebView2 and vheWebViewFailed only: an earlier refused command is no reason for
+/// another exit.</returns>
+function ViewHostExitMessage(pExitCode: Cardinal; const pReason: string = ''): string;
+
+/// <summary>The panel's status text for a host that ended after it had shown a chart.</summary>
+/// <param name="pExitCode">The process exit code.</param>
+/// <returns>That the viewer was closed (0) or stopped unexpectedly (with the code), and that the next chart starts it again.</returns>
+function ViewHostEndedMessage(pExitCode: Cardinal): string;
 
 /// <summary>The one-line message of the plugin's open-source pipe (DragLint.Plugin.OpenSourceServer).</summary>
 /// <param name="pFile">Absolute source file.</param>
@@ -586,6 +604,7 @@ begin
     VIEW_HOST_EXIT_NOT_IMPLEMENTED: Result:= vheNotImplemented;
     VIEW_HOST_EXIT_USAGE: Result:= vheUsage;
     VIEW_HOST_EXIT_NO_WEBVIEW2: Result:= vheNoWebView2;
+    VIEW_HOST_EXIT_WEBVIEW_FAILED: Result:= vheWebViewFailed;
     VIEW_HOST_EXIT_EMBED_TIMEOUT: Result:= vheEmbedTimeout;
   else
     Result:= vheOther;
@@ -597,7 +616,18 @@ begin
   Result:= pKind <> vheClosed;
 end;
 
-function ViewHostExitMessage(pExitCode: Cardinal): string;
+function ViewHostShowedNoPage(pKind: TViewHostExit): Boolean;
+begin
+  Result:= pKind in [vheNoWebView2, vheWebViewFailed];
+end;
+
+function ViewHostEndedMessage(pExitCode: Cardinal): string;
+begin
+  Result:= if ClassifyViewHostExit(pExitCode) = vheClosed then 'The chart viewer was closed; the next chart starts it again.'
+    else Format('The chart viewer stopped unexpectedly (code 0x%.8x). Ask the question again: the next chart starts it again.', [pExitCode]);
+end;
+
+function ViewHostExitMessage(pExitCode: Cardinal; const pReason: string): string;
 begin
   case ClassifyViewHostExit(pExitCode) of
     vheClosed: Result:= 'The chart viewer was closed.';
@@ -608,12 +638,17 @@ begin
     vheNoWebView2: Result:= 'The chart panel needs the Microsoft Edge WebView2 Runtime, which is not installed ' +
       '(or WebView2Loader.dll is missing beside drag-lint-view.exe). Install the WebView2 Runtime from Microsoft; ' +
       'meanwhile the chart opened in your browser.';
+    vheWebViewFailed: Result:= 'The chart viewer did not start: Microsoft Edge WebView2 is installed but refused to start, so the ' +
+      'chart opened in your browser instead. Please ask the question again; if it fails again, close other programs that show ' +
+      'drag-lint charts (another RAD Studio, the DL Console) and retry.';
     vheEmbedTimeout: Result:= 'drag-lint-view.exe started but did not dock into the panel, so it was stopped; ' +
       'the chart opened in your browser instead.';
   else
     Result:= Format('drag-lint-view.exe ended with exit code %d (0x%.8x); the chart opened in your browser instead.',
       [pExitCode, pExitCode]);
   end;
+  if (pReason <> '') and ViewHostShowedNoPage(ClassifyViewHostExit(pExitCode)) then
+    Result:= Result + ' The viewer says: ' + pReason;
 end;
 
 function OpenSourceMessage(const pFile: string; pLine: Integer): string;
@@ -793,6 +828,7 @@ var
 begin
   KillHost;
   FLastLaunchError:= 0;
+  FLastHostError:= '';
   CmdLine:= BuildViewHostCmdLine(pExe, NativeUInt(Handle), pParentPid, pBundle) + ThemeLaunchArgs;
   UniqueString(CmdLine);  { CreateProcessW may write into the buffer }
   FillChar(StartInfo, SizeOf(StartInfo), 0);
@@ -982,6 +1018,7 @@ begin
   end;
   { posted to this window, so the host's SendMessage returns before the IDE opens a file or starts an ask, and an
     event for a panel destroyed meanwhile dies with its window }
+  if E.Kind = cekHostError then FLastHostError:= E.Text;
   FEvents.Add(E);
   PostMessage(Handle, WM_CHART_EVENT, 0, 0);
 end;

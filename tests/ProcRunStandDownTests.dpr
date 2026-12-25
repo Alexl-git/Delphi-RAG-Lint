@@ -24,6 +24,7 @@ program ProcRunStandDownTests;
 {$APPTYPE CONSOLE}
 
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   Winapi.Windows,
   System.SysUtils,
   System.Classes,

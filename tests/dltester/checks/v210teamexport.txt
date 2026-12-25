@@ -1,0 +1,31 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTeamBundleTest.AcceptedKeepsItsFingerprint
+TDLTeamBundleTest.Coverage
+@TDLTeamBundleTest.MessagesNameNoFolder
+	.no path
+	.other folder
+	.own root
+	.own root, slashes
+	.profile
+	.profile alone
+	.share
+TDLTeamBundleTest.NamesStayInTheStore
+TDLTeamBundleTest.NoMessages
+TDLTeamBundleTest.NothingPersonal
+TDLTeamBundleTest.OutsideFileShowsItsNameOnly
+TDLTeamBundleTest.Refusals
+TDLTeamBundleTest.RerunReplaces
+TDLTeamBundleTest.RevisionFromGit
+TDLTeamBundleTest.SameFindingsAsLintAll
+TDLTeamBundleTest.TwoCheckoutsGiveOneBundle
+TDLTeamSiteTest.BranchesAreApart
+TDLTeamSiteTest.BrokenBundleIsNamed
+TDLTeamSiteTest.ConfigurationBreaksTheTrend
+TDLTeamSiteTest.EngineVersionBreaksTheTrend
+TDLTeamSiteTest.ForeignFolderIsNotTouched
+TDLTeamSiteTest.GonePageIsRemoved
+TDLTeamSiteTest.MarkupShowsAsText
+TDLTeamSiteTest.SameBundlesSamePages
+TDLTeamSiteTest.SecondRunWritesNothing
+TDLTeamSiteTest.ThreePointsInTime

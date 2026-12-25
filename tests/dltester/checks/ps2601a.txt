@@ -1,0 +1,134 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2601aFlowEngineTest.T1FlowEngineCheck
+	.FlowEngineTests.dpr builds (dcc64 Win64)
+	.FlowEngineTests.exe exits 0 and prints only listed checks
+	.bare exit: built + not skipped
+	.bare exit: does not fall through to the code after the guard
+	.bare exit: exactly one successor
+	.bare exit: successor is the CFG Exit block
+	.bare exit: the exit statement is in a block
+	.boundary-liveness: after "Writeln(y)", x is not live
+	.boundary-liveness: after "Writeln(y)", y is not live
+	.boundary-liveness: after "x := a", x is live
+	.boundary-liveness: after "x := a", y is not live
+	.boundary-liveness: before "Writeln(y)", x is not live
+	.boundary-liveness: before "Writeln(y)", y is live
+	.boundary-liveness: cfg built + not skipped
+	.boundary-liveness: found "writeln(y)"
+	.boundary-liveness: found "x := a"
+	.boundary-liveness: var table has x and y
+	.break: built + not skipped
+	.break: exactly one successor
+	.break: rest of the loop body is unreachable from it
+	.break: the break statement is in a block
+	.break: the loop header is unreachable from it
+	.continue: built + not skipped
+	.continue: exactly one successor
+	.continue: its successor is the loop header
+	.continue: the continue statement is in a block
+	.def-assign-may: x NOT must at Exit
+	.def-assign-may: x may at Exit
+	.def-assign: Result must-assigned at Exit
+	.def-assign: built
+	.def-assign: x must-assigned at Exit
+	.escape: created+unfreed is open at exit
+	.escape: freed is not open at exit
+	.exit(v): built + not skipped
+	.exit(v): does not fall through to the code after the guard
+	.exit(v): successor is the CFG Exit block
+	.exit(v): the exit statement is in a block
+	.for: built + not skipped
+	.for: loop var is "i"
+	.for: records 1 loop var
+	.freedstate: FreeAndNil -> not dangling (may)
+	.freedstate: FreeAndNil -> not dangling (must)
+	.freedstate: branch-merge -> NOT must-dangling
+	.freedstate: branch-merge -> may-dangling
+	.freedstate: linear raw-free -> may-dangling at exit
+	.freedstate: linear raw-free -> must-dangling at exit
+	.freedstate: reassign-after-free clears dangling (may)
+	.freedstate: reassign-after-free clears dangling (must)
+	.freedstate: reassign-between -> still ends dangling (final Free)
+	.goto: routine marked Skipped
+	.ifElse: >= 5 blocks
+	.ifElse: cfg built
+	.ifElse: entry has a successor
+	.ifElse: not skipped
+	.liveness: local "x" not live at entry
+	.liveness: value param "a" live at entry
+	.solver: cfg built
+	.solver: reaches true at Exit
+	.solver: solved
+	.try: Exit reachable from Entry
+	.try: built + not skipped
+	.while: built + not skipped
+	.while: has a back-edge
+@TDLPs2601aPascalGrammarThemeTest.T1PascalGrammarThemeCheck
+	.#directives is tried BEFORE #comments
+	.BGR: $00FFAA7F -> #7FAAFF (NOT #FFAA7F)
+	.Default Background=False keeps the stored colour
+	.Default Foreground=True overrides the stored colour
+	.Italic=True survives as a fontStyle
+	.brace comment will not start at "{$" (negative lookahead)
+	.delphi-ide.color-theme.json is 7-bit ASCII
+	.delphi-ide.color-theme.json is CRLF (no lone LF)
+	.directives use a directive scope, not a comment scope
+	.empty value has no RGB
+	.every SCOPE_MAP scope ends in .pascal
+	.every grammar scope ends in .pascal
+	.gen-theme.js is 7-bit ASCII
+	.gen-theme.js is CRLF (no lone LF)
+	.grammar declares scope-shaped names
+	.grammar includes #directives and #comments
+	.grammar is bound to language "pascal"
+	.grammar path exists
+	.grammar scopeName matches the grammar file
+	.lib/ is not excluded from the .vsix
+	.named TColor: clLime -> #00FF00
+	.named TColor: clRed -> #FF0000
+	.no SCOPE_MAP scope is unreachable from the grammar
+	.no theme scope is unreachable from the grammar
+	.package.json contributes a grammar
+	.package.json contributes a theme
+	.pascal.tmLanguage.json is 7-bit ASCII
+	.pascal.tmLanguage.json is CRLF (no lone LF)
+	.radcolors.js is 7-bit ASCII
+	.radcolors.js is CRLF (no lone LF)
+	.system colour $FF000005 has no RGB
+	.the LEGACY "Foreground Color" name is not read
+	.the brace-comment rule exists
+	.theme carries tokenColors
+	.theme path exists
+	.theme sets an editor background (the point of the theme path)
+@TDLPs2601aVscodeEngineCopyTest.T1VscodeEngineCopyCheck
+	.a NEW build publishes even while the previous copy is held
+	.a build directory missing its exe is repaired, not believed
+	.a changed source is copied
+	.a missing engine source yields no exe and says why
+	.a module removed upstream disappears from the copy
+	.a rule deleted upstream disappears from the copy
+	.an explicit serverPath overrides everything and makes no copy
+	.an unchanged source is not re-copied
+	.and it did NOT land on the held path
+	.and the copy now has the new content
+	.and the new copy really has the new content
+	.and the new directory has the new content
+	.and the surviving rule is still there
+	.at least 10 assertions ran (the harness executed)
+	.engine-copy-harness.js exits 0 and prints only listed checks
+	.engineUpdate=off runs the deployed engine directly
+	.first mirror reports refreshed
+	.force re-copies even when current
+	.pruning a HELD directory is survived, not thrown
+	.resolveExe returns the COPY by default -- this is the whole point
+	.the BPL and graph exe were NOT copied
+	.the DB manifest came along (it is read from beside the exe)
+	.the copied exe has the source content
+	.the copy exists and is NOT the source path
+	.the data modules came along (64-bit and modules\x86)
+	.the held directory is pruned on the NEXT activation, after the holder exits
+	.the rules tree came along
+	.the superseded directory is pruned once nothing holds it
+	.the tree-sitter runtimes came along
+	.two different builds live in DIFFERENT directories

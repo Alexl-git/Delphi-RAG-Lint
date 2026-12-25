@@ -1,0 +1,14 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV210F08ExtractInterfaceTest.DefaultNameDropsTheT
+TDLV210F08ExtractInterfaceTest.EngineRefusalTextIsShown
+TDLV210F08ExtractInterfaceTest.NoProjectDisablesApply
+TDLV210F08ExtractInterfaceTest.OneClassSpec
+TDLV210F08ExtractInterfaceTest.OutlineClassesCaretClassChecked
+TDLV210F08ExtractInterfaceTest.OwnUnitToggleAddsFlag
+TDLV210F08ExtractInterfaceTest.PlanCmdLineNamesClasses
+TDLV210F08ExtractInterfaceTest.PlanParserReadsMembersAndRefusal
+TDLV210F08ExtractInterfaceTest.PreviewRefusalIsShown
+TDLV210F08ExtractInterfaceTest.ReparentComboPassesTheFlag
+TDLV210F08ExtractInterfaceTest.SeveralClassesSpec
+TDLV210F08ExtractInterfaceTest.UncheckedMemberLeavesMembers

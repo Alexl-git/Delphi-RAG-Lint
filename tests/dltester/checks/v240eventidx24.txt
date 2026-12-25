@@ -1,0 +1,19 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240EventIdxTest.V240EventIdxCheck
+	.C1 UnusedHandler (bound nowhere) has no row
+	.C2 Btn2Click keeps exactly one row, via Btn2.OnClick
+	.F0 EVENTFIX24 fixture: index exit 0 + FIRECALL marker
+	.F1 EVENTFIX24 Clicker1Click (forward-declared component, slot called nowhere) has one dfm-event row, resolved
+	.F2 EVENTFIX24 control: Btn3Click (component class not in the index) has one dfm-event row, resolved
+	.F3 EVENTFIX24 positive control: Caller1Fire is paired with the FOnFire call at FIRECALL, by-name
+	.F4 EVENTFIX24 forward-declared form: Btn1Click and FormCreate rows are resolved
+	.P1 plain form: Btn2Click has a dfm-event row
+	.P2 code binding Tmr.OnTimer := TmrTick has an event row at CODEBIND
+	.X1 forward-declared form: Btn1Click has exactly one dfm-event row
+	.X2 forward-declared form: FormCreate has a dfm-event row
+	.X3 forward-declared component: Pinger1Ping is paired with the FOnPing call at PINGCALL
+	.index exit 0
+	.instrument: .dfm event properties parsed (>= 4)
+	.instrument: symbol_facts sees Btn1.OnClick on the forward-declared form
+	.markers

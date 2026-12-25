@@ -51,7 +51,15 @@ type
     CrossFile: Boolean;
     /// <summary>True when the queried name was the ROOT of the target .dfm (dmMain in dmMain.qryCust).</summary>
     ViaRoot: Boolean;
+    /// <summary>True for an event binding (OnClick = Button1Click): the value names a handler method, not a component.</summary>
+    IsEvent: Boolean;
   end;
+
+const
+  /// <summary>The confidence and resolution word of a .dfm row in `query find-callers`.</summary>
+  DFM_ROW_CONFIDENCE = 'dfm';
+  /// <summary>The kind of the .dfm reference that binds an event to a handler, and the mark of such a row.</summary>
+  DFM_EVENT_KIND = 'event-binding';
 
 /// <summary>Every .dfm property that names a component called pName, or names a component THROUGH a root object
 /// called pName (see the unit header).</summary>
@@ -76,6 +84,20 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DfmBindingsOf(pConn: TFDConnection; const pName: string; const pScopeFiles: TArray<string>): TArray<TDfmBinding>;
+
+/// <summary>Every .dfm event property bound to a handler called pName (OnClick = Button1Click).</summary>
+/// <param name="pConn">An open connection to a project index; only read, not owned.</param>
+/// <param name="pName">A handler name. A qualified name (TForm1.Button1Click) keeps only the forms whose root
+/// class is the segment before the method name. Case-insensitive.</param>
+/// <returns>The bindings ordered by .dfm path, line, column, with IsEvent True, TargetRoot = the form's root
+/// object name and TargetName = the handler; empty when nothing binds the name.</returns>
+/// <remarks>A binding is not a call: callers of this list it apart from the call rows.</remarks>
+function DfmEventBindingsOf(pConn: TFDConnection; const pName: string): TArray<TDfmBinding>;
+
+/// <summary>One binding as a text line: Stem.Object.Property = Value  (file:line)  [mark].</summary>
+/// <param name="pBinding">A binding of DfmBindingsOf or DfmEventBindingsOf.</param>
+/// <returns>The line, without indent.</returns>
+function DfmBindingText(const pBinding: TDfmBinding): string;
 
 /// <summary>The .dfm files a list of bindings comes from, each once, in first-seen order.</summary>
 /// <param name="pBindings">Bindings of DfmBindingsOf.</param>
@@ -251,6 +273,7 @@ begin
         B.TargetName:= LastIdentOf(Value);
         B.CrossFile:= FileId <> T.FileId;
         B.ViaRoot:= T.IsRoot;
+        B.IsEvent:= False;
         Result:= Result + [B];
       end;
       Q.Next;
@@ -258,6 +281,61 @@ begin
   finally
     Q.Free;
   end;
+end;
+
+function DfmEventBindingsOf(pConn: TFDConnection; const pName: string): TArray<TDfmBinding>;
+begin
+  Result:= nil;
+  var Parts: TArray<string>:= Trim(pName).Split([NAME_SEP]);
+  if (pConn = nil) or (Parts = nil) or not TableExists(pConn, 'dfm_objects') then Exit;
+  var Handler: string:= Parts[High(Parts)];
+  var OfClass: string:= if Length(Parts) > 1 then Parts[High(Parts) - 1] else '';
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pConn;
+    Q.SQL.Text:= 'SELECT f.path, r.start_line, r.start_col, o.name, o.class_name, p.name, r.name_text, t.name, t.class_name ' +
+      'FROM refs r JOIN files f ON f.id = r.file_id ' +
+      'LEFT JOIN dfm_properties p ON p.file_id = r.file_id AND p.start_line = r.start_line ' +
+      'LEFT JOIN dfm_objects o ON o.file_id = p.file_id AND o.ordinal = p.object_ordinal ' +
+      'LEFT JOIN dfm_objects t ON t.file_id = r.file_id AND t.parent_name = '''' ' +
+      'WHERE r.name_text = ' + SqlLit(Handler) + ' COLLATE NOCASE AND r.kind = ' + SqlLit(DFM_EVENT_KIND) +
+      ' ORDER BY f.path, r.start_line, r.start_col';
+    Q.Open;
+    while not Q.Eof do
+    begin
+      if (OfClass = '') or SameText(Q.Fields[8].AsString, OfClass) then
+      begin
+        var B: TDfmBinding:= Default(TDfmBinding);
+        B.FilePath:= Q.Fields[0].AsString;
+        B.Line:= Q.Fields[1].AsInteger;
+        B.Col:= Q.Fields[2].AsInteger;
+        B.ObjectName:= Q.Fields[3].AsString;
+        B.ObjectClass:= Q.Fields[4].AsString;
+        B.PropName:= Q.Fields[5].AsString;
+        B.ValueText:= Q.Fields[6].AsString;
+        B.TargetDfm:= B.FilePath;
+        B.TargetRoot:= Q.Fields[7].AsString;
+        B.TargetName:= B.ValueText;
+        B.IsEvent:= True;
+        Result:= Result + [B];
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ The mark of a binding in its text row: 'event-binding' for an event, else 'dfm'. }
+function DfmBindingMark(const pBinding: TDfmBinding): string;
+begin
+  Result:= if pBinding.IsEvent then DFM_EVENT_KIND else DFM_ROW_CONFIDENCE;
+end;
+
+function DfmBindingText(const pBinding: TDfmBinding): string;
+begin
+  Result:= Format('%s.%s.%s = %s  (%s:%d)  [%s]', [TPath.GetFileNameWithoutExtension(pBinding.FilePath), pBinding.ObjectName,
+    pBinding.PropName, pBinding.ValueText, pBinding.FilePath, pBinding.Line, DfmBindingMark(pBinding)]);
 end;
 
 function DfmBindingFiles(const pBindings: TArray<TDfmBinding>): TArray<string>;

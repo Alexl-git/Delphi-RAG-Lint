@@ -1,0 +1,214 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4as1ClosedPipeKeepsExit3Test.T1ClosedPipeCheck
+	.1. rules: exit 3 (a truncated run is not a clean one)
+	.2. --help: exit 3
+	.3. CONTROL: read to the end, rules exits 0 with a long list
+	.4. CONTROL: a missing --db still exits 2
+@TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck
+	.control.old.code.fails
+	.dpr.has.messagebox
+	.dpr.messagebox.gated
+@TDLT4as1DuplicateGlobalDeclLibraryTierTest.T1DupLibTierCheck
+	.  ... anchored in UsesA.pas
+	.  ... it counts 2 project units
+	.  ... names library unit LibUnitA and the masking site
+	.  ... severity warning
+	.  ... with NO library wording
+	.CMaxThings (UsesA uses LibUnitA): REPORTED
+	.CProjOnly (Dup1+Dup2, not in library): reported exactly as today
+	.CProjOnly still reported
+	.CScoped (uses Suffixed vs library Scope.Suffixed): REPORTED by unit-scope suffix
+	.Frob (Three1+Three2+library): the stronger 3-declaration message
+	.Frob: the project tier STILL reports the project duplicate (unchanged)
+	.GLibOnly (ImplUse uses LibUnitB in IMPLEMENTATION): REPORTED
+	.TWidget (NoUse does NOT use LibUnitA): SILENT -- the uses-filter
+	.library index exits 0
+	.lint-all --json parses
+	.no CMaxThings/GLibOnly/CScoped finding without the fixture library
+	.no finding mentions a library unit the file does not use
+	.project index exits 0
+	.project-only lint-all parses
+@TDLT4as1ForOverOrdinalTypeExecutesTest.T1ForOrdinalCheck
+	.a plainly may-unassigned local IS reported (rule is on)
+	.a straight-line element write is not reported (pre-existing)
+	.array written only in for G := Low(TGrade) to High(TGrade) is NOT reported
+	.array written only in for I := Low(ADyn) to High(ADyn) IS still reported
+@TDLT4as1FrameworkMemberScopeGuardTest.T1FrameworkScopeCheck
+	.Enabled resolves to the FMX TTimer
+	.Enabled resolves to the VCL TTimer
+	.Enabled still resolves to the VCL TTimer
+	.VCL project fixture indexed
+	.library fixture indexed (both TTimer declarations)
+@TDLT4as1HandlerVarSymbolTest.T1HandlerVarCheck
+	.RunShadow handler E: unit-qualified type kept
+	.RunShadow routine var E: Integer (control)
+	.RunTwo handler 1: EConvertError, lines 21-24 clause
+	.RunTwo handler 2: Exception
+	.`on Exception do` (RunBare) adds no local_var
+	.control: ordinary locals S still emitted (3)
+	.four local_var rows named E (3 handlers + 1 routine var)
+	.handler clause ranges do not overlap
+	.index exits 0
+@TDLT4as1ImpactAllProjectsTest.T1ImpactAllCheck
+	.A1 project A counts callers
+	.A2 project B counts callers (a second DB was really asked)
+	.A3 A lists its implementor
+	.A4 B lists its implementor
+	.A5 B does not list A's implementor (each DB answers for itself)
+	.C1 C, never built, is a not-indexed row
+	.C2 ... naming its database and the command that indexes it
+	.C3 BAD, a junk file, is an unreadable row with a reason
+	.C4 complete=false while a section did not answer
+	.D1 D cannot see the target: declared=false, no levels
+	.D2 ... and its own Ping is counted as by-name, not added
+	.J1 --all-projects answers JSON with sections[]
+	.J2 exit 0: the target was found
+	.L1 the library row carries no caller keys at all (authority rule)
+	.L2 declarations come from the DBs that hold the unit
+	.M1 the library answers the declaration
+	.M2 the library's own LibCaller is not counted
+	.M3 project A, which sees it through the library, counts its caller
+	.M4 ... and finds its implementor by the interface name, tagged by-name
+	.M5 B, which never names ILibThing, has no implementor
+	.N1 a symbol nowhere: exit 1, found=false
+	.P1 every section current: complete=true
+	.P2 ... and C, now built, answers with its implementor
+	.P3 text: no INCOMPLETE and no NOT INDEXED
+	.R1 --all-projects with --db is refused, exit 2
+	.R2 without the flag: one DB, no sections key
+	.R3 depth 0 returns nothing, exit 1, as the plain verb does
+	.S1 B, edited after indexing, answers but says stale_files
+	.S2 ... which alone makes complete=false, and names the repair
+	.T1 an interface TYPE lists the implementing classes per DB
+	.U1 two sections sharing a DB are one row naming both
+	.W1 docs\wiki\Impact-Blast-Radius-symbol.md documents --all-projects
+	.W1 features\entries\impact-blast-radius-symbol.json documents --all-projects
+	.W2 docs\wiki\Impact-Blast-Radius-symbol.md does not claim it is automatic
+	.W2 features\entries\impact-blast-radius-symbol.json does not claim it is automatic
+	.X1 text names the unindexed project on its own line
+	.X2 text ends in a coverage line saying INCOMPLETE
+	.X3 text says what it cannot see
+	.X4 the unreadable row is on a line too
+	.X5 a section with nothing to say shares one line, and is still named
+	.X6 ... while a section with an answer keeps its block
+@TDLT4as1ImplementorsOutputEncodingTest.T1ImplEncodingCheck
+	.C16 [json] default (ascii) output has no UTF-8 BOM
+	.C16 [json] default output is pure 7-bit ASCII
+	.C16 [json] utf16 output is UTF-16LE (option is honoured): twice the ascii length, no BOM
+	.C16 [json] utf8 output has no BOM
+	.C16 [text] default (ascii) output has no UTF-8 BOM
+	.C16 [text] default output is pure 7-bit ASCII
+	.C16 [text] utf16 output is UTF-16LE (option is honoured): twice the ascii length, no BOM
+	.C16 [text] utf8 output has no BOM
+	.V the fixture index was built
+	.V2 POSITIVE CONTROL [json] default run wrote a report naming TWorkerAlpha
+	.V2 POSITIVE CONTROL [text] default run wrote a report naming TWorkerAlpha
+@TDLT4as1ImplicitSelfInheritedCrossUnitTest.T1InheritedCheck
+	.Desc2.pas:14 Label1 -> field Desc1.TDesc1Form.Label1
+	.Desc2.pas:15 Label1 -> field Desc1.TDesc1Form.Label1
+	.Desc2.pas:16 Label1 -> field Desc1.TDesc1Form.Label1
+	.FCount write (27)
+	.beside it, Tag write (35) is still the inherited field
+	.generic descendant: FCount read (39)
+	.inherited property: Mid read (25)
+	.local shadow: FCount read (35) -> the LOCAL
+	.local shadow: FCount write (34) -> the LOCAL
+	.nested routine: FCount read (18)
+	.nested routine: Tag write (18)
+	.no uE4Leaf ref binds to the unrelated TE4Other
+	.published field, unit-qualified heritage: Label2 read (24)
+	.two units up via implementation uses: FCount read (23)
+	.two units up: Label1 read (26)
+	.unrelated class: TE4Other.FCount write (23 of uE4Base) -> its OWN field
+@TDLT4as1InfoDbUnreadableTest.T1InfoUnreadableCheck
+	.A1 no FATAL, exit 0
+	.A2 both indexes reported
+	.A3 garbage -> unreadable, present
+	.A4 missing still -> missing
+	.B1 one index, verdict missing
+@TDLT4as1LibraryDriftExcludedRootTest.T1DriftExcludedCheck
+	.control: non-matching --exclude still MISSING
+	.control: root without --exclude is MISSING
+	.drift is clean with it excluded
+	.excluded root is named EXCLUDED
+	.excluded root is not MISSING
+	.glob exclude (case-insensitive) honoured
+	.index rootA exits 0
+	.premise: walker indexes 0 files under an excluded root
+@TDLT4as1LibraryRootSymbolTest.T1LibRootCheck
+	.C1 control: uT2LibUnit stays kind unit, parent NULL
+	.C2 control: param A keeps its routine parent LibAdd
+	.L1 T2Lib.dpr has a root symbol T2Lib (kind program, parent NULL)
+	.L2 CLibVer parented to the library root, qualified T2Lib.CLibVer
+	.L2 GLibCount parented to the library root, qualified T2Lib.GLibCount
+	.L2 LibAdd parented to the library root, qualified T2Lib.LibAdd
+	.L3 the library uses clause is recorded: uT2LibUnit, section program
+@TDLT4as1LintallCyclesSectionTest.T1CyclesSectionCheck
+	.a DISABLED rule does NOT say none detected
+	.a DISABLED rule reports NOT CHECKED
+	.a clean project says none detected, with the denominator
+	.a real cycle is NAMED in the section
+	.it does NOT claim none detected when a cycle exists
+	.the ordinary finding line SURVIVES below it
+	.the section did not leak into --format json
+	.the section is at the TOP of the report
+@TDLT4as1LintallIncContextTest.T1IncContextCheck
+	.control: standalone lint Body.inc reports line 15 (no host define)
+	.lint-all: Body.inc is scanned (empty-except found in it)
+	.lint-all: exactly ONE empty-except in Body.inc (two includers, no duplicate)
+	.lint-all: it is on Body.inc line 7 (the HOSTON branch the includers compile)
+	.lint-all: line 15 (the branch no includer compiles) is NOT reported
+	.lint-all: the banner counts the include file
+@TDLT4as1LintallNoLibWarnRedcastTest.T1NoLibWarnCheck
+	.C1 control: --library-db none says nothing
+	.C2 control: a named library says nothing
+	.C3 --quiet still warns (1.65 FIX165 item 3: the warning is in EVERY output mode)
+	.C4 --json still warns on stderr (1.65 FIX165 item 3; stderr never carries the JSON)
+	.S0 the fixture indexes
+	.W1 no library named anywhere: one warning line
+	.W2 the line says what is lost and what to do
+@TDLT4as1LintallNolibWarnFix165Test.T1NolibFix165Check
+	.--json --quiet warns
+	.--json warns
+	.--quiet warns
+	.control: --library-db none stays silent (--json --quiet)
+	.index exits 0
+	.plain run warns (baseline)
+	.the warning names what still fires (dataset-open-without-close), not that every finding is dropped
+	.unknown receiver type: dataset-open-without-close still fires without a library
+@TDLT4as1LintallOrderStableAcrossReindexTest.T1OrderStableCheck
+	.POSITIVE CONTROL: the fixture trips class-metrics in many files
+	.class-metrics findings are emitted in source order (path, line)
+	.lint-all output is byte-identical across a reindex
+@TDLT4as1LintallProgressPhasesTest.T1ProgressPhasesCheck
+	.100% appears only as the FINAL percent (or not at all)
+	.CONTROL progress lines are emitted at all
+	.a post-scan phase names itself (not just a number)
+	.at least one POST-SCAN phase reports progress
+	.fixture indexed
+	.the per-file scan never reports 100%
+	.the percent sequence never goes backwards
+@TDLT4as1Q2rulesTest.T1Q2rulesCheck
+	.CONTROL [data-clump] the positive fixture names its expectations
+	.CONTROL [speculative-generality] the positive fixture names its expectations
+	.MSG data-clump names the three parameters and the routines
+	.MSG speculative-generality names the single heir of both kinds
+	.RUN 1 [data-clump] exactly the EXPECT lines fire (positive control)
+	.RUN 1 [data-clump] severity is hint
+	.RUN 1 [speculative-generality] exactly the EXPECT lines fire (positive control)
+	.RUN 1 [speculative-generality] severity is hint
+	.RUN 2 [data-clump] plain lint-all: the rule ships OFF
+	.RUN 2 [speculative-generality] plain lint-all: the rule ships OFF
+	.RUN 3 [data-clump] --enable turns it on (same lines as --rule)
+	.RUN 3 [speculative-generality] --enable turns it on (same lines as --rule)
+	.RUN 4 [data-clump] the negative fixture stays silent
+	.RUN 4 [speculative-generality] the negative fixture stays silent
+	.RUN 5 data-clump: one estimated-repair-time line, ~15 min over 1 finding(s)
+	.RUN 5 the line is worded as an estimate, not a measurement
+	.RUN 6 no finding, no repair-time line
+	.RUN 7 speculative-generality: 2 findings x 10 min = ~20 min
+	.index clumpneg exits 0
+	.index clumppos exits 0
+	.index specneg exits 0
+	.index specpos exits 0

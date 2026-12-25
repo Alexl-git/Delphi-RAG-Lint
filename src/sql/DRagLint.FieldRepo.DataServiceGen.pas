@@ -18,6 +18,7 @@ uses
   DRagLint.FieldRepo.OrmUses,
   DRagLint.FieldRepo.OrmHeaders,
   DRagLint.FieldRepo.DomainBind,
+  DRagLint.FieldRepo.OrmStreamForm,
   DRagLint.FieldRepo.OrmGen;  // dl:unit DRagLint.FieldRepo.OrmGen accepted -- the data-service generator emits files named by the ORM generator's ORM_FILE_EXT / ORM_PAS_PREFIX; the two generators travel together
 
 /// <summary>Plans repo gen-dataservice: u&lt;T&gt;_SERVER.PAS in pServerDir and
@@ -56,7 +57,7 @@ uses
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil;
   const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil; const pTimeStampBind: string = '';  // dl:ok default-parameter@4487 -- REVIEWED 2026-12-24 SELFLZ26: trailing defaults keep the callers written before the option unchanged, as on the parameters beside it
-  const pDomainBinds: TArray<TOrmDomainBind> = nil): TArray<TOrmFileChange>;  // dl:ok default-parameter@2b8c -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
+  const pDomainBinds: TArray<TOrmDomainBind> = nil; pForm: TOrmFormOptions = []): TArray<TOrmFileChange>;  // dl:ok default-parameter@1434 -- REVIEWED 2026-12-23 v250 ORMBINDTS25: trailing defaults keep every existing caller (tests, the schema hook) unchanged; '' = the output before the option
 
 type
   /// <summary>Options of the generator verbs (repo gen-orm / update-orm / gen-dataservice /
@@ -100,6 +101,14 @@ type
     /// '&lt;DOMAIN&gt;:none' (ParseDomainBinds); gen-orm, update-orm, gen-dataservice and gen-orm-tests. nil = the saved
     /// bindings. SaveSetting saves them (gen-orm, update-orm, gen-dataservice).</summary>
     DomainBinds: TArray<string>;
+    /// <summary>2.7 ORMBIN27: the stream form of the generated units (--stream-form both|services|binary); gen-orm, update-orm,
+    /// gen-dataservice and gen-orm-tests. '' = the repository setting stream_form, else both. SaveSetting saves it.</summary>
+    StreamForm: string;
+    /// <summary>2.7 ORMBIN27: on writes the public base units that are absent (--base-units on|off); the same verbs. '' = the
+    /// repository setting base_units, else off. SaveSetting saves it.</summary>
+    BaseUnits: string;
+    /// <summary>2.7 ORMBIN27: the two values above with the settings applied; set by RunOrmGenVerb.</summary>
+    Form: TOrmFormOptions;
     /// <summary>update-orm: comma-separated ids of hand-edited regions to overwrite (--overwrite-edited), ALL = every
     /// one; '' = keep them all (1.55 UPDORM Q2).</summary>
     OverwriteEdited: string;
@@ -176,6 +185,7 @@ uses
   System.Generics.Collections,
   System.JSON,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-unit names (ORM_SERVER/CLIENT_BASE_UNIT) are one source the ORM generator and this unit share
+  DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmAdopt,
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun,
@@ -323,7 +333,7 @@ end;
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@71cd, data-clump@0574 -- REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind; 2.6 + pDomainBinds, 10 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one; REVIEWED 2026-12-24 SELFLZ26: the entry points of the generator verbs share the trailing optional arguments of the command line
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver;
   const pSearchDirs: TArray<string>; pSkipped: TStrings; const pTimeStampBind: string;
-  const pDomainBinds: TArray<TOrmDomainBind>): TArray<TOrmFileChange>;
+  const pDomainBinds: TArray<TOrmDomainBind>; pForm: TOrmFormOptions): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
@@ -338,12 +348,16 @@ begin
   Gen.UnitResolver:= pResolver;
   { 2.5 ORMENUMTYPED25: region 8 checks the byte of an explicit-ordinal enumeration (MSCTYPES.PAS beside / above the code folder) }
   Gen.EnumSource:= OrmEnumSourceFile(pSearchDirs + [pServerDir]);
+  Gen.Form:= pForm;
+  { 2.7 ORMBIN27: the public base has no pipe client and no Spring4D registration }
+  var PublicBase: Boolean:= ofoPublicBase in pForm;
   PasText:= TStringList.Create;
   DIText:= TStringList.Create;
   DIText2:= TStringList.Create;
   DITextClient:= TStringList.Create;
   DIText2Client:= TStringList.Create;
   try
+    CheckOrmFormBase(pSearchDirs + [pServerDir, pClientDir], pForm);
     Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     Tables:= if Length(pTables) = 0 then Gen.TableNames else pTables;
     GenerateDIServerObjectStart(DIText);
@@ -358,20 +372,33 @@ begin
       Gen.GenerateNewServerObject(T, PasText);
       L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT), PasText));
       AddServerRegistration(DIText, DIText2, TblName);
+      if PublicBase then
+        Continue;
       PasText.Clear;
       Gen.GenerateNewClientObject(T, PasText);
       L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + TblName + '_CLIENT' + ORM_FILE_EXT), PasText));
       DIText2Client.Add(Format('  // %s: TDataService_%s_CLIENT.Create(APipe, ALogger)', [TblName, TblName]));
     end;
-    FinishServerDI(DIText, DIText2);
-    FinishClientDI(DITextClient, DIText2Client);
-    MarkDIUnits(DIText, DITextClient);
-    L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + DI_UNIT_SERVER + ORM_FILE_EXT), DIText));
-    L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + DI_UNIT_CLIENT + ORM_FILE_EXT), DITextClient));
+    if PublicBase then
+    begin
+      PlanPublicUnits(ORM_PUBLIC_SERVICE_UNITS, [pServerDir] + pSearchDirs, L, pSkipped);
+      { those of the row classes: gen-orm has written them as a rule }
+      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pServerDir] + pSearchDirs, L, nil);
+    end
+    else
+    begin
+      FinishServerDI(DIText, DIText2);
+      FinishClientDI(DITextClient, DIText2Client);
+      MarkDIUnits(DIText, DITextClient);
+      L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + DI_UNIT_SERVER + ORM_FILE_EXT), DIText));
+      L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + DI_UNIT_CLIENT + ORM_FILE_EXT), DITextClient));
+    end;
     { v159 ORMGEN2 S4: the base classes the thin services derive from (ORM3 keeps them in COMMON); v160 ORMGEN3
       item 7 (Q160-8 A): only when absent from the target folder and from the search path }
     for var Server: Boolean in [True, False] do
     begin
+      if PublicBase and not Server then
+        Continue;
       var BaseUnit: string:= if Server then ORM_SERVER_BASE_UNIT else ORM_CLIENT_BASE_UNIT;
       var Target: string:= if Server then pServerDir else pClientDir;
       var Where: string:= BaseUnitWhere(BaseUnit, if Server then ORM_SERVER_BASE_CLASS else ORM_CLIENT_BASE_CLASS,
@@ -386,6 +413,8 @@ begin
       Gen.GenerateBaseUnit(Server, PasText);
       L.Add(OrmPlanFile(TPath.Combine(Target, BaseUnit + ORM_FILE_EXT), PasText));
     end;
+    if ofoBinaryServices in pForm then
+      PlanFieldHelperUnit([pServerDir] + pSearchDirs, pResolver, L);
     Result:= L.ToArray;
   finally
     DIText2Client.Free;
@@ -415,7 +444,7 @@ begin
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
           Exit;
-        pPlan:= PlanGenOrm(pConn, pOptions.CodeDir, pTables, nil, pOptions.Resolver, pSkipped, pBinds);
+        pPlan:= PlanGenOrm(pConn, pOptions.CodeDir, pTables, nil, pOptions.Resolver, pSkipped, pBinds, pOptions.Form);
       end;
     SUB_UPDATE_ORM:
       begin
@@ -423,7 +452,7 @@ begin
           Exit;
         pPlan:= PlanUpdateOrm(pConn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, pTables, pSkipped, pOptions.SaveForm,
           pOptions.OverwriteEdited.ToUpper.Replace(' ', '').Split([','], TStringSplitOptions.ExcludeEmpty), pOptions.Ask,
-          pOptions.Resolver, pOptions.TimeStampBind, pBinds);
+          pOptions.Resolver, pOptions.TimeStampBind, pBinds, pOptions.Form);
         { v240 ORMGEN24: without an index the run only adds the units its regions call; say once that nothing was removed }
         if not Assigned(pOptions.Resolver) and not pOptions.Json then
         begin
@@ -434,10 +463,12 @@ begin
     SUB_GEN_DATASERVICE:
       begin
         if not (RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut) and
-          RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut)) then
+          ((ofoPublicBase in pOptions.Form) or RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut))) then
           Exit;
         pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
-          [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind, pBinds);
+          [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind, pBinds, pOptions.Form);
+        if (ofoPublicBase in pOptions.Form) and not pOptions.Json then
+          pOut.Add('--base-units on: no _CLIENT unit and no Spring4D registration unit are written; the public base units hold no pipe client');
       end;
     SUB_UPGRADE_HEADERS:
       begin
@@ -453,7 +484,7 @@ begin
         { 1.66 ORMT2-C (ORM redo T11): one DUnitX round-trip test unit per table }
         if not RequireDir(pOptions.TestsDir, '--tests-dir', pOptions.Sub, pOut) then
           Exit;
-        pPlan:= PlanGenOrmTests(pConn, pOptions.TestsDir, pTables, pSkipped, pBinds);
+        pPlan:= PlanGenOrmTests(pConn, pOptions.TestsDir, pTables, pSkipped, pBinds, pOptions.Form);
       end;
   else
     pOut.Add(Format('repo %s: unknown generator sub-verb', [pOptions.Sub]));
@@ -496,6 +527,8 @@ begin
       begin
         for S in C.Regions do
           pOut.Add('  region ' + S + ' line(s) of the body differ');
+        for S in C.FormChanges do
+          pOut.Add('  stream form: ' + S);
         for S in C.UsesChanges do
           pOut.Add('  ' + S);
         for S in C.CallerFixes do
@@ -586,6 +619,46 @@ begin
     Result:= '';
 end;
 
+{ 2.7 ORMBIN27: the options of the run: what the command line leaves out comes from the repository settings. An explicit form other
+  than binary turns the stored base units off for this run }
+procedure ApplyFormSettings(pConn: TFDConnection; var pOptions: TOrmVerbOptions);
+var
+  Named: Boolean;
+begin
+  Named:= (pOptions.StreamForm <> '') and not SameText(pOptions.StreamForm, ORM_STREAM_FORM_BINARY);
+  if (pOptions.BaseUnits = '') and not Named then
+    pOptions.BaseUnits:= GetRepoMeta(pConn, ORM_BASE_UNITS_META_KEY);
+  if pOptions.StreamForm = '' then
+    pOptions.StreamForm:= GetRepoMeta(pConn, ORM_STREAM_FORM_META_KEY);
+  pOptions.Form:= OrmFormOptions(pOptions.StreamForm, pOptions.BaseUnits);
+  { the units of a new project: there is no older form of region 9 to keep, and the current one stores a time stamp without a value
+    as NULL, where the legacy one ends in an error }
+  if ofoPublicBase in pOptions.Form then
+    pOptions.SaveForm:= osfCurrent;
+end;
+
+{ 2.7 ORMBIN27: --save writes the two options the run was given; the default values clear the settings. Base units on keep the
+  binary form with them, so that turning them off later does not bring Writer / Reader back }
+procedure SaveFormSettings(pRw: TFDConnection; const pOptions: TOrmVerbOptions; pOut: TStrings);
+
+  procedure Store(const pKey, pValue, pDefault: string);
+  begin
+    if pValue = '' then
+      Exit;
+    var Cleared: Boolean:= SameText(pValue, pDefault);
+    SetRepoMeta(pRw, pKey, if Cleared then '' else pValue.ToLower);
+    if not pOptions.Json then
+      pOut.Add(if Cleared then Format('repository setting %s cleared', [pKey]) else Format('repository setting %s = %s', [pKey, pValue.ToLower]));
+  end;
+
+begin
+  var StreamForm: string:= pOptions.StreamForm;
+  if (StreamForm = '') and SameText(pOptions.BaseUnits, ORM_BASE_UNITS_ON) then
+    StreamForm:= ORM_STREAM_FORM_BINARY;
+  Store(ORM_STREAM_FORM_META_KEY, StreamForm, ORM_STREAM_FORM_BOTH);
+  Store(ORM_BASE_UNITS_META_KEY, pOptions.BaseUnits, ORM_BASE_UNITS_OFF);
+end;
+
 { 2.6 ORMBIND26: --save stores what the run was given -- the timestamp routine (update-orm, gen-dataservice) and the domain
   bindings -- through its own read-write connection (the run's connection is read-only) }
 procedure SaveSettings(const pOptions: TOrmVerbOptions; const pBinds: TArray<TOrmDomainBind>; pOut: TStrings);
@@ -597,6 +670,7 @@ begin
     if (pOptions.TimeStampBind <> '') and MatchText(pOptions.Sub, ['update-orm', 'gen-dataservice']) then
       SaveTimeStampSetting(Rw, pOptions, pOut);
     SaveDomainBinds(Rw, pBinds);
+    SaveFormSettings(Rw, pOptions, pOut);
   finally
     Rw.Free;
   end;
@@ -649,6 +723,7 @@ begin
           { 2.6 ORMBIND26: the domain bindings of the run on top of the saved ones, checked before anything is planned }
           if MatchText(Opts.Sub, ['gen-orm', 'update-orm', 'gen-dataservice', 'gen-orm-tests']) then
           begin
+            ApplyFormSettings(Conn, Opts);
             Binds:= ParseDomainBinds(Opts.DomainBinds);
             var InForce: TArray<TOrmDomainBind>:= CheckDomainBinds(Conn, Binds, ActiveTimeStampBind(Conn, Opts));
             if not Opts.Json then

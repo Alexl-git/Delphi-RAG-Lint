@@ -62,13 +62,16 @@ type
     /// <param name="pPreprocessJs">Full path where preprocess.js must exist.</param>
     /// <returns>Empty when usable, else the reasons.</returns>
     class function OracleWhy(pNodeFound: Boolean; const pPreprocessJs: string): string;
-    /// <summary>FAILS the running test when the oracle is unusable (an absent oracle is never a pass).</summary>
+    /// <summary>Ends the running test when the oracle is unusable: as a SKIP with the reason, or as a failure when the caller named the oracle.</summary>
     /// <param name="pNodeFound">True when node.exe was found on PATH.</param>
     /// <param name="pPreprocessJs">Full path where preprocess.js must exist.</param>
-    /// <exception cref="ETestFailure">The oracle is absent.</exception>
-    class procedure RequireOracleAt(pNodeFound: Boolean; const pPreprocessJs: string);
-    /// <summary>RequireOracleAt for this checkout (node on PATH, tests\preprocess\oracle\preprocessor\preprocess.js).</summary>
-    /// <exception cref="ETestFailure">The oracle is absent.</exception>
+    /// <param name="pNamed">The folder the caller asked for (DRAGLINT_PP_ORACLE); '' = none.</param>
+    /// <exception cref="ETestPass">Unusable and none named; DLT.RunLogger books the test as skipped, not passed.</exception>
+    /// <exception cref="ETestFailure">Unusable although pNamed names one.</exception>
+    class procedure RequireOracleAt(pNodeFound: Boolean; const pPreprocessJs, pNamed: string);
+    /// <summary>RequireOracleAt for this checkout: node on PATH, DRAGLINT_PP_ORACLE or tests\preprocess\oracle\preprocessor.</summary>
+    /// <exception cref="ETestPass">No oracle here, a skip.</exception>
+    /// <exception cref="ETestFailure">DRAGLINT_PP_ORACLE names no usable oracle.</exception>
     class procedure RequireOracle;
     /// <summary>Renders a fixture through the JS oracle (lib\render.js).</summary>
     /// <param name="pFile">Absolute fixture path.</param>
@@ -143,12 +146,15 @@ end;
 
 const
   ORACLE_JS = 'tests\preprocess\oracle\preprocessor\preprocess.js';
+  ORACLE_ENV = 'DRAGLINT_PP_ORACLE';
+  { battery-inputs.tsv finds these skips by this text (its marker column) }
+  ORACLE_SKIP = 'preprocessor oracle not here';
 
 /// Path where preprocess.js must exist: env DRAGLINT_PP_ORACLE (a folder; no fallback when set, so a
 /// bad value fails closed) else the in-repo copy. lib\render.js reads the same env.
 function OracleJs: string;
 begin
-  var Dir: string:= GetEnvironmentVariable('DRAGLINT_PP_ORACLE');
+  var Dir: string:= GetEnvironmentVariable(ORACLE_ENV);
   if Dir <> '' then
     Result:= TPath.Combine(Dir, 'preprocess.js')
   else
@@ -176,16 +182,18 @@ begin
   Result:= pWhy = '';
 end;
 
-class procedure TMisc.RequireOracleAt(pNodeFound: Boolean; const pPreprocessJs: string);
+class procedure TMisc.RequireOracleAt(pNodeFound: Boolean; const pPreprocessJs, pNamed: string);
 begin
   var Why: string:= OracleWhy(pNodeFound, pPreprocessJs);
-  if Why <> '' then
-    Assert.Fail('ORACLE ABSENT (a skipped comparison is not a passed one): ' + Why);
+  if Why = '' then Exit;
+  if pNamed <> '' then
+    Assert.Fail(ORACLE_ENV + '=' + pNamed + ' names no usable oracle: ' + Why);
+  Assert.Pass('SKIP: ' + ORACLE_SKIP + ' -- not compared: ' + Why + '; set ' + ORACLE_ENV + ' (INSTALL.md, "the preprocessor oracle")');
 end;
 
 class procedure TMisc.RequireOracle;
 begin
-  RequireOracleAt(FileSearch('node.exe', GetEnvironmentVariable('PATH')) <> '', OracleJs);
+  RequireOracleAt(FileSearch('node.exe', GetEnvironmentVariable('PATH')) <> '', OracleJs, GetEnvironmentVariable(ORACLE_ENV));
 end;
 
 class function TMisc.Oracle(const pFile: string; const pExtra: array of string; const pWork: string): string;

@@ -1,0 +1,230 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s11V165X18BareFieldModeTest.T1X18Check
+	.X18 line 32 FCount = readwrite
+	.X18 line 33 FX = write
+	.X18 line 34 FFlag = read
+	.X18 line 36 FTotal = var
+	.X18 line 37 FX = addr
+	.X18 line 38 FTotal = readwrite
+	.X18 line 39 FCount = write
+	.X18 line 40 FFlag = read
+	.X18 line 42 Count = write
+	.X18 line 65 FArr = ?
+	.X18 query answers
+	.negative line 35 b stays NULL
+	.negative line 37 p stays NULL
+	.negative line 39 Self stays NULL
+	.negative line 47 FX stays NULL
+	.negative line 54 FCount stays NULL
+@TDLT3s11VirtualNeverOverriddenTest.T1VnoCheck
+	.ON by default (1.67 DEFAULTS167): no config, no --rule -> same two findings as the config run (8, 11)
+	.fix: reindexed fixed file no longer fires
+	.fix: result is byte-identical to expected\uV.fixed.pas
+	.fix: second run leaves the bytes unchanged
+	.index exits 0
+	.negative: overridden DrawB, abstract DrawC and virtual constructor silent
+	.positive: DrawA flagged (line 8)
+	.positive: DrawD (dynamic) flagged (line 11)
+	.severity is hint
+@TDLT3s11VmPolishGuardTest.T1VmPolishCheck
+	.P1 text dfm indexed
+	.P1b diagnostic names only the binary file
+	.P2 binary dfm yields no object rows
+	.V-A binary-DFM diagnostic appears
+	.V-A no "parse error" for the binary dfm
+	.V-A2 bare TPF0 dfm: binary diagnostic names uTpfForm.dfm
+	.V-A2 bare TPF0 dfm: no parse error
+	.V-B stderr has no "FTS5 probe: AVAILABLE"
+	.lint <binary.dfm> does not raise
+	.lint-all control: still reports/finishes on the text dfm + pas (non-empty output)
+	.lint-all over the fixture DB does not raise
+@TDLT3s11VscodeExtensionContractTest.T1ContractCheck
+	.CloseAction / ErrorAction are imported (undefined enums would silently no-op)
+	.CloseAction.Restart is actually returned somewhere
+	.an errorHandler is passed in the client options
+	.changing dragLint.fullRules restarts the server (a running server keeps its old argv)
+	.dragLint.fullRules defaults to true (the old default was none)
+	.dragLint.fullRules is contributed as a boolean
+	.empty dragLint.databases entries are filtered before becoming --db args
+	.every contributed command is registered (else "command not found" in the palette)
+	.every registered command is contributed (else it is unreachable from the palette)
+	.extension.js registers at least one command
+	.lib/serverargs.js exists and extension.js uses it
+	.lock root package version == package.json version
+	.lock top-level version == package.json version (regen: npm install --package-lock-only)
+	.package-lock.json exists
+	.package.json contributes at least one command
+	.the restart budget exceeds the stock 5-crash policy
+	.the restart command specifically is present on both sides
+	.vscode-languageclient is a declared dependency
+@TDLT3s11WalBatchThresholdGuardTest.T1WalCheck
+	.A a walk raises wal_autocheckpoint, as SQLite reports it
+	.B first walk exits 0
+	.C the WAL was folded into the main file
+	.D the rows are there
+	.E a re-parse over existing rows commits
+	.F still three files
+@TDLT3s11WarmAndWatchReleaseTest.T1WarmWatchCheck
+	.W0 CONTROL: the held warm is alive and wrote its marker
+	.W1 shutdown (--db filter of --all) lists the warm and exits 0
+	.W1b ... and labels it warm-rule-cache, not lsp
+	.W2 ... and the warm process is gone
+	.W3 CONTROL: the stand-in stale warm is alive before the index
+	.W4 index --project stops the stale warm of its database
+	.W5 ... and the index exits 0
+	.W6 CONTROL: the watch finished its first tick and is running
+	.W7 a second index of the watched database exits 0 (not 2)
+	.W8 the watch runs another tick afterwards and is still alive
+@TDLT3s11WatchScopeResetTest.T1WatchCheck
+	.P1 a one-shot run over one changed file is SCOPED
+	.W0 no tick fails a file write with "cannot commit transaction - SQL statements in progress"
+	.W1 tick 1 (new DB) runs the WHOLE-DB pass
+	.W2 that tick runs the SCOPED pass over 1 changed file
+	.W3 and does not repeat tick 1's new-database reason
+	.W4 an idle tick (nothing parsed) skips the calls pass
+	.W5 an idle tick reports its OWN skipped count, not a running total
+	.the edit was picked up by a later tick
+	.the first tick finished
+@TDLT3s11WholeDbReasonPruneTest.T1PruneCheck
+	.R1a the prune happened (4 files removed)
+	.R1b the share reason fired
+	.R1c it names 4 removed
+	.R1d it does not count them as written/changed
+	.R2 1 written: 0 new, 1 changed; 3 removed
+	.R3 rewrote more than one file in three (4 written: 0 new, 4 changed
+@TDLT3s11WikiBlocksTest.T1WikiCheck
+	.CONTROL: --no-docs suppresses the wiki section
+	.CONTROL: a resolved symbol whose phrase matches no alias gets NO ## Wiki
+	.CONTROL: a symbol with no topic gets no indicator
+	.CONTROL: an auto fence landed inside a wiki-carrying <remarks>
+	.CONTROL: an unmatched, unresolvable phrase exits 1
+	.CONTROL: hand-written remarks prose SURVIVES the strip
+	.CONTROL: the rewriter really did modify the file
+	.a broken fixture exits 1
+	.a bundle for a non-identifier phrase carries a ## Wiki section
+	.a class-qualified SeeCode entry resolves to a file:line
+	.a clean fixture exits 0
+	.a phrase CONTAINING an alias also finds it (matching runs both ways)
+	.after two rewrites --check still passes
+	.aliases survived the parse
+	.an ALIAS finds the topic
+	.an unmatched term exits 1, so a caller can branch on it
+	.and carries both problems
+	.and emits valid JSON on stdout
+	.and hands over the SeeCode symbols, which is the actual pointer
+	.and it SAYS how many topics it searched
+	.and it exits 1 -- the symbol genuinely was not found
+	.and it reports a NON-ZERO topic count
+	.and its own summary still renders
+	.and names the topic
+	.and nothing in the clean fixture is MISSING
+	.and resolved=false with the topic named for a phrase
+	.and says no symbol matched
+	.and still 7-bit ASCII
+	.and still sees the same number of topics
+	.and that bundle resolved normally (exit 0)
+	.and the entry that DOES resolve is not reported
+	.and the generated facts did NOT leak into its body
+	.first document --apply exits 0
+	.hover exits 0
+	.it NAMES the unresolvable SeeCode entry
+	.it also catches the alias colliding with another topic name
+	.it names the topic
+	.no mode is a usage error (exit 2)
+	.nor is the Aliases: line
+	.pass 1: every dl:wiki line is byte-identical
+	.pass 2: still byte-identical (the pass a one-shot check would miss)
+	.second document --apply exits 0
+	.the JSON bundle reports resolved=true for a real symbol
+	.the JSON form reports ok=false
+	.the SAME alias through `query --name` still finds NOTHING
+	.the TYPE-ATTACHED block was found
+	.the UNIT-LEVEL block was found
+	.the body kept BOTH of its lines
+	.the closing </remarks> did NOT leak into the body
+	.the fixture has dl:wiki lines to preserve
+	.the indicator is in the popup's clickable "- X -> Q - line N" shape
+	.the reported line is the dl:wiki HEADER line
+	.the rewritten file is still CRLF throughout
+	.the topic BODY is NOT rendered
+	.the topic survived two rewrites
+	.the type block is owned by the CLASS
+	.the unit block is owned by the UNIT symbol, not a type
+	.the unresolved qname is REPORTED, not silently empty
+	.two modes at once is a usage error (exit 2)
+	.wiki --list exits 0
+@TDLT3s11WiringTest.T1WiringCheck
+	.DFM: TfrmWire.Button1Click event handler
+	.DI: ImcSTATIONS implemented by TmcSTATIONS
+	.DI: lifetime singleton
+	.DI: nested-generic interface binding
+	.DI: resolve-site captured
+	.DI: singleton-per-thread lifetime
+	.DI: unresolved RegisterInstance flagged
+	.MCP: get_wiring returns TmcSTATIONS
+@TDLT3s11WithHidingRuleTest.T1HidingCheck
+	.D2 --rule narrows: only the named rule is reported
+	.D2 --rule with-hides-outer-symbol reaches the cross-store BRIDGE finding
+	.D2 --rule with-hides-outer-symbol reports the LOCAL finding
+	.D2 a DIFFERENT --rule does not report it
+	.INNER-ONLY: a name only the inner layer has is SILENT
+	.LOCAL: a routine local hidden by the with-target is reported
+	.MULTI-ITEM and NESTED both report Width
+	.NO COLLISION: a member with no outer twin is SILENT
+	.POSITIVE CONTROL: the no-library run still linted the file
+	.POSITIVE CONTROL: the off run still produced other findings
+	.POSITIVE CONTROL: the run that proves those silences is not empty
+	.SELF: TWhDerivedForm.Width (inherited) is found as the hidden side
+	.TOBJECT FLOOR: Refresh/Free-class members do not fire
+	.UNRESOLVABLE target -> SILENT even with a colliding local
+	.WITH --library-db: the cross-store ancestor is reached
+	.WITHOUT it: the same file, same index, degrades to SILENT
+	.a disabling config reports nothing
+	.and it is a warning
+	.and it names the winning layer type
+	.and it names what is hidden
+	.and its sibling routine stays SILENT
+	.and the hidden side is named as the outer layer
+	.and the message names the enclosing class
+	.the winner is the INNER layer (the panel), not the cell
+@TDLT3s11WithSelfPropTest.T1WithSelfCheck
+	.app indexed with the library
+	.app indexed without a library
+	.control, library: SiteDone/OwnProp binds
+	.control, library: SiteSelf/OwnProp binds
+	.control, library: SiteTarget/TargetProp binds
+	.control, no library: SiteDone/OwnProp binds
+	.control, no library: SiteSelf/OwnProp binds
+	.control, no library: SiteTarget/TargetProp binds
+	.library cannot prove it: SiteFloor/Dispatch stays unbound
+	.library cannot prove it: SiteHelper/HelperCall stays unbound
+	.library cannot prove it: SiteHidden/ShadowProp stays unbound
+	.library cannot prove it: SiteHiddenRoot/RootShadow stays unbound
+	.library cannot prove it: SiteLeaves/OwnProp stays unbound
+	.library cannot prove it: SiteProjHelper/ProjHelperCall stays unbound
+	.library cannot prove it: SiteTwice/TwiceCall stays unbound
+	.library cannot prove it: SiteUnknown/OwnProp stays unbound
+	.library fixture indexed
+	.library: SiteCall/OwnCall binds TMyForm.OwnCall
+	.library: SiteField/FOwnField binds TMyForm.FOwnField
+	.library: SiteLayer/CompleteProp binds TCompleteTarget.CompleteProp
+	.library: SiteRead/OwnProp binds TMyForm.GetOwnProp
+	.library: SiteReceiver/Go binds TGoer.Go
+	.library: SiteWrite/OwnProp binds TMyForm.SetOwnProp
+	.no library: SiteCall/OwnCall stays unbound
+	.no library: SiteField/FOwnField stays unbound
+	.no library: SiteLayer/CompleteProp stays unbound
+	.no library: SiteRead/OwnProp stays unbound
+	.no library: SiteReceiver/Go stays unbound
+	.no library: SiteWrite/OwnProp stays unbound
+	.shape: rows came back keyed by site/name
+@TDLT3s11WitnessFlagTieringTest.T1WitnessCheck
+	.a DEFINITE unassigned read is reported
+	.a non-witness may-unassigned read is reported
+	.and it STAYS an error (tiering never touches the must arm)
+	.and it STAYS at warning
+	.and its message NAMES the flag, so the pairing can be checked
+	.the PLAIN may-case does NOT say POSSIBLE
+	.the witness-flag read is STILL REPORTED (not suppressed)
+	.the witness-flag read says POSSIBLE, at warning

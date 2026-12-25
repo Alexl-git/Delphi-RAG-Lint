@@ -1,0 +1,357 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT5bs1AssertSideEffectTest.T1AssertSideEffectCheck
+	.c0 OFF by default
+	.c0b run 1 is real (findings overall)
+	.c1 exactly five findings
+	.c2 Pop with p0
+	.c3 Bump with s
+	.c4 NextId with g
+	.c5 wrapped message argument
+	.c5b parenless call
+	.c6 witness names GNext
+	.c7 controls silent
+@TDLT5bs1AstF1OperandsTest.T1AstF1Check
+	.concat-in-loop has a trigger and a control in the fixture
+	.concat-in-loop with the table: only the TRIGGER-CONCAT lines remain
+	.concat-in-loop without the table: today, the CONTROL-CONCAT lines are reported too
+	.dataset-open has a trigger and a control in the fixture
+	.dataset-open with the table: only the TRIGGER-DSOPEN lines
+	.dataset-open without an index: today, the CONTROL lines are reported too
+	.dataset-open without the table: today, the CONTROL lines are reported too
+	.exhaustive-enum-case fires on exactly the TRIGGER-ENUM lines
+	.exhaustive-enum-case has a trigger and a control in the fixture
+	.float-equality-comparison fires on exactly the TRIGGER-FLOAT lines
+	.float-equality-comparison has a trigger and a control in the fixture
+	.freeandnil-on-interface fires on exactly the TRIGGER-FANI lines
+	.freeandnil-on-interface has a trigger and a control in the fixture
+	.interface-object-mixing has a trigger and a control in the fixture
+	.interface-object-mixing with the table: only the TRIGGER-MIX line
+	.interface-object-mixing without the table: today, the CONTROL line is reported too
+	.length-zero-compare fires on exactly the TRIGGER-LENZ lines
+	.length-zero-compare has a trigger and a control in the fixture
+	.lossy-cast fires on exactly the TRIGGER-LOSSY lines
+	.lossy-cast has a trigger and a control in the fixture
+	.mutable-global-variable has a trigger and a control in the fixture
+	.mutable-global-variable with no section attribution (enclosing_symbol_id NULL): today, the CONTROL line is reported too
+	.mutable-global-variable with the index: only the TRIGGER-GLOB lines
+	.nativeint-truncation fires on exactly the TRIGGER-NINT lines
+	.nativeint-truncation has a trigger and a control in the fixture
+	.no index: exhaustive-enum-case answers no TRIGGER line
+	.no index: float-equality-comparison answers no TRIGGER line
+	.no index: freeandnil-on-interface answers no TRIGGER line
+	.no index: length-zero-compare answers no TRIGGER line
+	.no index: lossy-cast answers no TRIGGER line
+	.no index: nativeint-truncation answers no TRIGGER line
+	.no index: win64-pointer-cast answers no TRIGGER line
+	.no ref_types table: exhaustive-enum-case answers no TRIGGER line
+	.no ref_types table: float-equality-comparison answers no TRIGGER line
+	.no ref_types table: freeandnil-on-interface answers no TRIGGER line
+	.no ref_types table: length-zero-compare answers no TRIGGER line
+	.no ref_types table: lossy-cast answers no TRIGGER line
+	.no ref_types table: nativeint-truncation answers no TRIGGER line
+	.no ref_types table: string-equality-comparison answers no TRIGGER line
+	.no ref_types table: win64-pointer-cast answers no TRIGGER line
+	.string-equality-comparison fires on exactly the TRIGGER-STREQ lines
+	.string-equality-comparison has a trigger and a control in the fixture
+	.the control DB really has no ref_types
+	.the fixture DB has the ref_types table
+	.today's logic stands with the table: TODAY-FLOAT still fires
+	.today's logic stands without an index: TODAY-FLOAT still fires
+	.today's logic stands without the table: TODAY-FLOAT still fires
+	.win64-pointer-cast fires on exactly the TRIGGER-W64 lines
+	.win64-pointer-cast has a trigger and a control in the fixture
+TDLT5bs1ChartsTestsTest.BuildSucceeds
+TDLT5bs1ChartsTestsTest.RunnerExitCodeZero
+TDLT5bs1ChartsTestsTest.SummaryHasPassesAndNoFailures
+@TDLT5bs1CycleEdgeInIncludeTest.T1CycleEdgeInIncludeCheck
+	.CONTROL fire: circular-uses sees the 3 groups
+	.CONTROL inline: a uses cycle exists (circular-uses fires)
+	.CONTROL outside: a uses cycle exists (circular-uses fires)
+	.D: anchored at the {$I} line of the host
+	.D: exactly 1 finding on IncDA.pas
+	.D: members and fields are not listed
+	.D: names the symbol, its kind, the include line and the user
+	.S: shared include = 1 finding per host
+	.S: the message adds "also included by" the other host
+	.U: anchored at the {$I} line of the host
+	.U: exactly 1 finding on IncUA.pas
+	.U: names host, target, include and the group
+	.U: says drag-lint never edits an include and points at cycles --plan
+	.control (inline): 0 findings
+	.control (outside): 0 findings
+	.control d: --disable = 0
+	.control e: the dl:ok on the {$I} line suppresses the finding
+	.control e: the marker is neither unused nor stale
+	.control e: the same pair WITHOUT the marker fires (the marker is what silenced it)
+	.fire: all hints
+	.fire: exactly 4 findings (U + D + 2 for the shared include)
+	.index fire exits 0
+	.index inline exits 0
+	.index marked exits 0
+	.index outside exits 0
+	.index unmarked exits 0
+	.lint <file> --rule: the same U finding
+	.plain lint-all: the rule ships ON
+@TDLT5bs1DatamoduleFormGlobalTest.T1DatamoduleFormGlobalCheck
+	.RUN 1 exactly the TRIGGER lines fire in the data module
+	.RUN 1 nothing fires outside the data module (CONTROL-NOTMODULE)
+	.RUN 1 the message counts both references of MainForm
+	.RUN 1 without the library: that form is unknown and silent
+	.RUN 2 plain lint-all: the rule ships ON (1.52) and fires the RUN 1 lines
+	.RUN 3 no TDataModule in the unit: the same reads are silent
+	.RUN 4 with the library: the form on a library base class fires
+@TDLT5bs1DeadCodeTypesTest.T1DeadCodeTypesCheck
+	.default-encoding-io fixture has an ALWAYS line and a CONTROL line
+	.default-encoding-io lint <file> --db with facts: ALWAYS + ORACLE-ONLY
+	.default-encoding-io lint <file>, no index: as before (ALWAYS + SILENCED)
+	.default-encoding-io lint-all with facts: ALWAYS + ORACLE-ONLY
+	.default-encoding-io lint-all, ref_types dropped: as before (ALWAYS + SILENCED)
+	.exception-constructed-but-not-raised fixture has an ALWAYS line and a CONTROL line
+	.exception-constructed-but-not-raised lint <file> --db with facts: ALWAYS + ORACLE-ONLY
+	.exception-constructed-but-not-raised lint <file>, no index: as before (ALWAYS + SILENCED)
+	.exception-constructed-but-not-raised lint-all with facts: ALWAYS + ORACLE-ONLY
+	.exception-constructed-but-not-raised lint-all, ref_types dropped: as before (ALWAYS + SILENCED)
+	.message-chain fixture has an ALWAYS line and a CONTROL line
+	.message-chain lint <file> --db with facts: ALWAYS + ORACLE-ONLY
+	.message-chain lint <file>, no index: as before (ALWAYS + SILENCED)
+	.message-chain lint-all with facts: ALWAYS + ORACLE-ONLY
+	.message-chain lint-all, ref_types dropped: as before (ALWAYS + SILENCED)
+	.the control DB really has no ref_types
+	.the fixture DB has ref_types rows
+@TDLT5bs1DisallowedF1Test.T1DisallowedF1Check
+	.fixture has triggers and controls
+	.no --db: textual answer as today
+	.no ref_types (index older than 1.44): the binding still silences Obj.Sleep, RECV is not added
+	.no ref_types and no bound refs: textual answer as today
+	.the control DB really has no ref_types
+	.with the index: exactly the TRIGGER lines fire (Obj.Sleep and Mine.LoadFromFile silent)
+@TDLT5bs1EffectRulesTest.T1EffectRulesCheck
+	.effect-free-in-loop-invariant
+	.property-getter-with-effect
+	.side-effect-in-short-circuit
+	.side-effect-in-short-circuit OFF by default and run 1 is real
+	.ui-access-in-thread-transitive
+@TDLT5bs1EnumHelperSeparateUnitsTest.T1EnumHelperSeparateUnitsCheck
+	.BARE lint-all (no config/disable) FIRES enum-helper-separate-units (ON by default at runtime)
+	.BARE lint-project (no config/disable/--rule) FIRES enum-helper-separate-units (ON by default at runtime)
+	.catalog: enum-helper-separate-units is ON by default (default_enabled=true)
+	.catalog: enum-helper-separate-units is registered
+	.lint-all: cross-unit fixture FIRES enum-helper-separate-units
+	.lint-all: exactly 1 finding total (genuine pair only, no FP duplicate)
+	.lint-all: genuine TMode/TModeHelper pair still FIRES (identity match preserved)
+	.lint-all: message names the enum type (TMode)
+	.lint-all: message names the enum unit (Mode)
+	.lint-all: message names the helper type (TModeHelper)
+	.lint-all: message names the helper unit (ModeHelperUnit)
+	.lint-all: same-unit fixture -> NO enum-helper-separate-units finding
+	.lint-all: unrelated ModeUnrelated.pas TMode produces NO finding (symbol-id match kills the FP)
+	.lint-project: cross-unit fixture FIRES enum-helper-separate-units
+	.lint-project: exactly 1 finding total (genuine pair only, no FP duplicate)
+	.lint-project: same-unit fixture -> NO enum-helper-separate-units finding
+	.lint-project: unrelated ModeUnrelated.pas TMode produces NO finding
+@TDLT5bs1EnumOrdinalPersistedTest.T1EnumOrdinalPersistedCheck
+	.CONTROL-NOSINK stays silent
+	.CONTROL-PINNED stays silent
+	.CONTROL-SPLIT stays silent
+	.TRIGGER-COMMENT a commented-out "= N" is no pin (2 of 3)
+	.TRIGGER-IN TKindIn (cast-in, FieldByName sink)
+	.TRIGGER-OUT TKindOut (Ord -> WriteBuffer, 3 of 3 implicit)
+	.fixture spells the pinned list
+	.index exits 0
+	.run 1 exactly 3 findings
+	.run 1 is not vacuous (lint-all returned findings)
+	.run 2 FieldByName still drives TKindIn
+	.run 2 WriteBuffer removed -> TKindComment silent
+	.run 2 WriteBuffer removed -> TKindOut silent
+	.run 3 unpinned TKindPinned now fires (3 of 3)
+	.sink table is tracked in rules\
+	.sink table names WriteBuffer (control is meaningful)
+@TDLT5bs1EnumTypeMarkerTest.T1EnumTypeMarkerCheck
+	.fixture spells the marker
+	.index exits 0
+	.run 1 Ord(M) = 2 silenced by the type marker in another unit
+	.run 1 TMarkedCmd(1) silenced by the type marker in another unit
+	.run 1 positive control: TFreeCmd(1) fires
+	.run 2 type marker is NOT reported unused by a file-scoped run
+	.run 3 lint-all: TFreeCmd(1) fires
+	.run 3 lint-all: TMarkedCmd casts silent
+	.run 3 lint-all: type marker NOT reported unused
+	.run 4 marker removed -> Ord(M) = 2 fires
+	.run 4 marker removed -> TMarkedCmd(1) fires
+@TDLT5bs1ExitCodeTestsTest.T1ExitCodeCheck
+	.absent: default 0 preserved
+	.absent: default 1 preserved
+	.fail-on error: has error -> 1
+	.fail-on error: only warning -> 0
+	.fail-on info: empty -> 0
+	.fail-on info: info -> 1
+	.fail-on unknown: warning -> 1
+	.fail-on warning: only info -> 0
+	.fail-on warning: warning -> 1
+	.none: errors -> 0
+	.suppressed-only: --enable makes the rule fire
+	.suppressed-only: --enable run exits 1
+	.suppressed-only: bare run exits 0
+	.suppressed-only: bare run prints 0 finding(s)
+	.survivors-derived default: all-suppressed raw findings -> 0 (fixed contract)
+@TDLT5bs1FinalizationAfterDependencyTest.T1FinalizationAfterDependencyCheck
+	.RUN 1 exactly the TRIGGER line fires
+	.RUN 1 it fires in uFadSecond, on GFirst
+	.RUN 2 plain lint-all: the rule ships ON
+	.RUN 3 the other .dpr order: uFadFirst now fires on GSecond
+	.RUN 3 the other .dpr order: uFadSecond is silent
+@TDLT5bs1GlobalSetInInitializationNeverFreedTest.T1GlobalSetInInitializationNeverFreedCheck
+	.RUN 1 exactly the TRIGGER lines fire
+	.RUN 1 the message names the variable and the class
+	.RUN 2 plain lint-all: the rule ships ON
+	.RUN 3 freed in a finalization: GLeaked goes
+	.RUN 3 the other three stay
+@TDLT5bs1HeavyInitializationPropertyTest.T1HeavyInitializationPropertyCheck
+	.RUN 0 the index binds Name to the library property (write, section write, read)
+	.RUN 1 a quiet setter and field accessors: silent
+	.RUN 1 a read runs the quiet getter: silent
+	.RUN 1 a routine the section calls assigns the property: fires at the call, naming the setter path
+	.RUN 1 a setter calling its own class's Reset is not file I/O: silent
+	.RUN 1 the section assigns the property: fires at that line
+	.RUN 1 two findings in all
+	.RUN 2 control: with the library slot empty nothing fires
+@TDLT5bs1HeavyInitializationTest.T1HeavyInitializationCheck
+	.RUN 0 without a library index the library call is silent
+	.RUN 1 a quiet library routine stays silent
+	.RUN 1 nothing fires in uHiLight
+	.RUN 1 the chain fires at the section call, as registry, naming the routine
+	.RUN 1 the direct read fires at its line, as file system
+	.RUN 1 the library walk fires at the section call, as registry, naming the library routine
+	.RUN 1 three findings, one per heavy section
+	.RUN 2 plain lint-all: the rule ships ON
+	.RUN 3 the section stops calling: the chain finding goes
+	.RUN 4 a library method called on a variable fires at the section call, naming the library routine
+	.RUN 4 a member of a heavy library type fires by its owner type
+	.RUN 4 a quiet library routine still stays silent
+	.RUN 4 control: without the library index both stay silent
+	.RUN 4 five findings in all
+@TDLT5bs1HeritageM1Test.T1HeritageM1Check
+	.ancestry: IChild ancestors include IBase (cross-unit iface parent)
+	.ancestry: TBase edge resolved to a class symbol
+	.ancestry: TChild ancestors include IBase (implemented iface)
+	.ancestry: TChild ancestors include TBase
+	.ancestry: TChild ancestors include TGrand (transitive, cross-unit)
+	.ancestry: TChild descends TGrand (class chain)
+	.ancestry: TChild implements IBase (interface)
+	.ancestry: TChild not descended from TUnrelated
+	.ancestry: TGrand has no ancestors
+	.heritage: IFoo heritage = "IBar"
+	.heritage: TFoo heritage = "TBar, IBaz"
+	.heritage: TGen heritage verbatim
+	.heritage: TLone heritage empty
+	.heritage: TQual heritage verbatim
+	.typeaware: float-equality fires on alias-to-Double (line 30)
+	.typeaware: freeandnil SUPPRESSED on I-prefix class (line 32)
+	.typeaware: freeandnil fires on non-I-prefix interface (line 31)
+	.typeaware: string-equality NOT on integer = (line 18)
+	.typeaware: string-equality fires on string = (line 19)
+	.typecat: Boolean -> boolean
+	.typecat: Char -> char
+	.typecat: Double -> float
+	.typecat: IFoo -> interface
+	.typecat: Integer -> ordinal
+	.typecat: PChar -> pointer
+	.typecat: Pointer -> pointer
+	.typecat: Single -> float
+	.typecat: TColor -> enum
+	.typecat: TFoo -> class
+	.typecat: TMyAlias -> float (alias->alias->float)
+	.typecat: TMyFloat -> float (alias->intrinsic)
+	.typecat: TNoSuchType -> unknown
+	.typecat: string -> string
+	.virtctor: does NOT fire on non-virtual VPlain (line 24)
+	.virtctor: fires on inherited virtual VVirt (line 23)
+@TDLT5bs1IncludeFalsePositivesTest.T1IncludeFalsePositivesCheck
+	.M3 control: UnC (uses UnA, references nothing) is still flagged
+	.M3: UnB (references TUnRec from the include of UnA) is not flagged
+	.M4 control: a fragment included in a uses clause AND as code still reports both rules
+	.M4 control: a real syntax error in an include used as code still reports both rules
+	.M4 index control: a fragment also included as code keeps its DIAG parse error
+	.M4 index control: an include used as code keeps its DIAG parse error
+	.M4 index: no DIAG parse error for a uses-fragment include
+	.M4 index: the fragment counts 0 errors on its progress line
+	.M4 index: the fragment progress line was printed (shape)
+	.M4 lint <file> control: a fragment also included as code still reports both rules
+	.M4 lint <file> control: an include used as code still reports both rules
+	.M4 lint <file>: a uses-fragment include reports no parser-error / syntax-error
+	.M4: a uses-fragment include reports no parser-error / syntax-error
+	.order (agreement): lint-all reports that fragment too
+	.order (shape): fragordboth walks the uses host before the code host
+	.order (shape): fragorder walks the fragment before its host
+	.order control: an include walked before its CODE host keeps its DIAG parse error
+	.order: ... and counts 0 errors on its progress line
+	.order: a fragment a LATER host includes as code keeps its DIAG parse error
+	.order: a fragment walked before its host has no DIAG parse error
+@TDLT5bs1PipelineTestsTest.T1PipelineTestsCheck
+	.baseline suppresses known finding
+	.disable removes exactly one finding
+	.disabled rule drops finding
+	.fail-on error => 0 (only warning)
+	.fail-on none => 0
+	.fail-on warning => 1
+	.lint-all --json stdout has no scanning banner
+	.lint-all --json stdout parses with no preamble
+	.lint-all --json stdout starts at the array
+	.lint-all banner is still printed (text mode)
+	.sarif carries a CERT taxonomy and a relationship for used-before-assignment (EXP33-C)
+	.sarif has used-before-assignment
+	.sarif parses
+	.sarif version 2.1.0
+	.severity bump => fail-on error trips
+	.summary line parses in both runs
+	.un-disabled run still has it
+@TDLT5bs1ReceiverTypeTextTest.T1ReceiverTypeTextCheck
+	.A CONTROL: external_target NULL for ALL rows
+	.A: N1 receiver_type_text = 'TAppDup'
+	.A: N2 receiver_type_text = ''
+	.A: N3 receiver_type_text = 'TLibStream'
+	.A: P1 receiver_type_text = 'TLibStream'
+	.A: P2 receiver_type_text = 'TLibStream.Defs'
+	.A: P3 receiver_type_text = 'TAppStream'
+	.A: P4 receiver_type_text = 'TAppStream'
+	.A: P5 receiver_type_text = ''
+	.A: P6 receiver_type_text = ''
+	.A: P7 receiver_type_text = 'TAppStream'
+	.A: P8 receiver_type_text = 'ELibError'
+	.A: P9 receiver_type_text = ''
+	.A: app index built
+	.A: stats line shows no-store
+	.B CONTROL: P2 is NOT TOtherLib.Add
+	.B: --resolve-only twice is idempotent
+	.B: N1 external_target = ''
+	.B: N1 receiver_type_text = 'TAppDup'
+	.B: N2 external_target = ''
+	.B: N2 receiver_type_text = ''
+	.B: N3 external_target = ''
+	.B: N3 receiver_type_text = 'TLibStream'
+	.B: P1 external_target = 'xt_lib.TLibStream.Read'
+	.B: P1 receiver_type_text = 'TLibStream'
+	.B: P2 external_target = 'xt_lib.TLibDefs.Add'
+	.B: P2 receiver_type_text = 'TLibStream.Defs'
+	.B: P3 external_target = 'xt_lib.TLibBase.Pos'
+	.B: P3 receiver_type_text = 'TAppStream'
+	.B: P4 external_target = ''
+	.B: P4 receiver_type_text = 'TAppStream'
+	.B: P5 external_target = 'xt_lib.TLibEnc.GetBytes'
+	.B: P5 receiver_type_text = 'TLibEnc.UTF8'
+	.B: P6 external_target = 'xt_lib.TLibBase.Base'
+	.B: P6 receiver_type_text = 'TLibBase'
+	.B: P7 external_target = ''
+	.B: P7 receiver_type_text = 'TAppStream'
+	.B: P8 external_target = 'xt_lib.TLibBase.Base'
+	.B: P8 receiver_type_text = 'ELibError'
+	.B: P9 external_target = 'xt_lib.LibFormat'
+	.B: P9 receiver_type_text = ''
+	.B: app index built with --library-db
+	.B: local call_edges identical to part A (a library never changes a local edge)
+	.B: schema_meta.external_stores names the library db
+	.library index built
+@TDLT5bs1ThresholdTest.T1ThresholdCheck
+	.ok1 default thresholds: no too-many-parameters finding
+	.ok2 config lowering to 3: finding appears

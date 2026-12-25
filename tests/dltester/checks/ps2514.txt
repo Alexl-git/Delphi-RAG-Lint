@@ -1,0 +1,42 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLPs2514CastBindTest.TPs2514CastBindCheck
+	.E1  S := TEdit(FControls[i]).Text: Vcl.StdCtrls.TEdit.Text
+	.E2  case arm TEdit(FControls[i]).Text := S: Vcl.StdCtrls.TEdit.Text
+	.E3  TCheckBox(FArr[i]).Checked := True: Vcl.StdCtrls.TCheckBox.Checked
+	.N0  DB resolved without a library: E1-E3 carry no external target (negative control)
+	.N1  ... and rename --plan decides them by the cast type (RENAME B01), not by a binding
+	.P1  rename --plan uC.TMine.Text: proved, no receiver-untyped refusal
+	.V the fixture index was built
+@TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck
+	.case3 negative_ordinal: applied result (--tostring case) compiles (dcc64)
+	.case8 gate: RoundTripSimple.dpr compiles
+	.case8 gate: applied simple.pas compiles standalone (dcc64)
+	.case8 gate: round-trip asserter exits 0 (ALL asserts passed)
+	.case9 placement: applied result compiles (dcc64)
+	.create-enum-helper apply result compiles (dcc64)
+	.has_impl_uses gate: RoundTripImplUses.dpr compiles (no E2029)
+	.has_impl_uses gate: applied unit compiles standalone (dcc64)
+	.has_impl_uses gate: round-trip asserter exits 0 (ALL asserts passed)
+	.multiline-default gate: RoundTripMultiLine.dpr compiles
+	.multiline-default gate: applied result compiles (dcc64)
+	.multiline-default gate: round-trip asserter exits 0 (ALL asserts passed)
+	.ordinals-default gate: RoundTripOrdinalsDefault.dpr compiles
+	.ordinals-default gate: applied result compiles (dcc64)
+	.ordinals-default gate: round-trip asserter exits 0 (ALL asserts passed)
+@TDLPs2514GenericBindTest.TPs2514GenericBindCheck
+	.G1  FBinders.Add (field TList<TBinder>): System.Generics.Collections.TList.Add
+	.G1  receiver_type_text stays the leaf TList
+	.G2  LBinders.Add (local TList<TBinder>): System.Generics.Collections.TList.Add
+	.G4  FDict.Add: System.Generics.Collections.TDictionary.Add (positive control)
+	.V the fixture index was built
+@TDLPs2514LspCodeActionTest.TPs2514LspCodeActionCheck
+	.E1 the server answers an LSP initialize handshake
+	.E2 it advertises codeActionProvider
+	.E3 a drag-lint diagnostic yields a CodeAction with a WorkspaceEdit
+	.E4 a diagnostic from another source yields NO action
+@TDLPs2514TextIndexTest.TPs2514TextIndexCheck
+	.fts5_spike: --selftest-fts5 exits 0 (FTS5 + trigram available)
+	.schema_v10: table string_fts exists
+	.schema_v10: table string_fts_tri exists
+	.schema_v10: table string_literals exists

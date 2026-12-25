@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV220d09SplitVerbTest.AddDprCreateFormFollowsEveryCreate
+TDLV220d09SplitVerbTest.ApplyWritesThroughTheGate
+TDLV220d09SplitVerbTest.BrokenProjectIsRefusedNothingWritten
+TDLV220d09SplitVerbTest.McpPreviewToolIsPlanOnly
+TDLV220d09SplitVerbTest.PlanJsonCarriesTheHash
+TDLV220d09SplitVerbTest.PreviewIsADocumentAndWritesNothing
+TDLV220d09SplitVerbTest.RefusalsExitTwoAndWriteNothing
+TDLV220d09SplitVerbTest.UsageErrorsExitTwo

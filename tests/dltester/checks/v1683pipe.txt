@@ -1,0 +1,23 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV1683PipeLhTypes.LhTypesCheck
+	.exception-escapes-thread has a trigger and a control in the fixture
+	.exception-escapes-thread with no index answers as today
+	.exception-escapes-thread with ref_types dropped answers as today
+	.exception-escapes-thread with the index fires exactly on the TRIGGER lines
+	.network-client-without-timeout has a trigger and a control in the fixture
+	.network-client-without-timeout with no index answers as today
+	.network-client-without-timeout with ref_types dropped answers as today
+	.network-client-without-timeout with the index fires exactly on the TRIGGER lines
+	.the control DB really has no ref_types
+	.wait-while-holding-lock has a trigger and a control in the fixture
+	.wait-while-holding-lock with no index answers as today
+	.wait-while-holding-lock with ref_types dropped answers as today
+	.wait-while-holding-lock with the index fires exactly on the TRIGGER lines
+@TDLV1683PipeStageStall.StageStallCheck
+	.S1 a standing counter, not armed: reason line, exit 0, same rows
+	.S2 a standing counter, armed: STALLED, exit 8, and --resolve-only restores the rows
+	.S3 NO FALSE KILL: a moving counter over the limit runs to exit 0
+	.S4 a standing counter, armed, RAM critical: LOW MEMORY, exit 9, at a quarter of the limit
+	.S5 NO FALSE KILL: a moving counter short of RAM says so and runs to exit 0
+	.S6 the flag is accepted and a short hold is not stopped

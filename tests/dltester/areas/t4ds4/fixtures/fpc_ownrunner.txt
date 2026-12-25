@@ -62,6 +62,7 @@ form-autocreate-and-manual	tests\dltester\areas\t4cs5\DLT.T4cs5.V151DfmaFormRule
 foreign-form-control-access	tests\dltester\areas\t4cs5\DLT.T4cs5.V151DfmaFormRules.pas
 random-without-randomize	tests\dltester\areas\t4bs4\DLT.T4bs4.RtlCollRandomWithoutRandomize.pas
 doc-placeholder	tests\dltester\areas\t4ds6\DLT.T4ds6.V152Docpol.pas
+doc-cref-unresolved	tests\dltester\areas\v270docsite27\DLT.V270docsite27.Cref.pas
 doc-malformed-summary	tests\dltester\areas\t4ds6\DLT.T4ds6.V152Docpol.pas
 rule-skipped-budget	tests\dltester\areas\t3s6\DLT.T3s6.V152Budget.pas
 member-could-be-private	tests\dltester\areas\t4cs6\DLT.T4cs6.Atlb.pas
@@ -300,6 +301,8 @@ param-type-mismatch	tests\dltester\areas\v220lsps5\DLT.V220lsps5.TypedRules.pas
 nullable-read-as-value	tests\dltester\areas\v220lsps3\DLT.V220lsps3.TypedSchema.pas
 schema-precision-loss	tests\dltester\areas\v220lsps2\DLT.V220lsps2.PrecisionLoss.pas
 nil-test-does-not-leave	tests\dltester\areas\v230nilnoleave23\DLT.V230nilnoleave23.Rules.pas
+dfm-invalid-property-value	tests\dltester\areas\v270dfmvalue27\DLT.V270dfmvalue27.DfmLoad.pas
+dfm-class-not-component	tests\dltester\areas\v270dfmvalue27\DLT.V270dfmvalue27.DfmLoad.pas
 bare-reraise-outside-handler	tests\dltester\areas\v260newrule261\DLT.V260newrule261.Rules.pas
 equals-overload-not-override	tests\dltester\areas\v260newrule261\DLT.V260newrule261.Rules.pas
 screen-cursor-not-restored	tests\dltester\areas\v230cursor23\DLT.V230cursor23.CursorRestore.pas
@@ -311,3 +314,12 @@ for-reversed-bounds	tests\dltester\areas\v230forreverse23\DLT.V230forreverse23.R
 lock-on-shared-object	tests\dltester\areas\v260newrule263\DLT.V260newrule263.Rules.pas
 fixed-array-counter-unchecked	tests\dltester\areas\v240idxevid24\DLT.V240idxevid24.Evidence.pas
 createprocess-unquoted-path	tests\dltester\areas\v260newrule264\DLT.V260newrule264.Rules.pas
+user-input-inside-transaction	tests\dltester\areas\v270newrule27b\DLT.V270newrule27b.Rules.pas
+ui-handler-reaches-blocking-wait	tests\dltester\areas\v270newrule27b\DLT.V270newrule27b.Rules.pas
+nil-then-used	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
+property-reads-other-field	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
+bare-free-in-finally	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
+member-hides-ancestor-member	tests\dltester\areas\v270newrule27c\DLT.V270newrule27c.Rules.pas
+field-written-never-read	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
+reset-misses-field	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas
+override-changes-default-param	tests\dltester\areas\v270newrulea\DLT.V270newrulea.Rules.pas

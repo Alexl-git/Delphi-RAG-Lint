@@ -31,7 +31,9 @@ for example a database key read through `AsLargeInt`). The message says which si
 
 Silent when: the source is a constant or an enum value; the value is cast (`Integer(I64)`), masked or computed
 (`I64 and $FF`, `A + B`); the routine is overloaded; the assignment is inside `with`; the types are not both integer types of known
-width (floats, subranges, unknown types); or the line already carries an imported compiler finding. Needs an index with `ref_types`.
+width (floats, subranges, unknown types); the line already carries an imported compiler finding; or the count or index of a `System.Generics.Collections`
+container (`Count`, `IndexOf`, `LastIndexOf`, `Add`: NativeInt since Delphi 12) goes into an Integer (2.7; a Word or Cardinal
+target is still reported). Needs an index with `ref_types`.
 
 ## abstract-method-not-overridden (warning, bug-patterns)
 

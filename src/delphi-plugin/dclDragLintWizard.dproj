@@ -137,6 +137,7 @@
         <DCCReference Include="DragLint.Plugin.DbResolver.pas"/>
         <DCCReference Include="DragLint.Plugin.Theme.pas"/>
         <DCCReference Include="DragLint.Plugin.ThemeHook.pas"/>
+        <DCCReference Include="DragLint.Plugin.Dialogs.pas"/>
         <DCCReference Include="DragLint.Plugin.Updates.pas"/>
         <DCCReference Include="DragLint.Plugin.Diagnose.pas"/>
         <DCCReference Include="DragLint.Plugin.AboutForm.pas"/>
@@ -166,6 +167,7 @@
         <DCCReference Include="DragLint.Plugin.StatusBar.pas"/>
         <DCCReference Include="DragLint.Plugin.GraphWindow.pas"/>
         <DCCReference Include="DragLint.Plugin.ChartHost.pas"/>
+        <DCCReference Include="DragLint.Plugin.ChartView.pas"/>
         <DCCReference Include="DragLint.Plugin.ChartFrame.pas">
             <Form>DragLintChartFrame</Form>
             <FormType>dfm</FormType>

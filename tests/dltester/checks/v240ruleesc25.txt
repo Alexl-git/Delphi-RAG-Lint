@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV240Ruleesc25Test.DoubledBackslashIsSilent
+TDLV240Ruleesc25Test.InheritedBareStillFiresOnlyOnTheBareForm
+TDLV240Ruleesc25Test.LoaderPrintsRuleLoadWarnForTheDeadRuleOnly
+TDLV240Ruleesc25Test.ShippedRulesAreClean
+TDLV240Ruleesc25Test.StringIndexBaseFiresOnShortStringType
+TDLV240Ruleesc25Test.SwallowedEscapeIsReportedWithLineAndName
+TDLV240Ruleesc25Test.UncompilableRegexIsReportedOnlyInRegexPredicates
+TDLV240Ruleesc25Test.ValidEscapesAndCommentsAreSilent

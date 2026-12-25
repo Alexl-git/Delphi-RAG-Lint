@@ -146,6 +146,14 @@ listed for `AssignI` only, and only when no scanned file declares an `AssignI`; 
 refusals: they do not change the exit code, and nothing edits these files. `--json` has them in `hand_code`, and the number of sets left
 unchanged in `summary.unit_sets_not_written`.
 
+**Fields Initialize does not set (2.7).** Units of the old template set only the columns with a default in `Initialize`; an object that is
+used again then keeps the old value of the others. `update-orm` writes a line for every column when it generates region 3. When it leaves
+the method as it is (region 3 holds hand code, or the unit set of the table is left unchanged), it names each field that has no value there:
+
+`hand code <u unit>(<line>): Initialize of TmcORDERS does not set fNOTE, fMEMO: an object that is used again keeps the old value there; ...`
+
+Hand code before or behind region 3 counts, so a field set there is not listed. A `u<T>.PAS` whose table is not in the repository is not read.
+
 ### Exit codes of update-orm (2.6)
 
 | code | meaning |
@@ -268,6 +276,90 @@ such as `, //OldTypes,`, does not count); the run
 lists `skipped <file>: regions 18 / 19 not inserted: <why>` (not a REFUSED, the exit code is unchanged).
 Field order is wire format: a column added, removed or renamed changes it -- deploy SERVER and CLIENT together.
 
+### One stream form, no MStreams: `--stream-form` (2.7)
+
+A generated class can write itself in two ways: with the MStreams methods `Writer` / `Reader` (regions 10 / 11) and in
+the binary form with `BinWrite` / `BinRead` (regions 18 / 19). `--stream-form` says which of them the units have. It is
+an option of `gen-orm`, `update-orm`, `gen-dataservice` and `gen-orm-tests`:
+
+| value | row classes `u<T>` | `u<T>_CLIENT`, `uMicClientDataService` | `u<T>_SERVER` |
+|---|---|---|---|
+| `both` (default) | `Writer` / `Reader` and the binary form | `Writer` / `Reader` | helper routines of `MStreams` |
+| `services` | unchanged | `WriteTo` / `ReadFrom` with `msfBinary` | helper routines of `uMicFieldHelpers` |
+| `binary` | the binary form only | as `services` | as `services` |
+
+With `binary` no unit names `MStreams`, `TABZMemoryStream` or `uMicStreamFields`; a stream column has the type
+`TMemoryStream`. `uMicFieldHelpers` (`NewName`, `Get1Byte`, `Set1Byte`, `GetBytes`, `SetBytes`, `LoadImageField`,
+`SaveImageField`) is written once when a unit needs it and it is absent. The bytes of the binary form are the same as
+before. `--save --apply` stores the value as the repository setting `stream_form` for every later run; `both` clears it.
+
+**What `update-orm` does with an existing unit.** It removes the declaration of both methods with the documentation
+drag-lint wrote, and their bodies with regions 10 / 11. It changes the stream lines of a client unit when they are the
+generated ones. Hand code is never removed. In each of these cases the unit keeps both methods, one line of the output
+says why, and an `--apply` run ends with exit code 4:
+
+| found | in the output |
+|---|---|
+| a hand-edited region 10 or 11, or lines in it no generator writes | the `REFUSED region 10` line, then `hand code in region 10 of Writer` |
+| a statement before or behind the region, a variable of its own | the line number and the line |
+| a comment above the method or behind its declaration | the line number and the comment |
+| documentation of the method written by hand | its line number |
+| a class without `BinWrite` / `BinRead` | `the class has no BinWrite / BinRead` |
+| other stream lines in a client unit | `REFUSED stream code`, with the line numbers |
+
+Move the code to `BinWrite` / `BinRead` of a descendant or delete it, and run again. `--overwrite-edited 10,11` drops
+the text of an edited region together with the method; the other cases are not covered by it. A call of `Writer` or
+`Reader` in another unit of the given folders is listed as `hand code <file>(<line>): calls ...`. When something else in
+a unit still needs `MStreams`, the unit stays in the `uses` clause.
+
+The run stops before it writes anything when `uMicObjectBase` still declares `Writer` / `Reader` as `abstract` (a class
+without them could not be created), or when `IMicObject` has no `WriteTo` / `ReadFrom`.
+
+### A new project: `--base-units on` (2.7)
+
+The generated units derive from a few base units. `--base-units on` writes those that are absent, so the units compile
+with what Delphi comes with:
+
+| unit | what it has | written by |
+|---|---|---|
+| `uMicStreamTypes` | `TMicStreamResult`: `Ok`, `Msg` | `gen-orm` |
+| `uMicBinaryStream` | the writer and reader of the binary form | `gen-orm` |
+| `IuMicObject` | `IMicObject`, `IDataService<I>`, `IThreadStorage` | `gen-orm` |
+| `uMicObjectBase` | `TMicObjectBase<I>`: reference counting, `Modified`, `WriteTo` / `ReadFrom` | `gen-orm` |
+| `CommonExceptions`, `uMicFieldHelpers` | the exception for a missing key, the field helpers | `gen-dataservice` |
+| `iLoggingServiceP` | the log interface and `TLastErrorLog`, which keeps the last failure | `gen-dataservice` |
+| `uMicThreadStorage` | `TMicThreadStorage`: one connection with its transactions | `gen-dataservice` |
+
+They are yours: a unit that exists is never changed. The option means `--stream-form binary` and `--save-form current`
+(a time stamp without a value is stored as NULL). It writes no `_CLIENT` unit, no Spring4D registration unit and no
+design-time package, and `--client-dir` is not needed. `--save --apply` stores it as the repository setting `base_units`;
+`off` clears it.
+
+```
+drag-lint repo init --repo sample.dlrepo
+drag-lint repo seed-fb --ddl sample.sql --repo sample.dlrepo --apply
+drag-lint repo gen-orm --repo sample.dlrepo --code-dir orm --base-units on --save --apply
+drag-lint repo gen-dataservice --repo sample.dlrepo --server-dir orm --code-dir orm --apply
+```
+
+```pascal
+Storage:= TMicThreadStorage.Create(Connection);       // your TFDConnection
+Service:= TDataService_PARCEL_SERVER.Create(Storage, Log);
+Row:= TmcPARCEL.Create(nil);                          // freed with its last interface reference
+Row.PARCEL_ID:= 1;
+Row.TITLE:= 'Two books';
+if not Service.Save(Row) then
+  Writeln(Log.TakeLastError);
+Outcome:= Row.WriteTo(Stream);                        // the length of the body, then the body
+```
+
+`ReadFrom` puts the defaults into the object first and reads then. A stream that is too short or damaged gives
+`Ok = False` with the reason and leaves the defaults, never a part of a row. A value arrives as it was written, also an
+empty text in a column whose default is another one. A complete program with a value of every column type is in
+`tests\dltester\areas\v270ormbin27\fixture` (`sample.sql`, `Sample.dpr.txt`, `SampleRows.pas.txt`).
+
+A column whose name is a reserved word of Delphi (`LABEL`, `TYPE`) makes a unit that does not compile: name it
+differently.
 ### Round-trip tests: `repo gen-orm-tests` (1.66)
 
 `drag-lint repo gen-orm-tests --repo <r> --tests-dir <folder> [--table A,B] [--apply] [--no-backup]` writes one DUnitX
@@ -832,3 +924,7 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
   1.52, so the run-time `FIB$` readers of an application still need their Firebird copy.
 * `repo info` of a file that is not a repository, and every other failure, print one line on
   stderr starting with `repo <verb>:` and exit 1.
+
+## Help on the command line
+
+`dl-field-repo.exe` and `dl-field-repo-std.exe`: `--help` (`-h`, `/?`) prints the switches and `--version` the version; both exit 0 and open no window. An unknown switch, or a switch without its value, prints the reason and the help and exits 2. Without a console or redirected output the text is a message box.

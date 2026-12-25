@@ -80,7 +80,7 @@ var
   /// at wizard init, so this unit does not use Editor; nil = no jump.</summary>
   GBookmarkNavigate: TProc<string, Integer> = nil;
   /// <summary>Shows a pick list; returns the 0-based index picked or -1. Assigned by
-  /// DragLint.Plugin.Editor (DLPickFromList) at wizard init; nil = the first row.</summary>
+  /// DragLint.Plugin.Editor (IdePickFromList) at wizard init; nil = the first row.</summary>
   GBookmarkPick: TFunc<string, string, TArray<string>, Integer> = nil;
 
 implementation

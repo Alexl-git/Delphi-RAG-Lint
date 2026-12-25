@@ -1,0 +1,97 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck
+	.CONTROL: an untouched index reports verdict=current
+	.CONTROL: the four states are four DISTINCT verdicts
+	.FIXTURE INTEGRITY: the ageing write actually took
+	.POSITIVE CONTROL: mapping reparse-owed to dsOk makes half B FAIL
+	.VerdictLine keeps the three verdicts on three severities, with honest text
+	.a MISSING resolver stamp is resolve-owed, not current
+	.an index a whole extractor version behind is reparse-owed
+	.an index resolved by a NEWER engine is index-newer
+	.and it is flagged on the INDEXER
+	.and it is flagged on the RESOLVER, not the indexer
+	.the two owed states are NOT collapsed to one severity
+@TDLT220psf22fAncestryNameCollisionTest.T1AncestryNameCollisionCheck
+	.TTimer IS a TComponent, despite a record of the same name sorting first
+	.TTimer is NOT a descendant of an absent ancestor
+	.a name that is ONLY a record is still not a TComponent
+	.an entirely unknown name is not a TComponent
+	.the harness compiles (dcc64)
+	.the harness exits 0 with a summary line of 0 failed
+@TDLT220psf22fCliB16RuleListNarrowsTest.T1CliB16Check
+	.control: the union is not empty (the check can fail)
+	.list findings == union of the two single-id runs
+	.list run < 2 x the slower single-id run
+	.list run derived no --shared-db peer (no whole lint-all of a sibling -- possibly REAL -- DB)
+	.text report: circular-uses is NOT REPORTED, not "none detected"
+TDLT220psf22fH2ExecSplitTest.EscapedQuoteThenSemicolonIsKept
+TDLT220psf22fH2ExecSplitTest.SemicolonInLiteralIsKept
+TDLT220psf22fH2ExecSplitTest.SeparateStatementsStillSplit
+@TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck
+	.kind is parameter
+	.parameter hover returns a model
+	.routine hover returns a model
+	.routine kind is a method
+	.routine signature is the full one
+	.routine still lists its params
+	.signature carries the const modifier
+	.summary is the <param> text
+	.the parameter summary is NOT the routine summary
+	.the routine has a summary of its own
+@TDLT220psf22fLintPhaseBudgetTest.T1LintPhaseBudgetCheck
+	.budget: every phase <= 15 s, total <= 60 s
+	.control: a 0.0001 s threshold fails the same table
+	.the profile run printed [lint-phase] lines
+@TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck
+	.G6: H.Names().FLeaf has ONE member-access
+	.G6: the write form binds the field too
+	.bare local: Q at RhUse(Q) is TRhLeaf
+	.call-rooted: H.Names().FLeaf is TRhLeaf
+	.call-rooted: RhFree().FLeaf (no args)
+	.call-rooted: RhFree2(1, 2).FLeaf (two args)
+	.call-rooted: a dotted hop after the calls
+	.call-rooted: bare call on the implicit Self
+	.call: H.Make(1) is TRhMid
+	.chain call: H.Names().Make(2) is TRhMid
+	.control: H.Names().NoSuch has no type
+	.control: Q at its declaration has no type
+	.control: TRhOther from TRhBase is no
+	.control: Zip.Make().Zap has no type
+	.control: Zip.Zap has no type
+	.control: a with first subject cast answers
+	.control: a with first subject is not in its scope
+	.control: after the with Q is the local
+	.control: unknown type is unknown
+	.control: unrelated ancestor is no
+	.descent: TRhLeaf from TRhBase is yes
+	.descent: a type descends from itself
+	.descent: case-insensitive
+	.dotted: H.FLeaf is TRhLeaf
+	.every expression reached a node
+	.hard-cast shape: RhOne(1).FLeaf still typed
+	.no double row: G5 shape has ONE member-access
+	.no table: descent answers as with the table
+	.no table: every LEAF is -
+	.the harness compiles (dcc64)
+	.unfollowable: named ancestor is yes
+	.unfollowable: other ancestor is unknown, never no
+	.with: Self is never a with member
+	.with: T(x) that is a subject method, not a cast
+	.with: a call head on a complete subject, then a field
+	.with: a call on the subject
+	.with: a subject member wins the local
+	.with: bare member of the subject
+	.with: chain on a proved local
+	.with: complete subject without it, the local
+	.with: unknown for TRhHolder(Q)
+	.with: unknown for W03(Q)>Q
+	.with: unknown for W04(Q)>Q
+	.with: unknown for W06(H.FLeaf)>H.FLeaf
+	.with: unknown for W08(TRhLeaf(Q))>TRhLeaf(Q)
+	.with: unknown for W09(Q as TRhLeaf)>Q as TRhLeaf
+	.with: unknown for W11(TRhHolder(Q).FLeaf)>TRhHolder(Q).FLeaf
+	.with: unknown for W12(RhFree().FLeaf)>RhFree().FLeaf
+	.with: unknown for W14(TRhLeaf.Create)>TRhLeaf.Create
+	.with: unknown for W15(RhFree())>RhFree()
+	.with: unknown for W18(TRhLeaf(Q))>TRhLeaf(Q)

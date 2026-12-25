@@ -1444,7 +1444,11 @@
 # superseded: 2.5.0|f97654c86cf5325a954985733b94afeaf408a70dc1beecc814b29db8a47902d9
 # superseded: 2.5.0|70e8170354b467b99069b7dcd1fa598cf3abfb9f46324ee1dca4c81b2da44bfb
 #   2026-12-24 2.5.0 -> 2.6.0 (INT26, ONE bump for the 2.6 lanes): IDXFACTS26, ATTRCOL26, DECLAREDIF26, LINESHIFT26, KNOWN26 (parse errors at any depth, file writers); the 2.6 resolver group rides the same re-parse.
-2.6.0|3ec47f8b3a5832147ece84b015a2ca7488577812ddc5105e4d5aa595b1761329
+# superseded: 2.6.0|3ec47f8b3a5832147ece84b015a2ca7488577812ddc5105e4d5aa595b1761329
+#   2026-12-24 IDEFIX27 (same 2.6.0, re-pinned without a bump): Index.ManifestWrite only -- register-project adds a missing "indexes" / "sections" to a manifest. It writes drag-lint.json; no parse, no emitted row changes.
+# superseded: 2.6.0|d9bc39402077ce078c9bf0f5a62d4fb433609aae51798bce00119bc8c0ee002b
+#   2026-12-25 IDEFIX27 (same 2.6.0, re-pinned without a bump): Index.ManifestWrite only -- register-project writes the manifest this engine reads and adds no second section; RegisterExitCode. No parse, no emitted row changes.
+2.6.0|920153780b6ab3d6e9b3b7dc3c2c0e2460f5fae8f8526bb2c2301d2f22a90a43
 # superseded: 2.4.0|ffcd6f9056ec46037b2a33c31b9fa1afe335abfd4bb85edbf6f8c4d05bede80d
 #   2026-12-23 2.4.0 -> 2.5.0 (INT25, ONE bump for the 2.5 lanes): MISSINGDOCALIAS25, CLASSCONSTVIS25, THREADVARFLAG25, LIBNONUNIT25, DOFDEFINES26, DOFFINGERPRINT25; the 2.5 resolver group rides the same re-parse.
 # superseded: 2.3.0|7b3d5ce4bbed46762f76ebea6d4e8143101c565321ea841fe2ad6b5069654d63

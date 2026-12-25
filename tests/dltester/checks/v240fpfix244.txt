@@ -1,0 +1,13 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV240Fpfix244Test.T1V240Fpfix244Check
+	.census: a platform-library provider is not censused
+	.census: a project provider still fires (positive control)
+	.circular-uses: the 14-unit message does not name the 13th unit
+	.circular-uses: the 14-unit message is the cycle text and short
+	.circular-uses: the 14-unit message names 12 units and "and 2 more"
+	.circular-uses: the 3-unit cycle message is unchanged (all units named, no cap text)
+	.circular-uses: the 3-unit message is the cycle text
+	.fixture index built
+	.instability: Ca=0 keeps "nothing depends on it" (positive control)
+	.instability: Ca=1 does not say nothing depends on it

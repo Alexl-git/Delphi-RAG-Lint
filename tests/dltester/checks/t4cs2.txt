@@ -1,0 +1,247 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT4cs2HoverContrastTest.T1HoverContrastCheck
+	.EnsureReadable clears 4.5
+	.black-on-white = 21.00
+	.keyword-blue on dark FAILS 4.5
+	.same color = 1.00
+@TDLT4cs2HoverMultidbTest.T1HoverMultidbCheck
+	.absent symbol -> No symbol matched
+	.decoy dbs built
+	.params carry name+type
+	.return_type boolean
+	.returns mined (False)
+	.returns mined (rlines <> 0)
+	.target FIRST resolves
+	.target LAST resolves
+	.target MIDDLE resolves
+	.target db built
+@TDLT4cs2HoverReturnsTest.T1HoverReturnsCheck
+	.ExitLoop(AVal) call not mined as a return
+	.Looper: Result := ERROR_OK is mined (not AVal)
+	.bool: mined Result := S2.Length > 0
+	.bool: return_type boolean
+	.bool: returns_lines carries the Result:= source line (12)
+	.db created
+	.int: ERROR_BAD present
+	.int: ERROR_NO_USER present
+	.int: ERROR_OK dedup (1 occurrence)
+	.int: ERROR_OK present
+	.int: returns_lines are the first-seen source lines [16,17,18]
+	.md: Returns (observed) line shows the mined case
+	.md: procedure has NO Returns (observed) line
+	.params carry name+type
+	.proc: empty returns
+@TDLT4cs2ImplOnlySignatureTypeUsesTest.T1ImplOnlyCheck
+	.POSITIVE CONTROL: the genuinely unused import IS reported
+	.a unit used only in impl-only / nested signatures is NOT reported
+	.fixture param symbols unchanged (6: Param1-3, Callback, P, Q)
+	.fixture type_use refs are exactly the expected set
+	.nested routine signature at line 49 emits ONE type_use TImportedType
+	.nested routine signature at line 59 emits ONE type_use TImportedType
+	.nested routine signature at line 69 emits ONE type_use TImportedType
+	.no symbol is emitted twice
+	.the rule reported exactly the control finding and nothing else
+@TDLT4cs2IncludeHostInvalidationTest.T1IncludeHostCheck
+	.a: positive control: a no-change reindex keeps the IncA include row
+	.a: positive control: the no-change reindex re-parses nothing (every file up to date)
+	.b: after editing only the .inc, IncB.pas has the include row DefA
+	.b: and no stale IncA include row
+	.b: exactly two files re-parsed (the .inc and its host IncB.pas)
+	.setup: IncB.pas has the include row IncA
+@TDLT4cs2IncludeUsesLintTest.T1IncludeUsesLintCheck
+	.a: message suffix names the include and its line
+	.a: on HostL.pas at the {$I} line 16
+	.a: one used-unit-not-resolvable for NoSuchIncUnit
+	.b: positive control: NoSuchInlineUnit on its own line 9
+	.b: positive control: an inline row carries no suffix
+	.c: suffix names the include line 2
+	.c: unused-unit-in-uses Leaf on HostL.pas line 16
+	.d: lint IncB.pas circular-uses at the {$I} line 12
+@TDLT4cs2IncludeUsesTest.T1IncludeUsesCheck
+	.a: IncB.pas has exactly one IncA row
+	.a: include_line 12 (the {$I} in IncB.pas)
+	.a: origin_path = the .inc
+	.a: section implementation
+	.a: start_line 2 (inside the .inc)
+	.b: IncA.pas rows are inline (origin NULL, include_line NULL)
+	.b: positive control: IncA.pas has its own IncB row
+	.c: cycles prints a group naming IncA and IncB
+	.c: lint-all circular-uses names IncA and IncB
+	.d: --no-preprocess -> no include row
+	.e: include_line 8, start_line 2
+	.e: interface {$I} -> one Leaf row
+	.e: section interface
+	.f: inactive {$I} -> no Dead row
+	.includeuses indexes (exit 0)
+	.incuses indexes (exit 0)
+@TDLT4cs2IndexAllProjectTagStampTest.T1TagStampCheck
+	.P1 a folder (library) section over a stamped DB clears the stamp
+	.T1 a one-root closure section stamps the project file's name
+	.T2 after the section grows a second root, the old project's stamp is gone
+	.T3 a one-root section stamps again after being cleared
+	.V the database the manifest names exists
+	.V the folder section indexed (exit 0)
+	.V the one-root section indexed (exit 0)
+	.V the two-root section indexed (exit 0)
+@TDLT4cs2IndexKillResolveGuardTest.T1KillResolveCheck
+	.K1a the process was alive when killed in the calls pass
+	.K1b the next plain run runs the calls pass, it does not skip it
+	.K1c ... and ends row-identical to a clean index
+	.K2a the resolve-incomplete mark was restamped
+	.K2b positive control: one more plain run skips the calls pass
+	.K3 positive control: a completed run leaves no mark behind
+	.K4a the process was alive when killed in the calls pass
+	.K4b the DB-level indexer fingerprint stays end-of-run (still the old one)
+	.K4c every parsed file carries the current per-file stamp
+	.K4d the next plain run re-parses NOTHING
+	.K4e ... runs the calls pass and stamps the new fingerprint
+	.K4f ... and ends row-identical to a clean index
+	.K5a the process was alive when killed in the walk
+	.K5b positive control: a run killed in the walk does parse on the next run
+	.K5c ... and ends row-identical to a clean index
+	.K6a the process was alive when killed in the walk
+	.K6b the next plain run ends row-identical to a clean index
+	.K7a the process was alive when killed in the calls pass
+	.K7b the next plain run re-derives and ends row-identical to a clean index
+@TDLT4cs2IndexLockAllWritersTest.T1LockAllWritersCheck
+	.CONTROL: the same verb with an explicit --db runs
+	.fb-snapshot free: CONTROL no lock file left
+	.fb-snapshot free: CONTROL not refused by the lock
+	.fb-snapshot held: exit 2 + 'another index run'
+	.purge-locals free: CONTROL no lock file left
+	.purge-locals free: CONTROL not refused by the lock
+	.purge-locals held: exit 2 + 'another index run'
+	.purge-locals: config db outside its tree refused (exit 2, names the key)
+	.reconcile-project free: CONTROL no lock file left
+	.reconcile-project free: CONTROL not refused by the lock
+	.reconcile-project held: exit 2 + 'another index run'
+	.reconcile-project: config db outside its tree refused (exit 2, names the key)
+	.refresh-findings free: CONTROL no lock file left
+	.refresh-findings free: CONTROL not refused by the lock
+	.refresh-findings held: exit 2 + 'another index run'
+	.refresh-findings: config db outside its tree refused (exit 2, names the key)
+	.seed: index built
+	.the victim DB was not written
+@TDLT4cs2IndexLockDryrunPendingTest.T1LockDryrunCheck
+	.0. CONTROL: plain index exits 2 while the lock is held
+	.1. index --dry-run is not refused by the lock (exit 0)
+	.2. the dry run did not create the database
+	.3. pending delete: exit 2, says a run is finishing (not "cannot create")
+	.4. CONTROL: pending delete released in the retry window -> exit 0
+@TDLT4cs2IndexLockReleasedBeforeWarmTest.T1LockWarmCheck
+	.0. CONTROL: run A is still in its warm window during the checks
+	.1. the lock file is gone while A is still warming
+	.2. a second index on the same database exits 0 (not 2)
+	.3. CONTROL: run A ends with exit 0
+@TDLT4cs2IndexNamesNewDbTest.T1NamesNewDbCheck
+	.a: Database: line present
+	.a: names the new database
+	.b: second run (DB exists) does not say new
+	.c: explicit --db to a new file is not announced
+@TDLT4cs2IndexNonansiIdentifiersTest.T1NonansiIdentCheck
+	.index exits 0
+	.name of that row is UTF-8: BOM class
+	.name of that row is UTF-8: control TPlainAsciiuEncNoBom
+	.name of that row is UTF-8: no-BOM class
+	.name of that row is UTF-8: no-BOM method
+	.no stored symbol name holds a literal ?
+	.qualified_name stored as UTF-8: BOM class
+	.qualified_name stored as UTF-8: control TPlainAsciiuEncNoBom
+	.qualified_name stored as UTF-8: no-BOM class
+	.qualified_name stored as UTF-8: no-BOM method
+	.query --name finds BOM class by its real spelling (exact)
+	.query --name finds control TPlainAsciiuEncBom by its real spelling (exact)
+	.query --name finds no-BOM class by its real spelling (exact)
+@TDLT4cs2IndexNonansiPathTest.T1NonansiPathCheck
+	.files.path stored as the real UTF-8 path
+	.index exits 0
+	.no files.path holds a literal ?
+	.outline --in <non-ANSI path> lists TPathProbe
+	.query --name TAsciiProbe finds the ASCII-path class
+	.query --name TPathProbe finds the class in the non-ANSI unit
+	.reindex keeps ONE files row (no duplicate)
+	.reindex keeps the same file id
+	.second index exits 0
+@TDLT4cs2IndexParseErrorsSummaryTest.T1ParseErrorsCheck
+	.A clean fixture: parse-errors=0 (field present)
+	.A summary line found
+	.B broken fixture sanity: parser reported a parse error diagnostic
+	.B broken fixture: parse-errors=1
+	.B field order kept: committed= precedes the timing bracket
+@TDLT4cs2IndexPpConstsTest.T1PpConstsCheck
+	.Declared(): same-file const, library type, unknown name -> DECL_YES
+	.EXT-E4 control: NOSUCHNAME hint does NOT say typed constant
+	.EXT-E4: TYPED_C modifiers carry typed
+	.EXT-E4: TYPED_C signature unchanged (Integer = 3)
+	.EXT-E4: hint names LIB_TYPED as a typed constant
+	.EXT-E4: hint names TYPED_C as a typed constant
+	.EXT-E4: library LIB_TYPED modifiers carry typed
+	.EXT-E4: library true const LIB_BASE has no typed modifier
+	.EXT-E4: pp-unresolved-if fires on the LIBRARY typed const LIB_TYPED (line 70)
+	.EXT-E4: true const DEBUG2 has no typed modifier
+	.EXT-E4: true const DEBUG2 signature unchanged (Integer = 3)
+	.EXT-E4: typed const from a LIBRARY unit is not a true constant -> LTYPED_NO
+	.const declared only in an inactive branch does NOT count -> GHOST_NO
+	.const from a used LIBRARY unit (library DB, LIB_BASE + 5) -> LIB_YES
+	.const from a used PROJECT unit (UConsts, indexed later) -> PROJ_YES
+	.library DB: LIB_LEVEL const carries its value signature
+	.owner case: same-file const DEBUG2 = 3 -> only A.INC indexed
+	.positive control: DEBUG2 = 4 -> only B.INC indexed
+	.positive control: LOCAL_SUM = 9 now -> SUM_NO
+	.pp-unresolved-if fires on the inactive-only GHOST (line 46)
+	.pp-unresolved-if fires on the typed const TYPED_C (line 52)
+	.pp-unresolved-if fires on {$IF NOSUCHNAME = 1} (line 64)
+	.pp-unresolved-if silent on resolved line 22
+	.pp-unresolved-if silent on resolved line 28
+	.pp-unresolved-if silent on resolved line 34
+	.pp-unresolved-if silent on resolved line 40
+	.pp-unresolved-if silent on resolved line 58
+	.same-file const expression LOCAL_SUM = DEBUG2 * 2 + 1 -> SUM_YES
+	.typed const is not a true constant (like dcc) -> TYPED_NO
+	.unresolved name keeps the False branch -> NOSUCH_NO
+@TDLT4cs2IndexProgressFlushTest.T1ProgressFlushCheck
+	.after TerminateProcess the log still ends on a complete line
+	.at least one in-flight sample is NOT a bare 128-byte buffer multiple
+	.every in-flight sample ends on a complete line (nothing stuck in the buffer)
+	.non-vacuity: at least 4 in-flight samples were taken
+	.non-vacuity: log grew past the first 128-byte buffer
+	.non-vacuity: the run was still ALIVE when we killed it
+	.precondition: every emitted line fits the 128-byte Output buffer
+@TDLT4cs2IndexProjectReportsOutOfClosureTest.T1OutOfClosureCheck
+	.1. a scope line names rows outside the compile closure
+	.2. the count is exactly P2's two files
+	.2b. and the sample NAMES a P2 file
+	.3. the note says --project CANNOT clear the out-of-closure rows
+	.3b. and it names --rebuild as the remedy that does work
+	.4-pre. CONTROL: the extracted scope block really contains its samples
+	.4. CONTROL: P1's sibling .dfm is NOT reported as out-of-closure
+	.4b. CONTROL: P1's {$I} include is NOT reported as out-of-closure
+	.4c. CONTROL: P1's own unit is NOT reported as out-of-closure
+	.5. CONTROL: a correct project db prints NO scope line
+	.5b. CONTROL: and its freshness note carries no out-of-closure sentence
+	.6. CONTROL: a library db prints NO out-of-closure scope line
+	.lib: folder scan indexes
+	.seed: P1 indexes into the same db
+	.seed: P2's folder indexes into the shared db
+	.solo: indexes
+@TDLT4cs2IndexProjectTagRefusalTest.T1TagRefusalCheck
+	.P1 the SAME project re-indexes into its own DB (exit 0)
+	.P2 a fresh, untagged DB accepts BetaApp (exit 0)
+	.P3 a DB with an empty tag accepts a project (exit 0)
+	.R1 BetaApp into AlphaApp's DB is refused
+	.R2 the refusal names both projects and suggests resolve-dbs
+	.R3 the refused DB is byte-identical
+	.R3b no BetaApp member leaked into it
+	.R3c the stamp is still AlphaApp
+	.R4 --rebuild proceeds
+	.R4b ... and says whose index it replaced
+	.R4c ... restamped BetaApp
+	.R4d ... and no AlphaApp row survives (no mixed closure)
+	.R5 the bare-path project form is refused too
+	.R5b ... byte-identical
+	.V setup: AlphaApp indexes into a fresh DB (exit 0)
+	.V setup: a folder scan builds an untagged DB (exit 0)
+	.V setup: its tag is empty
+	.V setup: the DB is stamped AlphaApp
+	.V setup: uA.pas is in it

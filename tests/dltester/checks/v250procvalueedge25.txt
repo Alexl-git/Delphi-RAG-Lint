@@ -1,0 +1,27 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250procvalueedge25ProcValueTest.V250procvalueedge25Check
+	.at_proc_addr: P:= @ProcAt is an address edge
+	.at_ptr_addr: Q:= @ProcAtPtr (Pointer) is an address edge
+	.fn_arg_addr: TakeFn(FnArg) is an address edge
+	.fn_argcall_ctl: TakeInt(FnArgCall) stays a call
+	.fn_call_ctl: I:= FnCall stays a call
+	.fn_var_addr: function-type var := FnVar is an address edge
+	.index exits 0
+	.meth_arg_addr: TakeMeth(O.MethArg) is an address edge
+	.meth_event_addr: O.OnGo:= O.MethEvent is an address edge
+	.meth_fnargcall_ctl: TakeInt(O.MethFnArgCall) stays a call
+	.meth_fncall_ctl: I:= O.MethFnCall stays a call
+	.meth_fnvar_addr: MF:= O.MethFnVar (function of object var) is an address edge
+	.meth_ovl_call_ctl: TakeStr(O.MethStr) beside a string overload stays a call
+	.meth_var_addr: M:= O.MethVar is an address edge
+	.proc_arg_addr: TakeProc(ProcArg) is an address edge
+	.proc_var_addr: P:= ProcVar is an address edge
+	.ref_arg_addr: TakeRef(ProcRefArg) is an address edge
+	.ref_proc_addr: reference-to var := ProcRef is an address edge
+	.self_arg_addr: TakeMeth(MethSelfArg) is an address edge
+	.self_field_addr: FOnWire:= MethSelfField is an address edge
+	.self_fnargcall_ctl: TakeInt(MethFnArgCall) stays a call
+	.self_fnvar_addr: MF:= MethSelfFnVar is an address edge
+	.self_prop_addr: OnWire:= MethSelfProp is an address edge
+	.take_call_ctl: TakeProc(ProcArg) is a call of TakeProc

@@ -3,10 +3,12 @@ program drag_lint_config;
 {$APPTYPE GUI}
 
 uses
+  DRagLint.Core.DirWalk in '..\core\DRagLint.Core.DirWalk.pas',
   Winapi.Windows,
   Vcl.Forms,
   DRagLint.Core.Encoding in '..\core\DRagLint.Core.Encoding.pas',
   DRagLint.UI.Theme in '..\common\DRagLint.UI.Theme.pas',
+  DRagLint.UI.CmdHelp in '..\common\DRagLint.UI.CmdHelp.pas',
   System.SysUtils,
   System.Classes,
   DRagLint.Index.Manifest in '..\index\DRagLint.Index.Manifest.pas',
@@ -22,20 +24,21 @@ uses
   Config.EngineRunner in 'Config.EngineRunner.pas';
 
 begin
-  { v210 TAILS21B: FindCmdLineSwitch('version') strips ONE dash, so it never matched --version after the first argument }
-  var AskVersion: Boolean:= False;
-  for var I: Integer:= 1 to ParamCount do
-    if SameText(ParamStr(I), '--version') or SameText(ParamStr(I), '-version') or SameText(ParamStr(I), '/version') then AskVersion:= True;
-  if AskVersion then
+  var Spec: TDLCmdSpec;
+  Spec.Tool := 'drag-lint-config';
+  Spec.ValueSwitches := ['--config', '-config'];
+  Spec.FlagSwitches := nil;
+  Spec.Help := 'Usage: drag-lint-config [--config <drag-lint.json>]' + sLineBreak +
+    'The settings of drag-lint: indexed projects, libraries and options.';
+  var Code: Integer;
+  if HandleCmdLine(Spec, Code) then
   begin
-    AllocConsole;
-    Writeln('drag-lint-config ' + DRAGLINT_VERSION);
-    ExitCode := 0;
+    ExitCode := Code;
     Exit;
   end;
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
-  TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the first form } // dl:ok ui-call-in-console-or-service@016e -- REVIEWED 2026-12-23 EXETHEME25: a GUI exe; the console exists only for --version, which exits above
+  TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the first form }
   Application.CreateForm(TMainForm, MainForm);
   Application.Run;
 end.

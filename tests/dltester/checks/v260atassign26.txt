@@ -1,0 +1,22 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV260atassign26StoreThroughAtTest.V260atassign26Check
+	.control_pass_address
+	.control_plain_store
+	.control_store_local
+	.control_store_outer_local
+	.control_store_param
+	.control_store_result
+	.control_take_address
+	.effect_control_plain_store
+	.effect_control_store_local
+	.effect_control_take_address
+	.effect_store_field
+	.effect_store_global
+	.effect_store_self
+	.index
+	.read_address_taken
+	.write_store_field
+	.write_store_global
+	.write_store_library
+	.write_store_self

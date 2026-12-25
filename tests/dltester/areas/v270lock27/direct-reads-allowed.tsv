@@ -12,11 +12,12 @@ charts\DRagLint.Charts.Render.pas	1	a file this run produced or a findings docum
 charts\DRagLint.Charts.Snapshot.pas	1	a file this run produced or a findings document: neither source nor settings
 cli\DRagLint.CLI.Common.pas	1	a marker or output file drag-lint wrote itself
 cli\DRagLint.CLI.MigrateReports.pas	1	a data file named on the command line; the verb names it when it cannot be read
-cli\DRagLint.CLI.pas	2	a marker or output file drag-lint wrote itself
+cli\DRagLint.CLI.OtherVerbs.pas	2	a marker or output file drag-lint wrote itself
 cli\DRagLint.CLI.RepoBackup.pas	1	a data file named on the command line; the verb names it when it cannot be read
 cli\DRagLint.CLI.RepoReconcile.pas	1	a data file named on the command line; the verb names it when it cannot be read
 cli\DRagLint.CLI.Sbom.pas	1	a data file named on the command line; the verb names it when it cannot be read
 cli\DRagLint.CLI.Unreadable.pas	1	the copy of a held file this unit made itself
+cli\DRagLint.CLI.VerbHint.pas	1	a temporary file this unit wrote itself
 core\DRagLint.Core.Encoding.pas	7	the shared reader itself
 core\DRagLint.Core.EngineHold.pas	2	a marker or output file drag-lint wrote itself
 core\DRagLint.Core.Indexer.pas	5	extraction surface (pinned by hash): a held file ends that file's transaction and is counted; to be moved with the next extraction change

@@ -81,6 +81,7 @@ uses
   Winapi.Windows,
   DLT.Process,
   DLT.T3s1.Common,
+  DLT.T4e.Dcc,
   DLT.WorkDir;
 
 const
@@ -212,7 +213,7 @@ begin
     { the stub folder comes before the ORM base folder, which holds a real uMicNoneDate }
     var Search: string:= FGen.P('bind\srv') + ';' + FGen.P('bind\orm') + ';' + TPath.Combine(Work, 'stub') + ';' +
       ORM_BASE_DIR + ';' + LibraryPath + ';' + BDS_DIR + '\lib\Win64\release';
-    var R: TDLProcResult:= TDLProcess.Run(DCC, ['-Q', '-CC', '-E' + Work, '-NU' + Work,
+    var R: TDLProcResult:= TT4eDcc.RunCompiler(DCC, ['-Q', '-CC', '-E' + Work, '-NU' + Work,
       '-NSSystem;System.Win;Winapi;Vcl;Data;FireDAC;Xml', '-U' + Search, '-I' + Search, '-R' + BDS_DIR + '\lib\Win64\release',
       TPath.Combine(Work, 'P25.dpr')], Work, DCC_TIMEOUT_MS);
     Result:= if (R.ExitCode = 0) and not R.TimedOut then '' else

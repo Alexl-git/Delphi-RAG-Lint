@@ -14,7 +14,8 @@ unit DRagLint.ViewHost.Bridge;
     {"v":1,"kind":"host","event":"attached","hwnd":N,"pid":N}  the host window exists and is docked;
     {"v":1,"kind":"host","event":"loaded","url":"file:///..."} a navigation finished;
     {"v":1,"kind":"host","event":"navfail","url":"...","status":N}  a navigation failed (not a cancelled one);
-    {"v":1,"kind":"host","event":"error","text":"..."}     a parent command was refused.
+    {"v":1,"kind":"host","event":"error","text":"..."}     a parent command was refused, or the
+                                                           WebView did not start (exit 4 follows).
   Parent -> host (sent to the host window):
     {"v":1,"kind":"navigate","bundle":"<file.html | folder>"}  open another bundle (recentre); history grows;
     {"v":1,"kind":"back"} / {"v":1,"kind":"forward"}         WebView2 history;
@@ -62,6 +63,12 @@ function ReadBridgeJson(pData: PCopyDataStruct; out pJson: string): Boolean;
 /// <remarks>Not authentication: pFrom is the wParam the SENDER wrote, so a process that names the parent's window
 /// passes. A filter against stray senders only (REVFIX-161 wording).</remarks>
 function BridgeSenderAllowed(pFrom, pParent: HWND; pParentPid: Cardinal): Boolean;
+
+/// <summary>The one line that says why the WebView did not start although the runtime is installed.</summary>
+/// <param name="pVersion">The version of the WebView2 runtime.</param>
+/// <param name="pResult">The HRESULT of the creation.</param>
+/// <returns>For example <c>WebView2 159.0.4402.78 is installed but did not start: 0x800700AA The requested resource is in use.</c></returns>
+function WebViewFailureText(const pVersion: string; pResult: HRESULT): string;
 
 /// <summary>The JSON of a host event message ({"v":1,"kind":"host","event":...}).</summary>
 /// <param name="pEvent">attached, loaded, navfail or error.</param>
@@ -128,6 +135,12 @@ begin
   Result := TJSONObject.Create;
   Result.AddPair('v', TJSONNumber.Create(1));
   Result.AddPair('kind', pKind);
+end;
+
+function WebViewFailureText(const pVersion: string; pResult: HRESULT): string;
+begin
+  Result := Format('WebView2 %s is installed but did not start: 0x%.8x %s', [pVersion, Cardinal(pResult),
+    SysErrorMessage(Cardinal(pResult)).Trim.Replace(sLineBreak, ' ')]).TrimRight;
 end;
 
 function HostEventJson(const pEvent: string; const pPairs: array of string): string;

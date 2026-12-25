@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV230PtrWalk23RulesTest.CountedLoopAssignPointer_Silent
+TDLV230PtrWalk23RulesTest.CountedLoopIncPointer_Silent
+TDLV230PtrWalk23RulesTest.CounterIncInteger_Reported
+TDLV230PtrWalk23RulesTest.CounterNothingAdvances_Reported
+TDLV230PtrWalk23RulesTest.IntegerParamAssigned_Reported
+TDLV230PtrWalk23RulesTest.IntegerParamInc_Reported
+TDLV230PtrWalk23RulesTest.PointerParamAssigned_Reported
+TDLV230PtrWalk23RulesTest.PointerParamIncDec_Silent

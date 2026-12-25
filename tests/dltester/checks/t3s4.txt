@@ -1,0 +1,393 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLT3s4RenameElementTypeTest.T1RenameElementTypeCheck
+	.alias param: pTokens[i].Kind -> ElemTypes.TTok.Kind
+	.c1 TTok.Kind apply: through the gate, exit 0
+	.c1 TTok.Kind plan: at least 9 edits
+	.c1 TTok.Kind plan: every occurrence decided
+	.c1 TTok.Kind stdout identical to the untouched build
+	.c1 the element reads are rewritten
+	.c2 ElemShadow.TTok.Kind apply: through the gate, exit 0
+	.c2 ElemShadow.TTok.Kind plan: at least 3 edits
+	.c2 ElemShadow.TTok.Kind plan: every occurrence decided
+	.c2 ElemShadow.TTok.Kind stdout identical to the untouched build
+	.c3 TThing.Length apply: through the gate, exit 0
+	.c3 TThing.Length plan: at least 2 edits
+	.c3 TThing.Length plan: every occurrence decided
+	.c3 TThing.Length stdout identical to the untouched build
+	.c3 the string element Length is decided, not touched
+	.dictionary value: Dict['a'].Kind -> ElemTypes.TThing.Kind
+	.field: Holder.FToks[0].Kind -> ElemTypes.TTok.Kind
+	.fixture compiles untouched
+	.fixture prints
+	.inline list: 'other ', Others[0] -> ElemTypes.TOtherRec.Kind
+	.library element: a row with the text and no symbol
+	.list of arrays: GNested[0][0].Kind -> ElemTypes.TTok.Kind
+	.list then member: Holders[0].Toks[0].Kind -> ElemTypes.TTok.Kind
+	.method no parens: Things[0].Ping; -> ElemTypes.TThing.Ping
+	.method parens: Things[0].Ping(); -> ElemTypes.TThing.Ping
+	.object list: Things[0].Kind:= 4 -> ElemTypes.TThing.Kind
+	.p1 c1 another TThing / TOtherRec / shadow Kind stays
+	.p1 c2 only the shadow record moved
+	.p2 TList<T> in TBox<T>: not the record spelled T
+	.p2 TThing.Tally plan names [receiver-untyped]
+	.p2 no row for a generic parameter
+	.p2 record T.Tally plan names [receiver-untyped]
+	.p3 a subscript on a call: TTok.Hard apply: through the gate, exit 0
+	.p3 a subscript on a call: TTok.Hard plan: at least 3 edits
+	.p3 a subscript on a call: TTok.Hard plan: every occurrence decided
+	.p3 a subscript on a call: TTok.Hard stdout identical to the untouched build
+	.p3 the call-subscript read is rewritten
+	.project element: a row with the symbol
+	.property: Holder.Toks[0].Kind -> ElemTypes.TTok.Kind
+	.string element: no project member binds
+	.unit var alias: 'unit alias ', GToks[0] -> ElemTypes.TTok.Kind
+	.unit var list: 'unit direct ', GDirect -> ElemTypes.TTok.Kind
+@TDLT3s4RenameFieldDirwordTest.T1RenameFieldDirwordCheck
+	.ASSERT field Config
+	.ASSERT field LibraryDb
+	.ASSERT field Platform STARTING a list (L13)
+	.ASSERT field Platform in the MIDDLE of a list (L8)
+	.ASSERT field Project
+	.ASSERT no parser-error/syntax-error with a field named Platform
+	.ASSERT record TLibraryDefault indexed
+	.ASSERT record TProjectContext indexed
+	.ASSERT rename plans the declaration edit (L13)
+	.ASSERT rename plans the use site (L22)
+	.CONTROL broken twin raises parser-error/syntax-error
+	.CONTROL plain field list: Alpha, Beta
+	.index exits 0 (bad)
+	.index exits 0 (good)
+@TDLT3s4RenameFormComponentTest.T1RenameFormComponentCheck
+	.f1 0 undecided
+	.f1 3 form edits: object, Prop = Name, inherited
+	.f2 a string stays
+	.f2 applies, exit 0
+	.f2 descendant inherited header
+	.f2 object header
+	.f2 property value
+	.f2 the field
+	.f3 the unrelated form is byte-identical
+	.f3 the unrelated unit is byte-identical
+	.f4 0 undecided, 2 form edits
+	.f4 applies, Prop = Owner.Name followed
+	.f5 builds
+	.f5 every form loads; each FocusControl and the cross-form menu bound
+	.n1 a frame's component overridden under an inline: [dfm-name-unbound]
+	.n1b its sibling, not overridden there, is proved
+	.n2 a published property stays refused: [dfm-name-unbound]
+	.n3 a plain list value is a form edit, not refused
+	.n4 a form whose root class is not indexed: [dfm-name-unbound]
+	.pc1 a field renamed without its form compiles
+	.pc1 and the field is nil at run time
+@TDLT3s4RenameMultiprojectGateTest.T1RenameMultiprojectGateCheck
+	.c1 B's binary, rebuilt after the rename, still prints 42
+	.c1 apply: exit 0
+	.c1 the gate says it built both projects
+	.c1 the unit, A's caller AND B's caller are renamed
+	.c2 B dirty before: [dirty-baseline] naming B, exit 1
+	.c2 nothing written
+	.c3 B fails after, A alone would pass: [compile-error] naming B, exit 1
+	.c3 rolled back: sources byte-identical
+	.c4 B's inactive branch: exit 2, [no-ref-occurrence] in uB.pas
+	.c4 nothing written
+	.c5 --plan: exit 0, names project B and B's refusal, writes nothing
+	.c6 control: a unit only A owns: renamed, exit 0, one project
+	.c7 a library owner refuses by name, exit 2, nothing written
+@TDLT3s4RenameOtherPathsTest.T1RenameOtherPathsCheck
+	.F1 fixture indexed
+	.M1 the token in B's inactive branch drops the rename in every project
+	.M2 the plan names project B and [no-ref-occurrence]
+	.M3 control: with B clean the rename lands in the unit and both projects
+	.N1 Width is left whole: the declaration and both reads keep the old name
+	.N2 the run names why: skipped (not-proved), [no-ref-occurrence]
+	.N3 control: Height -> FHeight everywhere in the same run
+	.N4 xv -> pXv is refused: the routine reads the global pXv, and it would compile
+	.N5 the run names [capture-local]
+	.N6 control: yv -> pYv in header, body and interface
+	.N7 doIt -> DoIt is written over the inactive-branch token: case only, nothing to prove
+	.N8 --fix-line (the IDE's single fix): refused with the reason, nothing written
+@TDLT3s4RenameOwnersHarnessTest.T1RenameOwnersHarnessCheck
+	.AW1 batch: only the stale plan is dropped, the other's edits kept
+	.AW2 single fix: one stale plan drops EVERY plan of the run, no edit kept
+	.AW3 ... the collateral plan says why it was not written
+	.AW4 ... and carries no edits
+	.C1 a just-built DB has no changed files
+	.C2 after an edit, the edited file is listed
+	.C3 ... by its full path
+	.C4 the FULL list: 5 of 5 changed files
+	.C5 ... same count as the probe, which keeps only 3 examples
+	.F1 indexed A.dpr
+	.F2 indexed T.dpr
+	.F3 indexed shared\ as a library DB
+	.F4 indexed many\ (5 units) as a library DB
+	.F5 indexed M.dproj
+	.F6 indexed N.dpr (uTrans absent)
+	.G1 every edit still holds its expected text: not stale
+	.G2 ONE edit's line moved on disk: the set is stale
+	.G3 ... and the stale edit is named (file:line)
+	.G4 a file that no longer exists is stale
+	.H1 harness ran to completion
+	.LM1 the member under a library root (any case / slash) is dropped, the rest kept
+	.LM2 ... a sibling folder sharing the root's prefix is NOT library
+	.LM3 no library roots: every member kept (positive control)
+	.M1 the DB whose closure holds the file is a member
+	.M10 ... and says the rebuild is in progress
+	.M11 positive control: a completed index run makes it a member again
+	.M2 ... also when the caller spells the path in another case
+	.M3 same unit NAME at another path is not a member
+	.M4 an unopenable DB is unknown, not notmember
+	.M5 ... and says why
+	.M6 a DB file that does not exist is unknown
+	.M7 ... with reason "db file not found"
+	.M8 a definite answer carries no reason
+	.M9 a DB mid --rebuild (rows cleared, walk not completed) is unknown, not notmember
+	.O1 every manifest DB for the platform is probed
+	.O10 an unreadable DB is reported unknown, not dropped
+	.O11 ... as "dbpath: reason"
+	.O12 a configured DB whose file does not exist is NOT unknown (Ruling 14)
+	.O13 ... it is listed unindexed as "section (dbpath)"
+	.O14 ... and the probe did not create it
+	.O15 every DB present -> nothing unindexed
+	.O2 owners by full path, plan order (twin T excluded)
+	.O3 a library owner is kept and marked library
+	.O4 the project owner carries its project file
+	.O5 a library owner has no project file
+	.O6 nothing unknown when every DB opened
+	.O7 the preferred DB is listed first
+	.O8 the same DB under two spellings is probed once
+	.O9 ... and owns once
+	.P1 MergeEdits: the duplicate folds, the edit only B has survives
+	.P2 ... and every merged edit carries ONE spelling (the --file one)
+	.P3 Apply: two spellings are one file group (1 file touched)
+	.P4 ... both edits written
+	.P5 ... and the .bak is the ORIGINAL bytes, written once
+	.P6 RefusalOf: overlapping deletes under two spellings are refused
+	.R1 a fresh owner is fresh
+	.R10 ... with the exact reason, and is never reindexed
+	.R11 a reindex that reports failure leaves it unverified
+	.R12 a reindex that changes nothing: still stale, named, with the --rebuild hint (M5)
+	.R13 a DB without its completed-run stamp is stale, not fresh
+	.R14 a PREVIEW (no reindex callback) reports a stale owner stale (Ruling 12)
+	.R15 ... with its changed-file count, and never reindexes
+	.R16 ... and the owner DB size+mtime are unchanged
+	.R17 a stale folder DB in a preview is unverified, as on an apply
+	.R18 an index stamped with ANOTHER project's tag is unverified, never reindexed, with the exact reason
+	.R19 a .dproj member missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing
+	.R2 ... with no reason and no reindex
+	.R20 ... an APPLY reindexes it once and the owner is reindexed
+	.R21 an EMPTY project_tag (pre-stamp index) is not a mismatch: fresh, no reindex
+	.R22 a reindex that still leaves the member out: unverified, with the rebuild hint
+	.R23 a unit reached only through a member's uses, missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing
+	.R24 ... an APPLY reindexes it once and the owner is reindexed
+	.R25 a reindex that still leaves it out: unverified, with the rebuild hint
+	.R3 a stale owner is reindexed (fresh_after=reindexed)
+	.R4 ... once, as index --project <projectFile> --db <db>
+	.R5 ... and ChangedFilePaths is empty afterwards
+	.R6 an unopenable DB is unverified
+	.R7 ... with the error as reason, and is never reindexed
+	.R8 a DB file that does not exist is unverified, not created
+	.R9 a folder DB (no project file) is unverified
+	.Z1 a real project DB was not touched (size+mtime)
+@TDLT3s4RenamePreciseTest.T1RenamePreciseCheck
+	.c1 apply: through the gate, exit 0
+	.c1 bare inherited call in TKid edited
+	.c1 chain: A.Item edited, B.Other not
+	.c1 library receivers untouched
+	.c1 local Count untouched
+	.c1 one line: A and K edited, B and the bare global not
+	.c1 plan: every occurrence decided
+	.c1 stdout identical to the untouched build
+	.c1 typed: L.Count and IL.Count decided by the receiver's chain
+	.c2 R.Count edited, local untouched
+	.c2 apply: through the gate, exit 0
+	.c2 plan: every occurrence decided
+	.c2 stdout identical to the untouched build
+	.c2 the with on N (no such member) is the local: not edited
+	.c2 the with on R edited
+	.c3 apply exit 0
+	.c3 stdout identical
+	.c3 with R: the member stays; with N: the local follows
+	.c3b no --db: [with-needs-index], exit 2, bytes same
+	.c3c new local name already used: [capture-local], exit 2, bytes same
+	.c4 apply: through the gate, exit 0
+	.c4 call sites
+	.c4 override and inherited follow; TTwoB.Run does not
+	.c4 plan: every occurrence decided
+	.c4 stdout identical to the untouched build
+	.c5 apply: through the gate, exit 0
+	.c5 plan: every occurrence decided
+	.c5 stdout identical to the untouched build
+	.c5 the implementer follows
+	.c6 apply: through the gate, exit 0
+	.c6 both overloads
+	.c6 plan: every occurrence decided
+	.c6 stdout identical to the untouched build
+	.c7 apply: through the gate, exit 0
+	.c7 plan: every occurrence decided
+	.c7 property read / write follow
+	.c7 stdout identical to the untouched build
+	.fixture runs and prints
+	.g1 no --project: [no-project], exit 2, bytes same
+	.g2 --no-compile with --apply: [no-compile], exit 2, bytes same
+	.g3 a project that does not build before: [dirty-baseline], exit 1, bytes same
+	.g4 the IDE's form (--qname --db, no --project): the DB's own project, through the gate
+	.pc1 the capture by hand COMPILES and prints something else
+	.pc2 the shadowing by hand COMPILES and prints something else
+	.pc3 a build that fails after the write rolls back, exit 1, bytes same
+	.r1 apply exit 2 naming [override-of-library]
+	.r1 plan names [override-of-library]
+	.r1 sources byte-identical
+	.r2 apply: through the gate, exit 0
+	.r2 plan: every occurrence decided
+	.r2 stdout identical to the untouched build
+	.r2 the element read is rewritten
+	.r3 apply: through the gate, exit 0
+	.r3 plan: every occurrence decided
+	.r3 stdout identical to the untouched build
+	.r3 the hard cast to a library type is another symbol: TStringList(P).Capacity untouched
+	.r4 apply exit 2 naming [no-ref-occurrence]
+	.r4 plan names [no-ref-occurrence]
+	.r4 sources byte-identical
+	.r5 apply exit 2 naming [capture-bare]
+	.r5 plan names [capture-bare]
+	.r5 sources byte-identical
+	.r6 apply exit 2 naming [shadowed-at-site]
+	.r6 plan names [shadowed-at-site]
+	.r6 sources byte-identical
+	.r7 apply exit 2 naming [new-name-collides]
+	.r7 plan names [new-name-collides]
+	.r7 sources byte-identical
+	.r8 apply exit 2 naming [new-name-in-library]
+	.r8 plan names [new-name-in-library]
+	.r8 sources byte-identical
+	.r9 apply exit 2 naming [no-library]
+	.r9 plan names [no-library]
+	.r9 sources byte-identical
+	.rcv an incremental re-emit of one file keeps the count
+	.rcv the join writes rows
+@TDLT3s4RenameQnameLocalHintsTest.T1RenameQnameLocalHintsCheck
+	.asking file Unit2: its own candidate is listed before Unit1's
+	.bare name exits 1
+	.local CONST rename exits 0 with edits
+	.local rename exits 0
+	.local rename finds the edits
+	.message keeps the No edits computed prefix
+	.message lists the field candidate qname
+	.message lists the local candidate qname
+	.message says to qualify
+	.no --in: alphabetical (Unit1 before Unit2)
+	.no unresolved-reference note for a local const
+	.no unresolved-reference note for a routine-local target
+	.unknown qname exits 1
+	.unknown qname message intact
+@TDLT3s4RenameRangesDfmTest.T1RenameRangesDfmCheck
+	.B --kind symbol --apply exits 2
+	.B --kind symbol --apply names Unit2.dfm
+	.B --kind symbol --apply says binary
+	.B --kind symbol --json exits 2
+	.B --kind symbol --json names Unit2.dfm
+	.B --kind symbol --json says binary
+	.B index exits 0
+	.B legacy --qname exits 2
+	.B legacy --qname names Unit2.dfm
+	.B legacy --qname says binary
+	.B sources unchanged
+	.B unrelated rename not refused
+	.H index exits 0
+	.N index exits 0
+	.R index exits 0
+	.R unshifted Compute --apply exits 0
+	.R unshifted Compute fully renamed
+	.S --apply exits 2
+	.S --apply says out of date
+	.S --json exits 2
+	.S --json says out of date
+	.S index exits 0
+	.S sources unchanged
+	.Unit1.Compute --json exits 0
+	.Unit1.Compute --json parses to edits
+	.Unit1.Compute every edit range replaces its old name
+	.Unit1.Compute has >= 3 edits
+	.Unit1.TForm1.Count --json exits 0
+	.Unit1.TForm1.Count --json parses to edits
+	.Unit1.TForm1.Count every edit range replaces its old name
+	.Unit1.TForm1.Count has >= 2 edits
+	.Unit1.TForm1.FCount --json exits 0
+	.Unit1.TForm1.FCount --json parses to edits
+	.Unit1.TForm1.FCount every edit range replaces its old name
+	.Unit1.TForm1.FCount has >= 2 edits
+	.Unit1.TForm1.Helper --json exits 0
+	.Unit1.TForm1.Helper --json parses to edits
+	.Unit1.TForm1.Helper every edit range replaces its old name
+	.Unit1.TForm1.Helper has >= 3 edits
+	.Unit1.TShape1 --json exits 0
+	.Unit1.TShape1 --json parses to edits
+	.Unit1.TShape1 every edit range replaces its old name
+	.Unit1.TShape1 has >= 2 edits
+	.dfm binding is OnClick = OkClick
+	.dfm byte-identical
+	.dfm still CRLF, no lone LF
+	.handler --apply exits 0
+	.handler --json carries a Unit1.dfm edit
+	.handler --json exits 0
+	.handler --json parses to edits
+	.handler every edit range replaces its old name
+	.no stale Button1Click in dfm
+	.non-handler --apply exits 0
+	.pas Helper renamed
+	.pas decl renamed
+	.pas impl header renamed
+@TDLT3s4RenameResidueTest.T1RenameResidueCheck
+	.c1 TItem.Kind apply: through the gate, exit 0
+	.c1 TItem.Kind plan: at least 9 edits
+	.c1 TItem.Kind plan: every occurrence decided
+	.c1 TItem.Kind stdout identical to the untouched build
+	.c1 every element read is rewritten
+	.c2 ResB.TPair.Kind apply: through the gate, exit 0
+	.c2 ResB.TPair.Kind plan: at least 3 edits
+	.c2 ResB.TPair.Kind plan: every occurrence decided
+	.c2 ResB.TPair.Kind stdout identical to the untouched build
+	.c2 the last-listed unit's reads move
+	.c3 ResLocal.TPair.Kind apply: through the gate, exit 0
+	.c3 ResLocal.TPair.Kind plan: at least 3 edits
+	.c3 ResLocal.TPair.Kind plan: every occurrence decided
+	.c3 ResLocal.TPair.Kind stdout identical to the untouched build
+	.c3 own TPair moves, the qualified one stays
+	.c4 TItem.Capacity apply: through the gate, exit 0
+	.c4 TItem.Capacity plan: at least 3 edits
+	.c4 TItem.Capacity plan: every occurrence decided
+	.c4 TItem.Capacity stdout identical to the untouched build
+	.c4 the element read moves
+	.default indexed property: directives "indexed default"
+	.default property: 'default ', Bag[0] -> ResTypes.TItem.Kind
+	.fixture compiles untouched
+	.fixture prints
+	.indexed property: 'items ', Bag.Items[0] -> ResTypes.TItem.Kind
+	.indexed property: directives "indexed"
+	.inherited default: 'inherited ', Child[0] -> ResTypes.TItem.Kind
+	.last unit wins 2: Last.Kind:= 1 -> ResB.TPair.Kind
+	.last unit wins: Last.OnlyB:= 2 -> ResB.TPair.OnlyB
+	.list descendant 2: List[0].Capacity -> ResTypes.TItem.Capacity
+	.list descendant: 'descendant ', List[0].Kind -> ResTypes.TItem.Kind
+	.non-default indexed: Shelf.Slots[0].Kind -> ResTypes.TItem.Kind
+	.own indexed property: Result:= Items[0].Kind -> ResTypes.TItem.Kind
+	.own unit wins: Own.Kind:= 8 -> ResLocal.TPair.Kind
+	.p1 c1 the TPair Kinds stay
+	.p1 c2 ResA / ResLocal Kind stays
+	.p2 split sections decline: Split.Spare:= 10 -> <unbound>
+	.p2 split-section TPair.Spare plan names [ambiguous-type]
+	.p3 c4 the library receiver stays
+	.plain property: no directive
+	.property then default: Shelf.Bag[0].Kind -> ResTypes.TItem.Kind
+	.qualifier past own unit: Used.Kind:= 9 -> ResA.TPair.Kind
+	.unit qualifier 2: First.Kind:= 3 -> ResA.TPair.Kind
+	.unit qualifier: First.OnlyA:= 4 -> ResA.TPair.OnlyA
+@TDLT3s4RenameWriteExplicitLibraryTest.T1RenameWriteExplicitLibraryCheck
+	.1 plan with --library-db reads the library (override-of-library)
+	.2 apply without --library-db names the explicit rule on stderr
+	.2 apply without --library-db reads no library (2 not proved incl. no-library)
+	.3 apply with --library-db reads the library (override-of-library)
+	.5 write without library_db: no served-library proof (2 not proved incl. no-library)
+	.6 write with library_db reads the library (1 not proved)
+	.fixture DBs exist

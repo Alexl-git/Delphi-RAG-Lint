@@ -77,7 +77,7 @@ begin
           var Txt: string:= HelpOf(Fx, [Verb, Tok], Code);
           var N: string:= Verb + ' ' + Tok;
           FRec.Add(N + ' exit 0', Code = 0, 'code=' + IntToStr(Code));
-          FRec.Add(N + ' has no global banner', (not C4Rx(Txt, 'COMMON QUESTIONS')) and (not C4Rx(Txt, 'Delphi-RAG-Lint: symbol-aware')));
+          FRec.Add(N + ' has no global banner', (not C4Rx(Txt, 'COMMON QUESTIONS')) and (not C4Rx(Txt, 'Code intelligence for Delphi')));
           for var H: TJSONValue in S.GetValue<TJSONArray>('help') do
             FRec.Add(N + ' prints entry help line', Txt.Contains(H.Value.TrimRight));
           for var F: TJSONValue in S.GetValue<TJSONArray>('flags') do
@@ -100,7 +100,7 @@ begin
     finally
       Entry.Free;
     end;
-    var Cli: string:= TFile.ReadAllText(TDLPaths.Repo('src\cli\DRagLint.CLI.pas'), TEncoding.ASCII);
+    var Cli: string:= TDLPaths.CliSource;
     FRec.Add('X-26: PrintMenuVerbHelp has no hard-coded verb text', not HardCoded(Cli));
     FRec.Add('X-26: PrintMenuVerbHelp calls the generated WriteVerbHelp', TRegEx.IsMatch(Cli, 'procedure PrintMenuVerbHelp\(.*?WriteVerbHelp\(AVerb\)', [roSingleLine, roIgnoreCase]));
     var Planted: string:= 'procedure PrintMenuVerbHelp(const AVerb: string);'#13#10'begin'#13#10'  Writeln(''  drag-lint menu-tree --project'');'#13#10'end;';

@@ -15,9 +15,10 @@ unit DRagLint.V169.RcH2;
     Exclude of G) of a unit-level variable of the same unit (the index lists it, the unit declares it with `var`, not
     `threadvar`) in TX.Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute
     reaches over bare-name or Self. calls (methods of the same class, unit-level routines; an overloaded name is not followed),
-    with no lock taken in that routine or any routine on the path to it. Inc / Dec / `G := G + e` are thread-unsafe-increment;
+    where neither that routine nor a routine on the path to it holds a lock at that place (2.7: a lock a routine takes
+    AFTER the call, or gave back before it, guards nothing). Inc / Dec / `G := G + e` are thread-unsafe-increment;
     writes inside an anonymous method (Synchronize / Queue / task bodies), under `with`, of a name a local, parameter or field
-    hides, and in a routine on a lock-taking path are not reported. One finding per write; the call path is in the message.
+    hides, and under a lock are not reported. One finding per write; the call path is in the message.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism). }
 
@@ -545,6 +546,17 @@ var
   end;
 
   procedure Scan(const AVisit: TRcH2Visit; const AQueue: TQueue<TRcH2Visit>);
+  var
+    LHeld: TArray<TThrbLockSpan>;
+
+    { True when the routine holds a lock where ANode stands. }
+    function LockHeld(const ANode: TTSNode): Boolean;
+    begin
+      Result:= False;
+      for var LSpan: TThrbLockSpan in LHeld do
+        if (ANode.StartByte >= LSpan.FromByte) and (ANode.StartByte < LSpan.ToByte) then Exit(True);
+    end;
+
     procedure Visit(const N: TTSNode);
     begin
       if N.IsNull or (N.NodeType = N_LAMBDA) or (N.NodeType = N_ROUTINE) or (N.NodeType = N_WITH) then Exit;
@@ -554,7 +566,7 @@ var
       begin
         var LName: string:= LFile.Canon(LTarget);
         if ALocals.IsUnitVar(LName) and LFile.IsGlobal(LName) and not LFile.IsFieldOf(AVisit.ClassKey, LName) and
-          not Shadowed(N, LName) and not LReported.ContainsKey(LTarget.StartByte) then
+          not LockHeld(N) and not Shadowed(N, LName) and not LReported.ContainsKey(LTarget.StartByte) then
         begin
           LReported.Add(LTarget.StartByte, True);
           LOut.Add(CmpFinding(ACtx.Path, RULE_THREAD_GLOBAL, SEV_WARNING,
@@ -565,7 +577,7 @@ var
         end;
       end;
       { follow calls: a bare identifier statement, the entity of a call, or Self.X }
-      if AVisit.Depth < MAX_CALL_DEPTH then
+      if (AVisit.Depth < MAX_CALL_DEPTH) and not LockHeld(N) then
       begin
         var LCallName: TTSNode:= Default(TTSNode);
         if (N.NodeType = N_STATEMENT) and (N.NamedChildCount > 0) and (N.NamedChild(0).NodeType = N_IDENT) then
@@ -593,8 +605,8 @@ var
     end;
   begin
     var LBody: TTSNode:= AVisit.Routine.ChildByField(F_BODY);
-    { a routine that takes a lock: its writes and its callees count as guarded }
-    if LBody.IsNull or ThrbTakesLock(LFile, LBody) then Exit;
+    if LBody.IsNull then Exit;
+    LHeld:= ThrbLockSpans(LFile, LBody); { a write or a call inside one of them counts as guarded }
     for var I: Integer:= 0 to LBody.NamedChildCount - 1 do Visit(LBody.NamedChild(I));
   end;
 

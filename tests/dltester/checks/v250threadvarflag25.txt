@@ -1,0 +1,12 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250threadvarflag25FlagTest.V250threadvarflag25Check
+	.dir_commented_threadvar_plain
+	.dir_ifdef_threadvar_flagged
+	.dir_plain_threadvar_flagged
+	.dir_plain_var_plain
+	.index
+	.sum_commented_threadvar_var_memo_global
+	.sum_ifdef_threadvar_memo_not_global
+	.sum_plain_threadvar_memo_not_global
+	.sum_plain_var_memo_global

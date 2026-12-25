@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV250streqtok25StreqTest.V250streqtok25Check
+	.index
+	.tok_control
+	.tok_local
+	.tok_member
+	.tok_name_control
+	.tok_param
+	.tok_suffix
+	.tok_var_control

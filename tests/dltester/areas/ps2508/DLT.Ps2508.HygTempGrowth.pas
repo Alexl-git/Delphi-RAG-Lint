@@ -10,6 +10,27 @@ uses
   DLT.T2c4.Common;
 
 type
+  /// <summary>What one sandboxed child run of this tester left.</summary>
+  THygChildOutput = record
+    /// <summary>Its hygiene problems; empty = clean.</summary>
+    Problems: TArray<string>;
+    /// <summary>Its exit code.</summary>
+    ExitCode: Integer;
+    /// <summary>Its NUnit XML; '' when it wrote none.</summary>
+    Xml: string;
+    /// <summary>Its results.tsv; '' when it wrote none.</summary>
+    Results: string;
+  end;
+
+  /// <summary>The child run over hyg, hygplant, selftest, doccache and ported that the results twin and the growth twin both judge.</summary>
+  /// <remarks>Each of them ran the hyg category in a child of its own until 2.6, minutes of the same tests twice. Not thread-safe.</remarks>
+  THygChild = class
+  public
+    /// <summary>The run; the first caller in this process starts it.</summary>
+    /// <returns>What it left.</returns>
+    class function Shared: THygChildOutput; static;
+  end;
+
   /// <summary>run_v166_DTEST_HYG_temp_growth.ps1 twin.</summary>
   [TestFixture]  // dl:ok middle-man@ba7a -- REVIEWED 2026-12-23 PS25-08: the DLTester TC4Rec twin pattern: SetupFixture records every check once, each DUnitX case only asserts its recorded verdict
   [Category('ps2508')]
@@ -87,8 +108,8 @@ end;
 /// <summary>The runner's Test-TempGrowth: the problems of one sandboxed run (empty = clean).</summary>
 /// <param name="pCategories">DUnitX categories of the child run.</param>
 /// <param name="pExtraEnv">Extra environment of the child as NAME=value strings.</param>
-/// <returns>The problems.</returns>
-function TestTempGrowth(const pCategories: string; const pExtraEnv: array of string): TArray<string>;
+/// <returns>The problems and the files of the run.</returns>
+function TestTempGrowth(const pCategories: string; const pExtraEnv: array of string): THygChildOutput;
 begin
   var Pr: TList<string>:= TList<string>.Create;
   var Sb: TPs2508Sandbox:= TPs2508Sandbox.Create('ps2508grow');
@@ -96,6 +117,9 @@ begin
   try
     var RealBefore: TArray<string>:= TPs2508Sandbox.TopNames(RealTemp);
     var P: TDLProcResult:= Sb.Run(['--exitbehavior:Continue', '--xml:' + Sb.Xml, '--include:' + pCategories], pExtraEnv, RUN_TIMEOUT_MS);
+    Result.ExitCode:= P.ExitCode;
+    Result.Xml:= if TFile.Exists(Sb.Xml) then TFile.ReadAllText(Sb.Xml, TEncoding.UTF8) else '';
+    Result.Results:= if TFile.Exists(Sb.Results) then TFile.ReadAllText(Sb.Results, TEncoding.UTF8) else '';
     if P.ExitCode <> 0 then
     begin
       var Why: TList<string>:= TList<string>.Create;
@@ -131,7 +155,7 @@ begin
     end;
     if not TFile.Exists(Sb.Results) then
       Pr.Add('no results.tsv written (the run did not reach the hygiene logger)');
-    Result:= Pr.ToArray;
+    Result.Problems:= Pr.ToArray;
   finally
     Sb.Free;
     Pr.Free;
@@ -142,18 +166,27 @@ begin
   end;
 end;
 
+var
+  GShared: THygChildOutput;
+  GSharedRan: Boolean = False;
+
+class function THygChild.Shared: THygChildOutput;
+begin
+  if not GSharedRan then GShared:= TestTempGrowth(DEFAULT_INCLUDE, []);
+  GSharedRan:= True;
+  Result:= GShared;
+end;
+
 procedure TDLPs2508HygTempGrowthTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Ctrl: TArray<string>:= TestTempGrowth(CTRL_INCLUDE, [PLANT_ENV]);
+  var Ctrl: TArray<string>:= TestTempGrowth(CTRL_INCLUDE, [PLANT_ENV]).Problems;
   var CtrlText: string:= string.Join('; ', Ctrl);
   var CtrlRed: Boolean:= (Length(Ctrl) > 0) and CtrlText.Contains(PLANT_PREFIX);
   FRec.Add(ID_CTRL, CtrlRed, if CtrlRed then 'RED: ' + CtrlText else 'control stayed GREEN -- the guard cannot see a leak (' + CtrlText + ')');
 
   var Inc_: string:= GetEnvironmentVariable(ENV_INCLUDE);
-  if Inc_ = '' then
-    Inc_:= DEFAULT_INCLUDE;
-  var Real: TArray<string>:= TestTempGrowth(Inc_, []);
+  var Real: TArray<string>:= (if Inc_ = '' then THygChild.Shared else TestTempGrowth(Inc_, [])).Problems;
   FRec.Add(ID_REAL, Length(Real) = 0, string.Join('; ', Real));
 
   var Failed: string;

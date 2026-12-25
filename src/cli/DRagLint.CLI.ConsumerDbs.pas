@@ -148,6 +148,8 @@ function ManifestNoteDbs(const AArgs: TArgs): TArray<string>;
 implementation
 
 uses
+  DRagLint.CLI.RenewHint,
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Generics.Collections, Winapi.Windows, System.Classes, System.IOUtils,
   System.NetEncoding, System.DateUtils, System.SyncObjs, System.Math, System.Character, FireDAC.Stan.Async,
@@ -312,7 +314,7 @@ end;
 function TryAcquireCreateLock(const AProjDb, ALockPath: string): TFileStream;
 begin
   try
-    TDirectory.CreateDirectory(ExtractFilePath(ExpandFileName(AProjDb)));
+    CreateFolderIfMissing(ExtractFilePath(ExpandFileName(AProjDb)));
     Result:= TFileStream.Create(ALockPath, fmCreate or fmShareExclusive);
   except
     on Exception do Result:= nil; { held by another creator, or the folder is not writable }
@@ -342,7 +344,7 @@ begin
     if not ReindexOwnerProject(AArgs.ProjectPath, AProjDb, 'auto-create') then
       if TFile.Exists(AProjDb) then
         Writeln(ErrOutput, Format('NOTE: building it did not finish; %s is INCOMPLETE and answers short until ' +
-          'this completes it: drag-lint index --project "%s" --db "%s"', [AProjDb, AArgs.ProjectPath, AProjDb]))
+          'this completes it: drag-lint %s', [AProjDb, RenewIndexArgs(AProjDb, nil, '', AArgs.ProjectPath)]))
       else Writeln(ErrOutput, 'NOTE: building it failed; the run continues without the project index.');
   finally
     Lock.Free;

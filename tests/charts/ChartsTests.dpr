@@ -14,6 +14,7 @@ program ChartsTests;
 {$STRONGLINKTYPES ON}
 
 uses
+  DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils
   , DUnitX.TestFramework
   , DUnitX.Filters

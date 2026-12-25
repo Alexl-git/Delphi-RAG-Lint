@@ -62,7 +62,7 @@ Format('100%', []);         // trailing %
 Format('%-', [S]);          // flag without a conversion
 ```
 
-A `Format`, `WideFormat` or `FmtStr` call whose format is one string literal with a malformed conversion: an unknown
+A `Format`, `WideFormat` or `FmtStr` call (since 2.7 also `EFoo.CreateFmt`) whose format is one string literal with a malformed conversion: an unknown
 letter such as `%q`, a `%` at the end, or `%-` with nothing after it. Severity error, because the call raises
 `EConvertError` the first time it runs. `'%.d'` is a precision of 0 and is valid, so it is not reported. The argument
 count and the argument types are checked by `format-argument-count` and `format-specifier-type-mismatch`.

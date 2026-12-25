@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV171CalcReadsTest.E1_ReadBeforeCalculated
+TDLV171CalcReadsTest.E2_TableNotInRepository
+TDLV171CalcReadsTest.E3_InOrderSilent
+TDLV171CalcReadsTest.E4_RegionSilent
+TDLV171CalcReadsTest.E5_NotReportedTwice
+TDLV171CalcReadsTest.E6_AssignedByACalledMethod
+TDLV171FieldNamesTest.N1_NameOfTheCodeIsRestored
+TDLV171FieldNamesTest.N2_VariableKeepsItsName
+@TDLV171FieldNamesTest.N3_OtherDeclarations
+	.constant
+	.inline
+	.list
+	.method
+TDLV171FieldNamesTest.N4_InheritedForm
