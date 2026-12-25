@@ -404,7 +404,7 @@
     "version": "2.3.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "880c046cef6dde99f1af0f54a2a6982a68fe35e8a211c04728ddbfb49c47ee06",
+    "hash": "429b0a3dfabca7c15f4e3047bd91bf1c52cb26f77c9ebea5c2a2f9468172948e",
     "version": "2.6.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -796,7 +796,7 @@
     "version": "2.5.0"
   },
   "features/lint-rules.md": {
-    "hash": "f3f52a0dfc98a36d0e55d2e68ca30697fc65f6619cd760d8c7ed346c1024e51e",
+    "hash": "ac8b19de7441ae2c83b1e8aadfd3d054527efd712cb863715ca4496ce044327a",
     "version": "2.6.0"
   },
   "features/lint-tree.md": {
@@ -1200,7 +1200,7 @@
     "version": "2.5.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "ae684f272a3ce3c39bc79d9a9db6d68e0eabb9ed4e8b0d15092339424e995436",
+    "hash": "3cbb4d098fc17bf99be366677fc9ae9267df032ea8d7aa1da7a4053c0ce9b232",
     "version": "2.6.0"
   },
   "features/safe-delete.md": {
@@ -1771,28 +1771,28 @@
     "hash": "7c9036efd1dedf21f5eee61d4efbb1c348773d47fb6be4476303800da2220dba",
     "version": "2.5.0"
   },
-  "features/v270-dialog-inside-transaction.md": {
-    "hash": "c27d3b041f47e051ab119c458ac5523a2757bc4908e61b703d3487b2274391b3",
-    "version": "2.6.0"
-  },
   "features/v270-field-written-never-read.md": {
-    "hash": "6fb18b8532e38fa0ad8644429d65018d065533ada9ba40c2cd9de400ce9b6a88",
+    "hash": "e7bcfee4e62c3d9abc9a599231a894166c8925018fe9cc54ba783092c671a254",
     "version": "2.6.0"
   },
   "features/v270-nil-use-and-hiding-rules.md": {
-    "hash": "54298f511a30fc422bad6f71fa1d78da01701258d400e19b784892c26b5c5d7b",
+    "hash": "ca99150ed8385aa390e16614bc7bfd36f1a67a6c4bc7e4cfebc803cce52b09d5",
     "version": "2.6.0"
   },
   "features/v270-override-changes-default-param.md": {
-    "hash": "9a6c636565890306640ba4111499d50c0d91c8fd9a6f6ed285c7b7ddb5f92026",
+    "hash": "8ce6bca47783702aa171de08ef1e556ed1286e8321be87166b81d145501e9af1",
     "version": "2.6.0"
   },
   "features/v270-reset-misses-field.md": {
-    "hash": "a93fa4a487b7bfdef9ea1a6db4d4fdcabb853aa4c241f9a09ce96e543b7f3f6e",
+    "hash": "1670648cbf2d08d7879f766a2976bb7c19acc4f745994a7c7a3e077257c36f5d",
     "version": "2.6.0"
   },
   "features/v270-ui-handler-reaches-blocking-wait.md": {
-    "hash": "2439f0d49bb868f1884a31c063995903888250929b0544ef1130ae35b5bd1eea",
+    "hash": "a7e592174619874ffafab516d7634c9bb687935b6c43c64a91562bdeaee8a84a",
+    "version": "2.6.0"
+  },
+  "features/v270-user-input-inside-transaction.md": {
+    "hash": "68559ba45c73fa2d6e156f0fb40b19659840b64558d1a7f78f8eaef4c9b701c3",
     "version": "2.6.0"
   },
   "features/verify-before-write.md": {

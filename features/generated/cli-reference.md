@@ -1898,11 +1898,11 @@ Described in:
 * [Run notices stay out of the findings (--notices-file)](../../docs/wiki/run-notices.md)
 * [lint / lint-all refresh a stale project index first (--no-reindex)](../../docs/wiki/stale-index-reindex.md)
 * [Desktop taint source profile](../../docs/wiki/v240-taint-desktop-profile.md)
-* [Dialog inside a transaction lint rule](../../docs/wiki/dialog-inside-transaction.md)
 * [Field written but never read (lint rule)](../../docs/wiki/field-written-never-read.md)
 * [Override with another default value (lint rule, OFF)](../../docs/wiki/override-changes-default-param.md)
 * [Reset that leaves a field out (lint rule, OFF)](../../docs/wiki/reset-misses-field.md)
 * [Blocking wait behind a form event lint rule (OFF)](../../docs/wiki/ui-handler-reaches-blocking-wait.md)
+* [User input inside a transaction lint rule](../../docs/wiki/user-input-inside-transaction.md)
 
 ### lint-project
 
