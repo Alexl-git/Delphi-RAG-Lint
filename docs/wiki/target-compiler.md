@@ -14,6 +14,24 @@ Accepted tokens: product versions `13`, `12`, `12.2`, `11`, `10.4`, `10.3`, `10.
 ## Delphi 5 and older (1.43)
 Delphi 5 has no `CompilerVersion` constant (Delphi 6 = 14.0 introduced it); it defines `VER130`. drag-lint numbers `VER80` .. `VER130` as 8 .. 13, so D5 is target 13: `--target-compiler 5`. The preprocessor then describes that compiler's own symbols: `VER130`, `WIN32`, `CPU386`, and not `CONDITIONALEXPRESSIONS`, `UNICODE`, `MSWINDOWS` or `WIN64`, whatever `--platform` says. That set comes from the Delphi 5 documentation and has not been measured against a D5 compiler. Nothing here turns code into Delphi 5 code: D5 is upconvert only.
 
+### A project with only a .dpr (2.8)
+A `.dpr` or `.dpk` without a `.dproj` beside it names no compiler. Name it once when you build the index:
+```
+drag-lint index --project OrderDesk.dpr --db _D-RAG\OrderDesk.sqlite --target-compiler 5
+```
+Every later `index` run on that index without the switch keeps the compiler and says so (`target compiler: Delphi 5, as this index was built`), so the Reindex button of a chart and the hint after a save do not lose the Delphi 5 branches. The folder `_D-RAG` is created when it is missing, also for a relative path. `lint` and `lint-all` do not read the compiler from the index: pass `--target-compiler 5` there, or set `target_compiler` in the config.
+
+### The library of Delphi 5 (2.8)
+There is no ready library index for Delphi 5. Without one the project is still indexed and linted, but nothing is known about the units of Delphi itself: `lint-all` prints a warning that the run has no platform library and counts the rules that did not run and those that know less. `index` prints `target Delphi 5 has no BDS key this engine can map`; it then uses the paths of the RAD Studio on this machine. Do not give a Delphi 13 library to a Delphi 5 project: it answers with units and routines that Delphi 5 does not have.
+
+Editions of Delphi 5 with source code have it in `Source\Rtl` and `Source\Vcl`. Build an index from that folder and name it in each run:
+```
+drag-lint index "C:\Program Files\Borland\Delphi5\Source" --db lib-D5.sqlite --target-compiler 5
+drag-lint index --project OrderDesk.dpr --db _D-RAG\OrderDesk.sqlite --library-db lib-D5.sqlite --target-compiler 5
+drag-lint lint-all --project OrderDesk.dpr --db _D-RAG\OrderDesk.sqlite --library-db lib-D5.sqlite --target-compiler 5
+```
+This was measured with a small folder of the same shape, not with the source of a real Delphi 5.
+
 Nothing is detected from the machine: on a D5 VM with no RAD Studio a run with no token and no config still describes 37. Pass the token or set `target_compiler`.
 
 `auto` reads the `<ProjectVersion>` of the `.dproj` named by `--project` (20.4 -> 37, 20.1-20.3 -> 36, 19.3-19.5 -> 35, 19.0-19.2 -> 34, 18.5-18.8 -> 33, 18.2-18.4 -> 32, 18.1 -> 31). A value outside that table exits 2. On a `.dpr` / `.dpk` it reads the `.dproj` beside it; with none, nothing names the compiler, so it assumes Delphi 5 (13) and says so on stderr. `auto` with no project at all exits 2. ProjectVersion says which IDE last saved the project, not which compilers must accept it -- name the version when they differ.
@@ -35,6 +53,19 @@ drag-lint index --all [--jobs N]                                    (each sectio
 The indexer's preprocessor defines `VER<N>0`, `CompilerVersion` and `RTLVersion` for the Delphi the code is parsed for, so `{$IFDEF VER330}` / `{$IF CompilerVersion >= 35}` branches parse as that compiler would take them. Precedence: `--target-compiler`, then the `<ProjectVersion>` of the `--project` `.dproj`, then the installed RAD Studio. `index --all` applies this per section (a `.dpr` root uses its sibling `.dproj`; a section without one gets the installed Delphi, never the previous section's), in `--jobs N` children too. A non-37 target adds a `cv=<N>` limb to the indexer fingerprint, so changing it re-parses that index. From outside PRs #8 and #11 (Jonathas Paiva).
 
 ## What is gated
+Since 2.8 the file `rules\compiler-needs.tsv` says for every rule what its advice needs. It has one row or more for each rule: the rule, the lowest CompilerVersion, and one of four forms.
+
+| form | below that compiler |
+|---|---|
+| `any` (with 0) | nothing changes; the advice works on every Delphi |
+| `silent` | the rule reports nothing: its advice, or the construct that it looks for, is not there |
+| `text` | the finding stays, and its message gives the way that the old compiler has |
+| `fix` | the finding stays, and its repair is not written |
+
+Examples for `--target-compiler 5`: `index-loop-to-for-in`, `legacy-tlist`, `default-encoding-io` and `win64-pointer-cast` are silent; `gettickcount-wraparound` says to subtract the two values as Cardinal instead of GetTickCount64; `float-equality-comparison` gives `Abs(A - B)` instead of SameValue, and its repair with SameValue is not written. A repair that adds a unit writes `Math`, not `System.Math`, below Delphi XE2. A test keeps the table complete: a new rule without a row fails it.
+
+The rules that were gated before the table are part of it:
+
 | rule | what its advice needs | gated below |
 |---|---|---|
 | `is-not-operator` | `X is not T` | 37 (Delphi 13) |
@@ -44,7 +75,7 @@ The indexer's preprocessor defines `VER<N>0`, `CompilerVersion` and `RTLVersion`
 | `pos-for-contains`, the `Contains` forms | `TStringHelper.Contains` | 24 (XE3) |
 | `manual-inrange` | `System.Math.InRange` | 14 (Delphi 6) |
 
-The inline-`var` fixes of `swap-without-temp`, `field-by-name-in-loop` and `index-loop-to-for-in` need 33 (10.3): below that the finding is still reported, the edit is skipped, and stderr says `N fix(es) skipped (target-compiler)`.
+The inline-`var` fixes of `swap-without-temp`, `field-by-name-in-loop` and `index-loop-to-for-in` need 33 (Delphi 10.3): below that the finding is still reported, the edit is skipped, and stderr says `N fix(es) skipped (target-compiler)`.
 
 A non-default target prints one line on stderr: `target-compiler: 36 (Delphi 12) -- N modernize rule(s) gated, M compat rule(s) on`.
 
@@ -52,4 +83,4 @@ A non-default target prints one line on stderr: `target-compiler: 36 (Delphi 12)
 Every row carries `needs_compiler` (0 = any compiler), `compat_since` (0 = not a compat rule) and `target_active` (does the rule run by default at this target; equal to `default_enabled` at 37). The root carries `target_compiler`.
 
 ## Writing a gated rule
-A sidecar `.json` gates its rule with `"needs_compiler": N`; the same key on one `fix` entry gates only the matches that entry would fix. A rule of category `compat` carries `"compat_since": N`, ships `"enabled": false`, and is switched on for a run whose target is older than N. See rules/README.md. The downgrade rules themselves are a separate entry: [Downgrade fixes](compat-downgrade-fixes).
+Every new rule needs a row in `rules\compiler-needs.tsv` (rule, tab, `0`, tab, `any` when its advice works everywhere). A sidecar `.json` gates its rule with `"needs_compiler": N`; the same key on one `fix` entry gates only the matches that entry would fix. A rule of category `compat` carries `"compat_since": N`, ships `"enabled": false`, and is switched on for a run whose target is older than N. See rules/README.md. The downgrade rules themselves are a separate entry: [Downgrade fixes](compat-downgrade-fixes).

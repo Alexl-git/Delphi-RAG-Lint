@@ -178,6 +178,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## circular-uses
 
 Circular unit dependency (a uses-graph cycle among project units)
@@ -1659,6 +1663,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array.
+
 ## enum-helper-separate-units
 
 Enum helper (record/class helper) is declared in a different unit than its target enum -- consider co-locating
@@ -1861,6 +1869,10 @@ begin
   FLastName := AName;
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## finalization-after-dependency
 
@@ -3276,6 +3288,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+In older versions write a class that descends from TThread and put the work into its Execute. TThread.Queue is not there; the thread calls Synchronize with a method that has no parameters. Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.
+
 ## read-never-assigned
 
 A field or global variable is read but nothing in the project assigns or creates it -- every read sees 0 / nil / empty. Writes through a hard cast T(X).F, an out / var argument, SetLength / Inc, a property write accessor, with, @, an initialiser, absolute or an initialization section count; published, default-section (DFM-streamed) and record fields and typed constants are never reported
@@ -3758,6 +3774,10 @@ begin
   AStatistics.Reset;
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## rtti-unavailable
 
@@ -4672,6 +4692,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TFile and TPath came with Delphi 2010. Read and write the text with a TStringList, and join a folder and a name with `IncludeTrailingBackslash(Folder) + Name`. TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows. `strict private` came with Delphi 2005. In older versions write `private`.
+
 ## ui-access-in-thread-typed
 
 Thread code (Execute of any TThread descendant, a lambda or routine passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) reads, writes or calls a member of a receiver whose static type descends from TControl, TCustomForm, TFmxObject, or is TApplication/TScreen, directly or over resolved calls, outside Synchronize/Queue; needs a 1.44 index (ref\_types) and the library index; a thread class nothing constructs is labelled (class never constructed) and reported as a hint
@@ -4751,6 +4775,10 @@ begin
     end).Start;
 end;
 ```
+
+**Delphi 5**
+
+In older versions write a class that descends from TThread and put the work into its Execute. TThread.Queue is not there; the thread calls Synchronize with a method that has no parameters. Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.
 
 ## unit-not-in-dpr
 
@@ -4942,6 +4970,10 @@ end;
 
 end.
 ```
+
+**Delphi 5**
+
+ToString of a number came with Delphi XE3. In older versions use IntToStr.
 
 ## unit-used-by-no-unit
 

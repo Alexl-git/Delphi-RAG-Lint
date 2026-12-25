@@ -356,7 +356,7 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "a6df1d67dc98ac06f68cb1e59a6b72c937ba043c7c916a2fc3d135c14736785d",
+    "hash": "8a69f5e420ff206443626272913b86fc60b85f2738f54c1ed344283cea20d947",
     "version": "2.7.0"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -1376,7 +1376,7 @@
     "version": "2.5.0"
   },
   "features/target-compiler.md": {
-    "hash": "e486b9540e645469dd970d206f61c9a251765f1f2d8852b9f3b5b97d8f551e2a",
+    "hash": "c7bee56b27a364f70a199ffd759978a47d94559417b9e778cb2e2f61ba501098",
     "version": "2.7.0"
   },
   "features/team-export.md": {
@@ -1444,7 +1444,7 @@
     "version": "2.7.0"
   },
   "features/usages.md": {
-    "hash": "03f08e77574738d8a24055aa94fb66e456131a3a96476b885ec77279aaacb2bc",
+    "hash": "3f1e3c246b398ad0dd0721b8e6dc7ac17eaafbf1d1138b7209aa345b892d2d02",
     "version": "2.7.0"
   },
   "features/uses-audit-interface-impl-moves-unused-this-unit.md": {

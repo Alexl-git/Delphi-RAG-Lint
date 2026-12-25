@@ -517,6 +517,8 @@ procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
 implementation
 
 uses
+  System.Math,
+  DRagLint.V280.CompilerNeeds,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Lint.MarkerHash; { ExpectedHash: MarkerExpectedHash delegates (v1511 Y4); it never calls back }
 
@@ -1263,6 +1265,7 @@ var
   Labels: TComplianceTable;
 begin
   Dir:= if ARulesDir <> '' then ARulesDir else TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules');
+  TCompilerNeeds.Load(Dir);
   Labels:= nil;
   if AWithLabels then Labels:= TComplianceTable.Shared(ARulesDir, ComplianceError);
 
@@ -1329,6 +1332,8 @@ begin
       for Id in Order do
       begin
         R:= ById[Id];
+        { 2.8 D5FIX28: one place for what a rule needs; a sidecar's own needs_compiler stays valid }
+        R.NeedsCompiler:= Max(R.NeedsCompiler, TCompilerNeeds.SilentBelow(R.Id));
         R.DefaultReason:= DefaultReasonFor(R.Id);
         R.SupersededBy:= SupersedingRuleOf(R.Id);
         if Labels <> nil then Labels.TryGet(R.Id, R.Compliance);

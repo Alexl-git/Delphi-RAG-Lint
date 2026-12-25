@@ -290,6 +290,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile;
 
@@ -460,6 +461,7 @@ begin
     Root.AddPair(KEY_FINGERPRINTS, Arr);
     for var Fp: string in PortableFingerprintsOf(AFindings, RunRoot) do
       Arr.Add(Fp);
+    CreateFolderOf(APath);
     TFile.WriteAllText(APath, JsonDocText(Root), TEncoding.UTF8);
   finally
     Root.Free;

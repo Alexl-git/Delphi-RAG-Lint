@@ -8670,7 +8670,7 @@
       "help": {
         "what": "The compat family of lint rules, run with `drag-lint lint <file> --target-compiler <ver>`, reports modern syntax the target compiler cannot take (for example a Delphi 13 inline variable or ternary) and offers `--fix` to rewrite each construct to its classic form: the reverse of the modernize fixes. `drag-lint rules --target-compiler <ver> --json` shows which rules are active for that compiler. This entry is still planned: check `drag-lint rules` on your build for the compat rule ids it carries.",
         "when": "Use it when code written for Delphi 13 has to build with an older compiler, for example a library you must keep compatible with Delphi 11. Run it before the older compiler does, so you get a list instead of one error at a time.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Coverage.pas --target-compiler 12 --json\n```\n\nbegins with `target-compiler: 36 (Delphi 12) -- 2 modernize rule(s) gated, 0 compat rule(s) on` and then a JSON array of findings; a unit with no construct the target compiler cannot take gives `[]`. With `--fix` the classic rewrite is printed as a dry run; add `--apply` to write it.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Coverage.pas --target-compiler 12 --json\n```\n\nbegins with `target-compiler: 36 (Delphi 12) -- 4 modernize rule(s) gated, 0 compat rule(s) on` and then a JSON array of findings; a unit with no construct the target compiler cannot take gives `[]`. With `--fix` the classic rewrite is printed as a dry run; add `--apply` to write it.",
         "flags": "`--target-compiler <ver|auto>` is the compiler to downgrade for (`auto` reads the project). `--rule <id>` runs one rule and `--rule help` lists them; `--disable id1,id2` leaves some out. `--profile <name>` selects a profile, `--json` prints findings for scripts, and `--build-config <name>` selects the project configuration whose defines apply."
       },
       "wikiPage": "compat-downgrade-fixes",
@@ -21275,8 +21275,8 @@
       "intro": "Read this when your code must still build on an older Delphi (12, 10.4, XE7, 5 ...): pass --target-compiler or set target_compiler in drag-lint-lint.json, and lint stops suggesting syntax that compiler cannot take.",
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
-        "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n761 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n761 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -21469,10 +21469,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "3bb22b1e235759b416178eeef1ea0d6e57c5b4dfdcc44d56ac931480e2e24de8"
+        "build": "2.7.0",
+        "surfaceHash": "ebe0ff482f2334ba165fc186d07fa4461715f846ee831b009f029955ddd83187"
       }
     },
     {

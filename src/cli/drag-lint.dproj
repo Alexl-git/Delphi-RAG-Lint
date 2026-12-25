@@ -566,6 +566,7 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.PropertyFields.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.BareFree.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.MemberHides.pas"/>
+        <DCCReference Include="..\lint\v280\DRagLint.V280.CompilerNeeds.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.DroppedRtl.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>

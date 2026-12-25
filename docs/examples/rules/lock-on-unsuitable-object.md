@@ -71,3 +71,7 @@ begin
   end;
 end;
 ```
+
+## Delphi 5
+
+TMonitor came with Delphi 2009. In older versions use a TCriticalSection of the unit SyncObjs.

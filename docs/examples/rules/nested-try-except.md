@@ -35,3 +35,7 @@ begin
     Result := StrToIntDef(AFallback, 0);
 end;
 ```
+
+## Delphi 5
+
+The TryStrTo functions came with Delphi 6. In Delphi 5 use StrToIntDef with a value that cannot occur, or Val, which returns an error position.

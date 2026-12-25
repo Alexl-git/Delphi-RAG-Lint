@@ -31,3 +31,7 @@ begin
     TDirectory.Delete(Folder, True);
 end;
 ```
+
+## Delphi 5
+
+TPath came with Delphi 2010. In older versions call GetTempPath of the unit Windows, and join the names with IncludeTrailingBackslash.
