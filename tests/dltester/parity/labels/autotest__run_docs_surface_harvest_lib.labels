@@ -8,7 +8,7 @@ a real caption is present	static+runtime	1
 an invented caption is absent	static+runtime	1	
 a Reports catalog caption is present	static+runtime	1	
 a Cmd152 command-unit caption is present (Cmd.FixMarker)	static+runtime	1	
-dialog buttons harvested apart (OK, Fix, Cancel)	static+runtime	1	
+dialog buttons harvested apart (Fix)	static+runtime	1	
 and they are not main-menu captions (-ExcludeDialogButtons)	static+runtime	1	
 menu items assigned with .Caption := still are (control)	static+runtime	1	
 synthetic: a TMenuItem caption stays a menu caption (positive control)	static+runtime	1	
