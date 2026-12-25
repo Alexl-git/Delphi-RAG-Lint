@@ -6689,7 +6689,7 @@ const
 begin
   var Main: string:= TPath.ChangeExtension(AProject, '.dpr');
   if not (TFile.Exists(AProject) and TFile.Exists(Main)) then Exit(False);
-  Result:= not TRegEx.IsMatch(TFile.ReadAllText(Main) + TFile.ReadAllText(AProject), NAMES_A_UNIT);
+  Result:= not TRegEx.IsMatch(TSourceFile.ReadAllText(Main) + TSourceFile.ReadAllText(AProject), NAMES_A_UNIT);
 end;
 
 /// <summary>The set of source files a `--project &lt;file&gt;` lint run is scoped
