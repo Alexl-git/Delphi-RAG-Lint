@@ -116,7 +116,9 @@ var
   begin
     if (pHandle = 0) or (pHandle = INVALID_HANDLE_VALUE) or not GetHandleInformation(pHandle, Flags) or (Flags and HANDLE_FLAG_INHERIT = 0) then Exit;
     for var I: Integer:= 0 to Count - 1 do
+    begin
       if Handles[I] = pHandle then Exit;
+    end;
     Handles[Count]:= pHandle;
     Inc(Count);
   end;

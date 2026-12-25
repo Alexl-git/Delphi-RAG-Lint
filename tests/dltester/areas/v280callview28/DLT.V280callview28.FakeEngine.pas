@@ -127,10 +127,13 @@ end;
 procedure TFakeEngine.Answer(const pMethod, pJson: string);
 begin
   for var I:= Sent.Count - 1 downto 0 do
+  begin
     if Sent[I].Method.EndsWith(pMethod) then
     begin
       if Sent[I].Cancelled then
+      begin
         Exit;
+      end;
       var Json:= if pJson = '' then nil else TJSONObject.ParseJSONValue(pJson);
       try
         Sent[I].OnAnswer(Json);
@@ -139,6 +142,7 @@ begin
       end;
       Exit;
     end;
+  end;
   raise Exception.Create('nobody asked ' + pMethod);
 end;
 
@@ -146,16 +150,24 @@ function TFakeEngine.Count(const pMethod: string): Integer;
 begin
   Result:= 0;
   for var Question in Sent do
+  begin
     if Question.Method.EndsWith(pMethod) then
+    begin
       Inc(Result);
+    end;
+  end;
 end;
 
 function TFakeEngine.LastParams(const pMethod: string): string;
 begin
   Result:= '';
   for var Question in Sent do
+  begin
     if Question.Method.EndsWith(pMethod) then
+    begin
       Result:= Question.Params;
+    end;
+  end;
 end;
 
 end.

@@ -59,9 +59,11 @@ end;
 function TCallViewLspEngine.Current: TDragLintLspClient;
 begin
   Result:= FClient();
-  if (Result <> nil) and (Result.State <> dlsConnected) then
+  if Assigned(Result) and (Result.State <> dlsConnected) then
+  begin
     Result:= nil;
-  if (Result <> nil) and (Result.StartedAt <> FSeenStart) then
+  end;
+  if Assigned(Result) and (Result.StartedAt <> FSeenStart) then
   begin
     FSeenStart:= Result.StartedAt;
     Inc(FSerial);
@@ -70,7 +72,8 @@ end;
 
 function TCallViewLspEngine.Ready: Boolean;
 begin
-  Result:= Current <> nil;
+  var Client:= Current;
+  Result:= Assigned(Client);
 end;
 
 function TCallViewLspEngine.WhyNot: string;
@@ -86,8 +89,10 @@ end;
 function TCallViewLspEngine.Send(const pMethod: string; pParams: TJSONObject; const pOnAnswer: TProc<TJSONValue>): Integer;
 begin
   var Client:= Current;
-  if Client = nil then
+  if not Assigned(Client) then
+  begin
     Exit(0);
+  end;
   var OnAnswer:= pOnAnswer;
   Result:= Client.RequestAsync(pMethod, pParams, LATE_MS, procedure(pId: Integer; pStatus: TDLLspReplyStatus; pReply: TJSONValue)
     begin
@@ -102,8 +107,10 @@ end;
 procedure TCallViewLspEngine.Cancel(pId: Integer);
 begin
   var Client:= Current;
-  if Client <> nil then
+  if Assigned(Client) then
+  begin
     Client.CancelRequest(pId);
+  end;
 end;
 
 end.

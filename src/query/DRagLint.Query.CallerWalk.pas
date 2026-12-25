@@ -50,7 +50,9 @@ begin
   var Parts: TArray<string>;
   SetLength(Parts, pCount);
   for var K:= 0 to pCount - 1 do
+  begin
     Parts[K]:= IntToStr(pIds[pFirst + K]);
+  end;
   Result:= string.Join(',', Parts);
 end;
 
@@ -58,7 +60,9 @@ function WalkCallers(pConn: TFDConnection; const pSeeds: TArray<Int64>; pDepth, 
   pHops: TDictionary<Int64, Integer>): Boolean;
 begin
   for var Seed in pSeeds do
+  begin
     pHops.AddOrSetValue(Seed, 0);
+  end;
   var Frontier:= pSeeds;
   var Hop:= 1;
   var Q:= TFDQuery.Create(nil);
@@ -72,7 +76,9 @@ begin
       begin
         var Count:= Length(Frontier) - First;
         if Count > IDS_PER_QUERY then
+        begin
           Count:= IDS_PER_QUERY;
+        end;
         Q.SQL.Text:= 'SELECT DISTINCT r.enclosing_symbol_id FROM call_edges ce JOIN refs r ON r.id = ce.ref_id WHERE ce.target_symbol_id IN (' +
           IdList(Frontier, First, Count) + ') AND r.enclosing_symbol_id IS NOT NULL ORDER BY r.enclosing_symbol_id';
         Q.Open;
@@ -82,10 +88,14 @@ begin
           if not pHops.ContainsKey(Id) then
           begin
             if (pMaxNodes > 0) and (pHops.Count >= pMaxNodes) then
+            begin
               Exit(False);
+            end;
             pHops.Add(Id, Hop);
             if not (Assigned(pIsLeaf) and pIsLeaf(Id)) then
+            begin
               Next:= Next + [Id];
+            end;
           end;
           Q.Next;
         end;
@@ -113,7 +123,9 @@ begin
     while not Q.Eof do
     begin
       if not Q.Fields[0].IsNull then
+      begin
         pIds.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
+      end;
       Q.Next;
     end;
   finally

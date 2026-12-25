@@ -116,7 +116,10 @@ end;
 
 destructor TDragLintCallViewFrame.Destroy;
 begin
-  if GFrame = Self then GFrame:= nil;
+  if GFrame = Self then
+  begin
+    GFrame:= nil;
+  end;
   inherited Destroy;
 end;
 
@@ -127,8 +130,10 @@ end;
 
 procedure TDragLintCallViewFrame.ApplyColours;
 begin
-  if FPanel <> nil then
+  if Assigned(FPanel) then
+  begin
     FPanel.SetColours(ThemedColor(clBtnFace), ThemedColor(clWindow), ThemedColor(clWindowText));
+  end;
 end;
 
 { The frame has its window only after it was created, so the theme comes with the first poll. The nearest form is the dockable
@@ -136,17 +141,23 @@ end;
 procedure TDragLintCallViewFrame.ThemeOnce;
 begin
   if FThemed then
+  begin
     Exit;
+  end;
   FThemed:= True;
   var Host:= GetParentForm(Self, False);
-  if Host = nil then
+  if not Assigned(Host) then
+  begin
     Exit;
+  end;
   ApplyIdeTheme(Host, nil);
   ApplyColours;
   OnIdeThemeChanged(Host, procedure
     begin
-      if GFrame <> nil then
+      if Assigned(GFrame) then
+      begin
         GFrame.ApplyColours;
+      end;
     end);
 end;
 
@@ -160,17 +171,24 @@ procedure TDragLintCallViewFrame.ReportCaret(Sender: TObject);
 begin
   ThemeOnce;
   var Editor: IOTAEditorServices;
-  if not Supports(BorlandIDEServices, IOTAEditorServices, Editor) or (Editor.TopView = nil) or (Editor.TopView.Buffer = nil) then
+  if not Supports(BorlandIDEServices, IOTAEditorServices, Editor) or (not Assigned(Editor.TopView)) or (not Assigned(Editor.TopView.Buffer)) then
+  begin
     Exit;
+  end;
   var View:= Editor.TopView;
   if IsSource(View.Buffer.FileName) then
+  begin
     FPanel.Session.MoveTo(View.Buffer.FileName, View.CursorPos.Line, View.CursorPos.Col);
+  end;
 end;
 
 procedure TCallViewFormWatch.Notification(AComponent: TComponent; AOperation: TOperation);
 begin
   inherited Notification(AComponent, AOperation);
-  if (AOperation = opRemove) and (AComponent = GForm) then GForm:= nil;
+  if (AOperation = opRemove) and (AComponent = GForm) then
+  begin
+    GForm:= nil;
+  end;
 end;
 
 { ---- INTACustomDockableForm ---- }
@@ -246,9 +264,17 @@ procedure RegisterDragLintCallView;
 begin
   var Services: INTAServices;
   if GRegistered or not Supports(BorlandIDEServices, INTAServices, Services) then
+  begin
     Exit;
-  if GWatch = nil then GWatch:= TCallViewFormWatch.Create(nil);
-  if GDockable = nil then GDockable:= TDragLintCallViewDockable.Create;
+  end;
+  if not Assigned(GWatch) then
+  begin
+    GWatch:= TCallViewFormWatch.Create(nil);
+  end;
+  if not Assigned(GDockable) then
+  begin
+    GDockable:= TDragLintCallViewDockable.Create;
+  end;
   Services.RegisterDockableForm(GDockable);
   GRegistered:= True;
 end;
@@ -257,23 +283,35 @@ procedure ShowDragLintCallView;
 begin
   var Services: INTAServices;
   if not Supports(BorlandIDEServices, INTAServices, Services) then
+  begin
     Exit;
+  end;
   RegisterDragLintCallView;
-  if GForm = nil then
+  if not Assigned(GForm) then
   begin
     GForm:= Services.CreateDockableForm(GDockable);
-    if GForm <> nil then GForm.FreeNotification(GWatch);
+    if Assigned(GForm) then
+    begin
+      GForm.FreeNotification(GWatch);
+    end;
   end;
-  if GForm = nil then
+  if not Assigned(GForm) then
+  begin
     Exit;
-  if GForm.WindowState = wsMinimized then GForm.WindowState:= wsNormal;
+  end;
+  if GForm.WindowState = wsMinimized then
+  begin
+    GForm.WindowState:= wsNormal;
+  end;
   GForm.Show;
 end;
 
 procedure UnregisterDragLintCallView;
 begin
-  if GFrame <> nil then
+  if Assigned(GFrame) then
+  begin
     GFrame.EndView; { its timer and its questions end here, not when the IDE frees the window }
+  end;
   var Services: INTAServices;
   if GRegistered and Supports(BorlandIDEServices, INTAServices, Services) then
     try

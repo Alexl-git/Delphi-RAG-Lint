@@ -54,8 +54,10 @@ end;
 
 procedure TDLCallViewServer.Restart;
 begin
-  if FClient <> nil then
+  if Assigned(FClient) then
+  begin
     FClient.Stop;
+  end;
   FreeAndNil(FClient);
   FRetryAt := 0;
 end;
@@ -63,7 +65,9 @@ end;
 procedure TDLCallViewServer.Configure(const pEngine, pDb: string);
 begin
   if SameText(FEngine, pEngine) and SameText(FDb, pDb) then
+  begin
     Exit;
+  end;
   Restart;
   FEngine := pEngine;
   FDb := pDb;
@@ -74,20 +78,26 @@ var
   SecondsLeft: Integer;
 begin
   if (FEngine = '') or (FDb = '') then
+  begin
     Exit(nil);
-  if (FClient <> nil) and (EngineIsHeld(SecondsLeft) or not FClient.IsAlive or FClient.IsStuck) then
+  end;
+  if Assigned(FClient) and (EngineIsHeld(SecondsLeft) or not FClient.IsAlive or FClient.IsStuck) then
   begin
     Restart;
     FRetryAt := GetTickCount64 + RETRY_MS;
   end;
-  if (FClient = nil) and (GetTickCount64 >= FRetryAt) and not EngineIsHeld(SecondsLeft) then
+  if (not Assigned(FClient)) and (GetTickCount64 >= FRetryAt) and not EngineIsHeld(SecondsLeft) then
   begin
     FRetryAt := GetTickCount64 + RETRY_MS;
     FClient := TDragLintLspClient.Create;
     if FClient.Start(FEngine, [FDb]) then
+    begin
       FClient.InitializeAsync(nil)
+    end
     else
+    begin
       FreeAndNil(FClient);
+    end;
   end;
   Result := FClient;
 end;
@@ -97,13 +107,21 @@ var
   SecondsLeft: Integer;
 begin
   if FEngine = '' then
+  begin
     Result := 'No engine found.'
+  end
   else if FDb = '' then
+  begin
     Result := 'No index: open a project first.'
+  end
   else if EngineIsHeld(SecondsLeft) then
+  begin
     Result := EngineHoldNote(SecondsLeft)
+  end
   else
+  begin
     Result := 'Starting the engine ...';
+  end;
 end;
 
 function TDLCallViewServer.NewEngine: ICallViewEngine;

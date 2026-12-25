@@ -115,10 +115,14 @@ function RowsOf(const pAnswer: TJSONValue; const pList: string): string;
 begin
   Result:= '';
   var Rows:= pAnswer.FindValue(if pList = '' then 'rows' else pList + '.rows');
-  if Rows = nil then
+  if not Assigned(Rows) then
+  begin
     Exit('<no list>');
+  end;
   for var Row in TJSONArray(Rows) do
+  begin
     Result:= Result + Format('%s %s %s;', [Row.GetValue<string>('name'), Row.GetValue<string>('how'), Row.GetValue<string>('sites')]);
+  end;
 end;
 
 function TDLTV280CallView28AnswersTest.Ask(const pMethod, pParams: string): TJSONValue;
@@ -323,8 +327,10 @@ begin
       TT4fRpc.JStr(FFx.Text('src\uCore.pas') + (if Edited then '// more' else ''))])), TT4fLspReq.Req(VIEW,
       Format('{"file":%s,"name":"Middle"}', [TT4fRpc.JStr(Path)]))], []);
     var A:= FAnswer.ResultOf(ID);
-    if A = nil then
+    if not Assigned(A) then
+    begin
       A:= FAnswer.ResultOf(ID + 1);
+    end;
     Assert.IsNotNull(A, 'not answered');
     Assert.AreEqual(Edited, A.GetValue<Boolean>('unsaved'));
   end;

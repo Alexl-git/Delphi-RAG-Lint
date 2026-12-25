@@ -59,8 +59,12 @@ function ProjectStores(const ACtx: ILspServerContext; const AFile: string): TArr
 begin
   Result:= nil;
   for var Store in ACtx.StoresForFile(AFile) do
+  begin
     if not TPath.GetFileName(Store.DbPath).StartsWith(SINGLE_FILE_INDEX, True) then
+    begin
       Result:= Result + [Store];
+    end;
+  end;
 end;
 
 function HasUnsavedText(const AFile: string): Boolean;
@@ -77,10 +81,14 @@ end;
 function ViewResult(const ACtx: ILspServerContext; const AStores: TArray<ISymbolStore>; const AFile: string; const AParams: TJSONObject): TJSONObject;
 begin
   var Subject: TCallViewSubject;
-  if AParams.GetValue('db') <> nil then
+  if Assigned(AParams.GetValue('db')) then
+  begin
     Subject:= RowSubject(AStores, AParams)
-  else if AParams.GetValue('name') <> nil then
+  end
+  else if Assigned(AParams.GetValue('name')) then
+  begin
     Subject:= CallViewSubjectNamed(AStores, AParams.GetValue<string>('name', ''))
+  end
   else
   begin
     var Line:= AParams.GetValue<Integer>('line', 0);
@@ -101,11 +109,17 @@ begin
     Result.AddPair('gone', TJSONTrue.Create);
   end
   else if AMethod = USES_METHOD then
+  begin
     Result:= CallViewUses(Subject)
+  end
   else if AMethod = REACH_METHOD then
+  begin
     Result:= CallViewReach(Subject)
+  end
   else
+  begin
     Result:= CallViewLevel(AStores, Subject, if AParams.GetValue<string>('direction', '') = 'callees' then cvdCallees else cvdCallers);
+  end;
 end;
 
 class function TLspCallViewFeature.Methods: TArray<string>;
@@ -119,20 +133,26 @@ end;
 
 procedure TLspCallViewFeature.Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject);
 begin
-  if AId = nil then
+  if not Assigned(AId) then
+  begin
     Exit;
+  end;
   var Answer: TJSONObject;
-  var FileName:= if AParams = nil then '' else AParams.GetValue<string>('file', '');
+  var FileName:= if not Assigned(AParams) then '' else AParams.GetValue<string>('file', '');
   var Stores:= ProjectStores(ACtx, FileName);
-  if (AParams = nil) or (Stores = nil) then
+  if (not Assigned(AParams)) or (not Assigned(Stores)) then
   begin
     Answer:= TJSONObject.Create;
     Answer.AddPair('state', 'no-index');
   end
   else if AMethod = VIEW_METHOD then
+  begin
     Answer:= ViewResult(ACtx, Stores, FileName, AParams)
+  end
   else
+  begin
     Answer:= RowResult(Stores, AMethod, AParams);
+  end;
   ACtx.Reply(AId, Answer);
 end;
 

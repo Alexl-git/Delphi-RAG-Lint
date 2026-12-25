@@ -288,8 +288,12 @@ begin
   OnBench(USER_DEFAULT_SCREEN_DPI, procedure(pBench: TBench)
     begin
       for var I:= 0 to pBench.Panel.ComponentCount - 1 do
+      begin
         if pBench.Panel.Components[I] is TWinControl then
+        begin
           Assert.IsTrue(pBench.Panel.Components[I].Name <> '', pBench.Panel.Components[I].ClassName + ' has a name');
+        end;
+      end;
       Assert.IsTrue(pBench.Tree.Color < 0, 'a system colour, which a theme maps');
       Assert.IsTrue(pBench.Tree.Font.Color < 0, 'its text too');
     end);
@@ -345,7 +349,9 @@ begin
   var Until_:= GetTickCount64 + WAIT_MS;
   repeat
     if TFile.Exists(pFile) and TFile.ReadAllText(pFile).Contains(pPart) then
+    begin
       Exit(True);
+    end;
     Sleep(100);
   until GetTickCount64 > Until_;
   Result:= False;

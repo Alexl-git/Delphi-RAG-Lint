@@ -105,8 +105,12 @@ end;
 function TDLTV280CallView28SessionTest.Section(pSection: TCallViewSection): TCallViewNode;
 begin
   for var Node in FSession.Nodes do
+  begin
     if (Node.Kind = cnSection) and (Node.Section = pSection) then
+    begin
       Exit(Node);
+    end;
+  end;
   Result:= nil;
 end;
 

@@ -73,7 +73,9 @@ end;
 procedure TDLV250OwnHandlesTest.TearDown;
 begin
   if FWriteEnd <> 0 then
+  begin
     CloseHandle(FWriteEnd);
+  end;
   CloseHandle(FReadEnd);
 end;
 
@@ -134,7 +136,9 @@ begin
     CloseHandle(Process.hProcess);
     var Text: string:= '';
     while ReadFile(OutRead, Buffer, SizeOf(Buffer), Got, nil) and (Got > 0) do
+    begin
       Text:= Text + string(Copy(AnsiString(Buffer), 1, Got));
+    end;
     Assert.Contains(Text, 'one');
     Assert.Contains(Text, 'two');
   finally
