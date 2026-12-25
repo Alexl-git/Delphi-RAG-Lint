@@ -206,6 +206,7 @@ const
     a name of the class's own state (a call of an own method, a read / write of an own field). }
   SELF_RECEIVER   = 'Self';
   REF_KIND_MEMBER = 'member-access';
+  REF_KIND_WRITE = 'write';
   OWN_USE_KINDS: array[0..3] of string = (REF_KIND_CALL, 'read', 'write', REF_KIND_WRITE_THROUGH);
 
 function IsMethodKind(AKind: TSymbolKind): Boolean;
@@ -1149,6 +1150,36 @@ var
     if ByName.TryGetValue(LowerCase(Trim(Leaf)), Lst) and (Lst.Count = 1) then Result:= Lst[0];
   end;
 
+  { FPHARV27-A: the project class of a local AHead whose object the routine itself creates (S:= TShard.Create, or the
+    same in its inline declaration): a method that makes and fills an object is its creator, and no method of an object
+    that does not exist yet can take over its work. ACreated holds SpotKey-like keys 'routine:line:class' of the Create
+    calls, AWritten 'routine:line:name' of the writes. }
+  function CreatesIt(AEnclId: Int64; const AHead: string; const ACreated, AWritten: TDictionary<string, Boolean>): Boolean;
+  begin
+    Result:= False;
+    var Decl: TSymbol:= AStore.FindChildSymbolByName(AEnclId, AHead);
+    if (Decl.Id <= 0) or (Decl.Kind <> skLocalVar) then Exit;
+    var Leaf: string:= LowerCase(Trim(Decl.Signature));
+    Leaf:= Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
+    for var Key: string in ACreated.Keys do
+    begin
+      var Part: TArray<string>:= Key.Split([':']); { routine, line, class }
+      if (Part[0] <> AEnclId.ToString) or (Part[2] <> Leaf) then Continue;
+      if (Part[1] = Decl.StartLine.ToString) or AWritten.ContainsKey(Part[0] + ':' + Part[1] + ':' + LowerCase(AHead)) then Exit(True);
+    end;
+  end;
+
+  { FPHARV27-A: the DUnitX attributes of a method that exists to drive another class: a test, or the set-up and clean-up
+    around it. }
+  function IsTestMethodAttribute(const AAttribute: string): Boolean;
+  const
+    NAMES: array[0..5] of string = ('Test', 'TestCase', 'Setup', 'SetupFixture', 'TearDown', 'TearDownFixture');
+  begin
+    Result:= False;
+    for var N: string in NAMES do
+      if SameText(AAttribute, N) or SameText(AAttribute, N + 'Attribute') then Exit(True);
+  end;
+
   procedure ComputeFeatureEnvy(const AInfo: TClassInfo; AMinAccess: Integer);
   const
     ENVY_MIN_LEAD = 4; { accesses the other class must be ahead when the method also uses its own }
@@ -1174,6 +1205,8 @@ var
     try
       OwnNames:= TDictionary<string, Boolean>.Create;
       CallSpots:= nil;
+      var Created: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+      var Written: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
       try
         { the class's own state: its fields and methods and those of its project ancestors }
         var Cls: Int64:= AInfo.Id;
@@ -1192,6 +1225,13 @@ var
         CallSpots:= TDictionary<string, Boolean>.Create;
         for R in Refs do
           if SameText(R.Kind, REF_KIND_CALL) then CallSpots.AddOrSetValue(SpotKey(R), True);
+        for R in Refs do
+        begin
+          var Spot: string:= Format('%d:%d:', [R.EnclosingSymbolId, R.StartLine]);
+          if SameText(R.Kind, REF_KIND_WRITE) then Written.AddOrSetValue(Spot + LowerCase(R.NameText), True)
+          else if StartsText('Create', R.NameText) and (R.ReceiverText <> '') then
+            Created.AddOrSetValue(Spot + LowerCase(Copy(R.ReceiverText, LastDelimiter('.', R.ReceiverText) + 1, MaxInt)), True);
+        end;
         for R in Refs do
         begin
           if R.NameText = '' then Continue;
@@ -1227,7 +1267,7 @@ var
             if not Own.TryGetValue(R.EnclosingSymbolId, Cur) then Cur:= 0;
             Own.AddOrSetValue(R.EnclosingSymbolId, Cur + 1);
           end
-          else
+          else if not CreatesIt(R.EnclosingSymbolId, Head, Created, Written) then
           begin
             if not Foreign.TryGetValue(R.EnclosingSymbolId, ForByX) then
             begin
@@ -1239,6 +1279,8 @@ var
           end;
         end;
       finally
+        Written.Free;
+        Created.Free;
         CallSpots.Free;
         OwnNames.Free;
       end;
@@ -1250,8 +1292,10 @@ var
         for var Atr: TAttributeRow in AStore.GetAttributes(AInfo.FileId) do
         begin
           var AName: string:= Copy(Atr.Name, LastDelimiter('.', Atr.Name) + 1, MaxInt);
-          if SameText(AName, 'Test') or SameText(AName, 'TestAttribute') or SameText(AName, 'TestCase')
-            or SameText(AName, 'TestCaseAttribute') then TestIds.AddOrSetValue(Atr.SymbolId, True);
+          if IsTestMethodAttribute(AName) then TestIds.AddOrSetValue(Atr.SymbolId, True);
+          { FPHARV27-A: a helper of a [TestFixture] class drives the class under test for its tests }
+          if (Atr.SymbolId = AInfo.Id) and (SameText(AName, 'TestFixture') or SameText(AName, 'TestFixtureAttribute')) then
+            for M in AInfo.Methods do TestIds.AddOrSetValue(M.Id, True);
         end;
       { evaluate each method M of C against its most-envied foreign class }
       for M in AInfo.Methods do
