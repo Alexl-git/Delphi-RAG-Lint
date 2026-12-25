@@ -2031,17 +2031,26 @@ var
   { v0.73: count identifier descendants of a declProp whose text equals the
     property name -- EXCLUDING the name node itself (ANameStart) and the property's
     type subtree (AType). A non-zero count means an accessor (read/write) names the
-    property itself -> infinite recursion. Backs property-references-itself. }
-  function IdentSelfRefCount(const N: TTSNode; const AName: string;
+    property itself -> infinite recursion. Backs property-references-itself.
+    2.8 PREC28-B: `read FACL.Start` names a field of FACL that is spelled like the property, so only the first name of a
+    dotted accessor counts. }  function IdentSelfRefCount(const N: TTSNode; const AName: string;
     ANameStart: Integer; const AType: TTSNode): Integer;
   var I: Integer;
+
+    function AfterDot(const AIdent: TTSNode): Boolean;
+    begin
+      var P: Integer:= Integer(AIdent.StartByte) - 1;
+      while (P >= 0) and (Src[P] in [9, 10, 13, 32]) do Dec(P);
+      Result:= (P >= 0) and (Src[P] = Ord('.'));
+    end;
+
   begin
     Result:= 0;
     if N.IsNull then Exit;
     if (not AType.IsNull) and (Integer(N.StartByte) = Integer(AType.StartByte))
        and (Integer(N.EndByte) = Integer(AType.EndByte)) then Exit; { skip the type }
     if (N.NodeType = 'identifier') and (Integer(N.StartByte) <> ANameStart)
-       and SameText(Trim(NodeStr(N)), AName) then Inc(Result);
+       and SameText(Trim(NodeStr(N)), AName) and not AfterDot(N) then Inc(Result);
     for I:= 0 to N.ChildCount - 1 do
       Inc(Result, IdentSelfRefCount(N.Child(I), AName, ANameStart, AType));
   end;
@@ -3760,7 +3769,9 @@ var
           -- another object's field that happens to share a name -- and silently
           suppress a genuine finding. These two receivers are the only ones that
           provably denote the object/record being constructed here, so the
-          narrow rule is exact rather than merely safer. }
+          narrow rule is exact rather than merely safer.
+          (2.8 PREC28-B: writes through another object ARE credited now, in CreditForeignWrites: 26 of 34 findings on
+          the Studio data sources were such writes, so the genuine finding this kept was bought too dearly.) }
         if (BaseName = 'result') or (BaseName = 'self') then
         begin
           var MemberName: string:= LhsMemberIdent(LhsNode);
@@ -4162,6 +4173,76 @@ var
       CreditResultFieldWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps);
   end;
 
+  { 2.8 PREC28-B: a private field is visible in its whole unit, so any code of the unit may write it: another class
+    (`FTree.FLock := True`, `Inc(Conn.FCount)`), a descendant (`FClosed := True` in a class that has no field of that
+    name) or a unit routine inside `with`. ProcessDefProcs sees only the methods of the declaring class; this walk
+    credits the rest. A bare name in a method of a class that declares the field is that class's own and is left to
+    ProcessDefProcs. A qualified target is credited to every class of the unit with that field: which one is meant
+    needs types, and a missed report is better than a wrong one. }
+  procedure CreditForeignWrites(const ANode: TTSNode; AClassMap: TDictionary<string, Integer>;
+    AWriteMaps: TArray<TDictionary<string, Integer>>; AFieldMaps: TArray<TDictionary<string, Boolean>>; AOwner: Integer);
+
+    procedure CreditAll(const AField: string);
+    begin
+      for var C:= 0 to High(AFieldMaps) do
+        if AFieldMaps[C].ContainsKey(AField) then
+        begin
+          var Cnt: Integer:= 0;
+          AWriteMaps[C].TryGetValue(AField, Cnt);
+          AWriteMaps[C].AddOrSetValue(AField, Cnt + 1);
+        end;
+    end;
+
+    { Every member name on the way of the target: `A.FB.FC[I] := V` writes into FB as well as FC. }
+    procedure CreditTarget(const ATarget: TTSNode);
+    begin
+      var Cur: TTSNode:= ATarget;
+      while not Cur.IsNull do
+      begin
+        if Cur.NodeType = 'identifier' then
+        begin
+          var Bare: string:= LowerCase(Trim(NodeStr(Cur)));
+          if (AOwner < 0) or not AFieldMaps[AOwner].ContainsKey(Bare) then CreditAll(Bare);
+          Exit;
+        end;
+        if Cur.NodeType = 'exprDot' then
+        begin
+          CreditAll(LhsMemberIdent(Cur));
+          Cur:= Cur.ChildByField('lhs');
+        end
+        else if Cur.NamedChildCount > 0 then
+          Cur:= if (Cur.NodeType = 'exprUnary') then Cur.NamedChild(Cur.NamedChildCount - 1) else Cur.NamedChild(0)
+        else
+          Exit;
+      end;
+    end;
+
+  begin
+    if ANode.IsNull then Exit;
+    var Owner: Integer:= AOwner;
+    if ANode.NodeType = 'defProc' then
+    begin
+      var HdrN: TTSNode:= ANode.ChildByField('header');
+      if not HdrN.IsNull then
+      begin
+        var Full: string:= LowerCase(Trim(NodeStr(HdrN.ChildByField('name'))));
+        var Dot: Integer:= LastDelimiter('.', Full);
+        if (Dot > 0) and not AClassMap.TryGetValue(Copy(Full, 1, Dot - 1), Owner) then Owner:= -1;
+      end;
+    end
+    else if ANode.NodeType = 'assignment' then
+      CreditTarget(ANode.ChildByField('lhs'))
+    else if ANode.NodeType = 'exprCall' then
+    begin
+      var ArgsN: TTSNode:= ANode.ChildByField('args');
+      if not ArgsN.IsNull then
+        for var A:= 0 to ArgsN.NamedChildCount - 1 do
+          CreditTarget(ArgsN.NamedChild(A));
+    end;
+    for var I:= 0 to ANode.NamedChildCount - 1 do
+      CreditForeignWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps, Owner);
+  end;
+
   { Main referenced-never-set check. }
   procedure CheckReferencedNeverSet;
   var
@@ -4204,6 +4285,7 @@ var
         CreditPropertyFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps, -1);
         CreditCastFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps);
         CreditResultFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps);
+        CreditForeignWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps, -1);
 
         { Emit findings for fields with >= 1 read and 0 writes. }
         for I:= 0 to Classes.Count - 1 do

@@ -7403,6 +7403,7 @@ var
       DfmRootName:= '';
       DfmRootType:= '';
       var DfmPath: string:= ChangeFileExt(AFile, '.dfm');
+      if not FileExists(DfmPath) then DfmPath:= ChangeFileExt(AFile, '.fmx'); { 2.8 PREC28-B: a FireMonkey form }
       if FileExists(DfmPath) then
       begin
         DfmRootName:= '?';   { exists; '?' = binary or unreadable header }
@@ -10539,6 +10540,12 @@ var
         the direction that costs more for this rule. }
       if (T.Contains('writeln')) or (T.Contains('outputdebugstring'))
          or (T.Contains('showmessage')) then Exit(True);
+      { 2.8 PREC28-B: Exception.RaiseOuterException(ENew.Create(..)) IS a raise -- the RTL way to raise with the
+        caught exception as the inner one; AcquireExceptionObject hands the caught one to somebody else. }
+      if (T.Contains('raiseouterexception')) or (T.Contains('throwouterexception'))
+         or (T.Contains('acquireexceptionobject')) then Exit(True);
+      { 2.8 PREC28-B: a message routine of the project: ShowErrorMessage(..), ShowErr.., Dlg.ShowMessageBox(..). }
+      if (N.NodeType = 'identifier') and T.StartsWith('show') and (T.Contains('error') or T.Contains('message')) then Exit(True);
       { v(2026-08-13): a MODAL DIALOG carrying the exception is reporting, and it
         is the loudest form of it -- the user cannot miss it. The rule already
         accepted ShowMessage but not MessageDlg/MessageBox, which are the VCL and
@@ -12526,7 +12533,14 @@ var
       if HasVirtualAttr(N.Child(I)) then Exit(True);
   end;
 
-  { Add the names of virtually-dispatched methods declared directly in ADeclClass. }
+  function HasChildOfType(const N: TTSNode; const AType: string): Boolean;
+  begin
+    Result:= False;
+    for var I: Integer:= 0 to N.ChildCount - 1 do
+      if N.Child(I).NodeType = AType then Exit(True);
+  end;
+
+  { Add the names of virtually-dispatched methods declared directly in ADeclClass; the value says "is a function". }
   procedure CollectClassMethods(const ADeclClass: TTSNode; const ASet: TDictionary<string, Boolean>);
 
     procedure Walk(const N: TTSNode);
@@ -12538,13 +12552,15 @@ var
       if N.IsNull then Exit;
       if N.NodeType = 'declProc' then
       begin
-        if HasVirtualAttr(N) then
+        { 2.8 PREC28-B: a constructor that delegates to a sibling constructor (Create(nil);) is the way to share
+          set-up, no early dispatch into a half-built descendant }
+        if HasVirtualAttr(N) and not HasChildOfType(N, 'kConstructor') then
         begin
           NameNode:= N.ChildByField('name');
           if (not NameNode.IsNull) and (NameNode.NodeType = 'identifier') then
           begin
             MName:= LowerCase(NodeStr(NameNode));
-            if MName <> '' then ASet.AddOrSetValue(MName, True);
+            if MName <> '' then ASet.AddOrSetValue(MName, HasChildOfType(N, 'kFunction'));
           end;
         end;
         Exit; { a method decl has no virtual methods of its own nested below }
@@ -12589,6 +12605,24 @@ var
     for I:= 0 to N.NamedChildCount - 1 do CollectClasses(N.NamedChild(I));
   end; // procedure
 
+  { 2.8 PREC28-B: FPicture.OnProgress := Progress stores the method, it does not call it: a procedure has no value
+    to assign. A function name on the right side is a call. }
+  function IsMethodReference(const M: TTSNode; const ASet: TDictionary<string, Boolean>): Boolean;
+  var
+    Up    : TTSNode;
+    Name  : string ;
+    IsFunc: Boolean;
+  begin
+    Result:= False;
+    if (M.NodeType <> 'identifier') and (M.NodeType <> 'exprDot') then Exit;
+    Up:= M.Parent;
+    if Up.IsNull or (Up.NodeType <> 'assignment') then Exit;
+    if Up.ChildByField('rhs').StartByte <> M.StartByte then Exit;
+    Name:= LowerCase(NodeStr(M));
+    if Name.StartsWith('self.') then Name:= Name.Substring(Length('self.'));
+    Result:= ASet.TryGetValue(Name, IsFunc) and not IsFunc;
+  end;
+
   { Flag any virtually-dispatched self-call inside a constructor body. }
   procedure FlagCalls(const M: TTSNode; const ASet: TDictionary<string, Boolean>);
   var
@@ -12599,6 +12633,7 @@ var
   begin
     if M.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@d16f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if (M.NodeType = 'defProc') or (M.NodeType = 'inherited') then Exit; { nested routine / static ancestor call }
+    if IsMethodReference(M, ASet) then Exit;
     if M.NodeType = 'exprDot' then
     begin
       Lhs:= M.ChildByField('lhs');
@@ -12642,6 +12677,24 @@ var
     for I:= 0 to M.NamedChildCount - 1 do FlagCalls(M.NamedChild(I), ASet);
   end; // procedure
 
+  { Adds a virtual method the index knows, of the class or an ancestor: no constructor, and the value says "is a
+    function" (a result type behind the parameters). }
+  procedure AddFromStore(const AClass, AMethod: string; const ASet: TDictionary<string, Boolean>);
+  begin
+    if ASet.ContainsKey(AMethod) then Exit;
+    var Owner: Int64:= AStore.ResolveTypeNameToClass(AClass, AFileId).Id;
+    var Method: TSymbol:= AStore.FindChildSymbolByName(Owner, AMethod);
+    if Method.Id <= 0 then
+      for var Up: TTypeAncestor in AStore.GetTransitiveAncestors(Owner) do
+      begin
+        if Up.Resolved then Method:= AStore.FindChildSymbolByName(Up.SymbolId, AMethod);
+        if Method.Id > 0 then Break;
+      end;
+    if Method.Kind = skConstructor then Exit;
+    var AfterParams: string:= Method.Signature.Substring(Method.Signature.LastIndexOf(')') + 1);
+    ASet.AddOrSetValue(AMethod, (Method.Id <= 0) or AfterParams.Contains(':'));
+  end;
+
   { Pass 2: walk constructor implementations, resolve their class's virtual set. }
   procedure CheckCtors(const N: TTSNode);  // dl:ok deep-nesting@b3f1 -- REVIEWED 2026-11-21 SLZ-S04: 7 deep; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
@@ -12678,10 +12731,10 @@ var
               var Eff:= TDictionary<string, Boolean>.Create;
               try
                 if VirtByClass.TryGetValue(CName, Setm) then
-                  for var Kn in Setm.Keys do Eff.AddOrSetValue(Kn, True);
+                  for var Kn in Setm.Keys do Eff.AddOrSetValue(Kn, Setm[Kn]);
                 if AStore <> nil then
                   for var Vn in AStore.GetVirtualMethodsIncludingAncestors(NodeStr(Lhs), AFileId) do
-                    Eff.AddOrSetValue(LowerCase(Vn), True);
+                    AddFromStore(NodeStr(Lhs), LowerCase(Vn), Eff);
                 if Eff.Count > 0 then
                 begin
                   Body:= N.ChildByField('body');

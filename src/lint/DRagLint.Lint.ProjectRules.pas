@@ -424,6 +424,23 @@ end;
   extract only the base (leftmost) identifier so that 'FField.Sub' -> 'ffield'.
   This is an exact AST-based guard: nearly zero false negatives (a private
   method whose name matches a property accessor is correctly excluded). }
+{ 2.8 PREC28-B, unused-private-member: True when the text of AFile uses the generic routine AName with written type
+  arguments -- `CheckWriter<TFoo>`, `GetValue<T>(V)`. The index keeps no reference for that form, so the member looked
+  dead. A line that declares or implements it (`function TBar.CheckWriter<T>`) and a comment line are no use. }
+function UsedWithTypeArguments(const AFile, AName: string): Boolean;
+begin
+  Result:= False;
+  if not TFile.Exists(AFile) then Exit;
+  var Use: TRegEx:= TRegEx.Create('(?i)(?<![\w&])' + TRegEx.Escape(AName) + '\s*<[\w\s.,<>]+>');
+  for var Line: string in TFile.ReadAllLines(AFile, TEncoding.ANSI) do
+  begin
+    var T: string:= Line.TrimLeft;
+    if T.StartsWith('//') or not Use.IsMatch(T) then Continue;
+    if TRegEx.IsMatch(T, '(?i)^(class\s+)?(function|procedure|constructor|destructor)\b') then Continue;
+    Exit(True);
+  end;
+end;
+
 function BuildPropertyAccessorSet(const AFile: string): TDictionary<string, Boolean>;
 var
   PF   : TParsedFile;
@@ -6460,7 +6477,8 @@ begin
               if (InjIds <> nil) and InjIds.ContainsKey(Sym.Id) then
                 { v156 FP-INJ: DI-injected by RTTI -- not dead code, skip }
               else
-              if not IsReferenced(Sym) then
+              { 2.8 PREC28-B: `function IFoo.GetId = GetFooId;` is a method resolution clause, no member that could be called }
+              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name)) then
                 Add('unused-private-member', 'warning',
                   Format('Private member ''%s'' has no references in the index -- possible dead code', [Sym.Name]), Sym);
             end;

@@ -210,6 +210,21 @@ begin
   Result:= Copy(AName, 1, PLen) = APrefix;
 end;
 
+{ 2.8 PREC28-B: a pointer type in the lower-case spelling of the prefix (pdsCBRType = ^dsCBRType) carries the prefix:
+  Pascal names have no case. The name after the prefix must be there. }
+function PointerHasPrefix(const AName, APrefix: string): Boolean;
+begin
+  Result:= StartsWithPrefix(AName, APrefix) or StartsWithPrefix(UpperCase(AName), UpperCase(APrefix));
+end;
+
+{ 2.8 PREC28-B: __TWinControl = class(TWinControl) opens the protected members of its ancestor; the underscores
+  keep it apart from the class it opens, the T is there. }
+function WithoutUnderscores(const AName: string): string;
+begin
+  Result:= AName;
+  while Result.StartsWith('_') do Delete(Result, 1, 1);
+end;
+
 { True when AName carries the field prefix APrefix and has at least one more
   character after it. An exact-case prefix always matches. A prefix that differs
   only in case (Pascal is case-insensitive: fFLDRID is a legitimate "f" backing
@@ -1444,7 +1459,7 @@ var
                 record type misnames the construct in the message.
                 StartsWithPrefix is used (not HasPrefix) so that form-style
                 names such as TfrmAssignGroups pass the T-prefix check. }
-              if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix))
+              if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(WithoutUnderscores(TypeName), ANaming.ClassPrefix))
                 and (not IsApiStyleTypeName(TypeName))
                 and (not EndsText('Attribute', TypeName)) then
                 EmitAt(NameNode, 'type-name-prefix',
@@ -1458,7 +1473,7 @@ var
               EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Interface', TypeName, ANaming.InterfacePrefix));
           end
-          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.PointerPrefix)))
+          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not PointerHasPrefix(TypeName, ANaming.PointerPrefix)))
             and not IsPointerNamedAfterTarget(TypeName, TypeNode) then EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Pointer type', TypeName, ANaming.PointerPrefix));
         end;

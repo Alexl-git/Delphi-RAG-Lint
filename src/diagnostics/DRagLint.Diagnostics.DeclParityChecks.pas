@@ -74,6 +74,7 @@ uses
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Analysis.Flow.Lattices { TRoutineVarTable }
   ;
 
 const
@@ -832,6 +833,14 @@ begin
   Method:= Copy(Full, P + 1, MaxInt);
   Cls:= LastSegment(Copy(Full, 1, P - 1));
   Key:= Cls + '|' + Method;
+  { 2.8 PREC28-B: a parameter or local variable spelled like the property hides it, so the accessor names that one. }
+  var Vars: TRoutineVarTable:= TRoutineVarTable.Build(ADef, FSrc);
+  try
+    if FReadAcc.TryGetValue(Key, Prop) and (Vars.IndexOf(Prop) >= 0) then Exit;
+    if FWriteAcc.TryGetValue(Key, Prop) and (Vars.IndexOf(Prop) >= 0) then Exit;
+  finally
+    Vars.Free;
+  end;
   if FReadAcc.TryGetValue(Key, Prop) and (Prop <> '') then ScanSelfRead(Body, Prop);
   if FWriteAcc.TryGetValue(Key, Prop) and (Prop <> '') then ScanSelfWrite(Body, Prop);
 end;

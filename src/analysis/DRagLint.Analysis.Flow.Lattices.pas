@@ -1284,7 +1284,37 @@ procedure ForEachRebindingArg(const ANode: TTSNode; const ASrc: TBytes; const AP
 procedure ApplyCallArgRebinds(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable;
   const AParamMode: TParamModeLookup; var AMust, AMay: TArray<Boolean>);
 
+/// <summary>The variable an assignment gives a value to, also through a hard cast: <c>WordRec(V).Hi := 1</c>,
+/// <c>TMethod(E).Code := P</c>, <c>Cardinal(N) := 0</c>. Otherwise the answer of AssignmentBaseIndex.</summary>
+/// <param name="ANode">The assignment node.</param>
+/// <param name="ASrc">Source bytes of the unit.</param>
+/// <param name="AVars">The routine's variable table.</param>
+/// <param name="AIsRecordMethodDef">Tells whether the cast names a record; may be nil, then only the overlay
+/// records of the RTL are known.</param>
+/// <returns>The slot in AVars, or -1.</returns>
+/// <remarks>For definite assignment only. <c>TButton(Sender).Caption := S</c> READS Sender: a cast to anything
+/// but a record is no write of its operand.</remarks>
+function AssignmentDefIndex(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable;
+  const AIsRecordMethodDef: TRecordMethodDefPredicate): Integer;
+
+/// <summary><c>P := Buf</c> with a character array Buf and a pointer P hands over the address of Buf: moves Buf from
+/// AReads to ACallDefs. No-op for any other assignment.</summary>
+/// <param name="ANode">The assignment node whose right side was just collected.</param>
+/// <param name="ASrc">Source bytes of the unit.</param>
+/// <param name="AVars">The routine's variable table.</param>
+/// <param name="AReads">Read indices of the right side; edited in place.</param>
+/// <param name="ACallDefs">Possible-def indices of the right side; edited in place.</param>
+/// <remarks>Both sides must be plain locals with a written type; <c>S := Buf</c> into a string reads Buf.</remarks>
+procedure ApplyArrayHandOver(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; AReads, ACallDefs: TList<Integer>);
+
 implementation
+
+uses
+  System.StrUtils { MatchText };
+
+const
+  { the overlay records of System and System.SysUtils: known without an index }
+  OVERLAY_RECORDS: array[0..4] of string = ('TMethod', 'WordRec', 'LongRec', 'Int64Rec', 'TVarData');
 
 function NodeStr(const N: TTSNode; const ASrc: TBytes): string;
 var S, E, L: Integer;
@@ -1340,6 +1370,29 @@ function IsAddrOfExpr(const N: TTSNode): Boolean;
 begin
   Result := (not N.IsNull) and (N.NodeType = 'exprUnary')
             and (N.NamedChildCount > 0) and (N.NamedChild(0).NodeType = 'kAt');
+end;
+
+{ The operand of a hard cast `T(X)` (casts of casts too); any other node is answered as it is. The caller knows from
+  the position that N names a variable -- a call with one argument can only be a cast there. }
+function CastOperand(const N: TTSNode): TTSNode;
+var Args: TTSNode;
+begin
+  Result := N;
+  while (not Result.IsNull) and (Result.NodeType = 'exprCall') do
+  begin
+    Args := Result.ChildByField('args');
+    if Args.IsNull or (Args.NamedChildCount <> 1) then Exit;
+    Result := Args.NamedChild(0);
+  end;
+end;
+
+{ True when the text names a pointer type: `^T`, `Pointer`, or the P-prefix convention (`PByte`, `PChar`). }
+function IsPointerTypeText(const ATypeText: string): Boolean;
+var T: string;
+begin
+  T := Trim(ATypeText);
+  Result := (T <> '') and ((T[1] = '^') or SameText(T, 'Pointer')
+    or ((Length(T) > 1) and CharInSet(T[1], ['P', 'p']) and CharInSet(T[2], ['A'..'Z'])));
 end;
 
 { ----- TRoutineVarTable ----- }
@@ -1807,6 +1860,30 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
   const AIsRecordMethodDef: TRecordMethodDefPredicate = nil;
   const AParamMode: TParamModeLookup = nil);
 
+  { 2.8 PREC28-B: `P := @Buf[0]` takes the ADDRESS of the local, it reads nothing, and the callee or the pointer
+    usually fills it. Only the local's own storage counts: `@Ptr^.F`, `@Ptr[0]` and `@Obj.F` read the pointer / the
+    reference first, so a base that is dereferenced, a pointer that is indexed and a dot on anything but a record
+    stay reads. Asked in the definite-assignment walk only (AIsRecordMethodDef assigned): liveness must keep the read. }
+  function AddressTakenOf(const N: TTSNode; out AIdx: Integer): Boolean;
+  begin
+    AIdx := -1;
+    if not IsAddrOfExpr(N) then Exit(False);
+    AIdx := LeftmostBaseVar(N, ASrc, AVars);
+    if (AIdx < 0) or NodeStr(N, ASrc).Contains('^') then Exit(False);
+    var Base: TTSNode := FirstOperandChild(N);
+    var TypeText: string := Trim(AVars.Get(AIdx).TypeText);
+    { the grammar binds @ first: @Obj.F is (@Obj).F and @Ptr[0] is (@Ptr)[0], so the parent decides }
+    if Base.NodeType = 'identifier' then
+    begin
+      if N.Parent.NodeType = 'exprUnary' then Exit(False); { (@Ptr)^ }
+      if N.Parent.NodeType = 'exprDot' then Exit(AIsRecordMethodDef(TypeText, ''));
+      if N.Parent.NodeType = 'exprSubscript' then Exit(not IsPointerTypeText(TypeText));
+      Exit(True);
+    end;
+    if NodeStr(N, ASrc).Contains('.') then Exit(AIsRecordMethodDef(TypeText, ''));
+    Result := (Base.NodeType = 'exprSubscript') and (Base.ChildByField('entity').NodeType = 'identifier') and not IsPointerTypeText(TypeText);
+  end;
+
   procedure Walk(const N: TTSNode; AAfterDot: Boolean);  // dl:ok deep-nesting@c288, too-many-exit-points@47d0, cyclomatic-complexity@a908, cognitive-complexity@d358 -- deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 6 Exits (max 5), cyclomatic-complexity: measured 45 (max 30), cognitive-complexity: measured 88 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   var I, Idx: Integer; K: string; ArgsN, Arg, Lhs, Ent: TTSNode;
       CalleeNm: string; Mode: TParamMode; IsNamedArg: Boolean;
@@ -1847,6 +1924,14 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
       outer declaration read as a use of the inner one, "may be used before it
       is assigned", on a line that assigns and reads nothing. }
     if K = 'varDef' then Exit;
+    if Assigned(AIsRecordMethodDef) and AddressTakenOf(N, Idx) then
+    begin
+      if ACallDefs.IndexOf(Idx) < 0 then ACallDefs.Add(Idx);
+      var WasRead: Boolean := AReads.IndexOf(Idx) >= 0;
+      for I := 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I), False);  { the index expressions }
+      if not WasRead then AReads.Remove(Idx);
+      Exit;
+    end;
     if K = 'identifier' then
     begin
       if not AAfterDot then
@@ -1854,6 +1939,22 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
         Idx := AVars.IndexOfAt(LowerCase(NodeStr(N, ASrc)), Integer(N.StartByte));
         if (Idx >= 0) and (AReads.IndexOf(Idx) < 0) then AReads.Add(Idx);
       end;
+      Exit;
+    end;
+    { 2.8 PREC28-B: `inherited;` / `Result := inherited;` hands every parameter on under its own mode: out and var ones
+      come back assigned, the others are read. }
+    if (K = 'inherited') and SameText(Trim(NodeStr(N, ASrc)), 'inherited') then
+    begin
+      for I := 0 to AVars.Count - 1 do
+        case AVars.Get(I).Kind of
+          vkParamOut: if ACallDefs.IndexOf(I) < 0 then ACallDefs.Add(I);
+          vkParamVar:
+            begin
+              if AReads.IndexOf(I) < 0 then AReads.Add(I);
+              if ACallDefs.IndexOf(I) < 0 then ACallDefs.Add(I);
+            end;
+          vkParamValue: if AReads.IndexOf(I) < 0 then AReads.Add(I);
+        end;
       Exit;
     end;
     if K = 'exprDot' then
@@ -1891,6 +1992,8 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
         the pmUnknown/conservative path. }
       Ent := N.ChildByField('entity');
       CalleeNm := if (not Ent.IsNull) and (Ent.NodeType = 'identifier') then Trim(NodeStr(Ent, ASrc)) else '';
+      { 2.8 PREC28-B: the operand of SizeOf is never evaluated: `Fill(@R.Year, SizeOf(R.Year))` neither reads nor sets R. }
+      if Assigned(AIsRecordMethodDef) and SameText(CalleeNm, 'SizeOf') then Exit;
       if not ArgsN.IsNull then
         for I := 0 to ArgsN.NamedChildCount - 1 do
         begin
@@ -1908,6 +2011,8 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
             before the signature was consulted. See TParamModeLookup. }
           Mode := pmUnknown;
           if Assigned(AParamMode) and (CalleeNm <> '') and (not IsNamedArg) then Mode := AParamMode(CalleeNm, I);
+          { 2.8 PREC28-B: only a variable can stand in a var / out position, so a call there is a cast: `Word(R.Year)`. }
+          if (Mode = pmVar) or (Mode = pmOut) then Arg := CastOperand(Arg);
           { the arg's base var may be assigned by the callee (var/out param, e.g.
             SetLength(Result.Must,..) / SetLength(arr,..)) -> a possible def.
             NOT recorded when the signature says the parameter is by value: that
@@ -2062,6 +2167,38 @@ function AssignmentBaseIndex(const ANode: TTSNode; const ASrc: TBytes;
   AVars: TRoutineVarTable): Integer;
 begin
   Result := LeftmostBaseVar(ANode.ChildByField('lhs'), ASrc, AVars);
+end;
+
+function AssignmentDefIndex(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable;
+  const AIsRecordMethodDef: TRecordMethodDefPredicate): Integer;
+var Lhs, Cast: TTSNode; CastName: string;
+begin
+  Result := AssignmentBaseIndex(ANode, ASrc, AVars);
+  if Result >= 0 then Exit;
+  Lhs := ANode.ChildByField('lhs');
+  if Lhs.IsNull then Exit;
+  Cast := if Lhs.NodeType = 'exprDot' then Lhs.ChildByField('lhs') else Lhs;
+  if Cast.IsNull or (Cast.NodeType <> 'exprCall') then Exit;
+  if Lhs.NodeType = 'exprDot' then
+  begin
+    CastName := Trim(NodeStr(Cast.ChildByField('entity'), ASrc));
+    if (not MatchText(CastName, OVERLAY_RECORDS)) and not (Assigned(AIsRecordMethodDef) and AIsRecordMethodDef(CastName, '')) then Exit;
+  end;
+  Result := LeftmostBaseVar(CastOperand(Cast), ASrc, AVars);
+end;
+
+procedure ApplyArrayHandOver(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; AReads, ACallDefs: TList<Integer>);
+var Rhs: TTSNode; Src, Dst: Integer; T: string;
+begin
+  Rhs := ANode.ChildByField('rhs');
+  if Rhs.IsNull or (Rhs.NodeType <> 'identifier') then Exit;
+  Src := AVars.IndexOfAt(NodeText(Rhs, ASrc), Integer(Rhs.StartByte));
+  Dst := AssignmentTargetIndex(ANode, ASrc, AVars);
+  if (Src < 0) or (Dst < 0) then Exit;
+  T := LowerCase(AVars.Get(Src).TypeText);
+  if not (T.StartsWith('array') and T.Contains('[') and T.EndsWith('char') and IsPointerTypeText(AVars.Get(Dst).TypeText)) then Exit;
+  AReads.Remove(Src);
+  if ACallDefs.IndexOf(Src) < 0 then ACallDefs.Add(Src);
 end;
 
 procedure ApplyEntryDefs(const ABlock: TCfgBlock; AVars: TRoutineVarTable;
@@ -2273,12 +2410,13 @@ begin
       begin
         { reads on the rhs happen BEFORE the def of the lhs }
         CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), FSrc, FVars, Reads, CallDefs, FIsRecordMethodDef, FParamMode);
+        ApplyArrayHandOver(It.Node, FSrc, FVars, Reads, CallDefs);
         { a var passed to a call (or @x) may be a var/out param the callee assigns
           (e.g. SetLength(Result,..)); treat as assigned to suppress the finding }
         for J := 0 to CallDefs.Count - 1 do begin Result.Must[CallDefs[J]] := True;
         Result.May[CallDefs[J]] := True; end;
         { base index: a partial write (Result.f := / a[i] :=) still defines the base }
-        Tgt := AssignmentBaseIndex(It.Node, FSrc, FVars);
+        Tgt := AssignmentDefIndex(It.Node, FSrc, FVars, FIsRecordMethodDef);
         if Tgt >= 0 then begin Result.Must[Tgt] := True;
         Result.May[Tgt] := True; end;
       end
@@ -2731,6 +2869,43 @@ begin
   finally Acc.Free; end;
 end;
 
+{ 2.8 PREC28-B: the variables ANode hands over without a call: `raise X` (the RTL frees the exception), `X as IFoo`
+  (the reference count takes over) and `List := List + [X]`. Nested routines and closures are not entered. }
+function HandedOverIn(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable): TArray<Integer>;
+var Found: TArray<Integer>;
+
+  procedure Take(const N: TTSNode);
+  begin
+    if N.IsNull or (N.NodeType <> 'identifier') then Exit;
+    var Idx: Integer := AVars.IndexOfAt(NodeText(N, ASrc), Integer(N.StartByte));
+    if Idx >= 0 then Found := Found + [Idx];
+  end;
+
+  procedure Walk(const N: TTSNode);
+  var K, Target: string;
+  begin
+    if N.IsNull then Exit;
+    K := N.NodeType;
+    if (K = 'defProc') or (K = 'lambda') then Exit;
+    if K = 'raise' then Take(FirstOperandChild(N))
+    else if (K = 'exprBinary') and (N.ChildByField('operator').NodeType = 'kAs') then
+    begin
+      Target := Trim(NodeStr(N.ChildByField('rhs'), ASrc));
+      if (Length(Target) > 1) and (Target[1] = 'I') and CharInSet(Target[2], ['A'..'Z']) then Take(N.ChildByField('lhs'));
+    end;
+    for var I: Integer := 0 to N.NamedChildCount - 1 do
+    begin
+      if K = 'exprBrackets' then Take(N.NamedChild(I));
+      Walk(N.NamedChild(I));
+    end;
+  end;
+
+begin
+  Found := nil;
+  Walk(ANode);
+  Result := Found;
+end;
+
 constructor TEscape.Create(AVars: TRoutineVarTable; const ASrc: TBytes; AOwns: TCallArgOwns);
 begin inherited Create;
 FVars := AVars;
@@ -2774,6 +2949,7 @@ begin
         if Assigned(FOwns) and (CA.CalleeName <> '') then Owns := FOwns(CA.CalleeName, CA.ArgIdx);
         if Owns then Result[CA.VarIdx] := False;
       end;
+      for var Given: Integer in HandedOverIn(It.Node, FSrc, FVars) do Result[Given] := False;
       if It.Node.NodeType = 'assignment' then
       begin
         Rhs := It.Node.ChildByField('rhs');

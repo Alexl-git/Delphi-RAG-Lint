@@ -291,6 +291,7 @@ uses
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
   System.Math,
+  System.StrUtils,
   System.Classes, { TThread: the run memo belongs to the thread that opened it }
   DRagLint.V156.FACTA.Support,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
@@ -1013,6 +1014,7 @@ begin
   Result:= False;
   Head:= Trim(ATypeText);
   if Head = '' then Exit;
+  if SameText(Head, 'string') or SameText(Head, 'AnsiString') or SameText(Head, 'UnicodeString') then Exit(True);  { string.Create(' ', 4) }
   { Strip a generic argument list: IList<TFoo> -> IList. The head is what
     carries the kind; the argument is a different type entirely. }
   P:= Pos('<', Head);
@@ -1335,17 +1337,16 @@ type
   TIfaceDeref = record
     VarIdx: Integer;
     Row, Col: Integer;
+    Node: TTSNode;
   end;
 
 { Collect every interface-var dereference under ANode: an `exprDot` whose lhs
-  base identifier resolves to an interface-typed routine var (`X.Member`), or
-  an `as`-exprBinary (`operator` field text 'as') whose lhs base identifier
-  resolves to one (`X as T`). Recurses into both sides so a chained/nested
+  base identifier resolves to an interface-typed routine var (`X.Member`). Recurses into both sides so a chained/nested
   expression (`(X as IBar).Member`, call arguments, rhs of an assignment)
   still surfaces every base-var deref, not just the outermost one. Skips the
   member-name child of an exprDot (kDot rhs) since it is not itself a var read.
   Does not treat a bare identifier reference (a plain copy `Y := X`) as a
-  dereference -- callers only see explicit exprDot/`as` nodes here.
+  dereference -- callers only see explicit exprDot nodes here.
 
   Sequencing within `and`/`or` chains: Delphi short-circuit evaluates left to
   right, so the common `Supports(Intf, IFoo, V) and V.Method` idiom assigns V
@@ -1392,6 +1393,7 @@ var
         D.VarIdx := VarIdx;
         D.Row := Integer(N.StartPoint.Row) + 1;
         D.Col := Integer(N.StartPoint.Column) + 1;
+        D.Node := N;
         AAcc.Add(D);
       end;
       Walk(L); { the lhs may itself contain other derefs / calls }
@@ -1404,17 +1406,9 @@ var
       if not Op.IsNull then OpText := LowerCase(Trim(NodeStr(Op, ASrc)));
       if OpText = 'as' then
       begin
-        L := N.ChildByField('lhs');
-        VarIdx := LeftmostBaseVar(L, ASrc, AVars);
-        if (VarIdx >= 0) and (LocallyAssigned.IndexOf(VarIdx) < 0)
-           and IsInterfaceType(AVars.Get(VarIdx).TypeText, AStore, AFileId) then
-        begin
-          D.VarIdx := VarIdx;
-          D.Row := Integer(N.StartPoint.Row) + 1;
-          D.Col := Integer(N.StartPoint.Column) + 1;
-          AAcc.Add(D);
-        end;
-        Walk(L);
+        { 2.8 PREC28-B: `X as IFoo` is no dereference. System._IntfCast answers nil for a nil source and raises only for
+          a live object without the interface; `(X as IFoo).Go` is reported by the exprDot branch above. }
+        Walk(N.ChildByField('lhs'));
         Exit; { rhs is a type reference, not a var read }
       end;
       if (OpText = 'and') or (OpText = 'or') then
@@ -2396,6 +2390,159 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B, write-only-local: True when every assignment of AVar copies a name that exists already (`Keep := Conn`),
+  so the local can only be there to hold the reference. A call on the right side makes a new object: not this case. }
+function HoldsReferenceOnly(const ARoutine: TTSNode; const ASrc: TBytes; const AVar: string): Boolean;
+var
+  Copies: Integer;
+
+  function OnlyCopies(const N: TTSNode): Boolean;
+  begin
+    if N.IsNull then Exit(True);
+    if (N.NodeType = 'assignment') and SameText(Trim(NodeStr(N.ChildByField('lhs'), ASrc)), AVar) then
+    begin
+      var Rhs: TTSNode := N.ChildByField('rhs');
+      var T: string := Trim(NodeStr(Rhs, ASrc));
+      if SameText(T, 'nil') then Exit(True);
+      Inc(Copies);
+      Exit(MatchStr(Rhs.NodeType, ['identifier', 'exprDot']) and not T.Contains('('));
+    end;
+    for var I: Integer := 0 to N.NamedChildCount - 1 do
+      if not OnlyCopies(N.NamedChild(I)) then Exit(False);
+    Result := True;
+  end;
+
+begin
+  Copies := 0;
+  Result := OnlyCopies(ARoutine) and (Copies > 0);
+end;
+
+{ 2.8 PREC28-B: the conditions ANode runs under inside ARoutine, innermost first: the text of the condition of every `if`
+  around it without blanks, with '+' for the then arm and '-' for the else arm. }
+function ConditionsAround(const ANode, ARoutine: TTSNode; const ASrc: TBytes): TArray<string>;
+begin
+  Result := nil;
+  var Cur: TTSNode := ANode;
+  while not Cur.IsNull and (Cur.StartByte <> ARoutine.StartByte) do
+  begin
+    var Par: TTSNode := Cur.Parent;
+    if Par.IsNull then Break;
+    if MatchStr(Par.NodeType, ['if', 'ifElse']) then
+    begin
+      var Cond: string := '';
+      var Sign: string := '';
+      for var I: Integer := 0 to Integer(Par.ChildCount) - 2 do
+      begin
+        var K: string := Par.Child(I).NodeType;
+        var Next: TTSNode := Par.Child(I + 1);
+        if K = 'kIf' then Cond := LowerCase(NodeStr(Next, ASrc))
+        else if MatchStr(K, ['kThen', 'kElse']) and (Cur.StartByte >= Next.StartByte) and (Cur.EndByte <= Next.EndByte) then
+          Sign := if K = 'kThen' then '+' else '-';
+      end;
+      if (Cond <> '') and (Sign <> '') then
+        Result := Result + [Sign + Cond.Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '')];
+    end;
+    Cur := Par;
+  end;
+end;
+
+{ True when the call ACall has AVar itself as an argument: the callee may give it a value. }
+function PassesWholeVar(const ACall: TTSNode; const ASrc: TBytes; const AVar: string): Boolean;
+begin
+  Result := False;
+  if ACall.NodeType <> 'exprCall' then Exit;
+  var Args: TTSNode := ACall.ChildByField('args');
+  if Args.IsNull then Exit;
+  for var I: Integer := 0 to Args.NamedChildCount - 1 do
+    if SameText(Trim(NodeStr(Args.NamedChild(I), ASrc)), AVar) then Exit(True);
+end;
+
+{ 2.8 PREC28-B, not-assigned-interface: True when an earlier statement gives the local a value under a condition with the
+  same text as one around the dereference:
+
+      if not Silent then FDCreateInterface(IWaitCursor, W);   ..   if not Silent then W.Stop;
+
+  The first name of the condition must not be assigned in between. An interface local starts as nil and the finding is an
+  information, so equal text is enough here; used-before-assignment keeps its stricter guard tokens. }
+function FilledUnderSameCondition(const ANode, ARoutine, ADeref: TTSNode; const ASrc: TBytes; const AVar: string;
+  const AAround: TArray<string>): Boolean;
+
+  function LeadingName(const ACond: string): string;
+  begin
+    Result := '';
+    var P: Integer := 2;
+    if StartsStr('not', Copy(ACond, P, MaxInt)) then Inc(P, Length('not'));
+    while (P <= Length(ACond)) and CharInSet(ACond[P], ['a'..'z', '0'..'9', '_']) do
+    begin
+      Result := Result + ACond[P];
+      Inc(P);
+    end;
+  end;
+
+begin
+  Result := False;
+  if ANode.IsNull or (ANode.StartByte >= ADeref.StartByte) then Exit;
+  if PassesWholeVar(ANode, ASrc, AVar)
+     or ((ANode.NodeType = 'assignment') and SameText(Trim(NodeStr(ANode.ChildByField('lhs'), ASrc)), AVar)) then
+    for var C: string in ConditionsAround(ANode, ARoutine, ASrc) do
+      if MatchStr(C, AAround)
+         and not AssignedInRange(ARoutine, ASrc, LeadingName(C), Integer(ANode.EndByte), Integer(ADeref.StartByte)) then
+        Exit(True);
+  for var I: Integer := 0 to ANode.NamedChildCount - 1 do
+    if FilledUnderSameCondition(ANode.NamedChild(I), ARoutine, ADeref, ASrc, AVar, AAround) then Exit(True);
+end;
+
+{ 2.8 PREC28-B, not-assigned-interface: True when the code tests the local for nil and the dereference depends on that
+  test. An interface local starts as nil, so nil is a value the author handles:
+
+      while (N <> nil) and N.HasNext do N.Go;          -- the test governs the dereference
+      if S = nil then S := TDefault.Create;  S.Go;     -- the test repairs the value or leaves
+
+  A test that does neither (`if S <> nil then S.Go;  S.Stop;`) proves nothing for what follows. }
+function DerefDependsOnNilTest(const ANode, ADeref: TTSNode; const ASrc: TBytes; const AVar: string): Boolean;
+
+  function IsNilTest: Boolean;
+  begin
+    var T: string := LowerCase(NodeStr(ANode, ASrc)).Replace(' ', '');
+    var V: string := LowerCase(AVar);
+    Result := ((ANode.NodeType = 'exprBinary') and MatchStr(T, [V + '=nil', V + '<>nil', 'nil=' + V, 'nil<>' + V]))
+      or ((ANode.NodeType = 'exprCall') and (T = 'assigned(' + V + ')'));
+  end;
+
+  { Whether AArm gives the local a value or leaves the routine or the loop. }
+  function RepairsOrLeaves(const AArm: TTSNode): Boolean;
+  begin
+    if AArm.IsNull then Exit(False);
+    if AArm.NodeType = 'assignment' then Exit(SameText(Trim(NodeStr(AArm.ChildByField('lhs'), ASrc)), AVar));
+    if AArm.NodeType = 'raise' then Exit(True);
+    if (AArm.NodeType = 'identifier') and MatchText(Trim(NodeStr(AArm, ASrc)), ['Exit', 'Break', 'Continue', 'Abort']) then Exit(True);
+    if PassesWholeVar(AArm, ASrc, AVar) then Exit(True);
+    for var I: Integer := 0 to AArm.NamedChildCount - 1 do
+      if RepairsOrLeaves(AArm.NamedChild(I)) then Exit(True);
+    Result := False;
+  end;
+
+begin
+  Result := False;
+  if ANode.IsNull or (ANode.StartByte >= ADeref.EndByte) then Exit;
+  if IsNilTest and (ANode.StartByte < ADeref.StartByte) then
+  begin
+    var Cur: TTSNode := ANode;
+    var Holder: TTSNode := Default(TTSNode);  { the innermost if around the test }
+    while not Cur.IsNull and not ((Cur.StartByte <= ADeref.StartByte) and (Cur.EndByte >= ADeref.EndByte)) do
+    begin
+      if Holder.IsNull and MatchStr(Cur.NodeType, ['if', 'ifElse']) then Holder := Cur;
+      Cur := Cur.Parent;
+    end;
+    if not Cur.IsNull and MatchStr(Cur.NodeType, ['if', 'ifElse', 'while', 'exprBinary', 'exprParens', 'exprIf']) then Exit(True);
+    if not Holder.IsNull then
+      for var K: Integer := 1 to Integer(Holder.ChildCount) - 1 do
+        if MatchStr(Holder.Child(K - 1).NodeType, ['kThen', 'kElse']) and RepairsOrLeaves(Holder.Child(K)) then Exit(True);
+  end;
+  for var I: Integer := 0 to ANode.NamedChildCount - 1 do
+    if DerefDependsOnNilTest(ANode.NamedChild(I), ADeref, ASrc, AVar) then Exit(True);
+end;
+
 type
   TResultKnown = (rkNothing, rkFalse, rkTrue);
 
@@ -2512,7 +2659,7 @@ var
     if (Result <> 0) and (CallDefs.IndexOf(ResIdx) >= 0) then Result := OUT_UNSET_OTHER;
     if IsAsg then
     begin
-      var Base: Integer := AssignmentBaseIndex(AItem.Node, ASrc, AVars);
+      var Base: Integer := AssignmentDefIndex(AItem.Node, ASrc, AVars, ARecMethodDef);
       if Base = AOutIdx then Result := 0
       else if Base = ResIdx then Result := AfterResult(Result, AItem.Node.ChildByField('rhs'), AItem.Opaque);
     end
@@ -2641,10 +2788,28 @@ end;
   finally does not protect is no longer reported. That is the FP-safe direction
   for an `info` rule already recorded as majority-false
   (INBOX-group-E-dataflow-rules-are-majority-false.md). }
-function FreedInFinallyBlock(const AProc: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+function FreedInFinallyBlock(const AProc: TTSNode; const AName: string; const ASrc: TBytes; const AOwns: TCallArgOwns): Boolean;
 var
   Found: Boolean;
   Nm   : string;
+
+  { 2.8 PREC28-B: `finally FDFree(X)`: a routine of another unit whose body frees its parameter }
+  function GivenToFreeingRoutine(const N: TTSNode): Boolean;
+  begin
+    Result := False;
+    if N.IsNull or not Assigned(AOwns) then Exit;
+    if N.NodeType = 'exprCall' then
+    begin
+      var Ent: TTSNode := N.ChildByField('entity');
+      var Args: TTSNode := N.ChildByField('args');
+      if (Ent.NodeType = 'identifier') and not Args.IsNull then
+        for var A: Integer := 0 to Args.NamedChildCount - 1 do
+          if (Args.NamedChild(A).NodeType = 'identifier') and SameText(Trim(NodeStr(Args.NamedChild(A), ASrc)), Nm)
+             and AOwns(Trim(NodeStr(Ent, ASrc)), A) then Exit(True);
+    end;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if GivenToFreeingRoutine(N.NamedChild(K)) then Exit(True);
+  end;
 
   procedure Walk(const N: TTSNode);
   var I: Integer; C: TTSNode; SeenFinally: Boolean; S: string;
@@ -2674,7 +2839,9 @@ var
           S := TightenPunct(LowerCase(NodeStr(C, ASrc)));
           if ContainsAtIdentBoundary(S, Nm + '.free')
              or ContainsAtIdentBoundary(S, Nm + '.disposeof')
-             or ContainsAtIdentBoundary(S, 'freeandnil(' + Nm) then
+             or ContainsAtIdentBoundary(S, Nm + '.destroy')
+             or ContainsAtIdentBoundary(S, 'freeandnil(' + Nm)
+             or GivenToFreeingRoutine(C) then
           begin
             Found := True;
             Exit;
@@ -5282,7 +5449,7 @@ var Body: TTSNode; Bad: Boolean;
     if N.NodeType = 'exprDot' then
     begin
       M := LowerCase(Trim(NodeStr(N.ChildByField('rhs'), ASrc)));
-      if ((M = 'free') or (M = 'disposeof'))
+      if ((M = 'free') or (M = 'disposeof') or (M = 'destroy'))
          and (BaseIdentText(N.ChildByField('lhs'), ASrc) = APName) then
       begin Bad := True;
       Exit; end;
@@ -6218,6 +6385,37 @@ end;
 
 { The lookup of a callee's parameter mode, shared by Check (double-free, the by-value / out-arg rules) and by
   TAstChecker.CheckUseAfterFree: the store's answer first, then the same-unit signatures. }
+{ 2.8 PREC28-B: the untyped `var` argument of the System routines that fill memory. An index answers these names badly:
+  `Move` is also a method of many classes, and FillChar has overloads. }
+function FillsArgument(const ACalleeName: string; AIndex: Integer): Boolean;
+begin
+  Result := ((AIndex = 0) and SameText(ACalleeName, 'FillChar'))
+    or ((AIndex = 1) and (SameText(ACalleeName, 'Move') or SameText(ACalleeName, 'BlockRead')));
+end;
+
+{ 2.8 PREC28-B: True when the platform library declares ATypeText as a record and nothing else, and -- with a member
+  name -- that record has a callable member of that name. Asked only when the project index does not know the type:
+  `var M: TMarshaller; .. M.AsAnsi(S)`, `Ctx.GetType(..)` on a TRttiContext. }
+function LibraryRecordMethod(const ALibStore: ISymbolStore; const ATypeText, AMember: string): Boolean;
+begin
+  Result := False;
+  if ALibStore = nil then Exit;
+  var Leaf: string := Trim(ATypeText);
+  Leaf := Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
+  if (Leaf = '') or (Leaf.IndexOfAny([' ', '[', '<', '^']) >= 0) then Exit;
+  for var S: TSymbol in ALibStore.FindSymbolsByNameAnyCase(Leaf) do
+  begin
+    if S.Kind in [skClass, skInterface, skEnum, skTypeAlias] then Exit(False);
+    if (S.Kind <> skRecord) or Result then Continue;
+    Result := AMember = '';
+    if not Result then
+    begin
+      var M: TSymbol := ALibStore.FindChildSymbolByName(S.Id, AMember);
+      Result := (M.Id > 0) and CanBeCallTarget(M.Kind);
+    end;
+  end;
+end;
+
 function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; const ASrc: TBytes): TParamModeLookup;  // dl:ok data-clump@50cd -- REVIEWED 2026-12-23 USEAFTERFREE25: (callee name, argument index, store, library store) are the existing oracle lookup's own parameters, moved verbatim out of Check; a record for them is a unit-wide refactor
 var
   StoreModes: TParamModeLookup;
@@ -6247,6 +6445,7 @@ begin
       Cur : TArray<string>;
     begin
       Result := pmUnknown;
+      if FillsArgument(ACalleeName, AIndex) then Exit(pmVar);
       if Assigned(StoreModes) then Result := StoreModes(ACalleeName, AIndex);
       { Keeper is read here ONLY so the compiler captures it: a local the closure never names is released at function exit,
         which frees SigBox under the closure. }
@@ -6702,6 +6901,7 @@ var
             if It.Node.NodeType = 'assignment' then
             begin
               CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs, RecMethodDef, ParamMode);
+              ApplyArrayHandOver(It.Node, PF.Src, Vars, Reads, CallDefs);
               { A member/indexed WRITE through a CLASS-typed local (`Obj.K := 1`)
                 reads the base pointer before the store, so the base is a read.
                 The lattice counts a partial write as assigning the base -- right
@@ -6929,7 +7129,10 @@ var
                 if not CurMust[Dr.VarIdx] then
                 begin
                   if CurMay[Dr.VarIdx] and DerefProvenByWitnessFlag(It.Node, Cfg.RoutineNode, PF.Src, Vars, Dr.VarIdx, CurMust) then Continue;
-                  if CurMay[Dr.VarIdx] then
+                  if CurMay[Dr.VarIdx]
+                     and (DerefDependsOnNilTest(Cfg.RoutineNode, Dr.Node, PF.Src, V.Name)
+                       or FilledUnderSameCondition(Cfg.RoutineNode, Cfg.RoutineNode, Dr.Node, PF.Src, V.Name,
+                            ConditionsAround(Dr.Node, Cfg.RoutineNode, PF.Src))) then Continue;                  if CurMay[Dr.VarIdx] then
                     Emit('not-assigned-interface', 'info',
                       Format('Interface variable "%s" may be used before it is assigned (nil dereference).', [V.Name]),
                       Dr.Row, Dr.Col)
@@ -6946,7 +7149,7 @@ var
             CurMay[CallDefs[J]] := True; end;
             if It.Node.NodeType = 'assignment' then
             begin
-              Tgt := AssignmentBaseIndex(It.Node, PF.Src, Vars);
+              Tgt := AssignmentDefIndex(It.Node, PF.Src, Vars, RecMethodDef);
               if Tgt >= 0 then begin CurMust[Tgt] := True;
               CurMay[Tgt] := True; end;
             end
@@ -7210,8 +7413,10 @@ var
           begin
             V := Vars.Get(I);
             { captured locals are read inside a nested routine/lambda -> not write-only }
-            if (V.Kind = vkLocal) and AsgnAny[I] and (not ReadAny[I]) and (not V.Captured) then
-              Emit('write-only-local', 'info',
+            { 2.8 PREC28-B: an interface local that only takes over an object that exists already (`Keep := Conn;`) is
+              written for its reference: it keeps the object alive and frees it at the end of the routine. }
+            if (V.Kind = vkLocal) and AsgnAny[I] and (not ReadAny[I]) and (not V.Captured)
+               and not (IsInterfaceType(V.TypeText, AStore, AFileId) and HoldsReferenceOnly(Cfg.RoutineNode, PF.Src, V.Name)) then              Emit('write-only-local', 'info',
                 Format('Local "%s" is assigned but never read.', [V.Name]),
                 V.DeclLine, V.DeclCol)
             { v151 WID-FLOW: a by-value parameter that is stored to and never
@@ -7549,7 +7754,7 @@ var
                { the variable is handed to a `finally` -- see FreedInFinallyBlock:
                  what remains open at the exit is the try..except modelling edge,
                  not a missed Free. }
-               and not FreedInFinallyBlock(AProc, Vars.Get(I).Name, PF.Src)
+               and not FreedInFinallyBlock(AProc, Vars.Get(I).Name, PF.Src, OwnsOracle)
                { handed to a documented owning JSON adder -- see HandedToJsonOwner }
                and not HandedToJsonOwner(AProc, Vars, Vars.Get(I).Name, PF.Src)
                { its only open path is the exception before a hand-over that always disposes of it }
@@ -7711,7 +7916,11 @@ begin
         Result := False;
         if OracleHit(AStore.FlowOracles.RecDef, DK, Cached, Verifying) then Exit(Cached);
         if not Verifying then Miss := True;
-        if not IsRecordType(ATypeText, AStore, AFileId) then Exit;
+        if not IsRecordType(ATypeText, AStore, AFileId) then
+        begin
+          if AStore.ResolveTypeCategory(ATypeText, AFileId) = tcUnknown then Result := LibraryRecordMethod(ALibStore, ATypeText, AMemberName);
+          Exit;
+        end;
         { An EMPTY member name asks only "is this a record type" -- the `with Rec
           do` entity (ApplyWithRecordEntity, B-14) names no member. }
         if AMemberName = '' then Exit(True);

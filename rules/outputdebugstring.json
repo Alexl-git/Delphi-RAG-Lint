@@ -2,6 +2,6 @@
   "id": "outputdebugstring",
   "severity": "info",
   "message": "OutputDebugString -- debug output left in code; remove it or guard with {$IFDEF DEBUG}.",
-  "warn_capture": "warn",   "exclude_if_preceded_by": ["\\b(?:procedure|function)\\s+(?:\\w+\\.)?\\w*(?:Debug|Dbg|Trace|Diag|Log)\\w*\\s*[(:;]"],
+  "warn_capture": "warn",   "exclude_if_preceded_by": ["\\b(?:procedure|function)\\s+(?:\\w+\\.)?(?-i:\\w*(?:Debug(?:ger)?|Dbg|Trace[rs]?|Tracing|Diag(?:s|nos[a-z]*)?|Log(?:s|ger|ging)?|DEBUG|TRACE|LOG)|debug|dbg|trace|diag|log)(?-i:(?![a-z]))\\w*\\s*[(:;]"],
   "fix": { "when_capture": "inblk", "delete": "statement", "risky": true }
 }

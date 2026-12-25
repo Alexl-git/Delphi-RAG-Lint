@@ -9,4 +9,6 @@
   (#match? @list "^(?i)(Items|Lines|Nodes|Strings)$")
   ; FPFIX25-9: a non-visual list (TStringList, TCollection, TList) has no repaint to batch.
   (#not-declared-type? @ctl "(?i)^(System\\.Classes\\.|System\\.Generics\\.Collections\\.)?(TStringList|TCollection|TOwnedCollection|TObjectList|TList)(<.*)?$")
+  ; 2.8 PREC28-B: a declared type without a word for a control in its name (Sec: TTraceSection) is a model object.
+  (#not-declared-type? @ctl "(?i)^(?!.*(box|list|view|memo|edit|grid|tree|combo|radio|tab|menu|bar|panel|pane|form|frame|control|browser|outline)).*$")
   (#match? @verb "^(?i)(Add|AddObject|Append|Insert)$"))

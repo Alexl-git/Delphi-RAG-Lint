@@ -31,6 +31,25 @@ type
     [TestCase('leak: the pointer leaves in an integer', 'raw-memory-leak,prec28b_memop,uLeak.pas,1')]
     [TestCase('dtor: no ancestor has a destructor', 'missing-inherited-dtor,prec28b_ctor,uDtors.pas,2')]
     [TestCase('message: DoExit is the default work of CM_EXIT', 'message-handler-without-inherited,prec28b_msg,uMsg.pas,2')]
+    [TestCase('before assignment: an address, a cast target and a library record are no reads', 'used-before-assignment,prec28b_uba,uUbaStorage.pas,7')]
+    [TestCase('swallowed: RaiseOuterException raises', 'try-except-swallowed,prec28b_swallow,uOuterRaise.pas,1')]
+    [TestCase('leak: another routine, raise, an interface or an array takes the object', 'object-leak,prec28b_leak,uLeakOwner.pas,2')]
+    [TestCase('private member: type arguments are a use, a resolution clause is no member', 'unused-private-member,prec28b_privmem,uPrivMember.pas,2')]
+    [TestCase('field written by other code of its unit', 'referenced-never-set,prec28b_neverset,uNeverSet.pas,1')]
+    [TestCase('field filled through PChar, a cast or another class', 'read-never-assigned,prec28b_rna,uReadOnlyField.pas,2')]
+    [TestCase('interface local: nil test, equal condition, as', 'not-assigned-interface,prec28b_nai,uIfaceNil.pas,2')]
+    [TestCase('accessor names another member spelled like the property', 'property-references-itself,prec28b_propself,uPropSelf.pas,1')]
+    [TestCase('constructor: a sibling constructor, a stored method', 'virtual-method-in-constructor,prec28b_virtctor,uVirtCtor.pas,2')]
+    [TestCase('type names: p in lower case, __T', 'type-name-prefix,prec28b_typename,uTypeNames.pas,3')]
+    [TestCase('getter: an effect further down is not its own', 'property-getter-with-effect,prec28b_getter,uGetters.pas,2')]
+    [TestCase('query in loop: except part, rights statement', 'query-in-loop,prec28b_queryloop,uQueryLoop.pas,2')]
+    [TestCase('begin update: a model object has no repaint', 'missing-begin-update,prec28b_mixed,uBeginUpdate.pas,1')]
+    [TestCase('stream: a memory stream writes all', 'stream-read-result-ignored,prec28b_mixed,uStreams.pas,2')]
+    [TestCase('C strings: StrLen and StrPos only read', 'unsafe-string-api,prec28b_mixed,uCStrings.pas,3')]
+    [TestCase('literal: a const that is a code', 'unreadable-literal,prec28b_mixed,uLiterals.pas,2')]
+    [TestCase('out param: a bare inherited sets it', 'out-param-not-set,prec28b_mixed,uOutParam.pas,1')]
+    [TestCase('local: an interface kept for its reference', 'write-only-local,prec28b_mixed,uKeepAlive.pas,1')]
+    [TestCase('debug text: Login is no log routine', 'outputdebugstring,prec28b_mixed,uDebugNames.pas,3')]
     procedure HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
   end;
 
@@ -74,7 +93,10 @@ begin
   end;
 end;
 
-// positive-control: null-compare, managed-type-raw-memory, manual-min-max, message-handler-without-inherited, missing-inherited-ctor, missing-inherited-dtor, raw-memory-leak, self-assignment, unprotected-object-free, wrong-size-memory-op
+// positive-control: null-compare, managed-type-raw-memory, manual-min-max, message-handler-without-inherited, missing-inherited-ctor, missing-inherited-dtor, not-assigned-interface, object-leak,
+// positive-control: property-references-itself, raw-memory-leak, read-never-assigned, self-assignment, try-except-swallowed, referenced-never-set, unprotected-object-free, unused-private-member, used-before-assignment, wrong-size-memory-op,
+// positive-control: virtual-method-in-constructor, type-name-prefix, property-getter-with-effect, query-in-loop, missing-begin-update, stream-read-result-ignored,
+// positive-control: unsafe-string-api, unreadable-literal, out-param-not-set, write-only-local, outputdebugstring
 procedure TDLTV280Prec28BTest.HitLinesOnly(const pRule, pFolder, pFile: string; pHits: Integer);
 begin
   var Work: string:= TDLWorkDir.New('v280prec28b');
