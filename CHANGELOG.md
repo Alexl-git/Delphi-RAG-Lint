@@ -59,6 +59,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - New page [For users of Pascal Analyzer](docs/wiki/for-pascal-analyzer-users.md): which command answers the question of which report.
 - **New: where to start with many findings.** `metrics --repair-order` orders the units and routines that have lint findings by the weight of the findings, how often and how recently the file changed (git and hg), who uses it, its complexity and whether tests reach it. The formula stands in every answer, each entry says in one line why it stands there, names its findings and commits and gives the next commands. Weights: `repair_order` in `drag-lint-lint.json`. As text, `--json`, one HTML page, a page of the DL Console and the MCP tool `repair_order`. `--sort <column>` and the table of the page order by one column instead. In our own check the order was only a little better than "most findings first"; the wiki page has the numbers. It is not a grade, and it names no author.
 - `ask findings-map` answers when lint-all skipped a rule on a file, and says so; it refused before.
+- **`lint-all` asks another project about a shared unit only when the two are declared together** (a group of the manifest or a project group), and names the indexes it asked. Before, an index that happened to lie in a neighbouring folder could change the findings.
+- The rule cache keeps the 500 entries used last and none older than 30 days.
 
 ### Lint
 - **`explain` shows a wrong and a right example for every rule**, and a form for Delphi 5 where it differs. The collection is `docs/examples/rules`, the wiki pages *Rule examples* and `rules/rule-examples.jsonl`.
@@ -102,6 +104,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `find-callees` and the context bundle list library calls written without parentheses, and calls with type arguments such as `TArray.Sort<Integer>(List)`. An older index needs `index --resolve-only`.
 - **Compiler directives written as `(*$DEFINE X*)`, `(*$IFDEF X*)`, `(*$ENDIF*)` choose the branch.** Before, the index had both branches, as if the directive were a comment.
 - `lint-all` with an engine that lacks `rules\taint-*.json` no longer says "remove it" about `dl:ok` markers of the taint rules.
+- `form-no-ui-path` and `forms-csv` find a form that is opened in another letter case or by a bare `ShowModal` inside a `with` block.
+- `lint` of a binary `.dfm` reads it as its text.
 
 ### Repository
 - The test programs `ExtractMethodTests`, `RuleCatalogTests` and `SarifTests` are removed; each of their checks is a test of DLTester area `t5cs2`.
