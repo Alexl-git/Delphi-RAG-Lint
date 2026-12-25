@@ -3,6 +3,16 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.7.0 -- unreleased
+
+### Command line and MCP server
+- `query find-callers` lists the .dfm events bound to a handler (`OnClick = Button1Click`), marked `[event-binding]`; in the plain form the total says how many of its rows they are. They are not calls: `--calls-only` leaves them out. `find_callers` of the MCP server lists them too and takes `calls_only`.
+- Six more read-only MCP tools: `uses_audit`, `unit_cycles`, `call_tree`, `type_ancestors`, `helpers_of` and `happens_before`.
+- `mcp-config --home-dir <folder>` wins over the environment variable `CLAUDE_CONFIG_DIR`; it was ignored for Claude Code when the variable was set.
+
+### Setup and rule files
+- The engine names rule files that an older drag-lint shipped and this one does not, when they are still in `rules\` (a zip unpacked over an older folder). One line on stderr per folder and run; nothing is skipped or deleted.
+
 ## v2.6.0 -- 2026-12-24
 
 Extraction and resolution both changed in 2.6: the first `index` run after the upgrade re-parses each index once and re-resolves its calls. Plan time for it on large projects.
