@@ -4,7 +4,9 @@ interface
 
 const
   UserName = 'username';
+  // sent with every request
   Password = 'password';
+  // set by the caller
   sUseMasterSecret = 'UseMasterSecretKey';
   MasterSecret = 'X-Acme-Master-Secret';
   ProxyPassword = 'ProxyPassword';

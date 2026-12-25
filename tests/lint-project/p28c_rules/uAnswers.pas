@@ -7,6 +7,7 @@ type
   end;
   IRange = interface
     function CanEdit: Integer; safecall;
+    function IsLocal(pDrive: Integer): Integer; stdcall;
     function CanCopy: Integer; // HIT
   end;
   TProp = class

@@ -617,8 +617,9 @@ begin
     + '|' + LONG_NAMES[Idx] + '\s+' + (if IsConst then 'OFF' else 'ON') + ')\s*\}', [roIgnoreCase]);
 end;
 
-{ X + 0 beside X + 4 or X + Width: the neutral number keeps the row readable. 1 shl 0 is the first bit of a mask, FIRST + 0 in a
-  constant the first of a numbered list, B[0] shl 0 the first byte of a number put together, (V shr 0) and $FF its lowest byte. }
+{ X + 0 beside X + 4, or as an argument beside X + Width: the neutral number keeps the row readable. 1 shl 0 is the first bit of a mask, FIRST + 0 in a
+  constant the first of a numbered list (8 * 1 in one a written-out sum), Patch shl 0 beside Minor shl 12 the lowest part of a
+  number put together, (V shr 0) and $FF its lowest byte. }
 function IsAlignedRow(const AOperation: TTSNode; const ASource: TBytes): Boolean;
 const
   MASK_AHEAD = 20;
@@ -632,7 +633,7 @@ begin
     Scope:= AOperation;
     while (not Scope.Parent.IsNull) and not MatchStr(Scope.NodeType, ['declConsts', 'declVars', 'declSection']) do
     begin
-      if (Scope.NodeType = 'declConst') and MatchStr(Op, ['+', 'shl', 'shr']) then Exit(True);
+      if Scope.NodeType = 'declConst' then Exit(True);
       Scope:= Scope.Parent;
     end;
   end;
@@ -640,8 +641,8 @@ begin
   var Around: string:= Squeezed(TextOf(Scope, ASource));
   Result:= TRegEx.IsMatch(Around, '(?<![\w.])' + TRegEx.Escape(Left) + TRegEx.Escape(Op) + OtherNumber);
   if Result then Exit;
-  if MatchStr(Op, ['+', '-']) then Exit(TRegEx.IsMatch(Around, '(?<![\w.])' + TRegEx.Escape(Left) + TRegEx.Escape(Op) + '[a-z_(]'));
-  if (Op = 'shl') and Left.EndsWith(']') then Exit(TRegEx.IsMatch(Around, '\]shl0*[1-9]'));
+  if (Op = '+') and (AOperation.Parent.NodeType = 'exprArgs') then Exit(TRegEx.IsMatch(Around, '(?<![\w.])' + TRegEx.Escape(Left) + TRegEx.Escape(Op) + '[a-z_(]'));
+  if Op = 'shl' then Exit(TRegEx.IsMatch(Around, '[\w)\]]shl(?:0*[1-9]|\$0*[1-9a-f])'));
   Result:= (Op = 'shr') and TRegEx.IsMatch(Slice(ASource, Integer(AOperation.EndByte), Integer(AOperation.EndByte) + MASK_AHEAD), '^\s*\)\s*and\s*\$', [roIgnoreCase]);
 end;
 
@@ -768,8 +769,10 @@ function IsNameOfItself(const AValue: TTSNode; const ASource: TBytes; const ANam
     var TextValue: TRegEx:= TRegEx.Create('=\s*(''[^'']+'')\s*;?\s*$');
     for var I: Integer:= 0 to List.NamedChildCount - 1 do
       if List.NamedChild(I).StartByte = Decl.StartByte then Here:= I;
-    for var J: Integer in [Here - 1, Here + 1] do
+    for var Step: Integer in [-1, 1] do
     begin
+      var J: Integer:= Here + Step;
+      while (J >= 0) and (J < List.NamedChildCount) and (List.NamedChild(J).NodeType = 'comment') do Inc(J, Step);
       if (J < 0) or (J >= List.NamedChildCount) or (List.NamedChild(J).NodeType <> 'declConst') then Continue;
       var Value: TMatch:= TextValue.Match(TextOf(List.NamedChild(J), ASource));
       if Value.Success and Bare(TextOf(List.NamedChild(J).ChildByField(FIELD_NAME), ASource)).EndsWith(Bare(Value.Groups[1].Value)) then Exit(True);
