@@ -129,8 +129,8 @@ end;
 class function TV152RTTI5Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
-  { rtti-unavailable is OFF by default: an explicit --rule or a config that enables it opts in. }
-  if not (SameText(ACtx.NarrowRule, RTTI_UNAVAILABLE_RULE) or ACtx.Cfg.ShouldKeep(RTTI_UNAVAILABLE_RULE, True)) then Exit;
+  { rtti-unavailable is ON by default since 1.67: only a config that disables it stops this part. }
+  if not (SameText(ACtx.NarrowRule, RTTI_UNAVAILABLE_RULE) or ACtx.Cfg.ShouldKeep(RTTI_UNAVAILABLE_RULE, False)) then Exit;
   if not SameText(ExtractFileExt(ACtx.Path), '.pas') or not TFile.Exists(ACtx.Path) then Exit;
   var Text: string;
   try

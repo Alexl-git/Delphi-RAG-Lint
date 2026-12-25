@@ -1657,7 +1657,7 @@ Counts above are the live catalog (`drag-lint rules --json`). New ids, with cate
 | `xor-used-as-power` | bug-patterns / warning | `2 xor 8` where a power was meant |
 | `random-constant-range` | bug-patterns / warning | `Random(1)`, `RandomRange(5, 6)`: always the same value |
 | `randomize-in-loop` | bug-patterns / hint | `Randomize` inside a loop |
-| `variant-in-loop` | refactoring / hint, OFF | Arithmetic on a Variant inside a loop (late-bound calls) |
+| `variant-in-loop` | refactoring / hint, ON | Arithmetic on a Variant inside a loop (late-bound calls) |
 
 #### Compliance labels
 Each rule can carry the CWE, CERT and MISRA ids it answers (data file `rules\compliance.json`; see `docs\wiki\compliance-labels.md`). `drag-lint rules` shows them (`[CWE-476 EXP34-C]`; `--json` adds a `compliance` object; `--standard cwe|cert|misra` lists only the rules labelled under one standard; `compliance.owasp` carries the OWASP Top 10 2021 categories of `rules\sonar-labels.json`), `lint --json` / `lint-all --json` add `compliance` to each labelled finding, and `lint --labels` appends the ids to text findings. Labels never change a severity or an exit code.

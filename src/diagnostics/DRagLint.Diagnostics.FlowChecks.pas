@@ -6508,7 +6508,7 @@ var
       end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@9ced, deep-nesting@dbd0, cyclomatic-complexity@065a, cognitive-complexity@5fea -- REVIEWED 2026-11-21 SLZ-S04: measured 626 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24 + SELFLZ24: re-read after 2.4 growth (867 lines); still one dispatch over statement kinds, deferral stands; REVIEWED 2026-12-24 INTFP26: three one-line silence guards added (witness flag, unset only when False, hand-over in try); deferral stands
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@42fe, method-too-long@5a05, deep-nesting@dbd0, cyclomatic-complexity@065a, cognitive-complexity@5fea -- REVIEWED 2026-12-24 CLAIMS27-A (first 2026-11-21 SLZ-S04): design-level finding, restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: two one-line StartsAsEmptyArray guards added (LINT-FP2); deferral stands; REVIEWED 2026-12-20 v171 OBRPATH: dead-store path rule, its walk lives in DeadStoreFate; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24 + SELFLZ24: re-read after 2.4 growth (867 lines); still one dispatch over statement kinds, deferral stands; REVIEWED 2026-12-24 INTFP26: three one-line silence guards added (witness flag, unset only when False, hand-over in try); deferral stands
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -7410,10 +7410,12 @@ var
                   end;
                   Reads.Clear;
                   CallDefs.Clear;
+                  { 2.7 CLAIMS27-A: ParamMode knows a by-value / const parameter, so Show(I) after the loop is a read
+                    too; a callee it cannot resolve stays a possible assignment (the CallDefs test below). }
                   if It.Node.NodeType = 'assignment' then
-                    CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs)
+                    CollectReadsAndCallDefs(It.Node.ChildByField('rhs'), PF.Src, Vars, Reads, CallDefs, nil, ParamMode)
                   else
-                    CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs);
+                    CollectReadsAndCallDefs(It.Node, PF.Src, Vars, Reads, CallDefs, nil, ParamMode);
                   if Reads.IndexOf(Idx) >= 0 then { a genuine value read of the stale counter }
                   begin
                     ROW := Integer(It.Node.StartPoint.Row) + 1;

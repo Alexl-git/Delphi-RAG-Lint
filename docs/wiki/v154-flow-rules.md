@@ -4,7 +4,7 @@ Eight rules that run in `lint` and `lint-all`, in the IDE and in VS Code.
 
 ```
 drag-lint lint <unit.pas> --db <project.sqlite> --rule managed-result-read-first
-drag-lint lint-all --db <project.sqlite> --enable constant-return,redundant-field-init
+drag-lint lint-all --db <project.sqlite> --enable constant-return,absolute-overlay
 ```
 
 | rule | severity | default | needs the index |
@@ -82,7 +82,7 @@ Silent for one assignment (a stub), for a function that raises, reads `Result`, 
 and where somebody else dictates the signature: virtual, override, message, external, `stdcall` / `cdecl`, published methods,
 a `Sender` parameter, a method name an interface of the project has, a class that lists interfaces, a routine used as a value.
 
-## redundant-field-init (OFF)
+## redundant-field-init
 
 `FCount := 0` (or `nil`, `False`, `''`) among the first statements of a constructor: a new object is already zero.
 
@@ -91,7 +91,7 @@ assignment, when the field was set before, when the class replaces `NewInstance`
 class (`inherited Create`, a `T.Create(Self)`) when the class has virtual routines, messages, interfaces or a form file and
 another routine of it names the field.
 
-## var-param-never-written (OFF)
+## var-param-never-written
 
 A typed `var` parameter that is read and never written, passed on, or changed through a method of a record.
 
@@ -125,4 +125,5 @@ unmanaged results only; H2077 does not see any of them.
 * `absolute-overlay`: the VCL and 4 of 7 large-application findings were one object reference over another (a cast without a check);
   that shape is silent now. Re-measured with the final engine: VCL 1 (TColor under TRGBTriple), large application 3 (a Single bitcast to Cardinal), all deliberate bit casts: a reviewer would dismiss every one, so OFF.
 * `constant-return`: 1 of 2 is a command handler with a uniform signature: OFF. `var-param-never-written`: 1 of 17 reads a field the callee
-  changes on the way, 2 unsure: OFF. `redundant-field-init`: no false one found, style only: OFF. `value-param-assigned`: OFF, 420 in one corpus.
+  changes on the way, 2 unsure. `redundant-field-init`: no false one found, style only. Both ON in the catalogue since 1.67, and really
+  reported by a run that does not name them since 2.7. `value-param-assigned`: OFF, 420 in one corpus.
