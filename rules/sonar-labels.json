@@ -564,6 +564,7 @@
   "routine-nesting-depth": {"type": "maintainability"},
   "rsa-key-too-short": {"type": "security", "owasp": ["A02:2021"]},
   "rsa-weak-padding": {"type": "security", "owasp": ["A02:2021"]},
+  "rtl-result-discarded": {"type": "reliability"},
   "rtti-unavailable": {"type": "maintainability"},
   "rule-skipped-budget": {"type": "maintainability"},
   "same-variable-two-var-params": {"type": "reliability"},

@@ -564,6 +564,7 @@
   "routine-nesting-depth": {},
   "rsa-key-too-short": {"cwe": ["CWE-326"]},
   "rsa-weak-padding": {"cwe": ["CWE-780"]},
+  "rtl-result-discarded": {"cwe": ["CWE-252"]},
   "rtti-unavailable": {},
   "rule-skipped-budget": {},
   "same-variable-two-var-params": {},

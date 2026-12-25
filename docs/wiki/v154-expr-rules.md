@@ -41,7 +41,8 @@ has no `else` behind it, or one that only raises, is silent: it documents the re
 ## boolean-comparison-precedence (warning, bug-patterns)
 
 `Flag and Other = False` is `(Flag and Other) = False`, because `and` binds tighter than `=`. `Flag = True and Other` is
-`Flag = (True and Other)`. Reported only when a literal `True` / `False` proves the operands Boolean. `Flags and 4 = 0`
+`Flag = (True and Other)`. Reported when a literal `True` / `False` proves the operands Boolean and, since 2.8, when both
+sides of the `and` / `or` are declared Boolean (`A = B and C`). `Flags and 4 = 0`
 (a bit test) and any parenthesised form are silent.
 
 ## function-name-reads-itself (warning, bug-patterns)
