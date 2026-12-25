@@ -29,7 +29,8 @@ uses
   DLT.TempGrowth in '..\common\DLT.TempGrowth.pas',
   DLT.Results in '..\common\DLT.Results.pas',
   DLT.Parity.Core in '..\areas\parity\DLT.Parity.Core.pas',
-  DLB.Parity in 'DLB.Parity.pas';
+  DLB.Parity in 'DLB.Parity.pas',
+  DLT.UnitLists in '..\common\DLT.UnitLists.pas';
 
 const
   EXIT_FATAL = 2;

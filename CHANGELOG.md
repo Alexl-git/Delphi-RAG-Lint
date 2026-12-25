@@ -68,6 +68,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Repository
 - The test programs `ExtractMethodTests`, `RuleCatalogTests` and `SarifTests` are removed; each of their checks is a test of DLTester area `t5cs2`.
 - A guard (DLTester area `v280testprojects`) compiles every test project of the repository; one that does not compile must be listed with a reason.
+- Every program and package now lists every repository unit it uses; area `v280testprojects` checks it (exceptions with a reason in `UNITS-ALLOW.tsv`). `tests\battery.bat unit-lists --apply` writes missing entries.
 
 ## v2.7.0 -- 2026-12-25
 
