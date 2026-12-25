@@ -1261,14 +1261,13 @@ var
               library class like any other -- nothing can be moved into TStrings or Exception }
             var TgtInfo: TClassInfo;
             if Inv.TryGetValue(Tgt, TgtInfo) and IsLibrarySource(TgtInfo.Path) then Continue;
-            if (Tgt <> AInfo.Id) and CreatesIt(R.EnclosingSymbolId, Head, Created, Written) then Continue;
           end;
           if Tgt = AInfo.Id then
           begin
             if not Own.TryGetValue(R.EnclosingSymbolId, Cur) then Cur:= 0;
             Own.AddOrSetValue(R.EnclosingSymbolId, Cur + 1);
           end
-          else
+          else if not CreatesIt(R.EnclosingSymbolId, Head, Created, Written) then
           begin
             if not Foreign.TryGetValue(R.EnclosingSymbolId, ForByX) then
             begin

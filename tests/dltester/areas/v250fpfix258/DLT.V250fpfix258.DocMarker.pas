@@ -116,11 +116,11 @@ begin
     var Old: string:= FormatDateTime('yyyy-mm-dd', Now - OLD_DAYS);
     var Lines: TArray<string>:= ['unit Fp8Marker;', '', 'interface', '', 'procedure P;', '', 'implementation', '', 'uses', '  System.SysUtils;', '', 'procedure P;', 'var',
       '  I: Integer;', '  S: string;', 'begin', '  S := '''';',
-      '  for I := 0 to 3 do', '  begin', '    S := S + IntToStr(I); // dl:ok concat-in-loop -- REVIEWED SLZ-S11 ' + Recent + ': bounded', '  end;',
-      '  for I := 0 to 3 do', '  begin', '    S := S + Trim(S); // dl:ok concat-in-loop -- REVIEWED TAG-1: bounded', '  end;',
-      '  for I := 0 to 3 do', '  begin', '    S := S + UpperCase(S); // dl:ok concat-in-loop -- REVIEWED ' + Recent + ' bounded', '  end;',
-      '  for I := 0 to 3 do', '  begin', '    S := S + LowerCase(S); // dl:ok concat-in-loop -- bounded', '  end;',
-      '  for I := 0 to 3 do', '  begin', '    S := S + IntToHex(I, 2); // dl:ok concat-in-loop -- REVIEWED SLZ-S11 ' + Old + ': bounded', '  end;',
+      '  for I := 0 to 999 do', '  begin', '    S := S + IntToStr(I); // dl:ok concat-in-loop -- REVIEWED SLZ-S11 ' + Recent + ': bounded', '  end;',
+      '  for I := 0 to 999 do', '  begin', '    S := S + Trim(S); // dl:ok concat-in-loop -- REVIEWED TAG-1: bounded', '  end;',
+      '  for I := 0 to 999 do', '  begin', '    S := S + UpperCase(S); // dl:ok concat-in-loop -- REVIEWED ' + Recent + ' bounded', '  end;',
+      '  for I := 0 to 999 do', '  begin', '    S := S + LowerCase(S); // dl:ok concat-in-loop -- bounded', '  end;',
+      '  for I := 0 to 999 do', '  begin', '    S := S + IntToHex(I, 2); // dl:ok concat-in-loop -- REVIEWED SLZ-S11 ' + Old + ': bounded', '  end;',
       '  Writeln(S);', 'end;', '', 'end.'];
     Fx.Put(CMarker, TT4.Ln(Lines));
     var LnLane: Integer:= LineOfPrefix(Lines, 'S := S + IntToStr(I);');

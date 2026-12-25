@@ -32,7 +32,7 @@ var
   K: Integer;
 begin
   Result := nil;
-  for K := 0 to 2 do
+  for K := 0 to 999 do
     Result := Result + AItems;
 end;
 
@@ -40,7 +40,7 @@ procedure ArrVarParam(var pAcc: TArray<string>; const AItems: TArray<string>);
 var
   K: Integer;
 begin
-  for K := 0 to 2 do
+  for K := 0 to 999 do
     pAcc := pAcc + AItems;
 end;
 
@@ -50,7 +50,7 @@ var
   K: Integer;
 begin
   Rows := nil;
-  for K := 0 to 2 do
+  for K := 0 to 999 do
     Rows := Rows + AItems;
   Writeln(Length(Rows));
 end;

@@ -97,7 +97,7 @@ begin
     '</ItemGroup></Project>'#10);
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(FDir, 'Um.pas'),
     'unit Um;'#10#10'interface'#10#10'procedure P;'#10#10'implementation'#10#10'uses'#10'  System.SysUtils;'#10#10 +
-    'procedure P;'#10'var'#10'  I: Integer;'#10'  S: string;'#10'begin'#10'  S:= '''';'#10'  for I:= 0 to 3 do'#10'  begin'#10 +
+    'procedure P;'#10'var'#10'  I: Integer;'#10'  S: string;'#10'begin'#10'  S:= '''';'#10'  for I:= 0 to 999 do'#10'  begin'#10 +
     '    S:= S + IntToStr(I); // dl:ok concat-in-loop -- REVIEWED 2026-06-01 bounded'#10'  end;'#10'  Writeln(S);'#10'end;'#10#10'end.'#10);
   var R: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, ['index', '--project', TPath.Combine(FDir, 'Pe.dproj'),
     '--db', FDb, '--library-db', 'none'], FDir, PROC_MS);

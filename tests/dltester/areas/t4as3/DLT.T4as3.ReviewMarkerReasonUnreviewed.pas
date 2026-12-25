@@ -58,10 +58,10 @@ begin
     var Old: string:= FormatDateTime('yyyy-mm-dd', Now - 400);  // dl:ok large-magic-number@0ec4, magic-literal@0ec4 -- REVIEWED 2026-12-06 DTEST4A: expected fixture line number or literal copied from the runner check
     var Future: string:= FormatDateTime('yyyy-mm-dd', Now + 30);  // dl:ok magic-literal@efe4 -- REVIEWED 2026-12-06 DTEST4A: expected fixture line number or literal copied from the runner check
     var Src: TArray<string>:= ['unit ReasonUnreviewed;', '', 'interface', '', 'procedure P;', '', 'implementation', '', 'uses', '  System.SysUtils;', '', 'procedure P;', 'var',
-      '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 3 do', '  begin', '    S := S + IntToStr(I); // dl:ok concat-in-loop -- bounded, no stamp', '  end;',
-      '  for I := 0 to 3 do', '  begin', '    S := S + Trim(S); // dl:ok concat-in-loop -- REVIEWED ' + Recent + ' bounded', '  end;', '  for I := 0 to 3 do', '  begin',
-      '    S := S + UpperCase(S); // dl:ok concat-in-loop -- REVIEWED ' + Old + ' bounded', '  end;', '  for I := 0 to 3 do', '  begin',
-      '    S := S + LowerCase(S); // dl:ok concat-in-loop -- REVIEWED ' + Future + ' bounded', '  end;', '  for I := 0 to 3 do', '  begin', '    S := S + IntToHex(I, 2);', '  end;',
+      '  I: Integer;', '  S: string;', 'begin', '  S := '''';', '  for I := 0 to 999 do', '  begin', '    S := S + IntToStr(I); // dl:ok concat-in-loop -- bounded, no stamp', '  end;',
+      '  for I := 0 to 999 do', '  begin', '    S := S + Trim(S); // dl:ok concat-in-loop -- REVIEWED ' + Recent + ' bounded', '  end;', '  for I := 0 to 999 do', '  begin',
+      '    S := S + UpperCase(S); // dl:ok concat-in-loop -- REVIEWED ' + Old + ' bounded', '  end;', '  for I := 0 to 999 do', '  begin',
+      '    S := S + LowerCase(S); // dl:ok concat-in-loop -- REVIEWED ' + Future + ' bounded', '  end;', '  for I := 0 to 999 do', '  begin', '    S := S + IntToHex(I, 2);', '  end;',
       '  Writeln(S);', 'end;', '', 'end.'];
     var Pas: string:= Fx.P('ReasonUnreviewed.pas');
     Fx.Put('ReasonUnreviewed.pas', TT4.Ln(Src));
