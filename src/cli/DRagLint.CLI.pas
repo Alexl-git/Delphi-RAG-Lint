@@ -167,7 +167,7 @@ const
   /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..131] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..133] of TEnvVarHelp = (
     (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
     (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
@@ -297,6 +297,8 @@ const
     (Name: 'DRAGLINT_USAGE_LOG';                      Purpose: '0 disables the usage log'),
     (Name: 'DRAGLINT_VERIFY_GEN';                     Purpose: 'flow analysis: generator self-verification mode (diagnostic)'),
     (Name: 'DRAGLINT_VERIFY_ORACLE';                  Purpose: 'flow analysis: oracle self-verification mode (diagnostic)'),
+    (Name: 'DRAGLINT_VIEW_NO_PAGE';                   Purpose: 'test hook, chart viewer: while the file this names exists, the viewer starts but opens no page'),
+    (Name: 'DRAGLINT_VIEW_TRACE';                     Purpose: 'chart viewer: a file name; each viewer writes its start steps there, its process id is added to the name'),
     (Name: 'DRAGLINT_VIEW_NO_RUNTIME';                Purpose: 'drag-lint-view.exe: 1 = behave as if the WebView2 runtime were missing (exit 3, no window); tests the plugin fallback to the browser'),
     (Name: 'DRAGLINT_VIEW_USER_DATA';                 Purpose: 'drag-lint-view.exe: the folder WebView2 keeps its data in; default a folder of its own under %LOCALAPPDATA%'),
     (Name: 'DRAGLINT_WHOLEDB_SLOW_REFS';              Purpose: 'refs count above which a whole-database resolve is reported slow (default 1000000)')
