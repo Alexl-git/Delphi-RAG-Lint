@@ -17,6 +17,7 @@ uses
   , Vcl.ExtCtrls
   , DragLint.Plugin.Settings
   , DragLint.Plugin.OptionsFrames
+  , DragLint.Plugin.AiDescribeModel
   ;
 
 type
@@ -35,12 +36,20 @@ type
     FEdTimeout : TEdit;
     FLblKey    : TLabel;
     FLblPolicy : TLabel;
+    FRead      : TAiPageSettings; { the values Load showed }
+    function Shown: TAiPageSettings;
     procedure HandleSetKey(Sender: TObject);
     procedure HandleClearKey(Sender: TObject);
     procedure HandleDryRun(Sender: TObject);
     procedure RefreshKeyStatus;
     function CredentialCall(const pAction, pStdin: string; out pOutput: string): Integer;
   protected
+    /// <summary>The user's settings.json.</summary>
+    /// <returns>Its path.</returns>
+    function FilePartPath: string; override;
+    /// <summary>Is a field another one than Load showed?</summary>
+    /// <returns>True when one was changed.</returns>
+    function FilePartEdited: Boolean; override;
     /// <summary>Creates the controls on the holder panel.</summary>
     procedure BuildControls; override;
     /// <summary>Not used (Load is overridden).</summary>
@@ -64,7 +73,7 @@ uses
   , Vcl.Graphics
   , Vcl.Dialogs
   , DragLint.Plugin.ExeResolver
-  , DragLint.Plugin.AiDescribeModel
+  , DragLint.Plugin.SettingsStamp
   , DragLint.Plugin.AiDescribeIde
   , DragLint.Plugin.ThemeHook
   ;
@@ -217,6 +226,7 @@ end;
 
 procedure TDLAiOptionsFrame.Load;
 begin
+  FStamp:= TSettingsStamp.Take(FileOfSettings); { before the read, see TSettingsStamp }
   var S:= LoadAiPageSettings(FileOfSettings);
   FCbEnabled.Checked:= S.Enabled;
   FEdEndpoint.Text:= S.Endpoint;
@@ -225,15 +235,16 @@ begin
   FCbPaths.ItemIndex:= FCbPaths.Items.IndexOf(S.SendPaths);
   FEdMaxTok.Text:= IntToStr(S.MaxTokens);
   FEdTimeout.Text:= IntToStr(S.TimeoutSec);
+  FRead:= S;
   var Off:= AiDescribePolicyOff(GetEnvironmentVariable(AI_PAGE_KILL_SWITCH_ENV));
   FCbEnabled.Enabled:= not Off;
-  FLblPolicy.Caption:= if Off then AI_PAGE_POLICY_TEXT else '';
+  FLblPolicy.Caption:= if Off then AI_PAGE_POLICY_TEXT else if FStamp.ShowsTheFile then '' else 'settings.json could not be read: these are the defaults';
   RefreshKeyStatus;
 end;
 
-procedure TDLAiOptionsFrame.Save;
+function TDLAiOptionsFrame.Shown: TAiPageSettings;
 begin
-  var S:= LoadAiPageSettings(FileOfSettings);
+  var S:= FRead;
   S.Enabled:= FCbEnabled.Checked;
   S.Endpoint:= Trim(FEdEndpoint.Text);
   if S.Endpoint = '' then S.Endpoint:= AI_PAGE_DEFAULT_ENDPOINT;
@@ -242,7 +253,26 @@ begin
   if FCbPaths.ItemIndex >= 0 then S.SendPaths:= FCbPaths.Items[FCbPaths.ItemIndex];
   S.MaxTokens:= StrToIntDef(FEdMaxTok.Text, S.MaxTokens);
   S.TimeoutSec:= StrToIntDef(FEdTimeout.Text, S.TimeoutSec);
+  Result:= S;
+end;
+
+function TDLAiOptionsFrame.FilePartPath: string;
+begin
+  Result:= FileOfSettings;
+end;
+
+function TDLAiOptionsFrame.FilePartEdited: Boolean;
+begin
+  Result:= not SameAiPageSettings(Shown, FRead);
+end;
+
+procedure TDLAiOptionsFrame.Save;
+begin
+  if not MayWriteFile then Exit;
+  var S: TAiPageSettings:= Shown;
   SaveAiPageSettings(FileOfSettings, S);
+  FRead:= S;
+  FStamp:= TSettingsStamp.Take(FileOfSettings);
 end;
 
 function TDLAiOptionsFrame.CredentialCall(const pAction, pStdin: string; out pOutput: string): Integer;
@@ -308,6 +338,7 @@ begin
   end;
   { The engine reads settings.json, so the page values are saved first: the preview shows what a real run would send. }
   Save;
+  if FilePartEdited then Exit; { not saved, and Save said why }
   RunEngineWithStdin(Exe, BuildDescribeCmdLine(Exe, Bundle, True), '', Output, DRY_TIMEOUT_MS);
   ShowTextDialog('drag-lint: what would be sent (nothing is sent)', Output);
 end;

@@ -105,8 +105,7 @@ end;
 
 function TDragLintOptionsPage.ValidateContents: Boolean;
 begin
-  { No validation }
-  Result:= True;
+  Result:= (FFrame = nil) or FFrame.MayClose; { OPTSAVE27: OK never closes as if a value was saved that was not }
 end;
 
 function TDragLintOptionsPage.GetHelpContext: Integer;
