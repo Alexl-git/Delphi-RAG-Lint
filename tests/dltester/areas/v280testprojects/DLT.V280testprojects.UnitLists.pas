@@ -68,6 +68,7 @@ type
     FByName: TDictionary<string, TArray<string>>;
     FUses: TDictionary<string, TArray<string>>;
     procedure Scan(const pRel: string; pNames: TList<string>; pDepth: Integer);
+    procedure Include(const pFull, pDirective: string; pInClause: Boolean; pNames: TList<string>; pDepth: Integer);
     function UsesOf(const pRel: string): TArray<string>;
     function Pick(const pName, pFromDir, pProgramDir: string): string;
   public
@@ -115,6 +116,22 @@ begin
   inherited;
 end;
 
+{ An $I / $INCLUDE directive of the file pFull; inside a uses clause the included text continues the clause. }
+procedure TUnitGraph.Include(const pFull, pDirective: string; pInClause: Boolean; pNames: TList<string>; pDepth: Integer);
+begin
+  var Found: TMatch:= TRegEx.Match(pDirective, '^(?:\{|\(\*)\$(?:I|INCLUDE)\s+''?([^''}*]+?)''?\s*(?:\}|\*\))$', [roIgnoreCase]);
+  if not Found.Success then Exit;
+  var IncFull: string:= TPath.GetFullPath(TPath.Combine(ExtractFileDir(pFull), Found.Groups[1].Value.Trim));
+  if not IncFull.StartsWith(FRoot, True) or not TFile.Exists(IncFull) then Exit;
+  if not pInClause then
+  begin
+    Scan(IncFull.Substring(Length(FRoot)).TrimLeft(['\']).Replace('\', '/'), pNames, pDepth + 1);
+    Exit;
+  end;
+  var Body: string:= TRegEx.Replace(TFile.ReadAllText(IncFull, TEncoding.ANSI), '\{[^}]*\}|//[^\r\n]*|''[^''\r\n]*''|\bin\b', '');
+  for var N: TMatch in TRegEx.Matches(Body, '[A-Za-z_][A-Za-z0-9_.]*') do
+    pNames.Add(N.Value.ToLower);
+end;
 { Appends the names of every uses / contains clause of one file; comments and literals are skipped, includes followed. }
 procedure TUnitGraph.Scan(const pRel: string; pNames: TList<string>; pDepth: Integer);
 begin
@@ -130,22 +147,7 @@ begin
     var S: string:= M.Value;
     if (S.StartsWith('{$') or S.StartsWith('(*$')) then
     begin
-      var Inc_: TMatch:= TRegEx.Match(S, '^(?:\{|\(\*)\$(?:I|INCLUDE)\s+''?([^''}*]+?)''?\s*(?:\}|\*\))$', [roIgnoreCase]);
-      if Inc_.Success then
-      begin
-        var IncFull: string:= TPath.GetFullPath(TPath.Combine(ExtractFileDir(Full), Inc_.Groups[1].Value.Trim));
-        if IncFull.StartsWith(FRoot, True) then
-        begin
-          var IncRel: string:= IncFull.Substring(Length(FRoot)).TrimLeft(['\']).Replace('\', '/');
-          // an include inside a clause continues it
-          if InClause and TFile.Exists(IncFull) then
-          begin
-            for var N: TMatch in TRegEx.Matches(TRegEx.Replace(TFile.ReadAllText(IncFull, TEncoding.ANSI), '\{[^}]*\}|//[^\r\n]*|''[^''\r\n]*''|\bin\b', ''), '[A-Za-z_][A-Za-z0-9_.]*') do
-              pNames.Add(N.Value.ToLower);
-          end
-          else Scan(IncRel, pNames, pDepth + 1);
-        end;
-      end;
+      Include(Full, S, InClause, pNames, pDepth);
       Continue;
     end;
     // told apart by the first sign: Delphi reports Success for a group that did not take part in the match
@@ -279,7 +281,7 @@ begin
   Result:= nil;
   var Name: string:= TDLPaths.Repo(ALLOW_FILE);
   if not TFile.Exists(Name) then Exit;
-  for var Line: string in TFile.ReadAllLines(Name) do
+  for var Line: string in TFile.ReadAllLines(Name, TEncoding.ASCII) do
     if (Line.Trim <> '') and not Line.StartsWith('#') then
     begin
       var Parts: TArray<string>:= (Line + #9#9).Split([#9]);
@@ -325,7 +327,7 @@ begin
     end;
     // the whole list goes to a file: an assert message is cut in the logs
     var Report: string:= GetEnvironmentVariable('DLTESTER_UNITLISTS_REPORT');
-    if Report <> '' then Bad.SaveToFile(Report);
+    if Report <> '' then Bad.SaveToFile(Report, TEncoding.ASCII);
     Assert.IsTrue(Bad.Count = 0, Format('%d units used but not listed (add them to the project file, or to %s with a reason):', [Bad.Count, ALLOW_FILE]) +
       sLineBreak + Bad.Text);
   finally
