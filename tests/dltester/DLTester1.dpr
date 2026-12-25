@@ -644,6 +644,7 @@ uses
   DLT.Area.V270optsave in 'areas\v270optsave\DLT.Area.V270optsave.pas',
   DLT.V270optsave.OptionsPages in 'areas\v270optsave\DLT.V270optsave.OptionsPages.pas',
   DLT.Area.V280lock28 in 'areas\v280lock28\DLT.Area.V280lock28.pas',
+  DLT.V280lock28.IndexSettings in 'areas\v280lock28\DLT.V280lock28.IndexSettings.pas',
   DLT.V280lock28.UnreadFiles in 'areas\v280lock28\DLT.V280lock28.UnreadFiles.pas',
   DLT.Area.V240lintjson24 in 'areas\v240lintjson24\DLT.Area.V240lintjson24.pas',
   DLT.V240lintjson24.EnableEmpty in 'areas\v240lintjson24\DLT.V240lintjson24.EnableEmpty.pas',

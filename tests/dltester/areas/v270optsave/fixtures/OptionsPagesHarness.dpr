@@ -531,7 +531,10 @@ begin
       Edit(F);
       Click(procedure begin F.Save; end);
       Check('members not shown, in a profile: saved without a question', Off(Cfg, EDITED_RULE, 'strict') and (Told = ''), Raised + Told);
-      Check('members not shown, in a profile: all are kept', Missing(WithProfile, TFile.ReadAllText(Cfg)) = '',
+      Check('members not shown, in a profile: Save keeps the rule that was off', Off(Cfg, EDITED_RULE, 'strict') and Off(Cfg, 'char-count-as-bytes', 'strict'),
+        TFile.ReadAllText(Cfg));
+      { "disabled" differs because the edit adds a rule to it; the check above proves that it lost none }
+      Check('members not shown, in a profile: all are kept', Missing(WithProfile, TFile.ReadAllText(Cfg)) = '.profiles.strict.disabled=["char-count-as-bytes"]|',
         Missing(WithProfile, TFile.ReadAllText(Cfg)));
     end);
 end;

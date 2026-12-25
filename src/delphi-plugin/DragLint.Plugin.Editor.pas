@@ -27,7 +27,7 @@ const (* v0.40.1: hardcoded version; build stamp resolved at runtime from the
      loaded BPL's file modtime (see PluginBuildTag). Compiler intrinsics
      like the dollar-I DATE/TIME macros emit unquoted strings in Delphi 13
      and don't fit in a const expression. *)
-  PLUGIN_VERSION = 'v2.6.0';
+  PLUGIN_VERSION = 'v2.7.0';
 
   { Stamp every user-visible plugin dialog with the version + the actual
   build time of the BPL the IDE has loaded so the user can verify at a
@@ -917,7 +917,7 @@ var
   when the user can act on it, to the IDE Messages pane, where the LSP diagnostics go too (DragLint.Plugin.LspNotices
   decides). No modal box: it arrives from a background save, and stacked modal boxes over a closing IDE crashed it
   once. Runs on the LSP reader thread; the decision and the pane line on the main thread. }
-procedure ShowServerText(const AMethod: string; ShowType: Integer; const AText: string);
+procedure ShowServerText(const AMethod: string; AShowType: Integer; const AText: string);
 begin
   var ShowText: string:= AText;
   QueueOwned(
@@ -927,7 +927,7 @@ begin
     begin
       var Client: TDragLintLspClient:= CurrentLspClient; { never starts one }
       var ServedProject: string:= if Assigned(Client) then Client.ProjectFile else '';
-      var Route: TDLLspMessageRoute:= GServerNotices.Route(ServedProject, AMethod, ShowType, ShowText);
+      var Route: TDLLspMessageRoute:= GServerNotices.Route(ServedProject, AMethod, AShowType, ShowText);
       if Route = lmrNone then Exit;
       DebugLog('LSP ' + AMethod.Replace('window/', '') + ': ' + ShowText);
       if (Route <> lmrPane) or not Supports(BorlandIDEServices, IOTAMessageServices, MS) then Exit;
@@ -7298,7 +7298,14 @@ begin
 
   Db:= '';
   var Claimants: TArray<string>:= nil;
-  case ManifestDbForProject(Proj, Db, Claimants) of
+  var Unread: string:= '';
+  var Match: TProjectDbMatch:= ManifestDbForProject(Proj, Db, Claimants, Unread);
+  if Unread <> '' then
+  begin
+    IdeShowMessage('drag-lint: nothing was rebuilt.'#13#10#13#10 + Unread + #13#10#13#10'Try again when the file can be read.');
+    Exit;
+  end;
+  case Match of
     pdmUnique: ; { fall through to the rebuild }
     pdmAmbiguous:
       begin

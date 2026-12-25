@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.V280lock28.IndexSettings,
   DLT.V280lock28.UnreadFiles;
 
 end.

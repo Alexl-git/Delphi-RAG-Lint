@@ -8,6 +8,85 @@ TFixCoverageTest.ARuleWithoutProofIsNamed
 TFixCoverageTest.EveryFixableRuleIsProven
 TFixCoverageTest.LineDeletingFixesAreRun
 TFixCoverageTest.TableRowsHold
+@TLineDeleteTest.BatchFixKeepsTheResult
+	.argument-equals-default
+	.boolean-assign-if
+	.boolean-comparison-true
+	.boolean-result-returned-directly
+	.case-magic-numbers~asked
+	.case-same-branches
+	.case-with-too-few-branches
+	.collapsible-if
+	.collapsible-if~full
+	.comparison-plus-one
+	.const-casing
+	.contains-before-remove
+	.dead-store-before-out-arg
+	.deprecated-rtl-function
+	.discarded-effect-free-result
+	.duplicate-exception-handler
+	.else-after-exit
+	.empty-argument-list
+	.empty-conditional
+	.empty-finally
+	.empty-procedure-body
+	.exception-create-format
+	.exception-create-format~own
+	.explicit-tobject-inheritance
+	.field-name-prefix
+	.format-string-not-formatted
+	.hand-written-rtl-loop
+	.identical-then-else
+	.identifier-case-mismatch
+	.identity-op
+	.ifthen-both-branches
+	.ifthen-to-if-expression
+	.is-always-true
+	.is-not-operator
+	.large-magic-number~asked
+	.legacy-initialization-section
+	.length-zero-compare
+	.local-field-prefix
+	.local-shadows-field
+	.local-var-casing
+	.magic-literal~asked
+	.manual-inrange
+	.manual-min-max
+	.method-pascalcase
+	.missing-begin-end
+	.mixed-case-hex
+	.multiple-statements-per-line
+	.needless-exit
+	.nil-comparison
+	.nil-comparison~names
+	.nonminimal-bool
+	.overwrite-before-read
+	.param-name-prefix
+	.pascal-style-result
+	.pos-for-contains
+	.property-accessor-name
+	.redundant-as-tobject
+	.redundant-assigned-free
+	.redundant-begin-end
+	.redundant-continue-exit
+	.redundant-not-not
+	.redundant-parentheses
+	.repeated-else-if-condition
+	.reserved-word-casing
+	.self-assignment
+	.superfluous-semicolon
+	.tab-character
+	.trailing-whitespace
+	.type-name-prefix
+	.unreadable-literal
+	.unused-global
+	.unused-local
+	.unused-private-member
+	.unused-private-member~message
+	.uppercase-compare
+	.use-last-element
+	.useless-format
+	.write-only-local
 @TLineDeleteTest.FixKeepsOtherCode
 	.boolean-assign-if
 	.case-same-branches
@@ -95,6 +174,7 @@ TFixCoverageTest.TableRowsHold
 	.write-only-local~code
 	.write-only-local~ifdef
 TLineDeleteTest.RefusalSaysWhy
+TLineDeleteTest.ResultChangingFixWaitsForTheRequest
 TLineDeleteTest.SelfAssignmentOfAPropertyStays
 TLineDeleteTest.WithoutAnIndexOnlyLocalsAreProved
 @TUsesReportStemTest.Stem

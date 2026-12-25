@@ -54,7 +54,9 @@ presets, comments, and in a profile for example `exclude_paths`, `disallowed`
 and `params`.
 
 A source file that the engine could not open during a run started by the plugin
-is one line in the Messages window, not a finding.
+is one line in the Messages window, not a finding. The same holds for
+`drag-lint.json` and a workspace file: while they cannot be read, the plugin
+writes the project into no other index and does not offer to register it.
 
 ## Inline markers and severity icons (on by default)
 The editor shows a coloured marker in the gutter for each finding, and a

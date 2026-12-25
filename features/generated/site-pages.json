@@ -412,8 +412,8 @@
     "version": "2.3.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "5975c543c4ede0759827e1fcbea7dfdcba99756f3ed33051c05917b6a88021cb",
-    "version": "2.6.0"
+    "hash": "640fa23f0d2025f05b7f831c1fe8f31280f8e725299bd5f7c7d1c3749f6eca7b",
+    "version": "2.7.0"
   },
   "features/drag-lint-panel-dockable.md": {
     "hash": "fc4d5a62c70f05f75b553483fd17c48e798b69ee8c6d7ccf1ec5c966041d9b11",
@@ -584,8 +584,8 @@
     "version": "2.4.0"
   },
   "features/flow.md": {
-    "hash": "0852c622e7ecae1d119ea95e759968dc60a9e1ac80cade65d4fef904c27beba1",
-    "version": "2.6.0"
+    "hash": "dfef6249d84a4619a6a8e4adaa31c6d6c0b160b155e604031b05259a9f3f0301",
+    "version": "2.7.0"
   },
   "features/font-report.md": {
     "hash": "3ac994bb1827b5c998fb7482f94ab313c2d04148a7040020f40baaedd4ebab6f",
