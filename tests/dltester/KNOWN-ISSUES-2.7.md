@@ -11,16 +11,17 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | A zip unpacked over an older folder keeps `rules\type-alias-not-distinct.json` and `.scm`, and the engine loads them without a word. | The engine names retired shipped rule files on stderr, once per folder and run. It still loads them: delete them by hand. The installer deletes them. |
 | misc preprocessor oracle red in a worktree without the oracle program. | The checks are skipped with the reason; a wrong path in `DRAGLINT_PP_ORACLE` is still red. |
 | v250ormbindts25 `ControlExplicitOrdinalEnumHasNoTypeInfo` red now and then: the compiler ended with exit code 1 and no error line. | A compiler that ends without reporting an error is started once more; a reported error is never repeated. |
+| The first `index --all --jobs N` into an output folder that did not exist could lose a section (t4fS10 F1, t4e5). | Folders are made by one routine that accepts a folder another process makes at the same moment; used by every unit that parallel runs use. |
+| `typefacts` did not restart a type server that ended in the middle of a run while its process still counted as running (v220lsps1t). | A broken pipe is a lost server. |
+| The Paradox module could not open a session when the temp folder of the job was deep (BDE: "Directory is controlled by other .NET file"). | Above 126 characters for its own folder the module works in a short folder under the local application data and removes it; a longer `netdir` of the caller is refused with a message. |
 
 ## Not run or red for a known reason
 
 | What | Class | Next step |
 |---|---|---|
 | T4fs19 YadfMirror; v169allowfix ReviewMarkerMirrorIdentical (the same copy). | XTEAM | Copy ReviewMarker.pas to the YADF repository again. |
-| t4fS10 F1 and t4e5 `jobs=2 ... index --all exits 0` (now and then). The first `index --all --jobs N` into an output folder that does not exist yet can lose a section: two children create the folder at the same moment, the second ends with "FATAL: EInOutError: Cannot create a file when that file already exists", the run names the section under "FAILED sections" and exits 1. Not new: 8 sections, 8 jobs, new folder, 25 runs each: 9 failed with 2.5.0, 6 with 2.6; with 2 sections 4 of 269. | DESIGN | Create the folder first, or run the command again. A fix exists and waits for the next version. |
 | v169int T2PlainWriteIsReported. `thread-writes-global-unlocked` misses a plain write that is reached through three calls (Execute, PumpFramed, DrainFramed). Red since 2.2. | DESIGN | Engine: follow the calls of the thread routine further. |
 | T4fs19 VscodeInstalled. | OWNER | The engine copy of the installed VS Code extension is 1.70.0: reload the window. |
-| v220lsps1t `T2_DeathRestartsOnceThenIncomplete` (seen once under load). Only `typefacts`, and only when DelphiLSP ends in the middle of a run: a server that is ending has closed its pipe but still counts as running for a moment, so it is not restarted. The user sees what every incomplete run shows: "INCOMPLETE" and exit code 3, with more sites counted as errors; an answer is never wrong and the run is never called complete. Rare: 0 of 40 server deaths in a repeat on a busy machine. How often DelphiLSP itself ends in a run was not measured. | OPEN | Run `typefacts` again. A fix exists and waits for the next version. |
 | t220psfhelp ExeFreshness (2: the exe in third_party\dll-win64 and the one in src\cli). | BYDESIGN | The check compares file times. dll-win64 holds the previous release until the deploy; the exe in src\cli is older than sources that a later checkout wrote again. |
 | t170i `a foreign-target closure writes nothing under the temp folder`, only with a test engine that carries EurekaLog (every `-NoStage` build): EurekaLog itself writes four files to the temp folder at start. | BYDESIGN | Build the engine for the final battery with `DL_ENGINE_EL=0`. |
 | A test with an embedded Firebird (seen: v260ormsave26, 5 reds) fails with "Timeout when waiting callback from other process" while other Firebird processes start or end. Firebird keeps one user mapping per machine (C:\ProgramData\firebird\fb13_user_mapping); a private lock folder does not separate it (KNOWN-ISSUES-2.2). | ENV | Repeat the area alone; v260ormsave26 is then green (9 of 9). |
@@ -48,3 +49,10 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | Loading a NULL text or VARBINARY and saving it stores an empty value instead of NULL, as for every string column. | BYDESIGN | A decision on NULL semantics of the generated units. |
 | `repo ddl --none-record`: a none record whose own foreign key points to a parent without a none record gets no warning; phase 3 then fails and names the key. | DESIGN | Add a none record for that parent too. |
 | `repo regen-plan` and `repo regen-build` write no none records; only `repo ddl` does. | DESIGN | Run `repo ddl` for them. |
+
+## Carried to 2.8
+
+| What | Class | Next step |
+|---|---|---|
+| The field repository commands and the GUI tools (dl-console, view host, URI handler, LSP switch, rule editor, field repository editor) still make folders with TDirectory.CreateDirectory / ForceDirectories: two processes that make the same new folder at the same moment can lose one of them. | DESIGN | Use CreateFolderIfMissing there too and add them to the `hyg` guard. |
+| A Paradox data module that is killed while it works in its short folder (only with a deep temp folder) leaves `dlpdx-*` under the local application data. | DESIGN | Sweep old `dlpdx-*` folders at the next open. |

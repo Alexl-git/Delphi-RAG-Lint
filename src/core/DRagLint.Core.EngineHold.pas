@@ -245,6 +245,7 @@ function IsEngineHoldNote(const AText: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   Winapi.Windows
   , System.SysUtils
   , System.IOUtils
@@ -350,7 +351,7 @@ end;
 
 procedure WriteDeadline(const APath: string; ADeadline: Int64);
 begin
-  if not ForceDirectories(ExtractFileDir(APath)) then RaiseLastOSError;
+  if not TryCreateFolder(ExtractFileDir(APath)) then RaiseLastOSError;
   TFile.WriteAllText(APath, IntToStr(ADeadline), TEncoding.ASCII);
 end;
 
@@ -430,7 +431,7 @@ var
   Attempt: Integer;
 begin
   Result:= nil;
-  if not ForceDirectories(EngineHoldDir) then Exit; { no directory: the write that follows reports why }
+  if not TryCreateFolder(EngineHoldDir) then Exit; { no directory: the write that follows reports why }
   for Attempt:= 1 to LOCK_TRIES do
   begin
     try

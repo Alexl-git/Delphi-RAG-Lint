@@ -60,6 +60,18 @@ type
     /// after each round (positive control). INTFIX-167: the shards of a sharded run start together and all create a
     /// not-yet-existing DLTESTER_TEMP base; one died with EInOutError "Cannot create a file when that file already exists".</summary>
     [Test] procedure EnsureDirToleratesConcurrentCreate;
+    /// <summary>The same race on the engine's CreateFolderIfMissing (two sections of index --all, one new output folder): no call raises.</summary>
+    [Test] procedure EngineCreateFolderToleratesConcurrentCreate;
+    /// <summary>CreateFolderIfMissing raises EInOutError when a file is in the way, and does nothing for ''.</summary>
+    [Test] procedure EngineCreateFolderReportsRefusal;
+    /// <summary>No unit that parallel processes run makes a folder with TDirectory.CreateDirectory or ForceDirectories: both
+    /// fail when another process creates a level at the same moment. DRagLint.Core.DirWalk is the one place that may.</summary>
+    [Test] procedure NoRacyFolderCreationInParallelCode;
+    /// <summary>16 writers save one JSON file with WriteJsonFileAtomic at once: no save fails, the file is at no moment
+    /// missing, it parses afterwards and no temporary file stays.</summary>
+    [Test] procedure ParallelJsonSavesNeverLoseTheFile;
+    /// <summary>The same for the project settings file (16 TProjectSettings over one anchor, SetValue).</summary>
+    [Test] procedure ParallelSettingsSavesNeverLoseTheFile;
   end;
 
   /// <summary>A folder TDLWorkDir.Drop cannot delete is reported, never silent (1.66 TAILS166-D).</summary>
@@ -85,6 +97,12 @@ uses
   System.Classes,
   System.SyncObjs,
   System.IOUtils,
+  System.RegularExpressions,
+  System.JSON,
+  DRagLint.Core.JsonFile,
+  DRagLint.Project.Settings,
+  DRagLint.Core.DirWalk,
+  DLT.Paths,
   DLT.Temp,
   DLT.WorkDir,
   DLT.RunLogger;
@@ -306,11 +324,12 @@ begin
   end;
 end;
 
-/// <summary>pThreads threads released together each call EnsureDir(pDir) once.</summary>
+/// <summary>pThreads threads released together each call pCreate(pDir) once.</summary>
 /// <returns>The errors the threads met (class: message); empty when none raised.</returns>
-function RaceEnsureDir(const pDir: string; pThreads: Integer): TArray<string>;
+function RaceCreate(const pDir: string; pThreads: Integer; const pCreate: TProc<string>): TArray<string>;
 begin
   var Dir: string:= pDir; { captured by the threads }
+  var DoCreate: TProc<string>:= pCreate;
   var Errors: TArray<string>:= nil;
   var Lock: TObject:= TObject.Create;
   var Go: TEvent:= TEvent.Create(nil, True, False, '');
@@ -323,7 +342,7 @@ begin
         begin
           try
             Go.WaitFor(INFINITE);
-            TDLTemp.EnsureDir(Dir);
+            DoCreate(Dir);
           except  // dl:ok try-except-swallowed@959e -- REVIEWED 2026-12-06 INTFIX-167: not swallowed: every raise is appended to Errors under the lock and the test asserts Errors is empty
             on E: Exception do { the raise IS the measurement: recorded for the assertion, never lost }
             begin
@@ -360,13 +379,176 @@ begin
   for var R: Integer:= 1 to RACE_ROUNDS do
   begin
     var Target: string:= TPath.Combine(Root, Format('r%d\base\dltester', [R]));
-    Errors:= Errors + RaceEnsureDir(Target, RACE_THREADS);
+    Errors:= Errors + RaceCreate(Target, RACE_THREADS, procedure(pDir: string) begin TDLTemp.EnsureDir(pDir); end);
     if not TDirectory.Exists(Target) then Inc(Missing);
   end;
   Assert.AreEqual(0, Integer(Length(Errors)), Format('%d of %d concurrent EnsureDir calls raised; first: %s',
     [Length(Errors), RACE_ROUNDS * RACE_THREADS, if Length(Errors) > 0 then Errors[0] else '']));
   Assert.AreEqual(0, Missing, 'rounds whose folder does not exist afterwards');
 end;
+
+procedure THygEnsureDirTests.EngineCreateFolderToleratesConcurrentCreate;
+begin
+  var Root: string:= TDLTemp.NewTestDir('HygTemp', 'enginerace');
+  var Errors: TArray<string>:= nil;
+  for var R: Integer:= 1 to RACE_ROUNDS do
+    Errors:= Errors + RaceCreate(TPath.Combine(Root, Format('r%d\base\out', [R])) + '\', RACE_THREADS,
+      procedure(pDir: string) begin CreateFolderIfMissing(pDir); end);
+  Assert.AreEqual(0, Integer(Length(Errors)), Format('%d concurrent calls raised; first: %s',
+    [Length(Errors), if Length(Errors) > 0 then Errors[0] else '']));
+  Assert.IsTrue(TDirectory.Exists(TPath.Combine(Root, Format('r%d\base\out', [RACE_ROUNDS]))), 'the folder of the last round');
+end;
+
+procedure THygEnsureDirTests.EngineCreateFolderReportsRefusal;
+begin
+  var F: string:= TPath.Combine(TDLTemp.NewTestDir('HygTemp', 'enginerefuse'), 'afile');
+  TFile.WriteAllText(F, 'x');
+  Assert.WillRaise(procedure begin CreateFolderIfMissing(TPath.Combine(F, 'sub')); end, EInOutError, 'a file is in the way');
+  CreateFolderIfMissing('');   { no folder part: nothing to do, no error }
+end;
+
+/// <returns>The index of the first of pParts that pPath contains; -1 = none.</returns>
+function IndexOfPart(const pPath: string; const pParts: array of string): Integer;
+begin
+  for var I: Integer:= 0 to High(pParts) do
+    if pPath.Contains(pParts[I]) then Exit(I);
+  Result:= -1;
+end;
+
+procedure THygEnsureDirTests.NoRacyFolderCreationInParallelCode;
+const
+  { all of src, without: the IDE plugin (one process), the field repository units (one user command), and the GUI tools }
+  OUTSIDE: array[0..2] of string = ('\delphi-plugin\', '\sql\DRagLint.FieldRepo.', '\tools\');
+  INSIDE: array[0..1] of string = ('\tools\data-modules\', '\tools\featuregen\');
+  MIN_FILES = 100;
+begin
+  var Files: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('src'), '*.pas', TSearchOption.soAllDirectories);
+  var Hits: TArray<string>:= nil;
+  { a call at the start of code: a quoted name in a rule list and a comment are no hit }
+  var Call: TRegEx:= TRegEx.Create('^[^''/{]*\b(TDirectory\.CreateDirectory|ForceDirectories)\s*\(');
+  for var F: string in Files do
+    if (not F.Contains('\tests\')) and (not F.EndsWith('Core.DirWalk.pas'))
+      and ((IndexOfPart(F, OUTSIDE) < 0) or (IndexOfPart(F, INSIDE) >= 0)) then
+    begin
+      var Lines: TArray<string>:= TFile.ReadAllLines(F);
+      for var I: Integer:= 0 to High(Lines) do
+        if Call.IsMatch(Lines[I]) then Hits:= Hits + [Format('%s:%d', [ExtractFileName(F), I + 1])];
+    end;
+  Assert.IsTrue(Length(Files) > MIN_FILES, 'the scan found the sources');
+  Assert.AreEqual(0, Integer(Length(Hits)), Format('%d racy folder creations: %s', [Length(Hits), string.Join(' ', Hits)]));
+end;
+
+const
+  SAVE_THREADS = 16;
+  SAVES_PER_THREAD = 25;
+
+/// <summary>SAVE_THREADS threads released together each run pSave(thread, round) SAVES_PER_THREAD times, while one more
+/// thread looks whether pTarget is there; then asserts no save raised, pTarget was never missing, is a JSON object and
+/// has no temporary file beside it.</summary>
+procedure RaceSaves(const pTarget: string; const pSave: TProc<Integer, Integer>);
+begin
+  var Errors: TArray<string>:= nil;
+  var Missing: Integer:= 0;
+  var Done: Boolean:= False;
+  var Lock: TObject:= TObject.Create;
+  var Go: TEvent:= TEvent.Create(nil, True, False, '');
+  var Threads: TArray<TThread>:= nil;
+  var Watch: TThread:= nil;
+  var Save: TProc<Integer, Integer>:= pSave;
+  var Target: string:= pTarget;
+  try
+    var MakeWriter: TFunc<Integer, TThread>:= function(pIndex: Integer): TThread
+      begin
+        Result:= TThread.CreateAnonymousThread(procedure
+          begin
+            Go.WaitFor(INFINITE);
+            for var R: Integer:= 1 to SAVES_PER_THREAD do
+              try
+                Save(pIndex, R);
+              except  // dl:ok try-except-swallowed@959e -- REVIEWED 2026-12-24 RACE27: not swallowed: the text is recorded and asserted empty
+                on E: Exception do
+                begin
+                  TMonitor.Enter(Lock);
+                  try
+                    Errors:= Errors + [E.ClassName + ': ' + E.Message];
+                  finally
+                    TMonitor.Exit(Lock);
+                  end;
+                end;
+              end;
+          end);
+        Result.FreeOnTerminate:= False;
+      end;
+    for var I: Integer:= 0 to SAVE_THREADS - 1 do Threads:= Threads + [MakeWriter(I)];
+    Watch:= TThread.CreateAnonymousThread(procedure
+      begin
+        try
+          while not Done do
+            if not TFile.Exists(Target) then AtomicIncrement(Missing);
+        except  // dl:ok try-except-swallowed@4f26 -- REVIEWED 2026-12-24 RACE27: not swallowed: the text goes into Errors, which is asserted empty
+          on E: Exception do Errors:= Errors + ['watcher: ' + E.ClassName + ': ' + E.Message];  { read after WaitFor, asserted empty }
+        end;
+      end);
+    Watch.FreeOnTerminate:= False;
+    for var T: TThread in Threads do T.Start;
+    Watch.Start;
+    Go.SetEvent;
+    for var T: TThread in Threads do T.WaitFor;
+    Done:= True;
+    Watch.WaitFor;
+  finally
+    for var T: TThread in Threads do T.Free;
+    Watch.Free;
+    Go.Free;
+    Lock.Free;
+  end;
+  Assert.AreEqual(0, Integer(Length(Errors)), Format('%d of %d saves raised; first: %s',
+    [Length(Errors), SAVE_THREADS * SAVES_PER_THREAD, if Length(Errors) > 0 then Errors[0] else '']));
+  Assert.AreEqual(0, Missing, 'moments at which the file did not exist');
+  var V: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pTarget));
+  try
+    Assert.IsTrue(V is TJSONObject, 'the file is a whole JSON object');
+  finally
+    V.Free;
+  end;
+  Assert.AreEqual(0, Integer(Length(TDirectory.GetFiles(ExtractFilePath(pTarget), '*.tmp'))), 'temporary files left');
+end;
+
+procedure THygEnsureDirTests.ParallelJsonSavesNeverLoseTheFile;
+begin
+  var Target: string:= TPath.Combine(TDLTemp.NewTestDir('HygTemp', 'jsonsave'), 'doc.json');
+  TFile.WriteAllText(Target, '{}');
+  RaceSaves(Target, procedure(pThread, pRound: Integer)
+    begin
+      var O: TJSONObject:= TJSONObject.Create;
+      try
+        O.AddPair('writer', TJSONNumber.Create(pThread * SAVES_PER_THREAD + pRound));
+        WriteJsonFileAtomic(Target, O);
+      finally
+        O.Free;
+      end;
+    end);
+end;
+
+procedure THygEnsureDirTests.ParallelSettingsSavesNeverLoseTheFile;
+begin
+  var Anchor: string:= TDLTemp.NewTestDir('HygTemp', 'setsave');
+  var Stores: TArray<TProjectSettings>:= nil;
+  try
+    Stores:= [TProjectSettings.Create(Anchor)];
+    Stores[0].SetValue('reportsDir', 'start', False);
+    while Length(Stores) < SAVE_THREADS do Stores:= Stores + [TProjectSettings.Create(Anchor)];
+    var Target: string:= TPath.Combine(Anchor, '_D-RAG\drag-lint-project.json');
+    Assert.IsTrue(TFile.Exists(Target), 'the settings file of the first save');
+    RaceSaves(Target, procedure(pThread, pRound: Integer)
+      begin
+        Stores[pThread].SetValue('reportsDir', Format('r%d-%d', [pThread, pRound]), False);
+      end);
+  finally
+    for var S: TProjectSettings in Stores do S.Free;
+  end;
+end;
+
 procedure THygUndeletedTests.DropReportsHeldFolder;
 begin
   TDLTemp.Run.TakeUndeleted; { notes of earlier tests are theirs, not this test's }

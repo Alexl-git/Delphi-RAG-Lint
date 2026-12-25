@@ -193,6 +193,7 @@ uses
   , DRagLint.Sql    .FbSnapshot
   , DRagLint.Sql    .OrmLinker
   , DRagLint.Core   .UsageLog   { RecordUsage + BuildGainReport behind `gain` }
+  , DRagLint.Core.DirWalk { CreateFolderIfMissing }
   , DRagLint.Core   .ControlChannel // dl:unit DRagLint.Core.ControlChannel accepted -- the wire constants travel with the pipe: the channel behind `stop-now`, and the lsp-only gate
   , DRagLint.Core   .StudioEnv  { TStudioEnv: the ONLY source of a RAD Studio path }
   , DRagLint.Lint   .Config
@@ -4905,7 +4906,7 @@ var
 begin
   // Ensure output directory exists before creating the SQLite file.
   var DbDir:= ExtractFilePath(AItem.DbPath);
-  if (DbDir <> '') and (not TDirectory.Exists(DbDir)) then TDirectory.CreateDirectory(DbDir);
+  CreateFolderIfMissing(DbDir);  { parallel sections share the folder }
 
   T0:= TStopwatch.StartNew;
   try
@@ -7674,7 +7675,7 @@ begin
     fingerprint stamp on an existing one. The pipeline below needs a store to report what it
     would do, so a dry run gets a throw-away in-memory one. The cost: a dry run does not
     preview refusals that read the stored DB (project-tag conflict, engine older than DB). }
-  if (not AArgs.DryRun) and (DbHome <> '') and (not TDirectory.Exists(DbHome)) then TDirectory.CreateDirectory(DbHome);
+  if not AArgs.DryRun then CreateFolderIfMissing(DbHome);
 
   { REFUSE A FOLDER INTO A PROJECT DATABASE BEFORE ANYTHING WRITES. The same
     refusal further down ran after Migrate, the fingerprint stamp and --rebuild's
@@ -19077,7 +19078,7 @@ begin
       var SiDir: string := IncludeTrailingPathDelimiter(
         TPath.Combine(TPath.GetTempPath, Format(STANDIN_DIR_PREFIX + '%d', [GetCurrentProcessId])));
       SweepDeadStandInDirs(TPath.GetTempPath);
-      if not TDirectory.Exists(SiDir) then TDirectory.CreateDirectory(SiDir);
+      if not TDirectory.Exists(SiDir) then CreateFolderIfMissing(SiDir);
       GStandInDir:= SiDir; { removed in finalization -- see SweepDeadStandInDirs }
       { BACKSLASH-NORMALISE BEFORE ExtractFileName, AND THIS IS NOT A STYLE FIX.
 
@@ -24755,7 +24756,7 @@ begin
     var DidWrite: Boolean:= False;
     if Plan.Changed and AArgs.Apply then
     begin
-      TDirectory.CreateDirectory(ExtractFilePath(UnitPath));
+      CreateFolderIfMissing(ExtractFilePath(UnitPath));
       TFile.WriteAllText(UnitPath, Plan.NewText, TEncoding.ANSI);
       DidWrite:= True;
     end;
@@ -26526,7 +26527,7 @@ begin
       ChangeFileExt(ExtractFileName(ProjectDb), ''));
     if not TDirectory.Exists(ReportDir) then
       try
-        TDirectory.CreateDirectory(ReportDir); { raises when the folder cannot be made: no silent report-less run }
+        CreateFolderIfMissing(ReportDir); { raises when the folder cannot be made: no silent report-less run }
       except
         if not TDirectory.Exists(ReportDir) then raise; { a parallel run made it first }
       end;
@@ -27849,7 +27850,7 @@ var
 begin
   Result:= TPath.Combine(ExtractFilePath(ADproj), DRAG_HOME_DIR);
   try
-    if not TDirectory.Exists(Result) then TDirectory.CreateDirectory(Result);
+    if not TDirectory.Exists(Result) then CreateFolderIfMissing(Result);
     Attrs:= GetFileAttributes(PChar(Result));
     if Attrs <> INVALID_FILE_ATTRIBUTES then SetFileAttributes(PChar(Result), Attrs or FILE_ATTRIBUTE_HIDDEN);
   except  // dl:ok empty-except@e230, try-except-swallowed@e230 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
@@ -28170,7 +28171,7 @@ begin
       ShadowDir:= TPath.Combine(TPath.GetTempPath,
         Format('draglint_ghost_%d_%d', [GetCurrentProcessId, GetTickCount]));
       try
-        TDirectory.CreateDirectory(ShadowDir);
+        CreateFolderIfMissing(ShadowDir);
         for i:= 0 to Entries.Count - 1 do
         begin
           E:= Entries[i];
@@ -29641,8 +29642,8 @@ begin
   TmpRoot:= CheckUnitWorkDir;
   CfgDir:= TPath.Combine(TmpRoot, 'cfg');
   DcuDir:= TPath.Combine(TmpRoot, 'dcu');
-  TDirectory.CreateDirectory(CfgDir);
-  TDirectory.CreateDirectory(DcuDir);
+  CreateFolderIfMissing(CfgDir);
+  CreateFolderIfMissing(DcuDir);
   if GetEnvironmentVariable('DRAGLINT_DEBUG') <> '' then Writeln(ErrOutput, '[check-unit] WORKDIR: ' + TmpRoot);
   { DcuDir was on -NU (output) only, so each of the 207 per-dependent runs wrote
     DCUs the next one could not see. Last on the path: after the shadow and
@@ -30182,7 +30183,7 @@ var
         the old fixed %TEMP%\draglint_usesfix made two concurrent uses-fix runs overwrite each other's
         copy of the unit (EFCreateError / a verdict on the other run's text). }
       ShadowDir:= TPath.Combine(TPath.GetTempPath, Format('draglint_usesfix_%d_%s', [GetCurrentProcessId, Copy(TGUID.NewGuid.ToString, 2, USESFIX_GUID_CHARS)]));
-      TDirectory.CreateDirectory(ShadowDir);
+      CreateFolderIfMissing(ShadowDir);
       try
         Trial.SaveToFile(TPath.Combine(ShadowDir, ExtractFileName(SrcPath)));
         Res:= CompileUnitInContext(SrcPath, Proj, Plat, ShadowDir);
@@ -32919,8 +32920,8 @@ begin
   PlainDir:= TPath.Combine(Tmp, 'settings-only');
   OldExplicit:= GetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV);
   try
-    TDirectory.CreateDirectory(LocalDir);
-    TDirectory.CreateDirectory(PlainDir);
+    CreateFolderIfMissing(LocalDir);
+    CreateFolderIfMissing(PlainDir);
     TFile.WriteAllText(TPath.Combine(Tmp, 'drag-lint.json'), GlobalJson, TEncoding.ASCII);
     TFile.WriteAllText(TPath.Combine(LocalDir, TManifestIO.LOCAL_CONFIG_NAME), LocalJson, TEncoding.ASCII);
     TFile.WriteAllText(TPath.Combine(PlainDir, TManifestIO.LOCAL_CONFIG_NAME), SettingsOnlyJson, TEncoding.ASCII);
@@ -33175,7 +33176,7 @@ begin
   Result:= 0;
   TmpRoot:= TPath.Combine(TPath.GetTempPath, 'draglint_selftest_recreate_' + IntToStr(Int64(GetTickCount)));
   SrcDir:= TPath.Combine(TmpRoot, 'src');
-  TDirectory.CreateDirectory(SrcDir);
+  CreateFolderIfMissing(SrcDir);
   PasFile:= TPath.Combine(SrcDir, 'UFoo.pas');
   TFile.WriteAllText(
     PasFile, 'unit UFoo;'#13#10 + 'interface'#13#10 + 'type'#13#10 + '  TFoo = class'#13#10 + '  public'#13#10 + '    procedure Bar;'#13#10 + '    function Baz: Integer;'#13#10
@@ -33241,7 +33242,7 @@ var
 begin
   Result:= 0;
   TmpDir:= TPath.Combine(TPath.GetTempPath, 'draglint_unusedlocals_' + IntToStr(Int64(GetTickCount)));
-  TDirectory.CreateDirectory(TmpDir);
+  CreateFolderIfMissing(TmpDir);
   PasFile:= TPath.Combine(TmpDir, 'UTest.pas');
   TFile.WriteAllText(PasFile, 'unit UTest;'#13#10 + 'interface'#13#10 + 'implementation'#13#10 + 'procedure Foo(AParam: Integer);'#13#10 + 'var'#13#10 +
     '  UnusedX: Integer;'#13#10 + // unused -> flag
@@ -33580,7 +33581,7 @@ begin
     TFile.SetAttributes(Path, []);
   end;
 
-  if TFile.Exists(Path + '.tmp') then
+  if Length(TDirectory.GetFiles(ExtractFilePath(Path), ExtractFileName(Path) + '.*.tmp')) > 0 then
     begin Writeln('SAVEATOMIC-FAIL: leftover .tmp file after a failed save'); Exit; end;
 
   After:= TFile.ReadAllText(Path);

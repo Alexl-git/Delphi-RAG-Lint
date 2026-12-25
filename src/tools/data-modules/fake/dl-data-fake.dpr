@@ -7,6 +7,7 @@ program dl_data_fake;
   standalone CLI. Fault switches: see PipeMod.FakeDriver. Test-only: never staged into modules\ of a release. }
 
 uses
+  DRagLint.Core.DirWalk in '..\..\..\core\DRagLint.Core.DirWalk.pas',
   DRagLint.PipeMod.Protocol in '..\..\..\pipemod\DRagLint.PipeMod.Protocol.pas',
   DRagLint.PipeMod.Wire in '..\..\..\pipemod\DRagLint.PipeMod.Wire.pas',
   DRagLint.PipeMod.Driver in '..\..\..\pipemod\DRagLint.PipeMod.Driver.pas',

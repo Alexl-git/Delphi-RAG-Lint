@@ -35,6 +35,7 @@ function RenderGraphBundle(const pDotText, pDir, pTitle: string): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils,
   System.IOUtils,
   System.NetEncoding,
@@ -74,7 +75,7 @@ begin
   NoBom:= TUTF8Encoding.Create(False);
   try
   try
-    TDirectory.CreateDirectory(pDir);  { raises when it cannot: the except below reports it }
+    CreateFolderIfMissing(pDir);  { raises when it cannot: the except below reports it }
     DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
     Layout:= DotLayout(DotExe, pDotText, pDir, BUNDLE_BASE, Msgs);
     var Svg:= TFile.ReadAllText(Layout.Svg, TEncoding.UTF8);

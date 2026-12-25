@@ -153,6 +153,7 @@ function LatestAutoSnapshotAnyFormat(const pAutoDir, pQuestion, pTarget: string)
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Generics.Collections,
   System.Generics.Defaults, System.Math, DRagLint.Core.Model, DRagLint.Project.OwnRoots; // dl:unit DRagLint.Core.Model accepted -- DRAG_HOME_DIR: the _D-RAG folder name travels with the model that defines the index layout
 
@@ -299,7 +300,7 @@ begin
   Result:= False;
   var Dir:= if pAuto then TPath.Combine(pDir, AUTO_DIR) else pDir;
   try
-    ForceDirectories(Dir);  // dl:ok ignored-must-use-result@d24c -- REVIEWED SLZ-S11 2026-11-22: best-effort: a failed ForceDirectories surfaces at the next file write with the path; a failed DeleteFile of a temp/pruned file is retried or harmless
+    TryCreateFolder(Dir);
     var Text:= StringReplace(pPlainText, #13#10, #10, [rfReplaceAll]);
     Text:= StringReplace(Text, #13, #10, [rfReplaceAll]);
     Text:= StringReplace(Text, #10, #13#10, [rfReplaceAll]);

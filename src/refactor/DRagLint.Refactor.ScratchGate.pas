@@ -78,6 +78,7 @@ function ProveInScratch(const pIndexedFiles: TArray<string>; const pReq: TGateRe
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.StrUtils, System.RegularExpressions,
   System.Generics.Collections;
 
@@ -155,7 +156,7 @@ begin
   for var Dir in pFolders do
   begin
     var Into:= TPath.Combine(pTarget, Copy(Dir, Length(Result) + 1, MaxInt));
-    TDirectory.CreateDirectory(Into);
+    CreateFolderIfMissing(Into);
     for var F in TDirectory.GetFiles(Dir) do
       if MatchText(ExtractFileExt(F), CMirrorExtensions) then
         TFile.Copy(F, TPath.Combine(Into, ExtractFileName(F)), True);
@@ -170,7 +171,7 @@ begin
   Result:= nil;
   var Platform:= if pPlatform = '' then 'Win64' else pPlatform;
   var Out_:= TPath.Combine(pScratch, 'out_' + pTag);
-  TDirectory.CreateDirectory(Out_);
+  CreateFolderIfMissing(Out_);
   var Bat:= TPath.Combine(pScratch, pTag + '.bat');
   var Log:= TPath.Combine(pScratch, pTag + '.log');
   var Text:= '@echo off'#13#10 + 'call "' + BuildEnvBat + '"'#13#10 + 'cd /d "' + ExtractFilePath(pProject) + '"'#13#10 +
@@ -232,7 +233,7 @@ begin
       for var F in pReq.NewFiles do
       begin
         var Into:= TPath.Combine(Mirror, Copy(ExpandFileName(F.Path), Length(Root) + 1, MaxInt));
-        TDirectory.CreateDirectory(ExtractFilePath(Into));
+        CreateFolderIfMissing(ExtractFilePath(Into));
         TFile.WriteAllBytes(Into, F.Bytes);
         Created:= Created + [Into];
       end;

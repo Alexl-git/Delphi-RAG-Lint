@@ -115,6 +115,7 @@ function RunGlyphVacuum(const AOpts: TGlyphVacuumOptions;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.IOUtils,
   System.Hash,
   System.StrUtils,
@@ -1026,7 +1027,7 @@ begin
   State.ImgDir:= TPath.Combine(AOpts.OutDir, 'images');
   State.Stores:= AOpts.Stores;
   try
-    TDirectory.CreateDirectory(State.ImgDir);
+    CreateFolderIfMissing(State.ImgDir);
   except
     on E: Exception do
     begin

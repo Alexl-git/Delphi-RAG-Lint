@@ -190,6 +190,7 @@ function CompileFindingAnchor(const pOptions: TLintTreeOptions): string;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Analysis.SurfaceAdapters,
   DRagLint.Analysis.SurfaceFingerprint,
   Winapi.Windows,
@@ -1279,7 +1280,7 @@ begin
       Format('draglint_tree_%d_%d', [GetCurrentProcessId, GetTickCount64]));
     AShadowUsed:= ShadowDir;
     try
-      TDirectory.CreateDirectory(ShadowDir);
+      CreateFolderIfMissing(ShadowDir);
       { The edited unit, under its OWN file name, is the only thing staged. Its
         dependents are compiled from their real locations -- staging them too
         would hide a dependent that is itself unsaved, and tier 2 already marks

@@ -8,6 +8,7 @@ program featuregen;
 {$APPTYPE CONSOLE}
 
 uses
+  DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils
   , System.StrUtils
   , System.IOUtils

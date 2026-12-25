@@ -32,6 +32,9 @@ type
     [Test] procedure DofEdit_ReplacesOldSymbols;
     /// <summary>Control: with a .dproj beside the .dpr, an edit of the .dof parses nothing (attempted=0).</summary>
     [Test] procedure DofEdit_WithDproj_ParsesNothing;
+    /// <summary>Eight parallel sections into an output folder that does not exist yet: every child may create it, none fails.</summary>
+    /// <remarks>The collision is a matter of timing (6 of 25 runs before the fix), so the test takes several new folders.</remarks>
+    [Test] procedure NewOutputFolder_Parallel_NoSectionFails;
   end;
 
   /// <summary>INDEXTAIL26-2: sections that share a database do not evict each other's files, a partial --rebuild of a
@@ -490,6 +493,27 @@ begin
   AssertMark(Fx, 0, 'after every section succeeded');
 end;
 
+procedure TDLTV260IndexTailTest.NewOutputFolder_Parallel_NoSectionFails;
+const
+  SECTIONS = 8;
+  ROUNDS = 15;
+begin
+  var Fx: TFixture:= NewFixture('v260itnewfolder');
+  for var Round: Integer:= 1 to ROUNDS do
+  begin
+    var Plan: TArray<string>:= nil;
+    for var N: Integer:= 1 to SECTIONS do
+    begin
+      var Name: string:= 'Unit' + IntToStr(N);
+      WriteUnit(Fx.At(Name), Name);
+      Plan:= Plan + [Section('Sec' + IntToStr(N), Fx.At(Format('new%d\a\b\s%d.sqlite', [Round, N])).Replace('\', '\\'), Fx.At(Name))];
+    end;
+    WriteManifest(Fx, Plan);
+    RunIndexAll(Fx, SECTIONS, nil);
+    for var N: Integer:= 1 to SECTIONS do
+      Assert.IsTrue(TFile.Exists(Fx.At(Format('new%d\a\b\s%d.sqlite', [Round, N]))), Format('round %d, section %d has a database', [Round, N]));
+  end;
+end;
 procedure TDLTV260SharedSectionsTest.Rebuild_AllSucceed_ClearsTheMark(pJobs: Integer);
 begin
   var Fx: TFixture:= SharedFixture('v260itmarkok' + IntToStr(pJobs));

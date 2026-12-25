@@ -102,6 +102,7 @@ function DoMenuDrift(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.CliError,
   DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
@@ -335,7 +336,7 @@ begin
     Writeln(Format('[%s]', [P.Path]));
 
     { the _D-RAG folder of a project's own index may not exist yet }
-    if not (WorkspaceEntryDb(SharedDbPath, AbsProjPath, P, EntryDb) and ForceDirectories(ExtractFileDir(EntryDb))) then
+    if not (WorkspaceEntryDb(SharedDbPath, AbsProjPath, P, EntryDb) and TryCreateFolder(ExtractFileDir(EntryDb))) then
     begin
       Writeln(Format('WARNING: no index chosen or its folder not created for: %s', [P.Path]));
       Continue;

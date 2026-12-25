@@ -78,6 +78,7 @@ function RunRepoAlterToBytetag(const pInFile, pOutDir: string): Integer;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
@@ -356,7 +357,7 @@ begin
     try
       VPlan:= TEnumAlter.Plan(TFile.ReadAllText(pInFile), CommandLineValue('--map'), BytetagSelect);
       VDir:= ExpandFileName(pOutDir);
-      TDirectory.CreateDirectory(VDir);
+      CreateFolderIfMissing(VDir);
       TFile.WriteAllText(TPath.Combine(VDir, 'report.txt'), TEnumAlter.Report(VPlan), TEncoding.ASCII);
       Write(TEnumAlter.Report(VPlan));
       if VPlan.Refusals <> nil then

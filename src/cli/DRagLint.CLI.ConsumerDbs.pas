@@ -148,6 +148,7 @@ function ManifestNoteDbs(const AArgs: TArgs): TArray<string>;
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.SysUtils, System.Generics.Collections, Winapi.Windows, System.Classes, System.IOUtils,
   System.NetEncoding, System.DateUtils, System.SyncObjs, System.Math, System.Character, FireDAC.Stan.Async,
   FireDAC.DApt, DRagLint.Storage.FileMembership, DRagLint.Project.Resolver, DRagLint.Index.DbSelect;
@@ -311,7 +312,7 @@ end;
 function TryAcquireCreateLock(const AProjDb, ALockPath: string): TFileStream;
 begin
   try
-    TDirectory.CreateDirectory(ExtractFilePath(ExpandFileName(AProjDb)));
+    CreateFolderIfMissing(ExtractFilePath(ExpandFileName(AProjDb)));
     Result:= TFileStream.Create(ALockPath, fmCreate or fmShareExclusive);
   except
     on Exception do Result:= nil; { held by another creator, or the folder is not writable }

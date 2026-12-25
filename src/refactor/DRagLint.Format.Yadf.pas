@@ -334,6 +334,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.DirWalk,
   System.Win.Registry
   , DRagLint.Core.Interfaces
   , DRagLint.Parser.Delphi13
@@ -648,7 +649,7 @@ begin
   if AMode = fmDiff then
   begin
     WorkDir   := TPath.Combine(TPath.GetTempPath, 'draglint-fmt-' + TGuid.NewGuid.ToString.Replace('{','').Replace('}',''));
-    TDirectory.CreateDirectory(WorkDir);
+    CreateFolderIfMissing(WorkDir);
     try
       TargetFile:= TPath.Combine(WorkDir, TPath.GetFileName(AFile));
       TFile.WriteAllBytes(TargetFile, BeforeBytes);

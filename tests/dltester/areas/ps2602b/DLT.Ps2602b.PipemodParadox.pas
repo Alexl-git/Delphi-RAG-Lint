@@ -178,7 +178,7 @@ constructor TPdxScript.Create(pRec: TC4Rec);
 begin
   inherited Create;
   FRec:= pRec;
-  FWork:= TDLWorkDir.New('ps2602bpdx');
+  FWork:= NewShortWork('ps2602bpdx');
   { a Paradox password has at most 15 characters: BDE refuses a longer one at AddPassword }
   FCanary:= 'Cnry' + TDLWorkDir.UniqueTag;
 end;

@@ -16,6 +16,7 @@ program JobQueueDbHoldTests;
   RED, measured 2026-11-08 on lane/147-P1 base b036f2cb: compile error E2003 undeclared
   identifier 'JobDbArg' (and HoldDb / ReleaseDb) -- the hold did not exist. }
 uses
+  DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   System.SysUtils,
   System.Classes,
   System.IOUtils,

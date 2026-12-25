@@ -15,9 +15,26 @@ interface
 /// drive-relative or CWD-relative path. Pure string function; no file system access; thread-safe.</remarks>
 function ParentDirOrEmpty(const pDir: string): string;
 
+/// <summary>Creates pDir with its missing parents; a folder that another thread or process creates at the same moment is no error.</summary>
+/// <param name="pDir">The folder, with or without a trailing delimiter; '' = nothing to do.</param>
+/// <exception cref="EInOutError">The folder does not exist after the attempts; the message names it and the Windows error.</exception>
+/// <remarks>TDirectory.CreateDirectory asks first and creates then, so the slower of two parallel sections of `index --all`
+/// died with 'Cannot create a file when that file already exists'. Thread-safe.</remarks>
+procedure CreateFolderIfMissing(const pDir: string);
+
+/// <summary>CreateFolderIfMissing that reports instead of raising: the replacement of ForceDirectories.</summary>
+/// <param name="pDir">The folder, with or without a trailing delimiter; '' = nothing to do.</param>
+/// <returns>True when the folder exists now; False when it cannot be made, with GetLastError set to the reason.</returns>
+/// <remarks>ForceDirectories answers False when another process makes a level between its look and its creation,
+/// and then does not create the levels below it. Thread-safe.</remarks>
+function TryCreateFolder(const pDir: string): Boolean;
+
 implementation
 
 uses
+  Winapi.Windows,
+  System.IOUtils,
+  System.Math,
   System.SysUtils;
 
 function ParentDirOrEmpty(const pDir: string): string;
@@ -30,6 +47,33 @@ begin
   var Up: string:= ExtractFilePath(ExcludeTrailingPathDelimiter(Dir));
   if (Up = '') or SameText(IncludeTrailingPathDelimiter(Up), Dir) then Exit;
   Result:= IncludeTrailingPathDelimiter(Up);
+end;
+
+function TryCreateFolder(const pDir: string): Boolean;
+const
+  MIN_TRIES = 5;
+  RETRY_MS  = 10;
+begin
+  if pDir = '' then Exit(True);
+  { a failed try means somebody else made a level meanwhile, so one try per level is enough }
+  var Tries: Integer:= Max(MIN_TRIES, Length(pDir.Split([PathDelim])));
+  var Err: Cardinal:= 0;
+  while Tries > 0 do
+  begin
+    Dec(Tries);
+    if ForceDirectories(pDir) then Exit(True);
+    Err:= GetLastError;
+    if TDirectory.Exists(pDir) then Exit(True);
+    Sleep(RETRY_MS);
+  end;
+  SetLastError(Err);
+  Result:= False;
+end;
+
+procedure CreateFolderIfMissing(const pDir: string);
+begin
+  if not TryCreateFolder(pDir) then
+    raise EInOutError.CreateFmt('cannot create the folder %s: %s', [pDir, SysErrorMessage(GetLastError)]);
 end;
 
 end.
