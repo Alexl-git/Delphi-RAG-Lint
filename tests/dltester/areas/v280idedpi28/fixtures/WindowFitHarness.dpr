@@ -9,6 +9,7 @@ uses
   Winapi.Windows, Winapi.Messages, Winapi.RichEdit,
   System.SysUtils, System.StrUtils, System.Classes, System.Types, System.Math, System.JSON, System.IOUtils,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.Buttons, Vcl.Samples.Spin,
+  FitMeasure,
   DragLint.Plugin.ThemeHook,
   DragLint.Plugin.Theme,
   {$IFNDEF RED}
@@ -26,31 +27,13 @@ uses
   DragLint.Plugin.LintOptionsFrame;
 
 const
-  RESOLUTIONS: array[0..3] of Integer = (96, 120, 144, 192);
   TAB_COUNT = 5;
   { the dock window at 96 dpi: wide, and as narrow as beside an editor }
   WIDTHS: array[0..1] of Integer = (720, 420);
   LONG_CALL = 'Result:= Company.Orders.Calculation.CalculateDiscountForReturningCustomers(pCustomer, pOrders, pDate, pReason);';
 
-type
-  TControlAccess = class(TControl);
-
 var
-  Failed  : Integer = 0;
   Catalog : string;
-  FontSize: Integer;
-  FontName: string;
-
-procedure Check(const pId, pFault: string);
-begin
-  if pFault = '' then
-    Writeln('[PASS] ', pId)
-  else
-  begin
-    Writeln('[FAIL] ', pId, ': ', pFault);
-    Inc(Failed);
-  end;
-end;
 
 function IdeFont(out AName: string; out ASize: Integer): Boolean;
 begin
@@ -67,79 +50,6 @@ begin
   Hooks.UiFont:= IdeFont;
   Hooks.CodeFont:= IdeFont;
   SetThemeHooks(Hooks);
-end;
-
-{ ---- the measuring ---- }
-
-function TextSize(pFont: TFont; const pText: string; pFlags, pWidth: Integer): TSize;
-begin
-  var Bmp: Vcl.Graphics.TBitmap:= Vcl.Graphics.TBitmap.Create;
-  try
-    Bmp.Canvas.Font.Assign(pFont);
-    var Area: TRect:= Rect(0, 0, pWidth, 0);
-    DrawText(Bmp.Canvas.Handle, PChar(pText), -1, Area, DT_CALCRECT or pFlags);
-    Result:= TSize.Create(Area.Width, Area.Height);
-  finally
-    Bmp.Free;
-  end;
-end;
-
-{ What a control needs beside its text, at 96 dpi: the borders, a check box, an arrow. }
-function BesideText(pControl: TControl): Integer;
-begin
-  Result:= if pControl is TCustomCheckBox then 18 else if pControl is TCustomComboBox then 22 else if pControl is TCustomButton then 8 else 0;
-end;
-
-function TextFault(pControl: TControl; const pName: string; pPPI: Integer): string;
-begin
-  Result:= '';
-  var C: TControlAccess:= TControlAccess(pControl);
-  var Texts: TArray<string>:= [C.Text];
-  if pControl is TComboBox then Texts:= TComboBox(pControl).Items.ToStringArray;
-  if (pControl is TPanel) or (pControl is TScrollBox) or (pControl is TCustomForm) or (pControl is TToolBar) then Exit;
-  var Wrap: Integer:= if (pControl is TLabel) and TLabel(pControl).WordWrap then DT_WORDBREAK else DT_SINGLELINE;
-  if (pControl is TLabel) and (Pos(sLineBreak, C.Text) > 0) then Wrap:= 0;
-  { an ellipsis or a hint gives the user the rest }
-  var Shortens: Boolean:= ((pControl is TLabel) and (TLabel(pControl).EllipsisPosition <> epNone)) or
-    ((pControl is TCustomCheckBox) and ContainsText(pControl.Hint, string(C.Text).Replace('|', '/')));
-  for var Text: string in Texts do
-    if Text <> '' then
-    begin
-      var Need: TSize:= TextSize(C.Font, Text, Wrap, pControl.Width);
-      if not (pControl is TCustomEdit) and not Shortens and (Need.cx + MulDiv(BesideText(pControl), pPPI, 96) > pControl.Width) then
-        Result:= Result + Format('%s is %d px wide, "%s" needs %d; ', [pName, pControl.Width, Text, Need.cx]);
-      if Need.cy > pControl.Height then
-        Result:= Result + Format('%s is %d px high, "%s" needs %d; ', [pName, pControl.Height, Text, Need.cy]);
-    end;
-end;
-
-function FontFault(pControl: TControl; const pName: string; pPPI: Integer): string;
-begin
-  Result:= '';
-  var Font: TFont:= TControlAccess(pControl).Font;
-  if SameText(Font.Name, FontName) and (Abs(Abs(Font.Height) - MulDiv(FontSize, pPPI, 72)) > 1) then
-    Result:= Format('%s has a font %d px high at %d dpi; ', [pName, Abs(Font.Height), pPPI]);
-end;
-
-{ Every visible control below pParent. }
-function Faults(pParent: TWinControl; pPPI: Integer): string;
-begin
-  Result:= '';
-  var Scrolls: Boolean:= pParent is TScrollBox;
-  for var I: Integer:= 0 to pParent.ControlCount - 1 do
-  begin
-    var C: TControl:= pParent.Controls[I];
-    if not C.Visible or (C.Width = 0) then Continue;
-    var R: TRect:= C.BoundsRect;
-    var Name: string:= Format('%s "%s" [%d,%d,%d,%d]', [C.ClassName, Copy(TControlAccess(C).Text, 1, 30), R.Left, R.Top, R.Right, R.Bottom]);
-    if not Scrolls and ((R.Left < 0) or (R.Top < 0) or (R.Right > pParent.ClientWidth) or (R.Bottom > pParent.ClientHeight)) then
-      Result:= Result + Format('%s outside its %s %dx%d; ', [Name, pParent.ClassName, pParent.ClientWidth, pParent.ClientHeight]);
-    for var K: Integer:= I + 1 to pParent.ControlCount - 1 do
-      if pParent.Controls[K].Visible and (pParent.Controls[K].Width > 0) and R.IntersectsWith(pParent.Controls[K].BoundsRect) then
-        Result:= Result + Format('%s covers %s "%s"; ', [Name, pParent.Controls[K].ClassName, TControlAccess(pParent.Controls[K]).Text]);
-    Result:= Result + TextFault(C, Name, pPPI) + FontFault(C, Name, pPPI);
-    if (C is TWinControl) and not (C is TCustomListView) and not (C is TCustomTreeView) and not (C is TSpinEdit) then Result:= Result + Faults(TWinControl(C), pPPI);
-  end;
 end;
 
 { POSITIVE CONTROL: each kind of fault is seen. }
@@ -185,7 +95,6 @@ type
     Tabs : array[0..TAB_COUNT - 1] of TTabSheet;
     Lint : TLintOptionsFrame;
     constructor CreateAt(pPPI, pWidth: Integer);
-    procedure MoveToMonitorOf(pPPI: Integer);
     function AllFaults(pPPI: Integer): string;
   end;
 
@@ -245,13 +154,6 @@ begin
   ShowHidden(Tabs[1]);
 end;
 
-{ What Windows sends when the window is dragged to a monitor with another scaling: the new resolution and the new rectangle. }
-procedure TPanels.MoveToMonitorOf(pPPI: Integer);
-begin
-  var Place: TRect:= Bounds(Left, Top, MulDiv(Width, pPPI, PixelsPerInch), MulDiv(Height, pPPI, PixelsPerInch));
-  SendMessage(Handle, WM_DPICHANGED, MakeWParam(pPPI, pPPI), LPARAM(@Place));
-end;
-
 function TPanels.AllFaults(pPPI: Integer): string;
 begin
   { every tab as large as the one that is open: a tab gets its size when the user opens it }
@@ -280,7 +182,7 @@ begin
         { a new window for each move: every move rounds, and the user moves a window once or twice, not twelve times }
         var P: TPanels:= TPanels.CreateAt(PPI, Wide);
         try
-          if Other <> PPI then P.MoveToMonitorOf(Other);
+          if Other <> PPI then MoveToMonitorOf(P, Other);
           Check(Format('dock panels %d wide, %s, %d to %d dpi', [Wide, pTheme, PPI, Other]), P.AllFaults(Other));
         finally
           P.Free;
@@ -292,7 +194,40 @@ end;
 
 const
   COMPLETION_ITEMS = '[{"label":"CalculateDiscountForReturningCustomers","kind":2,"detail":"[protected] (const pCustomer: TCustomer; pOrders: ' +
-    'TOrderList): Currency"},{"label":"Count","kind":10,"detail":": Integer"}]';
+    'TOrderList): Currency"},{"label":"Count","kind":10,"detail":": Integer"},{"label":"RATE","kind":21,"detail":"= A * 2"}]';
+
+{ The right end of what is painted in a row, and what its text needs: the painted row has the text that the list was measured with. }
+function PaintFault(pList: TListBox; pRow: Integer; const pName: string): string;
+const
+  { a letter reaches a pixel over its cell, or ends some pixels before it }
+  OVER  = 1;
+  UNDER = 6;
+begin
+  var Text: string:= pList.Items[pRow];
+  var Area: TRect:= pList.ItemRect(pRow);
+  var Need: Integer:= TextWidth(pList, Text.Replace(pName, '')) + TextWidth(pList, pName, True);
+  var Bmp: Vcl.Graphics.TBitmap:= Vcl.Graphics.TBitmap.Create;
+  try
+    Bmp.SetSize(pList.Width, pList.Height);
+    pList.PaintTo(Bmp.Canvas, 0, 0);
+    { without the frame of the list }
+    var Frame: Integer:= (pList.Width - pList.ClientWidth) div 2 + 1;
+    var Back: TColor:= Bmp.Canvas.Pixels[Frame + 1, Area.Top + Frame];
+    var First: Integer:= MaxInt;
+    var Last: Integer:= 0;
+    for var X: Integer:= Frame to pList.Width - Frame - 2 do
+      for var Y: Integer:= Area.Top + Frame to Area.Bottom - 2 do
+        if Bmp.Canvas.Pixels[X, Y] <> Back then
+        begin
+          First:= Min(First, X);
+          Last:= Max(Last, X);
+        end;
+    var Got: Integer:= Last - First + 1;
+    Result:= if (Got <= Need + OVER) and (Got >= Need - UNDER) then '' else Format('"%s" needs %d px, painted %d; ', [Text, Need, Got]);
+  finally
+    Bmp.Free;
+  end;
+end;
 
 procedure Completion(const pTheme: string; pPPI: Integer);
 begin
@@ -303,19 +238,14 @@ begin
     var L: TListBox:= F.Controls[0] as TListBox;
     var Fault: string:= Faults(F, pPPI);
     for var Row: string in L.Items do
-    begin
-      var Bold: TFont:= TFont.Create;
-      try
-        Bold.Assign(L.Font);
-        Bold.Style:= [fsBold];
-        if TextSize(Bold, Row, DT_SINGLELINE, 0).cx + 4 > L.ClientWidth then Fault:= Fault + 'row cut: ' + Row;
-      finally
-        Bold.Free;
-      end;
-    end;
-    if L.ItemHeight < TextSize(L.Font, 'Wg', DT_SINGLELINE, 0).cy then Fault:= Fault + 'rows of ' + L.ItemHeight.ToString;
+      if TextWidth(L, Row, True) + 4 > L.ClientWidth then Fault:= Fault + 'row cut: ' + Row;
+    if L.ItemHeight < Abs(L.Font.Height) then Fault:= Fault + 'rows of ' + L.ItemHeight.ToString;
     if L.ItemHeight * L.Items.Count > L.ClientHeight then Fault:= Fault + 'the last row is cut';
     Check(Format('completion list, %s, %d dpi', [pTheme, pPPI]), Fault);
+    F.Show;
+    { the first row is selected }
+    L.ItemIndex:= -1;
+    Check(Format('completion rows as measured, %s, %d dpi', [pTheme, pPPI]), PaintFault(L, 1, 'Count') + PaintFault(L, 2, 'RATE'));
   finally
     Items.Free;
     F.Free;
@@ -451,41 +381,6 @@ begin
   {$ENDIF}
 end;
 
-{ True after this program ran to its end on a desktop of its own; False in that second run. }
-function OnOwnDesktop: Boolean;
-const
-  AGAIN = 'own-desktop';
-begin
-  Result:= ParamStr(2) <> AGAIN;
-  if not Result then Exit;
-  var Name: string:= 'dl-windowfit-' + GetCurrentProcessId.ToString;
-  var Desktop: HDESK:= CreateDesktop(PChar(Name), nil, nil, 0, GENERIC_ALL, nil);
-  Win32Check(Desktop <> 0);
-  try
-    var Start: TStartupInfo:= Default(TStartupInfo);
-    Start.cb:= SizeOf(Start);
-    { with the window station: the tester may run in one that is not the user's }
-    var Station: array[0..255] of Char;
-    var Needed: DWORD:= 0;
-    Win32Check(GetUserObjectInformation(GetProcessWindowStation, UOI_NAME, @Station, SizeOf(Station), Needed));
-    var Place: string:= string(Station) + '\' + Name;
-    Start.lpDesktop:= PChar(Place);
-    Start.dwFlags:= STARTF_USESTDHANDLES;
-    Start.hStdOutput:= GetStdHandle(STD_OUTPUT_HANDLE);
-    Start.hStdError:= Start.hStdOutput;
-    var Cmd: string:= Format('"%s" "%s" %s', [ParamStr(0), ParamStr(1), AGAIN]);
-    var Proc: TProcessInformation;
-    Win32Check(CreateProcess(nil, PChar(Cmd), nil, nil, True, 0, nil, nil, Start, Proc));
-    WaitForSingleObject(Proc.hProcess, INFINITE);
-    var Code: DWORD:= 1;
-    GetExitCodeProcess(Proc.hProcess, Code);
-    ExitCode:= Integer(Code);
-    CloseHandle(Proc.hThread);
-    CloseHandle(Proc.hProcess);
-  finally
-    CloseDesktop(Desktop);
-  end;
-end;
 
 begin
   if OnOwnDesktop then Exit;
