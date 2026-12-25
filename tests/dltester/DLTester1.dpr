@@ -1085,6 +1085,7 @@ uses
   DLT.Area.V270orminit27 in 'areas\v270orminit27\DLT.Area.V270orminit27.pas',
   DLT.V270orminit27.Gaps in 'areas\v270orminit27\DLT.V270orminit27.Gaps.pas',
   DLT.Area.V270ormbin27 in 'areas\v270ormbin27\DLT.Area.V270ormbin27.pas',
+  DLT.V270ormbin27.Attach in 'areas\v270ormbin27\DLT.V270ormbin27.Attach.pas',
   DLT.V270ormbin27.Common in 'areas\v270ormbin27\DLT.V270ormbin27.Common.pas',
   DLT.V270ormbin27.Sample in 'areas\v270ormbin27\DLT.V270ormbin27.Sample.pas',
   DLT.V270ormbin27.Update in 'areas\v270ormbin27\DLT.V270ormbin27.Update.pas',

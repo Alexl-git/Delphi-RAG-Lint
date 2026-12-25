@@ -2403,6 +2403,13 @@ begin
   Result:= not pField.ISENUM and (pField.Bind.Converted or MatchText(pField.VAR_TYPE, ['TBcd', 'TSQLTimeStamp', 'TSQLTimeStampOffset']));
 end;
 
+{ 2.7: a column whose value TWriter.WriteComponent leaves out without a word: a record, a dynamic array (TBytes) and a stream
+  object, which is no TPersistent. Regions 16 / 17 write its content as binary data }
+function IsDataColumn(pField: TOrmField): Boolean;
+begin
+  Result:= IsRecordColumn(pField) or not pField.ISENUM and MatchText(pField.VAR_TYPE, ['TBytes', STPicture]);
+end;
+
 { v170 ORMGENLINT: pLine with a generator review marker for pRule appended. The hash is the lint checker's own
   (TReviewMarkers.HashLine of the line without the comment), so the marker verifies on the line as emitted and goes
   stale when the line is edited by hand; regenerate to re-check. Used only where the unit's shape cannot avoid the
@@ -2415,14 +2422,14 @@ begin
     'to re-check): ' + pWhy;
 end;
 
-{ 1.67 L2C T-12: True when regions 16 / 17 have something to stream (an enumeration or a record column) }
+{ 1.67 L2C T-12: True when regions 16 / 17 have something to stream (an enumeration, a record, bytes or a stream object) }
 function HasHandStreamed(pFields: TObjectList<TOrmField>): Boolean;
 var
   F: TOrmField;
 begin
   Result:= False;
   for F in pFields do
-    if F.ISENUM or IsRecordColumn(F) then
+    if F.ISENUM or IsDataColumn(F) then
       Exit(True);
 end;
 
@@ -3964,7 +3971,7 @@ begin
       pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [EnumHandlerIdent(FFieldList, CurField)]));
     end
-    else if IsRecordColumn(CurField) then
+    else if IsDataColumn(CurField) then
     begin
       pCode.Add(Format('     procedure Read%sData(pStream: TStream);', [EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add(Format('     procedure Write%sData(pStream: TStream);', [EnumHandlerIdent(FFieldList, CurField)]));
@@ -3988,27 +3995,42 @@ begin
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%1:sByte, Write%1:sByte, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
     end
-    else if IsRecordColumn(CurField) then
+    else if IsDataColumn(CurField) then
     begin
       { 1.67 L2C T-12 (rtti-unavailable): TWriter.WriteComponent skips a published record property, so its value is
-        lost from a component stream; it travels as the record's bytes (fixed size, no locale) }
+        lost from a component stream; it travels as the record's bytes (fixed size, no locale). 2.7: so do the bytes of a
+        TBytes and the content of a stream object }
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(Format('  pFiler.DefineBinaryProperty(''%sData'', Read%1:sData, Write%1:sData, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
     end;
   pCode.Add('end;');
   for CurField in FFieldList do
-    if IsRecordColumn(CurField) then
+    if IsDataColumn(CurField) then
     begin
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(' ');
       pCode.Add(Format('procedure %s.Read%sData(pStream: TStream);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
-      pCode.Add(Format('  pStream.ReadBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
+      { the reader hands over a stream that holds the data of this column alone }
+      if SameText(CurField.VAR_TYPE, 'TBytes') then
+      begin
+        pCode.Add(Format('  SetLength(f%s, pStream.Size);', [Name]));
+        pCode.Add(Format('  pStream.ReadBuffer(f%0:s, Length(f%0:s));', [Name]));
+      end
+      else if SameText(CurField.VAR_TYPE, STPicture) then
+        pCode.Add(Format('  f%s.LoadFromStream(pStream);', [Name]))
+      else
+        pCode.Add(Format('  pStream.ReadBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
       pCode.Add('end;');
       pCode.Add(' ');
       pCode.Add(Format('procedure %s.Write%sData(pStream: TStream);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
-      pCode.Add(Format('  pStream.WriteBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
+      if SameText(CurField.VAR_TYPE, 'TBytes') then
+        pCode.Add(Format('  pStream.WriteBuffer(f%0:s, Length(f%0:s));', [Name]))
+      else if SameText(CurField.VAR_TYPE, STPicture) then
+        pCode.Add(Format('  f%s.SaveToStream(pStream);', [Name]))
+      else
+        pCode.Add(Format('  pStream.WriteBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
       pCode.Add('end;');
     end
     else if CurField.ISENUM then
@@ -4654,6 +4676,9 @@ var
 begin
   FFormChanges:= nil;
   ClassName0:= 'Tmc' + FLoadedTable.Replace('$', '_');
+  { the interface unit has no stream code; the type of a stream column there is a part of its regions }
+  if TRegEx.IsMatch(pText, '(?i)\bImc' + FLoadedTable.Replace('$', '_') + '\s*=\s*interface\b') then
+    Exit;
   if not TRegEx.IsMatch(pText, '(?i)\b' + ClassName0 + '\s*=\s*class\b') then
   begin
     if ofoBinaryServices in FForm then
@@ -6767,6 +6792,18 @@ var
   Kept: Integer;
   Body, OldBody, Text, Note: string;
 
+  { 2.7: the columns only regions 16 / 17 would write and no DefineProperty call of the unit names, for the note that the unit
+    cannot take those regions; '' = none. The binary reader (region 19) names every column too, that is no component stream }
+  function LostColumns: string;
+  begin
+    Result:= '';
+    for var Field: TOrmField in FFieldList do
+      if IsDataColumn(Field) and not TRegEx.IsMatch(pText, '(?i)\bDefine(?:Binary)?Property\s*\(\s*''' +
+        TRegEx.Escape(Field.GetCurrentFieldName) + '(?:Data|Byte)?''') then
+        Result:= Result + (if Result = '' then '; NOT in the component stream (write them in your DefineProperties): ' else ', ') +
+          pTableName + '.' + Field.FIELD_NAME;
+  end;
+
   { 1.66 ORMT2-E (ORM redo T3, owner rule 1.55): an unhashed region whose body holds lines no generator form writes is
     hand code in a legacy region -- kept and listed like a hand-edited one; legacy-form differences are no hand code }
   function KeepsForeign(const pId, pOld, pNew: string): Boolean;
@@ -6819,7 +6856,7 @@ begin
   begin
     Text:= InsertByteStreamRegions(pText, Note);
     if Note <> '' then
-      FStreamNotes:= [Note];
+      FStreamNotes:= [Note + LostColumns];
   end;
   FNoByteStream:= FStreamNotes <> nil;
   { 1.66 ORMT2-A: regions 18 / 19 (BinWrite / BinRead) for every table; their note never turns the byte stream off }

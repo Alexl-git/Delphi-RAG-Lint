@@ -1,0 +1,136 @@
+program Attach;
+
+{ bytes and stream columns of attach.sql through the component stream and through the database
+  Attach.exe <fbclient.dll> <database file> <attach.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, iATTACH, uATTACH, uATTACH_SERVER, uMicStreamTypes, uMicThreadStorage;
+
+const
+  MEGABYTE = 1048576;
+
+var
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failed: Boolean;
+
+procedure Report(const pStep, pProblem: string);
+begin
+  Writeln(pStep, ': ', if pProblem = '' then 'ok' else 'FAILED ' + pProblem);
+  Failed:= Failed or (pProblem <> '');
+end;
+
+{ pSize bytes, every value from 0 to 255 among them }
+function Pattern(pSize: Integer; pSeed: Integer): TBytes;
+begin
+  SetLength(Result, pSize);
+  for var I: Integer:= 0 to pSize - 1 do
+    Result[I]:= Byte(I * 7 + I div 256 + pSeed);
+end;
+
+function Same(const pA, pB: TBytes): Boolean;
+begin
+  Result:= (Length(pA) = Length(pB)) and ((pA = nil) or CompareMem(@pA[0], @pB[0], Length(pA)));
+end;
+
+function BytesOf(pStream: TMemoryStream): TBytes;
+begin
+  SetLength(Result, pStream.Size);
+  if Result <> nil then
+    Move(pStream.Memory^, Result[0], Length(Result));
+end;
+
+procedure Fill(pRow: TmcATTACH; const pChecksum, pContent, pData: TBytes);
+begin
+  pRow.CHECKSUM:= pChecksum;
+  pRow.CONTENT:= pContent;
+  pRow.FILE_DATA.Size:= 0;
+  if pData <> nil then
+    pRow.FILE_DATA.WriteBuffer(pData[0], Length(pData));
+end;
+
+function Differences(pA, pB: TmcATTACH): string;
+begin
+  Result:= '';
+  if not Same(pA.CHECKSUM, pB.CHECKSUM) then
+    Result:= Result + Format(' CHECKSUM %d/%d', [Length(pA.CHECKSUM), Length(pB.CHECKSUM)]);
+  if not Same(pA.CONTENT, pB.CONTENT) then
+    Result:= Result + Format(' CONTENT %d/%d', [Length(pA.CONTENT), Length(pB.CONTENT)]);
+  if not Same(BytesOf(pA.FILE_DATA), BytesOf(pB.FILE_DATA)) then
+    Result:= Result + Format(' FILE_DATA %d/%d', [pA.FILE_DATA.Size, pB.FILE_DATA.Size]);
+end;
+
+{ the row through WriteComponent / ReadComponent, read over a row that has other values }
+procedure CheckComponent(const pName: string; const pChecksum, pContent, pData: TBytes);
+begin
+  var Row: TmcATTACH:= TmcATTACH.Create(nil);
+  var RowRef: ImcATTACH:= Row;
+  var Copied: TmcATTACH:= TmcATTACH.Create(nil);
+  var CopyRef: ImcATTACH:= Copied;
+  Fill(Row, pChecksum, pContent, pData);
+  Fill(Copied, Pattern(8, 99), Pattern(300, 98), Pattern(500, 97));
+  var Stream: TMemoryStream:= TMemoryStream.Create;
+  try
+    Stream.WriteComponent(Row);
+    Stream.Position:= 0;
+    Stream.ReadComponent(Copied);
+    Report(pName + ', component', Differences(Row, Copied));
+  finally
+    Stream.Free;
+  end;
+end;
+
+{ saved and loaded, over a row that has other values }
+procedure CheckDatabase(const pName: string; pKey: Integer; const pChecksum, pContent, pData: TBytes);
+begin
+  var Row: TmcATTACH:= TmcATTACH.Create(nil);
+  var RowRef: ImcATTACH:= Row;
+  var Loaded: TmcATTACH:= TmcATTACH.Create(nil);
+  var LoadRef: ImcATTACH:= Loaded;
+  Row.ID:= pKey;
+  Fill(Row, pChecksum, pContent, pData);
+  Loaded.ID:= pKey;
+  Fill(Loaded, Pattern(8, 99), Pattern(300, 98), Pattern(500, 97));
+  var Service: IDataService<ImcATTACH>:= TDataService_ATTACH_SERVER.Create(Storage, LogRef);
+  { twice: the second save writes over the row }
+  Report(pName + ', saved', if Service.Save(RowRef) and Service.Save(RowRef) then '' else Log.TakeLastError);
+  Report(pName + ', loaded', if Service.Load(LoadRef) then Differences(Row, Loaded) else Log.TakeLastError);
+end;
+
+begin
+  try
+    CheckComponent('nil', nil, nil, nil);
+    CheckComponent('empty', [], [], []);
+    CheckComponent('short', Pattern(8, 0), Pattern(1, 0), Pattern(1, 5));
+    CheckComponent('1 MB', Pattern(8, 1), Pattern(MEGABYTE, 2), Pattern(MEGABYTE, 3));
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    Connection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Storage:= TMicThreadStorage.Create(Connection);
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    CheckDatabase('no value', 1, Pattern(8, 4), nil, nil);
+    CheckDatabase('values', 2, Pattern(8, 4), Pattern(30000, 5), Pattern(MEGABYTE, 6));
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Report('program', E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failed then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failed);
+end.
