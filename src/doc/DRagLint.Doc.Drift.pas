@@ -243,6 +243,7 @@ uses
   { DRagLint.Doc.Facts moved to the INTERFACE uses -- TDocFactsRenderOptions is
     part of Analyze's signature now. It still supplies TDocFactsBuilder here. }
   DRagLint.Refactor.DocStub, DRagLint.Doc.Regions, // dl:unit DRagLint.Doc.Regions accepted -- AUTO_BEGIN/AUTO_END/AUTO_MARK are the managed-block fence TDocRegions writes and parses; every reader and writer of a block must share them (B-33 item 1)
+  DRagLint.Doc.BareCalls,
   DRagLint.Doc.SharedFacts,
   DRagLint.Doc.SharedWiring,
   DRagLint.Parser.DocComments, { TDocCommentParser -- StaleEngineTags }
@@ -2470,6 +2471,7 @@ begin
       var IncludeRet: Boolean:= HasReturn
         and (not TDocRegions.IsManagedDesc(ADoc.ReturnsText))
         and (Length(Facts.ReturnCases) > 0);
+      AlignBareLibraryCalls(AStore, ASym, CurBlock, Facts);
       var Fresh   : string:= TDocRegions.RenderFactsBlock(Facts, '', IncludeRet);
       var Raw: TRawBlocks;
       Raw.Stored:= CurBlock;
