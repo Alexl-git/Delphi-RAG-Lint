@@ -1070,7 +1070,7 @@ end;
 
 ## collection-modified-in-loop
 
-Collection is modified while it is being iterated -- items are skipped or EListError is raised; iterate 'downto 0' or collect first. (Not a bug when the next statement is Break/Exit.)
+Collection is modified while it is being iterated -- items are skipped or EListError is raised; iterate 'downto 0' or collect first.
 
 After Delete the next item moves to the current index and is skipped, and at the end the index lies behind the list. Backwards, nothing moves that was not visited yet.
 

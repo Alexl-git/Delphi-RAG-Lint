@@ -247,7 +247,7 @@ end;
 
 ## cookie-without-secure
 
-A routine that adds a response cookie (Cookies.Add, TIdCookie.Create, AddServerCookie) and never mentions Secure or HttpOnly: the missing flag(s) are named (CWE-614 / CWE-1004)
+A routine that adds a response cookie (Cookies.Add, TIdCookie.Create) and never mentions Secure or HttpOnly: the missing flag(s) are named (CWE-614 / CWE-1004)
 
 Both protections are off until you switch them on. Without them the cookie travels over plain HTTP, and every script in the page can read it.
 

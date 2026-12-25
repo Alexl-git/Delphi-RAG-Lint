@@ -180,7 +180,7 @@ SaveToFile has no second parameter and always writes the code page of Windows. `
 
 ## deprecated-rtl-function
 
-Obsolete routine (RTL string helper, 32-bit-only Get/SetWindowLong or Get/SetClassLong, TThread.Resume/Suspend) -- use TEncoding / the \*Ptr variant / TThread.Start.
+Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start.
 
 Resume was made for debuggers and can start a thread twice or not at all. The compiler warns, and one day the method is gone.
 

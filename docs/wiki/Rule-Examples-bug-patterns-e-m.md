@@ -2786,7 +2786,7 @@ end;
 
 ## ifthen-both-branches
 
-IfThen() evaluates both branches unconditionally -- side effects in either argument always execute. Use if/then/else instead.
+IfThen() evaluates both branches whatever the condition is: a call in a branch always runs, and an access that the condition should guard runs too. Use if/then/else instead.
 
 IfThen is a function, so both values are computed before it chooses. With an empty array the division runs anyway and raises.
 
