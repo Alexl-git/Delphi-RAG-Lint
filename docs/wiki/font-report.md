@@ -78,6 +78,9 @@ Three kinds of place have no known font. They are listed apart, never left out:
   your sources.
 * **one place only** -- the cheapest font to remove.
 
+Each font also says where it **comes from**: Windows 10 and 11, new in Windows 11, an optional feature of Windows, Office, another Microsoft
+product, or in no Microsoft list. The rules in [font-rules](font-rules) report the fonts your users may not have.
+
 To replace a font in the whole project, use [font-replace](font-replace).
 
 The sizes are points at the `PixelsPerInch` of the form, 96 when the form does not say. `-` or "not set here"
@@ -89,7 +92,7 @@ gap between lines.
 * `CreateFont`, `CreateFontIndirect` and `LOGFONT` calls; the result put into `Font.Handle` is listed as computed.
 * FireMonkey forms (`.fmx`), and report files that are not part of a `.dfm`.
 * Conditional directives are not evaluated: both branches are read.
-* The licence of a font. drag-lint does not know it.
+* The licence of a font. The report says where a font comes from, not what you may do with it.
 
 ## Fonts in the SBOM
 

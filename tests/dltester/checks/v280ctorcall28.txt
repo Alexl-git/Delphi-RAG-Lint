@@ -1,0 +1,37 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV280ctorcall28Test.V280ctorcall28Check
+	.callees_ctor
+	.callees_function
+	.callees_once
+	.context_library_calls
+	.edge_class_function
+	.edge_ctor
+	.edge_getter
+	.edge_plain
+	.edge_value
+	.flow_ctor
+	.flow_library
+	.flow_member
+	.flow_plain
+	.mark_address
+	.mark_assigned
+	.mark_ctor
+	.mark_event
+	.mark_function
+	.mark_generic
+	.mark_unit_name
+	.sequence_library
+	.sequence_project
+	.silent_arguments
+	.silent_callees_event
+	.silent_callees_property
+	.silent_ctor_parens
+	.silent_flow_event
+	.silent_flow_getter
+	.silent_flow_value
+	.silent_property
+	.silent_sequence_getter
+	.silent_sequence_value
+	.silent_statement
+	.writer_caller

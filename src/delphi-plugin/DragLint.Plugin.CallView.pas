@@ -46,6 +46,10 @@ type
     csCallers,
     /// <summary>Who calls, reads or writes it in every project of the group; only when the manifest has a group with this project.</summary>
     csGroup,
+    /// <summary>Which places of the group send the constant, or the constants this routine handles; only for a protocol of the manifest.</summary>
+    csSentBy,
+    /// <summary>Which places of the group act on the constant, or on the constants this routine sends; only for a protocol of the manifest.</summary>
+    csHandledBy,
     /// <summary>What it calls.</summary>
     csCallees,
     /// <summary>Every place it is named at.</summary>
@@ -203,6 +207,8 @@ type
     procedure ShowCandidates(pAnswer: TJSONValue);
     procedure ShowNothing(const pTitle, pMessage: string);
     procedure DropDetails;
+    procedure AskDetails;
+    procedure AskBorder;
     procedure AskUses;
     procedure AskReach;
     procedure AskLevel(pNode: TCallViewNode);
@@ -271,12 +277,17 @@ const
   USES_METHOD = 'draglint/callViewUses';
   REACH_METHOD = 'draglint/callViewReach';
   GROUP_METHOD = 'draglint/callViewGroup';
+  BORDER_METHOD = 'draglint/callViewBorder';
+  BORDER_SECTIONS = [csSentBy, csHandledBy];
+  { names in the answer: False = csSentBy }
+  BORDER_KEYS: array[Boolean] of string = ('sentBy', 'handledBy');
   { a branch whose rows have callers or callees of their own }
   TREE_SECTIONS = [csCallers, csGroup, csCallees];
   CALLER_SECTIONS = [csCallers, csGroup];
   RETRY_MS = 500;
-  SECTION_TITLES: array[TCallViewSection] of string = ('Callers', 'Callers in all projects of the group', 'Calls', 'Used at', 'Form events that reach it', 'Tests that reach it');
-  EMPTY_TITLES: array[TCallViewSection] of string = ('Callers: none found in this index', 'Callers in all projects of the group: none found', 'Calls: nothing',
+  SECTION_TITLES: array[TCallViewSection] of string = ('Callers', 'Callers in all projects of the group', 'Sent by', 'Handled by', 'Calls', 'Used at', 'Form events that reach it', 'Tests that reach it');
+  EMPTY_TITLES: array[TCallViewSection] of string = ('Callers: none found in this index', 'Callers in all projects of the group: none found',
+    'Sent by: nobody in the group sends it', 'Handled by: no handler in the group', 'Calls: nothing',
     'Used at: nowhere in this index', 'Form events that reach it: none found', 'Tests that reach it: none found');
   GAP = '   ';
   HOW_ADDRESS = 'address';
@@ -410,6 +421,30 @@ begin
   Result:= False;
 end;
 
+{ A row of "Sent by" / "Handled by": a place, or a constant with its places below. }
+procedure AddBorderRow(pNode: TCallViewNode; pItem: TJSONValue);
+begin
+  var Row:= ReadRow(pItem);
+  var Child:= pNode.AddChild(cnRow);
+  var Places:= pItem.FindValue('rows');
+  if Places is not TJSONArray then
+  begin
+    Child.SetRow(Row);
+    Exit;
+  end;
+  Child.FTotal:= pItem.GetValue<Integer>('total', 0);
+  Row.How:= pItem.GetValue<string>('none', '');
+  Row.Sites:= Child.FTotal;
+  Child.SetRow(Row);
+  for var Place in TJSONArray(Places) do
+    AddBorderRow(Child, Place);
+  if Child.FTotal > Child.Children.Count then
+    Child.AddMessage(Format('%d more are not shown; put the cursor on %s to see them', [Child.FTotal - Child.Children.Count, Row.Name]));
+  var Remark:= pItem.GetValue<string>('remark', '');
+  if Remark <> '' then
+    Child.AddMessage(Remark);
+end;
+
 { Puts the rows of a list under a node. }
 procedure FillNode(pNode: TCallViewNode; pList: TJSONValue; const pSubject: TCallViewRow);
 begin
@@ -421,6 +456,11 @@ begin
   begin
     for var Item in TJSONArray(Rows) do
     begin
+      if pNode.Section in BORDER_SECTIONS then
+      begin
+        AddBorderRow(pNode, Item);
+        Continue;
+      end;
       var Child:= pNode.AddChild(cnRow);
       Child.SetRow(ReadRow(Item));
       if (pNode.Section in TREE_SECTIONS) and (Child.Row.Id > 0) then
@@ -442,6 +482,9 @@ begin
   if Notes is TJSONArray then
     for var Note in TJSONArray(Notes) do
       pNode.AddMessage('Incomplete: ' + Note.Value);
+  var Remark:= pList.GetValue<string>('remark', '');
+  if Remark <> '' then
+    pNode.AddMessage(Remark);
   if pNode.Kind <> cnSection then
   begin
     if pNode.Children.Count = 0 then
@@ -637,7 +680,7 @@ begin
   for var Node in Open do
     AskLevel(Node);
   if Detail then
-    AskUses;
+    AskDetails;
 end;
 
 function TCallViewSession.RowParams(const pRow: TCallViewRow): TJSONObject;
@@ -782,6 +825,8 @@ begin
     end;
     if (Section = csGroup) and ((FGroup = '') or not Assigned(pAnswer.FindValue('callers'))) then
       Continue;
+    if (Section in BORDER_SECTIONS) and not pAnswer.GetValue<Boolean>('border.' + BORDER_KEYS[Section = csHandledBy], False) then
+      Continue;
     var Node:= TCallViewNode.Create(cnSection, Section, nil);
     FNodes.Add(Node);
     if Section in [csCallers, csCallees] then
@@ -797,10 +842,10 @@ begin
     else
     begin
       Node.FLoad:= clLoading;
-      Node.SetText(SECTION_TITLES[Section] + ' ...');
+      Node.SetText(SECTION_TITLES[Section] + (if Section in BORDER_SECTIONS then ': looking in the projects of ' + FGroup else '') + ' ...');
     end;
   end;
-  AskUses;
+  AskDetails;
 end;
 
 function TCallViewSession.SectionNode(pSection: TCallViewSection): TCallViewNode;
@@ -825,6 +870,44 @@ begin
   pNode.Children.Clear;
   pNode.FLoad:= clLoaded;
   pNode.SetText(SECTION_TITLES[pNode.Section] + ': no answer');
+end;
+
+{ The parts that come after the first answer, one at a time: the border, the uses, then events and tests. }
+procedure TCallViewSession.AskDetails;
+begin
+  for var Section in BORDER_SECTIONS do
+  begin
+    var Node:= SectionNode(Section);
+    if Assigned(Node) and (Node.Load = clLoading) then
+    begin
+      AskBorder;
+      Exit;
+    end;
+  end;
+  AskUses;
+end;
+
+procedure TCallViewSession.AskBorder;
+begin
+  var Params:= RowParams(FSubject);
+  try
+    Params.AddPair('group', FGroup);
+    FDetailId:= FEngine.Send(BORDER_METHOD, Params, procedure(pAnswer: TJSONValue)
+      begin
+        FDetailId:= 0;
+        for var Section in BORDER_SECTIONS do
+        begin
+          var Node:= SectionNode(Section);
+          if not Assigned(Node) then
+            Continue;
+          FillSection(Node, pAnswer, if not Assigned(pAnswer) then nil else pAnswer.FindValue(BORDER_KEYS[Section = csHandledBy]), FSubject);
+          Changed(Node);
+        end;
+        AskUses;
+      end);
+  finally
+    Params.Free;
+  end;
 end;
 
 procedure TCallViewSession.AskUses;

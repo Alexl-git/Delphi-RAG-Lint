@@ -42,6 +42,12 @@ function PluginLogPathIn(const pLocalAppData, pFileName: string): string;
 /// </remarks>
 function PluginLogPath(const pFileName: string): string;
 
+/// <summary>From now on every plugin log of this process goes to another folder.</summary>
+/// <param name="pFolder">The folder, made when the first line is written; '' = back to %LOCALAPPDATA%\drag-lint\logs.</param>
+/// <remarks>For a test program that links plugin units: its folder is made after this unit has read DRAGLINT_PLUGIN_LOG_DIR.
+/// Call it before other threads log.</remarks>
+procedure RedirectPluginLogs(const pFolder: string);  // dl:ok unused-public-symbol@0856 -- REVIEWED 2026-12-25 IDEDPI28: the test program calls it
+
 implementation
 
 uses
@@ -94,6 +100,12 @@ begin
   if GLocalAppData = '' then Exit('');
   Result:= PluginLogPathIn(GLocalAppData, pFileName);
   if not GLogDirReady then GLogDirReady:= ForceDirectories(ExtractFilePath(Result));
+end;
+
+procedure RedirectPluginLogs(const pFolder: string);
+begin
+  GLogDirOverride:= pFolder;
+  GLogDirReady   := False;
 end;
 
 initialization

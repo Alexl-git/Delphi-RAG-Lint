@@ -2844,6 +2844,7 @@ var
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.Core.Encoding,
   DRagLint.UI.Theme,
   System.StrUtils
@@ -2895,6 +2896,10 @@ const { VCL style names as they are recorded INSIDE the .vsf files linked by
   HARVEST_CAPTION     = '(used)'; // Kind column of a harvested (not-yet-ruled) row
   UNIT_STATUS_SUBITEM = 3;        // SubItems index of the Status column
   UNIT_STATUS_COL_W   = 170;
+  { the two side panels at 96 dpi, as large as their controls are placed }
+  TYPES_PANEL_W = 300;
+  POOL_PANEL_W  = 400;
+  SIDE_PANEL_H  = 648;
   DEPTH_HINT = 'Property-tree depth for this book. Deeper = slower; the loading window shows progress.';
   DEPTH_HINT_UNSUPPORTED = 'Engine does not support book depth (needs drag-lint 1.20.6 or later).';
   { Quiet time after the last wheel / arrow-key step on the depth combo before the
@@ -2987,7 +2992,7 @@ end;
 constructor TConvRulesForm.Create(AOwner: TComponent);
 begin
   // Route the standard constructor to CreateNew (no DFM); GlobalNameSpace-free.
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, 0);
   TDLTheme.ApplyToForm(Self);
   FBook:= TRuleBook.Create;
   FSnapshot:= FBook.Snapshot; // the start-up book is an empty, unnamed one
@@ -3407,7 +3412,7 @@ var
   TabUnits      : TTabSheet;
 begin
   Caption:= 'ConvRulesEditor -- conversion rule-book editor';
-  Width:= 1600; Height:= 720;
+  Width:= ScaleToFont(Self, 1600); Height:= ScaleToFont(Self, 720);  // dl:ok large-magic-number@5172, multiple-statements-per-line@5172 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   Position:= poScreenCenter;
 
   // Menu bar first: it takes its strip off the top of the client area before the
@@ -3426,7 +3431,7 @@ begin
   //     Its four file-action buttons moved to the menu, so row 0 is now the
   //     status line alone and gets the full width. ---
   FPanelTop:= TPanel.Create(Self);
-  FPanelTop.Parent:= Self; FPanelTop.Align:= alTop; FPanelTop.Height:= 122;
+  FPanelTop.Parent:= Self; FPanelTop.Align:= alTop; FPanelTop.Height:= ScaleToFont(Self, 122);  // dl:ok large-magic-number@70e8, multiple-statements-per-line@70e8 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FPanelTop.BevelOuter:= bvNone;
 
   FLblStatus:= TLabel.Create(Self);
@@ -3435,7 +3440,8 @@ begin
   // used to auto-size past its row and spill over the From Unit row below.
   FLblStatus.AutoSize:= False;
   FLblStatus.WordWrap:= True;
-  FLblStatus.SetBounds(STATUS_MARGIN, STATUS_TOP, Self.ClientWidth - 2 * STATUS_MARGIN, STATUS_ROW_H);
+  var StatusLeft: Integer:= ScaleToFont(Self, STATUS_MARGIN);
+  FLblStatus.SetBounds(StatusLeft, ScaleToFont(Self, STATUS_TOP), Self.ClientWidth - 2 * StatusLeft, ScaleToFont(Self, STATUS_ROW_H));
   FLblStatus.Anchors:= [akLeft, akTop, akRight];
   FLblStatus.ShowHint:= True;
   // seFont off: with it on, the active style overrides Font.Color and SetError's
@@ -3446,9 +3452,9 @@ begin
   // --- row 1: From Unit [v]  [Fill From-classes] -- pick a unit first, then its
   //     component classes drop into the rules library as From-only conversions ---
   var LblUnit: TLabel:= TLabel.Create(Self);
-  LblUnit.Parent:= FPanelTop; LblUnit.SetBounds(8, 42, 58, 15); LblUnit.Caption:= 'From Unit:';
+  LblUnit.Parent:= FPanelTop; PlaceAt(LblUnit, 8, 42, 58, 15); LblUnit.Caption:= 'From Unit:';  // dl:ok large-magic-number@de82, magic-literal@de82, multiple-statements-per-line@de82 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbUnit:= TComboBox.Create(Self);
-  FCbUnit.Parent:= FPanelTop; FCbUnit.SetBounds(68, 39, 276, 23);
+  FCbUnit.Parent:= FPanelTop; PlaceAt(FCbUnit, 68, 39, 276, 23);  // dl:ok large-magic-number@3e55, magic-literal@3e55, multiple-statements-per-line@3e55 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbUnit.AutoComplete:= True; FCbUnit.DropDownCount:= 24;
   FCbUnit.Hint:= 'Pick a project unit to add a From-only conversion per component class on its form (optional)';
   FCbUnit.Hint:= 'Pick a project unit -- or Browse... for one outside the project -- '
@@ -3466,7 +3472,7 @@ begin
   // project units only, so without this button there is no way to aim
   // "Fill From-classes" at a loose .pas/.dfm pair.
   var BtnBrowseUnit: TButton:= TButton.Create(Self);
-  BtnBrowseUnit.Parent:= FPanelTop; BtnBrowseUnit.SetBounds(350, 39, 90, 23);
+  BtnBrowseUnit.Parent:= FPanelTop; PlaceAt(BtnBrowseUnit, 350, 39, 90, 23);  // dl:ok large-magic-number@c7fb, magic-literal@c7fb, multiple-statements-per-line@c7fb -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   BtnBrowseUnit.Caption:= 'Browse...';
   BtnBrowseUnit.Hint:= 'Pick a .pas/.dfm that is NOT in the project; its full path '
     + 'goes into the From Unit box, then use "Fill From-classes"';
@@ -3477,7 +3483,7 @@ begin
   // a partial / wildcard / regex filter the combo's prefix auto-complete lacks.
   var BtnPickUnit: TButton:= TButton.Create(Self);
   BtnPickUnit.Parent:= FPanelTop;
-  BtnPickUnit.SetBounds(444, 39, 70, 23);  // dl:ok magic-literal@bc53, large-magic-number@bc53 -- REVIEWED 2026-09-24 same unnamed SetBounds coordinate idiom used by every control in BuildUI
+  PlaceAt(BtnPickUnit, 444, 39, 70, 23);  // dl:ok magic-literal@a22e, large-magic-number@a22e -- REVIEWED 2026-09-24 same unnamed SetBounds coordinate idiom used by every control in BuildUI; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   BtnPickUnit.Caption:= 'Pick...';
   BtnPickUnit.Hint:= 'Choose the From Unit with the unit picker (filter by part of the name, a mask or a regex)';
   BtnPickUnit.ShowHint:= True;
@@ -3486,9 +3492,9 @@ begin
   // Target surface: DFM = published props only; PAS = public props + public fields.
   // Selects proptree --min-visibility for the From/To trees (engine schema v17).
   var LblSurf: TLabel:= TLabel.Create(Self);
-  LblSurf.Parent:= FPanelTop; LblSurf.SetBounds(520, 42, 58, 15); LblSurf.Caption:= 'Surface:';
+  LblSurf.Parent:= FPanelTop; PlaceAt(LblSurf, 520, 42, 58, 15); LblSurf.Caption:= 'Surface:';  // dl:ok large-magic-number@633d, magic-literal@633d, multiple-statements-per-line@633d -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbSurface:= TComboBox.Create(Self);
-  FCbSurface.Parent:= FPanelTop; FCbSurface.SetBounds(580, 39, 190, 23);
+  FCbSurface.Parent:= FPanelTop; PlaceAt(FCbSurface, 580, 39, 190, 23);  // dl:ok large-magic-number@61a8, magic-literal@61a8, multiple-statements-per-line@61a8 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbSurface.Style:= csDropDownList;
   FCbSurface.Items.Add('DFM (published props)'      );
   FCbSurface.Items.Add('PAS (public props + fields)');
@@ -3502,11 +3508,11 @@ begin
   // A drop-down, not a spin edit -- one change = one (possibly slow) reload.
   var LblDepth: TLabel:= TLabel.Create(Self);
   LblDepth.Parent:= FPanelTop;
-  LblDepth.SetBounds(780, 42, 40, 15);  // dl:ok magic-literal@1596, large-magic-number@1596 -- Task 5; same unnamed SetBounds coordinate idiom used by every control in BuildUI
+  PlaceAt(LblDepth, 780, 42, 40, 15);  // dl:ok magic-literal@a104, large-magic-number@a104 -- Task 5; same unnamed SetBounds coordinate idiom used by every control in BuildUI; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   LblDepth.Caption:= 'Depth:';
   FCbDepth:= TComboBox.Create(Self);
   FCbDepth.Parent:= FPanelTop;
-  FCbDepth.SetBounds(822, 39, 56, 23);  // dl:ok magic-literal@68e4, large-magic-number@68e4 -- Task 5; same unnamed SetBounds coordinate idiom used by every control in BuildUI
+  PlaceAt(FCbDepth, 822, 39, 56, 23);  // dl:ok magic-literal@4adf, large-magic-number@4adf -- Task 5; same unnamed SetBounds coordinate idiom used by every control in BuildUI; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FCbDepth.Style:= csDropDownList;
   for var D: Integer:= BOOK_DEPTH_MIN to BOOK_DEPTH_MAX do
     FCbDepth.Items.Add(IntToStr(D));
@@ -3528,7 +3534,7 @@ begin
   FLostClickTimer.OnTimer := LostClickTimerFire;
   FLblDepthNote:= TLabel.Create(Self);
   FLblDepthNote.Parent:= FPanelTop;
-  FLblDepthNote.SetBounds(884, 42, 200, 15);  // dl:ok magic-literal@5670, large-magic-number@5670 -- Task 5; same unnamed SetBounds coordinate idiom used by every control in BuildUI
+  PlaceAt(FLblDepthNote, 884, 42, 200, 15);  // dl:ok magic-literal@d29b, large-magic-number@d29b -- Task 5; same unnamed SetBounds coordinate idiom used by every control in BuildUI; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   // Without seFont the VCL style repaints the caption in the style colour and red is lost.
   FLblDepthNote.StyleElements:= [seClient, seBorder];
 
@@ -3536,19 +3542,19 @@ begin
   // FROM holds all source components (TComponent desc, Win32+Win64 union); TO holds
   // target controls (TControl desc, target platform). See LoadAllClasses.
   var LblFrom: TLabel:= TLabel.Create(Self);
-  LblFrom.Parent:= FPanelTop; LblFrom.SetBounds(8, 74, 34, 15); LblFrom.Caption:= 'From:';
+  LblFrom.Parent:= FPanelTop; PlaceAt(LblFrom, 8, 74, 34, 15); LblFrom.Caption:= 'From:';  // dl:ok large-magic-number@0e9b, magic-literal@0e9b, multiple-statements-per-line@0e9b -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbFrom:= TComboBox.Create(Self);
-  FCbFrom.Parent:= FPanelTop; FCbFrom.SetBounds(44, 71, 300, 23);
+  FCbFrom.Parent:= FPanelTop; PlaceAt(FCbFrom, 44, 71, 300, 23);  // dl:ok large-magic-number@38c3, magic-literal@38c3, multiple-statements-per-line@38c3 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbFrom.AutoComplete:= True; FCbFrom.DropDownCount:= 24;
   FCbFrom.Hint:= 'Source components (Win32+Win64) -- type to filter (TEdit, TOvcTable, TTable, ...)';
   FCbFrom.ShowHint:= True; FCbFrom.OnDropDown:= CbLoadClasses;
 
   var LblArrow: TLabel:= TLabel.Create(Self);
-  LblArrow.Parent:= FPanelTop; LblArrow.SetBounds(350, 74, 20, 15); LblArrow.Caption:= '->';
+  LblArrow.Parent:= FPanelTop; PlaceAt(LblArrow, 350, 74, 20, 15); LblArrow.Caption:= '->';  // dl:ok large-magic-number@9c38, magic-literal@9c38, multiple-statements-per-line@9c38 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   var LblTo: TLabel:= TLabel.Create(Self);
-  LblTo.Parent:= FPanelTop; LblTo.SetBounds(374, 74, 22, 15); LblTo.Caption:= 'To:';
+  LblTo.Parent:= FPanelTop; PlaceAt(LblTo, 374, 74, 22, 15); LblTo.Caption:= 'To:';  // dl:ok large-magic-number@8f2a, magic-literal@8f2a, multiple-statements-per-line@8f2a -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbTo:= TComboBox.Create(Self);
-  FCbTo.Parent:= FPanelTop; FCbTo.SetBounds(398, 71, 300, 23);
+  FCbTo.Parent:= FPanelTop; PlaceAt(FCbTo, 398, 71, 300, 23);  // dl:ok large-magic-number@fc7c, magic-literal@fc7c, multiple-statements-per-line@fc7c -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbTo.AutoComplete:= True; FCbTo.DropDownCount:= 24;
   FCbTo.Hint:= 'Target controls (Win64) -- type to filter (TcxTextEdit, TcxGrid, ...)';
   FCbTo.ShowHint:= True; FCbTo.OnDropDown:= CbLoadClasses;
@@ -3558,9 +3564,9 @@ begin
   // Combo item order (Win32,Win64,Both) matches TConvPlatform (cpWin32,cpWin64,
   // cpBoth) by ordinal, so ItemIndex <-> Ord(platform) round-trips.
   var LblFromPlat: TLabel:= TLabel.Create(Self);
-  LblFromPlat.Parent:= FPanelTop; LblFromPlat.SetBounds(844, 74, 34, 15); LblFromPlat.Caption:= 'FROM';
+  LblFromPlat.Parent:= FPanelTop; PlaceAt(LblFromPlat, 844, 74, 34, 15); LblFromPlat.Caption:= 'FROM';  // dl:ok large-magic-number@6b7b, magic-literal@6b7b, multiple-statements-per-line@6b7b -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbFromPlat:= TComboBox.Create(Self);
-  FCbFromPlat.Parent:= FPanelTop; FCbFromPlat.SetBounds(882, 71, 80, 23);
+  FCbFromPlat.Parent:= FPanelTop; PlaceAt(FCbFromPlat, 882, 71, 80, 23);  // dl:ok large-magic-number@cd18, magic-literal@cd18, multiple-statements-per-line@cd18 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbFromPlat.Style:= csDropDownList;
   FCbFromPlat.Items.Add('Win32'); FCbFromPlat.Items.Add('Win64'); FCbFromPlat.Items.Add('Both');
   FCbFromPlat.ItemIndex:= Ord(FFromPlatform);
@@ -3568,9 +3574,9 @@ begin
   FCbFromPlat.OnChange:= PlatformChanged;
 
   var LblToPlat: TLabel:= TLabel.Create(Self);
-  LblToPlat.Parent:= FPanelTop; LblToPlat.SetBounds(968, 74, 22, 15); LblToPlat.Caption:= 'TO';
+  LblToPlat.Parent:= FPanelTop; PlaceAt(LblToPlat, 968, 74, 22, 15); LblToPlat.Caption:= 'TO';  // dl:ok large-magic-number@567f, magic-literal@567f, multiple-statements-per-line@567f -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbToPlat:= TComboBox.Create(Self);
-  FCbToPlat.Parent:= FPanelTop; FCbToPlat.SetBounds(994, 71, 80, 23);
+  FCbToPlat.Parent:= FPanelTop; PlaceAt(FCbToPlat, 994, 71, 80, 23);  // dl:ok large-magic-number@5368, magic-literal@5368, multiple-statements-per-line@5368 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FCbToPlat.Style:= csDropDownList;
   FCbToPlat.Items.Add('Win32'); FCbToPlat.Items.Add('Win64'); FCbToPlat.Items.Add('Both');
   FCbToPlat.ItemIndex:= Ord(FToPlatform);
@@ -3578,7 +3584,7 @@ begin
   FCbToPlat.OnChange:= PlatformChanged;
 
   FLblFile:= TLabel.Create(Self);
-  FLblFile.Parent:= FPanelTop; FLblFile.SetBounds(8, 101, 1080, 15);
+  FLblFile.Parent:= FPanelTop; PlaceAt(FLblFile, 8, 101, 1080, 15);  // dl:ok large-magic-number@4ade, magic-literal@4ade, multiple-statements-per-line@4ade -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FLblFile.Caption:= '(no file)';
 
   // --- the "types on examined form" panel now BUILDS inside TabClasses, the
@@ -3589,7 +3595,7 @@ begin
   LeftPanel:= TPanel.Create(Self);
   LeftPanel.Parent:= Self;
   LeftPanel.Align:= alLeft;
-  LeftPanel.Width:= 380;  // dl:ok large-magic-number@0f57 -- Task 13; same unnamed-coordinate idiom as every other control in BuildUI
+  LeftPanel.Width:= ScaleToFont(Self, 380);  // dl:ok large-magic-number@49ef -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   LeftPanel.BevelOuter:= bvNone;
 
   FTabs:= TPageControl.Create(Self);
@@ -3615,22 +3621,23 @@ begin
   // --- the types ON the examined form, now living inside TabClasses ---
   FormTypesPanel:= TPanel.Create(Self);
   FormTypesPanel.Parent:= TabClasses;
-  FormTypesPanel.Align := alClient;
+  // The size its controls are placed for: their anchors keep the distances to THESE edges once it fills the tab.
+  PlaceAt(FormTypesPanel, 0, 0, TYPES_PANEL_W, SIDE_PANEL_H);
   FormTypesPanel.BevelOuter:= bvNone;
 
   LblFormHdr:= TLabel.Create(Self);
-  LblFormHdr.Parent:= FormTypesPanel; LblFormHdr.SetBounds(6, 8, 288, 15);
+  LblFormHdr.Parent:= FormTypesPanel; PlaceAt(LblFormHdr, 6, 8, 288, 15);  // dl:ok large-magic-number@9834, magic-literal@9834, multiple-statements-per-line@9834 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   LblFormHdr.Caption:= 'Types on form (Examine to fill)';
 
   BtnOpenForm:= TButton.Create(Self);
-  BtnOpenForm.Parent:= FormTypesPanel; BtnOpenForm.SetBounds(6, 26, 90, 23);
+  BtnOpenForm.Parent:= FormTypesPanel; PlaceAt(BtnOpenForm, 6, 26, 90, 23);  // dl:ok large-magic-number@56ab, magic-literal@56ab, multiple-statements-per-line@56ab -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   BtnOpenForm.Caption := 'Open form...';
   BtnOpenForm.Hint    := 'Browse for a .dfm/.pas; its sibling is loaded too';
   BtnOpenForm.ShowHint:= True;
   BtnOpenForm.OnClick := DoOpenForm;
 
   BtnRescan:= TButton.Create(Self);
-  BtnRescan.Parent:= FormTypesPanel; BtnRescan.SetBounds(102, 26, 92, 23);
+  BtnRescan.Parent:= FormTypesPanel; PlaceAt(BtnRescan, 102, 26, 92, 23);  // dl:ok large-magic-number@3b3c, magic-literal@3b3c, multiple-statements-per-line@3b3c -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   BtnRescan.Caption := 'Rescan rules';
   BtnRescan.Hint    := 'Re-read the rules folder and rebuild the coverage index';
   BtnRescan.ShowHint:= True;
@@ -3638,22 +3645,22 @@ begin
 
   BtnSkip:= TButton.Create(Self);
   BtnSkip.Parent:= FormTypesPanel;
-  BtnSkip.SetBounds(200, 26, 94, 23);  // dl:ok magic-literal@fbf7, large-magic-number@fbf7 -- Task 13; same unnamed SetBounds coordinate idiom used by every control in BuildUI
+  PlaceAt(BtnSkip, 200, 26, 94, 23);  // dl:ok magic-literal@5927, large-magic-number@5927 -- Task 13; same unnamed SetBounds coordinate idiom used by every control in BuildUI; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   BtnSkip.Caption := 'Skip';
   BtnSkip.Hint    := 'Mark or unmark the selected type as "do not convert" (toggles)';
   BtnSkip.ShowHint:= True;
   BtnSkip.OnClick := ToggleFormTypeSkip;
 
   FChkStdCtrls:= TCheckBox.Create(Self);
-  FChkStdCtrls.Parent:= FormTypesPanel; FChkStdCtrls.SetBounds(6, 54, 288, 17);
+  FChkStdCtrls.Parent:= FormTypesPanel; PlaceAt(FChkStdCtrls, 6, 54, 288, 17);  // dl:ok large-magic-number@db2e, magic-literal@db2e, multiple-statements-per-line@db2e -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FChkStdCtrls.Caption:= 'Exclude standard VCL / FMX controls';
 
   LblFilter:= TLabel.Create(Self);
-  LblFilter.Parent:= FormTypesPanel; LblFilter.SetBounds(6, 76, 288, 15);
+  LblFilter.Parent:= FormTypesPanel; PlaceAt(LblFilter, 6, 76, 288, 15);  // dl:ok large-magic-number@e6b2, magic-literal@e6b2, multiple-statements-per-line@e6b2 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   LblFilter.Caption:= 'Named filter -- mark every matching class as "do not convert":';
 
   FFilterMemo:= TMemo.Create(Self);
-  FFilterMemo.Parent:= FormTypesPanel; FFilterMemo.SetBounds(6, 94, 288, 60);
+  FFilterMemo.Parent:= FormTypesPanel; PlaceAt(FFilterMemo, 6, 94, 288, 60);  // dl:ok large-magic-number@397e, magic-literal@397e, multiple-statements-per-line@397e -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FFilterMemo.ScrollBars:= ssVertical;
 
   { Named filter: a regex pattern set (FFilterMemo) plus a name (FFilterName) and
@@ -3662,12 +3669,12 @@ begin
     control from FRulesFilter down is shifted +23px to make room. }
   FFilterName:= TEdit.Create(Self);
   FFilterName.Parent:= FormTypesPanel;
-  FFilterName.SetBounds(6, 154, 150, 21);  // dl:ok magic-literal@e347, large-magic-number@e347 -- Task 9; same unnamed SetBounds coordinate idiom used by every control in BuildUI
+  PlaceAt(FFilterName, 6, 154, 150, 21);  // dl:ok magic-literal@8803, large-magic-number@8803 -- Task 9; same unnamed SetBounds coordinate idiom used by every control in BuildUI; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FFilterName.TextHint:= 'filter name, e.g. DevExpress';
 
   FBtnApplyFilter:= TButton.Create(Self);
   FBtnApplyFilter.Parent:= FormTypesPanel;
-  FBtnApplyFilter.SetBounds(162, 154, 132, 23);  // dl:ok magic-literal@85a0, large-magic-number@85a0 -- Task 9; same unnamed SetBounds coordinate idiom used by every control in BuildUI
+  PlaceAt(FBtnApplyFilter, 162, 154, 132, 21);  // dl:ok magic-literal@b488, large-magic-number@b488 -- Task 9; same unnamed SetBounds coordinate idiom used by every control in BuildUI; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FBtnApplyFilter.Caption:= 'Mark matching';
   FBtnApplyFilter.OnClick:= ApplyNamedFilterClick;
 
@@ -3677,13 +3684,13 @@ begin
     unmarked work would make the progress line a lie. }
   FRulesFilter:= TEdit.Create(Self);
   FRulesFilter.Parent:= FormTypesPanel;
-  FRulesFilter.SetBounds(6, 177, 288, 21);  // dl:ok magic-literal@543c, large-magic-number@543c -- Task 8, shifted +23 by Task 9 for the named-filter row above; same unnamed SetBounds coordinate idiom used by every control in BuildUI
+  PlaceAt(FRulesFilter, 6, 177, 288, 21);  // dl:ok magic-literal@c6c6, large-magic-number@c6c6 -- Task 8, shifted +23 by Task 9 for the named-filter row above; same unnamed SetBounds coordinate idiom used by every control in BuildUI; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FRulesFilter.TextHint:= 'find a class...';
   FRulesFilter.OnChange:= ClassSearchChange;
 
   FLblFormTypes:= TLabel.Create(Self);
   FLblFormTypes.Parent:= FormTypesPanel;
-  FLblFormTypes.SetBounds(6, 202, 288, 15);  // dl:ok magic-literal@62bf, large-magic-number@62bf -- Task 8, shifted +23 by Task 9; same unnamed-coordinate idiom as its siblings
+  PlaceAt(FLblFormTypes, 6, 202, 288, 15);  // dl:ok magic-literal@9db1, large-magic-number@9db1 -- Task 8, shifted +23 by Task 9; same unnamed-coordinate idiom as its siblings; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FLblFormTypes.Caption:= '';
 
   { Form types list: reduced height to make room for the rules list below it.
@@ -3691,10 +3698,10 @@ begin
     button remains as the keyboard/no-mouse path to the same decision. }
   FFormTypeList:= TCheckListBox.Create(Self);
   FFormTypeList.Parent:= FormTypesPanel;
-  FFormTypeList.SetBounds(6, 220, 288, 170);  // dl:ok magic-literal@bc0a, large-magic-number@bc0a -- Task 8, shifted +23 by Task 9; same unnamed-coordinate idiom as its siblings
+  PlaceAt(FFormTypeList, 6, 220, 288, 170);  // dl:ok magic-literal@c770, large-magic-number@c770 -- Task 8, shifted +23 by Task 9; same unnamed-coordinate idiom as its siblings; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FFormTypeList.Anchors:= [akLeft, akTop, akRight];
   FFormTypeList.Style     := lbOwnerDrawFixed;
-  FFormTypeList.ItemHeight:= 18;
+  FFormTypeList.ItemHeight:= ScaleToFont(Self, 18);  // dl:ok large-magic-number@da19, magic-literal@da19 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FFormTypeList.OnDrawItem  := FormTypeDrawItem;
   FFormTypeList.OnClick     := FormTypeClick;
   FFormTypeList.OnDblClick  := FormTypeDblClick;
@@ -3705,7 +3712,7 @@ begin
     same idiom Task 8 and Task 9 used for every row inserted into this panel. }
   FBtnAddRule:= TButton.Create(Self);
   FBtnAddRule.Parent:= FormTypesPanel;
-  FBtnAddRule.SetBounds(6, 392, 288, 23);  // dl:ok magic-literal@f0b4, large-magic-number@f0b4 -- Task 10; same unnamed-coordinate idiom as its siblings in this panel
+  PlaceAt(FBtnAddRule, 6, 392, 288, 23);  // dl:ok magic-literal@0fbd, large-magic-number@0fbd -- Task 10; same unnamed-coordinate idiom as its siblings in this panel; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FBtnAddRule.Caption:= '+ Add rule for this class';
   FBtnAddRule.Enabled:= False;
   FBtnAddRule.OnClick:= DoAddRuleForSelectedClass;
@@ -3714,12 +3721,12 @@ begin
     This consolidates the two redundant left lists into one form-types-driven view. }
   var LblRulesForType: TLabel:= TLabel.Create(Self);
   LblRulesForType.Parent:= FormTypesPanel;
-  LblRulesForType.SetBounds(6, 417, 288, 15);  // dl:ok magic-literal@2ac4, large-magic-number@2ac4 -- Task 8, shifted +23 by Task 9, +19 by Task 10 for FBtnAddRule above; since the search box that used to sit here moved above the form-types list
+  PlaceAt(LblRulesForType, 6, 417, 288, 15);  // dl:ok magic-literal@0554, large-magic-number@0554 -- Task 8, shifted +23 by Task 9, +19 by Task 10 for FBtnAddRule above; since the search box that used to sit here moved above the form-types list; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   LblRulesForType.Caption:= 'Rules for selected type:';
 
   FRules:= TListView.Create(Self);
   FRules.Parent:= FormTypesPanel;
-  FRules.SetBounds(6, 440, 288, 202);  // dl:ok magic-literal@c7ac, large-magic-number@c7ac -- Task 9, shifted +19/-19 by Task 10 for FBtnAddRule above; top shifted, height reduced by the same amount so the panel's bottom edge is unchanged
+  PlaceAt(FRules, 6, 440, 288, 202);  // dl:ok magic-literal@469b, large-magic-number@469b -- Task 9, shifted +19/-19 by Task 10 for FBtnAddRule above; top shifted, height reduced by the same amount so the panel's bottom edge is unchanged; REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FRules.Anchors  := [akLeft, akTop, akRight, akBottom];
   FRules.ViewStyle:= vsReport; FRules.ReadOnly     := True;
   FRules.RowSelect:= True    ; FRules.HideSelection:= False;
@@ -3728,27 +3735,29 @@ begin
     percentage computed against the WRONG book, or a bare 0 for one that was
     never computed at all, both read as "unfinished" when the rule may be
     complete. The file name is unambiguous regardless of which book is open. }
-  FRules.Columns.Add.Caption:= 'To'  ; FRules.Columns[0].Width:= 140;
+  FRules.Columns.Add.Caption:= 'To'  ; FRules.Columns[0].Width:= ScaleToFont(Self, 140);  // dl:ok large-magic-number@9940, multiple-statements-per-line@9940 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   // Widened from the retired '%' column's 40px so a file name is not clipped.
   var RulesFileColWidth: Integer:= 130;  // dl:ok magic-literal@075a, large-magic-number@075a -- Task 12; the literal IS the named constant's own initializer, but the rule does not special-case that
   FRules.Columns.Add.Caption:= 'File';
-  FRules.Columns[1].Width  := RulesFileColWidth;
+  FRules.Columns[1].Width  := ScaleToFont(Self, RulesFileColWidth);
   // Validation marks on the row's block ("2 err", "4 warn"); the messages are its
   // info tip. Session state, refreshed in place by RefreshRuleMarks.
   var RulesCheckColWidth: Integer:= 70;  // dl:ok magic-literal@1a00, large-magic-number@1a00 -- the literal IS the named width's own initializer, as RulesFileColWidth above
   FRules.Columns.Add.Caption:= 'Check';
-  FRules.Columns[2].Width  := RulesCheckColWidth;
+  FRules.Columns[2].Width  := ScaleToFont(Self, RulesCheckColWidth);
   FRules.ShowHint  := True;
   FRules.OnInfoTip := RulesInfoTip;
   FRules.OnSelectItem:= RulesSelectItem;
   FRules.OnDblClick  := RulesDblClick;
+
+  FormTypesPanel.Align:= alClient; // after its controls, see above
 
   TabRaw:= TTabSheet.Create(FTabs); TabRaw.PageControl:= FTabs;
   TabRaw.Caption:= 'Raw DSL (all directives)';
   FRaw:= TMemo.Create(Self);
   FRaw.Parent    := TabRaw; FRaw.Align   := alClient;
   FRaw.ScrollBars:= ssBoth; FRaw.WordWrap:= False;
-  TDLTheme.ApplyCodeFont(FRaw.Font);
+  TDLTheme.ApplyCodeFont(FRaw.Font, FRaw.CurrentPPI);
 
   // --- Unit Rules tab: #use / #unuse / #useswap authoring + derive/check ---
   TabUnits:= TTabSheet.Create(FTabs); TabUnits.PageControl:= FTabs;
@@ -3762,13 +3771,13 @@ begin
   FUnitList.Parent   := TabUnits; FUnitList.Align        := alClient;
   FUnitList.ViewStyle:= vsReport; FUnitList.ReadOnly     := True;
   FUnitList.RowSelect:= True    ; FUnitList.HideSelection:= False;
-  FUnitList.Columns.Add.Caption:= 'Kind'  ; FUnitList.Columns[0].Width:= 70;
-  FUnitList.Columns.Add.Caption:= 'Old'   ; FUnitList.Columns[1].Width:= 110;
-  FUnitList.Columns.Add.Caption:= 'New(s)'; FUnitList.Columns[2].Width:= 150;
-  FUnitList.Columns.Add.Caption:= 'Flag'  ; FUnitList.Columns[3].Width:= 90;
+  FUnitList.Columns.Add.Caption:= 'Kind'  ; FUnitList.Columns[0].Width:= ScaleToFont(Self, 70);  // dl:ok large-magic-number@9cf6, multiple-statements-per-line@9cf6 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  FUnitList.Columns.Add.Caption:= 'Old'   ; FUnitList.Columns[1].Width:= ScaleToFont(Self, 110);  // dl:ok large-magic-number@6eaa, multiple-statements-per-line@6eaa -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  FUnitList.Columns.Add.Caption:= 'New(s)'; FUnitList.Columns[2].Width:= ScaleToFont(Self, 150);  // dl:ok large-magic-number@0621, multiple-statements-per-line@0621 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
+  FUnitList.Columns.Add.Caption:= 'Flag'  ; FUnitList.Columns[3].Width:= ScaleToFont(Self, 90);  // dl:ok multiple-statements-per-line@b860 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   var LStatusCol: TListColumn:= FUnitList.Columns.Add;
   LStatusCol.Caption:= 'Status';
-  LStatusCol.Width  := UNIT_STATUS_COL_W;
+  LStatusCol.Width  := ScaleToFont(Self, UNIT_STATUS_COL_W);
   FUnitList.OnCustomDrawItem:= UnitListCustomDrawItem;
   FUnitList.OnKeyDown       := UnitListKeyDown;
   FUnitList.OnSelectItem    := UnitListSelectItem;
@@ -3951,22 +3960,23 @@ begin
 
   Split1:= TSplitter.Create(Self);
   Split1.Parent:= Self; Split1.Align:= alLeft; Split1.Left:= LeftPanel.Width + 1;
-  Split1.Width:= 4;
+  Split1.Width:= ScaleToFont(Self, 4);
 
   // --- right: 3-column grid (From | To-assigned | cast) + pool ---
   PoolPanel:= TPanel.Create(Self);
-  PoolPanel.Parent:= Self; PoolPanel.Align:= alRight; PoolPanel.Width:= 400;
+  PoolPanel.Parent:= Self;
+  PlaceAt(PoolPanel, 0, 0, POOL_PANEL_W, SIDE_PANEL_H); // aligned after its controls, as FormTypesPanel
   PoolPanel.BevelOuter:= bvNone;
 
   // Auto-Match / Find in From / Only this type / Assign / Unassign all moved to
   // the Mapping menu; the pool keeps only its search box and list,
   // which is what the freed 140px of height goes to.
   var LblPool: TLabel:= TLabel.Create(Self);
-  LblPool.Parent:= PoolPanel; LblPool.SetBounds(6, 8, 388, 15);
+  LblPool.Parent:= PoolPanel; PlaceAt(LblPool, 6, 8, 388, 15);  // dl:ok large-magic-number@c7ae, magic-literal@c7ae, multiple-statements-per-line@c7ae -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   LblPool.Caption:= 'To (unassigned pool) -- search:';
 
   FPoolFind:= TEdit.Create(Self);
-  FPoolFind.Parent:= PoolPanel; FPoolFind.SetBounds(6, 26, 388, 23);
+  FPoolFind.Parent:= PoolPanel; PlaceAt(FPoolFind, 6, 26, 388, 23);  // dl:ok large-magic-number@57d5, magic-literal@57d5, multiple-statements-per-line@57d5 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FPoolFind.Anchors:= [akLeft, akTop, akRight];
   FPoolFind.OnChange:= PoolFilter;
 
@@ -3976,7 +3986,7 @@ begin
     (An alBottom panel would NOT work here -- the pool is positioned by bounds +
     anchors, not Align, so it would slide underneath rather than make room.) }
   FPool:= TListBox.Create(Self);
-  FPool.Parent:= PoolPanel; FPool.SetBounds(6, 56, 388, 438);
+  FPool.Parent:= PoolPanel; PlaceAt(FPool, 6, 56, 388, 438);  // dl:ok large-magic-number@9b31, magic-literal@9b31, multiple-statements-per-line@9b31 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FPool.Anchors:= [akLeft, akTop, akRight, akBottom];
   FPool.OnClick:= PoolSelectionChanged;
   // Double-click a To leaf = Mapping > Assign. The three-part gesture (grid row +
@@ -3993,12 +4003,12 @@ begin
     user picking a From row knows only one. Without this the answer is only
     discoverable by trying targets until one is not refused. }
   FLblConv:= TLabel.Create(Self);
-  FLblConv.Parent:= PoolPanel; FLblConv.SetBounds(6, 502, 388, 15);
+  FLblConv.Parent:= PoolPanel; PlaceAt(FLblConv, 6, 502, 388, 15);  // dl:ok large-magic-number@1fa0, magic-literal@1fa0, multiple-statements-per-line@1fa0 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FLblConv.Anchors:= [akLeft, akRight, akBottom];
   FLblConv.Caption:= 'Can convert to: (select a From row)';
 
   FConvList:= TListBox.Create(Self);
-  FConvList.Parent:= PoolPanel; FConvList.SetBounds(6, 520, 388, 122);
+  FConvList.Parent:= PoolPanel; PlaceAt(FConvList, 6, 520, 388, 122);  // dl:ok large-magic-number@0f98, magic-literal@0f98, multiple-statements-per-line@0f98 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FConvList.Anchors:= [akLeft, akRight, akBottom];
   FConvList.Hint:= 'Conversions available FROM the selected row''s type. '
     + 'Identity, scalar casts, and .castlib class/enum casts. Read-only -- '
@@ -4007,8 +4017,10 @@ begin
   FConvHintBase:= FConvList.Hint;
   FConvList.OnClick:= ConvListClick;
 
+  PoolPanel.Align:= alRight;
+
   Split2:= TSplitter.Create(Self);
-  Split2.Parent:= Self; Split2.Align:= alRight; Split2.Width:= 4;
+  Split2.Parent:= Self; Split2.Align:= alRight; Split2.Width:= ScaleToFont(Self, 4);  // dl:ok multiple-statements-per-line@ff4a -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
 
   GridPanel:= TPanel.Create(Self);
   GridPanel.Parent:= Self; GridPanel.Align:= alClient; GridPanel.BevelOuter:= bvNone;
@@ -4018,40 +4030,40 @@ begin
   //     alClient beneath it. See RefreshGrid / GridRowMatchesFilter. ---
   var GridFilterPanel: TPanel:= TPanel.Create(Self);
   GridFilterPanel.Parent:= GridPanel; GridFilterPanel.Align     := alTop;
-  GridFilterPanel.Height:= 36       ; GridFilterPanel.BevelOuter:= bvNone;
+  GridFilterPanel.Height:= ScaleToFont(Self, 36); GridFilterPanel.BevelOuter:= bvNone;  // dl:ok large-magic-number@dcab, multiple-statements-per-line@dcab -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
 
   var LblGridFrom: TLabel:= TLabel.Create(Self);
-  LblGridFrom.Parent:= GridFilterPanel; LblGridFrom.SetBounds(6, 9, 66, 15);
+  LblGridFrom.Parent:= GridFilterPanel; PlaceAt(LblGridFrom, 6, 9, 66, 15);  // dl:ok large-magic-number@e261, magic-literal@e261, multiple-statements-per-line@e261 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   LblGridFrom.Caption:= 'Find in From:';
 
   FGridFindFrom:= TEdit.Create(Self);
-  FGridFindFrom.Parent:= GridFilterPanel; FGridFindFrom.SetBounds(76, 6, 180, 23);
+  FGridFindFrom.Parent:= GridFilterPanel; PlaceAt(FGridFindFrom, 82, 6, 174, 23);  // dl:ok large-magic-number@9d7f, magic-literal@9d7f, multiple-statements-per-line@9d7f -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FGridFindFrom.TextHint:= 'filter From column...';
   FGridFindFrom.Hint    := 'Show only grid rows whose From property contains this text (case-insensitive)';
   FGridFindFrom.ShowHint:= True;
   FGridFindFrom.OnChange:= GridFilterChange;
 
   var BtnClearGridFrom: TButton:= TButton.Create(Self);
-  BtnClearGridFrom.Parent:= GridFilterPanel; BtnClearGridFrom.SetBounds(260, 5, 50, 25);
+  BtnClearGridFrom.Parent:= GridFilterPanel; PlaceAt(BtnClearGridFrom, 260, 5, 50, 25);  // dl:ok large-magic-number@709a, magic-literal@709a, multiple-statements-per-line@709a -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   BtnClearGridFrom.Caption:= 'Clear'; BtnClearGridFrom.OnClick:= DoClearGridFindFrom;
 
   var LblGridTo: TLabel:= TLabel.Create(Self);
-  LblGridTo.Parent:= GridFilterPanel; LblGridTo.SetBounds(324, 9, 54, 15);
+  LblGridTo.Parent:= GridFilterPanel; PlaceAt(LblGridTo, 324, 9, 54, 15);  // dl:ok large-magic-number@be35, magic-literal@be35, multiple-statements-per-line@be35 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   LblGridTo.Caption:= 'Find in To:';
 
   FGridFindTo:= TEdit.Create(Self);
-  FGridFindTo.Parent:= GridFilterPanel; FGridFindTo.SetBounds(382, 6, 180, 23);
+  FGridFindTo.Parent:= GridFilterPanel; PlaceAt(FGridFindTo, 390, 6, 172, 23);  // dl:ok large-magic-number@ff26, magic-literal@ff26, multiple-statements-per-line@ff26 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FGridFindTo.TextHint:= 'filter To column...';
   FGridFindTo.Hint    := 'Show only grid rows whose assigned To property contains this text (case-insensitive)';
   FGridFindTo.ShowHint:= True;
   FGridFindTo.OnChange:= GridFilterChange;
 
   var BtnClearGridTo: TButton:= TButton.Create(Self);
-  BtnClearGridTo.Parent:= GridFilterPanel; BtnClearGridTo.SetBounds(566, 5, 50, 25);
+  BtnClearGridTo.Parent:= GridFilterPanel; PlaceAt(BtnClearGridTo, 566, 5, 50, 25);  // dl:ok large-magic-number@64ca, magic-literal@64ca, multiple-statements-per-line@64ca -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   BtnClearGridTo.Caption:= 'Clear'; BtnClearGridTo.OnClick:= DoClearGridFindTo;
 
   FLblGridMatch:= TLabel.Create(Self);
-  FLblGridMatch.Parent:= GridFilterPanel; FLblGridMatch.SetBounds(626, 9, 160, 15);
+  FLblGridMatch.Parent:= GridFilterPanel; PlaceAt(FLblGridMatch, 624, 9, 140, 15);  // dl:ok large-magic-number@c7be, magic-literal@c7be, multiple-statements-per-line@c7be -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FLblGridMatch.Caption:= '';
 
   // Examine / Clear marks moved to the Conversion menu; the second row
@@ -4061,7 +4073,7 @@ begin
   FMembersPanel:= TMembersPanel.Create(Self, MembersAdd, MembersEdit, MembersDelete);
   FMembersPanel.Parent:= GridPanel;
   FMembersPanel.Align := alBottom;
-  FMembersPanel.Height:= MEMBERS_PANEL_H;
+  FMembersPanel.Height:= ScaleToFont(Self, MEMBERS_PANEL_H);
   FMembersPanel.SetEngineOk(FMigrateOk);
 
   FGrid:= TStringGrid.Create(Self);
@@ -4073,11 +4085,11 @@ begin
   FGrid.FixedCols:= 0;
   // goColSizing: the user can drag column borders to widen From/To to taste.
   FGrid.Options:= FGrid.Options + [goRowSelect, goVertLine, goHorzLine, goColSizing];
-  FGrid.DefaultRowHeight:= 20;
+  FGrid.DefaultRowHeight:= ScaleToFont(Self, 20);  // dl:ok magic-literal@db7e -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
   FGrid.Cells[0, 0]:= 'From property (: type)';
   FGrid.Cells[1, 0]:= 'To (assigned)';
   FGrid.Cells[2, 0]:= 'cast';
-  FGrid.ColWidths[0]:= 330; FGrid.ColWidths[1]:= 330; FGrid.ColWidths[2]:= 110;
+  FGrid.ColWidths[0]:= ScaleToFont(Self, 330); FGrid.ColWidths[1]:= ScaleToFont(Self, 330); FGrid.ColWidths[2]:= ScaleToFont(Self, 110);  // dl:ok large-magic-number@cc5c, magic-literal@cc5c, multiple-statements-per-line@cc5c -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi, in an older line of the window
   FGrid.Cells[GRID_GLYPH_COL, 0]:= 'Glyph';
   FGrid.ColWidths[GRID_GLYPH_COL]:= FGrid.ColWidths[GRID_CAST_COL] * 2;
   // Hand painting entirely to GridDrawCell (header, selection and Examine's green
@@ -4151,7 +4163,7 @@ var
 begin
   if (FLblStatus = nil) or (FPanelTop = nil) then
     Exit;
-  FLblStatus.Width:= FPanelTop.ClientWidth - 2 * STATUS_MARGIN;
+  FLblStatus.Width:= FPanelTop.ClientWidth - 2 * FLblStatus.Left;
   Canvas.Font.Assign(FLblStatus.Font);
   LRowH:= Canvas.TextHeight('Wg');
   LRect:= Rect(0, 0, FLblStatus.Width, 0);
@@ -6124,15 +6136,16 @@ begin
     LB.Canvas.Font.Color:= LB.Font.Color;
   end;
 
-  LB.Canvas.TextOut(ARect.Left + TEXT_INSET_X, ARect.Top + TEXT_INSET_Y, S);
+  var Inset: Integer:= LB.ScaleValue(TEXT_INSET_X);
+  LB.Canvas.TextOut(ARect.Left + Inset, ARect.Top + LB.ScaleValue(TEXT_INSET_Y), S);
   if State = rsSkipped then
   begin
     // Struck out, so "we decided against this" reads differently from "dimmed
     // because it is selected elsewhere".
     var Y: Integer:= ARect.Top + (ARect.Height div 2);
     LB.Canvas.Pen.Color:= clGrayText;
-    LB.Canvas.MoveTo(ARect.Left + TEXT_INSET_X, Y);
-    LB.Canvas.LineTo(ARect.Left + TEXT_INSET_X + LB.Canvas.TextWidth(S), Y);
+    LB.Canvas.MoveTo(ARect.Left + Inset, Y);
+    LB.Canvas.LineTo(ARect.Left + Inset + LB.Canvas.TextWidth(S), Y);
   end;
 end; // procedure
 
@@ -6434,12 +6447,12 @@ var
   Btn : TButton;
   N   : string ;
 begin
-  F:= TForm.CreateNew(Self);
+  F:= TForm.CreateScaledNew(Self, 0);
   TDLTheme.ApplyToForm(F);
   try
     F.Caption    := 'Examine -- names not accounted for';
-    F.Width      := 520;
-    F.Height     := 420;
+    F.Width      := ScaleToFont(F, 520);  // dl:ok large-magic-number@fb6e -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
+    F.Height     := ScaleToFont(F, 420);  // dl:ok large-magic-number@07aa -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
     F.Position   := poOwnerFormCenter;
     F.BorderStyle:= bsSizeable;
 
@@ -6453,8 +6466,7 @@ begin
     Memo.ReadOnly  := True;
     Memo.ScrollBars:= ssBoth;
     Memo.WordWrap  := False;
-    TDLTheme.ApplyCodeFont(Memo.Font);
-    Memo.Font.Size:= 9;
+    TDLTheme.ApplyCodeFont(Memo.Font, Memo.CurrentPPI, 9);  // dl:ok magic-literal@e975 -- REVIEWED 2026-12-25 IDEDPI28: a fixed place or size at 96 dpi
     if Length(AMissing) > 0 then
     begin
       Memo.Lines.Add(Format('%d name(s) used in the examined files have no row in this grid:', [Length(AMissing)]));
@@ -6549,7 +6561,7 @@ begin
   end;
 
   Cv.FillRect(Rect);
-  Cv.TextRect(Rect, Rect.Left + 2, Rect.Top + 2, CellText);
+  Cv.TextRect(Rect, Rect.Left + FGrid.ScaleValue(2), Rect.Top + FGrid.ScaleValue(2), CellText);
 end; // procedure
 
 { Align the highlighted To leaf to the From side: select the From-grid row whose
@@ -8994,9 +9006,9 @@ var
     // would then run before the status label exists); and the auto-sized strip's
     // Height no longer counts rows.
     Result.Top       := RowTop;
-    Inc(RowTop, ROW_H);
+    Inc(RowTop, ScaleToFont(Self, ROW_H));
     Result.Align     := alTop;
-    Result.Height    := ROW_H;
+    Result.Height    := ScaleToFont(Self, ROW_H);
     Result.BevelOuter:= bvNone;
     Result.AutoSize  := True; // wraps onto more lines at a narrow tab instead of clipping
     Result.OnResize  := HarvestRowResize; // ... and the strip follows
@@ -9009,7 +9021,7 @@ var
     Result.Caption         := ACaption;
     Result.Hint            := AHint;
     Result.ShowHint        := True;
-    Result.Width           := BUTTON_W;
+    Result.Width           := ScaleToFont(Self, BUTTON_W);
     Result.AlignWithMargins:= True;
     Result.OnClick         := AOnClick;
   end;
@@ -9021,7 +9033,7 @@ var
     Result.Caption         := ACaption;
     Result.Hint            := AHint;
     Result.ShowHint        := True;
-    Result.Width           := AWidth;
+    Result.Width           := ScaleToFont(Self, AWidth);
     Result.Checked         := True;
     Result.AlignWithMargins:= True;
     Result.OnClick         := HarvestOptionClick; // after Checked, so building does not fire it
@@ -9037,27 +9049,27 @@ begin
   DestRow:= TPanel.Create(Self);
   DestRow.Parent    := FHarvestStrip;
   DestRow.Top       := RowTop;
-  Inc(RowTop, ROW_H);
+  Inc(RowTop, ScaleToFont(Self, ROW_H));
   DestRow.Align     := alTop;
-  DestRow.Height    := ROW_H;
+  DestRow.Height    := ScaleToFont(Self, ROW_H);
   DestRow.BevelOuter:= bvNone;
   var LLbl: TLabel:= TLabel.Create(Self);
   LLbl.Parent          := DestRow;
   LLbl.Align           := alLeft;
-  LLbl.Width           := LABEL_W;
+  LLbl.Width           := ScaleToFont(Self, LABEL_W);
   LLbl.AutoSize        := False;
   LLbl.Layout          := tlCenter;
   LLbl.Caption         := 'Destination:';
   var LBrowse: TButton:= NewButton(DestRow, '...', 'Choose the destination .dproj the code is moving INTO', DoBrowseDest);
   LBrowse.Align:= alRight;
-  LBrowse.Width:= BROWSE_W;
+  LBrowse.Width:= ScaleToFont(Self, BROWSE_W);
   // Created after the browse button, so alRight places it LEFT of the button
   // (the button's right edge is further right, and alRight orders by it).
   FLblDestPlat:= TLabel.Create(Self);
   FLblDestPlat.Parent          := DestRow;
   FLblDestPlat.Align           := alRight;
   FLblDestPlat.AutoSize        := False;
-  FLblDestPlat.Width           := PLATFORM_LABEL_W;
+  FLblDestPlat.Width           := ScaleToFont(Self, PLATFORM_LABEL_W);
   FLblDestPlat.Layout          := tlCenter;
   FLblDestPlat.AlignWithMargins:= True;
   FLblDestPlat.Caption         := DestPlatformLabel(FToPlatform);
@@ -9092,21 +9104,21 @@ begin
   LMaskLbl.Caption         := 'Mask:';
   FEdMask:= TEdit.Create(Self);
   FEdMask.Parent          := LMaskRow;
-  FEdMask.Width           := MASK_EDIT_W;
+  FEdMask.Width           := ScaleToFont(Self, MASK_EDIT_W);
   FEdMask.AlignWithMargins:= True;
   FEdMask.TextHint        := 'hide names like cx* or ^Db';
   FEdMask.OnChange        := MaskChanged;
   var LRbWild: TRadioButton:= TRadioButton.Create(Self);
   LRbWild.Parent          := LMaskRow;
   LRbWild.Caption         := 'Wildcard';
-  LRbWild.Width           := RADIO_W;
+  LRbWild.Width           := ScaleToFont(Self, RADIO_W);
   LRbWild.Checked         := True;
   LRbWild.AlignWithMargins:= True;
   LRbWild.OnClick         := MaskChanged;
   FRbMaskRegex:= TRadioButton.Create(Self);
   FRbMaskRegex.Parent          := LMaskRow;
   FRbMaskRegex.Caption         := 'Regex';
-  FRbMaskRegex.Width           := RADIO_W;
+  FRbMaskRegex.Width           := ScaleToFont(Self, RADIO_W);
   FRbMaskRegex.AlignWithMargins:= True;
   FRbMaskRegex.OnClick         := MaskChanged;
 
@@ -9125,13 +9137,13 @@ begin
   end;
   FEdMaskFolder:= TEdit.Create(Self);
   FEdMaskFolder.Parent          := LHideRow;
-  FEdMaskFolder.Width           := MASK_EDIT_W;
+  FEdMaskFolder.Width           := ScaleToFont(Self, MASK_EDIT_W);
   FEdMaskFolder.AlignWithMargins:= True;
   FEdMaskFolder.TextHint        := 'hide units under folder';
   FEdMaskFolder.Hint            := 'Hide project units under this ABSOLUTE folder; a relative path is not applied and shows grey';
   FEdMaskFolder.ShowHint        := True;
   FEdMaskFolder.OnExit          := MaskChanged;
-  NewButton(LHideRow, '...', 'Choose a folder whose units to hide', DoBrowseMaskFolder).Width:= BROWSE_W;
+  NewButton(LHideRow, '...', 'Choose a folder whose units to hide', DoBrowseMaskFolder).Width:= ScaleToFont(Self, BROWSE_W);
   FHarvestStrip.Height:= RowTop; // one line per row until the rows are laid out and resize
 end;
 

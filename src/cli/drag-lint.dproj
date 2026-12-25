@@ -231,6 +231,9 @@
         <DCCReference Include="..\lint\DRagLint.Lint.RuleCache.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Autofix.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixProof.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.FixPlace.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.FixUsesOrder.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.FixPlaceNotes.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixTier.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.Templates.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.Expr.pas"/>
@@ -285,6 +288,8 @@
         <DCCReference Include="..\query\DRagLint.Query.GroupImpact.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.GroupMcp.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.BorderLinks.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.BorderCandidates.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.BorderView.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.ProjectGroup.pas"/>
         <DCCReference Include="DRagLint.CLI.GroupQuery.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.CallerWalk.pas"/>
@@ -562,6 +567,9 @@
         <DCCReference Include="..\lint\v270\DRagLint.V270.BareFree.pas"/>
         <DCCReference Include="..\lint\v270\DRagLint.V270.MemberHides.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.DroppedRtl.pas"/>
+        <DCCReference Include="..\lint\v280\DRagLint.V280.FontSettings.pas"/>
+        <DCCReference Include="..\lint\v280\DRagLint.V280.FontRules.pas"/>
+        <DCCReference Include="..\lint\v280\DRagLint.V280.FontFiles.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.ReadOnlyWrite.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.OnlyReraises.pas"/>
@@ -678,6 +686,7 @@
         <DCCReference Include="..\index\DRagLint.Index.AliasFacts.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IndirectCalls.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.RepoCopy.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.CallSites.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.LspEdges.pas"/>
         <DCCReference Include="DRagLint.CLI.EdgeMode.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.LockSites.pas"/>
@@ -835,6 +844,9 @@
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsInstalled.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontList.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontOrigin.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FontFile.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReplace.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormTree.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DfmValueEdit.pas"/>

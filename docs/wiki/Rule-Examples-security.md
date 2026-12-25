@@ -831,7 +831,7 @@ Default: ON, warning. The code uses `FireDAC.Comp.Client`.
 ```pascal
 procedure Connect(AConnection: TFDConnection);
 begin
-  AConnection.ConnectionString := 'DriverID=MSSQL;Server=db01;User_Name=app;Password=s3cret';
+  AConnection.ConnectionString := 'DriverID=MSSQL;Server=db01;User_Name=app;Password=hunter2';
   AConnection.Connected := True;
 end;
 ```
@@ -1621,7 +1621,7 @@ end;
 
 ```ini
 [database]
-password=Sup3r-Secret-9731
+password=hunter2
 ```
 
 **Right**

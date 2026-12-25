@@ -86,6 +86,9 @@ type
     FAdmits   : TDictionary<string, Boolean>;  // Key(store, file id) -> Admits
     FCopies   : TDictionary<string, TArray<TSymbol>>; // Key(store, library type id) -> CopyRows
     FLastLocalId: Int64;
+    FLastHit  : TSymbol;                       // 2.8: the member or routine behind the last bound answer; only Id is set for a routine of a unit
+    FLastHitStore: Integer;                    // its store, an index into FStores
+    FLastHitIds: TArray<Int64>;                // the overloads, when it is a routine of a unit
     FTypes    : TDictionary<string, TArray<TLibCand>>;
     FValues   : TDictionary<string, TArray<TLibCand>>;
     FRoutines : TDictionary<string, TArray<TLibCand>>;
@@ -929,6 +932,9 @@ end;
 
 procedure TLibraryOracleLookup.NoteLocal(AStore: Integer; const AHit: TSymbol);
 begin
+  FLastHit     := AHit;
+  FLastHitStore:= AStore;
+  FLastHitIds  := nil;
   if (FOverlay >= 0) and (AStore = FOverlay) then FLastLocalId:= AHit.Id;
 end;
 
@@ -1447,6 +1453,11 @@ begin
     begin
       Inc(Result);
       AQName:= R.QName;
+      { the id only: most routines bound here are never asked about }
+      FLastHit     := Default(TSymbol);
+      FLastHit.Id  := R.Ids[0];
+      FLastHitIds  := R.Ids;
+      FLastHitStore:= R.Store;
     end;
 end;
 

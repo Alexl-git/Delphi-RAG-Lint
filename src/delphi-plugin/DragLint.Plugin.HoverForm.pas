@@ -789,6 +789,8 @@ const
   UNIT_COL_W = 260;
   LINE_COL_W = 55;
   CODE_COL_W = 620;
+  { the callers grid before its rows are known, in pixels at 96 dpi }
+  CALLERS_H = 130;
   { a row of the grid, in pixels at 96 dpi }
   ROW_MIN_H = 18;
   ROW_PAD_H = 6;
@@ -895,6 +897,13 @@ end;
 
 { ---- TDragLintHoverForm ---- }
 
+procedure AddColumn(pList: TListView; const pTitle: string; pWidth: Integer);
+begin
+  var Column: TListColumn:= pList.Columns.Add;
+  Column.Caption:= pTitle;
+  Column.Width:= pList.ScaleValue(pWidth);
+end;
+
 constructor TDragLintHoverForm.CreateHover(AOwner: TComponent; pPPI: Integer);
 begin
   inherited CreateScaledNew(AOwner, pPPI);
@@ -952,7 +961,7 @@ begin
   FCallers:= TListView.Create(Self);
   FCallers.Parent           := Self;
   FCallers.Align            := alBottom;
-  FCallers.Height           := ScaleValue(130);
+  FCallers.Height           := ScaleValue(CALLERS_H);
   FCallers.ViewStyle        := vsReport;
   FCallers.RowSelect        := True;
   FCallers.ReadOnly         := True;
@@ -970,9 +979,9 @@ begin
   FCallers.Color        := ThemedColor(clWindow);
   { Columns: Unit / Line / Code. Headers are hidden (label lives in the body), so
     these captions are never shown -- only the widths matter for column layout. }
-  with FCallers.Columns.Add do begin Caption:= 'Unit'; Width:= ScaleValue(UNIT_COL_W); end;
-  with FCallers.Columns.Add do begin Caption:= 'Line'; Width:= ScaleValue(LINE_COL_W); end;
-  with FCallers.Columns.Add do begin Caption:= 'Code'; Width:= ScaleValue(CODE_COL_W); end;
+  AddColumn(FCallers, 'Unit', UNIT_COL_W);
+  AddColumn(FCallers, 'Line', LINE_COL_W);
+  AddColumn(FCallers, 'Code', CODE_COL_W);
   FCallers.OnDblClick:= HandleCallerDblClick;
   FCallers.OnKeyDown := HandleCallerKey;
   FCallers.Cursor    := crHandPoint; { every row navigates -> hand cursor }
@@ -1130,7 +1139,7 @@ begin
   ExtRect:= BoundsRect;
   InflateRect(ExtRect, ScaleValue(MARGIN), ScaleValue(MARGIN));
   if PtInRect(ExtRect, Pt) then FOpenedAway:= False
-  else if not FOpenedAway or (GetTickCount - FShowTickMs >= AWAY_MS) then Close;
+  else if not FOpenedAway or (GetTickCount - FShowTickMs >= AWAY_MS) then Close;  // dl:ok gettickcount-wraparound@bec6 -- REVIEWED 2026-12-25 IDEDPI28: the unsigned difference is right across the wrap
 end; // procedure
 
 procedure TDragLintHoverForm.HandleKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -1854,7 +1863,7 @@ begin
   ShowPlaced;
 end;
 
-procedure TDragLintHoverForm.LayoutAt(
+procedure TDragLintHoverForm.LayoutAt(  // dl:ok too-many-parameters@1803 -- REVIEWED 2026-12-25 IDEDPI28: the parameters of ShowAt, passed on; a record would only rename them
   X, Y: Integer; const AHeader, ASummary: string; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer);
 const
   { pixels at 96 dpi }

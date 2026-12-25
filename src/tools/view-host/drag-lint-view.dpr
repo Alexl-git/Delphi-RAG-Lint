@@ -33,6 +33,8 @@ uses
   DRagLint.ViewHost.Form in 'DRagLint.ViewHost.Form.pas',
   DRagLint.ViewHost.Main in 'DRagLint.ViewHost.Main.pas';
 
+{$R '..\..\common\DRagLint.UI.Dpi.res'}
+
 begin
   ExitCode := RunViewHost;
 end.

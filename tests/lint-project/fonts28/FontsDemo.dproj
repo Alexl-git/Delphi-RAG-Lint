@@ -1,0 +1,20 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <MainSource>FontsDemo.dpr</MainSource>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="uFontNames.pas"/>
+        <DCCReference Include="uFontForm.pas"/>
+        <DCCReference Include="uFontCode.pas"/>
+        <DCCReference Include="uFontChecked.pas"/>
+        <DCCReference Include="uFontOwn.pas"/>
+        <DCCReference Include="uFontLoads.pas"/>
+        <RcItem Include="fonts\consola.ttf">
+            <ResourceType>RCDATA</ResourceType>
+            <ResourceId>CODE_FONT</ResourceId>
+        </RcItem>
+    </ItemGroup>
+</Project>

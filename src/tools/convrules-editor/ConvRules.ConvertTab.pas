@@ -430,6 +430,7 @@ type
 implementation
 
 uses
+  DragLint.Plugin.WindowFit,
   DRagLint.Core.Encoding,
   DRagLint.UI.Theme,
   System.IOUtils
@@ -494,6 +495,7 @@ const
   PERCENT         = 100;
   BTN_COL_WIDTH   = 84;   // the books' button column
   BTN_WIDTH       = 75;
+  BTN_HEIGHT      = 25;
   CANCEL_WIDTH    = 170;  // fits 'Cancelling after this unit...'
   QUALIFY_WIDTH   = 140;  // fits 'Qualify #convert...'
   QUALIFY_ALL_WIDTH = 110; // fits 'Qualify all...'
@@ -501,7 +503,7 @@ const
   COL_BOOK_W      = 110;
   COL_UNIT_W      = 110;
   COL_STATUS_W    = 120;
-  COL_NUMBER_W    = 50;
+  COL_NUMBER_W    = 66;
   COL_BACKUP_W    = 120;  // Backup and Backup .dfm
   COL_NOTE_W      = 300;
   PROBLEM_HEAD    = 200;  // chars of engine output quoted in a status line
@@ -548,10 +550,10 @@ begin
   Result:= TButton.Create(Self);
   Result.Parent          := AParent;
   Result.Caption         := ACaption;
-  Result.Width           := BTN_WIDTH;
+  Result.Width           := ScaleToFont(Self, BTN_WIDTH);
   // Beyond every sibling BEFORE aligning: VCL orders same-align controls by
   // position, so a default 0 would stack each new button in front of the last.
-  Result.SetBounds(High(Word), High(Word), BTN_WIDTH, Result.Height);
+  Result.SetBounds(High(Word), High(Word), FitWidth(Result, [ACaption], BTN_WIDTH, BUTTON_EXTRA), ScaleToFont(Self, BTN_HEIGHT));
   Result.Align           := AAlign;
   Result.AlignWithMargins:= True;
   Result.OnClick         := AOnClick;
@@ -578,7 +580,7 @@ begin
   LCol:= TPanel.Create(Self);
   LCol.Parent    := FTopPanel;
   LCol.Align     := alRight;
-  LCol.Width     := BTN_COL_WIDTH;
+  LCol.Width     := ScaleToFont(Self, BTN_COL_WIDTH);
   LCol.BevelOuter:= bvNone;
   NewButton(LCol, 'Move up'   , alTop, MoveUpClick);
   NewButton(LCol, 'Move down' , alTop, MoveDownClick);
@@ -624,7 +626,7 @@ begin
   LRow:= TPanel.Create(Self);
   LRow.Parent    := LMid;
   LRow.Align     := alBottom;
-  LRow.Height    := ROW_HEIGHT;
+  LRow.Height    := ScaleToFont(Self, ROW_HEIGHT);
   LRow.BevelOuter:= bvNone;
   NewButton(LRow, 'Add...', alLeft, AddClick);
   NewButton(LRow, 'Delete', alLeft, DeleteClick);
@@ -653,12 +655,12 @@ begin
   LRow:= TPanel.Create(Self);
   LRow.Parent    := FBottomPanel;
   LRow.Align     := alTop;
-  LRow.Height    := ROW_HEIGHT;
+  LRow.Height    := ScaleToFont(Self, ROW_HEIGHT);
   LRow.BevelOuter:= bvNone;
   FBtnConvert:= NewButton(LRow, 'Convert', alLeft, ConvertClick);
   FBtnCancel := TButton.Create(Self);
   FBtnCancel.Parent          := LRow;
-  FBtnCancel.SetBounds(High(Word), 0, CANCEL_WIDTH, FBtnCancel.Height); // right of Convert (see NewButton)
+  FBtnCancel.SetBounds(High(Word), 0, ScaleToFont(Self, CANCEL_WIDTH), ScaleToFont(Self, BTN_HEIGHT)); // right of Convert (see NewButton)
   FBtnCancel.Align           := alLeft;
   FBtnCancel.AlignWithMargins:= True;
   FBtnCancel.Caption         := CAP_CANCEL;
@@ -667,7 +669,7 @@ begin
   FBtnQualify:= TButton.Create(Self);
   FBtnQualify.Parent          := LRow;
   FBtnQualify.Name            := 'BtnQualify';
-  FBtnQualify.SetBounds(High(Word), 0, QUALIFY_WIDTH, FBtnQualify.Height); // right of Cancel (see NewButton)
+  FBtnQualify.SetBounds(High(Word), 0, ScaleToFont(Self, QUALIFY_WIDTH), ScaleToFont(Self, BTN_HEIGHT)); // right of Cancel (see NewButton)
   FBtnQualify.Align           := alLeft;
   FBtnQualify.AlignWithMargins:= True;
   FBtnQualify.Caption         := 'Qualify #convert...';
@@ -677,7 +679,7 @@ begin
   FBtnQualifyAll:= TButton.Create(Self);
   FBtnQualifyAll.Parent          := LRow;
   FBtnQualifyAll.Name            := 'BtnQualifyAll';
-  FBtnQualifyAll.SetBounds(High(Word), 0, QUALIFY_ALL_WIDTH, FBtnQualifyAll.Height); // right of Qualify (see NewButton)
+  FBtnQualifyAll.SetBounds(High(Word), 0, ScaleToFont(Self, QUALIFY_ALL_WIDTH), ScaleToFont(Self, BTN_HEIGHT)); // right of Qualify (see NewButton)
   FBtnQualifyAll.Align           := alLeft;
   FBtnQualifyAll.AlignWithMargins:= True;
   FBtnQualifyAll.Caption         := 'Qualify all...';
@@ -713,27 +715,27 @@ begin
   FResults.OnSelectItem    := ResultsSelectItem;
   FResults.OnDblClick      := QualifyClick;
   FResults.Columns.Add.Caption:= 'Book';
-  FResults.Columns[0].Width   := COL_BOOK_W;
+  FResults.Columns[0].Width   := ScaleToFont(Self, COL_BOOK_W);
   FResults.Columns.Add.Caption:= 'Unit';
-  FResults.Columns[1].Width   := COL_UNIT_W;
+  FResults.Columns[1].Width   := ScaleToFont(Self, COL_UNIT_W);
   var LCol: TListColumn:= FResults.Columns.Add;
   LCol.Caption:= 'Status';
-  LCol.Width  := COL_STATUS_W;
+  LCol.Width  := ScaleToFont(Self, COL_STATUS_W);
   LCol:= FResults.Columns.Add;
   LCol.Caption:= 'Edits';
-  LCol.Width  := COL_NUMBER_W;
+  LCol.Width  := ScaleToFont(Self, COL_NUMBER_W);
   LCol:= FResults.Columns.Add;
   LCol.Caption:= 'Remaining';
-  LCol.Width  := COL_NUMBER_W;
+  LCol.Width  := ScaleToFont(Self, COL_NUMBER_W);
   LCol:= FResults.Columns.Add;
   LCol.Caption:= 'Backup';
-  LCol.Width  := COL_BACKUP_W;
+  LCol.Width  := ScaleToFont(Self, COL_BACKUP_W);
   LCol:= FResults.Columns.Add;
   LCol.Caption:= 'Backup .dfm';
-  LCol.Width  := COL_BACKUP_W;
+  LCol.Width  := ScaleToFont(Self, COL_BACKUP_W);
   LCol:= FResults.Columns.Add;
   LCol.Caption:= 'Note';
-  LCol.Width  := COL_NOTE_W;
+  LCol.Width  := ScaleToFont(Self, COL_NOTE_W);
 end;
 
 procedure TConvertTab.PanelResize(Sender: TObject);

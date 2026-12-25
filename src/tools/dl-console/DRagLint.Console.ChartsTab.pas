@@ -109,6 +109,11 @@ type
     /// <param name="pArgs">The arguments, starting with ask; the caller has judged them (DRagLint.Console.Show.PlanShow).</param>
     /// <returns>False when a question is still running or no engine was found; the status line says so.</returns>
     function RunAsk(const pArgs: string): Boolean;
+    /// <summary>Writes a project page that is already a command line without --output, and shows it.</summary>
+    /// <param name="pArgs">The site command with --db or --project; the caller has judged it (DRagLint.Console.Show.PlanShow).</param>
+    /// <returns>False when a command is still running or no engine was found; the status line says so.</returns>
+    /// <remarks>The page goes into a folder under the temporary folder, never into the project.</remarks>
+    function RunPage(const pArgs: string): Boolean;
     /// <summary>Shows a page that another command wrote.</summary>
     /// <param name="pPage">The .html file.</param>
     /// <param name="pTitle">The tab title.</param>
@@ -574,6 +579,25 @@ begin
   end
   else
     Status(if FEngine = '' then 'no engine found' else 'a chart is still being drawn; try again when it is there');
+end;
+
+function TDLChartsTab.RunPage(const pArgs: string): Boolean;
+var
+  Owner, Folder: string;
+begin
+  Result := (FRun = nil) and (FEngine <> '');
+  if not Result then
+  begin
+    Status(if FEngine = '' then 'no engine found' else 'a chart is still being drawn; try again when it is there');
+    Exit;
+  end;
+  Owner := FlagValue(pArgs, '--db');
+  if Owner = '' then
+    Owner := FlagValue(pArgs, '--project');
+  Folder := TPath.Combine(TPath.Combine(TPath.GetTempPath, OUT_DIR), 'console-' + TPath.GetFileNameWithoutExtension(Owner));
+  Folder := TPath.Combine(Folder, SplitArgs(pArgs)[0]);
+  TDirectory.CreateDirectory(TPath.GetDirectoryName(Folder));
+  Start(pArgs + ' --output ' + QuoteArg(Folder), TPath.Combine(Folder, 'index.html'), ctmNew);
 end;
 
 procedure TDLChartsTab.Start(const pArgs, pPage: string; pMode: TChartTabMode);
