@@ -124,6 +124,8 @@ uses
   , DRagLint.Charts.Q.Risk in '..\..\src\charts\DRagLint.Charts.Q.Risk.pas'
   , DRagLint.Charts.Q.Hotspots in '..\..\src\charts\DRagLint.Charts.Q.Hotspots.pas'
   , DRagLint.Charts.Q.ChangeCoupling in '..\..\src\charts\DRagLint.Charts.Q.ChangeCoupling.pas'
+  , DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas'
+  , DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas'
   , DRagLint.Charts.Q.ContainerMap in '..\..\src\charts\DRagLint.Charts.Q.ContainerMap.pas'
   , DRagLint.Charts.Q.FieldJourney in '..\..\src\charts\DRagLint.Charts.Q.FieldJourney.pas'
   , DRagLint.Charts.FormData in '..\..\src\charts\DRagLint.Charts.FormData.pas'

@@ -90,6 +90,7 @@ function WriteRecoveredHeaders(const pStore: TSQLiteSymbolStore; const pHeaders:
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils, System.IOUtils, System.Hash, System.RegularExpressions,
   DRagLint.Core.Model, DRagLint.Core.FileTime;
 
@@ -140,7 +141,7 @@ var
   LInc: THppInclude;
   LUse: TUnitUse;
 begin
-  LText:= TFile.ReadAllText(pHeader.HeaderPath);
+  LText:= TSourceFile.ReadAllText(pHeader.HeaderPath);
   Result.Path:= pHeader.HeaderPath;
   Result.MTime:= FileMTimeUnix(pHeader.HeaderPath);
   Result.Sha256:= THashSHA2.GetHashString(LText);

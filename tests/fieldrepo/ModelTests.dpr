@@ -38,6 +38,8 @@ uses
   DRagLint.FieldRepo.TextBackup in '..\..\src\sql\DRagLint.FieldRepo.TextBackup.pas',
   DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
   DRagLint.FieldRepo.Exceptions in '..\..\src\sql\DRagLint.FieldRepo.Exceptions.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.Check in '..\..\src\sql\DRagLint.FieldRepo.Check.pas',
   DRagLint.FieldRepo.Migrate in '..\..\src\sql\DRagLint.FieldRepo.Migrate.pas',
   DRagLint.FieldRepo.ChangeSet in '..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas';

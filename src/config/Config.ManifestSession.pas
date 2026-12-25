@@ -112,6 +112,7 @@ function TrySaveConfigManifest(const AManifest: TIndexManifest;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.IOUtils;
 
@@ -155,7 +156,7 @@ begin
     Exit;
   end;
   try
-    AOriginalText := TFile.ReadAllText(AConfigPath);
+    AOriginalText := TSourceFile.ReadAllText(AConfigPath);
     AManifest := TManifestIO.ParseText(AOriginalText,
       ExtractFileDir(AConfigPath));
   except

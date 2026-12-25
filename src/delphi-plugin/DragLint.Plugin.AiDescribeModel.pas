@@ -110,6 +110,7 @@ function CredentialStatusText(pExit: Integer): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils, System.IOUtils, System.JSON, System.StrUtils, DragLint.Plugin.CmdQuote;
 
 const
@@ -140,14 +141,16 @@ begin
   Result:= TPath.Combine(TPath.Combine(pAppData, SETTINGS_FOLDER), SETTINGS_FILE);
 end;
 
+{ nil without a file or with a malformed one; ESettingsUnreadable when it cannot be read }
 function ReadRoot(const pPath: string): TJSONObject;
 begin
   Result:= nil;
   if not TFile.Exists(pPath) then
     Exit;
+  var Text: string:= TSourceFile.ReadSettings(pPath); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
   var V: TJSONValue:= nil;
   try
-    V:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
+    V:= TJSONObject.ParseJSONValue(Text);
   except
     on Exception do V:= nil;
   end;
@@ -167,7 +170,12 @@ end;
 function LoadAiPageSettings(const pPath: string): TAiPageSettings;
 begin
   Result:= DefaultAiPageSettings;
-  var Root:= ReadRoot(pPath);
+  var Root: TJSONObject:= nil;
+  try
+    Root:= ReadRoot(pPath);
+  except  // dl:ok try-except-swallowed@7571 -- REVIEWED 2026-12-25 LOCK27: the page opens with the defaults; saving reads again and raises
+    on ESettingsUnreadable do Exit; { the page opens with the defaults, as for a malformed file }
+  end;
   try
     var Sec: TJSONObject:= nil;
     if (Root = nil) or not Root.TryGetValue<TJSONObject>(SECTION_KEY, Sec) then

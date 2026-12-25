@@ -54,6 +54,8 @@ uses
   , System.Generics.Defaults
   , DRagLint.Charts.Text in '..\..\src\charts\DRagLint.Charts.Text.pas'
   , DRagLint.Charts.Index in '..\..\src\charts\DRagLint.Charts.Index.pas'
+  , DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas'
+  , DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas'
   , DRagLint.Charts.Source in '..\..\src\charts\DRagLint.Charts.Source.pas'
   , DRagLint.Charts.Process in '..\..\src\charts\DRagLint.Charts.Process.pas'
   , DRagLint.Charts.Tools in '..\..\src\charts\DRagLint.Charts.Tools.pas'

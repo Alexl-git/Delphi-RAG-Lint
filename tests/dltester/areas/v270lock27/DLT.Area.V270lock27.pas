@@ -7,6 +7,8 @@ interface
 implementation
 
 uses
-  DLT.V270lock27.LockedReads;
+  DLT.V270lock27.DirectReads,
+  DLT.V270lock27.LockedReads,
+  DLT.V270lock27.ServerReads;
 
 end.

@@ -740,6 +740,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure WorkerLoop;
+    { One window/showMessage warning per file the last job could not read. }
+    procedure SendUnreadFiles;
     /// <summary><!-- drag-lint:auto sum -->Merge worker only (no lock: the linter is
     /// touched on no other thread). The first call runs Options.PrepareLint -- the CLI's
     /// lint preprocessing setup, the same routine plain `lsp` runs at startup (C14) --
@@ -1415,6 +1417,7 @@ uses
   , DRagLint.Core.LintBudget
   , DRagLint.Core.LiveDocs
   , DRagLint.LSP.Completion
+  , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file another program holds becomes a message to the client }
   ;
 
 type
@@ -2289,11 +2292,37 @@ begin
       end;
       if not Assigned(Work) then Break;
       try
+        BeginRequestWatch(True); { 2.7 LOCK27; ComputeFeatureResult turns it for an edit }
         Work();
       except  // a queued job publishes through its own state; a raise must not end the worker
-        on E: Exception do MergeErrLine('drag-lint lsp --proxy: a merge job raised (' + E.ClassName + ': ' + E.Message + ').');
+        on E: Exception do
+        begin
+          NoteRequestError(E);
+          MergeErrLine('drag-lint lsp --proxy: a merge job raised (' + E.ClassName + ': ' + E.Message + ').');
+        end;
       end;
+      SendUnreadFiles;
       Work:= nil;  // dl:ok overwrite-before-read@f29e -- releases the job closure (and what it captured) before blocking for the next job
+    end;
+  end;
+end;
+
+procedure TProxyMergeEngine.SendUnreadFiles;
+const
+  TYPE_WARNING = 2;
+begin
+  for var Line: string in EndRequestWatch do
+  begin
+    MergeErrLine('drag-lint lsp --proxy: ' + Line);
+    if not Assigned(FClientWriter) then Continue;
+    var Note: TJSONObject:= TJSONObject.Create;
+    try
+      Note.AddPair('jsonrpc', '2.0');
+      Note.AddPair('method', 'window/showMessage');
+      Note.AddPair('params', TJSONObject.Create.AddPair('type', TJSONNumber.Create(TYPE_WARNING)).AddPair('message', 'drag-lint: ' + Line));
+      FClientWriter(BuildFrame(TEncoding.UTF8.GetBytes(Note.ToJSON)));
+    finally
+      Note.Free;
     end;
   end;
 end;
@@ -2986,8 +3015,11 @@ begin
         end;
     except
       on E: Exception do
+      begin
+        NoteRequestError(E);
         MergeErrLine((if AJob.NavMethod <> '' then MERGE_NAVIGATION_PREFIX else MERGE_DEFINITION_PREFIX) +
                      'answered a request with [] (' + E.ClassName + ': ' + E.Message + ').');
+      end;
     end;
     SendAnswer(AJob.Id, Body);
   finally
@@ -3675,7 +3707,11 @@ begin
         Arr.Free;
       end;
     except   { not swallowed: the message is logged below and the last known set stays }
-      on E: Exception do Err:= E.ClassName + ': ' + E.Message;
+      on E: Exception do
+      begin
+        NoteRequestError(E);
+        Err:= E.ClassName + ': ' + E.Message;
+      end;
     end;
     if Err <> '' then MergeErrLine(MERGE_ERR_PREFIX + 'skipped a lint (' + Err + '); the last known findings stay.');
     { 1.52.2 HOVER: compose AND write under the relay's client lock, so a
@@ -3789,6 +3825,7 @@ begin
           finally
             Arr.Free;
           end;
+          SendUnreadFiles;
         end;
       except
         on E: Exception do MergeErrLine(MERGE_ERR_PREFIX + 'full-rules run raised (' + E.ClassName + ': ' + E.Message + ').');

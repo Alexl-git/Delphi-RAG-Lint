@@ -46,6 +46,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding,
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Charts.Question,
   DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot;
@@ -204,7 +205,7 @@ begin
   Result:= '';
   if not TFile.Exists(pPath) then
     Exit;
-  var Lines:= TFile.ReadAllLines(pPath);
+  var Lines:= TSourceFile.ReadAllLines(pPath);
   var First:= Max(pFrom, 1);
   var Last:= Min(pTo, Length(Lines));
   if Last >= First then

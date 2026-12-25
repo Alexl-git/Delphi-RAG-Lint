@@ -335,6 +335,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.Encoding,
   System.Win.Registry
   , DRagLint.Core.Interfaces
   , DRagLint.Parser.Delphi13
@@ -630,7 +631,7 @@ begin
     Exit;
   end;
 
-  BeforeBytes:= TFile.ReadAllBytes(AFile);
+  BeforeBytes:= TSourceFile.ReadAllBytes(AFile);
   BeforeText := TEncoding.ANSI.GetString(BeforeBytes);
 
   if AMode = fmDryRun then
@@ -678,7 +679,7 @@ begin
         Result.StdoutText:= Output;
         Exit;
       end;
-      Result.DiffText  := SimpleDiff(BeforeText, TEncoding.ANSI.GetString(TFile.ReadAllBytes(TargetFile)), AFile);
+      Result.DiffText  := SimpleDiff(BeforeText, TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(TargetFile)), AFile);
       Result.StdoutText:= Result.DiffText;
       Result.ExitCode  := 0;
       Result.Success   := True;
@@ -742,7 +743,7 @@ begin
       corruption signal, because the pre-parse succeeded. }
     var OkBefore, OkAfter: Boolean;
     var FpBefore: TArray<string>:= SymbolFingerprint(BeforeBytes, AFile, OkBefore);
-    var AfterBytes: TBytes      := TFile.ReadAllBytes(AFile);
+    var AfterBytes: TBytes      := TSourceFile.ReadAllBytes(AFile);
     var FpAfter  : TArray<string>:= SymbolFingerprint(AfterBytes, AFile, OkAfter);
 
     if OkBefore and (not OkAfter) then

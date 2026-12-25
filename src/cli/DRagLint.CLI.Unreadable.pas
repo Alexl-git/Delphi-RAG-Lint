@@ -5,7 +5,8 @@ unit DRagLint.CLI.Unreadable;
   Two classes of verbs. A verb of SKIP_VERBS answers over many files: it goes on without the file, names it on stderr at
   once and in its --json document, and does not exit 0. Every other verb needs the files it reads (one routine, a plan of
   edits, a project's settings): the read error ends it with error[unreadable-file] and exit 2. A read that such a verb
-  catches itself is named too, so no answer gets shorter in silence. }
+  catches itself is named too, so no answer gets shorter in silence.
+  A server (serve, lsp) has no end of a command: it brackets each request with BeginRequestWatch / EndRequestWatch. }
 
 interface
 
@@ -13,6 +14,10 @@ uses
   System.SysUtils,
   System.JSON,
   DRagLint.CLI.Common;
+
+const
+  /// <summary>End of the stderr line that names a file a run went on without; no other line of the engine holds it.</summary>
+  NOT_READ_LINE_END = ' -- this run did not read it';
 
 /// <summary>Starts the watch over unreadable files for one command.</summary>
 /// <param name="pArgs">The parsed command line.</param>
@@ -35,6 +40,29 @@ function EndReadWatch(pCode: Integer): Integer;
 /// --json); the caller exits 2. False for any other exception.</returns>
 function RefusedForUnreadable(const pError: Exception): Boolean;
 
+/// <summary>Starts the watch for one request of a server: every request has its own retries, and a file that was held during an earlier
+/// one is read again.</summary>
+/// <param name="pSkips">True: the request answers over many files and goes on without an unreadable one. False: it needs its files (a
+/// plan of edits), the read raises ESourceUnreadable.</param>
+/// <remarks>Call it on the thread that serves the requests; the reads may happen on any thread.</remarks>
+procedure BeginRequestWatch(pSkips: Boolean);
+
+/// <summary>Records the read error that ended a request, for EndRequestWatch.</summary>
+/// <param name="pError">The exception.</param>
+/// <returns>True when it was an ESourceUnreadable (a source or a settings file); False for any other, nothing is recorded.</returns>
+function NoteRequestError(const pError: Exception): Boolean;
+
+/// <summary>Takes the files the requests since the last call did not read.</summary>
+/// <returns>One line per file, with its path and the reason; empty when every file was read.</returns>
+function EndRequestWatch: TArray<string>;
+
+/// <summary>Names the unread files in an answer.</summary>
+/// <param name="pText">The answer. A JSON document gets the rows its command gets under --json: at the end of an array, member
+/// unreadable_files of an object.</param>
+/// <param name="pNote">Any other text stays as it is; the lines are added to this note.</param>
+/// <returns>The answer; pText itself when every file was read.</returns>
+function AnswerWithSkippedFiles(const pText: string; var pNote: string): string;
+
 /// <summary>Leaves out a file that cannot be opened.</summary>
 /// <param name="pPath">An existing file.</param>
 /// <returns>True when it cannot be opened (named on stderr); False when it can be read.</returns>
@@ -54,6 +82,7 @@ uses
   System.Classes,
   System.StrUtils,
   System.IOUtils,
+  System.SyncObjs,
   System.Generics.Collections,
   DRagLint.Core.CliError,  // dl:ok uses-global-census@e5fd -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
   DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
@@ -78,6 +107,7 @@ const
   LINT_VERBS: array[0..2] of string = ('lint', 'lint-all', 'lint-project');
 
 var
+  GListLock  : TCriticalSection; // guards GUnreadable: a server takes it on one thread while another reads
   GUnreadable: TArray<TPair<string, string>>; // path, message
   GSkips     : Boolean;  // the command is one of SKIP_VERBS
   GJson      : Boolean;
@@ -96,11 +126,42 @@ end;
 { Records one file; a skipping verb names it at once, the others when they end (they may refuse instead). }
 procedure NoteUnreadable(const pPath, pReason: string);
 begin
-  for var Known: TPair<string, string> in GUnreadable do
-    if SameText(Known.Key, pPath) then Exit;
-  var Line: string:= Format('SKIP %s: %s -- this run did not read it', [pPath, pReason.Replace(#13, ' ').Replace(#10, ' ')]);
-  GUnreadable:= GUnreadable + [TPair<string, string>.Create(pPath, Line)];
+  var Line: string:= Format('SKIP %s: %s', [pPath, pReason.Replace(#13, ' ').Replace(#10, ' ')]) + NOT_READ_LINE_END;
+  GListLock.Enter;
+  try
+    for var Known: TPair<string, string> in GUnreadable do
+      if SameText(Known.Key, pPath) then Exit;
+    GUnreadable:= GUnreadable + [TPair<string, string>.Create(pPath, Line)];
+  finally
+    GListLock.Leave;
+  end;
   if GSkips then Writeln(ErrOutput, NoticeLine(Line));
+end;
+
+procedure BeginRequestWatch(pSkips: Boolean);
+begin
+  TSourceFile.ForgetUnreadable;
+  SkipUnreadableSource:= pSkips;
+  if not Assigned(OnUnreadableSource) then { once: another thread may be reading }
+    OnUnreadableSource:= procedure(pPath, pReason: string) begin NoteUnreadable(pPath, pReason); end;
+end;
+
+function NoteRequestError(const pError: Exception): Boolean;
+begin
+  Result:= pError is ESourceUnreadable;
+  if Result then NoteUnreadable(EInOutError(pError).Path, SystemReason(pError.Message) + ' -- the request was not answered');
+end;
+
+function EndRequestWatch: TArray<string>;
+begin
+  Result:= nil;
+  GListLock.Enter;
+  try
+    for var Skip: TPair<string, string> in GUnreadable do Result:= Result + [Skip.Value];
+    GUnreadable:= nil;
+  finally
+    GListLock.Leave;
+  end;
 end;
 
 function SkipUnreadable(const pPath: string): Boolean;
@@ -161,6 +222,19 @@ begin
   else if Closer <> ']' then Exit;
   var Body: string:= Doc.Substring(0, Length(Doc) - 1).TrimRight;
   Result:= Body + IfThen(not CharInSet(Body[Length(Body)], ['[', '{']), ',') + Rows + Closer + sLineBreak;
+end;
+
+function AnswerWithSkippedFiles(const pText: string; var pNote: string): string;
+begin
+  Result:= pText;
+  if Length(GUnreadable) = 0 then Exit;
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pText);
+  try
+    if (Doc is TJSONObject) or (Doc is TJSONArray) then Exit(WithSkippedFiles(pText).TrimRight);
+  finally
+    Doc.Free;
+  end;
+  for var Skip: TPair<string, string> in GUnreadable do pNote:= (pNote + sLineBreak + Skip.Value).Trim;
 end;
 
 { True when a line begins like one of PROSE_STARTS (exact case). }
@@ -269,5 +343,11 @@ begin
     Why.TrimRight(['.']) + '.' + Tail + ' Close the program that holds the file and run again.',
     GJson or CommandLineWantsJson, 'file', Path);
 end;
+
+initialization
+  GListLock:= TCriticalSection.Create;
+
+finalization
+  FreeAndNil(GListLock);
 
 end.

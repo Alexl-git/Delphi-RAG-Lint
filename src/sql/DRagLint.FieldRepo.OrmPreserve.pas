@@ -146,6 +146,7 @@ function ReportPreserve(const pResults: TArray<TOrmPreserveResult>; pJson: Boole
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils,
   System.Math,
   System.JSON,
@@ -445,7 +446,7 @@ end;
 
 function ReadUnit(const pFile: string): string;
 begin
-  Result := TFile.ReadAllText(pFile, TEncoding.ANSI);
+  Result := TSourceFile.ReadAllText(pFile, TEncoding.ANSI);
 end;
 
 function PreserveInputsFromPaths(const pBefore, pAfter: string): TArray<TOrmPreserveInput>;

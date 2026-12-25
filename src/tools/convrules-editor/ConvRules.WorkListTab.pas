@@ -94,6 +94,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.UI.Theme,
   System.IOUtils
   , System.StrUtils  // MatchText: the default status checks
@@ -424,7 +425,7 @@ begin
   LCount:= 0;
   try
     if TFile.Exists(LRow.UnitPas) then
-      LCount:= Length(TFile.ReadAllLines(LRow.UnitPas));
+      LCount:= Length(TSourceFile.ReadAllLines(LRow.UnitPas));
   except
     on E: EInOutError do
     begin

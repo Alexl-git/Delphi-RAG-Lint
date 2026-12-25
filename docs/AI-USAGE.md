@@ -174,7 +174,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > |---|---|
 > | `0` | answered, with results |
 > | `1` | answered, and the answer is EMPTY or NOT FOUND -- `query --name/--qname/--text/find`, `query find-callers`, `find-callees` (a routine that calls nothing, since 1.52 -- GitHub #17), `ancestors`, `descendants`, `context`, `call-path`, `reverse-calltree`. A valid result, not an error: a shell tool that reports a non-zero exit as a failure is wrong here |
-> | `2` | usage error (including an unknown `callgraph --format`), or a `--db` that is missing or at an OLD SCHEMA -- nothing was answered. Also `sql` stopped by its `--timeout-ms` cap (1.52, GitHub #17; was 1), a manifest-resolved list whose EVERY database is stale, and an index that does not cover the asked path (`lint-tree` on an empty index answers "does not cover", exit 2 -- not 0) |
+> | `2` | usage error (including an unknown `callgraph --format`), or a `--db` that is missing or at an OLD SCHEMA -- nothing was answered. Also `sql` stopped by its `--timeout-ms` cap (1.52, GitHub #17; was 1), a manifest-resolved list whose EVERY database is stale, and an index that does not cover the asked path (`lint-tree` on an empty index answers "does not cover", exit 2 -- not 0). From 2.7 also a source or settings file that stays locked by another program (`3` before; see below) |
 > | `3` | FATAL: an unrecognised flag or an unexpected exception (message on stderr); also a stdout pipe the reader closed early (`| head`) -- a truncated run never exits 0, so pipefail / CI cannot read it as clean |
 >
 > These answer `0` even when empty: `usages`, `outline`, `ambiguous-calls`, `query name-like|type-usage|unit-usage`, and `sql` (zero rows is exit `0`, owner ruling 1.52 -- the one exception to the grep convention among the query verbs).
@@ -187,6 +187,8 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > - Commands that answer over many files (`lint`, `lint-all`, `lint-project`, `query`, `usages`, `syntax-count`, `todos`, `metrics`, the `bookmarks` list) go on without the file. It is named on stderr and in the `--json` document: an `unreadable-files` row at the end of an array, the member `unreadable_files` in an object. The exit code is not 0.
 > - Commands that need the file (one routine, a rename, a project's settings, `index`) stop with `error[unreadable-file]: ...` (one JSON object on stderr under `--json`) and exit 2.
 > - A settings file that cannot be read (`drag-lint-lint.json`, a baseline, a rule file, `drag-lint-project.json`) stops the run with `error[unreadable-settings]: ...` and exit 2. Nothing is linted with other settings than yours.
+> - The servers (`lsp`, `serve`) wait anew in every request and go on running. MCP: the answer of the tool names the file (a row or the member `unreadable_files` in a JSON answer, a last line in a text answer); a tool that needs the file answers `isError`. LSP: one `window/showMessage` warning per file and request, never a diagnostic.
+> - Before 2.7 the second and third kind ended with `FATAL` and exit 3 (for example `index` with a locked source or project file). A script that tests for 3 there has to test for 2.
 >
 > Under `--json` stdout holds the document only: lines for a person (`ERROR: ...`, `Database not found ...`) go to stderr. The exit code did not change.
 
