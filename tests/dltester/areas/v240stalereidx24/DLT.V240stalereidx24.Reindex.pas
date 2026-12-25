@@ -12,8 +12,9 @@ unit DLT.V240stalereidx24.Reindex;
 /// s6 the refresh is announced before it runs (2.8), s7 and says when every file is read again.
 /// s8 a refresh that reads every file has no time limit and reports its progress; s9 --reindex-limit ends it and says what
 /// remains, the next lint goes on; s10 lint finishes an index run that was stopped, although no file changed on disk;
-/// s11 a bad --reindex-limit is refused; s12 the IDE plugin finds the notice of a refresh that did not end.</summary>
-/// <remarks>12 tests. Fixture tests\fixtures\v240\stalereidx24 (StaleApp.dpr + uStale.pas), copied to a private temp
+/// s11 a bad --reindex-limit is refused; s12 the IDE plugin finds the notice of a refresh that did not end;
+/// s13 the refresh ends with a lint that is killed.</summary>
+/// <remarks>13 tests. Fixture tests\fixtures\v240\stalereidx24 (StaleApp.dpr + uStale.pas), copied to a private temp
 /// folder before any index or edit; every DB is a temp copy. In-process the engine home is set to the real engine exe,
 /// because the refresh starts a child engine from ParamStr(0). Category v240stalereidx24.</remarks>
 
@@ -78,6 +79,8 @@ type
     [Test] procedure S11_BadLimitRefused;
     /// <summary>s12: the plugin shows the notice of a refresh that did not end, and nothing after one that did.</summary>
     [Test] procedure S12_PluginFindsTheNotice;
+    /// <summary>s13: a lint that is killed takes its child index run with it, so nothing holds the index afterwards.</summary>
+    [Test] procedure S13_KilledLintLeavesNoIndexRun;
   end;
 
 implementation
@@ -109,6 +112,8 @@ const
   BEAT_VAR = 'DRAGLINT_LINT_HEARTBEAT_SECS';
   MANY_UNITS = 20;
   ALL_COUNT = 'of 22 file(s)'; { MANY_UNITS + uStale.pas + StaleApp.dpr }
+  LOCK_FREE_MS = 5000; { far less than the index run of S13 still has to do }
+  POLL_MS = 100;
   OLD_STAMP = 'v=1.0.0';
   MTIME_STEP_S = 10; { seconds the edited unit's mtime moves on, past any timestamp granularity }
 
@@ -416,6 +421,31 @@ begin
     R:= TDLEngine.Run(['lint', UnitFile, '--db', Db, '--reindex-limit', Bad], FTemp);
     Assert.AreEqual(EXIT_USAGE, R.ExitCode, Bad + ': ' + R.Both);
     Assert.IsTrue(R.StdErr.Contains('--reindex-limit'), 'the flag is named: ' + R.Both);
+  end;
+end;
+
+procedure TDLTV240stalereidx24ReindexTest.S13_KilledLintLeavesNoIndexRun;
+begin
+  AddManyUnits;
+  IndexProject;
+  MakeStale;
+  MakeAllOld;
+  SetEnvironmentVariable(DELAY_VAR, '1500');
+  try
+    var Lint: TDLAsyncProcess:= TDLAsyncProcess.Start(TDLPaths.EngineExe, ['lint', UnitFile, '--db', Db], FTemp);
+    try
+      while Lint.Running and (Lint.ElapsedMs < RUN_LIMIT_MS) and not IndexRunIsLive(Db) do Sleep(POLL_MS);
+      Assert.IsTrue(IndexRunIsLive(Db), 'premise: the child index run writes the index: ' + Lint.StdErrSoFar);
+      Lint.KillRoot; { the lint process only, as Task Manager or a closed terminal does }
+      var Killed: UInt64:= GetTickCount64;
+      while IndexRunIsLive(Db) and (GetTickCount64 - Killed < LOCK_FREE_MS) do Sleep(POLL_MS);
+      Assert.IsFalse(IndexRunIsLive(Db), 'the child index run ended with lint');
+      Assert.AreNotEqual('0', OldFiles, 'control: it was ended, it had not finished');
+    finally
+      Lint.Free;
+    end;
+  finally
+    SetEnvironmentVariable(DELAY_VAR, nil);
   end;
 end;
 

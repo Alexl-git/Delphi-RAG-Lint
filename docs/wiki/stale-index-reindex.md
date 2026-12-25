@@ -51,6 +51,8 @@ Since 2.8:
   refresh of changed files, where 10 minutes mean that something hangs.
 * **What is read stays.** The files are stored in groups (256 files or 5 seconds). When the refresh is stopped, the next
   `lint`, `lint-all` or `index --project` goes on with the files that are missing.
+* **Stopping lint stops the refresh.** When lint is cancelled or killed, its index run ends with it and no process holds
+  the index.
 * **An unfinished index is finished first.** After a stop, the changed files may be in the index already while the rest of
   it is old. Lint no longer takes such an index for up to date: the notice says how far the stopped run came, and the
   result line says `that run was finished` (or `reindexed completely`).

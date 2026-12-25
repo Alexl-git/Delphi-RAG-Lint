@@ -1426,6 +1426,7 @@ implementation
 uses
   DRagLint.CLI.RenewHint,
   DRagLint.CLI.ReindexProgress,
+  DRagLint.Core.JobObject, { AssignToDragLintJob }
   DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding,
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
@@ -2342,13 +2343,16 @@ begin
   SI.wShowWindow:= SW_HIDE;
   Watch:= TStopwatch.StartNew;
   UniqueString(Cmd);
-  if not CreateProcess(nil, PChar(Cmd), nil, nil, False, CREATE_NO_WINDOW, nil, nil, SI, PI) then  // dl:ok unsafe-shellexecute@d2cc -- REVIEWED 2026-11-19 SLZ-MARK: spawns this executable's own ParamStr(0)
+  { suspended until it is in the job: it ends with this process then, also when that is killed, and never holds the index alone }
+  if not CreateProcess(nil, PChar(Cmd), nil, nil, False, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil, SI, PI) then  // dl:ok unsafe-shellexecute@d2cc -- REVIEWED 2026-11-19 SLZ-MARK: spawns this executable's own ParamStr(0)
   begin
     ARx.Status:= 'failed';
     ARx.Reason:= Format('could not start the re-index (%s) -- run: drag-lint %s',
       [SysErrorMessage(GetLastError), RenewIndexArgs(ARx.Db, nil, '', ARx.Project)]);
     Exit;
   end;
+  AssignToDragLintJob(PI.hProcess);
+  ResumeThread(PI.hThread);
   ExitCode:= 0;
   try
     WaitRes:= WaitForReindexChild(PI.hProcess, ARx);
