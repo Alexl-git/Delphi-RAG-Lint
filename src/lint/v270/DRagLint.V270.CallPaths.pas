@@ -1,0 +1,469 @@
+unit DRagLint.V270.CallPaths;
+
+{ 2.7 -- the resolved calls of a project's own units, for rules that follow a path from one routine to another
+  (dialog-inside-transaction, ui-handler-reaches-blocking-wait).
+
+  Only what the index PROVED is an edge: a call bound to one project routine with certainty, or to a named library
+  routine (refs.external_target). A call the index could not bind has no target here, whatever its name is.
+  A target without a body (an interface method, an abstract method) is followed into its one implementation; with two or
+  more implementations nobody knows which one runs, so the call leads nowhere.
+
+  The syntax of a routine (which call stands where, and whether it stands in an anonymous method) is read from the
+  parse tree on demand. }
+
+interface
+
+uses
+  System.SysUtils
+  , System.Generics.Collections
+  , TreeSitter
+  , DRagLint.V151.Api
+  ;
+
+type
+  /// <summary>One call site of a project routine.</summary>
+  TPathCall = record
+    /// <summary>Position of the called name, 1-based, column in characters.</summary>
+    Line: Integer;
+    Col: Integer;
+    /// <summary>The called name as written, without its receiver.</summary>
+    Name: string;
+    /// <summary>The receiver as written; empty when there is none.</summary>
+    Receiver: string;
+    /// <summary>The project routine that runs; 0 = none, a library routine, or not decidable.</summary>
+    TargetId: Int64;
+    /// <summary>Qualified name of the routine the index bound the call to; empty when it bound none.</summary>
+    TargetName: string;
+    /// <summary>The call as the reader wrote it: receiver, dot, name.</summary>
+    /// <returns>`Conn.Commit`, or the bare name.</returns>
+    function Shown: string;
+  end;
+
+  /// <summary>A call together with its place in the parse tree.</summary>
+  TPathNode = record
+    /// <summary>Index into TPathRoutine.Calls.</summary>
+    Call: Integer;
+    /// <summary>The identifier node of the called name.</summary>
+    Node: TTSNode;
+    /// <summary>True inside an anonymous method: it may run later, and on another thread.</summary>
+    InLambda: Boolean;
+  end;
+
+  /// <summary>One routine of the project with a body.</summary>
+  /// <remarks>Owned by TCallPaths.</remarks>
+  TPathRoutine = class
+  strict private
+    FId: Int64;
+    FName: string;
+    FPath: string;
+    FLine: Integer;
+    FOwnerId: Int64;
+  public
+    /// <summary>The calls written in the routine, in source order.</summary>
+    Calls: TArray<TPathCall>;  // dl:ok public-field@f2ed -- REVIEWED 2026-12-24 a row that TCallPaths fills
+    /// <summary>Creates the row.</summary>
+    /// <param name="AId">Symbol id.</param>
+    /// <param name="AName">Qualified name.</param>
+    /// <param name="APath">File that holds the body.</param>
+    /// <param name="ALine">First line of the implementation.</param>
+    /// <param name="AOwnerId">Symbol id of the class or unit that declares it.</param>
+    constructor Create(AId: Int64; const AName, APath: string; ALine: Integer; AOwnerId: Int64);
+    /// <summary>`TForm1.Load`, or the bare name of a plain routine: the qualified name without its unit.</summary>
+    /// <returns>The short name for messages.</returns>
+    function ShortName: string;
+    property Id: Int64 read FId;
+    property Name: string read FName;
+    property Path: string read FPath;
+    property Line: Integer read FLine;
+    property OwnerId: Int64 read FOwnerId;
+  end;
+
+  /// <summary>Answers whether a call is one a rule looks for.</summary>
+  TPathCallTest = reference to function(const ACall: TPathCall): Boolean;
+
+  /// <summary>The call graph of the project's own units.</summary>
+  /// <remarks>Not thread-safe. Reads the index once, in Create.</remarks>
+  TCallPaths = class
+  strict private
+    FCtx: TV151ProjectCtx;
+    FRoutines: TObjectDictionary<Int64, TPathRoutine>;
+    FImplementations: TDictionary<Int64, Int64>;   // a routine without a body -> its one implementation; 0 = several
+    FBodies: TObjectDictionary<string, TDictionary<Integer, TTSNode>>;  // file -> first line -> routine node
+    FNodes: TDictionary<Int64, TArray<TPathNode>>;
+    FCallers: TObjectDictionary<Int64, TList<Int64>>;
+    procedure LoadRoutines;
+    procedure LoadImplementations;
+    procedure LoadCalls;
+    procedure CollectBodies(const ANode: TTSNode; AMap: TDictionary<Integer, TTSNode>);
+  public
+    /// <summary>Reads the routines and calls of the files the run lints.</summary>
+    /// <param name="ACtx">The project; Store must be a SQLite index.</param>
+    constructor Create(const ACtx: TV151ProjectCtx);
+    destructor Destroy; override;
+    /// <summary>The routine with that symbol id.</summary>
+    /// <param name="AId">Symbol id; 0 is allowed.</param>
+    /// <param name="ARoutine">The routine; owned by this object.</param>
+    /// <returns>False for a routine outside the linted files or without a body.</returns>
+    function Find(AId: Int64; out ARoutine: TPathRoutine): Boolean;
+    /// <summary>The body block of a routine.</summary>
+    /// <param name="ARoutine">A routine of this graph.</param>
+    /// <returns>A null node when the file changed since it was indexed, or cannot be read.</returns>
+    function Body(ARoutine: TPathRoutine): TTSNode;
+    /// <summary>The text the body was parsed from.</summary>
+    /// <param name="ARoutine">A routine of this graph.</param>
+    /// <returns>The bytes the node offsets count in.</returns>
+    function SourceOf(ARoutine: TPathRoutine): TBytes;
+    /// <summary>The calls of a routine that stand in its body, in source order.</summary>
+    /// <param name="ARoutine">A routine of this graph.</param>
+    /// <returns>nil when the body cannot be read.</returns>
+    function NodesOf(ARoutine: TPathRoutine): TArray<TPathNode>;
+    /// <summary>How many calls away from a wanted call each routine is.</summary>
+    /// <param name="AWanted">The calls to look for.</param>
+    /// <param name="AMaxDepth">Farthest distance to follow.</param>
+    /// <returns>Routine id to distance: 0 = the routine makes a wanted call itself. The caller frees it.</returns>
+    function Distances(const AWanted: TPathCallTest; AMaxDepth: Integer): TDictionary<Int64, Integer>;
+    /// <summary>All routines.</summary>
+    /// <returns>The rows sorted by file and line; owned by this object.</returns>
+    function Routines: TArray<TPathRoutine>;
+    property Ctx: TV151ProjectCtx read FCtx;
+  end;
+
+/// <summary>Tests a qualified name against `unit.class.method` / `unit.routine` keys without the unit scope.</summary>
+/// <param name="AName">Qualified name from the index, e.g. Vcl.Forms.TApplication.ProcessMessages.</param>
+/// <param name="AKeys">Lower-case keys, e.g. 'forms.tapplication.processmessages'.</param>
+/// <returns>True when the name is a key or ends with a dot and a key.</returns>
+function PathNameIs(const AName: string; const AKeys: array of string): Boolean;
+
+/// <summary>The argument nodes of the call whose name node is given.</summary>
+/// <param name="AIdent">The identifier node of a TPathNode.</param>
+/// <returns>nil for a call without an argument list.</returns>
+function PathArgsOf(const AIdent: TTSNode): TArray<TTSNode>;
+
+/// <summary>Opens a read-only query over the index.</summary>
+/// <param name="ACtx">The project; Store must be a SQLite index.</param>
+/// <param name="ASql">One SELECT.</param>
+/// <param name="ARow">Called for every row with the field values as strings; NULL gives ''.</param>
+procedure PathQuery(const ACtx: TV151ProjectCtx; const ASql: string; const ARow: TProc<TArray<string>>);
+
+implementation
+
+uses
+  System.StrUtils
+  , System.Generics.Defaults
+  , Data.DB
+  , FireDAC.Comp.Client
+  , DRagLint.Core.Model
+  , DRagLint.Storage.SQLite
+  , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V210.Ast
+  ;
+
+const
+  DOT = '.';
+  COL_FACTOR = 100000;  { line * factor + column: one key per place }
+  SEVERAL = 0;
+  SQL_ROUTINES =
+    'SELECT s.id, s.qualified_name, f.path, s.impl_start_line, COALESCE(s.parent_id, 0) FROM symbols s ' +
+    'JOIN files f ON f.id = COALESCE(s.impl_file_id, s.file_id) ' +
+    'WHERE s.impl_start_line > 0 AND s.kind IN (''procedure'', ''function'', ''method'', ''constructor'', ''destructor'')';
+  SQL_IMPLEMENTATIONS =
+    'SELECT d.base_symbol_id, d.impl_symbol_id, d.confidence FROM dispatch_edges d JOIN symbols b ON b.id = d.base_symbol_id ' +
+    'JOIN symbols i ON i.id = d.impl_symbol_id WHERE COALESCE(b.impl_start_line, 0) = 0 AND i.impl_start_line > 0';
+  SQL_CALLS =
+    'SELECT r.enclosing_symbol_id, r.start_line, r.start_col, r.name_text, COALESCE(r.receiver_text, ''''), ' +
+    'COALESCE(ce.target_symbol_id, 0), COALESCE(s.qualified_name, r.external_target, '''') FROM refs r ' +
+    'LEFT JOIN call_edges ce ON ce.ref_id = r.id AND ce.confidence = ''certain'' AND %s ' +
+    'LEFT JOIN symbols s ON s.id = ce.target_symbol_id ' +
+    'WHERE r.kind = ''call'' AND r.enclosing_symbol_id IS NOT NULL ' +
+    'ORDER BY r.enclosing_symbol_id, r.start_line, r.start_col';
+  CERTAIN = 'certain';
+
+function PathNameIs(const AName: string; const AKeys: array of string): Boolean;
+begin
+  Result:= False;
+  var LName: string:= LowerCase(AName);
+  for var LKey: string in AKeys do
+    if (LName = LKey) or LName.EndsWith(DOT + LKey) then Exit(True);
+end;
+
+function PathArgsOf(const AIdent: TTSNode): TArray<TTSNode>;
+begin
+  Result:= nil;
+  var LNode: TTSNode:= AIdent;
+  var LUp: TTSNode:= LNode.Parent;
+  if (not LUp.IsNull) and (LUp.NodeType = V210_DOT) and V210Same(LUp.ChildByField(V210_F_RHS), LNode) then
+  begin
+    LNode:= LUp;
+    LUp:= LNode.Parent;
+  end;
+  if (not LUp.IsNull) and (LUp.NodeType = V210_CALL) and V210Same(LUp.ChildByField(V210_F_ENTITY), LNode) then
+    Result:= V210Args(LUp);
+end;
+
+procedure PathQuery(const ACtx: TV151ProjectCtx; const ASql: string; const ARow: TProc<TArray<string>>);
+var
+  LRow: TArray<string>;
+begin
+  var LQuery: TFDQuery:= TFDQuery.Create(nil);
+  try
+    LQuery.Connection:= (ACtx.Store as TSQLiteSymbolStore).GetConnection;
+    LQuery.FetchOptions.Unidirectional:= True;
+    LQuery.SQL.Text:= ASql;
+    LQuery.Open;
+    while not LQuery.Eof do
+    begin
+      LRow:= nil;
+      SetLength(LRow, LQuery.FieldCount);
+      for var I: Integer:= 0 to High(LRow) do LRow[I]:= LQuery.Fields[I].AsString;
+      ARow(LRow);
+      LQuery.Next;
+    end;
+  finally
+    LQuery.Free;
+  end;
+end;
+
+{ ---------- TPathCall ---------- }
+
+function TPathCall.Shown: string;
+begin
+  Result:= if Receiver = '' then Name else Receiver + DOT + Name;
+end;
+
+{ ---------- TPathRoutine ---------- }
+
+constructor TPathRoutine.Create(AId: Int64; const AName, APath: string; ALine: Integer; AOwnerId: Int64);
+begin
+  inherited Create;
+  FId:= AId;
+  FName:= AName;
+  FPath:= APath;
+  FLine:= ALine;
+  FOwnerId:= AOwnerId;
+end;
+
+function TPathRoutine.ShortName: string;
+begin
+  var LUnit: string:= ChangeFileExt(ExtractFileName(FPath), '');
+  Result:= if StartsText(LUnit + DOT, FName) then Copy(FName, Length(LUnit) + 2, MaxInt) else FName;
+end;
+
+{ ---------- TCallPaths ---------- }
+
+constructor TCallPaths.Create(const ACtx: TV151ProjectCtx);
+begin
+  inherited Create;
+  FCtx:= ACtx;
+  FRoutines:= TObjectDictionary<Int64, TPathRoutine>.Create([doOwnsValues]);
+  FImplementations:= TDictionary<Int64, Int64>.Create;
+  FBodies:= TObjectDictionary<string, TDictionary<Integer, TTSNode>>.Create([doOwnsValues]);
+  FNodes:= TDictionary<Int64, TArray<TPathNode>>.Create;
+  FCallers:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
+  LoadRoutines;
+  LoadImplementations;
+  LoadCalls;
+end;
+
+destructor TCallPaths.Destroy;
+begin
+  FCallers.Free;
+  FNodes.Free;
+  FBodies.Free;
+  FImplementations.Free;
+  FRoutines.Free;
+  inherited Destroy;
+end;
+
+{ The routines whose body stands in one of the linted files. }
+procedure TCallPaths.LoadRoutines;
+begin
+  var LFiles: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var LPath: string in FCtx.FilePaths do LFiles.AddOrSetValue(LowerCase(LPath), True);
+    PathQuery(FCtx, SQL_ROUTINES,
+      procedure(ARow: TArray<string>)
+      begin
+        if not LFiles.ContainsKey(LowerCase(ARow[2])) then Exit;
+        var LId: Int64:= StrToInt64(ARow[0]);
+        FRoutines.AddOrSetValue(LId, TPathRoutine.Create(LId, ARow[1], ARow[2], StrToInt(ARow[3]), StrToInt64(ARow[4])));
+      end);
+  finally
+    LFiles.Free;
+  end;
+end;
+
+procedure TCallPaths.LoadImplementations;
+begin
+  PathQuery(FCtx, SQL_IMPLEMENTATIONS,
+    procedure(ARow: TArray<string>)
+    var
+      LKnown: Int64;
+    begin
+      var LBase: Int64:= StrToInt64(ARow[0]);
+      var LImpl: Int64:= if ARow[2] = CERTAIN then StrToInt64(ARow[1]) else SEVERAL;
+      if FImplementations.TryGetValue(LBase, LKnown) and (LKnown <> LImpl) then LImpl:= SEVERAL;
+      FImplementations.AddOrSetValue(LBase, LImpl);
+    end);
+end;
+
+procedure TCallPaths.LoadCalls;
+var
+  LRoutine: TPathRoutine;
+  LBatch: TList<TPathCall>;
+begin
+  LRoutine:= nil;
+  LBatch:= TList<TPathCall>.Create;
+  try
+    PathQuery(FCtx, Format(SQL_CALLS, [CallsOnlyEdgeSql('ce', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind)]),
+      procedure(ARow: TArray<string>)
+      var
+        LCall: TPathCall;
+        LImpl: Int64;
+        LFrom: TList<Int64>;
+      begin
+        var LId: Int64:= StrToInt64(ARow[0]);
+        if (LRoutine = nil) or (LRoutine.Id <> LId) then
+        begin
+          if LRoutine <> nil then LRoutine.Calls:= LBatch.ToArray;
+          LBatch.Clear;
+          if not FRoutines.TryGetValue(LId, LRoutine) then LRoutine:= nil;
+        end;
+        if LRoutine = nil then Exit;
+        LCall.Line:= StrToInt(ARow[1]);
+        LCall.Col:= StrToInt(ARow[2]);
+        LCall.Name:= ARow[3];
+        LCall.Receiver:= ARow[4];
+        LCall.TargetId:= StrToInt64(ARow[5]);
+        LCall.TargetName:= ARow[6];
+        if FImplementations.TryGetValue(LCall.TargetId, LImpl) then LCall.TargetId:= LImpl;
+        if not FRoutines.ContainsKey(LCall.TargetId) then LCall.TargetId:= 0;
+        LBatch.Add(LCall);
+        if LCall.TargetId = 0 then Exit;
+        if not FCallers.TryGetValue(LCall.TargetId, LFrom) then
+        begin
+          LFrom:= TList<Int64>.Create;
+          FCallers.Add(LCall.TargetId, LFrom);
+        end;
+        if (LFrom.Count = 0) or (LFrom.Last <> LId) then LFrom.Add(LId);
+      end);
+    if LRoutine <> nil then LRoutine.Calls:= LBatch.ToArray;
+  finally
+    LBatch.Free;
+  end;
+end;
+
+function TCallPaths.Find(AId: Int64; out ARoutine: TPathRoutine): Boolean;
+begin
+  Result:= FRoutines.TryGetValue(AId, ARoutine);
+end;
+
+procedure TCallPaths.CollectBodies(const ANode: TTSNode; AMap: TDictionary<Integer, TTSNode>);
+begin
+  if ANode.NodeType = V210_ROUTINE then AMap.AddOrSetValue(Integer(ANode.StartPoint.Row) + 1, ANode);
+  for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do
+    CollectBodies(ANode.NamedChild(I), AMap);
+end;
+
+function TCallPaths.Body(ARoutine: TPathRoutine): TTSNode;
+var
+  LMap: TDictionary<Integer, TTSNode>;
+begin
+  Result:= Default(TTSNode);
+  if not FBodies.TryGetValue(LowerCase(ARoutine.Path), LMap) then
+  begin
+    LMap:= TDictionary<Integer, TTSNode>.Create;
+    FBodies.Add(LowerCase(ARoutine.Path), LMap);
+    var LParsed: TParsedFile:= TAstParseCache.Get(ARoutine.Path);
+    if LParsed.Tree <> nil then CollectBodies(LParsed.Tree.RootNode, LMap);
+  end;
+  if LMap.TryGetValue(ARoutine.Line, Result) then Result:= Result.ChildByField(V210_F_BODY);
+end;
+
+function TCallPaths.SourceOf(ARoutine: TPathRoutine): TBytes;  // dl:ok method-could-be-static@9914 -- REVIEWED 2026-12-24 part of the graph's interface, beside Body
+begin
+  Result:= TAstParseCache.Get(ARoutine.Path).Src;
+end;
+
+function TCallPaths.NodesOf(ARoutine: TPathRoutine): TArray<TPathNode>;
+var
+  LPlaces: TDictionary<Int64, Integer>;
+  LOut: TList<TPathNode>;
+
+  procedure Walk(const ANode: TTSNode; AInLambda: Boolean);
+  var
+    LCall: Integer;
+  begin
+    if ANode.NodeType = V210_IDENT then
+    begin
+      var LKey: Int64:= (Int64(ANode.StartPoint.Row) + 1) * COL_FACTOR + TAstParseCache.CharCol(ARoutine.Path, ANode.StartPoint);
+      if not LPlaces.TryGetValue(LKey, LCall) then Exit;
+      var LNode: TPathNode;
+      LNode.Call:= LCall;
+      LNode.Node:= ANode;
+      LNode.InLambda:= AInLambda;
+      LOut.Add(LNode);
+      Exit;
+    end;
+    for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do
+      Walk(ANode.NamedChild(I), AInLambda or (ANode.NodeType = V210_LAMBDA));
+  end;
+
+begin
+  if FNodes.TryGetValue(ARoutine.Id, Result) then Exit;
+  Result:= nil;
+  var LBody: TTSNode:= Body(ARoutine);
+  if not LBody.IsNull then
+  begin
+    LPlaces:= TDictionary<Int64, Integer>.Create;
+    LOut:= TList<TPathNode>.Create;
+    try
+      for var I: Integer:= 0 to High(ARoutine.Calls) do
+        LPlaces.AddOrSetValue(Int64(ARoutine.Calls[I].Line) * COL_FACTOR + ARoutine.Calls[I].Col, I);
+      Walk(LBody, False);
+      Result:= LOut.ToArray;
+    finally
+      LOut.Free;
+      LPlaces.Free;
+    end;
+  end;
+  FNodes.Add(ARoutine.Id, Result);
+end;
+
+function TCallPaths.Distances(const AWanted: TPathCallTest; AMaxDepth: Integer): TDictionary<Int64, Integer>;
+var
+  LFrom: TList<Int64>;
+begin
+  Result:= TDictionary<Int64, Integer>.Create;
+  var LLevel: TArray<Int64>:= nil;
+  for var LRoutine: TPathRoutine in FRoutines.Values do
+    for var LCall: TPathCall in LRoutine.Calls do
+      if AWanted(LCall) then
+      begin
+        Result.Add(LRoutine.Id, 0);
+        LLevel:= LLevel + [LRoutine.Id];
+        Break;
+      end;
+  for var LDepth: Integer:= 1 to AMaxDepth do
+  begin
+    var LNext: TArray<Int64>:= nil;
+    for var LId: Int64 in LLevel do
+      if FCallers.TryGetValue(LId, LFrom) then
+        for var LCaller: Int64 in LFrom do
+          if Result.TryAdd(LCaller, LDepth) then LNext:= LNext + [LCaller];
+    LLevel:= LNext;
+  end;
+end;
+
+function TCallPaths.Routines: TArray<TPathRoutine>;
+begin
+  Result:= FRoutines.Values.ToArray;
+  TArray.Sort<TPathRoutine>(Result, TComparer<TPathRoutine>.Construct(
+    function(const ALeft, ARight: TPathRoutine): Integer
+    begin
+      Result:= CompareText(ALeft.Path, ARight.Path);
+      if Result = 0 then Result:= ALeft.Line - ARight.Line;
+      if Result = 0 then Result:= CompareText(ALeft.Name, ARight.Name);
+    end));
+end;
+
+end.
