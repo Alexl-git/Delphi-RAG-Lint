@@ -1044,7 +1044,7 @@ step 3), or build it from source:
 | Group | Features | Wiki |
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 23 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
-| [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 43 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
+| [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 44 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
 | [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 166 (+ 757 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 17 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 31 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
@@ -1598,6 +1598,7 @@ CLI-only verbs).
 | `call_tree` | The resolved call tree of a routine over several levels (`qname`, `direction`, `depth`, `calls_only`): the JSON of `callgraph --json` |
 | `type_ancestors` | What a class or interface descends from or implements: the JSON of `query ancestors --json` |
 | `helpers_of` | The class and record helpers of a type: the JSON of `helpers-of --json` |
+| `border_links` | Which program sends a command constant and which one handles it, over a group of projects: the JSON of `query border-links --json` |
 | `happens_before` | Has event A happened before event B on every execution (`a`, `b` or `preset`): the JSON of `happens-before --json` |
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 

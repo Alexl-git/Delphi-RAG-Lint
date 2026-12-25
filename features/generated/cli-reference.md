@@ -2461,6 +2461,7 @@ drag-lint query hints --db <file.sqlite> [--name <code>] [--rule <severity>]
 drag-lint query find [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs] [--kind K] [--name N] [--unit U] [--public] [--db ...]
 drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags] (alias of the implementors verb; --name is accepted for --target)
 drag-lint query ancestors --name <type> [--of <ancestor>] [--db ...] [--json] (transitive class/interface hierarchy)
+drag-lint query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]
 drag-lint query descendants --of <ancestor> [--db ...] [--json] (the REVERSE of ancestors: every CLASS descending from <ancestor>, across all scanned DBs. Derived INTERFACES are deliberately excluded -- this backs the conversion editor's class pickers. exit 1 = no such ancestor)
 drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]
 drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]
@@ -2493,17 +2494,18 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--substring` |  | match the name as a substring. |  |
 | `--any-order` |  | match the words in any order. |  |
 | `--of` | `<ancestor>` | the ancestor type whose descendants (or the descendant whose ancestors) are listed. |  |
+| `--group` | `<name\|x.groupproj\|all>` | the projects to ask: a group of the manifest, a .groupproj, or all project sections. |  |
+| `--qname` | `<protocol\|Unit.TEnum\|Unit.PREFIX*>` | a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols. |  |
+| `--only` | `<states>` | comma list of linked, no-handler, no-sender, same-side, unused; default all but unused. |  |
+| `--platform` | `win32\|win64` | the platform of a .groupproj member. |  |
+| `--config` | `<manifest>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 | `--calls-only` |  | list calls only: leave out sites that only take the routine's address (also .dfm event and component bindings, and [callback] rows under --resolved). |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
 | `--context` | `N` | number of context lines shown around each hit. |  |
 | `--resolved` |  | precise callers via resolved call_edges (grouped by target, certain\|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read\|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha) |  |
-| `--qname` | `<Unit.TClass.Method>` | the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not. |  |
-| `--group` | `<name\|x.groupproj\|all>` | ask the indexes of a group of projects together: a group of the manifest, a .groupproj, or all project sections; each row names its indexes. |  |
 | `--in` | `<file>` | with --group: ask about the symbol at --line and --col of this file. |  |
 | `--line` | `N` | line of the place, counted from 1. |  |
 | `--col` | `N` | column of the place, counted from 1. |  |
-| `--platform` | `win32\|win64` | with --group: the platform whose library is asked. |  |
-| `--config` | `<manifest>` | configuration file (JSON) that replaces the default one found next to the project or the exe. |  |
 | `--receiver-type` | `<type\|qname\|mask>` | only calls whose receiver has this type (type name, qualified name or mask). |  |
 | `--all` |  | process every project or section of the manifest instead of one. |  |
 | `--no-create` |  | do not create the index when it is missing; report instead. |  |
@@ -2527,6 +2529,7 @@ Described in:
 * [Interface Implementors Report](../../docs/wiki/interface-implementors.md)
 * [query](../../docs/wiki/query.md)
 * [query ancestors](../../docs/wiki/query-ancestors.md)
+* [query border-links](../../docs/wiki/query-border-links.md)
 * [query descendants](../../docs/wiki/query-descendants.md)
 * [query find-callers](../../docs/wiki/query-find-callers.md)
 * [query --kind --all](../../docs/wiki/query-kind-all.md)

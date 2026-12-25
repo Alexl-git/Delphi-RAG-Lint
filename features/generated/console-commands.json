@@ -538,7 +538,7 @@
         {
           "name": "--qname",
           "arg": "<qualified>",
-          "help": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not.",
+          "help": "a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols.",
           "kind": "value",
           "required": true
         },
@@ -1014,6 +1014,62 @@
             ["--decl-contains"],
             ["--no-docs"]
           ]
+        }
+      ]
+    },
+    {
+      "verb": "query border-links",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query-border-links",
+      "title": "query border-links",
+      "about": "Shows which program sends a constant over a pipe, socket or message and which one handles it",
+      "wikiPage": "query-border-links",
+      "usage": "query border-links --group <name|x.groupproj|all> [--qname <protocol|Unit.TEnum|Unit.PREFIX*>] [--name <constant>] [--only <states>] [--platform win32|win64] [--config <manifest>] [--json]",
+      "summary": "2.8: which program sends a constant and which one acts on it; declare protocols in the manifest (indexes.protocols) or name the constants with --qname\nstates for --only: linked,no-handler,no-sender,same-side,unused; exit 1 = no value has one of them; needs indexes built by 2.8 (value uses)",
+      "params": [
+        {
+          "name": "--group",
+          "arg": "<name|x.groupproj|all>",
+          "help": "the projects to ask: a group of the manifest, a .groupproj, or all project sections.",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--qname",
+          "arg": "<protocol|Unit.TEnum|Unit.PREFIX*>",
+          "help": "a protocol of the manifest, an enum, or the constants of a unit whose names begin alike; without it all declared protocols.",
+          "kind": "value"
+        },
+        {
+          "name": "--name",
+          "arg": "<constant>",
+          "help": "only this constant.",
+          "kind": "value"
+        },
+        {
+          "name": "--only",
+          "arg": "<states>",
+          "help": "comma list of linked, no-handler, no-sender, same-side, unused; default all but unused.",
+          "kind": "value"
+        },
+        {
+          "name": "--platform",
+          "arg": "win32|win64",
+          "help": "the platform of a .groupproj member.",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--config",
+          "arg": "<manifest>",
+          "help": "configuration file (JSON) that replaces the default one found next to the project or the exe.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON.",
+          "kind": "switch"
         }
       ]
     },

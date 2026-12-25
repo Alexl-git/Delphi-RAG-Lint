@@ -26,6 +26,7 @@ line are the supported ways to read it.
 | `call_tree` | Who calls X, and who calls those? Or what does X call? | **`qname`**, `direction` (default `callees`), `depth`, `calls_only` | `callgraph --json` |
 | `type_ancestors` | What does type T descend from or implement? | **`name`** | `query ancestors --json` |
 | `helpers_of` | Which helpers extend type T? | **`name`** | `helpers-of --json` |
+| `border_links` | Which program handles the command this one sends? | **`group`**, `qname`, `name`, `only` | `query border-links --json` |
 | `happens_before` | Has A happened before B on every execution? | `a` and `b`, or `preset` | `happens-before --json` |
 
 ## Plan-only refactoring tools
