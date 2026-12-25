@@ -45,6 +45,28 @@ type
   TOwn = class(TOwnBase)
   end;
 
+  TAdapter = class
+  public type
+    TInner = class(TOuter.TInner)
+    end;
+  end;
+
+  TOtherAdapter = class
+  public type
+    TInner = class
+    end;
+    TRenamed = class
+    end;
+  end;
+
+  TThirdAdapter = class
+  public type
+    TRenamedToo = class(TOuter.TRenamed)
+    end;
+    TInner = class(TOuterImpl.TInner)
+    end;
+  end;
+
   TOneLine = class end;
 
   TFromOneLine = class(TOneLine)

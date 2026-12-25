@@ -13,6 +13,12 @@ type
   public type
     TInner = class
     end;
+    TRenamed = TBase;
+  end;
+
+  TOuterImpl = class(TOuter)
+  public type
+    TInner = TOuter.TInner;
   end;
 
 implementation

@@ -68,6 +68,7 @@ type
       FileId: Int64;
       IsPrivate: Boolean;
       Target: string;
+      Owner: string;  { the class it is nested in, lower case; empty at unit level }
     end;
   strict private
     FConnection: TFDConnection;
@@ -85,7 +86,7 @@ type
     function HasUnknownUnit(const ASite: TAncestorSite): Boolean;
     function WrittenOf(AFileId: Int64): TWritten;
     function MayBeSwitchedOff(const ASite: TAncestorSite; const AUnit: string): Boolean;
-    function ByQualifier(const ASite: TAncestorSite; const AUnit, AOwner: string; out ASight: TAncestorSight): Boolean;
+    function ByQualifier(const ASite: TAncestorSite; const AName, AUnit, AOwner: string; out ASight: TAncestorSight): Boolean;
     function ByAlias(const ASite: TAncestorSite; const AType: TSymbol; const AUnit: string; out ASight: TAncestorSight): Boolean;
   public
     /// <summary>Creates the reader; reads nothing yet.</summary>
@@ -97,7 +98,7 @@ type
     /// <param name="AType">A type with the entry's name; Id, FileId, Section, Name and QualifiedName are read.</param>
     /// <returns>asInvisible only when the uses clauses prove it.</returns>
     function SightOf(const ASite: TAncestorSite; const AType: TSymbol): TAncestorSight;
-    /// <summary>The types the entry can mean, without the proved impossible ones.</summary>
+    /// <summary>The types the entry can mean: those proved to be in reach; without one, those not proved impossible.</summary>
     /// <param name="ASite">Where the entry is written.</param>
     /// <param name="ATypes">Types with the entry's name.</param>
     /// <param name="AUnknown">How many of the kept ones are asUnknown.</param>
@@ -131,7 +132,8 @@ const
   SQL_UNIT_OF = 'SELECT LOWER(name) FROM symbols WHERE file_id = :id AND kind IN (''unit'', ''program'') ORDER BY id LIMIT 1';
   SQL_USES = 'SELECT LOWER(unit_name), COALESCE(target_file_id, 0), section FROM unit_uses WHERE file_id = :id';
   SQL_UNITS = 'SELECT LOWER(name) FROM symbols WHERE kind = ''unit''';
-  SQL_ALIASES = 'SELECT file_id, section, COALESCE(signature, '''') FROM symbols WHERE name = :n COLLATE NOCASE AND kind = ''type''';
+  SQL_ALIASES = 'SELECT s.file_id, s.section, COALESCE(s.signature, ''''), LOWER(COALESCE(p.name, '''')) FROM symbols s LEFT JOIN symbols p ON ' +
+    'p.id = s.parent_id AND p.kind IN (''class'', ''record'', ''interface'') WHERE s.name = :n COLLATE NOCASE AND s.kind = ''type''';
   SQL_OWNER = 'SELECT LOWER(p.name) FROM symbols s JOIN symbols p ON p.id = s.parent_id ' +
     'WHERE s.id = :id AND p.kind IN (''class'', ''record'', ''interface'')';
 
@@ -250,6 +252,7 @@ begin
       LAlias.FileId:= LQuery.Fields[0].AsLargeInt;
       LAlias.IsPrivate:= SameText(LQuery.Fields[1].AsString, SECTION_IMPLEMENTATION);
       LAlias.Target:= LQuery.Fields[2].AsString;
+      LAlias.Owner:= LQuery.Fields[3].AsString;
       Result:= Result + [LAlias];
       LQuery.Next;
     end;
@@ -417,7 +420,7 @@ begin
 end;
 
 { What the written qualifier says; False when there is none, or when it names the owner of a nested type. }
-function TAncestorScope.ByQualifier(const ASite: TAncestorSite; const AUnit, AOwner: string; out ASight: TAncestorSight): Boolean;
+function TAncestorScope.ByQualifier(const ASite: TAncestorSite; const AName, AUnit, AOwner: string; out ASight: TAncestorSight): Boolean;
 begin
   Result:= ASite.Qualifier <> '';
   if not Result then Exit;
@@ -427,8 +430,19 @@ begin
     Result:= False
   else
   begin
-    { another unit of the uses clause: not this type }
     ASight:= asUnknown;
+    { TImpl.TItem, where TImpl passes TItem on or gives another type that name: the target of its alias decides }
+    for var LAlias: TAlias in AliasesOf(AName) do
+      if (LAlias.Owner <> '') and ((ASite.Qualifier = LAlias.Owner) or ASite.Qualifier.EndsWith(DOT + LAlias.Owner)) and
+        Reaches(ASite, LAlias.FileId, LAlias.IsPrivate) then
+      begin
+        var LFrom: string:= QualifierOf(LAlias.Target);
+        var LSame: Boolean:= SameText(LAlias.Target.Substring(LAlias.Target.LastIndexOf(DOT) + 1).Trim, AName);
+        ASight:= if LSame and (NamesUnit(LFrom, AUnit) or ((AOwner <> '') and ((LFrom = AOwner) or LFrom.EndsWith(DOT + AOwner)))) then asVisible
+          else asInvisible;
+        Exit;
+      end;
+    { another unit of the uses clause: not this type }
     for var LUse: TUse in FactsOf(ASite.FileId).Uses_ do
       if NamesUnit(ASite.Qualifier, LUse.Name) or NamesUnit(LUse.Name, ASite.Qualifier) then ASight:= asInvisible;
   end;
@@ -439,7 +453,8 @@ function TAncestorScope.ByAlias(const ASite: TAncestorSite; const AType: TSymbol
 begin
   for var LAlias: TAlias in AliasesOf(AType.Name) do
   begin
-    if not Reaches(ASite, LAlias.FileId, LAlias.IsPrivate) then Continue;
+    { an alias inside a class has another name outside of it }
+    if (LAlias.Owner <> '') or not Reaches(ASite, LAlias.FileId, LAlias.IsPrivate) then Continue;
     var LQualifier: string:= QualifierOf(LAlias.Target);
     var LName: string:= LAlias.Target.Substring(LAlias.Target.LastIndexOf(DOT) + 1).Trim;
     if not SameText(LName, AType.Name) then
@@ -460,7 +475,7 @@ begin
   { a fragment without a unit of its own: its host is not known here }
   if (LUnit = '') or (FactsOf(ASite.FileId).UnitName = '') then Exit(asUnknown);
   var LOwner: string:= OwnerOf(AType);
-  if ByQualifier(ASite, LUnit, LOwner, Result) then Exit;
+  if ByQualifier(ASite, AType.Name, LUnit, LOwner, Result) then Exit;
   if Reaches(ASite, AType.FileId, SameText(AType.Section, SECTION_IMPLEMENTATION)) then Exit(asVisible);
   { no uses clause reaches the implementation section of another unit }
   if SameText(AType.Section, SECTION_IMPLEMENTATION) then Exit(asInvisible);
@@ -473,13 +488,16 @@ function TAncestorScope.Visible(const ASite: TAncestorSite; const ATypes: TArray
 begin
   Result:= nil;
   AUnknown:= 0;
+  var LUnproven: TArray<TSymbol>:= nil;
   for var LType: TSymbol in ATypes do
-  begin
-    var LSight: TAncestorSight:= SightOf(ASite, LType);
-    if LSight = asInvisible then Continue;
-    if LSight = asUnknown then Inc(AUnknown);
-    Result:= Result + [LType];
-  end;
+    case SightOf(ASite, LType) of
+      asVisible: Result:= Result + [LType];
+      asUnknown: LUnproven:= LUnproven + [LType];
+    end;
+  { a type that is in reach for certain leaves no room for the others }
+  if Result <> nil then Exit;
+  AUnknown:= Length(LUnproven);
+  Result:= LUnproven;
 end;
 
 end.
