@@ -92,6 +92,10 @@ type
   TFontRow = record
     /// <summary>The name as written.</summary>
     Name: string;
+    /// <summary>Where the font comes from, in words: see FontOriginText.</summary>
+    Origin: string;
+    /// <summary>The same as a fixed key: one of FONT_ORIGIN_NAMES.</summary>
+    OriginKey: string;
     /// <summary>True when Windows on this machine has the font.</summary>
     Installed: Boolean;
     /// <summary>The font Windows shows instead of a name it only knows as a substitute; else ''.</summary>
@@ -187,6 +191,7 @@ uses
 , DRagLint.Core.Model
 , DRagLint.FieldRepo.DfmRead
 , DRagLint.Parser.DFM
+, DRagLint.Report.FontOrigin // dl:unit DRagLint.Report.FontOrigin accepted -- the fixed keys of the origins
   ;
 
 const
@@ -600,6 +605,10 @@ begin
     begin
       var Row:= Default(TFontRow);
       Row.Name:= Pair.Key;
+      Row.Origin:= FontOriginText(Pair.Key);
+      var Known: TFontFact;
+      FindFont(Pair.Key, Known);
+      Row.OriginKey:= FONT_ORIGIN_NAMES[Known.Origin];
       Row.PlaceNos:= Pair.Value.ToArray;
       Row.Installed:= not Assigned(pLookup) or pLookup(Pair.Key, Row.Substitute);
       for var Other in ByKey[FontKey(Pair.Key)] do

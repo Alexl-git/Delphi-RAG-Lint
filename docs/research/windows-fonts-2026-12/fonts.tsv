@@ -1,0 +1,694 @@
+name	origin	first_windows	optional_feature	office	licence	vendor	files	source	read
+Abadi	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	abadi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Abadi Extra Light	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	abadiexlt.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Abadi MT	office	unknown	-	yes	unknown	Agfa Monotype Corporation	abadi.ttf;abadiexlt.ttf	https://learn.microsoft.com/en-us/typography/font-list/abadi-mt	2026-12-25
+ADLaM Display	office	unknown	-	cloud	unknown	unknown	ADLaMDisplay-Regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Agency FB	office	unknown	-	cloud	unknown	unknown	Agencyr.ttf;Agencyb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aharoni	optional	before 10	Hebrew Supplemental Fonts	cloud	unknown	Glyph Systems	Ahronbd.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Alasassy Caps	office	unknown	-	cloud	unknown	unknown	AlasassyCaps-Bold.ttf;AlasassyCaps-BoldItalic.ttf;AlasassyCaps-Italic.ttf;AlasassyCaps-Regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aldhabi	optional	before 10	Arabic Script Supplemental Fonts	cloud	unknown	Microsoft Corp.	Aldhabi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Algerian	office	unknown	-	cloud	unknown	URW Type Foundry	Alger.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Almanac MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Almanac.ttf	https://learn.microsoft.com/en-us/typography/font-list/almanac-mt	2026-12-25
+Amasis MT Pro	office	unknown	-	cloud	unknown	unknown	amasismtpro-bold.ttf;amasismtpro-bolditalic.ttf;amasismtpro-italic.ttf;amasismtpro-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Amasis MT Pro Black	office	unknown	-	cloud	unknown	unknown	amasismtpro-black.ttf;amasismtpro-blackitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Amasis MT Pro Light	office	unknown	-	cloud	unknown	unknown	amasismtpro-light.ttf;amasismtpro-lightitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Amasis MT Pro Medium	office	unknown	-	cloud	unknown	unknown	amasismtpro-medium.ttf;amasismtpro-mediumitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+American Uncial	microsoft	unknown	-	-	unknown	URW Type Foundry	Ameriunc.ttf	https://learn.microsoft.com/en-us/typography/font-list/american-uncial	2026-12-25
+Andale Mono	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Andalemo.ttf	https://learn.microsoft.com/en-us/typography/font-list/andale-mono	2026-12-25
+Andalus	optional	before 10	Arabic Script Supplemental Fonts	-	unknown	Glyph Systems, Monotype Corporation	Andlso.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Andy	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Andyb.ttf	https://learn.microsoft.com/en-us/typography/font-list/andy	2026-12-25
+Angsana New	optional	before 10	Thai Supplemental Fonts	cloud	unknown	Microsoft Corp.	Angsana.ttc;angsana_00.ttf;angsana_01.ttf;angsana_02.ttf;angsana_03.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+AngsanaUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	unknown	Angsana.ttc;angsana_04.ttf;angsana_05.ttf;angsana_06.ttf;angsana_07.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Aparajita	optional	before 10	Devanagari Supplemental Fonts	cloud	unknown	MODI	Aparaj.ttf;Aparaji.ttf;Aparajb.ttf;Aparajbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Aptos	office	unknown	-	cloud	unknown	Microsoft Corp.	Aptos.ttf;Aptos-Bold.ttf;Aptos-Bold-Italic.ttf;Aptos-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aptos Black	office	unknown	-	cloud	unknown	Microsoft Corp.	Aptos-Black.ttf;Aptos-Black-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aptos Display	office	unknown	-	cloud	unknown	Microsoft Corp.	Aptos-Display.ttf;Aptos-Display-Bold.ttf;Aptos-Display-Bold-Italic.ttf;Aptos-Display-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aptos ExtraBold	office	unknown	-	cloud	unknown	Microsoft Corp.	Aptos-ExtraBold.ttf;Aptos-ExtraBold-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aptos Light	office	unknown	-	cloud	unknown	Microsoft Corp.	Aptos-Light.ttf;Aptos-Light-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aptos Mono	office	unknown	-	cloud	unknown	Microsoft Corp.	Aptos-Mono.ttf;Aptos-Mono-Bold.ttf;Aptos-Mono-Bold-Italic.ttf;Aptos-Mono-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aptos Narrow	office	unknown	-	cloud	unknown	Microsoft Corp.	Aptos-Narrow.ttf;Aptos-Narrow-Bold.ttf;Aptos-Narrow-Bold-Italic.ttf;Aptos-Narrow-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aptos SemiBold	office	unknown	-	cloud	unknown	Microsoft Corp.	Aptos-SemiBold.ttf;Aptos-SemiBold-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Aptos Serif	office	unknown	-	cloud	unknown	Microsoft Corp.	Aptos-Serif.ttf;Aptos-Serif-Bold.ttf;Aptos-Serif-Bold-Italic.ttf;Aptos-Serif-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Arabic Transparent	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Arabic Typesetting	optional	before 10	Arabic Script Supplemental Fonts	cloud	unknown	Microsoft Corp.	Arabtype.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Arial	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Arial.ttf;Ariali.ttf;Arialbd.ttf;Arialbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Arial Baltic	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Arial Black	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Ariblk.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Arial CE	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Arial CYR	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Arial Greek	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Arial Narrow	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Arialn.ttf;Arialnb.ttf;Arialnbi.ttf;Arialni.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Arial Narrow Special	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Msgeonr1.ttf;Msgeonb1.ttf;Msgeoni1.ttf;Msgeonr2.ttf;Msgeonb2.ttf;Msgeoni2.ttf	https://learn.microsoft.com/en-us/typography/font-list/arial-narrow-special	2026-12-25
+Arial Narrow Special G1	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Msgeonr1.ttf;Msgeonb1.ttf;Msgeoni1.ttf;Msgeonr2.ttf;Msgeonb2.ttf;Msgeoni2.ttf	https://learn.microsoft.com/en-us/typography/font-list/arial-narrow-special	2026-12-25
+Arial Narrow Special G2	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Msgeonr1.ttf;Msgeonb1.ttf;Msgeoni1.ttf;Msgeonr2.ttf;Msgeonb2.ttf;Msgeoni2.ttf	https://learn.microsoft.com/en-us/typography/font-list/arial-narrow-special	2026-12-25
+Arial Nova	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	ArialNova-Light.ttf;ArialNova.ttf;ArialNova-Italic.ttf;ArialNova-Bold.ttf;ArialNova-BoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Arial Nova Cond	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	ArialNovaCond.ttf;ArialNovaCond-Italic.ttf;ArialNovaCond-Bold.ttf;ArialNovaCond-BoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Arial Nova Cond Light	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	ArialNovaCond-Light.ttf;ArialNovaCond-LightItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Arial Nova Light	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	ArialNova-Light.ttf;ArialNova-LightItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Arial Rounded MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Arlrdbd.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Arial Special	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Msgeoar1.ttf;Msgeoab1.ttf;Msgeoax1.ttf;Msgeoai1.ttf;Msgeoar2.ttf;Msgeoab2.ttf;Msgeoax2.ttf;Msgeoai2.ttf	https://learn.microsoft.com/en-us/typography/font-list/arial-special	2026-12-25
+Arial Special G1	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Msgeoar1.ttf;Msgeoab1.ttf;Msgeoax1.ttf;Msgeoai1.ttf;Msgeoar2.ttf;Msgeoab2.ttf;Msgeoax2.ttf;Msgeoai2.ttf	https://learn.microsoft.com/en-us/typography/font-list/arial-special	2026-12-25
+Arial Special G2	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Msgeoar1.ttf;Msgeoab1.ttf;Msgeoax1.ttf;Msgeoai1.ttf;Msgeoar2.ttf;Msgeoab2.ttf;Msgeoax2.ttf;Msgeoai2.ttf	https://learn.microsoft.com/en-us/typography/font-list/arial-special	2026-12-25
+Arial TUR	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Arial Unicode MS	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Arialuni.ttf	https://learn.microsoft.com/en-us/typography/font-list/arial-unicode-ms	2026-12-25
+Augsburger Initials	microsoft	unknown	-	-	unknown	Font Bureau, Inc.	Augsburg.ttf	https://learn.microsoft.com/en-us/typography/font-list/augsburger-initials	2026-12-25
+Avenir Next LT Pro	office	unknown	-	cloud	unknown	Monotype Corporation	AvenirNextLTPro-Regular.ttf;AvenirNextLTPro-Bold.ttf;AvenirNextLTPro-BoldIt.ttf;AvenirNextLTPro-It.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Avenir Next LT Pro Demi	office	unknown	-	cloud	unknown	unknown	avenirnextltpro-demi.ttf;avenirnextltpro-demiit.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Avenir Next LT Pro Light	office	unknown	-	cloud	unknown	Monotype Corporation	AvenirNextLTPro-Light.ttf;AvenirNextLTPro-LightIt.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Baguet Script	office	unknown	-	cloud	unknown	unknown	baguetscript-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bahnschrift	windows-10	10	-	cloud	unknown	Microsoft Corporation	Bahnschrift.ttf;bs-bold.ttf;bs-regular.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Bahnschrift Bold Condensed	windows-10	10	-	cloud	unknown	Microsoft Corporation	bahnschrift-bold-condensed.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift Bold SemiCondensed	windows-10	10	-	cloud	unknown	Microsoft Corporation	bahnschrift-bold-semicondensed.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift Condensed	windows-10	10	-	cloud	unknown	Microsoft Corporation	bs-cond-regular.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift Light	windows-10	10	-	cloud	unknown	Microsoft Corporation	bs-light.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift Light Condensed	windows-10	10	-	cloud	unknown	Microsoft Corporation	bs-cond-light.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift Light SemiCondensed	windows-10	10	-	cloud	unknown	Microsoft Corporation	bs-scond-light.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift SemiBold	windows-10	10	-	cloud	unknown	Microsoft Corporation	bs-semibold.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift SemiBold Condensed	windows-10	10	-	cloud	unknown	Microsoft Corporation	bs-cond-semibold.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift SemiCondensed	windows-10	10	-	cloud	unknown	Microsoft Corporation	bs-scond-regular.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift SemiLight	windows-10	10	-	cloud	unknown	Microsoft Corporation	bahnschrift-semilight.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Bahnschrift SemiLight Condensed	windows-10	10	-	cloud	unknown	Microsoft Corporation	bahnschrift-semilight-condensed.ttf	observed on a Windows 11 PC (style of the variable font bahnschrift.ttf)	2026-12-25
+Baskerville Old Face	office	unknown	-	cloud	unknown	URW Type Foundry	Baskvill.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Batang	optional	before 10	Korean Supplemental Fonts	cloud	unknown	unknown	Batang.ttc;batang_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+BatangChe	optional	before 10	Korean Supplemental Fonts	cloud	unknown	unknown	Batang.ttc;batang_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Bauhaus 93	office	unknown	-	cloud	unknown	URW Type Foundry	bauhaus93.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Beesknees ITC	microsoft	unknown	-	-	unknown	ITC	Beesknee.ttf	https://learn.microsoft.com/en-us/typography/font-list/beesknees-itc	2026-12-25
+Bell MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Bell.ttf;Bellb.ttf;Belli.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bembo	office	unknown	-	yes	unknown	Monotype Corporation	bembo.ttf;bemboi.ttf	https://learn.microsoft.com/en-us/typography/font-list/bembo	2026-12-25
+Berlin Sans FB	office	unknown	-	cloud	unknown	The Font Bureau, Inc.	Brlnsr.ttf;Brlnsb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Berlin Sans FB Demi	office	unknown	-	cloud	unknown	The Font Bureau, Inc.	Brlnsdb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bernard MT Condensed	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Bernhc.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bickley Script	microsoft	unknown	-	-	unknown	unknown	Bicklysc.ttf	https://learn.microsoft.com/en-us/typography/font-list/bickley-script	2026-12-25
+Bierstadt	office	unknown	-	cloud	unknown	unknown	bierstadt_b.ttf;bierstadt_z.ttf;bierstadt_i.ttf;bierstadt.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bierstadt Display	office	unknown	-	cloud	unknown	unknown	bierstadt_db.ttf;bierstadt_d.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Biome	office	unknown	-	cloud	unknown	Monotype Corporation	biome.ttf;biome-italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Biome Light	office	unknown	-	cloud	unknown	Monotype Corporation	biome-light.ttf;biome-lightitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+BIZ UDGothic	optional	10	Japanese Supplemental Fonts	-	unknown	Morisawa Inc.	BIZ-UDGothicR.ttc;BIZ-UDGothicB.ttc	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+BIZ UDMincho Medium	optional	10	Japanese Supplemental Fonts	-	unknown	Morisawa Inc.	BIZ-UDMinchoM.ttc	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+BIZ UDPGothic	optional	10	Japanese Supplemental Fonts	-	unknown	Morisawa Inc.	BIZ-UDGothicR.ttc;BIZ-UDGothicB.ttc	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+BIZ UDPMincho Medium	optional	10	Japanese Supplemental Fonts	-	unknown	Morisawa Inc.	BIZ-UDMinchoM.ttc	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Blackadder ITC	office	unknown	-	cloud	unknown	ITC	Itcblkad.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bodoni MT	office	unknown	-	cloud	unknown	unknown	Bod_R.ttf;Bod_B.ttf;Bod_Bi.ttf;Bod_I.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bodoni MT Black	office	unknown	-	cloud	unknown	unknown	Bod_Blar.ttf;Bod_Blai.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bodoni MT Condensed	office	unknown	-	cloud	unknown	unknown	Bod_Cr.ttf;Bod_Cb.ttf;Bod_Cbi.ttf;Bod_Ci.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bodoni MT Poster Compressed	office	unknown	-	cloud	unknown	unknown	Bod_Pstc.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bon Apetit MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Boa.ttf	https://learn.microsoft.com/en-us/typography/font-list/bon-apetit-mt	2026-12-25
+Book Antiqua	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Bkant.ttf;Antquab.ttf;Antquabi.ttf;Antquai.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bookman Old Style	office	unknown	-	cloud	unknown	unknown	Bookos.ttf;Bookosb.ttf;Bookosbi.ttf;Bookosi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bookshelf Symbol	office	unknown	-	yes	unknown	Microsoft Corp.	Bssym1.ttf;Bssym2.ttf;Bssym3.ttf;Bookshelf Symbol 7.ttf	https://learn.microsoft.com/en-us/typography/font-list/bookshelf-symbol	2026-12-25
+Bookshelf Symbol 1	office	unknown	-	yes	unknown	Microsoft Corp.	Bssym1.ttf;Bssym2.ttf;Bssym3.ttf;Bookshelf Symbol 7.ttf	https://learn.microsoft.com/en-us/typography/font-list/bookshelf-symbol	2026-12-25
+Bookshelf Symbol 2	office	unknown	-	yes	unknown	Microsoft Corp.	Bssym1.ttf;Bssym2.ttf;Bssym3.ttf;Bookshelf Symbol 7.ttf	https://learn.microsoft.com/en-us/typography/font-list/bookshelf-symbol	2026-12-25
+Bookshelf Symbol 3	office	unknown	-	yes	unknown	Microsoft Corp.	Bssym1.ttf;Bssym2.ttf;Bssym3.ttf;Bookshelf Symbol 7.ttf	https://learn.microsoft.com/en-us/typography/font-list/bookshelf-symbol	2026-12-25
+Bookshelf Symbol 7	office	unknown	-	yes	unknown	Microsoft Corp.	Bssym1.ttf;Bssym2.ttf;Bssym3.ttf;Bookshelf Symbol 7.ttf	https://learn.microsoft.com/en-us/typography/font-list/bookshelf-symbol	2026-12-25
+Boucherie Block	office	unknown	-	cloud	unknown	unknown	BoucherieBlock.ttf;BoucherieBlock-Bold.ttf;BoucherieBlock-BoldItalic.ttf;BoucherieBlock-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Bradley Hand ITC	office	unknown	-	cloud	unknown	ITC	Bradhitc.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Braggadocio	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Bragga.ttf	https://learn.microsoft.com/en-us/typography/font-list/braggadocio	2026-12-25
+BriemScript	microsoft	unknown	-	-	unknown	unknown	Briemscr.ttf	https://learn.microsoft.com/en-us/typography/font-list/briemscript	2026-12-25
+Britannic	office	unknown	-	cloud	unknown	URW Type Foundry	Britanic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Broadway	office	unknown	-	cloud	unknown	URW Type Foundry	Broadw.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Browallia New	optional	before 10	Thai Supplemental Fonts	cloud	unknown	Microsoft Corp.	Browalia.ttc;browalia_00.ttf;browalia_01.ttf;browalia_02.ttf;browalia_03.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+BrowalliaUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	MS	Browalia.ttc;browalia_04.ttf;browalia_05.ttf;browalia_06.ttf;browalia_07.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Brush Script MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Brushsci.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Calibri	windows-10	before 10	-	cloud	unknown	Microsoft Corporation	Calibril.ttf;Calibri.ttf;Calibrii.ttf;Calibrib.ttf;Calibriz.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Calibri Light	windows-10	before 10	-	cloud	unknown	Microsoft Corporation	Calibril.ttf;Calibrili.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Californian FB	office	unknown	-	cloud	unknown	The Font Bureau, Inc.	Califr.ttf;Califb.ttf;Califi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Calisto MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Calist.ttf;Calistb.ttf;Calistbi.ttf;Calisti.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Cambria	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Cambria.ttc;Cambriai.ttf;Cambriab.ttf;Cambriaz.ttf;cambria_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Cambria Math	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Cambria.ttc;cambria_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Candara	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Candaral.ttf;Candara.ttf;Candarai.ttf;Candarab.ttf;Candaraz.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Candara Light	windows-10	10	-	yes	unknown	Microsoft Corp.	Candaral.ttf;Candarali.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Cariadings	microsoft	unknown	-	-	unknown	unknown	CariaDng.ttf	https://learn.microsoft.com/en-us/typography/font-list/cariadings	2026-12-25
+Cascadia Code	windows-11	11	-	-	OFL	unknown	CascadiaCode.ttf;CascadiaCode Italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Cascadia Code ExtraLight	windows-11	11	-	-	OFL	unknown	CascadiaCode.ttf;CascadiaCode Italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Cascadia Code Light	windows-11	11	-	-	OFL	unknown	CascadiaCode.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Cascadia Code SemiBold	windows-11	11	-	-	OFL	unknown	CascadiaCode Italic.ttf;CascadiaCode.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Cascadia Code SemiLight	windows-11	11	-	-	OFL	unknown	CascadiaCode Italic.ttf;CascadiaCode.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Cascadia Mono	windows-11	11	-	-	OFL	unknown	CascadiaMono.ttf;CascadiaMono Italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Cascadia Mono ExtraLight	windows-11	11	-	-	OFL	unknown	CascadiaMono.ttf;CascadiaMono Italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Cascadia Mono Light	windows-11	11	-	-	OFL	unknown	CascadiaMono.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Cascadia Mono SemiBold	windows-11	11	-	-	OFL	unknown	CascadiaMono Italic.ttf;CascadiaMono.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Cascadia Mono SemiLight	windows-11	11	-	-	OFL	unknown	CascadiaMono Italic.ttf;CascadiaMono.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Castellar	office	unknown	-	cloud	unknown	Monotype	Castelar.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Cavolini	office	unknown	-	cloud	unknown	Monotype Corporation	cavolini.ttf;cavolini-bold.ttf;cavolini-bolditalic.ttf;cavolini-italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Centaur	office	unknown	-	yes	unknown	unknown	Centaur.ttf	https://learn.microsoft.com/en-us/typography/font-list/centaur	2026-12-25
+Century	office	unknown	-	cloud	unknown	unknown	Century.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Century Gothic	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Gothic.ttf;Gothicb.ttf;Gothicbi.ttf;Gothici.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Century Schoolbook	office	unknown	-	cloud	unknown	unknown	Censcbk.ttf;Schlbkb.ttf;Schlbkbi.ttf;Schlbki.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Chamberi Super Display	office	unknown	-	cloud	unknown	unknown	chamberisuperdisplay-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Chiller	office	unknown	-	cloud	unknown	ITC Corporation	Chiller.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Cochocib Script Latin Pro	office	unknown	-	cloud	unknown	unknown	cochocibscriptlatinpro.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Colonna MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Colonna.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Comic Sans MS	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Comic.ttf;Comici.ttf;Comicbd.ttf;Comicz.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Congenial	office	unknown	-	cloud	unknown	unknown	congenial-bold.ttf;congenial-bolditalic.ttf;congenial-italic.ttf;congenial-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Congenial Black	office	unknown	-	cloud	unknown	unknown	congenial-black.ttf;congenial-blackitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Congenial Light	office	unknown	-	cloud	unknown	unknown	congenial-light.ttf;congenial-lightitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Congenial SemiBold	office	unknown	-	cloud	unknown	unknown	congenial-semibold.ttf;congenial-semibolditalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Congenial UltraLight	office	unknown	-	cloud	unknown	unknown	congenial-ultralight.ttf;congenial-ultralightitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Consolas	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Consola.ttf;Consolai.ttf;Consolab.ttf;Consolaz.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Constantia	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Constan.ttf;Constani.ttf;Constanb.ttf;Constanz.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Contemporary Brush	microsoft	unknown	-	-	unknown	The Font Company	Conbrsh.ttf;Conbrshb.ttf	https://learn.microsoft.com/en-us/typography/font-list/contemporary-brush	2026-12-25
+Cooper Black	office	unknown	-	cloud	unknown	URW Type Foundry	Coopbl.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Copperplate Gothic	office	unknown	-	cloud	unknown	unknown	Coprgtb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Copperplate Gothic Light	office	unknown	-	cloud	unknown	unknown	Coprgtl.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Corbel	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Corbell.ttf;Corbel.ttf;Corbeli.ttf;Corbelb.ttf;Corbelz.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Corbel Light	windows-10	10	-	yes	unknown	Microsoft Corp.	Corbell.ttf;Corbelli.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Cordia New	optional	before 10	Thai Supplemental Fonts	cloud	unknown	Microsoft Corp.	Cordia.ttc;cordia_00.ttf;cordia_01.ttf;cordia_02.ttf;cordia_03.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+CordiaUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	unknown	Cordia.ttc;cordia_04.ttf;cordia_05.ttf;cordia_06.ttf;cordia_07.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Courier	system	before 10	-	-	unknown	unknown	coure.fon;courf.fon	observed on a Windows 11 PC	2026-12-25
+Courier New	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Cour.ttf;Couri.ttf;Courbd.ttf;Courbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Courier New Baltic	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Courier New CE	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Courier New CYR	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Courier New Greek	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Courier New TUR	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Curlz MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Curlz___.ttf	https://learn.microsoft.com/en-us/typography/font-list/curlz-mt	2026-12-25
+Dante	office	unknown	-	yes	unknown	Monotype Corporation	dante.ttf	https://learn.microsoft.com/en-us/typography/font-list/dante	2026-12-25
+DaunPenh	optional	before 10	Khmer Supplemental Fonts	cloud	unknown	Microsoft Corp.	Daunpenh.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+David	optional	before 10	Hebrew Supplemental Fonts	cloud	unknown	Glyph Systems	David.ttf;Davidbd.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Daytona	office	unknown	-	cloud	unknown	Monotype Corporation	daytona-regular.ttf;daytona-bold.ttf;daytona-bolditalic.ttf;daytona-italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Daytona Condensed	office	unknown	-	cloud	unknown	unknown	daytona-cond.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Daytona Condensed Light	office	unknown	-	cloud	unknown	unknown	daytona-condlight.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Daytona Light	office	unknown	-	cloud	unknown	unknown	daytona-light.ttf;daytona-lightitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Daytona Pro Condensed	office	unknown	-	yes	unknown	Monotype Corporation	daytona.ttf;daytonabold.ttf;daytonabolditalic.ttf;daytonaitalic.ttf;daytonapro-cond.ttf;daytonapro-condlight.ttf;daytonapro-light.ttf;daytonapro-lightitalic.ttf	https://learn.microsoft.com/en-us/typography/font-list/daytona	2026-12-25
+Daytona Pro Condensed Light	office	unknown	-	yes	unknown	Monotype Corporation	daytona.ttf;daytonabold.ttf;daytonabolditalic.ttf;daytonaitalic.ttf;daytonapro-cond.ttf;daytonapro-condlight.ttf;daytonapro-light.ttf;daytonapro-lightitalic.ttf	https://learn.microsoft.com/en-us/typography/font-list/daytona	2026-12-25
+Daytona Pro Light	office	unknown	-	yes	unknown	Monotype Corporation	daytona.ttf;daytonabold.ttf;daytonabolditalic.ttf;daytonaitalic.ttf;daytonapro-cond.ttf;daytonapro-condlight.ttf;daytonapro-light.ttf;daytonapro-lightitalic.ttf	https://learn.microsoft.com/en-us/typography/font-list/daytona	2026-12-25
+Default	system	-	-	-	unknown	unknown	-	RTL source Vcl.Graphics: the name Default stands for the default font of the VCL	2026-12-25
+DengXian	optional	10	Chinese (Simplified) Supplemental Fonts	cloud	unknown	unknown	Dengl.ttf;Deng.ttf;Dengb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+DengXian Light	optional	10	Chinese (Simplified) Supplemental Fonts	cloud	unknown	unknown	Dengl.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Desdemona	microsoft	unknown	-	-	unknown	The Font Bureau, Inc.	Desdemon.ttf	https://learn.microsoft.com/en-us/typography/font-list/desdemona	2026-12-25
+DFKai-SB	optional	before 10	Chinese (Traditional) Supplemental Fonts	-	unknown	DYNA	Kaiu.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+DilleniaUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	MS	Upcdl.ttf;Upcdi.ttf;Upcdb.ttf;Upcdbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Directions MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Direct.ttf	https://learn.microsoft.com/en-us/typography/font-list/directions-mt	2026-12-25
+DokChampa	optional	before 10	Lao Supplemental Fonts	cloud	unknown	Microsoft Corp.	Dokchamp.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Dotum	optional	before 10	Korean Supplemental Fonts	cloud	unknown	HanYang System	Gulim.ttc;gulim_02.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+DotumChe	optional	before 10	Korean Supplemental Fonts	cloud	unknown	HanYang System	Gulim.ttc;gulim_03.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Dreaming Outloud Pro	office	unknown	-	cloud	unknown	unknown	do-pro-slanted.ttf;do-pro-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Dreaming Outloud Script Pro	office	unknown	-	cloud	unknown	unknown	doscript-pro-slanted.ttf;doscript-pro-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Dubai	office	unknown	-	cloud	unknown	unknown	Dubai-Bold.ttf;Dubai-BoldItalic.ttf;Dubai-Italic.ttf;Dubai-Regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Dubai Light	office	unknown	-	cloud	unknown	unknown	Dubai-Light.ttf;Dubai-LightItalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Dubai Medium	office	unknown	-	cloud	unknown	unknown	Dubai-Medium.ttf;Dubai-MediumItalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Ebrima	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Ebrima.ttf;Ebrimabd.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Eckmann	microsoft	unknown	-	-	unknown	unknown	Eckmann.ttf	https://learn.microsoft.com/en-us/typography/font-list/eckmann	2026-12-25
+Edda	microsoft	unknown	-	-	unknown	The Font Bureau, Inc.	Edda.ttf	https://learn.microsoft.com/en-us/typography/font-list/edda	2026-12-25
+Edwardian Script ITC	office	unknown	-	cloud	unknown	ITC	Itcedscr.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Elephant	microsoft	unknown	-	-	unknown	unknown	Elephnt.ttf;Elephnti.ttf	https://learn.microsoft.com/en-us/typography/font-list/elephant	2026-12-25
+Elephant Pro	office	unknown	-	cloud	unknown	unknown	elephantproitalic.ttf;elephantpro.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Engravers MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Engr.ttf;Engrb.ttf	https://learn.microsoft.com/en-us/typography/font-list/engravers-mt	2026-12-25
+Enviro	microsoft	unknown	-	-	unknown	ITC Corporation	Enviro.ttf	https://learn.microsoft.com/en-us/typography/font-list/enviro	2026-12-25
+Eras Bold ITC	office	unknown	-	cloud	unknown	ITC	Erasbd.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Eras Demi ITC	office	unknown	-	cloud	unknown	ITC	Erasdemi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Eras ITC	office	unknown	-	yes	unknown	ITC	Erasbd.ttf;Erasdemi.ttf;Eraslght.ttf;Erasmd.ttf;Erasult.ttf	https://learn.microsoft.com/en-us/typography/font-list/eras-itc	2026-12-25
+Eras Light ITC	office	unknown	-	cloud	unknown	ITC	Eraslght.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Eras Medium ITC	office	unknown	-	cloud	unknown	ITC	Erasmd.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Eras Ultra ITC	office	unknown	-	yes	unknown	ITC	Erasbd.ttf;Erasdemi.ttf;Eraslght.ttf;Erasmd.ttf;Erasult.ttf	https://learn.microsoft.com/en-us/typography/font-list/eras-itc	2026-12-25
+Estrangelo Edessa	optional	before 10	Syriac Supplemental Fonts	-	unknown	Syriac Computing Institute	Estre.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+EucrosiaUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	MS	Upcel.ttf;Upcei.ttf;Upceb.ttf;Upcebi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Euphemia	optional	before 10	Canadian Aboriginal Syllabics Supplemental Fonts	cloud	unknown	Tiro Typeworks	Euphemia.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Eurostile	microsoft	unknown	-	-	unknown	URW Type Foundry	Eurosti.ttf;Eurostib.ttf	https://learn.microsoft.com/en-us/typography/font-list/eurostile	2026-12-25
+Fairwater Script	office	unknown	-	cloud	unknown	unknown	fairwaterscript-bold.ttf;fairwaterscript-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Fairwater Script Light	office	unknown	-	cloud	unknown	unknown	fairwaterscript-light.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+FangSong	optional	before 10	Chinese (Simplified) Supplemental Fonts	cloud	unknown	unknown	Simfang.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Fave Script Bold Pro	office	unknown	-	cloud	unknown	unknown	fave-scriptboldpro.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Felix Titling	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Felixti.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Fine Hand	microsoft	unknown	-	-	unknown	unknown	Finehand.ttf	https://learn.microsoft.com/en-us/typography/font-list/fine-hand	2026-12-25
+Fixed Miriam Transparent	microsoft	unknown	-	-	unknown	Glyph Systems	Mriamfx.ttf	https://learn.microsoft.com/en-us/typography/font-list/fixed-miriam-transparent	2026-12-25
+Fixedsys	system	before 10	-	-	unknown	unknown	vgafix.fon	observed on a Windows 11 PC	2026-12-25
+Flexure	microsoft	unknown	-	-	unknown	unknown	Flexure.ttf	https://learn.microsoft.com/en-us/typography/font-list/flexure	2026-12-25
+Footlight MT	office	unknown	-	yes	unknown	Agfa Monotype Corporation	Ftltlt.ttf	https://learn.microsoft.com/en-us/typography/font-list/footlight-mt	2026-12-25
+Footlight MT Light	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Ftltlt.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Forte	office	unknown	-	cloud	unknown	Monotype	Forte.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Forte Forward	office	unknown	-	cloud	unknown	unknown	ForteForward-Regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Franklin Gothic	office	unknown	-	yes	unknown	ITC	Frabk.ttf;Frabkit.ttf;Fradm.ttf;Fradmcn.ttf;Fradmit.ttf;Frahv.ttf;Frahvit.ttf;Framd.ttf;Framdcn.ttf;Framdit.ttf	https://learn.microsoft.com/en-us/typography/font-list/franklin-gothic	2026-12-25
+Franklin Gothic Book	office	unknown	-	cloud	unknown	ITC	Frabk.ttf;Frabkit.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Franklin Gothic Demi	office	unknown	-	cloud	unknown	ITC	Fradm.ttf;Fradmit.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Franklin Gothic Demi Cond	office	unknown	-	cloud	unknown	ITC	Fradmcn.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Franklin Gothic Heavy	office	unknown	-	cloud	unknown	ITC	Frahv.ttf;Frahvit.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Franklin Gothic Medium	windows-10	before 10	-	cloud	unknown	ITC	Framd.ttf;Framdit.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Franklin Gothic Medium Cond	windows-10	before 10	-	cloud	unknown	ITC	Framdcn.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+FrankRuehl	optional	before 10	Hebrew Supplemental Fonts	cloud	unknown	Glyph Systems	Frank.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+FreesiaUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	MS	Upcfl.ttf;Upcfi.ttf;Upcfb.ttf;Upcfbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Freestyle Script	office	unknown	-	cloud	unknown	ITC Corporation	Freescpt.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+French Script MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	frscript.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Futura	microsoft	unknown	-	-	unknown	URW Type Foundry	Futurab.ttf;Futura.ttf;Futurao.ttf	https://learn.microsoft.com/en-us/typography/font-list/futura	2026-12-25
+Futura Medium	microsoft	unknown	-	-	unknown	URW Type Foundry	Futurab.ttf;Futura.ttf;Futurao.ttf	https://learn.microsoft.com/en-us/typography/font-list/futura	2026-12-25
+Gabriola	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Gabriola.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gadugi	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Gadugi.ttf;Gadugib.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Garamond	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Gara.ttf;Garabd.ttf;Garait.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Garamond MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Garamt.ttf;Garai.ttf	https://learn.microsoft.com/en-us/typography/font-list/garamond-mt	2026-12-25
+Gautami	optional	before 10	Telugu Supplemental Fonts	cloud	unknown	Microsoft Corp.	Gautami.ttf;Gautamib.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Georgia.ttf;Georgiai.ttf;Georgiab.ttf;Georgiaz.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia Pro	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GeorgiaPro-Light.ttf;GeorgiaPro-Regular.ttf;GeorgiaPro-Italic.ttf;GeorgiaPro-Bold.ttf;GeorgiaPro-BoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia Pro Black	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GeorgiaPro-Black.ttf;GeorgiaPro-BlackItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia Pro Cond	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GeorgiaPro-CondRegular.ttf;GeorgiaPro-CondItalic.ttf;GeorgiaPro-CondBold.ttf;GeorgiaPro-CondBoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia Pro Cond Black	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GeorgiaPro-CondBlack.ttf;GeorgiaPro-CondBlackItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia Pro Cond Light	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GeorgiaPro-CondLight.ttf;GeorgiaPro-CondLightItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia Pro Cond Semibold	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GeorgiaPro-CondSemiBold.ttf;GeorgiaPro-CondSemiBoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia Pro Light	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GeorgiaPro-Light.ttf;GeorgiaPro-LightItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia Pro Semibold	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GeorgiaPro-SemiBold.ttf;GeorgiaPro-SemiBoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Georgia Ref	microsoft	unknown	-	-	unknown	Microsoft Corp.	Grgaref.ttf	https://learn.microsoft.com/en-us/typography/font-list/georgia-ref	2026-12-25
+Gigi	office	unknown	-	cloud	unknown	ITC Corporation	Gigi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Gill Sans MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Gil_____.ttf;Gilb____.ttf;Gilbi___.ttf;Gili____.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Gill Sans MT Condensed	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Gilc____.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Gill Sans MT Ext Condensed	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Gilc____.ttf;Gilcb___.ttf;Glsnecb.ttf	https://learn.microsoft.com/en-us/typography/font-list/gill-sans-mt-condensed	2026-12-25
+Gill Sans Nova	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GillSansLightNova.ttf;GillSansNova.ttf;GillSansItNova.ttf;GillSansBoNova.ttf;GillSansBoItNova.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gill Sans Nova Cond	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GillSansCondNova.ttf;GillSansCondItNova.ttf;GillSansCondBoNova.ttf;GillSansCondBoItNova.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gill Sans Nova Cond Lt	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GillSansCondLightNova.ttf;GillSansCondLightItNova.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gill Sans Nova Cond Ultra	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GillSansCondUltraBoNova.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gill Sans Nova Cond XBd	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GillSansCondExtraNova.ttf;GillSansCondExtraItNova.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gill Sans Nova Light	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GillSansLightNova.ttf;GillSansLightItNova.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gill Sans Nova Ultra	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	GillSansUltraBoNova.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gill Sans Ultra	office	unknown	-	yes	unknown	Agfa Monotype Corporation	Gil_____.ttf;Gilb____.ttf;Gilbi___.ttf;Gili____.ttf;Gilsanub.ttf;Gillubcd.ttf	https://learn.microsoft.com/en-us/typography/font-list/gill-sans-mt	2026-12-25
+Gill Sans Ultra Bold Condensed	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Gillubcd.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Gisha	optional	before 10	Hebrew Supplemental Fonts	cloud	unknown	MS	Gisha.ttf;Gishabd.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gloucester	office	unknown	-	yes	unknown	Agfa Monotype Corporation	Glecb.ttf	https://learn.microsoft.com/en-us/typography/font-list/gloucester	2026-12-25
+Gloucester MT Extra Condensed	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Glecb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Goudy Old Style	office	unknown	-	cloud	unknown	URW Type Foundry	Goudos.ttf;Goudosb.ttf;Goudosi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Goudy Stout	microsoft	unknown	-	-	unknown	Microsoft Corp.	Goudysto.ttf	https://learn.microsoft.com/en-us/typography/font-list/goudy-stout	2026-12-25
+Goudy Type	office	unknown	-	cloud	unknown	unknown	goudytype-regular.ttf;goudytype-bold.ttf;goudytype-bolditalic.ttf;goudytype-italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Gradl	microsoft	unknown	-	-	unknown	Font Bureau, Inc.	Gradl.ttf	https://learn.microsoft.com/en-us/typography/font-list/gradl	2026-12-25
+Grandview	office	unknown	-	cloud	unknown	unknown	grandview_b.ttf;grandview_z.ttf;grandview_i.ttf;grandview.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Grandview Display	office	unknown	-	cloud	unknown	unknown	grandview_d.ttf;grandview_di.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Grotesque	office	unknown	-	cloud	unknown	Rene Bieder	grotesque.ttf;grotesqueb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Grotesque Light	office	unknown	-	cloud	unknown	Rene Bieder	grotesquel.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Gulim	optional	before 10	Korean Supplemental Fonts	cloud	unknown	unknown	Gulim.ttc;gulim_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+GulimChe	optional	before 10	Korean Supplemental Fonts	cloud	unknown	unknown	Gulim.ttc;gulim_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Gungsuh	optional	before 10	Korean Supplemental Fonts	cloud	unknown	HanYang System	Batang.ttc;batang_02.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+GungsuhChe	optional	before 10	Korean Supplemental Fonts	cloud	unknown	HanYang System	Batang.ttc;batang_03.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Hadassah Friedlaender	office	unknown	-	cloud	unknown	Yanek Iontef	hadasah.ttf;hadasahb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Haettenschweiler	microsoft	unknown	-	-	unknown	unknown	Hatten.ttf	https://learn.microsoft.com/en-us/typography/font-list/haettenschweiler	2026-12-25
+Harlow Solid	office	unknown	-	cloud	unknown	unknown	harlowsi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Harrington	office	unknown	-	cloud	unknown	The Font Bureau, Inc.	Harngton.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Helv	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Helvetica	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+HGGothicE	office	unknown	-	cloud	unknown	RICOH Co.,Ltd.	HGRGE_00.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+HGMaruGothicMPRO	office	unknown	-	cloud	unknown	unknown	hgrmp.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+HGMinchoE	office	unknown	-	cloud	unknown	RICOH Co.,Ltd.	hgrme_00.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+HGPGothicE	office	unknown	-	cloud	unknown	RICOH Co.,Ltd.	hgrme_01.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+HGPMinchoE	office	unknown	-	cloud	unknown	RICOH Co.,Ltd.	hgrme_02.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+HGPSoeiKakugothicUB	office	unknown	-	cloud	unknown	RICOH Co.,Ltd.	hgrsgu_01.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+HGSGothicE	office	unknown	-	cloud	unknown	RICOH Co.,Ltd.	hgrge_02.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+HGSMinchoE	office	unknown	-	cloud	unknown	RICOH Co.,Ltd.	hgrme_02.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+HGSoeiKakugothicUB	office	unknown	-	cloud	unknown	RICOH Co.,Ltd.	hgrsgu_00.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+HGSSoeiKakugothicUB	office	unknown	-	cloud	unknown	RICOH Co.,Ltd.	hgrsgu_02.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+High Tower Text	office	unknown	-	cloud	unknown	The Font Bureau, Inc.	Htowert.ttf;Htowerti.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Holidays MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Ho.ttf	https://learn.microsoft.com/en-us/typography/font-list/holidays-mt	2026-12-25
+HoloLens MDL2 Assets	windows-10	10	-	-	unknown	Microsoft Corporation	Holomdl2.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Impact	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Impact.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Imprint MT Shadow	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Imprisha.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Informal Roman	office	unknown	-	cloud	unknown	ITC Corporation	infroman.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Ink Free	windows-10	10	-	cloud	unknown	Monotype Imaging Inc.	Inkfree.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+IrisUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	MS	Upcil.ttf;Upcii.ttf;Upcib.ttf;Upcibi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Iskoola Pota	optional	before 10	Sinhala Supplemental Fonts	cloud	unknown	Microsoft Corp.	Iskpota.ttf;Iskpotab.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+JasmineUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	MS	Upcjl.ttf;Upcji.ttf;Upcjb.ttf;Upcjbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Javanese Text	windows-10	before 10	-	cloud	unknown	Tiro Typeworks Ltd., for Microsoft Corporation.	Javatext.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Jokerman	office	unknown	-	cloud	unknown	ITC Corporation	Jokerman.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Juice ITC	office	unknown	-	cloud	unknown	ITC	Juice___.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Jumble	office	unknown	-	cloud	unknown	unknown	jumble.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+KaiTi	optional	before 10	Chinese (Simplified) Supplemental Fonts	cloud	unknown	ZYEC	Simkai.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Kalinga	optional	before 10	Odia Supplemental Fonts	cloud	unknown	MS	Kalinga.ttf;Kalingab.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Kartika	optional	before 10	Malayalam Supplemental Fonts	cloud	unknown	Microsoft Corp.	Kartika.ttf;Kartikab.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Kermit	office	unknown	-	cloud	unknown	unknown	Kermit.ttf;Kermit-Bold.ttf;Kermit-Bold-Italic.ttf;Kermit-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Keystrokes MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Key.ttf	https://learn.microsoft.com/en-us/typography/font-list/keystrokes-mt	2026-12-25
+Khmer UI	optional	before 10	Khmer Supplemental Fonts	cloud	unknown	Microsoft Corp.	KhmerUI.ttf;KhmerUIB.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Kigelia	office	unknown	-	cloud	unknown	Jamra Patel	kigelia-bold.ttf;kigelia-bolditalic.ttf;kigelia-italic.ttf;kigelia-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Kigelia Arabic	office	unknown	-	cloud	unknown	Jamra Patel	kigeliaarabic-bold.ttf;kigeliaarabic-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Kigelia Arabic Light	office	unknown	-	cloud	unknown	Jamra Patel	kigeliaarabic-light.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Kigelia Light	office	unknown	-	cloud	unknown	Jamra Patel	kigelia-light.ttf;kigelia-lightitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Kino MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Kino.ttf	https://learn.microsoft.com/en-us/typography/font-list/kino-mt	2026-12-25
+KodchiangUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	MS	Upckl.ttf;Upcki.ttf;Upckb.ttf;Upckbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Kokila	optional	before 10	Devanagari Supplemental Fonts	cloud	unknown	MODI	Kokila.ttf;Kokilai.ttf;Kokilab.ttf;Kokilabi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Kristen ITC	office	unknown	-	cloud	unknown	ITC	Itckrist.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Kunstler Script	office	unknown	-	cloud	unknown	URW Type Foundry	Kunstler.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lao UI	optional	before 10	Lao Supplemental Fonts	cloud	unknown	Microsoft Corp.	Laoui.ttf;Laouib.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Latha	optional	before 10	Tamil Supplemental Fonts	cloud	unknown	Microsoft Corp.	Latha.ttf;Lathab.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+LCD	microsoft	unknown	-	-	unknown	ITC Corporation	Lcd.ttf	https://learn.microsoft.com/en-us/typography/font-list/lcd	2026-12-25
+Leelawadee	optional	before 10	Thai Supplemental Fonts	cloud	unknown	1ASC	Leelawad.ttf;Leelawdb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Leelawadee UI	windows-10	before 10	-	cloud	unknown	MS	Leelawui.ttf;Leelauib.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Leelawadee UI Semilight	windows-10	before 10	-	cloud	unknown	MS	Leeluisl.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Levenim MT	optional	before 10	Hebrew Supplemental Fonts	cloud	unknown	Agfa Monotype Corporation	Lvnm.ttf;Lvnmbd.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+LilyUPC	optional	before 10	Thai Supplemental Fonts	cloud	unknown	MS	Upcll.ttf;Upcli.ttf;Upclb.ttf;Upclbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Lucida Blackletter	microsoft	unknown	-	-	unknown	Bigelow & Holmes Inc.	Lblack.ttf	https://learn.microsoft.com/en-us/typography/font-list/lucida-blackletter	2026-12-25
+Lucida Bright	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Lbrite.ttf;Lbritei.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Bright Demibold	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Lbrited.ttf;Lbritedi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Bright Math	microsoft	unknown	-	-	unknown	Bigelow & Holmes Inc.	Lmath2.ttf;Lmath3.ttf;Lmath1.ttf	https://learn.microsoft.com/en-us/typography/font-list/lucida-bright-math	2026-12-25
+Lucida Bright Math Extension	microsoft	unknown	-	-	unknown	Bigelow & Holmes Inc.	Lmath2.ttf;Lmath3.ttf;Lmath1.ttf	https://learn.microsoft.com/en-us/typography/font-list/lucida-bright-math	2026-12-25
+Lucida Bright Math Symbol	microsoft	unknown	-	-	unknown	Bigelow & Holmes Inc.	Lmath2.ttf;Lmath3.ttf;Lmath1.ttf	https://learn.microsoft.com/en-us/typography/font-list/lucida-bright-math	2026-12-25
+Lucida Calligraphy	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Lcallig.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Console	windows-10	before 10	-	-	unknown	Bigelow & Holmes	Lucon.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Lucida Fax	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Lfaxi.ttf;Lfax.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Fax Demibold	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Lfaxd.ttf;Lfaxdi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Handwriting	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Lhandw.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Sans	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Lsansi.ttf;Lsans.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Sans Demibold	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Lsansdi.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Sans Demibold Roman	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Lsansd.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Sans Typewriter	office	unknown	-	cloud	unknown	Bigelow & Holmes Inc.	Ltypeb.ttf;Ltypebo.ttf;Ltypeo.ttf;Ltype.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Lucida Sans Unicode	windows-10	before 10	-	cloud	unknown	Bigelow & Holmes	L_10646.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Magneto	office	unknown	-	cloud	unknown	The Font Bureau, Inc.	Magnetob.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Maiandra GD	office	unknown	-	cloud	unknown	unknown	Maian.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Maiandra GD Demi	office	unknown	-	yes	unknown	unknown	Maian.ttf;Maiandb.ttf;Maiandit.ttf	https://learn.microsoft.com/en-us/typography/font-list/maiandra-gd	2026-12-25
+Malgun Gothic	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Malgun.ttf;Malgunbd.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Malgun Gothic Semilight	windows-10	10	-	cloud	unknown	Microsoft Corp.	Malgunsl.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Mangal	optional	before 10	Devanagari Supplemental Fonts	cloud	unknown	Microsoft Corporation	Mangal.ttf;MangalB.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Mangal Pro	office	unknown	-	cloud	unknown	unknown	mangalpro-bold.ttf;mangalpro-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Map Symbols	microsoft	unknown	-	-	unknown	unknown	Mapsym.ttf	https://learn.microsoft.com/en-us/typography/font-list/map-symbols	2026-12-25
+Marlett	windows-10	before 10	-	yes	unknown	Microsoft Corp.	Marlett.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Matisse ITC	microsoft	unknown	-	-	unknown	ITC	Matisse_.ttf	https://learn.microsoft.com/en-us/typography/font-list/matisse-itc	2026-12-25
+Matura MT Script Capitals	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Maturasc.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+McZee	microsoft	unknown	-	-	unknown	unknown	Mczee.ttf	https://learn.microsoft.com/en-us/typography/font-list/mczee	2026-12-25
+Mead	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Meadbold.ttf	https://learn.microsoft.com/en-us/typography/font-list/mead-bold	2026-12-25
+Meiryo	optional	before 10	Japanese Supplemental Fonts	cloud	unknown	Microsoft Corp.	Meiryo.ttc;Meiryob.ttc;meiryo_00.ttf;meiryob_00.ttf;meiryob_01.ttf;meiryo_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Meiryo UI	optional	before 10	Japanese Supplemental Fonts	cloud	unknown	Microsoft Corp.	Meiryo.ttc;Meiryob.ttc;meiryo_02.ttf;meiryob_02.ttf;meiryob_03.ttf;meiryo_03.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Mercurius Script MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Merscrb.ttf	https://learn.microsoft.com/en-us/typography/font-list/mercurius-script-mt-bold	2026-12-25
+Michelangelus	microsoft	unknown	-	-	unknown	Studiogusto(R)	michelangelus-regular.ttf;michelangelus-bold.ttf;michelangelus-bolditalic.ttf;michelangelus-italic.ttf	https://learn.microsoft.com/en-us/typography/font-list/michelangelus	2026-12-25
+Microsoft GothicNeo	office	unknown	-	cloud	unknown	Sandoll Corporation	msgothicneo.ttf;msgothicneobold.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Microsoft GothicNeo Light	office	unknown	-	cloud	unknown	Sandoll Corporation	MSGothicNeoLight.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Microsoft Himalaya	windows-10	before 10	-	cloud	unknown	unknown	Himalaya.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft JhengHei	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msjhl.ttc;Msjh.ttc;MSJHBD.ttc;msjh_00.ttf;msjhbd_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft JhengHei Light	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msjhl.ttc;msjhl_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft JhengHei UI	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msjh.ttc;MSJHBD.ttc;msjh_01.ttf;msjhbd_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft JhengHei UI Light	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msjhl.ttc;msjhl_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft New Tai Lue	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Ntailu.ttf;Ntailub.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft PhagsPa	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Phagspa.ttf;PhagsPaB.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft Sans Serif	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Micross.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft Tai Le	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Taile.ttf;TaiLeb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft Uighur	optional	before 10	Arabic Script Supplemental Fonts	cloud	unknown	SKKL	Msuighur.ttf;MSUighub.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft YaHei	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msyhl.ttc;Msyh.ttc;Msyhbd.ttc;msyh_00.ttf;msyhbd_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft YaHei Light	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msyhl.ttc;msyhl_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft YaHei UI	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msyh.ttc;Msyhbd.ttc;msyh_01.ttf;msyhbd_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft YaHei UI Light	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msyhl.ttc;msyhl_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Microsoft Yi Baiti	windows-10	before 10	-	cloud	unknown	MS	Msyi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MingLiU	optional	before 10	Chinese (Traditional) Supplemental Fonts	cloud	unknown	DynaLab	Mingliu.ttc;mingliu_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MingLiU-ExtB	windows-10	before 10	-	cloud	unknown	DynaLab	Mingliub.ttc;mingliub_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MingLiU_HKSCS	optional	before 10	Chinese (Traditional) Supplemental Fonts	cloud	unknown	DynaLab	Mingliu.ttc;mingliu_02.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MingLiU_HKSCS-ExtB	windows-10	before 10	-	cloud	unknown	DynaLab	Mingliub.ttc;mingliub_02.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MingLiU_MSCS	office	unknown	-	cloud	unknown	unknown	mingliu_03.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+MingLiU_MSCS-ExtB	office	unknown	-	cloud	unknown	unknown	mingliub_03.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Minion Web	microsoft	unknown	-	-	unknown	Adobe	Minionw.ttf	https://learn.microsoft.com/en-us/typography/font-list/minion-web	2026-12-25
+Miriam	optional	before 10	Hebrew Supplemental Fonts	cloud	unknown	Glyph Systems	Mriam.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Miriam Fixed	optional	before 10	Hebrew Supplemental Fonts	cloud	unknown	Glyph Systems	Mriamc.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Mistral	office	unknown	-	cloud	unknown	URW Type Foundry	Mistral.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Modern	system	before 10	-	-	unknown	unknown	modern.fon	observed on a Windows 11 PC	2026-12-25
+Modern Love	office	unknown	-	cloud	unknown	Resistenza	modernlove-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Modern Love Caps	office	unknown	-	cloud	unknown	Resistenza	modernlove-caps.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Modern Love Grunge	office	unknown	-	cloud	unknown	Resistenza	modernlove-grunge.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Modern No. 20	office	unknown	-	cloud	unknown	unknown	Mod20.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Mongolian Baiti	windows-10	before 10	-	cloud	unknown	MS	Monbaiti.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Monotype Corsiva	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	mtcorsva.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Monotype Sorts	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Mtsorts.ttf;Mtsorts2.ttf	https://learn.microsoft.com/en-us/typography/font-list/monotype-sorts	2026-12-25
+Monotype Sorts 2	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Mtsorts.ttf;Mtsorts2.ttf	https://learn.microsoft.com/en-us/typography/font-list/monotype-sorts	2026-12-25
+Monotype.com	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Monotype.ttf	https://learn.microsoft.com/en-us/typography/font-list/monotype.com	2026-12-25
+MoolBoran	optional	before 10	Khmer Supplemental Fonts	cloud	unknown	Microsoft Corp.	Moolbor.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Mr Gabe	office	unknown	-	cloud	unknown	unknown	MrGabe-Regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+MS Gothic	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msgothic.ttc;msgothic_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MS LineDraw	microsoft	unknown	-	-	unknown	Microsoft Corp.	Linedraw.ttf	https://learn.microsoft.com/en-us/typography/font-list/ms-linedraw	2026-12-25
+MS Mincho	optional	before 10	Japanese Supplemental Fonts	cloud	unknown	Microsoft Corp.	Msmincho.ttc;msmincho_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MS Outlook	office	unknown	-	cloud	unknown	Microsoft Corp.	Outlook.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+MS PGothic	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msgothic.ttc;msgothic_02.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MS PMincho	optional	before 10	Japanese Supplemental Fonts	cloud	unknown	Microsoft Corp.	Msmincho.ttc;msmincho_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MS Reference	office	unknown	-	yes	unknown	Microsoft Corp.	MSREF1.ttf;MSREF2.ttf;MS Reference Sans Serif.ttf;REFSANB.ttf;REFSANBI.ttf;REFSANI.ttf;MS Reference Specialty.ttf	https://learn.microsoft.com/en-us/typography/font-list/ms-reference	2026-12-25
+MS Reference 1	office	unknown	-	yes	unknown	Microsoft Corp.	MSREF1.ttf;MSREF2.ttf;MS Reference Sans Serif.ttf;REFSANB.ttf;REFSANBI.ttf;REFSANI.ttf;MS Reference Specialty.ttf	https://learn.microsoft.com/en-us/typography/font-list/ms-reference	2026-12-25
+MS Reference 2	office	unknown	-	yes	unknown	Microsoft Corp.	MSREF1.ttf;MSREF2.ttf;MS Reference Sans Serif.ttf;REFSANB.ttf;REFSANBI.ttf;REFSANI.ttf;MS Reference Specialty.ttf	https://learn.microsoft.com/en-us/typography/font-list/ms-reference	2026-12-25
+MS Reference Sans Serif	office	unknown	-	cloud	unknown	Microsoft Corp.	Refsan.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+MS Reference Specialty	office	unknown	-	yes	unknown	Microsoft Corp.	MSREF1.ttf;MSREF2.ttf;MS Reference Sans Serif.ttf;REFSANB.ttf;REFSANBI.ttf;REFSANI.ttf;MS Reference Specialty.ttf	https://learn.microsoft.com/en-us/typography/font-list/ms-reference	2026-12-25
+MS Sans Serif	system	before 10	-	-	unknown	unknown	sserife.fon;sseriff.fon	observed on a Windows 11 PC	2026-12-25
+MS Serif	system	before 10	-	-	unknown	unknown	serife.fon;seriff.fon	observed on a Windows 11 PC	2026-12-25
+MS Shell Dlg	system	before 10	-	-	unknown	unknown	-	https://learn.microsoft.com/en-us/windows/win32/intl/using-ms-shell-dlg-and-ms-shell-dlg-2	2026-12-25
+MS Shell Dlg 2	system	before 10	-	-	unknown	unknown	-	https://learn.microsoft.com/en-us/windows/win32/intl/using-ms-shell-dlg-and-ms-shell-dlg-2	2026-12-25
+MS UI Gothic	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Msgothic.ttc;msgothic_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+MT Extra	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	MTEXTRA.TTF	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+MV Boli	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Mvboli.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Myanmar Text	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Mmrtext.ttf;Mmrtextb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Mystical Woods Rough Script	office	unknown	-	cloud	unknown	unknown	mysticalwoods-roughscript.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Mystical Woods Smooth Script	office	unknown	-	cloud	unknown	unknown	mysticalwoods-smoothscript.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Narkisim	optional	before 10	Hebrew Supplemental Fonts	cloud	unknown	Glyph Systems	Nrkis.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Neue Haas Grotesk Text Pro	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Linotype GmbH	NHaasGroteskTXPro-55Rg.ttf;NHaasGroteskTXPro-56It.ttf;NHaasGroteskTXPro-75Bd.ttf;NHaasGroteskTXPro-76BdIt.ttf;NHaasGroteskTXPro-Rg.ttf;NHaasGroteskTXPro-It.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Neue Haas Grotesk Text Pro Black	optional	11	Pan-European Supplemental Fonts	-	unknown	Linotype GmbH	NHaasGroteskTXPro-Rg.ttf;NHaasGroteskTXPro-It.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Neue Haas Grotesk Text Pro ExtraLight	optional	11	Pan-European Supplemental Fonts	-	unknown	Linotype GmbH	NHaasGroteskTXPro-Rg.ttf;NHaasGroteskTXPro-It.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Neue Haas Grotesk Text Pro Light	optional	11	Pan-European Supplemental Fonts	-	unknown	Linotype GmbH	NHaasGroteskTXPro-Rg.ttf;NHaasGroteskTXPro-It.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Neue Haas Grotesk Text Pro Medium	optional	before 10	Pan-European Supplemental Fonts	yes	unknown	Linotype GmbH	NHaasGroteskTXPro-65Md.ttf;NHaasGroteskTXPro-66MdIt.ttf;NHaasGroteskTXPro-Rg.ttf;NHaasGroteskTXPro-It.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Neue Haas Grotesk Text Pro Thin	optional	11	Pan-European Supplemental Fonts	-	unknown	Linotype GmbH	NHaasGroteskTXPro-Rg.ttf;NHaasGroteskTXPro-It.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Neue Haas Grotesk Text Pro UltraThin	optional	11	Pan-European Supplemental Fonts	-	unknown	Linotype GmbH	NHaasGroteskTXPro-Rg.ttf;NHaasGroteskTXPro-It.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+New Caledonia	microsoft	unknown	-	-	unknown	unknown	Newcal.ttf;Newcalb.ttf;Newcali.ttf	https://learn.microsoft.com/en-us/typography/font-list/new-caledonia	2026-12-25
+News Gothic MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Newsgothicmt.ttf;Newsgothicmt-Bold.ttf;Newsgothicmt-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Niagara	office	unknown	-	yes	unknown	The Font Bureau, Inc.	Niageng.ttf;Niagsol.ttf	https://learn.microsoft.com/en-us/typography/font-list/niagara	2026-12-25
+Niagara Engraved	office	unknown	-	cloud	unknown	The Font Bureau, Inc.	Niageng.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Niagara Solid	office	unknown	-	cloud	unknown	The Font Bureau, Inc.	Niagsol.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Nirmala Text	office	unknown	-	cloud	unknown	unknown	nirmalatext.ttf;nirmalatextb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Nirmala Text Semilight	office	unknown	-	cloud	unknown	unknown	nirmalatexts.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Nirmala UI	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Nirmalas.ttf;Nirmala.ttf;Nirmalab.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Nirmala UI Semilight	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Nirmalas.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Nordique Inline	office	unknown	-	cloud	unknown	unknown	nordiqueinline-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+NSimSun	windows-10	before 10	-	cloud	unknown	ZYEC	Simsun.ttc;simsun_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Nyala	optional	before 10	Ethiopic Supplemental Fonts	cloud	unknown	Microsoft Corp.	Nyala.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+OCR A Extended	microsoft	unknown	-	-	unknown	Monotype	Ocraext.ttf	https://learn.microsoft.com/en-us/typography/font-list/ocr-a-extended	2026-12-25
+OCR-B-Digits	microsoft	unknown	-	-	unknown	unknown	Ocrbnum.ttf	https://learn.microsoft.com/en-us/typography/font-list/ocr-b-digits	2026-12-25
+OCRB	office	unknown	-	cloud	unknown	unknown	Ocrb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Old English Text MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Oldengl.ttf	https://learn.microsoft.com/en-us/typography/font-list/old-english-text-mt	2026-12-25
+Onyx	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Onyx.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Palace Script MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Palscri.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Palatino Linotype	windows-10	before 10	-	cloud	unknown	unknown	Pala.ttf;Palai.ttf;Palab.ttf;Palabi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Papyrus	office	unknown	-	cloud	unknown	ITC Corporation	Papyrus.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Parade	microsoft	unknown	-	-	unknown	The Font Company	Parade.ttf	https://learn.microsoft.com/en-us/typography/font-list/parade	2026-12-25
+Parchment	office	unknown	-	cloud	unknown	unknown	parchm.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Parties MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Pa.ttf	https://learn.microsoft.com/en-us/typography/font-list/parties-mt	2026-12-25
+Peignot Medium	microsoft	unknown	-	-	unknown	URW Type Foundry	Peignot.ttf	https://learn.microsoft.com/en-us/typography/font-list/peignot-medium	2026-12-25
+Pepita MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Pepita.ttf	https://learn.microsoft.com/en-us/typography/font-list/pepita-mt	2026-12-25
+Perpetua	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Per_____.ttf;Perb____.ttf;Perbi___.ttf;Peri____.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Perpetua Titling MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Pertibd.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Perpetua Titling MT Light	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Pertili.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Placard Condensed	microsoft	unknown	-	-	unknown	Monotype	Placcond.ttf	https://learn.microsoft.com/en-us/typography/font-list/placard-condensed	2026-12-25
+Plantagenet Cherokee	optional	before 10	Cherokee Supplemental Fonts	cloud	unknown	Tiro Typeworks	Plantc.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Playbill	office	unknown	-	cloud	unknown	URW Type Foundry	Playbill.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+PMingLiU	optional	before 10	Chinese (Traditional) Supplemental Fonts	cloud	unknown	DynaLab	Mingliu.ttc;mingliu_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+PMingLiU-ExtB	windows-10	before 10	-	cloud	unknown	DynaLab	Mingliub.ttc;mingliub_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Poor Richard	microsoft	unknown	-	-	unknown	unknown	Poorich.ttf	https://learn.microsoft.com/en-us/typography/font-list/poor-richard	2026-12-25
+Posterama	office	unknown	-	cloud	unknown	Monotype Corporation	posterama-regular.ttf;posterama-bold.ttf;posterama-bolditalic.ttf;posterama-italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Pristina	office	unknown	-	cloud	unknown	ITC Corporation	Pristina.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Quire Sans	office	unknown	-	cloud	unknown	Monotype Corporation	quiresans-regular.ttf;quiresans-bold.ttf;quiresans-bolditalic.ttf;quiresans-italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Quire Sans Light	office	unknown	-	cloud	unknown	unknown	quiresans-light.ttf;quiresans-lightitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Quire Sans Pro Light	office	unknown	-	yes	unknown	Monotype Corporation	quiresans-regular.ttf;quiresans-bold.ttf;quiresans-bolditalic.ttf;quiresans-italic.ttf;quiresanspro-light.ttf;quiresanspro-lightitalic.ttf	https://learn.microsoft.com/en-us/typography/font-list/quiresans	2026-12-25
+Raavi	optional	before 10	Gurmukhi Supplemental Fonts	cloud	unknown	Microsoft Corp.	Raavi.ttf;Raavib.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Rage	office	unknown	-	cloud	unknown	unknown	Rage.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Ransom	microsoft	unknown	-	-	unknown	The Font Bureau, Inc.	Ransom.ttf;Ransomb.ttf;Ransombi.ttf;Ransomi.ttf	https://learn.microsoft.com/en-us/typography/font-list/ransom	2026-12-25
+Rastanty Cortez	office	unknown	-	cloud	unknown	unknown	rastantycortez.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Ravie	office	unknown	-	cloud	unknown	unknown	Ravie.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+RefSpecialty	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Refspec.ttf	https://learn.microsoft.com/en-us/typography/font-list/refspecialty	2026-12-25
+Rockwell	office	unknown	-	cloud	unknown	Monotype Corporation	Rock.ttf;Rockb.ttf;Rockbi.ttf;Rocki.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Rockwell Condensed	office	unknown	-	cloud	unknown	Monotype Corporation	Rocc____.ttf;Roccb___.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Rockwell Extra	office	unknown	-	cloud	unknown	Monotype Corporation	Rockeb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Rockwell Light	office	unknown	-	cloud	unknown	Monotype Corporation	rockl.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Rockwell Nova	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Corporation	RockwellNova.ttf;RockwellNova-Bold.ttf;RockwellNova-BoldItalic.ttf;RockwellNova-Italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Rockwell Nova Cond	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Corporation	RockwellNovaCond.ttf;RockwellNovaCond-Bold.ttf;RockwellNovaCond-BoldItalic.ttf;RockwellNovaCond-Italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Rockwell Nova Cond Light	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Corporation	RockwellNovaCond-Light.ttf;RockwellNovaCond-LightItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Rockwell Nova Extra	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Corporation	RockwellNova-ExtraBold.ttf;RockwellNova-ExtraBoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Rockwell Nova Light	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Corporation	RockwellNova-Light.ttf;RockwellNova-LightItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Rod	optional	before 10	Hebrew Supplemental Fonts	cloud	unknown	Glyph Systems	Rod.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Roman	system	before 10	-	-	unknown	unknown	roman.fon	observed on a Windows 11 PC	2026-12-25
+Runic MT Condensed	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Runiccn.ttf	https://learn.microsoft.com/en-us/typography/font-list/runic-mt-condensed	2026-12-25
+Sabon Next LT	office	unknown	-	cloud	unknown	Monotype Corporation	sabonnreglt_57607.ttf;sabonnbollt_57570.ttf;sabonnbolitalt_57572.ttf;sabonnregitalt_57602.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Sagona	office	unknown	-	cloud	unknown	Rene Bieder	sagona-italic.ttf;sagona-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Sagona Book	office	unknown	-	cloud	unknown	Rene Bieder	Sagona-Book.ttf;Sagona-Bold.ttf;Sagona-BoldItalic.ttf;Sagona-BookItalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Sagona ExtraLight	office	unknown	-	cloud	unknown	Rene Bieder	Sagona-ExtraLight.ttf;Sagona-ExtraLightItalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Sakkal Majalla	optional	before 10	Arabic Script Supplemental Fonts	cloud	unknown	SKKL	Majalla.ttf;Majallab.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Sanskrit Text	optional	10	Devanagari Supplemental Fonts	cloud	unknown	unknown	Sanskr.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Script	system	before 10	-	-	unknown	unknown	script.fon	observed on a Windows 11 PC	2026-12-25
+Script MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Scriptbl.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Seaford	office	unknown	-	cloud	unknown	unknown	seaford_b.ttf;seaford_z.ttf;seaford_i.ttf;seaford.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Seaford Display	office	unknown	-	cloud	unknown	unknown	seaford_d.ttf;seaford_di.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Segoe Chess	microsoft	unknown	-	-	unknown	Microsoft Corp.	SEGOECHESS.ttf	https://learn.microsoft.com/en-us/typography/font-list/segoe-chess	2026-12-25
+Segoe Fluent Icons	windows-11	11	-	-	unknown	unknown	SegoeIcons.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe MDL2 Assets	windows-10	10	-	-	unknown	Microsoft Corporation	Segmdl2.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe Print	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Segoepr.ttf;Segoeprb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe Script	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Segoesc.ttf;Segoescb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe UI	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Segoeuil.ttf;Segoeui.ttf;Segoeuii.ttf;Segoeuib.ttf;Segoeuiz.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe UI Black	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Seguibl.ttf;Seguibli.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe UI Emoji	windows-10	before 10	-	cloud	unknown	Microsoft Corporation	Seguiemj.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe UI Historic	windows-10	10	-	cloud	unknown	Microsoft Corporation	Seguihis.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe UI Light	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Segoeuil.ttf;Seguili.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe UI Semibold	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Seguisb.ttf;Seguisbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe UI Semilight	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Segoeuisl.ttf;Seguisli.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe UI Symbol	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Seguisym.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Segoe UI Variable	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Display	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Display Light	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Display Semibold	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Display Semilight	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Small	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Small Light	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Small Semibold	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Small Semilight	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Static Display	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Display.ttf;Segoe-UI-Variable-Static-Display-Bold.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Display Light	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Display-Light.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Display Semibold	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Display-Semibold.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Display Semilight	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Display-Semilight.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Small	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Small.ttf;Segoe-UI-Variable-Static-Small-Bold.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Small Light	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Small-Light.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Small Semibold	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Small-Semibold.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Small Semilight	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Small-Semilight.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Text	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Text.ttf;Segoe-UI-Variable-Static-Text-Bold.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Text Light	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Text-Light.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Text Semibold	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Text-Semibold.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Static Text Semilight	windows-11	11	-	-	unknown	unknown	Segoe-UI-Variable-Static-Text-Semilight.ttf	observed on a Windows 11 PC (build 26300)	2026-12-25
+Segoe UI Variable Text	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Text Light	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Text Semibold	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Segoe UI Variable Text Semilight	windows-11	11	-	-	unknown	unknown	SegUIVar.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Selawik	office	unknown	-	cloud	OFL	Monotype Corporation	selawk.ttf;selawkb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Selawik Light	office	unknown	-	cloud	OFL	Monotype Corporation	selawkl.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Selawik Semibold	office	unknown	-	cloud	OFL	Monotype Corporation	selawksb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Selawik Semilight	office	unknown	-	cloud	OFL	Monotype Corporation	selawksl.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Shonar Bangla	optional	before 10	Bangla Script Supplemental Fonts	cloud	unknown	TMC	Shonar.ttf;Shonarb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Showcard Gothic	office	unknown	-	cloud	unknown	The Font Bureau, Inc.	showg.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Shruti	optional	before 10	Gujarati Supplemental Fonts	cloud	unknown	Microsoft Corp.	Shruti.ttf;Shrutib.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Signs MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Signs.ttf	https://learn.microsoft.com/en-us/typography/font-list/signs-mt	2026-12-25
+SimHei	optional	before 10	Chinese (Simplified) Supplemental Fonts	cloud	unknown	ZYEC	Simhei.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Simplified Arabic	optional	before 10	Arabic Script Supplemental Fonts	cloud	unknown	Glyph Systems	Simpo.ttf;Simpbdo.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Simplified Arabic Fixed	optional	before 10	Arabic Script Supplemental Fonts	cloud	unknown	Glyph Systems	Simpfxo.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+SimSun	windows-10	before 10	-	cloud	unknown	ZYEC	Simsun.ttc;simsun_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+SimSun-ExtB	windows-10	before 10	-	cloud	unknown	ZYEC	Simsunb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+SimSun-ExtG	office	unknown	-	cloud	unknown	unknown	SimsunExtG.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Sitka	windows-10	before 10	-	yes	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	Sitka.ttc	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Sitka Banner	windows-10	before 10	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	Sitka.ttc;SitkaI.ttc;SitkaB.ttc;SitkaZ.ttc;SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-banner.ttf;sitka-banner-bold.ttf;sitka-banner-bold-italic.ttf;sitka-banner-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Sitka Banner Semibold	windows-11	11	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-banner-semibold.ttf;sitka-banner-semibold-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Sitka Display	windows-10	before 10	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	Sitka.ttc;SitkaI.ttc;SitkaB.ttc;SitkaZ.ttc;SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-display.ttf;sitka-display-bold.ttf;sitka-display-bold-italic.ttf;sitka-display-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Sitka Display Semibold	windows-11	11	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-display-semibold.ttf;sitka-dosplay-semibold-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Sitka Heading	windows-10	before 10	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	Sitka.ttc;SitkaI.ttc;SitkaB.ttc;SitkaZ.ttc;SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-heading.ttf;sitka-heading-bold.ttf;sitka-heading-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Sitka Heading Semibold	windows-11	11	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-heading-semibold.ttf;sitka-heading-semibold-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Sitka Small	windows-10	before 10	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	Sitka.ttc;SitkaI.ttc;SitkaB.ttc;SitkaZ.ttc;SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-small.ttf;sitka-small-bold.ttf;sitka-small-bold-italic.ttf;sitka-small-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Sitka Small Semibold	windows-11	11	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-small-semibold.ttf;sitka-small-semibold-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Sitka Subheading	windows-10	before 10	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	Sitka.ttc;SitkaI.ttc;SitkaB.ttc;SitkaZ.ttc;SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-subheading.ttf;sitka-subheading-bold.ttf;sitka-subheading-bold-italic.ttf;sitka-subheading-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Sitka Subheading Semibold	windows-11	11	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-subheading-semibold.ttf;sitka-subheading-semibold-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Sitka Text	windows-10	before 10	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	Sitka.ttc;SitkaI.ttc;SitkaB.ttc;SitkaZ.ttc;SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-text.ttf;sitka-text-bold.ttf;sitka-text-bold-italic.ttf;sitka-text-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Sitka Text Semibold	windows-11	11	-	cloud	unknown	Tiro Typeworks Ltd. and Carter & Cone, for Microsoft Corporation.	SitkaVF.ttf;SitkaVF-Italic.ttf;sitka-text-semibold.ttf;sitka-text-semibold-italic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_11_font_list	2026-12-25
+Skeena	office	unknown	-	cloud	unknown	unknown	skeena_b.ttf;skeena_z.ttf;skeena_i.ttf;skeena.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Skeena Display	office	unknown	-	cloud	unknown	unknown	skeena_d.ttf;skeena_db.ttf;skeena_dz.ttf;skeena_di.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Skeena Indigenous	microsoft	unknown	-	-	OFL	Tiro Typeworks Ltd. for Microsoft Corporation.	unknown	https://learn.microsoft.com/en-us/typography/font-list/skeena-indigenous	2026-12-25
+Skeena Indigenous Black	microsoft	unknown	-	-	OFL	Tiro Typeworks Ltd. for Microsoft Corporation.	unknown	https://learn.microsoft.com/en-us/typography/font-list/skeena-indigenous	2026-12-25
+Skeena Indigenous Extra	microsoft	unknown	-	-	OFL	Tiro Typeworks Ltd. for Microsoft Corporation.	unknown	https://learn.microsoft.com/en-us/typography/font-list/skeena-indigenous	2026-12-25
+Skeena Indigenous Medium	microsoft	unknown	-	-	OFL	Tiro Typeworks Ltd. for Microsoft Corporation.	unknown	https://learn.microsoft.com/en-us/typography/font-list/skeena-indigenous	2026-12-25
+Skeena Indigenous Semibold	microsoft	unknown	-	-	OFL	Tiro Typeworks Ltd. for Microsoft Corporation.	unknown	https://learn.microsoft.com/en-us/typography/font-list/skeena-indigenous	2026-12-25
+Small Fonts	system	before 10	-	-	unknown	unknown	smalle.fon;smallf.fon	observed on a Windows 11 PC	2026-12-25
+Snap ITC	office	unknown	-	cloud	unknown	ITC	Snap____.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Source Sans Pro	office	unknown	-	cloud	unknown	unknown	SourceSansPro-Bold.ttf;SourceSansPro-BoldItalic.ttf;SourceSansPro-Italic.ttf;SourceSansPro-Regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Source Sans Pro Black	office	unknown	-	cloud	unknown	unknown	SourceSansPro-Black.ttf;SourceSansPro-BlackItalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Source Sans Pro ExtraLight	office	unknown	-	cloud	unknown	unknown	SourceSansPro-ExtraLight.ttf;SourceSansPro-ExtraLightItalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Source Sans Pro Light	office	unknown	-	cloud	unknown	unknown	SourceSansPro-Light.ttf;SourceSansPro-LightItalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Source Sans Pro SemiBold	office	unknown	-	cloud	unknown	unknown	SourceSansPro-SemiBold.ttf;SourceSansPro-SemiBoldItalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Speak Pro	office	unknown	-	cloud	unknown	unknown	SpeakPro.ttf;SpeakPro-Bold.ttf;SpeakPro-BoldItalic.ttf;SpeakPro-Italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Speak Pro Light	office	unknown	-	cloud	unknown	unknown	SpeakPro-Light.ttf;SpeakPro-LightItalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Sports MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Spt.ttf;Sporttwo.ttf	https://learn.microsoft.com/en-us/typography/font-list/sports-mt	2026-12-25
+Sports Three MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Spt.ttf;Sporttwo.ttf	https://learn.microsoft.com/en-us/typography/font-list/sports-mt	2026-12-25
+Sports Two MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Spt.ttf;Sporttwo.ttf	https://learn.microsoft.com/en-us/typography/font-list/sports-mt	2026-12-25
+STCaiyun	office	unknown	-	cloud	unknown	Changzhou SinoType Technology Co., Ltd.	Stcaiyun.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Stencil	office	unknown	-	cloud	unknown	URW Type Foundry	stencil.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+STFangsong	office	unknown	-	cloud	unknown	Changzhou SinoType Technology Co., Ltd.	Stfangso.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+STHupo	office	unknown	-	cloud	unknown	Changzhou SinoType Technology Co., Ltd.	Sthupo.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+STKaiti	office	unknown	-	cloud	unknown	Changzhou SinoType Technology Co., Ltd.	Stkaiti.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Stop	microsoft	unknown	-	-	unknown	unknown	Stop.ttf	https://learn.microsoft.com/en-us/typography/font-list/stop	2026-12-25
+STXihei	office	unknown	-	cloud	unknown	Changzhou SinoType Technology Co., Ltd.	Stxihei.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+STXingkai	office	unknown	-	cloud	unknown	Changzhou SinoType Technology Co., Ltd.	Stxingka.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+STXinwei	office	unknown	-	cloud	unknown	Changzhou SinoType Technology Co., Ltd.	Stxinwei.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+STZhongsong	office	unknown	-	cloud	unknown	Changzhou SinoType Technology Co., Ltd.	Stzhongs.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Sylfaen	windows-10	before 10	-	cloud	unknown	MS	Sylfaen.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Symbol	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Symbol.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+System	system	before 10	-	-	unknown	unknown	vgasys.fon	observed on a Windows 11 PC	2026-12-25
+Tahoma	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Tahoma.ttf;Tahomabd.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Tahoma Armenian	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Temp Installer Font	microsoft	unknown	-	-	unknown	unknown	Offsetup.ttf	https://learn.microsoft.com/en-us/typography/font-list/temp-installer-font	2026-12-25
+Tempo Grunge	microsoft	unknown	-	-	unknown	unknown	Tempog.ttf	https://learn.microsoft.com/en-us/typography/font-list/tempo-grunge	2026-12-25
+Tempus Sans ITC	office	unknown	-	cloud	unknown	ITC	Tempsitc.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Tenorite	office	unknown	-	cloud	unknown	unknown	tenorite_b.ttf;tenorite_z.ttf;tenorite_i.ttf;tenorite.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Tenorite Display	office	unknown	-	cloud	unknown	unknown	tenorite_db.ttf;tenorite_dz.ttf;tenorite_di.ttf;tenorite_d.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Terminal	system	before 10	-	-	unknown	unknown	vgaoem.fon	observed on a Windows 11 PC	2026-12-25
+TH SarabunPSK	office	unknown	-	cloud	unknown	unknown	thsarabun.ttf;thsarabun-bold.ttf;thsarabun-bold-italic.ttf;thsarabun-italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+The Hand	office	unknown	-	cloud	unknown	S&C Type	TheHandRegular.ttf;TheHandBold.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+The Hand Black	office	unknown	-	cloud	unknown	S&C Type	TheHandBlack.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+The Hand Extrablack	office	unknown	-	cloud	unknown	S&C Type	TheHandExtrablack.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+The Hand Light	office	unknown	-	cloud	unknown	S&C Type	TheHandLight.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+The Serif Hand	office	unknown	-	cloud	unknown	S&C Type	the-serif-hand-regular-v2.ttf;the-serif-hand-bold-v2.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+The Serif Hand Black	office	unknown	-	cloud	unknown	S&C Type	the-serif-hand-black-v2.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+The Serif Hand Extrablack	office	unknown	-	cloud	unknown	S&C Type	the-serif-hand-extrablk-v2.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+The Serif Hand Light	office	unknown	-	cloud	unknown	S&C Type	the-serif-hand-light-v2.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Times	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Times New Roman	windows-10	before 10	-	cloud	unknown	Agfa Monotype Corporation	Times.ttf;Timesi.ttf;Timesbd.ttf;Timesbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Times New Roman Baltic	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Times New Roman CE	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Times New Roman CYR	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Times New Roman Greek	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Times New Roman Special	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Msgeotr1.ttf;Msgeotb1.ttf;Msgeotx1.ttf;Msgeoti1.ttf;Msgeotr2.ttf;Msgeotb2.ttf;Msgeotx2.ttf;Msgeoti2.ttf	https://learn.microsoft.com/en-us/typography/font-list/times-new-roman-special	2026-12-25
+Times New Roman Special G1	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Msgeotr1.ttf;Msgeotb1.ttf;Msgeotx1.ttf;Msgeoti1.ttf;Msgeotr2.ttf;Msgeotb2.ttf;Msgeotx2.ttf;Msgeoti2.ttf	https://learn.microsoft.com/en-us/typography/font-list/times-new-roman-special	2026-12-25
+Times New Roman Special G2	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Msgeotr1.ttf;Msgeotb1.ttf;Msgeotx1.ttf;Msgeoti1.ttf;Msgeotr2.ttf;Msgeotb2.ttf;Msgeotx2.ttf;Msgeoti2.ttf	https://learn.microsoft.com/en-us/typography/font-list/times-new-roman-special	2026-12-25
+Times New Roman TUR	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Tisa Offc Serif Pro	office	unknown	-	cloud	unknown	Monotype Corporation	tisaoffcserifpro-regular.ttf;tisaoffcserifpro-bold.ttf;tisaoffcserifpro-bolditalic.ttf;tisaoffcserifpro-italic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Tisa Offc Serif Pro Thin	office	unknown	-	cloud	unknown	Monotype Corporation	tisaoffcserifpro-thin.ttf;tisaoffcserifpro-thinitalic.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Tms Rmn	system	before 10	-	-	unknown	unknown	-	observed on a Windows 11 PC, registry FontSubstitutes	2026-12-25
+Trade Gothic Inline	office	unknown	-	cloud	unknown	unknown	tradegothicinline-bold.ttf;tradegothicinline-regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Trade Gothic Next	office	unknown	-	cloud	unknown	unknown	tradegothicnext-rg.ttf;tradegothicnext-bd.ttf;tradegothicnext-bdit.ttf;tradegothicnext-it.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Trade Gothic Next Cond	office	unknown	-	cloud	unknown	unknown	tradegothicnext-cn.ttf;tradegothicnext-bdcn.ttf;tradegothicnext-bdcnit.ttf;tradegothicnext-cnit.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Trade Gothic Next Cond Hv	office	unknown	-	cloud	unknown	unknown	tradegothicnext-hvcn.ttf;tradegothicnext-hvcnit.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Trade Gothic Next Heavy	office	unknown	-	cloud	unknown	unknown	tradegothicnext-hv.ttf;tradegothicnext-hvit.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Trade Gothic Next HvyCd	office	unknown	-	cloud	unknown	unknown	tradegothicnext-hvcn.ttf;tradegothicnext-hvcnit.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Trade Gothic Next Light	office	unknown	-	cloud	unknown	unknown	tradegothicnext-lt.ttf;tradegothicnext-ltit.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Trade Gothic Next Rounded	office	unknown	-	cloud	unknown	unknown	tradegothicnextr-rg.ttf;tradegothicnextr-bd.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Traditional Arabic	optional	before 10	Arabic Script Supplemental Fonts	cloud	unknown	Glyph Systems	Trado.ttf;Tradbdo.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Transport MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Trans.ttf	https://learn.microsoft.com/en-us/typography/font-list/transport-mt	2026-12-25
+Trebuchet MS	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Trebuc.ttf;Trebucit.ttf;Trebucbd.ttf;Trebucbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Tunga	optional	before 10	Kannada Supplemental Fonts	cloud	unknown	Microsoft Corp.	Tunga.ttf;Tungab.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Tw Cen MT	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Tcm_____.ttf;Tcb_____.ttf;Tcbi____.ttf;Tcmi____.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Tw Cen MT Condensed	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Tccm____.ttf;Tccb____.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Tw Cen MT Condensed Extra	office	unknown	-	cloud	unknown	Agfa Monotype Corporation	Tcceb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+UD Digi Kyokasho	optional	10	Japanese Supplemental Fonts	yes	unknown	unknown	UDDigiKyokashoN-B.ttc	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+UD Digi Kyokasho N-B	optional	10	Japanese Supplemental Fonts	cloud	unknown	unknown	UDDigiKyokashoN-B.ttc;uddigikyokashon-b_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+UD Digi Kyokasho N-R	optional	10	Japanese Supplemental Fonts	cloud	unknown	unknown	UDDigiKyokashoN-R.ttc;uddigikyokashon-r_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+UD Digi Kyokasho NK-B	optional	10	Japanese Supplemental Fonts	cloud	unknown	unknown	UDDigiKyokashoN-B.ttc;uddigikyokashon-b_02.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+UD Digi Kyokasho NK-R	optional	10	Japanese Supplemental Fonts	cloud	unknown	unknown	UDDigiKyokashoN-R.ttc;uddigikyokashon-r_02.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+UD Digi Kyokasho NP-B	optional	10	Japanese Supplemental Fonts	cloud	unknown	unknown	UDDigiKyokashoN-B.ttc;uddigikyokashon-b_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+UD Digi Kyokasho NP-R	optional	10	Japanese Supplemental Fonts	cloud	unknown	unknown	UDDigiKyokashoN-R.ttc;uddigikyokashon-r_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Univers	office	unknown	-	cloud	unknown	Monotype Imaging Inc.	univers.ttf;universb.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Univers Condensed	office	unknown	-	cloud	unknown	Monotype Imaging Inc.	universc.ttf;universbc.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Univers Condensed Light	office	unknown	-	cloud	unknown	Monotype Imaging Inc.	Univers-LightCondensed.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Univers Light	office	unknown	-	cloud	unknown	Monotype Imaging Inc.	Univers-Light.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Urdu Typesetting	optional	before 10	Arabic Script Supplemental Fonts	cloud	unknown	Microsoft Corp.	UrdType.ttf;UrdTypeb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Utsaah	optional	before 10	Devanagari Supplemental Fonts	cloud	unknown	MODI	Utsaah.ttf;Utsaahi.ttf;Utsaahb.ttf;Utsaahbi.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Vacation MT	microsoft	unknown	-	-	unknown	Agfa Monotype Corporation	Vacation.ttf	https://learn.microsoft.com/en-us/typography/font-list/vacation-mt	2026-12-25
+Vani	optional	before 10	Telugu Supplemental Fonts	cloud	unknown	Microsoft Corp.	Vani.ttf;Vanib.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Verdana.ttf;Verdanai.ttf;Verdanab.ttf;Verdanaz.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana Pro	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	VerdanaPro-Light.ttf;VerdanaPro-Regular.ttf;VerdanaPro-Italic.ttf;VerdanaPro-Bold.ttf;VerdanaPro-BoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana Pro Black	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	VerdanaPro-Black.ttf;VerdanaPro-BlackItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana Pro Cond	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	VerdanaPro-CondRegular.ttf;VerdanaPro-CondItalic.ttf;VerdanaPro-CondBold.ttf;VerdanaPro-CondBoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana Pro Cond Black	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	VerdanaPro-CondBlack.ttf;VerdanaPro-CondBlackItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana Pro Cond Light	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	VerdanaPro-CondLight.ttf;VerdanaPro-CondLightItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana Pro Cond SemiBold	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	VerdanaPro-CondSemiBold.ttf;VerdanaPro-CondSemiBoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana Pro Light	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	VerdanaPro-Light.ttf;VerdanaPro-LightItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana Pro SemiBold	optional	before 10	Pan-European Supplemental Fonts	cloud	unknown	Monotype Imaging Inc.	VerdanaPro-SemiBold.ttf;VerdanaPro-SemiBoldItalic.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Verdana Ref	microsoft	unknown	-	-	unknown	Microsoft Corp.	Verdref.ttf	https://learn.microsoft.com/en-us/typography/font-list/verdana-ref	2026-12-25
+Vijaya	optional	before 10	Tamil Supplemental Fonts	cloud	unknown	MODI	Vijaya.ttf;Vijayab.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Viner Hand ITC	office	unknown	-	cloud	unknown	ITC	Vineritc.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Vivaldi	office	unknown	-	cloud	unknown	URW Type Foundry	Vivaldii.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Vixar ASCI	microsoft	unknown	-	-	unknown	Microsoft Corporation	Vixarasc.ttf	https://learn.microsoft.com/en-us/typography/font-list/vixar-asci	2026-12-25
+Vladimir Script	office	unknown	-	cloud	unknown	URW Type Foundry	Vladimir.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Vrinda	optional	before 10	Bangla Script Supplemental Fonts	cloud	unknown	MS	Vrinda.ttf;Vrindab.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Walbaum	office	unknown	-	yes	unknown	Monotype Corporation	walbaumdisp-rg.ttf;walbaumdisp-bd.ttf;walbaumdisp-bdit.ttf;walbaumdisp-hv-rg.ttf;walbaumdisp-hv-it.ttf;walbaumdisp-it.ttf;walbaumdisp-lt-rg.ttf;walbaumdisp-lt-it.ttf;walbaumdisp-sb-rg.ttf;walbaumdisp-sb-it.ttf;walbaumhead-rg.ttf;walbaumhead-bd.ttf;walbaumhead-bdit.ttf;walbaumhead-it.ttf;walbaumtext-rg.ttf;walbaumtext-bd.ttf;walbaumtext-bdit.ttf;walbaumtext-it.ttf	https://learn.microsoft.com/en-us/typography/font-list/walbaum	2026-12-25
+Walbaum Display	office	unknown	-	cloud	unknown	Monotype Corporation	walbaumdisp-rg.ttf;walbaumdisp-bd.ttf;walbaumdisp-bdit.ttf;walbaumdisp-it.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Walbaum Display Heavy	office	unknown	-	cloud	unknown	Monotype Corporation	walbaumdisp-hv-rg.ttf;walbaumdisp-hv-it.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Walbaum Display Light	office	unknown	-	cloud	unknown	Monotype Corporation	walbaumdisp-lt-rg.ttf;walbaumdisp-lt-it.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Walbaum Display SemiBold	office	unknown	-	cloud	unknown	Monotype Corporation	walbaumdisp-sb-rg.ttf;walbaumdisp-sb-it.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Walbaum Heading	office	unknown	-	cloud	unknown	Monotype Corporation	walbaumhead-rg.ttf;walbaumhead-bd.ttf;walbaumhead-bdit.ttf;walbaumhead-it.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Walbaum Text	office	unknown	-	cloud	unknown	Monotype Corporation	walbaumtext-rg.ttf;walbaumtext-bd.ttf;walbaumtext-bdit.ttf;walbaumtext-it.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Wandohope	office	unknown	-	cloud	unknown	unknown	Wandohope-Bold.ttf;Wandohope-Regular.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Webdings	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Webdings.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Westminster	microsoft	unknown	-	-	unknown	unknown	Westm.ttf	https://learn.microsoft.com/en-us/typography/font-list/westminster	2026-12-25
+Wide Latin	office	unknown	-	cloud	unknown	URW Type Foundry	Latinwd.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Wingdings	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Wingding.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Wingdings 2	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Wingdng2.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Wingdings 3	windows-10	before 10	-	cloud	unknown	Microsoft Corp.	Wingdng3.ttf	https://support.microsoft.com/en-us/office/fonts/cloud-fonts-in-office	2026-12-25
+Yu Gothic	windows-10	before 10	-	cloud	unknown	JIYUKOBO Ltd.	YuGothL.ttc;YuGothR.ttc;YuGothB.ttc;yugothb_00.ttf;yugothr_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Yu Gothic Light	windows-10	before 10	-	cloud	unknown	JIYUKOBO Ltd.	YuGothL.ttc;yugothl_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Yu Gothic Medium	windows-10	10	-	cloud	unknown	JIYUKOBO Ltd.	Yugothm.ttc;yugothm_00.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Yu Gothic UI	windows-10	10	-	cloud	unknown	JIYUKOBO Ltd.	Yugothm.ttc;YuGothB.ttc;yugothb_01.ttf;yugothm_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Yu Gothic UI Light	windows-10	10	-	cloud	unknown	JIYUKOBO Ltd.	YuGothL.ttc;yugothl_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Yu Gothic UI Semibold	windows-10	10	-	cloud	unknown	JIYUKOBO Ltd.	YuGothB.ttc;yugothb_02.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Yu Gothic UI Semilight	windows-10	10	-	cloud	unknown	JIYUKOBO Ltd.	YuGothR.ttc;yugothr_01.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Yu Mincho	optional	before 10	Japanese Supplemental Fonts	cloud	unknown	JIYUKOBO Ltd.	Yuminl.ttf;Yumin.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Yu Mincho Demibold	optional	before 10	Japanese Supplemental Fonts	cloud	unknown	JIYUKOBO Ltd.	Yumindb.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
+Yu Mincho Light	optional	before 10	Japanese Supplemental Fonts	cloud	unknown	JIYUKOBO Ltd.	Yuminl.ttf	https://learn.microsoft.com/en-us/typography/fonts/windows_10_font_list	2026-12-25
