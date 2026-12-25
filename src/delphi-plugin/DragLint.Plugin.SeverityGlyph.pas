@@ -227,7 +227,7 @@ procedure PaintKindGlyph(ACanvas: TCanvas; const ARect: TRect;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.StructureForm.TDragLintStructureForm.BuildTree (DragLint.Plugin.StructureForm.pas)</para>
 /// <para>Calls: DragLint.Plugin.SeverityGlyph.KindGlyphColor, DragLint.Plugin.SeverityGlyph.PaintKindGlyph, DragLint.Plugin.SeverityGlyph.PaintSeverityGlyph, DragLint.Plugin.SeverityGlyph.SeverityGlyphColor, DragLint.Plugin.Telemetry.DLT, FreeAndNil, Max, Min, Rect</para>
-/// <para>Returns: nil; GStructImages</para>
+/// <para>Returns: nil; List</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DragLint.Plugin.SeverityGlyph.KindGlyphColor"/>
 /// <seealso cref="DragLint.Plugin.SeverityGlyph.PaintKindGlyph"/>
@@ -255,6 +255,7 @@ implementation
 uses
   System.SysUtils
   , System.Math
+  , System.Generics.Collections
   , DragLint.Plugin.Telemetry
   ;
 
@@ -675,8 +676,9 @@ begin
 end; // procedure
 
 var
-  GStructImages    : TImageList = nil;
-  GStructImagesSize: Integer    = 0;
+  { One list per size, never rebuilt: freeing a list takes the icons from the tree that shows it, and the dock tab and the
+    Structure window can lie on monitors with different resolutions. }
+  GStructImages: TObjectDictionary<Integer, TImageList> = nil;
 
 function StructureGlyphImages(ASize: Integer): TCustomImageList;
 const
@@ -685,22 +687,21 @@ var
   I  : Integer   ;
   G  : TKindGlyph;
   Bmp: TBitmap   ;
+  List: TImageList;
 begin
   { Same deliberate redundant nil as SeverityGlyphImages -- see its comment for
     why this is not dead code. }
   Result:= nil;
+  ASize:= Max(8, Min(64, ASize));
+  if not Assigned(GStructImages) then GStructImages:= TObjectDictionary<Integer, TImageList>.Create([doOwnsValues]);
+  if GStructImages.TryGetValue(ASize, List) then Exit(List);
   try
-    ASize:= Max(8, Min(64, ASize));
-    if Assigned(GStructImages) and (GStructImagesSize = ASize) then Exit(GStructImages);
-
-    FreeAndNil(GStructImages);
-    GStructImagesSize:= 0;
-
-    GStructImages:= TImageList.Create(nil);
-    GStructImages.Width  := ASize;
-    GStructImages.Height := ASize;
-    GStructImages.Masked := True;
-    GStructImages.BkColor:= clNone;
+    List:= TImageList.Create(nil);
+    GStructImages.Add(ASize, List);
+    List.Width  := ASize;
+    List.Height := ASize;
+    List.Masked := True;
+    List.BkColor:= clNone;
 
     { 0..3 -- the severity glyphs, in SeverityGlyphIndex order. This prefix is a
       CONTRACT: SeverityGlyphIndex is used against this list as well as against
@@ -717,7 +718,7 @@ begin
         Bmp.Canvas.FillRect(Rect(0, 0, ASize, ASize));
         PaintSeverityGlyph(Bmp.Canvas, Rect(0, 0, ASize, ASize), ORDER[I],
                            SeverityGlyphColor(ORDER[I]));
-        GStructImages.AddMasked(Bmp, clFuchsia);
+        List.AddMasked(Bmp, clFuchsia);
       finally
         Bmp.Free;
       end;
@@ -735,22 +736,20 @@ begin
         Bmp.Canvas.Brush.Style:= bsSolid;
         Bmp.Canvas.FillRect(Rect(0, 0, ASize, ASize));
         PaintKindGlyph(Bmp.Canvas, Rect(0, 0, ASize, ASize), G, KindGlyphColor(G));
-        GStructImages.AddMasked(Bmp, clFuchsia);
+        List.AddMasked(Bmp, clFuchsia);
       finally
         Bmp.Free;
       end;
     end;
 
-    GStructImagesSize:= ASize;
-    Result:= GStructImages;
+    Result:= List;
   except
     { Never let icon construction take down a form -- but SAY so, because "no
       icon" and "no findings" look identical in a tree. }
     on E: Exception do
     begin
-      FreeAndNil(GStructImages);
-      GStructImagesSize:= 0;
-      Result           := nil;
+      GStructImages.Remove(ASize);
+      Result:= nil;
       DLT('glyph', 'StructureGlyphImages failed: ' + E.ClassName + ': ' + E.Message);
     end;
   end; // try

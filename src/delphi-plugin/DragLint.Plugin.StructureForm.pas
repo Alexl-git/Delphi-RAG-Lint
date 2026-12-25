@@ -175,6 +175,7 @@ uses
     DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit (controller ruling, E18 T15b fix round 1); a second copy here is what let it drift to 10 min
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.WindowFit
   ;
 
 { ---- TStructureNodeData: stores line info in tree node.Data ---- }
@@ -299,8 +300,14 @@ type
       function  EnumQNameForNode       (ANode: TTreeNode): string;
       function  NodeIsEnumHelperTarget (ANode: TTreeNode): Boolean;
       procedure CreateEnumHelperClick  (Sender: TObject);
+    protected
+      procedure ScaleControlsForDpi(NewPPI: Integer); override;
     public
-      constructor Create(AOwner: TComponent); override;
+      /// <summary>Builds the window, themed, without showing it.</summary>
+      /// <param name="AOwner">The owner; may be nil.</param>
+      /// <param name="pHost">The control it will be embedded in; nil for a window of its own.</param>
+      /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
+      constructor CreateStructure(AOwner: TComponent; pHost: TWinControl = nil; pPPI: Integer = 0);
       procedure RefreshActive; { v0.42: re-read the active editor file }
       { v0.46: cheap re-read of just the diagnostics from the cache for the
       already-loaded file (no symbol re-shell) -- fixes "Diagnostics (0)" when
@@ -492,6 +499,8 @@ var
   GDbProbeRun   : TCliRunSlot = nil;
 
 const
+  { a tree glyph, in pixels at 96 dpi }
+  GLYPH_PX = 16;
   DB_PROBE_STALL_MS = 15000;
   RULES_LIST_STALL_MS = 15000;
   ALLOW_STALL_MS = 30000;
@@ -593,16 +602,17 @@ end;
 
 { ---- TDragLintStructureForm ---- }
 
-constructor TDragLintStructureForm.Create(AOwner: TComponent);
+constructor TDragLintStructureForm.CreateStructure(AOwner: TComponent; pHost: TWinControl; pPPI: Integer);
 var
   PanelFile  : TPanel;
   PanelSearch: TPanel;
   LblFilter  : TLabel;
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, pPPI);
+  SetFormFont(Self, pHost); { before the layout: the sizes follow the font }
   Caption  := 'drag-lint Structure';
-  Width    := 380;
-  Height   := 520;
+  Width    := ScaleValue(380);
+  Height   := ScaleValue(520);
   Position := poDefaultPosOnly;
   FormStyle:= fsStayOnTop;
   BorderIcons:= [biSystemMenu, biMinimize, biMaximize];
@@ -613,14 +623,14 @@ begin
   PanelFile:= TPanel.Create(Self);
   PanelFile.Parent    := Self;
   PanelFile.Align     := alTop;
-  PanelFile.Height    := 30;
+  PanelFile.Height    := FitHeight(PanelFile, 30, 12);
   PanelFile.BevelOuter:= bvNone;
 
   FBtnRefresh:= TButton.Create(PanelFile);
   FBtnRefresh.Parent := PanelFile;
   FBtnRefresh.Caption:= 'Refresh';
   FBtnRefresh.Align  := alRight;
-  FBtnRefresh.Width  := 72;
+  FBtnRefresh.Width  := FitWidth(FBtnRefresh, [FBtnRefresh.Caption], 72, BUTTON_EXTRA);
   FBtnRefresh.Hint   := 'Re-read this unit, then reindex the project and re-lint it';
   FBtnRefresh.ShowHint:= True;
   FBtnRefresh.OnClick:= BtnRefreshClick;
@@ -634,7 +644,7 @@ begin
   FBtnDiag.Hint    := 'Scroll to the top Diagnostics message';
   FBtnDiag.ShowHint:= True;
   FBtnDiag.Align   := alRight;
-  FBtnDiag.Width   := 44;
+  FBtnDiag.Width   := FitWidth(FBtnDiag, [FBtnDiag.Caption], 44, BUTTON_EXTRA);
   FBtnDiag.OnClick := BtnDiagClick;
 
   FLblFile:= TLabel.Create(PanelFile);
@@ -649,14 +659,14 @@ begin
   PanelSearch.Parent:= Self;
   PanelSearch.Align := alTop;
   PanelSearch.Top:= PanelFile.Height; { ensure it sits below Row 1 }
-  PanelSearch.Height    := 28;
+  PanelSearch.Height    := FitHeight(PanelSearch, 28, 10);
   PanelSearch.BevelOuter:= bvNone;
 
   FRegex:= TCheckBox.Create(PanelSearch);
   FRegex.Parent := PanelSearch;
   FRegex.Align  := alRight;
-  FRegex.Width  := 64;
   FRegex.Caption:= 'regex';
+  FRegex.Width  := FitWidth(FRegex, [FRegex.Caption], 64, CHECK_EXTRA);
   FRegex.OnClick:= SearchChanged;
 
   { 1.57 G-55: docks left of 'regex'. The filter reads <project>\_D-RAG\lint-baseline.json
@@ -664,8 +674,8 @@ begin
   FNewOnly:= TCheckBox.Create(PanelSearch);
   FNewOnly.Parent  := PanelSearch;
   FNewOnly.Align   := alRight;
-  FNewOnly.Width   := 76;
   FNewOnly.Caption := 'new only';
+  FNewOnly.Width   := FitWidth(FNewOnly, [FNewOnly.Caption], 76, CHECK_EXTRA);
   FNewOnly.Hint    := 'Show only the findings that are not in <project>\_D-RAG\' + NEW_FINDINGS_BASELINE_FILE +
     ' (write it with: drag-lint lint-all --write-baseline <that file>)';
   FNewOnly.ShowHint:= True;
@@ -765,6 +775,14 @@ begin
   GLiveStructureForms.Add(Self);
   ThemeForm(Self, TDragLintStructureForm);
 end; // constructor
+
+procedure TDragLintStructureForm.ScaleControlsForDpi(NewPPI: Integer);
+begin
+  inherited;
+  { nil while the list cannot be built, and before the first rebuild }
+  if Assigned(FTree) and Assigned(FTree.Images) then
+    FTree.Images:= StructureGlyphImages(MulDiv(GLYPH_PX, NewPPI, Screen.DefaultPixelsPerInch));
+end;
 
 procedure TDragLintStructureForm.FormDestroy(Sender: TObject);
 begin
@@ -924,11 +942,11 @@ begin
       carries a severity icon. This tree carried a text tag instead -- '[E] ',
       '[W] ' -- which is what "no icon on the message rows" meant.
 
-      Sized from the screen DPI rather than hardcoded, since a TTreeView grows
+      Sized from the DPI of the form rather than hardcoded, since a TTreeView grows
       its row height to fit the image list and a 16px list on a 200% display
       would give tiny icons beside large text. SeverityGlyphImages caches, so
       calling it on every rebuild costs a comparison. }
-    GlyphPx:= MulDiv(16, Screen.PixelsPerInch, 96);
+    GlyphPx:= MulDiv(GLYPH_PX, PixelsPerInch, Screen.DefaultPixelsPerInch);
     { StructureGlyphImages, NOT SeverityGlyphImages: this ONE list is assigned
       to the whole tree, and a TTreeView node that never assigns ImageIndex
       keeps the default 0. With the severity-only list that default WAS THE
@@ -2421,13 +2439,9 @@ function CreateEmbeddedStructure(AOwner: TComponent; AParent: TWinControl): TFor
 var
   F: TDragLintStructureForm;
 begin
-  F:= TDragLintStructureForm.Create(AOwner);
-  F.BorderStyle:= bsNone;
-  F.FormStyle  := fsNormal;
+  F:= TDragLintStructureForm.CreateStructure(AOwner, AParent, HostPPI(AParent));
   F.OnActivate := nil; { v0.96 Batch D Task 9: see comment above -- embedded tab must not react to app-level activation }
-  F.Align      := alClient;
-  F.Parent     := AParent;
-  F.Visible    := True;
+  EmbedForm(F, AParent);
   F.RefreshActive;
   Result:= F;
 end;
@@ -2455,7 +2469,7 @@ end;
 
 procedure ShowDragLintStructure;
 begin
-  if GStructureForm = nil then GStructureForm:= TDragLintStructureForm.Create(nil);
+  if GStructureForm = nil then GStructureForm:= TDragLintStructureForm.CreateStructure(nil);
 
   if not GStructureForm.Visible then GStructureForm.Show;
 

@@ -6,10 +6,10 @@
   "status": "shipped",
   "since": "2.4.0",
   "summary": "Every drag-lint window in the IDE follows its light or dark theme, its UI font and, for code panes, the editor font",
-  "intro": "Read this when a drag-lint dialog looks light in a dark IDE or uses a different font. Every plugin window, popup and message box is themed by the IDE theme engine, re-themed on a live theme switch, and drawn in the IDE user-interface font; code panes use the editor font.",
+  "intro": "Read this when a drag-lint dialog looks light in a dark IDE or uses a different font. Every plugin window, popup and message box is themed by the IDE theme engine, re-themed on a live theme switch, and drawn in the IDE user-interface font; code panes use the editor font. Windows are laid out for the scaling of their monitor, and pop-ups open on the monitor of the editor.",
   "help": {
-    "what": "Inside RAD Studio every drag-lint window -- the refactoring dialog, hover and completion popups, About, Structure, Find Usages, the report windows, the Lint Options and Uses pages, the field-repository dialogs and every message or question box -- is registered with the IDE theme engine, takes its colours from the IDE style, is re-themed on a live theme switch and is drawn in the IDE user-interface font; panes that show source use the code editor font. docs/wiki/IDE-Theming.md describes what is covered and the source guard (tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas) that keeps new windows themed.",
-    "when": "Look here when a drag-lint dialog stays light in a dark IDE, keeps an old font after you changed Tools > Options, or when you add a plugin window and need to know which helper themes it (ThemeForm, IdeShowMessage, IdeMessageDlg).",
+    "what": "Inside RAD Studio every drag-lint window -- the refactoring dialog, hover and completion popups, About, Structure, Find Usages, the report windows, the Lint Options and Uses pages, the field-repository dialogs and every message or question box -- is registered with the IDE theme engine, takes its colours from the IDE style, is re-themed on a live theme switch and is drawn in the IDE user-interface font; panes that show source use the code editor font. Each window is laid out for the scaling of its monitor (100, 125, 150, 200 %) and again when you move it to a monitor with another scaling; pop-ups stay inside the work area of the monitor of the editor. docs/wiki/IDE-Theming.md describes what is covered and the source guard (tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas) that keeps new windows themed.",
+    "when": "Look here when a drag-lint dialog stays light in a dark IDE, keeps an old font after you changed Tools > Options, has cut texts or opens on the wrong monitor, or when you add a plugin window and need to know which helper themes it (ThemeForm, IdeShowMessage, IdeMessageDlg).",
     "example": "With a drag-lint window open (for example drag-lint > About), switch Tools > Options > User Interface > Theme from Light to Dark and click Save: the open About window turns dark at once, without being closed, and keeps the IDE user-interface font. A refactoring preview opened afterwards shows its code in the editor font set under Tools > Options > Editor."
   },
   "wikiPage": "IDE-Theming",
@@ -21,13 +21,17 @@
     {
       "type": "script",
       "path": "tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas"
+    },
+    {
+      "type": "script",
+      "path": "tests/dltester/areas/v280idedpi28/DLT.V280idedpi28.Windows.pas"
     }
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "e5dbfbc3538780addb7e978126f9a8cd72a22714bd0c62075c0676d529ce3b64"
+    "build": "2.7.0",
+    "surfaceHash": "0e5d3e81ce9cdc52aa78ee166ab7eafce22a52fc5f5b5fd46de622a1821448cd"
   }
 }

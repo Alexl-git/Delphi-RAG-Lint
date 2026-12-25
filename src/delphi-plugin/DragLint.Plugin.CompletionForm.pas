@@ -170,7 +170,7 @@ type
       /// <seealso cref="DragLint.Plugin.CompletionForm.TDragLintCompletionForm.FormKeyDown"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      constructor Create(AOwner: TComponent); override;
+      constructor CreateList(AOwner: TComponent; pPPI: Integer = 0);
       /// <param name="X"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="Y"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="AItems"><!-- drag-lint:auto type -->TJSONArray</param>
@@ -189,6 +189,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ShowAt(X, Y: Integer; AItems: TJSONArray; const AOnInsert: TCompletionInsertCallback);
+      /// <summary>Fills the list and gives the window the size its rows need, without showing it.</summary>
+      /// <param name="AItems">The LSP completion items; may be nil.</param>
+      /// <remarks>ShowAt calls it; public for the layout tests.</remarks>
+      procedure FillList(AItems: TJSONArray);
   end;
 
 /// <summary><!-- drag-lint:auto sum -->---- public factory ----</summary>
@@ -210,11 +214,17 @@ procedure ShowDragLintCompletion(AItems: TJSONArray; AScreenX, AScreenY: Integer
 implementation
 
 uses
-  DragLint.Plugin.ThemeHook;
+  System.Math
+  , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.WindowFit
+  ;
 
 const
   { padding, in pixels before DPI scaling, added to the text height of one completion row }
   ROW_PADDING = 6;
+  { left edge of the text and room above it in a row, before DPI scaling }
+  ROW_INDENT  = 4;
+  ROW_TOP     = 1;
 
 { ---- text helpers ----
   KindWord and SplitSignature MOVED to DragLint.Plugin.CompletionText, which is
@@ -233,9 +243,9 @@ end;
 
 { ---- TDragLintCompletionForm ---- }
 
-constructor TDragLintCompletionForm.Create(AOwner: TComponent);
+constructor TDragLintCompletionForm.CreateList(AOwner: TComponent; pPPI: Integer);
 begin
-  inherited CreateNew(AOwner);
+  inherited CreateScaledNew(AOwner, pPPI);
 
   Caption    := '';
   BorderStyle:= bsNone;
@@ -257,18 +267,14 @@ begin
   FListBox.Align      := alClient;
   FListBox.BorderStyle:= bsNone;
   FListBox.Color      := ThemedColor(clWindow);
-  if not ThemeCodeFont(FListBox.Font, CurrentPPI) then { completion rows are code: the IDE editor font }
-  begin
-    FListBox.Font.Name:= 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FListBox.Font.Size:= 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
-  end;
+  SetCodeFont(FListBox.Font, PixelsPerInch); { completion rows are code: the IDE editor font }
   FListBox.TabStop   := False;
   FListBox.OnDblClick:= ListBoxDblClick;
   { Owner-drawn so each part of a row can carry its own colour. lbOwnerDrawFixed
     (not Variable) because every row is one line of the same height -- the
     listbox never has to ask for a per-item height. }
   FListBox.Style      := lbOwnerDrawFixed;
-  FListBox.ItemHeight := Abs(FListBox.Font.Height) + ScaleValue(ROW_PADDING); { follows the editor font, not a fixed 18 px }
+  FListBox.ItemHeight := LineHeight(FListBox.Font) + ScaleValue(ROW_PADDING); { follows the editor font, not a fixed 18 px }
   FListBox.OnDrawItem := ListBoxDrawItem;
   ThemeForm(Self, TDragLintCompletionForm); { IDETHEME25: style hooks + live theme switch }
   Color         := ThemedColor(clWindow);
@@ -298,7 +304,7 @@ var
     if AText = '' then Exit;
     Cnv.Font.Color:= EnsureReadable(SyntaxColorFor(FSynOpts, ARole), Bg);
     if ABold then Cnv.Font.Style:= [fsBold] else Cnv.Font.Style:= [];
-    Cnv.TextOut(X, ARect.Top + 1, AText);
+    Cnv.TextOut(X, ARect.Top + ScaleValue(ROW_TOP), AText);
     Inc(X, Cnv.TextWidth(AText));
   end;
 
@@ -317,7 +323,7 @@ begin
   if (AIndex < 0) or (AIndex > High(FRows)) then Exit;
   Row:= FRows[AIndex];
 
-  X:= ARect.Left + 4;
+  X:= ARect.Left + ScaleValue(ROW_INDENT);
   Cnv.Brush.Style:= bsClear;
   try
     { kind first -- it classifies the row and must not out-shout the name. Gold
@@ -396,12 +402,13 @@ begin
   end;
 end;
 
-procedure TDragLintCompletionForm.ShowAt(X, Y: Integer; AItems: TJSONArray; const AOnInsert: TCompletionInsertCallback);
+procedure TDragLintCompletionForm.FillList(AItems: TJSONArray);
 const
   MAX_DETAIL = 60;
+  { pixels at 96 dpi; PAD_W holds the scroll bar }
   MAX_H      = 320;
-  ROW_H      = 18;
-  PAD        = 40;
+  PAD_H      = 12;
+  PAD_W      = 40;
   MIN_W      = 250;
 var
   i         : Integer    ;
@@ -411,13 +418,8 @@ var
   InsertStr : string     ;
   KindInt   : Integer    ;
   DisplayStr: string     ;
-  MaxW      : Integer    ;
-  W         : Integer    ;
-  H         : Integer    ;
   Count     : Integer    ;
-  MonR      : TRect      ;
 begin
-  FOnInsert:= AOnInsert;
   FListBox.Items.BeginUpdate;
   try
     FListBox.Items.Clear;
@@ -428,7 +430,6 @@ begin
     { Resolve the IDE colour interface ONCE per show, not per row and never per
       run -- the draw handler is called for every visible row on every repaint. }
     FSynOpts:= AcquireEditorColors;
-    MaxW:= 0;
 
     for i:= 0 to Count - 1 do
     begin
@@ -495,7 +496,6 @@ begin
       { The listbox still needs an item per row (owner-draw paints over it, but
         the count and selection come from Items). }
       FListBox.Items.Add(DisplayStr);
-      if Length(DisplayStr) > MaxW then MaxW:= Length(DisplayStr);
     end; // for
   finally
     FListBox.Items.EndUpdate;
@@ -503,39 +503,25 @@ begin
 
   if FListBox.Items.Count > 0 then FListBox.ItemIndex:= 0;
 
-  { Size: width heuristic ~7px/char (Consolas 9pt) }
-  W:= MaxW * 7 + PAD;
-  if W < MIN_W then W:= MIN_W;
-
-  H:= Count * ROW_H + 12;
-  if H > MAX_H then H:= MAX_H;
-  if H < ROW_H + 12 then H:= ROW_H + 12;
-
-  Width := W;
-  Height:= H;
-
-  { Clamp to work area }
-  if SystemParametersInfo(SPI_GETWORKAREA, 0, @MonR, 0) then
-  begin
-    if X + W > MonR.Right  then X:= MonR.Right  - W;
-    if Y + H > MonR.Bottom then Y:= MonR.Bottom - H;
-    if X < MonR.Left then X:= MonR.Left;
-    if Y < MonR.Top  then Y:= MonR.Top;
-  end;
-
-  Left:= X;
-  Top := Y;
-
-  Show;
+  { the name of a row is bold, so the whole row is measured bold: never too narrow }
+  Width := Max(ScaleValue(MIN_W), WidestText(FListBox.Font, FListBox.Items.ToStringArray, [fsBold]) + ScaleValue(PAD_W));
+  Height:= Min(Max(1, Count) * FListBox.ItemHeight + ScaleValue(PAD_H), ScaleValue(MAX_H));
 end; // procedure
 
+procedure TDragLintCompletionForm.ShowAt(X, Y: Integer; AItems: TJSONArray; const AOnInsert: TCompletionInsertCallback);
+begin
+  FOnInsert:= AOnInsert;
+  FillList(AItems);
+  BoundsRect:= PopupBounds(Point(X, Y), Width, Height, WorkAreaAt(Point(X, Y)));
+  Show;
+end;
 { ---- public factory ---- }
 
 procedure ShowDragLintCompletion(AItems: TJSONArray; AScreenX, AScreenY: Integer; const AOnInsert: TCompletionInsertCallback);
 var
   Form: TDragLintCompletionForm;
 begin
-  Form:= TDragLintCompletionForm.Create(Application);
+  Form:= TDragLintCompletionForm.CreateList(Application, PPIAt(Point(AScreenX, AScreenY)));
   Form.ShowAt(AScreenX, AScreenY, AItems, AOnInsert);
 end;
 

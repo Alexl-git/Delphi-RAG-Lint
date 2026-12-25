@@ -773,6 +773,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DragLint.Plugin.EditorPopup,
   System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Core.UsesInsert          { TUsesSection: the unit-missing-from-uses quick-fix }
@@ -1525,7 +1526,7 @@ const
   { callerCounts on a big library unit can take minutes; the lens gives up
     after this and the file is not asked again (CodeLensCache). }
   CALLER_COUNTS_TIMEOUT_MS     = 8000;
-  { Async popups open this far below the pointer, like every other popup here. }
+  { Async popups open this far below the pointer, like every other popup here (96 dpi). }
   POPUP_BELOW_CURSOR_PX        = 20;
 
 { v0.40.5: TDragLintLspClient answers with the FULL JSON-RPC envelope (jsonrpc,
@@ -2545,17 +2546,17 @@ begin
       Callers:= FetchHoverCallers(ExePath, SymName, DbList);
       DLT('hover', Format('sym="%s" dbs=%d callers=%d hdr="%s" bodyLen=%d', [SymName, Length(DbList), Length(Callers), Header, Length(HoverText)]));
       CloseDragLintHover;
-      GetCursorPos(P);
+      P:= EditorPopupPoint(POPUP_BELOW_CURSOR_PX);
       QName:= ExtractHoverQname(RawMarkdown);
       if (QName <> '') and FetchHoverModel(ExePath, QName, DbList, Model) then
       begin
         DLT('hover', Format('structured qname="%s" params=%d returns=%d ret="%s"', [Model.QualifiedName, Length(Model.Params), Length(Model.Returns), Model.ReturnType]));
-        ShowDragLintHover(Model, Callers, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        ShowDragLintHover(Model, Callers, P.X, P.Y);
       end
       else
       begin
         DLT('hover', Format('string-fallback qname="%s"', [QName]));
-        ShowDragLintHover(Header, HoverText, Callers, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        ShowDragLintHover(Header, HoverText, Callers, P.X, P.Y);
       end;
     end) = 0 then SetDragLintNote('drag-lint: hover not sent -- engine not ready');
 end; // procedure
@@ -2621,7 +2622,7 @@ begin
           end;
       end;
       CloseDragLintHover;
-      GetCursorPos(P);
+      P:= EditorPopupPoint(POPUP_BELOW_CURSOR_PX);
       { The clipboard copy is part of the contract: a popup too transient to
         screenshot can still be pasted back into a bug report. }
       try
@@ -2634,13 +2635,13 @@ begin
       begin
         DLT('hover', Format('bundle structured qname="%s" params=%d returns=%d callers=%d',
           [AModel.QualifiedName, Length(AModel.Params), Length(AModel.Returns), Length(ACallers)]));
-        ShowDragLintHover(AModel, ACallers, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        ShowDragLintHover(AModel, ACallers, P.X, P.Y);
       end
       else
       begin
         { An intrinsic: markdown but no indexed symbol. }
         DLT('hover', Format('bundle string-fallback qname="%s"', [AQName]));
-        ShowDragLintHover(ExtractHoverHeader(AMarkdown), StripFirstHeaderLine(AMarkdown), ACallers, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        ShowDragLintHover(ExtractHoverHeader(AMarkdown), StripFirstHeaderLine(AMarkdown), ACallers, P.X, P.Y);
       end;
     end) <> 0 then Exit;
 
@@ -2807,9 +2808,9 @@ begin
         { auto-trigger: never pop an empty list. }
         if ASilent and (Items.Count = 0) then Exit;
 
-        GetCursorPos(P);
+        P:= EditorPopupPoint(POPUP_BELOW_CURSOR_PX);
         ShowDragLintCompletion(
-          Items, P.X, P.Y + POPUP_BELOW_CURSOR_PX,
+          Items, P.X, P.Y,
           procedure(const ATxt: string)
           begin
             InsertCompletionAtCursor(ATxt);
@@ -2897,8 +2898,8 @@ begin
           Exit;
         end;
 
-        GetCursorPos(P);
-        ShowDragLintSignature(SigLabel, ActiveParam, P.X, P.Y + POPUP_BELOW_CURSOR_PX);
+        P:= EditorPopupPoint(POPUP_BELOW_CURSOR_PX);
+        ShowDragLintSignature(SigLabel, ActiveParam, P.X, P.Y);
       end);
   finally
     Params.Free;

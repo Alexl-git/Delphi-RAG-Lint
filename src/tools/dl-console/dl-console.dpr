@@ -73,6 +73,7 @@ uses
   DRagLint.Charts.DocInsight in '..\..\charts\DRagLint.Charts.DocInsight.pas',
   DragLint.Plugin.CmdQuote in '..\..\delphi-plugin\DragLint.Plugin.CmdQuote.pas',
   DragLint.Plugin.ThemeHook in '..\..\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DragLint.Plugin.WindowFit in '..\..\delphi-plugin\DragLint.Plugin.WindowFit.pas',
   DragLint.Plugin.OpenSourcePath in '..\..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas',
   DragLint.Plugin.ReportText in '..\..\delphi-plugin\DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.ChartHost in '..\..\delphi-plugin\DragLint.Plugin.ChartHost.pas',
