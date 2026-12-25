@@ -74,6 +74,11 @@ type
     /// <returns>True when the project index knows the name and every symbol of that name is an enum value or a constant.</returns>
     /// <remarks>The library index is not asked: a VCL colour is a constant too, but not one that names a project number.</remarks>
     function IsProjectConstant(const AName: string): Boolean;
+    /// <summary>Whether a type name is a dynamic array: TArray, TBytes, or a name that stands for one.</summary>
+    /// <param name="ALeaf">The type's leaf name, generic arguments allowed (TArray&lt;string&gt;); case-insensitive.</param>
+    /// <returns>True only when every type of that name in the project and the library index is an alias that ends in a dynamic
+    /// array; False for an unknown name and for a name that is a class, a record or an interface anywhere.</returns>
+    function IsDynamicArray(const ALeaf: string): Boolean;
   end;
 
   /// <summary>One entry of a rule sidecar's "fix" key (autofix wave A0,
@@ -1689,14 +1694,14 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..34] of string = (
+  KNOWN_PREDICATES: array[0..35] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
     'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
-    'not-conditional-body?', 'not-normal-inherited?');
+    'not-conditional-body?', 'not-normal-inherited?', 'not-dynamic-array?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -2588,6 +2593,7 @@ type
       FOpener: TFunc<ISymbolStore>;
       FReader: TExprTypeReader;
       procedure Load;
+      procedure OpenLib;
     public
       constructor Create(const AStore: ISymbolStore; AFileId: Int64; const ALib: ISymbolStore; const AOpener: TFunc<ISymbolStore>);
       destructor Destroy; override;
@@ -2595,6 +2601,7 @@ type
       function ClassDescends(const AClassLeaf, AAncestorLeaf: string): Boolean;
       function IsMetaclass(const ALeaf: string): Boolean;
       function IsProjectConstant(const AName: string): Boolean;
+      function IsDynamicArray(const ALeaf: string): Boolean;
   end;
 
 constructor TStoreTypeOracle.Create(const AStore: ISymbolStore; AFileId: Int64; const ALib: ISymbolStore; const AOpener: TFunc<ISymbolStore>);
@@ -2706,11 +2713,7 @@ begin
   if FStore = nil then Exit(False);
   if FReader = nil then
   begin
-    if (FLib = nil) and Assigned(FOpener) then
-    begin
-      FLib   := FOpener();
-      FOpener:= nil;
-    end;
+    OpenLib;
     FReader:= TExprTypeReader.Create(FStore, FLib, 0, nil);
   end;
   Result:= FReader.Descends(AClassLeaf, AAncestorLeaf) = tdYes;
@@ -2725,6 +2728,43 @@ begin
     Result:= S.Kind in [skEnumValue, skConstDecl];
     if not Result then Exit;
   end;
+end;
+
+{ Opens the library index when it was handed over as an opener. }
+procedure TStoreTypeOracle.OpenLib;
+begin
+  if Assigned(FLib) or not Assigned(FOpener) then Exit;
+  FLib   := FOpener();
+  FOpener:= nil;
+end;
+
+const
+  { a type that IS a dynamic array as written, white space removed; a static array[0..3] of is none }
+  DYN_ARRAY_TYPE_RX = '^(packed)?arrayof|^(System\.)?TArray(<|$)|^(System\.)?(SysUtils\.)?TBytes$';
+  MAX_ARRAY_ALIAS_HOPS = 4;
+
+function TStoreTypeOracle.IsDynamicArray(const ALeaf: string): Boolean;  // dl:ok query-name-with-effect@b3e7 -- REVIEWED 2026-12-24 FPHARV27-B: the only effect is opening the library index on the first question, like IsMetaclass and ClassDescends
+
+  { Every type named AName leads to a dynamic array, and there is one. }
+  function Leads(const AName: string; AHops: Integer): Boolean;
+  begin
+    if TRegEx.IsMatch(TRegEx.Replace(AName, '\s', ''), DYN_ARRAY_TYPE_RX, [roIgnoreCase]) then Exit(True);
+    Result:= False;
+    if (AName = '') or (AHops = 0) then Exit;
+    for var Store: ISymbolStore in [FStore, FLib] do
+      if Assigned(Store) then
+        for var S: TSymbol in Store.FindSymbolsByExactName(LeafOfTypeName(AName)) do
+        begin
+          if S.Kind in [skClass, skInterface, skRecord, skClassRef] then Exit(False);
+          if S.Kind <> skTypeAlias then Continue;
+          if not Leads(S.Signature, AHops - 1) then Exit(False);
+          Result:= True;
+        end;
+  end;
+
+begin
+  OpenLib;
+  Result:= Leads(ALeaf, MAX_ARRAY_ALIAS_HOPS);
 end;
 
 function TStoreTypeOracle.IsMetaclass(const ALeaf: string): Boolean;
@@ -2754,11 +2794,7 @@ var
 begin
   Result:= Answer(FStore, Known);
   if Known then Exit;
-  if (FLib = nil) and Assigned(FOpener) then
-  begin
-    FLib   := FOpener();
-    FOpener:= nil;
-  end;
+  OpenLib;
   Result:= Answer(FLib, Known);
 end;
 
@@ -2917,6 +2953,43 @@ begin
   Result:= False;
 end;
 
+{ The leaf of the type the oracle knows for the identifier ANode, by its position; False with no oracle or no row. }
+function OracleTypeOf(const ANode: TTSNode; const ASource: TBytes; ACache: TDeclScopeCache; out AType: string): Boolean;
+var
+  Via: string;
+begin
+  AType:= '';
+  Result:= Assigned(ACache.Oracle) and not ANode.IsNull and (ANode.NodeType = 'identifier')
+    and ACache.Oracle.TypeAt(Integer(ANode.StartPoint.Row) + 1, Utf8ByteColToCharCol(ASource, ANode.StartByte, ANode.StartPoint.Column) + 1,
+      NodeText(ANode, ASource), AType, Via);
+end;
+
+{ The type of the identifier ANode: as written in the innermost scope that declares it (white space removed), else the leaf
+  the oracle knows for its position. False when neither says one. }
+function TypeOfIdentifier(const ANode: TTSNode; const ASource: TBytes; ACache: TDeclScopeCache; out AType: string): Boolean;
+var
+  Name: string ;
+  Cur : TTSNode;
+begin
+  AType:= '';
+  Result:= False;
+  if ANode.IsNull or (ANode.NodeType <> 'identifier') then Exit;
+  Name:= NodeText(ANode, ASource);
+  Cur:= ANode.Parent;
+  while not Cur.IsNull do
+  begin
+    if ACache.Find(Cur, ASource, Name, ANode.StartByte, AType) then
+    begin
+      if AType <> '' then Exit(True);
+      Break; { an untyped inline var: the oracle may know what the source does not show }
+    end;
+    Cur:= Cur.Parent;
+  end;
+  { O2: nothing typed in the declared scopes (a field, a global of another unit, an inline var):
+    ask the oracle by the identifier's position. No oracle = False, as before. }
+  Result:= OracleTypeOf(ANode, ASource, ACache, AType);
+end;
+
 { (#declared-type? @ident "regex") -- 2026-10-14, pchar-arithmetic.
 
   True when the identifier captured by @ident is declared, in a scope the
@@ -2940,39 +3013,41 @@ end;
 function DeclaredTypeMatches(const ANode: TTSNode; const ASource: TBytes; const ATypeRx: string;
   ACache: TDeclScopeCache): Boolean;
 var
-  Name : string ;
-  Cur  : TTSNode;
-  Ty   : string ;
-  Via  : string ;
+  Ty: string;
 begin
   Result:= False;
-  if ANode.IsNull or (ANode.NodeType <> 'identifier') then Exit;
-  Name:= NodeText(ANode, ASource);
-  Cur:= ANode.Parent;
-  while not Cur.IsNull do
-  begin
-    if ACache.Find(Cur, ASource, Name, ANode.StartByte, Ty) then
-    begin
-      if Ty = '' then Break; { an untyped inline var: the oracle may know what the source does not show }
-      try
-        Exit(TRegEx.IsMatch(Ty, ATypeRx, [roIgnoreCase]));
-      except  // dl:ok try-except-swallowed@c2a3 -- REVIEWED 2026-10-14: a malformed rule regex answers "no match", never aborts the scan
-        on ERegularExpressionError do Exit; { a bad regex in a rule file must not take the scan down }
-      end;
-    end;
-    Cur:= Cur.Parent;
-  end;
-  { O2: nothing typed in the declared scopes (a field, a global of another unit, an inline var):
-    ask the oracle by the capture's position. No oracle = False, as before. }
-  if ACache.Oracle = nil then Exit;
-  if not ACache.Oracle.TypeAt(Integer(ANode.StartPoint.Row) + 1, Utf8ByteColToCharCol(ASource, ANode.StartByte, ANode.StartPoint.Column) + 1, Name, Ty, Via) then Exit;
+  if not TypeOfIdentifier(ANode, ASource, ACache, Ty) then Exit;
   try
     Result:= TRegEx.IsMatch(Ty, ATypeRx, [roIgnoreCase]);
-  except  { same as above: a malformed rule regex answers no match }
+  except  { a malformed rule regex answers "no match", never aborts the scan }
     on ERegularExpressionError do Result:= False;
   end;
 end;
 
+{ (#not-dynamic-array? @expr) -- 2.7 FPHARV27-B, nil-comparison. Passes unless the value of @expr is PROVEN a dynamic array:
+  a name, a member (A.B: the type of B) or the call of either, whose type is written in scope or known to the oracle.
+  Anything else -- a subscript, a cast, a name of unknown type, no index -- passes, so the rule reports as before.
+  Malformed arguments pass, like every predicate here. }
+function EvalNotDynamicArray(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
+  ACache: TDeclScopeCache): Boolean;
+const
+  OP_CAPTURE = 2; // the operator + one capture
+var
+  Ty   : string ;
+  Known: Boolean;
+begin
+  Result:= True;
+  if (Length(AArgs) <> OP_CAPTURE) or not AArgs[1].IsCapture then Exit;
+  var Node: TTSNode:= ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex);
+  var IsCall: Boolean:= not Node.IsNull and (Node.NodeType = 'exprCall');
+  if IsCall then Node:= Node.ChildByField('entity');
+  { a member and a routine are not names of the scope: a local that happens to be called the same says nothing about them }
+  if not Node.IsNull and (Node.NodeType = 'exprDot') then Known:= OracleTypeOf(Node.ChildByField('rhs'), ASource, ACache, Ty)
+  else if IsCall then Known:= OracleTypeOf(Node, ASource, ACache, Ty)
+  else Known:= TypeOfIdentifier(Node, ASource, ACache, Ty);
+  if not Known then Exit;
+  Result:= not (TRegEx.IsMatch(Ty, DYN_ARRAY_TYPE_RX, [roIgnoreCase]) or (Assigned(ACache.Oracle) and ACache.Oracle.IsDynamicArray(Ty)));
+end;
 function DeclaredTypeAt(const ARoot: TTSNode; const ASource: TBytes; AByte: UInt32;
   const AName: string; out AType: string): Boolean;
 var
@@ -3546,6 +3621,8 @@ begin
     Exit(EvalNotMetaclassReceiver(AMatch, ASource, AArgs, ACache));
   if Op = 'not-declared-var?' then
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
+  if Op = 'not-dynamic-array?' then
+    Exit(EvalNotDynamicArray(AMatch, ASource, AArgs, ACache));
   if Op = 'value-match?' then
     Exit(EvalValueMatch(AMatch, ASource, AArgs));
   if SameText(Op, 'in-scope-text?') or SameText(Op, 'not-in-scope-text?') then

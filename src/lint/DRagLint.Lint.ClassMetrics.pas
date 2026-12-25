@@ -1326,21 +1326,26 @@ var
     end;
   end;
 
+  { True when the class carries DUnitX's [TestFixture]. }
+  function IsTestFixtureClass(const ACI: TClassInfo): Boolean;
+  begin
+    Result:= False;
+    if not AStore.HasAttributes then Exit;
+    for var Atr: TAttributeRow in AStore.GetAttributes(ACI.FileId) do
+      if Atr.SymbolId = ACI.Id then
+      begin
+        var AName: string:= Copy(Atr.Name, LastDelimiter('.', Atr.Name) + 1, MaxInt);
+        if SameText(AName, 'TestFixture') or SameText(AName, 'TestFixtureAttribute') then Exit(True);
+      end;
+  end;
+
   { NOISEFIX-167 (high-response): a class whose response set the FRAMEWORK sizes -- a
     DUnitX [TestFixture] (one method per test case, each calling the code under test) or a
     designer-owned form (the root class of the .dfm beside its unit). DL noise audit:
     5 of 7 FPs were fixtures; ORM3: designer forms. }
   function IsFrameworkShapedClass(const ACI: TClassInfo): Boolean;
   begin
-    Result:= IsDesignerFormClass(ACI.Path, ACI.Name);
-    if Result or not AStore.HasAttributes then Exit;
-    for var Atr: TAttributeRow in AStore.GetAttributes(ACI.FileId) do
-      if Atr.SymbolId = ACI.Id then
-      begin
-        var AName: string:= Copy(Atr.Name, LastDelimiter('.', Atr.Name) + 1, MaxInt);
-        if SameText(AName, 'TestFixture') or SameText(AName, 'TestFixtureAttribute') then
-          Exit(True);
-      end;
+    Result:= IsDesignerFormClass(ACI.Path, ACI.Name) or IsTestFixtureClass(ACI);
   end;
 
   { SPECGEN23 (instability): a TForm / TFrame / TDataModule descendant is a leaf by definition -- the VCL
@@ -1514,7 +1519,9 @@ begin
         var TM: Int64:= TStopwatch.GetTimeStamp;
         var MM: TMiddleManResult:= ComputeMiddleMan(CI);
         Inc(GBMm, TStopwatch.GetTimeStamp - TM);
-        if (MM.Total >= MIDDLE_MAN_MIN_METHODS) and (MM.BestCount * 2 > MM.Total) and not ImplementsInterface(CI) then
+        { FPHARV27-B: each test of a DUnitX fixture hands its case to the recorder or rig the fixture owns; that is its shape }
+        if (MM.Total >= MIDDLE_MAN_MIN_METHODS) and (MM.BestCount * 2 > MM.Total) and not ImplementsInterface(CI)
+          and not IsTestFixtureClass(CI) then
           Emit('middle-man',
             Format('Middle man: %s forwards %d of %d methods to field ''%s'' -- consider removing the middle man (inline the delegate or expose it).', [CI.Name, MM.BestCount, MM.Total, MM.BestField]),
             CI);
