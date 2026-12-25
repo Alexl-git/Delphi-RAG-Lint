@@ -46,6 +46,20 @@ from it the README of this folder, the wiki pages `Rule-Examples*`, the website 
   routines go to its interface section, the routines to its implementation section. A block that starts with `unit`,
   `program`, `library` or `package` is used as it is.
 
+## A good pair
+
+* One cause. The wrong version has one mistake, the one the rule is about. If other rules report it too, first look for a
+  cleaner example; use `also` only when the second report is right as well.
+* Realistic. Somebody could have written the wrong version on a busy day. A line that nobody writes teaches nothing.
+* The right version does the same task and differs only where it matters, so that a reader can compare the two line by line.
+* A rule with several forms shows the most frequent one. The others belong on the wiki page of the rule.
+* The text says what goes wrong and when somebody notices it, not what the rule looks for: the title says that already.
+* Delphi 5: add the section when the right version uses something newer (generics, `for..in`, `Exit(Value)`, inline
+  variables, the if expression, digit separators, TEncoding in a way that matters). Say which version brought it, and what
+  to write instead.
+* Habits that keep the default rules quiet: parameters start with `A`; text files are read and written with
+  `TEncoding.UTF8`; large numbers are named constants; no variables at unit level; a thread body has its own `try..except`.
+* An example with `scope: project` knows no RTL types, because the test uses no library index. Declare a small class of your own.
 ## What the test checks
 
 * Its rule reports the wrong version. With the default rules switched on, no other rule does, except those in `also`.
