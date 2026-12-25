@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
+  DLT.V280ask28.ExitCodes,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization
   DLT.V280ask28.AskJson,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V280ask28.Overloads;  // dl:ok unused-unit-in-uses -- the same
 
