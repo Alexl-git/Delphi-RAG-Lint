@@ -87,6 +87,7 @@ implementation
 
 uses
   DRagLint.CLI.RenewHint,
+  DRagLint.CLI.Unreadable,
   System.Classes
   , System.IOUtils
   , System.StrUtils
@@ -749,8 +750,9 @@ begin
   if SpecOf(pTool).Preview then Exit(RunPreview(pTool, pArgs, pServed));
   var Run: TProcessResult:= RunVerb(VerbLine(pTool, pArgs, pServed) + ' --json', READ_TIMEOUT_MS);
   var Said: string:= Trim(Run.StdErr);
-  { 2.7 LOCK27: exit 2 with a document = answered without a file that another program holds; the document names it. }
-  if (Run.ExitCode = EXIT_USAGE) and not IsDocument(Run.StdOut) then
+  { 2.7 LOCK27: exit 2 with a document and a named unread file = answered without a file that another program holds.
+    A refused plan is a document with exit 2 too, but no answer. }
+  if (Run.ExitCode = EXIT_USAGE) and not (Said.Contains(NOT_READ_LINE_END) and IsDocument(Run.StdOut)) then
   begin
     Result.ArgError:= Trim(Said + sLineBreak + Trim(Run.StdOut));
     Exit;

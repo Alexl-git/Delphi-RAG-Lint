@@ -15,6 +15,10 @@ uses
   System.JSON,
   DRagLint.CLI.Common;
 
+const
+  /// <summary>End of the stderr line that names a file a run went on without; no other line of the engine holds it.</summary>
+  NOT_READ_LINE_END = ' -- this run did not read it';
+
 /// <summary>Starts the watch over unreadable files for one command.</summary>
 /// <param name="pArgs">The parsed command line.</param>
 /// <remarks>Sets OnUnreadableSource / SkipUnreadableSource of DRagLint.Core.Encoding. For a reading verb with --json
@@ -122,7 +126,7 @@ end;
 { Records one file; a skipping verb names it at once, the others when they end (they may refuse instead). }
 procedure NoteUnreadable(const pPath, pReason: string);
 begin
-  var Line: string:= Format('SKIP %s: %s -- this run did not read it', [pPath, pReason.Replace(#13, ' ').Replace(#10, ' ')]);
+  var Line: string:= Format('SKIP %s: %s', [pPath, pReason.Replace(#13, ' ').Replace(#10, ' ')]) + NOT_READ_LINE_END;
   GListLock.Enter;
   try
     for var Known: TPair<string, string> in GUnreadable do
