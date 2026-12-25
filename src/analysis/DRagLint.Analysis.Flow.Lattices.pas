@@ -1894,12 +1894,14 @@ procedure CollectReadsAndCallDefs(const ANode: TTSNode; const ASrc: TBytes;
   end;
 
   { 2.8 PREC28-B: `Read(Bytes[0], SizeOf(Bytes))` and `S.ReadBuffer(Buf[0], N)` with several overloads: no signature
-    answers, but a routine named Read.. or Recv.. fills the array element it is handed. Definite assignment only. }
+    answers, but a routine named Read.. or Recv.. that also gets a size fills the array element it is handed; so do Read and
+    ReadLn. Definite assignment only. }
   function IsReadBuffer(const AEntity, AArg: TTSNode): Boolean;
   begin
     if AEntity.IsNull or (AArg.NodeType <> 'exprSubscript') or not Assigned(AIsRecordMethodDef) then Exit(False);
     var Name: string := NodeStr(if AEntity.NodeType = 'exprDot' then AEntity.ChildByField('rhs') else AEntity, ASrc);
-    Result := StartsText('Read', Name) or StartsText('Recv', Name);
+    Result := MatchText(Name, ['Read', 'ReadLn'])
+      or ((StartsText('Read', Name) or StartsText('Recv', Name)) and (AArg.Parent.NamedChildCount > 1));
   end;
 
   { 2.8 PREC28-B: `Move(Src[0], Key[1], 16)` / `FillChar(Rec.Tail, 5, 0)` write into the storage of the local. A dynamic
