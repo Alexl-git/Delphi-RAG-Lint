@@ -571,7 +571,8 @@ begin
   var Asked: string:= GetEnvironmentVariable('DRAGLINT_TEST_FAULT');
   if Asked = '' then Exit;
   if SameText(Asked, ALane.Name) then raise EInvalidOpException.Create('test fault in ' + Asked);
-  TRuleGuard.TestFault(if ARule = '' then RulesOf(ALane) else [ARule]);
+  if ARule = '' then TRuleGuard.TestFault(RulesOf(ALane))
+  else TRuleGuard.TestFault([ARule]);
 end;
 
 { The rules of a group that raised, one at a time: the rule that raises is recorded as skipped (NoteRuleSkipped: stderr, a row of the

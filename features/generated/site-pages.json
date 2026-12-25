@@ -400,7 +400,7 @@
     "version": "2.6.0"
   },
   "features/drag-lint-chart-panel.md": {
-    "hash": "1560e3261bf37d583f28a8f4b9fe6c1a46a775835a454943610f6ec2ae9f8673",
+    "hash": "72f72cb2c61391abd1f8d643611ae975d8fb1c5e5f907862d7bc3e6787f7802c",
     "version": "2.6.0"
   },
   "features/drag-lint-graph-dockable.md": {
@@ -524,7 +524,7 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "cb26251c21244cbe8beb91d2bb6441c0dc90e0a31122441ebcdca3e4d2dc2b17",
+    "hash": "46baffbdf233941ed0a8c56617a8ad55419f6bc82c8ef47207292ea83a6b0242",
     "version": "2.6.0"
   },
   "features/fieldrepo-describe.md": {
@@ -576,7 +576,7 @@
     "version": "2.4.0"
   },
   "features/fix-it.md": {
-    "hash": "13ac978d3f6ec4908239213e9a9d2a3d50c922885d6428e0cf809ffac7f34e22",
+    "hash": "a0e6d659bedc8961326a0d199886fc06a5dba3862fe9959c33c68d0e055d55e2",
     "version": "2.6.0"
   },
   "features/flow-out-arg-rules.md": {
