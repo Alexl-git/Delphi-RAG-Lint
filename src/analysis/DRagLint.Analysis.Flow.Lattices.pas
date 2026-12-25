@@ -278,6 +278,12 @@ type
   /// </remarks>
   TRecordMethodDefPredicate = reference to function(const ATypeText, AMemberName: string): Boolean;
 
+const
+  /// <summary>The member name that asks a TRecordMethodDefPredicate whether the type is a static array of records.</summary>
+  RECORD_ELEMENT = '[]';
+
+type
+
   /// <summary>How a callee receives one parameter: by reference (var/out, so
   /// passing a local DEFINES it) or by value (value/const, so passing a local
   /// READS it). pmUnknown when the callee or that position cannot be
@@ -1847,10 +1853,13 @@ var Idx: Integer;
 begin
   if not AItem.WithEntity then Exit;
   if not Assigned(AIsRecordMethodDef) then Exit;
-  if AItem.Node.NodeType <> 'identifier' then Exit;
-  Idx := AVars.IndexOfAt(LowerCase(NodeStr(AItem.Node, ASrc)), Integer(AItem.Node.StartByte));
+  var Name: TTSNode := AItem.Node;
+  var Element: Boolean := Name.NodeType = 'exprSubscript'; { 2.8 PREC28-B: `with Stack[Top] do` }
+  if Element then Name := Name.ChildByField('entity');
+  if Name.IsNull or (Name.NodeType <> 'identifier') then Exit;
+  Idx := AVars.IndexOfAt(LowerCase(NodeStr(Name, ASrc)), Integer(Name.StartByte));
   if Idx < 0 then Exit;
-  if not AIsRecordMethodDef(AVars.Get(Idx).TypeText, '') then Exit;
+  if not AIsRecordMethodDef(AVars.Get(Idx).TypeText, if Element then RECORD_ELEMENT else '') then Exit;
   AReads.Remove(Idx);
   if ACallDefs.IndexOf(Idx) < 0 then ACallDefs.Add(Idx);
 end;

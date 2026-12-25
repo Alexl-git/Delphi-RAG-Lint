@@ -5430,6 +5430,44 @@ var
       ASet.AddOrSetValue(DFM_MODULE_KEY + LowerCase(M.Groups[1].Value), True);
   end;
 
+  { 2.8 PREC28-B: an interface of the class of AMethod declares a method of that name, so the class must hold it although
+    no code of the project calls it by name (IOleClientSite.SaveObject). An interface that no index holds may ask for it too. }
+  function RequiredByInterface(const AMethod: TSymbol): Boolean;
+
+    function Declares(const AStoreOfType: ISymbolStore; ATypeId: Int64): Boolean;
+    begin
+      Result:= False;
+      for var M: TSymbol in AStoreOfType.FindAllChildSymbols(ATypeId) do
+        if SameText(M.Name, AMethod.Name) then Exit(True);
+    end;
+
+    function InLibrary(const AName: string): Boolean;
+    begin
+      Result:= False;
+      var Known: Boolean:= False;
+      if ALibraryStore <> nil then
+        for var T: TSymbol in ALibraryStore.FindSymbolsByNameAnyCase(AName) do
+          if T.Kind = skInterface then
+          begin
+            Known:= True;
+            if Declares(ALibraryStore, T.Id) then Exit(True);
+            for var Up: TTypeAncestor in ALibraryStore.GetTransitiveAncestors(T.Id) do
+              if Up.Resolved and Declares(ALibraryStore, Up.SymbolId) then Exit(True);
+          end;
+      if not Known then Result:= TRegEx.IsMatch(AName, '^I[A-Z]');
+    end;
+
+  begin
+    Result:= False;
+    if (AMethod.ParentId <= 0) or (AMethod.Kind not in [skMethod, skFunction, skProcedure]) then Exit;
+    for var A: TTypeAncestor in AStore.GetTransitiveAncestors(AMethod.ParentId) do
+      if A.Resolved then
+      begin
+        if (AStore.GetSymbolById(A.SymbolId).Kind = skInterface) and Declares(AStore, A.SymbolId) then Exit(True);
+      end
+      else if InLibrary(A.Name) then Exit(True);
+  end;
+
   { The whole-graph sites ask AWholeGraph when the caller supplied one (the
     `lint <file>` rule cache); otherwise they compute here, exactly as before. }
   function WholeGraph(const AId: string): TArray<TLintFinding>;
@@ -6174,7 +6212,8 @@ begin
                 { v156 FP-INJ: DI-injected by RTTI -- not dead code, skip }
               else
               { 2.8 PREC28-B: `function IFoo.GetId = GetFooId;` is a method resolution clause, no member that could be called }
-              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name)) then
+              if (not Sym.Name.Contains('.')) and (not IsReferenced(Sym)) and (not UsedWithTypeArguments(Path, Sym.Name))
+                 and (not RequiredByInterface(Sym)) then
                 Add('unused-private-member', 'warning',
                   Format('Private member ''%s'' has no references in the index -- possible dead code', [Sym.Name]), Sym);
             end;

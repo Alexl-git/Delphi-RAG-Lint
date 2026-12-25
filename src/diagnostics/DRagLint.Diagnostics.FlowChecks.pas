@@ -814,6 +814,27 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B: ATypeText is a STATIC array whose elements are records: `array[1..9] of TNode`, or the name of such a
+  type. `with Stack[Top] do Node := P` then writes into the local's own storage. }
+function HoldsRecords(const ATypeText: string; const AStore: ISymbolStore; AFileId: Int64): Boolean;
+const
+  STATIC_ARRAY = '^\s*(packed\s+)?array\s*\[[^\]]*\]\s*of\s+([\w.]+)\s*;?\s*$';
+  ELEMENT_GROUP = 2;
+begin
+  Result := False;
+  if AStore = nil then Exit;
+  var M: TMatch := TRegEx.Match(ATypeText, STATIC_ARRAY, [roIgnoreCase]);
+  if M.Success then Exit(IsRecordType(M.Groups[ELEMENT_GROUP].Value, AStore, AFileId));
+  for var S: TSymbol in AStore.FindSymbolsByNameAnyCase(Trim(ATypeText)) do
+    if S.Kind = skTypeAlias then
+    begin
+      M := TRegEx.Match(S.Signature, STATIC_ARRAY, [roIgnoreCase]);
+      if not M.Success then Exit(False);
+      Result := IsRecordType(M.Groups[ELEMENT_GROUP].Value, AStore, S.FileId);
+      if (S.FileId = AFileId) or not Result then Exit;
+    end;
+end;
+
 /// <summary>Store-free type classification for used-before-assignment: maps
 /// the lower-cased name of every type this FILE declares to True when EVERY
 /// declaration of that name is a CLASS (a declClass whose shape token is
@@ -1591,7 +1612,10 @@ begin
     R := T;
   end;
   if (L.NodeType = 'identifier') and SameText(Trim(NodeStr(R, ASrc)), 'nil') then
-    Result := LowerCase(Trim(NodeStr(L, ASrc))) + '#' + OpText + 'nil';
+    Exit(LowerCase(Trim(NodeStr(L, ASrc))) + '#' + OpText + 'nil');
+  { 2.8 PREC28-B: `if DC = 0 then BeginPaint(..)` .. `if DC = 0 then EndPaint(..)`: a number is as constant as nil }
+  if (L.NodeType = 'identifier') and (R.NodeType = 'literalNumber') then
+    Result := LowerCase(Trim(NodeStr(L, ASrc))) + '#' + OpText + LowerCase(Trim(NodeStr(R, ASrc)));
 end;
 
 { The predicate VARIABLE of a signed guard token: '+view#<>nil' -> 'view',
@@ -1733,16 +1757,31 @@ function AssignedUnderSameGuard(const ANode, ARoutine: TTSNode; const ASrc: TByt
   const AVar: string; AReadStart: Integer; AGuards: TList<string>): Boolean;
 var
   I    : Integer    ;
-  Lhs  : TTSNode    ;
   Own  : TList<string>;
+
+  { ANode fills AVar: it assigns it, or it is a call that is handed the bare name (a by-value argument is a read of
+    its own and reported there; the caller asks only for a variable that some path does fill). }
+  function Fills: Boolean;
+  begin
+    if ANode.NodeType = 'assignment' then
+    begin
+      var Lhs: TTSNode := ANode.ChildByField('lhs');
+      Exit((not Lhs.IsNull) and SameText(Trim(NodeStr(Lhs, ASrc)), AVar));
+    end;
+    Result := False;
+    if ANode.NodeType <> 'exprCall' then Exit;
+    var Args: TTSNode := ANode.ChildByField('args');
+    if Args.IsNull then Exit;
+    for var K: Integer := 0 to Args.NamedChildCount - 1 do
+      if (Args.NamedChild(K).NodeType = 'identifier') and SameText(NodeStr(Args.NamedChild(K), ASrc), AVar) then Exit(True);
+  end;
+
 begin
   Result := False;
   if ANode.IsNull then Exit;
-  if ANode.NodeType = 'assignment' then
+  if (ANode.NodeType = 'assignment') or (ANode.NodeType = 'exprCall') then
   begin
-    Lhs := ANode.ChildByField('lhs');
-    if (not Lhs.IsNull) and (Integer(ANode.StartByte) < AReadStart)
-       and SameText(Trim(NodeStr(Lhs, ASrc)), AVar) then
+    if (Integer(ANode.EndByte) <= AReadStart) and Fills then
     begin
       Own := TList<string>.Create;
       try
@@ -8012,6 +8051,7 @@ begin
     function(const ATypeText, AMemberName: string): Boolean
     var MSet: string;
     begin
+      if AMemberName = RECORD_ELEMENT then Exit(HoldsRecords(ATypeText, AStore, AFileId));
       Result := Assigned(StoreRecDef) and StoreRecDef(ATypeText, AMemberName);
       if Result then Exit;
       if not Assigned(SameUnitRecMethods) then

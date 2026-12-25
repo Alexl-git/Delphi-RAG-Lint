@@ -6,6 +6,7 @@
   operator: (kAssign)
   rhs: (identifier) @r) @warn
   (#eq? @l @r)
+  (#not-parent? @warn "for")
   (#declared-var? @l))
 ; 2.8: a bare name is a variable when the unit declares it so, or when it is spelled like a field. Any other name
 ; may be a property of the class, and 'RowCount := RowCount' runs its setter.
