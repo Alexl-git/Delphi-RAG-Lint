@@ -67,5 +67,11 @@
       "command": "drag-lint sbom --project <App.dproj> --fonts --output <App.cdx.json>   (each font is an external component: needed, not delivered)"
     }
   ],
-  "access": "cli-only"
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-24",
+    "by": "ENGINE",
+    "build": "2.6.0",
+    "surfaceHash": "fe3b0ae9d65a8b747dfb94c10ed6af63deff045d2cc4d21e8c6b1e540f53de6a"
+  }
 }

@@ -8,7 +8,7 @@ unit DRagLint.CLI.FontReport;
 interface
 
 uses
-  DRagLint.Report.Fonts;
+  DRagLint.Report.Fonts; // dl:unit DRagLint.Report.Fonts accepted -- the verb writes the model of that unit; the one const names its place kinds
 
 type
   /// <summary>The flags `font-report` accepts.</summary>
