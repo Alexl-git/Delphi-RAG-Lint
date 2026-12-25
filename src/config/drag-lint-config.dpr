@@ -7,6 +7,7 @@ uses
   Winapi.Windows,
   Vcl.Forms,
   DRagLint.Core.Encoding in '..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\core\DRagLint.Core.FormText.pas',
   DRagLint.UI.Theme in '..\common\DRagLint.UI.Theme.pas',
   DRagLint.UI.CmdHelp in '..\common\DRagLint.UI.CmdHelp.pas',
   System.SysUtils,

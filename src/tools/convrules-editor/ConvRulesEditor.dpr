@@ -24,6 +24,7 @@ uses
   , ConvRules.Casts in 'ConvRules.Casts.pas'
 , ConvRules.ConvCatalog in 'ConvRules.ConvCatalog.pas'
   , DRagLint.Core.Encoding in '..\..\core\DRagLint.Core.Encoding.pas'
+  , DRagLint.Core.FormText in '..\..\core\DRagLint.Core.FormText.pas'
   , DRagLint.Convert.CastLib in '..\..\report\DRagLint.Convert.CastLib.pas'
   , DRagLint.Convert.GlyphExpr in '..\..\report\DRagLint.Convert.GlyphExpr.pas'
   , ConvRules.Engine in 'ConvRules.Engine.pas'
