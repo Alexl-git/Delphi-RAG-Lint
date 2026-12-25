@@ -25,6 +25,9 @@ type
     [Test] procedure LibraryRebuildCommandAndQuestion;
     /// <summary>Diagnose names the menu item, and the menu registers it under that caption.</summary>
     [Test] procedure LibraryMenuItemIsTheOneDiagnoseNames;
+    /// <summary>'No' makes no job. 'Yes' queues the line of the menu item against a made-up library with its own manifest: it is
+    /// stopped by the queue's Cancel and the same line then goes on and finishes.</summary>
+    [Test] procedure LibraryJobStopsAndGoesOn;
     /// <summary>In a narrow window every control of the filter bar stays inside the bar, at 96 and 192 dpi.</summary>
     [Test] procedure FilterBarWraps;
   end;
@@ -35,6 +38,9 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  System.Classes,
+  System.Diagnostics,
+  Winapi.Windows,
   FireDAC.Comp.Client,
   FireDAC.Stan.Def,
   FireDAC.Phys.SQLite,
@@ -44,7 +50,9 @@ uses
   DLT.Temp,
   DLT.T4e.Dcc,
   DLT.T4e9.Common,
-  DragLint.Plugin.DiagnoseText;
+  DragLint.Plugin.DiagnoseText,
+  DragLint.Plugin.JobQueue,
+  DragLint.Plugin.LibraryRebuild;
 
 const
   FIXTURE  = 'V280Viewer28';
@@ -53,13 +61,134 @@ const
   CRLF     = #13#10;
   RUN_MS   = 300000;
   CASES    = 4;
-
+  { the made-up library: files, the delay the test seam adds to each, when Cancel comes. The engine holds its index exclusively,
+    so the progress cannot be read while it runs; the walk takes over 40 s, which leaves room for a slow start }
+  LIB_FILES    = 40;
+  LIB_DELAY_MS = '1000';
+  CANCEL_AT_MS = 20000;
+  JOB_MAX_MS   = 180000;
+  PUMP_MS      = 100;
+  DELAY_VAR    = 'DRAGLINT_TEST_INDEX_FILE_DELAY_MS';
+  OLD_STAMP    = 'v=0.0.1;';
 function MakeFolder(const pRoot, pName: string; pWithViewer: Boolean): string;
 begin
   Result:= TPath.Combine(pRoot, pName);
   TDirectory.CreateDirectory(Result);
   if pWithViewer then TFile.WriteAllText(TPath.Combine(Result, VIEWER), pName);
   Result:= IncludeTrailingPathDelimiter(Result);
+end;
+
+{ An engine folder of its own: exe, DLLs and a manifest that names only the made-up library. }
+function MakeLibraryEngine(const pRoot: string): string;
+begin
+  var Lib: string:= TPath.Combine(pRoot, 'lib');
+  var Engine: string:= TPath.Combine(pRoot, 'engine');
+  var Out_: string:= TPath.Combine(pRoot, 'out');
+  for var Folder: string in [Lib, Engine, Out_] do TDirectory.CreateDirectory(Folder);
+  for var I: Integer:= 1 to LIB_FILES do
+    TFile.WriteAllText(TPath.Combine(Lib, Format('uLib%d.pas', [I])), Format('unit uLib%d;', [I]) + CRLF + 'interface' + CRLF +
+      Format('procedure Run%d;', [I]) + CRLF + 'implementation' + CRLF + Format('procedure Run%d;', [I]) + CRLF + 'begin' + CRLF + 'end;' + CRLF + 'end.' + CRLF);
+  var Source: string:= TDLPaths.EngineExe;
+  Result:= TPath.Combine(Engine, 'drag-lint.exe');
+  TFile.Copy(Source, Result);
+  for var Dll: string in TDirectory.GetFiles(TPath.GetDirectoryName(Source), '*.dll') do
+    TFile.Copy(Dll, TPath.Combine(Engine, TPath.GetFileName(Dll)));
+  TFile.WriteAllText(TPath.Combine(Engine, 'drag-lint.json'), Format('{"isolated":true,"settings":{"defaultPlatform":"Win64","ignoreLocalConfig":true},' +
+    '"indexes":{"outDir":"%s","sections":[{"name":"Library","db":"madeup.sqlite","platforms":["Win64"],"include":["%s"]}]}}',
+    [Out_.Replace('\', '\\'), Lib.Replace('\', '\\')]));
+end;
+
+function Scalar(const pIndex, pSql: string): Integer;
+begin
+  var Db: TFDConnection:= TFDConnection.Create(nil);
+  try
+    Db.Params.DriverID:= 'SQLite';
+    Db.Params.Database:= pIndex;
+    Db.Open;
+    Result:= Db.ExecSQLScalar(pSql);
+  finally
+    Db.Free;
+  end;
+end;
+
+{ Runs a job through the queue of the plugin; Cancel is pressed once, when pCancelNow says so. Returns the exit code and the output. }
+function RunQueued(pJob: TDragLintJob; const pCancelNow: TFunc<Boolean>; out pOutput: string): Integer;
+begin
+  var Done: Boolean:= False;
+  var Code: Integer:= -1;
+  var Text: string:= '';
+  pJob.OnDone:=
+    procedure(AExit: Integer; AOut: string)
+    begin
+      Code:= AExit;
+      Text:= AOut;
+      Done:= True;
+    end;
+  var Clock: TStopwatch:= TStopwatch.StartNew;
+  JobQueue.Enqueue(pJob);
+  var Cancelled: Boolean:= False;
+  while not Done and (Clock.ElapsedMilliseconds < JOB_MAX_MS) do
+  begin
+    CheckSynchronize(PUMP_MS);
+    if Assigned(pCancelNow) and not Cancelled and pCancelNow() then Cancelled:= JobQueue.CancelRunning;
+  end;
+  Assert.IsTrue(Done, 'the job did not finish');
+  Assert.AreEqual(Assigned(pCancelNow), Cancelled, 'Cancel was taken');
+  pOutput:= Text;
+  Result:= Code;
+end;
+
+procedure TDLV280Viewer28Test.LibraryJobStopsAndGoesOn;
+const
+  NEW_FILES = 'select count(*) from files where indexed_at_fingerprint <> ''' + OLD_STAMP + '''';
+begin
+  var Root: string:= TDLTemp.NewTestDir(FIXTURE, 'library');
+  var Exe: string:= MakeLibraryEngine(Root);
+  var Asked: string:= '';
+  var No: TFunc<string, Boolean>:=
+    function(pQuestion: string): Boolean
+    begin
+      Asked:= pQuestion;
+      Result:= False;
+    end;
+  Assert.IsNull(NewLibraryRebuildJob(Exe, 'Win64', No), '''No'' makes no job');
+  Assert.Contains(Asked, 'up to an hour');
+  var Yes: TFunc<string, Boolean>:=
+    function(pQuestion: string): Boolean
+    begin
+      Result:= True;
+    end;
+
+  var Job: TDragLintJob:= NewLibraryRebuildJob(Exe, 'Win64', Yes);
+  Assert.AreEqual('"' + Exe + '" index --all --only Library --platform win64', Job.CmdLine);
+  var Output: string;
+  Assert.AreEqual<Integer>(0, RunQueued(Job, nil, Output), Output);
+  var Index: string:= TPath.Combine(Root, 'out\madeup.sqlite');
+  Assert.IsTrue(TFile.Exists(Index), Output);
+  Assert.AreEqual<Integer>(LIB_FILES, Scalar(Index, 'select count(*) from files'), Output);
+
+  { as after an update of the engine: every file is owed }
+  Scalar(Index, 'update schema_meta set value = ''' + OLD_STAMP + ''' where key = ''indexer_fingerprint''; select 0');
+  Scalar(Index, 'update files set indexed_at_fingerprint = ''' + OLD_STAMP + '''; select 0');
+  SetEnvironmentVariable(DELAY_VAR, LIB_DELAY_MS);
+  var Clock: TStopwatch:= TStopwatch.StartNew;
+  try
+    var Code: Integer:= RunQueued(NewLibraryRebuildJob(Exe, 'Win64', Yes),
+      function: Boolean
+      begin
+        Result:= Clock.ElapsedMilliseconds >= CANCEL_AT_MS;
+      end, Output);
+    Assert.AreNotEqual<Integer>(0, Code, Output);
+  finally
+    SetEnvironmentVariable(DELAY_VAR, nil);
+  end;
+  Assert.Contains(Output, 'stopped by a maintenance stand-down');
+  var Before: Integer:= Scalar(Index, NEW_FILES);
+  Assert.IsTrue((Before > 0) and (Before < LIB_FILES), Format('%d of %d files read at the stop', [Before, LIB_FILES]));
+
+  Assert.AreEqual<Integer>(0, RunQueued(NewLibraryRebuildJob(Exe, 'Win64', Yes), nil, Output), Output);
+  Assert.AreEqual<Integer>(LIB_FILES, Scalar(Index, NEW_FILES), Output);
+  Assert.Contains(Output, Format('up-to-date=%d', [Before]), 'the files read before the stop were not read again');
 end;
 
 procedure TDLV280Viewer28Test.ViewerOfTheEngineWins;
@@ -107,8 +236,8 @@ end;
 
 procedure TDLV280Viewer28Test.LibraryRebuildCommandAndQuestion;
 begin
-  Assert.AreEqual('index --all --only Library --platform win64 --force-reparse', LibraryRebuildArgs('Win64'));
-  Assert.AreEqual('index --all --only Library --platform win32 --force-reparse', LibraryRebuildArgs('Win32'));
+  Assert.AreEqual('index --all --only Library --platform win64', LibraryRebuildArgs('Win64'));
+  Assert.AreEqual('index --all --only Library --platform win32', LibraryRebuildArgs('Win32'));
   Assert.AreEqual('', LibraryRebuildArgs('Android64'));
   Assert.Contains(LibraryRebuildQuestion('Win64'), 'up to an hour');
   Assert.Contains(LibraryRebuildQuestion('Win64'), 'Win64');

@@ -8,9 +8,9 @@
   "summary": "Reads the library index (RTL, VCL, third-party sources) of the active platform again, after a question that names the time",
   "intro": "Read this when Diagnose says that a library index owes a re-parse, for example after an update of drag-lint.",
   "help": {
-    "what": "The IDE command drag-lint > Index & Maintenance > Rebuild Library Index runs `drag-lint index --all --only Library --platform <win32|win64> --force-reparse` for the platform of the active project.",
-    "when": "Use it when Diagnose (drag-lint > About) says that the library index owes a re-parse or is incomplete. It can take up to an hour.",
-    "example": "In RAD Studio choose drag-lint > Index & Maintenance > Rebuild Library Index and answer Yes. From a shell: `drag-lint index --all --only Library --platform win64 --force-reparse`.",
+    "what": "The IDE command drag-lint > Index & Maintenance > Rebuild Library Index runs `drag-lint index --all --only Library --platform <win32|win64>` for the platform of the active project.",
+    "when": "Use it when Diagnose (drag-lint > About) says that the library index owes a re-parse or is incomplete. It can take up to an hour; Cancel in the status strip stops it, and the command then goes on.",
+    "example": "In RAD Studio choose drag-lint > Index & Maintenance > Rebuild Library Index and answer Yes. From a shell: `drag-lint index --all --only Library --platform win64`.",
     "flags": "The menu item has no options. The platform is the one of the active project, Win64 when no project is open."
   },
   "wikiPage": "Rebuild-Library-Index",

@@ -2,6 +2,7 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV280Viewer28Test.FilterBarWraps
 TDLV280Viewer28Test.InfoSaysTheSameEstimate
+TDLV280Viewer28Test.LibraryJobStopsAndGoesOn
 TDLV280Viewer28Test.LibraryMenuItemIsTheOneDiagnoseNames
 TDLV280Viewer28Test.LibraryRebuildCommandAndQuestion
 TDLV280Viewer28Test.ViewerFallsBackToThePlugin

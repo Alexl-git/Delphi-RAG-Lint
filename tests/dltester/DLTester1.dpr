@@ -957,6 +957,7 @@ uses
   DLT.Area.V280viewer28 in 'areas\v280viewer28\DLT.Area.V280viewer28.pas',
   DLT.V280viewer28.Tests in 'areas\v280viewer28\DLT.V280viewer28.Tests.pas',
   DragLint.Plugin.DiagnoseText in '..\..\src\delphi-plugin\DragLint.Plugin.DiagnoseText.pas',
+  DragLint.Plugin.LibraryRebuild in '..\..\src\delphi-plugin\DragLint.Plugin.LibraryRebuild.pas',
   DLT.V280idedpi28.Windows in 'areas\v280idedpi28\DLT.V280idedpi28.Windows.pas',
   DLT.V280idedpi28.Diagnose in 'areas\v280idedpi28\DLT.V280idedpi28.Diagnose.pas',
   DLT.Area.V270idefix27 in 'areas\v270idefix27\DLT.Area.V270idefix27.pas',

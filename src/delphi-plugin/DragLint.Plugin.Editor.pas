@@ -847,12 +847,9 @@ uses
   , DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit; a second copy here is what let it drift (see StructureForm)
   , DragLint.Plugin.ThemeHook
   , DragLint.Plugin.Dialogs
-  , DragLint.Plugin.DiagnoseText // LibraryRebuildArgs / LibraryRebuildQuestion
+  , DragLint.Plugin.DiagnoseText // LibraryRebuildArgs
+  , DragLint.Plugin.LibraryRebuild
   ;
-
-const
-  { a platform library is read again in up to an hour }
-  LIBRARY_REBUILD_MS = 2 * 60 * 60 * 1000;
 
 { ---- PluginBuildTag ---- }
 
@@ -7448,15 +7445,14 @@ begin
     IdeMessageDlg('drag-lint: ' + ENGINE_NOT_FOUND_MSG, mtError, [mbOK], 0);
     Exit;
   end;
-  if IdeMessageDlg(LibraryRebuildQuestion(Plat), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+  var Job: TDragLintJob:= NewLibraryRebuildJob(Exe, Plat,
+    function(pQuestion: string): Boolean
+    begin
+      Result:= IdeMessageDlg(pQuestion, mtConfirmation, [mbYes, mbNo], 0) = mrYes;
+    end);
+  if Job = nil then Exit;
 
   var OutPath: string:= TPath.Combine(TPath.GetTempPath, 'drag-lint-library-reindex.txt');
-  var Job: TDragLintJob:= TDragLintJob.Create;
-  Job.Kind       := jkReindex;
-  Job.Title      := 'Rebuild Library Index ' + Plat;
-  Job.CoalesceKey:= 'reindex-library:' + LowerCase(Plat);
-  Job.CmdLine    := Format('"%s" %s', [Exe, Args]);
-  Job.TimeoutMs  := LIBRARY_REBUILD_MS; { advisory for a non-streaming job }
   { as for a project: the LSP must let go of the index before the indexer writes it }
   Job.OnPreRun   :=
     procedure
