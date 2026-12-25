@@ -2996,6 +2996,21 @@ begin
     end;
 end;
 
+{ 2.8 PREC28-B: `X := TA.Create; try X.Load(S); List.Add(X); except X.Free; raise; end`. The try right behind the creation
+  frees the object on the exceptional path and the normal path hands it over. An outer try..except around both makes the
+  flow graph see one more way out that does not exist. Without a hand-over the object is lost on the normal path. }
+function FreedByOwnExceptArm(const AProc: TTSNode; const AName: string; const ASrc: TBytes; ACreateLine: Integer): Boolean;
+begin
+  var Lines: TArray<string> := NodeStr(AProc, ASrc).Split([#10]);
+  var Below: Integer := ACreateLine - Integer(AProc.StartPoint.Row);
+  if (Below < 1) or (Below > High(Lines)) then Exit(False);
+  var Rest: string := string.Join(#10, Lines, Below, Length(Lines) - Below);
+  var Nm: string := '\b' + TRegEx.Escape(AName) + '\b';
+  Result := TRegEx.IsMatch(Rest, '^\s*try\b(?:(?!\btry\b|\bfinally\b)[\s\S])*?\bexcept\b\s*(?:on\s+[^;]*?\bdo\s+)?(?:begin\s+)?(?:'
+      + Nm + '\.Free|FreeAndNil\s*\(\s*' + Nm + '\s*\))', [roIgnoreCase])
+    and TRegEx.IsMatch(Rest, '(?<!FreeAndNil)(?:\(|,)\s*' + Nm + '\s*[,)]|:=\s*' + Nm + '\s*;', [roIgnoreCase]);
+end;
+
 { 2.8 PREC28-B: `X := nil; case K of 1: X := TA.Create; 2: X := TB.Create end; if X <> nil then List.Add(X)`. The object
   leaves the routine whenever there is one; the path past the test has none. The test must stand below the creation in a
   statement list that also holds the creation, and its then arm must free the object, store it or hand it to a call. }
@@ -7977,6 +7992,7 @@ var
                { handed to a documented owning JSON adder -- see HandedToJsonOwner }
                and not HandedToJsonOwner(AProc, Vars, Vars.Get(I).Name, PF.Src)
                and not HandedOverWhenAssigned(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
+               and not FreedByOwnExceptArm(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
                { its only open path is the exception before a hand-over that always disposes of it }
                and not OpenOnlyBeforeTransferringTry(Cfg, Vars, I, EscAna, NamedProcsOf(PF.Tree.RootNode, PF.Src), PF.Src)
                and not ConstructorRegistersSelf(CreateType[I], AStore) then
