@@ -255,6 +255,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckMissingInherited(const AFile: string): TArray<TLintFinding>;
+      /// <summary>missing-inherited-ctor / -dtor candidates: the constructors and destructors of AFile without an inherited call.</summary>
+      /// <param name="AFile">Path of the unit.</param>
+      /// <returns>One finding per routine; a class whose own ancestor in the file is TObject or TInterfacedObject has none.</returns>
+      /// <remarks>Candidates only: whether an ancestor declares one at all takes the index, so
+      /// DRagLint.V151.EXC decides and reports. CheckMissingInherited reports the hooks.</remarks>
+      class function MissingInheritedOwn(const AFile: string): TArray<TLintFinding>;
       /// <summary>Flags Exit / Break / Continue / Halt inside a finally block.</summary>
       /// <param name="AFile">Path to the .pas/.inc source file to scan; must exist.</param>
       /// <returns>One 'control-flow-in-finally' finding per offending statement (capped); empty if none.</returns>
@@ -2658,7 +2664,8 @@ begin
   end;
 end; // function
 
-class function TAstChecker.CheckMissingInherited(const AFile: string): TArray<TLintFinding>;
+{ AOwn: only the constructors and destructors; otherwise only the AfterConstruction / BeforeDestruction hooks. }
+function MissingInheritedIn(const AFile: string; AOwn: Boolean): TArray<TLintFinding>;
 var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
@@ -2814,6 +2821,7 @@ var
       if SameText(HookName, 'AfterConstruction') then IsCtor:= True
       else if not SameText(HookName, 'BeforeDestruction') then Exit;
     end;
+    if (HookName = '') <> AOwn then Exit;
     { INT-164 FIX-B: a record constructor has no inherited one -- records have no ancestor }
     if IsCtor and (HookName = '') then
     begin
@@ -2892,6 +2900,16 @@ begin
     Findings.Free;
   end;
 end; // function
+
+class function TAstChecker.CheckMissingInherited(const AFile: string): TArray<TLintFinding>;
+begin
+  Result:= MissingInheritedIn(AFile, False);
+end;
+
+class function TAstChecker.MissingInheritedOwn(const AFile: string): TArray<TLintFinding>;
+begin
+  Result:= MissingInheritedIn(AFile, True);
+end;
 
 class function TAstChecker.CheckControlFlowInFinally(const AFile: string): TArray<TLintFinding>;
 var
@@ -5266,12 +5284,37 @@ var
     5 of 7 findings false): Free + 'X := nil' inside a try (the enclosing try owns
     X, FormsMap:960); a Free on an if/case branch of a routine that elsewhere hands
     X off (AstChecks:3122/5591); and Create; Free with nothing between (MigrateDbs:85). }
-  procedure WalkBody(const N: TTSNode; AInFinally, AInTry, AInBranch: Boolean; AConstructed: TDictionary<string, Integer>);
+  { The locals the finally part of ATry frees: that try protects them, so a second Free inside it is no leak. }
+  function FreedInFinally(const ATry: TTSNode): TArray<string>;
+  var
+    Freed: TArray<string>;
+
+    procedure Note(const N: TTSNode);
+    var
+      V: string;
+    begin
+      if N.IsNull or (N.NodeType = 'defProc') then Exit;
+      if IsFree(N, V) then Freed:= Freed + [V];
+      for var K: Integer:= 0 to N.NamedChildCount - 1 do Note(N.NamedChild(K));
+    end;
+
+  begin
+    Freed:= nil;
+    var InPart: Boolean:= False;
+    for var K: Integer:= 0 to ATry.ChildCount - 1 do
+      if ATry.Child(K).NodeType = 'kFinally' then InPart:= True
+      else if InPart then Note(ATry.Child(K));
+    Result:= Freed;
+  end;
+
+  procedure WalkBody(const N: TTSNode; AInFinally, AInTry, AInBranch: Boolean; AConstructed: TDictionary<string, Integer>;
+    const AGuarded: TArray<string>);
   var
     I  : Integer    ;
     V  : string     ;
     Lf : Boolean    ;
     Br : Boolean    ;
+    Own: TArray<string>;
     C  : TTSNode    ;
     P  : TTSPoint   ;
     F  : TLintFinding;
@@ -5279,7 +5322,7 @@ var
     if N.IsNull or (Findings.Count >= 200) then Exit;  // dl:ok large-magic-number@150f -- REVIEWED 2026-11-21 SLZ-S04: literal 200,150,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'defProc' then Exit; { nested routine handled separately }
     if (N.NodeType = 'assignment') and IsConstruction(N, V) then AConstructed.AddOrSetValue(V, Integer(N.EndByte))
-    else if (not AInFinally) and IsFree(N, V) and Tracked(V, AConstructed)
+    else if (not AInFinally) and IsFree(N, V) and Tracked(V, AConstructed) and not MatchStr(V, AGuarded)
       and not OwnershipExempt(N, V, AInTry, AInBranch, AConstructed[V]) then
     begin
       P:= N.StartPoint;
@@ -5297,19 +5340,22 @@ var
     if N.NodeType = 'try' then
     begin
       Lf:= False;
+      Own:= FreedInFinally(N);
       for I:= 0 to N.ChildCount - 1 do
       begin
         C:= N.Child(I);
         { both finally AND except are protected/cleanup regions -- a Free there is
           not an unprotected leak (FP-7: free-in-except then re-raise is the idiom). }
         if (C.NodeType = 'kFinally') or (C.NodeType = 'kExcept') then Lf:= True;
-        WalkBody(C, AInFinally or Lf, True, AInBranch, AConstructed);
+        WalkBody(C, AInFinally or Lf, True, AInBranch, AConstructed, AGuarded + Own);
       end;
+      { a Free after the try is a second one; a new Create puts the local back }
+      for V in Own do AConstructed.Remove(V);
     end
     else
     begin
       Br:= AInBranch or (N.NodeType = 'if') or (N.NodeType = 'ifElse') or (N.NodeType = 'case') or (N.NodeType = 'caseCase');
-      for I:= 0 to N.ChildCount - 1 do WalkBody(N.Child(I), AInFinally, AInTry, Br, AConstructed);
+      for I:= 0 to N.ChildCount - 1 do WalkBody(N.Child(I), AInFinally, AInTry, Br, AConstructed, AGuarded);
     end;
   end; // procedure
 
@@ -5331,7 +5377,7 @@ var
         try
           CollectLocals(N, Locals);
           CollectHanded(Body);
-          WalkBody(Body, False, False, False, Con);
+          WalkBody(Body, False, False, False, Con, nil);
         finally
           Con.Free;
           Locals.Free;

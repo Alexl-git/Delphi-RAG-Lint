@@ -5,7 +5,17 @@
   lhs: (identifier) @l
   operator: (kAssign)
   rhs: (identifier) @r) @warn
-  (#eq? @l @r))
+  (#eq? @l @r)
+  (#declared-var? @l))
+; 2.8: a bare name is a variable when the unit declares it so, or when it is spelled like a field. Any other name
+; may be a property of the class, and 'RowCount := RowCount' runs its setter.
+((assignment
+  lhs: (identifier) @l
+  operator: (kAssign)
+  rhs: (identifier) @r) @warn
+  (#eq? @l @r)
+  (#not-declared-var? @l)
+  (#match? @l "^F[A-Z]"))
 ; 2.7 CLAIMS27-A: an array element, 'A[I] := A[I]', and a field, 'P.FCount := P.FCount'. A property is left
 ; alone: assigning it to itself runs its setter, which can be the point ('Edit1.Text := Edit1.Text').
 ((assignment

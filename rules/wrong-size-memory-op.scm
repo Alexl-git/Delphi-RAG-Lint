@@ -5,7 +5,8 @@
 ;     bytes -- the character-size factor is missing. A product (Length(S) * 2) is an exprBinary, so it
 ;     never matches. @warn is the Length call (autofix: Length(S) * SizeOf(Char)).
 ; (c) FillChar(V, SizeOf(V), ..) over a managed/reference variable (string, dynamic array, interface)
-;     wipes the pointer without releasing it. No autofix.
+;     wipes the pointer without releasing it. No autofix. An interface is known by its name only, IStream;
+;     IDXDesc or IMAGE_HEADER is a record of a C header (an IXMLNode is left to managed-type-raw-memory).
 ; Decides on the DECLARED type of the buffer; a field, a unit global or an undeclared operand stays SILENT.
 ((exprCall
    entity: (identifier) @fn
@@ -56,4 +57,4 @@
  (#any-of? @fn "FillChar" "ZeroMemory")
  (#eq? @sz "SizeOf")
  (#eq? @v @v2)
- (#declared-type? @v "^(System\\.)?([Ss]tring|[A-Za-z]*String|TBytes|TArray<.*>|array of .*|(?-i:I[A-Z]\\w*))$"))
+ (#declared-type? @v "^(System\\.)?([Ss]tring|[A-Za-z]*String|TBytes|TArray<.*>|array of .*|(?-i:I[A-Z][a-z]\\w*))$"))

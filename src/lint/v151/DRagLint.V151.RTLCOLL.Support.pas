@@ -936,6 +936,19 @@ end;
 
 { ---------------------------------------------------------------- null-compare }
 
+{ True when the Null at AIndex (1-based) is the name of a constant that is declared there: a statement never starts with
+  Null = ..., so the token before it ends a declaration or opens a section. }
+function DeclaresNull(const AMasked: string; AIndex: Integer): Boolean;
+begin
+  var I: Integer:= AIndex - 1;
+  while (I > 0) and (AMasked[I] <= ' ') do Dec(I);
+  if I = 0 then Exit(True);
+  if AMasked[I] = ';' then Exit(True);
+  var Last: Integer:= I;
+  while (I > 0) and CharInSet(AMasked[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+  Result:= MatchText(Copy(AMasked, I + 1, Last - I), ['const', 'resourcestring']);
+end;
+
 function FindNullCompare(const AMasked: string): TArray<TRtlCollHit>;
 const
   MSG = 'Comparison with Null: the result depends on System.Variants.NullEqualityRule and is not a reliable null test -- use VarIsNull(X) or X.IsNull';
@@ -948,7 +961,7 @@ begin
       Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
     var Re2: TRegEx:= TRegEx.Create('(?<![\w.])Null\s*(=|<>)(?![=])', [roIgnoreCase]);
     for var M: TMatch in Re2.Matches(AMasked) do
-      Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
+      if not DeclaresNull(AMasked, M.Index) then Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
   end;
 end;
 

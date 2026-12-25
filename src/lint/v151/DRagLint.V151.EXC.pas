@@ -131,6 +131,9 @@ begin
   ADecls.Add(V151Rule('override-only-inherited', 'dead-code', 'hint', 'Override that only calls inherited'));
   ADecls.Add(V151Rule('destroy-called-directly', 'bug-patterns', 'warning', 'Destroy called instead of Free'));
   ADecls.Add(V151Rule('missing-inherited-call', 'bug-patterns', 'warning', 'Component hook override without inherited'));
+  { the parser pass finds the constructors and destructors, the index tells whether an ancestor has one }
+  ADecls.Add(V151Host('missing-inherited-ctor'));
+  ADecls.Add(V151Host('missing-inherited-dtor'));
 end;
 
 class function TV151EXCRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

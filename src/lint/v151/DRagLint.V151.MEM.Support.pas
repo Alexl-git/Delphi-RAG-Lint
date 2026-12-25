@@ -547,6 +547,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckManagedRaw(const N: TTSNode; const AName: string);
+    /// <summary>True when N and the statement beside it are a pair that allocates a block and clears it: GetMem (or AllocMem)
+    /// of AVar followed by FillChar / ZeroMemory over AVar^. A cleared block is a valid empty record.</summary>
+    /// <param name="N">The call: the allocation or the clearing call.</param>
+    /// <param name="AVar">Lower-case name of the pointer.</param>
+    /// <returns>True only for direct neighbours; anything between them may have filled the record already.</returns>
+    function IsFreshBlockPair(const N: TTSNode; const AName, AVar: string): Boolean;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
@@ -1323,6 +1329,32 @@ begin
       [NodeStr(N.ChildByField('entity')), Why]), SEV_WARNING);
 end;
 
+function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar: string): Boolean;
+
+  function Beside(ANext: Boolean): string;
+  begin
+    var S: TTSNode:= N;
+    while not S.IsNull and (S.NodeType <> 'statement') do
+      S:= S.Parent;
+    if S.IsNull then Exit('');
+    repeat
+      if ANext then S:= S.NextNamedSibling
+      else S:= S.PrevNamedSibling;
+    until S.IsNull or not S.IsExtra;
+    Result:= if S.IsNull then '' else LowerText(S);
+  end;
+
+begin
+  if AName = 'getmem' then
+  begin
+    var After: string:= Beside(True);
+    Exit(StartsStr('fillchar(' + AVar + '^,', After) or StartsStr('zeromemory(' + AVar + ',', After));
+  end;
+  if not MatchStr(AName, ['fillchar', 'zeromemory']) then Exit(False);
+  var Before: string:= Beside(False);
+  Result:= StartsStr('getmem(' + AVar + ',', Before) or StartsStr(AVar + ':=allocmem(', Before) or StartsStr(AVar + ':=getmemory(', Before);
+end;
+
 procedure TMemRun.CheckManagedRaw(const N: TTSNode; const AName: string);
 var
   Args   : TArray<TTSNode>;
@@ -1378,6 +1410,7 @@ begin
     else Continue;
     if (X = '') or not IsManagedType(X, 0) then Continue;
     if RoutineHasCallOn(R, ['initialize', 'finalize'], LowerCase(NodeStr(V))) then Continue;
+    if IsFreshBlockPair(N, AName, LowerCase(NodeStr(V))) then Continue;
     EmitAt(N, RULE_MANAGED, Format('%s on ''%s'' of type %s, which holds strings, interfaces or dynamic arrays: ' +
       'the references are overwritten or dropped without reference counting (leak or double free). Use ' +
       'Default(T), assignment, New/Dispose or Initialize/Finalize instead.', [NodeStr(N.ChildByField('entity')), NodeStr(V), X]),
@@ -1613,6 +1646,8 @@ var
     E:= NodeStr(ACall.ChildByField('entity'));
     if MatchStr(LowerCase(E), ['pointer', 'nativeint', 'nativeuint', 'integer', 'cardinal', 'lparam', 'wparam',
       'dword', 'uintptr', 'intptr', 'int64', 'uint64']) then Exit(True);
+    { translated C headers name their own integers: sqlite3_int64(P), size_t(P) }
+    if EndsStr('int64', LowerCase(E)) or EndsStr('_t', LowerCase(E)) then Exit(True);
     Result:= (Length(E) >= 2) and CharInSet(E[1], ['P', 'T', 'H']) and CharInSet(E[2], ['A'..'Z']);
   end;
 

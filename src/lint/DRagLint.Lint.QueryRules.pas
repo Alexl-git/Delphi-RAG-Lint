@@ -1697,7 +1697,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..38] of string = (
+  KNOWN_PREDICATES: array[0..39] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1705,7 +1705,7 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
-    'not-dynamic-array?');
+    'not-dynamic-array?', 'declared-var?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3645,6 +3645,10 @@ begin
   if Op = PREDICATE_READS_STORAGE then Exit(EvalReadsStorage(AMatch, ASource, AArgs));
   if Op = 'not-declared-var?' then
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
+  { (#declared-var? @cap) -- 2.8, the opposite: passes only for a variable the source declares around the use. A name nobody
+    declares here (a property, a global of another unit) fails, so a rule stays silent where a write can run code. }
+  if Op = 'declared-var?' then
+    Exit(not EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
   if Op = 'not-dynamic-array?' then
     Exit(EvalNotDynamicArray(AMatch, ASource, AArgs, ACache));
   if Op = 'value-match?' then
