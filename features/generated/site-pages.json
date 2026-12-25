@@ -768,7 +768,7 @@
     "version": "2.4.0"
   },
   "features/lint-all.md": {
-    "hash": "c4cad495c4361ca8aefe259c1bcfb8f6a82dff08277e27dda7854547663fb4f3",
+    "hash": "86f474263d2b9e85d970e25c4ac2e6ecd6d1aadb7691496e94fa1182d0e0d63f",
     "version": "2.6.0"
   },
   "features/lint-buffer-unsaved.md": {
@@ -1760,7 +1760,7 @@
     "version": "2.5.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "5d9bfa0320e50e5d523e49a81a8b6f4213a65a26129e78b476734826e7b44b43",
+    "hash": "a53b486aa14a1835e984f08c55bbe5c1185eaadc8091d1d069296fd3171a99e5",
     "version": "2.6.0"
   },
   "features/v240-stale-index-reindex.md": {

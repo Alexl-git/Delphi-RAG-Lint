@@ -153,8 +153,8 @@ begin
   else if pGate = 'LINT_GATE_PROJECT_RULES' then
   begin
     var Prj: string:= Src('src\lint\DRagLint.Lint.ProjectRules.pas');
-    Result:= IdsIn(Prj, '\bWantRule\(''([a-z0-9-]+)''\)');
-    for var C: string in IdsIn(Prj, '\bWantRule\(([A-Z][A-Z0-9_]*_RULE)\)') do
+    Result:= IdsIn(Prj, '\b(?:WantRule|Due|DueOpt)\(''([a-z0-9-]+)''\)');
+    for var C: string in IdsIn(Prj, '\b(?:WantRule|Due|DueOpt)\(([A-Z][A-Z0-9_]*_RULE)\)') do
       for var F: string in TDirectory.GetFiles(TDLPaths.Repo('src\lint'), '*.pas', TSearchOption.soAllDirectories) do   { rule units also live in src\lint\v<release> }
         Result:= Union(Result, IdsIn(TFile.ReadAllText(F), '\b' + C + '\s*=\s*''([a-z0-9-]+)'''));
   end

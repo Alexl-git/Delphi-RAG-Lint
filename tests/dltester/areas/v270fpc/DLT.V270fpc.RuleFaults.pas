@@ -21,8 +21,8 @@ type
   strict private
     FFx: TC4Fx;
     FDb: string;
-    function Run(const pFault: string; const pArgs: array of string): TDLProcResult;
-    procedure OnlyThatRuleIsMissing(const pRule, pTarget: string; const pArgs: array of string);
+    function Run(const pFault: string; const pArgs: array of string; pMayEnd: Boolean = False): TDLProcResult;
+    procedure OnlyThatRuleIsMissing(const pRule, pSentence: string; const pArgs: array of string);
   public
     /// <summary>Creates the scratch project and its index.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -37,13 +37,13 @@ type
     procedure LintLosesOnlyThatRule(const pRule: string);
     /// <summary>`lint-all`: the same for a per-file checker, a query rule and a project rule.</summary>
     /// <param name="pRule">The rule that raises.</param>
-    /// <param name="pTarget">What the sentence names: a unit, or `the project`.</param>
+    /// <param name="pSentence">How the note about it starts; it names the group when rules run together.</param>
     [Test]
-    [TestCase('checker', 'unused-local,uFault.pas')]
-    [TestCase('query', 'empty-except,uFault.pas')]
-    [TestCase('project rule', 'unused-public-symbol,uFault.pas')]
-    [TestCase('project phase', 'internal-test-crash,the project')]
-    procedure LintAllLosesOnlyThatRule(const pRule, pTarget: string);
+    [TestCase('checker', 'unused-local;rule unused-local: skipped for uFault.pas (', ';')]
+    [TestCase('query', 'empty-except;rule empty-except: skipped for uFault.pas (', ';')]
+    [TestCase('project rule', 'unused-public-symbol;rules god-class, unused-public-symbol, unused-private-member: skipped for uFault.pas (', ';')]
+    [TestCase('project phase', 'internal-test-crash;rule internal-test-crash: skipped for the project (', ';')]
+    procedure LintAllLosesOnlyThatRule(const pRule, pSentence: string);
     /// <summary>Two rules that raise in one unit are both named and the rest reports.</summary>
     [Test] procedure TwoFailingRulesAreBothNamed;
     /// <summary>`lint-project` goes on after a failing rule and does not exit 0.</summary>
@@ -102,7 +102,7 @@ begin
     for var Row: TJSONValue in Rows do
       if TT4s1.Str(Row, 'rule') = NOTICE then pNotices:= pNotices + [TT4s1.Str(Row, 'message')]
       else if TT4s1.Str(Row, 'kind') <> 'notice' then
-        Result:= Result + [TT4s1.Str(Row, 'rule') + '|' + ExtractFileName(TT4s1.Str(Row, 'file')) + '|' + TT4s1.Str(Row, 'start_line')];
+        Result:= Result + [TT4s1.Str(Row, 'rule') + '|' + ExtractFileName(TT4s1.Str(Row, 'file_path')) + '|' + TT4s1.Str(Row, 'start_line')];
   finally
     Keep.Free;
   end;
@@ -126,17 +126,17 @@ begin
   FreeAndNil(FFx);
 end;
 
-function TDLV270RuleFaultsTest.Run(const pFault: string; const pArgs: array of string): TDLProcResult;
+function TDLV270RuleFaultsTest.Run(const pFault: string; const pArgs: array of string; pMayEnd: Boolean): TDLProcResult;
 begin
   SetEnvironmentVariable(FAULT_ENV, if pFault = '' then nil else PChar(pFault));
   try
-    Result:= TDLProcess.Run(TT3.Exe, pArgs, FFx.Work, RUN_MS);
+    Result:= TDLProcess.Run(TT3.Exe, pArgs, FFx.Work, RUN_MS, pMayEnd);
   finally
     SetEnvironmentVariable(FAULT_ENV, nil);
   end;
 end;
 
-procedure TDLV270RuleFaultsTest.OnlyThatRuleIsMissing(const pRule, pTarget: string; const pArgs: array of string);
+procedure TDLV270RuleFaultsTest.OnlyThatRuleIsMissing(const pRule, pSentence: string; const pArgs: array of string);
 begin
   var Notes: TArray<string>;
   var Sound: TArray<string>:= Shape(Run('', pArgs).StdOut, Notes);
@@ -148,26 +148,27 @@ begin
   Assert.IsTrue(Length(Want) > 0, 'control: other rules report too');
   var Res: TDLProcResult:= Run(pRule, pArgs);
   Assert.AreEqual(string.Join(#10, Want), string.Join(#10, Shape(Res.StdOut, Notes)), 'only the findings of the rule are missing');
-  var Sentence: string:= Format('rule %s: skipped for %s (', [pRule, pTarget]);
-  Assert.IsTrue(Res.StdErr.Contains(Sentence), 'stderr names the rule: ' + Res.StdErr);
-  Assert.AreEqual<Integer>(1, Length(Notes), 'one notice row');
-  Assert.IsTrue(Notes[0].Contains(Sentence), 'the row says the same: ' + Notes[0]);
+  Assert.IsTrue(Res.StdErr.Contains(pSentence), 'stderr names the rule: ' + Res.StdErr);
+  var Rows: Integer:= 0; { the fault is planted for every unit, so other units have rows too }
+  for var Note: string in Notes do
+    if Note.StartsWith(pSentence) then Inc(Rows);
+  Assert.AreEqual(1, Rows, 'one row says the same: ' + string.Join(' / ', Notes));
   Assert.AreEqual(1, Res.ExitCode, 'findings: exit 1');
 end;
 
 procedure TDLV270RuleFaultsTest.LintLosesOnlyThatRule(const pRule: string);
 begin
-  OnlyThatRuleIsMissing(pRule, 'uFault.pas', ['lint', FFx.P('proj\uFault.pas'), '--db', FDb, '--library-db', 'none', '--json']);
+  OnlyThatRuleIsMissing(pRule, 'rule ' + pRule + ': skipped for uFault.pas (', ['lint', FFx.P('proj\uFault.pas'), '--db', FDb, '--library-db', 'none', '--json']);
 end;
 
-procedure TDLV270RuleFaultsTest.LintAllLosesOnlyThatRule(const pRule, pTarget: string);
+procedure TDLV270RuleFaultsTest.LintAllLosesOnlyThatRule(const pRule, pSentence: string);
 begin
-  OnlyThatRuleIsMissing(pRule, pTarget, ['lint-all', '--db', FDb, '--library-db', 'none', '--json']);
+  OnlyThatRuleIsMissing(pRule, pSentence, ['lint-all', '--db', FDb, '--library-db', 'none', '--json']);
 end;
 
 procedure TDLV270RuleFaultsTest.TwoFailingRulesAreBothNamed;
 begin
-  var Res: TDLProcResult:= Run('unused-local,raise-in-finally', ['lint-all', '--db', FDb, '--library-db', 'none', '--json']);
+  var Res: TDLProcResult:= Run('unused-local,raise-in-finally', ['lint', FFx.P('proj\uFault.pas'), '--db', FDb, '--library-db', 'none', '--json']);
   var Notes: TArray<string>;
   var Left: string:= string.Join(#10, Shape(Res.StdOut, Notes));
   Assert.AreEqual<Integer>(2, Length(Notes), Res.StdErr);
@@ -176,7 +177,7 @@ end;
 
 procedure TDLV270RuleFaultsTest.LintProjectGoesOn;
 begin
-  var Res: TDLProcResult:= Run('internal-test-crash', ['lint-project', '--db', FDb, '--json']);
+  var Res: TDLProcResult:= Run('1', ['lint-project', '--db', FDb, '--json']);
   Assert.IsTrue(Res.StdErr.Contains('rule internal-test-crash: skipped for the project (EAccessViolation'), Res.StdErr);
   Assert.IsFalse(Res.StdErr.Contains('FATAL'), Res.StdErr);
   Assert.IsTrue((Res.ExitCode = 1) or (Res.ExitCode = 2), 'exit ' + Res.ExitCode.ToString);
@@ -202,7 +203,7 @@ begin
   begin
     var Args: TArray<string>:= [Verb, '--db', FDb, '--library-db', 'none', '--json'];
     if Verb = 'lint' then Args:= Args + [FFx.P('proj\uFault.pas')];
-    var Res: TDLProcResult:= Run('unused-local/' + pClass, Args);
+    var Res: TDLProcResult:= Run('unused-local/' + pClass, Args, {pMayEnd=}True);
     Assert.AreEqual(pExit, Res.ExitCode, Verb + ': ' + Res.StdErr);
     Assert.IsFalse(Res.StdOut.TrimLeft.StartsWith('['), Verb + ' gives no findings array');
   end;
@@ -243,7 +244,7 @@ procedure TDLV270RuleFaultsTest.McpNamesTheRule;
     var Session: TT4fRpcResult;
     try
       Session:= TT4fRpc.McpSession(TT3.Exe, FFx.Work, FDb, ['{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"' + pTool +
-        '","arguments":{"path":' + TT4fRpc.JStr(FFx.P('proj\uFault.pas')) + ',"file":' + TT4fRpc.JStr(FFx.P('proj\uFault.pas')) + '}}}'], []);
+        '","arguments":{"path":' + TT4fRpc.JStr(FFx.P('proj\uFault.pas')) + ',"target":' + TT4fRpc.JStr(FFx.P('proj\uFault.pas')) + '}}}'], []);
     finally
       SetEnvironmentVariable(FAULT_ENV, nil);
     end;
@@ -257,7 +258,7 @@ procedure TDLV270RuleFaultsTest.McpNamesTheRule;
 begin
   var Lint: string:= Call('lint', 'empty-except');
   Assert.IsTrue(Lint.Contains('rule empty-except: skipped for uFault.pas (' + FAULT_CLASS), Lint);
-  Assert.IsTrue(Lint.Contains('raise-in-finally'), 'another rule reports: ' + Lint);
+  Assert.IsTrue(Lint.Contains('empty-procedure-body'), 'another rule reports: ' + Lint);
   Assert.IsFalse(Lint.Contains('"isError":true'), Lint);
   var Ast: string:= Call('run_ast_checks', 'syntax-error');
   Assert.IsTrue(Ast.Contains('skipped') and Ast.Contains('rule syntax-error: skipped for uFault.pas (' + FAULT_CLASS), Ast);

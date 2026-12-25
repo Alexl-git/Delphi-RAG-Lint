@@ -134,7 +134,7 @@ begin
         var Above: string:= '';
         for var K: Integer:= Max(0, I - 16) to I - 1 do  // dl:ok magic-literal@12c3 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
           Above:= Above + CliLines[K] + #10;
-        if not S5Cx(Above, '\bif\s+(TV151Dispatch\.Wants\(|V151Wanted\b)') then
+        if not S5Cx(Above, '\bif\s+(\w*Guard\.Open\([^\r\n]*)?(TV151Dispatch\.Wants\(|V151Wanted\b)') then
           Ungated:= Ungated + IntToStr(I + 1) + ', ';
       end;
     var Derived: Boolean:= S5Cx(Cli, 'V151Ids:\s*TArray<string>:=\s*TV151Dispatch\.RuleIds;')

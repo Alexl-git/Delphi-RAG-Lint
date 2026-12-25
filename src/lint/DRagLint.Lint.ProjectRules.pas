@@ -5737,16 +5737,12 @@ begin
     for Fid in FileIds do
     begin
       var TF: Int64:= Tick;
-      Path:= '';
-      Syms:= nil;
-      Guard:= TRuleGuard.Start('');
+      Path := AStore.GetFilePath(Fid);
+      Syms := nil;
+      Guard:= TRuleGuard.Start(Path);
       while Guard.NextPass do
       try
-      if Guard.Open(PER_FILE_RULES, True, {ASelfGuarded=}True) then
-      begin
-      Path:= AStore.GetFilePath(Fid);
-      Syms:= AStore.FindSymbolsByFile(Path);
-      end;
+      if Guard.Open(PER_FILE_RULES, True, {ASelfGuarded=}True) then Syms:= AStore.FindSymbolsByFile(Path);
       Inc(TOuter, Tick - TF);
 
       { unused-unit-in-uses: build the set of file IDs referenced from this file.
