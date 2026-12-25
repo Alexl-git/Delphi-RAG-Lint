@@ -479,6 +479,8 @@ uses
   , DRagLint.Core.Encoding  { TSourceFile.Report }
   , DRagLint.Core.Notices   { NOTICE_UNREADABLE_FILES }  // dl:ok uses-global-census@9a74 -- REVIEWED 2026-12-25 LOCK27: the ids of that unit are its interface
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
+  , DRagLint.Lint.IndexRule { 2.9 QRULE29 }
+  , DRagLint.Lint.IndexRuleFile
   , DRagLint.Lint.RuleCatalog  { BUILTIN_RULES_OFF_BY_DEFAULT -- the CLI's default-off set }
   , DRagLint.Lint.RuleGuard    { 2.7: a rule that raises costs only its own findings }
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
@@ -495,6 +497,7 @@ uses
   ;
 
 const
+  INDEX_RULES_LSP_MS = 1500; { all rules on the index together, for one answer in the editor }
   FILE_URI_PREFIX   = 'file:///';
   URI_DRIVE_COLON   = ':';
   URI_ENCODED_COLON = '%3A';
@@ -1294,8 +1297,10 @@ begin
     JSON says "enabled": false, plus the built-in ids the catalog marks off.
     PROJECT_RULES_OFF_BY_DEFAULT is deliberately NOT here -- those rules are
     emitted by the project verbs only and cannot reach this per-file path. }
-  DefOff:= BUILTIN_RULES_OFF_BY_DEFAULT;
-  if Assigned(ALinter) then DefOff:= DefOff + ALinter.DefaultDisabledRuleIds;
+  { 2.9 QRULE29: the rules on the index are read again for each answer, so a changed rule file counts at once }
+  if AStore <> nil then
+    TIndexRuleSet.UseFolders(TIndexRuleSet.ProjectFolder(AStore.DbPath, '', ''), TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'));
+  DefOff:= BUILTIN_RULES_OFF_BY_DEFAULT;  if Assigned(ALinter) then DefOff:= DefOff + ALinter.DefaultDisabledRuleIds;
 
   { v0.77: honor an up-tree lint config so the IDE can disable noisy rules /
     override severities, matching the CLI. Empty path -> no-op default (keep all). }
@@ -1338,7 +1343,18 @@ begin
       { R11: the same concat-in-loop filter lint and lint-all apply -- one routine,
         so the gutter cannot disagree with the CLI about a non-string target. }
       Findings:= DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat(AFile, AStore, AStore.FindFileIdByPath(AFile), Rebuilt);
-    end;
+      var IndexIds: TArray<string>:= nil; { a nested function cannot be used in the method below }
+      for var IndexRule: TIndexRule in TIndexRuleSet.All do
+        if KeepRule(IndexRule.Id) then IndexIds:= IndexIds + [IndexRule.Id];
+      if Length(IndexIds) > 0 then Findings:= Findings + TRuleGuard.Call(['index rules'], AFile, function: TArray<TLintFinding>
+        begin
+          var IndexRun: TIndexRuleRun:= TIndexRuleRun.Create(AStore.DbPath, INDEX_RULES_LSP_MS);
+          try
+            Result:= IndexRun.Findings(function(ARuleId: string): Boolean begin Result:= MatchText(ARuleId, IndexIds); end, ExpandFileName(AFile));
+          finally
+            IndexRun.Free;
+          end;
+        end);    end;
     { Exact duplicates are ONE finding, as in the CLI's FinalizeAndOutput (step
       0a, same key). The rule loader walks <exe-dir>\rules recursively, so a
       nested copy of the folder runs every .scm rule twice; lint printed each

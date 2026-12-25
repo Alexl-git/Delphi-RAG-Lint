@@ -1,0 +1,21 @@
+{
+  "id": "own-sql-names-table",
+  "title": "SQL text in the code names a table of the list",
+  "description": "Sample. Put the tables that only the server may touch into the first line of the query, in capitals.",
+  "severity": "warning",
+  "category": "structure",
+  "enabled": false,
+  "message": "this SQL text names the table {symbol}",
+  "needs": { "tables": ["string_literals", "files"] },
+  "sql": [
+    "WITH listed(name) AS (VALUES ('AUDIT_LOG'), ('USER_RIGHTS')),",
+    "texts AS (SELECT file_id, start_line, start_col,",
+    "    ' ' || replace(replace(replace(upper(text), ',', ' '), '(', ' '), char(10), ' ') || ' ' AS words",
+    "  FROM string_literals WHERE source = 'pas' AND kind NOT IN ('comment', 'doc'))",
+    "SELECT f.path AS file, t.start_line AS line, t.start_col AS col, n.name AS symbol",
+    "FROM texts t JOIN listed n ON instr(t.words, ' ' || n.name || ' ') > 0",
+    "JOIN files f ON f.id = t.file_id",
+    "WHERE instr(t.words, ' FROM ') > 0 OR instr(t.words, ' JOIN ') > 0 OR instr(t.words, ' INTO ') > 0 OR instr(t.words, ' UPDATE ') > 0",
+    "ORDER BY f.path, t.start_line"
+  ]
+}

@@ -133,6 +133,17 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleProgress(ADB: TSQLiteDatabase; var ACancel: Boolean);
+    protected
+      /// <summary>Asked for every SQL function of the statement that DENIED_FUNCTIONS does not refuse already.</summary>
+      /// <param name="AName">The function as SQLite names it.</param>
+      /// <returns>False refuses the statement. Here always True; a stricter guard overrides it.</returns>
+      function AllowsFunction(const AName: string): Boolean; virtual;
+      /// <summary>Asked for every column (or table) the statement reads.</summary>
+      /// <param name="ATable">The table, view or table-valued function.</param>
+      /// <param name="AColumn">The column; '' when the statement names the table and reads none of its columns. SQLite then
+      /// also asks for the name of a common table expression.</param>
+      /// <returns>False refuses the statement. Here always True; a stricter guard overrides it.</returns>
+      function AllowsRead(const ATable, AColumn: string): Boolean; virtual;
     public
       /// <summary>Installs both hooks on AConn's native SQLite handle.</summary>
       /// <param name="AConn">A CONNECTED FireDAC SQLite connection. The caller
@@ -477,6 +488,16 @@ begin
   end;
 end;
 
+function TSqlGuard.AllowsFunction(const AName: string): Boolean;
+begin
+  Result:= True;
+end;
+
+function TSqlGuard.AllowsRead(const ATable, AColumn: string): Boolean;
+begin
+  Result:= True;
+end;
+
 procedure TSqlGuard.HandleAuthorize(ADB: TSQLiteDatabase; ACode: Integer;
   const AArg1, AArg2, AArg3, AArg4: string; var AResult: Integer);
 var
@@ -490,7 +511,7 @@ begin
     SQLITE_SELECT, SQLITE_READ, SQLITE_RECURSIVE:
       begin
         if ACode = SQLITE_SELECT then FInSelect:= True;
-        Exit;
+        if (ACode <> SQLITE_READ) or AllowsRead(AArg1, AArg2) then Exit;
       end;
 
     { The FTS5 module issues its own PRAGMA data_version while a MATCH query
@@ -531,7 +552,7 @@ begin
             AResult:= SQLITE_DENY;
             Exit;
           end;
-        Exit;
+        if AllowsFunction(FnName) then Exit;
       end;
   end;
 

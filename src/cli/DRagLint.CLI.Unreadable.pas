@@ -298,7 +298,7 @@ begin
   var Missed: TArray<TPair<string, string>>:= GUnreadable;
   GUnreadable:= nil;
   TSourceFile.ForgetUnreadable;
-  if (GLint or not GKeepCode) and (pCode = 0) and not GRefused and (Length(RuleSkips) > 0) then Result:= EXIT_NOT_ANSWERED; { a rule that failed: incomplete, never clean }
+  if (GLint or not GKeepCode) and (pCode = 0) and not GRefused and RuleFailed then Result:= EXIT_NOT_ANSWERED; { a rule that failed: incomplete, never clean }
   if (Length(Missed) = 0) or GRefused then Exit;
   if not GKeepCode and (pCode <> EXIT_NOT_ANSWERED) and ((pCode = 0) or (GSkips and not GLint)) then Result:= EXIT_NOT_ANSWERED;
   if GSkips then Exit;

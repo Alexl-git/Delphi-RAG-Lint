@@ -22,6 +22,12 @@ type
     FilePath: string;
     /// <summary>The exception as '(class: message)', one line.</summary>
     Reason: string;
+    /// <summary>The notice id of the row; '' = rule-skipped-error.</summary>
+    Notice: string;
+    /// <summary>The whole sentence when Notice is set.</summary>
+    Sentence: string;
+    /// <summary>True when the rule answered or was left out on purpose: said, but the run counts as complete.</summary>
+    Harmless: Boolean;
     /// <summary>The sentence for the user.</summary>
     /// <returns>'rule X: skipped for uX.pas (EClass: message)'; a group starts with 'rules a, b'.</returns>
     function Text: string;
@@ -94,6 +100,19 @@ type
 /// <remarks>Call it only from inside the except block. Thread-safe. The same skip is recorded once.</remarks>
 procedure NoteRuleSkipped(const ARules: array of string; const AFile: string; AError: Exception);
 
+/// <summary>Records what the run must say about one rule under a notice id of its own, and writes it to stderr.</summary>
+/// <param name="ANotice">The notice id, one of DRagLint.Core.Notices.</param>
+/// <param name="ARule">The rule.</param>
+/// <param name="AFile">The file the sentence is about.</param>
+/// <param name="ASentence">The sentence, one line.</param>
+/// <param name="AHarmless">False: findings are missing, so the run ends with exit code 2 instead of 0.</param>
+/// <remarks>Thread-safe. The same sentence is recorded once.</remarks>
+procedure NoteRuleNotice(const ANotice, ARule, AFile, ASentence: string; AHarmless: Boolean);
+
+/// <summary>Did a rule fail since the last ForgetRuleSkips, so that findings are missing?</summary>
+/// <returns>True for at least one skip that is not Harmless.</returns>
+function RuleFailed: Boolean;
+
 /// <summary>What was skipped since the last ForgetRuleSkips.</summary>
 /// <returns>In the order it happened; empty when every rule ran.</returns>
 function RuleSkips: TArray<TRuleSkip>;
@@ -147,6 +166,7 @@ end;
 
 function TRuleSkip.Text: string;
 begin
+  if Notice <> '' then Exit(Sentence);
   var Names: string:= string.Join(', ', Copy(RuleIds, 0, MAX_NAMED));
   if Length(RuleIds) > MAX_NAMED then Names:= Names + Format(' and %d more', [Length(RuleIds) - MAX_NAMED]);
   Result:= Format('%s %s: skipped for %s %s', [if Length(RuleIds) = 1 then 'rule' else 'rules', Names,
@@ -156,7 +176,7 @@ end;
 procedure NoteRuleSkipped(const ARules: array of string; const AFile: string; AError: Exception);
 begin
   if TRuleGuard.MustPass(AError, AFile) then raise Exception(AcquireExceptionObject);
-  var Skip: TRuleSkip;
+  var Skip: TRuleSkip:= Default(TRuleSkip);
   Skip.RuleIds := IdsOf(ARules);
   Skip.FilePath:= AFile;
   Skip.Reason  := Format('(%s: %s)', [AError.ClassName, AError.Message.Replace(#13, ' ').Replace(#10, ' ').Trim]);
@@ -170,6 +190,32 @@ begin
   finally
     GLock.Leave;
   end;
+end;
+
+procedure NoteRuleNotice(const ANotice, ARule, AFile, ASentence: string; AHarmless: Boolean);
+begin
+  var Skip: TRuleSkip:= Default(TRuleSkip);
+  Skip.RuleIds := [ARule];
+  Skip.FilePath:= AFile;
+  Skip.Notice  := ANotice;
+  Skip.Sentence:= ASentence;
+  Skip.Harmless:= AHarmless;
+  GLock.Enter;
+  try
+    for var Known: TRuleSkip in GSkips do
+      if (Known.Notice = ANotice) and (Known.Sentence = ASentence) then Exit;
+    GSkips:= GSkips + [Skip];
+    Writeln(ErrOutput, ASentence);
+  finally
+    GLock.Leave;
+  end;
+end;
+
+function RuleFailed: Boolean;
+begin
+  Result:= False;
+  for var Skip: TRuleSkip in RuleSkips do
+    if not Skip.Harmless then Exit(True);
 end;
 
 function RuleSkips: TArray<TRuleSkip>;
@@ -198,8 +244,8 @@ begin
   for var Skip: TRuleSkip in RuleSkips do
   begin
     var Row: TJSONObject:= TJSONObject.Create;  // dl:ok object-leak@8226 -- REVIEWED 2026-12-25: the row joins Result, which the caller owns
-    Row.AddPair('rule', NOTICE_RULE_SKIPPED_ERROR);
-    Row.AddPair('severity', 'warning');
+    Row.AddPair('rule', if Skip.Notice = '' then NOTICE_RULE_SKIPPED_ERROR else Skip.Notice);
+    Row.AddPair('severity', if Skip.Harmless then 'info' else 'warning');
     Row.AddPair('file_path', Skip.FilePath);
     for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do Row.AddPair(Key, TJSONNumber.Create(0));
     Row.AddPair('message', Skip.Text);
@@ -216,8 +262,8 @@ begin
   for var Skip: TRuleSkip in RuleSkips do
   begin
     var Note: TLintFinding:= Default(TLintFinding);
-    Note.RuleId   := NOTICE_RULE_SKIPPED_ERROR;
-    Note.Severity := 'warning';
+    Note.RuleId   := if Skip.Notice = '' then NOTICE_RULE_SKIPPED_ERROR else Skip.Notice;
+    Note.Severity := if Skip.Harmless then 'info' else 'warning';
     Note.FilePath := Skip.FilePath;
     Note.Message  := Skip.Text;
     Note.StartLine:= 1;
@@ -230,7 +276,9 @@ end;
 
 function RuleSkipSummarySuffix: string;
 begin
-  var Count: Integer:= Length(RuleSkips);
+  var Count: Integer:= 0;
+  for var Skip: TRuleSkip in RuleSkips do
+    if not Skip.Harmless then Inc(Count);
   Result:= if Count = 0 then '' else Format(' -- %d rule call(s) failed (named on stderr)', [Count]);
 end;
 

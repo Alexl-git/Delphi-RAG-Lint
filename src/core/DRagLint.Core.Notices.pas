@@ -36,6 +36,10 @@ const
   NOTICE_UNREADABLE_FILES = 'unreadable-files';
   /// <summary>A rule raised an exception; its findings are missing, all other rules reported (2.7).</summary>
   NOTICE_RULE_SKIPPED_ERROR = 'rule-skipped-error';
+  /// <summary>A rule of your own (*.dlrule.json) gave no findings: a broken file, a refused or wrong query, the time limit.</summary>
+  NOTICE_INDEX_RULE_FAILED = 'index-rule-failed';
+  /// <summary>A rule of your own was not run because the index lacks what it needs, or not all its rows are reported.</summary>
+  NOTICE_INDEX_RULE_LIMITED = 'index-rule-limited';
 
 /// <summary>Is this rule id a run notice rather than a finding rule?</summary>
 /// <param name="pRuleId">The "rule" member of a finding or note row; matched case-insensitively.</param>
@@ -78,7 +82,7 @@ function IsNoticeRule(const pRuleId: string): Boolean;
 begin
   Result:= IndexText(pRuleId, [NOTICE_RULE_SKIPPED_BUDGET, NOTICE_THIRD_PARTY_SKIPPED, NOTICE_OWN_ROOTS_MALFORMED, NOTICE_LINT_EDGES,
     NOTICE_LIBRARY_RULES_NOT_RUN, NOTICE_SHARED_WITHHELD, NOTICE_STALE_INDEX, NOTICE_PROGRAM_FILE_RULES_NOT_RUN,
-    NOTICE_MISSING_INDEXED_FILES, NOTICE_UNREADABLE_FILES, NOTICE_RULE_SKIPPED_ERROR]) >= 0;
+    NOTICE_MISSING_INDEXED_FILES, NOTICE_UNREADABLE_FILES, NOTICE_RULE_SKIPPED_ERROR, NOTICE_INDEX_RULE_FAILED, NOTICE_INDEX_RULE_LIMITED]) >= 0;
 end;
 
 function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;

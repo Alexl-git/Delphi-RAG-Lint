@@ -1,0 +1,22 @@
+{
+  "id": "own-query-outside-datamodule",
+  "title": "A query component lies on a form, not on a data module",
+  "description": "Sample. Add your own dataset classes to the list in the query.",
+  "severity": "info",
+  "category": "structure",
+  "enabled": false,
+  "message": "{symbol}: {type} lies on {form}; put it on a data module",
+  "needs": { "tables": ["dfm_objects", "symbols", "files"] },
+  "sql": [
+    "SELECT f.path AS file, fld.start_line AS line, fld.start_col AS col,",
+    "       q.name AS symbol, q.class_name AS type, root.class_name AS form",
+    "FROM dfm_objects q",
+    "JOIN dfm_objects root ON root.file_id = q.file_id AND root.depth = 0",
+    "JOIN symbols cls ON cls.kind = 'class' AND cls.name = root.class_name",
+    "JOIN symbols fld ON fld.parent_id = cls.id AND fld.kind = 'field' AND fld.name = q.name",
+    "JOIN files f ON f.id = fld.file_id",
+    "WHERE q.class_name IN ('TFDQuery')",
+    "  AND ifnull(cls.heritage, '') NOT LIKE '%DataModule%'",
+    "ORDER BY f.path, fld.start_line"
+  ]
+}
