@@ -4057,18 +4057,14 @@ function UnitUseSectionToStr(ASection: TUnitUseSection): string;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StrToUnitUseSection(const AStr: string): TUnitUseSection          ;
-/// <param name="S"><!-- drag-lint:auto type -->const string</param>
-/// <returns><!-- drag-lint:auto type -->string</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: [drag-lint]DRagLint.CLI.DoCheckUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoGhostCheck (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), [drag-lint]DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.Model.ExceptionsToJson (DRagLint.Core.Model.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.Model.ParamsToJson (DRagLint.Core.Model.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.Model.SeeAlsoToJson (DRagLint.Core.Model.pas), [drag-lint]DRagLint.Hover.Renderer.RenderHoverJson/2 (DRagLint.Hover.Renderer.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatDocAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatImpactAsJson (DRagLint.MCP.Server.pas),
-/// [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatReferencesWithContext (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatRenameEditsAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatSliceAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatSurfaceAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatSymbolsAsJsonArray (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.HoverModel.AttachHoverSetBy (DRagLint.Query.HoverModel.pas), [drag-lint]DRagLint.Query.ProjectNotes.JsonStringArray (DRagLint.Query.ProjectNotes.pas), [drag-lint]DRagLint.Query.ProjectNotes.ProjectNotesJson (DRagLint.Query.ProjectNotes.pas), [drag-lint]DRagLint.Query.TextNodes.GraphTextNodesJson (DRagLint.Query.TextNodes.pas), [drag-lint]DRagLint.Report.Graphify.Quoted (DRagLint.Report.Graphify.pas)</para>
-/// <para>Calls: System.SysUtils.Format/2</para>
-/// <para>Pure</para>
-/// <seealso cref="System.SysUtils.Format"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function JsonEscape(const S: string): string                               ;
+/// <summary>The one JSON string escaper: the text between the quotes of a JSON string for S.</summary>
+/// <param name="S">The raw text.</param>
+/// <param name="AAsciiOnly">False: quote, backslash and control characters are escaped (\b \t \n \r short forms,
+/// \uXXXX else), other characters pass through. True: quote and backslash, and every character outside #32..#126
+/// as \uXXXX, so the text is plain 7-bit ASCII (the settings file).</param>
+/// <returns>The escaped text, without surrounding quotes.</returns>
+/// <remarks>Pure.</remarks>
+function JsonEscape(const S: string; AAsciiOnly: Boolean = False): string;  // dl:ok default-parameter@4605 -- REVIEWED 2026-12-24 MCPCLI27: the default keeps every caller's output
 /// <param name="AParams"><!-- drag-lint:auto type -->const TArray&lt;TDocParam &gt;</param>
 /// <returns><!-- drag-lint:auto -->string -- Observed: '[' + string.Join(',', Parts) +
 /// ']'.</returns>
@@ -5377,7 +5373,9 @@ begin
   Result:= Format('-- %s%d omitted by cap %d; rerun with %s %d', [if AAtLeast then 'at least ' else '', AOmitted, ACap, AFlag, ARerun]);
 end;
 
-function JsonEscape(const S: string): string;
+function JsonEscape(const S: string; AAsciiOnly: Boolean): string;  // dl:ok boolean-flag-parameter@3e37 -- REVIEWED 2026-12-24 MCPCLI27: two spellings of the one escaper, not two behaviours to split
+const
+  LAST_PRINTABLE_ASCII = #126;
 var
   I: Integer;
   C: Char   ;
@@ -5386,6 +5384,11 @@ begin
   for I:= 1 to Length(S) do
   begin
     C:= S[I];
+    if AAsciiOnly and ((C < #32) or (C > LAST_PRINTABLE_ASCII)) then
+    begin
+      Result:= Result + Format('\u%.4x', [Ord(C)]);  // dl:ok concat-in-loop@07dd -- REVIEWED 2026-12-24 MCPCLI27: the escaper shape the outputs were pinned on; only the ASCII branch is new
+      Continue;
+    end;
     case C of
       '"': Result:= Result + '\"';
       '\': Result:= Result + '\\';

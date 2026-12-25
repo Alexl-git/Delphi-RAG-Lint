@@ -1025,6 +1025,8 @@ uses
   DLT.V260addredge26.AddressSites in 'areas\v260addredge26\DLT.V260addredge26.AddressSites.pas',
   DLT.Area.V260callsonly26 in 'areas\v260callsonly26\DLT.Area.V260callsonly26.pas',
   DLT.V260callsonly26.CallsOnly in 'areas\v260callsonly26\DLT.V260callsonly26.CallsOnly.pas',
+  DLT.Area.V270mcpcli27 in 'areas\v270mcpcli27\DLT.Area.V270mcpcli27.pas',
+  DLT.V270mcpcli27.McpCli in 'areas\v270mcpcli27\DLT.V270mcpcli27.McpCli.pas',
   DLT.Area.V260idxfacts26 in 'areas\v260idxfacts26\DLT.Area.V260idxfacts26.pas',
   DLT.V260idxfacts26.Facts in 'areas\v260idxfacts26\DLT.V260idxfacts26.Facts.pas',
   DLT.Area.V260atassign26 in 'areas\v260atassign26\DLT.Area.V260atassign26.pas',

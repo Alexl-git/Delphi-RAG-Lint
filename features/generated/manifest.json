@@ -4375,7 +4375,7 @@
       "summary": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
       "intro": "Read this to see who calls a routine. Give it the bare member name; with --resolved it keeps only precise, resolved callers and also shows who reads or writes a property or field. With `--receiver-type <mask>` (1.65) it keeps only the call sites whose receiver's static type matches, library-bound sites included; the MCP find_callers tool takes receiver_type.",
       "help": {
-        "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. A site that takes the routine's address (`P := Handler`, `@Handler`) and does not call it is marked `[address]`; `--calls-only` leaves those sites out. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers`.",
+        "what": "`drag-lint query find-callers --name <callee>` lists the call sites of a routine by its bare member name. With `--resolved` it keeps only precise, resolved callers and also shows who reads or writes a property or field; with `--receiver-type <mask>` it keeps only sites whose receiver's static type matches. A site that takes the routine's address (`P := Handler`, `@Handler`) and does not call it is marked `[address]`; `--calls-only` leaves those sites out. A `.dfm` event or component binding is not a call: an event row is marked `[event-binding]`, and `--resolved` lists bindings under `dfm bindings:`. In the IDE: drag-lint > Find Usages.... The MCP tool is `find_callers` (with `calls_only`), which lists the same bindings.",
         "when": "Use it before you change a routine's signature or behaviour, to see every place that would feel it. Give the bare name (`Post`), not `TOrder.Post`; use `--qname Unit.TClass.Method` for one exact routine.",
         "example": "```text\ndrag-lint query find-callers --name NoDbResolved --resolved --db src\\cli\\_D-RAG\\drag-lint.sqlite --context 2\n  DRagLint.CLI.Common.NoDbResolved:\n    DRagLint.CLI.DoCheckAst  (...\\src\\cli\\DRagLint.CLI.pas, in DoCheckAst)  [certain]\n    DRagLint.CLI.DoContext  (...\\src\\cli\\DRagLint.CLI.pas, in DoContext)  [certain]\n```\n\nprints each caller with file, line and how certain the link is, followed by the source lines around the call (shortened here).",
         "flags": "`--name <callee>` or `--qname <Unit.TClass.Method>` (the same as `--resolved`); `--resolved` precise callers only; `--calls-only` calls only (no address site, `.dfm` binding or `[callback]` row); `--receiver-type <type|qname|mask>`; `--context N` lines of source; `--dl-only` answers from the reproducible DL edges alone; `--db` and `--json`."
@@ -4437,7 +4437,7 @@
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--calls-only] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "                               2.6: a site that takes the routine's address and does not call it (P := Handler, @Handler, R.Attach(Handler)) is marked [address] (--json \"edge\": \"address\"); the total names their number", "                               2.7: a .dfm event binding (OnClick = Button1Click) is a binding, not a call: marked [event-binding] and counted apart; with --resolved it is listed under \"dfm bindings:\" (--json \"mode\": \"event-binding\", \"confidence\": \"dfm\")", "                               2.6: --calls-only lists calls only: no [address] site, no .dfm event or component binding, no [callback] row under --resolved", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--calls-only] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -4461,8 +4461,8 @@
       "verified": {
         "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.5.0",
-        "surfaceHash": "f3497c3e76215fe46fcf1eb1530a50fe197953fd072ff1e7f93de0faabc74383"
+        "build": "2.6.0",
+        "surfaceHash": "c955930ba1870a2dfcdc3f0a1970c02795fc40f9573f04f0a2ed364ff386d2d7"
       }
     },
     {
@@ -36026,10 +36026,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.4.0-alpha",
-      "summary": "Exposes the index to MCP clients as 28 tools",
-      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 28 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
+      "summary": "Exposes the index to MCP clients as 51 tools",
+      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 51 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note. get_context_bundle counts library calls through the served library stores by default, like `context` (library_db none opts out).",
       "help": {
-        "what": "`drag-lint serve --db <file.sqlite>` runs the MCP stdio server that lets an AI client query the index through 28 tools: find_symbol, find_usages, find_callers, find_callees, get_impact, get_neighbors, shortest_path, get_context_bundle, get_surface, get_slice, lint, run_ast_checks, rename_symbol (dry run), run_compile_check and the rest of the list. It opens every index read-only; an old schema is refused, never migrated, and a tool that fails answers with isError.",
+        "what": "`drag-lint serve --db <file.sqlite>` runs the MCP stdio server that lets an AI client query the index through 51 tools: find_symbol, find_usages, find_callers, find_callees, get_impact, get_neighbors, shortest_path, get_context_bundle, get_surface, get_slice, lint, run_ast_checks, rename_symbol (dry run), run_compile_check and the rest of the list. It opens every index read-only; an old schema is refused, never migrated, and a tool that fails answers with isError.",
         "when": "Use it when an AI assistant should answer questions about your Delphi code from the index instead of grepping and reading whole files. Register it in the clients with `drag-lint mcp-config --all`.",
         "example": "```text\ndrag-lint serve --db _D-RAG\\drag-lint.sqlite\n{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"drag-lint\",\"version\":\"2.3.0\"},\"instructions\":\"drag-lint first: ...\n```\n\nThe client starts this process (initialize reply shown, run on 2.3.0 over stdio, cut). It then calls tools such as `find_callers` with `{\"name\": \"ApplyEditsGated\"}`; run through the connected server it answered `DRagLint.CLI.DoMoveMember (src\\cli\\DRagLint.CLI.pas) [certain]` and four more callers, each with file:line and confidence.",
         "flags": "--db names an index and may be repeated, every one is opened (with none, the project index and every library section are used); --json prints JSON."
@@ -36130,9 +36130,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.6.0",
         "surfaceHash": "a4781e8a835097bd16e4bb803f55c27775780a360dd0951e50bff309aa4973fa"
       }
     },
@@ -36179,10 +36179,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.1.0",
-      "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status, reindex and plan-only refactoring previews",
+      "summary": "MCP tools: find unit, text search, outline, callees, call tree, uses audit, cycles, index status, reindex and refactoring previews",
       "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Seven more tools (safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) show what a refactoring would change as a refactor-preview/1 document and never apply it. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
       "help": {
-        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload.",
+        "what": "Started with `drag-lint serve --db <index>`, the MCP server offers these tools of the command line: find_unit (which unit to add to uses), search_text (where a message, caption or SQL text comes from), outline (what a file contains), get_unit_usage (who uses a unit), find_callees (what a routine calls), index_status, reindex, and plan-only refactoring previews safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper and create_overload; since 2.7 also the read-only uses_audit, unit_cycles, call_tree, type_ancestors, helpers_of and happens_before.",
         "when": "Use it from an AI client when it should answer these questions from the index instead of grepping, or should bring a stale index up to date. The refactoring tools only plan: they never write a source file.",
         "example": "```text\ndrag-lint serve --db _D-RAG\\drag-lint.sqlite\n```\n\nStart the server, then call `find_callers` with `{\"name\": \"ApplyEditsGated\"}`: the reply lists `DRagLint.CLI.ApplyCreateOverloadEdits`, `DoCreateEnumHelper`, `DoExtractMethod`, `DoMoveMember`, `WriteFixerEdits`, each with file:line and `[certain]` (run on 2.3.0). `find_unit` needs a library index: in the connected server used here none was configured and `find_unit` with `TStringList` answered `[]`. If a tool answers short or stale, call `index_status`, then `reindex` with the .dproj."
       },
@@ -36247,6 +36247,30 @@
         {
           "type": "mcp",
           "tool": "create_overload"
+        },
+        {
+          "type": "mcp",
+          "tool": "uses_audit"
+        },
+        {
+          "type": "mcp",
+          "tool": "unit_cycles"
+        },
+        {
+          "type": "mcp",
+          "tool": "call_tree"
+        },
+        {
+          "type": "mcp",
+          "tool": "type_ancestors"
+        },
+        {
+          "type": "mcp",
+          "tool": "helpers_of"
+        },
+        {
+          "type": "mcp",
+          "tool": "happens_before"
         }
       ],
       "audience": "both",
@@ -36262,10 +36286,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "642e9a4d4f05d8b35caaaa38e323ead8f1d9c304729352c006aaf972cd3ee884"
+        "build": "2.6.0",
+        "surfaceHash": "31727206f7072e61edd645eccdddb4f6585da633dc8492c6e419a2e3782373ba"
       }
     },
     {
@@ -36506,7 +36530,7 @@
             }
           ],
           "helpOrder": 26,
-          "help": ["  drag-lint mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [--dry-run] [--name <n>] [--db <index>] [--engine <exe>] [--config-path <file>] [--json]", "                               writes {\"type\":\"stdio\",\"command\":\"<engine>\",\"args\":[\"serve\"[,\"--db\",\"<index>\"]]} (+ \"env\":{} for Claude Code) into", "                               ~\\.claude.json \"mcpServers\" / %APPDATA%\\Code\\User\\mcp.json \"servers\" / ~\\.cursor\\mcp.json \"mcpServers\": merged, backed up (<file>.bak-<stamp>), idempotent;", "                               --remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;", "                               --home-dir / --appdata-dir move where the default files are looked for (tests)"]
+          "help": ["  drag-lint mcp-config (--claude-code | --vscode | --cursor | --all) [--remove] [--dry-run] [--name <n>] [--db <index>] [--engine <exe>] [--config-path <file>] [--json]", "                               writes {\"type\":\"stdio\",\"command\":\"<engine>\",\"args\":[\"serve\"[,\"--db\",\"<index>\"]]} (+ \"env\":{} for Claude Code) into", "                               ~\\.claude.json \"mcpServers\" / %APPDATA%\\Code\\User\\mcp.json \"servers\" / ~\\.cursor\\mcp.json \"mcpServers\": merged, backed up (<file>.bak-<stamp>), idempotent;", "                               --remove takes only its own entry out; an entry by that name that runs something else is refused; --dry-run writes nothing;", "                               --home-dir / --appdata-dir move where the default files are looked for (tests); a given --home-dir also wins over CLAUDE_CONFIG_DIR"]
         }
       ],
       "audience": "both",
@@ -36532,10 +36556,10 @@
         "by": "CHARTS"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-24",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "8fc795601094490f2be12ab119ff5452bcac32b1953a773553e2fb79f458b602"
+        "build": "2.6.0",
+        "surfaceHash": "53ec7f51a0ba4e1cc5bef6620da6dd97750640c6b9310bc8eeed418a70ac0885"
       }
     },
     {
