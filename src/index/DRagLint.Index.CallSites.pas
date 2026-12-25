@@ -32,7 +32,7 @@ implementation
 uses
   System.SysUtils
   , FireDAC.Comp.Client
-  , DRagLint.Index.LibraryOracle
+  , DRagLint.Index.LibraryOracle  // dl:unit DRagLint.Index.LibraryOracle accepted -- the values of refs.external_kind belong to the unit that decides them
   , DRagLint.Storage.SQLite
   ;
 

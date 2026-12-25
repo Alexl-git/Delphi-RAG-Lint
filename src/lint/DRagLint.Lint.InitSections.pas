@@ -332,7 +332,7 @@ uses
   , System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Core.DeclText
-  , DRagLint.Index.LibraryOracle { EXTERNAL_KIND_PARENLESS_CALL }
+  , DRagLint.Index.LibraryOracle { EXTERNAL_KIND_PARENLESS_CALL }  // dl:unit DRagLint.Index.LibraryOracle accepted -- the values of refs.external_kind belong to the unit that decides them
   , DRagLint.Lint.ProjectChecks.Parse { StripPasCommentsKeepLayout }
   , DRagLint.Lint.SharedScope { TSiblingRefsByName -- v170b LINTPERF }
   ;
