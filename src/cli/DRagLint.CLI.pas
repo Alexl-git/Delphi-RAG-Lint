@@ -371,6 +371,7 @@ uses
   , DRagLint.CLI.Graph { graph / arch-diagram / diff / todos verbs (v1511 SPLIT) }
   , DRagLint.CLI.Hover { hover verb + contrast self-test (v1511 SPLIT) }
   , DRagLint.CLI.CallGraph { call-graph verbs: find-callees / call-path / call-graph / reverse-calltree / butterfly (v1511 SPLIT) }
+  , DRagLint.CLI.Flow { flow: what can run after a routine (2.7) }
   , DRagLint.CLI.Wiring { wiring / implementors / impact / surface verbs (v1511 SPLIT) }
   , DRagLint.CLI.Format { purge-locals / format verbs (v1511 SPLIT) }
   ;
@@ -1673,6 +1674,7 @@ begin
     else if A = '--coverage'       then Result.WiringCoverage:= True
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
+    else if A = '--only-project' then Result.OnlyProject:= True // 2.7 FLOW28: flow leaves out what is outside the project
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
     else if A = '--dl-only' then  // 2.2 LSPS7P: read verbs hide lsp edges (OpenReadOnlyStore)
     begin
@@ -35701,6 +35703,7 @@ begin
     else if Args.Command = 'dump-call-edges'   then Result:= DoDumpCallEdges   (Args)
     else if Args.Command = 'find-callees'      then Result:= DoFindCallees     (Args)
     else if Args.Command = 'ambiguous-calls'   then Result:= DoAmbiguousCalls  (Args)
+    else if Args.Command = 'flow'              then Result:= DoFlow           (Args)
     else if Args.Command = 'call-path'         then Result:= if Args.IfrUses then DoUsesPath(Args) else DoCallPath(Args)
     else if Args.Command = 'callgraph'         then Result:= DoCallGraph       (Args)
     else if Args.Command = 'reverse-calltree'  then Result:= DoReverseCallTree (Args)

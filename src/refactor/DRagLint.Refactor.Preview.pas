@@ -243,6 +243,18 @@ function EmitPreview(const pPreview: TRefactorPreview): Integer;
 /// <remarks>Code PREVIEW_REFUSE_NO_PROJECT. Not thread-safe (stdout).</remarks>
 function EmitNoProjectPreview(const pVerb, pTarget: string): Integer;
 
+/// <summary>Whether a form file is binary.</summary>
+/// <param name="pPath">The file; only a .dfm can be.</param>
+/// <param name="pBytes">Its content.</param>
+/// <returns>True for the resource format and for a bare TPF0 stream.</returns>
+function IsBinaryDfmBytes(const pPath: string; const pBytes: TBytes): Boolean;
+
+/// <summary>The text form of a binary .dfm (resource format or bare TPF0 stream).</summary>
+/// <param name="pBytes">The content of the file, not empty; its first byte tells the format.</param>
+/// <returns>The form as text.</returns>
+/// <exception cref="EReadError">The stream is damaged.</exception>
+function DfmBinaryText(const pBytes: TBytes): string;
+
 implementation
 
 uses
@@ -639,7 +651,6 @@ begin
   Result:= (Length(pBytes) >= SIG_LEN) and (TEncoding.ASCII.GetString(pBytes, 0, SIG_LEN) = 'TPF0');
 end;
 
-/// <summary>The text form of a binary .dfm (ObjectResourceToText for the resource format, else ObjectBinaryToText).</summary>
 function DfmBinaryText(const pBytes: TBytes): string;
 const
   RES_FIRST = $FF;  // the resource header's first byte
