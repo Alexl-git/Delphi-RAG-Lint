@@ -343,6 +343,7 @@ type
     /// <para>Called from: DRagLint.V151.THRA.Support.ThrCheckAnonymousNotStarted (DRagLint.V151.THRA.Support.pas)</para>
     /// <para>Returns: -1</para>
     /// <para>Reads: FToks</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Create"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Destroy"/>
@@ -360,7 +361,6 @@ type
     /// <para>Calls: System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: Best</para>
     /// <para>Reads: FRoutines</para>
-    /// <para>Effect-free (proven)</para>
     /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Create"/>
