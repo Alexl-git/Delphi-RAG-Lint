@@ -64,7 +64,6 @@ tools\convrules-editor\ConvRules.MainForm.pas	1	the request file the plugin wrot
 tools\data-modules\csv\PipeMod.Csv.Driver.pas	3	the data files of the target database folder
 tools\data-modules\excel\DRagLint.PipeMod.XlsxTarget.pas	3	the data files of the target database folder
 tools\dl-console\DRagLint.Console.Catalog.pas	1	command list and history of the console: written by the engine and by itself
-tools\dl-console\DRagLint.Console.History.pas	1	command list and history of the console: written by the engine and by itself
 tools\dl-console\DRagLint.Console.MainForm.pas	1	command list and history of the console: written by the engine and by itself
 tools\featuregen\FeatureGen.Audit.pas	1	developer tool of this repository, not shipped
 tools\featuregen\FeatureGen.Check.pas	8	developer tool of this repository, not shipped

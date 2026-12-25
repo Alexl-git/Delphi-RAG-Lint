@@ -918,13 +918,9 @@ var
   when the user can act on it, to the IDE Messages pane, where the LSP diagnostics go too (DragLint.Plugin.LspNotices
   decides). No modal box: it arrives from a background save, and stacked modal boxes over a closing IDE crashed it
   once. Runs on the LSP reader thread; the decision and the pane line on the main thread. }
-procedure ShowServerMessage(const AMethod: string; AParams: TJSONValue);
+procedure ShowServerText(const AMethod: string; AShowType: Integer; const AText: string);
 begin
-  if AParams is not TJSONObject then Exit;
-  var ShowText: string := '';
-  var ShowType: Integer:= 0;
-  (AParams as TJSONObject).TryGetValue<string>('message', ShowText);
-  (AParams as TJSONObject).TryGetValue<Integer>('type', ShowType);
+  var ShowText: string:= AText;
   QueueOwned(
     procedure
     var
@@ -932,13 +928,23 @@ begin
     begin
       var Client: TDragLintLspClient:= CurrentLspClient; { never starts one }
       var ServedProject: string:= if Assigned(Client) then Client.ProjectFile else '';
-      var Route: TDLLspMessageRoute:= GServerNotices.Route(ServedProject, AMethod, ShowType, ShowText);
+      var Route: TDLLspMessageRoute:= GServerNotices.Route(ServedProject, AMethod, AShowType, ShowText);
       if Route = lmrNone then Exit;
       DebugLog('LSP ' + AMethod.Replace('window/', '') + ': ' + ShowText);
       if (Route <> lmrPane) or not Supports(BorlandIDEServices, IOTAMessageServices, MS) then Exit;
       MS.AddTitleMessage(LspPaneText(ShowText));
       DebugLog('Messages pane: ' + LspPaneText(ShowText));
     end);
+end;
+
+procedure ShowServerMessage(const AMethod: string; AParams: TJSONValue);
+begin
+  if AParams is not TJSONObject then Exit;
+  var ShowText: string := '';
+  var ShowType: Integer:= 0;
+  (AParams as TJSONObject).TryGetValue<string>('message', ShowText);
+  (AParams as TJSONObject).TryGetValue<Integer>('type', ShowType);
+  ShowServerText(AMethod, ShowType, ShowText);
 end;
 
 procedure HandleNotification(const AMethod: string; AParams: TJSONValue);
@@ -7299,7 +7305,14 @@ begin
 
   Db:= '';
   var Claimants: TArray<string>:= nil;
-  case ManifestDbForProject(Proj, Db, Claimants) of
+  var Unread: string:= '';
+  var Match: TProjectDbMatch:= ManifestDbForProject(Proj, Db, Claimants, Unread);
+  if Unread <> '' then
+  begin
+    IdeShowMessage('drag-lint: nothing was rebuilt.'#13#10#13#10 + Unread + #13#10#13#10'Try again when the file can be read.');
+    Exit;
+  end;
+  case Match of
     pdmUnique: ; { fall through to the rebuild }
     pdmAmbiguous:
       begin
@@ -8498,6 +8511,12 @@ begin
     procedure(pLine: string)
     begin
       DLT('engine', 'stderr: ' + pLine);
+    end;
+  { LOCK28: a source file the engine could not read is a line in the Messages pane, once per project, never a finding }
+  DragLint.Plugin.ProcRun.GUnreadFileHook:=
+    procedure(pPath, pReason: string)
+    begin
+      ShowServerText(LSP_METHOD_SHOW_MESSAGE, LSP_MESSAGE_TYPE_WARNING, 'drag-lint: ' + pReason);
     end;
   { v0.47: auto-compile the UNSAVED buffer when editing goes idle (AutoCompileBuffer),
     so compiler errors on unsaved code appear without saving or the menu. The runner

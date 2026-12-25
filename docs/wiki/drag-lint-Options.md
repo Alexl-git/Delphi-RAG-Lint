@@ -31,6 +31,33 @@ Illustrative only: opening drag-lint > drag-lint Options... shows the
 full 761-rule catalog, grouped by its 22 categories, with a toggle per
 rule and a marker for which of the 166 fixable rules have an auto-fix.
 
+## When the settings file cannot be read, or somebody else changes it (2.8)
+This holds for every page that keeps values in a file: the Lint Options tab
+(`drag-lint-lint.json`), Tools > Options > Linter (`drag-lint.json`), AI
+description (`settings.json`), and the Settings tab of DL Console.
+
+* **The file cannot be read.** A strip at the top of the page names the file
+  and the reason: the program that holds it, or line and column of a typing
+  error. The fields are switched off and nothing is written. Press **Try
+  again** when the file is free or corrected.
+* **Another program changed other parts of the file** while the page was open:
+  Save keeps that change and writes only the values of the page.
+* **Another program changed the same values:** Save asks. No writes nothing
+  and keeps what you typed; Yes replaces them.
+* **Another project became active:** Save writes nothing and says so. Press
+  Reload to see the settings of the active project.
+* **The name of another existing profile is typed into the profile box:** Save
+  asks before it replaces that profile.
+
+Save keeps every member of the file that the page does not show: saved naming
+presets, comments, and in a profile for example `exclude_paths`, `disallowed`
+and `params`.
+
+A source file that the engine could not open during a run started by the plugin
+is one line in the Messages window, not a finding. The same holds for
+`drag-lint.json` and a workspace file: while they cannot be read, the plugin
+writes the project into no other index and does not offer to register it.
+
 ## Inline markers and severity icons (on by default)
 The editor shows a coloured marker in the gutter for each finding, and a
 severity icon on each row of the Diagnostics panel. All four severities are on
