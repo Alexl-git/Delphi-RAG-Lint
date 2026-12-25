@@ -75,6 +75,7 @@ implementation
 uses
   System.SysUtils,
   System.Classes,
+  System.StrUtils,
   System.IOUtils,
   System.Generics.Defaults,
   System.RegularExpressions;
@@ -411,13 +412,13 @@ begin
       var ProgFile: string:= Root + Prog.Replace('/', '\');
       var Paths: TArray<string>:= nil;
       var Entries: TArray<string>:= nil;
-      var Seen: string:= ',';
+      var Declared: TArray<string>:= nil;
       for var U: string in Units do
       begin
         var UnitFull: string:= Root + U.Replace('/', '\');
         var Name: string:= DeclaredName(TFile.ReadAllText(UnitFull, Latin1), UnitFull);
-        if Seen.Contains(',' + Name.ToLower + ',') then Continue;
-        Seen:= Seen + Name.ToLower + ',';
+        if MatchText(Name, Declared) then Continue;
+        Declared:= Declared + [Name];
         var Rel: string:= ExtractRelativePath(ProgFile, UnitFull);
         Paths:= Paths + [Rel];
         Entries:= Entries + [Name + ' in ''' + Rel + ''''];
