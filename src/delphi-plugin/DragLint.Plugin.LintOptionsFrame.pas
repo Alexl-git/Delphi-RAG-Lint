@@ -70,6 +70,7 @@ uses
   , DRagLint.Lint.Config
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.SettingsStamp
+  , DragLint.Plugin.UnreadStrip
   ;
 
 type
@@ -118,6 +119,7 @@ type
     FProfile   : string;        { active profile name; '' = base config }
     FCfg       : TLintConfig;   { active config (base or profile-merged) }
     FStamp     : TSettingsStamp; { OPTSAVE27: the file FCfg and the shown rules came from; Save asks it }
+    FUnread    : TUnreadStrip;   { LOCK28: visible while the settings file could not be read }
     { auto-fix checkboxes (rule-id -> box), one per FIXABLE rule. References
       only; the boxes are owned by Self / their parent GroupBox and freed by
       ClearBody. Persists past RenderCatalog so Save can read the toggles;
@@ -603,8 +605,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ReloadProfileList;
-    { OPTSAVE27: reads the settings of the active project into the page, or raises and changes nothing. }
-    procedure ReadConfig(const pProfile: string);
+    { LOCK28: reads the settings of the active project into the page. '' = done; otherwise why it could not be read, and FCfg,
+      FStamp and the page are as they were. }
+    function ReadConfig(const pProfile: string): string;
+    { LOCK28: the file could not be read (pWhy) or can be read again (''): strip on or off, fields off or on. }
+    procedure ShowReadState(const pWhy: string);
+    procedure TryAgainClick(Sender: TObject);
+    { LOCK28: may the rules on show go into this profile? Asks before another existing one is replaced. }
+    function MayReplace(const pTarget: string): Boolean;
     { Puts a profile name into the box without picking it. }
     procedure ShowProfileName(const pProfile: string);
     { OPTSAVE27: may the settings file be written? Tells the user when not. }
@@ -614,6 +622,11 @@ type
     /// <param name="pText">The message.</param>
     /// <remarks>Virtual so that a test without a window can keep the text. UI thread only.</remarks>
     procedure TellUser(const pText: string); virtual;
+    /// <summary>Asks the user one yes / no question; No is the default button.</summary>
+    /// <param name="pText">The question.</param>
+    /// <returns>True for Yes.</returns>
+    /// <remarks>Virtual as TellUser.</remarks>
+    function AskUser(const pText: string): Boolean; virtual;
   public
     /// <summary>Creates the frame and builds all controls dynamically.
     /// No catalog is loaded yet; call ReloadCatalogAndConfig explicitly.</summary>
@@ -862,6 +875,10 @@ const
   PRESET_LABEL_HOUSE       = 'House (p...)';
   PRESET_LABEL_CUSTOM      = 'Custom';
 
+  BASE_NAME    = '(base)';
+  { What Save writes and the page shows, see TSettingsStamp.Take: the members of TLintConfigWriter plus the two lists. }
+  PAGE_KEYS: TArray<string> = ['disabled', 'enabled', 'autofix_off', 'severity', 'thresholds', 'naming', 'ifdef_allow',
+    'platform_divergent_allow', 'params', 'profiles', 'rule_overrides'];
   PRESS_RELOAD = 'Your changes stay on this page. Reload shows the present state of the file; it drops them.';
 
   { Parallel to the 8-field bundle: param_prefix, field_prefix,
@@ -1328,7 +1345,7 @@ begin
   if (FLst.ItemIndex < 0) or (FLst.ItemIndex >= FIds.Count) then Exit;
   if FFrame.MaySave and TLintConfigWriter.RevertRuleOverride(FFrame.CfgPath, FIds[FLst.ItemIndex]) then
   begin
-    FFrame.ReadConfig(FFrame.FProfile);
+    FFrame.ShowReadState(FFrame.ReadConfig(FFrame.FProfile));
     FFrame.RenderCatalog(FFrame.FCatalogJSON);
     FFrame.UpdateOverridesButton;
   end;
@@ -1480,6 +1497,8 @@ begin
   FLblCounts.Caption := 'Not loaded';
   FLblCounts.AutoSize:= True;
   FLblCounts.Anchors := [akLeft, akTop, akRight];
+
+  FUnread:= TUnreadStrip.CreateIn(Self, TryAgainClick);
 
   { --- Search row: its own line below the top button panel --- }
   FPanelSearch:= TPanel.Create(Self);
@@ -2110,8 +2129,8 @@ procedure TLintOptionsFrame.ReloadCatalogAndConfig;
 begin
   { The file is read NOW, so that a file which cannot be read ends the load here. Until the catalog arrives the page still
     shows the rules it had, and FCfg / FStamp stay the ones of those rules: a Save in between is about them. }
-  if FHasData then TLintConfig.Load(CfgPath, FProfile)  // dl:ok function-result-ignored -- OPTSAVE27: only whether it can be read; ShowCatalog reads it again
-  else ReadConfig(FProfile);
+  ShowReadState(if FHasData then TSettingsStamp.Take(CfgPath, PAGE_KEYS).WhyNotShown else ReadConfig(FProfile));
+  if FUnread.Why <> '' then Exit;
   FLblCounts.Caption:= 'Loading the rule catalog...';
   FRun.Start('"' + ResolveExe + '" rules --json', RULES_CATALOG_STALL_MS, ShowCatalog);
 end;
@@ -2140,7 +2159,8 @@ begin
   { Load the active config (base or profile-merged) into the field so
     RenderCatalog can reference it directly: again, as the profile can have changed
     while the catalog was on its way. }
-  ReadConfig(FProfile);
+  ShowReadState(ReadConfig(FProfile));
+  if FUnread.Why <> '' then Exit;
   FPending.Clear;  { B36: a fresh load from disk discards unsaved toggles, as Reload always did }
   RenderCatalog(AOutput);
   UpdateOverridesButton;
@@ -2168,7 +2188,7 @@ var
   Shown : string      ;
   Problems: TArray<string>;
 begin
-  if not FHasData then
+  if not FHasData and (FUnread.Why = '') then
   begin
     TellUser(NotSavedText('The rules are not loaded.', PRESS_RELOAD));
     Exit;
@@ -2274,7 +2294,9 @@ begin
 
   { Branch destination: base config or named profile }
   var Target: string:= Trim(FCboProfile.Text);
-  if (Target = '') or SameText(Target, '(base)') then
+  if SameText(Target, BASE_NAME) then Target:= '';
+  if not MayReplace(Target) then Exit;
+  if Target = '' then
     TLintConfigWriter.SaveToFile(CP, Cfg)
   else
   begin
@@ -2293,8 +2315,9 @@ begin
   FDirty:= False;
   UpdateCountsLabel;
   FCfg:= Cfg;
-  FStamp:= TSettingsStamp.Take(CP); { if the next line cannot read the file, this stamp says why }
-  ReadConfig(FProfile);  { the saved file is the new baseline for the next Save }
+  FStamp:= TSettingsStamp.Take(CP, PAGE_KEYS); { if the next line cannot read the file, this stamp says why }
+  ShowReadState(ReadConfig(FProfile));  { the saved file is the new baseline for the next Save }
+  if FUnread.Why <> '' then Exit;
   UpdateOverridesButton;
   if FProfile <> '' then ReloadProfileList; { include a newly-typed name }
 end;
@@ -2567,11 +2590,42 @@ end;
   named profiles found in the on-disk config file.
   ============================================================ }
 
-procedure TLintOptionsFrame.ReadConfig(const pProfile: string);
+function TLintOptionsFrame.ReadConfig(const pProfile: string): string;
 begin
-  var Stamp: TSettingsStamp:= TSettingsStamp.Take(CfgPath); { first: a change between the two reads must count as a change }
-  FCfg:= TLintConfig.Load(CfgPath, pProfile);
-  FStamp:= Stamp;
+  var Stamp: TSettingsStamp:= TSettingsStamp.Take(CfgPath, PAGE_KEYS); { first: a change between the two reads must count as a change }
+  Result:= Stamp.WhyNotShown;
+  if Result <> '' then Exit;
+  try
+    FCfg:= TLintConfig.Load(CfgPath, pProfile);
+    FStamp:= Stamp;
+  except
+    on E: ESettingsUnreadable do Result:= E.Message; { held since the line above }
+    on E: ELintConfigError do Result:= CfgPath + ' has a value that is not allowed: ' + E.Message + '.';
+  end;
+end;
+
+procedure TLintOptionsFrame.ShowReadState(const pWhy: string);
+begin
+  FUnread.Tell(pWhy);
+  FScroll.Enabled:= pWhy = '';
+  FBtnSave.Enabled:= pWhy = '';
+  FCboProfile.Enabled:= pWhy = '';
+  FBtnOverrides.Enabled:= pWhy = '';
+  if (pWhy <> '') and not FHasData then FLblCounts.Caption:= 'Settings not read';
+end;
+
+procedure TLintOptionsFrame.TryAgainClick(Sender: TObject);
+begin
+  ReloadCatalogAndConfig;
+end;
+
+function TLintOptionsFrame.MayReplace(const pTarget: string): Boolean;
+begin
+  if pTarget = FProfile then Exit(True);
+  var There: Boolean:= pTarget = '';
+  for var Name: string in TLintConfigWriter.ListProfileNames(CfgPath) do There:= There or SameText(Name, pTarget);
+  Result:= not There or AskUser(Format('This page shows the rules of %s. Save them as %s, which is there already? Yes replaces its rules by the ones shown.',
+    [if FProfile = '' then BASE_NAME else FProfile, if pTarget = '' then BASE_NAME else pTarget]));
 end;
 
 procedure TLintOptionsFrame.ShowProfileName(const pProfile: string);
@@ -2582,9 +2636,15 @@ end;
 
 function TLintOptionsFrame.MaySave: Boolean;
 begin
-  var Why: string:= FStamp.WhyNotToSave(CfgPath);
-  Result:= Why = '';
-  if not Result then TellUser(NotSavedText(Why, PRESS_RELOAD));
+  var Why: string:= FUnread.Why;
+  var Verdict: TSaveVerdict:= if Why = '' then FStamp.Judge(CfgPath, Why) else svRefuse;
+  Result:= (Verdict = svWrite) or (Verdict = svAsk) and AskUser(ReplaceQuestion(Why));
+  if Verdict = svRefuse then TellUser(NotSavedText(Why, PRESS_RELOAD));
+end;
+
+function TLintOptionsFrame.AskUser(const pText: string): Boolean;
+begin
+  Result:= IdeMessageDlg(pText, mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes;
 end;
 
 procedure TLintOptionsFrame.TellUser(const pText: string);
@@ -2635,14 +2695,11 @@ begin
   begin
     { OPTSAVE27: Save writes under the name in the box, so the box names the shown profile until the new one is read }
     ShowProfileName(FProfile);
-    try
-      ReadConfig(Sel);
-    except
-      on E: ESettingsUnreadable do
-      begin
-        TellUser('The profile "' + Sel + '" cannot be shown now; the page stays as it was.' + sLineBreak + sLineBreak + E.Message);
-        Exit;
-      end;
+    var Why: string:= ReadConfig(Sel);
+    if Why <> '' then
+    begin
+      TellUser('The profile "' + Sel + '" cannot be shown now; the page stays as it was.' + sLineBreak + sLineBreak + Why);
+      Exit;
     end;
     FProfile:= Sel;
     ShowProfileName(Sel);
@@ -2904,7 +2961,7 @@ begin
   end;
   if not MaySave then Exit; { again: the name box can have been open for long }
   WriteNamingPreset(P);
-  FStamp:= TSettingsStamp.Take(CfgPath);
+  FStamp:= TSettingsStamp.Take(CfgPath, PAGE_KEYS);
 
   RebuildPresetCombo;
   FCboPreset.ItemIndex:= FCboPreset.Items.IndexOf(Nm);
@@ -2930,7 +2987,7 @@ begin
 
   if not MaySave then Exit;
   DeleteNamingPreset(Nm);
-  FStamp:= TSettingsStamp.Take(CfgPath);
+  FStamp:= TSettingsStamp.Take(CfgPath, PAGE_KEYS);
   RebuildPresetCombo;
   FCboPreset.ItemIndex:= CustomIndex;
   UpdatePresetButtons;

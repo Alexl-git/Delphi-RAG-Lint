@@ -7393,7 +7393,6 @@ var
   var
     Line, Kw, Rest: string;
     Colon, Sp     : Integer;
-    Rd            : TStreamReader;
   begin
     Result:= False;
     if DfmRootName = #0 then
@@ -7406,14 +7405,9 @@ var
         DfmRootName:= '?';   { exists; '?' = binary or unreadable header }
         Line:= '';
         try
-          Rd:= TStreamReader.Create(DfmPath, TEncoding.ANSI, True);
-          try
-            while (Line = '') and not Rd.EndOfStream do Line:= Trim(Rd.ReadLine);
-          finally
-            Rd.Free;
-          end;
+          Line:= TSourceFile.ReadAllText(DfmPath, TEncoding.ANSI).TrimLeft.Split([#10], 2)[0].TrimRight;
         except
-          on EStreamError do Line:= '';   { locked / unreadable: fall back to the naming match }
+          on EInOutError do Line:= '';   { locked / unreadable, and reported: fall back to the naming match }
         end;
         Sp:= Pos(' ', Line);
         Colon:= Pos(':', Line);

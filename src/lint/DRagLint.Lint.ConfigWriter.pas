@@ -341,6 +341,7 @@ type
 implementation
 
 uses
+  System.StrUtils,
   DRagLint.Core.Encoding;
 
 const
@@ -660,78 +661,87 @@ begin
     Result:= 'exception_class "' + Trim(AText) + '" is not a Pascal class name (index-possibly-out-of-range); nothing was saved.';
 end;
 
-class procedure TLintConfigWriter.SaveToFile(const APath: string;
-  const ACfg: TLintConfig);
-{ Writer-owned top-level keys; all others are preserved from an existing file. }
-const
-  OwnedKeys: array[0..8] of string = (
-    'disabled', 'enabled', 'autofix', 'autofix_off', 'severity', 'thresholds', 'naming', PARAM_IFDEF_ALLOW,
-    PARAM_PLATFORM_DIVERGENT_ALLOW);
-var
-  Json   : string;
-  k   : Integer;
-  Existing, OwnedObj, Merged: TJSONObject;
-  ExistText: string;
-  Pair  : TJSONPair;
-  IsOwned: Boolean;
+{ Members of the file's naming object that the writer does not write: saved presets, comments, newer keys. }
+procedure KeepUnknownMembers(const pOld, pNew: TJSONValue);
 begin
-  { Build the owned-keys object from ACfg }
-  Json:= ToJson(ACfg);
-
-  { If the file already exists, parse it and copy non-owned keys into the
-    merged output so that sections like "profiles" are never dropped. }
-  Merged:= nil;
-  Existing:= nil;
-  OwnedObj:= nil;
-  try
-    if TFile.Exists(APath) then
-    begin
-      ExistText:= TSourceFile.ReadSettings(APath); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
-      try
-        Existing:= TJSONObject.ParseJSONValue(ExistText) as TJSONObject;
-      except  // dl:ok bare-except@e9b8 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-        Existing:= nil; { parse failure -- fall through to plain write }
-      end;
-    end;
-
-    if Existing <> nil then
-    begin
-      OwnedObj:= TJSONObject.ParseJSONValue(Json) as TJSONObject;
-      if OwnedObj <> nil then
-      begin
-        Merged:= TJSONObject.Create;
-        { 1. Copy non-owned pairs from existing file (preserves profiles, etc.) }
-        for Pair in Existing do
-        begin
-          IsOwned:= False;
-          for k:= 0 to High(OwnedKeys) do
-            if SameText(Pair.JsonString.Value, OwnedKeys[k]) then
-            begin
-              IsOwned:= True;
-              Break;
-            end;
-          if SameText(Pair.JsonString.Value, KEY_PARAMS) then
-            Merged.AddPair(KEY_PARAMS, ParamsWithExceptionClass(Pair.JsonValue, ACfg.IndexGuardExceptionClass))
-          else if not IsOwned then
-            Merged.AddPair(
-              TJSONPair(Pair.Clone));
-        end;
-        { 2. Add freshly-serialized owned pairs }
-        for Pair in OwnedObj do
-          if Merged.GetValue(Pair.JsonString.Value) = nil then
-            Merged.AddPair(TJSONPair(Pair.Clone));
-        Json:= Merged.Format(2);
-      end;
-    end;
-  finally
-    Merged.Free;
-    OwnedObj.Free;
-    Existing.Free;
+  if (pOld is not TJSONObject) or (pNew is not TJSONObject) then Exit;
+  for var Pair: TJSONPair in TJSONObject(pOld) do
+  begin
+    var Written: TJSONValue:= TJSONObject(pNew).GetValue(Pair.JsonString.Value);
+    if Written = nil then TJSONObject(pNew).AddPair(TJSONPair(Pair.Clone))
+    else KeepUnknownMembers(Pair.JsonValue, Written); { type_prefix }
   end;
-
-  WriteAnsiCrlf(APath, Json);
 end;
 
+{ A severity that is no text, a threshold that is no whole number: the config record cannot hold it, the file keeps it. }
+procedure KeepUnreadValues(const pOld, pNew: TJSONValue; pNumbers: Boolean);  // dl:ok boolean-flag-parameter -- LOCK28: the two maps differ only in the type of a good value
+begin
+  if (pOld is not TJSONObject) or (pNew is not TJSONObject) then Exit;
+  var Number: Integer;
+  for var Pair: TJSONPair in TJSONObject(pOld) do
+  begin
+    var Held: Boolean:= if pNumbers then TryStrToInt(Pair.JsonValue.Value, Number) else Pair.JsonValue is TJSONString;
+    if Held then Continue;
+    var Name: string:= Pair.JsonString.Value;
+    if TJSONObject(pNew).GetValue(Name) = nil then Continue; { taken out by the caller }
+    TJSONObject(pNew).RemovePair(Name).Free;
+    TJSONObject(pNew).AddPair(TJSONPair(Pair.Clone));
+  end;
+end;
+
+{ What goes into the file for one config: pOwned (from BuildOwnedObject; freed here) plus everything pExisting holds that the
+  writer does not write. pExisting is the root of the file or one of its profiles, nil when there is none. The caller owns the
+  result. }
+function MergedConfig(const pExisting, pOwned: TJSONObject; const pExceptionClass: string): TJSONObject;
+const
+  KEY_NAMING     = 'naming';
+  KEY_SEVERITY   = 'severity';
+  KEY_THRESHOLDS = 'thresholds';
+  OWNED_KEYS: array[0..8] of string = ('disabled', 'enabled', 'autofix', 'autofix_off', KEY_SEVERITY, KEY_THRESHOLDS, KEY_NAMING,
+    PARAM_IFDEF_ALLOW, PARAM_PLATFORM_DIVERGENT_ALLOW);
+begin
+  if pExisting = nil then Exit(pOwned);
+  Result:= TJSONObject.Create;
+  try
+    for var Pair: TJSONPair in pExisting do
+      if SameText(Pair.JsonString.Value, KEY_PARAMS) then
+        Result.AddPair(KEY_PARAMS, ParamsWithExceptionClass(Pair.JsonValue, pExceptionClass))
+      else if not MatchText(Pair.JsonString.Value, OWNED_KEYS) then
+        Result.AddPair(TJSONPair(Pair.Clone)); { profiles, rule_overrides, exclude_paths .. }
+    for var Pair: TJSONPair in pOwned do
+      if Result.GetValue(Pair.JsonString.Value) = nil then Result.AddPair(TJSONPair(Pair.Clone));
+    KeepUnknownMembers(pExisting.GetValue(KEY_NAMING), Result.GetValue(KEY_NAMING));
+    KeepUnreadValues(pExisting.GetValue(KEY_SEVERITY), Result.GetValue(KEY_SEVERITY), False);
+    KeepUnreadValues(pExisting.GetValue(KEY_THRESHOLDS), Result.GetValue(KEY_THRESHOLDS), True);
+  finally
+    pOwned.Free;
+  end;
+end;
+
+{ The settings file as an object the caller owns; nil when it is not there or holds no JSON object. }
+function ExistingConfig(const pPath: string): TJSONObject;
+begin
+  Result:= nil;
+  if not TFile.Exists(pPath) then Exit;
+  var Text: string:= TSourceFile.ReadSettings(pPath); { 2.7 LOCK27: outside the try -- a file that cannot be read is never overwritten }
+  var Root: TJSONValue:= nil;
+  try Root:= TJSONObject.ParseJSONValue(Text); except Root:= nil; end;  // dl:ok bare-except -- LOCK28: malformed text only; an unreadable file raised one line above
+  if Root is TJSONObject then Result:= TJSONObject(Root) else Root.Free;
+end;
+
+class procedure TLintConfigWriter.SaveToFile(const APath: string;
+  const ACfg: TLintConfig);
+begin
+  var Merged: TJSONObject:= nil;
+  var Existing: TJSONObject:= ExistingConfig(APath);
+  try
+    Merged:= MergedConfig(Existing, BuildOwnedObject(ACfg), ACfg.IndexGuardExceptionClass);
+    WriteAnsiCrlf(APath, Merged.Format(2));
+  finally
+    Merged.Free;
+    Existing.Free;
+  end;
+end;
 class function TLintConfigWriter.RevertRuleOverride(const APath, ARuleId: string): Boolean;
 const
   KEY_OVERRIDES = 'rule_overrides';
@@ -787,21 +797,11 @@ end;
 class procedure TLintConfigWriter.SaveToProfile(const APath, AName: string;
   const ACfg: TLintConfig);
 var
-  Root, Profs, Owned: TJSONObject;
-  RootVal: TJSONValue;
+  Root, Profs: TJSONObject;
   RemovedPair: TJSONPair;
 begin
   { start from existing file, or a fresh object }
-  Root:= nil;
-  RootVal:= nil;
-  if TFile.Exists(APath) then
-  begin
-    var ExistText: string:= TSourceFile.ReadSettings(APath); { 2.7 LOCK27: as in SaveToFile }
-    try RootVal:= TJSONObject.ParseJSONValue(ExistText); except RootVal:= nil; end;  // dl:ok bare-except@8d1b -- REVIEWED 2026-12-25 LOCK27: malformed text only; an unreadable file raised one line above
-    if RootVal is TJSONObject then Root:= RootVal as TJSONObject
-    else begin RootVal.Free;
-    RootVal:= nil; end;  // dl:ok overwrite-before-read@2c0a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-  end;
+  Root:= ExistingConfig(APath);
   if Root = nil then Root:= TJSONObject.Create;
   try
     { ensure a "profiles" object }
@@ -814,11 +814,14 @@ begin
     end
     else
       Profs:= Root.GetValue('profiles') as TJSONObject;
-    { set profiles.<AName> := owned config (replace if present) }
+    { set profiles.<AName> := owned config + what the old profile holds beside it (exclude_paths, disallowed ..) }
     RemovedPair:= Profs.RemovePair(AName);
-    if RemovedPair <> nil then RemovedPair.Free;
-    Owned:= BuildOwnedObject(ACfg);
-    Profs.AddPair(AName, Owned);
+    try
+      var Old: TJSONObject:= if (RemovedPair <> nil) and (RemovedPair.JsonValue is TJSONObject) then TJSONObject(RemovedPair.JsonValue) else nil;
+      Profs.AddPair(AName, MergedConfig(Old, BuildOwnedObject(ACfg), ACfg.IndexGuardExceptionClass));
+    finally
+      RemovedPair.Free;
+    end;
     WriteAnsiCrlf(APath, Root.Format(2));
   finally
     Root.Free;   { frees the whole tree incl. Profs + Owned }

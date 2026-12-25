@@ -50,6 +50,12 @@ type
     /// <summary>Is a field another one than Load showed?</summary>
     /// <returns>True when one was changed.</returns>
     function FilePartEdited: Boolean; override;
+    /// <summary>The member the settings are in.</summary>
+    /// <returns>aiDescribe.</returns>
+    function FilePartKeys: TArray<string>; override;
+    /// <summary>Shows the settings of settings.json.</summary>
+    /// <param name="pReadable">False switches the fields off.</param>
+    procedure ShowFilePart(pReadable: Boolean); override;
     /// <summary>Creates the controls on the holder panel.</summary>
     procedure BuildControls; override;
     /// <summary>Not used (Load is overridden).</summary>
@@ -73,7 +79,6 @@ uses
   , Vcl.Graphics
   , Vcl.Dialogs
   , DragLint.Plugin.ExeResolver
-  , DragLint.Plugin.SettingsStamp
   , DragLint.Plugin.AiDescribeIde
   , DragLint.Plugin.ThemeHook
   ;
@@ -226,7 +231,16 @@ end;
 
 procedure TDLAiOptionsFrame.Load;
 begin
-  FStamp:= TSettingsStamp.Take(FileOfSettings); { before the read, see TSettingsStamp }
+  ReadFilePart; { all of this page is in the file }
+end;
+
+function TDLAiOptionsFrame.FilePartKeys: TArray<string>;
+begin
+  Result:= [AI_SETTINGS_KEY];
+end;
+
+procedure TDLAiOptionsFrame.ShowFilePart(pReadable: Boolean);
+begin
   var S:= LoadAiPageSettings(FileOfSettings);
   FCbEnabled.Checked:= S.Enabled;
   FEdEndpoint.Text:= S.Endpoint;
@@ -237,8 +251,10 @@ begin
   FEdTimeout.Text:= IntToStr(S.TimeoutSec);
   FRead:= S;
   var Off:= AiDescribePolicyOff(GetEnvironmentVariable(AI_PAGE_KILL_SWITCH_ENV));
-  FCbEnabled.Enabled:= not Off;
-  FLblPolicy.Caption:= if Off then AI_PAGE_POLICY_TEXT else if FStamp.ShowsTheFile then '' else 'settings.json could not be read: these are the defaults';
+  FCbEnabled.Enabled:= pReadable and not Off;
+  for var Field: TWinControl in TArray<TWinControl>.Create(FEdEndpoint, FEdModel, FCbRemote, FCbPaths, FEdMaxTok, FEdTimeout) do
+    Field.Enabled:= pReadable;
+  FLblPolicy.Caption:= if Off then AI_PAGE_POLICY_TEXT else '';
   RefreshKeyStatus;
 end;
 
@@ -272,7 +288,7 @@ begin
   var S: TAiPageSettings:= Shown;
   SaveAiPageSettings(FileOfSettings, S);
   FRead:= S;
-  FStamp:= TSettingsStamp.Take(FileOfSettings);
+  FilePartSaved;
 end;
 
 function TDLAiOptionsFrame.CredentialCall(const pAction, pStdin: string; out pOutput: string): Integer;

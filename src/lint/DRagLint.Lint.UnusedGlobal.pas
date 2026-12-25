@@ -89,6 +89,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
+  , System.Math
   , System.IOUtils
   , System.Generics.Collections
   , DRagLint.Lint.SharedUnit
@@ -119,23 +120,15 @@ const
   CTlbHeaderBytes = 4096;
 var
   Buf: TBytes;
-  Got: Integer;
 begin
   Result:= False;
   if (APath = '') or not TFile.Exists(APath) then Exit;
   try
-    var Fs: TFileStream:= TFileStream.Create(APath, fmOpenRead or fmShareDenyNone);
-    try
-      SetLength(Buf, CTlbHeaderBytes);
-      Got:= Fs.Read(Buf, CTlbHeaderBytes);
-    finally
-      Fs.Free;
-    end;
-  except  // dl:ok try-except-swallowed@66ef -- REVIEWED 2026-11-30 an unreadable file is not a TLB import; False keeps the rule running (REV-161 item 4)
-    on EStreamError do Exit;   { locked / unreadable: not evidence of a TLB import }
-    on EInOutError do Exit;
+    Buf:= TSourceFile.ReadAllBytes(APath); { LOCK28: waits for a held file and reports it }
+  except  // dl:ok try-except-swallowed -- LOCK28: reported by TSourceFile; an unreadable file is not a TLB import, False keeps the rule running
+    on EInOutError do Exit;   { locked / unreadable: not evidence of a TLB import }
   end;
-  var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Got));
+  var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Min(Length(Buf), CTlbHeaderBytes)));
   Result:= Head.Contains('type library') and Head.Contains('generated');
 end;
 
