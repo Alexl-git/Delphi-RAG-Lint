@@ -257,7 +257,7 @@ begin
     var E6: TArray<string>:= nil;
     for var L: string in ErrLines(R6) do
       if (L.Trim <> '') and not SameText(L.Trim, 'STUB-STDERR-LINE') and
-        not TRegEx.IsMatch(L, 'control channel listening|no project settings sent to DelphiLSP', [roIgnoreCase]) then
+        not TRegEx.IsMatch(L, 'control channel listening|no project settings sent to DelphiLSP|^\s*NOTE: --db does not exist', [roIgnoreCase]) then
         E6:= E6 + [L];
     C.Check(ID_6B, (Length(E6) = 1) and TRegEx.IsMatch(E6[0], 'merge disabled', [roIgnoreCase]), Format('lines=%d err=%s', [Length(E6), R6.ErrText]));
     // (7) the decoy surfaces for a bare identifier
