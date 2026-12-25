@@ -3047,10 +3047,12 @@ begin
 end;
 
 { 2.8 PREC28-B: a constructor of ATypeName, or of a project class above it, puts the new object into its owner:
-  `AOwner.Add(Self)`, `FList.InsertItem(0, Self)`. Read in the source of the constructors, so it is asked last. }
+  `AOwner.Add(Self)`, `FList.InsertItem(0, Self)`, itself or in a method of the class it calls. Read in the source of the
+  constructors, so it is asked last; AStore is the project's index or the library's. }
 function ConstructorRegistersSelf(const ATypeName: string; const AStore: ISymbolStore): Boolean;
 const
   PUTS_SELF = '\b(Add|Insert|Append|Register|Attach)\w*\s*\(([^()]*,)?\s*Self\s*[,)]';
+  METHOD_OF = '^[ \t]*%s\s+%s(?:<[^>]*>)?\.%s\b[\s\S]*?^end;';
 
   function InSource(const AClass: TSymbol): Boolean;
   begin
@@ -3058,9 +3060,14 @@ const
     var Path: string := AStore.GetFilePath(AClass.FileId);
     if not TFile.Exists(Path) then Exit;
     var Text: string := TFile.ReadAllText(Path, TEncoding.ANSI);
-    for var M: TMatch in TRegEx.Matches(Text, '^[ \t]*constructor\s+' + TRegEx.Escape(AClass.Name) + '(?:<[^>]*>)?\.[\s\S]*?^end;',
-      [roIgnoreCase, roMultiLine]) do
+    var Opts: TRegExOptions := [roIgnoreCase, roMultiLine];
+    for var M: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['constructor', TRegEx.Escape(AClass.Name), '\w+']), Opts) do
+    begin
       if TRegEx.IsMatch(M.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);
+      for var Call: TMatch in TRegEx.Matches(M.Value, '^\s*(?:Self\.)?(\w+)\s*(?:\([^;]*\))?;', Opts) do
+        for var Body: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['procedure', TRegEx.Escape(AClass.Name), Call.Groups[1].Value]), Opts) do
+          if TRegEx.IsMatch(Body.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);
+    end;
   end;
 
 begin
@@ -3073,6 +3080,39 @@ begin
       for var Up: TTypeAncestor in AStore.GetTransitiveAncestors(Cls.Id) do
         if Up.Resolved and SameText(Up.Kind, 'class') and InSource(AStore.GetSymbolById(Up.SymbolId)) then Exit(True);
     end;
+end;
+
+{ 2.8 PREC28-B: `for I := 1 to Level do Last[I].Next[I] := X`: every pass of a counting loop stores the object, so the loop
+  keeps it. The loop stands below the creation and in a statement list that holds the creation too; a store under a test
+  inside the loop may be skipped and does not count. }
+function StoredByEveryPass(const AProc: TTSNode; const AName: string; const ASrc: TBytes; ACreateLine: Integer): Boolean;
+
+  function Stores(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType = 'assignment' then
+    begin
+      var Lhs: TTSNode := N.ChildByField('lhs');
+      var Rhs: TTSNode := N.ChildByField('rhs');
+      Exit(not Lhs.IsNull and not Rhs.IsNull and MatchStr(Lhs.NodeType, ['exprDot', 'exprSubscript'])
+        and (Rhs.NodeType = 'identifier') and SameText(NodeStr(Rhs, ASrc), AName));
+    end;
+    Result := False;
+    if MatchStr(N.NodeType, ['for', 'block', 'statement', 'statements']) then
+      for var K: Integer := 0 to N.NamedChildCount - 1 do
+        if Stores(N.NamedChild(K)) then Exit(True);
+  end;
+
+  function Walk(const N: TTSNode): Boolean;
+  begin
+    if (N.NodeType = 'for') and (Integer(N.StartPoint.Row) + 1 > ACreateLine)
+       and (Integer(N.Parent.StartPoint.Row) + 1 <= ACreateLine) and Stores(N) then Exit(True);
+    Result := False;
+    for var K: Integer := 0 to N.NamedChildCount - 1 do
+      if Walk(N.NamedChild(K)) then Exit(True);
+  end;
+
+begin
+  Result := Walk(AProc);
 end;
 
 { 2.8 PREC28-B: `X := TA.Create; try X.Load(S); List.Add(X); except X.Free; raise; end`. The try right behind the creation
@@ -8234,7 +8274,11 @@ var
                and not FreedByOwnExceptArm(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
                { its only open path is the exception before a hand-over that always disposes of it }
                and not OpenOnlyBeforeTransferringTry(Cfg, Vars, I, EscAna, NamedProcsOf(PF.Tree.RootNode, PF.Src), PF.Src)
-               and not ConstructorRegistersSelf(CreateType[I], AStore) then
+               and not StoredByEveryPass(AProc, Vars.Get(I).Name, PF.Src, CreateRow[I])
+               { `P := TBlock.Create(..)` where TBlock is a record: a class function that hands out memory, no object }
+               and not IsRecordType(CreateType[I], AStore, AFileId)
+               and not ConstructorRegistersSelf(CreateType[I], AStore)
+               and not ConstructorRegistersSelf(CreateType[I], ALibStore) then
               Emit('object-leak', 'info',
                 Format('Object "%s" may be leaked: created but not freed or transferred on some path.',
                   [Vars.Get(I).Name]), CreateRow[I], CreateCol[I]);
