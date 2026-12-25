@@ -88,6 +88,8 @@ uses
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
+  , System.RegularExpressions
+  , DRagLint.Lint.DeclBody
   , DRagLint.Lint.ProjectChecks
   ;
 
@@ -160,6 +162,14 @@ begin
     if SameText(AName, 'TestFixture') or SameText(AName, 'TestFixtureAttribute') then
       Exit(True);
   end;
+end;
+
+{ 2.8 PREC28-B: the unit holds start-up code that this build does not compile ($IFDEF CPUX86 around it):
+  another platform needs the unit in the program. }
+function StartsElsewhere(const APasPath: string): Boolean;
+begin
+  Result:= TFile.Exists(APasPath)
+    and TRegEx.IsMatch(WithoutComments(TFile.ReadAllText(APasPath)), '(?im)^\s*initialization\b');
 end;
 
 function MakeFinding(const APath: string; ALine: Integer; const AUnit, AProgram: string; AIsForm: Boolean): TLintFinding;
@@ -252,9 +262,11 @@ begin
             is linked -- the .dpr listing IS its use (DL noise audit 12/12 FP, e.g.
             tests\charts\ChartsTests.ProducerDelphi.pas). }
           if HasTestFixtureAttribute(AStore, UnitId) then Continue;
+          { 2.8 PREC28-B: a form unit too -- a property page or a docked form registers its class there. }
+          if HasInit or StartsElsewhere(UnitPath) then Continue;
           if FormPath = '' then
           begin
-            if HasInit or RegistersInContainer(AStore, UnitId, Classes) then Continue;
+            if RegistersInContainer(AStore, UnitId, Classes) then Continue;
           end
           else
           begin
