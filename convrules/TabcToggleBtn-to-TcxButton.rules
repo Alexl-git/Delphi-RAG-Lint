@@ -1,4 +1,4 @@
-// TabcToggleBtn -> TcxButton  (ORM3 CLIENT, first authored 2026-09-14)
+// TabcToggleBtn -> TcxButton  (first authored 2026-09-14)
 //
 // STARTER DRAFT, written from the CORPUS rather than from guesswork. Measured on
 // CLIENT\VARINSP.DFM: 20 TabcToggleBtn instances, every one of them setting
@@ -70,7 +70,7 @@
 
 // --- GEOMETRY, EVENT AND FONT: added 2026-09-16 after a measured DROP ---------
 // These were missing from this book, and an unlinked property is NOT carried.
-// Measured on ORM3\CLIENT\VARINSP with the 13-link version of this file:
+// Measured on a form of a large application with the 13-link version of this file:
 // `convert-apply` reported "20 instance(s) converted, 60 edit(s) planned" -- a
 // clean-looking success -- while its re-emit notes said, for every one of the
 // twenty buttons:

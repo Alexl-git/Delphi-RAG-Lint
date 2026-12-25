@@ -1,0 +1,222 @@
+unit SampleRows;
+
+{ The rows of table PARCEL the sample works with, and a row as text. }
+
+interface
+
+uses
+  iPARCEL;
+
+/// <summary>Every column as text, one line each: two rows with the same text are equal.</summary>
+/// <param name="pRow">The row.</param>
+/// <returns>The lines COLUMN=value.</returns>
+function Dump(const pRow: ImcPARCEL): string;
+
+/// <summary>Compares two rows.</summary>
+/// <param name="pExpected">The row as it was.</param>
+/// <param name="pFound">The row as it is.</param>
+/// <returns>'' when they are equal, else the columns that differ.</returns>
+function Differences(const pExpected, pFound: ImcPARCEL): string;
+
+/// <summary>A value in every column.</summary>
+/// <param name="pRow">The row to fill.</param>
+procedure FillAll(const pRow: ImcPARCEL);
+
+/// <summary>Empty texts, zeroes and no bytes; TITLE has another default ('N/A') and must arrive empty.</summary>
+/// <param name="pRow">The row to fill.</param>
+procedure FillEmpty(const pRow: ImcPARCEL);
+
+/// <summary>The longest text and the largest number of each column.</summary>
+/// <param name="pRow">The row to fill.</param>
+procedure FillLongest(const pRow: ImcPARCEL);
+
+/// <summary>Characters no single-byte code page has together: Cyrillic, the euro sign, Chinese, and one of two UTF-16
+/// units.</summary>
+/// <param name="pRow">The row to fill.</param>
+procedure FillForeign(const pRow: ImcPARCEL);
+
+implementation
+
+uses
+  System.SysUtils,
+  System.Classes,
+  Data.SqlTimSt,
+  Data.FmtBcd,
+  Vcl.Graphics;
+function Dump(const pRow: ImcPARCEL): string;
+var
+  Lines: TStringList;
+
+  function Hex(const pBytes: TBytes): string;
+  begin
+    Result:= '';
+    for var B: Byte in pBytes do
+      Result:= Result + B.ToHexString(2);
+  end;
+
+  function Pixels(pPicture: TPicture): string;
+  begin
+    Result:= if pPicture.Graphic = nil then 'none' else Format('%d x %d, %x', [pPicture.Width, pPicture.Height, pPicture.Bitmap.Canvas.Pixels[1, 1]]);
+  end;
+
+begin
+  Lines:= TStringList.Create;
+  try
+    Lines.Add('TITLE=' + pRow.TITLE);
+    Lines.Add('PIECES=' + pRow.PIECES.ToString);
+    Lines.Add('CARRIER_ID=' + pRow.CARRIER_ID.ToString);
+    Lines.Add('TRACKING=' + pRow.TRACKING.ToString);
+    Lines.Add('SERIAL_NO=' + BcdToStr(pRow.SERIAL_NO));
+    Lines.Add('RATE=' + BcdToStr(pRow.RATE));
+    Lines.Add('PRICE=' + BcdToStr(pRow.PRICE));
+    Lines.Add('INSURED=' + BcdToStr(pRow.INSURED));
+    Lines.Add('EXCHANGE=' + BcdToStr(pRow.EXCHANGE));
+    Lines.Add('TOTAL=' + BcdToStr(pRow.TOTAL));
+    Lines.Add('TAX=' + BcdToStr(pRow.TAX));
+    Lines.Add('WIDTH=' + FloatToStr(pRow.WIDTH));
+    Lines.Add('WEIGHT=' + FloatToStr(pRow.WEIGHT));
+    Lines.Add('VOLUME=' + BcdToStr(pRow.VOLUME));
+    Lines.Add('DENSITY=' + BcdToStr(pRow.DENSITY));
+    Lines.Add('FRAGILE=' + pRow.FRAGILE.ToString(TUseBoolStrs.True));
+    { a CHAR column comes back filled with blanks }
+    Lines.Add('ZONE=' + pRow.ZONE.TrimRight);
+    Lines.Add('POSTCODE=' + pRow.POSTCODE.TrimRight);
+    Lines.Add('RECIPIENT=' + pRow.RECIPIENT);
+    Lines.Add('FLAG=' + pRow.FLAG);
+    Lines.Add('DEPOT=' + pRow.DEPOT);
+    Lines.Add('ROUTE=' + pRow.ROUTE);
+    Lines.Add('STATUS=' + pRow.STATUS.ToString);
+    Lines.Add('CHECKSUM=' + Hex(pRow.CHECKSUM));
+    Lines.Add('SEAL=' + Hex(pRow.SEAL));
+    Lines.Add('SENT_ON=' + DateToStr(pRow.SENT_ON));
+    Lines.Add('SENT_AT=' + TimeToStr(pRow.SENT_AT));
+    Lines.Add('PICKUP_AT=' + TimeToStr(pRow.PICKUP_AT));
+    Lines.Add('DELIVERED=' + SQLTimeStampToStr('yyyy-mm-dd hh:nn:ss.zzz', pRow.DELIVERED));
+    Lines.Add('SCANNED=' + SQLTimeStampOffsetToStr('yyyy-mm-dd hh:nn:ss.zzz', pRow.SCANNED) +
+      Format(' %d:%d', [pRow.SCANNED.TimeZoneHour, pRow.SCANNED.TimeZoneMinute]));
+    Lines.Add('NOTES=' + pRow.NOTES.CommaText);
+    Lines.Add('PHOTO=' + Pixels(pRow.PHOTO));
+    Result:= Lines.Text;
+  finally
+    Lines.Free;
+  end;
+end;
+
+function Differences(const pExpected, pFound: ImcPARCEL): string;
+var
+  Expected, Found: TArray<string>;
+begin
+  Result:= '';
+  Expected:= Dump(pExpected).Split([#13#10]);
+  Found:= Dump(pFound).Split([#13#10]);
+  for var I: Integer:= 0 to High(Expected) do
+    if Expected[I] <> Found[I] then
+      Result:= Result + Format(' [%s became %s]', [Copy(Expected[I], 1, 60), Copy(Found[I], 1, 60)]);
+end;
+
+function NewPicture: TBitmap;
+begin
+  Result:= TBitmap.Create;
+  Result.PixelFormat:= pf24bit;
+  Result.SetSize(3, 2);
+  Result.Canvas.Pixels[1, 1]:= $00336699;
+end;
+
+procedure FillAll(const pRow: ImcPARCEL);
+var
+  Image: TBitmap;
+  Scanned: TSQLTimeStampOffset;
+begin
+  pRow.TITLE:= 'Two books';
+  pRow.PIECES:= 2;
+  pRow.CARRIER_ID:= 7;
+  pRow.TRACKING:= 5000000000;
+  pRow.SERIAL_NO:= StrToBcd('12345678901234567890123');
+  pRow.RATE:= StrToBcd('12.25');
+  pRow.PRICE:= StrToBcd('19.99');
+  pRow.INSURED:= StrToBcd('1500.05');
+  pRow.EXCHANGE:= StrToBcd('1.082345');
+  pRow.TOTAL:= StrToBcd('12345678901234567890.12');
+  pRow.TAX:= StrToBcd('-3.80');
+  pRow.WIDTH:= 1.5;
+  pRow.WEIGHT:= 0.1;
+  pRow.VOLUME:= StrToBcd('1.234567890123456');
+  pRow.DENSITY:= StrToBcd('0.123456789012345678901234567890123');
+  pRow.FRAGILE:= True;
+  pRow.ZONE:= 'B';
+  pRow.POSTCODE:= '10115';
+  pRow.RECIPIENT:= 'R. Example';
+  pRow.FLAG:= 'x';
+  pRow.DEPOT:= 'DEPOT001';
+  pRow.ROUTE:= 'N-12';
+  pRow.STATUS:= 200;
+  pRow.CHECKSUM:= TBytes.Create(1, 2, 3, 0, 255, 6, 7, 8);
+  pRow.SEAL:= TBytes.Create(0, 13, 0);
+  pRow.SENT_ON:= EncodeDate(2026, 2, 28);
+  pRow.SENT_AT:= EncodeTime(6, 30, 15, 0);
+  pRow.PICKUP_AT:= EncodeTime(17, 45, 0, 0);
+  pRow.DELIVERED:= DateTimeToSQLTimeStamp(EncodeDate(2026, 3, 1) + EncodeTime(9, 5, 7, 123));
+  { 03:00 in a zone two hours before UTC }
+  Scanned:= Default(TSQLTimeStampOffset);
+  Scanned.Year:= 2026;
+  Scanned.Month:= 3;
+  Scanned.Day:= 1;
+  Scanned.Hour:= 3;
+  Scanned.TimeZoneHour:= 2;
+  pRow.SCANNED:= Scanned;
+  pRow.NOTES.Text:= 'Ring twice.' + sLineBreak + sLineBreak + 'Third line, with a comma.';
+  Image:= NewPicture;
+  try
+    pRow.PHOTO.Assign(Image);
+  finally
+    Image.Free;
+  end;
+end;
+
+procedure FillEmpty(const pRow: ImcPARCEL);
+begin
+  pRow.TITLE:= '';
+  pRow.RECIPIENT:= '';
+  pRow.SENT_ON:= EncodeDate(1900, 1, 1);
+  pRow.PIECES:= 0;
+  { a BINARY(8) column always has eight bytes }
+  pRow.CHECKSUM:= TBytes.Create(0, 0, 0, 0, 0, 0, 0, 0);
+end;
+
+procedure FillLongest(const pRow: ImcPARCEL);
+begin
+  FillAll(pRow);
+  pRow.TITLE:= StringOfChar('T', 40);
+  pRow.PIECES:= High(SmallInt);
+  pRow.CARRIER_ID:= Low(Integer);
+  pRow.TRACKING:= High(Int64);
+  pRow.SERIAL_NO:= StrToBcd('170141183460469231731687303715884105727');
+  pRow.RATE:= StrToBcd('-327.68');
+  pRow.INSURED:= StrToBcd('92233720368547758.07');
+  pRow.TOTAL:= StrToBcd('999999999999999999999999999999999999.99');
+  pRow.WEIGHT:= 1.7976931348623157e308;
+  pRow.VOLUME:= StrToBcd('9999999999999999');
+  pRow.DENSITY:= StrToBcd('9999999999999999999999999999999999');
+  pRow.POSTCODE:= StringOfChar('9', 10);
+  pRow.RECIPIENT:= StringOfChar('R', 20);
+  pRow.ROUTE:= 'ROUTE678';
+  pRow.STATUS:= 255;
+  pRow.SEAL:= TBytes.Create(255, 254, 253, 252, 251, 250, 249, 0);
+  pRow.SENT_ON:= EncodeDate(9999, 12, 31);
+  pRow.SENT_AT:= EncodeTime(23, 59, 59, 0);
+  pRow.NOTES.Text:= StringOfChar('n', 100000);
+end;
+
+procedure FillForeign(const pRow: ImcPARCEL);
+const
+  WORDS = #$0416#$0443#$043A' '#$20AC' '#$4E2D#$6587' '#$D83D#$DCE6;
+begin
+  FillAll(pRow);
+  pRow.TITLE:= WORDS;
+  pRow.RECIPIENT:= WORDS;
+  pRow.ZONE:= #$0416;
+  pRow.POSTCODE:= #$4E2D#$6587;
+  pRow.NOTES.Text:= WORDS + sLineBreak + WORDS;
+end;
+
+end.

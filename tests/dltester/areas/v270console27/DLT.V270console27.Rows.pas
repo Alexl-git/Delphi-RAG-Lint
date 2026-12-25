@@ -22,6 +22,8 @@ type
     [Test] procedure Callers_NameTheCallerAndTheFullPath;
     /// <summary>A callee row shows its name; it has no file.</summary>
     [Test] procedure Callees_NameTheTarget;
+    /// <summary>A uses-audit row shows the unit, the verdict and the section, with its line.</summary>
+    [Test] procedure UsesAudit_Row;
     /// <summary>Another object is no list (positive control).</summary>
     [Test] procedure OtherObjects_AreNoList;
   end;
@@ -77,6 +79,17 @@ begin
   Assert.IsTrue(ParseResultRows('[ {"target_qname": "U.TShape.Draw", "confidence": "certain", "resolution": "exact"} ]', Rows));
   Assert.AreEqual('U.TShape.Draw', Rows.Rows[0].Cells[0]);
   Assert.AreEqual('', Rows.Rows[0].FileName);
+end;
+
+procedure TDLTV270Console27RowsTest.UsesAudit_Row;
+var
+  Rows: TDLResultSet;
+begin
+  Assert.IsTrue(ParseResultRows('[{"unit":"SysUtils","verdict":"unused","section":"implementation","line":141}]', Rows));
+  Assert.AreEqual('SysUtils', Rows.Rows[0].Cells[0]);
+  Assert.AreEqual('unused', Rows.Rows[0].Cells[1]);
+  Assert.AreEqual('implementation', Rows.Rows[0].Cells[2]);
+  Assert.AreEqual(141, Rows.Rows[0].Line);
 end;
 
 procedure TDLTV270Console27RowsTest.OtherObjects_AreNoList;

@@ -214,6 +214,7 @@ implementation
 
 uses
   DRagLint.Symbol.Describe,
+  DRagLint.Doc.FromBase,
   System.SysUtils              ,
   System.RegularExpressions    ,
   System.Math                  ,
@@ -464,7 +465,7 @@ begin
 
   { No doc comment is not fatal: the renderer still shows the qualified name and
     an IDE-style Parameters block parsed from the signature. }
-  Doc:= AStore.GetSymbolDoc(ASym.Id);
+  Doc:= HoverDoc(AStore, ASym.Id);
 
   { A PARAMETER MUST NOT BORROW ITS ROUTINE'S WORDS.
 

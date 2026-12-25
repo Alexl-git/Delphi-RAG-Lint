@@ -32,7 +32,30 @@ either (a stale owning index is reported `index=stale`, not reindexed). With
 [Multi-Project-Rename](Multi-Project-Rename)).
 
 Only rules marked fixable can be auto-fixed. `drag-lint rules --json`
-reports a `fixable` field per rule; 166 of the 754 rules are fixable.
+reports a `fixable` field per rule; 166 of the 757 rules are fixable.
+
+## When a statement is not deleted
+
+A fix that deletes a statement deletes that statement only; other code and
+comments on its line stay. The finding is left alone when the deletion would
+change the code around it: the statement is the only one after `then`, `else`,
+`do` or a `case` label, its line carries a `dl:ok` review, or it spans lines it
+shares with other code. The run says so on the error output:
+`Unit1.pas:42 self-assignment not fixed: it is the one statement after ...`.
+
+The same holds for conditional code. The lint reads one build of a unit, so a
+variable that looks unused may be used in an `{$IFDEF}` branch of another build,
+and a statement after `Exit` may be reached there. Such a finding is left alone,
+and so is code whose rewrite would drop a comment or a conditional directive:
+`Unit1.pas:57 unused-local not fixed: a conditional branch this build leaves out uses ...`.
+
+And the deleted text must run no code. `RowCount:= RowCount` calls a setter when
+`RowCount` is a property, and `X:= NextId` may call a function. The declarations
+decide: the routine's own locals and parameters are read from the unit, fields,
+variables and constants from the index (`--db`). A property, a call, a name inside
+a `with` statement, a record with class operators, an interface and everything
+neither source shows is left alone:
+`Unit1.pas:48 self-assignment not fixed: RowCount is a property, whose access may run code`.
 
 ## Unused units (`unused-unit-in-uses`)
 

@@ -36,6 +36,7 @@ uses
   {$ENDIF DL_EUREKALOG}
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
+  DRagLint.Core.Encoding in '..\..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.ThreadJoin in '..\..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.OutputEncoding in '..\..\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
@@ -82,11 +83,40 @@ uses
   DRagLint.Console.FileFacts in 'DRagLint.Console.FileFacts.pas',
   DRagLint.Console.RowView in 'DRagLint.Console.RowView.pas',
   DRagLint.Console.FileTab in 'DRagLint.Console.FileTab.pas',
-  DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm};
+  DRagLint.Console.Handover in 'DRagLint.Console.Handover.pas',
+  DRagLint.Console.IndexWatch in 'DRagLint.Console.IndexWatch.pas',
+  DRagLint.Console.Editors in 'DRagLint.Console.Editors.pas',
+  DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm},
+  DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
+  DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas';
 
 {$R 'dl-console-app.res'}
 
+const
+  { the second line of ValueSwitches from '--file' on: start at the cursor of another editor }
+  VALUE_SWITCHES: array[0..13] of string = ('--engine', '--project', '--state', '--save-to', '--commands', '--url-log',
+    '--open-log', '--open-with', '--show', '--view-host', '--error-log-dir', '--file', '--line', '--word');
 begin
+  var Spec: TDLCmdSpec;
+  Spec.Tool := 'dl-console';
+  Spec.ValueSwitches := ['--column'];
+  for var S: string in VALUE_SWITCHES do
+    Spec.ValueSwitches := Spec.ValueSwitches + [S];
+  Spec.FlagSwitches := ['--test-names', '--test-raise', '--new-window'];
+  Spec.Help := 'Usage: dl-console [--project <App.dproj>] [--engine <drag-lint.exe>] [--show "<command>"]' + sLineBreak +
+    'A window for every drag-lint command.' + sLineBreak +
+    '  --state <file>    where the window keeps its history' + sLineBreak +
+    '  --save-to <file>  the file "Save" writes without asking' + sLineBreak +
+    '  --open-with <cmd> editor for a double-clicked row, e.g. "code -g {file}:{line}"' + sLineBreak +
+    '  --view-host <exe> the chart viewer';
+  var Code: Integer;
+  if HandleCmdLine(Spec, Code) then
+  begin
+    ExitCode := Code;
+    Exit;
+  end;
+  if HandOverToOpenWindow then
+    Exit; { the open window shows it }
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the first form }

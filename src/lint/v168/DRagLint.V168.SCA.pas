@@ -5,7 +5,8 @@ unit DRagLint.V168.SCA;
   extractor fact. Called only by DRagLint.V151.Dispatch.
 
   source-utf8-without-bom (bug, ON): a .pas with valid UTF-8 non-ASCII text in code or a string literal, no byte order
-    mark and no CODEPAGE UTF8 / CODEPAGE 65001 directive. dcc reads a BOM-less file in the system ANSI code page, so the
+    mark and no CODEPAGE UTF8 / CODEPAGE 65001 directive (Free Pascal has it; dcc 37
+    refuses it, E1030). dcc reads a BOM-less file in the system ANSI code page, so the
     literal compiles garbled. Non-ASCII text only inside comments is harmless and silent. One finding per file, at the
     first offending character. A project built with the -codepage:65001 switch is not seen (lint config disable).
   source-non-ascii (policy, OFF): a .pas / .dfm byte that is not 7-bit ASCII, for shops that keep sources ASCII. One
@@ -112,6 +113,7 @@ uses
   , DRagLint.Core.Encoding
   , DRagLint.V151.CMP.Support
   , DRagLint.V165.RCA
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 const
@@ -128,7 +130,6 @@ const
   UTF8_LEN_3 = 3;
   UTF8_LEN_4 = 4;
   BOM_CODE_POINT = $FEFF;
-  BINARY_DFM_SIGNATURE: array[0..3] of Byte = ($54, $50, $46, $30);  { TPF0 }
   BOM_UTF8: array[0..2] of Byte = ($EF, $BB, $BF);
   BOM_UTF16LE: array[0..1] of Byte = ($FF, $FE);
   BOM_UTF16BE: array[0..1] of Byte = ($FE, $FF);
@@ -263,7 +264,8 @@ begin
   if TRegEx.IsMatch(TEncoding.ASCII.GetString(ABytes), RX_CODEPAGE_UTF8, [roIgnoreCase]) then Exit;
   Result:= [NewFinding(RULE_UTF8_NO_BOM, APath, SEV_WARNING,
     'UTF-8 text in a file without a byte order mark: dcc reads the file in the ANSI code page, so this text ' +
-    'compiles garbled. Save the file as UTF-8 with BOM, or add {$CODEPAGE UTF8}', LLine, LCol)];
+    'compiles garbled. Save the file as UTF-8 with BOM, or compile the project with --codepage:65001 ' +
+    '(DCC_CodePage in the .dproj)', LLine, LCol)];
 end;
 
 function CheckNonAscii(const APath: string; const ABytes: TBytes): TArray<TLintFinding>;
@@ -601,8 +603,8 @@ end;
 
 class procedure TV168SCARules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_UTF8_NO_BOM, CAT_BUG, SEV_WARNING, 'UTF-8 text in a unit without a byte order mark or ' +
-    '{$CODEPAGE UTF8}: dcc reads it in the ANSI code page and string literals compile garbled'));
+  ADecls.Add(V151Rule(RULE_UTF8_NO_BOM, CAT_BUG, SEV_WARNING, 'UTF-8 text in a unit without a byte order mark: ' +
+    'dcc reads it in the ANSI code page and string literals compile garbled'));
   ADecls.Add(V151Rule(RULE_NON_ASCII, CAT_POLICY, SEV_HINT, 'Source byte that is not 7-bit ASCII (policy for ' +
     'ASCII-only code bases), one finding per line, and a byte order mark', False));
   ADecls.Add(V151Rule(RULE_PARAM_NAME_MISMATCH, CAT_DOC, SEV_HINT, 'Implementation parameter named differently ' +
@@ -638,7 +640,7 @@ begin
   Result:= nil;
   if Length(ABytes) = 0 then Exit;
   var LIsDfm: Boolean:= SameText(ExtractFileExt(AFilePath), '.dfm');
-  if LIsDfm and StartsWithBytes(ABytes, BINARY_DFM_SIGNATURE) then Exit;
+  if LIsDfm and IsBinaryForm(ABytes) then Exit;
   if (not LIsDfm) and RuleOn(ACtx, RULE_UTF8_NO_BOM) then Result:= CheckUtf8WithoutBom(AFilePath, ABytes);
   if RuleOn(ACtx, RULE_NON_ASCII) then Result:= Result + CheckNonAscii(AFilePath, ABytes);
 end;

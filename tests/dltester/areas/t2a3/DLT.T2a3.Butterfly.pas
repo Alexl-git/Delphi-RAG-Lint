@@ -24,6 +24,10 @@ type
     FMm: string;
     FMmCode: Integer;
     FBogusCode: Integer;
+    FShared: string;
+    FSharedCode: Integer;
+    FBare: string;
+    FBareCode: Integer;
     function Root(const pWing, pKey: string): Integer;
   public
     /// <summary>Indexes the fixture and runs the five verb calls once.</summary>
@@ -72,6 +76,10 @@ type
     [Test] procedure MermaidCalleeEdge;
     /// <summary>A bogus qname exits 1.</summary>
     [Test] procedure BogusQnameExitsOne;
+    /// <summary>2.7: a bare name of two routines names both and draws nothing; before, the first one was drawn.</summary>
+    [Test] procedure SharedNameNamesTheCandidates;
+    /// <summary>Control: a bare name of one routine is drawn, a field of the same name does not count.</summary>
+    [Test] procedure BareNameOfOneRoutineIsDrawn;
   end;
 
 implementation
@@ -116,7 +124,9 @@ begin
   FWork:= TDLWorkDir.New('t2a3-butterfly');
   var Src: string:= TPath.Combine(FWork, 'fixture');
   TT2a3.Put(TPath.Combine(Src, 'butterfly.pas'), ['unit Butterfly;', '', 'interface', '', 'type', '  TRoot = class',
-    '    procedure Top;', '    procedure Middle;', '    procedure Bottom;', '  end;', '', 'implementation', '',
+    '    procedure Top;', '    procedure Middle;', '    procedure Bottom;', '    procedure Shared;', '  end;',
+    '  TOther = class', '    Middle: Integer;', '    procedure Shared;', '  end;', '', 'implementation', '',
+    'procedure TRoot.Shared;', 'begin', 'end;', '', 'procedure TOther.Shared;', 'begin', 'end;', '',
     'procedure TRoot.Bottom;', 'begin', 'end;', '', 'procedure TRoot.Middle;', 'begin', '  Bottom;', 'end;', '',
     'procedure TRoot.Top;', 'begin', '  Middle;', 'end;', '', 'end.']);
   var Db: string:= TPath.Combine(FWork, 'butterfly.sqlite');
@@ -125,6 +135,8 @@ begin
   FDot:= TT2a3.Verb(['butterfly', '--qname', QNAME, '--depth', '3', '--format', 'dot', '--db', Db], FWork, FDotCode);
   FMm:= TT2a3.Verb(['butterfly', '--qname', QNAME, '--depth', '3', '--format', 'mermaid', '--db', Db], FWork, FMmCode);
   TT2a3.Both(['butterfly', '--qname', 'NoSuchSym', '--db', Db], FWork, FBogusCode);
+  FShared:= TT2a3.Both(['butterfly', '--qname', 'Shared', '--db', Db], FWork, FSharedCode);
+  FBare:= TT2a3.Both(['butterfly', '--qname', 'Middle', '--db', Db], FWork, FBareCode);
 end;
 
 procedure TDLT2a3ButterflyTest.TearDownFixture;
@@ -256,6 +268,19 @@ end;
 procedure TDLT2a3ButterflyTest.BogusQnameExitsOne;
 begin
   Assert.AreEqual(1, FBogusCode, 'bogus --qname exit');
+end;
+
+procedure TDLT2a3ButterflyTest.SharedNameNamesTheCandidates;
+begin
+  Assert.AreEqual(1, FSharedCode, FShared);
+  Assert.IsTrue(FShared.Contains('Butterfly.TRoot.Shared') and FShared.Contains('Butterfly.TOther.Shared'), 'both are named: ' + FShared);
+  Assert.IsFalse(FShared.Contains('digraph'), 'nothing is drawn: ' + FShared);
+end;
+
+procedure TDLT2a3ButterflyTest.BareNameOfOneRoutineIsDrawn;
+begin
+  Assert.AreEqual(0, FBareCode, FBare);
+  Assert.IsTrue(FBare.Contains('Butterfly.TRoot.Middle'), FBare);
 end;
 
 initialization

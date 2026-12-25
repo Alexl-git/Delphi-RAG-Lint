@@ -127,6 +127,14 @@ uses
   DRagLint.Query.IdentWords in '..\query\DRagLint.Query.IdentWords.pas',
   DRagLint.Query.Callers in '..\query\DRagLint.Query.Callers.pas',
   DRagLint.Query.CallPath in '..\query\DRagLint.Query.CallPath.pas',
+  DRagLint.Query.Flow.Types in '..\query\DRagLint.Query.Flow.Types.pas',
+  DRagLint.Query.Flow.Scope in '..\query\DRagLint.Query.Flow.Scope.pas',
+  DRagLint.Query.Flow.Messages in '..\query\DRagLint.Query.Flow.Messages.pas',
+  DRagLint.Query.Flow.Forms in '..\query\DRagLint.Query.Flow.Forms.pas',
+  DRagLint.Query.Flow.Events in '..\query\DRagLint.Query.Flow.Events.pas',
+  DRagLint.Query.Flow in '..\query\DRagLint.Query.Flow.pas',
+  DRagLint.Query.Flow.Walk in '..\query\DRagLint.Query.Flow.Walk.pas',
+  DRagLint.Query.Flow.Text in '..\query\DRagLint.Query.Flow.Text.pas',
   DRagLint.Query.UsesPath in '..\query\DRagLint.Query.UsesPath.pas',
   DRagLint.Query.UsageScope in '..\query\DRagLint.Query.UsageScope.pas',
   DRagLint.Query.ExceptionFacts in '..\query\DRagLint.Query.ExceptionFacts.pas',
@@ -147,6 +155,7 @@ uses
   DRagLint.Lint.RetiredRules in '..\lint\DRagLint.Lint.RetiredRules.pas',
   DRagLint.Lint.QueryShapes in '..\lint\DRagLint.Lint.QueryShapes.pas',
   DRagLint.Lint.Linter in '..\lint\DRagLint.Lint.Linter.pas',
+  DRagLint.Lint.RuleGuard in '..\lint\DRagLint.Lint.RuleGuard.pas',
   DRagLint.Lint.ExceptionNaming in '..\lint\DRagLint.Lint.ExceptionNaming.pas',
   DRagLint.Lint.ExceptionUnitWriter in '..\lint\DRagLint.Lint.ExceptionUnitWriter.pas',
   DRagLint.Lint.ProjectChecks in '..\lint\DRagLint.Lint.ProjectChecks.pas',
@@ -160,6 +169,7 @@ uses
   DRagLint.Lint.EnumOrdinalPersisted in '..\lint\DRagLint.Lint.EnumOrdinalPersisted.pas',
   DRagLint.Lint.SchemaRules in '..\lint\DRagLint.Lint.SchemaRules.pas',
   DRagLint.Core.UsesInsert in '..\core\DRagLint.Core.UsesInsert.pas',
+  DRagLint.Lint.DfmLoad in '..\lint\DRagLint.Lint.DfmLoad.pas',
   DRagLint.Lint.MissingUses in '..\lint\DRagLint.Lint.MissingUses.pas',
   DRagLint.Lint.UnusedEnumValue in '..\lint\DRagLint.Lint.UnusedEnumValue.pas',
   DRagLint.Lint.UnusedGlobal in '..\lint\DRagLint.Lint.UnusedGlobal.pas',
@@ -180,6 +190,7 @@ uses
   DRagLint.Lint.UsesAudit in '..\lint\DRagLint.Lint.UsesAudit.pas',
   DRagLint.Lint.RuleCache in '..\lint\DRagLint.Lint.RuleCache.pas',
   DRagLint.Lint.Autofix in '..\lint\DRagLint.Lint.Autofix.pas',
+  DRagLint.Lint.FixProof in '..\lint\DRagLint.Lint.FixProof.pas',
   DRagLint.Lint.FixTier in '..\lint\DRagLint.Lint.FixTier.pas',
   DRagLint.Fix.Templates in '..\lint\fixers\DRagLint.Fix.Templates.pas',
   DRagLint.Fix.Expr in '..\lint\fixers\DRagLint.Fix.Expr.pas',
@@ -226,6 +237,8 @@ uses
   DRagLint.Fix.V151.Legacy in '..\lint\fixers\DRagLint.Fix.V151.Legacy.pas',
   DRagLint.V152.UNCONN.Support in '..\lint\v152\DRagLint.V152.UNCONN.Support.pas',
   DRagLint.V152.UNCONN in '..\lint\v152\DRagLint.V152.UNCONN.pas',
+  DRagLint.Doc.Cref in '..\doc\DRagLint.Doc.Cref.pas',
+  DRagLint.V270.DocCref in '..\lint\v270\DRagLint.V270.DocCref.pas',
   DRagLint.V152.DOCPOL.Support in '..\lint\v152\DRagLint.V152.DOCPOL.Support.pas',
   DRagLint.V152.DOCPOL in '..\lint\v152\DRagLint.V152.DOCPOL.pas',
   DRagLint.V152.XCONST.Support in '..\lint\v152\DRagLint.V152.XCONST.Support.pas',
@@ -528,6 +541,10 @@ uses
   DRagLint.Charts.Q.Hotspots in '..\charts\DRagLint.Charts.Q.Hotspots.pas',
   DRagLint.CLI.Metrics in 'DRagLint.CLI.Metrics.pas',
   DRagLint.CLI.Site in 'DRagLint.CLI.Site.pas', { v160 FRAME scaffold, lane SITE }
+  DRagLint.CLI.DocCoverage in 'DRagLint.CLI.DocCoverage.pas',
+  DRagLint.Query.DocCoverage in '..\query\DRagLint.Query.DocCoverage.pas',
+  DRagLint.Doc.OwnText in '..\doc\DRagLint.Doc.OwnText.pas',
+  DRagLint.Doc.FromBase in '..\doc\DRagLint.Doc.FromBase.pas',
   DRagLint.CLI.DataModule in 'DRagLint.CLI.DataModule.pas', { v167 DATAMOD-1: datamodule verb }
   DRagLint.CLI.DataModuleSplit in 'DRagLint.CLI.DataModuleSplit.pas', { v220 D09: datamodule split --part --preview-json / --apply }
   DRagLint.Charts.DataModule in '..\charts\DRagLint.Charts.DataModule.pas', { v167 DATAMOD-1: datamodule report model }
@@ -544,6 +561,8 @@ uses
   DRagLint.Site.Generator in '..\site\DRagLint.Site.Generator.pas', { v160 FRAME scaffold, lane SITE }
   DRagLint.Site.Html in '..\site\DRagLint.Site.Html.pas', { v160 lane SITE }
   DRagLint.Site.Model in '..\site\DRagLint.Site.Model.pas', { v160 lane SITE }
+  DRagLint.Site.Source in '..\site\DRagLint.Site.Source.pas',
+  DRagLint.Site.SourcePages in '..\site\DRagLint.Site.SourcePages.pas',
   DRagLint.Site.Chart in '..\site\DRagLint.Site.Chart.pas', { v160 lane SITE }
   DRagLint.Site.Wiki in '..\site\DRagLint.Site.Wiki.pas',
   DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }
@@ -570,6 +589,11 @@ uses
   DRagLint.CLI.Sbom in 'DRagLint.CLI.Sbom.pas',
   DRagLint.CLI.HappensBefore in 'DRagLint.CLI.HappensBefore.pas',
   DRagLint.CLI.MapReport in 'DRagLint.CLI.MapReport.pas',
+  DRagLint.CLI.FontReport in 'DRagLint.CLI.FontReport.pas',
+  DRagLint.Report.Fonts in '..\report\DRagLint.Report.Fonts.pas',
+  DRagLint.Report.FontCode in '..\report\DRagLint.Report.FontCode.pas',
+  DRagLint.Report.FontsHtml in '..\report\DRagLint.Report.FontsHtml.pas',
+  DRagLint.Report.FontsInstalled in '..\report\DRagLint.Report.FontsInstalled.pas',
   DRagLint.CLI.ChangedSince in 'DRagLint.CLI.ChangedSince.pas',
   DRagLint.Fix.V152.XCONST in '..\lint\fixers\DRagLint.Fix.V152.XCONST.pas',
   DRagLint.Fix.V152.PTW in '..\lint\fixers\DRagLint.Fix.V152.PTW.pas',
@@ -621,6 +645,9 @@ uses
   DRagLint.FieldRepo.OrmUnitSet in '..\sql\DRagLint.FieldRepo.OrmUnitSet.pas',
   DRagLint.FieldRepo.OrmUses in '..\sql\DRagLint.FieldRepo.OrmUses.pas',
   DRagLint.FieldRepo.OrmBase in '..\sql\DRagLint.FieldRepo.OrmBase.pas',
+  DRagLint.FieldRepo.OrmNames in '..\sql\DRagLint.FieldRepo.OrmNames.pas',
+  DRagLint.FieldRepo.OrmStreamForm in '..\sql\DRagLint.FieldRepo.OrmStreamForm.pas',
+  DRagLint.FieldRepo.OrmPublicBase in '..\sql\DRagLint.FieldRepo.OrmPublicBase.pas',
   DRagLint.FieldRepo.OrmHeaders in '..\sql\DRagLint.FieldRepo.OrmHeaders.pas',
   DRagLint.FieldRepo.DataServiceGen in '..\sql\DRagLint.FieldRepo.DataServiceGen.pas',
   DRagLint.FieldRepo.Kinds in '..\sql\DRagLint.FieldRepo.Kinds.pas',
@@ -930,6 +957,8 @@ uses
   DRagLint.CLI.LibraryFresh in 'DRagLint.CLI.LibraryFresh.pas',
   DRagLint.CLI.HelpText in 'DRagLint.CLI.HelpText.pas',
   DRagLint.CLI.LibraryMarker in 'DRagLint.CLI.LibraryMarker.pas',
+  DRagLint.CLI.VerbHint in 'DRagLint.CLI.VerbHint.pas',
+  DRagLint.CLI.RenewHint in 'DRagLint.CLI.RenewHint.pas',
   DRagLint.CLI.Common in 'DRagLint.CLI.Common.pas',
   DRagLint.CLI.ConsumerDbs in 'DRagLint.CLI.ConsumerDbs.pas',
   DRagLint.CLI.StaleReindex in 'DRagLint.CLI.StaleReindex.pas',
@@ -948,6 +977,7 @@ uses
   DRagLint.CLI.Graph in 'DRagLint.CLI.Graph.pas',
   DRagLint.CLI.Hover in 'DRagLint.CLI.Hover.pas',
   DRagLint.CLI.CallGraph in 'DRagLint.CLI.CallGraph.pas',
+  DRagLint.CLI.Flow in 'DRagLint.CLI.Flow.pas',
   DRagLint.CLI.Wiring in 'DRagLint.CLI.Wiring.pas',
   DRagLint.CLI.Format in 'DRagLint.CLI.Format.pas',
   DRagLint.CLI.ConvertApplyJson in 'DRagLint.CLI.ConvertApplyJson.pas',
@@ -985,6 +1015,13 @@ uses
   DRagLint.CLI.Explain in 'DRagLint.CLI.Explain.pas',
   DRagLint.CLI.ConfigAnchor in 'DRagLint.CLI.ConfigAnchor.pas',
   DRagLint.CLI.RuleScope in 'DRagLint.CLI.RuleScope.pas',
+  DRagLint.CLI.Support in 'DRagLint.CLI.Support.pas',
+  DRagLint.CLI.QueryVerbs in 'DRagLint.CLI.QueryVerbs.pas',
+  DRagLint.CLI.IndexRun in 'DRagLint.CLI.IndexRun.pas',
+  DRagLint.CLI.LintRun in 'DRagLint.CLI.LintRun.pas',
+  DRagLint.CLI.UsesVerbs in 'DRagLint.CLI.UsesVerbs.pas',
+  DRagLint.CLI.DocVerbs in 'DRagLint.CLI.DocVerbs.pas',
+  DRagLint.CLI.OtherVerbs in 'DRagLint.CLI.OtherVerbs.pas',
   DRagLint.CLI in 'DRagLint.CLI.pas',
   DRagLint.FieldRepo.GridWrite.Untangle in '..\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas',
   DRagLint.Refactor.ExtractInterface.Units in '..\refactor\DRagLint.Refactor.ExtractInterface.Units.pas',
@@ -1001,7 +1038,10 @@ uses
   DRagLint.V270.NilUse in '..\lint\v270\DRagLint.V270.NilUse.pas',
   DRagLint.V270.PropertyFields in '..\lint\v270\DRagLint.V270.PropertyFields.pas',
   DRagLint.V270.BareFree in '..\lint\v270\DRagLint.V270.BareFree.pas',
-  DRagLint.V270.MemberHides in '..\lint\v270\DRagLint.V270.MemberHides.pas';
+  DRagLint.V270.MemberHides in '..\lint\v270\DRagLint.V270.MemberHides.pas',
+  DRagLint.Core.TextBlocks in '..\core\DRagLint.Core.TextBlocks.pas',
+  DRagLint.Diagnostics.TestUnits in '..\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
+  DRagLint.Core.FormText in '..\core\DRagLint.Core.FormText.pas';
 
 begin
   {$IFDEF DL_EUREKALOG}

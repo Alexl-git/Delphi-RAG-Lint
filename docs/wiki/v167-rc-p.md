@@ -70,6 +70,7 @@ TFoo(Obj).Run;                        // fine: any other method
 TFoo(P).Free;                         // fine: P is a Pointer -- the cast is what makes .Free compile
 TObject(List[I]).Free;                // fine: a TList item is a Pointer
 TFoo(Node.Data).Free;                 // fine: not a declared variable
+FreeAndNil(TFoo(Obj));                // reported since 2.7: the same cast
 ```
 
 `Free` is TObject's own method and `Destroy` is virtual, so a cast in front of them adds nothing -- but only when the

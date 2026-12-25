@@ -54,16 +54,16 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.RegularExpressions, System.Generics.Collections;
+  System.SysUtils, System.StrUtils, System.Math, System.SyncObjs, System.RegularExpressions, System.Generics.Collections;
 
 const
   SIZE_RULES: array[0..8] of string = ('too-many-bool-fields', 'cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
     'unit-too-large', 'method-too-long', 'class-too-large', 'high-response');
   UNIT_RULES: array[0..3] of string = ('too-many-bool-fields', 'god-class', 'unit-too-large', 'high-response');
   { NOISEFIX-167: a unit of the OLDER DB-RAD generator carries REGION 'DB-RAD <id>' start lines with no
-    hash (ORM3 COMMON\OBJECTS u*.PAS, CLIENT u*_CLIENT.PAS, SERVER u*_SERVER.PAS); their regions are mostly empty
+    hash (object, client and server units of a generated ORM); their regions are mostly empty
     placeholders, so the region-line test cannot see the template code. In such a unit these rules drop unit-wide
-    (ORM3 noise audit: god-class 4/9, high-response 5/6, duplicate-code 7/8 of the FPs). }
+    (noise audit of such units: god-class 4/9, high-response 5/6, duplicate-code 7/8 of the FPs). }
   LEGACY_UNIT_RULES: array[0..4] of string = ('too-many-bool-fields', 'god-class', 'unit-too-large', 'high-response', 'duplicate-code');
   REGION_MARK = '{$REGION ''DB-RAD ';
   HASH_MARK = ' hash=';
@@ -132,8 +132,8 @@ begin
 end;
 
 { FPHARV27-A (2.7): per 1-based line of pText, True on the header of a routine whose lines, up to its `end;` at
-  the left margin, touch a row of pRows. A clone that starts there is the generator's method, not the reader's: ORM3's 785
-  duplicate-code findings after update-orm all started at such a header. A routine without a region stays reported. }
+  the left margin, touch a row of pRows. A clone that starts there is the generator's method, not the reader's: in one
+  application all 785 duplicate-code findings after update-orm started at such a header. A routine without a region stays reported. }
 function RoutineShells(const pText: string; const pRows: TArray<Boolean>): TArray<Boolean>;
 const
   HEADER_PATTERN = '^(class\s+)?(function|procedure|constructor|destructor|operator)\s';

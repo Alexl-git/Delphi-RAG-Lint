@@ -995,7 +995,8 @@ begin
     DiagObj:= Diags.Items[i] as TJSONObject;
 
     DiagObj.TryGetValue<string>('message', E.Msg );
-    DiagObj.TryGetValue<string>('code'   , E.Rule);
+    if not DiagObj.TryGetValue<string>('code', E.Rule) then
+      E.Rule:= 'drag-lint'; { TryGetValue empties a string it does not find }
 
     if DiagObj .TryGetValue<TJSONObject>('range', RangeObj) then
     if RangeObj.TryGetValue<TJSONObject>('start', StartObj) then

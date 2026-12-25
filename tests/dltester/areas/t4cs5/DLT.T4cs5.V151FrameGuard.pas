@@ -123,7 +123,7 @@ begin
     var Cat: string:= TFile.ReadAllText(TPath.Combine(Repo, 'src\lint\DRagLint.Lint.RuleCatalog.pas'));
     FRec.Add(IDS[5], Cat.Contains('L.AddRange(GProviderRows);'), '');
     FRec.Add(IDS[6], S5Cx(Cat, 'function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;') and Cat.Contains('BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff'), '');
-    var Cli: string:= TFile.ReadAllText(TPath.Combine(Repo, 'src\cli\DRagLint.CLI.pas'));
+    var Cli: string:= TDLPaths.CliSource;
     FRec.Add(IDS[7], TRegEx.Matches(Cli, 'TV151Dispatch\.CheckFile\(').Count = 2, '');
     FRec.Add(IDS[8], TRegEx.Matches(Cli, 'TV151Dispatch\.CheckProject\(').Count = 1, '');
     var CliLines: TArray<string>:= Cli.Split([#10]);
@@ -134,7 +134,7 @@ begin
         var Above: string:= '';
         for var K: Integer:= Max(0, I - 16) to I - 1 do  // dl:ok magic-literal@12c3 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
           Above:= Above + CliLines[K] + #10;
-        if not S5Cx(Above, '\bif\s+(TV151Dispatch\.Wants\(|V151Wanted\b)') then
+        if not S5Cx(Above, '\bif\s+(\w*Guard\.Open\([^\r\n]*)?(TV151Dispatch\.Wants\(|V151Wanted\b)') then
           Ungated:= Ungated + IntToStr(I + 1) + ', ';
       end;
     var Derived: Boolean:= S5Cx(Cli, 'V151Ids:\s*TArray<string>:=\s*TV151Dispatch\.RuleIds;')

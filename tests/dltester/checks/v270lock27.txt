@@ -1,0 +1,17 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV270LockedReadsTest.Index_Refuses
+TDLV270LockedReadsTest.Json_StdoutIsOnlyJson
+TDLV270LockedReadsTest.LintAllProject_GoesOn
+TDLV270LockedReadsTest.LintAll_JsonHoldsTheRow
+TDLV270LockedReadsTest.LintFix_JsonHoldsTheRow
+TDLV270LockedReadsTest.Lock_AddsNoFalseFinding
+TDLV270LockedReadsTest.Metrics_ObjectHasMember
+TDLV270LockedReadsTest.OneFileVerbs_Refuse
+TDLV270LockedReadsTest.PpProfile_Refuses
+TDLV270LockedReadsTest.Settings_LintAllRefuses
+TDLV270LockedReadsTest.Settings_LintRefuses
+TDLV270LockedReadsTest.Settings_ShortLockIsWaitedFor
+TDLV270LockedReadsTest.Settings_UnlockedControl
+TDLV270LockedReadsTest.Todos_NamesTheFile
+TDLV270LockedReadsTest.Unlocked_Control

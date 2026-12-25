@@ -478,6 +478,7 @@ uses
   , DRagLint.Lint.HouseStyle { THouseStyleFilter: house-style params on the IDE path (2.4 HOUSEPROFB24) }
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
   , DRagLint.Lint.RuleCatalog  { BUILTIN_RULES_OFF_BY_DEFAULT -- the CLI's default-off set }
+  , DRagLint.Lint.RuleGuard    { 2.7: a rule that raises costs only its own findings }
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
   , DRagLint.Lint.Supersede    { 2.4 MARKSUP24: DropSupersededTwins, as the CLI }
   , System.Math                { Max: the H2 doc-comment marker span }
@@ -1284,6 +1285,7 @@ var
 begin
   Result:= TJSONArray.Create;
   if not TFile.Exists(AFile) then Exit;
+  ForgetRuleSkips; { 2.7: a rule that raises costs only its own findings; the skips are published at the end }
 
   { The two halves of the set, same as the CLI verbs: the .scm rules whose own
     JSON says "enabled": false, plus the built-in ids the catalog marks off.
@@ -1327,7 +1329,8 @@ begin
       var Rebuilt: TArray<TLintFinding>;
       for var LF in Findings do
         if not SameText(LF.RuleId, 'string-equality-comparison') then Rebuilt:= Rebuilt + [LF];
-      for var TF in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(AFile, AStore, AStore.FindFileIdByPath(AFile)) do
+      for var TF in TRuleGuard.Call(['string-equality-comparison'], AFile, function: TArray<TLintFinding>
+        begin Result:= TAstChecker.CheckTypeAware(AFile, AStore, AStore.FindFileIdByPath(AFile)); end) do
         if SameText(TF.RuleId, 'string-equality-comparison') then Rebuilt:= Rebuilt + [TF];
       { R11: the same concat-in-loop filter lint and lint-all apply -- one routine,
         so the gutter cannot disagree with the CLI about a non-string target. }
@@ -1412,7 +1415,7 @@ begin
   //     a grammar false-positive recurs, fix tree-sitter-delphi13 rather than
   //     hide real errors.) Gated to source files. ---
   if SameText(ExtractFileExt(AFile), '.pas') or SameText(ExtractFileExt(AFile), '.inc') then
-    for F in TAstChecker.CheckSyntaxErrors(AFile) do
+    for F in TRuleGuard.Call(['syntax-error'], AFile, function: TArray<TLintFinding> begin Result:= TAstChecker.CheckSyntaxErrors(AFile); end) do
     begin
       DiagObj := TJSONObject.Create;
       StartObj:= TJSONObject.Create;
@@ -1440,7 +1443,7 @@ begin
   //     appears inline. The CLI path already runs it via DoLint/DoLintAll, so this
   //     LSP-only addition does not double-report. Gated to source files. ---
   if SameText(ExtractFileExt(AFile), '.pas') or SameText(ExtractFileExt(AFile), '.inc') then
-    for F in TCloneChecker.Check(AFile) do
+    for F in TRuleGuard.Call(['duplicate-code'], AFile, function: TArray<TLintFinding> begin Result:= TCloneChecker.Check(AFile); end) do
     begin
       if not KeepRule(F.RuleId) then Continue; { target-gated, config-disabled or off by default }
       { I1 (C2): the same marker predicate as the lint loop above and as the CLI --
@@ -1481,6 +1484,27 @@ begin
       DiagObj.AddPair('message', F.Message);
       Result.AddElement(DiagObj);
     end; // for
+
+  { 2.7: what is missing from this answer, at the top of the file }
+  for F in RuleSkipFindings do
+  begin
+    DiagObj := TJSONObject.Create;
+    StartObj:= TJSONObject.Create;
+    StartObj.AddPair('line'     , TJSONNumber.Create(F.StartLine - 1));
+    StartObj.AddPair('character', TJSONNumber.Create(F.StartCol  - 1));
+    EndObj:= TJSONObject.Create;
+    EndObj.AddPair('line'     , TJSONNumber.Create(F.EndLine - 1));
+    EndObj.AddPair('character', TJSONNumber.Create(F.EndCol));
+    RangeObj:= TJSONObject.Create;
+    RangeObj.AddPair('start', StartObj);
+    RangeObj.AddPair('end'  , EndObj  );
+    DiagObj.AddPair('range', RangeObj);
+    DiagObj.AddPair('severity', TJSONNumber.Create(MapLintSeverityToLspSeverity(F.Severity)));
+    DiagObj.AddPair('source', 'drag-lint');
+    DiagObj.AddPair('code'   , F.RuleId );
+    DiagObj.AddPair('message', F.Message);
+    Result.AddElement(DiagObj);
+  end;
 
   // --- v0.26: Compiler findings from the DB ---
   if Assigned(AStore) then
@@ -1559,12 +1583,13 @@ begin
       if (not Obj.TryGetValue<string>('rule', Rule)) and (not Obj.TryGetValue<string>('rule_id', Rule)) then Continue;
       if not Obj.TryGetValue<string>('severity', Sev) then Sev:= 'info';
 
+      { a notice row (2.7) has no position: 0, shown at the first line }
       StartObj:= TJSONObject.Create;
-      StartObj.AddPair('line'     , TJSONNumber.Create(IntField('start_line', 1) - 1));
-      StartObj.AddPair('character', TJSONNumber.Create(IntField('start_col' , 1) - 1));
+      StartObj.AddPair('line'     , TJSONNumber.Create(Max(IntField('start_line', 1), 1) - 1));
+      StartObj.AddPair('character', TJSONNumber.Create(Max(IntField('start_col' , 1), 1) - 1));
       EndObj:= TJSONObject.Create;
-      EndObj.AddPair('line'     , TJSONNumber.Create(IntField('end_line', IntField('start_line', 1)) - 1));
-      EndObj.AddPair('character', TJSONNumber.Create(IntField('end_col' , IntField('start_col' , 1)) - 1));
+      EndObj.AddPair('line'     , TJSONNumber.Create(Max(IntField('end_line', IntField('start_line', 1)), 1) - 1));
+      EndObj.AddPair('character', TJSONNumber.Create(Max(IntField('end_col' , IntField('start_col' , 1)), 1) - 1));
       RangeObj:= TJSONObject.Create;
       RangeObj.AddPair('start', StartObj);
       RangeObj.AddPair('end'  , EndObj  );

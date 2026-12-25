@@ -153,8 +153,8 @@ begin
   else if pGate = 'LINT_GATE_PROJECT_RULES' then
   begin
     var Prj: string:= Src('src\lint\DRagLint.Lint.ProjectRules.pas');
-    Result:= IdsIn(Prj, '\bWantRule\(''([a-z0-9-]+)''\)');
-    for var C: string in IdsIn(Prj, '\bWantRule\(([A-Z][A-Z0-9_]*_RULE)\)') do
+    Result:= IdsIn(Prj, '\b(?:WantRule|Due|DueOpt)\(''([a-z0-9-]+)''\)');
+    for var C: string in IdsIn(Prj, '\b(?:WantRule|Due|DueOpt)\(([A-Z][A-Z0-9_]*_RULE)\)') do
       for var F: string in TDirectory.GetFiles(TDLPaths.Repo('src\lint'), '*.pas', TSearchOption.soAllDirectories) do   { rule units also live in src\lint\v<release> }
         Result:= Union(Result, IdsIn(TFile.ReadAllText(F), '\b' + C + '\s*=\s*''([a-z0-9-]+)'''));
   end
@@ -264,7 +264,7 @@ begin
     var G1: string:= TT3.Go(Fx, ['lint', Marked, '--rule', 'local-field-prefix']).Both;
     FRec.Add('G1 lint --rule local-field-prefix reports FCount', G1.Contains('local-field-prefix'), 'was 0: missing from the inline naming gate');
     // D: the gate lists match what each checker emits (both ways)
-    var Cli: string:= Src('src\cli\DRagLint.CLI.pas');
+    var Cli: string:= TDLPaths.CliSource;
     var Catalog: TArray<string>:= TT43.RulesList(TT3.Go(Fx, ['rules', '--json']).StdOut, True);
     FRec.Add('D0 CONTROL: the rule catalogue parsed', Length(Catalog) > 100, Format('(%d rule(s))', [Length(Catalog)]));  // dl:ok magic-literal@a566 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
     for var K: string in GATES do

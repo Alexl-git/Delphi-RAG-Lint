@@ -1,5 +1,6 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLT2a3ButterflyTest.BareNameOfOneRoutineIsDrawn
 TDLT2a3ButterflyTest.BogusQnameExitsOne
 TDLT2a3ButterflyTest.CalleesRootHasCallee
 TDLT2a3ButterflyTest.CalleesRootPresent
@@ -21,6 +22,7 @@ TDLT2a3ButterflyTest.MermaidExitsZero
 TDLT2a3ButterflyTest.MermaidGraphLr
 TDLT2a3ButterflyTest.QnameMatchesRoot
 TDLT2a3ButterflyTest.SchemaIsButterfly1
+TDLT2a3ButterflyTest.SharedNameNamesTheCandidates
 TDLT2a3CalleeGraphOutputsTest.AiUsageSaysPerCallSite
 TDLT2a3CalleeGraphOutputsTest.CalleesDotOrientation
 TDLT2a3CalleeGraphOutputsTest.CalleesMermaidOrientation

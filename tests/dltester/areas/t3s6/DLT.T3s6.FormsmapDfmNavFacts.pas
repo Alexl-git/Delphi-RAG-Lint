@@ -1,6 +1,6 @@
 unit DLT.T3s6.FormsmapDfmNavFacts;
 
-/// <summary>Twin of run_formsmap_dfm_nav_facts.ps1 (150 Y2, G14): forms-csv and menu-tree read each form's .dfm tree from the index's dfm_nav_nodes / dfm_nav_props fact tables instead of re-parsing the .dfm text. Identity: for every form fixture (formsmap, formsmap-scrub, -v4, -v6, -v8, -v9, dispatch-forms, menutree, dfm-nonascii and a generated one with a UTF-8-BOM and a Windows-1252 .dfm, non-ASCII captions, '+' continued and #nnn strings, a multi-line set, a collection with items and a TAction) forms-csv (and menu-tree --with-dfm where a project has .dfm menus) prints byte-identical output on the table path (default) and with DRAGLINT_NO_FILE_FACTS=1 (the text scan); the csv footer's time stamp is the only line excluded. Positive controls: ON1 / OFF1 (the DRAGLINT_DEBUG=1 lines `[dfm-nav] table` / `[dfm-nav] text`), STALE (a .dfm edited after the index is read from the text and the output shows the edit), U1-U3 (the UTF-8-BOM form's menu path and the non-ASCII caption).</summary>
+/// <summary>Twin of run_formsmap_dfm_nav_facts.ps1 (150 Y2, G14): forms-csv and menu-tree read each form's .dfm tree from the index's dfm_nav_nodes / dfm_nav_props fact tables instead of re-parsing the .dfm text. Identity: for every form fixture (formsmap, formsmap-scrub, -v4, -v6, -v8, -v9, dispatch-forms, menutree, dfm-nonascii and a generated one with a UTF-8-BOM and a Windows-1252 .dfm, non-ASCII captions, '+' continued and #nnn strings, a multi-line set, a collection with items and a TAction) forms-csv (and menu-tree --with-dfm where a project has .dfm menus) prints byte-identical output on the table path (default) and with DRAGLINT_NO_FILE_FACTS=1 (the text scan); only the time stamps are left out. Positive controls: ON1 / OFF1 (the DRAGLINT_DEBUG=1 lines `[dfm-nav] table` / `[dfm-nav] text`), STALE (a .dfm edited after the index is read from the text and the output shows the edit), U1-U3 (the UTF-8-BOM form's menu path and the non-ASCII caption).</summary>
 /// <remarks>62 runner checks -> 62 tests, 1:1 (the ids are the runner's check names; data-dependent arms: ON1 / OFF1 exist only for fixture sets whose forms-csv reads a .dfm tree, the menu-tree pair only for sets whose .dfm files hold a TMainMenu / TdxBarManager / TPopupMenu; on the lane engine menutree and dfm-nonascii have no tree read, so they run "identity only", exactly as the runner's [note] lines). NOT twinned: the ABS arm (-BaseExe, an index built by an older engine; the runner skips it without that switch, so it is not among the 62). The generated fixture writes its non-ASCII bytes from character codes (this unit is 7-bit ASCII). The two debug environment variables are set in this process around ONE spawned engine call and cleared in a finally. Category t3s6.</remarks>
 
 interface
@@ -91,6 +91,12 @@ begin
     SetEnvironmentVariable('DRAGLINT_DEBUG', nil);
     SetEnvironmentVariable('DRAGLINT_NO_FILE_FACTS', nil);
   end;
+end;
+
+/// <summary>The menu-tree/1 document without its time stamp. Since 2.7 --json gives this document; before, the switch was ignored and text came.</summary>
+function WithoutStamp(const pJson: string): string;
+begin
+  Result:= TRegEx.Replace(pJson, '"generated":\s*"[^"]*"', '');
 end;
 
 /// <summary>The csv body without its footer (the footer carries a time stamp).</summary>
@@ -194,7 +200,7 @@ begin
       begin
         var MOn: TNavRun:= RunVerb(Fx, ['menu-tree', '--project', Proj, '--db', Db, '--with-dfm', '--json'], False);
         var MOff: TNavRun:= RunVerb(Fx, ['menu-tree', '--project', Proj, '--db', Db, '--with-dfm', '--json'], True);
-        FRec.Add(Name + ' ID menu-tree --with-dfm byte-identical ON vs OFF', (MOn.Code = MOff.Code) and (MOn.Out = MOff.Out) and (Length(MOn.Out) > 0), 'code ' + IntToStr(MOn.Code) + '/' + IntToStr(MOff.Code) + ' len ' + IntToStr(Length(MOn.Out)) + '/' + IntToStr(Length(MOff.Out)));  // dl:ok length-zero-compare@bd99 -- REVIEWED 2026-12-05 DTEST3: Length of a string ARRAY (the project-file list of the fixture folder), not of a string; the runner tests @(Get-ChildItem).Count the same way
+        FRec.Add(Name + ' ID menu-tree --with-dfm byte-identical ON vs OFF', (MOn.Code = MOff.Code) and MOn.Out.TrimLeft.StartsWith('{') and (WithoutStamp(MOn.Out) = WithoutStamp(MOff.Out)), 'code ' + IntToStr(MOn.Code) + '/' + IntToStr(MOff.Code) + ' len ' + IntToStr(Length(MOn.Out)) + '/' + IntToStr(Length(MOff.Out)));
         FRec.Add(Name + ' ON1 menu-tree reads the table', (MOn.Table > 0) and (MOn.Text = 0), 'table=' + IntToStr(MOn.Table) + ' text=' + IntToStr(MOn.Text));
       end;
     end;

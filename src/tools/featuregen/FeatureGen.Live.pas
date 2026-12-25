@@ -1336,7 +1336,7 @@ const
 var
   lHasDesigner, lHasEditorMenu: Boolean;
   lHelp: TLiveHelp;
-  lCli, lMenu, lRx, lS, lRt, lElse, lCore, lSchemaPas, lPack, lChart, lBlock, lF: string;
+  lCli, lMenu, lRx, lS, lRt, lElse, lCore, lSchemaPas, lPack, lChart, lBlock, lF, lDialogs: string;
   lFamily: string;
   lList, lSeen: TList<string>;
   lM: TMatch;
@@ -1377,19 +1377,22 @@ begin
   // main-menu captions, dialog buttons apart
   lMenu := MenuSourceText(pRepo);
   lRx := DialogButtonRegex(lMenu);
-  DialogButtons := nil;
-  if lRx <> '' then
-  begin
-    lList := TList<string>.Create;
-    try
+  lList := TList<string>.Create;
+  try
+    if lRx <> '' then
       for lM in TRegEx.Matches(lMenu, lRx) do
         lList.Add(lM.Groups[1].Value.Replace('&&', '&').Trim);
-      DialogButtons := SortUniqueText(lList.ToArray);
-    finally
-      lList.Free;
-    end;
-    lMenu := TRegEx.Replace(lMenu, lRx, '');
+    // 2.7: the shared dialogs name their buttons in the call; parity: TT4gDocsHarvest.LiveDialogButtonCaptions
+    lDialogs := TPath.Combine(pRepo, 'src\delphi-plugin\DragLint.Plugin.Dialogs.pas');
+    if TFile.Exists(lDialogs) then
+      for lM in TRegEx.Matches(ReadText(lDialogs), 'AddBottomButton\(\s*\w+\s*,\s*''([^'']+)''') do
+        lList.Add(lM.Groups[1].Value.Replace('&&', '&').Trim);
+    DialogButtons := SortUniqueText(lList.ToArray);
+  finally
+    lList.Free;
   end;
+  if lRx <> '' then
+    lMenu := TRegEx.Replace(lMenu, lRx, '');
   lSeen := TList<string>.Create;
   try
     for lRx in CAPTION_RES do

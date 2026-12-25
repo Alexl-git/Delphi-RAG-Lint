@@ -43,6 +43,8 @@ const
   /// project budget; see the unit comment for the measurement).</summary>
   LINT_CHILD_LIBRARY_TIMEOUT_MS = 2 * LINT_CHILD_TIMEOUT_MS;
 
+  /// <summary>Exit code of a lint run whose answer is not complete (a rule failed, a file was locked) and that has no finding.</summary>
+  LINT_EXIT_INCOMPLETE = 2;
   /// <summary>Rule id of the note a file gets when a rule overran its budget there.</summary>
   RULE_SKIPPED_BUDGET_ID = 'rule-skipped-budget';
   /// <summary>Catalog title of RULE_SKIPPED_BUDGET_ID.</summary>

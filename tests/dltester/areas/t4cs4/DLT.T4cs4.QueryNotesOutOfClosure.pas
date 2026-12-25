@@ -1,6 +1,6 @@
 unit DLT.T4cs4.QueryNotesOutOfClosure;
 
-/// <summary>Twin of run_query_notes_out_of_closure.ps1 (Gitea drag-lint#8, #27): a QUERY against a project index that holds rows outside its compile closure prints the out-of-closure note even when the index is current, names the count (2) and --rebuild, as ONE whole line before the first stdout line in a single merged handle; unit-usage prints it too; stdout alone carries no note; a stale index prints the older "of those" sentence once and not the new one; a single-project DB prints no note; --rebuild clears it.</summary>
+/// <summary>Twin of run_query_notes_out_of_closure.ps1 (Gitea drag-lint#8, #27): a QUERY against a project index that holds rows outside its compile closure prints the out-of-closure note even when the index is current, names the count (2) and --rebuild, as ONE whole line before the first stdout line in a single merged handle; unit-usage prints it too; stdout alone carries no note; a stale index prints the stale note and this one, once; a single-project DB prints no note; --rebuild clears it.</summary>
 /// <remarks>14 runner checks -> 14 tests, 1:1. The ordering checks need stdout and stderr on ONE OS handle, so those calls go through S4RunMerged (the runner's `cmd /c exe args &gt; log 2&gt;&amp;1`); the stdout-only control uses a normal capture. Category t4cs4.</remarks>
 
 interface
@@ -42,7 +42,6 @@ const
   MTIME_TICK_MS = 1100;
   LOG_SUFFIX_LEN = 8;
   NEW_NOTE = '^drag-lint: note: (\d+) indexed file\(s\) lie OUTSIDE this project.s compile closure and may appear in answers\. .*--rebuild\s*$';
-  OLD_NOTE = '^drag-lint: note: \d+ of those indexed file\(s\) lie OUTSIDE.*--rebuild\s*$';
   ID_SEED2 = 'seed: P2 indexes';
   ID_SEED1 = 'seed: P1 indexes';
   ID_SEED1B = 'seed: P1 again stamps out_of_closure_count';
@@ -51,9 +50,9 @@ const
   ID_3 = '3. the note is whole and precedes the first stdout line';
   ID_4 = '4. unit-usage prints the note too';
   ID_5 = '5. CONTROL: stdout has the answer and no note text';
-  ID_6 = '6. CONTROL: the stale "of those" sentence is printed';
-  ID_6B = '6b. CONTROL: and the current-index sentence is NOT added to it';
-  ID_6C = '6c. the stale "of those" note is one whole line before the results (#27)';
+  ID_6 = '6. a stale index gets the stale note and the out-of-closure note';
+  ID_6B = '6b. CONTROL: the out-of-closure note comes once';
+  ID_6C = '6c. on a stale index the note is one whole line before the results (#27)';
   ID_7 = '7. CONTROL: no out-of-closure note';
   ID_RB = 'rebuild: exit 0';
   ID_8 = '8. CONTROL: after --rebuild the note is gone';
@@ -185,10 +184,10 @@ begin
     var B1: string:= Fx.P('b\UnitB1.pas');
     Fx.Put('b\UnitB1.pas', TFile.ReadAllText(B1) + #13#10'{ touched }'#13#10);
     var St: TS4Cap:= RunCap(Fx, ['query', '--name', 'TThingA1', '--db', Db, '--exact']);
-    FRec.Add(ID_6, C4Rx(St.Out, 'of those indexed file\(s\) lie OUTSIDE'), St.Out);
-    FRec.Add(ID_6B, CountLines(St.Out, NEW_NOTE) = 0, St.Out);
+    FRec.Add(ID_6, C4Rx(St.Out, 'Answers may be stale') and C4Rx(St.Out, 'lie OUTSIDE'), St.Out);
+    FRec.Add(ID_6B, CountLines(St.Out, NEW_NOTE) = 1, St.Out);
     var OfIdx, StOut: Integer;
-    FirstIdx(St.Out, OLD_NOTE, OfIdx, StOut);
+    FirstIdx(St.Out, NEW_NOTE, OfIdx, StOut);
     FRec.Add(ID_6C, (OfIdx >= 0) and (StOut > OfIdx), 'ofIdx=' + IntToStr(OfIdx) + ' firstOut=' + IntToStr(StOut));
     var DbSolo: string:= Fx.P('solo.sqlite');
     RunCap(Fx, ['index', '--project', P1, '--db', DbSolo]);

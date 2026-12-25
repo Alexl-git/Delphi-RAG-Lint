@@ -46,8 +46,8 @@ uses
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.V151.CMP.Support
-  , DRagLint.V210.Ast
-  , DRagLint.V270.LiveCode
+  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
+  , DRagLint.V270.LiveCode  // dl:unit DRagLint.V270.LiveCode accepted -- the shared list of path branches
   , DRagLint.V270.WorkerCode
   ;
 
@@ -326,7 +326,7 @@ begin
     var LStart: TTxStart;
     LStart.Line:= ACall.Line;
     LStart.Text:= Format('%s at line %d', [ACall.Shown, ACall.Line]);
-    AState:= TTxState.Make(True, FStarts.Add(LStart));
+    AState:= TTxState.Make(True, Integer(FStarts.Add(LStart)));
     Exit;
   end;
   if IsEnd(ACall) then

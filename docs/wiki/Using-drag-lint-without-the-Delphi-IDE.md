@@ -1,0 +1,80 @@
+# Using drag-lint without the Delphi IDE
+
+The IDE plugin needs a recent RAD Studio. Everything drag-lint knows is also in the **DL Console** (`dl-console.exe`), a stand-alone
+window that is in the setup and in the Win64 zip: [[dl-console]] describes it. This page shows how to reach it from three places: an old
+Delphi, VS Code, and an AI assistant that runs commands. You need Windows x64 and one index per project, made once:
+
+```
+drag-lint index --project C:\Work\Shop.dproj --db C:\Work\_D-RAG\Shop.sqlite
+```
+
+An old project without a `.dproj` works as well: name its `.dpr`. After you have changed sources, run the same line again; only the changed
+files are read. The console sees that the index has changed and offers **Refresh**; it never changes what you are reading by itself.
+
+## From an old Delphi, at the cursor
+
+1. In Delphi choose **Tools > Configure Tools > Add**.
+2. **Title**: `drag-lint: show this place`.
+3. **Program**: the full path of `dl-console.exe`.
+4. **Parameters**: `--file "$EDNAME" --word "$CURTOKEN"`. If the **Macros** list of your version has `$ROW` and `$COL`, add
+   `--line $ROW --column $COL`.
+5. Put the cursor on a name in the editor and choose the new entry in the **Tools** menu.
+
+The console finds the project of the file, opens the **Current file** tab and shows the structure of the unit, and for the name at the
+cursor its usages, callers and callees, the units the file uses and its lint findings. Choose the entry again on another name: the open
+window shows it, no second one starts.
+
+What we checked, and what we did not: `$EDNAME` and `$CURTOKEN` are described for the old Tools menu
+[here](https://marcocantu.com/ddh/ddh15/ddh15a.htm). We have **not** tried this in Delphi 5 itself, and we found `$ROW` and `$COL` only in
+the documentation of later versions, so look at the **Macros** list. Save the file first: the console reads the disk, not the editor.
+
+**The way back.** We found no documented way to make Delphi 5 open a file at a line from outside, so there is no ready choice for it. A
+double click on a row opens the file with the program Windows has for it, or with the editor you choose in the **Settings** tab under **Double
+click on a row opens**; the row shows the line number for Ctrl+O, L or your own way to go to a line.
+
+## From VS Code
+
+1. In the DL Console open the **Settings** tab and choose **Visual Studio Code** under **Double click on a row opens**. From now on a double click
+   on a row, and a click on a line in a chart, opens VS Code at that line. The choice is remembered.
+2. For the other direction add a task to `.vscode\tasks.json`:
+
+```
+{
+  "label": "drag-lint: show this place",
+  "type": "process",
+  "command": "C:\\drag-lint\\dl-console.exe",
+  "args": ["--file", "${file}", "--line", "${lineNumber}"]
+}
+```
+
+3. Run it with **Terminal > Run Task**, or bind a key to it.
+
+For completion, hover and findings while you type, VS Code can also use the language server of drag-lint: [[lsp]].
+
+## From Claude Code, or any program that runs commands
+
+An assistant works best with the text and JSON answers of `drag-lint.exe` itself, or with the MCP server: [[Register-MCP-Server]]. When it should show
+**you** something, it starts the console with the same command:
+
+```
+dl-console --project C:\Work\Shop.dproj --show "ask butterfly --target Orders.TOrder.Post"
+dl-console --project C:\Work\Shop.dproj --show "usages --name Post"
+dl-console --file C:\Work\Orders.pas --line 120
+```
+
+The chart, the list or the unit appears in the window that is already open. One line in the instructions of the assistant is enough, for
+example: *To show me code structure, run `dl-console --project <file> --show "<drag-lint command>"`.*
+
+Only commands that read are run this way, and the line that ran is always on the screen. A command that writes is put into the command box
+and waits for you. The DL Console calls no AI and sends nothing anywhere.
+
+## Switches
+
+| switch | meaning |
+|---|---|
+| `--file <file>` | show this unit in the Current file tab; its project is found from the index |
+| `--line <n>`, `--column <n>` | the place in it, counted from 1 |
+| `--word <name>` | the name at the cursor, used when the column names no symbol |
+| `--show "<command>"` | run a drag-lint command that only reads and show the answer |
+| `--project <file>` | open this project first |
+| `--new-window` | do not use the window that is already open |

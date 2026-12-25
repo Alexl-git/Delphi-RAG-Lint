@@ -29,7 +29,7 @@ unit DRagLint.Charts.Q.WhoCalls;
 
   REFUSALS (D3, E6). Unknown target: 'symbol not found: <target>' (the verb's own line; the
   PS message names a process this port never starts). A target resolving to more than one
-  symbol: '<target> resolves to N symbols in this index -- name one qualified routine' (the
+  symbol: '<target> is ambiguous -- N symbols share that name: ...' (the
   PS dies on an [int] cast). Zero rows and the flatten mismatch are the PS text verbatim, and
   zero rows differ per direction: callers '<target> has 0 callers in call_edges (node_count
   N). If it is an event handler the caller is the DFM -- ask event-wiring instead.', callees
@@ -318,38 +318,6 @@ begin
   pSb.AppendLine('  }');
 end;
 
-/// <summary>The refusal for a target that names more than one symbol.</summary>
-/// <param name="pStore">The open store the ids came from.</param>
-/// <param name="pTarget">What was asked.</param>
-/// <param name="pIds">The symbols the target resolved to (more than one).</param>
-/// <returns>Candidates of different qualified names are listed (at most CANDIDATE_LIMIT, each with file and line)
-/// as ambiguous; overloads of one qualified name cannot be told apart by name and keep the count only.</returns>
-function AmbiguousTargetText(const pStore: ISymbolStore; const pTarget: string; const pIds: TArray<Int64>): string;
-const
-  CANDIDATE_LIMIT = 6;
-begin
-  var Listed: TArray<string>:= [];
-  var Distinct: Integer;
-  var Names:= TDictionary<string, Boolean>.Create;
-  try
-    var Symbols: TArray<TSymbol>:= pStore.FindSymbolsByExactName(pTarget);
-    for var Symbol: TSymbol in Symbols do
-    begin
-      Names.AddOrSetValue(Symbol.QualifiedName.ToLowerInvariant, True);
-      if Length(Listed) < CANDIDATE_LIMIT then
-        Listed:= Listed + [Format('%s at %s:%d', [Symbol.QualifiedName, FileNameOf(pStore.GetFilePath(Symbol.FileId)), Symbol.StartLine])];
-    end;
-    Distinct:= Names.Count;
-  finally
-    Names.Free;
-  end;
-  if Distinct < 2 then
-    Exit(Format('%s resolves to %d symbols in this index -- name one qualified routine', [pTarget, Length(pIds)]));
-  var More: string:= if Length(pIds) > Length(Listed) then Format('; +%d more', [Length(pIds) - Length(Listed)]) else '';
-  Result:= Format('%s is ambiguous -- %d symbols share that name: %s%s. Pass a fully qualified name.',
-    [pTarget, Length(pIds), string.Join('; ', Listed), More]);
-end;
-
 /// <summary>Answers who-calls or what-it-calls for pArgs.Target (Emit-WhoCalls.ps1 -Direction
 /// callers / callees).</summary>
 /// <param name="pArgs">The question; Target is a routine, Depth the levels walked.</param>
@@ -379,7 +347,7 @@ begin
     if Length(RootIds) = 0 then
       raise EChartsQuestion.CreateFmt('symbol not found: %s', [pArgs.Target]);
     if Length(RootIds) > 1 then
-      raise EChartsQuestion.Create(AmbiguousTargetText(Store, pArgs.Target, RootIds));
+      raise EChartsQuestion.Create(Index.SharedNameText(pArgs.Target));
     var Opts:= Default(TRCallOptions);
     Opts.Depth:= pArgs.Depth;
     var Tree:= if pCallees then BuildForwardCallTree(Store, RootIds[0], Opts) else BuildReverseCallTree(Store, RootIds[0], Opts);

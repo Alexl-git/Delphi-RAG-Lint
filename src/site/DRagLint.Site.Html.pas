@@ -66,6 +66,8 @@ type
     Exceptions: TArray<TSiteDocItem>;
     /// <summary>The seealso crefs, in comment order.</summary>
     SeeAlso: TArray<string>;
+    /// <summary>The qualified name of the base declaration the text comes from; '' for an own comment.</summary>
+    InheritedFrom: string;
     /// <summary>True when the index holds a doc comment for the symbol at all.</summary>
     /// <returns>True when any field is set.</returns>
     /// <remarks>
@@ -483,6 +485,9 @@ begin
   var SB:= TStringBuilder.Create;
   try
     SB.Append('<div class="doc">').Append(LF);
+    if pDoc.InheritedFrom <> '' then
+      SB.Append('<div class="doc-from">Documentation inherited from ').Append(DocXmlToHtml('<see cref="' +
+        pDoc.InheritedFrom.Replace('"', '&quot;') + '"/>', pResolve, pRootPrefix)).Append('</div>').Append(LF);
     if pDoc.Deprecated then
       SB.Append('<div class="doc-deprecated">Deprecated.</div>').Append(LF);
     if pDoc.Summary <> '' then

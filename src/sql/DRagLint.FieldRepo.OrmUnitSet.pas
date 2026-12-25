@@ -179,11 +179,11 @@ const
   { two literals joined by '+' are one text (the generator cuts a long SQL line anywhere) }
   PAT_JOIN = '''\s*\+\s*''';
   PAT_LITERAL = '''(?:[^''\r\n]|'''')*''';
-  PAT_FIELD = '(?im)^[ \t]*(\w+(?:\s*,\s*\w+)*)\s*:\s*([\w.<>]+)\s*;';
-  PAT_PROPERTY = '(?im)^[ \t]*property\s+(\w+)\s*:\s*([\w.<>]+)';
+  PAT_FIELD = '(?im)^[ \t]*&?(\w+(?:\s*,\s*\w+)*)\s*:\s*([\w.<>]+)\s*;';
+  PAT_PROPERTY = '(?im)^[ \t]*property\s+&?(\w+)\s*:\s*([\w.<>]+)';
   PAT_ROUTINE = '(?im)^[ \t]*(?:class\s+)?(?:function|procedure)\s+(?:\w+\.)*(\w+)\s*(\([^)]*\))?\s*(:\s*[\w.<>]+)?\s*;';
   PAT_PARAM = '(?<![\w:]):([A-Za-z_]\w*)';
-  PAT_SELECTED = '(?i)(?<![\w:$])[\w$]+\s+AS\s+(?!TYPE\s+OF\b)(\w+)';
+  PAT_SELECTED = '(?i)(?<![\w:$"])"?[\w$]+"?\s+AS\s+(?!TYPE\s+OF\b)"?(\w+)';
   PAT_WORD = '[A-Za-z_]\w*';
   PAT_INDEX = '\[\d+\]';
 
@@ -649,7 +649,7 @@ const
   { the method up to the next method of a class; %s = the class }
   PAT_INITIALIZE = '(?ims)^[ \t]*procedure\s+%s\.Initialize\s*;.*?(?=^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor|operator)\s+\w+\.|\z)';
   { %0:s = the field without its f }
-  PAT_SETS = '(?i)(?<![\w&])(?:f?%0:s\s*:=|f%0:s\s*[.\[])|[(,]\s*(?:Self\s*\.\s*)?f%0:s\s*[,)]';
+  PAT_SETS = '(?i)(?<!\w)(?:(?<!&)%0:s\s*:=|f%0:s\s*(?::=|[.\[]))|[(,]\s*(?:Self\s*\.\s*)?&?f%0:s\s*[,)]';
 begin
   var Code: string:= CodeOnly(pText);
   var ClassId: string:= 'Tmc' + pIdent;
@@ -672,7 +672,7 @@ end;
 const
   { %s = the member }
   PAT_DECLARES = '(?i)\bprocedure\s+(?:\w+\.)?%s\b';
-  PAT_USE = '(?i)(?:\b(\w+)|\))\s*\.\s*%s\b(?!\s*:(?!=))';
+  PAT_USE = '(?i)(?:\b(\w+)|\))\s*\.\s*&?%s\b(?!\s*:(?!=))';
   PAT_BARE = '(?i)(?<![\w.&])%s\b';
   { a cast that ends right before the use }
   PAT_CAST_CALL = '(?i)\b((?:Tmc|Imc)\w+)\s*\(\s*[^()]*\)$';

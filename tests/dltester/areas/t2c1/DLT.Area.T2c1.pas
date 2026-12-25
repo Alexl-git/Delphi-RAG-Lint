@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.T2c1.ChartFileName,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-25 INT27: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c1.CommentCorpus,  // dl:ok unused-unit-in-uses@e53a -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c1.CommentFactsFixture,  // dl:ok unused-unit-in-uses@cb8e -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c1.CompareReal,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-23 COMPAREFIXTURE25: area manifest: linked for the unit's initialization (DUnitX fixture registration)

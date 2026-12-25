@@ -137,6 +137,7 @@ uses
   , DRagLint.Parser.DFM
   , DRagLint.V154.SqlText
   , DRagLint.V200.SqlShape  // dl:ok uses-global-census@337c -- RULESQL: the units of the SQL text rules travel together; the constant is their shared mark
+  , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;
 
 const
@@ -540,7 +541,7 @@ end;
 function ReadDfmSqlTexts(const ADfm: string): TArray<TSqlSourceText>;
 begin
   Result:= nil;
-  var Bytes: TBytes:= TSourceFile.ReadAllBytes(ADfm);
+  var Bytes: TBytes:= ReadFormBytes(ADfm);
   if (Length(Bytes) = 0) or (Bytes[0] = BINARY_DFM_BYTE) or (Bytes[0] = Ord('T')) then Exit;
   var Rows: TArray<TDfmPropertyRow>:= ExtractDfmPropertyRowsFromBytes(EnsureUtf8Bytes(Bytes));
   for var I: Integer:= 0 to High(Rows) do

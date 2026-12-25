@@ -1411,6 +1411,7 @@ uses
   , System.NetEncoding
   , System.RegularExpressions
   , DRagLint.Core.Interfaces
+  , DRagLint.Core.JobObject
   , DRagLint.Core.LintBudget
   , DRagLint.Core.LiveDocs
   , DRagLint.LSP.Completion
@@ -1627,7 +1628,6 @@ type
     Invariant: FDone is set exactly when FRunning is False. }
   TDiagState = class
   private   { unit-visible: only this unit's engine reads and writes them }
-    FUri    : string;
     FBody   : string;    { DelphiLSP's last publishDiagnostics body for the URI }
     FOurs   : string;    { drag-lint's last findings (JSON array); '' = none known }
     FShown  : string;    { the drag-lint set the client was last sent; '' = none }
@@ -3403,7 +3403,6 @@ begin
           St:= TDiagState.Create;
           FDiagStates.Add(DocKey(Path), St);
         end;
-        St.FUri := Uri;
         St.FBody:= FrameBody(AFrame, ALen);
         if not Dirty then
         begin
@@ -3618,7 +3617,6 @@ begin
       finally
         Body.Free;
       end;
-      St.FUri:= AUri;
     end;
     St.FFresh := False;   { the file on disk is (possibly) new }
     St.FDocRun:= True;
@@ -3872,7 +3870,7 @@ begin
     for var DbP in FOptions.DbPaths do
       if DbP <> '' then Cmd:= Cmd + ' --db "' + StringReplace(DbP, '"', '', [rfReplaceAll]) + '"';
     UniqueString(Cmd);
-    if not CreateProcess(PChar(ChildExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then Exit;
+    if not CreateProcessOwnHandles(PChar(ChildExe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then Exit;
     try
       FFullLock.Enter;
       try
@@ -3917,7 +3915,7 @@ begin
       except
         on Exception do AJson:= '';   { an unreadable result is a failed run: the caller keeps the subset }
       end;
-      Result:= (Code <= 1) and AJson.TrimLeft.StartsWith('[');
+      Result:= (Code <= LINT_EXIT_INCOMPLETE) and AJson.TrimLeft.StartsWith('['); { 2 with an array: not complete, a notice row says why (2.7) }
     finally
       FFullLock.Enter;
       try

@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.V240rawbytesav24.RuleByRule,
   DLT.V240rawbytesav24.Guards;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

@@ -291,7 +291,6 @@ type
       FEphemSeq    : Integer             ; { never reuse a name a dead handle may still hold }
       FStdIn       : THandleStream       ;
       FLinter      : TLinter             ;
-      FInitialized : Boolean             ;
       FShuttingDown: Boolean             ;
       FControl     : TControlChannel     ; { nil = no channel (every mode but lsp); not owned }
       FFullRules   : Boolean             ; { C1: --full-rules; OFF by default }
@@ -1414,7 +1413,7 @@ type
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Context.TLspFeature.AddCapabilities, DRagLint.LSP.Server.HasContextKeys, DRagLint.LSP.Server.JsonStrOf, DRagLint.LSP.Server.TLSPServer.ApplyClientContext, DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile, DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.SendMessage, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+17 more)</para>
       /// <para>Complexity: 16 (cyclomatic, outer body), 100 lines (full implementation)</para>
-      /// <para>Reads: FFeatures, FExceptionFacts   Writes: FInitialized</para>
+      /// <para>Reads: FFeatures, FExceptionFacts</para>
       /// <seealso cref="DRagLint.LSP.Context.TLspFeature.AddCapabilities"/>
       /// <seealso cref="DRagLint.LSP.Server.HasContextKeys"/>
       /// <seealso cref="DRagLint.LSP.Server.JsonStrOf"/>
@@ -2651,6 +2650,7 @@ implementation
 
 uses
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
+  DRagLint.Core.JobObject, { CreateProcessOwnHandles }
   DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }
@@ -2659,6 +2659,7 @@ uses
   DRagLint.Query.Implementors, { 1.40 ifrpt: the implementors counts of draglint/callerCounts }
   DRagLint.Query.CopyShadow, { 1.67 COND-READ: merging requests drop a library row of a copied unit }
   DRagLint.Query.ProjectNotes, { 1.67 COND-DOC: other builds' notes + the divergence line in a hover }
+  DRagLint.Doc.FromBase, { HoverDoc: a method without a comment shows the text of its base }
   DRagLint.Query.HandlerNotes, { 1.69 FPORM-B: the handler-notes line of an undocumented form handler }
   DRagLint.Query.ExceptionFacts, { D1 (wave 148): the Raises: hover line and the exception lens }
   DRagLint.Lint.MissingUses, { MISSING_USES_RULE: publish + codeAction } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
@@ -3380,7 +3381,6 @@ begin
     ResObj.AddPair('serverInfo', Info           );
     Reply .AddPair('result'    , ResObj         );
     SendMessage(Reply);
-    FInitialized:= True;
   finally
     Reply.Free;
   end; // try
@@ -4961,7 +4961,7 @@ begin
         Exe:= GetEnvironmentVariable('ComSpec');
       end;
       UniqueString(Cmd);
-      if CreateProcess(PChar(Exe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then
+      if CreateProcessOwnHandles(PChar(Exe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then
       begin
         CloseHandle(Pi.hThread);
         Run.Process:= Pi.hProcess;
@@ -5744,7 +5744,7 @@ begin
   // v0.16: try to enrich the hover with doc-comment content.
   // GetSymbolDoc returns a zeroed TParsedDoc with HasContent=False when
   // no row exists; in that case fall back to the legacy signature listing.
-  Doc:= HitStore.GetSymbolDoc(Sel.Id);
+  Doc:= HoverDoc(HitStore, Sel.Id);
   { 1.69 FPORM-B: an undocumented form handler shows its handler-notes line as the summary. }
   if not Doc.HasContent then
   begin
@@ -6610,12 +6610,13 @@ begin
   var PosFile: string:= '';
   var PosLine: Integer:= 0;
   var PosCol: Integer:= 0;
-  var GroupFile: string:= FUsagesGroup;
+  var GroupFile: string:= FUsagesGroup; { TryGetValue empties a string it does not find }
   if AParams <> nil then
   begin
     AParams.TryGetValue<string>('scope', ScopeWord);
     AParams.TryGetValue<string>('file', PosFile);
-    AParams.TryGetValue<string>('group', GroupFile);
+    if not AParams.TryGetValue<string>('group', GroupFile) then
+      GroupFile:= FUsagesGroup;
     var LineNum: TJSONNumber:= AParams.GetValue('line') as TJSONNumber;
     if LineNum <> nil then PosLine:= LineNum.AsInt;
     var ColNum: TJSONNumber:= AParams.GetValue('col') as TJSONNumber;
@@ -7864,7 +7865,7 @@ begin
     if FStartProject <> '' then Cmd:= Cmd + ' --project "' + StringReplace(FStartProject, '"', '', [rfReplaceAll]) + '"';
     if FStartPlatform <> '' then Cmd:= Cmd + ' --platform "' + StringReplace(FStartPlatform, '"', '', [rfReplaceAll]) + '"';
     UniqueString(Cmd);
-    if not CreateProcess(PChar(ChildExe), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, Si, Pi) then Exit;
+    if not CreateProcessOwnHandles(PChar(ChildExe), PChar(Cmd), CREATE_NO_WINDOW, Si, Pi) then Exit;
     try
       if not WaitFullRulesChild(Pi.hProcess, HOut, Budget, AFile, ARule = '') then
       begin
@@ -7874,9 +7875,9 @@ begin
       end;
       ExitCode:= 1;
       GetExitCodeProcess(Pi.hProcess, ExitCode);
-      { lint exits 1 when it REPORTS findings (stdout is the complete array) and
-        2+ on an error such as a missing path, so exit 0 or 1 with a JSON array is
-        a good run; anything else falls back to the subset. }
+      { lint exits 1 when it REPORTS findings (stdout is the complete array) and 2 when the array is not complete (2.7: a
+        rule failed or a file was locked; a notice row in it says so) or, with no array, on an error such as a missing path.
+        So exit 0..2 with a JSON array is an answer; anything else falls back to the subset. }
       CloseHandle(HOut);
       HOut:= INVALID_HANDLE_VALUE;
       try
@@ -7884,7 +7885,7 @@ begin
       except
         on Exception do AJson:= ''; { never raise out of didSave: the caller falls back to the subset }
       end;
-      Result:= (ExitCode <= 1) and AJson.TrimLeft.StartsWith('[');
+      Result:= (ExitCode <= LINT_EXIT_INCOMPLETE) and AJson.TrimLeft.StartsWith('[');
     finally
       CloseHandle(Pi.hThread);
       CloseHandle(Pi.hProcess);

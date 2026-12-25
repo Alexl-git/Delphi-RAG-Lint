@@ -48,6 +48,7 @@ uses
   System.Hash,
   System.RegularExpressions,
   Winapi.Windows,
+  DLT.Paths,
   DLT.Process,
   DLT.T4f.Common,
   DLT.T4fs2.Common,
@@ -150,7 +151,6 @@ const
     '  end;'#13#10#13#10'procedure DriveProject;'#13#10#13#10'implementation'#13#10#13#10'procedure TProjectThing.ProjectOwnMethod(ACount: Integer);'#13#10'begin'#13#10'end;'#13#10#13#10 +
     'procedure DriveProject;'#13#10'var'#13#10'  PThing: TProjectThing;'#13#10'begin'#13#10'  PThing := TProjectThing.Create;'#13#10'  PThing.ProjectOwnMethod(1);'#13#10'end;'#13#10#13#10'end.'#13#10;
   UNIT_PAS = 'src\core\DRagLint.Core.ControlChannel.pas';
-  CLI_PAS = 'src\cli\DRagLint.CLI.pas';
   SOCK_RX = '(?i)\b(WinSock|WSAStartup|socket\(|bind\(|listen\(|accept\(|Indy|IdTCP)';
   AUDIT_RX = 'control channel:.*read cancelled but the host has not closed its stores';
   SE_KERNEL_OBJECT = 6;
@@ -585,7 +585,7 @@ begin
   FRec.Add(ID_T3P, TS6.Has(Src + #10'  listen(S, 5);', SOCK_RX));
   FRec.Add(ID_T4, TS6.Has(Src, 'D:P\(A;;GA;;;'));
   FRec.Add(ID_T5, TS6.Has(Src, 'CreateNamedPipe\w*\(') and not TRegEx.IsMatch(Src, 'CreateNamedPipe\w*\([^;]*,\s*nil\s*\)', [roSingleLine]));
-  var Gate: Integer:= TS6.Count(Src + TS6.Repo(CLI_PAS), 'ControlChannelEnabledFor');
+  var Gate: Integer:= TS6.Count(Src + TDLPaths.CliSource, 'ControlChannelEnabledFor');
   FRec.Add(ID_T6, Gate >= 3, 'sites=' + IntToStr(Gate));  // dl:ok magic-literal@e35d -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
   // U: a stray message changes nothing
   var Ru: string:= (if LeafA <> '' then SendCtl(LeafA, 'reindex-everything-now', CTL_TIMEOUT_MS) else '');

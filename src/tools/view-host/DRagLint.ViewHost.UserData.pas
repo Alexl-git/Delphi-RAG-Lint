@@ -46,7 +46,8 @@ implementation
 uses
   System.IOUtils,
   System.SysUtils,
-  Winapi.Windows;
+  Winapi.Windows,
+  DRagLint.ViewHost.Trace;
 
 const
   MAX_SLOTS = 64;
@@ -76,7 +77,7 @@ var
 begin
   Lock := CreateFile(PChar(pFolder + BROWSER_LOCK), GENERIC_READ or GENERIC_WRITE, 0, nil, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
   if Lock = INVALID_HANDLE_VALUE then
-    Exit(not (GetLastError in [ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND]));
+    Exit(GetLastError not in [ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND]);
   CloseHandle(Lock);
   Result := False;
 end;
@@ -124,7 +125,8 @@ begin
   until Empty or (GetTickCount64 > Until_);
   CloseHandle(pLock);
   if Empty then
-    RemoveDirectory(PChar(pFolder));
+    Empty := RemoveDirectory(PChar(pFolder));
+  Trace('remove ' + pFolder + ' ' + BoolToStr(Empty, True));
 end;
 
 constructor TUserDataSlot.Create(const pBase: string);
@@ -134,10 +136,10 @@ begin
   inherited Create;
   FFolder := pBase;
   FLock := INVALID_HANDLE_VALUE;
-  if ForceDirectories(pBase) then
-    FLock := TryLock(pBase)
-  else
+  { ForceDirectories is False too when another viewer makes the folder in the same moment }
+  if not ForceDirectories(pBase) and not TDirectory.Exists(pBase) then
     Exit;
+  FLock := TryLock(pBase);
   Slot := FIRST_EXTRA;
   while (FLock = INVALID_HANDLE_VALUE) and (Slot <= MAX_SLOTS) do
   begin
