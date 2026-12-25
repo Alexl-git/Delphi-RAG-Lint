@@ -622,6 +622,7 @@
   "sql-unused-variable": {},
   "sql-update-delete-without-where": {},
   "ssh-host-key-not-checked": {"cwe": ["CWE-295", "CWE-322"]},
+  "start-value-lost-in-trygetvalue": {"cwe": ["CWE-252"]},
   "stat-gated-destructive": {"cwe": ["CWE-367"], "cert": ["FIO45-C"]},
   "stream-buffer-after-free": {"cwe": ["CWE-416"], "cert": ["MEM30-C"]},
   "stream-position-not-reset": {},

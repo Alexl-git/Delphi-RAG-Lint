@@ -1002,6 +1002,7 @@ uses
   DRagLint.V270.PropertyFields in '..\lint\v270\DRagLint.V270.PropertyFields.pas',
   DRagLint.V270.BareFree in '..\lint\v270\DRagLint.V270.BareFree.pas',
   DRagLint.V270.MemberHides in '..\lint\v270\DRagLint.V270.MemberHides.pas',
+  DRagLint.V280.StartValue in '..\lint\v280\DRagLint.V280.StartValue.pas',
   DRagLint.V280.DroppedRtl in '..\lint\v280\DRagLint.V280.DroppedRtl.pas';
 
 begin

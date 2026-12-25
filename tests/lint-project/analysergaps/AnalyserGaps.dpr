@@ -9,6 +9,7 @@ uses
   uDateHelp in 'uDateHelp.pas',
   uOpenClass in 'uOpenClass.pas',
   uTabForm in 'uTabForm.pas',
+  uStartValue in 'uStartValue.pas',
   uCompared in 'uCompared.pas',
   uHidden in 'uHidden.pas',
   uSized in 'uSized.pas';

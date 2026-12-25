@@ -622,6 +622,7 @@
   "sql-unused-variable": {"type": "maintainability"},
   "sql-update-delete-without-where": {"type": "reliability"},
   "ssh-host-key-not-checked": {"type": "security", "owasp": ["A07:2021"]},
+  "start-value-lost-in-trygetvalue": {"type": "reliability"},
   "stat-gated-destructive": {"type": "reliability"},
   "stream-buffer-after-free": {"type": "reliability"},
   "stream-position-not-reset": {"type": "reliability"},

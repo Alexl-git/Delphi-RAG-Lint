@@ -8601,7 +8601,7 @@
       "summary": "Reports Trim(S); S.Replace(..); or IncDay(D); as a statement: the new value is lost and the variable keeps the old one",
       "intro": "Read this to see which RTL functions and string methods rtl-result-discarded knows, what stays silent, and what five existing rules find since 2.8.",
       "help": {
-        "what": "A lint rule, OFF by default, warning, no automatic fix. It reports a statement that calls a function of SysUtils, StrUtils or DateUtils, or a method of a string, that only returns a value: Trim(S); leaves S as it is. The message shows the assignment that was probably meant. The page also lists what unneeded-forward-declaration, local-shadows-field, unconditional-recursion, boolean-comparison-precedence and constant-index-out-of-range find since 2.8.",
+        "what": "A lint rule, OFF by default, warning, no automatic fix. It reports a statement that calls a function of SysUtils, StrUtils or DateUtils, or a method of a string, that only returns a value: Trim(S); leaves S as it is. The message shows the assignment that was probably meant. A second rule, start-value-lost-in-trygetvalue (OFF too), reports a start value that a TryGetValue with an ignored result replaces by 0, nil or an empty text when the key is missing. The page also lists what unneeded-forward-declaration, local-shadows-field, unconditional-recursion, boolean-comparison-precedence and constant-index-out-of-range find since 2.8.",
         "when": "Use it to find a forgotten assignment. It reports seldom: 14 findings in 8 code bases, all real errors, of 3 causes.",
         "example": "drag-lint lint Demo.pas --db demo.sqlite --rule rtl-result-discarded",
         "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --enable `<id>` adds it to the default set. --db names the index; it lets the rule see routines of your project with the same name. --json prints the findings as JSON."
@@ -20837,7 +20837,7 @@
       "help": {
         "what": "Some rules are superseded by a broader one that reports the same site. When both would report one site, drag-lint drops the superseded rule's row, so one `dl:ok` review covers it. `drag-lint rules --json` names the superseding rule in the `superseded_by` field of the superseded rule's row.",
         "when": "Use it when an all-rules run reported the same field twice, when a `dl:ok` marker did not silence the second row, or when a tool needs to know which rule wins.",
-        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (756 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
+        "example": "```text\ndrag-lint rules --json\n```\n\nprints every rule as JSON (757 rows in this build); the row `public-writable-field` carries `\"superseded_by\": \"public-field\"`, so a site both report appears once, under `public-field`.",
         "flags": "--json prints the rule table as JSON; each row has superseded_by when the rule is superseded, and notice: true for a run notice rather than a finding rule."
       },
       "wikiPage": "superseded-rules",
@@ -20994,7 +20994,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n756 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n757 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -56218,6 +56218,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "ssh-host-key-not-checked"
+      },
+      {
+        "id": "rule.start-value-lost-in-trygetvalue",
+        "title": "start-value-lost-in-trygetvalue",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "V:= 1; Map.TryGetValue(Key, V); -- a missing key writes Default(T), the start value is lost (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule start-value-lost-in-trygetvalue"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "start-value-lost-in-trygetvalue"
       },
       {
         "id": "rule.stat-gated-destructive",

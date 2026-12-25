@@ -51,6 +51,10 @@ type
     /// <summary>member-hides-ancestor-member reports a helper method that hides a virtual one.</summary>
     [Test]
     procedure HelperHidesVirtual;
+    /// <summary>start-value-lost-in-trygetvalue reports a start value that is no default; silent for a default, a tested result, a value
+    /// read or written in between, and a TryGetValue of another class.</summary>
+    [Test]
+    procedure StartValueLost;
     /// <summary>dfm-tab-order-not-visual reports one step back per container, and none for columns, docked, hidden or skipped controls.</summary>
     [Test]
     procedure TabGoesBack;
@@ -74,6 +78,7 @@ const
   AREA         = 'v280palgap28';
   FIXTURE      = 'tests\lint-project\analysergaps';
   RULE_DROPPED = 'rtl-result-discarded';
+  RULE_START   = 'start-value-lost-in-trygetvalue';
   RULE_HIDES   = 'member-hides-ancestor-member';
   RULE_TAB     = 'dfm-tab-order-not-visual';
   { TabOrder of edSecond in pnlColumn and of edLeft in pnlRow }
@@ -125,7 +130,7 @@ begin
   TDirectory.Copy(TDLPaths.Repo(FIXTURE), TPath.Combine(FWork, 'src'));
   TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}', TEncoding.ASCII);
   TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', TPath.Combine(FWork, 'm.sqlite')], FWork);
-  FAll:= TDLEngine.Run(LintAllArgs(FWork) + ['--enable', string.Join(',', [RULE_DROPPED, RULE_HIDES, RULE_TAB])], FWork).StdOut;
+  FAll:= TDLEngine.Run(LintAllArgs(FWork) + ['--enable', string.Join(',', [RULE_DROPPED, RULE_START, RULE_HIDES, RULE_TAB])], FWork).StdOut;
 end;
 
 procedure TDLTV280PalGapTest.TearDownFixture;
@@ -183,17 +188,24 @@ begin
   CheckUnit('uOpenClass', RULE_HIDES, '// HIDE');
 end;
 
+procedure TDLTV280PalGapTest.StartValueLost;
+begin
+  // positive-control: start-value-lost-in-trygetvalue
+  CheckUnit('uStartValue', RULE_START, MARK_HIT);
+end;
+
 procedure TDLTV280PalGapTest.TabGoesBack;
 begin
   // positive-control: dfm-tab-order-not-visual
   Assert.AreEqual(TAB_LINES, FindingLines(FAll, RULE_TAB, 'uTabForm', '.dfm'), RULE_TAB);
 end;
 
-// positive-control: DroppedRtlResult and TabGoesBack see the findings of the same project with the rules named
+// positive-control: DroppedRtlResult, StartValueLost and TabGoesBack see the findings of the same project with the rules named
 procedure TDLTV280PalGapTest.NewRulesAreOff;
 begin
   var Plain: string:= TDLEngine.Run(LintAllArgs(FWork), FWork).StdOut;
   Assert.AreEqual('', FindingLines(Plain, RULE_DROPPED, 'uDropped'), RULE_DROPPED);
+  Assert.AreEqual('', FindingLines(Plain, RULE_START, 'uStartValue'), RULE_START);
   Assert.AreEqual('', FindingLines(Plain, RULE_TAB, 'uTabForm', '.dfm'), RULE_TAB);
   Assert.IsTrue(FindingLines(Plain, 'unconditional-recursion', 'uRecurse') <> '', 'the default run reports something');
 end;

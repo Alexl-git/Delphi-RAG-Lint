@@ -1275,6 +1275,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [sql-unused-variable](rules#sql-unused-variable) -- bug-patterns, hint
 * [sql-update-delete-without-where](rules#sql-update-delete-without-where) -- bug-patterns, warning
 * [ssh-host-key-not-checked](rules#ssh-host-key-not-checked) -- security, warning
+* [start-value-lost-in-trygetvalue](rules#start-value-lost-in-trygetvalue) -- bug-patterns, warning
 * [stat-gated-destructive](rules#stat-gated-destructive) -- bug-patterns, warning
 * [stream-buffer-after-free](rules#stream-buffer-after-free) -- resource-lifetime, warning
 * [stream-position-not-reset](rules#stream-position-not-reset) -- bug-patterns, warning, fixable

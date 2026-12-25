@@ -9,4 +9,5 @@ TDLTV280PalGapTest.IndexAfterSetLength
 TDLTV280PalGapTest.LocalHidesProperty
 TDLTV280PalGapTest.NewRulesAreOff
 TDLTV280PalGapTest.RecursionOnEveryBranch
+TDLTV280PalGapTest.StartValueLost
 TDLTV280PalGapTest.TabGoesBack

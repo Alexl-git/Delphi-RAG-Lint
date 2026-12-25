@@ -7,6 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Lint
 - **New rule `rtl-result-discarded`, OFF by default**: `Trim(S);`, `S.Replace('a', 'b');` or `IncDay(D);` as a statement returns the new value and leaves the variable as it is; the message shows the assignment. With an index it knows the date functions of libraries too (`JvJCLUtils.IncDay(D, 1);`). 14 findings in 8 code bases, all real errors, but of 3 causes only: too few to switch it on for everybody.
+- **New rule `start-value-lost-in-trygetvalue`, OFF by default**: `Line:= 1; Map.TryGetValue(Key, Line);` with the result ignored. A missing key writes 0 into `Line`, so the 1 never survives. 5 findings, all right: too few to switch it on for everybody.
 - **New rule `dfm-tab-order-not-visual`, OFF by default**: the Tab key goes from a control to the one above it in the same column, or to the left of it in the same row. One finding for each container.
 - `public-field` also reports the fields of a class that has neither an ancestor nor a visibility word: they are public.
 - `member-hides-ancestor-member` also reports a class helper method that hides a virtual method.

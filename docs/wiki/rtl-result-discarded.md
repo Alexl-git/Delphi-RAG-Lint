@@ -1,4 +1,4 @@
-# rtl-result-discarded, and five rules that find more since 2.8
+# rtl-result-discarded, start-value-lost-in-trygetvalue, and the rules that find more since 2.8
 
 ## rtl-result-discarded
 
@@ -33,6 +33,34 @@ Silent:
 
 Measured on 8 code bases: 14 findings, all real errors in library code: a `TrimRight`, an `IncMilliSecond`, and two copies of
 an alarm clock whose repeated alarm never moves on (6 calls each). These are 3 causes, too few to switch the rule on for everybody.
+
+## start-value-lost-in-trygetvalue
+
+**OFF** by default, category `bug-patterns`, severity `warning`, no autofix.
+
+```pascal
+Line:= 1;                             // meant as the answer for a missing key
+Lines.TryGetValue(Name, Line);        // a missing key makes Line 0, not 1
+```
+
+`TryGetValue` of a `TDictionary`, a `TObjectDictionary` or a Spring4D dictionary writes the default of the value type (0, `''`,
+`nil`, `False`, the first value of an enumeration) when the key is missing. A start value is safe only when the result is tested:
+`if not Lines.TryGetValue(Name, Line) then Line:= 1;`.
+
+Silent when the start value is the default or a constant whose value is not known, when the result is used, when the variable is read
+between the two statements or written again right after the call, and for a `TryGetValue` of a class that is no dictionary. It
+follows local variables, parameters and `Result`. A class that descends from a dictionary needs an index.
+
+What the other `Try` functions of the RTL leave in the variable when they fail (measured with Delphi 13, 32 and 64 bit):
+
+| Start value lost | Start value kept |
+|---|---|
+| `TryStrToInt`, `TryStrToInt64`, `TryStrToUInt` (0, or the digits read so far: `'12x'` gives 12), `TryISO8601ToDate` (0) | `TryStrToFloat`, `TryStrToCurr`, `TryStrToBool`, `TryStrToDate`, `TryStrToTime`, `TryStrToDateTime`, `TryEncodeDate`, `TryEncodeTime` |
+
+An ignored `TryStrToInt` is reported by `ignored-must-use-result`, which is ON.
+
+Measured on 8 code bases and 24 more files of other libraries that hold such a statement: 5 findings, all right. Too few to
+switch the rule on for everybody.
 
 ## What the other rules find since 2.8
 
