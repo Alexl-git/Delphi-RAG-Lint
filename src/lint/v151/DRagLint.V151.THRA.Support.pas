@@ -343,7 +343,6 @@ type
     /// <para>Called from: DRagLint.V151.THRA.Support.ThrCheckAnonymousNotStarted (DRagLint.V151.THRA.Support.pas)</para>
     /// <para>Returns: -1</para>
     /// <para>Reads: FToks</para>
-    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Create"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Destroy"/>

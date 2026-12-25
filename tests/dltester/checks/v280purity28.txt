@@ -70,6 +70,7 @@
 	.effect_free_rselfname
 	.effect_free_rshadow
 	.effect_free_rtext
+	.effect_free_rtypearg
 	.index
 	.not_free_walias
 	.not_free_wbump
@@ -87,6 +88,7 @@
 	.not_free_wownvar
 	.not_free_wprojraise
 	.not_free_wrandom
+	.not_free_wrandomless
 	.not_free_wsetres
 	.not_free_wvirtcell
 	.outer_frame_array
@@ -94,6 +96,7 @@
 	.outer_frame_length
 	.outer_frame_result
 	.own_param_hides_outer
+TDLTV280purity28HostileTest.V280purity28IncrementalFollowsUnseenCallees
 @TDLTV280purity28HostileTest.V280purity28LibraryCheck
 	.effect_free_rlibpure
 	.effect_free_rlibrealcopy

@@ -381,7 +381,7 @@ type
     function  IsProcTypedTarget(ATargetId: Int64): Boolean;
     class function  IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean; static;
     procedure MarkOuter(AIndex: Integer; var AInfo: TArgInfo);
-    function  CallsIntrinsic(AClassId: Int64; const ARef: TReference; const ALines: TArray<string>): Boolean;
+    class function CallsIntrinsic(AClassId: Int64; const ARef: TReference; const ALines: TArray<string>): Boolean;
     function  IsInheritedLibraryCall(AIndex: Integer; const ARef: TReference): Boolean;
     function  OperatorsOf(const AType: string): TArray<Int64>;
     procedure AddOperatorUses(AIndex: Integer; ARefs: TList<TReference>; const ALines: TArray<string>;
@@ -389,6 +389,7 @@ type
     function  DeclaredTypeOf(const ARef: TReference): string;
     function  AccessorOf(AClassId: Int64; const AProp: TSymbol; const AWord: string): Int64;
     function  DefaultPropOf(const AType: string; ADepth: Integer = 0): TDefaultProp;
+    function  IsNameInScope(AIndex: Integer; const AKey: string): Boolean;
     function  MayBeUnknownCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>): Boolean;
     procedure SubscriptRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
@@ -868,12 +869,12 @@ procedure TPurityRun.MarkOuter(AIndex: Integer; var AInfo: TArgInfo);
 begin
   if (AInfo.Cls <> acLocal) or not FCtx[AIndex].Nested then Exit;
   var Key: string:= LowerKey(AInfo.RootName);
-  if Key = NAME_RESULT then AInfo.IsOuter:= FRoutines[AIndex].Kind = skProcedure
-  else AInfo.IsOuter:= FCtx[AIndex].Locals.ContainsKey(Key) and not FCtx[AIndex].OwnLocals.ContainsKey(Key);
+  AInfo.IsOuter:= if Key = NAME_RESULT then FRoutines[AIndex].Kind = skProcedure
+    else FCtx[AIndex].Locals.ContainsKey(Key) and not FCtx[AIndex].OwnLocals.ContainsKey(Key);
 end;
 
 { 2.8: the call names the compiler intrinsic. Asked for a call without an edge only: a project routine of that name has one. }
-function TPurityRun.CallsIntrinsic(AClassId: Int64; const ARef: TReference; const ALines: TArray<string>): Boolean;
+class function TPurityRun.CallsIntrinsic(AClassId: Int64; const ARef: TReference; const ALines: TArray<string>): Boolean;
 begin
   Result:= IsIntrinsicReceiver(ARef.ReceiverText);
   { Copy(X) copies an array, or is the Copy method of an ancestor that only a library index would show }
@@ -1158,7 +1159,7 @@ end;
   whole of FUses. Everything outside keeps its stored verdict, which the fixpoint reads as a
   constant. Proof: tests\autotest\run_v1521_INCR18.ps1 (scoped = whole = full reindex over
   symbol_facts, 0 diff rows, and the seeds-only positive control). }
-procedure TPurityRun.DetermineScope;  // dl:ok cyclomatic-complexity@d5fb -- REVIEWED 2026-11-19 (INCR18 step 4): one decision (which routines to re-derive) told in order -- gates, seeds, the caller source, the heirs, the closure; the steps share seven local sets, so splitting them would pass those around for no reader's benefit
+procedure TPurityRun.DetermineScope;  // dl:ok cyclomatic-complexity@7406 -- REVIEWED 2026-12-25 (INCR18 step 4; PURITY28 one more gate): one decision (which routines to re-derive) told in order -- gates, seeds, the caller source, the heirs, the closure; the steps share seven local sets, so splitting them would pass those around for no reader's benefit
 var
   Scope    : TCallsScope;
   ScopeFile: TDictionary<Int64, Boolean>;
@@ -2391,7 +2392,7 @@ begin
   var HasSibling: Boolean:= False;
   for var S: TSymbol in FStore.FindSymbolsByQualifiedName(T.QualifiedName) do
   begin
-    if (S.Id = T.Id) or (S.ParentId <> T.ParentId) or not (S.Kind in ROUTINE_KINDS) then Continue;
+    if (S.Id = T.Id) or (S.ParentId <> T.ParentId) or (S.Kind not in ROUTINE_KINDS) then Continue;
     HasSibling:= True;
     BoundCall(AIndex, ARef, S.Id, ALines, ASum, AChanged, AUses);
   end;
@@ -2453,7 +2454,7 @@ begin
     var Types: TArray<string>:= nil;
     var R: TSymbol:= FRoutines[AIndex];
     var Tail: string:= Copy(R.Signature, R.Signature.LastIndexOf(')') + 2, MaxInt);
-    if Pos(':', Tail) > 0 then Types:= [Copy(Tail, Pos(':', Tail) + 1, MaxInt)];
+    if ContainsStr(Tail, ':') then Types:= [Copy(Tail, Pos(':', Tail) + 1, MaxInt)];
     for var N: string in FCtx[AIndex].OwnLocals.Keys do
     begin
       var Declared: string;
@@ -2488,10 +2489,9 @@ function TPurityRun.AccessorOf(AClassId: Int64; const AProp: TSymbol; const AWor
 begin
   var Lines: TArray<string>;
   if not LinesOf(AProp.FileId, Lines) or not InRange(AProp.StartLine, 1, Length(Lines)) then Exit(-1);
-  var Text: string:= '';
-  for var I: Integer:= AProp.StartLine to Min(Max(AProp.EndLine, AProp.StartLine), Length(Lines)) do
-    Text:= Text + ' ' + MaskLinePreservingColumns(Lines[I - 1]);
-  var M: TMatch:= TRegEx.Match(Text, '\b' + AWord + '\s+&?(\w+)', [roIgnoreCase]);
+  Lines:= Copy(Lines, AProp.StartLine - 1, Max(AProp.EndLine - AProp.StartLine, 0) + 1);
+  for var I: Integer:= 0 to High(Lines) do Lines[I]:= MaskLinePreservingColumns(Lines[I]);
+  var M: TMatch:= TRegEx.Match(string.Join(' ', Lines), '\b' + AWord + '\s+&?(\w+)', [roIgnoreCase]);
   if not M.Success then Exit(0);
   var S: TSymbol:= FStore.FindChildSymbolByName(AClassId, M.Groups[1].Value);
   if S.Id <= 0 then
@@ -2561,25 +2561,33 @@ begin
   FDefaultProps.AddOrSetValue(Name, Result);
 end;
 
+{ 2.8: AKey (lower case) is a name the routine, a routine around it or its class declares. }
+function TPurityRun.IsNameInScope(AIndex: Integer; const AKey: string): Boolean;
+begin
+  Result:= FCtx[AIndex].Locals.ContainsKey(AKey) or FCtx[AIndex].Params.ContainsKey(AKey) or IsEnclosingFrameParam(AIndex, AKey);
+  if not Result then
+    Result:= FCtx[AIndex].Fields.ContainsKey(AKey) or FCtx[AIndex].Props.ContainsKey(AKey) or IsResultByName(AIndex, AKey);
+end;
+
 { 2.8: a bare read that no index resolved and that is no name the routine or its class declares, no compiler constant, no
   type (`TFoo.Create`, `TFoo(X)`, `X is TFoo`, `on E: TFoo`, `Default(TFoo)`, `TList<TFoo>`). }
 function TPurityRun.MayBeUnknownCall(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>): Boolean;
 const
   CCompilerNames: array[0..6] of string = ('self', NAME_RESULT, 'nil', 'true', 'false', 'maxint', 'pi');
+  { what stands before and after the name of a type }
+  CTypeBefore = '(\s(is|is\s+not|as)|:|\b(default|sizeof|typeinfo|high|low|gettypekind|istypeof|ismanagedtype)\s*\()$';
+  CTypeAfter  = '^(\s*[.(]|<.*>)';
 begin
   if (ARef.SymbolId > 0) or (ARef.ExternalKind <> '') or (Trim(ARef.ReceiverText) <> '') or
      not InRange(ARef.StartLine, 1, Length(ALines)) then Exit(False);
   var Key: string:= LowerKey(ARef.NameText);
-  if MatchStr(Key, CCompilerNames) or IsPurityAxiom(Key) or FCtx[AIndex].Locals.ContainsKey(Key) or
-     FCtx[AIndex].Params.ContainsKey(Key) or FCtx[AIndex].Fields.ContainsKey(Key) or FCtx[AIndex].Props.ContainsKey(Key) or
-     IsResultByName(AIndex, Key) or IsEnclosingFrameParam(AIndex, Key) then Exit(False);
-  var Line: string:= MaskLinePreservingColumns(ALines[ARef.StartLine - 1]);
-  var After: string:= TrimLeft(Copy(Line, ARef.StartCol + Length(ARef.NameText), MaxInt));
-  if (After <> '') and CharInSet(After[1], ['.', '(', '<']) and not StartsStr('<=', After) and not StartsStr('<>', After) then Exit(False);
-  var Before: string:= ' ' + LowerCase(TrimRight(Copy(Line, 1, ARef.StartCol - 1)));
-  Result:= not (EndsStr(' is', Before) or EndsStr(' is not', Before) or EndsStr(' as', Before) or EndsStr(':', Before) or
-    (StartsStr('>', After) and MatchStr(Copy(Before, Length(Before), 1), ['<', ','])) or
-    TRegEx.IsMatch(Before, '\b(default|sizeof|typeinfo|high|low|gettypekind|istypeof|ismanagedtype)\s*\($'));
+  if MatchStr(Key, CCompilerNames) or IsPurityAxiom(Key) or IsNameInScope(AIndex, Key) then Exit(False);
+  var Line: string:= LowerCase(MaskLinePreservingColumns(ALines[ARef.StartLine - 1]));
+  var After: string:= Copy(Line, ARef.StartCol + Length(ARef.NameText), MaxInt);
+  var Before: string:= ' ' + TrimRight(Copy(Line, 1, ARef.StartCol - 1));
+  if TRegEx.IsMatch(After, CTypeAfter) or TRegEx.IsMatch(Before, CTypeBefore) then Exit(False);
+  { TList<TFoo>, TPair<string, TFoo> }
+  Result:= not (StartsStr('>', TrimLeft(After)) and TRegEx.IsMatch(Before, '\w<[^<>]*$'));
 end;
 
 { 2.8: `FOwner[1]` runs the getter of the default array property, `FOwner[1]:= 2` the setter; no ref names either. }
@@ -3810,7 +3818,7 @@ begin
   end;
   R:= TPurityRun.Create(AStore);
   try
-    R.ForcedWhole:= 'the effect of a class operator or of a default property changed';
+    R.ForcedWhole:= 'the effect of a class operator or of a default property changed (or none was recorded)';
     R.Execute;
     Result:= R.Stats;
   finally

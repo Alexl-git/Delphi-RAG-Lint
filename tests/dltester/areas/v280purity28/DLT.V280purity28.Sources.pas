@@ -914,6 +914,7 @@ const
     '    function WLocalSetCell: Boolean;',
     '  end;',
     'function WRandom: Double;',
+    'function WRandomLess: Boolean;',
     'function WNow: TDateTime;',
     'function WProjRaise(A: Integer): Boolean;',
     'function RPlainOp(const A, B: TPlainRec): TPlainRec;',
@@ -999,6 +1000,10 @@ const
     'function WRandom: Double;',
     'begin',
     '  Result:= Random;',
+    'end;',
+    'function WRandomLess: Boolean;',
+    'begin',
+    '  Result:= Random < 0.5;',
     'end;',
     'function WNow: TDateTime;',
     'begin',
@@ -1262,7 +1267,7 @@ const
   /// <summary>Routines of CT_NAMES that stay effect-free.</summary>
   CT_NAMES_FREE: TArray<string> = ['RNestHost', 'RRecursive', 'RIn3'];
   /// <summary>Routines of CT_FRAMES that must not be stored as effect-free.</summary>
-  CT_FRAMES_WRITE: TArray<string> = ['WInhDelete', 'WInhInsert', 'WLibItem', 'WVirtCell', 'WLocalSetCell', 'WRandom', 'WNow', 'WProjRaise',
+  CT_FRAMES_WRITE: TArray<string> = ['WInhDelete', 'WInhInsert', 'WLibItem', 'WVirtCell', 'WLocalSetCell', 'WRandom', 'WRandomLess', 'WNow', 'WProjRaise',
     'WMark', 'WMarkDyn', 'WMarkRec', 'WMarkLen', 'WMarkInc', 'WMarkAddr', 'WBump', 'WAlias', 'WOwnVar',
     'WSetRes'];
   /// <summary>Routines of CT_FRAMES that stay effect-free.</summary>
