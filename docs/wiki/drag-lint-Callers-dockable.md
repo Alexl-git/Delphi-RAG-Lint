@@ -17,6 +17,7 @@ texts, so they give the same answer.
 |---|---|
 | **Callers** | routines that call it, also through an interface ("through IShape.Draw") and form events. For a variable, field or property: who reads and writes it. The + opens the callers of the caller, level by level |
 | **Callers in all projects of the group** | only when the manifest has a group with this project (below) |
+| **Sent by**, **Handled by** | only for a command between two programs (below) |
 | **Calls** | what it calls, in the order of the source. A click opens the body, not the declaration |
 | **Used at** | every place that names it |
 | **Form events that reach it** | events of a form that lead to it, with the number of calls between, up to 6 |
@@ -38,6 +39,29 @@ open it. Each row names the projects that hold the caller, and the + opens its c
 "Incomplete:" names an index that is missing, old, or built without the library, so its callers can be missing. Without a group in the
 manifest the view is as before.
 
+## Commands between two programs
+A client sends `cmdLoad` over a pipe, a socket or a message, and a server acts on it. No call leads from one to the other; the link is the
+constant. Declare the constants in the manifest, beside the group:
+
+```
+"indexes": {
+  "groups": { "app": ["Client", "Server"] },
+  "protocols": [ {"name": "commands", "values": "uProto.TCommand", "transport": "named pipe"} ]
+}
+```
+
+`drag-lint query border-links --candidates --group app` finds likely constants and prints the line ([query border-links](query-border-links.md)).
+
+| Caret on | Branches |
+|---|---|
+| the constant | **Sent by**: each place that sends it. **Handled by**: each place that acts on it |
+| the routine that sends | **Handled by**: each constant it sends, and below it who handles it |
+| the handler | **Sent by**: each constant it handles, and below it who sends it |
+
+Each row has the routine, the project and the line. A click or a double click opens the place, also in a file of another project. "no
+handler in the group" and "nobody in the group sends it" are answers about the projects of the group only. Below one constant of
+a routine stand 20 places at most; put the caret on the constant to see them all. While the indexes are read, the branch says "looking in
+the projects of ...". A link does not prove that a message arrives.
 ## How it follows
 * The view asks when the caret has rested for 150 ms. The editor never waits for the answer.
 * On a name, it shows the symbol of that name. On a blank, a keyword, a local variable or a parameter, it shows the routine around the caret.
@@ -61,7 +85,7 @@ manifest the view is as before.
 ## Running it from the CLI
 There is no verb of its own. The same answers in a console: [find-usages](Find-Usages), `query find-callers --qname`, `find-callees`, `ask
 tested-by`. An editor can ask the language server: `draglint/callView`, `draglint/callViewLevel`, `draglint/callViewUses`,
-`draglint/callViewReach` and `draglint/callViewGroup` (see AI-USAGE.md).
+`draglint/callViewReach`, `draglint/callViewGroup` and `draglint/callViewBorder` (see AI-USAGE.md).
 
 ## What it needs
 An index of the project ([index](index)). The view starts the language server of the plugin when it needs it.

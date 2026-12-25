@@ -736,6 +736,8 @@ uses
   DRagLint.Query.GroupImpact in '..\query\DRagLint.Query.GroupImpact.pas',
   DRagLint.Query.GroupMcp in '..\query\DRagLint.Query.GroupMcp.pas',
   DRagLint.Query.BorderLinks in '..\query\DRagLint.Query.BorderLinks.pas',
+  DRagLint.Query.BorderCandidates in '..\query\DRagLint.Query.BorderCandidates.pas',
+  DRagLint.Query.BorderView in '..\query\DRagLint.Query.BorderView.pas',
   DRagLint.Index.ProjectGroup in '..\index\DRagLint.Index.ProjectGroup.pas',
   DRagLint.Query.CallerWalk in '..\query\DRagLint.Query.CallerWalk.pas',
   DRagLint.LSP.HierarchyUtil in '..\lsp\DRagLint.LSP.HierarchyUtil.pas',

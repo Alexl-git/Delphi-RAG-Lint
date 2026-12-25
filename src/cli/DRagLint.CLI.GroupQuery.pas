@@ -28,6 +28,7 @@ uses
   DRagLint.CLI.Support,
   DRagLint.Index.Manifest,
   DRagLint.Index.ProjectGroup,
+  DRagLint.Query.BorderCandidates,
   DRagLint.Query.BorderLinks,
   DRagLint.Query.GroupCallers,
   DRagLint.Query.GroupImpact;
@@ -39,8 +40,9 @@ const
   IMPACT_VERB = 'impact';
   BORDER_VERB = 'border-links';
   USAGE_BORDER = 'Usage: drag-lint query border-links --group <name | x.groupproj | all> [--qname <protocol | Unit.TEnum | Unit.PREFIX*>] [--name <constant>] ' +
-    '[--only linked,no-handler,no-sender,same-side,unused] [--platform <p>] [--config <manifest>] [--json]';
-  NO_PROTOCOL = 'no protocol is declared: name the constants with --qname <Unit.TEnum | Unit.PREFIX*>, or declare them in the manifest under indexes.protocols.';
+    '[--only linked,no-handler,no-sender,same-side,unused] [--platform <p>] [--config <manifest>] [--json]' + sLineBreak +
+    '       drag-lint query border-links --candidates --group <name | x.groupproj | all> [--platform <p>] [--config <manifest>] [--json]';
+  NO_PROTOCOL = 'no protocol is declared: find likely ones with --candidates, name the constants with --qname <Unit.TEnum | Unit.PREFIX*>, or declare them in the manifest under indexes.protocols.';
   USAGE_CALLERS = 'Usage: drag-lint query find-callers --name <X> | --qname <Unit.TType.Member> | --in <file> --line <L> [--col <C>] ' +
     '--group <name | x.groupproj | all> [--platform <p>] [--config <manifest>] [--calls-only] [--json]';
   USAGE_IMPACT = 'Usage: drag-lint impact --qname <Unit.TType.Member> --group <name | x.groupproj | all> [--depth N] [--platform <p>] ' +
@@ -95,17 +97,44 @@ begin
   Result:= True;
 end;
 
+{ The likely protocols of a group; exit 1 = none. }
+function ListCandidates(const pArgs: TArgs; const pManifest: TIndexManifest; const pGroup: TProjectGroup): Integer;
+begin
+  var Found:= FindBorderCandidates(pManifest, pGroup, nil);
+  if pArgs.AsJson then
+  begin
+    var Json:= BorderCandidatesToJson(Found);
+    try
+      Writeln(JsonDocText(Json));
+    finally
+      Json.Free;
+    end;
+  end
+  else
+    Write(BorderCandidatesToText(Found));
+  if Found.Rows = nil then
+    Exit(1);
+  var Files: TArray<string>:= nil;
+  for var Row in Found.Rows do
+    for var Place in Row.Example.Sent + Row.Example.Handled do
+      Files:= Files + [Place.FilePath];
+  LogAnswer(BORDER_VERB, pGroup, Files);
+  Result:= 0;
+end;
+
 function DoBorderLinks(const pArgs: TArgs): Integer;
 begin
   var States: TBorderStates;
   var Group:= Default(TProjectGroup);
-  if TryStatesOf(pArgs, States) then
+  if TryStatesOf(pArgs, States) and not (pArgs.Candidates and ((pArgs.QName <> '') or (pArgs.Name <> '') or (pArgs.OnlySections <> nil))) then
     Group:= GroupOfArgs(pArgs, BORDER_VERB)
   else
     Group.Error:= USAGE_BORDER;
   var Manifest:= Default(TIndexManifest);
   if Group.Error = '' then
     Group.Error:= LoadGroupManifest(pArgs.WorkspaceConfig, Manifest);
+  if (Group.Error = '') and pArgs.Candidates then
+    Exit(ListCandidates(pArgs, Manifest, Group));
   var Protocols:= BorderProtocolsFor(Manifest, pArgs.QName);
   if (Group.Error = '') and (Protocols = nil) then
     Group.Error:= Format('ERROR: %s: %s', [BORDER_VERB, NO_PROTOCOL]);
@@ -114,7 +143,10 @@ begin
     ReportNotFoundFor(pArgs.AsJson, Group.Error);
     Exit(2);
   end;
-  var Report:= BuildBorderReport(Group, Protocols, pArgs.Name, nil);
+  var Names: TArray<string>:= nil;
+  if pArgs.Name <> '' then
+    Names:= [pArgs.Name];
+  var Report:= BuildBorderReport(Group, Protocols, Names, nil);
   if pArgs.AsJson then
   begin
     var Json:= BorderReportToJson(Report, States);
