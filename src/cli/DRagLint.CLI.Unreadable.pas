@@ -55,9 +55,9 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.Generics.Collections,
-  DRagLint.Core.CliError,
-  DRagLint.Core.Encoding,
-  DRagLint.Core.Notices;
+  DRagLint.Core.CliError,  // dl:ok uses-global-census@e5fd -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
+  DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
+  DRagLint.Core.Notices;  // dl:ok uses-global-census@ad2f -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
 
 const
   EXIT_NOT_ANSWERED = 2;
@@ -146,14 +146,15 @@ begin
   Result:= pText;
   var Doc: string:= pText.TrimRight;
   if Doc = '' then Exit;
-  var Rows: string:= '';
+  var Texts: TArray<string>:= nil;
   for var Row: TJSONObject in UnreadableNoteRows do
   try
     MarkNoticeRow(Row);
-    Rows:= Rows + IfThen(Rows <> '', ',') + Row.ToJSON;
+    Texts:= Texts + [Row.ToJSON];
   finally
     Row.Free;
   end;
+  var Rows: string:= string.Join(',', Texts);
   var Closer: Char:= Doc[Length(Doc)];
   if Closer = '}' then Rows:= '"unreadable_files":[' + Rows + ']'
   else if Closer <> ']' then Exit;
@@ -234,14 +235,15 @@ begin
   Result:= '';
   pReason:= '';
   if not ((pError is EInOutError) or (pError is EFOpenError)) then Exit;
-  var Parts: TArray<string>:= pError.Message.Split(['"']);
-  if (Length(Parts) < 3) or not FileExists(Parts[1]) then Exit;
+  var FromName: string:= pError.Message.Substring(pError.Message.IndexOf('"') + 1); { X". reason }
+  var Named: string:= FromName.Substring(0, FromName.IndexOf('"'));
+  if not FileExists(Named) then Exit;
   try
-    TFileStream.Create(Parts[1], fmOpenRead or fmShareDenyNone).Free;
+    TFileStream.Create(Named, fmOpenRead or fmShareDenyNone).Free;
   except
     on EFOpenError do
     begin
-      Result := Parts[1];
+      Result := Named;
       pReason:= SystemReason(pError.Message);
     end;
   end;

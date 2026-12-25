@@ -1713,7 +1713,7 @@ begin
           PartArr:= CheckFileImpl(F);
           for P in PartArr do All.Add(P);
         except
-          on ESourceUnreadable do ; { 2.7 LOCK27: the reader has named it }
+          on ESourceUnreadable do ; { 2.7 LOCK27: the reader has named it }  // dl:ok empty-on-handler@b304 -- REVIEWED 2026-12-24 LOCK27: the shared reader has already named the file
           { stdout is the --json document (and the transport of the MCP server) }
           on E: Exception do
             if not TSourceFile.Report(F, E.ClassName + ': ' + E.Message) then Writeln(ErrOutput, Format('  SKIP %s: %s: %s', [F, E.ClassName, E.Message]));

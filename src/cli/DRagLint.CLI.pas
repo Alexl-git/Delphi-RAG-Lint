@@ -842,7 +842,7 @@ begin
     J:= TJSONObject.ParseJSONValue(Content) as TJSONObject;
   except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
     on ESettingsUnreadable do raise; { locked is not absent }
-    on Exception do Exit;
+    on Exception do Exit;  // dl:ok catch-all-not-handled@85fa -- REVIEWED 2026-12-24 LOCK27: a malformed defaults file counts as absent, as before; a locked one is raised above
   end;
   if J = nil then Exit;
   { CONVERT-* VERBS DO NOT READ A DEFAULTS FILE (1.26.2). The file is found by
@@ -28483,7 +28483,7 @@ var
 begin
   Result:= '';
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
-  try Content:= TSourceFile.ReadAllText(ADprojPath); except Exit; end;  // dl:ok try-except-swallowed@27b3, bare-except@27b3 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
+  try Content:= TSourceFile.ReadAllText(ADprojPath); except Exit; end;  // dl:ok try-except-swallowed@d55c, bare-except@d55c -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
   M:= TRegEx.Match(Content, '<DCC_DcuOutput>(.*?)</DCC_DcuOutput>', [roIgnoreCase, roSingleLine]);
   if not M.Success then Exit;
   Rel:= Trim(M.Groups[1].Value);
@@ -28508,7 +28508,7 @@ var
 begin
   Result:= False;
   if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
-  try Content:= TSourceFile.ReadAllText(ADprojPath); except Exit; end;  // dl:ok bare-except@27b3, try-except-swallowed@27b3 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+  try Content:= TSourceFile.ReadAllText(ADprojPath); except Exit; end;  // dl:ok bare-except@d55c, try-except-swallowed@d55c -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
   Result:= TRegEx.IsMatch(Content, '<DCC_DebugDCUs>\s*true\s*</DCC_DebugDCUs>', [roIgnoreCase]);
 end;
 // Read DCC_Namespace from a .dproj (so dotted-down 'uses Forms' etc. resolve),

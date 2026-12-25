@@ -232,7 +232,7 @@ var
   /// ReadSourceFileText / ReadSourceFileLines / TryReadSourceBytes then answer "nothing" for it.</summary>
   /// <remarks>False (the default): they raise, so a verb that plans edits never takes an unreadable file for an empty
   /// one. Meaningless without OnUnreadableSource.</remarks>
-  SkipUnreadableSource: Boolean; // dl:ok mutable-global-variable@0f5a -- REVIEWED 2026-12-24 LOCK27: set and cleared with OnUnreadableSource
+  SkipUnreadableSource: Boolean; // dl:ok mutable-global-variable@ba9b -- REVIEWED 2026-12-24 LOCK27: set and cleared with OnUnreadableSource, around one command
 
 /// <summary>What the system said in the message of a failed open.</summary>
 /// <param name="pMessage">The RTL's message: 'Cannot create file "X". reason', for a read too.</param>
@@ -476,43 +476,7 @@ begin
   Result:= Result.Replace(#13, ' ').Replace(#10, ' ').Trim;
 end;
 
-class function TSourceFile.WasUnreadable(const pPath: string): Boolean;
-begin
-  Result:= False;
-  GLock.Enter;
-  try
-    for var Known: string in GUnreadable do
-      if SameText(Known, pPath) then Exit(True);
-  finally
-    GLock.Leave;
-  end;
-end;
-
-class procedure TSourceFile.ForgetUnreadable;
-begin
-  GLock.Enter;
-  try
-    GUnreadable:= nil;
-    GWaits:= 0;
-  finally
-    GLock.Leave;
-  end;
-end;
-
-class function TSourceFile.Report(const pPath, pReason: string): Boolean;
-begin
-  Result:= Assigned(OnUnreadableSource);
-  if not Result then Exit;
-  GLock.Enter; { the hook writes one stderr line and one row: one thread at a time }
-  try
-    if not WasUnreadable(pPath) then GUnreadable:= GUnreadable + [pPath];
-    OnUnreadableSource(pPath, pReason);
-  finally
-    GLock.Leave;
-  end;
-end;
-
-class procedure TSourceFile.Attempt(const pPath: string; const pRead: TProc; pSettings: Boolean);
+class procedure TSourceFile.Attempt(const pPath: string; const pRead: TProc; pSettings: Boolean);  // dl:ok boolean-flag-parameter@1b90 -- REVIEWED 2026-12-24 LOCK27: private; the flag chooses the number of tries and the exception class of one loop
 begin
   var Left: Integer:= if pSettings then SETTINGS_TRIES else if WasUnreadable(pPath) then 1 else RETRY_TRIES;
   var Reason: string:= '';
@@ -539,7 +503,7 @@ begin
   Reason:= SystemReason(Reason);
   if pSettings then
     raise ESettingsUnreadable.Create(Format('cannot read the settings file %s: %s', [pPath, Reason]), pPath);
-  Report(pPath, 'cannot read it: ' + Reason);
+  Report(pPath, 'cannot read it: ' + Reason);  // dl:ok function-result-ignored@44c0 -- REVIEWED 2026-12-24 LOCK27: the read error is raised in the next line whether or not a hook took the report
   raise ESourceUnreadable.Create(Format('cannot read %s: %s', [pPath, Reason]), pPath);
 end;
 
@@ -578,6 +542,13 @@ begin
   Result:= Read;
 end;
 
+class function TSourceFile.ReadSettings(const pPath: string): string;
+begin
+  var Read: string;
+  Attempt(pPath, procedure begin Read:= TFile.ReadAllText(pPath, TEncoding.UTF8); end, True);
+  Result:= Read;
+end;
+
 class function TSourceFile.TextOrSkip(const pPath: string): string;
 begin
   try
@@ -590,14 +561,43 @@ end;
 
 class procedure TSourceFile.LoadLines(const pLines: TStrings; const pPath: string);
 begin
-  Attempt(pPath, procedure begin pLines.LoadFromFile(pPath); end);
+  Attempt(pPath, procedure begin pLines.LoadFromFile(pPath); end);  // dl:ok default-encoding-io@5d87 -- REVIEWED 2026-12-24 LOCK27: documented as LoadFromFile: same decoding as the callers had
 end;
 
-class function TSourceFile.ReadSettings(const pPath: string): string;
+class function TSourceFile.WasUnreadable(const pPath: string): Boolean;
 begin
-  var Read: string;
-  Attempt(pPath, procedure begin Read:= TFile.ReadAllText(pPath, TEncoding.UTF8); end, True);
-  Result:= Read;
+  Result:= False;
+  GLock.Enter;
+  try
+    for var Known: string in GUnreadable do
+      if SameText(Known, pPath) then Exit(True);
+  finally
+    GLock.Leave;
+  end;
+end;
+
+class function TSourceFile.Report(const pPath, pReason: string): Boolean;
+begin
+  Result:= Assigned(OnUnreadableSource);
+  if not Result then Exit;
+  GLock.Enter; { the hook writes one stderr line and one row: one thread at a time }
+  try
+    if not WasUnreadable(pPath) then GUnreadable:= GUnreadable + [pPath];
+    OnUnreadableSource(pPath, pReason);
+  finally
+    GLock.Leave;
+  end;
+end;
+
+class procedure TSourceFile.ForgetUnreadable;
+begin
+  GLock.Enter;
+  try
+    GUnreadable:= nil;
+    GWaits:= 0;
+  finally
+    GLock.Leave;
+  end;
 end;
 
 function TryReadSourceBytes(const APath: string; out ABytes: TBytes): Boolean;

@@ -1885,7 +1885,7 @@ begin
             bindings. An unreadable one ends an index run (2.7 LOCK27): without its paths the closure is another one. }
           on ESourceUnreadable do
             if Assigned(OnUnreadableSource) and not SkipUnreadableSource then raise;
-          on Exception do ;
+          on Exception do ;  // dl:ok empty-on-handler@17b2 -- REVIEWED 2026-12-24 LOCK27: a malformed .dproj adds no search paths, as before
         end;
 
       // PP-Task-10: preprocess the .dpr/.dpk source before its uses-scan so the
