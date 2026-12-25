@@ -20994,7 +20994,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n756 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n757 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -23214,6 +23214,162 @@
         "by": "ENGINE",
         "build": "2.3.0",
         "surfaceHash": "842f3c85dac814164f2094eac345f8cb517426619a705f4cede9fb124a0dced4"
+      }
+    },
+    {
+      "id": "doc-coverage",
+      "title": "doc-coverage",
+      "group": "documentation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Shows how much of the public surface has a doc comment, per unit and in total, and fails a build when a new public declaration has none",
+      "intro": "Read this when you want to know how well a project is documented, or want a build to refuse new public declarations without a doc comment while the old ones stay as they are. doc-coverage counts the declarations the rule missing-doc asks a comment for, so the number and the rule agree.",
+      "help": {
+        "what": "`drag-lint doc-coverage --db <db>` counts the public declarations of the interface sections and how many have a doc comment a person wrote, per unit and in total. A comment that holds only what `document` generates is counted on its own. With `--baseline <file>` or `--changed-since <rev>` it is a gate: the exit code is 1 when a new public declaration has no documentation.",
+        "when": "Use it to find the units that need documentation most, or in CI so that the documentation does not get worse.",
+        "example": "```text\ndrag-lint doc-coverage --db <db> --write-baseline docs\\undocumented.json\ndrag-lint doc-coverage --db <db> --baseline docs\\undocumented.json\n```\n\nThe first call writes the names that have no documentation today. The second one, in the build, exits 1 and lists every public declaration without documentation that is not in the file.",
+        "flags": "`--unit <name>` limits the count to one unit. `--under <pct>` lists only the units below a percentage. `--missing` lists the declarations. `--write-baseline <file>` writes the names without documentation; `--baseline <file>` fails for a name that is not in it. `--changed-since <rev>` fails for a declaration on a line that changed since the git or hg revision. `--fail-under <pct>` fails when the total is below a percentage. `--json` prints one JSON object. `--db <file.sqlite>` or `--project <x.dproj>` names the index."
+      },
+      "wikiPage": "doc-coverage",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "doc-coverage",
+          "example": "drag-lint doc-coverage --db <db> --baseline docs\\undocumented.json",
+          "usage": "drag-lint doc-coverage (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--under <pct>] [--missing] [--baseline <file.json>] [--write-baseline <file.json>] [--changed-since <rev>] [--fail-under <pct>] [--json]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<file.sqlite>",
+              "summary": "the project index to read."
+            },
+            {
+              "name": "--project",
+              "arg": "<x.dproj>",
+              "summary": "the project whose index is read, instead of --db."
+            },
+            {
+              "name": "--unit",
+              "arg": "<name>",
+              "summary": "only this unit."
+            },
+            {
+              "name": "--under",
+              "arg": "<pct>",
+              "summary": "only units below this percentage; the total stays the whole one."
+            },
+            {
+              "name": "--missing",
+              "summary": "also list every declaration without documentation."
+            },
+            {
+              "name": "--baseline",
+              "arg": "<file.json>",
+              "summary": "exit 1 when a declaration without documentation is not in this file."
+            },
+            {
+              "name": "--write-baseline",
+              "arg": "<file.json>",
+              "summary": "write the names without documentation to this file."
+            },
+            {
+              "name": "--changed-since",
+              "arg": "<rev>",
+              "summary": "exit 1 when a declaration on a line changed since this git or hg revision has no documentation."
+            },
+            {
+              "name": "--fail-under",
+              "arg": "<pct>",
+              "summary": "exit 1 when the total is below this percentage."
+            },
+            {
+              "name": "--json",
+              "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "requires": ["index"],
+      "questions": [
+        {
+          "ask": "Which units have the least documentation?",
+          "command": "drag-lint doc-coverage --db <db> --under 50"
+        },
+        {
+          "ask": "Fail the build when a new public method has no doc comment",
+          "command": "drag-lint doc-coverage --db <db> --baseline docs\\undocumented.json"
+        },
+        {
+          "ask": "Did I leave something undocumented since main?",
+          "command": "drag-lint doc-coverage --db <db> --changed-since main"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-24",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "308195835fc739e77810188be707e2662f823221d5219afc2f28fda925d4e36e"
+      }
+    },
+    {
+      "id": "doc-cref-unresolved",
+      "title": "doc-cref-unresolved: references in doc comments that lead nowhere",
+      "group": "documentation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.7.0",
+      "summary": "Lint rule (ON, warning): a cref in a doc comment names a class or member that is declared nowhere, most often because it was renamed",
+      "intro": "Read this when lint reports doc-cref-unresolved, or when the links in your tooltips and doc pages are dead after a rename. The compiler never reads a doc comment, so an old name in see, seealso or exception stays there until somebody looks. The rule looks every name up in the project index and the library index and reports only what both rule out.",
+      "help": {
+        "what": "The lint rule `doc-cref-unresolved` (ON, severity warning) reads the `cref` of `<see>`, `<seealso>`, `<exception>` and `<permission>` in the doc comments people wrote and reports a name that is declared nowhere. `drag-lint lint-all --db <db>` runs it with the other rules. A member is looked for in the type and all its ancestors; what the indexes cannot decide is not reported.",
+        "when": "Use it after a rename or before you publish the pages of `site`: a reference to the old name has no link and shows dead text in the tooltip, and nothing else tells you.",
+        "example": "```text\ndrag-lint lint-all --db <db> --library-db <library.sqlite> --rule doc-cref-unresolved\n<unit>.pas:<line>:<col>  [warning] doc-cref-unresolved: The doc comment of 'Book' refers to 'TOrder.PostAll': 'TOrder' has no 'PostAll'\n```\n\nThe method got a new name; correct the cref or remove it.",
+        "flags": "`--rule doc-cref-unresolved` runs only this rule. `--library-db <file>` names the library index; without it only a member that its own project type cannot have is reported. `--db <db>` names the project index; `--json` prints findings."
+      },
+      "wikiPage": "doc-cref",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule doc-cref-unresolved",
+          "usage": "drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-unresolved] (documentation rule, ON, warning: a cref in a doc comment names a type or member that neither the project index nor the library index declares)",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<db>"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "requires": ["index"],
+      "questions": [
+        {
+          "ask": "Which links in my doc comments are dead after a rename?",
+          "command": "drag-lint lint-all --db <db> --rule doc-cref-unresolved"
+        },
+        {
+          "ask": "Why is a reference to a library class not checked?",
+          "command": "drag-lint lint-all --db <db> --library-db <library.sqlite> --rule doc-cref-unresolved"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-24",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-24",
+        "by": "ENGINE",
+        "build": "2.6.0",
+        "surfaceHash": "7ea320de7a05eef016ca284d377167b79130b9c0e7202b412bb99e01f5c26584"
       }
     },
     {
@@ -30654,7 +30810,7 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
         "build": "2.6.0",
         "surfaceHash": "fe3b0ae9d65a8b747dfb94c10ed6af63deff045d2cc4d21e8c6b1e540f53de6a"
@@ -32450,9 +32606,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.6.0",
         "surfaceHash": "e24da055bdba7cf92aee6c7389c1702c9711cda158a134203b6b27816869d6a9"
       }
     },
@@ -34994,7 +35150,7 @@
       "status": "experimental",
       "since": "1.70.0-alpha",
       "summary": "Runs every drag-lint command from a stand-alone window, without the IDE plugin",
-      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages, with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, usages, callers, callees, uses and findings of one unit. --show, --file and --line let another program show an answer or a place in the open window.",
+      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all). dl-console.exe opens a project, finds its index, lists every command of the engine with one field per parameter, shows the exact command line and runs it. The Charts tab shows the charts of the Reports menu and the project pages (also the fonts), with click to source and save as SVG, PNG, PDF or HTML. The Current file tab shows structure, usages, callers, callees, uses and findings of one unit. --show, --file and --line let another program show an answer or a place in the open window.",
       "help": {
         "what": "`dl-console.exe` is a stand-alone window that runs every drag-lint command without the IDE plugin. You open a project, it finds the index database, lists every command of the engine in use with one field per parameter, runs the one you pick and shows its output. A Charts tab draws the same charts as the IDE plugin, a Current file tab shows the structure and the findings of one unit and who uses the symbol at a line. It has pages for the engine settings and the IDE options.",
         "when": "Use it when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) or do not want to type command lines. It is also the quickest way to try a verb and see which flags it takes.",
@@ -47338,6 +47494,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dll-export-unsafe"
+      },
+      {
+        "id": "rule.doc-cref-unresolved",
+        "title": "doc-cref-unresolved",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A cref in a doc comment names a type or member that is declared nowhere (renamed or removed) (documentation, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule doc-cref-unresolved"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "doc-cref-unresolved"
       },
       {
         "id": "rule.doc-deprecated-without-directive",

@@ -154,7 +154,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**756 rules. 166 have an auto-fix. 545 are on by default.** 599 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**757 rules. 166 have an auto-fix. 546 are on by default.** 600 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -164,7 +164,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | data-flow | 13 | 3 |
 | dead-code | 26 | 16 |
 | dependency-injection | 13 | - |
-| documentation | 9 | 6 |
+| documentation | 10 | 6 |
 | field-repo | 11 | - |
 | firedac | 7 | 3 |
 | metrics | 8 | - |
@@ -180,7 +180,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 76 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **756** | **166** |
+| **Total** | **757** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -278,7 +278,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 756 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 757 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
@@ -361,6 +361,8 @@ DocInsight comments generated from the index, and drift detection.
 | [bookmarks](bookmarks) | `bookmarks`; `bookmarks-strip`; `bookmarks-restore` |  |
 | [dl:wiki concept blocks](Wiki-Blocks-Authoring) | `wiki`; procedure: `docs\wiki\Wiki-Blocks-Authoring.md` |  |
 | [Doc Comment Stub (symbol)](Doc-Comment-Stub-symbol) | drag-lint > Generate & Export > Doc Comment Stub (symbol)...; `generate-docs` |  |
+| [doc-coverage](doc-coverage) | `doc-coverage` |  |
+| [doc-cref-unresolved: references in doc comments that lead nowhere](doc-cref) | `lint-all` |  |
 | [doc-drift](doc-drift) | `doc-drift` |  |
 | [doc-engine-refresh: engine-written doc text is behind the index](doc-engine-refresh) | `lint-all` |  |
 | [doc-forget](Features) | `doc-forget`; drag-lint > Generate & Export > Forget Documentation Project Tag...; drag-lint > Generate & Export > List Documentation Project Tags |  |
