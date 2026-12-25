@@ -238,7 +238,10 @@ end;
   hand code }
 function BodySpan(const pText, pCode, pClass: string; pMethod: Integer; var pNotes: TOrmFormNotes): TSpan;
 const
-  PAT_FRAME = '(?is)\A\s*(?:var(?:\s*(?:StreamSize|ByteTemp|StreamLen|EnumByte)\s*:\s*(?:integer|byte)\s*;)+)?\s*begin\s*Result\s*:=\s*True\s*;\s*\z';
+  PAT_VARS = '(?is)\A\s*(?:var\b(?:\s*(?:StreamSize|ByteTemp|StreamLen|EnumByte)\s*:\s*(?:integer|byte)\s*;)*)?\s*';
+  PAT_FRAME = PAT_VARS + 'begin\s*Result\s*:=\s*True\s*;\s*\z';
+  { the part of the frame in front of the first line of hand code }
+  PAT_KNOWN = PAT_VARS + '(?:begin\s*(?:Result\s*:=\s*True\s*;\s*)?)?';
 var
   Head, Start, Finish, Last: TMatch;
   Frame, Tail: TSpan;
@@ -261,7 +264,12 @@ begin
   Frame.First:= Result.Behind;
   Frame.Behind:= Result.Behind + Start.Index - 1;
   if not TRegEx.IsMatch(SpanText(pText, Frame), PAT_FRAME) then
+  begin
+    var Known: Integer:= TRegEx.Match(SpanText(pText, Frame), PAT_KNOWN).Length;
+    if Copy(pText, Frame.First + Known, Frame.Behind - Frame.First - Known).Trim <> '' then
+      Inc(Frame.First, Known);
     Refuse(pNotes, Format('%s, in front of region %s in %s', [FirstLine(pText, Frame), METHOD_REGIONS[pMethod], Name]));
+  end;
   Tail.First:= Result.Behind + Finish.Index - 1 + Finish.Length;
   Last:= TRegEx.Match(Copy(pCode, Tail.First, MaxInt), '(?i)\bend\s*;');
   if not Last.Success then
@@ -398,7 +406,9 @@ function OrmPublicText(const pText: string): string;
 begin
   Result:= TRegEx.Replace(pText, '(?im)^[ \t]*\[InjectAttribute\][ \t]*\r?\n', '');
   Result:= Result.Replace('The service on a thread storage; Spring4D injects both.', 'The service on a connection holder.');
-  Result:= Result.Replace('ORM3 keeps one copy (COMMON); a', 'A');
+  { "(COMMON); a per-table unit": the sentence goes on with "a" }
+  Result:= Result.Replace(' ORM3 keeps one copy (COMMON); a', ' A');
+  Result:= Result.Replace(' (a machine rule the owner approved, Q158-ORM; the hash', ' (the hash');
 end;
 
 procedure OrmTestWithoutMStreams(pLines: TStrings);
@@ -483,8 +493,10 @@ begin
     Code:= CodeOnly(ReadSourceFileText(FileName));
     if not TRegEx.IsMatch(Code, '(?i)\b[IT]mc(?:' + string.Join('|', pTables) + ')\b') then
       Continue;
-    for var M: TMatch in TRegEx.Matches(Code, '(?i)(?<!\w)\w+(?:\([^()]*\))?\s*\.\s*(Writer|Reader)\s*\(') do
-      Result:= Result + [Format('%s%s(%d): calls %s(...); a generated class in the binary form has WriteTo / ReadFrom instead',
+    for var M: TMatch in TRegEx.Matches(Code, '(?i)(?<!\w)(function\s+)?\w+(?:\([^()]*\))?\s*\.\s*(?:Writer|Reader)\s*\(') do
+      { with "function" it is the header of the method }
+      if (M.Groups.Count = 1) or not M.Groups[1].Success or (M.Groups[1].Length = 0) then
+        Result:= Result + [Format('%s%s(%d): calls %s(...); a generated class in the binary form has WriteTo / ReadFrom instead',
         [ORM_HAND_CODE_PREFIX, FileName, LineOf(Code, M.Index), M.Value.TrimRight(['(', ' '])])];
   end;
 end;

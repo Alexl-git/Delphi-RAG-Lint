@@ -1022,6 +1022,25 @@ begin
         Result:= Result + [E.Name];
 end;
 
+{ 2.7 ORMBIN27: the names the default table places in a unit of pDrop and pMap in another one: they are that one's, also when the
+  old unit is listed and declares them }
+function MovedNames(pMap: TOrmUnitMap; const pDrop: TArray<string>): TArray<string>;
+var
+  Target: string;
+begin
+  Result:= nil;
+  if pDrop = nil then
+    Exit;
+  var Defaults: TOrmUnitMap:= OrmDefaultUnitMap;
+  try
+    for var Pair: TPair<string, string> in Defaults do
+      if MatchText(Pair.Value, pDrop) and pMap.TryGetValue(Pair.Key, Target) and not MatchText(Target, pDrop) then
+        Result:= Result + [Pair.Key];
+  finally
+    Defaults.Free;
+  end;
+end;
+
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
   out pChanges: TArray<string>; const pAddOnly, pDrop: TArray<string>): string;
 var
@@ -1029,7 +1048,7 @@ var
   Intf, Impl: TUsesSpan;
   ScanIntf, ScanImpl: TNeedScan;
   NewIntf, NewImpl, Keep, IntfChanges, ImplChanges, IntfReport, ImplReport, Notes: TArray<string>;
-  Listed, IntfSometimes: TArray<string>;
+  Listed, IntfSometimes, Moved: TArray<string>;
   Resolver: TOrmUnitResolver;
   MayRemove: Boolean;
   Why: string;
@@ -1157,8 +1176,11 @@ begin
     Exit;
   AllCode:= WithoutUses(Code);
   Listed:= Intf.Units + Impl.Units;
+  Moved:= MovedNames(pMap, pDrop);
   Resolver:= function(const pSymbol: string): string
     begin
+      if MatchText(pSymbol.Replace(ORM_UNITS_QUERY, ''), Moved) then
+        Exit(pMap[pSymbol.Replace(ORM_UNITS_QUERY, '')]);
       if pMap.TryGetValue(pSymbol, Result) and MatchText(Result, Listed) then
         Exit;
       Result:= pResolver(pSymbol);

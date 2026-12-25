@@ -382,9 +382,8 @@ begin
     if not Pipe then
     begin
       PlanPublicUnits(ORM_PUBLIC_SERVICE_UNITS, [pServerDir] + pSearchDirs, L, pSkipped);
-      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pServerDir] + pSearchDirs, L, pSkipped);
-      if pSkipped <> nil then
-        pSkipped.Add('--base-units on: no _CLIENT unit and no Spring4D registration unit: the public base units hold no pipe client');
+      { those of the row classes: gen-orm has written them as a rule }
+      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pServerDir] + pSearchDirs, L, nil);
     end
     else
     begin
@@ -468,6 +467,8 @@ begin
           Exit;
         pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
           [pOptions.CodeDir], pSkipped, pOptions.TimeStampBind, pBinds, pOptions.Form);
+        if (ofoPublicBase in pOptions.Form) and not pOptions.Json then
+          pOut.Add('--base-units on: no _CLIENT unit and no Spring4D registration unit are written; the public base units hold no pipe client');
       end;
     SUB_UPGRADE_HEADERS:
       begin
@@ -630,6 +631,10 @@ begin
   if pOptions.StreamForm = '' then
     pOptions.StreamForm:= GetRepoMeta(pConn, ORM_STREAM_FORM_META_KEY);
   pOptions.Form:= OrmFormOptions(pOptions.StreamForm, pOptions.BaseUnits);
+  { the units of a new project: there is no older form of region 9 to keep, and the current one stores a time stamp without a value
+    as NULL, where the legacy one ends in an error }
+  if ofoPublicBase in pOptions.Form then
+    pOptions.SaveForm:= osfCurrent;
 end;
 
 { 2.7 ORMBIN27: --save writes the two options the run was given; the default values clear the settings. Base units on keep the

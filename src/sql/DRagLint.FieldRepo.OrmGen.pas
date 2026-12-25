@@ -1920,10 +1920,12 @@ const
   BIN_STREAM_UNIT = 'uMicBinaryStream';
   { 2.7 ORMBIN27: the units of the names a data service uses in the binary form }
   STREAM_TYPES_UNIT = 'uMicStreamTypes';
-  FORM_UNITS: array [0 .. 8] of array [0 .. 1] of string = (('NewName', ORM_FIELD_HELPER_UNIT), ('Get1Byte', ORM_FIELD_HELPER_UNIT),
+  FORM_UNITS: array [0 .. 11] of array [0 .. 1] of string = (('NewName', ORM_FIELD_HELPER_UNIT), ('Get1Byte', ORM_FIELD_HELPER_UNIT),
     ('Set1Byte', ORM_FIELD_HELPER_UNIT), ('GetBytes', ORM_FIELD_HELPER_UNIT), ('SetBytes', ORM_FIELD_HELPER_UNIT),
     ('LoadImageField', ORM_FIELD_HELPER_UNIT), ('SaveImageField', ORM_FIELD_HELPER_UNIT),
-    ('TMicStreamResult', STREAM_TYPES_UNIT), ('msfBinary', STREAM_TYPES_UNIT));
+    ('TMicStreamResult', STREAM_TYPES_UNIT), ('msfBinary', STREAM_TYPES_UNIT),
+    ('TMemoryStream', 'System.Classes'), ('TFiler', 'System.Classes'),
+    ('NullBcd', 'Data.FmtBcd'));
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -6717,6 +6719,28 @@ begin
     pLines[I]:= pLines[I].TrimRight;
 end;
 
+{ Without an index some names of the shared base units (the pipe calls) are unknown, and one unknown name keeps every unit of the
+  uses clause. The generated text of the unit tells that they are not from MStreams; what else the unit names stays unknown. }
+procedure KnowBaseUnit(const pText: string; pMap: TOrmUnitMap);
+const
+  OTHER_UNIT = '?'; { some listed unit: no name of a unit, so nothing is added }
+begin
+  var Server: Boolean:= TRegEx.IsMatch(CodeOnly(pText), '(?i)\bunit\s+' + ORM_SERVER_BASE_UNIT + '\s*;');
+  if not Server and not TRegEx.IsMatch(CodeOnly(pText), '(?i)\bunit\s+' + ORM_CLIENT_BASE_UNIT + '\s*;') then
+    Exit;
+  var Lines: TStringList:= TStringList.Create;
+  try
+    if Server then
+      GenerateServerBaseUnit(Lines)
+    else
+      GenerateClientBaseUnit(Lines);
+    for var M: TMatch in TRegEx.Matches(CodeOnly(Lines.Text), '(?i)\b[a-z_]\w*') do
+      pMap.TryAdd(M.Value, OTHER_UNIT);
+  finally
+    Lines.Free;
+  end;
+end;
+
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -6868,6 +6892,8 @@ begin
       end;
       { 2.7 ORMBIN27: the units of the old form go without an index too, on the evidence of the generator's table }
       var Drop: TArray<string>:= if FForm <> [] then ['MStreams', ORM_STREAM_UNIT] else nil;
+      if (Drop <> nil) and (AddOnly <> nil) then
+        KnowBaseUnit(Result, Map);
       Result:= OrmRefreshUses(Result, Resolver, Map, FUsesChanges, AddOnly, Drop);
     finally
       Map.Free;
@@ -6981,6 +7007,8 @@ begin
   Needed:= False;
   for var Change: TOrmFileChange in pPlan do
     Needed:= Needed or ContainsText(Change.NewText, ORM_FIELD_HELPER_UNIT);
+  for var Change: TOrmFileChange in pPlan do
+    Needed:= Needed and not SameText(TPath.GetFileNameWithoutExtension(Change.FileName), ORM_FIELD_HELPER_UNIT);
   if not Needed or (Assigned(pResolver) and (pResolver(ORM_UNIT_QUERY + ORM_FIELD_HELPER_UNIT) <> '')) then
     Exit;
   PlanPublicUnits([ORM_FIELD_HELPER_UNIT], pDirs, pPlan, nil);
@@ -7158,14 +7186,14 @@ var
       OrmListInitializeGaps(ClassUnit, FinalText(ClassUnit), Ident, KnownRegionIds, pSkipped);
   end;
 
-  { 2.7 ORMBIN27: uMicClientDataService has no region; only its stream code changes }
-  procedure ClientBase;
+  { 2.7 ORMBIN27: uMicClientDataService and uMicServerDataService have no region; only the stream code and MStreams change }
+  procedure SharedBase(const pUnit, pDir: string);
   var
     Change: TOrmFileChange;
     Count: Integer;
     Old: string;
   begin
-    var FileName: string:= OrmBaseUnitFile(ORM_CLIENT_BASE_UNIT, [pClientDir, pCodeDir]);
+    var FileName: string:= OrmBaseUnitFile(pUnit, [pDir, pCodeDir]);
     if (FileName = '') or (AllTables = nil) then
       Exit;
     AllFiles:= AllFiles + [FileName];
@@ -7180,7 +7208,7 @@ var
     Change.FormChanges:= Gen.FormChanges;
     for var Note: string in Gen.StreamNotes do
       pSkipped.Add(FileName + ': ' + Note);
-    if Change.FormChanges <> nil then
+    if (Change.FormChanges <> nil) or MatchText('uses -MStreams', Change.UsesChanges) then
       L.Add(Change);
   end;
 
@@ -7223,9 +7251,12 @@ begin
     for var Dir: string in [pCodeDir, pServerDir, pClientDir] do
       HandScan.AddFolder(Dir);
     HandScan.Run(pSkipped);
-    { 2.7 ORMBIN27: the shared client base sends the binary form too; whoever calls Writer / Reader is named }
+    { 2.7 ORMBIN27: the shared base units follow the form too; whoever calls Writer / Reader is named }
     if ofoBinaryServices in pForm then
-      ClientBase;
+    begin
+      SharedBase(ORM_CLIENT_BASE_UNIT, pClientDir);
+      SharedBase(ORM_SERVER_BASE_UNIT, pServerDir);
+    end;
     if ofoBinaryObjects in pForm then
       for var Dir: string in [pCodeDir, pServerDir, pClientDir] do
         pSkipped.AddStrings(OrmStreamCallers(Dir, AllTables, AllFiles));
@@ -7607,8 +7638,6 @@ const
   ORM_DESIGN_PACKAGE = 'dclMicOrm';
   ORM_PACKAGE_EXT = '.dpk';
   ORM_PALETTE_PAGE = 'Micronite';
-  { 2.7 ORMBIN27: the page of a project that takes the public base units }
-  ORM_PUBLIC_PALETTE_PAGE = 'ORM';
   { line-too-long reports a line above 1020 characters: a RegisterComponents line with its marker stays below it }
   ORM_REGISTER_LINE_MAX = 1000;
 
@@ -7677,17 +7706,16 @@ begin
 end;
 
 { v170 REGSPLIT: the RegisterComponents calls of pClasses, as few lines as line-too-long allows, each reviewed once }
-procedure AddRegisterLines(pOut: TStrings; const pPage: string; const pClasses: TArray<string>);
+procedure AddRegisterLines(pOut: TStrings; const pClasses: TArray<string>);
 const
+  CALL_HEAD = '  RegisterComponents(''' + ORM_PALETTE_PAGE + ''', [';
   CALL_TAIL = ']);';
   SEP = ', ';
 var
   Chunk: TList<string>;
   Budget, Used: Integer;
-  CallHead: string;
 begin
-  CallHead:= '  RegisterComponents(''' + pPage + ''', [';
-  Budget:= ORM_REGISTER_LINE_MAX - (Length(PaletteReviewed('x')) - 1) - Length(CallHead) - Length(CALL_TAIL);
+  Budget:= ORM_REGISTER_LINE_MAX - (Length(PaletteReviewed('x')) - 1) - Length(CALL_HEAD) - Length(CALL_TAIL);
   Used:= 0;
   Chunk:= TList<string>.Create;
   try
@@ -7695,7 +7723,7 @@ begin
     begin
       if (Chunk.Count > 0) and (Used + Length(SEP) + Length(C) > Budget) then
       begin
-        pOut.Add(PaletteReviewed(CallHead + string.Join(SEP, Chunk.ToArray) + CALL_TAIL));
+        pOut.Add(PaletteReviewed(CALL_HEAD + string.Join(SEP, Chunk.ToArray) + CALL_TAIL));
         Chunk.Clear;
         Used:= 0;
       end;
@@ -7703,7 +7731,7 @@ begin
       Chunk.Add(C);
     end;
     if Chunk.Count > 0 then
-      pOut.Add(PaletteReviewed(CallHead + string.Join(SEP, Chunk.ToArray) + CALL_TAIL));
+      pOut.Add(PaletteReviewed(CALL_HEAD + string.Join(SEP, Chunk.ToArray) + CALL_TAIL));
   finally
     Chunk.Free;
   end;
@@ -7711,7 +7739,7 @@ end;
 
 { v170 REGSPLIT: uMicOrmRegister -- Register puts every Tmc<T> of pUnits on the palette, except a unit that still
   registers itself (the package contains it, so the IDE calls its own Register; a second registration would raise) }
-procedure GenerateRegisterUnit(const pUnits: TArray<TOrmDesignUnit>; const pPage: string; pOut: TStrings);
+procedure GenerateRegisterUnit(const pUnits: TArray<TOrmDesignUnit>; pOut: TStrings);
 var
   RegClasses, Units: TArray<string>;
 begin
@@ -7732,7 +7760,7 @@ begin
   pOut.Add('');
   pOut.Add('interface');
   pOut.Add('');
-  pOut.Add('/// <summary>Puts every generated ORM component of the folder on the ' + pPage + ' page of the Tool Palette.</summary>');
+  pOut.Add('/// <summary>Puts every generated ORM component of the folder on the ' + ORM_PALETTE_PAGE + ' page of the Tool Palette.</summary>');
   pOut.Add('/// <remarks>Called by the IDE when it loads the design-time package ' + ORM_DESIGN_PACKAGE + '; CLIENT and SERVER never call it.</remarks>');
   pOut.Add('procedure Register;');
   pOut.Add('');
@@ -7748,7 +7776,7 @@ begin
   end;
   pOut.Add('procedure Register;');
   pOut.Add('begin');
-  AddRegisterLines(pOut, pPage, RegClasses);
+  AddRegisterLines(pOut, RegClasses);
   pOut.Add('end;');
   pOut.Add('');
   pOut.Add('end.');
@@ -7756,7 +7784,7 @@ end;
 
 { v170 REGSPLIT: dclMicOrm.dpk -- design-only; contains the registration unit and every ORM unit pair. There is no
   runtime ORM package to require (CLIENT / SERVER link the units statically), so the package holds the units itself }
-procedure GenerateDesignPackage(const pUnits: TArray<TOrmDesignUnit>; const pHelpers: TArray<string>; const pPage: string; pOut: TStrings);
+procedure GenerateDesignPackage(const pUnits: TArray<TOrmDesignUnit>; const pHelpers: TArray<string>; pOut: TStrings);
 var
   Entries: TArray<string>;
 begin
@@ -7776,7 +7804,7 @@ begin
   pOut.Add('  Design time only (owner ruling 2026-12-06): the Tool Palette and a compile check of the ORM units. CLIENT and');
   pOut.Add('  SERVER link the units statically, so no runtime ORM package exists to require: the package contains them. }');
   pOut.Add('');
-  pOut.Add('{$DESCRIPTION ''' + pPage + ' ORM components (design time)''}');
+  pOut.Add('{$DESCRIPTION ''' + ORM_PALETTE_PAGE + ' ORM components (design time)''}');
   pOut.Add('{$DESIGNONLY}');
   pOut.Add('{$IMPLICITBUILD ON}');
   pOut.Add('');
@@ -7798,7 +7826,7 @@ end;
 
 { v170 REGSPLIT: plans uMicOrmRegister.PAS and dclMicOrm.dpk into pCodeDir over the ORM units the folder holds once
   pPlan is applied (a gen-orm run over one table keeps the others registered) }
-procedure PlanDesignTimePair(const pCodeDir: string; pPublic: Boolean; pPlan: TList<TOrmFileChange>);
+procedure PlanDesignTimePair(const pCodeDir: string; pPlan: TList<TOrmFileChange>);
 var
   Units: TArray<TOrmDesignUnit>;
   Text: TStringList;
@@ -7810,19 +7838,8 @@ begin
   for var C: TOrmFileChange in pPlan do
     HelperThere:= HelperThere or SameText(C.FileName, HelperFile);
   var Helpers: TArray<string>:= nil;
-  { 2.7 ORMBIN27: the public base units that lie in the folder belong to the package too }
-  if pPublic then
-    for var BaseUnit: string in ORM_PUBLIC_OBJECT_UNITS do
-    begin
-      var BaseFile: string:= TPath.Combine(pCodeDir, BaseUnit + ORM_FILE_EXT);
-      var BaseThere: Boolean:= TFile.Exists(BaseFile);
-      for var C: TOrmFileChange in pPlan do
-        BaseThere:= BaseThere or SameText(C.FileName, BaseFile);
-      if BaseThere then
-        Helpers:= Helpers + [BaseUnit];
-    end;
   if HelperThere then
-    Helpers:= Helpers + [ORM_STREAM_UNIT];
+    Helpers:= [ORM_STREAM_UNIT];
   { 2.5 ORMENUMTYPED25: the generated enumeration helpers, the same way }
   var EnumHelperFile: string:= TPath.Combine(pCodeDir, ORM_ENUM_HELPER_UNIT + ORM_FILE_EXT);
   var EnumHelperThere: Boolean:= TFile.Exists(EnumHelperFile);
@@ -7832,11 +7849,10 @@ begin
     Helpers:= Helpers + [ORM_ENUM_HELPER_UNIT];
   Text:= TStringList.Create;
   try
-    var Page: string:= if pPublic then ORM_PUBLIC_PALETTE_PAGE else ORM_PALETTE_PAGE;
-    GenerateRegisterUnit(Units, Page, Text);
+    GenerateRegisterUnit(Units, Text);
     pPlan.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_REGISTER_UNIT + ORM_FILE_EXT), Text));
     Text.Clear;
-    GenerateDesignPackage(Units, Helpers, Page, Text);
+    GenerateDesignPackage(Units, Helpers, Text);
     pPlan.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_DESIGN_PACKAGE + ORM_PACKAGE_EXT), Text));
   finally
     Text.Free;
@@ -7901,11 +7917,13 @@ begin
     end;
     if L.Count > 0 then
       PlanEnumHelperUnit(Gen, pCodeDir, L);
-    { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the units register nothing; one design-time unit + package do }
+    { 2.7 ORMBIN27: the base units of the row classes, on request }
     if (L.Count > 0) and (ofoPublicBase in pForm) then
       PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pCodeDir], L, pSkipped);
-    if L.Count > 0 then
-      PlanDesignTimePair(pCodeDir, ofoPublicBase in pForm, L);
+    { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the units register nothing; one design-time unit + package do. 2.7: not with the
+      public base units, a new project has no Tool Palette page for its rows }
+    if (L.Count > 0) and not (ofoPublicBase in pForm) then
+      PlanDesignTimePair(pCodeDir, L);
     Result:= L.ToArray;
   finally
     Pas.Free;
