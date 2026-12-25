@@ -220,8 +220,8 @@
     "version": "2.3.0"
   },
   "features/convrules-editor.md": {
-    "hash": "2378351c1a1e45702e6cefbc4737bf14364283ef74cde6c90fdb33d0126c3da7",
-    "version": "2.3.0"
+    "hash": "de00ef6920cdd81df0e740262d8c267363caebeae98a96301e0d45b8340dca5b",
+    "version": "2.6.0"
   },
   "features/convrules-encoding.md": {
     "hash": "aca89f3dc782750e86dbac963ffa2b92afb0c8ad22227538adf42ea6873adf93",
@@ -352,7 +352,7 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "e598a431d35c8cf478c459ea3ad11fb8d4e3541e27f895ea02265d2fdde9d51d",
+    "hash": "a6baea10a47f9b5c9fddb5d081e3c4ec1b5ecbc5b15b36485a5c82fbf36f6464",
     "version": "2.6.0"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -392,7 +392,7 @@
     "version": "2.5.0"
   },
   "features/drag-lint-chart-panel.md": {
-    "hash": "6ce0b8a1c6bc803679342a04a66d2810dc702b74bb59c313e3ede65a3ed351a3",
+    "hash": "1560e3261bf37d583f28a8f4b9fe6c1a46a775835a454943610f6ec2ae9f8673",
     "version": "2.6.0"
   },
   "features/drag-lint-graph-dockable.md": {
@@ -516,7 +516,7 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "dbc920927ffd603ef3f85e03d42088b11040fbad5474489f4b7a3077749dfe83",
+    "hash": "13d91f822a3fc0d2b039ac69825afb4317d939718dbf5e613f5b77eb79129462",
     "version": "2.6.0"
   },
   "features/fieldrepo-describe.md": {
@@ -696,8 +696,8 @@
     "version": "2.3.0"
   },
   "features/index-build-config.md": {
-    "hash": "23b0703843df86e206a86d8f042da29ec33d7bda2269798e07188438b5d7a63e",
-    "version": "2.5.0"
+    "hash": "0135c841f37d97d4644e9948b3767528fa1d1c573fe55e0b069ba23a77998950",
+    "version": "2.6.0"
   },
   "features/index-db-schema.md": {
     "hash": "1583bf3dd307780689a88eb9dddc480d6e88293dec2f19811e679636d2c936e9",
@@ -976,8 +976,8 @@
     "version": "2.4.0"
   },
   "features/protocol-handler.md": {
-    "hash": "e8ff8f534b3f2a4e5cfc9596ddea7dcc732a0fafc38188c5271c8b63520b4bb1",
-    "version": "2.4.0"
+    "hash": "2585645f698d83af52cab05faf3e0c1f810189d85760e441479434787016cd6e",
+    "version": "2.6.0"
   },
   "features/purge-locals.md": {
     "hash": "f1fbc800da15468faa4514847dfcecfa5d26060c2a724f672c59cf557bf50a58",

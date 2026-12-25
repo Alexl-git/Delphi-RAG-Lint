@@ -54,7 +54,7 @@ function DoDepsReport(const AArgs: TArgs): Integer;
 /// <summary>The name uses-report knows a file by: its base name without the extension, in lower case.</summary>
 /// <param name="APath">The file's path; any number of trailing slashes is ignored.</param>
 /// <returns>'' for an empty path or one that holds slashes only.</returns>
-function UsesReportStem(const APath: string): string;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-25 INT27: a test calls it directly
+function UsesReportStem(const APath: string): string;  // dl:ok unused-public-symbol@6d2c -- REVIEWED 2026-12-25 INT27: a test calls it directly
 
 implementation
 

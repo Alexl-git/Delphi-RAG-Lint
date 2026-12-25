@@ -87,7 +87,7 @@ type
   end;
 
   { One unit's walk; one routine at a time. }
-  TNilWalk = class  // dl:ok high-response -- REVIEWED 2026-12-25 INT27: one walk with one method per kind of node; a split only moves the calls
+  TNilWalk = class  // dl:ok high-response@4dd0 -- REVIEWED 2026-12-25 INT27: one walk with one method per kind of node; a split only moves the calls
   strict private
     FUnit    : TBugShapeUnit;
     FChains  : TClassChain;

@@ -182,7 +182,7 @@ function NormaliseAskQuestion(const pTyped: string; out pId: string): Boolean;
 /// <returns>'no index covers FILE (resolve-dbs --in, exit N) -- ' and the remedy: register-project --apply, then the index
 /// command it prints; for a registered project --project.</returns>
 /// <remarks>The IDE plugin recognises the text before ' -- ' (ReportText.UnindexedFileOf) and offers the remedy itself.</remarks>
-function UnindexedFileMessage(const pFile: string; pExit: Integer): string;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-25 INT27: the tests of the plugin compare against this text
+function UnindexedFileMessage(const pFile: string; pExit: Integer): string;  // dl:ok unused-public-symbol@7240 -- REVIEWED 2026-12-25 INT27: the tests of the plugin compare against this text
 
 /// <summary>The question and its explicit arguments, as the answer's COMMAND line names them.</summary>
 /// <param name="pArgs">The parsed arguments; Question must already be normalised.</param>
