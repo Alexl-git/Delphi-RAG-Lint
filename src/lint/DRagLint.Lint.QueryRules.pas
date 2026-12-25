@@ -949,6 +949,7 @@ uses
   , DRagLint.Storage.SQLite { TSQLiteSymbolStore -- the connection behind ISymbolStore }
   , DRagLint.Lint.RefTypeRules { TExprTypeReader -- ancestry for the class oracle }
   , DRagLint.Lint.QueryShapes { the structural questions behind EvalShape }
+  , DRagLint.Analysis.UnitNames { reads-storage? }
   , System.Diagnostics       { TStopwatch -- the per-rule .scm timing below }
   , System.Threading        { TParallel.For -- the loader compiles the .scm queries in parallel }
   , System.StrUtils        { IndexText -- capture-name lookup for sidecar fixes }
@@ -1718,7 +1719,7 @@ begin
         if AtOp and (Step.&type = TSQueryPredicateStepTypeString) then
         begin
           Op:= AQuery.StringValueForID(Step.value_id);
-          if IndexStr(Op, KNOWN_PREDICATES) < 0 then Exit(Op);
+          if (IndexStr(Op, KNOWN_PREDICATES) < 0) and (Op <> PREDICATE_READS_STORAGE) then Exit(Op);
         end;
         AtOp:= False;
       end;
@@ -3429,6 +3430,17 @@ begin
   Result:= not Harmless;
 end;
 
+{ (#reads-storage? @cap) / (#reads-storage? @cap "no-float") -- 2.7 RULEFIX27, see DRagLint.Analysis.UnitNames.ReadsStorage.
+  Malformed arguments pass, like every predicate here. }
+function EvalReadsStorage(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>): Boolean;
+const
+  CAP_ARG = 1;
+  OPT_ARG = 2;
+begin
+  if (Length(AArgs) <= CAP_ARG) or not AArgs[CAP_ARG].IsCapture then Exit(True);
+  Result:= ReadsStorage(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource, Length(AArgs) > OPT_ARG);
+end;
+
 // Evaluate one predicate. Returns True if it passes.
 function EvalPredicate(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;  // dl:ok too-many-exit-points@cb39, cyclomatic-complexity@03d6, cognitive-complexity@80f6 -- REVIEWED 2026-11-21 SLZ-S05: measured 84 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +2 predicates (not-declared-type?, not-declared-var?); still one exit per predicate; REVIEWED 2026-12-18 DFMROUTE: +1 predicate (value-match?), measured 27 exits / 60 / 87, one guard-free dispatch line, the work is in EvalValueMatch; REVIEWED 2026-12-24 FPFIX26-2: +1 dispatch line for the five shape predicates, the work is in EvalShape; REVIEWED 2026-12-24 INT26: with not-in-receiver-text? beside them, measured 31 / 66 / 93
   ACache: TDeclScopeCache): Boolean;
@@ -3544,6 +3556,7 @@ begin
     Exit(EvalOracleVia(AMatch, ASource, AArgs, ACache, Op = 'not-oracle-via?'));
   if Op = 'not-metaclass-receiver?' then
     Exit(EvalNotMetaclassReceiver(AMatch, ASource, AArgs, ACache));
+  if Op = PREDICATE_READS_STORAGE then Exit(EvalReadsStorage(AMatch, ASource, AArgs));
   if Op = 'not-declared-var?' then
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
   if Op = 'value-match?' then

@@ -13,6 +13,8 @@ interface
 
 uses
   System.SysUtils
+  , System.Generics.Collections
+  , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
@@ -127,6 +129,54 @@ function CheckWarningsRestored(const AFilePath: string; const ABytes: TBytes): T
 /// </remarks>
 function CheckHomoglyphs(const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
 
+/// <summary>Text without line breaks and repeated blanks, for a message or a comparison of two spellings.</summary>
+/// <param name="AText">Source text.</param>
+/// <returns>The squashed text.</returns>
+function Squash(const AText: string): string;
+
+/// <summary>Node type of an expression's operator.</summary>
+/// <param name="ANode">A binary or unary expression.</param>
+/// <returns>'kAnd', 'kEq', ..; '' when it has none.</returns>
+function OpOf(const ANode: TTSNode): string;
+
+/// <summary>True when both nodes are the same piece of source.</summary>
+/// <param name="A">First node.</param>
+/// <param name="B">Second node.</param>
+/// <returns>False when one is null.</returns>
+function SameNode(const A, B: TTSNode): Boolean;
+
+/// <summary>A finding that covers one node.</summary>
+/// <param name="AFile">The unit.</param>
+/// <param name="ARule">Rule id.</param>
+/// <param name="ASeverity">'warning', 'hint', ..</param>
+/// <param name="AMessage">The message.</param>
+/// <param name="ANode">The node to mark.</param>
+/// <returns>The finding with character columns.</returns>
+function NodeFinding(const AFile, ARule, ASeverity, AMessage: string; const ANode: TTSNode): TLintFinding;
+
+/// <summary>Adds the operands of a chain of one operator to a list, left to right.</summary>
+/// <param name="ANode">Root of the chain.</param>
+/// <param name="AOp">'kAnd' or 'kOr'.</param>
+/// <param name="AList">Receives the operands; brackets are not opened.</param>
+procedure Flatten(const ANode: TTSNode; const AOp: string; AList: TList<TTSNode>);
+
+/// <summary>True when the parent of a chain node is not part of the same chain.</summary>
+/// <param name="ANode">An and / or expression.</param>
+/// <returns>True for the outermost node.</returns>
+function IsChainRoot(const ANode: TTSNode): Boolean;
+
+/// <summary>Value of a number literal, with its sign.</summary>
+/// <param name="ANode">Any expression.</param>
+/// <param name="ASrc">Source bytes.</param>
+/// <param name="AValue">Out: the value.</param>
+/// <returns>False when ANode is not a plain number.</returns>
+function LiteralValue(const ANode: TTSNode; const ASrc: TBytes; out AValue: Double): Boolean;
+
+/// <summary>The comparison operator seen from the other side: kLt becomes kGt.</summary>
+/// <param name="AOp">Operator node type.</param>
+/// <returns>AOp itself for = and &lt;&gt;.</returns>
+function Flip(const AOp: string): string;
+
 implementation
 
 uses
@@ -134,9 +184,7 @@ uses
   , System.Types
   , System.Character
   , System.StrUtils
-  , System.Generics.Collections
   , System.RegularExpressions
-  , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   ;
 

@@ -328,6 +328,9 @@
         <DCCReference Include="..\analysis\DRagLint.Analysis.PointerReach.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.PurityStage.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Flow.Lattices.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.StructWalk.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.UnitNames.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.FreedUse.pas"/>
         <DCCReference Include="..\analysis\DRagLint.Analysis.Liveness.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractMethod.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ChangeSignature.pas"/>
@@ -435,6 +438,7 @@
         <DCCReference Include="..\lint\v154\DRagLint.V154.DFM.Support.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.DFM.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.EXPR.Support.pas"/>
+        <DCCReference Include="..\lint\v154\DRagLint.V154.EXPR.Decided.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.EXPR.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.FLOW.Support.pas"/>
         <DCCReference Include="..\lint\v154\DRagLint.V154.FLOW.pas"/>

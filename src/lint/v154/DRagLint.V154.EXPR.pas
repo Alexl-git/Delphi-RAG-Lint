@@ -116,7 +116,8 @@ type
 implementation
 
 uses
-  DRagLint.V154.EXPR.Support  // dl:ok uses-global-census@b1e4 -- REVIEWED 2026-11-24 INT-W2: the Support unit of the lane holds the rule ids; the pair travels together
+  DRagLint.V154.EXPR.Decided
+  , DRagLint.V154.EXPR.Support  // dl:ok uses-global-census@b1e4 -- REVIEWED 2026-11-24 INT-W2: the Support unit of the lane holds the rule ids; the pair travels together
   ;
 
 class procedure TV154EXPRRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -131,7 +132,16 @@ end;
 
 class function TV154EXPRRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 begin
-  Result:= CheckLogicalChains(ACtx) + CheckBooleanPrecedence(ACtx) + CheckFunctionNameReads(ACtx);
+  Result:= CheckLogicalChains(ACtx);
+  { a condition both checks judge is reported once }
+  for var F: TLintFinding in CheckDecidedConditions(ACtx) do
+  begin
+    var Known: Boolean:= False;
+    for var Old: TLintFinding in Result do
+      Known:= Known or ((Old.RuleId = F.RuleId) and (Old.StartLine = F.StartLine) and (Old.StartCol = F.StartCol));
+    if not Known then Result:= Result + [F];
+  end;
+  Result:= Result + CheckBooleanPrecedence(ACtx) + CheckFunctionNameReads(ACtx);
 end;
 
 class function TV154EXPRRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@9646 -- REVIEWED 2026-11-24 v154 EXPR: fixed TV151 frame hook signature; the lane has no check here
