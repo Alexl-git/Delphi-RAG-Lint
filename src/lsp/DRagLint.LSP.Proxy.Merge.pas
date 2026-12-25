@@ -2274,26 +2274,6 @@ begin
   inherited Destroy;
 end;
 
-procedure TProxyMergeEngine.SendUnreadFiles;
-const
-  TYPE_WARNING = 2;
-begin
-  for var Line: string in EndRequestWatch do
-  begin
-    MergeErrLine('drag-lint lsp --proxy: ' + Line);
-    if not Assigned(FClientWriter) then Continue;
-    var Note: TJSONObject:= TJSONObject.Create;
-    try
-      Note.AddPair('jsonrpc', '2.0');
-      Note.AddPair('method', 'window/showMessage');
-      Note.AddPair('params', TJSONObject.Create.AddPair('type', TJSONNumber.Create(TYPE_WARNING)).AddPair('message', 'drag-lint: ' + Line));
-      FClientWriter(BuildFrame(TEncoding.UTF8.GetBytes(Note.ToJSON)));
-    finally
-      Note.Free;
-    end;
-  end;
-end;
-
 procedure TProxyMergeEngine.WorkerLoop;
 var
   Work: TProc;
@@ -2323,6 +2303,26 @@ begin
       end;
       SendUnreadFiles;
       Work:= nil;  // dl:ok overwrite-before-read@f29e -- releases the job closure (and what it captured) before blocking for the next job
+    end;
+  end;
+end;
+
+procedure TProxyMergeEngine.SendUnreadFiles;
+const
+  TYPE_WARNING = 2;
+begin
+  for var Line: string in EndRequestWatch do
+  begin
+    MergeErrLine('drag-lint lsp --proxy: ' + Line);
+    if not Assigned(FClientWriter) then Continue;
+    var Note: TJSONObject:= TJSONObject.Create;
+    try
+      Note.AddPair('jsonrpc', '2.0');
+      Note.AddPair('method', 'window/showMessage');
+      Note.AddPair('params', TJSONObject.Create.AddPair('type', TJSONNumber.Create(TYPE_WARNING)).AddPair('message', 'drag-lint: ' + Line));
+      FClientWriter(BuildFrame(TEncoding.UTF8.GetBytes(Note.ToJSON)));
+    finally
+      Note.Free;
     end;
   end;
 end;

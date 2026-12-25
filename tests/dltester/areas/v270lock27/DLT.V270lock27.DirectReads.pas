@@ -57,11 +57,11 @@ function DirectReads(const pText: string): TArray<Integer>;
 begin
   Result:= nil;
   if not (pText.Contains('ReadAll') or pText.Contains('LoadFromFile')) then Exit;
+  var LRead: TRegEx:= TRegEx.Create('\bTFile\s*\.\s*ReadAll(Text|Lines|Bytes)\b|\.\s*LoadFromFile\b', [roIgnoreCase]);
+  var LClassMethod: TRegEx:= TRegEx.Create('\bT[A-Z]\w*\s*\.\s*LoadFromFile\b');
   var LLines: TArray<string>:= CodeOnly(pText).Split([#10]);
   for var K: Integer:= 0 to High(LLines) do
-    if TRegEx.IsMatch(LLines[K], '\bTFile\s*\.\s*ReadAll(Text|Lines|Bytes)\b|\.\s*LoadFromFile\b', [roIgnoreCase])
-      and not TRegEx.IsMatch(LLines[K], '\bT[A-Z]\w*\s*\.\s*LoadFromFile\b') then
-      Result:= Result + [K + 1];
+    if LRead.IsMatch(LLines[K]) and not LClassMethod.IsMatch(LLines[K]) then Result:= Result + [K + 1];
 end;
 
 { How many direct reads one line of code has. }

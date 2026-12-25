@@ -173,7 +173,7 @@ begin
   var Root: TJSONObject:= nil;
   try
     Root:= ReadRoot(pPath);
-  except
+  except  // dl:ok try-except-swallowed@7571 -- REVIEWED 2026-12-25 LOCK27: the page opens with the defaults; saving reads again and raises
     on ESettingsUnreadable do Exit; { the page opens with the defaults, as for a malformed file }
   end;
   try

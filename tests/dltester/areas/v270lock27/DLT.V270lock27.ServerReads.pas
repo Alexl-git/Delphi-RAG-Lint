@@ -21,10 +21,8 @@ type
     FDir : string;
     FDb  : string;
     FUnit: string;
-    function StartLsp(const pExtra: array of string): TT4fPipe;
-    function Ask(pPipe: TT4fPipe; pId: Integer; const pMethod, pParams: string; out pMessages, pDiagnostics: string): TJSONObject;
-    function CallTool(pPipe: TT4fPipe; const pName, pArgs: string): string;
     function DocParams: string;
+    function StartLsp(const pExtra: array of string): TT4fPipe;
   public
     /// <summary>Writes and indexes the unit.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -55,9 +53,9 @@ type
 implementation
 
 uses
-  System.SysUtils,
   System.Classes,
   System.IOUtils,
+  System.SysUtils,
   DLT.Engine,
   DLT.LspProxy,
   DLT.Paths,
@@ -79,6 +77,37 @@ const
     'unit UOne;'#13#10'interface'#13#10'function AddUp(pA, pB: Integer): Integer;'#13#10'implementation'#13#10 +
     'function AddUp(pA, pB: Integer): Integer;'#13#10'var X: Integer;'#13#10'begin'#13#10 +
     '  X := pA;'#13#10'  X := X;'#13#10'  Result := X + pB;'#13#10'end;'#13#10'end.'#13#10;
+
+{ Sends one request and returns its reply; what came before it is collected. }
+function Ask(pPipe: TT4fPipe; pId: Integer; const pMethod, pParams: string; out pMessages, pDiagnostics: string): TJSONObject;
+begin
+  pMessages:= '';
+  pDiagnostics:= '';
+  pPipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(pId, pMethod, pParams)));
+  repeat
+    Result:= pPipe.ReadFrame(REPLY_MS);
+    Assert.IsNotNull(Result, pMethod + ': no reply; stderr: ' + pPipe.StdErr);
+    if Result.GetValue<Integer>('id', -1) = pId then Exit;
+    var LMethod: string:= Result.GetValue<string>('method', '');
+    if LMethod = 'window/showMessage' then pMessages:= pMessages + Result.GetValue<string>('params.message', '') + #10;
+    if LMethod = 'textDocument/publishDiagnostics' then pDiagnostics:= pDiagnostics + Result.ToJSON + #10;
+    Result.Free;
+  until False;
+end;
+
+function TDLV270ServerReadsTest.DocParams: string;
+begin
+  Result:= '{"textDocument":{"uri":' + TT4fRpc.JStr(TT4fRpc.FileUri(FUnit)) + '}}';
+end;
+
+function TDLV270ServerReadsTest.StartLsp(const pExtra: array of string): TT4fPipe;
+begin
+  var LArgs: TArray<string>:= ['lsp', '--db', FDb];
+  for var LA: string in pExtra do LArgs:= LArgs + [LA];
+  Result:= TT4fPipe.Create(TDLPaths.EngineExe, LArgs, FDir);
+  var LMessages, LDiags: string;
+  Ask(Result, 1, 'initialize', '{"processId":null,"rootUri":null,"capabilities":{}}', LMessages, LDiags).Free;
+end;
 
 procedure TDLV270ServerReadsTest.SetupFixture;
 begin
@@ -109,37 +138,6 @@ begin
     LFree.WaitFor;
     LFree.Free;
   end;
-end;
-
-function TDLV270ServerReadsTest.DocParams: string;
-begin
-  Result:= '{"textDocument":{"uri":' + TT4fRpc.JStr(TT4fRpc.FileUri(FUnit)) + '}}';
-end;
-
-function TDLV270ServerReadsTest.StartLsp(const pExtra: array of string): TT4fPipe;
-begin
-  var LArgs: TArray<string>:= ['lsp', '--db', FDb];
-  for var LA: string in pExtra do LArgs:= LArgs + [LA];
-  Result:= TT4fPipe.Create(TDLPaths.EngineExe, LArgs, FDir);
-  var LMessages, LDiags: string;
-  Ask(Result, 1, 'initialize', '{"processId":null,"rootUri":null,"capabilities":{}}', LMessages, LDiags).Free;
-end;
-
-{ Sends one request and returns its reply; what came before it is collected. }
-function TDLV270ServerReadsTest.Ask(pPipe: TT4fPipe; pId: Integer; const pMethod, pParams: string; out pMessages, pDiagnostics: string): TJSONObject;
-begin
-  pMessages:= '';
-  pDiagnostics:= '';
-  pPipe.Send(TT4fRpc.Frame(TT4fRpc.Msg(pId, pMethod, pParams)));
-  repeat
-    Result:= pPipe.ReadFrame(REPLY_MS);
-    Assert.IsNotNull(Result, pMethod + ': no reply; stderr: ' + pPipe.StdErr);
-    if Result.GetValue<Integer>('id', -1) = pId then Exit;
-    var LMethod: string:= Result.GetValue<string>('method', '');
-    if LMethod = 'window/showMessage' then pMessages:= pMessages + Result.GetValue<string>('params.message', '') + #10;
-    if LMethod = 'textDocument/publishDiagnostics' then pDiagnostics:= pDiagnostics + Result.ToJSON + #10;
-    Result.Free;
-  until False;
 end;
 
 { How often pPart occurs in pText. }
@@ -284,7 +282,7 @@ begin
 end;
 
 { The answer line of one tools/call. }
-function TDLV270ServerReadsTest.CallTool(pPipe: TT4fPipe; const pName, pArgs: string): string;
+function CallTool(pPipe: TT4fPipe; const pName, pArgs: string): string;
 begin
   pPipe.SendLine('{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"' + pName + '","arguments":' + pArgs + '}}');
   Assert.IsTrue(pPipe.ReadLine(REPLY_MS, Result), pName + ': no answer; stderr: ' + pPipe.StdErr);

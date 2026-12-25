@@ -793,11 +793,11 @@ var
 begin
   { start from existing file, or a fresh object }
   Root:= nil;
-  RootVal:= nil;  // dl:ok overwrite-before-read@3b95 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  RootVal:= nil;
   if TFile.Exists(APath) then
   begin
     var ExistText: string:= TSourceFile.ReadSettings(APath); { 2.7 LOCK27: as in SaveToFile }
-    try RootVal:= TJSONObject.ParseJSONValue(ExistText); except RootVal:= nil; end;  // dl:ok bare-except@c8a2 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    try RootVal:= TJSONObject.ParseJSONValue(ExistText); except RootVal:= nil; end;  // dl:ok bare-except@8d1b -- REVIEWED 2026-12-25 LOCK27: malformed text only; an unreadable file raised one line above
     if RootVal is TJSONObject then Root:= RootVal as TJSONObject
     else begin RootVal.Free;
     RootVal:= nil; end;  // dl:ok overwrite-before-read@2c0a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)

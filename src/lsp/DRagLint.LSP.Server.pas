@@ -8200,7 +8200,8 @@ begin
         on E: ESourceUnreadable do { a source an edit needs, or a settings file; the message below names it }
         begin
           NoteRequestError(E);
-          if Msg.GetValue('id') <> nil then SendError(Msg.GetValue('id'), LSP_ERR_INTERNAL, E.Message);
+          var FailedId: TJSONValue:= Msg.GetValue('id');
+          if Assigned(FailedId) then SendError(FailedId, LSP_ERR_INTERNAL, E.Message);
         end;
       end;
     finally

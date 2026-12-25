@@ -29782,7 +29782,7 @@ begin
       ImplLine:= MaxInt;
       if TFile.Exists(Path) then
       begin
-        try TSourceFile.LoadLines(Lines, Path); except Continue; end;  // dl:ok bare-except@85fe, try-except-swallowed@85fe -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+        try TSourceFile.LoadLines(Lines, Path); except Continue; end;  // dl:ok bare-except@75aa, try-except-swallowed@75aa -- REVIEWED 2026-12-25 LOCK27: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         for i:= 0 to Lines.Count - 1 do
           if SameText(Trim(Lines[i]), 'implementation') then begin ImplLine:= i + 1; Break; end;
       end;

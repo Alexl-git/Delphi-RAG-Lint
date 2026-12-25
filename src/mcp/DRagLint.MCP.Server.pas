@@ -1736,7 +1736,8 @@ procedure TMCPServer.HandleToolsCall(const AId: TJSONValue; const AParams: TJSON
 begin
   FCallNote      := '';
   FLastStoreError:= '';
-  var CallName: string:= if (AParams <> nil) and (AParams.GetValue('name') <> nil) then AParams.GetValue('name').Value else '';
+  var CallName: string:= '';
+  if Assigned(AParams) then CallName:= AParams.GetValue<string>('name', '');
   BeginRequestWatch(StartsText('find_', CallName) or MatchText(CallName, SKIPPING_TOOLS)); { 2.7 LOCK27 }
   { AN EXCEPTION IN ONE TOOL IS THAT CALL'S ANSWER, NOT THE SERVER'S END (Gitea
     #33). There was no except anywhere in this unit: an exception left Run,

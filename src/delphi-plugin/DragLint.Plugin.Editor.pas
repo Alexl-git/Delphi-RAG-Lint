@@ -1469,7 +1469,7 @@ begin
     { Nothing typed since the last save -> disk is already correct, so say
       nothing and let the server keep reading the file. }
     BufBytes:= TEncoding.ANSI.GetBytes(BufText);
-    try DiskBytes:= TSourceFile.ReadAllBytes(FilePath); except SetLength(DiskBytes, 0); end;
+    try DiskBytes:= TSourceFile.ReadAllBytes(FilePath); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@6953, try-except-swallowed@6953, nested-try-except@6953 -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
     if (Length(BufBytes) = Length(DiskBytes)) and
        ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Exit;
 
@@ -3280,7 +3280,7 @@ begin
         BufText:= ReadSourceEditorText(Src);
         if BufText = '' then Continue;          // unreadable buffer -- assume clean
         BufBytes:= TEncoding.ANSI.GetBytes(BufText);
-        try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;
+        try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce, try-except-swallowed@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
         if (Length(BufBytes) = Length(DiskBytes)) and
            ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
         Members[LowerCase(Path)]:= True;
@@ -4089,7 +4089,7 @@ begin
         if BufText = '' then Continue;
         BufBytes:= TEncoding.ANSI.GetBytes(BufText);
         { skip if this .pas buffer equals disk (e.g. only the form/.dfm changed) }
-        try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;
+        try DiskBytes:= TSourceFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;  // dl:ok bare-except@d2ce, try-except-swallowed@d2ce -- REVIEWED 2026-12-25 LOCK27: without the bytes on disk the buffer counts as changed
         if (Length(BufBytes) = Length(DiskBytes)) and ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
         Overlays.AddPas(Path, BufBytes);
       end; // for

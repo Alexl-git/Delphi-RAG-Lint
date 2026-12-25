@@ -477,7 +477,7 @@ uses
   , DRagLint.Lint.QueryRules { TQueryTypeOracleScope -- the .scm rules' type oracle (O2) }
   , DRagLint.Lint.HouseStyle { THouseStyleFilter: house-style params on the IDE path (2.4 HOUSEPROFB24) }
   , DRagLint.Core.Encoding  { TSourceFile.Report }
-  , DRagLint.Core.Notices   { NOTICE_UNREADABLE_FILES }
+  , DRagLint.Core.Notices   { NOTICE_UNREADABLE_FILES }  // dl:ok uses-global-census@9a74 -- REVIEWED 2026-12-25 LOCK27: the ids of that unit are its interface
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
   , DRagLint.Lint.RuleCatalog  { BUILTIN_RULES_OFF_BY_DEFAULT -- the CLI's default-off set }
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
