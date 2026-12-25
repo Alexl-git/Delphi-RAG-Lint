@@ -18,7 +18,7 @@ function IsBinaryForm(const ABytes: TBytes): Boolean;
 /// <summary>Converts a binary form to the text Delphi itself writes for it (View as Text).</summary>
 /// <param name="ABytes">All bytes of the file.</param>
 /// <param name="AText">The text as bytes, #13#10 line ends; nil when the result is False.</param>
-/// <param name="AError">Why the form cannot be read (a file cut short, damaged data); '' when the result is True.</param>
+/// <param name="AError">Why the form cannot be read (a file cut short, damaged data), one line; '' when the result is True.</param>
 /// <returns>False when the bytes are no binary form or cannot be read to the end. A part is never returned.</returns>
 /// <remarks>The conversion is ObjectBinaryToText of the RTL. No exception leaves the routine. Line numbers of the text are
 /// those the IDE shows after View as Text; the file itself has no lines. A 64-bit program reads the ten-byte numbers of the
@@ -63,6 +63,16 @@ begin
   Result:= HasMark(ABytes, 0, RESOURCE_MARK) or HasMark(ABytes, 0, STREAM_MARK);
 end;
 
+{ The RTL puts the property name it stopped at into its message; in a damaged file that name is any bytes. }
+function OneReadableLine(const AMessage: string): string;
+const
+  LIMIT = 200;
+begin
+  Result:= Copy(AMessage, 1, LIMIT);
+  for var I: Integer:= 1 to Length(Result) do
+    if (Result[I] < ' ') or ((Result[I] >= #127) and (Result[I] <= #159)) or (Result[I] = #$FFFD) then Result[I]:= '?';
+end;
+
 function BinaryFormToText(const ABytes: TBytes; out AText: TBytes; out AError: string): Boolean;
 begin
   Result:= False;
@@ -84,7 +94,7 @@ begin
       Result:= True;
     except
       { damaged data: a stream error, a conversion error, a string length no memory can hold }
-      on E: Exception do AError:= E.Message;
+      on E: Exception do AError:= OneReadableLine(E.Message);
     end;
   finally
     Target.Free;
