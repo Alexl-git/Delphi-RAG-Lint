@@ -1030,7 +1030,7 @@ begin
   end;
 end;
 
-{ `X = nil` as `Assigned(X)`: X is a variable or a property, and its type is no routine type, whose bare name would call it }
+{ `X = nil` as `Assigned(X)`: X is a variable, a field, a parameter or an array element (Assigned takes no function result: E2036), and its type is no routine type, whose bare name would call it }
 function NilTestIsAssigned(var AProof: TProof; const AFinding: TLintFinding): Boolean;
 var
   X   : TTSNode    ;
@@ -1039,7 +1039,7 @@ var
 begin
   X:= SpanNode(AProof, AFinding, 'exprBinary').ChildByField('lhs');
   if X.IsNull then Exit(False);
-  Result:= if X.NodeType = 'exprSubscript' then AProof.Storage(X, Ty) else Declared(AProof, X, Ty, Kind) and (Kind not in ROUTINE_KINDS);
+  Result:= if X.NodeType = 'exprSubscript' then AProof.Storage(X, Ty) else Declared(AProof, X, Ty, Kind) and (Kind in VARIABLE_KINDS);
   Result:= Result and MatchStr(BaseOf(AProof, Ty), NIL_TYPES);
 end;
 

@@ -50,7 +50,7 @@ A batch writes a rewrite only where the old and the new code give the same resul
 |---|---|---|
 | `boolean-comparison-true`, `empty-conditional`, `collapsible-if`, `boolean-assign-if`, `boolean-result-returned-directly` | the conditions are Boolean | a Variant holding 5 is not `= True` but `if V` runs; `and` over Variants reads both sides, as it does under `{$B+}` |
 | `ifthen-both-branches` (two equal arms) | the condition runs no code and cannot raise, the arm is a variable | the condition and the second arm are no longer read |
-| `nil-comparison` | the operand is a variable, field or property of a class, interface, pointer or array type | `F = nil` on a function variable calls the function, `Assigned(F)` does not |
+| `nil-comparison` | the operand is a variable, field, parameter or array element of a class, interface, pointer or array type | `Assigned` takes no function result (E2036), and a property may run a getter; `F = nil` on a function variable calls the function, `Assigned(F)` does not |
 | `redundant-assigned-free` | a variable of a class that inherits `Free` from TObject | an own `Free` need not test nil |
 | `nonminimal-bool` | no operand can be a Variant | `NullEqualityRule` can make `=` and `<>` both False |
 | `manual-inrange` | whole-number variables and literals only | InRange rounds a Single to a Double and calls a function bound once |
