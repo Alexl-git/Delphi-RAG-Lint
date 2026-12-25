@@ -1,0 +1,39 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLDocCoverageTest.BaselineFailsOnNewOnly
+TDLDocCoverageTest.CountsPerUnitAndInTotal
+TDLDocCoverageTest.FailUnder
+TDLDocCoverageTest.ForeignUnitsAreNotCounted
+TDLDocCoverageTest.MissingListsNames
+TDLDocCoverageTest.OneUnit
+TDLDocCoverageTest.Refusals
+TDLDocCoverageTest.RevisionFailsOnNewOnly
+TDLDocCrefTest.LintOfOneFile
+TDLDocCrefTest.MessageNamesTheReplacement
+@TDLDocCrefTest.Notation
+	.a sentence
+	.empty
+	.help topic
+	.nested type parameters
+	.plain
+	.prefix and parameters
+	.type parameter count
+	.unit mark
+TDLDocCrefTest.ProjectIndexAlone
+TDLDocCrefTest.WithLibraryIndex
+TDLInheritedDocTest.HoverNamesTheBase
+TDLInheritedDocTest.McpNamesTheBase
+TDLInheritedDocTest.OwnTextWins
+TDLInheritedDocTest.SiteShowsTheBaseText
+TDLInheritedDocTest.SiteShowsTheInterfaceText
+TDLSiteExamplesTest.AmbiguousCallIsNoExample
+TDLSiteExamplesTest.ChangedFileIsNotShown
+TDLSiteExamplesTest.NoneWithoutACaller
+TDLSiteExamplesTest.ShowsWholeStatements
+TDLSiteSourcePagesTest.ChangedUnitHasNoPage
+TDLSiteSourcePagesTest.ForeignFolderIsRefused
+TDLSiteSourcePagesTest.MemberLinksToItsLine
+TDLSiteSourcePagesTest.NamesAreLinked
+TDLSiteSourcePagesTest.NothingWithoutTheFlag
+TDLSiteSourcePagesTest.SecondRunAndRemoval
+TDLSiteSourcePagesTest.TextIsHighlighted

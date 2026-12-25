@@ -162,7 +162,7 @@
 	.alias groups read from the parser (else the two-way check below is vacuous)
 	.alias table == the parser's alias groups (two-way)
 	.alias table present
-	.cross-verb flag set is exactly the pinned set (--db --dir --in --platform --project --target-compiler)
+	.cross-verb flag set is exactly the pinned set (--config --db --dir --in --platform --project --target-compiler)
 	.engine exe present
 	.every alias is listed once in the --help "Flag aliases:" section, under its canonical flag
 	.flags that bind no TArgs field are named, not dropped

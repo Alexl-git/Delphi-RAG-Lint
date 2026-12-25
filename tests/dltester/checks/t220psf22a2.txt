@@ -25,6 +25,7 @@
 	.exceptionfacts.test.js
 	.explorer.test.js
 	.graphpage.test.js
+	.installedengine.test.js
 	.plannedstop.test.js
 	.projectsettings.test.js
 	.restartguard.test.js

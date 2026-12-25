@@ -1,0 +1,21 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV270OrmBinSample.BytesAreThoseOfBothForms
+TDLV270OrmBinSample.ChangedBaseUnitIsKept
+TDLV270OrmBinSample.CompilesForWin32
+TDLV270OrmBinSample.NothingInternal
+TDLV270OrmBinSample.ProgramSavesAndLoads
+TDLV270OrmBinSample.SecondRunChangesNothing
+TDLV270OrmBinUpdate.BaseThatDoesNotFit
+TDLV270OrmBinUpdate.CallersAreNamed
+TDLV270OrmBinUpdate.DataServicesCompile
+TDLV270OrmBinUpdate.DefaultHasBothForms
+TDLV270OrmBinUpdate.HandCodeBesideRegion
+TDLV270OrmBinUpdate.HandCodeInClient
+TDLV270OrmBinUpdate.HandLineInRegion
+TDLV270OrmBinUpdate.ServicesOnly
+TDLV270OrmBinUpdate.SettingIsSaved
+TDLV270OrmBinUpdate.TestsWithoutMStreams
+TDLV270OrmBinUpdate.UpdateEqualsNew
+TDLV270OrmBinUpdate.WithAnIndex
+TDLV270OrmBinUpdate.WrongValuesAreRefused
