@@ -657,6 +657,8 @@ uses
   DLT.V240previewjson24.Preview in 'areas\v240previewjson24\DLT.V240previewjson24.Preview.pas',
   DLT.Area.V240stdoutjson24 in 'areas\v240stdoutjson24\DLT.Area.V240stdoutjson24.pas',
   DLT.V240stdoutjson24.Stdout in 'areas\v240stdoutjson24\DLT.V240stdoutjson24.Stdout.pas',
+  DLT.Area.V280json28 in 'areas\v280json28\DLT.Area.V280json28.pas',
+  DLT.V280json28.Stdout in 'areas\v280json28\DLT.V280json28.Stdout.pas',
   DLT.Area.V240idxflags24 in 'areas\v240idxflags24\DLT.Area.V240idxflags24.pas',
   DLT.V240idxflags24.IndexFlags in 'areas\v240idxflags24\DLT.V240idxflags24.IndexFlags.pas',
   DRagLint.UI.Theme in '..\..\src\common\DRagLint.UI.Theme.pas',

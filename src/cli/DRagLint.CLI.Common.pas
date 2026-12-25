@@ -142,6 +142,7 @@ type
     ScanLibraries   : Boolean       ;
     ScanLibrariesAll: Boolean       ; // --scan-libraries-all: every platform subkey
     AsJson          : Boolean       ;
+    JsonWrap        : Boolean       ; // 2.8 JSON28: `cycles --json` -- the documents under their schema names
     DryRun          : Boolean       ;
     ShowDiff        : Boolean       ; // v(row 2): `format --diff` -- format a COPY, print the diff, write nothing
     Watch           : Boolean       ;
@@ -1415,7 +1416,7 @@ implementation
 
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
-  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding,
+  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding, DRagLint.Core.CliError,
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   System.StrUtils, System.DateUtils, System.Diagnostics, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Lint.RuleCache, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.Storage.IndexAge,
@@ -2409,7 +2410,12 @@ end;
 
 procedure ReportNotFoundFor(AJson: Boolean; const AMsg: string);
 begin
-  if AJson then Writeln(ErrOutput, AMsg) else Writeln(AMsg);
+  if AJson then
+  begin
+    NoteCliMessage(AMsg); { 2.8 JSON28: the document DRagLint.CLI.JsonGuard writes carries it }
+    Writeln(ErrOutput, AMsg);
+  end
+  else Writeln(AMsg);
 end; // procedure
 
 // WRITABLE open (same schema-current guard as OpenReadOnlyStore). Used by

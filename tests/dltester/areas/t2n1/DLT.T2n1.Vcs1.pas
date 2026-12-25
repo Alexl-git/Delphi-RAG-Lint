@@ -132,11 +132,11 @@ begin
   pRec.Add(pTool + ' --project from a foreign folder finds the working copy', Routines(R) = 'Committed,Pending', 'exit ' + IntToStr(R.ExitCode) + ': ' + Routines(R) + ' ' + R.StdErr.Trim);
   R:= TDLEngine.Run(Common + ['--json', '--changed-since', 'no-such-revision-156'], Wc);
   pRec.Add(pTool + ' unknown revision: exit 2', R.ExitCode = 2, 'exit ' + IntToStr(R.ExitCode));
-  pRec.Add(pTool + ' unknown revision: named as such, nothing on stdout', TRegEx.IsMatch(R.StdErr, 'ERROR: lint-all: --changed-since no-such-revision-156: unknown revision', [roIgnoreCase]) and (R.StdOut.Trim = ''), R.StdErr.Trim + ' | ' + R.StdOut.Trim);
+  pRec.Add(pTool + ' unknown revision: named as such, nothing on stdout', TRegEx.IsMatch(R.StdErr, 'ERROR: lint-all: --changed-since no-such-revision-156: unknown revision', [roIgnoreCase]) and R.StdOut.Trim.StartsWith('{"schema":"drag-lint/cli-error/1"'), R.StdErr.Trim + ' | ' + R.StdOut.Trim);
   R:= TDLEngine.Run(Common + ['--json', '--changed-since', 'a\'], Wc);
   pRec.Add(pTool + ' a revision that cannot be passed on: exit 2, refused', (R.ExitCode = 2) and TRegEx.IsMatch(R.StdErr, 'is not a revision name this flag passes on', [roIgnoreCase]), 'exit ' + IntToStr(R.ExitCode) + ': ' + R.StdErr.Trim);
   R:= TDLEngine.Run(Common + ['--json', '--changed-since', Base], Outside);
-  pRec.Add(pTool + ' no version control (foreign folder, no --project): exit 2 with the reason', (R.ExitCode = 2) and TRegEx.IsMatch(R.StdErr, 'is under no version control', [roIgnoreCase]) and (R.StdOut.Trim = ''), 'exit ' + IntToStr(R.ExitCode) + ': ' + R.StdErr.Trim);
+  pRec.Add(pTool + ' no version control (foreign folder, no --project): exit 2 with the reason', (R.ExitCode = 2) and TRegEx.IsMatch(R.StdErr, 'is under no version control', [roIgnoreCase]) and R.StdOut.Trim.StartsWith('{"schema":"drag-lint/cli-error/1"'), 'exit ' + IntToStr(R.ExitCode) + ': ' + R.StdErr.Trim);
   if pTool = 'hg' then
   begin
     R:= TDLEngine.Run(Common + ['--json', '--changed-since', 'all()'], Wc);

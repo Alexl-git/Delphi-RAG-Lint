@@ -426,6 +426,15 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 
 Add `--json` to any query for machine-readable output.
 
+**Under `--json` stdout is exactly one JSON document** (2.8, also with `--preview-json` and `--format json|sarif`): on
+success, when nothing is found and on a usage error. Notes and progress go to stderr. A verb that has no answer of its
+own writes one of three documents: `drag-lint/not-found/1` (nothing found, with the `message`),
+`drag-lint/cli-error/1` (`error`, `message`, `exit_code`: a usage error or a refusal) or `drag-lint/cli-result/1`
+(a text answer, its lines in `lines`). New document names: `drag-lint/cycles/1` (`cycles --json`; `--format json` keeps
+the bare array), `drag-lint/cycles-plan/1`, `drag-lint/find-deadcode/1`, `drag-lint/pp-profile/1`,
+`drag-lint/uses-report/1`, `drag-lint/index/1`, `drag-lint/resolve-dbs/1` (`resolve-dbs --project` that names no index).
+`find-callees --json` rows also carry `file` and `line` of the call. `lsp` and `serve` are not affected.
+
 ### Standalone CLI
 
 1. Download the [latest release](https://github.com/Alexl-git/Delphi-RAG-Lint/releases)
@@ -1052,7 +1061,7 @@ step 3), or build it from source:
 | [Diagrams and charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#diagrams-and-charts) | 9 (+ 46 questions) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#diagrams-and-charts) |
 | [Compiler integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#compiler-integration) | 17 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#compiler-integration) |
 | [Database and Firebird](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#database-and-firebird) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#database-and-firebird) |
-| [Editor integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#editor-integration) | 38 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#editor-integration) |
+| [Editor integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#editor-integration) | 39 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#editor-integration) |
 | [Maintenance and diagnostics](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#maintenance-and-diagnostics) | 59 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#maintenance-and-diagnostics) |
 | [Uses and Dependencies](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#uses-and-dependencies) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#uses-and-dependencies) |
 | [Documentation and guides](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation-and-guides) | 1 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation-and-guides) |

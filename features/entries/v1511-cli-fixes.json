@@ -137,7 +137,7 @@
       "type": "cli",
       "verb": "find-deadcode",
       "example": "drag-lint find-deadcode --db <file.sqlite>",
-      "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]",
+      "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]",
       "flags": [
         {
           "name": "--kind"
@@ -169,9 +169,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-25",
     "by": "ENGINE",
-    "build": "2.4.0",
-    "surfaceHash": "0598673e3eb0ae3c574bf0d515e0234873ab8d88b83e1f9dd2876552766a750c"
+    "build": "2.6.0",
+    "surfaceHash": "e890c539df1f026e0c1d527dd3faab16479ee67ac0e004a91534f930dd999020"
   }
 }

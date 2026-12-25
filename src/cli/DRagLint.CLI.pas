@@ -300,6 +300,8 @@ uses
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Core.Notices  { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
   , DRagLint.CLI.Unreadable  { 2.7 LOCK27: a file that cannot be read is named, never silently left out }
+  , DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document }
+  , DRagLint.CLI.JsonAnswers { 2.8 JSON28: the documents of cycles / find-deadcode / pp-profile }
   , DRagLint.CLI.StaleReindex  { 2.4 STALEREIDX24: lint / lint-all refresh a stale project index first (--no-reindex opts out) }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
@@ -607,6 +609,8 @@ begin
   Writeln('  Repair what the linter can repair     drag-lint lint-all --db <db> --fix          (preview)');
   Writeln('                                        drag-lint lint-all --db <db> --fix --apply (write)');
   Writeln('');
+  Writeln('  Under --json stdout is exactly one JSON document -- success, nothing found or usage error; notes go to');
+  Writeln('  stderr (2.8). cycles, find-deadcode, pp-profile and uses-report take --json too.');
   Writeln('  Add --json to any query for machine-readable output. A "note: N of M indexed file(s)');
   Writeln('  changed since this index was built" line means REINDEX FIRST -- the answer may be stale.');
   Writeln('  That note is on stderr, never in a JSON document; the reverse-calltree, butterfly, callgraph,');
@@ -7406,6 +7410,7 @@ begin
   if not AAsJson then Exit;
   JRoot:= TJSONObject.Create;
   try
+    JRoot.AddPair('schema', 'drag-lint/index/1');
     if AStore <> nil then
     begin
       JRoot.AddPair('files', TJSONNumber.Create(AStore.CountFiles));
@@ -8793,7 +8798,7 @@ begin
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote
-    if AArgs.ProjectPath <> '' then WriteIndexStudioSummary(IdxStudio, AArgs.AsJson, Store);
+    if (AArgs.ProjectPath <> '') or AArgs.AsJson then WriteIndexStudioSummary(IdxStudio, AArgs.AsJson, Store); { 2.8 JSON28: --json has a document for a folder too }
     AnyFileFailed:= AnyFileFailed or (TickFailed > 0);
     if not AArgs.Watch then Break;
     ReleaseIndexLock(ResolvedDb); { 1.39.1: between ticks another index may write }
@@ -23803,8 +23808,12 @@ begin
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'find-deadcode', AArgs.DbPath) then Exit(2);
   Symbols:= TDeadCodeFinder.Find(Store, AArgs.Kind, AArgs.IncludePrivate);
   Symbols:= WithoutCopySymbols(Store, Symbols); { 1.67 COND-SEL: a copy's unused members are the library's }
-  if Length(Symbols) > 0 then Writeln(TDeadCodeFinder.RenderText(Symbols, Store));
-  Writeln(Format('Found %d dead-code candidate(s)', [Length(Symbols)]));
+  if AArgs.AsJson then WriteDeadCodeJson(Symbols, Store) { 2.8 JSON28 }
+  else
+  begin
+    if Length(Symbols) > 0 then Writeln(TDeadCodeFinder.RenderText(Symbols, Store));
+    Writeln(Format('Found %d dead-code candidate(s)', [Length(Symbols)]));
+  end;
   Result:= if Length(Symbols) > 0 then 0 else 1;
 end; // function
 
@@ -28990,7 +28999,7 @@ var
           Writeln('            ' + FixCmd);
         end;
       end; // for
-      if JArrF <> nil then Writeln(JArrF.ToJson)
+      if JArrF <> nil then WriteCycles(AArgs, JArrF)
       else if Shown = 0 then
       begin
         if Want <> '' then
@@ -29085,7 +29094,7 @@ begin
       var HubLines:= TStringList.Create;
       try
         Result:= RunHubSurface(Store, Sccs, CycGraph, HubOpts, HubLines);
-        for var HubLine in HubLines do Writeln(HubLine);
+        WriteCyclePlan(AArgs, HubLines.ToStringArray);
       finally
         HubLines.Free;
       end;
@@ -29163,7 +29172,7 @@ begin
               end;
           end;
           RenderCyclePlaybook(Store, AArgs.DbPath, Sccs, Graph, PlanLines, LibStore, AArgs.ProjectPath, GroupHook, AArgs.NoHubSurface);
-          for var PlanLine in PlanLines do Writeln(PlanLine);
+          WriteCyclePlan(AArgs, PlanLines.ToStringArray);
         finally
           PlanLines.Free;
         end; // try
@@ -29287,7 +29296,7 @@ begin
             HintIn.FixHook:= HubSurfaceFixHook(Store, HintIn.LibStore, Sccs, EdgeGraph, AArgs.DbPath, AArgs.HubSurface);
           AddCycleFixHints(HintIn, JArr);
         end;
-        Writeln(JArr.ToJson);
+        WriteCycles(AArgs, JArr);
       finally
         JArr.Free;
       end; // try
@@ -29399,6 +29408,7 @@ var
   nMove  : Integer      ;
   nUnused: Integer      ;
 begin
+  var IsJson: Boolean:= AArgs.AsJson or SameText(AArgs.Format, 'json'); { 2.8 JSON28: --json too }
   if AArgs.Target = '' then begin Writeln('Usage: drag-lint uses-audit <unit.pas> --db <sqlite> [--format json|text]'); Exit (2 ); end;
   if NoDbResolved(AArgs.DbPath, 'uses-audit') then Exit(2);
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
@@ -29418,7 +29428,7 @@ begin
       for var Row in Auditor.Audit(FileId, AArgs.Target) do
       begin
         if Row.Verdict = USES_VERDICT_UNUSED then Inc(nUnused) else Inc(nMove);
-        if SameText(AArgs.Format, 'json') then
+        if IsJson then
         begin
           var JO:= TJSONObject.Create;
           JO.AddPair('unit', Row.UnitName);
@@ -29434,7 +29444,7 @@ begin
         end;
       end; // for
 
-      if SameText(AArgs.Format, 'json') then Writeln(JArr.ToJson)
+      if IsJson then Writeln(JArr.ToJson)
       else
       begin
         if nMove + nUnused = 0 then Writeln('  No interface->implementation moves or unused units found.')
@@ -31161,7 +31171,9 @@ var
   Defines : TArray<string>;
   Sym     : string        ;
   Build   : TActiveBuild  ;
+  Header  : TArray<string>; { the --in lines }
 begin
+  Header:= nil;
   Platform:= AArgs.CheckPlatform;
   if Platform = '' then Platform:= 'Win64';
   Config:= AArgs.WorkspaceConfig;
@@ -31174,12 +31186,16 @@ begin
     TProjectProfileCache.Configure(AArgs.DbPaths, AArgs.ProjectPath, AArgs.CheckPlatform,
       AArgs.WorkspaceConfig, Profile, True);
     Build:= TProjectProfileCache.BuildForFile(AArgs.InFile);
-    Writeln('dproj=', if Build.Dproj = '' then '-' else Build.Dproj);
-    Writeln('platform=', Build.Platform);
-    Writeln('config=', if Build.Config = '' then '-' else Build.Config);
-    Writeln('source=', SourceNames[Build.Source]);
-    Writeln('digest=', if Build.Digest = '' then '-' else Build.Digest);
-    Writeln('');
+    Header:= ['dproj=' + (if Build.Dproj = '' then '-' else Build.Dproj),
+      'platform=' + Build.Platform,
+      'config=' + (if Build.Config = '' then '-' else Build.Config),
+      'source=' + SourceNames[Build.Source],
+      'digest=' + (if Build.Digest = '' then '-' else Build.Digest)];
+    if not AArgs.AsJson then
+    begin
+      for Sym in Header do Writeln(Sym);
+      Writeln('');
+    end;
     Profile:= Build.Profile;
   end
   else if AArgs.PpDproj <> '' then
@@ -31197,13 +31213,18 @@ begin
 
   Defines:= Copy(Profile.Defines, 0, Length(Profile.Defines));
   TArray.Sort<string>(Defines);
+  Result:= 0;
+  if AArgs.AsJson then { 2.8 JSON28 }
+  begin
+    WritePpProfileJson(Header, Defines, TArray<string>(PpProfileValueLines(Profile)));
+    Exit;
+  end;
   for Sym in Defines do
     Writeln(Sym);
   { Lane INC2: then the effective values ('name=value', sorted) and switch states
     ('$x+' / '$x-', sorted) -- never mistakable for a define name. }
   for Sym in PpProfileValueLines(Profile) do
     Writeln(Sym);
-  Result:= 0;
 end; // function
 
 /// <summary>The files of ADbPath whose uses clause names a unit starting with
@@ -32752,12 +32773,14 @@ begin
                                     [Length(PClaimants), AArgs.ProjectPath]));
           for P in PClaimants do Writeln(ErrOutput, '  section: ' + P);
           Writeln(ErrOutput, 'Fix the manifest so exactly one section includes this project file.');
+          WriteResolveRefusal(AArgs, 'ambiguous-project', PClaimants, RepoLine); { 2.8 JSON28 }
           Exit(2);
         end;
       else
         begin
           Writeln(ErrOutput, Format('ERROR: no manifest section includes %s -- there is no index that owns this project.',
                                     [AArgs.ProjectPath]));
+          WriteResolveRefusal(AArgs, 'project-not-in-manifest', nil, RepoLine); { 2.8 JSON28 }
           Exit(2);
         end;
     end; // case
@@ -35410,6 +35433,7 @@ begin
     a bad value leaves ascii here and ParseArgs refuses it (exit 3). }
   OutputEncodingOnCommandLine(OutEnc, OutEncText);
   InstallOutputEncoding(OutEnc);
+  BeginJsonGuard; { 2.8 JSON28: under --json stdout is one document -- DRagLint.CLI.JsonGuard }
   if (ParamStr(1) = '--selftest-fts5') then Exit(DoSelfTestFts5);
   if (ParamStr(1) = '--selftest-schema') then Exit(DoSelfTestSchema(ParamStr(SELFTEST_SCHEMA_DB_ARG)));
   { PR #8 (extractor 1.27.0): preprocess for the Delphi the environment names. $BDS (or
@@ -35419,7 +35443,8 @@ begin
     default stays 37. }
   SetTargetCompilerVersion(CompilerVersionOfStudioRoot(TStudioEnv.RootOrEmpty));
   try
-    Args:= ParseArgs;
+    Args:= ParseArgs; { a statement of its own: a raising ParseArgs must leave Args.Command (see MakeConsumerDbResolver) }
+    Args:= JsonAliasArgs(Args); { 2.8 JSON28: --json for the verbs that knew only --format json }
     pCommand:= Args.Command;
     BeginReadWatch(Args); { 2.7 LOCK27; Run ends it }
     if not ApplyPreprocessCompilerVersion(Args) then Exit(2);
@@ -35691,7 +35716,7 @@ begin
   else if Args.Command = 'lint-tree'         then Result:= DoLintTree        (Args)
     else if Args.Command = 'exceptions-sync'   then Result:= DoExceptionsSync  (Args)
     else if Args.Command = 'lint-project'      then Result:= DoLintProject     (Args)
-    else if Args.Command = 'cycles'            then Result:= DoCycles          (Args)
+    else if Args.Command = 'cycles'            then Result:= DoCycles          (CyclesArgs(Args))
     else if Args.Command = 'narrow-param'      then Result:= DoNarrowParam     (Args)
     else if Args.Command = 'extract-interface' then Result:= DoExtractInterface(Args)
     else if Args.Command = 'extract-superclass' then Result:= DoExtractSuperclass(Args)
@@ -36059,6 +36084,7 @@ begin
     ResetExistingDocMemo;
     ResetDfmaRunCaches;
     Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
+    Result:= EndJsonGuard(Result); { 2.8 JSON28: after it -- the outer hold }
   end;
   { A CLOSED STDOUT PIPE STAYS A FATAL 3 (owner ruling 2026-10-30), also when
     no write FAILED: Windows can report a pending WriteFile on the pipe as fully

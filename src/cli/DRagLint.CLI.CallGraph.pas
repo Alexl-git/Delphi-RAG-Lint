@@ -473,6 +473,8 @@ begin
       JObj.AddPair('external'    , TJSONTrue.Create);
       JObj.AddPair('via'         , Via);
       JObj.AddPair('receiver_type', R.ReceiverTypeText);
+      JObj.AddPair('file', AStore.GetFilePath(R.FileId)); { 2.8 JSON28: where the call is }
+      JObj.AddPair('line', TJSONNumber.Create(R.StartLine));
       { D08 / D10 (owner ruling 2026-11-08): only when the stored target is not a routine. }
       if R.ExternalKind = EXTERNAL_KIND_INDIRECT then JObj.AddPair('mode', CALLER_MODE_EVENT)
       else if R.ExternalKind = EXTERNAL_KIND_INTRINSIC then JObj.AddPair('mode', CALLER_MODE_BUILT_IN);
@@ -569,6 +571,12 @@ begin
       { 1.68 READ168 (GitHub #24): an ADDRESS edge (the routine is assigned / passed, not called) is
         listed marked [address] / "edge": "address"; --calls-only leaves it out. }
       Edges:= CallEdgesOnly(Edges, AArgs.CallsOnly);
+      var SiteLines: TDictionary<Int64, Integer>:= nil; { 2.8 JSON28: ref id -> line of the call, --json only }
+      if AArgs.AsJson and (Length(Edges) > 0) then
+      begin
+        SiteLines:= TDictionary<Int64, Integer>.Create;
+        for var Site: TReference in Store.GetReferencesFromFile(T.FileId) do SiteLines.AddOrSetValue(Site.Id, Site.StartLine);
+      end;
       for E in Edges do
       begin
         QName:= if E.TargetSymbolId > 0 then Store.GetSymbolById(E.TargetSymbolId).QualifiedName else '';
@@ -578,12 +586,19 @@ begin
           JObj.AddPair('target_qname', QName        );
           JObj.AddPair('confidence'  , E.Confidence  );
           if E.EdgeKind <> '' then JObj.AddPair('edge', E.EdgeKind); { 1.68: only on an address edge }
+          var SiteLine: Integer;
+          if SiteLines.TryGetValue(E.RefId, SiteLine) then
+          begin
+            JObj.AddPair('file', Store.GetFilePath(T.FileId));
+            JObj.AddPair('line', TJSONNumber.Create(SiteLine));
+          end;
           JObj.AddPair('resolution'  , ResolutionOfConfidence(E.Confidence)); { XERJ item 3: LAST key }
           JOut.AddElement(JObj);
         end
         else Writeln(Format('  %s  [%s]%s', [QName, E.Confidence, (if E.EdgeKind <> '' then ' [' + E.EdgeKind + ']' else '')]));
         Inc(Total);
       end; // for E
+      SiteLines.Free;
       EmitExternalCallees(Store, Oracle, Length(LibStores) > 0, T.Id, JOut, Ext);
     end; // for T
     if AArgs.AsJson then Writeln(JsonDocText(JOut))
