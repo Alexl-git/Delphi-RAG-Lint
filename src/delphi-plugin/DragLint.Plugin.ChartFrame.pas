@@ -41,6 +41,16 @@ type
   /// <param name="pInFile">The --in file of the chart shown last ('' when unknown).</param>
   TChartRecentreProc = reference to procedure(const pQuestion, pTarget, pInFile: string);
 
+  /// <summary>Runs "Replace this font..." of a font-report page.</summary>
+  /// <param name="pPage">The page on screen.</param>
+  /// <param name="pFont">The font.</param>
+  TChartFontChosenProc = reference to procedure(const pPage, pFont: string);
+  /// <summary>Runs "Replace selected" of a font-replace page.</summary>
+  /// <param name="pPage">The page on screen.</param>
+  /// <param name="pPlan">The plan it shows.</param>
+  /// <param name="pIds">The ids of the ticked places.</param>
+  TChartFontPlacesProc = reference to procedure(const pPage, pPlan: string; const pIds: TArray<string>);
+
 /// <summary>Whether the chart panel can be used: drag-lint-view.exe sits beside the plugin BPL or the engine.</summary>
 /// <returns>True when the host exe was found; Reports then asks without --open and calls ShowChartBundle.</returns>
 function ChartPanelAvailable: Boolean;
@@ -57,6 +67,11 @@ procedure ShowChartBundle(const pBundle, pTitle: string; pMode: TChartTabMode; c
 /// <summary>Sets the handler that runs a recentre from the chart page (DragLint.Plugin.Reports sets it).</summary>
 /// <param name="pProc">The handler; nil clears it, and a recentre is then only logged.</param>
 procedure SetChartRecentreHandler(const pProc: TChartRecentreProc);
+
+/// <summary>Sets the handlers of the two font pages (DragLint.Plugin.FontReportIde sets them).</summary>
+/// <param name="pChosen">"Replace this font..."; nil = the click does nothing.</param>
+/// <param name="pPlaces">"Replace selected"; nil = the click does nothing.</param>
+procedure SetChartFontHandlers(const pChosen: TChartFontChosenProc; const pPlaces: TChartFontPlacesProc);
 
 /// <summary>Unregisters the dockable form and forgets it. Idempotent; the IDE frees the window, whose frame kills
 /// the host.</summary>
@@ -93,6 +108,8 @@ type
     FInFile: string;
     procedure OpenSource(const pFile: string; pLine: Integer);
     procedure Recentre(const pQuestion, pTarget: string);
+    procedure FontChosen(const pFont: string);
+    procedure FontPlaces(const pPlan: string; const pIds: TArray<string>);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -134,6 +151,8 @@ var
   GChartWatch: TChartFormWatch = nil;
   GChartFrame: TDragLintChartFrame = nil;  // dl:ok global-form-variable@764f -- a weak pointer to the IDE-owned frame, set and cleared by the frame itself
   GRecentre: TChartRecentreProc = nil;
+  GFontChosen: TChartFontChosenProc = nil;
+  GFontPlaces: TChartFontPlacesProc = nil;
 
 function FindViewHostExe: string;
 var
@@ -161,6 +180,8 @@ begin
   FView.OnFindHost:= FindViewHostExe;
   FView.OnOpenSource:= OpenSource;
   FView.OnRecentre:= Recentre;
+  FView.OnChooseFont:= FontChosen;
+  FView.OnReplaceFonts:= FontPlaces;
   FView.OnLog:=
     procedure(const pText: string)
     begin
@@ -190,6 +211,16 @@ end;
 procedure TDragLintChartFrame.Recentre(const pQuestion, pTarget: string);
 begin
   if Assigned(GRecentre) then GRecentre(pQuestion, pTarget, FInFile);
+end;
+
+procedure TDragLintChartFrame.FontChosen(const pFont: string);
+begin
+  if Assigned(GFontChosen) then GFontChosen(FView.ShownPage, pFont);
+end;
+
+procedure TDragLintChartFrame.FontPlaces(const pPlan: string; const pIds: TArray<string>);
+begin
+  if Assigned(GFontPlaces) then GFontPlaces(FView.ShownPage, pPlan, pIds);
 end;
 
 { ---- free watcher ----------------------------------------------------------- }
@@ -279,6 +310,12 @@ begin
   GRecentre:= pProc;
 end;
 
+procedure SetChartFontHandlers(const pChosen: TChartFontChosenProc; const pPlaces: TChartFontPlacesProc);
+begin
+  GFontChosen:= pChosen;
+  GFontPlaces:= pPlaces;
+end;
+
 procedure ShowChartBundle(const pBundle, pTitle: string; pMode: TChartTabMode; const pInFile: string);
 var
   NTA: INTAServices;
@@ -330,6 +367,8 @@ begin
   GChartForm:= nil;  { owned and freed by the IDE (the frame's destructor kills the host) }
   GChartDockable:= nil;
   GRecentre:= nil;
+  GFontChosen:= nil;
+  GFontPlaces:= nil;
   FreeAndNil(GChartWatch);
 end;
 

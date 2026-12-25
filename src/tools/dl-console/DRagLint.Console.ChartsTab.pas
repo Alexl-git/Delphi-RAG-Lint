@@ -35,6 +35,8 @@ type
     FTo: TEdit;
     FTargetLabel: TLabel;
     FToLabel: TLabel;
+    FSizes: TEdit;
+    FSizesLabel: TLabel;
     FShow: TButton;
     FCancel: TButton;
     FBack: TButton;
@@ -87,6 +89,7 @@ type
     procedure AnswerArrived;
     procedure Recentre(const pQuestion, pTarget: string);
     procedure ReplaceFonts(const pPlan: string; const pIds: TArray<string>);
+    procedure ChooseFont(const pFont: string);
     function PickedPage: Integer;
     procedure OpenSource(const pFile: string; pLine: Integer);
     function FindViewHost: string;
@@ -171,6 +174,7 @@ const
   BAR_H = 36;
   BTN_W = 84;
   EDIT_W = 260;
+  SIZES_W = 110;
   COMBO_W = 340;
   ANSWER_H = 96;
   DROP_ROWS = 30;
@@ -182,6 +186,7 @@ const
   EXIT_STALE = 3;
   SITE_MARKER = '.drag-lint-site';
   FONT_REPLACE = 'font-replace';
+  FLAG_SIZES = '--size-map';
   CHOSEN_FILE = 'font-replace-chosen.txt';
   FLAG_APPLY = '--apply';
   GROUP_NAMES: array[TReportTargetKind] of string = ('Routine', 'Field', 'Type', 'Unit', 'Project', 'Table');
@@ -300,6 +305,15 @@ begin
   FTo.OnKeyPress := TargetKey;
   FToLabel := AddLabel('t&o', Ask, FTo);
   PlaceInBar(FTo, Ask, ScaleValue(EDIT_W), ScaleValue(GAP));
+  FSizes := TEdit.Create(Self);
+  FSizes.Name := 'edtChartSizes';
+  FSizes.Text := '';
+  FSizes.TextHint := '8=9,10=10';
+  FSizes.Hint := 'Sizes that change too, in points: old=new, more than one with a comma. Empty: every size stays.';
+  FSizes.ShowHint := True;
+  FSizes.OnKeyPress := TargetKey;
+  FSizesLabel := AddLabel('Si&zes', Ask, FSizes);
+  PlaceInBar(FSizes, Ask, ScaleValue(SIZES_W), ScaleValue(GAP));
 
   Tools := AddBar('pnlChartTools');
   FShow := AddButton('btnChartShow', '&Show', Tools, ShowClick);
@@ -346,6 +360,7 @@ begin
   FView.OnOpenSource := OpenSource;
   FView.OnRecentre := Recentre;
   FView.OnReplaceFonts := ReplaceFonts;
+  FView.OnChooseFont := ChooseFont;
   FView.OnPageChange := PageChanged;
   FView.OnLog := LogView;
 end;
@@ -411,6 +426,8 @@ begin
   NeedsTo := TwoFonts or (Index >= 0) and QuestionTakesSecondRoutine(REPORT_QUESTIONS[Index].Id);
   FTo.Visible := NeedsTo;
   FToLabel.Visible := NeedsTo;
+  FSizes.Visible := TwoFonts;
+  FSizesLabel.Visible := TwoFonts;
 end;
 
 procedure TDLChartsTab.TargetKey(pSender: TObject; var pKey: Char);
@@ -518,6 +535,15 @@ begin
       Exit;
     end;
     Fonts := ' --from ' + QuoteArg(Trim(FTarget.Text)) + ' --to ' + QuoteArg(Trim(FTo.Text));
+    if Trim(FSizes.Text) <> '' then
+    begin
+      if not IsValidReportTarget(Trim(FSizes.Text)) then
+      begin
+        Status('write the sizes as old=new, for example 8=9,10=10');
+        Exit;
+      end;
+      Fonts := Fonts + ' ' + FLAG_SIZES + ' ' + QuoteArg(Trim(FSizes.Text)); { the engine checks them and says what is wrong }
+    end;
   end;
   { a folder per database: the pages of two projects do not overwrite each other }
   Folder := TPath.Combine(TPath.Combine(TPath.GetTempPath, OUT_DIR),
@@ -763,6 +789,8 @@ begin
   Args := FONT_REPLACE;
   for var Flag in ['--from', '--to', '--project'] do
     Args := Args + ' ' + Flag + ' ' + QuoteArg(FlagValue(Drawn, Flag));
+  if FlagValue(Drawn, FLAG_SIZES) <> '' then
+    Args := Args + ' ' + FLAG_SIZES + ' ' + QuoteArg(FlagValue(Drawn, FLAG_SIZES));
   Args := Args + ' --select ' + QuoteArg(ChosenFile) + ' ' + FLAG_APPLY;
   if not ConfirmWrite(Self, 'drag-lint ' + Args, Format('replaces the font at %d place(s); each changed file gets a backup beside it', [Length(pIds)]), Always, False) then
   begin
@@ -779,6 +807,26 @@ begin
     end;
   end;
   Start(Args, '', ctmCurrent);
+end;
+
+{ "Replace this font..." in a font-report page: the page to replace it, with the font filled in; the user names the new one. }
+procedure TDLChartsTab.ChooseFont(const pFont: string);
+var
+  I: Integer;
+begin
+  for I := 0 to FQuestion.Items.Count - 1 do
+  begin
+    FQuestion.ItemIndex := I;
+    if (PickedPage < 0) or not PAGES[PickedPage].TwoFonts then
+      Continue;
+    QuestionPicked(FQuestion);
+    FTarget.Text := pFont;
+    FTo.Text := '';
+    if FTo.CanFocus then
+      FTo.SetFocus;
+    Status('name the new font under "to" and press Show; nothing is written yet');
+    Exit;
+  end;
 end;
 
 procedure TDLChartsTab.OpenSource(const pFile: string; pLine: Integer);

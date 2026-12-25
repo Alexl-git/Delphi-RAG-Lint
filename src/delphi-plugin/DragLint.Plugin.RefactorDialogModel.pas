@@ -143,6 +143,11 @@ type
     /// dialog opens, before any engine run (PLUGINFIX24, F08: the engine refuses an Extract Interface preview without
     /// --project, so the reason must come before Preview, not as a late 'no-project' refusal).</summary>
     PreviewBlockedReason: string;
+    /// <summary>The preview runs as soon as the dialog is shown: for a dialog without fields, where there is nothing to fill in.</summary>
+    PreviewOnShow: Boolean;
+    /// <summary>A Yes/No question asked before Apply runs, with No as the default ('' = none). It comes after the check for unsaved
+    /// editors.</summary>
+    ApplyQuestion: string;
     /// <summary>Builds the field arguments itself (nil = the generic RefactorArgs rule).</summary>
     Compose: TRefactorCompose;
     /// <summary>Enables the row buttons of the RowButtons grid (nil = all but Reset).</summary>

@@ -177,6 +177,8 @@ contains
   DRagLint.Charts.DocInsight in '..\charts\DRagLint.Charts.DocInsight.pas',
   DragLint.Plugin.ExplorerPage in 'DragLint.Plugin.ExplorerPage.pas',
   DragLint.Plugin.GraphPages in 'DragLint.Plugin.GraphPages.pas',
+  DragLint.Plugin.FontReport in 'DragLint.Plugin.FontReport.pas',
+  DragLint.Plugin.FontReportIde in 'DragLint.Plugin.FontReportIde.pas',
   DragLint.Plugin.ReportText in 'DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.Reports in 'DragLint.Plugin.Reports.pas',
   DragLint.Plugin.ReportProgress in 'DragLint.Plugin.ReportProgress.pas',
