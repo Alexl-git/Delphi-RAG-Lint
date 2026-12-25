@@ -239,6 +239,8 @@ uses
   , TreeSitter;
 
 const
+  { a routine body of one statement that raises, or calls a routine named Raise.. }
+  REFUSING_BODY_RX = '^begin\s*(raise\b[^;]*|(\w+\.)?Raise\w*\s*(\([^;]*\))?)\s*;?\s*end\s*;?\s*$';
   { commented-out-code (1.67 FP-F1): the start of a DB-RAD generator region, blanks removed (same reading as
     DRagLint.Lint.GeneratedCode). A routine holding one was written by the generator's template. }
   DB_RAD_REGION_MARK = '{$REGION''DB-RAD';
@@ -1707,6 +1709,10 @@ var
         end;
       end;
     end;
+
+    { 2.8 PREC28-B: the body only refuses (`RaiseReadOnly;`, `raise ENotSupportedException...`): the parameters belong to
+      the signature the property or the ancestor asks for }
+    if TRegEx.IsMatch(NodeStr(BodyNode), REFUSING_BODY_RX, [roIgnoreCase]) then Exit;
 
     { Count all identifiers in the entire defProc subtree (including header).
       A parameter name appearing only in the header decl counts as 1; any use
@@ -4289,6 +4295,13 @@ var
       end;
     end;
 
+    { `with FSlots[I] do Calls := 0` writes into the storage of the field }
+    procedure CreditWithElement(const AWith: TTSNode);
+    begin
+      var Hit: TMatch:= TRegEx.Match(NodeStr(AWith), '^with\s+(?:Self\.)?(\w+)\s*\[[^\]]*\]\s*do\b[\s\S]*?:=', [roIgnoreCase]);
+      if Hit.Success then CreditAll(LowerCase(Hit.Groups[1].Value));
+    end;
+
   begin
     if ANode.IsNull then Exit;
     var Owner: Integer:= AOwner;
@@ -4306,6 +4319,8 @@ var
     end
     else if ANode.NodeType = 'assignment' then
       CreditTarget(ANode.ChildByField('lhs'))
+    else if ANode.NodeType = 'with' then
+      CreditWithElement(ANode)
     else if ANode.NodeType = 'exprCall' then
     begin
       var ArgsN: TTSNode:= ANode.ChildByField('args');
