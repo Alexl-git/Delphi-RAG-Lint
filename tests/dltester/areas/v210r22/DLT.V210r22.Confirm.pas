@@ -55,11 +55,11 @@ implementation
 uses
   System.IOUtils,
   Winapi.Windows,
+  DLT.GuiDriver,
   DLT.OwnStation,
   DLT.Paths,
   DLT.Process,
   DLT.Temp,
-  DLT.GuiDriver,
   DLT.T4e.BuiltExes;
 
 const

@@ -153,7 +153,7 @@ begin
   Result:= pXml.TrimRight.EndsWith('</test-results>');
 end;
 
-class function TDLBTestXml.Cases(const pXml, pErr: string): TArray<TDLBTestCase>;
+class function TDLBTestXml.Cases(const pXml, pErr: string): TArray<TDLBTestCase>;  // dl:ok method-order@8a56 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   var Found: TList<TDLBTestCase>:= TList<TDLBTestCase>.Create;
   var Suites: TStack<string>:= TStack<string>.Create;

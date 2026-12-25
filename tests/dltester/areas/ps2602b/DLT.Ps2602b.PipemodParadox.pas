@@ -222,7 +222,7 @@ begin
   var Exe: TPrivateExe:= TPdx.Tests;
   Check(Exe.Ok, Exe.Detail);
   FTests:= Exe.Path;
-  Exe:= TPdx.Module;
+  Exe:= TPdx.Module;  // dl:ok split-variable@7af2 -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
   Check(Exe.Ok, Exe.Detail);
   FModule:= Exe.Path;
   Check(TFile.Exists(FModule), FModule);

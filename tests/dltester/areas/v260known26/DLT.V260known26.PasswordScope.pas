@@ -23,6 +23,7 @@ type
     /// <summary>Control: the same connection, either order: 0.</summary>
     [Test] procedure SameConnection;
     /// <summary>Control: the same connection through a typed cast, a local alias, a string list or a with block: 0.</summary>
+    /// <param name="pLogin">The statements that set OSAuthent.</param>
     [TestCase('Cast', '  TParams(A.Params).OSAuthent := True;')]
     [TestCase('Alias', '  P := A.Params; P.Values[''OSAuthent''] := ''Yes'';')]
     [TestCase('List', '  L.Add(''OSAuthent=Yes''); A.Params.Assign(L);')]

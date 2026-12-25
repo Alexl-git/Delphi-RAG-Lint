@@ -135,7 +135,7 @@ begin
   var Code: string:= TRegEx.Replace(pRaw, '(?s)<#.*?#>', ' ');
   for var Ln: string in LfLines(Code) do
   begin
-    if TRegEx.IsMatch(Ln, '^\s*#') then
+    if TRegEx.IsMatch(Ln, '^\s*#') then  // dl:ok regex-created-in-loop@54e8 -- REVIEWED 2026-12-24 SELFLZ26: a few hundred short lines, read once per guard run
       Continue;
     if Like(Ln, '(Copy-Item|New-Item|Remove-Item|Out-File|Set-Content)') and Like(Ln, '\$rulesDst') then
       Exit(True);
@@ -185,7 +185,7 @@ begin
     if Like(Ln, '(Copy-Item|Move-Item|robocopy|xcopy)') and Like(Ln, 'dll-win64') then
     begin
       // dll-win64 as the FIRST path is a read (copying OUT of the staged tree)
-      var Paths: TMatchCollection:= TRegEx.Matches(Ln, '"[^"]+"|\$\w[\w\\.$]*');
+      var Paths: TMatchCollection:= TRegEx.Matches(Ln, '"[^"]+"|\$\w[\w\\.$]*');  // dl:ok regex-created-in-loop@5220 -- REVIEWED 2026-12-24 SELFLZ26: a few hundred short lines, read once per guard run
       if (Paths.Count > 0) and not Like(Paths[0].Value, 'dll-win64') then
         Result:= Result + [pName + ' (writes into dll-win64)'];
     end;
@@ -200,7 +200,7 @@ begin
   for var F: string in AllRunners(pRoot) do
   begin
     var InBlock: Boolean:= False;
-    for var Line: string in TFile.ReadAllLines(F, TEncoding.UTF8) do
+    for var Line: string in TFile.ReadAllLines(F, TEncoding.UTF8) do  // dl:ok multiple-loop-jumps@1470 -- REVIEWED 2026-12-24 SELFLZ26: line filter: comment, block comment and per-run lines are skipped one after the other
     begin
       // COMMENTS ARE NOT CODE: a block comment can name the colliding directory and would list the guard as an owner
       if InBlock then
@@ -215,12 +215,12 @@ begin
           InBlock:= True;
         Continue;
       end;
-      if TRegEx.IsMatch(Line, '^\s*#') then
+      if TRegEx.IsMatch(Line, '^\s*#') then  // dl:ok regex-created-in-loop@5f69 -- REVIEWED 2026-12-24 SELFLZ26: a few hundred short lines, read once per guard run
         Continue;
       // a GUID / PID on the same line makes the path unique per run, not fixed
       if Like(Line, 'Guid|GetRandomFileName|\$PID|ProcessId') then
         Continue;
-      for var M: TMatch in TRegEx.Matches(Line, SCRATCH_RE, [roIgnoreCase]) do
+      for var M: TMatch in TRegEx.Matches(Line, SCRATCH_RE, [roIgnoreCase]) do  // dl:ok regex-created-in-loop@c669 -- REVIEWED 2026-12-24 SELFLZ26: a few hundred short lines, read once per guard run
       begin
         var Name: string:= M.Groups[1].Value.ToLowerInvariant;
         var Owners: THashSet<string>;

@@ -117,7 +117,7 @@ begin
     Exit('');
   var Work: string:= FFx.P('probe_' + pForm);
   TDirectory.CreateDirectory(Work);
-  FFx.Put('probe_' + pForm + '\Octets26.dpr', TFile.ReadAllText(TDLPaths.Repo(FIXTURE + '\Octets26.dpr.txt')));
+  FFx.Put('probe_' + pForm + '\Octets26.dpr', TFile.ReadAllText(TDLPaths.Repo(FIXTURE + '\Octets26.dpr.txt')));  // dl:ok duplicate-code@e961 -- REVIEWED 2026-12-24 SELFLZ26: fixture set-up of one test area; areas share no code but the common units
   var Search: string:= FFx.P('orm') + ';' + Srv + ';' + TDLPaths.Repo(STUB_DIR);
   var Build: string:= TT4eDcc.Dcc64(Work, 'Octets26.dpr', '-Q -NSSystem;System.Win;Winapi;Vcl;Data;FireDAC;Xml -U"' + Search + '" -I"' + Search + '"').Both;
   if not TT4eDcc.BuildOk(Build, ['BUILD_EXITCODE=0'], 'Error:|Fatal:') then
@@ -170,7 +170,7 @@ begin
         TDirectory.CreateDirectory(FFx.P(D));
       Check(TT3.Go(FFx, ['repo', 'gen-orm', '--repo', FFx.P(REPO), '--code-dir', FFx.P('orm'), '--apply', '--no-backup', '--no-manifest']), 'gen-orm');
       RunUpdate;
-      FEmbed:= TT4eDcc.FirebirdEmbed(FFx.P('fbembed'));
+      FEmbed:= TT4eDcc.FirebirdEmbed(FFx.P('fbembed'));  // dl:ok duplicate-code@12ec -- REVIEWED 2026-12-24 SELFLZ26: fixture set-up of one test area; areas share no code but the common units
       if FEmbed <> '' then
       begin
         SetEnvironmentVariable('FIREBIRD', PChar(FEmbed));

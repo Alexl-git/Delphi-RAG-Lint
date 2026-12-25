@@ -54,7 +54,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.RegularExpressions, System.StrUtils, Winapi.Windows, DLT.Paths, DLT.Process, DLT.T4e.Dcc;
+  System.IOUtils, System.RegularExpressions, System.StrUtils, System.SysUtils, Winapi.Windows, DLT.Paths, DLT.Process, DLT.T4e.Dcc;
 
 const
   AREA = 'v260orminst26';

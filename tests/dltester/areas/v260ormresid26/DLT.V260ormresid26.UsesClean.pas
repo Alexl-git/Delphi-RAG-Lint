@@ -187,10 +187,10 @@ begin
     var M: TMatch:= TRegEx.Match(Text, '(?is)\bimplementation\s+uses\s+');
     Assert.IsTrue(M.Success, 'fixture: implementation uses');
     Text:= Text.Insert(M.Index + M.Length - 1, 'uFirst, uUnused, ');
-    Text:= TRegEx.Replace(Text, '(?is)\bend\.\s*\z', 'procedure Hand;' + CRLF + 'begin' + CRLF + '  EBoth.Create.Free;' + CRLF + 'end;' + CRLF + CRLF + 'end.' + CRLF);
+    Text:= TRegEx.Replace(Text, '(?is)\bend\.\s*\z', 'procedure Hand;' + CRLF + 'begin' + CRLF + '  EBoth.Create.Free;' + CRLF + 'end;' + CRLF + CRLF + 'end.' + CRLF);  // dl:ok split-variable@0ca2 -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
     Fx.Put('orm\uONECOL.PAS', Text);
     { the name only the program declares stands in the other unit: unknown there, so nothing may be added for it }
-    Text:= TRegEx.Replace(Fx.Text('orm\uMORECOL.PAS'), '(?is)\bend\.\s*\z', 'procedure Hand;' + CRLF + 'begin' + CRLF + '  OnlyInTheProgram;' + CRLF + 'end;' + CRLF + CRLF + 'end.' + CRLF);
+    Text:= TRegEx.Replace(Fx.Text('orm\uMORECOL.PAS'), '(?is)\bend\.\s*\z', 'procedure Hand;' + CRLF + 'begin' + CRLF + '  OnlyInTheProgram;' + CRLF + 'end;' + CRLF + CRLF + 'end.' + CRLF);  // dl:ok split-variable@1c99 -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
     Fx.Put('orm\uMORECOL.PAS', Text);
     Check(TT3.Go(Fx, ['index', Fx.P('lib'), '--db', Fx.P('x.sqlite')]), 'index');
     var R: TDLProcResult:= TT3.Go(Fx, ['repo', 'update-orm', '--repo', Fx.P('r.dlrepo'), '--code-dir', Fx.P('orm'), '--db', Fx.P('x.sqlite'), '--apply',

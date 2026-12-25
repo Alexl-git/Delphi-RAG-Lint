@@ -22,7 +22,7 @@ type
     FConn: string;
     function NewRepo(const pName: string): string;
     function Import(const pRepo: string; const pMore: TArray<string>; out pText: string): Integer;
-    procedure Refused(const pRepo, pSize, pCode, pNamed: string);
+    procedure Refused(const pRepo, pSize, pCode, pNamed: string);  // dl:ok primitive-obsession@b66a -- REVIEWED 2026-12-24 SELFLZ26: parts of one call of a test helper, named at the parameter
   public
     /// <summary>Stages the fake module beside a scratch engine home.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -168,7 +168,9 @@ end;
 
 procedure TDLV260FieldTextSize.SizeAndTextAreApplied;
 var
-  VRepo, VPlain, VText: string;
+  VRepo: string;
+  VPlain: string;
+  VText: string;
   VBefore: TBytes;
 begin
   VRepo := NewRepo('size');
@@ -187,7 +189,8 @@ end;
 
 procedure TDLV260FieldTextSize.SecondImportKeepsTheSize;
 var
-  VRepo, VText: string;
+  VRepo: string;
+  VText: string;
 begin
   VRepo := NewRepo('second');
   Assert.AreEqual(0, Import(VRepo, ['--text-size', 'FIELDMETA.NOTES=500,FIELDMETA.F_1ST=text', '--apply'], VText), VText);
@@ -200,7 +203,8 @@ end;
 
 procedure TDLV260FieldTextSize.NoneRemovesTheSavedSize;
 var
-  VRepo, VText: string;
+  VRepo: string;
+  VText: string;
 begin
   VRepo := NewRepo('none');
   Assert.AreEqual(0, Import(VRepo, ['--text-size', 'FIELDMETA.NOTES=500', '--apply'], VText), VText);
@@ -215,7 +219,8 @@ procedure TDLV260FieldTextSize.DomainSizeAndPrecedence;
 const
   SQL_DOMAIN = 'SELECT FIELD_TYPE || ''/'' || FIELD_LENGTH || ''/'' || CHAR_LENGTH FROM DL_DOMAINS WHERE DOMAIN_NAME = :D';
 var
-  VRepo, VText: string;
+  VRepo: string;
+  VText: string;
 begin
   VRepo := NewRepo('domain');
   Assert.AreEqual(0, Import(VRepo, ['--apply'], VText), VText);
@@ -288,9 +293,9 @@ begin
   VPlan.Model.Constraints := [VKey];
   VTaken := ParseTextSizes(['CODES.CODE=50'], VSizes, VBad);
   Assert.IsTrue(VTaken, VBad);
-  VTaken := CheckTextSizes(VPlan, VSizes);
+  VTaken := CheckTextSizes(VPlan, VSizes);  // dl:ok split-variable@56eb -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
   Assert.IsTrue(VTaken, 'control: a key column takes a VARCHAR size: ' + VPlan.RefusalMessage);
-  VTaken := ParseTextSizes(['CODES.CODE=text'], VSizes, VBad);
+  VTaken := ParseTextSizes(['CODES.CODE=text'], VSizes, VBad);  // dl:ok split-variable@b8a5 -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
   Assert.IsTrue(VTaken, VBad);
   Assert.IsFalse(CheckTextSizes(VPlan, VSizes), 'a key column cannot be a BLOB');
   Assert.AreEqual(E_TEXT_SIZE, VPlan.RefusalCode);
@@ -299,7 +304,8 @@ end;
 
 procedure TDLV260FieldTextSize.TooSmallSizeWarns;
 var
-  VRepo, VText: string;
+  VRepo: string;
+  VText: string;
 begin
   VRepo := NewRepo('small');
   Assert.AreEqual(0, Import(VRepo, ['--text-size', 'FIELDMETA.NOTES=5'], VText), VText);
@@ -310,7 +316,8 @@ end;
 
 procedure TDLV260FieldTextSize.ForeignGeneratorIsReportedAndKept;
 var
-  VRepo, VText: string;
+  VRepo: string;
+  VText: string;
 begin
   VRepo := NewRepo('generator');
   Assert.AreEqual(0, Import(VRepo, ['--apply'], VText), VText);
@@ -328,7 +335,8 @@ end;
 
 procedure TDLV260FieldTextSize.LookalikeGeneratorIsReported;
 var
-  VRepo, VText: string;
+  VRepo: string;
+  VText: string;
 begin
   VRepo := NewRepo('lookalike');
   Exec(VRepo, 'INSERT INTO DL_GENERATORS (GENERATOR_NAME) VALUES (''GEN_FIELDMETAX_ID''), (''GEN_FIELDMETA_LINE_ID''), (''G_OTHER'')');

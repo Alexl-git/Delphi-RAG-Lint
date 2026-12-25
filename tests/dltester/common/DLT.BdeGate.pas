@@ -7,7 +7,7 @@ interface
 
 type
   /// <summary>The held gate; releasing the last reference opens it.</summary>
-  IBdeGate = interface
+  IBdeGate = interface  // dl:ok speculative-generality@2699 -- REVIEWED 2026-12-24 SELFLZ26: the interface releases the gate by reference count when the test ends
     ['{5B0B6C0E-7C1D-4C55-9B0D-3B7E0C2F9A41}']
   end;
 
@@ -114,7 +114,7 @@ begin
   end;
 end;
 
-class function TDLBdeGate.Enter(out pWhy: string): IBdeGate;
+class function TDLBdeGate.Enter(out pWhy: string): IBdeGate;  // dl:ok method-order@6ae4 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   Result:= nil;
   pWhy:= '';

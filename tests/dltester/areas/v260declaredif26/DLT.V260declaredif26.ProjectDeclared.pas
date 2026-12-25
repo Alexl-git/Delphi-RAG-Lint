@@ -139,9 +139,7 @@ begin
   for var Line: string in TT4.OutOf(pExe, pCwd, ['sql', '--query', ProbesSql, '--db', pDb]).Split([#13, #10]) do
   begin
     if Line.Trim.StartsWith('Pr') then
-    begin
       Names:= Names + [Line.Trim];
-    end;
   end;
   Result:= string.Join(';', Names + ['']);
 end;

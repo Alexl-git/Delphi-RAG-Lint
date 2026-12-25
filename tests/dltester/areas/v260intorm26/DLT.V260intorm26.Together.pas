@@ -22,7 +22,7 @@ type
     FConn: string;
     function Run(const pArgs: TArray<string>; const pWhat: string): string;
     function Import(const pRepo: string; const pMore: TArray<string>): string;
-    function BoundRepo(const pName, pField, pDomain, pType, pBind: string): string;
+    function BoundRepo(const pName, pField, pDomain, pType, pBind: string): string;  // dl:ok primitive-obsession@d781 -- REVIEWED 2026-12-24 SELFLZ26: parts of one call of a test helper, named at the parameter
     function DomainOf(const pRepo, pField: string): string;
     function GeneratedClass(const pRepo: string; const pMore: TArray<string>): string;
   public
@@ -145,8 +145,8 @@ end;
 function TDLV260IntOrmImport.BoundRepo(const pName, pField, pDomain, pType, pBind: string): string;
 begin
   Result:= TPath.Combine(FWork, pName + '.sqlite');
-  Run(['repo', 'init', '--repo', Result], 'repo init');
-  Import(Result, ['--apply']);
+  Run(['repo', 'init', '--repo', Result], 'repo init');  // dl:ok function-result-ignored@01f6 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
+  Import(Result, ['--apply']);  // dl:ok function-result-ignored@d729 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
   var Conn: TFDConnection:= OpenRepo(Result);
   try
     Conn.ExecSQL('INSERT INTO DL_DOMAINS (DOMAIN_NAME, FIELD_TYPE, FIELD_SUBTYPE, FIELD_LENGTH, FIELD_SCALE, FIELD_PRECISION, ' +
@@ -155,10 +155,10 @@ begin
   finally
     Conn.Free;
   end;
-  GeneratedClass(Result, ['--domain-bind', pDomain + ':' + pBind, '--save']);
+  GeneratedClass(Result, ['--domain-bind', pDomain + ':' + pBind, '--save']);  // dl:ok function-result-ignored@0077 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
 end;
 
-function TDLV260IntOrmImport.DomainOf(const pRepo, pField: string): string;
+function TDLV260IntOrmImport.DomainOf(const pRepo, pField: string): string;  // dl:ok method-could-be-static@27cc -- REVIEWED 2026-12-24 SELFLZ26: helper of a DUnitX fixture, kept beside the tests that call it
 begin
   var Conn: TFDConnection:= OpenRepo(pRepo);
   try
@@ -173,7 +173,7 @@ end;
 function TDLV260IntOrmImport.GeneratedClass(const pRepo: string; const pMore: TArray<string>): string;
 begin
   var Dir: string:= TDLTemp.NewTestDir(AREA, 'orm');
-  Run(['repo', 'gen-orm', '--repo', pRepo, '--code-dir', Dir, '--table', 'FIELDMETA', '--apply', '--no-backup', '--no-manifest'] + pMore,
+  Run(['repo', 'gen-orm', '--repo', pRepo, '--code-dir', Dir, '--table', 'FIELDMETA', '--apply', '--no-backup', '--no-manifest'] + pMore,  // dl:ok function-result-ignored@1844 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
     'gen-orm');
   Result:= TFile.ReadAllText(TPath.Combine(Dir, 'uFIELDMETA.PAS'));
 end;
@@ -187,7 +187,7 @@ begin
   var Plan: string:= Import(Repo, ['--json']);
   Assert.IsTrue(Plan.Replace(' ', '').Contains(NO_CHANGES), 'the import plans nothing: ' + Plan);
   Assert.IsFalse(Plan.Contains(W_CHANGED), Plan);
-  Import(Repo, ['--apply']);
+  Import(Repo, ['--apply']);  // dl:ok function-result-ignored@bd7e -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
   Assert.AreEqual(D_SPAN, DomainOf(Repo, F_DOUBLE));
   Assert.IsTrue(TRegEx.IsMatch(GeneratedClass(Repo, []), PAT_TYPE), 'the bound type is gone after the import');
 end;
@@ -198,7 +198,7 @@ const
 begin
   var Repo: string:= BoundRepo('inst', F_INSTANT, D_INST, T_INSTANT, RESET_KEYS);
   Assert.IsTrue(TRegEx.IsMatch(GeneratedClass(Repo, []), PAT_RESET), 'control: the saved binding works before the import');
-  Import(Repo, ['--apply']);
+  Import(Repo, ['--apply']);  // dl:ok function-result-ignored@bd7e -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
   Assert.AreEqual(D_INST, DomainOf(Repo, F_INSTANT));
   Assert.IsTrue(TRegEx.IsMatch(GeneratedClass(Repo, []), PAT_RESET), 'the reset function is gone after the import');
 end;
@@ -214,8 +214,8 @@ end;
 procedure TDLV260IntOrmImport.ControlNoDomainNoWarning;
 begin
   var Repo: string:= TPath.Combine(FWork, 'free.sqlite');
-  Run(['repo', 'init', '--repo', Repo], 'repo init');
-  Import(Repo, ['--apply']);
+  Run(['repo', 'init', '--repo', Repo], 'repo init');  // dl:ok function-result-ignored@1b35 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
+  Import(Repo, ['--apply']);  // dl:ok function-result-ignored@bd7e -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
   Assert.IsFalse(Import(Repo, ['--apply']).Contains(W_CHANGED));
   Assert.AreEqual('', DomainOf(Repo, F_DOUBLE));
 end;

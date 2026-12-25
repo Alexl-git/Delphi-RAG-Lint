@@ -33,7 +33,7 @@ type
     /// <summary>Wall-clock budget in seconds (set by the battery).</summary>
     Budget: Integer;
     /// <summary>Shard: its passed, failed and skipped tests.</summary>
-    TestPass, TestFail, TestSkip: Integer;  // dl:ok public-field@3a9e -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    TestPass, TestFail, TestSkip: Integer;  // dl:ok public-field@3a9e, grouped-declaration@3a9e -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard; REVIEWED 2026-12-24 SELFLZ26: the counters of one test result, always read together
     /// <summary>The running child (nil before start and after reaping).</summary>
     Child: TDLBChild;
     /// <summary>PASS / SKIP / FAIL / TIMEOUT; '' = no result.</summary>
@@ -174,7 +174,7 @@ begin
   Result:= 'tests/dltester/' + pTester + '.exe';
 end;
 
-class function TDLBDiscover.BatteryItems(const pRepo, pTester: string): TArray<string>;
+class function TDLBDiscover.BatteryItems(const pRepo, pTester: string): TArray<string>;  // dl:ok method-order@e0cb -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   Result:= nil;
   for var F: string in AllRunners(pRepo) do Result:= Result + [RelPath(pRepo, F)];

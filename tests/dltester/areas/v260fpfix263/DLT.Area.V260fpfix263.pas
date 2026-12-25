@@ -1,4 +1,4 @@
-unit DLT.Area.V260fpfix263;  // area manifest, listed by the tester program only
+unit DLT.Area.V260fpfix263;  // dl:ok unit-used-by-no-unit@a677 -- REVIEWED 2026-12-24 SELFLZ26: area manifest, listed by the tester program only
 
 /// <summary>Area manifest "v260fpfix263": 2.6 FPFIX26-3 -- false positives of the project rules used-unit-not-resolvable,
 /// speculative-generality, member-could-be-private and dfm-component-unused.</summary>

@@ -1,4 +1,4 @@
-unit DLT.Area.V260efffree26;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-24 v260 EFFFREE26: area manifest, listed by the tester program only
+unit DLT.Area.V260efffree26;  // dl:ok unit-used-by-no-unit@8070 -- REVIEWED 2026-12-24 SELFLZ26: area manifest, listed by the tester program only
 
 /// <summary>Area manifest "v260efffree26": the purity stage does not call a routine effect-free that writes through a
 /// pointer, a dynamic array, a cast or an asm block.</summary>

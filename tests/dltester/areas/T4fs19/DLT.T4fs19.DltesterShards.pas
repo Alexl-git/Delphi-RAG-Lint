@@ -213,19 +213,19 @@ begin
       'exit=' + IntToStr(Filt.Code) + ' shards=' + IntToStr(Length(FiltShards)));
 
     // (b) the caps, (d) the window stations
-    var Low: TArray<string>:= [];
+    var UnderFloor: TArray<string>:= [];
     var GuiOwn: Boolean:= False;
     var PlainOwn: Boolean:= True;
     for var S: TShard in Shards do
     begin
       if S.Cap < CapFloorMin then
-        Low:= Low + [Format('%s=%d', [S.Name, S.Cap])];
+        UnderFloor:= UnderFloor + [Format('%s=%d', [S.Name, S.Cap])];
       if S.Name = GuiArea then
         GuiOwn:= S.OwnStation;
       if S.Name = PlainArea then
         PlainOwn:= S.OwnStation;
     end;
-    FRec.Add(FloorId, (Length(Shards) > 0) and (Low = nil), 'under the floor: ' + string.Join(' ', Low));
+    FRec.Add(FloorId, (Length(Shards) > 0) and (UnderFloor = nil), 'under the floor: ' + string.Join(' ', UnderFloor));
     FRec.Add(GuiId, GuiOwn and not PlainOwn, Format('%s=%s %s=%s', [GuiArea, BoolToStr(GuiOwn, True), PlainArea, BoolToStr(PlainOwn, True)]));
     // (c) a real run: one process vs the sharded plan, same tests
     var TesterExe: string:= TDLPaths.Repo('tests\dltester\Win64\Debug\DLTester1.exe');

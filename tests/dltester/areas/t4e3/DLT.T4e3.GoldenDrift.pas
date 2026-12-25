@@ -46,7 +46,7 @@ begin
   Result:= [];
   var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
-    for var Line: string in TFile.ReadAllLines(pFile) do
+    for var Line: string in TFile.ReadAllLines(pFile) do  // dl:ok multiple-loop-jumps@060a -- REVIEWED 2026-12-24 SELFLZ26: line filter: the lines or parts to pass over are skipped one after the other
     begin
       if TRegEx.IsMatch(Line, '^\s*(#|$)') then  // dl:ok regex-created-in-loop@f6f9 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
         Continue;

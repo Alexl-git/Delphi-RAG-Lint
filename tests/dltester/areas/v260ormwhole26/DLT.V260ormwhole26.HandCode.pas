@@ -43,7 +43,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.JSON, System.RegularExpressions, DLT.T3s1.Common;
+  System.SysUtils, System.IOUtils, System.JSON, System.RegularExpressions;
 
 const
   AREA = 'v260ormwhole26';

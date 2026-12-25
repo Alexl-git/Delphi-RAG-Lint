@@ -141,7 +141,7 @@ begin
   var Caps: string:= '# c' + sLineBreak + 'parity' + TAB + '30' + TAB + 'why' + sLineBreak;
   Assert.AreEqual(30, TDLBInputs.ShardCapMin(Caps, 'parity', 15), 'named shard is lifted from the 15 min request');
   Assert.AreEqual(15, TDLBInputs.ShardCapMin(Caps, 'lint', 15), 'an unnamed shard keeps the request: no blanket raise');
-  const LARGER_MIN = 45;
+  const LARGER_MIN: Integer = 45;
   Assert.AreEqual(LARGER_MIN, TDLBInputs.ShardCapMin(Caps, 'parity', LARGER_MIN), 'a larger request is never lowered');
   Assert.AreEqual(15, TDLBInputs.ShardCapMin('', 'parity', 15), 'control: no caps text, no change');
 end;

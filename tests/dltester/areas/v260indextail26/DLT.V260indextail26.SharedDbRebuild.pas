@@ -41,6 +41,7 @@ type
   TDLTV260SharedSectionsTest = class
   public
     /// <summary>dedupAgainst a section in the same database: its files stay, after --rebuild and after a plain run.</summary>
+    /// <param name="pJobs">Value of --jobs.</param>
     [TestCase('Sequential', '1')]
     [TestCase('Parallel', '3')]
     procedure Dedup_SameDb_KeepsTheOtherSectionsFiles(pJobs: Integer);
@@ -52,6 +53,7 @@ type
     [Test] procedure SharedDb_StaleFile_StillEvicted;
     /// <summary>--only one section with --rebuild on a shared database: exit 2, the message names the others and the
     /// command that rebuilds all of them, and no row is lost.</summary>
+    /// <param name="pJobs">Value of --jobs.</param>
     [TestCase('Sequential', '1')]
     [TestCase('Parallel', '3')]
     procedure PartialRebuild_SharedDb_IsRefused(pJobs: Integer);
@@ -61,11 +63,14 @@ type
     [Test] procedure PartialRebuild_OwnDb_Runs;
     /// <summary>A failed section, in the middle or last, leaves the mark; one section alone does not clear it; a run
     /// in which every section succeeds does.</summary>
+    /// <param name="pJobs">Value of --jobs.</param>
+    /// <param name="pFailing">The section that fails.</param>
     [TestCase('MiddleSequential', '1,SecB')]
     [TestCase('MiddleParallel', '3,SecB')]
     [TestCase('LastSequential', '1,SecC')]
     procedure FailedSection_KeepsTheMark(pJobs: Integer; const pFailing: string);
     /// <summary>Control: a --rebuild in which every section succeeds leaves no mark.</summary>
+    /// <param name="pJobs">Value of --jobs.</param>
     [TestCase('Sequential', '1')]
     [TestCase('Parallel', '3')]
     procedure Rebuild_AllSucceed_ClearsTheMark(pJobs: Integer);

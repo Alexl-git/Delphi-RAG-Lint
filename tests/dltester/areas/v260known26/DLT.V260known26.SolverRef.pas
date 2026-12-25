@@ -73,13 +73,13 @@ end;
 
 function TCounted.Equals(const A, B: Integer): Boolean;
 begin
-  Result:= A = B;  // dl:ok string-equality-comparison@e89d -- REVIEWED 2026-12-24 KNOWN26: two Integers; no string here
+  Result:= A = B;
 end;
 
 procedure SolveInline(const pCfg: TCfg);
 begin
   var StateIn, StateOut: TArray<Integer>;
-  TDataFlowSolver<Integer>.Solve(pCfg, TCounted.Create, StateIn, StateOut);
+  TDataFlowSolver<Integer>.Solve(pCfg, TCounted.Create, StateIn, StateOut);  // dl:ok class-passed-as-interface@7aab -- REVIEWED 2026-12-24 SELFLZ26: the instance created in the argument is the shape under test
 end;
 
 procedure TDLTV260SolverRefTest.InlineAnalysis_IsFreed;

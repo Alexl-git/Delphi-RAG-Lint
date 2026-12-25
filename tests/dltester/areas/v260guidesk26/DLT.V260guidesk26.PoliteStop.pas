@@ -147,7 +147,7 @@ end;
 /// <summary>Moves the calling test to a station of its own.</summary>
 /// <param name="pMethod">Its method name.</param>
 /// <returns>True inside that station: run the body. False: it ran there already and passed.</returns>
-function TDLTV260PoliteStopTest.InOwnStation(const pMethod: string): Boolean;
+function TDLTV260PoliteStopTest.InOwnStation(const pMethod: string): Boolean;  // dl:ok method-could-be-static@91f7 -- REVIEWED 2026-12-24 SELFLZ26: helper of a DUnitX fixture, kept beside the tests that call it
 begin
   Result := not TDLOwnStation.Delegated('DLT.V260guidesk26.PoliteStop.TDLTV260PoliteStopTest.' + pMethod);
 end;
@@ -157,7 +157,7 @@ end;
 /// <param name="pLeft">How many of its VCL atoms are in the table after its end.</param>
 /// <param name="pKill">Kill it first, as the driver did before.</param>
 /// <returns>How many of its VCL atoms were in the table while it ran.</returns>
-function TDLTV260PoliteStopTest.StartAndEnd(const pExe: string; out pLeft: Integer; pKill: Boolean): Integer;
+function TDLTV260PoliteStopTest.StartAndEnd(const pExe: string; out pLeft: Integer; pKill: Boolean): Integer;  // dl:ok boolean-flag-parameter@b693, method-could-be-static@b693, method-order@b693 -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (kill instead of close, group captures, group is quantified), not a mode of the code; REVIEWED 2026-12-24 SELFLZ26: helper of a DUnitX fixture, kept beside the tests that call it; REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 var
   Held: Integer;
   Pid: DWORD;
@@ -233,7 +233,7 @@ end;
 
 procedure TDLTV260PoliteStopTest.DeafProgram_IsKilledAndCounted;
 var
-  Left: Integer;
+  Left: Integer;  // dl:ok local-only-out-arg@2584 -- REVIEWED 2026-12-24 SELFLZ26: the callee fills it for its other callers; this test asserts on the text or the result
 begin
   if not InOwnStation('DeafProgram_IsKilledAndCounted') then
     Exit;
@@ -264,7 +264,7 @@ begin
         var Process: THandle := OpenProcess(SYNCHRONIZE, False, Pid);
         try
           var Other: TThread := TThread.CreateAnonymousThread( // a new thread works on the desktop of the process, not on this one
-            procedure
+            procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-24 SELFLZ26: TThread keeps it in FatalException; the flag the test asserts stays False
             begin
               Ended := TDLGuiStop.CloseWindows(Process, Pid, Desk);
             end);

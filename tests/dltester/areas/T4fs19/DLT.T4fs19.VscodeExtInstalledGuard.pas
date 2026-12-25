@@ -340,19 +340,13 @@ begin
   // The runner's -UserDir / -ExtRoot / -DistDir: DLTESTER_VSCODE_USERDIR / _EXTROOT / _DISTDIR, so the arm can be driven over a planted scratch tree.
   var RealUser: string:= GetEnvironmentVariable('DLTESTER_VSCODE_USERDIR');
   if RealUser = '' then
-  begin
     RealUser:= TPath.Combine(GetEnvironmentVariable('APPDATA'), 'Code\User');
-  end;
   var RealExt: string:= GetEnvironmentVariable('DLTESTER_VSCODE_EXTROOT');
   if RealExt = '' then
-  begin
     RealExt:= TPath.Combine(GetEnvironmentVariable('USERPROFILE'), '.vscode\extensions');
-  end;
   var RealDist: string:= GetEnvironmentVariable('DLTESTER_VSCODE_DISTDIR');
   if RealDist = '' then
-  begin
     RealDist:= TDLPaths.Repo('dist');
-  end;
   if not TDirectory.Exists(RealUser) then  // dl:ok negated-condition-with-else@6f88 -- REVIEWED 2026-12-09 DTEST4F: the no-user-dir SKIP arm first mirrors the runner's if (-not (Test-Path)) order
   begin
     FRec.Add(IdRealNoUser, True, 'SKIP: ' + RealUser);

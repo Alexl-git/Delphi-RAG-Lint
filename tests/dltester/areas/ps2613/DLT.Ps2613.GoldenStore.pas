@@ -221,7 +221,7 @@ type
     FColBlob: TColPtrFn;
     FErrMsg: TErrMsgFn;
     function Proc(const pName: string): Pointer;
-    procedure Fail(const pWhat, pSql: string);
+    procedure Fail(const pWhat, pSql: string); noreturn;
     function Cell(pStmt: Pointer; pCol: Integer; const pRoot: string): string;
   public
     constructor Create(const pDll, pFile: string; pFlags: Integer);
@@ -306,7 +306,7 @@ begin
   Result:= FChanges(FDb);
 end;
 
-function TGoldenDb.Cell(pStmt: Pointer; pCol: Integer; const pRoot: string): string;
+function TGoldenDb.Cell(pStmt: Pointer; pCol: Integer; const pRoot: string): string;  // dl:ok opaque-to-analysis@e138 -- REVIEWED 2026-12-24 SELFLZ26: the calls go through sqlite3.dll entry points bound at run time
 begin
   case FColType(pStmt, pCol) of
     SQLITE_INTEGER: Result:= IntToStr(FColInt(pStmt, pCol));
@@ -335,7 +335,7 @@ begin
   end;
 end;
 
-function TGoldenDb.Rows(const pSql, pRoot: string): TArray<string>;
+function TGoldenDb.Rows(const pSql, pRoot: string): TArray<string>;  // dl:ok opaque-to-analysis@aeb4 -- REVIEWED 2026-12-24 SELFLZ26: the calls go through sqlite3.dll entry points bound at run time
 begin
   var Stmt: Pointer;
   if FPrepare(FDb, PAnsiChar(UTF8String(pSql)), -1, Stmt, nil) <> 0 then

@@ -79,11 +79,13 @@ const
 function ParseGroups(const pPat: string): TArray<TGrp>;
 var
   Frames: TArray<TFrame>;
-  Depth, N, I: Integer;
+  Depth: Integer;
+  N: Integer;
+  I: Integer;
   InClass: Boolean;
   Rest: string;
 
-  procedure Open(pCap: Boolean);
+  procedure Open(pCap: Boolean);  // dl:ok boolean-flag-parameter@ebc4 -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (kill instead of close, group captures, group is quantified), not a mode of the code
   begin
     Inc(Depth);
     Frames[Depth].Cap:= pCap;
@@ -97,7 +99,7 @@ var
     end;
   end;
 
-  procedure Close(pQuant: Boolean);
+  procedure Close(pQuant: Boolean);  // dl:ok boolean-flag-parameter@cd6d -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (kill instead of close, group captures, group is quantified), not a mode of the code
   begin
     var Fr: TFrame:= Frames[Depth];
     Dec(Depth);
@@ -235,7 +237,7 @@ function IsGuarded(const pLines: TArray<string>; pAt, pK: Integer): Boolean;
 begin
   var From: Integer:= Max(0, pAt - GUARD_WINDOW);
   var Win: string:= string.Join(' ', Copy(pLines, From, pAt - From + 1));
-  Result:= Win.Contains('.Groups.Count') or TRegEx.IsMatch(pLines[pAt], '\bif\s+\w+\s*=\s*''''\s*then\b');  { the fallback idiom: V:= Groups[1].Value; if V = '' then V:= Groups[2].Value }
+  Result:= Win.Contains('.Groups.Count') or TRegEx.IsMatch(pLines[pAt], '\bif\s+\w+\s*=\s*''''\s*then\b');  { the fallback idiom: V:= Groups[1].Value; if V = '' then V:= Groups[2].Value }  // dl:ok index-possibly-out-of-range@6427 -- REVIEWED 2026-12-24 SELFLZ26: pAt is the number of the line the caller is reading
   if not Result then
     for var G: TMatch in TRegEx.Matches(Win, 'Groups\[(\d+)\]\.(Success|Length|Value\s*(=|<>))') do
       if StrToInt(G.Groups[1].Value) <> pK then Exit(True);

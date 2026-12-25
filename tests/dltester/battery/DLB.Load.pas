@@ -95,7 +95,9 @@ end;
 
 procedure TDLBLoad.Sample;
 var
-  Idle, Kernel, User: TFileTime;
+  Idle: TFileTime;
+  Kernel: TFileTime;
+  User: TFileTime;
   S: TDLBCpuSample;
 begin
   if not GetSystemTimes(Idle, Kernel, User) then Exit;
@@ -120,7 +122,7 @@ begin
   Result:= FULL_PERCENT * (Whole - (pTo.Idle - pFrom.Idle)) / Whole;
 end;
 
-function TDLBLoad.WindowPercent: Double;
+function TDLBLoad.WindowPercent: Double;  // dl:ok method-order@4e62 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   if (FSamples.Count = 0) or (FLast.AtMs - FSamples.Peek.AtMs < FWindowMs div HALF) then Exit(UNKNOWN);
   Result:= Percent(FSamples.Peek, FLast);

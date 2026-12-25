@@ -33,7 +33,7 @@ procedure WriteSource(const pPath, pText: string);
 /// <param name="pBody">The routine's statements, each ended by CRLF.</param>
 /// <param name="pRoutine">The routine's name.</param>
 /// <returns>The unit's text.</returns>
-function UnitText(const pUnit, pBody: string; const pRoutine: string = 'Go'): string;
+function UnitText(const pUnit, pBody: string; const pRoutine: string = 'Go'): string;  // dl:ok default-parameter@282b -- REVIEWED 2026-12-24 SELFLZ26: test helper; most checks want the default
 
 implementation
 

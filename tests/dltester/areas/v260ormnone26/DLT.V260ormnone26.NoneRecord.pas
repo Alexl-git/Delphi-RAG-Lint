@@ -246,7 +246,7 @@ begin
     Assert.IsFalse(Phase('b', PHASE_BEFORE_KEYS).Contains('INTO "TOOL"'), 'TOOL has no none record');
 end;
 
-procedure TDLV260OrmNone26.CheckRefused(const pRecord: string; const pNames: TArray<string>);
+procedure TDLV260OrmNone26.CheckRefused(const pRecord: string; const pNames: TArray<string>);  // dl:ok method-order@844d -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   var R: TDLProcResult:= Ddl(REPO, 'x', [OPT, pRecord, '--save']);
   Assert.AreEqual(EXIT_REFUSED, Integer(R.ExitCode), pRecord + ': ' + R.Both);

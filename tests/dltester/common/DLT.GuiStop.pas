@@ -20,7 +20,7 @@ const
 
 type
   /// <summary>Static helpers; the counters are per tester process.</summary>
-  TDLGuiStop = class
+  TDLGuiStop = class  // dl:ok high-response@d72a -- REVIEWED 2026-12-24 SELFLZ26: one class for everything that ends a GUI test process; most calls are Winapi
   strict private
     class var FKills: Integer;
     class function PostCloseToAll(pPid: DWORD): Integer; static;
@@ -163,7 +163,7 @@ begin
     if Desk <> 0 then
     try
       var Worker: TThread := TThread.CreateAnonymousThread(
-        procedure
+        procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-24 SELFLZ26: TThread keeps it in FatalException; the flag the test asserts stays False
         begin
           if SetThreadDesktop(Desk) then
             Ended := CloseOnThisDesktop(pProcess, pPid, pWaitMs, HadWindow);
@@ -249,7 +249,7 @@ begin
   SetLength(Result, Count);
 end;
 
-class function TDLGuiStop.FreeAtoms: Integer;
+class function TDLGuiStop.FreeAtoms: Integer;  // dl:ok method-order@7308 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   Result := TABLE_SIZE - Length(AtomNames);
 end;

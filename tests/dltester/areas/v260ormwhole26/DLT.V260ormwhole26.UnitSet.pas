@@ -61,7 +61,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.JSON, System.RegularExpressions, DLT.T3s1.Common;
+  System.SysUtils, System.IOUtils, System.JSON, System.RegularExpressions;
 
 const
   AREA = 'v260ormwhole26';
@@ -114,7 +114,7 @@ begin
 end;
 
 { the texts of the four units of the table }
-function TDLV260OrmWholeSet.Units(const pDir: string): TArray<string>;
+function TDLV260OrmWholeSet.Units(const pDir: string): TArray<string>;  // dl:ok method-order@68d7 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   Result:= [FRig.Text(pDir + I_PAS), FRig.Text(pDir + U_PAS), FRig.Text(pDir + S_PAS), FRig.Text(pDir + C_PAS)];
 end;

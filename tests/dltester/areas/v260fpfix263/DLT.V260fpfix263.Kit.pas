@@ -16,12 +16,13 @@ type
   strict private
     FRoot: string;
   public
-    /// <summary>Makes the scratch folder.</summary>
+    /// <summary>Constructor: makes the scratch folder.</summary>
     constructor Create;
     /// <summary>Deletes the scratch folder.</summary>
     destructor Destroy; override;
     /// <summary>Full path of a file of the scratch folder.</summary>
     /// <param name="pRelative">Path below the folder.</param>
+    /// <returns>The full path.</returns>
     function Path(const pRelative: string): string;
     /// <summary>Writes a source (ASCII, CRLF), making its folder.</summary>
     /// <param name="pRelative">Path below the folder.</param>
@@ -39,6 +40,7 @@ type
     /// <summary>The messages lint-all reports for one rule, one per line.</summary>
     /// <param name="pName">Base name of the index.</param>
     /// <param name="pRule">Rule id.</param>
+    /// <returns>The messages; empty when there is none.</returns>
     /// <exception cref="EFixtureSetup">The run failed or printed no finding list.</exception>
     function Messages(const pName, pRule: string): string;
   end;

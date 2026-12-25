@@ -92,9 +92,7 @@ begin
     var Ok: Boolean:= True;
     for var Ch: Char in K do
       if not (CharInSet(Ch, ['A'..'Z', 'a'..'z', '0'..'9', '_', '.'])) then
-      begin
         Ok:= False;
-      end;
     if Ok then
       Result.AddOrSetValue(K, L.Substring(Eq + 1).Trim);
   end;

@@ -89,7 +89,10 @@ uses
 
 type
   TRule = record
-    Id, Name, Code, Reason: string;
+    Id: string;
+    Name: string;
+    Code: string;
+    Reason: string;
   end;
 
 const

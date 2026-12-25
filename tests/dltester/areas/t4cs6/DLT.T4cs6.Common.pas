@@ -394,7 +394,7 @@ begin
       end;
       if pGone then
       begin
-        const CREATE_PROCESS_RULE = 'createprocess-unquoted-path';
+        const CREATE_PROCESS_RULE: string = 'createprocess-unquoted-path';
         var Row: TJSONObject:= RuleRow(Cat, CREATE_PROCESS_RULE);
         var Mine: Integer:= 0;
         for var K: string in All do

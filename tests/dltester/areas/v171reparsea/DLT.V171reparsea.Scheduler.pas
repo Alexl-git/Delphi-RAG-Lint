@@ -170,7 +170,7 @@ begin
 end;
 
 { One script run against the stub in pDir; returns the exit code and fills pLog / pSummary. }
-function RunScript(const pDir, pFail: string; pCores: Integer; out pLog, pSummary: string; const pSections: string = SECTIONS): Integer;
+function RunScript(const pDir, pFail: string; pCores: Integer; out pLog, pSummary: string; const pSections: string = SECTIONS): Integer;  // dl:ok primitive-obsession@1461 -- REVIEWED 2026-12-24 SELFLZ26: parts of one run, named at the parameter
 var
   Out_, Script, Sec: string;
   Res: TDLProcResult;
@@ -198,7 +198,7 @@ begin
   Result:= TThread.CreateAnonymousThread(
     procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-24 EARLYBAT26: file handles and Sleep only, each returns a code and raises nothing
     begin
-      for var I: Integer:= 1 to RUN_TIMEOUT_MS div HOLD_STEP_MS do
+      for var I: Integer:= 1 to RUN_TIMEOUT_MS div HOLD_STEP_MS do  // dl:ok unused-loop-variable@afb7 -- REVIEWED 2026-12-24 SELFLZ26: a bounded wait: the count is the time-out
       begin
         // FileOpen, not a stream: while the script writes the file it answers "invalid" and the loop tries again
         var Reader: THandle:= FileOpen(pFile, fmOpenRead or fmShareDenyWrite);

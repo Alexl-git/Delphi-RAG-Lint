@@ -217,7 +217,7 @@ begin
       { Hard timeout: a hung console (it hung 26 min once) is killed with its process tree, which also releases a
         SendMessage blocked on it; the test then fails instead of holding the shard. }
       Dog := TThread.CreateAnonymousThread(
-        procedure
+        procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-24 SELFLZ26: TThread keeps it in FatalException; the flag the test asserts stays False
         begin
           if Done.WaitFor(TEST_MS) = wrTimeout then
           begin

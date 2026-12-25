@@ -165,7 +165,7 @@ begin
   FRec.Add('flag_dfm_component_resolved', not CompRes.Contains('dfm bindings'), Copy(CompRes, 1, OUT_HEAD));
 end;
 
-procedure TDLTV260callsonly26CallsOnlyTest.SetupFixture;
+procedure TDLTV260callsonly26CallsOnlyTest.SetupFixture;  // dl:ok duplicate-code@688a -- REVIEWED 2026-12-24 SELFLZ26: fixture set-up of one test area; areas share no code but the common units
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v260callsonly26');

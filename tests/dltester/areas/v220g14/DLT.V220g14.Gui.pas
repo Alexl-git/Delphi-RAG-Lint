@@ -82,7 +82,7 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var Expected:= TRegEx.Matches(FFx.Run(['communities', '--db', FFx.Db, '--json']).Out, '"id":').Count;
+      var Expected: Integer:= TRegEx.Matches(FFx.Run(['communities', '--db', FFx.Db, '--json']).Out, '"id":').Count;
       Assert.IsTrue(Expected > 0, 'positive control: the engine reports groups');
       var App:= TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', FFx.P('s1.json')]);
       try
@@ -102,7 +102,7 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var Log:= FFx.P('open.txt');
+      var Log: string:= FFx.P('open.txt');
       var App:= TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', FFx.P('s2.json'), '--open-log', Log]);
       try
         Assert.IsTrue(App.WaitTreeCount('trvCommands', 1), 'list');
