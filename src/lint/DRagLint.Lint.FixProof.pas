@@ -729,11 +729,8 @@ var
     if Mentions(P, Cond, Nm) then Exit(P.Fail(Format('%s is part of the condition', [Nm])));
     if DictionaryValueType(DictType) <> VarType then
       Exit(P.Fail(Format('the type of %s is not proved to be the value type of the dictionary, which TryGetValue needs', [Nm])));
-    case P.UseOf(VarType) of
-      tuPlain, tuInterface: Result:= True;
-      else Result:= P.Fail(Format('its type %s is not known, or has class operators', [VarType]));
-    end;
-    if not Result then Exit;
+    if not (P.UseOf(VarType) in [tuPlain, tuInterface]) then
+      Exit(P.Fail(Format('its type %s is not known, or has class operators', [VarType])));
     if IsDefaultBefore(P, IfN, Nm) then Exit(True);
     { a missing key would release the old interface earlier }
     if P.UseOf(VarType) <> tuPlain then Exit(P.Fail(Format('%s keeps its old value when the key is missing', [Nm])));
