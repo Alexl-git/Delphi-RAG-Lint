@@ -16,7 +16,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Setup and rule files
 - The engine names rule files that an older drag-lint shipped and this one does not, when they are still in `rules\` (a zip unpacked over an older folder). One line on stderr per folder and run; nothing is skipped or deleted.
+- The setup can install the VS Code extension and the Microsoft Edge WebView2 Runtime (only when it is missing; downloaded from Microsoft), and has a selection type for computers without RAD Studio 13. It names the optional parts it did not find (Firebird client, Borland Database Engine, Git) with the place to get them.
+- The VS Code extension finds the engine that the setup installed by itself when `dragLint.engineSource` names no file.
 - The setup ends its engine hold when it finishes, is cancelled or fails. The uninstaller stops the engines that run from its folder first, and removes nothing when one of them stays.
+
+### Other
+- `--help`, `--version`, `info` and the about box describe the program as code intelligence for Delphi; the README says what it does and for whom.
 
 ## v2.6.0 -- 2026-12-24
 
