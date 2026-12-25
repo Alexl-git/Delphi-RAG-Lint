@@ -70,7 +70,7 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  DRagLint.Query.CallerSites;
+  DRagLint.Query.CallerSites;  // dl:unit DRagLint.Query.CallerSites accepted -- the words for how a place uses a symbol are declared once, with the reader of the places
 
 type
   { One walk over all indexes, level by level. }

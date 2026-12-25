@@ -14,8 +14,8 @@ uses
   DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
   DRagLint.Index.ProjectGroup,
-  DRagLint.Query.CallerSites,
-  DRagLint.Query.CallView;
+  DRagLint.Query.CallerSites,  // dl:unit DRagLint.Query.CallerSites accepted -- the words for how a place uses a symbol are declared once, with the reader of the places
+  DRagLint.Query.CallView;  // dl:unit DRagLint.Query.CallView accepted -- one row limit for both lists of the callers view
 
 type
   /// <summary>How one index of the group answered.</summary>
@@ -192,11 +192,11 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  DRagLint.Core.Versions,
+  DRagLint.Core.Versions,  // dl:unit DRagLint.Core.Versions accepted -- the key of the index fingerprint is the engine's, one declaration
   DRagLint.Index.Freshness,
   DRagLint.Query.UsageScope,
   DRagLint.Storage.IndexAge,
-  DRagLint.Storage.Schema,
+  DRagLint.Storage.Schema,  // dl:unit DRagLint.Storage.Schema accepted -- the oldest schema the engine reads is declared there
   DRagLint.Storage.SQLite;
 
 const

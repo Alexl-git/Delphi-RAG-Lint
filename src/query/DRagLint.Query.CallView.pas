@@ -133,7 +133,7 @@ uses
   DRagLint.Core.Versions,
   DRagLint.Index.Freshness,
   DRagLint.Query.Callers,
-  DRagLint.Query.CallerSites,
+  DRagLint.Query.CallerSites,  // dl:unit DRagLint.Query.CallerSites accepted -- the words for how a place uses a symbol are declared once, with the reader of the places
   DRagLint.Query.CallerWalk,
   DRagLint.Query.DfmRefs,
   DRagLint.Query.UsageScope,
