@@ -521,6 +521,9 @@ uses
   DRagLint.Charts.Q.Hotspots in '..\charts\DRagLint.Charts.Q.Hotspots.pas',
   DRagLint.CLI.Metrics in 'DRagLint.CLI.Metrics.pas',
   DRagLint.CLI.Site in 'DRagLint.CLI.Site.pas', { v160 FRAME scaffold, lane SITE }
+  DRagLint.CLI.DocCoverage in 'DRagLint.CLI.DocCoverage.pas',
+  DRagLint.Query.DocCoverage in '..\query\DRagLint.Query.DocCoverage.pas',
+  DRagLint.Doc.OwnText in '..\doc\DRagLint.Doc.OwnText.pas',
   DRagLint.CLI.DataModule in 'DRagLint.CLI.DataModule.pas', { v167 DATAMOD-1: datamodule verb }
   DRagLint.CLI.DataModuleSplit in 'DRagLint.CLI.DataModuleSplit.pas', { v220 D09: datamodule split --part --preview-json / --apply }
   DRagLint.Charts.DataModule in '..\charts\DRagLint.Charts.DataModule.pas', { v167 DATAMOD-1: datamodule report model }

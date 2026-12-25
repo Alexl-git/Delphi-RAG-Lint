@@ -74,7 +74,7 @@ type
   { Yes: declared. No: ruled out. Unknown: the indexes cannot tell. }
   TAnswer = (anYes, anNo, anUnknown);
 
-  TCrefCheck = class  // dl:ok high-response -- REVIEWED 2026-12-24: one question (does an index declare this name) asked of two stores; each method is one step of it
+  TCrefCheck = class  // dl:ok high-response@5940 -- REVIEWED 2026-12-24: one question (does an index declare this name) asked of two stores; each method is one step of it
   strict private
     FCtx: TV151FileCtx;
     FAnswers: TDictionary<string, TAnswer>;

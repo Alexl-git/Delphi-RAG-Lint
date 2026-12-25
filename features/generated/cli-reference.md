@@ -746,6 +746,29 @@ drag-lint diff --db <old.sqlite> --db <new.sqlite> [--json]
 
 Described in [diff](../../docs/wiki/diff.md).
 
+### doc-coverage
+
+Shows how much of the public surface has a doc comment, per unit and in total, and fails a build when a new public declaration has none.
+
+```text
+drag-lint doc-coverage (--db <file.sqlite> | --project <x.dproj>) [--unit <name>] [--under <pct>] [--missing] [--baseline <file.json>] [--write-baseline <file.json>] [--changed-since <rev>] [--fail-under <pct>] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<file.sqlite>` | the project index to read. |  |
+| `--project` | `<x.dproj>` | the project whose index is read, instead of --db. |  |
+| `--unit` | `<name>` | only this unit. |  |
+| `--under` | `<pct>` | only units below this percentage; the total stays the whole one. |  |
+| `--missing` |  | also list every declaration without documentation. |  |
+| `--baseline` | `<file.json>` | exit 1 when a declaration without documentation is not in this file. |  |
+| `--write-baseline` | `<file.json>` | write the names without documentation to this file. |  |
+| `--changed-since` | `<rev>` | exit 1 when a declaration on a line changed since this git or hg revision has no documentation. |  |
+| `--fail-under` | `<pct>` | exit 1 when the total is below this percentage. |  |
+| `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
+
+Described in [doc-coverage](../../docs/wiki/doc-coverage.md).
+
 ### doc-drift
 
 Diagnostic that computes deterministic doc-vs-code drift findings for one symbol.

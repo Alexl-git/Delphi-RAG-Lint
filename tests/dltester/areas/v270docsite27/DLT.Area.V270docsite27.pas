@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
-  DLT.V270docsite27.Cref;
+  DLT.V270docsite27.Cref,
+  DLT.V270docsite27.DocCoverage;
 
 end.

@@ -351,6 +351,7 @@ DocInsight comments generated from the index, and drift detection.
 | [bookmarks](bookmarks) | `bookmarks`; `bookmarks-strip`; `bookmarks-restore` |  |
 | [dl:wiki concept blocks](Wiki-Blocks-Authoring) | `wiki`; procedure: `docs\wiki\Wiki-Blocks-Authoring.md` |  |
 | [Doc Comment Stub (symbol)](Doc-Comment-Stub-symbol) | drag-lint > Generate & Export > Doc Comment Stub (symbol)...; `generate-docs` |  |
+| [doc-coverage](doc-coverage) | `doc-coverage` |  |
 | [doc-cref-unresolved: references in doc comments that lead nowhere](doc-cref) | `lint-all` |  |
 | [doc-drift](doc-drift) | `doc-drift` |  |
 | [doc-engine-refresh: engine-written doc text is behind the index](doc-engine-refresh) | `lint-all` |  |
