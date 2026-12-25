@@ -189,8 +189,8 @@ begin
     begin
       try
         Page:= TDLPageClick.Create(Browser);
-      except
-        Page:= nil; { not listening yet }
+      except  // dl:ok bare-except@13cf -- REVIEWED 2026-12-25 FONTIDE29: the browser is not listening yet, the wait asks again
+        Page:= nil;
       end;
       Result:= Page <> nil;
     end), 'the browser listens');
