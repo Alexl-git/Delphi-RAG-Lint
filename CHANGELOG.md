@@ -9,9 +9,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `query find-callers` lists the .dfm events bound to a handler (`OnClick = Button1Click`), marked `[event-binding]`; in the plain form the total says how many of its rows they are. They are not calls: `--calls-only` leaves them out. `find_callers` of the MCP server lists them too and takes `calls_only`.
 - Six more read-only MCP tools: `uses_audit`, `unit_cycles`, `call_tree`, `type_ancestors`, `helpers_of` and `happens_before`.
 - `mcp-config --home-dir <folder>` wins over the environment variable `CLAUDE_CONFIG_DIR`; it was ignored for Claude Code when the variable was set.
+- `ask` takes a bare routine or form name for `who-calls`, `what-it-calls`, `path`, `touches-tables` and `event-wiring`; a name that one symbol has read "is not in this index". A name of several symbols is refused with the candidates and their places. The case of a name no longer matters in any question that resolves a symbol.
 
 ### Setup and rule files
 - The engine names rule files that an older drag-lint shipped and this one does not, when they are still in `rules\` (a zip unpacked over an older folder). One line on stderr per folder and run; nothing is skipped or deleted.
+- The setup ends its engine hold when it finishes, is cancelled or fails. The uninstaller stops the engines that run from its folder first, and removes nothing when one of them stays.
 
 ## v2.6.0 -- 2026-12-24
 

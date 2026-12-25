@@ -21,6 +21,8 @@ uses
 const
   /// <summary>The PS default of Resolve-MemberSelection -Hint.</summary>
   RESOLVE_HINT_DEFAULT = 'ask who-calls instead';
+  /// <summary>The symbol kinds of a routine, for ResolveMemberSelection and QualifiedTarget.</summary>
+  ROUTINE_TARGET_KINDS: TArray<string> = ['method', 'procedure', 'function', 'constructor', 'destructor'];
   /// <summary>The PS default of Get-EdgelessFiles -MinCallRefs.</summary>
   EDGELESS_MIN_CALL_REFS = 50;
 
@@ -368,8 +370,16 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SymbolLocation(const pQName: string): TSymbolLocation;
+    /// <summary>The qualified name a target stands for, for a question that looks symbols up by qualified name.</summary>
+    /// <param name="pTarget">A qualified or bare name; a bare or differently cased one is matched without case.</param>
+    /// <param name="pKinds">The symbol kinds the question can answer; empty accepts every kind.</param>
+    /// <returns>pTarget itself when a symbol has exactly that qualified name, or when nothing matches (the
+    /// question's own refusal then names it); else the one qualified name that matches.</returns>
+    /// <exception cref="EChartsIndex">Symbols of different qualified names match: the ambiguity text with up to six
+    /// candidates. Overloads of one qualified name do not raise.</exception>
+    function QualifiedTarget(const pTarget: string; const pKinds: TArray<string>): string;
     /// <summary>Resolves a member selection, REFUSING an ambiguous name.</summary>
-    /// <param name="pQName">A qualified or bare name.</param>
+    /// <param name="pQName">A qualified or bare name; one that nothing has in this spelling is matched without case.</param>
     /// <param name="pKinds">Acceptable kinds, any case; empty accepts every kind.</param>
     /// <param name="pAllowMissing">When True, nothing matching returns with pFound False
     /// instead of raising; ambiguity still raises.</param>
@@ -787,22 +797,61 @@ begin
     [pQName, pCand.Count, string.Join('; ', Head), Tail, Advice]);
 end;
 
+function TChartsIndex.QualifiedTarget(const pTarget: string; const pKinds: TArray<string>): string;
+begin
+  Result:= pTarget;
+  var Q: string:= SqlText(pTarget);
+  var Exact: TObjectList<TIndexRow>:= Query('SELECT id FROM symbols WHERE qualified_name = ''' + Q + ''' LIMIT 1');  // dl:ok sql-injection-concat -- REVIEWED 2026-12-24 INT27: SqlText doubles the quotes; Query takes no parameters
+  try
+    if Exact.Count > 0 then Exit;
+  finally
+    Exact.Free;
+  end;
+  var Rows: TObjectList<TIndexRow>:= Query(
+    'SELECT s.kind AS kind, s.qualified_name AS qualified_name, s.generic_params AS generic_params,' + sLineBreak +
+    '       s.start_line AS start_line, f.path AS path' + sLineBreak +
+    '  FROM symbols s JOIN files f ON f.id = s.file_id' + sLineBreak +
+    ' WHERE s.qualified_name = ''' + Q + ''' COLLATE NOCASE OR s.name = ''' + Q + ''' COLLATE NOCASE' + sLineBreak +
+    ' ORDER BY s.qualified_name, f.path, s.start_line');
+  try
+    var Cand: TList<TIndexRow>:= TList<TIndexRow>.Create;
+    try
+      for var R: TIndexRow in Rows do
+        if (Length(pKinds) = 0) or HasKind(pKinds, R.S('kind')) then Cand.Add(R);
+      if Cand.Count = 0 then Exit;
+      if DistinctQNames(Cand) > 1 then raise EChartsIndex.Create(AmbiguityText(pTarget, Cand));
+      Result:= Cand[0].S('qualified_name');
+    finally
+      Cand.Free;
+    end;
+  finally
+    Rows.Free;
+  end;
+end;
+
 function TChartsIndex.ResolveMemberSelection(const pQName: string; const pKinds: TArray<string>;
   pAllowMissing: Boolean; const pHint: string; out pFound: Boolean): TMemberSelection;
-begin
-  pFound:= False;
-  Result:= Default(TMemberSelection);
-  var Q:= SqlText(pQName);
-  var Rows:= Query(
+const
+  MEMBER_SELECT =
     'SELECT s.id AS id, s.kind AS kind, s.qualified_name AS qualified_name,' + sLineBreak +
     '       s.name AS name, s.start_line AS start_line, s.end_line AS end_line,' + sLineBreak +
     '       s.impl_start_line AS impl_start_line, s.impl_end_line AS impl_end_line,' + sLineBreak +
     '       s.prop_access AS prop_access, s.generic_params AS generic_params,' + sLineBreak +
     '       f.path AS path' + sLineBreak +
-    '  FROM symbols s JOIN files f ON f.id = s.file_id' + sLineBreak +
-    ' WHERE s.qualified_name = ''' + Q + ''' OR s.name = ''' + Q + '''' + sLineBreak +
-    ' ORDER BY s.qualified_name');
+    '  FROM symbols s JOIN files f ON f.id = s.file_id' + sLineBreak;
+begin
+  pFound:= False;
+  Result:= Default(TMemberSelection);
+  var Q:= SqlText(pQName);
+  var Rows: TObjectList<TIndexRow>:= Query(MEMBER_SELECT + ' WHERE s.qualified_name = ''' + Q + ''' OR s.name = ''' + Q + '''' + sLineBreak + ' ORDER BY s.qualified_name');
   try
+    if Rows.Count = 0 then
+    begin
+      { Pascal names have no case; asked only when the exact spelling finds nothing, the whole table is read }
+      FreeAndNil(Rows);
+      Rows:= Query(MEMBER_SELECT + ' WHERE s.qualified_name = ''' + Q + ''' COLLATE NOCASE OR s.name = ''' + Q + ''' COLLATE NOCASE' + sLineBreak +
+        ' ORDER BY s.qualified_name');
+    end;
     if Rows.Count = 0 then
     begin
       if pAllowMissing then
