@@ -9,6 +9,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - DL Console, Charts tab: **Project: Replace a font** shows every place with a box; **Replace selected** asks, then writes.
 - **The plugin windows follow the scaling of their monitor** (100, 125, 150, 200 %), and again when a window moves to a monitor with another scaling: Completion, Hover, the parameter hint, Structure, Find Usages, Search, Uses & Deps, Lint Options, the help line and the status strip. Texts are not cut; where a narrow dock has no room, the hint has the whole text.
 - Pop-ups open on the monitor of the editor, inside its work area, also on a monitor left of or above the main one.
+- The separate programs (rules editor, field repository, project setup, viewer) and the question of DL Console follow the scaling of their monitor too.
+- About / Diagnose: an index that owes something says how long the repair takes for its number of files, with the menu item and the command line. An index whose last run did not finish says INCOMPLETE, also when it owes a new parse. "Graph viewer" shows path and date of the viewer that the plugin starts, and warns only when the one beside the engine is newer.
 - An open Find Usages panel follows a change of the IDE theme. The Structure icons stay when a second tree has another size.
 - **New window `drag-lint > drag-lint Callers (dockable)`: it follows the caret** and shows who calls the routine under it (a tree that opens level by level, with calls through an interface and form events), what it calls, where it is used, and which form events and tests reach it. One click opens the line. **Pin** stops following. The view says when the index is older than the source, and "none found" is not "not indexed".
 - DL Console has the same view: page **Calls** of the Current file tab. It replaces the pages Callers and Callees.
@@ -39,6 +41,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The wiki page [exit-codes](docs/wiki/exit-codes.md) lists the exit codes of every query verb; the test battery measures them.
 - `cycles`, `find-deadcode`, `pp-profile` and `uses-report` answer `--json` (it was accepted and ignored). `impact`, `uses-audit`, `context`, `slice`, `surface`, `hover`, `typeat`, `wiring`, `graph`, `deps-report`, `export`, `uses-fix` and `compile-check` take `--json` for `--format json`.
 - `find-callees --json` rows also give `file` and `line` of the call. `resolve-dbs --project` for a project that is in no manifest section answers with a `drag-lint/resolve-dbs/1` document (exit 2 as before).
+- `info --json`: each index has `files`, the number of files in it.
 - `flow` follows what a library call runs in the project: the events and the destructor of a form (`Show`, `ShowModal`, `Close`, `Free` ..), `Execute`, `Synchronize`, `Queue` and `OnTerminate` of a thread, the events of a dataset and its data sources, `Button1.Click` and `Action1.Execute`. New option `--min-confidence high|medium|low`; guesses now stand apart under `candidates, not sure:`. In the JSON a thread method is `kind: thread` (it was `event`), and a guess has `candidate: true`.
 - `flow` also follows a value given to a dataset field (`OnValidate`, `OnChange`, `OnSetText`, `OnGetText`, `OnCalcFields`), the `Post` or `Cancel` a dataset does by itself when it leaves a row that is being edited, `BeforeExecute` / `AfterExecute` of `ExecSQL`, and `OnResize` after `Width`, `Height`, `Align` or `SetBounds`. A field that is only known at run time is shown as `?`.
 - `call-path --run-time`, and `run_time` of the MCP tools `shortest_path` and `get_neighbors`, count these links too. Without the option the answers do not change.
@@ -91,6 +94,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Rename (F2) in an editor that uses `lsp`, with the caret right behind a name:** the engine answered a range that began behind the name and was as long as the whole statement or declaration. It answers the name now. One column further, behind a semicolon at the end of the line, Rename changed the name before it; now it says that there is no identifier.
 - `flow`, `ask sequence` and `check-init` (callers of a writer) follow calls written without parentheses: `X := TFoo.Create`, `N := Obj.Total`, `if Load then`.
 - `find-callees` and the context bundle list library calls written without parentheses, and calls with type arguments such as `TArray.Sort<Integer>(List)`. An older index needs `index --resolve-only`.
+- **Compiler directives written as `(*$DEFINE X*)`, `(*$IFDEF X*)`, `(*$ENDIF*)` choose the branch.** Before, the index had both branches, as if the directive were a comment.
 - `lint-all` with an engine that lacks `rules\taint-*.json` no longer says "remove it" about `dl:ok` markers of the taint rules.
 
 ### Repository
