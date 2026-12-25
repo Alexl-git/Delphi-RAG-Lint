@@ -558,7 +558,7 @@ begin
   var Reports: TArray<string>;
   TMonitor.Enter(FReports);
   try
-    Reports:= FReports[SideName(pWrong) + ' ' + pExample.Rule];
+    if not FReports.TryGetValue(SideName(pWrong) + ' ' + pExample.Rule, Reports) then Reports:= ['nothing: it was not linted'];
   finally
     TMonitor.Exit(FReports);
   end;
