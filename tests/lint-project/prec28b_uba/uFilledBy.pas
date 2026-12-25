@@ -9,6 +9,13 @@ uses
   Winapi.Windows, Vendor.Doors;
 
 type
+  TKind = (kiSmall, kiLarge);
+
+  TKindHelper = record helper for TKind
+    class function FromInteger(AValue: Integer): TKind; static;
+    function Next: TKind;
+  end;
+
   TNothing = record
   end;
 
@@ -37,6 +44,7 @@ type
     function WidthOf(ADC: HDC): Integer;
     function HeightOf(ATop: Integer): Integer;
     function LowPart: Integer;
+    function Kind(AIndex: Integer): Integer;
     function Guarded(AIndex: Integer): Integer;
     function Named(AIndex: Integer): Integer;
   end;
@@ -45,6 +53,16 @@ var
   LastRange: TRange;
 
 implementation
+
+class function TKindHelper.FromInteger(AValue: Integer): TKind;
+begin
+  Result := TKind(AValue);
+end;
+
+function TKindHelper.Next: TKind;
+begin
+  Result := Succ(Self);
+end;
 
 procedure TLoader.Load(ACount: Integer; ABuffer: TArray<Byte>);
 begin
@@ -177,6 +195,16 @@ begin
     on E: TObject do
       Beep(Length(E.ClassName), 10);
   end;
+end;
+
+{ the helper makes the value; Next reads it }
+function TLoader.Kind(AIndex: Integer): Integer;
+var
+  First, Second: TKind;
+begin
+  First := First.FromInteger(AIndex);
+  Second := Second.Next; // HIT
+  Result := Ord(First) + Ord(Second);
 end;
 
 function TLoader.LowPart: Integer;

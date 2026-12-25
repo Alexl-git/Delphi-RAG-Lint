@@ -8616,6 +8616,9 @@ begin
              'Byte', 'Word', 'SmallInt', 'ShortInt', 'NativeInt', 'NativeUInt', 'Single', 'Double', 'Extended', 'Currency', 'Boolean']) then Exit(True);
         if not IsRecordType(ATypeText, AStore, AFileId) then
         begin
+          { 2.8 PREC28-B: Kind := Kind.FromInteger(N): the helper of an enumeration makes the value, it does not read Kind }
+          if TRegEx.IsMatch(AMemberName, '^(Try)?(From|Parse)', [roIgnoreCase]) and (AStore.ResolveTypeCategory(ATypeText, AFileId) = tcEnum) then
+            Exit(RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
           if AStore.ResolveTypeCategory(ATypeText, AFileId) = tcUnknown then
             Result := LibraryRecordMethod(ALibStore, AStore, AFileId, ATypeText, AMemberName) or ((AMemberName <> '')
               and LibraryRecordMethod(ALibStore, AStore, AFileId, ATypeText, '') and RecordHelperMethod([AStore, ALibStore], ATypeText, AMemberName));
