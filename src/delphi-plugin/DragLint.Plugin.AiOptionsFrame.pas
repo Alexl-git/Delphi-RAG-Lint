@@ -189,6 +189,7 @@ begin
   Inc(Y, LABEL_GAP);
   var Hint:= TLabel.Create(Holder);
   Hint.Parent:= Holder;
+  Hint.AutoSize:= False; { off before WordWrap: an auto-sizing label with no caption yet shrinks to one blank }
   Place(Hint, MARGIN, Y, CTRL_W, HINT_H);
   Hint.WordWrap:= True;
   Hint.Caption:= 'The key is stored in Windows Credential Manager. DRAGLINT_AI_KEY in the environment is only the headless '
@@ -196,6 +197,7 @@ begin
   Inc(Y, HINT_ROW);
   var Privacy:= TLabel.Create(Holder);
   Privacy.Parent:= Holder;
+  Privacy.AutoSize:= False;
   Place(Privacy, MARGIN, Y, CTRL_W, PRIVACY_H);
   Privacy.WordWrap:= True;
   Privacy.Caption:= AI_PAGE_PRIVACY_SENTENCE;

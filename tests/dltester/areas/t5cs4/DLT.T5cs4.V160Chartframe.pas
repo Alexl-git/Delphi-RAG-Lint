@@ -411,7 +411,7 @@ const
   DUNITX_LIB = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\lib\win64\release';  // dl:ok hardcoded-absolute-path@6be2 -- REVIEWED 2026-12-23 PS25-10: the runner's -U path for the DUnitX units
   BUILD_TIMEOUT_MS = 300000;
   RUN_TIMEOUT_MS = 300000;
-  MIN_PASSED = 33;  { the runner's pin: 22 pure + 11 driver cases }
+  MIN_PASSED = 34;  { the runner's pin: 22 pure + 11 driver cases, + 1 driver case of 2.7 }
 
 function CountStubHosts: Integer;
 begin

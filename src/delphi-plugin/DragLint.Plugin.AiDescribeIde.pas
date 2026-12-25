@@ -59,17 +59,8 @@ const
   TIMEOUT_EXIT = -2;
   FORM_WIDTH = 640;
   FORM_HEIGHT = 420;
-  PROMPT_WIDTH = 380;
-  PROMPT_HEIGHT = 130;
-  GAP = 8;
-  PROMPT_LABEL_H = 16;
-  PROMPT_EDIT_Y = 32;
-  PROMPT_EDIT_H = 24;
   BAR_HEIGHT = 38;
   CLOSE_WIDTH = 90;
-  BUTTON_W = 80;
-  BUTTON_Y = 80;
-  BUTTON_H = 26;
 
 var
   GLastBundle: string = '';
@@ -178,55 +169,12 @@ begin
   end;
 end;
 
-/// <summary>The one place the code-built dialogs of this unit get a pixel box (fixed-size modal prompt).</summary>
-procedure Place(pCtrl: TControl; pX, pY, pW, pH: Integer);
-begin
-  pCtrl.SetBounds(pX, pY, pW, pH);
-end;
-
 function PromptSecret(const pTitle, pPrompt: string; out pSecret: string): Boolean;
+const
+  MASK = #31; { IdeInputQuery hides the typed text }
 begin
   pSecret:= '';
-  var F:= TForm.CreateNew(nil);
-  try
-    F.Caption:= pTitle;
-    F.BorderStyle:= bsDialog;
-    F.Position:= poScreenCenter;
-    F.ClientWidth:= PROMPT_WIDTH;
-    F.ClientHeight:= PROMPT_HEIGHT;
-    var Holder:= TPanel.Create(F);
-    Holder.Parent:= F;
-    Holder.Align:= alClient;
-    Holder.BevelOuter:= bvNone;
-    var L:= TLabel.Create(F);
-    L.Parent:= Holder;
-    Place(L, GAP, GAP, PROMPT_WIDTH - 2 * GAP, PROMPT_LABEL_H);
-    L.Caption:= pPrompt;
-    var E:= TEdit.Create(F);
-    E.Parent:= Holder;
-    Place(E, GAP, PROMPT_EDIT_Y, PROMPT_WIDTH - 2 * GAP, PROMPT_EDIT_H);
-    E.PasswordChar:= '*';
-    var Ok:= TButton.Create(F);
-    Ok.Parent:= Holder;
-    Place(Ok, PROMPT_WIDTH - 2 * BUTTON_W - 2 * GAP, BUTTON_Y, BUTTON_W, BUTTON_H);
-    Ok.Caption:= 'OK';
-    Ok.ModalResult:= mrOk;
-    Ok.Default:= True;
-    var Cancel:= TButton.Create(F);
-    Cancel.Parent:= Holder;
-    Place(Cancel, PROMPT_WIDTH - BUTTON_W - GAP, BUTTON_Y, BUTTON_W, BUTTON_H);
-    Cancel.Caption:= 'Cancel';
-    Cancel.ModalResult:= mrCancel;
-    Cancel.Cancel:= True;
-    F.ActiveControl:= E;
-    ThemeForm(F, TForm);
-    Result:= (F.ShowModal = mrOk) and (E.Text <> '');
-    if Result then
-      pSecret:= E.Text;
-    E.Text:= '';
-  finally
-    F.Free;
-  end;
+  Result:= IdeInputQuery(pTitle, MASK + pPrompt, pSecret) and (pSecret <> '');
 end;
 
 procedure ShowTextDialog(const pCaption, pText: string);

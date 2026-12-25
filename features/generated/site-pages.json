@@ -392,8 +392,8 @@
     "version": "2.5.0"
   },
   "features/drag-lint-chart-panel.md": {
-    "hash": "e0bf1d6393fa7a4d36e6794198477e00519a905e6e6ef7556ffedbaacf3d96fe",
-    "version": "2.3.0"
+    "hash": "fca55eec3cecd6f6ee985a4873290f66a51f7f3df74ce98275c1f51f21af93fb",
+    "version": "2.6.0"
   },
   "features/drag-lint-graph-dockable.md": {
     "hash": "df39e7d2662a1a58b9109adda5bee9a4a3a2ae01dc083ae22a92930e5721a105",
@@ -1036,8 +1036,8 @@
     "version": "2.3.0"
   },
   "features/quick-start.md": {
-    "hash": "4a37145342c5d59b105f436a5a0d54b8a8a013c378d7d52707e6eab9bd026249",
-    "version": "2.4.0"
+    "hash": "04cbb3f71b931c78e91bf99c971f6f2d89700590142c804e5b23f3ef83b4b01a",
+    "version": "2.6.0"
   },
   "features/read-never-assigned.md": {
     "hash": "00f80c4d2ed5570499398a50cf87cb3921661a46b7015c958af64595f382229b",
