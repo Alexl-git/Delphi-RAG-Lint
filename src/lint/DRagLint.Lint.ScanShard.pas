@@ -125,7 +125,7 @@ type
     /// <summary>Creates the result file.</summary>
     /// <param name="APath">The file; replaced.</param>
     /// <param name="ASaidFrom">Where stderr stands now.</param>
-    /// <exception cref="EFCreateError">The file cannot be created.</exception>
+    /// <remarks>An EFCreateError comes out when the file cannot be created.</remarks>
     constructor Create(const APath: string; ASaidFrom: Int64);
     /// <summary>Closes the file.</summary>
     destructor Destroy; override;

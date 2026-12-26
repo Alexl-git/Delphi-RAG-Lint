@@ -275,14 +275,14 @@ begin
 end;
 
 var
-  GPriorErrorProc: procedure(ErrorCode: Byte; ErrorAddr: Pointer);
+  GPriorErrorProc: procedure(AErrorCode: Byte; AErrorAddr: Pointer);
 
 { A scan process without memory ends. An exception would be caught by the guard of a rule or of a declaration, and the result would be
   another one than that of a run with one process. }
-procedure EndWithoutMemory(ErrorCode: Byte; ErrorAddr: Pointer);
+procedure EndWithoutMemory(AErrorCode: Byte; AErrorAddr: Pointer);
 begin
-  if ErrorCode = Byte(reOutOfMemory) then TerminateProcess(GetCurrentProcess, NO_MEMORY_EXIT);
-  GPriorErrorProc(ErrorCode, ErrorAddr);
+  if AErrorCode = Byte(reOutOfMemory) then TerminateProcess(GetCurrentProcess, NO_MEMORY_EXIT);  // dl:ok halt-in-library@09f8 -- REVIEWED 2026-12-26 LINTSPEED29-B: a scan process owns nothing but its result file; the parent sees the exit code and reports it by name
+  GPriorErrorProc(AErrorCode, AErrorAddr);
 end;
 
 procedure TLintWorker.StartScan(const AFindings: TList<TLintFinding>; const ALinter: TLinter);
@@ -304,7 +304,7 @@ end;
 
 procedure TLintWorker.PlantedFault;
 begin
-  if ScanFaultAsked('exit', FNumber) then TerminateProcess(GetCurrentProcess, FAULT_EXIT);
+  if ScanFaultAsked('exit', FNumber) then TerminateProcess(GetCurrentProcess, FAULT_EXIT);  // dl:ok halt-in-library@ae35 -- REVIEWED 2026-12-26 LINTSPEED29-B: a scan process owns nothing but its result file; the parent sees the exit code and reports it by name
   if not ScanFaultAsked('memory', FNumber) then Exit;
   var Blocks: TArray<TBytes>:= nil;
   for var I: Integer:= 1 to MaxInt do { until Windows gives no more }

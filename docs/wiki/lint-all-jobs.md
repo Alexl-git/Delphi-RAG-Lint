@@ -22,7 +22,7 @@ Only step 2 gets faster. `--timings` shows how much of a run it is (`per-file sc
 
 - `--jobs` takes a number from 1 to 32. Anything else is refused with exit code 2. Without `--jobs` one process does
   everything. There are never more processes than files.
-- A process is planned with 1024 MB, and 2048 MB stay free for the rest of the PC. When the free memory does not hold
+- Each process counts as 1024 MB, and 2048 MB stay free for the rest of the PC. When the free memory does not hold
   n processes, fewer start, and a line that begins with `WARNING: lint-all: --jobs` says how many.
 - All of them together may use 2048 MB for each process and not more. `--timings` says how much memory they and the first
   process had at most, how many ran and what the limit was. In the `timings` object of `--notices-file` these are

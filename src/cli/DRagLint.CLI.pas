@@ -1305,7 +1305,12 @@ begin
     else if A = '--use-ignore'    then Result.UseIgnore:= True  { now the default; kept so existing scripts still parse }
     else if A = '--no-use-ignore' then Result.UseIgnore:= False { PHASE C B5 opt-out }
     else if A = '--no-sql-ms'  then Result.NoSqlMS  := True
-    else if (A = '--jobs') and (i < ParamCount) then begin Inc(i); Result.JobsText:= ParamStr(i); Result.Jobs:= StrToIntDef(Result.JobsText, 0); end
+    else if (A = '--jobs') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.JobsText:= ParamStr(i);
+      Result.Jobs:= StrToIntDef(Result.JobsText, 0);
+    end
     else if A = '--force32' then Result.Force32:= True
     else if (A = '--size-guard-mb') and (i < ParamCount) then begin Inc(i); Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0); Result.SizeGuardMBSet:= True; end
     else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }  // dl:ok multiple-statements-per-line@0fca -- REVIEWED 2026-12-20 INT21: one line per flag, as every neighbour of this argument table

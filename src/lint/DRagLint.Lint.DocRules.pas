@@ -1036,9 +1036,7 @@ end;
 class procedure TDocLintRules.NoteNotGraded(ADecls: Integer; const AFiles: TArray<string>);
 begin
   if ADecls = 0 then Exit;
-  var Named: string:= '';
-  for var I: Integer:= 0 to Min(High(AFiles), STALE_NOTE_MAX_NAMED - 1) do
-    Named:= Named + (if Named = '' then '' else ', ') + AFiles[I];
+  var Named: string:= string.Join(', ', Copy(AFiles, 0, STALE_NOTE_MAX_NAMED));
   Writeln(ErrOutput, Format('drag-lint: doc-drift: %d declaration(s) NOT graded for <exception> / facts-block drift -- ' +
     'their facts are read from %d file(s) changed since indexing (%s), whose indexed line ranges no longer match the text. ' +
     'Reindex first: drag-lint index --project <file.dproj> --db <db>', [ADecls, Length(AFiles), Named]));

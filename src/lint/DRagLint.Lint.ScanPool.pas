@@ -35,7 +35,7 @@ type
     /// <summary>Makes or opens the board.</summary>
     /// <param name="AName">Its name, unique for the run.</param>
     /// <param name="AOwner">True in the parent: make it.</param>
-    /// <exception cref="EOSError">Windows refuses.</exception>
+    /// <remarks>An EOSError comes out when Windows refuses.</remarks>
     constructor Create(const AName: string; AOwner: Boolean);
     /// <summary>Closes this end of it.</summary>
     destructor Destroy; override;
