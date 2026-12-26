@@ -223,8 +223,10 @@ begin
   try
     Text:= TDLWorkDir.ReadShared(pPath);
   except
-    on EInOutError do ;   // dl:ok empty-on-handler, try-except-swallowed -- REVIEWED 2026-12-26 PSZERO29: the writer has it open; the next look reads it
-    on EStreamError do ;  // dl:ok empty-on-handler, try-except-swallowed -- REVIEWED 2026-12-26 PSZERO29: the writer has it open; the next look reads it
+    on EInOutError do
+      Text:= '';   { the writer has it open; the next look reads it }
+    on EStreamError do
+      Text:= '';
   end;
   Result:= Text.Replace(#13, '').TrimRight([#10]).Split([#10]);
   if Text = '' then
@@ -329,10 +331,7 @@ begin
   finally
     Runs.Free;
   end;
-  var N: Integer:= 0;
-  for var L: string in LinesOf(Log) do
-    if TRegEx.IsMatch(L, '^T\d$') then
-      Inc(N);
+  var N: Integer:= TRegEx.Matches(string.Join(#10, LinesOf(Log)), '^T\d$', [roMultiLine]).Count;
   FRec.Add(ID_RACE, N = RACERS, 'lines=' + IntToStr(N));
 end;
 

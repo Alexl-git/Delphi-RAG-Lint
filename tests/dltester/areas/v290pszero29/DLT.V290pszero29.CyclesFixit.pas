@@ -116,9 +116,10 @@ end;
 { The fix-it texts of a page, for a red check. }
 function FixCells(const pDot: string): string;
 begin
-  Result:= '';
+  var Cells: TArray<string>:= nil;
   for var M: TMatch in TRegEx.Matches(pDot, 'fix-it: [^<]*') do
-    Result:= Result + ' | ' + M.Value;
+    Cells:= Cells + [M.Value];
+  Result:= string.Join(' | ', Cells);
 end;
 
 function TDLPz29CyclesFixitTest.CopyAndIndex(const pRepoDir, pTag, pProject: string; out pProj: string): string;

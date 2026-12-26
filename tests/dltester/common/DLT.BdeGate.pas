@@ -141,7 +141,7 @@ begin
     end);
 end;
 
-class function TDLBdeGate.Enter(out pWhy: string; const pLoad: string): IBdeGate;  // dl:ok method-order@6ae4 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
+class function TDLBdeGate.Enter(out pWhy: string; const pLoad: string): IBdeGate;  // dl:ok method-order@6048 -- REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
 begin
   Result:= nil;
   pWhy:= '';
