@@ -117,7 +117,10 @@ uses
   DRagLint.Lint.ConfigWriter in '..\..\lint\DRagLint.Lint.ConfigWriter.pas',
   DRagLint.Project.OwnRoots in '..\..\project\DRagLint.Project.OwnRoots.pas',
   DRagLint.Project.Resolver in '..\..\project\DRagLint.Project.Resolver.pas',
-  DRagLint.Project.Settings in '..\..\project\DRagLint.Project.Settings.pas';
+  DRagLint.Project.Settings in '..\..\project\DRagLint.Project.Settings.pas',
+  DragLint.Plugin.FileHolder in '..\..\delphi-plugin\DragLint.Plugin.FileHolder.pas',
+  DragLint.Plugin.SettingsStamp in '..\..\delphi-plugin\DragLint.Plugin.SettingsStamp.pas',
+  DragLint.Plugin.UnreadStrip in '..\..\delphi-plugin\DragLint.Plugin.UnreadStrip.pas';
 
 {$R 'dl-console-app.res'}
 
