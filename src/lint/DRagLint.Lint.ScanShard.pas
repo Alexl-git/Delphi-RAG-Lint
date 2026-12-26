@@ -41,9 +41,9 @@ type
     Reason: string;
   end;
 
-  /// <summary>One scanned file.</summary>
+  /// <summary>One scanned file, or one part of doc-drift.</summary>
   TShardFile = record
-    /// <summary>Its index in the plan's FilePaths.</summary>
+    /// <summary>Its index in the plan's FilePaths; the number of the part.</summary>
     Index: Integer;
     /// <summary>The findings, in the order of the checks.</summary>
     Findings: TArray<TLintFinding>;
@@ -55,6 +55,10 @@ type
     ExcCandidates: TArray<TDragExcCand>;
     /// <summary>Its bare raises (exceptions unit only).</summary>
     ExcSites: TArray<TDragExcSite>;
+    /// <summary>doc-drift: changed files whose facts were not used.</summary>
+    StaleFiles: TArray<string>;
+    /// <summary>doc-drift: declarations that were not graded because of them.</summary>
+    StaleDecls: Integer;
     /// <summary>Where the process's stderr stood when the file was done.</summary>
     SaidUpTo: Int64;
   end;
@@ -73,6 +77,12 @@ type
   TShardTotals = record
     /// <summary>Scanned files; must equal the number of file rows.</summary>
     Files: Integer;
+    /// <summary>Parts of doc-drift; must equal the number of part rows.</summary>
+    Docs: Integer;
+    /// <summary>How many declarations doc-drift has in all processes together; -1 = the parent must do doc-drift itself.</summary>
+    DocDecls: Integer;
+    /// <summary>Processor seconds of doc-drift in this process.</summary>
+    DocSeconds: Double;
     /// <summary>Processor seconds of the process so far.</summary>
     CpuSeconds: Double;
     /// <summary>False when no rule of the run looks at single files.</summary>
@@ -97,6 +107,8 @@ type
     SaidFrom: Int64;
     /// <summary>In the order it scanned them.</summary>
     Files: TArray<TShardFile>;
+    /// <summary>Its parts of doc-drift, in the order it did them, after the files.</summary>
+    Docs: TArray<TShardFile>;
     /// <summary>The end.</summary>
     Totals: TShardTotals;
   end;
@@ -107,6 +119,8 @@ type
   strict private
     FStream: TBufferedFileStream;
     FFiles : Integer;
+    FDocs  : Integer;
+    procedure PutRow(AKind: Integer; const AFile: TShardFile);
   public
     /// <summary>Creates the result file.</summary>
     /// <param name="APath">The file; replaced.</param>
@@ -118,8 +132,12 @@ type
     /// <summary>Appends one scanned file.</summary>
     /// <param name="AFile">The file with all it left behind.</param>
     procedure Add(const AFile: TShardFile);
+    /// <summary>Appends one part of doc-drift.</summary>
+    /// <param name="APart">The part with all it left behind.</param>
+    /// <remarks>After the last Add.</remarks>
+    procedure AddDoc(const APart: TShardFile);
     /// <summary>Appends the totals and the end mark and closes the file.</summary>
-    /// <param name="ATotals">The totals; Files is set here.</param>
+    /// <param name="ATotals">The totals; Files and Docs are set here.</param>
     procedure Finish(const ATotals: TShardTotals);
   end;
 
@@ -159,6 +177,7 @@ const
   END_MARK    = $4C453932;
   ROW_FILE    = 1;
   ROW_TOTALS  = 2;
+  ROW_DOC     = 3;
   BUFFER_SIZE = 256 * 1024;
 
 type
@@ -342,7 +361,19 @@ end;
 
 procedure TShardWriter.Add(const AFile: TShardFile);
 begin
-  FStream.PutInt(ROW_FILE);
+  PutRow(ROW_FILE, AFile);
+  Inc(FFiles);
+end;
+
+procedure TShardWriter.AddDoc(const APart: TShardFile);
+begin
+  PutRow(ROW_DOC, APart);
+  Inc(FDocs);
+end;
+
+procedure TShardWriter.PutRow(AKind: Integer; const AFile: TShardFile);
+begin
+  FStream.PutInt(AKind);
   FStream.PutInt(AFile.Index);
   FStream.PutInt(Length(AFile.Findings));
   for var Finding: TLintFinding in AFile.Findings do PutFinding(FStream, Finding);
@@ -352,6 +383,10 @@ begin
     PutTexts(FStream, Skip.RuleIds);
     FStream.PutText(Skip.FilePath);
     FStream.PutText(Skip.Reason);
+    FStream.PutBool(Skip.OverBudget);
+    FStream.PutText(Skip.Notice);
+    FStream.PutText(Skip.Sentence);
+    FStream.PutBool(Skip.Harmless);
   end;
   FStream.PutInt(Length(AFile.Unread));
   for var Source: TUnreadSource in AFile.Unread do
@@ -374,14 +409,18 @@ begin
     FStream.PutText(Site.Msg);
     FStream.PutText(Site.Raw);
   end;
+  PutTexts(FStream, AFile.StaleFiles);
+  FStream.PutInt(AFile.StaleDecls);
   FStream.PutInt64(AFile.SaidUpTo);
-  Inc(FFiles);
 end;
 
 procedure TShardWriter.Finish(const ATotals: TShardTotals);
 begin
   FStream.PutInt(ROW_TOTALS);
   FStream.PutInt(FFiles);
+  FStream.PutInt(FDocs);
+  FStream.PutInt(ATotals.DocDecls);
+  FStream.WriteBuffer(ATotals.DocSeconds, SizeOf(ATotals.DocSeconds));
   FStream.WriteBuffer(ATotals.CpuSeconds, SizeOf(ATotals.CpuSeconds));
   FStream.PutBool(ATotals.AnyRule);
   FStream.PutInt(Length(ATotals.Slots));
@@ -418,6 +457,10 @@ begin
     Result.RuleSkips[I].RuleIds := GetTexts(AStream);
     Result.RuleSkips[I].FilePath:= AStream.GetText;
     Result.RuleSkips[I].Reason  := AStream.GetText;
+    Result.RuleSkips[I].OverBudget:= AStream.GetBool;
+    Result.RuleSkips[I].Notice  := AStream.GetText;
+    Result.RuleSkips[I].Sentence:= AStream.GetText;
+    Result.RuleSkips[I].Harmless:= AStream.GetBool;
   end;
   SetLength(Result.Unread, AStream.GetCount);
   for var I: Integer:= 0 to High(Result.Unread) do
@@ -440,13 +483,18 @@ begin
     Result.ExcSites[I].Msg     := AStream.GetText;
     Result.ExcSites[I].Raw     := AStream.GetText;
   end;
-  Result.SaidUpTo:= AStream.GetInt64;
+  Result.StaleFiles:= GetTexts(AStream);
+  Result.StaleDecls:= AStream.GetInt;
+  Result.SaidUpTo  := AStream.GetInt64;
 end;
 
 function GetTotals(AStream: TStream): TShardTotals;
 begin
   Result:= Default(TShardTotals);
-  Result.Files:= AStream.GetInt;
+  Result.Files   := AStream.GetInt;
+  Result.Docs    := AStream.GetInt;
+  Result.DocDecls:= AStream.GetInt;
+  AStream.ReadBuffer(Result.DocSeconds, SizeOf(Result.DocSeconds));
   AStream.ReadBuffer(Result.CpuSeconds, SizeOf(Result.CpuSeconds));
   Result.AnyRule:= AStream.GetBool;
   SetLength(Result.Slots, AStream.GetCount);
@@ -498,13 +546,20 @@ begin
           Rows.Add(GetFile(AStream));
           Kind:= AStream.GetInt;
         end;
+        Got.Files:= Rows.ToArray;
+        Rows.Clear;
+        while Kind = ROW_DOC do
+        begin
+          Rows.Add(GetFile(AStream));
+          Kind:= AStream.GetInt;
+        end;
+        Got.Docs:= Rows.ToArray;
         if Kind <> ROW_TOTALS then raise EScanShard.CreateFmt('%s: damaged', [APath]);
-        Got.Files := Rows.ToArray;
         Got.Totals:= GetTotals(AStream);
       finally
         Rows.Free;
       end;
-      if (AStream.GetInt <> END_MARK) or (Got.Totals.Files <> Length(Got.Files)) then raise EScanShard.CreateFmt('%s: no end mark', [APath]);
+      if (AStream.GetInt <> END_MARK) or (Got.Totals.Files <> Length(Got.Files)) or (Got.Totals.Docs <> Length(Got.Docs)) then raise EScanShard.CreateFmt('%s: no end mark', [APath]);
     end);
   Result:= Got;
 end;

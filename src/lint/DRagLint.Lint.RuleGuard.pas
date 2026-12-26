@@ -226,7 +226,7 @@ end;
 function Recorded(const ASkip: TRuleSkip): Boolean;
 begin
   for var Known: TRuleSkip in GSkips do
-    if SameText(Known.FilePath, ASkip.FilePath) and SameText(Known.Reason, ASkip.Reason)
+    if SameText(Known.FilePath, ASkip.FilePath) and SameText(Known.Reason, ASkip.Reason) and (Known.Notice = ASkip.Notice) and (Known.Sentence = ASkip.Sentence)
       and SameText(string.Join(',', Known.RuleIds), string.Join(',', ASkip.RuleIds)) then Exit(False);
   GSkips:= GSkips + [ASkip];
   Result:= True;

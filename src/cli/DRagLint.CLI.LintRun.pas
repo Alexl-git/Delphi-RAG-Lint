@@ -8286,6 +8286,7 @@ begin
   var MissingLookups, MissingReads: Int64;
   { Scaled to LINTALL_SCAN_PCT, not 100: the scan is not the whole run, and reporting 100 here is what made the bar sit still. }
   var ScanProgress: TProc<Integer, string>:= ScanProgressLines(AArgs.Quiet or SameText(AArgs.Format, 'sarif') or (Worker <> nil), Length(FilePaths), LINTALL_SCAN_PCT);
+  var Pooled: TPooledScan:= Default(TPooledScan);
   var ScanList: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: see the join after the loop }
   try
     { 2.9 --jobs: other processes scan the files, and what they found is taken over here; the loop below then has none }
@@ -8296,7 +8297,7 @@ begin
     if Worker <> nil then Worker.StartScan(ScanList, Linter);
     if Jobs > 1 then
     begin
-      var Pooled: TPooledScan:= ScanInProcesses(Jobs, FilePaths, RunMarked, ScanList, Linter, Timer, procedure(ADone: Integer; ALast: string)
+      Pooled:= ScanInProcesses(Jobs, FilePaths, RunMarked, ScanList, Linter, Timer, procedure(ADone: Integer; ALast: string)
         begin
           BeatProgress(ADone, Length(FilePaths));
           ScanProgress(ADone, ALast);
@@ -8520,6 +8521,8 @@ begin
         Slots[Slot].Files:= GScanN[Slot];
         Slots[Slot].Ran  := GScanRan[Slot];
       end;
+      { the same question as at the doc-drift phase below, without the rule guard of the parent }
+      if LintRuleWants(Nr, LINT_GATE_DOC_DRIFT) and LintGateOpen(Nr, FlowKeep, LINT_GATE_DOC_DRIFT) then Worker.ScanDocs(Store, DocRenderOptionsFor(AArgs, ProjectDb));
       Worker.Finish(Slots, GScanAppend, not ScanIdle);
       Exit(0);
     end;
@@ -8900,7 +8903,7 @@ begin
     or the staleness compare measures the option difference, not drift. }
   LintPhase('doc-drift');
   if Timer.Due(WantsDue(ProjGuard, Nr, LINT_GATE_DOC_DRIFT) and (AArgs.Fix or LintGateOpen(Nr, FlowKeep, LINT_GATE_DOC_DRIFT))) then { 2.4 PROFILECERT24: every doc id dropped (a --profile) -> no doc-drift build }
-    Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, ProjectDb));
+    Findings:= Findings + (if Pooled.DocsDone then TakeOverDocs(Pooled) else DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, ProjectDb)));
   { 1.68 LINTPERF3: the v151 CheckProject lanes get a row of their own -- doc-drift's row carried them (ORM3 SERVER 532 s, of which TDocDrift 293 s). }
   if WantsDue(ProjGuard, Nr, [RULE_DOC_EXAMPLE]) and OwnKept(RULE_DOC_EXAMPLE) then { 2.9 DOCEX29: starts the compiler, so only when it is asked for }
   begin

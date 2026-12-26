@@ -12,7 +12,9 @@ uses
   System.Generics.Collections,
   System.SysUtils,
   DRagLint.CLI.Common,
+  DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
+  DRagLint.Doc.Facts,
   DRagLint.Lint.Linter,
   DRagLint.Lint.PhaseTimer,
   DRagLint.Lint.ScanShard;
@@ -40,6 +42,11 @@ type
     /// <param name="AFindings">Where the scan collects; emptied after each file.</param>
     /// <param name="ALinter">Whose exception harvest is handed over.</param>
     procedure StartScan(const AFindings: TList<TLintFinding>; const ALinter: TLinter);
+    /// <summary>After the files: does doc-drift together with the other processes, part by part.</summary>
+    /// <param name="AStore">The store of the run.</param>
+    /// <param name="AOpts">The render options of the run.</param>
+    /// <remarks>Without this call, and when it fails here, the parent does doc-drift itself.</remarks>
+    procedure ScanDocs(const AStore: ISymbolStore; const AOpts: TDocFactsRenderOptions);
     /// <summary>Writes the end of the result.</summary>
     /// <param name="ASlots">The time of the check slots.</param>
     /// <param name="AAppendTicks">Ticks spent collecting findings.</param>
@@ -59,6 +66,12 @@ type
     AppendTicks: Int64;
     /// <summary>False when no rule of the run looks at single files.</summary>
     AnyRule: Boolean;
+    /// <summary>The processes have done doc-drift too: TakeOverDocs has the findings.</summary>
+    DocsDone: Boolean;
+    /// <summary>For TakeOverDocs.</summary>
+    Docs: TArray<TShardFile>;
+    /// <summary>For TakeOverDocs.</summary>
+    DocsSaid: TArray<string>;
   end;
 
 /// <summary>The feed of a scan in this process: every file in order.</summary>
@@ -103,6 +116,11 @@ function LintJobsRefusal(const AArgs: TArgs): string;
 function ScanInProcesses(AJobs: Integer; const AFilePaths, AMarkedRules: TArray<string>; const AFindings: TList<TLintFinding>;
   const ALinter: TLinter; const ATimer: ILintPhaseTimer; const AOnProgress: TProc<Integer, string>): TPooledScan;
 
+/// <summary>Takes over what the processes found in doc-drift, as if this process had done it now.</summary>
+/// <param name="AScan">The result of ScanInProcesses, with DocsDone.</param>
+/// <returns>The findings, in the order of RunDocDrift.</returns>
+function TakeOverDocs(const AScan: TPooledScan): TArray<TLintFinding>;
+
 implementation
 
 uses
@@ -116,6 +134,8 @@ uses
   DRagLint.Core.ControlChannel,
   DRagLint.Core.Encoding,
   DRagLint.Core.LintBudget,
+  DRagLint.Doc.Drift,
+  DRagLint.Lint.DocRules,
   DRagLint.Lint.RuleGuard,
   DRagLint.Lint.ScanPool,
   DRagLint.Lint.SchemaRules,
@@ -133,6 +153,7 @@ const
   TEST_FREE_ENV   = 'DRAGLINT_TEST_AVAIL_PHYS_MB'; { test seam: the free memory }
   BYTES_PER_MB    = 1024 * 1024;
   FAULT_EXIT      = 9;
+  NO_MEMORY_EXIT  = 8;
   FAULT_BLOCK     = 64 * BYTES_PER_MB;
   { they are about the report, or the parent has done it already; the second list takes a value }
   PARENT_FLAGS: array[0..0] of string = ('--timings');
@@ -162,6 +183,12 @@ type
     FSkips   : Integer;               { what the lists held when the file was taken }
     FSites   : Integer;
     FCands   : Integer;
+    FDocDecls: Integer; { as TShardTotals.DocDecls }
+    FDocCpu  : Double;
+    FJudged  : Boolean; { the scan of the files is over and left nothing that is not handed over }
+    procedure Open;
+    function Closed(AIndex: Integer; const AFindings: TArray<TLintFinding>): TShardFile;
+    procedure JudgeScan;
     procedure CloseFile;
     procedure PlantedFault;
   public
@@ -171,6 +198,7 @@ type
     function FilePaths: TArray<string>;
     function MarkedRules: TArray<string>;
     procedure StartScan(const AFindings: TList<TLintFinding>; const ALinter: TLinter);
+    procedure ScanDocs(const AStore: ISymbolStore; const AOpts: TDocFactsRenderOptions);
     procedure Finish(const ASlots: TArray<TShardSlot>; AAppendTicks: Int64; AAnyRule: Boolean);
   end;
 
@@ -224,6 +252,7 @@ begin
   FFolder  := AFolder;
   FNumber  := ANumber;
   FPosition:= -1;
+  FDocDecls:= -1;
   FPlan    := ReadScanPlan(ScanPlanPath(AFolder));
   FBoard   := TScanBoard.Create(FPlan.BoardName, False);
 end;
@@ -245,10 +274,23 @@ begin
   Result:= FPlan.MarkedRules;
 end;
 
+var
+  GPriorErrorProc: procedure(ErrorCode: Byte; ErrorAddr: Pointer);
+
+{ A scan process without memory ends. An exception would be caught by the guard of a rule or of a declaration, and the result would be
+  another one than that of a run with one process. }
+procedure EndWithoutMemory(ErrorCode: Byte; ErrorAddr: Pointer);
+begin
+  if ErrorCode = Byte(reOutOfMemory) then TerminateProcess(GetCurrentProcess, NO_MEMORY_EXIT);
+  GPriorErrorProc(ErrorCode, ErrorAddr);
+end;
+
 procedure TLintWorker.StartScan(const AFindings: TList<TLintFinding>; const ALinter: TLinter);
 begin
   FFindings:= AFindings;
   FLinter  := ALinter;
+  GPriorErrorProc:= ErrorProc;
+  ErrorProc:= EndWithoutMemory;
   { the parent reports it, in the order of the files }
   OnUnreadableSource:= procedure(APath, AReason: string)
     begin
@@ -273,21 +315,41 @@ begin
   end;
 end;
 
+{ Remembers what the lists hold before the next piece of work. }
+procedure TLintWorker.Open;
+begin
+  FSkips:= Length(RuleSkips);
+  FSites:= Length(FLinter.ExcSites);
+  FCands:= Length(FLinter.ExcCandidates);
+end;
+
+{ The piece of work since Open with all it left behind. }
+function TLintWorker.Closed(AIndex: Integer; const AFindings: TArray<TLintFinding>): TShardFile;
+begin
+  Result:= Default(TShardFile);
+  Result.Index        := AIndex;
+  Result.Findings     := AFindings;
+  Result.RuleSkips    := Copy(RuleSkips, FSkips, MaxInt);
+  Result.Unread       := FUnread;
+  Result.ExcSites     := Copy(FLinter.ExcSites, FSites, MaxInt);
+  Result.ExcCandidates:= Copy(FLinter.ExcCandidates, FCands, MaxInt);
+  Result.SaidUpTo     := SaidSoFar;
+  FUnread:= nil;
+end;
+
+{ These lists belong to the project-wide rules. A per-file check that begins to use them must be carried over too. }
+procedure TLintWorker.JudgeScan;
+begin
+  if not FJudged and ((UndecidedSites <> nil) or (OtherIndexNotes <> nil)) then raise EScanShard.Create('a per-file check left notes that --jobs does not carry over');
+  FJudged:= True;
+end;
+
 { Hands over the file in hand with all it left behind. }
 procedure TLintWorker.CloseFile;
 begin
   if FPosition < 0 then Exit;
-  var Item: TShardFile:= Default(TShardFile);
-  Item.Index        := FPlan.Order[FPosition];
-  Item.Findings     := FFindings.ToArray;
-  Item.RuleSkips    := Copy(RuleSkips, FSkips, MaxInt);
-  Item.Unread       := FUnread;
-  Item.ExcSites     := Copy(FLinter.ExcSites, FSites, MaxInt);
-  Item.ExcCandidates:= Copy(FLinter.ExcCandidates, FCands, MaxInt);
-  Item.SaidUpTo     := SaidSoFar;
-  FWriter.Add(Item);
+  FWriter.Add(Closed(FPlan.Order[FPosition], FFindings.ToArray));
   FFindings.Clear;
-  FUnread:= nil;
   FBoard.Finished(FPosition);
   FPosition:= -1;
   PlantedFault;
@@ -300,21 +362,57 @@ begin
   Result:= FPosition >= 0;
   if not Result then Exit;
   AIndex:= FPlan.Order[FPosition];
-  FSkips:= Length(RuleSkips);
-  FSites:= Length(FLinter.ExcSites);
-  FCands:= Length(FLinter.ExcCandidates);
+  Open;
+end;
+
+procedure TLintWorker.ScanDocs(const AStore: ISymbolStore; const AOpts: TDocFactsRenderOptions);
+begin
+  JudgeScan;
+  var Count: Integer;
+  if not FBoard.DocsLeft(Count) then
+  begin
+    FDocDecls:= Count;
+    Exit;
+  end;
+  var Cpu: Double:= CpuSecondsNow;
+  TDocDrift.BeginRunMemo;
+  try
+    try
+      var Decls: TArray<TSymbol>:= DocumentedPublicDecls(AStore);
+      Open;
+      var Part: Integer:= FBoard.TakeDoc(Length(Decls));
+      while Part >= 0 do
+      begin
+        var Found: TDocDriftPart:= TDocLintRules.DocDriftPart(AStore, AOpts, Copy(Decls, Part * DOC_PART_DECLS, DOC_PART_DECLS));
+        var Item: TShardFile:= Closed(Part, Found.Findings);
+        Item.StaleFiles:= Found.StaleFiles;
+        Item.StaleDecls:= Found.StaleDecls;
+        FWriter.AddDoc(Item);
+        Open;
+        Part:= FBoard.TakeDoc(Length(Decls));
+      end;
+      { with such notes the parent does it all: they are not carried over }
+      if (UndecidedSites = nil) and (OtherIndexNotes = nil) then FDocDecls:= Length(Decls);
+    except
+      on Exception do FDocDecls:= -1; { the parent does doc-drift itself, and there the rule guard names the error }
+    end;
+  finally
+    TDocDrift.EndRunMemo;
+  end;
+  FDocCpu:= CpuSecondsNow - Cpu;
 end;
 
 procedure TLintWorker.Finish(const ASlots: TArray<TShardSlot>; AAppendTicks: Int64; AAnyRule: Boolean);
 begin
-  { These lists belong to the project-wide rules. A per-file check that begins to use them must be carried over too. }
-  if (UndecidedSites <> nil) or (OtherIndexNotes <> nil) then raise EScanShard.Create('a per-file check left notes that --jobs does not carry over');
+  JudgeScan;
   if ScanFaultAsked('cut', FNumber) then
   begin
     FreeAndNil(FWriter);
     Exit;
   end;
   var Totals: TShardTotals:= Default(TShardTotals);
+  Totals.DocDecls   := FDocDecls;
+  Totals.DocSeconds := FDocCpu;
   Totals.CpuSeconds := CpuSecondsNow;
   Totals.AnyRule    := AAnyRule;
   Totals.Slots      := ASlots;
@@ -433,6 +531,10 @@ function TakeOver(const AOutcome: TPoolOutcome; const AFindings: TList<TLintFind
 begin
   Result:= Default(TPooledScan);
   Result.StoppedAt:= if AOutcome.Stopped then Length(AOutcome.Files) else -1;
+  Result.DocsDone := AOutcome.DocsDone;
+  Result.Docs     := AOutcome.Docs;
+  Result.DocsSaid := AOutcome.DocsSaid;
+  var DocSeconds: Double:= 0;
   for var Line: string in AOutcome.Said do Writeln(ErrOutput, Line);
   for var Item: TShardFile in AOutcome.Files do
   begin
@@ -451,6 +553,31 @@ begin
     if Totals.SchemaSaid then NoteSchemaReportSaid;
     AddRuleBudgetTally(Totals.Budget);
     ATimer.AddProcessorTime(Totals.CpuSeconds);
+    DocSeconds:= DocSeconds + Totals.DocSeconds;
+  end;
+  if Result.DocsDone then ATimer.AddFact('doc-drift, done in the scan processes, cpu s', 'scan_doc_drift_cpu_seconds', Round(DocSeconds));
+end;
+
+function TakeOverDocs(const AScan: TPooledScan): TArray<TLintFinding>;
+begin
+  for var Line: string in AScan.DocsSaid do Writeln(ErrOutput, Line);
+  var Found: TList<TLintFinding>:= TList<TLintFinding>.Create;
+  try
+    var Decls: Integer:= 0;
+    var Files: TArray<string>:= nil;
+    for var Part: TShardFile in AScan.Docs do
+    begin
+      Found.AddRange(Part.Findings);
+      for var Skip: TRuleSkip in Part.RuleSkips do AddRuleSkip(Skip);
+      for var Source: TUnreadSource in Part.Unread do TSourceFile.Report(Source.Path, Source.Reason);
+      Inc(Decls, Part.StaleDecls);
+      for var Name: string in Part.StaleFiles do
+        if not MatchText(Name, Files) then Files:= Files + [Name];
+    end;
+    TDocLintRules.NoteNotGraded(Decls, Files);
+    Result:= Found.ToArray;
+  finally
+    Found.Free;
   end;
 end;
 

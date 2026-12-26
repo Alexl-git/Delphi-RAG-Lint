@@ -80,6 +80,16 @@ type
     class function IsPublicDeclaration(const ASymbol: TSymbol): Boolean; static;
   end;
 
+  /// <summary>What doc-drift found on some of the declarations.</summary>
+  TDocDriftPart = record
+    /// <summary>The findings, in the order of the declarations.</summary>
+    Findings: TArray<TLintFinding>;
+    /// <summary>Changed files whose facts were not used, each once.</summary>
+    StaleFiles: TArray<string>;
+    /// <summary>Declarations that were not graded because of them.</summary>
+    StaleDecls: Integer;
+  end;
+
   /// <summary>Doc-comment-aware lint rules (missing-doc + doc-drift).</summary>
   /// <remarks>
   /// Stateless; reads the supplied open store. Never raises.
@@ -171,6 +181,19 @@ type
     class function RunDocDrift(const AStore: ISymbolStore;
       const AOpts: TDocFactsRenderOptions; AFileId: Int64 = 0): TArray<TLintFinding>;
 
+    /// <summary>RunDocDrift for some of the declarations (2.9 lint-all --jobs): the parts one after the other are what RunDocDrift
+    /// reports for all.</summary>
+    /// <param name="AStore">An open store.</param>
+    /// <param name="AOpts">As for RunDocDrift.</param>
+    /// <param name="ADecls">Neighbours in DocumentedPublicDecls of the store.</param>
+    /// <returns>Their findings, and what NoteNotGraded needs.</returns>
+    /// <remarks>Between TDocDrift.BeginRunMemo and EndRunMemo. A failure of one declaration is swallowed.</remarks>
+    class function DocDriftPart(const AStore: ISymbolStore; const AOpts: TDocFactsRenderOptions; const ADecls: TArray<TSymbol>): TDocDriftPart; static;
+
+    /// <summary>Writes the stderr note about declarations whose facts come from files changed since indexing.</summary>
+    /// <param name="ADecls">How many; 0 writes nothing.</param>
+    /// <param name="AFiles">The changed files, each once.</param>
+    class procedure NoteNotGraded(ADecls: Integer; const AFiles: TArray<string>); static;
     /// <summary>Builds the MergeComment-based text edits that repair the
     /// mechanically-safe subset of doc-drift on AStore's documented public decls.
     /// For each such decl that carries at least one FIXABLE drift signal, delegates
@@ -316,6 +339,12 @@ type
     class function FixEditsForMissingDoc(const AStore: ISymbolStore; const ATargeted: TArray<TLintFinding>;
       const AOpts: TDocFactsRenderOptions): TArray<TTextEdit>;
   end;
+
+/// <summary>The declarations doc-drift looks at, in its order.</summary>
+/// <param name="AStore">An open store.</param>
+/// <param name="AFileId">A file; 0 or less = the whole store.</param>
+/// <returns>Public declarations with a doc comment.</returns>
+function DocumentedPublicDecls(const AStore: ISymbolStore; AFileId: Int64 = 0): TArray<TSymbol>;
 
 implementation
 
@@ -817,8 +846,18 @@ begin
       end;
 end;
 
-class function TDocLintRules.RunDocDrift(const AStore: ISymbolStore;
-  const AOpts: TDocFactsRenderOptions; AFileId: Int64 = 0): TArray<TLintFinding>;
+{ DRAGLINT_PROFILE attribution of doc-drift -- it became the dominant lint-all phase (454.9 s of ORM3-Micronite2027's 732.3 s) once
+  the project rules were fixed, and the phase profiler cannot see inside it. }
+type
+  TDocDriftProfile = record
+    Decls, Existing, Analyze: Int64;
+    DeclCount, DiffCount: Integer;
+  end;
+
+var
+  GDocDriftProfile: TDocDriftProfile;
+
+class function TDocLintRules.DocDriftPart(const AStore: ISymbolStore; const AOpts: TDocFactsRenderOptions; const ADecls: TArray<TSymbol>): TDocDriftPart;
 var
   Findings: TList<TLintFinding> ;
   Sym     : TSymbol             ;
@@ -829,12 +868,7 @@ var
   Drifts  : TArray<TDocDriftFinding>;
   D       : TDocDriftFinding    ;
   F       : TLintFinding         ;
-  { DRAGLINT_PROFILE attribution -- doc-drift became the dominant lint-all phase
-    (454.9 s of ORM3-Micronite2027's 732.3 s) once the project rules were fixed,
-    and the phase profiler cannot see inside it. }
   Prof    : Boolean             ;
-  TDecls, TExisting, TAnalyze: Int64;
-  NDecl, NDiff: Integer         ;
   T0      : Int64               ;
   { 152b DOCU2: see StaleCalleeReads }
   Changed     : TArray<string>  ;
@@ -878,27 +912,17 @@ var
   end;
 
 begin
-  Result:= nil;
-  if AStore = nil then Exit;
+  Result:= Default(TDocDriftPart);
   Prof:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
-  TDecls:= 0;
-  TExisting:= 0;
-  TAnalyze:= 0;
-  NDecl:= 0;
-  NDiff:= 0;
   Changed     := nil;
   ChangedKnown:= False;
   StaleFiles  := nil;
   StaleDecls  := 0;
   Findings:= TList<TLintFinding>.Create;
-  TDocDrift.BeginRunMemo; { 2.0 LINTSPEED }
   try
-    T0:= Tick;
-    var Decls: TArray<TSymbol>:= DocumentedPublicDecls(AStore, AFileId);
-    Inc(TDecls, Tick - T0);
-    for Sym in Decls do
+    for Sym in ADecls do
     begin
-      Inc(NDecl);
+      Inc(GDocDriftProfile.DeclCount);
       try
         { Re-scan the on-disk doc (the live comment above the decl, not the
           indexed snapshot) so drift is diffed against the actual source. Skip
@@ -909,14 +933,14 @@ begin
           lookup graded every overload against the FIRST one's doc. }
         Live:= TDocumenter.ExistingDocForSymbol(AStore, Sym, Found, HasDoc);
         ResSym:= Sym;
-        Inc(TExisting, Tick - T0);
+        Inc(GDocDriftProfile.Existing, Tick - T0);
         if (not Found) or (not HasDoc) then Continue;
-        Inc(NDiff);
+        Inc(GDocDriftProfile.DiffCount);
 
         T0:= Tick;
         ResetSourceFilesRead; { 152b DOCU2: this decl's reads only -- see StaleCalleeReads }
         Drifts:= TDocDrift.Analyze(AStore, ResSym, Live, AOpts);
-        Inc(TAnalyze, Tick - T0);
+        Inc(GDocDriftProfile.Analyze, Tick - T0);
         var SkipFacts: Boolean:= SkipCalleeFacts(Drifts);
         for D in Drifts do
         begin
@@ -1000,34 +1024,54 @@ begin
         { A single malformed decl must not abort the whole sweep. }
       end;
     end;
-    { 152b DOCU2: say what was NOT graded -- a silent skip would read as clean.
-      stderr, so --json stays a bare array. }
-    if StaleDecls > 0 then
-    begin
-      var Named: string:= '';
-      for var I: Integer:= 0 to Min(High(StaleFiles), STALE_NOTE_MAX_NAMED - 1) do
-        Named:= Named + (if Named = '' then '' else ', ') + StaleFiles[I];
-      Writeln(ErrOutput, Format('drag-lint: doc-drift: %d declaration(s) NOT graded for <exception> / facts-block drift -- ' +
-        'their facts are read from %d file(s) changed since indexing (%s), whose indexed line ranges no longer match the text. ' +
-        'Reindex first: drag-lint index --project <file.dproj> --db <db>', [StaleDecls, Length(StaleFiles), Named]));
-    end;
-    if Prof then
-    begin
-      Writeln(ErrOutput, Format('  DOC-DRIFT BREAKDOWN (%d decl(s), %d with a live doc)', [NDecl, NDiff]));
-      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['list documented decls', TDecls   / TStopwatch.Frequency]));
-      Writeln(ErrOutput, Format('    %-28s %10.2f s (%s)', ['ExistingDocFor'       , TExisting/ TStopwatch.Frequency, ExistingDocFileReads]));
-      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['TDocDrift.Analyze'    , TAnalyze / TStopwatch.Frequency]));
-      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['  of which facts rebuild', TDocDrift.FactsBuildTicks / TStopwatch.Frequency]));
-      Writeln(ErrOutput, DocFactsBuildProfile);
-      Flush(ErrOutput);
-    end;
-    Result:= Findings.ToArray;
+    Result.Findings  := Findings.ToArray;
+    Result.StaleFiles:= StaleFiles;
+    Result.StaleDecls:= StaleDecls;
   finally
-    TDocDrift.EndRunMemo;
     Findings.Free;
   end;
 end;
 
+{ 152b DOCU2: say what was NOT graded -- a silent skip would read as clean. stderr, so --json stays a bare array. }
+class procedure TDocLintRules.NoteNotGraded(ADecls: Integer; const AFiles: TArray<string>);
+begin
+  if ADecls = 0 then Exit;
+  var Named: string:= '';
+  for var I: Integer:= 0 to Min(High(AFiles), STALE_NOTE_MAX_NAMED - 1) do
+    Named:= Named + (if Named = '' then '' else ', ') + AFiles[I];
+  Writeln(ErrOutput, Format('drag-lint: doc-drift: %d declaration(s) NOT graded for <exception> / facts-block drift -- ' +
+    'their facts are read from %d file(s) changed since indexing (%s), whose indexed line ranges no longer match the text. ' +
+    'Reindex first: drag-lint index --project <file.dproj> --db <db>', [ADecls, Length(AFiles), Named]));
+end;
+
+class function TDocLintRules.RunDocDrift(const AStore: ISymbolStore;
+  const AOpts: TDocFactsRenderOptions; AFileId: Int64 = 0): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  if AStore = nil then Exit;
+  GDocDriftProfile:= Default(TDocDriftProfile);
+  TDocDrift.BeginRunMemo; { 2.0 LINTSPEED }
+  try
+    var T0: Int64:= TStopwatch.GetTimeStamp;
+    var Decls: TArray<TSymbol>:= DocumentedPublicDecls(AStore, AFileId);
+    GDocDriftProfile.Decls:= TStopwatch.GetTimeStamp - T0;
+    var Part: TDocDriftPart:= DocDriftPart(AStore, AOpts, Decls);
+    NoteNotGraded(Part.StaleDecls, Part.StaleFiles);
+    if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+    begin
+      Writeln(ErrOutput, Format('  DOC-DRIFT BREAKDOWN (%d decl(s), %d with a live doc)', [GDocDriftProfile.DeclCount, GDocDriftProfile.DiffCount]));
+      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['list documented decls', GDocDriftProfile.Decls / TStopwatch.Frequency]));
+      Writeln(ErrOutput, Format('    %-28s %10.2f s (%s)', ['ExistingDocFor'       , GDocDriftProfile.Existing / TStopwatch.Frequency, ExistingDocFileReads]));
+      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['TDocDrift.Analyze'    , GDocDriftProfile.Analyze / TStopwatch.Frequency]));
+      Writeln(ErrOutput, Format('    %-28s %10.2f s', ['  of which facts rebuild', TDocDrift.FactsBuildTicks / TStopwatch.Frequency]));
+      Writeln(ErrOutput, DocFactsBuildProfile);
+      Flush(ErrOutput);
+    end;
+    Result:= Part.Findings;
+  finally
+    TDocDrift.EndRunMemo;
+  end;
+end;
 { The doc-drift FAMILY: every rule id TDocDrift.Analyze's findings are reported
   under (RunDocDrift splits one analysis across three ids so the catalogue does
   not have to carry two severities on one id). A decl named by ANY of them is a

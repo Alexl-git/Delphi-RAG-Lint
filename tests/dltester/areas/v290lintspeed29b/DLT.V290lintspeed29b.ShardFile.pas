@@ -129,6 +129,7 @@ begin
   var Writer: TShardWriter:= TShardWriter.Create(APath, AResult.SaidFrom);
   try
     for var Item: TShardFile in AResult.Files do Writer.Add(Item);
+    for var Item: TShardFile in AResult.Docs do Writer.AddDoc(Item);
     Writer.Finish(AResult.Totals);
   finally
     Writer.Free;
@@ -142,6 +143,7 @@ begin
   try
     var Want: TShardResult:= Fields.Fill<TShardResult>;
     Want.Totals.Files:= ELEMENTS; { the writer counts them }
+    Want.Totals.Docs := ELEMENTS;
     WriteResult(TPath.Combine(Dir, 'r.bin'), Want);
     var Got: TShardResult:= ReadShardResult(TPath.Combine(Dir, 'r.bin'));
     Assert.IsTrue(Fields.Count > MIN_FIELDS, 'filled fields: ' + IntToStr(Fields.Count));

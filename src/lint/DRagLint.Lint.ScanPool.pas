@@ -24,6 +24,8 @@ type
         Done : Integer; { files finished }
         Last : Integer; { position of the file finished last }
         Stop : Integer; { 1 = take no more files }
+        Decls: Integer; { declarations of doc-drift; 0 = nobody has counted them yet }
+        Parts: Integer; { parts of doc-drift handed out }
       end;
       PCounters = ^TCounters;
     var
@@ -41,6 +43,15 @@ type
     /// <param name="ACount">How many there are.</param>
     /// <returns>Its position in the order of the plan; -1 when all are taken or the run is to stop.</returns>
     function Take(ACount: Integer): Integer;
+    /// <summary>Is a part of doc-drift left?</summary>
+    /// <param name="ADecls">How many declarations there are; 0 when nobody has counted them.</param>
+    /// <returns>True also when nobody has counted them.</returns>
+    function DocsLeft(out ADecls: Integer): Boolean;
+    /// <summary>Takes the next part of doc-drift.</summary>
+    /// <param name="ADecls">How many declarations this process counted.</param>
+    /// <returns>The number of the part, from 0; -1 when all are taken or the run is to stop.</returns>
+    /// <exception cref="EScanShard">Another process counted differently.</exception>
+    function TakeDoc(ADecls: Integer): Integer;
     /// <summary>Says that a file is finished.</summary>
     /// <param name="APosition">What Take answered.</param>
     procedure Finished(APosition: Integer);
@@ -80,6 +91,12 @@ type
     Stopped: Boolean;
     /// <summary>The scanned files in the order of the plan's FilePaths.</summary>
     Files: TArray<TShardFile>;
+    /// <summary>The parts of doc-drift in order, when DocsDone.</summary>
+    Docs: TArray<TShardFile>;
+    /// <summary>False: doc-drift was not wanted or not done; the caller does it.</summary>
+    DocsDone: Boolean;
+    /// <summary>As Said, for doc-drift.</summary>
+    DocsSaid: TArray<string>;
     /// <summary>One per process.</summary>
     Totals: TArray<TShardTotals>;
     /// <summary>What the checks wrote on stderr, in the order of the files. A line two processes wrote is there once.</summary>
@@ -96,6 +113,8 @@ const
   SCAN_FAULT_ENV = 'DRAGLINT_TEST_LINT_SCAN_FAULT';
   /// <summary>WaitForMultipleObjects waits for 64 at most; more processes than this bring nothing.</summary>
   MAX_SCAN_PROCESSES = 32;
+  /// <summary>Declarations in one part of doc-drift.</summary>
+  DOC_PART_DECLS = 40;
 
 /// <summary>The plan file of a run.</summary>
 /// <param name="AFolder">Its folder.</param>
@@ -166,7 +185,9 @@ type
     procedure EndAll;
     procedure Watch;
     procedure Collect;
-    procedure CollectSaid(const AOwner: TArray<Integer>; const AFrom: TArray<Int64>);
+    function DocParts: Integer;
+    function InOrder(ADocs: Boolean; ACount: Integer; const AWhatOf: TFunc<Integer, string>; out ASaid: TArray<string>): TArray<TShardFile>;
+    function SaidBy(const AItems: TArray<TShardFile>; const AOwner: TArray<Integer>; const AFrom: TArray<Int64>): TArray<string>;
   public
     constructor Create(const ASetup: TPoolSetup);
     destructor Destroy; override;
@@ -197,6 +218,21 @@ begin
   if AtomicCmpExchange(FCounters.Stop, 0, 0) <> 0 then Exit(-1);
   Result:= AtomicIncrement(FCounters.Taken) - 1;
   if Result >= ACount then Result:= -1;
+end;
+
+function TScanBoard.DocsLeft(out ADecls: Integer): Boolean;
+begin
+  ADecls:= AtomicCmpExchange(FCounters.Decls, 0, 0);
+  Result:= (ADecls = 0) or (AtomicCmpExchange(FCounters.Parts, 0, 0) * DOC_PART_DECLS < ADecls);
+end;
+
+function TScanBoard.TakeDoc(ADecls: Integer): Integer;
+begin
+  var Known: Integer:= AtomicCmpExchange(FCounters.Decls, ADecls, 0);
+  if (Known <> 0) and (Known <> ADecls) then raise EScanShard.CreateFmt('%d and %d declarations', [Known, ADecls]);
+  if AtomicCmpExchange(FCounters.Stop, 0, 0) <> 0 then Exit(-1);
+  Result:= AtomicIncrement(FCounters.Parts) - 1;
+  if Result * DOC_PART_DECLS >= ADecls then Result:= -1;
 end;
 
 procedure TScanBoard.Finished(APosition: Integer);
@@ -416,52 +452,79 @@ begin
   end;
 end;
 
-{ Puts the files of all processes into the order of the plan and checks that every one is there once. }
-procedure TScanPool.Collect;
+{ The rows of all processes in the order of their indexes, each once. AWhatOf names one for an error. }
+function TScanPool.InOrder(ADocs: Boolean; ACount: Integer; const AWhatOf: TFunc<Integer, string>; out ASaid: TArray<string>): TArray<TShardFile>;
 begin
-  var Total: Integer:= Length(FSetup.Plan.FilePaths);
-  var Files: TArray<TShardFile>;
-  var Owner: TArray<Integer>; { the process that scanned it, from 1 }
+  Result:= nil;
+  var Items: TArray<TShardFile>;
+  var Owner: TArray<Integer>; { the process that did it, from 1 }
   var From : TArray<Int64>;
-  SetLength(Files, Total);
-  SetLength(Owner, Total);
-  SetLength(From, Total);
+  SetLength(Items, ACount);
+  SetLength(Owner, ACount);
+  SetLength(From, ACount);
   for var I: Integer:= 0 to High(FResults) do
   begin
     var Mark: Int64:= FResults[I].SaidFrom;
-    for var Item: TShardFile in FResults[I].Files do
+    if ADocs and (FResults[I].Files <> nil) then Mark:= FResults[I].Files[High(FResults[I].Files)].SaidUpTo;
+    for var Item: TShardFile in (if ADocs then FResults[I].Docs else FResults[I].Files) do
     begin
-      if (Item.Index < 0) or (Item.Index >= Total) or (Owner[Item.Index] <> 0) then
+      if (Item.Index < 0) or (Item.Index >= ACount) or (Owner[Item.Index] <> 0) then
       begin
-        Fail(Format('%s handed back a file it was not given', [NameOf(FRuns[I])]));
+        Fail(Format('%s handed back something it was not given', [NameOf(FRuns[I])]));
         Exit;
       end;
-      Files[Item.Index]:= Item;
+      Items[Item.Index]:= Item;
       Owner[Item.Index]:= I + 1;
       From[Item.Index] := Mark;
       Mark:= Item.SaidUpTo;
     end;
-    FOut.Totals:= FOut.Totals + [FResults[I].Totals];
   end;
-  for var I: Integer:= 0 to Total - 1 do
-    if Owner[I] <> 0 then FOut.Files:= FOut.Files + [Files[I]]
+  for var I: Integer:= 0 to ACount - 1 do
+    if Owner[I] <> 0 then Result:= Result + [Items[I]]
     else if not FOut.Stopped then
     begin
-      Fail(Format('no scan process handed back %s', [FSetup.Plan.FilePaths[I]]));
+      Fail(Format('no scan process handed back %s', [AWhatOf(I)]));
       Exit;
     end;
-  CollectSaid(Owner, From);
+  ASaid:= SaidBy(Result, Owner, From);
 end;
 
-{ What each process wrote while it scanned a file. A message that a program writes once per run comes from every process: only the first counts. }
-procedure TScanPool.CollectSaid(const AOwner: TArray<Integer>; const AFrom: TArray<Int64>);
+{ How many parts doc-drift has; -1 when a process did not do its share, or was not to. }
+function TScanPool.DocParts: Integer;
 begin
+  Result:= -1;
+  if FOut.Stopped then Exit;
+  var Decls: Integer:= FResults[0].Totals.DocDecls;
+  for var Item: TShardResult in FResults do
+    if (Item.Totals.DocDecls < 0) or (Item.Totals.DocDecls <> Decls) then Exit;
+  Result:= (Decls + DOC_PART_DECLS - 1) div DOC_PART_DECLS;
+end;
+
+procedure TScanPool.Collect;
+begin
+  FOut.Files:= InOrder(False, Length(FSetup.Plan.FilePaths), function(AIndex: Integer): string
+    begin
+      Result:= FSetup.Plan.FilePaths[AIndex];
+    end, FOut.Said);
+  var Parts: Integer:= DocParts;
+  FOut.DocsDone:= (FOut.Error = '') and (Parts >= 0);
+  if FOut.DocsDone then FOut.Docs:= InOrder(True, Parts, function(AIndex: Integer): string
+    begin
+      Result:= Format('part %d of doc-drift', [AIndex + 1]);
+    end, FOut.DocsSaid);
+  for var Item: TShardResult in FResults do FOut.Totals:= FOut.Totals + [Item.Totals];
+end;
+
+{ What each process wrote while it did an item. A message that a program writes once per run comes from every process: only the first counts. }
+function TScanPool.SaidBy(const AItems: TArray<TShardFile>; const AOwner: TArray<Integer>; const AFrom: TArray<Int64>): TArray<string>;
+begin
+  Result:= nil;
   var Texts: TArray<TBytes>;
   SetLength(Texts, Length(FRuns));
   for var I: Integer:= 0 to High(FRuns) do Texts[I]:= TFile.ReadAllBytes(FRuns[I].Said);
   var FirstBy: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
   try
-    for var Item: TShardFile in FOut.Files do
+    for var Item: TShardFile in AItems do
     begin
       var By: Integer:= AOwner[Item.Index];
       if Item.SaidUpTo <= AFrom[Item.Index] then Continue;
@@ -474,14 +537,13 @@ begin
           First:= By;
           FirstBy.Add(Line, By);
         end;
-        if First = By then FOut.Said:= FOut.Said + [Line];
+        if First = By then Result:= Result + [Line];
       end;
     end;
   finally
     FirstBy.Free;
   end;
 end;
-
 function TScanPool.Run: TPoolOutcome;
 begin
   SetLength(FRuns, FSetup.Jobs);
@@ -499,7 +561,8 @@ begin
       if FOut.Error <> '' then Break;
     end;
     Watch;
-    ReadPeak;
+    { a process that got no memory may have left something out instead of ending }
+    if (FOut.Error = '') and (MemoryNote <> '') then Fail('the result cannot be trusted' + MemoryNote);
   finally
     EndAll;
   end;

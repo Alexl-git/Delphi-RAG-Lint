@@ -71,7 +71,8 @@ const
   EXIT_ERROR    = 2;
   GONE          = 6; { this unit is deleted after indexing }
   LOCKED        = 5; { this unit is locked for one check }
-  IDS: array[0..22] of string = (
+  DOC_ROUTINES  = 100; { three parts of doc-drift }
+  IDS: array[0..24] of string = (
     'S text: the same bytes',
     'S JSON: the same bytes',
     'S SARIF: the same bytes',
@@ -94,7 +95,9 @@ const
     'N --fix: one process and a note',
     'N no folder of a run is left',
     'E a stand-down ends the scan early and the report says that it is partial',
-    'S a file that cannot be read: the same bytes and the same notes');
+    'S a file that cannot be read: the same bytes and the same notes',
+    'D doc-drift in the scan processes: the same bytes',
+    'D the scan processes did doc-drift, in more than one part');
 
 function UnitText(ANumber: Integer): string;
 begin
@@ -113,6 +116,7 @@ begin
     var
       Left%0:d: Integer;
     begin
+      if AValue < 0 then raise EArgumentException.Create('below 0');
       try
         Left%0:d:= AValue;
         if AValue = AValue then raise Exception.Create('Part %0:d');
@@ -125,6 +129,19 @@ begin
     .Replace('Left2:= AValue;', 'Left2:= AValue; // dl:ok object-leak -- there is none');
   { the units have different lengths, so the order they are handed out in is not the order of the report }
   Result:= Result + DupeString('{ filler }'#10, (ANumber * 5) mod UNITS) + #10'end.'#10;
+end;
+
+{ A unit with a doc comment about a parameter that does not exist on every routine. }
+function DocsText: string;
+begin
+  var Head: string:= 'unit uDocs;'#10#10'interface'#10#10;
+  var Body: string:= 'implementation'#10#10'uses uPart4;'#10#10;
+  for var I: Integer:= 1 to DOC_ROUTINES do
+  begin
+    Head:= Head + Format('/// <summary>Does %d.</summary>'#10'/// <param name="AGone">Not there.</param>'#10'procedure Doc%0:d(AValue: Integer);'#10#10, [I]);
+    Body:= Body + Format('procedure Doc%d(AValue: Integer);'#10'begin'#10'  Work4(AValue);'#10'end;'#10#10, [I]);
+  end;
+  Result:= Head + Body + 'end.'#10;
 end;
 
 { stderr without the lines that are about time, progress and the number of processes. }
@@ -168,6 +185,8 @@ begin
   finally
     Lock.Free;
   end;
+  Same(IDS[23], ['--json', '--rule', 'doc-param-not-in-signature,doc-drift'], 'AGone');
+  FRec.Add(IDS[24], ContainsText(Lint(['--rule', 'doc-param-not-in-signature,doc-drift', '--jobs', JOBS, '--timings']).StdErr, 'doc-drift, done in the scan processes'), '');
   Lint(['--rule', 'empty-except', '--write-baseline', FFx.P('base.json')]);
   Same(IDS[6], ['--json', '--baseline', FFx.P('base.json')], 'uPart3');
 
@@ -272,7 +291,7 @@ begin
     while Run.Running and (Run.ElapsedMs < START_WAIT_MS) and (Length(ChildrenOf(Run.ProcessId, False)) < StrToInt(JOBS)) do Sleep(POLL_MS);
     var Asked: TDLProcResult:= TT3.Go(FFx, ['shutdown', '--db', FDb, '--wait', '30'], True);
     Run.WaitOrKill(START_WAIT_MS);
-    FRec.Add(IDS[21], TRegEx.IsMatch(Run.StdErrSoFar, 'stand-down after [0-5] of 6 file\(s\) -- PARTIAL'), Asked.Both + #10 + Run.StdErrSoFar);
+    FRec.Add(IDS[21], TRegEx.IsMatch(Run.StdErrSoFar, 'stand-down after [0-6] of 7 file\(s\) -- PARTIAL'), Asked.Both + #10 + Run.StdErrSoFar);
   finally
     SetEnvironmentVariable(ENV_DELAY, nil);
     Run.Free;
@@ -315,6 +334,7 @@ begin
   FFx := TC4Fx.Create('v290lintspeed29b');
   FDb := FFx.P('parts.sqlite');
   for var I: Integer:= 1 to UNITS do FFx.Put(Format('src\uPart%d.pas', [I]), UnitText(I));
+  FFx.Put('src\uDocs.pas', DocsText);
   FFx.Put('all.json', '{"enabled":["review-marker-unused","review-marker-stale","magic-literal","multiple-statements-per-line","commented-out-code"]}');
   var Index: TDLProcResult:= TT3.Go(FFx, ['index', FFx.P('src'), '--db', FDb], True);
   Assert.AreEqual(0, Index.ExitCode, 'index ' + Index.Both);

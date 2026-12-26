@@ -7280,7 +7280,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -10257,7 +10257,7 @@
         "date": "2026-12-26",
         "by": "ENGINE",
         "build": "2.8.0",
-        "surfaceHash": "bb8177d6ddbe720ba3dedb59debde99a6e94c560cec2fb085131cb42bf2b2ea4"
+        "surfaceHash": "429d351855fd1222ffad56acda91b55f29402b13dc879dba7e1ab22873ee1f0b"
       }
     },
     {
@@ -10375,7 +10375,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -10459,7 +10459,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -10544,7 +10544,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -12397,7 +12397,7 @@
         {
           "type": "cli",
           "verb": "lint",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -17367,6 +17367,44 @@
       }
     },
     {
+      "id": "v290-lint-all-jobs",
+      "title": "lint-all in several processes (--jobs)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.9.0",
+      "summary": "lint-all --jobs 4 looks at the files in four processes; the report is the same byte for byte",
+      "intro": "Read this when a lint-all of a large project takes too long and the PC has processor cores and memory to spare.",
+      "help": {
+        "what": "`drag-lint lint-all --jobs <n>` shares the per-file part of a lint-all and the check of the doc comments among n processes. The first process collects what they found in the order of the files and then does the other project-wide rules itself. Findings, order, exit code and every report format are the same as with one process.",
+        "when": "Use it for a full run of a large project. The per-file part is about two thirds of such a run, so four processes make it about half as long; the project-wide rules still take their time.",
+        "example": "```text\ndrag-lint lint-all --db demo.sqlite --jobs 4 --timings\n```\n\nprints the same findings as without `--jobs`. The table on stderr also says how many processes ran and how much memory they had together at most.",
+        "flags": "`--jobs <n>` is a number from 1 to 32; without it one process does everything. When the free memory does not hold n processes, fewer start and a WARNING says so. A process that cannot start, ends early or hands back half a result ends the run with exit code 2 and its name; no report is written then. `--fix` uses one process."
+      },
+      "wikiPage": "lint-all-jobs",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db app.sqlite --jobs 4",
+          "usage": "drag-lint lint-all --db <file.sqlite> [--jobs <n>] (--jobs: n processes look at the files, from 1 to 32; without it one does; the report is the same byte for byte; fewer when free memory is short, with a WARNING; a process that ends early ends the run with exit 2 and its name; a run with --fix uses one)",
+          "flags": [
+            {
+              "name": "--jobs",
+              "summary": "number of processes that look at the files, 1 to 32 (default 1); the report is the same byte for byte; fewer when free memory is short, with a WARNING"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-26",
+        "by": "ENGINE",
+        "build": "2.8.0",
+        "surfaceHash": "8f4ea9498a2f5577f58262946a0748dfa3b6b8425f584a6ff8e1849b07ed808e"
+      }
+    },
+    {
       "id": "v290-lint-all-speed",
       "title": "lint-all says where its time went (--timings)",
       "group": "linting",
@@ -19209,7 +19247,7 @@
         "date": "2026-12-26",
         "by": "ENGINE",
         "build": "2.8.0",
-        "surfaceHash": "7cdee79d0b8612ed4dfb4eb80ce816d937640df5bafb053749d0f7caa52873f3"
+        "surfaceHash": "718011f2e21fa4e32a44ddb80d7332308db3a7bf69a46389997c869539b99e6c"
       }
     },
     {
@@ -19279,7 +19317,7 @@
           "type": "cli",
           "verb": "lint",
           "example": "lint --in <f> --fix --fix-line <L> --fix-rule const-casing --db <db>",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -23063,7 +23101,7 @@
           "type": "cli",
           "verb": "lint",
           "example": "lint <unit> --db <proj> --library-db <lib> --rule type-name-prefix",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
@@ -23111,7 +23149,7 @@
           "type": "cli",
           "verb": "lint",
           "example": "lint <unit> --db <proj> --fix --fix-naming --rule type-name-prefix",
-          "usage": "drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
           "flags": [
             {
               "name": "--rule",
