@@ -28,5 +28,5 @@
 	.A4 DLTESTER_ENGINE_EXE wins
 	.A5 DLTESTER_ENGINE_EXE naming no file is an error
 	.B no runner keeps the dll-win64-only default
-	.B positive control: at least 1 runner has an exe default
+	.B positive control: the sweep knows a runner with an exe default
 	.v166 TAILS runner default exe: PASS
