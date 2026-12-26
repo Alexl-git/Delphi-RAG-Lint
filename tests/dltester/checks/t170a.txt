@@ -44,7 +44,7 @@
 	.swap: the new library indexes all 6 units
 @TDLT170aLintDisablePrunesTest.T1DisablePrunesCheck
 	.--disable <every default-on rule> reports nothing
-	.--disable <every default-on rule> skips the .scm pass (under 0.25 x the unflagged scm-rules)
+	.--disable <every rule> skips the .scm pass (under 0.25 x the unflagged scm-rules)
 	.--disable <every default-on rule> skips the built-in checkers (under 0.25 x the unflagged built-in phases)
 	.--disable duplicate-code reports no clones
 	.--disable duplicate-code skips the clone pass (under 0.25 x the unflagged clone phase)

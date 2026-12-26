@@ -198,6 +198,7 @@ begin
 
     var RulesR: TDLProcResult:= TDLProcess.Run(Exe, ['rules', '--json'], Work, 600000);  // dl:ok large-magic-number@64b6, magic-literal@64b6 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
     var On: TArray<string>:= nil;
+    var Every: TArray<string>:= nil;
     var RV: TJSONValue:= TJSONObject.ParseJSONValue(RulesR.StdOut);
     try
       if RV <> nil then
@@ -205,6 +206,7 @@ begin
         begin
           var De: Boolean:= False;
           E.TryGetValue<Boolean>('default_enabled', De);
+          Every:= Every + [E.GetValue<string>('id')];
           if De then
             On:= On + [E.GetValue<string>('id')];
         end;
@@ -232,12 +234,13 @@ begin
     end;
     FRec.Add('--disable <every default-on rule> reports nothing', (Length(On) > 0) and (Length(All.Rules) = 0), 'count=' + IntToStr(Length(All.Rules)) + ' (default-on rules named: ' + IntToStr(Length(On)) + ')');
     var BScm: Double:= Base.Time('scm-rules');
-    var AScm: Double:= All.Time('scm-rules');
+    { a .scm rule that is off by default still runs, for the marker check wants to know what it finds: here every rule is named }
+    var AScm: Double:= ProfiledLint(Exe, Work, ['lint', Big, '--json', '--disable', string.Join(',', Every)]).Time('scm-rules');
     FRec.Add('CONTROL: the profile times the type-oracle lookup apart (scm-oracle)',
       Base.Phase.ContainsKey('scm-oracle') and All.Phase.ContainsKey('scm-oracle') and All.Phase.ContainsKey('file-setup'),
       'phases=' + string.Join(',', Base.Phase.Keys.ToArray));
     FRec.Add('CONTROL: the unflagged run spends measurable time in scm-rules', BScm >= MeasurableS, 'scm-rules=' + Fmt(BScm) + ' s');
-    FRec.Add('--disable <every default-on rule> skips the .scm pass (under 0.25 x the unflagged scm-rules)', AScm < BScm * MaxRatio,
+    FRec.Add('--disable <every rule> skips the .scm pass (under 0.25 x the unflagged scm-rules)', AScm < BScm * MaxRatio,
       'disabled=' + Fmt(AScm) + ' s unflagged=' + Fmt(BScm) + ' s');
     var BBi: Double:= BuiltinOf(Base);
     var ABi: Double:= BuiltinOf(All);
@@ -295,7 +298,7 @@ initialization
   TC4Registry.Add('T1DisablePrunesCheck', ['CONTROL: rules --json lists default-on rules', 'CONTROL: the unflagged run reports findings',
     'CONTROL: the unflagged run reports pchar-arithmetic', '--disable pchar-arithmetic drops its findings', '--disable pchar-arithmetic keeps every other finding',
     '--disable <every default-on rule> reports nothing', 'CONTROL: the profile times the type-oracle lookup apart (scm-oracle)',
-    'CONTROL: the unflagged run spends measurable time in scm-rules', '--disable <every default-on rule> skips the .scm pass (under 0.25 x the unflagged scm-rules)',
+    'CONTROL: the unflagged run spends measurable time in scm-rules', '--disable <every rule> skips the .scm pass (under 0.25 x the unflagged scm-rules)',
     'CONTROL: the unflagged run spends measurable time in the built-in checkers',
     '--disable <every default-on rule> skips the built-in checkers (under 0.25 x the unflagged built-in phases)',
     'CONTROL: the unmarked fixture reports raise-in-finally', '--disable raise-in-finally drops exactly its findings',
