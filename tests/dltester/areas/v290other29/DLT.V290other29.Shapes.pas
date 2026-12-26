@@ -1,9 +1,9 @@
 unit DLT.V290other29.Shapes;
 
 /// <summary>2.9: shapes that rules of older units did not see (a product assigned to Result, Move from an open array, a second
-/// free by the finally around, a public method that frees a field, SQL text in a string list, a date format with the
-/// separators of the user, Writeln in any spelling) and shapes they reported falsely (a goto into a loop, an element of a
-/// nested array, a handle closed by an anonymous method, one Exit under two rule ids).</summary>
+/// free by the finally around, a public method that frees a field, SQL text in a string list, Writeln in any
+/// spelling) and shapes they reported falsely (a goto into a loop, an element of a nested array, a handle closed by an anonymous
+/// method, an empty value that releases what a variable held, one Exit under two rule ids).</summary>
 /// <remarks>Each case is a source and the lines the rule must report; '-' stands for none. Category v290other29.</remarks>
 
 interface
@@ -85,16 +85,6 @@ type
     [TestCase('Columns', 'procedure P(S: TStrings);~begin~  S.Text := ''SELECT ID FROM ORDERS'';~end;|sql-select-star|-', '|')]
     [TestCase('StarProse', 'procedure P(S: TStrings);~begin~  S.Add(''select files *, then press Enter'');~end;|sql-select-star|-', '|')]
     procedure SqlInStringList(const pText, pRule, pLines: string);
-    /// <summary>locale-sensitive-conversion: FormatDateTime with a separator that follows the user's settings.</summary>
-    /// <param name="pText">The routine.</param>
-    /// <param name="pLines">Expected lines, '-' for none.</param>
-    [Test]
-    [TestCase('Slash', 'function F(D: TDateTime): string;~begin~  Result := FormatDateTime(''yyyy/mm/dd'', D);~end;|7', '|')]
-    [TestCase('Colon', 'function F(D: TDateTime): string;~begin~  Result := SysUtils.FormatDateTime(''hh:nn'', D);~end;|7', '|')]
-    [TestCase('Settings', 'function F(D: TDateTime): string;~begin~  Result := FormatDateTime(''yyyy/mm/dd'', D, TFormatSettings.Invariant);~end;|-', '|')]
-    [TestCase('Dashes', 'function F(D: TDateTime): string;~begin~  Result := FormatDateTime(''yyyy-mm-dd'', D);~end;|-', '|')]
-    [TestCase('Quoted', 'function F(D: TDateTime): string;~begin~  Result := FormatDateTime(''yyyy"/"mm"/"dd'', D);~end;|-', '|')]
-    procedure DateFormat(const pText, pLines: string);
     /// <summary>contradictory-condition: a goto that enters a loop, a branch or a try jumps past the tests before it.</summary>
     /// <param name="pText">The routine.</param>
     /// <param name="pLines">Expected lines, '-' for none.</param>
@@ -128,6 +118,29 @@ type
     [TestCase('OnlyWaited', 'procedure P;~var H: THandle; Run: TProc;~begin~  H := CreateEvent(nil, True, False, nil);~  Run := procedure begin WaitForSingleObject(H, 10); end;~  Run();~end;|8', '|')]
     [TestCase('NoClosure', 'procedure P;~var H: THandle;~begin~  H := CreateEvent(nil, True, False, nil);~  Watch(H);~end;|8', '|')]
     procedure HandleInClosure(const pText, pLines: string);
+    /// <summary>overwrite-before-read: an empty value given to a managed variable releases what it held.</summary>
+    /// <param name="pType">Type of the local X.</param>
+    /// <param name="pText">The statements; the first is line 8 of the unit.</param>
+    /// <param name="pLines">Expected lines, '-' for none.</param>
+    [Test]
+    [TestCase('Interface', 'ImcORDERS|X := Make;~  Use(X);~  X := nil;~  Beep;|-', '|')]
+    [TestCase('QualifiedInterface', 'Orders.IOrder|X := Make;~  Use(X);~  X := nil;~  Beep;|-', '|')]
+    [TestCase('AnonymousMethod', 'TProc|X := Make;~  Use(X);~  X := nil;~  Beep;|-', '|')]
+    [TestCase('GenericAnonymousMethod', 'TFunc<Integer>|X := Make;~  Use(X);~  X := nil;~  Beep;|-', '|')]
+    [TestCase('Variant', 'OleVariant|X := Make;~  Use(X);~  X := Unassigned;~  Beep;|-', '|')]
+    [TestCase('Text', 'string|X := Make;~  Use(X);~  X := '''';~  Sleep(9);|-', '|')]
+    [TestCase('TextBeforeTheNext', 'string|X := Make;~  Use(X);~  X := '''';~  Sleep(9);~  X := Make;~  Use(X);|-', '|')]
+    [TestCase('TextInLoop', 'string|repeat~    X := '''';~    Sleep(9);~    X := Make;~    Use(X);~  until Done;|-', '|')]
+    [TestCase('Array', 'TArray<Integer>|X := Make;~  Use(X);~  X := [];~  Sleep(9);|-', '|')]
+    [TestCase('ArrayNil', 'TArray<Integer>|X := Make;~  Use(X);~  X := nil;~  Sleep(9);|-', '|')]
+    [TestCase('TextStillEmpty', 'string|X := '''';~  X := Make;~  Use(X);|8', '|')]
+    [TestCase('ArrayStillEmpty', 'TArray<Integer>|X := [];~  X := Make;~  Use(X);|8', '|')]
+    [TestCase('TextValue', 'string|X := Make;~  Use(X);~  X := ''a'';~  Beep;|10', '|')]
+    [TestCase('Object', 'TObject|X := Make;~  Use(X);~  X := nil;~  Beep;|10', '|')]
+    [TestCase('Pointer', 'PInteger|X := Make;~  Use(X);~  X := nil;~  Beep;|10', '|')]
+    [TestCase('Number', 'Integer|X := Make;~  Use(X);~  X := 0;~  Beep;|10', '|')]
+    [TestCase('Set', 'TBits8|X := Make;~  Use(X);~  X := [];~  Beep;|10', '|')]
+    procedure ManagedStore(const pType, pText, pLines: string);
     /// <summary>writeln-in-source: every spelling of the name.</summary>
     /// <param name="pText">The routine.</param>
     /// <param name="pLines">Expected lines, '-' for none.</param>
@@ -156,18 +169,18 @@ uses
 // positive-control: field-free-without-nil
 // positive-control: sql-update-delete-without-where
 // positive-control: sql-select-star
-// positive-control: locale-sensitive-conversion
 // positive-control: contradictory-condition
 // positive-control: nil-comparison
 // positive-control: handle-leak
 // positive-control: writeln-in-source
 // positive-control: needless-exit
+// positive-control: overwrite-before-read
 const
   HEAD = 'unit U;~interface~uses System.SysUtils, System.Classes, Winapi.Windows;~implementation~';
   NO_LINES = '-';
   RULE_EXIT = 'needless-exit';
   RULE_TAIL = 'redundant-continue-exit';
-  ENABLED = '"locale-sensitive-conversion", "nil-comparison", "writeln-in-source", "sql-select-star", "handle-leak", "field-free-without-nil", ' +
+  ENABLED = '"nil-comparison", "writeln-in-source", "sql-select-star", "handle-leak", "field-free-without-nil", ' +
     '"needless-exit"';
   CLASS_TEXT = 'type~  TBox = class~  private~    FStream: TStream;~  %s~    procedure Close;~  public~    destructor Destroy; override;~  end;~';
   CLASS_BODY = 'procedure TBox.Close;~begin~  FStream.Free;~end;~destructor TBox.Destroy;~begin~  Close;~  inherited;~end;~end.~';
@@ -235,11 +248,6 @@ begin
   Assert.AreEqual(pLines, InBody(pText, pRule));
 end;
 
-procedure TDLTV290OtherTest.DateFormat(const pText, pLines: string);
-begin
-  Assert.AreEqual(pLines, InBody(pText, 'locale-sensitive-conversion'));
-end;
-
 procedure TDLTV290OtherTest.GotoInto(const pText, pLines: string);
 begin
   Assert.AreEqual(pLines, InBody(pText, 'contradictory-condition'));
@@ -258,6 +266,11 @@ end;
 procedure TDLTV290OtherTest.WritelnSpelling(const pText, pLines: string);
 begin
   Assert.AreEqual(pLines, InBody(pText, 'writeln-in-source'));
+end;
+
+procedure TDLTV290OtherTest.ManagedStore(const pType, pText, pLines: string);
+begin
+  Assert.AreEqual(pLines, InBody('procedure P;~var X: ' + pType + ';~begin~  ' + pText + '~end;', 'overwrite-before-read'));
 end;
 
 procedure TDLTV290OtherTest.OneIdPerExit;

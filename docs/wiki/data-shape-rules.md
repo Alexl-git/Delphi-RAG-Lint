@@ -100,6 +100,11 @@ raise.
 A comment that says the store is there for the compiler silences nothing; a `dl:ok` review with its reason does. Since 2.8 `X := nil` after `X` was freed, and a store to a
 value parameter that a `with` body may read stay silent.
 
+Since 2.9 an empty value given to a managed variable is a release, not a dead store: `X := nil` for an interface (also one the index
+does not know, by its name with `I`), an anonymous method or a dynamic array, `V := Unassigned` for a Variant, and `S := ''` or
+`A := []` where the variable can hold something. Still reported: `S := ''` before anything is written to `S` (it is empty at the
+start), `nil` for an object or a pointer, and any other value nobody reads.
+
 ## use-after-free
 
 An object is used, or passed on, after it was freed and before the variable gets a new value. Since 2.7 the rule follows the

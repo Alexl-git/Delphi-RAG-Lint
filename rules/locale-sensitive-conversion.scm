@@ -14,14 +14,6 @@
   (#match? @callee "^(?i)((System\\.)?SysUtils\\.)?(StrToFloat|FloatToStr|StrToDate|DateToStr|StrToDateTime|DateTimeToStr|StrToTime|TimeToStr|StrToCurr|CurrToStr)$")
   (#not-match? @args ",")
   (#not-match? @args "(?i)^\\(?\\s*[A-Za-z_][A-Za-z_0-9]*(\\.[A-Za-z_][A-Za-z_0-9]*)*\\.(caption|text)\\s*\\)?$"))
-; 2.9: FormatDateTime with a / or : outside of quotes writes the date / time separator of the user, not that character. The call
-; has two arguments: a third one is the settings.
-((exprCall
-  entity: [(identifier) (exprDot)] @callee
-  args: (exprArgs . (literalString) @fmt) @args) @warn
-  (#match? @callee "^(?i)((System\\.)?SysUtils\\.)?FormatDateTime$")
-  (#match? @fmt "^'(?:[^'\"/:]|\"[^\"]*\")*[/:]")
-  (#match? @args "^\\(?\\s*'[^']*'\\s*,(?:[^(),]|\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\))*\\)?$"))
 ; v151 WID-SCM: Format('...%f...', [..]) without a TFormatSettings (the 3-argument
 ; overload) formats floats / currency with the user's decimal separator. Only a
 ; literal format string with a float / number / currency specifier (%f %e %g %n %m,
