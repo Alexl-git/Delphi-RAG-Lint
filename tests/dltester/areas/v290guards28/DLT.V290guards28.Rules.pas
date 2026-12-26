@@ -21,6 +21,7 @@ type
     [Test]
     [TestCase('credentials, addresses, plain FTP', 'g28_sec,18')]
     [TestCase('rules that are queries', 'g28_qry,18')]
+    [TestCase('command lines, addresses, casts, locks', 'g28_a_sec,11')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 

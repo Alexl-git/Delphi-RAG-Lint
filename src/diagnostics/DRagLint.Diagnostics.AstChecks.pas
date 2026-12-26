@@ -3400,7 +3400,8 @@ end;
   a CPU32 / CPUX86 / WIN32 test, or the ELSE part of a CPU64 / CPUX64 / WIN64 test. A pointer fits an Integer there. }
 function InNarrowBranch(const ASrc: TBytes; AOffset: Cardinal): Boolean;
 const
-  DIRECTIVE  = '\{\$(IFDEF|IFNDEF|IFOPT|IFEND|IF|ELSEIF|ELSE|ENDIF)\b([^}]*)\}';
+  { comments and strings come first: a directive that is only mentioned there switches nothing }
+  DIRECTIVE  = '//[^\r\n]*|\(\*.*?\*\)|\{(?!\$)[^}]*\}|''[^''\r\n]*''|\{\$(IFDEF|IFNDEF|IFOPT|IFEND|IF|ELSEIF|ELSE|ENDIF)\b([^}]*)\}';
   WIDE_NAME  = '^\s*(DEFINED\s*\(\s*)?(CPUX64|CPU64BITS|CPU64|WIN64)\s*\)?\s*$';
   NARROW_NAME= '^\s*(DEFINED\s*\(\s*)?(CPUX86|CPU32BITS|CPU32|CPU386|WIN32)\s*\)?\s*$';
 type
@@ -3410,8 +3411,9 @@ begin
   if AOffset > Cardinal(Length(ASrc)) then Exit;
   var Open: TStack<TWidth>:= TStack<TWidth>.Create;
   try
-    for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(ASrc, 0, Integer(AOffset)), DIRECTIVE, [roIgnoreCase]) do
+    for var M: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(ASrc, 0, Integer(AOffset)), DIRECTIVE, [roIgnoreCase, roSingleLine]) do
     begin
+      if not M.Value.StartsWith('{$') then Continue;
       var Word: string:= UpperCase(M.Groups[1].Value);
       if MatchStr(Word, ['ENDIF', 'IFEND']) then
       begin
@@ -8848,8 +8850,39 @@ var
     end;
   end;
 
+  { True when the routine part N declares AName as a local variable: no parameter, no variable of an outer scope. }
+  function DeclaresLocal(const N: TTSNode; const AName: string): Boolean;
+  begin
+    var Declares: Boolean:= MatchStr(N.NodeType, ['declVar', 'varDef', 'varAssignDef']);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    begin
+      var C: TTSNode:= N.NamedChild(I);
+      if Declares and (C.NodeType = 'identifier') and SameText(NodeStr(C), AName) then Exit(True);
+      if not MatchStr(C.NodeType, ['defProc', 'lambda']) and DeclaresLocal(C, AName) then Exit(True);
+    end;
+    Result:= False;
+  end;
+
+  { True when a call that starts before AUse gets AName itself and may change it: Insert(AUser, Cmd, 9), Build(Cmd), @Cmd.
+    A cast, Length and UniqueString leave the text as it is. }
+  function MayChangeByCall(const N: TTSNode; const AName: string; AUse: Cardinal): Boolean;
+  begin
+    if N.StartByte >= AUse then Exit(False);
+    if (N.NodeType = 'identifier') and SameText(NodeStr(N), AName) then
+    begin
+      var Up: TTSNode:= N.Parent;
+      if Up.NodeType = 'exprUnary' then Exit(Up.ChildByField('operator').NodeType = 'kAt');
+      Exit((Up.NodeType = 'exprArgs')
+        and not MatchText(NodeStr(Up.Parent.ChildByField('entity')), ['PChar', 'PWideChar', 'PAnsiChar', 'Pointer', 'UniqueString', 'Length']));
+    end;
+    Result:= False;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if MayChangeByCall(N.NamedChild(I), AName, AUse) then Exit(True);
+  end;
+
   { PREC28-B: True when the command line is a local variable whose ONE assignment is a string literal: nothing of it is
-    built at run time. CreateProcessW wants a writable buffer, so a literal has to go through such a variable. }
+    built at run time. CreateProcessW wants a writable buffer, so a literal has to go through such a variable.
+    2.9: a parameter with a default for '' comes from the caller, and Insert(AUser, Cmd, 9) builds the line too. }
   function IsFixedLine(const A0, AProc: TTSNode): Boolean;
   var
     Cnt: Integer;
@@ -8861,7 +8894,8 @@ var
     AsgnRhs  .Clear;
     CollectAssignments(AProc);
     Result:= AsgnCount.TryGetValue(LowerCase(NodeStr(A)), Cnt) and (Cnt = 1)
-      and AsgnRhs.TryGetValue(LowerCase(NodeStr(A)), Rhs) and (Rhs.NodeType = 'literalString');
+      and AsgnRhs.TryGetValue(LowerCase(NodeStr(A)), Rhs) and (Rhs.NodeType = 'literalString')
+      and DeclaresLocal(AProc, NodeStr(A)) and not MayChangeByCall(AProc.ChildByField('body'), NodeStr(A), A.StartByte);
   end;
 
   function CmdArgIndex(const ACallee: string; out AIdx: Integer): Boolean;
@@ -12176,6 +12210,45 @@ var
     for var I: Integer:= 0 to N.NamedChildCount - 1 do AddDeclaredTypes(N.NamedChild(I), AName, False, ATypes);
   end;
 
+  { 'TStore' for the header of TStore.LockState, '' for a routine of the unit. }
+  function OwnerOf(const ADefProc: TTSNode): string;
+  begin
+    var Name: string:= Trim(NodeStr(ADefProc.ChildByField('header').ChildByField('name')));
+    Result:= Copy(Name, 1, LastDelimiter('.', Name) - 1);
+  end;
+
+  { 2.9: another routine of the owner of ADefProc releases the lock behind AKey without taking it: UnlockState beside
+    LockState, the destructor beside the constructor. A guard may keep the lock in a field: FLock := ALock; ALock.Enter. }
+  function PartnerReleases(const ADefProc: TTSNode; const AKey: string): Boolean;
+  var
+    Calls, Takes: string;
+
+    function Search(const N: TTSNode): Boolean;
+    begin
+      if (N.NodeType = 'defProc') and (N.StartByte <> ADefProc.StartByte) and SameText(OwnerOf(N), OwnerOf(ADefProc)) then
+      begin
+        var Body: string:= NodeStr(N.ChildByField('body'));
+        if TRegEx.IsMatch(Body, Calls, [roIgnoreCase]) and not TRegEx.IsMatch(Body, Takes, [roIgnoreCase]) then Exit(True);
+      end;
+      Result:= False;
+      for var I: Integer:= 0 to N.NamedChildCount - 1 do
+        if Search(N.NamedChild(I)) then Exit(True);
+    end;
+
+  begin
+    var IsMonitor: Boolean:= AKey.StartsWith(MONITOR_KEY_PREFIX);
+    var Lock: string:= if IsMonitor then AKey.Substring(Length(MONITOR_KEY_PREFIX)) else AKey;
+    if Lock.StartsWith('self.') then Lock:= Lock.Substring(Length('self.'));
+    var Names: string:= TRegEx.Escape(Lock);
+    for var Kept: TMatch in TRegEx.Matches(NodeStr(ADefProc.ChildByField('body')), '(\w+)\s*:=\s*' + TRegEx.Escape(Lock) + '\s*;', [roIgnoreCase]) do
+      Names:= Names + '|' + Kept.Groups[1].Value; // dl:ok concat-in-loop@7c4c -- a routine keeps its lock in one or two fields
+    Calls:= if IsMonitor then '\bTMonitor\s*\.\s*Exit\s*\(\s*(?:Self\s*\.\s*)?(?:' + Names + ')\s*\)'
+      else '\b(?:' + Names + ')\s*\.\s*(?:Leave|Release|Exit)\b';
+    Takes:= if IsMonitor then '\bTMonitor\s*\.\s*(?:Try)?Enter\s*\(\s*(?:Self\s*\.\s*)?(?:' + Names + ')\b'
+      else '\b(?:' + Names + ')\s*\.\s*(?:Enter|Acquire)\b';
+    Result:= Search(PF.Tree.RootNode);
+  end;
+
   { True when the receiver of the X.Enter / X.Acquire node N is a lock: by its static type when the index has one, else by the
     type the routine, or the rest of the unit, declares for X. Nothing known about X: False. }
   function ReceiverIsLock(const N: TTSNode; const AName: string): Boolean;
@@ -12263,11 +12336,14 @@ var
           WalkBody(Body, False);
           { 2.8: Lock / BeginRead / TryEnter, or the constructor of a guard class, only acquires; its partner method releases }
           { the verb is a word of the name: neither the noun of ReleaseLocks nor the end of UpdateBlock }
-          if TRegEx.IsMatch(NodeStr(N.ChildByField('header')),
+          { 2.9: only the bare verb is taken at its word; LockState or a constructor must have that partner in this file }
+          var OnlyAcquires: Boolean:= TRegEx.IsMatch(NodeStr(N.ChildByField('header')),
                '^(?:\s*(?i:constructor)\b|[^(:;]*\b(?:\w*(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update)?)(?![a-z])\w*|(?i:lock|enter|acquire|beginread|beginwrite))\s*[(:;])')
-             and not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]) then Acquired.Clear;
+             and not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]);
+          if OnlyAcquires and TRegEx.IsMatch(NodeStr(N.ChildByField('header').ChildByField('name')),
+               '(?:^|\.)\s*(?:Try)?(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update))\s*$', [roIgnoreCase]) then Acquired.Clear;
           for Pair in Acquired do
-            if not ReleasedInFinally.ContainsKey(Pair.Key) then
+            if not ReleasedInFinally.ContainsKey(Pair.Key) and not (OnlyAcquires and PartnerReleases(N, Pair.Key)) then
             begin
               { The TMonitor keys are namespaced so Enter(A)/Enter(B) stay
                 distinct; the namespace is an implementation detail, so the
