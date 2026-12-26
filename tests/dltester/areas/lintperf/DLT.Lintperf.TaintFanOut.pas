@@ -70,7 +70,7 @@ begin
     'var'#13#10 +
     '  S: string;'#13#10 +
     'begin'#13#10 +
-    '  S := ''DELETE FROM T WHERE N = '' + ParamStr(1);'#13#10;
+    '  S := ParamStr(1);'#13#10;
   Result:= Result + DupeString('  Mix(S, S);'#13#10, pCalls) +
     '  GConn.ExecSQL(S);'#13#10 +
     'end;'#13#10#13#10 +

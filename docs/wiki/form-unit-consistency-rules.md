@@ -14,8 +14,18 @@ They run in `lint <file.pas>` (the sibling `.dfm` with the same base name is rea
 | `self-free-in-event-handler` | see below | a form frees itself (Free, Destroy, DisposeOf, FreeAndNil) in one of its own event handlers |
 | `form-autocreate-and-manual` | see below | the `.dpr` creates a form with `Application.CreateForm` and the code assigns `TForm.Create(...)` to the same global variable |
 | `form-access-before-create` | see below | the constructor, AfterConstruction or OnCreate handler of an auto-created module reads the global variable of a module the `.dpr` creates later |
+| `form-unit-not-marked` | on (hint), 2.9 | the `.dpr` lists the unit of a form, frame or data module without `{OrderForm}` behind the file name, or the `.dproj` lists it without its `Form` element. Programs only, no packages |
+| `form-mark-without-form-file` | on (hint), 2.9 | the `.dpr`, `.dpk` or `.dproj` marks a unit as the unit of a form, and no form file stands beside it |
 | `foreign-form-control-access` | on since 1.52 | code reaches a control of another unit's form through its global variable (`Form2.Edit1.Text`) |
 | `unit-missing-from-uses` (form file side) | on (host rule) | a `.dfm` property points at a component of another module (`DataSet = dmMain.qryItems`) whose unit is not in the uses clause |
+
+## Form marks of a program file
+
+The IDE writes the name of a form twice: in braces behind the file name in the `.dpr`, and as a `Form` element in the `.dproj`. A merge or an edit by hand loses a mark, or keeps it when the form is gone, and the compiler says nothing. Both rules read the program file, the `.dproj` beside it and the folder of each unit; they need no index and report on the line of the unit, once per unit. A comment that is a sentence, or `{Query: CoClass}` of an automation object, is no mark. A unit that is not found on disk is passed over, and so is a unit that has a form file but does not link it with `{$R *.dfm}`.
+
+```
+drag-lint lint App.dpr --rule form-unit-not-marked,form-mark-without-form-file
+```
 
 ## Examples
 

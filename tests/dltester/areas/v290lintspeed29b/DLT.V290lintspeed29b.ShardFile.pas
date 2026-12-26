@@ -126,8 +126,9 @@ end;
 
 procedure WriteResult(const APath: string; const AResult: TShardResult);
 begin
-  var Writer: TShardWriter:= TShardWriter.Create(APath, AResult.SaidFrom);
+  var Writer: TShardWriter:= TShardWriter.Create(APath);
   try
+    for var Item: TShardFile in AResult.Phases do Writer.AddPhase(Item);
     for var Item: TShardFile in AResult.Files do Writer.Add(Item);
     for var Item: TShardFile in AResult.Docs do Writer.AddDoc(Item);
     Writer.Finish(AResult.Totals);
@@ -144,6 +145,7 @@ begin
     var Want: TShardResult:= Fields.Fill<TShardResult>;
     Want.Totals.Files:= ELEMENTS; { the writer counts them }
     Want.Totals.Docs := ELEMENTS;
+    Want.Totals.Phases:= ELEMENTS;
     WriteResult(TPath.Combine(Dir, 'r.bin'), Want);
     var Got: TShardResult:= ReadShardResult(TPath.Combine(Dir, 'r.bin'));
     Assert.IsTrue(Fields.Count > MIN_FIELDS, 'filled fields: ' + IntToStr(Fields.Count));

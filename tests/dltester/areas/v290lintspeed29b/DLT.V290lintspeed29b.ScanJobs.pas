@@ -29,6 +29,7 @@ type
     procedure EndedParent;
     procedure StandDown;
     procedure HowMany;
+    procedure OtherProject;
   public
     /// <summary>Indexes the units and does all runs.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -69,10 +70,64 @@ const
   END_WAIT_MS   = 15000;
   POLL_MS       = 50;
   EXIT_ERROR    = 2;
+  PROJECT_RULE  = 'unused-public-symbol';
+  TAINT_RULE    = 'taint-command-injection';
   GONE          = 6; { this unit is deleted after indexing }
   LOCKED        = 5; { this unit is locked for one check }
   DOC_ROUTINES  = 100; { three parts of doc-drift }
-  IDS: array[0..24] of string = (
+  { taint comes from the parameters of the program; this unit gives findings of both project-wide passes }
+  RUN_UNIT = '''
+    unit uRun;
+
+    interface
+
+    procedure RunIt;
+    procedure NobodyCallsIt;
+
+    implementation
+
+    uses System.SysUtils, Winapi.Windows;
+
+    procedure Start(const ALine: string);
+    begin
+      WinExec(PAnsiChar(AnsiString(ALine)), 1);
+    end;
+
+    procedure RunIt;
+    begin
+      Start(ParamStr(1));
+    end;
+
+    procedure NobodyCallsIt;
+    begin
+      RunIt;
+    end;
+
+    end.
+    ''';
+  VERY_SLOW_MS  = '40000';
+  QUICK_END_MS  = 25000; { less than one piece of work takes then }
+  COMMON_UNIT = '''
+    unit Common;
+
+    interface
+
+    procedure UsedByB;
+    procedure UsedByNone;
+
+    implementation
+
+    procedure UsedByB;
+    begin
+    end;
+
+    procedure UsedByNone;
+    begin
+    end;
+
+    end.
+    ''';
+  IDS: array[0..30] of string = (
     'S text: the same bytes',
     'S JSON: the same bytes',
     'S SARIF: the same bytes',
@@ -97,7 +152,13 @@ const
     'E a stand-down ends the scan early and the report says that it is partial',
     'S a file that cannot be read: the same bytes and the same notes',
     'D doc-drift in the scan processes: the same bytes',
-    'D the scan processes did doc-drift, in more than one part');
+    'D the scan processes did doc-drift, in more than one part',
+    'P project-rules in a scan process: the same bytes',
+    'P taint in a scan process: the same bytes',
+    'P a project rule that raises: the same bytes and the same skipped rule',
+    'P a pass that fails in its scan process is done by the run itself: the same bytes',
+    'P a stand-down does not wait for a project-wide pass',
+    'P the index of another project is asked in a scan process: the same bytes and the same note');
 
 function UnitText(ANumber: Integer): string;
 begin
@@ -187,6 +248,20 @@ begin
   end;
   Same(IDS[23], ['--json', '--rule', 'doc-param-not-in-signature,doc-drift'], 'AGone');
   FRec.Add(IDS[24], ContainsText(Lint(['--rule', 'doc-param-not-in-signature,doc-drift', '--jobs', JOBS, '--timings']).StdErr, 'doc-drift, done in the scan processes'), '');
+  Same(IDS[25], ['--json', '--rule', PROJECT_RULE], 'NobodyCallsIt');
+  Same(IDS[26], ['--json', '--rule', TAINT_RULE], TAINT_RULE);
+  SetEnvironmentVariable(ENV_RULE, PROJECT_RULE);
+  try
+    Same(IDS[27], ['--json'], 'uPart3', PROJECT_RULE);
+  finally
+    SetEnvironmentVariable(ENV_RULE, nil);
+  end;
+  SetEnvironmentVariable(ENV_FAULT, 'phase/1');
+  try
+    Same(IDS[28], ['--json'], TAINT_RULE);
+  finally
+    SetEnvironmentVariable(ENV_FAULT, nil);
+  end;
   Lint(['--rule', 'empty-except', '--write-baseline', FFx.P('base.json')]);
   Same(IDS[6], ['--json', '--baseline', FFx.P('base.json')], 'uPart3');
 
@@ -291,7 +366,24 @@ begin
     while Run.Running and (Run.ElapsedMs < START_WAIT_MS) and (Length(ChildrenOf(Run.ProcessId, False)) < StrToInt(JOBS)) do Sleep(POLL_MS);
     var Asked: TDLProcResult:= TT3.Go(FFx, ['shutdown', '--db', FDb, '--wait', '30'], True);
     Run.WaitOrKill(START_WAIT_MS);
-    FRec.Add(IDS[21], TRegEx.IsMatch(Run.StdErrSoFar, 'stand-down after [0-6] of 7 file\(s\) -- PARTIAL'), Asked.Both + #10 + Run.StdErrSoFar);
+    FRec.Add(IDS[21], TRegEx.IsMatch(Run.StdErrSoFar, 'stand-down after [0-7] of 8 file\(s\) -- PARTIAL'), Asked.Both + #10 + Run.StdErrSoFar);
+  finally
+    SetEnvironmentVariable(ENV_DELAY, nil);
+    Run.Free;
+  end;
+
+  { two processes, two passes: neither has a file }
+  SetEnvironmentVariable(ENV_DELAY, VERY_SLOW_MS);
+  Run:= nil;
+  try
+    Run:= TDLAsyncProcess.Start(TT3.HermeticExe, ['lint-all', '--db', FDb, '--library-db', 'none', '--no-reindex', '--jobs', '2'], FFx.Work);
+    SetEnvironmentVariable(ENV_DELAY, nil);
+    while Run.Running and (Run.ElapsedMs < START_WAIT_MS) and (Length(ChildrenOf(Run.ProcessId, False)) < 2) do Sleep(POLL_MS);
+    var From: Int64:= Run.ElapsedMs;
+    var Asked: TDLProcResult:= TT3.Go(FFx, ['shutdown', '--db', FDb, '--wait', '60'], True);
+    Run.WaitOrKill(START_WAIT_MS);
+    var Took: Int64:= Run.ElapsedMs - From;
+    FRec.Add(IDS[29], (Took < QUICK_END_MS) and TRegEx.IsMatch(Run.StdErrSoFar, 'stand-down after 0 of 8 file\(s\) -- PARTIAL'), Format('%d ms'#10'%s'#10'%s', [Took, Asked.Both, Run.StdErrSoFar]));
   finally
     SetEnvironmentVariable(ENV_DELAY, nil);
     Run.Free;
@@ -328,6 +420,28 @@ begin
   FRec.Add(IDS[19], ContainsText(Fix.StdErr, 'one process scans (a run with --fix)') and not ContainsText(Fix.StdErr, 'scan processes'), Fix.Both);
 end;
 
+{ Two programs share a unit; one of its routines is used by the other program only. }
+procedure TDLTV290lintspeed29bScanJobsTest.OtherProject;
+begin
+  FFx.Put('two\lib\Common.pas', COMMON_UNIT);
+  for var App: string in TArray<string>.Create('AppA', 'AppB') do
+  begin
+    var Name: string:= 'two\' + App + '\' + App;
+    FFx.Put(Name + '.dpr', Format('program %s;'#10#10'uses Common in ''..\lib\Common.pas'';'#10#10'begin'#10'%s'#10'end.'#10, [App, if App = 'AppB' then '  UsedByB;' else '']));
+    FFx.Put(Name + '.dproj', Format('<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>%s.dpr</MainSource></PropertyGroup>'
+      + '<ItemGroup><DCCReference Include="..\lib\Common.pas"/></ItemGroup></Project>', [App]));
+    var Index: TDLProcResult:= TT3.Go(FFx, ['index', '--project', FFx.P(Name + '.dproj'), '--db', FFx.P('two\' + App + '.sqlite')], True);
+    Assert.AreEqual(0, Index.ExitCode, 'index ' + App + ' ' + Index.Both);
+  end;
+  var Whole: string:= FDb;
+  FDb:= FFx.P('two\AppA.sqlite');
+  try
+    Same(IDS[30], ['--json', '--rule', PROJECT_RULE, '--shared-db', FFx.P('two\AppB.sqlite')], 'UsedByNone', 'shared units were also judged by 1 other index: appb (used there: 1)');
+  finally
+    FDb:= Whole;
+  end;
+end;
+
 procedure TDLTV290lintspeed29bScanJobsTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -335,11 +449,13 @@ begin
   FDb := FFx.P('parts.sqlite');
   for var I: Integer:= 1 to UNITS do FFx.Put(Format('src\uPart%d.pas', [I]), UnitText(I));
   FFx.Put('src\uDocs.pas', DocsText);
+  FFx.Put('src\uRun.pas', RUN_UNIT);
   FFx.Put('all.json', '{"enabled":["review-marker-unused","review-marker-stale","magic-literal","multiple-statements-per-line","commented-out-code"]}');
   var Index: TDLProcResult:= TT3.Go(FFx, ['index', FFx.P('src'), '--db', FDb], True);
   Assert.AreEqual(0, Index.ExitCode, 'index ' + Index.Both);
   TFile.Delete(FFx.P(Format('src\uPart%d.pas', [GONE])));
   SameReports;
+  OtherProject;
   FailedRuns;
   EndedParent;
   StandDown;

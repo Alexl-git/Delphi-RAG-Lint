@@ -659,6 +659,7 @@ end;
 procedure TOrmReader.AddProperty(const pProperty: TFrOrmProperty; const pSide: TOrmSide);
 var
   VColumn: TFrNewColumn;
+  VStored: TFrRepoColumn;
   VField, VBlocked, VOther: string;
 begin
   VField := UpperCase(pProperty.Name);
@@ -666,6 +667,13 @@ begin
     if SameText(OrmIdentifier(VOther), pProperty.Name) then
     begin
       Note(Format('not a column: %s.%s is a calculated or lookup field of the repository', [FTableName, pProperty.Name]));
+      Exit;
+    end;
+  for VStored in FTable.Columns do
+    if SameText(VStored.Name, VField) then // a unit of 2.8: the property MODIFIED of a column whose property is MODIFIED_2 since 2.9
+    begin
+      Note(Format('not a new column: %s.%s is the column %s, whose property has another name now; run repo update-orm', [FTableName,
+        pProperty.Name, VStored.Name]));
       Exit;
     end;
   if (not pProperty.Writable) or pProperty.NotStored then

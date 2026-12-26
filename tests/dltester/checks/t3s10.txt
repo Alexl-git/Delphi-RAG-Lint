@@ -157,6 +157,7 @@
 	.fires MemCount.pas:28 memory-op-count-exceeds-buffer
 	.fires MemCount.pas:30 memory-op-count-exceeds-buffer
 	.fires MemCount.pas:31 memory-op-count-exceeds-buffer
+	.fires MemCount.pas:60 memory-op-count-exceeds-buffer
 	.fires SqlAdd.pas:31 sql-add-without-clear
 	.memory-op-count-exceeds-buffer fires in a plain lint-all (ON by default)
 	.memory-op-count-exceeds-buffer has firing controls

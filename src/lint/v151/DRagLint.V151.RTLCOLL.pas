@@ -118,12 +118,11 @@ implementation
 uses
   System.IOUtils
   , DRagLint.Core.TextBlocks
+  , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V210.BugShape.Support
+  , DRagLint.V290.TickCount
   , DRagLint.V151.RTLCOLL.Support  // dl:ok uses-global-census@2049 -- REVIEWED 2026-11-14 v151 INT: a frame lane unit reads only the rule-id consts of its own Support unit; the census is the intended shape
   ;
-
-const
-  { In-place expansion: the elapsed-time check emits under the existing platform rule. }
-  HOST_NOW_ELAPSED = 'gettickcount-wraparound';
 
 procedure AddHits(var AList: TArray<TLintFinding>; const ACtx: TV151FileCtx; const AMasked: string;
   const AHits: TArray<TRtlCollHit>; const AId, ASeverity: string);
@@ -142,6 +141,20 @@ begin
   end;
 end;
 
+{ The GetTickCount shapes of one unit. }
+function CheckTicks(const ACtx: TV151FileCtx): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
+  if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
+  var LUnit: TBugShapeUnit:= TBugShapeUnit.Create(ACtx, LParsed.Src, LParsed.Tree.RootNode);
+  try
+    Result:= CheckTickCount(LUnit);
+  finally
+    LUnit.Free;
+  end;
+end;
+
 class procedure TV151RTLCOLLRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_DICT_GET, 'bug-patterns', 'warning', 'Dictionary read with no key check -- raises when the key is missing'));
@@ -150,7 +163,9 @@ begin
   ADecls.Add(V151Rule(RULE_NULL_COMPARE, 'bug-patterns', 'hint', 'Variant compared with Null using = or <> instead of VarIsNull', False));
   ADecls.Add(V151Rule(RULE_REG_HKLM, 'platform', 'info', 'Registry write below HKEY_LOCAL_MACHINE'));
   ADecls.Add(V151Rule(RULE_RANDOM, 'security', 'info', 'Random is used but the project never calls Randomize'));
-  ADecls.Add(V151Host(HOST_NOW_ELAPSED));
+  { 2.9 W43: was a query rule that reported every reading; the shapes are in DRagLint.V290.TickCount }
+  ADecls.Add(V151Rule(RULE_TICK_WRAP, 'platform', 'warning', 'GetTickCount starts again at zero after 49.7 days: two readings compared, a deadline ' +
+    'computed by addition, a reading in a 64-bit variable, or a difference where overflow checks are on. Also elapsed time measured with Now', False));
 end;
 
 class function TV151RTLCOLLRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -169,8 +184,11 @@ begin
     AddHits(Result, ACtx, Masked, FindNullCompare(Masked), RULE_NULL_COMPARE, 'hint');
   if ACtx.Wants(RULE_REG_HKLM) then
     AddHits(Result, ACtx, Masked, FindRegistryHklmWrite(Masked), RULE_REG_HKLM, 'info');
-  if ACtx.Wants(HOST_NOW_ELAPSED) then
-    AddHits(Result, ACtx, Masked, FindNowForElapsedTime(Masked), HOST_NOW_ELAPSED, 'warning');
+  if ACtx.Wants(RULE_TICK_WRAP) then
+  begin
+    AddHits(Result, ACtx, Masked, FindNowForElapsedTime(Masked), RULE_TICK_WRAP, 'warning');
+    Result:= Result + CheckTicks(ACtx);
+  end;
 end;
 
 class function TV151RTLCOLLRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@7b75 -- REVIEWED 2026-11-14 v151 INT: fixed TV151 frame hook signature; this lane has no rule on that hook

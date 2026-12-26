@@ -2179,6 +2179,80 @@ finalization
 end.
 ```
 
+## form-mark-without-form-file
+
+Program, package or .dproj marks a unit as the unit of a form, but there is no form file beside it
+
+The project says that the unit has a form, and there is no form file. Either the form was removed and the mark stayed, or the form file is missing from the source control.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Orders in 'Orders.pas' {OrderForm};
+
+begin
+  ExitCode := OrderCount;
+end.
+```
+
+```pascal
+unit Orders;
+
+interface
+
+function OrderCount: Integer;
+
+implementation
+
+function OrderCount: Integer;
+begin
+  Result := 0;
+end;
+
+end.
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Orders in 'Orders.pas';
+
+begin
+  ExitCode := OrderCount;
+end.
+```
+
+```pascal
+unit Orders;
+
+interface
+
+function OrderCount: Integer;
+
+implementation
+
+function OrderCount: Integer;
+begin
+  Result := 0;
+end;
+
+end.
+```
+
+**Delphi 5**
+
+Delphi 5 has no .dproj: only the comment in the .dpr counts. Write the units without their scope: Forms.
+
 ## form-no-ui-path
 
 A form of the program that no menu / click path from the main form reaches (forms-csv walker: unresolved). A form named in a class registry, factory or TFormClass array, looked up by name, declared in popupForms or shown from the .dpr is a possible caller and not reported; a form only a timer / action opens is not this rule. lint-all only
@@ -2370,6 +2444,126 @@ end.
 object AboutForm: TAboutForm
 end
 ```
+
+## form-unit-not-marked
+
+Program lists the unit of a form, frame or data module without the name of the form ({OrderForm}) or, in the .dproj, without its Form element
+
+The project lists the unit of a form as a plain unit. The program still compiles and runs, but the project no longer says that the unit has a form.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Orders in 'Orders.pas';
+
+begin
+  Application.CreateForm(TOrderForm, OrderForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Orders;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TOrderForm = class(TForm)
+  end;
+
+var
+  OrderForm: TOrderForm;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+end
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas"/>
+  </ItemGroup>
+</Project>
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Orders in 'Orders.pas' {OrderForm};
+
+begin
+  Application.CreateForm(TOrderForm, OrderForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Orders;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TOrderForm = class(TForm)
+  end;
+
+var
+  OrderForm: TOrderForm;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+end
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas">
+      <Form>OrderForm</Form>
+    </DCCReference>
+  </ItemGroup>
+</Project>
+```
+
+**Delphi 5**
+
+Delphi 5 has no .dproj: only the comment in the .dpr counts. Write the units without their scope: Forms.
 
 ## global-only-uses-edge
 
@@ -3385,22 +3579,84 @@ end;
 
 A ParamByName accessor of another kind than the column the SQL binds the parameter to, or one that truncates the value it is given
 
-The parameter is set with an accessor of another type than the column. The value is converted, cut off or rejected by the database.
+The column is a date and the parameter gets text. The text is converted with the date format of the server or the driver, so 03/04 becomes another day, or the statement fails. The rule needs a field repository with the columns of the database.
 
 Default: OFF, warning.
 
 **Wrong**
 
+```pascal
+unit Orders.Shipping;
+
+interface
+
+uses
+  FireDAC.Stan.Param, FireDAC.Comp.Client;
+
+procedure SetShipped(AConnection: TFDConnection; AOrderId: Integer; const ADay: string);
+
+implementation
+
+procedure SetShipped(AConnection: TFDConnection; AOrderId: Integer; const ADay: string);
+var
+  Query: TFDQuery;
+begin
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := AConnection;
+    Query.SQL.Text := 'UPDATE ORDERS SET SHIPPED = :SHIPPED WHERE ID = :ID';
+    Query.ParamByName('SHIPPED').AsString := ADay;
+    Query.ParamByName('ID').AsInteger := AOrderId;
+    Query.ExecSQL;
+  finally
+    Query.Free;
+  end;
+end;
+
+end.
+```
+
 ```text
-  Query.SQL.Text := 'UPDATE ORDERS SET TOTAL = :TOTAL';   // TOTAL NUMERIC(12,2)
-  Query.ParamByName('TOTAL').AsInteger := Trunc(Total);
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIPPED, FIELD_KIND=1, FIELD_TYPE=12
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=8
 ```
 
 **Right**
 
+```pascal
+unit Orders.Shipping;
+
+interface
+
+uses
+  FireDAC.Stan.Param, FireDAC.Comp.Client;
+
+procedure SetShipped(AConnection: TFDConnection; AOrderId: Integer; ADay: TDate);
+
+implementation
+
+procedure SetShipped(AConnection: TFDConnection; AOrderId: Integer; ADay: TDate);
+var
+  Query: TFDQuery;
+begin
+  Query := TFDQuery.Create(nil);
+  try
+    Query.Connection := AConnection;
+    Query.SQL.Text := 'UPDATE ORDERS SET SHIPPED = :SHIPPED WHERE ID = :ID';
+    Query.ParamByName('SHIPPED').AsDate := ADay;
+    Query.ParamByName('ID').AsInteger := AOrderId;
+    Query.ExecSQL;
+  finally
+    Query.Free;
+  end;
+end;
+
+end.
+```
+
 ```text
-  Query.SQL.Text := 'UPDATE ORDERS SET TOTAL = :TOTAL';
-  Query.ParamByName('TOTAL').AsCurrency := Total;
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=SHIPPED, FIELD_KIND=1, FIELD_TYPE=12
+DL_FIELDS_INFO: TABLE_NAME=ORDERS, FIELD_NAME=ID, FIELD_KIND=1, FIELD_TYPE=8
 ```
 
 ## parameter-type-too-wide

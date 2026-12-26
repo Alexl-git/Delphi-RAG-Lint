@@ -304,6 +304,7 @@ uses
   , DRagLint.V290.SilentShapes
   , DRagLint.V290.LocalRules
   , DRagLint.V290.OtherShapes
+  , DRagLint.V290.DprForms
   , DRagLint.V230.LabelFocus
   , DRagLint.V270.PathRules
   , DRagLint.V290.NewaRules
@@ -517,6 +518,7 @@ begin
     Lane('PROOF29',  TV290ProofRules.Catalog, TV290ProofRules.CheckFile, NoFileCheck, NoBytesCheck, TV290ProofRules.CheckProject),
     // 2.9 W3-2: more shapes for double-free and needless-exit; no rule of its own.
     Lane('OTHER29', TV290OtherShapes.Catalog, TV290OtherShapes.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
+    Lane('DPRFORM29', TV290DprForms.Catalog, TV290DprForms.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     // 2.3 LABELFOCUS23: label-accelerator-without-focuscontrol (form file only).
     Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
     // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait; 2.8: main-thread-deadlock and

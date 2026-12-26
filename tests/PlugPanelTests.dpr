@@ -167,6 +167,13 @@ begin
     R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
     Check('cache: a new mtime reloads the baseline', (Length(R.Kept) = 1) and (R.State = nfsApplied),
       Format('kept %d', [Length(R.Kept)]));
+    { 2.9 LINTSPEED29-B: a source file saved as ANSI, with an umlaut, is no error }
+    TFile.WriteAllBytes(Src, BytesOf('line ') + [$FC, 13, 10]);
+    TBaseline.Write(Base, [Finding]);
+    TFile.SetLastWriteTime(Base, Stamp + 2);
+    R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
+    Check('an ANSI source with an umlaut: baselined row dropped', (Length(R.Kept) = 0) and (R.State = nfsApplied),
+      Format('kept %d', [Length(R.Kept)]));
   finally
     TDirectory.Delete(Dir, True);
   end;

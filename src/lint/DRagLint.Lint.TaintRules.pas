@@ -5039,12 +5039,18 @@ begin
   end;
 end;
 
-{ 2.9: the user types or picks the WHOLE statement (a memo, an edit, the command line, the console) and no line on the way
-  joins it with other text: a tool that runs SQL. Injection needs a statement the program writes and a value put into it. }
+{ 2.9: the user types the WHOLE statement into a memo and no line on the way joins it with other text: a tool that
+  runs SQL. An edit box holds a name, a number, a filter: it stays reported. The command line and ReadLn are no such place: a script, a shortcut or a file can fill them, and a program
+  that runs such text as SQL is what the rule is for. }
 function TTaintWalker.UserWritesStatement(const AHit: THit; const X: TSymbol; const ARow: TDataFlowRow): Boolean;
 const
   STATEMENT_LINES = 8;
-  JOINS = '\+|\bFormat(?:UTF8String)?\s*\(|\bStringReplace\s*\(|\.Replace\s*\(|\bConcat\s*\(';
+  JOINS = '\+|\b(?:Format(?:UTF8String)?|(?:Ansi)?(?:StringReplace|ReplaceStr|ReplaceText)|StuffString|Insert|Concat)\s*\(|' +
+    '\.\s*(?:Replace|Append\w*|Insert|Join|Format)\s*\(';
+  { a macro is put into a statement, SQL[2] is one line of it: never the whole }
+  PART_SINKS: array[0..5] of string = ('AsRaw', 'Value', 'AsString', 'AsIdentifier', 'SQL', 'Strings');
+  STATEMENT_CONTROLS = 'memo|rich|syn';
+  SQL_WRITES = '\bSQL\s*\.\s*(?:(?:Add|Append|Insert|AddStrings)\s*\(|Text\s*:=|Strings\s*\[)';
 
   function JoinsAt(const ALines: TArray<string>; ALine: Integer): Boolean;
   begin
@@ -5060,17 +5066,24 @@ const
   end;
 
 begin
-  if not (EndsText('.Lines', AHit.SrcName) or EndsText('.' + WEAK_TEXT_LEAF, AHit.SrcName) or MatchText(LastSeg(AHit.SrcName), ['ParamStr', 'ReadLn'])) then Exit(False);
+  if not (EndsText('.Lines', AHit.SrcName) or EndsText('.' + WEAK_TEXT_LEAF, AHit.SrcName)) then Exit(False);
+  if MatchText(SinkName(ARow), PART_SINKS) then Exit(False);
+  if not EndsText('.Lines', AHit.SrcName) then
+  begin
+    { the control is named by its type where that is known: TMemo.Text }
+    var LControl: string:= LastSeg(Copy(AHit.SrcName, 1, Length(AHit.SrcName) - Length(WEAK_TEXT_LEAF) - 1));
+    if not (SameText(LControl, 'Lines') or TRegEx.IsMatch(LControl, STATEMENT_CONTROLS, [roIgnoreCase])) then Exit(False);
+  end;
   if JoinsAt(LinesOf(STORE_PROJECT, ARow.FileId), ARow.DstLine) then Exit(False);
   for var LStep: TLintLocation in AHit.Path do
     if TFile.Exists(LStep.FilePath) and JoinsAt(TSourceFile.ReadAllLines(LStep.FilePath, TEncoding.ANSI), LStep.Line) then Exit(False);
-  { SQL.Add('SELECT ..'); SQL.Add(Edit.Text): the statement is joined line by line }
+  { SQL.Add(Head); SQL.Add(Edit.Text): the statement is joined line by line, so only the one write of a routine is whole }
   Result:= True;
   if MatchText(SinkName(ARow), ['Add', 'Append', 'Insert', 'AddStrings']) and (X.ImplStartLine > 0) then
   begin
     var LLines: TArray<string>:= LinesOf(STORE_PROJECT, X.FileId);
-    Result:= not TRegEx.IsMatch(string.Join(#10, Copy(LLines, X.ImplStartLine - 1, X.ImplEndLine - X.ImplStartLine + 1)),
-      '\bSQL\s*\.\s*(?:Add|Append|Text\s*:=)\s*\(?\s*''', [roIgnoreCase]);
+    var LBody: string:= string.Join(#10, Copy(LLines, X.ImplStartLine - 1, X.ImplEndLine - X.ImplStartLine + 1));
+    Result:= (TRegEx.Matches(LBody, SQL_WRITES, [roIgnoreCase]).Count <= 1) and not TRegEx.IsMatch(LBody, '\bwith\b[^;]*\bSQL\b', [roIgnoreCase]);
   end;
 end;
 

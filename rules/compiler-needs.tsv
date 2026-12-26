@@ -285,9 +285,11 @@ form-access-before-create	0	any
 form-autocreate-and-manual	0	any
 form-field-type-mismatch	0	any
 form-field-without-object	0	any
+form-mark-without-form-file	0	any
 form-no-ui-path	0	any
 form-object-without-field	0	any
 form-resource-missing	0	any
+form-unit-not-marked	0	any
 format-argument-count	0	any
 format-specifier-invalid	0	any
 format-specifier-type-mismatch	0	any
@@ -305,7 +307,9 @@ function-result-ignored	0	any
 function-result-never-used	0	any
 function-result-not-set	0	any
 getlasterror-after-other-call	0	any
-gettickcount-wraparound	22	text	use GetTickCount64 for elapsed-time calculations	subtract the two values as Cardinal with overflow checks off ({$Q-}), never compare them
+gettickcount-wraparound	22	text	/, or use GetTickCount64( for both)?	 with overflow checks off ({$Q-})
+gettickcount-wraparound	22	text	Use GetTickCount64 for every reading	Keep every reading in a Cardinal variable
+gettickcount-wraparound	22	text	Use GetTickCount64, or switch	Switch
 global-form-variable	0	any
 global-formatsettings-modified	15	text	Keep a local TFormatSettings (TFormatSettings.Create / TFormatSettings.Invariant) and pass it to the conversion instead	Set it once at start-up, or keep the old value and restore it in a finally
 global-formatsettings-modified	15	text	The process-wide FormatSettings (or one of the deprecated global format variables)	A process-wide format variable

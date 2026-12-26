@@ -320,7 +320,7 @@ end;
 
 ## gettickcount-wraparound
 
-GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calculations.
+GetTickCount starts again at zero after 49.7 days: two readings compared, a deadline computed by addition, a reading in a 64-bit variable, or a difference where overflow checks are on. Also elapsed time measured with Now
 
 GetTickCount starts again at zero after 49.7 days. A deadline computed with it then expires at once or never, on the server that has run longest.
 
@@ -331,7 +331,7 @@ Default: OFF, warning. The code uses `Winapi.Windows`.
 ```pascal
 function TimedOut(AStart, ATimeoutMs: Cardinal): Boolean;
 begin
-  Result := GetTickCount - AStart > ATimeoutMs;
+  Result := GetTickCount > AStart + ATimeoutMs;
 end;
 ```
 
@@ -346,7 +346,7 @@ end;
 
 **Delphi 5**
 
-GetTickCount64 came with Delphi XE and needs Windows Vista. In Delphi 5 keep both values in Cardinal and compare the difference, never two absolute times.
+GetTickCount64 came with Delphi XE and needs Windows Vista. In Delphi 5 keep both values in Cardinal and compare the difference, never two absolute times. The difference needs overflow checks off ({$Q-}): with them on it raises EIntOverflow after the restart, and the rule then reports it.
 
 ## inline-assembly
 

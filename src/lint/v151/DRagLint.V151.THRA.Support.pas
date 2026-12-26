@@ -555,6 +555,8 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
 /// <summary>A thread member used after Start although FreeOnTerminate is True.</summary>
 /// <param name="AScan">Scan of the file.</param>
 /// <param name="APath">File path.</param>
+/// <param name="AWaitIsReported">True when freeonterminate-then-wait runs too: a statement X.WaitFor, X.Free or X.DisposeOf is left to
+/// it, and with it the accesses that follow.</param>
 /// <param name="AOut">Findings are appended.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -568,7 +570,7 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure ThrCheckUseAfterFreeOnTerminate(const AScan: TThrScan; const APath: string; const AOut: TList<TLintFinding>);
+procedure ThrCheckUseAfterFreeOnTerminate(const AScan: TThrScan; const APath: string; AWaitIsReported: Boolean; const AOut: TList<TLintFinding>);
 
 /// <summary>threadvar declarations of a managed type.</summary>
 /// <param name="AScan">Scan of the file.</param>
@@ -634,6 +636,7 @@ uses
   DRagLint.Core.TextBlocks
   , System.Character
   , System.IOUtils
+  , System.StrUtils
   ;
 
 const
@@ -1739,7 +1742,7 @@ end;
 
 { Rule: thread-use-after-free-on-terminate --------------------------------- }
 
-procedure ThrCheckUseAfterFreeOnTerminate(const AScan: TThrScan; const APath: string; const AOut: TList<TLintFinding>);  // dl:ok deep-nesting@b70a -- REVIEWED 2026-11-13 v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
+procedure ThrCheckUseAfterFreeOnTerminate(const AScan: TThrScan; const APath: string; AWaitIsReported: Boolean; const AOut: TList<TLintFinding>);  // dl:ok deep-nesting@6ee5 -- REVIEWED 2026-12-26 W43, same depth as before: single-pass token scanner; the branches are the grammar of the construct
 var
   Idx, K, M, Q: Integer;
   R: TThrRoutine;
@@ -1758,6 +1761,26 @@ var
       else if (T = 'else') and ((Depth < 0) or ((Depth = 0) and (AScan.L(I - 1) = 'true'))) then Exit(True);
     end;
     Result:= False;
+  end;
+
+  { 2.9 W43: AAt is the X of a whole statement X.WaitFor, X.Free or X.DisposeOf }
+  function IsWaitStatement(AAt: Integer): Boolean;
+  const
+    PAST_MEMBER = 3;  { X, the dot and the member }
+  begin
+    var Next: Integer:= AAt + PAST_MEMBER;
+    if (AScan.L(Next) = '(') and (AScan.L(Next + 1) = ')') then Inc(Next, 2);
+    Result:= MatchStr(AScan.L(AAt + 2), ['waitfor', 'free', 'disposeof'])
+      and MatchStr(AScan.L(AAt - 1), [';', 'begin', 'then', 'else', 'do', 'try', 'finally', 'except', 'repeat'])
+      and MatchStr(AScan.L(Next), [';', 'end', 'else', 'finally', 'except', 'until']);
+  end;
+
+  procedure ReportAccess(AAt: Integer);
+  begin
+    if AWaitIsReported and IsWaitStatement(AAt) then Exit;
+    AOut.Add(ThrFinding(AScan, 'thread-use-after-free-on-terminate', APath, AAt, AAt + 2, 'warning',
+      Format('%s has FreeOnTerminate = True and was already started: it can free itself at any moment, so this access to %s may touch a freed object.',
+        [AScan.Tok(AAt).Text, AScan.Tok(AAt + 2).Text])));
   end;
 
 begin
@@ -1785,9 +1808,7 @@ begin
             { 2.8 PREC28-B: T.Start and T.Resume in the two branches of an IFDEF start the thread once }
             if (AScan.L(Q + 1) = '.') and (AScan.L(Q + 2) <> 'start') and (AScan.L(Q + 2) <> 'resume') then
             begin
-              AOut.Add(ThrFinding(AScan, 'thread-use-after-free-on-terminate', APath, Q, Q + 2, 'warning',
-                Format('%s has FreeOnTerminate = True and was already started: it can free itself at any moment, so this access to %s may touch a freed object.',
-                  [AScan.Tok(Q).Text, AScan.Tok(Q + 2).Text])));
+              ReportAccess(Q);
               Fired:= True;
             end;
           end;

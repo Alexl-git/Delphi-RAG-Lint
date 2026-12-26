@@ -2265,7 +2265,7 @@ end;
   save routine of a domain is never taken for the timestamp routine of another column }
 function SaveRegionBindRoutine(const pText, pColumn: string): string;
 begin
-  var M: TMatch:= TRegEx.Match(pText, '(?mi)^\s*(?!Set1Byte\(|SetBytes\()([A-Za-z_]\w*)\(\w+\.Params\[\d+\],\s*\w+\.' +
+  var M: TMatch:= TRegEx.Match(pText, '(?mi)^\s*(?!Set1Byte\(|SetBytes\()([A-Za-z_]\w*)\(\w+\.Params\[\d+\],\s*\w+\.&?' +
     TRegEx.Escape(pColumn) + '(?:_Stored)?\);');
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
@@ -2274,7 +2274,7 @@ end;
   generator writes itself (X_DEFAULT too), and for fX:= X, the copy of region 4 inside the with block of an older unit }
 function ResetRegionRoutine(const pText, pColumn: string): string;
 begin
-  var M: TMatch:= TRegEx.Match(pText, '(?mi)^\s*f' + TRegEx.Escape(pColumn) +
+  var M: TMatch:= TRegEx.Match(pText, '(?mi)^\s*&?f' + TRegEx.Escape(pColumn) +
     '\s*:=\s*(?!(?:nil|True|False|Value|NullSQLTimeStamp|NullSQLTimeStampOffset|NullBcd|' + TRegEx.Escape(pColumn) + '(?:_DEFAULT)?)\s*;)([A-Za-z_]\w*)\s*;');
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
@@ -2908,15 +2908,17 @@ const
   end;
 
 begin
+  { once for all columns: a wide table has hundreds of them, its unit a megabyte }
+  var Code: string:= CodeOnly(pOld);
   for var Field: TOrmField in FFieldList do
   begin
     if Field.ISENUM then
       Continue;
     var Name: string:= Field.GetCurrentFieldName;
     if not Field.BindKnown and not HasColumn(Name + STORED_SUFFIX) and
-      TRegEx.IsMatch(CodeOnly(pOld), '(?i)\b' + TRegEx.Escape(Name + STORED_SUFFIX) + '\b') then
+      TRegEx.IsMatch(Code, '(?i)\b' + TRegEx.Escape(Name + STORED_SUFFIX) + '\b') then
     begin
-      var M: TMatch:= TRegEx.Match(CodeOnly(pOld), '(?i)\bproperty\s+' + TRegEx.Escape(Name) + '\s*:\s*([\w.]+)');
+      var M: TMatch:= TRegEx.Match(Code, '(?i)\bproperty\s+' + TRegEx.Escape(Name) + '\s*:\s*([\w.]+)');
       Exit(Format('%scolumn %s is %s through a binding of its domain that is not known, so the rewrite would make it %s again; %s',
         [LEFT_ALONE, Name, if M.Success then M.Groups[1].Value else 'converted', Field.VAR_TYPE,
         Format(DOMAIN_WAY, [DomainOf(Field), 'type=...;read=...;write=...;same=...'])]));

@@ -1,7 +1,6 @@
 ---
 rule: thread-use-after-free-on-terminate
 units: System.Classes, System.SysUtils
-also: freeonterminate-then-wait
 ---
 
 # thread-use-after-free-on-terminate
@@ -11,32 +10,28 @@ A thread with FreeOnTerminate may already be gone when the next line runs. The a
 ## Wrong
 
 ```pascal
-procedure RunAndWait(AWork: TProc);
+function RunJob(AWork: TProc): TThreadID;
 var
   Job: TThread;
 begin
   Job := TThread.CreateAnonymousThread(AWork);
   Job.FreeOnTerminate := True;
   Job.Start;
-  Job.WaitFor;
+  Result := Job.ThreadID;
 end;
 ```
 
 ## Right
 
 ```pascal
-procedure RunAndWait(AWork: TProc);
+function RunJob(AWork: TProc): TThreadID;
 var
   Job: TThread;
 begin
   Job := TThread.CreateAnonymousThread(AWork);
-  Job.FreeOnTerminate := False;
-  try
-    Job.Start;
-    Job.WaitFor;
-  finally
-    Job.Free;
-  end;
+  Job.FreeOnTerminate := True;
+  Result := Job.ThreadID;
+  Job.Start;
 end;
 ```
 

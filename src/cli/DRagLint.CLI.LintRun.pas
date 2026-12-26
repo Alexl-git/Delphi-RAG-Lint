@@ -249,7 +249,7 @@ uses
   , DRagLint.Lint.ProjectRules
   , DRagLint.Lint.RunPlan { 2.9: the keep answer of a run narrowed by --rule }
   , DRagLint.Lint.PhaseTimer { 2.9: --timings }
-  , DRagLint.CLI.LintJobs { 2.9: --jobs }
+  , DRagLint.CLI.LintJobs { 2.9: --jobs }  // dl:ok uses-global-census@0837 -- REVIEWED 2026-12-26 LINTSPEED29-B: the names of the passes belong to the unit that hands them out; nothing to move
   , DRagLint.Lint.ScanShard
   , DRagLint.Lint.RuleGuard { 2.7: a rule that raises costs only its own findings }
   , DRagLint.Lint.LayersFile { layering-violation: which file, and why it cannot be used }
@@ -7854,6 +7854,140 @@ begin
   end;
 end;
 
+{ The project rules TProjectLintRules.Run computes only when they are named to it, as far as this run keeps them. }
+function ProjectRulesOptIn(const AArgs: TArgs; const ACfg: TLintConfig): TArray<string>;
+begin
+  { Rules gated INSIDE Run rather than filtered after it. A rule earns a place
+    here by being EXPENSIVE enough that running-then-discarding is itself the
+    defect -- global-only-uses-edge is a full refs scan (0.92 s on ORM3
+    client), and the post-hoc config filter downstream would have hidden that
+    cost perfectly: the report stays correct, it just quietly costs a second.
+
+    NOTE the second argument flipped to False on 2026-08-30. This list used to
+    be "the off-by-default expensive rules"; both members are now ON by
+    default (owner's ruling -- every rule on unless it would flood), so the
+    gate's job changed from "opt in" to "let a user's explicit disable still
+    skip the expensive scan". Cost and default state are INDEPENDENT axes, and
+    conflating them is what would put an expensive rule back behind an opt-in
+    nobody sets. }
+  Result:= nil;
+  if ACfg.ShouldKeep('global-only-uses-edge', True) then
+    Result:= Result + ['global-only-uses-edge'];
+  if ACfg.ShouldKeep('uses-global-census', False) then
+    Result:= Result + ['uses-global-census'];
+  { R1. WITHOUT THIS LINE THE RULE IS UNREACHABLE, not merely off: the gate in
+    TProjectLintRules.Run requires OptedIn, this list is the only thing that
+    sets it, and --enable feeds the config filter rather than this array. A
+    rule missing here answers "0 finding(s)" on every run, for every input,
+    and looks exactly like a rule that found nothing. }
+  if ACfg.ShouldKeep('dfm-property-not-declared', {ADefaultDisabled=}False) then
+    Result:= Result + ['dfm-property-not-declared'];
+  for var Dl in DFM_LOAD_RULES do if ACfg.ShouldKeep(Dl, {ADefaultDisabled=}True) then Result:= Result + [Dl];
+  if ACfg.ShouldKeep('dependent-project-not-recompiled', {ADefaultDisabled=}False) then
+    Result:= Result + ['dependent-project-not-recompiled'];
+  { Purity v2 (spec section 14). ADefaultDisabled=True, unlike the four above:
+    these two ship OFF, so the id must be in the config's ENABLED set before
+    the scan runs at all. That makes the catalogue flag and the runtime gate
+    say the same thing -- a bare lint-all never pays for the scan AND never
+    prints a finding -- instead of running it and discarding the output the
+    way a PROJECT_RULES_OFF_BY_DEFAULT entry would.
+    EXCEPT discarded-effect-free-result, ON since 1.20.1 (owner ruling DEC-7,
+    2026-09-28: 3/3 real on ORM3). It still goes through ShouldKeep, now with
+    False, so --disable or a config "disabled" entry keeps turning it off. }
+  if ACfg.ShouldKeep('discarded-effect-free-result', {ADefaultDisabled=}False) then
+    Result:= Result + ['discarded-effect-free-result'];
+  { DEFAULTS167 (1.67): cycle-participant-unit, virtual-never-overridden, rtti-unavailable and data-clump are ON by
+    default (measured precise on the 1.67 corpus: MEASURE-ON + FP-F2); --disable / a config "disabled" entry still skips them. }
+  if ACfg.ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}False) then
+    Result:= Result + ['cycle-participant-unit'];
+  if ACfg.ShouldKeep('query-name-with-effect', {ADefaultDisabled=}True) then
+    Result:= Result + ['query-name-with-effect'];
+  if ACfg.ShouldKeep('assert-with-side-effect', {ADefaultDisabled=}True) then
+    Result:= Result + ['assert-with-side-effect'];
+  for var Bx in LANE_BEFFECT_RULES do   { lane B-EFFECT }
+    if ACfg.ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then Result:= Result + [Bx];
+  if ACfg.ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
+    Result:= Result + ['opaque-to-analysis'];
+  if ACfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8; OFF since 2.8 (PREC28) }
+    Result:= Result + ['virtual-never-overridden'];
+  if ACfg.ShouldKeep('init-order-hazard', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
+    Result:= Result + ['init-order-hazard'];
+  if ACfg.ShouldKeep('cycle-edge-in-include', {ADefaultDisabled=}False) then   { 152c lane INCR }
+    Result:= Result + ['cycle-edge-in-include'];
+  if ACfg.ShouldKeep('finalization-after-dependency', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
+    Result:= Result + ['finalization-after-dependency'];
+  if ACfg.ShouldKeep('heavy-initialization', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
+    Result:= Result + ['heavy-initialization'];
+  if ACfg.ShouldKeep('global-set-in-initialization-never-freed', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
+    Result:= Result + ['global-set-in-initialization-never-freed'];
+  if ACfg.ShouldKeep('datamodule-form-global', {ADefaultDisabled=}False) then   { 1.42 lane ruleset }
+    Result:= Result + ['datamodule-form-global'];
+  if ACfg.ShouldKeep('rtti-unavailable', {ADefaultDisabled=}False) then   { 152b lane RTTI }
+    Result:= Result + ['rtti-unavailable'];
+  if ACfg.ShouldKeep('data-clump', {ADefaultDisabled=}True) then   { v162 Q2RULES G-58; OFF since 1.68 (DEFAULTS168) }
+    Result:= Result + ['data-clump'];
+  if ACfg.ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
+    Result:= Result + ['speculative-generality'];
+  if ACfg.ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}True) then   { 1.46 lane t4; OFF since 2.8 (PREC28) }
+    Result:= Result + ['parameter-type-too-wide'];
+  for var Rt in REF_TYPE_RULES do   { 1.44 lane rulesf1 }
+    if ACfg.ShouldKeep(Rt, RefTypeRuleDefaultOff(Rt)) then Result:= Result + [Rt];
+  if ACfg.ShouldKeep('unused-enum-value', {ADefaultDisabled=}False) then   { B-ENUM; ON since ENUMRULES 2026-10-28 }
+    Result:= Result + ['unused-enum-value'];
+  if ACfg.ShouldKeep('unused-global', {ADefaultDisabled=}False) then   { 1.40 unusedg }
+    Result:= Result + ['unused-global'];
+  if ACfg.ShouldKeep('lookup-source-filtered', {ADefaultDisabled=}True) then   { 1.62 lane LOOKUP-LINT }
+    Result:= Result + ['lookup-source-filtered'];
+  if ACfg.ShouldKeep('read-never-assigned', {ADefaultDisabled=}False) then   { owner request #5b, 1.40 lane flow }
+    Result:= Result + ['read-never-assigned'];
+  Result:= Result + V270OptIn(ACfg);   { 2.7 NEWRULE27-A }
+  { --rule <id> opts <id> in, as it does for lint and lint-project (D4). }
+  if AArgs.Rule <> '' then Result:= Result + [AArgs.Rule];
+  if AArgs.RuleList <> '' then Result:= Result + AArgs.RuleList.Split([',']); { v1511 B16: each listed id, as one }
+end;
+
+{ What TProjectLintRules.Run is to be called with. ARules = its narrowing list ('' = all), AOptIn as ProjectRulesOptIn.
+  False = the run keeps none of its rules. Asked before the scan (--jobs) and at the phase itself. }
+function ProjectRulesWanted(const AArgs: TArgs; const ACfg: TLintConfig; const ANarrow: string; const AKept: TFunc<string, Boolean>;
+  out AOptIn: TArray<string>; out ARules: string): Boolean;
+begin
+  AOptIn:= ProjectRulesOptIn(AArgs, ACfg);
+  { D17: entered only when --rule can be one of its ids, and HANDED the
+    rule so it narrows inside -- the same two halves `lint` uses. }
+  ARules:= LintListedRules(ANarrow, LINT_GATE_PROJECT_RULES);
+  Result:= LintRuleWants(ANarrow, LINT_GATE_PROJECT_RULES);
+  GProjectRulesSkipped:= 0;
+  if Result and (ANarrow = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
+    Result:= ProjectRulesKept(AKept, AOptIn, ARules);
+end;
+
+{ The project-wide rules of a lint-all; AOptIn and ARules as ProjectRulesWanted gave them.
+  ALibStore is the platform library index. unused-unit-in-uses needs it because a PROJECT
+  store cannot see System.IniFiles: without it the rule's own is-it-indexed gate answered
+  False for every RTL/VCL import, and the rule reported ZERO on every project it has ever run on.
+  The sibling resolver lets `unused-public-symbol` consult the projects a
+  shared unit's own `dl:shared` header names instead of telling the reader to
+  do it by hand. Lazy -- a project with no shared units opens nothing. }
+function ProjectRuleFindings(const AArgs: TArgs; const ACfg: TLintConfig; const AStore, ALibStore, ACounterpart: ISymbolStore;
+  const AOptIn: TArray<string>; const ARules: string): TArray<TLintFinding>;
+begin
+  var SibKeep : TList<ISymbolStore>:= TList<ISymbolStore>.Create;
+  var SibOwned: TObjectList<TObject>:= TObjectList<TObject>.Create(True);
+  try
+    Result:= DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
+      AStore, ARules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), ALibStore, AOptIn, 0, nil,
+      MakeSiblingProjectLister(AArgs), ACfg.EffectiveIdeRequiredUnits, ACounterpart);
+  finally
+    SibKeep .Free;
+    SibOwned.Free;
+  end;
+end;
+
+{ Taint over every file of the index; ANarrow = the --rule list of the run. }
+function TaintFindings(const AStore, ALibStore: ISymbolStore; const ACfg: TLintConfig; const ANarrow: string): TArray<TLintFinding>;
+begin
+  Result:= RunTaintRules(AStore, ALibStore, AStore.GetAllFileIds, ACfg, LintSubRule(ANarrow, LINT_GATE_TAINT), '');
+end;
 function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
@@ -8328,12 +8462,33 @@ begin
     { 2.9 --jobs: other processes scan the files, and what they found is taken over here; the loop below then has none }
     var JobsNote: string:= '';
     var Jobs: Integer:= if Worker <> nil then 1 else LintJobsFor(AArgs, Length(FilePaths), JobsNote);
-    if JobsNote <> '' then Writeln(ErrOutput, JobsNote);
+    if JobsNote <> '' then Writeln(ErrOutput, JobsNote);  // dl:ok writeln-in-source@baaf -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
     var Feed: IScanFeed:= if Worker <> nil then Worker else FilesInOrder(if Jobs > 1 then 0 else Length(FilePaths));
-    if Worker <> nil then Worker.StartScan(ScanList, Linter);
+    if Worker <> nil then
+    begin
+      var Counterpart: ISymbolStore:= OpenCounterpartStore(AArgs);
+      Worker.StartScan(ScanList, Linter);
+      Worker.DoPhases(function(AName: string): TArray<TLintFinding>
+        begin
+          var OptIn: TArray<string>;
+          var Rules: string;
+          Sleep(LintDelayMs); { test seam, as for a file }
+          if SameText(AName, PHASE_TAINT) then Exit(TaintFindings(Store, LibStore, Cfg, Nr));
+          ProjectRulesWanted(AArgs, Cfg, Nr, FlowKeep, OptIn, Rules); { the parent has handed it out: it is wanted }
+          Result:= ProjectRuleFindings(AArgs, Cfg, Store, LibStore, Counterpart, OptIn, Rules);
+        end);
+    end;
     if Jobs > 1 then
     begin
-      Pooled:= ScanInProcesses(Jobs, FilePaths, RunMarked, ScanList, Linter, Timer, procedure(ADone: Integer; ALast: string)
+      { the same questions as at these phases below, without the rule guard }
+      var Plan: TScanPlan:= Default(TScanPlan);
+      Plan.FilePaths  := FilePaths;
+      Plan.MarkedRules:= RunMarked;
+      var OptInAsked: TArray<string>;
+      var RulesAsked: string;
+      if ProjectRulesWanted(AArgs, Cfg, Nr, FlowKeep, OptInAsked, RulesAsked) then Plan.Phases:= Plan.Phases + [PHASE_PROJECT_RULES];
+      if LintRuleWants(Nr, LINT_GATE_TAINT) and TaintWanted(FlowKeep) then Plan.Phases:= Plan.Phases + [PHASE_TAINT];
+      Pooled:= ScanInProcesses(Jobs, Plan, ScanList, Linter, Timer, procedure(ADone: Integer; ALast: string)
         begin
           BeatProgress(ADone, Length(FilePaths));
           ScanProgress(ADone, ALast);
@@ -8774,10 +8929,7 @@ begin
     Flush(ErrOutput);
   end;
 
-  { Project-wide rules.
-    The sibling resolver lets `unused-public-symbol` consult the projects a
-    shared unit's own `dl:shared` header names instead of telling the reader to
-    do it by hand. Lazy -- a project with no shared units opens nothing. }
+  { Project-wide rules. }
   { 1.69 SONAR-4 (G-71): the counterpart index of sent-not-handled, opened once and held for the whole pass;
     2.3 TESTREFS23: unused-public-symbol (project rules below) counts its references too. }
   var V151Counterpart: ISymbolStore:= OpenCounterpartStore(AArgs);
@@ -8788,110 +8940,17 @@ begin
   while ProjGuard.NextPass do
   try
   LintPhase('project-rules');
-  var SibKeep : TList<ISymbolStore>:= TList<ISymbolStore>.Create;
-  var SibOwned: TObjectList<TObject>:= TObjectList<TObject>.Create(True);
-  try
-    { Rules gated INSIDE Run rather than filtered after it. A rule earns a place
-      here by being EXPENSIVE enough that running-then-discarding is itself the
-      defect -- global-only-uses-edge is a full refs scan (0.92 s on ORM3
-      client), and the post-hoc config filter downstream would have hidden that
-      cost perfectly: the report stays correct, it just quietly costs a second.
-
-      NOTE the second argument flipped to False on 2026-08-30. This list used to
-      be "the off-by-default expensive rules"; both members are now ON by
-      default (owner's ruling -- every rule on unless it would flood), so the
-      gate's job changed from "opt in" to "let a user's explicit disable still
-      skip the expensive scan". Cost and default state are INDEPENDENT axes, and
-      conflating them is what would put an expensive rule back behind an opt-in
-      nobody sets. }
-    var OptIn: TArray<string>:= nil;
-    if Cfg.ShouldKeep('global-only-uses-edge', True) then
-      OptIn:= OptIn + ['global-only-uses-edge'];
-    if Cfg.ShouldKeep('uses-global-census', False) then
-      OptIn:= OptIn + ['uses-global-census'];
-    { R1. WITHOUT THIS LINE THE RULE IS UNREACHABLE, not merely off: the gate in
-      TProjectLintRules.Run requires OptedIn, this list is the only thing that
-      sets it, and --enable feeds the config filter rather than this array. A
-      rule missing here answers "0 finding(s)" on every run, for every input,
-      and looks exactly like a rule that found nothing. }
-    if Cfg.ShouldKeep('dfm-property-not-declared', {ADefaultDisabled=}False) then
-      OptIn:= OptIn + ['dfm-property-not-declared'];
-    for var Dl in DFM_LOAD_RULES do if Cfg.ShouldKeep(Dl, {ADefaultDisabled=}True) then OptIn:= OptIn + [Dl];
-    if Cfg.ShouldKeep('dependent-project-not-recompiled', {ADefaultDisabled=}False) then
-      OptIn:= OptIn + ['dependent-project-not-recompiled'];
-    { Purity v2 (spec section 14). ADefaultDisabled=True, unlike the four above:
-      these two ship OFF, so the id must be in the config's ENABLED set before
-      the scan runs at all. That makes the catalogue flag and the runtime gate
-      say the same thing -- a bare lint-all never pays for the scan AND never
-      prints a finding -- instead of running it and discarding the output the
-      way a PROJECT_RULES_OFF_BY_DEFAULT entry would.
-      EXCEPT discarded-effect-free-result, ON since 1.20.1 (owner ruling DEC-7,
-      2026-09-28: 3/3 real on ORM3). It still goes through ShouldKeep, now with
-      False, so --disable or a config "disabled" entry keeps turning it off. }
-    if Cfg.ShouldKeep('discarded-effect-free-result', {ADefaultDisabled=}False) then
-      OptIn:= OptIn + ['discarded-effect-free-result'];
-    { DEFAULTS167 (1.67): cycle-participant-unit, virtual-never-overridden, rtti-unavailable and data-clump are ON by
-      default (measured precise on the 1.67 corpus: MEASURE-ON + FP-F2); --disable / a config "disabled" entry still skips them. }
-    if Cfg.ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}False) then
-      OptIn:= OptIn + ['cycle-participant-unit'];
-    if Cfg.ShouldKeep('query-name-with-effect', {ADefaultDisabled=}True) then
-      OptIn:= OptIn + ['query-name-with-effect'];
-    if Cfg.ShouldKeep('assert-with-side-effect', {ADefaultDisabled=}True) then
-      OptIn:= OptIn + ['assert-with-side-effect'];
-    for var Bx in LANE_BEFFECT_RULES do   { lane B-EFFECT }
-      if Cfg.ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then OptIn:= OptIn + [Bx];
-    if Cfg.ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
-      OptIn:= OptIn + ['opaque-to-analysis'];
-    if Cfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8; OFF since 2.8 (PREC28) }
-      OptIn:= OptIn + ['virtual-never-overridden'];
-    if Cfg.ShouldKeep('init-order-hazard', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
-      OptIn:= OptIn + ['init-order-hazard'];
-    if Cfg.ShouldKeep('cycle-edge-in-include', {ADefaultDisabled=}False) then   { 152c lane INCR }
-      OptIn:= OptIn + ['cycle-edge-in-include'];
-    if Cfg.ShouldKeep('finalization-after-dependency', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
-      OptIn:= OptIn + ['finalization-after-dependency'];
-    if Cfg.ShouldKeep('heavy-initialization', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
-      OptIn:= OptIn + ['heavy-initialization'];
-    if Cfg.ShouldKeep('global-set-in-initialization-never-freed', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
-      OptIn:= OptIn + ['global-set-in-initialization-never-freed'];
-    if Cfg.ShouldKeep('datamodule-form-global', {ADefaultDisabled=}False) then   { 1.42 lane ruleset }
-      OptIn:= OptIn + ['datamodule-form-global'];
-    if Cfg.ShouldKeep('rtti-unavailable', {ADefaultDisabled=}False) then   { 152b lane RTTI }
-      OptIn:= OptIn + ['rtti-unavailable'];
-    if Cfg.ShouldKeep('data-clump', {ADefaultDisabled=}True) then   { v162 Q2RULES G-58; OFF since 1.68 (DEFAULTS168) }
-      OptIn:= OptIn + ['data-clump'];
-    if Cfg.ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
-      OptIn:= OptIn + ['speculative-generality'];
-    if Cfg.ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}True) then   { 1.46 lane t4; OFF since 2.8 (PREC28) }
-      OptIn:= OptIn + ['parameter-type-too-wide'];
-    for var Rt in REF_TYPE_RULES do   { 1.44 lane rulesf1 }
-      if Cfg.ShouldKeep(Rt, RefTypeRuleDefaultOff(Rt)) then OptIn:= OptIn + [Rt];
-    if Cfg.ShouldKeep('unused-enum-value', {ADefaultDisabled=}False) then   { B-ENUM; ON since ENUMRULES 2026-10-28 }
-      OptIn:= OptIn + ['unused-enum-value'];
-    if Cfg.ShouldKeep('unused-global', {ADefaultDisabled=}False) then   { 1.40 unusedg }
-      OptIn:= OptIn + ['unused-global'];
-    if Cfg.ShouldKeep('lookup-source-filtered', {ADefaultDisabled=}True) then   { 1.62 lane LOOKUP-LINT }
-      OptIn:= OptIn + ['lookup-source-filtered'];
-    if Cfg.ShouldKeep('read-never-assigned', {ADefaultDisabled=}False) then   { owner request #5b, 1.40 lane flow }
-      OptIn:= OptIn + ['read-never-assigned'];
-    OptIn:= OptIn + V270OptIn(Cfg);   { 2.7 NEWRULE27-A }
-    { --rule <id> opts <id> in, as it does for lint and lint-project (D4). }
-    if AArgs.Rule <> '' then OptIn:= OptIn + [AArgs.Rule];
-    if AArgs.RuleList <> '' then OptIn:= OptIn + AArgs.RuleList.Split([',']); { v1511 B16: each listed id, as one }
-    { D17: entered only when --rule can be one of its ids, and HANDED the
-      rule so it narrows inside -- the same two halves `lint` uses. }
-    var ProjRules: string:= LintListedRules(Nr, LINT_GATE_PROJECT_RULES);
-    var ProjWanted: Boolean:= LintRuleWants(Nr, LINT_GATE_PROJECT_RULES);
-    GProjectRulesSkipped:= 0;
-    if ProjWanted and (Nr = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
-      ProjWanted:= ProjectRulesKept(FlowKeep, OptIn, ProjRules);
-    if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then { after the count is known: the scan table above is printed before it }
-      Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }
-    if Timer.Due(ProjGuard.Open(LINT_GATE_PROJECT_RULES, ProjWanted, {ASelfGuarded=}True)) then
-    begin
-      Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
-        Store, ProjRules, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
-        MakeSiblingProjectLister(AArgs), Cfg.EffectiveIdeRequiredUnits, V151Counterpart);
+  var ProjOptIn: TArray<string>;
+  var ProjRules: string;
+  var ProjWanted: Boolean:= ProjectRulesWanted(AArgs, Cfg, Nr, FlowKeep, ProjOptIn, ProjRules);
+  if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then { after the count is known: the scan table above is printed before it }
+    Writeln(ErrOutput, Format('    project-rule keep-filter: %d id(s) not run', [GProjectRulesSkipped])); { 2.5 PROFILECERT25 }  // dl:ok writeln-in-source@b038 -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
+  if Timer.Due(ProjGuard.Open(LINT_GATE_PROJECT_RULES, ProjWanted, {ASelfGuarded=}True)) then
+  begin
+    var Found: TArray<TLintFinding>;
+    if not TakeOverPhase(Pooled, PHASE_PROJECT_RULES, Found) then
+      Found:= ProjectRuleFindings(AArgs, Cfg, Store, LibStore, V151Counterpart, ProjOptIn, ProjRules);
+    Findings:= Findings + Found;
     { E18 T16: a circular-uses message ends in a `cycles --fix` pointer; --project names the real
       project in it instead of the placeholder (the stem stays the finding's anchor unit). }
     if AArgs.ProjectPath <> '' then
@@ -8899,15 +8958,6 @@ begin
         if SameText(Findings[Ci].RuleId, 'circular-uses') then
           Findings[Ci].Message:= WithCycleFixPointer(Findings[Ci].Message, AArgs.ProjectPath,
             LowerCase(ChangeFileExt(ExtractFileName(Findings[Ci].FilePath), '')));
-    end;
-    { LibStore is the platform library index, already open above for the
-      ownership/DCU checks. unused-unit-in-uses needs it because a PROJECT
-      store cannot see System.IniFiles: without it the rule's own
-      is-it-indexed gate answered False for every RTL/VCL import, and the
-      rule reported ZERO on every project it has ever run on. }
-  finally
-    SibKeep .Free;
-    SibOwned.Free;
   end;
   { v0.78: CK class metrics (DIT/NOC/CBO/RFC/LCOM4). Project-wide; `lint <file>`
     runs the same pass scoped to its file. RuleKeptByRun skips a metric this
@@ -8919,7 +8969,11 @@ begin
       {AOnlyFileId=}0, FlowKeep);  { taint wave T2: store-backed interprocedural taint over every file of the index }
   LintPhase('taint');
   if Timer.Due(WantsDue(ProjGuard, Nr, LINT_GATE_TAINT) and TaintWanted(FlowKeep)) then
-    Findings:= Findings + RunTaintRules(Store, LibStore, Store.GetAllFileIds, Cfg, LintSubRule(Nr, LINT_GATE_TAINT), '');
+  begin
+    var Tainted: TArray<TLintFinding>;
+    if not TakeOverPhase(Pooled, PHASE_TAINT, Tainted) then Tainted:= TaintFindings(Store, LibStore, Cfg, Nr);
+    Findings:= Findings + Tainted;
+  end;
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join), so it can only
     run where a store is open; ON by default (see RuleCatalog). }
   LintPhase('missing-doc');

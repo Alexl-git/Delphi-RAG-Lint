@@ -251,7 +251,7 @@ begin
   Skip.Reason  := Format('(%s: %s)', [AError.ClassName, AError.Message.Replace(#13, ' ').Replace(#10, ' ').Trim]);
   GLock.Enter;
   try
-    if Recorded(Skip) then Writeln(ErrOutput, Skip.Text);
+    if Recorded(Skip) then Writeln(ErrOutput, Skip.Text);  // dl:ok writeln-in-source@3ffe -- REVIEWED 2026-12-26 LINTSPEED29-B: this is the output of the command line program itself, on stderr where the report does not go; there is no logger
   finally
     GLock.Leave;
   end;

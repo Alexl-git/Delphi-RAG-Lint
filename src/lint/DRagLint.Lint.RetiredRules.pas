@@ -31,7 +31,7 @@ type
   end;
 
 const
-  RETIRED: array[0..8] of TRetiredRuleFile = (
+  RETIRED: array[0..13] of TRetiredRuleFile = (
     (Name: 'type-alias-not-distinct.json'; Sha256: 'f572ce913052f93dcc766f73d007962560e351f9d6c1161751a1bb7290726af8'),
     (Name: 'type-alias-not-distinct.scm'; Sha256: 'd6add28e92ad3a3a0009db064e9b2d2869c52ff51439da167d7e31cfbe633e04'),
     (Name: 'type-alias-not-distinct.scm'; Sha256: '71ddcda54c581ef3138102d6f8f36f5609db64fa21d1ad7c2f0c63fa6c4881cb'),
@@ -40,7 +40,12 @@ const
     (Name: 'hardcoded-absolute-path.json'; Sha256: '1d61f777ebe8ba3cc0e63d8a800581cfc7ad424cc9868ba0d9dab8e068f03609'),
     (Name: 'hardcoded-absolute-path.scm'; Sha256: 'fa4dc12592eae12f671f5d865010adf5c24948a8876c736511fc63a628a849f7'),
     (Name: 'length-zero-compare.json'; Sha256: '36f50c8342ab668fc391362c447c2d1dc36a4964d7650be3e73dc1217e3d4326'),
-    (Name: 'length-zero-compare.scm'; Sha256: '19a13fb90912ec373bb119244b3c3e1b3c1ffb2d92881a0850b745d4db9bf002'));
+    (Name: 'length-zero-compare.scm'; Sha256: '19a13fb90912ec373bb119244b3c3e1b3c1ffb2d92881a0850b745d4db9bf002'),
+    (Name: 'gettickcount-wraparound.json'; Sha256: '1eee1579d9773b5886b0eca533dade81e9ab41dd60a9cef74a0f64dcc7cc5933'),
+    (Name: 'gettickcount-wraparound.json'; Sha256: '446b9564544f7d93559e48557f98be8a12b3ec5396ebb5db0eaaa163f1758b2c'),
+    (Name: 'gettickcount-wraparound.scm'; Sha256: '86e81e72a53fe721db3a07831d6fe3c088d9dde4370fbbce1be50ba0f599d430'),
+    (Name: 'gettickcount-wraparound.scm'; Sha256: 'b3811e1e456b37995e2fb1d1ab2180ca819021f23b2e3863b9aaf34e53515db1'),
+    (Name: 'gettickcount-wraparound.scm'; Sha256: 'b33600bc7db17a0b2a58b4e3b1826f0738b5dbe8ca1cf7c051fa716f1047de59'));
 
 var
   GLock: TCriticalSection;

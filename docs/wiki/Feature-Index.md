@@ -969,9 +969,11 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [form-autocreate-and-manual](rules#form-autocreate-and-manual) -- bug-patterns, warning
 * [form-field-type-mismatch](rules#form-field-type-mismatch) -- bug-patterns, warning
 * [form-field-without-object](rules#form-field-without-object) -- bug-patterns, warning
+* [form-mark-without-form-file](rules#form-mark-without-form-file) -- project-wide, hint
 * [form-no-ui-path](rules#form-no-ui-path) -- project-wide, warning
 * [form-object-without-field](rules#form-object-without-field) -- bug-patterns, hint
 * [form-resource-missing](rules#form-resource-missing) -- bug-patterns, warning
+* [form-unit-not-marked](rules#form-unit-not-marked) -- project-wide, hint
 * [format-argument-count](rules#format-argument-count) -- bug-patterns, error
 * [format-specifier-invalid](rules#format-specifier-invalid) -- bug-patterns, error
 * [format-specifier-type-mismatch](rules#format-specifier-type-mismatch) -- bug-patterns, error

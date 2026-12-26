@@ -759,8 +759,8 @@ const
      Why: 'OFF since 2.8: 14758 findings in 26 code bases, 12 of 20 read in the source are right and useful; ' +
        'names passed on from another unit, constants of the same value and the message numbers of the VCL'),
     (Id: 'gettickcount-wraparound';
-     Why: 'OFF since 2.8: 197 findings in 26 code bases, 6 of 20 read in the source are right and useful; ' +
-       'a difference of two readings is right after the counter starts again, unless overflow checks are on'),
+     Why: 'OFF since 2.8. Rewritten in 2.9: GetTickCount is reported at 19 places in 97 code bases, 18 of them right; ' +
+       'the other half, elapsed time measured with Now, was not counted again'),
     (Id: 'ignored-must-use-result';
      Why: 'OFF since 2.8: 386 findings in 26 code bases, 8 of 20 read in the source are right and useful; ' +
        'SetEvent, a deleted temporary file and Supports with a result variable need no test'),

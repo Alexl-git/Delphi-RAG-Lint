@@ -89,7 +89,7 @@ var
   Name: string;
 begin
   for Name in TArray<string>.Create('type-alias-not-distinct.json', 'type-alias-not-distinct.scm',
-    'fresh-instance-as-argument.json', 'fresh-instance-as-argument.scm') do
+    'fresh-instance-as-argument.json', 'fresh-instance-as-argument.scm', 'gettickcount-wraparound.json', 'gettickcount-wraparound.scm') do
     Assert.Contains(Script, 'Type: files; Name: "{app}\bin\rules\' + Name + '"');
 end;
 

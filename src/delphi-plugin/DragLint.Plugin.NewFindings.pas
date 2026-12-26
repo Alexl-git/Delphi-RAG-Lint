@@ -151,7 +151,7 @@ function FilterNewFindings(const pBaselinePath, pFilePath: string;
   const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
 begin
   if not TFile.Exists(pBaselinePath) then Exit(NoBaseline(Length(pDiags)));
-  var LLines: TArray<string>:= if TFile.Exists(pFilePath) then TSourceFile.ReadAllLines(pFilePath, TEncoding.UTF8) else nil;
+  var LLines: TArray<string>:= if TFile.Exists(pFilePath) then FingerprintLines(pFilePath) else nil;
   Result:= FilterByLines(pBaselinePath, pFilePath, LLines, pDiags);
 end;
 

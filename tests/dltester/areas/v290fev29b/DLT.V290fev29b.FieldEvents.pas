@@ -108,6 +108,9 @@ type
     [Test] procedure V2_NoIndex;
     /// <summary>V3: IsNull of a number is named: a row object has no NULL for it; of a text it is not.</summary>
     [Test] procedure V3_IsNull;
+    /// <summary>R1: read-orm finds no change in units with event methods, in both forms of the units; control: a property written by hand
+    /// into such a class is found.</summary>
+    [Test] procedure R1_ReadBackFindsNothing;
     /// <summary>E1: another value, and a verb without the option, are refused.</summary>
     [Test] procedure E1_Usage;
   end;
@@ -564,6 +567,30 @@ begin
   var R: TDLProcResult:= Update([EVENTS, 'on']);
   Assert.Contains(R.Both, 'WARNING, QTY.OnValidate asks QTY.IsNull');
   Assert.IsFalse(R.Both.Contains('asks TITLE.IsNull'));
+end;
+
+procedure TDLV290Fev29bTest.R1_ReadBackFindsNothing;
+const
+  OLDER_DIR = 'older';
+  NEW_PROPERTY = '    property NOTED: Integer read GetNOTED write SetNOTED;';
+begin
+  Assert.Contains(Orm(ORDER_UNIT), EVENT_MARK, 'control: the class has event methods');
+  { the units with both stream forms }
+  TDirectory.CreateDirectory(FFx.P(OLDER_DIR));
+  Repo(['gen-orm', '--code-dir', FFx.P(OLDER_DIR), '--apply', '--no-manifest', '--no-backup', EVENTS, 'on']);
+  Assert.Contains(Orm(ORDER_UNIT, OLDER_DIR), EVENT_MARK, 'control: the older form too');
+  for var Dir: string in [ORM_DIR, OLDER_DIR] do
+  begin
+    var R: TDLProcResult:= Repo(['read-orm', '--code-dir', FFx.P(Dir)]);
+    Assert.AreEqual(0, Integer(R.ExitCode), Copy(R.Both, 1, MSG_LEN));
+    Assert.IsTrue(R.Both.Contains('0 changes, 0 blocked, 0 unchecked'), Dir + ': ' + Copy(R.Both, 1, MSG_LEN));
+    for var Note: string in ['removed: ', 'not read: ', 'no unit: '] do
+      Assert.IsFalse(R.Both.Contains(Note), Dir + ': ' + Copy(R.Both, 1, MSG_LEN));
+  end;
+  var Old: TMatch:= TRegEx.Match(Orm(ORDER_UNIT), '(?mi)^ *property QTY\b.*$');
+  Assert.IsTrue(Old.Success);
+  Replace(ORDER_UNIT, Old.Value, NEW_PROPERTY + sLineBreak + Old.Value);
+  Assert.Contains(Repo(['read-orm', '--code-dir', FFx.P(ORM_DIR)]).Both, 'DEMO_ORDER|NOTED:');
 end;
 
 procedure TDLV290Fev29bTest.E1_Usage;

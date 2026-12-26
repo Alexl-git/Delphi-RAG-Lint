@@ -291,7 +291,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
-  DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.Encoding, { TSourceFile, FingerprintLines }
   DRagLint.Core.JsonFile;
 
 const
@@ -323,7 +323,7 @@ begin
   if not ACache.TryGetValue(AFile, Lines) then
   begin
     if TFile.Exists(AFile) then
-      Lines:= TSourceFile.ReadAllLines(AFile, TEncoding.UTF8)
+      Lines:= FingerprintLines(AFile)
     else
       Lines:= [];
     ACache.Add(AFile, Lines);
