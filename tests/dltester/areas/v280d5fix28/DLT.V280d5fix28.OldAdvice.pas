@@ -63,7 +63,7 @@ const
   NEWER = '\bfor\s+(\w+|\.\.\.)\s+in\b(?=[^;]*\bdo\b)|\bSystem\.[A-Z]\w+(?=\s*[,;])|\bT[A-Z]\w*<|\bI[A-Z]\w*<|TEncoding|TFormatSettings|TStringBuilder|TStringHelper|String\.\w+\(|' +
     '\.(Contains|IsEmpty|IsNullOrEmpty|StartsWith|EndsWith|ToLower|ToUpper|Split)\b|Exit\(\w|TPath\b|TFile\b|TDirectory\b|TRegEx|inline var|CharInSet|' +
     'TThread\.(Queue|ForceQueue|Synchronize|CreateAnonymous)|TInterlocked|Atomic(In|De)crement|TMonitor|StrictDelimiter|IncludeTrailingPathDelimiter|TryStrTo\w+|' +
-    '\bInRange|SameValue|IsZero|EnsureRange|IfThen|(Starts|Ends|Contains|Match)(Text|Str)\b|\[weak\]|\bif\W+then\W+else\b|if.expression|\bis not (?-i:T[A-Z ])|digit separator|' +
+    '\bInRange|SameValue|IsZero|EnsureRange|IfThen|(Starts|Ends|Contains|Match)(Text|Str)\b|\[weak\]|\bif[^\w/]+then[^\w/]+else\b|if.expression|\bis not (?-i:T[A-Z ])|digit separator|' +
     'TStopwatch|GetTickCount64|TTask|TParallel|System\.Hash|THash|strict private|class var|\bsealed|\bFireDAC|NativeU?Int|anonymous method|scoped enum|SCOPEDENUMS|IndexText|RaiseLastOSError|RoundTo|' +
     'Default\(|RawByteString|UTF8String|UTF8Encode|InnerException|TStringHelper|\.Start\b|Create\(True\) \(OwnsObjects|StartsStr/|TArray|\{\$IF |\bnameof';
 
