@@ -1709,7 +1709,7 @@ begin
   Result := '';
   vSynth := False;
   { 2.9: Assigned(X) and the written type of a local, back to the lines before }
-  pBody := TRegEx.Replace(pBody, '\bvar (L\w+): \w+:= ', 'var $1:= ');
+  pBody := TRegEx.Replace(pBody, '\bvar (L\w+): \w+:= (?!nil)', 'var $1:= ');
   pBody := TRegEx.Replace(pBody, '\bif not Assigned\((\w+)\) then', 'if $1 = nil then');
   pBody := TRegEx.Replace(pBody, '\bif Assigned\(([\w.]+)\) and', 'if ($1 <> nil) and');
   pBody := TRegEx.Replace(pBody, '\bif Assigned\(([\w.]+)\) then', 'if $1 <> nil then');
