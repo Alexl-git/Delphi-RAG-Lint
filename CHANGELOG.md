@@ -7,9 +7,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### IDE plugin and DL Console
 - Rules of your own have a window: DL Console, tab **Own rules**, in the IDE `drag-lint > Rules > New Rule from a Query...`. It shows the tables of the index, tries a query, opens the rows and saves the query as a rule.
+- Hover: the line "Last changed: ..." when the history of the routines was read before (`routine-history`). The card never starts git or hg.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
+- **New command `routine-history --db <db>`:** who changed each routine last and when, how many commits and people its lines come from, and the lines not committed; git and hg. The answer is kept beside the index, so a second run reads only changed files. `--no-names` prints letters.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -21,10 +23,13 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `explorer --wiki` takes `--link`, `--rtl-help` and `--library-db`, as `site` does.
 - **Units at risk because few people know them:** `ask knowledge-map` (IDE: Reports > Units at risk: few people know them) reads the git or hg history: people and shares per unit, units with a single owner, the most used first; `--if-leaves "<person>"` = the units nobody else has changed. `--no-names` prints letters for names, `--since` limits the time, `--html` writes one page to pass on, `--json` the whole map. It is a map of units, never a rating of people: no form of it has a total per person. A `.mailmap` file joins two names of one person, for hg too; renames are followed.
 - `explorer --owners`: colour the project map by the number of people who changed each unit (counts, no names).
+- `site --history [--no-names]`: the same line on every routine.
+- `metrics --repair-order`: a routine is rated by the commits its lines come from, no longer by those of its file; the entry says which one it is. JSON: new field `change_from` (`routine` or `file`) on routines.
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
 - **Code examples in doc comments are checked by the compiler.** An example marked `<code checked="true">` is compiled against the project: `document --check-examples` with `--qname`, `--unit` or `--project` reports each one that no longer compiles, on its line in the comment, with the message of the compiler. No source file is changed and nothing is run. The new rule `doc-example-does-not-compile` (off by default) does the same in `lint-all` when you name it. Needs RAD Studio on the machine.
+- `document --since` dates declarations in hg working copies too.
 
 ### Lint
 - A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.

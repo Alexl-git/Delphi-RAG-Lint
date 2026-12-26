@@ -345,7 +345,27 @@ function ReadCommitLog(const pCopy: TVcsWorkingCopy; const pSince: string; out p
 function ReadAuthorLog(const pCopy: TVcsWorkingCopy; const pSince: string; out pCommits: TArray<TVcsCommit>;
   out pRefusal: string): Boolean;
 
+/// <summary>Runs one reading command of the tool in the root folder of a working copy.</summary>
+/// <param name="pCopy">A working copy FindWorkingCopy returned.</param>
+/// <param name="pGitArguments">What follows 'git' and the options every call of this unit has.</param>
+/// <param name="pHgArguments">What follows 'hg'.</param>
+/// <param name="pWhat">What is read, for the refusal: 'the lines of X.pas'.</param>
+/// <param name="pText">What the tool wrote, decoded; '' when the result is False.</param>
+/// <param name="pRefusal">Why not, as a clause without a final period; '' when the result is True.</param>
+/// <returns>False when the tool does not start or ends with an error.</returns>
+/// <remarks>The caller answers for the command: only commands that read. No time limit.</remarks>
+function ReadToolText(const pCopy: TVcsWorkingCopy; const pGitArguments, pHgArguments, pWhat: string; out pText, pRefusal: string): Boolean;
+
+/// <summary>What the tool says about a command that ReadToolText refused.</summary>
+/// <param name="pCopy">The working copy of that call.</param>
+/// <param name="pGitArguments">As in that call.</param>
+/// <param name="pHgArguments">As in that call.</param>
+/// <returns>The first line the tool writes, '' when it writes none.</returns>
+/// <remarks>Starts the tool once more: ask for one failure, not for each.</remarks>
+function ToolComplaint(const pCopy: TVcsWorkingCopy; const pGitArguments, pHgArguments: string): string;
+
 implementation
+
 uses
   System.Classes, System.Generics.Collections, Winapi.Windows;
 
@@ -1143,6 +1163,26 @@ function ReadAuthorLog(const pCopy: TVcsWorkingCopy; const pSince: string; out p
   out pRefusal: string): Boolean;
 begin
   Result:= ReadLogWith(pCopy, pSince, GIT_AUTHOR_LOG, HG_AUTHOR_LOG, pCommits, pRefusal);
+end;
+
+function ReadToolText(const pCopy: TVcsWorkingCopy; const pGitArguments, pHgArguments, pWhat: string; out pText, pRefusal: string): Boolean;
+begin
+  pText:= '';
+  var Output: TBytes;
+  Result:= RunFor(pCopy, if pCopy.Kind = vkGit then GIT_BASE + pGitArguments else 'hg ' + pHgArguments, pWhat, Output, pRefusal);
+  if Result then
+    pText:= DecodeBytes(Output, 0, Length(Output), pCopy.Kind);
+end;
+
+function ToolComplaint(const pCopy: TVcsWorkingCopy; const pGitArguments, pHgArguments: string): string;
+begin
+  Result:= '';
+  var Output: TBytes;
+  var ExitCode: Integer;
+  var StartError: Cardinal;
+  PrepareEnvironment(pCopy.Kind);
+  if RunTool(if pCopy.Kind = vkGit then GIT_BASE + pGitArguments else 'hg ' + pHgArguments, pCopy.Root, True, Output, ExitCode, StartError) then
+    Result:= FirstLine(Output, pCopy.Kind);
 end;
 
 end.

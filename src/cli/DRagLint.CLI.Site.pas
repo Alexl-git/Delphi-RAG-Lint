@@ -3,6 +3,7 @@ unit DRagLint.CLI.Site;
 { drag-lint 1.60 -- lane SITE (G-77 S3, PLAN-160 item 3; owner default Q160-7 A): the `site` verb.
 
     drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]
+                   [--history [--no-names]]
     drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides
 
   Writes a static API reference site of one project index (DRagLint.Site.Generator): a hub page with the unit /
@@ -65,15 +66,15 @@ const
   CExitUsage = 2;
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
-  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]' +
+  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...] [--history [--no-names]]' +
     sLineBreak + '       drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides';
 
 type
-  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource, sfGuides, sfCheckGuides, sfLink, sfRtlHelp, sfLibraryDb);
+  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull, sfSource, sfGuides, sfCheckGuides, sfLink, sfRtlHelp, sfLibraryDb, sfHistory, sfNoNames);
 
 const
   SITE_FLAG_NAMES: array[TSiteFlag] of string = ('--db', '--project', '--output', '--out', '--max-pages', '--help',
-    '--output-encoding', '--full', '--source', '--guides', '--check-guides', '--link', '--rtl-help', '--library-db');
+    '--output-encoding', '--full', '--source', '--guides', '--check-guides', '--link', '--rtl-help', '--library-db', '--history', '--no-names');
   SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding, sfGuides, sfLink, sfLibraryDb];
 
 type
@@ -88,6 +89,8 @@ type
     RtlHelp: Boolean;
     { as given; 'none' = no library, empty = the one of the manifest }
     LibraryDbs: TArray<string>;
+    History: Boolean;
+    NoNames: Boolean;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -166,6 +169,8 @@ begin
             Exit(False);
           pArgs.Links:= pArgs.Links + [Spec];
         end;
+      sfHistory: pArgs.History:= True;
+      sfNoNames: pArgs.NoNames:= True;
       sfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
     end;
     Inc(I);
@@ -241,6 +246,8 @@ begin
     Exit(Usage('--check-guides needs --guides <dir>'));
   if pArgs.CheckGuides and (pArgs.OutDir <> '') then
     Exit(Usage('--check-guides writes nothing: leave --output out'));
+  if pArgs.NoNames and not pArgs.History then
+    Exit(Usage('--no-names belongs to --history'));
   if not pArgs.CheckGuides and (pArgs.OutDir = '') then
     Exit(Usage('give --output <dir>'));
   Result:= ResolveDb(pArgs);
@@ -265,6 +272,8 @@ begin
   var Why:= if pArgs.RtlHelp or (Length(pArgs.Links) > 0) then LinkLibraries(pArgs.Project, pArgs.LibraryDbs, pArgs.RtlHelp, Opts.LibraryDbs) else '';
   if Why <> '' then
     Exit(Usage(Why));
+  Opts.History:= pArgs.History;
+  Opts.HideNames:= pArgs.NoNames;
   try
     Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
   except
@@ -287,6 +296,8 @@ begin
     if R.MissedLinks > 0 then
       Writeln(Format('%s: %d name(s) without a link: a used unit that may declare them is in no index (%s); --library-db names a library index', [CVerb,
         R.MissedLinks, string.Join(', ', R.UnknownUnits)]));
+    for var Note in R.HistoryNotes do
+      Writeln(ErrOutput, CVerb + ': ' + Note);
     if R.TotalPages > R.Pages then
       Writeln(Format('%s: --max-pages %d: %d of %d page(s) written; names without a page are not linked', [CVerb,
         pArgs.MaxPages, R.Pages, R.TotalPages]));

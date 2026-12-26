@@ -153,6 +153,11 @@ function CondProfileDelta(const AProject, ABase: TDefineProfile): TArray<string>
 function RunCondSelectStage(const AStore: ISymbolStore; const AIndexer: IIndexer;
   const AInputs: TCondSelectInputs): TCondSelectRun;
 
+/// <summary>The hash of a source file as the indexer stores it in files.sha256.</summary>
+/// <param name="APath">An existing file.</param>
+/// <returns>SHA-256 of the bytes read as ANSI text, in hex.</returns>
+function IndexerSha(const APath: string): string;
+
 implementation
 
 uses

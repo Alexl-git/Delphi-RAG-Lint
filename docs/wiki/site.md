@@ -14,7 +14,7 @@ To get the same pages with a project overview, a page for each area and a map in
 ## Running it from the CLI
 
 ```
-drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--history [--no-names]]
                [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]
 drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides
 ```
@@ -145,8 +145,19 @@ needs. Its cost:
 (Measured in Edge, from disk.) The one large file of earlier versions, `search-index.js`, is gone, so a site is a little smaller than before;
 a later run removes it.
 
-## Guides
+## Last change of a routine
 
+`--history` puts a line on each routine: when and by whom it was last changed, and how many commits and people its lines come from.
+
+```text
+last changed 2026-06-30 by Ada North; 3 changes by 2 people in its lines
+```
+
+(The name is invented.) It is read with `git blame` or `hg annotate` and kept beside the index, as [routine-history](routine-history)
+describes, with the limits of the numbers. One run reads at most 500 files; the next one goes on. `--no-names` prints letters instead of
+names: use it for a site that leaves your team. Without `--history` no page names anybody.
+
+## Guides
 `--guides <dir>` makes a page of every Markdown file (`.md`) below that folder, folders in it included. The first page of the site lists
 them, each page links to the one before and after it, and the search field finds their titles and words.
 

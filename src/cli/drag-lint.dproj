@@ -880,6 +880,11 @@
         <DCCReference Include="..\report\DRagLint.Report.KnowledgeText.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.KnowledgeHtml.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.KnowledgeMap.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.VcsLines.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RoutineHistoryStore.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.RoutineHistory.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.History.pas"/>
+        <DCCReference Include="DRagLint.CLI.RoutineHistory.pas"/>
         <DCCReference Include="DRagLint.CLI.RepairOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Fonts.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>

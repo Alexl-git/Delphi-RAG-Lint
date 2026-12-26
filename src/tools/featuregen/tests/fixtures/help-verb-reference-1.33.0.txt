@@ -92,8 +92,8 @@
                                :line anchors, the header date/engine, BUNDLE/INDEX/AS OF/REGENERATE lines and wrapping.
   drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]
                                [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]
-                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]
-                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (46 ids; `ask --help` lists them) as text:
+                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]
+                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (47 ids; `ask --help` lists them) as text:
                                the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process
                                (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.
   drag-lint query type-usage   --in <file.pas> (--names A,B,C | --names-file <f>) [--db ...] [--json]
@@ -248,7 +248,7 @@
      --strip is also accepted on --qname/--project/document-all (strips just that symbol's doc region, or every file in scope); mutually exclusive with --stubs
      <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;
      --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)
-     add --since [--base-dir <repoRoot>] to emit a git-derived <since> date; degrades silently when git is absent
+     add --since [--base-dir <repoRoot>] to emit a <since> date from git or hg; degrades silently without a repository
      @deprecated is auto-detected from the Pascal 'deprecated' directive on the decl -- no flag needed
      --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees
      PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --

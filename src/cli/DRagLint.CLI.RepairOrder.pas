@@ -46,7 +46,7 @@ type
 /// <param name="pArgs">The run; AsJson and AsHtml exclude each other, neither = text.</param>
 /// <returns>0 = written; 1 = the output file cannot be written; 2 = refused, with the reason on stderr: an index, a config, a findings
 /// document, a sort column or a start of the history that cannot be used.</returns>
-/// <remarks>Read-only on the index and the repository.</remarks>
+/// <remarks>Read-only on the index and the repository; keeps what it read of the history in a file beside the index.</remarks>
 function RunRepairOrder(const pArgs: TRepairOrderArgs): Integer;
 
 implementation
