@@ -49,6 +49,12 @@ type
   /// <param name="pPage">The page on screen.</param>
   /// <param name="pFont">The font.</param>
   TChartFontChosenProc = reference to procedure(const pPage, pFont: string);
+  /// <summary>Follows a link of a font page to a form file.</summary>
+  /// <param name="pPage">The page on screen.</param>
+  /// <param name="pFile">The file of the link.</param>
+  /// <param name="pLine">Its line, from 1.</param>
+  /// <returns>False = the file opens as text.</returns>
+  TChartFontPlaceProc = reference to function(const pPage, pFile: string; pLine: Integer): Boolean;
   /// <summary>Runs "Replace selected" of a font-replace page.</summary>
   /// <param name="pPage">The page on screen.</param>
   /// <param name="pPlan">The plan it shows.</param>
@@ -75,7 +81,8 @@ procedure SetChartRecentreHandler(const pProc: TChartRecentreProc);
 /// <summary>Sets the handlers of the two font pages (DragLint.Plugin.FontReportIde sets them).</summary>
 /// <param name="pChosen">"Replace this font..."; nil = the click does nothing.</param>
 /// <param name="pPlaces">"Replace selected"; nil = the click does nothing.</param>
-procedure SetChartFontHandlers(const pChosen: TChartFontChosenProc; const pPlaces: TChartFontPlacesProc);
+/// <param name="pPlace">A link to a form file; nil = it opens as text.</param>
+procedure SetChartFontHandlers(const pChosen: TChartFontChosenProc; const pPlaces: TChartFontPlacesProc; const pPlace: TChartFontPlaceProc);
 
 /// <summary>Sets the handler of the pages about code maps (DragLint.Plugin.CodeMapsIde sets it).</summary>
 /// <param name="pProc">The handler; nil = the clicks do nothing.</param>
@@ -162,6 +169,7 @@ var
   GRecentre: TChartRecentreProc = nil;
   GFontChosen: TChartFontChosenProc = nil;
   GFontPlaces: TChartFontPlacesProc = nil;
+  GFontPlace: TChartFontPlaceProc = nil;
   GCodeMap: TChartCodeMapProc = nil;
 
 function FindViewHostExe: string;
@@ -215,6 +223,7 @@ end;
 
 procedure TDragLintChartFrame.OpenSource(const pFile: string; pLine: Integer);
 begin
+  if Assigned(GFontPlace) and GFontPlace(FView.ShownPage, pFile, pLine) then Exit;
   if not SendOpenSource(pFile, pLine) then
     DebugLog(Format(LOG_PREFIX + 'open %s:%d not delivered (open-source pipe not listening?)', [pFile, pLine]));
 end;
@@ -326,8 +335,9 @@ begin
   GRecentre:= pProc;
 end;
 
-procedure SetChartFontHandlers(const pChosen: TChartFontChosenProc; const pPlaces: TChartFontPlacesProc);
+procedure SetChartFontHandlers(const pChosen: TChartFontChosenProc; const pPlaces: TChartFontPlacesProc; const pPlace: TChartFontPlaceProc);
 begin
+  GFontPlace:= pPlace;
   GFontChosen:= pChosen;
   GFontPlaces:= pPlaces;
 end;

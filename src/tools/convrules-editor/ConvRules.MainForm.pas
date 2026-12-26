@@ -573,6 +573,9 @@ type
       /// <returns>True when the caller may proceed: nothing unsaved, the user saved
       /// successfully, or chose not to save; False on Cancel or a failed save.</returns>
       function ConfirmDiscard: Boolean;
+      /// <summary>Whether the open book differs from what was last loaded or saved.</summary>
+      /// <returns>False right after loading.</returns>
+      function HasUnsavedEdits: Boolean;
       /// <summary>The Convert tab's TConvertHost.LowerBook: lowers a book's encoding before a
       /// run, after the user's Yes to ASK_LOWER_FMT.</summary>
       /// <param name="APath">The book file.</param>
@@ -7559,7 +7562,7 @@ begin
       // FFilePath is about to point somewhere else and the open book may hold
       // unsaved edits. Ask BEFORE touching FBook: clearing first and prompting
       // afterwards would destroy the very edits the prompt is about.
-      if (FFilePath <> '') and (FBook.Nodes.Count > 0) then
+      if (FFilePath <> '') and (FBook.Nodes.Count > 0) and HasUnsavedEdits then
       case MessageDlg(
           Format('Start %s?' + sLineBreak + sLineBreak + 'Yes = save %s first.' + sLineBreak + 'No  = DISCARD any unsaved edits in it.', [RuleFileName, ExtractFileName(FFilePath)]),
           mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
@@ -8203,7 +8206,7 @@ var
   TypeRow  : TFormTypeRow  ;
 begin
   CommitPendingDepth; // before the save prompt and the reload that replaces the book
-  if (FFilePath <> '') and (FBook.Nodes.Count > 0) then
+  if (FFilePath <> '') and (FBook.Nodes.Count > 0) and HasUnsavedEdits then
   case MessageDlg('Curation works on the file on disk. Save your edits first?', mtConfirmation, [mbYes, mbNo, mbCancel], 0) of
     mrCancel: Exit;
     mrYes   :
@@ -8470,12 +8473,17 @@ begin
   Close; // FormCloseQueryHandler runs the unsaved-changes guard
 end;
 
+function TConvRulesForm.HasUnsavedEdits: Boolean;
+begin
+  CommitPendingDepth; // a pick still waiting on its timer is an edit too
+  Result:= BookIsDirty(FBook.Snapshot, FSnapshot, FBookLevel, FSavedLevel);
+end;
+
 function TConvRulesForm.ConfirmDiscard: Boolean;
 var
   LName: string;
 begin
-  CommitPendingDepth; // the guard must see a pick still waiting on its timer
-  if not BookIsDirty(FBook.Snapshot, FSnapshot, FBookLevel, FSavedLevel) then
+  if not HasUnsavedEdits then
     Exit(True);
   if FFilePath <> '' then
     LName:= ExtractFileName(FFilePath)
@@ -8506,8 +8514,7 @@ var
   LBackup: string;
 begin
   var LOpen: Boolean:= (FFilePath <> '') and SameText(ExpandFileName(APath), ExpandFileName(FFilePath));
-  CommitPendingDepth; // the dirty check must see a pick still waiting on its timer
-  if LOpen and not BookIsDirty(FBook.Snapshot, FSnapshot, FBookLevel, FSavedLevel) then
+  if LOpen and not HasUnsavedEdits then
   begin
     var LOldLevel: TTextLevel:= FBookLevel;
     SetBookLevel(ALevel);

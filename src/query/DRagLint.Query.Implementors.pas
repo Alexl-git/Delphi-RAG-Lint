@@ -200,27 +200,10 @@ function ImplementingMethodsOf(const pStore: ISymbolStore; const pMember: TSymbo
 /// </remarks>
 function ImplementingClassesOf(const pStore: ISymbolStore; const pIntf: TSymbol): TArray<TSymbol>;
 
-/// <summary>The "N implementors" code-lens data of one file: every interface declared in
-/// it (its implementing classes) and every interface method (its answering methods).</summary>
-/// <param name="pStores">The stores that index the file; the first that knows it answers.</param>
-/// <param name="pPath">The file's full path.</param>
-/// <returns>A new array of {line (0-based), count}, count &gt; 0 only; the caller owns it.</returns>
-/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
-/// <remarks>
-/// Read-only. One entry per line.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Handle (DRagLint.LSP.Feature.CodeLens.pas), DRagLint.LSP.Server.TLSPServer.HandleCallerCounts (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.ImplementingClassesOf, DRagLint.Query.Implementors.ImplementingMethodsOf, DRagLint.Query.Implementors.IsRoutineKind, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
-/// <para>Returns: TJSONArray.Create</para>
-/// <para>Catches: Exception (re-raise)</para>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
-/// <seealso cref="DRagLint.Query.Implementors.ImplementingClassesOf"/>
-/// <seealso cref="DRagLint.Query.Implementors.ImplementingMethodsOf"/>
-/// <seealso cref="DRagLint.Query.Implementors.IsRoutineKind"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ImplementorCountsForFile(const pStores: TArray<ISymbolStore>; const pPath: string): TJSONArray;
+/// <summary>The names of a heritage list without type arguments and unit names: `TBase<T>, Unit.IFoo` = TBase, IFoo.</summary>
+/// <param name="pHeritage">The text between the brackets behind `class`.</param>
+/// <returns>The names in source order.</returns>
+function HeritageNames(const pHeritage: string): TArray<string>;
 
 /// <summary>Renders the report as the `implementors/1` JSON document.</summary>
 /// <param name="pReport">The report.</param>
@@ -797,44 +780,6 @@ begin
   finally
     Seen.Free;
     Ctx.Free;
-  end;
-end;
-
-function ImplementorCountsForFile(const pStores: TArray<ISymbolStore>; const pPath: string): TJSONArray;
-begin
-  Result:= TJSONArray.Create;
-  try
-    for var St in pStores do
-    begin
-      if St = nil then Continue;
-      var Syms:= St.FindSymbolsByFile(pPath);
-      if Length(Syms) = 0 then Continue;
-      var Seen:= TDictionary<Integer, Boolean>.Create;
-      try
-        for var S in Syms do
-        begin
-          var N:= 0;
-          if S.Kind = skInterface then N:= Length(ImplementingClassesOf(St, S))
-          else if IsRoutineKind(S.Kind) and (St.GetSymbolById(S.ParentId).Kind = skInterface) then
-            N:= Length(ImplementingMethodsOf(St, S));
-          if (N = 0) or (S.StartLine <= 0) or Seen.ContainsKey(S.StartLine) then Continue;
-          Seen.Add(S.StartLine, True);
-          var O:= TJSONObject.Create;
-          Result.AddElement(O);
-          O.AddPair('line', TJSONNumber.Create(S.StartLine - 1));
-          O.AddPair('count', TJSONNumber.Create(N));
-        end;
-      finally
-        Seen.Free;
-      end;
-      Exit;
-    end;
-  except
-    on Exception do
-    begin
-      Result.Free;
-      raise;
-    end;
   end;
 end;
 

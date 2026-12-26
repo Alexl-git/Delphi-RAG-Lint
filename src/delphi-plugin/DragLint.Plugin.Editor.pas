@@ -83,6 +83,11 @@ function EnsureLspClient: TDragLintLspClient;
 /// </remarks>
 function CurrentLspClient: TDragLintLspClient;
 
+/// <summary>Drops the running count of a file's caller notes: the file is being closed.</summary>
+/// <param name="AFilePath">The file; a count of another one goes on.</param>
+/// <remarks>Main thread only. The file is asked for again when it is opened again.</remarks>
+procedure CancelCallerCounts(const AFilePath: string);
+
 
 { v0.40.8c: exposed for the dwell tracker so it can produce the same
   "kind   name   --   unit.pas (line)" header that menu InvokeHover does. }
@@ -1575,9 +1580,9 @@ const
     seconds after the dot is worse than none. }
   LSP_COMMAND_TIMEOUT_MS       = 5000;
   COMPLETION_SILENT_TIMEOUT_MS = 1200;
-  { callerCounts on a big library unit can take minutes; the lens gives up
-    after this and the file is not asked again (CodeLensCache). }
+  { callerCounts of a big library unit can take some seconds; a later answer is still taken }
   CALLER_COUNTS_TIMEOUT_MS     = 8000;
+  CALLER_COUNTS_RETRY_MS       = 1000;
   { Async popups open this far below the pointer, like every other popup here (96 dpi). }
   POPUP_BELOW_CURSOR_PX        = 20;
 
@@ -7243,6 +7248,29 @@ var
     drops its callback), so "in flight" is only believed for the SAME client. }
   GCallerCountsId    : Integer            = 0;
   GCallerCountsClient: TDragLintLspClient = nil;
+  GCallerCountsFile  : string             = '';
+  GCallerCountsRetry : Boolean            = False;
+
+{ The engine was busy: the notes of the unit on top are asked for again a little later. }
+procedure RetryCallerCounts;
+begin
+  if GCallerCountsRetry then Exit;
+  GCallerCountsRetry:= True;
+  ForceQueueOwned(
+    procedure
+    begin
+      GCallerCountsRetry:= False;
+      PopulateTopNotes;
+    end, CALLER_COUNTS_RETRY_MS);
+end;
+
+procedure CancelCallerCounts(const AFilePath: string);
+begin
+  if (GCallerCountsId = 0) or not SameText(GCallerCountsFile, AFilePath) then Exit;
+  if GCallerCountsClient = CurrentLspClient then GCallerCountsClient.CancelRequest(GCallerCountsId);
+  GCallerCountsId:= 0;
+  GCallerCountsClient:= nil;
+end;
 
 function LspCallerCounts(const AFilePath: string; const ADone: TCallerCountsDone): Boolean;
 { 2026-10-29: ASYNC, one at a time, and never while the engine is busy. The
@@ -7250,7 +7278,7 @@ function LspCallerCounts(const AFilePath: string; const ADone: TCallerCountsDone
   on a big library unit the engine then spent 13 minutes on it while every
   hover queued behind (docs\INBOX-ide-hang-on-slow-engine.md section 2).
   Returns True when the request was SENT or deliberately DECLINED (one already
-  in flight, engine busy or still starting -- the next activation asks again);
+  in flight, engine busy or still starting -- RetryCallerCounts asks again);
   False only when no LSP client can exist, and the cache then falls back. }
 var
   Cli   : TDragLintLspClient;
@@ -7262,15 +7290,24 @@ begin
     if Cli = nil then
     begin
       Result:= CurrentLspClient <> nil;   { starting: decline, do not spawn }
+      if Result then RetryCallerCounts;
       Exit;
     end;
     Result:= True;
-    if (GCallerCountsId <> 0) and (GCallerCountsClient = Cli) then Exit;
+    if (GCallerCountsId <> 0) and (GCallerCountsClient = Cli) then
+    begin
+      if not SameText(GCallerCountsFile, AFilePath) then RetryCallerCounts;
+      Exit;
+    end;
     { IsBusy ignores BACKGROUND requests (so a slow count never starves a
       hover); a background pass itself still waits until the engine owes
       nothing -- including a timed-out earlier count -- so counts never pile
       up behind each other. }
-    if Cli.IsBusy or (Cli.OutstandingCount > 0) then Exit;
+    if Cli.IsBusy or (Cli.OutstandingCount > 0) then
+    begin
+      RetryCallerCounts;
+      Exit;
+    end;
 
     Params:= TJSONObject.Create;
     try
@@ -7323,6 +7360,7 @@ begin
     begin
       GCallerCountsId    := Id;
       GCallerCountsClient:= Cli;
+      GCallerCountsFile  := AFilePath;
     end;
   except
     { A code lens must never surface an exception. }

@@ -1449,6 +1449,7 @@ uses
   DragLint.Plugin.TreeSelection in '..\..\src\delphi-plugin\DragLint.Plugin.TreeSelection.pas',
   DLT.Area.V290w41 in 'areas\v290w41\DLT.Area.V290w41.pas',
   DLT.V290w41.CallerCounts in 'areas\v290w41\DLT.V290w41.CallerCounts.pas',
+  DLT.V290w41.Implementors in 'areas\v290w41\DLT.V290w41.Implementors.pas',
   DLT.V290w41.Plugin in 'areas\v290w41\DLT.V290w41.Plugin.pas',
   DLT.Area.V290silent29 in 'areas\v290silent29\DLT.Area.V290silent29.pas',
   DLT.V290silent29.Shapes in 'areas\v290silent29\DLT.V290silent29.Shapes.pas',

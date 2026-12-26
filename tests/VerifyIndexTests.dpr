@@ -244,6 +244,7 @@ uses
   DRagLint.Query.BorderLinks in '..\src\query\DRagLint.Query.BorderLinks.pas',
   DRagLint.Query.BorderView in '..\src\query\DRagLint.Query.BorderView.pas',
   DRagLint.Query.CallerSites in '..\src\query\DRagLint.Query.CallerSites.pas',
+  DRagLint.Query.ImplementorCounts in '..\src\query\DRagLint.Query.ImplementorCounts.pas',
   DRagLint.Query.FileCallers in '..\src\query\DRagLint.Query.FileCallers.pas',
   DRagLint.Query.CallerWalk in '..\src\query\DRagLint.Query.CallerWalk.pas',
   DRagLint.Query.CallView in '..\src\query\DRagLint.Query.CallView.pas',
