@@ -70,4 +70,13 @@ begin
     FillChar(ABuf, ASize, 0);
 end;
 
+{ The caller names the kind of the buffer it passes. }
+procedure FillByKind(AKind: Integer; out ABuf); // OK out-param-not-set
+begin
+  case AKind of
+    1: Integer(ABuf) := 1;
+    2: Double(ABuf) := 1.5;
+  end;
+end;
+
 end.

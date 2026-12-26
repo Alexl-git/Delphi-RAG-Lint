@@ -897,14 +897,16 @@ begin
 end;
 
 { 2.9 GUARDS28: ABody, what stands behind `with X do`, may write a member of the record ARec: it assigns one, takes its
-  address, hands one to a call or runs a method of the record. }
+  address, hands one to a call or runs a method of the record. A body that names no member of ARec tells that the variable has
+  another record of that name (TScrollInfo of Windows and of FMX), so nothing is known. }
 function BodyFills(const ABody: string; const ARec: TSymbol; const AIn: ISymbolStore): Boolean;
 begin
-  Result:= False;
+  Result:= True;
   for var Word: TMatch in TRegEx.Matches(ABody, '(?<![.\w])[A-Za-z_]\w*') do
   begin
     var Member: TSymbol:= AIn.FindChildSymbolByName(ARec.Id, Word.Value);
     if Member.Id <= 0 then Continue;
+    Result:= False;
     if IsRoutineKind(Member.Kind) then Exit(True);
     var Before: Integer:= SkipWsBack(ABody, Word.Index - 1);
     var After: Integer:= SkipWsFwd(ABody, LvalueEnd(ABody, Word.Index, Word.Length));

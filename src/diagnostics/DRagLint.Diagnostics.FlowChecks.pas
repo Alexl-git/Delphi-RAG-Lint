@@ -7783,7 +7783,8 @@ var
 
   { True when the caller learns something from the routine besides parameter AOut: a function result, another var or out
     parameter, or a value behind a pointer parameter (pceltFetched: PLongint). A size the caller passed tells it too: ARoutine
-    compares a value parameter by order or with 0 (if ASize > 0 then FillChar(P, ASize, 0)). }
+    compares a value parameter by order or with 0 (if ASize > 0 then FillChar(P, ASize, 0)). So does the kind of the buffer it
+    passed (case AKind of ..). }
   function TellsCaller(AVars: TRoutineVarTable; AOut: Integer; const ARoutine: TTSNode; const ASrc: TBytes): Boolean;
   begin
     Result := AVars.IndexOf('result') >= 0;
@@ -7793,9 +7794,9 @@ var
         or ((AVars.Get(K).Kind in [vkParamValue, vkParamConst]) and PointerType.IsMatch(Trim(AVars.Get(K).TypeText)))));
     if Result then Exit;
     var Text: string := NodeStr(ARoutine, ASrc);
-    for var M: TMatch in TRegEx.Matches(Text, '\b([a-z_]\w*)\s*(?:<=|>=|<(?!>)|>|(?:<>|(?<!:)=)\s*0\b)', [roIgnoreCase]) do
+    for var M: TMatch in TRegEx.Matches(Text, '\bcase\s+([a-z_]\w*)\s+of\b|\b([a-z_]\w*)\s*(?:<=|>=|<(?!>)|>|(?:<>|(?<!:)=)\s*0\b)', [roIgnoreCase]) do
     begin
-      var Slot: Integer := AVars.IndexOf(LowerCase(M.Groups[1].Value));
+      var Slot: Integer := AVars.IndexOf(LowerCase(M.Groups[M.Groups.Count - 1].Value));
       if (Slot >= 0) and (AVars.Get(Slot).Kind in [vkParamValue, vkParamConst]) then Exit(True);
     end;
   end;
