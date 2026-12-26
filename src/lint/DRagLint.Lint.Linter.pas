@@ -69,7 +69,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Completion, DRagLint.LSP.Context, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server, DRagLint.MCP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TLinter = class  // dl:ok high-response@cb1c -- REVIEWED 2026-11-21 SLZ-S05: RFC 63; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TLinter = class
     strict private
       { See the WalkFilter property. nil = no scoping, which is every caller
         except the scoped directory walk. }
@@ -1304,7 +1304,7 @@ begin
   P:= LastDelimiter('.', Seg);
   if P > 0 then Seg:= Copy(Seg, P + 1, MaxInt);
   Result:=
-    (Seg = 'password') or (Seg = 'passwd') or (Seg = 'pwd') or  // dl:ok boolean-expression-complexity@56a9 -- REVIEWED 2026-11-21 SLZ-S05: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    (Seg = 'password') or (Seg = 'passwd') or (Seg = 'pwd') or
     (Seg = 'secret') or (Seg = 'apikey') or (Seg = 'privatekey') or
     (Seg = 'passphrase') or (Seg = 'connectionpassword') or (Seg = 'encryptedpassword'); { encrypted with the key of the component library }
 end; // function

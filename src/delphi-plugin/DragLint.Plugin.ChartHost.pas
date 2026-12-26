@@ -179,7 +179,7 @@ type
   /// <remarks>Main thread only. One host process per panel. Destroying the panel closes the host (then kills it),
   /// and the job object kills it if the IDE dies first, so no host outlives its panel. A message is accepted only
   /// from a window of the host's own process.</remarks>
-  TChartHostPanel = class(TCustomPanel)  // dl:ok high-response@4467 -- one owner of one child process: launch, poll, dock, send, receive, close
+  TChartHostPanel = class(TCustomPanel)
   private
     FProcInfo: TProcessInformation;
     FHasProc: Boolean;
@@ -1009,7 +1009,7 @@ begin
   { TWinControl.Destroy of an owner form calls DestroyWindow on ITS handle, which skips DestroyWnd here; WM_DESTROY
     still arrives while the host's window (our child) exists, so the close command can reach it }
   WindowLost;
-  inherited;  // dl:ok inherited-bare@246d -- a message handler passes WM_DESTROY on to the ancestor's handler of the same message
+  inherited;
 end;
 
 procedure TChartHostPanel.DestroyWnd;
@@ -1034,7 +1034,7 @@ begin
   if FRecreatePending then PostMessage(Handle, WM_CHART_RECREATED, 0, 0);
 end;
 
-procedure TChartHostPanel.WMChartRecreated(var pMsg: TMessage);  // dl:ok message-handler-without-inherited@5ad3 -- WM_CHART_RECREATED is this panel's own private message; there is no default processing to keep
+procedure TChartHostPanel.WMChartRecreated(var pMsg: TMessage);
 begin
   if not FRecreatePending then Exit;  { a KillHost or a Launch since the post }
   FRecreatePending:= False;
@@ -1064,7 +1064,7 @@ begin
   PostMessage(Handle, WM_CHART_EVENT, 0, 0);
 end;
 
-procedure TChartHostPanel.WMChartEvent(var pMsg: TMessage);  // dl:ok message-handler-without-inherited@1ceb -- WM_CHART_EVENT is this panel's own private message; there is no default processing to keep
+procedure TChartHostPanel.WMChartEvent(var pMsg: TMessage);
 begin
   while FEvents.Count > 0 do
   begin

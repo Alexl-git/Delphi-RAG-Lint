@@ -132,7 +132,7 @@ begin
   WriteMark(AStore);
 end;
 
-procedure BeginTargetRunMark(const AStore: ISymbolStore; const AIndexer: IIndexer; const AArgs: TArgs; const ADbPath: string); // dl:ok data-clump@a60e -- REVIEWED 2026-12-24 STAGETAIL26: the run's store, command line and database path; a record for one call site adds nothing
+procedure BeginTargetRunMark(const AStore: ISymbolStore; const AIndexer: IIndexer; const AArgs: TArgs; const ADbPath: string);
 begin
   var Project: string:= if AArgs.ProjectPath <> '' then AArgs.ProjectPath
     else if SameText(ExtractFileExt(AArgs.Path), '.dproj') or SameText(ExtractFileExt(AArgs.Path), '.dpr') or

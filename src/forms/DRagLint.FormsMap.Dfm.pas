@@ -167,7 +167,7 @@ type
   /// <para>Used in units: DRagLint.FormsMap, DRagLint.MenuTree.Dfm</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TFormDfmTree = class  // dl:ok high-response@05c0 -- RFC is the .dfm walk's string and collection calls; the parser, the link indexes and the way builder share one node list and splitting them only moves the same calls around
+  TFormDfmTree = class
   private
     FNodes     : TObjectList<TFormDfmNode>;
     FRoot      : TFormDfmNode;

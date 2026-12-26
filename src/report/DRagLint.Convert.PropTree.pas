@@ -267,7 +267,7 @@ type
   /// <para>Used in units: DRagLint.Convert.PropCache, DRagLint.Convert.PropTree</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TPropMemberResolver = class  // dl:ok high-response@e41c -- BuildPropTree's per-member resolution moved out of its nested walk unchanged (T2b); the helpers were nested routines of one function before, the response set is the same code's
+  TPropMemberResolver = class
   private
     FStore     : ISymbolStore;
     FOpts      : TPropTreeOptions;

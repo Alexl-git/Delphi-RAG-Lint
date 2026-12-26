@@ -785,7 +785,7 @@ type
   end;
 
   { the loader: one pass per table, everything joined in memory by id, emitted in text order }
-  TSiteLoader = class  // dl:ok high-response@63fc -- REVIEWED 2026-11-30 SITE2: one loader pass per index table; the S4 depth passes (facts, callers, wiring, has-a) are small methods over the same page maps
+  TSiteLoader = class
   strict private
     FModel: TSiteModel;
     FQ: TFDQuery;

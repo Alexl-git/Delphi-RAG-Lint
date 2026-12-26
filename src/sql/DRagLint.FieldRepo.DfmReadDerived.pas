@@ -103,7 +103,7 @@ type
   end;
 
   { The derived fields of one read. Lives for one call of the extension. }
-  TDerivedPlanner = class  // dl:ok high-response@dde6 -- REVIEWED 2026-11-27 LIN-2: one private planner object for one call of the extension -- it joins the plan host, the lineage model, the repository rows and the relation graph by design; splitting it would only pass the same four references around
+  TDerivedPlanner = class
   private
     FHost: TDfmrPlanHost;
     FModel: TFieldLineageModel;

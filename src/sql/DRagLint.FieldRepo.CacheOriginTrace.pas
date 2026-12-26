@@ -184,7 +184,7 @@ type
     Path: string;
   end;
 
-  TCacheOriginTracer = class(TInterfacedObject, IFrCacheOriginTracer)  // dl:ok high-response@3733 -- REVIEWED 2026-12-20 LOOKUPCACHE: one trace over one index; private to the unit, its response set is query helpers, text checks and one method per fact
+  TCacheOriginTracer = class(TInterfacedObject, IFrCacheOriginTracer)
   strict private
     FConn: TFDConnection;
     FWhyNot: string; // why there is no index; '' = FConn is open

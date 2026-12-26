@@ -442,7 +442,7 @@ type
   end;
 
   { One unit's facts and the walk over its writes. Lives for one ReadUnit call. }
-  TUnitReader = class  // dl:ok god-class@e372, high-response@e372 -- REVIEWED 2026-11-27 LIN-1: one private per-unit reader -- the fact tables of ONE unit and the walk over its writes share the lookups by design; it lives for one ReadUnit call; REVIEWED 2026-11-27 LIN-1: same private per-unit reader; most of the response set is the eight straight-line loaders
+  TUnitReader = class  // dl:ok god-class@e372 -- REVIEWED 2026-11-27 LIN-1: one private per-unit reader -- the fact tables of ONE unit and the walk over its writes share the lookups by design; it lives for one ReadUnit call; REVIEWED 2026-11-27 LIN-1: same private per-unit reader; most of the response set is the eight straight-line loaders
   private
     FConn: TFDConnection;
     FFileId: Int64;

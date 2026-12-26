@@ -118,7 +118,7 @@ type
   /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.Doc.SharedFacts, [drag-lint]DRagLint.Doc.SharedWiring</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSharedFacts = class  // dl:ok high-response@e60c -- REVIEWED 2026-11-22 SLZ-S07: high-response measured a response set of 58 (>50), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  TSharedFacts = class
   public
     /// <summary>True when the stored block differs from a fresh render in a way
     /// that counts as drift.</summary>

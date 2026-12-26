@@ -582,7 +582,7 @@ begin
     end);
 end;
 
-procedure InvokeGridCopy(pSender: TObject);  // dl:ok unused-parameter@1fb2 -- TCmd152Click signature
+procedure InvokeGridCopy(pSender: TObject);
 var
   VContext: TGcpContext;
 begin

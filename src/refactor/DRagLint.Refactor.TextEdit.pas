@@ -219,7 +219,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConvertApply, DRagLint.CLI.CycleFix, DRagLint.Convert.Apply, DRagLint.LSP.UsesOnSave, DRagLint.Refactor.ExtractMethod, DRagLint.Refactor.Rename, DRagLint.Refactor.RenameProof</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TTextEditApplier = class  // dl:ok high-response@b451 -- measured RFC 53 (>50); the class is the refactoring's single driver, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+  TTextEditApplier = class
   private
     /// <summary><!-- drag-lint:auto sum -->One kept edit applied to ALines (the per-kind
     /// half of ApplyGroup).</summary>

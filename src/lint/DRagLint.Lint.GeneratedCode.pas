@@ -156,7 +156,7 @@ function EntryOf(const pFileName: string): TGenEntry;
 begin
   var Age: TDateTime:= 0;
   var Exists: Boolean:= FileAge(pFileName, Age);
-  if GCache.TryGetValue(pFileName, Result) and (Result.Exists = Exists) and (Result.Age = Age) then  // dl:ok float-equality-comparison@124f -- the SAME file stamp is the cache key: any change, however small, must re-read
+  if GCache.TryGetValue(pFileName, Result) and (Result.Exists = Exists) and (Result.Age = Age) then
     Exit;
   Result:= Default(TGenEntry);
   Result.Age:= Age;

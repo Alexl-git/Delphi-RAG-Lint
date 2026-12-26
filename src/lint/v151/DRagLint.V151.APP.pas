@@ -144,7 +144,7 @@ var
   Text: string;
 begin
   Result:= nil;
-  if not (ACtx.Wants(RULE_TLS_VERIFY_OFF) or ACtx.Wants(RULE_UI_CALL) or ACtx.Wants(RULE_DUNITX_NO_ASSERT)  // dl:ok boolean-expression-complexity@6f93 -- REVIEWED 2026-11-14 v151 INT: one flat predicate over fixed values; splitting it does not make it clearer
+  if not (ACtx.Wants(RULE_TLS_VERIFY_OFF) or ACtx.Wants(RULE_UI_CALL) or ACtx.Wants(RULE_DUNITX_NO_ASSERT)
     or ACtx.Wants(RULE_CONTRACT_CLASS) or ACtx.Wants(RULE_WEAK_CIPHER) or ACtx.Wants(RULE_ASM_NO_WIN64)
     or ACtx.Wants(RULE_WRITELN_GUI)) then Exit;
   Text:= ReadAppSource(ACtx.Path);

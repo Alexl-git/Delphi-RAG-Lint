@@ -160,7 +160,7 @@ const
   CHAR_LITERAL_PATTERN = '^(''([^'']|'''''')''|#\d{1,5}|#\$[0-9A-Fa-f]{1,4})$';
 
 type
-  TEnumRulesScan = class  // dl:ok high-response@10b6 -- REVIEWED 2026-12-03 INT-165: one scanner class per rule family by design (V151 provider pattern); splitting it would only spread the same calls
+  TEnumRulesScan = class
   strict private
     FPath: string;
     FSrc: TBytes;

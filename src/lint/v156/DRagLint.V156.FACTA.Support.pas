@@ -307,7 +307,7 @@ type
   /// <para>Used in units: DRagLint.V156.FACTA</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TNoReturnRun = class  // dl:ok high-response@7dba -- REVIEWED 2026-11-26 v156 FA-1: one walker per file run; its two checks share the tree helpers and the facts
+  TNoReturnRun = class
   strict private
     FCtx     : TV151FileCtx;
     FSrc     : TBytes;

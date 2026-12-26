@@ -229,7 +229,7 @@ type
   end;
 
   /// <summary>One planning run. Owns the unit texts; reads the index through one connection.</summary>
-  TMovePlanner = class  // dl:ok god-class@0a70, high-response@0a70 -- REVIEWED 2026-12-21 v210 INTLINT: TMovePlanner is one plan object holding the whole move state (source, target, edits, refusals); its methods are the planner steps and split only by passing that state
+  TMovePlanner = class  // dl:ok god-class@0a70 -- REVIEWED 2026-12-21 v210 INTLINT: TMovePlanner is one plan object holding the whole move state (source, target, edits, refusals); its methods are the planner steps and split only by passing that state
   strict private
     FStore: ISymbolStore;
     FConn: TFDConnection;

@@ -240,7 +240,7 @@ type
   /// <para>Used in units: DRagLint.Charts.DataModule, DRagLint.CLI.DataModule, DRagLint.V167.DataModule</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDataModuleModel = class  // dl:ok high-response@8040 -- REVIEWED 2026-12-05 DATAMOD-2: the one model every report, list, chart and rule builds through; its lazy project-wide scans are the point of sharing it
+  TDataModuleModel = class
   strict private
     FIndex: TChartsIndex;
     FDmClasses: TDictionary<string, Boolean>;

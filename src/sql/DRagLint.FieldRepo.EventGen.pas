@@ -497,7 +497,7 @@ begin
 end;
 
 type
-  TEventGenPlanner = class  // dl:ok high-response@1935 -- REVIEWED 2026-11-30 FR2-EVENTS: one planner per run; DFM reader, unit check, dataset facts and the plan share its state (as TGridWritePlanner)
+  TEventGenPlanner = class
   strict private
     FForm: TGridCopyForm;
     FDoc: TDfmDocument;

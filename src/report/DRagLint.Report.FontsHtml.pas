@@ -64,7 +64,7 @@ const
     '})();';
 
 type
-  TFontPage = class  // dl:ok high-response@9db3 -- 2026-12-24 FONTS27: writes one page; its methods are short and private
+  TFontPage = class
   private
     FReport: TFontReport;
     FFolder: string;

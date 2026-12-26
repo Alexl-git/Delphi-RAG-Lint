@@ -276,7 +276,7 @@ end;
 type
   /// <summary>One run of the question: the facts read from the index and the chart built from them.</summary>
   /// <remarks>Owns the index handle and every list; one instance per Emit call.</remarks>
-  TContainerMap = class  // dl:ok high-response@5ed0 -- REVIEWED 2026-12-03 CH1a: one chart question end to end (read, classify, csv, dot); the response set is the charts helpers it draws with
+  TContainerMap = class
   strict private
     FArgs: TQuestionArgs;
     FOutDir: string;

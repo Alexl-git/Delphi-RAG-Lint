@@ -43,7 +43,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.MCP.Server, DRagLint.Refactor.CompileGate</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TCompileChecker = class  // dl:ok high-response@c506 -- REVIEWED 2026-11-21 SLZ-S04: RFC 59; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  TCompileChecker = class
     public
       /// <summary>Compiles ATarget and returns the parsed compiler findings.</summary>
       /// <param name="ATarget">A .dproj (compiled via msbuild) or a .pas/.dpr/.dpk (via dcc64).</param>

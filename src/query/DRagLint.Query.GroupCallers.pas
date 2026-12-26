@@ -222,7 +222,7 @@ const
 
 type
   { Collects the answer; one instance per question. }
-  TGroupAsker = class  // dl:ok high-response@7fb5 -- one question over several indexes: the calls are the reads of one answer, each step is a method of its own
+  TGroupAsker = class
   strict private
     FReport: TGroupCallersReport;
     FQuestion: TGroupQuestion;

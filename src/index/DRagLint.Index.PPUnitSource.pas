@@ -73,7 +73,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.Index.PPUnitSource</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TPPUnitSourceResolver = class(TInterfacedObject, IPPUnitSource, IPPUnitFiles, IPPUnitDeps)  // dl:ok high-response@267d -- REVIEWED 2026-11-20: the resolver IS the per-run IF symbol table (IPPUnitSource + IPPUnitFiles + IPPUnitDeps over one lock and one scan cache); 1.52.3 INCRPP-LIMITS added UnitFileClosure, which must read the same scan cache under the same lock
+  TPPUnitSourceResolver = class(TInterfacedObject, IPPUnitSource, IPPUnitFiles, IPPUnitDeps)
   private type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->

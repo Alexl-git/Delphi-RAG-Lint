@@ -226,7 +226,7 @@ begin
     begin
       VVals := '';
       for VCol in pTable.Columns do
-        VVals := VVals + IfThen(VVals = '', '', ', ') + CellLiteral(VQuery.FieldByName(VCol.Name), VCol);  // dl:ok field-by-name-in-loop@57bc -- REVIEWED BK-Q 2026-11-27: columns are the loop; one lookup per cell -- REVIEWED BK-Q 2026-11-27: one row's few columns
+        VVals := VVals + IfThen(VVals = '', '', ', ') + CellLiteral(VQuery.FieldByName(VCol.Name), VCol);
       pLines.Add(VHead + VVals + ');');
       Inc(VCount);
       VQuery.Next;

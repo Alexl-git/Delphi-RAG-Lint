@@ -444,7 +444,7 @@ begin
   FFreesByHand:= LOuter;
 end;
 
-function TCollector2.Run: TArray<TTypedSite2>;  // dl:ok separate-query-from-modifier@a8da -- REVIEWED 2026-12-21 LZ22-1: Run fills the collector sinks only through Visit and returns the de-duplicated sites; the field writes are the visitor scratch state of a one-shot collector object, so there is no separate query to split out
+function TCollector2.Run: TArray<TTypedSite2>;
 var
   LParsed: TParsedFile;
   LSeen  : TDictionary<Int64, Boolean>;

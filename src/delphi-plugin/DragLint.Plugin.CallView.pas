@@ -156,7 +156,7 @@ type
   TCallViewChange = reference to procedure(pNode: TCallViewNode);
 
   /// <summary>One callers view: follows a cursor, asks the engine, keeps the tree.</summary>
-  TCallViewSession = class  // dl:ok high-response@3c6f, god-class@3c6f -- REVIEWED 2026-12-25 CALLVIEW28: one session object owns the place, the questions and the tree; splitting it would share its state
+  TCallViewSession = class  // dl:ok god-class@3c6f -- REVIEWED 2026-12-25 CALLVIEW28: one session object owns the place, the questions and the tree; splitting it would share its state
   strict private type
     TQuestionKind = (qkNone, qkPlace, qkName, qkSymbol);
 

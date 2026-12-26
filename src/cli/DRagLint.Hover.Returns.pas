@@ -766,7 +766,7 @@ end;
 
 function IsTailOperator(const AWord: string): Boolean;
 begin
-  Result:= (AWord = 'and') or (AWord = 'or') or (AWord = 'not') or (AWord = 'xor')  // dl:ok boolean-expression-complexity@cfbb -- REVIEWED 2026-11-22 SLZ-S02: boolean-expression-complexity measured 12 and/or/xor operators (limit 4), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  Result:= (AWord = 'and') or (AWord = 'or') or (AWord = 'not') or (AWord = 'xor')
         or (AWord = 'div') or (AWord = 'mod') or (AWord = 'shl') or (AWord = 'shr')
         or (AWord = 'in')  or (AWord = 'is')  or (AWord = 'as')
         or (AWord = 'to')  or (AWord = 'downto');

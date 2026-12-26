@@ -118,7 +118,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.DocRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDocDrift = class  // dl:ok high-response@2208 -- REVIEWED 2026-11-22 SLZ-S07: high-response measured a response set of 56 (>50), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  TDocDrift = class
   public
     /// <summary>Analyzes ADoc against ASym's live signature and body facts,
     /// returning all drift findings (empty when the doc is structurally current).

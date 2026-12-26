@@ -244,7 +244,7 @@ type
   /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TTraceAnchorResolver = class  // dl:ok high-response@b9dc -- REVIEWED 2026-10-17: the resolver IS the PS Part 1 family (Resolve-TraceAnchor .. Get-EventWiring); its response set is the SQL and formatting calls each form makes, already split into per-form private procedures
+  TTraceAnchorResolver = class
   private
     type
       /// <summary>The field a dataset property reads (Resolve-PropertyReadField's result).</summary>

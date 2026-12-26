@@ -334,7 +334,7 @@ begin
       var LIsTake: Boolean:= LAct in [laTake, laShare];
       if not LIsTake and not (FPaths.Find(LRoutine.Calls[LNode.Call].TargetId, LTarget) and FNear.ContainsKey(LTarget.Id)) then Continue;
       var LHeld: TArray<THeldLock>:= nil;
-      FLocks.HeldAt(LRoutine, LNode, LHeld);  // dl:ok function-result-ignored -- nothing was held before
+      FLocks.HeldAt(LRoutine, LNode, LHeld);
       if LHeld = nil then Continue;
       if LIsTake then
       begin
@@ -405,7 +405,7 @@ begin
         LNext.From:= LAt - 1;
         LNext.Via:= LNode;
         LNext.Held:= LStep.Held;
-        FLocks.HeldAt(LStep.Routine, LNode, LNext.Held);  // dl:ok function-result-ignored -- what is held in the called routine, not since when
+        FLocks.HeldAt(LStep.Routine, LNode, LNext.Held);
         LSteps.Add(LNext);
       end;
     end;
@@ -572,7 +572,7 @@ begin
         var LCall: TPathCall:= LEntry.Routine.Calls[LNode.Call];
         if (LCall.Line <> StrToInt(ARow[1])) or (LCall.Col <> StrToInt(ARow[2])) or (LCall.TargetId <> 0) then Continue;
         LEntry.Node:= LNode;
-        FLocks.HeldAt(LEntry.Routine, LNode, LEntry.Held);  // dl:ok function-result-ignored -- nothing was held before
+        FLocks.HeldAt(LEntry.Routine, LNode, LEntry.Held);
         if LEntry.Held <> nil then LFound:= LFound + [LEntry];
       end;
     end);

@@ -121,7 +121,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V210.BugShape.Support
   , DRagLint.V290.TickCount
-  , DRagLint.V151.RTLCOLL.Support  // dl:ok uses-global-census@2049 -- REVIEWED 2026-11-14 v151 INT: a frame lane unit reads only the rule-id consts of its own Support unit; the census is the intended shape
+  , DRagLint.V151.RTLCOLL.Support
   ;
 
 procedure AddHits(var AList: TArray<TLintFinding>; const ACtx: TV151FileCtx; const AMasked: string;

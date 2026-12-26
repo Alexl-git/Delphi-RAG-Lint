@@ -494,7 +494,7 @@ begin
     gate stayed narrow, and lint-tree kept reporting nothing. That persisting red
     is the positive control this comment's predecessor lacked, and it is why the
     gate was widened LAST rather than first. }
-  Result:= SameText(pKind, 'procedure') or SameText(pKind, 'function')  // dl:ok boolean-expression-complexity@2af0 -- REVIEWED 2026-09-23. A flat or-chain of kind names IS the readable form here, and it is what the comment above spends thirty lines justifying: each term is one kind the resolver binds by id, added on a dated line of evidence. Extracting named sub-expressions would group kinds that have nothing in common but their arrival date and hide the one fact a reader needs -- which kinds are in. Pre-existing at 6 operators (HEAD:458); enum_value took it to 7.
+  Result:= SameText(pKind, 'procedure') or SameText(pKind, 'function')
         or SameText(pKind, 'method')    or SameText(pKind, 'constructor')
         or SameText(pKind, 'destructor')
         or SameText(pKind, 'property')  or SameText(pKind, 'field')

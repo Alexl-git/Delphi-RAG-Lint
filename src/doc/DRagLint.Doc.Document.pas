@@ -70,7 +70,7 @@ type
   /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch, DRagLint.Lint.DocRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TDocumenter = class  // dl:ok high-response@c502 -- REVIEWED 2026-11-22 SLZ-S07: high-response measured a response set of 61 (>50), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+  TDocumenter = class
   public
     /// <summary>Resolves AQName in the index and computes the DocInsight
     /// comment edits for its declaration. Reads the source file (ANSI) and the
@@ -1127,7 +1127,7 @@ var
 begin
   Inc(GExistingDocCalls);
   if (GExistingDocRegions <> nil) and (GExistingDocStore = Pointer(AStore)) and
-     SameText(GExistingDocPath, APath) and (GExistingDocStamp = AStamp) then Exit;  // dl:ok float-equality-comparison@b2ba -- REVIEWED 2026-12-01 PERF3.1: exact equality is the point -- both stamps come from TFile.GetLastWriteTime on the same path, any difference must invalidate the memo; an epsilon would hide a write
+     SameText(GExistingDocPath, APath) and (GExistingDocStamp = AStamp) then Exit;
   Inc(GExistingDocReads);
   Src:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
   // adp2-docregion-fix: every symbol's StartLine in this file, sorted

@@ -942,7 +942,7 @@ type
 
   { One planning run. A class so the many small steps share the lexed unit
     and the accumulating plan instead of passing a dozen parameters. }
-  TUnitRulePlanner = class  // dl:ok high-response@7a45 -- REVIEWED 2026-10-06: 51 since PlanMoves (C13 a) joined; one uses-clause rewrite whose steps share the parsed clauses -- splitting it would pass that state between classes
+  TUnitRulePlanner = class
   private
     FUnitPas   : string;
     FUnitName  : string;

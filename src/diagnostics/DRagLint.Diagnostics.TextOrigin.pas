@@ -34,7 +34,7 @@ type
   /// <summary>Answers for one parsed unit whether a string comparison is exact by construction.</summary>
   /// <remarks>Not thread-safe. Reads the unit on the first question only. The tree, the bytes and what ATypeLeaf reads must outlive
   /// the instance, which owns none of them.</remarks>
-  TTextOrigin = class  // dl:ok high-response@4bf8 -- REVIEWED 2026-12-24 FPMERGE26: one reader, one question; the response set is the node-type dispatch over the parse tree
+  TTextOrigin = class
   strict private type
     TRoutine = class
     public
