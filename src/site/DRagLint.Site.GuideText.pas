@@ -142,7 +142,7 @@ type
     function TryLink(out pLabel, pTarget: string; out pEnd: Integer): Boolean;
   end;
 
-  TGuideReader = class  // dl:ok high-response -- REVIEWED 2026-12-25: one small method per element of Markdown; the count is the number of elements
+  TGuideReader = class  // dl:ok high-response@f914 -- REVIEWED 2026-12-25: one small method per element of Markdown; the count is the number of elements
   strict private
     FHooks: TGuideHooks;
     FOut: TStringBuilder;
