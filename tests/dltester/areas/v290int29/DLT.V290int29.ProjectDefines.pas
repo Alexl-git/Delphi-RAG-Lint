@@ -24,6 +24,8 @@ type
     [Test] procedure GroupWithoutConditionCounts;
     /// <summary>MSBuild reads the file from the top: a later group without $(DCC_Define) replaces, one with it adds.</summary>
     [Test] procedure OrderOfTheFileDecides;
+    /// <summary>A group with a Condition on Config or Platform alone counts when it holds.</summary>
+    [Test] procedure ConfigAndPlatformConditions;
     /// <summary>A group whose Condition is on something else stays out.</summary>
     [Test] procedure OtherConditionStaysOut;
     /// <summary>check-unit compiles with the defines of the project: clean with the define, an error without it.</summary>
@@ -78,6 +80,17 @@ begin
   Assert.AreEqual('INBASE', Defines(PLAIN + BASE_REPLACES), 'the later group replaces');
   Assert.AreEqual('INBASE LAST', Defines(BASE_REPLACES + LATER_ADDS), 'a group behind the configurations adds');
   Assert.AreEqual('EVERYWHERE', Defines(BASE_REPLACES + PLAIN), 'a group behind the configurations replaces');
+end;
+
+procedure TDLProjectDefinesTest.ConfigAndPlatformConditions;
+const
+  GROUP = '<PropertyGroup Condition="%s"><DCC_Define>%s;$(DCC_Define)</DCC_Define></PropertyGroup>';
+begin
+  Assert.AreEqual('ONDEBUG', Defines(Format(GROUP, ['''$(Config)''==''Debug''', 'ONDEBUG']) + Format(GROUP, ['''$(Config)''==''Release''', 'ONRELEASE'])));
+  Assert.AreEqual('ON64', Defines(Format(GROUP, ['''$(Config)|$(Platform)''==''Debug|Win64''', 'ON64']) +
+    Format(GROUP, ['''$(Config)|$(Platform)''==''Debug|Win32''', 'ON32'])));
+  Assert.AreEqual('CONFIG', Defines(BASE_REPLACES + PLAIN + '<PropertyGroup Condition="''$(Cfg_1)''!=''''"><DCC_Define>CONFIG</DCC_Define></PropertyGroup>'),
+    'a group between two of the configurations stands where it is written');
 end;
 
 procedure TDLProjectDefinesTest.OtherConditionStaysOut;
