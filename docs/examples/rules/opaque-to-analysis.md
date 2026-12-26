@@ -1,6 +1,6 @@
 ---
 rule: opaque-to-analysis
-no-proof: the rule needs a project index with a platform library
+no-proof: the rule stayed silent with the stand-in library of the test (trial with six calls on a Variant)
 ---
 
 # opaque-to-analysis
