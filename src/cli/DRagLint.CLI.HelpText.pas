@@ -226,13 +226,14 @@ begin
   Writeln('                               styles, so this is optional. Exit 0 = done; 1 = missing path / unreadable file; 2 = usage.');
   Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
   Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
-  Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]');
-  Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (46 ids; `ask --help` lists them) as text:');
+  Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]');
+  Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (47 ids; `ask --help` lists them) as text:');
   Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
   Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
   Writeln('                               call edges (2.2): stderr says "edges: dl N, lsp M, facts coverage X %"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)');
   Writeln('                               --question <id> is the same as the positional <question>.');
-  Writeln('                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).');
+  Writeln('                               --since: change-coupling and knowledge-map (the history read). --min-support: change-coupling only (the least shared commits of a pair).');
+  Writeln('                               --if-leaves / --no-names / --html: knowledge-map only (the units nobody but this person changed; letters for names; one page on stdout). It needs no --target.');
   Writeln('                               --coverage-db: risk only; the index (the test project''s) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.');
   Writeln('                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).');
   Writeln('                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;');
@@ -974,12 +975,12 @@ begin
   Writeln('                               Text shows the --top biggest units (default 20, 0 = all); --json is never cut: schema "map-report/1", map, total_bytes,');
   Writeln('                               unit_count, units[{unit, bytes, segments}] biggest first (equal sizes by name). The same reader feeds sbom --map.');
   Writeln('                               Exit 0 = written; 1 = map missing, not a detailed map or names no linked unit; 2 = no --map, bad --top; 3 = unknown flag.');
-  Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]');
+  Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--owners] [--json] [--no-source-links] [--wiki <dir>]');
   Writeln('                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.');
   Writeln('                               Own code only: the units the project file names and those below their folders; the header counts the units left out.');
   Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
   Writeln('                               --findings colours the map by the findings of a lint-all --json document, --changes-since by the commits');
-  Writeln('                               since a revision or day. Coverage that import-coverage stored beside the index is used without a flag.');
+  Writeln('                               since a revision or day, --owners by how many people changed each unit (git or hg; counts, no names). Coverage that import-coverage stored beside the index is used without a flag.');
   Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
   Writeln('                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\<area>.html,');
   Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');
@@ -1475,13 +1476,14 @@ begin
   begin
     Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
     Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
-    Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]');
-    Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (46 ids; `ask --help` lists them) as text:');
+    Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]');
+    Writeln('                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (47 ids; `ask --help` lists them) as text:');
     Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
     Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
     Writeln('                               call edges (2.2): stderr says "edges: dl N, lsp M, facts coverage X %"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)');
     Writeln('                               --question <id> is the same as the positional <question>.');
-    Writeln('                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).');
+    Writeln('                               --since: change-coupling and knowledge-map (the history read). --min-support: change-coupling only (the least shared commits of a pair).');
+    Writeln('                               --if-leaves / --no-names / --html: knowledge-map only (the units nobody but this person changed; letters for names; one page on stdout). It needs no --target.');
     Writeln('                               --coverage-db: risk only; the index (the test project''s) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.');
     Writeln('                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).');
     Writeln('                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;');
@@ -2665,12 +2667,12 @@ begin
   end;
   if pVerb = 'explorer' then
   begin
-    Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--json] [--no-source-links] [--wiki <dir>]');
+    Writeln('  drag-lint explorer           (--db <project.sqlite> | --project <x.dproj>) [--output <file.html>] [--findings <lint.json>] [--changes-since <rev|YYYY-MM-DD>] [--owners] [--json] [--no-source-links] [--wiki <dir>]');
     Writeln('                               Project Explorer: one offline HTML file with the units, classes and routines of the project by area.');
     Writeln('                               Own code only: the units the project file names and those below their folders; the header counts the units left out.');
     Writeln('                               Without --output the page goes to stdout. --json prints the data instead (drag-lint.explorer/1).');
     Writeln('                               --findings colours the map by the findings of a lint-all --json document, --changes-since by the commits');
-    Writeln('                               since a revision or day. Coverage that import-coverage stored beside the index is used without a flag.');
+    Writeln('                               since a revision or day, --owners by how many people changed each unit (git or hg; counts, no names). Coverage that import-coverage stored beside the index is used without a flag.');
     Writeln('                               --no-source-links leaves out every full path and source link, for a file that leaves the team.');
     Writeln('                               --wiki writes a folder of linked pages instead: index.html = project overview, areas\<area>.html,');
     Writeln('                               map.html = map and tour, and the pages of `site` for every unit and class (needs Graphviz). The folder');

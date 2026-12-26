@@ -96,6 +96,8 @@ type
     CoverLines: Integer;
     /// <summary>Commits that added or changed the file; only with TExplorerModel.ChangesSince.</summary>
     Changes: Integer;
+    /// <summary>People who changed the file; 0 = no counted commit; only with TExplorerModel.HasOwners.</summary>
+    Authors: Integer;
   end;
 
   /// <summary>One unit of the project's own code; a program file is one too.</summary>
@@ -333,6 +335,8 @@ type
     HasFindings: Boolean;
     /// <summary>The day or revision from which commits were counted; '' when they were not.</summary>
     ChangesSince: string;
+    /// <summary>Measures.Authors was counted.</summary>
+    HasOwners: Boolean;
     /// <summary>Extra facts for the tour.</summary>
     Facts: TExplorerFacts;
     /// <summary>The areas, by Id (ordinal); every unit is in exactly one.</summary>

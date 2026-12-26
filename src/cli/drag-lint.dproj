@@ -844,6 +844,12 @@
         <DCCReference Include="..\report\DRagLint.Report.RepairOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RepairOrderText.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.RepairOrderHtml.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.AuthorNames.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.KnowledgeHistory.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.Knowledge.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.KnowledgeText.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.KnowledgeHtml.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.Q.KnowledgeMap.pas"/>
         <DCCReference Include="DRagLint.CLI.RepairOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Fonts.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>

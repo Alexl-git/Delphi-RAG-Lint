@@ -18,9 +18,10 @@ drag-lint explorer --project <App.dproj> --wiki <dir>
 | `--output <file.html>` | the file to write; its folder must exist |
 | `--findings <lint.json>` | adds the lint findings as a colour of the map; write the file with `drag-lint lint-all --db <project.sqlite> --json --output <lint.json>` |
 | `--changes-since <rev or YYYY-MM-DD>` | adds the number of commits since then as a colour of the map; works in a git or hg working copy |
+| `--owners` | adds the number of people who changed each unit as a colour of the map; works in a git or hg working copy. The page gets counts, no names |
 | `--json` | prints the data instead of the page, schema `drag-lint.explorer/1` |
 | `--no-source-links` | leaves out every full path and every source link; paths inside comments become `[path]` |
-| `--wiki <dir>` | writes a folder of linked pages instead of one file; see below. It goes without `--output`, `--json` and `--no-source-links`; `--findings` and `--changes-since` colour its map |
+| `--wiki <dir>` | writes a folder of linked pages instead of one file; see below. It goes without `--output`, `--json` and `--no-source-links`; `--findings`, `--changes-since` and `--owners` colour its map |
 
 ## A wiki of the project
 
@@ -97,6 +98,7 @@ Choose a measure at **Colour by** above the map. A stronger colour stands for mo
 | lint findings | findings per 1,000 lines | `--findings` |
 | test coverage | the lines that the tests ran; a strong colour means few, a dashed box is not in the report | [import-coverage](import-coverage), without a flag |
 | changes | commits that changed a file, as the average of the units; merges and commits with more than 40 files are not counted | `--changes-since` |
+| authors | how many people changed a file, as the average of the units; a strong colour means few: units at risk, see [ask: knowledge-map](ask-knowledge-map) | `--owners` |
 
 Only measures with data can be chosen. The choice is part of the address, for example `#colour=size`.
 

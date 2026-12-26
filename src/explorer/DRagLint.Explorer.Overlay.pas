@@ -65,10 +65,16 @@ function AddFindings(var pModel: TExplorerModel; const pFile: string): Integer;
 /// </remarks>
 procedure AddChanges(var pModel: TExplorerModel; const pSince: string);
 
+/// <summary>Counts how many people changed each unit, over the whole history.</summary>
+/// <param name="pModel">The loaded model; HasOwners and Authors are filled.</param>
+/// <exception cref="EExplorerOverlay">The history cannot be read.</exception>
+/// <remarks>Counts only: no name gets into the model. Commits, renames and the .mailmap are read as `ask knowledge-map` reads them.</remarks>
+procedure AddOwners(var pModel: TExplorerModel);
+
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.JSON, System.Generics.Collections, DRagLint.Query.Metrics, DRagLint.Query.Vcs, DRagLint.CLI.Coverage, DRagLint.Core.Notices,
+  System.SysUtils, System.IOUtils, System.JSON, System.Generics.Collections, DRagLint.Query.Metrics, DRagLint.Query.Vcs, DRagLint.CLI.Coverage, DRagLint.Core.Notices, DRagLint.Report.KnowledgeHistory,
   DRagLint.Charts.Q.ChangeCoupling; // dl:unit DRagLint.Charts.Q.ChangeCoupling accepted -- the same limit for a mechanical commit as the chart
 
 type
@@ -184,6 +190,32 @@ begin
     ByPath.Free;
   end;
   pModel.ChangesSince:= pSince;
+end;
+
+procedure AddOwners(var pModel: TExplorerModel);
+begin
+  var Files: TArray<string>:= nil;
+  for var U in pModel.Units do
+    Files:= Files + [U.Path];
+  var People: TDictionary<Integer, Boolean>:= nil;
+  var History:= TKnowledgeHistory.Create(Files);
+  try
+    People:= TDictionary<Integer, Boolean>.Create;
+    History.Load('');
+    if History.Tools = '' then
+      raise EExplorerOverlay.Create('cannot count authors: ' + string.Join('; ', History.Problems));
+    for var U:= 0 to High(pModel.Units) do
+    begin
+      People.Clear;
+      for var C in History.CommitsOf(U) do
+        People.AddOrSetValue(C.Author, True);
+      pModel.Units[U].Measures.Authors:= People.Count;
+    end;
+  finally
+    People.Free;
+    History.Free;
+  end;
+  pModel.HasOwners:= True;
 end;
 
 end.

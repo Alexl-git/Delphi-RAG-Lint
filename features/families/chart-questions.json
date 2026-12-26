@@ -58,6 +58,7 @@
     "form-data-map":    { "wikiPage": "ask-form-data-map", "aliases": ["form data map", "datasets of this form", "master detail links", "data module map", "bound controls"] },
     "findings-map":     { "wikiPage": "ask-findings-map", "aliases": ["findings map", "lint treemap", "where are the findings", "findings per unit", "lint delta map"] },
     "thread-map":       { "wikiPage": "ask-thread-map", "aliases": ["thread map", "what runs on threads", "thread safety map", "ui access from threads"] },
-    "datamodule-map":   { "wikiPage": "datamodule-report", "aliases": ["datamodule map", "who uses this data module", "unused components", "split this data module"] }
+    "datamodule-map":   { "wikiPage": "datamodule-report", "aliases": ["datamodule map", "who uses this data module", "unused components", "split this data module"] },
+    "knowledge-map":    { "wikiPage": "ask-knowledge-map", "aliases": ["knowledge map", "bus factor", "code owners", "who knows this unit", "single owner", "units at risk"] }
   }
 }

@@ -614,7 +614,7 @@ const
   V156_CAPTION = 1;
   V156_LEFT = 2;
   V156_RIGHT = 3;
-  V156_QUESTIONS: array[0..16] of array[V156_ID..V156_RIGHT] of string = (
+  V156_QUESTIONS: array[0..17] of array[V156_ID..V156_RIGHT] of string = (
     ('class-diagram', 'Class diagram of this type...', 'classes', 'relations'),
     ('sequence', 'Sequence of calls in this routine...', 'calls', 'participants'),
     ('control-flow', 'Control flow of this routine...', 'nodes', 'edges'),
@@ -638,7 +638,9 @@ const
     ('findings-map', 'Findings map: lint findings per unit (treemap)...', 'units', 'with findings'),
     ('thread-map', 'Thread map: what thread code touches...', 'thread entries', 'UI touches off the main thread'),
     { v167 DATAMOD-2 }
-    ('datamodule-map', 'Data module map (components, connections, consumers)...', 'components', 'consumers'));
+    ('datamodule-map', 'Data module map (components, connections, consumers)...', 'components', 'consumers'),
+    { v290 KNOWMAP29 }
+    ('knowledge-map', 'Units at risk: few people know them (knowledge map)...', 'units', 'with a single owner'));
   NO_ROW = -1;
 
 var
