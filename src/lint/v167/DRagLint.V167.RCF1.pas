@@ -193,7 +193,7 @@ type
     FRoot: TTSNode;
     FOut: TList<TLintFinding>;
     function FunctionName(const ADef: TTSNode): string;
-    function DeclaresResult(const ANode: TTSNode): Boolean;
+    function DeclaresName(const ANode: TTSNode; const AName: string): Boolean;
     procedure Walk(const ANode: TTSNode; const AName: string);
     procedure CheckRoutine(const ADef: TTSNode);
   public
@@ -236,17 +236,17 @@ begin
 end;
 
 { True when ANode (a routine header or its local sections) declares a variable, constant or parameter named
-  Result. Nested routines are not entered: their declarations do not shadow this routine's Result. }
-function TRcf1Run.DeclaresResult(const ANode: TTSNode): Boolean;
+  AName (lower case). Nested routines are not entered: their declarations do not shadow this routine's names. }
+function TRcf1Run.DeclaresName(const ANode: TTSNode; const AName: string): Boolean;
 begin
   Result:= False;
   if ANode.IsNull or (ANode.NodeType = 'defProc') then Exit;
   { the names are the direct identifier children (the type sits below a type / typeref node) }
   if (ANode.NodeType = 'declVar') or (ANode.NodeType = 'declConst') or (ANode.NodeType = 'declArg') then
     for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
-      if (ANode.NamedChild(I).NodeType = 'identifier') and (CmpLow(FSrc, ANode.NamedChild(I)) = RESULT_NAME) then Exit(True);
+      if (ANode.NamedChild(I).NodeType = 'identifier') and (CmpLow(FSrc, ANode.NamedChild(I)) = AName) then Exit(True);
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
-    if DeclaresResult(ANode.NamedChild(I)) then Exit(True);
+    if DeclaresName(ANode.NamedChild(I), AName) then Exit(True);
 end;
 
 procedure TRcf1Run.Walk(const ANode: TTSNode; const AName: string);
@@ -272,10 +272,11 @@ begin
   if LBody.IsNull then Exit;
   var LName: string:= FunctionName(ADef);
   if LName = '' then Exit;
-  if DeclaresResult(ADef.ChildByField('header')) then Exit;
+  { 2.8 PREC28-B: a method P may have a local P; the assignment then sets that variable }
+  if DeclaresName(ADef.ChildByField('header'), RESULT_NAME) or DeclaresName(ADef.ChildByField('header'), LName) then Exit;
   for var I: Integer:= 0 to ADef.NamedChildCount - 1 do
     if ((ADef.NamedChild(I).NodeType = 'declVars') or (ADef.NamedChild(I).NodeType = 'declConsts'))
-      and DeclaresResult(ADef.NamedChild(I)) then Exit;
+      and (DeclaresName(ADef.NamedChild(I), RESULT_NAME) or DeclaresName(ADef.NamedChild(I), LName)) then Exit;
   { the switch can sit anywhere above the routine, in the unit text before it }
   var LBefore: TBytes:= Copy(FSrc, 0, Integer(ADef.StartByte));
   if ExtendedSyntaxSwitchedOff(TEncoding.UTF8.GetString(LBefore)) then Exit;

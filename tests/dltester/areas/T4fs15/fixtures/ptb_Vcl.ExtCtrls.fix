@@ -2,16 +2,13 @@ unit Vcl.ExtCtrls;
 
 interface
 
-// Deliberately NO 'uses' clause: neither Vcl.WinControls nor FMX.WinControls
-// is in scope, so today's same-unit/uses-based disambiguation
-// (ResolveAncestry.CandInScope) finds ZERO in-scope candidates for the
-// globally-ambiguous 'TCustomControl' name and declines -- ancestor_kind='?',
-// ancestor_symbol_id=NULL. This mirrors the MEASURED real-library root cause
-// verbatim (design doc section 2: Vcl.StdCtrls.TCustomEdit's 'TWinControl'
-// edge is left unresolved the same way). Once the framework-prefix scope
-// rule ships (design section 3.3, rule 3), THIS unit's 'Vcl' prefix must
-// resolve it into Vcl.WinControls.TCustomControl -- never FMX.WinControls'
-// decoy (design criteria 3 and 5).
+// 'WinControls' is the short name of Vcl.WinControls and of FMX.WinControls (unit
+// scope names), so the uses clause alone does not tell which TCustomControl is meant.
+// The framework prefix of THIS unit decides: 'Vcl' resolves it into
+// Vcl.WinControls.TCustomControl -- never into the FMX decoy (design criteria 3 and 5).
+// 2.8: the clause is needed; without it the unit does not compile and the entry stays open.
+uses
+  WinControls;
 
 type
   TPanel = class(TCustomControl)
