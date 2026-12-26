@@ -401,8 +401,10 @@ TDLT4e4LintTreeCompileProbeTest.T2CompileFindingAnchor
 	.rules\*.scm matches at least one file
 	.rules\README.md exists
 	.rules\builtin-symbols.txt exists
+	.rules\compiler-needs.tsv exists
 	.rules\enum-persist-sinks.txt exists
 	.rules\form-object-without-field.exempt.txt exists
+	.rules\rule-examples.jsonl exists
 	.setup deletes every rule file 2.5.0 shipped and this version does not
 	.setup deletes no wildcard and no rule file that still ships
 	.setup has a Start menu entry

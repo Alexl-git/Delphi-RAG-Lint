@@ -8,7 +8,7 @@ Empty case branch -- the label has no statement (forgotten body, or add a commen
 
 Is nothing to do for a lost parcel, or did somebody forget it? The reader cannot know. If it is meant, say so.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -177,7 +177,7 @@ end;
 
 ## empty-on-handler
 
-Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise.
+Empty exception handler ('on ... do ;') silently swallows the exception -- log it or re-raise; a wanted one takes a dl:ok marker with the reason.
 
 The handler catches the error and tells nobody. The user works on with an empty list and saves it over the good file.
 
@@ -1446,7 +1446,7 @@ Step counter or copy of a count indexes a fixed-size array with no capacity chec
 
 Nothing stops the counter at the size of the array. The 101st value overwrites the memory behind it.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -2874,7 +2874,7 @@ The result of this call is its error report (False / 0 on failure) and is discar
 
 DeleteFile reports failure only through its result. Ignored, the program goes on as if the old file were gone.
 
-Default: ON, warning. The code uses `System.SysUtils`.
+Default: OFF, warning. The code uses `System.SysUtils`.
 
 **Wrong**
 
@@ -3809,7 +3809,7 @@ Integer literal -- consider naming the constant
 
 A large number without a name does not say what it limits or where else it is used.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -4706,7 +4706,7 @@ Ansi-narrowing cast of a Unicode string -- characters outside the code page are 
 
 AnsiString can hold only the characters of one code page. All others turn into question marks, without any error.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -4724,6 +4724,260 @@ function ToBytes(const AName: string): UTF8String;
 begin
   Result := UTF8String(AName);
 end;
+```
+
+## main-thread-deadlock
+
+The main thread waits for a lock or a thread, and the worker that keeps it calls Synchronize or SendMessage first -- both wait for ever
+
+The thread keeps the lock while Synchronize waits for the main thread. When the user clicks the button at that moment, the main thread waits for the lock. Neither goes on, and the window freezes.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit ImportForms;
+
+interface
+
+uses
+  System.Classes, System.SyncObjs, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TImportThread = class(TThread)
+  private
+    FGate: TCriticalSection;
+    FRowCount: Integer;
+    FError: string;
+    procedure ShowProgress;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function RowCount: Integer;
+    property Error: string read FError;
+  end;
+
+  TImportForm = class(TForm)
+    CountButton: TButton;
+    procedure CountButtonClick(Sender: TObject);
+  private
+    FImport: TImportThread;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+  end;
+
+implementation
+
+uses
+  System.SysUtils;
+
+{$R *.dfm}
+
+constructor TImportThread.Create;
+begin
+  inherited Create(False);
+  FGate := TCriticalSection.Create;
+end;
+
+destructor TImportThread.Destroy;
+begin
+  inherited Destroy;
+  FGate.Free;
+end;
+
+procedure TImportThread.ShowProgress;
+begin
+  Application.Title := 'Importing';
+end;
+
+procedure TImportThread.Execute;
+begin
+  try
+    FGate.Enter;
+    try
+      Inc(FRowCount);
+      Synchronize(ShowProgress);
+    finally
+      FGate.Leave;
+    end;
+  except
+    on E: Exception do
+      FError := E.Message;
+  end;
+end;
+
+function TImportThread.RowCount: Integer;
+begin
+  FGate.Enter;
+  try
+    Result := FRowCount;
+  finally
+    FGate.Leave;
+  end;
+end;
+
+constructor TImportForm.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FImport := TImportThread.Create;
+end;
+
+destructor TImportForm.Destroy;
+begin
+  FImport.Free;
+  inherited Destroy;
+end;
+
+procedure TImportForm.CountButtonClick(Sender: TObject);
+begin
+  CountButton.Caption := IntToStr(FImport.RowCount);
+end;
+
+end.
+```
+
+```dfm
+object ImportForm: TImportForm
+  Caption = 'Import'
+  ClientHeight = 80
+  ClientWidth = 200
+  object CountButton: TButton
+    Left = 16
+    Top = 16
+    Width = 160
+    Height = 25
+    Caption = 'Rows so far'
+    TabOrder = 0
+    OnClick = CountButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit ImportForms;
+
+interface
+
+uses
+  System.Classes, System.SyncObjs, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TImportThread = class(TThread)
+  private
+    FGate: TCriticalSection;
+    FRowCount: Integer;
+    FError: string;
+    procedure ShowProgress;
+  protected
+    procedure Execute; override;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function RowCount: Integer;
+    property Error: string read FError;
+  end;
+
+  TImportForm = class(TForm)
+    CountButton: TButton;
+    procedure CountButtonClick(Sender: TObject);
+  private
+    FImport: TImportThread;
+  public
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy; override;
+  end;
+
+implementation
+
+uses
+  System.SysUtils;
+
+{$R *.dfm}
+
+constructor TImportThread.Create;
+begin
+  inherited Create(False);
+  FGate := TCriticalSection.Create;
+end;
+
+destructor TImportThread.Destroy;
+begin
+  inherited Destroy;
+  FGate.Free;
+end;
+
+procedure TImportThread.ShowProgress;
+begin
+  Application.Title := 'Importing';
+end;
+
+procedure TImportThread.Execute;
+begin
+  try
+    FGate.Enter;
+    try
+      Inc(FRowCount);
+    finally
+      FGate.Leave;
+    end;
+    Synchronize(ShowProgress);
+  except
+    on E: Exception do
+      FError := E.Message;
+  end;
+end;
+
+function TImportThread.RowCount: Integer;
+begin
+  FGate.Enter;
+  try
+    Result := FRowCount;
+  finally
+    FGate.Leave;
+  end;
+end;
+
+constructor TImportForm.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FImport := TImportThread.Create;
+end;
+
+destructor TImportForm.Destroy;
+begin
+  FImport.Free;
+  inherited Destroy;
+end;
+
+procedure TImportForm.CountButtonClick(Sender: TObject);
+begin
+  CountButton.Caption := IntToStr(FImport.RowCount);
+end;
+
+end.
+```
+
+```dfm
+object ImportForm: TImportForm
+  Caption = 'Import'
+  ClientHeight = 80
+  ClientWidth = 200
+  object CountButton: TButton
+    Left = 16
+    Top = 16
+    Width = 160
+    Height = 25
+    Caption = 'Rows so far'
+    TabOrder = 0
+    OnClick = CountButtonClick
+  end
+end
 ```
 
 ## managed-type-raw-memory

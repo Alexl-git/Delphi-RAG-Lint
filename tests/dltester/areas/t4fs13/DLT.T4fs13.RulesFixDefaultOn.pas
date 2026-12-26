@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   System.Math,
   System.JSON,
@@ -58,6 +59,9 @@ const
   LabD5 = 'D5 ... one stderr note names "autofix_off"';
   LabA1 = 'A1 own text .dfm binds the handler through a non-On* row: .pas AND .dfm are left unchanged';
   LabA1b = 'A1b ... and the skip is counted: "skipped (dfm-unindexed): 1"';
+  { A2 and U1 count on ONE rule, method-pascalcase. If either one is red with changed files, look first at which rules the run names: naming
+    param-name-prefix (--rule, --enable, --fix-rule) asks for its fix too, so it renames parameters of the same unit. That is right and no
+    fault of the product; TDLProcess.WithRulesBefore28 leaves that rule out of --fix runs for this reason. }
   LabA2 = 'A2 binary .dfm referencing the handler: .pas AND .dfm are left unchanged';
   LabA3 = 'A3 ... and the skip is counted: "skipped (dfm-referenced): 1"';
   LabB1 = 'B1 the field read bare inside `with` is NOT renamed';
@@ -223,6 +227,8 @@ begin
   var Args: TArray<string>:= ['lint', '--library-db', pRun.Lib, '--file', pFile, '--db', TT4fDb.Guard(pDb)];
   for var A: string in pExtra do
     Args:= Args + [A];
+  if not MatchStr('--rule', Args) then
+    Args:= Args + ['--enable', 'const-casing,local-var-casing'];  // OFF since 2.8; the checks are about their fix
   var Code: Integer;
   Result:= TH12.Both(pRun.Exe, Args, pRun.Work, Code);
 end;

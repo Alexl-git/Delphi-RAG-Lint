@@ -1,12 +1,11 @@
 # form-no-ui-path -- a form no menu or click reaches
 
-A project-wide lint rule (1.64). It reports a form of a **program** that no menu / ribbon / toolbar / tab / button path from the main form reaches. Category `project-wide`, severity `warning`, ON by default, `lint-all` only.
+A project-wide lint rule (1.64). It reports a form of a **program** that no menu / ribbon / toolbar / tab / button path from the main form reaches. Category `project-wide`, severity `warning`, OFF by default since 2.8, `lint-all` only: 4 of 22 findings in 26 code bases named a form nobody can open; the others were forms of test programs, packages and services that share the unit.
 
 ## Running it
 ```
-drag-lint lint-all --db <project.sqlite> --project <App.dproj>
+drag-lint lint-all --db <project.sqlite> --project <App.dproj> --enable form-no-ui-path
 drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule form-no-ui-path
-drag-lint lint-all --db <project.sqlite> --disable form-no-ui-path
 ```
 Without `--project` the rule uses the one `.dpr` among the files `lint-all` walks; with none, or more than one, it stays silent.
 

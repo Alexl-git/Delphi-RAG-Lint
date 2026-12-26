@@ -14,7 +14,8 @@ Since 2.4 `lint` and `lint-all` keep the notices out of the findings.
 | `--json` array | findings and notice rows | findings only |
 | SARIF `results` | findings and notice results | findings only; the notices are `runs[0].invocations[0].toolExecutionNotifications[]` (level `note`, `descriptor.id` = the notice id) |
 | stderr | scattered notes | one line: `drag-lint: notices: N (rule-skipped-budget x2, lint-edges) -- see --notices-file` (not with `--quiet`) |
-| `--fail-on`, exit code, summary count, baseline | notices could count | a notice never counts and never fails a run |
+| `--fail-on`, summary count, baseline | notices could count | a notice never counts |
+| exit code | notices could count | a notice is no finding (exit 1); one that says findings are missing (`rule-skipped-budget`, `rule-skipped-error`, `unreadable-files`) turns exit 0 into 2 |
 
 ## `--notices-file <path>`
 
@@ -30,13 +31,15 @@ drag-lint lint-all --db app.sqlite --json --notices-file notices.json
     "end_line": 1, "end_col": 1, "message": "...", "kind": "notice" } ]
 ```
 
-A finding row never has a `kind` member.
+A finding row never has a `kind` member. A row about rules that were left out (`rule-skipped-budget`,
+`rule-skipped-error`) also has `skipped_rules` (their ids) and `"incomplete": true` (2.8); in SARIF the same is
+`runs[0].invocations[0].properties.incomplete`.
 
 ## The notice ids
 
 | id | Meaning |
 |---|---|
-| `rule-skipped-budget` | a rule exceeded the per-rule time budget on a file and was skipped there |
+| `rule-skipped-budget` | a rule exceeded the per-rule time budget on a file and was skipped there. One row per file with `skipped_rules`; since 2.8 the row is also in the `--json` findings array, marked `"kind": "notice"`, whatever `--rule` or the config keeps; the count line ends `-- incomplete: ...` and a run that would exit 0 exits 2. See [rule-time-budget](rule-time-budget) |
 | `third-party-skipped` | vendor / third-party folders the own-code filter left out |
 | `own-roots-malformed` | the own-roots configuration could not be read |
 | `lint-edges` | the call-edge census of the run (`dl N, lsp M, facts coverage X %`) |
