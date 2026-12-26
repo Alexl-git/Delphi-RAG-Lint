@@ -511,6 +511,8 @@ type
     GhostOverlays: string; // --overlays <manifest>
     // v0.57: text-constant search (Tasks 3-8)
     TextQuery    : string ; // --text "<phrase>"
+    ScmQuery     : string ; // query --scm "<tree-sitter query>" | @<file>
+    ScmPattern   : string ; // query --pattern <named query>
     ConceptQuery : string ; // --concept "<words>" (xj-5 concept search)
     TextAnyOrder : Boolean; // --any-order
     TextSubstring: Boolean; // --substring

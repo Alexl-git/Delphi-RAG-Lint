@@ -181,6 +181,7 @@
         <DCCReference Include="..\query\DRagLint.Query.CrossImpact.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.SyntaxCount.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.SyntaxCountVerb.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.ScmFind.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HoverModel.pas"/>
         <DCCReference Include="..\query\DRagLint.Symbol.Describe.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Config.pas"/>
@@ -1045,6 +1046,7 @@
         <DCCReference Include="DRagLint.CLI.ConvertApply.pas"/>
         <DCCReference Include="DRagLint.CLI.Support.pas"/>
         <DCCReference Include="DRagLint.CLI.QueryVerbs.pas"/>
+        <DCCReference Include="DRagLint.CLI.ScmFind.pas"/>
         <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>

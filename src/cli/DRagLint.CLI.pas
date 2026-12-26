@@ -1922,6 +1922,16 @@ begin
     else if (A = '--overlays') and (i < ParamCount) then begin Inc(i); Result.GhostOverlays:= ParamStr(i); end
     // v0.57: text-constant search flags
     else if (A = '--text') and (i < ParamCount) then begin Inc(i); Result.TextQuery:= ParamStr(i); end
+    else if (A = '--scm') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ScmQuery:= ParamStr(i);
+    end
+    else if (A = '--pattern') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ScmPattern:= ParamStr(i);
+    end
     else if (A = '--concept') and (i < ParamCount) then
     begin
       Inc(i);

@@ -1079,6 +1079,152 @@
       ]
     },
     {
+      "verb": "query",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query-scm",
+      "title": "query --scm and --pattern",
+      "about": "Finds places by syntax: a tree-sitter query, or a ready-made pattern such as calls of X inside except",
+      "wikiPage": "query-scm",
+      "usage": "query --scm \"<tree-sitter query>\"|@<file> (--in <unit> | --db <file.sqlite> [--in <name|mask>] | --project <x.dproj>) [--limit N] [--no-preprocess] [--json]",
+      "summary": "Finds places by syntax: a tree-sitter query, or a ready-made pattern such as calls of X inside except",
+      "params": [
+        {
+          "name": "--scm",
+          "arg": "\"<tree-sitter query>\"|@<file>",
+          "help": "a tree-sitter query, or @ and the file that holds it.",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--in",
+          "arg": "<unit>",
+          "help": "with --group: ask about the symbol at --line and --col of this file.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--limit",
+          "arg": "N",
+          "help": "stop after N rows (default: the verb's own limit); a truncated list says so.",
+          "kind": "int"
+        },
+        {
+          "name": "--no-preprocess",
+          "help": "search inactive conditional branches too.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--in"],
+            ["--db", "--in"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "query",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query",
+      "title": "query",
+      "about": "Finds symbols by name or qualified name, and searches text, captions and SQL in the index",
+      "wikiPage": "query",
+      "usage": "query --pattern <p> [--name <n>] (--in <unit> | --db <file.sqlite> [--in <name|mask>] | --project <x.dproj>) [--limit N] [--no-preprocess] [--json]",
+      "summary": "search by SYNTAX: prints path:line:col and the source line of every place whose parse has the shape.\nStrings, comments and inactive conditional branches never match. The place is the capture @warn, else the first one.\n--pattern: call, call-inside-except, call-inside-finally, call-inside-loop, call-inside-with, assignment;\n--name = the bare name of the routine or variable. All predicates of the .scm rules work (rules\\README.md).\nFiles are parsed as they are now; the index only gives the list. A wrong query: line, column and a mark under the place.\nExit 0 = found, 1 = nothing found, 2 = wrong usage, wrong query, or nothing found while files could not be read.",
+      "params": [
+        {
+          "name": "--pattern",
+          "arg": "<p>",
+          "help": "--pattern: call, call-inside-except, call-inside-finally, call-inside-loop, call-inside-with, assignment;",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--name",
+          "arg": "<n>",
+          "help": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate.",
+          "kind": "value"
+        },
+        {
+          "name": "--in",
+          "arg": "<unit>",
+          "help": "with --group: ask about the symbol at --line and --col of this file.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--limit",
+          "arg": "N",
+          "help": "stop after N rows (default: the verb's own limit); a truncated list says so.",
+          "kind": "int"
+        },
+        {
+          "name": "--no-preprocess",
+          "help": "search inactive conditional branches too.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON on stdout instead of the text form, for scripts and agents.",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--in"],
+            ["--db", "--in"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "usages",
       "group": "Search and navigation",
       "groupId": "search-navigation",

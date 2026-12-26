@@ -132,6 +132,7 @@ Find symbols, callers, callees, text and types in the index.
 | [query --concept](concept-search) | `query` |  |
 | [query --kind --all](query-kind-all) | `query` |  |
 | [query --name-like](query-name-like) | `query` |  |
+| [query --scm and --pattern](query-scm) | `query` |  |
 | [query --text --near](query-text-near) | `query` |  |
 | [query ancestors](query-ancestors) | `query ancestors`; drag-lint > Inspect Symbol > Ancestors of Type (full chain)... |  |
 | [query border-links](query-border-links) | `query border-links`; `mcp border_links` |  |
