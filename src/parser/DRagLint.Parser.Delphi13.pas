@@ -3652,13 +3652,61 @@ begin
   end;
 end;
 
+{ The number of names in a type parameter list, brackets stripped: 'T: class' 1, 'K, V' 2, 'K; V: class, constructor' 2. }
+function GenericParamCount(const AParams: string): Integer;
+var
+  InConstraint: Boolean;
+begin
+  Result:= Ord(Trim(AParams) <> '');
+  InConstraint:= False;
+  for var C: Char in AParams do
+    case C of
+      ':': InConstraint:= True;
+      ';':
+        begin
+          InConstraint:= False;
+          Inc(Result);
+        end;
+      ',': if not InConstraint then Inc(Result);
+    end;
+end;
+
+{ 2.9 W3-3: True when the segments of an implementation header, as written ('TBox<K, V>.Put'), have the numbers of type
+  parameters that ASym and its owners declare: TBox and TBox<T> are two types with one bare name. }
+function SameTypeParamCounts(const AState: TWalkState; const ASym: TSymbol; const AWritten: string): Boolean;
+var
+  Sym  : TSymbol;
+  Bare : string ;
+  Given: string ;
+begin
+  Sym:= ASym;
+  var Header: string:= '.' + AWritten; { every segment follows a dot }
+  var Stop: Integer:= Length(Header);
+  var Depth: Integer:= 0;
+  for var P: Integer:= Length(Header) downto 1 do
+  begin
+    if Header[P] = '>' then Inc(Depth)
+    else if Header[P] = '<' then Dec(Depth)
+    else if (Header[P] = '.') and (Depth = 0) then
+    begin
+      SplitGenericName(Copy(Header, P + 1, Stop - P), Bare, Given);
+      if GenericParamCount(Given) <> GenericParamCount(Sym.GenericParams) then Exit(False);
+      if (Sym.ParentId < 0) or (Sym.ParentId >= AState.Symbols.Count) then Exit(True);
+      Sym := AState.Symbols[Sym.ParentId];
+      Stop:= P - 1;
+    end;
+  end;
+  Result:= True;
+end;
+
 { 1.52 EXTP: AIsClass = the implementation header starts with `class`. A declaration of the same
   class-ness is preferred over the name order: `class constructor Create;` and
   `constructor Create(pA: Integer)` (or `class destructor Destroy` and `destructor Destroy; override`)
   share a name, and the empty / equal signature sent the class constructor's body to the instance
   constructor and back (impl ranges swapped, locals parented to the wrong routine). Only when no
   candidate of that class-ness waits does the old name-order match run. Guard: DLTester DLT.T4bs5.ExtpRefs C1. }
-procedure SetRoutineImplRange(const AState: TWalkState; const AName: string; AStartLine, AEndLine: Integer; const ASignature: string; AIsClass: Boolean);
+procedure SetRoutineImplRange(const AState: TWalkState; const AName: string; AStartLine, AEndLine: Integer; const ASignature: string; AIsClass: Boolean;
+  const AWritten: string);
 var
   i          : Integer;
   Sym        : TSymbol;
@@ -3667,6 +3715,7 @@ var
   ShapeIdx   : Integer;
   FallbackIdx: Integer;
   SameClass  : Boolean;
+  SameParams : Boolean; { a waiting declaration has the header's numbers of type parameters }
   Cands      : TList<Integer>;
   c          : Integer;
 
@@ -3692,6 +3741,7 @@ begin
   ShapeIdx   := -1;
   FallbackIdx:= -1;
   SameClass  := False;
+  SameParams := False;
   { 1.63 F3: only the same-leaf routines can pass Waiting -- walk those, highest index first, as
     the whole-list scans did. }
   Cands:= AState.RoutineCandidates(LastSeg);
@@ -3699,17 +3749,21 @@ begin
   for c:= Cands.Count - 1 downto 0 do
   begin
     Sym:= AState.Symbols[Cands[c]];
-    if Waiting(Sym) and (Sym.IsClassMethod = AIsClass) then
+    if not Waiting(Sym) then Continue;
+    var Same: Boolean:= SameTypeParamCounts(AState, Sym, AWritten);
+    if Same and not SameParams then
     begin
-      SameClass:= True;
-      Break;
+      SameParams:= True;
+      SameClass := False; { only the declarations with the same numbers count from here on }
     end;
+    if (Same = SameParams) and (Sym.IsClassMethod = AIsClass) then SameClass:= True;
   end;
   for c:= Cands.Count - 1 downto 0 do
   begin
     i  := Cands[c];
     Sym:= AState.Symbols[i];
-    if Waiting(Sym) and ((not SameClass) or (Sym.IsClassMethod = AIsClass)) then
+    if Waiting(Sym) and ((not SameClass) or (Sym.IsClassMethod = AIsClass))
+       and ((not SameParams) or SameTypeParamCounts(AState, Sym, AWritten)) then
     begin
       if (ASignature <> '') and SameText(Sym.Signature, ASignature) then
       begin
@@ -5309,7 +5363,7 @@ begin
             by signature, not just name -- see SetRoutineImplRange. }
           if HdrName <> '' then
             SetRoutineImplRange(AState, HdrName, Integer(ANode.StartPoint.row) + 1, Integer(ANode.EndPoint.row) + 1, ProcSignatureOf(HdrNode, AState.Source),
-              (HdrNode.ChildCount > 0) and (HdrNode.Child(0).NodeType = 'kClass'));
+              (HdrNode.ChildCount > 0) and (HdrNode.Child(0).NodeType = 'kClass'), DottedNameText(HdrNameNode, AState.Source));
           { v14 (D5, Task 3) / v23: emit this routine's locals as skLocalVar
             symbols, parented to its (already-emitted) routine symbol, with the
             routine symbol's own unit-qualified name so the local's

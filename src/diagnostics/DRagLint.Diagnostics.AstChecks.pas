@@ -556,7 +556,7 @@ type
       /// 'enum-read-inside-with' needs BOTH halves: a same-named member on a
       /// with-target (classes with ancestry, and records by their own members)
       /// AND a ref at the exact identifier position whose symbol is an
-      /// enum_value. An enum read with no shadowing member is never reported,
+      /// enum_value, or an open read with one visible enum value of the name. An enum read with no shadowing member is never reported,
       /// and a stale ref that no longer sits on that name is ignored.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
@@ -7095,11 +7095,30 @@ var
       EnumRefs:= TDictionary<string, TReference>.Create;
       for var R: TReference in AStore.GetReferencesFromFile(AFileId) do
         if R.SymbolId > 0 then
-          EnumRefs.AddOrSetValue(IntToStr(R.StartLine) + ':' + IntToStr(R.StartCol), R);
+          EnumRefs.AddOrSetValue(IntToStr(R.StartLine) + ':' + IntToStr(R.StartCol), R)
+        else if (R.Kind = 'read') and (R.ExternalTarget = '') then
+          EnumRefs.TryAdd(IntToStr(R.StartLine) + ':' + IntToStr(R.StartCol), R);
     end;
     P:= ANode.StartPoint;
     Result:= EnumRefs.TryGetValue(IntToStr(Integer(P.Row) + 1) + ':' +
                                   IntToStr(TAstParseCache.CharCol(AFile, P)), ARef); { refs carry character columns }
+  end;
+
+  { The one enum value named AName that this file sees by its bare name: declared here or in a unit it uses. }
+  function VisibleEnumValue(const AName: string; out AVal: TSymbol): Boolean;
+  begin
+    AVal:= Default(TSymbol);
+    for var S: TSymbol in AStore.FindSymbolsByNameAnyCase(AName) do
+    begin
+      if S.Kind <> skEnumValue then Continue;
+      var Seen: Boolean:= S.FileId = AFileId;
+      if not Seen then
+        for var U: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do Seen:= Seen or StartsText(U.UnitName + '.', S.QualifiedName);
+      if not Seen then Continue;
+      if AVal.Id > 0 then Exit(False);                         { two of them: no claim }
+      AVal:= S;
+    end;
+    Result:= AVal.Id > 0;
   end;
 
   { A bare type name, or '' when the text is anything else -- an array, a
@@ -7163,7 +7182,7 @@ var
       a constructor call, or a unit-level function with ONE indexed declaration. Anything else is not worth a guess -- and the
       per-ROUTINE decl map matters, not a file-wide one: a same-named local in
       another routine must not decide this routine's type. }
-    function EntityType(const E: TTSNode): string;  // dl:ok too-many-exit-points@8193 -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    function EntityType(const E: TTSNode): string;  // dl:ok too-many-exit-points@3c0b -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     var Nm: string;
     begin
       Result:= '';
@@ -7184,7 +7203,7 @@ var
           return type, when exactly ONE function of that name is indexed and no
           local shadows it. Since 2.9 the resolver types such a target too; where
           another target of the list is untyped it still binds a same-named bare
-          read to the enum value -- the residual this rule reports. Two
+          read to the enum value or leaves it open -- the residual this rule reports. Two
           candidates = silence. }
         if (AStore <> nil) and not LocalNames.ContainsKey(Nm) then
         begin
@@ -7257,7 +7276,8 @@ var
       if Win < 0 then Exit;
       if not RefAt(N, Ref) then Exit;
       if not SameText(Ref.NameText, Nm) then Exit;              { stale ref }
-      Val:= AStore.GetSymbolById(Ref.SymbolId);
+      if Ref.SymbolId > 0 then Val:= AStore.GetSymbolById(Ref.SymbolId)
+      else if not VisibleEnumValue(Nm, Val) then Exit;          { 2.9: the resolver leaves a doubtful read open }
       if Val.Kind <> skEnumValue then Exit;
       Enm:= AStore.GetSymbolById(Val.ParentId);
 
@@ -7276,7 +7296,7 @@ var
       F.EndCol   := F.StartCol + Length(Nm);
       F.Message  := Format(
         '''%s'' binds to the with-target member %s.%s via ''with %s do'', not to the enum value ' +
-        '%s.%s -- the compiler picks the member, drag-lint''s index records the enum value. ' +
+        '%s.%s -- the compiler picks the member; the index leaves the read open when another target could own the name. ' +
         'Qualify it -- through the with-target for the member, or as %s.%s for the enum value.',
         [Nm, Layers[Win].TypeName, Nm, Layers[Win].EntityText, Enm.Name, Val.Name,
          Enm.Name, Val.Name]);
