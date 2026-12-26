@@ -189,7 +189,6 @@ const
   SHOWN_PLACES = 3;
   DIRECTIVE_MARK = '{$IF';
   DIRECTIVE_MARK_OLD = '(*$IF';
-  KIND_UNIT = 'unit';
   KIND_WRITE = 'write';
   CERTAIN = 'certain';
   AMBIGUOUS = 'ambiguous';
@@ -269,7 +268,8 @@ end;
 
 function ArgumentOf(const ASource: TBytes; const ANode: TTSNode): TCallArgument;
 begin
-  Result:= Default(TCallArgument);
+  Result.Kind:= akOther;
+  Result.Text:= '';
   var LNode: TTSNode:= V210Unwrap(ANode);
   var LIsLiteral: Boolean:= MatchStr(LNode.NodeType, LITERALS);
   if (LNode.NodeType = V210_UNARY) and (LNode.NamedChildCount > 0) then
