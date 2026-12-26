@@ -301,6 +301,7 @@ uses
   , DRagLint.V210.SecretFiles
   , DRagLint.V280.FontRules
   , DRagLint.V280.FontFiles
+  , DRagLint.V290.LocalRules
   , DRagLint.V230.LabelFocus
   , DRagLint.V270.PathRules
   , DRagLint.V200.RuleSec2
@@ -505,6 +506,7 @@ begin
     // 2.8 FONTLIC28: fonts a PC may not have (form and code), and font files that go out with the program (also setup scripts); all OFF.
     Lane('FONTS',    TV280FontRules.Catalog, TV280FontRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('FONTFILES', TV280FontFileRules.Catalog, TV280FontFileRules.CheckFile, NoFileCheck, NoBytesCheck, TV280FontFileRules.CheckProject),
+    Lane('LOCAL29', TV290LocalRules.Catalog, TV290LocalRules.CheckFile, NoFileCheck, NoBytesCheck, TV290LocalRules.CheckProject),
     // 2.3 LABELFOCUS23: label-accelerator-without-focuscontrol (form file only).
     Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
     // 2.7: user-input-inside-transaction, ui-handler-reaches-blocking-wait; 2.8: main-thread-deadlock and

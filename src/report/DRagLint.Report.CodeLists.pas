@@ -86,6 +86,13 @@ function ReadCodeList(const ASource: TCodeListSource; AKind: TCodeListKind): TCo
 /// <returns>False for an index whose resolve pass did not run: used-outside, called-once and recursive are empty then.</returns>
 function KnowsCalls(AStore: TSQLiteSymbolStore): Boolean;
 
+/// <summary>True when somebody else dictates the parameters of a routine.</summary>
+/// <param name="AStore">The open project index.</param>
+/// <param name="ASymbolId">The routine.</param>
+/// <returns>True for a virtual, message, external or published routine, an event handler, a method that an interface has or may have, and
+/// a routine that the code passes as a value.</returns>
+function SignatureIsFixed(AStore: TSQLiteSymbolStore; ASymbolId: Int64): Boolean;
+
 implementation
 
 uses
@@ -204,6 +211,8 @@ const
     'WHERE m.name = s.name COLLATE NOCASE)) ' +
     'OR EXISTS (SELECT 1 FROM dfm_properties d WHERE d.value_text = s.name COLLATE NOCASE AND d.value_kind = ''ident'') ' +
     'OR EXISTS (SELECT 1 FROM refs r WHERE r.name_text = s.name COLLATE NOCASE AND r.kind <> ''call'' ' +
+    'AND NOT EXISTS (SELECT 1 FROM refs c WHERE c.name_text = r.name_text AND c.kind = ''call'' AND +c.file_id = r.file_id ' +
+    'AND +c.start_line = r.start_line AND +c.start_col = r.start_col) ' +  { Reader.Fill(N) has a row for the call and one for the member }
     'AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id AND %s)))';
 
   MARKS: array[0..4] of string = ('deprecated', 'experimental', 'library', 'platform', 'inline');
@@ -257,8 +266,8 @@ type
     procedure ReadHelp;
     procedure ReadVarParams;
     procedure AddVarParam(const AFile: TCodeListRow; AFileId, ARoutineLine, ALine: Integer; const AName, ACouldBe, ANote: string);
-    function IsFixed(ASymbolId: Int64): Boolean;
   public
+    function IsFixed(ASymbolId: Int64): Boolean;
     constructor Create(const ASource: TCodeListSource);
     destructor Destroy; override;
     function Read(AKind: TCodeListKind): TCodeList;
@@ -782,6 +791,18 @@ begin
   finally
     LFound.Free;
     LIndex.Free;
+  end;
+end;
+
+function SignatureIsFixed(AStore: TSQLiteSymbolStore; ASymbolId: Int64): Boolean;
+begin
+  var LSource: TCodeListSource:= Default(TCodeListSource);
+  LSource.Store:= AStore;
+  var LReader: TCodeListReader:= TCodeListReader.Create(LSource);
+  try
+    Result:= LReader.IsFixed(ASymbolId);
+  finally
+    LReader.Free;
   end;
 end;
 

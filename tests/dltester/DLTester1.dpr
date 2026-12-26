@@ -1353,6 +1353,8 @@ uses
   DLT.V280inbox28.Points in 'areas\v280inbox28\DLT.V280inbox28.Points.pas',
   DLT.Area.V280silent28 in 'areas\v280silent28\DLT.Area.V280silent28.pas',
   DLT.V280silent28.Rules in 'areas\v280silent28\DLT.V280silent28.Rules.pas',
+  DLT.Area.V290w37 in 'areas\v290w37\DLT.Area.V290w37.pas',
+  DLT.V290w37.Rules in 'areas\v290w37\DLT.V290w37.Rules.pas',
   DLT.Area.V280palgap28 in 'areas\v280palgap28\DLT.Area.V280palgap28.pas',
   DLT.V280palgap28.CodeLists in 'areas\v280palgap28\DLT.V280palgap28.CodeLists.pas',
   DLT.V280palgap28.Rules in 'areas\v280palgap28\DLT.V280palgap28.Rules.pas',
