@@ -477,7 +477,7 @@ begin
   Writeln('     --strip is also accepted on --qname/--project/document-all (strips just that symbol''s doc region, or every file in scope); mutually exclusive with --stubs');
   Writeln('     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;');
   Writeln('     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)');
-  Writeln('     add --since [--base-dir <repoRoot>] to emit a <since> date from git or hg; degrades silently without a repository');
+  Writeln('     add --since [--base-dir <repoRoot>] to emit a <since> date from git or hg; without a repository the date is left out and stderr says why');
   Writeln('     @deprecated is auto-detected from the Pascal ''deprecated'' directive on the decl -- no flag needed');
   Writeln('     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees');
   Writeln('     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --');
@@ -1974,7 +1974,7 @@ begin
     Writeln('     --strip is also accepted on --qname/--project/document-all (strips just that symbol''s doc region, or every file in scope); mutually exclusive with --stubs');
     Writeln('     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;');
     Writeln('     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)');
-    Writeln('     add --since [--base-dir <repoRoot>] to emit a <since> date from git or hg; degrades silently without a repository');
+    Writeln('     add --since [--base-dir <repoRoot>] to emit a <since> date from git or hg; without a repository the date is left out and stderr says why');
     Writeln('     @deprecated is auto-detected from the Pascal ''deprecated'' directive on the decl -- no flag needed');
     Writeln('     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees');
     Writeln('     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --');

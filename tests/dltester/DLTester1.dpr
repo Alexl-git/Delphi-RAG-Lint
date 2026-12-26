@@ -1308,6 +1308,8 @@ uses
   DLT.Area.V290Tails292 in 'areas\v290tails292\DLT.Area.V290Tails292.pas',
   DLT.V290Tails292.Since in 'areas\v290tails292\DLT.V290Tails292.Since.pas',
   DLT.V290Tails292.Ansi in 'areas\v290tails292\DLT.V290Tails292.Ansi.pas',
+  DLT.V290Tails292.History in 'areas\v290tails292\DLT.V290Tails292.History.pas',
+  DLT.V290Tails292.Tools in 'areas\v290tails292\DLT.V290Tails292.Tools.pas',
   DLT.Area.V290History29 in 'areas\v290history29\DLT.Area.V290History29.pas',
   DLT.V290History29.RoutineHistory in 'areas\v290history29\DLT.V290History29.RoutineHistory.pas',
   DLT.Area.V290Knowmap29 in 'areas\v290knowmap29\DLT.Area.V290Knowmap29.pas',
