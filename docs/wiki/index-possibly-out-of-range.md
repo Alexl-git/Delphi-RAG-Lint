@@ -6,7 +6,7 @@ subrange-typed index does not help either -- it only moves the range error to th
 This rule warns where an array index can leave the array's bounds BEFORE the runtime check
 fires, and points at the line that made it so: the write of the index, not the access.
 
-**From 2.4 the rule is OFF by default** (owner ruling O-FP8): on four corpora it gave 562 findings, of which a
+**From 2.4 the rule is OFF by default**: on four corpora it gave 562 findings, of which a
 judged sample of 61 held 5 real overruns. The ON view is now [[fixed-array-counter-unchecked]], which reports
 the step-counter and count-copy shapes those five shared, by positive evidence. Enable this sweep for an audit
 with `--enable index-possibly-out-of-range`; when both run, the sweep does not report an access the evidence

@@ -759,7 +759,7 @@ Case label is a literal -- consider naming the constant
 
 What is status 2? Nobody knows without the database manual, and a new status is easily forgotten. An enumeration names the values.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -984,7 +984,7 @@ Comparing ClassName (or ClassNameIs) to a string literal is fragile -- use 'is' 
 
 The text matches only this very class. A descendant of TButton is not found, and neither is anything after the class was renamed; the compiler cannot help with a text.
 
-Default: ON, warning. The code uses `Vcl.Controls, Vcl.StdCtrls`.
+Default: OFF, warning. The code uses `Vcl.Controls, Vcl.StdCtrls`.
 
 **Wrong**
 
@@ -2493,6 +2493,134 @@ object CustomerForm: TCustomerForm
 end
 ```
 
+## dfm-tab-order-not-visual
+
+The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
+
+The street was added last and got the last TabOrder. The Tab key goes from the name to the city, and then back up to the street.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit AddressForms;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TAddressForm = class(TForm)
+    NameEdit: TEdit;
+    StreetEdit: TEdit;
+    CityEdit: TEdit;
+  public
+    function Address: string;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TAddressForm.Address: string;
+begin
+  Result := NameEdit.Text + ', ' + StreetEdit.Text + ', ' + CityEdit.Text;
+end;
+
+end.
+```
+
+```dfm
+object AddressForm: TAddressForm
+  Caption = 'Address'
+  ClientHeight = 160
+  ClientWidth = 300
+  object NameEdit: TEdit
+    Left = 16
+    Top = 16
+    Width = 200
+    Height = 23
+    TabOrder = 0
+  end
+  object StreetEdit: TEdit
+    Left = 16
+    Top = 56
+    Width = 200
+    Height = 23
+    TabOrder = 2
+  end
+  object CityEdit: TEdit
+    Left = 16
+    Top = 96
+    Width = 200
+    Height = 23
+    TabOrder = 1
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit AddressForms;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TAddressForm = class(TForm)
+    NameEdit: TEdit;
+    StreetEdit: TEdit;
+    CityEdit: TEdit;
+  public
+    function Address: string;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+function TAddressForm.Address: string;
+begin
+  Result := NameEdit.Text + ', ' + StreetEdit.Text + ', ' + CityEdit.Text;
+end;
+
+end.
+```
+
+```dfm
+object AddressForm: TAddressForm
+  Caption = 'Address'
+  ClientHeight = 160
+  ClientWidth = 300
+  object NameEdit: TEdit
+    Left = 16
+    Top = 16
+    Width = 200
+    Height = 23
+    TabOrder = 0
+  end
+  object StreetEdit: TEdit
+    Left = 16
+    Top = 56
+    Width = 200
+    Height = 23
+    TabOrder = 1
+  end
+  object CityEdit: TEdit
+    Left = 16
+    Top = 96
+    Width = 200
+    Height = 23
+    TabOrder = 2
+  end
+end
+```
+
 ## dictionary-get-without-check
 
 Dictionary read with no key check -- raises when the key is missing
@@ -2504,19 +2632,22 @@ Default: ON, warning. The code uses `System.Classes, System.Generics.Collections
 **Wrong**
 
 ```pascal
-function PriceOf(APrices: TDictionary<string, Currency>; const AArticle: string): Currency;
+function LineTotal(APrices: TDictionary<string, Currency>; const AArticle: string; AQuantity: Integer): Currency;
 begin
-  Result := APrices[AArticle];
+  Result := APrices[AArticle] * AQuantity;
 end;
 ```
 
 **Right**
 
 ```pascal
-function PriceOf(APrices: TDictionary<string, Currency>; const AArticle: string): Currency;
+function LineTotal(APrices: TDictionary<string, Currency>; const AArticle: string; AQuantity: Integer): Currency;
+var
+  Price: Currency;
 begin
-  if not APrices.TryGetValue(AArticle, Result) then
+  if not APrices.TryGetValue(AArticle, Price) then
     raise EListError.CreateFmt('No price for %s', [AArticle]);
+  Result := Price * AQuantity;
 end;
 ```
 

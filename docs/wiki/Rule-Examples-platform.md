@@ -324,7 +324,7 @@ GetTickCount wraps after ~49.7 days -- use GetTickCount64 for elapsed-time calcu
 
 GetTickCount starts again at zero after 49.7 days. A deadline computed with it then expires at once or never, on the server that has run longest.
 
-Default: ON, warning. The code uses `Winapi.Windows`.
+Default: OFF, warning. The code uses `Winapi.Windows`.
 
 **Wrong**
 
@@ -380,7 +380,7 @@ Locale-sensitive conversion without a TFormatSettings -- behaves differently per
 
 The decimal separator follows the Windows settings. A file written on one machine is then read wrongly, or not at all, on another.
 
-Default: ON, warning. The code uses `System.SysUtils`.
+Default: OFF, warning. The code uses `System.SysUtils`.
 
 **Wrong**
 

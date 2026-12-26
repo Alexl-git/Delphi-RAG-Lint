@@ -25,7 +25,8 @@ uses
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.JsonFile in '..\src\core\DRagLint.Core.JsonFile.pas',
   DRagLint.Core.Model in '..\src\core\DRagLint.Core.Model.pas',
-  DRagLint.Index.Manifest in '..\src\index\DRagLint.Index.Manifest.pas';
+  DRagLint.Index.Manifest in '..\src\index\DRagLint.Index.Manifest.pas',
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
 
 var
   GPassed: Integer = 0;

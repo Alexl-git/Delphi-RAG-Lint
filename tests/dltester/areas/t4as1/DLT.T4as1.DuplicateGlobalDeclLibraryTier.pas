@@ -78,7 +78,7 @@ begin
     FRec.Add('library index exits 0', TT4.Go(Fx, ['index', Lib, '--db', LibDb]).ExitCode = 0);
     FRec.Add('project index exits 0', TT4.Go(Fx, ['index', Prj, '--db', PrjDb]).ExitCode = 0);
     Fx.Cwd:= Prj;
-    var All: TArray<TTwinFind>:= TT4.Finds(Fx, ['lint-all', '--db', PrjDb, '--db', LibDb, '--quiet']);
+    var All: TArray<TTwinFind>:= TT4.Finds(Fx, ['lint-all', '--db', PrjDb, '--db', LibDb, '--quiet', '--enable', 'duplicate-global-decl']);
     FRec.Add('lint-all --json parses', Length(All) > 0, 'no findings parsed');
     var Dup: TArray<TTwinFind>:= OfRule(All, 'duplicate-global-decl');
 
@@ -127,7 +127,7 @@ begin
         NoUseHit:= True;
     FRec.Add('no finding mentions a library unit the file does not use', not NoUseHit);
 
-    var All2: TArray<TTwinFind>:= TT4.Finds(Fx, ['lint-all', '--db', PrjDb, '--quiet']);
+    var All2: TArray<TTwinFind>:= TT4.Finds(Fx, ['lint-all', '--db', PrjDb, '--quiet', '--enable', 'duplicate-global-decl']);
     FRec.Add('project-only lint-all parses', Length(All2) > 0);
     var Dup2: TArray<TTwinFind>:= OfRule(All2, 'duplicate-global-decl');
     FRec.Add('no CMaxThings/GLibOnly/CScoped finding without the fixture library',

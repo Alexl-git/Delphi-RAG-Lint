@@ -342,6 +342,8 @@ begin
     else if Result[I] = '--enable' then EnableAt:= I + 1;
   if (EnableAt > 0) and MatchText('all', Result[EnableAt].Split([','])) then Exit;
   var Ids: string:= '';
+  { a run that names param-name-prefix asks for its fix too: a --fix run must name it itself }
+  if MatchStr('--fix', pArgs) then Off:= Off + ',param-name-prefix';
   for var Id: string in RULES_OFF_SINCE_28 do
     if not MatchText(Id, Off.Split([','])) then Ids:= Ids + ',' + Id;
   if Ids = '' then Exit;
