@@ -8879,10 +8879,10 @@
       "summary": "Reports Trim(S); S.Replace(..); or IncDay(D); as a statement: the new value is lost and the variable keeps the old one",
       "intro": "Read this to see which RTL functions and string methods rtl-result-discarded knows, what stays silent, and what five existing rules find since 2.8.",
       "help": {
-        "what": "A lint rule, OFF by default, warning, no automatic fix. It reports a statement that calls a function of SysUtils, StrUtils or DateUtils, or a method of a string, that only returns a value: Trim(S); leaves S as it is. The message shows the assignment that was probably meant. A second rule, start-value-lost-in-trygetvalue (OFF too), reports a start value that a TryGetValue with an ignored result replaces by 0, nil or an empty text when the key is missing. The page also lists what unneeded-forward-declaration, local-shadows-field, unconditional-recursion, boolean-comparison-precedence and constant-index-out-of-range find since 2.8.",
+        "what": "A lint rule, OFF by default, warning, no automatic fix. It reports a statement that calls a function of SysUtils, StrUtils or DateUtils, or a method of a string, that only returns a value: Trim(S); leaves S as it is. The message shows the assignment that was probably meant. Since 2.9 it also reports every other function of a library that the library index proves to do nothing but return a value, for example DelSpace of JvJCLUtils. A second rule, start-value-lost-in-trygetvalue (OFF too), reports a start value that a TryGetValue with an ignored result replaces by 0, nil or an empty text when the key is missing. The page also lists what unneeded-forward-declaration, local-shadows-field, unconditional-recursion, boolean-comparison-precedence and constant-index-out-of-range find since 2.8.",
         "when": "Use it to find a forgotten assignment. It reports seldom: 14 findings in 8 code bases, all real errors, of 3 causes.",
         "example": "drag-lint lint Demo.pas --db demo.sqlite --rule rtl-result-discarded",
-        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --enable `<id>` adds it to the default set. --db names the index; it lets the rule see routines of your project with the same name. --json prints the findings as JSON."
+        "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --enable `<id>` adds it to the default set. --db names the index; it lets the rule see routines of your project with the same name. --library-db names the library index the proof is read from; without the flag the one of the platform is used. --json prints the findings as JSON."
       },
       "wikiPage": "rtl-result-discarded",
       "surfaces": [
@@ -8895,8 +8895,8 @@
       "verified": {
         "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+        "build": "2.7.0",
+        "surfaceHash": "a3e962212d0ce13c12cd7fa5aa865071b7e7f4fce40031f578ca8cd046db0f52"
       }
     },
     {
@@ -18130,7 +18130,7 @@
       "summary": "Four opt-in rules: a use of a nil variable, a property that reads one field and writes another, a bare Free in finally, and a member that hides an inherited one",
       "intro": "Read this to see when nil-then-used, property-reads-other-field, bare-free-in-finally and member-hides-ancestor-member report, which shapes stay silent, and why all four ship OFF.",
       "help": {
-        "what": "Four lint rules, all OFF, warning, no automatic fix. `nil-then-used`: a variable used where it is nil on every path. `property-reads-other-field`: a property that reads one field and writes another that belongs to a different property. `bare-free-in-finally`: Free without a receiver in a finally section while a local object is not freed. `member-hides-ancestor-member`: a field, method or property with the name of a visible member of an ancestor or of the class a helper extends.",
+        "what": "Four lint rules, all OFF, warning, no automatic fix. `nil-then-used`: a variable used where it is nil on every path. `property-reads-other-field`: a property that reads one field and writes another that belongs to a different property. `bare-free-in-finally`: Free without a receiver in a finally section while a local object is not freed. `member-hides-ancestor-member`: a field, class variable, constant, method or property with the name of a visible member of an ancestor or of the class a helper extends.",
         "when": "Use the first three to find slips that compile and fail or leak at run time; they report seldom. Use member-hides-ancestor-member to review a class hierarchy: most findings are correct but many hidings are deliberate.",
         "example": "drag-lint lint Demo.pas --db demo.sqlite --rule nil-then-used",
         "flags": "--rule `<id>` limits the run to one rule and turns an OFF rule on. --enable `<id>` adds it to the default set. --db names the index; member-hides-ancestor-member and most nil-then-used findings need one. --json prints the findings as JSON. All four rules are OFF by default."
@@ -18144,10 +18144,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+        "build": "2.7.0",
+        "surfaceHash": "a3e962212d0ce13c12cd7fa5aa865071b7e7f4fce40031f578ca8cd046db0f52"
       }
     },
     {
@@ -19763,7 +19763,7 @@
       "summary": "setlength-uninitialized-read and thread-writes-global-unlocked: two OFF rules that read declared types and TThread ancestry from the index (need --db)",
       "intro": "Read this to switch on the lint pair new in version 1.69: a local string read right after SetLength left its new characters uninitialised, and a unit variable written by thread code with no lock.",
       "help": {
-        "what": "Two opt-in `drag-lint lint` rules that read declared types and TThread ancestry from the index: `setlength-uninitialized-read` (a local string read right after SetLength, so its new characters are uninitialised, CWE-908) and `thread-writes-global-unlocked` (a unit variable written by thread code with no lock, CWE-362).",
+        "what": "Two opt-in `drag-lint lint` rules that read declared types and TThread ancestry from the index: `setlength-uninitialized-read` (a local string read right after SetLength, so its new characters are uninitialised, CWE-908) and `thread-writes-global-unlocked` (a unit variable written by thread code with no lock, CWE-362; thread code is Execute and every routine of the unit it reaches, up to 8 calls deep).",
         "when": "Use them for the bugs that appear only now and then: a buffer whose tail is garbage, or a global counter two threads write.",
         "example": "```text\ndrag-lint lint Buffer.pas --db _D-RAG\\App.sqlite --enable setlength-uninitialized-read --rule setlength-uninitialized-read\ndrag-lint lint Worker.pas --db _D-RAG\\App.sqlite --enable thread-writes-global-unlocked --rule thread-writes-global-unlocked\n```\n\nEach reports the line of the read or the write.",
         "flags": "--db is required; --enable switches the rule on; --rule limits the run; --json for tools."
@@ -19912,10 +19912,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "dd298824c237a1a47ee71e75d1fd59b7abdd2766a436a27080ddd5dfb05bc845"
+        "build": "2.7.0",
+        "surfaceHash": "9f404aab8942ce55bee4b91877a015b23749d3445e21f57bc26e9d9471160e9f"
       }
     },
     {
@@ -53080,7 +53080,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Field, method or property hides a member of the same name of an ancestor or of the class a helper extends (bug-patterns, warning)",
+        "summary": "Field, variable, constant, method or property hides a member of the same name of an ancestor or of the class a helper extends (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -56380,7 +56380,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Result of an RTL function that changes nothing is dropped: Trim(S); IncDay(D); S.Replace(..); (bug-patterns, warning)",
+        "summary": "Result of an RTL function, or of a library function proven to do nothing else, is dropped: Trim(S); IncDay(D); S.Replace(..); (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

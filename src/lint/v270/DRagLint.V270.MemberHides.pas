@@ -1,6 +1,6 @@
 unit DRagLint.V270.MemberHides;
 
-{ A field, method or property that has the name of a member of an ancestor, or of the class a helper extends. Code that sees the
+{ A field, class variable, constant, method or property that has the name of a member of an ancestor, or of the class a helper extends. Code that sees the
   ancestor type reaches the one, code that sees the descendant the other: two states where the author sees one.
 
   hides-ancestor-virtual owns the method that hides a VIRTUAL method; this rule leaves that shape to it. }
@@ -23,7 +23,7 @@ const
 /// raises the visibility), a hidden member that is private in another unit or strict private, a hidden virtual method
 /// (hides-ancestor-virtual) or overload, a function or property of another type or a method with other parameter types than
 /// the hidden one (a typed Items or Add over a base collection), a property that only names inherited or overridden
-/// accessors, a field or property over a class method (UnitName), a method that implements a member of an interface of the
+/// accessors, a constant that repeats the hidden one (Limit = TBase.Limit), a field, variable, constant or property over a class method (UnitName), a method that implements a member of an interface of the
 /// class (also of an interface no index knows), a published event handler (FormCreate(Sender: TObject) of an inherited form),
 /// and an interposer class (TEdit = class(TEdit)).</returns>
 /// <remarks>The ancestors come from the project index and the platform library (TClassChain). An ancestor name that stands for several
@@ -45,12 +45,15 @@ const
   N_PROC = 'declProc';
   N_PROP = 'declProp';
   N_FIELD = 'declField';
+  N_CONST = 'declConst';
+  { one declaration line of a class var or class const part: class var A, B: Integer; }
+  STATIC_NODES: array[0..1] of string = ('declVar', N_CONST);
   N_IDENT = 'identifier';
   F_TYPE = 'type';
   F_NAME = 'name';
   COM_MEMBERS: array[0..2] of string = ('queryinterface', '_addref', '_release');
   EXEMPT_DIRECTIVES: array[0..4] of string = ('kOverride', 'kReintroduce', 'kOverload', 'kMessage', 'kAbstract');
-  MEMBER_KINDS = [skField, skMethod, skProperty];
+  MEMBER_KINDS = [skField, skMethod, skProperty, skVarDecl, skConstDecl];
   MSG_HIDES = '%0:s %1:s hides the %2:s of the same name of %3:s: which one runs depends on the type of the reference';
 
 type
@@ -103,11 +106,15 @@ begin
   begin
     var LChild: TTSNode:= AScope.NamedChild(I);
     var LKind: string:= LChild.NodeType;
-    if LKind = 'declSection' then Result:= Result + MembersOf(LChild)
-    else if LKind = N_FIELD then
+    if MatchStr(LKind, ['declSection', 'declVars', 'declConsts']) then Result:= Result + MembersOf(LChild)
+    else if (LKind = N_FIELD) or MatchStr(LKind, STATIC_NODES) then
     begin
-      for var J: Integer:= 0 to LChild.NamedChildCount - 1 do
-        if LChild.NamedChild(J).NodeType = N_IDENT then Result:= Result + [NewMember(LChild.NamedChild(J), LChild, 'Field')];
+      { an attribute stands before the names ([Weak] FOwner), the type and the value, which can name another constant, after them }
+      var LFirst: Integer:= 0;
+      while (LFirst < LChild.NamedChildCount) and (LChild.NamedChild(LFirst).NodeType <> N_IDENT) do Inc(LFirst);
+      for var J: Integer:= LFirst to LChild.NamedChildCount - 1 do
+        if LChild.NamedChild(J).NodeType <> N_IDENT then Break
+        else Result:= Result + [NewMember(LChild.NamedChild(J), LChild, if LKind = N_FIELD then 'Field' else if LKind = 'declVar' then 'Variable' else 'Constant')];
     end
     else if (LKind = N_PROC) and IsPlainMethod(LChild) then Result:= Result + [NewMember(LChild.ChildByField(F_NAME), LChild, 'Method')]
     else if (LKind = N_PROP) and not LChild.ChildByField(F_TYPE).IsNull then
@@ -149,7 +156,7 @@ end;
 { A function or a property of another type, or a method with other parameters, is a typed view of the hidden one and meant to be. }
 function IsTypedView(AUnit: TBugShapeUnit; const AMember: TMember; const AHidden: TSymbol): Boolean;
 begin
-  if (AMember.Decl.NodeType = N_FIELD) or (AHidden.Kind = skField) then Exit(False);
+  if (AMember.Decl.NodeType = N_FIELD) or MatchStr(AMember.Decl.NodeType, STATIC_NODES) or (AHidden.Kind in [skField, skVarDecl, skConstDecl]) then Exit(False);
   if not SameText(AUnit.Key(AMember.Decl.ChildByField(F_TYPE)), SignatureType(AHidden).Replace(' ', '')) then Exit(True);
   if (AMember.Decl.NodeType = N_PROP) and (AHidden.Kind = skProperty) and (AMember.Decl.ChildByField('args').IsNull = ContainsText(AHidden.Directives, 'indexed')) then Exit(True);
   Result:= (AMember.Decl.NodeType = N_PROC) and (AHidden.Kind = skMethod)
@@ -165,9 +172,9 @@ function HasOwnAccessor(AUnit: TBugShapeUnit; const ABody, AProp: TTSNode): Bool
     for var I: Integer:= 0 to AScope.NamedChildCount - 1 do
     begin
       var LChild: TTSNode:= AScope.NamedChild(I);
-      if (LChild.NodeType = 'declSection') and Declares(LChild, AName) then Exit(True);
+      if MatchStr(LChild.NodeType, ['declSection', 'declVars']) and Declares(LChild, AName) then Exit(True);
       if (LChild.NodeType = N_PROC) and (AUnit.Key(LChild.ChildByField(F_NAME)) = AName) then Exit(not HasDirective(LChild, ['kOverride']));
-      if LChild.NodeType = N_FIELD then
+      if MatchStr(LChild.NodeType, [N_FIELD, 'declVar']) then
         for var J: Integer:= 0 to LChild.NamedChildCount - 1 do
           if (LChild.NamedChild(J).NodeType = N_IDENT) and (AUnit.Key(LChild.NamedChild(J)) = AName) then Exit(True);
     end;
@@ -181,6 +188,12 @@ begin
     var LAccessor: TTSNode:= AProp.ChildByField(LField);
     if not LAccessor.IsNull and Declares(ABody, AUnit.Key(LAccessor)) then Exit(True);
   end;
+end;
+
+{ Limit = TBase.Limit: the constant hands the inherited value on. }
+function RepeatsConstant(AUnit: TBugShapeUnit; const AMember: TMember): Boolean;
+begin
+  Result:= (AMember.Decl.NodeType = N_CONST) and EndsStr('.' + AUnit.Key(AMember.Name), AUnit.Key(AMember.Decl).TrimRight([';']));
 end;
 
 { True when code in the unit of AUnit can name AHidden. }
@@ -278,7 +291,7 @@ begin
   for var LMember: TMember in MembersOf(ABody) do
   begin
     var LHidden: TSymbol:= HiddenBy(AUnit, LMember, AChain, AClass.Id = 0, LOwner);
-    if LHidden.Id = 0 then Continue;
+    if (LHidden.Id = 0) or RepeatsConstant(AUnit, LMember) then Continue;
     var LName: string:= AUnit.Text(LMember.Name);
     if (LMember.Decl.NodeType = N_PROC) and (AClass.Id > 0)
       and (IsEventHandler(AUnit, LMember.Decl) or ImplementsInterface(AUnit, AClass, LName)) then Continue;

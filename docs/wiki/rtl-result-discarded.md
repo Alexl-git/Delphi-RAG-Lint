@@ -21,6 +21,21 @@ Date functions of a library count too, for example `JvJCLUtils.IncDay(Alarm, 1);
 routine of that name in it must be a function that returns a `TDateTime` and takes its arguments by value. A routine that
 changes a `var` parameter is silent.
 
+Every other function of a library is judged by proof since 2.9, not by its name. The library index holds for each routine
+whether its body writes anything but its own variables. The rule reports a dropped call when that is proven, and when the
+source of the body and of the functions it calls (four levels) shows no exception, no assembler, no virtual call, no pointer and no `{$IFDEF}`:
+
+```pascal
+uses JvJCLUtils;
+
+DelSpace(Name);                       // wrong: Name keeps its spaces
+Name:= DelSpace(Name);                // right
+```
+
+Silent when the proof fails for one function of that name in the used units, when the project has a routine of that name, and
+when an ancestor of the class has such a member or is in no index. Write `JvJCLUtils.DelSpace(Name)` and only that unit counts.
+A function without parameters is not reported.
+
 There is no automatic fix on purpose: `discarded-effect-free-result` removes such a statement, and here
 the statement is usually right and the assignment is missing.
 
@@ -33,6 +48,10 @@ Silent:
 
 Measured on 8 code bases: 14 findings, all real errors in library code: a `TrimRight`, an `IncMilliSecond`, and two copies of
 an alarm clock whose repeated alarm never moves on (6 calls each). These are 3 causes, too few to switch the rule on for everybody.
+
+Measured again for 2.9 on 23 code bases: 6 findings, all read, all errors: two dialogs that never add the default extension, a
+`Trim(Result)`, a `TrimRight`, an `IncMilliSecond` and a `Remove`. The proof for other libraries found no further error there;
+its evidence is the test fixture.
 
 ## start-value-lost-in-trygetvalue
 

@@ -25,7 +25,6 @@ Classes as in KNOWN-ISSUES-2.6: ENV, LOAD, XTEAM, PIN, DESIGN, BYDESIGN, OWNER, 
 | What | Class | Next step |
 |---|---|---|
 | T4fs19 YadfMirror; v169allowfix ReviewMarkerMirrorIdentical (the same copy). | XTEAM | Copy ReviewMarker.pas to the YADF repository again. |
-| v169int T2PlainWriteIsReported. `thread-writes-global-unlocked` misses a plain write that is reached through three calls (Execute, PumpFramed, DrainFramed). Red since 2.2. | DESIGN | Engine: follow the calls of the thread routine further. |
 | T4fs19 VscodeInstalled. | OWNER | The engine copy of the installed VS Code extension is 1.70.0: reload the window. |
 | v260guidesk26 OwnStation_HoldsTheProgramsOfTheDriver and, in most runs, VclProgram_ClosesAndLeavesNoAtom. Edge, WebView2 and a monitor program keep the unnamed window station alive since the sign-in, so it never becomes empty; about 2490 names of killed programs are in it, and a new program that gets a used process id leaves the old name behind. Table listed before and after 6 runs: new names only from the test that kills on purpose. | ENV | Sign out and in. A station with a name needs administrator rights. |
 | `areareg` in a battery that is run in parts names the areas of the other parts, and v210celog, whose tests run under v170console. | BYDESIGN | None. |

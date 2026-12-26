@@ -1698,7 +1698,7 @@ In older versions write a class that descends from TThread and put the work into
 
 ## thread-writes-global-unlocked
 
-A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches over bare-name or Self. calls, with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
+A unit-level variable written (G := .., SetLength, Include, ..) in Execute of a class the index proves descends from TThread, or in a routine of the same unit Execute reaches (plain, Self and inherited calls, objects of the unit, overrides, nested routines), with no lock on the path: the threads race on it (CWE-362). Inc / Dec / G := G + e are thread-unsafe-increment; anonymous-method (Synchronize / Queue) bodies are not followed. Needs --db
 
 Another thread can read or write the variable at the same moment. The result is a lost update or a half-written value.
 
@@ -1709,6 +1709,8 @@ Default: OFF, warning. The code uses `System.Classes, System.SysUtils, System.Sy
 ```pascal
 type
   TScanner = class(TThread)
+  private
+    procedure ReadNext;
   protected
     procedure Execute; override;
   end;
@@ -1716,10 +1718,15 @@ type
 var
   LastName: string;
 
+procedure TScanner.ReadNext;
+begin
+  LastName := 'scanned';
+end;
+
 procedure TScanner.Execute;
 begin
   try
-    LastName := 'scanned';
+    ReadNext;
   except
     on E: Exception do
       Writeln(E.Message);
@@ -1734,16 +1741,22 @@ type
   TScanner = class(TThread)
   private
     FLastName: string;
+    procedure ReadNext;
   protected
     procedure Execute; override;
   public
     property LastName: string read FLastName;
   end;
 
+procedure TScanner.ReadNext;
+begin
+  FLastName := 'scanned';
+end;
+
 procedure TScanner.Execute;
 begin
   try
-    FLastName := 'scanned';
+    ReadNext;
   except
     on E: Exception do
       Writeln(E.Message);

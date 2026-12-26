@@ -14,6 +14,8 @@ Another thread can read or write the variable at the same moment. The result is 
 ```pascal
 type
   TScanner = class(TThread)
+  private
+    procedure ReadNext;
   protected
     procedure Execute; override;
   end;
@@ -21,10 +23,15 @@ type
 var
   LastName: string;
 
+procedure TScanner.ReadNext;
+begin
+  LastName := 'scanned';
+end;
+
 procedure TScanner.Execute;
 begin
   try
-    LastName := 'scanned';
+    ReadNext;
   except
     on E: Exception do
       Writeln(E.Message);
@@ -39,16 +46,22 @@ type
   TScanner = class(TThread)
   private
     FLastName: string;
+    procedure ReadNext;
   protected
     procedure Execute; override;
   public
     property LastName: string read FLastName;
   end;
 
+procedure TScanner.ReadNext;
+begin
+  FLastName := 'scanned';
+end;
+
 procedure TScanner.Execute;
 begin
   try
-    FLastName := 'scanned';
+    ReadNext;
   except
     on E: Exception do
       Writeln(E.Message);

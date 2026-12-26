@@ -5,6 +5,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.9.0 -- unreleased
 
+### Lint
+- A fix that `empty-conditional`, `unused-unit-in-uses` or `uses-not-alphabetical` refuses says why.
+- `member-hides-ancestor-member` compares class variables, constants and class properties too.
+- `thread-writes-global-unlocked` follows `inherited`, `Obj.Method`, `TClass.Method`, overrides, nested routines and functions without parentheses, up to 8 calls deep. It is silent for a value that a signal hands over (`SetEvent`, `PostMessage`, `Queue` ..) when every reader waits for that signal.
+- `rtl-result-discarded` reports the dropped result of any library function that is proven to do nothing else (`DelSpace(S);`).
+
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
 - Class and record helpers: the helper that is active at the place comes before the members of the type itself, also for `X.M`. The `overload` routines of a type and of its helper are one set, and the arguments choose. A number, a text or a Boolean is never passed to a pointer such as `PByte` or `PInteger`. Where two helpers of the same type are in reach nothing is bound.
