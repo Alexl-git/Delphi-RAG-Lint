@@ -2023,6 +2023,7 @@ Described in:
 * [User input inside a transaction lint rule](../../docs/wiki/user-input-inside-transaction.md)
 * [Fonts of Windows 11 and Office, and font files in the setup (OFF)](../../docs/wiki/font-rules.md)
 * [Deadlock with the main thread lint rule (OFF)](../../docs/wiki/main-thread-deadlock.md)
+* [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
 
 ### lint-project
 

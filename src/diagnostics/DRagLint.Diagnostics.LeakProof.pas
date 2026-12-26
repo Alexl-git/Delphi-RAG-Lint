@@ -17,7 +17,7 @@ interface
 uses
   System.SysUtils,
   System.Generics.Collections,
-  TreeSitter,
+  System.RegularExpressions,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
   DRagLint.Analysis.Cfg,
@@ -30,7 +30,7 @@ type
   /// <summary>Answers from the sources of a class whether an object of it stays in the care of the code that made it.</summary>
   /// <remarks>Both indexes are read only. Answers are kept per class and member; one instance serves one unit. Not
   /// thread-safe.</remarks>
-  TObjectCare = class
+  TObjectCare = class  // dl:ok high-response@4d2d -- REVIEWED 2026-12-25: FLOWPREC29: one class per question about a class; the response set is what reading Pascal text takes
   strict private type
     TClassRef = record
       Store: ISymbolStore;
@@ -49,11 +49,20 @@ type
     FMembers : TDictionary<string, Boolean>;
     FSelfEnds: TDictionary<string, Boolean>;
     FNilOwner: Boolean; { the constructor being read got nil as its first argument }
+    FEndsSelf: TRegEx;  { ENDS_SELF }
+    FHarmless: TRegEx;  { HARMLESS_SELF }
+    FSelfWord: TRegEx;
+    FOwnCall : TRegEx;  { a call without a receiver: group 1 inherited, group 2 the name }
+    FHeadName: TRegEx;  { group 1: the method name in its heading }
+    FFirstParam: TRegEx; { group 1: the first parameter in the heading of a method }
+    FNotCalled: TRegEx; { directives of a method that runs without the owner calling it }
+    FBySender: TRegEx;  { parameters of an event handler }
     function ChainsOf(const ATypeName: string): TArray<TChain>;
     function ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol): TChain;
     function TextOf(const AClass: TClassRef): string;
     function BodiesOf(const AClass: TClassRef; const AMethod: string): TArray<string>;
-    function MemberAt(const AChain: TChain; const AName: string; AFrom: Integer; out AIndex: Integer): TSymbol;
+    class function MemberAt(const AChain: TChain; const AName: string; AFrom: Integer; out AIndex: Integer): TSymbol; static;
+    function LetsGoOfSelf(const AChain: TChain; const ABody: string): Boolean;
     function Accessor(const AChain: TChain; const AName: string; AFrom: Integer; const AWord: string): string;
     function BodyKeeps(const AChain: TChain; const AMethod: string; AFrom, ADepth: Integer): Boolean;
     function WithoutInnerUse(const AChain: TChain; const ABody: string): string;
@@ -117,7 +126,7 @@ implementation
 
 uses
   System.StrUtils,
-  System.RegularExpressions,
+  TreeSitter,
   DRagLint.Core.Encoding;
 
 const
@@ -130,6 +139,7 @@ const
   ENDS_SELF = '(?<![.\w])(?<!inherited )(?:Free|Release|Destroy|DisposeOf)\s*(?:;|\(\s*\)|\s(?:end|else|until)\b)|\bSelf\s*\.\s*(?:Free|Release|Destroy|DisposeOf)\b'
     + '|\bFreeAndNil\s*\(\s*Self\b|\bcaFree\b|\bFreeOnTerminate\s*:=|\bCM_RELEASE\b';
   OPTS: TRegExOptions = [roIgnoreCase, roMultiLine];
+  ROUTINES = [skMethod, skConstructor, skProcedure, skFunction];
 
 
 { Pascal text without comments and string literals, so that a word found in it is code. }
@@ -175,6 +185,14 @@ begin
   FTexts    := TDictionary<string, string>.Create;
   FMembers  := TDictionary<string, Boolean>.Create;
   FSelfEnds := TDictionary<string, Boolean>.Create;
+  FEndsSelf := TRegEx.Create(ENDS_SELF, OPTS);
+  FHarmless := TRegEx.Create(HARMLESS_SELF, OPTS);
+  FSelfWord := TRegEx.Create('\bSelf\b', OPTS);
+  FOwnCall  := TRegEx.Create('(?<![.\w])(inherited\s+)?([A-Za-z_]\w*)\s*(?=[(;])', OPTS);
+  FHeadName := TRegEx.Create('\.(\w+)(?:<[^>]*>)?\s*(?:[(:;]|$)', OPTS);
+  FFirstParam := TRegEx.Create('^[^(;]*\(\s*(?:const\s+)?(\w+)', OPTS);
+  FNotCalled := TRegEx.Create('\b(?:message|virtual|dynamic|override)\b', OPTS);
+  FBySender := TRegEx.Create('^\(\s*(?:const\s+)?\w+\s*:\s*TObject\b', OPTS);
 end;
 
 destructor TObjectCare.Destroy;
@@ -208,10 +226,12 @@ function TObjectCare.ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol):
         if Sym.Kind = skClass then Put(AFrom, Sym);
         Continue;
       end;
-      if SameText(Up.Name, 'TObject') or TRegEx.IsMatch(Up.Name, '^(?:\w+\.)*I[A-Z]') then Continue;
+      var Bare: string := Up.Name.Substring(Up.Name.LastIndexOf('.') + 1);
+      { an interface by its name: I and a capital }
+      if SameText(Up.Name, 'TObject') or (Length(Bare) > 1) and Bare.StartsWith('I') and CharInSet(Bare[2], ['A'..'Z']) then Continue;
       var Hits: Integer := 0;
       if Assigned(FLibStore) and (AFrom <> FLibStore) then
-        for var Sym: TSymbol in FLibStore.FindSymbolsByExactName(Up.Name.Substring(Up.Name.LastIndexOf('.') + 1)) do
+        for var Sym: TSymbol in FLibStore.FindSymbolsByExactName(Bare) do
           if (Sym.Kind = skClass) and not Sym.IsHelper and UnitIsSeen(AFrom, AWhat.FileId, FLibStore.GetFilePath(Sym.FileId)) then
           begin
             Inc(Hits);
@@ -267,7 +287,7 @@ begin
     Result := Result + [M.Value];
 end;
 
-function TObjectCare.MemberAt(const AChain: TChain; const AName: string; AFrom: Integer; out AIndex: Integer): TSymbol;
+class function TObjectCare.MemberAt(const AChain: TChain; const AName: string; AFrom: Integer; out AIndex: Integer): TSymbol;
 begin
   for var K: Integer := AFrom to High(AChain.Links) do
   begin
@@ -285,12 +305,13 @@ function TObjectCare.Accessor(const AChain: TChain; const AName: string; AFrom: 
 begin
   Result := '';
   var At: Integer := AFrom;
+  var Behind: TRegEx := TRegEx.Create('\b' + AWord + '\s+(\w+)', OPTS);
   repeat
     var Prop: TSymbol := MemberAt(AChain, AName, At, At);
     if (Prop.Id <= 0) or (Prop.Kind <> skProperty) then Exit;
     for var M: TMatch in TRegEx.Matches(TextOf(AChain.Links[At]), Format('\bproperty\s+%s\b[^;]*;', [TRegEx.Escape(AName)]), OPTS) do
     begin
-      var Hit: TMatch := TRegEx.Match(M.Value, '\b' + AWord + '\s+(\w+)', OPTS);
+      var Hit: TMatch := Behind.Match(M.Value);
       { several classes of one unit may have a property of this name: the one whose accessor this class has }
       var Ignored: Integer;
       if Hit.Success and (MemberAt(AChain, Hit.Groups[1].Value, At, Ignored).Id > 0) then Exit(Hit.Groups[1].Value);
@@ -320,6 +341,12 @@ begin
   if FNilOwner then Result := TRegEx.Replace(Result, '\bif\s+(\w+)\s*<>\s*nil\s+then\s+\1\s*\.\s*InsertComponent\s*\(\s*Self\s*\)', ' ', OPTS);
 end;
 
+{ True when this method body frees the object or gives somebody a reference to it. }
+function TObjectCare.LetsGoOfSelf(const AChain: TChain; const ABody: string): Boolean;
+begin
+  Result := FEndsSelf.IsMatch(ABody) or FSelfWord.IsMatch(FHarmless.Replace(WithoutInnerUse(AChain, ABody), ' '));
+end;
+
 { True when no body of AMethod, looked for from link AFrom on, lets go of Self or ends the object. Own methods it calls are
   followed; behind MAX_DEPTH calls the answer is True, a hand-over that deep belongs to the class's inner life. }
 function TObjectCare.BodyKeeps(const AChain: TChain; const AMethod: string; AFrom, ADepth: Integer): Boolean;
@@ -340,26 +367,26 @@ begin
   Result := Bodies <> nil;
   for var Body: string in Bodies do
   begin
+    Result := Result and not LetsGoOfSelf(AChain, Body);
     if not Result then Break;
-    if TRegEx.IsMatch(Body, ENDS_SELF, OPTS) or TRegEx.IsMatch(TRegEx.Replace(WithoutInnerUse(AChain, Body), HARMLESS_SELF, ' ', OPTS), '\bSelf\b', OPTS) then Exit(False);
     if ADepth >= MAX_DEPTH then Continue;
-    var Seen: string := ';' + LowerCase(AMethod) + ';';
-    for var Call: TMatch in TRegEx.Matches(Body, '(?<![.\w])(inherited\s+)?([A-Za-z_]\w*)\s*(?=[(;])', OPTS) do
+    var Seen: TArray<string> := [AMethod];
+    for var Call: TMatch in FOwnCall.Matches(Body) do
     begin
       var Name: string := Call.Groups[2].Value;
       if SameText(Name, 'inherited') then Name := AMethod;
       var Above: Boolean := SameText(Call.Groups[2].Value, 'inherited') or (Call.Groups[1].Length > 0);
-      if not Above and Seen.Contains(';' + LowerCase(Name) + ';') then Continue;
-      if not Above then Seen := Seen + LowerCase(Name) + ';';
+      if not Above and MatchText(Name, Seen) then Continue;
+      if not Above then Seen := Seen + [Name];
       var Link: Integer;
       var Member: TSymbol := MemberAt(AChain, Name, if Above then At + 1 else 0, Link);
-      if (Member.Id <= 0) or not (Member.Kind in [skMethod, skConstructor, skProcedure, skFunction]) then Continue;
+      if (Member.Id <= 0) or (Member.Kind not in ROUTINES) then Continue;
       if BodiesOf(AChain.Links[Link], Name) = nil then Continue;
       var OldNil: Boolean := FNilOwner;
       { nil only goes up with the first parameter }
       if Above and FNilOwner and not SameText(Call.Groups[2].Value, 'inherited') then
         FNilOwner := SameText(GroupText(TRegEx.Match(Body, '\binherited\s+' + Name + '\s*\(\s*(\w+)', OPTS), 1),
-          GroupText(TRegEx.Match(Body, '^[^(;]*\(\s*(?:const\s+)?(\w+)', OPTS), 1));
+          GroupText(FFirstParam.Match(Body), 1));
       try
         Result := BodyKeeps(AChain, Name, Link, ADepth + 1);
       finally
@@ -389,12 +416,11 @@ begin
   if FSelfEnds.TryGetValue(Key, Result) then Exit;
   Result := False;
   for var Body: string in BodiesOf(AClass, '(?!_Release\b)\w+') do
-    if TRegEx.IsMatch(Body, ENDS_SELF, OPTS) then
+    if FEndsSelf.IsMatch(Body) then
     begin
-      var Name: string := GroupText(TRegEx.Match(Body, '\.(\w+)(?:<[^>]*>)?\s*(?:[(:;]|$)', OPTS), 1);
+      var Name: string := GroupText(FHeadName.Match(Body), 1);
       var Method: TSymbol := AClass.Store.FindChildSymbolByName(AClass.Sym.Id, Name);
-      Result := (Method.Id <= 0) or TRegEx.IsMatch(Method.Directives, '\b(?:message|virtual|dynamic|override)\b', [roIgnoreCase])
-        or TRegEx.IsMatch(Method.Signature, '^\(\s*(?:const\s+)?\w+\s*:\s*TObject\b', [roIgnoreCase]);
+      Result := (Method.Id <= 0) or FNotCalled.IsMatch(Method.Directives) or FBySender.IsMatch(Method.Signature);
       if Result then Break;
     end;
   FSelfEnds.Add(Key, Result);
@@ -423,7 +449,7 @@ begin
   end;
 end;
 
-function TObjectCare.KeepsIn(const AChain: TChain; const AMember: string; AUse: TMemberUse): Boolean;
+function TObjectCare.KeepsIn(const AChain: TChain; const AMember: string; AUse: TMemberUse): Boolean;  // dl:ok too-many-exit-points@8e22 -- REVIEWED 2026-12-25 FLOWPREC29: one guard per kind of node or symbol; each answers the question, a single exit would only nest them
 begin
   var At: Integer;
   var Member: TSymbol := MemberAt(AChain, AMember, 0, At);
@@ -437,7 +463,7 @@ begin
     var Behind: TSymbol := MemberAt(AChain, Acc, 0, AccAt);
     Exit((Behind.Id > 0) and ((Behind.Kind = skField) or BodyKeeps(AChain, Acc, AccAt, 0)));
   end;
-  if not (Member.Kind in [skMethod, skConstructor, skProcedure, skFunction]) then Exit(False);
+  if Member.Kind not in ROUTINES then Exit(False);
   { a method read as a value: a parameterless function is called, anything else is a method pointer that keeps the object }
   if (AUse = muWrite) or (AUse = muRead) and not Member.Signature.Trim.StartsWith(':') then Exit(False);
   Result := BodyKeeps(AChain, AMember, At, 0);
@@ -459,7 +485,7 @@ type
   { what an item does to the object }
   TItemEffect = (ieNone, ieCreates, ieHandles, ieReplaces);
 
-function LeakProof(ACfg: TCfg; AVars: TRoutineVarTable; AIdx: Integer; const ASrc: TBytes; ACare: TObjectCare;
+function LeakProof(ACfg: TCfg; AVars: TRoutineVarTable; AIdx: Integer; const ASrc: TBytes; ACare: TObjectCare;  // dl:ok routine-nesting-depth@aef1 -- REVIEWED 2026-12-25: FLOWPREC29: the nested routines share the graph, the slot and what was seen so far; outside they would each take the same six parameters
   const AOwns: TCallArgOwns; out ALine: Integer): TLeakProof;
 var
   Types   : TArray<string>;              { the classes made for the variable }
@@ -474,7 +500,7 @@ var
   end;
 
   { True when a mention below N lets go of the object. AWritten is the member path being assigned to, null elsewhere. }
-  function LetsGo(const N, AWritten: TTSNode): Boolean;
+  function LetsGo(const N, AWritten: TTSNode): Boolean;  // dl:ok too-many-exit-points@c6b3 -- REVIEWED 2026-12-25 FLOWPREC29: one guard per kind of node or symbol; each answers the question, a single exit would only nest them
   begin
     if N.IsNull then Exit(False);
     var K: string := N.NodeType;

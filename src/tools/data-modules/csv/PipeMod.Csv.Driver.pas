@@ -555,7 +555,7 @@ begin
     raise CsvError(E_NO_TABLE, Format('the file %s of table %s is missing', [PmAscii(pTable.FileName),
       PmAscii(pTable.Name)])).At(pTable.Name, '', -1, -1);
   try
-    VStream := TFileStream.Create(FilePath(pTable), fmOpenRead or fmShareDenyNone); // dl:ok object-leak@5349 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: the reader owns the stream from its first statement; a raising constructor runs its destructor, which frees it
+    VStream := TFileStream.Create(FilePath(pTable), fmOpenRead or fmShareDenyNone); // dl:ok maybe-object-leak@5349 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: the reader owns the stream from its first statement; a raising constructor runs its destructor, which frees it
   except
     on E: EFOpenError do
       raise CsvError(E_OPEN, Format('%s: %s', [PmAscii(pTable.FileName), PmAscii(E.Message)])).At(pTable.Name, '',

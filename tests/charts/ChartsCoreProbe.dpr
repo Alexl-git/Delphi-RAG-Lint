@@ -402,7 +402,7 @@ begin
     Result:= TJSONObject.Create;
     Result.AddPair('count', Num(Length(Rows)));
     Result.AddPair('disclosure', TChartsIndex.EdgelessDisclosure(Rows));
-    var Listed:= TJSONArray.Create; // dl:ok object-leak@a13a -- AddPair below transfers ownership to the parent JSON object
+    var Listed:= TJSONArray.Create; // dl:ok maybe-object-leak@a13a -- AddPair below transfers ownership to the parent JSON object
     for var K:= 0 to Length(Rows) - 1 do
     begin
       if K >= EDGELESS_LISTED then
@@ -433,7 +433,7 @@ begin
       var RootLen:= CommonRootLen(Dirs);
       Result:= TJSONObject.Create;
       Result.AddPair('rootLen', Num(RootLen));
-      var Sample:= TJSONArray.Create; // dl:ok object-leak@40b7 -- AddPair below transfers ownership to the parent JSON object
+      var Sample:= TJSONArray.Create; // dl:ok maybe-object-leak@40b7 -- AddPair below transfers ownership to the parent JSON object
       var Step:= Length(Paths) div ZONE_SAMPLE_COUNT;
       if Step < 1 then
         Step:= 1;
@@ -460,7 +460,7 @@ begin
     Exit('(file missing)');
   var Lines:= pReader.StrippedSourceLines(pPath);
   var Bytes:= TEncoding.GetEncoding(LATIN1_CODEPAGE).GetBytes(string.Join(#10, Lines));
-  var H:= THashSHA2.Create(THashSHA2.TSHA2Version.SHA256); // dl:ok object-leak@2527 -- THashSHA2 is a record, not a class: nothing to free
+  var H:= THashSHA2.Create(THashSHA2.TSHA2Version.SHA256); // dl:ok maybe-object-leak@2527 -- THashSHA2 is a record, not a class: nothing to free
   H.Update(Bytes);
   Result:= H.HashAsString;
 end;
@@ -497,7 +497,7 @@ begin
     Result.AddPair('after', C.After);
     Result.AddPair('prevLine', C.PrevLine);
     Result.AddPair('prevLineNo', Num(C.PrevLineNo));
-    var Fol:= TJSONArray.Create; // dl:ok object-leak@aeb4 -- AddPair below transfers ownership to the parent JSON object
+    var Fol:= TJSONArray.Create; // dl:ok maybe-object-leak@aeb4 -- AddPair below transfers ownership to the parent JSON object
     for var S in C.Following do
       Fol.Add(S);
     Result.AddPair('following', Fol);
@@ -614,7 +614,7 @@ end;
 
 function FileSha(const pPath: string): string;
 begin
-  var H:= THashSHA2.Create(THashSHA2.TSHA2Version.SHA256); // dl:ok object-leak@2527 -- THashSHA2 is a record, not a class: nothing to free
+  var H:= THashSHA2.Create(THashSHA2.TSHA2Version.SHA256); // dl:ok maybe-object-leak@2527 -- THashSHA2 is a record, not a class: nothing to free
   H.Update(TFile.ReadAllBytes(pPath));
   Result:= H.HashAsString;
 end;
@@ -629,7 +629,7 @@ begin
     var Text:= ClusterText(pIndex, pQName, pPath, Ports, Disc);
     Result:= TJSONObject.Create;
     Result.AddPair('text', Text);
-    var A:= TJSONArray.Create; // dl:ok object-leak@8f0d -- AddPair below transfers ownership to the parent JSON object
+    var A:= TJSONArray.Create; // dl:ok maybe-object-leak@8f0d -- AddPair below transfers ownership to the parent JSON object
     for var P in Ports do
       A.Add(P);
     Result.AddPair('ports', A);
@@ -711,7 +711,7 @@ end;
 
 function Sha256Text(const pS: string): string;
 begin
-  var H:= THashSHA2.Create(THashSHA2.TSHA2Version.SHA256); // dl:ok object-leak@2527 -- THashSHA2 is a record, not a class: nothing to free
+  var H:= THashSHA2.Create(THashSHA2.TSHA2Version.SHA256); // dl:ok maybe-object-leak@2527 -- THashSHA2 is a record, not a class: nothing to free
   H.Update(TEncoding.UTF8.GetBytes(pS));
   Result:= H.HashAsString;
 end;
@@ -924,7 +924,7 @@ begin
       Result:= TJSONObject.Create;
       var Order:= Copy(Fb.ChainKeys);
       TArray.Sort<string>(Order, TStringComparer.Ordinal);
-      var Chains:= TJSONArray.Create;  // dl:ok object-leak@2505 -- AddPair below transfers ownership to the parent JSON object
+      var Chains:= TJSONArray.Create;  // dl:ok maybe-object-leak@2505 -- AddPair below transfers ownership to the parent JSON object
       for var K in Order do
         for var I:= 0 to Length(Fb.ChainKeys) - 1 do
           if Fb.ChainKeys[I] = K then
@@ -941,7 +941,7 @@ begin
       Result.AddPair('bindings', StrArray(A));
       Order:= Copy(Fb.RePointKeys);
       TArray.Sort<string>(Order, TStringComparer.Ordinal);
-      var Rps:= TJSONArray.Create;  // dl:ok object-leak@6b25 -- AddPair below transfers ownership to the parent JSON object
+      var Rps:= TJSONArray.Create;  // dl:ok maybe-object-leak@6b25 -- AddPair below transfers ownership to the parent JSON object
       for var K in Order do
         for var I:= 0 to Length(Fb.RePointKeys) - 1 do
           if Fb.RePointKeys[I] = K then

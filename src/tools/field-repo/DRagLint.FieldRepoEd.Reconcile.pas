@@ -143,7 +143,7 @@ procedure TReconcileView.AddButton(const pCaption: string; pRow, pIndex: Integer
 var
   Btn: TButton;
 begin
-  Btn := TButton.Create(FBar);  // dl:ok object-leak@bae3 -- owned by the toolbar panel, freed with the tab
+  Btn := TButton.Create(FBar);  // dl:ok maybe-object-leak@bae3 -- owned by the toolbar panel, freed with the tab
   Btn.Parent := FBar;
   Btn.Caption := pCaption;
   Btn.SetBounds(ScaleToFont(FBar, BTN_GAP + pIndex * BTN_WIDTH), ScaleToFont(FBar, BTN_GAP + pRow * ROW_HEIGHT),
@@ -190,7 +190,7 @@ begin
   AltsPanel.Align := alBottom;
   AltsPanel.Height := ScaleToFont(FBar, ALTS_HEIGHT);
   AltsPanel.BevelOuter := bvNone;
-  Split := TSplitter.Create(Self);  // dl:ok object-leak@2621 -- REVIEWED 2026-12-12 TT-RECON-VIEW: owned by the view (Self), freed with its tab sheet
+  Split := TSplitter.Create(Self);  // dl:ok maybe-object-leak@2621 -- REVIEWED 2026-12-12 TT-RECON-VIEW: owned by the view (Self), freed with its tab sheet
   Split.Parent := pSheet;
   Split.Align := alBottom;
   Split.Height := ScaleToFont(FBar, SPLIT_HEIGHT);

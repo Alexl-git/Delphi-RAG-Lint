@@ -170,7 +170,7 @@ begin
     if Ls[I].Trim = '' then
       Continue;
     var Cells: TArray<string>:= SplitCsv(Ls[I]);
-    var D: TDictionary<string, string>:= TDictionary<string, string>.Create;  // dl:ok object-leak@efa0 -- REVIEWED 2026-12-07 DTEST4A: ownership passes to the caller through the result array, released by FreeCsv
+    var D: TDictionary<string, string>:= TDictionary<string, string>.Create;  // dl:ok maybe-object-leak@efa0 -- REVIEWED 2026-12-07 DTEST4A: ownership passes to the caller through the result array, released by FreeCsv
     for var K: Integer:= 0 to Min(High(Head), High(Cells)) do
       D.AddOrSetValue(LowerCase(Head[K]), Cells[K]);
     Result:= Result + [D];

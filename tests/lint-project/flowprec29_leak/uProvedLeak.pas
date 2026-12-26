@@ -103,6 +103,7 @@ type
     function Lent: Integer;
     function Ring: Integer;
     procedure Single;
+    procedure SingleAgain;
     function NoOwner: Integer;
     function HasOwner(AOwner: TComponent): Integer;
     function EitherClass(AKind: Integer): Integer;
@@ -463,6 +464,14 @@ begin
 end;
 
 procedure TOwn.Single;
+var
+  Item: TSingle;
+begin
+  Item := TSingle.Create; // MAYBE
+end;
+
+{ the answer about a class is kept: it has to be the same the second time }
+procedure TOwn.SingleAgain;
 var
   Item: TSingle;
 begin

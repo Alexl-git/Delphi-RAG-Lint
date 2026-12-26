@@ -157,14 +157,14 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**766 rules. 166 have an auto-fix. 531 are on by default.** 609 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**768 rules. 166 have an auto-fix. 533 are on by default.** 611 are built-in checks; 157 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
 | bug-patterns | 299 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
-| data-flow | 13 | 3 |
+| data-flow | 15 | 3 |
 | dead-code | 26 | 16 |
 | dependency-injection | 13 | - |
 | documentation | 10 | 6 |
@@ -183,7 +183,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 76 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **766** | **166** |
+| **Total** | **768** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -284,7 +284,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 766 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 768 rules, 166 fixable; `rules` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
@@ -308,6 +308,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Per-rule time budget in the rule frame (rule-skipped-budget)](rule-time-budget) | `lint`; `lint-all`; `index` |  |
 | [Plain-text secrets by key name in config files and source reads](v210-secret-files) | `lint`; `lint-all` |  |
 | [Portable finding fingerprints](finding-fingerprints) | `lint-all` |  |
+| [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](proved-flow-findings) | `lint-all` |  |
 | [Read but never assigned (lint rule)](read-never-assigned) | `lint-all` |  |
 | [Rename across every project that compiles a shared unit](Multi-Project-Rename) | `lint`; Structure form: Fix it; Structure form: Fix all in unit |  |
 | [Rescan this unit](Rescan-this-unit) | Structure form: Rescan this unit; `index` |  |

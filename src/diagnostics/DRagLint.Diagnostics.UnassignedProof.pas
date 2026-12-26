@@ -13,7 +13,6 @@ interface
 uses
   System.SysUtils,
   TreeSitter,
-  DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.Flow.Lattices;
@@ -65,6 +64,7 @@ function IntrinsicUse(const ACallee: string; AIndex: Integer): TIntrinsicUse;
 implementation
 
 uses
+  DRagLint.Core.Model,
   DRagLint.Diagnostics.LeakProof,
   System.StrUtils,
   System.Generics.Collections,
@@ -75,6 +75,7 @@ const
     + '|^\s*(?:set\s+of|\^|\(|class\s+of|procedure|function|[-\w]+\s*\.\.)';
   PATH_STEPS: array[0..3] of string = ('exprDot', 'exprSubscript', 'exprDeref', 'exprParens');
   STATIC_ARRAY = '^\s*(?:packed\s+)?array\s*\[';
+  ANY_ARRAY = '^\s*(?:packed\s+)?array\b';
   MANAGED_TYPE = '^\s*(?:(?:unicode|ansi|wide|short|utf8|rawbyte)?string|variant|olevariant|TBytes|TArray\s*<.*|array\s+of\s.*|reference\s+to\s.*|TFunc\b.*|TProc\b.*)\s*;?\s*$';
   INTERFACE_TYPE = '^\s*(?:\w+\.)*I[A-Z]\w*'; { read with the case as written }
 
@@ -111,11 +112,12 @@ type
     Sym  : TSymbol;
   end;
 
-function UnassignedProved(const ARead: TUnassignedRead): Boolean;
+function UnassignedProved(const ARead: TUnassignedRead): Boolean;  // dl:ok routine-nesting-depth@484e -- REVIEWED 2026-12-25: FLOWPREC29: the nested routines share the graph, the slot and what was seen so far; outside they would each take the same six parameters
 var
   Seen    : TDictionary<Cardinal, Boolean>; { start of every mention inside the graph }
   VarText : string;                         { declared type }
-  Pattern : string;                         { the name as a word }
+  NameWord: TRegEx;                         { the name as a word }
+  ElementMayBeEmpty: Boolean;               { of an own array: an element holds no garbage }
   WholeMayBeEmpty: Boolean;                 { the variable as a whole may hold no garbage }
   IsRecord: Boolean;                        { the declared type is a record }
   Changed : Boolean;                        { the item being looked at changes the variable from its old value: Inc(X) }
@@ -161,14 +163,15 @@ var
     begin
       var Types: TArray<TTypeRef> := TypesOf(Result);
       if (Length(Types) <> 1) or (Types[0].Sym.Kind <> skTypeAlias) then Exit;
-      var Target: string := TRegEx.Replace(Types[0].Sym.Signature.Trim, '^type\s+', '', [roIgnoreCase]);
+      var Target: string := Types[0].Sym.Signature.Trim;
+      if StartsText('type ', Target) then Target := Target.Substring(Length('type ')).Trim;
       if not IsValidIdent(Target, True) then Exit;
       Result := Target;
     end;
   end;
 
   { True when a variable of the type holds nothing but what Delphi starts as empty, or when the type is not known well enough to say no. }
-  function MayStartEmpty(const ATypeText: string): Boolean;
+  function MayStartEmpty(const ATypeText: string): Boolean;  // dl:ok too-many-exit-points@fdf1 -- REVIEWED 2026-12-25 FLOWPREC29: one guard per kind of node or symbol; each answers the question, a single exit would only nest them
   begin
     if StartsEmpty(ATypeText) then Exit(True);
     if TRegEx.IsMatch(ATypeText, PLAIN_TYPE, [roIgnoreCase]) then Exit(False);
@@ -204,12 +207,12 @@ var
         if not T.Signature.Trim.StartsWith('^') then Exit(False);
         Continue;
       end;
-      if not (T.Kind in [skClass, skRecord]) then Exit(False);
+      if T.Kind not in [skClass, skRecord] then Exit(False);
       var Member: TSymbol := Ref.Store.FindChildSymbolByName(T.Id, AMember);
       if T.Kind = skClass then
       begin
         { a class method or a constant does not look at the object }
-        if (Member.Id > 0) and (Member.IsClassMethod or not (Member.Kind in [skMethod, skProperty, skField])) then Exit(False);
+        if (Member.Id > 0) and (Member.IsClassMethod or (Member.Kind not in [skMethod, skProperty, skField])) then Exit(False);
       end
       else if (Member.Id <= 0) or (Member.Kind <> skField) or (Member.Signature.Trim = '') or StartsEmpty(Member.Signature) then Exit(False);
     end;
@@ -256,7 +259,7 @@ var
   end;
 
   { One mention of the variable. }
-  function PlainRead(const N: TTSNode): Boolean;
+  function PlainRead(const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@5c0f -- REVIEWED 2026-12-25 FLOWPREC29: one guard per kind of node or symbol; each answers the question, a single exit would only nest them
   begin
     var Path: TTSNode := N;
     var First: Boolean := True;
@@ -276,7 +279,7 @@ var
       else if First and (Up.NodeType = 'exprSubscript') then
       begin
         { an element of an own array of plain values; anything else in brackets is not judged }
-        if not IsArray or StartsEmpty(TRegEx.Replace(VarText, '^.*\bof\s+', '', [roIgnoreCase, roSingleLine])) then Exit(False);
+        if not IsArray or ElementMayBeEmpty then Exit(False);
         First := False;
       end
       else if First and (Up.NodeType = 'exprDeref') then
@@ -310,7 +313,7 @@ var
       if (N.Parent.NodeType = 'assignment') and SameNode(N.Parent.ChildByField('lhs'), N) then Exit(True);
       Exit(PlainRead(N));
     end;
-    if (K = 'lambda') or (K = 'defProc') then Exit(not TRegEx.IsMatch(NodeStr(N, ARead.Src), Pattern, [roIgnoreCase]));
+    if (K = 'lambda') or (K = 'defProc') then Exit(not NameWord.IsMatch(NodeStr(N, ARead.Src)));
     Result := True;
     for var I: Integer := 0 to N.NamedChildCount - 1 do
     begin
@@ -326,7 +329,7 @@ var
     if AItem.Opaque or AItem.WithEntity then
     begin
       OnlyReads(AItem.Node);
-      Exit(not TRegEx.IsMatch(NodeStr(AItem.Node, ARead.Src), Pattern, [roIgnoreCase]));
+      Exit(not NameWord.IsMatch(NodeStr(AItem.Node, ARead.Src)));
     end;
     Result := OnlyReads(AItem.Node);
     { `inherited;` passes on every parameter, an out parameter included }
@@ -348,7 +351,7 @@ var
       if (K = 'exprArgNamed') and not SameNode(N.ChildByField('value'), Sub) then Continue;
       if (Sub.NodeType = 'defProc') or (Sub.NodeType = 'lambda') or (Sub.NodeType = 'asm') or Sub.IsError then
       begin
-        if TRegEx.IsMatch(NodeStr(Sub, ARead.Src), Pattern, [roIgnoreCase]) then Exit(True);
+        if NameWord.IsMatch(NodeStr(Sub, ARead.Src)) then Exit(True);
       end
       else if MentionedElsewhere(Sub) then Exit(True);
     end;
@@ -407,15 +410,17 @@ begin
   Result := False;
   if ARead.Cfg.Skipped or ARead.Vars.Get(ARead.Slot).Captured then Exit;
   VarText := BehindName(ARead.Vars.Get(ARead.Slot).TypeText);
-  Pattern := '(?<![\w.])&?' + TRegEx.Escape(ARead.Vars.Get(ARead.Slot).Name) + '\b';
+  NameWord := TRegEx.Create('(?<![\w.])&?' + TRegEx.Escape(ARead.Vars.Get(ARead.Slot).Name) + '\b', [roIgnoreCase]);
   IsArray := TRegEx.IsMatch(VarText, STATIC_ARRAY, [roIgnoreCase]);
+  ElementMayBeEmpty := StartsEmpty(TRegEx.Replace(VarText, '^.*\bof\s+', '', [roIgnoreCase, roSingleLine]));
   WholeMayBeEmpty := MayStartEmpty(VarText);
   IsRecord := False;
   for var T: TTypeRef in TypesOf(VarText) do
     if T.Sym.Kind = skRecord then IsRecord := True;
+  var AnyArray: TRegEx := TRegEx.Create(ANY_ARRAY, [roIgnoreCase]);
   if not IsArray then
     for var T: TTypeRef in TypesOf(VarText) do
-      if (T.Sym.Kind = skTypeAlias) and TRegEx.IsMatch(T.Sym.Signature, '^\s*(?:packed\s+)?array\b', [roIgnoreCase]) then Exit;
+      if (T.Sym.Kind = skTypeAlias) and AnyArray.IsMatch(T.Sym.Signature) then Exit;
   Seen := TDictionary<Cardinal, Boolean>.Create;
   try
     var Before: TArray<Boolean> := BlocksBefore;
@@ -426,8 +431,10 @@ begin
       begin
         Changed := False;
         var Reads: Boolean := ItemOnlyReads(ARead.Cfg.Blocks[B].Items[I]);
-        var Matters: Boolean := if B = ARead.Block then I <= ARead.Item else Before[B];
-        if Matters and (not Reads or ((B <> ARead.Block) or (I < ARead.Item)) and (Changed or Assigns(ARead.Cfg.Blocks[B].Items[I]))) then Exit;
+        var IsRead: Boolean := (B = ARead.Block) and (I = ARead.Item);
+        var Earlier: Boolean := if B = ARead.Block then I < ARead.Item else Before[B];
+        if (IsRead or Earlier) and not Reads then Exit;
+        if Earlier and (Changed or Assigns(ARead.Cfg.Blocks[B].Items[I])) then Exit;
       end;
     end;
     Result := not MentionedElsewhere(ARead.Cfg.RoutineNode);

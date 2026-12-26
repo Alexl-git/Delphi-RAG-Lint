@@ -155,7 +155,7 @@ procedure TRepoEditorForm.BuildChrome;
   var
     Btn: TButton;
   begin
-    Btn := TButton.Create(pPanel);  // dl:ok object-leak@2c5c -- owned by pPanel, freed with the form
+    Btn := TButton.Create(pPanel);  // dl:ok maybe-object-leak@2c5c -- owned by pPanel, freed with the form
     Btn.Parent := pPanel;
     Btn.Caption := pCaption;
     PlaceAt(Btn, pIndex * BTN_WIDTH, BTN_PAD, BTN_WIDTH - BTN_GAP, TOOLBAR_HEIGHT - BTN_GAP);

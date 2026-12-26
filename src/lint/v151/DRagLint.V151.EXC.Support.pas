@@ -1371,7 +1371,7 @@ begin
   Todo:= TList<TPair<ISymbolStore, Int64>>.Create;
   try
     Result:= 0;
-    for Anc in FStore.GetTransitiveAncestors(Cls.Id) do  // dl:ok used-before-assignment@4d95 -- REVIEWED 2026-11-14 v151 INT: assigned on the path where the Seen flag is set; the Exit on not Seen guards the use
+    for Anc in FStore.GetTransitiveAncestors(Cls.Id) do  // dl:ok maybe-used-before-assignment@4d95 -- REVIEWED 2026-11-14 v151 INT: assigned on the path where the Seen flag is set; the Exit on not Seen guards the use
     begin
       if Anc.Resolved and (Anc.SymbolId > 0) then
       begin
@@ -1397,7 +1397,7 @@ begin
             Break;
           end;
         if not Seen then Exit(-1);
-        for var LA in FLib.GetTransitiveAncestors(Fresh.Id) do  // dl:ok used-before-assignment@ca2d -- REVIEWED 2026-11-14 v151 INT: assigned on the path where the Seen flag is set; the Exit on not Seen guards the use
+        for var LA in FLib.GetTransitiveAncestors(Fresh.Id) do  // dl:ok maybe-used-before-assignment@ca2d -- REVIEWED 2026-11-14 v151 INT: assigned on the path where the Seen flag is set; the Exit on not Seen guards the use
           if LA.Resolved and (LA.SymbolId > 0) then
           begin
             if SameText(LA.Kind, 'class') then Todo.Add(TPair<ISymbolStore, Int64>.Create(FLib, LA.SymbolId));

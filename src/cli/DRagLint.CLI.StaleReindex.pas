@@ -296,7 +296,7 @@ function MissingIndexedNoteRows: TArray<TJSONObject>;
 begin
   Result:= nil;
   if GMissing = 0 then Exit;
-  var Row: TJSONObject:= TJSONObject.Create; // dl:ok object-leak@8226 -- REVIEWED 2026-12-23 STALEDBNOTICE25: returned to the caller, which owns it (the notice list it is added to frees it)
+  var Row: TJSONObject:= TJSONObject.Create; // dl:ok maybe-object-leak@8226 -- REVIEWED 2026-12-23 STALEDBNOTICE25: returned to the caller, which owns it (the notice list it is added to frees it)
   Row.AddPair('rule', NOTICE_MISSING_INDEXED_FILES);
   Row.AddPair('severity', 'info');
   Row.AddPair('file_path', GMissingDb);
@@ -312,7 +312,7 @@ function StaleIndexNoteRows: TArray<TJSONObject>;
 begin
   Result:= nil;
   if not GOutcome.Stale then Exit;
-  var Row: TJSONObject:= TJSONObject.Create; // dl:ok object-leak@8226 -- REVIEWED 2026-12-22 STALEREIDX24: returned to the caller, which owns it (the JSON array it is added to frees it)
+  var Row: TJSONObject:= TJSONObject.Create; // dl:ok maybe-object-leak@8226 -- REVIEWED 2026-12-22 STALEREIDX24: returned to the caller, which owns it (the JSON array it is added to frees it)
   Row.AddPair('rule', STALE_INDEX_NOTICE);
   Row.AddPair('severity', 'info');
   Row.AddPair('file_path', GOutcome.Db);
