@@ -250,7 +250,7 @@ type
   end;
 
   { Reads one protocol out of the open indexes. }
-  TBorderReader = class
+  TBorderReader = class  // dl:ok high-response@a255 -- REVIEWED 2026-12-25 INT28: one reader of one question; the calls are its queries
   strict private
     FProtocol: TIndexProtocol;
     FNames: TArray<string>;

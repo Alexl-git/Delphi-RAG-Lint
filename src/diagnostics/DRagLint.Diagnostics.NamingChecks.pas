@@ -1511,7 +1511,7 @@ var
                 record type misnames the construct in the message.
                 StartsWithPrefix is used (not HasPrefix) so that form-style
                 names such as TfrmAssignGroups pass the T-prefix check. }
-              if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(WithoutUnderscores(TypeName), ANaming.ClassPrefix))
+              if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(WithoutUnderscores(TypeName), ANaming.ClassPrefix))  // dl:ok boolean-expression-complexity@db45 -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
                 and (not IsApiStyleTypeName(TypeName))
                 and (not EndsText('Attribute', TypeName)) and (not IsGeneratedUnit)
                 and (not (TypeNodeIsRecord(TypeNode) and IsHeaderType(TypeName))) { a C header has no classes }
@@ -1530,11 +1530,11 @@ var
           end
           else if TypeNodeIsEnum(TypeNode) then
           begin
-            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) and (UpperCase(TypeName) <> TypeName) { WSACOMPLETIONTYPE mirrors a C header }
+            if (ANaming.ClassPrefix <> '') and (not StartsWithPrefix(TypeName, ANaming.ClassPrefix)) and (not IsApiStyleTypeName(TypeName)) and (UpperCase(TypeName) <> TypeName) { WSACOMPLETIONTYPE mirrors a C header }  // dl:ok boolean-expression-complexity@0d6e -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
               and (not IsHeaderType(TypeName)) and (not IsGeneratedUnit) then
               EmitAt(NameNode, 'type-name-prefix', TypePrefixFindingMessage('Enumeration', TypeName, ANaming.ClassPrefix));
           end
-          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not PointerHasPrefix(TypeName, ANaming.PointerPrefix)))
+          else if (TypeNodeIsPointer(TypeNode)) and ((ANaming.PointerPrefix <> '') and (not PointerHasPrefix(TypeName, ANaming.PointerPrefix)))  // dl:ok boolean-expression-complexity@1b8b -- REVIEWED 2026-12-25 INT28: one shape test; its terms are the cases the comment above names
             and not (IsPointerNamedAfterTarget(TypeName, TypeNode) or IsHeaderType(TypeName) or IsGeneratedUnit) then EmitAt(NameNode, 'type-name-prefix',
                 TypePrefixFindingMessage('Pointer type', TypeName, ANaming.PointerPrefix));
         end;
@@ -1907,7 +1907,7 @@ var
             { 2.8: a word or field name in capitals (FIELDNAME, FTRID) starts with an F, it wears no prefix; and the p of
               pBuff: Pointer / pItem: PItem says pointer, not parameter. }
             if (Length(VarName) >= MIN_CAPS_WORD) and (VarName = UpperCase(VarName)) then HasFieldPfx:= False;
-            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|(?i:pointer)$)') then HasParamPfx:= False;
+            if HasParamPfx and (not TypeNode.IsNull) and TRegEx.IsMatch(Trim(NodeStr(TypeNode)), '^(\^|P[A-Z]|(?i:pointer)$)') then HasParamPfx:= False;  // dl:ok regex-created-in-loop@7dda -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
             { Prefix first, and the two are mutually exclusive: an F-prefixed
               local is reported ONLY as local-field-prefix, never also as a
               casing violation, so one declaration never draws two findings for

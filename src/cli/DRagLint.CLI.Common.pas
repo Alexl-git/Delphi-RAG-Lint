@@ -1433,7 +1433,7 @@ uses
   DRagLint.CLI.ReindexProgress,
   DRagLint.Core.JobObject, { AssignToDragLintJob }
   DRagLint.Core.JsonFile, { JsonDocText }
-  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, System.NetEncoding, DRagLint.Core.CliError,
+  Winapi.Windows, System.IOUtils, DRagLint.CLI.LibraryMarker, DRagLint.Core.Versions, DRagLint.Core.CliError,
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   System.StrUtils, System.DateUtils, System.Diagnostics, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Lint.RuleCache, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.Storage.IndexAge,

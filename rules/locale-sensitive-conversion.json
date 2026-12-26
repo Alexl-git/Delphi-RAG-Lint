@@ -1,6 +1,7 @@
 {
   "id": "locale-sensitive-conversion",
   "severity": "warning",
+  "enabled": false,
   "message": "Locale-sensitive conversion without a TFormatSettings -- behaves differently per regional settings; pass an explicit TFormatSettings.",
   "warn_capture": "warn",
   "exclude_if_preceded_by": [

@@ -201,6 +201,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
@@ -504,8 +505,7 @@ begin
     for var Pair in CountHere do
     begin
       var Row:= FCallers[Pair.Key];
-      if Row.Sites < Pair.Value then
-        Row.Sites:= Pair.Value;
+      Row.Sites:= Max(Row.Sites, Pair.Value);
       if not MatchText(Name, Row.Indexes) then
       begin
         Row.Indexes:= Row.Indexes + [Name];

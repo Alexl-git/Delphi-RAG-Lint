@@ -259,7 +259,7 @@ var
 begin
   if TRegEx.IsMatch(ASpot.Name, '^T?(Custom|Base|Abstract)[A-Z]|(Base|Abstract|BaseClass)$|Abstract') then Exit(True);
   if InRange(ASpot.Line, 1, Length(ALines))
-     and TRegEx.IsMatch(ALines[ASpot.Line - 1], '=\s*class\s*\([^)]*\)\s*(;|end\s*;)', [roIgnoreCase]) then Exit(True);
+     and TRegEx.IsMatch(ALines[ASpot.Line - 1], '=\s*class\s*(?:\([^)]*\)\s*(;|end\s*;)|helper\s+for\b)', [roIgnoreCase]) then Exit(True);
   Query:= NewQuery(AStore, 'SELECT 1 FROM symbols WHERE parent_id = :p AND kind = ''method'' AND '' '' || LOWER(COALESCE(directives, '''')) || '' '' ' +
     'LIKE ''% abstract %'' LIMIT 1');
   try
@@ -322,7 +322,7 @@ begin
         'WHERE c.file_id = :f AND c.kind = ''class'' AND NOT EXISTS (SELECT 1 FROM type_ancestors t WHERE t.ancestor_symbol_id = c.id) ' +
         'ORDER BY c.start_line', ACtx.FileId) do
     begin
-      if DeclaredAbstract(Lines, Spot.Line) or IsBaseByDesign(ACtx.Store, Spot, Lines) then Continue;
+      if DeclaredAbstract(Lines, Spot.Line) or IsBaseByDesign(ACtx.Store, Spot, Lines) then Continue;  // dl:ok query-in-loop@aa4f -- REVIEWED 2026-12-25 INT28: one class per pass; the question is asked only for a class the text does not settle
       Open:= OpenMethods(ACtx.Store, Spot.Id);  // dl:ok query-in-loop@1f10 -- REVIEWED LINTFIX-B 2026-11-27: one class per iteration; the ancestor walk is recursive (ClassAncestor) and cannot be one set query
       if Length(Open) = 0 then Continue;
       Shown:= string.Join(', ', Copy(Open, 0, MAX_NAMES_SHOWN)) + IfThen(Length(Open) > MAX_NAMES_SHOWN, ', ...', '');

@@ -1,4 +1,4 @@
-; 2.8: silent when a comment gives the reason or a conditional directive holds the code; a dl:ok marker is no such comment.
+; 2.8: silent when a conditional directive holds the code. A plain comment does not silence it: a dl:ok marker with a reason does.
 ; 'on E: SomeException do ;' -- an exception handler with an empty body silently
 ; swallows that specific exception. Log it or re-raise. The '.' anchor asserts
 ; 'do' is the handler's last child, so there is no handler-body statement.

@@ -54,8 +54,8 @@ begin
     var F: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', PasCopy, '--db', Db, '--enable', 'unused-private-member,syntax-error,parser-error']);
     var ErrLines: string:= '';
     var ErrCount: Integer:= 0;
-    var LnA: Integer:= TT3.LineOfText(TFile.ReadAllText(Pas, TEncoding.ASCII), 'FUnusedRec');
-    var LnB: Integer:= TT3.LineOfText(TFile.ReadAllText(Pas, TEncoding.ASCII), 'FUnusedLast');
+    var LnA: Integer:= TT3.LineOfText(TFile.ReadAllText(Pas, TEncoding.ASCII), 'FNobodyRec');
+    var LnB: Integer:= TT3.LineOfText(TFile.ReadAllText(Pas, TEncoding.ASCII), 'FNobodyLast');
     var HitA: Boolean:= False;
     var HitB: Boolean:= False;
     for var X: TTwinFind in F do

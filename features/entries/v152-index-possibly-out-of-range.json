@@ -18,7 +18,7 @@
     {
       "type": "cli",
       "verb": "lint",
-      "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the ON rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)",
+      "usage": "drag-lint lint <file.pas> [--rule index-possibly-out-of-range] [--fix --fix-rule index-possibly-out-of-range [--apply]] (default OFF from 2.4 -- the narrower rule is fixed-array-counter-unchecked; category bug-patterns, warning; hint on an unguarded parameter or a lookup-derived index; param exception_class; the autofix is manual only: a batch --fix withholds it, --fix-rule applies it; rules --json carries fix_manual_only: true; 2.4: a routine whose subscripts x syntax nodes exceed 1,000,000 (INDEX_FLOW_WORK_CAP) is not checked for this rule and one stderr note \"drag-lint: note: <file>: index-possibly-out-of-range not checked in <routine> (line N)...\" names it; --no-budget or DRAGLINT_NO_BUDGET=1 lifts the cap)",
       "flags": [
         {
           "name": "--rule",

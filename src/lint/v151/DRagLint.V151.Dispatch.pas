@@ -648,7 +648,7 @@ begin
 end;
 
 { 1.52 BUDGET: closes the file's budget; drops the findings of rules that overran after they
-  were collected and adds the file's one rule-skipped-budget note. }
+  were collected and records the skip: every output names it, whatever --rule or the config keeps (2.8). }
 function CloseBudget(const ACtx: TV151FileCtx; ABudgetMs: Integer; const AFindings: TArray<TLintFinding>): TArray<TLintFinding>;
 begin
   var Skips: TArray<TRuleBudgetSkip>:= RuleBudgetEndFile;
@@ -661,18 +661,9 @@ begin
       if SameText(S.RuleId, F.RuleId) then Dropped:= True;
     if not Dropped then Result:= Result + [F];
   end;
-  if not ACtx.Wants(RULE_SKIPPED_BUDGET_ID) then Exit;
-  var N: TLintFinding:= Default(TLintFinding);
-  N.RuleId   := RULE_SKIPPED_BUDGET_ID;
-  N.FilePath := ACtx.Path;
-  N.FileId   := ACtx.FileId;
-  N.StartLine:= 1;
-  N.StartCol := 1;
-  N.EndLine  := 1;
-  N.EndCol   := 1;
-  N.Severity := 'info';
-  N.Message  := RuleBudgetNoteMessage(Skips, ABudgetMs);
-  Result:= Result + [N];
+  var Ids: TArray<string>:= nil;
+  for var S: TRuleBudgetSkip in Skips do Ids:= Ids + [S.RuleId];
+  NoteRulesOverBudget(Ids, ACtx.Path, RuleBudgetNoteMessage(Skips, ABudgetMs));
 end;
 
 { TV151Dispatch }

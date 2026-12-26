@@ -156,6 +156,14 @@ begin
   Result:= nil;
 end;
 
+{ The interface descends from IUnknown or IInspectable by name, so it describes a COM or WinRT interface. }
+function DescribesComInterface(const ACtx: TV151ProjectCtx; ASymbolId: Int64): Boolean;
+begin
+  Result:= False;
+  for var A: TTypeAncestor in ACtx.Store.GetTransitiveAncestors(ASymbolId) do
+    if MatchText(A.Name, ['IUnknown', 'IInspectable']) then Exit(True);
+end;
+
 class function TV151OORules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 const
   MAX_INTERFACES = 1000000; // dl:ok unreadable-literal@bfe1 -- REVIEWED 2026-11-14 v151 OO: sanity cap, not a magnitude to read
@@ -195,7 +203,9 @@ begin
       var Path0: string:= ACtx.Store.GetFilePath(L[0].FileId);
       for var I: Integer:= 1 to L.Count - 1 do
       begin
-        if L[I].FileId = L[0].FileId then Continue;
+        if (L[I].FileId = L[0].FileId) or IsSameInterface(L[I].Signature, L[I].Name, L[0].Name) then Continue;
+        { 2.8: two units that describe an interface of the system or of another product, each under its own name }
+        if DescribesComInterface(ACtx, L[I].Id) and DescribesComInterface(ACtx, L[0].Id) then Continue;
         var F: TLintFinding:= Default(TLintFinding);
         F.RuleId   := DUP_GUID_RULE;
         F.FileId   := L[I].FileId;

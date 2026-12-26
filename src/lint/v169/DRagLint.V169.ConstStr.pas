@@ -164,6 +164,7 @@ type
     FSrc: TBytes;
     FOut: TList<TLintFinding>;
     FSeen: TDictionary<Integer, Boolean>;
+    FRoutine: string; { name of the routine being walked, lower case: tprops.insert }
     function ConstStringParams(const ARoutine: TTSNode): TDictionary<string, Boolean>;
     class function ArgAt(const ACall: TTSNode; AIndex: Integer): TTSNode; static;
     procedure Report(const ANode: TTSNode; const AMessage: string);
@@ -259,6 +260,8 @@ begin
   end
   else if LEntity.NodeType = N_IDENT then LProc:= CmpLow(FSrc, LEntity)
   else Exit;
+  { 2.8: inside TProps.Insert the call Insert(Index, Name, Text) means the method of the class }
+  if (LEntity.NodeType = N_IDENT) and EndsStr('.' + LProc, FRoutine) then Exit;
   { 2.8: Insert(Index, S) or Delete(Path) is a method of the class, not the intrinsic with its three arguments }
   if MatchText(LProc, [PROC_INSERT, PROC_DELETE]) and ArgAt(ACall, INTRINSIC_LAST_ARG).IsNull then Exit;
   var LTarget: TTSNode:= if LProc = PROC_INSERT then ArgAt(ACall, INSERT_TARGET_ARG)
@@ -288,6 +291,7 @@ begin
   var LNodes: TList<TTSNode>:= TList<TTSNode>.Create;
   try
     if LParams.Count = 0 then Exit;
+    FRoutine:= CmpLow(FSrc, ARoutine.ChildByField(F_HEADER).ChildByField('name'));
     var LBody: TTSNode:= ARoutine.ChildByField(F_BODY);
     CmpCollect(LBody, N_CALL, LNodes);
     for var LCall: TTSNode in LNodes do CheckCall(LCall, LParams);

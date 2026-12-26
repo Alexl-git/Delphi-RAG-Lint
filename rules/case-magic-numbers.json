@@ -1,6 +1,7 @@
 {
   "id": "case-magic-numbers",
   "severity": "info",
+  "enabled": false,
   "message": "Case label is a literal -- consider naming the constant",
   "warn_capture": "lit"
 }

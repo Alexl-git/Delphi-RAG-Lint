@@ -1,6 +1,7 @@
 {
   "id": "inherited-bare",
   "severity": "info",
+  "enabled": false,
   "message": "Bare 'inherited' call - verify it invokes the intended ancestor method",
   "warn_capture": "warn",
   "exclude_if_preceded_by": [

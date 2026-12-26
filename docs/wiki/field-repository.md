@@ -436,6 +436,8 @@ column raises FireDAC `-345`. The same lines bind such a key on Load. Firebird i
 Up to 2.5 Save failed with `-338`, or (text, `--save-form current`) Load gave other characters. `update-orm` replaces the older
 `.AsString` and `SetBytes` lines of a region without a hash; a line of your own stays and is reported as REFUSED. The repository must
 know the character set or the sub type (`seed-fb` and `import-fb` write both); without them the text lines stay as they were.
+A repository filled by an older build may hold neither, and the generator cannot see it: an empty character set also means
+'the default of the database'. The way out: `repo migrate`, then `repo refresh-schema --ddl <file> --apply`, then `repo update-orm --apply`.
 
 **Date and time defaults (2.5).** Region 3 (`Initialize`) of `u<T>.PAS` writes an ISO column or domain default as a constant
 that no Windows date format changes: `'1899-12-30'` is `0`, `'2026-01-02 03:04:05'` is

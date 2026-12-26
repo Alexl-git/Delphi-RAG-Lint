@@ -23,6 +23,7 @@ stale index lints code that no longer exists. A second `--db` is the library slo
 - `--disable id,...`: switch rules off for this run; `--profile <name>` picks a rule profile.
 - A source file that cannot be opened (locked, no access) is skipped and named on stderr (notice `unreadable-files`, from 2.7 also a row with `"kind": "notice"` in the `--json` array); the other files are linted, and a run that would exit 0 exits 2.
 - A rule that raises an exception costs only its own findings for that unit (2.7): stderr and a `rule-skipped-error` row in the `--json` array name the rule, the file and the message, all other rules report, and a run that would exit 0 exits 2.
+- A rule that runs over its time budget on a file is left out there, and the run is incomplete, not clean (2.8): the summary ends `-- incomplete: N rule(s) not finished in time on M file(s): <rules>`, see [rule-time-budget](rule-time-budget).
 - A settings file that cannot be read (locked) is waited for one second; then the run ends with `error[unreadable-settings]` and exit 2, and nothing is linted. The same holds for a baseline and a rule file.
 - `--changed-since <rev>`: keep only findings on lines changed since a git or hg revision (exit 2 when it cannot decide).
 - `--json`, `--output <report.txt>`, `--labels`, `--quiet`: report format, destination and progress output.
