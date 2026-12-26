@@ -80,6 +80,8 @@ begin
     TFile.WriteAllText(Fx.P('eng\drag-lint.json'), '{"settings":{"defaultPlatform":"Win32","maxJobs":1},"indexes":{"outDir":"' + Fx.Work.Replace('\', '/') +
       '","sections":[{"name":"Lib","db":"library-Fixture.sqlite","source":"registry-libraries","platforms":["Win32"]}]}}'#13#10, TEncoding.ASCII);
     Fx.Put('src\uFlowFx.pas', Src);
+    { the rule is OFF by default since 2.8 }
+    Fx.Put('drag-lint-lint.json', '{"enabled":["used-before-assignment"]}');
     var Pas: string:= Fx.P('src\uFlowFx.pas');
     var LibDb: string:= Fx.P('library-Fixture.sqlite');
     var ProjDb: string:= Fx.P('Fixture.sqlite');

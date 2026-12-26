@@ -5820,8 +5820,11 @@ Default: ON, warning.
 ```pascal
 type
   TPrinter = class
-    Copies: Integer;
+  private
+    FCopies: Integer;
+  public
     procedure Print;
+    property Copies: Integer read FCopies write FCopies;
   end;
 
 procedure TPrinter.Print;
@@ -5844,8 +5847,11 @@ end;
 ```pascal
 type
   TPrinter = class
-    Copies: Integer;
+  private
+    FCopies: Integer;
+  public
     procedure Print;
+    property Copies: Integer read FCopies write FCopies;
   end;
 
 procedure TPrinter.Print;

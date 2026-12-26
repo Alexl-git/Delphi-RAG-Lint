@@ -1155,15 +1155,23 @@ type
   TKind = (skCircle, skSquare);
 
   TShape = class
-    Kind: TKind;
+  private
+    FKind: TKind;
+  public
+    constructor Create(AKind: TKind);
     function Name: string;
     function Corners: Integer;
     function Code: Char;
   end;
 
+constructor TShape.Create(AKind: TKind);
+begin
+  FKind := AKind;
+end;
+
 function TShape.Name: string;
 begin
-  case Kind of
+  case FKind of
     skCircle: Result := 'circle';
     skSquare: Result := 'square';
   else
@@ -1173,7 +1181,7 @@ end;
 
 function TShape.Corners: Integer;
 begin
-  case Kind of
+  case FKind of
     skCircle: Result := 0;
     skSquare: Result := 4;
   else
@@ -1183,7 +1191,7 @@ end;
 
 function TShape.Code: Char;
 begin
-  case Kind of
+  case FKind of
     skCircle: Result := 'C';
     skSquare: Result := 'S';
   else
