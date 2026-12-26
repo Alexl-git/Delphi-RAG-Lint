@@ -122,6 +122,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Tests: eleven of the last twelve PowerShell scripts under `tests\` are DLTester tests now, check for check. `run_encoding_guard.ps1` stays.
 - Tests: the usage-log guard runs the real node scripts; before, it checked a Delphi port of them.
 - Tests: the Paradox tests skip while a program named `Loader*` runs, also before it has loaded the BDE.
+- Tests: `DLTESTER_REPO` with an incomplete tree is an error that names the missing file. The tester ran on the tree above its exe instead.
 
 ## v2.8.0 -- 2026-12-25
 
