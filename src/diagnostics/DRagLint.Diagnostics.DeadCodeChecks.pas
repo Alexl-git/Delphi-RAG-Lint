@@ -4185,7 +4185,7 @@ var
             begin
               { Walk the entire defProc body to classify field refs. }
               var BodyN: TTSNode:= ARoot.ChildByField('body');
-              var Vars: TRoutineVarTable:= TRoutineVarTable.Build(ARoot, Src);
+              var Vars: TRoutineVarTable:= TRoutineVarTable.Build(ARoot, Src, True);
               SameClassVars:= TDictionary<string, Boolean>.Create;
               try
                 for var V:= 0 to Vars.Count - 1 do

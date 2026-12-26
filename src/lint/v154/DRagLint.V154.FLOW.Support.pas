@@ -2246,7 +2246,7 @@ var
 
 begin
   Cfg := TCfgBuilder.Build(ARoutine, FSrc, True);
-  Vars:= TRoutineVarTable.Build(ARoutine, FSrc);
+  Vars:= TRoutineVarTable.Build(ARoutine, FSrc, True);
   try
     Slot:= Vars.IndexOf(RESULT_NAME);
     if Cfg.Skipped or (Slot < 0) or Vars.Get(Slot).Captured or (Vars.Get(Slot).Kind <> vkResult) then Exit;

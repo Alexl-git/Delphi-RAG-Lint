@@ -6221,7 +6221,7 @@ begin
   Vars := nil;
   Cfg := TCfgBuilder.Build(ACallee, ASrc, True);
   try
-    Vars := TRoutineVarTable.Build(ACallee, ASrc);
+    Vars := TRoutineVarTable.Build(ACallee, ASrc, True);
     Idx := Vars.IndexOf(ParamNameAtIndex(ACallee, AArgIdx, ASrc));
     if Cfg.Skipped or (Idx < 0) or Vars.Get(Idx).Captured then Exit;
     if (Vars.Get(Idx).Kind not in [vkParamConst, vkParamValue]) or IsAssigned then Exit;
@@ -7627,7 +7627,7 @@ var
     if NoRetFacts = nil then NoRetFacts := TNoReturnFacts.Create(AStore, ALibStore, AFileId, AFile, PF.Src);
     Cfg := TCfgBuilder.Build(AProc, PF.Src, True, NoRetFacts.Oracle(), ACaseElseExhaustive);
     FlowTick(0, TickAt, TickEx);
-    Vars := TRoutineVarTable.Build(AProc, PF.Src);
+    Vars := TRoutineVarTable.Build(AProc, PF.Src, True);
     FlowTick(1, TickAt, TickEx);
     try
       if Cfg.Skipped then Exit;

@@ -210,6 +210,7 @@ type
     /// and capture flags for outer vars referenced inside nested routines.</summary>
     /// <param name="AProc"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="ASrc"><!-- drag-lint:auto type -->const TBytes</param>
+    /// <param name="ASkipForeignOverlays">True leaves out a local that is <c>absolute</c> over a field, Self or a global. For the lint rules; what the index stores keeps it.</param>
     /// <returns><!-- drag-lint:auto -->TRoutineVarTable -- Observed: Tbl.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -223,7 +224,7 @@ type
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build.AddArgs"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function Build(const AProc: TTSNode; const ASrc: TBytes): TRoutineVarTable;
+    class function Build(const AProc: TTSNode; const ASrc: TBytes; ASkipForeignOverlays: Boolean = False): TRoutineVarTable;
   end;
 
   /// <summary>Raised by the DRAGLINT_VERIFY_GEN self-check when the memoised
@@ -1523,7 +1524,7 @@ begin
   Result := LowerCase(Trim(Copy(Plain, Plain.LastIndexOf('.') + 2, MaxInt)));
 end;
 
-class function TRoutineVarTable.Build(const AProc: TTSNode; const ASrc: TBytes): TRoutineVarTable;
+class function TRoutineVarTable.Build(const AProc: TTSNode; const ASrc: TBytes; ASkipForeignOverlays: Boolean): TRoutineVarTable;
 var
   Tbl: TRoutineVarTable;
   Header, Args, Ret, NameN: TTSNode;
@@ -1559,7 +1560,7 @@ var
     storage really is shared, and a parameter is assigned on entry, so aliasing
     to it removes a false positive rather than creating a false negative. }
   { AForeign: there is an `absolute`, but its target is no variable of this routine (Self, a field, a global). Such a name
-    is storage of somebody else, so no lattice may track it (2.8 PREC28-B). }
+    is storage of somebody else, so the lint rules do not track it (2.8 PREC28-B); the index does, as an origin. }
   function AbsoluteTargetIdx(const ADeclVar: TTSNode; var ALimit: Integer; out AForeign: Boolean): Integer;
   var K: Integer; C, Abs_, Tgt: TTSNode;
   begin
@@ -1596,7 +1597,7 @@ var
       NameLimit := TypeStart;
       var Foreign: Boolean;
       AbsIdx := AbsoluteTargetIdx(DV, NameLimit, Foreign);
-      if Foreign then Continue;
+      if Foreign and ASkipForeignOverlays then Continue;
       for J := 0 to DV.NamedChildCount - 1 do
       begin
         NameId := DV.NamedChild(J);

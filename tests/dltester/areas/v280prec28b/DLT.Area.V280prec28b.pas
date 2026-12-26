@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.V280prec28b.Defaults,
-  DLT.V280prec28b.Rules;
+  DLT.V280prec28b.Rules,
+  DLT.V280prec28b.StoredFlow;
 
 end.

@@ -853,7 +853,7 @@ begin
   Cls:= LastSegment(Copy(Full, 1, P - 1));
   Key:= Cls + '|' + Method;
   { 2.8 PREC28-B: a parameter or local variable spelled like the property hides it, so the accessor names that one. }
-  var Vars: TRoutineVarTable:= TRoutineVarTable.Build(ADef, FSrc);
+  var Vars: TRoutineVarTable:= TRoutineVarTable.Build(ADef, FSrc, True);
   try
     if FReadAcc.TryGetValue(Key, Prop) and (Vars.IndexOf(Prop) >= 0) then Exit;
     if FWriteAcc.TryGetValue(Key, Prop) and (Vars.IndexOf(Prop) >= 0) then Exit;
