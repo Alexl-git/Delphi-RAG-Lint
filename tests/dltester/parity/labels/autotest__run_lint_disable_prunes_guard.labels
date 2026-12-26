@@ -6,7 +6,7 @@ CONTROL: the unflagged run reports pchar-arithmetic	static+runtime	1
 --disable <every default-on rule> reports nothing	static+runtime	1	
 CONTROL: the profile times the type-oracle lookup apart (scm-oracle)	static+runtime	1	
 CONTROL: the unflagged run spends measurable time in scm-rules	static+runtime	1	
---disable <every default-on rule> skips the .scm pass (under <*> x the unflagged scm-rules)	static+runtime	1	
+--disable <every rule> skips the .scm pass (under <*> x the unflagged scm-rules)	static+runtime	1	
 CONTROL: the unflagged run spends measurable time in the built-in checkers	static+runtime	1	
 --disable <every default-on rule> skips the built-in checkers (under <*> x the unflagged built-in phases)	static+runtime	1	
 CONTROL: the unmarked fixture reports raise-in-finally	static+runtime	1	
