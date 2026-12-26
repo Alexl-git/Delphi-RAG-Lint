@@ -56,6 +56,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.Generics.Collections
   , DRagLint.Core.Model
   ;
@@ -332,7 +333,7 @@ begin
     { TEnum(0) has the ordinal's value; any other call or cast may change it }
     Result:= Sum;
     if not Take(')') then Exit(Fail);
-    for var S: TSymbol in FStore.FindSymbolsByExactName(Name) do
+    for var S: TSymbol in NamedInReach(FStore, FFileId, Name) do
       if S.Kind = skEnum then Exit;
     Exit(Fail);
   end;
@@ -346,8 +347,8 @@ begin
   Result:= if P = 0 then '' else Trim(Copy(ASignature, P + 1, MaxInt));
 end;
 
-{ All declarations of the nearest kind that has any -- the enum the value is for, the same file, the project, the
-  library -- must agree on the value. }
+{ All declarations of the nearest kind that has any -- the enum the value is for, the same file, the units of the project in
+  sight, the library -- must agree on the value. }
 function TConstReader.ValueOfName(const AName: string): string;
 var
   One: string;
@@ -357,7 +358,9 @@ begin
   begin
     if Store = nil then Continue;
     var Ranked: array[0..2] of TArray<TSymbol>;
-    for var S: TSymbol in Store.FindSymbolsByExactName(AName) do
+    var Named: TArray<TSymbol>:= Store.FindSymbolsByExactName(AName);
+    if Store = FStore then Named:= InReach(FStore, FFileId, Named);
+    for var S: TSymbol in Named do
       if S.Kind in [skConstDecl, skEnumValue] then
       begin
         var Rank: Integer:= 2;

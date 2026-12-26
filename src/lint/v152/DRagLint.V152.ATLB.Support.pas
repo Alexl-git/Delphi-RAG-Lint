@@ -146,6 +146,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.Classes
   , System.IOUtils
   , System.RegularExpressions
@@ -190,7 +191,8 @@ begin
   Result:= (Length(AName) > 1) and (AName[1] = 'I') and CharInSet(AName[2], ['A'..'Z']);
 end;
 
-function FindType(const AStore, ALibStore: ISymbolStore; const AName: string; out ASym: TSymbol;
+{ The type AName means in the file AFileId of the project, or in the library (IN_LIBRARY). }
+function FindType(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const AName: string; out ASym: TSymbol;
   out AOwner: ISymbolStore): Boolean;
 begin
   Result:= False;
@@ -200,7 +202,7 @@ begin
   begin
     var St: ISymbolStore:= (if Pass = 0 then AStore else ALibStore);
     if St = nil then Continue;
-    for var S: TSymbol in St.FindSymbolsByExactName(AName) do
+    for var S: TSymbol in NamedInReach(St, if Pass = 0 then AFileId else 0, AName) do
       if S.Kind in [skClass, skInterface, skRecord] then
       begin
         ASym  := S;
@@ -211,7 +213,7 @@ begin
 end;
 
 { Adds the member names of interface AName (and its ancestors) to ANames. False = unsure. }
-function CollectInterface(const AStore, ALibStore: ISymbolStore; const AName: string;
+function CollectInterface(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const AName: string;
   const ANames: TDictionary<string, Boolean>; ADepth: Integer): Boolean;
 var
   T    : TSymbol;
@@ -219,14 +221,14 @@ var
 begin
   Result:= False;
   if ADepth > MAX_IFACE_DEPTH then Exit;
-  if not FindType(AStore, ALibStore, AName, T, Owner) or (T.Kind <> skInterface) then Exit;
+  if not FindType(AStore, ALibStore, AFileId, AName, T, Owner) or (T.Kind <> skInterface) then Exit;
   for var C: TSymbol in Owner.FindAllChildSymbols(T.Id) do
     ANames.AddOrSetValue(LowerCase(C.Name), True);
   Result:= True;
   if Trim(T.Heritage) = '' then Exit;
   for var A: string in HeritageNames(T.Heritage) do
     if (A <> '') and not SameText(A, 'IInterface') and not SameText(A, 'IUnknown')
-      and not CollectInterface(AStore, ALibStore, A, ANames, ADepth + 1) then Result:= False;
+      and not CollectInterface(AStore, ALibStore, if Owner = AStore then T.FileId else IN_LIBRARY, A, ANames, ADepth + 1) then Result:= False;
 end;
 
 { Fills ANames with the member names the class's interfaces declare. False = a
@@ -242,9 +244,9 @@ begin
   for var H: string in HeritageNames(AClass.Heritage) do
   begin
     if H = '' then Continue;
-    if FindType(AStore, ALibStore, H, T, Owner) then
+    if FindType(AStore, ALibStore, AClass.FileId, H, T, Owner) then
     begin
-      if (T.Kind = skInterface) and not CollectInterface(AStore, ALibStore, H, ANames, 0) then Result:= False;
+      if (T.Kind = skInterface) and not CollectInterface(AStore, ALibStore, AClass.FileId, H, ANames, 0) then Result:= False;
     end
     else if LooksLikeInterface(H) then Result:= False;
   end;
@@ -536,16 +538,16 @@ begin
   end;
 end;
 
-function FindClassType(const AStore, ALibStore: ISymbolStore; const AName: string; out ASym: TSymbol;
+function FindClassType(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const AName: string; out ASym: TSymbol;
   out AOwner: ISymbolStore): Boolean;
 begin
-  Result:= FindType(AStore, ALibStore, AName, ASym, AOwner) and (ASym.Kind = skClass);
+  Result:= FindType(AStore, ALibStore, AFileId, AName, ASym, AOwner) and (ASym.Kind = skClass);
 end;
 
 { The class ancestor of AClass: the first heritage entry when it is a class, else TObject.
   '' = the first entry is a name no index places and not an I-prefixed interface name
   (an unknown class ancestor -- the caller is unsure). }
-function AncestorName(const AStore, ALibStore: ISymbolStore; const AClass: TSymbol): string;
+function AncestorName(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const AClass: TSymbol): string;
 var
   Anc  : TSymbol;
   AncSt: ISymbolStore;
@@ -553,7 +555,7 @@ begin
   Result:= 'TObject';
   var Heads: TArray<string>:= HeritageNames(AClass.Heritage);
   if (Length(Heads) = 0) or (Heads[0] = '') or SameText(Heads[0], 'TObject') then Exit;
-  if FindType(AStore, ALibStore, Heads[0], Anc, AncSt) then
+  if FindType(AStore, ALibStore, AFileId, Heads[0], Anc, AncSt) then
   begin
     if Anc.Kind = skClass then Result:= Heads[0]
     else if Anc.Kind <> skInterface then Result:= '';
@@ -579,9 +581,10 @@ begin
       ANames.AddOrSetValue(LowerCase(C.Name), True);
     if Cur.Kind <> skClass then Exit(True);
     if SameText(Cur.Name, 'TObject') then Exit(True);
-    var AncName: string:= AncestorName(AStore, ALibStore, Cur);
+    var From: Int64:= if Owner = AStore then Cur.FileId else IN_LIBRARY;
+    var AncName: string:= AncestorName(AStore, ALibStore, From, Cur);
     if AncName = '' then Exit(False);
-    if not FindClassType(AStore, ALibStore, AncName, Anc, AncSt) then
+    if not FindClassType(AStore, ALibStore, From, AncName, Anc, AncSt) then
     begin
       if not SameText(AncName, 'TObject') then Exit(False);
       for var M: string in TOBJECT_MEMBERS do ANames.AddOrSetValue(M, True);
@@ -653,12 +656,12 @@ const
   MAX_TIGHT_DEPTH = 32;
   ANY_FILE_ID     = -2;  { NamesInInactiveBranches: a file id no file has, so the declaring file is scanned too }
 
-{ The one class / record / interface named AName in the project index; False when none or several. }
-function UniqueType(const AStore: ISymbolStore; const AName: string; out ASym: TSymbol): Boolean;
+{ The one class / record / interface of the project named AName that the file AFileId can see; False when none or several. }
+function UniqueType(const AStore: ISymbolStore; AFileId: Int64; const AName: string; out ASym: TSymbol): Boolean;
 begin
   ASym:= Default(TSymbol);
   var Hits: Integer:= 0;
-  for var S: TSymbol in AStore.FindSymbolsByExactName(AName) do
+  for var S: TSymbol in NamedInReach(AStore, AFileId, AName) do
     if S.Kind in [skClass, skInterface, skRecord] then
     begin
       Inc(Hits);
@@ -678,7 +681,7 @@ begin
     if Cur.Kind <> skClass then Exit;
     var Heads: TArray<string>:= HeritageNames(Cur.Heritage);
     var Anc  : TSymbol;
-    if (Length(Heads) = 0) or (Heads[0] = '') or not UniqueType(AStore, Heads[0], Anc) or (Anc.Kind <> skClass) then Exit;
+    if (Length(Heads) = 0) or (Heads[0] = '') or not UniqueType(AStore, Cur.FileId, Heads[0], Anc) or (Anc.Kind <> skClass) then Exit;
     if Anc.Id = AAncId then Exit(True);
     Cur:= Anc;
   end;

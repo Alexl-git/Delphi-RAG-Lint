@@ -677,6 +677,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , System.StrUtils
   , System.RegularExpressions
@@ -1855,7 +1856,11 @@ var
   begin
     Result:= False;
     if (FStore = nil) or (ACall.Parent.NodeType <> 'assignment') or (LowerText(ACall.Parent.ChildByField('lhs')) <> 'result') then Exit;
-    for var S: TSymbol in FStore.FindSymbolsByExactName(ACallName) do
+    var Named: TArray<TSymbol>:= FStore.FindSymbolsByExactName(ACallName);
+    var FileId: Int64:= FStore.FindFileIdByPath(FFile);
+    if ACall.ChildByField('entity').NodeType = 'identifier' then Named:= BareInReach(FStore, FileId, Named)
+    else Named:= InReach(FStore, FileId, Named);
+    for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
         and not TRegEx.IsMatch(S.Signature, ':\s*(\w*Int\w*|Integer|Cardinal|Boolean|Byte|Word|(\w*)string|Double|Extended|Single|Char)\s*;?\s*$', [roIgnoreCase]) then Exit(True);
   end;

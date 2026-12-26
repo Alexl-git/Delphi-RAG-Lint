@@ -97,15 +97,17 @@ function NotRunFinding(const AStore: ISymbolStore; const ARule, AMissing: string
 /// <param name="AStore">The project index.</param>
 /// <param name="ALibStore">The platform library index, or nil (then a library type is known by its name only).</param>
 /// <param name="AType">The type as declared.</param>
+/// <param name="AFileId">The file of the project that writes AType: a type it cannot see does not count. 0 = every type counts.</param>
 /// <returns>True also for an unknown name spelled like an interface (I + capital letter).</returns>
-function HoldsLifetimeOrCode(const AStore, ALibStore: ISymbolStore; const AType: string): Boolean;
+function HoldsLifetimeOrCode(const AStore, ALibStore: ISymbolStore; const AType: string; AFileId: Int64): Boolean;
 
 /// <summary>Whether AType is a class (or a class reference), or a name neither index knows.</summary>
 /// <param name="AStore">The project index.</param>
 /// <param name="ALibStore">The platform library index, or nil.</param>
 /// <param name="AType">The type as declared; only its first name is looked up.</param>
+/// <param name="AFileId">The file of the project that writes AType: a type it cannot see does not count. 0 = every type counts.</param>
 /// <returns>False for a built-in type, a string, an enum, a record, a set, an array and an alias of one of them.</returns>
-function IsClassOrUnknown(const AStore, ALibStore: ISymbolStore; const AType: string): Boolean;
+function IsClassOrUnknown(const AStore, ALibStore: ISymbolStore; const AType: string; AFileId: Int64): Boolean;
 
 /// <summary>The bare name of a type: no unit in front, no type arguments.</summary>
 /// <param name="AType">The type as declared, e.g. 'System.Classes.TList&lt;T&gt;'.</param>
@@ -120,6 +122,7 @@ function WordsOf(const AText: string): TArray<string>;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.SysUtils
   , System.Classes
   , System.Math
@@ -320,14 +323,14 @@ begin
   Result:= [F];
 end;
 
-{ The procedural-type / alias text of a type name in one store, '' when none; AIsIntf: an interface has that name. }
-function TypeTexts(const AStore: ISymbolStore; const AName: string; out AIsIntf, AKnown: Boolean): TArray<string>;
+{ The aliases of that name in one store, nil when none; AIsIntf: an interface has that name. }
+function Aliases(const AStore: ISymbolStore; AFileId: Int64; const AName: string; out AIsIntf, AKnown: Boolean): TArray<TSymbol>;
 begin
   Result := nil;
   AIsIntf:= False;
   AKnown := False;
   if AStore = nil then Exit;
-  for var S: TSymbol in AStore.FindSymbolsByExactName(AName) do
+  for var S: TSymbol in NamedInReach(AStore, AFileId, AName) do
     case S.Kind of
       skInterface:
         begin
@@ -337,13 +340,13 @@ begin
       skTypeAlias:
         begin
           AKnown:= True;
-          Result:= Result + [S.Signature];
+          Result:= Result + [S];
         end;
       skClass, skRecord, skEnum: AKnown:= True;
     end;
 end;
 
-function Holds(const AStore, ALibStore: ISymbolStore; const AType: string; AHops: Integer): Boolean;  // dl:ok too-many-exit-points@dc8a -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one answer of the type climb
+function Holds(const AStore, ALibStore: ISymbolStore; const AType: string; AFileId: Int64; AHops: Integer): Boolean;  // dl:ok too-many-exit-points@dc8a -- REVIEWED 2026-12-24 NEWRULE27-A: each exit is one answer of the type climb
 const
   MIN_INTF_NAME = 2;
 var
@@ -356,24 +359,25 @@ begin
   for var W: string in Words do
   begin
     if MatchText(W, VARIANT_TYPES) then Exit(True);
-    var Texts: TArray<string>:= TypeTexts(AStore, W, IsIntf, Known);
+    var Texts: TArray<TSymbol>:= Aliases(AStore, AFileId, W, IsIntf, Known);
     if IsIntf then Exit(True);
+    var InProject: Boolean:= Known;
     if not Known then
     begin
-      Texts:= TypeTexts(ALibStore, W, IsIntf, LibKnown);
+      Texts:= Aliases(ALibStore, 0, W, IsIntf, LibKnown);
       if IsIntf then Exit(True);
       Known:= LibKnown;
     end;
     if not Known and (Length(W) >= MIN_INTF_NAME) and (W[1] = 'I') and CharInSet(W[2], ['A'..'Z']) then Exit(True);
-    for var T: string in Texts do
-      if Holds(AStore, ALibStore, T, AHops + 1) then Exit(True);
+    for var T: TSymbol in Texts do
+      if Holds(AStore, ALibStore, T.Signature, if InProject then T.FileId else IN_LIBRARY, AHops + 1) then Exit(True);
   end;
   Result:= False;
 end;
 
-function HoldsLifetimeOrCode(const AStore, ALibStore: ISymbolStore; const AType: string): Boolean;
+function HoldsLifetimeOrCode(const AStore, ALibStore: ISymbolStore; const AType: string; AFileId: Int64): Boolean;
 begin
-  Result:= Holds(AStore, ALibStore, AType, 0);
+  Result:= Holds(AStore, ALibStore, AType, AFileId, 0);
 end;
 
 function TypeLeaf(const AType: string): string;
@@ -383,7 +387,7 @@ begin
   Result:= if AType.Contains('.') then Words[High(Words)] else Words[0];
 end;
 
-function ClassOrUnknown(const AStore, ALibStore: ISymbolStore; const AType: string; AHops: Integer): Boolean;
+function ClassOrUnknown(const AStore, ALibStore: ISymbolStore; const AType: string; AFileId: Int64; AHops: Integer): Boolean;
 begin
   var Words: TArray<string>:= WordsOf(AType);
   if (Words = nil) or MatchText(Words[0], BUILT_IN) then Exit(False);
@@ -394,7 +398,7 @@ begin
   for var Store: ISymbolStore in TArray<ISymbolStore>.Create(AStore, ALibStore) do
   begin
     if Found or (Store = nil) then Continue;
-    for var S: TSymbol in Store.FindSymbolsByExactName(Leaf) do
+    for var S: TSymbol in NamedInReach(Store, if Store = AStore then AFileId else 0, Leaf) do
       case S.Kind of
         skClass: Exit(True);
         skRecord, skEnum: Found:= True;
@@ -402,7 +406,7 @@ begin
           begin
             if StartsText('class', TrimLeft(S.Signature)) or
                ((WordsOf(S.Signature) <> nil) and not SameText(WordsOf(S.Signature)[0], Leaf) and not CharInSet(TrimLeft(S.Signature)[1], ['(', '0'..'9', '$', '-', '''', '^'])
-                and ClassOrUnknown(AStore, ALibStore, S.Signature, AHops + 1)) then Exit(True);
+                and ClassOrUnknown(AStore, ALibStore, S.Signature, if Store = AStore then S.FileId else IN_LIBRARY, AHops + 1)) then Exit(True);
             Found:= True;
           end;
       end;
@@ -410,9 +414,9 @@ begin
   Result:= not Found;
 end;
 
-function IsClassOrUnknown(const AStore, ALibStore: ISymbolStore; const AType: string): Boolean;
+function IsClassOrUnknown(const AStore, ALibStore: ISymbolStore; const AType: string; AFileId: Int64): Boolean;
 begin
-  Result:= ClassOrUnknown(AStore, ALibStore, AType, 0);
+  Result:= ClassOrUnknown(AStore, ALibStore, AType, AFileId, 0);
 end;
 
 end.

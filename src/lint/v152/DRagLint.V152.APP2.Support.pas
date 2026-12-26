@@ -87,6 +87,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.Math
   , System.IOUtils
   , System.RegularExpressions
@@ -521,7 +522,7 @@ begin
   ANewNeed:= ANeed;
   Built:= ConstructedClassAt(ALines, C, ACtorName, Inh);
   if Inh and (C.EnclosingSymbolId <> 0) then Built:= OwnerClassOf(AStore, C.EnclosingSymbolId);
-  if (Built = '') or (Length(AStore.FindSymbolsByNameOfKinds(Built, [skClass])) = 0) then Exit(True);
+  if (Built = '') or (InReach(AStore, AStore.FindFileIdByPath(C.FullPath), AStore.FindSymbolsByNameOfKinds(Built, [skClass])) = nil) then Exit(True);
   if InFamily(AStore, AFamilies, Built, ANeed) then
   begin
     ANewNeed:= '';

@@ -143,6 +143,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.IOUtils
   , System.RegularExpressions
@@ -276,6 +277,28 @@ begin
   Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(AUnit.Src), '\b' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
 end;
 
+{ The names of the members of the ancestors in the index, lower case: of the class AClass of the unit itself, else of every class of
+  that name in ANames. An ancestor the index cannot bind stands for every class of its name. }
+function AncestorMembers(const ACtx: TV151FileCtx; const AClass: string; const ANames: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  if ACtx.Store = nil then Exit;
+  var Ids: TArray<Int64>:= nil;
+  var Open: TArray<string>:= ANames;
+  for var S in ACtx.Store.FindSymbolsByExactName(AClass) do
+    if (S.Kind = skClass) and (S.FileId = ACtx.FileId) then
+    begin
+      Open:= nil;
+      for var A in ACtx.Store.GetTransitiveAncestors(S.Id) do
+        if A.SymbolId > 0 then Ids:= Ids + [A.SymbolId] else Open:= Open + [LastSegment(A.Name)];
+    end;
+  for var Name in Open do
+    for var S in ACtx.Store.FindSymbolsByExactName(Name) do
+      if S.Kind = skClass then Ids:= Ids + [S.Id];
+  for var Id in Ids do
+    for var Ch in ACtx.Store.FindAllChildSymbols(Id) do Result:= Result + [LowerCase(Ch.Name)];
+end;
+
 function CheckObjectsWithoutField(const ACtx: TV151FileCtx; const AUnit: TPasUnit; const ADfm: TDfmDoc;
   ACls: Integer): TArray<TLintFinding>;
 var
@@ -293,12 +316,9 @@ begin
     begin
       var Idx: Integer:= AUnit.ClassIndex(A);
       if Idx >= 0 then
-        for var F in AUnit.Classes[Idx].Fields do Known.Add(LowerCase(F.Name))
-      else if ACtx.Store <> nil then
-        for var S in ACtx.Store.FindSymbolsByExactName(A) do
-          if S.Kind = skClass then
-            for var Ch in ACtx.Store.FindAllChildSymbols(S.Id) do Known.Add(LowerCase(Ch.Name));
+        for var F in AUnit.Classes[Idx].Fields do Known.Add(LowerCase(F.Name));
     end;
+    for var Name in AncestorMembers(ACtx, Cls.Name, Chain) do Known.Add(Name);
     for var I:= 1 to High(ADfm.Nodes) do
     begin
       var N: TDfmNode:= ADfm.Nodes[I];
@@ -438,7 +458,7 @@ begin
     var PasPath: string:= '';
     if FromUnit.ClassIndex(Parent) >= 0 then PasPath:= FromUnit.Path;
     if (PasPath = '') and (ACtx.Store <> nil) then
-      for var S in ACtx.Store.FindSymbolsByExactName(Parent) do
+      for var S in NamedInReach(ACtx.Store, ACtx.Store.FindFileIdByPath(FromUnit.Path), Parent) do
         if S.Kind = skClass then
         begin
           PasPath:= ACtx.Store.GetFilePath(S.FileId);

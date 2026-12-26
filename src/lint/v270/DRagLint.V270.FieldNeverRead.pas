@@ -226,7 +226,7 @@ var
 begin
   Result:= False;
   var Src: TSourceText:= FDb.TextOf(ASuspect.Path);
-  if not Src.Readable or HoldsLifetimeOrCode(FDb.Store, FLib, ASuspect.TypeText) then Exit;
+  if not Src.Readable or HoldsLifetimeOrCode(FDb.Store, FLib, ASuspect.TypeText, ASuspect.FileId) then Exit;
   var Places: TDictionary<string, Int64>:= BoundPlaces(ASuspect, CastWrite, WriteLines);
   try
     if CastWrite or (WriteLines = nil) then Exit;

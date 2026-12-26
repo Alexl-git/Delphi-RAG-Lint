@@ -37,25 +37,28 @@ type
   strict private
     FStore: ISymbolStore;
     FConstants: TDictionary<string, TPathTruth>;
-    function ConstantOf(const AName: string): TPathTruth;
-    function Binary(const ASource: TBytes; const ANode: TTSNode): TPathTruth;
+    function ConstantOf(const APath, AName: string): TPathTruth;
+    function Binary(const APath: string; const ASource: TBytes; const ANode: TTSNode): TPathTruth;
   public
     /// <summary>Creates the reader.</summary>
     /// <param name="AStore">The index that holds the constants of the project.</param>
     constructor Create(const AStore: ISymbolStore);
     destructor Destroy; override;
     /// <summary>The value of a condition when it is the same in every run.</summary>
+    /// <param name="APath">The file of that text; a constant counts when this file can see it.</param>
     /// <param name="ASource">The text the node was parsed from.</param>
     /// <param name="ACondition">The condition; may be a null node.</param>
     /// <returns>ptUnknown when it depends on anything but constants.</returns>
-    function Truth(const ASource: TBytes; const ACondition: TTSNode): TPathTruth;
+    function Truth(const APath: string; const ASource: TBytes; const ACondition: TTSNode): TPathTruth;
     /// <summary>Whether a part of a statement is excluded by the statement's constant condition.</summary>
+    /// <param name="APath">The file of that text; a constant counts when this file can see it.</param>
     /// <param name="ASource">The text the nodes were parsed from.</param>
     /// <param name="AParent">Any node.</param>
     /// <param name="AChild">A direct child of AParent.</param>
     /// <returns>True for the excluded part of an `if` and for the body of `while False`.</returns>
-    function IsExcluded(const ASource: TBytes; const AParent, AChild: TTSNode): Boolean;
+    function IsExcluded(const APath: string; const ASource: TBytes; const AParent, AChild: TTSNode): Boolean;
     /// <summary>Where the statements begin that no way leads to.</summary>
+    /// <param name="APath">The file of that text; a constant counts when this file can see it.</param>
     /// <param name="ASource">The text the node was parsed from.</param>
     /// <param name="AList">Any node; only a statement list has such statements.</param>
     /// <returns>Index of the first named child after a jump; NamedChildCount when there is none, or when a label follows.</returns>
@@ -71,6 +74,7 @@ const
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , DRagLint.Core.Model
   , DRagLint.V151.CMP.Support
@@ -129,12 +133,13 @@ begin
   inherited Destroy;
 end;
 
-function TLiveCode.ConstantOf(const AName: string): TPathTruth;
+{ The value of a constant that the file APath can see. }
+function TLiveCode.ConstantOf(const APath, AName: string): TPathTruth;
 begin
-  var LKey: string:= LowerCase(AName);
+  var LKey: string:= LowerCase(APath + '|' + AName);
   if FConstants.TryGetValue(LKey, Result) then Exit;
   Result:= ptUnknown;
-  for var LSymbol: TSymbol in FStore.FindSymbolsByNameAnyCase(AName) do
+  for var LSymbol: TSymbol in BareInReach(FStore, FStore.FindFileIdByPath(APath), FStore.FindSymbolsByNameAnyCase(AName)) do
   begin
     var LValue: TPathTruth:= ptUnknown;
     if LSymbol.Kind = skConstDecl then
@@ -153,7 +158,7 @@ begin
   FConstants.Add(LKey, Result);
 end;
 
-function TLiveCode.Binary(const ASource: TBytes; const ANode: TTSNode): TPathTruth;
+function TLiveCode.Binary(const APath: string; const ASource: TBytes; const ANode: TTSNode): TPathTruth;
 var
   LLeftValue, LRightValue: Int64;
 begin
@@ -166,8 +171,8 @@ begin
   if (LType = K_AND) or (LType = K_OR) then
   begin
     var LDecides: TPathTruth:= if LType = K_AND then ptNever else ptAlways;
-    var LA: TPathTruth:= Truth(ASource, LLeft);
-    var LB: TPathTruth:= Truth(ASource, LRight);
+    var LA: TPathTruth:= Truth(APath, ASource, LLeft);
+    var LB: TPathTruth:= Truth(APath, ASource, LRight);
     if (LA = LDecides) or (LB = LDecides) then Exit(LDecides);
     if (LA <> ptUnknown) and (LB <> ptUnknown) then Result:= OPPOSITE[LDecides];
   end
@@ -176,7 +181,7 @@ begin
     Result:= if (LLeftValue = LRightValue) = (LType = K_EQUAL) then ptAlways else ptNever;
 end;
 
-function TLiveCode.Truth(const ASource: TBytes; const ACondition: TTSNode): TPathTruth;
+function TLiveCode.Truth(const APath: string; const ASource: TBytes; const ACondition: TTSNode): TPathTruth;
 begin
   Result:= ptUnknown;
   var LNode: TTSNode:= V210Unwrap(ACondition);
@@ -184,22 +189,22 @@ begin
   var LType: string:= LNode.NodeType;
   if LType = K_TRUE then Result:= ptAlways
   else if LType = K_FALSE then Result:= ptNever
-  else if LType = V210_IDENT then Result:= ConstantOf(CmpText(ASource, LNode))
-  else if LType = V210_BINARY then Result:= Binary(ASource, LNode)
+  else if LType = V210_IDENT then Result:= ConstantOf(APath, CmpText(ASource, LNode))
+  else if LType = V210_BINARY then Result:= Binary(APath, ASource, LNode)
   else if (LType = V210_UNARY) and (LNode.NamedChildCount = 2) and (LNode.NamedChild(0).NodeType = K_NOT) then
-    Result:= OPPOSITE[Truth(ASource, LNode.NamedChild(1))];
+    Result:= OPPOSITE[Truth(APath, ASource, LNode.NamedChild(1))];
 end;
 
-function TLiveCode.IsExcluded(const ASource: TBytes; const AParent, AChild: TTSNode): Boolean;
+function TLiveCode.IsExcluded(const APath: string; const ASource: TBytes; const AParent, AChild: TTSNode): Boolean;
 begin
   Result:= False;
   if AParent.NodeType = N_WHILE then
     Exit(V210Same(AParent.ChildByField(V210_F_BODY), AChild) and
-      (Truth(ASource, AParent.ChildByField(V210_F_CONDITION)) = ptNever));
+      (Truth(APath, ASource, AParent.ChildByField(V210_F_CONDITION)) = ptNever));
   if not MatchStr(AParent.NodeType, PATH_BRANCHES) then Exit;
   var LBranch: TPathBranch:= TPathBranch.Make(AParent);
-  if V210Same(LBranch.ThenPart, AChild) then Result:= Truth(ASource, LBranch.Condition) = ptNever
-  else if V210Same(LBranch.ElsePart, AChild) then Result:= Truth(ASource, LBranch.Condition) = ptAlways;
+  if V210Same(LBranch.ThenPart, AChild) then Result:= Truth(APath, ASource, LBranch.Condition) = ptNever
+  else if V210Same(LBranch.ElsePart, AChild) then Result:= Truth(APath, ASource, LBranch.Condition) = ptAlways;
 end;
 
 { Exit, raise and the like as a statement of their own. }

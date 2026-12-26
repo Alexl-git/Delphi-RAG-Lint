@@ -174,6 +174,7 @@ function NodesBelow(const ANode: TTSNode; const AType: string): TArray<TTSNode>;
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   System.StrUtils
   , System.Math
   , DRagLint.Core.Interfaces
@@ -446,10 +447,10 @@ begin
   Result:= False;
   var LStore: ISymbolStore:= FUnit.Ctx.Store;
   if (LStore = nil) or (AScope.FileId = 0) then Exit;
-  var LSymbol: TSymbol:= LStore.ResolveTypeNameToClass(AName, AScope.FileId);
+  var LSymbol: TSymbol:= ClassInReach(LStore, AName, AScope.FileId);
   if LSymbol.Id = 0 then
   begin
-    var LPlain: TArray<TSymbol>:= LStore.FindSymbolsByNameOfKinds(AName, [skEnum, skTypeAlias]);
+    var LPlain: TArray<TSymbol>:= InReach(LStore, AScope.FileId, LStore.FindSymbolsByNameOfKinds(AName, [skEnum, skTypeAlias]));
     if Length(LPlain) <> 1 then Exit;
     LSymbol:= LPlain[0];
   end;
@@ -762,7 +763,7 @@ function TTypeFactReader.IsForeignKind(AScope: TScope; const AName: string; AKin
 begin
   APath:= '';
   if AScope.Types.ContainsKey(AName) or (FUnit.Ctx.Store = nil) or (AScope.FileId = 0) then Exit(False);
-  var LSymbol: TSymbol:= FUnit.Ctx.Store.ResolveTypeNameToClass(AName, AScope.FileId);
+  var LSymbol: TSymbol:= ClassInReach(FUnit.Ctx.Store, AName, AScope.FileId);
   Result:= (LSymbol.Id <> 0) and (LSymbol.Kind = AKind);
   if Result then APath:= FUnit.Ctx.Store.GetFilePath(LSymbol.FileId);
 end;

@@ -176,6 +176,7 @@ type
 implementation
 
 uses
+  DRagLint.Lint.InReach,
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.StrUtils
@@ -300,6 +301,7 @@ type
     function OwnerLabel(AOwner: Int64; const APath: string): string;
     function GenericParamsAround(ASymbolId: Int64): TArray<string>;
     function SymbolIdsNamed(const ANorm, AKindsSql: string): TArray<Int64>;
+    function ClassesSeenFrom(AFileId: Int64; const ANorm: string): TArray<Int64>;
     procedure AncestorClosure(const AStart: TArray<Int64>; ANames: TDictionary<string, Boolean>; out AUnknownLeaf: Boolean);
     function BaseClassOf(AClass: Int64): Int64;
     function ParamDeps(ACtor: Int64; ALives: TDictionary<string, string>; out ARegCnt: Integer): TArray<TDiDep>;
@@ -914,6 +916,38 @@ begin
   FIdsNamed.Add(ANorm + #1 + AKindsSql, Result);
 end;
 
+{ The classes of that name in the file or in a unit it uses; when there is none, every class of that name. }
+function TDiProject.ClassesSeenFrom(AFileId: Int64; const ANorm: string): TArray<Int64>;
+var
+  Q: TFDQuery;
+begin
+  var All: TArray<Int64>:= SymbolIdsNamed(ANorm, '(''class'')');
+  if Length(All) < 2 then Exit(All);
+  var UsedNames: TArray<string>:= nil;
+  Q:= Query('SELECT unit_name FROM unit_uses WHERE file_id = ' + AFileId.ToString);
+  try
+    while not Q.Eof do
+    begin
+      UsedNames:= UsedNames + [Q.Fields[0].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  Result:= nil;
+  for var Id: Int64 in All do
+  begin
+    Q:= Query('SELECT s.file_id, f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.id = ' + Id.ToString);
+    try
+      if not Q.Eof and ((Q.Fields[0].AsLargeInt = AFileId)
+        or IsUsedUnit(UsedNames, ChangeFileExt(ExtractFileName(Q.Fields[1].AsString.Replace('/', '\')), ''))) then Result:= Result + [Id];
+    finally
+      Q.Free;
+    end;
+  end;
+  if Result = nil then Result:= All;
+end;
+
 procedure TDiProject.AncestorClosure(const AStart: TArray<Int64>; ANames: TDictionary<string, Boolean>; out AUnknownLeaf: Boolean);
 var
   Seen : TDictionary<Int64, Boolean>;
@@ -1207,7 +1241,7 @@ begin
       if DiNorm(B.Impl).Contains('<') then Continue;  // a generic implementation: heritage substitutes
       Base := BaseOf(B.IntfNorm);
       if Length(SymbolIdsNamed(Base, '(''interface'')')) = 0 then Continue;  // a library interface
-      Ids := SymbolIdsNamed(DiNorm(B.Impl), '(''class'')');
+      Ids := ClassesSeenFrom(B.FileId, DiNorm(B.Impl));
       if Length(Ids) = 0 then Continue;  // a library class
       Names.Clear;
       AncestorClosure(Ids, Names, Unknown);
@@ -1405,7 +1439,7 @@ begin
     for B in FBinds do
     begin
       if not SameText(B.Lifetime, LIFE_SINGLETON) or DiNorm(B.Impl).Contains('<') then Continue;
-      Ids := SymbolIdsNamed(DiNorm(B.Impl), '(''class'')');
+      Ids := ClassesSeenFrom(B.FileId, DiNorm(B.Impl));
       if Length(Ids) <> 1 then Continue;  // a library class, or two classes of that name
       Deps := CtorParams(Ids[0], Lives) + InjectedMembers(Ids[0], Lives);
       if Length(Deps) = 0 then Continue;
