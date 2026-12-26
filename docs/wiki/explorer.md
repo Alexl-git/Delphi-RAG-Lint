@@ -39,6 +39,8 @@ drag-lint explorer --project <App.dproj> --wiki <dir>
 * The charts need Graphviz, as for `site`.
 * The folder must be new, empty, or an earlier wiki or site. Run the command again after you index the project: it writes only the files that changed.
 * The unit and class pages hold source links with full paths, so `--no-source-links` does not go with `--wiki`.
+* `--guides <dir>` adds the Markdown guides below that folder; the overview lists them. See [guides in the site](site#guides).
+
 ## Opening it from RAD Studio
 
 Choose **drag-lint > Generate & Export > Project Explorer...**. The page of the active project opens in the drag-lint Chart window. It opens in your browser instead when that window is not available, for example without the WebView2 runtime.

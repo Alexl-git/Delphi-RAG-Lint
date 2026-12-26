@@ -541,6 +541,17 @@ begin
   Result:= [Head] + FFiles.ToArray;
 end;
 
+{ plain text as a doc text; other characters stay as they are, because PlainSummary reads no numbers }
+function AsDocText(const pText: string): string;
+begin
+  Result:= pText.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;');
+end;
+
+function SearchKindOf(const pPage: TSiteWikiPage): string;
+begin
+  Result:= if pPage.SearchKind <> '' then pPage.SearchKind else 'area';
+end;
+
 function SiteSearchFiles(pModel: TSiteModel; const pWikiPages: TArray<TSiteWikiPage>): TArray<TSiteSearchFile>;
 begin
   var Builder:= TSiteSearchBuilder.Create;
@@ -565,8 +576,12 @@ begin
       if W.SearchName <> '' then
       begin
         var Doc:= Default(TSiteDoc);
-        Doc.Summary:= HtmlEscape(W.SearchText);
-        Builder.AddPage(W.SearchName, W.SearchName, 'area', W.Url, -1, Doc);
+        { the first paragraph is a part of the body }
+        if W.SearchBody <> '' then
+          Doc.Remarks:= AsDocText(W.SearchBody)
+        else
+          Doc.Summary:= AsDocText(W.SearchText);
+        Builder.AddPage(W.SearchName, W.SearchName, SearchKindOf(W), W.Url, -1, Doc);
       end;
     Result:= Builder.Files;
   finally
@@ -591,7 +606,7 @@ begin
     for var W in pWikiPages do
       if W.SearchName <> '' then
       begin
-        SB.Append(if First then LF else ',' + LF).Append(Entry(W.SearchName, W.SearchName, 'area', W.Url, HtmlEscape(W.SearchText)));
+        SB.Append(if First then LF else ',' + LF).Append(Entry(W.SearchName, W.SearchName, SearchKindOf(W), W.Url, AsDocText(W.SearchText)));
         First:= False;
       end;
     for var P in pModel.Pages do

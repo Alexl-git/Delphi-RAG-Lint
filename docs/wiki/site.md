@@ -14,7 +14,8 @@ To get the same pages with a project overview, a page for each area and a map in
 ## Running it from the CLI
 
 ```
-drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]
+drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides
 ```
 
 * `--db` -- the project index to document.
@@ -42,6 +43,7 @@ as the index.
 | `index.html` | the hub: every unit, its classes and interfaces under it, with their one-line summary |
 | `units\<Unit>.html` | one unit: its DocInsight text, the uses chart, uses (interface / implementation), used by, its classes, and every interface-section declaration with its doc and depth facts |
 | `types\<Unit.TClass>.html` | one class or interface: its DocInsight text, the inheritance chart, ancestors, descendants, every non-private member with its declaration, doc and depth facts, its .dfm event wiring (a form), the tables its members touch, and the collaboration chart |
+| `guides\<name>.html` | only with `--guides`: one guide of the project ([below](#guides)) |
 | `source\<Unit>.html` | only with `--source`: the highlighted source text of a unit |
 | `site.css`, `viewer.js` | the shared chart viewer v1 (the same script as `ask` bundles and the IDE chart panel) and the site styles |
 | `search.js`, `search-data\` | the search field of every page and what it searches (below) |
@@ -97,6 +99,67 @@ needs. Its cost:
 
 (Measured in Edge, from disk.) The one large file of earlier versions, `search-index.js`, is gone, so a site is a little smaller than before;
 a later run removes it.
+
+## Guides
+
+`--guides <dir>` makes a page of every Markdown file (`.md`) below that folder, folders in it included. The first page of the site lists
+them, each page links to the one before and after it, and the search field finds their titles and words.
+
+Guides and reference link both ways:
+
+| In a guide | Leads to |
+|---|---|
+| `[[Unit]]`, `[[Unit.TClass]]`, `[[Unit.TClass.Member]]` | the entry of that name; upper and lower case do not matter. `[[TClass]]` works while only one page has that name |
+| `[[Unit.TClass.Load(Integer; string)]]` | the overload with these parameter types; `Load()` is the one without parameters. Without brackets: the first one |
+| `[[Unit.TClass\|the words to show]]` | the same with your own text |
+| `[[guide:name]]`, `[[guide:folder/name#heading]]` | another guide, or a heading in it; `name` alone works while only one guide has it |
+| `[text](other.md)`, `[text](other.md#heading)`, `[text](#heading)` | the same in plain Markdown |
+| `[text](https://...)`, `<https://...>`, `[text](mailto:...)` | that address; any other address is shown as text without a link |
+
+The page of a unit or class lists the guides that link to it or to a member on it under **mentioned in**.
+
+A code block that names a source region is filled from the source file each time the site is written, so an example is always the
+code that compiles:
+
+````markdown
+```pascal region:Store.Orders.Open the store
+```
+````
+
+shows the lines between `{$REGION 'Open the store'}` and its `{$ENDREGION}` in the unit `Store.Orders`, with a link to the place.
+
+**A name that is gone is found.** `--check-guides` reads the guides, writes nothing, and prints every link and region that leads
+nowhere; the exit code is then 1, for a build server:
+
+```text
+docs\guides\start.md(14): Store.Orders.TOrderLst, nearest: Store.Orders.TOrderList
+site: 3 guide(s) checked, 1 link(s) without a target
+```
+
+A normal run prints the same lines on stderr, counts them in its summary, shows the name without a link and still ends with 0. A name that
+exists without an entry of its own -- a private member, a field of a record -- links to the class or unit around it and is no
+error. Index the project first: the names are those of the index. A member that a class only inherits is written with the class that declares it.
+
+An optional `guides.json` in the folder sets the order and titles; guides it does not name follow by file name:
+
+```json
+[
+  "start.md",
+  { "file": "packing.md", "title": "How to pack" }
+]
+```
+
+Without a title there, the first heading is the title, else the file name.
+
+**What is read:** headings, paragraphs, bold, italic, struck out, code, code blocks, lists in lists, quotes, tables, rules, line breaks
+and the links above. Everything else stays text as you wrote it: HTML tags, links with a separate definition (`[text][1]`), footnotes.
+A picture is shown as its description, because the site copies and loads no picture. A front matter block at the start is dropped, and so is
+an HTML comment that starts a line, to the end of the line where it ends.
+
+The text of a guide is never run: a page holds no script, tag or remote content from it.
+
+A later run without `--guides` removes the folder `guides`; a folder of that name that the site did not make is refused.
+[`explorer --wiki`](explorer) takes `--guides` too.
 
 ## Source pages
 With `--source` every unit also has a page with its whole source text: highlighted, with line numbers, and an anchor per line
@@ -194,8 +257,8 @@ exactly that). A re-published folder therefore only differs where the index diff
 | Code | Meaning |
 |---|---|
 | 0 | site written; stdout names the page and chart counts, then the written / unchanged / removed pages and the charts laid out / reused |
-| 1 | the index cannot be read, `dot.exe` is missing, or a chart could not be laid out |
-| 2 | usage: no `--db` / `--project`, no `--output`, a bad `--max-pages`, no index, or `--output` holds files and no site marker |
+| 1 | `--check-guides` found a link that leads nowhere; the index cannot be read, `dot.exe` is missing, or a chart could not be laid out |
+| 2 | usage: no `--db` / `--project`, no `--output`, a bad `--max-pages`, no index, a `--guides` folder without a `.md` file or with a `guides.json` that is no list, or `--output` holds files and no site marker |
 | 3 | unknown flag |
 
 ## Limits of the MVP

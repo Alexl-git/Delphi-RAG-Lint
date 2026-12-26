@@ -579,6 +579,9 @@ uses
   DRagLint.Site.Chart in '..\site\DRagLint.Site.Chart.pas', { v160 lane SITE }
   DRagLint.Site.Wiki in '..\site\DRagLint.Site.Wiki.pas',
   DRagLint.Site.Search in '..\site\DRagLint.Site.Search.pas',
+  DRagLint.Site.GuideText in '..\site\DRagLint.Site.GuideText.pas',
+  DRagLint.Site.GuideLinks in '..\site\DRagLint.Site.GuideLinks.pas',
+  DRagLint.Site.Guides in '..\site\DRagLint.Site.Guides.pas',
   DRagLint.Site.SearchScript in '..\site\DRagLint.Site.SearchScript.pas',
   DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }
   DRagLint.CLI.Communities in 'DRagLint.CLI.Communities.pas', { v210 G01 }
