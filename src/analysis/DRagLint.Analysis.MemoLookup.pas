@@ -215,9 +215,9 @@ begin
   var Use: TMemoUse:= Default(TMemoUse);
   for var M: TMatch in TRegEx.Matches(Body.Code, '(?<![\w.])(Self\s*\.\s*)?(' + AContainer + ')\b', [roIgnoreCase]) do
     if not ReadUse(Body, M.Groups[2].Index, M.Groups[2].Index + M.Groups[2].Length, Use) then Exit;
-  if (Use.Lookups <> 1) or (Length(Use.Fills) = 0) or not IsReturned(Body.Code, Use.Value) then Exit;
   var MissFrom, MissTo: Integer;
-  if not MissRange(Body.Code, Use, MissFrom, MissTo) then Exit;
+  if (Use.Lookups <> 1) or (Length(Use.Fills) = 0) or not IsReturned(Body.Code, Use.Value)
+     or not MissRange(Body.Code, Use, MissFrom, MissTo) then Exit;
   for var F: TMemoFill in Use.Fills do
   begin
     var IsMemo: Boolean:= (F.At >= MissFrom) and (F.At < MissTo) and SameKey(F.Key, Use.Key) and IsReturned(Body.Code, F.Value);

@@ -11891,7 +11891,8 @@ begin
         else if S.Kind in METHOD_KINDS then HasRoutine:= True
         else HasOther:= True;
       end;
-  if (AHidden and (HasValue or HasRoutine or HasOther)) or (HasValue and HasRoutine) then Result:= wmUnknown
+  var HasVisible: Boolean:= HasValue or HasRoutine or HasOther;
+  if (AHidden and HasVisible) or (HasValue and HasRoutine) then Result:= wmUnknown
   else if HasValue then Result:= wmValue
   else if HasRoutine then Result:= wmRoutine
   else if HasOther then Result:= wmOther

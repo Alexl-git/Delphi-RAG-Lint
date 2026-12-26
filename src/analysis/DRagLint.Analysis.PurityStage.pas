@@ -1802,6 +1802,7 @@ begin
   if (AImplStart <= 0) or (AImplEnd > Length(ALines)) then Exit(False);
   var RxWriter: TRegEx:= TRegEx.Create(CWriter, [roIgnoreCase]);
   var RxMember: TRegEx:= TRegEx.Create(CFileMember, [roIgnoreCase]);
+  var RxOwn   : TRegEx:= TRegEx.Create(COwnWriter, [roIgnoreCase]);
   InBrace:= False;
   InParen:= False;
   Result:= True;
@@ -1810,7 +1811,7 @@ begin
   begin
     var S: string:= StripCommentsAndStrings(ALines[I - 1], InBrace, InParen);
     if I = AImplStart then S:= WithoutHeading(S, IsOwn);
-    if RxWriter.IsMatch(S) or (IsOwn and TRegEx.IsMatch(S, COwnWriter, [roIgnoreCase])) then Exit(False);
+    if RxWriter.IsMatch(S) or (IsOwn and RxOwn.IsMatch(S)) then Exit(False);
     for var M: TMatch in RxMember.Matches(S) do
       if not FileMemberIsQuery(M.Groups[1].Value, M.Groups[2].Value) then Exit(False);
   end;
@@ -1820,9 +1821,10 @@ end;
 function FillsByIndexOnly(const AField: string; const ALines: TArray<string>; const ARoutine: TSymbol): Boolean;
 begin
   Result:= InRange(ARoutine.ImplStartLine, 1, Length(ALines)) and (ARoutine.ImplEndLine <= Length(ALines));
+  var RxAssign: TRegEx:= TRegEx.Create('\b' + AField + '\s*:=', [roIgnoreCase]);
   if Result then
     for var I: Integer:= ARoutine.ImplStartLine to ARoutine.ImplEndLine do
-      if TRegEx.IsMatch(ALines[I - 1], '\b' + AField + '\s*:=', [roIgnoreCase]) then Exit(False);
+      if RxAssign.IsMatch(ALines[I - 1]) then Exit(False);
 end;
 
 procedure TPurityRun.ApplyFacts(AIndex: Integer; const ALines: TArray<string>; const AFacts: TSymbolFacts;
