@@ -11,7 +11,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **`drag-lint > Reports > Fonts of the project`** lists the fonts of the active project. **Replace this font...** asks for the new font and shows every place with a box; **Replace selected** shows the changed lines, asks, then writes. A file with unsaved changes in its editor is named and nothing is written. A form that is open in the designer and depends on a changed one (itself, a descendant, the host of a frame) is named and must be closed first. Sizes stay unless you name others.
 - DL Console, Charts tab: a **Sizes** field for "Project: Replace a font" (`8=9`), and **Replace this font...** in the page "Project: Fonts".
 - Saved maps grow by clicking: DL Console > Charts > **Project: Maps** and `drag-lint > Reports > Maps of the project` list the maps of the project; a click on a node shows its callers, what it calls, its users, ancestors, descendants or fields, puts it in a group, sets a note or removes it. Changes stay in a working copy until **Save** or **Save as**; a map that somebody else changed meanwhile is not overwritten. In code: `codemap edit <map> [<qname>] --do <step>`, `codemap list --html`.
-- The IDE could crash when it closed ("EInvalidPointer in rtl370.bpl") and showed "Access violation in vcl370.bpl" when the first unit opened: RAD Studio 13 can destroy the window of the editor's status bar while it paints it, with or without the plugin. The plugin now holds the new window back until the paint is over. Tools > Options > drag-lint > Editor has a check box to turn this off; the environment variable `DRAGLINT_STATUSBAR_GUARD=0` does the same.
+- The IDE could crash when it closed ("EInvalidPointer in rtl370.bpl") and showed "Access violation in vcl370.bpl" when the first unit opened: RAD Studio 13 can destroy the window of the editor's status bar while it paints it, with or without the plugin. The plugin now holds the new window back until the paint is over. The Editor page of the plugin's options has a check box to turn this off; the environment variable `DRAGLINT_STATUSBAR_GUARD=0` does the same.
 - A lint or command result that arrives while the IDE closes is dropped; before, it opened an editor tab in the half-closed IDE.
 - Rename Symbol right after an Apply works: it waits for the index update that follows each refactoring and says so in the status bar.
 - The selected finding is visible in the dark and in the light theme, also while the editor has the focus; selecting one no longer scrolls the list sideways.
@@ -166,6 +166,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A class whose ancestor is an alias of a library class finds the inherited members, also when a define chooses the unit name in the alias.
 - Generic and non-generic classes of the same name in one unit keep their own routine bodies.
 - Inside `with` with a target of an unknown type, a name that the target could own stays open; before, it could be bound to an enum value.
+- `outline` of a file that is not in the index, while a file of the same name is, outlines the file itself again.
+- A rule that ships off and is switched on by an older `--target-compiler` runs again.
 
 ### Repository
 - A test run that selects no test fails and says why.

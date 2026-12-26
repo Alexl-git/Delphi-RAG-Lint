@@ -46,7 +46,7 @@ const
   EXIT_USAGE = 2;
   WORK_PREFIX = 'draglint_example_';
   GUID_CHARS = 8;
-  NO_COMPILER = 'no Delphi compiler was found (rsvars.bat of RAD Studio)';
+  NO_COMPILER = 'no Delphi compiler was found (RAD Studio is not installed, or its folder is unknown)';
   NO_PROJECT = 'no project is known for this index: give --project <file.dproj>';
   WRITES_NOTHING = '--check-examples writes no source file: leave %s out';
 

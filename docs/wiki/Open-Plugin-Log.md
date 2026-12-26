@@ -33,5 +33,5 @@ window alive until the paint is over and writes one line to the log each time:
 ```
 
 To see the IDE without this help, clear *Protect the editor's status bar while it paints* on
-**Tools > Options > drag-lint > Editor** and restart the IDE, or start it with the environment
+the *Editor* page of the plugin's options (Tools > Options, Third Party, drag-lint) and restart the IDE, or start it with the environment
 variable `DRAGLINT_STATUSBAR_GUARD` set to `0`.
