@@ -386,7 +386,7 @@ type
     function Where(const pProperty: TFrOrmProperty): string;
   end;
 
-  TOrmReader = class  // dl:ok high-response@0d53 -- REVIEWED 2026-12-25 FEV29-D: one private reader for one call; its response set is list, text and row helpers, one method per kind of difference
+  TOrmReader = class
   strict private
     FRepo: TFDConnection;
     FCodeDir: string;

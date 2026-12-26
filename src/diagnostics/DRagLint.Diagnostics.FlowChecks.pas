@@ -4736,7 +4736,7 @@ begin
   Result:= Seen;
 end;
 
-function TMethodArgModes.MethodMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;  // dl:ok too-many-exit-points@631f -- REVIEWED 2026-11-06: each exit declines one way the proof is not whole, and all answer pmUnknown
+function TMethodArgModes.MethodMode(const ATypeLeaf, AMethod: string; AIndex, AArgCount: Integer): TParamMode;
 var
   IsRecord, Any, Scoped: Boolean;
   Seen, M: TParamMode;

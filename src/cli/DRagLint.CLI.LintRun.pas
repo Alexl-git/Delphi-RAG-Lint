@@ -6439,7 +6439,7 @@ begin
           end;
           if WantsDue(Guard, GateRule, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]) then   { 1.53 FR-LINT: field repository facts }
           begin
-            var SchemaRun: TSchemaLintResult:= RunSchemaRules(FlowStore, LocateFieldRepository(IfdefProjectFile(AArgs, FlowDb), AArgs.RepoPath), FlowFid);  // dl:ok query-in-loop@4d2b -- REVIEWED 2026-12-21 LSPS2: lint <path> runs the schema rules once per linted file; the repository is opened once per file by design (pre-existing loop, only the --repo argument changed)
+            var SchemaRun: TSchemaLintResult:= RunSchemaRules(FlowStore, LocateFieldRepository(IfdefProjectFile(AArgs, FlowDb), AArgs.RepoPath), FlowFid);
             ReportSchemaRun(SchemaRun, AArgs.Quiet);
             for F in SchemaRun.Findings do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then Findings:= Findings + [F];

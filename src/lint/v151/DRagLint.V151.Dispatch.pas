@@ -214,7 +214,6 @@ uses
   , System.Generics.Defaults
   , System.Diagnostics
   , System.IOUtils
-  , DRagLint.Storage.IndexAge
   , DRagLint.Lint.RuleGuard
   , DRagLint.Core.LintBudget  // dl:unit DRagLint.Core.LintBudget accepted -- 1.52 BUDGET: the frame drives the per-rule budget clock and emits its rule-skipped-budget note, so the ids travel with the clock
   , DRagLint.V151.APP

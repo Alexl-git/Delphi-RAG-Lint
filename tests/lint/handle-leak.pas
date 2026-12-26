@@ -27,4 +27,12 @@ begin
   RegOpenKeyEx(HKEY_CURRENT_USER, 'Software', 0, KEY_READ, K);
 end;
 
+procedure OnlySignalled;
+var
+  H: THandle;
+begin
+  H := CreateEvent(nil, True, False, nil);
+  SetEvent(H);
+end;
+
 end.

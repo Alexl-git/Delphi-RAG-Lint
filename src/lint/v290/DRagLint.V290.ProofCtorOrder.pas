@@ -64,7 +64,7 @@ const
 type
   TFieldSets = TDictionary<string, Integer>;  { field, lower case -> line of the assignment behind inherited }
 
-  TCtorOrderRun = class  // dl:ok high-response@c767 -- REVIEWED 2026-12-25 W38: one walk from a constructor to the read; small methods over shared maps
+  TCtorOrderRun = class
   strict private
     FPaths: TCallPaths;
     FBases: TDictionary<Int64, Int64>;           { class -> its base class }

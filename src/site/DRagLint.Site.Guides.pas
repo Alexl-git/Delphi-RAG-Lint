@@ -41,7 +41,7 @@ type
 
   /// <summary>The guides of one site.</summary>
   /// <remarks>Create reads the files, Render needs the loaded pages; the rest answers after Render. Not thread-safe.</remarks>
-  TSiteGuides = class  // dl:ok high-response@786f -- REVIEWED 2026-12-25: reads, renders and lists one folder of guides; the count is mostly string and file calls
+  TSiteGuides = class
   strict private
     type
       TGuide = class

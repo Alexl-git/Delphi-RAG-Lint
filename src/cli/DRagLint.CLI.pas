@@ -572,7 +572,7 @@ begin
   try
     Content:= TSourceFile.ReadSettings(Candidate); { 2.7 LOCK27 }
     J:= TJSONObject.ParseJSONValue(Content) as TJSONObject;
-  except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+  except  // dl:ok try-except-swallowed@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
     on ESettingsUnreadable do raise; { locked is not absent }
     on Exception do Exit;  // dl:ok catch-all-not-handled@85fa -- REVIEWED 2026-12-24 LOCK27: a malformed defaults file counts as absent, as before; a locked one is raised above
   end;
