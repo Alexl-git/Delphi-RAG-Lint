@@ -65,3 +65,7 @@ begin
   inherited;
 end;
 ```
+
+## Delphi 5
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows. `strict private` came with Delphi 2005. In older versions write `private`.

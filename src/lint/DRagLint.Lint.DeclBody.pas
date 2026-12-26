@@ -135,6 +135,11 @@ function NormSig(const AText: string): string;
 /// </remarks>
 function ReferencedNames(const ASig: string): string;
 
+/// <summary>A source text without its comments, each replaced by one blank.</summary>
+/// <param name="ASource">The text; string literals and compiler directives in it are kept.</param>
+/// <returns>The text; the line breaks inside a comment are gone, so the lines do not match the source.</returns>
+function WithoutComments(const ASource: string): string;
+
 implementation
 
 uses
@@ -209,7 +214,7 @@ begin
   end;
 end;
 
-{ ASource without its comments. A directive is code here: it can change the layout. }
+{ A directive is code here: it can change the layout. }
 function WithoutComments(const ASource: string): string;
 var
   I, Stop: Integer;

@@ -724,6 +724,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TFile and TPath came with Delphi 2010. Read and write the text with a TStringList, and join a folder and a name with `IncludeTrailingBackslash(Folder) + Name`.
+
 ## pchar-address-compare
 
 PChar(A) = PChar(B) compares addresses, not texts
@@ -928,6 +932,10 @@ begin
     end).Start;
 end;
 ```
+
+**Delphi 5**
+
+In older versions write a class that descends from TThread and put the work into its Execute. Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.
 
 ## property-reads-other-field
 
@@ -1447,6 +1455,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TPath came with Delphi 2010. In older versions call GetTempPath of the unit Windows, and join the names with IncludeTrailingBackslash.
+
 ## regex-class-suspicious-range
 
 Regular-expression character-class range spans characters of different kinds (\[A-z], \[a-Z], \[+-.]) -- it silently matches punctuation too
@@ -1602,6 +1614,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+Anonymous methods came with Delphi 2009. In older versions pass a method: `type TWork = procedure of object`.
 
 ## reserved-word-identifier
 

@@ -547,6 +547,20 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckManagedRaw(const N: TTSNode; const AName: string);
+    /// <summary>True when N and the statement beside it are a pair that allocates a block and clears it: GetMem (or AllocMem)
+    /// of AVar followed by FillChar / ZeroMemory over AVar^. A cleared block is a valid empty record.</summary>
+    /// <param name="N">The call: the allocation or the clearing call.</param>
+    /// <param name="AVar">Lower-case name of the pointer.</param>
+    /// <returns>True only for direct neighbours; anything between them may have filled the record already.</returns>
+    function HandsOverPlainElements(const AName, AType: string): Boolean;
+    function IsFreshBlockPair(const N: TTSNode; const AName, AVar: string): Boolean;
+    /// <summary>True when N clears a local variable or an out parameter with zeros before the routine names it.</summary>
+    /// <param name="N">The call node.</param>
+    /// <param name="ARoutine">The routine that holds the call.</param>
+    /// <param name="AName">Lower-cased name of the called routine.</param>
+    /// <param name="AVar">Lower-cased name of the cleared variable.</param>
+    /// <returns>False inside a loop, for a var parameter and for Result.</returns>
+    function IsFirstTouch(const N, ARoutine: TTSNode; const AName, AVar: string): Boolean;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
@@ -673,6 +687,7 @@ const
   RULE_TEMP    = 'pchar-of-temporary';
   RULE_CPROC   = 'createprocess-readonly-commandline';
   RULE_MANAGED = 'managed-type-raw-memory';
+  FILL_ARG_COUNT = 3; { FillChar(Buffer, Count, Value) }
   RULE_RAWLEAK = 'raw-memory-leak';
   RULE_HLEAK   = 'handle-leak';
   RULE_CHARS   = 'char-count-as-bytes';
@@ -793,7 +808,9 @@ begin
   E:= ACall.ChildByField('entity');
   if E.IsNull then Exit;
   if E.NodeType = 'exprDot' then
-    E:= E.ChildByField('rhs');
+    E:= E.ChildByField('rhs')
+  else if (E.NodeType = 'inherited') and (E.NamedChildCount > 0) then
+    E:= E.NamedChild(E.NamedChildCount - 1);  { inherited Add(P) }
   if IsIdent(E) then
     Result:= LowerCase(NodeStr(E));
 end;
@@ -877,7 +894,7 @@ begin
     'tbytes', 'tstringdynarray', 'tintegerdynarray']) then
     Exit(True);
   if StartsStr('tarray<', T) or StartsStr('arrayof', T) then Exit(True);
-  if StartsStr('string[', T) or StartsStr('^', T) then Exit(False);
+  if (T = 'shortstring') or StartsStr('string[', T) or StartsStr('^', T) then Exit(False);
   if StartsStr('array[', T) or StartsStr('packedarray[', T) then
   begin
     P:= Pos(']of', T);
@@ -1325,6 +1342,111 @@ begin
       [NodeStr(N.ChildByField('entity')), Why]), SEV_WARNING);
 end;
 
+function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar: string): Boolean;
+
+  function Beside(ANext: Boolean): string;
+  begin
+    var S: TTSNode:= N;
+    while not S.IsNull and (S.NodeType <> 'statement') do
+      S:= S.Parent;
+    if S.IsNull then Exit('');
+    repeat
+      if ANext then S:= S.NextNamedSibling
+      else S:= S.PrevNamedSibling;
+    until S.IsNull or not S.IsExtra;
+    Result:= if S.IsNull then '' else LowerText(S);
+  end;
+
+begin
+  if AName = 'getmem' then
+  begin
+    var After: string:= Beside(True);
+    if StartsStr('fillchar(' + AVar + '^,', After) or StartsStr('zeromemory(' + AVar + ',', After) then Exit(True);
+    { 2.8 PREC28-B: GetMem(Rec, ..); ..; Pointer(Rec.Name) := nil: the fields are set up by hand }
+    var S: TTSNode:= N;
+    while not S.IsNull and (S.NodeType <> 'statement') do S:= S.Parent;
+    while not S.IsNull do
+    begin
+      S:= S.NextNamedSibling;
+      if not S.IsNull and StartsStr('pointer(' + AVar + '.', LowerText(S)) then Exit(True);
+    end;
+    Exit(False);
+  end;
+  if not MatchStr(AName, ['fillchar', 'zeromemory']) then Exit(False);
+  var Before: string:= Beside(False);
+  Result:= StartsStr('getmem(' + AVar + ',', Before) or StartsStr('new(' + AVar + ')', Before) or StartsStr(AVar + ':=allocmem(', Before) or StartsStr(AVar + ':=getmemory(', Before);
+end;
+
+{ PREC28-B: N clears AVar with zeros before any other statement of the routine names it, outside a loop, and AVar is a
+  local variable or an out parameter: its strings are still nil there, so nothing is dropped. }
+function TMemRun.IsFirstTouch(const N, ARoutine: TTSNode; const AName, AVar: string): Boolean;
+
+  function Declares(const ADecl: TTSNode): Boolean;
+  begin
+    for var K: Integer:= 0 to ADecl.NamedChildCount - 1 do
+      if IsIdent(ADecl.NamedChild(K)) and (LowerCase(NodeStr(ADecl.NamedChild(K))) = AVar) then Exit(True);
+    Result:= False;
+  end;
+
+  function StartsNil: Boolean;
+  begin
+    for var I: Integer:= 0 to ARoutine.NamedChildCount - 1 do
+      if ARoutine.NamedChild(I).NodeType = 'declVars' then
+        for var J: Integer:= 0 to ARoutine.NamedChild(I).NamedChildCount - 1 do
+          if Declares(ARoutine.NamedChild(I).NamedChild(J)) then Exit(True);
+    var Params: TTSNode:= ARoutine.ChildByField('header').ChildByField('args');
+    if not Params.IsNull then
+      for var I: Integer:= 0 to Params.NamedChildCount - 1 do
+        if Declares(Params.NamedChild(I)) then Exit(StartsStr('out', LowerText(Params.NamedChild(I))));
+    Result:= False;
+  end;
+
+  function NamedBefore(const X: TTSNode): Boolean;
+  begin
+    if X.IsNull or (X.StartByte >= N.StartByte) then Exit(False);
+    if IsIdent(X) then Exit(LowerCase(NodeStr(X)) = AVar);
+    for var I: Integer:= 0 to X.NamedChildCount - 1 do
+      if NamedBefore(X.NamedChild(I)) then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  Result:= False;
+  if ARoutine.IsNull or (ARoutine.NodeType <> 'defProc') then Exit;
+  var Args: TArray<TTSNode>:= CallArgs(N);
+  if AName = 'fillchar' then
+  begin
+    if (Length(Args) < FILL_ARG_COUNT) or not MatchStr(LowerText(Args[FILL_ARG_COUNT - 1]), ['0', '#0', '$0', '$00']) then Exit;
+  end
+  else if AName <> 'zeromemory' then Exit;
+  var Up: TTSNode:= N.Parent;
+  while (not Up.IsNull) and (Up.StartByte > ARoutine.StartByte) do
+  begin
+    if MatchStr(Up.NodeType, ['while', 'repeat', 'for', 'foreach']) then Exit;
+    Up:= Up.Parent;
+  end;
+  Result:= StartsNil and not NamedBefore(ARoutine.ChildByField('body'));
+end;
+
+{ 2.8 PREC28-B: CopyMemory / FillMemory take a pointer, not an untyped variable: a dynamic array hands over the
+  address of its elements, so only elements that are counted themselves are at risk. A name without @ in that place is
+  such an array: no other counted type converts to Pointer. }
+function TMemRun.HandsOverPlainElements(const AName, AType: string): Boolean;
+const
+  ARRAY_OF = 'arrayof';
+  T_ARRAY  = 'tarray<';
+begin
+  if not MatchStr(AName, ['copymemory', 'movememory', 'zeromemory', 'fillmemory', 'securezeromemory']) then Exit(False);
+  var Full: string:= AType;
+  var Decl: TTSNode;
+  if FTypeDecls.TryGetValue(Full, Decl) then Full:= LowerText(Decl.ChildByField('type'));
+  var Element: string:= '';
+  if Full.StartsWith(ARRAY_OF) then Element:= Full.Substring(Length(ARRAY_OF))
+  else if Full.StartsWith(T_ARRAY) then Element:= Full.Substring(Length(T_ARRAY), Length(Full) - Length(T_ARRAY) - 1)
+  else if Full = 'tstringdynarray' then Element:= 'string';
+  Result:= not IsManagedType(Element, 0);
+end;
+
 procedure TMemRun.CheckManagedRaw(const N: TTSNode; const AName: string);
 var
   Args   : TArray<TTSNode>;
@@ -1380,6 +1502,12 @@ begin
     else Continue;
     if (X = '') or not IsManagedType(X, 0) then Continue;
     if RoutineHasCallOn(R, ['initialize', 'finalize'], LowerCase(NodeStr(V))) then Continue;
+    { 2.8 PREC28-B: an open array parameter stands for its elements, not for a reference to them }
+    if IsIdent(A) and not R.IsNull and TRegEx.IsMatch(NodeStr(R.ChildByField('header')), '\b' + NodeStr(V) + '\b[\w\s,]*:\s*array\s+of\b', [roIgnoreCase])
+       and not IsManagedType(Copy(X, Length('arrayof') + 1), 0) then Continue;
+    if IsIdent(A) and HandsOverPlainElements(AName, X) then Continue;
+    if IsFreshBlockPair(N, AName, LowerCase(NodeStr(V))) then Continue;
+    if IsFirstTouch(N, R, AName, LowerCase(NodeStr(V))) then Continue;
     EmitAt(N, RULE_MANAGED, Format('%s on ''%s'' of type %s, which holds strings, interfaces or dynamic arrays: ' +
       'the references are overwritten or dropped without reference counting (leak or double free). Use ' +
       'Default(T), assignment, New/Dispose or Initialize/Finalize instead.', [NodeStr(N.ChildByField('entity')), NodeStr(V), X]),
@@ -1615,6 +1743,8 @@ var
     E:= NodeStr(ACall.ChildByField('entity'));
     if MatchStr(LowerCase(E), ['pointer', 'nativeint', 'nativeuint', 'integer', 'cardinal', 'lparam', 'wparam',
       'dword', 'uintptr', 'intptr', 'int64', 'uint64']) then Exit(True);
+    { translated C headers name their own integers: sqlite3_int64(P), size_t(P) }
+    if EndsStr('int64', LowerCase(E)) or EndsStr('_t', LowerCase(E)) then Exit(True);
     Result:= (Length(E) >= 2) and CharInSet(E[1], ['P', 'T', 'H']) and CharInSet(E[2], ['A'..'Z']);
   end;
 
@@ -1719,6 +1849,17 @@ var
     Result:= False;
   end;
 
+  { 2.8 PREC28-B: 'Result := Wrap(Kind, P)' with a function of the project that returns no plain value: the caller gets
+    the block inside of what Wrap builds. }
+  function WrapsIntoResult(const ACall: TTSNode; const ACallName: string): Boolean;
+  begin
+    Result:= False;
+    if (FStore = nil) or (ACall.Parent.NodeType <> 'assignment') or (LowerText(ACall.Parent.ChildByField('lhs')) <> 'result') then Exit;
+    for var S: TSymbol in FStore.FindSymbolsByExactName(ACallName) do
+      if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
+        and not TRegEx.IsMatch(S.Signature, ':\s*(\w*Int\w*|Integer|Cardinal|Boolean|Byte|Word|(\w*)string|Double|Extended|Single|Char)\s*;?\s*$', [roIgnoreCase]) then Exit(True);
+  end;
+
   { True when the occurrence O of the variable releases it or hands it on. }
   function ReleasedOrEscapes(const O: TTSNode; const AAlloc: TAlloc): Boolean;  // dl:ok too-many-exit-points@e3f3 -- REVIEWED 2026-11-14 v151 MEM: escape walker; each exit is one way the allocation is released or escapes, guard clauses read better than a flag
   var
@@ -1747,12 +1888,13 @@ var
           if Nm = 'exit' then Exit(True);
           if IsReleaseCall(Nm, AAlloc, CallArgs(P)) then Exit(True);
           { 2.8: inherited Create(Handle) and Registry.ChangeKey(Key, ..) keep it }
-          if (Nm = 'changekey') or StartsText('inherited', Trim(NodeStr(P))) or (P.Parent.NodeType = 'inherited') then Exit(True);
+          if (Nm = 'changekey') or ((StartsText('inherited', Trim(NodeStr(P))) or (P.Parent.NodeType = 'inherited'))
+            and not StartsText('indexof', Nm.Substring(Nm.LastIndexOf(' ') + 1))) then Exit(True);
           for Pre in ESCAPE_PREFIXES do
             if StartsStr(Pre, Nm) then Exit(True);
           { a cast passes the value on to its own parent; any other call only reads it }
           if not IsCastCall(P) then
-            Exit(False);
+            Exit(WrapsIntoResult(P, Nm));
         end;
       end;
       if P.NodeType = 'assignment' then

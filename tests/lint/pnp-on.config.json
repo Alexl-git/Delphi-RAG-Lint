@@ -1,1 +1,1 @@
-{ "naming": { "param_prefix": "p" } }
+{ "enabled": ["param-name-prefix"],  "naming": { "param_prefix": "p" } }

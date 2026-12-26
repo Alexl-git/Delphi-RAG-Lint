@@ -129,6 +129,8 @@ rule the first nine drag-lint god nodes were tree-sitter's `TTSNodeHelper` acces
   "key_paths": [ { "from", "to", "via", "hops", "path": [ ] } ] }
 ```
 
+`external_calls` counts the calls of routines of the platform library, with or without parentheses (those without since 2.8).
+
 `communities`, `stats`, `isolated`, `next_questions` and `key_paths` are present only when the communities are computed (the last two also need a row); `surprising` rows may then
 also have reason `cross-community`.
 

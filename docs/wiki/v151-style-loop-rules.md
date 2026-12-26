@@ -12,7 +12,8 @@ are off and are chosen with `--rule <id>` or the `enabled` list of the lint conf
   handlers, including the running one, execute mid-loop.
 * **missing-begin-update** -- `.Items.Add`, `.Lines.Add`, `.Nodes.Add` (and Strings, Insert,
   Append, AddObject) in a loop repaints the control per item. Skipped when the routine
-  already calls `BeginUpdate` or `DisableControls` before the loop.
+  already calls `BeginUpdate` or `DisableControls` before the loop, and since 2.8 for menus and XML
+  nodes, which have no `BeginUpdate`.
 * **boolean-assign-if** -- `if C then V := True else V := False` (and the negated form) for a
   variable other than `Result` (that spelling is `boolean-result-returned-directly`). Autofix:
   `V := C;` or `V := not (C);`. The edit is behaviour-preserving: the condition is evaluated
@@ -34,7 +35,8 @@ are off and are chosen with `--rule <id>` or the `enabled` list of the lint conf
   spellings, and switching the off rule on is the style choice); `rules --json` reports this as
   `"yields_to": "missing-begin-end"`. With every rule on, the bracketed body is clean.
 * **prefer-case** -- three or more links of an if / else-if chain compare the same plain name
-  with ordinal-looking constants. String literals are left to string-if-chain.
+  with ordinal-looking constants. String literals are left to string-if-chain. Since 2.8 silent when
+  the names compared with are fields of the class (tab sheets, buttons) or `TypeInfo(T)`: `case` takes neither.
 * **string-if-chain** -- three or more links compare the same plain name with string literals.
 * **method-order** -- method bodies of a class in the implementation section are not in the
   order of the class declaration (one finding per class, at the first body out of place).

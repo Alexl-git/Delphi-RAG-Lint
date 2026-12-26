@@ -5,7 +5,7 @@ unit DLT.V230taint23.ArgvQuote;
 /// <remarks>
 /// <para>Fixture tests\lint-project\taint-argv\uArgvQuote.pas: lines tagged // CLEAN carry no taint-command-injection finding
 /// (quoted argument into CreateProcess, directly and through a helper the ShellExecute site shares, so a memoised summary cannot
-/// leak between the two sink kinds); lines tagged // FIRES carry exactly one, severity error -- the positive controls: unquoted
+/// leak between the two sink kinds); lines tagged // FIRES carry exactly one, severity hint (2.8: the user's own command line) -- the positive controls: unquoted
 /// text into CreateProcess, quoted text into ShellExecute, quoted text into a command line that starts cmd /c or powershell.</para>
 /// <para>The fixture is indexed into a scratch DB and linted by the spawned engine (DLTESTER_ENGINE_EXE). Category v230taint23.</para>
 /// </remarks>
@@ -71,7 +71,7 @@ begin
   for var N: Integer in MarkerLines(Lines, CCleanRx) do
     Result:= Result + ['line ' + N.ToString + ' (quoted, no shell): no finding'];
   for var N: Integer in MarkerLines(Lines, CFiresRx) do
-    Result:= Result + ['line ' + N.ToString + ' (positive control): one finding, severity error'];
+    Result:= Result + ['line ' + N.ToString + ' (positive control): one finding, severity hint'];
 end;
 
 /// <summary>The findings of the rule on one line.</summary>
@@ -111,7 +111,7 @@ begin
     for var N: Integer in Frs do
     begin
       var At2: TArray<TTwinFind>:= At(Found, N);
-      FRec.Add(Ids[K], (Length(At2) = 1) and (At2[0].Severity = 'error'), Format('count=%d', [Length(At2)]));
+      FRec.Add(Ids[K], (Length(At2) = 1) and (At2[0].Severity = 'hint'), Format('count=%d', [Length(At2)]));
       Inc(K);
     end;
   finally

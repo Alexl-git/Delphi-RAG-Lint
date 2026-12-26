@@ -1,7 +1,7 @@
 {
   "product": "2.7.0",
-  "extractor": "2.7.0",
-  "resolver": "2.7.0",
+  "extractor": "2.8.0",
+  "resolver": "2.8.0",
   "schema": 30,
   "groups": [
     {
@@ -1402,6 +1402,10 @@
           "verb": "pp-profile",
           "usage": "drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|Debug] [--in <file.pas> [--db <file.sqlite>]] (diagnostic: print the resolved define profile, one symbol per line; --in prints the profile of the owning project's active build)",
           "flags": [
+            {
+              "name": "--json",
+              "summary": "print the define profile as JSON (schema drag-lint/pp-profile/1) instead of one symbol per line."
+            },
             {
               "name": "--dproj",
               "arg": "PATH",
@@ -8700,7 +8704,7 @@
       "help": {
         "what": "The compat family of lint rules, run with `drag-lint lint <file> --target-compiler <ver>`, reports modern syntax the target compiler cannot take (for example a Delphi 13 inline variable or ternary) and offers `--fix` to rewrite each construct to its classic form: the reverse of the modernize fixes. `drag-lint rules --target-compiler <ver> --json` shows which rules are active for that compiler. This entry is still planned: check `drag-lint rules` on your build for the compat rule ids it carries.",
         "when": "Use it when code written for Delphi 13 has to build with an older compiler, for example a library you must keep compatible with Delphi 11. Run it before the older compiler does, so you get a list instead of one error at a time.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Coverage.pas --target-compiler 12 --json\n```\n\nbegins with `target-compiler: 36 (Delphi 12) -- 2 modernize rule(s) gated, 0 compat rule(s) on` and then a JSON array of findings; a unit with no construct the target compiler cannot take gives `[]`. With `--fix` the classic rewrite is printed as a dry run; add `--apply` to write it.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Coverage.pas --target-compiler 12 --json\n```\n\nbegins with `target-compiler: 36 (Delphi 12) -- 4 modernize rule(s) gated, 0 compat rule(s) on` and then a JSON array of findings; a unit with no construct the target compiler cannot take gives `[]`. With `--fix` the classic rewrite is printed as a dry run; add `--apply` to write it.",
         "flags": "`--target-compiler <ver|auto>` is the compiler to downgrade for (`auto` reads the project). `--rule <id>` runs one rule and `--rule help` lists them; `--disable id1,id2` leaves some out. `--profile <name>` selects a profile, `--json` prints findings for scripts, and `--build-config <name>` selects the project configuration whose defines apply."
       },
       "wikiPage": "compat-downgrade-fixes",
@@ -18389,10 +18393,10 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.46.0-alpha",
-      "summary": "Project lint rule, ON since 1.52 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
+      "summary": "Project lint rule, OFF by default since 2.8 (warning, autofix): a class-typed parameter that an ancestor type could carry, proved by the narrow-param plan",
       "intro": "Read this to see what parameter-type-too-wide reports and how it relates to narrow-param. It runs in lint-all and lint-project over a project index.",
       "help": {
-        "what": "`parameter-type-too-wide` is a project lint rule (warning, on since 1.52, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
+        "what": "`parameter-type-too-wide` is a project lint rule (warning, OFF by default since 2.8, with an autofix) reported by `drag-lint lint-all`: a class-typed parameter whose body only needs members an ancestor type already declares. The finding is the narrow-param plan, so every reported parameter can be narrowed by `drag-lint narrow-param`.",
         "when": "Use it to find where a routine asks for more than it uses, before a refactoring or a test that wants to pass a lighter object.",
         "example": "```text\ndrag-lint lint-all --db src\\cli\\_D-RAG\\drag-lint.sqlite --rule parameter-type-too-wide\n...\\src\\storage\\DRagLint.Storage.SQLite.pas line 14122  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQ...\nlint-all: 1 finding(s) -- 0 error(s), 1 warning(s), 0 info, 0 hint -- 909 file(s) scanned\n```\n\nlists each parameter with its current type and the proposed ancestor. Apply one with `drag-lint narrow-param --routine <QName> --param <name> --apply --project App.dproj`.",
         "flags": "`--rule parameter-type-too-wide` runs only this rule, `--disable` switches it off; `--project <.dproj>` limits the run; `--json` and `--output <file>` shape the report; `--changed-since <rev>` checks only units changed since a revision."
@@ -18422,23 +18426,23 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "196879812d0cf601fae31793fd326425a4747eb9cb52cfc35c26df9b6b303241"
+        "build": "2.7.0",
+        "surfaceHash": "3455516d935d4db2476e69d80258adc936e2a0429a888e0805baf41953256709"
       }
     },
     {
       "id": "v152-ptw",
-      "title": "parameter-type-too-wide ON by default, with an autofix",
+      "title": "parameter-type-too-wide: the autofix",
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.52.0-alpha",
-      "summary": "parameter-type-too-wide ships ON as a warning in lint-all / lint-project with an autofix that retypes the parameter through the compile gate",
+      "summary": "parameter-type-too-wide (OFF by default since 2.8) has an autofix that retypes the parameter through the compile gate",
       "intro": "Read this when lint-all reports parameter-type-too-wide and you want to fix it, or want to know why a similar routine is not reported. The rule reports a class-typed parameter whose routine uses only members an ancestor declares; it skips library code, overrides and virtual methods, interface methods, published and form-bound event handlers and routines taken as a method pointer. The fix re-proves the finding, retypes both routine headers, adds the ancestor's unit to uses when needed, and with --compile-gate keeps the edit only when the project still builds.",
       "help": {
-        "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` is on by default as a warning: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
+        "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` (a warning, OFF by default since 2.8) says: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
         "when": "Use it when you want routines to ask for the narrowest type they need, so more callers can use them, and you want the change proven by a build instead of trusted.",
         "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule parameter-type-too-wide\nsrc\\storage\\DRagLint.Storage.SQLite.pas:<line>:1  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQLite.RollFileBatch is declared TFDConnection but only members of TFDCustomConnection are used -- declare it TFDCustomConnection so callers are not tied to the wid...\n1 finding(s)\ndrag-lint lint Tree.pas --db _D-RAG\\App.sqlite --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide --apply --project App.dproj --compile-gate\n```\n\nThe first lists findings that name the parameter, the declared type and the wider type that is enough; the second retypes one unit and keeps the change only if the build passes (the second line was not run here).",
         "flags": "--rule picks the rule; --fix --fix-rule parameter-type-too-wide proposes the retyping; --apply writes it; --project names the project to build; --compile-gate requires the build to pass; --db names the index."
@@ -18491,10 +18495,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "f9c53eb59ee295b183846d32d56a2d6476908cd2691d6c15e6c959a5cb6334ce"
+        "build": "2.7.0",
+        "surfaceHash": "782f4a6961e94e93553af9f1d4db327f4fcc65fe1a4a61c2793eaa47988009a5"
       }
     },
     {
@@ -21351,8 +21355,8 @@
       "intro": "Read this when your code must still build on an older Delphi (12, 10.4, XE7, 5 ...): pass --target-compiler or set target_compiler in drag-lint-lint.json, and lint stops suggesting syntax that compiler cannot take.",
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
-        "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 3 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n766 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n766 rules across 22 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -24408,11 +24412,11 @@
       "status": "shipped",
       "since": "1.16.0-alpha",
       "summary": "The purity analysis writes a short token string for every routine it judges -- symbolfacts.effectsummary in the index",
-      "intro": "Read this when hover or ask effects shows a short effect string and you need to decode it. Tokens include g (touches global or external state, including SQL), h (frees heap it did not allocate), s (writes its own instance fields), p`<k`> (writes through parameter k, counted from 0) and ? (not proven: something could not be bound, which is not an effect).",
+      "intro": "Read this when hover or ask effects shows a short effect string and you need to decode it. Tokens include g (touches global or external state, including SQL), h (frees heap it did not allocate), s (writes its own instance fields), o (writes a variable of the routine it is nested in), p`<k`> (writes through parameter k, counted from 0) and ? (not proven: something could not be bound, which is not an effect).",
       "help": {
-        "what": "The menu item drag-lint > Help > Effect Summary Legend opens a short table that decodes the effect string the purity analysis stores for every routine (symbolfacts.effectsummary in the index): g for global or external state including SQL, h for heap it did not allocate, s for its own instance fields, p`<k>` for a write through parameter k counted from 0, and ? for not proven.",
+        "what": "The menu item drag-lint > Help > Effect Summary Legend opens a short table that decodes the effect string the purity analysis stores for every routine (symbolfacts.effectsummary in the index): g for global or external state including SQL, h for heap it did not allocate, s for its own instance fields, o for a variable of the enclosing routine, p`<k>` for a write through parameter k counted from 0, and ? for not proven.",
         "when": "Open it when hover or `drag-lint ask effects` shows a string like `gs p1` and you do not know what it says about the routine, or when a purity-based lint finding names a token you need to read.",
-        "example": "In the IDE choose drag-lint > Help > Effect Summary Legend. Then hover a routine in the editor: an effect string `s p0` reads as 'writes its own fields and writes through the first parameter', and `?` on the end means one call inside could not be bound, which is not an effect."
+        "example": "In the IDE choose drag-lint > Help > Effect Summary Legend. Then hover a routine in the editor: an effect string `s p0` reads as 'writes its own fields and writes through the first parameter', and `?` on the end means it is not proven: a call inside could not be bound, or the routine raises."
       },
       "wikiPage": "Effect-Summary-Legend",
       "surfaces": [
@@ -24423,20 +24427,20 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Help > Effect Summary Legend",
-          "steps": ["Choose drag-lint > Help > Effect Summary Legend", "Look up the token (g, h, s, `p<k>`) shown by hover or ask effects"]
+          "steps": ["Choose drag-lint > Help > Effect Summary Legend", "Look up the token (g, h, s, o, `p<k>`) shown by hover or ask effects"]
         }
       ],
       "audience": "both",
       "questions": [
         {
-          "ask": "What do the letters g, h, s and `p<k>` in an effect string mean?",
+          "ask": "What do the letters g, h, s, o and `p<k>` in an effect string mean?",
           "command": "drag-lint > Help > Effect Summary Legend"
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-25",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.7.0",
         "surfaceHash": "8045f775e8faaa3b74463426a51c151f170d9d102a792668c3542c2fe1b16813"
       }
     },
@@ -27639,6 +27643,10 @@
           "usage": "drag-lint uses-audit <unit.pas> --db <file.sqlite> [--format json|text] [--json] (interface->impl moves + unused units)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the findings as a JSON array, as --format json does."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -29687,6 +29695,10 @@
           "usage": "drag-lint cycles --db <file.sqlite> [--json] [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
           "flags": [
             {
+              "name": "--json",
+              "summary": "print the cycles as JSON (schema drag-lint/cycles/1)."
+            },
+            {
               "name": "--db",
               "arg": "<file.sqlite>",
               "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
@@ -31244,6 +31256,10 @@
           "verb": "find-deadcode",
           "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]",
           "flags": [
+            {
+              "name": "--json",
+              "summary": "print the candidates as JSON (schema drag-lint/find-deadcode/1) instead of the text list."
+            },
             {
               "name": "--kind",
               "summary": "limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...)."
@@ -33593,6 +33609,10 @@
           "verb": "uses-report",
           "usage": "drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>] (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)",
           "flags": [
+            {
+              "name": "--json",
+              "summary": "print one JSON document about the run (schema drag-lint/uses-report/1) on stdout; the CSV still goes to --output."
+            },
             {
               "name": "--output",
               "arg": "<out.csv>",
@@ -58960,7 +58980,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Long numeric literal without digit separators -- write 1_000_000 (Delphi 13) so the magnitude reads at a glance (modernize, hint, fixable)",
+        "summary": "Long numeric literal without digit separators -- write 1_000_000 (Delphi 11 and later) so the magnitude reads at a glance (modernize, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {

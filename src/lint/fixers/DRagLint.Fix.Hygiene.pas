@@ -28,6 +28,7 @@ uses
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.CommentBlock
   , DRagLint.Lint.ReviewMarker
   , DRagLint.Lint.RuleCatalog
   , DRagLint.Doc.Regions  { line-too-long: WrapFactLine + DOC_FACT_MAX_COLS, the managed-fact writer's own wrap }
@@ -110,7 +111,8 @@ end;
 
 { commented-out-code: a comment alone on its line(s) is deleted with them; a trailing `//` comment after code is
   cut off (with the blanks before it). Declines for a comment that shares a line with code on BOTH sides, and for a
-  comment carrying a dl:ok marker (removing a marker is review-marker-unused's job). }
+  comment carrying a dl:ok marker (removing a marker is review-marker-unused's job). A comment of several lines goes only when
+  every line of it is code (IsParkedCodeBlock), and a batch never asks for it (TFixNets). }
 function FixCommentedOutCode(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   First: string;
@@ -131,7 +133,7 @@ begin
   if (Pre <> '') and (Post <> '') then Exit;
   Span:= if AFinding.StartLine = AFinding.EndLine then Copy(First, AFinding.StartCol, AFinding.EndCol - AFinding.StartCol)
     else Copy(First, AFinding.StartCol, MaxInt);
-  if Span.ToLower.Contains(MARKER_TOKEN) then Exit;
+  if Span.ToLower.Contains(MARKER_TOKEN) or ((AFinding.EndLine > AFinding.StartLine) and not IsParkedCodeBlock(AFinding, ALines)) then Exit;
   if (Pre = '') and (Post = '') then
   begin
     E:= NewEdit(AFinding, tekDeleteLines);

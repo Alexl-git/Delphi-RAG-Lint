@@ -35,6 +35,8 @@ type
     IsVirtual  : Boolean;         // virtual, dynamic or abstract
     IsOverload : Boolean;
     IsCtorDtor : Boolean;
+    IsConstructor: Boolean;       // an instance constructor with a body
+    IsDestructor : Boolean;       // an instance destructor with a body
     IsClassProc: Boolean;
     Ambiguous  : Boolean;         // two declarations of the name in one class
     MessageId  : string;          // lower case identifier after `message`
@@ -90,6 +92,7 @@ type
     FStore   : ISymbolStore;
     FLib     : ISymbolStore;
     FFileId  : Int64;
+    FTexts   : TDictionary<string, string>; { path -> text, see UnitText }
     FFindings: TList<TLintFinding>;
     FClasses : TObjectDictionary<string, TExcClassInfo>;
     FWants   : TFunc<string, Boolean>;
@@ -710,6 +713,30 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckMissingInherited(const ADef: TTSNode; const AInfo: TExcMethodInfo; const AClass: string);
+    /// <summary>Does the class AId of one index, or a class above it, declare a constructor (or destructor) of its own?</summary>
+    /// <param name="AStore">The index AId belongs to.</param>
+    /// <param name="AId">Symbol id of a class.</param>
+    /// <param name="AKind">skConstructor or skDestructor.</param>
+    /// <param name="AHook">AfterConstruction or BeforeDestruction to ask for that method instead; '' otherwise.</param>
+    /// <returns>1 yes, 0 no (the chain ends in TObject), -1 an ancestor is not indexed.</returns>
+    { the text of a file of AStore, read once for the run; '' when it cannot be read }
+    function UnitText(const AStore: ISymbolStore; AFileId: Int64): string;
+    function StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
+    /// <summary>Does class AName (project index first, then the library) or a class above it declare one?</summary>
+    /// <param name="AName">Class name, any case, without generic arguments.</param>
+    /// <param name="AKind">skConstructor or skDestructor.</param>
+    /// <param name="AHook">See StoreLifeAbove.</param>
+    /// <returns>1 yes, 0 no, -1 unknown. Classes that share the name are all asked; one yes or unknown wins over no.</returns>
+    function StoreLifeFrom(const AName: string; AKind: TSymbolKind; const AHook: string): Integer;
+    /// <summary>Does an ancestor of class AClass declare a constructor (or destructor)? The ones of TObject are empty and do not count.</summary>
+    /// <param name="AClass">Lower-case name of a class of this file.</param>
+    /// <param name="AKind">skConstructor or skDestructor.</param>
+    /// <param name="AHook">See StoreLifeAbove.</param>
+    /// <returns>1 yes, 0 no: a routine without inherited skips nothing, -1 unknown.</returns>
+    function LifeAbove(const AClass: string; AKind: TSymbolKind; const AHook: string): Integer;
+    /// <summary>missing-inherited-ctor / -dtor: reports the candidates of the parser pass unless no ancestor has a constructor (destructor).</summary>
+    /// <param name="ARoot">Root of the unit's tree.</param>
+    procedure CheckMissingLife(const ARoot: TTSNode);
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -784,12 +811,19 @@ implementation
 
 uses
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
-  , System.StrUtils
+  , DRagLint.Diagnostics.AstChecks { TAstChecker.CheckMissingInherited }
+  , System.IOUtils
   , System.RegularExpressions
+  , System.StrUtils
   ;
 
 const
   MAX_CHAIN = 24;
+  ROOT_CLASS = 'TObject';
+  MISSING_CTOR = 'missing-inherited-ctor';
+  MISSING_DTOR = 'missing-inherited-dtor';
+  { the hooks TObject declares with an empty body; the message of CheckMissingInherited starts with the name }
+  LIFE_HOOKS: array[0..1] of string = ('AfterConstruction', 'BeforeDestruction');
   { Methods of TObject: an ancestor chain that ends at the implicit TObject declares these. }
   OBJECT_METHODS: array[0..21] of string = (
     'create', 'destroy', 'free', 'classtype', 'classname', 'classnameis', 'classparent',
@@ -845,10 +879,12 @@ begin
   FWants   := AWants;
   FFindings:= TList<TLintFinding>.Create;
   FClasses := TObjectDictionary<string, TExcClassInfo>.Create([doOwnsValues]);
+  FTexts   := TDictionary<string, string>.Create;
 end;
 
 destructor TExcRun.Destroy;
 begin
+  FTexts.Free;
   FClasses.Free;
   FFindings.Free;
   inherited Destroy;
@@ -1035,6 +1071,8 @@ begin
       MI.IsOverload := HasKeyword(M, ['kOverload']);
       MI.IsCtorDtor := HasKeyword(M, ['kConstructor', 'kDestructor']);
       MI.IsClassProc:= HasKeyword(M, ['kClass']);
+      MI.IsConstructor:= HasKeyword(M, ['kConstructor']) and not MI.IsClassProc and not HasKeyword(M, ['kAbstract']);
+      MI.IsDestructor := HasKeyword(M, ['kDestructor']) and not MI.IsClassProc and not HasKeyword(M, ['kAbstract']);
       MI.Vis        := P.Value;
       MI.ArgNames   := MethodArgs(M);
       if MI.IsMessage then
@@ -1639,6 +1677,9 @@ begin
   if (not AInfo.IsMessage) or (AInfo.MessageId = '') then Exit;
   if not (StartsText('wm_', AInfo.MessageId) or StartsText('cm_', AInfo.MessageId)
           or StartsText('cn_', AInfo.MessageId)) then Exit;
+  { 2.8 PREC28-B: a private message, WM_USER + n or a constant of the unit made of it, has no default processing }
+  if TRegEx.IsMatch(AInfo.MessageId, '^wm_(user|app)\b', [roIgnoreCase]) then Exit;
+  if TRegEx.IsMatch(TEncoding.UTF8.GetString(FSrc), '\b' + TRegEx.Escape(AInfo.MessageId) + '\s*=\s*\(?\s*wm_(user|app)\b', [roIgnoreCase]) then Exit;
   Body:= ADef.ChildByField('body');
   if Body.IsNull or (Body.NodeType <> 'block') then Exit;
   Stmts:= BodyStatements(Body);
@@ -1651,6 +1692,9 @@ begin
   if ContainsNode(Body, 'inherited') then Exit;
   if ContainsIdent(Body, ['DefaultHandler', 'DefWindowProc', 'CallWindowProc', 'Default', 'DefFrameProc',
        'DefMDIChildProc', 'WndProc', 'Dispatch']) then Exit;
+  { TWinControl answers CM_EXIT / CM_ENTER with DoExit / DoEnter: a handler that calls it has done the default work }
+  if (AInfo.MessageId = 'cm_exit') and ContainsIdent(Body, ['DoExit']) then Exit;
+  if (AInfo.MessageId = 'cm_enter') and ContainsIdent(Body, ['DoEnter']) then Exit;
   if ContainsResultAssign(Body) then Exit; { the handler answers the message itself }
   Hdr:= ADef.ChildByField('header');
   EmitAt(Hdr.ChildByField('name'), 'message-handler-without-inherited',
@@ -1752,10 +1796,136 @@ begin
   Body:= ADef.ChildByField('body');
   if Body.IsNull or (Body.NodeType <> 'block') then Exit;
   if ContainsNode(Body, 'inherited') or ContainsNode(Body, 'asm') then Exit;
+  { 2.8 PREC28-B: every ancestor's body is empty (TStyleHook.Paint) }
+  if LifeAbove(AClass, skMethod, AInfo.Name) = 0 then Exit;
   Hdr:= ADef.ChildByField('header');
   EmitAt(Hdr.ChildByField('name'), 'missing-inherited-call',
     Format('Override "%s" does not call inherited: the ancestor''s own work for this hook is skipped', [AInfo.Name]),
     'warning');
+end;
+
+{ 2.8 PREC28-B: every body AText holds for AClass.AName does nothing (`begin end`, or only `inherited`): a descendant that does
+  not call it skips nothing. }
+function HasEmptyBody(const AText, AClass, AName: string): Boolean;
+const
+  BLANK = '(?:\s|//[^\n]*|\{[^}]*\})*';
+begin
+  var Head: string:= '^[ \t]*(?:constructor|destructor|procedure|function)\s+' + TRegEx.Escape(AClass) + '(?:<[^>]*>)?\.' + TRegEx.Escape(AName) + '\b';
+  var Bodies: Integer:= TRegEx.Matches(AText, Head, [roIgnoreCase, roMultiLine]).Count;
+  Result:= (Bodies > 0) and (Bodies = TRegEx.Matches(AText, Head + '\s*(?:\([^)]*\))?\s*;' + BLANK + 'begin' + BLANK
+    + '(?:inherited\b[^;]*;' + BLANK + ')?end\s*;', [roIgnoreCase, roMultiLine]).Count);
+end;
+
+function TExcRun.UnitText(const AStore: ISymbolStore; AFileId: Int64): string;
+begin
+  var Path: string:= AStore.GetFilePath(AFileId);
+  if FTexts.TryGetValue(Path, Result) then Exit;
+  Result:= if TFile.Exists(Path) then TFile.ReadAllText(Path, TEncoding.ANSI) else '';
+  FTexts.Add(Path, Result);
+end;
+
+function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
+
+  function Declares(const AIn: ISymbolStore; AClassId: Int64): Boolean;
+  begin
+    Result:= False;
+    for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
+      { a constructor under another name (Attach, Open) is another way to make the object, nobody calls it from Create }
+      if (if AHook = '' then (Mem.Kind = AKind) and ((AKind <> skConstructor) or StartsText('Create', Mem.Name)) else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
+         and not HasEmptyBody(UnitText(AIn, Mem.FileId), AIn.GetSymbolById(AClassId).Name, Mem.Name) then Exit(True);
+  end;
+
+begin
+  if Declares(AStore, AId) then Exit(1);
+  Result:= 0;
+  for var Anc: TTypeAncestor in AStore.GetTransitiveAncestors(AId) do
+  begin
+    if SameText(Anc.Name, ROOT_CLASS) then Continue;
+    if Anc.Resolved and (Anc.SymbolId > 0) then
+    begin
+      if SameText(Anc.Kind, 'class') and Declares(AStore, Anc.SymbolId) then Exit(1);
+      Continue;
+    end;
+    { behind the first name of the list stand interfaces, which hold no code (TSpecification<T> = class(TInterfacedObject, Predicate<T>)) }
+    if Anc.Ordinal > 0 then Continue;
+    { a name the project index only knows by name: its class is in the library }
+    var Above: Integer:= if (FLib = nil) or (AStore = FLib) then -1 else StoreLifeFrom(Anc.Name, AKind, AHook);
+    if Above > 0 then Exit(1);
+    if Above < 0 then Result:= -1;
+  end;
+end;
+
+function TExcRun.StoreLifeFrom(const AName: string; AKind: TSymbolKind; const AHook: string): Integer;
+begin
+  Result:= -1;
+  for var St: ISymbolStore in [FStore, FLib] do
+  begin
+    if St = nil then Continue;
+    var Known: Boolean:= False;
+    for var Sy: TSymbol in St.FindSymbolsByExactName(AName) do
+    begin
+      if not (Sy.Kind in [skClass, skInterface]) then Continue;
+      var Above: Integer:= if Sy.Kind = skInterface then 0 else StoreLifeAbove(St, Sy.Id, AKind, AHook);
+      if Above > 0 then Exit(1);
+      if not Known or (Above < 0) then Result:= Above;
+      Known:= True;
+    end;
+    if Known then Exit;
+  end;
+end;
+
+function TExcRun.LifeAbove(const AClass: string; AKind: TSymbolKind; const AHook: string): Integer;
+var
+  Cls: TExcClassInfo;
+begin
+  if not FClasses.TryGetValue(AClass, Cls) then Exit(-1);
+  for var Depth: Integer:= 1 to MAX_CHAIN do
+  begin
+    if (Length(Cls.Parents) = 0) or SameText(Cls.Parents[0], ROOT_CLASS) then Exit(0);
+    if (AHook = '') and SameText(Cls.Parents[0], 'TInterfacedObject') then Exit(0); { it declares no constructor, its Destroy is TObject's }
+    var Par: string:= Cls.Parents[0];
+    if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind, AHook));
+    if (AHook <> '') and Cls.Methods.ContainsKey(LowerCase(AHook)) and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, AHook) then Exit(1);
+    for var MI: TExcMethodInfo in Cls.Methods.Values do
+      if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor and MI.Name.StartsWith('create') else MI.IsDestructor)
+         and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, MI.Name) then Exit(1);
+  end;
+  Result:= -1;
+end;
+
+procedure TExcRun.CheckMissingLife(const ARoot: TTSNode);
+var
+  OwnerAt: TDictionary<Integer, string>;
+
+  { line of each routine header -> its class }
+  procedure NoteOwners(const N: TTSNode);
+  var
+    Cls, Meth: string;
+  begin
+    if N.IsNull then Exit;
+    if (N.NodeType = 'defProc') and ProcOwner(N, Cls, Meth) then
+      OwnerAt.AddOrSetValue(Integer(N.ChildByField('header').StartPoint.Row) + 1, Cls);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do NoteOwners(N.NamedChild(I));
+  end;
+
+begin
+  var Found: TArray<TLintFinding>:= TAstChecker.CheckMissingInherited(FFile);
+  if Length(Found) = 0 then Exit;
+  OwnerAt:= TDictionary<Integer, string>.Create;
+  try
+    NoteOwners(ARoot);
+    for var F: TLintFinding in Found do
+    begin
+      var Cls: string;
+      var Kind: TSymbolKind:= if F.RuleId = MISSING_CTOR then skConstructor else skDestructor;
+      var Hook: string:= '';
+      for var H: string in LIFE_HOOKS do
+        if F.Message.StartsWith(H) then Hook:= H;
+      if FWants(F.RuleId) and (not OwnerAt.TryGetValue(F.StartLine, Cls) or (LifeAbove(Cls, Kind, Hook) <> 0)) then FFindings.Add(F);
+    end;
+  finally
+    OwnerAt.Free;
+  end;
 end;
 
 procedure TExcRun.CheckProc(const ADef: TTSNode);
@@ -1813,6 +1983,7 @@ function TExcRun.Run(const ARoot: TTSNode): TArray<TLintFinding>;
 begin
   CollectClasses(ARoot);
   Visit(ARoot);
+  if FWants(MISSING_CTOR) or FWants(MISSING_DTOR) then CheckMissingLife(ARoot);
   Result:= FFindings.ToArray;
 end;
 

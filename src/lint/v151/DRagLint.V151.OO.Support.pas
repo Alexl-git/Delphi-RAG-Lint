@@ -126,8 +126,9 @@ const
     'gehalt', 'balance', 'saldo', 'money', 'geld', 'wage', 'lohn', 'fee', 'gebuehr', 'invoice', 'rechnung',
     'vat', 'mwst', 'tax', 'steuer', 'revenue', 'umsatz', 'discount', 'rabatt', 'skonto', 'payment', 'zahlung',
     'currency');
-  NOT_MONEY_TOKENS: array[0..13] of string = ('percent', 'pct', 'prozent', 'rate', 'factor', 'faktor',
-    'ratio', 'count', 'anzahl', 'index', 'id', 'nr', 'number', 'type');
+  { x .. sat: the amount of a drawing on an axis or of a colour part; estimated: the cost unit of a query plan (PREC28-B) }
+  NOT_MONEY_TOKENS: array[0..30] of string = ('ambient', 'diffuse', 'specular', 'x', 'y', 'z', 'ax', 'ay', 'az', 'as', 'al', 'hue', 'sat', 'estimated', 'percent', 'pct', 'prozent', 'rate', 'factor', 'faktor',
+    'ratio', 'count', 'anzahl', 'index', 'id', 'nr', 'number', 'type', 'scale', 'zoom', 'blur');
   FLOAT_TYPES: array[0..5] of string = ('double', 'single', 'extended', 'real', 'real48', 'comp');
   SAFE_CONVENTIONS: array[0..4] of string = ('stdcall', 'cdecl', 'safecall', 'winapi', 'pascal');
   EVENT_SUFFIXES: array[0..4] of string = ('event', 'notify', 'callback', 'handler', 'proc');
@@ -407,7 +408,8 @@ begin
   end;
 end;
 
-{ camelCase / underscore split of a name into lowercase tokens }
+{ camelCase / underscore split of a name into lowercase tokens. The last capital before a small letter starts a word, so
+  the prefix of a parameter stands alone: APrice = a + price, VATRate = vat + rate (PREC28-B) }
 function NameTokens(const AName: string): TArray<string>;
 begin
   Result:= nil;
@@ -415,7 +417,9 @@ begin
   for var I: Integer:= 1 to Length(AName) do
   begin
     var C: Char:= AName[I];
-    if (C = '_') or (CharInSet(C, ['A'..'Z']) and (Cur <> '') and not CharInSet(AName[I - 1], ['A'..'Z'])) then
+    var Starts: Boolean:= CharInSet(C, ['A'..'Z']) and (Cur <> '')
+      and (not CharInSet(AName[I - 1], ['A'..'Z']) or ((I < Length(AName)) and CharInSet(AName[I + 1], ['a'..'z'])));
+    if (C = '_') or Starts then
     begin
       if Cur <> '' then Result:= Result + [LowerCase(Cur)];
       Cur:= '';

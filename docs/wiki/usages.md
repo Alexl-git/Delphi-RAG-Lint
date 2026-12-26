@@ -42,6 +42,9 @@ drag-lint usages --in src\uMain.pas --line 13 --col 5 --db <db> --json
 drag-lint usages --name Run --scope group --group C:\Projects\MyApp\MyApp.groupproj --db <db>
 ```
 
+## A value given to a routine (2.8)
+`CurrToStr(FOrder.Total)` only reads the field. A call can also change its argument when the parameter is `var` or `out`. Where the index does not know the routine, the list used to say `write`. Now it says `maybe by reference`, and the row stands with the reads. For a known routine the row says `read`, or `var` when its parameter is `var` or `out`.
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Find Usages... with the caret on a symbol. The
 "Symbol Search..." dialog (drag-lint > Symbol Search...) also has a "Kind"

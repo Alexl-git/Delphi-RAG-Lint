@@ -185,6 +185,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array.
+
 ## cyclomatic-complexity
 
 Cyclomatic complexity is too high
@@ -294,6 +298,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array.
 
 ## duplicate-code
 
@@ -612,6 +620,10 @@ begin
     Result := StrToIntDef(AFallback, 0);
 end;
 ```
+
+**Delphi 5**
+
+The TryStrTo functions came with Delphi 6. In Delphi 5 use StrToIntDef with a value that cannot occur, or Val, which returns an error position.
 
 ## routine-nesting-depth
 

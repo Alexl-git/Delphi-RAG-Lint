@@ -152,7 +152,7 @@
 	.D12-control. own-name write plus a global write: g, witness names GLast
 	.D12. free function assigning its own name: proven
 	.D12. method assigning its own name: proven
-	.D12. nested routine assigning the OUTER function's name: proven
+	.D12. nested routine assigning the OUTER function's name: o
 	.D12. the outer function, judged through Fill: proven
 	.R7. a real reindex of the edited file restores its verdict
 	.R7. a routine in a file edited since indexing is ? with the stale witness

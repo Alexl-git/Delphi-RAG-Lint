@@ -3,6 +3,6 @@
 @TDLTV210fpormc13UnusedParamEventTest.T1UnusedParamEventCheck
 	.B1: OnUpdateRecord := Ctx.HandleUpd keeps HandleUpd silent
 	.B2: FOnDone := Ctx.HandleDone keeps HandleDone silent
-	.C1: N := Ctx.Probe (not an event) still reports AUnused
+	.C1: N := Ctx.Probe (not an event) still reports ANobody
 	.C2: Plain(A, B) still reports exactly B
 	.Driver has no parameters

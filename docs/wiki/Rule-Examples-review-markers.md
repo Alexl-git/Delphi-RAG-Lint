@@ -106,6 +106,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+The `if` expression came with Delphi 13. In older versions use an if statement with two assignments.
+
 ## review-marker-stale
 
 dl:ok marker no longer matches the line it reviews -- the finding is reported again; re-review and re-mark

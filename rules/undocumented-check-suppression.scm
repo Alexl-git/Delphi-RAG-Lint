@@ -7,7 +7,8 @@
 ; (`{$OVERFLOWCHECKS OFF} { hash wraps mod 2^64 }`, MEASURE-ON: 1 FP). The
 ; directive reports only when its next sibling in the tree is not a comment, or
 ; when it is the last child; a directive followed by another directive still
-; reports. Known FN: a comment on the NEXT line counts as well.
+; reports, once: the switch right behind another {$R-} / {$Q-} belongs to that
+; one (2.8). Known FN: a comment on the NEXT line counts as well.
 ((_ (pp) @warn . (_) @next)
   (#match? @warn "(?i)^\\{\\$\\s*((R|Q)-|(RANGECHECKS|OVERFLOWCHECKS)\\s+OFF)")
   (#not-match? @next "^(//|\\(\\*|\\{[^$])")

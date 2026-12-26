@@ -48,12 +48,12 @@ const
   TAIL_LINES = 8;
   PASS_MARK = '[PASS] ';
   FAIL_MARK = '[FAIL] ';
-  SRC_DIRS: array[0..42] of string = (
+  SRC_DIRS: array[0..43] of string = (
     'ai', 'analysis', 'charts', 'cli', 'config', 'context', 'core', 'diagnostics', 'doc', 'forms', 'index',
     'lint', 'lsp', 'mcp', 'output', 'parser', 'pipemod', 'preprocess', 'project', 'query', 'refactor',
     'report', 'resolver', 'site', 'sql', 'storage', 'workspace', 'lint\fixers', 'lint\v151', 'lint\v152',
     'lint\v154', 'lint\v156', 'lint\v163', 'lint\v164', 'lint\v165', 'lint\v166', 'lint\v167', 'lint\v168',
-    'lint\v169', 'lint\v171', 'lint\v200', 'lint\v210', 'lint\v220');
+    'lint\v169', 'lint\v171', 'lint\v200', 'lint\v210', 'lint\v220', 'lint\v280');
 
 class function TT210c14.AllIds(const pChecks: array of string): TArray<string>;
 begin

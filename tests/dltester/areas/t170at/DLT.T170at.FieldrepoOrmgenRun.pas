@@ -453,7 +453,7 @@ begin
       TFile.Copy(F, TPath.Combine(Lb, TPath.GetFileName(F)), True);
   TFile.Copy(TPath.Combine(FStubs, 'LintBad.pas'), TPath.Combine(Lb, 'LintBad.pas'), True);
   var Dpr: string:= TPath.Combine(Lb, 'OrmGenAssignRun.dpr');
-  WriteAscii(Dpr, TFile.ReadAllText(Dpr).Replace('  uFixtureRegistry;', '  uFixtureRegistry,'#13#10'  LintBad;'));
+  WriteAscii(Dpr, TFile.ReadAllText(Dpr).Replace('  uFixtureRegistry,', '  uFixtureRegistry,'#13#10'  LintBad,'));
   for var Marked: string in [UNIT_ORMFIX, UNIT_REGISTER] do
   begin
     var Ufx: string:= TPath.Combine(Lb, Marked);

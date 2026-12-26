@@ -317,17 +317,28 @@ function IsFixOptIn(const ARuleId: string): Boolean;
 /// </remarks>
 function AutofixTargetSkipped: Integer;
 
-/// <summary>The findings the LAST BuildAutofixEdits left alone because deleting their statement would have changed the
-/// code around it, one line of text each: file, line, rule and why.</summary>
-/// <returns>nil when nothing was refused; at most 20 lines, a last one then counts the rest.</returns>
+/// <summary>The findings whose fixer refused them in the LAST BuildAutofixEdits, with the reason it gave.</summary>
+/// <returns>nil when nothing was refused; a line per finding for the first 20, then one line per rule and reason with their
+/// number.</returns>
 /// <remarks>Process-wide; read right after BuildAutofixEdits.</remarks>
 function AutofixRefusals: TArray<string>;
+
+/// <summary>Did the fixer give a reason for leaving AFinding alone in the LAST BuildAutofixEdits?</summary>
+/// <param name="AFinding">The finding.</param>
+/// <returns>True when AutofixRefusals counts it.</returns>
+function HasFixRefusal(const AFinding: TLintFinding): Boolean;
 
 /// <summary>Records why a fixer returned no edit for AFinding (see AutofixRefusals).</summary>
 /// <param name="AFinding">The finding that stays.</param>
 /// <param name="AReason">Why, as the end of a sentence.</param>
 /// <remarks>Does nothing outside BuildAutofixEdits (the IDE's light bulb asks the fixers directly).</remarks>
 procedure NoteFixRefused(const AFinding: TLintFinding; const AReason: string);
+
+/// <summary>NoteFixRefused for a fixer that leaves at once.</summary>
+/// <param name="AFinding">The finding that stays.</param>
+/// <param name="AReason">Why, as the end of a sentence.</param>
+/// <returns>nil, the edits of a fixer that refuses.</returns>
+function RefuseFix(const AFinding: TLintFinding; const AReason: string): TArray<TTextEdit>;
 
 /// <summary>The comments and directives of ASpan that ANew does not hold, in their order.</summary>
 /// <param name="ASpan">The text an edit takes out, lines joined with #10.</param>
@@ -515,6 +526,7 @@ function DeclTypeOf(const APath: string; ALine: Integer; const AName: string): s
 implementation
 
 uses
+  DRagLint.V280.CompilerNeeds,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.IOUtils
@@ -533,6 +545,13 @@ uses
   ;
 
 type
+  { a finding a fixer left alone: whose, where, and <rule> not fixed: <why> }
+  TFixRefusal = record
+    Owner: string;
+    Place: string;
+    What : string;
+  end;
+
   TRegisteredFixer = record
     Finding: TFindingFixer;
     PerFile: TFileFixer   ;
@@ -551,7 +570,7 @@ var
   { findings the last BuildAutofixEdits skipped for the target compiler }
   GTargetSkipped: Integer;
   { why the last BuildAutofixEdits left findings alone; filled only while it runs }
-  GRefusals: TArray<string>;
+  GRefusals: TArray<TFixRefusal>;
   GNoteRefusals: Boolean;
 
 const
@@ -685,14 +704,44 @@ end;
 
 function AutofixRefusals: TArray<string>;
 begin
-  if Length(GRefusals) <= REFUSALS_SHOWN then Exit(GRefusals);
-  Result:= Copy(GRefusals, 0, REFUSALS_SHOWN) + [Format('... and %d more not fixed for the same kind of reason', [Length(GRefusals) - REFUSALS_SHOWN])];
+  Result:= nil;
+  for var I: Integer:= 0 to High(GRefusals) do
+    if I < REFUSALS_SHOWN then Result:= Result + [Format('%s %s', [GRefusals[I].Place, GRefusals[I].What])]
+    else
+    begin
+      var First: Integer:= REFUSALS_SHOWN;
+      while GRefusals[First].What <> GRefusals[I].What do Inc(First);
+      if First < I then Continue;
+      var Same: Integer:= 0;
+      for var R: TFixRefusal in Copy(GRefusals, REFUSALS_SHOWN) do
+        if R.What = GRefusals[I].What then Inc(Same);
+      Result:= Result + [Format('... and %d more %s', [Same, GRefusals[I].What])];
+    end;
+end;
+
+function HasFixRefusal(const AFinding: TLintFinding): Boolean;
+begin
+  var Owner: string:= FixOwnerKey(AFinding);
+  Result:= False;
+  for var R: TFixRefusal in GRefusals do
+    if R.Owner = Owner then Exit(True);
 end;
 
 procedure NoteFixRefused(const AFinding: TLintFinding; const AReason: string);
+var
+  R: TFixRefusal;
 begin
-  if GNoteRefusals then
-    GRefusals:= GRefusals + [Format('%s:%d %s not fixed: %s', [AFinding.FilePath, AFinding.StartLine, AFinding.RuleId, AReason])];
+  if not GNoteRefusals then Exit;
+  R.Owner:= FixOwnerKey(AFinding);
+  R.Place:= Format('%s:%d', [AFinding.FilePath, AFinding.StartLine]);
+  R.What := Format('%s not fixed: %s', [AFinding.RuleId, AReason]);
+  GRefusals:= GRefusals + [R];
+end;
+
+function RefuseFix(const AFinding: TLintFinding; const AReason: string): TArray<TTextEdit>;
+begin
+  NoteFixRefused(AFinding, AReason);
+  Result:= nil;
 end;
 
 procedure RegisterFixer(const ARuleId: string; const AFixer: TFindingFixer; ARisky: Boolean; ANeedsCompiler: Integer);
@@ -951,7 +1000,7 @@ var
 begin
   Result:= nil;
   if IsLegacyFixRule(AFinding.RuleId) or not Fixers.TryGetValue(AFinding.RuleId, R) then Exit;
-  if (not Assigned(R.Finding)) or R.Risky or IsGatedByTarget(R.NeedsCompiler, ActiveTargetCompiler) then Exit;
+  if (not Assigned(R.Finding)) or R.Risky or IsGatedByTarget(R.NeedsCompiler, ActiveTargetCompiler) or TCompilerNeeds.FixIsGated(AFinding.RuleId) then Exit;
   if OtherBuildNeeds(AFinding, ALines, Why) then Exit;
   Result:= R.Finding(AFinding, ALines);
   if FixLosesText(Result, ALines, Why) then Result:= nil;
@@ -1117,7 +1166,7 @@ end; // begin
 /// emptied-'var'-block collapse depends on the whole section. Per-finding edits
 /// here would delete still-used variables and stack overlapping deletes on one
 /// line, so that grouping is load-bearing, not a tidiness choice.</remarks>
-function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@cad0, deep-nesting@8c38, cyclomatic-complexity@0060, cognitive-complexity@b680 -- SLZ-S05: measured 296 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;  // dl:ok method-too-long@5f91, deep-nesting@7b45, cyclomatic-complexity@ca55, cognitive-complexity@5165 -- SLZ-S05: measured 479 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 var
   F    : TLintFinding                    ;
   E    : TTextEdit                       ;
@@ -1171,7 +1220,8 @@ begin
   try
     Findings:= nil;
     for F in AFindings do
-      if OtherBuildNeeds(F, LinesFor(F.FilePath), Why) then NoteFixRefused(F, Why)
+      if TCompilerNeeds.FixIsGated(F.RuleId) then Inc(GTargetSkipped) { 2.8 D5FIX28 }
+      else if OtherBuildNeeds(F, LinesFor(F.FilePath), Why) then NoteFixRefused(F, Why)
       else Findings:= Findings + [F];
     for F in Findings do
     begin
@@ -2029,6 +2079,8 @@ begin
   AEdit:= Default(TTextEdit);
   Result:= False;
   if AUnit = '' then Exit;
+  var ForTarget: string:= TCompilerNeeds.UnitFor(AUnit);
+  if ForTarget <> AUnit then Exit(EnsureImplUses(APath, ALines, ForTarget, AEdit));
   { scan every uses clause (from the keyword to its ';') for AUnit as a whole name; the unit-scope alias counts too
     (System.Math is the same unit as Math: adding both is E2004). Comments are cut first (v210 N30, F1): a ';' or a
     unit name inside an entry's comment neither ends the clause nor counts as an entry. }

@@ -20,7 +20,7 @@ type
     function ReadIndexed(const pIdx: Integer): Integer;
     function AnonUse: Integer;
     procedure AnonUnused;
-    procedure NamedUnused(pUnused: Integer);
+    procedure NamedUnused(pNobody: Integer);
     procedure TryIt;
     procedure WriteOnly;
   end;
@@ -74,7 +74,7 @@ begin
   lP(nil);
 end;
 
-procedure TPProbe.NamedUnused(pUnused: Integer);
+procedure TPProbe.NamedUnused(pNobody: Integer);
 begin
   FTag := 2;
 end;

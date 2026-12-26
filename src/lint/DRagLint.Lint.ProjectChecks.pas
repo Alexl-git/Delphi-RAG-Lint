@@ -130,10 +130,11 @@ type
       /// Findings attach to the `uses` token line on the using file. No .dproj
       /// required. Uses with an explicit `in '&lt;path>'` locator are skipped.</summary>
       /// <param name="AStore">Open project symbol store (the project scope).</param>
-      /// <param name="ALibDbPath">Platform library SQLite DB; '' skips the library source.</param>
+      /// <param name="ALibDbPath">Platform library SQLite DB; '' or an index without a file = nothing is judged (2.8):
+      /// without it a unit of the RTL looks as missing as one that exists nowhere.</param>
       /// <param name="AProjectFile">The .dproj or .dpk: names the Delphi version whose .dcu folders are searched
       /// and the package whose `requires` clause is followed. '' = the project the index recorded, for the packages.</param>
-      /// <returns>One warning per unresolvable used unit.</returns>
+      /// <returns>One warning per unresolvable used unit; nil without a library.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
@@ -230,13 +231,17 @@ var
   RefPath    : string                     ;
   Name       : string                     ;
 begin
+  { 2.8 D5FIX28: a .dpr / .dpk is judged with the .dproj beside it; one that has none is the only list of its members }
+  var NoDproj: Boolean:= MatchText(ExtractFileExt(ADprojPath), ['.dpr', '.dpk']);
+  if NoDproj and TFile.Exists(ChangeFileExt(ADprojPath, '.dproj')) then
+    Exit(CheckUnitsInDpr(ChangeFileExt(ADprojPath, '.dproj'), AClosureFiles, AWithLinks, AExcludeRoots));
   Findings:= TList<TLintFinding>.Create;
   DCCSet := TDictionary<string, string>.Create;
   UsesSet:= TDictionary<string, string>.Create;
   DCCStemSet := TDictionary<string, string>.Create;
   UsesStemSet:= TDictionary<string, string>.Create;
   try
-    ProgramPath:= FindSiblingProgramFile(ADprojPath);
+    ProgramPath:= if NoDproj then ADprojPath else FindSiblingProgramFile(ADprojPath);
     if ProgramPath = '' then
     begin
       Finding:= Default(TLintFinding);
@@ -251,7 +256,7 @@ begin
     end;
     { 2.7 LOCK27: a list that was not read proves no unit missing }
     if not (CanReadSource(ADprojPath) and CanReadSource(ProgramPath)) then Exit(nil);
-    DCCRefs    := ReadDCCReferences(ADprojPath);
+    DCCRefs    := if NoDproj then nil else ReadDCCReferences(ADprojPath);
     ProgramUses:= ExtractUsesNames(ProgramPath, UsesLine);
 
     { The stem fallback exists for ONE case: a LEGACY UNQUALIFIED name on one
@@ -321,7 +326,7 @@ begin
 
     // In .dpr/.dpk uses but not in .dproj DCCReference -> typically compiles
     // via search path, but IDE-managed dependency tracking misses it.
-    for Pair in UsesSet do
+    if not NoDproj then for Pair in UsesSet do
     begin
       if not (DCCSet.ContainsKey(Pair.Key)
               or StemSatisfies(NormUnit(Pair.Value), DCCStemSet)) then
@@ -393,7 +398,9 @@ begin
         Finding:= Default(TLintFinding);
         Finding.RuleId  := 'unit-not-in-dpr';
         Finding.Severity:= 'warning';
-        Finding.Message := Format(
+        Finding.Message := if NoDproj then Format('Unit "%s" is in the compile closure but not in the uses clause of %1:s. It builds via the ' +
+          'search path today, but the project does not list it. Add it to %1:s.', [UnitBase, ExtractFileName(ProgramPath)])
+        else Format(
           'Unit "%s" is in the compile closure but appears in NEITHER %s nor ' +
           'the .dproj DCCReference list. It builds via the search path today, ' +
           'but the IDE does not track it as a build input and it is invisible ' +
@@ -517,8 +524,9 @@ var
 
   function AddAdvice(const AUnit, AUser: string): string;
   begin
-    Result:= Format(' By the project rules it is a member: add %s to the uses clause of %s and to the ' +
-      'project files (.dpr uses and .dproj DCCReference).', [AUnit, AUser]);
+    Result:= Format(' By the project rules it is a member: add %s to the uses clause of %s and to %s.', [AUnit, AUser,
+      if MatchText(ExtractFileExt(ADprojPath), ['.dpr', '.dpk']) then 'the uses clause of ' + ExtractFileName(ADprojPath)
+      else 'the project files (.dpr uses and .dproj DCCReference)']);
   end;
 
   procedure CollectCandidates;
@@ -776,6 +784,9 @@ begin
       end;
       LibQ.Close;
     end;
+    { 2.8 PREC28-B: without a platform library nobody can say that a unit is missing: the RTL is unknown as well.
+      lint-all names the rule in its 'no platform library' note, lint-project in a line of its own }
+    if LibUnits.Count = 0 then Exit;
 
     AllFileIds := AStore.GetAllFileIds;
     for FileId in AllFileIds do

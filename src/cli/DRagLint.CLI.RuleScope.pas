@@ -225,6 +225,7 @@ begin
     for var Ch: Char in Text do
       if Ch > ASCII_LAST then SB.Append('\u').Append(IntToHex(Ord(Ch), HEX_DIGITS))
       else SB.Append(Ch);
+    CreateFolderOf(pPath);
     TFile.WriteAllBytes(pPath, TEncoding.ASCII.GetBytes(SB.ToString));
   finally
     SB.Free;

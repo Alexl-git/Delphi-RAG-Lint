@@ -620,7 +620,12 @@ begin
     if (not Name.IsNull) and (Name.NodeType = 'exprDot') then Name:= Name.ChildByField('rhs');
     if (not Name.IsNull) and (Name.NodeType = 'identifier') then AList.Add(Name);
   end;
-  for I:= 0 to ANode.NamedChildCount - 1 do CollectLoopCalls(ANode.NamedChild(I), AInLoop, AList);
+  for I:= 0 to ANode.NamedChildCount - 1 do
+  begin
+    { 2.8 PREC28-B: an except part runs when a step fails, not once per step }
+    if (ANode.NodeType = 'try') and (ANode.NamedChild(I).NodeType = 'kExcept') then AInLoop:= False;
+    CollectLoopCalls(ANode.NamedChild(I), AInLoop, AList);
+  end;
 end;
 
 function SiteKey(ALine, ACol: Integer): string;
@@ -695,6 +700,16 @@ begin
   end;
 end;
 
+{ 2.8 PREC28-B: Conn.ExecSQL(Format('REVOKE %s ...')): a rights or schema statement takes one object, it has no set form. }
+function RunsSchemaStatement(const ASite: TTSNode; const ASrc: TBytes): Boolean;
+var
+  Call: TTSNode;
+begin
+  Call:= ASite;
+  while (not Call.IsNull) and (not MatchStr(Call.NodeType, ['exprCall', 'statement'])) do Call:= Call.Parent;
+  Result:= (not Call.IsNull) and TRegEx.IsMatch(SourceText(Call, ASrc), '^[^'']*''\s*(GRANT|REVOKE|CREATE|ALTER|DROP|COMMENT)\b', [roIgnoreCase]);
+end;
+
 function CheckQueryInLoop(const ACtx: TV151FileCtx; const AScan: TSqlTextScan): TArray<TLintFinding>;
 var
   Parsed: TParsedFile;
@@ -714,7 +729,8 @@ begin
         begin
           if (Site.Kind <> sskRun) or Done.ContainsKey(SiteKey(Site.Line, Site.Col)) then Continue;
           Loop:= RowLoop(Site.Node, Parsed.Src, Data.Name);
-          if Loop.IsNull or LoopOwnsDataset(Data, Loop) or RunsOtherStatement(Data, Loop, Parsed.Src) or Repointed(Data, Loop, Parsed.Src) then
+          if Loop.IsNull or LoopOwnsDataset(Data, Loop) or RunsOtherStatement(Data, Loop, Parsed.Src) or Repointed(Data, Loop, Parsed.Src) or
+             RunsSchemaStatement(Site.Node, Parsed.Src) then
             Continue;
           Done.Add(SiteKey(Site.Line, Site.Col), True);
           Result:= Result + [NewFinding(ACtx, RULE_QUERY_LOOP, SEVERITY_HINT,

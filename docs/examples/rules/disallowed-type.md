@@ -25,3 +25,7 @@ begin
   Result := AItems.Count;
 end;
 ```
+
+## Delphi 5
+
+The generic lists came with Delphi 2009. In older versions use TObjectList of the unit Contnrs or TList of the unit Classes, with a type cast on reading.

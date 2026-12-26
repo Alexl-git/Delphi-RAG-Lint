@@ -134,6 +134,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TArray came with Delphi 2009. In older versions declare the type: `type TValues = array of Integer`, with the element type that you need.
+
 ## hand-written-rtl-loop
 
 A loop that copies, clears, searches or repeats one element at a time where the RTL has one call
@@ -440,7 +444,7 @@ end;
 
 ## unreadable-literal
 
-Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 13) so the magnitude reads at a glance.
+Long numeric literal without digit separators -- write 1\_000\_000 (Delphi 11 and later) so the magnitude reads at a glance.
 
 Nobody sees at a glance whether this is 10 or 100 million. Delphi 11 and later allow an underscore between the digits.
 

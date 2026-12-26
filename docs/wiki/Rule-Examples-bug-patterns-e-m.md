@@ -104,6 +104,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
+
 ## empty-finally
 
 Empty finally block does nothing -- remove it, or release the resource it was meant to free.
@@ -205,6 +209,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
 
 ## empty-procedure-body
 
@@ -437,6 +445,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## epsilon-compare-without-abs
 
@@ -748,6 +760,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## evaluation-order-dependence
 
 One expression, argument list or array constructor in which a call changes something another part uses: Foo(Bump(I), I), \[Next, Next], S.Pop - S.Pop. Delphi promises no order for operands and arguments, so the value can change with the compiler (CWE-758). Only effects the index proves count; needs --db
@@ -806,6 +822,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## event-call-without-assigned
 
 Event field called without an Assigned check
@@ -853,6 +873,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## except-handler-order
 
 A later exception handler is shadowed by an earlier one
@@ -893,6 +917,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
+
 ## except-only-reraises
 
 try..except whose handlers only raise the exception again has no effect
@@ -922,6 +950,10 @@ begin
   ANames.LoadFromFile(AFileName, TEncoding.UTF8);
 end;
 ```
+
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
 
 ## exception-as-loop-control
 
@@ -1122,6 +1154,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TEncoding came with Delphi 2009. In older versions leave that parameter out; the file has the code page of Windows.
+
 ## exhaustive-enum-case
 
 case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)
@@ -1236,6 +1272,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array.
+
 ## field-written-under-read-lock
 
 A field of the class is written between BeginRead and EndRead of a read-write lock: the readers that share the lock race on it (CWE-362). Needs --db
@@ -1305,6 +1345,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
 
 ## filename-compare-case
 
@@ -1456,6 +1500,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array. TArray came with Delphi 2009. In older versions declare the type: `type TValues = array of Integer`, with the element type that you need.
+
 ## float-equality-comparison
 
 Floating-point value compared with =
@@ -1483,6 +1531,10 @@ begin
   Result := SameValue(APaid, ATotal, 0.005);
 end;
 ```
+
+**Delphi 5**
+
+SameValue came with Delphi 6. In Delphi 5 write `Abs(A - B) < 0.000001`, with a limit that fits your values.
 
 ## float-loop-counter
 
@@ -2476,6 +2528,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+RaiseLastOSError came with Delphi 6. In Delphi 5 the routine is RaiseLastWin32Error.
+
 ## global-form-variable
 
 Unit-level global variable of the form class type -- potential leak
@@ -2839,6 +2895,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+RaiseLastOSError came with Delphi 6. In Delphi 5 the routine is RaiseLastWin32Error.
+
 ## implicit-ansi-string-conversion
 
 A variable declared string / UnicodeString assigned to a name declared AnsiString / RawByteString / ShortString, or passed to such a value / const parameter of a routine of the same unit: the compiler converts to the ANSI code page and every character the page lacks becomes '?'. Needs --db; declared types only (bare identifiers, no inference); explicit casts are unicode-to-ansi-cast. Convert explicitly (UTF8Encode, TEncoding) or use one string type
@@ -2996,6 +3056,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TArray came with Delphi 2009. In older versions declare the type: `type TValues = array of Integer`, with the element type that you need.
+
 ## index-possibly-out-of-range
 
 Array index not proven within the array's range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort
@@ -3029,6 +3093,10 @@ begin
   Result := NAMES[ADay];
 end;
 ```
+
+**Delphi 5**
+
+Exit with a value came with Delphi 2009. In older versions write `Result := ...; Exit;`.
 
 ## indexof-result-unchecked
 
@@ -3895,6 +3963,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+TMonitor came with Delphi 2009. In older versions use a TCriticalSection of the unit SyncObjs.
+
 ## lock-on-shared-object
 
 Monitor taken on Self of a class other units can see: any caller holding the instance can take the same lock
@@ -4034,6 +4106,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+TMonitor came with Delphi 2009. In older versions use a TCriticalSection of the unit SyncObjs.
 
 ## lock-order-inversion
 
@@ -4878,7 +4954,7 @@ Message handler without inherited or default handler
 
 The handler replaces the work of the base class. The control then no longer does what it did with the message before.
 
-Default: ON, warning. The code uses `Winapi.Messages, Vcl.Controls`.
+Default: OFF, warning. The code uses `Winapi.Messages, Vcl.Controls`.
 
 **Wrong**
 
@@ -5172,6 +5248,10 @@ begin
   end;
 end;
 ```
+
+**Delphi 5**
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array.
 
 ## mutable-dictionary-key
 

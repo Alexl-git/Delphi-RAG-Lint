@@ -18,13 +18,16 @@ const
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
   /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491; 2.0.0 freeze: 500; 2.1: 543; 2.3 RULEON23 manual-min-max + repo-visible-drift ON: 545; 2.3 INT23F LABELFOCUS23 label-accelerator-without-focuscontrol ON: 546; 2.5 STYLEDEFAULTS25 property-accessor-name + method-could-be-static OFF: 544; 2.7 field-written-never-read ON: 545, doc-cref-unresolved ON: 546; 2.8 sixteen rules below 90 right findings of 100 OFF: 530.</summary>
-  RULES_EXPECT_ON = 530;
+  RULES_EXPECT_ON = 515;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
-  RULES_OFF_SINCE_28: array[0..15] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',
+  RULES_OFF_SINCE_28: array[0..30] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',
     'duplicate-global-decl', 'empty-case-branch', 'fixed-array-counter-unchecked', 'form-no-ui-path', 'gettickcount-wraparound',
     'global-only-uses-edge', 'ignored-must-use-result', 'inherited-bare', 'large-magic-number', 'local-var-casing',
-    'locale-sensitive-conversion', 'lossy-cast');
+    'locale-sensitive-conversion', 'lossy-cast',
+    'message-handler-without-inherited', 'out-param-not-set', 'virtual-never-overridden', 'method-pascalcase', 'param-name-prefix',
+    'property-getter-with-effect', 'parameter-type-too-wide', 'taint-path-traversal', 'taint-command-injection', 'used-before-assignment',
+    'object-leak', 'outputdebugstring', 'writeln-in-source', 'unsafe-string-api', 'pchar-arithmetic');
 
 implementation
 

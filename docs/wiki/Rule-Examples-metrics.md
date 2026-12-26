@@ -63,6 +63,10 @@ type
   end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## fan-in
 
 Class is referenced by too many other classes (afferent coupling Ca)
@@ -155,6 +159,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+`strict private` came with Delphi 2005. In older versions write `private`.
+
 ## fan-out
 
 Class depends on too many other classes (efferent coupling Ce; aliases CBO)
@@ -216,6 +224,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+The loop `for .. in` came with Delphi 2005. In older versions count: `for I := 0 to Count - 1`, or `for I := Low(Values) to High(Values)` for an array.
+
 ## high-coupling
 
 Class is coupled to too many other classes (CBO)
@@ -258,7 +270,7 @@ type
 
 Class response set is too large (RFC)
 
-The more routines a class can set off, the more paths a test has to cover and a reader has to follow.
+The more routines a class can set off, the more paths a test has to cover and a reader has to follow. The number is the methods of the class plus the different routine names they call, with or without parentheses (`N := List.Total;` counts since 2.8). Reading a property is not a call.
 
 Default: ON, info.
 

@@ -25,4 +25,14 @@ begin
   B := A;                                   // NOT_C: not adjacent statements
 end;
 
+procedure Store(AField: TField; AEdit: TEdit; var P, Q: TPoint);
+begin
+  AField.AsString := AEdit.Text;
+  AEdit.Text := AField.AsString;            // NOT_D: shows what was stored
+  P.X := Q.X;
+  Q.X := P.X;                               // HIT_E
+  P.X := P.Y;
+  P.Y := P.X;                               // HIT_F
+end;
+
 end.

@@ -198,6 +198,10 @@ begin
 end;
 ```
 
+**Delphi 5**
+
+The generic lists came with Delphi 2009. In older versions use TObjectList of the unit Contnrs or TList of the unit Classes, with a type cast on reading.
+
 ## file-header
 
 File does not start with the configured header (lint config key header, else drag-lint-header.txt)
