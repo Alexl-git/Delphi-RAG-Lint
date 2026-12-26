@@ -3680,15 +3680,16 @@ var
   Given: string ;
 begin
   Sym:= ASym;
-  var Stop: Integer:= Length(AWritten);
+  var Header: string:= '.' + AWritten; { every segment follows a dot }
+  var Stop: Integer:= Length(Header);
   var Depth: Integer:= 0;
-  for var P: Integer:= Length(AWritten) downto 0 do
+  for var P: Integer:= Length(Header) downto 1 do
   begin
-    if (P > 0) and (AWritten[P] = '>') then Inc(Depth)
-    else if (P > 0) and (AWritten[P] = '<') then Dec(Depth)
-    else if (P = 0) or ((AWritten[P] = '.') and (Depth = 0)) then
+    if Header[P] = '>' then Inc(Depth)
+    else if Header[P] = '<' then Dec(Depth)
+    else if (Header[P] = '.') and (Depth = 0) then
     begin
-      SplitGenericName(Copy(AWritten, P + 1, Stop - P), Bare, Given);
+      SplitGenericName(Copy(Header, P + 1, Stop - P), Bare, Given);
       if GenericParamCount(Given) <> GenericParamCount(Sym.GenericParams) then Exit(False);
       if (Sym.ParentId < 0) or (Sym.ParentId >= AState.Symbols.Count) then Exit(True);
       Sym := AState.Symbols[Sym.ParentId];
@@ -3748,19 +3749,15 @@ begin
   for c:= Cands.Count - 1 downto 0 do
   begin
     Sym:= AState.Symbols[Cands[c]];
-    if Waiting(Sym) and SameTypeParamCounts(AState, Sym, AWritten) then
+    if not Waiting(Sym) then Continue;
+    var Same: Boolean:= SameTypeParamCounts(AState, Sym, AWritten);
+    if Same and not SameParams then
     begin
       SameParams:= True;
-      if Sym.IsClassMethod = AIsClass then
-      begin
-        SameClass:= True;
-        Break;
-      end;
+      SameClass := False; { only the declarations with the same numbers count from here on }
     end;
+    if (Same = SameParams) and (Sym.IsClassMethod = AIsClass) then SameClass:= True;
   end;
-  if not SameParams then
-    for c:= Cands.Count - 1 downto 0 do
-      if Waiting(AState.Symbols[Cands[c]]) and (AState.Symbols[Cands[c]].IsClassMethod = AIsClass) then SameClass:= True;
   for c:= Cands.Count - 1 downto 0 do
   begin
     i  := Cands[c];
