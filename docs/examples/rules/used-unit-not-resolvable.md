@@ -1,6 +1,7 @@
 ---
 rule: used-unit-not-resolvable
 scope: project
+library: yes
 wrong-no-compile: the compiler does not find the unit either
 ---
 
