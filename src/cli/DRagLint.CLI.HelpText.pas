@@ -772,7 +772,7 @@ begin
   Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
   Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
-  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]');
+  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]');
   Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides');
   Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
   Writeln('                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\<unit>.html and');
@@ -791,9 +791,13 @@ begin
   Writeln('                               [[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages');
   Writeln('                               of the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.');
   Writeln('                               --check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.');
+  Writeln('                               --link <name>=<folder> links a type or unit of another project to its page in the site of that project; <folder> is where that site');
+  Writeln('                               stands, =<url> the address it is published at. --rtl-help links the types of the RTL, VCL and FireDAC to the online help of Embarcadero.');
+  Writeln('                               A name neither holds gets no link. The build opens no connection. --library-db names the index that says which library unit declares');
+  Writeln('                               a name (default: the one of the manifest). A type page also lists the members it inherits from the types of the project.');
   Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
   Writeln('                               Exit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
-  Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');
+  Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site, --link without a site there); 3 = unknown flag.');
   Writeln('  drag-lint happens-before     (--a <event> --b <event> | --preset <name>) --db <db> [--json] [--max-routines N] [--max-seconds S]');
   Writeln('                               has event A happened before event B, on every execution? (read-only, on demand)');
   Writeln('                               <event>: write:<QName> | read:<QName> (unit variable, class var, instance field), call:<QName> (the call sites');
@@ -2444,7 +2448,7 @@ begin
   end;
   if pVerb = 'site' then
   begin
-    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]');
+    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]');
     Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides');
     Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
     Writeln('                               index.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\<unit>.html and');
@@ -2463,9 +2467,13 @@ begin
     Writeln('                               [[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages');
     Writeln('                               of the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.');
     Writeln('                               --check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.');
+    Writeln('                               --link <name>=<folder> links a type or unit of another project to its page in the site of that project; <folder> is where that site');
+    Writeln('                               stands, =<url> the address it is published at. --rtl-help links the types of the RTL, VCL and FireDAC to the online help of Embarcadero.');
+    Writeln('                               A name neither holds gets no link. The build opens no connection. --library-db names the index that says which library unit declares');
+    Writeln('                               a name (default: the one of the manifest). A type page also lists the members it inherits from the types of the project.');
     Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
     Writeln('                               Exit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
-    Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');
+    Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site, --link without a site there); 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'happens-before' then

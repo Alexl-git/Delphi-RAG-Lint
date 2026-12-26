@@ -15,6 +15,7 @@ To get the same pages with a project overview, a page for each area and a map in
 
 ```
 drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]
+               [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]
 drag-lint site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides
 ```
 
@@ -42,7 +43,7 @@ as the index.
 |---|---|
 | `index.html` | the hub: every unit, its classes and interfaces under it, with their one-line summary |
 | `units\<Unit>.html` | one unit: its DocInsight text, the uses chart, uses (interface / implementation), used by, its classes, and every interface-section declaration with its doc and depth facts |
-| `types\<Unit.TClass>.html` | one class or interface: its DocInsight text, the inheritance chart, ancestors, descendants, every non-private member with its declaration, doc and depth facts, its .dfm event wiring (a form), the tables its members touch, and the collaboration chart |
+| `types\<Unit.TClass>.html` | one class or interface: its DocInsight text, the inheritance chart, ancestors, descendants, every non-private member with its declaration, doc and depth facts, the [members it inherits](#inherited-members), its .dfm event wiring (a form), the tables its members touch, and the collaboration chart |
 | `guides\<name>.html` | only with `--guides`: one guide of the project ([below](#guides)) |
 | `source\<Unit>.html` | only with `--source`: the highlighted source text of a unit |
 | `site.css`, `viewer.js` | the shared chart viewer v1 (the same script as `ask` bundles and the IDE chart panel) and the site styles |
@@ -68,6 +69,50 @@ those of the method itself. `drag-lint hover`, the tooltips of the editor and th
 project, such as a class of the RTL, is not in the project index and is not asked.
 
 Private and strict-private members are not listed; a type page says how many it left out.
+
+## Inherited members
+
+A type page ends its member list with **Inherited members**: one line for each type it descends from, the nearest first, with a
+link to every member that type declares. A name the class or a nearer ancestor declares again is not repeated, so each name leads
+to the text that applies; overloads count as one name. Private members are left out. An interface lists the members of its parent
+interfaces in the same way.
+
+A type outside the project ends the list: *The members of TComponent are not listed: it is outside the project.* With `--rtl-help`
+its name is a link.
+
+## Links to other documentation
+
+Without these flags a type of another project or of Delphi is shown without a link.
+
+| Flag | Leads to |
+|---|---|
+| `--link <name>=<folder>` | the site that `drag-lint site` wrote for another project into that folder: the links are relative, so both folders can move together |
+| `--link <name>=<folder>=<url>` | the same site at the address where you publish it. The folder is still read, to know which names it holds |
+| `--rtl-help` | the online help of Embarcadero, for the units of the RTL, the VCL and FireDAC that come with Delphi |
+| `--library-db <db>` | nothing by itself: the library index that says which unit declares a name. Default: the one of the manifest; `none` = without |
+
+```
+drag-lint site --project Common\Common.dproj --output docs\common
+drag-lint site --project App\App.dproj --output docs\app --link Common=docs\common --rtl-help
+```
+
+`--link` can be given more than once; the sites are asked in that order. `<name>` is your word for the site; messages use it.
+Linked are the used units, the ancestors, the types of a chart, and `<see cref>` in a doc comment.
+
+**A link is never dead by guess.** A name is looked up the way the compiler does it: the units of the `uses` clause from the last
+to the first, and the first one that declares the name decides. Only when the other site has a page for exactly that unit and name is
+there a link. When a unit on the way is in no index, the name stays without a link and the summary counts it:
+
+```text
+site: 2 name(s) without a link: a used unit that may declare them is in no index (Vendor.Grids); --library-db names a library index
+```
+
+The site is built **without a connection**: nothing is asked or loaded, also not for `--rtl-help`. Its links open the search
+of the help with the full name, for example `System.Classes.TStream`, which leads to the page of that name; for a name the help
+does not have it shows the search result. Units of other vendors in the library index get no link to that help.
+
+Run the site of the other project first. After it changed, run this one again: a name that is gone there loses its link here.
+[`explorer --wiki`](explorer) does not take these flags.
 
 ## Search
 
@@ -258,7 +303,7 @@ exactly that). A re-published folder therefore only differs where the index diff
 |---|---|
 | 0 | site written; stdout names the page and chart counts, then the written / unchanged / removed pages and the charts laid out / reused |
 | 1 | `--check-guides` found a link that leads nowhere; the index cannot be read, `dot.exe` is missing, or a chart could not be laid out |
-| 2 | usage: no `--db` / `--project`, no `--output`, a bad `--max-pages`, no index, a `--guides` folder without a `.md` file or with a `guides.json` that is no list, or `--output` holds files and no site marker |
+| 2 | usage: no `--db` / `--project`, no `--output`, a bad `--max-pages`, no index, a `--guides` folder without a `.md` file or with a `guides.json` that is no list, a `--link` to a folder without a site, `--rtl-help` without a library index, or `--output` holds files and no site marker |
 | 3 | unknown flag |
 
 ## Limits of the MVP

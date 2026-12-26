@@ -23,7 +23,7 @@ unit DRagLint.Site.Generator;
 interface
 
 uses
-  System.SysUtils, DRagLint.Site.Wiki;  // dl:ok uses-global-census@9f30 -- names of files, versions and limits that their own unit owns; nothing to move
+  System.SysUtils, DRagLint.Site.OtherSets, DRagLint.Site.Wiki;  // dl:ok uses-global-census@9f30 -- names of files, versions and limits that their own unit owns; nothing to move
 
 const
   /// <summary>The marker file a generated site folder holds.</summary>
@@ -74,6 +74,12 @@ type
     Source: Boolean;
     /// <summary>The folder with the Markdown guides of the project, full path; '' = none.</summary>
     GuidesDir: string;
+    /// <summary>The sites of other projects a name without a page may lead to; none = no such link.</summary>
+    Links: TArray<TSiteLinkSpec>;
+    /// <summary>True: a unit or type of RAD Studio links to its help.</summary>
+    RtlHelp: Boolean;
+    /// <summary>The library indexes that say which unit declares a name; read only with Links or RtlHelp.</summary>
+    LibraryDbs: TArray<string>;
   end;
 
   /// <summary>What a run wrote.</summary>
@@ -112,6 +118,10 @@ type
     GuidePages: Integer;
     /// <summary>The links of the guides that lead nowhere (TSiteGuides.Problems).</summary>
     GuideProblems: TArray<string>;
+    /// <summary>Names without a link to another set because a unit in their scope is in no index.</summary>
+    MissedLinks: Integer;
+    /// <summary>Those units, sorted.</summary>
+    UnknownUnits: TArray<string>;
   end;
 
 /// <summary>Generates the API reference site of one project index.</summary>
@@ -120,6 +130,7 @@ type
 /// <exception cref="ESiteOutDir">pOptions.OutDir holds files but no SITE_MARKER, or a plain site with other files where the
 /// pages of pOptions.Wiki go (nothing is touched).</exception>
 /// <exception cref="ESiteGuides">pOptions.GuidesDir is missing or holds no guide (nothing is touched).</exception>
+/// <exception cref="ESiteLinks">One of pOptions.Links cannot be read (nothing is touched).</exception>
 /// <exception cref="ESiteError">A chart could not be laid out (dot failed).</exception>
 /// <remarks>
 /// A folder that holds SITE_MARKER is a previous site: it is regenerated INCREMENTALLY (1.61, G-77 S4) -- every page
@@ -145,7 +156,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   Winapi.Windows, System.Classes, System.IOUtils, System.RegularExpressions, System.Generics.Collections, System.Hash,
-  DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.SourcePages, DRagLint.Site.Chart, DRagLint.Site.Search, DRagLint.Site.SearchScript, DRagLint.Site.Guides;  // dl:ok uses-global-census@d343 -- REVIEWED 2026-12-25: the generator takes consts of the model, the viewer, the source pages and the search; the units own them
+  DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.SourcePages, DRagLint.Site.Chart, DRagLint.Site.Search, DRagLint.Site.SearchScript, DRagLint.Site.Guides, DRagLint.Site.BaseMembers;  // dl:ok uses-global-census@d343 -- REVIEWED 2026-12-25: the generator takes consts of the model, the viewer, the source pages and the search; the units own them
 
 const
   LF = #10;
@@ -240,13 +251,23 @@ begin
   Result:= RowHref(pFile, pLine);  { draglint://open?file=..&amp;line=N, already escaped for an attribute }
 end;
 
-{ the cref resolver of a page of unit pUnitQName }
-function ResolverFor(pModel: TSiteModel; const pUnitQName: string): TSiteLinkResolver;
+{ the cref resolver of a text on a page: the site itself, then the other sets (nil = none) }
+function ResolverFor(pModel: TSiteModel; pOthers: TSiteOtherSets; pPage: TSitePage; const pDoc: TSiteDoc): TSiteLinkResolver;
 begin
+  var IsInherited:= pDoc.InheritedFrom <> '';
   Result:= function(const pCref: string): string
     begin
-      Result:= pModel.Resolve(pCref, pUnitQName);
+      Result:= pModel.Resolve(pCref, pPage.UnitQName);
+      if (Result = '') and Assigned(pOthers) then
+        Result:= pOthers.CrefUrl(pCref, pPage, IsInherited);
     end;
+end;
+
+{ a link that leaves the site; the caption alone when there is no address }
+function OutsideLink(const pUrl, pCaption: string): string;
+begin
+  Result:= if pUrl <> '' then '<a href="' + HtmlEscape(PrefixedUrl(UP, pUrl)) + '" rel="noopener noreferrer">' + HtmlEscape(pCaption) + '</a>'
+    else '<code>' + HtmlEscape(pCaption) + '</code>';
 end;
 
 { writes pText as UTF-8 unless the file already holds exactly those bytes (its write time is then kept); True when
@@ -312,7 +333,13 @@ type
     FHadGuides: Boolean;
     { nil without guides }
     FGuides: TSiteGuides;
+    { nil without links to other sets }
+    FOthers: TSiteOtherSets;
     procedure AddGuides;
+    procedure AddOthers;
+    function BaseUrl(pPage: TSitePage; const pBase: TSiteAncestor): string;
+    function BaseLink(pPage: TSitePage; const pBase: TSiteAncestor): string;
+    function UsedUnitUrl(const pUse: TSiteUse): string;
     function SourceLink(const pPath: string; pLine: Integer): string;
     function SourcePageHtml(pPage: TSitePage): string;
     procedure WriteSource(var pResult: TSiteResult);
@@ -357,6 +384,7 @@ end;
 
 destructor TSiteRun.Destroy;
 begin
+  FOthers.Free;
   FGuides.Free;
   FSource.Free;
   FModel.Free;
@@ -483,11 +511,13 @@ end;
 
 function TSiteRun.ChartOf(pPage: TSitePage): TSiteChart;
 
-  function Node(const pCaption, pQName, pTip: string; pDashed: Boolean): TSiteChartNode;
+  function Node(const pCaption, pQName, pTip: string; pDashed: Boolean; const pOutsideUrl: string = ''): TSiteChartNode;
   begin
     Result.Caption:= pCaption;
     var P:= if pQName <> '' then FModel.Find(pQName) else nil;
-    Result.Url:= if P <> nil then UP + P.Url else '';
+    Result.Url:= if P <> nil then UP + P.Url
+      else if pOutsideUrl <> '' then PrefixedUrl(UP, pOutsideUrl)
+      else '';
     Result.Tip:= pTip;
     Result.Dashed:= pDashed;
     Result.Outside:= pQName = '';
@@ -519,7 +549,7 @@ begin
     for var U in pPage.UsesList do
       Result.Right:= Result.Right + [Node(U.UnitName, U.TargetQName, Format('%s uses, line %d%s',
         [U.Section, U.Line, if U.TargetQName = '' then ' (outside the project)' else '']),
-        SameText(U.Section, 'implementation'))];
+        SameText(U.Section, 'implementation'), UsedUnitUrl(U))];
   end
   else
   begin
@@ -527,7 +557,7 @@ begin
     Result.RightTitle:= 'inherited by';
     Result.BackArrows:= True;
     for var A in pPage.Ancestors do
-      Result.Left:= Result.Left + [Node(if A.QName <> '' then A.QName else A.Name, A.QName, AncestorTip(A), False)];
+      Result.Left:= Result.Left + [Node(if A.QName <> '' then A.QName else A.Name, A.QName, AncestorTip(A), False, BaseUrl(pPage, A))];
     for var Q in pPage.Descendants do
       Result.Right:= Result.Right + [Node(Q, Q, Q + ' inherits from ' + pPage.QName, False)];
   end;
@@ -641,7 +671,7 @@ begin
       Svgs:= RenderSiteCharts(FOpts.DotExe, Dots, Work, CHART_WORKERS);
     except
       on E: ESiteChart do
-        raise ESiteError.Create('the charts could not be laid out: ' + E.Message);
+        Exception.RaiseOuterException(ESiteError.Create('the charts could not be laid out: ' + E.Message));
     end;
     for var K:= 0 to High(Slots) do
       FSvgs[Slots[K].Key][Slots[K].Value]:= Svgs[K];
@@ -741,7 +771,7 @@ begin
 end;
 function TSiteRun.MemberHtml(pPage: TSitePage; const pM: TSiteMember): string;
 begin
-  var Resolve:= ResolverFor(FModel, pPage.UnitQName);
+  var Resolve:= ResolverFor(FModel, FOthers, pPage, pM.Doc);
   var Own:= FModel.Find(pM.QName);
   var Title:= if Own <> nil then '<a href="' + HtmlEscape(UP + Own.Url) + '"><code>' + HtmlEscape(pM.Name) + '</code></a>'
     else '<code>' + HtmlEscape(pM.Name) + '</code>';
@@ -787,7 +817,7 @@ begin
     var Items: TArray<string>:= [];
     for var U in pPage.UsesList do
       if SameText(U.Section, Sec) then
-        Items:= Items + [LinkTo(U.TargetQName, U.UnitName, UP)];
+        Items:= Items + [if U.TargetQName <> '' then LinkTo(U.TargetQName, U.UnitName, UP) else OutsideLink(UsedUnitUrl(U), U.UnitName)];
     Lines:= Lines + [RelLine('uses (' + Sec + ')', Items)];
   end;
   Result:= string.Join('', Lines) + RelLine('used by', LinksTo(pPage.UsedBy));
@@ -836,11 +866,26 @@ begin
     Result:= Result + '<p class="note">No field or property of it holds a project type, and none holds it.</p>' + LF;
 end;
 
+function TSiteRun.UsedUnitUrl(const pUse: TSiteUse): string;
+begin
+  Result:= if Assigned(FOthers) and (pUse.TargetQName = '') then FOthers.UnitUrl(pUse.UnitName) else '';
+end;
+
+function TSiteRun.BaseUrl(pPage: TSitePage; const pBase: TSiteAncestor): string;
+begin
+  Result:= if Assigned(FOthers) and (pBase.QName = '') then FOthers.BaseUrl(pBase, pPage) else '';
+end;
+
+function TSiteRun.BaseLink(pPage: TSitePage; const pBase: TSiteAncestor): string;
+begin
+  Result:= if pBase.QName <> '' then LinkTo(pBase.QName, pBase.QName, UP) else OutsideLink(BaseUrl(pPage, pBase), pBase.Name);
+end;
+
 function TSiteRun.TypeBody(pPage: TSitePage; pIndex: Integer): string;
 begin
   var Ancestors: TArray<string>:= [];
   for var A in pPage.Ancestors do
-    Ancestors:= Ancestors + [LinkTo(A.QName, if A.QName <> '' then A.QName else A.Name, UP)];
+    Ancestors:= Ancestors + [BaseLink(pPage, A)];
   Result:= RelLine('inherits from / implements', Ancestors);
   if (Result = '') and (pPage.Heritage <> '') then
     Result:= RelLine('heritage', ['<code>' + HtmlEscape(pPage.Heritage) + '</code>']);
@@ -848,6 +893,11 @@ begin
     MembersHtml(pPage, 'Members', 'No members listed.');
   if pPage.PrivateCount > 0 then
     Result:= Result + '<p class="note">' + IntToStr(pPage.PrivateCount) + ' private member(s) not listed.</p>' + LF;
+  Result:= Result + InheritedMembersHtml(FModel, pPage, UP,
+    function(const pBase: TSiteAncestor): string
+    begin
+      Result:= BaseLink(pPage, pBase);
+    end);
   Result:= Result + DepthHtml(pPage, pIndex);
 end;
 
@@ -863,7 +913,7 @@ end;
 
 function TSiteRun.PageHtml(pPage: TSitePage; pIndex: Integer): string;
 begin
-  var Resolve:= ResolverFor(FModel, pPage.UnitQName);
+  var Resolve:= ResolverFor(FModel, FOthers, pPage, pPage.Doc);
   var SB:= TStringBuilder.Create;
   try
     SB.Append(PageHead(pPage.QName + ' -- ' + pPage.Kind, UP));
@@ -909,6 +959,13 @@ begin
   if pPage.HasChart then
     Result:= Result + '<div id="toast"></div>' + LF + '<script type="application/json" id="dl-nodes">[]</script>' + LF +
       '<script src="' + Prefix + VIEWER_FILE + '"></script>' + LF;
+end;
+
+{ before anything is written: a set that cannot be read ends the run }
+procedure TSiteRun.AddOthers;
+begin
+  if (Length(FOpts.Links) > 0) or FOpts.RtlHelp then
+    FOthers:= TSiteOtherSets.Create(FOpts.Links, FOpts.LibraryDbs, FOpts.RtlHelp, FOpts.OutDir);
 end;
 
 { the guides follow the pages of the wiki; the first page of a wiki lists them, a plain site does it in its hub }
@@ -1027,8 +1084,11 @@ function TSiteRun.Execute: TSiteResult;
 begin
   if FOpts.GuidesDir <> '' then
     FGuides:= TSiteGuides.Create(FOpts.GuidesDir);
+  AddOthers;
   PrepareOutDir;
   FModel.Load(FOpts.DbPath, FOpts.MaxPages);
+  if Assigned(FOthers) then
+    FOthers.Attach(FModel, FOpts.DbPath);
   if FOpts.Wiki <> nil then
   begin
     FOpts.Wiki.Prepare(FModel);
@@ -1077,6 +1137,11 @@ begin
   WriteText(FileOf(FHubFile), HubHtml(FModel, FOpts, if Assigned(FGuides) then FGuides.ListHtml else ''));
   if Assigned(FGuides) then
     Result.GuideProblems:= FGuides.Problems;
+  if Assigned(FOthers) then
+  begin
+    Result.MissedLinks:= FOthers.Missed;
+    Result.UnknownUnits:= FOthers.UnknownUnits;
+  end;
   WriteText(FileOf(SITE_MARKER), MarkerText);  // dl:ok function-result-ignored@8cac -- REVIEWED 2026-12-25: the marker is not counted as a page
 end;
 

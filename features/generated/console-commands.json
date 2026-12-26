@@ -168,12 +168,12 @@
         },
         {
           "name": "--recompile",
-          "help": "run the project compile after indexing to refresh the compiler-fact tables.",
+          "help": "update the index in place; the default.",
           "kind": "switch"
         },
         {
           "name": "--rebuild",
-          "help": "discard the index content and rebuild it from scratch instead of updating it incrementally.",
+          "help": "empty the index of its sources first, then read every file again.",
           "kind": "switch"
         },
         {
@@ -189,7 +189,7 @@
         },
         {
           "name": "--dry-run",
-          "help": "only report what would be done; nothing is written, started or changed.",
+          "help": "list the files and the build configuration; write nothing.",
           "kind": "switch"
         },
         {
@@ -262,7 +262,7 @@
         },
         {
           "name": "--dry-run",
-          "help": "only report what would be done; nothing is written, started or changed.",
+          "help": "list the files and the build configuration; write nothing.",
           "kind": "switch"
         }
       ]
@@ -293,7 +293,7 @@
         },
         {
           "name": "--dry-run",
-          "help": "only report what would be done; nothing is written, started or changed.",
+          "help": "list the files and the build configuration; write nothing.",
           "kind": "switch"
         }
       ]
@@ -312,37 +312,37 @@
       "params": [
         {
           "name": "--all",
-          "help": "process every project or section of the manifest instead of one.",
+          "help": "every section of the manifest instead of one project.",
           "kind": "switch",
           "required": true
         },
         {
           "name": "--config",
           "arg": "<path>",
-          "help": "configuration file (JSON) that replaces the default one found next to the project or the exe.",
+          "help": "the manifest to use instead of the one beside the exe.",
           "kind": "path-file"
         },
         {
           "name": "--only",
           "arg": "<Sec1,Sec2>",
-          "help": "run only the named sections (comma list of project or manifest section names).",
+          "help": "with --all: only the named sections.",
           "kind": "value"
         },
         {
           "name": "--platform",
           "arg": "win32|win64",
-          "help": "target platform of the index or library, win32 or win64; default: the project's own platform.",
+          "help": "with --all: only the sections of this platform.",
           "kind": "enum",
           "values": ["win32", "win64"]
         },
         {
           "name": "--recompile",
-          "help": "run the project compile after indexing to refresh the compiler-fact tables.",
+          "help": "update the index in place; the default.",
           "kind": "switch"
         },
         {
           "name": "--rebuild",
-          "help": "discard the index content and rebuild it from scratch instead of updating it incrementally.",
+          "help": "empty the index of its sources first, then read every file again.",
           "kind": "switch"
         },
         {
@@ -353,7 +353,7 @@
         },
         {
           "name": "--dry-run",
-          "help": "only report what would be done; nothing is written, started or changed.",
+          "help": "list the files and the build configuration; write nothing.",
           "kind": "switch"
         },
         {
@@ -387,7 +387,7 @@
         {
           "name": "--rule-cache-warm",
           "arg": "background|wait|off",
-          "help": "how the lint rule cache is warmed after a project index: wait (default), background (detached) or off.",
+          "help": "how the cache of the lint rules is filled after a project index; default: wait.",
           "kind": "enum",
           "values": ["background", "wait", "off"]
         },
@@ -421,7 +421,7 @@
       "params": [
         {
           "name": "--all",
-          "help": "process every project or section of the manifest instead of one.",
+          "help": "every section of the manifest instead of one project.",
           "kind": "switch",
           "required": true
         },
@@ -434,45 +434,45 @@
         {
           "name": "--only",
           "arg": "<Library>",
-          "help": "run only the named sections (comma list of project or manifest section names).",
+          "help": "with --all: only the named sections.",
           "kind": "value"
         },
         {
           "name": "--platform",
           "arg": "<p>",
-          "help": "target platform of the index or library, win32 or win64; default: the project's own platform.",
+          "help": "with --all: only the sections of this platform.",
           "kind": "value"
         },
         {
           "name": "--sequential",
-          "help": "build the libraries one after the other instead of in parallel.",
+          "help": "with --fresh: one library after the other.",
           "kind": "switch"
         },
         {
           "name": "--no-keep",
-          "help": "delete the previous database after a successful swap.",
+          "help": "with --fresh: delete the replaced index.",
           "kind": "switch"
         },
         {
           "name": "--progress-sec",
           "arg": "<n>",
-          "help": "seconds between two progress lines.",
+          "help": "with --fresh: seconds between two progress lines.",
           "kind": "int"
         },
         {
           "name": "--rebuild",
-          "help": "discard the index content and rebuild it from scratch instead of updating it incrementally.",
+          "help": "empty the index of its sources first, then read every file again.",
           "kind": "switch"
         },
         {
           "name": "--config",
           "arg": "<path>",
-          "help": "configuration file (JSON) that replaces the default one found next to the project or the exe.",
+          "help": "the manifest to use instead of the one beside the exe.",
           "kind": "path-file"
         },
         {
           "name": "--dry-run",
-          "help": "only report what would be done; nothing is written, started or changed.",
+          "help": "list the files and the build configuration; write nothing.",
           "kind": "switch"
         }
       ]
@@ -2787,7 +2787,7 @@
       "params": [
         {
           "name": "--all",
-          "help": "process every project or section of the manifest instead of one.",
+          "help": "every section of the manifest instead of one project.",
           "kind": "switch",
           "required": true
         },
@@ -11750,7 +11750,7 @@
       "title": "site",
       "about": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "wikiPage": "site",
-      "usage": "site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>]",
+      "usage": "site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full] [--source] [--guides <dir>] [--link <name>=<folder>[=<url>] ...] [--rtl-help] [--library-db <db>|none ...]",
       "summary": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "writes": true,
       "params": [
@@ -11798,6 +11798,25 @@
           "arg": "<dir>",
           "help": "also make a page of every Markdown file below this folder, linked both ways with the reference.",
           "kind": "path-dir"
+        },
+        {
+          "name": "--link",
+          "arg": "<name>=<folder>[=<url>]",
+          "help": "link the types and units of another project to the site in this folder, or to the address where that site is published; repeatable.",
+          "kind": "path-dir",
+          "repeatable": true
+        },
+        {
+          "name": "--rtl-help",
+          "help": "link the types and units of the RTL, VCL and FireDAC to the online help of Embarcadero.",
+          "kind": "switch"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>|none",
+          "help": "the library index that says which unit declares a name outside the project; default: the one of the manifest; none = without; repeatable.",
+          "kind": "db",
+          "repeatable": true
         }
       ],
       "exclusive": [
@@ -11819,7 +11838,7 @@
       "about": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
       "wikiPage": "site",
       "usage": "site (--db <project.sqlite> | --project <x.dproj>) --guides <dir> --check-guides",
-      "summary": "Static API reference site of one project index (offline HTML files, no server):\nindex.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\\<unit>.html and\ntypes\\<class>.html = one page per unit and per class / interface with its DocInsight text\n(summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:\nuses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to\nits page, the centre opens the declaration via draglint://). Per routine / property: callers\n(= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;\nper form: its .dfm event wiring (= wiring). Same index -> byte-identical files.\n--output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental\n(changed files only, unchanged charts reused, gone pages removed; --full lays out every chart\nagain). --max-pages N caps the pages (unit order); a cut name is not linked.\n--source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their\nentries; a unit whose file changed after it was indexed is left out and counted.\n--guides adds guides\\<name>.html for every .md file below <dir>: [[Unit.TClass.Member]] links to its entry,\n[[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages\nof the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.\n--check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.\nNeeds Graphviz dot.exe (found as for ask). Read-only for the index.\nExit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,\nno --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.",
+      "summary": "Static API reference site of one project index (offline HTML files, no server):\nindex.html = hub (unit / class tree); every page has a search field (names, initials, words of the docs); units\\<unit>.html and\ntypes\\<class>.html = one page per unit and per class / interface with its DocInsight text\n(summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:\nuses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to\nits page, the centre opens the declaration via draglint://). Per routine / property: callers\n(= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;\nper form: its .dfm event wiring (= wiring). Same index -> byte-identical files.\n--output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental\n(changed files only, unchanged charts reused, gone pages removed; --full lays out every chart\nagain). --max-pages N caps the pages (unit order); a cut name is not linked.\n--source adds source\\<unit>.html: the highlighted text with an anchor per line (#L12), names linked to their\nentries; a unit whose file changed after it was indexed is left out and counted.\n--guides adds guides\\<name>.html for every .md file below <dir>: [[Unit.TClass.Member]] links to its entry,\n[[guide:name]] to another guide, a code block marked region:Unit.RegionName shows that source region; the pages\nof the reference list the guides that mention them, the search finds their words. guides.json sets order and titles.\n--check-guides writes nothing and prints each link that leads nowhere as file(line): name, nearest: name.\n--link <name>=<folder> links a type or unit of another project to its page in the site of that project; <folder> is where that site\nstands, =<url> the address it is published at. --rtl-help links the types of the RTL, VCL and FireDAC to the online help of Embarcadero.\nA name neither holds gets no link. The build opens no connection. --library-db names the index that says which library unit declares\na name (default: the one of the manifest). A type page also lists the members it inherits from the types of the project.\nNeeds Graphviz dot.exe (found as for ask). Read-only for the index.\nExit 0 = written, or no dead link; 1 = a dead link (--check-guides), index unreadable, dot missing or failed; 2 = usage (no --db / --project,\nno --output, bad --max-pages, no index, --output not empty, not a site, --link without a site there); 3 = unknown flag.",
       "params": [
         {
           "name": "--db",
@@ -14982,7 +15001,7 @@
         },
         {
           "name": "--all",
-          "help": "process every project or section of the manifest instead of one.",
+          "help": "every section of the manifest instead of one project.",
           "kind": "switch",
           "required": true,
           "alternative": true
@@ -14997,7 +15016,7 @@
         {
           "name": "--workers",
           "arg": "N",
-          "help": "number of parallel parse workers; default: from the CPU count.",
+          "help": "how many processes parse; default: from the number of processors.",
           "kind": "int"
         }
       ],
@@ -15039,17 +15058,17 @@
         },
         {
           "name": "--recompile",
-          "help": "run the project compile after indexing to refresh the compiler-fact tables.",
+          "help": "update the index in place; the default.",
           "kind": "switch"
         },
         {
           "name": "--rebuild",
-          "help": "discard the index content and rebuild it from scratch instead of updating it incrementally.",
+          "help": "empty the index of its sources first, then read every file again.",
           "kind": "switch"
         },
         {
           "name": "--dry-run",
-          "help": "only report what would be done; nothing is written, started or changed.",
+          "help": "list the files and the build configuration; write nothing.",
           "kind": "switch"
         },
         {
@@ -15072,7 +15091,7 @@
         {
           "name": "--rule-cache-warm",
           "arg": "background|wait|off",
-          "help": "how the lint rule cache is warmed after a project index: wait (default), background (detached) or off.",
+          "help": "how the cache of the lint rules is filled after a project index; default: wait.",
           "kind": "enum",
           "values": ["background", "wait", "off"]
         },
@@ -15130,17 +15149,17 @@
         },
         {
           "name": "--recompile",
-          "help": "run the project compile after indexing to refresh the compiler-fact tables.",
+          "help": "update the index in place; the default.",
           "kind": "switch"
         },
         {
           "name": "--rebuild",
-          "help": "discard the index content and rebuild it from scratch instead of updating it incrementally.",
+          "help": "empty the index of its sources first, then read every file again.",
           "kind": "switch"
         },
         {
           "name": "--dry-run",
-          "help": "only report what would be done; nothing is written, started or changed.",
+          "help": "list the files and the build configuration; write nothing.",
           "kind": "switch"
         },
         {
